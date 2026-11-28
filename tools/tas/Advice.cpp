@@ -1,0 +1,547 @@
+#include "tools/tas/Advice.h"
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <thread>
+
+#include "engine/core/FileUtil.h"
+#include "tools/tas/Memory.h"
+
+namespace cosmic::tas {
+
+namespace {
+
+std::vector<int> holdsOf(TasAdvice::Hold h, int exact, const std::vector<int>& any) {
+    switch (h) {
+        case TasAdvice::Hold::Long: return {30, 34, 38, 44};
+        case TasAdvice::Hold::Short: return {1, 2, 4, 6, 8};
+        case TasAdvice::Hold::Exact: return {std::clamp(exact, 1, 120)};
+        default: return any;
+    }
+}
+
+/// `v` thinned evenly to at most `cap` (deterministic: every k-th, the first kept).
+void thinTo(std::vector<Maneuver>& v, size_t cap) {
+    if (v.size() <= cap) return;
+    std::vector<Maneuver> out;
+    out.reserve(cap);
+    for (size_t i = 0; i < cap; ++i) out.push_back(v[i * v.size() / cap]);
+    v = std::move(out);
+}
+
+}  // namespace
+
+std::vector<Maneuver> adviceVariations(const TasAdvice& a, int8_t dir, int event, const std::vector<std::pair<int8_t, std::string>>& keys, int pressRange) {
+    std::vector<Maneuver> out;
+    if (a.kind != TasAdvice::Kind::Trajectory) return out;
+    // The powers asked: only those ready at the spot (none of them: nothing to try here).
+    std::vector<int8_t> powerKeys;
+    for (const std::string& id : a.powers)
+        for (const auto& [key, pid] : keys)
+            if (pid == id) powerKeys.push_back(key);
+    if (!a.powers.empty() && powerKeys.empty()) return out;
+    // The first press: anywhere in reach, or before / after the best run's own takeoff there.
+    std::vector<int> presses;
+    const int ev = std::clamp(event, 1, std::max(1, pressRange - 1));
+    if (a.when == TasAdvice::When::Earlier)
+        for (int t = 0; t < ev; t += 2) presses.push_back(t);
+    else if (a.when == TasAdvice::When::Later)
+        for (int t = ev + 1; t < std::min(pressRange, ev + 30); t += 2) presses.push_back(t);
+    else
+        for (int t = 0; t < pressRange; t += a.jump == TasAdvice::Jump::Double || a.jump == TasAdvice::Jump::Any ? 6 : 3) presses.push_back(t);
+    const std::vector<int> h1 = holdsOf(a.hold1, a.exact1, {3, 8, 14, 22, 32, 46});
+    const std::vector<int> h2 = holdsOf(a.hold2, a.exact2, {4, 10, 18, 28, 44});
+    const std::vector<int> gaps = a.jump == TasAdvice::Jump::Double ? std::vector<int>{1, 3, 6, 10, 15, 21, 28} : std::vector<int>{1, 5, 11, 20, 32};
+    std::vector<Maneuver> jumps;
+    Maneuver base;
+    base.dir = dir;
+    if (a.jump == TasAdvice::Jump::None) {
+        jumps.push_back(base);
+    } else {
+        for (int t : presses)
+            for (int h : h1) {
+                Maneuver m = base;
+                m.pressAt = static_cast<int16_t>(t);
+                m.hold = static_cast<int16_t>(h);
+                if (a.jump != TasAdvice::Jump::Double) jumps.push_back(m);  // single (and « any »)
+                if (a.jump == TasAdvice::Jump::Double || a.jump == TasAdvice::Jump::Any)
+                    for (int g : gaps)
+                        for (int k : h2) {
+                            Maneuver d = m;
+                            d.gap = static_cast<int16_t>(g);
+                            d.hold2 = static_cast<int16_t>(k);
+                            jumps.push_back(d);
+                        }
+            }
+    }
+    // A slide before the press (or, without a jump, along the way).
+    if (a.slide) {
+        std::vector<Maneuver> slid;
+        for (const Maneuver& m : jumps) {
+            if (m.pressAt >= 0) {
+                for (int back : {3, 8, 14, 22})
+                    if (m.pressAt - back >= 0) {
+                        Maneuver x = m;
+                        x.slideAt = static_cast<int16_t>(m.pressAt - back);
+                        slid.push_back(x);
+                    }
+            } else {
+                for (int t = 0; t < pressRange; t += 4) {
+                    Maneuver x = m;
+                    x.slideAt = static_cast<int16_t>(t);
+                    slid.push_back(x);
+                }
+            }
+        }
+        jumps = std::move(slid);
+    }
+    // A power's key around the jumps (its frame, the direction held, how long).
+    if (!powerKeys.empty()) {
+        thinTo(jumps, kMaxVariations / (powerKeys.size() * 12));
+        for (const Maneuver& m : jumps)
+            for (int8_t key : powerKeys) {
+                std::vector<int> at;
+                if (m.pressAt >= 0) {
+                    const int rel = m.pressAt + m.hold;
+                    at = {m.pressAt, m.pressAt + 4, rel, rel + 4};
+                } else {
+                    for (int t = 0; t < pressRange; t += 12) at.push_back(t);
+                }
+                for (int t : at)
+                    for (const auto& [kx, ky] : std::vector<std::pair<int8_t, int8_t>>{{dir, 0}, {dir, -1}, {0, -1}}) {
+                        Maneuver x = m;
+                        x.key = key;
+                        x.keyAt = static_cast<int16_t>(t);
+                        x.keyX = kx;
+                        x.keyY = ky;
+                        x.keyHold = 1;
+                        out.push_back(x);
+                    }
+            }
+    } else {
+        out = std::move(jumps);
+    }
+    thinTo(out, kMaxVariations);
+    return out;
+}
+
+std::vector<Maneuver> configVariations(const Maneuver& base, int8_t dir, const std::vector<std::pair<int8_t, std::string>>& keys, int pressRange) {
+    std::vector<Maneuver> out;
+    auto scaled = [](int16_t v, const std::vector<float>& ks) {
+        std::vector<int16_t> o;
+        if (v >= Maneuver::kHeld) {
+            o = {Maneuver::kHeld, 20, 32, 44};
+            return o;
+        }
+        for (float k : ks) {
+            const auto x = static_cast<int16_t>(std::max(1, static_cast<int>(std::lround(static_cast<float>(v) * k))));
+            if (std::find(o.begin(), o.end(), x) == o.end()) o.push_back(x);
+        }
+        return o;
+    };
+    const std::vector<float> ks = {0.5f, 0.65f, 0.8f, 0.9f, 1.0f, 1.1f, 1.25f, 1.5f};
+    std::vector<int16_t> presses;
+    if (base.pressAt >= 0)
+        for (int d = -12; d <= 12; d += 3)
+            if (base.pressAt + d >= 0 && base.pressAt + d < pressRange) presses.push_back(static_cast<int16_t>(base.pressAt + d));
+    const std::vector<int16_t> holds = base.pressAt >= 0 ? scaled(base.hold, ks) : std::vector<int16_t>{};
+    const std::vector<int16_t> gaps = base.gap >= 0 ? scaled(base.gap, {0.5f, 0.75f, 1.0f, 1.25f, 1.5f}) : std::vector<int16_t>{-1};
+    const std::vector<int16_t> holds2 = base.gap >= 0 ? scaled(base.hold2, {0.5f, 0.75f, 1.0f, 1.25f, 1.5f}) : std::vector<int16_t>{Maneuver::kHeld};
+    Maneuver m0 = base;
+    m0.dir = dir;
+    std::vector<Maneuver> jumps;
+    if (base.pressAt < 0) {
+        jumps.push_back(m0);
+    } else {
+        for (int16_t t : presses)
+            for (int16_t h : holds)
+                for (int16_t g : gaps)
+                    for (int16_t h2 : holds2) {
+                        Maneuver m = m0;
+                        m.pressAt = t, m.hold = h, m.gap = g, m.hold2 = h2;
+                        if (m.gap >= 0 && m.hold >= Maneuver::kHeld) continue;
+                        jumps.push_back(m);
+                    }
+    }
+    // A slide before the press, the powers ready (a dash...) around it.
+    for (const Maneuver& m : jumps) {
+        out.push_back(m);
+        if (m.pressAt >= 0 && m.slideAt < 0)
+            for (int back : {4, 10, 18})
+                if (m.pressAt - back >= 0) {
+                    Maneuver x = m;
+                    x.slideAt = static_cast<int16_t>(m.pressAt - back);
+                    out.push_back(x);
+                }
+    }
+    for (const auto& [key, id] : keys) {
+        (void)id;
+        for (const Maneuver& m : jumps) {
+            const int t0 = std::max(0, static_cast<int>(m.pressAt));
+            for (int t : {t0, t0 + 6, t0 + 14}) {
+                Maneuver x = m;
+                x.key = key;
+                x.keyAt = static_cast<int16_t>(t);
+                x.keyX = dir;
+                x.keyY = 0;
+                x.keyHold = 1;
+                out.push_back(x);
+            }
+        }
+    }
+    thinTo(out, kMaxVariations);
+    return out;
+}
+
+TasManeuver tasManeuverOf(const Maneuver& m, const std::string& power) {
+    TasManeuver t;
+    t.dir = m.dir < 0 ? -1 : 1;
+    t.momentum = m.momentum;
+    t.fastFall = m.fastFall;
+    t.drop = m.drop;
+    t.slideAt = m.slideAt;
+    t.pressAt = m.pressAt;
+    t.hold = m.hold >= Maneuver::kHeld ? 0 : m.hold;
+    t.gap = m.secondAt() >= 0 ? m.gap : -1;
+    t.hold2 = m.hold2 >= Maneuver::kHeld ? 0 : m.hold2;
+    if (m.key >= 0) {
+        t.power = power.empty() ? std::string("power") : power;
+        t.keyAt = m.keyAt;
+        t.keyHold = m.keyHold;
+        t.keyX = m.keyX;
+        t.keyY = m.keyY;
+    }
+    return t;
+}
+
+// ------------------------------------------------------------------ the board
+
+AdviceBoard::AdviceBoard(std::filesystem::path file) : file_(std::move(file)) {}
+
+AdviceBoard::Entry* AdviceBoard::find(int id) {
+    for (Entry& e : entries_)
+        if (e.spec.id == id) return &e;
+    return nullptr;
+}
+const AdviceBoard::Entry* AdviceBoard::find(int id) const {
+    for (const Entry& e : entries_)
+        if (e.spec.id == id) return &e;
+    return nullptr;
+}
+
+void AdviceBoard::poll() {
+    if (file_.empty()) return;
+    std::error_code ec;
+    const auto t = std::filesystem::last_write_time(file_, ec);
+    if (ec) return;
+    const uintmax_t size = std::filesystem::file_size(file_, ec);
+    if (ec || (t == seen_ && size == seenSize_)) return;
+    seen_ = t;
+    seenSize_ = size;
+    const auto text = FileUtil::readText(file_);
+    if (!text) return;
+    for (const TasAdvice& a : tasAdviceFileParse(*text)) add(a);
+}
+
+void AdviceBoard::add(const TasAdvice& a) {
+    std::function<void(const Thought&)> say;
+    Thought th;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        if (find(a.id) || entries_.size() >= static_cast<size_t>(TasAdvice::kMaxAdvice)) return;
+        Entry e;
+        e.spec = a;
+        e.st.id = a.id;
+        e.st.status = "queued";
+        e.st.kind = a.kind == TasAdvice::Kind::Splice ? "splice" : "trajectory";
+        if (a.kind == TasAdvice::Kind::Forget) {
+            e.st.kind = "forget";
+            e.st.status = "done";
+        } else if (a.kind == TasAdvice::Kind::Config) {
+            e.st.kind = "config";
+        }
+        entries_.push_back(e);
+        if (a.kind == TasAdvice::Kind::Splice) {
+            roundBreak = true;  // the round under way ends: the next one splices
+            say = think;
+            th = Thought{"decide", "advice_splice", {static_cast<double>(a.id), static_cast<double>(std::max(1, a.section))}, {}};
+        }
+    }
+    if (say) say(th);
+    if (a.kind == TasAdvice::Kind::Forget && forget) forget(a.config);
+}
+
+int AdviceBoard::addApply(uint64_t config, int frame, int number, int64_t improvedMs) {
+    std::function<void(const Thought&)> say;
+    Thought th;
+    int id = 0;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        id = 1000 + ++applies_;
+        Entry e;
+        e.spec.id = id;
+        e.spec.kind = TasAdvice::Kind::Apply;
+        e.spec.config = config;
+        e.spec.startFrame = frame;
+        e.spec.minutes = 3;
+        e.st.id = id;
+        e.st.status = "queued";
+        e.st.kind = "apply";
+        e.number = number;
+        entries_.push_back(e);
+        say = think;
+        th = Thought{"decide", "improve_apply", {static_cast<double>(number), static_cast<double>(improvedMs) / 1000.0, static_cast<double>(frame)}, {}};
+    }
+    if (say) say(th);
+    return id;
+}
+
+bool AdviceBoard::wantsCore() const {
+    std::lock_guard<std::mutex> l(m_);
+    for (const Entry& e : entries_)
+        if ((e.spec.kind == TasAdvice::Kind::Trajectory || e.spec.kind == TasAdvice::Kind::Config || e.spec.kind == TasAdvice::Kind::Apply) && e.st.status != "done") return true;
+    return false;
+}
+
+std::optional<TasAdvice> AdviceBoard::current() const {
+    std::lock_guard<std::mutex> l(m_);
+    // The tool's applications first (an improvement to carry into the best run), then the advice in order.
+    for (const Entry& e : entries_)
+        if (e.spec.kind == TasAdvice::Kind::Apply && e.st.status != "done") return e.spec;
+    for (const Entry& e : entries_)
+        if ((e.spec.kind == TasAdvice::Kind::Trajectory || e.spec.kind == TasAdvice::Kind::Config) && e.st.status != "done") return e.spec;
+    return std::nullopt;
+}
+
+void AdviceBoard::planned(int id, int spots, int64_t remaining) {
+    std::function<void(const Thought&)> say;
+    Thought th;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        Entry* e = find(id);
+        if (!e) return;
+        e->st.status = "testing";
+        e->st.total = e->st.tried + std::max<int64_t>(0, remaining);
+        e->spotsLeft = spots;
+        if (!e->announced) {
+            e->announced = true;
+            e->st.spots = spots;
+            if (spots > 0) {
+                say = think;
+                th = Thought{"decide", "advice_received", {static_cast<double>(id), static_cast<double>(spots), static_cast<double>(e->st.total)}, {}};
+            }
+        }
+    }
+    if (say) say(th);
+}
+
+void AdviceBoard::played(int id, int64_t n) {
+    std::lock_guard<std::mutex> l(m_);
+    if (Entry* e = find(id)) {
+        e->st.tried += n;
+        e->st.total = std::max(e->st.total, e->st.tried);
+    }
+}
+
+void AdviceBoard::spotDone(int id, const TrajectorySpot& s) {
+    std::lock_guard<std::mutex> l(m_);
+    if (Entry* e = find(id)) {
+        if (s.joined) e->st.leadFrames = std::max(e->st.leadFrames, s.lead);
+        e->spotsLeft = std::max<int64_t>(0, e->spotsLeft - 1);
+    }
+}
+
+void AdviceBoard::found(int id, int64_t clockMs, int64_t gainMs) {
+    std::lock_guard<std::mutex> l(m_);
+    if (Entry* e = find(id))
+        if (e->st.foundMs == 0 || clockMs < e->st.foundMs) {
+            e->st.foundMs = clockMs;
+            e->st.gainMs = gainMs;
+            e->st.verdict.clear();
+        }
+}
+
+void AdviceBoard::spent(int id, int64_t cpuMs) {
+    std::lock_guard<std::mutex> l(m_);
+    if (Entry* e = find(id)) e->st.cpuMs += cpuMs;
+}
+
+void AdviceBoard::finish(int id, const std::string& why) {
+    std::function<void(const Thought&)> say;
+    std::function<void(const TasAdvice&, const TasAdviceState&)> done;
+    Thought th;
+    TasAdvice spec;
+    TasAdviceState st;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        Entry* e = find(id);
+        if (!e || e->st.status == "done") return;
+        e->st.status = "done";
+        e->st.why = why;
+        e->st.total = why == "no_spot" || why == "no_power" ? e->st.tried : std::max(e->st.tried, e->st.total);
+        say = think;
+        if (e->spec.kind == TasAdvice::Kind::Apply)
+            // A faster run (verified next), an earlier join that does not carry to the exit (its lead offered
+            // to the director for a branch: the run not updated yet), or nothing at that place.
+            th = e->st.foundMs > 0      ? Thought{"gain", "improve_applied", {static_cast<double>(e->number), static_cast<double>(e->st.gainMs) / 1000.0}, {}}
+                 : e->st.leadFrames > 0 ? Thought{"observe", "improve_lead", {static_cast<double>(e->number), e->st.leadFrames / 120.0}, {}}
+                                        : Thought{"observe", "improve_nothing", {static_cast<double>(e->number)}, {}};
+        else if (why == "no_spot" || why == "no_power")
+            th = Thought{"decide", "advice_none", {static_cast<double>(id)}, why};
+        else
+            th = Thought{"verify", "advice_tested",
+                         {static_cast<double>(id), static_cast<double>(e->st.tried), e->st.leadFrames / 120.0, static_cast<double>(e->st.gainMs) / 1000.0}, {}};
+        done = onDone;
+        spec = e->spec;
+        st = e->st;
+    }
+    if (say) say(th);
+    if (done) done(spec, st);
+}
+
+bool AdviceBoard::done(int id) const {
+    std::lock_guard<std::mutex> l(m_);
+    const Entry* e = find(id);
+    return !e || e->st.status == "done";
+}
+
+std::optional<TasAdvice> AdviceBoard::takeSplice() {
+    std::lock_guard<std::mutex> l(m_);
+    for (Entry& e : entries_)
+        if (e.spec.kind == TasAdvice::Kind::Splice && e.st.status == "queued") {
+            e.st.status = "testing";
+            bool more = false;
+            for (const Entry& o : entries_) more = more || (o.spec.kind == TasAdvice::Kind::Splice && o.st.status == "queued");
+            roundBreak = more;
+            return e.spec;
+        }
+    roundBreak = false;
+    return std::nullopt;
+}
+
+void AdviceBoard::spliced(int id, int64_t clockMs, int64_t gainMs) {
+    std::function<void(const Thought&)> say;
+    Thought th;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        Entry* e = find(id);
+        if (!e) return;
+        e->st.status = "done";
+        e->st.foundMs = gainMs > 0 ? clockMs : 0;
+        e->st.gainMs = gainMs;
+        say = think;
+        th = Thought{"verify", "advice_spliced", {static_cast<double>(id), clockMs > 0 ? static_cast<double>(clockMs) / 1000.0 : -1.0, static_cast<double>(gainMs) / 1000.0}, {}};
+    }
+    if (say) say(th);
+}
+
+void AdviceBoard::verdict(const std::string& source, int64_t clockMs, const std::string& v) {
+    std::lock_guard<std::mutex> l(m_);
+    for (Entry& e : entries_) {
+        const bool mine = (source == "advice" && e.spec.kind == TasAdvice::Kind::Trajectory) || (source == "splice" && e.spec.kind == TasAdvice::Kind::Splice);
+        if (mine && e.st.foundMs > 0 && e.st.verdict.empty() && std::llabs(e.st.foundMs - clockMs) <= 1) e.st.verdict = v;
+    }
+}
+
+std::vector<TasAdviceState> AdviceBoard::states() const {
+    std::lock_guard<std::mutex> l(m_);
+    std::vector<TasAdviceState> out;
+    for (const Entry& e : entries_) out.push_back(e.st);
+    return out;
+}
+
+// ------------------------------------------------------------------ the arm
+
+AdviceArm::AdviceArm(AdviceBoard& board, const TrajectoryOptimizer::Options& base, TrajectoryMemory* memory) : board_(board), base_(base), memory_(memory) {
+    base_.memory = base.memory;
+    base_.fromClock = 0.0f;
+    base_.toClock = 1.0e9f;
+}
+
+void AdviceArm::run(const std::vector<Sim*>& sims, const Slice& slice) {
+    const auto t0 = std::chrono::steady_clock::now();
+    const std::optional<TasAdvice> a = board_.current();
+    if (!a) {
+        // Nothing to test (the slice's core waits for its end: the director gave it for an advice).
+        while (!slice.over()) std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        return;
+    }
+    Run* r = nullptr;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        r = &runs_[a->id];
+        if (!r->opt) {
+            r->advice.id = a->id;
+            r->advice.frame = {std::min(a->x0, a->x1), std::min(a->y0, a->y1), std::abs(a->x1 - a->x0), std::abs(a->y1 - a->y0)};
+            const TasAdvice spec = *a;
+            const int reach = base_.pressRange;
+            if (spec.kind == TasAdvice::Kind::Config || spec.kind == TasAdvice::Kind::Apply) {
+                // A configuration of the memory: where Nova is in it (an Apply: at the place of its usage),
+                // its maneuver now (an Apply: alone; a Config: searched more widely around it).
+                r->advice.config = spec.config;
+                r->advice.startFrame = spec.kind == TasAdvice::Kind::Apply ? spec.startFrame : -1;
+                TrajectoryMemory* mem = memory_;
+                r->advice.variations = [spec, reach, mem](int8_t dir, int, const std::vector<std::pair<int8_t, std::string>>& keys) {
+                    const auto e = mem ? mem->find(spec.config) : std::nullopt;
+                    if (!e) return std::vector<Maneuver>{};
+                    if (spec.kind == TasAdvice::Kind::Apply) return std::vector<Maneuver>{e->maneuver};
+                    return configVariations(e->maneuver, dir, keys, reach);
+                };
+            } else {
+                r->advice.variations = [spec, reach](int8_t dir, int event, const std::vector<std::pair<int8_t, std::string>>& keys) {
+                    return adviceVariations(spec, dir, event, keys, reach);
+                };
+            }
+            const int id = a->id;
+            r->advice.played = [this, id](int64_t n) { board_.played(id, n); };
+            r->advice.spotDone = [this, id](const TrajectorySpot& s) { board_.spotDone(id, s); };
+            r->advice.planned = [this, id](int spots, int64_t left) { board_.planned(id, spots, left); };
+            TrajectoryOptimizer::Options o = base_;
+            o.advice = &r->advice;
+            r->opt = std::make_unique<TrajectoryOptimizer>(o);
+        }
+    }
+    // Its minutes: the time of its core (the slice ends sooner when they are spent).
+    Slice sl = slice;
+    sl.keep = 0;
+    sl.firstSection = 0;
+    sl.lastSection = -1;
+    const int64_t leftMs = std::max<int64_t>(0, static_cast<int64_t>(a->minutes) * 60000 - r->cpuMs);
+    sl.until = std::min(slice.until, t0 + std::chrono::milliseconds(leftMs));
+    const int id = a->id;
+    const float before = slice.bestClock;
+    sl.offer = [&, id, before](const std::vector<InputFrame>& run, float clock, const std::string& how) {
+        const int64_t c = static_cast<int64_t>(std::llround(static_cast<double>(clock) * 1000.0));
+        board_.found(id, c, std::max<int64_t>(0, static_cast<int64_t>(std::llround(static_cast<double>(before - clock) * 1000.0))));
+        if (slice.offer) slice.offer(run, clock, "conseil " + std::to_string(id) + " : " + how);
+    };
+    const TrajectoryStats st = r->opt->run(sims, sl);
+    (void)st;
+    const int64_t ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count() * std::max(1, sl.threads);
+    r->cpuMs += ms;
+    board_.spent(id, ms);
+    if (r->opt->exhausted()) {
+        // Every spot of its frame searched: what it found said (nothing in its frame: said too).
+        bool any = false;
+        for (const TrajectorySpot& s : r->opt->spotsSnapshot()) any = any || s.tried > 0;
+        if (!any && r->opt->spotsSnapshot().empty()) board_.finish(id, "no_spot");
+        else if (!any && !a->powers.empty()) board_.finish(id, "no_power");
+        else board_.finish(id);
+    } else if (r->cpuMs >= static_cast<int64_t>(a->minutes) * 60000) {
+        board_.finish(id, "time");
+    }
+}
+
+std::vector<TrajectorySpot> AdviceArm::spots() const {
+    std::lock_guard<std::mutex> l(m_);
+    std::vector<TrajectorySpot> out;
+    for (const auto& [id, r] : runs_)
+        if (r.opt) {
+            auto v = r.opt->spotsSnapshot();
+            out.insert(out.end(), v.begin(), v.end());
+        }
+    return out;
+}
+
+}  // namespace cosmic::tas

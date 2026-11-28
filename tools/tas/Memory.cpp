@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <ctime>
 
 #include "engine/core/FileUtil.h"
 #include "engine/physics/PhysicsWorld.h"
@@ -106,7 +107,7 @@ Configuration Configuration::of(const GameWorld& w, int8_t dir) {
 }
 
 Json Remembered::toJson() const {
-    return Json{{"key", hex(config.key)},
+    Json j = Json{{"key", hex(config.key)},
                 {"dir", config.dir},
                 {"speed", config.speed},
                 {"grounded", config.grounded},
@@ -121,6 +122,18 @@ Json Remembered::toJson() const {
                 {"uses", uses},
                 {"gainMs", gainMs},
                 {"level", level}};
+    if (placed) j.update({{"x", x}, {"y", y}, {"clock", clock}});
+    if (!power.empty()) j["power"] = power;
+    j["category"] = categoryId(category);
+    if (runHash != 0) j.update({{"run", tasHex(runHash)}, {"frame", frame}, {"joinAt", joinAt}, {"frames", frames}});
+    if (!usages.empty()) {
+        Json a = Json::array();
+        for (const TasMemoryUsage& u : usages) a.push_back(u.toJson());
+        j["usages"] = a;
+    }
+    if (improvedFrom > 0) j["improvedFrom"] = improvedFrom;
+    if (learnedAt > 0) j["learnedAt"] = learnedAt;
+    return j;
 }
 
 std::optional<Remembered> Remembered::fromJson(const Json& j) {
@@ -145,6 +158,26 @@ std::optional<Remembered> Remembered::fromJson(const Json& j) {
     r.uses = std::max(0, jget<int>(j, "uses", 0));
     r.gainMs = std::max<int64_t>(0, jget<int64_t>(j, "gainMs", 0));
     r.level = jstr(j, "level");
+    if (j.contains("x") && j.contains("y")) {
+        r.placed = true;
+        r.x = static_cast<float>(std::clamp(jget<double>(j, "x", 0.0), -1.0e6, 1.0e6));
+        r.y = static_cast<float>(std::clamp(jget<double>(j, "y", 0.0), -1.0e6, 1.0e6));
+        r.clock = static_cast<float>(std::clamp(jget<double>(j, "clock", 0.0), 0.0, 86400.0));
+    }
+    r.power = jstr(j, "power").substr(0, 32);
+    // 2.104 (absent before: no replay, no usage).
+    if (!categoryFromId(jstr(j, "category", "ANY_PERCENT"), r.category)) r.category = RunCategory::AnyPercent;
+    if (tasHexParse(jstr(j, "run"), r.runHash)) {
+        r.frame = std::clamp(jget<int>(j, "frame", -1), -1, 10000000);
+        r.joinAt = std::clamp(jget<int>(j, "joinAt", -1), -1, 10000000);
+        r.frames = jstr(j, "frames");
+        if (tasFramesFrom(r.frames).empty()) r.runHash = 0, r.frames.clear();
+    }
+    if (const Json us = j.value("usages", Json::array()); us.is_array())
+        for (const Json& u : us)
+            if (auto x = TasMemoryUsage::fromJson(u); x && r.usages.size() < TasMemoryUsage::kMax) r.usages.push_back(std::move(*x));
+    r.improvedFrom = std::max(0, jget<int>(j, "improvedFrom", 0));
+    r.learnedAt = std::max<int64_t>(0, jget<int64_t>(j, "learnedAt", 0));
     return r;
 }
 
@@ -171,7 +204,22 @@ std::optional<Remembered> TrajectoryMemory::find(uint64_t key) const {
     return std::nullopt;
 }
 
-void TrajectoryMemory::remember(const Configuration& c, const Maneuver& m, int leadFrames, const std::string& level) {
+void TrajectoryMemory::remember(const Configuration& c, const Maneuver& m, int leadFrames, const std::string& level, const Vec2* place, float clock,
+                                const std::string& power, const Learned* learned) {
+    auto placeIt = [&](Remembered& r) {
+        if (place) {
+            r.placed = true;
+            r.x = place->x, r.y = place->y, r.clock = clock;
+        }
+        if (learned && learned->runHash != 0 && !learned->frames.empty()) {
+            r.category = learned->category;
+            r.runHash = learned->runHash;
+            r.frame = static_cast<int>(learned->frame);
+            r.joinAt = static_cast<int>(learned->joinAt);
+            r.frames = tasFramesText(learned->frames);
+        }
+        r.learnedAt = static_cast<int64_t>(std::time(nullptr));
+    };
     {
         std::lock_guard<std::mutex> l(m_);
         Remembered* hit = nullptr;
@@ -179,8 +227,11 @@ void TrajectoryMemory::remember(const Configuration& c, const Maneuver& m, int l
             if (r.config.key == c.key) hit = &r;
         if (hit) {
             if (leadFrames <= hit->leadFrames) return;
+            hit->improvedFrom = hit->leadFrames;  // an improvement: the runs that use it can go faster
             hit->maneuver = m;
             hit->leadFrames = leadFrames;
+            hit->power = power;
+            if (hit->level == level || !hit->placed) placeIt(*hit), hit->level = hit->level.empty() ? level : hit->level;
         } else {
             if (entries_.size() >= kMax) {
                 // The least useful one makes room.
@@ -194,6 +245,8 @@ void TrajectoryMemory::remember(const Configuration& c, const Maneuver& m, int l
             r.maneuver = m;
             r.leadFrames = leadFrames;
             r.level = level;
+            r.power = power;
+            placeIt(r);
             entries_.push_back(std::move(r));
         }
     }
@@ -223,6 +276,68 @@ std::vector<Remembered> TrajectoryMemory::top(size_t n) const {
     std::stable_sort(out.begin(), out.end(), [](const Remembered& a, const Remembered& b) {
         return std::tie(b.gainMs, b.uses, b.leadFrames) < std::tie(a.gainMs, a.uses, a.leadFrames);
     });
+    if (out.size() > n) out.resize(n);
+    return out;
+}
+
+void TrajectoryMemory::usedIn(uint64_t key, const TasMemoryUsage& u) {
+    {
+        std::lock_guard<std::mutex> l(m_);
+        for (Remembered& r : entries_) {
+            if (r.config.key != key) continue;
+            auto same = std::find_if(r.usages.begin(), r.usages.end(), [&](const TasMemoryUsage& x) { return x.hash == u.hash && x.frame == u.frame; });
+            if (same != r.usages.end()) *same = u;
+            else r.usages.push_back(u);
+            if (r.usages.size() > TasMemoryUsage::kMax) r.usages.erase(r.usages.begin());
+        }
+    }
+    save();
+}
+
+void TrajectoryMemory::resolve(uint64_t key, const std::string& level, RunCategory category, int frame, const std::string& outcome) {
+    {
+        std::lock_guard<std::mutex> l(m_);
+        for (Remembered& r : entries_)
+            if (r.config.key == key)
+                for (TasMemoryUsage& u : r.usages)
+                    if (u.level == level && u.category == category && u.frame == frame && u.lead < r.leadFrames) {
+                        u.lead = r.leadFrames;
+                        u.resolved = outcome;
+                    }
+    }
+    save();
+}
+
+bool TrajectoryMemory::forget(uint64_t key) {
+    bool found = false;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        const auto n = entries_.size();
+        entries_.erase(std::remove_if(entries_.begin(), entries_.end(), [&](const Remembered& r) { return r.config.key == key; }), entries_.end());
+        found = entries_.size() != n;
+    }
+    if (found) save();
+    return found;
+}
+
+int TrajectoryMemory::numberOf(uint64_t key) const {
+    std::lock_guard<std::mutex> l(m_);
+    for (size_t i = 0; i < entries_.size(); ++i)
+        if (entries_[i].config.key == key) return static_cast<int>(i) + 1;
+    return 0;
+}
+
+std::vector<Remembered> TrajectoryMemory::all() const {
+    std::lock_guard<std::mutex> l(m_);
+    return entries_;
+}
+
+std::vector<Remembered> TrajectoryMemory::here(const std::string& level, size_t n) const {
+    std::lock_guard<std::mutex> l(m_);
+    std::vector<Remembered> out;
+    for (const Remembered& r : entries_)
+        if (r.placed && r.level == level) out.push_back(r);
+    std::stable_sort(out.begin(), out.end(), [](const Remembered& a, const Remembered& b) { return a.leadFrames > b.leadFrames; });
     if (out.size() > n) out.resize(n);
     return out;
 }

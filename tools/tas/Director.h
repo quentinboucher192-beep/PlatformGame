@@ -20,12 +20,16 @@
 namespace cosmic::tas {
 
 class Portfolio;
+class AdviceBoard;
 
 /// What an essayeur does now (the progress file's « workers »).
 struct WorkerState {
     std::string arm;       // the strategy (Portfolio ids)
     int first = 0, last = -1;  // the sections it searches (0-based; last < 0: to the exit)
     int64_t attempts = 0;  // attempts it simulated since the training started
+    /// 2.104: what it plays now, when its strategy says (the trajectories, an advice: Slice::live).
+    bool live = false;
+    LiveTry now;
 };
 
 class Director {
@@ -58,6 +62,10 @@ public:
     std::function<void(const Thought&)> sink;
     /// The essayeurs now (one per core).
     std::vector<WorkerState> workers() const;
+    /// 2.104: what essayeur `worker` plays now (Slice::live).
+    void live(int worker, const LiveTry& t);
+    /// 2.104: the administrator's advice (Advice.h): while one waits, its core first (none: no advice).
+    AdviceBoard* advice = nullptr;
     int threads() const { return threads_; }
 
 private:

@@ -110,6 +110,8 @@ struct SearchOptions {
     // as they go, and the clock of each better run that finishes the category (before its
     // verification), from the search's threads.
     const std::atomic<bool>* stopRequested = nullptr;
+    /// 2.104: the round ends as soon as it can (an advice that waits for the next round: Advice.h).
+    const std::atomic<bool>* roundEnd = nullptr;
     std::atomic<int64_t>* exploredTotal = nullptr;
     std::function<void(float clock)> onBest;
     /// The attempts as they go, by batches (one generation of a beam, one refinement, the re-joins

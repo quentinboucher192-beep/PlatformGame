@@ -69,6 +69,8 @@
 #include "game/tas/TasVerify.h"
 #include "tools/tas/Branch.h"
 #include "tools/tas/Course.h"
+#include "game/tas/TasMemoryFile.h"
+#include "tools/tas/Advice.h"
 #include "tools/tas/Director.h"
 #include "tools/tas/Memory.h"
 #include "tools/tas/Output.h"
@@ -76,6 +78,7 @@
 #include "tools/tas/Portfolio.h"
 #include "tools/tas/Search.h"
 #include "tools/tas/Sim.h"
+#include "tools/tas/Map.h"
 #include "tools/tas/Trajectory.h"
 
 using namespace cosmic;
@@ -98,6 +101,7 @@ int usage() {
     std::fprintf(stderr,
                  "Usage : cosmic_tas <niveau> <catégorie> [--budget minutes] [--seed-replay fichier] [--threads n] [--beam n] [--seed n] [--out dossier] [--no-planner]\n"
                  "        [--until-stopped] [--round minutes] [--progress fichier] [--stop-file fichier] [--stop-on-stdin] [--user-dir dossier] [--server url]\n"
+                 "        [--advice fichier]\n"
                  "        [--guide replay.cprz [--guide-name joueur]]...\n"
                  "        [--phase] [--phase-source replay]... [--phase-budget minutes] [--realign replay [--realign-through n] [--realign-source replay]... [--realign-out fichier]]\n"
                  "        [--branch replay [--branch-through n] [--branch-out dossier] [--branch-share f]]\n"
@@ -180,6 +184,8 @@ struct Training {
 
     /// Called at each write (under m): the essayeurs and the memory of the TAS's mind.
     std::function<void(TasProgress&)> refresh;
+    /// 2.104: called by the writer before each write, outside m (the advice file polled).
+    std::function<void()> tick;
     /// A thought of the TAS's mind, kept in the file (the last TasThought::kMax).
     void thought(const tas::Thought& t) {
         std::lock_guard<std::mutex> l(m);
@@ -241,6 +247,7 @@ struct Training {
                     due = elapsed() - windowStart >= TasProgress::kWindowMs;
                 }
                 if (due) closeWindow();
+                if (tick) tick();
                 write();
                 l.lock();
                 cv.wait_for(l, std::chrono::milliseconds(500), [this] { return done; });
@@ -430,26 +437,90 @@ int main(int argc, char** argv) {
     // --no-memory: none) keeps the configurations already solved, for every level.
     std::shared_ptr<tas::TrajectoryMemory> memory;
     std::shared_ptr<tas::Director> director;
+    // 2.104 (docs/TAS.md « Conseiller l'IA »): --advice <file> (written by the game): the
+    // administrator's advice, polled by the progress writer, tested on a core of their own.
+    std::shared_ptr<tas::AdviceBoard> adviceBoard;
+    std::shared_ptr<tas::AdviceArm> adviceArm;
     if (portfolio) {
         portfolio->trajectory().options().level = levelId;
+        portfolio->trajectory().options().category = category;
         if (!flag("--no-memory")) {
             const std::string mf = value("--memory", "");
-            memory = std::make_shared<tas::TrajectoryMemory>(mf.empty() ? Paths::userDir() / "tas" / "memory.json" : Paths::fromUtf8(mf));
+            const fs::path memoryFile = mf.empty() ? Paths::userDir() / "tas" / "memory.json" : Paths::fromUtf8(mf);
+            memory = std::make_shared<tas::TrajectoryMemory>(memoryFile);
             memory->load();
             portfolio->trajectory().options().memory = memory.get();
+            // 2.104: the run a configuration is learned on, kept once (its replay: the memory's « Configurations
+            // mémorisées » play it), next to the memory's file.
+            auto runsMutex = std::make_shared<std::mutex>();
+            const std::string levelHash = fp->hash;
+            portfolio->trajectory().options().saveRun = [memoryFile, runsMutex, levelId, levelHash](const std::vector<InputFrame>& run) -> uint64_t {
+                const uint64_t h = tasInputsHash(run, run.size());
+                const fs::path file = tasMemoryRunFile(memoryFile, h);
+                std::lock_guard<std::mutex> l(*runsMutex);
+                std::error_code ec;
+                if (fs::exists(file, ec)) return h;
+                fs::create_directories(file.parent_path(), ec);
+                ReplayData d;
+                d.levelId = levelId;
+                d.levelHash = levelHash;
+                d.attemptId = makeUuidV4();
+                d.seed = levelSeed(levelId);
+                d.keysPerSlot = true;
+                d.inputs = run;
+                d.frames.push_back(ReplayFrame{});
+                return FileUtil::writeBinary(file, d.encode()) ? h : 0;
+            };
         }
         if (flag("--director")) {
             director = std::make_shared<tas::Director>(*portfolio, opt.threads);
             opt.director = director.get();
             director->sink = [&training](const tas::Thought& t) { training.thought(t); };
             training.edit([](TasProgress& p) { p.director = true; });
-            training.refresh = [director, memory](TasProgress& p) {
+            if (const std::string af = value("--advice", ""); !af.empty()) {
+                adviceBoard = std::make_shared<tas::AdviceBoard>(Paths::fromUtf8(af));
+                adviceBoard->think = [director](const tas::Thought& t) { director->think(t); };
+                adviceArm = std::make_shared<tas::AdviceArm>(*adviceBoard, portfolio->trajectory().options(), memory.get());
+                // 2.104: « Oublier… » (the game's file), an improvement applied (its usage resolved: the run's alarm off).
+                adviceBoard->forget = [memory](uint64_t key) {
+                    if (memory) memory->forget(key);
+                };
+                adviceBoard->onDone = [memory, levelId, category](const TasAdvice& a, const TasAdviceState& st) {
+                    // A faster run found (offered to the verification like any other: « applied »), or nothing at
+                    // that place (no spot in that configuration on the run any more, no earlier join: « nothing »):
+                    // the alarm off. An earlier join that does not carry to the exit (its lead offered for a
+                    // branch), or its minutes spent first: the run can still go faster, tried again next time.
+                    if (!memory || a.kind != TasAdvice::Kind::Apply) return;
+                    if (st.foundMs > 0) memory->resolve(a.config, levelId, category, a.startFrame, "applied");
+                    else if (st.leadFrames <= 0 && st.why != "time") memory->resolve(a.config, levelId, category, a.startFrame, "nothing");
+                };
+                portfolio->setAdvice(adviceArm.get());
+                director->advice = adviceBoard.get();
+                training.tick = [adviceBoard] { adviceBoard->poll(); };
+            }
+            training.refresh = [director, memory, adviceBoard, levelId](TasProgress& p) {
                 p.workers.clear();
-                for (const tas::WorkerState& w : director->workers()) p.workers.push_back(TasWorker{w.arm, w.first, w.last, w.attempts});
+                for (const tas::WorkerState& w : director->workers()) {
+                    TasWorker x{w.arm, w.first, w.last, w.attempts};
+                    if (w.live) {
+                        // What it plays now (2.104: the map's « Essais en cours »).
+                        x.live = true;
+                        x.clockMs = static_cast<int64_t>(std::llround(static_cast<double>(w.now.clock) * 1000.0));
+                        x.x = static_cast<int>(std::lround(w.now.feet.x));
+                        x.y = static_cast<int>(std::lround(w.now.feet.y));
+                        x.trying = tas::tasManeuverOf(w.now.m, w.now.power);
+                        x.pathStep = w.now.step;
+                        for (size_t k = 0; k < w.now.path.size() && k < TasAnchor::kPathMax; ++k) {
+                            x.path.push_back(static_cast<int>(std::lround(w.now.path[k].x)));
+                            x.path.push_back(static_cast<int>(std::lround(w.now.path[k].y)));
+                        }
+                        x.advice = w.now.advice;
+                    }
+                    p.workers.push_back(std::move(x));
+                }
+                if (adviceBoard) p.advice = adviceBoard->states();
                 if (memory) {
-                    p.memorySize = static_cast<int64_t>(memory->size());
-                    p.memoryTop.clear();
-                    for (const tas::Remembered& r : memory->top(TasMemoryEntry::kMax)) {
+                    auto entry = [](const tas::Remembered& r) {
                         TasMemoryEntry e;
                         e.rise = r.config.rise;
                         e.riseAt = r.config.riseAt;
@@ -460,8 +531,21 @@ int main(int argc, char** argv) {
                         e.uses = r.uses;
                         e.gainMs = r.gainMs;
                         e.level = r.level;
-                        p.memoryTop.push_back(std::move(e));
-                    }
+                        if (r.placed) {
+                            e.placed = true;
+                            e.x = static_cast<int>(std::lround(r.x));
+                            e.y = static_cast<int>(std::lround(r.y));
+                            e.clockMs = static_cast<int64_t>(std::llround(static_cast<double>(r.clock) * 1000.0));
+                            e.maneuver = tas::tasManeuverOf(r.maneuver, r.power);
+                        }
+                        return e;
+                    };
+                    p.memorySize = static_cast<int64_t>(memory->size());
+                    p.memoryTop.clear();
+                    for (const tas::Remembered& r : memory->top(TasMemoryEntry::kMax)) p.memoryTop.push_back(entry(r));
+                    // 2.104: those learned in this level, where (its map's « Apprentissages »).
+                    p.memoryHere.clear();
+                    for (const tas::Remembered& r : memory->here(levelId, TasMemoryEntry::kMaxHere)) p.memoryHere.push_back(entry(r));
                 }
             };
             char line[160];
@@ -731,12 +815,14 @@ int main(int argc, char** argv) {
     std::vector<InputFrame> best;
     int64_t bestMs = 0;
     std::mutex keepMutex;  // best, bestMs, improvements: the verifier's thread writes them
+    std::vector<InputFrame> seedRun;  // 2.104: the run the training started from, verified (the map, a splice advice)
     if (!opt.seedRun.empty()) {
         training.edit([](TasProgress& p) { p.phase = TasPhase::Verifying; });
         const tas::Verified sv = tas::recordAndVerify(content, *level, *fp, category, opt.seedRun, 0);
         std::vector<int64_t> splits;
         if (sv.ok) {
             best = opt.seedRun;
+            seedRun = opt.seedRun;
             bestMs = sv.record.timeMs;
             splits = splitsAt(sv.record.splits, cpIds);
             say("Course de départ vérifiée : " + formatRunTime(bestMs));
@@ -746,11 +832,29 @@ int main(int argc, char** argv) {
         }
         training.edit([&](TasProgress& p) {
             p.seedMs = bestMs;
+            p.seedSplits = splits;
             p.bestMs = bestMs;
             p.bestSplits = splits;
             p.bestElapsedMs = training.elapsed();
             p.bestExplored = training.explored.load();
         });
+    }
+
+    // 2.104 (docs/TAS.md « Une configuration améliorée »): the configurations of the memory improved
+    // since this pair's best run used them — the run « améliorable » — applied first, each at its place
+    // (the best run up to there, the new maneuver, then the best run's rest re-joined, or a branch
+    // from its lead), on the advice's core; verified like any other run.
+    if (memory && adviceBoard && !best.empty()) {
+        int applying = 0;
+        for (const tas::Remembered& r : memory->all()) {
+            for (const TasMemoryUsage& u : r.usages) {
+                if (u.level != levelId || u.category != category || !u.resolved.empty() || u.lead >= r.leadFrames) continue;
+                if (u.hash != tasInputsHash(best, static_cast<size_t>(u.end))) continue;  // (another run: not this one)
+                adviceBoard->addApply(r.config.key, u.frame, memory->numberOf(r.config.key), static_cast<int64_t>(r.leadFrames - u.lead) * 1000 / 120);
+                ++applying;
+            }
+        }
+        if (applying > 0) say("Configurations améliorées à appliquer d'abord : " + std::to_string(applying));
     }
 
     // Round after round (a single one without --until-stopped), each from the best run so far.
@@ -775,9 +879,13 @@ int main(int argc, char** argv) {
         if (!v.ok) {
             lastWhy = v.why;
             say("Course refusée à la vérification : " + v.why + ". Rien n'est écrit.");
+            if (adviceBoard) adviceBoard->verdict(job.source, job.clockMs, "refused");
             return done();
         }
-        if (bestMs > 0 && v.record.timeMs >= bestMs) return done();
+        if (bestMs > 0 && v.record.timeMs >= bestMs) {
+            if (adviceBoard) adviceBoard->verdict(job.source, job.clockMs, "beaten");
+            return done();
+        }
         {
             // Never through a wall: a run where Nova is inside a solid (a physics bug) is not written.
             tas::Course ccourse(*level, content, category);
@@ -788,6 +896,7 @@ int main(int argc, char** argv) {
                               formatRunTime(v.record.timeMs).c_str());
                 say(why);
                 if (director) director->think(tas::Thought{"verify", "clip", {static_cast<double>(at), static_cast<double>(v.record.timeMs) / 1000.0}, job.source});
+                if (adviceBoard) adviceBoard->verdict(job.source, job.clockMs, "refused");
                 return done();
             }
         }
@@ -815,6 +924,7 @@ int main(int argc, char** argv) {
             }
             say("Écrit : " + Paths::toUtf8(file));
         }
+        if (adviceBoard) adviceBoard->verdict(job.source, job.clockMs, "kept");
         const std::vector<int64_t> splits = splitsAt(v.record.splits, cpIds);
         training.edit([&](TasProgress& p) {
             p.bestMs = bestMs;
@@ -829,6 +939,55 @@ int main(int argc, char** argv) {
     Verifier verifier;
     verifier.check = keep;
     verifier.start();
+    // 2.104 (docs/TAS.md « La carte du TAS »): the map of the training on a thread of its own — the
+    // best run studied when it changes (its census, its path in the runs' file), the spots searched
+    // put in the progress file every second.
+    std::atomic<bool> mapDone{false};
+    std::thread mapThread;
+    if (portfolio && !training.progressFile.empty()) {
+        mapThread = std::thread([&] {
+            tas::MapExport map(content, *level, category, portfolio->trajectory().options());
+            if (!seedRun.empty()) map.setStart(seedRun, seedMs);
+            int64_t runsSeq = 0;
+            const fs::path runsFile = tasRunsFileFor(training.progressFile);
+            while (!mapDone.load()) {
+                std::vector<InputFrame> b;
+                int64_t bm = 0;
+                {
+                    std::lock_guard<std::mutex> l(keepMutex);
+                    b = best;
+                    bm = bestMs;
+                }
+                if (!b.empty() && map.setBest(b, bm)) FileUtil::writeTextAtomic(runsFile, map.runs(++runsSeq).toJson().dump() + "\n");
+                std::vector<tas::TrajectorySpot> reports = portfolio->trajectory().spotsSnapshot();
+                if (adviceArm) {
+                    const std::vector<tas::TrajectorySpot> more = adviceArm->spots();
+                    reports.insert(reports.end(), more.begin(), more.end());
+                }
+                TasProgress m;
+                map.fill(m, reports);
+                {
+                    std::lock_guard<std::mutex> l(training.m);
+                    training.p.anchors = std::move(m.anchors);
+                    training.p.spots = std::move(m.spots);
+                    training.p.sectionSpots = std::move(m.sectionSpots);
+                    training.p.runsSequence = runsSeq;
+                }
+                for (int k = 0; k < 10 && !mapDone.load(); ++k) std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            }
+        });
+    }
+    struct MapStop {
+        std::atomic<bool>& done;
+        std::thread& t;
+        ~MapStop() {
+            done = true;
+            if (t.joinable()) t.join();
+        }
+    } mapStop{mapDone, mapThread};
+    if (adviceBoard) opt.roundEnd = &adviceBoard->roundBreak;
+    int spliceAdvice = 0;     // an advice « raccorder la course de départ » taken by this round (its id)
+    int64_t spliceFrom = 0;   // ...and the best time then
     opt.onRun = [&](const std::vector<InputFrame>& run, float clock, const std::string& source) {
         const int64_t c = clockMs(clock), b = bestAtomic.load();
         if (b > 0 && c >= b) return;
@@ -1228,6 +1387,7 @@ int main(int argc, char** argv) {
             opt.guides.push_back(std::move(r));
         }
         if (branchRound) {
+            if (adviceBoard) adviceBoard->roundBreak = false;  // (a splice advice waits for a round of the best run)
             // The branch: from its best (its prefix kept, the windows after it), or from its prefix.
             roundFrom = branch.bestMs();
             opt.splice = false;  // (an assemblage from the load would leave the prefix)
@@ -1247,6 +1407,20 @@ int main(int argc, char** argv) {
             const std::string key = std::to_string(bestMs) + "/" + std::to_string(branch.bestMs()) + "/" + phaseGuideKey;
             opt.splice = !opt.guides.empty() && splicedFrom != key;
             splicedFrom = key;
+            // 2.104: an advice « raccorder la course de départ »: the run the training started from is a
+            // guide of this round's splice (section by section, the fastest way among it and the best run).
+            if (adviceBoard)
+                if (auto sa = adviceBoard->takeSplice()) {
+                    if (!seedRun.empty() && seedRun != best) {
+                        opt.guides.push_back(seedRun);
+                        opt.splice = true;
+                        spliceAdvice = sa->id;
+                        spliceFrom = bestMs;
+                        say("Conseil " + std::to_string(sa->id) + " : la course de départ guide l'assemblage de ce tour");
+                    } else {
+                        adviceBoard->finish(sa->id, "no_seed");
+                    }
+                }
             if (!best.empty()) {
                 opt.seedRun = best;
                 opt.keepSeedSections = 0;
@@ -1283,6 +1457,12 @@ int main(int argc, char** argv) {
             else say(who + " : tout le niveau");
         }
         const tas::SearchOutcome found = tas::search(content, *level, opt);
+        if (spliceAdvice > 0) {
+            // The advice's splice: where it finished, what it gained (its run verified like any other).
+            const int64_t sc = found.spliceClock >= 0.0f ? clockMs(found.spliceClock) : 0;
+            adviceBoard->spliced(spliceAdvice, sc, sc > 0 && spliceFrom > 0 && sc < spliceFrom ? spliceFrom - sc : 0);
+            spliceAdvice = 0;
+        }
         if (phaseRounds && !found.early.empty() && !training.stop.load()) {
             // The round's arrivals earlier than the best run that did not re-join it: realigned on
             // every source (docs/TAS.md « Le réalignement de phase »), the largest leads first.
@@ -1325,6 +1505,8 @@ int main(int argc, char** argv) {
         drainAll();
         if (writeFailed) break;
     } while (untilStopped && !training.stop.load());
+    mapDone = true;
+    if (mapThread.joinable()) mapThread.join();
     if (branching) branchVerifier.stop();
     verifier.stop();
     if (writeFailed) return finish(TasPhase::Failed, "Écriture impossible dans " + Paths::toUtf8(file.parent_path()), 1);

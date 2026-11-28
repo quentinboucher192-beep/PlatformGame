@@ -305,8 +305,13 @@ void TasTraining::launch(Job& j) {
     fs::create_directories(trainingDir(), ec);
     j.progressFile = trainingDir() / (fileStem(j.pair) + ".progress.json");
     j.stopFile = trainingDir() / (fileStem(j.pair) + ".stop");
+    j.adviceFile = tasAdviceFileFor(j.progressFile);
     fs::remove(j.progressFile, ec);
     fs::remove(j.stopFile, ec);
+    fs::remove(j.adviceFile, ec);
+    fs::remove(tasRunsFileFor(j.progressFile), ec);
+    j.advice.clear();
+    j.runs.reset();
     const fs::path seed = seedFor ? seedFor(j.pair) : fs::path();
     j.hasSeed = !seed.empty();
     std::vector<std::string> args = {Paths::toUtf8(tool),
@@ -334,7 +339,12 @@ void TasTraining::launch(Job& j) {
     }
     // The strategies side by side (docs/TAS.md « Le portefeuille »), the TAS's mind, its memory.
     args.push_back("--portfolio");
-    if (settings_.director) args.push_back("--director");
+    if (settings_.director) {
+        args.push_back("--director");
+        // 2.104: the administrator's advice (written by sendAdvice, polled by the training).
+        args.push_back("--advice");
+        args.push_back(Paths::toUtf8(j.adviceFile));
+    }
     if (settings_.memory) {
         args.push_back("--memory");
         args.push_back(Paths::toUtf8(memoryFile()));
@@ -671,6 +681,62 @@ void TasTraining::readProgress(Job& j) {
     }
 }
 
+namespace {
+
+template <class T>
+bool ready(const std::future<T>& f) {
+    return f.valid() && f.wait_for(std::chrono::seconds(0)) == std::future_status::ready;
+}
+
+}  // namespace
+
+/// 2.104: the progress file (and the runs' paths when they changed) read and parsed on a thread: the
+/// map makes the file larger, the game's frame never waits for it.
+static void pollFiles(TasTraining::Job& j, bool due, TasTraining& t) {
+    if (ready(j.progressRead)) {
+        auto p = j.progressRead.get();
+        if (p && p->levelId == j.pair.levelId && p->category == j.pair.category && (!j.progress || p->sequence >= j.progress->sequence)) {
+            j.progress = std::move(p);
+            t.noteCurve(j);
+        }
+    }
+    if (ready(j.runsRead))
+        if (auto r = j.runsRead.get(); r && (!j.runs || r->sequence >= j.runs->sequence)) j.runs = std::move(r);
+    if (!due || j.progressFile.empty()) return;
+    if (!j.progressRead.valid())
+        j.progressRead = std::async(std::launch::async, [file = j.progressFile]() -> std::optional<TasProgress> {
+            auto text = FileUtil::readText(file);
+            return text ? TasProgress::parse(*text) : std::nullopt;
+        });
+    if (!j.runsRead.valid() && j.progress && j.progress->runsSequence > 0 && (!j.runs || j.runs->sequence < j.progress->runsSequence))
+        j.runsRead = std::async(std::launch::async, [file = tasRunsFileFor(j.progressFile)]() -> std::optional<TasRuns> {
+            auto text = FileUtil::readText(file);
+            return text ? TasRuns::parse(*text) : std::nullopt;
+        });
+}
+
+bool TasTraining::sendAdvice(const TasPair& p, TasAdvice a, std::string* why) {
+    auto fail = [&](const char* w) {
+        if (why) *why = w;
+        return false;
+    };
+    for (auto& jp : jobs_) {
+        Job& j = *jp;
+        if (!(j.pair == p) || j.state != JobState::Running) continue;
+        if (j.adviceFile.empty() || !settings_.director) return fail("L'IA du TAS n'est pas active pour cet entraînement.");
+        if (j.advice.size() >= static_cast<size_t>(TasAdvice::kMaxAdvice)) return fail("Trop de conseils pour cet entraînement : arrêtez-le et relancez-le.");
+        a.id = static_cast<int>(j.advice.size()) + 1;
+        j.advice.push_back(a);
+        if (!FileUtil::writeTextAtomic(j.adviceFile, tasAdviceFileJson(j.advice).dump() + "\n")) {
+            j.advice.pop_back();
+            return fail("Écriture du conseil impossible.");
+        }
+        Log::info("TAS : conseil {} envoyé à l'entraînement de {}", a.id, p.key());
+        return true;
+    }
+    return fail("Cette paire ne s'entraîne pas en ce moment.");
+}
+
 void TasTraining::ended(Job& j) {
     readProgress(j);
     if (j.process) {
@@ -700,7 +766,7 @@ void TasTraining::update(float dt) {
     for (auto& jp : jobs_) {
         Job& j = *jp;
         if (j.state != JobState::Running && j.state != JobState::Stopping) continue;
-        if (poll) readProgress(j);
+        pollFiles(j, poll, *this);
         if (j.state == JobState::Running) {
             if (!j.leaseId.empty() && !j.releasing) {
                 if (now - j.lastBeatSent >= kBeatEvery) heartbeat(j);

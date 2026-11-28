@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "engine/core/Json.h"
+#include "game/tas/TasMemoryFile.h"
 #include "tools/tas/Trajectory.h"
 
 namespace cosmic {
@@ -48,6 +49,22 @@ struct Remembered {
     int uses = 0;         // played again from memory
     int64_t gainMs = 0;   // the time it made the runs gain in all
     std::string level;    // where it was found first
+    /// 2.104: where in `level` (Nova's feet at the spot's start, the clock there; placed: known — the
+    /// entries learned before 2.104 have no place) and the power of maneuver.key (its id).
+    bool placed = false;
+    float x = 0.0f, y = 0.0f, clock = 0.0f;
+    std::string power;
+    /// 2.104 (game/tas/TasMemoryFile.h): where it was learned — the category, the run (its inputs'
+    /// hash: its replay in memory_runs/), the spot's frame, the run's frame re-joined, the frames the
+    /// maneuver played (run-length coded) —, the runs that use it, its lead before its last
+    /// improvement, when it was learned.
+    RunCategory category = RunCategory::AnyPercent;
+    uint64_t runHash = 0;
+    int frame = -1, joinAt = -1;
+    std::string frames;
+    std::vector<TasMemoryUsage> usages;
+    int improvedFrom = 0;
+    int64_t learnedAt = 0;
     Json toJson() const;
     static std::optional<Remembered> fromJson(const Json& j);
 };
@@ -62,12 +79,34 @@ public:
     /// The configuration's entry (nullopt: never solved).
     std::optional<Remembered> find(uint64_t key) const;
     /// Solved (or solved better: a larger lead): kept, and the file written.
-    void remember(const Configuration& c, const Maneuver& m, int leadFrames, const std::string& level);
+    /// `place` (2.104): where (the spot's feet, its clock), `power`: the power of m.key, `learned`: the
+    /// run and the frames (its replay). A larger lead than the one known replaces the maneuver: an
+    /// improvement (its runs then « améliorable »: TasMemoryRecord::improvable).
+    struct Learned {
+        RunCategory category = RunCategory::AnyPercent;
+        uint64_t runHash = 0;
+        size_t frame = 0, joinAt = 0;
+        std::vector<InputFrame> frames;
+    };
+    void remember(const Configuration& c, const Maneuver& m, int leadFrames, const std::string& level, const Vec2* place = nullptr, float clock = 0.0f,
+                  const std::string& power = {}, const Learned* learned = nullptr);
+    /// 2.104: a run that uses the configuration (its maneuver now); the same place of the same run once.
+    void usedIn(uint64_t key, const TasMemoryUsage& u);
+    /// 2.104: the usage at `frame` of a run of (level, category) brought up to the maneuver now:
+    /// « applied » (the run updated) or « nothing » (it gives nothing there).
+    void resolve(uint64_t key, const std::string& level, RunCategory category, int frame, const std::string& outcome);
+    /// 2.104: taken away (« Oublier… »): true when it was there.
+    bool forget(uint64_t key);
+    /// 2.104: its number (its place in the file, from 1; 0: none), every entry (a copy).
+    int numberOf(uint64_t key) const;
+    std::vector<Remembered> all() const;
     /// Played again from memory, and what it gained.
     void used(uint64_t key, int64_t gainMs);
     size_t size() const;
     /// The entries that gained the most (for the screen).
     std::vector<Remembered> top(size_t n) const;
+    /// 2.104: the entries learned in `level` with their place (the map), the largest leads first.
+    std::vector<Remembered> here(const std::string& level, size_t n) const;
 
 private:
     void save() const;

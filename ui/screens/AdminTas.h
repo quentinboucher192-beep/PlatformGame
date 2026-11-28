@@ -19,6 +19,24 @@
 // best–worst and median; the sections reached), the rounds of cosmic_tas, and the counts of the
 // whole training and of the round (finished, their times, where the others stopped). Échap / B or
 // the row selected again closes it.
+//
+// 2.104 (docs/TAS.md « La carte du TAS »): the tabs of the row selected are « Courbe », « Carte », one
+// per section of the level (DÉPART → CP1 … CPn → ARRIVÉE, its gain on the run the training started
+// from under its name) and « IA ». The map and the sections take the whole page (the row selected kept
+// at its top): the real level drawn small, zoomed and moved with the mouse, the keyboard and the
+// gamepad, the best run and the start run, the anchor points of the trajectories with the ways they
+// tried, the essayeurs live, what the memory learned there, and the advice of the administrator — a
+// frame drawn on the map and words the TAS's AI understands (game/tas/TasAdvice.h), tested on a core
+// of its own (AdminTasMap.cpp).
+//
+// 2.104 (docs/TAS.md « Configurations mémorisées », « Une configuration améliorée »): « IA » has two
+// sub-tabs, « Pensées et essayeurs » and « Configurations mémorisées »: the memory of the TAS (every
+// level's, this one's first), sorted, each configuration with the replay of the run where it was
+// learned (the game's own rendering, played, paused, frame by frame, slowed down, looped), its inputs,
+// its facts, the replay viewer at that instant, « Oublier… », comments of this computer and « On peut
+// aller plus vite ici » (an advice: the configuration searched again more widely). A run that uses
+// a configuration improved since is « améliorable »: in the list, on the screen's header, on the
+// configuration's row (AdminTasMemory.cpp).
 
 #include <functional>
 #include <future>
@@ -33,6 +51,8 @@
 #include "engine/core/Paths.h"
 #include "engine/rendering/Text.h"
 #include "game/online/OnlineTypes.h"
+#include "game/tas/TasAdvice.h"
+#include "game/tas/TasMemoryFile.h"
 #include "game/tas/TasProgress.h"
 #include "ui/widgets/ChartView.h"
 #include "ui/widgets/Charts.h"
@@ -132,6 +152,28 @@ std::string roundText(int round, bool live, int session = 0);
 /// « Morts » (« Morts ou touchés » in No damage): what broke the category.
 const char* brokenWord(RunCategory c);
 
+/// 2.104 (docs/TAS.md « Une configuration améliorée »): a configuration of the memory improved since a
+/// run of this computer used it — that run can go faster (« améliorable »).
+struct Improvable {
+    uint64_t key = 0;
+    int number = 0;      // « n°17 »
+    int frame = 0;       // where in the run
+    int64_t gainMs = 0;  // the lead gained since the run used it
+};
+/// The usages of `memory` in (level, category) not brought up to their configuration yet whose run is
+/// one of `runs` (the hash of its inputs up to the maneuver's end): the largest gain first.
+std::vector<Improvable> improvableIn(const std::vector<TasMemoryRecord>& memory, const std::string& level, RunCategory c,
+                                     const std::vector<std::vector<InputFrame>>& runs);
+/// « La configuration n°17 a été améliorée (+0,042 s) : cette course peut aller plus vite. Relancez
+/// l'entraînement pour la mettre à jour. » (the largest; with the count of the others).
+std::string improvableText(const std::vector<Improvable>& list);
+/// An advice's result in short (French): « course gardée : −0,042 s », « aucune ne rejoint plus tôt »…;
+/// `tone`: 1 good, -1 bad, 0 neither.
+std::string adviceResult(const TasAdvice& a, const TasAdviceState* st, int* tone);
+/// The runs of this computer of every pair `memory` has an improvable usage in (its own trainings', the
+/// downloaded, the shipped: their replays read), the improvable ones by pair key: for a worker thread.
+std::map<std::string, std::vector<Improvable>> scanImprovable(const std::vector<TasMemoryRecord>& memory, const std::vector<Local>& pairs);
+
 }  // namespace tasadmin
 
 /// What draw() placed (the fit tests): every text with its box and size, every button.
@@ -173,6 +215,21 @@ struct AdminTasLayout {
     int mindTab = -1;  // the tab « IA » (a short column: the mind apart), else -1
     Rect mind;
     int thoughtsDrawn = 0, workersDrawn = 0, memoryDrawn = 0;
+    // 2.104: the tabs (« Courbe », « Carte », the sections, « IA »), the page they take, the map (its
+    // view, its overview, its layers, its panel), a section (its cards, its map, its timeline, its list),
+    // the advice's popover; what was drawn on them.
+    int mapTab = -1, firstSectionTab = -1, sectionTabs = 0;
+    bool fullPage = false, levelDrawn = false;
+    Rect map, overview, side, popover, sectionCards, timeline;
+    int anchorsDrawn = 0, spotsDrawn = 0, livePaths = 0, adviceDrawn = 0, adviceChips = 0, layerToggles = 0, statCards = 0, bestTries = 0;
+    int timelineBars = 0, sectionBorders = 0, overviewTicks = 0, memoryMarks = 0, mapLabels = 0;
+    // 2.104: « IA » (its sub-tabs) › « Configurations mémorisées »: the list (its rows), the detail (the
+    // replay played, its controls, the inputs, the facts, the comments), the alarms « améliorable ».
+    int mindSub = -1;
+    std::vector<Rect> mindSubTabs;
+    Rect memList, memDetail, clip, clipControls, inputs, facts, comments;
+    int memoryRows = 0, inputRows = 0, improvableMarks = 0, commentsDrawn = 0, thumbs = 0;
+    bool clipShown = false;  // the game's rendering of the replay drawn (else why not, said)
 };
 
 class AdminTas {
@@ -184,6 +241,32 @@ public:
     void enter(bool force = false);
     /// The tests: the progress file of a training shown as if the selected pair were training.
     void setPreviewProgress(std::optional<TasProgress> p) { previewProgress_ = std::move(p); }
+    /// 2.104, the tests: the runs' paths file and the advice sent of that training.
+    void setPreviewRuns(std::optional<TasRuns> r) { previewRuns_ = std::move(r); }
+    void setPreviewAdvice(std::vector<TasAdvice> a) { previewAdvice_ = std::move(a); }
+    /// 2.104: the advice's frame drawn (world px) and its popover opened with `text` (the tests,
+    /// as a drag of the mouse then typing do).
+    void openAdvice(const Rect& world, const std::string& text);
+    bool adviceOpen() const { return advice_.open; }
+    void closeAdvice() {
+        advice_ = AdviceDraft{};
+        framing_ = Framing::None;
+    }
+    /// The map's view (world px shown, the tests): its centre and scale (screen px per world px).
+    struct MapView {
+        float cx = 0.0f, cy = 0.0f, scale = 0.0f;
+        bool set = false;
+    };
+    MapView& mapView() { return mapView_; }
+    /// 2.104, the tests: the memory as if read from its file, the sub-tab of « IA » (0: thoughts, 1: the
+    /// configurations), the configuration shown, the runs « améliorable » of a pair (its key).
+    void setPreviewMemory(std::vector<TasMemoryRecord> m) { previewMemory_ = std::move(m); }
+    void setMindSub(int s) { mindSub_ = s; }
+    void selectMemory(uint64_t key) { memSel_ = key; }
+    void setImprovable(const std::string& pairKey, std::vector<tasadmin::Improvable> v) { improvable_[pairKey] = std::move(v); }
+    /// The replay of the configuration shown: ready (its frame now, its frames), playing.
+    bool clipReady() const;
+    int clipFrame() const;
     void draw(const Rect& inner);
     const AdminTasLayout& lastLayout() const { return layout_; }
 
@@ -200,8 +283,10 @@ public:
     bool selected(const std::string& levelId, RunCategory c) const { return !selLevel_.empty() && selLevel_ == levelId && selCat_ == c; }
     /// Échap / B closes the curve first (ADMINISTRATION does not leave).
     bool capturesBack() const { return !selLevel_.empty(); }
+    /// 2.104: the advice's popover or the framing has the keys (text typed, Échap / B cancels it).
+    bool capturesKeys() const { return advice_.open || framing_ != Framing::None || forgetAsk_ != 0; }
     /// The curve's tabs have the keyboard / gamepad focus: LB / RB are theirs (not ADMINISTRATION's).
-    bool capturesTabs() const { return !selLevel_.empty() && tabsFocused_; }
+    bool capturesTabs() const { return !selLevel_.empty() && (tabsFocused_ || capturesKeys()); }
     /// The curve's tab (0: « TOUT », k: CPk) and its zoomed view (the tests).
     int curveTab() const { return cpTab_; }
     void setCurveTab(int tab) { cpTab_ = std::max(0, tab); }
@@ -223,6 +308,67 @@ private:
                            const TasProgress* live);
     /// 2.101: the TAS's mind under the curve: its thoughts, its essayeurs, its memory.
     void drawMind(const TasProgress& p, const Rect& r);
+    /// 2.104 (AdminTasMap.cpp): the tabs of the row selected, what each one is.
+    enum class TabKind { Curve, Map, Section, Mind };
+    struct TabInfo {
+        TabKind kind = TabKind::Curve;
+        int section = 0;  // a section's (0-based)
+    };
+    std::vector<TabInfo> tabsOf(const tasadmin::Row& row) const;
+    bool fullPageTab(const tasadmin::Row& row) const;
+    /// The data of the map: the training's progress (live, or the tests'), its runs' paths, its advice sent.
+    const TasProgress* mapProgress(const tasadmin::Row& row) const;
+    const TasRuns* mapRuns(const tasadmin::Row& row) const;
+    std::vector<TasAdvice> adviceSent(const tasadmin::Row& row) const;
+    bool canAdvise(const tasadmin::Row& row, std::string* why = nullptr) const;
+    /// The tabs' row (two lines each: its name, its gain), at the top of the panel; returns its height.
+    float drawTabs(const tasadmin::Row& row, const Rect& r, const std::vector<TabInfo>& tabs);
+    void drawMapTab(const tasadmin::Row& row, const Rect& r);
+    void drawSectionTab(const tasadmin::Row& row, const Rect& r, int section);
+    /// The level drawn in `dst` for the view `v` (loaded the first time, its terrain baked over frames).
+    bool drawLevel(const std::string& levelId, const Rect& dst, const MapView& v);
+    /// The overlays of the map in `dst` (the best run, the start run, anchors, live tries, memory,
+    /// advice, sections); `section` >= 0: a section's map (its places, the top 3 labelled).
+    void drawOverlays(const tasadmin::Row& row, const Rect& dst, const MapView& v, int section);
+    /// Zoom, pan, framing with the mouse, the keyboard and the gamepad over `dst`.
+    void mapInput(const std::string& id, const Rect& dst, MapView& v, const Rect& world, bool sectionMap);
+    void drawOverview(const tasadmin::Row& row, const Rect& r);
+    void drawMapSide(const tasadmin::Row& row, const Rect& r);
+    void drawAdvicePopover(const tasadmin::Row& row, const Rect& bounds);
+    /// The popover's rect in `bounds` (beside its frame); the powers the words can name (the content's, French and English).
+    Rect adviceRect(const Rect& bounds) const;
+    std::vector<TasAdvicePower> advicePowers() const;
+    bool levelReady(const std::string& levelId) const;
+    /// The whole level (its bounds) and a section's box on the best run (world px).
+    Rect levelBox(const std::string& levelId) const;
+    Rect sectionBox(const tasadmin::Row& row, int section) const;
+    /// A toggle chip (a swatch, a label): returns its width; `on` flipped when clicked.
+    float layerChip(const std::string& id, float x, float y, float h, const std::string& label, Color swatch, bool& on, float maxRight);
+    /// Text wrapped to `w` at `size`, at most `lines` lines, from `y` (returns the height used).
+    float paragraph(const std::string& t, float x, float y, float w, float size, Color c, int lines, FontFace face = FontFace::Body, bool verbatim = false);
+    /// 2.104 (AdminTasMemory.cpp): « IA » and its sub-tabs; « Configurations mémorisées »: the list,
+    /// a row (its drawing of the situation), the detail, the replay and its controls, the inputs.
+    void drawMindTab(const tasadmin::Row& row, const Rect& r, const TasProgress* mind);
+    void drawMemoryTab(const tasadmin::Row& row, const Rect& r);
+    void drawMemoryDetail(const tasadmin::Row& row, const TasMemoryRecord& e, const Rect& r);
+    void drawConfigThumb(const TasMemoryRecord& e, const Rect& r, Color c);
+    void drawClip(const TasMemoryRecord& e, const Rect& r);
+    float drawClipControls(const Rect& r);
+    void drawInputs(const TasMemoryRecord& e, const Rect& r);
+    float drawMemoryComments(const tasadmin::Row& row, const TasMemoryRecord& e, const Rect& r);
+    /// A segment of a segmented control (`on`: chosen); true when chosen by a click, Entrée / A.
+    bool segment(const std::string& id, const Rect& r, const std::string& label, bool on, float size = 13.5f);
+    /// The small pill « améliorable » (its tooltip: improvableText); returns its width (0: no room).
+    float improvablePill(const std::string& id, float x, float cy, float maxW, const std::vector<tasadmin::Improvable>& list);
+    /// The memory's file and the comments read on a thread (again when the file changed), the runs
+    /// « améliorable » scanned on a thread after them.
+    void pollMemory();
+    const std::vector<TasMemoryRecord>& memoryEntries() const { return previewMemory_ ? *previewMemory_ : memory_; }
+    /// The advice « On peut aller plus vite ici » sent for a configuration (the training under way's),
+    /// where it stands; nullptr: none.
+    const TasAdvice* configAdvice(const tasadmin::Row& row, uint64_t key, const TasAdviceState** st) const;
+    bool forgetConfig(const TasMemoryRecord& e, std::string* why);
+    void openClipInViewer(const TasMemoryRecord& e);
     void publish(const tasadmin::Row& r, std::function<void(bool)> done);
     void publishNext();
     std::vector<const tasadmin::Local*> shown() const;
@@ -284,6 +430,64 @@ private:
     bool inList_ = false;  // drawing the rows (their scroll region cuts what is out of it)
     Rect textClip_;        // a scroll region of the curve's panel being drawn: what it cuts is not placed
     std::optional<TasProgress> previewProgress_;  // setPreviewProgress (the tests: a training's file without a training)
+    std::optional<TasRuns> previewRuns_;
+    std::vector<TasAdvice> previewAdvice_;
+    // 2.104: the map and the sections (AdminTasMap.cpp): their views, the level drawn small, the
+    // layers shown, the framing of an advice and its popover.
+    MapView mapView_, secView_;
+    int secViewOf_ = -1;
+    struct LevelView;
+    std::shared_ptr<LevelView> levelView_;  // (shared: its type is AdminTasMap.cpp's)
+    bool layers_[6] = {true, false, true, true, true, true};  // best, start, anchors, live, memory, advice
+    bool secLayers_[4] = {true, true, true, true};            // best, start, anchors, live
+    bool usefulOnly_ = true;
+    enum class Framing { None, Armed, Drawing };
+    Framing framing_ = Framing::None;
+    bool framingSection_ = false;
+    Vec2 frameFrom_;  // world
+    Rect frameWorld_;
+    enum class MapDrag { None, Pan };
+    MapDrag mapDrag_ = MapDrag::None;
+    bool mapDragSection_ = false;
+    Vec2 mapDragFrom_;
+    MapView mapDragView_;
+    Rect popRect_;           // the popover's rect this frame (the map's labels keep off it)
+    std::string viewLevel_;  // the level the views were fitted to
+    struct AdviceDraft {
+        bool open = false, section = false;
+        Rect world;
+        std::string text, parsedFor, error;
+        TasAdvice draft;
+        std::vector<std::string> unknown;
+        bool focusText = false;
+    } advice_;
+    float pulse_ = 0.0f;
+    // 2.104: « IA » › « Configurations mémorisées » (AdminTasMemory.cpp): the sub-tab, the memory's
+    // file read (its time and size: read again when they change), the comments, the runs « améliorable »
+    // by pair, the list's scope (0: this level, 1: every level) and order, the configuration shown,
+    // the comment being written, « Oublier… » asked (its key), the replay played.
+    int mindSub_ = 0;
+    std::vector<TasMemoryRecord> memory_;
+    bool memoryLoaded_ = false;
+    std::future<std::vector<TasMemoryRecord>> memoryRead_;
+    fs::file_time_type memoryTime_{};
+    uintmax_t memorySize_ = 0;
+    float memoryT_ = -100.0f;
+    std::optional<std::vector<TasMemoryRecord>> previewMemory_;
+    TasMemoryComments comments_;
+    bool commentsLoaded_ = false;
+    std::future<TasMemoryComments> commentsRead_;
+    std::map<std::string, std::vector<tasadmin::Improvable>> improvable_;
+    std::future<std::map<std::string, std::vector<tasadmin::Improvable>>> improvableRead_;
+    bool improvableStale_ = false;
+    std::future<bool> memoryWrite_;
+    int memScope_ = 0, memSort_ = 0;
+    uint64_t memSel_ = 0;
+    std::string commentDraft_;
+    uint64_t forgetAsk_ = 0;
+    struct ClipView;
+    std::shared_ptr<ClipView> clip_;  // (shared: its type is AdminTasMemory.cpp's)
+    std::vector<std::shared_ptr<ClipView>> clipsLeft_;  // replays left while still read (dropped once read: never waited for)
     bool stopsOpen_ = false;  // « Arrêts par section »: every section unfolded (scrolled), or the busiest ones
 
     AdminTasLayout layout_;

@@ -105,9 +105,14 @@ void AdminTas::drawProgressPanel(const Row& row, const TasCurveVersion* v, const
     // A short panel (1280 x 720): the best time on two lines, the ruler without its summary, so
     // that the segments keep rows.
     const bool compact = r.h < ui.s(420);
+    // 2.104: shorter still (the tabs of the curve take the panel's width): the best time and what it
+    // gained are in the panel's header already, the segments keep the room.
+    const bool tiny = r.h < ui.s(300);
 
     // 2. The best time verified, what the training gained, its last gain, a faster run being verified.
-    if (compact && bestMs > 0 && y + ui.s(56) <= r.bottom()) {
+    if (tiny) {
+        // (the header says it)
+    } else if (compact && bestMs > 0 && y + ui.s(56) <= r.bottom()) {
         const bool candidate = live && live->candidateMs > 0 && live->candidateMs < bestMs;
         const float ch = ui.s(candidate ? 74 : 56);
         const Rect card{r.x, y, r.w, ch};

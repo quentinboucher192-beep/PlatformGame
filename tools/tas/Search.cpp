@@ -218,7 +218,7 @@ struct Shared {
     std::atomic<int64_t> pruned{0};
     std::mutex logMutex;
     /// The search ends as soon as it can: asked from outside (SearchOptions::stopRequested), or by itself.
-    bool stopped() const { return stop.load() || (opt.stopRequested && opt.stopRequested->load()); }
+    bool stopped() const { return stop.load() || (opt.stopRequested && opt.stopRequested->load()) || (opt.roundEnd && opt.roundEnd->load()); }
     /// One more attempt simulated (and in SearchOptions::exploredTotal, read by the progress of a training).
     void count() {
         explored.fetch_add(1, std::memory_order_relaxed);
@@ -1715,6 +1715,7 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
             sl.onLead = opt.onLead;
             if (opt.director) {
                 sl.think = [&](const Thought& t) { opt.director->think(t); };
+                sl.live = [&](int w, const LiveTry& t) { opt.director->live(w, t); };
                 const auto counted = sl.count;
                 sl.count = [&, counted](int64_t n) {
                     counted(n);
@@ -2137,6 +2138,8 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
                         };
                         sl.onLead = opt.onLead;
                         sl.think = [&](const Thought& t) { opt.director->think(t); };
+                        sl.firstWorker = offset;
+                        sl.live = [&, offset](int w, const LiveTry& t) { opt.director->live(offset + w, t); };
                         P.runSlice(part.arm, sl, offset);
                     });
                     offset += part.threads;

@@ -107,6 +107,8 @@ public:
         a_.meta.levelVersion = t.levelVersion;
         startAt_ = at > 0.0 ? at : -1.0;
     }
+    /// 2.104: the playback starts at `at` seconds (0: at the start).
+    void startAt(double at) { startAt_ = at > 0.0 ? at : -1.0; }
     /// Two replays compared on `levelId`.
     ReplayScene(GameServices& g, std::string levelId, ReplayChoice a, ReplayChoice b)
         : g_(g), levelId_(std::move(levelId)), a_(std::move(a)), b_(std::move(b)) {
@@ -2849,8 +2851,10 @@ private:
 
 std::unique_ptr<Scene> makeReplayViewer(GameServices& g, const std::string& recordId) { return std::make_unique<ReplayScene>(g, recordId); }
 
-std::unique_ptr<Scene> makeLocalReplayViewer(GameServices& g, ReplayData replay, const std::string& title, const std::string& adminNote) {
-    return std::make_unique<ReplayScene>(g, std::move(replay), title, adminNote);
+std::unique_ptr<Scene> makeLocalReplayViewer(GameServices& g, ReplayData replay, const std::string& title, const std::string& adminNote, double at) {
+    auto s = std::make_unique<ReplayScene>(g, std::move(replay), title, adminNote);
+    s->startAt(at);
+    return s;
 }
 
 std::unique_ptr<Scene> makeTasReplayViewer(GameServices& g, ReplayData replay, const tas::TasRun& t, double at) {

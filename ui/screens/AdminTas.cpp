@@ -376,6 +376,7 @@ void AdminTas::enter(bool force) {
 void AdminTas::setLocal(std::vector<Local> local) {
     local_ = std::move(local);
     scanned_ = true;
+    improvableStale_ = true;  // (the runs « améliorable » scanned again)
 }
 
 namespace {
@@ -733,11 +734,31 @@ void AdminTas::draw(const Rect& in) {
     }
     // The server's list again every 30 s (the other administrators' leases), after a training ended.
     if (g_.online.usable() && g_.online.loggedIn() && ui.time() - serverT_ > 30.0f) loadServer();
+    // 2.104: the memory of the TAS (its configurations, the runs « améliorable »), read on threads.
+    pollMemory();
     ui.pushId("tas");
     rowTip_ = charts::Tip{};
     float y = in.y;
-    drawToolbar(y);
-    y += ui.s(6);
+    const auto all = rows();
+    const Row* sel = nullptr;
+    for (const Row& r : all)
+        if (selected(r.local.levelId, r.local.category)) sel = &r;
+    if (!sel) selLevel_.clear();
+    // 2.104: the map and the sections take the whole page (the row selected kept at its top).
+    const bool full = sel && fullPageTab(*sel);
+    layout_.fullPage = full;
+    if (viewLevel_ != selLevel_) {
+        viewLevel_ = selLevel_;
+        mapView_ = MapView{};
+        secView_ = MapView{};
+        secViewOf_ = -1;
+        framing_ = Framing::None;
+        advice_ = AdviceDraft{};
+    }
+    if (!full) {
+        drawToolbar(y);
+        y += ui.s(6);
+    }
 
     // The column titles, at the shares of the rows.
     float actionsW = 0.0f;
@@ -746,30 +767,46 @@ void AdminTas::draw(const Rect& in) {
     actionsW += ui.s(8) + ui.text().measure("Publier", FontFace::Bold, ui.s(15)).x + ui.s(30) + ui.s(20);
     const float rowRight = in.right() - ui.s(16);
     const float x0 = in.x + ui.s(12), cw = rowRight - actionsW - x0;
-    for (int i = 0; i < kColCount; ++i)
-        text(kColTitles[i], {x0 + cw * kCols[i], y, cw * (kCols[i + 1] - kCols[i]) - ui.s(10), ui.s(24)}, 14, ui.theme().textDim, FontFace::Bold);
-    y += ui.s(30);
+    if (!full) {
+        for (int i = 0; i < kColCount; ++i)
+            text(kColTitles[i], {x0 + cw * kCols[i], y, cw * (kCols[i + 1] - kCols[i]) - ui.s(10), ui.s(24)}, 14, ui.theme().textDim, FontFace::Bold);
+        y += ui.s(30);
+    }
 
     Rect list{in.x, y, in.w, in.bottom() - y};
     const auto visible = shown();
-    const auto all = rows();
     const float rowH = ui.s(60), gap = ui.s(6);
     // The curve of the row selected: under the table, the table keeping three rows and more.
-    const Row* sel = nullptr;
-    for (const Row& r : all)
-        if (selected(r.local.levelId, r.local.category)) sel = &r;
-    if (!sel) selLevel_.clear();
     Rect detail;
     if (sel) {
         const float avail = list.h, keep = (rowH + gap) * 3.3f, dgap = ui.s(10);
         const float h = std::clamp(avail - keep - dgap, std::min(ui.s(250), avail * 0.6f), ui.s(520));
-        list.h = std::max(ui.s(40), avail - h - dgap);
+        list.h = full ? rowH : std::max(ui.s(40), avail - h - dgap);
         detail = {in.x, list.bottom() + dgap, in.w, in.bottom() - list.bottom() - dgap};
-        // Échap / B closes it (ADMINISTRATION does not leave: capturesBack).
+        // Échap / B: the advice's popover closed first, then the framing, then the curve (ADMINISTRATION
+        // does not leave: capturesBack).
         if (ui.acceptsInput() && ui.backPressed()) {
-            const std::string level = selLevel_;
-            select(level, selCat_);
+            if (advice_.open) {
+                advice_ = AdviceDraft{};
+            } else if (forgetAsk_ != 0) {
+                forgetAsk_ = 0;  // « Oublier… » not confirmed
+            } else if (framing_ != Framing::None) {
+                framing_ = Framing::None;
+            } else {
+                const std::string level = selLevel_;
+                select(level, selCat_);
+            }
         }
+    }
+    if (full && sel && !selLevel_.empty()) {
+        // The row selected alone at the top (its actions: « Arrêter », « Publier »…), its tabs under it.
+        layout_.list = list;
+        drawRow(*sel, {list.x, list.y, list.w - ui.s(16), rowH}, actionsW);
+        ++layout_.rowsDrawn;
+        if (ui.time() - curveT_ > 30.0f) loadCurve();
+        drawDetail(*sel, detail);
+        ui.popId();
+        return;
     }
     layout_.list = list;
     if (local_.empty() || visible.empty()) {
@@ -882,8 +919,19 @@ void AdminTas::drawRow(const Row& row, const Rect& r, float actionsW) {
         else if (ui.focused("row_" + id) && !ui.usingPointer()) ui.r().drawRoundedRect(r, ui.s(8), th.accent.withAlpha(170), std::max(1.0f, ui.s(1.5f)));
         else if (hovered && ui.usingPointer()) ui.r().drawRoundedRect(r, ui.s(8), th.accent.withAlpha(90), std::max(1.0f, ui.s(1.0f)));
     }
-    // Level and category.
-    text(row.local.levelName, colBox(0, false), 16, th.text, FontFace::Bold);
+    // Level and category; « améliorable » (2.104): a configuration its run uses was improved since.
+    {
+        const Rect nb = colBox(0, false);
+        const auto imp = improvable_.find(id);
+        if (imp != improvable_.end() && !imp->second.empty()) {
+            const float pw = ui.text().measure("améliorable", FontFace::Bold, ui.s(11)).x + ui.s(14);
+            const float nw = std::min(ui.text().measure(row.local.levelName, FontFace::Bold, ui.s(16)).x + ui.s(4), std::max(nb.w * 0.4f, nb.w - pw - ui.s(8)));
+            text(row.local.levelName, {nb.x, nb.y, nw, nb.h}, 16, th.text, FontFace::Bold);
+            improvablePill("row_imp_" + id, nb.x + nw + ui.s(8), nb.center().y, std::max(0.0f, nb.right() - (nb.x + nw + ui.s(8))), imp->second);
+        } else {
+            text(row.local.levelName, nb, 16, th.text, FontFace::Bold);
+        }
+    }
     text(std::string(categoryLabel(row.local.category)) + " · " + row.local.planetName, colBox(0, true), 13, th.textDim);
     // Shipped with the game.
     if (row.local.shippedMs > 0) text(formatRunTime(row.local.shippedMs), colBox(1, false), 15, th.text);

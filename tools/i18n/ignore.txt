@@ -391,6 +391,13 @@ windows
 gain
 observe
 −0,000 s
+any
+long
+pts
+when
+00 s
+%x.%d.%d.%d.%d*%zu
+clock
 = id
 = name
 W

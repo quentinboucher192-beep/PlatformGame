@@ -47,6 +47,66 @@ bool pointsFrom(const Json& a, int64_t span, int64_t lo, int64_t hi, size_t cap,
     return true;
 }
 
+/// A path read: x, y pairs within the world's reach, at most `maxPoints` points (else empty).
+TasPath pathFrom(const Json& a, size_t maxPoints) {
+    TasPath out;
+    if (!a.is_array() || a.size() % 2 != 0 || a.size() > maxPoints * 2) return out;
+    out.reserve(a.size());
+    for (const Json& v : a) {
+        if (!v.is_number_integer()) return {};
+        out.push_back(static_cast<int>(std::clamp<int64_t>(v.get<int64_t>(), -1000000, 1000000)));
+    }
+    return out;
+}
+
+/// A word of the file cut to `max` bytes (never in the middle of a UTF-8 character).
+std::string shortText(std::string s, size_t max) {
+    if (s.size() > max) {
+        size_t n = max;
+        while (n > 0 && (static_cast<unsigned char>(s[n]) & 0xC0) == 0x80) --n;
+        s.resize(n);
+    }
+    return s;
+}
+
+Json memoryJson(const std::vector<TasMemoryEntry>& entries) {
+    Json a = Json::array();
+    for (const TasMemoryEntry& e : entries) {
+        Json x = {{"rise", e.rise},   {"riseAt", e.riseAt}, {"gap", e.gap},       {"speed", e.speed}, {"powers", e.powers},
+                  {"leadFrames", e.leadFrames}, {"uses", e.uses}, {"gainMs", e.gainMs}, {"level", e.level}};
+        if (e.placed) x.update({{"x", e.x}, {"y", e.y}, {"clockMs", e.clockMs}, {"maneuver", e.maneuver.toJson()}});
+        a.push_back(std::move(x));
+    }
+    return a;
+}
+
+std::vector<TasMemoryEntry> memoryFrom(const Json& ms, size_t max) {
+    std::vector<TasMemoryEntry> out;
+    if (!ms.is_array()) return out;
+    for (const Json& x : ms) {
+        if (out.size() >= max || !x.is_object()) break;
+        TasMemoryEntry e;
+        e.rise = std::clamp(jget<int>(x, "rise", 0), 0, 1000);
+        e.riseAt = std::clamp(jget<int>(x, "riseAt", 0), 0, 1000);
+        e.gap = std::clamp(jget<int>(x, "gap", 0), 0, 1000);
+        e.speed = std::clamp(jget<int>(x, "speed", 0), -2000, 2000);
+        e.powers = shortText(jstr(x, "powers"), 80);
+        e.leadFrames = std::clamp(jget<int>(x, "leadFrames", 0), 0, 100000);
+        e.uses = std::clamp(jget<int>(x, "uses", 0), 0, 1000000);
+        e.gainMs = std::max<int64_t>(0, jget<int64_t>(x, "gainMs", 0));
+        e.level = shortText(jstr(x, "level"), 64);
+        if (x.contains("x") && x.contains("y")) {
+            e.placed = true;
+            e.x = std::clamp(jget<int>(x, "x", 0), -1000000, 1000000);
+            e.y = std::clamp(jget<int>(x, "y", 0), -1000000, 1000000);
+            e.clockMs = std::clamp<int64_t>(jget<int64_t>(x, "clockMs", 0), 0, 24 * 3600000LL);
+            e.maneuver = TasManeuver::fromJson(jfield(x, "maneuver", Json::object()));
+        }
+        out.push_back(std::move(e));
+    }
+    return out;
+}
+
 }  // namespace
 
 const char* tasPhaseId(TasPhase p) {
@@ -455,17 +515,46 @@ Json TasProgress::toJson() const {
              }()},
             {"workers", [&] {
                  Json a = Json::array();
-                 for (const TasWorker& w : workers) a.push_back({{"arm", w.arm}, {"first", w.first}, {"last", w.last}, {"attempts", w.attempts}});
+                 for (const TasWorker& w : workers) {
+                     Json x = {{"arm", w.arm}, {"first", w.first}, {"last", w.last}, {"attempts", w.attempts}};
+                     if (w.live)
+                         x.update({{"live", true}, {"clockMs", w.clockMs}, {"x", w.x}, {"y", w.y}, {"trying", w.trying.toJson()}, {"pathStep", w.pathStep}, {"path", w.path}});
+                     if (w.advice > 0) x["advice"] = w.advice;
+                     a.push_back(std::move(x));
+                 }
                  return a;
              }()},
             {"memorySize", memorySize},
-            {"memoryTop", [&] {
+            {"memoryTop", memoryJson(memoryTop)},
+            {"memoryHere", memoryJson(memoryHere)},
+            {"seedSplits", seedSplits},
+            {"anchors", [&] {
                  Json a = Json::array();
-                 for (const TasMemoryEntry& e : memoryTop)
-                     a.push_back({{"rise", e.rise}, {"riseAt", e.riseAt}, {"gap", e.gap}, {"speed", e.speed}, {"powers", e.powers},
-                                  {"leadFrames", e.leadFrames}, {"uses", e.uses}, {"gainMs", e.gainMs}, {"level", e.level}});
+                 for (const TasAnchor& x : anchors)
+                     a.push_back({{"clockMs", x.clockMs}, {"frame", x.frame}, {"x", x.x}, {"y", x.y}, {"section", x.section}, {"tried", x.tried},
+                                  {"best", x.best.toJson()}, {"lead", x.lead}, {"joinFrame", x.joinFrame}, {"joinAt", x.joinAt}, {"gainMs", x.gainMs},
+                                  {"leadThrough", x.leadThrough}, {"current", x.current}, {"advice", x.advice}, {"pathStep", x.pathStep}, {"path", x.path}});
                  return a;
-             }()}};
+             }()},
+            {"spots", [&] {
+                 // [frame, clockMs, x, y, section, searched, tried, lead] each (the census can be long).
+                 Json a = Json::array();
+                 for (const TasSpot& x : spots) a.push_back(Json::array({x.frame, x.clockMs, x.x, x.y, x.section, x.searched ? 1 : 0, x.tried, x.lead}));
+                 return a;
+             }()},
+            {"sectionSpots", [&] {
+                 Json a = Json::array();
+                 for (const TasSectionSpots& x : sectionSpots) a.push_back(Json::array({x.found, x.searched}));
+                 return a;
+             }()},
+            {"advice", [&] {
+                 Json a = Json::array();
+                 for (const TasAdviceState& x : advice)
+                     a.push_back({{"id", x.id}, {"status", x.status}, {"kind", x.kind}, {"tried", x.tried}, {"total", x.total}, {"spots", x.spots},
+                                  {"leadFrames", x.leadFrames}, {"foundMs", x.foundMs}, {"gainMs", x.gainMs}, {"verdict", x.verdict}, {"why", x.why}, {"cpuMs", x.cpuMs}});
+                 return a;
+             }()},
+            {"runsSequence", runsSequence}};
 }
 
 std::optional<TasProgress> TasProgress::fromJson(const Json& j, std::string* error) {
@@ -539,14 +628,6 @@ std::optional<TasProgress> TasProgress::fromJson(const Json& j, std::string* err
     // The TAS's mind (absent before 2.101): every word and number bounded (the file is the tool's,
     // but only what is shown is trusted that far).
     p.director = jget<bool>(j, "director", false);
-    auto shortText = [](std::string s, size_t max) {
-        if (s.size() > max) {
-            size_t n = max;
-            while (n > 0 && (static_cast<unsigned char>(s[n]) & 0xC0) == 0x80) --n;
-            s.resize(n);
-        }
-        return s;
-    };
     if (const Json ts = jfield(j, "thoughts", Json::array()); ts.is_array())
         for (const Json& x : ts) {
             if (!x.is_object()) continue;
@@ -573,24 +654,88 @@ std::optional<TasProgress> TasProgress::fromJson(const Json& j, std::string* err
             w.first = std::clamp(jget<int>(x, "first", 0), 0, TasAttemptWindow::kMaxSections);
             w.last = std::clamp(jget<int>(x, "last", -1), -1, TasAttemptWindow::kMaxSections);
             w.attempts = std::max<int64_t>(0, jget<int64_t>(x, "attempts", 0));
+            // 2.104: the variation it plays now (absent before).
+            w.live = jget<bool>(x, "live", false);
+            if (w.live) {
+                w.clockMs = std::clamp<int64_t>(jget<int64_t>(x, "clockMs", 0), 0, 24 * 3600000LL);
+                w.x = std::clamp(jget<int>(x, "x", 0), -1000000, 1000000);
+                w.y = std::clamp(jget<int>(x, "y", 0), -1000000, 1000000);
+                w.trying = TasManeuver::fromJson(jfield(x, "trying", Json::object()));
+                w.pathStep = std::clamp(jget<int>(x, "pathStep", TasAnchor::kPathStep), 1, 600);
+                w.path = pathFrom(jfield(x, "path", Json::array()), TasAnchor::kPathMax);
+            }
+            w.advice = std::clamp(jget<int>(x, "advice", 0), 0, 1000000);
             p.workers.push_back(std::move(w));
         }
     p.memorySize = std::max<int64_t>(0, jget<int64_t>(j, "memorySize", 0));
-    if (const Json ms = jfield(j, "memoryTop", Json::array()); ms.is_array())
-        for (const Json& x : ms) {
-            if (p.memoryTop.size() >= TasMemoryEntry::kMax || !x.is_object()) break;
-            TasMemoryEntry e;
-            e.rise = std::clamp(jget<int>(x, "rise", 0), 0, 1000);
-            e.riseAt = std::clamp(jget<int>(x, "riseAt", 0), 0, 1000);
-            e.gap = std::clamp(jget<int>(x, "gap", 0), 0, 1000);
-            e.speed = std::clamp(jget<int>(x, "speed", 0), -2000, 2000);
-            e.powers = shortText(jstr(x, "powers"), 80);
-            e.leadFrames = std::clamp(jget<int>(x, "leadFrames", 0), 0, 100000);
-            e.uses = std::clamp(jget<int>(x, "uses", 0), 0, 1000000);
-            e.gainMs = std::max<int64_t>(0, jget<int64_t>(x, "gainMs", 0));
-            e.level = shortText(jstr(x, "level"), 64);
-            p.memoryTop.push_back(std::move(e));
+    p.memoryTop = memoryFrom(jfield(j, "memoryTop", Json::array()), TasMemoryEntry::kMax);
+    // 2.104 (absent before): the map of the training — every list bounded, every number clamped.
+    p.memoryHere = memoryFrom(jfield(j, "memoryHere", Json::array()), TasMemoryEntry::kMaxHere);
+    if (auto sp = tasSplitsFromJson(jfield(j, "seedSplits", Json::array()), p.seedMs)) p.seedSplits = std::move(*sp);
+    auto clampInt = [](const Json& v, int lo, int hi) { return v.is_number() ? static_cast<int>(std::clamp<double>(v.get<double>(), lo, hi)) : 0; };
+    if (const Json as = jfield(j, "anchors", Json::array()); as.is_array())
+        for (const Json& x : as) {
+            if (p.anchors.size() >= TasAnchor::kMax || !x.is_object()) break;
+            TasAnchor a;
+            a.clockMs = std::clamp<int64_t>(jget<int64_t>(x, "clockMs", 0), 0, 24 * 3600000LL);
+            a.frame = std::clamp(jget<int>(x, "frame", 0), 0, 10000000);
+            a.x = std::clamp(jget<int>(x, "x", 0), -1000000, 1000000);
+            a.y = std::clamp(jget<int>(x, "y", 0), -1000000, 1000000);
+            a.section = std::clamp(jget<int>(x, "section", 0), 0, TasAttemptWindow::kMaxSections - 1);
+            a.tried = std::max<int64_t>(0, jget<int64_t>(x, "tried", 0));
+            a.best = TasManeuver::fromJson(jfield(x, "best", Json::object()));
+            a.lead = std::clamp(jget<int>(x, "lead", 0), 0, 1000000);
+            a.joinFrame = std::clamp(jget<int>(x, "joinFrame", 0), 0, 10000000);
+            a.joinAt = std::clamp(jget<int>(x, "joinAt", 0), 0, 10000000);
+            a.gainMs = std::max<int64_t>(0, jget<int64_t>(x, "gainMs", 0));
+            a.leadThrough = std::clamp(jget<int>(x, "leadThrough", 0), 0, TasAttemptWindow::kMaxSections);
+            a.current = jget<bool>(x, "current", false);
+            a.advice = std::clamp(jget<int>(x, "advice", 0), 0, 1000000);
+            a.pathStep = std::clamp(jget<int>(x, "pathStep", TasAnchor::kPathStep), 1, 600);
+            a.path = pathFrom(jfield(x, "path", Json::array()), TasAnchor::kPathMax);
+            p.anchors.push_back(std::move(a));
         }
+    if (const Json ss = jfield(j, "spots", Json::array()); ss.is_array())
+        for (const Json& x : ss) {
+            if (p.spots.size() >= TasSpot::kMax || !x.is_array() || x.size() != 8) break;
+            TasSpot s;
+            s.frame = clampInt(x[0], 0, 10000000);
+            s.clockMs = x[1].is_number() ? std::clamp<int64_t>(x[1].get<int64_t>(), 0, 24 * 3600000LL) : 0;
+            s.x = clampInt(x[2], -1000000, 1000000);
+            s.y = clampInt(x[3], -1000000, 1000000);
+            s.section = clampInt(x[4], 0, TasAttemptWindow::kMaxSections - 1);
+            s.searched = clampInt(x[5], 0, 1) != 0;
+            s.tried = x[6].is_number() ? std::max<int64_t>(0, x[6].get<int64_t>()) : 0;
+            s.lead = clampInt(x[7], 0, 1000000);
+            p.spots.push_back(s);
+        }
+    if (const Json cs = jfield(j, "sectionSpots", Json::array()); cs.is_array())
+        for (const Json& x : cs) {
+            if (p.sectionSpots.size() >= static_cast<size_t>(TasAttemptWindow::kMaxSections) || !x.is_array() || x.size() != 2) break;
+            TasSectionSpots c{clampInt(x[0], 0, 100000), clampInt(x[1], 0, 100000)};
+            c.searched = std::min(c.searched, c.found);
+            p.sectionSpots.push_back(c);
+        }
+    if (const Json ad = jfield(j, "advice", Json::array()); ad.is_array())
+        for (const Json& x : ad) {
+            if (p.advice.size() >= TasAdviceState::kMax || !x.is_object()) break;
+            TasAdviceState a;
+            a.id = std::clamp(jget<int>(x, "id", 0), 0, 1000000);
+            a.status = shortText(jstr(x, "status"), 16);
+            a.kind = shortText(jstr(x, "kind"), 16);
+            if (a.id <= 0 || (a.status != "queued" && a.status != "testing" && a.status != "done")) continue;
+            a.tried = std::max<int64_t>(0, jget<int64_t>(x, "tried", 0));
+            a.total = std::max<int64_t>(a.tried, jget<int64_t>(x, "total", 0));
+            a.spots = std::clamp(jget<int>(x, "spots", 0), 0, 100000);
+            a.leadFrames = std::clamp(jget<int>(x, "leadFrames", 0), 0, 1000000);
+            a.foundMs = std::max<int64_t>(0, jget<int64_t>(x, "foundMs", 0));
+            a.gainMs = std::max<int64_t>(0, jget<int64_t>(x, "gainMs", 0));
+            a.verdict = shortText(jstr(x, "verdict"), 16);
+            a.why = shortText(jstr(x, "why"), 16);
+            a.cpuMs = std::max<int64_t>(0, jget<int64_t>(x, "cpuMs", 0));
+            p.advice.push_back(std::move(a));
+        }
+    p.runsSequence = count("runsSequence");
     p.message = jstr(j, "message");
     if (p.message.size() > 400) {
         size_t n = 400;  // never in the middle of a UTF-8 character
@@ -609,6 +754,7 @@ std::string tasStrategyLabel(const std::string& id) {
     if (id == "guides") return "guides";
     if (id == "phase") return "réalignement de phase";
     if (id == "trajectory") return "trajectoires";
+    if (id == "advice") return "conseils";
     return id;
 }
 
@@ -691,6 +837,21 @@ std::string tasThoughtText(const TasThought& t) {
         else if (expl > 0) std::snprintf(b, sizeof b, "Il reste des passages à chercher : 1 cœur aux trajectoires, 1 à l'exploration.");
         else if (traj > 1) std::snprintf(b, sizeof b, "Il reste des passages à chercher : les trajectoires sur %d cœurs.", traj);
         else std::snprintf(b, sizeof b, "Il reste des passages à chercher : les trajectoires sur 1 cœur.");
+    } else if (c == "improve_apply") {
+        // 2.104: an improved configuration of the memory applied where the best run uses its older maneuver.
+        std::snprintf(b, sizeof b, "La configuration n°%d a été améliorée (+%.3f s) : je l'applique d'abord là où la meilleure course l'utilise.", static_cast<int>(num(t, 0)),
+                      num(t, 1));
+    } else if (c == "improve_applied") {
+        std::snprintf(b, sizeof b, "Configuration n°%d appliquée : une course %.3f s plus rapide, je la vérifie.", static_cast<int>(num(t, 0)), num(t, 1));
+    } else if (c == "improve_lead") {
+        std::snprintf(b, sizeof b,
+                      "Configuration n°%d appliquée : elle rejoint la course %.3f s plus tôt mais la suite ne tient pas jusqu'à l'arrivée ; l'avance est proposée au directeur pour une branche.",
+                      static_cast<int>(num(t, 0)), num(t, 1));
+    } else if (c == "improve_nothing") {
+        std::snprintf(b, sizeof b, "Configuration n°%d : la nouvelle manœuvre ne fait rien gagner à cet endroit de la course, je la laisse telle quelle.",
+                      static_cast<int>(num(t, 0)));
+    } else if (c == "plan_advice") {
+        std::snprintf(b, sizeof b, "Un conseil attend : je lui donne un cœur en priorité.");
     } else if (c == "plan_after_gain") {
         std::snprintf(b, sizeof b, "Course plus rapide : je l'affine sur les %.0f cœurs.", num(t, 0));
     } else if (c == "plan_bandit") {
@@ -700,10 +861,165 @@ std::string tasThoughtText(const TasThought& t) {
         std::snprintf(b, sizeof b, "Vérifiée dans le vrai jeu : %.3f s.", num(t, 0));
     } else if (c == "clip") {
         std::snprintf(b, sizeof b, "Course de %.3f s refusée : Nova passe à travers un solide à %.3f s.", num(t, 1), num(t, 0));
+    } else if (c == "advice_received") {
+        // 2.104 (docs/TAS.md « Conseiller l'IA »): an advice of the administrator, its anchor points, its variations.
+        const int id = static_cast<int>(num(t, 0)), spots = static_cast<int>(num(t, 1)), total = static_cast<int>(num(t, 2));
+        if (spots > 1)
+            std::snprintf(b, sizeof b, "Conseil %d reçu : %d points d'accroche dans le cadre, %d variations à essayer sur un cœur en priorité.", id, spots, total);
+        else
+            std::snprintf(b, sizeof b, "Conseil %d reçu : 1 point d'accroche dans le cadre, %d variations à essayer sur un cœur en priorité.", id, total);
+    } else if (c == "advice_none") {
+        const int id = static_cast<int>(num(t, 0));
+        if (t.s == "no_power") std::snprintf(b, sizeof b, "Conseil %d reçu : Nova n'a pas ce pouvoir dans le cadre, rien à essayer.", id);
+        else std::snprintf(b, sizeof b, "Conseil %d reçu : la meilleure course n'a aucun point d'accroche dans le cadre, rien à essayer.", id);
+    } else if (c == "advice_tested") {
+        const int id = static_cast<int>(num(t, 0)), tried = static_cast<int>(num(t, 1));
+        if (num(t, 3) > 0.0)
+            std::snprintf(b, sizeof b, "Conseil %d testé : %d variations, une course %.3f s plus rapide, je la vérifie jusqu'à l'arrivée.", id, tried, num(t, 3));
+        else if (num(t, 2) > 0.0)
+            std::snprintf(b, sizeof b, "Conseil %d testé : %d variations, la meilleure rejoint la course %.3f s plus tôt mais l'avance ne tient pas jusqu'à l'arrivée.", id,
+                          tried, num(t, 2));
+        else
+            std::snprintf(b, sizeof b, "Conseil %d testé : %d variations, aucune ne rejoint la course plus tôt.", id, tried);
+    } else if (c == "advice_splice") {
+        std::snprintf(b, sizeof b, "Conseil %d reçu : raccorder la course de départ à la section %d, au début du tour suivant.", static_cast<int>(num(t, 0)),
+                      static_cast<int>(num(t, 1)));
+    } else if (c == "advice_spliced") {
+        const int id = static_cast<int>(num(t, 0));
+        if (num(t, 2) > 0.0)
+            std::snprintf(b, sizeof b, "Conseil %d testé : le raccord avec la course de départ finit en %.3f s, %.3f s plus vite, je le vérifie.", id, num(t, 1), num(t, 2));
+        else if (num(t, 1) > 0.0)
+            std::snprintf(b, sizeof b, "Conseil %d testé : le raccord avec la course de départ finit en %.3f s, pas plus vite que la meilleure course.", id, num(t, 1));
+        else
+            std::snprintf(b, sizeof b, "Conseil %d testé : le raccord avec la course de départ ne finit pas la catégorie.", id);
     } else {
         return {};
     }
     return b;
+}
+
+std::string tasManeuverText(const TasManeuver& m) {
+    std::vector<std::string> parts;
+    char b[160];
+    if (m.slideAt >= 0) {
+        std::snprintf(b, sizeof b, "glissade à +%d", m.slideAt);
+        parts.push_back(b);
+    }
+    if (m.pressAt >= 0) {
+        if (m.drop) std::snprintf(b, sizeof b, "descente à travers la plateforme à +%d", m.pressAt);
+        else if (m.hold <= 0) std::snprintf(b, sizeof b, "saut à +%d tenu jusqu'au bout", m.pressAt);
+        else if (m.hold == 1) std::snprintf(b, sizeof b, "saut à +%d tenu 1 image", m.pressAt);
+        else std::snprintf(b, sizeof b, "saut à +%d tenu %d images", m.pressAt, m.hold);
+        parts.push_back(b);
+        if (m.gap >= 0 && m.hold > 0) {
+            if (m.hold2 <= 0) std::snprintf(b, sizeof b, "second appui %d images après, tenu jusqu'au bout", m.gap);
+            else if (m.hold2 == 1) std::snprintf(b, sizeof b, "second appui %d images après, tenu 1 image", m.gap);
+            else std::snprintf(b, sizeof b, "second appui %d images après, tenu %d images", m.gap, m.hold2);
+            parts.push_back(b);
+        }
+    } else if (m.slideAt < 0 && m.power.empty()) {
+        parts.push_back("sans saut");
+    }
+    if (!m.power.empty() && m.keyAt >= 0) {
+        // The power's id as the tool names it (its name in the game is the screen's: tasPowerName).
+        if (m.keyHold > 1) std::snprintf(b, sizeof b, "pouvoir à +%d tenu %d images", m.keyAt, m.keyHold);
+        else std::snprintf(b, sizeof b, "pouvoir à +%d", m.keyAt);
+        parts.push_back(b);
+    }
+    if (m.momentum) parts.push_back("direction lâchée en l'air");
+    if (m.fastFall) parts.push_back("chute rapide");
+    if (m.dir < 0) parts.push_back("vers la gauche");
+    std::string out;
+    for (const std::string& p : parts) out += (out.empty() ? "" : " · ") + p;
+    return out;
+}
+
+Json TasManeuver::toJson() const {
+    Json j = Json::object();
+    if (dir < 0) j["dir"] = -1;
+    if (momentum) j["momentum"] = true;
+    if (fastFall) j["fastFall"] = true;
+    if (drop) j["drop"] = true;
+    if (slideAt >= 0) j["slideAt"] = slideAt;
+    if (pressAt >= 0) {
+        j["pressAt"] = pressAt;
+        j["hold"] = hold;
+        if (gap >= 0) {
+            j["gap"] = gap;
+            j["hold2"] = hold2;
+        }
+    }
+    if (!power.empty()) j.update({{"power", power}, {"keyAt", keyAt}, {"keyHold", keyHold}, {"keyX", keyX}, {"keyY", keyY}});
+    return j;
+}
+
+TasManeuver TasManeuver::fromJson(const Json& j) {
+    TasManeuver m;
+    if (!j.is_object()) return m;
+    auto frame = [&](const char* k, int def) { return std::clamp(jget<int>(j, k, def), -1, 30000); };
+    m.dir = jget<int>(j, "dir", 1) < 0 ? -1 : 1;
+    m.momentum = jget<bool>(j, "momentum", false);
+    m.fastFall = jget<bool>(j, "fastFall", false);
+    m.drop = jget<bool>(j, "drop", false);
+    m.slideAt = frame("slideAt", -1);
+    m.pressAt = frame("pressAt", -1);
+    m.hold = std::max(0, frame("hold", 0));
+    m.gap = frame("gap", -1);
+    m.hold2 = std::max(0, frame("hold2", 0));
+    std::string pw = jstr(j, "power");
+    if (pw.size() <= 32 && std::all_of(pw.begin(), pw.end(), [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_'; })) m.power = pw;
+    m.keyAt = frame("keyAt", -1);
+    m.keyHold = std::max(1, frame("keyHold", 1));
+    m.keyX = std::clamp(jget<int>(j, "keyX", 0), -1, 1);
+    m.keyY = std::clamp(jget<int>(j, "keyY", 0), -1, 1);
+    return m;
+}
+
+TasRunPath::Pt TasRunPath::at(int f) const {
+    const size_t n = pts.size() / 2;
+    if (n == 0) return {};
+    const float u = static_cast<float>(std::max(0, f)) / static_cast<float>(std::max(1, step));
+    const size_t i = std::min(n - 1, static_cast<size_t>(u));
+    const size_t k = std::min(n - 1, i + 1);
+    const float t = std::clamp(u - static_cast<float>(i), 0.0f, 1.0f);
+    return {static_cast<float>(pts[i * 2]) + (static_cast<float>(pts[k * 2]) - static_cast<float>(pts[i * 2])) * t,
+            static_cast<float>(pts[i * 2 + 1]) + (static_cast<float>(pts[k * 2 + 1]) - static_cast<float>(pts[i * 2 + 1])) * t};
+}
+
+Json TasRunPath::toJson() const { return {{"timeMs", timeMs}, {"frames", frames}, {"step", step}, {"pts", pts}, {"ends", ends}}; }
+
+std::optional<TasRunPath> TasRunPath::fromJson(const Json& j) {
+    if (!j.is_object()) return std::nullopt;
+    TasRunPath r;
+    r.timeMs = std::max<int64_t>(0, jget<int64_t>(j, "timeMs", 0));
+    r.frames = std::clamp(jget<int>(j, "frames", 0), 0, 10000000);
+    r.step = std::clamp(jget<int>(j, "step", 4), 1, 10000);
+    r.pts = pathFrom(jfield(j, "pts", Json::array()), kMaxPoints);
+    if (const Json e = jfield(j, "ends", Json::array()); e.is_array())
+        for (const Json& v : e) {
+            if (r.ends.size() >= static_cast<size_t>(TasAttemptWindow::kMaxSections) || !v.is_number_integer()) break;
+            const int f = std::clamp(v.get<int>(), 0, 10000000);
+            if (!r.ends.empty() && f < r.ends.back()) break;  // in order, or not at all
+            r.ends.push_back(f);
+        }
+    return r;
+}
+
+Json TasRuns::toJson() const { return {{"format", kTasRunsFormat}, {"sequence", sequence}, {"best", best.toJson()}, {"start", start.toJson()}}; }
+
+std::optional<TasRuns> TasRuns::parse(const std::string& text) {
+    const Json j = Json::parse(text, nullptr, false);
+    if (j.is_discarded() || !j.is_object() || jstr(j, "format") != kTasRunsFormat) return std::nullopt;
+    TasRuns r;
+    r.sequence = std::max<int64_t>(0, jget<int64_t>(j, "sequence", 0));
+    if (auto b = TasRunPath::fromJson(jfield(j, "best", Json::object()))) r.best = std::move(*b);
+    if (auto s = TasRunPath::fromJson(jfield(j, "start", Json::object()))) r.start = std::move(*s);
+    return r;
+}
+
+fs::path tasRunsFileFor(const fs::path& progressFile) {
+    fs::path p = progressFile;
+    return p.replace_extension(".runs.json");
 }
 
 std::string tasWorkerText(const TasWorker& w) {

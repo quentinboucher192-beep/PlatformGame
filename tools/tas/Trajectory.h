@@ -26,12 +26,15 @@
 // any number of threads. Spots already searched on the same run are not searched again (memo).
 
 #include <cstdint>
+#include <functional>
+#include <mutex>
 #include <string>
 #include <tuple>
 #include <unordered_set>
 #include <vector>
 
 #include "engine/core/Math.h"
+#include "game/online/OnlineTypes.h"
 #include "tools/tas/Strategy.h"
 
 namespace cosmic::tas {
@@ -39,34 +42,7 @@ namespace cosmic::tas {
 class Sim;
 class TrajectoryMemory;
 
-/// A variation of what a player does from a savestate of the best run (frames counted from there).
-struct Maneuver {
-    static constexpr int16_t kHeld = 30000;  // a key never let go (until the variation ends)
-    int8_t dir = 1;             // the run direction held: +1 right, -1 left
-    bool momentum = false;      // the direction let go in the air while faster than a run
-    bool fastFall = false;      // Down held while falling after the last jump is let go
-    bool drop = false;          // the first press with Down: through a one-way platform
-    int16_t slideAt = -1;       // Down pressed on the ground (a slide) at this frame
-    int16_t pressAt = -1;       // the first jump press (-1: none)
-    int16_t hold = kHeld;       // how long it is held (its height)
-    int16_t gap = -1;           // frames between its release and the second press (-1: none)
-    int16_t hold2 = kHeld;      // how long the second press is held (its height)
-    int8_t key = -1;            // a power's key (an Action), pressed at keyAt for keyHold frames
-    int8_t keyX = 0, keyY = 0;  // the direction held when it is pressed
-    int16_t keyAt = -1, keyHold = 1;
-
-    /// The frame of the second press (-1: none).
-    int secondAt() const { return pressAt >= 0 && hold < kHeld && gap >= 0 ? pressAt + hold + gap : -1; }
-    /// The last frame where a key of the variation changes (its decisions are all taken after it).
-    int lastDecision() const;
-    /// The first frame where it differs from running in its direction.
-    int firstDecision() const;
-    /// In French, for the log: « saut à +12 tenu 30 images, second appui 5 images après, tenu 18 ».
-    std::string describe() const;
-    auto tie() const { return std::tuple(dir, momentum, fastFall, drop, slideAt, pressAt, hold, gap, hold2, key, keyX, keyY, keyAt, keyHold); }
-    bool operator<(const Maneuver& o) const { return tie() < o.tie(); }
-    bool operator==(const Maneuver& o) const { return tie() == o.tie(); }
-};
+struct RunStudy;
 
 /// What the optimizer did at one place of the best run.
 struct TrajectorySpot {
@@ -82,11 +58,37 @@ struct TrajectorySpot {
     float before = 0.0f, after = 0.0f;  // the whole run's clock before, after (after < before: faster)
     size_t leadThrough = 0;      // a join that does not carry to the exit: the sections it keeps a lead through
     float leadSeconds = 0.0f;    // ...and its lead at the end of the last of them
+    /// 2.104 (the map of ADMINISTRATION › TAS): the spot's key (the run's frames up to its reach: the
+    /// same key on a later best run means the same place, still searched), the power of best.key, the
+    /// way its best variation goes (Nova's feet every `pathStep` frames from the start), an advice's.
+    uint64_t key = 0;
+    std::string power;
+    std::vector<Vec2> path;
+    int pathStep = 4;
+    int advice = 0;
 };
 
 struct TrajectoryStats {
     int64_t tried = 0, steps = 0, rejoins = 0;
     int spots = 0, joins = 0, gains = 0, leads = 0, recalled = 0, learned = 0;
+};
+
+/// 2.104 (Advice.h, docs/TAS.md « Conseiller l'IA »): an administrator's advice — only the spots
+/// whose start or takeoff lies in its frame, only the variations it gives for each.
+struct TrajectoryAdvice {
+    int id = 0;
+    Rect frame;                // (empty: anywhere)
+    uint64_t config = 0;       // only the spots where Nova is in this configuration (Memory.h; 0: any)
+    int64_t startFrame = -1;   // only the spot starting at this frame of the best run (-1: any)
+    /// The variations of a spot: its direction, the frame of the best run's takeoff (or loss) from the
+    /// spot's start, the keys of the powers ready there (Action, power id).
+    std::function<std::vector<Maneuver>(int8_t dir, int event, const std::vector<std::pair<int8_t, std::string>>& keys)> variations;
+    /// Each batch played (variations), each spot started (its variations), each spot done.
+    std::function<void(int64_t tried)> played;
+    std::function<void(int64_t variations)> spotStarted;
+    std::function<void(const TrajectorySpot&)> spotDone;
+    /// At the start of each slice: the spots of its frame not searched yet and their variations left.
+    std::function<void(int spots, int64_t remaining)> planned;
 };
 
 class TrajectoryOptimizer {
@@ -101,6 +103,11 @@ public:
         float fromClock = 0.0f, toClock = 1.0e9f;  // only the spots whose start is within (the clock, s)
         TrajectoryMemory* memory = nullptr;  // the configurations already solved (Memory.h; none: not used)
         std::string level;                   // where a configuration is found (the memory's note)
+        const TrajectoryAdvice* advice = nullptr;  // 2.104: an advice (its frame, its variations), else every spot and the grid
+        /// 2.104: the category trained (the memory's usages) and where the run a configuration is
+        /// learned on is kept (its replay: returns the hash of its inputs; none: no replay).
+        RunCategory category = RunCategory::AnyPercent;
+        std::function<uint64_t(const std::vector<InputFrame>& run)> saveRun;
     };
     TrajectoryOptimizer() = default;
     explicit TrajectoryOptimizer(const Options& o) : opt_(o) {}
@@ -108,8 +115,10 @@ public:
     /// every spot is searched; each faster run is offered through slice.offer.
     TrajectoryStats run(const std::vector<Sim*>& sims, const Slice& slice);
     const TrajectoryStats& total() const { return total_; }
-    /// Every spot searched, in order (the CLI's report, the tests).
+    /// Every spot searched, in order (the CLI's report, the tests). Only from the thread that runs it.
     const std::vector<TrajectorySpot>& spots() const { return spots_; }
+    /// 2.104: the same, from any thread (the progress file's map).
+    std::vector<TrajectorySpot> spotsSnapshot() const;
     Options& options() { return opt_; }
     /// The last run() ended because every spot of its window had been searched on its best run.
     bool exhausted() const { return exhausted_; }
@@ -119,7 +128,26 @@ private:
     TrajectoryStats total_;
     std::unordered_set<uint64_t> done_;  // spots searched (the run's frames up to the spot's end)
     std::vector<TrajectorySpot> spots_;
+    mutable std::mutex spotsMutex_;
     bool exhausted_ = false;
+    // An advice's spot left in the middle at the end of a slice: its key, the variations played, the best of them.
+    uint64_t pendingKey_ = 0;
+    size_t pendingNext_ = 0;
+    std::vector<Maneuver> pendingBest_;
 };
+
+/// 2.104 (the map of ADMINISTRATION › TAS): a place of a run where the trajectories search, found
+/// as TrajectoryOptimizer finds them over the whole run (its section 0-based, its key).
+struct TrajectoryPlace {
+    size_t start = 0, event = 0;
+    float clock = 0.0f;
+    Vec2 feet;
+    int section = 0;
+    uint64_t key = 0;
+};
+/// Every place of `run` (studied: `study`, from the load in `sim`), with the options of the optimizer.
+std::vector<TrajectoryPlace> trajectoryPlaces(Sim& sim, const std::vector<InputFrame>& run, const RunStudy& study, const TrajectoryOptimizer::Options& o);
+/// The key a spot starting at `start` has on `run` (0: none there), the way findSpots makes it.
+uint64_t trajectoryKeyAt(const std::vector<InputFrame>& run, const RunStudy& study, size_t start, const TrajectoryOptimizer::Options& o);
 
 }  // namespace cosmic::tas

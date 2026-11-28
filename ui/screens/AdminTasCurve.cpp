@@ -93,14 +93,6 @@ const char* tasadmin::brokenWord(RunCategory c) { return c == RunCategory::NoDam
 
 namespace {
 
-/// The checkpoints a version counts (its own list, or as many as its windows count).
-int checkpointsOf(const TasCurveVersion* v) {
-    if (!v) return 0;
-    size_t n = v->checkpoints.size();
-    for (const TasCurveWindow& w : v->windows) n = std::max(n, w.stats.checkpoints.size());
-    return static_cast<int>(std::min<size_t>(n, static_cast<size_t>(TasAttemptWindow::kMaxSections)));
-}
-
 /// « CP2 · Canopée brisée » (its label in the level when this computer knows it).
 std::string checkpointTitle(const TasCurveVersion* v, int k) {
     const std::string cp = "CP" + std::to_string(k);
@@ -143,16 +135,12 @@ void AdminTas::drawDetail(const Row& row, const Rect& area) {
     const Rect in{area.x + pad, area.y + ui.s(10), area.w - 2 * pad, area.h - ui.s(20)};
     ui.pushId("curve");
 
-    // The versions of the pair: this game's first (even empty), then the older ones (read-only).
+    // This game's version of the pair (the older versions' curves are kept, not shown: 2.104).
     const TasCurve* curve = g_.tasTraining.curves().find(row.local.levelId, row.local.category);
     const TasCurveVersion* current = curve && !row.local.hash.empty() ? curve->find(row.local.hash, kSimulationVersion) : nullptr;
-    std::vector<const TasCurveVersion*> versions = {current};
-    if (curve)
-        for (const TasCurveVersion& v : curve->versions)
-            if (&v != current && (!v.points.empty() || !v.windows.empty())) versions.push_back(&v);
-    selVersion_ = std::clamp(selVersion_, 0, static_cast<int>(versions.size()) - 1);
-    const TasCurveVersion* v = versions[static_cast<size_t>(selVersion_)];
-    const bool isCurrent = selVersion_ == 0;
+    selVersion_ = 0;
+    const TasCurveVersion* v = current;
+    const bool isCurrent = true;
     const TasTraining::Job* job = g_.tasTraining.jobFor({row.local.levelId, row.local.category});
     const bool training = isCurrent && job && (job->state == TasTraining::JobState::Running || job->state == TasTraining::JobState::Stopping);
     int64_t totalMs = isCurrent ? row.server.trainingMs : 0;
@@ -161,6 +149,11 @@ void AdminTas::drawDetail(const Row& row, const Rect& area) {
     const int liveRound = training && job->progress ? job->progress->round : 0;
     const int liveFirst = training && job->progress ? job->progress->focusFirst : 0;
     const int liveLast = training && job->progress ? job->progress->focusLast : 0;
+
+    // 2.104: the tabs (« Courbe », « Carte », the sections, « IA ») and the one shown.
+    const std::vector<TabInfo> tabs = tabsOf(row);
+    cpTab_ = std::clamp(cpTab_, 0, static_cast<int>(tabs.size()) - 1);
+    const TabKind kind = tabs[static_cast<size_t>(cpTab_)].kind;
 
     // ---------------------------------------------------------------- header
     const float hh = ui.s(32);
@@ -175,107 +168,104 @@ void AdminTas::drawDetail(const Row& row, const Rect& area) {
         }
         bx -= ui.s(12);
     }
-    if (versions.size() > 1) {
-        const float sb = ui.s(36);
-        bx -= sb;
-        if (button("ver_next", {bx, in.y, sb, hh}, "›", selVersion_ + 1 < static_cast<int>(versions.size()))) {
-            ++selVersion_;
-            pointCursor_ = windowCursor_ = -1;
-        }
-        const std::string vl = isCurrent ? std::string("Version actuelle")
-                                         : "Ancienne version " + std::to_string(selVersion_) + "/" + std::to_string(versions.size() - 1) + " · lecture seule";
-        const float vw = std::min(ui.text().measure(vl, FontFace::Body, ui.s(13)).x + ui.s(14), in.w * 0.35f);
-        bx -= vw + ui.s(6);
-        text(vl, {bx, in.y, vw, hh}, 13, isCurrent ? th.textDim : th.warm, FontFace::Body, Align::Center);
-        bx -= ui.s(6) + sb;
-        if (button("ver_prev", {bx, in.y, sb, hh}, "‹", selVersion_ > 0)) {
-            --selVersion_;
-            pointCursor_ = windowCursor_ = -1;
-        }
+    if (kind == TabKind::Curve && curveView(0).zoomed) {
+        // « Réinitialiser le zoom » in the header (the chart keeps its height: the tabs take the panel's width).
+        const std::string rl = "Réinitialiser le zoom";
+        const float rw = std::min(bw(rl), (bx - in.x) * 0.4f);
+        bx -= rw;
+        const Rect rr{bx, in.y, rw, hh};
+        layout_.zoomReset = rr;
+        if (button("zoom_reset", rr, rl, true)) curveView(0).reset();
         bx -= ui.s(12);
     }
-    text("Courbe d'entraînement · " + row.local.levelName + " · " + categoryLabel(row.local.category), {in.x, in.y, std::max(0.0f, bx - in.x), hh}, 17,
-         th.text, FontFace::Bold);
+    {
+        // The best time and what it gained since the start run, the sum of the best sections (as far as they fit).
+        const TasProgress* lp = mapProgress(row);
+        int64_t bestMs = v ? v->bestMs() : 0, startMs = 0;
+        if (lp && lp->bestMs > 0 && (bestMs == 0 || lp->bestMs < bestMs)) bestMs = lp->bestMs;
+        if (lp && lp->seedMs > 0) startMs = lp->seedMs;
+        else if (v)
+            for (const TasCurvePoint& p : v->points)
+                if (p.best()) {
+                    startMs = p.timeMs;
+                    break;
+                }
+        std::vector<std::pair<std::string, Color>> parts;
+        if (bestMs > 0) parts.push_back({formatRunTime(bestMs), Color{255, 207, 90, 255}});
+        if (bestMs > 0 && startMs > bestMs) {
+            char b[96];
+            std::snprintf(b, sizeof b, "−%.3f s depuis le départ (%s)", static_cast<double>(startMs - bestMs) / 1000.0, formatRunTime(startMs).c_str());
+            std::string s = b;
+            std::replace(s.begin(), s.end(), '.', ',');
+            parts.push_back({s, th.textDim});
+        }
+        if (v)
+            if (const int64_t sob = tasSumOfBest(*v, 0); sob > 0) parts.push_back({"Somme des meilleures sections " + formatRunTime(sob), th.textDim});
+        const float titleMin = std::min(ui.s(360), (bx - in.x) * 0.5f);
+        for (const auto& [t, c] : parts) {
+            const float w = ui.text().measure(t, FontFace::Bold, ui.s(14)).x + ui.s(6);
+            if (bx - w - ui.s(14) < in.x + titleMin) break;
+            bx -= w;
+            text(t, {bx, in.y, w, hh}, 14, c, FontFace::Bold, Align::Right);
+            bx -= ui.s(14);
+        }
+    }
+    if (auto it = improvable_.find(TasPair{row.local.levelId, row.local.category}.key()); it != improvable_.end() && !it->second.empty()) {
+        const float pw = ui.text().measure("améliorable", FontFace::Bold, ui.s(11)).x + ui.s(14);
+        if (bx - pw - ui.s(10) > in.x + std::min(ui.s(360), (bx - in.x) * 0.5f)) {
+            bx -= pw;
+            improvablePill("hdr_imp", bx, in.y + hh * 0.5f, pw, it->second);
+            bx -= ui.s(12);
+        }
+    }
+    const char* what = kind == TabKind::Map ? "Carte du TAS · " : kind == TabKind::Section ? "Sections · " : kind == TabKind::Mind ? "IA du TAS · " : "Courbe d'entraînement · ";
+    text(what + row.local.levelName + " · " + categoryLabel(row.local.category), {in.x, in.y, std::max(0.0f, bx - in.x), hh}, 17, th.text, FontFace::Bold);
     if (selLevel_.empty()) {  // closed by its button
         ui.popId();
         return;
     }
 
-    // ---------------------------------------------------------------- the columns, the tabs
-    const float top = in.y + hh + ui.s(10);
+    // ---------------------------------------------------------------- the tabs, then what they show
+    const float tabH = ui.s(40);
+    const float tabsTop = in.y + hh + ui.s(8);
+    drawTabs(row, {in.x, tabsTop, in.w, tabH}, tabs);
+    const float top = tabsTop + tabH + ui.s(10);
+    const Rect content{in.x, top, in.w, std::max(0.0f, in.bottom() - top)};
+    const TasProgress* mindOf = training && job && job->progress && job->progress->director ? &*job->progress
+                                : (!training && previewProgress_ && previewProgress_->director) ? &*previewProgress_
+                                                                                                 : nullptr;
+    if (kind == TabKind::Map) {
+        drawMapTab(row, content);
+        ui.popId();
+        return;
+    }
+    if (kind == TabKind::Section) {
+        drawSectionTab(row, content, tabs[static_cast<size_t>(cpTab_)].section);
+        ui.popId();
+        return;
+    }
+    if (kind == TabKind::Mind) {
+        // The tab « IA »: the mind (« Pensées et essayeurs ») or the memory (« Configurations mémorisées »).
+        drawMindTab(row, content, mindOf);
+        ui.popId();
+        return;
+    }
+    // « Courbe »: the curve of the whole run, the progress beside it.
     const float chartW = (in.w - ui.s(20)) * 0.63f;
     const Rect chartCol{in.x, top, chartW, in.bottom() - top};
     const Rect statsR{chartCol.right() + ui.s(20), top, in.right() - chartCol.right() - ui.s(20), in.bottom() - top};
     layout_.stats = statsR;
-
-    // 2.101: the TAS's mind (its thoughts, essayeurs, memory) when the training has one: under the
-    // curve, or, in a short column (1280 x 720), in its own tab « IA » after the checkpoints (the
-    // curve keeps its whole height).
-    const TasProgress* mindOf = training && job && job->progress && job->progress->director ? &*job->progress
-                                : (!training && previewProgress_ && previewProgress_->director) ? &*previewProgress_
-                                                                                                 : nullptr;
-    const float tabH = ui.s(28);
-    const float chartTop = top + tabH + ui.s(8);
-    const float chartFull = std::max(0.0f, chartCol.bottom() - chartTop);
-    const bool mindApart = mindOf && chartFull < ui.s(560);
-    const int nCp = checkpointsOf(v);
-    cpTab_ = std::clamp(cpTab_, 0, mindApart ? nCp + 1 : nCp);
-    const bool mindShown = mindApart && cpTab_ == nCp + 1;
-    layout_.mindTab = mindApart ? nCp + 1 : -1;
-    const int tab = mindShown ? 0 : cpTab_;
-    if (!mindShown) R.drawLine({statsR.x - ui.s(10), top}, {statsR.x - ui.s(10), in.bottom()}, kGrid, 1.0f);
-    if (reticles_.size() < static_cast<size_t>(nCp) + 1) reticles_.resize(static_cast<size_t>(nCp) + 1);
+    const int tab = 0;
+    R.drawLine({statsR.x - ui.s(10), top}, {statsR.x - ui.s(10), in.bottom()}, kGrid, 1.0f);
+    if (reticles_.empty()) reticles_.resize(1);
     charts::ChartView& view = curveView(tab);
     view.minW = 3000.0;  // a few seconds of training on screen at the deepest zoom
     view.minH = 4.0;     // a few milliseconds: 1:26.658 and 1:26.660 well apart
-    Reticle& ret = reticles_[static_cast<size_t>(tab)];
-
-    float tabsRight = chartCol.right();
-    if (view.zoomed) {
-        const std::string rl = "Réinitialiser le zoom";
-        const float rw = std::min(bw(rl), chartCol.w * 0.42f);
-        const Rect rr{chartCol.right() - rw, top, rw, tabH};
-        layout_.zoomReset = rr;
-        if (button("zoom_reset", rr, rl, true)) view.reset();
-        tabsRight = rr.x - ui.s(10);
-    }
-    {
-        // « TOUT », then CP1, CP2…: as wide as their labels need, the same width each; smaller
-        // letters (then « … ») when many checkpoints share the row.
-        std::vector<std::string> labels = {"TOUT"};
-        for (int k = 1; k <= nCp; ++k) labels.push_back("CP" + std::to_string(k));
-        if (mindApart) labels.push_back("IA");
-        const Rect rowR{chartCol.x, top, std::max(0.0f, tabsRight - chartCol.x), tabH};
-        float want = 0.0f;
-        for (const std::string& l : labels) want = std::max(want, ui.text().measure(l, FontFace::Bold, ui.s(14)).x + ui.s(24));
-        const float tw = std::min(want, rowR.w / static_cast<float>(labels.size()));
-        const charts::Pointing tp = charts::pointing(ui, "cptabs", {rowR.x, rowR.y, tw * static_cast<float>(labels.size()), rowR.h});
-        tabsFocused_ = tp.keys;
-        if (tp.keys) {
-            int t = cpTab_;
-            if (input.menuPressed(Action::MenuLeft) || input.menuPressed(Action::MenuTabPrev)) t = (t + static_cast<int>(labels.size()) - 1) % static_cast<int>(labels.size());
-            if (input.menuPressed(Action::MenuRight) || input.menuPressed(Action::MenuTabNext)) t = (t + 1) % static_cast<int>(labels.size());
-            ui.consumeNavigation(true, false);
-            if (t != cpTab_) cpTab_ = t, tip_ = charts::Tip{};
-        }
-        for (size_t i = 0; i < labels.size(); ++i) {
-            const Rect tr{rowR.x + tw * static_cast<float>(i) + ui.s(1), rowR.y, tw - ui.s(2), rowR.h};
-            const bool on = static_cast<int>(i) == cpTab_;
-            const bool hover = ui.acceptsInput() && ui.usingPointer() && tr.contains(input.mousePos());
-            if (hover && input.mousePressed(SDL_BUTTON_LEFT)) cpTab_ = static_cast<int>(i);
-            R.fillRoundedRect(tr, ui.s(6), on ? Color{28, 64, 84, 240} : hover ? Color{22, 40, 64, 235} : Color{16, 22, 42, 220});
-            if (on) R.fillRect({tr.x + ui.s(6), tr.bottom() - ui.s(3), std::max(0.0f, tr.w - ui.s(12)), ui.s(3)}, th.accent);
-            if (on && tp.keys) R.drawRoundedRect(tr.expanded(ui.s(2)), ui.s(7), th.text.withAlpha(200), std::max(1.0f, ui.s(1.5f)));
-            text(labels[i], {tr.x + ui.s(4), tr.y, std::max(0.0f, tr.w - ui.s(8)), tr.h - ui.s(2)}, 14, on ? th.text : th.textDim, FontFace::Bold, Align::Center);
-            layout_.tabs.push_back(tr);
-        }
-    }
-    if (mindShown) {
-        // The tab « IA »: the mind on the whole width of the panel.
-        drawMind(*mindOf, {chartCol.x, chartTop, in.right() - chartCol.x, chartFull});
-        ui.popId();
-        return;
-    }
+    Reticle& ret = reticles_[0];
+    const float chartTop = top;
+    const float chartFull = std::max(0.0f, chartCol.bottom() - chartTop);
+    // The TAS's mind under the curve when the column is tall (else in its tab « IA » only).
+    const bool mindApart = !mindOf || chartFull < ui.s(560);
     const float mindH = mindOf && !mindApart ? std::clamp(chartFull * 0.42f, ui.s(220), ui.s(420)) : 0.0f;
     const Rect chart{chartCol.x, chartTop, chartCol.w, std::max(0.0f, chartFull - (mindH > 0.0f ? mindH + ui.s(10) : 0.0f))};
     if (mindH > 0.0f) drawMind(*mindOf, {chartCol.x, chart.bottom() + ui.s(10), chartCol.w, mindH});
@@ -373,10 +363,9 @@ void AdminTas::drawDetail(const Row& row, const Rect& area) {
     if (nothing) {
         layout_.emptyCurve = true;
         const bool trained = totalMs > 0 || training;
-        const std::string msg = !isCurrent ? "Rien d'enregistré pour cette ancienne version."
-                                : tab > 0  ? "Aucun passage compté à ce point de passage pour l'instant."
-                                : trained  ? "Aucune course vérifiée ni essai compté pour l'instant : la courbe commence à la première course vérifiée."
-                                           : "Cette paire n'a jamais été entraînée pour cette version du niveau.";
+        const std::string msg = tab > 0  ? "Aucun passage compté à ce point de passage pour l'instant."
+                                : trained ? "Aucune course vérifiée ni essai compté pour l'instant : la courbe commence à la première course vérifiée."
+                                          : "Cette paire n'a jamais été entraînée pour cette version du niveau.";
         text(msg, {chart.x, chart.y + chart.h * 0.5f - ui.s(14), chart.w, ui.s(28)}, 15, th.textDim, FontFace::Body, Align::Center);
         ui.popId();
         return;

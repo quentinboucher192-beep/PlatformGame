@@ -492,6 +492,7 @@ std::unique_ptr<Scene> makeOnlineThread(GameServices& g, const std::string& thre
 std::unique_ptr<Scene> makeReplayViewer(GameServices& g, const std::string& recordId);
 /// Plays a replay already in memory (the run just finished, a .cprz file).
 /// 2.75.3: `adminNote`, « Vu en tant qu'admin (…) » shown all along (a replay an administrator watches through a lock).
-std::unique_ptr<Scene> makeLocalReplayViewer(GameServices& g, ReplayData replay, const std::string& title, const std::string& adminNote = {});
+/// 2.104: `at` (seconds): where the playback starts (ADMINISTRATION › TAS › a configuration of the memory).
+std::unique_ptr<Scene> makeLocalReplayViewer(GameServices& g, ReplayData replay, const std::string& title, const std::string& adminNote = {}, double at = 0.0);
 
 }  // namespace cosmic

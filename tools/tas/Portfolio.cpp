@@ -6,6 +6,7 @@
 #include <cstdio>
 
 #include "game/tas/TasProgress.h"
+#include "tools/tas/Advice.h"
 #include "tools/tas/Course.h"
 #include "tools/tas/Explore.h"
 #include "tools/tas/Sim.h"
@@ -124,7 +125,7 @@ Portfolio::Portfolio(const ContentDatabase& content, const LevelData& level, Run
     explore_ = std::make_unique<GoExplore>();
     timing_ = std::make_unique<TimingPolish>();
     trajectory_ = std::make_unique<TrajectoryOptimizer>();
-    for (const char* id : {kBeam, kExplore, kTiming, kRefine, kTrajectory}) {
+    for (const char* id : {kBeam, kExplore, kTiming, kRefine, kTrajectory, kAdvice}) {
         bandit_.add(id);
         extra_.emplace_back();
     }
@@ -163,7 +164,7 @@ int Portfolio::pick(bool beamPart) {
     for (size_t i = 0; i < bandit_.arms().size(); ++i) {
         const std::string& a = bandit_.arms()[i].id;
         const bool allowed = only_.empty() || std::find(only_.begin(), only_.end(), a) != only_.end();
-        bandit_.enable(static_cast<int>(i), allowed && a != (beamPart ? kRefine : kBeam));
+        bandit_.enable(static_cast<int>(i), allowed && a != (beamPart ? kRefine : kBeam) && a != kAdvice);
     }
     return bandit_.pick();
 }
@@ -196,6 +197,10 @@ bool Portfolio::runSlice(int arm, const Slice& slice, int simOffset) {
     }
     if (id == kTrajectory) {
         trajectory_->run(sims(slice.threads, simOffset), slice);
+        return true;
+    }
+    if (id == kAdvice) {
+        if (advice_) advice_->run(sims(slice.threads, simOffset), slice);
         return true;
     }
     if (static_cast<size_t>(arm) < extra_.size() && extra_[static_cast<size_t>(arm)]) {

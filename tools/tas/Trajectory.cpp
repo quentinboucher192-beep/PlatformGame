@@ -6,7 +6,11 @@
 #include <cstdio>
 #include <memory>
 #include <optional>
+#include <chrono>
 #include <thread>
+#include <unordered_map>
+
+#include "game/tas/TasMemoryFile.h"
 
 #include "game/gameplay/GameWorld.h"
 #include "game/player/Player.h"
@@ -70,10 +74,126 @@ struct Spot {
     size_t start = 0;    // the variations replace the frames from here (from the load)...
     size_t end = 0;      // ...up to here at most
     size_t joinEnd = 0;  // the best run's frames a variation may re-join (up to this one)
+    size_t event = 0;    // the takeoff, press, loss or turn it is for (frames from start)
     std::vector<int8_t> dirs;
     float loss = 0.0f;
     uint64_t key = 0;
 };
+
+using Options = TrajectoryOptimizer::Options;
+
+/// The track of `best` from the load to frame `limit` (after each frame), and its savestates every
+/// kRung frames in `ladder` (when given).
+Track buildTrack(Sim& sim, const std::vector<InputFrame>& best, size_t limit, std::vector<std::unique_ptr<ArenaWorld::State>>* ladder) {
+    Track t;
+    sim.arena().restore(sim.origin());
+    int wp = 0;
+    for (size_t i = 0; i <= limit; ++i) {
+        if (ladder && i % kRung == 0) {
+            auto s = sim.take();
+            sim.arena().save(*s);
+            ladder->push_back(std::move(s));
+        }
+        const Player& p = sim.world().player();
+        t.grounded.push_back(p.grounded() ? 1 : 0);
+        t.state.push_back(stateClass(p.state()));
+        t.airJumps.push_back(static_cast<int8_t>(p.airJumpsLeft()));
+        t.energy.push_back(p.energy);
+        const Progress pr = sim.measure(wp);
+        wp = pr.waypoint;
+        t.waypoint.push_back(static_cast<int16_t>(wp));
+        if (i < limit) sim.arena().step(best[i]);
+    }
+    return t;
+}
+
+/// A spot's reach from `s`: the frames its variations play (up to `end`) and the best run's frames
+/// they may re-join (up to `joinEnd`), the track known up to `trackLast`.
+void spotReach(const RunStudy& g, size_t s, size_t trackLast, const Options& o, size_t& end, size_t& joinEnd) {
+    end = std::min({s + static_cast<size_t>(o.horizon), g.exitAt, trackLast});
+    for (size_t i = s; i < end; ++i)
+        if (i < g.frozen.size() && g.frozen[i]) {
+            end = i;
+            break;
+        }
+    joinEnd = std::min(end + 240, trackLast);
+}
+
+/// The key of a spot at `s`: the run's frames up to its reach (the same key on another best run: the
+/// same place, the same way to it), and the options.
+uint64_t spotKey(const std::vector<InputFrame>& best, size_t s, size_t joinEnd, const Options& o) {
+    uint64_t h = mix(0x7a1ec7u, s);
+    for (size_t i = 0; i <= std::min(joinEnd, best.size() - 1); ++i)
+        h = mix(h, (static_cast<uint64_t>(best[i].held) << 16) ^ (static_cast<uint64_t>(best[i].flags) << 8) ^ best[i].choice);
+    return mix(mix(mix(h, static_cast<uint64_t>(o.lookback)), static_cast<uint64_t>(o.pressRange)), static_cast<uint64_t>(o.horizon));
+}
+
+/// The spots of `best` from frame `from` to `endFrame`: a takeoff, a jump pressed, a loss of speed
+/// (Timing's speedDrops: her horizontal speed, a landing, a wall), a turn; the variations start
+/// `lookback` frames before, where the best run holds no jump nor power key (none of its presses is
+/// cut short). The most time lost first.
+std::vector<Spot> findSpotsIn(const RunStudy& g, const Track& t, const std::vector<InputFrame>& best, size_t from, size_t endFrame, const Options& o, float runSpeed) {
+    const uint32_t busy = busyKeys();
+    const std::vector<float> drops = speedDrops(g);
+    std::vector<Spot> out;
+    auto isBusy = [&](size_t i) { return i > 0 && i - 1 < best.size() && (best[i - 1].held & busy) != 0; };
+    auto frozen = [&](size_t i) { return i < g.frozen.size() && g.frozen[i]; };
+    const size_t trackLast = t.grounded.size() - 1;
+    const size_t end = std::min(endFrame, g.exitAt);
+    for (size_t e = std::max<size_t>(from, 1); e < end; ++e) {
+        const bool takeoff = t.grounded[e - 1] && !t.grounded[e];
+        const bool press = (best[e].pressed & keyBit(Action::Jump)) != 0;
+        const bool lost = drops[e] > 8.0f;
+        const bool turn = g.vel[e - 1].x * g.vel[e].x < 0.0f && std::abs(g.vel[e - 1].x) > 30.0f && std::abs(g.vel[e].x) > 30.0f;
+        if (!takeoff && !press && !lost && !turn) continue;
+        size_t s = std::max(from, e > static_cast<size_t>(o.lookback) ? e - static_cast<size_t>(o.lookback) : size_t(0));
+        size_t s2 = s;
+        while (isBusy(s2) && s2 > from && s - s2 < 60) --s2;
+        if (isBusy(s2))
+            for (s2 = s; isBusy(s2) && s2 < e; ++s2) {
+            }
+        if (isBusy(s2) || s2 < 1) continue;
+        s = s2;
+        if (!out.empty() && s < out.back().start + 24) continue;  // the spot before covers it
+        bool clear = true;
+        for (size_t i = s; i <= e && clear; ++i) clear = !frozen(i);
+        if (!clear) continue;
+        const float clock = g.clockAt[s];
+        if (clock < o.fromClock || clock > o.toClock) continue;
+        Spot sp;
+        sp.start = s;
+        sp.event = e - s;
+        spotReach(g, s, trackLast, o, sp.end, sp.joinEnd);
+        const float dx = g.feet[std::min(s + 180, sp.joinEnd)].x - g.feet[s].x;
+        if (std::abs(dx) >= 24.0f) sp.dirs = {static_cast<int8_t>(dx > 0.0f ? 1 : -1)};
+        else sp.dirs = {1, -1};
+        // The frames the best run loses after it to a run at full speed in its direction.
+        for (size_t i = s; i < std::min(s + 240, sp.joinEnd); ++i)
+            sp.loss += std::max(0.0f, 1.0f - std::abs(g.vel[i].x) / runSpeed) + (g.vel[i].x * dx < 0.0f ? 1.0f : 0.0f);
+        sp.key = spotKey(best, s, sp.joinEnd, o);
+        out.push_back(std::move(sp));
+    }
+    std::stable_sort(out.begin(), out.end(), [](const Spot& a, const Spot& b) { return a.loss > b.loss; });
+    return out;
+}
+
+/// The power whose key is `key` (an Action) among those Nova carries (its id; empty: none).
+std::string powerOfKey(const Player& p, int8_t key) {
+    if (key < 0) return {};
+    for (const auto& pw : p.powers())
+        if (static_cast<int8_t>(pw->key()) == key) return pw->id();
+    return {};
+}
+
+/// `feet` (one per frame) cut to at most `maxPoints` points, every `step` frames (4 or more).
+std::vector<Vec2> samplePath(const std::vector<Vec2>& feet, size_t maxPoints, int& step) {
+    step = 4;
+    while (feet.size() > static_cast<size_t>(step) * (maxPoints - 1) + 1) ++step;
+    std::vector<Vec2> out;
+    for (size_t i = 0; i < feet.size(); i += static_cast<size_t>(step)) out.push_back(feet[i]);
+    if (!feet.empty() && (feet.size() - 1) % static_cast<size_t>(step) != 0 && out.size() < maxPoints) out.push_back(feet.back());
+    return out;
+}
 
 /// One thread's world on the best run: its study, its track, its savestates.
 struct Lane {
@@ -88,6 +208,7 @@ struct Lane {
     int deaths = 0, waypoint = 0;
     uint32_t heldBefore = 0;
     int64_t steps = 0;
+    std::chrono::steady_clock::time_point liveAt{};  // what it plays last said (Slice::live)
     void release() {
         for (auto& s : ladder) sim->give(std::move(s));
         ladder.clear();
@@ -150,6 +271,7 @@ public:
     Maneuver m;
     Cursor c;
     std::vector<InputFrame>* record = nullptr;
+    std::vector<Vec2>* feet = nullptr;  // Nova's feet after each frame (the map's paths)
 
     void begin() {
         L_.sim->arena().restore(*L_.s0);
@@ -228,6 +350,7 @@ public:
         L_.sim->arena().step(f);
         ++L_.steps;
         if (record) record->push_back(f);
+        if (feet) feet->push_back(player().feet());
         c.held = f.held;
         ++c.k;
     }
@@ -319,6 +442,25 @@ public:
         while (step(c.k >= last)) {
         }
         return leaf();
+    }
+
+    /// The way a variation goes (Nova's feet after each frame from the start): to frame `until` (from
+    /// the load: where it re-joins, a few frames more), else as far as it plays.
+    std::vector<Vec2> trace(const Maneuver& mm, size_t until = 0) {
+        std::vector<Vec2> out;
+        begin();
+        out.push_back(player().feet());
+        feet = &out;
+        m = mm;
+        if (until > 0) {
+            while (now() < until && now() + 1 < sp_.end + 240) stepRaw();
+        } else {
+            const int last = m.lastDecision();
+            while (step(c.k >= last)) {
+            }
+        }
+        feet = nullptr;
+        return out;
     }
 
 private:
@@ -463,7 +605,8 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
     std::vector<InputFrame> best = slice.best;
     float bestClock = slice.bestClock;
     uint64_t version = 0;
-    const uint32_t busy = busyKeys();
+    bool plannedSaid = false;  // an advice told its spots left (once a slice)
+    std::unordered_map<uint64_t, bool> adviceOk;  // an advice's spots, by key: its configuration there or not
     auto log = [&](const std::string& s) {
         if (slice.log) slice.log(s);
     };
@@ -481,84 +624,23 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
         const size_t last = slice.lastSection < 0 ? sections : static_cast<size_t>(slice.lastSection);
         L.endFrame = std::min(last < sections ? L.g.ends[last] : L.g.exitAt, L.g.exitAt);
         const size_t limit = std::min(L.g.exitAt, L.endFrame + static_cast<size_t>(o.horizon) + 240);
-        Track& t = L.t;
-        t = Track{};
-        sim.arena().restore(sim.origin());
-        int wp = 0;
-        for (size_t i = 0; i <= limit; ++i) {
-            if (i % kRung == 0) {
-                auto s = sim.take();
-                sim.arena().save(*s);
-                L.ladder.push_back(std::move(s));
-            }
-            const Player& p = sim.world().player();
-            t.grounded.push_back(p.grounded() ? 1 : 0);
-            t.state.push_back(stateClass(p.state()));
-            t.airJumps.push_back(static_cast<int8_t>(p.airJumpsLeft()));
-            t.energy.push_back(p.energy);
-            const Progress pr = sim.measure(wp);
-            wp = pr.waypoint;
-            t.waypoint.push_back(static_cast<int16_t>(wp));
-            if (i < limit) sim.arena().step(best[i]);
-        }
+        L.t = buildTrack(sim, best, limit, &L.ladder);
     };
 
-    // The spots of the window: a takeoff, a jump pressed, a loss of speed (Timing's speedDrops: her
-    // horizontal speed, a landing, a wall), a turn; the variations start `lookback` frames before,
-    // where the best run holds no jump nor power key (none of its presses is cut short). The most
-    // time lost first.
+    // The spots of the window (findSpotsIn); with an advice, only those it frames: the best run's
+    // feet from the spot's start to a little after its takeoff (or loss) inside the frame.
     auto findSpots = [&](const Lane& L) {
-        const RunStudy& g = L.g;
-        const Track& t = L.t;
-        const std::vector<float> drops = speedDrops(g);
-        std::vector<Spot> out;
-        auto isBusy = [&](size_t i) { return i > 0 && i - 1 < best.size() && (best[i - 1].held & busy) != 0; };
-        auto frozen = [&](size_t i) { return i < g.frozen.size() && g.frozen[i]; };
-        const size_t end = std::min(L.endFrame, g.exitAt);
-        for (size_t e = std::max<size_t>(L.from, 1); e < end; ++e) {
-            const bool takeoff = t.grounded[e - 1] && !t.grounded[e];
-            const bool press = (best[e].pressed & keyBit(Action::Jump)) != 0;
-            const bool lost = drops[e] > 8.0f;
-            const bool turn = g.vel[e - 1].x * g.vel[e].x < 0.0f && std::abs(g.vel[e - 1].x) > 30.0f && std::abs(g.vel[e].x) > 30.0f;
-            if (!takeoff && !press && !lost && !turn) continue;
-            size_t s = std::max(L.from, e > static_cast<size_t>(o.lookback) ? e - static_cast<size_t>(o.lookback) : size_t(0));
-            size_t s2 = s;
-            while (isBusy(s2) && s2 > L.from && s - s2 < 60) --s2;
-            if (isBusy(s2))
-                for (s2 = s; isBusy(s2) && s2 < e; ++s2) {
-                }
-            if (isBusy(s2) || s2 < 1) continue;
-            s = s2;
-            if (!out.empty() && s < out.back().start + 24) continue;  // the spot before covers it
-            bool clear = true;
-            for (size_t i = s; i <= e && clear; ++i) clear = !frozen(i);
-            if (!clear) continue;
-            const float clock = g.clockAt[s];
-            if (clock < o.fromClock || clock > o.toClock) continue;
-            Spot sp;
-            sp.start = s;
-            sp.end = std::min({s + static_cast<size_t>(o.horizon), g.exitAt, t.grounded.size() - 1});
-            for (size_t i = s; i < sp.end; ++i)
-                if (frozen(i)) {
-                    sp.end = i;
-                    break;
-                }
-            sp.joinEnd = std::min(sp.end + 240, t.grounded.size() - 1);
-            const float dx = g.feet[std::min(s + 180, sp.joinEnd)].x - g.feet[s].x;
-            if (std::abs(dx) >= 24.0f) sp.dirs = {static_cast<int8_t>(dx > 0.0f ? 1 : -1)};
-            else sp.dirs = {1, -1};
-            // The frames the best run loses after it to a run at full speed in its direction.
-            const float run = L.sim->world().player().config().maxRunSpeed;
-            for (size_t i = s; i < std::min(s + 240, sp.joinEnd); ++i)
-                sp.loss += std::max(0.0f, 1.0f - std::abs(g.vel[i].x) / run) + (g.vel[i].x * dx < 0.0f ? 1.0f : 0.0f);
-            uint64_t h = mix(0x7a1ec7u, s);
-            for (size_t i = 0; i <= std::min(sp.joinEnd, best.size() - 1); ++i)
-                h = mix(h, (static_cast<uint64_t>(best[i].held) << 16) ^ (static_cast<uint64_t>(best[i].flags) << 8) ^ best[i].choice);
-            h = mix(mix(mix(h, static_cast<uint64_t>(o.lookback)), static_cast<uint64_t>(o.pressRange)), static_cast<uint64_t>(o.horizon));
-            sp.key = h;
-            out.push_back(std::move(sp));
+        std::vector<Spot> out = findSpotsIn(L.g, L.t, best, L.from, L.endFrame, o, L.sim->world().player().config().maxRunSpeed);
+        if (o.advice && !o.advice->frame.empty()) {
+            const Rect fr = o.advice->frame.expanded(12.0f);
+            std::vector<Spot> in;
+            for (Spot& sp : out) {
+                bool inside = false;
+                for (size_t i = sp.start; i <= std::min(sp.start + sp.event + 24, sp.end) && i < L.g.feet.size() && !inside; ++i) inside = fr.contains(L.g.feet[i]);
+                if (inside) in.push_back(std::move(sp));
+            }
+            out = std::move(in);
         }
-        std::stable_sort(out.begin(), out.end(), [](const Spot& a, const Spot& b) { return a.loss > b.loss; });
         return out;
     };
 
@@ -579,12 +661,34 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
         L.heldBefore = sp.start > 0 ? best[sp.start - 1].held : 0;
     };
 
+    // What a lane plays now, said a few times a second (Slice::live: the map of ADMINISTRATION ›
+    // TAS): the variation played again from the spot's start, Nova's feet sampled.
+    auto sayLive = [&](int lane, Walker& w, const Spot& sp, const Maneuver& m) {
+        if (!slice.live) return;
+        Lane& L = lanes[static_cast<size_t>(lane)];
+        const auto now = std::chrono::steady_clock::now();
+        if (now - L.liveAt < std::chrono::milliseconds(400)) return;
+        L.liveAt = now;
+        LiveTry t;
+        t.clock = L.g.clockAt[sp.start];
+        t.feet = L.g.feet[sp.start];
+        t.m = m;
+        w.begin();
+        t.power = powerOfKey(w.player(), m.key);
+        t.path = samplePath(w.trace(m), 48, t.step);
+        t.advice = o.advice ? o.advice->id : 0;
+        slice.live(lane, t);
+    };
+
     // Many variations played, shared among the lanes by index; the results in their order.
     auto evalAll = [&](const Spot& sp, const std::vector<Maneuver>& ms) {
         std::vector<Leaf> out(ms.size());
         parallel(T, [&](int i) {
             Walker w(lanes[static_cast<size_t>(i)], sp, o);
-            for (size_t k = static_cast<size_t>(i); k < ms.size(); k += static_cast<size_t>(T)) out[k] = w.eval(ms[k]);
+            for (size_t k = static_cast<size_t>(i); k < ms.size(); k += static_cast<size_t>(T)) {
+                out[k] = w.eval(ms[k]);
+                sayLive(i, w, sp, ms[k]);
+            }
         });
         if (slice.count) slice.count(static_cast<int64_t>(ms.size()));
         stats.tried += static_cast<int64_t>(ms.size());
@@ -658,9 +762,37 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
         Lane& L0 = lanes[0];
         if (!L0.g.finishes() || L0.ladder.empty()) break;
         const std::vector<Spot> spots = findSpots(L0);
+        // An advice of a configuration (its key where the spot starts) or of a place (the spot's frame).
+        auto accepts = [&](const Spot& s) {
+            if (!o.advice) return true;
+            if (o.advice->startFrame >= 0 && static_cast<int64_t>(s.start) != o.advice->startFrame) return false;
+            if (o.advice->config == 0) return true;
+            if (auto it = adviceOk.find(s.key); it != adviceOk.end()) return it->second;
+            prepare(L0, s);
+            const bool ok = Configuration::of(L0.sim->world(), s.dirs.front()).key == o.advice->config;
+            adviceOk[s.key] = ok;
+            return ok;
+        };
+        if (o.advice && o.advice->planned && o.advice->variations && version == 0 && !plannedSaid) {
+            // An advice: its spots not searched yet and the variations they have left (its progress).
+            plannedSaid = true;
+            int n = 0;
+            int64_t left = 0;
+            for (const Spot& s : spots) {
+                if (done_.count(s.key) || !accepts(s)) continue;
+                prepare(L0, s);
+                std::vector<std::pair<int8_t, std::string>> keys;
+                for (const auto& pw : L0.sim->world().player().powers())
+                    if (pw->trigger() == PowerTrigger::SlotKey && pw->ready(L0.sim->world().player())) keys.push_back({static_cast<int8_t>(pw->key()), pw->id()});
+                const size_t m = o.advice->variations(s.dirs.front(), static_cast<int>(s.event), keys).size();
+                left += static_cast<int64_t>(pendingKey_ == s.key ? m - std::min(m, pendingNext_) : m);
+                ++n;
+            }
+            o.advice->planned(n, left);
+        }
         const Spot* sp = nullptr;
         for (const Spot& s : spots)
-            if (!done_.count(s.key)) {
+            if (!done_.count(s.key) && accepts(s)) {
                 sp = &s;
                 break;
             }
@@ -675,11 +807,13 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
         rep.feet = L0.g.feet[sp->start];
         rep.loss = sp->loss;
         rep.before = rep.after = bestClock;
+        rep.key = sp->key;
+        rep.advice = o.advice ? o.advice->id : 0;
         const int64_t triedBefore = stats.tried;
         auto think = [&](const char* kind, const char* code, std::vector<double> n, const std::string& s = {}) {
             if (slice.think) slice.think(Thought{kind, code, std::move(n), s});
         };
-        const bool worthSaying = sp->loss / 120.0f >= kWorthSaying;
+        const bool worthSaying = !o.advice && sp->loss / 120.0f >= kWorthSaying;
         if (worthSaying) think("observe", "spot", {static_cast<double>(rep.clock), static_cast<double>(rep.feet.x), static_cast<double>(sp->loss) / 120.0});
 
         // 0. The memory: this configuration already solved (here or in another level)? Its keys first;
@@ -687,9 +821,48 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
         // configuration de saut ») — only refined around them.
         prepare(L0, *sp);
         const Configuration cfg = Configuration::of(L0.sim->world(), sp->dirs.front());
-        std::optional<Remembered> recalled = o.memory ? o.memory->find(cfg.key) : std::nullopt;
+        std::optional<Remembered> recalled = o.memory && !o.advice ? o.memory->find(cfg.key) : std::nullopt;
         bool fromMemory = false;
         std::vector<Leaf> all;
+        // 2.104: an advice (docs/TAS.md « Conseiller l'IA »): only its variations, played by batches
+        // (a spot cut by the end of a slice goes on in the next one: its best ones played again).
+        if (o.advice) {
+            std::vector<std::pair<int8_t, std::string>> keys;
+            for (const auto& pw : L0.sim->world().player().powers())
+                if (pw->trigger() == PowerTrigger::SlotKey && pw->ready(L0.sim->world().player())) keys.push_back({static_cast<int8_t>(pw->key()), pw->id()});
+            const std::vector<Maneuver> ms = o.advice->variations ? o.advice->variations(sp->dirs.front(), static_cast<int>(sp->event), keys) : std::vector<Maneuver>{};
+            size_t from = 0;
+            if (pendingKey_ == sp->key) {
+                from = std::min(pendingNext_, ms.size());
+                if (!pendingBest_.empty()) {
+                    const std::vector<Leaf> back = evalAll(*sp, pendingBest_);
+                    all.insert(all.end(), back.begin(), back.end());
+                }
+            } else if (o.advice->spotStarted) {
+                o.advice->spotStarted(static_cast<int64_t>(ms.size()));
+            }
+            pendingKey_ = 0;
+            pendingBest_.clear();
+            const size_t chunk = static_cast<size_t>(std::max(16, 24 * T));
+            bool cut = false;
+            for (size_t k = from; k < ms.size(); k += chunk) {
+                if (slice.over()) {
+                    cut = true;
+                    pendingKey_ = sp->key;
+                    pendingNext_ = k;
+                    break;
+                }
+                const std::vector<Maneuver> part(ms.begin() + static_cast<std::ptrdiff_t>(k), ms.begin() + static_cast<std::ptrdiff_t>(std::min(ms.size(), k + chunk)));
+                const std::vector<Leaf> res = evalAll(*sp, part);
+                all.insert(all.end(), res.begin(), res.end());
+                if (o.advice->played) o.advice->played(static_cast<int64_t>(part.size()));
+            }
+            if (cut) {
+                std::sort(all.begin(), all.end(), better);
+                for (size_t k = 0; k < all.size() && k < 8; ++k) pendingBest_.push_back(all[k].m);
+                break;  // (the rest of the spot in the next slice)
+            }
+        }
         if (recalled) {
             const Leaf lf = evalAll(*sp, {recalled->maneuver}).front();
             fromMemory = lf.joined && lf.lead >= kMerge;
@@ -704,6 +877,7 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
         const Grid G = coarseGrid(o);
         std::vector<std::pair<int8_t, int>> roots;
         for (int8_t d : sp->dirs) {
+            if (o.advice) break;
             roots.push_back({d, -1});
             for (int t : G.press)
                 if (sp->start + static_cast<size_t>(t) + 1 < sp->end) roots.push_back({d, t});
@@ -712,8 +886,10 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
         std::vector<std::vector<Leaf>> rootLeaves(roots.size());
         parallel(T, [&](int i) {
             Walker w(lanes[static_cast<size_t>(i)], *sp, o);
-            for (size_t r = static_cast<size_t>(i); r < roots.size() && !slice.over(); r += static_cast<size_t>(T))
+            for (size_t r = static_cast<size_t>(i); r < roots.size() && !slice.over(); r += static_cast<size_t>(T)) {
                 gridRoot(w, roots[r].first, roots[r].second, G, rootLeaves[r]);
+                if (!rootLeaves[r].empty()) sayLive(i, w, *sp, rootLeaves[r].back().m);
+            }
         });
         if (slice.over()) break;  // (searched again in the next slice)
         size_t grid = 0;
@@ -760,7 +936,7 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
         std::sort(all.begin(), all.end(), better);
         std::vector<Leaf> seeds;
         for (const Leaf& l : all) {
-            if (static_cast<int>(seeds.size()) >= o.seeds) break;
+            if (o.advice || static_cast<int>(seeds.size()) >= o.seeds) break;
             if (l.m.pressAt < 0 && !l.joined) continue;
             bool close = false;
             for (const Leaf& s : seeds)
@@ -783,6 +959,7 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
                 bases.push_back(l);
                 break;
             }
+        if (o.advice) bases.clear();
         std::vector<int8_t> powers;  // the keys of the powers carried, ready at the start (energy, cooldown)
         prepare(L0, *sp);
         for (const auto& pw : L0.sim->world().player().powers())
@@ -913,7 +1090,22 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
         log(msg);
         // The memory learns what joined the best run earlier (or better than it knew).
         if (o.memory && top.joined && top.lead >= kWorthRemembering && (!recalled || top.lead > recalled->leadFrames)) {
-            o.memory->remember(cfg, top.m, top.lead, o.level);
+            prepare(L0, *sp);
+            const std::string pw = powerOfKey(L0.sim->world().player(), top.m.key);
+            // Where (2.104): the run it was learned on (kept by saveRun: its replay), the frames the maneuver plays to the join.
+            TrajectoryMemory::Learned learned;
+            learned.category = o.category;
+            learned.frame = sp->start;
+            learned.joinAt = top.j;
+            {
+                Walker w(L0, *sp, o);
+                w.begin();
+                w.m = top.m;
+                w.record = &learned.frames;
+                while (w.now() < top.f && learned.frames.size() < 1200) w.stepRaw();
+            }
+            learned.runHash = o.saveRun ? o.saveRun(best) : 0;
+            o.memory->remember(cfg, top.m, top.lead, o.level, &rep.feet, rep.clock, pw, &learned);
             ++stats.learned;
             think("memory", "learn", {static_cast<double>(cfg.rise), static_cast<double>(cfg.riseAt), static_cast<double>(cfg.speed), top.lead / 120.0},
                   cfg.powers);
@@ -924,12 +1116,43 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
                                          static_cast<double>(rep.best.hold >= Maneuver::kHeld ? -1 : rep.best.hold), static_cast<double>(rep.best.secondAt()),
                                          static_cast<double>(rep.best.hold2 >= Maneuver::kHeld ? -1 : rep.best.hold2)});
             if (fromMemory && o.memory) o.memory->used(cfg.key, static_cast<int64_t>(std::lround(gain * 1000.0f)));
+            // 2.104: the faster run uses the memory's maneuver here (recalled, learned, an advice's): said with
+            // the hash of its inputs up to the maneuver's end — an improvement later makes it « améliorable ».
+            if (o.memory)
+                if (const auto e = o.memory->find(cfg.key); e && e->maneuver == joins[static_cast<size_t>(pick)].m) {
+                    const Found& f = found[static_cast<size_t>(pick)];
+                    TasMemoryUsage u;
+                    u.level = o.level;
+                    u.category = o.category;
+                    u.frame = static_cast<int>(sp->start);
+                    u.end = static_cast<int>(std::min(joins[static_cast<size_t>(pick)].f, f.run.size()));
+                    u.hash = tasInputsHash(f.run, static_cast<size_t>(u.end));
+                    u.lead = e->leadFrames;
+                    if (!u.level.empty()) o.memory->usedIn(cfg.key, u);
+                }
         } else if (rep.leadThrough > 0) {
             think("decide", "lead", {static_cast<double>(rep.leadSeconds), static_cast<double>(rep.leadThrough), static_cast<double>(rep.feet.x)});
         } else if (!top.joined && worthSaying) {
             think("observe", "no_gain", {static_cast<double>(rep.feet.x), static_cast<double>(rep.tried)});
         }
-        spots_.push_back(rep);
+        {
+            // The way its best variation goes (to where it re-joins the run, else as far as it plays).
+            prepare(L0, *sp);
+            rep.power = powerOfKey(L0.sim->world().player(), rep.best.key);
+            size_t until = 0;
+            for (const Leaf& l : all)
+                if (l.joined && l.m == rep.best) {
+                    until = l.f + 8;
+                    break;
+                }
+            Walker w(L0, *sp, o);
+            rep.path = samplePath(w.trace(rep.best, until), 48, rep.pathStep);
+        }
+        if (o.advice && o.advice->spotDone) o.advice->spotDone(rep);
+        {
+            std::lock_guard<std::mutex> l(spotsMutex_);
+            spots_.push_back(rep);
+        }
         done_.insert(sp->key);
         if (pick >= 0) {
             Found& f = found[static_cast<size_t>(pick)];
@@ -959,6 +1182,41 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
                   exhausted_ ? " ; tous les endroits de la fenêtre sont cherchés" : "");
     log(line);
     return stats;
+}
+
+std::vector<TrajectorySpot> TrajectoryOptimizer::spotsSnapshot() const {
+    std::lock_guard<std::mutex> l(spotsMutex_);
+    return spots_;
+}
+
+std::vector<TrajectoryPlace> trajectoryPlaces(Sim& sim, const std::vector<InputFrame>& run, const RunStudy& g, const TrajectoryOptimizer::Options& o) {
+    std::vector<TrajectoryPlace> out;
+    if (!g.finishes() || run.empty() || g.exitAt == 0) return out;
+    const Track t = buildTrack(sim, run, std::min(g.exitAt, run.size()), nullptr);
+    if (t.grounded.size() < 2) return out;
+    Options whole = o;
+    whole.fromClock = 0.0f;
+    whole.toClock = 1.0e9f;
+    for (const Spot& sp : findSpotsIn(g, t, run, 1, g.exitAt, whole, sim.world().player().config().maxRunSpeed)) {
+        TrajectoryPlace p;
+        p.start = sp.start;
+        p.event = sp.event;
+        p.clock = sp.start < g.clockAt.size() ? g.clockAt[sp.start] : 0.0f;
+        p.feet = sp.start < g.feet.size() ? g.feet[sp.start] : Vec2{};
+        p.key = sp.key;
+        while (static_cast<size_t>(p.section) < g.ends.size() && sp.start >= g.ends[static_cast<size_t>(p.section)]) ++p.section;
+        p.section = std::min(p.section, std::max(0, static_cast<int>(g.ends.size()) - 1));
+        out.push_back(p);
+    }
+    std::sort(out.begin(), out.end(), [](const TrajectoryPlace& a, const TrajectoryPlace& b) { return a.start < b.start; });
+    return out;
+}
+
+uint64_t trajectoryKeyAt(const std::vector<InputFrame>& run, const RunStudy& g, size_t start, const TrajectoryOptimizer::Options& o) {
+    if (run.empty() || start == 0 || start >= g.exitAt) return 0;
+    size_t end = 0, joinEnd = 0;
+    spotReach(g, start, std::min(g.exitAt, run.size()), o, end, joinEnd);
+    return spotKey(run, start, joinEnd, o);
 }
 
 }  // namespace cosmic::tas

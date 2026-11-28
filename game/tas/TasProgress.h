@@ -43,6 +43,7 @@
 #include <vector>
 
 #include "engine/core/Json.h"
+#include "engine/core/Paths.h"
 #include "game/online/OnlineTypes.h"
 
 namespace cosmic {
@@ -199,22 +200,118 @@ struct TasThought {
     std::string s;      // a word: strategies (« trajectory:2,explore:1 »), powers, a level
     bool operator==(const TasThought&) const = default;
 };
+/// 2.104: a variation of the trajectories (tools/tas/Trajectory.h Maneuver) as the screen shows it
+/// (tasManeuverText): frames counted from its anchor point; -1: none; a hold of 0: held to the end.
+struct TasManeuver {
+    int dir = 1;                   // the run direction held: +1 right, -1 left
+    bool momentum = false, fastFall = false, drop = false;
+    int slideAt = -1;              // a slide at this frame
+    int pressAt = -1, hold = 0;    // the first jump press, how long it is held
+    int gap = -1, hold2 = 0;       // the second press (a double jump, a wall jump): frames after the first is let go, its hold
+    std::string power;             // a power's key pressed (its id; empty: none)
+    int keyAt = -1, keyHold = 1, keyX = 0, keyY = 0;
+    bool operator==(const TasManeuver&) const = default;
+    Json toJson() const;
+    /// Every number bounded (the file is the tool's, the screen trusts only that much).
+    static TasManeuver fromJson(const Json& j);
+};
+/// « glissade à +23 · saut à +35 tenu 2 images · second appui 32 images après, tenu 4 images »
+/// (pieces joined by « · »: the dictionary translates each one).
+std::string tasManeuverText(const TasManeuver& m);
+
+/// 2.104: a feet path, sampled (x, y pairs of the world, px) every `step` frames.
+using TasPath = std::vector<int>;
+
+/// 2.104 (docs/TAS.md « La carte du TAS »): an anchor point of the trajectories — a place of a best
+/// run where the optimizer tried every variation (TrajectorySpot), what it found and the way its best
+/// variation went.
+struct TasAnchor {
+    static constexpr size_t kMax = 64;      // the progress file keeps these many (the current best run's first)
+    static constexpr size_t kPathMax = 48;  // points of its path
+    static constexpr int kPathStep = 4;     // frames between two of them (more when the way is longer)
+    int64_t clockMs = 0;   // the level's clock at its start
+    int frame = 0;         // its frame on its run (from the load)
+    int x = 0, y = 0;      // Nova's feet there
+    int section = 0;       // 0-based (on the best run now)
+    int64_t tried = 0;     // variations played
+    TasManeuver best;      // the best of them
+    int lead = 0;          // frames ahead of the best run where it re-joins it (0: it does not)
+    int joinFrame = 0, joinAt = 0;  // its frame there, the best run's frame it re-joins
+    int64_t gainMs = 0;    // a faster whole run made from it (before its verification; 0: none)
+    int leadThrough = 0;   // a lead that does not carry to the exit: the sections it keeps it through
+    bool current = false;  // searched on the best run now (else on an older one)
+    int advice = 0;        // searched for an advice (its id), 0: by the trajectories
+    int pathStep = kPathStep;
+    TasPath path;          // its best variation from the anchor to where it re-joins (or ends)
+    bool operator==(const TasAnchor&) const = default;
+};
+/// 2.104: a place of the best run now where the trajectories search (the census of the run: found
+/// whether searched yet or not).
+struct TasSpot {
+    static constexpr size_t kMax = 400;
+    int frame = 0;
+    int64_t clockMs = 0;
+    int x = 0, y = 0;
+    int section = 0;        // 0-based
+    bool searched = false;  // already searched on this best run
+    int64_t tried = 0;      // its variations (searched)
+    int lead = 0;           // frames ahead where its best re-joins the run (0: none)
+    bool operator==(const TasSpot&) const = default;
+};
+/// 2.104: the anchor points of a section of the best run now: found, and searched on it.
+struct TasSectionSpots {
+    int found = 0, searched = 0;
+    bool operator==(const TasSectionSpots&) const = default;
+};
+/// 2.104 (docs/TAS.md « Conseiller l'IA »): where an advice of the administrator stands.
+struct TasAdviceState {
+    static constexpr size_t kMax = 16;
+    int id = 0;
+    std::string status;     // queued, testing, done
+    std::string kind;       // trajectory, splice
+    int64_t tried = 0, total = 0;  // variations played, and to play
+    int spots = 0;          // anchor points of the best run inside its frame
+    int leadFrames = 0;     // the best re-join it found (frames ahead of the best run)
+    int64_t foundMs = 0;    // a faster whole run it found (its time, before its verification; 0: none)
+    int64_t gainMs = 0;     // ... what it gains
+    std::string verdict;    // that run: "" not yet, "kept" (verified and written), "refused", "beaten" (a faster one meanwhile)
+    std::string why;        // done without trying: "no_spot" (no anchor point in its frame), "no_power", "no_seed"
+    int64_t cpuMs = 0;      // the time of its core so far
+    bool operator==(const TasAdviceState&) const = default;
+};
 /// What an essayeur (a core) does now.
 struct TasWorker {
     static constexpr size_t kMax = 64;
     std::string arm;            // the strategy (tasStrategyLabel)
     int first = 0, last = -1;   // the sections it searches (0-based; last < 0: to the exit)
     int64_t attempts = 0;
+    /// 2.104: the variation it plays now, when it says (the trajectories, an advice): where (the
+    /// anchor point), what, the way Nova goes (sampled every TasAnchor::kPathStep frames or more).
+    bool live = false;
+    int64_t clockMs = 0;
+    int x = 0, y = 0;
+    TasManeuver trying;
+    int pathStep = TasAnchor::kPathStep;
+    TasPath path;
+    int advice = 0;             // the advice it tests (its id), 0: none
     bool operator==(const TasWorker&) const = default;
 };
 /// A configuration the memory solved (tools/tas/Memory.h), as the screen shows it.
 struct TasMemoryEntry {
     static constexpr size_t kMax = 8;
+    /// 2.104: the entries of the level trained (where they were learned, on its map) besides the best ones.
+    static constexpr size_t kMaxHere = 24;
     int rise = 0, riseAt = 0, gap = 0, speed = 0;  // px, px, px, px/s
     std::string powers;
     int leadFrames = 0, uses = 0;
     int64_t gainMs = 0;
     std::string level;
+    /// 2.104: where it was learned (in `level`; placed: known, entries before 2.104 have no place)
+    /// and what solved it.
+    bool placed = false;
+    int x = 0, y = 0;
+    int64_t clockMs = 0;
+    TasManeuver maneuver;
     bool operator==(const TasMemoryEntry&) const = default;
 };
 /// The thought in the player's language (French here, the dictionary for English).
@@ -273,6 +370,19 @@ struct TasProgress {
     std::vector<TasWorker> workers;
     int64_t memorySize = 0;
     std::vector<TasMemoryEntry> memoryTop;
+    /// 2.104 (docs/TAS.md « La carte du TAS »): the splits of the run it started from (seedMs), the
+    /// anchor points of the trajectories (the current best run's first), the census of the best run
+    /// now (every place the trajectories search, searched or not) and per section, the advice
+    /// given (« Conseiller l'IA »), the memory's entries of this level (where they were learned),
+    /// and the sequence of the runs' paths file (tasRunsFileFor: the best run's and the start run's
+    /// ways; 0: none written).
+    std::vector<int64_t> seedSplits;
+    std::vector<TasAnchor> anchors;
+    std::vector<TasSpot> spots;
+    std::vector<TasSectionSpots> sectionSpots;
+    std::vector<TasAdviceState> advice;
+    std::vector<TasMemoryEntry> memoryHere;
+    int64_t runsSequence = 0;
 
     /// The process is done (stopped or failed): nothing more will be written.
     bool finished() const { return phase == TasPhase::Stopped || phase == TasPhase::Failed; }
@@ -285,5 +395,35 @@ struct TasProgress {
     static std::optional<TasProgress> fromJson(const Json& j, std::string* error = nullptr);
     static std::optional<TasProgress> parse(const std::string& text, std::string* error = nullptr);
 };
+
+/// 2.104: the way a run goes (Nova's feet every `step` frames from the load) and where its sections
+/// end (frames, the section's end: CP1 first, the exit last).
+struct TasRunPath {
+    static constexpr size_t kMaxPoints = 6000;
+    int64_t timeMs = 0;
+    int frames = 0;
+    int step = 4;
+    TasPath pts;
+    std::vector<int> ends;
+    bool empty() const { return pts.size() < 4; }
+    /// Feet at frame `f` (interpolated between the samples).
+    struct Pt {
+        float x = 0.0f, y = 0.0f;
+    };
+    Pt at(int f) const;
+    Json toJson() const;
+    static std::optional<TasRunPath> fromJson(const Json& j);
+};
+/// 2.104: the runs' paths file of a training (written by cosmic_tas when its best run changes, read by
+/// the game on a thread: the map of ADMINISTRATION › TAS), next to its progress file.
+struct TasRuns {
+    int64_t sequence = 0;     // the progress file's runsSequence when it was written
+    TasRunPath best, start;   // the best run now, the run the training started from
+    Json toJson() const;
+    static std::optional<TasRuns> parse(const std::string& text);
+};
+inline constexpr const char* kTasRunsFormat = "cosmic.tas.runs";
+/// « X.progress.json » → « X.progress.runs.json ».
+fs::path tasRunsFileFor(const fs::path& progressFile);
 
 }  // namespace cosmic

@@ -799,15 +799,16 @@ TEST_CASE("tas training: ADMINISTRATION > TAS fits at 1280 x 720 and 1920 x 1080
         CHECK(page.selected("level_0", RunCategory::AnyPercent) && page.capturesBack());
     }
 
-    // Every tab (« TOUT », CP1, CP3), in the default view and zoomed as deep as it goes.
+    // 2.104: « Courbe », in the default view and zoomed as deep as it goes; with a training's mind
+    // (the curve, then its tab « IA »). The map and the sections: test_tas_map.cpp.
     for (Vec2 size : {Vec2{1280, 720}, Vec2{1920, 1080}})
         for (Language lang : {Language::French, Language::English})
-            for (int pass = 0; pass < 7; ++pass) {
-            const int tabNow = pass == 0 || pass == 3 || pass >= 5 ? 0 : pass == 1 || pass == 4 ? 1 : 3;
-            const bool deep = pass == 3 || pass == 4;
-            // Passes 5 and 6 (2.101): a training's progress file with the TAS's mind (its thoughts, its
-            // essayeurs, its memory) shown under the curve, the progress beside it.
-            if (pass >= 5) {
+            for (int pass = 0; pass < 4; ++pass) {
+            const int tabNow = 0;
+            const bool deep = pass == 1;
+            // Passes 2 and 3 (2.101): a training's progress file with the TAS's mind (its thoughts, its
+            // essayeurs, its memory), the progress beside the curve.
+            if (pass >= 2) {
                 TasProgress mind;
                 mind.levelId = "level_0";
                 mind.director = true;
@@ -877,11 +878,10 @@ TEST_CASE("tas training: ADMINISTRATION > TAS fits at 1280 x 720 and 1920 x 1080
             const float bodyY = ui.s(36) + ui.s(52) + ui.s(22) + ui.s(52) + ui.s(16);
             const Rect body{x0, bodyY, W, ui.screenH() - bodyY - ui.s(64)};
             const Rect inner{body.x + ui.s(22), body.y + ui.s(18), body.w - ui.s(44), body.h - ui.s(36)};
-            // 2.101: a short column keeps the curve whole and gives the TAS's mind its own tab « IA »
-            // (pass 6 shows it there; at 1920 x 1080 the mind is under the curve).
+            // The TAS's mind in its tab « IA » (pass 3), after the sections.
             bool mindTabNow = false;
             int mindTabIdx = -1;
-            if (pass == 6) {
+            if (pass == 3) {
                 page.draw(inner);
                 ui.end();
                 mindTabIdx = page.lastLayout().mindTab;
@@ -923,10 +923,11 @@ TEST_CASE("tas training: ADMINISTRATION > TAS fits at 1280 x 720 and 1920 x 1080
             }
             const AdminTasLayout& L = page.lastLayout();
             const char* where = lang == Language::French ? "fr" : "en";
-            if (L.rowsDrawn < 3 || L.detail.empty() || (pass == 0 && (L.pointsDrawn != 5 || L.windowsDrawn != 60 || L.roundsDrawn < 2 || L.referenceLines != 4)))
+            if (!mindTabNow && (L.rowsDrawn < 3 || L.detail.empty() || (pass == 0 && (L.pointsDrawn != 5 || L.windowsDrawn != 60 || L.roundsDrawn < 2 || L.referenceLines != 4))))
                 std::printf("  [%s %.0f onglet %d%s] lignes %d, courbe %.0f x %.0f, points %d, fenêtres %d, références %d, tours %d, vide %d\n", where, size.x, tabNow,
                             deep ? " zoom" : "", L.rowsDrawn, L.detail.w, L.detail.h, L.pointsDrawn, L.windowsDrawn, L.referenceLines, L.roundsDrawn, L.emptyCurve ? 1 : 0);
-            CHECK(L.rowsDrawn >= 3);  // the list keeps room for its rows, under it the curve
+            // The list keeps room for its rows, under it the curve; « IA » (2.104) takes the page (the row selected at its top).
+            CHECK(mindTabNow ? L.rowsDrawn == 1 && L.fullPage : L.rowsDrawn >= 3);
             CHECK(L.list.y < inner.bottom() - ui.s(150));
             // The curve: under the table, inside the page; its tabs, its plot, its strip, its counts beside.
             CHECK(!L.detail.empty() && L.detail.y >= L.list.bottom() && L.detail.bottom() <= inner.bottom() + 0.5f);
@@ -934,13 +935,14 @@ TEST_CASE("tas training: ADMINISTRATION > TAS fits at 1280 x 720 and 1920 x 1080
             CHECK(L.detail.containsRect(L.plot) && L.detail.containsRect(L.strip) && L.detail.containsRect(L.stats));
             CHECK(L.plot.w > ui.s(400) && L.plot.h > ui.s(80) && L.strip.y > L.plot.bottom() && L.stats.x > L.plot.right());
             }
-            CHECK(L.tabs.size() == (L.mindTab >= 0 ? 5u : 4u));  // « TOUT », CP1, CP2, CP3 (and « IA »)
+            CHECK(L.tabs.size() == 7u && L.mindTab == 6);  // « Courbe », « Carte », the four sections, « IA » (always, 2.104)
+            CHECK(L.mapTab == 1 && L.firstSectionTab == 2 && L.sectionTabs == 4 && L.fullPage == mindTabNow);
             for (size_t t = 0; t < L.tabs.size(); ++t) {
                 CHECK(L.detail.containsRect(L.tabs[t]) && (mindTabNow ? L.tabs[t].bottom() <= L.mind.y : L.tabs[t].bottom() <= L.plot.y));
                 for (size_t u = t + 1; u < L.tabs.size(); ++u) CHECK(!overlaps(L.tabs[t], L.tabs[u]));
                 for (const Rect& b : L.buttons) CHECK(!overlaps(L.tabs[t], b));
             }
-            if (L.xTicks < 1 || L.yTicks < 2 || (L.cloudDrawn <= 0 && L.pointsDrawn <= 0) || L.emptyCurve || L.windowsDrawn < 1)
+            if (!mindTabNow && (L.xTicks < 1 || L.yTicks < 2 || (L.cloudDrawn <= 0 && L.pointsDrawn <= 0) || L.emptyCurve || L.windowsDrawn < 1))
                 std::printf("  [%s %.0f onglet %d%s] graduations %d x %d, nuage %d, vide %d, fenêtres %d, vue %.0f..%.0f x %.1f..%.1f\n", where, size.x, tabNow,
                             deep ? " zoom" : "", L.xTicks, L.yTicks, L.cloudDrawn, L.emptyCurve ? 1 : 0, L.windowsDrawn, L.view.x0, L.view.x1, L.view.y0, L.view.y1);
             CHECK(mindTabNow || (!L.emptyCurve && (L.cloudDrawn > 0 || L.pointsDrawn > 0) && L.windowsDrawn >= 1 && L.xTicks >= 1 && L.yTicks >= 2));
@@ -954,10 +956,10 @@ TEST_CASE("tas training: ADMINISTRATION > TAS fits at 1280 x 720 and 1920 x 1080
                 if (L.rulerMarks < 2 || L.segmentRows < 1) std::printf("  [%s %.0f] repères %d, segments %d\n", where, size.x, L.rulerMarks, L.segmentRows);
                 CHECK(L.rulerMarks >= 2 && L.segmentRows >= 1);
             }
-            if (pass >= 5 && L.mindTab >= 0 && !mindTabNow) {
-                // A short column: the curve whole, the mind in its tab (not under the curve).
-                CHECK(L.mind.empty());
-            } else if (pass >= 5) {
+            if (pass == 2) {
+                // The curve whole; the mind under it only when the column is tall enough.
+                if (!L.mind.empty()) CHECK(L.mind.y >= L.strip.bottom() - 0.5f && L.mind.right() <= L.stats.x);
+            } else if (pass == 3) {
                 // The TAS's mind under the curve (inside the panel, under the plot) or in its tab
                 // « IA » (the panel's whole width): its thoughts, essayeurs and memory drawn (as many as fit).
                 if (L.thoughtsDrawn < 2 || L.workersDrawn < 2 || L.memoryDrawn < 1)
@@ -967,10 +969,6 @@ TEST_CASE("tas training: ADMINISTRATION > TAS fits at 1280 x 720 and 1920 x 1080
                 CHECK(L.thoughtsDrawn >= 2 && L.workersDrawn >= 2 && L.memoryDrawn >= 1);
             } else {
                 CHECK(L.mind.empty());
-            }
-            if (!deep && tabNow > 0) {
-                // A CP tab: the gains marked where its segment changed, the guide's time there and the gap.
-                CHECK(L.gainMarks >= 1 && L.referenceLines >= 2 && L.referenceGaps == 2);
             }
             if (deep) {
                 // As deep as it goes: a few seconds, a few milliseconds; the overview and « Réinitialiser le zoom » shown.
