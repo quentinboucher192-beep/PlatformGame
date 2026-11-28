@@ -29787,6 +29787,12 @@
    ]
   },
   {
+   "fr": "Fin du raid : un seul film de victoire, puis « Le Balancier » ensemble avec le nom des clans, « Encore un tour » en cas de défaite, le film d'Asterion à l'entrée de l'arène, et retour automatique à l'accueil après un écran de fin.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Fin du segment du TAS",
    "where": [
     "ui/screens/SobMontageScene.cpp"
@@ -43533,6 +43539,12 @@
   },
   {
    "fr": "Les clans arrivent dans Cosmic Online (EN LIGNE › CLANS) : un clan par joueur, 50 membres au plus, un nom, un tag de 2 à 5 lettres ou chiffres unique (affiché entre crochets, [AUBE]), une devise et un emblème (une forme et deux couleurs).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les clans comptent jusqu'à 100 membres ; un événement mondial accepte jusqu'à 100 joueurs par clan (56 en jeu, les autres en liste d'attente).",
    "where": [
     "data/news/changelog.json"
    ]
@@ -61806,6 +61818,12 @@
    ]
   },
   {
+   "fr": "Raids : le menu du raid s'ouvre depuis la pause (plus de Tab) ; un groupe qui bat son Gigaboss avant les autres regarde les autres groupes jusqu'à la chute des sept, un appel à l'aide ou la fin du raid.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Raids : le monte-charge ne démarre plus avec le premier joueur monté dessus : il attend le nombre de joueurs affiché (« 1 / 4 » reste immobile), puis ouvre la porte en haut de son mur.",
    "where": [
     "data/news/changelog.json"
@@ -74111,6 +74129,12 @@
   },
   {
    "fr": "TAS des Ruines Suspendues (ANY%) : 1:23.900, calculé sur le jeu corrigé (1:26.692 avant).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "TAS en ligne : une course publiée apparaît dans le jeu en 20 minutes au plus (6 heures avant).",
    "where": [
     "data/news/changelog.json"
    ]
