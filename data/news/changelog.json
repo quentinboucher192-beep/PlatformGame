@@ -1,4 +1,8 @@
 {
+  "2.105.0": [
+    "ADMINISTRATION › TAS : la carte du TAS (le vrai niveau, la meilleure course et celle de départ, les points d'accroche et leurs trajets, les essayeurs en direct, la mémoire) et un onglet par section ; conseiller l'IA en encadrant une zone et en lui écrivant quoi essayer, testé sur un cœur en priorité.",
+    "ADMINISTRATION › TAS › IA : les configurations mémorisées, chacune avec le vrai replay de la course où elle a été apprise (image par image, ralenti, boucle), ses entrées, des commentaires, « Oublier… » et « On peut aller plus vite ici » pour la faire re-chercher par l'IA ; une course dont une configuration a été améliorée depuis est signalée « améliorable » et l'entraînement suivant applique d'abord l'amélioration."
+  ],
   "2.104.0": [
     "Raids : le menu du raid s'ouvre depuis la pause (plus de Tab) ; un groupe qui bat son Gigaboss avant les autres regarde les autres groupes jusqu'à la chute des sept, un appel à l'aide ou la fin du raid.",
     "Fin du raid : un seul film de victoire, puis « Le Balancier » ensemble avec le nom des clans, « Encore un tour » en cas de défaite, le film d'Asterion à l'entrée de l'arène, et retour automatique à l'accueil après un écran de fin.",
