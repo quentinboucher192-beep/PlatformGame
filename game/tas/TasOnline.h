@@ -138,7 +138,7 @@ public:
         : online_(online), content_(content), fingerprints_(fingerprints) {}
     /// <saves>/tas_online: the runs verified before (offline too) become visible to tasFor().
     void start(const fs::path& dir, bool fetch);
-    /// Every frame: the list again every 6 hours (the first time a minute after the start),
+    /// Every frame: the list again every 20 minutes (the first time a minute after the start),
     /// the downloads, the checks finished.
     void update(float dt);
     /// Reads the list now (ADMINISTRATION › TAS after a publication).

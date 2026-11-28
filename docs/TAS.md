@@ -1078,7 +1078,7 @@ par X ».
 ## Courses publiées en ligne
 
 Chaque jeu lit la liste publique (`GET /api/v1/tas`, quelques centaines d'octets par course) une
-minute après le démarrage puis toutes les 6 heures (`game/tas/TasOnline.cpp`). Il ne télécharge que
+minute après le démarrage puis toutes les 20 minutes (6 heures avant la 2.104) (`game/tas/TasOnline.cpp`). Il ne télécharge que
 les courses **de sa version du niveau** (empreinte et simulation) **plus rapides** que la meilleure
 qu'il a déjà, vérifie que les octets sont ceux annoncés (SHA-256, taille) et que la fiche dit ce que
 dit la liste, puis **rejoue la course** sur un fil à part, avec son propre contenu (les révisions en
