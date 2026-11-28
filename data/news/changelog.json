@@ -1,4 +1,7 @@
 {
+  "2.106.0": [
+    "ADMINISTRATION › Ennemis : créer, dupliquer, importer (.cenemy, trois fichiers ou JSON collé) et exporter des entités, avec leur code JSON à copier ou modifier ; publiées en ligne, elles sont téléchargées par chaque jeu à sa connexion (écran « Nouveaux contenus »)."
+  ],
   "2.105.0": [
     "ADMINISTRATION › TAS : la carte du TAS (le vrai niveau, la meilleure course et celle de départ, les points d'accroche et leurs trajets, les essayeurs en direct, la mémoire) et un onglet par section ; conseiller l'IA en encadrant une zone et en lui écrivant quoi essayer, testé sur un cœur en priorité.",
     "ADMINISTRATION › TAS › IA : les configurations mémorisées, chacune avec le vrai replay de la course où elle a été apprise (image par image, ralenti, boucle), ses entrées, des commentaires, « Oublier… » et « On peut aller plus vite ici » pour la faire re-chercher par l'IA ; une course dont une configuration a été améliorée depuis est signalée « améliorable » et l'entraînement suivant applique d'abord l'amélioration."

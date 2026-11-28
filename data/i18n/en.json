@@ -16606,6 +16606,7 @@
     "écriture de l'archive impossible": "cannot write the archive",
     "évènement après la dernière image du clip": "event after the clip's last frame",
     "… et {0} autres": "… and {0} others",
-    "… et {0} autres problèmes": "… and {0} other problems"
+    "… et {0} autres problèmes": "… and {0} other problems",
+    "ADMINISTRATION › Ennemis : créer, dupliquer, importer (.cenemy, trois fichiers ou JSON collé) et exporter des entités, avec leur code JSON à copier ou modifier ; publiées en ligne, elles sont téléchargées par chaque jeu à sa connexion (écran « Nouveaux contenus »).": "ADMINISTRATION › Enemies: create, duplicate, import (.cenemy, three files or pasted JSON) and export entities, with their JSON code to copy or edit; published online, every game downloads them when it connects (\"New content\" screen)."
   }
 }

@@ -2382,6 +2382,12 @@
    ]
   },
   {
+   "fr": "ADMINISTRATION › Ennemis : créer, dupliquer, importer (.cenemy, trois fichiers ou JSON collé) et exporter des entités, avec leur code JSON à copier ou modifier ; publiées en ligne, elles sont téléchargées par chaque jeu à sa connexion (écran « Nouveaux contenus »).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Administration › Ennemis : un admin modifie une entité native et publie une révision ; chaque niveau de la campagne qui l'utilise reçoit une nouvelle révision, avec une case par niveau pour réinitialiser ses records ou les garder.",
    "where": [
     "data/news/changelog.json"
