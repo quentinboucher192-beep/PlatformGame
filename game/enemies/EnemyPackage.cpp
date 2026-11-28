@@ -63,7 +63,7 @@ const std::vector<F>& enemyFields() {
         {"fleeMaxDistance", T::Number, 16, 480, "", false, false, "88"},
         {"preferredDistance", T::Number, 0, kDist, "", false, false, "110"},
         {"hopVelocity", T::Number, 0, 2000, "", false, false, "220"},
-        {"attacks", T::List, 0, 24, "attack", false, false, "[]"},
+        {"attacks", T::List, 0, 48, "attack", false, false, "[]"},
         {"powers", T::Object, 0, 0, "powers", false, false, "{}"},
         {"damageMultipliers", T::Map, 0, 10, "damageType", false, false, "{}"},
         {"rewards", T::Object, 0, 0, "rewards", false, false, "{}"},
@@ -144,7 +144,7 @@ const std::vector<F>& phaseFields() {
     static const std::vector<F> f = {
         {"name", T::String, 0, 80, "", false, false, "Phase"},
         {"hpThreshold", T::Number, 0, 1, "", false, false, "1"},
-        {"attacks", T::List, 0, 24, "attackId", false, false, "[]"},
+        {"attacks", T::List, 0, 48, "attackId", false, false, "[]"},
         {"speedMultiplier", T::Number, 0.2, 4, "", false, false, "1"},
         {"cooldownMultiplier", T::Number, 0.1, 4, "", false, false, "1"},
         {"enterText", T::String, 0, 200, "", false, false, "\"\""},
@@ -566,6 +566,9 @@ EnemyRefs EnemyRefs::ofGame(const ContentDatabase& content, ResourceManager* res
         return out;
     };
     r.projectiles = clipsOf("animations/projectiles.json");
+    // The projectiles the game draws itself (GameRenderer: the Phénix's feathers, the Liche's souls and bones, the
+    // shockwaves along the floor).
+    for (const char* drawn : {"feather", "soul", "bone", "shockwave"}) r.projectiles.insert(drawn);
     r.beams = clipsOf("animations/beams.json");
     for (const auto& [k, v] : content.effects().items()) r.effects.insert(k);
     std::error_code ec;
@@ -579,6 +582,10 @@ EnemyRefs EnemyRefs::ofGame(const ContentDatabase& content, ResourceManager* res
         }
     for (const EnemyDefinition* d : content.enemies()) {
         r.enemies.insert(d->id);
+        // A name a native gives its attacks is one the game plays (a tracker's "root_spike": its spike, drawn by its type).
+        if (d->builtin)
+            for (const AttackDef& a : d->attacks)
+                if (!a.projectile.empty()) r.projectiles.insert(a.projectile);
         // The animations an entity may reuse as they are: the natives' (the tutorial's and the raids' too: the
         // same sheets), and those of the entities made online.
         if ((d->builtin || content.isCreatedEnemy(d->id)) && !d->animation.empty() && !r.animations.count(d->animation)) {

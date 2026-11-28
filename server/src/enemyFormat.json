@@ -1,18 +1,4 @@
 {
- "format": "cosmic.enemy_rules",
- "version": 1,
- "id": {
-  "min": 3,
-  "max": 40,
-  "pattern": "^[a-z0-9_]{3,40}$"
- },
- "limits": {
-  "sheetMax": 2048,
-  "frameMax": 256,
-  "enemyBytes": 262144,
-  "animationBytes": 65536,
-  "spriteBytes": 4194304
- },
  "enums": {
   "attackType": [
    "contact",
@@ -116,68 +102,74 @@
    "guardZone"
   ]
  },
+ "format": "cosmic.enemy_rules",
+ "id": {
+  "max": 40,
+  "min": 3,
+  "pattern": "^[a-z0-9_]{3,40}$"
+ },
  "labels": {
   "attackType": {
-   "contact": "Contact",
-   "melee": "Corps à corps",
-   "lunge": "Bond",
-   "projectile": "Projectile visé",
-   "spread": "Salve en éventail",
    "arc": "Tir en cloche",
-   "slam": "Onde de choc au sol",
-   "charge": "Charge",
-   "laser": "Rayon laser",
-   "summon": "Appel de renforts",
-   "rain": "Pluie de projectiles",
-   "eruption": "Éruption au sol",
-   "leap": "Saut sur le joueur",
-   "tracker": "Racine traqueuse",
-   "cage": "Cage de ronces",
-   "vortex": "Aspiration",
-   "mirror": "Reflets (doubles)",
-   "frost_floor": "Sol gelé",
-   "prism": "Prisme rebondissant",
-   "orbit": "Couronne de flammes",
-   "spiral": "Spirale de tirs",
-   "flood": "Marée de lave",
-   "well": "Puits gravitationnel",
+   "belt": "Tapis roulants",
    "blink": "Pas de l'ombre",
-   "ring": "Onde en anneau",
-   "dive": "Piqué traversant",
-   "perch": "Atterrissage et souffle au sol",
+   "cage": "Cage de ronces",
+   "charge": "Charge",
    "cloud_shot": "Boule de feu à nuage",
+   "contact": "Contact",
+   "dive": "Piqué traversant",
+   "eruption": "Éruption au sol",
+   "flood": "Marée de lave",
+   "frost_floor": "Sol gelé",
+   "glyph": "Runes funestes",
    "gust": "Rafale qui repousse",
-   "shell": "Carapace roulante",
+   "hex": "Maléfice",
+   "laser": "Rayon laser",
+   "leap": "Saut sur le joueur",
+   "lunge": "Bond",
+   "melee": "Corps à corps",
+   "mirror": "Reflets (doubles)",
+   "missile": "Missiles à verrouillage",
+   "orbit": "Couronne de flammes",
+   "perch": "Atterrissage et souffle au sol",
+   "press": "Presses hydrauliques",
+   "prism": "Prisme rebondissant",
+   "projectile": "Projectile visé",
    "quake": "Tremblement de terre",
+   "rain": "Pluie de projectiles",
+   "ring": "Onde en anneau",
+   "shell": "Carapace roulante",
    "skyfall": "Bond titanesque",
+   "slam": "Onde de choc au sol",
+   "spiral": "Spirale de tirs",
+   "spread": "Salve en éventail",
+   "summon": "Appel de renforts",
    "sunbeam": "Colonnes solaires",
    "sweep": "Lame d'ailes",
-   "glyph": "Runes funestes",
-   "hex": "Maléfice",
-   "press": "Presses hydrauliques",
-   "missile": "Missiles à verrouillage",
-   "belt": "Tapis roulants"
+   "tracker": "Racine traqueuse",
+   "vortex": "Aspiration",
+   "well": "Puits gravitationnel"
   },
   "barIcon": {
-   "portrait": "Portrait (son sprite)",
    "crown": "Couronne",
-   "skull": "Crâne",
-   "flame": "Flamme",
-   "snowflake": "Flocon",
    "eye": "Œil",
+   "flame": "Flamme",
+   "portrait": "Portrait (son sprite)",
+   "skull": "Crâne",
+   "snowflake": "Flocon",
    "star": "Étoile"
   },
   "damageType": {
-   "melee": "Lame d'énergie",
-   "wave": "Onde énergétique",
-   "dash": "Dash",
-   "impulse": "Impulsion",
+   "charge_shot": "Tir chargé",
    "contact": "Contact",
-   "projectile": "Projectile",
-   "hazard": "Piège",
+   "dash": "Dash",
    "explosion": "Explosion",
    "ground_pound": "Frappe sismique",
-   "charge_shot": "Tir chargé"
+   "hazard": "Piège",
+   "impulse": "Impulsion",
+   "melee": "Lame d'énergie",
+   "projectile": "Projectile",
+   "wave": "Onde énergétique"
   },
   "drop": {
    "energy_orb": "Orbe d'énergie",
@@ -185,1151 +177,861 @@
    "shard": "Éclat"
   },
   "family": {
-   "ground": "Créature terrestre",
-   "robot": "Robot",
-   "flying": "Créature volante",
-   "turret": "Tourelle",
-   "fast": "Ennemi rapide",
-   "heavy": "Ennemi lourd",
    "caster": "Utilisateur de pouvoirs",
-   "miniboss": "Mini-boss"
+   "fast": "Ennemi rapide",
+   "flying": "Créature volante",
+   "ground": "Créature terrestre",
+   "heavy": "Ennemi lourd",
+   "miniboss": "Mini-boss",
+   "robot": "Robot",
+   "turret": "Tourelle"
   },
   "look": {
+   "ash": "Cendre (CloudShot)",
+   "bone": "Os (Cage)",
+   "ink": "Encre (CloudShot, Perch)",
    "plasma": "Plasma stellaire (Flood)",
    "star": "Lumière d'étoile (Cage)",
-   "tide": "Eau sombre (Flood)",
    "tentacle": "Tentacules (Cage)",
-   "ink": "Encre (CloudShot, Perch)",
-   "ash": "Cendre (CloudShot)",
-   "bone": "Os (Cage)"
+   "tide": "Eau sombre (Flood)"
   },
   "movement": {
+   "fly": "Vol",
+   "guard": "Surveillance",
+   "hop": "Sauts",
    "idle": "Immobile (garde)",
    "patrol": "Patrouille",
-   "guard": "Surveillance",
-   "fly": "Vol",
-   "hop": "Sauts",
    "stationary": "Fixe (tourelle)"
   },
   "reaction": {
-   "none": "Aucune",
    "chase": "Poursuite",
-   "keepDistance": "Garde ses distances (tir)",
    "flee": "Fuite",
-   "guardZone": "Protège sa zone"
+   "guardZone": "Protège sa zone",
+   "keepDistance": "Garde ses distances (tir)",
+   "none": "Aucune"
   }
+ },
+ "limits": {
+  "animationBytes": 65536,
+  "enemyBytes": 262144,
+  "frameMax": 256,
+  "sheetMax": 2048,
+  "spriteBytes": 4194304
  },
  "objects": {
   "attack": {
-   "id": {
-    "type": "string",
-    "min": 1,
-    "max": 40,
-    "required": true,
-    "default": "attack"
-   },
-   "name": {
-    "type": "string",
-    "min": 1,
-    "max": 80,
-    "default": "= id"
-   },
-   "type": {
-    "type": "enum",
-    "of": "attackType",
-    "default": "melee"
-   },
-   "damage": {
-    "type": "number",
-    "min": 0,
-    "max": 50,
-    "default": "1"
-   },
-   "range": {
-    "type": "number",
-    "min": 0,
-    "max": 5000,
-    "default": "28"
-   },
-   "minRange": {
-    "type": "number",
-    "min": 0,
-    "max": 5000,
-    "default": "0"
-   },
-   "telegraph": {
-    "type": "number",
-    "min": 0,
-    "max": 10,
-    "default": "0.5"
-   },
    "active": {
-    "type": "number",
-    "min": 0,
-    "max": 10,
-    "default": "0.2"
-   },
-   "recover": {
-    "type": "number",
-    "min": 0,
-    "max": 10,
-    "default": "0.5"
-   },
-   "cooldown": {
-    "type": "number",
-    "min": 0,
-    "max": 60,
-    "default": "1.5"
-   },
-   "weight": {
-    "type": "number",
-    "min": 0.01,
-    "max": 100,
-    "default": "1"
-   },
-   "telegraphAnim": {
-    "type": "clip",
-    "default": "telegraph"
-   },
-   "attackAnim": {
-    "type": "clip",
-    "default": "attack"
-   },
-   "knockback": {
-    "type": "number",
-    "min": 0,
-    "max": 3000,
-    "default": "170"
-   },
-   "sound": {
-    "type": "ref",
-    "of": "sound",
-    "empty": true,
-    "default": "\"\""
-   },
-   "telegraphSound": {
-    "type": "ref",
-    "of": "sound",
-    "empty": true,
-    "default": "sounds/enemy_telegraph.wav"
-   },
-   "projectile": {
-    "type": "ref",
-    "of": "projectile",
-    "default": "drone_bolt"
-   },
-   "projectileSpeed": {
-    "type": "number",
-    "min": 0,
-    "max": 3000,
-    "default": "160"
-   },
-   "count": {
-    "type": "int",
-    "min": 1,
-    "max": 24,
-    "default": "1"
-   },
-   "spread": {
-    "type": "number",
-    "min": -360,
-    "max": 360,
-    "default": "0"
-   },
-   "gravity": {
-    "type": "number",
-    "min": -3000,
-    "max": 3000,
-    "default": "0"
-   },
-   "projectileRadius": {
-    "type": "number",
-    "min": 0,
-    "max": 40,
-    "default": "0"
-   },
-   "explosionRadius": {
-    "type": "number",
-    "min": 0,
-    "max": 200,
-    "default": "0"
-   },
-   "hitEffect": {
-    "type": "ref",
-    "of": "effect",
-    "empty": true,
-    "default": "\"\""
-   },
-   "rainHeight": {
-    "type": "number",
-    "min": 40,
-    "max": 800,
-    "default": "220"
-   },
-   "warningEffect": {
-    "type": "ref",
-    "of": "effect",
-    "default": "eruption_warning_fire"
-   },
-   "eruptionEffect": {
-    "type": "ref",
-    "of": "effect",
-    "default": "eruption_fire"
-   },
-   "origin": {
-    "type": "vec2",
-    "min": -1000,
-    "max": 1000
-   },
-   "slow": {
-    "type": "number",
-    "min": 0,
-    "max": 1,
-    "default": "0"
-   },
-   "slowDuration": {
-    "type": "number",
-    "min": 0,
-    "max": 10,
-    "default": "0"
-   },
-   "lungeSpeed": {
-    "type": "number",
-    "min": 0,
-    "max": 3000,
-    "default": "260"
-   },
-   "summonId": {
-    "type": "enemy",
-    "default": "glowmite"
-   },
-   "summonCount": {
-    "type": "int",
-    "min": 1,
-    "max": 8,
-    "default": "2"
-   },
-   "maxSummoned": {
-    "type": "int",
-    "min": 1,
-    "max": 16,
-    "default": "4"
-   },
-   "laserLength": {
-    "type": "number",
-    "min": 0,
-    "max": 5000,
-    "default": "320"
-   },
-   "sweepDegrees": {
-    "type": "number",
-    "min": -360,
-    "max": 360,
-    "default": "0"
-   },
-   "color": {
-    "type": "color",
-    "default": "#ff4d6d"
-   },
-   "beamTexture": {
-    "type": "ref",
-    "of": "beam",
-    "empty": true,
-    "default": "\"\""
-   },
-   "beamWidth": {
-    "type": "number",
-    "min": 4,
-    "max": 48,
-    "default": "14"
-   },
-   "lead": {
-    "type": "number",
-    "min": 0,
-    "max": 1,
-    "default": "0"
-   },
-   "bursts": {
-    "type": "int",
-    "min": 1,
-    "max": 8,
-    "default": "1"
-   },
-   "burstInterval": {
-    "type": "number",
-    "min": 0.05,
-    "max": 3,
-    "default": "0.3"
-   },
-   "homing": {
-    "type": "number",
-    "min": 0,
-    "max": 12,
-    "default": "0"
-   },
-   "homingTime": {
-    "type": "number",
-    "min": 0,
-    "max": 6,
-    "default": "1.2"
-   },
-   "stagger": {
-    "type": "number",
-    "min": 0,
-    "max": 1,
-    "default": "0"
-   },
-   "leapTime": {
-    "type": "number",
-    "min": 0.3,
-    "max": 2,
-    "default": "0.8"
-   },
-   "duration": {
-    "type": "number",
-    "min": 0,
-    "max": 60,
-    "default": "0"
-   },
-   "pull": {
-    "type": "number",
-    "min": 0,
-    "max": 140,
-    "default": "0"
-   },
-   "radius": {
-    "type": "number",
-    "min": 0,
-    "max": 600,
-    "default": "0"
-   },
-   "height": {
-    "type": "number",
-    "min": 0,
-    "max": 600,
-    "default": "0"
-   },
-   "bounces": {
-    "type": "int",
-    "min": 0,
-    "max": 6,
-    "default": "0"
-   },
-   "arms": {
-    "type": "int",
-    "min": 0,
-    "max": 8,
-    "default": "0"
-   },
-   "grip": {
-    "type": "number",
-    "min": 0,
-    "max": 1,
-    "default": "0"
-   },
-   "look": {
-    "type": "enum",
-    "of": "look",
-    "empty": true,
-    "default": "\"\""
-   },
-   "vulnerability": {
-    "type": "number",
-    "min": 0,
-    "max": 4,
-    "default": "0"
+    "default": "0.2",
+    "max": 10.0,
+    "min": 0.0,
+    "type": "number"
    },
    "armor": {
-    "type": "number",
-    "min": 0,
-    "max": 1,
-    "default": "0"
+    "default": "0",
+    "max": 1.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "arms": {
+    "default": "0",
+    "max": 8.0,
+    "min": 0.0,
+    "type": "int"
+   },
+   "attackAnim": {
+    "default": "attack",
+    "type": "clip"
+   },
+   "beamTexture": {
+    "default": "\"\"",
+    "empty": true,
+    "of": "beam",
+    "type": "ref"
+   },
+   "beamWidth": {
+    "default": "14",
+    "max": 48.0,
+    "min": 4.0,
+    "type": "number"
+   },
+   "bounces": {
+    "default": "0",
+    "max": 6.0,
+    "min": 0.0,
+    "type": "int"
+   },
+   "burstInterval": {
+    "default": "0.3",
+    "max": 3.0,
+    "min": 0.05,
+    "type": "number"
+   },
+   "bursts": {
+    "default": "1",
+    "max": 8.0,
+    "min": 1.0,
+    "type": "int"
+   },
+   "color": {
+    "default": "#ff4d6d",
+    "type": "color"
+   },
+   "cooldown": {
+    "default": "1.5",
+    "max": 60.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "count": {
+    "default": "1",
+    "max": 24.0,
+    "min": 1.0,
+    "type": "int"
    },
    "curse": {
-    "type": "number",
-    "min": 0,
-    "max": 1,
-    "default": "0"
+    "default": "0",
+    "max": 1.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "damage": {
+    "default": "1",
+    "max": 50.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "duration": {
+    "default": "0",
+    "max": 60.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "eruptionEffect": {
+    "default": "eruption_fire",
+    "of": "effect",
+    "type": "ref"
+   },
+   "explosionRadius": {
+    "default": "0",
+    "max": 200.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "gravity": {
+    "default": "0",
+    "max": 3000.0,
+    "min": -3000.0,
+    "type": "number"
+   },
+   "grip": {
+    "default": "0",
+    "max": 1.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "height": {
+    "default": "0",
+    "max": 600.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "hitEffect": {
+    "default": "\"\"",
+    "empty": true,
+    "of": "effect",
+    "type": "ref"
+   },
+   "homing": {
+    "default": "0",
+    "max": 12.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "homingTime": {
+    "default": "1.2",
+    "max": 6.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "id": {
+    "default": "attack",
+    "max": 40.0,
+    "min": 1.0,
+    "required": true,
+    "type": "string"
+   },
+   "knockback": {
+    "default": "170",
+    "max": 3000.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "laserLength": {
+    "default": "320",
+    "max": 5000.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "lead": {
+    "default": "0",
+    "max": 1.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "leapTime": {
+    "default": "0.8",
+    "max": 2.0,
+    "min": 0.3,
+    "type": "number"
+   },
+   "look": {
+    "default": "\"\"",
+    "empty": true,
+    "of": "look",
+    "type": "enum"
+   },
+   "lungeSpeed": {
+    "default": "260",
+    "max": 3000.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "maxSummoned": {
+    "default": "4",
+    "max": 16.0,
+    "min": 1.0,
+    "type": "int"
+   },
+   "minRange": {
+    "default": "0",
+    "max": 5000.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "name": {
+    "default": "= id",
+    "max": 80.0,
+    "min": 1.0,
+    "type": "string"
+   },
+   "origin": {
+    "max": 1000.0,
+    "min": -1000.0,
+    "type": "vec2"
+   },
+   "projectile": {
+    "default": "drone_bolt",
+    "of": "projectile",
+    "type": "ref"
+   },
+   "projectileRadius": {
+    "default": "0",
+    "max": 40.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "projectileSpeed": {
+    "default": "160",
+    "max": 3000.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "pull": {
+    "default": "0",
+    "max": 140.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "radius": {
+    "default": "0",
+    "max": 600.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "rainHeight": {
+    "default": "220",
+    "max": 800.0,
+    "min": 40.0,
+    "type": "number"
+   },
+   "range": {
+    "default": "28",
+    "max": 5000.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "recover": {
+    "default": "0.5",
+    "max": 10.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "slow": {
+    "default": "0",
+    "max": 1.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "slowDuration": {
+    "default": "0",
+    "max": 10.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "sound": {
+    "default": "\"\"",
+    "empty": true,
+    "of": "sound",
+    "type": "ref"
+   },
+   "spread": {
+    "default": "0",
+    "max": 360.0,
+    "min": -360.0,
+    "type": "number"
+   },
+   "stagger": {
+    "default": "0",
+    "max": 1.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "summonCount": {
+    "default": "2",
+    "max": 8.0,
+    "min": 1.0,
+    "type": "int"
+   },
+   "summonId": {
+    "default": "glowmite",
+    "type": "enemy"
+   },
+   "sweepDegrees": {
+    "default": "0",
+    "max": 360.0,
+    "min": -360.0,
+    "type": "number"
+   },
+   "telegraph": {
+    "default": "0.5",
+    "max": 10.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "telegraphAnim": {
+    "default": "telegraph",
+    "type": "clip"
+   },
+   "telegraphSound": {
+    "default": "sounds/enemy_telegraph.wav",
+    "empty": true,
+    "of": "sound",
+    "type": "ref"
+   },
+   "type": {
+    "default": "melee",
+    "of": "attackType",
+    "type": "enum"
+   },
+   "vulnerability": {
+    "default": "0",
+    "max": 4.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "warningEffect": {
+    "default": "eruption_warning_fire",
+    "of": "effect",
+    "type": "ref"
+   },
+   "weight": {
+    "default": "1",
+    "max": 100.0,
+    "min": 0.01,
+    "type": "number"
    }
   },
   "boss": {
-   "title": {
-    "type": "string",
-    "min": 0,
-    "max": 80,
-    "default": "= name"
-   },
-   "phases": {
-    "type": "list",
-    "min": 0,
-    "max": 8,
-    "of": "phase",
-    "default": "[]"
-   },
-   "enrageTime": {
-    "type": "number",
-    "min": 0,
-    "max": 3600,
-    "default": "0"
+   "barColor": {
+    "default": "\"\"",
+    "empty": true,
+    "type": "color"
    },
    "barIcon": {
-    "type": "enum",
+    "default": "portrait",
     "of": "barIcon",
-    "default": "portrait"
-   },
-   "barColor": {
-    "type": "color",
-    "empty": true,
-    "default": "\"\""
+    "type": "enum"
    },
    "darkPhase": {
-    "type": "int",
-    "min": 0,
-    "max": 8,
-    "default": "0"
+    "default": "0",
+    "max": 8.0,
+    "min": 0.0,
+    "type": "int"
+   },
+   "enrageTime": {
+    "default": "0",
+    "max": 3600.0,
+    "min": 0.0,
+    "type": "number"
    },
    "finalAttacks": {
-    "type": "list",
-    "min": 0,
-    "max": 12,
+    "default": "[]",
+    "max": 12.0,
+    "min": 0.0,
     "of": "attackId",
-    "default": "[]"
+    "type": "list"
    },
    "finalText": {
-    "type": "string",
-    "min": 0,
-    "max": 200,
-    "default": "\"\""
+    "default": "\"\"",
+    "max": 200.0,
+    "min": 0.0,
+    "type": "string"
+   },
+   "phases": {
+    "default": "[]",
+    "max": 8.0,
+    "min": 0.0,
+    "of": "phase",
+    "type": "list"
+   },
+   "title": {
+    "default": "= name",
+    "max": 80.0,
+    "min": 0.0,
+    "type": "string"
    }
   },
   "deathSpawn": {
-   "id": {
-    "type": "enemy",
-    "required": true
-   },
    "count": {
-    "type": "int",
-    "min": 0,
-    "max": 6,
-    "default": "2"
+    "default": "2",
+    "max": 6.0,
+    "min": 0.0,
+    "type": "int"
+   },
+   "id": {
+    "required": true,
+    "type": "enemy"
    }
   },
   "defend": {
-   "enabled": {
-    "type": "bool",
-    "default": "false"
+   "cooldown": {
+    "default": "3.5",
+    "max": 60.0,
+    "min": 0.0,
+    "type": "number"
    },
    "duration": {
-    "type": "number",
-    "min": 0,
-    "max": 10,
-    "default": "1.2"
+    "default": "1.2",
+    "max": 10.0,
+    "min": 0.0,
+    "type": "number"
    },
-   "cooldown": {
-    "type": "number",
-    "min": 0,
-    "max": 60,
-    "default": "3.5"
+   "enabled": {
+    "default": "false",
+    "type": "bool"
    }
   },
   "drop": {
+   "chance": {
+    "default": "0.5",
+    "max": 1.0,
+    "min": 0.0,
+    "type": "number"
+   },
    "type": {
-    "type": "enum",
+    "default": "energy_orb",
     "of": "drop",
     "required": true,
-    "default": "energy_orb"
-   },
-   "chance": {
-    "type": "number",
-    "min": 0,
-    "max": 1,
-    "default": "0.5"
+    "type": "enum"
    }
   },
   "enemy": {
-   "format": {
-    "type": "string",
-    "min": 12,
-    "max": 12,
-    "required": true,
-    "default": "cosmic.enemy"
-   },
-   "id": {
-    "type": "string",
-    "min": 3,
-    "max": 40,
-    "required": true
-   },
-   "name": {
-    "type": "string",
-    "min": 1,
-    "max": 80,
-    "required": true
-   },
-   "description": {
-    "type": "string",
-    "min": 0,
-    "max": 600,
-    "default": "\"\""
-   },
-   "family": {
-    "type": "enum",
-    "of": "family",
-    "default": "ground"
-   },
    "animation": {
-    "type": "path",
-    "min": 1,
-    "max": 160,
-    "required": true
-   },
-   "size": {
-    "type": "vec2",
-    "min": 2,
-    "max": 400,
-    "default": "[14, 10]"
-   },
-   "scale": {
-    "type": "number",
-    "min": 0.25,
-    "max": 4,
-    "default": "1"
-   },
-   "hp": {
-    "type": "number",
-    "min": 1,
-    "max": 10000,
-    "default": "2"
-   },
-   "contactDamage": {
-    "type": "number",
-    "min": 0,
-    "max": 50,
-    "default": "1"
-   },
-   "speed": {
-    "type": "number",
-    "min": 0,
-    "max": 1000,
-    "default": "40"
-   },
-   "chaseSpeedMultiplier": {
-    "type": "number",
-    "min": 0.1,
-    "max": 5,
-    "default": "1.6"
-   },
-   "flying": {
-    "type": "bool",
-    "default": "false"
-   },
-   "knockbackResist": {
-    "type": "number",
-    "min": 0,
-    "max": 1,
-    "default": "0"
-   },
-   "detectionRange": {
-    "type": "number",
-    "min": 0,
-    "max": 5000,
-    "default": "140"
+    "max": 160.0,
+    "min": 1.0,
+    "required": true,
+    "type": "path"
    },
    "attackRange": {
-    "type": "number",
-    "min": 0,
-    "max": 5000,
-    "default": "28"
-   },
-   "loseRange": {
-    "type": "number",
-    "min": 0,
-    "max": 10000,
-    "default": "260"
-   },
-   "needsLineOfSight": {
-    "type": "bool",
-    "default": "true"
-   },
-   "movement": {
-    "type": "enum",
-    "of": "movement",
-    "default": "patrol"
-   },
-   "reaction": {
-    "type": "enum",
-    "of": "reaction",
-    "default": "chase"
-   },
-   "fleeHealthRatio": {
-    "type": "number",
-    "min": 0,
-    "max": 1,
-    "default": "0"
-   },
-   "fleeMaxDistance": {
-    "type": "number",
-    "min": 16,
-    "max": 480,
-    "default": "88"
-   },
-   "preferredDistance": {
-    "type": "number",
-    "min": 0,
-    "max": 5000,
-    "default": "110"
-   },
-   "hopVelocity": {
-    "type": "number",
-    "min": 0,
-    "max": 2000,
-    "default": "220"
+    "default": "28",
+    "max": 5000.0,
+    "min": 0.0,
+    "type": "number"
    },
    "attacks": {
-    "type": "list",
-    "min": 0,
-    "max": 24,
+    "default": "[]",
+    "max": 48.0,
+    "min": 0.0,
     "of": "attack",
-    "default": "[]"
-   },
-   "powers": {
-    "type": "object",
-    "of": "powers",
-    "default": "{}"
-   },
-   "damageMultipliers": {
-    "type": "map",
-    "min": 0,
-    "max": 10,
-    "of": "damageType",
-    "default": "{}"
-   },
-   "rewards": {
-    "type": "object",
-    "of": "rewards",
-    "default": "{}"
-   },
-   "deathSpawn": {
-    "type": "object",
-    "of": "deathSpawn"
-   },
-   "light": {
-    "type": "object",
-    "of": "light",
-    "default": "{}"
-   },
-   "tint": {
-    "type": "color",
-    "default": "#ffffff"
-   },
-   "variantOf": {
-    "type": "enemy",
-    "empty": true,
-    "default": "\"\""
-   },
-   "sounds": {
-    "type": "object",
-    "of": "sounds",
-    "default": "{}"
+    "type": "list"
    },
    "boss": {
-    "type": "object",
-    "of": "boss"
+    "of": "boss",
+    "type": "object"
+   },
+   "chaseSpeedMultiplier": {
+    "default": "1.6",
+    "max": 5.0,
+    "min": 0.1,
+    "type": "number"
+   },
+   "contactDamage": {
+    "default": "1",
+    "max": 50.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "damageMultipliers": {
+    "default": "{}",
+    "max": 10.0,
+    "min": 0.0,
+    "of": "damageType",
+    "type": "map"
+   },
+   "deathSpawn": {
+    "of": "deathSpawn",
+    "type": "object"
+   },
+   "description": {
+    "default": "\"\"",
+    "max": 600.0,
+    "min": 0.0,
+    "type": "string"
+   },
+   "detectionRange": {
+    "default": "140",
+    "max": 5000.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "family": {
+    "default": "ground",
+    "of": "family",
+    "type": "enum"
+   },
+   "fleeHealthRatio": {
+    "default": "0",
+    "max": 1.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "fleeMaxDistance": {
+    "default": "88",
+    "max": 480.0,
+    "min": 16.0,
+    "type": "number"
+   },
+   "flying": {
+    "default": "false",
+    "type": "bool"
+   },
+   "format": {
+    "default": "cosmic.enemy",
+    "max": 12.0,
+    "min": 12.0,
+    "required": true,
+    "type": "string"
+   },
+   "hopVelocity": {
+    "default": "220",
+    "max": 2000.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "hp": {
+    "default": "2",
+    "max": 10000.0,
+    "min": 1.0,
+    "type": "number"
+   },
+   "id": {
+    "max": 40.0,
+    "min": 3.0,
+    "required": true,
+    "type": "string"
+   },
+   "knockbackResist": {
+    "default": "0",
+    "max": 1.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "light": {
+    "default": "{}",
+    "of": "light",
+    "type": "object"
+   },
+   "loseRange": {
+    "default": "260",
+    "max": 10000.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "movement": {
+    "default": "patrol",
+    "of": "movement",
+    "type": "enum"
+   },
+   "name": {
+    "max": 80.0,
+    "min": 1.0,
+    "required": true,
+    "type": "string"
+   },
+   "needsLineOfSight": {
+    "default": "true",
+    "type": "bool"
+   },
+   "powers": {
+    "default": "{}",
+    "of": "powers",
+    "type": "object"
+   },
+   "preferredDistance": {
+    "default": "110",
+    "max": 5000.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "reaction": {
+    "default": "chase",
+    "of": "reaction",
+    "type": "enum"
+   },
+   "rewards": {
+    "default": "{}",
+    "of": "rewards",
+    "type": "object"
+   },
+   "scale": {
+    "default": "1",
+    "max": 4.0,
+    "min": 0.25,
+    "type": "number"
+   },
+   "size": {
+    "default": "[14, 10]",
+    "max": 400.0,
+    "min": 2.0,
+    "type": "vec2"
+   },
+   "sounds": {
+    "default": "{}",
+    "of": "sounds",
+    "type": "object"
+   },
+   "speed": {
+    "default": "40",
+    "max": 1000.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "tint": {
+    "default": "#ffffff",
+    "type": "color"
+   },
+   "variantOf": {
+    "default": "\"\"",
+    "empty": true,
+    "type": "enemy"
    }
   },
   "light": {
    "color": {
-    "type": "color",
-    "default": "#ff4d6d"
+    "default": "#ff4d6d",
+    "type": "color"
    },
    "radius": {
-    "type": "number",
-    "min": 0,
-    "max": 1000,
-    "default": "30"
+    "default": "30",
+    "max": 1000.0,
+    "min": 0.0,
+    "type": "number"
    }
   },
   "phase": {
-   "name": {
-    "type": "string",
-    "min": 0,
-    "max": 80,
-    "default": "Phase"
+   "animation": {
+    "default": "\"\"",
+    "empty": true,
+    "max": 160.0,
+    "min": 0.0,
+    "type": "path"
    },
-   "hpThreshold": {
-    "type": "number",
-    "min": 0,
-    "max": 1,
-    "default": "1"
+   "ashes": {
+    "default": "false",
+    "type": "bool"
    },
    "attacks": {
-    "type": "list",
-    "min": 0,
-    "max": 24,
+    "default": "[]",
+    "max": 48.0,
+    "min": 0.0,
     "of": "attackId",
-    "default": "[]"
-   },
-   "speedMultiplier": {
-    "type": "number",
-    "min": 0.2,
-    "max": 4,
-    "default": "1"
-   },
-   "cooldownMultiplier": {
-    "type": "number",
-    "min": 0.1,
-    "max": 4,
-    "default": "1"
-   },
-   "enterText": {
-    "type": "string",
-    "min": 0,
-    "max": 200,
-    "default": "\"\""
-   },
-   "summonOnEnter": {
-    "type": "bool",
-    "default": "false"
+    "type": "list"
    },
    "combo": {
-    "type": "int",
-    "min": 1,
-    "max": 5,
-    "default": "1"
+    "default": "1",
+    "max": 5.0,
+    "min": 1.0,
+    "type": "int"
    },
-   "telegraphMultiplier": {
-    "type": "number",
-    "min": 0.4,
-    "max": 2,
-    "default": "1"
+   "cooldownMultiplier": {
+    "default": "1",
+    "max": 4.0,
+    "min": 0.1,
+    "type": "number"
    },
    "enrageTime": {
-    "type": "number",
-    "min": 0,
-    "max": 3600,
-    "default": "0"
+    "default": "0",
+    "max": 3600.0,
+    "min": 0.0,
+    "type": "number"
    },
-   "animation": {
-    "type": "path",
-    "min": 0,
-    "max": 160,
+   "enterSound": {
+    "default": "\"\"",
     "empty": true,
-    "default": "\"\""
+    "of": "sound",
+    "type": "ref"
+   },
+   "enterText": {
+    "default": "\"\"",
+    "max": 200.0,
+    "min": 0.0,
+    "type": "string"
+   },
+   "heat": {
+    "default": "0",
+    "max": 1.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "hpThreshold": {
+    "default": "1",
+    "max": 1.0,
+    "min": 0.0,
+    "type": "number"
    },
    "lightColor": {
     "type": "color"
    },
-   "enterSound": {
-    "type": "ref",
-    "of": "sound",
-    "empty": true,
-    "default": "\"\""
-   },
-   "rebirth": {
-    "type": "number",
-    "min": 0,
-    "max": 1,
-    "default": "0"
-   },
-   "ashes": {
-    "type": "bool",
-    "default": "false"
+   "name": {
+    "default": "Phase",
+    "max": 80.0,
+    "min": 0.0,
+    "type": "string"
    },
    "phylactery": {
-    "type": "enemy",
+    "default": "\"\"",
     "empty": true,
-    "default": "\"\""
+    "type": "enemy"
    },
-   "heat": {
-    "type": "number",
-    "min": 0,
-    "max": 1,
-    "default": "0"
+   "rebirth": {
+    "default": "0",
+    "max": 1.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "speedMultiplier": {
+    "default": "1",
+    "max": 4.0,
+    "min": 0.2,
+    "type": "number"
    },
    "stall": {
-    "type": "enemy",
+    "default": "\"\"",
     "empty": true,
-    "default": "\"\""
+    "type": "enemy"
+   },
+   "summonOnEnter": {
+    "default": "false",
+    "type": "bool"
+   },
+   "telegraphMultiplier": {
+    "default": "1",
+    "max": 2.0,
+    "min": 0.4,
+    "type": "number"
    }
   },
   "powers": {
-   "teleport": {
-    "type": "object",
-    "of": "teleport"
-   },
    "defend": {
-    "type": "object",
-    "of": "defend"
+    "of": "defend",
+    "type": "object"
    },
    "reinforcements": {
-    "type": "object",
-    "of": "reinforcements"
+    "of": "reinforcements",
+    "type": "object"
+   },
+   "teleport": {
+    "of": "teleport",
+    "type": "object"
    }
   },
   "reinforcements": {
    "enabled": {
-    "type": "bool",
-    "default": "false"
+    "default": "false",
+    "type": "bool"
    },
    "radius": {
-    "type": "number",
-    "min": 0,
-    "max": 2000,
-    "default": "220"
+    "default": "220",
+    "max": 2000.0,
+    "min": 0.0,
+    "type": "number"
    }
   },
   "rewards": {
-   "score": {
-    "type": "int",
-    "min": 0,
-    "max": 100000,
-    "default": "100"
-   },
    "drops": {
-    "type": "list",
-    "min": 0,
-    "max": 8,
+    "default": "[]",
+    "max": 8.0,
+    "min": 0.0,
     "of": "drop",
-    "default": "[]"
+    "type": "list"
+   },
+   "score": {
+    "default": "100",
+    "max": 100000.0,
+    "min": 0.0,
+    "type": "int"
    }
   },
   "sounds": {
-   "hurt": {
-    "type": "ref",
-    "of": "sound",
+   "alert": {
+    "default": "sounds/enemy_alert.wav",
     "empty": true,
-    "default": "sounds/enemy_hurt.wav"
+    "of": "sound",
+    "type": "ref"
    },
    "death": {
-    "type": "ref",
-    "of": "sound",
+    "default": "sounds/enemy_death.wav",
     "empty": true,
-    "default": "sounds/enemy_death.wav"
+    "of": "sound",
+    "type": "ref"
    },
-   "alert": {
-    "type": "ref",
-    "of": "sound",
+   "hurt": {
+    "default": "sounds/enemy_hurt.wav",
     "empty": true,
-    "default": "sounds/enemy_alert.wav"
+    "of": "sound",
+    "type": "ref"
    }
   },
   "teleport": {
-   "enabled": {
-    "type": "bool",
-    "default": "false"
-   },
    "cooldown": {
-    "type": "number",
+    "default": "4",
+    "max": 60.0,
     "min": 0.1,
-    "max": 60,
-    "default": "4"
+    "type": "number"
+   },
+   "enabled": {
+    "default": "false",
+    "type": "bool"
    },
    "range": {
-    "type": "number",
-    "min": 0,
-    "max": 2000,
-    "default": "110"
+    "default": "110",
+    "max": 2000.0,
+    "min": 0.0,
+    "type": "number"
    }
   }
  },
  "refs": {
-  "projectile": [
-   "acid_glob",
-   "aurora_shard",
-   "bomb",
-   "boss_orb",
-   "boss_thorn",
-   "charge_shot",
-   "drone_bolt",
-   "ember",
-   "energy_disc",
-   "fireball",
-   "frost_orb",
-   "grapple_hook",
-   "ice_shard",
-   "magma_glob",
-   "meteor",
-   "player_wave",
-   "pollen",
-   "rock",
-   "solar_bolt",
-   "solar_flame",
-   "spore",
-   "spore_big",
-   "star_shard",
-   "void_star",
-   "web",
-   "wisp_orb"
-  ],
-  "beam": [
-   "flame",
-   "frost",
-   "plasma",
-   "prism",
-   "star",
-   "thorn"
-  ],
-  "effect": [
-   "abyss_motes",
-   "acid_bubbles",
-   "acid_burst",
-   "acid_dissolve",
-   "alert_wave",
-   "ash_cloud",
-   "ash_fall",
-   "aurora_motes",
-   "barrier_dissolve",
-   "blizzard",
-   "block_sparks",
-   "boomerang_catch",
-   "boomerang_trail",
-   "boomerang_turn",
-   "boss_death",
-   "boss_phase",
-   "bounce_spores",
-   "bubbles",
-   "burrow_dirt",
-   "charge_hit",
-   "charge_muzzle",
-   "charge_ready",
-   "charge_spark",
-   "checkpoint",
-   "collect_relic",
-   "collect_shard",
-   "crumble_debris",
-   "crystal_shatter",
-   "dash_burst",
-   "dash_trail",
-   "dive_trail",
-   "door_sparks",
-   "double_jump_ring",
-   "dust_land",
-   "dust_run",
-   "embers_rising",
-   "enemy_death",
-   "enemy_spawn",
-   "energy_gain",
-   "eruption_fire",
-   "eruption_ice",
-   "eruption_spore",
-   "eruption_warning_fire",
-   "eruption_warning_ice",
-   "eruption_warning_spore",
-   "explosion",
-   "falling_leaves",
-   "fire_burst",
-   "fire_cloud",
-   "fire_smoke",
-   "fireflies",
-   "frost_burst",
-   "frost_mist",
-   "frost_nova",
-   "frost_nova_shards",
-   "frosted",
-   "glide_open",
-   "glide_trail",
-   "grapple_hit",
-   "grapple_trail",
-   "heal",
-   "heart_pickup",
-   "hit_spark",
-   "hit_weak",
-   "hologram_break",
-   "hologram_in",
-   "ice_burst",
-   "impulse_ring",
-   "jump_puff",
-   "laser_sparks",
-   "lava_bubbles",
-   "lava_burn",
-   "muzzle_enemy",
-   "player_death",
-   "player_hit",
-   "portal_burst",
-   "pound_charge",
-   "pound_impact",
-   "pound_trail",
-   "power_unlock",
-   "projectile_burst",
-   "quake_rocks",
-   "recall_arrive",
-   "recall_fade",
-   "recall_set",
-   "receptor_on",
-   "reform",
-   "rock_shatter",
-   "rune_glow",
-   "shield_hit",
-   "shield_up",
-   "shockwave_dust",
-   "slam_dust",
-   "slash_sparks",
-   "snowfall",
-   "splash_acid",
-   "splash_water",
-   "split_splash",
-   "spore_cloud",
-   "spores",
-   "steam_burst",
-   "steam_puff",
-   "teleport_in",
-   "teleport_in_enemy",
-   "teleport_out",
-   "teleport_out_enemy",
-   "toxic_mist",
-   "triple_jump_ring",
-   "updraft_wind",
-   "wall_dust",
-   "wave_hit",
-   "wave_muzzle",
-   "web_burst",
-   "wing_ash"
-  ],
-  "sound": [
-   "sounds/bat_screech.wav",
-   "sounds/bomb_drop.wav",
-   "sounds/bomb_explode.wav",
-   "sounds/boomerang_return.wav",
-   "sounds/boomerang_throw.wav",
-   "sounds/boss_phase.wav",
-   "sounds/boss_phase_clear.wav",
-   "sounds/boss_roar.wav",
-   "sounds/boss_roar_fire.wav",
-   "sounds/boss_roar_ice.wav",
-   "sounds/bounce.wav",
-   "sounds/burrow.wav",
-   "sounds/charge_loop.wav",
-   "sounds/charge_ready.wav",
-   "sounds/charge_shot.wav",
-   "sounds/checkpoint.wav",
-   "sounds/collect_orb.wav",
-   "sounds/collect_relic.wav",
-   "sounds/collect_shard.wav",
-   "sounds/crumble.wav",
-   "sounds/dash.wav",
-   "sounds/decoy_spawn.wav",
-   "sounds/door_open.wav",
-   "sounds/double_jump.wav",
-   "sounds/eclipse_ring.wav",
-   "sounds/enemy_alert.wav",
-   "sounds/enemy_death.wav",
-   "sounds/enemy_hurt.wav",
-   "sounds/enemy_shoot.wav",
-   "sounds/enemy_telegraph.wav",
-   "sounds/energy_low.wav",
-   "sounds/explosion.wav",
-   "sounds/fireball.wav",
-   "sounds/footstep_a.wav",
-   "sounds/footstep_b.wav",
-   "sounds/freeze.wav",
-   "sounds/frost_nova.wav",
-   "sounds/glide_loop.wav",
-   "sounds/glide_open.wav",
-   "sounds/golem_slam.wav",
-   "sounds/grapple_fire.wav",
-   "sounds/grapple_hit.wav",
-   "sounds/gravity_well.wav",
-   "sounds/heart_pickup.wav",
-   "sounds/ice_floor.wav",
-   "sounds/ice_shatter.wav",
-   "sounds/impulse.wav",
-   "sounds/inhale.wav",
-   "sounds/jump.wav",
-   "sounds/land.wav",
-   "sounds/laser_charge.wav",
-   "sounds/laser_fire.wav",
-   "sounds/lava_bubble.wav",
-   "sounds/lava_rise.wav",
-   "sounds/lever.wav",
-   "sounds/mech_alarm.wav",
-   "sounds/medal.wav",
-   "sounds/mirror_split.wav",
-   "sounds/orbit_flames.wav",
-   "sounds/player_death.wav",
-   "sounds/player_hurt.wav",
-   "sounds/portal.wav",
-   "sounds/pound_dive.wav",
-   "sounds/pound_impact.wav",
-   "sounds/power_unlock.wav",
-   "sounds/prism.wav",
-   "sounds/recall_set.wav",
-   "sounds/recall_warp.wav",
-   "sounds/respawn.wav",
-   "sounds/root_burst.wav",
-   "sounds/score_tick.wav",
-   "sounds/shadow_step.wav",
-   "sounds/shell_shatter.wav",
-   "sounds/shield_block.wav",
-   "sounds/shield_down.wav",
-   "sounds/shield_up.wav",
-   "sounds/slash.wav",
-   "sounds/slash_hit.wav",
-   "sounds/slide.wav",
-   "sounds/slime_split.wav",
-   "sounds/spiral.wav",
-   "sounds/spore_spit.wav",
-   "sounds/star_roar.wav",
-   "sounds/story_amb_cave.wav",
-   "sounds/story_amb_crypt.wav",
-   "sounds/story_amb_deep.wav",
-   "sounds/story_amb_fire.wav",
-   "sounds/story_amb_foundry.wav",
-   "sounds/story_amb_magma.wav",
-   "sounds/story_amb_night.wav",
-   "sounds/story_amb_space.wav",
-   "sounds/story_beacon.wav",
-   "sounds/story_bones.wav",
-   "sounds/story_bubbles.wav",
-   "sounds/story_candle.wav",
-   "sounds/story_chain.wav",
-   "sounds/story_chisel.wav",
-   "sounds/story_clang.wav",
-   "sounds/story_collapse.wav",
-   "sounds/story_devour.wav",
-   "sounds/story_drain.wav",
-   "sounds/story_egg_crack.wav",
-   "sounds/story_flame.wav",
-   "sounds/story_freeze.wav",
-   "sounds/story_glow.wav",
-   "sounds/story_gong.wav",
-   "sounds/story_heartbeat.wav",
-   "sounds/story_holo.wav",
-   "sounds/story_ignite.wav",
-   "sounds/story_launch.wav",
-   "sounds/story_puff.wav",
-   "sounds/story_reveal.wav",
-   "sounds/story_servo.wav",
-   "sounds/story_sing.wav",
-   "sounds/story_soul.wav",
-   "sounds/story_steam.wav",
-   "sounds/story_stone.wav",
-   "sounds/story_tear.wav",
-   "sounds/story_thread.wav",
-   "sounds/story_tick.wav",
-   "sounds/story_tick_faux.wav",
-   "sounds/story_titan_roar.wav",
-   "sounds/story_tock.wav",
-   "sounds/story_wings.wav",
-   "sounds/summon.wav",
-   "sounds/supernova.wav",
-   "sounds/teleport_in.wav",
-   "sounds/teleport_out.wav",
-   "sounds/thorn_wall.wav",
-   "sounds/timer_tick.wav",
-   "sounds/timer_warning.wav",
-   "sounds/triple_jump.wav",
-   "sounds/ui_back.wav",
-   "sounds/ui_confirm.wav",
-   "sounds/ui_error.wav",
-   "sounds/ui_move.wav",
-   "sounds/updraft_loop.wav",
-   "sounds/wall_jump.wav",
-   "sounds/wave_cast.wav",
-   "sounds/wave_hit.wav",
-   "sounds/web_hit.wav",
-   "sounds/wisp_teleport.wav",
-   "sounds/wyrm_roar.wav"
-  ],
   "animation": {
    "animations/ash_wing.json": [
     "attack",
@@ -2119,6 +1821,309 @@
     "teleport_in",
     "teleport_out"
    ]
-  }
- }
+  },
+  "beam": [
+   "flame",
+   "frost",
+   "plasma",
+   "prism",
+   "star",
+   "thorn"
+  ],
+  "effect": [
+   "abyss_motes",
+   "acid_bubbles",
+   "acid_burst",
+   "acid_dissolve",
+   "alert_wave",
+   "ash_cloud",
+   "ash_fall",
+   "aurora_motes",
+   "barrier_dissolve",
+   "blizzard",
+   "block_sparks",
+   "boomerang_catch",
+   "boomerang_trail",
+   "boomerang_turn",
+   "boss_death",
+   "boss_phase",
+   "bounce_spores",
+   "bubbles",
+   "burrow_dirt",
+   "charge_hit",
+   "charge_muzzle",
+   "charge_ready",
+   "charge_spark",
+   "checkpoint",
+   "collect_relic",
+   "collect_shard",
+   "crumble_debris",
+   "crystal_shatter",
+   "dash_burst",
+   "dash_trail",
+   "dive_trail",
+   "door_sparks",
+   "double_jump_ring",
+   "dust_land",
+   "dust_run",
+   "embers_rising",
+   "enemy_death",
+   "enemy_spawn",
+   "energy_gain",
+   "eruption_fire",
+   "eruption_ice",
+   "eruption_spore",
+   "eruption_warning_fire",
+   "eruption_warning_ice",
+   "eruption_warning_spore",
+   "explosion",
+   "falling_leaves",
+   "fire_burst",
+   "fire_cloud",
+   "fire_smoke",
+   "fireflies",
+   "frost_burst",
+   "frost_mist",
+   "frost_nova",
+   "frost_nova_shards",
+   "frosted",
+   "glide_open",
+   "glide_trail",
+   "grapple_hit",
+   "grapple_trail",
+   "heal",
+   "heart_pickup",
+   "hit_spark",
+   "hit_weak",
+   "hologram_break",
+   "hologram_in",
+   "ice_burst",
+   "impulse_ring",
+   "jump_puff",
+   "laser_sparks",
+   "lava_bubbles",
+   "lava_burn",
+   "muzzle_enemy",
+   "player_death",
+   "player_hit",
+   "portal_burst",
+   "pound_charge",
+   "pound_impact",
+   "pound_trail",
+   "power_unlock",
+   "projectile_burst",
+   "quake_rocks",
+   "recall_arrive",
+   "recall_fade",
+   "recall_set",
+   "receptor_on",
+   "reform",
+   "rock_shatter",
+   "rune_glow",
+   "shield_hit",
+   "shield_up",
+   "shockwave_dust",
+   "slam_dust",
+   "slash_sparks",
+   "snowfall",
+   "splash_acid",
+   "splash_water",
+   "split_splash",
+   "spore_cloud",
+   "spores",
+   "steam_burst",
+   "steam_puff",
+   "teleport_in",
+   "teleport_in_enemy",
+   "teleport_out",
+   "teleport_out_enemy",
+   "toxic_mist",
+   "triple_jump_ring",
+   "updraft_wind",
+   "wall_dust",
+   "wave_hit",
+   "wave_muzzle",
+   "web_burst",
+   "wing_ash"
+  ],
+  "projectile": [
+   "acid_glob",
+   "aurora_shard",
+   "bomb",
+   "bone",
+   "boss_orb",
+   "boss_thorn",
+   "charge_shot",
+   "drone_bolt",
+   "ember",
+   "energy_disc",
+   "feather",
+   "fireball",
+   "frost_orb",
+   "grapple_hook",
+   "ice_shard",
+   "magma_glob",
+   "meteor",
+   "player_wave",
+   "pollen",
+   "rock",
+   "root_spike",
+   "shockwave",
+   "solar_bolt",
+   "solar_flame",
+   "soul",
+   "spore",
+   "spore_big",
+   "star_shard",
+   "void_star",
+   "web",
+   "wisp_orb"
+  ],
+  "sound": [
+   "sounds/bat_screech.wav",
+   "sounds/bomb_drop.wav",
+   "sounds/bomb_explode.wav",
+   "sounds/boomerang_return.wav",
+   "sounds/boomerang_throw.wav",
+   "sounds/boss_phase.wav",
+   "sounds/boss_phase_clear.wav",
+   "sounds/boss_roar.wav",
+   "sounds/boss_roar_fire.wav",
+   "sounds/boss_roar_ice.wav",
+   "sounds/bounce.wav",
+   "sounds/burrow.wav",
+   "sounds/charge_loop.wav",
+   "sounds/charge_ready.wav",
+   "sounds/charge_shot.wav",
+   "sounds/checkpoint.wav",
+   "sounds/collect_orb.wav",
+   "sounds/collect_relic.wav",
+   "sounds/collect_shard.wav",
+   "sounds/crumble.wav",
+   "sounds/dash.wav",
+   "sounds/decoy_spawn.wav",
+   "sounds/door_open.wav",
+   "sounds/double_jump.wav",
+   "sounds/eclipse_ring.wav",
+   "sounds/enemy_alert.wav",
+   "sounds/enemy_death.wav",
+   "sounds/enemy_hurt.wav",
+   "sounds/enemy_shoot.wav",
+   "sounds/enemy_telegraph.wav",
+   "sounds/energy_low.wav",
+   "sounds/explosion.wav",
+   "sounds/fireball.wav",
+   "sounds/footstep_a.wav",
+   "sounds/footstep_b.wav",
+   "sounds/freeze.wav",
+   "sounds/frost_nova.wav",
+   "sounds/glide_loop.wav",
+   "sounds/glide_open.wav",
+   "sounds/golem_slam.wav",
+   "sounds/grapple_fire.wav",
+   "sounds/grapple_hit.wav",
+   "sounds/gravity_well.wav",
+   "sounds/heart_pickup.wav",
+   "sounds/ice_floor.wav",
+   "sounds/ice_shatter.wav",
+   "sounds/impulse.wav",
+   "sounds/inhale.wav",
+   "sounds/jump.wav",
+   "sounds/land.wav",
+   "sounds/laser_charge.wav",
+   "sounds/laser_fire.wav",
+   "sounds/lava_bubble.wav",
+   "sounds/lava_rise.wav",
+   "sounds/lever.wav",
+   "sounds/mech_alarm.wav",
+   "sounds/medal.wav",
+   "sounds/mirror_split.wav",
+   "sounds/orbit_flames.wav",
+   "sounds/player_death.wav",
+   "sounds/player_hurt.wav",
+   "sounds/portal.wav",
+   "sounds/pound_dive.wav",
+   "sounds/pound_impact.wav",
+   "sounds/power_unlock.wav",
+   "sounds/prism.wav",
+   "sounds/recall_set.wav",
+   "sounds/recall_warp.wav",
+   "sounds/respawn.wav",
+   "sounds/root_burst.wav",
+   "sounds/score_tick.wav",
+   "sounds/shadow_step.wav",
+   "sounds/shell_shatter.wav",
+   "sounds/shield_block.wav",
+   "sounds/shield_down.wav",
+   "sounds/shield_up.wav",
+   "sounds/slash.wav",
+   "sounds/slash_hit.wav",
+   "sounds/slide.wav",
+   "sounds/slime_split.wav",
+   "sounds/spiral.wav",
+   "sounds/spore_spit.wav",
+   "sounds/star_roar.wav",
+   "sounds/story_amb_cave.wav",
+   "sounds/story_amb_crypt.wav",
+   "sounds/story_amb_deep.wav",
+   "sounds/story_amb_fire.wav",
+   "sounds/story_amb_foundry.wav",
+   "sounds/story_amb_magma.wav",
+   "sounds/story_amb_night.wav",
+   "sounds/story_amb_space.wav",
+   "sounds/story_beacon.wav",
+   "sounds/story_bones.wav",
+   "sounds/story_bubbles.wav",
+   "sounds/story_candle.wav",
+   "sounds/story_chain.wav",
+   "sounds/story_chisel.wav",
+   "sounds/story_clang.wav",
+   "sounds/story_collapse.wav",
+   "sounds/story_devour.wav",
+   "sounds/story_drain.wav",
+   "sounds/story_egg_crack.wav",
+   "sounds/story_flame.wav",
+   "sounds/story_freeze.wav",
+   "sounds/story_glow.wav",
+   "sounds/story_gong.wav",
+   "sounds/story_heartbeat.wav",
+   "sounds/story_holo.wav",
+   "sounds/story_ignite.wav",
+   "sounds/story_launch.wav",
+   "sounds/story_puff.wav",
+   "sounds/story_reveal.wav",
+   "sounds/story_servo.wav",
+   "sounds/story_sing.wav",
+   "sounds/story_soul.wav",
+   "sounds/story_steam.wav",
+   "sounds/story_stone.wav",
+   "sounds/story_tear.wav",
+   "sounds/story_thread.wav",
+   "sounds/story_tick.wav",
+   "sounds/story_tick_faux.wav",
+   "sounds/story_titan_roar.wav",
+   "sounds/story_tock.wav",
+   "sounds/story_wings.wav",
+   "sounds/summon.wav",
+   "sounds/supernova.wav",
+   "sounds/teleport_in.wav",
+   "sounds/teleport_out.wav",
+   "sounds/thorn_wall.wav",
+   "sounds/timer_tick.wav",
+   "sounds/timer_warning.wav",
+   "sounds/triple_jump.wav",
+   "sounds/ui_back.wav",
+   "sounds/ui_confirm.wav",
+   "sounds/ui_error.wav",
+   "sounds/ui_move.wav",
+   "sounds/updraft_loop.wav",
+   "sounds/wall_jump.wav",
+   "sounds/wave_cast.wav",
+   "sounds/wave_hit.wav",
+   "sounds/web_hit.wav",
+   "sounds/wisp_teleport.wav",
+   "sounds/wyrm_roar.wav"
+  ]
+ },
+ "version": 1
 }

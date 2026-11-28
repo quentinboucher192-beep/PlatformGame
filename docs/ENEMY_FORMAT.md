@@ -81,64 +81,64 @@ prennent leur défaut. Nombres : finis, dans leur plage (sinon refusé, jamais r
 
 | Champ | Type | Défaut | Valeurs | Sens |
 |---|---|---|---|---|
-| `format` **(obligatoire)** | texte | `cosmic.enemy` | `cosmic.enemy` | toujours `cosmic.enemy` |
-| `id` **(obligatoire)** | texte | — | `a-z`, `0-9`, `_`, 3 à 40 car. | identifiant unique : 3 à 40 caractères parmi `a-z`, `0-9`, `_` ; jamais celui d'une entité native |
-| `name` **(obligatoire)** | texte | — | 1 à 80 car. | nom affiché (éditeurs, bestiaire, barre du boss) |
-| `description` | texte | `""` | 0 à 600 car. | texte libre de la fiche |
-| `family` | liste | `ground` | `family` | famille (liste plus bas) : icône et classement |
 | `animation` **(obligatoire)** | chemin | — | 1 à 160 car. | son animation : `animation.json` dans un paquet ; une animation du jeu (`animations/glowmite.json`…) pour une définition collée |
-| `size` | [x, y] | `[14, 10]` | 2 à 400 | boîte de collision `[largeur, hauteur]` en pixels du monde |
-| `scale` | nombre | `1` | 0,25 à 4 | échelle du dessin (la boîte ne change pas) |
-| `hp` | nombre | `2` | 1 à 10000 | points de vie |
-| `contactDamage` | nombre | `1` | 0 à 50 | dégâts infligés au contact de Nova |
-| `speed` | nombre | `40` | 0 à 1000 | vitesse de déplacement (px/s) |
-| `chaseSpeedMultiplier` | nombre | `1.6` | 0,1 à 5 | × vitesse pendant une poursuite |
-| `flying` | booléen | `false` |  | vole (ignore la gravité) |
-| `knockbackResist` | nombre | `0` | 0 à 1 | résistance au recul (0 = aucune, 1 = totale) |
-| `detectionRange` | nombre | `140` | 0 à 5000 | distance à laquelle il repère Nova |
 | `attackRange` | nombre | `28` | 0 à 5000 | distance à laquelle il attaque |
-| `loseRange` | nombre | `260` | 0 à 10000 | distance à laquelle il la perd (au moins `detectionRange`) |
-| `needsLineOfSight` | booléen | `true` |  | doit la voir pour la repérer |
-| `movement` | liste | `patrol` | `movement` | déplacement au repos (liste plus bas) |
-| `reaction` | liste | `chase` | `reaction` | réaction quand il la repère (liste plus bas) |
+| `attacks` | liste | `[]` | 48 au plus | ses attaques (voir *Attaques*) |
+| `boss` | objet | — | *boss* | présent = c'est un boss (voir *Boss*) |
+| `chaseSpeedMultiplier` | nombre | `1.6` | 0,1 à 5 | × vitesse pendant une poursuite |
+| `contactDamage` | nombre | `1` | 0 à 50 | dégâts infligés au contact de Nova |
+| `damageMultipliers` | objet | `{}` | valeurs 0 à 10 | `{type de dégâts: multiplicateur}` (1 = normal, 0 = immunisé) |
+| `deathSpawn` | objet | — | *deathSpawn* | `{id, count}` : entités qui apparaissent à sa mort (division) |
+| `description` | texte | `""` | 0 à 600 car. | texte libre de la fiche |
+| `detectionRange` | nombre | `140` | 0 à 5000 | distance à laquelle il repère Nova |
+| `family` | liste | `ground` | `family` | famille (liste plus bas) : icône et classement |
 | `fleeHealthRatio` | nombre | `0` | 0 à 1 | fuit sous cette part de ses PV (0 = jamais) |
 | `fleeMaxDistance` | nombre | `88` | 16 à 480 | distance de fuite au plus (px) |
-| `preferredDistance` | nombre | `110` | 0 à 5000 | distance gardée par `keepDistance` |
+| `flying` | booléen | `false` |  | vole (ignore la gravité) |
+| `format` **(obligatoire)** | texte | `cosmic.enemy` | `cosmic.enemy` | toujours `cosmic.enemy` |
 | `hopVelocity` | nombre | `220` | 0 à 2000 | impulsion des sauts (`hop`) |
-| `attacks` | liste | `[]` | 24 au plus | ses attaques (voir *Attaques*) |
-| `powers` | objet | `{}` | *powers* | pouvoirs : `teleport`, `defend`, `reinforcements` (voir plus bas) |
-| `damageMultipliers` | objet | `{}` | valeurs 0 à 10 | `{type de dégâts: multiplicateur}` (1 = normal, 0 = immunisé) |
-| `rewards` | objet | `{}` | *rewards* | `{score, drops}` : score et objets lâchés |
-| `deathSpawn` | objet | — | *deathSpawn* | `{id, count}` : entités qui apparaissent à sa mort (division) |
+| `hp` | nombre | `2` | 1 à 10000 | points de vie |
+| `id` **(obligatoire)** | texte | — | `a-z`, `0-9`, `_`, 3 à 40 car. | identifiant unique : 3 à 40 caractères parmi `a-z`, `0-9`, `_` ; jamais celui d'une entité native |
+| `knockbackResist` | nombre | `0` | 0 à 1 | résistance au recul (0 = aucune, 1 = totale) |
 | `light` | objet | `{}` | *light* | `{color, radius}` : sa lumière |
+| `loseRange` | nombre | `260` | 0 à 10000 | distance à laquelle il la perd (au moins `detectionRange`) |
+| `movement` | liste | `patrol` | `movement` | déplacement au repos (liste plus bas) |
+| `name` **(obligatoire)** | texte | — | 1 à 80 car. | nom affiché (éditeurs, bestiaire, barre du boss) |
+| `needsLineOfSight` | booléen | `true` |  | doit la voir pour la repérer |
+| `powers` | objet | `{}` | *powers* | pouvoirs : `teleport`, `defend`, `reinforcements` (voir plus bas) |
+| `preferredDistance` | nombre | `110` | 0 à 5000 | distance gardée par `keepDistance` |
+| `reaction` | liste | `chase` | `reaction` | réaction quand il la repère (liste plus bas) |
+| `rewards` | objet | `{}` | *rewards* | `{score, drops}` : score et objets lâchés |
+| `scale` | nombre | `1` | 0,25 à 4 | échelle du dessin (la boîte ne change pas) |
+| `size` | [x, y] | `[14, 10]` | 2 à 400 | boîte de collision `[largeur, hauteur]` en pixels du monde |
+| `sounds` | objet | `{}` | *sounds* | `{hurt, death, alert}` : ses sons |
+| `speed` | nombre | `40` | 0 à 1000 | vitesse de déplacement (px/s) |
 | `tint` | couleur | `#ffffff` | `#rrggbb[aa]` | couleur multipliée sur son sprite (blanc = ses couleurs) |
 | `variantOf` | entité | `""` | une entité ou `""` | identifiant de l'entité dont c'est une variante |
-| `sounds` | objet | `{}` | *sounds* | `{hurt, death, alert}` : ses sons |
-| `boss` | objet | — | *boss* | présent = c'est un boss (voir *Boss*) |
 
 ### 2.1 Pouvoirs (`powers`)
 
 | Champ | Type | Défaut | Valeurs | Sens |
 |---|---|---|---|---|
-| `teleport` | objet | — | *teleport* | `{enabled, cooldown, range}` : se téléporte |
 | `defend` | objet | — | *defend* | `{enabled, duration, cooldown}` : se protège |
 | `reinforcements` | objet | — | *reinforcements* | `{enabled, radius}` : alerte ses voisins |
+| `teleport` | objet | — | *teleport* | `{enabled, cooldown, range}` : se téléporte |
 
 `powers.teleport` :
 
 | Champ | Type | Défaut | Valeurs | Sens |
 |---|---|---|---|---|
-| `enabled` | booléen | `false` |  | actif |
 | `cooldown` | nombre | `4` | 0,1 à 60 | délai (s) |
+| `enabled` | booléen | `false` |  | actif |
 | `range` | nombre | `110` | 0 à 2000 | portée (px) |
 
 `powers.defend` :
 
 | Champ | Type | Défaut | Valeurs | Sens |
 |---|---|---|---|---|
-| `enabled` | booléen | `false` |  | actif |
-| `duration` | nombre | `1.2` | 0 à 10 | durée (s) |
 | `cooldown` | nombre | `3.5` | 0 à 60 | délai (s) |
+| `duration` | nombre | `1.2` | 0 à 10 | durée (s) |
+| `enabled` | booléen | `false` |  | actif |
 
 `powers.reinforcements` :
 
@@ -153,22 +153,22 @@ prennent leur défaut. Nombres : finis, dans leur plage (sinon refusé, jamais r
 
 | Champ | Type | Défaut | Valeurs | Sens |
 |---|---|---|---|---|
-| `score` | entier | `100` | 0 à 100000 | score à sa mort |
 | `drops` | liste | `[]` | 8 au plus | objets lâchés `[{type, chance}]` |
+| `score` | entier | `100` | 0 à 100000 | score à sa mort |
 
 Un objet de `rewards.drops` :
 
 | Champ | Type | Défaut | Valeurs | Sens |
 |---|---|---|---|---|
-| `type` **(obligatoire)** | liste | `energy_orb` | `drop` | objet (liste plus bas) |
 | `chance` | nombre | `0.5` | 0 à 1 | probabilité (0..1) |
+| `type` **(obligatoire)** | liste | `energy_orb` | `drop` | objet (liste plus bas) |
 
 `deathSpawn` :
 
 | Champ | Type | Défaut | Valeurs | Sens |
 |---|---|---|---|---|
-| `id` **(obligatoire)** | entité | — | une entité | entité qui apparaît (jamais elle-même) |
 | `count` | entier | `2` | 0 à 6 | combien |
+| `id` **(obligatoire)** | entité | — | une entité | entité qui apparaît (jamais elle-même) |
 
 `light` :
 
@@ -181,9 +181,9 @@ Un objet de `rewards.drops` :
 
 | Champ | Type | Défaut | Valeurs | Sens |
 |---|---|---|---|---|
-| `hurt` | nom | `sounds/enemy_hurt.wav` | `sound` ou `""` | touché |
-| `death` | nom | `sounds/enemy_death.wav` | `sound` ou `""` | mort |
 | `alert` | nom | `sounds/enemy_alert.wav` | `sound` ou `""` | repère Nova |
+| `death` | nom | `sounds/enemy_death.wav` | `sound` ou `""` | mort |
+| `hurt` | nom | `sounds/enemy_hurt.wav` | `sound` ou `""` | touché |
 
 ## 3. Attaques (`attacks`)
 
@@ -193,63 +193,63 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 
 | Champ | Type | Défaut | Valeurs | Sens |
 |---|---|---|---|---|
-| `id` **(obligatoire)** | texte | `attack` | 1 à 40 car. | identifiant unique dans l'entité (`a-z`, `A-Z`, `0-9`, `_`, `-`) |
-| `name` | texte | `= id` | 1 à 80 car. | nom affiché |
-| `type` | liste | `melee` | `attackType` | type d'attaque (liste plus bas) |
-| `damage` | nombre | `1` | 0 à 50 | dégâts |
-| `range` | nombre | `28` | 0 à 5000 | portée à laquelle elle est choisie |
-| `minRange` | nombre | `0` | 0 à 5000 | distance minimale pour la choisir |
-| `telegraph` | nombre | `0.5` | 0 à 10 | durée de l'avertissement (s) |
 | `active` | nombre | `0.2` | 0 à 10 | durée de l'attaque elle-même (s) |
-| `recover` | nombre | `0.5` | 0 à 10 | récupération, où il est vulnérable (s) |
-| `cooldown` | nombre | `1.5` | 0 à 60 | délai avant de la refaire (s) |
-| `weight` | nombre | `1` | 0,01 à 100 | poids dans le tirage entre ses attaques |
-| `telegraphAnim` | clip | `telegraph` | un clip de l'animation | clip joué pendant l'avertissement (doit exister) |
+| `armor` | nombre | `0` | 0 à 1 | `shell` : dégâts reçus dans sa carapace (0 = 0,35) |
+| `arms` | entier | `0` | 0 à 8 | `spiral`, `orbit`, `prism` (2 = deux rayons) : bras |
 | `attackAnim` | clip | `attack` | un clip de l'animation | clip joué pendant l'attaque (doit exister) |
-| `knockback` | nombre | `170` | 0 à 3000 | recul infligé |
-| `sound` | nom | `""` | `sound` ou `""` | son de l'attaque (`""` = aucun) |
-| `telegraphSound` | nom | `sounds/enemy_telegraph.wav` | `sound` ou `""` | son de l'avertissement (`""` = aucun) |
-| `projectile` | nom | `drone_bolt` | `projectile` | projectile (liste plus bas) |
-| `projectileSpeed` | nombre | `160` | 0 à 3000 | vitesse des projectiles |
-| `count` | entier | `1` | 1 à 24 | projectiles par tir |
-| `spread` | nombre | `0` | -360 à 360 | écart entre projectiles (degrés) |
-| `gravity` | nombre | `0` | -3000 à 3000 | gravité des projectiles |
-| `projectileRadius` | nombre | `0` | 0 à 40 | rayon de collision (0 = automatique) |
-| `explosionRadius` | nombre | `0` | 0 à 200 | > 0 : les projectiles explosent |
-| `hitEffect` | nom | `""` | `effect` ou `""` | effet de particules à l'impact (`""` = celui par défaut) |
-| `rainHeight` | nombre | `220` | 40 à 800 | `rain` : hauteur d'apparition au-dessus de Nova |
-| `warningEffect` | nom | `eruption_warning_fire` | `effect` | `eruption` : effet d'avertissement au sol |
-| `eruptionEffect` | nom | `eruption_fire` | `effect` | `eruption` : effet de l'éruption |
-| `origin` | [x, y] | — | -1000 à 1000 | point de départ des tirs `[x, y]` depuis ses pieds (x vers où il regarde) |
-| `slow` | nombre | `0` | 0 à 1 | > 0 : ralentit Nova à cette part de sa vitesse |
-| `slowDuration` | nombre | `0` | 0 à 10 | durée du ralentissement (s) |
-| `lungeSpeed` | nombre | `260` | 0 à 3000 | `lunge`, `charge` (et types de boss) : vitesse de l'élan |
-| `summonId` | entité | `glowmite` | une entité | `summon` : entité appelée (doit exister) |
-| `summonCount` | entier | `2` | 1 à 8 | `summon` : entités par appel |
-| `maxSummoned` | entier | `4` | 1 à 16 | `summon` : en même temps au plus |
-| `laserLength` | nombre | `320` | 0 à 5000 | `laser`, `prism` : longueur du rayon |
-| `sweepDegrees` | nombre | `0` | -360 à 360 | `laser` : balayage (degrés) |
-| `color` | couleur | `#ff4d6d` | `#rrggbb[aa]` | `laser`, `prism` : couleur du rayon |
 | `beamTexture` | nom | `""` | `beam` ou `""` | `laser`, `prism` : texture du rayon (liste plus bas ; apparence seulement) |
 | `beamWidth` | nombre | `14` | 4 à 48 | épaisseur du rayon texturé (apparence seulement) |
-| `lead` | nombre | `0` | 0 à 1 | 0..1 : vise où Nova sera |
-| `bursts` | entier | `1` | 1 à 8 | salves pendant l'attaque |
+| `bounces` | entier | `0` | 0 à 6 | `prism`, `shell` : rebonds |
 | `burstInterval` | nombre | `0.3` | 0,05 à 3 | secondes entre deux salves |
+| `bursts` | entier | `1` | 1 à 8 | salves pendant l'attaque |
+| `color` | couleur | `#ff4d6d` | `#rrggbb[aa]` | `laser`, `prism` : couleur du rayon |
+| `cooldown` | nombre | `1.5` | 0 à 60 | délai avant de la refaire (s) |
+| `count` | entier | `1` | 1 à 24 | projectiles par tir |
+| `curse` | nombre | `0` | 0 à 1 | `hex` : part de ses sauts que garde Nova maudite (0 = 0,72) |
+| `damage` | nombre | `1` | 0 à 50 | dégâts |
+| `duration` | nombre | `0` | 0 à 60 | types de boss : durée de l'effet (0 = celle du type) |
+| `eruptionEffect` | nom | `eruption_fire` | `effect` | `eruption` : effet de l'éruption |
+| `explosionRadius` | nombre | `0` | 0 à 200 | > 0 : les projectiles explosent |
+| `gravity` | nombre | `0` | -3000 à 3000 | gravité des projectiles |
+| `grip` | nombre | `0` | 0 à 1 | `frost_floor` : adhérence du sol gelé (1 = normale) |
+| `height` | nombre | `0` | 0 à 600 | types de boss : hauteur (0 = celle du type) |
+| `hitEffect` | nom | `""` | `effect` ou `""` | effet de particules à l'impact (`""` = celui par défaut) |
 | `homing` | nombre | `0` | 0 à 12 | les projectiles tournent vers Nova (rad/s) |
 | `homingTime` | nombre | `1.2` | 0 à 6 | … pendant ce temps (s) |
-| `stagger` | nombre | `0` | 0 à 1 | `rain`, `eruption` : impacts l'un après l'autre (s) |
+| `id` **(obligatoire)** | texte | `attack` | 1 à 40 car. | identifiant unique dans l'entité (`a-z`, `A-Z`, `0-9`, `_`, `-`) |
+| `knockback` | nombre | `170` | 0 à 3000 | recul infligé |
+| `laserLength` | nombre | `320` | 0 à 5000 | `laser`, `prism` : longueur du rayon |
+| `lead` | nombre | `0` | 0 à 1 | 0..1 : vise où Nova sera |
 | `leapTime` | nombre | `0.8` | 0,3 à 2 | `leap` : durée du vol |
-| `duration` | nombre | `0` | 0 à 60 | types de boss : durée de l'effet (0 = celle du type) |
+| `look` | liste | `""` | `look` ou `""` | apparence d'un effet durable (liste plus bas) |
+| `lungeSpeed` | nombre | `260` | 0 à 3000 | `lunge`, `charge` (et types de boss) : vitesse de l'élan |
+| `maxSummoned` | entier | `4` | 1 à 16 | `summon` : en même temps au plus |
+| `minRange` | nombre | `0` | 0 à 5000 | distance minimale pour la choisir |
+| `name` | texte | `= id` | 1 à 80 car. | nom affiché |
+| `origin` | [x, y] | — | -1000 à 1000 | point de départ des tirs `[x, y]` depuis ses pieds (x vers où il regarde) |
+| `projectile` | nom | `drone_bolt` | `projectile` | projectile (liste plus bas) |
+| `projectileRadius` | nombre | `0` | 0 à 40 | rayon de collision (0 = automatique) |
+| `projectileSpeed` | nombre | `160` | 0 à 3000 | vitesse des projectiles |
 | `pull` | nombre | `0` | 0 à 140 | `vortex`, `well`, `belt` : vitesse d'aspiration (toujours sous celle de Nova) |
 | `radius` | nombre | `0` | 0 à 600 | types de boss : rayon (0 = celui du type) |
-| `height` | nombre | `0` | 0 à 600 | types de boss : hauteur (0 = celle du type) |
-| `bounces` | entier | `0` | 0 à 6 | `prism`, `shell` : rebonds |
-| `arms` | entier | `0` | 0 à 8 | `spiral`, `orbit`, `prism` (2 = deux rayons) : bras |
-| `grip` | nombre | `0` | 0 à 1 | `frost_floor` : adhérence du sol gelé (1 = normale) |
-| `look` | liste | `""` | `look` ou `""` | apparence d'un effet durable (liste plus bas) |
+| `rainHeight` | nombre | `220` | 40 à 800 | `rain` : hauteur d'apparition au-dessus de Nova |
+| `range` | nombre | `28` | 0 à 5000 | portée à laquelle elle est choisie |
+| `recover` | nombre | `0.5` | 0 à 10 | récupération, où il est vulnérable (s) |
+| `slow` | nombre | `0` | 0 à 1 | > 0 : ralentit Nova à cette part de sa vitesse |
+| `slowDuration` | nombre | `0` | 0 à 10 | durée du ralentissement (s) |
+| `sound` | nom | `""` | `sound` ou `""` | son de l'attaque (`""` = aucun) |
+| `spread` | nombre | `0` | -360 à 360 | écart entre projectiles (degrés) |
+| `stagger` | nombre | `0` | 0 à 1 | `rain`, `eruption` : impacts l'un après l'autre (s) |
+| `summonCount` | entier | `2` | 1 à 8 | `summon` : entités par appel |
+| `summonId` | entité | `glowmite` | une entité | `summon` : entité appelée (doit exister) |
+| `sweepDegrees` | nombre | `0` | -360 à 360 | `laser` : balayage (degrés) |
+| `telegraph` | nombre | `0.5` | 0 à 10 | durée de l'avertissement (s) |
+| `telegraphAnim` | clip | `telegraph` | un clip de l'animation | clip joué pendant l'avertissement (doit exister) |
+| `telegraphSound` | nom | `sounds/enemy_telegraph.wav` | `sound` ou `""` | son de l'avertissement (`""` = aucun) |
+| `type` | liste | `melee` | `attackType` | type d'attaque (liste plus bas) |
 | `vulnerability` | nombre | `0` | 0 à 4 | `perch`, `shell` : dégâts reçus posé / étourdi (0 = 1,5) |
-| `armor` | nombre | `0` | 0 à 1 | `shell` : dégâts reçus dans sa carapace (0 = 0,35) |
-| `curse` | nombre | `0` | 0 à 1 | `hex` : part de ses sauts que garde Nova maudite (0 = 0,72) |
+| `warningEffect` | nom | `eruption_warning_fire` | `effect` | `eruption` : effet d'avertissement au sol |
+| `weight` | nombre | `1` | 0,01 à 100 | poids dans le tirage entre ses attaques |
 
 ### 3.1 Champs par type d'attaque
 
@@ -281,37 +281,37 @@ décroissant.
 
 | Champ | Type | Défaut | Valeurs | Sens |
 |---|---|---|---|---|
-| `title` | texte | `= name` | 0 à 80 car. | titre affiché |
-| `phases` | liste | `[]` | 8 au plus | ses phases (voir ci-dessous) |
-| `enrageTime` | nombre | `0` | 0 à 3600 | rage après ce temps de combat (0 = jamais) |
-| `barIcon` | liste | `portrait` | `barIcon` | icône de la barre de progression (liste plus bas) |
 | `barColor` | couleur | `""` | `#rrggbb[aa]` ou `""` | couleur de l'icône (`""` = or) |
+| `barIcon` | liste | `portrait` | `barIcon` | icône de la barre de progression (liste plus bas) |
 | `darkPhase` | entier | `0` | 0 à 8 | à partir de cette phase l'arène s'assombrit (0 = jamais) |
+| `enrageTime` | nombre | `0` | 0 à 3600 | rage après ce temps de combat (0 = jamais) |
 | `finalAttacks` | liste | `[]` | 12 au plus | dernier carré : attaques jouées avant de mourir |
 | `finalText` | texte | `""` | 0 à 200 car. | message du dernier carré |
+| `phases` | liste | `[]` | 8 au plus | ses phases (voir ci-dessous) |
+| `title` | texte | `= name` | 0 à 80 car. | titre affiché |
 
 Une phase (`boss.phases[]`) :
 
 | Champ | Type | Défaut | Valeurs | Sens |
 |---|---|---|---|---|
-| `name` | texte | `Phase` | 0 à 80 car. | nom de la phase |
-| `hpThreshold` | nombre | `1` | 0 à 1 | commence quand la part de PV restante passe sous ce seuil |
-| `attacks` | liste | `[]` | 24 au plus | identifiants de ses attaques jouées dans cette phase (doivent exister dans `attacks`) |
-| `speedMultiplier` | nombre | `1` | 0,2 à 4 | × vitesse |
-| `cooldownMultiplier` | nombre | `1` | 0,1 à 4 | × délais |
-| `enterText` | texte | `""` | 0 à 200 car. | message affiché à l'entrée |
-| `summonOnEnter` | booléen | `false` |  | appelle ses renforts en entrant |
-| `combo` | entier | `1` | 1 à 5 | attaques enchaînées sans récupération complète |
-| `telegraphMultiplier` | nombre | `1` | 0,4 à 2 | × avertissements (< 1 : plus courts) |
-| `enrageTime` | nombre | `0` | 0 à 3600 | rage après ce temps dans la phase (0 = jamais) |
 | `animation` | chemin | `""` | 0 à 160 car. | autre animation pendant la phase (une animation du jeu ; apparence seulement) |
-| `lightColor` | couleur | — | `#rrggbb[aa]` | couleur de sa lumière pendant la phase |
-| `enterSound` | nom | `""` | `sound` ou `""` | son joué à l'entrée |
-| `rebirth` | nombre | `0` | 0 à 1 | renaît de ses cendres avec cette part de PV (0 = non) |
 | `ashes` | booléen | `false` |  | cendres sur l'arène |
-| `phylactery` | entité | `""` | une entité ou `""` | entité où il cache son âme (doit exister) |
+| `attacks` | liste | `[]` | 48 au plus | identifiants de ses attaques jouées dans cette phase (doivent exister dans `attacks`) |
+| `combo` | entier | `1` | 1 à 5 | attaques enchaînées sans récupération complète |
+| `cooldownMultiplier` | nombre | `1` | 0,1 à 4 | × délais |
+| `enrageTime` | nombre | `0` | 0 à 3600 | rage après ce temps dans la phase (0 = jamais) |
+| `enterSound` | nom | `""` | `sound` ou `""` | son joué à l'entrée |
+| `enterText` | texte | `""` | 0 à 200 car. | message affiché à l'entrée |
 | `heat` | nombre | `0` | 0 à 1 | jauge de surchauffe remplie par attaque |
+| `hpThreshold` | nombre | `1` | 0 à 1 | commence quand la part de PV restante passe sous ce seuil |
+| `lightColor` | couleur | — | `#rrggbb[aa]` | couleur de sa lumière pendant la phase |
+| `name` | texte | `Phase` | 0 à 80 car. | nom de la phase |
+| `phylactery` | entité | `""` | une entité ou `""` | entité où il cache son âme (doit exister) |
+| `rebirth` | nombre | `0` | 0 à 1 | renaît de ses cendres avec cette part de PV (0 = non) |
+| `speedMultiplier` | nombre | `1` | 0,2 à 4 | × vitesse |
 | `stall` | entité | `""` | une entité ou `""` | entités (valves) du calage (doit exister) |
+| `summonOnEnter` | booléen | `false` |  | appelle ses renforts en entrant |
+| `telegraphMultiplier` | nombre | `1` | 0,4 à 2 | × avertissements (< 1 : plus courts) |
 
 ## 5. Les règles de validation
 
@@ -509,7 +509,7 @@ Le jeu et le serveur n'acceptent que ces valeurs (les libellés sont ceux de l'�
 
 ### 6.1 Projectiles (`attacks[].projectile`, clips de `animations/projectiles.json`)
 
-`acid_glob`, `aurora_shard`, `bomb`, `boss_orb`, `boss_thorn`, `charge_shot`, `drone_bolt`, `ember`, `energy_disc`, `fireball`, `frost_orb`, `grapple_hook`, `ice_shard`, `magma_glob`, `meteor`, `player_wave`, `pollen`, `rock`, `solar_bolt`, `solar_flame`, `spore`, `spore_big`, `star_shard`, `void_star`, `web`, `wisp_orb`
+`acid_glob`, `aurora_shard`, `bomb`, `bone`, `boss_orb`, `boss_thorn`, `charge_shot`, `drone_bolt`, `ember`, `energy_disc`, `feather`, `fireball`, `frost_orb`, `grapple_hook`, `ice_shard`, `magma_glob`, `meteor`, `player_wave`, `pollen`, `rock`, `root_spike`, `shockwave`, `solar_bolt`, `solar_flame`, `soul`, `spore`, `spore_big`, `star_shard`, `void_star`, `web`, `wisp_orb`
 
 ### 6.2 Textures de rayon (`attacks[].beamTexture`, `animations/beams.json`)
 

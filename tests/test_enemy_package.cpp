@@ -41,9 +41,18 @@ using namespace cosmic;
 
 namespace {
 
-/// A PNG of `w` × `h` (RGBA, or RGB), as bytes.
+uint32_t crc32Of(const std::string& d, size_t from, size_t to) {
+    uint32_t c = 0xffffffffu;
+    for (size_t i = from; i < to; ++i) {
+        c ^= static_cast<uint8_t>(d[i]);
+        for (int k = 0; k < 8; ++k) c = (c & 1) ? 0xedb88320u ^ (c >> 1) : c >> 1;
+    }
+    return c ^ 0xffffffffu;
+}
+
+/// A PNG of `w` × `h` (RGBA, or its header saying RGB: colour type 2), as bytes.
 std::string makePng(int w, int h, bool rgba = true) {
-    SDL_Surface* s = SDL_CreateSurface(w, h, rgba ? SDL_PIXELFORMAT_RGBA32 : SDL_PIXELFORMAT_RGB24);
+    SDL_Surface* s = SDL_CreateSurface(w, h, SDL_PIXELFORMAT_RGBA32);
     if (!s) return {};
     SDL_FillSurfaceRect(s, nullptr, SDL_MapSurfaceRGBA(s, 200, 80, 40, 255));
     const fs::path tmp = Paths::userDir() / "test_sheet.png";
@@ -52,7 +61,13 @@ std::string makePng(int w, int h, bool rgba = true) {
     IMG_SavePNG(s, Paths::toUtf8(tmp).c_str());
     SDL_DestroySurface(s);
     auto b = FileUtil::readBinary(tmp);
-    return b ? std::string(b->begin(), b->end()) : std::string();
+    std::string png = b ? std::string(b->begin(), b->end()) : std::string();
+    if (!rgba && png.size() > 33) {
+        png[25] = 2;
+        const uint32_t c = crc32Of(png, 12, 29);
+        for (int i = 0; i < 4; ++i) png[29 + i] = static_cast<char>((c >> (24 - 8 * i)) & 0xff);
+    }
+    return png;
 }
 
 const char* kAnimation = R"({
@@ -245,6 +260,7 @@ TEST_CASE("Enemy package: each rule refuses with its reason, and its line when i
         EnemyFiles f = good;
         f.enemy = with(good.enemy, {"movement"}, "stationary");
         f.animation = with(kAnimation, {"clips", "walk"}, nullptr);
+        f.sprite = makePng(80, 96);  // its largest clip is now death's 5 frames
         CHECK(okOr(checkEnemyPackage(refs, f)));  // a stationary entity needs no clip to move
     }
     // The animation and its sheet.
