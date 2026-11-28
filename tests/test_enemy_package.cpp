@@ -777,6 +777,36 @@ TEST_CASE("Enemy package: the panel and the windows at 1280×720 and 1920×1080 
             }
         }
         i18n::setLanguage(Language::French);
+        // The tab drawn for real (offline: nothing is sent): a native's code, then a package dropped on the
+        // window, read, checked and previewed; the blocking screen's drawing.
+        app.setWindowSize(1280, 720);
+        app.renderer().refreshOutputSize();
+        UIContext& ui = g.ui;
+        AdminEnemies tab(g, [](const std::string&, bool) {}, [](const ApiResult&) { return false; });
+        const Rect inner{60, 200, 1160, 440};
+        auto frame = [&] {
+            app.runFrames(1);
+            ui.begin(app, 1.0f / 60.0f);
+            tab.draw(inner);
+            if (tab.modal()) tab.drawModal();
+            ui.end();
+        };
+        tab.select("glowmite");
+        for (int i = 0; i < 3; ++i) frame();
+        CHECK(ui.navigable("enemies/codedef") && ui.navigable("enemies/act0"));
+        const fs::path pkg = Paths::userDir() / "dropped.cenemy";
+        CHECK(writeEnemyPackage(validFiles("dropped_mob"), pkg));
+        tab.dropFile(Paths::toUtf8(pkg));
+        for (int i = 0; i < 3; ++i) frame();
+        CHECK(tab.modal());
+        CHECK(ui.navigable("enemiesimport/ok") && ui.navigable("enemiesimport/clipnext"));
+        contentsync::Texts t;
+        t.status = "Téléchargement des ennemis… 1 / 3";
+        t.button = "Jouer hors ligne";
+        app.runFrames(1);
+        ui.begin(app, 1.0f / 60.0f);
+        CHECK(!contentsync::draw(ui, t));
+        ui.end();
     }
     app.shutdown();
 }

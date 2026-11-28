@@ -41,6 +41,8 @@ public:
     /// 2.63: that entity's history shown (« Fiche » of an enemy in ADMINISTRATION › Assets).
     void show(const std::string& id);
     void draw(const Rect& inner);
+    /// An entity selected: its code shown on the right (its history read).
+    void select(const std::string& id);
     /// A window is open (creation, import, export, a refusal): drawn by drawModal over the screen.
     bool modal() const;
     void drawModal();
@@ -108,7 +110,6 @@ private:
     void load();
     void loadHistory(const std::string& id);
     void edit(const std::string& id);
-    void select(const std::string& id);
     /// The server's row of an entity (nullptr: none, the game's own definition of a native).
     const Json* serverRow(const std::string& id) const;
     /// The entities listed: the natives, then those made online (the server's list and this game's).
