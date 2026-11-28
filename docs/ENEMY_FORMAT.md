@@ -507,7 +507,10 @@ Le jeu et le serveur n'acceptent que ces valeurs (les libellés sont ceux de l'�
 | `ash` | Cendre (CloudShot) |
 | `bone` | Os (Cage) |
 
-### 6.1 Projectiles (`attacks[].projectile`, clips de `animations/projectiles.json`)
+### 6.1 Projectiles (`attacks[].projectile`)
+
+Les clips de `animations/projectiles.json`, ceux que le jeu dessine lui-même (`feather`, `soul`, `bone`,
+`shockwave`) et les noms que donnent les entités natives (`root_spike` : la pointe d'une racine traqueuse) :
 
 `acid_glob`, `aurora_shard`, `bomb`, `bone`, `boss_orb`, `boss_thorn`, `charge_shot`, `drone_bolt`, `ember`, `energy_disc`, `feather`, `fireball`, `frost_orb`, `grapple_hook`, `ice_shard`, `magma_glob`, `meteor`, `player_wave`, `pollen`, `rock`, `root_spike`, `shockwave`, `solar_bolt`, `solar_flame`, `soul`, `spore`, `spore_big`, `star_shard`, `void_star`, `web`, `wisp_orb`
 
