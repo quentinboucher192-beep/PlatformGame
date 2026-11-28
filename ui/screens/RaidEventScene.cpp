@@ -144,7 +144,7 @@ private:
                           loaded_ = true;
                           error_.clear();
                           if (!r.fromCache) skew_ = skewOf(r.data);
-                          asterionfilm::noteEvent(g_, r.data, id_, !r.fromCache);  // 2.81: « Après Asterion » (its time, its clans)
+                          asterionfilm::noteEvent(g_, r.data, id_, !r.fromCache);  // §43: the Balancier together (its time, its clans)
                       }));
     }
 
@@ -272,16 +272,6 @@ private:
                 vx -= ui.s(8) + rcw;
                 if (ui.button("recap", {vx, band.y + ui.s(6), rcw, band.h - ui.s(12)}, recapLabel)) g_.app.pushScene(makeRaidRecap(g_, clanId(), id_));
             }
-            // 2.81: « Après Asterion » beside it, once unlocked (took part, or the world outcome official).
-            const bool after = heartDown && asterionfilm::aftermath() &&
-                               (jget<bool>(at(data_, "aftermath"), "unlocked", false) || asterionfilm::aftermathUnlocked(g_.progression));
-            float aw = after ? std::min(asterionfilm::aftermathButtonWidth(ui), band.w * 0.2f) : 0.0f;
-            // Only where it fits: the band's text keeps its room at the left (else it is in the recap and the Collection).
-            if (aw > 0.0f && vx - ui.s(8) - aw < band.x + ui.s(16) + ui.s(160)) aw = 0.0f;
-            if (aw > 0.0f) {
-                vx -= ui.s(8) + aw;
-                asterionfilm::aftermathButton(g_, "aftermath", {vx, band.y + ui.s(6), aw, band.h - ui.s(12)}, id_);
-            }
             std::string text = running ? "Le raid est en cours : les sept branches sont ouvertes, leurs gigaboss attendent au fond de chacune."
                                        : "Le raid est terminé : ses résultats validés et vos récompenses.";
             if (heartDown) text = "Asterion est tombé : le Cœur a cédé sous les coups de tous les groupes.";
@@ -293,8 +283,7 @@ private:
             else if (!running && worldEvent && !e.catchup)
                 text = "Le raid est terminé : le résultat officiel est figé dix minutes après la fin (derniers rapports).";
             fit(ui, text, {band.x + ui.s(16), band.center().y}, 15,
-                band.w - rw - ww - bw - (vw > 0.0f ? vw + ui.s(8) : 0.0f) - (rcw > 0.0f ? rcw + ui.s(8) : 0.0f) - (aw > 0.0f ? aw + ui.s(8) : 0.0f) -
-                    ui.s(56),
+                band.w - rw - ww - bw - (vw > 0.0f ? vw + ui.s(8) : 0.0f) - (rcw > 0.0f ? rcw + ui.s(8) : 0.0f) - ui.s(56),
                 kText, FontFace::Bold);
             y += ui.s(66);
         }

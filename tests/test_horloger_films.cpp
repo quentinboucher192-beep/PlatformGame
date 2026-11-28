@@ -160,7 +160,7 @@ TEST_CASE("transition films: frozen time — an element held stays as it was, th
 TEST_CASE("transition films: in the films' lists (for everyone in the Collection), played from their start or from a second") {
     FilmRig r;
     CHECK(r.ok);
-    r.g->progression.asterionAftermath = false;  // nothing unlocked: they are teasers, open to all
+    r.g->progression.asterionFallUnlocked = false;  // nothing unlocked: they are teasers, open to all
     int seen = 0;
     for (bool player : {false, true})
         for (const FilmEntry& e : filmCatalog(*r.g, player)) {

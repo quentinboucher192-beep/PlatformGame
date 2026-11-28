@@ -70,6 +70,19 @@ int RaidSimulation::groupsIn(int branch) const {
     return n;
 }
 
+int RaidSimulation::groupsPlaying(int branch) const {
+    int n = 0;
+    for (const auto& g : groups_) n += g->branch == branch && !g->wiped && !g->waiting ? 1 : 0;
+    return n;
+}
+
+std::vector<int> RaidSimulation::playing() const {
+    std::vector<int> out;
+    for (size_t i = 0; i < groups_.size(); ++i)
+        if (!groups_[i]->wiped && !groups_[i]->spectating) out.push_back(static_cast<int>(i));
+    return out;
+}
+
 int RaidSimulation::relics() const {
     // The relics of the seven branches (their secret zones' optional objectives), as raidHeart.ts RELICS.
     int n = 0;
@@ -193,7 +206,11 @@ RaidSimulation::Group& RaidSimulation::form(int branch, int zone, const std::str
 }
 
 void RaidSimulation::moveGroup(Group& g, int branch, int zone) {
-    const bool seatedHere = seated_ && &group(viewed_) == &g;
+    int idx = 0;
+    while (idx < static_cast<int>(groups_.size()) && groups_[static_cast<size_t>(idx)].get() != &g) ++idx;
+    // §42: the administrator who kept their place in this spectating group plays again with it (the view follows them).
+    const bool homeHere = home_ == idx;
+    const bool seatedHere = (seated_ && &group(viewed_) == &g) || homeHere;
     RaidRun::Test t;
     t.on = true;
     t.invincible = setup_.invincible;
@@ -212,9 +229,16 @@ void RaidSimulation::moveGroup(Group& g, int branch, int zone) {
     g.session->setAdminSeated(seatedHere);
     g.session->setBranchState(mask(branch));
     g.session->begin(zone);
+    if (homeHere) {
+        if (viewed_ != idx) group(viewed_).session->run().setQuiet(true);
+        viewed_ = idx;
+        seated_ = true;
+        home_ = -1;
+    }
     g.session->run().setQuiet(&group(viewed_) != &g);
     g.branch = branch;
     g.waiting = false;
+    g.spectating = false;
     ++g.moves;
     visited_[static_cast<size_t>(branch)] = 1;
 }
@@ -255,7 +279,9 @@ bool RaidSimulation::begin() {
 }
 
 bool RaidSimulation::join(int g) {
-    if (g < 0 || g >= static_cast<int>(groups_.size()) || group(g).wiped) return false;
+    // §42: a spectating group plays nothing (its instance no longer steps): no place to take there.
+    if (g < 0 || g >= static_cast<int>(groups_.size()) || group(g).wiped || group(g).spectating) return false;
+    home_ = -1;  // a place kept in a spectating group is left for this one
     if (seated_) group(viewed_).session->setAdminSeated(false);
     group(viewed_).session->run().setQuiet(true);
     viewed_ = g;
@@ -272,6 +298,11 @@ void RaidSimulation::watch(int g) {
     viewed_ = g;
     seated_ = false;
     group(g).session->run().setQuiet(false);
+}
+
+void RaidSimulation::leavePlace() {
+    if (seated_) watch(viewed_);
+    home_ = -1;
 }
 
 void RaidSimulation::step(const InputFrame& admin) { step(admin, {}); }
@@ -298,7 +329,7 @@ void RaidSimulation::step(const InputFrame& admin, const std::vector<Human>& hum
     for (int o : own) raw += o;
     for (size_t i = 0; i < groups_.size(); ++i) {
         Group& g = *groups_[i];
-        if (g.wiped) continue;  // its players spectate: nothing more is played there
+        if (g.wiped || g.spectating) continue;  // its players spectate (§42: a finished group too): nothing more is played there
         const int times = static_cast<int>(i) == viewed_ ? 1 : setup_.background;
         HeartShared hs;
         if (g.branch == heart_) {
@@ -427,6 +458,7 @@ void RaidSimulation::aggregate() {
         if (!gigabossDown(g.branch)) vacancies_.push_back({g.branch, zone, g.id, tick_});
     }
     // §40: a group whose branch's gigaboss fell stays there, waiting (it never leaves to help a group that is only slow).
+    // §42: its players spectate the groups still playing, until the seventh falls, a call for help or the raid's defeat.
     for (auto& gp : groups_) {
         Group& g = *gp;
         if (g.wiped || g.waiting || g.branch == heart_ || !gigabossDown(g.branch)) continue;
@@ -434,8 +466,22 @@ void RaidSimulation::aggregate() {
         g.waitingSince = tick_;
         const Branch& br = *branches_[static_cast<size_t>(g.branch)];
         if (heart_ >= 0 && gigabossesDown() >= heart_) continue;  // the seventh: everyone goes to the heart at once
-        event("EN ATTENTE · " + g.name + " reste dans la branche " + partName(br) + " (" + br.gigaboss + " tombé) : il n'en part que pour remplacer un groupe éliminé",
+        event("SPECTATEURS · " + g.name + " a fini la branche " + partName(br) + " (" + br.gigaboss +
+                  " tombé) : ses joueurs regardent les autres groupes jusqu'à la chute des sept, un appel à l'aide ou la fin du raid",
               WorldEvent::Kind::Group);
+    }
+    // §42: kSpectateAfter after the fall (seen by its players), the group's instance stops: they watch the others. The
+    // administrator who played in it keeps their place there (home_) and watches another group meanwhile.
+    for (size_t i = 0; i < groups_.size(); ++i) {
+        Group& g = *groups_[i];
+        if (!g.waiting || g.spectating || g.wiped || tick_ < g.waitingSince + kSpectateAfter) continue;
+        if (heart_ >= 0 && gigabossesDown() >= heart_) continue;  // the seventh: the heart opens below
+        g.spectating = true;
+        if (seated_ && viewed_ == static_cast<int>(i)) {
+            home_ = static_cast<int>(i);
+            seated_ = false;
+            g.session->setAdminSeated(false);
+        }
     }
     // §41 (titan 16): the raid is lost at once when every group is wiped (nobody left to replace them), or when its time
     // is over with the heart standing (some Gigaboss still up, or the heart itself).
@@ -501,6 +547,11 @@ void RaidSimulation::dispatch() {
             it = vacancies_.erase(it);
             continue;
         }
+        // §41: never where a group still plays (one group per branch).
+        if (groupsPlaying(it->branch) > 0) {
+            ++it;
+            continue;
+        }
         Group* w = longestWaiting();
         if (!w) return;  // nobody waits yet: the place stays to take
         const Branch& br = *branches_[static_cast<size_t>(it->branch)];
@@ -508,8 +559,10 @@ void RaidSimulation::dispatch() {
         std::string wiped = "?";
         for (const auto& g : groups_)
             if (g->id == it->group) wiped = g->name;
-        event("REMPLACEMENT · " + w->name + " quitte sa branche pour remplacer " + wiped + ", éliminé dans " + (z ? z->name : std::string("?")) + " (" +
-                  partName(br) + ") : il reprend cette zone",
+        // §42: the call for help of a wiped group, answered by the finished group that has waited the longest (spectating or
+        // not yet): its players stop watching and take the zone back.
+        event("APPEL À L'AIDE · " + wiped + ", éliminé dans " + (z ? z->name : std::string("?")) + " (" + partName(br) + ") : " + w->name +
+                  ", qui a fini sa branche, quitte le mode spectateur et le remplace dans cette zone",
               WorldEvent::Kind::World);
         moveGroup(*w, it->branch, it->zone);
         w->relieves = it->group;
@@ -522,7 +575,7 @@ uint64_t RaidSimulation::hash() const {
     uint64_t h = 1469598103934665603ULL;
     for (const auto& g : groups_) {
         h = mix(h, g->session->hash());
-        h = mix(h, (static_cast<uint64_t>(g->branch) << 8) | (g->wiped ? 1u : 0u) | (g->waiting ? 2u : 0u));
+        h = mix(h, (static_cast<uint64_t>(g->branch) << 8) | (g->wiped ? 1u : 0u) | (g->waiting ? 2u : 0u) | (g->spectating ? 4u : 0u));
     }
     for (uint32_t d : done_) h = mix(h, d);
     h = mix(h, static_cast<uint64_t>(heartTaken_));

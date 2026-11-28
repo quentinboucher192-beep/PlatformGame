@@ -77,6 +77,7 @@ struct AdminRaidsLayout {
     std::vector<std::string> plateLabels;
     std::vector<float> plateFonts;
     float sideTabsBottom = 0.0f;
+    float labelW = 0.0f;  // §44: the room of the form's labels (« Joueurs par clan (1 à 100) » measured into it)
 };
 
 class AdminRaids {

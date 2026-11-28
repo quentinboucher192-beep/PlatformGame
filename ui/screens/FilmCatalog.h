@@ -19,7 +19,7 @@ class GameServices;
 class UIContext;
 
 struct FilmEntry {
-    std::string id;      // « story:<boss> », « asterion_film », « asterion_victoire », « asterion_apres », « trailer », « tutorial »
+    std::string id;      // « story:<boss> », « asterion_film », « asterion_victoire », « asterion_balancier », « asterion_tour », « trailer », « tutorial »
     std::string title;   // French (translated when drawn)
     std::string kind;    // « Histoire de giga-boss », « Film d'Asterion », « Bande-annonce », « Didacticiel »
     std::string where;   // where the players see it

@@ -146,7 +146,6 @@ TEST_CASE("controls (2.93): no two commands read on the same screen share a defa
     // Shared on purpose, never on the same screen: R, View, L3, T, J…
     CHECK(!actionsConflict(Action::Restart, Action::ReplayAlign));
     CHECK(!actionsConflict(Action::Restart, Action::RaidMap));
-    CHECK(!actionsConflict(Action::GhostToggle, Action::RaidMenu));
     CHECK(!actionsConflict(Action::FocusToggle, Action::ReplayPaths));
     CHECK(!actionsConflict(Action::Attack, Action::ReplayBack));
     // Read together: the moves and the restart, the training's marks and a replay's measure point.

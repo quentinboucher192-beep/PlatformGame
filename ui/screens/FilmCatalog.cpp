@@ -71,7 +71,7 @@ std::vector<FilmEntry> filmCatalog(GameServices& g, bool forPlayer) {
         e.id = "asterion_film";
         e.title = "ASTERION — " + f->title;
         e.kind = kKindAsterion;
-        e.where = "La première fois que le titan apparaît (CLANS › RAIDS, fiche d'un événement) · « Revoir la cinématique » sur la carte des raids";
+        e.where = "La première fois que le titan apparaît (CLANS › RAIDS, fiche d'un événement), puis à la première entrée dans l'arène de chaque événement · « Revoir la cinématique » sur la carte des raids";
         e.seconds = story::duration(*f);
         e.thumb = "ui/films/asterion_film.png";
         e.unlocked = !forPlayer || g.progression.asterionFilmSeen;
@@ -86,27 +86,18 @@ std::vector<FilmEntry> filmCatalog(GameServices& g, bool forPlayer) {
         e.where = "À la chute validée du Cœur, pour toute l'instance · « Revoir la victoire » sur la fiche de l'événement";
         e.seconds = story::duration(*f);
         e.thumb = "ui/films/asterion_victoire.png";
-        e.unlocked = !forPlayer || asterionfilm::aftermathUnlocked(g.progression);
+        e.unlocked = !forPlayer || asterionfilm::fallUnlocked(g.progression);
         e.lock = "Se débloque quand Asterion tombe : pour ceux qui étaient là, puis pour tous quand le résultat est officiel.";
         out.push_back(std::move(e));
     }
-    if (auto f = asterionfilm::aftermath()) {
-        FilmEntry e;
-        e.id = "asterion_apres";
-        e.title = f->title;
-        e.kind = kKindAsterion;
-        e.where = "Après le film de la victoire, en même temps pour les clans de la chute · fiche de l'événement, fiche récapitulative du raid, Collection › Galerie › Films";
-        e.seconds = story::duration(*f);
-        e.thumb = "ui/films/asterion_apres.png";
-        e.unlocked = !forPlayer || asterionfilm::aftermathUnlocked(g.progression);
-        e.lock = "Se débloque quand Asterion tombe : pour ceux qui étaient là, puis pour tous quand le résultat est officiel.";
-        out.push_back(std::move(e));
-    }
-    // 2.82: the transition films after Asterion, teasers of raid 2: open to everyone in the Collection.
+    // 2.82: the transition films after Asterion, teasers of raid 2: open to everyone in the Collection. §43: the Balancier
+    // is watched together after the fall (the clans' names at its end), « Encore un tour » at a defeat.
     for (const auto& [id, film, where, thumb] :
          {std::tuple{"asterion_balancier", asterionfilm::balancier(),
-                     "Collection › Galerie › Films, pour tous : une avant-première du raid 2 (après la chute d'Asterion)", "ui/films/asterion_balancier.png"},
-          std::tuple{"asterion_tour", asterionfilm::tour(), "Collection › Galerie › Films, pour tous : une avant-première du raid 2 (si Asterion survit)",
+                     "Après la chute d'Asterion, avec les clans de la chute (leurs noms à la fin) · Collection › Galerie › Films, pour tous : une avant-première du raid 2",
+                     "ui/films/asterion_balancier.png"},
+          std::tuple{"asterion_tour", asterionfilm::tour(),
+                     "À la fin d'un événement perdu (Asterion debout), pour ses joueurs · Collection › Galerie › Films, pour tous : une avant-première du raid 2",
                      "ui/films/asterion_tour.png"}}) {
         if (!film) continue;
         FilmEntry e;
@@ -151,7 +142,6 @@ std::unique_ptr<Scene> makeFilmScene(GameServices& g, const FilmEntry& e) {
     if (e.id.rfind("story:", 0) == 0) return makeBossStory(g, e.id.substr(6));  // never marked « seen »: nothing changes
     if (e.id == "asterion_film") return asterionfilm::make(g, false);           // a replay: « vu » is not written
     if (e.id == "asterion_victoire") return asterionfilm::makeVictory(g, false);
-    if (e.id == "asterion_apres") return asterionfilm::makeAftermathPreview(g);  // the generic text: no server data here
     if (e.id == "asterion_balancier") return asterionfilm::makeTeaser(g, asterionfilm::Teaser::Balancier);  // 2.82
     if (e.id == "asterion_tour") return asterionfilm::makeTeaser(g, asterionfilm::Teaser::Tour);
     if (e.id == "trailer") return makeTrailer(g, false);

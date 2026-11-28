@@ -1175,7 +1175,7 @@ void OnlineService::noteNotifications(const Json& data) {
     std::string seen = first ? std::string("0") : friendNotices_[key].get<std::string>();
     std::string newest = seen;
     std::vector<std::string> fresh;
-    // 2.81: « Après Asterion » with the clans of the fall (unread, each once per session, even at a first reading:
+    // 2.81, §43: « Le Balancier » with the clans of the fall (unread, each once per session, even at a first reading:
     // the film may still be playing).
     if (auto it = data.find("notifications"); it != data.end() && it->is_array())
         for (const auto& n : *it) {

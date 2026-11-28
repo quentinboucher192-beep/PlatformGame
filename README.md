@@ -183,7 +183,7 @@ salon : le niveau, l'équipe, un périphérique par joueur et les règles.</sub>
 
 ## Clans
 
-Un clan par joueur, jusqu'à **50 membres** : un nom, un **tag** (affiché **[AUBE]** à côté du pseudo),
+Un clan par joueur, jusqu'à **100 membres** : un nom, un **tag** (affiché **[AUBE]** à côté du pseudo),
 une devise, un **emblème**, un chef et des officiers, une adhésion sur invitation, sur candidature ou
 ouverte, et sa propre **discussion**. Le **classement des clans** additionne les meilleurs résultats
 vérifiés par le serveur sur les niveaux EXTRÊME officiels.
@@ -282,14 +282,14 @@ droite, ses charges ralentissent. Sa chute validée lance le film **« La chute 
 accorde, une seule fois, le badge « Cœur d'Asterion », l'effet de victoire « Supernova d'Asterion », le cadre de profil
 des 10 meilleures contributions et le titre de clan « Briseurs d'étoile ». Détails : [docs/RAIDS.md §16](docs/RAIDS.md#17-phase-6-274--le-cœur-dasterion).
 
-**Après Asterion** : juste après le film de la victoire, un second mini-film (81 s) raconte ce que la chute change dans le
-monde — les mondes qu'il avait dévorés se rallument, le ciel de nos planètes s'éclaircit, les peuples partis reviennent,
-le Phénix s'endort enfin, l'étoile morte du centre frémit — et **écrit le nom des clans présents à la chute**, le vôtre en
-évidence. Tout le monde le voit **au même moment**, à l'heure fixée par le serveur : l'instance du Cœur, et les membres en
-ligne de ces clans (une notification « Asterion est tombé — regarder le film avec votre clan » ; jamais lancé par-dessus un
-niveau). Arrivé en retard, on le prend en cours ou « Depuis le début ». Il se revoit depuis la fiche de l'événement, la fiche
-récapitulative du raid et Collection › Galerie › Films, une fois débloqué (pour ceux qui ont pris part, puis pour tous quand « Asterion est tombé »
-est officiel). Détails : [docs/RAIDS.md §31](docs/RAIDS.md#31--après-asterion---le-film-du-monde-daprès-regardé-ensemble-281).
+**Après la chute : « Le Balancier »** : juste après le film de la victoire, l'avant-première du raid 2 se regarde
+**ensemble**, au même moment pour tous, à l'heure fixée par le serveur : l'instance du Cœur, et les membres en ligne des
+clans présents à la chute (une notification « Asterion est tombé — regarder le film avec votre clan » ; jamais lancé
+par-dessus un niveau). Sa dernière carte, « ILS ÉTAIENT LÀ », **écrit le nom des clans présents à la chute**, le vôtre en
+évidence. Arrivé en retard, on le prend en cours ou « Depuis le début ». Un événement perdu (Asterion debout) finit sur
+**« Encore un tour »**. Puis un court écran dit l'issue du raid, propose ses résultats et ramène **tout seul à l'accueil**
+(compte à rebours, « Continuer »). Le film « Après Asterion » n'existe plus (un seul film de victoire). Détails :
+[docs/RAIDS.md §43](docs/RAIDS.md#43-les-films-de-la-fin-du-raid-et-le-retour-à-laccueil-titan-17).
 
 ### Récompenses et événements mondiaux
 
@@ -341,9 +341,11 @@ Le HUD des raids a sa **propre disposition** (Paramètres › HUD › onglet « 
 leur couleur, légende), panneau du groupe, objectifs, alertes, barre du gigaboss, contributions et un
 **chronomètre** (le temps de l'instance et celui de la zone, le même pour tout le groupe). La touche **M**
 (Vue / Retour à la manette) agrandit la **carte** sur presque tout l'écran, sans jamais mettre le jeu en pause.
-La touche **Tab** (L3 à la manette) ouvre et ferme le **menu du raid** (ce qu'il reste à faire, zones terminées et leurs
-tableaux, journal des notifications, groupe, titan) ; ce qui arrive en jeu n'est qu'une **notification courte** qui ne
-prend jamais les touches.
+Le **menu du raid** (ce qu'il reste à faire, zones terminées et leurs tableaux, journal des notifications, groupe, titan)
+s'ouvre depuis la **pause** (« Menu du raid » ; plus de touche à lui : Tab et L3 n'ouvrent rien) ; ce qui arrive en jeu
+n'est qu'une **notification courte** qui ne prend jamais les touches. Un groupe qui bat son Gigaboss avant les autres
+**regarde les autres groupes** (joueur et groupe précédent / suivant) jusqu'à la chute des sept, un appel à l'aide (un
+groupe éliminé : il le remplace) ou la fin du raid ([docs/RAIDS.md §42](docs/RAIDS.md#42-groupe-fini-avant-les-autres--spectateur-jusquà-la-chute-des-sept-un-appel-à-laide-ou-la-fin-titan-17)).
 Les flèches vers les ennemis hors de l'écran fonctionnent comme dans les niveaux. Les administrateurs testent
 une zone avec des **joueurs simulés** visibles (« Joueur simulé 2 »…) qui **jouent la zone eux-mêmes**, même quand
 l'administrateur est AFK : ils lisent ce qu'il reste à faire, se répartissent générateurs, plaques et combats, trouvent
@@ -412,7 +414,6 @@ local, avec des comptes de démonstration (aucun record n'y est encore vérifié
 | Interagir | E / Entrée | Y / Triangle |
 | Pause | Échap / P | Menu / Options |
 | Carte du raid (agrandir / fermer) | M | Vue / Partage (− sur Switch) |
-| Menu du raid (ouvrir / fermer ; Échap ou B le ferment aussi) | Tab | L3 (clic du stick gauche) |
 
 **Touches des pouvoirs (2.24)** : chaque emplacement de pouvoir du HUD a sa touche, que le
 joueur choisit (*Paramètres → Clavier / souris* et *Manette*, « Pouvoir 1 » à « Pouvoir 8 ») ;

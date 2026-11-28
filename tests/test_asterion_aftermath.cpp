@@ -1,9 +1,9 @@
-// 2.81: « Après Asterion » (data/raids/asterion_apres.json, its scenes written by
-// tools/assetgen/environment/story_asterion_apres.py, game/raid/Aftermath, ui/screens/AsterionFilm): what the fall
-// changes in the world, watched together at the server's time — the same server time gives the same image, a late
-// joiner starts mid-film (« Depuis le début » offered), the clans of the fall named from the server (the viewer's
-// highlighted, the generic text without data); the administrators' test of the Heart plays the victory film then this
-// one; ADMINISTRATION › Films lists every film found and plays each (nothing overlaps, in both languages); the
+// 2.81, §43 (docs/RAIDS.md): the film watched together after Asterion's fall (game/raid/Aftermath, ui/screens/AsterionFilm)
+// — « Le Balancier » since « Après Asterion » was removed (one victory film only), its end card naming the clans of the
+// fall: watched at the server's time — the same server time gives the same image, a late joiner starts mid-film
+// (« Depuis le début » offered), the clans named from the server (the viewer's highlighted, the generic text without
+// data); the administrators' test of the Heart plays the victory film then this one, then what follows (§43: the end
+// screen); ADMINISTRATION › Films lists every film found and plays each (nothing overlaps, in both languages); the
 // tutorial replayed by an administrator grants nothing and resets nothing.
 
 #include <SDL3/SDL.h>
@@ -128,64 +128,44 @@ struct Rig {
 
 }  // namespace
 
-TEST_CASE("après asterion: eight shots, 60 to 90 s, real files, one shot naming the clans, French and English") {
-    std::string err;
-    auto f = story::loadAsterionAftermath(&err);
-    CHECK(f.has_value());
-    if (!f) {
-        std::printf("  %s\n", err.c_str());
-        return;
+TEST_CASE("§43: the film watched together is the Balancier and its end card naming the clans; « Après Asterion » is gone") {
+    // « Après Asterion » removed: its files are not installed any more.
+    CHECK(!std::filesystem::exists(Paths::dataDir() / "raids" / "asterion_apres.json"));
+    CHECK(!std::filesystem::exists(Paths::dataDir() / "raids" / "asterion_apres_scenes.json"));
+    CHECK(!std::filesystem::exists(Paths::assetsDir() / "ui" / "films" / "asterion_apres.png"));
+    const auto b = asterionfilm::balancier();
+    const auto f = asterionfilm::partyFilm();
+    CHECK(b != nullptr);
+    CHECK(f != nullptr);
+    if (!b || !f) return;
+    // The Balancier as the Collection plays it, then one card: its last scene, the clans' names over it.
+    CHECK(f->shots.size() == b->shots.size() + 1);
+    CHECK(f->title == b->title && f->music == b->music);
+    for (size_t i = 0; i < b->shots.size(); ++i) CHECK(f->shots[i].scene == b->shots[i].scene);
+    int rosters = 0;
+    for (const StoryShot& shot : b->shots) rosters += shot.roster ? 1 : 0;
+    CHECK(rosters == 0);  // the Collection's Balancier names nobody
+    const StoryShot& card = f->shots.back();
+    CHECK(card.scene == b->shots.back().scene);
+    CHECK(card.stage.has_value());
+    CHECK(card.roster.has_value());
+    CHECK(card.duration >= 10.0f);
+    if (card.roster) CHECK(card.roster->to > card.roster->t && card.roster->to <= card.duration + 1e-3f);
+    CHECK(card.titles.size() == 1);
+    i18n::setLanguage(Language::English);
+    CHECK(i18n::tr(card.text) != card.text);
+    for (const StoryTitle& t : card.titles) CHECK(i18n::dictionary(Language::English).exact(t.text) != nullptr);
+    if (card.roster) CHECK(i18n::tr(card.roster->generic) != card.roster->generic);  // « les clans de la galaxie »
+    i18n::setLanguage(Language::French);
+    // The server's delay (FILM_DELAY_MS, kDelayMs) still covers the victory film and a margin.
+    const auto v = asterionfilm::victory();
+    CHECK(v != nullptr);
+    if (v) {
+        const float victory = story::duration(*v);
+        std::printf("  film de la victoire : %.1f s, délai du serveur : %.0f s\n", victory, aftermath::kDelayMs / 1000.0);
+        CHECK(victory + 5.0f <= static_cast<float>(aftermath::kDelayMs) / 1000.0f);
+        CHECK(victory + 15.0f >= static_cast<float>(aftermath::kDelayMs) / 1000.0f);
     }
-    CHECK(f->isFilm());
-    CHECK(f->shots.size() == 8);
-    const float total = story::duration(*f);
-    CHECK(total >= 60.0f && total <= 90.0f);
-    CHECK(!f->music.empty() && FileUtil::exists(Paths::assetsDir() / f->music));
-    int rosters = 0, captions = 0;
-    for (const StoryShot& shot : f->shots) {
-        CHECK(shot.stage.has_value());
-        if (!shot.stage) continue;
-        const StoryStage& st = *shot.stage;
-        CHECK(st.length > 0.0f && st.lastTime() <= st.length + 1e-3f);
-        const auto [c0, z0] = st.cameraAt(0.0f);
-        const auto [c1, z1] = st.cameraAt(st.length);
-        CHECK(c0.x != c1.x || c0.y != c1.y || z0 != z1);  // the camera moves in every shot
-        CHECK(!st.sounds.empty());
-        for (const StorySfx& fx : st.sounds) CHECK(FileUtil::exists(Paths::assetsDir() / fx.sound));
-        for (const StoryElement& e : st.elements) {
-            if (e.kind == StoryElementKind::Layer) CHECK(FileUtil::exists(Paths::assetsDir() / e.source));
-            if (e.kind != StoryElementKind::Sprite) continue;
-            auto j = FileUtil::loadJson(Paths::assetsDir() / e.source);
-            CHECK(j.has_value());
-            if (!j) continue;
-            auto set = AnimationSet::fromJson(*j, e.source);
-            CHECK(FileUtil::exists(Paths::assetsDir() / set->texturePath));
-            for (const StoryKey& k : e.keys)
-                if (!k.clip.empty() && !set->clip(k.clip)) {
-                    CHECK(set->clip(k.clip) != nullptr);
-                    std::printf("  %s: no clip %s\n", e.source.c_str(), k.clip.c_str());
-                }
-        }
-        i18n::setLanguage(Language::English);
-        if (!shot.text.empty()) {
-            ++captions;
-            CHECK(i18n::tr(shot.text) != shot.text);
-        }
-        for (const StoryTitle& t : shot.titles) {
-            CHECK(t.to > t.t && t.to <= shot.duration + 1e-3f);
-            CHECK(i18n::dictionary(Language::English).exact(t.text) != nullptr);
-            if (!t.subtitle.empty()) CHECK(i18n::tr(t.subtitle) != t.subtitle);
-        }
-        if (shot.roster) {
-            ++rosters;
-            CHECK(shot.roster->to > shot.roster->t && shot.roster->to <= shot.duration + 1e-3f);
-            CHECK(i18n::tr(shot.roster->generic) != shot.roster->generic);  // « les clans de la galaxie »
-        }
-        i18n::setLanguage(Language::French);
-    }
-    CHECK(rosters == 1);
-    CHECK(captions >= 6);
-    CHECK(i18n::dictionary(Language::English).exact(f->title) != nullptr);
 }
 
 TEST_CASE("après asterion: the server's time and clans read, the same server time gives the same image, a late joiner starts mid-film") {
@@ -220,7 +200,7 @@ TEST_CASE("après asterion: the server's time and clans read, the same server ti
         const int64_t server = local + (k == 0 ? 0 : 300'000);  // the server's clock as each one sees it
         asterionfilm::resetParties();
         asterionfilm::noteEvent(*r.g, sheet(server, server - 30'000, clans, "c1"), "ev1");
-        auto s = asterionfilm::makeAftermath(*r.g, "ev1", true);
+        auto s = asterionfilm::makeParty(*r.g, "ev1", true);
         CHECK(s != nullptr);
         if (!s) return;
         Scene* scene = s.get();
@@ -244,7 +224,7 @@ TEST_CASE("après asterion: the server's time and clans read, the same server ti
     // Before its time: a countdown (negative), then its first image at the server's time.
     asterionfilm::resetParties();
     asterionfilm::noteEvent(*r.g, sheet(local, local + 3'000, clans, ""), "ev2");
-    auto s = asterionfilm::makeAftermath(*r.g, "ev2", true);
+    auto s = asterionfilm::makeParty(*r.g, "ev2", true);
     Scene* scene = s.get();
     r.app.pushScene(std::move(s));
     r.app.runFrames(2);
@@ -256,15 +236,15 @@ TEST_CASE("après asterion: the server's time and clans read, the same server ti
     // Over: never pushed by itself, but watched again from its start.
     asterionfilm::resetParties();
     asterionfilm::noteEvent(*r.g, sheet(local, local - 600'000, clans, "c1"), "ev3");
-    auto late = asterionfilm::makeAftermath(*r.g, "ev3", true);
+    auto late = asterionfilm::makeParty(*r.g, "ev3", true);
     CHECK(late && !filmSynced(late.get()));
-    CHECK(r.g->progression.asterionAftermath);  // took part: unlocked for later
+    CHECK(r.g->progression.asterionFallUnlocked);  // took part: the victory film unlocked for later
 }
 
 TEST_CASE("après asterion: the clans' names from the server, the viewer's highlighted; without data, the generic text") {
     Rig r;
     CHECK(r.ok);
-    auto f = asterionfilm::aftermath();
+    auto f = asterionfilm::partyFilm();
     CHECK(f != nullptr);
     if (!f) return;
     const StoryRoster* ro = nullptr;
@@ -317,26 +297,36 @@ TEST_CASE("après asterion: the clans' names from the server, the viewer's highl
         }
     }
     i18n::setLanguage(Language::French);
-    // Played without data: its roster shot shows the generic text (an administrator's preview, a test).
-    auto preview = asterionfilm::makeAftermathPreview(*r.g);
+    // Played without data: its roster shot shows the generic text (a test, offline).
+    auto preview = asterionfilm::makeParty(*r.g, "", false);
     CHECK(preview != nullptr && !filmSynced(preview.get()));
 }
 
-TEST_CASE("après asterion: the administrators' test of the Heart plays the victory film, then this one with the generic text") {
+TEST_CASE("§43: the administrators' test of the Heart plays the victory film, then the Balancier with the generic card, then what follows") {
     Rig r;
     CHECK(r.ok);
-    asterionfilm::playFall(*r.g, "", false);  // a test: no event, nothing asked of the server
+    int after = 0;
+    asterionfilm::playFall(*r.g, "", false, [&after] { ++after; });  // a test: no event, nothing asked of the server
     r.app.runFrames(10);
     CHECK(storyOf(r.app.topScene()) == asterionfilm::victory().get());
     pressKey(r.app, SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);  // the victory film left (or played to its end)
     r.app.runFrames(10);
-    CHECK(storyOf(r.app.topScene()) == asterionfilm::aftermath().get());
+    CHECK(storyOf(r.app.topScene()) == asterionfilm::partyFilm().get());
     CHECK(!filmSynced(r.app.topScene()));
     CHECK(filmTime(r.app.topScene()) < 3.0f);  // from its start
+    CHECK(after == 0);
     r.app.runFrames(10);
-    pressKey(r.app, SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+    pressKey(r.app, SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);  // skipped: what follows comes all the same
     r.app.runFrames(20);
     CHECK(r.app.sceneCount() == 1);
+    CHECK(after == 1);
+    // A defeat: « Encore un tour », then what follows.
+    asterionfilm::playDefeat(*r.g, false, [&after] { ++after; });
+    r.app.runFrames(10);
+    CHECK(storyOf(r.app.topScene()) == asterionfilm::tour().get());
+    pressKey(r.app, SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+    r.app.runFrames(20);
+    CHECK(after == 2);
 }
 
 TEST_CASE("films list: every film of the game found and played; nothing overlaps at 1280x720 and 1920x1080, in French and English") {
@@ -347,9 +337,10 @@ TEST_CASE("films list: every film of the game found and played; nothing overlaps
     for (const FilmEntry& e : all) ids.insert(e.id);
     CHECK(!r.g->stories.all().empty());
     for (const auto& [boss, s] : r.g->stories.all()) CHECK(ids.count("story:" + boss) == 1);  // every gigaboss story
-    for (const char* id : {"asterion_film", "asterion_victoire", "asterion_apres", "asterion_balancier", "asterion_tour", "trailer", "tutorial"})
+    for (const char* id : {"asterion_film", "asterion_victoire", "asterion_balancier", "asterion_tour", "trailer", "tutorial"})
         CHECK(ids.count(id) == 1);
-    CHECK(all.size() == r.g->stories.all().size() + 7);  // 2.82: the two transition films
+    CHECK(ids.count("asterion_apres") == 0);  // §43: removed
+    CHECK(all.size() == r.g->stories.all().size() + 6);  // 2.82: the two transition films
     for (const FilmEntry& e : all) {
         CHECK(!e.title.empty() && !e.kind.empty() && !e.where.empty());
         CHECK(e.tutorial || e.seconds > 4.0f);
@@ -368,7 +359,7 @@ TEST_CASE("films list: every film of the game found and played; nothing overlaps
     CHECK(list.shown().size() == 1);
     list.search.clear();
     list.filter = 2;
-    CHECK(list.shown().size() == 5);  // 2.82: with « Le Balancier » and « Encore un tour »
+    CHECK(list.shown().size() == 4);  // 2.82: with « Le Balancier » and « Encore un tour »; §43: without « Après Asterion »
     list.filter = 0;
     // Each row measured: inside, nothing overlapping, every text in its place.
     for (Vec2 size : {Vec2{1280, 720}, Vec2{1920, 1080}}) {
@@ -411,15 +402,15 @@ TEST_CASE("films list: every film of the game found and played; nothing overlaps
     r.app.setWindowSize(960, 540);
     r.app.renderer().refreshOutputSize();
     // The player's list (Collection › Galerie › Films): Asterion's films and the trailer, each with its lock.
-    r.g->progression.asterionAftermath = false;
+    r.g->progression.asterionFallUnlocked = false;
     for (const FilmEntry& e : filmCatalog(*r.g, true)) {
         CHECK(e.id.rfind("story:", 0) != 0 && e.id != "tutorial");
-        if (e.id == "asterion_apres" || e.id == "asterion_victoire") CHECK(!e.unlocked);
+        if (e.id == "asterion_victoire") CHECK(!e.unlocked);
         if (e.id == "trailer") CHECK(e.unlocked);
     }
-    r.g->progression.asterionAftermath = true;
+    r.g->progression.asterionFallUnlocked = true;
     for (const FilmEntry& e : filmCatalog(*r.g, true))
-        if (e.id == "asterion_apres") CHECK(e.unlocked);
+        if (e.id == "asterion_victoire") CHECK(e.unlocked);
 }
 
 TEST_CASE("films list: the tutorial replayed by an administrator grants nothing and resets nothing") {

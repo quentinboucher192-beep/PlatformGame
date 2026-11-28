@@ -89,7 +89,7 @@ describe("clans: creation, discussion, validation", () => {
         const nova = await registerPlayer("Nova");
         expect((await api("POST", `${V}/clans`, { body: { name: "Sans compte", tag: "SANS", emblem: EMBLEM, join_policy: "open" } })).status).toBe(401);
         const { clan, conversation_id } = await createClan(nova);
-        expect(clan).toMatchObject({ name: "Les Gardiens de l'Aube", tag: "AUBE", members: 1, max_members: 50, join_policy: "open", role: "leader" });
+        expect(clan).toMatchObject({ name: "Les Gardiens de l'Aube", tag: "AUBE", members: 1, max_members: 100, join_policy: "open", role: "leader" });
         expect((clan as any).emblem).toEqual({ shape: "star", primary: "#ffd27a", secondary: "#a66bff" });
 
         const again = await api("POST", `${V}/clans`, { token: nova.token, body: { name: "Un autre clan", tag: "AUTRE", emblem: EMBLEM, join_policy: "open" } });
@@ -339,20 +339,20 @@ describe("clans: the rights of each role", () => {
 });
 
 describe("clans: two actions at the same time", () => {
-    it("the 51st member is refused atomically", async () => {
+    it("the 101st member is refused atomically (§44: 100 members at most)", async () => {
         const chief = await registerPlayer("Chef");
         const { clan } = await createClan(chief);
-        await fill(clan.id, 48);
-        expect(await count(clan.id)).toBe(49);
+        await fill(clan.id, 98);
+        expect(await count(clan.id)).toBe(99);
         const [a, b] = await Promise.all([registerPlayer("Premier"), registerPlayer("Second")]);
         const results = await Promise.all([join(clan.id, a!), join(clan.id, b!)]);
         expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
         expect(results.find((r) => r.status === 409)!.body.error.code).toBe("CLAN_FULL");
-        expect(await count(clan.id)).toBe(50);
+        expect(await count(clan.id)).toBe(100);
         // The refused one is not in the discussion either.
         const loser = results[0]!.status === 409 ? a! : b!;
         expect(await env.DB.prepare("SELECT COUNT(*) AS n FROM conversation_members WHERE player_id = ?1").bind(loser.id).first<{ n: number }>()).toEqual({ n: 0 });
-        expect((await page(clan.id)).body.data.clan.members).toBe(50);
+        expect((await page(clan.id)).body.data.clan.members).toBe(100);
 
         // Full: an application cannot be accepted, an invitation not sent, an invited player cannot join.
         const c = await registerPlayer("Candidat");
@@ -363,19 +363,19 @@ describe("clans: two actions at the same time", () => {
         expect((await invite(clan.id, chief, await registerPlayer("Invite"))).body.error.code).toBe("CLAN_FULL");
         await env.DB.prepare("UPDATE clan_requests SET kind = 'invite' WHERE player_id = ?1").bind(c.id).run();
         expect((await join(clan.id, c)).body.error.code).toBe("CLAN_FULL");
-        expect(await count(clan.id)).toBe(50);
+        expect(await count(clan.id)).toBe(100);
     });
 
     it("two officers accepting the last place for two applicants: one gets it", async () => {
         const { id, chief, off } = await team(1, 0);
         expect((await api("PATCH", `${V}/clans/${id}`, { token: chief.token, body: { join_policy: "request" } })).status).toBe(200);
-        await fill(id, 47);
+        await fill(id, 97); // §44: 99 members, one place left
         const [x, y] = await Promise.all([registerPlayer("Postulant1"), registerPlayer("Postulant2")]);
         expect((await join(id, x!)).status).toBe(201);
         expect((await join(id, y!)).status).toBe(201);
         const results = await Promise.all([answer(id, chief, x!, true), answer(id, off[0]!, y!, true)]);
         expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
-        expect(await count(id)).toBe(50);
+        expect(await count(id)).toBe(100);
     });
 
     it("one applicant accepted by two clans at once joins only one", async () => {

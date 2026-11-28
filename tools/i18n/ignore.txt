@@ -391,3 +391,22 @@ windows
 gain
 observe
 −0,000 s
+= id
+= name
+W
+assets
+attacks
+attacks[{0}].id
+cenemy
+count
+death
+deathSpawn.id
+enemy
+hurt
+idle
+import
+json;png
+min
+move|walk|run
+stationary
+walk

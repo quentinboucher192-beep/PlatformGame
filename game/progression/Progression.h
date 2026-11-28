@@ -3,6 +3,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <vector>
 
 #include "engine/core/Json.h"
 
@@ -57,10 +58,16 @@ public:
     /// nothing skips) is not due any more. Written only at its end; never lost by a copy or a
     /// migration (ProgressMerge: either side's).
     bool asterionFilmSeen = false;
-    /// 2.81: « Après Asterion » unlocked (ui/screens/AsterionFilm): the server said so once (a player who took part in
-    /// an event whose Heart fell, or anyone once the world outcome « Asterion est tombé » is official). Kept for
-    /// watching it again offline; never lost by a copy or a migration (ProgressMerge: either side's).
-    bool asterionAftermath = false;
+    /// 2.81: Asterion's fall seen or official (ui/screens/AsterionFilm fallUnlocked): the server said so once (a player
+    /// who took part in an event whose Heart fell, or anyone once the world outcome « Asterion est tombé » is official):
+    /// the victory film in the Collection. Its key stays « asterionAftermath » (the film it also opened, « Après
+    /// Asterion », was removed by §43): no progression loses it. Never lost by a copy or a migration (ProgressMerge).
+    bool asterionFallUnlocked = false;
+    /// §43: the raid events whose arena showed Asterion's film at the player's first entry (ui/screens/AsterionFilm
+    /// arenaIntroDue): never again in that event (a reconnection, a return). The newest kIntroEventsKept; a copy or a
+    /// migration keeps both sides' (ProgressMerge).
+    std::vector<std::string> asterionIntroEvents;
+    static constexpr size_t kIntroEventsKept = 32;
     bool unlockAll = false;  // from the settings: every level is playable (testing)
 
     Json toJson() const;

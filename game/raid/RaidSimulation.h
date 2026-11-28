@@ -22,6 +22,11 @@
 //   computed from it like server/src/raidMap.ts statesOf;
 // * a group wiped (every player down at once): its players spectate, the zone is « à reprendre » until a
 //   waiting group replaces it (no new players ever come from nowhere);
+// * §42: a group whose gigaboss fell before the seven SPECTATES kSpectateAfter later: its instance no longer steps (nothing
+//   more is played there) and its players watch the groups still playing, until the seventh falls (the heart), a call for
+//   help (a group wiped: the finished group that has waited the longest replaces it there) or the raid's defeat. The
+//   administrator who played in it keeps their place there (home()) while they watch another group, and plays again with
+//   it at its next move;
 // * the seven gigaboss fallen: the heart opens, every group still playing goes to it, each in its own
 //   instance (several at once); its health is ONE for all of them (each instance's part summed, what the
 //   others took given to each, its phase, the relics validated: server/src/raidHeart.ts), and its fall is
@@ -91,6 +96,9 @@ public:
         /// it) or the heart opens.
         bool waiting = false;
         uint32_t waitingSince = 0;  // the raid's step it began to wait at
+        /// §42: kSpectateAfter steps after that fall (its players see it), they SPECTATE: its instance no longer steps,
+        /// they watch the groups still playing until the heart opens, a call for help or the raid's defeat.
+        bool spectating = false;
         int relieves = 0;         // §40: the id of the wiped group it replaced (0: none)
         int seats = 1;            // §41: its places (2 to 8: the administrator's free place and the simulated players)
         int moves = 0;            // branches it went to after the first
@@ -173,9 +181,20 @@ public:
     /// The group shown (played or watched), and whether the administrator holds its free place.
     int viewed() const { return viewed_; }
     bool seated() const { return seated_; }
-    /// Takes the free place of group `g` (false: wiped, or no place); watch(): spectator of `g`.
+    /// §42: the group whose free place the administrator keeps while its players spectate (its gigaboss fell before the
+    /// seven), -1 none: they watch another group meanwhile (watch()) and play again with it at its next move (a call for
+    /// help, the heart). place(): the group whose place they hold, played or spectating (-1: none).
+    int home() const { return home_; }
+    int place() const { return seated_ ? viewed_ : home_; }
+    /// Takes the free place of group `g` (false: wiped, spectating, or no place; their place kept elsewhere is left);
+    /// watch(): spectator of `g` (a place kept stays kept); leavePlace(): no place any more (seated or kept).
     bool join(int g);
     void watch(int g);
+    void leavePlace();
+    /// §42: the groups still playing (neither wiped nor spectating), in their order: what a spectator can watch.
+    std::vector<int> playing() const;
+    /// §42: how long after its gigaboss's fall a finished group's players spectate (they see the fall first).
+    static constexpr uint32_t kSpectateAfter = 5u * static_cast<uint32_t>(kSimHz);
 
     // ---------------------------------------------------------------- measures (display only)
     double lastStepMs() const { return lastMs_; }
@@ -197,6 +216,7 @@ private:
     Group* longestWaiting();
     int startZone(int branch) const;
     int groupsIn(int branch) const;  // not wiped
+    int groupsPlaying(int branch) const;  // §42: neither wiped nor waiting (finished)
     int realPart(Group& g, int own) const;
     void event(std::string text, WorldEvent::Kind kind);
 
@@ -217,6 +237,7 @@ private:
     int heartTaken_ = 0;
     int viewed_ = 0;
     bool seated_ = true;
+    int home_ = -1;  // §42
     uint32_t tick_ = 0;
     std::vector<WorldEvent> feed_;
     std::map<int, uint32_t> invincible_;  // 2.80: per group (index), when set

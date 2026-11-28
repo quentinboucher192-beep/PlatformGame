@@ -10,6 +10,7 @@
 // « Revoir la cinématique » on the RAIDS hero card plays it again, and that viewing may be left.
 // Local content: offline as online. Display only (no simulation, no replay depends on it).
 
+#include <functional>
 #include <memory>
 #include <string>
 
@@ -55,36 +56,40 @@ std::unique_ptr<Scene> makeVictory(GameServices& g, bool overRaid);
 float victoryButtonWidth(UIContext& ui);
 bool victoryButton(GameServices& g, const std::string& id, const Rect& r);
 
-/// 2.81: « Après Asterion » (data/raids/asterion_apres.json, game/raid/Aftermath.h): what the fall changes in the world,
-/// watched together. Who: every player of a Heart instance (right after the victory film: playFall) and, at the same
-/// server time, the online members of the clans present at the fall (their « heart_film » notification, read every
-/// minute: updateParty). Never over a level: there, a notification offers it (NOTIFICATIONS › « Regarder le film »); it
-/// plays by itself only in the menus or after the raid's victory film. A late joiner starts mid-film (« Depuis le
-/// début » offered). Watched again from the sheet of the event and the Collection (Galerie › Films), once unlocked:
-/// for a player who took part in an event whose Heart fell, or for everyone once the world outcome « Asterion est
-/// tombé » is official (the server says which; kept in the progression for offline viewing). nullptr without its files.
-std::shared_ptr<const BossStory> aftermath();
-bool aftermathUnlocked(const Progression& p);
-/// What an answer of the server says (GET /raids/events/{id}: its `aftermath`; `eventId` its id): unlocks it, and
-/// notes the start time and the clans of the fall (played by updateParty while it is live). `answerFresh`: not from
-/// the cache (its server_time measures this computer's clock).
+/// §43 (the user's choice: one victory film only, « Après Asterion » removed): the viewing together after the fall is
+/// « LE BALANCIER », the teaser of raid 2 (game/raid/Aftermath.h: its start stamped by the server, film_at, and the clans
+/// present at the fall). Who: every player of a Heart instance (right after the victory film: playFall) and, at the
+/// same server time, the online members of the clans present (their « heart_film » notification, read every minute:
+/// updateParty). Never over a level: there, a notification offers it (NOTIFICATIONS › « Regarder le film »); it plays by
+/// itself only in the menus or after the raid's victory film. A late joiner starts mid-film (« Depuis le début »
+/// offered). Its end card (partyFilm: one shot added after « À SUIVRE ») names the clans of the fall, « ILS ÉTAIENT
+/// LÀ », the viewer's own clan highlighted. Collection › Films keeps the Balancier as it is (no card).
+/// The film played together: the Balancier and its end card (nullptr without its files).
+std::shared_ptr<const BossStory> partyFilm();
+/// Whether Asterion's fall is unlocked for this player (the victory film in the Collection): the server said so once (a
+/// player who took part in an event whose Heart fell, or anyone once the world outcome « Asterion est tombé » is
+/// official; kept in the progression for offline viewing).
+bool fallUnlocked(const Progression& p);
+/// What an answer of the server says (GET /raids/events/{id}: its `aftermath`, the time and the clans of the viewing
+/// together; `eventId` its id): unlocks the fall, and notes what updateParty plays while it is live. `answerFresh`: not
+/// from the cache (its server_time measures this computer's clock).
 void noteEvent(GameServices& g, const Json& answer, const std::string& eventId, bool answerFresh = true);
-/// 2.81: the overview of the raids (its events and their official results): an outcome « vaincu » unlocks it.
+/// 2.81: the overview of the raids (its events and their official results): an outcome « vaincu » unlocks the fall.
 void noteOverview(GameServices& g, const Json& answer);
-/// The film with the clans of event `eventId` when known (else the generic text), played at the server's time when it
-/// is live and `together`, else from its start. `overRaid`: over a raid's combat. nullptr without its files.
-std::unique_ptr<Scene> makeAftermath(GameServices& g, const std::string& eventId, bool together, bool overRaid = false);
-/// An administrator's preview (ADMINISTRATION › Films) or a test: the generic text, from its start.
-std::unique_ptr<Scene> makeAftermathPreview(GameServices& g, bool overRaid = false);
-/// The validated fall (or a test's: `eventId` empty, nothing asked of the server): the victory film, then « Après
-/// Asterion » at the server's time (a test: the generic text, from its start).
-void playFall(GameServices& g, const std::string& eventId, bool overRaid);
-/// From a notification or a button: plays it (together while it is live), reading the event first when needed.
+/// The viewing together with the clans of event `eventId` when known (else the card's generic text), played at the
+/// server's time when it is live and `together`, else from its start. `overRaid`: over a raid's combat; `onClose`
+/// once it is closed. nullptr without its files.
+std::unique_ptr<Scene> makeParty(GameServices& g, const std::string& eventId, bool together, bool overRaid = false,
+                                 std::function<void(bool)> onClose = {});
+/// The validated fall (or a test's: `eventId` empty, nothing asked of the server): the victory film, then the Balancier
+/// at the server's time (a test: from its start, the card's generic text); `then` once both are closed (ended or
+/// left: §43, the raid's end screen).
+void playFall(GameServices& g, const std::string& eventId, bool overRaid, std::function<void()> then = {});
+/// §43: the raid lost (« Défaite : temps écoulé », « tous les groupes éliminés »): « ENCORE UN TOUR » (Asterion survived)
+/// for its players, then `then` once it is closed.
+void playDefeat(GameServices& g, bool overRaid, std::function<void()> then = {});
+/// From a notification: plays the viewing together (while it is live), reading the event first when needed.
 void watch(GameServices& g, const std::string& eventId);
-/// « Après Asterion » (sheet of the event): its width, then the button (keyboard, gamepad, mouse); pressed,
-/// watch(). False without the film.
-float aftermathButtonWidth(UIContext& ui);
-bool aftermathButton(GameServices& g, const std::string& id, const Rect& r, const std::string& eventId);
 /// The watch party, once an image (main loop): the « heart_film » notifications read, the film pushed in the menus at
 /// its time, a toast in a level (never pushed over one).
 void updateParty(GameServices& g, float dt);
@@ -101,8 +106,17 @@ const aftermath::Party* partyOf(const std::string& eventId);
 std::shared_ptr<const BossStory> balancier();
 std::shared_ptr<const BossStory> tour();
 enum class Teaser { Balancier, Tour };
-/// The film from `atSeconds` (negative: its start); nullptr without its files.
-std::unique_ptr<Scene> makeTeaser(GameServices& g, Teaser which, float atSeconds = -1.0f);
+/// The film from `atSeconds` (negative: its start); nullptr without its files. `overRaid`: over a raid's combat (§43),
+/// `onClose` once it is closed.
+std::unique_ptr<Scene> makeTeaser(GameServices& g, Teaser which, float atSeconds = -1.0f, bool overRaid = false, std::function<void(bool)> onClose = {});
+
+/// §43: « LE DÉVOREUR DE MONDES » at the player's first entry into an event's raid (before they are placed in its
+/// instance, which plays on meanwhile): whether it is still to play for event `eventId` (never seen there), and
+/// noted seen (the progression: a reconnection does not play it again). Headless runs never play it by themselves.
+bool arenaIntroDue(GameServices& g, const std::string& eventId);
+void arenaIntroSeen(GameServices& g, const std::string& eventId);
+/// The film, skippable at once (« Passer », Échap, B, a click), `onClose` once it is closed (nullptr without its files).
+std::unique_ptr<Scene> makeArenaIntro(GameServices& g, std::function<void(bool)> onClose);
 
 }  // namespace asterionfilm
 

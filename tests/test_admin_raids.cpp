@@ -210,6 +210,14 @@ TEST_CASE("ADMINISTRATION > Raids (2.83): the raid's list, its poster and its fo
             const AdminRaidsLayout& L = raids.lastLayout();
             const RaidPosterLayout& P = L.poster;
             const char* where = lang == Language::French ? "fr" : "en";
+            // §44: « Joueurs par clan (1 à 100) » in its label's room (fitted, never below three quarters of its size).
+            {
+                const std::string t = i18n::tr("Joueurs par clan (1 à 100)");
+                const float need = raidui::textW(ui, t, 15, FontFace::Body);
+                if (need > L.labelW) std::printf("  [%s %.0f] « %s » : %.1f > %.1f\n", where, size.x, t.c_str(), need, L.labelW);
+                CHECK(L.labelW > 0.0f);
+                CHECK(need * 0.75f <= L.labelW);
+            }
             // The columns: side by side, on the screen.
             CHECK(inside(L.form, inner) && inside(L.right, inner));
             CHECK(!overlaps(L.form, L.right));

@@ -18,6 +18,7 @@ using raidui::kText;
 
 const Color kDown{255, 196, 92, 255};    // à terre: gold, as the souls' rings
 const Color kWiped{255, 74, 74, 255};    // groupe éliminé: the raid's danger
+const Color kFinished{124, 240, 168, 255};  // §42: branche terminée: the zone finished's green
 const Color kFill{10, 13, 32, 228};
 
 constexpr float kTitleSize = 20.0f, kLineSize = 14.0f, kReviveSize = 14.0f, kButtonSize = 14.0f;
@@ -100,16 +101,42 @@ Banner downBanner(const DownInfo& d) {
     return b;
 }
 
-Banner wipedBanner(const std::string& sub, bool freeCamera, bool targets) {
+namespace {
+
+/// The view's commands: the players (Q / E, LB / RB), the free camera (Entrée, A), and §42 the groups (Haut / Bas while a
+/// player is followed; from the free camera, the mouse: the arrows move the camera).
+void viewCommands(Banner& b, bool freeCamera, bool targets, bool groups) {
+    b.commands.push_back({"Joueur précédent", Action::MenuTabPrev, targets});
+    b.commands.push_back({"Caméra libre", Action::MenuConfirm, !freeCamera});
+    b.commands.push_back({"Joueur suivant", Action::MenuTabNext, targets});
+    if (!groups) return;
+    b.commands.push_back({"Groupe précédent", freeCamera ? Action::Count : Action::MenuUp, targets});
+    b.commands.push_back({"Groupe suivant", freeCamera ? Action::Count : Action::MenuDown, targets});
+}
+
+}  // namespace
+
+Banner wipedBanner(const std::string& sub, bool freeCamera, bool targets, bool groups) {
     Banner b;
     b.state = State::Wiped;
     b.title = "GROUPE ÉLIMINÉ — mode spectateur jusqu'à la fin de l'événement";
     b.color = kWiped;
     b.lines.push_back(sub);
-    b.lines.push_back("Tout le groupe était à terre en même temps : plus de réanimation, la zone attend un groupe de renfort");
-    b.commands.push_back({"Joueur précédent", Action::MenuTabPrev, targets});
-    b.commands.push_back({"Caméra libre", Action::MenuConfirm, !freeCamera});
-    b.commands.push_back({"Joueur suivant", Action::MenuTabNext, targets});
+    b.lines.push_back("Tout le groupe était à terre en même temps : plus de réanimation, la zone attend un groupe qui a fini sa branche");
+    viewCommands(b, freeCamera, targets, groups);
+    return b;
+}
+
+Banner finishedBanner(const std::string& sub, const std::string& calls, bool freeCamera, bool targets, bool groups) {
+    Banner b;
+    b.state = State::Finished;
+    b.title = "BRANCHE TERMINÉE — vous regardez les autres groupes";
+    b.color = kFinished;
+    b.lines.push_back(sub);
+    b.lines.push_back(calls.empty() ? std::string("Jusqu'à la chute des sept Gigaboss (votre groupe va au Cœur), un appel à l'aide (un groupe éliminé : "
+                                                  "votre groupe le remplace) ou la fin du raid")
+                                    : calls);
+    viewCommands(b, freeCamera, targets, groups);
     return b;
 }
 
@@ -139,11 +166,16 @@ Layout layout(UIContext& ui, const Banner& b, Vec2 tl, float w) {
         y = l.gauge.bottom() + ui.s(4);
     }
     if (!b.commands.empty()) {
-        y += ui.s(6);
-        const float gap = ui.s(8), n = static_cast<float>(b.commands.size());
-        const float each = (iw - gap * (n - 1.0f)) / n;
-        for (size_t k = 0; k < b.commands.size(); ++k) l.buttons.push_back({x + static_cast<float>(k) * (each + gap), y, each, ui.s(kButtonH)});
-        y += ui.s(kButtonH);
+        // Three buttons a row at most (§42: the groups' two on a second row), each row sharing its width.
+        const float gap = ui.s(8);
+        for (size_t first = 0; first < b.commands.size(); first += 3) {
+            y += ui.s(6);
+            const size_t inRow = std::min<size_t>(3, b.commands.size() - first);
+            const float n = static_cast<float>(inRow);
+            const float each = (iw - gap * (n - 1.0f)) / n;
+            for (size_t k = 0; k < inRow; ++k) l.buttons.push_back({x + static_cast<float>(k) * (each + gap), y, each, ui.s(kButtonH)});
+            y += ui.s(kButtonH);
+        }
     }
     y += ui.s(10);
     l.panel = {tl.x, tl.y, w, y - tl.y};
