@@ -106,7 +106,7 @@ Configuration Configuration::of(const GameWorld& w, int8_t dir) {
 }
 
 Json Remembered::toJson() const {
-    return Json{{"key", hex(config.key)},
+    Json j = Json{{"key", hex(config.key)},
                 {"dir", config.dir},
                 {"speed", config.speed},
                 {"grounded", config.grounded},
@@ -121,6 +121,9 @@ Json Remembered::toJson() const {
                 {"uses", uses},
                 {"gainMs", gainMs},
                 {"level", level}};
+    if (placed) j.update({{"x", x}, {"y", y}, {"clock", clock}});
+    if (!power.empty()) j["power"] = power;
+    return j;
 }
 
 std::optional<Remembered> Remembered::fromJson(const Json& j) {
@@ -145,6 +148,13 @@ std::optional<Remembered> Remembered::fromJson(const Json& j) {
     r.uses = std::max(0, jget<int>(j, "uses", 0));
     r.gainMs = std::max<int64_t>(0, jget<int64_t>(j, "gainMs", 0));
     r.level = jstr(j, "level");
+    if (j.contains("x") && j.contains("y")) {
+        r.placed = true;
+        r.x = static_cast<float>(std::clamp(jget<double>(j, "x", 0.0), -1.0e6, 1.0e6));
+        r.y = static_cast<float>(std::clamp(jget<double>(j, "y", 0.0), -1.0e6, 1.0e6));
+        r.clock = static_cast<float>(std::clamp(jget<double>(j, "clock", 0.0), 0.0, 86400.0));
+    }
+    r.power = jstr(j, "power").substr(0, 32);
     return r;
 }
 
@@ -171,7 +181,13 @@ std::optional<Remembered> TrajectoryMemory::find(uint64_t key) const {
     return std::nullopt;
 }
 
-void TrajectoryMemory::remember(const Configuration& c, const Maneuver& m, int leadFrames, const std::string& level) {
+void TrajectoryMemory::remember(const Configuration& c, const Maneuver& m, int leadFrames, const std::string& level, const Vec2* place, float clock,
+                                const std::string& power) {
+    auto placeIt = [&](Remembered& r) {
+        if (!place) return;
+        r.placed = true;
+        r.x = place->x, r.y = place->y, r.clock = clock;
+    };
     {
         std::lock_guard<std::mutex> l(m_);
         Remembered* hit = nullptr;
@@ -181,6 +197,8 @@ void TrajectoryMemory::remember(const Configuration& c, const Maneuver& m, int l
             if (leadFrames <= hit->leadFrames) return;
             hit->maneuver = m;
             hit->leadFrames = leadFrames;
+            hit->power = power;
+            if (hit->level == level || !hit->placed) placeIt(*hit), hit->level = hit->level.empty() ? level : hit->level;
         } else {
             if (entries_.size() >= kMax) {
                 // The least useful one makes room.
@@ -194,6 +212,8 @@ void TrajectoryMemory::remember(const Configuration& c, const Maneuver& m, int l
             r.maneuver = m;
             r.leadFrames = leadFrames;
             r.level = level;
+            r.power = power;
+            placeIt(r);
             entries_.push_back(std::move(r));
         }
     }
@@ -223,6 +243,16 @@ std::vector<Remembered> TrajectoryMemory::top(size_t n) const {
     std::stable_sort(out.begin(), out.end(), [](const Remembered& a, const Remembered& b) {
         return std::tie(b.gainMs, b.uses, b.leadFrames) < std::tie(a.gainMs, a.uses, a.leadFrames);
     });
+    if (out.size() > n) out.resize(n);
+    return out;
+}
+
+std::vector<Remembered> TrajectoryMemory::here(const std::string& level, size_t n) const {
+    std::lock_guard<std::mutex> l(m_);
+    std::vector<Remembered> out;
+    for (const Remembered& r : entries_)
+        if (r.placed && r.level == level) out.push_back(r);
+    std::stable_sort(out.begin(), out.end(), [](const Remembered& a, const Remembered& b) { return a.leadFrames > b.leadFrames; });
     if (out.size() > n) out.resize(n);
     return out;
 }

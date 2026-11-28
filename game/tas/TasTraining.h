@@ -30,6 +30,7 @@
 #include <cstdint>
 #include <deque>
 #include <functional>
+#include <future>
 #include <map>
 #include <memory>
 #include <optional>
@@ -39,6 +40,7 @@
 #include "engine/core/Json.h"
 #include "engine/core/Paths.h"
 #include "game/online/OnlineTypes.h"
+#include "game/tas/TasAdvice.h"
 #include "game/tas/TasCurve.h"
 #include "game/tas/TasProgress.h"
 
@@ -97,6 +99,14 @@ public:
         int64_t lastWindow = 0;                         // the progress file's last window taken
         std::string error;
         fs::path progressFile, stopFile;
+        /// 2.104 (docs/TAS.md « La carte du TAS », « Conseiller l'IA »): the runs' paths file read
+        /// (its sequence: the progress file's runsSequence), the advice sent to it (the file it polls),
+        /// the progress file and the paths read on a thread (never on the game's).
+        std::optional<TasRuns> runs;
+        std::vector<TasAdvice> advice;
+        fs::path adviceFile;
+        std::future<std::optional<TasProgress>> progressRead;
+        std::future<std::optional<TasRuns>> runsRead;
         /// This session's time (since its lease), as this computer counts it.
         int64_t sessionMs() const;
         /// The version's training time now (the total the page shows): the server's at its last
@@ -134,6 +144,9 @@ public:
     int enqueue(const std::vector<TasPair>& pairs);
     void unqueue(const TasPair& p);
     void clearQueue() { queue_.clear(); }
+    /// 2.104: an advice for the training of `p` under way (its id given here): written in the file it
+    /// polls. False (and why, French) when it cannot take one: not running, too many already.
+    bool sendAdvice(const TasPair& p, TasAdvice a, std::string* why = nullptr);
     /// « Arrêter l'entraînement »: the child asked to stop, the lease released now (or the pair left out of the queue).
     void stop(const TasPair& p);
     void stopAll();

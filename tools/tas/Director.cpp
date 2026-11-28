@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "tools/tas/Advice.h"
 #include "tools/tas/Portfolio.h"
 
 namespace cosmic::tas {
@@ -13,7 +14,11 @@ Director::Director(Portfolio& portfolio, int threads) : P_(portfolio), threads_(
 
 Director::Plan Director::decide(float bestClock, int first, int last) {
     Plan plan;
-    const int T = threads_;
+    // 2.104: an advice of the administrator waits: one core for it, first, the others planned as usual.
+    const int adv = P_.bandit().find(Portfolio::kAdvice);
+    const bool advising = advice && adv >= 0 && P_.allowed(adv) && advice->wantsCore();
+    if (advising) plan.parts.push_back({adv, 1});
+    const int T = threads_ - (advising ? 1 : 0);
     const int traj = P_.bandit().find(Portfolio::kTrajectory);
     const int expl = P_.bandit().find(Portfolio::kExplore);
     const int refine = P_.bandit().find(Portfolio::kRefine);
@@ -26,7 +31,11 @@ Director::Plan Director::decide(float bestClock, int first, int last) {
     std::string reason;
     std::vector<double> n;
     if (lastRefined_ < 0.0f) lastRefined_ = bestClock;
-    if (gained && refineOk) {
+    if (T <= 0) {
+        // One core, given to the advice.
+        reason = "plan_advice";
+        n = {1.0};
+    } else if (gained && refineOk) {
         // A faster run: refined once on every core (its neighbours often polish it further).
         plan.parts.push_back({refine, T});
         lastRefined_ = bestClock;
@@ -42,22 +51,28 @@ Director::Plan Director::decide(float bestClock, int first, int last) {
             plan.parts.push_back({traj, T});
         }
         reason = "plan_places_left";
-        n = {static_cast<double>(plan.parts[0].threads), plan.parts.size() > 1 ? 1.0 : 0.0};
+        n = {static_cast<double>(T >= 2 && explOk ? T - 1 : T), T >= 2 && explOk ? 1.0 : 0.0};
     } else {
         // Otherwise the strategy that gained the most for its time lately (the bandit), the
         // exploration keeping a core when the other one can share.
         const int a = P_.pick(false);
-        if (a < 0) return plan;
-        const std::string& id = P_.id(a);
-        const bool shares = id == Portfolio::kTiming || id == Portfolio::kTrajectory;
-        if (shares && T >= 2 && explOk && a != expl) {
-            plan.parts.push_back({a, T - 1});
-            plan.parts.push_back({expl, 1});
+        if (a < 0 && plan.parts.empty()) return plan;
+        if (a >= 0) {
+            const std::string& id = P_.id(a);
+            const bool shares = id == Portfolio::kTiming || id == Portfolio::kTrajectory;
+            const bool split = shares && T >= 2 && explOk && a != expl;
+            if (split) {
+                plan.parts.push_back({a, T - 1});
+                plan.parts.push_back({expl, 1});
+            } else {
+                plan.parts.push_back({a, T});
+            }
+            reason = "plan_bandit";
+            n = {100.0 * P_.bandit().share(a), static_cast<double>(split ? T - 1 : T)};
         } else {
-            plan.parts.push_back({a, T});
+            reason = "plan_advice";
+            n = {1.0};
         }
-        reason = "plan_bandit";
-        n = {100.0 * P_.bandit().share(a), static_cast<double>(plan.parts[0].threads)};
     }
     std::string desc;
     for (const Part& p : plan.parts) desc += (desc.empty() ? "" : ",") + P_.id(p.arm) + ":" + std::to_string(p.threads);
@@ -65,10 +80,14 @@ Director::Plan Director::decide(float bestClock, int first, int last) {
         std::lock_guard<std::mutex> l(m_);
         int w = 0;
         for (const Part& p : plan.parts)
-            for (int k = 0; k < p.threads && w < T; ++k, ++w) {
-                workers_[static_cast<size_t>(w)].arm = P_.id(p.arm);
-                workers_[static_cast<size_t>(w)].first = first;
-                workers_[static_cast<size_t>(w)].last = last;
+            for (int k = 0; k < p.threads && w < threads_; ++k, ++w) {
+                WorkerState& ws = workers_[static_cast<size_t>(w)];
+                if (ws.arm != P_.id(p.arm)) ws.live = false;  // (what it played was another strategy's)
+                ws.arm = P_.id(p.arm);
+                ws.first = first;
+                ws.last = last;
+                if (p.arm == adv && advice)
+                    if (const auto a = advice->current(); a && a->section > 0) ws.first = ws.last = a->section - 1;
             }
     }
     ++decisions_;
@@ -111,6 +130,13 @@ void Director::think(const Thought& t) {
         s = sink;
     }
     if (s) s(t);
+}
+
+void Director::live(int worker, const LiveTry& t) {
+    std::lock_guard<std::mutex> l(m_);
+    if (worker < 0 || static_cast<size_t>(worker) >= workers_.size()) return;
+    workers_[static_cast<size_t>(worker)].live = true;
+    workers_[static_cast<size_t>(worker)].now = t;
 }
 
 std::vector<WorkerState> Director::workers() const {

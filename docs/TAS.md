@@ -832,6 +832,102 @@ le bord ; les trajectoires trouvent un **double saut** (saut aussitôt tenu 13 i
 mais cette course contenait le défaut du pouvoir sous un plafond (49,567 à 49,975 s) : refusée, elle
 ne compte pas. L'entraînement reprend en simulation 21, avec le refus de toute traversée.
 
+## La carte du TAS (2.104)
+
+ADMINISTRATION › TAS, une paire ouverte : ses onglets sont **Courbe** (la courbe d'entraînement,
+ci-dessous), **Carte**, **un onglet par section** (DÉPART → CP1, CP1 → CP2 … CPn → ARRIVÉE, avec
+sous son nom ce que la meilleure course y gagne — vert — ou y perd — rouge — sur la course de
+départ de la session) et **IA** (ses pensées, ses essayeurs, sa mémoire). Les versions plus
+anciennes du niveau ne sont plus montrées (leurs courbes restent sur l'ordinateur). La carte et
+les sections prennent toute la page, la ligne de la paire gardée en haut (ses actions : Arrêter,
+Publier…). Écran : `ui/screens/AdminTasMap.cpp`.
+
+**Carte.** Le **vrai niveau**, dessiné par le moteur du jeu lui-même (`GameRenderer`, son terrain
+cuit en quelques images, la partie montrée d'abord), réduit dans la vue :
+
+* zoom à la molette, aux boutons − / +, aux touches + et −, aux gâchettes ou au stick droit ;
+  déplacement en glissant, aux flèches, au stick gauche ; « Tout le niveau » (Y), « Suivre les
+  essayeurs » (la vue sur ce qu'ils jouent) ;
+* la **meilleure course** (or) et la **course de départ** (tirets) : leurs trajets, Nova toutes les
+  4 images, depuis le fichier des trajets que `cosmic_tas` écrit quand la meilleure course change
+  (`X.progress.runs.json`, `TasRuns`) ;
+* les **points d'accroche** des trajectoires (vert : la meilleure variation rejoint la course plus
+  tôt ; gris : non) avec le **vrai trajet** de leur meilleure variation ; « Tests utiles
+  seulement » (par défaut) ne garde que ceux qui rejoignent la meilleure course actuelle plus tôt ;
+  une bulle sur chacun (l'instant, le lieu, les variations essayées, la meilleure, le gain) ;
+* les **essais en cours** : ce que joue chaque essayeur des trajectoires (ou d'un conseil) en ce
+  moment, son trajet réel, quelques fois par seconde ;
+* les **apprentissages** : où chaque configuration de la mémoire a été apprise dans ce niveau ;
+* les **conseils** envoyés (leur cadre, où ils en sont) ; les bords des sections et leur nom ;
+* dessous, le **niveau entier** : la partie montrée, les sections numérotées, l'activité (un trait
+  par point d'accroche), les essayeurs ; un clic y va. À droite : les essayeurs (stratégie,
+  sections, lieu, variation jouée, essais), les dernières pensées, les apprentissages, les conseils.
+
+**Section.** Le temps de la section sur la meilleure course et sur la course de départ, le gain ou
+la perte, et la **progression** : les points d'accroche cherchés sur la meilleure course actuelle
+parmi ceux qu'elle a (le **recensement** de l'outil). Sa carte (les points cherchés pleins et
+colorés par résultat, les autres creux, les trajets essayés, les trois meilleurs nommés, la course
+de départ en tirets), ses points d'accroche dans le temps (hauteur : variations ; couleur :
+résultat), ses meilleurs essais (un clic les centre) et les essayeurs qui la cherchent. Quand la
+course de départ y passait plus vite, une **Piste** propose le raccord : l'assemblage de
+`cosmic_tas` (section par section, la plus rapide des manières, « Raccord après la section … »)
+avec la course de départ pour guide.
+
+**Ce que l'outil exporte** (`tools/tas/Map.h`, fichier de progression, borné) :
+
+* `anchors` : 64 points d'accroche au plus (ceux de la meilleure course actuelle d'abord, les plus
+  grandes avances, puis d'anciens qui rejoignaient leur course plus tôt) : instant, image, pieds,
+  section, variations, meilleure variation (`TasManeuver`, formulée par le jeu en français ou en
+  anglais), avance en images, image de jonction, gain d'une course entière, et le trajet de sa
+  meilleure variation (48 points au plus, toutes les 4 images ou plus) ;
+* `spots` : le **recensement** de la meilleure course (400 au plus) : chaque endroit où les
+  trajectoires cherchent, trouvé sur toute la course comme l'optimiseur les trouve
+  (`trajectoryPlaces`), cherché ou non : un endroit est cherché quand un point d'accroche a la même
+  **clé** sur cette course (ses images jusqu'à sa portée : `trajectoryKeyAt`) ; `sectionSpots` : par
+  section, trouvés et cherchés ;
+* chaque essayeur en direct (`workers[].live`, son trajet échantillonné), les entrées de la mémoire
+  apprises dans ce niveau avec leur lieu (`memoryHere`), les temps intermédiaires de la course de
+  départ (`seedSplits`), l'état des conseils (`advice`) ;
+* le recensement et le fichier des trajets sont faits par un fil à part (une étude de chaque
+  nouvelle meilleure course) ; le jeu lit les deux fichiers sur un fil, jamais sur le sien.
+
+Rien de cela ne change la simulation : ni `kSimulationVersion`, ni les empreintes.
+
+## Conseiller l'IA (2.104)
+
+« Encadrer une zone pour conseiller l'IA » (E, ou X à la manette) : un cadre tracé à la souris sur
+la carte (ou sur celle d'une section), ou un rectangle déplacé aux flèches / au stick gauche,
+dimensionné avec Maj / le stick droit, validé par Entrée / A. Une bulle s'ouvre : on y écrit ce que
+l'IA doit essayer, en **français ou en anglais**. L'IA du TAS **n'est pas un modèle de langage** :
+`tasParseAdvice` (`game/tas/TasAdvice.cpp`) reconnaît le vocabulaire du TAS — saut / jump, double
+saut / double jump, sans saut, maintenu longtemps / held long, pas longtemps, court / short,
+premier / first, deuxième / second, « 12 images » / « 12 frames », glissade / slide, plus tôt /
+earlier, plus tard / later, les pouvoirs (leur nom français, anglais, leur identifiant), raccord /
+splice — et montre ce qu'elle a compris en **étiquettes** qu'un clic corrige ; les mots qu'elle ne
+comprend pas sont en orange et ne sont pas envoyés. Exemple : « essaie le double saut maintenu
+longtemps sur le premier et pas longtemps sur le deuxième » donne : double saut, premier appui long
+(30 à 44 images), deuxième court (1 à 8 images), la zone, la section, 1 cœur · 10 min · priorité
+haute.
+
+**Envoyé, il est vraiment testé.** Le jeu écrit les conseils dans un fichier à côté du fichier de
+progression (`X.progress.advice.json`, `cosmic_tas --advice`), que l'outil relit toutes les
+demi-secondes (`tools/tas/Advice.h`, chaque valeur bornée, rien de plus cru) :
+
+* un conseil de **trajectoire** : le directeur lui donne **un cœur, en premier**, le temps demandé ;
+  l'optimiseur des trajectoires n'y cherche que les points d'accroche de la meilleure course **dans
+  le cadre**, et seulement les variations que les mots permettent (`adviceVariations` : le moment
+  du premier appui — partout, plus tôt ou plus tard que la course —, sa durée, le second appui et
+  la sienne, une glissade, un pouvoir prêt là ; 1 500 variations au plus par point) ; une course plus
+  rapide passe par **la même vérification** que toutes les autres (lecture normale des replays,
+  jamais à travers un mur) avant d'être écrite ;
+* un conseil de **raccord** : la course de départ devient un guide de l'assemblage du tour suivant
+  (le tour en cours s'arrête pour lui).
+
+Le fichier de progression dit où en est chacun (`advice` : en attente, en test, testé ; variations
+jouées sur le total, meilleure avance, course trouvée et son verdict : gardée, refusée, dépassée),
+et ses pensées le racontent (« Conseil 1 reçu : 3 points d'accroche dans le cadre, 1 884 variations
+à essayer sur un cœur en priorité », « Conseil 1 testé : … »).
+
 ## Vérification
 
 Avant d'écrire quoi que ce soit (`tools/tas/Output.cpp`, les étapes 2 et 3 dans
@@ -879,8 +975,7 @@ jamais la recherche ni son `operator new`.
   Lancer une paire arrête celle qui tournait ; « Arrêter l'entraînement » l'arrête. La page de la
   paire montre l'avancement (meilleur temps vérifié, repères, segments, la recherche en ce moment,
   qui trouve les gains) et, sous la courbe, **l'IA du TAS** : ses pensées, ses essayeurs, sa mémoire
-  (sur un écran court, 1280 × 720, la courbe garde toute sa hauteur et l'IA a son onglet « IA »
-  après les points de passage).
+  (dans son onglet « IA », après les sections ; sous la courbe aussi quand la colonne est haute).
 * **Le verrou** : avant de lancer `cosmic_tas`, le jeu prend le verrou de la paire **pour cette
   version du niveau** (`POST /admin/tas/{niveau}/{catégorie}/lease`) ; un battement par minute le
   garde ; trois minutes sans battement et il expire (un ordinateur éteint ou planté libère ses
@@ -993,19 +1088,16 @@ celles du serveur pour les sessions des autres ordinateurs. Routes : [API.md](on
 * une ligne **sélectionnée** (clic, Entrée / A ; flèches et croix pour y aller) ouvre sa courbe
   **sous le tableau** (le tableau garde trois lignes au moins, à 1280 × 720 comme à 1920 × 1080) ;
   Échap / B, « Fermer » ou la même ligne la referment ;
-* **des onglets** au-dessus de la courbe : **« TOUT »** (la course entière : les temps à
-  l'arrivée) puis **CP1, CP2… CPn** (les points de passage du niveau ; leur nom au-dessus des
-  chiffres) ; à la souris, ou au clavier et à la manette quand la rangée a le focus (← →, LB / RB :
-  ADMINISTRATION ne change alors pas d'onglet) ; les étiquettes rapetissent (puis « … ») quand il y
-  en a beaucoup ;
-* **les nuages** : derrière la ligne du meilleur temps, chaque essai fini (« TOUT ») ou chaque
-  temps échantillonné au point de passage (CPk) est un petit point translucide (la densité se
-  voit), le meilleur de chaque fenêtre plus vif ; l'échelle des temps s'arrête au 95ᵉ centile du
+* **des onglets** (2.104) : **« Courbe »** (la course entière : les temps à l'arrivée), **« Carte »**,
+  un onglet par **section** et **« IA »** (voir « La carte du TAS (2.104) ») ; à la souris, ou au
+  clavier et à la manette quand la rangée a le focus (← →, LB / RB : ADMINISTRATION ne change alors
+  pas d'onglet) ; mesurés, ils tiennent sur une ligne à 1280 × 720 comme à 1920 × 1080 (plus
+  étroits ensemble, les étiquettes ajustées, quand il y a beaucoup de sections) ;
+* **les nuages** : derrière la ligne du meilleur temps, chaque essai fini est un petit point
+  translucide (la densité se voit), le meilleur de chaque fenêtre plus vif ; l'échelle des temps s'arrête au 95ᵉ centile du
   nuage : les points plus lents sont des marques sur le bord haut, comptés dans une note (« Hors de
   la vue : 12 plus lents ») ; quand le nuage n'est qu'un échantillon, il le dit (« Nuage : 1 234
-  points sur 5 678 ») ; sur un onglet CPk, la ligne est le meilleur temps à ce point de passage le
-  long de l'entraînement et les chiffres à droite sont les siens (atteint, meilleur, médian, pire,
-  l'échantillon) ; au-delà de 16 000 points dans la vue, une part régulière est dessinée (les
+  points sur 5 678 ») ; au-delà de 16 000 points dans la vue, une part régulière est dessinée (les
   meilleurs de chaque fenêtre toujours) ;
 * **le zoom**, sur chaque axe indépendamment (`ui/widgets/ChartView.h`), jusqu'à 3 s
   d'entraînement et 4 ms à l'écran (1:26.658 et 1:26.660 bien séparés) : la molette autour du
@@ -1013,7 +1105,7 @@ celles du serveur pour les sessions des autres ordinateurs. Routes : [API.md](on
   glissé (ou Maj + glisser) pour zoomer dans un rectangle ; au clavier, un réticule (← → ↑ ↓,
   + / − pour zoomer autour de lui, 0 ou Origine pour revenir) ; à la manette, le stick gauche ou la
   croix, les gâchettes ou le stick droit, Y pour revenir. Zoomée, une **vue d'ensemble** en haut à
-  droite de la courbe montre où l'on est, et « Réinitialiser le zoom » est au bout des onglets ;
+  droite de la courbe montre où l'on est, et « Réinitialiser le zoom » est au-dessus de la courbe ;
   les graduations suivent (millisecondes en ordonnée, secondes en abscisse : « 5 h 02:13 »),
   mesurées et éclaircies quand elles se serrent. En direct, la vue par défaut suit les nouvelles
   données, une vue zoomée reste où elle est ;
@@ -1046,7 +1138,8 @@ celles du serveur pour les sessions des autres ordinateurs. Routes : [API.md](on
   atteintes) : à la souris, ou au clavier et à la manette (← → sur la courbe ou la bande) ;
 * tout se met à jour **en direct** pendant que la paire s'entraîne ici ; une paire jamais entraînée
   pour cette version le dit (« Cette paire n'a jamais été entraînée pour cette version du
-  niveau. ») ; « ‹ Version actuelle › » montre les anciennes versions, en lecture seule.
+  niveau. »). Les courbes des anciennes versions du niveau restent sur l'ordinateur, sans être
+  montrées (2.104).
 
 ### Où est le gain (2.99)
 
@@ -1058,10 +1151,8 @@ est le gain (`tasSegmentDeltas`) :
 * la **bulle** d'une amélioration : « CP2 → CP3 : −16 ms », « Autres segments : = », « Trouvée par :
   l'assemblage des guides » ;
 * la **ligne** de la paire en entraînement : « meilleur 1:26.642 · dernier gain −16 ms · CP2 → CP3 » ;
-* chaque **onglet CPk** : un point par amélioration dont le segment qui finit à ce point de
-  passage a changé (vert : plus rapide), à son temps là ; les temps des **guides** à ce point de
-  passage et la **somme des meilleurs segments** (des guides et de la meilleure course) en lignes
-  pointillées ; dans les chiffres, l'écart « CP5 : TAS +4,200 s sur NovaRider ».
+* chaque **onglet de section** (2.104) : son gain sur la course de départ sous son nom, et dans la
+  section son temps sur la meilleure course et sur la course de départ.
 
 Les temps aux points de passage partent avec le point (battement, verrou rendu : bornés, 32 au
 plus) ; le serveur les vérifie comme le reste de la courbe (entiers, croissants, dans le temps du

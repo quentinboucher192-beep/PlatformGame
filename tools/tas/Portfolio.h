@@ -32,6 +32,7 @@ class Sim;
 class GoExplore;
 class TimingPolish;
 class TrajectoryOptimizer;
+class AdviceArm;
 
 /// The bandit alone (the tests drive it with arms of their own).
 class Bandit {
@@ -82,6 +83,8 @@ public:
     static constexpr const char* kTiming = "timing";
     static constexpr const char* kRefine = "refine";
     static constexpr const char* kTrajectory = "trajectory";
+    /// 2.104: the administrator's advice (Advice.h): never drawn by the bandit, given its core by the director.
+    static constexpr const char* kAdvice = "advice";
 
     Portfolio(const ContentDatabase& content, const LevelData& level, RunCategory category, int threads, uint64_t seed);
     ~Portfolio();
@@ -120,6 +123,9 @@ public:
     GoExplore& explore();
     TimingPolish& timing();
     TrajectoryOptimizer& trajectory();
+    /// 2.104: the advice's arm (none: its slices do nothing).
+    void setAdvice(AdviceArm* arm) { advice_ = arm; }
+    AdviceArm* advice() const { return advice_; }
     const Course& course() const { return *course_; }
 
 private:
@@ -133,6 +139,7 @@ private:
     std::unique_ptr<GoExplore> explore_;
     std::unique_ptr<TimingPolish> timing_;
     std::unique_ptr<TrajectoryOptimizer> trajectory_;
+    AdviceArm* advice_ = nullptr;
     Bandit bandit_;
     std::vector<std::function<void(const Slice&)>> extra_;  // per arm (empty for the built-in ones)
     std::vector<std::string> only_;                         // the arms allowed (empty: all)

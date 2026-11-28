@@ -48,6 +48,11 @@ struct Remembered {
     int uses = 0;         // played again from memory
     int64_t gainMs = 0;   // the time it made the runs gain in all
     std::string level;    // where it was found first
+    /// 2.104: where in `level` (Nova's feet at the spot's start, the clock there; placed: known — the
+    /// entries learned before 2.104 have no place) and the power of maneuver.key (its id).
+    bool placed = false;
+    float x = 0.0f, y = 0.0f, clock = 0.0f;
+    std::string power;
     Json toJson() const;
     static std::optional<Remembered> fromJson(const Json& j);
 };
@@ -62,12 +67,16 @@ public:
     /// The configuration's entry (nullopt: never solved).
     std::optional<Remembered> find(uint64_t key) const;
     /// Solved (or solved better: a larger lead): kept, and the file written.
-    void remember(const Configuration& c, const Maneuver& m, int leadFrames, const std::string& level);
+    /// `place` (2.104): where (the spot's feet, its clock), `power`: the power of m.key.
+    void remember(const Configuration& c, const Maneuver& m, int leadFrames, const std::string& level, const Vec2* place = nullptr, float clock = 0.0f,
+                  const std::string& power = {});
     /// Played again from memory, and what it gained.
     void used(uint64_t key, int64_t gainMs);
     size_t size() const;
     /// The entries that gained the most (for the screen).
     std::vector<Remembered> top(size_t n) const;
+    /// 2.104: the entries learned in `level` with their place (the map), the largest leads first.
+    std::vector<Remembered> here(const std::string& level, size_t n) const;
 
 private:
     void save() const;

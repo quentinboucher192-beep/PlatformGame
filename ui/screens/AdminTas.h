@@ -19,6 +19,15 @@
 // best–worst and median; the sections reached), the rounds of cosmic_tas, and the counts of the
 // whole training and of the round (finished, their times, where the others stopped). Échap / B or
 // the row selected again closes it.
+//
+// 2.104 (docs/TAS.md « La carte du TAS »): the tabs of the row selected are « Courbe », « Carte », one
+// per section of the level (DÉPART → CP1 … CPn → ARRIVÉE, its gain on the run the training started
+// from under its name) and « IA ». The map and the sections take the whole page (the row selected kept
+// at its top): the real level drawn small, zoomed and moved with the mouse, the keyboard and the
+// gamepad, the best run and the start run, the anchor points of the trajectories with the ways they
+// tried, the essayeurs live, what the memory learned there, and the advice of the administrator — a
+// frame drawn on the map and words the TAS's AI understands (game/tas/TasAdvice.h), tested on a core
+// of its own (AdminTasMap.cpp).
 
 #include <functional>
 #include <future>
@@ -33,6 +42,7 @@
 #include "engine/core/Paths.h"
 #include "engine/rendering/Text.h"
 #include "game/online/OnlineTypes.h"
+#include "game/tas/TasAdvice.h"
 #include "game/tas/TasProgress.h"
 #include "ui/widgets/ChartView.h"
 #include "ui/widgets/Charts.h"
@@ -173,6 +183,14 @@ struct AdminTasLayout {
     int mindTab = -1;  // the tab « IA » (a short column: the mind apart), else -1
     Rect mind;
     int thoughtsDrawn = 0, workersDrawn = 0, memoryDrawn = 0;
+    // 2.104: the tabs (« Courbe », « Carte », the sections, « IA »), the page they take, the map (its
+    // view, its overview, its layers, its panel), a section (its cards, its map, its timeline, its list),
+    // the advice's popover; what was drawn on them.
+    int mapTab = -1, firstSectionTab = -1, sectionTabs = 0;
+    bool fullPage = false, levelDrawn = false;
+    Rect map, overview, side, popover, sectionCards, timeline;
+    int anchorsDrawn = 0, spotsDrawn = 0, livePaths = 0, adviceDrawn = 0, adviceChips = 0, layerToggles = 0, statCards = 0, bestTries = 0;
+    int timelineBars = 0, sectionBorders = 0, overviewTicks = 0, memoryMarks = 0, mapLabels = 0;
 };
 
 class AdminTas {
@@ -184,6 +202,23 @@ public:
     void enter(bool force = false);
     /// The tests: the progress file of a training shown as if the selected pair were training.
     void setPreviewProgress(std::optional<TasProgress> p) { previewProgress_ = std::move(p); }
+    /// 2.104, the tests: the runs' paths file and the advice sent of that training.
+    void setPreviewRuns(std::optional<TasRuns> r) { previewRuns_ = std::move(r); }
+    void setPreviewAdvice(std::vector<TasAdvice> a) { previewAdvice_ = std::move(a); }
+    /// 2.104: the advice's frame drawn (world px) and its popover opened with `text` (the tests,
+    /// as a drag of the mouse then typing do).
+    void openAdvice(const Rect& world, const std::string& text);
+    bool adviceOpen() const { return advice_.open; }
+    void closeAdvice() {
+        advice_ = AdviceDraft{};
+        framing_ = Framing::None;
+    }
+    /// The map's view (world px shown, the tests): its centre and scale (screen px per world px).
+    struct MapView {
+        float cx = 0.0f, cy = 0.0f, scale = 0.0f;
+        bool set = false;
+    };
+    MapView& mapView() { return mapView_; }
     void draw(const Rect& inner);
     const AdminTasLayout& lastLayout() const { return layout_; }
 
@@ -200,8 +235,10 @@ public:
     bool selected(const std::string& levelId, RunCategory c) const { return !selLevel_.empty() && selLevel_ == levelId && selCat_ == c; }
     /// Échap / B closes the curve first (ADMINISTRATION does not leave).
     bool capturesBack() const { return !selLevel_.empty(); }
+    /// 2.104: the advice's popover or the framing has the keys (text typed, Échap / B cancels it).
+    bool capturesKeys() const { return advice_.open || framing_ != Framing::None; }
     /// The curve's tabs have the keyboard / gamepad focus: LB / RB are theirs (not ADMINISTRATION's).
-    bool capturesTabs() const { return !selLevel_.empty() && tabsFocused_; }
+    bool capturesTabs() const { return !selLevel_.empty() && (tabsFocused_ || capturesKeys()); }
     /// The curve's tab (0: « TOUT », k: CPk) and its zoomed view (the tests).
     int curveTab() const { return cpTab_; }
     void setCurveTab(int tab) { cpTab_ = std::max(0, tab); }
@@ -223,6 +260,44 @@ private:
                            const TasProgress* live);
     /// 2.101: the TAS's mind under the curve: its thoughts, its essayeurs, its memory.
     void drawMind(const TasProgress& p, const Rect& r);
+    /// 2.104 (AdminTasMap.cpp): the tabs of the row selected, what each one is.
+    enum class TabKind { Curve, Map, Section, Mind };
+    struct TabInfo {
+        TabKind kind = TabKind::Curve;
+        int section = 0;  // a section's (0-based)
+    };
+    std::vector<TabInfo> tabsOf(const tasadmin::Row& row) const;
+    bool fullPageTab(const tasadmin::Row& row) const;
+    /// The data of the map: the training's progress (live, or the tests'), its runs' paths, its advice sent.
+    const TasProgress* mapProgress(const tasadmin::Row& row) const;
+    const TasRuns* mapRuns(const tasadmin::Row& row) const;
+    std::vector<TasAdvice> adviceSent(const tasadmin::Row& row) const;
+    bool canAdvise(const tasadmin::Row& row, std::string* why = nullptr) const;
+    /// The tabs' row (two lines each: its name, its gain), at the top of the panel; returns its height.
+    float drawTabs(const tasadmin::Row& row, const Rect& r, const std::vector<TabInfo>& tabs);
+    void drawMapTab(const tasadmin::Row& row, const Rect& r);
+    void drawSectionTab(const tasadmin::Row& row, const Rect& r, int section);
+    /// The level drawn in `dst` for the view `v` (loaded the first time, its terrain baked over frames).
+    bool drawLevel(const std::string& levelId, const Rect& dst, const MapView& v);
+    /// The overlays of the map in `dst` (the best run, the start run, anchors, live tries, memory,
+    /// advice, sections); `section` >= 0: a section's map (its places, the top 3 labelled).
+    void drawOverlays(const tasadmin::Row& row, const Rect& dst, const MapView& v, int section);
+    /// Zoom, pan, framing with the mouse, the keyboard and the gamepad over `dst`.
+    void mapInput(const std::string& id, const Rect& dst, MapView& v, const Rect& world, bool sectionMap);
+    void drawOverview(const tasadmin::Row& row, const Rect& r);
+    void drawMapSide(const tasadmin::Row& row, const Rect& r);
+    void drawAdvicePopover(const tasadmin::Row& row, const Rect& bounds);
+    /// The popover's rect in `bounds` (beside its frame); the powers the words can name (the content's, French and English).
+    Rect adviceRect(const Rect& bounds) const;
+    std::vector<TasAdvicePower> advicePowers() const;
+    bool levelReady(const std::string& levelId) const;
+    /// The whole level (its bounds) and a section's box on the best run (world px).
+    Rect levelBox(const std::string& levelId) const;
+    Rect sectionBox(const tasadmin::Row& row, int section) const;
+    /// A toggle chip (a swatch, a label): returns its width; `on` flipped when clicked.
+    float layerChip(const std::string& id, float x, float y, float h, const std::string& label, Color swatch, bool& on, float maxRight);
+    /// Text wrapped to `w` at `size`, at most `lines` lines, from `y` (returns the height used).
+    float paragraph(const std::string& t, float x, float y, float w, float size, Color c, int lines, FontFace face = FontFace::Body, bool verbatim = false);
     void publish(const tasadmin::Row& r, std::function<void(bool)> done);
     void publishNext();
     std::vector<const tasadmin::Local*> shown() const;
@@ -284,6 +359,38 @@ private:
     bool inList_ = false;  // drawing the rows (their scroll region cuts what is out of it)
     Rect textClip_;        // a scroll region of the curve's panel being drawn: what it cuts is not placed
     std::optional<TasProgress> previewProgress_;  // setPreviewProgress (the tests: a training's file without a training)
+    std::optional<TasRuns> previewRuns_;
+    std::vector<TasAdvice> previewAdvice_;
+    // 2.104: the map and the sections (AdminTasMap.cpp): their views, the level drawn small, the
+    // layers shown, the framing of an advice and its popover.
+    MapView mapView_, secView_;
+    int secViewOf_ = -1;
+    struct LevelView;
+    std::shared_ptr<LevelView> levelView_;  // (shared: its type is AdminTasMap.cpp's)
+    bool layers_[6] = {true, false, true, true, true, true};  // best, start, anchors, live, memory, advice
+    bool secLayers_[4] = {true, true, true, true};            // best, start, anchors, live
+    bool usefulOnly_ = true;
+    enum class Framing { None, Armed, Drawing };
+    Framing framing_ = Framing::None;
+    bool framingSection_ = false;
+    Vec2 frameFrom_;  // world
+    Rect frameWorld_;
+    enum class MapDrag { None, Pan };
+    MapDrag mapDrag_ = MapDrag::None;
+    bool mapDragSection_ = false;
+    Vec2 mapDragFrom_;
+    MapView mapDragView_;
+    Rect popRect_;           // the popover's rect this frame (the map's labels keep off it)
+    std::string viewLevel_;  // the level the views were fitted to
+    struct AdviceDraft {
+        bool open = false, section = false;
+        Rect world;
+        std::string text, parsedFor, error;
+        TasAdvice draft;
+        std::vector<std::string> unknown;
+        bool focusText = false;
+    } advice_;
+    float pulse_ = 0.0f;
     bool stopsOpen_ = false;  // « Arrêts par section »: every section unfolded (scrolled), or the busiest ones
 
     AdminTasLayout layout_;
