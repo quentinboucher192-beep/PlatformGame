@@ -197,6 +197,7 @@ route("GET", `${V}/creations/{creationId}/image/{hash}`, (ctx, viewer) => creati
 // 2.46: the native entities published by an administrator (public: the games download every revision).
 route("GET", `${V}/enemies/revisions`, (ctx) => enemyRevisions.manifest(ctx), { cacheable: true });
 route("GET", `${V}/enemies/{enemyId}/revisions/{revision}/file`, (ctx) => enemyRevisions.file(ctx), { cacheable: true });
+route("GET", `${V}/enemies/assets/{kind}/{name}`, (ctx) => enemyRevisions.assetFile(ctx), { cacheable: true });
 // The machine's runs published by the administrators (tas.ts): every game reads the list now and then.
 route("GET", `${V}/tas`, (ctx) => tas.list(ctx), { cacheable: true });
 route("GET", `${V}/tas/{levelId}/{category}/{revision}/record`, (ctx) => tas.file(ctx, "record"), { cacheable: true });
@@ -471,6 +472,7 @@ route("POST", `${V}/admin/campaign/{levelId}/revert`, (ctx) => campaignRevisions
 route("GET", `${V}/admin/enemies`, (ctx) => enemyRevisions.adminList(ctx));
 route("GET", `${V}/admin/enemies/{enemyId}/revisions`, (ctx) => enemyRevisions.adminHistory(ctx));
 route("POST", `${V}/admin/enemies/{enemyId}/revisions`, (ctx) => enemyRevisions.publish(ctx));
+route("POST", `${V}/admin/enemies`, (ctx) => enemyRevisions.create(ctx));
 // ADMINISTRATION › TAS (tas.ts): the leases of the trainings run on the administrators' computers, the publications.
 route("GET", `${V}/admin/tas`, (ctx) => tas.adminList(ctx));
 route("POST", `${V}/admin/tas/{levelId}/{category}/lease`, (ctx) => tas.acquire(ctx));

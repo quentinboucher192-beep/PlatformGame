@@ -137,6 +137,7 @@
 #include "ui/screens/Navigation.h"
 #include "ui/widgets/HitPartsView.h"
 #include "ui/screens/ReplayCompareNav.h"
+#include "ui/screens/ContentSyncScene.h"
 #include "ui/screens/AsterionFilm.h"
 #include "ui/screens/CosmeticFx.h"
 #include "ui/screens/BossStoryScene.h"
@@ -706,6 +707,11 @@ int main(int argc, char** argv) {
         game.replayDownloads.update();
         game.challenges.update(dt);
         game.updateCampaignRevisions(dt);
+        // « Nouveaux contenus »: the blocking screen while entities are downloaded (never during a level).
+        if (game.enemySync.wantsScreen() && !game.contentSyncShown && !app.anySceneHoldsNotifications() && app.topScene()) {
+            game.contentSyncShown = true;
+            app.pushScene(makeContentSync(game));
+        }
         game.updateServerSuits(dt);
         game.updates.update();
         if (sendPresence) game.updateReleaseCheck(dt);  // a new version announced live

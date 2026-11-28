@@ -21,7 +21,9 @@ struct Request {
 void SDLCALL callback(void* userdata, const char* const* filelist, int /*filter*/) {
     auto* req = static_cast<Request*>(userdata);
     std::string out;
-    if (filelist && filelist[0]) out = filelist[0];
+    // Several files chosen together (openFiles): one per line.
+    if (filelist)
+        for (int i = 0; filelist[i]; ++i) out += (i ? "\n" : "") + std::string(filelist[i]);
     {
         std::lock_guard lock(g_mutex);
         g_results[req->id] = out;
@@ -45,6 +47,13 @@ int openFile(SDL_Window* w, const char* filterName, const char* pattern, const s
     Request* r = make(filterName, pattern);
     int id = r->id;
     SDL_ShowOpenFileDialog(callback, r, w, &r->filter, 1, defaultDir.empty() ? nullptr : defaultDir.c_str(), false);
+    return id;
+}
+
+int openFiles(SDL_Window* w, const char* filterName, const char* pattern, const std::string& defaultDir) {
+    Request* r = make(filterName, pattern);
+    int id = r->id;
+    SDL_ShowOpenFileDialog(callback, r, w, &r->filter, 1, defaultDir.empty() ? nullptr : defaultDir.c_str(), true);
     return id;
 }
 

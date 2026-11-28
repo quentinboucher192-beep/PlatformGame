@@ -33,7 +33,7 @@ void EnemyEditorScene::onEnter() {
     }
     if (admin_) {
         // One native, from the definition online (the revision this game downloaded).
-        if (g_.content.isNativeEnemy(startId_)) select(startId_);
+        if (g_.content.isOnlineEnemy(startId_)) select(startId_);
         return;
     }
     if (!startId_.empty() && g_.content.enemy(startId_)) select(startId_);
@@ -193,7 +193,10 @@ void EnemyEditorScene::newEnemy(bool duplicate) {
 void EnemyEditorScene::saveEnemy() {
     if (!access().save) {
         // A native entity is never saved (the administration publishes them online).
-        if (!admin_) flash("Entité native en lecture seule : « Dupliquer pour modifier » crée votre copie", true);
+        if (!admin_)
+            flash(g_.content.isCreatedEnemy(selectedId_) ? std::string("Entité créée en ligne, en lecture seule : « Dupliquer pour modifier » crée votre copie")
+                                                         : std::string("Entité native en lecture seule : « Dupliquer pour modifier » crée votre copie"),
+                  true);
         return;
     }
     if (work_.id.empty()) {
@@ -430,7 +433,8 @@ void EnemyEditorScene::render(float alpha) {
     // A native of the campaign, for the player: the level editor's read-only banner, with its
     // « Dupliquer pour modifier », above the preview.
     float bannerH = 0.0f;
-    if (!admin_ && editingNative()) {
+    const bool createdOnline = !admin_ && g_.content.isCreatedEnemy(selectedId_);
+    if (!admin_ && (editingNative() || createdOnline)) {
         Rect bar{0, center.y + ui.s(14), std::min(center.w - ui.s(32), ui.s(900)), ui.s(58)};
         bar.x = center.x + center.w * 0.5f - bar.w * 0.5f;
         ui.r().fillRoundedRect(bar, ui.s(10), Color{40, 26, 10, 235});
@@ -438,7 +442,7 @@ void EnemyEditorScene::render(float alpha) {
         const std::string dup = "Dupliquer pour modifier";
         const float bw = std::min(bar.w * 0.4f, ui.text().measure(dup, FontFace::Bold, ui.s(18)).x + ui.s(48));
         const float room = bar.w - bw - ui.s(50);
-        const std::string head = "Entité native de la campagne — lecture seule";
+        const std::string head = createdOnline ? std::string("Entité créée en ligne — lecture seule") : std::string("Entité native de la campagne — lecture seule");
         const std::string sub = "Vous pouvez l'explorer et la tester dans l'arène ; pour la modifier, faites-en votre copie.";
         ui.label(head, {bar.x + ui.s(18), bar.y + ui.s(19)}, ui.fitFont(head, FontFace::Bold, 19, room), ui.theme().warm, Align::Left, FontFace::Bold,
                  VAlign::Middle);

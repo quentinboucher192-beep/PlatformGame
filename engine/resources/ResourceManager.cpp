@@ -16,8 +16,10 @@ void ResourceManager::init(Renderer* renderer, AudioSystem* audio) {
     renderer_ = renderer;
     audio_ = audio;
     owner_ = std::this_thread::get_id();
-    // Installed (native) assets always win; the user folder and packages only add new files.
-    mounts_ = {Paths::assetsDir(), Paths::userDir() / "assets"};
+    // Installed (native) assets always win; the user folder and packages only add new files. The animations and
+    // sheets of the entities made online (docs/ENEMY_FORMAT.md) are always there too: every file is named after
+    // its entity and its SHA-256 (animations/online/, sprites/enemies/online/), checked before it is kept.
+    mounts_ = {Paths::assetsDir(), Paths::userDir() / "assets", Paths::userDir() / "online" / "enemy_assets"};
 }
 
 void ResourceManager::shutdown() {
@@ -28,7 +30,7 @@ void ResourceManager::shutdown() {
 void ResourceManager::pushMount(const fs::path& root) { mounts_.push_back(root); }
 
 void ResourceManager::popMount() {
-    if (mounts_.size() > 2) mounts_.pop_back();
+    if (mounts_.size() > kBaseMounts) mounts_.pop_back();
 }
 
 void ResourceManager::invalidateAnimation(const std::string& rel) {

@@ -150,6 +150,10 @@ exactement à l'état précédent. Une sauvegarde automatique est écrite régul
 
 <p align="center"><img src="media/enemy_editor.png" width="820" alt="Éditeur d'ennemis : Pyrrhax, ses animations et ses statistiques"></p>
 
+Le format des fichiers d'une entité (`enemy.json`, `animation.json`, sa planche), ses règles et le paquet
+`.cenemy` des entités créées par un admin : [ENEMY_FORMAT.md](ENEMY_FORMAT.md). Une entité créée en ligne
+est en lecture seule ici, comme une native (*Dupliquer pour modifier*).
+
 * **Liste** des ennemis (officiels, utilisateur, importés) avec Nouveau, Dupliquer,
   Supprimer (créations utilisateur uniquement, avec confirmation).
 * **Aperçu animé** : choix de l'animation, lecture / pause, rejouer ; option

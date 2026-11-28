@@ -19,6 +19,40 @@ bool safeId(const std::string& s) {
 }
 std::string key(const std::string& id, int revision) { return id + ":" + std::to_string(revision); }
 
+/// An asset path of an entity made online: its folder, "<id>_<the first 12 hex of its SHA-256>" and its extension.
+bool onlineAssetPath(const std::string& path, const std::string& kind, const std::string& sha) {
+    const std::string dir = kind == "animation" ? enemyformat::kOnlineAnimationDir : enemyformat::kOnlineSpriteDir;
+    const std::string ext = kind == "animation" ? ".json" : ".png";
+    if (path.rfind(dir, 0) != 0 || path.size() <= dir.size() + ext.size() + 13) return false;
+    if (path.compare(path.size() - ext.size(), ext.size(), ext) != 0) return false;
+    const std::string stem = path.substr(dir.size(), path.size() - dir.size() - ext.size());
+    const size_t cut = stem.rfind('_');
+    if (cut == std::string::npos || !validEnemyId(stem.substr(0, cut))) return false;
+    return stem.substr(cut + 1) == sha.substr(0, 12);
+}
+
+std::optional<EnemyAssetFile> parseAsset(const Json& a) {
+    if (!a.is_object()) return std::nullopt;
+    EnemyAssetFile f;
+    f.path = jstr(a, "path");
+    f.kind = jstr(a, "kind");
+    f.sha256 = jstr(a, "sha256");
+    f.size = jget<int64_t>(a, "size", 0);
+    f.url = jstr(a, "file");
+    f.texture = jstr(a, "texture");
+    if (f.kind != "animation" && f.kind != "sprite") return std::nullopt;
+    if (!isHex64(f.sha256) || !onlineAssetPath(f.path, f.kind, f.sha256)) return std::nullopt;
+    const size_t max = f.kind == "animation" ? enemyformat::kAnimationMaxBytes : enemyformat::kSpriteMaxBytes;
+    if (f.size <= 0 || f.size > static_cast<int64_t>(max)) return std::nullopt;
+    if (f.url.rfind("/api/v1/enemies/assets/", 0) != 0 || f.url.find("..") != std::string::npos) return std::nullopt;
+    if (f.kind == "animation" && !f.texture.empty() && f.texture.rfind(enemyformat::kOnlineSpriteDir, 0) != 0) return std::nullopt;
+    return f;
+}
+
+Json assetJson(const EnemyAssetFile& f) {
+    return {{"path", f.path}, {"kind", f.kind}, {"sha256", f.sha256}, {"size", f.size}, {"file", f.url}, {"texture", f.texture}};
+}
+
 /// A revision of the manifest, when it is well formed.
 std::optional<EnemyRevisionFile> parseRevision(const std::string& enemyId, const Json& r) {
     if (!r.is_object()) return std::nullopt;
@@ -33,6 +67,7 @@ std::optional<EnemyRevisionFile> parseRevision(const std::string& enemyId, const
     // Only a path of this server's enemy files (never another host).
     const std::string prefix = "/api/v1/enemies/" + enemyId + "/revisions/";
     if (f.path.rfind(prefix, 0) != 0 || f.path.find("..") != std::string::npos) return std::nullopt;
+    f.animation = jstr(r, "animation");
     return f;
 }
 }  // namespace
@@ -73,6 +108,17 @@ bool EnemyRevisionStore::save() const {
 }
 
 void EnemyRevisionStore::forget(ContentDatabase& content) {
+    content.forgetCreatedEnemies();
+    if (!assetsDir_.empty())
+        const Json kept = index_.value("assets", Json::object());
+        for (const auto& [path, a] : kept.items()) {
+            auto f = parseAsset(a);
+            if (!f || f->path != path) continue;
+            std::error_code ec;
+            fs::remove(assetsDir_ / Paths::fromUtf8(path), ec);
+        }
+    index_["created"] = Json::object();
+    index_["assets"] = Json::object();
     const Json files = index_.value("files", Json::object());
     for (const auto& [k, f] : files.items()) {
         const std::string id = jstr(f, "enemy_id");
@@ -94,15 +140,21 @@ std::vector<EnemyRevisionFile> EnemyRevisionStore::applyManifest(const Json& dat
     // The revision numbers are the server's own: those of another server are forgotten.
     if (!jstr(index_, "server").empty() && jstr(index_, "server") != server) forget(content);
     Json current = Json::object();
+    Json created = Json::object();
     const Json files = index_.value("files", Json::object());
     for (const Json& e : data["enemies"]) {
         const std::string id = jstr(e, "enemy_id");
-        if (!safeId(id) || !content.isNativeEnemy(id)) continue;  // not a native of this game
+        // An entity made online by an administrator (never a native's id), or a native of this game.
+        const bool made = jget<bool>(e, "created", false);
+        if (made ? (!validEnemyId(id) || content.isNativeEnemy(id)) : (!safeId(id) || !content.isNativeEnemy(id))) continue;
         const int cur = jget<int>(e, "current", 0);
         if (cur > 0) current[id] = cur;
+        if (made) created[id] = jstr(e, "name", id).substr(0, 200);
         for (const Json& r : e.value("revisions", Json::array())) {
             auto f = parseRevision(id, r);
             if (!f) continue;
+            f->created = made;
+            f->name = jstr(e, "name", id);
             if (!f->minGameVersion.empty() && versionNewer(f->minGameVersion, gameVersion)) continue;  // made with a newer game
             auto it = files.find(key(id, f->revision));
             bool have = it != files.end() && jstr(*it, "sha256") == f->sha256;
@@ -115,7 +167,168 @@ std::vector<EnemyRevisionFile> EnemyRevisionStore::applyManifest(const Json& dat
     }
     index_["server"] = server;
     index_["current"] = current;
+    index_["created"] = created;
+    // The animations and sheets of the entities made online (a server before them lists none).
+    Json assets = Json::object();
+    for (const Json& a : jfield(data, "assets", Json::array()))
+        if (auto f = parseAsset(a)) assets[f->path] = assetJson(*f);
+    index_["assets"] = assets;
     return todo;
+}
+
+std::map<std::string, EnemyAssetFile> EnemyRevisionStore::manifestAssets() const {
+    std::map<std::string, EnemyAssetFile> out;
+    const Json all = index_.value("assets", Json::object());
+    for (const auto& [path, a] : all.items())
+        if (auto f = parseAsset(a); f && f->path == path) out[path] = *f;
+    return out;
+}
+
+std::optional<EnemyAssetFile> EnemyRevisionStore::manifestAsset(const std::string& path) const {
+    auto all = manifestAssets();
+    auto it = all.find(path);
+    if (it == all.end()) return std::nullopt;
+    return it->second;
+}
+
+std::vector<EnemyAssetFile> EnemyRevisionStore::missingAssets() const {
+    std::vector<EnemyAssetFile> out;
+    if (assetsDir_.empty()) return out;
+    for (const auto& [path, f] : manifestAssets()) {
+        auto bytes = FileUtil::readBinary(assetsDir_ / Paths::fromUtf8(path));
+        if (!bytes || Sha256::hex(*bytes) != f.sha256) out.push_back(f);
+    }
+    return out;
+}
+
+void EnemyRevisionStore::noteAssets(const std::vector<EnemyAssetFile>& assets) {
+    if (!index_["assets"].is_object()) index_["assets"] = Json::object();
+    for (const EnemyAssetFile& a : assets)
+        if (auto f = parseAsset(assetJson(a))) index_["assets"][f->path] = assetJson(*f);
+}
+
+Json EnemyRevisionStore::assetToJson(const EnemyAssetFile& f) { return assetJson(f); }
+std::optional<EnemyAssetFile> EnemyRevisionStore::assetFromJson(const Json& j) { return parseAsset(j); }
+
+std::map<std::string, std::string> EnemyRevisionStore::createdEnemies(const std::string& server) const {
+    std::map<std::string, std::string> out;
+    if (jstr(index_, "server") != server) return out;
+    const Json created = index_.value("created", Json::object());
+    for (const auto& [id, name] : created.items()) out[id] = name.is_string() ? name.get<std::string>() : id;
+    return out;
+}
+
+CreatedEnemyCheck EnemyRevisionStore::checkCreated(const EnemyRefs& refsIn, const EnemyRevisionFile& f, const std::string& definition,
+                                                   const std::map<std::string, std::string>& downloaded,
+                                                   const std::map<std::string, EnemyAssetFile>& manifest, const fs::path& assetsDir) {
+    CreatedEnemyCheck out;
+    auto fail = [&](const std::string& why) {
+        out.ok = false;
+        out.error = why;
+        return out;
+    };
+    if (!validEnemyId(f.enemyId) || f.revision < 1) return fail("révision invalide");
+    if (Sha256::hex(definition) != f.sha256) return fail("fichier différent de celui du serveur (SHA-256)");
+    // A file of the manifest: just downloaded (its SHA-256 checked), or kept on this computer (checked again).
+    auto assetBytes = [&](const std::string& path, std::string* bytes, std::string* why) {
+        auto m = manifest.find(path);
+        if (m == manifest.end()) {
+            *why = "« " + path + " » absent de la liste du serveur";
+            return false;
+        }
+        if (auto d = downloaded.find(path); d != downloaded.end()) *bytes = d->second;
+        else if (auto b = FileUtil::readBinary(assetsDir / Paths::fromUtf8(path))) bytes->assign(b->begin(), b->end());
+        else {
+            *why = "« " + path + " » manquant";
+            return false;
+        }
+        if (Sha256::hex(*bytes) != m->second.sha256) {
+            *why = "« " + path + " » différent de celui du serveur (SHA-256)";
+            return false;
+        }
+        return true;
+    };
+    Json j = Json::parse(definition, nullptr, false);
+    if (j.is_discarded() || !j.is_object()) return fail("ce n'est pas une définition d'ennemi");
+    if (jstr(j, "id") != f.enemyId) return fail("identifiant différent");
+    const std::string animation = jstr(j, "animation");
+    EnemyRefs refs = refsIn;
+    refs.enemies.insert(f.enemyId);
+    EnemyCheck c;
+    std::string animText, png, why;
+    const bool own = animation.rfind(enemyformat::kOnlineAnimationDir, 0) == 0;
+    if (own) {
+        if (!assetBytes(animation, &animText, &why)) return fail(why);
+        Json a = Json::parse(animText, nullptr, false);
+        const std::string texture = a.is_object() ? jstr(a, "texture") : std::string();
+        if (texture.rfind(enemyformat::kOnlineSpriteDir, 0) != 0) return fail("planche de l'animation invalide");
+        if (!assetBytes(texture, &png, &why)) return fail(why);
+        checkEnemyDefinition(refs, definition, c, animation);
+        checkEnemyAnimation(animText, c, texture);
+        checkEnemySprite(png, c, true);
+    } else {
+        checkEnemyDefinition(refs, definition, c);
+        if (auto it = refs.animations.find(animation); it != refs.animations.end()) checkEnemyClips(it->second, c);
+    }
+    if (!c.ok()) return fail(c.problems.front().file + " : " + c.problems.front().text);
+    // Its files just downloaded kept (their names hold their SHA-256: an existing one is the same file).
+    if (own)
+        for (const std::string& path : {animation, std::string(jstr(Json::parse(animText, nullptr, false), "texture"))}) {
+            auto d = downloaded.find(path);
+            if (d == downloaded.end()) continue;
+            const fs::path to = assetsDir / Paths::fromUtf8(path);
+            std::error_code ec;
+            fs::create_directories(to.parent_path(), ec);
+            if (!FileUtil::writeTextAtomic(to, d->second)) return fail("écriture impossible : " + path);
+        }
+    out.ok = true;
+    out.def = c.def;
+    return out;
+}
+
+bool EnemyRevisionStore::keepCreated(ContentDatabase& content, const EnemyRevisionFile& f, const std::string& definition, EnemyDefinition def,
+                                     std::string* error) {
+    auto fail = [&](const std::string& why) {
+        if (error) *error = why;
+        Log::warn("Ennemis en ligne : {} (révision {}) refusée ({})", f.enemyId, f.revision, why);
+        return false;
+    };
+    if (dir_.empty() || !validEnemyId(f.enemyId) || f.revision < 1 || content.isNativeEnemy(f.enemyId)) return fail("révision invalide");
+    std::error_code ec;
+    fs::create_directories(dir_, ec);
+    if (!FileUtil::writeTextAtomic(fileOf(f.enemyId, f.revision), definition)) return fail("écriture impossible");
+    Json& files = index_["files"];
+    if (!files.is_object()) files = Json::object();
+    files[key(f.enemyId, f.revision)] = {{"enemy_id", f.enemyId},
+                                         {"revision", f.revision},
+                                         {"sha256", f.sha256},
+                                         {"size", static_cast<int64_t>(definition.size())},
+                                         {"min_game_version", f.minGameVersion},
+                                         {"created", true}};
+    if (!index_["created"].is_object()) index_["created"] = Json::object();
+    if (!index_["created"].contains(f.enemyId)) index_["created"][f.enemyId] = f.name.empty() ? def.name : f.name;
+    if (!index_["current"].is_object()) index_["current"] = Json::object();
+    if (jget<int>(index_["current"], f.enemyId.c_str(), 0) < f.revision) index_["current"][f.enemyId] = f.revision;
+    def.id = f.enemyId;
+    def.sourcePath = Paths::toUtf8(fileOf(f.enemyId, f.revision));
+    if (!content.setEnemyRevision(f.revision, std::move(def), true)) return fail("révision invalide");
+    applyCreated(content);
+    Log::info("Ennemis en ligne : {} (révision {}) installée", f.enemyId, f.revision);
+    return true;
+}
+
+void EnemyRevisionStore::applyCreated(ContentDatabase& content) const {
+    const Json current = index_.value("current", Json::object());
+    const Json created = index_.value("created", Json::object());
+    for (const auto& [id, name] : created.items()) {
+        if (content.isNativeEnemy(id)) continue;
+        const int cur = jget<int>(current, id.c_str(), 0);
+        // Its current revision; meanwhile (a download refused), the newest one kept.
+        int play = 0;
+        for (int r = cur; r >= 1 && !play; --r)
+            if (content.enemyRevision(id, r)) play = r;
+        if (play > 0) content.setCreatedEnemy(id, play);
+    }
 }
 
 bool EnemyRevisionStore::install(ContentDatabase& content, const EnemyRevisionFile& f, const std::string& bytes, std::string* error) {
@@ -166,11 +379,32 @@ int EnemyRevisionStore::applyTo(ContentDatabase& content, const std::string& ser
             Log::warn("Ennemis en ligne : fichier de {} (révision {}) abîmé", id, rev);
             continue;
         }
+        if (jget<bool>(f, "created", false)) {
+            // An entity made online: checked with every rule when it was downloaded; its file and its own
+            // assets checked again here (SHA-256), its definition read as the game reads it.
+            Json j = Json::parse(*text, nullptr, false);
+            if (j.is_discarded() || !j.is_object() || jstr(j, "id") != id || !validEnemyId(id) || content.isNativeEnemy(id)) continue;
+            const std::string anim = jstr(j, "animation");
+            if (anim.rfind(enemyformat::kOnlineAnimationDir, 0) == 0 && !assetsDir_.empty()) {
+                auto m = manifestAssets();
+                auto a = m.find(anim);
+                auto bytes = FileUtil::readBinary(assetsDir_ / Paths::fromUtf8(anim));
+                if (a == m.end() || !bytes || Sha256::hex(*bytes) != a->second.sha256) {
+                    Log::warn("Ennemis en ligne : animation de {} absente ou abîmée ({})", id, anim);
+                    continue;
+                }
+            }
+            EnemyDefinition def = EnemyDefinition::fromJson(j);
+            def.sourcePath = Paths::toUtf8(fileOf(id, rev));
+            if (content.setEnemyRevision(rev, std::move(def), true)) ++n;
+            continue;
+        }
         auto def = parseDefinition(content, id, *text);
         if (!def) continue;
         def->sourcePath = Paths::toUtf8(fileOf(id, rev));
         if (content.setEnemyRevision(rev, std::move(*def))) ++n;
     }
+    applyCreated(content);
     return n;
 }
 

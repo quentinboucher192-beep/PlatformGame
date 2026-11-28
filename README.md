@@ -587,6 +587,11 @@ réutilise l'identifiant d'une entité native est ignoré (renommé à l'import)
   médailles, test immédiat (F5) avec retour à l'éditeur, sauvegarde automatique.
 * **Éditeur d'ennemis** (*Online → Workshop → Éditeur d'ennemis* ou `--enemy-editor`) : aperçu animé, statistiques, comportements IA,
   attaques, phases de boss, arène de test où l'on peut contrôler le joueur.
+* **Entités créées par un admin** (ADMINISTRATION › Ennemis) : *Créer nouveau*, *Dupliquer*, *Importer…*
+  (paquet `.cenemy`, trois fichiers, ou une définition collée), *Exporter*, et le code brut JSON de chaque
+  entité (à copier ; *Modifier le code* pour une entité créée en ligne). Publiées en ligne, puis téléchargées
+  par chaque jeu à sa connexion (écran « Nouveaux contenus »). Format complet, règles et exemples :
+  [docs/ENEMY_FORMAT.md](docs/ENEMY_FORMAT.md).
 
 Voir [docs/EDITORS.md](docs/EDITORS.md).
 

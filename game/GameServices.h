@@ -25,6 +25,7 @@
 #include "game/online/CampaignRevisions.h"
 #include "game/records/KeptRecords.h"
 #include "game/online/EnemyRevisions.h"
+#include "game/online/EnemySync.h"
 #include "game/tas/TasOnline.h"
 #include "game/tas/TasTraining.h"
 #include "game/online/DailyChallenges.h"
@@ -279,6 +280,14 @@ public:
     /// GET /enemies/revisions, every revision missing downloaded and checked. Offline, those
     /// kept on this computer are given to the content at start.
     EnemyRevisionStore enemyRevisions;
+    /// « Nouveaux contenus » (game/online/EnemySync.h): the entities this game misses or has in another version
+    /// (natives edited online, entities made online with their animation and sheet), downloaded and checked when
+    /// the game connects (at start, when it comes back online, every 30 minutes). The blocking screen
+    /// (ui/screens/ContentSyncScene) is shown meanwhile, never during a level.
+    EnemySync enemySync;
+    /// The blocking screen of enemySync is on the stack (set by the screen itself).
+    bool contentSyncShown = false;
+    OnlineState lastOnlineState_ = OnlineState::Idle;
     /// The machine's runs published on Cosmic Online (docs/TAS.md « Courses publiées en ligne »):
     /// the list read now and then, each run downloaded and PLAYED AGAIN on a worker thread
     /// before tasFor() ever gives it; the verified ones kept in <saves>/tas_online (offline too).

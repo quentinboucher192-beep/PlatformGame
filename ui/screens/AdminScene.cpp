@@ -205,6 +205,8 @@ public:
     void handleEvent(const SDL_Event& e) override {
         // 2.61: a file dropped on the window goes to the Studio (Créations › Studio › Importer).
         if (e.type == SDL_EVENT_DROP_FILE && e.drop.data) {
+            // An entity's files (a .cenemy, or its three files) dropped on « Ennemis »: imported.
+            if (tab_ == kTabEnemies) return enemies_.dropFile(e.drop.data);
             if (tab_ != kTabCreations) {
                 tab_ = kTabCreations;
                 creations_.enter();
@@ -229,7 +231,7 @@ public:
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
         bg_.render(g_, 0.6f);
         const bool modal = !confirmId_.empty() || devicePlayer_.is_object() || calendar_.modal() || backups_.modal() || campaign_.modal() ||
-                           clans_.modal() || creations_.modal() || raids_.modal();
+                           clans_.modal() || creations_.modal() || raids_.modal() || enemies_.modal();
         const bool top = g_.app.topScene() == this;
         ui.inputEnabled = top && !modal;
         // 2.41: wider (the calendar's eight columns and its editor side by side).
@@ -242,7 +244,8 @@ public:
         float titleW = cframe::title(ui, "ADMINISTRATION", {x0_, y + hh * 0.5f}, 40, Align::Left, VAlign::Middle, W_ - backW - ui.s(24)).x;
         // 2.61: Esc / B first cancels what the Studio has under way (a selection, a shape...).
         bool back = cframe::back(ui, "back", {x0_ + W_ - backW, y, backW, hh}) ||
-                    (!modal && !(tab_ == kTabCreations && creations_.capturesBack()) && !(tab_ == kTabTas && tas_.capturesBack()) && ui.backPressed());
+                    (!modal && !(tab_ == kTabCreations && creations_.capturesBack()) && !(tab_ == kTabTas && tas_.capturesBack()) &&
+                     !(tab_ == kTabEnemies && enemies_.capturesBack()) && ui.backPressed());
         // The tabs after the title when they fit, else on the line below. Equal tabs, each as
         // wide as its longest label needs (« Calendrier des défis »).
         static const std::vector<std::string> kTabs = {"Joueurs", "Calendrier des défis", "Journal", "Sauvegardes", "Campagne", "Créations", "Ennemis",
@@ -353,6 +356,7 @@ public:
         else if (clans_.modal()) clans_.drawModal();
         else if (raids_.modal()) raids_.drawModal();
         else if (creations_.modal()) creations_.drawModal();  // 2.61: the Studio's windows
+        else if (enemies_.modal()) enemies_.drawModal();      // ADMINISTRATION › Ennemis: create, import, export
         // 2.60: the tooltip of an exclusive item (the rewards of a challenge, the creations), over everything.
         if (confirmId_.empty() && !devicePlayer_.is_object() && !creations_.modal()) {
             if (tab_ == kTabCalendar) calendar_.drawTooltip();
@@ -1308,6 +1312,13 @@ private:
         if (en.is_object()) {
             std::string ename = jstr(en, "enemy_name", jstr(en, "enemy_id"));
             if (const EnemyDefinition* d = g_.content.enemy(jstr(en, "enemy_id"))) ename = d->name;
+            if (action == "admin_enemy_created") {
+                // An entity made online (ADMINISTRATION › Ennemis: « Créer nouveau », « Dupliquer », « Importer… »).
+                const std::string origin = jstr(en, "origin");
+                const std::string how = origin == "duplicate" ? std::string("en dupliquant une entité") : origin == "import" ? std::string("par un import")
+                                                                                                                             : std::string("depuis « Créer nouveau »");
+                return {"Ennemi", ui.theme().violet, "a créé en ligne l'entité « " + ename + " » (" + jstr(en, "enemy_id") + ") " + how};
+            }
             if (action == "admin_enemy_published") {
                 std::string text = "a publié la révision " + std::to_string(jget<int>(en, "revision", 0)) + " de l'entité « " + ename + " »";
                 const Json& levels = jfield(en, "levels", Json::array());

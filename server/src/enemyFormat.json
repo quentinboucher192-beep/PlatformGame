@@ -1,0 +1,1 @@
+{"format":"cosmic.enemy_rules","version":1,"id":{"min":3,"max":40,"pattern":"^[a-z0-9_]{3,40}$"},"limits":{"sheetMax":2048,"frameMax":256,"enemyBytes":262144,"animationBytes":65536,"spriteBytes":4194304},"enums":{},"objects":{},"refs":{"projectile":[],"beam":[],"effect":[],"sound":[],"animation":{}}}

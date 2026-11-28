@@ -773,6 +773,13 @@
    ]
   },
   {
+   "fr": "3 à 40 caractères parmi a-z, 0-9 et _",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
    "fr": "3 à 60 caractères",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
@@ -971,6 +978,18 @@
    ]
   },
   {
+   "fr": "= id",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "= name",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "= somme des meilleurs",
    "where": [
     "ui/screens/ChainTrainingScene.cpp"
@@ -992,6 +1011,20 @@
    "fr": "[EXEMPLE]·2",
    "where": [
     "ui/screens/HudEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "[x, y] attendu",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "[{0}, {1}] hors de l'image (0 à {2}, 0 à {3})",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -1557,6 +1590,13 @@
    ]
   },
   {
+   "fr": "a-z, A-Z, 0-9, _ ou - attendus",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
    "fr": "Abandon de poursuite",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -1981,6 +2021,7 @@
    "where": [
     "game/GameServices.cpp",
     "game/enemies/EnemyDefinition.cpp",
+    "game/enemies/EnemyPackage.cpp",
     "game/gameplay/entities/AbilityEntities.cpp",
     "game/gameplay/entities/HazardEntities.cpp",
     "game/gameplay/entities/InteractiveEntities.cpp",
@@ -3224,19 +3265,30 @@
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp",
     "game/content/AssetCatalog.cpp",
+    "ui/screens/AdminEnemies.cpp",
     "ui/screens/CreatureArt.cpp"
    ]
   },
   {
    "fr": "animation",
    "where": [
-    "game/enemies/EnemyDefinition.cpp"
+    "game/enemies/EnemyDefinition.cpp",
+    "game/enemies/EnemyPackage.cpp",
+    "game/online/EnemyRevisions.cpp",
+    "ui/screens/AdminEnemies.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
    "fr": "Animation (victory, idle…)",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Animation de départ (celles du jeu, avec idle, hurt et death) :",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -3264,6 +3316,18 @@
    ]
   },
   {
+   "fr": "animation introuvable : {0}",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "Animation introuvable dans ce jeu.",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
    "fr": "animation invalide",
    "where": [
     "server/src/enemyRevisions.ts"
@@ -3273,6 +3337,24 @@
    "fr": "Animation suivante ({0} / {1})",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "animation.json : aucun clip de déplacement (move, walk ou run) : obligatoire sauf pour une entité « stationary »",
+   "where": [
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "animation.json : clip « {0} » manquant (l'entité le joue)",
+   "where": [
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "animation.json : la planche ferait {0} × {1} pixels (au plus {2} × {3})",
+   "where": [
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -3400,6 +3482,8 @@
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminCampaign.cpp",
     "ui/screens/AdminClans.cpp",
+    "ui/screens/AdminEnemies.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/AdminGifts.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/BossTrainingScene.cpp",
@@ -3811,6 +3895,7 @@
   {
    "fr": "Appliquer",
    "where": [
+    "ui/screens/AdminEnemies.cpp",
     "ui/screens/ReplayScene.cpp"
    ]
   },
@@ -4555,6 +4640,13 @@
    ]
   },
   {
+   "fr": "assets",
+   "where": [
+    "game/online/EnemyRevisions.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "ASTERION",
    "where": [
     "data/raids/asterion_film.json",
@@ -5239,6 +5331,19 @@
    ]
   },
   {
+   "fr": "attacks",
+   "where": [
+    "game/enemies/EnemyDefinition.cpp",
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "attacks[{0}].id",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "Attaque",
    "where": [
     "engine/input/InputTypes.cpp",
@@ -5317,6 +5422,13 @@
    ]
   },
   {
+   "fr": "attaque « {0} » absente de « attacks »",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
    "fr": "Attaquer",
    "where": [
     "game/tutorial/Tutorial.cpp"
@@ -5328,6 +5440,12 @@
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "ui/screens/BossStatsScene.cpp",
     "ui/widgets/BossSheetWidgets.cpp"
+   ]
+  },
+  {
+   "fr": "Attaques ({0})",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -5790,6 +5908,13 @@
    ]
   },
   {
+   "fr": "au moins un clip est attendu",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
    "fr": "au moins {0} minutes à l'avance",
    "where": [
     "server/src/raids.ts"
@@ -6143,6 +6268,12 @@
    "fr": "Aucun classement n'est remis à zéro : votre record et les classements restent les mêmes.",
    "where": [
     "game/progression/NewsCenter.cpp"
+   ]
+  },
+  {
+   "fr": "aucun clip de déplacement (move, walk ou run) : obligatoire sauf pour une entité « stationary »",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -7007,6 +7138,12 @@
    ]
   },
   {
+   "fr": "Aucune attaque",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "aucune attaque",
    "where": [
     "game/raid/RaidSheets.cpp"
@@ -7152,7 +7289,7 @@
    ]
   },
   {
-   "fr": "Aucune entité native dans ce jeu.",
+   "fr": "Aucune entité dans ce jeu.",
    "where": [
     "ui/screens/AdminEnemies.cpp"
    ]
@@ -8753,6 +8890,7 @@
   {
    "fr": "base64 invalide",
    "where": [
+    "server/src/enemyRevisions.ts",
     "server/src/tas.ts"
    ]
   },
@@ -9436,6 +9574,7 @@
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "game/content/AssetCatalog.cpp",
     "ui/online/RaidHud.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/NotificationsScene.cpp",
     "ui/screens/StatisticsScene.cpp"
    ]
@@ -9447,6 +9586,7 @@
     "editors/level_editor/LevelEditorTools.cpp",
     "game/achievements/Achievements.cpp",
     "game/content/BossStories.cpp",
+    "game/enemies/EnemyPackage.cpp",
     "game/gameplay/Hud.cpp",
     "game/gameplay/entities/ZoneEntities.cpp",
     "game/levels/DifficultyRating.cpp",
@@ -12027,6 +12167,7 @@
   {
    "fr": "ce n'est pas une archive ZIP valide",
    "where": [
+    "game/enemies/EnemyPackage.cpp",
     "packaging/ZipArchive.cpp"
    ]
   },
@@ -12034,6 +12175,12 @@
    "fr": "ce n'est pas une définition d'ennemi",
    "where": [
     "game/online/EnemyRevisions.cpp"
+   ]
+  },
+  {
+   "fr": "ce n'est pas une image PNG",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -12671,6 +12818,12 @@
    ]
   },
   {
+   "fr": "Cendre (CloudShot)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "Cendre de l'œil solaire",
    "where": [
     "data/levels/aethra_03.json"
@@ -12704,6 +12857,12 @@
    "fr": "Cendres de dragon",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "cenemy",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -12851,6 +13010,18 @@
    "fr": "Cet essai a été refusé.",
    "where": [
     "server/src/challenges.ts"
+   ]
+  },
+  {
+   "fr": "Cet identifiant est celui d'une entité native : elle ne se remplace pas (modifiez-la dans son éditeur).",
+   "where": [
+    "server/src/enemyRevisions.ts"
+   ]
+  },
+  {
+   "fr": "Cet identifiant est déjà pris par une entité créée en ligne : renommez-la, ou remplacez celle-ci.",
+   "where": [
+    "server/src/enemyRevisions.ts"
    ]
   },
   {
@@ -13029,6 +13200,12 @@
    "fr": "Cette création est archivée : restaurez-la avant de lui donner une image.",
    "where": [
     "server/src/creationAssets.ts"
+   ]
+  },
+  {
+   "fr": "Cette entité n'est pas encore téléchargée : patientez, ou actualisez.",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -13326,7 +13503,9 @@
   {
    "fr": "champ inconnu",
    "where": [
+    "game/enemies/EnemyPackage.cpp",
     "server/src/challenges.ts",
+    "server/src/enemyFormat.ts",
     "server/src/validate.ts"
    ]
   },
@@ -13334,6 +13513,13 @@
    "fr": "champ invalide",
    "where": [
     "server/src/live.ts"
+   ]
+  },
+  {
+   "fr": "champ obligatoire manquant",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -14113,6 +14299,19 @@
    ]
   },
   {
+   "fr": "Chemin copié.",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "chemin d'animation attendu (…/nom.json)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
    "fr": "Chemin dangereux dans le manifeste : {0}",
    "where": [
     "packaging/PackageImporter.cpp"
@@ -14122,6 +14321,20 @@
    "fr": "Chemin dangereux refusé : {0}",
    "where": [
     "packaging/PackageImporter.cpp"
+   ]
+  },
+  {
+   "fr": "chemin de la planche attendu",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "chemin de la planche attendu (…/nom.png)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -14380,6 +14593,12 @@
    ]
   },
   {
+   "fr": "choisissez ensemble trois fichiers : la définition, l'animation et la planche PNG",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "Choisissez l'autre replay : « Autre replay… »",
    "where": [
     "ui/screens/ReplayScene.cpp"
@@ -14563,12 +14782,6 @@
    "fr": "Choisissez « Historique » sur un niveau pour voir ses révisions et revenir à l'une d'elles.",
    "where": [
     "ui/screens/AdminCampaign.cpp"
-   ]
-  },
-  {
-   "fr": "Choisissez « Historique » sur une entité pour voir ses révisions publiées et les niveaux qui les ont reçues.",
-   "where": [
-    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -15474,6 +15687,19 @@
    ]
   },
   {
+   "fr": "clip « {0} » absent",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "clip « {0} » manquant (l'entité le joue)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "Clips",
    "where": [
     "ui/screens/AdminAssets.cpp"
@@ -15581,7 +15807,26 @@
     "game/online/OnlineTypes.cpp",
     "game/tas/TasProgress.cpp",
     "saves/Settings.cpp",
+    "ui/screens/AdminEnemies.cpp",
     "ui/screens/OnlineMigration.cpp"
+   ]
+  },
+  {
+   "fr": "Code copié",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "Code copié : {0} ligne",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "Code copié : {0} lignes",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -16150,7 +16395,8 @@
   {
    "fr": "combo",
    "where": [
-    "game/enemies/EnemyDefinition.cpp"
+    "game/enemies/EnemyDefinition.cpp",
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -17825,9 +18071,27 @@
    ]
   },
   {
+   "fr": "Copie « {0} » créée en ligne, avec sa propre animation et sa propre planche.",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Copier",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
    "fr": "Copier la clé",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Copier le chemin",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -18291,6 +18555,13 @@
    ]
   },
   {
+   "fr": "couleur #rrggbb ou #rrggbbaa attendue",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
    "fr": "Couleur (#rrggbb)",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -18495,6 +18766,28 @@
     "data/enemies/astrarque.json",
     "data/enemies/echo_forge_core.json",
     "data/enemies/forge_core.json"
+   ]
+  },
+  {
+   "fr": "count",
+   "where": [
+    "engine/animation/Animation.cpp",
+    "game/achievements/Achievements.cpp",
+    "game/cosmetics/Collection.cpp",
+    "game/enemies/EnemyDefinition.cpp",
+    "game/enemies/EnemyPackage.cpp",
+    "game/ghost/PersonalBests.cpp",
+    "game/online/LevelRatings.cpp",
+    "game/online/RaidReviews.cpp",
+    "game/online/Spectate.cpp",
+    "ui/online/RatingWidgets.cpp",
+    "ui/screens/AdminScene.cpp",
+    "ui/screens/ClanRaids.cpp",
+    "ui/screens/OnlineLevelsScene.cpp",
+    "ui/screens/OnlineMigration.cpp",
+    "ui/screens/OnlineRankingScene.cpp",
+    "ui/screens/PlayerProfileScene.cpp",
+    "ui/studio/StudioDoc.cpp"
    ]
   },
   {
@@ -18713,6 +19006,7 @@
    "fr": "Couronne",
    "where": [
     "data/levels/sylvanox_02.json",
+    "game/enemies/EnemyPackage.cpp",
     "game/gameplay/BossBadge.cpp"
    ]
   },
@@ -19410,6 +19704,7 @@
   {
    "fr": "Crâne",
    "where": [
+    "game/enemies/EnemyPackage.cpp",
     "ui/screens/RaidGameScene.cpp",
     "ui/screens/RaidRecapScene.cpp"
    ]
@@ -19611,6 +19906,12 @@
    ]
   },
   {
+   "fr": "Créer et ouvrir l'éditeur",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Créer la version",
    "where": [
     "ui/screens/ProjectsScene.cpp"
@@ -19644,6 +19945,12 @@
    "fr": "Créer le projet",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Créer nouveau",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -19726,6 +20033,12 @@
    ]
   },
   {
+   "fr": "Créée en ligne",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
    "fr": "Créée le {0}",
    "where": [
     "ui/screens/AdminCreations.cpp"
@@ -19741,6 +20054,12 @@
    "fr": "Créée par {0} le {1}",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "créée par {0} le {1}",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -20725,6 +21044,12 @@
    ]
   },
   {
+   "fr": "De nouveaux ennemis ont été publiés sur Cosmic Online. Le jeu les télécharge et les vérifie : il sera jouable dès la fin, hors ligne aussi.",
+   "where": [
+    "ui/screens/ContentSyncScene.cpp"
+   ]
+  },
+  {
    "fr": "De petites âmes pâles s'échappent derrière Nova et s'élèvent en tremblant.",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -20826,6 +21151,26 @@
    "where": [
     "game/enemies/Enemy.cpp",
     "game/player/Player.cpp"
+   ]
+  },
+  {
+   "fr": "death",
+   "where": [
+    "game/enemies/Enemy.cpp",
+    "game/enemies/EnemyDefinition.cpp",
+    "game/enemies/EnemyPackage.cpp",
+    "game/enemies/PhoenixAttacks.cpp",
+    "game/ghost/Ghost.cpp",
+    "game/player/PlayerActions.cpp",
+    "ui/screens/CreatureArt.cpp",
+    "ui/studio/StudioDoc.cpp",
+    "ui/widgets/HitPartsView.cpp"
+   ]
+  },
+  {
+   "fr": "deathSpawn.id",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -21072,6 +21417,12 @@
    "fr": "Depuis le départ du niveau, sans point de contrôle",
    "where": [
     "ui/screens/BossStatsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Depuis le presse-papiers",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -21836,6 +22187,7 @@
     "game/content/ContentDatabase.cpp",
     "game/cosmetics/Collection.cpp",
     "game/enemies/EnemyDefinition.cpp",
+    "game/enemies/EnemyPackage.cpp",
     "game/levels/LevelData.cpp",
     "game/online/AsterionBody.cpp",
     "game/planets/PlanetData.cpp",
@@ -21886,6 +22238,12 @@
    ]
   },
   {
+   "fr": "deux animations : une seule est attendue",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "Deux chemins : la galerie haute, ou le sol fissuré vers le canal englouti.",
    "where": [
     "data/levels/glacior_02.json"
@@ -21898,9 +22256,21 @@
    ]
   },
   {
+   "fr": "deux définitions d'entité (format cosmic.enemy) : une seule est attendue",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "Deux générateurs au sol aux deux bouts, deux sur des îlots en hauteur. Moins de joueurs, moins de générateurs à tenir (un par joueur) ; les deux générateurs de la Jambe gauche coupés pendant l'expédition, un de moins.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "deux images PNG : une seule planche est attendue",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -23044,6 +23414,7 @@
     "editors/enemy_editor/EnemyEditorScene.cpp",
     "editors/level_editor/LevelEditorLayout.cpp",
     "editors/level_editor/LevelEditorPanels.cpp",
+    "ui/screens/AdminEnemies.cpp",
     "ui/studio/Studio.cpp",
     "ui/studio/StudioFrise.cpp"
    ]
@@ -23052,6 +23423,12 @@
    "fr": "Dupliquer (Ctrl+D)",
    "where": [
     "editors/level_editor/LevelEditorPanels.cpp"
+   ]
+  },
+  {
+   "fr": "Dupliquer : {0}",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -23122,6 +23499,13 @@
    "fr": "Durée d'une colonne (s)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "durée de 0,001 à 10 secondes attendue",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -24278,6 +24662,12 @@
    ]
   },
   {
+   "fr": "Définition",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
    "fr": "Définition d'ennemi invalide : {0}",
    "where": [
     "packaging/PackageImporter.cpp"
@@ -24298,7 +24688,20 @@
   {
    "fr": "Définition illisible.",
    "where": [
-    "editors/enemy_editor/EnemyEditorPublish.cpp"
+    "editors/enemy_editor/EnemyEditorPublish.cpp",
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "Définition refusée : {0} problème, rien n'est publié.",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "Définition refusée : {0} problèmes, rien n'est publié.",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -24311,6 +24714,12 @@
    "fr": "Définition trop volumineuse (maximum {0} octets).",
    "where": [
     "server/src/enemyRevisions.ts"
+   ]
+  },
+  {
+   "fr": "Définition, animation et planche",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -24453,6 +24862,7 @@
   {
    "fr": "Dégâts au contact",
    "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/BossStatsScene.cpp"
    ]
   },
@@ -24894,6 +25304,7 @@
    "fr": "Déplacement",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/BossStatsScene.cpp",
     "ui/screens/CreatureArt.cpp"
    ]
@@ -25144,6 +25555,12 @@
    ]
   },
   {
+   "fr": "Eau sombre (Flood)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "Eaux abyssales",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -25173,6 +25590,12 @@
     "editors/level_editor/LevelEditorDialogs.cpp",
     "game/levels/ObjectTypes.cpp",
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "effet",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -25379,6 +25802,12 @@
    "fr": "elle est archivée",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Elle joue cette animation en attendant qu'un import lui en donne une à elle. Elle est publiée en ligne : chaque jeu la télécharge à sa connexion.",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -26545,6 +26974,12 @@
    ]
   },
   {
+   "fr": "Encre (CloudShot, Perch)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "Encre : les blocs en orbite",
    "where": [
     "data/levels/confins_03.json"
@@ -26579,6 +27014,66 @@
     "game/raid/RaidSheets.cpp",
     "packaging/PackageExporter.cpp",
     "saves/HudLayout.cpp"
+   ]
+  },
+  {
+   "fr": "enemy",
+   "where": [
+    "editors/level_editor/LevelEditorViewport.cpp",
+    "game/GameServices.cpp",
+    "game/enemies/EnemyPackage.cpp",
+    "game/gameplay/BossTraining.cpp",
+    "game/gameplay/EntityFactory.cpp",
+    "game/levels/ObjectTypes.cpp",
+    "game/powers/PowerDemos.cpp",
+    "game/progression/NewsCenter.cpp",
+    "game/raid/DreadfangRoutine.cpp",
+    "game/raid/HeartbreakerRoutine.cpp",
+    "game/raid/RaidSheets.cpp",
+    "game/raid/TitanusRoutine.cpp",
+    "game/raid/bots/TacticTitanus.cpp",
+    "packaging/PackageExporter.cpp",
+    "ui/online/ContribTable.cpp",
+    "ui/online/RaidHud.cpp",
+    "ui/screens/AdminScene.cpp",
+    "ui/screens/ContentManagerScene.cpp"
+   ]
+  },
+  {
+   "fr": "enemy.json : animation : « {0} » introuvable dans le jeu",
+   "where": [
+    "server/src/enemyRevisions.ts"
+   ]
+  },
+  {
+   "fr": "enemy.json : fichier trop grand (au plus 256 Kio)",
+   "where": [
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "enemy.json : id : 3 à 40 caractères parmi a-z, 0-9 et _",
+   "where": [
+    "server/src/enemyRevisions.ts"
+   ]
+  },
+  {
+   "fr": "enemy.json : id : « {0} » attendu",
+   "where": [
+    "server/src/enemyRevisions.ts"
+   ]
+  },
+  {
+   "fr": "enemy.json : JSON invalide",
+   "where": [
+    "server/src/enemyFormat.ts",
+    "server/src/enemyRevisions.ts"
+   ]
+  },
+  {
+   "fr": "enemy.json : un objet JSON est attendu",
+   "where": [
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -27188,6 +27683,42 @@
    ]
   },
   {
+   "fr": "Entité Cosmic Platformer",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Entité créée en ligne : « Publier… » met en ligne une nouvelle révision, téléchargée par tous les jeux, et une nouvelle révision de chaque niveau de la campagne qui l'utilise, avec le choix des records pour chacun. Sa planche et ses clips restent les siens (un import les remplace). Les autres niveaux jouent sa révision en ligne.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorPublish.cpp"
+   ]
+  },
+  {
+   "fr": "Entité créée en ligne — lecture seule",
+   "where": [
+    "editors/enemy_editor/EnemyEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Entité créée en ligne, en lecture seule : « Dupliquer pour modifier » crée votre copie",
+   "where": [
+    "editors/enemy_editor/EnemyEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Entité exportée",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Entité inconnue.",
+   "where": [
+    "server/src/enemyRevisions.ts"
+   ]
+  },
+  {
    "fr": "Entité native : sa définition est celle de tous les niveaux de la campagne qui l'utilisent. « Publier… » met en ligne une nouvelle révision et une nouvelle révision de chacun de ces niveaux, avec le choix des records pour chacun. Ses planches d'animation et leurs durées restent celles du jeu. Les niveaux de la communauté et les vôtres gardent la définition du jeu.",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
@@ -27206,9 +27737,16 @@
    ]
   },
   {
-   "fr": "Entité native inconnue.",
+   "fr": "Entité « {0} » créée en ligne : son éditeur s'ouvre.",
    "where": [
-    "server/src/enemyRevisions.ts"
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "entité « {0} » inconnue",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -28419,12 +28957,20 @@
   {
    "fr": "export",
    "where": [
-    "game/achievements/AchievementSuggestions.cpp"
+    "game/achievements/AchievementSuggestions.cpp",
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "Export impossible : {0}",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
    "fr": "Exporter",
    "where": [
+    "ui/screens/AdminEnemies.cpp",
     "ui/screens/ContentManagerScene.cpp"
    ]
   },
@@ -28449,6 +28995,7 @@
   {
    "fr": "Exporté : {0}",
    "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/ContentManagerScene.cpp"
    ]
   },
@@ -28747,7 +29294,8 @@
   {
    "fr": "Famille",
    "where": [
-    "editors/enemy_editor/EnemyEditorProperties.cpp"
+    "editors/enemy_editor/EnemyEditorProperties.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -28944,6 +29492,7 @@
     "ui/online/RaidTestGuests.cpp",
     "ui/screens/AdminBackups.cpp",
     "ui/screens/AdminCalendar.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/AdminTasCurve.cpp",
     "ui/screens/ClanScene.cpp",
@@ -29396,6 +29945,12 @@
    ]
   },
   {
+   "fr": "fichier en double dans le paquet : {0}",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "Fichier envoyé. Entrez sa phrase secrète puis « Vérifier » : rien n'est encore modifié.",
    "where": [
     "ui/screens/AdminBackups.cpp"
@@ -29444,6 +29999,12 @@
    ]
   },
   {
+   "fr": "fichier inattendu dans le paquet : « {0} » (seuls enemy.json, animation.json et sprite.png)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "fichier inconnu",
    "where": [
     "server/src/devices.ts"
@@ -29452,6 +30013,7 @@
   {
    "fr": "fichier introuvable",
    "where": [
+    "game/enemies/EnemyPackage.cpp",
     "packaging/ZipArchive.cpp"
    ]
   },
@@ -29471,6 +30033,7 @@
    "fr": "Fichier introuvable.",
    "where": [
     "server/src/community.ts",
+    "server/src/enemyRevisions.ts",
     "server/src/releases.ts"
    ]
   },
@@ -29565,6 +30128,25 @@
    ]
   },
   {
+   "fr": "fichier trop grand (au plus 256 Kio)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "fichier trop grand (au plus 4 Mio)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "fichier trop grand (au plus 64 Kio)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
    "fr": "Fichier trop lourd ({0}, 8 Mo au plus)",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -29640,6 +30222,12 @@
    "fr": "Fichiers manquants : {0}",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
+   ]
+  },
+  {
+   "fr": "Fichiers refusés : {0}",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -29957,6 +30545,7 @@
   {
    "fr": "Flamme",
    "where": [
+    "game/enemies/EnemyPackage.cpp",
     "game/gameplay/BeamRenderer.cpp",
     "game/gameplay/BossBadge.cpp"
    ]
@@ -30049,6 +30638,7 @@
   {
    "fr": "Flocon",
    "where": [
+    "game/enemies/EnemyPackage.cpp",
     "game/gameplay/BossBadge.cpp"
    ]
   },
@@ -30303,6 +30893,7 @@
     "game/achievements/Achievements.cpp",
     "game/content/ContentDatabase.cpp",
     "game/cosmetics/CreationImages.cpp",
+    "game/enemies/EnemyPackage.cpp",
     "game/enemies/HitParts.cpp",
     "game/ghost/Ghost.cpp",
     "game/ghost/GhostStore.cpp",
@@ -33526,8 +34117,7 @@
   {
    "fr": "Historique · {0}",
    "where": [
-    "ui/screens/AdminCampaign.cpp",
-    "ui/screens/AdminEnemies.cpp"
+    "ui/screens/AdminCampaign.cpp"
    ]
   },
   {
@@ -33944,6 +34534,21 @@
    ]
   },
   {
+   "fr": "hurt",
+   "where": [
+    "game/enemies/Enemy.cpp",
+    "game/enemies/EnemyDefinition.cpp",
+    "game/enemies/EnemyPackage.cpp",
+    "game/enemies/HitParts.cpp",
+    "game/enemies/TitanAttacks.cpp",
+    "game/ghost/Ghost.cpp",
+    "game/player/PlayerActions.cpp",
+    "ui/screens/CreatureArt.cpp",
+    "ui/studio/StudioDoc.cpp",
+    "ui/widgets/HitPartsView.cpp"
+   ]
+  },
+  {
    "fr": "Hydre de Givre",
    "where": [
     "data/achievements/achievements.json",
@@ -34054,6 +34659,7 @@
     "game/coop/CoopLevels.cpp",
     "game/cosmetics/Collection.cpp",
     "game/enemies/EnemyDefinition.cpp",
+    "game/enemies/EnemyPackage.cpp",
     "game/ghost/MeasurePoints.cpp",
     "game/ghost/ReplayLibrary.cpp",
     "game/ghost/StartPosStore.cpp",
@@ -34090,6 +34696,8 @@
     "ui/screens/AdminCampaign.cpp",
     "ui/screens/AdminClans.cpp",
     "ui/screens/AdminCreations.cpp",
+    "ui/screens/AdminEnemies.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/AdminGifts.cpp",
     "ui/screens/AdminRaids.cpp",
     "ui/screens/AdminScene.cpp",
@@ -34130,6 +34738,12 @@
    ]
   },
   {
+   "fr": "id : « {0} » attendu (« Dupliquer » ou un import changent l'identifiant)",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
    "fr": "id d'objet invalide",
    "where": [
     "server/src/live.ts"
@@ -34145,7 +34759,14 @@
    "fr": "Identifiant",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
-    "editors/level_editor/LevelEditorDialogs.cpp"
+    "editors/level_editor/LevelEditorDialogs.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Identifiant : 3 à 40 caractères parmi a-z, 0-9 et _.",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -34159,6 +34780,13 @@
    "where": [
     "server/src/campaignRevisions.ts",
     "server/src/enemyRevisions.ts"
+   ]
+  },
+  {
+   "fr": "identifiant d'attaque attendu",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -34200,6 +34828,18 @@
    ]
   },
   {
+   "fr": "Identifiant déjà pris : choisissez-en un autre.",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Identifiant déjà pris : renommer en",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Identifiant invalide",
    "where": [
     "game/enemies/HitParts.cpp"
@@ -34227,6 +34867,19 @@
    "fr": "Identifiant vide",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "identifiant vide",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "identifiant « {0} » déjà pris par une autre attaque",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -34258,6 +34911,64 @@
    "where": [
     "game/enemies/Enemy.cpp",
     "game/player/Player.cpp"
+   ]
+  },
+  {
+   "fr": "idle",
+   "where": [
+    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorViewport.cpp",
+    "game/GameServices.cpp",
+    "game/enemies/BossHazards.cpp",
+    "game/enemies/DragonAttacks.cpp",
+    "game/enemies/Enemy.cpp",
+    "game/enemies/EnemyAttacks.cpp",
+    "game/enemies/EnemyDefinition.cpp",
+    "game/enemies/EnemyPackage.cpp",
+    "game/enemies/GolemAttacks.cpp",
+    "game/enemies/GuardianAttacks.cpp",
+    "game/enemies/LicheAttacks.cpp",
+    "game/enemies/TitanAttacks.cpp",
+    "game/gameplay/BossBadge.cpp",
+    "game/gameplay/entities/AbilityEntities.cpp",
+    "game/gameplay/entities/InteractiveEntities.cpp",
+    "game/gameplay/entities/PickupEntities.cpp",
+    "game/gameplay/entities/PlatformEntities.cpp",
+    "game/gameplay/entities/ZoneEntities.cpp",
+    "game/ghost/Ghost.cpp",
+    "game/player/Player.cpp",
+    "game/player/PlayerActions.cpp",
+    "game/powers/PowerFx.cpp",
+    "ui/online/ContribTable.cpp",
+    "ui/screens/AdminCreations.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp",
+    "ui/screens/BossStatsScene.cpp",
+    "ui/screens/BossStoryScene.cpp",
+    "ui/screens/BossTrainingScene.cpp",
+    "ui/screens/ChallengeRewardsUi.cpp",
+    "ui/screens/CollectionScene.cpp",
+    "ui/screens/CoopLobbyScene.cpp",
+    "ui/screens/CreatureArt.cpp",
+    "ui/screens/CreatureArt.h",
+    "ui/screens/GhostRun.cpp",
+    "ui/screens/GiftArt.cpp",
+    "ui/screens/MainMenuScene.cpp",
+    "ui/screens/PlayerProfileScene.cpp",
+    "ui/screens/RaidRecapScene.cpp",
+    "ui/screens/RaidSheetSketch.cpp",
+    "ui/screens/RaidSheetsScene.cpp",
+    "ui/screens/StatisticsArt.cpp",
+    "ui/screens/StatisticsArt.h",
+    "ui/screens/StatisticsBoss.cpp",
+    "ui/screens/StatisticsLevels.cpp",
+    "ui/screens/StatisticsScene.cpp",
+    "ui/screens/TrainingMarksPanel.cpp",
+    "ui/screens/TrainingSession.cpp",
+    "ui/screens/TutorialScenes.cpp",
+    "ui/studio/StudioDoc.cpp",
+    "ui/studio/StudioFrise.cpp",
+    "ui/widgets/AssetPreview.cpp",
+    "ui/widgets/HitPartsView.cpp"
    ]
   },
   {
@@ -34423,6 +35134,12 @@
    "fr": "il faut les deux générateurs",
    "where": [
     "game/raid/RaidBranch.cpp"
+   ]
+  },
+  {
+   "fr": "il faut une définition (cosmic.enemy), une animation et une planche PNG",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -34669,6 +35386,13 @@
    ]
   },
   {
+   "fr": "image (entier) attendue",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
    "fr": "image carrée de 32 à 256 pixels attendue",
    "where": [
     "server/src/players.ts"
@@ -34724,6 +35448,36 @@
    ]
   },
   {
+   "fr": "image PNG abîmée (en-tête IHDR)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "image PNG illisible",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "image PNG invalide (en-tête IHDR absent)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "image PNG sans pixels (IDAT absent)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "image PNG tronquée",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "Image précédente",
    "where": [
     "engine/input/InputTypes.cpp"
@@ -34733,6 +35487,12 @@
    "fr": "Image précédente de l'animation",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "image RGBA 8 bits attendue (couleur de type {0}, {1} bits)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -34838,6 +35598,13 @@
    ]
   },
   {
+   "fr": "images par seconde de 0,1 à 60 attendues",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
    "fr": "Images PNG",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -34904,6 +35671,13 @@
    ]
   },
   {
+   "fr": "import",
+   "where": [
+    "ui/screens/AdminEnemies.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Import : choix du fichier…",
    "where": [
     "ui/screens/AdminBackups.cpp"
@@ -34942,6 +35716,7 @@
   {
    "fr": "Importer",
    "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/ContentManagerScene.cpp"
    ]
   },
@@ -34950,6 +35725,12 @@
    "where": [
     "ui/screens/GhostSetupScene.cpp",
     "ui/screens/ReplayCompareSetupScene.cpp"
+   ]
+  },
+  {
+   "fr": "Importer une entité",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -34997,6 +35778,7 @@
   {
    "fr": "Importer…",
    "where": [
+    "ui/screens/AdminEnemies.cpp",
     "ui/studio/Studio.cpp"
    ]
   },
@@ -35436,6 +36218,12 @@
    "fr": "Installation du niveau impossible : {0}",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "installation impossible",
+   "where": [
+    "game/online/EnemySync.cpp"
    ]
   },
   {
@@ -36466,6 +37254,7 @@
   {
    "fr": "Jouer hors ligne",
    "where": [
+    "ui/screens/ContentSyncScene.cpp",
     "ui/screens/OnlineAccountScene.cpp"
    ]
   },
@@ -36960,14 +37749,28 @@
   {
    "fr": "JSON invalide",
    "where": [
+    "game/enemies/EnemyPackage.cpp",
     "game/online/LevelFingerprint.cpp",
     "game/tas/TasFile.cpp",
     "game/tas/TasProgress.cpp",
     "server/src/campaignRevisions.ts",
+    "server/src/enemyFormat.ts",
     "server/src/enemyRevisions.ts",
     "server/src/live.ts",
     "server/src/projects.ts",
     "server/src/tas.ts"
+   ]
+  },
+  {
+   "fr": "JSON invalide ({0})",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "json;png",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -37253,6 +38056,12 @@
    ]
   },
   {
+   "fr": "l'animation et la planche vont ensemble",
+   "where": [
+    "server/src/enemyRevisions.ts"
+   ]
+  },
+  {
    "fr": "L'Anneau solaire",
    "where": [
     "data/music/tracks.json"
@@ -37462,6 +38271,12 @@
    "fr": "L'enregistrement est désactivé : Paramètres › Jeu › « Enregistrer mes statistiques ».",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "L'entité a changé entre-temps : rouvrez-la.",
+   "where": [
+    "server/src/enemyRevisions.ts"
    ]
   },
   {
@@ -39104,6 +39919,12 @@
    "where": [
     "game/cosmetics/CreationImages.cpp",
     "server/src/creationAssets.ts"
+   ]
+  },
+  {
+   "fr": "la planche ferait {0} × {1} pixels (au plus {2} × {3})",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -41940,6 +42761,18 @@
    ]
   },
   {
+   "fr": "Le paquet .cenemy (enemy.json, animation.json, sprite.png) est écrit dans le dossier des exports :",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "le paquet ne doit contenir que enemy.json, animation.json et sprite.png",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "Le pas du colosse",
    "where": [
     "data/enemies/titanus.json"
@@ -42223,6 +43056,12 @@
    "fr": "Le premier suit le joueur (s)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Le presse-papiers est vide : copiez d'abord une définition JSON (format cosmic.enemy).",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -42643,6 +43482,12 @@
    "fr": "Le serveur n'accepte que les récompenses débloquées par les succès déclarés par votre jeu ; un profil privé ne montre ni tenue, ni cadre, ni titre (cadre simple dans les classements). Le cadre et le titre ne sont qu'un affichage : ils n'entrent pas dans la vérification des records.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Le serveur ne répond plus depuis {0} s. Vous pouvez attendre, ou jouer hors ligne avec les contenus déjà installés : le reste sera téléchargé à la prochaine connexion.",
+   "where": [
+    "ui/screens/ContentSyncScene.cpp"
    ]
   },
   {
@@ -43237,6 +44082,7 @@
   {
    "fr": "lecture impossible",
    "where": [
+    "game/enemies/EnemyPackage.cpp",
     "game/online/HttpTransportWinHttp.cpp",
     "game/online/LevelFingerprint.cpp",
     "main.cpp",
@@ -43401,6 +44247,12 @@
    "fr": "Les arènes des giga-boss (Singularis, Pyrrhax, le Monolithe) offrent tous les pouvoirs du jeu. Aucun classement n'est remis à zéro : vos records restent valables, en ligne comme dans le jeu.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les autres contenus sont installés. Ceux-ci ont été refusés (fichier abîmé ou non conforme) : le jeu reste jouable sans eux, et ils seront téléchargés de nouveau à la prochaine connexion.",
+   "where": [
+    "ui/screens/ContentSyncScene.cpp"
    ]
   },
   {
@@ -43681,6 +44533,13 @@
    ]
   },
   {
+   "fr": "les créatures du tutoriel et des raids ne s'importent pas",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
    "fr": "Les côtes basses, cuirassées de deux plaques à briser ensemble, à 3 s près : le groupe se partage ; des parasites rampent entre les os.",
    "where": [
     "data/raids/asterion/torse/zone_6.json"
@@ -43882,12 +44741,6 @@
    "fr": "Les ennemis officiels ne peuvent pas être supprimés",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp"
-   ]
-  },
-  {
-   "fr": "Les entités natives de la campagne. Une révision publiée ici est téléchargée par les jeux, avec une nouvelle révision de chaque niveau qui l'utilise : le choix des records se fait niveau par niveau.",
-   "where": [
-    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -44582,6 +45435,12 @@
    "fr": "Les résultats comptent dès que la majorité de votre instance les a confirmés au serveur.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Les révisions publiées de cette entité.",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -45305,6 +46164,13 @@
    ]
   },
   {
+   "fr": "ligne de 0 à 255 attendue",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
    "fr": "ligne de commande",
    "where": [
     "game/online/OnlineSession.cpp"
@@ -45320,6 +46186,18 @@
    "fr": "ligne illisible dans {0}",
    "where": [
     "server/src/backups.ts"
+   ]
+  },
+  {
+   "fr": "Ligne {0} · {1}",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "Ligne {0} · {1} : {2}",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -45477,6 +46355,13 @@
    ]
   },
   {
+   "fr": "liste attendue",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
    "fr": "liste d'attente · rang {0}",
    "where": [
     "ui/screens/RaidRosterScene.cpp"
@@ -45538,6 +46423,13 @@
    ]
   },
   {
+   "fr": "liste de 16 évènements au plus attendue",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
    "fr": "liste de 50 entrées au plus",
    "where": [
     "server/src/creators.ts"
@@ -45547,6 +46439,13 @@
    "fr": "liste de contrôles invalide",
    "where": [
     "server/src/spectate.ts"
+   ]
+  },
+  {
+   "fr": "liste de durées attendue",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -45901,6 +46800,12 @@
    ]
   },
   {
+   "fr": "Lumière d'étoile (Cage)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "Lumière du cœur",
    "where": [
     "data/enemies/heartbreaker_coeur.json"
@@ -46010,7 +46915,8 @@
    "fr": "M",
    "where": [
     "ui/screens/AdminTas.cpp",
-    "ui/screens/NotificationsScene.cpp"
+    "ui/screens/NotificationsScene.cpp",
+    "ui/widgets/CodeView.cpp"
    ]
   },
   {
@@ -47492,6 +48398,7 @@
     "ui/screens/AdminBackups.cpp",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminCreations.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/AdminGifts.cpp",
     "ui/screens/ClanScene.cpp",
     "ui/screens/OnlineAccountScene.cpp",
@@ -47665,7 +48572,7 @@
    ]
   },
   {
-   "fr": "metadata.enemyRevisions.{0} : entité native inconnue",
+   "fr": "metadata.enemyRevisions.{0} : entité inconnue",
    "where": [
     "server/src/enemyRevisions.ts"
    ]
@@ -47824,6 +48731,12 @@
    ]
   },
   {
+   "fr": "min",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "min de jeu",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -47888,6 +48801,12 @@
    "fr": "minoritaire : l'instance a validé une autre valeur",
    "where": [
     "server/src/raidZones.ts"
+   ]
+  },
+  {
+   "fr": "minuscules, chiffres, _",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -48240,6 +49159,12 @@
    "fr": "Modifier le clan…",
    "where": [
     "ui/screens/ClanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Modifier le code",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -49043,6 +49968,12 @@
    ]
   },
   {
+   "fr": "move|walk|run",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "Moyen",
    "where": [
     "game/online/RaidReviews.cpp",
@@ -49530,6 +50461,18 @@
    "fr": "Nappe d'encre",
    "where": [
     "data/enemies/kraken.json"
+   ]
+  },
+  {
+   "fr": "Native · lecture seule",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "Natives et entités créées en ligne : sélectionnez-en une pour voir son code.",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -50538,7 +51481,8 @@
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
     "game/levels/ObjectTypes.cpp",
-    "ui/screens/AdminCreations.cpp"
+    "ui/screens/AdminCreations.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -50591,6 +51535,34 @@
    ]
   },
   {
+   "fr": "nom de 1 à 40 caractères attendu",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "nom de clip attendu",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "nom de clip attendu (a-z, 0-9, _ ; 32 caractères au plus)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "nom de clip attendu (a-z, 0-9, _)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
    "fr": "nom de fichier non UTF-8",
    "where": [
     "server/src/zip.ts"
@@ -50600,6 +51572,12 @@
    "fr": "Nom de l'effet (32 caractères au plus)",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Nom de l'entité",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -50725,6 +51703,13 @@
    ]
   },
   {
+   "fr": "nom vide",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
    "fr": "Nom, couleur, type…",
    "where": [
     "ui/studio/Studio.cpp"
@@ -50743,10 +51728,24 @@
    ]
   },
   {
+   "fr": "nombre attendu",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
    "fr": "nombre d'entrées incohérent",
    "where": [
     "game/online/Replay.cpp",
     "server/src/replay.ts"
+   ]
+  },
+  {
+   "fr": "nombre d'images de 1 à 64 attendu",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -50766,6 +51765,8 @@
   {
    "fr": "nombre entier attendu",
    "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts",
     "server/src/projects.ts"
    ]
   },
@@ -50810,6 +51811,13 @@
    "fr": "non (dès le début seulement)",
    "where": [
     "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "non accepté : chaque clip commence à la première colonne de sa ligne",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -51372,6 +52380,12 @@
    ]
   },
   {
+   "fr": "Nouveaux contenus",
+   "where": [
+    "ui/screens/ContentSyncScene.h"
+   ]
+  },
+  {
    "fr": "Nouveaux niveaux : notifiés",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
@@ -51421,6 +52435,18 @@
    ]
   },
   {
+   "fr": "nouvel identifiant",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Nouvel identifiant : 3 à 40 caractères parmi a-z, 0-9 et _.",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Nouvel objectif de défi « Finir le niveau » : classement à la progression (le plus loin, puis le premier à finir), paliers Bronze et Argent en % du parcours, Or en finissant ; calculés par le serveur depuis le replay.",
    "where": [
     "data/news/changelog.json"
@@ -51463,6 +52489,13 @@
    "fr": "Nouvelle création à partir de « {0} » : pas encore enregistrée.",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "Nouvelle entité",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp",
+    "ui/screens/AdminEnemiesParts.h"
    ]
   },
   {
@@ -52080,8 +53113,10 @@
   {
    "fr": "objet attendu",
    "where": [
+    "game/enemies/EnemyPackage.cpp",
     "server/src/admin.ts",
     "server/src/devices.ts",
+    "server/src/enemyFormat.ts",
     "server/src/enemyRevisions.ts",
     "server/src/live.ts",
     "server/src/raidTests.ts",
@@ -53016,12 +54051,14 @@
   {
    "fr": "Orbe d'énergie",
    "where": [
+    "game/enemies/EnemyPackage.cpp",
     "game/levels/ObjectTypes.cpp"
    ]
   },
   {
    "fr": "Orbe de vie",
    "where": [
+    "game/enemies/EnemyPackage.cpp",
     "game/levels/ObjectTypes.cpp"
    ]
   },
@@ -53198,6 +54235,12 @@
    "fr": "Orpailleur",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Os (Cage)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -53806,6 +54849,24 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Paquet .cenemy…",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Paquet refusé : {0}",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "paquet trop grand (au plus 16 Mio)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -54539,6 +55600,12 @@
    "fr": "pas assez de parties il y a 30 jours",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "Pas d'aperçu : l'animation ou la planche ne se lit pas.",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -56257,6 +57324,7 @@
     "game/enemies/Enemy.cpp",
     "game/enemies/EnemyDefinition.cpp",
     "game/enemies/EnemyDefinition.h",
+    "game/enemies/EnemyPackage.cpp",
     "ui/screens/BossTrainingScene.cpp",
     "ui/screens/StatisticsBoss.cpp"
    ]
@@ -56266,6 +57334,7 @@
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
     "game/enemies/Enemy.cpp",
+    "game/enemies/EnemyPackage.cpp",
     "game/gameplay/BossTraining.cpp",
     "game/gameplay/entities/HazardEntities.cpp",
     "game/gameplay/entities/PlatformEntities.cpp",
@@ -56466,6 +57535,7 @@
    "fr": "phases",
    "where": [
     "game/enemies/EnemyDefinition.cpp",
+    "game/enemies/EnemyPackage.cpp",
     "ui/screens/StatisticsBoss.cpp"
    ]
   },
@@ -56922,9 +57992,21 @@
    ]
   },
   {
+   "fr": "planche de l'animation invalide",
+   "where": [
+    "game/online/EnemyRevisions.cpp"
+   ]
+  },
+  {
    "fr": "planche de Nova · 320 × 864",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "planche introuvable : {0}",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -57210,6 +58292,7 @@
   {
    "fr": "plasma",
    "where": [
+    "game/enemies/EnemyPackage.cpp",
     "game/gameplay/BeamRenderer.cpp",
     "game/levels/ObjectTypes.cpp",
     "game/raid/AsterionHeartRoutine.cpp"
@@ -57219,6 +58302,12 @@
    "fr": "Plasma d'étoile",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Plasma stellaire (Flood)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -58281,6 +59370,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/BossStatsScene.cpp"
    ]
   },
@@ -58523,7 +59613,14 @@
    "where": [
     "game/enemies/EnemyDefinition.cpp",
     "game/enemies/EnemyDefinition.h",
+    "game/enemies/EnemyPackage.cpp",
     "game/gameplay/BossBadge.cpp"
+   ]
+  },
+  {
+   "fr": "Portrait (son sprite)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -59439,6 +60536,12 @@
    ]
   },
   {
+   "fr": "Problèmes :",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "prochain palier : {0} étoiles (encore {1})",
    "where": [
     "ui/screens/RewardsScene.cpp"
@@ -59703,6 +60806,7 @@
    "fr": "projectile",
    "where": [
     "game/enemies/EnemyDefinition.cpp",
+    "game/enemies/EnemyPackage.cpp",
     "game/gameplay/Damage.cpp"
    ]
   },
@@ -60328,9 +61432,21 @@
    ]
   },
   {
+   "fr": "Publication de « {0} »…",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Publication en cours…",
    "where": [
     "ui/screens/AdminTas.cpp"
+   ]
+  },
+  {
+   "fr": "Publication en ligne…",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -60343,6 +61459,7 @@
   {
    "fr": "Publication…",
    "where": [
+    "ui/screens/AdminEnemies.cpp",
     "ui/screens/CommunityPublishScene.cpp"
    ]
   },
@@ -60487,6 +61604,12 @@
    "fr": "Publié sans vérification : la course la fera",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
+   ]
+  },
+  {
+   "fr": "Publiée en ligne, mais pas installée ici ({0}) : elle le sera à la prochaine connexion.",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -62078,6 +63201,7 @@
    "fr": "range",
    "where": [
     "game/enemies/EnemyDefinition.cpp",
+    "game/enemies/EnemyPackage.cpp",
     "game/powers/PowerStats.cpp",
     "game/raid/AsterionHeartRoutine.cpp",
     "game/raid/GravitonRoutine.cpp",
@@ -63294,6 +64418,7 @@
    "fr": "Refusé",
    "where": [
     "game/online/DailyChallenges.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/ChallengesScene.cpp"
    ]
   },
@@ -63335,6 +64460,12 @@
    "where": [
     "ui/online/RaidTestGuests.cpp",
     "ui/screens/RaidEventScene.cpp"
+   ]
+  },
+  {
+   "fr": "Refusée : corrigez le fichier, puis importez-le de nouveau.",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -63927,6 +65058,7 @@
   {
    "fr": "Remplacer",
    "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/PowerChoiceScene.cpp"
    ]
   },
@@ -65047,6 +66179,7 @@
     "editors/enemy_editor/EnemyEditorScene.cpp",
     "engine/input/InputTypes.cpp",
     "ui/screens/AchievementsScene.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/BossStatsScene.cpp",
     "ui/screens/BossTrainingScene.cpp",
     "ui/screens/ChainTrainingScene.cpp",
@@ -66207,6 +67340,7 @@
   {
    "fr": "Réaction",
    "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/NotificationsScene.cpp"
    ]
   },
@@ -67451,6 +68585,7 @@
   {
    "fr": "révision {0}",
    "where": [
+    "ui/screens/AdminEnemies.cpp",
     "ui/screens/ProjectsScene.cpp"
    ]
   },
@@ -67464,6 +68599,18 @@
    "fr": "révision {0}  ·  SHA-256 {1}…{2}  ·  {3}  ·  {4}",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Révision {0} de « {1} » publiée : chaque jeu la télécharge à sa connexion.",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "Révision {0} en ligne",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -68717,6 +69864,7 @@
    "fr": "score",
    "where": [
     "game/enemies/EnemyDefinition.cpp",
+    "game/enemies/EnemyPackage.cpp",
     "game/levels/DifficultyRating.cpp",
     "game/online/OnlineCoop.cpp",
     "game/online/OnlineRecord.cpp",
@@ -70153,6 +71301,12 @@
    ]
   },
   {
+   "fr": "SHA-256 différent",
+   "where": [
+    "game/online/EnemySync.cpp"
+   ]
+  },
+  {
    "fr": "shot {0}: a roster without its generic text",
    "where": [
     "game/content/BossStories.cpp"
@@ -70739,6 +71893,12 @@
    ]
   },
   {
+   "fr": "son",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "Son (sounds/...wav)",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -70760,6 +71920,18 @@
    "fr": "Son : mort",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Son animation (lecture seule : un import la remplace).",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "Son animation, celle du jeu (lecture seule).",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -70928,6 +72100,12 @@
    "fr": "Son histoire, avant le premier combat : « Le Porteur d'aube », le petit oiseau de lumière qui portait le jour aux Confins.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Son import serait refusé :",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -71235,6 +72413,12 @@
    "fr": "Source (id d'objet, pouvoir ou level)",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Source : {0}",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -71690,6 +72874,30 @@
    ]
   },
   {
+   "fr": "sprite.png : fichier trop grand (au plus 4 Mio)",
+   "where": [
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "sprite.png : image RGBA 8 bits attendue (couleur de type {0}, {1} bits)",
+   "where": [
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "sprite.png : {0} × {1} pixels (au plus {2} × {3})",
+   "where": [
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "sprite.png : {0} × {1} pixels : {2} × {3} attendus (frameWidth × plus grand count, frameHeight × lignes utilisées)",
+   "where": [
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
    "fr": "Sprites",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -72015,6 +73223,12 @@
    "fr": "Station de pouvoirs. Pour la suite : {0}. Vous portez {1} pouvoirs au plus : celui que vous laissez reste ici.",
    "where": [
     "game/levels/CampaignPipeline.cpp"
+   ]
+  },
+  {
+   "fr": "stationary",
+   "where": [
+    "game/enemies/EnemyDefinition.cpp"
    ]
   },
   {
@@ -73424,6 +74638,24 @@
    ]
   },
   {
+   "fr": "Sélection copiée",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "Sélection copiée : {0} ligne",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "Sélection copiée : {0} lignes",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
    "fr": "Sélection des niveaux",
    "where": [
     "ui/screens/ResultsScene.cpp"
@@ -73451,6 +74683,12 @@
    "fr": "Sélectionnez un objet dans la vue, ou choisissez un élément dans la bibliothèque puis cliquez (ou tracez un rectangle) pour le placer.\n\n{0} : liste des raccourcis.",
    "where": [
     "editors/level_editor/LevelEditorPanels.cpp"
+   ]
+  },
+  {
+   "fr": "Sélectionnez une entité pour voir son code brut (sa définition JSON et son animation), à copier, ou « Historique » pour ses révisions publiées. « Créer nouveau », « Dupliquer » et « Importer… » publient une entité en ligne : chaque jeu la télécharge à sa connexion.",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -73808,6 +75046,7 @@
    "where": [
     "ui/screens/AdminAssets.cpp",
     "ui/screens/AdminBackups.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/HudEditorScene.cpp",
     "ui/screens/StatisticsScene.cpp",
     "ui/studio/StudioCanvas.cpp",
@@ -74608,6 +75847,12 @@
    "fr": "tentacules",
    "where": [
     "data/enemies/kraken.json"
+   ]
+  },
+  {
+   "fr": "Tentacules (Cage)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -75682,9 +76927,23 @@
    ]
   },
   {
+   "fr": "texte attendu",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
    "fr": "Texte d'entrée",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "texte de {0} à {1} caractères attendu",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -75712,12 +76971,22 @@
     "engine/rendering/Parallax.cpp",
     "engine/rendering/ParticleSystem.cpp",
     "game/content/AssetCatalog.cpp",
+    "game/enemies/EnemyPackage.cpp",
     "game/levels/DecorAtlas.cpp",
     "game/levels/LevelData.cpp",
     "game/levels/TerrainRenderer.cpp",
+    "game/online/EnemyRevisions.cpp",
     "packaging/DependencyCollector.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/widgets/CosmicStyle.cpp",
     "ui/widgets/CosmicStyle2.cpp"
+   ]
+  },
+  {
+   "fr": "texture de rayon",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -77751,6 +79020,12 @@
    ]
   },
   {
+   "fr": "Trois fichiers…",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Trois têtes... et toutes affamées. Restons mobiles !",
    "where": [
     "data/levels/glacior_02.json"
@@ -77937,6 +79212,13 @@
    ]
   },
   {
+   "fr": "true ou false attendu",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
    "fr": "Très bien",
    "where": [
     "game/online/RaidReviews.cpp"
@@ -78031,6 +79313,7 @@
     "editors/level_editor/LevelEditorDialogs.cpp",
     "game/achievements/Achievements.cpp",
     "game/enemies/EnemyDefinition.cpp",
+    "game/enemies/EnemyPackage.cpp",
     "game/levels/LevelData.cpp",
     "game/planets/PlanetData.cpp",
     "ui/screens/AdminAssets.cpp",
@@ -78066,6 +79349,13 @@
    "where": [
     "game/cosmetics/CreationImages.cpp",
     "ui/studio/StudioDoc.cpp"
+   ]
+  },
+  {
+   "fr": "type de dégâts inconnu",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -78141,6 +79431,12 @@
    ]
   },
   {
+   "fr": "Téléchargement des ennemis… {0} / {1}",
+   "where": [
+    "ui/screens/ContentSyncScene.cpp"
+   ]
+  },
+  {
    "fr": "Téléchargement du niveau impossible : {0}",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -78184,7 +79480,20 @@
    "fr": "téléchargement impossible",
    "where": [
     "game/GameServices.cpp",
-    "game/cosmetics/CreationImages.cpp"
+    "game/cosmetics/CreationImages.cpp",
+    "game/online/EnemySync.cpp"
+   ]
+  },
+  {
+   "fr": "téléchargement impossible (réseau)",
+   "where": [
+    "game/online/EnemySync.cpp"
+   ]
+  },
+  {
+   "fr": "téléchargement impossible ({0})",
+   "where": [
+    "game/online/EnemySync.cpp"
    ]
   },
   {
@@ -78238,6 +79547,18 @@
    "fr": "Téléchargement refusé.",
    "where": [
     "ui/screens/AdminBackups.cpp"
+   ]
+  },
+  {
+   "fr": "Téléchargement terminé : {0} fichier refusé",
+   "where": [
+    "ui/screens/ContentSyncScene.cpp"
+   ]
+  },
+  {
+   "fr": "Téléchargement terminé : {0} fichiers refusés",
+   "where": [
+    "ui/screens/ContentSyncScene.cpp"
    ]
   },
   {
@@ -79144,6 +80465,13 @@
    ]
   },
   {
+   "fr": "un objet JSON est attendu",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
    "fr": "Un objet JSON est attendu.",
    "where": [
     "server/src/http.ts"
@@ -79171,6 +80499,12 @@
    "fr": "Un ossuaire oublié dans l'épaisseur du crâne. Une relique y repose.",
    "where": [
     "data/raids/asterion/crane/zone_5.json"
+   ]
+  },
+  {
+   "fr": "Un paquet .cenemy (enemy.json, animation.json, sprite.png), ou ces trois fichiers choisis ensemble (reconnus à leur contenu), ou une définition JSON copiée dont l'animation est déjà dans le jeu. Tout est vérifié avant l'aperçu ; rien n'est publié sans votre accord.",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -79783,6 +81117,19 @@
    "fr": "Une des quatre plaques d'armure du torse : tant qu'il en reste une, rien ne blesse Heartbreaker. Elles repoussent si elles ne tombent pas ensemble.",
    "where": [
     "data/enemies/heartbreaker_plaque.json"
+   ]
+  },
+  {
+   "fr": "Une entité native ne se remplace pas : renommez l'import.",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "une entité ne peut pas se diviser en elle-même",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -81461,6 +82808,12 @@
    ]
   },
   {
+   "fr": "valeur « {0} » inconnue ({1})",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "valeurs attendues : {0}",
    "where": [
     "server/src/accountMigration.ts"
@@ -82002,6 +83355,12 @@
    "fr": "Version du jeu trop ancienne pour les défis.",
    "where": [
     "server/src/challenges.ts"
+   ]
+  },
+  {
+   "fr": "Version du jeu trop ancienne pour publier une entité.",
+   "where": [
+    "server/src/enemyRevisions.ts"
    ]
   },
   {
@@ -82622,6 +83981,7 @@
     "game/enemies/BossAttackSheet.cpp",
     "game/powers/PowerStats.cpp",
     "ui/screens/AdminCalendar.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/BossStatsScene.cpp",
     "ui/studio/StudioCanvas.cpp",
     "ui/widgets/GigabossStatsView.cpp"
@@ -84717,6 +86077,25 @@
    ]
   },
   {
+   "fr": "W",
+   "where": [
+    "ui/widgets/CodeView.cpp"
+   ]
+  },
+  {
+   "fr": "walk",
+   "where": [
+    "game/enemies/Enemy.cpp",
+    "game/enemies/GolemAttacks.cpp",
+    "game/enemies/TitanAttacks.cpp",
+    "game/ghost/Ghost.cpp",
+    "game/player/PlayerActions.cpp",
+    "ui/screens/CreatureArt.cpp",
+    "ui/studio/StudioDoc.cpp",
+    "ui/widgets/HitPartsView.cpp"
+   ]
+  },
+  {
    "fr": "Wallis-et-Futuna",
    "where": [
     "data/online/countries.json",
@@ -85560,6 +86939,7 @@
    "fr": "{0} (copie)",
    "where": [
     "editors/enemy_editor/EnemyEditAccess.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/ProjectsScene.cpp",
     "ui/studio/Studio.cpp"
    ]
@@ -85930,6 +87310,12 @@
    ]
   },
   {
+   "fr": "{0} : compression suspecte",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "{0} : de {1} à {2}",
    "where": [
     "server/src/creationAssets.ts"
@@ -85984,6 +87370,24 @@
    ]
   },
   {
+   "fr": "{0} : fichier introuvable",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : fichier trop grand",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : illisible (archive abîmée)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "{0} : inconnu",
    "where": [
     "server/src/creationAssets.ts"
@@ -86011,6 +87415,12 @@
    "fr": "{0} : joueurs ensemble sur la plaque",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : JSON ni de définition (format cosmic.enemy) ni d'animation (clips)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -86044,6 +87454,12 @@
    ]
   },
   {
+   "fr": "{0} : lecture impossible",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "{0} : liste attendue",
    "where": [
     "server/src/campaignRevisions.ts"
@@ -86059,6 +87475,12 @@
    "fr": "{0} : nettoyée",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : ni une image PNG ni un fichier JSON lisible",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -86868,6 +88290,13 @@
    ]
   },
   {
+   "fr": "{0} clips (au plus 64)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
    "fr": "{0} Cliquez pour réessayer.",
    "where": [
     "ui/screens/MainMenuScene.cpp"
@@ -87205,6 +88634,13 @@
    "fr": "{0} devant B",
    "where": [
     "ui/screens/ReplayGapView.cpp"
+   ]
+  },
+  {
+   "fr": "{0} durées pour {1} images",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -87612,6 +89048,13 @@
    ]
   },
   {
+   "fr": "{0} fichiers",
+   "where": [
+    "ui/screens/AdminEnemies.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "{0} fichiers de replays remplacés restent sur le serveur.",
    "where": [
     "ui/screens/OnlineMigration.cpp"
@@ -87745,6 +89188,20 @@
    "fr": "{0} h {1}:{2}",
    "where": [
     "ui/screens/AdminTas.cpp"
+   ]
+  },
+  {
+   "fr": "{0} hors de [1 ; {1}]",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "{0} hors de [{1} ; {2}]",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -88202,6 +89659,12 @@
    "fr": "{0} m)",
    "where": [
     "ui/screens/PassageWaitView.cpp"
+   ]
+  },
+  {
+   "fr": "{0} manque dans le paquet",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -88773,6 +90236,18 @@
    "fr": "{0} performance(s) à envoyer",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} phase",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "{0} phases",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -89688,6 +91163,13 @@
    ]
   },
   {
+   "fr": "{0} « {1} » introuvable dans le jeu",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
    "fr": "{0} · affinage de la course",
    "where": [
     "ui/screens/AdminTasCurve.cpp"
@@ -89778,6 +91260,12 @@
    ]
   },
   {
+   "fr": "{0} · entité native : lecture seule (son éditeur publie ses révisions)",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
    "fr": "{0} · exact",
    "where": [
     "ui/screens/ReplayScene.cpp"
@@ -89862,6 +91350,12 @@
    ]
   },
   {
+   "fr": "{0} · modifiable : « Modifier le code »",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
    "fr": "{0} · natif",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp"
@@ -89901,6 +91395,12 @@
    "fr": "{0} · parti ailleurs",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · pas encore téléchargée",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -90211,6 +91711,12 @@
    ]
   },
   {
+   "fr": "{0} · {1} · dégâts {2} · portée {3}",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "{0} · {1} · inscrit au Journal",
    "where": [
     "ui/screens/AdminGifts.cpp"
@@ -90283,6 +91789,18 @@
    ]
   },
   {
+   "fr": "{0} × {1} pixels (au plus {2} × {3})",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "{0} × {1} pixels : {2} × {3} attendus (frameWidth × plus grand count, frameHeight × lignes utilisées)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "{0} × {1} px",
    "where": [
     "ui/screens/AdminAssets.cpp",
@@ -90300,6 +91818,12 @@
    "fr": "{0} × {1} px · {2}",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "{0} × {1} · volante",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -90354,6 +91878,13 @@
    "fr": "{0} élément(s) du cache supprimé(s).",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} éléments (au plus {1})",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -90500,6 +92031,18 @@
    ]
   },
   {
+   "fr": "{0}, ligne {1} :",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "{0}, ligne {1} : {2}",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "{0}, principale {1}, secondaire {2}",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -90643,6 +92186,12 @@
    ]
   },
   {
+   "fr": "« Appliquer » vérifie la définition (parseur du jeu, toutes les règles) puis la publie.",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
    "fr": "« Après Asterion » : NOTIFICATIONS, ou la fiche de l'événement.",
    "where": [
     "ui/screens/AsterionFilm.cpp"
@@ -90664,6 +92213,13 @@
    "fr": "« Changer de périphérique » ou A sur une manette libre",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "« cosmic.enemy » attendu",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -90919,6 +92475,25 @@
    ]
   },
   {
+   "fr": "« {0} » absent de la liste du serveur",
+   "where": [
+    "game/online/EnemyRevisions.cpp"
+   ]
+  },
+  {
+   "fr": "« {0} » attendu",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "« {0} » différent de celui du serveur (SHA-256)",
+   "where": [
+    "game/online/EnemyRevisions.cpp"
+   ]
+  },
+  {
    "fr": "« {0} » du jeu a {1} images : seules les {2} premières seront prises.",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -90949,6 +92524,12 @@
    ]
   },
   {
+   "fr": "« {0} » est déjà pris : choisissez-en un autre.",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "« {0} » est en ligne.",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
@@ -90976,6 +92557,30 @@
    "fr": "« {0} » et « {1} » se chevauchent : déplacez ou réduisez l'un des deux pour enregistrer.",
    "where": [
     "ui/screens/HudEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "« {0} » importée et publiée en ligne (révision {1}) : chaque jeu la télécharge à sa connexion.",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "« {0} » introuvable dans le jeu",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "« {0} » manquant",
+   "where": [
+    "game/online/EnemyRevisions.cpp"
+   ]
+  },
+  {
+   "fr": "« {0} » ne peut pas être dupliquée : sa copie ne suivrait pas les règles du format.",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -92330,6 +93935,12 @@
    ]
   },
   {
+   "fr": "Éclat",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "éclat",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
@@ -92558,6 +94169,12 @@
    ]
   },
   {
+   "fr": "écriture de l'archive impossible",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "écriture des fichiers impossible",
    "where": [
     "packaging/PackageImporter.cpp"
@@ -92586,6 +94203,7 @@
   {
    "fr": "écriture impossible : {0}",
    "where": [
+    "game/online/EnemyRevisions.cpp",
     "packaging/ZipArchive.cpp"
    ]
   },
@@ -93302,6 +94920,7 @@
    "fr": "Étoile",
    "where": [
     "data/online/avatars.json",
+    "game/enemies/EnemyPackage.cpp",
     "game/gameplay/BossBadge.cpp",
     "game/online/Clans.cpp",
     "game/planets/PlanetData.cpp",
@@ -93456,6 +95075,13 @@
    "fr": "ÉVOLUTION DU RECORD ET DE LA SOMME DES MEILLEURS",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "évènement après la dernière image du clip",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -93892,6 +95518,7 @@
   {
    "fr": "Œil",
    "where": [
+    "game/enemies/EnemyPackage.cpp",
     "game/gameplay/BossBadge.cpp"
    ]
   },
@@ -93923,6 +95550,20 @@
    "fr": "… ({0} joueurs)",
    "where": [
     "ui/screens/AdminGifts.cpp"
+   ]
+  },
+  {
+   "fr": "… et {0} autres",
+   "where": [
+    "ui/screens/ContentSyncScene.cpp"
+   ]
+  },
+  {
+   "fr": "… et {0} autres problèmes",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "ui/screens/AdminEnemies.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {

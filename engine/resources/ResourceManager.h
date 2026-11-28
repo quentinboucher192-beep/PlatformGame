@@ -28,6 +28,8 @@ public:
     void init(Renderer* renderer, AudioSystem* audio);
     void shutdown();
 
+    /// The mounts set by init() (installation, user folder, the assets of the entities made online): never popped.
+    static constexpr size_t kBaseMounts = 3;
     void pushMount(const fs::path& root);
     void popMount();
     const std::vector<fs::path>& mounts() const { return mounts_; }

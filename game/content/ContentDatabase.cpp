@@ -351,7 +351,17 @@ bool ContentDatabase::deleteUserLevel(const std::string& id) {
 
 std::vector<const EnemyDefinition*> ContentDatabase::enemies() const {
     std::vector<const EnemyDefinition*> v;
-    for (const auto& [id, e] : enemies_) v.push_back(&e);
+    {
+        std::lock_guard<std::mutex> lock(*enemyRevisionsMutex_);
+        for (const auto& [id, e] : enemies_)
+            if (e.builtin || !created_.count(id)) v.push_back(&e);  // an entity made online wins over a player's file
+        for (const auto& [id, rev] : created_) {
+            if (auto n = enemies_.find(id); n != enemies_.end() && n->second.builtin) continue;
+            auto it = enemyRevisions_.find(id);
+            if (it == enemyRevisions_.end()) continue;
+            if (auto r = it->second.find(rev); r != it->second.end()) v.push_back(&r->second);
+        }
+    }
     std::sort(v.begin(), v.end(), [](const auto* a, const auto* b) {
         if (a->isBoss != b->isBoss) return !a->isBoss;
         return a->name < b->name;
@@ -361,7 +371,47 @@ std::vector<const EnemyDefinition*> ContentDatabase::enemies() const {
 
 const EnemyDefinition* ContentDatabase::enemy(const std::string& id) const {
     auto it = enemies_.find(id);
+    if (it != enemies_.end() && it->second.builtin) return &it->second;
+    {
+        std::lock_guard<std::mutex> lock(*enemyRevisionsMutex_);
+        if (auto c = created_.find(id); c != created_.end())
+            if (auto revs = enemyRevisions_.find(id); revs != enemyRevisions_.end())
+                if (auto r = revs->second.find(c->second); r != revs->second.end()) return &r->second;
+    }
     return it == enemies_.end() ? nullptr : &it->second;
+}
+
+bool ContentDatabase::setCreatedEnemy(const std::string& id, int revision) {
+    if (id.empty() || isNativeEnemy(id) || revision < 1) return false;
+    std::lock_guard<std::mutex> lock(*enemyRevisionsMutex_);
+    auto it = enemyRevisions_.find(id);
+    if (it == enemyRevisions_.end() || !it->second.count(revision)) return false;
+    created_[id] = revision;
+    return true;
+}
+
+bool ContentDatabase::isCreatedEnemy(const std::string& id) const {
+    std::lock_guard<std::mutex> lock(*enemyRevisionsMutex_);
+    return created_.count(id) > 0;
+}
+
+int ContentDatabase::createdRevision(const std::string& id) const {
+    std::lock_guard<std::mutex> lock(*enemyRevisionsMutex_);
+    auto it = created_.find(id);
+    return it == created_.end() ? 0 : it->second;
+}
+
+std::vector<std::string> ContentDatabase::createdEnemies() const {
+    std::lock_guard<std::mutex> lock(*enemyRevisionsMutex_);
+    std::vector<std::string> out;
+    for (const auto& [id, rev] : created_) out.push_back(id);
+    return out;
+}
+
+void ContentDatabase::forgetCreatedEnemies() {
+    std::lock_guard<std::mutex> lock(*enemyRevisionsMutex_);
+    for (const auto& [id, rev] : created_) enemyRevisions_.erase(id);
+    created_.clear();
 }
 
 bool ContentDatabase::isNativeEnemy(const std::string& id) const {
@@ -373,14 +423,16 @@ std::string ContentDatabase::freeEnemyId(const std::string& base) const {
     std::string b = FileUtil::slugify(base);
     if (b.empty()) b = "ennemi";
     std::string id = b;
-    for (int n = 2; enemies_.count(id); ++n) id = b + "_" + std::to_string(n);
+    for (int n = 2; enemies_.count(id) || isCreatedEnemy(id); ++n) id = b + "_" + std::to_string(n);
     return id;
 }
 
-bool ContentDatabase::setEnemyRevision(int revision, EnemyDefinition def) {
-    if (revision < 1 || !isNativeEnemy(def.id)) return false;
-    // A native's sheets and sounds: those of the game (never a package's).
-    def.builtin = true;
+bool ContentDatabase::setEnemyRevision(int revision, EnemyDefinition def, bool created) {
+    if (revision < 1 || def.id.empty()) return false;
+    if (created ? isNativeEnemy(def.id) : !isNativeEnemy(def.id)) return false;
+    // A native's sheets and sounds: those of the game (never a package's); an entity made online's: the
+    // game's and its own (<user>/online/enemy_assets, always mounted).
+    def.builtin = !created;
     def.assetRoot.clear();
     std::lock_guard<std::mutex> lock(*enemyRevisionsMutex_);
     auto& revs = enemyRevisions_[def.id];
@@ -413,7 +465,7 @@ std::map<std::string, int> ContentDatabase::enemyBindingOf(const std::string& le
     auto b = metadata.find("enemyRevisions");
     if (b == metadata.end() || !b->is_object()) return out;
     for (const auto& [id, rev] : b->items())
-        if (rev.is_number_integer() && rev.get<int64_t>() >= 1 && rev.get<int64_t>() <= 1000000 && isNativeEnemy(id)) out[id] = rev.get<int>();
+        if (rev.is_number_integer() && rev.get<int64_t>() >= 1 && rev.get<int64_t>() <= 1000000 && isOnlineEnemy(id)) out[id] = rev.get<int>();
     return out;
 }
 
@@ -424,7 +476,7 @@ const EnemyDefinition* ContentDatabase::enemyFor(const std::string& id, const st
 }
 
 bool ContentDatabase::saveUserEnemy(const EnemyDefinition& def) {
-    if (def.id.empty() || isNativeEnemy(def.id) || isNativeEnemy(FileUtil::slugify(def.id))) {
+    if (def.id.empty() || isOnlineEnemy(def.id) || isOnlineEnemy(FileUtil::slugify(def.id))) {
         Log::warn("Refusing to save enemy '{}': native entities are read-only", def.id);
         return false;
     }

@@ -104,8 +104,9 @@ public:
     // Any other level (community, the player's own, a campaign level without that binding)
     // plays the game's own definition (enemy()). Kept across reload(); thread-safe.
     /// Adds (or replaces) revision `revision` of the native enemy `def.id`. False for a
-    /// non-native id or a revision below 1.
-    bool setEnemyRevision(int revision, EnemyDefinition def);
+    /// non-native id or a revision below 1. `created`: a revision of an entity made online by an
+    /// administrator (never a native's id).
+    bool setEnemyRevision(int revision, EnemyDefinition def, bool created = false);
     void removeEnemyRevision(const std::string& id, int revision);
     const EnemyDefinition* enemyRevision(const std::string& id, int revision) const;
     /// The binding of a level: {} unless it is a built-in level (campaign); only native ids.
@@ -115,6 +116,24 @@ public:
     /// does not have it), else the game's own definition.
     const EnemyDefinition* enemyFor(const std::string& id, const std::map<std::string, int>& binding) const;
     const EnemyDefinition* enemyFor(const std::string& id, const LevelData& level) const { return enemyFor(id, enemyBindingOf(level)); }
+
+    // Entities made online by an administrator (ADMINISTRATION › Ennemis: « Créer », « Dupliquer »,
+    // « Importer », docs/ENEMY_FORMAT.md): published on Cosmic Online, downloaded by every game. Their
+    // revisions are kept with the natives' (setEnemyRevision(…, true)); the current one is what every
+    // level not bound to another revision plays (enemy(), enemies()); a campaign level bound to one of
+    // them plays that one, as for a native. Their animation and sheet are assets of
+    // <user>/online/enemy_assets (always mounted). Read-only for the players. Kept across reload();
+    // thread-safe.
+    /// `id` made online, playing `revision` (which must have been given). False for a native's id.
+    bool setCreatedEnemy(const std::string& id, int revision);
+    bool isCreatedEnemy(const std::string& id) const;
+    /// Its current revision (0: not an entity made online).
+    int createdRevision(const std::string& id) const;
+    std::vector<std::string> createdEnemies() const;
+    /// Every entity made online forgotten, with its revisions (another server).
+    void forgetCreatedEnemies();
+    /// A native, or an entity made online: its definition comes from Cosmic Online's revisions.
+    bool isOnlineEnemy(const std::string& id) const { return isNativeEnemy(id) || isCreatedEnemy(id); }
 
     // Powers (native powers cannot be replaced by packages either)
     std::vector<const PowerDefinition*> powers() const;
@@ -149,6 +168,8 @@ private:
     /// revision is prepared off the main thread while the game may download another one).
     std::map<std::string, std::map<int, EnemyDefinition>> enemyRevisions_;
     std::shared_ptr<std::mutex> enemyRevisionsMutex_ = std::make_shared<std::mutex>();
+    /// The entities made online and the revision each one plays (guarded by the same mutex).
+    std::map<std::string, int> created_;
     std::map<std::string, PowerDefinition> powers_;
     std::vector<PackageInfo> packages_;
     std::set<std::string> nativePowers_;

@@ -66,9 +66,14 @@ void EnemyEditorScene::drawAdminPanel(const Rect& r) {
     const float bh = ui.s(52), gap = ui.s(10);
     const float by = r.bottom() - ui.s(16) - bh * 2 - gap;
     const std::string info =
-        "Entité native : sa définition est celle de tous les niveaux de la campagne qui l'utilisent. « Publier… » met en ligne une nouvelle "
-        "révision et une nouvelle révision de chacun de ces niveaux, avec le choix des records pour chacun. Ses planches d'animation et "
-        "leurs durées restent celles du jeu. Les niveaux de la communauté et les vôtres gardent la définition du jeu.";
+        g_.content.isCreatedEnemy(selectedId_)
+            ? std::string("Entité créée en ligne : « Publier… » met en ligne une nouvelle révision, téléchargée par tous les jeux, et une "
+                          "nouvelle révision de chaque niveau de la campagne qui l'utilise, avec le choix des records pour chacun. Sa planche "
+                          "et ses clips restent les siens (un import les remplace). Les autres niveaux jouent sa révision en ligne.")
+            : std::string("Entité native : sa définition est celle de tous les niveaux de la campagne qui l'utilisent. « Publier… » met en ligne "
+                          "une nouvelle révision et une nouvelle révision de chacun de ces niveaux, avec le choix des records pour chacun. Ses "
+                          "planches d'animation et leurs durées restent celles du jeu. Les niveaux de la communauté et les vôtres gardent la "
+                          "définition du jeu.");
     const float ih = ui.text().measureWrapped(info, FontFace::Body, ui.s(15), w).y;
     if (y + ih <= by - ui.s(10)) ui.labelWrapped(info, {x, y}, w, 15, ui.theme().textDim);
     UIContext::ButtonStyle ps;
@@ -130,7 +135,7 @@ void EnemyEditorScene::openPublish() {
                       // The new definition as the games will read it, in the content while the
                       // levels are prepared with it (removed again if nothing is published).
                       Json parsed = Json::parse(p.definition, nullptr, false);
-                      if (parsed.is_discarded() || !g_.content.setEnemyRevision(p.revision, EnemyDefinition::fromJson(parsed))) {
+                      if (parsed.is_discarded() || !g_.content.setEnemyRevision(p.revision, EnemyDefinition::fromJson(parsed), g_.content.isCreatedEnemy(id))) {
                           p.step = 6;
                           p.error = "Définition illisible.";
                           return;
@@ -210,7 +215,12 @@ void EnemyEditorScene::sendPublish() {
                                  f.minGameVersion = COSMIC_VERSION_STRING;
                                  f.path = jstr(r.data, "path");
                                  std::string err;
-                                 if (g_.enemyRevisions.install(g_.content, f, p.definition, &err)) {
+                                 const bool created = g_.content.isCreatedEnemy(id);
+                                 f.created = created;
+                                 f.animation = work_.animation;
+                                 Json sent = Json::parse(p.definition, nullptr, false);
+                                 if (created ? !sent.is_discarded() && g_.enemyRevisions.keepCreated(g_.content, f, p.definition, EnemyDefinition::fromJson(sent), &err)
+                                             : g_.enemyRevisions.install(g_.content, f, p.definition, &err)) {
                                      g_.enemyRevisions.save();
                                      p.pending = false;  // kept for good
                                  }

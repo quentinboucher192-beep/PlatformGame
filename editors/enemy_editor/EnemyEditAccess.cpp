@@ -15,7 +15,16 @@ EnemyEditAccess enemyEditAccess(const ContentDatabase& content, const std::strin
         a.parts = true;  // written into data/enemies/<id>.json (EnemyEditorParts.cpp)
         return a;
     }
-    if (admin) return a;  // the administration only publishes natives
+    if (content.isCreatedEnemy(id)) {
+        // An entity made online by an administrator: read-only for the player (« Dupliquer pour modifier »);
+        // its definition edited and published online in the administration, its sheet and clips its own
+        // (replaced by an import, ADMINISTRATION › Ennemis).
+        if (!admin) return a;
+        a.fields = true;
+        a.publish = true;
+        return a;
+    }
+    if (admin) return a;  // the administration only publishes the entities online
     a.fields = a.id = a.animation = a.save = a.remove = true;
     return a;
 }

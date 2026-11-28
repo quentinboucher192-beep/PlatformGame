@@ -197,7 +197,13 @@ void GameServices::updateServerSuits(float dt) {
 void GameServices::startCampaignRevisions(bool fetch) {
     // 2.45: the enemy revisions first (the level revisions bound to them need them).
     enemyRevisions.setDir(Paths::userDir() / "online" / "enemies");
+    // The animations and sheets of the entities made online: an asset folder always mounted (ResourceManager).
+    enemyRevisions.setAssetsDir(Paths::userDir() / "online" / "enemy_assets");
     enemyRevisions.load();
+    enemySync.assetsDir = enemyRevisions.assetsDir();
+    // The files come through the network thread, never the main one.
+    enemySync.fetch = [this](const std::string& path, size_t maxBytes, std::shared_ptr<std::atomic<size_t>> received,
+                             std::function<void(const HttpResponse&)> done) { online.getBinary(path, std::move(done), maxBytes, std::move(received)); };
     enemyRevisions.applyTo(content, online.config().serverUrl, COSMIC_VERSION_STRING);
     campaignRevisions.setDir(Paths::userDir() / "online" / "campaign");
     campaignRevisions.load();
@@ -227,6 +233,17 @@ void GameServices::updateCampaignRevisions(float dt) {
     if (campaignApplyPending_ && news.scanned()) applyCampaignRevisions();
     tasOnline.update(dt);
     tasTraining.update(dt);
+    // « Nouveaux contenus »: the entities downloaded are given to the content between two frames, never while a
+    // level is played (its world keeps the definitions it started with).
+    if (enemySync.update(dt, !app.anySceneHoldsNotifications(), content, enemyRevisions)) {
+        online.fingerprints().clear();
+        ratings.contentChanged();
+    }
+    // Back online after a failure (or a first answer): what is missing is downloaded at once.
+    const OnlineState st = online.state();
+    const bool cameBack = st == OnlineState::Online && lastOnlineState_ == OnlineState::Offline;
+    lastOnlineState_ = st;
+    if (cameBack && campaignFetch_ && !campaignRefreshing_) refreshCampaignRevisions();
     if (!campaignFetch_ || campaignRefreshing_ || !online.usable()) return;
     campaignTimer_ += dt;
     if (campaignTimer_ >= 30.0f * 60.0f) refreshCampaignRevisions();
@@ -248,26 +265,36 @@ void GameServices::refreshCampaignRevisions(std::function<void(const std::string
             if (!r.ok) return fetchCampaignManifest(done, r.status == 404 ? std::string() : r.message);
             auto todo = enemyRevisions.applyManifest(r.data, server, content, COSMIC_VERSION_STRING);
             enemyRevisions.save();
-            if (todo.empty()) {
-                enemyRevisions.applyTo(content, server, COSMIC_VERSION_STRING);
-                return fetchCampaignManifest(done, {});
+            enemyRevisions.applyTo(content, server, COSMIC_VERSION_STRING);
+            // What is missing (an entity made online also needs its animation and its sheet): downloaded and
+            // checked behind the blocking « Nouveaux contenus » screen, then the campaign's manifest.
+            const auto assets = enemyRevisions.manifestAssets();
+            std::set<std::string> missing;
+            for (const EnemyAssetFile& a : enemyRevisions.missingAssets()) missing.insert(a.path);
+            std::vector<EnemySync::Job> jobs;
+            std::set<std::string> given;  // an asset two revisions share: downloaded once
+            for (const EnemyRevisionFile& f : todo) {
+                EnemySync::Job job;
+                job.rev = f;
+                if (f.created && f.animation.rfind(enemyformat::kOnlineAnimationDir, 0) == 0) {
+                    std::vector<std::string> paths = {f.animation};
+                    if (auto a = assets.find(f.animation); a != assets.end() && !a->second.texture.empty()) paths.push_back(a->second.texture);
+                    for (const std::string& p : paths)
+                        if (auto a = assets.find(p); a != assets.end() && missing.count(p) && given.insert(p).second) job.assets.push_back(a->second);
+                }
+                jobs.push_back(std::move(job));
             }
-            auto left = std::make_shared<size_t>(todo.size());
-            auto errors = std::make_shared<std::string>();
-            for (const EnemyRevisionFile& f : todo)
-                online.getBinary(
-                    f.path,
-                    [this, f, left, errors, done, server](const HttpResponse& h) {
-                        std::string err;
-                        if (h.networkFailure() || h.status != 200) err = "téléchargement impossible";
-                        else enemyRevisions.install(content, f, h.body, &err);
-                        if (!err.empty()) *errors = f.enemyId + " : " + err;
-                        if (--*left > 0) return;
-                        enemyRevisions.save();
-                        enemyRevisions.applyTo(content, server, COSMIC_VERSION_STRING);
-                        fetchCampaignManifest(done, *errors);
-                    },
-                    static_cast<size_t>(f.size) + 1024);
+            if (jobs.empty()) return fetchCampaignManifest(done, {});
+            EnemyRefs refs = EnemyRefs::ofGame(content, &app.resources());
+            for (const EnemyRevisionFile& f : todo) refs.enemies.insert(f.enemyId);
+            for (const auto& [id, name] : enemyRevisions.createdEnemies(server)) refs.enemies.insert(id);
+            enemySync.begin(std::move(jobs), std::move(refs), assets, [this, done, server](const std::string& errors) {
+                enemyRevisions.save();
+                enemyRevisions.applyTo(content, server, COSMIC_VERSION_STRING);
+                online.fingerprints().clear();
+                ratings.contentChanged();
+                fetchCampaignManifest(done, errors);
+            });
         },
         false);
 }

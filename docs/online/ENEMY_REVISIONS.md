@@ -79,9 +79,24 @@ reportés).
 | POST | `/admin/enemies/{id}/revisions` | `{ definition, base_revision, game_version, levels: [{ level_id, base_version, records, level_file, manifest, rating? }] }` → `201 { enemy_id, revision, sha256, size, path, levels: [{ level_id, version, content_hash, records, carried_bests, file }] }` |
 | GET | `/enemies/revisions` (public) | `{ format: "cosmic.enemy_revisions", enemies: [{ enemy_id, current, revisions: [{ revision, sha256, size, min_game_version, path }] }] }` |
 | GET | `/enemies/{id}/revisions/{revision}/file` (public) | la définition, en-têtes `x-content-sha256`, `x-enemy-revision` ; `404 REVISION_NOT_FOUND` |
+| POST | `/admin/enemies` | `{ definition, animation?, sprite? (base64), base_revision, origin, game_version }` → `201 { enemy_id, revision, sha256, size, path, animation, assets }` : une entité créée en ligne (ci-dessous) |
+| GET | `/enemies/assets/{animation\|sprite}/{nom}` (public) | une animation ou une planche d'une entité créée en ligne, en-tête `x-content-sha256` ; `404 ASSET_NOT_FOUND` |
 
 Une entité ajoutée au jeu doit être recopiée dans `enemyCatalog.json`
 (`node scripts/enemies-catalog.mjs`) avant de pouvoir être publiée.
+
+## 5. Entités créées par un admin
+
+ADMINISTRATION › Ennemis crée aussi des entités **qui ne sont pas dans le jeu** : *Créer nouveau*,
+*Dupliquer*, *Importer…* (paquet `.cenemy`, trois fichiers, définition collée). Chacune est vérifiée par le
+jeu puis par le serveur avec les mêmes règles ([../ENEMY_FORMAT.md](../ENEMY_FORMAT.md)), publiée en ligne
+(`POST /admin/enemies`, tables `enemy_creations` et `enemy_assets`, migration `0260_enemy_creations.sql`)
+avec son animation et sa planche, puis téléchargée par chaque jeu (écran « Nouveaux contenus »). Elle a des
+révisions comme une native (sa révision 1 est sa création ; *Remplacer*, *Modifier le code* et *Publier…*
+depuis son éditeur ajoutent les suivantes) ; les niveaux non liés jouent sa révision actuelle, une révision
+de la campagne liée (`metadata.enemyRevisions`) garde la sienne. Son identifiant n'est jamais celui d'une
+native (`409 NATIVE_ENTITY`) ni pris deux fois (`409 ENEMY_EXISTS`). Le manifeste public les liste avec
+`created: true`, leur nom, l'animation de chaque révision et la liste `assets` ; un jeu d'avant les ignore.
 
 ---
 

@@ -16,6 +16,12 @@
 // (format, id, sizes, numbers), each level file as a campaign revision (checkLevelFile, the
 // manifest, its binding); the routes exist only for an active administrator (requireAdminRole).
 // Community levels and the players' own levels keep the shipped definitions.
+//
+// Entities made by an administrator (« Créer », « Dupliquer », « Importer », docs/ENEMY_FORMAT.md): published
+// online first (POST /admin/enemies, enemy_creations), with their own animation and sheet when they have one
+// (enemy_assets, R2), then downloaded by every game (the public manifest lists them and their files). They have
+// revisions like a native (« Remplacer », « Modifier le code », the editor's « Publier… »). Every file is checked
+// again here with the game's rules (enemyFormat.ts).
 
 import { refreshAllClanPoints } from "./clans";
 import { audit, type AuthInfo } from "./auth";
@@ -39,6 +45,18 @@ import type { LevelRow } from "./model";
 import { parseLayout } from "./race";
 import { RULES, rateLimit } from "./ratelimit";
 import { LEVEL_ID_RE, SEMVER_RE, Validator, compareVersions } from "./validate";
+import { fromBase64 } from "./crypto";
+import {
+    ID_RE as CREATED_ID_RE,
+    NATIVE_ANIMATIONS,
+    ONLINE_ANIMATION_DIR,
+    ONLINE_SPRITE_DIR,
+    animationPath,
+    checkAnimationText,
+    checkDefinitionText,
+    checkSprite,
+    missingClips,
+} from "./enemyFormat";
 
 /** Largest definition file accepted (the biggest native is about 20 Kio; the game refuses more than 256 Kio). */
 export const MAX_DEFINITION_BYTES = 256 * 1024;
@@ -48,9 +66,30 @@ const ENEMY_ID_RE = /^[a-z0-9_]{1,64}$/;
 
 const NATIVES: ReadonlyMap<string, string> = new Map((catalog.enemies as { id: string; name: string }[]).map((e) => [e.id, e.name]));
 
+interface CreationRow {
+    enemy_id: string;
+    name: string;
+    origin: string;
+    created_by: string | null;
+    created_by_username: string | null;
+    created_at: string;
+}
+
+interface AssetRow {
+    path: string;
+    enemy_id: string;
+    kind: "animation" | "sprite";
+    file_key: string;
+    file_sha256: string;
+    file_size: number;
+    texture: string | null;
+    created_at: string;
+}
+
 interface RevisionRow {
     enemy_id: string;
     revision: number;
+    animation: string | null;
     file_key: string;
     file_sha256: string;
     file_size: number;
@@ -82,10 +121,71 @@ function levelsOf(r: RevisionRow): Record<string, unknown>[] {
     }
 }
 
-function nativeOr404(ctx: Ctx): string {
+/** The entities made online (id -> their row). */
+async function creations(ctx: Ctx): Promise<Map<string, CreationRow>> {
+    const rows = await ctx.env.DB.prepare("SELECT * FROM enemy_creations ORDER BY enemy_id").all<CreationRow>();
+    return new Map(rows.results.map((r) => [r.enemy_id, r]));
+}
+
+/** A native, or an entity made online: its id (404 otherwise). */
+async function knownOr404(ctx: Ctx): Promise<{ id: string; created: CreationRow | null }> {
     const id = ctx.params.enemyId ?? "";
-    if (!ENEMY_ID_RE.test(id) || !NATIVES.has(id)) throw Errors.notFound("ENEMY_NOT_FOUND", "Entité native inconnue.");
-    return id;
+    if (!ENEMY_ID_RE.test(id)) throw Errors.notFound("ENEMY_NOT_FOUND", "Entité inconnue.");
+    if (NATIVES.has(id)) return { id, created: null };
+    const row = await ctx.env.DB.prepare("SELECT * FROM enemy_creations WHERE enemy_id = ?1").bind(id).first<CreationRow>();
+    if (!row) throw Errors.notFound("ENEMY_NOT_FOUND", "Entité inconnue.");
+    return { id, created: row };
+}
+
+function assetUrl(a: { kind: string; path: string }): string {
+    const name = a.path.slice((a.kind === "animation" ? ONLINE_ANIMATION_DIR : ONLINE_SPRITE_DIR).length);
+    return `/api/v1/enemies/assets/${a.kind}/${name}`;
+}
+
+function assetKey(path: string): string {
+    return `enemy-assets/${path}`;
+}
+
+/**
+ * The clips of an animation an entity made online may play: a native's (the game's list), or one of the
+ * animations kept here (read from R2). null: unknown.
+ */
+async function animationClips(ctx: Ctx, path: string): Promise<Set<string> | null> {
+    const native = NATIVE_ANIMATIONS.get(path);
+    if (native) return new Set(native);
+    if (!path.startsWith(ONLINE_ANIMATION_DIR)) return null;
+    const row = await ctx.env.DB.prepare("SELECT * FROM enemy_assets WHERE path = ?1 AND kind = 'animation'").bind(path).first<AssetRow>();
+    const obj = row ? await ctx.env.STORAGE.get(row.file_key) : null;
+    if (!obj) return null;
+    try {
+        const j = JSON.parse(await obj.text()) as Record<string, unknown>;
+        return new Set(isObject(j.clips) ? Object.keys(j.clips) : []);
+    } catch {
+        return null;
+    }
+}
+
+/** Every entity a definition may name: the natives and those made online. */
+async function knownEnemies(ctx: Ctx): Promise<Set<string>> {
+    return new Set([...NATIVES.keys(), ...(await creations(ctx)).keys()]);
+}
+
+/**
+ * The definition of an entity made online checked with every rule of the game, its animation one of the game's
+ * or of this server's (its clips: those it plays). Throws a 422 DEFINITION_INVALID listing the problems.
+ */
+async function checkCreatedDefinition(ctx: Ctx, text: string, enemyId: string): Promise<{ def: Record<string, unknown>; animation: string }> {
+    const check = checkDefinitionText(text, await knownEnemies(ctx));
+    const problems = [...check.problems];
+    if (check.def && check.def.id !== enemyId) problems.push(`enemy.json : id : « ${enemyId} » attendu`);
+    const animation = check.def && typeof check.def.animation === "string" ? check.def.animation : "";
+    if (!problems.length) {
+        const clips = await animationClips(ctx, animation);
+        if (!clips) problems.push(`enemy.json : animation : « ${animation} » introuvable dans le jeu`);
+        else problems.push(...missingClips(check.clipsNeeded, clips));
+    }
+    if (problems.length) throw new ApiError(422, "DEFINITION_INVALID", "La définition de l'entité n'est pas valide.", problems.slice(0, 40));
+    return { def: check.def!, animation };
 }
 
 /** The current revision of every entity that has one (enemy id -> revision). */
@@ -161,16 +261,29 @@ export async function adminList(ctx: Ctx): Promise<Response> {
            ON c.enemy_id = r.enemy_id AND c.revision = r.revision`,
     ).all<RevisionRow & { n: number }>();
     const cur = new Map(rows.results.map((r) => [r.enemy_id, r]));
+    const made = await creations(ctx);
+    const entry = (id: string, name: string) => {
+        const r = cur.get(id);
+        return {
+            enemy_id: id,
+            name,
+            current: r ? { revision: r.revision, published_by: publisherJson(r), published_at: r.published_at } : null,
+            revisions: r?.n ?? 0,
+        };
+    };
     return json(ctx, {
-        enemies: [...NATIVES].map(([id, name]) => {
-            const r = cur.get(id);
-            return {
-                enemy_id: id,
-                name,
-                current: r ? { revision: r.revision, published_by: publisherJson(r), published_at: r.published_at } : null,
-                revisions: r?.n ?? 0,
-            };
-        }),
+        enemies: [
+            ...[...NATIVES].map(([id, name]) => entry(id, name)),
+            // The entities made online: who made them, when, how.
+            ...[...made.values()].map((c) => ({
+                ...entry(c.enemy_id, c.name),
+                created: {
+                    origin: c.origin,
+                    by: c.created_by || c.created_by_username ? { id: c.created_by, username: c.created_by_username } : null,
+                    at: c.created_at,
+                },
+            })),
+        ],
     });
 }
 
@@ -182,7 +295,8 @@ export async function adminList(ctx: Ctx): Promise<Response> {
  */
 export async function adminHistory(ctx: Ctx): Promise<Response> {
     await requireAdminRole(ctx);
-    const id = nativeOr404(ctx);
+    const known = await knownOr404(ctx);
+    const id = known.id;
     const [revs, current, levels, maxes, bests] = await Promise.all([
         ctx.env.DB.prepare("SELECT * FROM enemy_revisions WHERE enemy_id = ?1 ORDER BY revision DESC").bind(id).all<RevisionRow>(),
         currentRevisions(ctx),
@@ -198,7 +312,8 @@ export async function adminHistory(ctx: Ctx): Promise<Response> {
     const bestsOf = new Map(bests.results.map((b) => [b.level_hash, b.n]));
     return json(ctx, {
         enemy_id: id,
-        name: NATIVES.get(id),
+        name: NATIVES.get(id) ?? known.created?.name,
+        created: known.created !== null,
         current_revision: cur,
         next_revision: cur + 1,
         current_revisions: Object.fromEntries(current),
@@ -256,7 +371,8 @@ interface PreparedLevel {
 export async function publish(ctx: Ctx): Promise<Response> {
     const auth = await requireAdminRole(ctx);
     await rateLimit(ctx, RULES.adminWrite, "player:" + auth.player.id);
-    const enemyId = nativeOr404(ctx);
+    const known = await knownOr404(ctx);
+    const enemyId = known.id;
     const body = await readJsonObject(ctx, 32 * 1024 * 1024);
     const v = new Validator(body, ["definition", "base_revision", "game_version", "levels"]);
     const definition = v.str("definition", { min: 2, max: MAX_DEFINITION_BYTES, multiline: true });
@@ -270,11 +386,14 @@ export async function publish(ctx: Ctx): Promise<Response> {
     if (compareVersions(gameVersion!, ctx.env.MIN_GAME_VERSION) < 0)
         throw new ApiError(426, "GAME_VERSION_UNSUPPORTED", "Version du jeu trop ancienne pour publier une révision.");
     checkDefinition(definition!, enemyId);
+    // An entity made online: every rule of the game, its animation one it may play (its sheet stays its own).
+    const animation = known.created ? (await checkCreatedDefinition(ctx, definition!, enemyId)).animation : String(JSON.parse(definition!).animation);
+    const createdIds = new Set((await creations(ctx)).keys());
 
     const current = await currentRevisions(ctx);
     const cur = current.get(enemyId) ?? 0;
     const revision = cur + 1;
-    const what: Record<string, unknown> = { enemy_id: enemyId, enemy_name: NATIVES.get(enemyId), base_revision: baseRevision };
+    const what: Record<string, unknown> = { enemy_id: enemyId, enemy_name: NATIVES.get(enemyId) ?? known.created?.name, base_revision: baseRevision };
     if (baseRevision !== cur)
         await refuse(ctx, auth, Errors.conflict("BASE_CHANGED", "La définition en ligne a changé entre-temps : rouvrez l'entité.", { current_revision: cur }), what);
 
@@ -334,7 +453,7 @@ export async function publish(ctx: Ctx): Promise<Response> {
             if (binding[enemyId] !== revision) bad.push(`metadata.enemyRevisions.${enemyId} attendu : ${revision}`);
             for (const [k, r] of Object.entries(binding)) {
                 if (k === enemyId) continue;
-                if (!NATIVES.has(k)) bad.push(`metadata.enemyRevisions.${k} : entité native inconnue`);
+                if (!NATIVES.has(k) && !createdIds.has(k)) bad.push(`metadata.enemyRevisions.${k} : entité inconnue`);
                 else if (typeof r !== "number" || !Number.isInteger(r) || r < 1 || r > (current.get(k) ?? 0)) bad.push(`metadata.enemyRevisions.${k} : révision inconnue`);
             }
         }
@@ -439,14 +558,28 @@ export async function publish(ctx: Ctx): Promise<Response> {
     const stmts: D1PreparedStatement[] = [
         ctx.env.DB.prepare(
             `INSERT INTO enemy_revisions (enemy_id, revision, file_key, file_sha256, file_size, min_game_version, levels, published_by,
-               published_by_username, published_at, base_checked)
+               published_by_username, published_at, base_checked, animation)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10,
                CASE WHEN COALESCE((SELECT MAX(revision) FROM enemy_revisions WHERE enemy_id = ?1), 0) = ?11
                      AND (SELECT COUNT(*) FROM levels l JOIN json_each(?12) b
                             ON l.id = json_extract(b.value, '$[0]') AND l.current_version = json_extract(b.value, '$[1]')
                            AND l.content_hash = json_extract(b.value, '$[2]')) = json_array_length(?12)
-                    THEN 1 ELSE 0 END)`,
-        ).bind(enemyId, revision, defKey, defSha, defBytes.byteLength, gameVersion, JSON.stringify(journalLevels), auth.player.id, auth.player.username, now, cur, bases),
+                    THEN 1 ELSE 0 END, ?13)`,
+        ).bind(
+            enemyId,
+            revision,
+            defKey,
+            defSha,
+            defBytes.byteLength,
+            gameVersion,
+            JSON.stringify(journalLevels),
+            auth.player.id,
+            auth.player.username,
+            now,
+            cur,
+            bases,
+            animation,
+        ),
     ];
     if (prepared.length) {
         stmts.push(
@@ -492,7 +625,7 @@ export async function publish(ctx: Ctx): Promise<Response> {
     // 2.66: new revisions of campaign levels: the clans' points follow them.
     await refreshAllClanPoints(ctx.env.DB);
     await audit(ctx, auth.player.id, "admin_enemy_published", {
-        enemy: { enemy_id: enemyId, enemy_name: NATIVES.get(enemyId), revision, from_revision: cur, levels: journalLevels },
+        enemy: { enemy_id: enemyId, enemy_name: NATIVES.get(enemyId) ?? known.created?.name, revision, from_revision: cur, levels: journalLevels },
         by_username: auth.player.username,
     });
     return json(
@@ -523,26 +656,45 @@ export async function publish(ctx: Ctx): Promise<Response> {
  * download and keep (a level revision plays the enemy revisions it is bound to).
  */
 export async function manifest(ctx: Ctx): Promise<Response> {
-    const rows = await ctx.env.DB.prepare("SELECT * FROM enemy_revisions ORDER BY enemy_id, revision").all<RevisionRow>();
+    const [rows, made, assets] = await Promise.all([
+        ctx.env.DB.prepare("SELECT * FROM enemy_revisions ORDER BY enemy_id, revision").all<RevisionRow>(),
+        creations(ctx),
+        ctx.env.DB.prepare("SELECT * FROM enemy_assets ORDER BY path").all<AssetRow>(),
+    ]);
     const byId = new Map<string, RevisionRow[]>();
     for (const r of rows.results) {
-        if (!NATIVES.has(r.enemy_id)) continue;
+        if (!NATIVES.has(r.enemy_id) && !made.has(r.enemy_id)) continue;
         const list = byId.get(r.enemy_id) ?? [];
         list.push(r);
         byId.set(r.enemy_id, list);
     }
     return json(ctx, {
         format: "cosmic.enemy_revisions",
-        enemies: [...byId].map(([id, list]) => ({
-            enemy_id: id,
-            current: list[list.length - 1]!.revision,
-            revisions: list.map((r) => ({
-                revision: r.revision,
-                sha256: r.file_sha256,
-                size: r.file_size,
-                min_game_version: r.min_game_version,
-                path: filePath(id, r.revision),
-            })),
+        enemies: [...byId].map(([id, list]) => {
+            const c = made.get(id);
+            return {
+                enemy_id: id,
+                current: list[list.length - 1]!.revision,
+                // An entity made online (a game before them skips it: it is not one of its natives).
+                ...(c ? { created: true, name: c.name } : {}),
+                revisions: list.map((r) => ({
+                    revision: r.revision,
+                    sha256: r.file_sha256,
+                    size: r.file_size,
+                    min_game_version: r.min_game_version,
+                    path: filePath(id, r.revision),
+                    ...(r.animation ? { animation: r.animation } : {}),
+                })),
+            };
+        }),
+        // The animations and sheets of the entities made online, each checked by its SHA-256 by the games.
+        assets: assets.results.map((a) => ({
+            path: a.path,
+            kind: a.kind,
+            sha256: a.file_sha256,
+            size: a.file_size,
+            file: assetUrl(a),
+            ...(a.texture ? { texture: a.texture } : {}),
         })),
     });
 }
@@ -563,6 +715,191 @@ export async function file(ctx: Ctx): Promise<Response> {
             "cache-control": "public, max-age=3600",
             "x-content-sha256": r.file_sha256,
             "x-enemy-revision": String(r.revision),
+            "x-request-id": ctx.requestId,
+        },
+    });
+}
+
+// ------------------------------------------------------------------ the entities made online
+
+const ORIGINS = ["new", "duplicate", "import", "code"] as const;
+
+/**
+ * POST /admin/enemies {definition, animation?, sprite?, base_revision, origin, game_version}
+ * An entity made by an administrator, published online (then downloaded by every game):
+ *   - `definition`: its enemy.json (format cosmic.enemy, its id never a native's), stored byte for byte;
+ *   - `animation` + `sprite` (base64 PNG), together: its own animation and sheet. Their paths are the game's
+ *     (animations/online/<id>_<sha12>.json, sprites/enemies/online/<id>_<sha12>.png, sha12: the first 12 hex
+ *     digits of the file's SHA-256): the definition's "animation" must name the animation, the animation's
+ *     "texture" the sheet. Without them, its "animation" is one the game or this server already has;
+ *   - `base_revision`: 0 creates it (an id already taken: 409 ENEMY_EXISTS); its current revision adds the next
+ *     one (« Remplacer », « Modifier le code »: 409 BASE_CHANGED when another came in between). A native is
+ *     never replaced here (409 NATIVE_ENTITY: its editor publishes its revisions).
+ * Every file is checked with the game's rules (422 DEFINITION_INVALID, the problems listed). Admin only.
+ */
+export async function create(ctx: Ctx): Promise<Response> {
+    const auth = await requireAdminRole(ctx);
+    await rateLimit(ctx, RULES.adminWrite, "player:" + auth.player.id);
+    const body = await readJsonObject(ctx, 8 * 1024 * 1024);
+    const v = new Validator(body, ["definition", "animation", "sprite", "base_revision", "origin", "game_version"]);
+    const definition = v.str("definition", { min: 2, max: MAX_DEFINITION_BYTES, multiline: true });
+    const animationText = v.str("animation", { min: 2, max: 64 * 1024, multiline: true, optional: true });
+    const spriteB64 = v.str("sprite", { min: 8, max: Math.ceil((4 * 1024 * 1024 * 4) / 3) + 8, optional: true });
+    const baseRevision = v.int("base_revision", { min: 0, max: 1_000_000 }) ?? 0;
+    const origin = v.oneOf("origin", ORIGINS);
+    const gameVersion = v.str("game_version", { max: 16, pattern: SEMVER_RE });
+    if ((animationText === undefined) !== (spriteB64 === undefined)) v.fail("sprite", "l'animation et la planche vont ensemble");
+    v.done();
+    if (compareVersions(gameVersion!, ctx.env.MIN_GAME_VERSION) < 0)
+        throw new ApiError(426, "GAME_VERSION_UNSUPPORTED", "Version du jeu trop ancienne pour publier une entité.");
+    const defBytes = new TextEncoder().encode(definition!);
+    if (defBytes.byteLength > MAX_DEFINITION_BYTES) throw new ApiError(413, "PAYLOAD_TOO_LARGE", `Définition trop volumineuse (maximum ${MAX_DEFINITION_BYTES} octets).`);
+    let parsed: unknown;
+    try {
+        parsed = JSON.parse(definition!);
+    } catch {
+        throw new ApiError(422, "DEFINITION_INVALID", "La définition de l'entité n'est pas valide.", ["enemy.json : JSON invalide"]);
+    }
+    const enemyId = isObject(parsed) && typeof parsed.id === "string" ? parsed.id : "";
+    if (!CREATED_ID_RE.test(enemyId))
+        throw new ApiError(422, "DEFINITION_INVALID", "La définition de l'entité n'est pas valide.", ["enemy.json : id : 3 à 40 caractères parmi a-z, 0-9 et _"]);
+    const what: Record<string, unknown> = { enemy_id: enemyId, enemy_name: isObject(parsed) ? parsed.name : null, base_revision: baseRevision, origin };
+    if (NATIVES.has(enemyId))
+        await refuse(ctx, auth, Errors.conflict("NATIVE_ENTITY", "Cet identifiant est celui d'une entité native : elle ne se remplace pas (modifiez-la dans son éditeur)."), what);
+    const created = await ctx.env.DB.prepare("SELECT * FROM enemy_creations WHERE enemy_id = ?1").bind(enemyId).first<CreationRow>();
+    const current = await currentRevisions(ctx);
+    const cur = current.get(enemyId) ?? 0;
+    if (baseRevision === 0 && created)
+        await refuse(ctx, auth, Errors.conflict("ENEMY_EXISTS", "Cet identifiant est déjà pris par une entité créée en ligne : renommez-la, ou remplacez celle-ci.", { current_revision: cur }), what);
+    if (baseRevision > 0 && !created) throw Errors.notFound("ENEMY_NOT_FOUND", "Entité inconnue.");
+    if (baseRevision > 0 && baseRevision !== cur)
+        await refuse(ctx, auth, Errors.conflict("BASE_CHANGED", "L'entité a changé entre-temps : rouvrez-la.", { current_revision: cur }), what);
+
+    // Its own animation and sheet, when it brings them: their paths, their rules.
+    const problems: string[] = [];
+    const known = new Set([...NATIVES.keys(), ...(await creations(ctx)).keys(), enemyId]);
+    let spriteBytes: Uint8Array | null = null;
+    let animPath = "";
+    let sprPath = "";
+    let animSha = "";
+    let sprSha = "";
+    if (spriteB64 !== undefined && animationText !== undefined) {
+        try {
+            spriteBytes = fromBase64(spriteB64);
+        } catch {
+            throw Errors.validation([{ field: "sprite", message: "base64 invalide" }]);
+        }
+        sprSha = await sha256Hex(spriteBytes);
+        sprPath = `${ONLINE_SPRITE_DIR}${enemyId}_${sprSha.slice(0, 12)}.png`;
+        animSha = await sha256Hex(animationText);
+        animPath = animationPath(enemyId, animSha);
+        const def = checkDefinitionText(definition!, known, animPath);
+        problems.push(...def.problems);
+        const anim = checkAnimationText(animationText, def.clipsNeeded, sprPath);
+        problems.push(...anim.problems);
+        problems.push(...checkSprite(spriteBytes, anim));
+    } else {
+        const def = checkDefinitionText(definition!, known);
+        problems.push(...def.problems);
+        const a = def.def && typeof def.def.animation === "string" ? def.def.animation : "";
+        if (!def.problems.length) {
+            const clips = await animationClips(ctx, a);
+            if (!clips) problems.push(`enemy.json : animation : « ${a} » introuvable dans le jeu`);
+            else problems.push(...missingClips(def.clipsNeeded, clips));
+        }
+        animPath = a;
+    }
+    if (problems.length) await refuse(ctx, auth, new ApiError(422, "DEFINITION_INVALID", "La définition de l'entité n'est pas valide.", problems.slice(0, 40)), what);
+    const name = String((parsed as Record<string, unknown>).name);
+    const revision = cur + 1;
+
+    // The files first (private bucket), removed again when the batch is refused (never one already kept).
+    const now = nowIso();
+    const defSha = await sha256Hex(defBytes);
+    const defKey = fileKey(enemyId, revision, defSha);
+    const newKeys: string[] = [defKey];
+    await ctx.env.STORAGE.put(defKey, defBytes, { httpMetadata: { contentType: "application/json; charset=utf-8" }, customMetadata: { sha256: defSha } });
+    const assets: { path: string; kind: "animation" | "sprite"; sha: string; size: number; texture: string | null }[] = [];
+    if (spriteBytes && animationText !== undefined) {
+        const animBytes = new TextEncoder().encode(animationText);
+        for (const [path, kind, bytes, sha, type, texture] of [
+            [sprPath, "sprite", spriteBytes, sprSha, "image/png", null],
+            [animPath, "animation", animBytes, animSha, "application/json; charset=utf-8", sprPath],
+        ] as const) {
+            assets.push({ path, kind, sha, size: bytes.byteLength, texture });
+            if (await ctx.env.DB.prepare("SELECT 1 FROM enemy_assets WHERE path = ?1").bind(path).first()) continue;
+            await ctx.env.STORAGE.put(assetKey(path), bytes, { httpMetadata: { contentType: type }, customMetadata: { sha256: sha } });
+            newKeys.push(assetKey(path));
+        }
+    }
+    const stmts: D1PreparedStatement[] = [
+        ctx.env.DB.prepare(
+            `INSERT INTO enemy_revisions (enemy_id, revision, file_key, file_sha256, file_size, min_game_version, levels, published_by,
+               published_by_username, published_at, base_checked, animation)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, '[]', ?7, ?8, ?9,
+               CASE WHEN COALESCE((SELECT MAX(revision) FROM enemy_revisions WHERE enemy_id = ?1), 0) = ?10 THEN 1 ELSE 0 END, ?11)`,
+        ).bind(enemyId, revision, defKey, defSha, defBytes.byteLength, gameVersion, auth.player.id, auth.player.username, now, cur, animPath),
+    ];
+    if (baseRevision === 0)
+        stmts.push(
+            ctx.env.DB.prepare(
+                "INSERT INTO enemy_creations (enemy_id, name, origin, created_by, created_by_username, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            ).bind(enemyId, name, origin === "code" ? "new" : origin, auth.player.id, auth.player.username, now),
+        );
+    else stmts.push(ctx.env.DB.prepare("UPDATE enemy_creations SET name = ?2 WHERE enemy_id = ?1").bind(enemyId, name));
+    for (const a of assets)
+        stmts.push(
+            ctx.env.DB.prepare(
+                `INSERT OR IGNORE INTO enemy_assets (path, enemy_id, kind, file_key, file_sha256, file_size, texture, created_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`,
+            ).bind(a.path, enemyId, a.kind, assetKey(a.path), a.sha, a.size, a.texture, now),
+        );
+    try {
+        await ctx.env.DB.batch(stmts);
+    } catch (e) {
+        for (const k of newKeys) await ctx.env.STORAGE.delete(k);
+        const msg = String(e);
+        if (msg.includes("UNIQUE") && baseRevision === 0)
+            await refuse(ctx, auth, Errors.conflict("ENEMY_EXISTS", "Cet identifiant est déjà pris par une entité créée en ligne : renommez-la, ou remplacez celle-ci."), what);
+        if (msg.includes("CHECK") || msg.includes("UNIQUE")) await refuse(ctx, auth, Errors.conflict("BASE_CHANGED", "L'entité a changé entre-temps : rouvrez-la."), what);
+        throw e;
+    }
+    await audit(ctx, auth.player.id, baseRevision === 0 ? "admin_enemy_created" : "admin_enemy_published", {
+        enemy: { enemy_id: enemyId, enemy_name: name, revision, from_revision: cur, origin, levels: [], assets: assets.map((a) => a.path) },
+        by_username: auth.player.username,
+    });
+    return json(
+        ctx,
+        {
+            enemy_id: enemyId,
+            revision,
+            sha256: defSha,
+            size: defBytes.byteLength,
+            path: filePath(enemyId, revision),
+            animation: animPath,
+            assets: assets.map((a) => ({ path: a.path, kind: a.kind, sha256: a.sha, size: a.size, file: assetUrl(a), ...(a.texture ? { texture: a.texture } : {}) })),
+        },
+        { status: 201 },
+    );
+}
+
+/** GET /enemies/assets/{kind}/{name} (public): an animation or a sheet of an entity made online. */
+export async function assetFile(ctx: Ctx): Promise<Response> {
+    const kind = ctx.params.kind ?? "";
+    const name = ctx.params.name ?? "";
+    const re = kind === "animation" ? /^[a-z0-9_]{3,40}_[0-9a-f]{12}\.json$/ : kind === "sprite" ? /^[a-z0-9_]{3,40}_[0-9a-f]{12}\.png$/ : null;
+    if (!re || !re.test(name)) throw Errors.notFound("ASSET_NOT_FOUND", "Fichier introuvable.");
+    const path = (kind === "animation" ? ONLINE_ANIMATION_DIR : ONLINE_SPRITE_DIR) + name;
+    const row = await ctx.env.DB.prepare("SELECT * FROM enemy_assets WHERE path = ?1 AND kind = ?2").bind(path, kind).first<AssetRow>();
+    const obj = row ? await ctx.env.STORAGE.get(row.file_key) : null;
+    if (!row || !obj) throw Errors.notFound("ASSET_NOT_FOUND", "Fichier introuvable.");
+    return new Response(obj.body, {
+        status: 200,
+        headers: {
+            "content-type": kind === "sprite" ? "image/png" : "application/json; charset=utf-8",
+            "x-content-type-options": "nosniff",
+            "cache-control": "public, max-age=31536000, immutable",
+            "x-content-sha256": row.file_sha256,
             "x-request-id": ctx.requestId,
         },
     });

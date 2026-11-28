@@ -16,6 +16,8 @@ class ContentDatabase;
 ///   - ADMINISTRATION › Ennemis (`admin`): the native's definition is edited and published
 ///     online (never saved in the user folder); its identifier, its sheet and the timings of its
 ///     clips stay the game's (the definition file only);
+///   - an entity made online by an administrator (docs/ENEMY_FORMAT.md): read-only for the player, its
+///     definition edited and published like a native's in the administration (its sheet: replaced by an import);
 ///   - 2.76.2: the roles of a boss's hit parts (data/enemies/<id>.json « parts ») are the game's: read-only
 ///     for the player, changed by an administrator only, and only on a native (the player's entities fight
 ///     with their box: their rules would not be read).

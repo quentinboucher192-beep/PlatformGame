@@ -39,7 +39,7 @@ std::set<std::string> enemiesUsedBy(const ContentDatabase& content, const LevelD
     DependencySet deps = DependencyCollector(content, res).collect(level);
     std::set<std::string> out;
     for (const auto& id : deps.enemies)
-        if (content.isNativeEnemy(id)) out.insert(id);
+        if (content.isOnlineEnemy(id)) out.insert(id);
     return out;
 }
 
@@ -71,10 +71,10 @@ EnemyPublicationPlan planEnemyPublication(const ContentDatabase& content, const 
         plan.error = why;
         return plan;
     };
-    if (!content.isNativeEnemy(enemyId) || !content.enemyRevision(enemyId, revision)) return fail("La définition à publier est introuvable.");
+    if (!content.isOnlineEnemy(enemyId) || !content.enemyRevision(enemyId, revision)) return fail("La définition à publier est introuvable.");
     // Every definition online must be here: a level revision plays the current ones.
     for (const auto& [id, rev] : current)
-        if (id != enemyId && rev > 0 && content.isNativeEnemy(id) && !content.enemyRevision(id, rev))
+        if (id != enemyId && rev > 0 && content.isOnlineEnemy(id) && !content.enemyRevision(id, rev))
             return fail("La révision " + std::to_string(rev) + " de « " + enemyName(content, id) +
                         " » n'est pas dans ce jeu : actualisez la liste, ou mettez le jeu à jour.");
     for (const PlanetData* p : content.planets()) {
