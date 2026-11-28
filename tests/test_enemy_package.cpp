@@ -377,6 +377,18 @@ TEST_CASE("Enemy package: a copy has its own id, its own animation and sheet; ed
     EnemyDefinition mine = *content.enemy("orig_mob");
     CHECK(!content.saveUserEnemy(mine));
     CHECK(content.isOnlineEnemy("orig_mob") && !content.isNativeEnemy("orig_mob"));
+    // A campaign level revision bound to its revision 1 keeps it (records, replays); any other level plays the
+    // current one (the copy's revision 2).
+    {
+        auto level = content.loadLevel("aethra_01");
+        CHECK(level.has_value());
+        LevelData bound = *level;
+        setEnemyBinding(bound, {{"orig_mob_copie", 1}});
+        CHECK(content.enemyBindingOf(bound).at("orig_mob_copie") == 1);
+        CHECK(content.enemyFor("orig_mob_copie", bound)->hp == 3);
+        CHECK(content.enemyFor("orig_mob_copie", *level)->hp == 9);
+        CHECK(content.enemyFor("orig_mob_copie", std::map<std::string, int>{{"orig_mob_copie", 7}}) == nullptr);
+    }
     // Kept: a game started again plays them, offline (store read back, files checked).
     CHECK(store.save());
     ContentDatabase again;

@@ -374,6 +374,7 @@ bool codeView(UIContext& ui, const std::string& name, const Rect& r, std::string
     const size_t first = static_cast<size_t>(std::max(0.0f, std::floor(st.scroll / L.lineH)));
     const size_t selA = cpIndexOf(cps, std::min(st.caret, st.anchor)), selB = cpIndexOf(cps, std::max(st.caret, st.anchor));
     const size_t caretCp = cpIndexOf(cps, st.caret);
+    const size_t caretRow = st.editing ? rowOf(rows, caretCp) : rows.size();
     std::vector<Tok> toks;
     i18n::Verbatim code;  // the code as it is, never translated
     for (size_t i = first; i < rows.size(); ++i) {
@@ -404,7 +405,7 @@ bool codeView(UIContext& ui, const std::string& name, const Rect& r, std::string
             ui.text().draw(std::string_view(text).substr(from, to - from), {L.text.x + (static_cast<float>(c - row.cpStart) + 0.5f) * L.cell, y + L.lineH * 0.5f},
                            ts);
         }
-        if (st.editing && std::fmod(ui.time(), 1.0f) < 0.6f && caretCp >= row.cpStart && caretCp <= row.cpEnd && rowOf(rows, caretCp) == i)
+        if (st.editing && std::fmod(ui.time(), 1.0f) < 0.6f && caretRow == i)
             rr.fillRect({L.text.x + static_cast<float>(caretCp - row.cpStart) * L.cell - ui.s(1), y + ui.s(2), ui.s(2), L.lineH - ui.s(4)}, th.accent);
     }
     rr.popClip();
