@@ -229,7 +229,10 @@ AdminEnemies::CodePanel AdminEnemies::codePanel(UIContext& ui, const Rect& r, co
     P.note = {r.x, y, r.w, ui.s(22)};
     y += ui.s(28);
     if (!problems.empty()) {
-        const size_t shownN = std::min<size_t>(problems.size(), 4);
+        // As many lines as leave the code its room (at least one, then « … et N autres »).
+        size_t shownN = std::min<size_t>(problems.size(), 4);
+        auto height = [&](size_t n) { return ui.s(10) + ui.s(20) * static_cast<float>(n + (problems.size() > n ? 1 : 0)) + ui.s(8); };
+        while (shownN > 1 && r.bottom() - (y + height(shownN)) < ui.s(150)) --shownN;
         for (size_t i = 0; i < shownN; ++i) P.problemLines.push_back(ui.elide(problems[i], FontFace::Body, P.problemSize, r.w - ui.s(16)));
         if (problems.size() > shownN) P.problemLines.push_back(ui.elide("… et " + std::to_string(problems.size() - shownN) + " autres problèmes", FontFace::Body,
                                                                          P.problemSize, r.w - ui.s(16)));

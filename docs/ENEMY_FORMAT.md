@@ -1,0 +1,812 @@
+[← Retour à l'accueil (README)](../README.md) · [Entités modifiées par un admin](online/ENEMY_REVISIONS.md)
+
+# Format des entités (`cosmic.enemy`) et paquet `.cenemy`
+
+Ce document décrit **complètement** le format d'une entité (ennemi ou boss) tel que le jeu le lit, et les
+règles qu'une entité **créée par un administrateur** doit suivre : pour les admins qui écrivent ou retouchent
+une entité à la main, et pour les outils extérieurs qui en produisent (générateurs, éditeurs de sprites).
+
+Une entité, ce sont **trois fichiers** :
+
+| Fichier | Contenu |
+|---|---|
+| `enemy.json` | la définition (format `cosmic.enemy`) : statistiques, comportement, attaques, pouvoirs, boss… |
+| `animation.json` | le découpage de sa planche : taille d'une image, pivot, clips |
+| `sprite.png` | sa planche : PNG RGBA 8 bits, une ligne par clip, images de gauche à droite |
+
+Dans ADMINISTRATION › **Ennemis** : *Créer nouveau*, *Dupliquer*, *Importer…*, *Exporter*, et le code brut
+de l'entité sélectionnée (*Copier*, *Modifier le code* → *Appliquer*). Toute entité créée, dupliquée ou
+importée est vérifiée par le jeu, **publiée en ligne d'abord** (le serveur la vérifie de nouveau avec les
+mêmes règles), puis **téléchargée par chaque jeu** à sa connexion (écran « Nouveaux contenus »). Les entités
+natives (livrées avec le jeu) restent en lecture seule : leurs révisions se publient depuis leur éditeur
+([online/ENEMY_REVISIONS.md](online/ENEMY_REVISIONS.md)).
+
+Code : `game/enemies/EnemyDefinition.*` (le parseur), `game/enemies/EnemyPackage.*` (les règles, le paquet),
+`game/online/EnemyRevisions.*` et `game/online/EnemySync.*` (téléchargement), `ui/screens/AdminEnemies*`
+(l'onglet), `ui/screens/ContentSyncScene.*` (l'écran bloquant), `server/src/enemyFormat.ts` et
+`server/src/enemyFormat.json` (les mêmes règles côté serveur), `server/src/enemyRevisions.ts` (routes).
+
+## 1. Le paquet `.cenemy`
+
+Une archive **ZIP** (deflate) qui contient **exactement** trois fichiers, à la racine, sans dossier :
+
+```
+enemy.json       "animation": "animation.json"
+animation.json   "texture": "sprite.png"
+sprite.png
+```
+
+Refusé : une autre entrée (dossier, lien, `readme.txt`…), un fichier en double ou manquant, `enemy.json` de
+plus de 256 Kio, `animation.json` de plus de 64 Kio, `sprite.png` de plus de 4 Mio, un paquet de plus de
+16 Mio, un taux de compression supérieur à 250 (bombe ZIP), une archive abîmée (CRC).
+
+*Exporter* écrit `<id>.cenemy` (puis `<id>_2.cenemy`… jamais par-dessus un fichier) dans le **dossier des
+exports** du jeu, celui des paquets `.cplanet` (`<dossier utilisateur>/exports`), et affiche son chemin
+(*Copier le chemin*). Une entité native exportée peut ne pas passer l'import (la planche d'un boss dépasse
+souvent 2048 pixels) : la fenêtre le dit.
+
+*Importer…* accepte :
+
+1. un paquet `.cenemy` (ou glissé sur la fenêtre) ;
+2. **trois fichiers choisis ensemble** (ou glissés ensemble) : reconnus **à leur contenu**, jamais à leur
+   nom — le PNG à sa signature, la définition à `"format": "cosmic.enemy"`, l'animation à `clips` /
+   `frameWidth` ; il faut exactement une définition, une animation et une planche ;
+3. une définition JSON **collée depuis le presse-papiers**, dont `animation` nomme une animation déjà dans le
+   jeu (liste en § 6.5).
+
+Tout est vérifié (§ 5), puis un **aperçu** montre ses animations (chaque clip à tour de rôle, *<* et *>*),
+ses statistiques et ses attaques ; rien n'est publié avant *Importer*. Un identifiant déjà pris propose
+*Renommer* (un identifiant libre est proposé : `<id>_2`…) ou, pour une entité créée en ligne seulement,
+*Remplacer* (sa révision suivante) ; une entité native n'est jamais remplacée.
+
+À la publication, les fichiers prennent leurs chemins définitifs, nommés d'après l'entité et les 12 premiers
+chiffres hexadécimaux de leur SHA-256 (jamais remplacés : une ancienne révision garde ses fichiers) :
+
+```
+animations/online/<id>_<sha12 de animation.json>.json      "texture": "sprites/enemies/online/<id>_<sha12>.png"
+sprites/enemies/online/<id>_<sha12 du PNG>.png
+enemy.json : "animation": "animations/online/<id>_<sha12>.json"
+```
+
+*Dupliquer* copie l'entité sélectionnée (native ou non) sous `<id>_copie` (puis `<id>_copie_2`…) et le nom
+« … (copie) », **avec sa propre copie** de l'animation et de la planche (des chemins à son nom) : modifier
+l'une ne change jamais l'autre. *Créer nouveau* publie une entité minimale (nom, identifiant libre, sans
+attaque) sur une animation du jeu choisie dans la liste, avec son aperçu, puis ouvre son éditeur ; un import
+avec *Remplacer* lui donne ensuite sa propre animation.
+
+## 2. `enemy.json`
+
+Un objet JSON. Tout champ inconnu est **refusé** (une faute de frappe ne passe pas). Les champs absents
+prennent leur défaut. Nombres : finis, dans leur plage (sinon refusé, jamais ramené dans la plage).
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `format` **(obligatoire)** | texte | `cosmic.enemy` | `cosmic.enemy` | toujours `cosmic.enemy` |
+| `id` **(obligatoire)** | texte | — | `a-z`, `0-9`, `_`, 3 à 40 car. | identifiant unique : 3 à 40 caractères parmi `a-z`, `0-9`, `_` ; jamais celui d'une entité native |
+| `name` **(obligatoire)** | texte | — | 1 à 80 car. | nom affiché (éditeurs, bestiaire, barre du boss) |
+| `description` | texte | `""` | 0 à 600 car. | texte libre de la fiche |
+| `family` | liste | `ground` | `family` | famille (liste plus bas) : icône et classement |
+| `animation` **(obligatoire)** | chemin | — | 1 à 160 car. | son animation : `animation.json` dans un paquet ; une animation du jeu (`animations/glowmite.json`…) pour une définition collée |
+| `size` | [x, y] | `[14, 10]` | 2 à 400 | boîte de collision `[largeur, hauteur]` en pixels du monde |
+| `scale` | nombre | `1` | 0,25 à 4 | échelle du dessin (la boîte ne change pas) |
+| `hp` | nombre | `2` | 1 à 10000 | points de vie |
+| `contactDamage` | nombre | `1` | 0 à 50 | dégâts infligés au contact de Nova |
+| `speed` | nombre | `40` | 0 à 1000 | vitesse de déplacement (px/s) |
+| `chaseSpeedMultiplier` | nombre | `1.6` | 0,1 à 5 | × vitesse pendant une poursuite |
+| `flying` | booléen | `false` |  | vole (ignore la gravité) |
+| `knockbackResist` | nombre | `0` | 0 à 1 | résistance au recul (0 = aucune, 1 = totale) |
+| `detectionRange` | nombre | `140` | 0 à 5000 | distance à laquelle il repère Nova |
+| `attackRange` | nombre | `28` | 0 à 5000 | distance à laquelle il attaque |
+| `loseRange` | nombre | `260` | 0 à 10000 | distance à laquelle il la perd (au moins `detectionRange`) |
+| `needsLineOfSight` | booléen | `true` |  | doit la voir pour la repérer |
+| `movement` | liste | `patrol` | `movement` | déplacement au repos (liste plus bas) |
+| `reaction` | liste | `chase` | `reaction` | réaction quand il la repère (liste plus bas) |
+| `fleeHealthRatio` | nombre | `0` | 0 à 1 | fuit sous cette part de ses PV (0 = jamais) |
+| `fleeMaxDistance` | nombre | `88` | 16 à 480 | distance de fuite au plus (px) |
+| `preferredDistance` | nombre | `110` | 0 à 5000 | distance gardée par `keepDistance` |
+| `hopVelocity` | nombre | `220` | 0 à 2000 | impulsion des sauts (`hop`) |
+| `attacks` | liste | `[]` | 24 au plus | ses attaques (voir *Attaques*) |
+| `powers` | objet | `{}` | *powers* | pouvoirs : `teleport`, `defend`, `reinforcements` (voir plus bas) |
+| `damageMultipliers` | objet | `{}` | valeurs 0 à 10 | `{type de dégâts: multiplicateur}` (1 = normal, 0 = immunisé) |
+| `rewards` | objet | `{}` | *rewards* | `{score, drops}` : score et objets lâchés |
+| `deathSpawn` | objet | — | *deathSpawn* | `{id, count}` : entités qui apparaissent à sa mort (division) |
+| `light` | objet | `{}` | *light* | `{color, radius}` : sa lumière |
+| `tint` | couleur | `#ffffff` | `#rrggbb[aa]` | couleur multipliée sur son sprite (blanc = ses couleurs) |
+| `variantOf` | entité | `""` | une entité ou `""` | identifiant de l'entité dont c'est une variante |
+| `sounds` | objet | `{}` | *sounds* | `{hurt, death, alert}` : ses sons |
+| `boss` | objet | — | *boss* | présent = c'est un boss (voir *Boss*) |
+
+### 2.1 Pouvoirs (`powers`)
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `teleport` | objet | — | *teleport* | `{enabled, cooldown, range}` : se téléporte |
+| `defend` | objet | — | *defend* | `{enabled, duration, cooldown}` : se protège |
+| `reinforcements` | objet | — | *reinforcements* | `{enabled, radius}` : alerte ses voisins |
+
+`powers.teleport` :
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `enabled` | booléen | `false` |  | actif |
+| `cooldown` | nombre | `4` | 0,1 à 60 | délai (s) |
+| `range` | nombre | `110` | 0 à 2000 | portée (px) |
+
+`powers.defend` :
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `enabled` | booléen | `false` |  | actif |
+| `duration` | nombre | `1.2` | 0 à 10 | durée (s) |
+| `cooldown` | nombre | `3.5` | 0 à 60 | délai (s) |
+
+`powers.reinforcements` :
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `enabled` | booléen | `false` |  | actif |
+| `radius` | nombre | `220` | 0 à 2000 | rayon d'alerte (px) |
+
+### 2.2 Récompenses, division, lumière, sons
+
+`rewards` :
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `score` | entier | `100` | 0 à 100000 | score à sa mort |
+| `drops` | liste | `[]` | 8 au plus | objets lâchés `[{type, chance}]` |
+
+Un objet de `rewards.drops` :
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `type` **(obligatoire)** | liste | `energy_orb` | `drop` | objet (liste plus bas) |
+| `chance` | nombre | `0.5` | 0 à 1 | probabilité (0..1) |
+
+`deathSpawn` :
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `id` **(obligatoire)** | entité | — | une entité | entité qui apparaît (jamais elle-même) |
+| `count` | entier | `2` | 0 à 6 | combien |
+
+`light` :
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `color` | couleur | `#ff4d6d` | `#rrggbb[aa]` | couleur |
+| `radius` | nombre | `30` | 0 à 1000 | rayon (px) |
+
+`sounds` :
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `hurt` | nom | `sounds/enemy_hurt.wav` | `sound` ou `""` | touché |
+| `death` | nom | `sounds/enemy_death.wav` | `sound` ou `""` | mort |
+| `alert` | nom | `sounds/enemy_alert.wav` | `sound` ou `""` | repère Nova |
+
+## 3. Attaques (`attacks`)
+
+Chaque attaque est **annoncée** (`telegraph`), **active** (`active`), puis suivie d'une **récupération**
+(`recover`) pendant laquelle l'entité est vulnérable. Tous les champs sont acceptés sur toute attaque ;
+chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `id` **(obligatoire)** | texte | `attack` | 1 à 40 car. | identifiant unique dans l'entité (`a-z`, `A-Z`, `0-9`, `_`, `-`) |
+| `name` | texte | `= id` | 1 à 80 car. | nom affiché |
+| `type` | liste | `melee` | `attackType` | type d'attaque (liste plus bas) |
+| `damage` | nombre | `1` | 0 à 50 | dégâts |
+| `range` | nombre | `28` | 0 à 5000 | portée à laquelle elle est choisie |
+| `minRange` | nombre | `0` | 0 à 5000 | distance minimale pour la choisir |
+| `telegraph` | nombre | `0.5` | 0 à 10 | durée de l'avertissement (s) |
+| `active` | nombre | `0.2` | 0 à 10 | durée de l'attaque elle-même (s) |
+| `recover` | nombre | `0.5` | 0 à 10 | récupération, où il est vulnérable (s) |
+| `cooldown` | nombre | `1.5` | 0 à 60 | délai avant de la refaire (s) |
+| `weight` | nombre | `1` | 0,01 à 100 | poids dans le tirage entre ses attaques |
+| `telegraphAnim` | clip | `telegraph` | un clip de l'animation | clip joué pendant l'avertissement (doit exister) |
+| `attackAnim` | clip | `attack` | un clip de l'animation | clip joué pendant l'attaque (doit exister) |
+| `knockback` | nombre | `170` | 0 à 3000 | recul infligé |
+| `sound` | nom | `""` | `sound` ou `""` | son de l'attaque (`""` = aucun) |
+| `telegraphSound` | nom | `sounds/enemy_telegraph.wav` | `sound` ou `""` | son de l'avertissement (`""` = aucun) |
+| `projectile` | nom | `drone_bolt` | `projectile` | projectile (liste plus bas) |
+| `projectileSpeed` | nombre | `160` | 0 à 3000 | vitesse des projectiles |
+| `count` | entier | `1` | 1 à 24 | projectiles par tir |
+| `spread` | nombre | `0` | -360 à 360 | écart entre projectiles (degrés) |
+| `gravity` | nombre | `0` | -3000 à 3000 | gravité des projectiles |
+| `projectileRadius` | nombre | `0` | 0 à 40 | rayon de collision (0 = automatique) |
+| `explosionRadius` | nombre | `0` | 0 à 200 | > 0 : les projectiles explosent |
+| `hitEffect` | nom | `""` | `effect` ou `""` | effet de particules à l'impact (`""` = celui par défaut) |
+| `rainHeight` | nombre | `220` | 40 à 800 | `rain` : hauteur d'apparition au-dessus de Nova |
+| `warningEffect` | nom | `eruption_warning_fire` | `effect` | `eruption` : effet d'avertissement au sol |
+| `eruptionEffect` | nom | `eruption_fire` | `effect` | `eruption` : effet de l'éruption |
+| `origin` | [x, y] | — | -1000 à 1000 | point de départ des tirs `[x, y]` depuis ses pieds (x vers où il regarde) |
+| `slow` | nombre | `0` | 0 à 1 | > 0 : ralentit Nova à cette part de sa vitesse |
+| `slowDuration` | nombre | `0` | 0 à 10 | durée du ralentissement (s) |
+| `lungeSpeed` | nombre | `260` | 0 à 3000 | `lunge`, `charge` (et types de boss) : vitesse de l'élan |
+| `summonId` | entité | `glowmite` | une entité | `summon` : entité appelée (doit exister) |
+| `summonCount` | entier | `2` | 1 à 8 | `summon` : entités par appel |
+| `maxSummoned` | entier | `4` | 1 à 16 | `summon` : en même temps au plus |
+| `laserLength` | nombre | `320` | 0 à 5000 | `laser`, `prism` : longueur du rayon |
+| `sweepDegrees` | nombre | `0` | -360 à 360 | `laser` : balayage (degrés) |
+| `color` | couleur | `#ff4d6d` | `#rrggbb[aa]` | `laser`, `prism` : couleur du rayon |
+| `beamTexture` | nom | `""` | `beam` ou `""` | `laser`, `prism` : texture du rayon (liste plus bas ; apparence seulement) |
+| `beamWidth` | nombre | `14` | 4 à 48 | épaisseur du rayon texturé (apparence seulement) |
+| `lead` | nombre | `0` | 0 à 1 | 0..1 : vise où Nova sera |
+| `bursts` | entier | `1` | 1 à 8 | salves pendant l'attaque |
+| `burstInterval` | nombre | `0.3` | 0,05 à 3 | secondes entre deux salves |
+| `homing` | nombre | `0` | 0 à 12 | les projectiles tournent vers Nova (rad/s) |
+| `homingTime` | nombre | `1.2` | 0 à 6 | … pendant ce temps (s) |
+| `stagger` | nombre | `0` | 0 à 1 | `rain`, `eruption` : impacts l'un après l'autre (s) |
+| `leapTime` | nombre | `0.8` | 0,3 à 2 | `leap` : durée du vol |
+| `duration` | nombre | `0` | 0 à 60 | types de boss : durée de l'effet (0 = celle du type) |
+| `pull` | nombre | `0` | 0 à 140 | `vortex`, `well`, `belt` : vitesse d'aspiration (toujours sous celle de Nova) |
+| `radius` | nombre | `0` | 0 à 600 | types de boss : rayon (0 = celui du type) |
+| `height` | nombre | `0` | 0 à 600 | types de boss : hauteur (0 = celle du type) |
+| `bounces` | entier | `0` | 0 à 6 | `prism`, `shell` : rebonds |
+| `arms` | entier | `0` | 0 à 8 | `spiral`, `orbit`, `prism` (2 = deux rayons) : bras |
+| `grip` | nombre | `0` | 0 à 1 | `frost_floor` : adhérence du sol gelé (1 = normale) |
+| `look` | liste | `""` | `look` ou `""` | apparence d'un effet durable (liste plus bas) |
+| `vulnerability` | nombre | `0` | 0 à 4 | `perch`, `shell` : dégâts reçus posé / étourdi (0 = 1,5) |
+| `armor` | nombre | `0` | 0 à 1 | `shell` : dégâts reçus dans sa carapace (0 = 0,35) |
+| `curse` | nombre | `0` | 0 à 1 | `hex` : part de ses sauts que garde Nova maudite (0 = 0,72) |
+
+### 3.1 Champs par type d'attaque
+
+| Types | Champs utilisés (en plus des communs) |
+|---|---|
+| tous | `id`, `name`, `type`, `damage`, `range`, `minRange`, `telegraph`, `active`, `recover`, `cooldown`, `weight`, `telegraphAnim`, `attackAnim`, `knockback`, `sound`, `telegraphSound`, `origin`, `slow`, `slowDuration`, `lead`, `bursts`, `burstInterval`, `homing`, `homingTime` |
+| `contact`, `melee`, `slam` | les communs seulement |
+| `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` |
+| `rain` | + `rainHeight` |
+| `eruption` | + `warningEffect`, `eruptionEffect` |
+| `lunge`, `charge` | `lungeSpeed` |
+| `summon` | `summonId`, `summonCount`, `maxSummoned` |
+| `laser` | `laserLength`, `sweepDegrees`, `color`, `beamTexture`, `beamWidth` |
+| `leap` | `leapTime` |
+| `tracker`, `cage`, `vortex`, `mirror`, `frost_floor`, `prism`, `orbit`, `spiral`, `flood`, `well`, `blink`, `ring` | `projectile`, `projectileSpeed`, `count`, `spread`, `burstInterval`, `projectileRadius`, `hitEffect`, `duration`, `pull`, `radius`, `height`, `bounces`, `arms`, `grip`, `look` ; `prism` : + `laserLength`, `color`, `beamTexture`, `beamWidth` |
+| `dive`, `perch`, `cloud_shot`, `gust` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `burstInterval`, `lungeSpeed`, `projectileRadius`, `hitEffect`, `duration`, `pull`, `radius`, `height`, `arms`, `vulnerability` |
+| `shell`, `quake`, `skyfall` | les mêmes, + `bounces`, `armor` |
+| `sunbeam`, `sweep` | `projectile`, `projectileSpeed`, `count`, `spread`, `burstInterval`, `projectileRadius`, `hitEffect`, `duration`, `radius`, `height`, `arms` |
+| `glyph`, `hex` | `count`, `spread`, `burstInterval`, `duration`, `radius`, `height`, `arms`, `curse` |
+| `press`, `missile`, `belt` | `count`, `spread`, `burstInterval`, `duration`, `pull`, `radius`, `height`, `arms` |
+
+Les durées, rayons et hauteurs à `0` des types de boss prennent la valeur du type (une attaque faite dans
+l'éditeur marche tout de suite).
+
+## 4. Boss (`boss`)
+
+Présent : l'entité est un boss (barre de vie, phases). Ses phases sont triées par `hpThreshold`
+décroissant.
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `title` | texte | `= name` | 0 à 80 car. | titre affiché |
+| `phases` | liste | `[]` | 8 au plus | ses phases (voir ci-dessous) |
+| `enrageTime` | nombre | `0` | 0 à 3600 | rage après ce temps de combat (0 = jamais) |
+| `barIcon` | liste | `portrait` | `barIcon` | icône de la barre de progression (liste plus bas) |
+| `barColor` | couleur | `""` | `#rrggbb[aa]` ou `""` | couleur de l'icône (`""` = or) |
+| `darkPhase` | entier | `0` | 0 à 8 | à partir de cette phase l'arène s'assombrit (0 = jamais) |
+| `finalAttacks` | liste | `[]` | 12 au plus | dernier carré : attaques jouées avant de mourir |
+| `finalText` | texte | `""` | 0 à 200 car. | message du dernier carré |
+
+Une phase (`boss.phases[]`) :
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `name` | texte | `Phase` | 0 à 80 car. | nom de la phase |
+| `hpThreshold` | nombre | `1` | 0 à 1 | commence quand la part de PV restante passe sous ce seuil |
+| `attacks` | liste | `[]` | 24 au plus | identifiants de ses attaques jouées dans cette phase (doivent exister dans `attacks`) |
+| `speedMultiplier` | nombre | `1` | 0,2 à 4 | × vitesse |
+| `cooldownMultiplier` | nombre | `1` | 0,1 à 4 | × délais |
+| `enterText` | texte | `""` | 0 à 200 car. | message affiché à l'entrée |
+| `summonOnEnter` | booléen | `false` |  | appelle ses renforts en entrant |
+| `combo` | entier | `1` | 1 à 5 | attaques enchaînées sans récupération complète |
+| `telegraphMultiplier` | nombre | `1` | 0,4 à 2 | × avertissements (< 1 : plus courts) |
+| `enrageTime` | nombre | `0` | 0 à 3600 | rage après ce temps dans la phase (0 = jamais) |
+| `animation` | chemin | `""` | 0 à 160 car. | autre animation pendant la phase (une animation du jeu ; apparence seulement) |
+| `lightColor` | couleur | — | `#rrggbb[aa]` | couleur de sa lumière pendant la phase |
+| `enterSound` | nom | `""` | `sound` ou `""` | son joué à l'entrée |
+| `rebirth` | nombre | `0` | 0 à 1 | renaît de ses cendres avec cette part de PV (0 = non) |
+| `ashes` | booléen | `false` |  | cendres sur l'arène |
+| `phylactery` | entité | `""` | une entité ou `""` | entité où il cache son âme (doit exister) |
+| `heat` | nombre | `0` | 0 à 1 | jauge de surchauffe remplie par attaque |
+| `stall` | entité | `""` | une entité ou `""` | entités (valves) du calage (doit exister) |
+
+## 5. Les règles de validation
+
+Appliquées par le jeu (import, *Appliquer*, duplication, création, et **chaque fichier téléchargé**) et de
+nouveau par le serveur (`POST /admin/enemies`, `POST /admin/enemies/{id}/revisions`) — les mêmes, copiées en
+données dans `server/src/enemyFormat.json` (`tests/test_enemy_package.cpp` vérifie la copie). Chaque refus
+dit sa raison et, quand il le peut, sa **ligne** dans le fichier.
+
+**Définition (`enemy.json`)**
+
+* JSON valide (sinon la ligne de l'erreur), un objet, 256 Kio au plus ;
+* `format` = `cosmic.enemy` ;
+* `id` : 3 à 40 caractères parmi `a-z`, `0-9`, `_` ; s'il est pris : *Renommer*, ou *Remplacer* pour une
+  entité créée en ligne seulement (jamais une native : `409 NATIVE_ENTITY`) ;
+* `name` (1 à 80 caractères), `animation` obligatoires ; aucun champ inconnu, à aucun niveau ;
+* chaque champ de son type, chaque nombre dans sa plage (tables ci-dessus), chaque entier entier ;
+* chaque valeur de liste connue (§ 6) ; les clés de `damageMultipliers` des types de dégâts connus ;
+* les noms donnés existent : `projectile` (§ 6.1), `beamTexture` (§ 6.2), `hitEffect` / `warningEffect` /
+  `eruptionEffect` (§ 6.3), les sons (§ 6.4), `summonId`, `deathSpawn.id`, `variantOf`, `phylactery`,
+  `stall` (une entité du jeu ou créée en ligne, ou elle-même ; `deathSpawn.id` jamais elle-même) ;
+* les `id` des attaques uniques ; les attaques nommées par `boss.phases[].attacks` et
+  `boss.finalAttacks` existent ;
+* `tutorial` et `raid` ne sont pas acceptés (les créatures du tutoriel et des raids ne s'importent pas) ;
+* `animation` : dans un paquet, `animation.json` ; collée, une animation du jeu (§ 6.5).
+
+**Clips obligatoires** (ceux que l'entité joue) : `idle`, `hurt`, `death` ; un clip de déplacement `move`,
+`walk` ou `run` sauf pour `"movement": "stationary"` ; pour chaque attaque, son `telegraphAnim` et son
+`attackAnim` (par défaut `telegraph` et `attack` : une entité avec des attaques aux noms par défaut a donc
+besoin de `telegraph` et `attack`).
+
+**Animation (`animation.json`)**
+
+* JSON valide, un objet, 64 Kio au plus ; champs : `texture`, `frameWidth`, `frameHeight`, `pivot`, `clips`
+  (rien d'autre) ;
+* `texture` : `sprite.png` dans un paquet ;
+* `frameWidth`, `frameHeight` : entiers de 1 à **256** ;
+* `pivot` `[x, y]` **dans l'image** : 0 ≤ x ≤ `frameWidth`, 0 ≤ y ≤ `frameHeight` (défaut : le milieu du
+  bas) ;
+* `clips` : 1 à 64 clips nommés `a-z`, `0-9`, `_` (32 caractères au plus), chacun :
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `row` **(obligatoire)** | entier | — | 0 à 255 | sa ligne dans la planche |
+| `count` **(obligatoire)** | entier | — | 1 à 64 | ses images, depuis la première colonne |
+| `fps` | nombre | `10` | 0,1 à 60 | images par seconde |
+| `durations` | liste | — | `count` nombres de 0,001 à 10 | durée de chaque image (s), à la place de `fps` |
+| `loop` | booléen | `true` | | rejoue en boucle |
+| `next` | texte | `""` | un clip de l'animation | clip suivant (un clip sans boucle) |
+| `events` | liste | `[]` | 16 au plus, `{frame, name}` | évènements (`frame` < `count`, `name` 1 à 40 car.) : `hit` déclenche le coup |
+
+* `start` (un clip au milieu d'une ligne) n'est **pas** accepté : chaque clip commence à la première colonne
+  de sa ligne.
+
+**Planche (`sprite.png`)**
+
+* un PNG (signature, en-tête IHDR et son CRC, chaque bloc entier jusqu'à IEND, des pixels) lisible, 4 Mio au
+  plus ;
+* **RGBA 8 bits** (type de couleur 6, 8 bits par canal) ;
+* **exactement** `frameWidth` × (le plus grand `count`) de large et `frameHeight` × (la plus grande `row` + 1)
+  de haut ;
+* **2048 × 2048** pixels au plus.
+
+Le serveur refuse en plus : un jeu trop ancien, un rôle qui n'est pas admin (`404`), une animation qui n'est
+ni celle du jeu ni une des siennes, des chemins qui ne sont pas ceux des fichiers envoyés, une base qui a
+changé (`409 BASE_CHANGED`), un identifiant déjà pris (`409 ENEMY_EXISTS`).
+
+## 6. Listes et noms connus
+
+Le jeu et le serveur n'acceptent que ces valeurs (les libellés sont ceux de l'éditeur d'ennemis).
+
+### Familles (`family`)
+
+| Valeur | Libellé |
+|---|---|
+| `ground` | Créature terrestre |
+| `robot` | Robot |
+| `flying` | Créature volante |
+| `turret` | Tourelle |
+| `fast` | Ennemi rapide |
+| `heavy` | Ennemi lourd |
+| `caster` | Utilisateur de pouvoirs |
+| `miniboss` | Mini-boss |
+
+### Déplacements (`movement`)
+
+| Valeur | Libellé |
+|---|---|
+| `idle` | Immobile (garde) |
+| `patrol` | Patrouille |
+| `guard` | Surveillance |
+| `fly` | Vol |
+| `hop` | Sauts |
+| `stationary` | Fixe (tourelle) |
+
+### Réactions (`reaction`)
+
+| Valeur | Libellé |
+|---|---|
+| `none` | Aucune |
+| `chase` | Poursuite |
+| `keepDistance` | Garde ses distances (tir) |
+| `flee` | Fuite |
+| `guardZone` | Protège sa zone |
+
+### Types d'attaque (`attacks[].type`)
+
+| Valeur | Libellé |
+|---|---|
+| `contact` | Contact |
+| `melee` | Corps à corps |
+| `lunge` | Bond |
+| `projectile` | Projectile visé |
+| `spread` | Salve en éventail |
+| `arc` | Tir en cloche |
+| `slam` | Onde de choc au sol |
+| `charge` | Charge |
+| `laser` | Rayon laser |
+| `summon` | Appel de renforts |
+| `rain` | Pluie de projectiles |
+| `eruption` | Éruption au sol |
+| `leap` | Saut sur le joueur |
+| `tracker` | Racine traqueuse |
+| `cage` | Cage de ronces |
+| `vortex` | Aspiration |
+| `mirror` | Reflets (doubles) |
+| `frost_floor` | Sol gelé |
+| `prism` | Prisme rebondissant |
+| `orbit` | Couronne de flammes |
+| `spiral` | Spirale de tirs |
+| `flood` | Marée de lave |
+| `well` | Puits gravitationnel |
+| `blink` | Pas de l'ombre |
+| `ring` | Onde en anneau |
+| `dive` | Piqué traversant |
+| `perch` | Atterrissage et souffle au sol |
+| `cloud_shot` | Boule de feu à nuage |
+| `gust` | Rafale qui repousse |
+| `shell` | Carapace roulante |
+| `quake` | Tremblement de terre |
+| `skyfall` | Bond titanesque |
+| `sunbeam` | Colonnes solaires |
+| `sweep` | Lame d'ailes |
+| `glyph` | Runes funestes |
+| `hex` | Maléfice |
+| `press` | Presses hydrauliques |
+| `missile` | Missiles à verrouillage |
+| `belt` | Tapis roulants |
+
+### Types de dégâts (clés de `damageMultipliers`)
+
+| Valeur | Libellé |
+|---|---|
+| `melee` | Lame d'énergie |
+| `wave` | Onde énergétique |
+| `dash` | Dash |
+| `impulse` | Impulsion |
+| `contact` | Contact |
+| `projectile` | Projectile |
+| `hazard` | Piège |
+| `explosion` | Explosion |
+| `ground_pound` | Frappe sismique |
+| `charge_shot` | Tir chargé |
+
+### Objets lâchés (`rewards.drops[].type`)
+
+| Valeur | Libellé |
+|---|---|
+| `energy_orb` | Orbe d'énergie |
+| `health_orb` | Orbe de vie |
+| `shard` | Éclat |
+
+### Icône de la barre du boss (`boss.barIcon`)
+
+| Valeur | Libellé |
+|---|---|
+| `portrait` | Portrait (son sprite) |
+| `crown` | Couronne |
+| `skull` | Crâne |
+| `flame` | Flamme |
+| `snowflake` | Flocon |
+| `eye` | Œil |
+| `star` | Étoile |
+
+### Apparence d'un effet durable (`attacks[].look`)
+
+| Valeur | Libellé |
+|---|---|
+| `plasma` | Plasma stellaire (Flood) |
+| `star` | Lumière d'étoile (Cage) |
+| `tide` | Eau sombre (Flood) |
+| `tentacle` | Tentacules (Cage) |
+| `ink` | Encre (CloudShot, Perch) |
+| `ash` | Cendre (CloudShot) |
+| `bone` | Os (Cage) |
+
+### 6.1 Projectiles (`attacks[].projectile`, clips de `animations/projectiles.json`)
+
+`acid_glob`, `aurora_shard`, `bomb`, `boss_orb`, `boss_thorn`, `charge_shot`, `drone_bolt`, `ember`, `energy_disc`, `fireball`, `frost_orb`, `grapple_hook`, `ice_shard`, `magma_glob`, `meteor`, `player_wave`, `pollen`, `rock`, `solar_bolt`, `solar_flame`, `spore`, `spore_big`, `star_shard`, `void_star`, `web`, `wisp_orb`
+
+### 6.2 Textures de rayon (`attacks[].beamTexture`, `animations/beams.json`)
+
+`flame`, `frost`, `plasma`, `prism`, `star`, `thorn`
+
+### 6.3 Effets de particules (`hitEffect`, `warningEffect`, `eruptionEffect`, `data/effects`)
+
+`abyss_motes`, `acid_bubbles`, `acid_burst`, `acid_dissolve`, `alert_wave`, `ash_cloud`, `ash_fall`, `aurora_motes`, `barrier_dissolve`, `blizzard`, `block_sparks`, `boomerang_catch`, `boomerang_trail`, `boomerang_turn`, `boss_death`, `boss_phase`, `bounce_spores`, `bubbles`, `burrow_dirt`, `charge_hit`, `charge_muzzle`, `charge_ready`, `charge_spark`, `checkpoint`, `collect_relic`, `collect_shard`, `crumble_debris`, `crystal_shatter`, `dash_burst`, `dash_trail`, `dive_trail`, `door_sparks`, `double_jump_ring`, `dust_land`, `dust_run`, `embers_rising`, `enemy_death`, `enemy_spawn`, `energy_gain`, `eruption_fire`, `eruption_ice`, `eruption_spore`, `eruption_warning_fire`, `eruption_warning_ice`, `eruption_warning_spore`, `explosion`, `falling_leaves`, `fire_burst`, `fire_cloud`, `fire_smoke`, `fireflies`, `frost_burst`, `frost_mist`, `frost_nova`, `frost_nova_shards`, `frosted`, `glide_open`, `glide_trail`, `grapple_hit`, `grapple_trail`, `heal`, `heart_pickup`, `hit_spark`, `hit_weak`, `hologram_break`, `hologram_in`, `ice_burst`, `impulse_ring`, `jump_puff`, `laser_sparks`, `lava_bubbles`, `lava_burn`, `muzzle_enemy`, `player_death`, `player_hit`, `portal_burst`, `pound_charge`, `pound_impact`, `pound_trail`, `power_unlock`, `projectile_burst`, `quake_rocks`, `recall_arrive`, `recall_fade`, `recall_set`, `receptor_on`, `reform`, `rock_shatter`, `rune_glow`, `shield_hit`, `shield_up`, `shockwave_dust`, `slam_dust`, `slash_sparks`, `snowfall`, `splash_acid`, `splash_water`, `split_splash`, `spore_cloud`, `spores`, `steam_burst`, `steam_puff`, `teleport_in`, `teleport_in_enemy`, `teleport_out`, `teleport_out_enemy`, `toxic_mist`, `triple_jump_ring`, `updraft_wind`, `wall_dust`, `wave_hit`, `wave_muzzle`, `web_burst`, `wing_ash`
+
+### 6.4 Sons (`sounds.*`, `sound`, `telegraphSound`, `enterSound`)
+
+`sounds/bat_screech.wav`, `sounds/bomb_drop.wav`, `sounds/bomb_explode.wav`, `sounds/boomerang_return.wav`, `sounds/boomerang_throw.wav`, `sounds/boss_phase.wav`, `sounds/boss_phase_clear.wav`, `sounds/boss_roar.wav`, `sounds/boss_roar_fire.wav`, `sounds/boss_roar_ice.wav`, `sounds/bounce.wav`, `sounds/burrow.wav`, `sounds/charge_loop.wav`, `sounds/charge_ready.wav`, `sounds/charge_shot.wav`, `sounds/checkpoint.wav`, `sounds/collect_orb.wav`, `sounds/collect_relic.wav`, `sounds/collect_shard.wav`, `sounds/crumble.wav`, `sounds/dash.wav`, `sounds/decoy_spawn.wav`, `sounds/door_open.wav`, `sounds/double_jump.wav`, `sounds/eclipse_ring.wav`, `sounds/enemy_alert.wav`, `sounds/enemy_death.wav`, `sounds/enemy_hurt.wav`, `sounds/enemy_shoot.wav`, `sounds/enemy_telegraph.wav`, `sounds/energy_low.wav`, `sounds/explosion.wav`, `sounds/fireball.wav`, `sounds/footstep_a.wav`, `sounds/footstep_b.wav`, `sounds/freeze.wav`, `sounds/frost_nova.wav`, `sounds/glide_loop.wav`, `sounds/glide_open.wav`, `sounds/golem_slam.wav`, `sounds/grapple_fire.wav`, `sounds/grapple_hit.wav`, `sounds/gravity_well.wav`, `sounds/heart_pickup.wav`, `sounds/ice_floor.wav`, `sounds/ice_shatter.wav`, `sounds/impulse.wav`, `sounds/inhale.wav`, `sounds/jump.wav`, `sounds/land.wav`, `sounds/laser_charge.wav`, `sounds/laser_fire.wav`, `sounds/lava_bubble.wav`, `sounds/lava_rise.wav`, `sounds/lever.wav`, `sounds/mech_alarm.wav`, `sounds/medal.wav`, `sounds/mirror_split.wav`, `sounds/orbit_flames.wav`, `sounds/player_death.wav`, `sounds/player_hurt.wav`, `sounds/portal.wav`, `sounds/pound_dive.wav`, `sounds/pound_impact.wav`, `sounds/power_unlock.wav`, `sounds/prism.wav`, `sounds/recall_set.wav`, `sounds/recall_warp.wav`, `sounds/respawn.wav`, `sounds/root_burst.wav`, `sounds/score_tick.wav`, `sounds/shadow_step.wav`, `sounds/shell_shatter.wav`, `sounds/shield_block.wav`, `sounds/shield_down.wav`, `sounds/shield_up.wav`, `sounds/slash.wav`, `sounds/slash_hit.wav`, `sounds/slide.wav`, `sounds/slime_split.wav`, `sounds/spiral.wav`, `sounds/spore_spit.wav`, `sounds/star_roar.wav`, `sounds/story_amb_cave.wav`, `sounds/story_amb_crypt.wav`, `sounds/story_amb_deep.wav`, `sounds/story_amb_fire.wav`, `sounds/story_amb_foundry.wav`, `sounds/story_amb_magma.wav`, `sounds/story_amb_night.wav`, `sounds/story_amb_space.wav`, `sounds/story_beacon.wav`, `sounds/story_bones.wav`, `sounds/story_bubbles.wav`, `sounds/story_candle.wav`, `sounds/story_chain.wav`, `sounds/story_chisel.wav`, `sounds/story_clang.wav`, `sounds/story_collapse.wav`, `sounds/story_devour.wav`, `sounds/story_drain.wav`, `sounds/story_egg_crack.wav`, `sounds/story_flame.wav`, `sounds/story_freeze.wav`, `sounds/story_glow.wav`, `sounds/story_gong.wav`, `sounds/story_heartbeat.wav`, `sounds/story_holo.wav`, `sounds/story_ignite.wav`, `sounds/story_launch.wav`, `sounds/story_puff.wav`, `sounds/story_reveal.wav`, `sounds/story_servo.wav`, `sounds/story_sing.wav`, `sounds/story_soul.wav`, `sounds/story_steam.wav`, `sounds/story_stone.wav`, `sounds/story_tear.wav`, `sounds/story_thread.wav`, `sounds/story_tick.wav`, `sounds/story_tick_faux.wav`, `sounds/story_titan_roar.wav`, `sounds/story_tock.wav`, `sounds/story_wings.wav`, `sounds/summon.wav`, `sounds/supernova.wav`, `sounds/teleport_in.wav`, `sounds/teleport_out.wav`, `sounds/thorn_wall.wav`, `sounds/timer_tick.wav`, `sounds/timer_warning.wav`, `sounds/triple_jump.wav`, `sounds/ui_back.wav`, `sounds/ui_confirm.wav`, `sounds/ui_error.wav`, `sounds/ui_move.wav`, `sounds/updraft_loop.wav`, `sounds/wall_jump.wav`, `sounds/wave_cast.wav`, `sounds/wave_hit.wav`, `sounds/web_hit.wav`, `sounds/wisp_teleport.wav`, `sounds/wyrm_roar.wav`
+
+### 6.5 Animations du jeu réutilisables (définition collée, *Créer nouveau*)
+
+Une définition sans planche à elle peut jouer une de ces animations (avec ses clips), ou celle d'une entité
+déjà créée en ligne (`animations/online/…`).
+
+| Animation | Clips |
+|---|---|
+| `animations/ash_wing.json` | attack, death, hurt, idle, move, telegraph |
+| `animations/asterion_coeur.json` | attack, death, hurt, idle, move, roar, special, summon, telegraph, telegraph_special |
+| `animations/asterion_ventricule.json` | death, hurt, idle |
+| `animations/aurorax.json` | attack, death, hurt, idle, move, roar, special, summon, telegraph, telegraph_special, walk |
+| `animations/bomber.json` | attack, death, hurt, idle, move, telegraph |
+| `animations/bulwark.json` | attack, death, defend, hurt, idle, telegraph, walk |
+| `animations/burrower.json` | attack, death, hurt, idle, move, telegraph, teleport_in, teleport_out |
+| `animations/cinder_bloom.json` | attack, death, hurt, idle, telegraph |
+| `animations/cryo_bomber.json` | attack, death, hurt, idle, move, telegraph |
+| `animations/cryo_drone.json` | attack, death, hurt, idle, move, telegraph |
+| `animations/cryowyrm.json` | breath, death, dive, hurt, idle, meteor, move, roar, summon, telegraph_breath, telegraph_dive, telegraph_meteor |
+| `animations/dreadfang.json` | attack, death, hurt, idle, move, roar, special, summon, telegraph, telegraph_special |
+| `animations/dreadfang_griffe.json` | death, hurt, idle |
+| `animations/dreadfang_jointure.json` | death, hurt, idle |
+| `animations/ember_mite.json` | attack, death, hurt, idle, telegraph, walk |
+| `animations/ember_weaver.json` | attack, death, hurt, idle, telegraph, walk |
+| `animations/fire_wisp.json` | attack, death, hurt, idle, move, summon, telegraph, teleport_in, teleport_out |
+| `animations/forge_bomber.json` | attack, death, hurt, idle, move, telegraph |
+| `animations/forge_bulwark.json` | attack, death, defend, hurt, idle, telegraph, walk |
+| `animations/forge_core.json` | beam, death, hurt, idle, move, roar, slam, summon, telegraph_beam, telegraph_slam, telegraph_volley, volley |
+| `animations/forge_drone.json` | attack, death, hurt, idle, move, telegraph |
+| `animations/frost_bloom.json` | attack, death, hurt, idle, telegraph |
+| `animations/frost_bulwark.json` | attack, death, defend, hurt, idle, telegraph, walk |
+| `animations/frost_hydra.json` | bite, death, hurt, idle, roar, spores, summon, telegraph_bite, telegraph_spores, telegraph_vines, vines |
+| `animations/frost_mite.json` | attack, death, hurt, idle, telegraph, walk |
+| `animations/frost_weaver.json` | attack, death, hurt, idle, telegraph, walk |
+| `animations/frost_wing.json` | attack, death, hurt, idle, move, telegraph |
+| `animations/frost_wisp.json` | attack, death, hurt, idle, move, summon, telegraph, teleport_in, teleport_out |
+| `animations/glaciarch.json` | barrage, charge, death, hurt, idle, laser, roar, slam, summon, telegraph_barrage, telegraph_charge, telegraph_laser, telegraph_slam, walk |
+| `animations/gloop.json` | attack, death, hurt, idle, telegraph, walk |
+| `animations/glowmite.json` | attack, death, hurt, idle, telegraph, walk |
+| `animations/golem.json` | attack, death, defend, hurt, idle, telegraph, walk |
+| `animations/graviton.json` | attack, death, hurt, idle, move, roar, special, summon, telegraph, telegraph_special, walk |
+| `animations/graviton_coeur.json` | death, hurt, idle |
+| `animations/heartbreaker.json` | attack, death, hurt, idle, move, roar, special, summon, telegraph, telegraph_special |
+| `animations/heartbreaker_coeur.json` | death, hurt, idle |
+| `animations/heartbreaker_plaque.json` | death, hurt, idle |
+| `animations/ice_burrower.json` | attack, death, hurt, idle, move, telegraph, teleport_in, teleport_out |
+| `animations/ice_gloop.json` | attack, death, hurt, idle, telegraph, walk |
+| `animations/ice_golem.json` | attack, death, defend, hurt, idle, telegraph, walk |
+| `animations/ignivore.json` | breath, death, dive, hurt, idle, meteor, move, roar, summon, telegraph_breath, telegraph_dive, telegraph_meteor |
+| `animations/kraken.json` | attack, death, hurt, idle, move, roar, special, summon, telegraph, telegraph_special, walk |
+| `animations/lava_burrower.json` | attack, death, hurt, idle, move, telegraph, teleport_in, teleport_out |
+| `animations/lava_stalker.json` | attack, death, hurt, idle, recover, run, telegraph |
+| `animations/liche.json` | attack, death, hurt, idle, move, roar, special, summon, telegraph, telegraph_special, walk |
+| `animations/magma_gloop.json` | attack, death, hurt, idle, telegraph, walk |
+| `animations/magma_golem.json` | attack, death, defend, hurt, idle, telegraph, walk |
+| `animations/magmaroth.json` | barrage, charge, death, hurt, idle, laser, roar, slam, summon, telegraph_barrage, telegraph_charge, telegraph_laser, telegraph_slam, walk |
+| `animations/monolithe.json` | attack, crouch, curl, death, dizzy, fall, hurt, idle, land, leap, move, quake, roar, roll, special, summon, telegraph, telegraph_special, uncurl, walk |
+| `animations/mycelia.json` | attack, death, hurt, idle, move, roar, special, summon, telegraph, telegraph_special, teleport_in, teleport_out, walk |
+| `animations/nightwing.json` | attack, death, hurt, idle, move, telegraph |
+| `animations/nyxara.json` | attack, death, hurt, idle, move, roar, special, summon, telegraph, telegraph_special, teleport_in, teleport_out, walk |
+| `animations/phenix.json` | attack, death, hurt, idle, move, roar, special, summon, telegraph, telegraph_special, walk |
+| `animations/phylactere.json` | death, hurt, idle |
+| `animations/prime_sentinel.json` | beam, death, hurt, idle, move, roar, slam, summon, telegraph_beam, telegraph_slam, telegraph_volley, volley |
+| `animations/pyroclast.json` | attack, crouch, curl, death, dizzy, fall, hurt, idle, land, leap, move, quake, roar, roll, special, summon, telegraph, telegraph_special, uncurl, walk |
+| `animations/pyroclast_noyau.json` | death, hurt, idle |
+| `animations/pyrogyre.json` | attack, death, hurt, idle, move, roar, special, summon, telegraph, telegraph_special, walk |
+| `animations/pyrrhax.json` | attack, death, dive, hurt, idle, move, roar, special, summon, telegraph, telegraph_dive, telegraph_special, walk |
+| `animations/sentinel.json` | attack, death, hurt, idle, move, telegraph |
+| `animations/singularis.json` | attack, death, hurt, idle, move, roar, special, summon, telegraph, telegraph_special, teleport_in, teleport_out, walk |
+| `animations/skullmaw.json` | attack, death, hurt, idle, move, roar, special, summon, telegraph, telegraph_special |
+| `animations/skullmaw_cristal.json` | death, hurt, idle |
+| `animations/skullmaw_oeil.json` | death, hurt, idle |
+| `animations/snow_stalker.json` | attack, death, hurt, idle, recover, run, telegraph |
+| `animations/spore_queen.json` | bite, death, hurt, idle, roar, spores, summon, telegraph_bite, telegraph_spores, telegraph_vines, vines |
+| `animations/sporeflower.json` | attack, death, hurt, idle, telegraph |
+| `animations/stalker.json` | attack, death, hurt, idle, recover, run, telegraph |
+| `animations/thornwarden.json` | barrage, charge, death, hurt, idle, laser, roar, slam, summon, telegraph_barrage, telegraph_charge, telegraph_laser, telegraph_slam, walk |
+| `animations/titan.json` | attack, death, hurt, idle, move, roar, special, summon, telegraph, telegraph_special, walk |
+| `animations/titanus.json` | attack, crouch, death, fall, hurt, idle, land, leap, move, quake, roar, special, summon, telegraph, telegraph_special, walk |
+| `animations/titanus_entrave.json` | death, hurt, idle |
+| `animations/titanus_genou.json` | death, hurt, idle |
+| `animations/vanne.json` | death, hurt, idle |
+| `animations/voidworm.json` | attack, death, hurt, idle, move, roar, special, summon, telegraph, telegraph_special, walk |
+| `animations/voidworm_anneau.json` | death, hurt, idle |
+| `animations/voidworm_poche.json` | death, hurt, idle |
+| `animations/weaver.json` | attack, death, hurt, idle, telegraph, walk |
+| `animations/wisp.json` | attack, death, hurt, idle, move, summon, telegraph, teleport_in, teleport_out |
+
+## 7. Publication et téléchargement
+
+* **Publication** (`POST /admin/enemies`, admin seulement) : `{definition, animation?, sprite? (PNG en
+  base64), base_revision, origin, game_version}` ; `base_revision` 0 crée l'entité, sa révision actuelle
+  publie la suivante (*Remplacer*, *Modifier le code*). Le serveur vérifie tout de nouveau, garde les fichiers
+  dans le bucket R2 privé (`enemies/<id>/<révision>-<sha256>.json`, `enemy-assets/<chemin>`), les inscrit
+  (`enemy_creations`, `enemy_assets`, `enemy_revisions` ; migration `0260_enemy_creations.sql`) et au
+  Journal (« Ennemis » : `admin_enemy_created`, `admin_enemy_published`).
+* **Manifeste public** `GET /enemies/revisions` : chaque entité (natives révisées et entités créées, avec
+  `created: true` et leur nom), chaque révision (SHA-256, taille, chemin, animation) et la liste `assets` des
+  animations et planches (`GET /enemies/assets/{animation|sprite}/<nom>`, avec `x-content-sha256`).
+* **Téléchargement** : à son lancement, à son retour en ligne et toutes les 30 minutes, le jeu compare le
+  manifeste avec ce qu'il a (identifiants et SHA-256). S'il lui manque quelque chose, l'écran bloquant
+  **« Nouveaux contenus »** (« Téléchargement des ennemis… 3 / 7 », une barre) s'affiche — jamais pendant un
+  niveau : il attend que le joueur en sorte. Les fichiers arrivent par le fil réseau, chaque révision est
+  vérifiée sur un fil de travail (SHA-256, puis toutes les règles du § 5), donnée au jeu entre deux images.
+  Un fichier refusé est signalé et sauté, le reste s'installe ; après un échec ou 30 s sans progrès,
+  **« Jouer hors ligne »** ferme l'écran (le jeu garde ce qu'il a ; le reste est retéléchargé à la connexion
+  suivante). Hors ligne, tout ce qui a été téléchargé reste jouable
+  (`<dossier utilisateur>/online/enemies`, `<dossier utilisateur>/online/enemy_assets`, vérifiés par leur
+  SHA-256 au démarrage).
+* **Niveaux et records** : une entité créée en ligne s'utilise dans l'éditeur de niveaux et dans les niveaux
+  en ligne dès son téléchargement. Les niveaux qui ne sont pas liés à une révision jouent sa **révision
+  actuelle** (l'empreinte d'un niveau contient la définition de ses ennemis, donc son nom de fichier
+  d'animation : un changement d'entité fait un nouveau classement). Les niveaux de la campagne suivent les
+  règles des révisions ([online/ENEMY_REVISIONS.md](online/ENEMY_REVISIONS.md)) : *Publier…* depuis son
+  éditeur publie une nouvelle révision de chaque niveau qui l'utilise, avec le choix des records niveau par
+  niveau ; une révision de la campagne liée (`metadata.enemyRevisions`) garde la définition avec laquelle
+  elle a été publiée.
+
+## 8. Exemples complets
+
+### 8.1 Une créature terrestre au corps à corps
+
+`enemy.json` :
+
+```json
+{
+  "format": "cosmic.enemy",
+  "id": "lame_de_mousse",
+  "name": "Lame de mousse",
+  "description": "Une petite bête des sous-bois qui charge tout ce qui bouge.",
+  "family": "ground",
+  "animation": "animation.json",
+  "size": [16, 12],
+  "scale": 1,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 45,
+  "chaseSpeedMultiplier": 1.7,
+  "flying": false,
+  "knockbackResist": 0.2,
+  "detectionRange": 150,
+  "attackRange": 26,
+  "loseRange": 280,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "attacks": [
+    {
+      "id": "coup_de_corne",
+      "name": "Coup de corne",
+      "type": "melee",
+      "damage": 1,
+      "range": 26,
+      "telegraph": 0.45,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 1.4,
+      "knockback": 180,
+      "sound": "",
+      "telegraphSound": "sounds/enemy_telegraph.wav"
+    },
+    {
+      "id": "bond",
+      "name": "Bond",
+      "type": "lunge",
+      "damage": 1,
+      "range": 90,
+      "minRange": 40,
+      "telegraph": 0.6,
+      "active": 0.35,
+      "recover": 0.8,
+      "cooldown": 3,
+      "weight": 0.5,
+      "lungeSpeed": 240
+    }
+  ],
+  "damageMultipliers": {"projectile": 1.5},
+  "rewards": {"score": 120, "drops": [{"type": "energy_orb", "chance": 0.4}]},
+  "light": {"color": "#7cf08a", "radius": 24},
+  "sounds": {"hurt": "sounds/enemy_hurt.wav", "death": "sounds/enemy_death.wav", "alert": "sounds/enemy_alert.wav"}
+}
+```
+
+`animation.json` (images de 24 × 16, la planche fait 6 × 24 = 144 pixels de large et 6 × 16 = 96 de haut) :
+
+```json
+{
+  "texture": "sprite.png",
+  "frameWidth": 24,
+  "frameHeight": 16,
+  "pivot": [12, 16],
+  "clips": {
+    "idle": {"row": 0, "count": 4, "fps": 6, "loop": true},
+    "walk": {"row": 1, "count": 6, "fps": 12, "loop": true},
+    "telegraph": {"row": 2, "count": 3, "durations": [0.12, 0.12, 0.16], "loop": false},
+    "attack": {"row": 3, "count": 4, "durations": [0.06, 0.06, 0.1, 0.12], "loop": false, "events": [{"frame": 2, "name": "hit"}]},
+    "hurt": {"row": 4, "count": 2, "durations": [0.08, 0.12], "loop": false},
+    "death": {"row": 5, "count": 6, "fps": 10, "loop": false}
+  }
+}
+```
+
+### 8.2 Une créature volante qui tire à distance
+
+`enemy.json` :
+
+```json
+{
+  "format": "cosmic.enemy",
+  "id": "guetteur_ardent",
+  "name": "Guetteur ardent",
+  "description": "Il plane hors de portée et crache des boules de feu.",
+  "family": "flying",
+  "animation": "animation.json",
+  "size": [18, 16],
+  "hp": 6,
+  "contactDamage": 1,
+  "speed": 60,
+  "flying": true,
+  "detectionRange": 260,
+  "attackRange": 200,
+  "loseRange": 380,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "preferredDistance": 150,
+  "attacks": [
+    {
+      "id": "boule_de_feu",
+      "name": "Boule de feu",
+      "type": "projectile",
+      "damage": 1,
+      "range": 220,
+      "telegraph": 0.6,
+      "active": 0.1,
+      "recover": 0.5,
+      "cooldown": 2.2,
+      "projectile": "fireball",
+      "projectileSpeed": 170,
+      "count": 1,
+      "lead": 0.4,
+      "origin": [6, -10]
+    },
+    {
+      "id": "eventail",
+      "name": "Éventail de braises",
+      "type": "spread",
+      "damage": 1,
+      "range": 160,
+      "telegraph": 0.8,
+      "active": 0.1,
+      "recover": 0.9,
+      "cooldown": 4,
+      "weight": 0.6,
+      "projectile": "ember",
+      "projectileSpeed": 140,
+      "count": 3,
+      "spread": 18
+    }
+  ],
+  "powers": {"teleport": {"enabled": false, "cooldown": 4, "range": 110}, "defend": {"enabled": false, "duration": 1.2, "cooldown": 3.5}, "reinforcements": {"enabled": true, "radius": 200}},
+  "rewards": {"score": 180, "drops": [{"type": "health_orb", "chance": 0.25}]},
+  "light": {"color": "#ff9a3c", "radius": 40}
+}
+```
+
+`animation.json` (images de 24 × 24, la planche fait 4 × 24 = 96 pixels de large et 6 × 24 = 144 de haut) :
+
+```json
+{
+  "texture": "sprite.png",
+  "frameWidth": 24,
+  "frameHeight": 24,
+  "pivot": [12, 24],
+  "clips": {
+    "idle": {"row": 0, "count": 4, "fps": 8, "loop": true},
+    "move": {"row": 1, "count": 4, "fps": 10, "loop": true},
+    "telegraph": {"row": 2, "count": 3, "fps": 8, "loop": false},
+    "attack": {"row": 3, "count": 4, "fps": 12, "loop": false, "events": [{"frame": 1, "name": "hit"}]},
+    "hurt": {"row": 4, "count": 2, "fps": 10, "loop": false},
+    "death": {"row": 5, "count": 4, "fps": 8, "loop": false}
+  }
+}
+```
+
+---
+
+[← Retour à l'accueil (README)](../README.md) · [Entités modifiées par un admin](online/ENEMY_REVISIONS.md)

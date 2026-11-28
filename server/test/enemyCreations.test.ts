@@ -176,6 +176,9 @@ describe("entities made online (admin)", () => {
     it("refuses every file the game would refuse, with its reasons", async () => {
         const admin = await registerPlayer("NovaRider");
         await makeAdmin(admin);
+        const stored = async (prefix: string) => (await env.STORAGE.list({ prefix })).objects.length;
+        const assetsBefore = await stored("enemy-assets/");
+        const filesBefore = await stored("enemies/bad_mob");
         const cases: [Parameters<typeof files>[1], string][] = [
             [{ extra: { hp: 0 } }, "hp : 0 hors de [1 ; 10000]"],
             [{ extra: { family: "dragon" } }, "family : valeur « dragon » inconnue"],
@@ -205,8 +208,8 @@ describe("entities made online (admin)", () => {
         const badId = await create(admin, { definition: definition("AB", "animations/glowmite.json") });
         expect(badId.status).toBe(422);
         expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM enemy_creations").first<{ n: number }>())?.n).toBe(0);
-        expect((await env.STORAGE.list({ prefix: "enemy-assets/" })).objects).toHaveLength(0);
-        expect((await env.STORAGE.list({ prefix: "enemies/" })).objects).toHaveLength(0);
+        expect(await stored("enemy-assets/")).toBe(assetsBefore); // nothing kept of a refused entity
+        expect(await stored("enemies/bad_mob")).toBe(filesBefore);
     });
 
     it("never replaces a native, never takes an id twice; « Remplacer » adds the next revision", async () => {

@@ -109,7 +109,7 @@ bool EnemyRevisionStore::save() const {
 
 void EnemyRevisionStore::forget(ContentDatabase& content) {
     content.forgetCreatedEnemies();
-    if (!assetsDir_.empty())
+    if (!assetsDir_.empty()) {
         const Json kept = index_.value("assets", Json::object());
         for (const auto& [path, a] : kept.items()) {
             auto f = parseAsset(a);
@@ -117,6 +117,7 @@ void EnemyRevisionStore::forget(ContentDatabase& content) {
             std::error_code ec;
             fs::remove(assetsDir_ / Paths::fromUtf8(path), ec);
         }
+    }
     index_["created"] = Json::object();
     index_["assets"] = Json::object();
     const Json files = index_.value("files", Json::object());
@@ -142,6 +143,9 @@ std::vector<EnemyRevisionFile> EnemyRevisionStore::applyManifest(const Json& dat
     Json current = Json::object();
     Json created = Json::object();
     const Json files = index_.value("files", Json::object());
+    std::map<std::string, EnemyAssetFile> listedAssets;
+    for (const Json& a : jfield(data, "assets", Json::array()))
+        if (auto f = parseAsset(a)) listedAssets[f->path] = *f;
     for (const Json& e : data["enemies"]) {
         const std::string id = jstr(e, "enemy_id");
         // An entity made online by an administrator (never a native's id), or a native of this game.
@@ -161,6 +165,19 @@ std::vector<EnemyRevisionFile> EnemyRevisionStore::applyManifest(const Json& dat
             if (have) {  // a small file: checked again (a damaged one is downloaded again)
                 auto text = FileUtil::readText(fileOf(id, f->revision));
                 have = text && Sha256::hex(*text) == f->sha256;
+            }
+            // An entity made online: its own animation and sheet too (a file missing or changed: downloaded again
+            // with its definition, which is checked again with them).
+            if (have && made && !assetsDir_.empty() && f->animation.rfind(enemyformat::kOnlineAnimationDir, 0) == 0) {
+                std::vector<std::string> paths = {f->animation};
+                if (auto a = listedAssets.find(f->animation); a != listedAssets.end() && !a->second.texture.empty()) paths.push_back(a->second.texture);
+                for (const std::string& p : paths) {
+                    // Its size here (its SHA-256 is checked at the start of the game and before it is kept).
+                    auto a = listedAssets.find(p);
+                    std::error_code ec;
+                    const auto size = fs::file_size(assetsDir_ / Paths::fromUtf8(p), ec);
+                    if (a == listedAssets.end() || ec || static_cast<int64_t>(size) != a->second.size) have = false;
+                }
             }
             if (!have) todo.push_back(*f);
         }
@@ -195,8 +212,11 @@ std::vector<EnemyAssetFile> EnemyRevisionStore::missingAssets() const {
     std::vector<EnemyAssetFile> out;
     if (assetsDir_.empty()) return out;
     for (const auto& [path, f] : manifestAssets()) {
-        auto bytes = FileUtil::readBinary(assetsDir_ / Paths::fromUtf8(path));
-        if (!bytes || Sha256::hex(*bytes) != f.sha256) out.push_back(f);
+        // A file whose name holds its SHA-256, of the right size: the file (checked when kept, and at the start of
+        // the game); otherwise downloaded again.
+        std::error_code ec;
+        const auto size = fs::file_size(assetsDir_ / Paths::fromUtf8(path), ec);
+        if (ec || static_cast<int64_t>(size) != f.size) out.push_back(f);
     }
     return out;
 }
@@ -386,11 +406,18 @@ int EnemyRevisionStore::applyTo(ContentDatabase& content, const std::string& ser
             if (j.is_discarded() || !j.is_object() || jstr(j, "id") != id || !validEnemyId(id) || content.isNativeEnemy(id)) continue;
             const std::string anim = jstr(j, "animation");
             if (anim.rfind(enemyformat::kOnlineAnimationDir, 0) == 0 && !assetsDir_.empty()) {
+                // Its animation and its sheet, each checked by its SHA-256.
                 auto m = manifestAssets();
                 auto a = m.find(anim);
-                auto bytes = FileUtil::readBinary(assetsDir_ / Paths::fromUtf8(anim));
-                if (a == m.end() || !bytes || Sha256::hex(*bytes) != a->second.sha256) {
-                    Log::warn("Ennemis en ligne : animation de {} absente ou abîmée ({})", id, anim);
+                bool good = a != m.end();
+                for (const std::string& p : {anim, good ? a->second.texture : std::string()}) {
+                    if (!good || p.empty()) continue;
+                    auto known = m.find(p);
+                    auto bytes = FileUtil::readBinary(assetsDir_ / Paths::fromUtf8(p));
+                    good = known != m.end() && bytes && Sha256::hex(*bytes) == known->second.sha256;
+                }
+                if (!good) {
+                    Log::warn("Ennemis en ligne : animation ou planche de {} absente ou abîmée ({})", id, anim);
                     continue;
                 }
             }

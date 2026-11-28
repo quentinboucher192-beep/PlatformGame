@@ -1867,6 +1867,13 @@ révision suivante de chaque niveau de la campagne qui l'utilise, chacun avec `r
 "reset"|"keep"`, en un seul lot). Publiques : `GET /enemies/revisions`,
 `GET /enemies/{id}/revisions/{revision}/file`.
 
+Entités créées par un admin (« Créer nouveau », « Dupliquer », « Importer… », format :
+[../ENEMY_FORMAT.md](../ENEMY_FORMAT.md)) : `POST /admin/enemies` `{definition, animation?, sprite?
+(PNG en base64), base_revision, origin, game_version}` → `201` (`409 NATIVE_ENTITY`, `409 ENEMY_EXISTS`,
+`409 BASE_CHANGED`, `422 DEFINITION_INVALID` avec la liste des problèmes) ; le manifeste public les liste
+(`created: true`, `name`, l'animation de chaque révision, `assets`) et
+`GET /enemies/assets/{animation|sprite}/{nom}` sert leurs fichiers.
+
 ### 8.10 quater Un compte, un ordinateur (2.47)
 
 Détails et routes : [DEVICES.md](DEVICES.md). `device: { id, name }` à l'inscription et à la

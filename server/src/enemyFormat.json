@@ -1,1 +1,2124 @@
-{"format":"cosmic.enemy_rules","version":1,"id":{"min":3,"max":40,"pattern":"^[a-z0-9_]{3,40}$"},"limits":{"sheetMax":2048,"frameMax":256,"enemyBytes":262144,"animationBytes":65536,"spriteBytes":4194304},"enums":{},"objects":{},"refs":{"projectile":[],"beam":[],"effect":[],"sound":[],"animation":{}}}
+{
+ "format": "cosmic.enemy_rules",
+ "version": 1,
+ "id": {
+  "min": 3,
+  "max": 40,
+  "pattern": "^[a-z0-9_]{3,40}$"
+ },
+ "limits": {
+  "sheetMax": 2048,
+  "frameMax": 256,
+  "enemyBytes": 262144,
+  "animationBytes": 65536,
+  "spriteBytes": 4194304
+ },
+ "enums": {
+  "attackType": [
+   "contact",
+   "melee",
+   "lunge",
+   "projectile",
+   "spread",
+   "arc",
+   "slam",
+   "charge",
+   "laser",
+   "summon",
+   "rain",
+   "eruption",
+   "leap",
+   "tracker",
+   "cage",
+   "vortex",
+   "mirror",
+   "frost_floor",
+   "prism",
+   "orbit",
+   "spiral",
+   "flood",
+   "well",
+   "blink",
+   "ring",
+   "dive",
+   "perch",
+   "cloud_shot",
+   "gust",
+   "shell",
+   "quake",
+   "skyfall",
+   "sunbeam",
+   "sweep",
+   "glyph",
+   "hex",
+   "press",
+   "missile",
+   "belt"
+  ],
+  "barIcon": [
+   "portrait",
+   "crown",
+   "skull",
+   "flame",
+   "snowflake",
+   "eye",
+   "star"
+  ],
+  "damageType": [
+   "melee",
+   "wave",
+   "dash",
+   "impulse",
+   "contact",
+   "projectile",
+   "hazard",
+   "explosion",
+   "ground_pound",
+   "charge_shot"
+  ],
+  "drop": [
+   "energy_orb",
+   "health_orb",
+   "shard"
+  ],
+  "family": [
+   "ground",
+   "robot",
+   "flying",
+   "turret",
+   "fast",
+   "heavy",
+   "caster",
+   "miniboss"
+  ],
+  "look": [
+   "plasma",
+   "star",
+   "tide",
+   "tentacle",
+   "ink",
+   "ash",
+   "bone"
+  ],
+  "movement": [
+   "idle",
+   "patrol",
+   "guard",
+   "fly",
+   "hop",
+   "stationary"
+  ],
+  "reaction": [
+   "none",
+   "chase",
+   "keepDistance",
+   "flee",
+   "guardZone"
+  ]
+ },
+ "labels": {
+  "attackType": {
+   "contact": "Contact",
+   "melee": "Corps à corps",
+   "lunge": "Bond",
+   "projectile": "Projectile visé",
+   "spread": "Salve en éventail",
+   "arc": "Tir en cloche",
+   "slam": "Onde de choc au sol",
+   "charge": "Charge",
+   "laser": "Rayon laser",
+   "summon": "Appel de renforts",
+   "rain": "Pluie de projectiles",
+   "eruption": "Éruption au sol",
+   "leap": "Saut sur le joueur",
+   "tracker": "Racine traqueuse",
+   "cage": "Cage de ronces",
+   "vortex": "Aspiration",
+   "mirror": "Reflets (doubles)",
+   "frost_floor": "Sol gelé",
+   "prism": "Prisme rebondissant",
+   "orbit": "Couronne de flammes",
+   "spiral": "Spirale de tirs",
+   "flood": "Marée de lave",
+   "well": "Puits gravitationnel",
+   "blink": "Pas de l'ombre",
+   "ring": "Onde en anneau",
+   "dive": "Piqué traversant",
+   "perch": "Atterrissage et souffle au sol",
+   "cloud_shot": "Boule de feu à nuage",
+   "gust": "Rafale qui repousse",
+   "shell": "Carapace roulante",
+   "quake": "Tremblement de terre",
+   "skyfall": "Bond titanesque",
+   "sunbeam": "Colonnes solaires",
+   "sweep": "Lame d'ailes",
+   "glyph": "Runes funestes",
+   "hex": "Maléfice",
+   "press": "Presses hydrauliques",
+   "missile": "Missiles à verrouillage",
+   "belt": "Tapis roulants"
+  },
+  "barIcon": {
+   "portrait": "Portrait (son sprite)",
+   "crown": "Couronne",
+   "skull": "Crâne",
+   "flame": "Flamme",
+   "snowflake": "Flocon",
+   "eye": "Œil",
+   "star": "Étoile"
+  },
+  "damageType": {
+   "melee": "Lame d'énergie",
+   "wave": "Onde énergétique",
+   "dash": "Dash",
+   "impulse": "Impulsion",
+   "contact": "Contact",
+   "projectile": "Projectile",
+   "hazard": "Piège",
+   "explosion": "Explosion",
+   "ground_pound": "Frappe sismique",
+   "charge_shot": "Tir chargé"
+  },
+  "drop": {
+   "energy_orb": "Orbe d'énergie",
+   "health_orb": "Orbe de vie",
+   "shard": "Éclat"
+  },
+  "family": {
+   "ground": "Créature terrestre",
+   "robot": "Robot",
+   "flying": "Créature volante",
+   "turret": "Tourelle",
+   "fast": "Ennemi rapide",
+   "heavy": "Ennemi lourd",
+   "caster": "Utilisateur de pouvoirs",
+   "miniboss": "Mini-boss"
+  },
+  "look": {
+   "plasma": "Plasma stellaire (Flood)",
+   "star": "Lumière d'étoile (Cage)",
+   "tide": "Eau sombre (Flood)",
+   "tentacle": "Tentacules (Cage)",
+   "ink": "Encre (CloudShot, Perch)",
+   "ash": "Cendre (CloudShot)",
+   "bone": "Os (Cage)"
+  },
+  "movement": {
+   "idle": "Immobile (garde)",
+   "patrol": "Patrouille",
+   "guard": "Surveillance",
+   "fly": "Vol",
+   "hop": "Sauts",
+   "stationary": "Fixe (tourelle)"
+  },
+  "reaction": {
+   "none": "Aucune",
+   "chase": "Poursuite",
+   "keepDistance": "Garde ses distances (tir)",
+   "flee": "Fuite",
+   "guardZone": "Protège sa zone"
+  }
+ },
+ "objects": {
+  "attack": {
+   "id": {
+    "type": "string",
+    "min": 1,
+    "max": 40,
+    "required": true,
+    "default": "attack"
+   },
+   "name": {
+    "type": "string",
+    "min": 1,
+    "max": 80,
+    "default": "= id"
+   },
+   "type": {
+    "type": "enum",
+    "of": "attackType",
+    "default": "melee"
+   },
+   "damage": {
+    "type": "number",
+    "min": 0,
+    "max": 50,
+    "default": "1"
+   },
+   "range": {
+    "type": "number",
+    "min": 0,
+    "max": 5000,
+    "default": "28"
+   },
+   "minRange": {
+    "type": "number",
+    "min": 0,
+    "max": 5000,
+    "default": "0"
+   },
+   "telegraph": {
+    "type": "number",
+    "min": 0,
+    "max": 10,
+    "default": "0.5"
+   },
+   "active": {
+    "type": "number",
+    "min": 0,
+    "max": 10,
+    "default": "0.2"
+   },
+   "recover": {
+    "type": "number",
+    "min": 0,
+    "max": 10,
+    "default": "0.5"
+   },
+   "cooldown": {
+    "type": "number",
+    "min": 0,
+    "max": 60,
+    "default": "1.5"
+   },
+   "weight": {
+    "type": "number",
+    "min": 0.01,
+    "max": 100,
+    "default": "1"
+   },
+   "telegraphAnim": {
+    "type": "clip",
+    "default": "telegraph"
+   },
+   "attackAnim": {
+    "type": "clip",
+    "default": "attack"
+   },
+   "knockback": {
+    "type": "number",
+    "min": 0,
+    "max": 3000,
+    "default": "170"
+   },
+   "sound": {
+    "type": "ref",
+    "of": "sound",
+    "empty": true,
+    "default": "\"\""
+   },
+   "telegraphSound": {
+    "type": "ref",
+    "of": "sound",
+    "empty": true,
+    "default": "sounds/enemy_telegraph.wav"
+   },
+   "projectile": {
+    "type": "ref",
+    "of": "projectile",
+    "default": "drone_bolt"
+   },
+   "projectileSpeed": {
+    "type": "number",
+    "min": 0,
+    "max": 3000,
+    "default": "160"
+   },
+   "count": {
+    "type": "int",
+    "min": 1,
+    "max": 24,
+    "default": "1"
+   },
+   "spread": {
+    "type": "number",
+    "min": -360,
+    "max": 360,
+    "default": "0"
+   },
+   "gravity": {
+    "type": "number",
+    "min": -3000,
+    "max": 3000,
+    "default": "0"
+   },
+   "projectileRadius": {
+    "type": "number",
+    "min": 0,
+    "max": 40,
+    "default": "0"
+   },
+   "explosionRadius": {
+    "type": "number",
+    "min": 0,
+    "max": 200,
+    "default": "0"
+   },
+   "hitEffect": {
+    "type": "ref",
+    "of": "effect",
+    "empty": true,
+    "default": "\"\""
+   },
+   "rainHeight": {
+    "type": "number",
+    "min": 40,
+    "max": 800,
+    "default": "220"
+   },
+   "warningEffect": {
+    "type": "ref",
+    "of": "effect",
+    "default": "eruption_warning_fire"
+   },
+   "eruptionEffect": {
+    "type": "ref",
+    "of": "effect",
+    "default": "eruption_fire"
+   },
+   "origin": {
+    "type": "vec2",
+    "min": -1000,
+    "max": 1000
+   },
+   "slow": {
+    "type": "number",
+    "min": 0,
+    "max": 1,
+    "default": "0"
+   },
+   "slowDuration": {
+    "type": "number",
+    "min": 0,
+    "max": 10,
+    "default": "0"
+   },
+   "lungeSpeed": {
+    "type": "number",
+    "min": 0,
+    "max": 3000,
+    "default": "260"
+   },
+   "summonId": {
+    "type": "enemy",
+    "default": "glowmite"
+   },
+   "summonCount": {
+    "type": "int",
+    "min": 1,
+    "max": 8,
+    "default": "2"
+   },
+   "maxSummoned": {
+    "type": "int",
+    "min": 1,
+    "max": 16,
+    "default": "4"
+   },
+   "laserLength": {
+    "type": "number",
+    "min": 0,
+    "max": 5000,
+    "default": "320"
+   },
+   "sweepDegrees": {
+    "type": "number",
+    "min": -360,
+    "max": 360,
+    "default": "0"
+   },
+   "color": {
+    "type": "color",
+    "default": "#ff4d6d"
+   },
+   "beamTexture": {
+    "type": "ref",
+    "of": "beam",
+    "empty": true,
+    "default": "\"\""
+   },
+   "beamWidth": {
+    "type": "number",
+    "min": 4,
+    "max": 48,
+    "default": "14"
+   },
+   "lead": {
+    "type": "number",
+    "min": 0,
+    "max": 1,
+    "default": "0"
+   },
+   "bursts": {
+    "type": "int",
+    "min": 1,
+    "max": 8,
+    "default": "1"
+   },
+   "burstInterval": {
+    "type": "number",
+    "min": 0.05,
+    "max": 3,
+    "default": "0.3"
+   },
+   "homing": {
+    "type": "number",
+    "min": 0,
+    "max": 12,
+    "default": "0"
+   },
+   "homingTime": {
+    "type": "number",
+    "min": 0,
+    "max": 6,
+    "default": "1.2"
+   },
+   "stagger": {
+    "type": "number",
+    "min": 0,
+    "max": 1,
+    "default": "0"
+   },
+   "leapTime": {
+    "type": "number",
+    "min": 0.3,
+    "max": 2,
+    "default": "0.8"
+   },
+   "duration": {
+    "type": "number",
+    "min": 0,
+    "max": 60,
+    "default": "0"
+   },
+   "pull": {
+    "type": "number",
+    "min": 0,
+    "max": 140,
+    "default": "0"
+   },
+   "radius": {
+    "type": "number",
+    "min": 0,
+    "max": 600,
+    "default": "0"
+   },
+   "height": {
+    "type": "number",
+    "min": 0,
+    "max": 600,
+    "default": "0"
+   },
+   "bounces": {
+    "type": "int",
+    "min": 0,
+    "max": 6,
+    "default": "0"
+   },
+   "arms": {
+    "type": "int",
+    "min": 0,
+    "max": 8,
+    "default": "0"
+   },
+   "grip": {
+    "type": "number",
+    "min": 0,
+    "max": 1,
+    "default": "0"
+   },
+   "look": {
+    "type": "enum",
+    "of": "look",
+    "empty": true,
+    "default": "\"\""
+   },
+   "vulnerability": {
+    "type": "number",
+    "min": 0,
+    "max": 4,
+    "default": "0"
+   },
+   "armor": {
+    "type": "number",
+    "min": 0,
+    "max": 1,
+    "default": "0"
+   },
+   "curse": {
+    "type": "number",
+    "min": 0,
+    "max": 1,
+    "default": "0"
+   }
+  },
+  "boss": {
+   "title": {
+    "type": "string",
+    "min": 0,
+    "max": 80,
+    "default": "= name"
+   },
+   "phases": {
+    "type": "list",
+    "min": 0,
+    "max": 8,
+    "of": "phase",
+    "default": "[]"
+   },
+   "enrageTime": {
+    "type": "number",
+    "min": 0,
+    "max": 3600,
+    "default": "0"
+   },
+   "barIcon": {
+    "type": "enum",
+    "of": "barIcon",
+    "default": "portrait"
+   },
+   "barColor": {
+    "type": "color",
+    "empty": true,
+    "default": "\"\""
+   },
+   "darkPhase": {
+    "type": "int",
+    "min": 0,
+    "max": 8,
+    "default": "0"
+   },
+   "finalAttacks": {
+    "type": "list",
+    "min": 0,
+    "max": 12,
+    "of": "attackId",
+    "default": "[]"
+   },
+   "finalText": {
+    "type": "string",
+    "min": 0,
+    "max": 200,
+    "default": "\"\""
+   }
+  },
+  "deathSpawn": {
+   "id": {
+    "type": "enemy",
+    "required": true
+   },
+   "count": {
+    "type": "int",
+    "min": 0,
+    "max": 6,
+    "default": "2"
+   }
+  },
+  "defend": {
+   "enabled": {
+    "type": "bool",
+    "default": "false"
+   },
+   "duration": {
+    "type": "number",
+    "min": 0,
+    "max": 10,
+    "default": "1.2"
+   },
+   "cooldown": {
+    "type": "number",
+    "min": 0,
+    "max": 60,
+    "default": "3.5"
+   }
+  },
+  "drop": {
+   "type": {
+    "type": "enum",
+    "of": "drop",
+    "required": true,
+    "default": "energy_orb"
+   },
+   "chance": {
+    "type": "number",
+    "min": 0,
+    "max": 1,
+    "default": "0.5"
+   }
+  },
+  "enemy": {
+   "format": {
+    "type": "string",
+    "min": 12,
+    "max": 12,
+    "required": true,
+    "default": "cosmic.enemy"
+   },
+   "id": {
+    "type": "string",
+    "min": 3,
+    "max": 40,
+    "required": true
+   },
+   "name": {
+    "type": "string",
+    "min": 1,
+    "max": 80,
+    "required": true
+   },
+   "description": {
+    "type": "string",
+    "min": 0,
+    "max": 600,
+    "default": "\"\""
+   },
+   "family": {
+    "type": "enum",
+    "of": "family",
+    "default": "ground"
+   },
+   "animation": {
+    "type": "path",
+    "min": 1,
+    "max": 160,
+    "required": true
+   },
+   "size": {
+    "type": "vec2",
+    "min": 2,
+    "max": 400,
+    "default": "[14, 10]"
+   },
+   "scale": {
+    "type": "number",
+    "min": 0.25,
+    "max": 4,
+    "default": "1"
+   },
+   "hp": {
+    "type": "number",
+    "min": 1,
+    "max": 10000,
+    "default": "2"
+   },
+   "contactDamage": {
+    "type": "number",
+    "min": 0,
+    "max": 50,
+    "default": "1"
+   },
+   "speed": {
+    "type": "number",
+    "min": 0,
+    "max": 1000,
+    "default": "40"
+   },
+   "chaseSpeedMultiplier": {
+    "type": "number",
+    "min": 0.1,
+    "max": 5,
+    "default": "1.6"
+   },
+   "flying": {
+    "type": "bool",
+    "default": "false"
+   },
+   "knockbackResist": {
+    "type": "number",
+    "min": 0,
+    "max": 1,
+    "default": "0"
+   },
+   "detectionRange": {
+    "type": "number",
+    "min": 0,
+    "max": 5000,
+    "default": "140"
+   },
+   "attackRange": {
+    "type": "number",
+    "min": 0,
+    "max": 5000,
+    "default": "28"
+   },
+   "loseRange": {
+    "type": "number",
+    "min": 0,
+    "max": 10000,
+    "default": "260"
+   },
+   "needsLineOfSight": {
+    "type": "bool",
+    "default": "true"
+   },
+   "movement": {
+    "type": "enum",
+    "of": "movement",
+    "default": "patrol"
+   },
+   "reaction": {
+    "type": "enum",
+    "of": "reaction",
+    "default": "chase"
+   },
+   "fleeHealthRatio": {
+    "type": "number",
+    "min": 0,
+    "max": 1,
+    "default": "0"
+   },
+   "fleeMaxDistance": {
+    "type": "number",
+    "min": 16,
+    "max": 480,
+    "default": "88"
+   },
+   "preferredDistance": {
+    "type": "number",
+    "min": 0,
+    "max": 5000,
+    "default": "110"
+   },
+   "hopVelocity": {
+    "type": "number",
+    "min": 0,
+    "max": 2000,
+    "default": "220"
+   },
+   "attacks": {
+    "type": "list",
+    "min": 0,
+    "max": 24,
+    "of": "attack",
+    "default": "[]"
+   },
+   "powers": {
+    "type": "object",
+    "of": "powers",
+    "default": "{}"
+   },
+   "damageMultipliers": {
+    "type": "map",
+    "min": 0,
+    "max": 10,
+    "of": "damageType",
+    "default": "{}"
+   },
+   "rewards": {
+    "type": "object",
+    "of": "rewards",
+    "default": "{}"
+   },
+   "deathSpawn": {
+    "type": "object",
+    "of": "deathSpawn"
+   },
+   "light": {
+    "type": "object",
+    "of": "light",
+    "default": "{}"
+   },
+   "tint": {
+    "type": "color",
+    "default": "#ffffff"
+   },
+   "variantOf": {
+    "type": "enemy",
+    "empty": true,
+    "default": "\"\""
+   },
+   "sounds": {
+    "type": "object",
+    "of": "sounds",
+    "default": "{}"
+   },
+   "boss": {
+    "type": "object",
+    "of": "boss"
+   }
+  },
+  "light": {
+   "color": {
+    "type": "color",
+    "default": "#ff4d6d"
+   },
+   "radius": {
+    "type": "number",
+    "min": 0,
+    "max": 1000,
+    "default": "30"
+   }
+  },
+  "phase": {
+   "name": {
+    "type": "string",
+    "min": 0,
+    "max": 80,
+    "default": "Phase"
+   },
+   "hpThreshold": {
+    "type": "number",
+    "min": 0,
+    "max": 1,
+    "default": "1"
+   },
+   "attacks": {
+    "type": "list",
+    "min": 0,
+    "max": 24,
+    "of": "attackId",
+    "default": "[]"
+   },
+   "speedMultiplier": {
+    "type": "number",
+    "min": 0.2,
+    "max": 4,
+    "default": "1"
+   },
+   "cooldownMultiplier": {
+    "type": "number",
+    "min": 0.1,
+    "max": 4,
+    "default": "1"
+   },
+   "enterText": {
+    "type": "string",
+    "min": 0,
+    "max": 200,
+    "default": "\"\""
+   },
+   "summonOnEnter": {
+    "type": "bool",
+    "default": "false"
+   },
+   "combo": {
+    "type": "int",
+    "min": 1,
+    "max": 5,
+    "default": "1"
+   },
+   "telegraphMultiplier": {
+    "type": "number",
+    "min": 0.4,
+    "max": 2,
+    "default": "1"
+   },
+   "enrageTime": {
+    "type": "number",
+    "min": 0,
+    "max": 3600,
+    "default": "0"
+   },
+   "animation": {
+    "type": "path",
+    "min": 0,
+    "max": 160,
+    "empty": true,
+    "default": "\"\""
+   },
+   "lightColor": {
+    "type": "color"
+   },
+   "enterSound": {
+    "type": "ref",
+    "of": "sound",
+    "empty": true,
+    "default": "\"\""
+   },
+   "rebirth": {
+    "type": "number",
+    "min": 0,
+    "max": 1,
+    "default": "0"
+   },
+   "ashes": {
+    "type": "bool",
+    "default": "false"
+   },
+   "phylactery": {
+    "type": "enemy",
+    "empty": true,
+    "default": "\"\""
+   },
+   "heat": {
+    "type": "number",
+    "min": 0,
+    "max": 1,
+    "default": "0"
+   },
+   "stall": {
+    "type": "enemy",
+    "empty": true,
+    "default": "\"\""
+   }
+  },
+  "powers": {
+   "teleport": {
+    "type": "object",
+    "of": "teleport"
+   },
+   "defend": {
+    "type": "object",
+    "of": "defend"
+   },
+   "reinforcements": {
+    "type": "object",
+    "of": "reinforcements"
+   }
+  },
+  "reinforcements": {
+   "enabled": {
+    "type": "bool",
+    "default": "false"
+   },
+   "radius": {
+    "type": "number",
+    "min": 0,
+    "max": 2000,
+    "default": "220"
+   }
+  },
+  "rewards": {
+   "score": {
+    "type": "int",
+    "min": 0,
+    "max": 100000,
+    "default": "100"
+   },
+   "drops": {
+    "type": "list",
+    "min": 0,
+    "max": 8,
+    "of": "drop",
+    "default": "[]"
+   }
+  },
+  "sounds": {
+   "hurt": {
+    "type": "ref",
+    "of": "sound",
+    "empty": true,
+    "default": "sounds/enemy_hurt.wav"
+   },
+   "death": {
+    "type": "ref",
+    "of": "sound",
+    "empty": true,
+    "default": "sounds/enemy_death.wav"
+   },
+   "alert": {
+    "type": "ref",
+    "of": "sound",
+    "empty": true,
+    "default": "sounds/enemy_alert.wav"
+   }
+  },
+  "teleport": {
+   "enabled": {
+    "type": "bool",
+    "default": "false"
+   },
+   "cooldown": {
+    "type": "number",
+    "min": 0.1,
+    "max": 60,
+    "default": "4"
+   },
+   "range": {
+    "type": "number",
+    "min": 0,
+    "max": 2000,
+    "default": "110"
+   }
+  }
+ },
+ "refs": {
+  "projectile": [
+   "acid_glob",
+   "aurora_shard",
+   "bomb",
+   "boss_orb",
+   "boss_thorn",
+   "charge_shot",
+   "drone_bolt",
+   "ember",
+   "energy_disc",
+   "fireball",
+   "frost_orb",
+   "grapple_hook",
+   "ice_shard",
+   "magma_glob",
+   "meteor",
+   "player_wave",
+   "pollen",
+   "rock",
+   "solar_bolt",
+   "solar_flame",
+   "spore",
+   "spore_big",
+   "star_shard",
+   "void_star",
+   "web",
+   "wisp_orb"
+  ],
+  "beam": [
+   "flame",
+   "frost",
+   "plasma",
+   "prism",
+   "star",
+   "thorn"
+  ],
+  "effect": [
+   "abyss_motes",
+   "acid_bubbles",
+   "acid_burst",
+   "acid_dissolve",
+   "alert_wave",
+   "ash_cloud",
+   "ash_fall",
+   "aurora_motes",
+   "barrier_dissolve",
+   "blizzard",
+   "block_sparks",
+   "boomerang_catch",
+   "boomerang_trail",
+   "boomerang_turn",
+   "boss_death",
+   "boss_phase",
+   "bounce_spores",
+   "bubbles",
+   "burrow_dirt",
+   "charge_hit",
+   "charge_muzzle",
+   "charge_ready",
+   "charge_spark",
+   "checkpoint",
+   "collect_relic",
+   "collect_shard",
+   "crumble_debris",
+   "crystal_shatter",
+   "dash_burst",
+   "dash_trail",
+   "dive_trail",
+   "door_sparks",
+   "double_jump_ring",
+   "dust_land",
+   "dust_run",
+   "embers_rising",
+   "enemy_death",
+   "enemy_spawn",
+   "energy_gain",
+   "eruption_fire",
+   "eruption_ice",
+   "eruption_spore",
+   "eruption_warning_fire",
+   "eruption_warning_ice",
+   "eruption_warning_spore",
+   "explosion",
+   "falling_leaves",
+   "fire_burst",
+   "fire_cloud",
+   "fire_smoke",
+   "fireflies",
+   "frost_burst",
+   "frost_mist",
+   "frost_nova",
+   "frost_nova_shards",
+   "frosted",
+   "glide_open",
+   "glide_trail",
+   "grapple_hit",
+   "grapple_trail",
+   "heal",
+   "heart_pickup",
+   "hit_spark",
+   "hit_weak",
+   "hologram_break",
+   "hologram_in",
+   "ice_burst",
+   "impulse_ring",
+   "jump_puff",
+   "laser_sparks",
+   "lava_bubbles",
+   "lava_burn",
+   "muzzle_enemy",
+   "player_death",
+   "player_hit",
+   "portal_burst",
+   "pound_charge",
+   "pound_impact",
+   "pound_trail",
+   "power_unlock",
+   "projectile_burst",
+   "quake_rocks",
+   "recall_arrive",
+   "recall_fade",
+   "recall_set",
+   "receptor_on",
+   "reform",
+   "rock_shatter",
+   "rune_glow",
+   "shield_hit",
+   "shield_up",
+   "shockwave_dust",
+   "slam_dust",
+   "slash_sparks",
+   "snowfall",
+   "splash_acid",
+   "splash_water",
+   "split_splash",
+   "spore_cloud",
+   "spores",
+   "steam_burst",
+   "steam_puff",
+   "teleport_in",
+   "teleport_in_enemy",
+   "teleport_out",
+   "teleport_out_enemy",
+   "toxic_mist",
+   "triple_jump_ring",
+   "updraft_wind",
+   "wall_dust",
+   "wave_hit",
+   "wave_muzzle",
+   "web_burst",
+   "wing_ash"
+  ],
+  "sound": [
+   "sounds/bat_screech.wav",
+   "sounds/bomb_drop.wav",
+   "sounds/bomb_explode.wav",
+   "sounds/boomerang_return.wav",
+   "sounds/boomerang_throw.wav",
+   "sounds/boss_phase.wav",
+   "sounds/boss_phase_clear.wav",
+   "sounds/boss_roar.wav",
+   "sounds/boss_roar_fire.wav",
+   "sounds/boss_roar_ice.wav",
+   "sounds/bounce.wav",
+   "sounds/burrow.wav",
+   "sounds/charge_loop.wav",
+   "sounds/charge_ready.wav",
+   "sounds/charge_shot.wav",
+   "sounds/checkpoint.wav",
+   "sounds/collect_orb.wav",
+   "sounds/collect_relic.wav",
+   "sounds/collect_shard.wav",
+   "sounds/crumble.wav",
+   "sounds/dash.wav",
+   "sounds/decoy_spawn.wav",
+   "sounds/door_open.wav",
+   "sounds/double_jump.wav",
+   "sounds/eclipse_ring.wav",
+   "sounds/enemy_alert.wav",
+   "sounds/enemy_death.wav",
+   "sounds/enemy_hurt.wav",
+   "sounds/enemy_shoot.wav",
+   "sounds/enemy_telegraph.wav",
+   "sounds/energy_low.wav",
+   "sounds/explosion.wav",
+   "sounds/fireball.wav",
+   "sounds/footstep_a.wav",
+   "sounds/footstep_b.wav",
+   "sounds/freeze.wav",
+   "sounds/frost_nova.wav",
+   "sounds/glide_loop.wav",
+   "sounds/glide_open.wav",
+   "sounds/golem_slam.wav",
+   "sounds/grapple_fire.wav",
+   "sounds/grapple_hit.wav",
+   "sounds/gravity_well.wav",
+   "sounds/heart_pickup.wav",
+   "sounds/ice_floor.wav",
+   "sounds/ice_shatter.wav",
+   "sounds/impulse.wav",
+   "sounds/inhale.wav",
+   "sounds/jump.wav",
+   "sounds/land.wav",
+   "sounds/laser_charge.wav",
+   "sounds/laser_fire.wav",
+   "sounds/lava_bubble.wav",
+   "sounds/lava_rise.wav",
+   "sounds/lever.wav",
+   "sounds/mech_alarm.wav",
+   "sounds/medal.wav",
+   "sounds/mirror_split.wav",
+   "sounds/orbit_flames.wav",
+   "sounds/player_death.wav",
+   "sounds/player_hurt.wav",
+   "sounds/portal.wav",
+   "sounds/pound_dive.wav",
+   "sounds/pound_impact.wav",
+   "sounds/power_unlock.wav",
+   "sounds/prism.wav",
+   "sounds/recall_set.wav",
+   "sounds/recall_warp.wav",
+   "sounds/respawn.wav",
+   "sounds/root_burst.wav",
+   "sounds/score_tick.wav",
+   "sounds/shadow_step.wav",
+   "sounds/shell_shatter.wav",
+   "sounds/shield_block.wav",
+   "sounds/shield_down.wav",
+   "sounds/shield_up.wav",
+   "sounds/slash.wav",
+   "sounds/slash_hit.wav",
+   "sounds/slide.wav",
+   "sounds/slime_split.wav",
+   "sounds/spiral.wav",
+   "sounds/spore_spit.wav",
+   "sounds/star_roar.wav",
+   "sounds/story_amb_cave.wav",
+   "sounds/story_amb_crypt.wav",
+   "sounds/story_amb_deep.wav",
+   "sounds/story_amb_fire.wav",
+   "sounds/story_amb_foundry.wav",
+   "sounds/story_amb_magma.wav",
+   "sounds/story_amb_night.wav",
+   "sounds/story_amb_space.wav",
+   "sounds/story_beacon.wav",
+   "sounds/story_bones.wav",
+   "sounds/story_bubbles.wav",
+   "sounds/story_candle.wav",
+   "sounds/story_chain.wav",
+   "sounds/story_chisel.wav",
+   "sounds/story_clang.wav",
+   "sounds/story_collapse.wav",
+   "sounds/story_devour.wav",
+   "sounds/story_drain.wav",
+   "sounds/story_egg_crack.wav",
+   "sounds/story_flame.wav",
+   "sounds/story_freeze.wav",
+   "sounds/story_glow.wav",
+   "sounds/story_gong.wav",
+   "sounds/story_heartbeat.wav",
+   "sounds/story_holo.wav",
+   "sounds/story_ignite.wav",
+   "sounds/story_launch.wav",
+   "sounds/story_puff.wav",
+   "sounds/story_reveal.wav",
+   "sounds/story_servo.wav",
+   "sounds/story_sing.wav",
+   "sounds/story_soul.wav",
+   "sounds/story_steam.wav",
+   "sounds/story_stone.wav",
+   "sounds/story_tear.wav",
+   "sounds/story_thread.wav",
+   "sounds/story_tick.wav",
+   "sounds/story_tick_faux.wav",
+   "sounds/story_titan_roar.wav",
+   "sounds/story_tock.wav",
+   "sounds/story_wings.wav",
+   "sounds/summon.wav",
+   "sounds/supernova.wav",
+   "sounds/teleport_in.wav",
+   "sounds/teleport_out.wav",
+   "sounds/thorn_wall.wav",
+   "sounds/timer_tick.wav",
+   "sounds/timer_warning.wav",
+   "sounds/triple_jump.wav",
+   "sounds/ui_back.wav",
+   "sounds/ui_confirm.wav",
+   "sounds/ui_error.wav",
+   "sounds/ui_move.wav",
+   "sounds/updraft_loop.wav",
+   "sounds/wall_jump.wav",
+   "sounds/wave_cast.wav",
+   "sounds/wave_hit.wav",
+   "sounds/web_hit.wav",
+   "sounds/wisp_teleport.wav",
+   "sounds/wyrm_roar.wav"
+  ],
+  "animation": {
+   "animations/ash_wing.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
+   "animations/asterion_coeur.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "roar",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special"
+   ],
+   "animations/asterion_ventricule.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
+   "animations/aurorax.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "roar",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special",
+    "walk"
+   ],
+   "animations/bomber.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
+   "animations/bulwark.json": [
+    "attack",
+    "death",
+    "defend",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
+   "animations/burrower.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph",
+    "teleport_in",
+    "teleport_out"
+   ],
+   "animations/cinder_bloom.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph"
+   ],
+   "animations/cryo_bomber.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
+   "animations/cryo_drone.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
+   "animations/cryowyrm.json": [
+    "breath",
+    "death",
+    "dive",
+    "hurt",
+    "idle",
+    "meteor",
+    "move",
+    "roar",
+    "summon",
+    "telegraph_breath",
+    "telegraph_dive",
+    "telegraph_meteor"
+   ],
+   "animations/dreadfang.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "roar",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special"
+   ],
+   "animations/dreadfang_griffe.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
+   "animations/dreadfang_jointure.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
+   "animations/ember_mite.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
+   "animations/ember_weaver.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
+   "animations/fire_wisp.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "summon",
+    "telegraph",
+    "teleport_in",
+    "teleport_out"
+   ],
+   "animations/forge_bomber.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
+   "animations/forge_bulwark.json": [
+    "attack",
+    "death",
+    "defend",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
+   "animations/forge_core.json": [
+    "beam",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "roar",
+    "slam",
+    "summon",
+    "telegraph_beam",
+    "telegraph_slam",
+    "telegraph_volley",
+    "volley"
+   ],
+   "animations/forge_drone.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
+   "animations/frost_bloom.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph"
+   ],
+   "animations/frost_bulwark.json": [
+    "attack",
+    "death",
+    "defend",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
+   "animations/frost_hydra.json": [
+    "bite",
+    "death",
+    "hurt",
+    "idle",
+    "roar",
+    "spores",
+    "summon",
+    "telegraph_bite",
+    "telegraph_spores",
+    "telegraph_vines",
+    "vines"
+   ],
+   "animations/frost_mite.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
+   "animations/frost_weaver.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
+   "animations/frost_wing.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
+   "animations/frost_wisp.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "summon",
+    "telegraph",
+    "teleport_in",
+    "teleport_out"
+   ],
+   "animations/glaciarch.json": [
+    "barrage",
+    "charge",
+    "death",
+    "hurt",
+    "idle",
+    "laser",
+    "roar",
+    "slam",
+    "summon",
+    "telegraph_barrage",
+    "telegraph_charge",
+    "telegraph_laser",
+    "telegraph_slam",
+    "walk"
+   ],
+   "animations/gloop.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
+   "animations/glowmite.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
+   "animations/golem.json": [
+    "attack",
+    "death",
+    "defend",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
+   "animations/graviton.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "roar",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special",
+    "walk"
+   ],
+   "animations/graviton_coeur.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
+   "animations/heartbreaker.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "roar",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special"
+   ],
+   "animations/heartbreaker_coeur.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
+   "animations/heartbreaker_plaque.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
+   "animations/ice_burrower.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph",
+    "teleport_in",
+    "teleport_out"
+   ],
+   "animations/ice_gloop.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
+   "animations/ice_golem.json": [
+    "attack",
+    "death",
+    "defend",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
+   "animations/ignivore.json": [
+    "breath",
+    "death",
+    "dive",
+    "hurt",
+    "idle",
+    "meteor",
+    "move",
+    "roar",
+    "summon",
+    "telegraph_breath",
+    "telegraph_dive",
+    "telegraph_meteor"
+   ],
+   "animations/kraken.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "roar",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special",
+    "walk"
+   ],
+   "animations/lava_burrower.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph",
+    "teleport_in",
+    "teleport_out"
+   ],
+   "animations/lava_stalker.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
+    "run",
+    "telegraph"
+   ],
+   "animations/liche.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "roar",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special",
+    "walk"
+   ],
+   "animations/magma_gloop.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
+   "animations/magma_golem.json": [
+    "attack",
+    "death",
+    "defend",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
+   "animations/magmaroth.json": [
+    "barrage",
+    "charge",
+    "death",
+    "hurt",
+    "idle",
+    "laser",
+    "roar",
+    "slam",
+    "summon",
+    "telegraph_barrage",
+    "telegraph_charge",
+    "telegraph_laser",
+    "telegraph_slam",
+    "walk"
+   ],
+   "animations/monolithe.json": [
+    "attack",
+    "crouch",
+    "curl",
+    "death",
+    "dizzy",
+    "fall",
+    "hurt",
+    "idle",
+    "land",
+    "leap",
+    "move",
+    "quake",
+    "roar",
+    "roll",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special",
+    "uncurl",
+    "walk"
+   ],
+   "animations/mycelia.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "roar",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special",
+    "teleport_in",
+    "teleport_out",
+    "walk"
+   ],
+   "animations/nightwing.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
+   "animations/nyxara.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "roar",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special",
+    "teleport_in",
+    "teleport_out",
+    "walk"
+   ],
+   "animations/phenix.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "roar",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special",
+    "walk"
+   ],
+   "animations/phylactere.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
+   "animations/prime_sentinel.json": [
+    "beam",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "roar",
+    "slam",
+    "summon",
+    "telegraph_beam",
+    "telegraph_slam",
+    "telegraph_volley",
+    "volley"
+   ],
+   "animations/pyroclast.json": [
+    "attack",
+    "crouch",
+    "curl",
+    "death",
+    "dizzy",
+    "fall",
+    "hurt",
+    "idle",
+    "land",
+    "leap",
+    "move",
+    "quake",
+    "roar",
+    "roll",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special",
+    "uncurl",
+    "walk"
+   ],
+   "animations/pyroclast_noyau.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
+   "animations/pyrogyre.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "roar",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special",
+    "walk"
+   ],
+   "animations/pyrrhax.json": [
+    "attack",
+    "death",
+    "dive",
+    "hurt",
+    "idle",
+    "move",
+    "roar",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_dive",
+    "telegraph_special",
+    "walk"
+   ],
+   "animations/sentinel.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
+   "animations/singularis.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "roar",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special",
+    "teleport_in",
+    "teleport_out",
+    "walk"
+   ],
+   "animations/skullmaw.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "roar",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special"
+   ],
+   "animations/skullmaw_cristal.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
+   "animations/skullmaw_oeil.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
+   "animations/snow_stalker.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
+    "run",
+    "telegraph"
+   ],
+   "animations/spore_queen.json": [
+    "bite",
+    "death",
+    "hurt",
+    "idle",
+    "roar",
+    "spores",
+    "summon",
+    "telegraph_bite",
+    "telegraph_spores",
+    "telegraph_vines",
+    "vines"
+   ],
+   "animations/sporeflower.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph"
+   ],
+   "animations/stalker.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
+    "run",
+    "telegraph"
+   ],
+   "animations/thornwarden.json": [
+    "barrage",
+    "charge",
+    "death",
+    "hurt",
+    "idle",
+    "laser",
+    "roar",
+    "slam",
+    "summon",
+    "telegraph_barrage",
+    "telegraph_charge",
+    "telegraph_laser",
+    "telegraph_slam",
+    "walk"
+   ],
+   "animations/titan.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "roar",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special",
+    "walk"
+   ],
+   "animations/titanus.json": [
+    "attack",
+    "crouch",
+    "death",
+    "fall",
+    "hurt",
+    "idle",
+    "land",
+    "leap",
+    "move",
+    "quake",
+    "roar",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special",
+    "walk"
+   ],
+   "animations/titanus_entrave.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
+   "animations/titanus_genou.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
+   "animations/vanne.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
+   "animations/voidworm.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "roar",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special",
+    "walk"
+   ],
+   "animations/voidworm_anneau.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
+   "animations/voidworm_poche.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
+   "animations/weaver.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
+   "animations/wisp.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "summon",
+    "telegraph",
+    "teleport_in",
+    "teleport_out"
+   ]
+  }
+ }
+}

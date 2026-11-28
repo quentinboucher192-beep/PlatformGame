@@ -57,6 +57,18 @@ void drawFrame(UIContext& ui, const Animator& anim, const TexturePtr& tex, const
     ui.r().drawTexture(*tex, &src, {box.center().x - w * 0.5f, box.bottom() - h - ui.s(6), w, h});
 }
 
+/// A message in its row: wrapped when it holds there, else its first part on one line (the whole of a long
+/// refusal is also in the status bar).
+void drawMessage(UIContext& ui, const std::string& text, const Rect& r, Color c) {
+    if (r.h <= 0 || text.empty()) return;
+    if (ui.text().measureWrapped(text, FontFace::Body, ui.s(15), r.w).y <= r.h + 0.5f) {
+        ui.labelWrapped(text, {r.x, r.y}, r.w, 15, c);
+        return;
+    }
+    const float fs = ui.fitFont(text, FontFace::Body, 15, r.w, 0.8f);
+    ui.label(ui.elide(text, FontFace::Body, fs, r.w), {r.x, r.y + std::min(r.h, ui.s(22)) * 0.5f}, fs, c, Align::Left, FontFace::Body, VAlign::Middle);
+}
+
 /// « 3,5 » (French numbers: translated when drawn).
 std::string num(float v) {
     char b[32];
@@ -93,6 +105,7 @@ void AdminEnemies::publish(const EnemyFiles& files, bool withAssets, int baseRev
                                              if (d.is_string()) why += " · " + d.get<std::string>();
                                              else if (d.is_object()) why += " · " + jstr(d, "field") + " : " + jstr(d, "message");
                                          }
+                                     say_(why, true);  // the whole refusal (a window shows its beginning)
                                      return done(false, 0, why);
                                  }
                                  // The server took it: installed here at once, checked as a download (the others get it
@@ -304,8 +317,7 @@ void AdminEnemies::drawCreate() {
         c.anim.update(ui.dt());
         if (c.set) drawFrame(ui, c.anim, c.set->texture, L.preview);
     }
-    if (!c.error.empty()) ui.labelWrapped(message, {L.message.x, L.message.y}, L.message.w, 15, ui.theme().danger);
-    else ui.labelWrapped(message, {L.message.x, L.message.y}, L.message.w, 15, ui.theme().textDim);
+    drawMessage(ui, message, L.message, !c.error.empty() ? ui.theme().danger : ui.theme().textDim);
     UIContext::ButtonStyle ok;
     ok.primary = true;
     ok.small = true;
@@ -619,10 +631,13 @@ AdminEnemies::ImportLayout AdminEnemies::importLayout(UIContext& ui, int step, c
         if (msgH > 0) L.message = L.d.rows[2];
         return L;
     }
-    const float previewH = std::clamp(ui.screenH() - ui.s(420), ui.s(200), ui.s(380));
     const size_t shownProblems = std::min<size_t>(problems.size(), 5) + (problems.size() > 5 ? 1 : 0);
     const float probH = problems.empty() ? 0.0f : ui.s(12) + ui.s(20) * static_cast<float>(shownProblems);
     const float msgH = message.empty() ? 0.0f : std::min(ui.s(44), ui.text().measureWrapped(message, FontFace::Body, ui.s(15), inner).y);
+    // The preview takes the room the rest leaves (title, rows and their gaps, buttons, margins).
+    const float rest = ui.s(52) + ui.s(46) + ui.s(50) + ui.s(22) + probH + (conflict ? ui.s(46) : 0.0f) + msgH +
+                       ui.s(12) * static_cast<float>(2 + (probH > 0) + (conflict ? 1 : 0) + (msgH > 0));
+    const float previewH = std::clamp(ui.screenH() - ui.s(24) - rest, ui.s(150), ui.s(380));
     std::vector<float> rows = {ui.s(22), previewH};
     if (probH > 0) rows.push_back(probH);
     if (conflict) rows.push_back(ui.s(46));
@@ -698,7 +713,7 @@ void AdminEnemies::drawImport() {
                 }
             }
         }
-        if (L.message.h > 0) ui.labelWrapped(message, {L.message.x, L.message.y}, L.message.w, 15, ui.theme().danger);
+        if (L.message.h > 0) drawMessage(ui, message, L.message, ui.theme().danger);
         UIContext::ButtonStyle no;
         no.small = true;
         const bool cancel = cframe::button(ui, "cancel", L.d.buttons[0], "Annuler", no) || ui.backPressed();
@@ -821,7 +836,7 @@ void AdminEnemies::drawImport() {
         if (cframe::button(ui, "replace", L.replace, "Remplacer", rs)) im.replace = !im.replace;
         if (im.newId != before) im.replace = false;
     }
-    if (L.message.h > 0) ui.labelWrapped(message, {L.message.x, L.message.y}, L.message.w, 15, !im.error.empty() || !im.check.ok() ? ui.theme().danger : ui.theme().textDim);
+    if (L.message.h > 0) drawMessage(ui, message, L.message, !im.error.empty() || !im.check.ok() ? ui.theme().danger : ui.theme().textDim);
     UIContext::ButtonStyle ok;
     ok.small = true;
     ok.primary = true;

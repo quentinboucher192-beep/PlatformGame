@@ -479,6 +479,8 @@ function enemyOfDetails(d: Record<string, unknown>) {
         revision: num(e, "revision"),
         from_revision: num(e, "from_revision"),
         base_revision: num(e, "base_revision"),
+        // An entity made online (« Créer nouveau », « Dupliquer », « Importer… »): how.
+        origin: str(e, "origin"),
         levels: levels.map((l) => ({
             level_id: str(l, "level_id"),
             level_name: str(l, "level_name"),
