@@ -928,6 +928,77 @@ jouées sur le total, meilleure avance, course trouvée et son verdict : gardée
 et ses pensées le racontent (« Conseil 1 reçu : 3 points d'accroche dans le cadre, 1 884 variations
 à essayer sur un cœur en priorité », « Conseil 1 testé : … »).
 
+## Configurations mémorisées (2.104)
+
+ADMINISTRATION › TAS › **IA** a deux sous-onglets : « Pensées et essayeurs » (l'IA de l'entraînement
+en cours) et **« Configurations mémorisées »** : la mémoire du TAS (`<dossier utilisateur>/tas/
+memory.json`, relue sur un fil quand elle change), commune à tous les niveaux. « Ce niveau (n) » ou
+« Tous les niveaux (n) » (ce niveau d'abord), triées par plus grande avance, plus utilisées, gain
+total ou récentes. Chaque ligne : un dessin de la situation (le sol, son trou, sa marche, les sauts
+de la manœuvre), son nom (Saut, Double saut, Glissade puis double saut…), la situation et la
+manœuvre, son avance.
+
+**Où elle a été apprise.** Depuis la 2.104, l'outil garde avec chaque configuration le niveau et la
+catégorie, **la course** où il l'a apprise (son replay, une seule fois par course :
+`memory_runs/<empreinte des entrées>.cprz` à côté du fichier de mémoire), l'image du point
+d'accroche, l'image de la course rejointe et **les images que la manœuvre a jouées** jusque-là
+(`game/tas/TasMemoryFile.h`). La configuration choisie se **rejoue vraiment** : la course gardée, la
+manœuvre jouée à son point d'accroche, puis la course rejointe, simulées par le jeu
+(`ReplayPlayback`) et dessinées par son moteur, d'un peu avant (0,75 s) à un peu après ;
+Lecture / Pause, image par image, ×0,25 / ×0,5 / ×1, Boucle. En dessous, ses entrées (droite ou
+gauche, saut, glissade, pouvoir, avec leur durée en images) et l'image montrée ; un clic y va. À
+droite : la situation, ce que l'IA y fait, l'avance, les réutilisations, le gain total, l'énergie,
+l'empreinte, l'avance d'avant sa dernière amélioration. « Ouvrir dans le lecteur de replays » ouvre
+le lecteur du jeu sur cette course, à cet instant. « Oublier… » (confirmé) la retire de la mémoire :
+du fichier, et de l'entraînement en cours (un conseil `forget` : il l'oublie avant de réécrire sa
+mémoire). Les configurations apprises avant la 2.104 se chargent toujours, sans replay (« Replay non
+disponible », avec la raison) : leurs entrées viennent alors de la description de leur manœuvre.
+
+**Commentaires et conseils.** Les commentaires restent attachés à la configuration, sur cet
+ordinateur (`<dossier utilisateur>/tas/memory_comments.json`). **« On peut aller plus vite ici »**
+envoie un vrai conseil (`config`, par le même chemin que ceux de la carte) à l'entraînement en
+cours : le directeur lui donne **un cœur pendant 10 minutes** ; l'optimiseur des trajectoires ne
+cherche que les points d'accroche de la meilleure course où Nova est **dans cette configuration**,
+avec ses variations élargies (`configVariations` : tenues de 50 % à 150 %, appui ±12 images, une
+glissade avant, les pouvoirs prêts) ; la mémoire ne la remplace que par une manœuvre qui rejoint
+plus tôt, et une course plus rapide passe par la même vérification que toutes les autres. Sa
+progression (variations jouées sur le total, ce qu'il a trouvé, le verdict) s'affiche sous le
+bouton, et un badge « plus vite ? » sur sa ligne tant qu'il est en test.
+
+## Une configuration améliorée (2.104)
+
+Quand l'IA améliore une configuration de sa mémoire (une avance plus grande au même endroit, ou
+ailleurs), les courses qui utilisent l'ancienne manœuvre **ne sont pas périmées** : elles restent
+valides, mais elles peuvent aller plus vite. L'outil note donc chaque **utilisation** (niveau,
+catégorie, image, empreinte des entrées de la course jusqu'à la fin de la manœuvre, avance de la
+manœuvre alors ; 16 par configuration). Une utilisation dont l'avance est sous celle de la
+configuration, et dont l'empreinte est celle d'une course de cet ordinateur (ses entraînements, la
+course téléchargée, la course livrée : leurs replays relus sur un fil), rend cette course
+**« améliorable »** : une petite alarme sur sa ligne d'ADMINISTRATION › TAS, dans l'en-tête de
+l'écran du TAS et sur la ligne de la configuration, avec « La configuration n°X a été améliorée
+(+0,0xx s) : cette course peut aller plus vite. Relancez l'entraînement pour la mettre à jour. »
+
+Au prochain entraînement de ce niveau et de cette catégorie, l'outil **applique d'abord** chaque
+configuration améliorée là où la meilleure course l'utilise (un conseil `apply` de l'outil lui-même,
+sur le cœur des conseils, 3 minutes) : la meilleure course jusqu'au point d'accroche, la nouvelle
+manœuvre, puis la recherche jusqu'à la fin avec les mêmes moyens que les autres (le retour sur la
+course, sinon une branche), vérifiée comme toute course. L'alarme s'éteint quand la course est mise
+à jour (« Configuration n°X appliquée : une course 0,xxx s plus rapide, je la vérifie. ») ou quand
+l'IA trouve que la nouvelle manœuvre ne fait rien gagner à cet endroit (« … je la laisse telle
+quelle. ») — dans les deux cas dit dans ses pensées. Une manœuvre qui rejoint la course plus tôt sans
+tenir jusqu'à l'arrivée (son avance proposée au directeur pour une branche) laisse l'alarme : la course
+peut encore aller plus vite, et l'entraînement suivant la réessaie.
+
+Mesure (`sylvanox_01` ANY%, course livrée, 2 cœurs) : en 5 minutes l'outil apprend 7 configurations
+avec leur course (un seul replay de 2 Ko pour les 7) ; rejouées par le jeu, chaque manœuvre posée dans
+sa course arrive à la place de la course à l'image rejointe à 0,7 à 3 px près, avec son avance de
+6 à 148 images. Une utilisation écrite à la main (configuration n°4, avance 136 → 148 images) : au
+départ de l'entraînement suivant, « La configuration n°4 a été améliorée (+0,100 s) : je l'applique
+d'abord … », testée sur le cœur des conseils à la première tranche du portefeuille (1,7 min, après la
+première passe du faisceau) ; elle rejoint 1,233 s plus tôt, ne tient pas jusqu'à l'arrivée, garde
+1,225 s d'avance à la fin de la section 1, et le directeur fait de cette avance la branche du tour
+suivant.
+
 ## Vérification
 
 Avant d'écrire quoi que ce soit (`tools/tas/Output.cpp`, les étapes 2 et 3 dans

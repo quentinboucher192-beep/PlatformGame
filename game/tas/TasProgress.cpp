@@ -837,6 +837,19 @@ std::string tasThoughtText(const TasThought& t) {
         else if (expl > 0) std::snprintf(b, sizeof b, "Il reste des passages à chercher : 1 cœur aux trajectoires, 1 à l'exploration.");
         else if (traj > 1) std::snprintf(b, sizeof b, "Il reste des passages à chercher : les trajectoires sur %d cœurs.", traj);
         else std::snprintf(b, sizeof b, "Il reste des passages à chercher : les trajectoires sur 1 cœur.");
+    } else if (c == "improve_apply") {
+        // 2.104: an improved configuration of the memory applied where the best run uses its older maneuver.
+        std::snprintf(b, sizeof b, "La configuration n°%d a été améliorée (+%.3f s) : je l'applique d'abord là où la meilleure course l'utilise.", static_cast<int>(num(t, 0)),
+                      num(t, 1));
+    } else if (c == "improve_applied") {
+        std::snprintf(b, sizeof b, "Configuration n°%d appliquée : une course %.3f s plus rapide, je la vérifie.", static_cast<int>(num(t, 0)), num(t, 1));
+    } else if (c == "improve_lead") {
+        std::snprintf(b, sizeof b,
+                      "Configuration n°%d appliquée : elle rejoint la course %.3f s plus tôt mais la suite ne tient pas jusqu'à l'arrivée ; l'avance est proposée au directeur pour une branche.",
+                      static_cast<int>(num(t, 0)), num(t, 1));
+    } else if (c == "improve_nothing") {
+        std::snprintf(b, sizeof b, "Configuration n°%d : la nouvelle manœuvre ne fait rien gagner à cet endroit de la course, je la laisse telle quelle.",
+                      static_cast<int>(num(t, 0)));
     } else if (c == "plan_advice") {
         std::snprintf(b, sizeof b, "Un conseil attend : je lui donne un cœur en priorité.");
     } else if (c == "plan_after_gain") {

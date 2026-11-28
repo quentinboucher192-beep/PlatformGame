@@ -168,6 +168,16 @@ void AdminTas::drawDetail(const Row& row, const Rect& area) {
         }
         bx -= ui.s(12);
     }
+    if (kind == TabKind::Curve && curveView(0).zoomed) {
+        // « Réinitialiser le zoom » in the header (the chart keeps its height: the tabs take the panel's width).
+        const std::string rl = "Réinitialiser le zoom";
+        const float rw = std::min(bw(rl), (bx - in.x) * 0.4f);
+        bx -= rw;
+        const Rect rr{bx, in.y, rw, hh};
+        layout_.zoomReset = rr;
+        if (button("zoom_reset", rr, rl, true)) curveView(0).reset();
+        bx -= ui.s(12);
+    }
     {
         // The best time and what it gained since the start run, the sum of the best sections (as far as they fit).
         const TasProgress* lp = mapProgress(row);
@@ -200,6 +210,14 @@ void AdminTas::drawDetail(const Row& row, const Rect& area) {
             bx -= ui.s(14);
         }
     }
+    if (auto it = improvable_.find(TasPair{row.local.levelId, row.local.category}.key()); it != improvable_.end() && !it->second.empty()) {
+        const float pw = ui.text().measure("améliorable", FontFace::Bold, ui.s(11)).x + ui.s(14);
+        if (bx - pw - ui.s(10) > in.x + std::min(ui.s(360), (bx - in.x) * 0.5f)) {
+            bx -= pw;
+            improvablePill("hdr_imp", bx, in.y + hh * 0.5f, pw, it->second);
+            bx -= ui.s(12);
+        }
+    }
     const char* what = kind == TabKind::Map ? "Carte du TAS · " : kind == TabKind::Section ? "Sections · " : kind == TabKind::Mind ? "IA du TAS · " : "Courbe d'entraînement · ";
     text(what + row.local.levelName + " · " + categoryLabel(row.local.category), {in.x, in.y, std::max(0.0f, bx - in.x), hh}, 17, th.text, FontFace::Bold);
     if (selLevel_.empty()) {  // closed by its button
@@ -226,9 +244,9 @@ void AdminTas::drawDetail(const Row& row, const Rect& area) {
         ui.popId();
         return;
     }
-    if (kind == TabKind::Mind && mindOf) {
-        // The tab « IA »: the mind on the whole width of the panel.
-        drawMind(*mindOf, content);
+    if (kind == TabKind::Mind) {
+        // The tab « IA »: the mind (« Pensées et essayeurs ») or the memory (« Configurations mémorisées »).
+        drawMindTab(row, content, mindOf);
         ui.popId();
         return;
     }
@@ -245,19 +263,11 @@ void AdminTas::drawDetail(const Row& row, const Rect& area) {
     view.minH = 4.0;     // a few milliseconds: 1:26.658 and 1:26.660 well apart
     Reticle& ret = reticles_[0];
     const float chartTop = top;
-    if (view.zoomed) {
-        // « Réinitialiser le zoom » over the plot's top right corner (the tabs are above).
-        const std::string rl = "Réinitialiser le zoom";
-        const float rw = std::min(bw(rl), chartCol.w * 0.42f);
-        const Rect rr{chartCol.right() - rw, top, rw, ui.s(28)};
-        layout_.zoomReset = rr;
-        if (button("zoom_reset", rr, rl, true)) view.reset();
-    }
-    const float chartFull = std::max(0.0f, chartCol.bottom() - chartTop - (view.zoomed ? ui.s(36) : 0.0f));
+    const float chartFull = std::max(0.0f, chartCol.bottom() - chartTop);
     // The TAS's mind under the curve when the column is tall (else in its tab « IA » only).
     const bool mindApart = !mindOf || chartFull < ui.s(560);
     const float mindH = mindOf && !mindApart ? std::clamp(chartFull * 0.42f, ui.s(220), ui.s(420)) : 0.0f;
-    const Rect chart{chartCol.x, chartTop + (view.zoomed ? ui.s(36) : 0.0f), chartCol.w, std::max(0.0f, chartFull - (mindH > 0.0f ? mindH + ui.s(10) : 0.0f))};
+    const Rect chart{chartCol.x, chartTop, chartCol.w, std::max(0.0f, chartFull - (mindH > 0.0f ? mindH + ui.s(10) : 0.0f))};
     if (mindH > 0.0f) drawMind(*mindOf, {chartCol.x, chart.bottom() + ui.s(10), chartCol.w, mindH});
 
     std::vector<const TasCurvePoint*> marks;  // every point, by training time

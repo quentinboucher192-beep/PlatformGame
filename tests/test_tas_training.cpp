@@ -923,10 +923,11 @@ TEST_CASE("tas training: ADMINISTRATION > TAS fits at 1280 x 720 and 1920 x 1080
             }
             const AdminTasLayout& L = page.lastLayout();
             const char* where = lang == Language::French ? "fr" : "en";
-            if (L.rowsDrawn < 3 || L.detail.empty() || (pass == 0 && (L.pointsDrawn != 5 || L.windowsDrawn != 60 || L.roundsDrawn < 2 || L.referenceLines != 4)))
+            if (!mindTabNow && (L.rowsDrawn < 3 || L.detail.empty() || (pass == 0 && (L.pointsDrawn != 5 || L.windowsDrawn != 60 || L.roundsDrawn < 2 || L.referenceLines != 4))))
                 std::printf("  [%s %.0f onglet %d%s] lignes %d, courbe %.0f x %.0f, points %d, fenêtres %d, références %d, tours %d, vide %d\n", where, size.x, tabNow,
                             deep ? " zoom" : "", L.rowsDrawn, L.detail.w, L.detail.h, L.pointsDrawn, L.windowsDrawn, L.referenceLines, L.roundsDrawn, L.emptyCurve ? 1 : 0);
-            CHECK(L.rowsDrawn >= 3);  // the list keeps room for its rows, under it the curve
+            // The list keeps room for its rows, under it the curve; « IA » (2.104) takes the page (the row selected at its top).
+            CHECK(mindTabNow ? L.rowsDrawn == 1 && L.fullPage : L.rowsDrawn >= 3);
             CHECK(L.list.y < inner.bottom() - ui.s(150));
             // The curve: under the table, inside the page; its tabs, its plot, its strip, its counts beside.
             CHECK(!L.detail.empty() && L.detail.y >= L.list.bottom() && L.detail.bottom() <= inner.bottom() + 0.5f);
@@ -934,14 +935,14 @@ TEST_CASE("tas training: ADMINISTRATION > TAS fits at 1280 x 720 and 1920 x 1080
             CHECK(L.detail.containsRect(L.plot) && L.detail.containsRect(L.strip) && L.detail.containsRect(L.stats));
             CHECK(L.plot.w > ui.s(400) && L.plot.h > ui.s(80) && L.strip.y > L.plot.bottom() && L.stats.x > L.plot.right());
             }
-            CHECK(L.tabs.size() == (L.mindTab >= 0 ? 7u : 6u));  // « Courbe », « Carte », the four sections (and « IA »)
-            CHECK(L.mapTab == 1 && L.firstSectionTab == 2 && L.sectionTabs == 4 && !L.fullPage);
+            CHECK(L.tabs.size() == 7u && L.mindTab == 6);  // « Courbe », « Carte », the four sections, « IA » (always, 2.104)
+            CHECK(L.mapTab == 1 && L.firstSectionTab == 2 && L.sectionTabs == 4 && L.fullPage == mindTabNow);
             for (size_t t = 0; t < L.tabs.size(); ++t) {
                 CHECK(L.detail.containsRect(L.tabs[t]) && (mindTabNow ? L.tabs[t].bottom() <= L.mind.y : L.tabs[t].bottom() <= L.plot.y));
                 for (size_t u = t + 1; u < L.tabs.size(); ++u) CHECK(!overlaps(L.tabs[t], L.tabs[u]));
                 for (const Rect& b : L.buttons) CHECK(!overlaps(L.tabs[t], b));
             }
-            if (L.xTicks < 1 || L.yTicks < 2 || (L.cloudDrawn <= 0 && L.pointsDrawn <= 0) || L.emptyCurve || L.windowsDrawn < 1)
+            if (!mindTabNow && (L.xTicks < 1 || L.yTicks < 2 || (L.cloudDrawn <= 0 && L.pointsDrawn <= 0) || L.emptyCurve || L.windowsDrawn < 1))
                 std::printf("  [%s %.0f onglet %d%s] graduations %d x %d, nuage %d, vide %d, fenêtres %d, vue %.0f..%.0f x %.1f..%.1f\n", where, size.x, tabNow,
                             deep ? " zoom" : "", L.xTicks, L.yTicks, L.cloudDrawn, L.emptyCurve ? 1 : 0, L.windowsDrawn, L.view.x0, L.view.x1, L.view.y0, L.view.y1);
             CHECK(mindTabNow || (!L.emptyCurve && (L.cloudDrawn > 0 || L.pointsDrawn > 0) && L.windowsDrawn >= 1 && L.xTicks >= 1 && L.yTicks >= 2));

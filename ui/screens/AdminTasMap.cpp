@@ -250,6 +250,28 @@ std::string adviceStatusText(const TasAdviceState* st, bool sent) {
 
 // ------------------------------------------------------------------ the tabs and their data
 
+std::string tasadmin::adviceResult(const TasAdvice& a, const TasAdviceState* st, int* tone) {
+    if (tone) *tone = 0;
+    const bool config = a.kind == TasAdvice::Kind::Config || a.kind == TasAdvice::Kind::Apply;
+    if (!st) return "envoyé, l'entraînement le lit…";
+    if (st->why == "no_spot") return config ? "cette configuration n'est pas sur la meilleure course" : "aucun point d'accroche dans le cadre";
+    if (st->why == "no_power") return "ce pouvoir n'est pas porté là";
+    if (st->why == "no_seed") return "course de départ inconnue";
+    if (st->foundMs > 0) {
+        if (tone) *tone = st->verdict == "refused" ? -1 : 1;
+        return st->verdict == "kept"      ? "course gardée : " + seconds(-st->gainMs, false)
+               : st->verdict == "refused" ? std::string("course refusée à la vérification")
+               : st->verdict == "beaten"  ? std::string("dépassée par une course plus rapide")
+                                          : seconds(-st->gainMs, false) + " : en vérification";
+    }
+    if (st->leadFrames > 0) {
+        if (tone) *tone = 1;
+        return "rejoint " + seconds(static_cast<int64_t>(st->leadFrames) * 1000 / 120, false) + " plus tôt";
+    }
+    if (st->status == "done") return a.kind == TasAdvice::Kind::Splice ? std::string("pas plus rapide") : config ? std::string("rien de plus rapide") : std::string("aucune ne rejoint plus tôt");
+    return "…";
+}
+
 const TasProgress* AdminTas::mapProgress(const Row& row) const {
     const TasTraining::Job* job = g_.tasTraining.jobFor({row.local.levelId, row.local.category});
     if (job && job->progress && (job->state == TasTraining::JobState::Running || job->state == TasTraining::JobState::Stopping)) return &*job->progress;
@@ -294,10 +316,8 @@ std::vector<AdminTas::TabInfo> AdminTas::tabsOf(const Row& row) const {
     const RunTimes rt = runTimesOf(p, v, n);
     if (n > 0 || rt.bestMs > 0)
         for (int k = 0; k <= n; ++k) out.push_back({TabKind::Section, k});
-    const TasTraining::Job* job = g_.tasTraining.jobFor({row.local.levelId, row.local.category});
-    const bool training = job && (job->state == TasTraining::JobState::Running || job->state == TasTraining::JobState::Stopping);
-    const bool mind = (training && job->progress && job->progress->director) || (!training && previewProgress_ && previewProgress_->director);
-    if (mind) out.push_back({TabKind::Mind, 0});
+    // « IA »: the thoughts of the training under way, the configurations of the memory (always there).
+    out.push_back({TabKind::Mind, 0});
     return out;
 }
 
@@ -305,7 +325,7 @@ bool AdminTas::fullPageTab(const Row& row) const {
     const auto tabs = tabsOf(row);
     if (cpTab_ < 0 || cpTab_ >= static_cast<int>(tabs.size())) return false;
     const TabKind k = tabs[static_cast<size_t>(cpTab_)].kind;
-    return k == TabKind::Map || k == TabKind::Section;
+    return k == TabKind::Map || k == TabKind::Section || k == TabKind::Mind;
 }
 
 float AdminTas::drawTabs(const Row& row, const Rect& r, const std::vector<TabInfo>& tabs) {
@@ -351,7 +371,7 @@ float AdminTas::drawTabs(const Row& row, const Rect& r, const std::vector<TabInf
             }
             case TabKind::Mind:
                 x.title = "IA";
-                x.sub = "pensées";
+                x.sub = "pensées · mémoire";
                 x.subColor = th.textDim;
                 break;
         }
@@ -776,6 +796,7 @@ void AdminTas::drawOverlays(const Row& row, const Rect& dst, const MapView& v, i
     if (showAdvice) {
         const std::vector<TasAdvice> sent = adviceSent(row);
         for (const TasAdvice& a : sent) {
+            if (a.kind == TasAdvice::Kind::Forget || (a.x0 == a.x1 && a.y0 == a.y1)) continue;
             const Vec2 a0 = toScreen(v, dst, a.x0, a.y0), a1 = toScreen(v, dst, a.x1, a.y1);
             const Rect fr{a0.x, a0.y, a1.x - a0.x, a1.y - a0.y};
             if (!fr.intersects(dst)) continue;
@@ -1252,7 +1273,8 @@ void AdminTas::drawMapSide(const Row& row, const Rect& r) {
     // 4. The advice: each one sent, where it stands (its variations, what it found).
     if (y + lh * 2 < in.bottom()) {
         title("CONSEILS À L'IA", "", th.textDim);
-        const std::vector<TasAdvice> sent = adviceSent(row);
+        std::vector<TasAdvice> sent = adviceSent(row);
+        sent.erase(std::remove_if(sent.begin(), sent.end(), [](const TasAdvice& a) { return a.kind == TasAdvice::Kind::Forget; }), sent.end());
         if (sent.empty()) {
             y += paragraph("Aucun conseil. Encadre une zone de la carte (ou d'une section) et écris ce que l'IA doit essayer : elle y met un cœur en priorité et te dit ce que ça a donné.",
                            in.x, y, in.w, 11.5f, th.textDim, 5);
@@ -1284,33 +1306,17 @@ void AdminTas::drawMapSide(const Row& row, const Rect& r) {
             }
             // Its progress: the variations played out of its grid, what it found.
             const int64_t tried = st ? st->tried : 0, total = st ? std::max(st->total, st->tried) : 0;
-            if (a.kind == TasAdvice::Kind::Trajectory && cy + ui.s(10) < in.bottom()) {
+            if ((a.kind == TasAdvice::Kind::Trajectory || a.kind == TasAdvice::Kind::Config) && cy + ui.s(10) < in.bottom()) {
                 const Rect bar{inner.x, cy + ui.s(3), inner.w, ui.s(5)};
                 R.fillRoundedRect(bar, ui.s(2.5f), Color{34, 44, 85, 255});
                 if (total > 0) R.fillRoundedRect({bar.x, bar.y, bar.w * static_cast<float>(tried) / static_cast<float>(total), bar.h}, ui.s(2.5f), kCyan);
                 cy += ui.s(11);
             }
-            std::string left, result;
-            Color rc = th.textDim;
-            if (a.kind == TasAdvice::Kind::Trajectory) left = countText(tried) + " / " + countText(total) + " variations";
-            if (!st) result = "envoyé, l'entraînement le lit…";
-            else if (st->why == "no_spot") result = "aucun point d'accroche dans le cadre";
-            else if (st->why == "no_power") result = "ce pouvoir n'est pas porté là";
-            else if (st->why == "no_seed") result = "course de départ inconnue";
-            else if (st->foundMs > 0) {
-                rc = st->verdict == "refused" ? th.danger : th.success;
-                result = st->verdict == "kept"      ? "course gardée : " + seconds(-st->gainMs, false)
-                         : st->verdict == "refused" ? std::string("course refusée à la vérification")
-                         : st->verdict == "beaten"  ? std::string("dépassée par une course plus rapide")
-                                                    : seconds(-st->gainMs, false) + " : en vérification";
-            } else if (st->leadFrames > 0) {
-                rc = th.success;
-                result = "rejoint " + seconds(static_cast<int64_t>(st->leadFrames) * 1000 / 120, false) + " plus tôt";
-            } else if (st->status == "done") {
-                result = a.kind == TasAdvice::Kind::Splice ? std::string("pas plus rapide") : std::string("aucune ne rejoint plus tôt");
-            } else {
-                result = "…";
-            }
+            std::string left;
+            if (a.kind == TasAdvice::Kind::Trajectory || a.kind == TasAdvice::Kind::Config) left = countText(tried) + " / " + countText(total) + " variations";
+            int tone = 0;
+            const std::string result = adviceResult(a, st, &tone);
+            const Color rc = tone > 0 ? th.success : tone < 0 ? th.danger : th.textDim;
             if (cy + ui.s(16) <= in.bottom()) {
                 const float rw = std::min(inner.w * (left.empty() ? 1.0f : 0.55f), ui.text().measure(result, FontFace::Body, ui.s(11.5f)).x + ui.s(4));
                 if (!left.empty()) text(left, {inner.x, cy, inner.w - rw - ui.s(6), ui.s(16)}, 11.5f, th.textDim);
@@ -1427,8 +1433,14 @@ void AdminTas::drawAdvicePopover(const Row& row, const Rect& bounds) {
         float cx = in.x;
         const float ch = ui.s(26), fs = 12.5f;
         for (size_t i = 0; i < chips.size(); ++i) {
-            const TasAdviceChip& c = chips[i];
-            i18n::Verbatim words(c.kind == TasAdviceChip::Kind::Unknown);  // (a word as typed)
+            TasAdviceChip c = chips[i];
+            const bool typed = c.kind == TasAdviceChip::Kind::Unknown && static_cast<size_t>(c.index) < advice_.unknown.size();
+            if (typed) {
+                // The word as typed, the words around it translated (« « vite » : pas compris », "vite": not understood).
+                const std::string& word = advice_.unknown[static_cast<size_t>(c.index)];
+                c.label = i18n::language() == Language::English ? "\"" + word + "\": " + i18n::tr("pas compris") : "« " + word + " » : " + i18n::tr("pas compris");
+            }
+            i18n::Verbatim words(typed);
             const float tw = ui.text().measure(c.label, FontFace::Body, ui.s(fs)).x;
             const float w = std::min(in.w, tw + ui.s(20));
             if (cx + w > in.right() && cx > in.x) cx = in.x, y += ch + ui.s(6);

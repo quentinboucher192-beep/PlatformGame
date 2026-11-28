@@ -35,7 +35,11 @@ struct TasAdvice {
     static constexpr size_t kMaxText = 400;
     /// How long a press is held when the administrator says « longtemps » / « pas longtemps ».
     static constexpr int kLongLo = 30, kLongHi = 44, kShortLo = 1, kShortHi = 8;
-    enum class Kind { Trajectory, Splice };
+    /// Trajectory: a frame and words; Splice: the start run as a guide of the next splice; Config: a
+    /// configuration of the memory searched again more widely (« On peut aller plus vite ici »);
+    /// Forget: a configuration taken out of the memory (« Oublier… »); Apply: the tool's own, never in
+    /// the file — an improved configuration applied where a run uses its older maneuver.
+    enum class Kind { Trajectory, Splice, Config, Forget, Apply };
     enum class Jump { Any, None, Single, Double };
     enum class Hold { Any, Long, Short, Exact };
     enum class When { Any, Earlier, Later };
@@ -50,6 +54,8 @@ struct TasAdvice {
     bool slide = false;
     When when = When::Any;
     std::vector<std::string> powers;  // ids
+    uint64_t config = 0;              // Config, Forget, Apply: the configuration's key (Memory.h)
+    int startFrame = -1;              // Apply: the spot's frame on the best run
     int minutes = kDefaultMinutes;
     std::string text;                 // as written (shown verbatim)
 
@@ -83,7 +89,7 @@ TasAdviceParse tasParseAdvice(const std::string& text, const std::vector<TasAdvi
 /// The labels of « Compris comme » (French: the dictionary translates them), in order; a click on
 /// one changes it (tasAdviceCycle).
 struct TasAdviceChip {
-    enum class Kind { Jump, Hold1, Hold2, Slide, When, Power, Splice, Zone, Section, Budget, Unknown };
+    enum class Kind { Jump, Hold1, Hold2, Slide, When, Power, Splice, Zone, Section, Budget, Unknown, Config };
     Kind kind = Kind::Jump;
     std::string label;
     int index = 0;          // a power, an unknown word

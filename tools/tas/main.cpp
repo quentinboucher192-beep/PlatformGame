@@ -69,6 +69,7 @@
 #include "game/tas/TasVerify.h"
 #include "tools/tas/Branch.h"
 #include "tools/tas/Course.h"
+#include "game/tas/TasMemoryFile.h"
 #include "tools/tas/Advice.h"
 #include "tools/tas/Director.h"
 #include "tools/tas/Memory.h"
@@ -442,11 +443,34 @@ int main(int argc, char** argv) {
     std::shared_ptr<tas::AdviceArm> adviceArm;
     if (portfolio) {
         portfolio->trajectory().options().level = levelId;
+        portfolio->trajectory().options().category = category;
         if (!flag("--no-memory")) {
             const std::string mf = value("--memory", "");
-            memory = std::make_shared<tas::TrajectoryMemory>(mf.empty() ? Paths::userDir() / "tas" / "memory.json" : Paths::fromUtf8(mf));
+            const fs::path memoryFile = mf.empty() ? Paths::userDir() / "tas" / "memory.json" : Paths::fromUtf8(mf);
+            memory = std::make_shared<tas::TrajectoryMemory>(memoryFile);
             memory->load();
             portfolio->trajectory().options().memory = memory.get();
+            // 2.104: the run a configuration is learned on, kept once (its replay: the memory's « Configurations
+            // mémorisées » play it), next to the memory's file.
+            auto runsMutex = std::make_shared<std::mutex>();
+            const std::string levelHash = fp->hash;
+            portfolio->trajectory().options().saveRun = [memoryFile, runsMutex, levelId, levelHash](const std::vector<InputFrame>& run) -> uint64_t {
+                const uint64_t h = tasInputsHash(run, run.size());
+                const fs::path file = tasMemoryRunFile(memoryFile, h);
+                std::lock_guard<std::mutex> l(*runsMutex);
+                std::error_code ec;
+                if (fs::exists(file, ec)) return h;
+                fs::create_directories(file.parent_path(), ec);
+                ReplayData d;
+                d.levelId = levelId;
+                d.levelHash = levelHash;
+                d.attemptId = makeUuidV4();
+                d.seed = levelSeed(levelId);
+                d.keysPerSlot = true;
+                d.inputs = run;
+                d.frames.push_back(ReplayFrame{});
+                return FileUtil::writeBinary(file, d.encode()) ? h : 0;
+            };
         }
         if (flag("--director")) {
             director = std::make_shared<tas::Director>(*portfolio, opt.threads);
@@ -456,7 +480,20 @@ int main(int argc, char** argv) {
             if (const std::string af = value("--advice", ""); !af.empty()) {
                 adviceBoard = std::make_shared<tas::AdviceBoard>(Paths::fromUtf8(af));
                 adviceBoard->think = [director](const tas::Thought& t) { director->think(t); };
-                adviceArm = std::make_shared<tas::AdviceArm>(*adviceBoard, portfolio->trajectory().options());
+                adviceArm = std::make_shared<tas::AdviceArm>(*adviceBoard, portfolio->trajectory().options(), memory.get());
+                // 2.104: « Oublier… » (the game's file), an improvement applied (its usage resolved: the run's alarm off).
+                adviceBoard->forget = [memory](uint64_t key) {
+                    if (memory) memory->forget(key);
+                };
+                adviceBoard->onDone = [memory, levelId, category](const TasAdvice& a, const TasAdviceState& st) {
+                    // A faster run found (offered to the verification like any other: « applied »), or nothing at
+                    // that place (no spot in that configuration on the run any more, no earlier join: « nothing »):
+                    // the alarm off. An earlier join that does not carry to the exit (its lead offered for a
+                    // branch), or its minutes spent first: the run can still go faster, tried again next time.
+                    if (!memory || a.kind != TasAdvice::Kind::Apply) return;
+                    if (st.foundMs > 0) memory->resolve(a.config, levelId, category, a.startFrame, "applied");
+                    else if (st.leadFrames <= 0 && st.why != "time") memory->resolve(a.config, levelId, category, a.startFrame, "nothing");
+                };
                 portfolio->setAdvice(adviceArm.get());
                 director->advice = adviceBoard.get();
                 training.tick = [adviceBoard] { adviceBoard->poll(); };
@@ -801,6 +838,23 @@ int main(int argc, char** argv) {
             p.bestElapsedMs = training.elapsed();
             p.bestExplored = training.explored.load();
         });
+    }
+
+    // 2.104 (docs/TAS.md « Une configuration améliorée »): the configurations of the memory improved
+    // since this pair's best run used them — the run « améliorable » — applied first, each at its place
+    // (the best run up to there, the new maneuver, then the best run's rest re-joined, or a branch
+    // from its lead), on the advice's core; verified like any other run.
+    if (memory && adviceBoard && !best.empty()) {
+        int applying = 0;
+        for (const tas::Remembered& r : memory->all()) {
+            for (const TasMemoryUsage& u : r.usages) {
+                if (u.level != levelId || u.category != category || !u.resolved.empty() || u.lead >= r.leadFrames) continue;
+                if (u.hash != tasInputsHash(best, static_cast<size_t>(u.end))) continue;  // (another run: not this one)
+                adviceBoard->addApply(r.config.key, u.frame, memory->numberOf(r.config.key), static_cast<int64_t>(r.leadFrames - u.lead) * 1000 / 120);
+                ++applying;
+            }
+        }
+        if (applying > 0) say("Configurations améliorées à appliquer d'abord : " + std::to_string(applying));
     }
 
     // Round after round (a single one without --until-stopped), each from the best run so far.

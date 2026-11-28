@@ -396,3 +396,5 @@ long
 pts
 when
 00 s
+%x.%d.%d.%d.%d*%zu
+clock

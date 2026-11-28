@@ -34,6 +34,7 @@
 #include <vector>
 
 #include "engine/core/Math.h"
+#include "game/online/OnlineTypes.h"
 #include "tools/tas/Strategy.h"
 
 namespace cosmic::tas {
@@ -76,7 +77,9 @@ struct TrajectoryStats {
 /// whose start or takeoff lies in its frame, only the variations it gives for each.
 struct TrajectoryAdvice {
     int id = 0;
-    Rect frame;
+    Rect frame;                // (empty: anywhere)
+    uint64_t config = 0;       // only the spots where Nova is in this configuration (Memory.h; 0: any)
+    int64_t startFrame = -1;   // only the spot starting at this frame of the best run (-1: any)
     /// The variations of a spot: its direction, the frame of the best run's takeoff (or loss) from the
     /// spot's start, the keys of the powers ready there (Action, power id).
     std::function<std::vector<Maneuver>(int8_t dir, int event, const std::vector<std::pair<int8_t, std::string>>& keys)> variations;
@@ -101,6 +104,10 @@ public:
         TrajectoryMemory* memory = nullptr;  // the configurations already solved (Memory.h; none: not used)
         std::string level;                   // where a configuration is found (the memory's note)
         const TrajectoryAdvice* advice = nullptr;  // 2.104: an advice (its frame, its variations), else every spot and the grid
+        /// 2.104: the category trained (the memory's usages) and where the run a configuration is
+        /// learned on is kept (its replay: returns the hash of its inputs; none: no replay).
+        RunCategory category = RunCategory::AnyPercent;
+        std::function<uint64_t(const std::vector<InputFrame>& run)> saveRun;
     };
     TrajectoryOptimizer() = default;
     explicit TrajectoryOptimizer(const Options& o) : opt_(o) {}

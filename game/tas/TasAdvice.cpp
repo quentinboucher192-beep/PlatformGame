@@ -1,5 +1,7 @@
 #include "game/tas/TasAdvice.h"
 
+#include "game/tas/TasMemoryFile.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -243,7 +245,7 @@ std::pair<int, int> TasAdvice::holdRange(Hold h, int exact) {
 
 Json TasAdvice::toJson() const {
     Json j = {{"id", id},
-              {"kind", kind == Kind::Splice ? "splice" : "trajectory"},
+              {"kind", kind == Kind::Splice ? "splice" : kind == Kind::Config ? "config" : kind == Kind::Forget ? "forget" : kind == Kind::Apply ? "apply" : "trajectory"},
               {"rect", Json::array({std::lround(x0), std::lround(y0), std::lround(x1), std::lround(y1)})},
               {"section", section},
               {"jump", jumpId(jump)},
@@ -254,6 +256,7 @@ Json TasAdvice::toJson() const {
               {"powers", powers},
               {"minutes", minutes},
               {"text", text}};
+    if (config != 0) j["config"] = tasHex(config);
     if (hold1 == Hold::Exact) j["exact1"] = exact1;
     if (hold2 == Hold::Exact) j["exact2"] = exact2;
     return j;
@@ -266,7 +269,10 @@ std::optional<TasAdvice> TasAdvice::fromJson(const Json& j) {
     if (a.id <= 0 || a.id > 1000000) return std::nullopt;
     const std::string kind = jstr(j, "kind");
     if (kind == "splice") a.kind = Kind::Splice;
-    else if (kind != "trajectory") return std::nullopt;
+    else if (kind == "config") a.kind = Kind::Config;
+    else if (kind == "forget") a.kind = Kind::Forget;
+    else if (kind != "trajectory") return std::nullopt;  // (« apply » is the tool's own)
+    if ((a.kind == Kind::Config || a.kind == Kind::Forget) && !tasHexParse(jstr(j, "config"), a.config)) return std::nullopt;
     const Json r = jfield(j, "rect", Json::array());
     if (!r.is_array() || r.size() != 4) return std::nullopt;
     float v[4];
@@ -437,6 +443,23 @@ std::vector<TasAdviceChip> tasAdviceChips(const TasAdvice& a, const std::vector<
                                           const std::vector<TasAdvicePower>& powers) {
     using K = TasAdviceChip::Kind;
     std::vector<TasAdviceChip> out;
+    if (a.kind == TasAdvice::Kind::Config || a.kind == TasAdvice::Kind::Forget || a.kind == TasAdvice::Kind::Apply) {
+        // 2.104: a configuration of the memory (« On peut aller plus vite ici », « Oublier… », an improvement applied).
+        if (a.kind == TasAdvice::Kind::Forget) {
+            out.push_back({K::Config, "Oublier cette configuration", 0, false, false});
+            return out;
+        }
+        if (a.kind == TasAdvice::Kind::Apply) {
+            out.push_back({K::Config, "Appliquer la configuration améliorée", 0, false, false});
+        } else {
+            out.push_back({K::Config, "Re-chercher cette configuration plus largement", 0, false, false});
+            out.push_back({K::Config, "Tenues ±50 % · appui ±12 images · glissade · pouvoirs", 0, false, false});
+        }
+        char b[96];
+        std::snprintf(b, sizeof b, "1 cœur · %d min · priorité haute", a.minutes);
+        out.push_back({K::Budget, b, 0, false, false});
+        return out;
+    }
     if (a.kind == TasAdvice::Kind::Splice) {
         out.push_back({K::Splice, "Raccord : reprendre les images de la course de départ", 0, false, false});
     } else {

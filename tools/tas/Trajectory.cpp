@@ -8,6 +8,9 @@
 #include <optional>
 #include <chrono>
 #include <thread>
+#include <unordered_map>
+
+#include "game/tas/TasMemoryFile.h"
 
 #include "game/gameplay/GameWorld.h"
 #include "game/player/Player.h"
@@ -603,6 +606,7 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
     float bestClock = slice.bestClock;
     uint64_t version = 0;
     bool plannedSaid = false;  // an advice told its spots left (once a slice)
+    std::unordered_map<uint64_t, bool> adviceOk;  // an advice's spots, by key: its configuration there or not
     auto log = [&](const std::string& s) {
         if (slice.log) slice.log(s);
     };
@@ -627,7 +631,7 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
     // feet from the spot's start to a little after its takeoff (or loss) inside the frame.
     auto findSpots = [&](const Lane& L) {
         std::vector<Spot> out = findSpotsIn(L.g, L.t, best, L.from, L.endFrame, o, L.sim->world().player().config().maxRunSpeed);
-        if (o.advice) {
+        if (o.advice && !o.advice->frame.empty()) {
             const Rect fr = o.advice->frame.expanded(12.0f);
             std::vector<Spot> in;
             for (Spot& sp : out) {
@@ -758,13 +762,24 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
         Lane& L0 = lanes[0];
         if (!L0.g.finishes() || L0.ladder.empty()) break;
         const std::vector<Spot> spots = findSpots(L0);
+        // An advice of a configuration (its key where the spot starts) or of a place (the spot's frame).
+        auto accepts = [&](const Spot& s) {
+            if (!o.advice) return true;
+            if (o.advice->startFrame >= 0 && static_cast<int64_t>(s.start) != o.advice->startFrame) return false;
+            if (o.advice->config == 0) return true;
+            if (auto it = adviceOk.find(s.key); it != adviceOk.end()) return it->second;
+            prepare(L0, s);
+            const bool ok = Configuration::of(L0.sim->world(), s.dirs.front()).key == o.advice->config;
+            adviceOk[s.key] = ok;
+            return ok;
+        };
         if (o.advice && o.advice->planned && o.advice->variations && version == 0 && !plannedSaid) {
             // An advice: its spots not searched yet and the variations they have left (its progress).
             plannedSaid = true;
             int n = 0;
             int64_t left = 0;
             for (const Spot& s : spots) {
-                if (done_.count(s.key)) continue;
+                if (done_.count(s.key) || !accepts(s)) continue;
                 prepare(L0, s);
                 std::vector<std::pair<int8_t, std::string>> keys;
                 for (const auto& pw : L0.sim->world().player().powers())
@@ -777,7 +792,7 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
         }
         const Spot* sp = nullptr;
         for (const Spot& s : spots)
-            if (!done_.count(s.key)) {
+            if (!done_.count(s.key) && accepts(s)) {
                 sp = &s;
                 break;
             }
@@ -1077,7 +1092,20 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
         if (o.memory && top.joined && top.lead >= kWorthRemembering && (!recalled || top.lead > recalled->leadFrames)) {
             prepare(L0, *sp);
             const std::string pw = powerOfKey(L0.sim->world().player(), top.m.key);
-            o.memory->remember(cfg, top.m, top.lead, o.level, &rep.feet, rep.clock, pw);
+            // Where (2.104): the run it was learned on (kept by saveRun: its replay), the frames the maneuver plays to the join.
+            TrajectoryMemory::Learned learned;
+            learned.category = o.category;
+            learned.frame = sp->start;
+            learned.joinAt = top.j;
+            {
+                Walker w(L0, *sp, o);
+                w.begin();
+                w.m = top.m;
+                w.record = &learned.frames;
+                while (w.now() < top.f && learned.frames.size() < 1200) w.stepRaw();
+            }
+            learned.runHash = o.saveRun ? o.saveRun(best) : 0;
+            o.memory->remember(cfg, top.m, top.lead, o.level, &rep.feet, rep.clock, pw, &learned);
             ++stats.learned;
             think("memory", "learn", {static_cast<double>(cfg.rise), static_cast<double>(cfg.riseAt), static_cast<double>(cfg.speed), top.lead / 120.0},
                   cfg.powers);
@@ -1088,6 +1116,20 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
                                          static_cast<double>(rep.best.hold >= Maneuver::kHeld ? -1 : rep.best.hold), static_cast<double>(rep.best.secondAt()),
                                          static_cast<double>(rep.best.hold2 >= Maneuver::kHeld ? -1 : rep.best.hold2)});
             if (fromMemory && o.memory) o.memory->used(cfg.key, static_cast<int64_t>(std::lround(gain * 1000.0f)));
+            // 2.104: the faster run uses the memory's maneuver here (recalled, learned, an advice's): said with
+            // the hash of its inputs up to the maneuver's end — an improvement later makes it « améliorable ».
+            if (o.memory)
+                if (const auto e = o.memory->find(cfg.key); e && e->maneuver == joins[static_cast<size_t>(pick)].m) {
+                    const Found& f = found[static_cast<size_t>(pick)];
+                    TasMemoryUsage u;
+                    u.level = o.level;
+                    u.category = o.category;
+                    u.frame = static_cast<int>(sp->start);
+                    u.end = static_cast<int>(std::min(joins[static_cast<size_t>(pick)].f, f.run.size()));
+                    u.hash = tasInputsHash(f.run, static_cast<size_t>(u.end));
+                    u.lead = e->leadFrames;
+                    if (!u.level.empty()) o.memory->usedIn(cfg.key, u);
+                }
         } else if (rep.leadThrough > 0) {
             think("decide", "lead", {static_cast<double>(rep.leadSeconds), static_cast<double>(rep.leadThrough), static_cast<double>(rep.feet.x)});
         } else if (!top.joined && worthSaying) {

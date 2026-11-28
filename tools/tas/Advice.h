@@ -35,6 +35,7 @@
 namespace cosmic::tas {
 
 class Sim;
+class TrajectoryMemory;
 
 /// The variations an advice allows at a spot (Maneuver, frames from the spot's start): `dir` its
 /// direction, `event` the frame of the best run's takeoff (or loss) there, `keys` the powers ready
@@ -43,6 +44,10 @@ std::vector<Maneuver> adviceVariations(const TasAdvice& a, int8_t dir, int event
 inline constexpr size_t kMaxVariations = 1500;
 /// A Maneuver as the progress file says it (the power of its key: `power`).
 TasManeuver tasManeuverOf(const Maneuver& m, const std::string& power);
+/// 2.104: a configuration of the memory searched again more widely around its maneuver `base` (« On
+/// peut aller plus vite ici »): the holds from half to one and a half, the press earlier and later, a
+/// slide before it, the powers ready (a dash…); at most kMaxVariations.
+std::vector<Maneuver> configVariations(const Maneuver& base, int8_t dir, const std::vector<std::pair<int8_t, std::string>>& keys, int pressRange);
 
 class AdviceBoard {
 public:
@@ -66,6 +71,13 @@ public:
     void finish(int id, const std::string& why = {});
     bool done(int id) const;
 
+    /// 2.104: an improved configuration to apply where the best run uses its older maneuver (the
+    /// tool's own advice, at the start of a training): its key, the spot's frame, its number, the gain
+    /// of its improvement (ms). Returns its id.
+    int addApply(uint64_t config, int frame, int number, int64_t improvedMs);
+    /// What to do when a Forget advice comes (the memory), when an advice is done (an Apply: the usage resolved).
+    std::function<void(uint64_t config)> forget;
+    std::function<void(const TasAdvice& a, const TasAdviceState& st)> onDone;
     /// A splice advice waiting for the next round (taken once); `roundBreak` set while one waits.
     std::optional<TasAdvice> takeSplice();
     void spliced(int id, int64_t clockMs, int64_t gainMs);
@@ -83,7 +95,9 @@ private:
         TasAdviceState st;
         bool announced = false;
         int64_t spotsLeft = 0;
+        int number = 0;  // an Apply: the configuration's number
     };
+    int applies_ = 0;
     Entry* find(int id);
     const Entry* find(int id) const;
     std::filesystem::path file_;
@@ -97,7 +111,7 @@ private:
 /// the cores the director gives it, with its own trajectory optimizer (its own memo of spots).
 class AdviceArm {
 public:
-    AdviceArm(AdviceBoard& board, const TrajectoryOptimizer::Options& base);
+    AdviceArm(AdviceBoard& board, const TrajectoryOptimizer::Options& base, TrajectoryMemory* memory = nullptr);
     void run(const std::vector<Sim*>& sims, const Slice& slice);
     /// Every spot the advice searched (the map), from any thread.
     std::vector<TrajectorySpot> spots() const;
@@ -105,6 +119,7 @@ public:
 private:
     AdviceBoard& board_;
     TrajectoryOptimizer::Options base_;
+    TrajectoryMemory* memory_ = nullptr;
     struct Run {
         TrajectoryAdvice advice;
         std::unique_ptr<TrajectoryOptimizer> opt;
