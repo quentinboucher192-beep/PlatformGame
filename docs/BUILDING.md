@@ -120,13 +120,13 @@ CosmicPlatformer --headless --coop-test confins_02:3 --spawns "1320,618;1380,618
   administrateurs (ADMINISTRATION › Raids › « Tester le raid »), sans compte : seul, en local,
   jamais rapporté, badge « TEST ADMIN · non classé » ; le gigaboss réglé pour `<joueurs>` (2 à 8)
   et commencé à `<phase>` ; invincible par défaut. `<zone>` = `vestiaire` : le vestiaire de la
-  branche (2.76.2). 2.78 : `--raid-contrib` ouvre le « Tableau des contributions » par-dessus le menu du raid
-  à la première zone terminée (les vrais chiffres du test, rien n'est envoyé ; [RAIDS.md §26](RAIDS.md#26-chacun-sa-zone-toutes-les-embuscades-avant-lantre-le-vestiaire-de-lantre-et-le-tableau-des-contributions-278)).
+  branche (2.76.2). 2.78 : `--raid-contrib` ouvre le « Tableau des contributions » par-dessus le menu du raid (celui
+  de la pause depuis le §42 de RAIDS.md) à la première zone terminée (les vrais chiffres du test, rien n'est envoyé ; [RAIDS.md §26](RAIDS.md#26-chacun-sa-zone-toutes-les-embuscades-avant-lantre-le-vestiaire-de-lantre-et-le-tableau-des-contributions-278)).
 * `--i18n-audit <fichier>` (2.76.2) : chaque texte dessiné resté dans l'autre langue, une ligne JSON
   par texte (avec `--lang en` : ce qui reste en français ; voir [I18N.md](I18N.md)).
-* `--raid-sim <joueurs 14-56>[:<vitesse 1|2|4>[:<onglet 0-3>]]` (2.77 ; §41 de RAIDS.md : toujours sept groupes) : « Simuler un raid complet »
+* `--raid-sim <joueurs 14-56>[:<vitesse 1|2|4>[:<onglet 0-6>]]` (2.77 ; §41 de RAIDS.md : toujours sept groupes) : « Simuler un raid complet »
   sans compte (en local, rien n'est envoyé), vous dans le groupe 1 ; l'onglet ouvre le panneau du raid (groupes,
-  contributions, événements du monde, carte du titan). `--raid-sim-menu` : ses réglages, tels que « Tester le raid »
+  contributions, événements du monde, carte du titan, et depuis le §42 ce qu'il reste à faire, groupe, journal). `--raid-sim-menu` : ses réglages, tels que « Tester le raid »
   les montre (rien n'est lancé).
 * `--coop-test <niveau>[:<joueurs>]` : une équipe de 2 ou 3 sur un même PC, sur un niveau EXTRÊME
   (hors classement, comme toute partie sur un même PC).
@@ -134,8 +134,9 @@ CosmicPlatformer --headless --coop-test confins_02:3 --spawns "1320,618;1380,618
   suivants (même format que `--input`) ; un siège sans script reste libre dans un raid. `--spawns
   "x,y;x,y;;x,y"` place chaque joueur (pieds, pixels du monde ; une place vide garde celle du niveau).
 * `--asterion-film [<secondes>]` et `--story <boss>@<secondes>` lancent le film d'Asterion et les
-  histoires des giga-boss à partir de cet instant ; `--asterion-apres [<secondes>]` (2.81) « Après Asterion », son
-  plan des clans avec son texte générique.
+  histoires des giga-boss à partir de cet instant ; `--asterion-ensemble [<secondes>]` (§43 de RAIDS.md) « Le Balancier »
+  tel qu'il se regarde ensemble après la chute, sa carte des clans avec son texte générique (« Après Asterion » et
+  `--asterion-apres` n'existent plus).
 * `--raid-screen <event|titan|branch|results|world>:<id de l'événement>[:<branche>]` ouvre la fiche,
   la carte du titan, la carte d'une branche, les résultats ou le classement mondial d'un événement de
   raid, comme depuis CLANS › RAIDS (avec le compte connecté et ses vraies données).

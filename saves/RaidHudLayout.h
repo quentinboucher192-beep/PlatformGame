@@ -27,7 +27,7 @@ enum class RaidHudElement : int {
     Heart,          // 2.74: the Cœur d'Asterion's health shared by every group (its arena only)
     HeartEffects,   // 2.74: what the branches did to the Cœur (at its arena's door)
     Remaining,      // 2.75: « Ce qu'il reste à faire »: the zone's requirements ticked, the branch's zones to finish
-    Notices,        // 2.75.5: the raid menu's button and the short notifications under it (ui/online/RaidMenu)
+    Notices,        // 2.75.5: the short notifications (ui/online/RaidMenu); §42: no menu button any more (the pause has the menu)
     LairPassage,    // 2.78: the distance to the lair's passage in the zone before it, its arrow and its state
     Chat,           // 2.95: the raid's chat (its recent lines, the history and the field when open: ui/online/RaidChatUi)
     Count

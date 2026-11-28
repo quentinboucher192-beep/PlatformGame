@@ -87,33 +87,22 @@ std::string raidTime(float raidSeconds) {
     return b;
 }
 
-// 2.81.2: the key alone (« Tab », the gamepad's button): « MENU DU RAID » no more (the user's wish); « Menu » when unbound.
-std::string buttonText(const std::string& key) { return key.empty() ? std::string("Menu") : key; }
-
-std::string reminder(const Notice& n, const std::string& key) {
-    const std::string k = key.empty() ? std::string("menu du raid") : key;
+// §42 (the user's wish): no key and no button any more: the menu is in the pause (« Menu du raid »); in the full
+// raid's simulation, its panel (its tabs « Contributions », « Carte du titan »…).
+std::string reminder(const Notice& n, bool sim) {
     switch (n.section) {
-        case Section::Zones: return n.table ? "Tableau : " + k : "Zones : " + k;
-        case Section::Group: return "Groupe : " + k;
-        case Section::Titan: return "Titan : " + k;
-        case Section::Remaining: return "À faire : " + k;
-        default: return "Journal : " + k;
+        case Section::Zones: return sim ? "Pause › Contributions" : n.table ? "Pause › Tableau" : "Pause › Zones";
+        case Section::Group: return "Pause › Groupe";
+        case Section::Titan: return sim ? "Pause › Carte du titan" : "Pause › Titan";
+        case Section::Remaining: return "Pause › À faire";
+        default: return "Pause › Journal";
     }
 }
 
-NoticeLayout layoutNotices(UIContext& ui, const Rect& area, float k, const std::vector<const Notice*>& list, const std::string& text, bool button) {
+NoticeLayout layoutNotices(UIContext& ui, const Rect& area, float k, const std::vector<const Notice*>& list) {
     NoticeLayout out;
     const float pad = ui.s(8) * k, bar = ui.s(4) * k, gap = ui.s(6) * k;
     float y = area.y;
-    if (button) {
-        const float bh = ui.s(28) * k;
-        // 2.81.2: the key alone, never narrower than a comfortable click zone.
-        const float bw = std::min(area.w, std::max(ui.s(72) * k, textW(ui, text, 13 * k, FontFace::Bold) + ui.s(28) * k));
-        if (bh <= area.h) {
-            out.button = {area.center().x - bw * 0.5f, area.y, bw, bh};
-            y = out.button.bottom() + gap;
-        }
-    }
     const float innerW = area.w - pad * 2 - bar;
     for (const Notice* n : list) {
         NoticeBox b;
@@ -134,20 +123,9 @@ NoticeLayout layoutNotices(UIContext& ui, const Rect& area, float k, const std::
     return out;
 }
 
-bool drawNotices(UIContext& ui, const Rect& area, float k, const std::vector<const Notice*>& list, const std::vector<float>& alpha,
-                 const std::string& key, bool button, size_t* drawnCount, Rect* buttonRect) {
-    const std::string bt = buttonText(key);
-    const NoticeLayout L = layoutNotices(ui, area, k, list, bt, button);
-    if (buttonRect) *buttonRect = L.button;
-    bool clicked = false;
-    if (L.button.w > 0.0f) {
-        // A mouse-only click zone (never a stop of the keyboard or the gamepad: no focus taken).
-        bool hover = false;
-        clicked = ui.mouseClick("raidmenu/button", L.button, &hover);
-        ui.r().fillRoundedRect(L.button, L.button.h * 0.5f, hover ? Color{40, 52, 104, 240} : Color{14, 18, 40, 220});
-        ui.r().drawRoundedRect(L.button, L.button.h * 0.5f, hover ? kGold : Color{255, 255, 255, 70}, ui.s(1.2f) * k);
-        fit(ui, bt, L.button.center(), 13 * k, L.button.w - ui.s(16) * k, hover ? kGold : kText, FontFace::Bold, Align::Center);
-    }
+void drawNotices(UIContext& ui, const Rect& area, float k, const std::vector<const Notice*>& list, const std::vector<float>& alpha, bool sim,
+                 size_t* drawnCount) {
+    const NoticeLayout L = layoutNotices(ui, area, k, list);
     const float pad = ui.s(8) * k, bar = ui.s(4) * k;
     for (size_t i = 0; i < L.boxes.size(); ++i) {
         const Notice& n = *list[i];
@@ -156,8 +134,8 @@ bool drawNotices(UIContext& ui, const Rect& area, float k, const std::vector<con
         ui.r().fillRoundedRect(r, ui.s(8) * k, kNoticeFill.withAlphaF(a));
         ui.r().fillRect({r.x, r.y, bar, r.h}, n.color.withAlphaF(a));
         const float x = r.x + bar + pad, innerW = r.w - bar - pad * 2, rowY = r.y + pad + ui.s(9) * k;
-        // The reminder (« Tableau : Tab ») measured first at the right, the title in what is left.
-        const std::string rem = reminder(n, key);
+        // The reminder (« Pause › Tableau ») measured first at the right, the title in what is left.
+        const std::string rem = reminder(n, sim);
         const float hw = std::min(textW(ui, rem, 12 * k, FontFace::Bold), innerW * 0.45f);
         fit(ui, rem, {r.right() - pad, rowY}, 12 * k, hw, kGold.withAlphaF(a), FontFace::Bold, Align::Right);
         fit(ui, n.title, {x, rowY}, 14 * k, std::max(0.0f, innerW - hw - ui.s(10) * k), n.color.withAlphaF(a), FontFace::Bold);
@@ -165,7 +143,6 @@ bool drawNotices(UIContext& ui, const Rect& area, float k, const std::vector<con
             drawLines(ui, L.boxes[i].lines, {x, r.y + pad + ui.s(20) * k}, 13 * k, ui.s(17) * k, kText.withAlphaF(a));
     }
     if (drawnCount) *drawnCount = L.boxes.size();
-    return clicked;
 }
 
 // ----------------------------------------------------------------------------------- the menu
@@ -178,20 +155,10 @@ void Menu::open(Section s) {
     confirm = false;
 }
 
-bool Menu::handleKeys(const InputManager& in, bool allowed, Section openAt) {
+bool Menu::handleKeys(const InputManager& in, bool allowed) {
+    if (!open_) return false;  // §42: only the pause opens it (open()); closed, its keys are the full raid's panel's
     confirm = false;
-    if (!open_) {
-        if (allowed && in.menuPressed(Action::RaidMenu)) {
-            open(openAt);
-            keys_.update(in);  // titan 13: the directions held at this moment are ignored until released
-        }
-        return false;
-    }
     if (!allowed) {
-        open_ = false;
-        return false;
-    }
-    if (in.menuPressed(Action::RaidMenu)) {
         open_ = false;
         return false;
     }
@@ -219,12 +186,8 @@ namespace {
 
 const char* const kRule = "Le jeu continue : vous pouvez être touché. Tant que ce menu est ouvert, vos touches ne bougent pas votre personnage.";
 
-std::string closeText(const std::string& key) { return key.empty() ? std::string("Fermer") : "Fermer · " + key; }
-
-std::string keysText(const std::string& key) {
-    if (key.empty()) return "Haut / Bas, stick ou molette : défiler · Gauche / Droite, Q / E ou LB / RB : sections · Échap ou B : fermer";
-    return "Haut / Bas, stick ou molette : défiler · Gauche / Droite, Q / E ou LB / RB : sections · " + key + ", Échap ou B : fermer";
-}
+constexpr const char* kClose = "Fermer";
+constexpr const char* kKeys = "Haut / Bas, stick ou molette : défiler · Gauche / Droite, Q / E ou LB / RB : sections · Échap ou B : fermer";
 
 /// Writes (or only measures) a section's content from the top down: `y` grows by what each part takes.
 struct Pen {
@@ -397,16 +360,16 @@ void sectionBody(Pen& p, const MenuData& d, Section s, bool* results, bool* tabl
 
 }  // namespace
 
-MenuLayout layoutMenu(UIContext& ui, const std::string& keyName) {
+MenuLayout layoutMenu(UIContext& ui) {
     MenuLayout L;
     const float W = ui.screenW(), H = ui.screenH();
     const float pw = std::min(ui.s(1080), W - ui.s(32)), ph = std::min(ui.s(820), H - ui.s(32));
     L.panel = {(W - pw) * 0.5f, (H - ph) * 0.5f, pw, ph};
     const float pad = ui.s(20), x = L.panel.x + pad, iw = pw - pad * 2;
     float y = L.panel.y + pad;
-    // The title row: « Fermer · Tab » measured first at the right, the title in what is left.
+    // The title row: « Fermer » measured first at the right, the title in what is left.
     const float rowH = ui.s(38);
-    const float cw = std::min(iw * 0.4f, textW(ui, closeText(keyName), 15, FontFace::Bold) + ui.s(28));
+    const float cw = std::min(iw * 0.4f, textW(ui, kClose, 15, FontFace::Bold) + ui.s(28));
     L.close = {x + iw - cw, y, cw, rowH};
     L.title = {x, y, std::max(0.0f, iw - cw - ui.s(12)), rowH};
     y += rowH + ui.s(6);
@@ -425,7 +388,7 @@ MenuLayout layoutMenu(UIContext& ui, const std::string& keyName) {
     for (int i = 0; i < kSections; ++i) L.tabs.push_back({x + static_cast<float>(i) * (each + gap), y, each, th});
     y += th + ui.s(10);
     // The keys at the bottom, then the section's view between the tabs and them.
-    L.keyLines = wrap(ui, keysText(keyName), FontFace::Body, 13, iw, 2);
+    L.keyLines = wrap(ui, kKeys, FontFace::Body, 13, iw, 2);
     const float kh = static_cast<float>(L.keyLines.size()) * ui.s(18);
     L.keys = {x, L.panel.bottom() - pad - kh, iw, kh};
     L.view = {x, y, iw, std::max(0.0f, L.keys.y - ui.s(8) - y)};
@@ -443,7 +406,7 @@ MenuAction drawMenu(UIContext& ui, Menu& m, const MenuData& d) {
     ui.pushId("raidmenu");
     // Its keys move in the menu only: the focus never travels to its buttons (mouse only).
     ui.consumeNavigation(true, true);
-    const MenuLayout L = layoutMenu(ui, d.keyName);
+    const MenuLayout L = layoutMenu(ui);
     ui.r().fillRect({0.0f, 0.0f, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 110});
     // 2.79: opaque (the game goes on under it: nothing of it shows under its texts).
     ui.r().fillRoundedRect(L.panel, ui.s(16), Color{16, 22, 46, 255});
@@ -461,8 +424,8 @@ MenuAction drawMenu(UIContext& ui, Menu& m, const MenuData& d) {
     fit(ui, d.title, {L.title.x, L.title.center().y}, 22, titleW, kText, FontFace::Bold);
     UIContext::ButtonStyle cs;
     cs.small = true;
-    cs.fontSize = ui.fitFont(closeText(d.keyName), FontFace::Bold, 15, std::max(ui.s(20), L.close.w - ui.s(16)));
-    if (ui.button("close", L.close, closeText(d.keyName), cs)) act.close = true;
+    cs.fontSize = ui.fitFont(kClose, FontFace::Bold, 15, std::max(ui.s(20), L.close.w - ui.s(16)));
+    if (ui.button("close", L.close, kClose, cs)) act.close = true;
     drawLines(ui, L.rule, {L.title.x, L.ruleY}, 15, ui.s(20), kRuleColor, FontFace::Bold);
     // The tabs (the mouse picks one; the keys: Gauche / Droite, Q / E, LB / RB).
     for (int i = 0; i < kSections; ++i) {
@@ -475,15 +438,25 @@ MenuAction drawMenu(UIContext& ui, Menu& m, const MenuData& d) {
         fit(ui, sectionLabel(static_cast<Section>(i)), tr.center(), L.tabFont, tr.w - ui.s(12), on ? Color::white() : kDim, FontFace::Bold, Align::Center);
     }
     // The section, scrolled (keys: the offset asked, the wheel and the bar: the scroll region's own).
-    const Section s = m.section();
-    const int si = static_cast<int>(s);  // each section its own scroll
-    const float pad = ui.s(8), cw = L.view.w - ui.s(20);
+    const MenuAction body = drawSection(ui, m, d, m.section(), L.view, "content");
+    act.results = body.results;
+    act.table = body.table;
+    act.chat = body.chat;
+    drawLines(ui, L.keyLines, {L.keys.x, L.keys.y}, 13, ui.s(18), kDim);
+    ui.popId();
+    return act;
+}
+
+MenuAction drawSection(UIContext& ui, Menu& m, const MenuData& d, Section s, const Rect& view, const std::string& id) {
+    MenuAction act;
+    const std::string scroll = id + std::to_string(static_cast<int>(s));  // each section its own scroll
+    const float pad = ui.s(8), cw = view.w - ui.s(20);
     const float contentH = sectionHeight(ui, d, s, cw) + pad * 2;
-    ui.beginScroll("content" + std::to_string(si), L.view, contentH);
+    ui.beginScroll(scroll, view, contentH);
     const float off = ui.scrollOffset();
-    if (m.scrollBy != 0.0f) ui.setScroll("content" + std::to_string(si), off + ui.s(m.scrollBy));  // the next frame clamps it
+    if (m.scrollBy != 0.0f) ui.setScroll(scroll, off + ui.s(m.scrollBy));  // the next frame clamps it
     m.scrollBy = 0.0f;
-    Pen p{ui, L.view.x + pad, L.view.y + pad - off, cw, true};
+    Pen p{ui, view.x + pad, view.y + pad - off, cw, true};
     bool results = false, table = false, chat = false;
     sectionBody(p, d, s, &results, &table, &chat);
     ui.endScroll();
@@ -491,8 +464,6 @@ MenuAction drawMenu(UIContext& ui, Menu& m, const MenuData& d) {
     if (table || (m.confirm && s == Section::Zones && d.tableAvailable)) act.table = true;  // 2.78
     if (chat || (m.confirm && s == Section::Group && d.chat)) act.chat = true;              // 2.95
     m.confirm = false;
-    drawLines(ui, L.keyLines, {L.keys.x, L.keys.y}, 13, ui.s(18), kDim);
-    ui.popId();
     return act;
 }
 

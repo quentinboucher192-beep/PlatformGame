@@ -53,12 +53,11 @@
 //   --asterion-film [<seconds>]
 //                           play Asterion's film (2.68) over the main menu as its first viewing
 //                           (nothing skips it), from that moment of it (screenshots)
-//   --asterion-apres [<seconds>]
-//                           play « Après Asterion » (2.81) over the main menu, its clans' shot
-//                           with its generic text, from that moment of it (screenshots)
-//   --asterion-balancier [<seconds>] / --asterion-tour [<seconds>]
+//   --asterion-balancier [<seconds>] / --asterion-tour [<seconds>] / --asterion-ensemble [<seconds>]
 //                           play « Le Balancier » / « Encore un tour » (2.82, the teasers of raid 2)
-//                           over the main menu, from that moment of it (screenshots)
+//                           or the Balancier as watched together after the fall, its end card with
+//                           the clans' generic text (§43), over the main menu, from that moment of it
+//                           (screenshots)
 //   --boss-stats [<boss>[:<clip>][:fiche][:attaques][:attaque=<attack>|:tout][:frapper[=<clip>]]]
 //                           open the boss statistics (that boss, that clip of its animation;
 //                           « fiche »: its sheet; « attaques »: its list of attacks; that attack
@@ -711,7 +710,7 @@ int main(int argc, char** argv) {
         if (sendPresence) game.updateReleaseCheck(dt);  // a new version announced live
         if (sendPresence) game.updatePresence(dt);
         game.spectate.update(dt);
-        asterionfilm::updateParty(game, dt);  // 2.81: « Après Asterion » with the clans of the fall, at its time
+        asterionfilm::updateParty(game, dt);  // 2.81, §43: « Le Balancier » with the clans of the fall, at its time
         toasts.update(game, dt);
     };
     app.onOverlay = [&game, &toasts] { toasts.render(game); };
@@ -863,14 +862,14 @@ int main(int argc, char** argv) {
         if (auto film = asterionfilm::make(game, true, at.empty() ? -1.0f : std::max(0.0f, static_cast<float>(std::atof(at.c_str())))))
             app.pushScene(std::move(film));
         else Log::error("Film d'Asterion illisible");
-    } else if (has("--asterion-apres")) {
-        // 2.81, --asterion-apres [<seconds>] (screenshots): « Après Asterion » over the main menu, the generic text of its clans.
-        const std::string at = value("--asterion-apres");
+    } else if (has("--asterion-ensemble")) {
+        // §43, --asterion-ensemble [<seconds>] (screenshots): the Balancier watched together, its end card's generic text.
+        const std::string at = value("--asterion-ensemble");
         app.pushScene(makeMainMenu(game));
         FilmPlay play;
         play.startAt = at.empty() ? -1.0f : std::max(0.0f, static_cast<float>(std::atof(at.c_str())));
-        if (auto film = makeFilmPlay(game, asterionfilm::aftermath(), std::move(play))) app.pushScene(std::move(film));
-        else Log::error("Film « Après Asterion » illisible");
+        if (auto film = makeFilmPlay(game, asterionfilm::partyFilm(), std::move(play))) app.pushScene(std::move(film));
+        else Log::error("Film « Le Balancier » illisible");
     } else if (has("--asterion-balancier") || has("--asterion-tour")) {
         // 2.82, --asterion-balancier / --asterion-tour [<seconds>] (screenshots): a transition film over the main menu.
         const bool tourFilm = has("--asterion-tour");
@@ -934,7 +933,7 @@ int main(int argc, char** argv) {
         app.pushScene(makeMainMenu(game));
         app.pushScene(makeRaidSimMenu(game));
     } else if (std::string sim = value("--raid-sim"); !sim.empty() && cfg.headless) {
-        // 2.77, captures (headless only, docs/BUILDING.md): --raid-sim <players>[:<speed 1|2|4>[:<panel 0-3>]] — the whole
+        // 2.77, captures (headless only, docs/BUILDING.md): --raid-sim <players>[:<speed 1|2|4>[:<panel 0-6>]] — the whole
         // clan raid simulated in local (no account; nothing is ever sent), this computer in group 1. §41 (titan 16): its 14
         // to 56 players over seven groups.
         RaidSimSetup s;
@@ -946,7 +945,7 @@ int main(int argc, char** argv) {
         }
         s.players = std::clamp(std::atoi(f[0].c_str()), 14, 56);
         s.background = f.size() > 1 ? std::clamp(std::atoi(f[1].c_str()), 1, 4) : 1;
-        s.panel = f.size() > 2 ? std::clamp(std::atoi(f[2].c_str()), -1, 3) : -1;
+        s.panel = f.size() > 2 ? std::clamp(std::atoi(f[2].c_str()), -1, 6) : -1;  // §42: the menu's sections too (4 to 6)
         s.capture = true;
         app.pushScene(makeMainMenu(game));
         app.pushScene(makeRaidSim(game, s));

@@ -181,7 +181,7 @@ public:
     void refreshNotifications(ApiCallback cb = {});
     /// A screen that loaded GET /notifications (or marked some read) shares the counter.
     void noteNotificationsUnread(int unread) { unreadNotifications_ = std::max(0, unread); }
-    /// 2.81: the events of the « heart_film » notifications read since the last call (Asterion fell: « Après Asterion »,
+    /// 2.81: the events of the « heart_film » notifications read since the last call (Asterion fell: §43, « Le Balancier »
     /// watched with the clans of the fall; ui/screens/AsterionFilm reads the event and plays it at the server's time).
     std::vector<std::string> takeFilmNotices();
 

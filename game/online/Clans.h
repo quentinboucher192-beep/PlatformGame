@@ -14,7 +14,7 @@ namespace cosmic {
 
 namespace clans {
 
-constexpr int kMaxMembers = 50;
+constexpr int kMaxMembers = 100;  // §44 of docs/RAIDS.md (50 before): the server's MAX_CLAN_MEMBERS
 constexpr int kNameMin = 3;
 constexpr int kNameMax = 32;
 constexpr int kMottoMax = 80;

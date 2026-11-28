@@ -11,6 +11,9 @@
 //   in use, and the mouse on the buttons).
 // * The GROUP WIPED (raids, RaidRun::wiped): « GROUPE ÉLIMINÉ — mode spectateur jusqu'à la fin de
 //   l'événement », the same view keys and the free camera: another banner, another colour.
+// * §42: the BRANCH FINISHED before the seven (its Gigaboss fallen): « BRANCHE TERMINÉE — vous regardez les
+//   autres groupes », until the seventh falls, a call for help or the raid's end; the same keys, and the
+//   previous / next group (Haut / Bas) of the clan. The buttons go on a second row past three.
 // * A light filter over the world (a soft vignette, the colours a little washed): this player no longer
 //   plays; the HUD is drawn over it, as readable as ever.
 // * The tremble of 2.77.1 (« en groupe éliminé, le jeu tremble »): a wiped group's world no longer steps
@@ -67,7 +70,7 @@ private:
 /// The centre (world) a view shows.
 Vec2 viewCenter(const WorldView& v);
 
-enum class State { None, Down, Wiped };
+enum class State { None, Down, Wiped, Finished };  // §42: Finished, the branch done before the seven (spectators too)
 /// This computer's player: their group wiped (spectators, `wiped`), their seat `local` down waiting for a
 /// revival, or still playing (None). The group wiped wins.
 State stateOf(const GameWorld& w, int local, bool wiped);
@@ -107,8 +110,12 @@ struct DownInfo {
 };
 Banner downBanner(const DownInfo& d);
 
-/// The group wiped: the free camera or the player watched (`sub`), the players to follow.
-Banner wipedBanner(const std::string& sub, bool freeCamera, bool targets);
+/// The group wiped: the free camera or the player watched (`sub`), the players to follow (§42: of every group
+/// still playing; `groups`: more than one group to go through).
+Banner wipedBanner(const std::string& sub, bool freeCamera, bool targets, bool groups = false);
+/// §42: the group finished its branch before the seven: the player or the free camera watched (`sub`), what ends it
+/// (`calls`: the open calls for help told, "" none), the players and groups to follow.
+Banner finishedBanner(const std::string& sub, const std::string& calls, bool freeCamera, bool targets, bool groups);
 
 /// Its places: each part measured and placed after the one before, inside the panel.
 struct Layout {

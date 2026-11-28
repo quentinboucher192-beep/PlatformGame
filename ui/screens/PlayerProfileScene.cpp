@@ -709,7 +709,7 @@ private:
         if (!clanJ.is_object()) {
             fitText(me() ? "Vous n'êtes dans aucun clan." : "Ce joueur n'est dans aucun clan.", {area.x, y + ui.s(22)}, 22, area.w, ui.theme().text, FontFace::Bold);
             static const char* kAbout =
-                "Un clan réunit jusqu'à 50 joueurs autour d'un tag, d'une devise et d'un emblème ; ses membres additionnent leurs meilleurs "
+                "Un clan réunit jusqu'à 100 joueurs autour d'un tag, d'une devise et d'un emblème ; ses membres additionnent leurs meilleurs "
                 "résultats vérifiés sur les niveaux EXTRÊME. Les clans se trouvent dans COSMIC ONLINE › CLANS.";
             const Vec2 ts = ui.labelWrapped(kAbout, {area.x, y + ui.s(48)}, std::min(area.w, ui.s(900)), 16, ui.theme().textDim);
             const std::string see = "Voir les clans";

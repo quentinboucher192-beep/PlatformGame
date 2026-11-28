@@ -766,9 +766,9 @@ TEST_CASE("raid mechanisms (2.81.2): the plate's pill, the tabs of one width, th
         GameServices g(app);
         g.loadAll();
         app.pushScene(std::make_unique<Blank>());
-        CHECK(raidmenu::buttonText("Tab") == "Tab");
-        CHECK(raidmenu::buttonText("LB").find("MENU DU RAID") == std::string::npos);
-        const std::vector<std::string> simTabs = {"Groupes", "Contributions", "Événements du monde", "Carte du titan"};
+        // §42: the full raid's panel has the raid menu's sections too (seven tabs, a second row when needed).
+        const std::vector<std::string> simTabs = {"Groupes", "Contributions", "Événements du monde", "Carte du titan", "Ce qu'il reste à faire", "Groupe",
+                                                  "Journal"};
         for (Language lang : {Language::French, Language::English}) {
             i18n::setLanguage(lang);
             for (const Vec2 size : {Vec2{1280, 720}, Vec2{1920, 1080}, Vec2{1024, 600}}) {
@@ -806,19 +806,15 @@ TEST_CASE("raid mechanisms (2.81.2): the plate's pill, the tabs of one width, th
                     CHECK(t[i].right() <= W - ui.s(40) + 0.5f);
                     for (size_t j = i + 1; j < t.size(); ++j) CHECK(!t[i].intersects(t[j]));
                 }
-                for (int sel = 0; sel < 4; ++sel) {
+                for (int sel = 0; sel < static_cast<int>(simTabs.size()); ++sel) {
                     float b2 = 0.0f;
                     raidui::tabs(ui, "t", ui.s(40), ui.s(90), W - ui.s(40), simTabs, sel, b2);
                     CHECK(std::fabs(b2 - bottom) < 0.01f);
                 }
                 // The raid menu's sections: one width too.
-                const raidmenu::MenuLayout ml = raidmenu::layoutMenu(ui, "Tab");
+                const raidmenu::MenuLayout ml = raidmenu::layoutMenu(ui);
                 for (const Rect& r : ml.tabs) CHECK(std::fabs(r.w - ml.tabs.front().w) < 0.01f);
-                // The HUD's button: the key alone, a comfortable click zone inside its area.
-                const Rect area{ui.s(20), ui.s(20), ui.s(360), ui.s(200)};
-                const raidmenu::NoticeLayout nl = raidmenu::layoutNotices(ui, area, 1.0f, {}, raidmenu::buttonText("Tab"), true);
-                CHECK(area.containsRect(nl.button));
-                CHECK(nl.button.w >= ui.s(72) - 0.5f);
+                // §42: no HUD button any more (the menu is in the pause).
                 // « Raid à tester »: closed, one row; open, its options under it (nothing over its button).
                 bool open = false;
                 int index = 0;

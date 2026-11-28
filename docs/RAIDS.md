@@ -26,7 +26,10 @@
 # titan 15 : Titanus allégé, un peu (§38) ;
 # le chat des raids, « Groupe » et « Raid » (2.95, §39) ;
 # raid simulé : groupes en attente, remplacements et un seul Cœur pour tous (§40) ;
-# sept groupes, un par branche, une paire faite par un même groupe, défaite à 60 min (titan 16, §41)
+# sept groupes, un par branche, une paire faite par un même groupe, défaite à 60 min (titan 16, §41) ;
+# groupe fini avant les autres : spectateur ; le menu du raid dans la pause seulement (titan 17, §42) ;
+# les films de la fin du raid (« Après Asterion » retiré), le film d'Asterion à l'entrée de l'arène, le retour à l'accueil (§43) ;
+# des clans de 100 joueurs et la liste d'attente au-delà de 56 (§44)
 
 # phase 5 : les événements mondiaux (2.69, §14) ; les raids tels qu'on les teste et qu'on les joue (2.72, §16)
 
@@ -1251,6 +1254,10 @@ d'information ne s'ouvre en jeu (le choix d'un pouvoir et « MANETTE DÉBRANCHÉ
 
 ### Le menu du raid (`raidmenu::Menu`, `Action::RaidMenu`)
 
+*Titan 17 ([§42](#42-groupe-fini-avant-les-autres--spectateur-jusquà-la-chute-des-sept-un-appel-à-laide-ou-la-fin-titan-17)) : le
+menu s'ouvre depuis la **pause** seulement (« Menu du raid ») ; Tab, L3 et le bouton du HUD n'existent plus, ni
+`Action::RaidMenu` ; les notifications disent « Pause › Tableau ».*
+
 * **Ouvert et fermé par le joueur** : **Tab** au clavier, **L3** (clic du stick gauche) à la manette, réglables dans
   Paramètres › Commandes (« Menu du raid ») ; le bouton du HUD à la souris (2.84 : plus d'entrée dans la pause). **Échap** ou
   **B** le ferment aussi (sans ouvrir la pause). Il s'ouvre sur la section de la notification affichée, sinon là où le
@@ -1496,6 +1503,9 @@ pendant la pause sur un même PC et quand une manette manque). La simulation ne 
   jouent pas.
 
 ### Groupe éliminé : un autre état
+
+*§42 : le spectateur regarde désormais tous les groupes de son clan encore en jeu (joueur et groupe précédent / suivant) ;
+un groupe qui finit sa branche avant les sept a le même mode (« BRANCHE TERMINÉE »).*
 
 Bandeau rouge « **GROUPE ÉLIMINÉ — mode spectateur jusqu'à la fin de l'événement** », la ligne de la caméra libre ou du
 joueur regardé, la règle (« Tout le groupe était à terre en même temps : plus de réanimation, la zone attend un groupe de
@@ -2457,6 +2467,9 @@ place cochée d'un test). Le protocole du relais garde sa version : TEST_SEATS n
 où seul un jeu 2.80 se connecte.
 
 ## 31. « Après Asterion » : le film du monde d'après, regardé ensemble (2.81)
+
+*§43 : ce film est **supprimé** (un seul film de victoire) ; le visionnage ensemble décrit ici joue « Le Balancier », sa
+dernière carte écrit le nom des clans de la chute ([§43](#43-les-films-de-la-fin-du-raid-et-le-retour-à-laccueil-titan-17)).*
 
 Battre Asterion change le monde : un **mini-film** de 81 s le raconte, que les clans de la chute regardent **ensemble**, au
 même instant. Il suit le film de la victoire (§17), sans le remplacer.
@@ -3872,9 +3885,10 @@ désormais **60 à 60 min** (avant : 45 à 60, la fin était déjà à 60 min) ;
   invités : celles du plus petit groupe).
 * Aucune migration : tout tient dans `raid_instances` et `raid_placements` (0142, 0144).
 
-**Limite** : un clan compte 50 membres au plus (`MAX_CLAN_MEMBERS`) et un événement 50 inscriptions par clan au plus
-(`clan_capacity`, contrainte `CHECK` de `raid_events`) : la liste d'attente est calculée et vérifiée par les tests, mais ne
-se remplit pas tant que ces deux limites restent sous 56.
+**Limite** : un clan comptait 50 membres au plus (`MAX_CLAN_MEMBERS`) et un événement 50 inscriptions par clan au plus
+(`clan_capacity`, contrainte `CHECK` de `raid_events`) : la liste d'attente ne se remplissait pas. *Depuis le
+[§44](#44-des-clans-de-100-joueurs-et-la-liste-dattente-au-delà-de-56) : 100 et 100, la liste d'attente sert vraiment (au-delà
+des 56 en jeu).*
 
 ### Le jeu
 
@@ -4177,6 +4191,271 @@ Gigaboss, hors de ce travail) : un porteur qui va prendre un orbe de vie quand i
 *Versions* : aucune règle du jeu ne change (les joueurs simulés n'existent que dans les tests) — `kSimulationVersion`,
 `kCoopSimulationVersion`, `kRankingGeneration`, `TITAN_REVISION` et les empreintes restent ; aucun texte nouveau. Le banc
 prend `COSMIC_GOAT_PLAYERS` (2 à 8 joueurs) et la sonde `COSMIC_GOAT_GENS` (`tests/test_raid_goat.cpp`).
+
+## 42. Groupe fini avant les autres : spectateur jusqu'à la chute des sept, un appel à l'aide ou la fin (titan 17)
+
+*Demandé par le propriétaire* : « en raid supprimer le menu tab, ne laisser que le menu accessible depuis la pause ; quand
+un groupe finit avant tout le monde les joueurs dedans passent en spectateur (ils peuvent regarder les autres groupes)
+jusqu'à la tombée des 7 ou sur un appel à l'aide après la défaite d'un autre groupe ou la défaite totale ». Ces règles
+complètent le §41 (sept groupes, un par branche) ; le groupe « en attente » du §40 et du §41 devient **spectateur**.
+
+### Plus de menu sur Tab : le menu du raid est dans la pause
+
+| | Avant | Maintenant |
+|---|---|---|
+| Ouvrir le menu du raid | Tab (clavier), L3 (manette), le bouton du HUD au-dessus des notifications | **Pause › « Menu du raid »** (clavier, manette, souris) ; Tab et L3 n'ouvrent plus rien en raid. La commande « Menu du raid » quitte Paramètres › Commandes (`Action::RaidMenu` n'existe plus ; un ancien fichier de réglages qui la nomme se charge, sa touche oubliée) |
+| Le fermer | sa touche, Échap, B, « Fermer · Tab » | Échap, B ou « Fermer » (retour au jeu, sans rouvrir la pause) |
+| Raid complet simulé | deux menus : Tab et la pause (« Groupes, contributions et carte du titan ») | **un seul**, celui de la pause : « Menu du raid · groupes, contributions, carte du titan », dont le panneau gagne les sections du menu qu'il n'avait pas : **« Ce qu'il reste à faire »**, **« Groupe »** (les joueurs, leurs pensées, « Chat du raid » par Entrée / A, pour une manette sans bouton Partage) et **« Journal »** (M / Vue : onglet suivant ; Haut / Bas : défiler). Ses « Contributions » et sa « Carte du titan » gardaient déjà les tableaux et le titan |
+| Notifications | « Tableau : Tab », « Groupe : L3 » à droite de leur titre | **« Pause › Tableau »**, « Pause › Groupe », « Pause › Titan »… (raid simulé : « Pause › Contributions », « Pause › Carte du titan ») ; le bouton « Tab » au-dessus d'elles disparaît (Paramètres › HUD › « Raids » : l'élément s'appelle « Notifications ») |
+| Aides | la pause : « menu du raid : Tab (L3 à la manette) » ; la grande carte : « pause › Groupes » | la pause ne cite plus que la carte agrandie ; la grande carte : « pause › Menu du raid » ; les textes des notifications : « … dans la pause, menu du raid » |
+
+Le chat garde **Tab** pour changer de canal pendant qu'il est ouvert (`Action::ChatChannel`) : ce n'est pas un menu.
+
+### Les règles (`game/raid/RaidSimulation`, `server/src/raidWipe.ts`)
+
+| Règle | Maintenant |
+|---|---|
+| Un groupe dont le Gigaboss tombe avant les sept | **5 s après** la chute validée (ses joueurs la voient), ses joueurs sont **spectateurs** : leur instance ne joue plus (ses entrées neutres ; dans le raid simulé, sa session ne fait plus de pas), ils regardent **les groupes de leur clan encore en jeu**, quelle que soit leur branche |
+| Ce qui y met fin | **(a)** la chute du septième Gigaboss : le Cœur s'ouvre, tous les groupes encore en jeu (les spectateurs compris) y vont, chacun dans son instance (§41) ; **(b)** un **appel à l'aide** : un groupe du clan est éliminé, le groupe qui a fini sa branche **le premier** (puis le plus petit numéro) le remplace, entier, dans la zone où il est tombé, avec l'état validé de la branche ; jamais dans une branche où le clan a encore un groupe en jeu ; **(c)** la **défaite totale** (tous les groupes éliminés, ou les 60 min) : ils voient la défaite, puis la fin du raid (§43) |
+| Qui répond à l'appel | **Le serveur**, comme le raid simulé (`RaidSimulation::dispatch`) : à l'acceptation d'un groupe éliminé, et à la validation d'un Gigaboss (un groupe qui finit pendant qu'un appel attend y va aussitôt, sans être spectateur). Aucune décision ne vient d'un jeu ; le remplacement à la main du §41 reste, aux mêmes règles |
+| Un appel sans personne | il reste **ouvert** (`calls` de `…/watch`) : le premier groupe qui finit sa branche y va |
+| Défaite « tous les groupes éliminés » | un groupe spectateur n'est pas éliminé : tant qu'il en reste un, un appel à l'aide trouve qui y aller |
+
+### Le serveur (titan 17)
+
+* **Il sait qu'un groupe a fini** : son instance courante joue une branche dont le Gigaboss est **validé** (le consensus,
+  `raid_branch_objectives`), le Cœur fermé (`branchFinished`). Rien ne vient du jeu.
+* **Il le traite en spectateur** : `POST /raids/events/{id}/join` lui donne un lien de spectateur (`spectator: true`,
+  `finished: true`), la WebSocket de son instance ne fait que regarder (`instanceSocket`), et un **nouvel objectif** rapporté
+  depuis elle est refusé (« branche terminée : ses joueurs regardent les autres groupes » ; un objectif déjà validé ne
+  change rien et n'est pas une anomalie).
+* **Il répond aux appels** (`answerCalls`, `answerCallsAfterFall`) : pour chaque appel ouvert du clan (le plus ancien
+  d'abord : une zone à reprendre d'un groupe éliminé, dans une branche dont le Gigaboss est debout et où le clan n'a plus
+  de groupe en jeu, sans relève), le groupe qui a fini le premier (l'heure de validation de son Gigaboss, puis son numéro)
+  part dans une **instance de relève** de cette zone (`relieve` : faite une fois par instance éliminée, jamais pour un
+  groupe qui a déjà une instance plus récente ; ses places suivent, journalisées « remplacement », `by_player` vide).
+* **`GET /raids/instances/{id}/watch`** (ce qu'un spectateur regarde et ce que fait son groupe) : `targets` — les joueurs
+  des groupes de **son clan** encore en jeu (ni éliminés ni finis), toutes branches, par groupe et place, avec `part` et
+  `branch_name` ; `group` — pour le groupe de cette instance (son clan seulement) : `state` (`en_jeu`, `spectateur`,
+  `elimine`), `instance_id` (sa relève une fois l'appel répondu), `part`, `branch_name`, `start_zone`, `relieves_group` ;
+  `calls` (les appels ouverts : groupe, branche, zone) ; `heart_open` ; `outcome` (§41).
+* Aucune migration : tout tient dans `raid_instances`, `raid_placements` et `raid_branch_objectives`.
+
+### Le jeu
+
+* **Vrai raid** (`RaidGameScene`) : le Gigaboss de la branche validé (l'état que donne le relais, jamais ce que le jeu
+  a vu seul), le Cœur fermé : 5 s plus tard, notification « BRANCHE TERMINÉE — vous devenez spectateurs », entrées
+  neutres, et la vue passe au premier joueur des autres groupes. Toutes les 5 s, `…/watch` : le groupe envoyé par le
+  serveur (« APPEL À L'AIDE — votre groupe repart : il remplace le Groupe 3, éliminé : BRAS DROIT, zone 2 ») ou le Cœur
+  ouvert → un nouveau `join` et l'instance que le serveur donne ; la défaite → §43.
+* **Le bandeau du spectateur** (`ui/screens/DownedView`) : « BRANCHE TERMINÉE — vous regardez les autres groupes » (vert)
+  ou « GROUPE ÉLIMINÉ — mode spectateur… » (rouge), la ligne du joueur regardé (« Vous regardez Lyra · Groupe 3 · BRAS
+  DROIT · zone 4 »), ce qui met fin au mode (ou l'appel ouvert), et cinq boutons mesurés sur deux rangées (trois au plus
+  par rangée) : **Joueur précédent / suivant** (Q / E, LB / RB : tous les joueurs des groupes encore en jeu, groupe après
+  groupe), **Caméra libre** (Entrée, A ; flèches, stick, molette), **Groupe précédent / suivant** (Haut / Bas, la croix, en
+  suivant un joueur ; depuis la caméra libre, à la souris : les flèches y bougent la caméra). Regarder un groupe d'une
+  autre branche rejoue sa partie avec sa branche (`raidspec::Target::part`). Un groupe éliminé a les mêmes commandes.
+* **Raid simulé** : `Group::spectating` (5 s après la chute ; sa session ne fait plus de pas), `RaidSimulation::home()` :
+  l'administrateur qui jouait dans ce groupe y **garde sa place** pendant qu'il regarde les autres (`watch`), et rejoue avec
+  lui à son prochain départ (l'appel, le Cœur) ; `join` refuse un groupe spectateur ; `playing()` : les groupes encore en
+  jeu. L'écran passe seul au premier d'entre eux ; le cadre « VOUS REGARDEZ · Groupe 3 · BRAS DROIT · Joueur simulé 2 »
+  dit l'état du groupe du joueur et ses touches, avec ◀ ▶ (joueur) et ▲ ▼ (groupe) ; « Rejoindre » et « Regarder » sont
+  éteints sur un groupe spectateur. Le test relayé avec des joueurs invités (`stepRelayed`) garde la place de
+  l'administrateur (`place()`) ; un invité dont le groupe est spectateur regarde un groupe encore en jeu.
+* **Joueurs simulés** : les mêmes règles partout où ils jouent un raid complet — « Simuler un raid complet » (local ou
+  relayé), le banc du raid simulé (`COSMIC_RAID_SIM_BENCH`) et le raid complet du banc GOAT
+  (`tests/test_raid_goat.cpp`), qui passent tous par `RaidSimulation`. « Tester le raid » (une zone, un seul groupe)
+  n'a pas d'autre groupe à regarder : inchangé.
+
+### Mesure : un groupe finit le premier, regarde, répond à un appel, et le raid se termine
+
+`tests/test_raid_sim_rules.cpp`, « a group that finishes first spectates… » (21 joueurs : sept groupes de 3, chaque branche
+à son antre, joueurs simulés invincibles ; Skullmaw, Dreadfang, Heartbreaker, Voidworm et Graviton donnés comme tombés ;
+l'administrateur dans le groupe 1 ; le test élimine le groupe 3, puis abat Pyroclast, Titanus et le Cœur) — 9,7 s de calcul :
+
+| Temps du raid | Ce qui se passe |
+|---|---|
+| 0:00 | « SPECTATEURS · Groupe 1 a fini la branche CRÂNE (Skullmaw tombé) : ses joueurs regardent les autres groupes jusqu'à la chute des sept, un appel à l'aide ou la fin du raid » (de même les groupes 2, 4, 5, 6) |
+| 0:06 | les groupes 1, 2, 4, 5 et 6 sont spectateurs : leurs instances ne font plus de pas ; seuls les groupes 3 (Bras droit) et 7 (Jambe droite) jouent ; l'administrateur garde sa place dans le groupe 1 et regarde le groupe 3 |
+| 0:08 | « GROUPE ÉLIMINÉ · Groupe 3 dans Main de Pyroclast (BRAS DROIT) » puis « APPEL À L'AIDE · Groupe 3, éliminé dans Main de Pyroclast (BRAS DROIT) : Groupe 1, qui a fini sa branche, quitte le mode spectateur et le remplace dans cette zone » : le groupe 1 y joue, l'administrateur avec lui ; les groupes 2, 4, 5 et 6 regardent toujours |
+| 0:17 | Pyroclast tombe (groupe 1) : 6 / 7 ; le groupe 1 redevient spectateur |
+| 0:28 | Titanus tombe (groupe 7) : 7 / 7, « le Cœur d'Asterion est ouvert » : les six groupes en jeu (les spectateurs compris) y vont, chacun dans son instance |
+| 0:36 | « ASTERION EST TOMBÉ » : victoire, le raid est fini (puis ses films et l'écran de fin, §43) |
+
+**Sans rien de forcé** : le raid complet du banc GOAT (`tests/test_raid_goat.cpp`, « Simuler un raid complet » without any
+invincibility : 56 joueurs simulés Experts en sept groupes de 8, depuis les antres, ni invincibilité ni sauvetage ; 149 s de
+calcul) joue tout l'enchaînement de lui-même, et vérifie que l'instance d'un groupe spectateur ne fait plus aucun pas :
+
+| Temps | Ce qui se passe |
+|---|---|
+| 4:06 | Skullmaw tombe : « SPECTATEURS · Groupe 1 a fini la branche CRÂNE » |
+| 4:57 | Heartbreaker tombe : le groupe 4 regarde aussi |
+| 6:20 | le groupe 6 est éliminé au pied de Graviton → « APPEL À L'AIDE » : le groupe 1 (fini le premier) quitte le mode spectateur et le remplace |
+| 7:15 | Voidworm tombe : le groupe 5 regarde |
+| 8:11 | le groupe 7 est éliminé au talon de Titanus → le groupe 4 le remplace |
+| 10:36 | Pyroclast tombe : le groupe 3 regarde |
+| 12:41 et 12:51 | le groupe 1 (à la Jambe gauche) puis le groupe 2 (Bras gauche) éliminés → les groupes 5 puis 3 les remplacent |
+| 16:23 à 25:42 | les groupes 4, 5 et 3 tombent à leur tour, plus personne de fini pour les remplacer : « DÉFAITE · Tous les groupes sont éliminés » à **25:42** (4 / 7 Gigaboss ; le raid s'arrête là) |
+
+Quatre groupes ont été spectateurs avant le Cœur, quatre appels à l'aide répondus, chacun par le groupe qui avait fini le
+premier, jamais dans une branche où un groupe jouait. Et « spectators until the defeat » : 14 joueurs, le Crâne donné comme
+tombé, une minute de raid : le groupe 1 regarde jusqu'à « DÉFAITE · Temps écoulé ». Côté serveur, `server/test/raidSpectate.test.ts` joue le même enchaînement avec de vrais
+rapports : Skullmaw validé par le consensus → lien de spectateur, socket qui regarde, sa relique refusée, `…/watch` qui
+liste les groupes 2 et 3 ; le groupe 3 éliminé → le serveur envoie le groupe 1 dans une relève de la zone 1 du Bras droit
+(toutes ses places, journalisées), son `…/watch` le dit, son `join` y mène ; le groupe 2 éliminé sans personne de fini →
+appel ouvert ; Pyroclast validé par le groupe 1 → il y va aussitôt ; jamais dans une branche où le clan joue
+(`RAID_BRANCH_TAKEN`) ; les sept tombés → `heart_open`, son `join` mène au Cœur ; « Défaite : tous les groupes éliminés »,
+« Défaite : temps écoulé ».
+
+### Versions
+
+`TITAN_REVISION` passe à **17** (`tools/levelgen/raid_asterion.py`, `titan.json` et `server/src/raidTitan.json`
+régénérés ; aucune zone ne change, l'empreinte d'une branche, `<révision de la branche>.<révision du titan>`, suit) : un
+jeu de la révision 16 ne connaît pas le mode spectateur d'un groupe fini, et le serveur n'accepte plus rien de nouveau de
+son instance ; une instance ne réunit que des jeux aux mêmes règles. **Le serveur se déploie avec le jeu.**
+`kSimulationVersion` (21), `kCoopSimulationVersion` et `kRankingGeneration` ne changent pas : rien de la simulation d'une
+instance (`RaidRun`) ne change, seulement ce qui se passe entre les instances. Aucune migration.
+
+### Tests
+
+* Jeu : `tests/test_raid_sim_rules.cpp` (le scénario ci-dessus ; un groupe fini spectateur, sa session figée, la place de
+  l'administrateur gardée puis rendue ; l'appel à l'aide ; le Cœur ; la défaite pendant qu'un groupe regarde ; le §41 mis à
+  jour), `tests/test_raid_menu.cpp` (plus de touche : Tab n'ouvre rien, la pause l'ouvre, Échap le ferme sans pause ;
+  « Pause › Tableau » ; aucune notification ne cite Tab), `tests/test_controls.cpp`, `tests/test_downed_view.cpp` (plus de
+  bouton au-dessus des notifications ; le bandeau « BRANCHE TERMINÉE » et ses deux rangées mesurées).
+* Serveur : `server/test/raidSpectate.test.ts` (ci-dessus) ; `raidWipe.test.ts`, `raidMap.test.ts`, `raidZones.test.ts`
+  inchangés et toujours verts.
+
+## 43. Les films de la fin du raid et le retour à l'accueil (titan 17)
+
+*Demandé par le propriétaire* : « quand on bat asterion, pourquoi on a pas le film avec l'annonce du second raid ?? les deux
+premiers films se ressemblent un peu non ? en choisir que 1, supprimer de la mémoire celui qu'on retire, supprimer de la
+catégorie film, quand on voit asterion pourquoi on voit pas le film lors de l'entrée dans l'arène ? » et « après le combat
+après les films, ça nous remet automatiquement à l'écran d'accueil, ne pas oublier, là tu les fais attendre à l'infini dans
+le jeu ».
+
+### Un seul film de victoire : « Après Asterion » retiré
+
+« LA CHUTE D'ASTERION » (`data/raids/asterion_victoire.json`) reste le film de la victoire, joué pour toute l'instance à la
+chute validée du Cœur. **« APRÈS ASTERION » (§31) est supprimé** : ses fichiers (`data/raids/asterion_apres.json`,
+`asterion_apres_scenes.json`), ses images propres (`assets/ui/films/asterion_apres.png`, `stories/asterion/etoile.png`,
+les feuilles `phenix_repos` et `renaissance`), son générateur (`tools/assetgen/environment/story_asterion_apres.py`), son
+entrée de Collection › Films et d'ADMINISTRATION › Films, son bouton sur la fiche de l'événement et sur la fiche
+récapitulative du clan, `asterionfilm::aftermath`, `makeAftermath`, `makeAftermathPreview`, `--asterion-apres`, et ses
+textes anglais. Ce que son générateur écrivait aussi pour d'autres films reste, à l'identique :
+`tools/assetgen/environment/film_thumbs.py` (le nuage d'or des films de transition, les vignettes du film d'Asterion,
+de sa chute et de la bande-annonce ; `--check`). La marque de progression « asterionAftermath » ouvrait aussi le film de
+la victoire dans la Collection : elle reste (sa clé, pour qu'aucune progression ne la perde), sous le nom
+`asterionFallUnlocked`.
+
+### Après la victoire : « Le Balancier », ensemble, avec le nom des clans
+
+Le visionnage ensemble des clans de la chute (`game/raid/Aftermath.h` : l'heure `film_at` posée par le serveur,
+`raidHeart.ts`, les clans présents) joue désormais **« LE BALANCIER »**, l'avant-première du raid 2 « après la chute
+d'Asterion » : juste après le film de la victoire pour toute instance du Cœur, et à la même heure du serveur pour les
+membres en ligne de ces clans (notification « Asterion est tombé — regarder le film avec votre clan : « Le Balancier » »).
+Un retardataire le prend en cours (« Depuis le début »). **Sa dernière carte** (`asterionfilm::partyFilm` : un plan ajouté
+après « À SUIVRE », sur sa scène « noir », 12 s) écrit **« ILS ÉTAIENT LÀ »** et le nom des clans présents à la chute,
+le vôtre en évidence (`layoutFilmRoster`, mesuré) ; sans données : « les clans de la galaxie ». Collection › Films garde le
+Balancier tel quel (sans carte).
+
+**Le délai du serveur** (`FILM_DELAY_MS`, et `aftermath::kDelayMs` côté jeu) : **90 s** = le film de la victoire (ses sept
+plans : **81 s**) + 9 s de marge (la chute qui atteint chaque relais, une image lente). Il tient toujours.
+
+### Après une défaite : « Encore un tour »
+
+Un événement qui finit avec Asterion debout (« Défaite : temps écoulé », « Défaite : tous les groupes éliminés ») joue
+**« ENCORE UN TOUR »** (« si Asterion survit ») à ses joueurs, par-dessus l'arène (`asterionfilm::playDefeat`). Les deux
+films de transition restent dans Collection › Films.
+
+### Le film d'Asterion à l'entrée de l'arène
+
+« LE DÉVOREUR DE MONDES » (`data/raids/asterion_film.json`) se joue aussi à la **première entrée du joueur dans l'arène de
+chaque événement**, avant qu'il ne soit placé dans l'instance : le jeu ne se connecte au relais qu'à la fin du film ;
+l'instance continue sans lui (les autres jouent), il la rattrape et la rejoint quand le film finit ou qu'il le passe.
+**Passable tout de suite** : « Passer », « Quitter », Échap, B, un clic (les commandes d'un film revu). « Vu dans cet
+événement » est noté dès qu'il commence (`Progression::asterionIntroEvents`, les 32 derniers événements, fusionnés par
+`ProgressMerge`) : une reconnexion, un retour ne le rejouent pas. Les lancements automatiques (sans écran) ne le jouent
+jamais d'eux-mêmes.
+
+### La fin du raid : retour automatique à l'accueil
+
+Plus personne n'attend dans l'arène. Quand le raid est fini, **chaque joueur** — dans une instance, spectateur (groupe
+éliminé ou fini), arrivé en retard, ou qui a passé un film — voit ses films de fin, puis un **écran de fin**
+(`ui/screens/RaidEndScene`) : « VICTOIRE » ou « DÉFAITE », l'issue du serveur, ce qu'elle veut dire, **« Résultats du
+raid »** (les tableaux validés) et **« Continuer »** ; un compte à rebours visible (« Retour à l'accueil dans 20 s ») le
+ramène **tout seul au menu principal** (Échap / B / « Continuer » : tout de suite ; pendant les résultats, il attend et
+reprend à 10 s au moins). Tout est mesuré et traduit.
+
+| Cas | Ce qui se passe |
+|---|---|
+| Le Cœur tombe dans l'instance | le film de la victoire, « Le Balancier » ensemble, l'écran de fin, l'accueil |
+| Un spectateur, un joueur d'une autre instance | l'issue lue sur le serveur (`…/watch` : toutes les 15 s, toutes les 3 s près de la fin de l'événement ou quand la liaison est tombée), puis les mêmes films |
+| Défaite (temps écoulé, tous éliminés) | « Encore un tour », l'écran de fin, l'accueil |
+| Le serveur termine l'événement pendant un film | le relais se ferme sous le film ; l'issue lue, rien n'est joué deux fois : à la fin du film, l'écran de fin |
+| Reconnexion après la fin (liaison perdue, retour refusé) | l'issue lue sur le serveur malgré l'échec de la liaison : ses films, l'écran de fin, l'accueil — jamais une arène vide |
+| Tests des administrateurs (raid simulé local ou relayé, « Tester le raid » du Cœur) | la victoire ou la défaite de la simulation, ses films, l'écran « FIN DU TEST : VICTOIRE / DÉFAITE » (« rien n'est compté »), puis le retour à l'administration (ou là où l'invité a répondu) ; le test relayé est terminé pour tous par l'administrateur, comme « Quitter » |
+
+### Versions
+
+Le même `TITAN_REVISION` **17** que le §42 (le jeu et le serveur s'accordent sur la fin du raid ; aucune règle de partie ne
+change). `kSimulationVersion`, `kCoopSimulationVersion` et `kRankingGeneration` restent. Le serveur ne change que le texte de
+la notification « heart_film » (« Le Balancier ») et des commentaires ; aucune migration.
+
+### Tests
+
+`tests/test_asterion_aftermath.cpp` (le visionnage ensemble : le Balancier et sa carte des clans, l'heure du serveur, le
+retardataire, jamais par-dessus un niveau ; « Après Asterion » absent de la liste des films), `tests/test_horloger_films.cpp`,
+`tests/test_raid_recap.cpp` (plus de bouton « Après Asterion »), `tests/test_raid_end.cpp` (l'écran de fin : mesuré, ses
+boutons, le compte à rebours qui ramène à l'accueil ; un test qui revient à l'administration ; le film de l'arène noté une
+fois par événement) ; serveur : `server/test/raidAftermath.test.ts`.
+
+## 44. Des clans de 100 joueurs, et la liste d'attente au-delà de 56
+
+*Demandé par le propriétaire* : porter la taille des clans à 100. Jusqu'ici un clan comptait 50 membres au plus et un
+événement 50 inscriptions par clan : la liste d'attente du §41 (au-delà des 56 en jeu) ne pouvait pas se remplir.
+
+| | Avant | Maintenant |
+|---|---|---|
+| Membres d'un clan | 50 au plus (`MAX_CLAN_MEMBERS`, `clans::kMaxMembers`) | **100** : rejoindre, accepter une candidature, inviter, « Inviter dans mon clan » refusent au 101e (`CLAN_FULL`, une seule instruction : deux acceptations en même temps n'en font jamais 101) ; les écrans disent « N / 100 », « N membres sur 100 », « Un clan réunit jusqu'à 100 joueurs » |
+| Inscrits par clan à un événement mondial | 1 à 50 | **1 à 100** (ADMINISTRATION › Raids › « Programmer un événement mondial » : « Joueurs par clan (1 à 100) », 50 par défaut ; le serveur refuse 0 et 101) |
+| En jeu | 56 au plus (sept groupes de 8) | inchangé (§41) : les 56 premiers inscrits jouent, **les 44 autres attendent** dans l'ordre des inscriptions ; le premier de la liste prend la place de qui se désiste avant le début ; un joueur en attente qui veut entrer reçoit `RAID_WAITLIST` et son rang, sans jamais être placé |
+
+### La base de données (migration **0250**)
+
+`raid_events.clan_capacity` porte `CHECK (clan_capacity BETWEEN 1 AND 50)` (0141). SQLite ne change une contrainte `CHECK`
+qu'en reconstruisant la table ; or D1 applique toujours les clés étrangères, et **reconstruire `raid_events` efface tout ce
+qui en dépend** : sa suppression (même avec `defer_foreign_keys`, même renommée d'abord : SQLite réécrit alors les
+`REFERENCES` de ses tables filles) déclenche les `ON DELETE CASCADE` de ses tables filles. Mesuré sur une copie du schéma
+(toutes les migrations jusqu'à 0242, clés étrangères actives, trois événements avec leurs clans, inscriptions et
+instances) : la reconstruction laisse **0 inscription, 0 instance, 0 clan inscrit** (3 avant), et ses déclencheurs
+(`raid_event_results_kept`…) seraient à refaire aussi.
+
+La migration 0250 **ne reconstruit donc rien** : une colonne `clan_slots` (`CHECK (clan_slots IS NULL OR clan_slots BETWEEN
+1 AND 100)`) porte la nouvelle borne, recopiée de `clan_capacity` pour chaque événement existant ; le serveur lit
+`COALESCE(clan_slots, clan_capacity)` (l'inscription la vérifie dans la même instruction qu'avant) et écrit les deux
+(`clan_capacity` = `MIN(clan_slots, 50)`, dans son ancienne borne). Sur la même copie : toutes les lignes, tables, index et
+clés étrangères gardés (`PRAGMA foreign_key_check` vide), 101, 0 et un `clan_capacity` de 51 refusés par la base, la cascade
+d'un événement supprimé intacte. `GET /raids/events/{id}` et l'administration donnent toujours `clan_capacity` (la valeur
+effective, 1 à 100) : le jeu ne change pas de lecture.
+
+### Tests
+
+`server/test/clan100.test.ts` : « Joueurs par clan » 100 accepté, 101 refusé, rangé dans `clan_slots` (`clan_capacity` à
+50), modifié à 75, un ancien événement sans `clan_slots` lu dans sa colonne, la base qui refuse 101 et un `clan_capacity` de
+51 ; un clan de **100 membres** (le 101e refusé : `CLAN_FULL`), **100 inscrits** dont les quatre derniers par la vraie
+inscription (97e à 100e : l'ancienne borne de 50 n'arrête plus rien), la fiche : `players 100, in_play 56, waiting 44`, la
+liste d'attente classée de 1 à 44 dans l'ordre des inscriptions, sept groupes de 8 ; au début du raid, le 100e reçoit
+`RAID_WAITLIST` (« rang 44 »), 56 places exactement, aucune pour les joueurs en attente. `server/test/clans.test.ts` : le
+101e membre refusé quand deux arrivent ensemble, deux officiers pour la dernière place. Jeu :
+`tests/test_admin_raids.cpp` (« Joueurs par clan (1 à 100) » mesuré dans la place de ses libellés, à 1280 × 720 et
+1920 × 1080, en français et en anglais).
+
+### Versions
+
+Rien dans la simulation ni dans les règles d'une partie : `kSimulationVersion`, `TITAN_REVISION` (le §42 la porte à 17),
+`kRankingGeneration` ne bougent pas pour cela. **Le serveur se déploie avec sa migration 0250** (avant ou avec le jeu : un
+jeu d'avant lit `clan_capacity` effectif comme avant).
 
 ---
 

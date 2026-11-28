@@ -88,22 +88,6 @@ std::shared_ptr<const BossStory> victory() {
 
 std::unique_ptr<Scene> makeVictory(GameServices& g, bool overRaid) { return makeFilm(g, victory(), false, {}, -1.0f, overRaid); }
 
-// ===================================================================== 2.81: « Après Asterion »
-
-std::shared_ptr<const BossStory> aftermath() {
-    static std::shared_ptr<const BossStory> cached;
-    static bool tried = false;
-    if (!tried) {
-        tried = true;
-        std::string err;
-        if (auto f = story::loadAsterionAftermath(&err)) cached = std::make_shared<const BossStory>(std::move(*f));
-        else Log::warn("Film « Après Asterion » : {}", err);
-    }
-    return cached;
-}
-
-bool aftermathUnlocked(const Progression& p) { return p.asterionAftermath; }
-
 namespace {
 std::shared_ptr<const BossStory> loadTeaser(const char* file) {
     std::string err;
@@ -133,10 +117,52 @@ std::shared_ptr<const BossStory> tour() {
     return cached;
 }
 
-std::unique_ptr<Scene> makeTeaser(GameServices& g, Teaser which, float atSeconds) {
+std::unique_ptr<Scene> makeTeaser(GameServices& g, Teaser which, float atSeconds, bool overRaid, std::function<void(bool)> onClose) {
     FilmPlay play;
     play.startAt = atSeconds;
+    play.keepBelow = overRaid;
+    play.onClose = std::move(onClose);
     return makeFilmPlay(g, which == Teaser::Tour ? tour() : balancier(), std::move(play));
+}
+
+// ===================================================================== §43: the viewing together after the fall
+
+std::shared_ptr<const BossStory> partyFilm() {
+    static std::shared_ptr<const BossStory> cached;
+    static bool tried = false;
+    if (!tried) {
+        tried = true;
+        if (const auto b = balancier(); b && !b->shots.empty()) {
+            // The Balancier as Collection › Films plays it, then its end card: the clans of the fall over its last scene
+            // (« noir »), written by the game when it plays (the server's names), never by the film's files.
+            BossStory s = *b;
+            StoryShot card = s.shots.back();
+            card.duration = 12.0f;
+            card.text = "Les clans présents à la chute d'Asterion.";
+            card.titles.clear();
+            StoryTitle t;
+            t.t = 0.6f;
+            t.to = 11.6f;
+            t.text = "ILS ÉTAIENT LÀ";
+            t.pos = {0.5f, 0.16f};
+            t.width = 0.62f;
+            t.size = 58.0f;
+            t.color = Color{255, 210, 122, 255};
+            card.titles.push_back(t);
+            StoryRoster r;
+            r.t = 1.6f;
+            r.to = 11.6f;
+            r.area = {0.08f, 0.32f, 0.84f, 0.56f};
+            r.size = 34.0f;
+            r.color = Color{255, 210, 122, 255};
+            r.own = Color{57, 240, 216, 255};
+            r.generic = "les clans de la galaxie";
+            card.roster = r;
+            s.shots.push_back(std::move(card));
+            cached = std::make_shared<const BossStory>(std::move(s));
+        }
+    }
+    return cached;
 }
 
 namespace {
@@ -158,7 +184,7 @@ std::set<std::string> g_fetching;
 GameServices* g_owner = nullptr;  // the services the parties were noted with (tests make several)
 
 double filmLength() {
-    const auto f = aftermath();
+    const auto f = partyFilm();
     return f ? static_cast<double>(story::duration(*f)) : 0.0;
 }
 
@@ -209,8 +235,8 @@ void noteEvent(GameServices& g, const Json& answer, const std::string& eventId, 
     if (!answer.is_object() || eventId.empty()) return;
     const auto party = aftermath::partyFromJson(answer.value("aftermath", Json()), eventId);
     if (!party) return;
-    if (party->unlocked && !g.progression.asterionAftermath) {
-        g.progression.asterionAftermath = true;
+    if (party->unlocked && !g.progression.asterionFallUnlocked) {
+        g.progression.asterionFallUnlocked = true;
         g.progression.save();
     }
     Known& k = g_parties[eventId];
@@ -221,15 +247,17 @@ void noteEvent(GameServices& g, const Json& answer, const std::string& eventId, 
     }
 }
 
+bool fallUnlocked(const Progression& p) { return p.asterionFallUnlocked; }
+
 void noteOverview(GameServices& g, const Json& answer) {
-    if (g.progression.asterionAftermath || !answer.is_object()) return;
+    if (g.progression.asterionFallUnlocked || !answer.is_object()) return;
     for (const char* list : {"world", "clan_events", "history"}) {
         auto it = answer.find(list);
         if (it == answer.end() || !it->is_array()) continue;
         for (const auto& e : *it) {
             const Json res = e.is_object() ? e.value("result", Json()) : Json();
             if (res.is_object() && jstr(res, "outcome") == "vaincu") {  // the world outcome « Asterion est tombé », official
-                g.progression.asterionAftermath = true;
+                g.progression.asterionFallUnlocked = true;
                 g.progression.save();
                 return;
             }
@@ -237,7 +265,7 @@ void noteOverview(GameServices& g, const Json& answer) {
     }
 }
 
-std::unique_ptr<Scene> makeAftermath(GameServices& g, const std::string& eventId, bool together, bool overRaid) {
+std::unique_ptr<Scene> makeParty(GameServices& g, const std::string& eventId, bool together, bool overRaid, std::function<void(bool)> onClose) {
     if (g_owner != &g) {
         g_parties.clear();
         g_owner = &g;
@@ -245,16 +273,12 @@ std::unique_ptr<Scene> makeAftermath(GameServices& g, const std::string& eventId
     auto it = g_parties.find(eventId);
     Known* k = it == g_parties.end() ? nullptr : &it->second;
     if (k && together) k->played = true;
-    return makeFilmPlay(g, aftermath(), playFor(k, together, overRaid));
+    FilmPlay play = playFor(k, together, overRaid);
+    play.onClose = std::move(onClose);
+    return makeFilmPlay(g, partyFilm(), std::move(play));
 }
 
-std::unique_ptr<Scene> makeAftermathPreview(GameServices& g, bool overRaid) {
-    FilmPlay play;
-    play.keepBelow = overRaid;
-    return makeFilmPlay(g, aftermath(), std::move(play));
-}
-
-void playFall(GameServices& g, const std::string& eventId, bool overRaid) {
+void playFall(GameServices& g, const std::string& eventId, bool overRaid, std::function<void()> then) {
     if (g_owner != &g) {
         g_parties.clear();
         g_owner = &g;
@@ -266,43 +290,39 @@ void playFall(GameServices& g, const std::string& eventId, bool overRaid) {
     FilmPlay play;
     play.keepBelow = overRaid;
     GameServices* gp = &g;
-    play.onClose = [gp, eventId, overRaid](bool) {
+    play.onClose = [gp, eventId, overRaid, then](bool) {
         if (g_owner != gp) return;
-        // right after the victory film (ended or left): « Après Asterion », together when its time is known
-        std::unique_ptr<Scene> next = eventId.empty() ? makeAftermathPreview(*gp, overRaid) : makeAftermath(*gp, eventId, true, overRaid);
+        // right after the victory film (ended or left): the Balancier, together when its time is known; then `then`.
+        std::unique_ptr<Scene> next = makeParty(*gp, eventId, !eventId.empty(), overRaid, [then](bool) {
+            if (then) then();
+        });
         if (next) gp->app.pushScene(std::move(next));
+        else if (then) then();
     };
     if (auto s = makeFilmPlay(g, victory(), std::move(play))) g.app.pushScene(std::move(s));
+    else if (then) then();
+}
+
+void playDefeat(GameServices& g, bool overRaid, std::function<void()> then) {
+    if (auto s = makeTeaser(g, Teaser::Tour, -1.0f, overRaid, [then](bool) {
+            if (then) then();
+        }))
+        g.app.pushScene(std::move(s));
+    else if (then) then();
 }
 
 void watch(GameServices& g, const std::string& eventId) {
-    if (!aftermath()) return;
+    if (!partyFilm()) return;
     if (g_owner != &g) {
         g_parties.clear();
         g_owner = &g;
     }
     auto play = [&g, eventId] {
         if (g_owner != &g) return;
-        if (auto s = makeAftermath(g, eventId, true)) g.app.pushScene(std::move(s));
+        if (auto s = makeParty(g, eventId, true)) g.app.pushScene(std::move(s));
     };
     if (eventId.empty() || g_parties.count(eventId)) play();
     else fetchEvent(g, eventId, play);  // from a notification: the event first (its clans, its time); offline: the generic text
-}
-
-namespace {
-constexpr const char* kAftermathLabel = "Après Asterion";
-}
-
-float aftermathButtonWidth(UIContext& ui) { return ui.text().measure(kAftermathLabel, FontFace::Bold, ui.s(17)).x + ui.s(40); }
-
-bool aftermathButton(GameServices& g, const std::string& id, const Rect& r, const std::string& eventId) {
-    if (!aftermath() || r.w <= 0.0f || r.h <= 0.0f) return false;
-    UIContext::ButtonStyle st;
-    st.small = true;
-    st.fontSize = 17.0f;
-    if (!g.ui.button(id, r, kAftermathLabel, st)) return false;
-    watch(g, eventId);
-    return true;
 }
 
 void updateParty(GameServices& g, float) {
@@ -311,7 +331,7 @@ void updateParty(GameServices& g, float) {
         g_owner = &g;
     }
     for (const std::string& id : g.online.takeFilmNotices()) fetchEvent(g, id);
-    if (g_parties.empty() || !aftermath()) return;
+    if (g_parties.empty() || !partyFilm()) return;
     if (g.app.headless() && !autoplayHeadless) return;  // automated screenshots keep their screens
     Scene* top = g.app.topScene();
     if (!top) return;
@@ -319,7 +339,7 @@ void updateParty(GameServices& g, float) {
     for (auto& [id, k] : g_parties) {
         if (k.played || !k.skewKnown || k.party.filmAtMs <= 0) continue;
         const double at = aftermath::positionAt(serverNow(k), k.party.filmAtMs);
-        if (at >= len) {  // over: watched again from the sheet of the event
+        if (at >= len) {  // over: watched again from Collection › Films
             k.played = true;
             continue;
         }
@@ -330,7 +350,7 @@ void updateParty(GameServices& g, float) {
             if (!k.announced) {
                 k.announced = true;
                 g.online.notify(OnlineService::Notification::Kind::Info, "Asterion est tombé — regarder le film avec votre clan",
-                                "« Après Asterion » : NOTIFICATIONS, ou la fiche de l'événement.");
+                                "« Le Balancier » : NOTIFICATIONS, avec les clans de la chute.");
             }
             continue;
         }
@@ -339,12 +359,12 @@ void updateParty(GameServices& g, float) {
             if (!k.announced) {
                 k.announced = true;
                 g.online.notify(OnlineService::Notification::Kind::Info, "Asterion est tombé — regarder le film avec votre clan",
-                                "« Après Asterion » commence bientôt, avec les clans de la chute.");
+                                "« Le Balancier » commence bientôt, avec les clans de la chute.");
             }
             continue;
         }
         k.played = true;
-        if (auto s = makeFilmPlay(g, aftermath(), playFor(&k, true, false))) g.app.pushScene(std::move(s));
+        if (auto s = makeFilmPlay(g, partyFilm(), playFor(&k, true, false))) g.app.pushScene(std::move(s));
         return;  // one at a time
     }
 }
@@ -358,6 +378,29 @@ void resetParties() {
 const aftermath::Party* partyOf(const std::string& eventId) {
     auto it = g_parties.find(eventId);
     return it == g_parties.end() ? nullptr : &it->second.party;
+}
+
+// ===================================================================== §43: the film at the arena's entry
+
+bool arenaIntroDue(GameServices& g, const std::string& eventId) {
+    if (eventId.empty() || !film()) return false;
+    if (g.app.headless() && !autoplayHeadless) return false;  // automated runs keep their screens
+    const auto& seen = g.progression.asterionIntroEvents;
+    return std::find(seen.begin(), seen.end(), eventId) == seen.end();
+}
+
+void arenaIntroSeen(GameServices& g, const std::string& eventId) {
+    auto& seen = g.progression.asterionIntroEvents;
+    if (eventId.empty() || std::find(seen.begin(), seen.end(), eventId) != seen.end()) return;
+    seen.push_back(eventId);
+    while (seen.size() > Progression::kIntroEventsKept) seen.erase(seen.begin());
+    g.progression.save();
+}
+
+std::unique_ptr<Scene> makeArenaIntro(GameServices& g, std::function<void(bool)> onClose) {
+    FilmPlay play;
+    play.onClose = std::move(onClose);
+    return makeFilmPlay(g, film(), std::move(play));  // a replay's controls: « Passer », « Quitter » at once
 }
 
 namespace {

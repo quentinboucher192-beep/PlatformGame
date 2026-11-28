@@ -738,7 +738,7 @@ TEST_CASE("raid GOAT (2.79): the thoughts' bubbles — measured, never over one 
     app.shutdown();
 }
 
-TEST_CASE("raid GOAT (2.79): « Simuler un raid complet » without any invincibility — 7 groups of 7 simulated players (Expert) to the Cœur's fall, from the lairs") {
+TEST_CASE("raid GOAT (2.79): « Simuler un raid complet » without any invincibility — 7 groups of 7 simulated players (Expert) to the Cœur's fall, from the lairs; §42: the groups that finish first spectate") {
     Svc s;
     raid::SimSetup setup;
     setup.players = 56;  // §41: seven groups of 8 (a free place and 7 simulated players each)
@@ -754,10 +754,26 @@ TEST_CASE("raid GOAT (2.79): « Simuler un raid complet » without any invincibi
     const uint32_t limit = 3600u * kSimHz;
     uint32_t opened = 0;
     const auto t0 = std::chrono::steady_clock::now();
+    // §42: a group whose Gigaboss falls before the seven spectates 5 s later: its instance no longer steps.
+    std::vector<uint32_t> frozenAt(sim.groups().size(), 0);
+    int spectated = 0;
+    bool stepped = false;
     while (!sim.heartFallen() && sim.tick() < limit) {
         sim.step(InputFrame{});
         if (sim.heartOpen() && opened == 0) opened = sim.tick();
+        for (size_t i = 0; i < sim.groups().size() && i < frozenAt.size(); ++i) {
+            const auto& g = *sim.groups()[i];
+            const uint32_t t = g.session->run().tick() + 1;
+            if (!g.spectating) frozenAt[i] = 0;
+            else if (frozenAt[i] == 0) {
+                frozenAt[i] = t;
+                ++spectated;
+            } else if (t != frozenAt[i])
+                stepped = true;
+        }
     }
+    std::printf("  §42 : %d groupe(s) spectateur(s) avant le Cœur, leur instance figée\n", spectated);
+    CHECK(!stepped);
     const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
     std::printf("  raid complet sans invincibilité : %s en %.0f s de jeu · %d Gigaboss · %zu groupes (renforts compris) · %d morts · %d sauvetages · %.0f ms\n",
                 sim.heartFallen() ? "Cœur tombé" : "PAS FINI", sim.tick() / static_cast<double>(kSimHz), sim.gigabossesDown(), sim.groups().size(), sim.botDeaths(),

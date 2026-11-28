@@ -3,7 +3,8 @@
 // * §41 (titan 16): ALWAYS seven groups, group k in branch k, never two in a branch; the raid's 14 to 56 players spread
 //   over them (2 to 8 each, as even as possible).
 // * A group whose branch's Gigaboss fell STAYS in its branch, « en attente »; it never goes to help a group that
-//   is only slow or weakened. It goes to another branch ONLY to replace a group wiped there (it takes the zone back
+//   is only slow or weakened. §42: 5 s after that fall its players SPECTATE (its instance no longer steps) until the
+//   seventh falls, a call for help (a group wiped: they replace it) or the raid's defeat. It goes to another branch ONLY to replace a group wiped there (it takes the zone back
 //   where that group fell, the branch's validated state kept). Nobody waiting: the zone waits.
 // * A pair of objectives (each branch's zone 4, the Torse's plates) is done by ONE group split in two, both halves
 //   within 3 s (raid::RaidRun); the simulated players split for it.
@@ -36,6 +37,7 @@
 #include "game/raid/RaidRun.h"
 #include "game/raid/RaidSimulation.h"
 #include "game/raid/RaidTest.h"
+#include "game/raid/RaidTestRelay.h"
 #include "tests/TestFramework.h"
 
 using namespace cosmic;
@@ -460,10 +462,11 @@ TEST_CASE("raid simulation (§41): a group whose Gigaboss fell waits in its bran
         if (t % kSimHz == 0) CHECK(oneGroupPerBranch(sim));
     }
     CHECK(sim.group(0).waiting);
+    CHECK(sim.group(0).spectating);  // §42: its players watch the others (its instance no longer steps)
     CHECK(sim.group(0).branch == crane);
     for (int k = 0; k < 7; ++k) CHECK(sim.group(k).moves == 0);
     bool told = false;
-    for (const auto& e : sim.feed()) told = told || e.text.find("EN ATTENTE · Groupe 1 reste dans la branche") == 0;
+    for (const auto& e : sim.feed()) told = told || e.text.find("SPECTATEURS · Groupe 1 a fini la branche") == 0;
     CHECK(told);
     // The Bras droit's group out of its armory, in its first zone, then wiped.
     int t = 0;
@@ -485,6 +488,7 @@ TEST_CASE("raid simulation (§41): a group whose Gigaboss fell waits in its bran
     const raid::RaidSimulation::Group& g = sim.group(0);
     CHECK(g.branch == brasDroit);
     CHECK(!g.waiting);
+    CHECK(!g.spectating);  // §42: the call for help ends its spectator mode
     CHECK(g.relieves == 3);
     CHECK(g.moves == 1);
     CHECK(g.session->run().zone() == wipedZone);
@@ -496,7 +500,7 @@ TEST_CASE("raid simulation (§41): a group whose Gigaboss fell waits in its bran
     for (int k = 1; k < 7; ++k)
         if (k != 2) CHECK(sim.group(k).moves == 0);
     told = false;
-    for (const auto& e : sim.feed()) told = told || e.text.find("REMPLACEMENT · Groupe 1 quitte sa branche pour remplacer Groupe 3") == 0;
+    for (const auto& e : sim.feed()) told = told || e.text.find("APPEL À L'AIDE · Groupe 3, éliminé dans") == 0;
     CHECK(told);
 }
 
@@ -606,4 +610,145 @@ TEST_CASE("raid simulation (§41): the seven fallen, every group alive goes to t
     const Enemy* b = third.lairGigaboss().boss(third.world());
     CHECK(b != nullptr);
     if (b) CHECK(b->phaseIndex() + 1 >= 2);
+}
+
+namespace {
+
+/// The gigaboss of group `g`'s lair (engaged first): wounded beyond its health until its branch's fall is validated.
+bool felled(raid::RaidSimulation& sim, int g, int branch, uint32_t limit) {
+    for (uint32_t t = 0; t < limit && !sim.gigabossDown(branch); ++t) {
+        raid::RaidRun& r = sim.group(g).session->run();
+        if (t % kSimHz == 0 && r.lairGigaboss().engaged())
+            if (const Enemy* b = r.lairGigaboss().boss(r.world()))
+                if (Enemy* e = r.world().findEnemy(b->uid()); e && e->alive()) e->wound(r.world(), e->maxHp() * 2.0f);
+        sim.step(InputFrame{});
+    }
+    return sim.gigabossDown(branch);
+}
+
+}  // namespace
+
+TEST_CASE("raid simulation (§42): a group that finishes first spectates (its instance stops, the administrator's place kept), answers a call for help, then goes to the Cœur with the seven; the raid ends") {
+    // The measure of docs/RAIDS.md §42: five Gigaboss given as fallen (their groups finish at once), the Bras droit and the
+    // Jambe droite still standing, the simulated players invincible; group 3 wiped by the test; each step printed.
+    Svc s;
+    raid::SimSetup setup;
+    setup.players = 21;  // seven groups of 3
+    setup.lairs = true;  // each branch at its lair
+    setup.invincible = false;
+    setup.botsInvincible = true;
+    setup.given = {"crane", "bras_gauche", "torse", "abdomen", "jambe_gauche"};
+    raid::RaidSimulation sim(s.ws(), setup);
+    CHECK(sim.begin());
+    CHECK(sim.seated());  // the administrator in group 1 (the Crâne): it finished, given
+    const int brasDroit = branchOf(sim, "bras_droit"), jambeDroite = branchOf(sim, "jambe_droite");
+    auto at = [&](const char* what) { std::printf("  %7s  %s\n", clock(sim.tick()).c_str(), what); };
+    // 2 s: finished, not yet spectators (they see the fall); 6 s: spectators, their instances no longer step.
+    for (int t = 0; t < 2 * kSimHz; ++t) sim.step(InputFrame{});
+    CHECK(sim.group(0).waiting);
+    CHECK(!sim.group(0).spectating);
+    for (int t = 0; t < 4 * kSimHz; ++t) sim.step(InputFrame{});
+    for (int k : {0, 1, 3, 4, 5}) {
+        CHECK(sim.group(k).waiting);
+        CHECK(sim.group(k).spectating);
+    }
+    CHECK(!sim.group(2).spectating);
+    CHECK(!sim.group(6).spectating);
+    CHECK((sim.playing() == std::vector<int>{2, 6}));
+    // The administrator spectates with their group: their place kept there, no seat played.
+    CHECK(!sim.seated());
+    CHECK(sim.home() == 0);
+    CHECK(sim.place() == 0);
+    CHECK(!sim.join(0));  // nothing to play in a spectating group
+    at("groupes 1, 2, 4, 5 et 6 spectateurs (leur Gigaboss tombé) ; l'administrateur garde sa place dans le groupe 1");
+    const uint32_t frozen = sim.group(1).session->run().tick();
+    for (int t = 0; t < kSimHz; ++t) sim.step(InputFrame{});
+    CHECK(sim.group(1).session->run().tick() == frozen);  // nothing more is played there
+    // They watch another group (the screen's choice): the place stays kept.
+    sim.watch(2);
+    CHECK(sim.viewed() == 2);
+    CHECK(sim.home() == 0);
+    // Group 3 (the Bras droit) wiped: its call for help, answered by the finished group that waited the longest (group 1:
+    // all five finished at the same step, the lowest number), whole, where it fell; the administrator plays again with it.
+    wipeGroup(sim, 2);
+    for (int k = 0; k < 2 * kSimHz && !sim.group(2).wiped; ++k) sim.step(InputFrame{});
+    CHECK(sim.group(2).wiped);
+    at("groupe 3 éliminé dans l'antre de Pyroclast : appel à l'aide");
+    for (int k = 0; k < kSimHz; ++k) sim.step(InputFrame{});
+    const raid::RaidSimulation::Group& g1 = sim.group(0);
+    CHECK(g1.branch == brasDroit);
+    CHECK(!g1.waiting);
+    CHECK(!g1.spectating);
+    CHECK(g1.relieves == 3);
+    CHECK(sim.seated());
+    CHECK(sim.viewed() == 0);
+    CHECK(sim.home() == -1);
+    for (int k : {1, 3, 4, 5}) CHECK(sim.group(k).spectating);  // the others still watch
+    CHECK(oneGroupPerBranch(sim));
+    bool told = false;
+    for (const auto& e : sim.feed()) told = told || e.text.find("APPEL À L'AIDE · Groupe 3, éliminé dans") == 0;
+    CHECK(told);
+    at("groupe 1 répond : il quitte le mode spectateur et reprend l'antre de Pyroclast (l'administrateur avec lui)");
+    // The two last Gigaboss fall (the test wounds them): the seventh opens the Cœur, every group still in play goes there,
+    // the spectators too, each in its own instance.
+    CHECK(felled(sim, 0, brasDroit, 300u * kSimHz));
+    at("Pyroclast tombe (groupe 1) : 6 / 7");
+    CHECK(sim.gigabossesDown() == 6);
+    CHECK(felled(sim, 6, jambeDroite, 300u * kSimHz));
+    at("Titanus tombe (groupe 7) : 7 / 7, le Cœur s'ouvre");
+    CHECK(sim.heartOpen());
+    for (int k = 0; k < 7; ++k) {
+        if (k == 2) continue;  // wiped
+        CHECK(sim.group(k).branch == sim.heartIndex());
+        CHECK(!sim.group(k).spectating);
+    }
+    CHECK(sim.seated());
+    CHECK(sim.viewed() == 0);
+    // The raid ends: the Cœur wounded by the test in group 1's instance, its shared health gone: the victory.
+    for (uint32_t t = 0; t < 240u * kSimHz && sim.outcome() == raid::RaidSimulation::Outcome::Running; ++t) {
+        raid::RaidRun& r = sim.group(0).session->run();
+        if (t % kSimHz == 0 && r.heartRoutine() && r.lairGigaboss().engaged())
+            if (const Enemy* b = r.lairGigaboss().boss(r.world()))
+                if (Enemy* e = r.world().findEnemy(b->uid()); e && e->alive()) e->wound(r.world(), e->maxHp() * 0.3f);
+        sim.step(InputFrame{});
+    }
+    at(sim.heartFallen() ? "le Cœur tombe : victoire, le raid est fini" : "le Cœur debout");
+    CHECK(sim.outcome() == raid::RaidSimulation::Outcome::Victory);
+    for (const auto& e : sim.feed()) std::printf("    %7s  %s\n", clock(e.tick).c_str(), e.text.c_str());
+}
+
+TEST_CASE("raid simulation (§42): spectators until the defeat — the time over while a finished group watches") {
+    Svc s;
+    raid::SimSetup setup;
+    setup.players = 14;
+    setup.minutes = 1;
+    setup.given = {"crane"};
+    raid::RaidSimulation sim(s.ws(), setup);
+    CHECK(sim.begin());
+    sim.watch(1);
+    for (int t = 0; t < 61 * kSimHz; ++t) sim.step(InputFrame{});
+    CHECK(sim.group(0).spectating);
+    CHECK(sim.outcome() == raid::RaidSimulation::Outcome::DefeatTime);
+}
+
+TEST_CASE("raid simulation (§42): a relayed test keeps the administrator's place in their spectating group (the relay still places them there); joining another group leaves it") {
+    Svc s;
+    raid::SimSetup setup;
+    setup.players = 14;
+    setup.given = {"crane"};
+    raid::RaidSimulation sim(s.ws(), setup);
+    CHECK(sim.begin());
+    coopnet::TestSeats seats;
+    seats[0] = {0, 0, 0};  // the relay: the administrator on group 1's free place, all along
+    const std::vector<InputFrame> frames(coopnet::kMaxPlayers, InputFrame{});
+    for (int t = 0; t < 7 * kSimHz; ++t) raid::stepRelayed(sim, frames, seats);
+    CHECK(sim.group(0).spectating);
+    CHECK(!sim.seated());
+    CHECK(sim.home() == 0);  // never joined again (« refused for a spectating group »), never lost
+    CHECK(sim.place() == 0);
+    seats[0] = {2, 0, 0};  // the administrator joins group 3 (its free place)
+    raid::stepRelayed(sim, frames, seats);
+    CHECK(sim.seated());
+    CHECK(sim.viewed() == 2);
+    CHECK(sim.home() == -1);
 }

@@ -557,22 +557,19 @@ TEST_CASE("2.77.2 layout: the banners measured, inside their panel, under the HU
                             CHECK(whole);
                         }
                         // The notifications under the banner: never over it nor over the HUD, inside the screen;
-                        // in a usual zone, room for the menu's button and a notification at least.
+                        // in a usual zone, room for a notification at least (§42: no menu button any more).
                         std::vector<Rect> keep = taken;
                         keep.push_back(raidhud::area(ui, l, RaidHudElement::Danger, areas));
                         const Rect na = downed::below(raidhud::area(ui, l, RaidHudElement::Notices, areas), p, ui.s(10), keep);
                         CHECK(!na.intersects(p));
                         CHECK(na.h <= 0.0f || screen.containsRect(na));
                         for (const Rect& t : keep) CHECK(!na.intersects(t));
-                        const raidmenu::NoticeLayout nl = raidmenu::layoutNotices(ui, na, 1.0f, notices, raidmenu::buttonText("Tab"), true);
+                        const raidmenu::NoticeLayout nl = raidmenu::layoutNotices(ui, na, 1.0f, notices);
                         for (const raidmenu::NoticeBox& nb : nl.boxes) {
                             CHECK(na.containsRect(nb.rect));
                             CHECK(!nb.rect.intersects(p));
                         }
-                        if (!heartZone) {
-                            CHECK(nl.button.w > 0.0f);
-                            CHECK(!nl.boxes.empty());
-                        }
+                        if (!heartZone) CHECK(!nl.boxes.empty());
                     }
                 }
                 // Cooperation: under the team panel and the HUD's blocks drawn this frame.

@@ -1332,8 +1332,8 @@ export async function adminCatchup(ctx: Ctx): Promise<Response> {
     const r = await db
         .prepare(
             `INSERT INTO raid_events (id, kind, raid, format, clan_id, starts_at, lock_minutes, lock_at, ends_at, registration_open, capacity, clan_capacity,
-               difficulty, rewards_text, published_at, created_by, created_at, updated_at, catchup_of, late_minutes)
-             SELECT ?1, 'world', o.raid, o.format, NULL, ?2, 0, ?3, ?3, 1, 0, o.clan_capacity, o.difficulty, ?4, ?2, ?5, ?2, ?2, o.id, NULL
+               difficulty, rewards_text, published_at, created_by, created_at, updated_at, catchup_of, late_minutes, clan_slots)
+             SELECT ?1, 'world', o.raid, o.format, NULL, ?2, 0, ?3, ?3, 1, 0, o.clan_capacity, o.difficulty, ?4, ?2, ?5, ?2, ?2, o.id, NULL, o.clan_slots
              FROM raid_events o WHERE o.id = ?6
                AND NOT EXISTS (SELECT 1 FROM raid_events x WHERE x.catchup_of = ?6 AND x.cancelled_at IS NULL AND x.ends_at > ?2)`,
         )

@@ -29,7 +29,7 @@ import { requireEntry } from "./raidWorld";
 import { HEART_OBJECTIVE, gigabossDownIn, heartBodyState, heartOpenIn, heartView } from "./raidHeart";
 import { RULES, rateLimit } from "./ratelimit";
 import { Validator } from "./validate";
-import { spectatorAnswer, spectatorOf, zoneFinished, zonesToRetake } from "./raidWipe";
+import { branchFinished, spectatorAnswer, spectatorOf, zoneFinished, zonesToRetake } from "./raidWipe";
 
 export interface CatalogZone {
     id: number;
@@ -552,7 +552,7 @@ export async function groupPlace(db: D1Database, e: { id: string }, clanId: stri
 }
 
 /** The answer of a join: the instance, its branch and the relay's level (made once). */
-export async function enter(ctx: Ctx, e: EventRow, inst: InstanceRow, me: string, spectator = false) {
+export async function enter(ctx: Ctx, e: EventRow, inst: InstanceRow, me: string, spectator = false, finished = false) {
     const c = catalogById(inst.branch);
     if (!c) throw Errors.notFound("INSTANCE_NOT_FOUND", "Ce groupe n'est plus en jeu.");
     await ask(ctx.env, inst.id, "/create", {
@@ -565,6 +565,8 @@ export async function enter(ctx: Ctx, e: EventRow, inst: InstanceRow, me: string
     return json(ctx, {
         // 2.75 (raidWipe.ts): a spectator (their group wiped) only watches: a socket that never takes a seat.
         spectator,
+        // §42 (titan 17): their group finished its branch before the seven: they watch the clan's other groups.
+        finished,
         instance: {
             start_zone: inst.start_zone ?? 0, // a group taking a wiped zone again starts there (0: the armory, then the start zone)
             wiped_zone: inst.wiped_zone ?? null,
@@ -621,6 +623,8 @@ export async function join(ctx: Ctx): Promise<Response> {
         if (inst.wiped_zone != null) throw Errors.conflict("INSTANCE_WIPED", "Ce groupe a été éliminé : sa zone attend un groupe qui la reprenne.");
     }
     const inst = await groupPlace(db, e, reg.clan_id, me, c, wanted);
+    // §42 (titan 17): a group whose branch is finished (its Gigaboss validated before the seven) watches: a spectator link.
+    if (branchFinished(inst, await doneOf(db, e.id))) return enter(ctx, e, inst, me, true, true);
     return enter(ctx, e, inst, me);
 }
 

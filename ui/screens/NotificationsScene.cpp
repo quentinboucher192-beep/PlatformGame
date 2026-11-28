@@ -341,9 +341,9 @@ private:
                 if (jstr(t, "test_id") == id) return "Répondre à l'invitation";
             return {};
         }
-        // 2.81: Asterion fell: « Après Asterion », watched with the clans of the fall.
+        // 2.81, §43: Asterion fell: « Le Balancier », watched with the clans of the fall (their names at its end).
         if (kind == "raid" && n.contains("data") && !jstr(n["data"], "event_id").empty() && jstr(n["data"], "event") == "heart_film" &&
-            asterionfilm::aftermath())
+            asterionfilm::partyFilm())
             return "Regarder le film";
         // Clan raids: the sheet of the event (a cancelled one has nothing more to show).
         if (kind == "raid" && n.contains("data") && !jstr(n["data"], "event_id").empty() && jstr(n["data"], "event") != "cancelled")
@@ -375,7 +375,7 @@ private:
                 g_.app.pushScene(makeRaidTestInvites(g_));
                 return;
             }
-            if (kind == "raid" && jstr(n["data"], "event") == "heart_film" && asterionfilm::aftermath()) {  // 2.81: the film, with the clans
+            if (kind == "raid" && jstr(n["data"], "event") == "heart_film" && asterionfilm::partyFilm()) {  // §43: the Balancier, with the clans
                 asterionfilm::watch(g_, jstr(n["data"], "event_id"));
                 return;
             }

@@ -199,10 +199,11 @@ void stepRelayed(RaidSimulation& sim, const std::vector<InputFrame>& frames, con
     const coopnet::TestSeat& a = seats[0];
     const int groups = static_cast<int>(sim.groups().size());
     const int want = a.placed() && a.group < groups ? a.group : -1;
-    const int now = sim.seated() ? sim.viewed() : -1;
+    // §42: a place kept in a spectating group (home()) is the same place: the administrator watches meanwhile.
+    const int now = sim.place();
     if (want != now) {
-        if (want < 0) sim.watch(sim.viewed());
-        else sim.join(want);  // refused for a wiped group: the administrator stays where they are
+        if (want < 0) sim.leavePlace();
+        else sim.join(want);  // refused for a wiped or spectating group: the administrator stays where they are
     }
     InputFrame admin = playedFrame(frameOf(0)) ? frameOf(0) : InputFrame{};
     admin.flags &= InputFrame::SkipCinematic;  // the relay's own flags never reach the simulation
