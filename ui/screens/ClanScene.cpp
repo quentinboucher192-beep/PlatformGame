@@ -627,7 +627,7 @@ private:
         Rect left{body.x, body.y, leftW, body.h};
         Rect right{left.right() + ui.s(18), body.y, body.right() - left.right() - ui.s(18), body.h};
         static const char* kAbout =
-            "Un clan réunit jusqu'à 50 joueurs autour d'un tag, d'une devise et d'un emblème. Ses membres discutent entre eux et "
+            "Un clan réunit jusqu'à 100 joueurs autour d'un tag, d'une devise et d'un emblème. Ses membres discutent entre eux et "
             "additionnent leurs meilleurs résultats vérifiés sur les niveaux EXTRÊME pour le classement des clans. Un seul clan par joueur.";
         const float w = left.w - ui.s(48);
         const float th = ui.text().measureWrapped(kAbout, FontFace::Body, ui.s(16), w).y;

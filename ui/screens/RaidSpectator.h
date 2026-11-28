@@ -2,8 +2,11 @@
 
 // 2.75: the spectator mode of a raid (docs/RAIDS.md §20). A group wiped (every player down at once) is
 // out of its zone for good: its players only watch — a free camera over the zone, or the view of a
-// player still playing in their branch (next / previous). Display only: nothing here reaches the
-// simulation (a spectator's socket never holds a seat, NetCoopLink::kWatcherSeat).
+// player still playing (next / previous). §42: a group that finished its branch before the seven watches
+// too, and both watch every group of their clan still playing, whatever its branch: player by player
+// (next / previous, across the groups) or group by group (the first player of the next / previous group).
+// Display only: nothing here reaches the simulation (a spectator's socket never holds a seat,
+// NetCoopLink::kWatcherSeat).
 
 #include <algorithm>
 #include <string>
@@ -15,9 +18,11 @@
 
 namespace cosmic::raidspec {
 
-/// A player still playing in the branch (GET /raids/instances/{id}/watch).
+/// A player still playing (GET /raids/instances/{id}/watch: §42, every group of the clan still playing, in the
+/// order of their groups and seats).
 struct Target {
     std::string instance, name, clan;
+    std::string part, branchName;  // §42: its group's branch (« bras_droit », « BRAS DROIT »)
     int seat = 0, group = 1, zone = 0, startZone = 0;
 };
 
@@ -74,6 +79,34 @@ struct Spectator {
         index = ((index + 1 + dir) % (n + 1) + (n + 1)) % (n + 1) - 1;
         free = index < 0;
         return index;
+    }
+
+    /// §42: the first player of the next (+1) or previous (−1) group among the targets (their groups in order; from
+    /// the free camera: the first, or the last, group); it wraps. -1 when there is none.
+    int groupStep(int dir) {
+        const int n = static_cast<int>(targets.size());
+        if (n == 0) {
+            index = -1;
+            free = true;
+            return -1;
+        }
+        std::vector<int> groups;
+        for (const Target& t : targets)
+            if (std::find(groups.begin(), groups.end(), t.group) == groups.end()) groups.push_back(t.group);
+        std::sort(groups.begin(), groups.end());
+        const int G = static_cast<int>(groups.size());
+        int gi = dir > 0 ? 0 : G - 1;
+        if (!free && index >= 0 && index < n) {
+            const int at = static_cast<int>(std::find(groups.begin(), groups.end(), targets[static_cast<size_t>(index)].group) - groups.begin());
+            gi = ((at + (dir > 0 ? 1 : -1)) % G + G) % G;
+        }
+        for (int k = 0; k < n; ++k)
+            if (targets[static_cast<size_t>(k)].group == groups[static_cast<size_t>(gi)]) {
+                index = k;
+                free = false;
+                return k;
+            }
+        return -1;
     }
 };
 

@@ -18,11 +18,12 @@
 //   relays give it to every heart instance at a step (their victory film), the fall is journaled, the
 //   registered players are told « Asterion est tombé » once, the rewards are granted (raidHeartRewards.ts,
 //   each once). The phase-5 outcome « Asterion est tombé » (raidWorld.ts) needs it with the seven gigaboss.
-// * 2.81: « Après Asterion », the film of what the fall changes in the world, watched together. At the validated
-//   fall (and only there), the server stamps once its start (`film_at`: the fall plus FILM_DELAY_MS, the victory
-//   film and a margin) and the clans present (`film_clans`: those with a player in a Heart instance at that
-//   moment); their members are told once (« heart_film »). Every game plays it at that server time; the event's
-//   sheet gives it (`aftermath`: its time, the clans' names, whether the viewer may watch it again).
+// * 2.81, §43: the film watched together after the fall — « Le Balancier », the teaser of raid 2, since « Après
+//   Asterion » was removed (one victory film only). At the validated fall (and only there), the server stamps once its
+//   start (`film_at`: the fall plus FILM_DELAY_MS, the victory film and a margin) and the clans present (`film_clans`:
+//   those with a player in a Heart instance at that moment, named on its end card); their members are told once
+//   (« heart_film »). Every game plays it at that server time; the event's sheet gives it (`aftermath`: its time, the
+//   clans' names, whether the viewer took part).
 
 import { ask } from "./coop";
 import { log, nowIso } from "./http";
@@ -32,7 +33,11 @@ import { scoreOf } from "./raidRewards";
 import { insertNotifications, journal, notifData } from "./raidWorld";
 
 export const HEART_UNITS = 10000;
-/** 2.81: « Après Asterion » starts this long after the validated fall (the victory film, ≈ 80 s, and a margin). */
+/**
+ * 2.81, §43: the viewing together (« Le Balancier ») starts this long after the validated fall: the victory film (« LA
+ * CHUTE D'ASTERION », 81 s: its seven shots, data/raids/asterion_victoire.json) and a margin of 9 s (the fall's step
+ * reaching every relay, a slow image). The game's own kDelayMs (game/raid/Aftermath.h) is the same.
+ */
 export const FILM_DELAY_MS = 90000;
 /** The heart's own objective (role « gigaboss »): its fall for the world. */
 export const HEART_OBJECTIVE = HEART?.objectives.find((o) => o.role === "gigaboss")?.id ?? "coeur_asterion";
@@ -225,7 +230,7 @@ export async function checkHeartFall(db: D1Database, e: EventLike, instanceId: s
 }
 
 /**
- * 2.81: « Après Asterion », stamped once at the validated fall (checkHeartFall only: never a game's claim): its start
+ * 2.81, §43: the viewing together (« Le Balancier »), stamped once at the validated fall (checkHeartFall only: never a game's claim): its start
  * from the fall's own time (the same however late this runs), the clans with a player in a Heart instance at that
  * moment, and their members told once (a « heart_film » notification with the start time; the games online read it
  * within a minute and play it together).

@@ -3803,6 +3803,30 @@
    ]
   },
   {
+   "fr": "Appel à l'aide : Groupe {0} éliminé dans {1} ({2}) · le premier groupe qui finit sa branche le remplace",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "APPEL À L'AIDE · {0}, éliminé dans ? ({1}) : {2}, qui a fini sa branche, quitte le mode spectateur et le remplace dans cette zone",
+   "where": [
+    "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
+   "fr": "APPEL À L'AIDE · {0}, éliminé dans {1} ({2}) : {3}, qui a fini sa branche, quitte le mode spectateur et le remplace dans cette zone",
+   "where": [
+    "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
+   "fr": "APPEL À L'AIDE — votre groupe repart",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Appelle des renforts",
    "where": [
     "ui/screens/BossStatsScene.cpp"
@@ -3885,16 +3909,9 @@
    ]
   },
   {
-   "fr": "APRÈS ASTERION",
+   "fr": "Après la chute d'Asterion, avec les clans de la chute (leurs noms à la fin) · Collection › Galerie › Films, pour tous : une avant-première du raid 2",
    "where": [
-    "data/raids/asterion_apres.json"
-   ]
-  },
-  {
-   "fr": "Après Asterion",
-   "where": [
-    "ui/screens/AsterionFilm.cpp",
-    "ui/screens/RaidRecapScene.cpp"
+    "ui/screens/FilmCatalog.cpp"
    ]
   },
   {
@@ -3907,12 +3924,6 @@
    "fr": "Après la Tour des tendons",
    "where": [
     "data/raids/asterion/bras_droit/zone_7.json"
-   ]
-  },
-  {
-   "fr": "Après le film de la victoire, en même temps pour les clans de la chute · fiche de l'événement, fiche récapitulative du raid, Collection › Galerie › Films",
-   "where": [
-    "ui/screens/FilmCatalog.cpp"
    ]
   },
   {
@@ -4648,7 +4659,7 @@
    ]
   },
   {
-   "fr": "Asterion est tombé — regarder le film avec votre clan : « Après Asterion » ({0})",
+   "fr": "Asterion est tombé — regarder le film avec votre clan : « Le Balancier » ({0})",
    "where": [
     "server/src/notifications.ts"
    ]
@@ -5718,12 +5729,6 @@
    ]
   },
   {
-   "fr": "Au cœur du système, l'étoile morte frémit : une étincelle de l'onde s'était posée sur elle.",
-   "where": [
-    "data/raids/asterion_apres.json"
-   ]
-  },
-  {
    "fr": "au départ : pas encore d'écart",
    "where": [
     "ui/screens/ReplayScene.cpp"
@@ -6004,6 +6009,12 @@
    "fr": "Aucun asset ne correspond.",
    "where": [
     "ui/screens/AdminAssets.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun autre groupe en jeu pour l'instant.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -7840,12 +7851,6 @@
    "fr": "Aux Confins, dans un nid de cendres tièdes, éclot le plus petit d'une couvée de dragonnets.",
    "where": [
     "data/stories/pyrrhax.json"
-   ]
-  },
-  {
-   "fr": "Aux Confins, le Phénix vit se lever une aube qu'il n'avait pas allumée. Cette nuit-là, pour la première fois, il dormit.",
-   "where": [
-    "data/raids/asterion_apres.json"
    ]
   },
   {
@@ -9881,6 +9886,12 @@
    ]
   },
   {
+   "fr": "branche finie : spectateurs dans quelques secondes",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "branche inconnue",
    "where": [
     "server/src/raidMap.ts"
@@ -9896,6 +9907,31 @@
    "fr": "branche ou instance attendue",
    "where": [
     "server/src/raidMap.ts"
+   ]
+  },
+  {
+   "fr": "branche terminée : ses joueurs regardent les autres groupes",
+   "where": [
+    "server/src/raidZones.ts"
+   ]
+  },
+  {
+   "fr": "BRANCHE TERMINÉE — mode spectateur",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "BRANCHE TERMINÉE — vous devenez spectateurs",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "BRANCHE TERMINÉE — vous regardez les autres groupes",
+   "where": [
+    "ui/screens/DownedView.cpp",
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -11169,13 +11205,19 @@
    ]
   },
   {
-   "fr": "Caméra libre (flèches, stick, molette) · plus personne ne joue dans la branche",
+   "fr": "Caméra libre (flèches, stick, molette) · aucun autre groupe en jeu pour l'instant",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
-   "fr": "Caméra libre (flèches, stick, molette) · {0} joueurs à suivre",
+   "fr": "Caméra libre (flèches, stick, molette) · {0} joueurs à suivre dans {1} groupe",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Caméra libre (flèches, stick, molette) · {0} joueurs à suivre dans {1} groupes",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -15712,18 +15754,6 @@
    ]
   },
   {
-   "fr": "Collection › Galerie › Films, pour tous : une avant-première du raid 2 (après la chute d'Asterion)",
-   "where": [
-    "ui/screens/FilmCatalog.cpp"
-   ]
-  },
-  {
-   "fr": "Collection › Galerie › Films, pour tous : une avant-première du raid 2 (si Asterion survit)",
-   "where": [
-    "ui/screens/FilmCatalog.cpp"
-   ]
-  },
-  {
    "fr": "Collection › Titres : les titres gagnés aux défis s'équipent et s'affichent dans leur couleur sur le profil et dans les classements.",
    "where": [
     "data/news/changelog.json"
@@ -16166,49 +16196,13 @@
    ]
   },
   {
-   "fr": "Commandes du raid · carte agrandie : aucune touche (Vue / Retour à la manette) · menu du raid : aucune touche (aucun bouton à la manette) · à changer dans Paramètres › Commandes",
+   "fr": "Commandes du raid · carte agrandie : aucune touche (Vue / Retour à la manette) · à changer dans Paramètres › Commandes",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
-   "fr": "Commandes du raid · carte agrandie : aucune touche (Vue / Retour à la manette) · menu du raid : aucune touche ({0} à la manette) · à changer dans Paramètres › Commandes",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
-   ]
-  },
-  {
-   "fr": "Commandes du raid · carte agrandie : aucune touche (Vue / Retour à la manette) · menu du raid : {0} (aucun bouton à la manette) · à changer dans Paramètres › Commandes",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
-   ]
-  },
-  {
-   "fr": "Commandes du raid · carte agrandie : aucune touche (Vue / Retour à la manette) · menu du raid : {0} ({1} à la manette) · à changer dans Paramètres › Commandes",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
-   ]
-  },
-  {
-   "fr": "Commandes du raid · carte agrandie : {0} (Vue / Retour à la manette) · menu du raid : aucune touche (aucun bouton à la manette) · à changer dans Paramètres › Commandes",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
-   ]
-  },
-  {
-   "fr": "Commandes du raid · carte agrandie : {0} (Vue / Retour à la manette) · menu du raid : aucune touche ({1} à la manette) · à changer dans Paramètres › Commandes",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
-   ]
-  },
-  {
-   "fr": "Commandes du raid · carte agrandie : {0} (Vue / Retour à la manette) · menu du raid : {1} (aucun bouton à la manette) · à changer dans Paramètres › Commandes",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
-   ]
-  },
-  {
-   "fr": "Commandes du raid · carte agrandie : {0} (Vue / Retour à la manette) · menu du raid : {1} ({2} à la manette) · à changer dans Paramètres › Commandes",
+   "fr": "Commandes du raid · carte agrandie : {0} (Vue / Retour à la manette) · à changer dans Paramètres › Commandes",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -17553,7 +17547,8 @@
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
     "ui/screens/MainMenuScene.cpp",
-    "ui/screens/OnlineComputer.cpp"
+    "ui/screens/OnlineComputer.cpp",
+    "ui/screens/RaidEndScene.cpp"
    ]
   },
   {
@@ -23929,7 +23924,8 @@
   {
    "fr": "DÉFAITE",
    "where": [
-    "ui/screens/BossTrainingScene.cpp"
+    "ui/screens/BossTrainingScene.cpp",
+    "ui/screens/RaidEndScene.cpp"
    ]
   },
   {
@@ -23953,6 +23949,12 @@
    ]
   },
   {
+   "fr": "DÉFAITE · Temps écoulé",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "DÉFAITE · Temps écoulé : {0} min, le Cœur d'Asterion debout : le raid est perdu",
    "where": [
     "game/raid/RaidSimulation.cpp"
@@ -23962,6 +23964,12 @@
    "fr": "DÉFAITE · Temps écoulé : {0} min, {1} / 7 Gigaboss tombés : le raid est perdu",
    "where": [
     "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
+   "fr": "DÉFAITE · Tous les groupes sont éliminés",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -25412,12 +25420,6 @@
    ]
   },
   {
-   "fr": "Elle se souviendra de ses héros",
-   "where": [
-    "data/raids/asterion_apres.json"
-   ]
-  },
-  {
    "fr": "Elle tire plusieurs salves de suite.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -25713,12 +25715,6 @@
    ]
   },
   {
-   "fr": "EN ATTENTE : il ne part que pour remplacer un groupe éliminé",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
-   ]
-  },
-  {
    "fr": "En attente d'envoi vers votre profil Cosmic Online.",
    "where": [
     "ui/screens/CollectionScene.cpp"
@@ -25779,12 +25775,6 @@
    "fr": "en attente · {0}",
    "where": [
     "ui/online/RaidTestGuests.cpp"
-   ]
-  },
-  {
-   "fr": "EN ATTENTE · {0} reste dans la branche {1} ({2} tombé) : il n'en part que pour remplacer un groupe éliminé",
-   "where": [
-    "game/raid/RaidSimulation.cpp"
    ]
   },
   {
@@ -29023,12 +29013,6 @@
    ]
   },
   {
-   "fr": "Fermer · {0}",
-   "where": [
-    "ui/online/RaidMenu.cpp"
-   ]
-  },
-  {
    "fr": "Fermez l'évent : un évent fermé ne crache plus. Sinon, écartez-vous de sa colonne quand elle s'illumine.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -29812,6 +29796,18 @@
    "fr": "FIN DU TEST",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "FIN DU TEST : DÉFAITE",
+   "where": [
+    "ui/screens/RaidEndScene.cpp"
+   ]
+  },
+  {
+   "fr": "FIN DU TEST : VICTOIRE",
+   "where": [
+    "ui/screens/RaidEndScene.cpp"
    ]
   },
   {
@@ -31426,7 +31422,19 @@
    ]
   },
   {
+   "fr": "Gigaboss tombés : {0} / 7 · Cœur : debout · {1} min de raid",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Gigaboss tombés : {0} / 7 · Cœur : fermé · Reliques : {1} / 7 · coût d'un pas du raid : {2},{3} ms",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Gigaboss tombés : {0} / 7 · Cœur : fermé · {1} min de raid",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -31439,6 +31447,12 @@
   },
   {
    "fr": "Gigaboss tombés : {0} / 7 · Cœur : tombé · Reliques : {1} / 7 · coût d'un pas du raid : {2},{3} ms",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Gigaboss tombés : {0} / 7 · Cœur : tombé · {1} min de raid",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -32561,12 +32575,6 @@
    ]
   },
   {
-   "fr": "Groupe : {0}",
-   "where": [
-    "ui/online/RaidMenu.cpp"
-   ]
-  },
-  {
    "fr": "Groupe créé.",
    "where": [
     "ui/screens/SocialScene.cpp"
@@ -32579,9 +32587,21 @@
    ]
   },
   {
+   "fr": "Groupe précédent",
+   "where": [
+    "ui/screens/DownedView.cpp"
+   ]
+  },
+  {
    "fr": "Groupe renommé.",
    "where": [
     "ui/screens/SocialScene.cpp"
+   ]
+  },
+  {
+   "fr": "Groupe suivant",
+   "where": [
+    "ui/screens/DownedView.cpp"
    ]
   },
   {
@@ -32832,7 +32852,7 @@
    ]
   },
   {
-   "fr": "GROUPE ÉLIMINÉ — mode spectateur : caméra libre, ou joueur suivant / précédent de la branche",
+   "fr": "GROUPE ÉLIMINÉ — mode spectateur : caméra libre, ou joueur et groupe suivant / précédent des groupes encore en jeu",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -32898,12 +32918,6 @@
    "fr": "Groupes éliminés",
    "where": [
     "game/online/RaidRecap.cpp"
-   ]
-  },
-  {
-   "fr": "Groupes, contributions et carte du titan",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -33231,12 +33245,6 @@
    "where": [
     "editors/level_editor/LevelEditorPanels.cpp",
     "engine/input/InputTypes.cpp"
-   ]
-  },
-  {
-   "fr": "Haut / Bas, stick ou molette : défiler · Gauche / Droite, Q / E ou LB / RB : sections · {0}, Échap ou B : fermer",
-   "where": [
-    "ui/online/RaidMenu.cpp"
    ]
   },
   {
@@ -34505,6 +34513,18 @@
    ]
   },
   {
+   "fr": "Il remplace le Groupe {0}, éliminé : {1}, zone {2}.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Il reprend le jeu : {0}.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Il reste des passages à chercher : 1 cœur aux trajectoires, 1 à l'exploration.",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -34648,7 +34668,7 @@
   {
    "fr": "ILS ÉTAIENT LÀ",
    "where": [
-    "data/raids/asterion_apres.json"
+    "ui/screens/AsterionFilm.cpp"
    ]
   },
   {
@@ -36775,7 +36795,7 @@
    ]
   },
   {
-   "fr": "Joueurs par clan (1 à 50)",
+   "fr": "Joueurs par clan (1 à 100)",
    "where": [
     "ui/screens/AdminRaids.cpp"
    ]
@@ -36910,12 +36930,6 @@
    ]
   },
   {
-   "fr": "Journal : {0}",
-   "where": [
-    "ui/online/RaidMenu.cpp"
-   ]
-  },
-  {
    "fr": "Journal de l'administration : chaque consultation de profil ou de replay normalement cachés y est notée, regroupée en une entrée par joueur tant qu'elles se suivent à moins d'une heure (« 3 consultations, la dernière le … », avec les verrous levés et les niveaux vus). Paramètres en ligne : l'explication de la confidentialité dit ce que voient les administrateurs.",
    "where": [
     "data/news/changelog.json"
@@ -37042,6 +37056,12 @@
    "fr": "jusqu'à ce qu'un coup les brise",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Jusqu'à la chute des sept Gigaboss (votre groupe va au Cœur), un appel à l'aide (un groupe éliminé : votre groupe le remplace) ou la fin du raid",
+   "where": [
+    "ui/screens/DownedView.cpp"
    ]
   },
   {
@@ -38532,12 +38552,6 @@
    ]
   },
   {
-   "fr": "LA GALAXIE EST LIBRE",
-   "where": [
-    "data/raids/asterion_apres.json"
-   ]
-  },
-  {
    "fr": "La galerie de la Collection utilise la même recherche des lieux.",
    "where": [
     "data/news/changelog.json"
@@ -39155,7 +39169,7 @@
    ]
   },
   {
-   "fr": "La première fois que le titan apparaît (CLANS › RAIDS, fiche d'un événement) · « Revoir la cinématique » sur la carte des raids",
+   "fr": "La première fois que le titan apparaît (CLANS › RAIDS, fiche d'un événement), puis à la première entrée dans l'arène de chaque événement · « Revoir la cinématique » sur la carte des raids",
    "where": [
     "ui/screens/FilmCatalog.cpp"
    ]
@@ -40545,9 +40559,27 @@
    ]
   },
   {
+   "fr": "Le Cœur d'Asterion est encore debout à la fin du raid : Asterion survit.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Le Cœur d'Asterion est encore debout à la fin du raid.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "le Cœur d'Asterion est encore scellé",
    "where": [
     "server/src/raidZones.ts"
+   ]
+  },
+  {
+   "fr": "LE CŒUR D'ASTERION EST OUVERT",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -41907,12 +41939,6 @@
    "fr": "Le nom de chaque pouvoir s'affiche au-dessus de ses tablettes et stations dans tous les niveaux, en solo et en coopération (avec son icône et son coût quand il y a la place), jamais sur le HUD.",
    "where": [
     "data/news/changelog.json"
-   ]
-  },
-  {
-   "fr": "Le nom des clans de la chute fut gravé dans la lumière de la nouvelle étoile.",
-   "where": [
-    "data/raids/asterion_apres.json"
    ]
   },
   {
@@ -43518,6 +43544,18 @@
    ]
   },
   {
+   "fr": "les clans de la galaxie",
+   "where": [
+    "ui/screens/AsterionFilm.cpp"
+   ]
+  },
+  {
+   "fr": "Les clans présents à la chute d'Asterion.",
+   "where": [
+    "ui/screens/AsterionFilm.cpp"
+   ]
+  },
+  {
    "fr": "Les colonnes avancent en marche.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -44326,12 +44364,6 @@
    ]
   },
   {
-   "fr": "Les peuples partis vers les étoiles osèrent enfin revenir. Les enfants levèrent les yeux vers une lumière nouvelle.",
-   "where": [
-    "data/raids/asterion_apres.json"
-   ]
-  },
-  {
    "fr": "Les pistons montent et descendent : sautez au sommet de leur course.",
    "where": [
     "data/raids/asterion/jambe_droite/zone_2.json"
@@ -44585,6 +44617,12 @@
    ]
   },
   {
+   "fr": "Les résultats comptent dès que le serveur les a validés : contributions, classements et récompenses dans « Résultats du raid ».",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Les sanctuaires",
    "where": [
     "data/music/tracks.json"
@@ -44624,6 +44662,18 @@
    "fr": "Les sept gigaboss sont tombés : le Cœur d'Asterion s'ouvre, tous les groupes peuvent le combattre",
    "where": [
     "server/src/raidHeart.ts"
+   ]
+  },
+  {
+   "fr": "Les sept Gigaboss sont tombés : votre groupe y va, dans sa propre instance.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Les sept Gigaboss sont tombés : {0} y va, dans sa propre instance.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -45958,12 +46008,6 @@
    ]
   },
   {
-   "fr": "Là où se dressait Asterion, il ne restait qu'un nuage d'or. Pour la première fois depuis des éons, le vide se taisait.",
-   "where": [
-    "data/raids/asterion_apres.json"
-   ]
-  },
-  {
    "fr": "lève son bouclier",
    "where": [
     "game/raid/RaidBots.cpp"
@@ -47264,7 +47308,6 @@
    "fr": "Menu",
    "where": [
     "engine/input/InputTypes.cpp",
-    "ui/online/RaidMenu.cpp",
     "ui/screens/OnlineAccountScene.cpp"
    ]
   },
@@ -47283,13 +47326,13 @@
   {
    "fr": "Menu du raid",
    "where": [
-    "engine/input/InputTypes.cpp"
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
-   "fr": "menu du raid",
+   "fr": "Menu du raid · groupes, contributions, carte du titan",
    "where": [
-    "ui/online/RaidMenu.cpp"
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -51102,6 +51145,7 @@
   {
    "fr": "Notifications",
    "where": [
+    "saves/RaidHudLayout.cpp",
     "ui/screens/MainMenuScene.cpp"
    ]
   },
@@ -51133,12 +51177,6 @@
    "fr": "Notifications des raids : sous le bouton « MENU DU RAID », entre les colonnes du HUD et loin du milieu de l'écran, chacune avec le rappel de la touche du menu (« Tableau : Tab », « Groupe : L3 ») ; leur place et leur taille se règlent dans Paramètres › HUD › « Raids » (« Notifications et menu du raid »).",
    "where": [
     "data/news/changelog.json"
-   ]
-  },
-  {
-   "fr": "Notifications et menu du raid",
-   "where": [
-    "saves/RaidHudLayout.cpp"
    ]
   },
   {
@@ -53878,7 +53916,7 @@
    ]
   },
   {
-   "fr": "Par un autre groupe (état validé par le serveur) : son tableau est dans le menu du raid.",
+   "fr": "Par un autre groupe (état validé par le serveur) : son tableau est dans la pause, menu du raid.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -53890,7 +53928,7 @@
    ]
   },
   {
-   "fr": "Par votre groupe : son tableau des contributions est dans le menu du raid.",
+   "fr": "Par votre groupe : son tableau des contributions est dans la pause, menu du raid.",
    "where": [
     "ui/screens/HudEditorScene.cpp",
     "ui/screens/RaidGameScene.cpp"
@@ -55863,6 +55901,54 @@
    ]
   },
   {
+   "fr": "Pause › Carte du titan",
+   "where": [
+    "ui/online/RaidMenu.cpp"
+   ]
+  },
+  {
+   "fr": "Pause › Contributions",
+   "where": [
+    "ui/online/RaidMenu.cpp"
+   ]
+  },
+  {
+   "fr": "Pause › Groupe",
+   "where": [
+    "ui/online/RaidMenu.cpp"
+   ]
+  },
+  {
+   "fr": "Pause › Journal",
+   "where": [
+    "ui/online/RaidMenu.cpp"
+   ]
+  },
+  {
+   "fr": "Pause › Tableau",
+   "where": [
+    "ui/online/RaidMenu.cpp"
+   ]
+  },
+  {
+   "fr": "Pause › Titan",
+   "where": [
+    "ui/online/RaidMenu.cpp"
+   ]
+  },
+  {
+   "fr": "Pause › Zones",
+   "where": [
+    "ui/online/RaidMenu.cpp"
+   ]
+  },
+  {
+   "fr": "Pause › À faire",
+   "where": [
+    "ui/online/RaidMenu.cpp"
+   ]
+  },
+  {
    "fr": "Pavé tactile",
    "where": [
     "engine/input/InputTypes.cpp"
@@ -57602,6 +57688,12 @@
    ]
   },
   {
+   "fr": "Plus aucun groupe en jeu pour reprendre les zones.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Plus d'avis",
    "where": [
     "ui/online/RaidReviewsPanel.cpp"
@@ -57740,12 +57832,6 @@
    "where": [
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/ChallengesScene.cpp"
-   ]
-  },
-  {
-   "fr": "Plus personne ne joue dans la branche pour l'instant.",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -60910,12 +60996,6 @@
    ]
   },
   {
-   "fr": "Q / E (LB / RB) : joueur précédent / suivant · Échap : rejoindre un groupe",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
-   ]
-  },
-  {
    "fr": "Q / E, LB / RB",
    "where": [
     "ui/online/ContribTable.h"
@@ -62472,7 +62552,7 @@
    ]
   },
   {
-   "fr": "Recherche d'un joueur de la branche à regarder…",
+   "fr": "Recherche d'un joueur d'un autre groupe à regarder…",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -63913,18 +63993,6 @@
    ]
   },
   {
-   "fr": "REMPLACEMENT · {0} quitte sa branche pour remplacer {1}, éliminé dans ? ({2}) : il reprend cette zone",
-   "where": [
-    "game/raid/RaidSimulation.cpp"
-   ]
-  },
-  {
-   "fr": "REMPLACEMENT · {0} quitte sa branche pour remplacer {1}, éliminé dans {2} ({3}) : il reprend cette zone",
-   "where": [
-    "game/raid/RaidSimulation.cpp"
-   ]
-  },
-  {
    "fr": "Remplacer",
    "where": [
     "ui/screens/PowerChoiceScene.cpp"
@@ -65192,10 +65260,22 @@
    ]
   },
   {
+   "fr": "Retour à l'accueil dans {0} s",
+   "where": [
+    "ui/screens/RaidEndScene.cpp"
+   ]
+  },
+  {
    "fr": "Retour à l'administration",
    "where": [
     "ui/screens/PauseScene.cpp",
     "ui/screens/TutorialScenes.cpp"
+   ]
+  },
+  {
+   "fr": "Retour à l'administration dans {0} s",
+   "where": [
+    "ui/screens/RaidEndScene.cpp"
    ]
   },
   {
@@ -67262,6 +67342,7 @@
    "fr": "Résultats du raid",
    "where": [
     "ui/online/RaidMenu.cpp",
+    "ui/screens/RaidEndScene.cpp",
     "ui/screens/RaidEventScene.cpp"
    ]
   },
@@ -67272,7 +67353,7 @@
    ]
   },
   {
-   "fr": "Résultats du raid : menu du raid, section Titan.",
+   "fr": "Résultats du raid : pause, menu du raid, section Titan.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -70823,12 +70904,6 @@
    ]
   },
   {
-   "fr": "Son corps était fait de mondes dévorés. Libérés, leurs éclats se rassemblèrent, et des mondes oubliés se rallumèrent.",
-   "where": [
-    "data/raids/asterion_apres.json"
-   ]
-  },
-  {
    "fr": "Son cœur de cristal vous attire !",
    "where": [
     "data/enemies/monolithe.json"
@@ -71530,6 +71605,18 @@
    "fr": "spectateur",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "SPECTATEURS (branche finie) : jusqu'à un appel à l'aide ou au Cœur",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "SPECTATEURS · {0} a fini la branche {1} ({2} tombé) : ses joueurs regardent les autres groupes jusqu'à la chute des sept, un appel à l'aide ou la fin du raid",
+   "where": [
+    "game/raid/RaidSimulation.cpp"
    ]
   },
   {
@@ -73221,12 +73308,6 @@
    ]
   },
   {
-   "fr": "Sylvanox, Pyralis, Glacior, Aethra et les Confins virent leur ciel s'éclaircir. Le festin promis n'aurait jamais lieu.",
-   "where": [
-    "data/raids/asterion_apres.json"
-   ]
-  },
-  {
    "fr": "Sylvanox, Pyralis, Glacior... Les relais chantent à nouveau. La galaxie n'est plus seule.",
    "where": [
     "data/levels/glacior_03.json"
@@ -73538,12 +73619,6 @@
    "where": [
     "ui/screens/StatisticsBoss.cpp",
     "ui/screens/StatisticsScene.h"
-   ]
-  },
-  {
-   "fr": "Tableau : {0}",
-   "where": [
-    "ui/online/RaidMenu.cpp"
    ]
   },
   {
@@ -75354,6 +75429,12 @@
    ]
   },
   {
+   "fr": "Test : rien n'est compté ni envoyé.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Test : rien n'est compté.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -75949,12 +76030,6 @@
    "fr": "Titan",
    "where": [
     "data/achievements/achievements.json",
-    "ui/online/RaidMenu.cpp"
-   ]
-  },
-  {
-   "fr": "Titan : {0}",
-   "where": [
     "ui/online/RaidMenu.cpp"
    ]
   },
@@ -76699,6 +76774,12 @@
    ]
   },
   {
+   "fr": "Tous les groupes de votre clan ont été éliminés.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Tous les joueurs ({0})",
    "where": [
     "ui/screens/AdminGifts.cpp"
@@ -76901,13 +76982,13 @@
    ]
   },
   {
-   "fr": "Tout le groupe à terre en même temps : la zone n'est pas validée et attend un groupe de renfort, vous regardez jusqu'à la fin de l'événement. {0} : joueur précédent / suivant de la branche ; {1} : caméra libre (flèches, stick, molette).",
+   "fr": "Tout le groupe à terre en même temps : la zone n'est pas validée et attend un groupe qui a fini sa branche, vous regardez jusqu'à la fin de l'événement. {0} : joueur précédent / suivant des groupes encore en jeu ; {1} : groupe précédent / suivant ; {2} : caméra libre (flèches, stick, molette).",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
-   "fr": "Tout le groupe était à terre en même temps : plus de réanimation, la zone attend un groupe de renfort",
+   "fr": "Tout le groupe était à terre en même temps : plus de réanimation, la zone attend un groupe qui a fini sa branche",
    "where": [
     "ui/screens/DownedView.cpp"
    ]
@@ -76925,7 +77006,7 @@
    ]
   },
   {
-   "fr": "tout le raid et la carte du titan : pause › Groupes",
+   "fr": "tout le raid et la carte du titan : pause › Menu du raid",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -78645,13 +78726,13 @@
    ]
   },
   {
-   "fr": "Un clan réunit jusqu'à 50 joueurs autour d'un tag, d'une devise et d'un emblème ; ses membres additionnent leurs meilleurs résultats vérifiés sur les niveaux EXTRÊME. Les clans se trouvent dans COSMIC ONLINE › CLANS.",
+   "fr": "Un clan réunit jusqu'à 100 joueurs autour d'un tag, d'une devise et d'un emblème ; ses membres additionnent leurs meilleurs résultats vérifiés sur les niveaux EXTRÊME. Les clans se trouvent dans COSMIC ONLINE › CLANS.",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
    ]
   },
   {
-   "fr": "Un clan réunit jusqu'à 50 joueurs autour d'un tag, d'une devise et d'un emblème. Ses membres discutent entre eux et additionnent leurs meilleurs résultats vérifiés sur les niveaux EXTRÊME pour le classement des clans. Un seul clan par joueur.",
+   "fr": "Un clan réunit jusqu'à 100 joueurs autour d'un tag, d'une devise et d'un emblème. Ses membres discutent entre eux et additionnent leurs meilleurs résultats vérifiés sur les niveaux EXTRÊME pour le classement des clans. Un seul clan par joueur.",
    "where": [
     "ui/screens/ClanScene.cpp"
    ]
@@ -82256,6 +82337,12 @@
    ]
   },
   {
+   "fr": "VICTOIRE",
+   "where": [
+    "ui/screens/RaidEndScene.cpp"
+   ]
+  },
+  {
    "fr": "Victoire",
    "where": [
     "data/music/tracks.json",
@@ -83423,15 +83510,33 @@
    ]
   },
   {
+   "fr": "Votre Gigaboss est tombé avant les sept : le groupe regarde les groupes encore en jeu jusqu'à la chute des sept (il va alors au Cœur), un appel à l'aide (un groupe éliminé : le serveur envoie le groupe qui a fini le premier le remplacer) ou la fin du raid. Les mêmes touches que ci-dessus.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "votre groupe 8,1 % · les autres groupes 28,7 % · parties du titan tombées 5 / 7",
    "where": [
     "ui/screens/HudEditorScene.cpp"
    ]
   },
   {
+   "fr": "votre groupe : spectateurs ({0})",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Votre groupe : {0} · {1}. Sept groupes, un par branche, de 2 à 8 joueurs.",
    "where": [
     "ui/screens/RaidTitanScene.cpp"
+   ]
+  },
+  {
+   "fr": "VOTRE GROUPE A FINI SA BRANCHE",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -83486,6 +83591,12 @@
    "fr": "Votre groupe ne joue plus dans cette instance.",
    "where": [
     "server/src/raidWipe.ts"
+   ]
+  },
+  {
+   "fr": "Votre groupe regarde les autres groupes jusqu'à la chute des sept Gigaboss, un appel à l'aide ou la fin du raid.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -83625,6 +83736,12 @@
    "fr": "Votre PB",
    "where": [
     "game/tas/TasTraining.cpp"
+   ]
+  },
+  {
+   "fr": "VOTRE PLACE (gardée)",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -84008,6 +84125,12 @@
    ]
   },
   {
+   "fr": "Vous ne jouez pas : vous regardez un groupe",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Vous ne jouez pas dans ce groupe.",
    "where": [
     "server/src/raidWipe.ts"
@@ -84226,7 +84349,13 @@
    ]
   },
   {
-   "fr": "Vous regardez {0} · [{1}]·{2} · zone {3}",
+   "fr": "Vous regardez {0} · Groupe {1} · zone {2}",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Vous regardez {0} · Groupe {1} · {2} · zone {3}",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -84244,7 +84373,7 @@
    ]
   },
   {
-   "fr": "VOUS REGARDEZ · {0} · {1}",
+   "fr": "VOUS REGARDEZ · {0} · {1} · {2}",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -85185,12 +85314,6 @@
    ]
   },
   {
-   "fr": "Zones : {0}",
-   "where": [
-    "ui/online/RaidMenu.cpp"
-   ]
-  },
-  {
    "fr": "Zones contrôlées",
    "where": [
     "ui/screens/RaidWorldScene.cpp"
@@ -85583,6 +85706,12 @@
    ]
   },
   {
+   "fr": "{0} (le vôtre) a fini sa branche : spectateurs jusqu'à la chute des sept, un appel à l'aide ou la fin du raid",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} (local)",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
@@ -85728,6 +85857,12 @@
    "fr": "{0} / flèches : déplacer la vue (Maj : plus vite) · Alt+flèches : décaler la sélection",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "{0} / {1} : joueur précédent / suivant · {2} / {3} : groupe · Pause › Menu du raid : rejoindre, regarder",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -87564,6 +87699,12 @@
    ]
   },
   {
+   "fr": "{0} est éliminé : ses joueurs regardent",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} et {1}",
    "where": [
     "server/src/notifications.ts"
@@ -88932,9 +89073,21 @@
    ]
   },
   {
+   "fr": "{0} regarde les groupes encore en jeu jusqu'à la chute des sept Gigaboss, un appel à l'aide ou la fin du raid.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} relève {1} : {2}",
    "where": [
     "game/gameplay/HudTeam.cpp"
+   ]
+  },
+  {
+   "fr": "{0} remplace le Groupe {1}, éliminé : {2}.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -89457,7 +89610,7 @@
    ]
   },
   {
-   "fr": "{0} tombé · en attente",
+   "fr": "{0} tombé · spectateurs",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -89952,7 +90105,7 @@
    ]
   },
   {
-   "fr": "{0} · Résultats du raid : menu du raid, section Titan.",
+   "fr": "{0} · Résultats du raid : pause, menu du raid, section Titan.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -90643,21 +90796,9 @@
    ]
   },
   {
-   "fr": "« Après Asterion » : NOTIFICATIONS, ou la fiche de l'événement.",
-   "where": [
-    "ui/screens/AsterionFilm.cpp"
-   ]
-  },
-  {
    "fr": "« Après Asterion » : quand Asterion tombe, un second mini-film suit celui de la victoire. Huit plans animés, environ 80 secondes, racontent ce que la victoire change dans la galaxie : les mondes qu'il avait dévorés se rallument, le ciel de Sylvanox, Pyralis, Glacior, Aethra et des Confins s'éclaircit, les peuples partis vers les étoiles reviennent, le Phénix s'endort enfin, l'étoile morte du centre frémit. Un plan écrit le nom des clans présents à la chute, le vôtre en évidence.",
    "where": [
     "data/news/changelog.json"
-   ]
-  },
-  {
-   "fr": "« Après Asterion » commence bientôt, avec les clans de la chute.",
-   "where": [
-    "ui/screens/AsterionFilm.cpp"
    ]
   },
   {
@@ -90694,6 +90835,18 @@
    "fr": "« La Gueule du Dragon » (EXTRÊME) : une seule vie, aucun checkpoint ; la croûte brûlée des Confins, le choix des pouvoirs, puis Pyrrhax, le Dragon d'Obsidienne.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "« Le Balancier » : NOTIFICATIONS, avec les clans de la chute.",
+   "where": [
+    "ui/screens/AsterionFilm.cpp"
+   ]
+  },
+  {
+   "fr": "« Le Balancier » commence bientôt, avec les clans de la chute.",
+   "where": [
+    "ui/screens/AsterionFilm.cpp"
    ]
   },
   {
@@ -91172,12 +91325,6 @@
    ]
   },
   {
-   "fr": "À faire : {0}",
-   "where": [
-    "ui/online/RaidMenu.cpp"
-   ]
-  },
-  {
    "fr": "à finir",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -91284,6 +91431,12 @@
    "fr": "À la fin d'un événement mondial, le serveur fige le résultat officiel une seule fois (dix minutes après la fin, pour les derniers rapports) : « Asterion est tombé » ou « Asterion a survécu », la progression mondiale et le rang de chaque clan. Les clans et les joueurs inscrits sont prévenus, et l'historique des raids de CLANS › RAIDS garde chaque résultat officiel.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "À la fin d'un événement perdu (Asterion debout), pour ses joueurs · Collection › Galerie › Films, pour tous : une avant-première du raid 2",
+   "where": [
+    "ui/screens/FilmCatalog.cpp"
    ]
   },
   {

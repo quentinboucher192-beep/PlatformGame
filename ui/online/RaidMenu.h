@@ -5,17 +5,18 @@
 //
 // * Notifications (Notices): a zone finished, the group eliminated, a zone taken back by a group of
 //   reinforcements, a gigaboss (a part of the titan) fallen, a link of the titan on… Each one a short
-//   box (its title, a line, « Tableau : Tab ») under the menu's button (RaidHudElement::Notices, moved
-//   and resized in Paramètres › HUD › « Raids »), shown kShow seconds then fading away; at most
-//   kMaxShown at once, one under the other, the others waiting their turn. Never a widget: no focus,
-//   no key, no click taken from the game (the button answers the mouse only). Each one stays in the
-//   journal with its time in the raid.
-// * The raid's menu (Menu): opened and closed by the player (Action::RaidMenu: Tab, L3; the HUD's
-//   button; Échap or B close it too), its sections « Ce qu'il reste à faire », « Zones terminées »
-//   (each zone's « Tableau des contributions »), « Journal », « Groupe » and « Titan » (Gauche /
-//   Droite, Q / E, LB / RB, the mouse on its tabs), scrolled (Haut / Bas, the stick, the wheel, its
-//   bar). The game goes on under it as under the pause: this player's inputs are neutral while it is
-//   open (Overlay::frame), so the keys that move in the menu never move the character.
+//   box (its title, a line, where the pause's menu tells more: « Pause › Tableau ») in its place
+//   (RaidHudElement::Notices, moved and resized in Paramètres › HUD › « Raids »), shown kShow seconds
+//   then fading away; at most kMaxShown at once, one under the other, the others waiting their turn.
+//   Never a widget: no focus, no key, no click taken from the game. Each one stays in the journal with
+//   its time in the raid.
+// * The raid's menu (Menu): §42 (the user's wish), opened from the pause only (« Menu du raid »: no key
+//   of its own any more, no button on the HUD; Tab and L3 open nothing), closed by its « Fermer », Échap
+//   or B; its sections « Ce qu'il reste à faire », « Zones terminées » (each zone's « Tableau des
+//   contributions »), « Journal », « Groupe » and « Titan » (Gauche / Droite, Q / E, LB / RB, the mouse
+//   on its tabs), scrolled (Haut / Bas, the stick, the wheel, its bar). The game goes on under it as
+//   under the pause: this player's inputs are neutral while it is open (Overlay::frame), so the keys
+//   that move in the menu never move the character.
 //
 // Display and this computer's inputs only: nothing here takes part in the simulation.
 
@@ -43,7 +44,7 @@ struct Notice {
     std::string title, text;
     Color color = Color::white();
     Section section = Section::Journal;  // where the menu tells more (it opens there while it is shown)
-    bool table = false;                  // a zone finished here: its table (« Tableau : Tab »)
+    bool table = false;                  // a zone finished here: its table (« Pause › Tableau »)
     float raidSeconds = 0.0f;            // when, in the raid's time (its simulation's steps)
     float shownAt = -1.0f;               // this computer's clock at its first frame on screen (-1: waiting)
 };
@@ -85,21 +86,18 @@ struct NoticeBox {
     std::vector<std::string> lines;  // its text, wrapped to its width
 };
 struct NoticeLayout {
-    Rect button;                   // the menu's button, at the top of the area (empty when not shown)
     std::vector<NoticeBox> boxes;  // the notifications placed, in order: a prefix of the list
 };
-/// The button (`buttonText`, its width measured) and the notifications under it, one after the
-/// other, each measured to the area's width and inside the area; what does not fit is left out
-/// (it waits). `button`: whether the button is placed.
-NoticeLayout layoutNotices(UIContext& ui, const Rect& area, float k, const std::vector<const Notice*>& list, const std::string& buttonText, bool button);
-/// The text of the button and of a notification's reminder with the menu's key (« Tableau : Tab »).
-std::string buttonText(const std::string& key);
-std::string reminder(const Notice& n, const std::string& key);
-/// Draws the button and `list` at their places (`alpha` one per notification). No widget: nothing
-/// takes the focus or a key; the button answers a mouse click (true when clicked). `drawnCount`:
-/// how many of `list` were drawn; `buttonRect` (2.77.4): where the button was drawn (empty if not).
-bool drawNotices(UIContext& ui, const Rect& area, float k, const std::vector<const Notice*>& list, const std::vector<float>& alpha,
-                 const std::string& key, bool button, size_t* drawnCount = nullptr, Rect* buttonRect = nullptr);
+/// The notifications one after the other from the top of the area, each measured to the area's width
+/// and inside the area; what does not fit is left out (it waits).
+NoticeLayout layoutNotices(UIContext& ui, const Rect& area, float k, const std::vector<const Notice*>& list);
+/// §42: where a notification tells more, in the pause's menu (« Pause › Tableau »); `sim`: the full raid's
+/// simulation, whose menu is its panel (« Pause › Contributions »).
+std::string reminder(const Notice& n, bool sim = false);
+/// Draws `list` at their places (`alpha` one per notification). No widget: nothing takes the focus, a
+/// key or a click. `drawnCount`: how many of `list` were drawn.
+void drawNotices(UIContext& ui, const Rect& area, float k, const std::vector<const Notice*>& list, const std::vector<float>& alpha, bool sim = false,
+                 size_t* drawnCount = nullptr);
 
 /// The raid's menu, opened and closed by the player.
 class Menu {
@@ -109,11 +107,11 @@ public:
     void open(Section s);
     void close() { open_ = false; }
     void select(Section s) { section_ = s; }
-    /// This frame's keys. Closed: its key (Action::RaidMenu) opens it on `openAt` (Count: where it
-    /// was) when `allowed`. Open: its key, Échap or B close it, Gauche / Droite and Q / E (LB / RB)
-    /// change section, Haut / Bas scroll, Entrée / A acts in the section (« Résultats du raid »).
-    /// Returns true when it used this frame's « Retour » (Échap also pauses: not with that press).
-    bool handleKeys(const InputManager& in, bool allowed, Section openAt);
+    /// This frame's keys while it is open (§42: closed, no key opens it: the pause does, open()). Échap or
+    /// B close it, Gauche / Droite and Q / E (LB / RB) change section, Haut / Bas scroll, Entrée / A acts
+    /// in the section (« Résultats du raid »); not `allowed`: it closes. Returns true when it used this
+    /// frame's « Retour » (Échap also pauses: not with that press).
+    bool handleKeys(const InputManager& in, bool allowed);
     /// Pixels to scroll asked by the keys (applied by the next drawMenu), Entrée / A this frame.
     float scrollBy = 0.0f;
     bool confirm = false;
@@ -161,7 +159,6 @@ struct Member {
 /// What the menu shows, from the screen's own data (the simulation's, the server's): never invented.
 struct MenuData {
     std::string title;    // « MENU DU RAID · BRAS DROIT »
-    std::string keyName;  // the menu's key (« Tab »)
     std::string remainingTitle;
     std::vector<raidhud::Line> remaining;
     /// 2.78: one line per zone finished (« Veine de magma · terminée à 12:34 · meilleur au boss : Lyra (31 %) »),
@@ -196,11 +193,14 @@ struct MenuLayout {
     std::vector<std::string> rule, keyLines;
     float ruleY = 0.0f, tabFont = 16.0f;
 };
-MenuLayout layoutMenu(UIContext& ui, const std::string& keyName);
+MenuLayout layoutMenu(UIContext& ui);
 /// The height of a section's content at `width` (what drawMenu scrolls through).
 float sectionHeight(UIContext& ui, const MenuData& d, Section s, float width);
 /// Draws the menu over the combat; what the player asked with the mouse (« Fermer », « Résultats »).
 MenuAction drawMenu(UIContext& ui, Menu& m, const MenuData& d);
+/// §42: section `s` alone in `view`, scrolled (`m`'s keys: its offset asked, Entrée / A): the full raid's panel shows
+/// « Ce qu'il reste à faire », « Groupe » and « Journal » this way, in its own tabs. `id`: its scroll's name.
+MenuAction drawSection(UIContext& ui, Menu& m, const MenuData& d, Section s, const Rect& view, const std::string& id);
 
 }  // namespace raidmenu
 

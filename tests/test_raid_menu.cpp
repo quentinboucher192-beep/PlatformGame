@@ -178,65 +178,64 @@ TEST_CASE("raid notices (2.75.5): each one goes by itself after its seconds; sev
     CHECK(many.journal().size() == 30);
     CHECK(many.front().size() == 3);
     CHECK(many.front().back()->title != "M0");
-    // The reminder names the menu's key and where it tells more.
+    // §42: the reminder says where the pause's menu tells more (no key of its own any more).
     raidmenu::Notice z = notice("ZONE TERMINÉE · X", "", raidmenu::Section::Zones);
     z.table = true;
-    CHECK(raidmenu::reminder(z, "Tab") == "Tableau : Tab");
-    CHECK(raidmenu::reminder(notice("GROUPE ÉLIMINÉ", "", raidmenu::Section::Group), "L3") == "Groupe : L3");
+    CHECK(raidmenu::reminder(z) == "Pause › Tableau");
+    CHECK(raidmenu::reminder(z, true) == "Pause › Contributions");  // the full raid's panel
+    CHECK(raidmenu::reminder(notice("GROUPE ÉLIMINÉ", "", raidmenu::Section::Group)) == "Pause › Groupe");
+    for (const raidmenu::Notice& k : n.journal()) CHECK(raidmenu::reminder(k).find("Tab") == std::string::npos);
 }
 
-TEST_CASE("raid menu (2.75.5): its key opens and closes it, Échap closes it without pausing, its sections follow the keys; its key is set in Commandes") {
+TEST_CASE("raid menu (§42): no key opens it (Tab, L3: nothing), the pause does; Échap closes it without pausing, its sections follow the keys") {
+    // §42 (the user's wish): the raid's menu has no key of its own any more (« Menu du raid » left Commandes): Tab and L3
+    // open nothing in a raid; an old settings file that named it still loads (its key forgotten).
     const InputBindings d = InputBindings::defaults();
-    CHECK(d.keys[static_cast<int>(Action::RaidMenu)][0] == SDL_SCANCODE_TAB);
-    CHECK(d.pad[static_cast<int>(Action::RaidMenu)][0] == PadBinding::button(SDL_GAMEPAD_BUTTON_LEFT_STICK));
-    CHECK(actionIsRebindable(Action::RaidMenu));
-    CHECK(static_cast<int>(Action::RaidMenu) >= InputFrame::kActions);  // never recorded
-    CHECK(actionFromId("raid_menu") == Action::RaidMenu);
-    CHECK(InputBindings::fromJson(d.toJson()).keys[static_cast<int>(Action::RaidMenu)][0] == SDL_SCANCODE_TAB);
-    // A file written before it, where the player gave Tab to the jump and L3 to « Interagir »: no key does two things.
-    const Json old = Json::parse(R"({"keyboard": {"jump": ["Tab", ""]}, "gamepad": {"interact": [{"button": "leftstick"}, null], "ghost_toggle": [null, null]}})");
-    const InputBindings b = InputBindings::fromJson(old);
-    CHECK(b.keys[static_cast<int>(Action::RaidMenu)][0] == SDL_SCANCODE_UNKNOWN);
-    CHECK(b.pad[static_cast<int>(Action::RaidMenu)][0].kind == PadBinding::Kind::None);
-    CHECK(InputBindings::fromJson(Json::parse(R"({"keyboard": {"jump": ["Space", ""]}})")).keys[static_cast<int>(Action::RaidMenu)][0] == SDL_SCANCODE_TAB);
+    CHECK(actionFromId("raid_menu") == Action::Count);
+    for (int a = 0; a < kActionCount; ++a) {
+        if (static_cast<Action>(a) == Action::ChatChannel || (actionScope(static_cast<Action>(a)) & kScopeRaid) == 0u) continue;
+        CHECK(d.keys[a][0] != SDL_SCANCODE_TAB);  // only the chat's channel, while the chat is open
+        CHECK(d.keys[a][1] != SDL_SCANCODE_TAB);
+    }
+    const InputBindings b = InputBindings::fromJson(Json::parse(R"({"keyboard": {"raid_menu": ["Tab", ""]}, "gamepad": {"raid_menu": [{"button": "leftstick"}, null]}})"));
+    CHECK(b.keys[static_cast<int>(Action::Jump)][0] == d.keys[static_cast<int>(Action::Jump)][0]);
 
     InputManager in;
     in.setBindings(d);
     raidmenu::Menu m;
     press(in, SDL_SCANCODE_TAB);
-    CHECK(!m.handleKeys(in, false, raidmenu::Section::Count));  // in the pause, at the end: not now
+    CHECK(!m.handleKeys(in, true));  // Tab: nothing
     CHECK(!m.isOpen());
-    CHECK(!m.handleKeys(in, true, raidmenu::Section::Zones));  // opened on the notification shown
+    m.open(raidmenu::Section::Zones);  // the pause's « Menu du raid », on the notification shown
     CHECK(m.isOpen());
     CHECK(m.section() == raidmenu::Section::Zones);
     press(in, SDL_SCANCODE_RIGHT);
-    m.handleKeys(in, true, raidmenu::Section::Count);
+    m.handleKeys(in, true);
     CHECK(m.section() == raidmenu::Section::Journal);
     press(in, SDL_SCANCODE_Q);  // the previous section (LB at the gamepad)
-    m.handleKeys(in, true, raidmenu::Section::Count);
+    m.handleKeys(in, true);
     CHECK(m.section() == raidmenu::Section::Zones);
     press(in, SDL_SCANCODE_LEFT);
-    m.handleKeys(in, true, raidmenu::Section::Count);
+    m.handleKeys(in, true);
     press(in, SDL_SCANCODE_LEFT);
-    m.handleKeys(in, true, raidmenu::Section::Count);
+    m.handleKeys(in, true);
     CHECK(m.section() == raidmenu::Section::Titan);  // round the tabs
     press(in, SDL_SCANCODE_DOWN);
-    m.handleKeys(in, true, raidmenu::Section::Count);
+    m.handleKeys(in, true);
     CHECK(m.scrollBy > 0.0f);
     press(in, SDL_SCANCODE_TAB);
-    CHECK(!m.handleKeys(in, true, raidmenu::Section::Count));  // the same key closes it
+    m.handleKeys(in, true);
+    CHECK(m.isOpen());  // Tab closes nothing either
+    CHECK(!m.handleKeys(in, false));  // under the pause, at the end: it closes
     CHECK(!m.isOpen());
-    press(in, SDL_SCANCODE_TAB);
-    m.handleKeys(in, true, raidmenu::Section::Count);
-    CHECK(m.isOpen());
+    m.open(raidmenu::Section::Count);
     CHECK(m.section() == raidmenu::Section::Titan);  // where the player left it
     press(in, SDL_SCANCODE_ESCAPE);
-    CHECK(in.menuPressed(Action::Pause));            // Échap is the pause's key too…
-    CHECK(m.handleKeys(in, true, raidmenu::Section::Count));  // …used by the menu: the screen does not pause with it
+    CHECK(in.menuPressed(Action::Pause));  // Échap is the pause's key too…
+    CHECK(m.handleKeys(in, true));         // …used by the menu: the screen does not pause with it
     CHECK(!m.isOpen());
     // Open, a game action held does not reach the game; closed, the same input plays.
-    press(in, SDL_SCANCODE_TAB);
-    m.handleKeys(in, true, raidmenu::Section::Count);
+    m.open(raidmenu::Section::Count);
     raidmenu::Overlay o;
     o.menu = m;
     press(in, SDL_SCANCODE_SPACE);  // « Valider » in the menu, the jump in the game
@@ -247,10 +246,10 @@ TEST_CASE("raid menu (2.75.5): its key opens and closes it, Échap closes it wit
     CHECK(o.frame(jump, false, false, false) == InputFrame::fromPlayerInput(jump));
 }
 
-TEST_CASE("raid menu (titan 13): Tab while moving never runs through its tabs; a fresh press moves it by exactly one") {
+TEST_CASE("raid menu (titan 13): opened while moving, it never runs through its tabs; a fresh press moves it by exactly one") {
     // « Je fais Tab pour ouvrir le menu tout en avançant : ça change d'onglets à l'infini. » A held direction repeats
     // (InputManager's auto-repeat); the menu, its contributions and the test's panel read a fresh press only, and a
-    // direction held when they open waits for its release.
+    // direction held when they open waits for its release. §42: it opens from the pause (no key of its own).
     InputManager in;
     in.setBindings(InputBindings::defaults());
     int repeats = 0;
@@ -269,25 +268,28 @@ TEST_CASE("raid menu (titan 13): Tab while moving never runs through its tabs; a
     };
     raidmenu::Menu m;
     for (int t = 0; t < 30; ++t) frame(true);  // walking right
-    frame(true, true);                         // Tab, still walking
-    m.handleKeys(in, true, raidmenu::Section::Remaining);
+    frame(true, true);                         // Tab, still walking: nothing
+    CHECK(!m.handleKeys(in, true));
+    CHECK(!m.isOpen());
+    m.open(raidmenu::Section::Remaining);  // the pause's « Menu du raid », the right arrow still held
+    m.handleKeys(in, true);
     CHECK(m.isOpen());
     repeats = 0;
     for (int t = 0; t < 60; ++t) {
         frame(true);
-        m.handleKeys(in, true, raidmenu::Section::Count);
+        m.handleKeys(in, true);
         CHECK(m.section() == raidmenu::Section::Remaining);
     }
     CHECK(repeats > 3);  // the input does repeat: the menu ignores it
     frame(false);        // released…
-    m.handleKeys(in, true, raidmenu::Section::Count);
+    m.handleKeys(in, true);
     CHECK(m.section() == raidmenu::Section::Remaining);
     frame(true);  // …pressed again: one section
-    m.handleKeys(in, true, raidmenu::Section::Count);
+    m.handleKeys(in, true);
     CHECK(m.section() == raidmenu::Section::Zones);
     for (int t = 0; t < 60; ++t) {  // held on: still one
         frame(true);
-        m.handleKeys(in, true, raidmenu::Section::Count);
+        m.handleKeys(in, true);
     }
     CHECK(m.section() == raidmenu::Section::Zones);
     // The same for the contributions' table (its sort: Gauche / Droite), opened while the right arrow is held.
@@ -310,8 +312,9 @@ TEST_CASE("raid menu (titan 13): Tab while moving never runs through its tabs; a
     CHECK(static_cast<int>(v.sort) == (static_cast<int>(sort0) + 1) % contrib::kCols);
     // A short tap (pressed and released within a frame) still counts, once.
     raidmenu::Menu q;
-    frame(false, true);
-    q.handleKeys(in, true, raidmenu::Section::Remaining);
+    frame(false);
+    q.open(raidmenu::Section::Remaining);
+    q.handleKeys(in, true);
     in.beginFrame();
     SDL_Event e{};
     e.type = SDL_EVENT_KEY_DOWN;
@@ -320,7 +323,7 @@ TEST_CASE("raid menu (titan 13): Tab while moving never runs through its tabs; a
     in.simulateHeld(Action::MoveRight, false);
     in.simulateHeld(Action::MenuRight, false);
     in.update(1.0f / 60.0f);
-    q.handleKeys(in, true, raidmenu::Section::Count);
+    q.handleKeys(in, true);
     CHECK(q.section() == raidmenu::Section::Zones);
 }
 
@@ -349,7 +352,6 @@ TEST_CASE("raid notices and menu (2.75.5): measured into their places, inside th
         const std::vector<const raidmenu::Notice*> list{&ex[0], &ex[1], &ex[2]};
         raidmenu::MenuData data;
         data.title = "MENU DU RAID · BRAS DROIT";
-        data.keyName = "Tab";
         data.remainingTitle = "CE QU'IL RESTE À FAIRE · Biceps";
         data.remaining = {{"OK", "Vaincre le golem gardien", Color::white()}, {"", "BRANCHE · ce qu'il manque", Color::white()},
                           {"■", "Poignet-verrou : Ouvrir l'accès : allumer les deux générateurs (1 / 2)", Color::white()}};
@@ -391,23 +393,20 @@ TEST_CASE("raid notices and menu (2.75.5): measured into their places, inside th
                 if (!clear) std::printf("  « Notifications » touche « %s » en %.0f x %.0f\n", RaidHudLayout::label(e), size.x, size.y);
                 CHECK(clear);
             }
-            // Three at once (and the button): each inside the area, one under the other.
-            const raidmenu::NoticeLayout nl = raidmenu::layoutNotices(ui, area, 1.0f, list, raidmenu::buttonText("Tab"), true);
-            CHECK(nl.button.w > 0.0f);
-            CHECK(area.containsRect(nl.button));
+            // Three at once (§42: no menu button over them): each inside the area, one under the other.
+            const raidmenu::NoticeLayout nl = raidmenu::layoutNotices(ui, area, 1.0f, list);
             CHECK(!nl.boxes.empty());
             for (size_t i = 0; i < nl.boxes.size(); ++i) {
                 CHECK(area.containsRect(nl.boxes[i].rect));
-                CHECK(!nl.boxes[i].rect.intersects(nl.button));
                 CHECK(nl.boxes[i].lines.size() <= 2);
                 for (size_t j = i + 1; j < nl.boxes.size(); ++j) CHECK(!nl.boxes[i].rect.intersects(nl.boxes[j].rect));
             }
             // A tiny area: fewer of them, never outside it.
             const Rect tiny{area.x, area.y, area.w, ui.s(70)};
-            for (const raidmenu::NoticeBox& b : raidmenu::layoutNotices(ui, tiny, 1.0f, list, raidmenu::buttonText("Tab"), true).boxes)
+            for (const raidmenu::NoticeBox& b : raidmenu::layoutNotices(ui, tiny, 1.0f, list).boxes)
                 CHECK(tiny.containsRect(b.rect));
             // The menu: each part after the one before, inside its panel, inside the screen.
-            const raidmenu::MenuLayout ml = raidmenu::layoutMenu(ui, "Tab");
+            const raidmenu::MenuLayout ml = raidmenu::layoutMenu(ui);
             CHECK(ml.panel.x >= 0.0f && ml.panel.y >= 0.0f && ml.panel.right() <= W + 0.5f && ml.panel.bottom() <= H + 0.5f);
             for (const Rect& r : {ml.title, ml.close, ml.tabsRow, ml.view, ml.keys}) CHECK(ml.panel.containsRect(r));
             CHECK(!ml.title.intersects(ml.close));
@@ -439,7 +438,7 @@ TEST_CASE("raid notices and menu (2.75.5): measured into their places, inside th
         UIContext& ui = g.ui;
         ui.begin(app, 1.0f / 60.0f);
         size_t drawn = 0;
-        raidmenu::drawNotices(ui, raidhud::area(ui, RaidHudLayout{}, RaidHudElement::Notices, {}), 1.0f, list, {1.0f, 1.0f, 1.0f}, "Tab", true, &drawn);
+        raidmenu::drawNotices(ui, raidhud::area(ui, RaidHudLayout{}, RaidHudElement::Notices, {}), 1.0f, list, {1.0f, 1.0f, 1.0f}, false, &drawn);
         ui.end();
         CHECK(drawn >= 1);
         CHECK(!ui.hasFocus());

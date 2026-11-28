@@ -14,11 +14,34 @@
 //   the whole group goes to a fresh instance of that zone (`start_zone`, the validated state of the
 //   branch kept), made once per wiped instance and clan, never where the clan still has a group (one
 //   group per branch). Nobody waiting: the zone stays to take. Only that group's reports can validate it.
+// * §42 (titan 17): a group whose Gigaboss fell before the seven FINISHED its branch: its players SPECTATE the clan's groups
+//   still playing (GET …/watch: every branch, by group and seat; a join gives them a spectator link; their instance's
+//   sockets only watch; a new objective reported from it is refused) until the seventh falls (their own Cœur instance), a
+//   call for help or the raid's end. A call for help is a group of the clan wiped: the SERVER answers it (answerCalls, when
+//   the wipe is accepted and when a Gigaboss is validated), as the simulated raid does (RaidSimulation::dispatch): the
+//   group that finished the earliest goes, whole, to a relief instance of the wiped zone. Their games see it at their next
+//   look and join it. The manual retake stays (the same rules).
 
 import { requireAuth } from "./auth";
 import { ask } from "./coop";
 import { Errors, json, nowIso, readJsonObject, type Ctx } from "./http";
-import { HEART, catalogById, catalogByPart, clanInstancesOf, currentOf, doneOf, enter, gigabossFallen, groupsInPlay, isDone, stateMaskOf, statesOf, type Catalog } from "./raidMap";
+import {
+    CATALOGS,
+    HEART,
+    catalogById,
+    catalogByPart,
+    clanInstancesOf,
+    currentOf,
+    doneOf,
+    enter,
+    gigabossFallen,
+    groupsInPlay,
+    isDone,
+    outcomeOf,
+    partOf,
+    statesOf,
+    type Catalog,
+} from "./raidMap";
 import { heartOpenIn } from "./raidHeart";
 import { raidState } from "./raids";
 import { requireEntry } from "./raidWorld";
@@ -42,6 +65,7 @@ export interface WipeInstanceRow {
     relieves: string | null;
     seat_zones?: string | null;   // 2.78
     wiped_zones?: string | null;  // 2.78
+    created_at?: string;
 }
 
 export interface Spectator {
@@ -139,6 +163,123 @@ async function runningEvent(db: D1Database, id: string, now: string) {
     return e;
 }
 
+/** §42: whether an instance plays a branch whose Gigaboss is validated before the Cœur opened (its group finished: spectators). */
+export function branchFinished(inst: { branch: string }, done: Map<string, Set<string>>): boolean {
+    const c = catalogById(inst.branch);
+    if (!c || (HEART && c.id === HEART.id) || heartOpenIn(done)) return false;
+    return gigabossFallen(c, statesOf(done));
+}
+
+/**
+ * §42: the clan's groups that finished their branch (their current instance's Gigaboss validated, the Cœur closed), the
+ * earliest first (when that Gigaboss was validated, then the group's number): the candidates of the calls for help.
+ */
+export async function finishedGroups(db: D1Database, eventId: string, rows: WipeInstanceRow[], done: Map<string, Set<string>>): Promise<WipeInstanceRow[]> {
+    if (heartOpenIn(done)) return [];
+    const fin = (groupsInPlay(rows as never) as unknown as WipeInstanceRow[]).filter((i) => branchFinished(i, done));
+    if (!fin.length) return [];
+    const gigas = fin.map((i) => catalogById(i.branch)?.objectives.find((o) => o.role === "gigaboss")?.id ?? "");
+    const at = new Map(
+        (
+            await db
+                .prepare("SELECT branch, accepted_at FROM raid_branch_objectives WHERE event_id = ?1 AND objective_id IN (SELECT value FROM json_each(?2))")
+                .bind(eventId, JSON.stringify(gigas))
+                .all<{ branch: string; accepted_at: string }>()
+        ).results.map((r) => [r.branch, r.accepted_at]),
+    );
+    return fin.sort((a, b) => (at.get(a.branch) ?? "").localeCompare(at.get(b.branch) ?? "") || a.group_no - b.group_no);
+}
+
+export interface CallForHelp {
+    group: number; // the group wiped
+    branch: string; // its branch (catalog id)
+    zone: number; // the zone to take back (its first one)
+    instance_id: string; // the wiped instance
+    since: string;
+}
+
+/**
+ * §42: the calls for help of a clan still open: in each branch whose Gigaboss stands and where the clan has no group in
+ * play, the zone where one of its groups was wiped (the oldest, its first zone to take back). One per branch (one group per
+ * branch). None once the Cœur opened.
+ */
+export async function callsOf(db: D1Database, eventId: string, rows: WipeInstanceRow[], done: Map<string, Set<string>>): Promise<CallForHelp[]> {
+    if (heartOpenIn(done)) return [];
+    const states = statesOf(done);
+    const inPlay = groupsInPlay(rows as never);
+    const out: CallForHelp[] = [];
+    for (const c of CATALOGS) {
+        if (gigabossFallen(c, states) || inPlay.some((i) => i.branch === c.id) || !rows.some((i) => i.branch === c.id && i.wiped_zone != null)) continue;
+        const z = (await zonesToRetake(db, eventId, c, states.get(c.id) ?? 0)).find((r) => !r.relieved_by && rows.some((i) => i.id === r.instance_id));
+        if (z) out.push({ group: z.group, branch: c.id, zone: z.zone, instance_id: z.instance_id, since: z.since });
+    }
+    return out.sort((a, b) => a.since.localeCompare(b.since) || a.group - b.group);
+}
+
+/**
+ * The relief: group `from` (its current instance) goes whole to a fresh instance of `branch` starting at `zone`, relieving
+ * the wiped instance `wiped` (made once per wiped instance and clan; never when `from` is no longer its group's newest
+ * instance: one call at a time per group). Its placements follow, journaled (`by`: the player who asked, null: the
+ * server). The relief instance, or null when another group of the clan relieves it already.
+ */
+async function relieve(db: D1Database, eventId: string, from: WipeInstanceRow, branch: string, zone: number, wiped: string, by: string | null, now: string) {
+    await db
+        .prepare(
+            `INSERT OR IGNORE INTO raid_instances (id, event_id, clan_id, group_no, branch, zone, players, created_at, updated_at, start_zone, relieves)
+             SELECT ?1, ?2, ?3, ?4, ?5, ?6, 0, ?7, ?7, ?6, ?8
+             WHERE NOT EXISTS (SELECT 1 FROM raid_instances WHERE relieves = ?8 AND clan_id = ?3 AND wiped_zone IS NULL)
+               AND NOT EXISTS (SELECT 1 FROM raid_instances WHERE event_id = ?2 AND clan_id = ?3 AND group_no = ?4 AND id != ?9 AND created_at >= ?10)`,
+        )
+        .bind(crypto.randomUUID(), eventId, from.clan_id, from.group_no, branch, zone, now, wiped, from.id, from.created_at ?? now)
+        .run();
+    const relief = await db
+        .prepare("SELECT * FROM raid_instances WHERE relieves = ?1 AND clan_id = ?2 AND wiped_zone IS NULL ORDER BY created_at LIMIT 1")
+        .bind(wiped, from.clan_id)
+        .first<WipeInstanceRow>();
+    if (!relief || relief.group_no !== from.group_no) return null;
+    // The whole group goes: its placements follow it there (journaled), each player's game moves at its next look.
+    await db.batch([
+        db
+            .prepare(
+                `INSERT INTO raid_placement_log (event_id, player_id, from_instance, to_instance, by_player, reason, created_at)
+                 SELECT ?1, player_id, ?2, ?3, ?4, 'remplacement', ?5 FROM raid_placements WHERE event_id = ?1 AND instance_id = ?2`,
+            )
+            .bind(eventId, from.id, relief.id, by, now),
+        db
+            .prepare("UPDATE raid_placements SET instance_id = ?3, branch = ?4, updated_at = ?5 WHERE event_id = ?1 AND instance_id = ?2")
+            .bind(eventId, from.id, relief.id, relief.branch, now),
+    ]);
+    return relief;
+}
+
+/**
+ * §42 (titan 17): the server answers a clan's calls for help itself (the oldest first), each with the group that finished
+ * its branch the earliest, as the simulated raid (RaidSimulation::dispatch): nothing comes from a game. Called once a wipe
+ * is accepted and once a Gigaboss is validated (a group that finishes while a call waits answers it). Returns how many.
+ */
+export async function answerCalls(db: D1Database, eventId: string, clanId: string): Promise<number> {
+    const done = await doneOf(db, eventId);
+    if (heartOpenIn(done)) return 0;
+    const rows = (await clanInstancesOf(db, eventId, clanId)) as unknown as WipeInstanceRow[];
+    const calls = await callsOf(db, eventId, rows, done);
+    if (!calls.length) return 0;
+    const free = await finishedGroups(db, eventId, rows, done);
+    const now = nowIso();
+    let n = 0;
+    for (const call of calls) {
+        const g = free.shift();
+        if (!g) break;
+        if (await relieve(db, eventId, g, call.branch, call.zone, call.instance_id, null, now)) ++n;
+    }
+    return n;
+}
+
+/** §42: answerCalls for every clan with a group in `branch` (its Gigaboss just validated: each clan's group there finished). */
+export async function answerCallsAfterFall(db: D1Database, eventId: string, branch: string): Promise<void> {
+    const clans = await db.prepare("SELECT DISTINCT clan_id FROM raid_instances WHERE event_id = ?1 AND branch = ?2").bind(eventId, branch).all<{ clan_id: string }>();
+    for (const c of clans.results) await answerCalls(db, eventId, c.clan_id);
+}
+
 /**
  * POST /raids/instances/{instanceId}/retake {zone, branch?}: §41 (titan 16), a group WAITING (its branch's Gigaboss
  * fell, the Cœur not open yet) replaces a wiped group of its clan: it takes the zone where that group fell (in its
@@ -187,73 +328,82 @@ export async function retake(ctx: Ctx): Promise<Response> {
     if (!c || (HEART && c.id === HEART.id)) throw Errors.notFound("BRANCH_NOT_FOUND", "Cette branche du titan n'existe pas.");
     if (groupsInPlay(rows).some((i) => i.branch === c.id))
         throw Errors.conflict("RAID_BRANCH_TAKEN", "Un groupe de votre clan joue déjà cette branche : jamais deux groupes dans une branche.");
-    const mask = await stateMaskOf(db, e.id, c.id);
-    const target = (await zonesToRetake(db, e.id, c, mask)).find((z) => z.zone === zone && rows.some((i) => i.id === z.instance_id));
+    const target = (await zonesToRetake(db, e.id, c, states.get(c.id) ?? 0)).find((z) => z.zone === zone && rows.some((i) => i.id === z.instance_id));
     if (!target) throw Errors.conflict("RAID_NOTHING_TO_RETAKE", "Cette zone n'est pas à reprendre.");
     // The relief: this group's instance on that branch, starting in that zone, relieving the wiped one (made once).
-    await db
-        .prepare(
-            `INSERT OR IGNORE INTO raid_instances (id, event_id, clan_id, group_no, branch, zone, players, created_at, updated_at, start_zone, relieves)
-             SELECT ?1, ?2, ?3, ?4, ?5, ?6, 0, ?7, ?7, ?6, ?8
-             WHERE NOT EXISTS (SELECT 1 FROM raid_instances WHERE relieves = ?8 AND clan_id = ?3 AND wiped_zone IS NULL)`,
-        )
-        .bind(crypto.randomUUID(), e.id, inst.clan_id, inst.group_no, c.id, zone, now, target.instance_id)
-        .run();
-    const relief = await db
-        .prepare("SELECT * FROM raid_instances WHERE relieves = ?1 AND clan_id = ?2 AND wiped_zone IS NULL ORDER BY created_at LIMIT 1")
-        .bind(target.instance_id, inst.clan_id)
-        .first<WipeInstanceRow>();
-    if (!relief || relief.group_no !== inst.group_no) throw Errors.conflict("RAID_ALREADY_RETAKEN", "Un autre groupe de votre clan reprend déjà cette zone.");
-    // The whole group goes: its placements follow it there (journaled), each player's game moves at their next entry.
-    await db.batch([
-        db
-            .prepare(
-                `INSERT INTO raid_placement_log (event_id, player_id, from_instance, to_instance, by_player, reason, created_at)
-                 SELECT ?1, player_id, ?2, ?3, ?4, 'remplacement', ?5 FROM raid_placements WHERE event_id = ?1 AND instance_id = ?2`,
-            )
-            .bind(e.id, inst.id, relief.id, me, now),
-        db
-            .prepare("UPDATE raid_placements SET instance_id = ?3, branch = ?4, updated_at = ?5 WHERE event_id = ?1 AND instance_id = ?2")
-            .bind(e.id, inst.id, relief.id, relief.branch, now),
-    ]);
+    const relief = await relieve(db, e.id, inst, c.id, zone, target.instance_id, me, now);
+    if (!relief) throw Errors.conflict("RAID_ALREADY_RETAKEN", "Un autre groupe de votre clan reprend déjà cette zone.");
     return enter(ctx, e as never, relief, me);
 }
 
 /**
- * GET /raids/instances/{instanceId}/watch: what a spectator of this instance's branch can watch: the
- * players still playing in it (instances not wiped, seats in play), by clan, group and seat.
+ * GET /raids/instances/{instanceId}/watch: what a spectator can watch and what their group does now. §42 (titan 17): the
+ * players of the asker's CLAN still playing, in every branch (its groups neither wiped nor finished: by group and seat, with
+ * their branch), so that a wiped or finished group watches the others; and, for the group of that instance (the asker's
+ * clan only): its state (`en_jeu`, `spectateur`: its branch finished before the seven, `elimine`), its current instance
+ * (a relief once the server answered a call for help with it), the calls for help still open, the Cœur open, the outcome.
+ * Everything from the server's rows: nothing comes from the game.
  */
 export async function watchTargets(ctx: Ctx): Promise<Response> {
     const auth = await requireAuth(ctx);
     const me = auth.player.id;
     const db = ctx.env.DB;
     const inst = await instanceOf(db, ctx.params.instanceId ?? "");
-    const reg = await db.prepare("SELECT 1 AS x FROM raid_registrations WHERE event_id = ?1 AND player_id = ?2").bind(inst.event_id, me).first();
+    const reg = await db.prepare("SELECT clan_id FROM raid_registrations WHERE event_id = ?1 AND player_id = ?2").bind(inst.event_id, me).first<{ clan_id: string }>();
     if (!reg) throw Errors.forbidden("RAID_NOT_REGISTERED", "Inscrivez-vous au raid pour y combattre.");
-    const rows = (
-        await db
-            .prepare(
-                `SELECT m.instance_id, m.seat, p.username AS name, i.group_no, i.zone, i.seat_zones, i.start_zone, c.tag FROM raid_instance_members m
-                 JOIN raid_instances i ON i.id = m.instance_id JOIN players p ON p.id = m.player_id JOIN clans c ON c.id = i.clan_id
-                 WHERE i.event_id = ?1 AND i.branch = ?2 AND i.wiped_zone IS NULL AND m.active = 1 AND m.left_at IS NULL
-                 ORDER BY c.tag, i.group_no, m.seat LIMIT 200`,
-            )
-            .bind(inst.event_id, inst.branch)
-            .all<{ instance_id: string; seat: number; name: string; group_no: number; zone: number; seat_zones: string | null; start_zone: number | null; tag: string }>()
-    ).results;
-    const s = await spectatorOf(db, inst.event_id, me);
+    const e = await db.prepare("SELECT id, ends_at FROM raid_events WHERE id = ?1").bind(inst.event_id).first<{ id: string; ends_at: string }>();
+    if (!e) throw Errors.notFound("RAID_NOT_FOUND", "Événement introuvable.");
+    const done = await doneOf(db, e.id);
+    const rows = (await clanInstancesOf(db, e.id, reg.clan_id)) as unknown as WipeInstanceRow[];
+    const playing = (groupsInPlay(rows as never) as unknown as WipeInstanceRow[]).filter((i) => !branchFinished(i, done));
+    const members = playing.length
+        ? (
+              await db
+                  .prepare(
+                      `SELECT m.instance_id, m.seat, p.username AS name, i.group_no, i.branch, i.zone, i.seat_zones, i.start_zone, c.tag FROM raid_instance_members m
+                       JOIN raid_instances i ON i.id = m.instance_id JOIN players p ON p.id = m.player_id JOIN clans c ON c.id = i.clan_id
+                       WHERE m.instance_id IN (SELECT value FROM json_each(?1)) AND m.active = 1 AND m.left_at IS NULL
+                       ORDER BY i.group_no, m.seat LIMIT 200`,
+                  )
+                  .bind(JSON.stringify(playing.map((i) => i.id)))
+                  .all<{ instance_id: string; seat: number; name: string; group_no: number; branch: string; zone: number; seat_zones: string | null; start_zone: number | null; tag: string }>()
+          ).results
+        : [];
+    const s = await spectatorOf(db, e.id, me);
+    const mine = inst.clan_id === reg.clan_id;
+    const cur = mine ? (currentOf(rows as never, inst.group_no) as WipeInstanceRow | null) : null;
+    const calls = mine ? await callsOf(db, e.id, rows, done) : [];
+    const nameOf = (branch: string) => catalogById(branch)?.name ?? "";
+    const zoneName = (branch: string, zone: number) => catalogById(branch)?.zones.find((z) => z.id === zone)?.name ?? "";
     return json(ctx, {
         instance: { id: inst.id, wiped_zone: inst.wiped_zone, zone: inst.zone },
         spectator: !!s,
-        // 2.78: each player in their own zone (a spectator can watch the other zones).
-        targets: rows.map((r) => ({
+        // 2.78: each player in their own zone (a spectator can watch the other zones); §42: every branch of the clan.
+        targets: members.map((r) => ({
             instance_id: r.instance_id,
             seat: r.seat,
             name: r.name,
             clan_tag: r.tag,
             group: r.group_no,
+            part: partOf(r.branch),
+            branch_name: nameOf(r.branch),
             zone: (r.seat_zones ? Number(r.seat_zones.split(",")[r.seat] ?? 0) : 0) || r.zone,
             start_zone: r.start_zone ?? 0,
         })),
+        // §42: the group of this instance (the asker's clan only).
+        group: mine
+            ? {
+                  number: inst.group_no,
+                  state: !cur ? "elimine" : branchFinished(cur, done) ? "spectateur" : "en_jeu",
+                  instance_id: cur?.id ?? null,
+                  part: partOf(cur?.branch ?? inst.branch),
+                  branch_name: nameOf(cur?.branch ?? inst.branch),
+                  start_zone: cur?.start_zone ?? 0,
+                  relieves_group: cur?.relieves ? (rows.find((i) => i.id === cur.relieves)?.group_no ?? null) : null,
+              }
+            : null,
+        calls: calls.map((c) => ({ group: c.group, part: partOf(c.branch), branch_name: nameOf(c.branch), zone: c.zone, zone_name: zoneName(c.branch, c.zone), since: c.since })),
+        heart_open: heartOpenIn(done),
+        outcome: outcomeOf(e, nowIso(), done, mine ? (rows as never) : null),
     });
 }

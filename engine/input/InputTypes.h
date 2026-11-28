@@ -48,7 +48,6 @@ enum class Action : int {
     GhostToggle,  // 2.18: show / hide the ghosts of Ghost Racing (display only, never recorded)
     FocusToggle,  // 2.18: « mode concentré », the reduced HUD (display only, never recorded)
     RaidMap,      // 2.72: the raid's large map, opened and closed (display only, never recorded)
-    RaidMenu,     // 2.75.5: the raid's menu (what is left, zones finished, journal, group, titan), never recorded
     BotOrders,    // 2.79: a raid test's order wheel for the simulated players (the order rides on the frame, not this key)
     BotThoughts,  // 2.79: show / hide what the simulated players think (display only, never recorded)
     // 2.95 (docs/RAIDS.md §39): the raid's chat opened, and its channel changed while it is open. Never bits of

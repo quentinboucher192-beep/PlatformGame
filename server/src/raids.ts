@@ -108,6 +108,8 @@ export interface EventRow {
     registration_open: number;
     capacity: number;
     clan_capacity: number;
+    /** §44 (migration 0250): the registered players per clan, 1 to 100 (clan_capacity keeps MIN(it, 50)); null: an older row. */
+    clan_slots?: number | null;
     difficulty: number;
     rewards_text: string;
     published_at: string | null;
@@ -198,7 +200,7 @@ function eventView(e: EventRow, now: string) {
         lock_minutes: e.lock_minutes,
         registration_open: e.registration_open === 1,
         capacity: e.capacity,
-        clan_capacity: e.clan_capacity,
+        clan_capacity: clanSlotsOf(e), // §44: 1 to 100
         difficulty: e.difficulty,
         state: raidState(e, now),
         published: e.published_at !== null,
@@ -229,6 +231,12 @@ function eventView(e: EventRow, now: string) {
         catchup_of: e.catchup_of ?? null,
     };
 }
+
+/** §44: the registered players an event takes per clan (1 to 100: clan_slots; an older row: clan_capacity). */
+export const clanSlotsOf = (e: { clan_capacity: number; clan_slots?: number | null }) => e.clan_slots ?? e.clan_capacity;
+/** §44: the most a world event's clan may register (a clan's members: MAX_CLAN_MEMBERS), and what the old column keeps (its CHECK). */
+export const MAX_CLAN_SLOTS = 100;
+const OLD_CLAN_CAPACITY = 50;
 
 /** The columns of an event with its counts, for the clan bound at ?1 and the player at ?2. */
 const EVENT_SELECT = `SELECT e.*, oc.tag AS org_tag, oc.name AS org_name,
@@ -543,7 +551,7 @@ export async function getEvent(ctx: Ctx, viewer: AuthInfo | null): Promise<Respo
     const body = (await bodiesOf(db, [e.id])).get(e.id) ?? { body: {}, effects: [] };
     const result = (await resultSummaries(db, [e.id], c)).get(e.id) ?? null; // 2.69: the official result once frozen
     const reviews = (await reviewSummaries(db, [e.id])).get(e.id) ?? NO_REVIEWS; // 2.77.4: the players' reviews
-    const aftermath = await aftermathOf(db, e.id, me, clan?.id ?? null); // 2.81: « Après Asterion » (its time, the clans of the fall)
+    const aftermath = await aftermathOf(db, e.id, me, clan?.id ?? null); // 2.81, §43: the viewing together, « Le Balancier » (its time, the clans of the fall)
     return json(ctx, {
         server_time: now,
         ...(aftermath ? { aftermath } : {}),
@@ -924,7 +932,7 @@ export async function registerMe(ctx: Ctx): Promise<Response> {
              JOIN raid_clan_entries x ON x.event_id = e.id AND x.clan_id = m.clan_id
              WHERE e.id = ?1 AND e.published_at IS NOT NULL AND e.cancelled_at IS NULL AND e.registration_open = 1 AND ?3 < e.lock_at
                AND (e.capacity = 0 OR (SELECT COUNT(*) FROM raid_registrations r WHERE r.event_id = e.id) < e.capacity)
-               AND (SELECT COUNT(*) FROM raid_registrations r WHERE r.event_id = e.id AND r.clan_id = m.clan_id) < e.clan_capacity
+               AND (SELECT COUNT(*) FROM raid_registrations r WHERE r.event_id = e.id AND r.clan_id = m.clan_id) < COALESCE(e.clan_slots, e.clan_capacity)
              ON CONFLICT (event_id, player_id) DO NOTHING`,
         )
         .bind(id, me, now)
@@ -940,7 +948,7 @@ export async function registerMe(ctx: Ctx): Promise<Response> {
                 fresh.kind === "world" ? "Votre clan n'est pas inscrit : le chef ou un officier l'inscrit d'abord." : "Votre clan ne participe pas à ce raid.",
             );
         if (fresh.registration_open !== 1) throw Errors.conflict("REGISTRATION_CLOSED", "Les inscriptions de cet événement sont fermées.");
-        if ((fresh.my_clan_players ?? 0) >= fresh.clan_capacity) throw Errors.conflict("CLAN_FULL", `Votre clan a déjà ${fresh.clan_capacity} inscrits : c'est complet.`);
+        if ((fresh.my_clan_players ?? 0) >= clanSlotsOf(fresh)) throw Errors.conflict("CLAN_FULL", `Votre clan a déjà ${clanSlotsOf(fresh)} inscrits : c'est complet.`);
         throw Errors.conflict("RAID_FULL", "Ce raid est complet.");
     }
     await notifyMemberUpdate(ctx, e, clan.id, me, "in");
@@ -1121,7 +1129,7 @@ function readWorldFields(body: Record<string, unknown>, required: boolean): Worl
     f.lock_minutes = v.int("lock_minutes", { min: 0, max: 240, optional: true });
     f.registration_open = v.bool("registration_open", { optional: true });
     f.capacity = v.int("capacity", { min: 0, max: 100000, optional: true });
-    f.clan_capacity = v.int("clan_capacity", { min: 1, max: 50, optional: true });
+    f.clan_capacity = v.int("clan_capacity", { min: 1, max: MAX_CLAN_SLOTS, optional: true }); // §44: 1 to 100
     f.difficulty = v.int("difficulty", { min: 1, max: 5, optional: true });
     f.rewards_text = v.str("rewards_text", { max: MAX_REWARDS_TEXT, optional: true, trim: true });
     f.start = readStart(v, v.str("starts_at", { max: 40, optional: !required }), Math.max(MIN_AHEAD_MS, ((f.lock_minutes ?? 30) + 5) * 60000), MAX_WORLD_AHEAD_MS);
@@ -1174,8 +1182,8 @@ export async function adminCreate(ctx: Ctx): Promise<Response> {
     await db
         .prepare(
             `INSERT INTO raid_events (id, kind, raid, format, clan_id, starts_at, lock_minutes, lock_at, ends_at, registration_open, capacity, clan_capacity,
-               difficulty, rewards_text, published_at, created_by, created_at, updated_at, late_minutes)
-             VALUES (?1, 'world', ?2, ?3, NULL, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, NULL, ?13, ?14, ?14, ?15)`,
+               difficulty, rewards_text, published_at, created_by, created_at, updated_at, late_minutes, clan_slots)
+             VALUES (?1, 'world', ?2, ?3, NULL, ?4, ?5, ?6, ?7, ?8, ?9, MIN(?10, ${OLD_CLAN_CAPACITY}), ?11, ?12, NULL, ?13, ?14, ?14, ?15, ?10)`,
         )
         .bind(id, f.raid ?? "asterion", f.format, t.starts_at, lock, t.lock_at, t.ends_at, f.registration_open === false ? 0 : 1, f.capacity ?? 0,
             f.clan_capacity ?? 50, f.difficulty ?? 3, f.rewards_text ?? "", auth.player.id, now, f.late_minutes ?? null)
@@ -1220,17 +1228,18 @@ export async function adminUpdate(ctx: Ctx): Promise<Response> {
         lock_minutes: lock,
         registration_open: open,
         capacity: f.capacity ?? e.capacity,
-        clan_capacity: f.clan_capacity ?? e.clan_capacity,
+        clan_capacity: f.clan_capacity ?? clanSlotsOf(e),
         difficulty: f.difficulty ?? e.difficulty,
         rewards_text: f.rewards_text ?? e.rewards_text,
         late_minutes: f.late_minutes === undefined ? (e.late_minutes ?? null) : f.late_minutes,
     };
-    const changes = (Object.keys(next) as (keyof typeof next)[]).filter((k) => next[k] !== ((e as unknown as Record<string, unknown>)[k] ?? null));
+    const was: Record<string, unknown> = { ...(e as unknown as Record<string, unknown>), clan_capacity: clanSlotsOf(e) }; // §44
+    const changes = (Object.keys(next) as (keyof typeof next)[]).filter((k) => next[k] !== (was[k] ?? null));
     if (changes.length === 0) return json(ctx, { event: { ...eventView(e, now), rewards_text: e.rewards_text }, changes });
     await db
         .prepare(
             `UPDATE raid_events SET raid = ?2, format = ?3, starts_at = ?4, lock_at = ?5, ends_at = ?6, lock_minutes = ?7, registration_open = ?8,
-               capacity = ?9, clan_capacity = ?10, difficulty = ?11, rewards_text = ?12, updated_at = ?13, late_minutes = ?14
+               capacity = ?9, clan_capacity = MIN(?10, ${OLD_CLAN_CAPACITY}), clan_slots = ?10, difficulty = ?11, rewards_text = ?12, updated_at = ?13, late_minutes = ?14
              WHERE id = ?1 AND cancelled_at IS NULL`,
         )
         .bind(id, next.raid, next.format, next.starts_at, next.lock_at, next.ends_at, next.lock_minutes, next.registration_open, next.capacity,

@@ -38,7 +38,6 @@ constexpr ActionInfo kActions[kActionCount] = {
     {"ghost_toggle", "Afficher / masquer les fantômes", kScopeRun, G::Ghosts},
     {"focus_toggle", "Mode concentré", kScopeRun, G::Game},
     {"raid_map", "Carte du raid (agrandir)", kScopeRaid, G::Raid},
-    {"raid_menu", "Menu du raid", kScopeRaid, G::Raid},
     {"bot_orders", "Ordres aux joueurs simulés", kScopeRaid, G::Raid},
     {"bot_thoughts", "Pensées des joueurs simulés", kScopeRaid, G::Raid},
     // 2.95: the raid's chat (its channel: read only while it is open, never with the game's keys).
@@ -191,11 +190,10 @@ void InputBindings::resetKeyboard() {
     set(Action::GhostToggle, SDL_SCANCODE_G);
     set(Action::FocusToggle, SDL_SCANCODE_T);
     set(Action::RaidMap, SDL_SCANCODE_M);  // 2.72: the raid's large map
-    set(Action::RaidMenu, SDL_SCANCODE_TAB);  // 2.75.5: the raid's menu
     set(Action::BotOrders, SDL_SCANCODE_C);    // 2.79: a raid test's order wheel
     set(Action::BotThoughts, SDL_SCANCODE_V);  // 2.79: the simulated players' thoughts
     set(Action::ChatOpen, SDL_SCANCODE_T);        // 2.95: the raid's chat (T, as in Minecraft)
-    set(Action::ChatChannel, SDL_SCANCODE_TAB);   // its channel, while it is open (the raid's menu is not read then)
+    set(Action::ChatChannel, SDL_SCANCODE_TAB);   // its channel, while it is open (§42: Tab opens no menu in a raid any more)
     // 2.91: training's StartPos and measure points (no gameplay key uses F5 to F8; the gamepad
     // has no button of its own for them: View held + the d-pad, see GameScene).
     set(Action::StartPosPlace, SDL_SCANCODE_F5);
@@ -284,9 +282,7 @@ void InputBindings::resetGamepad() {
     set(Action::FocusToggle, B::button(SDL_GAMEPAD_BUTTON_MISC1), B::button(SDL_GAMEPAD_BUTTON_TOUCHPAD));
     // 2.72: the raid's large map on View / Back / Select (− on Switch, Share on PlayStation).
     set(Action::RaidMap, B::button(SDL_GAMEPAD_BUTTON_BACK));
-    // 2.75.5: the raid's menu on the left stick's click (L3), the button of the ghosts of Ghost
-    // Racing: never in the same game (no ghost in a raid, no raid menu out of one).
-    set(Action::RaidMenu, B::button(SDL_GAMEPAD_BUTTON_LEFT_STICK));
+    // §42: the raid's menu has no button of its own any more (L3 until then): it is in the pause.
     // 2.79: a raid test's order wheel on the right stick's click (R3); the thoughts are shown or hidden from the
     // wheel itself (and Paramètres › HUD › « Raids »), no button of their own by default.
     set(Action::BotOrders, B::button(SDL_GAMEPAD_BUTTON_RIGHT_STICK));

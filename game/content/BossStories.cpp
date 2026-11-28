@@ -452,11 +452,6 @@ std::optional<BossStory> loadAsterionVictory(const std::filesystem::path& dataDi
 
 std::optional<BossStory> loadAsterionVictory(std::string* error) { return loadAsterionVictory(Paths::dataDir(), error); }
 
-std::optional<BossStory> loadAsterionAftermath(const std::filesystem::path& dataDir, std::string* error) {
-    return loadFilm(dataDir / "raids" / "asterion_apres.json", error);
-}
-
-std::optional<BossStory> loadAsterionAftermath(std::string* error) { return loadAsterionAftermath(Paths::dataDir(), error); }
 
 StageAssets stageAssets(const BossStory& s) {
     StageAssets a;
