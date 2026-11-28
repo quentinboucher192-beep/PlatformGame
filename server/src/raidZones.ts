@@ -34,7 +34,7 @@ import { HEART_OBJECTIVE, HEART_UNITS, checkHeartFall, checkHeartOpen, grantHear
 import { RULES, rateLimit } from "./ratelimit";
 import catalogJson from "./raidBranches.json";
 import { Validator } from "./validate";
-import { acceptWipe, spectatorAnswer, spectatorOf } from "./raidWipe";
+import { acceptWipe, answerCalls, answerCallsAfterFall, branchFinished, spectatorAnswer, spectatorOf } from "./raidWipe";
 import { isTest } from "./raidTests";
 
 export interface BranchZone {
@@ -390,7 +390,9 @@ export async function instanceSocket(ctx: Ctx): Promise<Response> {
         )
         .bind(e.id, auth.player.id, inst.id)
         .first();
-    const watch = new URL(ctx.request.url).searchParams.get("watch") === "1" || inst.wiped_zone != null || !!spect || !own;
+    // §42 (titan 17): a group whose branch is finished (its Gigaboss validated before the seven) only watches too.
+    const finished = branchFinished(inst, await doneOf(db, e.id));
+    const watch = new URL(ctx.request.url).searchParams.get("watch") === "1" || inst.wiped_zone != null || !!spect || !own || finished;
     if (watch) headers.set("x-raid-watch", "1");
     else headers.delete("x-raid-watch");
     // 2.95 (raidChat.ts): who this socket is for the chat — its clan and group on the « Raid » channel (« [AUBE]·2 »),
@@ -545,6 +547,11 @@ export async function report(ctx: Ctx): Promise<Response> {
         obj = objectiveIn(cat, objective!);
         if (!obj) return reject("objectif inconnu");
         if (obj.zone !== zone) return reject("objectif d'une autre zone");
+        // §42 (titan 17): the branch finished (its Gigaboss validated before the seven): its group's players spectate, nothing
+        // new is played there (a report of what is validated already changes nothing and is no anomaly).
+        const giga = cat.objectives.find((o) => o.role === "gigaboss");
+        if (!isHeart(inst.branch) && giga && giga.index !== obj.index && isDone(mask, giga.index) && !isDone(mask, obj.index))
+            return reject("branche terminée : ses joueurs regardent les autres groupes");
     }
     // 2.78: a report « zones » names the zone entered among its seats' zones, each of them reachable.
     if (kind === "zones" && !seats.includes(zone)) return reject("zone entrée absente des zones des joueurs");
@@ -652,8 +659,12 @@ export async function report(ctx: Ctx): Promise<Response> {
                     .run();
                 // 2.69: already counted by another group (or at the same moment): journaled for the administrators.
                 if (!counted.meta.changes) await journalDuplicate(db, e.id, id, inst.branch, o.id, o.label, now);
-                // 2.74 (phase 6): the seventh gigaboss down opens the Cœur d'Asterion (told once).
-                if (o.role === "gigaboss") await checkHeartOpen(db, e, now);
+                // 2.74 (phase 6): the seventh gigaboss down opens the Cœur d'Asterion (told once). §42: every group there
+                // finished its branch; one may answer a call for help waiting already (the server answers it).
+                if (o.role === "gigaboss") {
+                    await checkHeartOpen(db, e, now);
+                    await answerCallsAfterFall(db, e.id, inst.branch);
+                }
                 // 2.75: the zone finished with this objective: written once (the raid's feed tells it).
                 await checkZoneFinished(db, e.id, cat, inst.branch, o.zone, id, now);
             }
@@ -687,6 +698,8 @@ export async function report(ctx: Ctx): Promise<Response> {
             // 2.75: every player of the instance down at once: out of the zone for good, spectators. 2.78: across
             // its zones (each one to retake).
             await acceptWipe(ctx, e.id, inst, zone, now, seats.length ? [...new Set(seats.filter((z) => z > 0))].sort((a, b) => a - b) : [zone]);
+            // §42 (titan 17): its call for help, answered by the server with the group of the clan that finished the earliest.
+            await answerCalls(db, e.id, inst.clan_id);
         } else if (kind === "zones") {
             // 2.78: where each player is (each one changes zone alone). The newest step wins; the instance's zone
             // (its place on the older maps) is the one of the most players, ties the lowest.

@@ -22,7 +22,7 @@ constexpr const char* kIndexFormat = "cosmic.tas.online";
 constexpr int64_t kMaxRecordBytes = 1024 * 1024;
 constexpr int64_t kMaxReplayBytes = 1024 * 1024;
 /// The list again after this long; after a failure, sooner.
-constexpr float kListEvery = 6.0f * 3600.0f;
+constexpr float kListEvery = 20.0f * 60.0f;  // 2.104: was 6 hours (a new run took that long to show)
 constexpr float kListRetry = 10.0f * 60.0f;
 constexpr float kFirstList = 60.0f;
 

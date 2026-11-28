@@ -261,10 +261,6 @@ std::optional<BossStory> loadAsterionFilm(const std::filesystem::path& dataDir, 
 /// tools/assetgen/environment/story_asterion_victoire.py), from `dataDir` (default: the game's).
 std::optional<BossStory> loadAsterionVictory(std::string* error = nullptr);
 std::optional<BossStory> loadAsterionVictory(const std::filesystem::path& dataDir, std::string* error);
-/// 2.81: « Après Asterion », what the fall changes in the world (data/raids/asterion_apres.json, its scenes
-/// written by tools/assetgen/environment/story_asterion_apres.py), from `dataDir` (default: the game's).
-std::optional<BossStory> loadAsterionAftermath(std::string* error = nullptr);
-std::optional<BossStory> loadAsterionAftermath(const std::filesystem::path& dataDir, std::string* error);
 /// The whole story with its title card (texts as given: the French ones).
 float duration(const BossStory& s);
 constexpr int kVersion = 2;  // the newest format read (1: paintings, 2: animated scenes)

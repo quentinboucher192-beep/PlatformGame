@@ -290,7 +290,7 @@
   "sounds/checkpoint.wav": {
    "game/gameplay/entities/InteractiveEntities.cpp": 2,
    "game/gameplay/entities/ZoneEntities.cpp": 1,
-   "ui/screens/RaidGameScene.cpp": 1
+   "ui/screens/RaidGameScene.cpp": 3
   },
   "sounds/collect_orb.wav": {
    "game/gameplay/entities/PickupEntities.cpp": 4
@@ -461,7 +461,7 @@
   },
   "sounds/player_death.wav": {
    "game/player/PlayerActions.cpp": 1,
-   "ui/screens/RaidGameScene.cpp": 1
+   "ui/screens/RaidGameScene.cpp": 2
   },
   "sounds/player_hurt.wav": {
    "game/player/PlayerActions.cpp": 1
@@ -469,7 +469,7 @@
   "sounds/portal.wav": {
    "game/gameplay/GameWorld.cpp": 1,
    "game/gameplay/entities/InteractiveEntities.cpp": 1,
-   "ui/screens/RaidGameScene.cpp": 1
+   "ui/screens/RaidGameScene.cpp": 4
   },
   "sounds/pound_dive.wav": {
    "game/enemies/DragonAttacks.cpp": 2,
@@ -863,9 +863,6 @@
   },
   "ui/enemy_arrow.png": {
    "game/gameplay/EnemyArrows.cpp": 1
-  },
-  "ui/films/asterion_apres.png": {
-   "ui/screens/FilmCatalog.cpp": 1
   },
   "ui/films/asterion_balancier.png": {
    "ui/screens/FilmCatalog.cpp": 1

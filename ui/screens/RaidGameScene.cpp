@@ -39,9 +39,10 @@
 // (raid::RaidRun::finishes, counted in the simulation), reported to the server like the other tables.
 // 2.75.5 (docs/RAIDS.md §21): no card opens by itself during the game any more. A zone finished, the
 // group eliminated, a zone taken back, a gigaboss fallen, a link of the titan: a short notification
-// under the menu's button (ui/online/RaidMenu, never a key nor the focus taken), and the raid's menu
-// the player opens and closes (Action::RaidMenu) with what is left, the zones' tables, the journal,
-// the group and the titan; this player's inputs neutral while it is open, as in the pause.
+// (ui/online/RaidMenu, never a key nor the focus taken), and the raid's menu with what is left, the zones'
+// tables, the journal, the group and the titan; this player's inputs neutral while it is open, as in the
+// pause. §42 (the user's wish): that menu is reached from the pause only (« Menu du raid »; the full
+// raid's simulation: its panel, which has its sections too): no key (Tab, L3) and no HUD button any more.
 // 2.80 (docs/RAIDS.md « Tester avec des joueurs invités »): an administrator's test with invited players (one zone or the whole raid):
 // the administrator creates it on the server at the launch (raidTests.ts), starts its relay on seat 0
 // and sends the invitations (ui/online/RaidTestGuests: invited, cancelled, « Invincible » and group
@@ -235,7 +236,25 @@ public:
             fail_ = "Les zones du raid sont introuvables dans les données du jeu : réinstallez le jeu.";
             return;
         }
+        ownBranch_ = entry_.branch;
+        // §42: back while the group's branch is finished (the server's spectator link): spectators of the other groups.
+        if (entry_.finished) {
+            finished_ = true;
+            ownInstance_ = entry_.instanceId;
+        }
         g_.ui.setFocus("raidgame/start");
+        // §43: Asterion's film at the player's first entry into this event's arena, before they are placed in its instance
+        // (which plays on meanwhile: they join it when the film ends or is skipped); never again in this event (noted at
+        // once: a reconnection does not play it again).
+        if (asterionfilm::arenaIntroDue(g_, entry_.eventId)) {
+            asterionfilm::arenaIntroSeen(g_, entry_.eventId);
+            if (auto film = asterionfilm::makeArenaIntro(g_, [this, life = std::weak_ptr<int>(life_)](bool) {
+                    if (!life.expired() && !link_ && !connecting_) connect();
+                })) {
+                g_.app.pushScene(std::move(film));
+                return;
+            }
+        }
         connect();
     }
 
@@ -921,12 +940,100 @@ public:
         bindView();
     }
 
-    /// 2.74 (phase 6): the film of Asterion's fall, over the combat (which keeps running: neutral inputs).
+    /// 2.74 (phase 6): the film of Asterion's fall, over the combat (which keeps running: neutral inputs). Once.
     void playVictory() {
+        if (victoryPlayed_) return;
+        victoryPlayed_ = true;
+        overPlayed_ = true;  // §43: the raid is over
+        outcome_ = "victoire";
         // 2.75.5: the world's event in the journal (the film, the end of the raid, stays as it was).
         notify("MONDE · Asterion est tombé", "Le Cœur a cédé sous les coups de tous les groupes.", kGold, raidmenu::Section::Titan, nullptr);
-        // 2.81: then « Après Asterion », with the clans of the fall at the server's time (a test: the generic text)
-        asterionfilm::playFall(g_, test_ ? std::string() : entry_.eventId, true);
+        // §43: then « Le Balancier » with the clans of the fall at the server's time (a test: from its start), then the end
+        // screen and the home screen (never a wait in the arena).
+        asterionfilm::playFall(g_, test_ ? std::string() : entry_.eventId, true, endAfter());
+    }
+
+    /// §43: the raid is over (the server's outcome; in a test, the simulation's): its films for this player — the victory
+    /// and « Le Balancier », or « Encore un tour » (Asterion survived) — then the end screen. Once, whatever told it first
+    /// (the Heart's fall here, the server's word, the link ending with the event).
+    void raidOver(const std::string& outcome) {
+        if (overPlayed_) return;
+        if (outcome == "victoire") {
+            playVictory();
+            return;
+        }
+        overPlayed_ = true;
+        outcome_ = outcome;
+        notify(outcome == "defaite_temps" ? "DÉFAITE · Temps écoulé" : "DÉFAITE · Tous les groupes sont éliminés",
+               outcome == "defaite_temps" ? "Le Cœur d'Asterion est encore debout à la fin du raid." : "Plus aucun groupe en jeu pour reprendre les zones.",
+               Color{255, 120, 120, 255}, raidmenu::Section::Titan, "sounds/player_death.wav");
+        asterionfilm::playDefeat(g_, true, endAfter());
+    }
+
+    /// §43: what follows the films of the end (ended or skipped): the end screen, while this screen still lives.
+    std::function<void()> endAfter() {
+        return [this, life = std::weak_ptr<int>(life_)] {
+            if (!life.expired()) showEnd();
+        };
+    }
+
+    /// §43: the end screen: how the raid ended, its results, then the home screen by itself (a test: back where it was
+    /// launched). The raid's screen goes (its link closed), a test's stays under it until its way back.
+    void showEnd() {
+        if (endShown_) return;
+        endShown_ = true;
+        RaidEndInfo info;
+        info.eventId = test_ ? std::string() : entry_.eventId;
+        info.outcome = outcome_.empty() ? std::string("victoire") : outcome_;
+        info.lines = endLines();
+        info.test = test_;
+        if (test_) {
+            info.back = [this, life = std::weak_ptr<int>(life_)] {
+                if (!life.expired()) leave();
+            };
+            g_.app.pushScene(makeRaidEnd(g_, std::move(info)));
+            return;
+        }
+        stopCatchUp();
+        if (link_) link_->close();
+        g_.app.switchScene(makeRaidEnd(g_, std::move(info)), 0.3f);
+    }
+
+    /// §43: what the end screen says beyond the outcome (from the simulation in a test, else the server's word).
+    std::vector<std::string> endLines() const {
+        std::vector<std::string> out;
+        if (sim_) {
+            out.push_back("Gigaboss tombés : " + std::to_string(sim_->gigabossesDown()) + " / 7 · Cœur : " +
+                          (sim_->heartFallen() ? std::string("tombé") : sim_->heartOpen() ? std::string("debout") : std::string("fermé")) + " · " +
+                          std::to_string(sim_->tick() / (60u * static_cast<uint32_t>(kSimHz))) + " min de raid");
+            out.push_back("Test : rien n'est compté ni envoyé.");
+            return out;
+        }
+        if (test_) {
+            out.push_back("Test : rien n'est compté ni envoyé.");
+            return out;
+        }
+        if (outcome_ == "defaite_temps") out.push_back("Le Cœur d'Asterion est encore debout à la fin du raid : Asterion survit.");
+        else if (outcome_ == "defaite_groupes") out.push_back("Tous les groupes de votre clan ont été éliminés.");
+        else out.push_back("Le Cœur a cédé sous les coups de tous les groupes.");
+        out.push_back("Les résultats comptent dès que le serveur les a validés : contributions, classements et récompenses dans « Résultats du raid ».");
+        return out;
+    }
+
+    /// §43: how the raid stands for this player's clan (the server's outcome), for every player of it (in an instance, a
+    /// spectator, a link that ended or failed, a return after the end): every 15 s, every 3 s once its end is near or the
+    /// link is gone. Display only: the server decides.
+    void pollOutcome() {
+        const bool urgent = ended_ || !fail_.empty() || reconnect_.active() || (raidEndKnown_ && raidSeconds() >= raidEnd_ - 2.0f);
+        outcomeAt_ = clock_ + (urgent ? 3.0f : 15.0f);
+        const std::string inst = !ownInstance_.empty() ? ownInstance_ : entry_.instanceId;
+        if (inst.empty() || entry_.eventId.empty()) return;
+        g_.online.send("GET", "/api/v1/raids/instances/" + inst + "/watch", Json(), OnlineService::guard(life_, [this](const ApiResult& r) {
+                           if (!r.ok) return;
+                           const Json o = r.data.value("outcome", Json());
+                           const std::string id = o.is_object() ? jstr(o, "id") : std::string();
+                           if (id == "victoire" || id == "defaite_temps" || id == "defaite_groupes") raidOver(id);
+                       }));
     }
 
     void catchUp() {
@@ -1002,7 +1109,7 @@ public:
             spectatorWait_ += dt;
             if (spectatorWait_ > 4.0f) {
                 if (ownInstance_.empty()) ownInstance_ = entry_.instanceId;
-                if (clock_ - spec_.fetchedAt > 10.0f) fetchTargets();
+                if (clock_ - spec_.fetchedAt > (finished_ ? 5.0f : 10.0f)) fetchTargets();
                 if (!spec_.targets.empty()) {
                     spectatorWait_ = 0.0f;
                     spec_.on = true;
@@ -1030,6 +1137,7 @@ public:
             const bool inPlay = !link_->joinedLate() || tick_ >= link_->rejoinAt();  // what happened before this game came: not told
             if (run_->heartWonNow() && inPlay) playVictory();  // 2.72: the validated victory
             if (run_->gigaboss().fellNow() && inPlay) gigabossFell();  // 2.75.5: its notification, « Résultats du raid » in the menu
+            checkFinished();                                           // §42: the branch finished (validated): spectators soon
             if (const int z = run_->zoneFinishedNow(); z && inPlay) zoneDone(z);  // 2.75
             if (run_->wipedNow() && inPlay) groupWiped();  // 2.75.1: every computer, this step
             watchBranch(inPlay);  // 2.75.5: another zone finished, a link of the titan on
@@ -1045,7 +1153,8 @@ public:
         sentUpTo_ = target;
         // 2.72: a film over the combat holds this player only; 2.75: the group wiped: neutral frames (the relay
         // goes on for the others); 2.75.5: the raid's menu the player opened, as the pause (never a notification).
-        InputFrame f = overlay_.frame(g_.app.input().consumePlayerInput(), paused_, g_.app.topScene() != this, run_->wiped());
+        // §42: the branch finished: its players spectate (neutral frames, as a wiped group's).
+        InputFrame f = overlay_.frame(g_.app.input().consumePlayerInput(), paused_, g_.app.topScene() != this, run_->wiped() || finished_);
         // A power offered to this player (2.75: the armory's tablets): the answer of its choice window,
         // through the frame like every choice (the replays stay exact).
         if (const auto& offer = run_->world().powerOffer(); offer && offer->player == local_ && pendingChoice_ != 0) {
@@ -1159,6 +1268,13 @@ public:
         }
         if (reconnect_.active()) updateReconnect();
         if (run_ && clock_ >= branchAt_) fetchBranch();  // 2.75: the zones to take back (a group fell there)
+        // §43: the raid's end, told to every one of its players (the server's word).
+        if (!overPlayed_ && !entry_.eventId.empty()) {
+            const bool urgent = ended_ || !fail_.empty() || reconnect_.active() || (raidEndKnown_ && raidSeconds() >= raidEnd_ - 2.0f);
+            if (clock_ >= outcomeAt_ || (urgent && outcomeAt_ - clock_ > 3.0f)) pollOutcome();
+        }
+        // §42: 5 s after the validated fall (seen by its players), the finished group spectates.
+        if (!finished_ && finishedAt_ >= 0.0f && clock_ - finishedAt_ >= kSpectateAfter) enterFinished();
         if (link_ && !run_ && fail_.empty() && !reconnect_.active() && link_->go()) begin();
         if (link_ && !link_->error().empty() && fail_.empty() && !run_ && !reconnect_.active()) fail_ = link_->error();
         if (link_ && link_->connectionLost() && fail_.empty() && !run_ && !reconnect_.active()) fail_ = link_->endReason();  // lost in the lobby
@@ -1215,7 +1331,7 @@ public:
             menuBack = true;
         } else {
             contribOpen_ = false;
-            menuBack = overlay_.menu.handleKeys(g_.app.input(), menuAllowed, menuSectionNow());
+            menuBack = overlay_.menu.handleKeys(g_.app.input(), menuAllowed);  // §42: only the pause opens it
         }
         if (overlay_.menu.isOpen()) bigMap_ = false;
         if (!menuWasOpen && !menuBack && !wheelWasOpen && !ended_ && g_.app.topScene() == this && simPanel_ < 0 && !panelJustClosed_ && !guestsOpen() &&
@@ -1460,11 +1576,28 @@ public:
         if (relay_.admin && sim_->seated()) return {sim_->viewed(), 0};
         if (!relay_.admin && relay_.started) {
             const coopnet::TestSeat e = myPlace();
-            if (e.placed() && e.group < n) return {e.group, e.seat};
+            // §42: a place in a spectating group: the view goes to a group still playing.
+            if (e.placed() && e.group < n && !sim_->group(e.group).spectating) return {e.group, e.seat};
         }
-        return {std::clamp(relay_.shown, 0, n - 1), -1};
+        return {relayShown(), -1};
+    }
+
+    /// The group a relayed test's player watches while not placed in one (§42: never a spectating one while another plays).
+    int relayShown() const {
+        const int n = static_cast<int>(sim_->groups().size());
+        const int g = std::clamp(relay_.shown, 0, n - 1);
+        if (!sim_->group(g).spectating) return g;
+        const std::vector<int> playing = sim_->playing();
+        return playing.empty() ? g : playing.front();
     }
     int shownGroup() const { return relay_.on ? boundPlace_.first : sim_->viewed(); }
+    /// §42: the group whose place this computer keeps while it spectates (its Gigaboss fell before the seven), -1 none.
+    int simHome() const {
+        if (!relay_.on) return sim_->home();
+        if (relay_.admin) return sim_->home();
+        const coopnet::TestSeat e = myPlace();
+        return e.placed() && e.group < static_cast<int>(sim_->groups().size()) && sim_->group(e.group).spectating ? e.group : -1;
+    }
     bool shownSeated() const { return relay_.on ? boundPlace_.second >= 0 : sim_->seated(); }
 
     /// One step of the raid, within the image's budget of time (the main thread never waits on it: past
@@ -1498,22 +1631,62 @@ public:
         if (sim_->group(place.first).session.get() != boundSession_ || place != boundPlace_) {
             if (run_->wipedNow()) groupWiped();
             bindView();
+            simEnded();
             return;
         }
         if (relay_.on) syncQuiet();
         if (const int z = run_->zoneFinishedNow()) zoneDone(z);
         if (run_->wipedNow()) groupWiped();
-        if (run_->heartWonNow() && !victoryPlayed_) {
-            victoryPlayed_ = true;
-            playVictory();
-        }
+        if (run_->heartWonNow()) playVictory();
+        simEnded();  // §43
         if (run_->zoneSerial() != serial_) zoneReady();
+    }
+
+    /// §43: the simulated raid decided (the Heart's fall, the time over, every group wiped): its films, then the end screen
+    /// and back to the administration (never a test left running with nothing more to do).
+    void simEnded() {
+        using O = raid::RaidSimulation::Outcome;
+        if (overPlayed_ || sim_->outcome() == O::Running) return;
+        if (sim_->outcome() == O::Victory) playVictory();
+        else raidOver(sim_->outcome() == O::DefeatTime ? "defaite_temps" : "defaite_groupes");
+    }
+
+    /// §42: this computer's place in the full raid: its group finished its branch (spectators: the view goes to a group
+    /// still playing), or plays again (a call for help answered, the Cœur): told once each.
+    void simHomeTold(const std::pair<int, int>& place) {
+        const int home = simHome();
+        if (home >= 0 && homeSeen_ < 0) {
+            const raid::RaidSimulation::Group& g = sim_->group(home);
+            notify("VOTRE GROUPE A FINI SA BRANCHE", g.name + " regarde les groupes encore en jeu jusqu'à la chute des sept Gigaboss, un appel à l'aide ou la fin du raid.",
+                   kGreen, raidmenu::Section::Group, "sounds/checkpoint.wav");
+        } else if (home < 0 && homeSeen_ >= 0 && place.second >= 0 && place.first == homeSeen_) {  // the same group, playing again
+            const raid::RaidSimulation::Group& g = sim_->group(place.first);
+            notify(g.branch == sim_->heartIndex() ? std::string("LE CŒUR D'ASTERION EST OUVERT") : std::string("APPEL À L'AIDE — votre groupe repart"),
+                   g.branch == sim_->heartIndex() ? "Les sept Gigaboss sont tombés : " + g.name + " y va, dans sa propre instance."
+                                                  : g.name + " remplace le Groupe " + std::to_string(g.relieves) + ", éliminé : " + g.session->run().branch().name + ".",
+                   kGold, raidmenu::Section::Group, "sounds/portal.wav");
+        }
+        homeSeen_ = home;
+    }
+
+    /// §42: the group shown spectates (its Gigaboss fell before the seven: its instance no longer steps): the view goes to a
+    /// group still playing (local; a relayed test's place: simPlace picks it).
+    void simFollowPlay() {
+        if (relay_.on || sim_->seated()) return;
+        const raid::RaidSimulation::Group& shown = sim_->group(sim_->viewed());
+        if (!shown.spectating) return;
+        const std::vector<int> playing = sim_->playing();
+        if (playing.empty()) return;
+        sim_->watch(playing.front());
+        bindView();
     }
 
     /// Once an image: its budget again, the speed measured, the world's events as notes, the zones to take
     /// back (the large map), the spectator's keys.
     void updateSim() {
         if (!sim_) return;
+        simHomeTold(simPlace());  // §42
+        simFollowPlay();
         simSpent_ = 0.0;
         panelJustClosed_ = false;
         if (clock_ - speedAt_ >= 1.0f) {
@@ -1538,37 +1711,107 @@ public:
                 simPanel_ = -1;
                 panelJustClosed_ = true;  // the same press must not open the pause
             } else if (simKeys_.fresh(in, Action::RaidMap)) {
-                simPanel_ = (simPanel_ + 1) % 4;  // 2.79: the panel's next tab (M, Retour on the gamepad)
+                simPanel_ = (simPanel_ + 1) % kSimTabs;  // 2.79: the panel's next tab (M, Retour on the gamepad)
             } else if (simPanel_ == 1) {
                 // 2.79: the contributions' keys (parts, tabs, sort, rows); Échap / B closes the panel above.
                 simContrib_.handleKeys(in, simContribModel());
+            } else if (simPanel_ >= 4) {
+                // §42: the raid menu's sections in the panel: Haut / Bas scroll, Entrée / A acts (« Chat du raid »).
+                if (simKeys_.pressed(in, Action::MenuUp)) overlay_.menu.scrollBy -= 90.0f;
+                if (simKeys_.pressed(in, Action::MenuDown)) overlay_.menu.scrollBy += 90.0f;
+                overlay_.menu.confirm = simKeys_.pressed(in, Action::MenuConfirm);
             }
             return;
         }
-        // Watching a group: the previous / next of its players in play (Q / E, LB / RB).
-        if (local_ < 0 && !paused_ && !bigMap_ && !chat_.open && run_ && g_.app.topScene() == this) {
+        // Watching a group: the previous / next of its players in play (Q / E, LB / RB), §42 across the groups still
+        // playing; the previous / next group (Haut / Bas).
+        if (local_ < 0 && !paused_ && !bigMap_ && !chat_.open && run_ && g_.app.topScene() == this && !overlay_.menu.isOpen()) {
             if (in.menuPressed(Action::MenuTabNext)) watchNext(+1);
             if (in.menuPressed(Action::MenuTabPrev)) watchNext(-1);
+            if (in.menuPressed(Action::MenuUp)) simWatchGroup(-1);
+            if (in.menuPressed(Action::MenuDown)) simWatchGroup(+1);
         }
     }
 
+    /// Whether seat `s` of the group shown has a player (in the world of its own zone).
+    bool simSeatTaken(int s) const {
+        const GameWorld* sw = run_->worldOf(run_->zoneOf(s));
+        return sw && s < sw->teamSize() && sw->member(s).presence != GameWorld::Presence::Vacant;
+    }
+
+    void simSetWatchSeat(int s) {
+        if (s != watchSeat_) blend_.start(view_);  // 2.77.2: eased
+        watchSeat_ = s;
+        run_->setCameraFollow(s);
+        renderer_.setOpaquePlayers(1u << s);
+    }
+
+    /// The next (+1) or previous (−1) player of the group shown; §42: past its last (first) one, the first (last) player of
+    /// the next (previous) group still playing (it wraps within the group when it is the only one).
     void watchNext(int dir) {
         const int n = run_->world().teamSize();
-        for (int k = 1; k <= n; ++k) {
+        for (int s = (watchSeat_ < 0 ? (dir > 0 ? -1 : n) : watchSeat_) + dir; s >= 0 && s < n; s += dir)
+            if (simSeatTaken(s)) {
+                simSetWatchSeat(s);  // 2.78: every player of the group, whatever their zone
+                return;
+            }
+        const std::vector<int> playing = sim_->playing();
+        const int shown = shownGroup();
+        const bool alone = playing.empty() || (playing.size() == 1 && playing.front() == shown);
+        if (!alone && simWatchGroup(dir, dir < 0)) return;
+        for (int k = 1; k <= n; ++k) {  // round the group
             const int s = ((watchSeat_ < 0 ? 0 : watchSeat_) + dir * k + n * 4) % n;
-            // 2.78: every player of the group, whatever their zone (the camera goes to the zone of the one watched).
-            const GameWorld* sw = run_->worldOf(run_->zoneOf(s));
-            if (!sw || s >= sw->teamSize() || sw->member(s).presence == GameWorld::Presence::Vacant) continue;
-            if (s != watchSeat_) blend_.start(view_);  // 2.77.2: eased
-            watchSeat_ = s;
-            run_->setCameraFollow(s);
-            renderer_.setOpaquePlayers(1u << s);
-            return;
+            if (simSeatTaken(s)) {
+                simSetWatchSeat(s);
+                return;
+            }
         }
+    }
+
+    /// §42: the next (+1) or previous (−1) group still playing (in their order; it wraps), its first player (`last`: its
+    /// last one). False when there is none.
+    bool simWatchGroup(int dir, bool last = false) {
+        const std::vector<int> playing = sim_->playing();
+        if (playing.empty()) return false;
+        const int shown = shownGroup();
+        const int G = static_cast<int>(playing.size());
+        int at = -1;
+        for (int k = 0; k < G; ++k)
+            if (playing[static_cast<size_t>(k)] == shown) at = k;
+        int next = 0;
+        if (at < 0) {
+            next = dir > 0 ? 0 : G - 1;
+            for (int k = 0; k < G; ++k)  // from a group that no longer plays: the nearest after it (before it)
+                if (dir > 0 ? playing[static_cast<size_t>(k)] > shown : playing[static_cast<size_t>(G - 1 - k)] < shown) {
+                    next = dir > 0 ? k : G - 1 - k;
+                    break;
+                }
+        } else {
+            next = ((at + dir) % G + G) % G;
+        }
+        const int panel = simPanel_;
+        simWatch(playing[static_cast<size_t>(next)]);
+        simPanel_ = panel;
+        if (!run_) return true;
+        const int n = run_->world().teamSize();
+        for (int k = 0; k < n; ++k) {
+            const int s = last ? n - 1 - k : k;
+            if (simSeatTaken(s)) {
+                simSetWatchSeat(s);
+                break;
+            }
+        }
+        return true;
+    }
+
+    /// The panel's tabs: its own four, then (§42) the raid menu's « Ce qu'il reste à faire », « Groupe » and « Journal ».
+    static constexpr int kSimTabs = 7;
+    static raidmenu::Section simSection(int tab) {
+        return tab == 4 ? raidmenu::Section::Remaining : tab == 5 ? raidmenu::Section::Group : raidmenu::Section::Journal;
     }
 
     void openSimPanel(int tab) {
-        simPanel_ = std::clamp(tab, 0, 3);
+        simPanel_ = std::clamp(tab, 0, kSimTabs - 1);
         simKeys_.reset();  // titan 13: what is held now waits for its release (its tabs, its table's sort)
         simContrib_.keys.reset();
         bigMap_ = false;
@@ -1585,6 +1828,7 @@ public:
         if (g.wiped) t += " · groupe éliminé (spectateurs)";
         else if (shownSeated()) t += local_ == 0 && g.session->autopilot() ? " · vous : pilote automatique (AFK)" : " · vous jouez";
         else t += " · vous regardez";
+        if (const int home = simHome(); home >= 0) t += " · votre groupe : spectateurs (" + sim_->group(home).name + ")";  // §42
         if (simSetup_.background > 1) t += " · autres groupes ×" + std::to_string(simSetup_.background) + " (accéléré)";
         if (speedPct_ < 97) t += " · simulation à " + std::to_string(speedPct_) + " % du temps réel";
         return t;
@@ -1596,10 +1840,11 @@ public:
         raidhud::drawLineBox(g_.ui, statusRect_, statusK_, simStatus(), kGold, true);
     }
 
-    /// Watching a group: whom, and how to change (keyboard, gamepad, mouse), in a free place over the status.
+    /// Watching a group: whom (§42: its group and branch, and this computer's own group when it spectates), and how to
+    /// change player or group (keyboard, gamepad, mouse), in a free place over the status. Measured: each line fitted.
     void drawSimWatch() {
         UIContext& ui = g_.ui;
-        const float w = std::min(ui.s(560), ui.screenW() - ui.s(24)), h = ui.s(70);
+        const float w = std::min(ui.s(680), ui.screenW() - ui.s(24)), h = ui.s(96);
         Rect box{statusRect_.w > 0.0f ? statusRect_.x : ui.s(12), (statusRect_.w > 0.0f ? statusRect_.y : ui.screenH()) - h - ui.s(10), w, h};
         for (int guard = 0; guard < 12; ++guard) {
             bool hit = false;
@@ -1611,18 +1856,32 @@ public:
             if (!hit) break;
         }
         if (box.y < ui.s(4)) return;
+        ui.consumeNavigation(false, true);  // §42: Haut / Bas change the group watched, never a focus here
         ui.panel(box, true, 10);
         const raid::RaidSimulation::Group& g = sim_->group(shownGroup());
         const std::string who = watchSeat_ >= 0 ? seatName(watchSeat_) : std::string("le groupe");
-        const float pad = ui.s(12), bw = ui.s(44), gap = ui.s(6);
-        fit(ui, "VOUS REGARDEZ · " + g.name + " · " + who, {box.x + pad, box.y + ui.s(20)}, 15, box.w - pad * 2 - bw * 2 - gap * 2, kGold, FontFace::Bold);
-        fit(ui, "Q / E (LB / RB) : joueur précédent / suivant · Échap : rejoindre un groupe", {box.x + pad, box.y + ui.s(48)}, 13,
-            box.w - pad * 2 - bw * 2 - gap * 2, kDim);
+        const float pad = ui.s(12), bw = ui.s(44), bh = ui.s(36), gap = ui.s(6);
+        const float textW = box.w - pad * 2 - bw * 2 - gap * 2;
+        fit(ui, "VOUS REGARDEZ · " + g.name + " · " + g.session->run().branch().name + " · " + who, {box.x + pad, box.y + ui.s(20)}, 15, textW, kGold,
+            FontFace::Bold);
+        // §42: this computer's group spectates (its branch finished), or the keys.
+        const int home = simHome();
+        std::string state;
+        if (home >= 0) state = sim_->group(home).name + " (le vôtre) a fini sa branche : spectateurs jusqu'à la chute des sept, un appel à l'aide ou la fin du raid";
+        else if (g.wiped) state = g.name + " est éliminé : ses joueurs regardent";
+        fit(ui, state.empty() ? std::string("Vous ne jouez pas : vous regardez un groupe") : state, {box.x + pad, box.y + ui.s(46)}, 13, textW,
+            home >= 0 ? kGreen : kDim);
+        fit(ui, keyNames(Action::MenuTabPrev) + " / " + keyNames(Action::MenuTabNext) + " : joueur précédent / suivant · " + keyNames(Action::MenuUp) + " / " +
+                    keyNames(Action::MenuDown) + " : groupe · Pause › Menu du raid : rejoindre, regarder",
+            {box.x + pad, box.y + ui.s(72)}, 13, textW, kDim);
         UIContext::ButtonStyle bs;
         bs.small = true;
         ui.pushId("simwatch");
-        if (ui.button("prev", {box.right() - pad - bw * 2 - gap, box.y + ui.s(13), bw, ui.s(44)}, "◀", bs)) watchNext(-1);
-        if (ui.button("next", {box.right() - pad - bw, box.y + ui.s(13), bw, ui.s(44)}, "▶", bs)) watchNext(+1);
+        const float bx = box.right() - pad - bw * 2 - gap, top = box.y + (h - bh * 2 - gap) * 0.5f;
+        if (ui.button("prev", {bx, top, bw, bh}, "◀", bs)) watchNext(-1);
+        if (ui.button("next", {bx + bw + gap, top, bw, bh}, "▶", bs)) watchNext(+1);
+        if (ui.button("groupprev", {bx, top + bh + gap, bw, bh}, "▲", bs)) simWatchGroup(-1);  // §42
+        if (ui.button("groupnext", {bx + bw + gap, top + bh + gap, bw, bh}, "▼", bs)) simWatchGroup(+1);
         ui.popId();
     }
 
@@ -1654,8 +1913,10 @@ public:
         // 2.79: « · » is not in the titles' font (Orbitron): dashes and a comma, as in the rest of the line.
         fit(ui, relay_.on ? "RAID COMPLET — TEST EN LIGNE, rien n'est compté" : "RAID COMPLET — TEST LOCAL, rien n'est envoyé", {x, box.y + ui.s(36)}, 20,
             w - closeW - ui.s(16), kGold, FontFace::Title);
-        const std::vector<std::string> tabs = {"Groupes", "Contributions", "Événements du monde", "Carte du titan"};
-        // 2.81.2: one width for every tab (the widest name): choosing one never moves the others.
+        const std::vector<std::string> tabs = {"Groupes", "Contributions", "Événements du monde", "Carte du titan",
+                                               raidmenu::sectionLabel(raidmenu::Section::Remaining), raidmenu::sectionLabel(raidmenu::Section::Group),
+                                               raidmenu::sectionLabel(raidmenu::Section::Journal)};
+        // 2.81.2: one width for every tab (the widest name): choosing one never moves the others (a second row when needed).
         float chipsBottom = box.y + ui.s(70);
         const int t = raidui::tabs(ui, "tabs", x, box.y + ui.s(66), box.right() - pad, tabs, simPanel_, chipsBottom);
         if (t >= 0) simPanel_ = t;
@@ -1663,8 +1924,25 @@ public:
         if (simPanel_ == 0) drawSimGroups(body);
         else if (simPanel_ == 1) drawSimContributions(body);
         else if (simPanel_ == 2) drawSimFeed(body);
-        else drawSimTitan(body);
+        else if (simPanel_ == 3) drawSimTitan(body);
+        else drawSimSection(body);
         ui.popId();
+    }
+
+    /// §42: a section of the raid's menu (the group shown) in the panel; its keys never move a focus (Entrée / A acts in it).
+    void drawSimSection(const Rect& body) {
+        UIContext& ui = g_.ui;
+        ui.consumeNavigation(true, true);
+        if (ui.focused("close")) ui.setFocus("section");  // Entrée / A: the section's, not « Fermer » (ids under raidgame/simpanel)
+        const raidmenu::MenuAction act = raidmenu::drawSection(ui, overlay_.menu, menuData(run_->world()), simSection(simPanel_), body, "simsection");
+        if (act.chat) {
+            simPanel_ = -1;
+            panelJustClosed_ = true;
+            chat_.open = true;
+            chatView_.focusPending = g_.app.input().lastDevice() == InputDevice::Gamepad ? raidchatui::View::Focus::Quick : raidchatui::View::Focus::Field;
+            openedChat();
+            overlay_.chatOpen = true;
+        }
     }
 
     std::string groupWhere(const raid::RaidSimulation::Group& g) const {
@@ -1721,8 +1999,11 @@ public:
                 inPlay += sw->member(s).presence == GameWorld::Presence::Playing;
             }
             std::string state = g.wiped ? "ÉLIMINÉ · ses joueurs regardent" : std::to_string(inPlay) + " / " + std::to_string(seats) + " joueurs simulés en jeu";
-            // §40: waiting in its branch (its gigaboss fell) until a group is wiped; a group that replaced a wiped one.
-            if (g.waiting) state += " · EN ATTENTE : il ne part que pour remplacer un groupe éliminé";
+            // §40, §42: its gigaboss fell before the seven: its players spectate until a call for help or the Cœur; a group that
+            // replaced a wiped one.
+            if (g.spectating) state += " · SPECTATEURS (branche finie) : jusqu'à un appel à l'aide ou au Cœur";
+            else if (g.waiting) state += " · branche finie : spectateurs dans quelques secondes";
+            if (sim_->home() == static_cast<int>(i)) state += " · VOTRE PLACE (gardée)";
             if (g.relieves > 0) state += " · a remplacé le Groupe " + std::to_string(g.relieves);
             if (here) state += shownSeated() ? " · VOUS ÊTES ICI" : " · vous regardez";
             if (relay_.on && relay_.started) {
@@ -1742,13 +2023,13 @@ public:
             if (!relay_.on || relay_.admin) {
                 UIContext::ButtonStyle bs;
                 bs.small = true;
-                bs.enabled = !g.wiped && !(here && shownSeated());
+                bs.enabled = !g.wiped && !g.spectating && !(here && shownSeated());  // §42: a spectating group plays nothing
                 bs.primary = bs.enabled;
                 if (ui.button("join" + std::to_string(g.id), {row.right() - bw * 2 - bgap * 2, by, bw, ui.s(44)}, "Rejoindre", bs)) simJoin(static_cast<int>(i));
             }
             UIContext::ButtonStyle ws;
             ws.small = true;
-            ws.enabled = !(here && !shownSeated()) && !placedHere;
+            ws.enabled = !(here && !shownSeated()) && !placedHere && !g.spectating;  // §42: nothing moves there
             if (ui.button("watch" + std::to_string(g.id), {row.right() - bw - bgap, by, bw, ui.s(44)}, "Regarder", ws)) simWatch(static_cast<int>(i));
         }
         ui.endScroll();
@@ -1961,7 +2242,7 @@ public:
             const raid::RaidRun& run = g.session->run();
             const raid::ZoneInfo* here = br.zone(run.zone());
             c.state = g.wiped ? "éliminé · ses joueurs regardent"
-                      : g.waiting ? br.gigaboss + " tombé · en attente"  // §40: it stays in its branch
+                      : g.waiting ? br.gigaboss + " tombé · spectateurs"  // §42: its players watch the others
                       : c.fallen ? (heart ? std::string("le Cœur est tombé") : br.gigaboss + " tombé")
                                  : "en combat · " + (run.zone() == 0 ? std::string("Vestiaire") : here ? here->name : std::string("?"));
             for (const raid::ZoneInfo& z : br.zones) c.dots.push_back(raid::zoneFinished(br, z.id, sim_->mask(g.branch)) ? 2 : z.id == run.zone() ? 1 : 0);
@@ -2084,23 +2365,60 @@ public:
 
     // ------------------------------------------------------------------ 2.75: the spectator mode
 
-    /// Whether this computer only watches: its group was wiped, or it watches another group.
-    bool spectating() const { return run_ && !catching_ && (run_->wiped() || (link_ && link_->watcher())); }
+    /// Whether this computer only watches: its group was wiped, or (§42) finished its branch, or it watches another group.
+    bool spectating() const { return run_ && !catching_ && (run_->wiped() || finished_ || (link_ && link_->watcher())); }
 
-    /// Enters the spectator mode (once), then moves its free camera and switches the player watched.
+    /// §42: how long after the validated fall of the group's Gigaboss its players spectate (they see the fall first).
+    static constexpr float kSpectateAfter = 5.0f;
+
+    /// §42: this player's group finished its branch: the server validated its Gigaboss (the relay's state, never this
+    /// game's word) while the Cœur is closed. Its players spectate kSpectateAfter later.
+    void checkFinished() {
+        if (finished_ || finishedAt_ >= 0.0f || test_ || !run_ || !branch_ || run_->heartBranch() || run_->wiped() || (link_ && link_->watcher())) return;
+        if (!ownInstance_.empty() && ownInstance_ != entry_.instanceId) return;  // watching another group
+        int giga = -1;
+        for (const raid::ObjectiveInfo& o : branch_->objectives)
+            if (o.role == "gigaboss") giga = o.index;
+        if (giga < 0 || !raid::Branch::done(run_->validated(), giga)) return;
+        finishedAt_ = clock_;
+    }
+
+    /// §42: the group's players spectate the clan's groups still playing (the server's list), until the seventh falls (their
+    /// Cœur), a call for help (the server sends their group to replace a wiped one) or the raid's end.
+    void enterFinished() {
+        finished_ = true;
+        if (ownInstance_.empty()) ownInstance_ = entry_.instanceId;
+        notify("BRANCHE TERMINÉE — vous devenez spectateurs",
+               "Votre groupe regarde les autres groupes jusqu'à la chute des sept Gigaboss, un appel à l'aide ou la fin du raid.", kGreen,
+               raidmenu::Section::Group, "sounds/checkpoint.wav");
+        spec_.fetchedAt = -100.0f;  // the groups to watch at once
+        autoWatch_ = true;
+    }
+
+    /// Enters the spectator mode (once), then moves its free camera and switches the player (or §42 the group) watched.
     void updateSpectator(GameWorld& w, float dt) {
         if (!spectating()) return;
         if (!spec_.on) {
             spec_.start(w.camera().center());
             spec_.free = watchSeat_ < 0;
             if (ownInstance_.empty()) ownInstance_ = entry_.instanceId;
-            note("GROUPE ÉLIMINÉ — mode spectateur : caméra libre, ou joueur suivant / précédent de la branche", kDanger);
+            if (!finished_)
+                note("GROUPE ÉLIMINÉ — mode spectateur : caméra libre, ou joueur et groupe suivant / précédent des groupes encore en jeu", kDanger);
         }
-        if (!test_ && clock_ - spec_.fetchedAt > 10.0f) fetchTargets();
+        // §42: a finished group looks every 5 s (a call for help answered with it, the Cœur open, the raid's end).
+        if (!test_ && clock_ - spec_.fetchedAt > (finished_ ? 5.0f : 10.0f)) fetchTargets();
+        // §42: a finished group follows the first player of the other groups as soon as they are known.
+        if (autoWatch_ && spec_.free && !spec_.targets.empty() && !leaving_) {
+            autoWatch_ = false;
+            watchStep(+1);
+            return;
+        }
         InputManager& in = g_.app.input();
         if (paused_ || ended_ || bigMap_ || overlay_.menu.isOpen() || chat_.open || g_.app.topScene() != this) return;  // 2.75.5: its keys are the menu's
         if (in.menuPressed(Action::MenuTabNext)) watchStep(+1);
         if (in.menuPressed(Action::MenuTabPrev)) watchStep(-1);
+        if (!spec_.free && in.menuPressed(Action::MenuUp)) watchGroup(-1);    // §42: the previous group (the arrows move a free camera)
+        if (!spec_.free && in.menuPressed(Action::MenuDown)) watchGroup(+1);  // §42: the next group
         if (in.menuPressed(Action::MenuConfirm) && !spec_.free) freeCamera();  // 2.77.2: Entrée, A (the banner says it)
         if (spec_.free) spec_.move(in, dt, w.level().bounds);
     }
@@ -2113,9 +2431,12 @@ public:
         if (run_) spec_.center = run_->world().camera().center();
     }
 
-    /// The players still playing in the branch (the server's list, refreshed every 10 s).
+    /// The players still playing (the server's list, refreshed every 10 s; §42: every group of the clan still playing,
+    /// every 5 s for a finished group), and what the server says of this player's group (the calls for help, the Cœur,
+    /// the raid's end): never this game's word.
     void fetchTargets() {
         spec_.fetchedAt = clock_;
+        if (ownInstance_.empty()) return;
         g_.online.send("GET", "/api/v1/raids/instances/" + ownInstance_ + "/watch", Json(), OnlineService::guard(life_, [this](const ApiResult& r) {
                            if (!r.ok) return;
                            std::vector<raidspec::Target> list;
@@ -2124,6 +2445,8 @@ public:
                                x.instance = jstr(t, "instance_id");
                                x.name = jstr(t, "name");
                                x.clan = jstr(t, "clan_tag");
+                               x.part = jstr(t, "part");
+                               x.branchName = jstr(t, "branch_name");
                                x.seat = std::clamp(jget<int>(t, "seat", 0), 0, raid::kMaxInstancePlayers - 1);
                                x.group = jget<int>(t, "group", 1);
                                x.zone = jget<int>(t, "zone", 0);
@@ -2131,17 +2454,96 @@ public:
                                if (!x.instance.empty()) list.push_back(std::move(x));
                            }
                            if (list.size() > 200) list.resize(200);
+                           // The player watched keeps its place in the new list (another group may have left or come).
+                           const raidspec::Target was = spec_.index >= 0 && spec_.index < static_cast<int>(spec_.targets.size())
+                                                            ? spec_.targets[static_cast<size_t>(spec_.index)]
+                                                            : raidspec::Target{};
                            spec_.targets = std::move(list);
-                           if (spec_.index >= static_cast<int>(spec_.targets.size())) spec_.index = -1;
+                           if (spec_.index >= 0) {
+                               spec_.index = -1;
+                               for (size_t k = 0; k < spec_.targets.size(); ++k)
+                                   if (spec_.targets[k].instance == was.instance && spec_.targets[k].seat == was.seat) spec_.index = static_cast<int>(k);
+                               if (spec_.index < 0) spec_.free = true;
+                           }
+                           serverGroup(r.data);
                        }));
     }
 
-    /// The next (+1) or previous (−1) view: the free camera, or a player of the branch (another group:
-    /// its game watched through a spectator's socket, its history replayed first).
+    /// §42: what the server says of this player's group while it spectates: the server answered a call for help with it
+    /// (its group plays again, in a relief instance), the Cœur opened (its own instance there), the raid's end; the
+    /// calls for help still open (told in the banner).
+    void serverGroup(const Json& d) {
+        callsLine_.clear();
+        if (const Json calls = d.value("calls", Json::array()); calls.is_array() && !calls.empty()) {
+            const Json& c = calls.front();
+            callsLine_ = "Appel à l'aide : Groupe " + std::to_string(jget<int>(c, "group", 0)) + " éliminé dans " + jstr(c, "zone_name") + " (" +
+                         jstr(c, "branch_name") + ") · le premier groupe qui finit sa branche le remplace";
+        }
+        const Json o = d.value("outcome", Json());
+        const std::string outcome = o.is_object() ? jstr(o, "id") : std::string();
+        if (outcome == "defaite_groupes" || outcome == "defaite_temps" || outcome == "victoire") {
+            raidOver(outcome);  // §43
+            return;
+        }
+        if (!finished_ || leaving_) return;
+        const Json g = d.value("group", Json());
+        const std::string cur = g.is_object() ? jstr(g, "instance_id") : std::string();
+        if (g.is_object() && jstr(g, "state") == "en_jeu" && !cur.empty() && cur != ownInstance_) {
+            const int relieves = jget<int>(g, "relieves_group", 0);
+            notify("APPEL À L'AIDE — votre groupe repart",
+                   relieves > 0 ? "Il remplace le Groupe " + std::to_string(relieves) + ", éliminé : " + jstr(g, "branch_name") + ", zone " +
+                                      std::to_string(jget<int>(g, "start_zone", 0)) + "."
+                                : "Il reprend le jeu : " + jstr(g, "branch_name") + ".",
+                   kGold, raidmenu::Section::Group, "sounds/portal.wav");
+            rejoin();
+        } else if (jget<bool>(d, "heart_open", false)) {
+            notify("LE CŒUR D'ASTERION EST OUVERT", "Les sept Gigaboss sont tombés : votre groupe y va, dans sa propre instance.", kGold,
+                   raidmenu::Section::Titan, "sounds/portal.wav");
+            rejoin();
+        }
+    }
+
+    /// §42: this player's group plays again (a call for help answered with it, the Cœur): its instance as the server places
+    /// it (a join), in a new screen. Still a spectator there (the state moved on meanwhile): it stays here.
+    void rejoin() {
+        if (leaving_ || entry_.eventId.empty()) return;
+        leaving_ = true;
+        g_.online.send("POST", "/api/v1/raids/events/" + entry_.eventId + "/join", Json::object(), OnlineService::guard(life_, [this](const ApiResult& r) {
+                           if (!r.ok) {
+                               leaving_ = false;
+                               note("SERVEUR · " + r.message, kDanger);
+                               return;
+                           }
+                           RaidEntry e = entry_;
+                           e.branch = ownBranch_;
+                           readRaidEntry(e, r.data);
+                           if (e.spectator) {
+                               leaving_ = false;
+                               return;
+                           }
+                           stopCatchUp();
+                           if (link_) link_->close();
+                           g_.app.switchScene(makeRaidGame(g_, e), 0.3f);
+                       }));
+    }
+
+    /// The next (+1) or previous (−1) view: the free camera, or a player still playing (another group: its game watched
+    /// through a spectator's socket, its history replayed first; §42: in any branch).
     void watchStep(int dir) {
         blend_.start(view_);  // 2.77.2: eased (another group's world, new, cuts: zoneReady)
         const int k = spec_.step(dir);
         if (k < 0) return;  // the free camera over the world shown
+        watchTarget(k);
+    }
+
+    /// §42: the first player of the next (+1) or previous (−1) group still playing.
+    void watchGroup(int dir) {
+        blend_.start(view_);
+        const int k = spec_.groupStep(dir);
+        if (k >= 0) watchTarget(k);
+    }
+
+    void watchTarget(int k) {
         const raidspec::Target t = spec_.targets[static_cast<size_t>(k)];
         if (t.instance == entry_.instanceId && run_) {
             watchSeat_ = t.seat;
@@ -2156,6 +2558,11 @@ public:
         ownRun_.reset();
         entry_.instanceId = t.instance;
         entry_.startZone = t.startZone;
+        // §42: another branch's group: its own branch (its zones, its level) to replay its game.
+        if (const raid::Branch* b = t.part.empty() ? nullptr : raid::Branch::builtin(t.part)) {
+            branch_ = b;
+            entry_.branch = t.part;
+        }
         watchSeat_ = t.seat;
         tick_ = 0;
         sentUpTo_ = UINT32_MAX;
@@ -2163,13 +2570,29 @@ public:
         connect();
     }
 
-    /// The spectator's line of the banner: the free camera, or the player of the branch watched.
+    /// The spectator's line of the banner: the free camera, or the player watched (§42: their group and branch).
     std::string spectatorLine() const {
-        if (spec_.free || spec_.index < 0 || spec_.index >= static_cast<int>(spec_.targets.size()))
-            return spec_.targets.empty() ? "Caméra libre (flèches, stick, molette) · plus personne ne joue dans la branche"
-                                         : "Caméra libre (flèches, stick, molette) · " + std::to_string(spec_.targets.size()) + " joueurs à suivre";
+        if (spec_.free || spec_.index < 0 || spec_.index >= static_cast<int>(spec_.targets.size())) {
+            if (spec_.targets.empty()) return "Caméra libre (flèches, stick, molette) · aucun autre groupe en jeu pour l'instant";
+            int groups = 0, last = -1;
+            for (const raidspec::Target& t : spec_.targets)
+                if (t.group != last) {
+                    ++groups;
+                    last = t.group;
+                }
+            return "Caméra libre (flèches, stick, molette) · " + std::to_string(spec_.targets.size()) + " joueurs à suivre dans " + std::to_string(groups) +
+                   (groups > 1 ? " groupes" : " groupe");
+        }
         const raidspec::Target& t = spec_.targets[static_cast<size_t>(spec_.index)];
-        return "Vous regardez " + t.name + " · [" + t.clan + "]·" + std::to_string(t.group) + " · zone " + std::to_string(t.zone);
+        return "Vous regardez " + t.name + " · Groupe " + std::to_string(t.group) + (t.branchName.empty() ? std::string() : " · " + t.branchName) + " · zone " +
+               std::to_string(t.zone);
+    }
+
+    /// §42: more than one group among the players to follow (the banner's group buttons).
+    bool severalGroups() const {
+        for (const raidspec::Target& t : spec_.targets)
+            if (t.group != spec_.targets.front().group) return true;
+        return false;
     }
 
     // ------------------------------------------------------------------ 2.77.2: this player down
@@ -2256,7 +2679,9 @@ public:
         if (paused_ || ended_ || bigMap_ || overlay_.menu.isOpen() || reconnect_.active() || bigMessage || arenaCam_.intro() || simPanel_ >= 0) return;
         const downed::State st = downed::stateOf(w, local_, spec_.on && !sim_);
         if (st == downed::State::None) return;
-        banner_ = st == downed::State::Wiped ? downed::wipedBanner(spectatorLine(), spec_.free, !spec_.targets.empty()) : downBanner(w);
+        banner_ = st != downed::State::Wiped ? downBanner(w)
+                  : finished_                ? downed::finishedBanner(spectatorLine(), callsLine_, spec_.free, !spec_.targets.empty(), severalGroups())
+                                             : downed::wipedBanner(spectatorLine(), spec_.free, !spec_.targets.empty(), severalGroups());
         bannerLayout_ = downed::placed(g_.ui, banner_, hudTaken());
         hudRects_.push_back(bannerLayout_.panel);  // the arrows and the armory's names keep off it
     }
@@ -2291,9 +2716,11 @@ public:
     void drawBanner() {
         const int k = downed::draw(g_.ui, banner_, bannerLayout_, "banner");
         if (k < 0) return;
-        if (banner_.state == downed::State::Wiped) {
+        if (banner_.state == downed::State::Wiped || banner_.state == downed::State::Finished) {
             if (k == 0) watchStep(-1);
             else if (k == 2) watchStep(+1);
+            else if (k == 3) watchGroup(-1);  // §42
+            else if (k == 4) watchGroup(+1);
             else freeCamera();
         } else {
             watchDown(k == 0 ? -1 : k == 2 ? +1 : 0);
@@ -2325,10 +2752,10 @@ public:
             sub = relay_.admin ? "Les invitations partent dès que le test commence ; il ne compte jamais (ni record, ni contribution, ni récompense)."
                                : "Un test ne compte jamais : ni record, ni contribution, ni récompense, ni progression du raid.";
         } else if (entry_.spectator && !run_ && link_ && link_->watcher() && !link_->go()) {
-            // 2.75: back after the group was wiped, its game over: a player of the branch is looked for.
-            line = "GROUPE ÉLIMINÉ — mode spectateur";
-            sub = spec_.targets.empty() && clock_ - spec_.fetchedAt < 10.0f ? "Plus personne ne joue dans la branche pour l'instant."
-                                                                            : "Recherche d'un joueur de la branche à regarder…";
+            // 2.75: back after the group was wiped (§42: or finished its branch), its game over: a player of the other groups.
+            line = finished_ ? "BRANCHE TERMINÉE — mode spectateur" : "GROUPE ÉLIMINÉ — mode spectateur";
+            sub = spec_.targets.empty() && clock_ - spec_.fetchedAt < 10.0f ? "Aucun autre groupe en jeu pour l'instant."
+                                                                            : "Recherche d'un joueur d'un autre groupe à regarder…";
         } else if (reconnect_.active()) {
             line = reconnect_.message(clock_);  // 2.74: a catch-up interrupted by a lost link
             sub = "Le groupe continue sans vous ; vous le rejoignez dès que la liaison revient.";
@@ -2382,7 +2809,7 @@ public:
             return;
         }
         if (link_) link_->close();
-        g_.app.switchScene(makeRaidBranch(g_, entry_.eventId, entry_.branch), 0.3f);
+        g_.app.switchScene(makeRaidBranch(g_, entry_.eventId, ownBranch_.empty() ? entry_.branch : ownBranch_), 0.3f);
     }
 
     /// 2.72: the raid's HUD at the places of the player's raid layout (RaidHudLayout), each element
@@ -2691,7 +3118,7 @@ public:
         const std::string key = actionKey(in, Action::RaidMap);
         std::string hint = (key.empty() ? std::string("La touche de la carte") : key) +
                            " (ou Vue à la manette) : fermer la carte · le groupe continue à jouer · glisser à la souris : déplacer";
-        if (sim_) hint += " · tout le raid et la carte du titan : pause › Groupes";  // 2.77
+        if (sim_) hint += " · tout le raid et la carte du titan : pause › Menu du raid";  // 2.77
         const Vec2 focus = local_ >= 0 && local_ < w.teamSize() ? w.playerAt(local_).center() : b.center();
         minimap_.drawLarge(ui, g_.app.resources(), w, r, "CARTE · " + std::string(branch_->name) + " · " + std::string(z ? z->name : "?"),
                            dangerText(), kDanger, mapMarks(w), magmaAreas(w), focus, mapPan_, zones, hint);
@@ -3134,8 +3561,8 @@ public:
         const raid::ZoneFinish& f = run_->finishes().back();
         const raid::ZoneInfo* z = branch_->zone(zone);
         notify("ZONE TERMINÉE · " + std::string(z ? z->name : "?"),
-               f.byUs ? std::string("Par votre groupe : son tableau des contributions est dans le menu du raid.")
-                      : std::string("Par un autre groupe (état validé par le serveur) : son tableau est dans le menu du raid."),
+               f.byUs ? std::string("Par votre groupe : son tableau des contributions est dans la pause, menu du raid.")
+                      : std::string("Par un autre groupe (état validé par le serveur) : son tableau est dans la pause, menu du raid."),
                kGreen, raidmenu::Section::Zones, "sounds/boss_phase_clear.wav", true);
     }
 
@@ -3166,8 +3593,8 @@ public:
                     : run_->heartWon() ? std::string("Victoire validée par le serveur pour tous les clans : vos récompenses vous attendent dans CLANS › RAIDS.")
                                        : std::string("La victoire est validée quand le serveur a reçu de tous les groupes de quoi éteindre sa vie partagée : patientez.");
         notify(heart ? (run_->heartWon() ? std::string("ASTERION EST TOMBÉ") : std::string("LE CŒUR D'ASTERION CÈDE")) : name + " EST VAINCU",
-               fell.empty() ? (test_ ? std::string("Test : rien n'est compté.") : std::string("Résultats du raid : menu du raid, section Titan."))
-                            : fell + (test_ ? "" : " · Résultats du raid : menu du raid, section Titan."),
+               fell.empty() ? (test_ ? std::string("Test : rien n'est compté.") : std::string("Résultats du raid : pause, menu du raid, section Titan."))
+                            : fell + (test_ ? "" : " · Résultats du raid : pause, menu du raid, section Titan."),
                kGold, raidmenu::Section::Titan, "sounds/medal.wav");
     }
 
@@ -3198,16 +3625,6 @@ public:
 
     /// 2.75.5: where the menu opens: on the notification shown, else where the player left it.
     raidmenu::Section menuSectionNow() const { return overlay_.notices.latestSection(); }
-
-    /// 2.75.5: the menu's key as the device in use names it (« Tab », « L3 »), for its hints.
-    std::string menuKeyName() {
-        InputManager& in = g_.app.input();
-        const int a = static_cast<int>(Action::RaidMenu);
-        if (in.lastDevice() == InputDevice::Gamepad)
-            for (const PadBinding& p : in.bindings().pad[a])
-                if (p.kind != PadBinding::Kind::None) return padBindingName(p, in.gamepadStyle());
-        return actionKey(in, Action::RaidMenu);
-    }
 
     // ------------------------------------------------------------------ 2.95: the raid's chat
 
@@ -3355,12 +3772,10 @@ public:
         chatView_.follow = true;
     }
 
-    /// 2.75.5: the menu's button and the notifications (RaidHudElement::Notices), never under a card, the
-    /// large map, the menu or a big message of the level (they wait their turn: their time starts when
-    /// they are drawn).
+    /// 2.75.5: the notifications (RaidHudElement::Notices), never under a card, the large map, the menu or a big
+    /// message of the level (they wait their turn: their time starts when they are drawn). §42: no menu button.
     void drawNoticesHud(GameWorld& w) {
         UIContext& ui = g_.ui;
-        menuButtonRect_ = {};  // 2.77.4: drawn below, or not this frame
         bool bigMessage = false;
         for (const WorldMessage& m : w.messages()) bigMessage = bigMessage || (m.style != WorldMessage::Style::Hint && m.age < m.duration && w.shownHere(m));
         if (paused_ || ended_ || bigMap_ || overlay_.menu.isOpen() || reconnect_.active() || bigMessage || g_.app.topScene() != this) return;
@@ -3377,8 +3792,7 @@ public:
                 alpha.push_back(raidmenu::Notices::alpha(*n, clock_));
             }
         size_t drawn = 0;
-        if (raidmenu::drawNotices(ui, r, raidhud::scaleOf(l, RaidHudElement::Notices), list, alpha, menuKeyName(), true, &drawn, &menuButtonRect_))
-            overlay_.menu.open(menuSectionNow());
+        raidmenu::drawNotices(ui, r, raidhud::scaleOf(l, RaidHudElement::Notices), list, alpha, sim_ != nullptr, &drawn);
         overlay_.notices.drawn(drawn, clock_);
         hudRects_.push_back(r);
     }
@@ -3529,7 +3943,6 @@ public:
     raidmenu::MenuData menuData(GameWorld& w) {
         raidmenu::MenuData d;
         d.title = "MENU DU RAID · " + std::string(branch_->name);
-        d.keyName = menuKeyName();
         d.chat = true;  // 2.95: « Chat du raid » in « Groupe » (Entrée, A, its button)
         d.chatKey = chatKeyName(Action::ChatOpen);
         const raid::ZoneInfo* z = branch_->zone(run_->zone());
@@ -3572,11 +3985,19 @@ public:
                                      "autant de fois qu'il le faut. En attendant, " +
                                          look + " : regarder le joueur précédent / suivant ; " + back + " : revenir sur votre âme.",
                                      st == downed::State::Down ? kGold : kDim});
+            const std::string groups = keyNames(Action::MenuUp) + " / " + keyNames(Action::MenuDown);
             d.groupStates.push_back({"GROUPE ÉLIMINÉ — mode spectateur jusqu'à la fin de l'événement",
-                                     "Tout le groupe à terre en même temps : la zone n'est pas validée et attend un groupe de renfort, vous regardez "
-                                     "jusqu'à la fin de l'événement. " +
-                                         look + " : joueur précédent / suivant de la branche ; " + back + " : caméra libre (flèches, stick, molette).",
-                                     st == downed::State::Wiped ? kDanger : kDim});
+                                     "Tout le groupe à terre en même temps : la zone n'est pas validée et attend un groupe qui a fini sa branche, vous "
+                                     "regardez jusqu'à la fin de l'événement. " +
+                                         look + " : joueur précédent / suivant des groupes encore en jeu ; " + groups + " : groupe précédent / suivant ; " +
+                                         back + " : caméra libre (flèches, stick, molette).",
+                                     st == downed::State::Wiped && !finished_ ? kDanger : kDim});
+            // §42: the branch finished before the seven.
+            d.groupStates.push_back({"BRANCHE TERMINÉE — vous regardez les autres groupes",
+                                     "Votre Gigaboss est tombé avant les sept : le groupe regarde les groupes encore en jeu jusqu'à la chute des sept "
+                                     "(il va alors au Cœur), un appel à l'aide (un groupe éliminé : le serveur envoie le groupe qui a fini le premier le "
+                                     "remplacer) ou la fin du raid. Les mêmes touches que ci-dessus.",
+                                     finished_ ? kGreen : kDim});
         }
         for (int i = 0; i < w.teamSize() && i < static_cast<int>(g.rows.size()); ++i) {
             const raidhud::GroupRow& row = g.rows[static_cast<size_t>(i)];
@@ -3590,8 +4011,8 @@ public:
             m.stateColor = row.stateColor;
             const Player& p = w.playerAt(i);
             if (!row.vacant) m.hearts = std::to_string(std::max(0, p.health)) + " / " + std::to_string(p.maxHealth());
-            if (run_->wiped() && !row.vacant && w.member(i).presence != GameWorld::Presence::Gone) {
-                m.state = "spectateur";
+            if ((run_->wiped() || finished_) && !row.vacant && w.member(i).presence != GameWorld::Presence::Gone) {
+                m.state = "spectateur";  // §42: a finished group's too
                 m.stateColor = kViolet;
             }
             // 2.79: what each simulated player thinks (its role, what it does, how it moves).
@@ -3845,14 +4266,15 @@ public:
     }
 
     void drawPause() {
-        // 2.84: the Cosmic kit, as the solo and coop pauses (holographic panel, chrome title, plates). No « Menu du raid »
-        // entry any more: its key (Tab, LS at the gamepad) opens it, as the help line under the plates says.
+        // 2.84: the Cosmic kit, as the solo and coop pauses (holographic panel, chrome title, plates). §42 (the user's
+        // wish): the raid's menu is here only (no key of its own, no HUD button): « Menu du raid » (the full raid's
+        // simulation: its panel, with the groups, the contributions, the titan and the menu's sections).
         UIContext& ui = g_.ui;
         const cstyle::Motion mo = cstyle::Motion::from(g_.settings.graphics.particleQuality, g_.settings.graphics.screenShake);
         const float t = ui.time(), dt = g_.app.frameTime() / 1000.0f;
         const float cu = cstyle::CosmicLayout::of(ui.screenW(), ui.screenH()).unit;
         ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 170});
-        Rect box = centred(ui.s(600), ui.s(398) + (sim_ ? ui.s(72) : 0.0f) + (guests_ ? ui.s(72) : 0.0f));
+        Rect box = centred(ui.s(600), ui.s(470) + (guests_ ? ui.s(72) : 0.0f));
         if (pauseOpenedNow_) pauseCard_.flicker(t);
         pauseKeys_.update(g_.app.input());
         ui.consumeNavigation(pauseKeys_.waitingH(), pauseKeys_.waitingV());  // titan 13: no focus moved by a direction held since it opened
@@ -3872,10 +4294,16 @@ public:
             return act;
         };
         if (plate("resume", "Reprendre", "continue", {255, 205, 110, 255})) paused_ = false;
-        // 2.77: the groups (join, watch), the contributions, the world's events, the titan's map.
-        if (sim_ && plate("raid", "Groupes, contributions et carte du titan", "online", {94, 224, 255, 255})) {
+        // 2.77: the groups (join, watch), the contributions, the world's events, the titan's map; §42: the menu's sections.
+        if (sim_) {
+            if (plate("raid", "Menu du raid · groupes, contributions, carte du titan", "online", {94, 224, 255, 255})) {
+                paused_ = false;
+                openSimPanel(0);
+            }
+        } else if (plate("raidmenu", "Menu du raid", "online", {94, 224, 255, 255})) {
+            // §42: what is left, the zones' tables, the journal, the group (its chat), the titan (« Résultats du raid »).
             paused_ = false;
-            openSimPanel(0);
+            overlay_.menu.open(menuSectionNow());
         }
         if (guests_) {
             // 2.80: the invited players (invite, cancel, « Invincible », group), the pause closed.
@@ -3891,13 +4319,10 @@ public:
                                                             : "Quitter le raid (retour à la carte)";
         if (plate("quit", quit, "quit", {255, 106, 106, 255})) leave();
         y += ui.s(4);
-        // 2.72: the raid's keys (the large map; 2.75.5: the menu), measured into the panel.
-        const std::string mapKey = actionKey(g_.app.input(), Action::RaidMap), menuKey = actionKey(g_.app.input(), Action::RaidMenu);
-        const PadBinding& menuPad = g_.app.input().bindings().pad[static_cast<int>(Action::RaidMenu)][0];
+        // 2.72: the raid's keys (the large map), measured into the panel; §42: the menu is the plate above.
+        const std::string mapKey = actionKey(g_.app.input(), Action::RaidMap);
         const std::string keys = "Commandes du raid · carte agrandie : " + (mapKey.empty() ? std::string("aucune touche") : mapKey) +
-                                 " (Vue / Retour à la manette) · menu du raid : " + (menuKey.empty() ? std::string("aucune touche") : menuKey) + " (" +
-                                 (menuPad.kind == PadBinding::Kind::None ? std::string("aucun bouton") : padBindingName(menuPad, g_.app.input().gamepadStyle())) +
-                                 " à la manette) · à changer dans Paramètres › Commandes";
+                                 " (Vue / Retour à la manette) · à changer dans Paramètres › Commandes";
         const auto lines = wrap(ui, keys, FontFace::Body, 15, box.w - ui.s(80), 3);
         drawLines(ui, lines, {box.x + ui.s(40), y}, 15, ui.s(20), kDim);
         ui.popId();
@@ -3958,6 +4383,11 @@ public:
     uint32_t feedSeen_ = 0;
     bool feedStarted_ = false;
     bool victoryPlayed_ = false;
+    bool overPlayed_ = false;   // §43: the raid's end played (its films, then the end screen)
+    bool endShown_ = false;     // §43: the end screen pushed
+    std::string outcome_;       // §43: how it ended (victoire, defaite_temps, defaite_groupes)
+    float outcomeAt_ = 5.0f;    // §43: when the server's outcome is read again
+    int homeSeen_ = -1;         // §42: the spectating group of this computer's place, as last told
     int simPanel_ = -1;  // the tab of the raid's panel open, -1 closed
     bool panelJustClosed_ = false;
     AsterionFigure titanFigure_;
@@ -3974,6 +4404,12 @@ public:
     int downWatch_ = -1;             // 2.77.2: this player down: the seat watched (-1: their soul)
     bool wasDown_ = false;
     std::string ownInstance_;    // 2.75: the instance of this player's group (its spectators' list)
+    std::string ownBranch_;      // §42: this player's group's branch (the spectator may watch another one)
+    bool finished_ = false;      // §42: this player's group finished its branch before the seven: spectators
+    float finishedAt_ = -1.0f;   // §42: when its validated fall was seen (clock_); the spectator mode kSpectateAfter later
+    bool autoWatch_ = false;     // §42: follow the first player of the other groups as soon as they are known
+    bool leaving_ = false;       // §42: its group plays again (a call for help, the Cœur): joining its instance
+    std::string callsLine_;      // §42: the first open call for help (the server's), for the banner
     int watchSeat_ = -1;         // 2.75: the seat watched in the instance shown (-1: none)
     float spectatorWait_ = 0.0f; // 2.75: a spectator waiting for a game to watch
     uint8_t pendingChoice_ = 0;  // 2.75: the armory's power choice, for this player's next frame
@@ -4045,21 +4481,18 @@ public:
     bool fallSeen_ = false;      // 2.75.5: a gigaboss fell here: « Résultats du raid » in the menu
     std::string fallMore_;       // 2.75.5: when its results count (the menu's « Titan »)
     float pointerAt_ = -10.0f;   // 2.75.5: when the mouse last moved (the pointer shown, for the HUD's button)
-    Rect menuButtonRect_{};      // 2.77.4: the HUD's menu button as last drawn (empty when not shown)
 
-    /// 2.77.4: whether a mouse move shows the pointer: near the HUD's menu button (the only mouse-only
-    /// zone while playing) or while watching a group of the full raid's simulation (its ◀ ▶ buttons).
+    /// 2.77.4: whether a mouse move shows the pointer: near the closed chat's pill (a mouse-only zone while playing),
+    /// while watching a group of the full raid's simulation (its ◀ ▶ buttons) or as a spectator (§42: the banner's).
     bool pointerWanted() const {
         if (sim_ && local_ < 0) return true;
+        if (spectating() || bannerLayout_.panel.w > 0.0f) return true;
         if (chatView_.pill.w > 0.0f) {  // 2.95: near the closed chat's « Chat · T »
             const float m = g_.ui.s(40);
             const Rect p = chatView_.pill;
             if (Rect{p.x - m, p.y - m, p.w + 2 * m, p.h + 2 * m}.contains(g_.app.input().mousePos())) return true;
         }
-        if (menuButtonRect_.w <= 0.0f) return false;
-        const float m = g_.ui.s(40);
-        const Rect near{menuButtonRect_.x - m, menuButtonRect_.y - m, menuButtonRect_.w + 2 * m, menuButtonRect_.h + 2 * m};
-        return near.contains(g_.app.input().mousePos());
+        return false;
     }
     const raid::RaidRun* watchedRun_ = nullptr;  // 2.75.5: the run whose branch is watched (its zones, its links)
     uint32_t seenZones_ = 0, seenLinks_ = 0;

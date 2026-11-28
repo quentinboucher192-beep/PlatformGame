@@ -934,6 +934,7 @@ void AdminRaids::drawForm(const Rect& r) {
     ui.readOnly = locked;
     layout_.form = r;
     layout_.fields = fields;
+    layout_.labelW = labelW;
     layout_.plates.clear();
     layout_.plateLabels.clear();
     layout_.plateFonts.clear();
@@ -988,8 +989,8 @@ void AdminRaids::drawForm(const Rect& r) {
     label("Joueurs maximum (0 : illimité)");
     ui.numberField("capacity", {fx, y + ui.s(6), std::min(fw, ui.s(240)), ui.s(44)}, capacity_, 10.0f, 0.0f, 100000.0f, "%.0f");
     y += rowH;
-    label("Joueurs par clan (1 à 50)");
-    ui.numberField("clancap", {fx, y + ui.s(6), std::min(fw, ui.s(240)), ui.s(44)}, clanCapacity_, 1.0f, 1.0f, 50.0f, "%.0f");
+    label("Joueurs par clan (1 à 100)");  // §44: a clan counts up to 100 members (56 in play, the others wait)
+    ui.numberField("clancap", {fx, y + ui.s(6), std::min(fw, ui.s(240)), ui.s(44)}, clanCapacity_, 1.0f, 1.0f, 100.0f, "%.0f");
     y += rowH;
     {
         // 2.83: the raid's difficulty range (« 3 / 5 »).

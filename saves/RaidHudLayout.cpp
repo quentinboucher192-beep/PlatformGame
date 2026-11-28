@@ -44,7 +44,7 @@ const char* RaidHudLayout::label(RaidHudElement e) {
         case RaidHudElement::Heart: return "Vie partagée du Cœur";
         case RaidHudElement::HeartEffects: return "Effets des branches sur le Cœur";
         case RaidHudElement::Remaining: return "Ce qu'il reste à faire";
-        case RaidHudElement::Notices: return "Notifications et menu du raid";
+        case RaidHudElement::Notices: return "Notifications";  // §42: the menu is in the pause (no button here)
         case RaidHudElement::LairPassage: return "Distance au passage de l'antre";
         case RaidHudElement::Chat: return "Chat";
         default: return "";

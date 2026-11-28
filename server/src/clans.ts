@@ -24,7 +24,7 @@ import { raidLeaveStatements } from "./raids";
 import { RULES, rateLimit } from "./ratelimit";
 import { USERNAME_RE, Validator, normalizeUsername, paging, queryString } from "./validate";
 
-export const MAX_CLAN_MEMBERS = 50;
+export const MAX_CLAN_MEMBERS = 100; // §44: 50 before
 export const EMBLEM_SHAPES = ["orb", "star", "shield", "diamond", "hexagon", "crescent"] as const;
 export const JOIN_POLICIES = ["invite", "request", "open"] as const;
 export type ClanRole = "leader" | "officer" | "member";

@@ -89,7 +89,7 @@ std::unique_ptr<Scene> makeFilm(GameServices& g, std::shared_ptr<const BossStory
 /// 2.68: whether `s` is a film played locked (a first viewing).
 bool filmLocked(const Scene* s);
 
-/// 2.81 (« Après Asterion »): how a film is played beyond makeFilm.
+/// 2.81: how a film is played beyond makeFilm (§43: the Balancier watched together after the fall, its clans' card).
 struct FilmPlay {
     /// The names its roster shot writes (StoryRoster: the clans present at the fall, as given by the server, each
     /// « [TAG] Nom »), none: the roster's generic text (offline, a test, an administrator's preview).

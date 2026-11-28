@@ -43,12 +43,12 @@ namespace {
 /// levels keep their keys, M for the decoy among them). 2.79: nor the order wheel and the thoughts of a raid
 /// test's simulated players (C, V, R3: an administrator's test only).
 /// 2.93: the commands read while a level is played (actionScope: kScopeRun) and the application's
-/// (F11, F12, F3: read before the game sees the key), with the raid's menu as before; never the keys
+/// (F11, F12, F3: read before the game sees the key); never the keys
 /// of the screens (replays, editors, Studio…), which a level never reads. The quick restart
 /// (« Recommencer », R / Vue) is one of them since it is a command of its own.
 bool isBaseCommand(int a) {
     const Action act = static_cast<Action>(a);
-    return a < kFirstMenuAction && actionIsRebindable(act) && ((actionScope(act) & kScopeRun) != 0u || act == Action::RaidMenu);
+    return a < kFirstMenuAction && actionIsRebindable(act) && (actionScope(act) & kScopeRun) != 0u;
 }
 
 /// The free keys a power gets when the one it asks for is taken by another power: the

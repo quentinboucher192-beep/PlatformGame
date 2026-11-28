@@ -1,5 +1,7 @@
-// 2.84: the raid's pause in the Cosmic kit, without the « Menu du raid » entry (the user asked for it gone: its key,
-// Tab or LS, opens the raid's menu, as the help line of the pause says); no screen draws that label any more.
+// 2.84: the raid's pause in the Cosmic kit. §42 (docs/RAIDS.md, the user's wish: « en raid supprimer le menu tab, ne
+// laisser que le menu accessible depuis la pause »): the raid's menu is reached from the pause only, its plate « Menu du
+// raid » (keyboard, gamepad, mouse); Tab opens nothing in a raid; Échap closes the menu without opening the pause; no
+// screen of the raids names a key of the menu any more.
 
 #include <SDL3/SDL.h>
 
@@ -36,7 +38,7 @@ void key(SDL_Scancode sc, SDL_Keycode k) {
 
 }  // namespace
 
-TEST_CASE("raid (2.84): the pause has no « Menu du raid » entry, Tab still opens the raid's menu") {
+TEST_CASE("raid (§42): the raid's menu is in the pause only — « Menu du raid » opens it, Tab opens nothing, Échap closes it") {
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
     Application app;
     AppConfig cfg;
@@ -61,45 +63,50 @@ TEST_CASE("raid (2.84): the pause has no « Menu du raid » entry, Tab still ope
         t.capture = true;
         app.pushScene(makeRaidTest(*g, t));
         app.runFrames(40);
+        key(SDL_SCANCODE_TAB, SDLK_TAB);  // Tab: nothing any more
+        app.runFrames(4);
+        CHECK(!ui.navigable("raidgame/raidmenu/close"));
+        CHECK(!ui.navigable("raidgame/pause/resume"));
         key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);  // the pause
         app.runFrames(4);
         CHECK(ui.navigable("raidgame/pause/resume"));
+        CHECK(ui.navigable("raidgame/pause/raidmenu"));  // « Menu du raid »
         CHECK(ui.navigable("raidgame/pause/quit"));
-        CHECK(!ui.navigable("raidgame/pause/menu"));  // « Menu du raid · Tab »: gone
-        // Down from « Reprendre » reaches « Quitter » (one entry fewer, nothing in between in a plain test).
+        // Down from « Reprendre »: « Menu du raid », then « Quitter ».
         ui.setFocus("raidgame/pause/resume");
         app.runFrames(1);
         key(SDL_SCANCODE_DOWN, SDLK_DOWN);
         app.runFrames(2);
-        CHECK(ui.focused("raidgame/pause/quit"));
-        key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);  // closed again
-        app.runFrames(4);
-        CHECK(!ui.navigable("raidgame/pause/resume"));
-        key(SDL_SCANCODE_TAB, SDLK_TAB);  // the raid's menu, by its key
+        CHECK(ui.focused("raidgame/pause/raidmenu"));
+        key(SDL_SCANCODE_RETURN, SDLK_RETURN);  // the raid's menu, the pause closed
         app.runFrames(4);
         CHECK(ui.navigable("raidgame/raidmenu/close"));
-        key(SDL_SCANCODE_TAB, SDLK_TAB);
-        app.runFrames(2);
+        CHECK(!ui.navigable("raidgame/pause/resume"));
+        key(SDL_SCANCODE_TAB, SDLK_TAB);  // Tab closes nothing either
+        app.runFrames(3);
+        CHECK(ui.navigable("raidgame/raidmenu/close"));
+        key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);  // closed, back to the game (not the pause)
+        app.runFrames(4);
+        CHECK(!ui.navigable("raidgame/raidmenu/close"));
+        CHECK(!ui.navigable("raidgame/pause/resume"));
         g->online.shutdown();
         app.shutdown();
         app.onSceneRender = nullptr;
     }
-    // No screen writes « Menu du raid » on a button any more (the HUD's button shows the key only).
+    // No screen of the raids names a key of the menu (« Tableau : Tab », « Fermer · Tab », « menu du raid : Tab »).
     namespace fs = std::filesystem;
     const fs::path root = Paths::installDir();  // the source tree (assets/ and data/ beside ui/ and game/)
     int files = 0;
-    for (const char* dir : {"ui", "game"}) {
-        std::error_code ec;
-        if (!fs::exists(root / dir, ec)) continue;
-        for (const auto& f : fs::recursive_directory_iterator(root / dir, ec)) {
-            if (f.path().extension() != ".cpp" && f.path().extension() != ".h") continue;
-            std::ifstream in(f.path());
-            std::stringstream ss;
-            ss << in.rdbuf();
-            ++files;
-            if (ss.str().find("\"Menu du raid") != std::string::npos) std::fprintf(stderr, "« Menu du raid » in %s\n", f.path().string().c_str());
-            CHECK(ss.str().find("\"Menu du raid") == std::string::npos);
+    for (const char* f : {"ui/screens/RaidGameScene.cpp", "ui/online/RaidMenu.cpp", "ui/online/RaidMenu.h", "ui/screens/HudEditorScene.cpp"}) {
+        std::ifstream in(root / f);
+        if (!in) continue;
+        std::stringstream ss;
+        ss << in.rdbuf();
+        ++files;
+        for (const char* bad : {"Action::RaidMenu", "\"Tableau : \"", "\"Fermer · \"", "menu du raid : "}) {
+            if (ss.str().find(bad) != std::string::npos) std::fprintf(stderr, "%s in %s\n", bad, f);
+            CHECK(ss.str().find(bad) == std::string::npos);
         }
     }
-    if (files == 0) std::fprintf(stderr, "raid pause: sources not found from %s (label scan skipped)\n", root.string().c_str());
+    if (files == 0) std::fprintf(stderr, "raid pause: sources not found from %s (scan skipped)\n", root.string().c_str());
 }

@@ -339,6 +339,18 @@ std::unique_ptr<Scene> makeRaidRoster(GameServices& g, const std::string& eventI
 /// 2.68, raids phase 3: the results of an event (validated tables only: clans, players in every
 /// category, the gigaboss's fights) and my rewards to claim, pushed.
 std::unique_ptr<Scene> makeRaidResults(GameServices& g, const std::string& eventId);
+/// §43 (docs/RAIDS.md): the end of a raid, after its films (the victory and « Le Balancier », or « Encore un tour »):
+/// how it ended, its results one press away, then the home screen by itself after kRaidEndSeconds (« Continuer »: at
+/// once). `outcome`: the server's (victoire, defaite_temps, defaite_groupes) or the simulation's; `lines`: what else it
+/// says (measured); a test (`test`) goes back where it was launched instead (`back`, after this screen is closed).
+struct RaidEndInfo {
+    std::string eventId, outcome;
+    std::vector<std::string> lines;
+    bool test = false;
+    std::function<void()> back;
+};
+constexpr int kRaidEndSeconds = 20;
+std::unique_ptr<Scene> makeRaidEnd(GameServices& g, RaidEndInfo info);
 /// 2.69, raids phase 5: the world rankings of a world event (the world's progress and final result,
 /// every clan, the groups, the players in every category, my clan; validated results only, what
 /// waits for its majority apart; the official result once frozen) and my rewards of it, pushed.
@@ -357,6 +369,7 @@ struct RaidEntry {
     /// branch's start), and whether this player only watches (their group was wiped: spectator).
     int startZone = 0;
     bool spectator = false;
+    bool finished = false;  // §42: their group finished its branch before the seven: they watch the other groups
 };
 /// 2.75: the instance a join answered (POST …/join, …/retake): its fields, as RaidEntry keeps them.
 inline void readRaidEntry(RaidEntry& e, const Json& data) {
@@ -367,6 +380,7 @@ inline void readRaidEntry(RaidEntry& e, const Json& data) {
     e.branch = jstr(i, "part", e.branch);
     e.startZone = jget<int>(i, "start_zone", 0);
     e.spectator = jget<bool>(data, "spectator", false);
+    e.finished = jget<bool>(data, "finished", false);  // §42
 }
 /// The combat of a raid instance (up to 8 players in lockstep), in place of the current screen.
 std::unique_ptr<Scene> makeRaidGame(GameServices& g, RaidEntry entry);
