@@ -164,7 +164,7 @@ async function instanceOf(ev: string, p: TestPlayer): Promise<string> {
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-async function until(cond: () => boolean, ms = 3000): Promise<void> {
+async function until(cond: () => boolean, ms = 15000): Promise<void> {  // 2.104: 3 s timed out once on a loaded CI runner
     const end = Date.now() + ms;
     while (!cond()) {
         if (Date.now() > end) throw new Error("condition not reached in time");
