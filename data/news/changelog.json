@@ -1,4 +1,10 @@
 {
+  "2.109.0": [
+    "ADMINISTRATION › TAS › Meilleure course : montre en direct la candidate en tête que calculent les essayeurs (même partielle : jusqu'où elle va, sa fin estimée, « pas encore vérifiée jusqu'à l'arrivée »), ses gains et pertes contre le TAS actuel sur la carte, la chronologie et par section, et le potentiel des meilleures sections (somme du meilleur temps de chaque section, détaillée dans son infobulle) ; entraînement arrêté : sa dernière candidate, avec sa date.",
+    "ADMINISTRATION › TAS : « Essayeurs − / + » change le nombre d'essayeurs d'un entraînement en cours sans le relancer ni rien perdre (de 1 à tous les cœurs sauf un), au clavier, à la manette et à la souris ; le choix est gardé pour les entraînements suivants.",
+    "Éditeur d'ennemis : pendant qu'on joue Nova dans l'arène, le clavier et la manette ne vont plus aux menus de l'éditeur (Espace ou Entrée pressaient « Quitter » ou « Enregistrer ») ; un clic dans l'arène lui donne la main, Échap ou un clic ailleurs la rend.",
+    "Correctif : plantage possible au démarrage quand des entités en ligne s'installaient pendant la lecture des nouveautés."
+  ],
   "2.108.0": [
     "Historique des TAS : chaque TAS publié reste disponible ; les révisions de la version installée du niveau sont téléchargées et rejouées à l'identique avant d'être proposées, à choisir dans la course contre des fantômes, « Comparer deux replays » et le lecteur (le bouton TAS passe d'une révision à l'autre) ; la fiche du TAS ouvre l'« Historique » : temps, date, gain sur la précédente, « Regarder », « Comparer ».",
     "ADMINISTRATION › Ennemis : « Exporter » écrit le paquet .cenemy et un dossier de ses trois fichiers, réimportable tel quel ; « Importer… » accepte le glisser-déposer : un .cenemy, un dossier, ou enemy.json, animation.json et sprite.png un par un dans leurs cases, reconnus à leur contenu.",

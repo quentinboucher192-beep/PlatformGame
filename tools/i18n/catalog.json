@@ -2558,7 +2558,19 @@
    ]
   },
   {
+   "fr": "ADMINISTRATION › TAS : « Essayeurs − / + » change le nombre d'essayeurs d'un entraînement en cours sans le relancer ni rien perdre (de 1 à tous les cœurs sauf un), au clavier, à la manette et à la souris ; le choix est gardé pour les entraînements suivants.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "ADMINISTRATION › TAS › IA : les configurations mémorisées, chacune avec le vrai replay de la course où elle a été apprise (image par image, ralenti, boucle), ses entrées, des commentaires, « Oublier… » et « On peut aller plus vite ici » pour la faire re-chercher par l'IA ; une course dont une configuration a été améliorée depuis est signalée « améliorable » et l'entraînement suivant applique d'abord l'amélioration.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "ADMINISTRATION › TAS › Meilleure course : montre en direct la candidate en tête que calculent les essayeurs (même partielle : jusqu'où elle va, sa fin estimée, « pas encore vérifiée jusqu'à l'arrivée »), ses gains et pertes contre le TAS actuel sur la carte, la chronologie et par section, et le potentiel des meilleures sections (somme du meilleur temps de chaque section, détaillée dans son infobulle) ; entraînement arrêté : sa dernière candidate, avec sa date.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -19078,6 +19090,12 @@
   },
   {
    "fr": "Correctif : le chrono démarre quand Nova peut bouger, que l'intro soit regardée ou passée (regarder l'intro faisait gagner environ 1 s), en jeu, en entraînement, en EXTRÊME et en ligne.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Correctif : plantage possible au démarrage quand des entités en ligne s'installaient pendant la lecture des nouveautés.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -97704,6 +97722,12 @@
   },
   {
    "fr": "Éditeur d'ennemis : onglet « <dev> » : enemy.json et animation.json modifiés en texte et vérifiés en direct (« Appliquer »), et la planche PNG entière (zoom, grille, remplacer, exporter, retouches).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur d'ennemis : pendant qu'on joue Nova dans l'arène, le clavier et la manette ne vont plus aux menus de l'éditeur (Espace ou Entrée pressaient « Quitter » ou « Enregistrer ») ; un clic dans l'arène lui donne la main, Échap ou un clic ailleurs la rend.",
    "where": [
     "data/news/changelog.json"
    ]
