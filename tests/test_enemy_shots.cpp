@@ -4,6 +4,7 @@
 
 #include <cmath>
 #include <functional>
+#include <iostream>
 
 #include "engine/audio/AudioSystem.h"
 #include "engine/resources/ResourceManager.h"
@@ -673,6 +674,52 @@ TEST_CASE("Enemy shots: a sticky grenade stays stuck until its fuse blows") {
         },
         2.0f));
     CHECK(std::abs(age - 1.5f) < 0.02f);
+}
+
+// ===================================================================== the demonstration entities
+
+TEST_CASE("Enemy shots: the demonstration entities follow every rule, and each attack fires its behaviours the same twice") {
+    // tests/data/enemy_shots: the packages of tools/assetgen/characters/demo_shooters.py (« Grenadier », « Lanceur de
+    // lames », « Semeur de mines », « Tourelle à fragmentation »), as an administrator imports them.
+    const fs::path dir = Paths::dataDir().parent_path() / "tests" / "data" / "enemy_shots";
+    if (!fs::exists(dir)) return;  // an installation without the tests' data
+    const EnemyRefs refs = EnemyRefs::ofGame(shotContent());
+    int packages = 0, attacks = 0;
+    for (const char* id : {"grenadier", "lanceur_lames", "semeur_mines", "tourelle_fragmentation"}) {
+        std::string error;
+        auto files = readEnemyPackage(dir / (std::string(id) + ".cenemy"), &error);
+        CHECK(files.has_value());
+        if (!files) continue;
+        const EnemyCheck c = checkEnemyPackage(refs, *files);
+        if (!c.ok()) std::cout << "       " << id << " : " << c.summary() << "\n";
+        CHECK(c.ok());
+        ++packages;
+        for (const AttackDef& a : c.def.attacks) {
+            CHECK((a.shot.any() || a.bounces > 0));
+            auto run = [&]() {
+                ShotRoom r;
+                r.placePlayer(420.0f);
+                EnemyDefinition one = c.def;
+                one.animation = "animations/glowmite.json";  // its shots are what is played here, not its sheet
+                one.attacks = {a};
+                one.attacks[0].cooldown = 60.0f;
+                Enemy* e = r.w->spawnEnemy(one, {700.0f, one.flying ? kFloor - 60.0f : kFloor}, true);
+                r.step();
+                CHECK(e->forceAttack(*r.w, a.id));
+                bool fired = false;
+                for (int i = 0; i < 120 * 4; ++i) {
+                    r.step();
+                    fired = fired || !r.shots().empty();
+                }
+                CHECK(fired);
+                return simulationStateHash(*r.w);
+            };
+            CHECK(run() == run());
+            ++attacks;
+        }
+    }
+    CHECK(packages == 4);
+    CHECK(attacks == 9);
 }
 
 TEST_CASE("Enemy shots: a fuse plays the same twice") {
