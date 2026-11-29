@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <format>
 #include <map>
 #include <system_error>
 
@@ -10,6 +11,7 @@
 #include "game/ghost/ReplayCompare.h"
 #include "game/ghost/TrainingSegments.h"
 #include "ui/screens/TasCatalog.h"
+#include "ui/screens/TasRevisions.h"
 
 namespace cosmic::replaygap {
 
@@ -180,12 +182,23 @@ RefRequest prepareSumOfBest(GameServices& g, const std::string& levelId, const s
     return req;
 }
 
-RefRequest prepareTas(GameServices& g, const std::string& levelId, const std::string& levelHash, const std::string& category) {
+RefRequest prepareTas(GameServices& g, const std::string& levelId, const std::string& levelHash, const std::string& category, int revision) {
     RefRequest req;
     req.kind = RefKind::Tas;
     RunCategory c = RunCategory::AnyPercent;
     if (!categoryFromId(category, c)) c = RunCategory::AnyPercent;
-    (void)g;
+    if (revision > 0) {
+        // A revision of the history: only one played again here, of this very version.
+        const tas::Revision* r = tas::revision(g, levelId, c, revision);
+        if (r && r->playable() && r->levelHash == levelHash) {
+            req.file = r->run->replayFile;
+            req.meta = r->ghost().meta;
+            req.meta.label = r->label() + (r->current ? " · actuel" : "");  // « TAS n°3 · 1:13,250 · 28/11 » (its name in the gap's note)
+        } else {
+            req.missing = r ? std::format("TAS n°{} : {}.", revision, r->stateText()) : std::string("Ce TAS n'est plus dans l'historique.");
+        }
+        return req;
+    }
     if (const tas::TasRun* t = tas::catalog().tasFor(levelId, c, levelHash)) {
         req.file = t->replayFile;
         req.meta = t->ghost().meta;
@@ -233,7 +246,10 @@ LoadedRef loadReference(RefRequest req) {
             }
             RunCategory c = RunCategory::AnyPercent;
             categoryFromId(req.meta.category, c);
-            return wholeRun(req, std::make_shared<const ReplayData>(std::move(*rep)), "TAS " + std::string(categoryLabel(c)));
+            // « TAS ANY% », « TAS n°3 · ANY% » (a revision of its history).
+            const std::string name = req.meta.label.empty() || req.meta.label == "TAS" ? "TAS " + std::string(categoryLabel(c))
+                                                                                       : req.meta.label + " · " + std::string(categoryLabel(c));
+            return wholeRun(req, std::make_shared<const ReplayData>(std::move(*rep)), name);
         }
     }
     return out;

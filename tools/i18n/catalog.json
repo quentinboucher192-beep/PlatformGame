@@ -501,6 +501,12 @@
    ]
   },
   {
+   "fr": "1 course publiée",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
+   ]
+  },
+  {
    "fr": "1 cœur · {0} min · priorité haute",
    "where": [
     "game/tas/TasAdvice.cpp"
@@ -2186,6 +2192,20 @@
    ]
   },
   {
+   "fr": "actuel",
+   "where": [
+    "ui/screens/GhostSetupScene.cpp",
+    "ui/screens/ReplayScene.cpp",
+    "ui/screens/TasRevisions.cpp"
+   ]
+  },
+  {
+   "fr": "actuel : {0}, {1}",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
+   ]
+  },
+  {
    "fr": "actuelle",
    "where": [
     "editors/level_editor/LevelEditorTools.cpp"
@@ -3242,6 +3262,18 @@
    "fr": "ancienne",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "ancienne version du jeu : non rejouable",
+   "where": [
+    "ui/screens/TasRevisions.cpp"
+   ]
+  },
+  {
+   "fr": "ancienne version du niveau : non rejouable",
+   "where": [
+    "ui/screens/TasRevisions.cpp"
    ]
   },
   {
@@ -7184,6 +7216,12 @@
    "fr": "Aucun tableau validé pour cette partie : un tableau compte quand la majorité du groupe l'a confirmé à la fin de la zone.",
    "where": [
     "ui/online/ContribTable.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun TAS publié pour ce niveau dans cette catégorie : l'historique vient de Cosmic Online (il s'affiche après la prochaine connexion).",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
    ]
   },
   {
@@ -11919,6 +11957,7 @@
    "where": [
     "ui/screens/OnlineThreadScene.cpp",
     "ui/screens/PlayerProfileScene.cpp",
+    "ui/screens/TasHistoryScene.cpp",
     "ui/screens/TasSheetScene.cpp"
    ]
   },
@@ -13015,6 +13054,12 @@
    ]
   },
   {
+   "fr": "Ce TAS n'est plus dans l'historique.",
+   "where": [
+    "ui/screens/ReplayGapSources.cpp"
+   ]
+  },
+  {
    "fr": "Ce TAS n'est plus valable pour la version installée du niveau : il reviendra une fois recalculé.",
    "where": [
     "ui/screens/TasSheetScene.cpp"
@@ -13922,6 +13967,18 @@
    "fr": "Chaque badge est l'emblème du succès (couleur de sa catégorie, ses étoiles) ; au survol ou au focus, une bulle donne son nom.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Chaque course publiée par un administrateur est gardée. Celles de la version installée du niveau sont téléchargées puis rejouées à l'identique par ce jeu avant d'être proposées ; celles d'une autre version restent listées, non rejouables.",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
+   ]
+  },
+  {
+   "fr": "Chaque course publiée par un administrateur est gardée. Celles de la version installée du niveau sont téléchargées puis rejouées à l'identique par ce jeu avant d'être proposées ; celles d'une autre version restent listées, non rejouables. Hors ligne : l'historique est celui de la dernière connexion.",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
    ]
   },
   {
@@ -17032,7 +17089,8 @@
    "where": [
     "ui/screens/DownloadedReplaysUi.cpp",
     "ui/screens/ProjectsScene.cpp",
-    "ui/screens/ReplayCompareSetupScene.cpp"
+    "ui/screens/ReplayCompareSetupScene.cpp",
+    "ui/screens/TasHistoryScene.cpp"
    ]
   },
   {
@@ -19704,6 +19762,12 @@
    ]
   },
   {
+   "fr": "course précédente de la machine, relue à l'identique ici",
+   "where": [
+    "ui/screens/GhostSetupScene.cpp"
+   ]
+  },
+  {
    "fr": "Course publiée (révision {0})",
    "where": [
     "ui/screens/AdminTasCurve.cpp"
@@ -21587,6 +21651,12 @@
    "fr": "De {0} (En ligne → SOCIAL).",
    "where": [
     "game/online/OnlineService.cpp"
+   ]
+  },
+  {
+   "fr": "de {0} ({1}) à {2} ({3}) sur cette version : {4}",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
    ]
   },
   {
@@ -26726,7 +26796,8 @@
   {
    "fr": "en attente de vérification",
    "where": [
-    "game/online/AdminView.cpp"
+    "game/online/AdminView.cpp",
+    "ui/screens/TasRevisions.cpp"
    ]
   },
   {
@@ -31582,6 +31653,7 @@
     "game/tas/TasAdvice.cpp",
     "game/tas/TasCurve.cpp",
     "game/tas/TasFile.cpp",
+    "game/tas/TasHistory.cpp",
     "game/tas/TasMemoryFile.cpp",
     "game/tas/TasOnline.cpp",
     "game/tas/TasProgress.cpp",
@@ -32132,6 +32204,12 @@
    "fr": "gagnée par {0} joueurs",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "GAIN",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
    ]
   },
   {
@@ -34824,6 +34902,12 @@
    ]
   },
   {
+   "fr": "HISTORIQUE DES TAS",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
+   ]
+  },
+  {
    "fr": "Historique indisponible.",
    "where": [
     "ui/screens/AdminCampaign.cpp",
@@ -34834,6 +34918,12 @@
    "fr": "Historique · {0}",
    "where": [
     "ui/screens/AdminCampaign.cpp"
+   ]
+  },
+  {
+   "fr": "Historique…",
+   "where": [
+    "ui/screens/TasSheetScene.cpp"
    ]
   },
   {
@@ -34913,6 +35003,12 @@
     "game/content/AssetCatalog.cpp",
     "ui/screens/BossStatsScene.cpp",
     "ui/screens/BossTrainingScene.cpp"
+   ]
+  },
+  {
+   "fr": "hors classement",
+   "where": [
+    "ui/screens/GhostSetupScene.cpp"
    ]
   },
   {
@@ -47395,6 +47491,12 @@
    ]
   },
   {
+   "fr": "livré avec le jeu",
+   "where": [
+    "ui/screens/TasRevisions.cpp"
+   ]
+  },
+  {
    "fr": "Livrée",
    "where": [
     "ui/screens/AdminTas.cpp"
@@ -47744,6 +47846,7 @@
    "where": [
     "ui/screens/GhostSetupScene.cpp",
     "ui/screens/OnlineRankingScene.cpp",
+    "ui/screens/TasHistoryScene.cpp",
     "ui/screens/TasSheetScene.cpp"
    ]
   },
@@ -48711,6 +48814,7 @@
   {
    "fr": "meilleur temps trouvé par la machine",
    "where": [
+    "ui/screens/GhostSetupScene.cpp",
     "ui/screens/OnlineRankingScene.cpp"
    ]
   },
@@ -51381,6 +51485,12 @@
    ]
   },
   {
+   "fr": "ne se rejoue pas à l'identique : non montré",
+   "where": [
+    "ui/screens/TasRevisions.cpp"
+   ]
+  },
+  {
    "fr": "ne tient pas jusqu'à l'arrivée",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -52781,7 +52891,8 @@
    "fr": "note",
    "where": [
     "game/online/DailyChallenges.cpp",
-    "game/online/OnlineRecord.cpp"
+    "game/online/OnlineRecord.cpp",
+    "ui/screens/TasHistoryScene.cpp"
    ]
   },
   {
@@ -62689,6 +62800,12 @@
    ]
   },
   {
+   "fr": "PUBLIÉ LE",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
+   ]
+  },
+  {
    "fr": "Publié sans vérification : la course la fera",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
@@ -65699,7 +65816,8 @@
     "ui/screens/GhostSetupScene.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/RaidGameScene.cpp",
-    "ui/screens/SocialScene.cpp"
+    "ui/screens/SocialScene.cpp",
+    "ui/screens/TasHistoryScene.cpp"
    ]
   },
   {
@@ -65875,6 +65993,12 @@
    "fr": "rejoint {0} plus tôt",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "rejouable",
+   "where": [
+    "ui/screens/TasRevisions.cpp"
    ]
   },
   {
@@ -67341,6 +67465,7 @@
     "ui/screens/SobMontageScene.cpp",
     "ui/screens/SpectateScene.cpp",
     "ui/screens/StatisticsScene.cpp",
+    "ui/screens/TasHistoryScene.cpp",
     "ui/screens/TasSheetScene.cpp",
     "ui/studio/StudioDoc.cpp",
     "ui/widgets/CosmicFrame.h"
@@ -69048,6 +69173,18 @@
    ]
   },
   {
+   "fr": "RÉFÉRENCE : {0} · {1}",
+   "where": [
+    "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
+   "fr": "RÉFÉRENCE : {0} · {1} · actuel",
+   "where": [
+    "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
    "fr": "Réglage enregistré.",
    "where": [
     "ui/screens/NotificationsScene.cpp",
@@ -69686,6 +69823,12 @@
    "fr": "Réveil tout doux",
    "where": [
     "data/enemies/mycelia_tendre.json"
+   ]
+  },
+  {
+   "fr": "RÉVISION",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
    ]
   },
   {
@@ -76460,6 +76603,7 @@
     "ui/screens/ReplayScene.cpp",
     "ui/screens/StatisticsLevels.cpp",
     "ui/screens/TasCatalog.cpp",
+    "ui/screens/TasRevisions.cpp",
     "ui/screens/TasSheetScene.cpp"
    ]
   },
@@ -76562,6 +76706,18 @@
    ]
   },
   {
+   "fr": "TAS n°{0}",
+   "where": [
+    "ui/screens/TasRevisions.cpp"
+   ]
+  },
+  {
+   "fr": "TAS n°{0} : {1}.",
+   "where": [
+    "ui/screens/ReplayGapSources.cpp"
+   ]
+  },
+  {
    "fr": "TAS {0}",
    "where": [
     "ui/screens/ReplayGapSources.cpp",
@@ -76595,13 +76751,13 @@
   {
    "fr": "TAS · {0}",
    "where": [
-    "ui/screens/GhostRun.cpp"
+    "ui/screens/GhostRun.cpp",
+    "ui/screens/GhostSetupScene.cpp"
    ]
   },
   {
    "fr": "TAS · {0} · meilleur temps trouvé par la machine",
    "where": [
-    "ui/screens/GhostSetupScene.cpp",
     "ui/screens/ReplayScene.cpp"
    ]
   },
@@ -76696,7 +76852,8 @@
   {
    "fr": "TEMPS",
    "where": [
-    "ui/screens/OnlineRankingScene.cpp"
+    "ui/screens/OnlineRankingScene.cpp",
+    "ui/screens/TasHistoryScene.cpp"
    ]
   },
   {
@@ -78940,6 +79097,7 @@
    "where": [
     "game/online/OnlineService.cpp",
     "game/online/RaidReviews.cpp",
+    "game/tas/TasHistory.cpp",
     "game/tas/TasProgress.cpp",
     "ui/online/RaidTestGuests.cpp",
     "ui/screens/AdminClans.cpp",
@@ -80989,6 +81147,12 @@
    "fr": "Téléchargé",
    "where": [
     "ui/screens/ReplayDownloadUi.cpp"
+   ]
+  },
+  {
+   "fr": "téléchargé",
+   "where": [
+    "ui/screens/TasRevisions.cpp"
    ]
   },
   {
@@ -84829,6 +84993,18 @@
    ]
   },
   {
+   "fr": "version plus récente du jeu : non rejouable ici",
+   "where": [
+    "ui/screens/TasRevisions.cpp"
+   ]
+  },
+  {
+   "fr": "version plus récente du niveau : non rejouable ici",
+   "where": [
+    "ui/screens/TasRevisions.cpp"
+   ]
+  },
+  {
    "fr": "Version {0}",
    "where": [
     "ui/screens/OnlineAccountScene.cpp"
@@ -87411,6 +87587,12 @@
    ]
   },
   {
+   "fr": "vérification en cours…",
+   "where": [
+    "ui/screens/TasRevisions.cpp"
+   ]
+  },
+  {
    "fr": "Vérification impossible pour l'instant",
    "where": [
     "ui/screens/OnlineAccountScene.cpp"
@@ -89936,6 +90118,12 @@
    "fr": "{0} course(s) publiée(s), {1} refusée(s).",
    "where": [
     "ui/screens/AdminTas.cpp"
+   ]
+  },
+  {
+   "fr": "{0} courses publiées",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
    ]
   },
   {
@@ -92748,6 +92936,13 @@
    ]
   },
   {
+   "fr": "{0} · actuel",
+   "where": [
+    "ui/screens/ReplayCompareSetupScene.cpp",
+    "ui/screens/ReplayGapSources.cpp"
+   ]
+  },
+  {
    "fr": "{0} · affinage de la course",
    "where": [
     "ui/screens/AdminTasCurve.cpp"
@@ -93208,6 +93403,12 @@
    "fr": "{0} · votre instance",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · v{1} · cette version · machine, hors classement · rejouée à l'identique ici",
+   "where": [
+    "ui/screens/ReplayCompareSetupScene.cpp"
    ]
   },
   {
@@ -94650,6 +94851,12 @@
    ]
   },
   {
+   "fr": "à télécharger (en ligne)",
+   "where": [
+    "ui/screens/TasRevisions.cpp"
+   ]
+  },
+  {
    "fr": "À vérifier : {0}",
    "where": [
     "editors/level_editor/LevelEditorCampaign.cpp"
@@ -94976,6 +95183,12 @@
    "fr": "Écart à la machine",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "écart à la précédente : {0}",
+   "where": [
+    "ui/screens/GhostSetupScene.cpp"
    ]
   },
   {
@@ -95811,6 +96024,7 @@
    "where": [
     "game/online/CampaignRevisions.cpp",
     "game/online/EnemyRevisions.cpp",
+    "game/tas/TasHistory.cpp",
     "game/tas/TasOnline.cpp"
    ]
   },
@@ -96455,6 +96669,12 @@
    "fr": "Étapes de la campagne (comme tools/levelgen) :",
    "where": [
     "editors/level_editor/LevelEditorCampaign.cpp"
+   ]
+  },
+  {
+   "fr": "ÉTAT",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
    ]
   },
   {

@@ -26,6 +26,7 @@
 #include "game/records/KeptRecords.h"
 #include "game/online/EnemyRevisions.h"
 #include "game/online/EnemySync.h"
+#include "game/tas/TasHistory.h"
 #include "game/tas/TasOnline.h"
 #include "game/tas/TasTraining.h"
 #include "game/online/DailyChallenges.h"
@@ -288,6 +289,11 @@ public:
     /// The blocking screen of enemySync is on the stack (set by the screen itself).
     bool contentSyncShown = false;
     OnlineState lastOnlineState_ = OnlineState::Idle;
+    /// Every revision of those runs (docs/TAS.md « Historique des TAS »): the history of each level and
+    /// category, the revisions of the installed version downloaded after the current runs and played
+    /// again before they are shown (ui/screens/TasRevisions.h); kept in <saves>/tas_online/history.
+    /// Declared before tasOnline, which feeds it (destroyed after it).
+    TasHistory tasHistory{online, content, online.fingerprints()};
     /// The machine's runs published on Cosmic Online (docs/TAS.md « Courses publiées en ligne »):
     /// the list read now and then, each run downloaded and PLAYED AGAIN on a worker thread
     /// before tasFor() ever gives it; the verified ones kept in <saves>/tas_online (offline too).

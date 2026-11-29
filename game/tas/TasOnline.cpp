@@ -11,6 +11,7 @@
 #include "game/online/LevelFingerprint.h"
 #include "game/online/OnlineService.h"
 #include "game/online/Replay.h"
+#include "game/tas/TasHistory.h"
 #include "packaging/Sha256.h"
 
 namespace cosmic {
@@ -281,6 +282,7 @@ void TasOnline::refresh() {
             });
             for (auto& e : todo)
                 if (std::none_of(queue_.begin(), queue_.end(), [&](const TasOnlineEntry& q) { return q.key() == e.key(); })) queue_.push_back(std::move(e));
+            if (history_) history_->onList(r.data, server);  // every revision (TasHistory.h), after the current runs
             next();
         }),
         false);
@@ -334,6 +336,7 @@ void TasOnline::update(float dt) {
         any = true;
     }
     if (any) next();
+    if (history_) history_->update(!busy());
     if (!fetch_ || !online_.usable()) return;
     timer_ += dt;
     if (timer_ >= kListEvery && !busy()) refresh();

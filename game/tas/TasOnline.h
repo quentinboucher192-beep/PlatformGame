@@ -32,6 +32,7 @@ namespace cosmic {
 class OnlineService;
 class ContentDatabase;
 class LevelFingerprints;
+class TasHistory;
 
 /// One run of the list GET /api/v1/tas.
 struct TasOnlineEntry {
@@ -144,6 +145,9 @@ public:
     /// Reads the list now (ADMINISTRATION › TAS after a publication).
     void refresh();
     TasOnlineStore& store() { return store_; }
+    /// The history of the runs (TasHistory.h): given each list, updated each frame, its downloads
+    /// after the current runs'. Null: none.
+    void setHistory(TasHistory* h) { history_ = h; }
     bool busy() const { return listing_ || downloading_ || verifier_.busy() || !queue_.empty(); }
 
 private:
@@ -154,6 +158,7 @@ private:
     TasOnlineStore store_;
     TasVerifier verifier_;
     std::deque<TasOnlineEntry> queue_;
+    TasHistory* history_ = nullptr;
     bool fetch_ = false, listing_ = false, downloading_ = false;
     float timer_ = 0.0f;
     std::shared_ptr<int> life_ = std::make_shared<int>(0);

@@ -21,7 +21,8 @@ bool isTas(const GhostMeta& m) { return m.source == "tas"; }
 std::string tasName(const GhostMeta& m) {
     RunCategory c = RunCategory::AnyPercent;
     categoryFromId(m.category, c);
-    return "TAS · " + std::string(categoryLabel(c));
+    // « TAS · ANY% », « TAS n°3 · ANY% » (a revision of its history: ui/screens/TasRevisions.h).
+    return (m.label.empty() ? std::string("TAS") : m.label) + " · " + std::string(categoryLabel(c));
 }
 
 /// Mine are named by what they are (best time, last run...), the others by their player.
@@ -105,7 +106,8 @@ void GhostRun::collect() {
         int& kind = isMine(m) ? mine : m.source == "world" ? world : m.source == "friend" ? friends : other;
         Color c = colorFor(m, kind++);
         if (race_.add(m, std::move(l.track), l.sameVersion, c) < 0) break;
-        std::string label = isTas(m) ? std::string("TAS") : displayName(m);  // the machine's tag: « TAS », in its frame
+        // The machine's tag, in its frame: « TAS », « TAS n°3 » (a revision of its history).
+        std::string label = isTas(m) ? (m.label.empty() ? std::string("TAS") : m.label) : displayName(m);
         if (m.timeMs > 0 && !isTas(m)) label += " · " + formatGhostTime(static_cast<float>(m.timeMs) / 1000.0f);
         labels_.push_back(std::move(label));
     }

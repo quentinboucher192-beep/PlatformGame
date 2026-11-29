@@ -417,3 +417,6 @@ min
 move|walk|run
 stationary
 walk
+{0}compare
+{0}info
+{0}time

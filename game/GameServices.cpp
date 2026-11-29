@@ -214,6 +214,8 @@ void GameServices::startCampaignRevisions(bool fetch) {
     if (fetch) refreshCampaignRevisions();
     // The machine's runs published online and verified here before: visible at once, offline too.
     tasOnline.start(Paths::savesDir() / "tas_online", fetch);
+    tasHistory.start(Paths::savesDir() / "tas_online" / "history", fetch);
+    tasOnline.setHistory(&tasHistory);
     tasTraining.loadSettings();
     tasTraining.seedFor = [this](const TasPair& p) { return tasSeedFor(p); };
     tasTraining.hashFor = [this](const std::string& levelId) {

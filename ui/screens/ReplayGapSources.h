@@ -78,7 +78,8 @@ RefRequest prepareRecord(GameServices& g, const std::string& levelId, const std:
 /// The Sum of Best of this exact version: the segment history, the trainings, the kept runs.
 RefRequest prepareSumOfBest(GameServices& g, const std::string& levelId, const std::string& levelHash);
 /// The TAS of this exact version in `category` (« ANY_PERCENT »…; empty or unknown: ANY%): its replay.
-RefRequest prepareTas(GameServices& g, const std::string& levelId, const std::string& levelHash, const std::string& category);
+/// `revision` > 0: that revision of its history (ui/screens/TasRevisions.h), when it is playable here.
+RefRequest prepareTas(GameServices& g, const std::string& levelId, const std::string& levelHash, const std::string& category, int revision = 0);
 /// Off the main thread.
 LoadedRef loadReference(RefRequest req);
 
