@@ -397,6 +397,55 @@ TEST_CASE("Enemy shots: a boomerang goes out to its range, comes back to its sho
     CHECK(r.p().health == hp - 2);  // hurt on its way out and on its way back (1.5 s apart at least)
 }
 
+// ===================================================================== 5. mine de proximité
+
+namespace {
+Json mineShot() { return Json{{"type", "arc"}, {"gravity", 600}, {"mine", true}, {"armSeconds", 0.5}, {"triggerRadius", 30}}; }
+}  // namespace
+
+TEST_CASE("Enemy shots: a mine lies on the ground, arms, then Nova in its ring sets it off") {
+    ShotRoom r;
+    r.placePlayer(410.0f);  // right by where it lands
+    Enemy* e = r.spawn(Json{{"type", "projectile"}}, {1300.0f, kFloor});
+    const int hp = r.p().health;
+    r.launch(e, mineShot(), {440.0f, 720.0f}, {0.0f, 0.0f});
+    CHECK(r.until([&] { return !r.shots().empty() && r.shots().front()->st.resting; }, 2.0f));
+    // Arming: never set off, never hurting to the touch, however near.
+    float armed = 0.0f;
+    CHECK(r.until(
+        [&] {
+            const auto s = r.shots();
+            CHECK(!s.empty());
+            if (s.empty()) return true;
+            CHECK(s.front()->st.trigger < 0.0f || s.front()->st.arm <= 0.0f);
+            return s.front()->st.arm <= 0.0f;
+        },
+        1.0f));
+    CHECK(r.p().health == hp);
+    // Armed, Nova inside its ring: set off at once, it blows 0.3 s later.
+    r.step();
+    CHECK(!r.shots().empty() && r.shots().front()->st.trigger > 0.0f);
+    CHECK(r.until([&] {
+        armed += kDt;
+        return r.shots().empty();
+    }, 1.0f));
+    CHECK(std::abs(armed - 0.3f) < 0.03f);
+    CHECK(r.p().health < hp);  // she stood in its blast
+}
+
+TEST_CASE("Enemy shots: a mine nobody comes near stays, then goes out harmless") {
+    ShotRoom r;
+    r.placePlayer(150.0f);
+    Enemy* e = r.spawn(Json{{"type", "projectile"}}, {1300.0f, kFloor});
+    const int hp = r.p().health;
+    r.launch(e, mineShot(), {700.0f, 720.0f}, {0.0f, 0.0f});
+    CHECK(r.until([&] { return !r.shots().empty() && r.shots().front()->st.resting; }, 2.0f));
+    for (int i = 0; i < 120 * 5; ++i) r.step();
+    CHECK(r.shots().size() == 1);  // still there, armed
+    CHECK(r.until([&] { return r.shots().empty(); }, 12.0f));
+    CHECK(r.p().health == hp);
+}
+
 TEST_CASE("Enemy shots: a fuse plays the same twice") {
     CHECK(runDigest(grenade(), 300.0f, 560.0f, 400) == runDigest(grenade(), 300.0f, 560.0f, 400));
 }

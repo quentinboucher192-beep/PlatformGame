@@ -79,6 +79,12 @@ bool editShotRules(UIContext& ui, FieldRow& row, float x, float& y, float w, Att
     }
     // Boomerang: out to the attack's range (« Portée max »), then back to its shooter.
     flag("sh_boom", "Boomerang (revient au tireur)", s.boomerang);
+    // Mine de proximité: it lies on the ground, arms, Nova in its ring sets it off.
+    flag("sh_mine", "Mine de proximité", s.mine);
+    if (s.mine) {
+        num("sh_marm", "Armée après (s)", s.armSeconds, 0.1f, 0, 10, "%.1f");
+        num("sh_mrad", "Rayon de détection", s.triggerRadius, 2, 8, 200, "%.0f");
+    }
     return c;
 }
 

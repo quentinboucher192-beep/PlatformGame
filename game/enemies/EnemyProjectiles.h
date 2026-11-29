@@ -71,6 +71,8 @@ private:
     static void turnBack(GameWorld& w, Projectile& p);
     /// A boomerang on its way back: it flies to its shooter; false: caught (it is gone).
     static bool comeBack(GameWorld& w, Projectile& p, float dt);
+    /// A mine lying on the ground: it arms, Nova near sets it off, it blows; true: it is gone.
+    static bool mineStep(GameWorld& w, Projectile& p, float dt);
 };
 
 }  // namespace cosmic

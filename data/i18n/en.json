@@ -5985,6 +5985,8 @@
     "Rayon": "Beam",
     "Rayon d'alerte": "Alert radius",
     "Rayon d'explosion (bombes)": "Explosion radius (bombs)",
+    "Mine de proximité": "Proximity mine",
+    "Rayon de détection": "Detection radius",
     "Boomerang (revient au tireur)": "Boomerang (comes back to its shooter)",
     "Éclats à la fin (0 = non)": "Fragments at its end (0 = none)",
     "Écart des éclats (°, 0 = autour)": "Fragment spread (°, 0 = all around)",

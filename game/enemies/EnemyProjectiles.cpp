@@ -21,6 +21,9 @@ namespace {
 constexpr float kFuseBlast = 40.0f;   // the blast of a fuse without an explosionRadius
 constexpr float kKnockSpeed = 250.0f; // a fuse knocked away by Nova's blow
 constexpr float kHop = 40.0f;         // a rebound off a floor slower than this (px/s): it hops no more
+constexpr float kMineBlast = 36.0f;   // the blast of a mine without an explosionRadius
+constexpr float kMineDelay = 0.3f;    // a mine set off blows this long after (a beep: a chance to jump away)
+constexpr float kMineLife = 15.0f;    // a mine lying longer than this goes out (harmless)
 
 /// Seconds between two beeps of a fuse with `left` seconds to go: faster and faster.
 float beepEvery(float left) { return std::clamp(left * 0.2f, 0.08f, 0.5f); }
@@ -102,6 +105,13 @@ void EnemyShots::arm(const AttackDef& a, Projectile& p, const Enemy& shooter, in
         p.life = std::max(p.life, 2.0f * s.reach / std::max(40.0f, s.speed) + 3.0f);
         p.hitSound.clear();
     }
+    if (r.mine) {
+        // It falls to the ground (thrown straight, it drops), lies there and arms.
+        if (p.gravity <= 0.0f) p.gravity = s.fall;
+        s.arm = r.armSeconds;
+        p.life = kMineLife + 5.0f;  // its flight, then its time on the ground (step)
+        p.hitSound.clear();
+    }
     if (r.fuse > 0.0f) {
         s.fuse = r.fuse;
         p.life = r.fuse + 1.0f;  // its fuse ends it, never its life
@@ -133,7 +143,13 @@ void EnemyShots::step(GameWorld& w, Projectile& p, float dt) {
             w.playSound("sounds/timer_tick.wav", p.pos, 0.35f + 0.35f * k, 1.0f + 0.5f * k);
         }
     }
+    if (r.mine && s.resting && mineStep(w, p, dt)) return;
     if (p.life <= 0.0f) {
+        if (r.mine && r.fuse <= 0.0f) {
+            p.alive = false;  // a mine nobody came near goes out, harmless
+            w.particles().emit("projectile_burst", p.pos, 0.5f);
+            return;
+        }
         finish(w, p, p.pos, false);
         return;
     }
@@ -147,6 +163,32 @@ void EnemyShots::step(GameWorld& w, Projectile& p, float dt) {
     }
     fly(w, p, dt);
     if (p.alive) touch(w, p);
+}
+
+bool EnemyShots::mineStep(GameWorld& w, Projectile& p, float dt) {
+    const ShotRules& r = *p.rules;
+    ShotState& s = p.st;
+    if (s.trigger >= 0.0f) {
+        s.trigger -= dt;
+        if (s.trigger <= 0.0f) {
+            finish(w, p, p.pos, true);
+            return true;
+        }
+        return false;
+    }
+    if (s.arm > 0.0f) {
+        s.arm -= dt;
+        if (s.arm <= 0.0f) w.playSound("sounds/charge_ready.wav", p.pos, 0.3f, 1.6f);  // armed
+        return false;
+    }
+    // Armed: Nova (any player in play) within its ring sets it off.
+    const bool near = w.anyPlayerWhere([&](const Player& q) { return q.alive() && Collision::circleIntersectsRect(p.pos, r.triggerRadius, q.box); });
+    if (near) {
+        s.trigger = kMineDelay;
+        s.flash = kMineDelay;
+        w.playSound("sounds/timer_warning.wav", p.pos, 0.7f, 1.4f);
+    }
+    return false;
 }
 
 void EnemyShots::fly(GameWorld& w, Projectile& p, float dt) {
@@ -172,7 +214,7 @@ void EnemyShots::fly(GameWorld& w, Projectile& p, float dt) {
     }
     const Vec2 np = p.pos + p.vel * dt;
     // Falling (or lying down at last), it comes down onto the platforms' tops too: grenades hop along them.
-    const bool tops = r.fuse > 0.0f || p.gravity > 0.0f;
+    const bool tops = r.fuse > 0.0f || r.mine || p.gravity > 0.0f;
     if (auto hit = sceneryHit(w, p.pos, np, tops)) {
         impact(w, p, Surface{hit->first, hit->second});
         return;
@@ -217,7 +259,7 @@ void EnemyShots::impact(GameWorld& w, Projectile& p, const Surface& h) {
         turnBack(w, p);
         return;
     }
-    if (r.fuse > 0.0f) {
+    if (r.fuse > 0.0f || r.mine) {
         land(w, p, h);
         return;
     }
@@ -249,6 +291,7 @@ void EnemyShots::land(GameWorld& w, Projectile& p, const Surface& h) {
         // A floor or a platform's top: it lies there until its end.
         s.resting = true;
         s.normal = h.normal;
+        if (p.rules->mine) p.life = kMineLife;  // its time on the ground, from now
         p.vel = {};
         p.pos = h.at + h.normal * restLift(p);
         w.playSound("sounds/bomb_drop.wav", p.pos, 0.35f, 1.4f);
@@ -268,7 +311,7 @@ bool EnemyShots::grounded(GameWorld& w, const Projectile& p) {
 void EnemyShots::touch(GameWorld& w, Projectile& p) {
     const ShotRules& r = *p.rules;
     ShotState& s = p.st;
-    if (r.fuse > 0.0f) return;  // only its blast hurts
+    if (r.fuse > 0.0f || r.mine) return;  // only its blast hurts
     if (r.boomerang && (s.returning ? s.hitBack : s.hitOut)) return;  // once on each leg
     // The first player in play it touches (alone: the only one, alive), as every enemy shot.
     Player* hit = nullptr;
@@ -320,7 +363,7 @@ void EnemyShots::touch(GameWorld& w, Projectile& p) {
 void EnemyShots::finish(GameWorld& w, Projectile& p, Vec2 at, bool blast, const Vec2* normal) {
     p.alive = false;
     float radius = p.explosionRadius;
-    if (blast && radius <= 0.0f) radius = kFuseBlast;
+    if (blast && radius <= 0.0f) radius = p.rules->mine ? kMineBlast : kFuseBlast;
     if (radius > 0.0f) {
         Projectile q = p;
         q.explosionRadius = radius;
@@ -488,6 +531,24 @@ void EnemyShots::draw(Renderer& r, LightMap& lights, const Projectile& p, Vec2 p
         }
         r.fillWorldCircle(pos + Vec2{0.0f, -p.radius * 0.6f}, 1.3f, on ? Color{255, 255, 255, 255} : c.withAlpha(150));
         drawNumber(r, static_cast<int>(std::ceil(s.fuse)), pos + Vec2{0.0f, -p.radius - 9.0f}, 1.2f, last ? c : Color{255, 244, 214, 255});
+    }
+    if (rules.mine && s.resting) {
+        // Its ring: faint while it arms (it fills up), then red, breathing; set off, it flashes.
+        const float ring = rules.triggerRadius;
+        if (s.arm > 0.0f) {
+            const float k = rules.armSeconds > 0.0f ? 1.0f - s.arm / rules.armSeconds : 1.0f;
+            r.drawWorldCircle(pos, ring * k, Color{200, 210, 230, 110}, 1.0f);
+        } else {
+            const bool set = s.trigger >= 0.0f;
+            const float pulse = 0.5f + 0.5f * std::sin(p.age * (set ? 40.0f : 4.0f));
+            const Color red{255, 70, 70, static_cast<uint8_t>(set ? 230 : 90 + 80 * pulse)};
+            r.drawWorldCircle(pos, ring, red, set ? 2.0f : 1.2f);
+            r.fillWorldCircle(pos, ring, Color{255, 60, 60, static_cast<uint8_t>(set ? 50 : 14)}, BlendMode::Additive);
+            if (set || pulse > 0.6f) {
+                r.drawWorldGlow(pos + Vec2{0.0f, -1.0f}, 6.0f, Color{255, 80, 80, 200});
+                lights.add(pos, set ? 40.0f : 22.0f, Color{255, 70, 70, 255});
+            }
+        }
     }
     if (s.flash > 0.0f) r.drawWorldGlow(pos, p.radius * 3.0f, Color{255, 255, 255, static_cast<uint8_t>(std::min(1.0f, s.flash / 0.15f) * 200.0f)});
 }

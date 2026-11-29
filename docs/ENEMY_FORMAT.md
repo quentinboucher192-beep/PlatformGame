@@ -234,6 +234,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 |---|---|---|---|---|
 | `active` | nombre | `0.2` | 0 à 10 | durée de l'attaque elle-même (s) |
 | `armor` | nombre | `0` | 0 à 1 | `shell` : dégâts reçus dans sa carapace (0 = 0,35) |
+| `armSeconds` | nombre | `1` | 0 à 10 | une mine : posée, elle s'arme après ce temps (s, § 3.2) |
 | `arms` | entier | `0` | 0 à 8 | `spiral`, `orbit`, `prism` (2 = deux rayons) : bras |
 | `attackAnim` | clip | `attack` | un clip de l'animation | clip joué pendant l'attaque (doit exister) |
 | `beamTexture` | nom | `""` | `beam` ou `""` | `laser`, `prism` : texture du rayon (liste plus bas ; apparence seulement) |
@@ -268,6 +269,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 | `look` | liste | `""` | `look` ou `""` | apparence d'un effet durable (liste plus bas) |
 | `lungeSpeed` | nombre | `260` | 0 à 3000 | `lunge`, `charge` (et types de boss) : vitesse de l'élan |
 | `maxSummoned` | entier | `4` | 1 à 16 | `summon` : en même temps au plus |
+| `mine` | booléen | `false` | | le tir est une mine de proximité (§ 3.2) |
 | `minRange` | nombre | `0` | 0 à 5000 | distance minimale pour la choisir |
 | `name` | texte | `= id` | 1 à 80 car. | nom affiché |
 | `origin` | [x, y] | — | -1000 à 1000 | point de départ des tirs `[x, y]` depuis ses pieds (x vers où il regarde) |
@@ -295,6 +297,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 | `telegraph` | nombre | `0.5` | 0 à 10 | durée de l'avertissement (s) |
 | `telegraphAnim` | clip | `telegraph` | un clip de l'animation | clip joué pendant l'avertissement (doit exister) |
 | `telegraphSound` | nom | `sounds/enemy_telegraph.wav` | `sound` ou `""` | son de l'avertissement (`""` = aucun) |
+| `triggerRadius` | nombre | `32` | 8 à 200 | une mine : Nova dans ce rayon la déclenche (§ 3.2) |
 | `type` | liste | `melee` | `attackType` | type d'attaque (liste plus bas) |
 | `vulnerability` | nombre | `0` | 0 à 4 | `perch`, `shell` : dégâts reçus posé / étourdi (0 = 1,5) |
 | `warningEffect` | nom | `eruption_warning_fire` | `effect` | `eruption` : effet d'avertissement au sol |
@@ -306,7 +309,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 |---|---|
 | tous | `id`, `name`, `type`, `damage`, `range`, `minRange`, `telegraph`, `active`, `recover`, `cooldown`, `weight`, `telegraphAnim`, `attackAnim`, `knockback`, `sound`, `telegraphSound`, `origin`, `slow`, `slowDuration`, `lead`, `bursts`, `burstInterval`, `homing`, `homingTime` |
 | `contact`, `melee`, `slam` | les communs seulement |
-| `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` ; les comportements de leurs tirs (§ 3.2) : `fuse`, `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack`, `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage`, `boomerang` |
+| `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` ; les comportements de leurs tirs (§ 3.2) : `fuse`, `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack`, `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage`, `boomerang`, `mine`, `armSeconds`, `triggerRadius` |
 | `rain` | + `rainHeight` |
 | `eruption` | + `warningEffect`, `eruptionEffect` |
 | `lunge`, `charge` | `lungeSpeed` |
@@ -337,6 +340,7 @@ une mine qui se fragmente…). Code : `game/enemies/EnemyProjectiles.cpp` ; dans
 | Rebond avancé | `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack` | ricoche `bounces` fois sur les murs, les plafonds, les sols et le dessus des plateformes (quand il tombe), sa vitesse × `bounceSpeed` à chaque rebond ; sur un sol son rebond perd en plus `bounceDamping` (une grenade qui sautille de plus en plus bas ; trop lente pour rebondir, elle s'arrête : un tir à retardement s'y pose). `bounceOnPlayerAttack` : un coup ou l'onde de Nova le **pare** (un éclair, des étincelles, un son d'acier) et le renvoie vers son tireur, plus vite : c'est alors un tir de Nova (deux fois ses dégâts) qui blesse les ennemis. |
 | Fragmentation | `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage` | à sa fin (un impact, la fin de sa vie, son explosion) il éclate en `split` tirs ordinaires : en éventail autour de sa direction, `splitSpread` degrés entre eux, ou tout autour (`0`) ; contre un mur ou un sol, sur le demi-cercle qui s'en éloigne. Ils volent à `splitSpeed` (0 = 0,75 × sa vitesse), avec la gravité de l'attaque, 1,5 s au plus ; projectile `splitProjectile` (`""` = `shard_small`), dégâts `splitDamage` (0 = ceux de l'attaque). Un seul niveau : un fragment n'éclate jamais. |
 | Boomerang | `boomerang` | vole tout droit jusqu'à la portée de l'attaque (`range`, 48 à 600 px ; un mur le renvoie plus tôt), puis revient vers son tireur à travers tout (son tireur disparu : là d'où il est parti), où il est rattrapé. Il blesse une fois à l'aller et une fois au retour, sans s'arrêter ; il tourne sur lui-même. |
+| Mine de proximité | `mine`, `armSeconds`, `triggerRadius` | tombe (tiré droit, il chute) et se pose sur un sol ou le dessus d'une plateforme ; il s'arme `armSeconds` après (son cercle se remplit), puis Nova dans `triggerRadius` le déclenche : un bip, un éclair rouge et il explose 0,3 s plus tard (`explosionRadius`, 0 = 36). Son cercle de détection est toujours visible. Il ne blesse jamais au contact ; personne ne s'approche : il s'éteint sans danger après 15 s (avec `fuse`, il explose à la fin de son compte à rebours). |
 
 Exemple, une grenade lancée en cloche qui explose 2,5 s après son lancer :
 
@@ -379,6 +383,13 @@ Une lame qui va à 230 px et revient :
 ```json
 {"id": "lame", "type": "projectile", "range": 230, "projectile": "energy_disc", "projectileSpeed": 230,
  "boomerang": true}
+```
+
+Une mine lancée en cloche, armée 0,8 s après s'être posée :
+
+```json
+{"id": "mine", "type": "arc", "projectile": "bomb", "projectileSpeed": 150, "gravity": 420, "explosionRadius": 42,
+ "mine": true, "armSeconds": 0.8, "triggerRadius": 34}
 ```
 
 ## 4. Boss (`boss`)

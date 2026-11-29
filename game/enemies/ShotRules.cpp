@@ -16,7 +16,7 @@ ShotTrail shotTrailFromId(const std::string& id) {
     return ShotTrail::None;
 }
 
-bool ShotRules::any() const { return fuse > 0.0f || bounceOnPlayerAttack || split > 0 || boomerang; }
+bool ShotRules::any() const { return fuse > 0.0f || bounceOnPlayerAttack || split > 0 || boomerang || mine; }
 
 void ShotRules::write(Json& j) const {
     // Only what is set: the attacks of before keep their JSON (and the fingerprints of the levels).
@@ -30,6 +30,9 @@ void ShotRules::write(Json& j) const {
     if (!splitProjectile.empty()) j["splitProjectile"] = splitProjectile;
     if (splitDamage > 0.0f) j["splitDamage"] = splitDamage;
     if (boomerang) j["boomerang"] = true;
+    if (mine) j["mine"] = true;
+    if (armSeconds != 1.0f) j["armSeconds"] = armSeconds;
+    if (triggerRadius != 32.0f) j["triggerRadius"] = triggerRadius;
 }
 
 void ShotRules::read(const Json& j) {
@@ -43,6 +46,9 @@ void ShotRules::read(const Json& j) {
     splitProjectile = jstr(j, "splitProjectile", "");
     splitDamage = std::clamp(jget<float>(j, "splitDamage", 0.0f), 0.0f, 50.0f);
     boomerang = jget<bool>(j, "boomerang", false);
+    mine = jget<bool>(j, "mine", false);
+    armSeconds = std::clamp(jget<float>(j, "armSeconds", 1.0f), 0.0f, 10.0f);
+    triggerRadius = std::clamp(jget<float>(j, "triggerRadius", 32.0f), 8.0f, 200.0f);
 }
 
 }  // namespace cosmic
