@@ -249,6 +249,9 @@
   },
   "sounds/bomb_explode.wav": {
    "game/enemies/BossHazards.cpp": 1,
+   "game/enemies/EnemyDefinition.h": 1,
+   "game/enemies/EnemyMechanicsJson.cpp": 1,
+   "game/enemies/EnemyPackage.cpp": 1,
    "game/enemies/TitanAttacks.cpp": 1,
    "game/gameplay/GameWorld.cpp": 1
   },
@@ -278,6 +281,7 @@
    "game/raid/DreadfangRoutine.cpp": 1
   },
   "sounds/bounce.wav": {
+   "game/enemies/EnemyMechanics.cpp": 2,
    "game/enemies/EnemyProjectiles.cpp": 1,
    "game/gameplay/entities/PlatformEntities.cpp": 2
   },
@@ -312,6 +316,7 @@
    "ui/screens/SettingsScene.cpp": 1
   },
   "sounds/crumble.wav": {
+   "game/enemies/EnemyMechanics.cpp": 1,
    "game/enemies/PhoenixAttacks.cpp": 1,
    "game/gameplay/entities/PlatformEntities.cpp": 3
   },
@@ -403,6 +408,7 @@
    "game/raid/GravitonRoutine.cpp": 2
   },
   "sounds/heart_pickup.wav": {
+   "game/enemies/EnemyMechanics.cpp": 1,
    "game/gameplay/entities/PickupEntities.cpp": 1
   },
   "sounds/ice_floor.wav": {
@@ -496,6 +502,7 @@
    "game/powers/PowersExtra.cpp": 1
   },
   "sounds/power_unlock.wav": {
+   "game/enemies/EnemyMechanics.cpp": 1,
    "game/gameplay/GameWorld.cpp": 1,
    "game/gameplay/entities/PickupEntities.cpp": 1,
    "ui/screens/ContentManagerScene.cpp": 1
@@ -510,6 +517,7 @@
    "game/powers/PowersSanctuary.cpp": 1
   },
   "sounds/respawn.wav": {
+   "game/enemies/EnemyMechanics.cpp": 1,
    "game/gameplay/GameWorld.cpp": 3,
    "game/gameplay/GameWorldTeam.cpp": 3,
    "game/levels/Cinematic.cpp": 1
@@ -526,12 +534,18 @@
    "game/enemies/LicheAttacks.cpp": 1
   },
   "sounds/shell_shatter.wav": {
+   "game/enemies/Enemy.cpp": 1,
+   "game/enemies/EnemyMechanics.cpp": 1,
    "game/raid/Gigaboss.cpp": 1,
    "game/raid/GigabossRoutine.cpp": 1,
    "game/raid/HeartbreakerRoutine.cpp": 1
   },
   "sounds/shield_block.wav": {
    "game/enemies/Enemy.cpp": 2,
+   "game/enemies/EnemyDefinition.h": 1,
+   "game/enemies/EnemyMechanics.cpp": 3,
+   "game/enemies/EnemyMechanicsJson.cpp": 1,
+   "game/enemies/EnemyPackage.cpp": 1,
    "game/enemies/EnemyProjectiles.cpp": 2,
    "game/gameplay/GameWorld.cpp": 1,
    "game/gameplay/entities/PlatformEntities.cpp": 1,
@@ -543,6 +557,7 @@
    "game/raid/GigabossRoutine.cpp": 1
   },
   "sounds/shield_down.wav": {
+   "game/enemies/EnemyMechanics.cpp": 1,
    "game/gameplay/GameWorld.cpp": 1
   },
   "sounds/slash.wav": {
@@ -568,10 +583,14 @@
    "game/raid/SkullmawRoutine.cpp": 1
   },
   "sounds/story_egg_crack.wav": {
+   "game/enemies/EnemyEgg.cpp": 2,
    "ui/screens/GiftsScene.cpp": 1
   },
   "sounds/story_heartbeat.wav": {
    "game/raid/HeartbreakerRoutine.cpp": 1
+  },
+  "sounds/story_reveal.wav": {
+   "game/enemies/EnemyMechanics.cpp": 1
   },
   "sounds/story_sing.wav": {
    "ui/screens/GiftsScene.cpp": 2
@@ -599,6 +618,9 @@
   },
   "sounds/timer_tick.wav": {
    "game/enemies/BossHazards.cpp": 1,
+   "game/enemies/EnemyDefinition.h": 1,
+   "game/enemies/EnemyMechanicsJson.cpp": 1,
+   "game/enemies/EnemyPackage.cpp": 1,
    "game/enemies/EnemyProjectiles.cpp": 1,
    "game/gameplay/Hud.cpp": 1
   },

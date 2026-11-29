@@ -887,6 +887,73 @@ cercle va à ce moment du replay. Les conseils y sont aussi : leurs cadres sur l
 sur la chronologie ; un cercle dans le cadre d'un conseil dont la course a été gardée est le sien
 (« conseil n°2 · −0,025 s ») et un clic l'ouvre (ses mots, où il en est). `ui/screens/AdminTasBest.cpp`.
 
+**Le meilleur potentiel en calcul (2.109).** « Ce n'est pas censé être le record TAS actuel, c'est le
+meilleur potentiel qui est en train d'être calculé par les calculateurs. » Depuis 2.109 l'onglet montre
+d'abord **la candidate en tête** de l'entraînement : la course que les essayeurs calculent qui donne
+l'arrivée la plus tôt, **même partielle et pas encore vérifiée**.
+
+* **Ce qu'est une candidate** (outil, `tools/tas/main.cpp`) : une arrivée au bout d'une section
+  (classée par la recherche, `SearchOptions::onArrival` : ses entrées depuis le chargement, son chrono
+  là, sa fin **estimée** — son chrono plus le reste de la meilleure course depuis là, comme le
+  classement de la recherche) ; une avance des trajectoires ou d'un conseil (`onLead`) ; ou une course
+  entière vérifiée (son temps). La meilleure course de départ (vérifiée) est la première. Une autre la
+  remplace si elle finit plus tôt, ou à la même fin vérifiée, ou si elle prolonge la même ligne
+  (mêmes entrées, plus loin, pas plus tard) ; une estimation plus lente que la meilleure course n'est
+  jamais une candidate.
+* **Ce que l'outil écrit** : son replay (ses entrées, sa trajectoire enregistrée toutes les 4 images,
+  jusqu'où elle va) à côté du fichier d'avancement, `X.progress.candidate.cprz` (écrit entier puis
+  renommé), quand elle change ; dans le fichier d'avancement, `candidate` (numéro `seq`, sections
+  faites, chrono, fin estimée, avance sur la meilleure course, vérifiée ou non, ce qui l'a trouvée,
+  quand, son chrono à chaque point de passage) et `sectionBests` (le meilleur temps de chaque section
+  dans cet entraînement, depuis le début de la section jusqu'à sa fin, quel que soit le chemin : ce
+  qui l'a trouvé, à quel tour). Le jeu efface la candidate d'un entraînement précédent au lancement
+  du suivant.
+* **Ce que l'onglet montre** : l'en-tête « Candidate en tête : CP4 à 0:35,883 · fin estimée 1:11.620
+  (−1,288 s vs TAS actuel 1:12.908) » (ou « 1:12.583, course entière (−0,325 s …) » une fois
+  vérifiée), puis « candidate en cours — pas encore vérifiée jusqu'à l'arrivée · trouvée par
+  faisceau (29/11 · 15:54) · en direct » ; relue dès que son numéro change (au plus toutes les 2 s). Son replay
+  joue jusqu'où elle va ; ses gains et pertes contre le TAS actuel sont entourés sur la carte, la
+  chronologie et par section (la courbe d'écart d'une course qui n'est pas finie : estimée le long du
+  parcours, exacte aux points de passage). Entraînement arrêté : sa dernière candidate (fichiers
+  gardés sur l'ordinateur), avec sa date (« entraînement arrêté, dernière candidate du 29/11 ·
+  14:02 »). Avant toute candidate : la meilleure course vérifiée de cet ordinateur, dite comme telle
+  (« Pas encore de candidate · meilleure course vérifiée ici : … »).
+* **Le potentiel** : « Potentiel (meilleures sections) : 1:11.412 », la **somme** du meilleur temps de
+  chaque section dans cet entraînement ; son infobulle (souris, clavier, manette) donne chaque section,
+  son temps, ce qui l'a trouvé et à quel tour, et rappelle que **ce n'est pas une seule course** (les
+  meilleures sections ne s'enchaînent pas forcément). Tant qu'une section n'a pas de temps : « Potentiel :
+  4 sections sur 7 mesurées ». Mesuré sur sylvanox_01 (3 essayeurs, depuis 1:12.908) : au bout de
+  20 s, une arrivée au CP1 à 9,083 s, fin estimée 1:12.483 (0,425 s d'avance, faisceau) ; potentiel
+  1:12.233, puis 1:12.192 au 4e tour (7 min 20 s). Aucune course entière plus rapide vérifiée dans ce
+  temps : la candidate reste dite « pas encore vérifiée ».
+
+## Les essayeurs en direct (2.109)
+
+« Pouvoir modifier les cœurs en live, genre ajouter/supprimer des essayeurs, ne doit pas poser de
+problèmes. » Pendant un entraînement, « Essayeurs − / + » (la barre de réglages de la page TAS et le
+panneau « EN DIRECT » de la carte, au clavier, à la manette et à la souris) change le nombre
+d'essayeurs **sans relancer l'entraînement** : de 1 à tous les cœurs de l'ordinateur sauf un (le
+jeu), le panneau dit « 3 → 4 » tant que l'entraînement ne les a pas pris et « sur 4 cœurs (1 pour le
+jeu) ».
+
+* Le choix est gardé (`settings.json`, `threadsPerJob`) pour les entraînements suivants.
+* Il passe par le fichier de conseils de l'entraînement : une **commande** `threads` (jamais comptée
+  parmi les conseils, appliquée une seule fois par numéro). L'outil arrête le tour en cours comme un
+  conseil `focus` : ce que ce tour a trouvé est gardé (ses courses vérifiées, sa candidate, les
+  meilleures sections), le suivant tourne sur le nouveau nombre d'essayeurs (le directeur répartit
+  ses stratégies sur eux, les nouveaux partent du front ; leurs compteurs gardés, les nouveaux à 0 ;
+  pensée « Essayeurs : 2 → 4, dès ce tour »). Le tour coupé n'est pas compté comme cherché : le front
+  reste sur sa section. Retirer un essayeur ne coupe donc jamais un essai au milieu de sa
+  vérification ; aucune course n'est perdue. Mesuré sur sylvanox_01 (tours de 2 min, depuis
+  1:12.908) : 3 → 2 puis 2 → 3 essayeurs pris en 2 s chacun, le front resté sur la section 1. La simulation n'en dépend pas (les
+  essayeurs ne font que chercher des entrées ; chaque course est vérifiée par la lecture normale).
+* L'IA du TAS désactivée (pas de fichier de conseils) : le nombre changera au prochain entraînement
+  (dit).
+* Testé par `tests/test_tas_training.cpp` (« the essayeurs changed live… ») : un vrai `cosmic_tas`
+  lancé comme le jeu le lance, 1 → 3 → 1 essayeurs pendant qu'il tourne, sa meilleure course jamais
+  plus lente, son fichier d'avancement cohérent (autant d'essayeurs listés que de cœurs), arrêté
+  proprement, sa candidate écrite.
+
 **Section.** Le temps de la section sur la meilleure course et sur la course de départ, le gain ou
 la perte, et la **progression** : les points d'accroche cherchés sur la meilleure course actuelle
 parmi ceux qu'elle a (le **recensement** de l'outil). Sa carte (les points cherchés pleins et

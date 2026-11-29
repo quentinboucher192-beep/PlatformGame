@@ -63,7 +63,10 @@ struct TasAdvice {
     /// a usage of a configuration given up after kMaxApplyTries trainings without a gain tried again (its
     /// count reset: `config`, `level`, `category`, `startFrame`); Focus (2.106): « Concentrer les essayeurs
     /// ici »: the next round's window starts at `section`, the rest re-joining the best run.
-    enum class Kind { Trajectory, Splice, Config, Forget, Apply, Target, Retry, Focus };
+    /// Threads (2.109): the essayeurs of the training under way, changed live (`threads`, 1 to kMaxThreads).
+    enum class Kind { Trajectory, Splice, Config, Forget, Apply, Target, Retry, Focus, Threads };
+    static constexpr int kMaxThreads = 64;
+    int threads = 0;  // Threads: the essayeurs wanted
     enum class Jump { Any, None, Single, Double };
     enum class Hold { Any, Long, Short, Exact };
     enum class When { Any, Earlier, Later };

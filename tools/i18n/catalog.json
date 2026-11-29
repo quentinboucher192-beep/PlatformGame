@@ -29,6 +29,7 @@
   {
    "fr": "(aucun)",
    "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
@@ -56,6 +57,12 @@
    "fr": "(désynchronisé)",
    "where": [
     "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
+   "fr": "(elle-même)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
   {
@@ -1805,6 +1812,18 @@
    ]
   },
   {
+   "fr": "Absorbeur",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Absorbeur d'élément : dans « Résist. », un multiplicateur sous 0 soigne l'entité.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Abysse",
    "where": [
     "data/cosmetics/cosmetics.json",
@@ -2564,7 +2583,19 @@
    ]
   },
   {
+   "fr": "ADMINISTRATION › TAS : « Essayeurs − / + » change le nombre d'essayeurs d'un entraînement en cours sans le relancer ni rien perdre (de 1 à tous les cœurs sauf un), au clavier, à la manette et à la souris ; le choix est gardé pour les entraînements suivants.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "ADMINISTRATION › TAS › IA : les configurations mémorisées, chacune avec le vrai replay de la course où elle a été apprise (image par image, ralenti, boucle), ses entrées, des commentaires, « Oublier… » et « On peut aller plus vite ici » pour la faire re-chercher par l'IA ; une course dont une configuration a été améliorée depuis est signalée « améliorable » et l'entraînement suivant applique d'abord l'amélioration.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "ADMINISTRATION › TAS › Meilleure course : montre en direct la candidate en tête que calculent les essayeurs (même partielle : jusqu'où elle va, sa fin estimée, « pas encore vérifiée jusqu'à l'arrivée »), ses gains et pertes contre le TAS actuel sur la carte, la chronologie et par section, et le potentiel des meilleures sections (somme du meilleur temps de chaque section, détaillée dans son infobulle) ; entraînement arrêté : sa dernière candidate, avec sa date.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -3393,6 +3424,18 @@
    ]
   },
   {
+   "fr": "Angle de départ (°)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Angle gardé (°)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Angola",
    "where": [
     "data/online/countries.json",
@@ -3411,6 +3454,9 @@
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "game/enemies/EnemyDefinition.cpp",
+    "game/enemies/EnemyMechanicsJson.cpp",
+    "game/enemies/EnemyPackage.cpp",
     "game/levels/Cinematic.cpp"
    ]
   },
@@ -3644,6 +3690,12 @@
    "fr": "Annoncez le départ : tous les tenants montent sur leur générateur au même moment.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Annoncé avant (s)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -4520,6 +4572,18 @@
    ]
   },
   {
+   "fr": "Armure cassable",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Armure cassable (plaques)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Armure de givre ({0}) : tenez les {1} chaînes ensemble (une ancre chacun) : une chaîne tenue cède au bout de quelques secondes.",
    "where": [
     "game/raid/DreadfangRoutine.cpp"
@@ -4889,6 +4953,12 @@
    "fr": "Assaillant d'Asterion",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "assemblage",
+   "where": [
+    "game/tas/TasProgress.cpp"
    ]
   },
   {
@@ -5899,6 +5969,12 @@
    ]
   },
   {
+   "fr": "Attention",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
    "fr": "Attention : changer leurs règles change ses combats ; les replays enregistrés ne se rejoueraient plus à l'identique. Une telle modification demande une nouvelle version de simulation (docs/HITBOX_PARTS.md).",
    "where": [
     "editors/enemy_editor/EnemyEditorParts.cpp"
@@ -6638,6 +6714,12 @@
    "fr": "Aucun effet de victoire créé pour l'instant : « Nouvel effet » pour commencer.",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun entraînement de cette paire n'a laissé de candidate sur cet ordinateur.",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -7993,6 +8075,18 @@
    "fr": "AUJOURD'HUI",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aura d'aimant",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Aura d'aimant (attire ou repousse)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -10390,6 +10484,12 @@
    ]
   },
   {
+   "fr": "branche",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "Branche : je garde le début jusqu'au CP{0} ({1} s d'avance) et j'entraîne la suite.",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -11768,6 +11868,36 @@
    "fr": "candidat {0} · vérification…",
    "where": [
     "ui/screens/AdminTas.cpp"
+   ]
+  },
+  {
+   "fr": "candidate en cours — pas encore vérifiée jusqu'à l'arrivée",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Candidate en tête : {0} à {1} · fin estimée {2}",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Candidate en tête : {0} à {1} · fin estimée {2} ({3} vs TAS actuel {4})",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Candidate en tête : {0}, course entière",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Candidate en tête : {0}, course entière ({1} vs TAS actuel {2})",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -14001,6 +14131,12 @@
    ]
   },
   {
+   "fr": "Chacune est facultative : cochée, elle s'ajoute à sa définition avec ses réglages par défaut.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "chair",
    "where": [
     "data/enemies/asterion_coeur.json"
@@ -14840,6 +14976,13 @@
    "where": [
     "ui/screens/AdminRaids.cpp",
     "ui/screens/ClanRaids.cpp"
+   ]
+  },
+  {
+   "fr": "Chef de meute",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -16244,10 +16387,35 @@
    ]
   },
   {
+   "fr": "Clip de l'œuf",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Clip de rage",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Clip de révélation",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "clip « {0} » absent",
    "where": [
     "game/enemies/EnemyPackage.cpp",
     "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "Clip « {0} » absent de l'animation : l'œuf montre son image de repos.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
   {
@@ -17496,6 +17664,18 @@
    "fr": "compte supprimé",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Compte à rebours",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Compte à rebours (explose à 0)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -19061,6 +19241,12 @@
    ]
   },
   {
+   "fr": "Correctif : plantage possible au démarrage quand des entités en ligne s'installaient pendant la lecture des nouveautés.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Correctif : « Garder les records » (révision d'un niveau ou d'une entité) garde aussi la course à la vérification des niveaux EXTRÊME ; la course de L'Arène des Échos est rétablie.",
    "where": [
     "data/news/changelog.json"
@@ -19493,6 +19679,7 @@
   {
    "fr": "Couleur du rayon",
    "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
@@ -20257,6 +20444,7 @@
    "fr": "CP{0}",
    "where": [
     "game/tas/TasProgress.cpp",
+    "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasCurve.cpp",
     "ui/screens/AdminTasMap.cpp"
    ]
@@ -21072,6 +21260,12 @@
    ]
   },
   {
+   "fr": "Cycle (s)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Côte d'Ivoire",
    "where": [
     "data/online/countries.json",
@@ -21393,12 +21587,6 @@
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/BossTrainingScene.cpp",
     "ui/screens/ChallengesScene.cpp"
-   ]
-  },
-  {
-   "fr": "Cœurs alloués",
-   "where": [
-    "ui/screens/AdminTas.cpp"
    ]
   },
   {
@@ -23192,6 +23380,12 @@
    ]
   },
   {
+   "fr": "Deux entités « jumeaux liés » du même groupe sont liées",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Deux générateurs au sol aux deux bouts, deux sur des îlots en hauteur. Moins de joueurs, moins de générateurs à tenir (un par joueur) ; les deux générateurs de la Jambe gauche coupés pendant l'expédition, un de moins.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -23745,6 +23939,12 @@
    "fr": "Distance de patrouille",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Distance du lien",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -24417,6 +24617,7 @@
   {
    "fr": "Durée (s)",
    "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp"
    ]
@@ -24690,6 +24891,13 @@
    ]
   },
   {
+   "fr": "Dès son apparition",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "Dès {0} étoiles",
    "where": [
     "ui/screens/CollectionScene.cpp"
@@ -24844,6 +25052,18 @@
    "fr": "Décalage limité à {0}",
    "where": [
     "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
+   "fr": "Décalage x",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Décalage y",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -25795,6 +26015,12 @@
    ]
   },
   {
+   "fr": "Déguisé en",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Dégâts",
    "where": [
     "data/raids/asterion_sheets.json",
@@ -25894,9 +26120,27 @@
    ]
   },
   {
+   "fr": "Dégâts de l'explosion",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Dégâts du cœur",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Dégâts du piqué",
    "where": [
     "game/powers/PowerStats.cpp"
+   ]
+  },
+  {
+   "fr": "Dégâts du rayon (0 = aucun)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -26004,6 +26248,13 @@
   {
    "fr": "Dégâts reçus étourdi (x, 0 = 1,5)",
    "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Dégâts x",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
@@ -26791,6 +27042,12 @@
    ]
   },
   {
+   "fr": "Egg",
+   "where": [
+    "game/enemies/Enemy.cpp"
+   ]
+  },
+  {
    "fr": "El Salvador",
    "where": [
     "data/online/countries.json",
@@ -27451,6 +27708,12 @@
    "fr": "En direct",
    "where": [
     "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "en direct",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -28560,6 +28823,13 @@
    ]
   },
   {
+   "fr": "Enragent",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "Enregistrement activé.",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -28775,6 +29045,12 @@
    ]
   },
   {
+   "fr": "Entité du totem",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Entité exportée",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
@@ -28896,6 +29172,12 @@
    "fr": "Entraînement : {0}",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "entraînement arrêté, dernière candidate du {0}",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -29796,6 +30078,25 @@
    ]
   },
   {
+   "fr": "Essayeurs",
+   "where": [
+    "ui/screens/AdminTas.cpp",
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Essayeurs : {0} → {1}, dès ce tour (rien de ce qui a été trouvé n'est perdu).",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Essayeurs demandés : {0}. L'entraînement passe à eux dès son prochain tour, sans rien perdre.",
+   "where": [
+    "ui/screens/AdminTas.cpp"
+   ]
+  },
+  {
    "fr": "essayée 3 fois sans gain",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
@@ -30463,6 +30764,12 @@
    "fr": "Fall",
    "where": [
     "game/player/Player.cpp"
+   ]
+  },
+  {
+   "fr": "Fallen",
+   "where": [
+    "game/enemies/Enemy.cpp"
    ]
   },
   {
@@ -32054,6 +32361,12 @@
    ]
   },
   {
+   "fr": "Force (< 0 : repousse)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Force des sauts",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -32553,6 +32866,13 @@
    ]
   },
   {
+   "fr": "Fuient",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "Fuite",
    "where": [
     "game/enemies/EnemyDefinition.cpp"
@@ -32740,6 +33060,12 @@
    ]
   },
   {
+   "fr": "Gain par rebond",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Gain possible",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
@@ -32907,6 +33233,18 @@
     "data/tutorial/premier_envol.json",
     "game/levels/LevelData.cpp",
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Garde de face",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Garde de face (bloque devant)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -34486,6 +34824,12 @@
    ]
   },
   {
+   "fr": "Groupe de jumeaux liés",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Groupe défait",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
@@ -35214,6 +35558,12 @@
   },
   {
    "fr": "Hauteur de l'éruption",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Hauteur de l'œuf",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
@@ -36016,6 +36366,7 @@
     "game/coop/CoopLevels.cpp",
     "game/cosmetics/Collection.cpp",
     "game/enemies/EnemyDefinition.cpp",
+    "game/enemies/EnemyMechanicsJson.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/ghost/MeasurePoints.cpp",
     "game/ghost/ReplayLibrary.cpp",
@@ -37647,6 +37998,12 @@
    ]
   },
   {
+   "fr": "Intangible (s)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Intensité",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -39164,6 +39521,18 @@
    ]
   },
   {
+   "fr": "Jumeaux liés",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Jumeaux liés (se relèvent l'un l'autre)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Jump",
    "where": [
     "game/player/Player.cpp"
@@ -39632,6 +40001,12 @@
    ]
   },
   {
+   "fr": "L'ennemi placé qui le protège tant qu'il tient",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "L'enregistrement est désactivé : Paramètres › Jeu › « Enregistrer mes statistiques ».",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -39641,6 +40016,12 @@
    "fr": "L'entité a changé entre-temps : rouvrez-la.",
    "where": [
     "server/src/enemyRevisions.ts"
+   ]
+  },
+  {
+   "fr": "L'entraînement n'a pas encore de candidate : la première s'affiche ici dès qu'il en trouve une.",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -39803,6 +40184,12 @@
    "fr": "L'IA DU TAS",
    "where": [
     "ui/screens/AdminTasMind.cpp"
+   ]
+  },
+  {
+   "fr": "L'IA du TAS n'est pas active pour cet entraînement : ses essayeurs changeront au prochain.",
+   "where": [
+    "game/tas/TasTraining.cpp"
    ]
   },
   {
@@ -40105,6 +40492,12 @@
    "fr": "l'œil gauche à crever",
    "where": [
     "data/raids/asterion/crane/branch.json"
+   ]
+  },
+  {
+   "fr": "L'œuf (à sa première mort)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
   {
@@ -41708,6 +42101,12 @@
    ]
   },
   {
+   "fr": "la somme des meilleures sections de cet entraînement, pas une seule course",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
    "fr": "la somme doit valoir les essais non finis",
    "where": [
     "server/src/tas.ts"
@@ -41904,6 +42303,12 @@
    "fr": "Lac souterrain",
    "where": [
     "data/levels/glacior_02.json"
+   ]
+  },
+  {
+   "fr": "Laisse un œuf qui éclot en sa rage",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
   {
@@ -42144,6 +42549,12 @@
    "fr": "Largeur : {0} px",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "Largeur de l'œuf",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
   {
@@ -45536,15 +45947,15 @@
    ]
   },
   {
-   "fr": "Lecture de la définition en ligne et des niveaux de la campagne…",
+   "fr": "Lecture de la candidate en tête…",
    "where": [
-    "editors/enemy_editor/EnemyEditorPublish.cpp"
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
-   "fr": "Lecture de la meilleure course…",
+   "fr": "Lecture de la définition en ligne et des niveaux de la campagne…",
    "where": [
-    "ui/screens/AdminTasBest.cpp"
+    "editors/enemy_editor/EnemyEditorPublish.cpp"
    ]
   },
   {
@@ -48473,6 +48884,12 @@
    ]
   },
   {
+   "fr": "Lumière en rage",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
    "fr": "Lumière intacte",
    "where": [
     "data/achievements/achievements.json"
@@ -49662,6 +50079,12 @@
    ]
   },
   {
+   "fr": "meilleure course",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "Meilleure course ({0})",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -49794,6 +50217,12 @@
    "fr": "Membre ajouté.",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Membre de la meute (id)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -50331,6 +50760,18 @@
    ]
   },
   {
+   "fr": "Meute",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Meute (id)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Mexique",
    "where": [
     "data/online/countries.json",
@@ -50433,6 +50874,18 @@
    "fr": "Migrer vers un nouveau compte : l'ancien ordinateur donne un code de migration à usage unique, le nouveau compte récupère records, succès, récompenses et temps de jeu (le meilleur des deux côtés), puis propose de restaurer la progression. Une copie des sauvegardes actuelles est faite avant toute restauration.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Mimique",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Mimique (déguisé en objet)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -51931,6 +52384,13 @@
    "where": [
     "data/enemies/echo_mycelia.json",
     "data/enemies/mycelia.json"
+   ]
+  },
+  {
+   "fr": "Mécaniques",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -54426,6 +54886,12 @@
    ]
   },
   {
+   "fr": "Nova rebondit sur sa tête",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Nova tenta de l'arrêter seule. Un héros ne suffit pas contre un titan.",
    "where": [
     "data/raids/asterion_film.json"
@@ -55855,6 +56321,7 @@
   {
    "fr": "Orbe d'énergie",
    "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/levels/ObjectTypes.cpp"
    ]
@@ -55862,6 +56329,7 @@
   {
    "fr": "Orbe de vie",
    "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/levels/ObjectTypes.cpp"
    ]
@@ -56808,6 +57276,12 @@
    "fr": "par la couleur 1 :",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "PAR SECTION · CANDIDATE / TAS ACTUEL",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -57836,6 +58310,24 @@
    ]
   },
   {
+   "fr": "Pas encore de candidate · meilleure course vérifiée ici : {0} (le TAS actuel)",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Pas encore de candidate · meilleure course vérifiée ici : {0} (pas de TAS affiché aujourd'hui pour comparer)",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Pas encore de candidate · meilleure course vérifiée ici : {0} ({1} vs TAS actuel {2})",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
    "fr": "Pas encore de contenu : un éditeur doit envoyer le niveau.",
    "where": [
     "ui/screens/ProjectsScene.cpp"
@@ -57949,6 +58441,12 @@
    "fr": "pas encore lu : l'entraînement est-il lancé ?",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "pas encore mesurée",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -58075,6 +58573,13 @@
    "fr": "pas sur la meilleure course",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "pas sur un boss (il a ses phases)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -59378,6 +59883,12 @@
    ]
   },
   {
+   "fr": "Peut être détruit",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "phalanges",
    "where": [
     "data/enemies/pyroclast.json"
@@ -59392,6 +59903,7 @@
     "game/enemies/EnemyDefinition.cpp",
     "game/enemies/EnemyDefinition.h",
     "game/enemies/EnemyPackage.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/BossTrainingScene.cpp",
     "ui/screens/StatisticsBoss.cpp"
    ]
@@ -59401,6 +59913,7 @@
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
     "game/enemies/Enemy.cpp",
+    "game/enemies/EnemyMechanicsJson.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/gameplay/BossTraining.cpp",
     "game/gameplay/entities/HazardEntities.cpp",
@@ -59412,6 +59925,12 @@
     "game/planets/PlanetData.cpp",
     "game/tas/TasProgress.cpp",
     "ui/screens/RaidTitanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Phase (intangible par cycles)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -60366,6 +60885,12 @@
    ]
   },
   {
+   "fr": "Plaques",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "plaques",
    "where": [
     "data/enemies/astrarque.json"
@@ -60807,6 +61332,13 @@
    "fr": "Plus aucun groupe en jeu pour reprendre les zones.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "plus court que cycleSeconds attendu",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -61379,6 +61911,12 @@
    ]
   },
   {
+   "fr": "Point faible dans le dos",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Point faible de Pyroclast",
    "where": [
     "data/enemies/pyroclast_noyau.json"
@@ -61563,6 +62101,12 @@
    "fr": "Points du clan : la meilleure équipe du clan sur chaque niveau EXTRÊME, vérifiée par le serveur. Solo pour l'instant : la coopération Duo et Trio arrive bientôt.",
    "where": [
     "ui/screens/ClanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Points en rage (-1 = les siens)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
   {
@@ -62074,6 +62618,30 @@
    ]
   },
   {
+   "fr": "Potentiel (meilleures sections) : {0}",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Potentiel : incomplet",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Potentiel : {0}",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Potentiel : {0} sections sur {1} mesurées",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
    "fr": "Poulpe cosmique",
    "where": [
     "data/online/avatars.json"
@@ -62362,6 +62930,12 @@
    "fr": "Pouvoir laissé ici : vous pourrez revenir le prendre.",
    "where": [
     "game/gameplay/GameWorld.cpp"
+   ]
+  },
+  {
+   "fr": "Pouvoir pris (s)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -64047,6 +64621,18 @@
    ]
   },
   {
+   "fr": "PV de l'œuf",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "PV en rage (0 = les siens)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
    "fr": "PV {0}  énergie {1}  sol {2}",
    "where": [
     "ui/screens/GameScene.cpp"
@@ -64333,6 +64919,20 @@
    "fr": "Quand <source> <déclencheur> alors <actions>",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Quand il est touché",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "Quand il voit Nova",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -64830,6 +65430,18 @@
    "fr": "Rage après {0} s",
    "where": [
     "ui/screens/BossStatsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Rage au seuil",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Rage au seuil de PV",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -65479,6 +66091,7 @@
    "fr": "range",
    "where": [
     "game/enemies/EnemyDefinition.cpp",
+    "game/enemies/EnemyMechanicsJson.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/powers/PowerStats.cpp",
     "game/raid/AsterionHeartRoutine.cpp",
@@ -65573,6 +66186,7 @@
   {
    "fr": "Rayon",
    "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/levels/ObjectTypes.cpp",
     "game/powers/PowerStats.cpp",
     "ui/screens/CreatureArt.cpp",
@@ -65632,6 +66246,7 @@
   {
    "fr": "Rayon de l'explosion",
    "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
@@ -65662,6 +66277,12 @@
   },
   {
    "fr": "Rayon de lueur",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Rayon de sa lumière",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
@@ -65701,6 +66322,12 @@
     "data/enemies/thornwarden.json",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Rayon du cœur (0 = aucun)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -65798,6 +66425,19 @@
    ]
   },
   {
+   "fr": "Rebond",
+   "where": [
+    "game/enemies/EnemyDefinition.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Rebond (se déplace comme une balle)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Rebondir sur les champignons",
    "where": [
     "game/tutorial/Tutorial.cpp"
@@ -65889,6 +66529,7 @@
   {
    "fr": "Recharge x",
    "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
@@ -66482,6 +67123,7 @@
   {
    "fr": "Recul",
    "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/powers/PowerStats.cpp"
    ]
   },
@@ -67159,6 +67801,12 @@
    "fr": "Relever {0} (Interagir maintenu {1} s près de son âme) · réanimations illimitées · si tout le groupe tombe, il est éliminé",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Relevé après (s)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -68411,6 +69059,12 @@
    ]
   },
   {
+   "fr": "Retard (s)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Retire cette image de la particule.",
    "where": [
     "ui/studio/StudioFrise.cpp"
@@ -69065,21 +69719,9 @@
    ]
   },
   {
-   "fr": "Rien de plus rapide pour l'instant : la meilleure course est le TAS actuel ({0}).",
-   "where": [
-    "ui/screens/AdminTasBest.cpp"
-   ]
-  },
-  {
    "fr": "Rien de plus rapide que la version en ligne",
    "where": [
     "ui/screens/AdminTas.cpp"
-   ]
-  },
-  {
-   "fr": "Rien de plus rapide que le TAS actuel ({0}) pour l'instant : {1} ({2}).",
-   "where": [
-    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -71223,6 +71865,12 @@
    ]
   },
   {
+   "fr": "S'allume",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "S'entraîner",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
@@ -71493,6 +72141,12 @@
    ]
   },
   {
+   "fr": "sa première section",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
    "fr": "Sa prochaine partie s'affichera ici dès qu'elle commencera.",
    "where": [
     "ui/screens/SpectateScene.cpp"
@@ -71502,6 +72156,12 @@
    "fr": "Sa prochaine partie s'affichera ici.",
    "where": [
     "ui/screens/SpectateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Sa rage (après l'éclosion)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
   {
@@ -72407,6 +73067,7 @@
    "fr": "score",
    "where": [
     "game/enemies/EnemyDefinition.cpp",
+    "game/enemies/EnemyMechanicsJson.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/levels/DifficultyRating.cpp",
     "game/online/OnlineCoop.cpp",
@@ -72579,6 +73240,12 @@
    ]
   },
   {
+   "fr": "Se révèle à (px)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Se termine dans {0}",
    "where": [
     "ui/screens/ChallengesScene.cpp"
@@ -72623,6 +73290,7 @@
   {
    "fr": "Secondes",
    "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp"
    ]
   },
@@ -73673,6 +74341,12 @@
    ]
   },
   {
+   "fr": "Seuil (part des PV)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Seuil de transparence : {0} %",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -73804,6 +74478,13 @@
    "fr": "Seule une entité créée en ligne se supprime.",
    "where": [
     "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "seulement avec « movement » : « bounce »",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -74374,6 +75055,12 @@
    ]
   },
   {
+   "fr": "Solidité d'une plaque",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Solo",
    "where": [
     "game/online/Clans.cpp",
@@ -74684,6 +75371,12 @@
    ]
   },
   {
+   "fr": "Son explosion allume les autres",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Son histoire, avant le premier combat : « la Lanterne », le petit poulpe des mers enfouies qui devint le Kraken.",
    "where": [
     "data/news/changelog.json"
@@ -74790,6 +75483,12 @@
    "fr": "Son temps est ajouté au chronomètre.",
    "where": [
     "ui/screens/SobMontageScene.cpp"
+   ]
+  },
+  {
+   "fr": "Son totem (id)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -76845,6 +77544,12 @@
    ]
   },
   {
+   "fr": "sur {0} cœurs (1 pour le jeu)",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "sur {0} · passages à 1/30 s près",
    "where": [
     "ui/screens/ReplayScene.cpp"
@@ -77726,6 +78431,13 @@
    ]
   },
   {
+   "fr": "Taille du dessin x",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
    "fr": "Taille du replay",
    "where": [
     "ui/screens/TasSheetScene.cpp"
@@ -78051,6 +78763,13 @@
   {
    "fr": "Teinte du sprite",
    "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Teinte en rage",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
@@ -80398,6 +81117,18 @@
    ]
   },
   {
+   "fr": "Totem",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Totem (invulnérable tant qu'il tient)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Touche : {0}",
    "where": [
     "editors/level_editor/LevelEditorPowerKeys.cpp"
@@ -82020,6 +82751,12 @@
    ]
   },
   {
+   "fr": "trouvée par {0} ({1})",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
    "fr": "true ou false attendu",
    "where": [
     "game/enemies/EnemyPackage.cpp",
@@ -82112,6 +82849,12 @@
    "fr": "Tuvalu",
    "where": [
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Tué avant 0, il n'explose pas",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -82737,6 +83480,19 @@
    ]
   },
   {
+   "fr": "un boss ne laisse pas d'œuf (il a ses phases)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "Un boss ne laisse pas d'œuf : il a ses phases.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
    "fr": "Un bouton « Par défaut » sur chaque ligne remet cette commande seule à sa touche d'origine ; « Réinitialiser » remet toutes les touches.",
    "where": [
     "data/news/changelog.json"
@@ -82905,6 +83661,12 @@
    "fr": "Un conseil va à un entraînement en cours de cette paire : lancez « Entraîner ».",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Un coup relance le compte",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -83583,6 +84345,12 @@
    ]
   },
   {
+   "fr": "Un seul essayeur demandé. L'entraînement passe à lui dès son prochain tour, sans rien perdre.",
+   "where": [
+    "ui/screens/AdminTas.cpp"
+   ]
+  },
+  {
    "fr": "Un seul exemple à la fois : cliquez ici, ou sélectionnez cette attaque, pour voir le sien.",
    "where": [
     "ui/widgets/BossSheetWidgets.cpp"
@@ -83725,6 +84493,13 @@
    "fr": "Un œil brûlant de Skullmaw, à nu quand son propre regard l'aveugle. Chacun crevé lui arrache une part de sa vie.",
    "where": [
     "data/enemies/skullmaw_oeil.json"
+   ]
+  },
+  {
+   "fr": "un œuf ou des jumeaux liés, pas les deux (chacun décide de sa première mort)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -84007,6 +84782,20 @@
   },
   {
    "fr": "une entité ne peut pas se diviser en elle-même",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "une entité ne peut pas éclore en elle-même : laissez rageId vide pour sa propre rage",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "une entité ne peut pas être son propre totem",
    "where": [
     "game/enemies/EnemyPackage.cpp",
     "server/src/enemyFormat.ts"
@@ -86991,6 +87780,12 @@
    ]
   },
   {
+   "fr": "Vitesse de rotation",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Vitesse des boules",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -87076,6 +87871,12 @@
    ]
   },
   {
+   "fr": "Vitesse maximale (0 = la sienne)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Vitesse projectile",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -87084,6 +87885,7 @@
   {
    "fr": "Vitesse x",
    "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
@@ -87372,6 +88174,13 @@
    "fr": "Vole (ignore la gravité)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Voleur de pouvoir",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -89087,6 +89896,12 @@
    "fr": "Vérifiée dans le vrai jeu : {0} s.",
    "where": [
     "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "vérifiée jusqu'à l'arrivée",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -94698,12 +95513,6 @@
    ]
   },
   {
-   "fr": "{0} · pas de TAS affiché aujourd'hui pour comparer",
-   "where": [
-    "ui/screens/AdminTasBest.cpp"
-   ]
-  },
-  {
    "fr": "{0} · pas encore téléchargée",
    "where": [
     "ui/screens/AdminEnemies.cpp"
@@ -95041,12 +95850,6 @@
    ]
   },
   {
-   "fr": "{0} · {1} vs TAS actuel {2}",
-   "where": [
-    "ui/screens/AdminTasBest.cpp"
-   ]
-  },
-  {
    "fr": "{0} · {1} zones",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
@@ -95080,6 +95883,12 @@
    "fr": "{0} · {1} · planète {2}",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · {1} · tour {2}",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -96404,6 +97213,12 @@
    ]
   },
   {
+   "fr": "À sa mort, la meute",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "À SUIVRE",
    "where": [
     "data/raids/asterion_balancier.json",
@@ -97186,6 +98001,18 @@
    ]
   },
   {
+   "fr": "Écho de Nova",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Écho de Nova (suit son chemin)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Écho de Pyralis",
    "where": [
     "data/levels/noyau_02.json"
@@ -97352,6 +98179,7 @@
   {
    "fr": "Éclat",
    "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/enemies/EnemyPackage.cpp"
    ]
   },
@@ -97485,6 +98313,18 @@
    ]
   },
   {
+   "fr": "Éclosion (s)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Éclot en",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
    "fr": "Écluse",
    "where": [
     "data/raids/asterion/abdomen/zone_7.json",
@@ -97599,6 +98439,12 @@
    "fr": "écriture de l'archive impossible",
    "where": [
     "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "Écriture de la commande impossible.",
+   "where": [
+    "game/tas/TasTraining.cpp"
    ]
   },
   {
@@ -97729,6 +98575,12 @@
   },
   {
    "fr": "Éditeur d'ennemis : onglet « <dev> » : enemy.json et animation.json modifiés en texte et vérifiés en direct (« Appliquer »), et la planche PNG entière (zoom, grille, remplacer, exporter, retouches).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur d'ennemis : pendant qu'on joue Nova dans l'arène, le clavier et la manette ne vont plus aux menus de l'éditeur (Espace ou Entrée pressaient « Quitter » ou « Enregistrer ») ; un clic dans l'arène lui donne la main, Échap ou un clic ailleurs la rend.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -97903,6 +98755,12 @@
    "fr": "Élan au lâcher",
    "where": [
     "game/powers/PowerStats.cpp"
+   ]
+  },
+  {
+   "fr": "Élan du rebond",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -98451,6 +99309,12 @@
    ]
   },
   {
+   "fr": "Étourdi (s)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Étourdi : dégâts reçus",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -98460,6 +99324,13 @@
    "fr": "Étourdi après la roulade (s)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Étourdis",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -99011,6 +99882,12 @@
    "fr": "Œil de Skullmaw",
    "where": [
     "data/enemies/skullmaw_oeil.json"
+   ]
+  },
+  {
+   "fr": "Œuf",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {

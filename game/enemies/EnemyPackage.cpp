@@ -66,9 +66,25 @@ const std::vector<F>& enemyFields() {
         {"hopVelocity", T::Number, 0, 2000, "", false, false, "220"},
         {"attacks", T::List, 0, 48, "attack", false, false, "[]"},
         {"powers", T::Object, 0, 0, "powers", false, false, "{}"},
-        {"damageMultipliers", T::Map, 0, 10, "damageType", false, false, "{}"},
+        {"damageMultipliers", T::Map, -4, 10, "damageType", false, false, "{}"},
         {"rewards", T::Object, 0, 0, "rewards", false, false, "{}"},
         {"deathSpawn", T::Object, 0, 0, "deathSpawn", false, false, ""},
+        {"egg", T::Object, 0, 0, "egg", false, false, ""},
+        // 2.109: the other opt-in mechanics (§ 2.4 to § 2.17)
+        {"enrage", T::Object, 0, 0, "enrage", false, false, ""},
+        {"fuse", T::Object, 0, 0, "fuse", false, false, ""},
+        {"bounce", T::Object, 0, 0, "bounce", false, false, ""},
+        {"link", T::Object, 0, 0, "link", false, false, ""},
+        {"frontShield", T::Object, 0, 0, "frontShield", false, false, ""},
+        {"disguise", T::Object, 0, 0, "disguise", false, false, ""},
+        {"totem", T::Object, 0, 0, "totem", false, false, ""},
+        {"shadow", T::Object, 0, 0, "shadow", false, false, ""},
+        {"packLeader", T::Object, 0, 0, "packLeader", false, false, ""},
+        {"packId", T::String, 0, 40, "", false, false, "\"\""},
+        {"stealPower", T::Object, 0, 0, "stealPower", false, false, ""},
+        {"armorPlates", T::Object, 0, 0, "armorPlates", false, false, ""},
+        {"phase", T::Object, 0, 0, "phaseCycle", false, false, ""},  // (its schema: "phase" is a boss phase's)
+        {"pullAura", T::Object, 0, 0, "pullAura", false, false, ""},
         {"light", T::Object, 0, 0, "light", false, false, "{}"},
         {"tint", T::Color, 0, 0, "", false, false, "#ffffff"},
         {"variantOf", T::Enemy, 0, 0, "", false, true, "\"\""},
@@ -214,6 +230,90 @@ const std::map<std::string, std::vector<F>>& objects() {
         {"rewards", {{"score", T::Int, 0, 100000, "", false, false, "100"}, {"drops", T::List, 0, 8, "drop", false, false, "[]"}}},
         {"drop", {{"type", T::Enum, 0, 0, "drop", true, false, "energy_orb"}, {"chance", T::Number, 0, 1, "", false, false, "0.5"}}},
         {"deathSpawn", {{"id", T::Enemy, 0, 0, "", true, false, ""}, {"count", T::Int, 0, 6, "", false, false, "2"}}},
+        // 2.107, « L'œuf » (EnemyEgg): at its first death, an egg that hatches into its rage unless broken in time.
+        {"egg",
+         {{"hatchSeconds", T::Number, 1, 60, "", false, false, "6"},
+          {"hp", T::Number, 1, 10000, "", false, false, "3"},
+          {"anim", T::Clip, 0, 0, "", false, false, "egg"},
+          {"size", T::Vec2, 2, 400, "", false, false, "[10, 12]"},
+          {"rageId", T::Enemy, 0, 0, "", false, true, "\"\""},
+          {"rage", T::Object, 0, 0, "rage", false, false, "{}"}}},
+        {"rage",
+         {{"hp", T::Number, 0, 10000, "", false, false, "0"},
+          {"speedMultiplier", T::Number, 0.2, 4, "", false, false, "1"},
+          {"damageMultiplier", T::Number, 0, 4, "", false, false, "1"},
+          {"cooldownMultiplier", T::Number, 0.1, 4, "", false, false, "1"},
+          {"scaleMultiplier", T::Number, 0.5, 2, "", false, false, "1"},
+          {"tint", T::Color, 0, 0, "", false, false, "#ffffff"},
+          {"light", T::Object, 0, 0, "light", false, false, ""},
+          {"score", T::Int, 0, 100000, "", false, false, "= rewards.score"},
+          {"anim", T::Clip, 0, 0, "", false, false, "rage"}}},
+        // 2.109
+        {"enrage",
+         {{"hpRatio", T::Number, 0.01, 0.99, "", false, false, "0.3"},
+          {"speedMultiplier", T::Number, 0.2, 4, "", false, false, "1"},
+          {"damageMultiplier", T::Number, 0, 4, "", false, false, "1"},
+          {"cooldownMultiplier", T::Number, 0.1, 4, "", false, false, "1"},
+          {"scaleMultiplier", T::Number, 0.5, 2, "", false, false, "1"},
+          {"tint", T::Color, 0, 0, "", false, false, "#ff9080"},
+          {"light", T::Object, 0, 0, "light", false, false, ""},
+          {"score", T::Int, 0, 100000, "", false, false, "= rewards.score"},
+          {"anim", T::Clip, 0, 0, "", false, false, "rage"}}},
+        {"fuse",
+         {{"seconds", T::Number, 0.5, 60, "", false, false, "3"},
+          {"trigger", T::Enum, 0, 0, "fuseTrigger", false, false, "sight"},
+          {"radius", T::Number, 8, 400, "", false, false, "48"},
+          {"damage", T::Number, 0, 50, "", false, false, "2"},
+          {"knockback", T::Number, 0, 3000, "", false, false, "280"},
+          {"effect", T::Ref, 0, 0, "effect", false, false, "explosion"},
+          {"sound", T::Ref, 0, 0, "sound", false, true, "sounds/bomb_explode.wav"},
+          {"beep", T::Ref, 0, 0, "sound", false, true, "sounds/timer_tick.wav"},
+          {"resetOnHit", T::Bool, 0, 0, "", false, false, "false"},
+          {"defuseByKill", T::Bool, 0, 0, "", false, false, "false"},
+          {"chain", T::Bool, 0, 0, "", false, false, "false"}}},
+        {"bounce",
+         {{"angle", T::Number, 5, 85, "", false, false, "45"},
+          {"gain", T::Number, 0, 200, "", false, false, "0"},
+          {"maxSpeed", T::Number, 0, 1000, "", false, false, "0"},
+          {"bouncyTop", T::Bool, 0, 0, "", false, false, "false"},
+          {"boost", T::Number, 100, 900, "", false, false, "360"}}},
+        {"link",
+         {{"reviveSeconds", T::Number, 0.5, 60, "", false, false, "4"},
+          {"beamDamage", T::Number, 0, 50, "", false, false, "0"},
+          {"beamColor", T::Color, 0, 0, "", false, false, "#96e6ff"},
+          {"range", T::Number, 32, 4000, "", false, false, "480"}}},
+        {"frontShield",
+         {{"angle", T::Number, 10, 300, "", false, false, "120"},
+          {"turnSpeed", T::Number, 0.1, 30, "", false, false, "2.5"},
+          {"sound", T::Ref, 0, 0, "sound", false, true, "sounds/shield_block.wav"}}},
+        {"disguise",
+         {{"as", T::Enum, 0, 0, "pickup", false, false, "shard"},
+          {"revealRange", T::Number, 4, 400, "", false, false, "40"},
+          {"anim", T::Clip, 0, 0, "", false, false, "reveal"}}},
+        {"totem",
+         {{"id", T::Enemy, 0, 0, "", true, false, ""},
+          {"offset", T::Vec2, -1000, 1000, "", false, false, "[-40, 0]"},
+          {"stun", T::Number, 0, 30, "", false, false, "2"},
+          {"beamColor", T::Color, 0, 0, "", false, false, "#78ffaa"}}},
+        {"shadow", {{"delay", T::Number, 0.2, 10, "", false, false, "1.5"}, {"destructible", T::Bool, 0, 0, "", false, false, "true"}}},
+        {"packLeader",
+         {{"packId", T::String, 1, 40, "", true, false, ""},
+          {"effect", T::Enum, 0, 0, "packEffect", false, false, "flee"},
+          {"seconds", T::Number, 0.5, 60, "", false, false, "5"}}},
+        {"stealPower", {{"seconds", T::Number, 0.5, 60, "", false, false, "6"}}},
+        {"armorPlates",
+         {{"plates", T::Int, 1, 12, "", false, false, "3"},
+          {"plateHp", T::Number, 0.1, 1000, "", false, false, "2"},
+          {"weakBack", T::Bool, 0, 0, "", false, false, "false"}}},
+        {"phaseCycle",
+         {{"phaseSeconds", T::Number, 0.1, 60, "", false, false, "1.5"},
+          {"cycleSeconds", T::Number, 0.5, 60, "", false, false, "5"},
+          {"telegraph", T::Number, 0, 5, "", false, false, "0.5"}}},
+        {"pullAura",
+         {{"radius", T::Number, 8, 1000, "", false, false, "120"},
+          {"strength", T::Number, -140, 140, "", false, false, "50"},
+          {"coreRadius", T::Number, 0, 400, "", false, false, "0"},
+          {"coreDamage", T::Number, 0, 50, "", false, false, "1"}}},
         {"light", {{"color", T::Color, 0, 0, "", false, false, "#ff4d6d"}, {"radius", T::Number, 0, 1000, "", false, false, "30"}}},
         {"sounds",
          {{"hurt", T::Ref, 0, 0, "sound", false, true, "sounds/enemy_hurt.wav"},
@@ -252,6 +352,10 @@ const std::map<std::string, std::vector<EnumValue>>& enums() {
         m["drop"] = {{"energy_orb", "Orbe d'énergie"}, {"health_orb", "Orbe de vie"}, {"shard", "Éclat"}};
         m["barIcon"] = {{"portrait", "Portrait (son sprite)"}, {"crown", "Couronne"}, {"skull", "Crâne"},     {"flame", "Flamme"},
                         {"snowflake", "Flocon"},             {"eye", "Œil"},         {"star", "Étoile"}};
+        // 2.109: the values of the opt-in mechanics
+        m["fuseTrigger"] = {{"spawn", "Dès son apparition"}, {"sight", "Quand il voit Nova"}, {"hit", "Quand il est touché"}};
+        m["pickup"] = {{"shard", "Éclat"}, {"health_orb", "Orbe de vie"}, {"energy_orb", "Orbe d'énergie"}};
+        m["packEffect"] = {{"flee", "Fuient"}, {"enrage", "Enragent"}, {"stun", "Étourdis"}};
         m["look"] = {{"plasma", "Plasma stellaire (Flood)"}, {"star", "Lumière d'étoile (Cage)"}, {"tide", "Eau sombre (Flood)"},
                      {"tentacle", "Tentacules (Cage)"},      {"ink", "Encre (CloudShot, Perch)"},  {"ash", "Cendre (CloudShot)"},
                      {"bone", "Os (Cage)"}};
@@ -679,6 +783,24 @@ void checkEnemyDefinition(const EnemyRefs& refs, const std::string& text, EnemyC
         }
     if (const Json& ds = jfield(j, "deathSpawn", Json()); ds.is_object() && jstr(ds, "id") == id && !id.empty())
         w.bad("deathSpawn.id", "une entité ne peut pas se diviser en elle-même");
+    // 2.107, « L'œuf »: never on a boss (it has its phases and its rebirths); it hatches into another entity, or into
+    // itself in rage (rageId left empty).
+    const Json egg = jfield(j, "egg", Json());
+    if (egg.is_object()) {
+        if (j.contains("boss")) w.bad("egg", "un boss ne laisse pas d'œuf (il a ses phases)");
+        if (const Json r = jfield(egg, "rageId", Json()); r.is_string() && r.get<std::string>() == id && !id.empty())
+            w.bad("egg.rageId", "une entité ne peut pas éclore en elle-même : laissez rageId vide pour sa propre rage");
+        if (j.contains("link")) w.bad("egg", "un œuf ou des jumeaux liés, pas les deux (chacun décide de sa première mort)");
+    }
+    // 2.109: the mechanics that take a boss's fight over are not for a boss (it has its phases).
+    if (j.contains("boss"))
+        for (const char* k : {"fuse", "link", "disguise", "shadow"})
+            if (j.contains(k)) w.bad(k, "pas sur un boss (il a ses phases)");
+    if (j.contains("bounce") && jstr(j, "movement", "patrol") != "bounce") w.bad("bounce", "seulement avec « movement » : « bounce »");
+    if (const Json t = jfield(j, "totem", Json()); t.is_object() && jstr(t, "id") == id && !id.empty())
+        w.bad("totem.id", "une entité ne peut pas être son propre totem");
+    if (const Json p = jfield(j, "phase", Json()); p.is_object() && jget<double>(p, "phaseSeconds", 1.5) >= jget<double>(p, "cycleSeconds", 5.0))
+        w.bad("phase.phaseSeconds", "plus court que cycleSeconds attendu");
     if (jget<bool>(j, "tutorial", false) || !jstr(j, "raid").empty()) w.bad("", "les créatures du tutoriel et des raids ne s'importent pas");
     // The clips it plays.
     out.clipsNeeded = {"idle", "hurt", "death"};
@@ -689,6 +811,22 @@ void checkEnemyDefinition(const EnemyRefs& refs, const std::string& text, EnemyC
             out.clipsNeeded.insert(jstr(a, "telegraphAnim", "telegraph"));
             out.clipsNeeded.insert(jstr(a, "attackAnim", "attack"));
         }
+    // 2.109: the clips of its rage at a threshold and of its reveal.
+    for (const char* k : {"enrage", "disguise"})
+        if (const Json o = jfield(j, k, Json()); o.is_object()) {
+            const Json a = jfield(o, "anim", Json());
+            out.clipsNeeded.insert(a.is_string() ? a.get<std::string>() : std::string(std::string(k) == "enrage" ? "rage" : "reveal"));
+        }
+    if (egg.is_object()) {
+        // Its egg's clip, and its rage's when it hatches into itself (another entity plays its own sheet).
+        const Json a = jfield(egg, "anim", Json());
+        out.clipsNeeded.insert(a.is_string() ? a.get<std::string>() : std::string("egg"));
+        const Json r = jfield(egg, "rageId", Json());
+        if (!r.is_string() || r.get<std::string>().empty()) {
+            const Json ra = jfield(jfield(egg, "rage", Json::object()), "anim", Json());
+            out.clipsNeeded.insert(ra.is_string() ? ra.get<std::string>() : std::string("rage"));
+        }
+    }
     out.def = EnemyDefinition::fromJson(j);  // the game's own reading (what the preview shows)
 }
 

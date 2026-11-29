@@ -505,6 +505,15 @@ void AdminTas::text(const std::string& t, const Rect& box, float size, Color c, 
         layout_.texts.push_back({box, shownText, f, face, verbatim});
 }
 
+void AdminTas::setEssayeurs(int n) {
+    std::string why;
+    if (!g_.tasTraining.setThreads(n, &why)) say_(why, true);
+    else if (g_.tasTraining.running() > 0)
+        say_(n > 1 ? "Essayeurs demandés : " + std::to_string(n) + ". L'entraînement passe à eux dès son prochain tour, sans rien perdre."
+                   : std::string("Un seul essayeur demandé. L'entraînement passe à lui dès son prochain tour, sans rien perdre."),
+             false);
+}
+
 bool AdminTas::button(const std::string& id, const Rect& r, const std::string& label, bool enabled, bool primary, bool danger) {
     UIContext::ButtonStyle st;
     st.small = true;
@@ -667,9 +676,12 @@ void AdminTas::drawToolbar(float& y) {
             changed = true;
         }
     };
-    const int maxCores = std::clamp(TasTraining::cores(), 1, TasTrainingSettings::kMaxThreads);
+    // 2.109: the essayeurs (every core but the game's at most), changed live for the training under way.
+    const int maxCores = TasTraining::maxThreads();
     st.threadsPerJob = std::clamp(st.threadsPerJob, 1, maxCores);
-    stepper("threads", "Cœurs alloués", std::to_string(st.threadsPerJob), "16", st.threadsPerJob, 1, maxCores);
+    int essayeurs = st.threadsPerJob;
+    stepper("threads", "Essayeurs", std::to_string(essayeurs), "16", essayeurs, 1, maxCores);
+    if (essayeurs != st.threadsPerJob) setEssayeurs(essayeurs);
     int budgetIndex = 0;
     for (size_t i = 0; i < std::size(kBudgets); ++i)
         if (kBudgets[i] == st.budgetMinutes) budgetIndex = static_cast<int>(i);

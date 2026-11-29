@@ -13,7 +13,9 @@ constexpr Named kFamilies[] = {{"ground", "Créature terrestre"}, {"robot", "Rob
                                {"turret", "Tourelle"},           {"fast", "Ennemi rapide"},   {"heavy", "Ennemi lourd"},
                                {"caster", "Utilisateur de pouvoirs"}, {"miniboss", "Mini-boss"}};
 constexpr Named kMovements[] = {{"idle", "Immobile (garde)"}, {"patrol", "Patrouille"},  {"guard", "Surveillance"},
-                                {"fly", "Vol"},               {"hop", "Sauts"},          {"stationary", "Fixe (tourelle)"}};
+                                {"fly", "Vol"},               {"hop", "Sauts"},          {"stationary", "Fixe (tourelle)"},
+                                {"bounce", "Rebond"}};  // 2.109
+static_assert(sizeof(kMovements) / sizeof(kMovements[0]) == static_cast<size_t>(MovementType::Count), "one label per movement");
 constexpr Named kReactions[] = {{"none", "Aucune"},
                                 {"chase", "Poursuite"},
                                 {"keepDistance", "Garde ses distances (tir)"},
@@ -361,6 +363,49 @@ BossPhase BossPhase::fromJson(const Json& j) {
     return p;
 }
 
+Json EnemyEgg::toJson() const {
+    Json r = {{"hp", rage.hp},
+              {"speedMultiplier", rage.speedMultiplier},
+              {"damageMultiplier", rage.damageMultiplier},
+              {"cooldownMultiplier", rage.cooldownMultiplier},
+              {"scaleMultiplier", rage.scaleMultiplier},
+              {"tint", rage.tint.toHex()},
+              {"anim", rage.anim}};
+    if (rage.hasLight) r["light"] = {{"color", rage.lightColor.toHex()}, {"radius", rage.lightRadius}};
+    if (rage.score >= 0) r["score"] = rage.score;
+    Json j = {{"hatchSeconds", hatchSeconds}, {"hp", hp}, {"anim", anim}, {"size", cosmic::toJson(size)}, {"rage", r}};
+    if (!rageId.empty()) j["rageId"] = rageId;
+    return j;
+}
+
+EnemyEgg EnemyEgg::fromJson(const Json& j) {
+    EnemyEgg e;
+    e.hatchSeconds = std::clamp(jget<float>(j, "hatchSeconds", 6.0f), 1.0f, 60.0f);
+    e.hp = std::clamp(jget<float>(j, "hp", 3.0f), 0.1f, 10000.0f);
+    e.anim = jstr(j, "anim", "egg");
+    e.size = vec2FromJson(j.value("size", Json()), e.size);
+    e.size.x = std::clamp(e.size.x, 2.0f, 400.0f);
+    e.size.y = std::clamp(e.size.y, 2.0f, 400.0f);
+    e.rageId = jstr(j, "rageId", "");
+    const Json r = jfield(j, "rage", Json::object());
+    if (r.is_object()) {
+        e.rage.hp = std::clamp(jget<float>(r, "hp", 0.0f), 0.0f, 10000.0f);
+        e.rage.speedMultiplier = std::clamp(jget<float>(r, "speedMultiplier", 1.0f), 0.2f, 4.0f);
+        e.rage.damageMultiplier = std::clamp(jget<float>(r, "damageMultiplier", 1.0f), 0.0f, 4.0f);
+        e.rage.cooldownMultiplier = std::clamp(jget<float>(r, "cooldownMultiplier", 1.0f), 0.1f, 4.0f);
+        e.rage.scaleMultiplier = std::clamp(jget<float>(r, "scaleMultiplier", 1.0f), 0.5f, 2.0f);
+        if (r.contains("tint")) e.rage.tint = colorFromJson(r["tint"], Color::white());
+        if (r.contains("light") && r["light"].is_object()) {
+            e.rage.hasLight = true;
+            e.rage.lightColor = colorFromJson(r["light"].value("color", Json()), e.rage.lightColor);
+            e.rage.lightRadius = std::clamp(jget<float>(r["light"], "radius", e.rage.lightRadius), 0.0f, 1000.0f);
+        }
+        if (r.contains("score")) e.rage.score = std::clamp(jget<int>(r, "score", 0), 0, 100000);
+        e.rage.anim = jstr(r, "anim", "rage");
+    }
+    return e;
+}
+
 EnemyDefinition::EnemyDefinition() { damageMultipliers.fill(1.0f); }
 
 const AttackDef* EnemyDefinition::attack(const std::string& attackId) const {
@@ -411,6 +456,9 @@ Json EnemyDefinition::toJson() const {
     for (const auto& d : drops) drop.push_back({{"type", d.type}, {"chance", d.chance}});
     j["rewards"] = {{"score", scoreValue}, {"drops", drop}};
     if (!deathSpawnId.empty() && deathSpawnCount > 0) j["deathSpawn"] = {{"id", deathSpawnId}, {"count", deathSpawnCount}};
+    // 2.107: written only when it has one (the definitions of before keep their fingerprints).
+    if (egg) j["egg"] = egg->toJson();
+    writeMechanics(j);  // 2.109: the other opt-in mechanics, each only when present
     j["light"] = {{"color", lightColor.toHex()}, {"radius", lightRadius}};
     if (tint != Color::white()) j["tint"] = tint.toHex();
     if (!variantOf.empty()) j["variantOf"] = variantOf;
@@ -479,11 +527,13 @@ EnemyDefinition EnemyDefinition::fromJson(const Json& j) {
     }
     if (j.contains("damageMultipliers") && j["damageMultipliers"].is_object())
         for (auto& [k, v] : j["damageMultipliers"].items())
-            if (v.is_number()) d.damageMultipliers[static_cast<size_t>(damageTypeFromId(k))] = std::clamp(v.get<float>(), 0.0f, 10.0f);
+            if (v.is_number()) d.damageMultipliers[static_cast<size_t>(damageTypeFromId(k))] = std::clamp(v.get<float>(), -4.0f, 10.0f);  // 2.109: < 0 heals
     if (j.contains("deathSpawn") && j["deathSpawn"].is_object()) {
         d.deathSpawnId = jstr(j["deathSpawn"], "id");
         d.deathSpawnCount = std::clamp(jget<int>(j["deathSpawn"], "count", 2), 0, 6);
     }
+    if (j.contains("egg") && j["egg"].is_object()) d.egg = EnemyEgg::fromJson(j["egg"]);
+    d.readMechanics(j);  // 2.109
     if (j.contains("rewards")) {
         d.scoreValue = jget<int>(j["rewards"], "score", 100);
         if (j["rewards"].contains("drops") && j["rewards"]["drops"].is_array())

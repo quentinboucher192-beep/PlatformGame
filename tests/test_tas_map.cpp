@@ -26,6 +26,7 @@
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
 #include "game/content/ContentDatabase.h"
+#include "game/ghost/GhostStore.h"
 #include "game/levels/LevelData.h"
 #include "game/online/LevelFingerprint.h"
 #include "game/tas/TasAdvice.h"
@@ -225,6 +226,46 @@ TEST_CASE("tas map: the progress file keeps the map, bounded; the runs' paths; e
         if (!worded(s)) std::printf("  pensée %s : « %s »\n", code.c_str(), s.c_str());
     }
     CHECK(tasStrategyLabel("advice") == "conseils");
+}
+
+// 2.109 (docs/TAS.md « Les essayeurs en direct »): « − / + essayeurs » — a command in the advice file, never an
+// advice: bounded (1 to 64), read beside the 16 advice, applied once per number, never listed nor given a core.
+TEST_CASE("tas map: the essayeurs command — never an advice, bounded, applied once") {
+    TasAdvice c;
+    c.kind = TasAdvice::Kind::Threads;
+    c.id = 1001;
+    c.threads = 4;
+    const auto back = TasAdvice::fromJson(c.toJson());
+    CHECK(back && back->kind == TasAdvice::Kind::Threads && back->threads == 4 && back->id == 1001);
+    Json bad = c.toJson();
+    bad["threads"] = 0;
+    CHECK(!TasAdvice::fromJson(bad));
+    bad["threads"] = 65;
+    CHECK(!TasAdvice::fromJson(bad));
+    // (its JSON alone: no frame, no words)
+    const auto bare = TasAdvice::fromJson(Json{{"id", 1003}, {"kind", "threads"}, {"threads", 2}});
+    CHECK(bare && bare->kind == TasAdvice::Kind::Threads && bare->threads == 2);
+    std::vector<TasAdvice> all;
+    for (int i = 1; i <= TasAdvice::kMaxAdvice; ++i) {
+        TasAdvice f;
+        f.kind = TasAdvice::Kind::Focus;
+        f.id = i;
+        f.section = 1 + i % 3;
+        all.push_back(f);
+    }
+    all.push_back(c);
+    const auto parsed = tasAdviceFileParse(tasAdviceFileJson(all).dump());
+    CHECK(parsed.size() == all.size() && parsed.back().kind == TasAdvice::Kind::Threads && parsed.back().threads == 4);
+    tas::AdviceBoard board;
+    std::vector<int> applied;
+    board.onThreads = [&](int n) { applied.push_back(n); };
+    board.add(c);
+    board.add(c);  // (the file read again: the same number)
+    c.id = 1002;
+    c.threads = 2;
+    board.add(c);
+    CHECK(applied == std::vector<int>({4, 2}));
+    CHECK(board.states().empty() && !board.wantsCore());
 }
 
 TEST_CASE("tas map: the advice board — received, tested on its core, reported, its run's verdict") {
@@ -557,6 +598,8 @@ TEST_CASE("tas map: ADMINISTRATION > TAS, the map and the sections fit at 1280 x
                 if (pass <= 1) {
                     CHECK(L.detail.containsRect(L.overview) && L.overview.y >= L.map.bottom() && L.layerToggles == 6);
                     CHECK(L.anchorsDrawn > 0 && L.sectionBorders > 0 && L.overviewTicks > 0 && L.workersDrawn >= 2 && L.thoughtsDrawn >= 1 && L.memoryDrawn >= 1 && L.adviceDrawn >= 2);
+                    // 2.109: « − / + essayeurs », live, in the panel (its texts and buttons checked below with the others).
+                    CHECK(!L.essayeurs.empty() && L.side.containsRect(L.essayeurs));
                     if (L.anchorsDrawn == 0 || L.memoryDrawn == 0)
                         std::printf("  [%s %.0f carte] ancres %d, bords %d, mémoire %d, conseils %d\n", where, size.x, L.anchorsDrawn, L.sectionBorders, L.memoryDrawn, L.adviceDrawn);
                 } else {
@@ -612,6 +655,27 @@ TEST_CASE("tas map: ADMINISTRATION > TAS, the map and the sections fit at 1280 x
             }
     i18n::setLanguage(Language::French);
     page.select("sylvanox_01", RunCategory::AnyPercent);
+}
+
+// Every text of the best tab fitted to its box, none over another nor under a button.
+static void fits(const AdminTasLayout& L, UIContext& ui) {
+    for (size_t i = 0; i < L.texts.size(); ++i) {
+        const auto& tx = L.texts[i];
+        i18n::Verbatim v(tx.verbatim);
+        const float w = ui.text().measure(tx.text, tx.face, ui.s(tx.size)).x;
+        if (w > tx.r.w + 0.5f) std::printf("  [meilleure course] « %s » : %.1f > %.1f\n", tx.text.c_str(), w, tx.r.w);
+        CHECK(w <= tx.r.w + 0.5f);
+        for (size_t j = i + 1; j < L.texts.size(); ++j)
+            if (overlaps(tx.r, L.texts[j].r)) {
+                std::printf("  [meilleure course] « %s » sur « %s »\n", tx.text.c_str(), L.texts[j].text.c_str());
+                CHECK(false);
+            }
+        for (const Rect& b : L.buttons)
+            if (overlaps(tx.r, b)) {
+                std::printf("  [meilleure course] « %s » sous un bouton\n", tx.text.c_str());
+                CHECK(false);
+            }
+    }
 }
 
 // 2.106 (docs/TAS.md « Meilleure course »): the best run of the trainings of this computer, played by the game,
@@ -687,26 +751,115 @@ TEST_CASE("tas best run: the tab plays the best run of this computer against the
         CHECK(L.detail.containsRect(L.bestReplay) && L.detail.containsRect(L.bestMap) && L.detail.containsRect(L.bestTimeline) && L.detail.containsRect(L.bestSections));
         CHECK(!overlaps(L.bestReplay, L.bestMap) && !overlaps(L.bestTimeline, L.bestSections) && !overlaps(L.bestReplay, L.bestTimeline));
         bool header = false;
-        for (const auto& tx : L.texts) header = header || tx.text.find("Rien de plus rapide que le TAS actuel") != std::string::npos;
-        CHECK(header);  // (1:23.900 against 1:12.908: nothing faster, said so)
+        for (const auto& tx : L.texts) header = header || tx.text.find("Pas encore de candidate") != std::string::npos;
+        CHECK(header);  // (no training here: the best run verified on this computer, said so — 1:23.900 against 1:12.908)
         std::printf("  [%s] meilleure course : %d cercles, %d sections\n", lang == Language::French ? "fr" : "en", L.bestCircles, L.bestSectionRows);
-        for (size_t i = 0; i < L.texts.size(); ++i) {
-            const auto& tx = L.texts[i];
-            i18n::Verbatim v(tx.verbatim);
-            const float w = ui.text().measure(tx.text, tx.face, ui.s(tx.size)).x;
-            if (w > tx.r.w + 0.5f) std::printf("  [meilleure course] « %s » : %.1f > %.1f\n", tx.text.c_str(), w, tx.r.w);
-            CHECK(w <= tx.r.w + 0.5f);
-            for (size_t j = i + 1; j < L.texts.size(); ++j)
-                if (overlaps(tx.r, L.texts[j].r)) {
-                    std::printf("  [meilleure course] « %s » sur « %s »\n", tx.text.c_str(), L.texts[j].text.c_str());
-                    CHECK(false);
+        fits(L, ui);
+    }
+    // 2.109: the leading candidate of the last training of the pair (stopped): the old run up to CP3 — partial, its
+    // finish estimated (its clock at CP3 plus the TAS's rest from there, as cosmic_tas does), not verified to the
+    // exit —, its replay next to the progress file; the potential (the section bests) with its tooltip. Live data in
+    // the game; here written as the tool writes them. At 1280 x 720 and 1920 x 1080, in French and in English.
+    {
+        std::string err;
+        auto old = GhostStore::loadReplay(fs::path("tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz"), &err);
+        const auto oldRun = bestTasAmong("sylvanox_01", RunCategory::AnyPercent, fp->hash, {TasTraining::localRoot()});
+        CHECK(old && oldRun && oldRun->splits.size() >= 3 && shipped->splits.size() >= 3);
+        if (!old || !oldRun || oldRun->splits.size() < 3 || shipped->splits.size() < 3) return;
+        const fs::path progressFile = TasTraining::progressFileFor({"sylvanox_01", RunCategory::AnyPercent});
+        fs::create_directories(progressFile.parent_path(), ec);
+        ReplayData c = *old;
+        const size_t steps = static_cast<size_t>(oldRun->splits[2].timeMs * 120 / 1000 + 24);
+        c.inputs.resize(std::min(c.inputs.size(), steps));
+        c.frames.resize(std::min(c.frames.size(), c.inputs.size() / 4 + 1));
+        c.events.clear();
+        c.checks.clear();
+        c.durationMs = static_cast<uint32_t>(c.inputs.size() * 1000 / 120);
+        c.levelHash = fp->hash;
+        CHECK(FileUtil::writeBinary(tasCandidateFileFor(progressFile), c.encode()));
+        TasProgress pr;
+        pr.levelId = "sylvanox_01";
+        pr.category = RunCategory::AnyPercent;
+        pr.phase = TasPhase::Stopped;
+        pr.threads = 2;
+        pr.candidate.seq = 4;
+        pr.candidate.sections = 3;
+        pr.candidate.clockMs = oldRun->splits[2].timeMs;
+        pr.candidate.estimateMs = oldRun->splits[2].timeMs + shipped->timeMs - shipped->splits[2].timeMs;
+        pr.candidate.leadMs = shipped->timeMs - pr.candidate.estimateMs;
+        pr.candidate.source = "beam";
+        pr.candidate.at = tasIsoUtc(tasNowMs());
+        for (int k = 0; k < 3; ++k) pr.candidate.splits.push_back(oldRun->splits[static_cast<size_t>(k)].timeMs);
+        int64_t prev = 0;
+        for (const TasSplit& sp : shipped->splits) pr.sectionBests.push_back({sp.timeMs - prev, "best", 1}), prev = sp.timeMs;
+        pr.sectionBests.push_back({shipped->timeMs - prev, "best", 1});
+        pr.sectionBests[1] = {pr.sectionBests[1].ms - 120, "trajectory", 3};
+        CHECK(FileUtil::writeTextAtomic(progressFile, pr.toJson().dump() + "\n"));
+        AdminTas page2(g, [](const std::string&, bool) {}, [](const ApiResult&) { return false; });
+        page2.setLocal({l});
+        page2.select("sylvanox_01", RunCategory::AnyPercent);
+        for (Vec2 size : {Vec2{1280, 720}, Vec2{1920, 1080}})
+            for (Language lang : {Language::French, Language::English}) {
+                i18n::setLanguage(lang);
+                r.app.setWindowSize(static_cast<int>(size.x), static_cast<int>(size.y));
+                UIContext& ui = g.ui;
+                for (int f = 0; f < 3; ++f) r.app.runFrames(1);
+                const Rect inner{ui.s(40), ui.s(140), ui.screenW() - ui.s(80), ui.screenH() - ui.s(180)};
+                ui.begin(r.app, 1.0f / 60.0f);
+                page2.draw(inner);
+                ui.end();
+                page2.setCurveTab(page2.lastLayout().bestTab);
+                for (int f = 0; f < 900; ++f) {
+                    r.app.runFrames(1);
+                    ui.begin(r.app, 1.0f / 60.0f);
+                    page2.draw(inner);
+                    ui.end();
+                    if (f >= 3 && page2.lastLayout().bestShown && page2.lastLayout().bestCircles > 0) break;
+                    SDL_Delay(5);
                 }
-            for (const Rect& b : L.buttons)
-                if (overlaps(tx.r, b)) {
-                    std::printf("  [meilleure course] « %s » sous un bouton\n", tx.text.c_str());
-                    CHECK(false);
+                r.app.runFrames(1);
+                ui.begin(r.app, 1.0f / 60.0f);
+                if (lang == Language::English) i18n::startAudit();
+                page2.draw(inner);
+                page2.drawTooltip();
+                ui.end();
+                const AdminTasLayout& L = page2.lastLayout();
+                if (lang == Language::English) {
+                    for (const auto& fnd : i18n::auditFindings()) {
+                        std::printf("  [en candidate %.0f] %s : « %s » (%s)\n", size.x, fnd.reason.c_str(), fnd.text.c_str(), fnd.part.c_str());
+                        CHECK(false);
+                    }
+                    i18n::stopAudit();
                 }
-        }
+                bool head = false, state = false, potential = false;
+                for (const auto& tx : L.texts) {
+                    // (the layout keeps the French source: its English checked by the audit above)
+                    head = head || tx.text.find("Candidate en tête : CP3 à ") != std::string::npos;
+                    state = state || tx.text.find("pas encore vérifiée jusqu'à l'arrivée") != std::string::npos;
+                    potential = potential || tx.text.find("Potentiel (meilleures sections) : ") != std::string::npos;
+                    if (lang == Language::English && (tx.text.find("Candidate en tête") != std::string::npos || tx.text.find("candidate en cours") != std::string::npos ||
+                                                      tx.text.find("Potentiel (") != std::string::npos)) {
+                        const std::string en(i18n::display(tx.text));
+                        std::printf("  [en] « %s »\n", en.c_str());
+                        CHECK(en.find("Leading candidate: CP3 at ") == 0 || en.find("candidate in progress — not yet verified to the exit") == 0 ||
+                              en.find("Potential (best sections): ") == 0);
+                    }
+                }
+                if (!head || !state || !potential) {
+                    std::printf("  [candidate %.0f] :", size.x);
+                    for (const auto& tx : L.texts) std::printf(" « %s »", tx.text.c_str());
+                    std::printf("\n");
+                }
+                std::printf("  [%s %.0f] candidate : affichée %d, %d cercles, %d sections\n", lang == Language::French ? "fr" : "en", size.x, L.bestShown ? 1 : 0,
+                            L.bestCircles, L.bestSectionRows);
+                CHECK(head && state && potential);
+                CHECK(L.bestShown && L.bestCircles > 0 && L.bestSectionRows >= 7);
+                CHECK(!L.bestPotential.empty() && L.detail.containsRect(L.bestPotential) && !overlaps(L.bestPotential, L.bestHeader) && !overlaps(L.bestPotential, L.bestReplay));
+                fits(L, ui);
+            }
+        r.app.setWindowSize(1280, 720);
+        fs::remove(progressFile, ec);
+        fs::remove(tasCandidateFileFor(progressFile), ec);
     }
     i18n::setLanguage(Language::French);
     fs::remove_all(local, ec);

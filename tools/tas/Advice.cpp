@@ -246,6 +246,18 @@ void AdviceBoard::poll() {
 }
 
 void AdviceBoard::add(const TasAdvice& a) {
+    if (a.kind == TasAdvice::Kind::Threads) {
+        // A command, not an advice: applied once, never in the list.
+        std::function<void(int)> apply;
+        {
+            std::lock_guard<std::mutex> l(m_);
+            if (std::find(threadsSeen_.begin(), threadsSeen_.end(), a.id) != threadsSeen_.end()) return;
+            threadsSeen_.push_back(a.id);
+            apply = onThreads;
+        }
+        if (apply) apply(a.threads);
+        return;
+    }
     std::function<void(const Thought&)> say;
     Thought th;
     {

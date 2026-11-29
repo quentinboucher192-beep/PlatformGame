@@ -1556,6 +1556,33 @@ void AdminTas::drawMapSide(const Row& row, const Rect& r) {
         char head[64];
         std::snprintf(head, sizeof head, n > 1 ? "EN DIRECT · %d ESSAYEURS" : "EN DIRECT · %d ESSAYEUR", n);
         title(head, "", th.textDim);
+        // 2.109: « − / + essayeurs », live (the essayeurs now, those asked until the training takes them).
+        // (a training of this pair under way, or its preview: the tests)
+        const TasTraining::Job* job = g_.tasTraining.jobFor(TasPair{row.local.levelId, row.local.category});
+        const bool runningHere = (job && job->state == TasTraining::JobState::Running) || (previewProgress_ && p == &*previewProgress_);
+        if (runningHere && y + ui.s(30) <= in.bottom()) {
+            const int now = p->threads > 0 ? p->threads : n;
+            const int want = job && job->threadsWanted > 0 ? job->threadsWanted : now;  // (asked and not taken yet: « 2 → 3 »)
+            const int hi = TasTraining::maxThreads();
+            const std::string label = "Essayeurs";
+            const std::string value = want != now ? std::to_string(now) + " → " + std::to_string(want) : std::to_string(now);
+            const std::string cores = "sur " + std::to_string(TasTraining::cores()) + " cœurs (1 pour le jeu)";
+            const float h = ui.s(26), sb = ui.s(30);
+            const float lw = ui.text().measure(label, FontFace::Body, ui.s(12.5f)).x + ui.s(8);
+            const float vw = std::min(ui.text().measure("16 → 16", FontFace::Bold, ui.s(13)).x + ui.s(12), std::max(ui.s(24), in.w - lw - 2.0f * sb));
+            float x = in.x;
+            layout_.essayeurs = {in.x, y, in.w, h};
+            text(label, {x, y, lw, h}, 12.5f, th.textDim);
+            x += lw;
+            if (button("side_threads_minus", {x, y, sb, h}, "−", want > 1)) setEssayeurs(want - 1);
+            x += sb;
+            text(value, {x, y, vw, h}, 13, want != now ? th.accent : th.text, FontFace::Bold, Align::Center);
+            x += vw;
+            if (button("side_threads_plus", {x, y, sb, h}, "+", want < hi)) setEssayeurs(want + 1);
+            x += sb + ui.s(8);
+            text(cores, {x, y, in.right() - x, h}, 12, th.textDim);
+            y += h + ui.s(6);
+        }
         const int maxRows = std::max(1, static_cast<int>((in.h * 0.34f) / (ui.s(36))));
         for (int i = 0; i < n && i < maxRows; ++i) {
             const TasWorker& w = p->workers[static_cast<size_t>(i)];

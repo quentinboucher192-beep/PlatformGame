@@ -77,6 +77,11 @@
    "caster",
    "miniboss"
   ],
+  "fuseTrigger": [
+   "spawn",
+   "sight",
+   "hit"
+  ],
   "look": [
    "plasma",
    "star",
@@ -92,7 +97,18 @@
    "guard",
    "fly",
    "hop",
-   "stationary"
+   "stationary",
+   "bounce"
+  ],
+  "packEffect": [
+   "flee",
+   "enrage",
+   "stun"
+  ],
+  "pickup": [
+   "shard",
+   "health_orb",
+   "energy_orb"
   ],
   "reaction": [
    "none",
@@ -191,6 +207,11 @@
    "robot": "Robot",
    "turret": "Tourelle"
   },
+  "fuseTrigger": {
+   "hit": "Quand il est touché",
+   "sight": "Quand il voit Nova",
+   "spawn": "Dès son apparition"
+  },
   "look": {
    "ash": "Cendre (CloudShot)",
    "bone": "Os (Cage)",
@@ -201,12 +222,23 @@
    "tide": "Eau sombre (Flood)"
   },
   "movement": {
+   "bounce": "Rebond",
    "fly": "Vol",
    "guard": "Surveillance",
    "hop": "Sauts",
    "idle": "Immobile (garde)",
    "patrol": "Patrouille",
    "stationary": "Fixe (tourelle)"
+  },
+  "packEffect": {
+   "enrage": "Enragent",
+   "flee": "Fuient",
+   "stun": "Étourdis"
+  },
+  "pickup": {
+   "energy_orb": "Orbe d'énergie",
+   "health_orb": "Orbe de vie",
+   "shard": "Éclat"
   },
   "reaction": {
    "chase": "Poursuite",
@@ -229,6 +261,24 @@
   "spriteBytes": 4194304
  },
  "objects": {
+  "armorPlates": {
+   "plateHp": {
+    "default": "2",
+    "max": 1000.0,
+    "min": 0.1,
+    "type": "number"
+   },
+   "plates": {
+    "default": "3",
+    "max": 12.0,
+    "min": 1.0,
+    "type": "int"
+   },
+   "weakBack": {
+    "default": "false",
+    "type": "bool"
+   }
+  },
   "attack": {
    "accel": {
     "default": "0",
@@ -765,6 +815,36 @@
     "type": "string"
    }
   },
+  "bounce": {
+   "angle": {
+    "default": "45",
+    "max": 85.0,
+    "min": 5.0,
+    "type": "number"
+   },
+   "boost": {
+    "default": "360",
+    "max": 900.0,
+    "min": 100.0,
+    "type": "number"
+   },
+   "bouncyTop": {
+    "default": "false",
+    "type": "bool"
+   },
+   "gain": {
+    "default": "0",
+    "max": 200.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "maxSpeed": {
+    "default": "0",
+    "max": 1000.0,
+    "min": 0.0,
+    "type": "number"
+   }
+  },
   "deathSpawn": {
    "count": {
     "default": "2",
@@ -795,6 +875,23 @@
     "type": "bool"
    }
   },
+  "disguise": {
+   "anim": {
+    "default": "reveal",
+    "type": "clip"
+   },
+   "as": {
+    "default": "shard",
+    "of": "pickup",
+    "type": "enum"
+   },
+   "revealRange": {
+    "default": "40",
+    "max": 400.0,
+    "min": 4.0,
+    "type": "number"
+   }
+  },
   "drop": {
    "chance": {
     "default": "0.5",
@@ -809,12 +906,50 @@
     "type": "enum"
    }
   },
+  "egg": {
+   "anim": {
+    "default": "egg",
+    "type": "clip"
+   },
+   "hatchSeconds": {
+    "default": "6",
+    "max": 60.0,
+    "min": 1.0,
+    "type": "number"
+   },
+   "hp": {
+    "default": "3",
+    "max": 10000.0,
+    "min": 1.0,
+    "type": "number"
+   },
+   "rage": {
+    "default": "{}",
+    "of": "rage",
+    "type": "object"
+   },
+   "rageId": {
+    "default": "\"\"",
+    "empty": true,
+    "type": "enemy"
+   },
+   "size": {
+    "default": "[10, 12]",
+    "max": 400.0,
+    "min": 2.0,
+    "type": "vec2"
+   }
+  },
   "enemy": {
    "animation": {
     "max": 160.0,
     "min": 1.0,
     "required": true,
     "type": "path"
+   },
+   "armorPlates": {
+    "of": "armorPlates",
+    "type": "object"
    },
    "attackRange": {
     "default": "28",
@@ -833,6 +968,10 @@
     "of": "boss",
     "type": "object"
    },
+   "bounce": {
+    "of": "bounce",
+    "type": "object"
+   },
    "chaseSpeedMultiplier": {
     "default": "1.6",
     "max": 5.0,
@@ -848,7 +987,7 @@
    "damageMultipliers": {
     "default": "{}",
     "max": 10.0,
-    "min": 0.0,
+    "min": -4.0,
     "of": "damageType",
     "type": "map"
    },
@@ -867,6 +1006,18 @@
     "max": 5000.0,
     "min": 0.0,
     "type": "number"
+   },
+   "disguise": {
+    "of": "disguise",
+    "type": "object"
+   },
+   "egg": {
+    "of": "egg",
+    "type": "object"
+   },
+   "enrage": {
+    "of": "enrage",
+    "type": "object"
    },
    "family": {
     "default": "ground",
@@ -895,6 +1046,14 @@
     "min": 12.0,
     "required": true,
     "type": "string"
+   },
+   "frontShield": {
+    "of": "frontShield",
+    "type": "object"
+   },
+   "fuse": {
+    "of": "fuse",
+    "type": "object"
    },
    "hopVelocity": {
     "default": "220",
@@ -925,6 +1084,10 @@
     "of": "light",
     "type": "object"
    },
+   "link": {
+    "of": "link",
+    "type": "object"
+   },
    "loseRange": {
     "default": "260",
     "max": 10000.0,
@@ -946,6 +1109,20 @@
     "default": "true",
     "type": "bool"
    },
+   "packId": {
+    "default": "\"\"",
+    "max": 40.0,
+    "min": 0.0,
+    "type": "string"
+   },
+   "packLeader": {
+    "of": "packLeader",
+    "type": "object"
+   },
+   "phase": {
+    "of": "phaseCycle",
+    "type": "object"
+   },
    "powers": {
     "default": "{}",
     "of": "powers",
@@ -956,6 +1133,10 @@
     "max": 5000.0,
     "min": 0.0,
     "type": "number"
+   },
+   "pullAura": {
+    "of": "pullAura",
+    "type": "object"
    },
    "reaction": {
     "default": "chase",
@@ -972,6 +1153,10 @@
     "max": 4.0,
     "min": 0.25,
     "type": "number"
+   },
+   "shadow": {
+    "of": "shadow",
+    "type": "object"
    },
    "size": {
     "default": "[14, 10]",
@@ -990,14 +1175,152 @@
     "min": 0.0,
     "type": "number"
    },
+   "stealPower": {
+    "of": "stealPower",
+    "type": "object"
+   },
    "tint": {
     "default": "#ffffff",
     "type": "color"
+   },
+   "totem": {
+    "of": "totem",
+    "type": "object"
    },
    "variantOf": {
     "default": "\"\"",
     "empty": true,
     "type": "enemy"
+   }
+  },
+  "enrage": {
+   "anim": {
+    "default": "rage",
+    "type": "clip"
+   },
+   "cooldownMultiplier": {
+    "default": "1",
+    "max": 4.0,
+    "min": 0.1,
+    "type": "number"
+   },
+   "damageMultiplier": {
+    "default": "1",
+    "max": 4.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "hpRatio": {
+    "default": "0.3",
+    "max": 0.99,
+    "min": 0.01,
+    "type": "number"
+   },
+   "light": {
+    "of": "light",
+    "type": "object"
+   },
+   "scaleMultiplier": {
+    "default": "1",
+    "max": 2.0,
+    "min": 0.5,
+    "type": "number"
+   },
+   "score": {
+    "default": "= rewards.score",
+    "max": 100000.0,
+    "min": 0.0,
+    "type": "int"
+   },
+   "speedMultiplier": {
+    "default": "1",
+    "max": 4.0,
+    "min": 0.2,
+    "type": "number"
+   },
+   "tint": {
+    "default": "#ff9080",
+    "type": "color"
+   }
+  },
+  "frontShield": {
+   "angle": {
+    "default": "120",
+    "max": 300.0,
+    "min": 10.0,
+    "type": "number"
+   },
+   "sound": {
+    "default": "sounds/shield_block.wav",
+    "empty": true,
+    "of": "sound",
+    "type": "ref"
+   },
+   "turnSpeed": {
+    "default": "2.5",
+    "max": 30.0,
+    "min": 0.1,
+    "type": "number"
+   }
+  },
+  "fuse": {
+   "beep": {
+    "default": "sounds/timer_tick.wav",
+    "empty": true,
+    "of": "sound",
+    "type": "ref"
+   },
+   "chain": {
+    "default": "false",
+    "type": "bool"
+   },
+   "damage": {
+    "default": "2",
+    "max": 50.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "defuseByKill": {
+    "default": "false",
+    "type": "bool"
+   },
+   "effect": {
+    "default": "explosion",
+    "of": "effect",
+    "type": "ref"
+   },
+   "knockback": {
+    "default": "280",
+    "max": 3000.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "radius": {
+    "default": "48",
+    "max": 400.0,
+    "min": 8.0,
+    "type": "number"
+   },
+   "resetOnHit": {
+    "default": "false",
+    "type": "bool"
+   },
+   "seconds": {
+    "default": "3",
+    "max": 60.0,
+    "min": 0.5,
+    "type": "number"
+   },
+   "sound": {
+    "default": "sounds/bomb_explode.wav",
+    "empty": true,
+    "of": "sound",
+    "type": "ref"
+   },
+   "trigger": {
+    "default": "sight",
+    "of": "fuseTrigger",
+    "type": "enum"
    }
   },
   "light": {
@@ -1009,6 +1332,49 @@
     "default": "30",
     "max": 1000.0,
     "min": 0.0,
+    "type": "number"
+   }
+  },
+  "link": {
+   "beamColor": {
+    "default": "#96e6ff",
+    "type": "color"
+   },
+   "beamDamage": {
+    "default": "0",
+    "max": 50.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "range": {
+    "default": "480",
+    "max": 4000.0,
+    "min": 32.0,
+    "type": "number"
+   },
+   "reviveSeconds": {
+    "default": "4",
+    "max": 60.0,
+    "min": 0.5,
+    "type": "number"
+   }
+  },
+  "packLeader": {
+   "effect": {
+    "default": "flee",
+    "of": "packEffect",
+    "type": "enum"
+   },
+   "packId": {
+    "max": 40.0,
+    "min": 1.0,
+    "required": true,
+    "type": "string"
+   },
+   "seconds": {
+    "default": "5",
+    "max": 60.0,
+    "min": 0.5,
     "type": "number"
    }
   },
@@ -1115,6 +1481,26 @@
     "type": "number"
    }
   },
+  "phaseCycle": {
+   "cycleSeconds": {
+    "default": "5",
+    "max": 60.0,
+    "min": 0.5,
+    "type": "number"
+   },
+   "phaseSeconds": {
+    "default": "1.5",
+    "max": 60.0,
+    "min": 0.1,
+    "type": "number"
+   },
+   "telegraph": {
+    "default": "0.5",
+    "max": 5.0,
+    "min": 0.0,
+    "type": "number"
+   }
+  },
   "powers": {
    "defend": {
     "of": "defend",
@@ -1127,6 +1513,82 @@
    "teleport": {
     "of": "teleport",
     "type": "object"
+   }
+  },
+  "pullAura": {
+   "coreDamage": {
+    "default": "1",
+    "max": 50.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "coreRadius": {
+    "default": "0",
+    "max": 400.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "radius": {
+    "default": "120",
+    "max": 1000.0,
+    "min": 8.0,
+    "type": "number"
+   },
+   "strength": {
+    "default": "50",
+    "max": 140.0,
+    "min": -140.0,
+    "type": "number"
+   }
+  },
+  "rage": {
+   "anim": {
+    "default": "rage",
+    "type": "clip"
+   },
+   "cooldownMultiplier": {
+    "default": "1",
+    "max": 4.0,
+    "min": 0.1,
+    "type": "number"
+   },
+   "damageMultiplier": {
+    "default": "1",
+    "max": 4.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "hp": {
+    "default": "0",
+    "max": 10000.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "light": {
+    "of": "light",
+    "type": "object"
+   },
+   "scaleMultiplier": {
+    "default": "1",
+    "max": 2.0,
+    "min": 0.5,
+    "type": "number"
+   },
+   "score": {
+    "default": "= rewards.score",
+    "max": 100000.0,
+    "min": 0.0,
+    "type": "int"
+   },
+   "speedMultiplier": {
+    "default": "1",
+    "max": 4.0,
+    "min": 0.2,
+    "type": "number"
+   },
+   "tint": {
+    "default": "#ffffff",
+    "type": "color"
    }
   },
   "reinforcements": {
@@ -1156,6 +1618,18 @@
     "type": "int"
    }
   },
+  "shadow": {
+   "delay": {
+    "default": "1.5",
+    "max": 10.0,
+    "min": 0.2,
+    "type": "number"
+   },
+   "destructible": {
+    "default": "true",
+    "type": "bool"
+   }
+  },
   "sounds": {
    "alert": {
     "default": "sounds/enemy_alert.wav",
@@ -1176,6 +1650,14 @@
     "type": "ref"
    }
   },
+  "stealPower": {
+   "seconds": {
+    "default": "6",
+    "max": 60.0,
+    "min": 0.5,
+    "type": "number"
+   }
+  },
   "teleport": {
    "cooldown": {
     "default": "4",
@@ -1190,6 +1672,28 @@
    "range": {
     "default": "110",
     "max": 2000.0,
+    "min": 0.0,
+    "type": "number"
+   }
+  },
+  "totem": {
+   "beamColor": {
+    "default": "#78ffaa",
+    "type": "color"
+   },
+   "id": {
+    "required": true,
+    "type": "enemy"
+   },
+   "offset": {
+    "default": "[-40, 0]",
+    "max": 1000.0,
+    "min": -1000.0,
+    "type": "vec2"
+   },
+   "stun": {
+    "default": "2",
+    "max": 30.0,
     "min": 0.0,
     "type": "number"
    }

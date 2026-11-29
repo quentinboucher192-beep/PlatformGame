@@ -556,7 +556,15 @@ Json TasProgress::toJson() const {
                                   {"finishMs", x.finishMs}, {"ways", x.ways}, {"obeying", x.obeying}});
                  return a;
              }()},
-            {"runsSequence", runsSequence}};
+            {"runsSequence", runsSequence},
+            {"candidate", {{"seq", candidate.seq}, {"sections", candidate.sections}, {"clockMs", candidate.clockMs}, {"estimateMs", candidate.estimateMs},
+                           {"leadMs", candidate.leadMs}, {"verified", candidate.verified}, {"source", candidate.source}, {"at", candidate.at},
+                           {"splits", candidate.splits}}},
+            {"sectionBests", [&] {
+                 Json a = Json::array();
+                 for (const TasSectionBest& b : sectionBests) a.push_back({{"ms", b.ms}, {"source", b.source}, {"round", b.round}});
+                 return a;
+             }()}};
 }
 
 std::optional<TasProgress> TasProgress::fromJson(const Json& j, std::string* error) {
@@ -745,6 +753,26 @@ std::optional<TasProgress> TasProgress::fromJson(const Json& j, std::string* err
             p.advice.push_back(std::move(a));
         }
     p.runsSequence = count("runsSequence");
+    if (const Json c = jfield(j, "candidate", Json::object()); c.is_object()) {
+        TasCandidate& k = p.candidate;
+        k.seq = std::max<int64_t>(0, jget<int64_t>(c, "seq", 0));
+        k.sections = std::clamp(jget<int>(c, "sections", 0), 0, 64);
+        k.clockMs = std::clamp<int64_t>(jget<int64_t>(c, "clockMs", 0), 0, 360000000);
+        k.estimateMs = std::clamp<int64_t>(jget<int64_t>(c, "estimateMs", 0), 0, 360000000);
+        k.leadMs = std::clamp<int64_t>(jget<int64_t>(c, "leadMs", 0), -360000000, 360000000);
+        k.verified = jget<bool>(c, "verified", false);
+        k.source = shortText(jstr(c, "source"), 24);
+        k.at = shortText(jstr(c, "at"), 32);
+        if (const Json sp = jfield(c, "splits", Json::array()); sp.is_array())
+            for (const Json& x : sp)
+                if (x.is_number() && k.splits.size() < 64) k.splits.push_back(std::clamp<int64_t>(x.get<int64_t>(), 0, 360000000));
+    }
+    if (const Json sb = jfield(j, "sectionBests", Json::array()); sb.is_array())
+        for (const Json& x : sb) {
+            if (!x.is_object() || p.sectionBests.size() >= 64) break;
+            p.sectionBests.push_back({std::clamp<int64_t>(jget<int64_t>(x, "ms", 0), 0, 360000000), shortText(jstr(x, "source"), 24),
+                                      std::clamp(jget<int>(x, "round", 0), 0, 1000000)});
+        }
     p.message = jstr(j, "message");
     if (p.message.size() > 400) {
         size_t n = 400;  // never in the middle of a UTF-8 character
@@ -764,7 +792,17 @@ std::string tasStrategyLabel(const std::string& id) {
     if (id == "phase") return "réalignement de phase";
     if (id == "trajectory") return "trajectoires";
     if (id == "advice") return "conseils";
+    if (id == "branch") return "branche";
+    if (id == "best") return "meilleure course";
+    if (id == "guide") return "guide";
+    if (id == "splice") return "assemblage";
+    if (id == "polish") return "affinage";
     return id;
+}
+
+fs::path tasCandidateFileFor(const fs::path& progressFile) {
+    fs::path p = progressFile;
+    return p.replace_extension(".candidate.cprz");
 }
 
 std::string tasFoundByText(const std::vector<TasStrategy>& s) {
@@ -901,6 +939,9 @@ std::string tasThoughtText(const TasThought& t) {
             std::snprintf(b, sizeof b, "Front : %s, %d essayeurs (passe %d) ; amélioration adoptée −%.3f s, on poursuit jusqu'à l'arrivée.", sec, cores, pass, num(t, 4));
         else
             std::snprintf(b, sizeof b, "Front : %s, %d essayeurs (passe %d), depuis la meilleure course.", sec, cores, pass);
+    } else if (c == "threads") {
+        // 2.109: the essayeurs changed live.
+        std::snprintf(b, sizeof b, "Essayeurs : %d → %d, dès ce tour (rien de ce qui a été trouvé n'est perdu).", static_cast<int>(num(t, 0)), static_cast<int>(num(t, 1)));
     } else if (c == "absorbed") {
         std::snprintf(b, sizeof b,
                       "Section %d : une arrivée %.3f s plus tôt ne gagne rien à l'arrivée (absorbée plus loin : plateforme, cycle ou attente) ; ce n'est pas une amélioration.",

@@ -433,3 +433,12 @@ fuse
 mine
 shard
 sticky
+candidate
+egg.rageId
+enrage
+explosion
+rage
+totem
+as
+phase.phaseSeconds
+= rewards.score
