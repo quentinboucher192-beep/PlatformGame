@@ -505,6 +505,28 @@ TEST_CASE("Enemy shots: a braking shot stops, hangs in the air, then bursts into
     CHECK(fragments == 4);
 }
 
+// ===================================================================== 8. traînée dangereuse
+
+TEST_CASE("Enemy shots: a trail leaves patches along the path that last their time and hurt Nova inside") {
+    ShotRoom r;
+    r.placePlayer(150.0f);
+    Enemy* e = r.spawn(Json{{"type", "projectile"}}, {1300.0f, kFloor});
+    // Low over the floor, through where Nova will walk.
+    r.launch(e, Json{{"type", "projectile"}, {"trail", "ice"}, {"trailDuration", 3}, {"trailSpacing", 20}, {"trailDamage", 1}},
+             {300.0f, 792.0f}, {200.0f, 0.0f}, 1.0f);
+    for (int i = 0; i < 120; ++i) r.step();
+    const auto& trails = r.w->hazards().trails();
+    CHECK(trails.size() >= 9);  // 200 px of flight, a patch every 20 px
+    for (size_t i = 1; i < trails.size(); ++i) CHECK(std::abs(trails[i].at.x - trails[i - 1].at.x - 20.0f) < 2.5f);
+    // Nova walks into them: slowed (ice) and hurt.
+    const int hp = r.p().health;
+    CHECK(r.until([&] { return r.p().health < hp; }, 2.0f, [] { return runTo(1.0f); }));
+    CHECK(r.p().slowed());
+    // They last their time, then go.
+    for (int i = 0; i < 120 * 3; ++i) r.step();
+    CHECK(r.w->hazards().trails().empty());
+}
+
 TEST_CASE("Enemy shots: a fuse plays the same twice") {
     CHECK(runDigest(grenade(), 300.0f, 560.0f, 400) == runDigest(grenade(), 300.0f, 560.0f, 400));
 }

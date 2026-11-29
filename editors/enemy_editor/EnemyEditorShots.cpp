@@ -91,6 +91,21 @@ bool editShotRules(UIContext& ui, FieldRow& row, float x, float& y, float w, Att
     // Accélération: from a slow start up to its top speed, or slowed down until it hangs in the air.
     num("sh_accel", "Accélération (px/s², < 0 : freine)", s.accel, 20, -3000, 3000, "%.0f");
     if (s.accel > 0.0f) num("sh_vmax", "Vitesse max (0 = 3 × la sienne)", s.maxSpeed, 10, 0, 3000, "%.0f");
+    // Traînée dangereuse: patches of fire, ice or poison along its path.
+    {
+        static const std::vector<std::string> kinds = {"Aucune", "Feu", "Glace (ralentit)", "Poison (sauts alourdis)"};
+        int k = static_cast<int>(s.trail);
+        if (ui.cycle("sh_trail", {x, y, w, ui.s(46)}, "Traînée", k, kinds)) {
+            s.trail = static_cast<ShotTrail>(k);
+            c = true;
+        }
+        y += ui.s(54);
+    }
+    if (s.trail != ShotTrail::None) {
+        num("sh_tdur", "Durée d'une flaque (s, 0 = 2)", s.trailDuration, 0.1f, 0, 10, "%.1f");
+        num("sh_tgap", "Espacement (px, 0 = 18)", s.trailSpacing, 2, 0, 200, "%.0f");
+        num("sh_tdmg", "Dégâts par 0,5 s (0 = effet seul)", s.trailDamage, 0.5f, 0, 50, "%.1f");
+    }
     return c;
 }
 

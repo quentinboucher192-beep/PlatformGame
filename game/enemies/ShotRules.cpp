@@ -16,7 +16,7 @@ ShotTrail shotTrailFromId(const std::string& id) {
     return ShotTrail::None;
 }
 
-bool ShotRules::any() const { return fuse > 0.0f || bounceOnPlayerAttack || split > 0 || boomerang || mine || wave > 0.0f || accel != 0.0f; }
+bool ShotRules::any() const { return fuse > 0.0f || bounceOnPlayerAttack || split > 0 || boomerang || mine || wave > 0.0f || accel != 0.0f || trail != ShotTrail::None; }
 
 void ShotRules::write(Json& j) const {
     // Only what is set: the attacks of before keep their JSON (and the fingerprints of the levels).
@@ -37,6 +37,10 @@ void ShotRules::write(Json& j) const {
     if (waveFrequency > 0.0f) j["waveFrequency"] = waveFrequency;
     if (accel != 0.0f) j["accel"] = accel;
     if (maxSpeed > 0.0f) j["maxSpeed"] = maxSpeed;
+    if (trail != ShotTrail::None) j["trail"] = shotTrailId(trail);
+    if (trailDuration > 0.0f) j["trailDuration"] = trailDuration;
+    if (trailSpacing > 0.0f) j["trailSpacing"] = trailSpacing;
+    if (trailDamage != 1.0f) j["trailDamage"] = trailDamage;
 }
 
 void ShotRules::read(const Json& j) {
@@ -57,6 +61,10 @@ void ShotRules::read(const Json& j) {
     waveFrequency = std::clamp(jget<float>(j, "waveFrequency", 0.0f), 0.0f, 10.0f);
     accel = std::clamp(jget<float>(j, "accel", 0.0f), -3000.0f, 3000.0f);
     maxSpeed = std::clamp(jget<float>(j, "maxSpeed", 0.0f), 0.0f, 3000.0f);
+    trail = shotTrailFromId(jstr(j, "trail", ""));
+    trailDuration = std::clamp(jget<float>(j, "trailDuration", 0.0f), 0.0f, 10.0f);
+    trailSpacing = std::clamp(jget<float>(j, "trailSpacing", 0.0f), 0.0f, 200.0f);
+    trailDamage = std::clamp(jget<float>(j, "trailDamage", 1.0f), 0.0f, 50.0f);
 }
 
 }  // namespace cosmic

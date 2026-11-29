@@ -166,7 +166,27 @@ void EnemyShots::step(GameWorld& w, Projectile& p, float dt) {
         if (p.gravity <= 0.0f) p.gravity = s.fall;
     }
     fly(w, p, dt);
-    if (p.alive) touch(w, p);
+    if (!p.alive) return;
+    if (r.trail != ShotTrail::None) leaveTrail(w, p);
+    touch(w, p);
+}
+
+void EnemyShots::leaveTrail(GameWorld& w, Projectile& p) {
+    const ShotRules& r = *p.rules;
+    ShotState& s = p.st;
+    s.gap += distance(p.prevPos, p.pos);
+    const float spacing = r.trailSpacing > 0.0f ? std::max(4.0f, r.trailSpacing) : 18.0f;
+    if (s.gap < spacing) return;
+    s.gap = 0.0f;
+    BossHazards::Trail t;
+    t.at = p.pos;
+    t.radius = std::max(7.0f, p.radius * 1.8f);
+    t.time = r.trailDuration > 0.0f ? r.trailDuration : 2.0f;
+    t.damage = r.trailDamage;
+    t.kind = static_cast<uint8_t>(r.trail);
+    w.hazards().addTrail(t);
+    const char* fx = r.trail == ShotTrail::Ice ? "frost_mist" : (r.trail == ShotTrail::Poison ? "toxic_mist" : "fire_smoke");
+    w.particles().emit(fx, p.pos, 0.35f);
 }
 
 bool EnemyShots::mineStep(GameWorld& w, Projectile& p, float dt) {

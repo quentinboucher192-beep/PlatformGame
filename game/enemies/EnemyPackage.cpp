@@ -155,6 +155,10 @@ const std::vector<F>& attackFields() {
         {"waveFrequency", T::Number, 0, 10, "", false, false, "0"},
         {"accel", T::Number, -3000, 3000, "", false, false, "0"},
         {"maxSpeed", T::Number, 0, 3000, "", false, false, "0"},
+        {"trail", T::Enum, 0, 0, "trail", false, true, "\"\""},
+        {"trailDuration", T::Number, 0, 10, "", false, false, "0"},
+        {"trailSpacing", T::Number, 0, 200, "", false, false, "0"},
+        {"trailDamage", T::Number, 0, 50, "", false, false, "1"},
     };
     return f;
 }
@@ -245,6 +249,7 @@ const std::map<std::string, std::vector<EnumValue>>& enums() {
         m["look"] = {{"plasma", "Plasma stellaire (Flood)"}, {"star", "Lumière d'étoile (Cage)"}, {"tide", "Eau sombre (Flood)"},
                      {"tentacle", "Tentacules (Cage)"},      {"ink", "Encre (CloudShot, Perch)"},  {"ash", "Cendre (CloudShot)"},
                      {"bone", "Os (Cage)"}};
+        m["trail"] = {{"fire", "Feu"}, {"ice", "Glace (ralentit)"}, {"poison", "Poison (sauts alourdis)"}};
         return m;
     }();
     return e;

@@ -100,6 +100,11 @@
    "keepDistance",
    "flee",
    "guardZone"
+  ],
+  "trail": [
+   "fire",
+   "ice",
+   "poison"
   ]
  },
  "format": "cosmic.enemy_rules",
@@ -209,6 +214,11 @@
    "guardZone": "Protège sa zone",
    "keepDistance": "Garde ses distances (tir)",
    "none": "Aucune"
+  },
+  "trail": {
+   "fire": "Feu",
+   "ice": "Glace (ralentit)",
+   "poison": "Poison (sauts alourdis)"
   }
  },
  "limits": {
@@ -605,6 +615,30 @@
     "empty": true,
     "of": "sound",
     "type": "ref"
+   },
+   "trail": {
+    "default": "\"\"",
+    "empty": true,
+    "of": "trail",
+    "type": "enum"
+   },
+   "trailDamage": {
+    "default": "1",
+    "max": 50.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "trailDuration": {
+    "default": "0",
+    "max": 10.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "trailSpacing": {
+    "default": "0",
+    "max": 200.0,
+    "min": 0.0,
+    "type": "number"
    },
    "triggerRadius": {
     "default": "32",

@@ -73,6 +73,8 @@ private:
     static bool comeBack(GameWorld& w, Projectile& p, float dt);
     /// A mine lying on the ground: it arms, Nova near sets it off, it blows; true: it is gone.
     static bool mineStep(GameWorld& w, Projectile& p, float dt);
+    /// `trail`: a patch of fire, ice or poison every `trailSpacing` pixels of its flight (BossHazards::Trail).
+    static void leaveTrail(GameWorld& w, Projectile& p);
 };
 
 }  // namespace cosmic

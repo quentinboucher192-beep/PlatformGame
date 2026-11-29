@@ -250,6 +250,8 @@ void BossHazards::clear(GameWorld& w) {
     missiles_.clear();
     belts_.clear();
     steams_.clear();
+    trails_.clear();
+    trailTick_ = 0.0f;
 }
 
 bool BossHazards::hasIce(uint32_t owner) const {
@@ -299,6 +301,7 @@ void BossHazards::fixedUpdate(GameWorld& w, float dt) {
         exposedAt[w.currentPlayer()] = p.alive() && !p.respawning() && w.state() == WorldState::Playing;
     });
     auto exposed = [&]() { return exposedAt[w.currentPlayer()]; };
+    if (!trails_.empty()) stepTrails(w, dt);  // the enemy shots' trails (EnemyProjectiles.cpp)
 
     // Pulls: Nova drifts toward the centre (outside her own movement, so her controls stay
     // whole: running the other way always wins).
@@ -767,6 +770,7 @@ void BossHazards::render(RenderContext& ctx) const {
         ShapeListener* l;
         ~Heard() { r.setListener(l); }
     } heard{ctx.r, threats};
+    if (!trails_.empty()) renderTrails(ctx);  // the enemy shots' trails (EnemyProjectiles.cpp)
 
     // Frozen ground: a pale veil on every frozen surface.
     AnimationSetPtr fx = sheetOf("frost_floor");
