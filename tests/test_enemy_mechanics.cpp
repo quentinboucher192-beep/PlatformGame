@@ -601,7 +601,7 @@ namespace {
 
 // Their order of publication: the totem before its chaman.
 const char* kDemos[] = {"bombillon", "rebondeur", "jumeau_spectral", "templier", "coffre_affame", "totem_chaman",
-                        "chaman_cendre", "ombre_de_nova", "voleur_eclat"};
+                        "chaman_cendre", "ombre_de_nova", "voleur_eclat", "lance_fusees"};
 
 std::optional<EnemyFiles> demo(const std::string& id) {
     std::string err;

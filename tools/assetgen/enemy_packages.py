@@ -714,10 +714,175 @@ def phenix_definition():
     }
 
 
+# =========================================================================================== the Lance-fusées
+LW, LH = 36, 30
+L_PIVOT = [18, 28]
+L_HULL = mat("lf_hull", ["#8a93a8", "#5c6680", "#3c4560", "#262c40"], th=[0.78, 0.52, 0.28])
+L_PLATE = mat("lf_plate", ["#c4503a", "#8c2f2a", "#5c1d2c"], th=[0.7, 0.4])
+L_TUBE = mat("lf_tube", ["#aab2c4", "#6b7490", "#3a4260", "#232838"], th=[0.8, 0.5, 0.26])
+HEAT_RIM = [C("#ff4e14"), C("#ff701c"), C("#ffc437"), C("#ffeb96")]
+LAMP_ON = [C("#ff9a8a"), C("#ff4e14")]
+LAMP_OFF = C("#7a3a3a")
+LGREEN = [C("#b6ff7a"), C("#3ec85a")]
+TUBE_C = (16.0, 16.0)  # the turn of the tube
+
+
+def launcher(tilt=0.0, recoil=0.0, glow_t=0.0, lamps=(1, 0), warn=0, flash_t=0):
+    """Squat armoured block on a base; a launch tube turning on its mount (`tilt` radians, muzzle to the right),
+    `recoil` pixels back, `glow_t` 0..1 the muzzle glowing, `lamps` its two lights, `warn` the top light."""
+    cv = TCanvas(LW, LH)
+    cv.part()
+    cv.tpoly([(5, 27.5), (31, 27.5), (29, 22.5), (7, 22.5)], L_HULL, shade="bevel", base=0.5)  # base
+    cv.part()
+    cv.tpoly([(8, 23), (28, 23), (27, 12.5), (22, 10.5), (13, 10.5), (9, 12.5)], L_HULL, shade="bevel", base=0.6)  # block
+    cv.part(line=False)
+    cv.tpoly([(10, 22), (18, 22), (18, 17), (10.5, 17)], L_PLATE, shade="bevel", base=0.55, decal=True)
+    cv.tpoly([(20, 22), (26.5, 22), (26.5, 17), (20, 17)], L_PLATE, shade="bevel", base=0.45, decal=True)
+    ca, sa = math.cos(tilt), math.sin(tilt)
+    cx, cy = TUBE_C
+
+    def at(d, o=0.0):
+        d -= recoil
+        return (cx + d * ca - o * sa, cy + d * sa + o * ca)
+
+    cv.part()
+    cv.tcapsule(at(-3), at(14), 3.4, 3.4, L_TUBE)
+    cv.part(line=False)
+    for d in (2.0, 9.0):
+        cv.tcapsule(at(d, -3.4), at(d, 3.4), 0.8, 0.8, L_HULL, decal=True)
+    img = cv.render()
+    for i, on in enumerate(lamps):
+        x, y = (11 + 2 * i, 20) if i == 0 else (24, 20)
+        img[y, x] = LAMP_ON[0] if on else LAMP_OFF
+        img[y, x + 1] = LAMP_ON[1] if on else LAMP_OFF
+    img[12, 21:23] = LGREEN[0 if lamps[0] else 1]
+    if warn:
+        for x in (11, 12, 13):
+            img[9, x] = WHITE if warn == 2 else GOLD
+        img[8, 12] = EMBER
+    if glow_t > 0:
+        for k in range(3):
+            px, py = (int(round(v)) for v in at(13.0 - k * 1.6))
+            for dy in (-3, -2, -1, 0, 1, 2, 3):
+                y2 = py + dy
+                if 0 <= y2 < LH and 0 <= px < LW and img[y2, px, 3] > 0 and tuple(img[y2, px, :3]) != tuple(INK[:3]):
+                    img[y2, px] = HEAT_RIM[min(3, int(glow_t * 3 + 0.5) + (1 if k == 0 else 0))]
+    if flash_t:
+        mx, my = at(15.0)
+        fl = TCanvas(LW, LH)
+        fl.part()
+        for a, ln, w in [(0.0, 8.0, 2.0), (0.6, 5.0, 1.4), (-0.6, 5.0, 1.4)]:
+            ln += 2 * flash_t
+            tip = (mx + ln * math.cos(tilt + a), my + ln * math.sin(tilt + a))
+            lick(fl, (mx - 1, my), tip, w, L_HOT, bend=0.4 * a)
+        fi = fl.render(outline=False)
+        sel = (fi[:, :, 3] > 0) & (img[:, :, 3] == 0)
+        img[sel] = fi[sel]
+    return np.ascontiguousarray(img)
+
+
+L_HOT = mat("lf_hot", ["#fff5e6", "#ffeb96", "#ffc437", "#ff701c"], th=[0.84, 0.6, 0.36], emissive=True, outline=None)
+
+
+def debris(img, t, seed):
+    """Death: the block breaks into 3 x 3 chunks that fly apart and fall; they burn out at the end."""
+    rng = np.random.default_rng(seed)
+    h, w = img.shape[:2]
+    out = np.zeros_like(img)
+    cell = 3
+    for cy in range(0, h, cell):
+        for cx in range(0, w, cell):
+            blk = img[cy:cy + cell, cx:cx + cell]
+            if blk[:, :, 3].sum() == 0:
+                continue
+            vx = (cx + 1.5 - TUBE_C[0]) * 0.9 + (rng.random() - 0.5) * 6
+            vy = -(rng.random() * 9 + 2)
+            gone = rng.random() < 0.5
+            if t > 0.7 and gone:
+                continue
+            ty, tx = cy + int(round(vy * t + 26 * t * t)), cx + int(round(vx * t))
+            for yy in range(blk.shape[0]):
+                for xx in range(blk.shape[1]):
+                    y2, x2 = ty + yy, tx + xx
+                    if blk[yy, xx, 3] and 0 <= y2 < h and 0 <= x2 < w:
+                        out[y2, x2] = blk[yy, xx]
+    embers(out, TUBE_C[0], 14, 10, int(8 * t) + 2, seed=seed + int(t * 10))
+    return out
+
+
+def launcher_clips():
+    idle = [launcher(tilt=t, lamps=l) for t, l in [(-0.10, (1, 0)), (-0.04, (1, 0)), (0.02, (0, 1)), (0.08, (0, 1)),
+                                                 (0.02, (1, 1)), (-0.06, (0, 0))]]
+    tele = [launcher(tilt=-0.05, recoil=0.6 * i, glow_t=0.3 + 0.2 * i, warn=1 + (i % 2), lamps=(i % 2, 1)) for i in range(4)]
+    tele[3] = launcher(tilt=-0.05, recoil=2.5, glow_t=1.0, warn=2, lamps=(1, 1))
+    attack = [launcher(tilt=-0.05, recoil=-1.0, glow_t=1.0, flash_t=1, lamps=(1, 1)),
+              launcher(tilt=-0.05, recoil=3.0, glow_t=0.9, flash_t=2, lamps=(1, 1)),
+              launcher(tilt=-0.03, recoil=2.0, glow_t=0.6, lamps=(0, 1)),
+              launcher(tilt=0.0, recoil=0.8, glow_t=0.3, lamps=(1, 0))]
+    hurt = [flash(launcher(tilt=0.05, recoil=1.5, lamps=(1, 1)), 0.85), launcher(tilt=0.03, recoil=0.7, glow_t=0.3, lamps=(0, 1))]
+    d0 = flash(launcher(tilt=0.1, recoil=2.0, lamps=(1, 1)), 0.9)
+    d1 = glow(launcher(tilt=0.22, recoil=1.0, lamps=(0, 0)), 0.4)
+    death = [d0, d1] + [debris(d1, t, seed=91) for t in (0.25, 0.5, 0.8)] + [np.zeros_like(d1)]
+    return dict(idle=idle, telegraph=tele, attack=attack, hurt=hurt, death=death)
+
+
+def launcher_sheet():
+    c = launcher_clips()
+    s = Sheet("sprite.png", LW, LH, L_PIVOT)
+    s.add("idle", c["idle"], fps=6, loop=True)
+    s.add("telegraph", c["telegraph"], durations=[0.16, 0.16, 0.16, 0.16], loop=False)
+    s.add("attack", c["attack"], durations=[0.06, 0.08, 0.12, 0.14], loop=False)
+    s.add("hurt", c["hurt"], durations=[0.08, 0.12], loop=False)
+    s.add("death", c["death"], durations=[0.07, 0.1, 0.1, 0.11, 0.12, 0.2], loop=False)
+    return s
+
+
+def lanceur_definition():
+    def rocket(ident, name, cooldown, telegraph, speed, **extra):
+        a = {"id": ident, "name": name, "type": "projectile", "damage": 1, "range": 320, "telegraph": telegraph,
+             "active": 0.2, "recover": 0.5, "cooldown": cooldown, "telegraphAnim": "telegraph", "attackAnim": "attack",
+             "projectile": "comet", "projectileSpeed": speed, "count": 1, "origin": [14, -12]}
+        a.update(extra)
+        a.update({"trail": "fire", "hitEffect": "explosion", "knockback": 120, "sound": "sounds/fireball.wav",
+                  "telegraphSound": "sounds/enemy_telegraph.wav"})
+        return a
+
+    return {
+        "format": "cosmic.enemy",
+        "id": "lance_fusees",
+        "name": "Lance-fusées",
+        "description": "Une tourelle blindée posée au sol, à l'affût de Nova. Elle tire deux sortes de fusées : une "
+                       "fusée chercheuse, qui se détourne lentement pour la suivre, et une fusée droite, plus rapide, "
+                       "visée au départ. Chaque tir est annoncé par une lueur au bout du tube : c'est le moment de bouger.",
+        "family": "turret",
+        "animation": "animation.json",
+        "size": [26, 22],
+        "scale": 1,
+        "hp": 6,
+        "contactDamage": 1,
+        "speed": 0,
+        "knockbackResist": 1,
+        "detectionRange": 320,
+        "attackRange": 320,
+        "loseRange": 420,
+        "needsLineOfSight": True,
+        "movement": "stationary",
+        "reaction": "guardZone",
+        "attacks": [
+            rocket("fusee_chercheuse", "Fusée chercheuse", 3.0, 0.7, 120, homing=3, homingTime=2.5, trailDuration=0.8),
+            rocket("fusee_droite", "Fusée droite", 2.2, 0.6, 170, accel=60, maxSpeed=260, lead=0.5, trailDuration=0.6),
+        ],
+        "rewards": {"score": 90, "drops": [{"type": "energy_orb", "chance": 0.3}]},
+        "light": {"color": "#ff8b32", "radius": 20},
+        "sounds": {"hurt": "sounds/enemy_hurt.wav", "death": "sounds/explosion.wav", "alert": "sounds/enemy_alert.wav"},
+    }
+
+
 def build():
     """id -> (enemy.json text, animation.json text, PNG bytes, PIL image)."""
     out = {}
-    items = [("mini_rapace", rapace_definition(), raptor_sheet()), ("mini_phenix", phenix_definition(), phenix_sheet())]
+    items = [("mini_rapace", rapace_definition(), raptor_sheet()), ("mini_phenix", phenix_definition(), phenix_sheet()),
+             ("lance_fusees", lanceur_definition(), launcher_sheet())]
     items += [(ident, d, s) for ident, (d, s) in pkg_demo.demo_packages().items()]  # 2.109: the mechanics' demos
     for ident, definition, sheet in items:
         enemy = json.dumps(definition, ensure_ascii=False, indent=2) + "\n"
