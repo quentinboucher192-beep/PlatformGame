@@ -139,6 +139,9 @@ const std::vector<F>& attackFields() {
         {"curse", T::Number, 0, 1, "", false, false, "0"},
         // Projectiles à comportement (ShotRules, docs/ENEMY_FORMAT.md § 3.2): the shots of the projectile types.
         {"fuse", T::Number, 0, 10, "", false, false, "0"},
+        {"bounceSpeed", T::Number, 0.1, 1.5, "", false, false, "1"},
+        {"bounceDamping", T::Number, 0, 1, "", false, false, "0"},
+        {"bounceOnPlayerAttack", T::Bool, 0, 0, "", false, false, "false"},
     };
     return f;
 }

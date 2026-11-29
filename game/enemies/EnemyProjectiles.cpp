@@ -20,6 +20,7 @@ namespace {
 
 constexpr float kFuseBlast = 40.0f;   // the blast of a fuse without an explosionRadius
 constexpr float kKnockSpeed = 250.0f; // a fuse knocked away by Nova's blow
+constexpr float kHop = 40.0f;         // a rebound off a floor slower than this (px/s): it hops no more
 
 /// Seconds between two beeps of a fuse with `left` seconds to go: faster and faster.
 float beepEvery(float left) { return std::clamp(left * 0.2f, 0.08f, 0.5f); }
@@ -83,7 +84,7 @@ void drawNumber(Renderer& r, int n, Vec2 center, float cell, Color c) {
 void EnemyShots::arm(const AttackDef& a, Projectile& p, const Enemy& shooter, int index, int count) {
     (void)index;
     (void)count;
-    if (!a.shot.any()) return;
+    if (!a.shot.any() && a.bounces <= 0) return;  // `bounces`: the shots of a projectile type ricochet
     const ShotRules& r = a.shot;
     p.rules = std::make_shared<const ShotRules>(r);
     ShotState& s = p.st;
@@ -92,6 +93,7 @@ void EnemyShots::arm(const AttackDef& a, Projectile& p, const Enemy& shooter, in
     s.speed = p.vel.length();
     if (s.speed > 0.01f) s.dir = p.vel / s.speed;
     s.fall = p.gravity > 0.0f ? p.gravity : 600.0f;
+    p.bounces = a.bounces;
     if (r.fuse > 0.0f) {
         s.fuse = r.fuse;
         p.life = r.fuse + 1.0f;  // its fuse ends it, never its life
@@ -156,8 +158,9 @@ void EnemyShots::fly(GameWorld& w, Projectile& p, float dt) {
         p.vel = Vec2{dmath::cos(cur + turn), dmath::sin(cur + turn)} * speed;
     }
     const Vec2 np = p.pos + p.vel * dt;
-    const bool lands = r.fuse > 0.0f;  // it comes down onto the platforms' tops too
-    if (auto hit = sceneryHit(w, p.pos, np, lands)) {
+    // Falling (or lying down at last), it comes down onto the platforms' tops too: grenades hop along them.
+    const bool tops = r.fuse > 0.0f || p.gravity > 0.0f;
+    if (auto hit = sceneryHit(w, p.pos, np, tops)) {
         impact(w, p, Surface{hit->first, hit->second});
         return;
     }
@@ -167,11 +170,31 @@ void EnemyShots::fly(GameWorld& w, Projectile& p, float dt) {
 
 void EnemyShots::impact(GameWorld& w, Projectile& p, const Surface& h) {
     const ShotRules& r = *p.rules;
+    if (p.bounces > 0 && bounce(w, p, h)) return;
     if (r.fuse > 0.0f) {
         land(w, p, h);
         return;
     }
     finish(w, p, h.at, false);  // it bursts on the scenery, as every shot
+}
+
+bool EnemyShots::bounce(GameWorld& w, Projectile& p, const Surface& h) {
+    const ShotRules& r = *p.rules;
+    --p.bounces;
+    // The side it meets turns back, its speed × bounceSpeed (1: a perfect ricochet).
+    if (h.normal.x != 0.0f) p.vel.x = -p.vel.x * r.bounceSpeed;
+    if (h.normal.y != 0.0f) p.vel.y = -p.vel.y * r.bounceSpeed;
+    if (h.normal.y < -0.5f) {
+        // A floor or a platform's top: its rebound loses bounceDamping, it rolls on a little slower; too slow to
+        // hop again, it stops there.
+        p.vel.y *= 1.0f - r.bounceDamping;
+        p.vel.x *= 1.0f - r.bounceDamping * 0.5f;
+        if (p.gravity > 0.0f && -p.vel.y < kHop) return false;
+    }
+    p.pos = h.at + h.normal * 1.5f;
+    w.playSound("sounds/bounce.wav", p.pos, 0.35f, 1.3f);
+    w.particles().emit("hit_spark", h.at, 0.4f);
+    return true;
 }
 
 void EnemyShots::land(GameWorld& w, Projectile& p, const Surface& h) {
@@ -280,11 +303,42 @@ bool EnemyShots::meetPlayerShot(GameWorld& w, Projectile& shot) {
 
 bool EnemyShots::hitBy(GameWorld& w, Projectile& p, Vec2 from, bool blow) {
     const ShotRules& r = *p.rules;
+    if (blow && r.bounceOnPlayerAttack) {
+        parry(w, p, from);
+        return true;
+    }
     if (blow && r.fuse > 0.0f) {
         knock(w, p, from);
         return true;
     }
     return false;
+}
+
+void EnemyShots::parry(GameWorld& w, Projectile& p, Vec2 from) {
+    // Back at its shooter (gone: away from Nova), faster: one of her shots from now on, it hurts the enemies (as her
+    // shield sends a shot back: twice its damage). A parry: a flash, sparks, a ring of steel.
+    Vec2 dir;
+    if (Enemy* e = w.findEnemy(p.st.shooter); e && e->alive()) dir = e->center() - p.pos;
+    if (dir.lengthSq() < 1.0f) dir = p.pos - from;
+    dir = dir.lengthSq() > 1.0f ? dir.normalized() : Vec2{w.player().facing, 0.0f};
+    const float speed = std::max({p.vel.length(), p.st.speed, 180.0f}) * 1.35f;
+    p.vel = dir * speed;
+    p.gravity = 0.0f;
+    p.homing = 0.0f;
+    p.fromPlayer = true;
+    p.reflected = true;
+    p.type = DamageType::Wave;
+    p.damage *= 2.0f;
+    p.life = 2.5f;
+    p.pierce = 0;
+    p.hitTargets.clear();
+    p.rules.reset();
+    w.hitStop(0.06f);
+    w.flash(Color{255, 250, 225, 140}, 0.08f);
+    w.particles().emit("shield_hit", p.pos, 1.2f);
+    w.particles().emit("block_sparks", p.pos, 1.0f);
+    w.playSound("sounds/shield_block.wav", p.pos, 1.0f, 1.45f);
+    w.playSound("sounds/slash_hit.wav", p.pos, 0.8f, 1.2f);
 }
 
 void EnemyShots::knock(GameWorld& w, Projectile& p, Vec2 from) {

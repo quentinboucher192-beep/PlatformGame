@@ -10,6 +10,7 @@
 #include "game/content/ContentDatabase.h"
 #include "game/enemies/Enemy.h"
 #include "game/enemies/EnemyPackage.h"
+#include "game/enemies/EnemyProjectiles.h"
 #include "game/enemies/ShotRules.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
@@ -87,6 +88,25 @@ struct ShotRoom {
         Enemy* e = w->spawnEnemy(d, feet, faceLeft);
         step();
         return e;
+    }
+    /// A shot of `attack` fired by `by` from `pos` at `vel` (its rules as the attack gives them), placed directly: the
+    /// tests of a rule's motion, away from the aim of an attack.
+    void launch(Enemy* by, const Json& attack, Vec2 pos, Vec2 vel, float life = 4.0f) {
+        Json a = attack;
+        a["id"] = "launched";
+        const AttackDef def = AttackDef::fromJson(a);
+        Projectile q;
+        q.pos = q.prevPos = pos;
+        q.vel = vel;
+        q.gravity = def.gravity;
+        q.damage = def.damage;
+        q.clip = def.projectile;
+        q.radius = def.projectileRadius > 0.0f ? def.projectileRadius : 4.5f;
+        q.life = life;
+        q.knockback = def.knockback;
+        q.explosionRadius = def.explosionRadius;
+        EnemyShots::arm(def, q, *by, 0, 1);
+        w->spawnProjectile(q);
     }
     /// The enemy shots with rules (alive).
     std::vector<const Projectile*> shots() const {
@@ -219,6 +239,93 @@ TEST_CASE("Enemy shots: Nova's blow knocks a fuse away, it lies down again furth
     if (!r.shots().empty()) CHECK(distance(r.shots().front()->pos, lay) > 40.0f);
     CHECK(r.until([&] { return r.shots().empty(); }, 2.0f));
     CHECK(r.p().health == hp);  // knocked out of reach, its blast missed her
+}
+
+// ===================================================================== 2. rebond avancé
+
+TEST_CASE("Enemy shots: bounces ricochet off the walls, their speed × bounceSpeed each time, then they burst") {
+    ShotRoom r;
+    r.placePlayer(200.0f);
+    Enemy* e = r.spawn(Json{{"type", "projectile"}}, {700.0f, kFloor});
+    r.launch(e, Json{{"type", "projectile"}, {"bounces", 2}, {"bounceSpeed", 0.5}}, {900.0f, 680.0f}, {300.0f, 0.0f}, 40.0f);
+    r.step();
+    CHECK(r.shots().size() == 1);
+    std::vector<float> speeds;
+    float last = 300.0f;
+    CHECK(r.until(
+        [&] {
+            if (r.shots().empty()) return true;
+            const float vx = r.shots().front()->vel.x;
+            if ((vx > 0.0f) != (last > 0.0f)) speeds.push_back(vx);
+            last = vx;
+            return false;
+        },
+        30.0f));
+    CHECK(speeds.size() == 2);  // two ricochets, then it burst on the third wall
+    if (speeds.size() == 2) {
+        CHECK(std::abs(speeds[0] + 150.0f) < 1.0f);  // back to the left at half its speed
+        CHECK(std::abs(speeds[1] - 75.0f) < 1.0f);
+    }
+}
+
+TEST_CASE("Enemy shots: a grenade hops lower and lower along the floor (bounceDamping), then lies down") {
+    ShotRoom r;
+    r.placePlayer(200.0f);
+    Enemy* e = r.spawn(Json{{"type", "projectile"}}, {1300.0f, kFloor});
+    r.launch(e, Json{{"type", "arc"}, {"gravity", 600}, {"fuse", 4}, {"bounces", 6}, {"bounceDamping", 0.5}}, {600.0f, 700.0f},
+             {60.0f, 0.0f});
+    r.step();
+    std::vector<float> rebounds;
+    float lastVy = 0.0f;
+    CHECK(r.until(
+        [&] {
+            const auto s = r.shots();
+            if (s.empty()) return true;
+            if (lastVy > 0.0f && s.front()->vel.y < 0.0f) rebounds.push_back(-s.front()->vel.y);
+            lastVy = s.front()->vel.y;
+            return s.front()->st.resting;
+        },
+        4.0f));
+    CHECK(rebounds.size() >= 2);
+    for (size_t i = 1; i < rebounds.size(); ++i) CHECK(rebounds[i] < rebounds[i - 1] * 0.6f);
+    CHECK(!r.shots().empty() && r.shots().front()->st.resting);
+}
+
+TEST_CASE("Enemy shots: falling, a grenade lands on a platform's top") {
+    ShotRoom r({Rect{560.0f, 700.0f, 120.0f, 16.0f}});
+    r.placePlayer(200.0f);
+    Enemy* e = r.spawn(Json{{"type", "projectile"}}, {1300.0f, kFloor});
+    r.launch(e, Json{{"type", "arc"}, {"gravity", 600}, {"fuse", 3}}, {620.0f, 600.0f}, {0.0f, 0.0f});
+    CHECK(r.until([&] { return !r.shots().empty() && r.shots().front()->st.resting; }, 2.0f));
+    CHECK(!r.shots().empty() && std::abs(r.shots().front()->pos.y - 700.0f) < 8.0f);  // on the ledge, not the floor
+}
+
+TEST_CASE("Enemy shots: Nova's blow parries a shot that bounces on her attacks, back at its shooter") {
+    ShotRoom r;
+    r.placePlayer(300.0f);
+    Enemy* e = r.spawn(Json{{"type", "projectile"}, {"projectileSpeed", 140}, {"telegraph", 0.2}, {"bounceOnPlayerAttack", true}},
+                       {560.0f, kFloor});
+    const int hp = r.p().health;
+    const float enemyHp = e->hp();
+    e->forceAttack(*r.w, "shot");
+    bool struck = false, parried = false;
+    CHECK(r.until(
+        [&] {
+            for (const Projectile& q : r.w->projectiles()) parried = parried || (q.alive && q.fromPlayer && q.reflected);
+            return parried;
+        },
+        3.0f,
+        [&] {
+            const auto s = r.shots();
+            if (!struck && !s.empty() && std::abs(s.front()->pos.x - r.p().center().x) < 30.0f) {
+                struck = true;
+                return pressAttack();
+            }
+            return PlayerInput{};
+        }));
+    CHECK(parried);
+    CHECK(r.until([&] { return e->hp() < enemyHp; }, 3.0f));  // it hurt its shooter
+    CHECK(r.p().health == hp);
 }
 
 TEST_CASE("Enemy shots: a fuse plays the same twice") {

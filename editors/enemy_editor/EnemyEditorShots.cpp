@@ -21,6 +21,17 @@ bool editShotRules(UIContext& ui, FieldRow& row, float x, float& y, float w, Att
     auto num = [&](const char* id, const char* label, float& v, float step, float lo, float hi, const char* fmt) {
         c |= ui.numberField(id, row.field(label), v, step, lo, hi, fmt);
     };
+    auto whole = [&](const char* id, const char* label, int& v, int lo, int hi) {
+        float f = static_cast<float>(v);
+        if (ui.numberField(id, row.field(label), f, 1, static_cast<float>(lo), static_cast<float>(hi), "%.0f")) {
+            v = static_cast<int>(f);
+            c = true;
+        }
+    };
+    auto flag = [&](const char* id, const char* label, bool& v) {
+        c |= ui.toggle(id, {x, y, w, ui.s(44)}, label, v);
+        y += ui.s(52);
+    };
     ui.separator({x, y}, w);
     y += ui.s(12);
     const std::string title = "Projectiles à comportement";
@@ -29,6 +40,13 @@ bool editShotRules(UIContext& ui, FieldRow& row, float x, float& y, float w, Att
 
     // À retardement: it lands and stays, counts down, blows (the explosion radius above, 0 = 40).
     num("sh_fuse", "Compte à rebours (s, 0 = non)", s.fuse, 0.25f, 0, 10, "%.2f");
+    // Rebond avancé: off the walls, the floors and the platforms' tops; parried by Nova's blow.
+    whole("sh_bnc", "Rebonds (murs, sols)", a.bounces, 0, 6);
+    if (a.bounces > 0) {
+        num("sh_bspd", "Vitesse gardée par rebond", s.bounceSpeed, 0.05f, 0.1f, 1.5f, "%.2f");
+        num("sh_bdmp", "Amorti au sol (0 = aucun)", s.bounceDamping, 0.05f, 0, 1, "%.2f");
+    }
+    flag("sh_parry", "Renvoyé par un coup (parade)", s.bounceOnPlayerAttack);
     return c;
 }
 

@@ -238,7 +238,10 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 | `attackAnim` | clip | `attack` | un clip de l'animation | clip joué pendant l'attaque (doit exister) |
 | `beamTexture` | nom | `""` | `beam` ou `""` | `laser`, `prism` : texture du rayon (liste plus bas ; apparence seulement) |
 | `beamWidth` | nombre | `14` | 4 à 48 | épaisseur du rayon texturé (apparence seulement) |
-| `bounces` | entier | `0` | 0 à 6 | `prism`, `shell` : rebonds |
+| `bounceDamping` | nombre | `0` | 0 à 1 | part du rebond perdue sur un sol (§ 3.2) |
+| `bounceOnPlayerAttack` | booléen | `false` | | un coup de Nova le renvoie à son tireur (parade, § 3.2) |
+| `bounceSpeed` | nombre | `1` | 0,1 à 1,5 | vitesse gardée à chaque rebond (§ 3.2) |
+| `bounces` | entier | `0` | 0 à 6 | `prism`, `shell` : rebonds ; projectiles : ricochets (§ 3.2) |
 | `burstInterval` | nombre | `0.3` | 0,05 à 3 | secondes entre deux salves |
 | `bursts` | entier | `1` | 1 à 8 | salves pendant l'attaque |
 | `color` | couleur | `#ff4d6d` | `#rrggbb[aa]` | `laser`, `prism` : couleur du rayon |
@@ -297,7 +300,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 |---|---|
 | tous | `id`, `name`, `type`, `damage`, `range`, `minRange`, `telegraph`, `active`, `recover`, `cooldown`, `weight`, `telegraphAnim`, `attackAnim`, `knockback`, `sound`, `telegraphSound`, `origin`, `slow`, `slowDuration`, `lead`, `bursts`, `burstInterval`, `homing`, `homingTime` |
 | `contact`, `melee`, `slam` | les communs seulement |
-| `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` ; les comportements de leurs tirs (§ 3.2) : `fuse` |
+| `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` ; les comportements de leurs tirs (§ 3.2) : `fuse`, `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack` |
 | `rain` | + `rainHeight` |
 | `eruption` | + `warningEffect`, `eruptionEffect` |
 | `lunge`, `charge` | `lungeSpeed` |
@@ -325,6 +328,7 @@ une mine qui se fragmente…). Code : `game/enemies/EnemyProjectiles.cpp` ; dans
 | Comportement | Champs | Ce que fait le tir |
 |---|---|---|
 | À retardement | `fuse` | se pose (ou colle) et reste ; affiche son compte à rebours (les secondes au-dessus de lui, une lumière qui clignote, des bips de plus en plus rapides) ; explose à 0 (`explosionRadius`, 0 = 40 ; `damage`, `knockback`). Il ne blesse jamais au contact. Un coup ou l'onde de Nova l'éloigne (il se repose plus loin, son compte à rebours continue). |
+| Rebond avancé | `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack` | ricoche `bounces` fois sur les murs, les plafonds, les sols et le dessus des plateformes (quand il tombe), sa vitesse × `bounceSpeed` à chaque rebond ; sur un sol son rebond perd en plus `bounceDamping` (une grenade qui sautille de plus en plus bas ; trop lente pour rebondir, elle s'arrête : un tir à retardement s'y pose). `bounceOnPlayerAttack` : un coup ou l'onde de Nova le **pare** (un éclair, des étincelles, un son d'acier) et le renvoie vers son tireur, plus vite : c'est alors un tir de Nova (deux fois ses dégâts) qui blesse les ennemis. |
 
 Exemple, une grenade lancée en cloche qui explose 2,5 s après son lancer :
 
@@ -341,6 +345,18 @@ Exemple, une grenade lancée en cloche qui explose 2,5 s après son lancer :
   "explosionRadius": 40,
   "fuse": 2.5
 }
+```
+
+La même, qui sautille trois fois de plus en plus bas avant de se poser, et un orbe à parer :
+
+```json
+{"id": "grenade_rebond", "type": "arc", "projectile": "bomb", "projectileSpeed": 240, "gravity": 520,
+ "explosionRadius": 40, "fuse": 2.5, "bounces": 3, "bounceSpeed": 0.8, "bounceDamping": 0.45}
+```
+
+```json
+{"id": "orbe", "type": "projectile", "projectile": "boss_orb", "projectileSpeed": 190, "bounces": 4,
+ "bounceOnPlayerAttack": true}
 ```
 
 ## 4. Boss (`boss`)

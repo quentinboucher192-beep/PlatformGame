@@ -48,6 +48,8 @@ private:
     /// Its flight for one step: gravity, homing, then the scenery it meets (impact).
     static void fly(GameWorld& w, Projectile& p, float dt);
     static void impact(GameWorld& w, Projectile& p, const Surface& s);
+    /// A bounce off the scenery (`bounces` left); false: too slow to hop off a floor again, it ends there.
+    static bool bounce(GameWorld& w, Projectile& p, const Surface& s);
     /// A fuse meeting the scenery: it lies on a floor, slides off a wall or a ceiling.
     static void land(GameWorld& w, Projectile& p, const Surface& s);
     /// Whether something still holds it where it lies.
@@ -60,6 +62,8 @@ private:
     static bool hitBy(GameWorld& w, Projectile& p, Vec2 from, bool blow);
     /// A fuse knocked away by Nova's blow.
     static void knock(GameWorld& w, Projectile& p, Vec2 from);
+    /// `bounceOnPlayerAttack`: parried by Nova's blow, back at its shooter (one of her shots from now on).
+    static void parry(GameWorld& w, Projectile& p, Vec2 from);
 };
 
 }  // namespace cosmic
