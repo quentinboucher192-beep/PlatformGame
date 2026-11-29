@@ -258,7 +258,6 @@ void TasTraining::goOffline(Job& j) {
     // The lease lost while the training goes on: kept here, asked again (what it carried not taken stays here).
     if (!j.leaseId.empty()) curves_.at(j.pair.levelId, j.pair.category).abandon(j.leaseId);
     if (!j.leaseId.empty() && j.lastBeatOk != Clock::time_point{}) j.offlineMs += std::max<int64_t>(0, msSince(j.lastBeatOk));
-    j.serverTotalMs = j.trainingTotalMs() - j.offlineMs;  // (its total until now, frozen: the lease's time counted up to its last answer)
     j.leaseId.clear();
     j.offline = true;
     j.offlineSince = j.leaseAsked = Clock::now();

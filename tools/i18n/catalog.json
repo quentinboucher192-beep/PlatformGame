@@ -26769,7 +26769,8 @@
   {
    "fr": "empreinte du niveau inconnue",
    "where": [
-    "ui/screens/AdminTas.cpp"
+    "ui/screens/AdminTas.cpp",
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {

@@ -215,6 +215,9 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
             B.reading = std::async(std::launch::async, [content, level = row.local.levelId, cat = row.local.category, hash = row.local.hash, n = nCp + 1] {
                 return loadBest(content, level, cat, hash, n);
             });
+        } else {
+            B.loaded = true;  // (no version of the level known here: nothing to compare)
+            B.data.why = "empreinte du niveau inconnue";
         }
     }
     if (B.reading.valid() && B.reading.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {

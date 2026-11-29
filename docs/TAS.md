@@ -1533,7 +1533,13 @@ course (son monde n'est plus en phase) : aucune course entière plus rapide en 1
 volant de gauche en premier » n'a donné aucun chemin où il tombe le premier de sa vague. Depuis, une telle
 avance est donnée au directeur pour une branche qui la porte jusqu'à l'arrivée (ci-dessus) :
 
-%BRANCH%
+mesuré sur « tue le chien plus vite » (`--target o218:faster --target-out`, 8 min sur 2 fils : 23 chemins
+sur 45 le font, le plus rapide arrive au CP4 **2,475 s** plus tôt que la meilleure course), puis la branche
+qui garde ces quatre sections et entraîne la suite (`--branch … --branch-through 4`, 20 min sur 3 fils,
+tours de 5 min, la moitié pour la branche) : **1:16.958**, 4,050 s plus lent que la meilleure course. L'avance
+de l'arène ne tient pas : la suite, cherchée depuis un monde décalé, reste loin des sections 5 à 7 de la
+meilleure course (affinées pendant des heures). Aucun gain mesuré pour ces deux conseils, ni seuls, ni
+ensemble, ni portés par une branche en 20 minutes.
 
 ---
 
