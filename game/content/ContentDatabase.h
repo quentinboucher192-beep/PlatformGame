@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -52,6 +53,10 @@ struct PackageInfo {
 /// creations) and imported packages.
 class ContentDatabase {
 public:
+    /// Called first by every function below that changes the content (reload, levels, entities, packages): the
+    /// game waits there for a reading of the content still under way on another thread (NewsCenter::finishScan),
+    /// so that it never reads a list while it changes.
+    std::function<void()> beforeChange;
     void reload();
 
     // Planets

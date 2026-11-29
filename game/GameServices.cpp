@@ -18,6 +18,8 @@
 namespace cosmic {
 
 void GameServices::loadAll() {
+    // The news' reading of the content (its own thread, started below) is waited for before any change of it.
+    content.beforeChange = [this] { news.finishScan(); };
     settings = SettingsStore::load();
     // The language chosen in the Windows installer, when it is new (see Settings.h).
     if (applyInstallerLanguage(settings, Paths::installDir() / "language.ini")) saveSettings();
