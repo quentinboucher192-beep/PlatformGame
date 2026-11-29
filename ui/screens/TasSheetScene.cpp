@@ -31,6 +31,7 @@
 #include "ui/screens/Navigation.h"
 #include "ui/screens/ReplayCompareNav.h"
 #include "ui/screens/StatisticsArt.h"
+#include "ui/screens/TasHistoryUi.h"
 #include "ui/screens/TasUi.h"
 #include "ui/widgets/Glyphs.h"
 #include "ui/widgets/UIContext.h"
@@ -822,9 +823,14 @@ private:
             std::string id, text;
             bool primary = false, enabled = true;
         };
-        std::vector<Btn> bs = {{"back", "Retour"}, {"compare", "Comparer avec mon record"}, {"race", "Course contre le TAS"}, {"watch", "▶ Regarder le TAS"}};
-        bs[1].enabled = mine_.has_value();
-        bs[3].primary = true;
+        // « Historique… »: every revision of this TAS (ui/screens/TasHistoryUi.h).
+        std::vector<Btn> bs = {{"back", "Retour"},
+                               {"history", "Historique…"},
+                               {"compare", "Comparer avec mon record"},
+                               {"race", "Course contre le TAS"},
+                               {"watch", "▶ Regarder le TAS"}};
+        bs[2].enabled = mine_.has_value();
+        bs[4].primary = true;
         std::vector<float> w;
         float total = 0.0f;
         for (const Btn& b : bs) {
@@ -834,7 +840,7 @@ private:
         total += ui.s(12) * static_cast<float>(bs.size() - 1);
         float f = bf;
         if (total > bar.w) {
-            // Every label smaller, the same size for the four.
+            // Every label smaller, the same size for all.
             const float k = bar.w / total;
             f = std::max(fz(ui, 12), bf * k);
             total = 0.0f;
@@ -862,6 +868,7 @@ private:
             else if (bs[i].id == "watch") tasui::watch(g_, t);
             else if (bs[i].id == "race") raceIt();
             else if (bs[i].id == "compare") compareWithMine(t);
+            else if (bs[i].id == "history") tasui::openHistory(g_, req_.levelId, req_.category);
         }
         // The hints, when they fit before the buttons.
         const float hh = ui.s(30), hfz = fz(ui, 17);

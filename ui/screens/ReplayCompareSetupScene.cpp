@@ -1,10 +1,12 @@
 // « Comparer deux replays »: the choice of A and B before the comparison.
 //
 // The same sources as the pre-race screen of Ghost Racing: my runs of this level (best
-// time, previous record, last run), the replays downloaded (cache) or imported, the online
-// records (world record, friends, the first places; downloaded when chosen, kept in the
-// cache), plus the replay being watched. Every file is read and checked again before the
-// comparison opens. Read only: no record, no progression, nothing sent online.
+// time, previous record, last run), the machine's runs (every revision of the TAS history
+// played again on this computer: « TAS n°5 · 1:12,925 · 29/11 », ui/screens/TasRevisions.h),
+// the replays downloaded (cache) or imported, the online records (world record, friends, the
+// first places; downloaded when chosen, kept in the cache), plus the replay being watched.
+// Every file is read and checked again before the comparison opens. Read only: no record, no
+// progression, nothing sent online.
 
 #include <algorithm>
 #include <memory>
@@ -16,6 +18,8 @@
 #include "game/online/LevelFingerprint.h"
 #include "ui/screens/Navigation.h"
 #include "ui/screens/ReplayCompareNav.h"
+#include "ui/screens/TasRevisions.h"
+#include "ui/screens/TasUi.h"
 #include "ui/widgets/FileDialogs.h"
 #include "ui/widgets/Glyphs.h"
 
@@ -63,6 +67,9 @@ public:
             rows_.push_back(std::move(r));
         }
         for (GhostEntry& e : g_.ghosts.localGhosts(levelId_)) addReady(std::move(e));
+        // The machine's runs: every revision of its history played again here (« TAS n°5 · 1:12,925 · 29/11 »).
+        if (official_)
+            for (const tas::Revision* t : tas::playableRevisions(g_, levelId_)) addTas(*t);
         for (GhostEntry& e : g_.ghosts.cachedFor(levelId_)) addReady(std::move(e));
         for (GhostEntry& e : g_.ghosts.files())
             if (e.meta.levelId == levelId_ || e.meta.levelHash == hash_) addReady(std::move(e));
@@ -162,6 +169,9 @@ private:
         enum class State { Ready, Remote, Downloading, Failed } state = State::Ready;
         bool sameVersion = true;
         std::string error;
+        // A revision of the machine's run (ui/screens/TasRevisions.h): its label, what it is.
+        bool tas = false;
+        std::string tasTitle, tasTags;
     };
 
     void say(const std::string& m, bool error) {
@@ -179,6 +189,18 @@ private:
         bool mine = e.meta.source == "pb" || e.meta.source == "prev" || e.meta.source == "last";
         r.key = mine ? e.meta.source : !r.recordId.empty() ? r.recordId : Paths::toUtf8(e.file);
         r.entry = std::move(e);
+        rows_.push_back(std::move(r));
+    }
+
+    void addTas(const tas::Revision& t) {
+        Row r;
+        r.key = t.key();
+        r.entry = t.ghost();
+        if (r.entry.file.empty()) return;
+        r.sameVersion = r.entry.meta.levelHash == hash_;
+        r.tas = true;
+        r.tasTitle = t.label() + (t.current ? " · actuel" : "");
+        r.tasTags = tasui::categoryName(t.category) + " · v" + std::to_string(t.levelVersion) + " · cette version · machine, hors classement · rejouée à l'identique ici";
         rows_.push_back(std::move(r));
     }
 
@@ -336,12 +358,14 @@ private:
 
     std::string title(const Row& r) const {
         if (r.key == "current") return "En lecture · " + r.entry.meta.label;
+        if (r.tas) return r.tasTitle;
         std::string t = r.entry.meta.sourceLabel();
         if (!r.entry.meta.label.empty() && r.entry.meta.label != "Moi") t += " · " + r.entry.meta.label;
         return t;
     }
 
     std::string tags(const Row& r) const {
+        if (r.tas) return r.tasTags;
         std::string info;
         switch (r.state) {
             case Row::State::Remote: info = "en ligne · téléchargé si choisi"; break;
@@ -404,11 +428,13 @@ private:
                 tx = badge.right() + ui.s(10);
             }
             float right = bA.x - ui.s(14);
-            std::string time = r.entry.meta.timeMs > 0 ? formatGhostTime(static_cast<float>(r.entry.meta.timeMs) / 1000.0f) : "";
-            float timeW = ui.text().measure(time, FontFace::Bold, ui.s(fz(ui, 20))).x;
+            // The TAS's time is in its title, to the millisecond.
+            std::string time = r.entry.meta.timeMs > 0 && !r.tas ? formatGhostTime(static_cast<float>(r.entry.meta.timeMs) / 1000.0f) : "";
+            float timeW = time.empty() ? 0.0f : ui.text().measure(time, FontFace::Bold, ui.s(fz(ui, 20))).x;
             float room = right - timeW - ui.s(14) - tx;
             float ty = row.y + ui.s(10) + ui.s(fz(ui, 18)) * 0.72f;
-            ui.label(ui.elide(title(r), FontFace::Bold, fz(ui, 18), room), {tx, ty}, fz(ui, 18), th.text, Align::Left, FontFace::Bold, VAlign::Middle);
+            ui.label(ui.elide(title(r), FontFace::Bold, fz(ui, 18), room), {tx, ty}, fz(ui, 18), r.tas ? tasui::kTas : th.text, Align::Left, FontFace::Bold,
+                     VAlign::Middle);
             if (!time.empty()) ui.label(time, {right, ty}, fz(ui, 20), th.text, Align::Right, FontFace::Bold, VAlign::Middle);
             std::string info = tags(r);
             Color ic = r.state == Row::State::Failed ? th.danger : r.state == Row::State::Downloading ? th.warm : !r.sameVersion ? th.warm : th.textDim;
@@ -454,7 +480,7 @@ private:
             } else {
                 const Row& r = rows_[static_cast<size_t>(slot)];
                 std::string t = title(r);
-                if (r.entry.meta.timeMs > 0) t += " · " + formatGhostTime(static_cast<float>(r.entry.meta.timeMs) / 1000.0f);
+                if (r.entry.meta.timeMs > 0 && !r.tas) t += " · " + formatGhostTime(static_cast<float>(r.entry.meta.timeMs) / 1000.0f);
                 ui.label(ui.elide(t, FontFace::Bold, fz(ui, 17), room), {tx, ly}, fz(ui, 17), th.text, Align::Left, FontFace::Bold, VAlign::Middle);
             }
             float iy = badge.bottom() + ui.s(8);

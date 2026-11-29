@@ -1174,10 +1174,45 @@ export async function publish(ctx: Ctx): Promise<Response> {
 
 // ------------------------------------------------------------------ public
 
+/** The revisions of a pair the public list gives in its history, newest first (beyond, the oldest are left out: `total` counts them all). */
+export const MAX_HISTORY_PER_PAIR = 100;
+
+/**
+ * The history of a pair (docs/TAS.md « Historique des TAS »): every revision published, newest
+ * first, at most MAX_HISTORY_PER_PAIR, with the fields of a run of the list (its files, never who
+ * published it); `current`: the current run of the pair; `current_version`: a run of the same version
+ * as the current one (the level's fingerprint and the simulation). What a game can play is its own
+ * business: it checks the files and plays every run again before it shows it (game/tas/TasHistory.h).
+ */
+function historyJson(runs: RunRow[], current: RunRow | null) {
+    const sorted = [...runs].sort((a, b) => b.revision - a.revision);
+    return {
+        level_id: sorted[0]!.level_id,
+        category: sorted[0]!.category,
+        total: sorted.length,
+        revisions: sorted.slice(0, MAX_HISTORY_PER_PAIR).map((r) => ({
+            revision: r.revision,
+            level_hash: r.level_hash,
+            level_version: r.level_version,
+            sim_version: r.sim_version,
+            time_ms: r.time_ms,
+            published_at: r.published_at,
+            current: r === current,
+            current_version: !!current && sameVersion(r, current.level_hash, current.sim_version),
+            record_sha256: r.record_sha256,
+            record_size: r.record_size,
+            replay_sha256: r.replay_sha256,
+            replay_size: r.replay_size,
+            ...filePaths(r),
+        })),
+    };
+}
+
 /**
  * GET /tas (public): the latest run of every version of every pair (each game takes the one of
  * its own version of the level, downloads it, plays it again and shows it); `current`: the
- * version the server knows as the level's current one.
+ * version the server knows as the level's current one. `history`: every revision of each
+ * pair (historyJson), for the games' « Historique des TAS »; an older game ignores it.
  */
 export async function list(ctx: Ctx): Promise<Response> {
     const [rows, levels] = await Promise.all([
@@ -1191,6 +1226,7 @@ export async function list(ctx: Ctx): Promise<Response> {
         byPair.set(k, [...(byPair.get(k) ?? []), r]);
     }
     const runs: Record<string, unknown>[] = [];
+    const history: ReturnType<typeof historyJson>[] = [];
     for (const list of byPair.values()) {
         const { current, latestPerVersion } = splitRuns(list, hashOf.get(list[0]!.level_id) ?? null);
         for (const r of latestPerVersion)
@@ -1210,8 +1246,9 @@ export async function list(ctx: Ctx): Promise<Response> {
                 replay_size: r.replay_size,
                 ...filePaths(r),
             });
+        history.push(historyJson(list, current));
     }
-    return json(ctx, { format: "cosmic.tas_runs", runs });
+    return json(ctx, { format: "cosmic.tas_runs", runs, history });
 }
 
 /** GET /tas/{levelId}/{category}/{revision}/record|replay (public): a file of a run published (any revision: they never change). */

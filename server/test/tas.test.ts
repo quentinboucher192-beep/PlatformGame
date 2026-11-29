@@ -6,7 +6,7 @@
 
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
-import { MAX_CLOUD_FINISHES_PER_WINDOW, MAX_CLOUD_POINTS, MAX_CLOUD_SAMPLE_PER_CHECKPOINT, MAX_CURVE_POINTS, MAX_CURVE_WINDOWS, thinCloud } from "../src/tas";
+import { MAX_CLOUD_FINISHES_PER_WINDOW, MAX_CLOUD_POINTS, MAX_CLOUD_SAMPLE_PER_CHECKPOINT, MAX_CURVE_POINTS, MAX_CURVE_WINDOWS, MAX_HISTORY_PER_PAIR, thinCloud } from "../src/tas";
 import { LEVEL_HASH, LEVEL_HASH_V2, api, buildReplay, publishV2, registerPlayer, seedAll, type TestPlayer } from "./helpers";
 
 beforeEach(seedAll);
@@ -385,6 +385,76 @@ describe("TAS: when a level changes (a new version: its fingerprint, or the simu
         expect((await lease(b, "ANY_PERCENT", "unknown_07", h)).status).toBe(409);
         expect((await lease(b, "ANY_PERCENT", "unknown_07", "8".repeat(64))).status).toBe(200);
         expect((await lease(b, "ANY_PERCENT", "unknown_07", h, SIM + 1)).status).toBe(200);
+    });
+});
+
+describe("TAS: the history of each pair in the public list (« Historique des TAS »)", () => {
+    it("gives every revision, newest first, with its files, the current one and its version marked; `runs` is unchanged", async () => {
+        const [a] = await admins();
+        expect((await api("GET", `${V}/tas`)).body.data.history).toEqual([]);
+        for (const t of [41250, 40000, 39500]) expect((await publish(a, { record: record({ timeMs: t }), replay: await replay(t) })).status).toBe(201);
+        const list = (await api("GET", `${V}/tas`)).body.data;
+        // The list of older games: still the latest run of each version only.
+        expect(list.runs).toHaveLength(1);
+        expect(list.runs[0].revision).toBe(3);
+        expect(list.history).toHaveLength(1);
+        const pair = list.history[0];
+        expect(pair.level_id).toBe("test_01");
+        expect(pair.category).toBe("ANY_PERCENT");
+        expect(pair.total).toBe(3);
+        expect(pair.revisions.map((r: any) => r.revision)).toEqual([3, 2, 1]);
+        expect(pair.revisions.map((r: any) => r.time_ms)).toEqual([39500, 40000, 41250]);
+        expect(pair.revisions.map((r: any) => r.current)).toEqual([true, false, false]);
+        expect(pair.revisions.every((r: any) => r.current_version && r.level_hash === LEVEL_HASH && r.sim_version === SIM)).toBe(true);
+        for (const r of pair.revisions) {
+            expect(r.published_by).toBeUndefined(); // the public list names nobody
+            expect(r.published_at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+            expect(r.record_path).toBe(`${V}/tas/test_01/ANY_PERCENT/${r.revision}/record`);
+            // Every revision's files are served, as listed.
+            const rec = await api("GET", r.record_path);
+            expect(rec.status).toBe(200);
+            expect(rec.headers.get("x-content-sha256")).toBe(r.record_sha256);
+            expect(rec.body.timeMs).toBe(r.time_ms);
+            const rep = await api("GET", r.replay_path);
+            expect(rep.status).toBe(200);
+            expect(rep.headers.get("x-content-sha256")).toBe(r.replay_sha256);
+        }
+        // The current revision is the same in both lists.
+        expect(pair.revisions[0].record_sha256).toBe(list.runs[0].record_sha256);
+    });
+
+    it("a level that changed: the old version's revisions stay in the history, not of the current version", async () => {
+        const [a] = await admins();
+        expect((await publish(a, { record: record(), replay: await replay(41250) })).status).toBe(201);
+        expect((await publish(a, { record: record({ timeMs: 40000 }), replay: await replay(40000) })).status).toBe(201);
+        await publishV2();
+        const v2 = await publish(a, { record: record({ levelVersion: 2, levelHash: LEVEL_HASH_V2, timeMs: 50000 }), replay: await replay(50000, { hash: LEVEL_HASH_V2 }) });
+        expect(v2.status).toBe(201);
+        const list = (await api("GET", `${V}/tas`)).body.data;
+        expect(list.runs).toHaveLength(2); // each version's latest, as before
+        const pair = list.history[0];
+        expect(pair.total).toBe(3);
+        expect(pair.revisions.map((r: any) => [r.revision, r.level_version, r.current, r.current_version])).toEqual([
+            [3, 2, true, true],
+            [2, 1, false, false],
+            [1, 1, false, false],
+        ]);
+    });
+
+    it("bounded per pair: the newest MAX_HISTORY_PER_PAIR revisions, `total` counts them all", async () => {
+        const n = MAX_HISTORY_PER_PAIR + 5;
+        const stmt = env.DB.prepare(
+            `INSERT INTO tas_runs (level_id, category, revision, level_hash, level_version, sim_version, time_ms, explored, record_key, record_sha256,
+               record_size, replay_key, replay_sha256, replay_size, published_at)
+             VALUES ('test_01', 'NO_DEATH', ?1, ?2, 1, ?3, ?4, 0, 'k', ?5, 10, 'k', ?5, 10, '2026-11-28T10:00:00.000Z')`,
+        );
+        await env.DB.batch(Array.from({ length: n }, (_, i) => stmt.bind(i + 1, LEVEL_HASH, SIM, 60000 - i, "a".repeat(64))));
+        const pair = (await api("GET", `${V}/tas`)).body.data.history.find((p: any) => p.category === "NO_DEATH");
+        expect(pair.total).toBe(n);
+        expect(pair.revisions).toHaveLength(MAX_HISTORY_PER_PAIR);
+        expect(pair.revisions[0].revision).toBe(n);
+        expect(pair.revisions[0].current).toBe(true);
+        expect(pair.revisions.at(-1).revision).toBe(n - MAX_HISTORY_PER_PAIR + 1);
     });
 });
 

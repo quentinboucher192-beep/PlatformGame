@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <format>
 #include <functional>
 #include <future>
 #include <map>
@@ -41,6 +42,8 @@
 #include "ui/screens/LevelPowerKeysScene.h"
 #include "ui/screens/Navigation.h"
 #include "ui/screens/ReplayCompareNav.h"
+#include "ui/screens/ReplayGapSources.h"
+#include "ui/screens/TasRevisions.h"
 #include "ui/screens/TasUi.h"
 #include "ui/widgets/FileDialogs.h"
 #include "ui/widgets/Glyphs.h"
@@ -174,6 +177,11 @@ public:
                     }
                 }
             }
+        // The TAS history changed (a revision downloaded and played again meanwhile): its rows.
+        if (tasRow_ >= 0 && tasGen_ != g_.tasHistory.generation()) {
+            refreshTasRow();
+            syncTasRevisions();
+        }
         if (msgTimer_ > 0.0f) msgTimer_ -= dt;
     }
 
@@ -253,6 +261,10 @@ private:
         bool selected = false;
         bool sameVersion = true;
         bool tas = false;  // the machine's run (« TAS »): never a player's, never ranked
+        /// A revision of the TAS history other than the one of the row « TAS » (ui/screens/TasRevisions.h):
+        /// its number and key (« tas:ANY_PERCENT:3 »), played again on this computer.
+        int tasRevision = 0;
+        std::string tasKey;
         std::string error;
     };
     struct Checkpoint {
@@ -317,6 +329,30 @@ private:
         tasRow_ = static_cast<int>(rows_.size());
         rows_.push_back(std::move(r));
         refreshTasRow();
+        syncTasRevisions();
+    }
+    /// The other revisions of the TAS history played again here (every category of the level's TAS): one row
+    /// each, after the row « TAS » (raced together, compared: « TAS n°3 » beside « TAS n°5 »). Rows are only
+    /// added (a revision downloaded and checked while this screen is open comes at the end of the list).
+    void syncTasRevisions() {
+        tasGen_ = g_.tasHistory.generation();
+        if (tasCats_.empty()) return;
+        for (RunCategory c : tasCats_) {
+            const tas::TasRun* best = tas::catalog().tasFor(g_, levelId_, c);
+            const tas::Revision* shown = best ? tas::revisionOf(g_, *best) : nullptr;  // the row « TAS » in this category
+            for (const tas::Revision& rev : tas::revisions(g_, levelId_, c)) {
+                if (!rev.playable() || (shown && rev.number == shown->number) || (best && rev.number == 0)) continue;
+                const std::string key = rev.key();
+                if (std::any_of(rows_.begin(), rows_.end(), [&](const Row& x) { return x.tasKey == key; })) continue;
+                Row r;
+                r.tas = true;
+                r.tasRevision = rev.number;
+                r.tasKey = key;
+                r.entry = rev.ghost();
+                r.sameVersion = rev.levelHash == hash_;
+                rows_.push_back(std::move(r));
+            }
+        }
     }
     bool hasTasCategory(RunCategory c) const { return std::find(tasCats_.begin(), tasCats_.end(), c) != tasCats_.end(); }
     const tas::TasRun* tasRun() { return tasCats_.empty() ? nullptr : tas::catalog().tasFor(g_, levelId_, tasCat_); }
@@ -326,6 +362,12 @@ private:
         Row& r = rows_[static_cast<size_t>(tasRow_)];
         r.entry = t->ghost();
         r.sameVersion = t->levelHash == hash_;
+        // Its number in the history (« TAS n°5 »), when the history names it.
+        r.tasKey.clear();
+        if (const tas::Revision* rev = tas::revisionOf(g_, *t)) {
+            r.entry.meta.label = rev->name();
+            r.tasKey = rev->key();
+        }
     }
     void setTasCategory(RunCategory c) {
         if (!hasTasCategory(c) || c == tasCat_) return;
@@ -576,11 +618,19 @@ private:
         if (r.selected) ui.r().fillRoundedRect(box.expanded(-ui.s(5)), ui.s(3), th.accent);
         tasui::diamond(ui.r(), {box.right() + ui.s(18), row.center().y}, ui.s(17), std::max(1.5f, ui.s(2.5f)));
         const float tx = box.right() + ui.s(36);
-        const std::string cat = tasui::categoryName(tasCat_);
-        const std::string time = formatGhostTime(static_cast<float>(r.entry.meta.timeMs) / 1000.0f);
+        // A revision of the history (« TAS n°3 »): its own category; the row « TAS »: the category chosen.
+        RunCategory rc = tasCat_;
+        if (r.tasRevision > 0) categoryFromId(r.entry.meta.category, rc);
+        const std::string cat = tasui::categoryName(rc);
+        const tas::Revision* rev = r.tasKey.empty() ? nullptr : tas::revisionByKey(g_, levelId_, r.tasKey);
+        const std::string time = tas::timeText(r.entry.meta.timeMs);
         const float timeW = ui.text().measure(time, FontFace::Bold, ui.s(20)).x;
         const float room = row.right() - ui.s(16) - timeW - ui.s(16) - tx;
-        const std::string title = "TAS · " + cat + " · meilleur temps trouvé par la machine";
+        std::string title = (rev ? rev->name() : std::string("TAS")) + " · " + cat;
+        if (rev && r.tasRevision > 0)
+            if (const std::string d = replaygap::shortDate(rev->date); !d.empty()) title += " · " + d;
+        if (rev && rev->current) title += " · actuel";
+        if (r.tasRevision == 0) title += " · meilleur temps trouvé par la machine";
         const float tf = ui.fitFont(title, FontFace::Bold, 18, room, 0.75f);
         const std::string ts = ui.elide(title, FontFace::Bold, tf, room);
         ui.label(ts, {tx, row.y + ui.s(24)}, tf, tasui::kTas, Align::Left, FontFace::Bold, VAlign::Middle);
@@ -588,15 +638,22 @@ private:
         std::string info = cat;
         if (r.entry.meta.levelVersion > 0) info += " · v" + std::to_string(r.entry.meta.levelVersion);
         info += r.sameVersion ? " · cette version" : " · autre version";
-        info += " · calculé hors ligne, relu à l'identique par le moteur · hors classement";
+        if (r.tasRevision > 0) {
+            info += " · course précédente de la machine, relue à l'identique ici";
+            if (rev && rev->hasGain) info += " · " + std::format("écart à la précédente : {}", tas::gainText(*rev));
+            info += " · hors classement";
+        } else {
+            info += " · calculé hors ligne, relu à l'identique par le moteur · hors classement";
+        }
         const float iroom = row.right() - ui.s(16) - tx;
         const float f = ui.fitFont(info, FontFace::Body, fz(ui, 15), iroom, 0.8f);
         const std::string is = ui.elide(info, FontFace::Body, f, iroom);
         ui.label(is, {tx, row.y + ui.s(50)}, f, th.textDim, Align::Left, FontFace::Body, VAlign::Middle);
         if (row.y >= list.y && row.bottom() <= list.bottom()) {
-            P.add("row/title", {tx, row.y + ui.s(24) - ui.s(tf) * 0.6f, ui.text().measure(ts, FontFace::Bold, ui.s(tf)).x, ui.s(tf) * 1.2f});
-            P.add("row/time", {row.right() - ui.s(16) - timeW, row.y + ui.s(24) - ui.s(12), timeW, ui.s(24)});
-            P.add("row/info", {tx, row.y + ui.s(50) - ui.s(f) * 0.6f, ui.text().measure(is, FontFace::Body, ui.s(f)).x, ui.s(f) * 1.2f});
+            const std::string id = r.tasRevision > 0 ? "row" + std::to_string(r.tasRevision) + "/" : std::string("row/");
+            P.add(id + "title", {tx, row.y + ui.s(24) - ui.s(tf) * 0.6f, ui.text().measure(ts, FontFace::Bold, ui.s(tf)).x, ui.s(tf) * 1.2f});
+            P.add(id + "time", {row.right() - ui.s(16) - timeW, row.y + ui.s(24) - ui.s(12), timeW, ui.s(24)});
+            P.add(id + "info", {tx, row.y + ui.s(50) - ui.s(f) * 0.6f, ui.text().measure(is, FontFace::Body, ui.s(f)).x, ui.s(f) * 1.2f});
         }
     }
 
@@ -1612,7 +1669,12 @@ private:
         ReplayCompareRequest req;
         req.levelId = levelId_;
         for (size_t i : order_) {
-            if (i >= rows_.size() || !rows_[i].selected || rows_[i].tas) continue;  // the TAS: « Comparer avec le TAS » of the viewer
+            if (i >= rows_.size() || !rows_[i].selected) continue;
+            if (rows_[i].tas) {
+                // A revision of the TAS history: its row there (« TAS n°3 »); one no history names: not offered there.
+                if (!rows_[i].tasKey.empty()) req.preselect.push_back(rows_[i].tasKey);
+                continue;
+            }
             const GhostMeta& m = rows_[i].entry.meta;
             bool mine =m.source == "pb" || m.source == "prev" || m.source == "last";
             req.preselect.push_back(mine ? m.source : !rows_[i].recordId.empty() ? rows_[i].recordId : Paths::toUtf8(rows_[i].entry.file));
@@ -1685,6 +1747,7 @@ private:
     std::vector<RunCategory> tasCats_;
     RunCategory tasCat_ = RunCategory::AnyPercent;
     int tasRow_ = -1;
+    uint64_t tasGen_ = 0;  // the TAS history the rows were made from
     int onlineBusy_ = 0;
     std::string onlineNote_;
     int importDialog_ = -1;

@@ -50,6 +50,8 @@ public:
     void setRoot(fs::path root);
     fs::path root() const;
     void clear();
+    /// Changes with every clear() and setRoot() (the caches made from the catalog: ui/screens/TasRevisions.h).
+    uint64_t epoch() const { return epoch_; }
 
     /// The TAS of `levelId` in category `c` for the installed version of the level (its rankings'
     /// fingerprint) and this simulation; nullptr when there is none, or when it is hidden.
@@ -66,6 +68,7 @@ private:
     };
     fs::path root_;
     bool rootSet_ = false;
+    uint64_t epoch_ = 1;
     std::map<std::string, Level> levels_;
 };
 

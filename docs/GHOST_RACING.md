@@ -18,6 +18,7 @@ vôtre, sur le chronomètre du niveau.
 | Record d'un ami | classement des amis (officiel) ou amis présents au classement (niveau de joueur) | idem |
 | Record du classement | autres records avec replay (officiel, 10 premiers) | idem |
 | Replay choisi | « Importer un replay… » (fichier `.cprz`, vérifié puis copié) | `ghosts/files/` |
+| TAS (machine) | la course de la machine de cette version (« TAS n°5 ») et chaque autre révision de son historique rejouée sur cet ordinateur (« TAS n°3 », [TAS.md](TAS.md#historique-des-tas)) ; jamais classée | `data/tas/`, `saves/tas_online/runs/`, `saves/tas_online/history/` |
 
 Chaque replay garde à côté de lui une description `.json` (joueur, niveau, empreinte exacte
 de la version, record, catégorie, durée, date, temps de passage, version du jeu, vérifié en
@@ -456,7 +457,9 @@ Deux courses du même niveau côte à côte, pour voir où l'une gagne du temps 
   record avec replay).
 
 L'écran « Comparer deux replays » propose les mêmes sources que l'avant-course : mes courses
-de ce niveau (meilleur temps, record précédent, dernière course), les replays téléchargés
+de ce niveau (meilleur temps, record précédent, dernière course), chaque révision du TAS rejouée
+sur cet ordinateur (« TAS n°5 · 1:12,925 · 29/11 · actuel » : TAS n°3 contre TAS n°5, TAS n°4
+contre ma course ; [TAS.md](TAS.md#historique-des-tas)), les replays téléchargés
 (cache) ou importés, les records en ligne (record mondial, amis, 10 premiers ; téléchargés
 quand on les choisit, **avant** la lecture), plus le replay en lecture. Chaque ligne a ses
 boutons **A** et **B** ; « Échanger A et B » ; chaque fichier est relu et vérifié (mêmes
@@ -549,6 +552,9 @@ de l'écran.
     ordinateur ; sinon l'écart n'est comparé **qu'aux points de passage** (somme des meilleurs
     segments jusque-là), et l'écran le dit (« 3 segments sur 5 ont leur replay : comparé aux
     points de passage seulement ») ;
+  * **TAS** (quand le niveau en a un pour cette version) : la course de la machine ; appuyé de
+    nouveau, le bouton (« TAS n°5 ») passe à la révision suivante de son historique rejouée ici
+    (« TAS n°4 ») ;
   * **Autre replay…** : l'écran « Comparer deux replays » choisit B (le replay regardé reste A) ;
     B devient la référence (choisir un autre A ouvre la comparaison complète).
 * **Comparaison** : la référence est B, **décalage compris** (et dit : « décalage de B :

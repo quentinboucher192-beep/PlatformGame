@@ -1404,6 +1404,65 @@ est gardée dans `saves/tas_online/runs/` (la disposition de `data/tas`). `tasFo
 valide **la plus rapide** des livrées et des téléchargées ; hors ligne, les courses déjà vérifiées et
 les livrées restent là.
 
+## Historique des TAS
+
+Chaque publication est une **révision** de sa paire (niveau, catégorie) : n°1, n°2… Le serveur les
+garde toutes (`tas_runs`, leurs fichiers dans R2, jamais supprimés) et la liste publique les donne
+toutes, en plus de `runs` : `history`, une entrée par paire `{ level_id, category, total, revisions }`,
+les révisions de la plus récente à la plus ancienne (100 au plus, `total` les compte toutes), chacune
+avec son temps, sa date de publication, sa version (`level_hash`, `level_version`, `sim_version`), ses
+fichiers (chemins, SHA-256, tailles), `current` (la course actuelle de la paire) et `current_version`
+(de la même version que l'actuelle). Un jeu plus ancien ignore ce champ ; `runs` ne change pas
+([API.md §8.10 septies](online/API.md#810-septies-courses-de-la-machine-tas--entraînement-et-publication)). Rien de nouveau dans la base : pas de migration.
+
+**Dans le jeu** (`game/tas/TasHistory.h`) : l'historique reçu est gardé dans
+`saves/tas_online/history/index.json` (montré hors ligne aussi ; un autre serveur l'efface, ses numéros
+sont les siens). Une fois les courses actuelles téléchargées et vérifiées (`TasOnline`), le jeu
+télécharge en arrière-plan, une à une, les révisions **de sa version du niveau et de sa simulation**
+qu'il n'a pas encore : les octets contrôlés (SHA-256, taille), la fiche relue contre la liste, puis la
+course **rejouée** sur le fil de vérification exactement comme la course actuelle (`TasVerifier`,
+`verifyTasReplay`). Vérifiée, ses deux fichiers sont écrits **hors du fil principal** dans
+`saves/tas_online/history/<niveau>/<CATÉGORIE>.<révision>.json` et `.cprz` ; refusée, le refus est
+retenu (jamais retéléchargée, jamais montrée comme course). Une révision d'une autre version du niveau
+ou de la simulation n'est jamais téléchargée : elle ne peut pas être rejouée ici.
+
+**La course livrée compte comme sa révision** (et la course actuelle téléchargée aussi) : même niveau,
+même catégorie, même empreinte, même simulation et **même temps** (le serveur refuse une deuxième
+course du même temps pour une version) ; elle n'est alors pas retéléchargée. Une course de cet
+ordinateur qu'aucun historique ne nomme (hors ligne avant toute liste) reste montrée, « TAS » sans
+numéro.
+
+**Ce que chaque révision est pour ce jeu** (`ui/screens/TasRevisions.h`) :
+
+| État | Affiché | Proposée |
+|---|---|---|
+| vérifiée ici (ou livrée, ou l'actuelle téléchargée) | « actuel » / « rejouable » | oui |
+| de cette version, pas encore vérifiée | « en attente de vérification », « vérification en cours… », « à télécharger (en ligne) » | non |
+| refusée | « ne se rejoue pas à l'identique : non montré » (et pourquoi) | non |
+| d'une autre version | « ancienne version du niveau : non rejouable » (« … du jeu », « version plus récente… ») | non |
+
+Nom : « TAS n°5 · 1:12,925 · 29/11 » (numéro, temps à la milliseconde, jour de publication),
+l'actuelle marquée « actuel » ; le gain d'une révision est mesuré sur la précédente **de sa version**.
+
+**Où les révisions servent** (seulement celles rejouées ici) :
+
+* **Course contre des fantômes** : la ligne « TAS » (« TAS n°5 · ANY% · actuel ») et une ligne par autre
+  révision (« TAS n°3 · ANY% · 28/11 », son gain) ; plusieurs peuvent courir ensemble, la première
+  cochée est la référence des écarts ; « Comparer deux replays… » les reprend ;
+* **Comparer deux replays** : chaque révision est une ligne (A ou B) : TAS n°3 contre TAS n°5, TAS n°4
+  contre ma course, avec l'écart par point de passage et par segment de la comparaison ;
+* **lecteur de replay** : la référence « TAS » de l'écart ; appuyer de nouveau sur « TAS n°5 » passe à
+  la révision suivante (sa courbe, son fantôme « TAS n°4 », son encadré) ; en regardant une révision,
+  les autres restent des références ; « Autre replay… » les propose aussi ;
+* **Historique des TAS** (Fiche du TAS → « Historique… ») : par catégorie (Q / E, LB / RB), chaque
+  révision avec son temps, son gain sur la précédente, sa date et son état ; « Regarder » (le lecteur
+  sur ce replay) et « Comparer » (« Comparer deux replays », A : cette révision, B : l'actuelle, ou la
+  précédente pour l'actuelle, sinon mon record).
+
+Tests : `server/test/tas.test.ts` (« the history of each pair »), `tests/test_tas_history.cpp`
+(liste lue et bornée, gardée, autre serveur, téléchargements voulus, course livrée reconnue, révision
+rejouée et refusée, états et noms, écrans dessinés en français et en anglais sans chevauchement).
+
 ## Quand un niveau change
 
 Un niveau change de **version** quand son empreinte de classement change (le niveau modifié dans
