@@ -342,6 +342,7 @@ TEST_CASE("Enemy shots: a split shot bursts into plain fragments, away from the 
     Enemy* e = r.spawn(idleShooter(), {700.0f, kFloor});
     r.launch(e, Json{{"type", "projectile"}, {"damage", 2}, {"split", 5}, {"splitSpeed", 120}, {"splitDamage", 1}},
              {1300.0f, 680.0f}, {300.0f, 0.0f});
+    r.step();  // in flight
     CHECK(r.until([&] { return r.shots().empty(); }, 2.0f));
     r.step();
     int fragments = 0;
@@ -361,6 +362,7 @@ TEST_CASE("Enemy shots: at the end of its life a split shot bursts all around") 
     r.placePlayer(200.0f);
     Enemy* e = r.spawn(idleShooter(), {700.0f, kFloor});
     r.launch(e, Json{{"type", "projectile"}, {"split", 4}, {"splitProjectile", "drone_bolt"}}, {900.0f, 650.0f}, {100.0f, 0.0f}, 0.3f);
+    r.step();  // in flight
     CHECK(r.until([&] { return r.shots().empty(); }, 1.0f));
     r.step();
     Vec2 sum;

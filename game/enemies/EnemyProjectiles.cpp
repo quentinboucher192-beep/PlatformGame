@@ -220,7 +220,8 @@ void EnemyShots::orbitStep(GameWorld& w, Projectile& p, float dt) {
     const Vec2 to = w.nearestPlayer(p.pos).center() - p.pos;
     s.dir = to.lengthSq() > 1.0f ? to.normalized() : radial;
     p.vel = s.dir * s.speed;
-    p.gravity = s.gravity;
+    const ShotRules& r = *p.rules;
+    p.gravity = r.boomerang ? 0.0f : (r.mine && s.gravity <= 0.0f ? s.fall : s.gravity);  // a mine still falls to the ground
     w.playSound("sounds/enemy_shoot.wav", p.pos, 0.5f, 1.25f);
 }
 
