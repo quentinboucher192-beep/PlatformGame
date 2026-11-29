@@ -68,6 +68,8 @@ public:
     void devRevert();
     bool devReplaceSheet(const std::string& png, std::string* error = nullptr);
     const EnemyDefinition& working() const { return work_; }
+    /// The test arena's world (tests: « Tester : <attaque> » plays the attack there, its shots included).
+    const GameWorld* arenaWorld() const { return arena_.get(); }
     /// « <dev> » in its room: the file tabs, then a JSON file (its code, its problems, « Appliquer » and « Annuler les
     /// modifications ») or the sheet (its buttons, its tools when it may be retouched, the sheet, a message).
     struct DevLayout {
