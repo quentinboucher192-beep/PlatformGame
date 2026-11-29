@@ -232,6 +232,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 
 | Champ | Type | Défaut | Valeurs | Sens |
 |---|---|---|---|---|
+| `accel` | nombre | `0` | -3000 à 3000 | accélération du tir le long de sa trajectoire (px/s² ; < 0 : il freine, s'arrête et reste suspendu, § 3.2) |
 | `active` | nombre | `0.2` | 0 à 10 | durée de l'attaque elle-même (s) |
 | `armor` | nombre | `0` | 0 à 1 | `shell` : dégâts reçus dans sa carapace (0 = 0,35) |
 | `armSeconds` | nombre | `1` | 0 à 10 | une mine : posée, elle s'arme après ce temps (s, § 3.2) |
@@ -270,6 +271,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 | `lungeSpeed` | nombre | `260` | 0 à 3000 | `lunge`, `charge` (et types de boss) : vitesse de l'élan |
 | `maxSummoned` | entier | `4` | 1 à 16 | `summon` : en même temps au plus |
 | `mine` | booléen | `false` | | le tir est une mine de proximité (§ 3.2) |
+| `maxSpeed` | nombre | `0` | 0 à 3000 | vitesse maximale du tir qui accélère (0 = 3 × la sienne) |
 | `minRange` | nombre | `0` | 0 à 5000 | distance minimale pour la choisir |
 | `name` | texte | `= id` | 1 à 80 car. | nom affiché |
 | `origin` | [x, y] | — | -1000 à 1000 | point de départ des tirs `[x, y]` depuis ses pieds (x vers où il regarde) |
@@ -311,7 +313,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 |---|---|
 | tous | `id`, `name`, `type`, `damage`, `range`, `minRange`, `telegraph`, `active`, `recover`, `cooldown`, `weight`, `telegraphAnim`, `attackAnim`, `knockback`, `sound`, `telegraphSound`, `origin`, `slow`, `slowDuration`, `lead`, `bursts`, `burstInterval`, `homing`, `homingTime` |
 | `contact`, `melee`, `slam` | les communs seulement |
-| `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` ; les comportements de leurs tirs (§ 3.2) : `fuse`, `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack`, `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage`, `boomerang`, `mine`, `armSeconds`, `triggerRadius`, `wave`, `waveFrequency` |
+| `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` ; les comportements de leurs tirs (§ 3.2) : `fuse`, `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack`, `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage`, `boomerang`, `mine`, `armSeconds`, `triggerRadius`, `wave`, `waveFrequency`, `accel`, `maxSpeed` |
 | `rain` | + `rainHeight` |
 | `eruption` | + `warningEffect`, `eruptionEffect` |
 | `lunge`, `charge` | `lungeSpeed` |
@@ -344,6 +346,7 @@ une mine qui se fragmente…). Code : `game/enemies/EnemyProjectiles.cpp` ; dans
 | Boomerang | `boomerang` | vole tout droit jusqu'à la portée de l'attaque (`range`, 48 à 600 px ; un mur le renvoie plus tôt), puis revient vers son tireur à travers tout (son tireur disparu : là d'où il est parti), où il est rattrapé. Il blesse une fois à l'aller et une fois au retour, sans s'arrêter ; il tourne sur lui-même. |
 | Mine de proximité | `mine`, `armSeconds`, `triggerRadius` | tombe (tiré droit, il chute) et se pose sur un sol ou le dessus d'une plateforme ; il s'arme `armSeconds` après (son cercle se remplit), puis Nova dans `triggerRadius` le déclenche : un bip, un éclair rouge et il explose 0,3 s plus tard (`explosionRadius`, 0 = 36). Son cercle de détection est toujours visible. Il ne blesse jamais au contact ; personne ne s'approche : il s'éteint sans danger après 15 s (avec `fuse`, il explose à la fin de son compte à rebours). |
 | Trajectoire ondulée | `wave`, `waveFrequency` | ondule de part et d'autre de sa trajectoire, en sinusoïde : `wave` pixels de chaque côté, `waveFrequency` fois par seconde (0 = 2). Sa trajectoire droite garde sa gravité, son guidage et ses rebonds ; l'ondulation les suit. |
+| Accélération | `accel`, `maxSpeed` | sa vitesse le long de sa trajectoire change de `accel` px/s² : > 0, d'un départ lent (`projectileSpeed`) jusqu'à `maxSpeed` (0 = 3 × sa vitesse de départ) ; < 0, il freine, s'arrête et **reste suspendu** en l'air (il enfle et palpite de plus en plus vite) jusqu'à la fin de sa vie, puis éclate (avec `split` : ses fragments). |
 
 Exemple, une grenade lancée en cloche qui explose 2,5 s après son lancer :
 
@@ -400,6 +403,16 @@ Trois orbes qui ondulent de 14 px, un peu plus d'une fois par seconde :
 ```json
 {"id": "ondes", "type": "spread", "count": 3, "spread": 16, "projectile": "wisp_orb", "projectileSpeed": 80,
  "wave": 14, "waveFrequency": 1.2}
+```
+
+Une comète partie lentement qui accélère jusqu'à 300 px/s, et un obus qui freine, s'arrête puis éclate :
+
+```json
+{"id": "comete", "type": "projectile", "projectile": "fireball", "projectileSpeed": 60, "accel": 420, "maxSpeed": 300}
+```
+
+```json
+{"id": "obus", "type": "projectile", "projectile": "boss_orb", "projectileSpeed": 240, "accel": -260, "split": 6}
 ```
 
 ## 4. Boss (`boss`)

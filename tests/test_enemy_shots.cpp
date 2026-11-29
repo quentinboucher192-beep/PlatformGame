@@ -472,6 +472,39 @@ TEST_CASE("Enemy shots: a wave shot swings across its flight, a sine of its ampl
     CHECK(lo < -19.5f);
 }
 
+// ===================================================================== 7. accélération
+
+TEST_CASE("Enemy shots: an accelerating shot speeds up from a slow start to its top speed") {
+    ShotRoom r;
+    r.placePlayer(150.0f);
+    Enemy* e = r.spawn(Json{{"type", "projectile"}}, {1300.0f, kFloor});
+    r.launch(e, Json{{"type", "projectile"}, {"accel", 300}, {"maxSpeed", 200}}, {300.0f, 660.0f}, {50.0f, 0.0f});
+    for (int i = 0; i < 30; ++i) r.step();  // 0.25 s
+    CHECK(!r.shots().empty() && std::abs(r.shots().front()->vel.x - 125.0f) < 3.0f);
+    for (int i = 0; i < 90; ++i) r.step();  // 1 s: capped
+    CHECK(!r.shots().empty() && std::abs(r.shots().front()->vel.x - 200.0f) < 0.01f);
+}
+
+TEST_CASE("Enemy shots: a braking shot stops, hangs in the air, then bursts into its fragments") {
+    ShotRoom r;
+    r.placePlayer(150.0f);
+    Enemy* e = r.spawn(Json{{"type", "projectile"}}, {1300.0f, kFloor});
+    r.launch(e, Json{{"type", "projectile"}, {"accel", -400}, {"split", 4}}, {600.0f, 660.0f}, {200.0f, 0.0f}, 2.0f);
+    for (int i = 0; i < 120; ++i) r.step();  // 1 s
+    CHECK(r.shots().size() == 1);
+    if (r.shots().empty()) return;
+    const Projectile* s = r.shots().front();
+    CHECK(s->st.hanging);
+    CHECK(s->vel.lengthSq() == 0.0f);
+    CHECK(std::abs(s->pos.x - 650.0f) < 2.0f);  // 200 × 0.5 - 400 × 0.5² / 2
+    CHECK(std::abs(s->pos.y - 660.0f) < 0.01f);
+    CHECK(r.until([&] { return r.shots().empty(); }, 1.5f));
+    r.step();
+    int fragments = 0;
+    for (const Projectile& q : r.w->projectiles()) fragments += q.alive && q.clip == "shard_small" ? 1 : 0;
+    CHECK(fragments == 4);
+}
+
 TEST_CASE("Enemy shots: a fuse plays the same twice") {
     CHECK(runDigest(grenade(), 300.0f, 560.0f, 400) == runDigest(grenade(), 300.0f, 560.0f, 400));
 }

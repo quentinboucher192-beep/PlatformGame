@@ -220,6 +220,12 @@
  },
  "objects": {
   "attack": {
+   "accel": {
+    "default": "0",
+    "max": 3000.0,
+    "min": -3000.0,
+    "type": "number"
+   },
    "active": {
     "default": "0.2",
     "max": 10.0,
@@ -424,6 +430,12 @@
    },
    "lungeSpeed": {
     "default": "260",
+    "max": 3000.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "maxSpeed": {
+    "default": "0",
     "max": 3000.0,
     "min": 0.0,
     "type": "number"

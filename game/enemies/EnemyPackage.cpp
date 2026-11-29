@@ -153,6 +153,8 @@ const std::vector<F>& attackFields() {
         {"triggerRadius", T::Number, 8, 200, "", false, false, "32"},
         {"wave", T::Number, 0, 200, "", false, false, "0"},
         {"waveFrequency", T::Number, 0, 10, "", false, false, "0"},
+        {"accel", T::Number, -3000, 3000, "", false, false, "0"},
+        {"maxSpeed", T::Number, 0, 3000, "", false, false, "0"},
     };
     return f;
 }

@@ -5985,6 +5985,8 @@
     "Rayon": "Beam",
     "Rayon d'alerte": "Alert radius",
     "Rayon d'explosion (bombes)": "Explosion radius (bombs)",
+    "Accélération (px/s², < 0 : freine)": "Acceleration (px/s², < 0: slows down)",
+    "Vitesse max (0 = 3 × la sienne)": "Top speed (0 = 3 × its own)",
     "Ondulation (px, 0 = non)": "Wave (px, 0 = none)",
     "Fréquence (Hz, 0 = 2)": "Frequency (Hz, 0 = 2)",
     "Mine de proximité": "Proximity mine",

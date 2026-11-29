@@ -88,6 +88,9 @@ bool editShotRules(UIContext& ui, FieldRow& row, float x, float& y, float w, Att
     // Trajectoire ondulée: a swing across its flight.
     num("sh_wave", "Ondulation (px, 0 = non)", s.wave, 1, 0, 200, "%.0f");
     if (s.wave > 0.0f) num("sh_wfrq", "Fréquence (Hz, 0 = 2)", s.waveFrequency, 0.1f, 0, 10, "%.1f");
+    // Accélération: from a slow start up to its top speed, or slowed down until it hangs in the air.
+    num("sh_accel", "Accélération (px/s², < 0 : freine)", s.accel, 20, -3000, 3000, "%.0f");
+    if (s.accel > 0.0f) num("sh_vmax", "Vitesse max (0 = 3 × la sienne)", s.maxSpeed, 10, 0, 3000, "%.0f");
     return c;
 }
 

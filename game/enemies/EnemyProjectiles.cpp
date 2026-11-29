@@ -153,6 +153,10 @@ void EnemyShots::step(GameWorld& w, Projectile& p, float dt) {
         finish(w, p, p.pos, false);
         return;
     }
+    if (s.hanging) {
+        touch(w, p);  // stopped in the air, it waits for its end (its burst, its fragments)
+        return;
+    }
     if (s.resting) {
         if (grounded(w, p)) {
             touch(w, p);
@@ -211,6 +215,21 @@ void EnemyShots::fly(GameWorld& w, Projectile& p, float dt) {
         const float turn = std::clamp(diff, -p.homing * dt, p.homing * dt);
         const float speed = p.vel.length();
         p.vel = Vec2{dmath::cos(cur + turn), dmath::sin(cur + turn)} * speed;
+    }
+    if (r.accel != 0.0f) {
+        // Its speed along its flight changes by `accel` (px/s²), up to its top speed; slowed down to nothing, it
+        // stops and hangs there.
+        const float sp = p.vel.length();
+        const float top = r.maxSpeed > 0.0f ? r.maxSpeed : std::max(120.0f, s.speed * 3.0f);
+        const float next = std::clamp(sp + r.accel * dt, 0.0f, std::max(top, r.accel < 0.0f ? sp : 0.0f));
+        if (next <= 0.0f) {
+            s.hanging = true;
+            p.vel = {};
+            p.gravity = 0.0f;
+            w.playSound("sounds/charge_ready.wav", p.pos, 0.3f, 0.8f);
+            return;
+        }
+        p.vel = (sp > 0.01f ? p.vel / sp : s.dir) * next;
     }
     Vec2 np = p.pos + p.vel * dt;
     if (r.wave > 0.0f) {
@@ -567,6 +586,13 @@ void EnemyShots::draw(Renderer& r, LightMap& lights, const Projectile& p, Vec2 p
                 lights.add(pos, set ? 40.0f : 22.0f, Color{255, 70, 70, 255});
             }
         }
+    }
+    if (s.hanging) {
+        // Hanging in the air: it swells and throbs faster as its end comes.
+        const float k = std::clamp(1.0f - p.life / 2.0f, 0.0f, 1.0f);
+        const float pulse = 0.5f + 0.5f * std::sin(p.age * (6.0f + 24.0f * k));
+        r.drawWorldGlow(pos, p.radius * (2.4f + 1.6f * k), p.light.withAlpha(static_cast<uint8_t>(90 + 120 * pulse)));
+        lights.add(pos, 24.0f + 16.0f * k, p.light);
     }
     if (s.flash > 0.0f) r.drawWorldGlow(pos, p.radius * 3.0f, Color{255, 255, 255, static_cast<uint8_t>(std::min(1.0f, s.flash / 0.15f) * 200.0f)});
 }
