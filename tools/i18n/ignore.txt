@@ -425,3 +425,11 @@ memory
 {0}info
 {0}time
 json
+# Projectiles à comportement (game/enemies/ShotRules.cpp, EnemyPackage.cpp): attack field names, never shown
+attacks[{0}].
+{0}boomerang
+bounces
+fuse
+mine
+shard
+sticky
