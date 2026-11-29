@@ -136,6 +136,7 @@ fs::path TasTraining::toolPath() {
 fs::path TasTraining::localRoot() { return Paths::savesDir() / "tas_local"; }
 
 fs::path TasTraining::partialFile(const TasPair& p) { return trainingDir() / (fileStem(p) + ".partial.cprz"); }
+fs::path TasTraining::progressFileFor(const TasPair& p) { return trainingDir() / (fileStem(p) + ".progress.json"); }
 
 int TasTraining::cores() { return std::max(1, SDL_GetNumLogicalCPUCores()); }
 
@@ -384,14 +385,16 @@ void TasTraining::launch(Job& j) {
     }
     std::error_code ec;
     fs::create_directories(trainingDir(), ec);
-    j.progressFile = trainingDir() / (fileStem(j.pair) + ".progress.json");
+    j.progressFile = progressFileFor(j.pair);
     j.stopFile = trainingDir() / (fileStem(j.pair) + ".stop");
     j.adviceFile = tasAdviceFileFor(j.progressFile);
     fs::remove(j.progressFile, ec);
     fs::remove(j.stopFile, ec);
     fs::remove(j.adviceFile, ec);
     fs::remove(tasRunsFileFor(j.progressFile), ec);
+    fs::remove(tasCandidateFileFor(j.progressFile), ec);  // (2.109: the last training's candidate)
     j.advice.clear();
+    j.threadsWanted = j.threadsCommand = 0;
     j.runs.reset();
     const fs::path seed = seedFor ? seedFor(j.pair) : fs::path();
     j.hasSeed = !seed.empty();
@@ -807,7 +810,7 @@ bool TasTraining::sendAdvice(const TasPair& p, TasAdvice a, std::string* why) {
         if (j.advice.size() >= static_cast<size_t>(TasAdvice::kMaxAdvice)) return fail("Trop de conseils pour cet entraînement : arrêtez-le et relancez-le.");
         a.id = static_cast<int>(j.advice.size()) + 1;
         j.advice.push_back(a);
-        if (!FileUtil::writeTextAtomic(j.adviceFile, tasAdviceFileJson(j.advice).dump() + "\n")) {
+        if (!writeAdvice(j)) {
             j.advice.pop_back();
             return fail("Écriture du conseil impossible.");
         }
@@ -815,6 +818,45 @@ bool TasTraining::sendAdvice(const TasPair& p, TasAdvice a, std::string* why) {
         return true;
     }
     return fail("Cette paire ne s'entraîne pas en ce moment.");
+}
+
+bool TasTraining::writeAdvice(Job& j) const {
+    std::vector<TasAdvice> all = j.advice;
+    if (j.threadsWanted > 0) {
+        TasAdvice c;
+        c.kind = TasAdvice::Kind::Threads;
+        c.id = 1000 + j.threadsCommand;  // (never an advice's number: those count from 1, at most kMaxAdvice)
+        c.threads = j.threadsWanted;
+        all.push_back(c);
+    }
+    return FileUtil::writeTextAtomic(j.adviceFile, tasAdviceFileJson(all).dump() + "\n");
+}
+
+int TasTraining::maxThreads() { return std::clamp(cores() - 1, 1, TasTrainingSettings::kMaxThreads); }
+
+bool TasTraining::setThreads(int n, std::string* why) {
+    n = std::clamp(n, 1, maxThreads());
+    if (settings_.threadsPerJob != n) {
+        settings_.threadsPerJob = n;
+        saveSettings();
+    }
+    for (auto& jp : jobs_) {
+        Job& j = *jp;
+        if (j.state != JobState::Running) continue;
+        if (j.adviceFile.empty()) {
+            if (why) *why = "L'IA du TAS n'est pas active pour cet entraînement : ses essayeurs changeront au prochain.";
+            return false;
+        }
+        if (j.threadsWanted == n) continue;
+        j.threadsWanted = n;
+        ++j.threadsCommand;
+        if (!writeAdvice(j)) {
+            if (why) *why = "Écriture de la commande impossible.";
+            return false;
+        }
+        Log::info("TAS : {} essayeurs demandés à l'entraînement de {}", n, j.pair.key());
+    }
+    return true;
 }
 
 void TasTraining::ended(Job& j) {

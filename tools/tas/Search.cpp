@@ -1558,6 +1558,20 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
         std::stable_sort(r.begin(), r.end(), [](const Ranked& a, const Ranked& b) {
             return a.j.measured != b.j.measured ? a.j.measured : a.finish() < b.finish();
         });
+        // 2.109: each arrival's time over the section (the potential), the best estimated ones (the candidate).
+        if (opt.onSectionTime || opt.onArrival) {
+            const float startClock = workers[0]->baseProgress().clock;
+            int told = 0;
+            for (const Ranked& x : r) {
+                if (opt.onSectionTime && x.a.p.waypoint > course.sectionEnds()[s]) opt.onSectionTime(s, x.a.p.clock - startClock, x.a.source);
+                if (opt.onArrival && !x.j.measured && x.a.source != "best" && told < 3) {
+                    std::vector<InputFrame> whole = run;
+                    whole.insert(whole.end(), x.a.frames.begin(), x.a.frames.end());
+                    opt.onArrival(whole, s + 1, x.a.p.clock, x.finish(), x.a.source);
+                    ++told;
+                }
+            }
+        }
         // The fastest measured finish: a whole run, verified from the load, kept when faster.
         const Ranked* top = nullptr;
         for (const Ranked& x : r)

@@ -96,6 +96,8 @@ public:
     std::function<void(const TasAdvice& a, const TasAdviceState& st)> onDone;
     std::function<void(const TasAdvice& a, const TasAdviceState& st)> onVerdict;
     std::function<void(const TasAdvice& a)> retry;
+    /// 2.109: « − / + essayeurs »: the essayeurs wanted (applied by the training at once: its round ends).
+    std::function<void(int threads)> onThreads;
     /// 2.106: a Target advice's worker started (the best run's arena: `before`), and done.
     void targetStarted(int id, const ArenaStudy& before, float bestClock);
     void targetDone(int id, const TargetOutcome& r);
@@ -124,6 +126,7 @@ private:
         bool verdictSaid = false;
     };
     int applies_ = 0;
+    std::vector<int> threadsSeen_;  // the Threads commands applied (each once; never kept as advice)
     Entry* find(int id);
     const Entry* find(int id) const;
     std::filesystem::path file_;

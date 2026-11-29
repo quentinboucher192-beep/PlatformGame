@@ -250,8 +250,9 @@ Json TasAdvice::toJson() const {
                     : kind == Kind::Apply  ? "apply"
                     : kind == Kind::Target ? "target"
                     : kind == Kind::Retry  ? "retry"
-                    : kind == Kind::Focus  ? "focus"
-                                           : "trajectory";
+                    : kind == Kind::Focus   ? "focus"
+                    : kind == Kind::Threads ? "threads"
+                                            : "trajectory";
     Json j = {{"id", id},
               {"kind", k},
               {"rect", Json::array({std::lround(x0), std::lround(y0), std::lround(x1), std::lround(y1)})},
@@ -272,6 +273,7 @@ Json TasAdvice::toJson() const {
         for (const TasAdviceTarget& x : targets) t.push_back({{"id", x.id}, {"goal", tasTargetGoalId(x.goal)}, {"name", x.name}, {"side", x.side}});
         j["targets"] = t;
     }
+    if (kind == Kind::Threads) j["threads"] = threads;
     if (kind == Kind::Retry) {
         j["level"] = level;
         j["category"] = category;
@@ -292,7 +294,14 @@ std::optional<TasAdvice> TasAdvice::fromJson(const Json& j) {
     else if (kind == "target") a.kind = Kind::Target;
     else if (kind == "retry") a.kind = Kind::Retry;
     else if (kind == "focus") a.kind = Kind::Focus;
+    else if (kind == "threads") a.kind = Kind::Threads;
     else if (kind != "trajectory") return std::nullopt;  // (« apply » is the tool's own)
+    if (a.kind == Kind::Threads) {
+        // 2.109: a command (no frame, no words): the essayeurs wanted.
+        a.threads = jget<int>(j, "threads", 0);
+        if (a.threads < 1 || a.threads > kMaxThreads) return std::nullopt;
+        return a;
+    }
     if ((a.kind == Kind::Config || a.kind == Kind::Forget || a.kind == Kind::Retry) && !tasHexParse(jstr(j, "config"), a.config)) return std::nullopt;
     auto plainId = [](const std::string& id, size_t max) {
         return !id.empty() && id.size() <= max &&
@@ -385,12 +394,15 @@ std::vector<TasAdvice> tasAdviceFileParse(const std::string& text) {
     const Json j = Json::parse(text, nullptr, false);
     if (j.is_discarded() || !j.is_object() || jstr(j, "format") != kTasAdviceFormat) return out;
     if (const Json a = jfield(j, "advice", Json::array()); a.is_array())
-        for (const Json& x : a) {
-            if (out.size() >= static_cast<size_t>(TasAdvice::kMaxAdvice)) break;
+        for (size_t advice = 0, commands = 0; const Json& x : a) {
+            if (advice >= static_cast<size_t>(TasAdvice::kMaxAdvice) && commands >= 4) break;
             if (auto v = TasAdvice::fromJson(x)) {
+                // (a command — the essayeurs — never counts among the advice)
+                size_t& n = v->kind == TasAdvice::Kind::Threads ? commands : advice;
+                if (n >= (v->kind == TasAdvice::Kind::Threads ? 4u : static_cast<size_t>(TasAdvice::kMaxAdvice))) continue;
                 bool dup = false;
                 for (const TasAdvice& o : out) dup = dup || o.id == v->id;
-                if (!dup) out.push_back(std::move(*v));
+                if (!dup) out.push_back(std::move(*v)), ++n;
             }
         }
     return out;

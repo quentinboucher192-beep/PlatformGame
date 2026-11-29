@@ -11,7 +11,9 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
+#include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <thread>
 #include <vector>
@@ -27,6 +29,8 @@
 #include "game/online/OnlineService.h"
 #include "game/online/Replay.h"
 #include "game/planets/PlanetData.h"
+#include "game/ghost/GhostStore.h"
+#include "game/tas/TasAdvice.h"
 #include "game/tas/TasCurve.h"
 #include "game/tas/TasFile.h"
 #include "game/tas/TasOnline.h"
@@ -174,6 +178,108 @@ TEST_CASE("tas training: cosmic_tas, launched as a child, reports its progress a
     auto last = FileUtil::readText(progress);
     auto end = last ? TasProgress::parse(*last) : std::nullopt;
     CHECK(end && end->phase == TasPhase::Stopped && end->explored > 0);
+}
+
+// 2.109 (docs/TAS.md « Les essayeurs en direct »): « − / + essayeurs » while it trains — the command in its advice
+// file, the round under way ends, the next one runs on them —, up then down: nothing lost (its best only ever faster,
+// its progress consistent: as many essayeurs listed as it runs), then stopped cleanly; its leading candidate written
+// next to its progress file (a replay of the level, its facts in the progress file).
+TEST_CASE("tas training: the essayeurs changed live, up then down, without restarting or losing anything") {
+    const fs::path tool = TasTraining::toolPath();
+    if (tool.empty()) {
+        std::printf("  AVERTISSEMENT : cosmic_tas absent à côté des tests (COSMIC_BUILD_TAS=OFF) : non testé\n");
+        return;
+    }
+    const fs::path dir = freshDir("threads");
+    const fs::path progress = dir / "x.progress.json", adviceFile = tasAdviceFileFor(progress);
+    SDL_Process* p = TasTraining::spawn({Paths::toUtf8(tool), "sylvanox_01", "ANY_PERCENT", "--until-stopped", "--round", "0.2", "--threads", "1", "--seed", "7",
+                                         "--seed-replay", "tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz", "--portfolio", "--director", "--advice",
+                                         Paths::toUtf8(adviceFile), "--progress", Paths::toUtf8(progress), "--stop-on-stdin", "--out", Paths::toUtf8(dir / "out"),
+                                         "--user-dir", Paths::toUtf8(Paths::userDir())});
+    CHECK(p != nullptr);
+    if (!p) return;
+    int64_t best = 0;
+    bool lost = false, inconsistent = false;
+    std::optional<TasProgress> seen;
+    // (every read: its best never slower than one seen before; its essayeurs listed as many as it runs, once applied)
+    auto waitFor = [&](const std::function<bool(const TasProgress&)>& cond, int seconds) {
+        for (int i = 0; i < seconds * 20; ++i) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+            auto t = FileUtil::readText(progress);
+            auto x = t ? TasProgress::parse(*t) : std::nullopt;
+            if (!x) continue;
+            seen = x;
+            if (x->bestMs > 0) {
+                if (best > 0 && x->bestMs > best) std::printf("  meilleure %lld ms après %lld ms (tour %d, %d essayeurs)\n", static_cast<long long>(x->bestMs),
+                                                              static_cast<long long>(best), x->round, x->threads);
+                lost = lost || (best > 0 && x->bestMs > best);
+                best = best > 0 ? std::min(best, x->bestMs) : x->bestMs;
+            }
+            // (searching: its essayeurs counted, at most as many listed — the list follows at the round's first plan)
+            const bool bad = x->phase == TasPhase::Searching && (x->threads < 1 || x->threads > 3 || x->workers.size() > 3);
+            if (bad) std::printf("  incohérent : %d essayeurs, %zu listés\n", x->threads, x->workers.size());
+            inconsistent = inconsistent || bad;
+            if (cond(*x)) return true;
+        }
+        return false;
+    };
+    auto command = [&](int id, int n) {
+        TasAdvice c;
+        c.kind = TasAdvice::Kind::Threads;
+        c.id = id;
+        c.threads = n;
+        CHECK(FileUtil::writeTextAtomic(adviceFile, tasAdviceFileJson({c}).dump() + "\n"));
+    };
+    auto applied = [](int n) {
+        return [n](const TasProgress& x) { return x.phase == TasPhase::Searching && x.threads == n && static_cast<int>(x.workers.size()) == n; };
+    };
+    auto said = [](const TasProgress& x, int to) {
+        for (const TasThought& t : x.thoughts)
+            if (t.code == "threads" && t.n.size() >= 2 && static_cast<int>(t.n[1]) == to) return true;
+        return false;
+    };
+    const auto t0 = std::chrono::steady_clock::now();
+    const bool started = waitFor([](const TasProgress& x) { return x.phase == TasPhase::Searching && x.bestMs > 0 && x.threads == 1 && x.round >= 1; }, 120);
+    CHECK(started);
+    const int64_t before = best;
+    // Up: 1 → 3.
+    command(1001, 3);
+    const bool up = started && waitFor(applied(3), 120);
+    CHECK(up);
+    CHECK(seen && said(*seen, 3));
+    const auto t1 = std::chrono::steady_clock::now();
+    // Down: 3 → 1 (the round under way ends: what it found kept).
+    command(1002, 1);
+    const bool down = up && waitFor(applied(1), 120);
+    CHECK(down);
+    CHECK(seen && said(*seen, 1));
+    const auto t2 = std::chrono::steady_clock::now();
+    CHECK(!lost && !inconsistent);
+    CHECK(best > 0 && best <= before);
+    // Stopped: cleanly, its best kept; its candidate written (its replay of the level, its facts).
+    if (SDL_IOStream* in = SDL_GetProcessInput(p)) SDL_CloseIO(in);
+    bool exited = false;
+    int code = -1;
+    for (int i = 0; i < 1200 && !exited; ++i) {
+        exited = SDL_WaitProcess(p, false, &code);
+        if (!exited) std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+    CHECK(exited && code == 0);
+    if (!exited) SDL_KillProcess(p, true);
+    SDL_DestroyProcess(p);
+    auto last = FileUtil::readText(progress);
+    auto end = last ? TasProgress::parse(*last) : std::nullopt;
+    CHECK(end && end->phase == TasPhase::Stopped && end->threads == 1 && end->bestMs > 0 && end->bestMs <= before);
+    CHECK(end && end->candidate.seq > 0 && end->candidate.estimateMs > 0 && end->candidate.estimateMs <= end->bestMs + 1);
+    CHECK(end && !end->sectionBests.empty());
+    std::string err;
+    auto cand = GhostStore::loadReplay(tasCandidateFileFor(progress), &err);
+    CHECK(cand && cand->exact() && cand->levelId == "sylvanox_01" && cand->frames.size() > 2);
+    auto secs = [](auto a, auto b) { return std::chrono::duration<double>(b - a).count(); };
+    if (end)
+        std::printf("  essayeurs 1 → 3 en %.1f s, 3 → 1 en %.1f s · meilleure %lld ms (départ %lld) · candidate n°%lld : %d sections, fin estimée %lld ms%s\n",
+                    secs(t0, t1), secs(t1, t2), static_cast<long long>(end->bestMs), static_cast<long long>(before), static_cast<long long>(end->candidate.seq),
+                    end->candidate.sections, static_cast<long long>(end->candidate.estimateMs), end->candidate.verified ? " (vérifiée)" : "");
 }
 
 // The attempts counted in windows (cosmic_tas --progress): exact counts, a median from a bounded

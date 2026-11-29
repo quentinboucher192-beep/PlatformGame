@@ -100,6 +100,12 @@ Director::Plan Director::decide(float bestClock, int first, int last) {
     return plan;
 }
 
+void Director::setThreads(int n) {
+    std::lock_guard<std::mutex> l(m_);
+    threads_ = std::max(1, n);
+    workers_.resize(static_cast<size_t>(threads_));
+}
+
 void Director::done(const Part& part, float before, float after, double seconds) {
     P_.record(part.arm, seconds * part.threads, before, after);
 }

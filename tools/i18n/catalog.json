@@ -4879,6 +4879,12 @@
    ]
   },
   {
+   "fr": "assemblage",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "Assets",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -5886,6 +5892,12 @@
    ]
   },
   {
+   "fr": "Attention",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
    "fr": "Attention : changer leurs règles change ses combats ; les replays enregistrés ne se rejoueraient plus à l'identique. Une telle modification demande une nouvelle version de simulation (docs/HITBOX_PARTS.md).",
    "where": [
     "editors/enemy_editor/EnemyEditorParts.cpp"
@@ -6625,6 +6637,12 @@
    "fr": "Aucun effet de victoire créé pour l'instant : « Nouvel effet » pour commencer.",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun entraînement de cette paire n'a laissé de candidate sur cet ordinateur.",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -10370,6 +10388,12 @@
    ]
   },
   {
+   "fr": "branche",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "Branche : je garde le début jusqu'au CP{0} ({1} s d'avance) et j'entraîne la suite.",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -11748,6 +11772,36 @@
    "fr": "candidat {0} · vérification…",
    "where": [
     "ui/screens/AdminTas.cpp"
+   ]
+  },
+  {
+   "fr": "candidate en cours — pas encore vérifiée jusqu'à l'arrivée",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Candidate en tête : {0} à {1} · fin estimée {2}",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Candidate en tête : {0} à {1} · fin estimée {2} ({3} vs TAS actuel {4})",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Candidate en tête : {0}, course entière",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Candidate en tête : {0}, course entière ({1} vs TAS actuel {2})",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -20219,6 +20273,7 @@
    "fr": "CP{0}",
    "where": [
     "game/tas/TasProgress.cpp",
+    "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasCurve.cpp",
     "ui/screens/AdminTasMap.cpp"
    ]
@@ -21355,12 +21410,6 @@
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/BossTrainingScene.cpp",
     "ui/screens/ChallengesScene.cpp"
-   ]
-  },
-  {
-   "fr": "Cœurs alloués",
-   "where": [
-    "ui/screens/AdminTas.cpp"
    ]
   },
   {
@@ -27398,6 +27447,12 @@
    ]
   },
   {
+   "fr": "en direct",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
    "fr": "EN DIRECT · avec les clans de la chute",
    "where": [
     "ui/screens/BossStoryScene.cpp"
@@ -28843,6 +28898,12 @@
    ]
   },
   {
+   "fr": "entraînement arrêté, dernière candidate du {0}",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
    "fr": "Entraînement avec réapparitions : hors classements, aucun record",
    "where": [
     "ui/screens/ResultsScene.cpp"
@@ -29731,6 +29792,25 @@
    "fr": "ESSAYEURS",
    "where": [
     "ui/screens/AdminTasMind.cpp"
+   ]
+  },
+  {
+   "fr": "Essayeurs",
+   "where": [
+    "ui/screens/AdminTas.cpp",
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Essayeurs : {0} → {1}, dès ce tour (rien de ce qui a été trouvé n'est perdu).",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Essayeurs demandés : {0}. L'entraînement passe à eux dès son prochain tour, sans rien perdre.",
+   "where": [
+    "ui/screens/AdminTas.cpp"
    ]
   },
   {
@@ -39553,6 +39633,12 @@
    ]
   },
   {
+   "fr": "L'entraînement n'a pas encore de candidate : la première s'affiche ici dès qu'il en trouve une.",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
    "fr": "L'entraînement ne compte jamais : ni succès, ni statistiques des boss, ni records, ni progression, ni récompenses, rien en ligne. Il est indiqué à l'écran pendant tout le combat.",
    "where": [
     "data/news/changelog.json"
@@ -39712,6 +39798,12 @@
    "fr": "L'IA DU TAS",
    "where": [
     "ui/screens/AdminTasMind.cpp"
+   ]
+  },
+  {
+   "fr": "L'IA du TAS n'est pas active pour cet entraînement : ses essayeurs changeront au prochain.",
+   "where": [
+    "game/tas/TasTraining.cpp"
    ]
   },
   {
@@ -41614,6 +41706,12 @@
    "fr": "LA SITUATION",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "la somme des meilleures sections de cet entraînement, pas une seule course",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -45445,15 +45543,15 @@
    ]
   },
   {
-   "fr": "Lecture de la définition en ligne et des niveaux de la campagne…",
+   "fr": "Lecture de la candidate en tête…",
    "where": [
-    "editors/enemy_editor/EnemyEditorPublish.cpp"
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
-   "fr": "Lecture de la meilleure course…",
+   "fr": "Lecture de la définition en ligne et des niveaux de la campagne…",
    "where": [
-    "ui/screens/AdminTasBest.cpp"
+    "editors/enemy_editor/EnemyEditorPublish.cpp"
    ]
   },
   {
@@ -49568,6 +49666,12 @@
    "where": [
     "ui/screens/AdminTasCurve.cpp",
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "meilleure course",
+   "where": [
+    "game/tas/TasProgress.cpp"
    ]
   },
   {
@@ -56696,6 +56800,12 @@
    ]
   },
   {
+   "fr": "PAR SECTION · CANDIDATE / TAS ACTUEL",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
    "fr": "PAR SECTION · MEILLEURE COURSE / TAS ACTUEL",
    "where": [
     "ui/screens/AdminTasBest.cpp"
@@ -57721,6 +57831,24 @@
    ]
   },
   {
+   "fr": "Pas encore de candidate · meilleure course vérifiée ici : {0} (le TAS actuel)",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Pas encore de candidate · meilleure course vérifiée ici : {0} (pas de TAS affiché aujourd'hui pour comparer)",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Pas encore de candidate · meilleure course vérifiée ici : {0} ({1} vs TAS actuel {2})",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
    "fr": "Pas encore de contenu : un éditeur doit envoyer le niveau.",
    "where": [
     "ui/screens/ProjectsScene.cpp"
@@ -57834,6 +57962,12 @@
    "fr": "pas encore lu : l'entraînement est-il lancé ?",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "pas encore mesurée",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -61949,6 +62083,30 @@
    "where": [
     "engine/input/InputTypes.cpp",
     "ui/studio/StudioCanvas.cpp"
+   ]
+  },
+  {
+   "fr": "Potentiel (meilleures sections) : {0}",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Potentiel : incomplet",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Potentiel : {0}",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Potentiel : {0} sections sur {1} mesurées",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -68907,21 +69065,9 @@
    ]
   },
   {
-   "fr": "Rien de plus rapide pour l'instant : la meilleure course est le TAS actuel ({0}).",
-   "where": [
-    "ui/screens/AdminTasBest.cpp"
-   ]
-  },
-  {
    "fr": "Rien de plus rapide que la version en ligne",
    "where": [
     "ui/screens/AdminTas.cpp"
-   ]
-  },
-  {
-   "fr": "Rien de plus rapide que le TAS actuel ({0}) pour l'instant : {1} ({2}).",
-   "where": [
-    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -71332,6 +71478,12 @@
    "fr": "sa pluie de magma tombe",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "sa première section",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -76687,6 +76839,12 @@
    ]
   },
   {
+   "fr": "sur {0} cœurs (1 pour le jeu)",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "sur {0} · passages à 1/30 s près",
    "where": [
     "ui/screens/ReplayScene.cpp"
@@ -81849,6 +82007,12 @@
    ]
   },
   {
+   "fr": "trouvée par {0} ({1})",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
    "fr": "true ou false attendu",
    "where": [
     "game/enemies/EnemyPackage.cpp",
@@ -83409,6 +83573,12 @@
    "fr": "Un serpent de glace ! Gardons nos distances.",
    "where": [
     "data/levels/glacior_01.json"
+   ]
+  },
+  {
+   "fr": "Un seul essayeur demandé. L'entraînement passe à lui dès son prochain tour, sans rien perdre.",
+   "where": [
+    "ui/screens/AdminTas.cpp"
    ]
   },
   {
@@ -88898,6 +89068,12 @@
    "fr": "Vérifiée dans le vrai jeu : {0} s.",
    "where": [
     "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "vérifiée jusqu'à l'arrivée",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -94509,12 +94685,6 @@
    ]
   },
   {
-   "fr": "{0} · pas de TAS affiché aujourd'hui pour comparer",
-   "where": [
-    "ui/screens/AdminTasBest.cpp"
-   ]
-  },
-  {
    "fr": "{0} · pas encore téléchargée",
    "where": [
     "ui/screens/AdminEnemies.cpp"
@@ -94852,12 +95022,6 @@
    ]
   },
   {
-   "fr": "{0} · {1} vs TAS actuel {2}",
-   "where": [
-    "ui/screens/AdminTasBest.cpp"
-   ]
-  },
-  {
    "fr": "{0} · {1} zones",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
@@ -94891,6 +95055,12 @@
    "fr": "{0} · {1} · planète {2}",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · {1} · tour {2}",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -97398,6 +97568,12 @@
    "fr": "écriture de l'archive impossible",
    "where": [
     "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "Écriture de la commande impossible.",
+   "where": [
+    "game/tas/TasTraining.cpp"
    ]
   },
   {

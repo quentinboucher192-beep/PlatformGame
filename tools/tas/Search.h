@@ -158,6 +158,12 @@ struct SearchOptions {
     /// first: the run from the load to the section's end, the finish it gives — measured: re-joined to the
     /// exit; else estimated).
     std::function<void(const std::vector<InputFrame>& run, float finish, bool measured)> onWindowEnd;
+    /// 2.109 (docs/TAS.md « Meilleure course »): the arrivals at a section's end (the run from the load through
+    /// `sections` sections, the clock there, the finish it gives — estimated when it does not re-join —, where its
+    /// way came from), the best estimated ones of each section (the leading candidate); and every arrival's time
+    /// over its section (from the section's start: the theoretical potential).
+    std::function<void(const std::vector<InputFrame>& run, size_t sections, float clock, float finish, const std::string& source)> onArrival;
+    std::function<void(size_t section, float seconds, const std::string& source)> onSectionTime;
 };
 
 struct SearchOutcome {

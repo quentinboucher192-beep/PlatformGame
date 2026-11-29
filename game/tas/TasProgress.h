@@ -327,6 +327,34 @@ std::string tasWorkerText(const TasWorker& w);
 /// « Obstacle de 96 px à 32 px · élan 150 px/s · dash » (a configuration of the memory).
 std::string tasMemoryText(const TasMemoryEntry& e);
 
+/// 2.109 (docs/TAS.md « Meilleure course »): the run the essayeurs are computing that is the furthest ahead —
+/// partial (an arrival at a section's end, a lead of the trajectories or of an advice, not yet verified to the
+/// exit) or whole and verified —: how far it got, its estimated finish (its clock there plus the best run's rest
+/// from there), its lead on the best run there. Its inputs and its way are in the candidate's replay next to the
+/// progress file (tasCandidateFileFor), written when it changes (`seq`).
+struct TasCandidate {
+    int64_t seq = 0;          // 0: none yet
+    int sections = 0;         // the sections it went through (the end of the last one: its furthest point)
+    int64_t clockMs = 0;      // the level's clock there (a whole run: its time)
+    int64_t estimateMs = 0;   // its estimated finish (a whole run verified: its time)
+    int64_t leadMs = 0;       // ahead of the best run there (negative: behind)
+    bool verified = false;    // a whole run, verified by the normal replay playback
+    std::string source;       // what found it (Portfolio's arms, « branch », « advice », « beam »…)
+    std::string at;           // when (ISO)
+    std::vector<int64_t> splits;  // its clock at each checkpoint it reached (CP1 first)
+    bool operator==(const TasCandidate&) const = default;
+};
+/// 2.109: the best time found for a section in this training (from its start to its end, on any way that got
+/// there): the theoretical potential is their sum — never a single run.
+struct TasSectionBest {
+    int64_t ms = 0;       // 0: none yet
+    std::string source;   // what found it
+    int round = 0;
+    bool operator==(const TasSectionBest&) const = default;
+};
+/// « X.progress.json » → « X.progress.candidate.cprz ».
+fs::path tasCandidateFileFor(const fs::path& progressFile);
+
 struct TasProgress {
     static constexpr size_t kMaxWindows = 24;  // the last two minutes
     static constexpr int64_t kWindowMs = 5000;
@@ -389,6 +417,9 @@ struct TasProgress {
     std::vector<TasAdviceState> advice;
     std::vector<TasMemoryEntry> memoryHere;
     int64_t runsSequence = 0;
+    /// 2.109: the leading candidate, the best time of each section (the theoretical potential).
+    TasCandidate candidate;
+    std::vector<TasSectionBest> sectionBests;
 
     /// The process is done (stopped or failed): nothing more will be written.
     bool finished() const { return phase == TasPhase::Stopped || phase == TasPhase::Failed; }

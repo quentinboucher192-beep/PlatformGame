@@ -62,6 +62,7 @@
 #include "game/levels/LevelData.h"
 #include "game/online/LevelFingerprint.h"
 #include "game/online/Replay.h"
+#include "game/tas/TasCurve.h"
 #include "game/player/Player.h"
 #include "game/powers/Power.h"
 #include "game/tas/TasFile.h"
@@ -395,7 +396,9 @@ int main(int argc, char** argv) {
     const double roundSeconds = std::max(0.1, std::atof(value("--round", "10").c_str())) * 60.0;
     opt.budgetSeconds = untilStopped ? roundSeconds : std::max(0.1, std::atof(value("--budget", "30").c_str())) * 60.0;
     opt.threads = std::clamp(std::atoi(value("--threads", "2").c_str()), 1, 64);
-    const int allThreads = opt.threads;  // (a round with an advice worker running takes one less)
+    int allThreads = opt.threads;  // (a round with an advice worker running takes one less; 2.109: changed live)
+    std::atomic<int> wantThreads{opt.threads};
+    std::atomic<bool> threadsBreak{false};  // the round under way ended by « − / + essayeurs » (its section not done)
     opt.beam = std::clamp(std::atoi(value("--beam", "24").c_str()), 4, 4096);
     opt.planner = !flag("--no-planner");
     opt.phaseLeads = !flag("--no-phase-leads");
@@ -515,6 +518,14 @@ int main(int argc, char** argv) {
                     // « Réessayer » (the game's file): the usage's count reset, the training told before it writes.
                     RunCategory c = RunCategory::AnyPercent;
                     if (memory && categoryFromId(a.category, c)) memory->retry(a.config, a.level, c, a.startFrame);
+                };
+                // 2.109: « − / + essayeurs »: the round under way ends (what it found kept: its runs verified, its
+                // candidate), the next one runs on the essayeurs wanted.
+                adviceBoard->onThreads = [&wantThreads, &threadsBreak, adviceBoard](int n) {
+                    n = std::clamp(n, 1, 64);
+                    if (wantThreads.exchange(n) == n) return;  // (already asked)
+                    threadsBreak = true;
+                    adviceBoard->roundBreak = true;
                 };
                 portfolio->setAdvice(adviceArm.get());
                 director->advice = adviceBoard.get();
@@ -856,6 +867,7 @@ int main(int argc, char** argv) {
     int64_t bestMs = 0;
     std::mutex keepMutex;  // best, bestMs, improvements: the verifier's thread writes them
     std::vector<InputFrame> seedRun;  // 2.104: the run the training started from, verified (the map, a splice advice)
+    std::vector<int64_t> seedSplitsMs;  // 2.109: its clock at each checkpoint (the section bests' first times)
     if (!opt.seedRun.empty()) {
         training.edit([](TasProgress& p) { p.phase = TasPhase::Verifying; });
         const tas::Verified sv = tas::recordAndVerify(content, *level, *fp, category, opt.seedRun, 0);
@@ -865,6 +877,7 @@ int main(int argc, char** argv) {
             seedRun = opt.seedRun;
             bestMs = sv.record.timeMs;
             splits = splitsAt(sv.record.splits, cpIds);
+            for (const auto& sp : sv.record.splits) seedSplitsMs.push_back(sp.timeMs);
             say("Course de départ vérifiée : " + formatRunTime(bestMs));
             if (portfolio) say(splitsLine(best));
         } else {
@@ -904,6 +917,77 @@ int main(int argc, char** argv) {
     std::string lastWhy;
     std::atomic<int64_t> bestAtomic{bestMs};  // read by the search's threads (onRun)
     bool writeFailed = false;
+    // 2.109 (docs/TAS.md « Meilleure course »): the leading candidate — the run the essayeurs compute that gives the
+    // earliest finish (an arrival at a section's end not re-joined: its estimate; a lead of the trajectories or of an
+    // advice; a whole run verified: its time) — and the best time of each section (the theoretical potential). Its
+    // replay (inputs and way) written next to the progress file by the map's thread when it changes.
+    struct CandidateBox {
+        std::mutex m;
+        std::vector<InputFrame> run;
+        TasCandidate info;
+        bool dirty = false;
+        std::vector<TasSectionBest> bests;
+        bool bestsDirty = false;
+    } cand;
+    std::atomic<int> roundNow{0};
+    auto offerCandidate = [&](const std::vector<InputFrame>& run, size_t sections, float clock, float estimate, bool verified, const std::string& source) {
+        if (run.empty() || !(estimate > 0.0f) || estimate > 1.0e5f) return;
+        const int64_t est = clockMs(estimate);
+        if (!verified && bestAtomic.load() > 0 && est > bestAtomic.load()) return;  // (behind the best run: not ahead of anything)
+        std::lock_guard<std::mutex> l(cand.m);
+        if (cand.info.seq > 0) {
+            // (earlier finish; the same, verified; or the same line further on, as early: it progresses)
+            const bool extends = run.size() > cand.run.size() && std::equal(cand.run.begin(), cand.run.end(), run.begin()) && est <= cand.info.estimateMs + 50;
+            const bool better = est < cand.info.estimateMs || (verified && !cand.info.verified && est <= cand.info.estimateMs) || extends;
+            if (!better || (run == cand.run && verified == cand.info.verified)) return;
+        }
+        cand.run = run;
+        TasCandidate& k = cand.info;
+        ++k.seq;
+        k.sections = static_cast<int>(sections);
+        k.clockMs = clock > 0.0f ? clockMs(clock) : 0;
+        k.estimateMs = est;
+        k.verified = verified;
+        k.source = source;
+        k.at = tasIsoUtc(tasNowMs());
+        k.splits.clear();
+        cand.dirty = true;
+    };
+    auto sectionTime = [&](size_t s, float seconds, const std::string& source) {
+        if (!(seconds > 0.0f) || s >= 64) return;
+        const int64_t ms = clockMs(seconds);
+        std::lock_guard<std::mutex> l(cand.m);
+        if (cand.bests.size() <= s) cand.bests.resize(s + 1);
+        TasSectionBest& b = cand.bests[s];
+        if (b.ms > 0 && ms >= b.ms) return;
+        b.ms = ms;
+        b.source = source;
+        b.round = roundNow.load();
+        cand.bestsDirty = true;
+    };
+    opt.onArrival = [&](const std::vector<InputFrame>& run, size_t sections, float clock, float finish, const std::string& source) {
+        offerCandidate(run, sections, clock, finish, false, source);
+    };
+    opt.onSectionTime = sectionTime;
+    // The best run the training starts from (verified: it is the TAS or the run so far's best): the first candidate.
+    if (!best.empty() && bestMs > 0) {
+        offerCandidate(best, 0, static_cast<float>(bestMs) / 1000.0f, static_cast<float>(bestMs) / 1000.0f, true, "best");
+        int64_t prev = 0;
+        for (size_t k = 0; k <= seedSplitsMs.size(); ++k) {
+            const int64_t at = k < seedSplitsMs.size() ? seedSplitsMs[k] : bestMs;
+            if (at > prev) sectionTime(k, static_cast<float>(at - prev) / 1000.0f, "best");
+            prev = at;
+        }
+    }
+    {
+        // A lead of the trajectories, of an advice: as far as its sections, ahead of the best run there.
+        auto lead = opt.onLead;
+        opt.onLead = [&, lead](const std::vector<InputFrame>& prefix, size_t through, float ahead, const std::string& how) {
+            if (lead) lead(prefix, through, ahead, how);
+            const int64_t b = bestAtomic.load();
+            if (b > 0) offerCandidate(prefix, through, 0.0f, static_cast<float>(b) / 1000.0f - ahead, false, how.rfind("conseil", 0) == 0 ? "advice" : "trajectory");
+        };
+    }
     // A run verified (by the normal replay playback) and, when faster than the best, written —
     // never before its verification. On the verifier's thread (or after it has drained).
     auto keep = [&](const Verifier::Job& job) {
@@ -946,6 +1030,17 @@ int main(int argc, char** argv) {
                       v.record.collectibles, v.record.totalCollectibles, static_cast<long long>(v.record.explored));
         say(line);
         if (director) director->think(tas::Thought{"verify", "verified", {static_cast<double>(v.record.timeMs) / 1000.0}, job.source});
+        {
+            // 2.109: a whole run verified: a candidate at its time, and the time of each of its sections.
+            const size_t n = v.record.splits.size() + 1;
+            offerCandidate(job.run, n, static_cast<float>(v.record.timeMs) / 1000.0f, static_cast<float>(v.record.timeMs) / 1000.0f, true, job.source);
+            int64_t prev = 0;
+            for (size_t k = 0; k < n; ++k) {
+                const int64_t at = k < v.record.splits.size() ? v.record.splits[k].timeMs : v.record.timeMs;
+                if (at > prev) sectionTime(k, static_cast<float>(at - prev) / 1000.0f, job.source);
+                prev = at;
+            }
+        }
         best = job.run;
         bestMs = v.record.timeMs;
         bestAtomic = bestMs;
@@ -1009,6 +1104,65 @@ int main(int argc, char** argv) {
     // put in the progress file every second.
     std::atomic<bool> mapDone{false};
     std::thread mapThread;
+    // 2.109: the candidate written when it changed — played from the load (its way every 4 steps, its checkpoints),
+    // its replay next to the progress file (written whole, then renamed), its facts in the progress file.
+    std::unique_ptr<tas::Course> candCourse;
+    std::unique_ptr<tas::Sim> candSim;
+    auto writeCandidate = [&] {
+        std::vector<InputFrame> run;
+        TasCandidate info;
+        std::vector<TasSectionBest> bests;
+        bool runChanged = false, bestsChanged = false;
+        {
+            std::lock_guard<std::mutex> l(cand.m);
+            if (cand.dirty) run = cand.run, info = cand.info, runChanged = true, cand.dirty = false;
+            if (cand.bestsDirty) bests = cand.bests, bestsChanged = true, cand.bestsDirty = false;
+        }
+        if (runChanged && !run.empty()) {
+            if (!candSim) {
+                candCourse = std::make_unique<tas::Course>(*level, content, category);
+                candSim = std::make_unique<tas::Sim>(content, *level, *candCourse, category);
+            }
+            tas::Sim& sim = *candSim;
+            const tas::RunStudy g = sim.study(run);
+            const size_t cps = candCourse->sectionEnds().empty() ? 0 : candCourse->sectionEnds().size() - 1;
+            info.splits.clear();
+            for (size_t k = 0; k < g.ends.size() && k < cps; ++k) info.splits.push_back(clockMs(g.clockAt[std::min(g.ends[k], g.clockAt.size() - 1)]));
+            ReplayData d;
+            d.levelId = levelId;
+            d.levelHash = fp->hash;
+            d.attemptId = makeUuidV4();
+            d.seed = levelSeed(levelId);
+            d.keysPerSlot = true;
+            d.inputs = run;
+            sim.arena().restore(sim.origin());
+            for (size_t i = 0; i <= run.size(); ++i) {
+                if (i % 4 == 0) {
+                    const Player& pl = sim.world().player();
+                    ReplayFrame f;
+                    f.x = pl.feet().x, f.y = pl.feet().y;
+                    f.state = static_cast<uint8_t>(pl.state());
+                    f.health = static_cast<uint8_t>(std::clamp(pl.health, 0, 255));
+                    d.frames.push_back(f);
+                }
+                if (i < run.size()) sim.arena().step(run[i]);
+            }
+            const float end = sim.world().timer().elapsed();
+            sim.arena().restore(sim.origin());
+            d.durationMs = static_cast<uint32_t>(clockMs(end));
+            if (info.clockMs <= 0) info.clockMs = clockMs(end);
+            info.sections = std::max<int>(info.sections, static_cast<int>(g.ends.size()));
+            const fs::path file = tasCandidateFileFor(training.progressFile), tmp = file.string() + ".tmp";
+            std::error_code ec;
+            if (FileUtil::writeBinary(tmp, d.encode())) fs::rename(tmp, file, ec);
+            info.leadMs = bestAtomic.load() > 0 ? bestAtomic.load() - info.estimateMs : 0;
+        }
+        if (runChanged || bestsChanged) {
+            std::lock_guard<std::mutex> l(training.m);
+            if (runChanged) training.p.candidate = info;
+            if (bestsChanged) training.p.sectionBests = bests;
+        }
+    };
     if (portfolio && !training.progressFile.empty()) {
         mapThread = std::thread([&] {
             tas::MapExport map(content, *level, category, portfolio->trajectory().options());
@@ -1038,6 +1192,7 @@ int main(int argc, char** argv) {
                     training.p.sectionSpots = std::move(m.sectionSpots);
                     training.p.runsSequence = runsSeq;
                 }
+                writeCandidate();
                 for (int k = 0; k < 10 && !mapDone.load(); ++k) std::this_thread::sleep_for(std::chrono::milliseconds(100));
             }
         });
@@ -1428,11 +1583,27 @@ int main(int argc, char** argv) {
     bool lastBranch = false;
     do {
         ++round;
+        roundNow = round;
+        if (const int want = wantThreads.load(); want != allThreads) {
+            // 2.109: the essayeurs changed live: from this round on (the director's cores, the advice's, the front).
+            if (director) {
+                director->setThreads(want);
+                director->think(tas::Thought{"decide", "threads", {static_cast<double>(allThreads), static_cast<double>(want)}, {}});
+            }
+            say("Essayeurs : " + std::to_string(allThreads) + " -> " + std::to_string(want));
+            allThreads = want;
+            training.edit([&](TasProgress& p) { p.threads = allThreads; });
+        }
         if (round > 1) {
             const int64_t now = lastBranch ? branch.bestMs() : bestMs;
             const int64_t gain = roundFrom > 0 && now > 0 ? std::max<int64_t>(0, roundFrom - now) : 0;
-            if (lastBranch) branch.done(round - 1, focusFirst, focusLast, gain);
-            else planner.done(round - 1, focusFirst, focusLast, gain);
+            // (a round cut short by « − / + essayeurs »: its section not counted as searched — the front stays)
+            if (threadsBreak.exchange(false)) {
+            } else if (lastBranch) {
+                branch.done(round - 1, focusFirst, focusLast, gain);
+            } else {
+                planner.done(round - 1, focusFirst, focusLast, gain);
+            }
             lastRoundGain = lastBranch ? 0 : gain;
             opt.seed = baseSeed + static_cast<uint64_t>(round - 1) * 7919u;
         }
@@ -1674,6 +1845,10 @@ int main(int argc, char** argv) {
     if (adviceArm) adviceArm->stopWorkers();  // (its runs go to the verifier: stopped first)
     mapDone = true;
     if (mapThread.joinable()) mapThread.join();
+    if (portfolio && !training.progressFile.empty()) {
+        verifier.drain();
+        writeCandidate();  // (the last candidate, with the training's last runs)
+    }
     if (branching) branchVerifier.stop();
     verifier.stop();
     if (writeFailed) return finish(TasPhase::Failed, "Écriture impossible dans " + Paths::toUtf8(file.parent_path()), 1);

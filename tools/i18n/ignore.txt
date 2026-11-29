@@ -425,3 +425,4 @@ memory
 {0}info
 {0}time
 json
+candidate
