@@ -5985,6 +5985,7 @@
     "Rayon": "Beam",
     "Rayon d'alerte": "Alert radius",
     "Rayon d'explosion (bombes)": "Explosion radius (bombs)",
+    "Colle au décor (s, 0 = non)": "Sticks to the scenery (s, 0 = no)",
     "Coups pour le détruire (0 = non)": "Hits to destroy it (0 = never)",
     "Orbite avant le tir (s, 0 = non)": "Orbit before firing (s, 0 = none)",
     "Rayon de l'orbite (0 = auto)": "Orbit radius (0 = auto)",

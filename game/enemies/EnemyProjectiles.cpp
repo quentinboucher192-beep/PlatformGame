@@ -125,6 +125,7 @@ void EnemyShots::arm(const AttackDef& a, Projectile& p, const Enemy& shooter, in
         p.life = kMineLife + 5.0f;  // its flight, then its time on the ground (step)
         p.hitSound.clear();
     }
+    if (r.sticky > 0.0f) p.life = std::max(p.life, r.sticky + 4.0f);  // its flight, its time stuck, its fall
     if (r.fuse > 0.0f) {
         s.fuse = r.fuse;
         p.life = r.fuse + 1.0f;  // its fuse ends it, never its life
@@ -170,6 +171,19 @@ void EnemyShots::step(GameWorld& w, Projectile& p, float dt) {
         orbitStep(w, p, dt);
         touch(w, p);
         return;
+    }
+    if (s.stuck >= 0.0f) {
+        // Stuck where it hit: with a fuse it stays until it blows; else it drops after `sticky` seconds.
+        if (r.fuse <= 0.0f) s.stuck -= dt;
+        if (s.stuck > 0.0f || r.fuse > 0.0f) {
+            touch(w, p);
+            return;
+        }
+        s.stuck = -1.0f;
+        s.dropped = true;  // it falls and bursts where it lands
+        p.gravity = s.fall;
+        p.vel = s.normal * 20.0f;
+        w.particles().emit("split_splash", p.pos, 0.4f);
     }
     if (s.hanging) {
         touch(w, p);  // stopped in the air, it waits for its end (its burst, its fragments)
@@ -349,11 +363,27 @@ void EnemyShots::impact(GameWorld& w, Projectile& p, const Surface& h) {
         turnBack(w, p);
         return;
     }
+    if (r.sticky > 0.0f && !p.st.dropped) {
+        stick(w, p, h);
+        return;
+    }
     if (r.fuse > 0.0f || r.mine) {
         land(w, p, h);
         return;
     }
     finish(w, p, h.at, false, &h.normal);  // it bursts on the scenery, as every shot
+}
+
+void EnemyShots::stick(GameWorld& w, Projectile& p, const Surface& h) {
+    ShotState& s = p.st;
+    s.stuck = p.rules->sticky;
+    s.normal = h.normal;
+    s.resting = false;
+    p.vel = {};
+    p.gravity = 0.0f;
+    p.pos = h.at + h.normal * restLift(p);
+    w.particles().emit("split_splash", h.at, 0.5f);
+    w.playSound("sounds/web_hit.wav", p.pos, 0.5f, 1.2f);
 }
 
 bool EnemyShots::bounce(GameWorld& w, Projectile& p, const Surface& h) {
@@ -620,8 +650,8 @@ void EnemyShots::knock(GameWorld& w, Projectile& p, Vec2 from) {
 
 bool EnemyShots::spriteAngle(const Projectile& p, float& degrees, bool& flip) {
     if (!p.rules) return false;
-    if (p.st.resting) {
-        degrees = 0.0f;  // lying on the ground, upright
+    if (p.st.resting || p.st.stuck >= 0.0f) {
+        degrees = 0.0f;  // lying on the ground (or stuck), upright
         flip = false;
         return true;
     }
@@ -691,6 +721,11 @@ void EnemyShots::draw(Renderer& r, LightMap& lights, const Projectile& p, Vec2 p
         const float pulse = 0.5f + 0.5f * std::sin(p.age * (6.0f + 24.0f * k));
         r.drawWorldGlow(pos, p.radius * (2.4f + 1.6f * k), p.light.withAlpha(static_cast<uint8_t>(90 + 120 * pulse)));
         lights.add(pos, 24.0f + 16.0f * k, p.light);
+    }
+    if (s.stuck >= 0.0f && rules.fuse <= 0.0f && s.stuck < 0.6f) {
+        // About to drop: a drop of it stretching away from its surface.
+        const float k = 1.0f - s.stuck / 0.6f;
+        r.fillWorldCircle(pos + s.normal * (p.radius + 2.0f + 4.0f * k), 1.0f + 1.2f * k, p.light.withAlpha(200));
     }
     if (rules.shotHp > 1 && s.hp > 0) {
         // The hits it still takes: small pips over it.

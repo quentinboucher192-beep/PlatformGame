@@ -297,6 +297,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 | `splitSpeed` | nombre | `0` | 0 à 3000 | vitesse des fragments (0 = 0,75 × celle du tir) |
 | `splitSpread` | nombre | `0` | 0 à 360 | écart entre les fragments (degrés, 0 = tout autour) |
 | `spread` | nombre | `0` | -360 à 360 | écart entre projectiles (degrés) |
+| `sticky` | nombre | `0` | 0 à 10 | le tir colle où il touche le décor ce temps (s), puis tombe (§ 3.2) |
 | `stagger` | nombre | `0` | 0 à 1 | `rain`, `eruption` : impacts l'un après l'autre (s) |
 | `summonCount` | entier | `2` | 1 à 8 | `summon` : entités par appel |
 | `summonId` | entité | `glowmite` | une entité | `summon` : entité appelée (doit exister) |
@@ -322,7 +323,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 |---|---|
 | tous | `id`, `name`, `type`, `damage`, `range`, `minRange`, `telegraph`, `active`, `recover`, `cooldown`, `weight`, `telegraphAnim`, `attackAnim`, `knockback`, `sound`, `telegraphSound`, `origin`, `slow`, `slowDuration`, `lead`, `bursts`, `burstInterval`, `homing`, `homingTime` |
 | `contact`, `melee`, `slam` | les communs seulement |
-| `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` ; les comportements de leurs tirs (§ 3.2) : `fuse`, `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack`, `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage`, `boomerang`, `mine`, `armSeconds`, `triggerRadius`, `wave`, `waveFrequency`, `accel`, `maxSpeed`, `trail`, `trailDuration`, `trailSpacing`, `trailDamage`, `pierce`, `pierceWalls`, `orbitFirst`, `orbitRadius`, `shotHp` |
+| `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` ; les comportements de leurs tirs (§ 3.2) : `fuse`, `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack`, `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage`, `boomerang`, `mine`, `armSeconds`, `triggerRadius`, `wave`, `waveFrequency`, `accel`, `maxSpeed`, `trail`, `trailDuration`, `trailSpacing`, `trailDamage`, `pierce`, `pierceWalls`, `orbitFirst`, `orbitRadius`, `shotHp`, `sticky` |
 | `rain` | + `rainHeight` |
 | `eruption` | + `warningEffect`, `eruptionEffect` |
 | `lunge`, `charge` | `lungeSpeed` |
@@ -360,6 +361,7 @@ une mine qui se fragmente…). Code : `game/enemies/EnemyProjectiles.cpp` ; dans
 | Traversant | `pierce`, `pierceWalls` | `pierce` : il blesse un joueur et continue, `pierce` fois (jamais deux fois le même joueur) ; `pierceWalls` : il traverse les murs, les sols et les plateformes (il vole jusqu'à la fin de sa vie). |
 | Orbitaux avant tir | `orbitFirst`, `orbitRadius` | (`projectile`, `spread`, `arc`) les tirs d'une salve tournent d'abord autour de leur tireur, répartis sur le cercle (`orbitRadius`, 0 = juste autour de lui ; environ un tour en 2 s), en le suivant, pendant `orbitFirst` s ; puis chacun part tout droit vers Nova à `projectileSpeed` (son tireur mort : tout de suite). Ils blessent déjà en tournant ; leur guidage (`homingTime`) compte à partir de leur départ. |
 | Destructible | `shotHp` | Nova l'abat : chaque coup (son attaque, sa lame boomerang, son onde) ou chacun de ses tirs qui le touche lui retire un point (un tir de Nova s'y arrête, son onde continue) ; des points au-dessus de lui montrent ceux qui restent. Au dernier il **éclate**, sans danger (ni explosion, ni nuage, ni fragments). |
+| Collant | `sticky` | il colle là où il touche le décor (un mur, un plafond, un sol), y reste `sticky` s en blessant au contact (une goutte s'étire quand il va tomber), puis se détache, tombe et éclate où il retombe. Avec `fuse`, il reste collé jusqu'à son explosion (une grenade collante) ; avec `bounces`, il rebondit d'abord puis colle. |
 
 Exemple, une grenade lancée en cloche qui explose 2,5 s après son lancer :
 
@@ -454,6 +456,13 @@ Des bulles lentes qui ondulent, à crever en deux coups :
 ```json
 {"id": "bulles", "type": "spread", "count": 3, "spread": 16, "projectile": "spore", "projectileSpeed": 70,
  "wave": 14, "waveFrequency": 1.2, "shotHp": 2}
+```
+
+Une grenade collante : elle colle au premier mur et y explose 2,2 s après son lancer :
+
+```json
+{"id": "grenade_collante", "type": "projectile", "projectile": "acid_glob", "projectileSpeed": 200, "gravity": 120,
+ "explosionRadius": 34, "sticky": 2, "fuse": 2.2}
 ```
 
 Certaines règles ne vont pas ensemble, et sont refusées : `pierceWalls` avec `bounces`, `fuse`, `mine` ou `sticky`

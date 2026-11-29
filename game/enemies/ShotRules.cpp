@@ -18,7 +18,8 @@ ShotTrail shotTrailFromId(const std::string& id) {
 
 bool ShotRules::any() const {
     return fuse > 0.0f || bounceOnPlayerAttack || split > 0 || boomerang || mine || wave > 0.0f || accel != 0.0f ||
-           trail != ShotTrail::None || pierce > 0 || pierceWalls || orbitFirst > 0.0f || shotHp > 0;
+           trail != ShotTrail::None || pierce > 0 || pierceWalls || orbitFirst > 0.0f || shotHp > 0 ||
+           sticky > 0.0f;
 }
 
 void ShotRules::write(Json& j) const {
@@ -49,6 +50,7 @@ void ShotRules::write(Json& j) const {
     if (orbitFirst > 0.0f) j["orbitFirst"] = orbitFirst;
     if (orbitRadius > 0.0f) j["orbitRadius"] = orbitRadius;
     if (shotHp > 0) j["shotHp"] = shotHp;
+    if (sticky > 0.0f) j["sticky"] = sticky;
 }
 
 void ShotRules::read(const Json& j) {
@@ -78,6 +80,7 @@ void ShotRules::read(const Json& j) {
     orbitFirst = std::clamp(jget<float>(j, "orbitFirst", 0.0f), 0.0f, 10.0f);
     orbitRadius = std::clamp(jget<float>(j, "orbitRadius", 0.0f), 0.0f, 300.0f);
     shotHp = std::clamp(jget<int>(j, "shotHp", 0), 0, 3);
+    sticky = std::clamp(jget<float>(j, "sticky", 0.0f), 0.0f, 10.0f);
 }
 
 }  // namespace cosmic

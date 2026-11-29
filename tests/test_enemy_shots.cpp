@@ -631,6 +631,50 @@ TEST_CASE("Enemy shots: one of Nova's shots is spent on a destructible shot") {
     CHECK(!mineAlive);  // spent on it
 }
 
+// ===================================================================== 12. collant
+
+TEST_CASE("Enemy shots: a sticky shot sticks to the ceiling, stays its time, then drops and bursts below") {
+    ShotRoom r;
+    r.placePlayer(200.0f);
+    Enemy* e = r.spawn(idleShooter(), {1300.0f, kFloor});
+    r.launch(e, Json{{"type", "projectile"}, {"sticky", 1.0}}, {700.0f, 700.0f}, {0.0f, -300.0f});
+    CHECK(r.until([&] { return !r.shots().empty() && r.shots().front()->st.stuck >= 0.0f; }, 1.0f));
+    const Vec2 at = r.shots().front()->pos;
+    CHECK(at.y < 570.0f);  // on the ceiling (its bottom at 560)
+    for (int i = 0; i < 100; ++i) r.step();  // 0.83 s: still stuck
+    CHECK(r.shots().size() == 1 && r.shots().front()->pos == at && r.shots().front()->vel.lengthSq() == 0.0f);
+    float lowest = at.y;
+    CHECK(r.until(
+        [&] {
+            if (r.shots().empty()) return true;
+            lowest = std::max(lowest, r.shots().front()->pos.y);
+            return false;
+        },
+        2.0f));
+    CHECK(lowest > 780.0f);  // it fell to the floor, and burst there
+}
+
+TEST_CASE("Enemy shots: a sticky grenade stays stuck until its fuse blows") {
+    ShotRoom r;
+    r.placePlayer(200.0f);
+    Enemy* e = r.spawn(idleShooter(), {1300.0f, kFloor});
+    r.launch(e, Json{{"type", "projectile"}, {"sticky", 0.5}, {"fuse", 1.5}, {"explosionRadius", 30}}, {1300.0f, 660.0f},
+             {300.0f, 0.0f});
+    CHECK(r.until([&] { return !r.shots().empty() && r.shots().front()->st.stuck >= 0.0f; }, 1.0f));
+    const Vec2 at = r.shots().front()->pos;
+    CHECK(at.x > 1390.0f);  // on the right wall
+    float age = 0.0f;
+    CHECK(r.until(
+        [&] {
+            if (r.shots().empty()) return true;
+            CHECK(r.shots().front()->pos == at);  // never drops
+            age = r.shots().front()->age;
+            return false;
+        },
+        2.0f));
+    CHECK(std::abs(age - 1.5f) < 0.02f);
+}
+
 TEST_CASE("Enemy shots: a fuse plays the same twice") {
     CHECK(runDigest(grenade(), 300.0f, 560.0f, 400) == runDigest(grenade(), 300.0f, 560.0f, 400));
 }

@@ -50,6 +50,8 @@ private:
     static void impact(GameWorld& w, Projectile& p, const Surface& s);
     /// A bounce off the scenery (`bounces` left); false: too slow to hop off a floor again, it ends there.
     static bool bounce(GameWorld& w, Projectile& p, const Surface& s);
+    /// `sticky`: it sticks where it hits (a wall, a ceiling, a floor).
+    static void stick(GameWorld& w, Projectile& p, const Surface& s);
     /// A fuse meeting the scenery: it lies on a floor, slides off a wall or a ceiling.
     static void land(GameWorld& w, Projectile& p, const Surface& s);
     /// Whether something still holds it where it lies.

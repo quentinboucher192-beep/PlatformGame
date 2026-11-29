@@ -164,6 +164,7 @@ const std::vector<F>& attackFields() {
         {"orbitFirst", T::Number, 0, 10, "", false, false, "0"},
         {"orbitRadius", T::Number, 0, 300, "", false, false, "0"},
         {"shotHp", T::Int, 0, 3, "", false, false, "0"},
+        {"sticky", T::Number, 0, 10, "", false, false, "0"},
     };
     return f;
 }
