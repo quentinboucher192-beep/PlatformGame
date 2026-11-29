@@ -203,6 +203,9 @@ public:
     void onResume() override { reloadAll(); }
 
     void handleEvent(const SDL_Event& e) override {
+        // Files dragged over the window (from their entry to their drop or their exit): « Ennemis »'s drop zone lit.
+        if (e.type == SDL_EVENT_DROP_BEGIN || e.type == SDL_EVENT_DROP_POSITION) enemies_.dragOver(tab_ == kTabEnemies);
+        else if (e.type == SDL_EVENT_DROP_COMPLETE) enemies_.dragOver(false);
         // 2.61: a file dropped on the window goes to the Studio (Créations › Studio › Importer).
         if (e.type == SDL_EVENT_DROP_FILE && e.drop.data) {
             // An entity's files (a .cenemy, or its three files) dropped on « Ennemis »: imported.
@@ -362,6 +365,7 @@ public:
             if (tab_ == kTabCalendar) calendar_.drawTooltip();
             else if (tab_ == kTabCreations) creations_.drawTooltip();
             else if (tab_ == kTabTas) tas_.drawTooltip();  // the training curve's point or window
+            else if (tab_ == kTabEnemies && !enemies_.modal()) enemies_.drawTooltip();  // why « Supprimer… » is greyed
         }
         ui.end();
         if (back) g_.app.switchScene(makeMainMenu(g_), 0.3f);
@@ -1318,6 +1322,16 @@ private:
                 const std::string how = origin == "duplicate" ? std::string("en dupliquant une entité") : origin == "import" ? std::string("par un import")
                                                                                                                              : std::string("depuis « Créer nouveau »");
                 return {"Ennemi", ui.theme().violet, "a créé en ligne l'entité « " + ename + " » (" + jstr(en, "enemy_id") + ") " + how};
+            }
+            if (action == "admin_enemy_deleted") {
+                // « Supprimer… »: a tombstone, the levels holding it re-versioned without its objects.
+                std::string text = "a supprimé l'entité « " + ename + " » (" + jstr(en, "enemy_id") + ")";
+                const Json& levels = jfield(en, "levels", Json::array());
+                if (levels.empty()) text += " · aucun niveau en ligne ne la plaçait";
+                for (const Json& l : levels)
+                    text += " · « " + jstr(l, "level_name", jstr(l, "level_id")) + " » version " + std::to_string(jget<int>(l, "version", 0)) + " sans ses " +
+                            std::to_string(jget<int>(l, "objects", 0)) + " objets";
+                return {"Ennemi", ui.theme().danger, text};
             }
             if (action == "admin_enemy_published") {
                 std::string text = "a publié la révision " + std::to_string(jget<int>(en, "revision", 0)) + " de l'entité « " + ename + " »";

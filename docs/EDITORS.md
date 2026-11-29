@@ -199,6 +199,29 @@ est en lecture seule ici, comme une native (*Dupliquer pour modifier*).
     même), recule pour trouver un angle si le joueur est sur une corniche, et punit un joueur
     resté hors de portée (saut, pluie, éruptions, tirs en cloche). Tout passe par le hasard
     déterministe du moteur : un replay rejoue exactement le même combat.
+  * *&lt;dev&gt;* – les fichiers de l'entité tels qu'ils sont, à côté du formulaire :
+    * `enemy.json` et `animation.json` en texte (police à chasse fixe, numéros de ligne,
+      défilement, sélection, Ctrl+C / V / X / A, Ctrl+Z), **vérifiés en direct** avec les vraies
+      règles du format ([ENEMY_FORMAT.md](ENEMY_FORMAT.md) : `checkEnemyDefinition`,
+      `checkEnemyAnimation`, `checkEnemySprite`) : chaque erreur avec sa ligne, un clic (ou A /
+      Entrée dessus) y mène. *Appliquer* donne le texte à l'éditeur (les onglets du formulaire le
+      montrent aussitôt) ; il reste grisé tant que le texte a une erreur que l'entité n'avait pas
+      déjà (une erreur ancienne est marquée « déjà présent » et ne bloque pas). *Annuler les
+      modifications* revient au texte de l'éditeur. Le formulaire modifié, le texte suit tant
+      qu'il n'a pas de modification à lui ;
+    * `sprite.png`, la planche entière : zoom (pixels nets, molette, *−* / *+* / *Tout voir*),
+      déplacement (glisser), la grille des images (frameWidth × frameHeight) et le clip de chaque
+      ligne. *Remplacer le PNG…* (sélecteur de fichiers, ou un `.png` déposé sur la fenêtre),
+      vérifié d'abord (RGBA 8 bits, exactement la taille que l'animation demande) ; *Exporter le
+      PNG* (dossier des exports) ; petites retouches avec les outils du Studio (*Crayon*, *Gomme*,
+      *Pipette*, la couleur, *Annuler*).
+
+    Rien n'est écrit par l'onglet : *Enregistrer* écrit l'entité, son animation et sa planche
+    (une entité du joueur : sa planche sous son propre nom, `sprites/enemies/user/<id>_<sha12>.png`,
+    son animation la nomme) ; dans ADMINISTRATION › Ennemis, *Publier…* publie la définition (une
+    nouvelle révision). Une native, et une entité créée en ligne hors administration, restent en
+    lecture seule ; leur planche et leurs clips ne changent pas ici (une entité créée en ligne :
+    un import avec *Remplacer* les remplace).
 * **Arène de test** : l'ennemi évolue avec sa vraie IA ; *Jouer dans l'arène* donne le
   contrôle du joueur (Échap pour le rendre), *Réinitialiser*, *Tester : <attaque>* force
   l'attaque sélectionnée.

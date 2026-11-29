@@ -219,6 +219,19 @@ void LevelEditorScene::openLevel(const std::string& id) {
     bool builtin = e && e->source != ContentSource::User;
     readOnlySource_ = builtin && e ? (e->source == ContentSource::Package ? e->packageId : std::string{}) : std::string{};
     loadDocument(*lvl, builtin);
+    // Entities deleted by an administrator: their objects removed once from the player's own level, its file saved
+    // without them, and said (« N objets retirés : entité supprimée », LevelEditorDeleted.cpp).
+    removedObjects_.clear();
+    if (!builtin && !campaignMode_) {
+        removedObjects_ = removeDeletedEnemies(level_, g_.content);
+        if (!removedObjects_.empty()) {
+            history_.reset(level_.toJson());
+            dirty_ = true;
+            save();
+            modal_ = Modal::DeletedEnemies;
+            g_.ui.setFocus("modal/deletedok");
+        }
+    }
     if (builtin)
         flash(e->source == ContentSource::Package ? "Niveau importé : lecture seule. « Dupliquer pour modifier » crée votre copie."
                                                   : "Niveau de la campagne : lecture seule. « Dupliquer pour modifier » crée votre copie.");

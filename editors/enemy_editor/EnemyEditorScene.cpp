@@ -239,6 +239,7 @@ bool EnemyEditorScene::saveAnimation() {
     if (rel.empty() || fs::is_regular_file(Paths::assetsDir() / Paths::fromUtf8(rel), ec))
         rel = "animations/user/" + FileUtil::slugify(work_.id) + ".json";
     fs::path p = Paths::userDir() / "assets" / Paths::fromUtf8(rel);
+    if (!devWriteSheet()) return false;  // « <dev> »: a sheet replaced or retouched, written first (EnemyEditorDev.cpp)
     if (!FileUtil::saveJson(p, anim_->toJson())) return false;
     // Restore the original (possibly native) animation in the cache, then use the copy.
     discardAnimationEdits();

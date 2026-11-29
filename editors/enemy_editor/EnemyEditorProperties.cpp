@@ -46,7 +46,7 @@ void EnemyEditorScene::drawProperties(const Rect& r) {
     ui.r().fillRect(r, {12, 16, 32, 245});
     ui.r().fillRect({r.x, r.y, 1, r.h}, ui.theme().border);
     ui.pushId("props");
-    std::vector<std::string> tabs = {"Général", "IA", "Attaques", "Pouvoirs", "Résist.", "Butin", "Boss"};
+    std::vector<std::string> tabs = {"Général", "IA", "Attaques", "Pouvoirs", "Résist.", "Butin", "Boss", "<dev>"};
     ui.tabs("tabs", {r.x + ui.s(8), r.y + ui.s(8), r.w - ui.s(16), ui.s(44)}, tabs, tab_);
     Rect area{r.x, r.y + ui.s(60), r.w, r.h - ui.s(70)};
     const EnemyEditAccess acc = access();
@@ -76,6 +76,11 @@ void EnemyEditorScene::drawProperties(const Rect& r) {
         ui.labelWrapped(hint, {banner.x + ui.s(12), banner.y + ui.s(10) + headH + ui.s(8)}, tw, 16, ui.theme().textDim);
         area.y += banner.h + ui.s(8);
         area.h -= banner.h + ui.s(8);
+    }
+    if (tab_ == 7) {  // « <dev> »: its own room (the code and the sheet scroll themselves), EnemyEditorDev.cpp
+        drawDev(area);
+        ui.popId();
+        return;
     }
     float x = r.x + ui.s(16), w = r.w - ui.s(44);
     if (scrollTo_ >= 0.0f) {  // automated screenshots: the selected attack's settings in view

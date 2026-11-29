@@ -14,7 +14,7 @@ Une entité, ce sont **trois fichiers** :
 | `animation.json` | le découpage de sa planche : taille d'une image, pivot, clips |
 | `sprite.png` | sa planche : PNG RGBA 8 bits, une ligne par clip, images de gauche à droite |
 
-Dans ADMINISTRATION › **Ennemis** : *Créer nouveau*, *Dupliquer*, *Importer…*, *Exporter*, et le code brut
+Dans ADMINISTRATION › **Ennemis** : *Créer nouveau*, *Dupliquer*, *Importer…*, *Exporter*, *Supprimer…*, et le code brut
 de l'entité sélectionnée (*Copier*, *Modifier le code* → *Appliquer*). Toute entité créée, dupliquée ou
 importée est vérifiée par le jeu, **publiée en ligne d'abord** (le serveur la vérifie de nouveau avec les
 mêmes règles), puis **téléchargée par chaque jeu** à sa connexion (écran « Nouveaux contenus »). Les entités
@@ -40,19 +40,41 @@ Refusé : une autre entrée (dossier, lien, `readme.txt`…), un fichier en doub
 plus de 256 Kio, `animation.json` de plus de 64 Kio, `sprite.png` de plus de 4 Mio, un paquet de plus de
 16 Mio, un taux de compression supérieur à 250 (bombe ZIP), une archive abîmée (CRC).
 
-*Exporter* écrit `<id>.cenemy` (puis `<id>_2.cenemy`… jamais par-dessus un fichier) dans le **dossier des
-exports** du jeu, celui des paquets `.cplanet` (`<dossier utilisateur>/exports`), et affiche son chemin
-(*Copier le chemin*). Une entité native exportée peut ne pas passer l'import (la planche d'un boss dépasse
-souvent 2048 pixels) : la fenêtre le dit.
+*Exporter* écrit, dans le **dossier des exports** du jeu, celui des paquets `.cplanet`
+(`<dossier utilisateur>/exports`), **les deux formes** de l'entité, sous le même nom (puis `<id>_2`… : jamais
+par-dessus un paquet ou un dossier existant) :
 
-*Importer…* accepte :
+```
+exports/<id>.cenemy          le paquet
+exports/<id>/enemy.json      ses trois fichiers, exactement comme dans le paquet
+exports/<id>/animation.json  ("animation": "animation.json", "texture": "sprite.png") :
+exports/<id>/sprite.png      le dossier se réimporte tel quel (glissé, ou ses fichiers choisis)
+```
 
-1. un paquet `.cenemy` (ou glissé sur la fenêtre) ;
-2. **trois fichiers choisis ensemble** (ou glissés ensemble) : reconnus **à leur contenu**, jamais à leur
-   nom — le PNG à sa signature, la définition à `"format": "cosmic.enemy"`, l'animation à `clips` /
-   `frameWidth` ; il faut exactement une définition, une animation et une planche ;
-3. une définition JSON **collée depuis le presse-papiers**, dont `animation` nomme une animation déjà dans le
+La fenêtre affiche les deux chemins (*Copier* sur chacun) et *Ouvrir le dossier* (celui des trois fichiers).
+Une entité native exportée peut ne pas passer l'import (la planche d'un boss dépasse souvent 2048 pixels) : la
+fenêtre le dit.
+
+*Importer…* ouvre une petite fenêtre qui accepte, **glissés sur la fenêtre du jeu** (la zone « Glissez ici… »
+s'allume pendant le glisser) ou choisis :
+
+1. un paquet `.cenemy` (reconnu à son nom ou à son contenu ZIP) : lu aussitôt ;
+2. ses **trois fichiers**, un par un ou ensemble, dans n'importe quel ordre, en plusieurs fois : chacun va dans
+   sa **case** (`enemy.json`, `animation.json`, `sprite.png`) selon **son contenu**, jamais son nom — le PNG à
+   sa signature, la définition à `"format": "cosmic.enemy"`, l'animation à `clips` / `frameWidth`. Chaque case
+   montre le nom du fichier reçu et ✓, ou pourquoi il est refusé (« c'est la planche PNG, pas la définition »,
+   « JSON illisible, ligne 4 », « fichier trop grand »…), et se vide avec *Retirer*. *Choisir…* sous une case
+   ouvre le sélecteur de fichiers pour ce seul fichier (clavier, manette) ; *Trois fichiers…* en choisit
+   plusieurs d'un coup. Dès que les trois cases sont pleines, la vérification et l'aperçu s'ouvrent ; *Retour*
+   garde les cases (un fichier corrigé, glissé de nouveau, remplace l'ancien et relance la vérification) ;
+3. un **dossier** qui contient les trois fichiers (ses `.json` et `.png`, à sa racine ; à défaut, son paquet
+   `.cenemy`) : le dossier d'*Exporter*, par exemple ;
+4. une définition JSON **collée depuis le presse-papiers**, dont `animation` nomme une animation déjà dans le
    jeu (liste en § 6.5).
+
+Des fichiers glissés sur l'onglet **Ennemis** alors que la fenêtre est fermée l'ouvrent et la remplissent ; un
+`.json` ou un `.png` seul n'est jamais pris pour un paquet. Un fichier qui n'est rien des trois est refusé avec
+sa raison (« notes.json : JSON ni de définition (format cosmic.enemy) ni d'animation (clips) »).
 
 Tout est vérifié (§ 5), puis un **aperçu** montre ses animations (chaque clip à tour de rôle, *<* et *>*),
 ses statistiques et ses attaques ; rien n'est publié avant *Importer*. Un identifiant déjà pris propose
@@ -67,6 +89,23 @@ animations/online/<id>_<sha12 de animation.json>.json      "texture": "sprites/e
 sprites/enemies/online/<id>_<sha12 du PNG>.png
 enemy.json : "animation": "animations/online/<id>_<sha12>.json"
 ```
+
+*Supprimer…* (une entité créée en ligne seulement : une native est livrée avec le jeu et la campagne,
+générée par `tools/levelgen`, l'utilise ; son bouton est grisé avec la raison) ouvre une fenêtre qui
+montre où elle est utilisée, lu dans les fichiers eux-mêmes : les niveaux de la communauté et les niveaux de
+la campagne modifiés en ligne dont la version actuelle la place (le serveur les lit ; le nombre d'objets de
+chacun), les niveaux de l'éditeur de cet ordinateur, et les entités qui la nomment (une invocation… : elles
+bloquent la suppression). Son identifiant se tape pour confirmer. La suppression est une **pierre tombale**
+(`enemy_deletions`, migration `0252_enemy_deletions.sql`), jamais un effacement : ses révisions et ses
+fichiers restent, son identifiant n'est jamais repris, les anciennes versions des niveaux, leurs replays et
+leurs records restent vérifiables. Elle quitte le manifeste public (liste `deleted` : les nouveaux jeux ne la
+téléchargent plus, les jeux qui l'ont la gardent pour ces anciennes versions, cachée de leurs listes et
+palettes), aucune définition ni aucun niveau publié ensuite ne peut la nommer. Chaque niveau en ligne qui la
+place reçoit, dans le même lot, une **nouvelle version sans ses objets** préparée par le jeu de l'admin (une
+révision de campagne : empreinte, manifeste, note ; un niveau de la communauté : son paquet reconstruit),
+que le serveur vérifie (exactement ces niveaux, chacun l'ancien fichier sans ses objets) ; ses anciennes
+versions ne changent pas, ses classements repartent de zéro. Un niveau de l'éditeur du joueur la perd à sa
+prochaine ouverture (fichier enregistré sans elle, une fois, avec « N objets retirés : entité supprimée »).
 
 *Dupliquer* copie l'entité sélectionnée (native ou non) sous `<id>_copie` (puis `<id>_copie_2`…) et le nom
 « … (copie) », **avec sa propre copie** de l'animation et de la planche (des chemins à son nom) : modifier

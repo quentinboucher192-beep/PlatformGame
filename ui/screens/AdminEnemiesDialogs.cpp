@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <fstream>
 #include <set>
 
 #include "engine/core/FileUtil.h"
@@ -23,6 +24,13 @@
 namespace cosmic {
 
 namespace {
+
+const char* kImportIntro =
+    "Un paquet .cenemy, ou ses trois fichiers reconnus à leur contenu (quel que soit leur nom : glissés ou choisis un par un, dans "
+    "n'importe quel ordre), ou une définition JSON copiée dont l'animation est déjà dans le jeu. Tout est vérifié avant l'aperçu ; rien "
+    "n'est publié sans votre accord.";
+const char* kDropLine = "Glissez ici un .cenemy, ou enemy.json + animation.json + sprite.png";
+const char* kDropSub = "ou le dossier qui les contient ; chaque fichier va dans sa case";
 
 std::string base64(const std::string& bytes) {
     static const char* k = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -149,12 +157,13 @@ void AdminEnemies::publish(const EnemyFiles& files, bool withAssets, int baseRev
         120000);
 }
 
-bool AdminEnemies::modal() const { return create_ || import_ || export_; }
+bool AdminEnemies::modal() const { return create_ || import_ || export_ || delete_; }
 
 void AdminEnemies::drawModal() {
     if (create_) drawCreate();
     else if (import_) drawImport();
     else if (export_) drawExport();
+    else if (delete_) drawDelete();
 }
 
 // ------------------------------------------------------------------ « Créer nouveau »
@@ -384,57 +393,98 @@ void AdminEnemies::exportSelected() {
         return;
     }
     const EnemyFiles pkg = packageForm(*files);
-    // Where the game writes its exports (the .cplanet packages' folder), never over an older file.
-    std::error_code ec;
-    fs::create_directories(Paths::exportsDir(), ec);
-    fs::path path = Paths::exportsDir() / Paths::fromUtf8(selected_ + enemyformat::kExtension);
-    for (int n = 2; fs::exists(path, ec) && n < 1000; ++n) path = Paths::exportsDir() / Paths::fromUtf8(selected_ + "_" + std::to_string(n) + enemyformat::kExtension);
-    if (!writeEnemyPackage(pkg, path, &err)) {
-        export_->error = "Export impossible : " + err;
+    // Where the game writes its exports (the .cplanet packages' folder): the package, and a folder of its three
+    // files as the package has them (it imports again as it is), never over an older one.
+    const EnemyExport out = exportEnemyFiles(pkg, Paths::exportsDir(), selected_);
+    if (out.package.empty()) {
+        export_->error = "Export impossible : " + out.error;
         return;
     }
-    export_->path = Paths::toUtf8(path);
+    export_->path = Paths::toUtf8(out.package);
+    if (!out.folder.empty()) export_->folder = Paths::toUtf8(out.folder);
+    export_->folderError = out.folderError;
     // What its import would refuse (a native boss's sheet may be larger than the format allows).
     const EnemyCheck c = checkEnemyPackage(refs(), pkg);
     for (const EnemyProblem& p : c.problems) export_->warnings.push_back(p.file + (p.line > 0 ? ", ligne " + std::to_string(p.line) : "") + " : " + p.text);
 }
 
-AdminEnemies::ExportLayout AdminEnemies::exportLayout(UIContext& ui, const std::string& head, const std::string& path, size_t warnings) {
+AdminEnemies::ExportLayout AdminEnemies::exportLayout(UIContext& ui, const std::string& head, const std::vector<std::string>& paths, size_t warnings,
+                                                      bool folder) {
     ExportLayout L;
-    const float w = std::min(ui.screenW() - ui.s(48), ui.s(820)) - ui.s(52);
+    const float w = std::min(ui.screenW() - ui.s(48), ui.s(860)) - ui.s(52);
     const float headH = ui.text().measureWrapped(head, FontFace::Body, ui.s(16), w).y;
     const float warnH = warnings == 0 ? 0.0f : ui.s(22) * static_cast<float>(std::min<size_t>(warnings, 6) + 1);
     std::vector<float> rows = {headH};
-    if (!path.empty()) rows.push_back(ui.s(40));
+    for (size_t i = 0; i < paths.size(); ++i) rows.push_back(ui.s(40));
     if (warnH > 0) rows.push_back(warnH);
     std::vector<std::string> buttons;
-    if (!path.empty()) buttons.push_back("Copier le chemin");
+    if (folder) buttons.push_back("Ouvrir le dossier");
     buttons.push_back("Fermer");
-    L.d = dialog(ui, ui.s(820), path.empty() ? "Refusé" : "Entité exportée", rows, buttons);
+    L.d = dialog(ui, ui.s(860), paths.empty() ? "Refusé" : "Entité exportée", rows, buttons);
     L.head = L.d.rows[0];
-    size_t i = 1;
-    if (!path.empty()) L.path = L.d.rows[i++];
-    if (warnH > 0) L.warnings = L.d.rows[i];
+    // Each path: its kind (measured), its box, « Copier » (measured) at the right.
+    float kindW = 0;
+    for (const char* k : {"Paquet", "Dossier"}) kindW = std::max(kindW, ui.text().measure(k, FontFace::Bold, ui.s(L.kindSize)).x);
+    kindW += ui.s(12);
+    const float copyW = ui.text().measure("Copier", FontFace::Bold, ui.s(L.copySize)).x + ui.s(36);
+    for (size_t i = 0; i < paths.size(); ++i) {
+        const Rect& row = L.d.rows[1 + i];
+        L.pathKind.push_back({row.x, row.y, kindW, row.h});
+        L.pathCopy.push_back({row.right() - copyW, row.y, copyW, row.h});
+        L.pathBox.push_back({row.x + kindW, row.y, row.w - kindW - copyW - ui.s(10), row.h});
+    }
+    if (warnH > 0) L.warnings = L.d.rows[1 + paths.size()];
     return L;
 }
+
+namespace {
+/// A folder in the system's file manager.
+bool openFolder(const std::string& folder) {
+    std::string path = folder;
+    std::replace(path.begin(), path.end(), '\\', '/');
+    const std::string url = (path.rfind('/', 0) == 0 ? "file://" : "file:///") + path;
+    return SDL_OpenURL(url.c_str());
+}
+}  // namespace
 
 void AdminEnemies::drawExport() {
     UIContext& ui = g_.ui;
     Export& e = *export_;
     ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{0, 0, 0, 150});
-    const std::string head = !e.path.empty() ? std::string("Le paquet .cenemy (enemy.json, animation.json, sprite.png) est écrit dans le dossier des exports :")
-                                             : e.error;
-    const ExportLayout L = exportLayout(ui, head, e.path, e.warnings.size());
+    std::vector<std::string> paths;
+    if (!e.path.empty()) paths.push_back(e.path);
+    if (!e.folder.empty()) paths.push_back(e.folder);
+    const std::string head =
+        e.path.empty() ? e.error
+        : !e.folder.empty()
+            ? std::string("Le paquet .cenemy, et un dossier de ses trois fichiers (enemy.json, animation.json, sprite.png) qui s'importe tel quel, "
+                          "sont écrits dans le dossier des exports :")
+            : "Le paquet .cenemy est écrit dans le dossier des exports, mais pas le dossier de ses trois fichiers (" + e.folderError + ") :";
+    const ExportLayout L = exportLayout(ui, head, paths, e.warnings.size(), !e.folder.empty());
     cframe::panel(ui, L.d.panel, true, 14);
     ui.label(e.path.empty() ? "Refusé" : "Entité exportée", {L.d.title.x, L.d.title.center().y}, L.d.titleSize, ui.theme().text, Align::Left,
              FontFace::Bold, VAlign::Middle);
     ui.labelWrapped(head, {L.head.x, L.head.y}, L.head.w, 16, e.path.empty() ? ui.theme().danger : ui.theme().textDim);
-    if (!e.path.empty()) {
-        ui.r().fillRoundedRect(L.path, ui.s(6), Color{10, 14, 30, 240});
-        i18n::Verbatim file;  // a path, as it is
-        const float fs = ui.fitFont(e.path, FontFace::Body, 15, L.path.w - ui.s(20), 0.7f);
-        ui.label(ui.elide(e.path, FontFace::Body, fs, L.path.w - ui.s(20)), {L.path.x + ui.s(10), L.path.center().y}, fs, ui.theme().accent, Align::Left,
-                 FontFace::Body, VAlign::Middle);
+    ui.pushId("enemiesexport");
+    for (size_t i = 0; i < paths.size(); ++i) {
+        const bool isFolder = !e.folder.empty() && paths[i] == e.folder;
+        ui.label(isFolder ? "Dossier" : "Paquet", {L.pathKind[i].x, L.pathKind[i].center().y}, L.kindSize, ui.theme().textDim, Align::Left, FontFace::Bold,
+                 VAlign::Middle);
+        const Rect& box = L.pathBox[i];
+        ui.r().fillRoundedRect(box, ui.s(6), Color{10, 14, 30, 240});
+        {
+            i18n::Verbatim file;  // a path, as it is
+            const float fs = ui.fitFont(paths[i], FontFace::Body, 15, box.w - ui.s(20), 0.7f);
+            ui.label(ui.elide(paths[i], FontFace::Body, fs, box.w - ui.s(20)), {box.x + ui.s(10), box.center().y}, fs, ui.theme().accent, Align::Left,
+                     FontFace::Body, VAlign::Middle);
+        }
+        UIContext::ButtonStyle st;
+        st.small = true;
+        st.fontSize = L.copySize;
+        if (cframe::button(ui, "copy" + std::to_string(i), L.pathCopy[i], "Copier", st)) {
+            SDL_SetClipboardText(paths[i].c_str());
+            say_("Chemin copié.", false);
+        }
     }
     if (L.warnings.h > 0) {
         const std::string t = e.path.empty() ? std::string("Problèmes :") : std::string("Son import serait refusé :");
@@ -443,14 +493,13 @@ void AdminEnemies::drawExport() {
             ui.label(ui.elide(e.warnings[i], FontFace::Body, 14, L.warnings.w), {L.warnings.x, L.warnings.y + ui.s(33) + ui.s(22) * static_cast<float>(i)}, 14,
                      ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
     }
-    ui.pushId("enemiesexport");
     size_t b = 0;
-    if (!e.path.empty()) {
+    if (!e.folder.empty()) {
         UIContext::ButtonStyle st;
         st.small = true;
-        if (cframe::button(ui, "copy", L.d.buttons[b++], "Copier le chemin", st)) {
-            SDL_SetClipboardText(e.path.c_str());
-            say_("Chemin copié.", false);
+        if (cframe::button(ui, "open", L.d.buttons[b++], "Ouvrir le dossier", st)) {
+            if (openFolder(e.folder)) say_("Dossier de l'entité ouvert.", false);
+            else say_("Le dossier ne s'ouvre pas sur cet ordinateur.", true);
         }
     }
     UIContext::ButtonStyle st;
@@ -460,7 +509,7 @@ void AdminEnemies::drawExport() {
     const bool close = cframe::button(ui, "close", L.d.buttons[b], "Fermer", st) || ui.backPressed();
     ui.popId();
     if (close) {
-        if (!e.path.empty()) say_("Exporté : " + e.path, false);
+        if (!e.path.empty()) say_("Exporté : " + (e.folder.empty() ? e.path : e.folder), false);
         export_.reset();
     }
 }
@@ -470,6 +519,74 @@ void AdminEnemies::drawExport() {
 void AdminEnemies::openImport() {
     import_ = std::make_unique<Import>();
     g_.ui.setFocus("enemiesimport/src0");
+}
+
+int AdminEnemies::importStep() const { return import_ ? import_->step : -1; }
+
+const EnemySlots* AdminEnemies::importSlots() const { return import_ ? &import_->slots : nullptr; }
+
+std::string AdminEnemies::importMessage() const { return import_ ? import_->readError : std::string(); }
+
+void AdminEnemies::backToSources() {
+    EnemySlots keep = import_->slots;
+    import_ = std::make_unique<Import>();
+    import_->slots = std::move(keep);
+}
+
+namespace {
+/// A .cenemy package: its name, or its content (a ZIP) whatever its name.
+bool looksLikePackage(const fs::path& p) {
+    if (FileUtil::extensionLower(p) == enemyformat::kExtension) return true;
+    std::ifstream in(p, std::ios::binary);
+    char head[4] = {};
+    return in.read(head, 4) && head[0] == 'P' && head[1] == 'K' && head[2] == 3 && head[3] == 4;
+}
+}  // namespace
+
+void AdminEnemies::takeFiles(const std::vector<std::string>& paths, int want) {
+    if (import_->step != 0) backToSources();  // a new file: the preview gives way, the slots stay
+    Import& im = *import_;
+    im.readError.clear();
+    std::vector<fs::path> loose, packages;
+    std::vector<std::string> errors;
+    for (const std::string& s : paths) {
+        const fs::path p = Paths::fromUtf8(s);
+        std::error_code ec;
+        if (fs::is_directory(p, ec)) {
+            // A folder: its .json and .png (its packages when it has none of those).
+            std::vector<fs::path> files, pk;
+            std::string err;
+            const std::string name = Paths::toUtf8(p.filename());
+            if (!listEnemyFolder(p, files, pk, &err)) errors.push_back(name + " : " + err);
+            else if (files.empty() && pk.empty()) errors.push_back(name + " : aucun fichier .json, .png ni .cenemy dans ce dossier");
+            loose.insert(loose.end(), files.begin(), files.end());
+            if (files.empty()) packages.insert(packages.end(), pk.begin(), pk.end());
+        } else if (want < 0 && looksLikePackage(p)) {
+            packages.push_back(p);
+        } else {
+            loose.push_back(p);
+        }
+    }
+    if (!packages.empty()) {
+        // A package holds the three files: read at once (the first, when several were given).
+        std::string err;
+        auto files = readEnemyPackage(packages.front(), &err);
+        if (files) return readImport(std::move(*files), Paths::toUtf8(packages.front()), false);
+        errors.insert(errors.begin(), Paths::toUtf8(packages.front().filename()) + " : paquet refusé : " + err);
+    }
+    int taken = 0;
+    for (const fs::path& p : loose) {
+        std::string err;
+        if (im.slots.add(p, want, &err) >= 0) ++taken;
+        else errors.push_back(err);
+    }
+    if (!errors.empty()) {
+        std::string all;
+        for (const std::string& e : errors) all += (all.empty() ? "" : " · ") + e;
+        im.readError = all;
+    }
+    // The three files there (one of them just given): checked and previewed at once.
+    if (taken > 0 && im.slots.complete()) readImport(im.slots.files(), im.slots.names(), false);
 }
 
 void AdminEnemies::readImport(EnemyFiles files, const std::string& source, bool clipboard) {
@@ -523,9 +640,11 @@ void AdminEnemies::pollImport() {
     auto res = FileDialogs::result(im.dialog);
     if (!res) return;
     im.dialog = 0;
+    const int slot = im.dialogSlot;
+    im.dialogSlot = -1;
     if (res->empty()) return;  // cancelled
-    std::string err;
-    if (!im.loose) {
+    if (!im.loose && slot < 0) {
+        std::string err;
         auto files = readEnemyPackage(Paths::fromUtf8(*res), &err);
         if (!files) {
             im.readError = "Paquet refusé : " + err;
@@ -534,21 +653,17 @@ void AdminEnemies::pollImport() {
         readImport(std::move(*files), *res, false);
         return;
     }
-    std::vector<fs::path> paths;
+    // Files chosen (several, or the one of a slot): to their slots, like files dropped.
+    std::vector<std::string> paths;
     size_t start = 0;
     while (start <= res->size()) {
         size_t nl = res->find('\n', start);
         const std::string one = res->substr(start, nl == std::string::npos ? std::string::npos : nl - start);
-        if (!one.empty()) paths.push_back(Paths::fromUtf8(one));
+        if (!one.empty()) paths.push_back(one);
         if (nl == std::string::npos) break;
         start = nl + 1;
     }
-    auto files = sortLooseFiles(paths, &err);
-    if (!files) {
-        im.readError = "Fichiers refusés : " + err;
-        return;
-    }
-    readImport(std::move(*files), std::to_string(paths.size()) + " fichiers", false);
+    takeFiles(paths, slot);
 }
 
 void AdminEnemies::sendImport() {
@@ -613,22 +728,50 @@ AdminEnemies::ImportLayout AdminEnemies::importLayout(UIContext& ui, int step, c
     const float W = std::min(ui.screenW() - ui.s(48), ui.s(1040));
     const float inner = W - ui.s(52);
     if (step == 0) {
-        const std::string intro =
-            "Un paquet .cenemy (enemy.json, animation.json, sprite.png), ou ces trois fichiers choisis ensemble (reconnus à leur contenu), ou une "
-            "définition JSON copiée dont l'animation est déjà dans le jeu. Tout est vérifié avant l'aperçu ; rien n'est publié sans votre accord.";
-        const float introH = ui.text().measureWrapped(intro, FontFace::Body, ui.s(16), inner).y;
+        const float introH = ui.text().measureWrapped(kImportIntro, FontFace::Body, ui.s(16), inner).y;
         const float msgH = message.empty() ? 0.0f : std::min(ui.s(66), ui.text().measureWrapped(message, FontFace::Body, ui.s(15), inner).y);
-        std::vector<float> rows = {introH, ui.s(52)};
+        // The drop zone (two lines), the three slots (a title, two lines of status, their buttons), the sources.
+        const float dropH = ui.s(74);
+        const float slotH = ui.s(10) + ui.s(24) + ui.s(4) + ui.s(40) + ui.s(8) + ui.s(38) + ui.s(10);
+        std::vector<float> rows = {introH, dropH, slotH, ui.s(52)};
         if (msgH > 0) rows.push_back(msgH);
         L.d = dialog(ui, W, "Importer une entité", rows, {"Annuler"});
         L.intro = L.d.rows[0];
-        const Rect& row = L.d.rows[1];
-        const float gap = ui.s(12), bw = (row.w - 2 * gap) / 3.0f;
+        L.drop = L.d.rows[1];
+        const Rect dropIn = L.drop.expanded(-ui.s(14));
+        L.dropSize = ui.fitFont(kDropLine, FontFace::Bold, 17, dropIn.w, 0.6f);
+        L.dropSubSize = ui.fitFont(kDropSub, FontFace::Body, 14, dropIn.w, 0.7f);
+        L.dropLine = {dropIn.x, dropIn.y + ui.s(2), dropIn.w, ui.s(24)};
+        L.dropSub = {dropIn.x, L.dropLine.bottom() + ui.s(4), dropIn.w, ui.s(20)};
+        const float gap = ui.s(12);
+        {
+            const Rect& row = L.d.rows[2];
+            const float sw = (row.w - 2 * gap) / 3.0f;
+            const float pad = ui.s(10);
+            // « Choisir… » and « Retirer » side by side in each slot, at one size that fits both.
+            const float half = (sw - 2 * pad - ui.s(8)) * 0.5f;
+            L.slotButtonSize = std::min(ui.fitFont("Choisir…", FontFace::Bold, 15, half - ui.s(24), 0.6f),
+                                        ui.fitFont("Retirer", FontFace::Bold, 15, half - ui.s(24), 0.6f));
+            for (int i = 0; i < 3; ++i) {
+                const Rect card{row.x + static_cast<float>(i) * (sw + gap), row.y, sw, row.h};
+                L.slots.push_back(card);
+                float y = card.y + pad;
+                L.slotTitle.push_back({card.x + pad, y, card.w - 2 * pad, ui.s(24)});
+                y += ui.s(24) + ui.s(4);
+                L.slotName.push_back({card.x + pad, y, card.w - 2 * pad, ui.s(20)});
+                L.slotState.push_back({card.x + pad, y + ui.s(20), card.w - 2 * pad, ui.s(20)});
+                y += ui.s(40) + ui.s(8);
+                L.slotChoose.push_back({card.x + pad, y, half, ui.s(38)});
+                L.slotClear.push_back({card.right() - pad - half, y, half, ui.s(38)});
+            }
+        }
+        const Rect& row = L.d.rows[3];
+        const float bw = (row.w - 2 * gap) / 3.0f;
         L.sourceSize = 16;
         for (const char* l : {"Paquet .cenemy…", "Trois fichiers…", "Depuis le presse-papiers"})
             L.sourceSize = std::min(L.sourceSize, ui.fitFont(l, FontFace::Bold, 16, bw - ui.s(28), 0.65f));
         for (int i = 0; i < 3; ++i) L.sources.push_back({row.x + static_cast<float>(i) * (bw + gap), row.y, bw, row.h});
-        if (msgH > 0) L.message = L.d.rows[2];
+        if (msgH > 0) L.message = L.d.rows[4];
         return L;
     }
     const size_t shownProblems = std::min<size_t>(problems.size(), 5) + (problems.size() > 5 ? 1 : 0);
@@ -673,8 +816,8 @@ AdminEnemies::ImportLayout AdminEnemies::importLayout(UIContext& ui, int step, c
 
 void AdminEnemies::drawImport() {
     UIContext& ui = g_.ui;
+    pollImport();  // a file window answered (it may replace the window's state: read after)
     Import& im = *import_;
-    pollImport();
     ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{0, 0, 0, 150});
     ui.pushId("enemiesimport");
     if (im.step == 0) {
@@ -682,10 +825,78 @@ void AdminEnemies::drawImport() {
         const ImportLayout L = importLayout(ui, 0, {}, false, message);
         cframe::panel(ui, L.d.panel, true, 14);
         ui.label("Importer une entité", {L.d.title.x, L.d.title.center().y}, L.d.titleSize, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
-        ui.labelWrapped(
-            "Un paquet .cenemy (enemy.json, animation.json, sprite.png), ou ces trois fichiers choisis ensemble (reconnus à leur contenu), ou une "
-            "définition JSON copiée dont l'animation est déjà dans le jeu. Tout est vérifié avant l'aperçu ; rien n'est publié sans votre accord.",
-            {L.intro.x, L.intro.y}, L.intro.w, 16, ui.theme().textDim);
+        ui.labelWrapped(kImportIntro, {L.intro.x, L.intro.y}, L.intro.w, 16, ui.theme().textDim);
+        // The drop zone: lit while files are dragged over the window.
+        {
+            const Color edge = dragging_ ? ui.theme().accent : ui.theme().textDim.withAlpha(140);
+            ui.r().fillRoundedRect(L.drop, ui.s(10), dragging_ ? ui.theme().accentSoft : Color{10, 14, 30, 200});
+            ui.r().drawRoundedRect(L.drop, ui.s(10), edge, ui.s(dragging_ ? 3.0f : 1.5f));
+            ui.label(kDropLine, {L.dropLine.center().x, L.dropLine.center().y}, L.dropSize, dragging_ ? ui.theme().accent : ui.theme().text, Align::Center,
+                     FontFace::Bold, VAlign::Middle);
+            ui.label(kDropSub, {L.dropSub.center().x, L.dropSub.center().y}, L.dropSubSize, ui.theme().textDim, Align::Center, FontFace::Body, VAlign::Middle);
+        }
+        // The three slots: each its file (✓, or why it was refused), « Choisir… » (that one file), « Retirer ».
+        for (int i = 0; i < 3; ++i) {
+            const EnemySlots::Slot& sl = im.slots.slot[i];
+            const Rect& card = L.slots[static_cast<size_t>(i)];
+            const Color edge = sl.filled() ? ui.theme().success : !sl.error.empty() ? ui.theme().danger : ui.theme().border;
+            ui.r().fillRoundedRect(card, ui.s(8), Color{12, 18, 36, 235});
+            ui.r().drawRoundedRect(card, ui.s(8), edge, ui.s(1.5f));
+            const Rect& t = L.slotTitle[static_cast<size_t>(i)];
+            const std::string file = enemySlotFile(i);
+            float roleX = t.x;
+            {
+                i18n::Verbatim name;  // a file's name
+                ui.label(file, {t.x, t.center().y}, 16, ui.theme().accent, Align::Left, FontFace::Bold, VAlign::Middle);
+                roleX += ui.text().measure(file, FontFace::Bold, ui.s(16)).x + ui.s(10);
+            }
+            const char* roles[] = {"la définition", "l'animation", "la planche"};
+            if (t.right() - roleX >= ui.text().measure(roles[i], FontFace::Body, ui.s(14)).x)
+                ui.label(roles[i], {roleX, t.center().y}, 14, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
+            const Rect& n = L.slotName[static_cast<size_t>(i)];
+            const Rect& st = L.slotState[static_cast<size_t>(i)];
+            if (sl.empty()) {
+                const std::string e = "vide : glissez-le ici ou « Choisir… »";
+                const float fs = ui.fitFont(e, FontFace::Body, 14, n.w, 0.7f);
+                ui.label(ui.elide(e, FontFace::Body, fs, n.w), {n.x, n.center().y}, fs, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
+            } else {
+                // Its name, with a tick (drawn: the font has none) when it is taken.
+                float x = n.x;
+                if (sl.filled()) {
+                    const float u = ui.s(14) / 24.0f;
+                    const Vec2 o{n.x + ui.s(7), n.center().y};
+                    ui.r().drawLine({o.x - 6.0f * u, o.y}, {o.x - 2.0f * u, o.y + 5.0f * u}, ui.theme().success, std::max(1.5f, 2.6f * u));
+                    ui.r().drawLine({o.x - 2.0f * u, o.y + 5.0f * u}, {o.x + 6.5f * u, o.y - 5.0f * u}, ui.theme().success, std::max(1.5f, 2.6f * u));
+                    x += ui.s(20);
+                }
+                {
+                    i18n::Verbatim name;  // a file's name, as it is
+                    const float fs = ui.fitFont(sl.name, FontFace::Bold, 14, n.right() - x, 0.75f);
+                    ui.label(ui.elide(sl.name, FontFace::Bold, fs, n.right() - x), {x, n.center().y}, fs, ui.theme().text, Align::Left, FontFace::Bold,
+                             VAlign::Middle);
+                }
+                const std::string state = sl.filled() ? std::string("prêt") : sl.error;
+                const float fs = ui.fitFont(state, FontFace::Body, 13, st.w, 0.8f);
+                ui.label(ui.elide(state, FontFace::Body, fs, st.w), {st.x, st.center().y}, fs, sl.filled() ? ui.theme().success : ui.theme().danger,
+                         Align::Left, FontFace::Body, VAlign::Middle);
+            }
+            UIContext::ButtonStyle cs;
+            cs.small = true;
+            cs.fontSize = L.slotButtonSize;
+            cs.enabled = im.dialog == 0;
+            if (cframe::button(ui, "slot" + std::to_string(i) + "choose", L.slotChoose[static_cast<size_t>(i)], "Choisir…", cs)) {
+                im.readError.clear();
+                im.loose = false;
+                im.dialogSlot = i;
+                const char* filters[] = {"Définition (enemy.json)", "Animation (animation.json)", "Planche (sprite.png)"};
+                im.dialog = FileDialogs::openFile(g_.app.window(), filters[i], i == 2 ? "png" : "json", Paths::toUtf8(Paths::exportsDir()));
+            }
+            cs.enabled = !sl.empty();
+            if (cframe::button(ui, "slot" + std::to_string(i) + "clear", L.slotClear[static_cast<size_t>(i)], "Retirer", cs)) {
+                im.slots.clear(i);
+                im.readError.clear();
+            }
+        }
         const char* labels[] = {"Paquet .cenemy…", "Trois fichiers…", "Depuis le presse-papiers"};
         for (int i = 0; i < 3; ++i) {
             UIContext::ButtonStyle st;
@@ -695,6 +906,7 @@ void AdminEnemies::drawImport() {
             st.enabled = im.dialog == 0;
             if (!cframe::button(ui, "src" + std::to_string(i), L.sources[static_cast<size_t>(i)], labels[i], st)) continue;
             im.readError.clear();
+            im.dialogSlot = -1;
             if (i == 0) {
                 im.loose = false;
                 im.dialog = FileDialogs::openFile(g_.app.window(), "Entité Cosmic Platformer", "cenemy", Paths::toUtf8(Paths::exportsDir()));
@@ -713,7 +925,7 @@ void AdminEnemies::drawImport() {
                 }
             }
         }
-        if (L.message.h > 0) drawMessage(ui, message, L.message, ui.theme().danger);
+        if (L.message.h > 0 && im.step == 0) drawMessage(ui, message, L.message, ui.theme().danger);
         UIContext::ButtonStyle no;
         no.small = true;
         const bool cancel = cframe::button(ui, "cancel", L.d.buttons[0], "Annuler", no) || ui.backPressed();
@@ -847,8 +1059,8 @@ void AdminEnemies::drawImport() {
     no.small = true;
     no.enabled = !im.sending;
     if (cframe::button(ui, "back", L.d.buttons[1], "Retour", no)) {
-        auto fresh = std::make_unique<Import>();
-        import_ = std::move(fresh);
+        backToSources();  // the slots kept: one file replaced, and the check runs again
+        ui.setFocus("enemiesimport/src0");
         ui.popId();
         return;
     }

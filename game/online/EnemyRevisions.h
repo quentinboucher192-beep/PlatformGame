@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -101,6 +102,10 @@ public:
     static std::optional<EnemyAssetFile> assetFromJson(const Json& j);
     /// The entities made online kept for `server` (id -> name).
     std::map<std::string, std::string> createdEnemies(const std::string& server) const;
+    /// The entities made online then deleted (the manifest's `deleted`, and those this game deleted itself): their
+    /// files kept for the level versions that hold them, the content told (ContentDatabase::setDeletedEnemies).
+    std::set<std::string> deletedEnemies() const;
+    void noteDeleted(ContentDatabase& content, const std::string& id);
     /// The assets of the last manifest (path -> file), for checkCreated.
     std::map<std::string, EnemyAssetFile> manifestAssets() const;
 

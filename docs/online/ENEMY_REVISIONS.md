@@ -80,6 +80,8 @@ reportés).
 | GET | `/enemies/revisions` (public) | `{ format: "cosmic.enemy_revisions", enemies: [{ enemy_id, current, revisions: [{ revision, sha256, size, min_game_version, path }] }] }` |
 | GET | `/enemies/{id}/revisions/{revision}/file` (public) | la définition, en-têtes `x-content-sha256`, `x-enemy-revision` ; `404 REVISION_NOT_FOUND` |
 | POST | `/admin/enemies` | `{ definition, animation?, sprite? (base64), base_revision, origin, game_version }` → `201 { enemy_id, revision, sha256, size, path, animation, assets }` : une entité créée en ligne (ci-dessous) |
+| GET | `/admin/enemies/{id}/usage` | où une entité créée en ligne est utilisée : `{ campaign: [{ level_id, name, version, next_version, content_hash, objects, bests }], community: [{ level_id, title, author, version, next_version, level_hash, objects, extreme }], used_by: [{ enemy_id, name }] }` ; une native : `409 NATIVE_ENTITY` |
+| POST | `/admin/enemies/{id}/delete` | `{ confirm (son id), game_version, campaign: [{ level_id, base_version, level_file, manifest, rating? }], community: [{ level_id, base_version, package (base64), level_hash, race? }] }` → la pierre tombale et la nouvelle version de chaque niveau qui la place (`enemyDeletion.ts`) ; `409 NATIVE_ENTITY`, `ENEMY_DELETED`, `ENEMY_IN_USE`, `USAGE_CHANGED`, `BASE_CHANGED` ; `422 LEVEL_INVALID` |
 | GET | `/enemies/assets/{animation\|sprite}/{nom}` (public) | une animation ou une planche d'une entité créée en ligne, en-tête `x-content-sha256` ; `404 ASSET_NOT_FOUND` |
 
 Une entité ajoutée au jeu doit être recopiée dans `enemyCatalog.json`
@@ -88,7 +90,8 @@ Une entité ajoutée au jeu doit être recopiée dans `enemyCatalog.json`
 ## 5. Entités créées par un admin
 
 ADMINISTRATION › Ennemis crée aussi des entités **qui ne sont pas dans le jeu** : *Créer nouveau*,
-*Dupliquer*, *Importer…* (paquet `.cenemy`, trois fichiers, définition collée). Chacune est vérifiée par le
+*Dupliquer*, *Importer…* (paquet `.cenemy`, ses trois fichiers glissés ou choisis un par un, un dossier qui
+les contient, définition collée) ; *Exporter* écrit le paquet et un dossier de ses trois fichiers. Chacune est vérifiée par le
 jeu puis par le serveur avec les mêmes règles ([../ENEMY_FORMAT.md](../ENEMY_FORMAT.md)), publiée en ligne
 (`POST /admin/enemies`, tables `enemy_creations` et `enemy_assets`, migration `0260_enemy_creations.sql`)
 avec son animation et sa planche, puis téléchargée par chaque jeu (écran « Nouveaux contenus »). Elle a des
@@ -97,6 +100,11 @@ depuis son éditeur ajoutent les suivantes) ; les niveaux non liés jouent sa r�
 de la campagne liée (`metadata.enemyRevisions`) garde la sienne. Son identifiant n'est jamais celui d'une
 native (`409 NATIVE_ENTITY`) ni pris deux fois (`409 ENEMY_EXISTS`). Le manifeste public les liste avec
 `created: true`, leur nom, l'animation de chaque révision et la liste `assets` ; un jeu d'avant les ignore.
+
+*Supprimer…* ([../ENEMY_FORMAT.md](../ENEMY_FORMAT.md) § 1) en fait une pierre tombale (`enemy_deletions`,
+migration `0252_enemy_deletions.sql`) : ses révisions et ses fichiers restent, le manifeste ne la liste plus et
+donne la liste `deleted`, et chaque niveau (campagne modifiée en ligne, communauté) qui la place reçoit une
+nouvelle version sans ses objets dans le même lot, ses anciennes versions intactes. Journal : `admin_enemy_deleted`.
 
 ---
 

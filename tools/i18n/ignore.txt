@@ -424,3 +424,4 @@ memory
 {0}compare
 {0}info
 {0}time
+json

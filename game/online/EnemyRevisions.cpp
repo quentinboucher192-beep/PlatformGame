@@ -1,6 +1,7 @@
 #include "game/online/EnemyRevisions.h"
 
 #include <algorithm>
+#include <cctype>
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
@@ -47,6 +48,18 @@ std::optional<EnemyAssetFile> parseAsset(const Json& a) {
     if (f.url.rfind("/api/v1/enemies/assets/", 0) != 0 || f.url.find("..") != std::string::npos) return std::nullopt;
     if (f.kind == "animation" && !f.texture.empty() && f.texture.rfind(enemyformat::kOnlineSpriteDir, 0) != 0) return std::nullopt;
     return f;
+}
+
+/// The entity an online asset belongs to: "<dir>/<id>_<sha12>.<ext>" -> id ("" otherwise).
+std::string assetOwner(const std::string& path) {
+    std::string name = path.substr(path.find_last_of('/') + 1);
+    const size_t dot = name.find_last_of('.');
+    if (dot == std::string::npos) return {};
+    name = name.substr(0, dot);
+    if (name.size() < 14 || name[name.size() - 13] != '_') return {};
+    for (size_t i = name.size() - 12; i < name.size(); ++i)
+        if (!std::isxdigit(static_cast<unsigned char>(name[i]))) return {};
+    return name.substr(0, name.size() - 13);
 }
 
 Json assetJson(const EnemyAssetFile& f) {
@@ -120,6 +133,8 @@ void EnemyRevisionStore::forget(ContentDatabase& content) {
     }
     index_["created"] = Json::object();
     index_["assets"] = Json::object();
+    index_["deleted"] = Json::array();  // another server: its deletions are its own
+    content.setDeletedEnemies({});
     const Json files = index_.value("files", Json::object());
     for (const auto& [k, f] : files.items()) {
         const std::string id = jstr(f, "enemy_id");
@@ -143,6 +158,17 @@ std::vector<EnemyRevisionFile> EnemyRevisionStore::applyManifest(const Json& dat
     Json current = Json::object();
     Json created = Json::object();
     const Json files = index_.value("files", Json::object());
+    // The entities deleted by an administrator (a server before them lists none): the manifest no longer lists
+    // them, their files are kept here for the level versions that hold them (once deleted, always deleted).
+    std::set<std::string> deleted = deletedEnemies();
+    for (const Json& d : jfield(data, "deleted", Json::array()))
+        if (d.is_string() && validEnemyId(d.get<std::string>()) && !content.isNativeEnemy(d.get<std::string>())) deleted.insert(d.get<std::string>());
+    for (const std::string& id : deleted) {
+        const Json before = index_.value("current", Json::object());
+        if (before.contains(id)) current[id] = before[id];
+        const Json made = index_.value("created", Json::object());
+        if (made.contains(id)) created[id] = made[id];
+    }
     std::map<std::string, EnemyAssetFile> listedAssets;
     for (const Json& a : jfield(data, "assets", Json::array()))
         if (auto f = parseAsset(a)) listedAssets[f->path] = *f;
@@ -185,11 +211,16 @@ std::vector<EnemyRevisionFile> EnemyRevisionStore::applyManifest(const Json& dat
     index_["server"] = server;
     index_["current"] = current;
     index_["created"] = created;
-    // The animations and sheets of the entities made online (a server before them lists none).
+    index_["deleted"] = deleted;
+    // The animations and sheets of the entities made online (a server before them lists none), and those of the
+    // entities deleted, kept as they were.
     Json assets = Json::object();
     for (const Json& a : jfield(data, "assets", Json::array()))
         if (auto f = parseAsset(a)) assets[f->path] = assetJson(*f);
+    for (const auto& [path, a] : index_.value("assets", Json::object()).items())
+        if (!assets.contains(path) && deleted.count(assetOwner(path))) assets[path] = a;
     index_["assets"] = assets;
+    content.setDeletedEnemies(deleted);
     return todo;
 }
 
@@ -229,6 +260,21 @@ void EnemyRevisionStore::noteAssets(const std::vector<EnemyAssetFile>& assets) {
 
 Json EnemyRevisionStore::assetToJson(const EnemyAssetFile& f) { return assetJson(f); }
 std::optional<EnemyAssetFile> EnemyRevisionStore::assetFromJson(const Json& j) { return parseAsset(j); }
+
+std::set<std::string> EnemyRevisionStore::deletedEnemies() const {
+    std::set<std::string> out;
+    for (const Json& d : index_.value("deleted", Json::array()))
+        if (d.is_string()) out.insert(d.get<std::string>());
+    return out;
+}
+
+void EnemyRevisionStore::noteDeleted(ContentDatabase& content, const std::string& id) {
+    std::set<std::string> d = deletedEnemies();
+    d.insert(id);
+    index_["deleted"] = d;
+    save();
+    content.setDeletedEnemies(d);
+}
 
 std::map<std::string, std::string> EnemyRevisionStore::createdEnemies(const std::string& server) const {
     std::map<std::string, std::string> out;
@@ -338,6 +384,7 @@ bool EnemyRevisionStore::keepCreated(ContentDatabase& content, const EnemyRevisi
 }
 
 void EnemyRevisionStore::applyCreated(ContentDatabase& content) const {
+    content.setDeletedEnemies(deletedEnemies());
     const Json current = index_.value("current", Json::object());
     const Json created = index_.value("created", Json::object());
     for (const auto& [id, name] : created.items()) {

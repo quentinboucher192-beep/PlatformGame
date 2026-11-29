@@ -152,4 +152,56 @@ std::string freeIdFor(const std::string& wanted, const std::function<bool(const 
 /// where a problem is.
 std::map<std::string, int> jsonLines(const std::string& text);
 
+// ------------------------------------------------------------------ the three files as a folder, one at a time
+
+/// What a file of an entity is, told by its content (never its name): a definition (a JSON of format
+/// cosmic.enemy), an animation (a JSON with clips or frameWidth), a sheet (the PNG signature), a .cenemy package
+/// (the ZIP signature), or nothing of these (`reason`: why, in French).
+enum class EnemyFileKind { Definition, Animation, Sprite, Package, Unknown };
+EnemyFileKind enemyFileKind(const std::string& bytes, std::string* reason = nullptr);
+/// The slot of a kind (Definition 0, Animation 1, Sprite 2; -1 otherwise), and the file of each slot.
+int enemySlotOf(EnemyFileKind k);
+const char* enemySlotFile(int slot);
+
+/// The three slots of « Importer… » (enemy.json, animation.json, sprite.png): files dropped on the window or chosen
+/// one at a time, in any order, across several drops, each put in the slot its content says.
+struct EnemySlots {
+    struct Slot {
+        std::string name;   // the file's name, as given ("": empty)
+        std::string bytes;  // its content (kept only when it is taken)
+        std::string error;  // refused: why (French, short)
+        bool filled() const { return error.empty() && !name.empty(); }
+        bool empty() const { return name.empty(); }
+    };
+    Slot slot[3];
+    /// A file's content offered. `want`: the slot it was chosen for (-1: any, its content decides). Returns the slot
+    /// that took it, or -1 with `error` (« nom : pourquoi »): a file chosen for a slot it is not for, or too large
+    /// for it, leaves its reason in that slot; a file of no kind leaves it in the slot named like it, if any.
+    int offer(const std::string& name, const std::string& bytes, int want = -1, std::string* error = nullptr);
+    /// The same, read from a file (at most the sheet's size).
+    int add(const fs::path& path, int want = -1, std::string* error = nullptr);
+    void clear(int i) { slot[i] = Slot{}; }
+    int count() const;
+    bool complete() const { return count() == 3; }
+    /// The three files (complete() only), with the names they were given (« a.json · b.json · c.png »).
+    EnemyFiles files() const;
+    std::string names() const;
+};
+
+/// The files of a folder dropped or chosen: its .json and .png at its top (sorted by name), and its .cenemy
+/// packages. False (`error`) when it cannot be listed.
+bool listEnemyFolder(const fs::path& dir, std::vector<fs::path>& files, std::vector<fs::path>& packages, std::string* error = nullptr);
+
+/// The folder « Exporter » writes beside the package: enemy.json, animation.json and sprite.png exactly as the
+/// package has them (it imports again as it is).
+bool writeEnemyFolder(const EnemyFiles& files, const fs::path& dir, std::string* error = nullptr);
+/// « Exporter »: `<dir>/<id>.cenemy` and the folder `<dir>/<id>/`, neither over an existing one (`<id>_2`, `<id>_3`…
+/// for both). `files`: package form. An empty `package` (and `error`) when nothing could be written; a package
+/// written without its folder keeps `folderError`.
+struct EnemyExport {
+    fs::path package, folder;
+    std::string error, folderError;
+};
+EnemyExport exportEnemyFiles(const EnemyFiles& files, const fs::path& dir, const std::string& id);
+
 }  // namespace cosmic

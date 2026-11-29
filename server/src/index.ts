@@ -28,6 +28,7 @@ import * as raidTests from "./raidTests";
 import * as raidReviews from "./raidReviews";
 import * as raidRecap from "./raidRecap";
 import * as campaignRevisions from "./campaignRevisions";
+import * as enemyDeletion from "./enemyDeletion";
 import * as enemyRevisions from "./enemyRevisions";
 import * as tas from "./tas";
 import * as challenges from "./challenges";
@@ -473,6 +474,9 @@ route("GET", `${V}/admin/enemies`, (ctx) => enemyRevisions.adminList(ctx));
 route("GET", `${V}/admin/enemies/{enemyId}/revisions`, (ctx) => enemyRevisions.adminHistory(ctx));
 route("POST", `${V}/admin/enemies/{enemyId}/revisions`, (ctx) => enemyRevisions.publish(ctx));
 route("POST", `${V}/admin/enemies`, (ctx) => enemyRevisions.create(ctx));
+// « Supprimer… »: an entity made online deleted (a tombstone), the levels holding it re-versioned without it.
+route("GET", `${V}/admin/enemies/{enemyId}/usage`, (ctx) => enemyDeletion.adminUsage(ctx));
+route("POST", `${V}/admin/enemies/{enemyId}/delete`, (ctx) => enemyDeletion.remove(ctx));
 // ADMINISTRATION › TAS (tas.ts): the leases of the trainings run on the administrators' computers, the publications.
 route("GET", `${V}/admin/tas`, (ctx) => tas.adminList(ctx));
 route("POST", `${V}/admin/tas/{levelId}/{category}/lease`, (ctx) => tas.acquire(ctx));

@@ -354,9 +354,10 @@ std::vector<const EnemyDefinition*> ContentDatabase::enemies() const {
     {
         std::lock_guard<std::mutex> lock(*enemyRevisionsMutex_);
         for (const auto& [id, e] : enemies_)
-            if (e.builtin || !created_.count(id)) v.push_back(&e);  // an entity made online wins over a player's file
+            if ((e.builtin || !created_.count(id)) && (e.builtin || !deleted_.count(id))) v.push_back(&e);  // an entity made online wins over a player's file
         for (const auto& [id, rev] : created_) {
             if (auto n = enemies_.find(id); n != enemies_.end() && n->second.builtin) continue;
+            if (deleted_.count(id)) continue;  // deleted by an administrator: still played, never listed
             auto it = enemyRevisions_.find(id);
             if (it == enemyRevisions_.end()) continue;
             if (auto r = it->second.find(rev); r != it->second.end()) v.push_back(&r->second);
@@ -406,6 +407,22 @@ std::vector<std::string> ContentDatabase::createdEnemies() const {
     std::vector<std::string> out;
     for (const auto& [id, rev] : created_) out.push_back(id);
     return out;
+}
+
+void ContentDatabase::setDeletedEnemies(std::set<std::string> ids) {
+    std::lock_guard<std::mutex> lock(*enemyRevisionsMutex_);
+    for (auto it = ids.begin(); it != ids.end();) it = enemies_.count(*it) && enemies_.at(*it).builtin ? ids.erase(it) : std::next(it);  // never a native
+    deleted_ = std::move(ids);
+}
+
+bool ContentDatabase::isDeletedEnemy(const std::string& id) const {
+    std::lock_guard<std::mutex> lock(*enemyRevisionsMutex_);
+    return deleted_.count(id) > 0;
+}
+
+std::set<std::string> ContentDatabase::deletedEnemies() const {
+    std::lock_guard<std::mutex> lock(*enemyRevisionsMutex_);
+    return deleted_;
 }
 
 void ContentDatabase::forgetCreatedEnemies() {
