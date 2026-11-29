@@ -113,6 +113,7 @@ void DependencyCollector::enemy(const std::string& id) {
         sound(p.enterSound);
     }
     if (d->deathSpawnCount > 0) enemy(d->deathSpawnId);
+    if (d->egg) enemy(d->egg->rageId);  // 2.107: the entity its egg hatches into ("" : itself)
 }
 
 void DependencyCollector::power(const std::string& id) {

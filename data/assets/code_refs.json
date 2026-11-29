@@ -519,6 +519,7 @@
    "game/enemies/LicheAttacks.cpp": 1
   },
   "sounds/shell_shatter.wav": {
+   "game/enemies/Enemy.cpp": 1,
    "game/raid/Gigaboss.cpp": 1,
    "game/raid/GigabossRoutine.cpp": 1,
    "game/raid/HeartbreakerRoutine.cpp": 1
@@ -558,6 +559,7 @@
    "game/raid/SkullmawRoutine.cpp": 1
   },
   "sounds/story_egg_crack.wav": {
+   "game/enemies/EnemyEgg.cpp": 2,
    "ui/screens/GiftsScene.cpp": 1
   },
   "sounds/story_heartbeat.wav": {

@@ -68,6 +68,7 @@ const std::vector<F>& enemyFields() {
         {"damageMultipliers", T::Map, 0, 10, "damageType", false, false, "{}"},
         {"rewards", T::Object, 0, 0, "rewards", false, false, "{}"},
         {"deathSpawn", T::Object, 0, 0, "deathSpawn", false, false, ""},
+        {"egg", T::Object, 0, 0, "egg", false, false, ""},
         {"light", T::Object, 0, 0, "light", false, false, "{}"},
         {"tint", T::Color, 0, 0, "", false, false, "#ffffff"},
         {"variantOf", T::Enemy, 0, 0, "", false, true, "\"\""},
@@ -185,6 +186,24 @@ const std::map<std::string, std::vector<F>>& objects() {
         {"rewards", {{"score", T::Int, 0, 100000, "", false, false, "100"}, {"drops", T::List, 0, 8, "drop", false, false, "[]"}}},
         {"drop", {{"type", T::Enum, 0, 0, "drop", true, false, "energy_orb"}, {"chance", T::Number, 0, 1, "", false, false, "0.5"}}},
         {"deathSpawn", {{"id", T::Enemy, 0, 0, "", true, false, ""}, {"count", T::Int, 0, 6, "", false, false, "2"}}},
+        // 2.107, « L'œuf » (EnemyEgg): at its first death, an egg that hatches into its rage unless broken in time.
+        {"egg",
+         {{"hatchSeconds", T::Number, 1, 60, "", false, false, "6"},
+          {"hp", T::Number, 1, 10000, "", false, false, "3"},
+          {"anim", T::Clip, 0, 0, "", false, false, "egg"},
+          {"size", T::Vec2, 2, 400, "", false, false, "[10, 12]"},
+          {"rageId", T::Enemy, 0, 0, "", false, true, "\"\""},
+          {"rage", T::Object, 0, 0, "rage", false, false, "{}"}}},
+        {"rage",
+         {{"hp", T::Number, 0, 10000, "", false, false, "0"},
+          {"speedMultiplier", T::Number, 0.2, 4, "", false, false, "1"},
+          {"damageMultiplier", T::Number, 0, 4, "", false, false, "1"},
+          {"cooldownMultiplier", T::Number, 0.1, 4, "", false, false, "1"},
+          {"scaleMultiplier", T::Number, 0.5, 2, "", false, false, "1"},
+          {"tint", T::Color, 0, 0, "", false, false, "#ffffff"},
+          {"light", T::Object, 0, 0, "light", false, false, ""},
+          {"score", T::Int, 0, 100000, "", false, false, "= rewards.score"},
+          {"anim", T::Clip, 0, 0, "", false, false, "rage"}}},
         {"light", {{"color", T::Color, 0, 0, "", false, false, "#ff4d6d"}, {"radius", T::Number, 0, 1000, "", false, false, "30"}}},
         {"sounds",
          {{"hurt", T::Ref, 0, 0, "sound", false, true, "sounds/enemy_hurt.wav"},
@@ -635,6 +654,14 @@ void checkEnemyDefinition(const EnemyRefs& refs, const std::string& text, EnemyC
         if (!attackIds.count(aid)) w.bad(p, "attaque « " + aid + " » absente de « attacks »");
     if (const Json& ds = jfield(j, "deathSpawn", Json()); ds.is_object() && jstr(ds, "id") == id && !id.empty())
         w.bad("deathSpawn.id", "une entité ne peut pas se diviser en elle-même");
+    // 2.107, « L'œuf »: never on a boss (it has its phases and its rebirths); it hatches into another entity, or into
+    // itself in rage (rageId left empty).
+    const Json egg = jfield(j, "egg", Json());
+    if (egg.is_object()) {
+        if (j.contains("boss")) w.bad("egg", "un boss ne laisse pas d'œuf (il a ses phases)");
+        if (const Json r = jfield(egg, "rageId", Json()); r.is_string() && r.get<std::string>() == id && !id.empty())
+            w.bad("egg.rageId", "une entité ne peut pas éclore en elle-même : laissez rageId vide pour sa propre rage");
+    }
     if (jget<bool>(j, "tutorial", false) || !jstr(j, "raid").empty()) w.bad("", "les créatures du tutoriel et des raids ne s'importent pas");
     // The clips it plays.
     out.clipsNeeded = {"idle", "hurt", "death"};
@@ -645,6 +672,16 @@ void checkEnemyDefinition(const EnemyRefs& refs, const std::string& text, EnemyC
             out.clipsNeeded.insert(jstr(a, "telegraphAnim", "telegraph"));
             out.clipsNeeded.insert(jstr(a, "attackAnim", "attack"));
         }
+    if (egg.is_object()) {
+        // Its egg's clip, and its rage's when it hatches into itself (another entity plays its own sheet).
+        const Json a = jfield(egg, "anim", Json());
+        out.clipsNeeded.insert(a.is_string() ? a.get<std::string>() : std::string("egg"));
+        const Json r = jfield(egg, "rageId", Json());
+        if (!r.is_string() || r.get<std::string>().empty()) {
+            const Json ra = jfield(jfield(egg, "rage", Json::object()), "anim", Json());
+            out.clipsNeeded.insert(ra.is_string() ? ra.get<std::string>() : std::string("rage"));
+        }
+    }
     out.def = EnemyDefinition::fromJson(j);  // the game's own reading (what the preview shows)
 }
 

@@ -406,6 +406,7 @@ AssetCatalog AssetCatalog::build(const fs::path& assetsDir, const fs::path& data
         for (const AttackDef& a : it->second->attacks)
             if (a.type == AttackType::Summon) gather(a.summonId, out, seen);
         if (it->second->deathSpawnCount > 0) gather(it->second->deathSpawnId, out, seen);
+        if (it->second->egg && !it->second->egg->rageId.empty()) gather(it->second->egg->rageId, out, seen);  // 2.107
     };
     auto enemySet = [&](const std::string& id) -> const Counts& {
         auto it = enemySets.find(id);

@@ -126,6 +126,11 @@ uint64_t simulationStateHash(const GameWorld& w) {
         // 2.19 (Nova de givre): only hashed while it applies, so the digests of runs
         // without it are unchanged.
         if (e->frozen() || e->slowed()) f.i32((e->frozen() ? 1 : 0) | (e->slowed() ? 2 : 0));
+        // 2.107 (« L'œuf »): only hashed for an enemy that laid its egg, so the digests of runs without one are unchanged.
+        if (e->eggStage() != 0) {
+            f.i32(e->eggStage());
+            f.f32(e->eggLeft());
+        }
     }
     f.i32(static_cast<int32_t>(w.projectiles().size()));
     for (const auto& pr : w.projectiles()) {

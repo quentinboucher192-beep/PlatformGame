@@ -752,7 +752,101 @@ void EnemyEditorScene::tabRewards(float x, float& y, float w) {
         work_.deathSpawnCount = static_cast<int>(dc);
         c = true;
     }
+    c |= eggFields(x, y, w);
     if (c) changed();
+}
+
+bool EnemyEditorScene::eggFields(float x, float& y, float w) {
+    // 2.107, « L'œuf » (EnemyEgg, docs/ENEMY_FORMAT.md § 2.3): at its first death, an egg that hatches into its
+    // rage unless broken in time. Never on a boss (its phases): shown, but not offered.
+    UIContext& ui = g_.ui;
+    bool c = false;
+    y += ui.s(10);
+    ui.label("L'œuf (à sa première mort)", {x, y}, 21, ui.theme().accent, Align::Left, FontFace::Bold);
+    y += ui.s(34);
+    const bool ro = ui.readOnly;
+    bool on = work_.egg.has_value();
+    if (work_.isBoss) {
+        ui.readOnly = true;
+        on = false;
+    }
+    if (ui.toggle("egg", {x, y, w, ui.s(44)}, "Laisse un œuf qui éclot en sa rage", on)) {
+        if (on) work_.egg = EnemyEgg{};
+        else work_.egg.reset();
+        c = true;
+    }
+    y += ui.s(52);
+    ui.readOnly = ro;
+    if (work_.isBoss) {
+        y += ui.labelWrapped("Un boss ne laisse pas d'œuf : il a ses phases.", {x, y}, w, 16, ui.theme().textDim).y + ui.s(10);
+        return c;
+    }
+    if (!work_.egg) return c;
+    EnemyEgg& egg = *work_.egg;
+    const auto clips = clipNames();
+    FieldRow row{ui, x, w, w * 0.45f, y};
+    c |= ui.numberField("egg_time", row.field("Éclosion (s)"), egg.hatchSeconds, 0.5f, 1, 60, "%.1f");
+    c |= ui.numberField("egg_hp", row.field("PV de l'œuf"), egg.hp, 1, 1, 10000, "%.0f");
+    c |= ui.numberField("egg_w", row.field("Largeur de l'œuf"), egg.size.x, 1, 2, 400, "%.0f");
+    c |= ui.numberField("egg_h", row.field("Hauteur de l'œuf"), egg.size.y, 1, 2, 400, "%.0f");
+    c |= stringCycle(ui, "egg_anim", {x, y, w, ui.s(46)}, "Clip de l'œuf", egg.anim, clips);
+    y += ui.s(54);
+    // A clip it names that its animation lacks: what the game shows instead.
+    if (!clips.empty() && std::find(clips.begin(), clips.end(), egg.anim) == clips.end())
+        y += ui.labelWrapped("Clip « " + egg.anim + " » absent de l'animation : l'œuf montre son image de repos.", {x, y}, w, 16, ui.theme().warm).y +
+             ui.s(10);
+    {
+        // It hatches into itself (its rage) or into another entity (never a boss, never itself).
+        std::vector<std::string> ids = {""}, shown = {"(elle-même)"};
+        for (const std::string& id : PropertyEditor::enemyIds(g_)) {
+            const EnemyDefinition* d = g_.content.enemy(id);
+            if (id == work_.id || (d && d->isBoss)) continue;
+            ids.push_back(id);
+            shown.push_back(id);
+        }
+        int idx = 0;
+        for (size_t i = 0; i < ids.size(); ++i)
+            if (ids[i] == egg.rageId) idx = static_cast<int>(i);
+        if (ui.cycle("egg_into", {x, y, w, ui.s(46)}, "Éclot en", idx, shown)) {
+            egg.rageId = ids[static_cast<size_t>(idx)];
+            c = true;
+        }
+        y += ui.s(54);
+    }
+    ui.label("Sa rage (après l'éclosion)", {x, y}, 18, ui.theme().accent, Align::Left, FontFace::Bold);
+    y += ui.s(30);
+    EggRage& r = egg.rage;
+    c |= stringCycle(ui, "rage_anim", {x, y, w, ui.s(46)}, "Clip de rage", r.anim, clips);
+    y += ui.s(54);
+    FieldRow rr{ui, x, w, w * 0.45f, y};
+    c |= ui.numberField("rage_hp", rr.field("PV en rage (0 = les siens)"), r.hp, 1, 0, 10000, "%.0f");
+    c |= ui.numberField("rage_spd", rr.field("Vitesse x"), r.speedMultiplier, 0.05f, 0.2f, 4, "%.2f");
+    c |= ui.numberField("rage_dmg", rr.field("Dégâts x"), r.damageMultiplier, 0.05f, 0, 4, "%.2f");
+    c |= ui.numberField("rage_cd", rr.field("Recharge x"), r.cooldownMultiplier, 0.05f, 0.1f, 4, "%.2f");
+    c |= ui.numberField("rage_scale", rr.field("Taille du dessin x"), r.scaleMultiplier, 0.05f, 0.5f, 2, "%.2f");
+    float score = static_cast<float>(r.score);
+    if (ui.numberField("rage_score", rr.field("Points en rage (-1 = les siens)"), score, 10, -1, 100000, "%.0f")) {
+        r.score = static_cast<int>(score);
+        c = true;
+    }
+    {
+        std::string tint = r.tint == Color::white() ? std::string() : r.tint.toHex();
+        if (PropertyEditor::colorPicker(ui, "rage_tint", x, y, w, w * 0.45f, "Teinte en rage", tint)) {
+            r.tint = tint.empty() ? Color::white() : Color::fromHex(tint, Color::white());
+            c = true;
+        }
+        std::string light = r.hasLight ? r.lightColor.toHex() : std::string();
+        if (PropertyEditor::colorPicker(ui, "rage_light", x, y, w, w * 0.45f, "Lumière en rage", light)) {
+            r.hasLight = !light.empty();
+            if (r.hasLight) r.lightColor = Color::fromHex(light, r.lightColor);
+            c = true;
+        }
+        if (r.hasLight) {
+            FieldRow lr{ui, x, w, w * 0.45f, y};
+            c |= ui.numberField("rage_lr", lr.field("Rayon de sa lumière"), r.lightRadius, 2, 0, 1000, "%.0f");
+        }
+    }
+    return c;
 }
 
 void EnemyEditorScene::tabBoss(float x, float& y, float w) {

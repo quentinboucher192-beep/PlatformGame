@@ -210,7 +210,7 @@ bool Enemy::chooseBossAttack(GameWorld& w, const std::vector<const AttackDef*>& 
 }
 
 bool Enemy::forceAttack(GameWorld& w, const std::string& attackId) {
-    if (!alive() || dormant()) return false;
+    if (!alive() || dormant() || state_ == EnemyState::Egg) return false;  // 2.107: an egg never attacks
     for (size_t i = 0; i < def_.attacks.size(); ++i) {
         if (def_.attacks[i].id != attackId) continue;
         sense(w);
@@ -790,6 +790,10 @@ void Enemy::render(RenderContext& ctx) const {
     Vec2 feet = lerpv(prevBox.bottomCenter(), box.bottomCenter(), ctx.alpha);
     bool flip = facing < 0.0f;
     Rect src = anim_.sourceRect();
+    if (state_ == EnemyState::Egg || eggBroken_) {  // 2.107: its egg, its cracks, its light (EnemyEgg.cpp)
+        renderEgg(ctx, tex, src, feet, flip);
+        return;
+    }
     Rect dst = anim_.destRect(feet, flip, def_.scale);
     Color tint = def_.tint;
     if (state_ == EnemyState::Dormant) tint.a = 110;
@@ -846,6 +850,14 @@ void Enemy::render(RenderContext& ctx) const {
         Vec2 c = feet + Vec2{facing * box.w * 0.55f, -box.h * 0.5f};
         ctx.r.drawWorldGlow(c, 14.0f, {255, 179, 71, 120});
     }
+    if (eggStage_ == 2 && state_ != EnemyState::Dead) {
+        // 2.107: hatched from its egg, its rage burns around it (its light, throbbing).
+        const float pulse = 0.5f + 0.5f * dmath::sin(ctx.time * 9.0f + static_cast<float>(uid_ % 7));
+        const Color lc = lightColor();
+        ctx.r.drawWorldGlow(feet + Vec2{0, -box.h * 0.5f}, std::max(box.w, box.h) * def_.scale * (0.75f + 0.2f * pulse),
+                            lc.withAlpha(static_cast<uint8_t>(60 + 50 * pulse)));
+        ctx.r.drawWorldTexture(tex, &src, dst, Color{lc.r, lc.g, lc.b, static_cast<uint8_t>(25 + 40 * pulse)}, BlendMode::Additive, flip);
+    }
     if (state_ != EnemyState::Dead && state_ != EnemyState::Dormant) {
         Vec2 eye = feet + Vec2{facing * box.w * 0.2f, -box.h * 0.6f};
         ctx.lights.add(eye, def_.lightRadius, lightColor());
@@ -854,6 +866,10 @@ void Enemy::render(RenderContext& ctx) const {
 }
 
 void Enemy::renderTelegraph(RenderContext& ctx) const {
+    if (state_ == EnemyState::Egg) {  // 2.107: how long its egg has left
+        renderEggTimer(ctx);
+        return;
+    }
     if (state_ != EnemyState::Telegraph && state_ != EnemyState::Attack && state_ != EnemyState::Alert) return;
     Vec2 feet = lerpv(prevBox.bottomCenter(), box.bottomCenter(), ctx.alpha);
     Vec2 top = feet + Vec2{0, -box.h * def_.scale - 10.0f};

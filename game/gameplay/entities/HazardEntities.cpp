@@ -104,7 +104,7 @@ void LiquidEntity::fixedUpdate(GameWorld& w, float dt) {
     // Enemies (walkers) die in deadly liquids.
     if (!swimmable()) {
         for (auto& e : w.enemies())
-            if (e->alive() && !e->def().flying && overlapBox().intersects(e->box)) e->kill(w);
+            if (e->alive() && !e->flies() && overlapBox().intersects(e->box)) e->kill(w);  // 2.107: a flyer's egg too
     }
     bubbleTimer_ -= dt;
     if (bubbleTimer_ <= 0.0f) {

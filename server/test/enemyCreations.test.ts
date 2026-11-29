@@ -156,6 +156,24 @@ describe("entities made online (admin)", () => {
         expect(log.body.data.entries[0]).toMatchObject({ action: "admin_enemy_created", enemy: { enemy_id: "net_mob", revision: 1, origin: "import" } });
     });
 
+    it("publishes an entity with an egg (2.107): hatching into itself (its rage clip) or into another entity", async () => {
+        const admin = await registerPlayer("NovaRider");
+        await makeAdmin(admin);
+        const egg = { hatchSeconds: 6, hp: 3, anim: "egg", size: [10, 12], rage: { hp: 5, speedMultiplier: 1.35, cooldownMultiplier: 0.6, light: { color: "#ffd23c", radius: 40 }, score: 300, anim: "rage" } };
+        const clips = { ...ANIMATION.clips, egg: { row: 6, count: 5, fps: 1, loop: false }, rage: { row: 7, count: 6, fps: 12, loop: true } };
+        const f = await files("egg_mob", { sprite: png(96, 128), animation: { clips }, extra: { egg } });
+        const res = await create(admin, { definition: f.definition, animation: f.animation, sprite: f.sprite });
+        expect(res.status, JSON.stringify(res.body)).toBe(201);
+        // Another entity hatching into it: its rage plays that entity's sheet (no rage clip of its own needed).
+        const g = await files("egg_mob_2", { extra: { egg: { anim: "idle", rageId: "egg_mob" } } });
+        const res2 = await create(admin, { definition: g.definition, animation: g.animation, sprite: g.sprite });
+        expect(res2.status, JSON.stringify(res2.body)).toBe(201);
+        const unknown = await files("egg_mob_3", { extra: { egg: { anim: "idle", rageId: "nope" } } });
+        const res3 = await create(admin, { definition: unknown.definition, animation: unknown.animation, sprite: unknown.sprite });
+        expect(res3.status).toBe(422);
+        expect(res3.body.error.details.join(" ")).toContain("egg.rageId : entité « nope » inconnue");
+    });
+
     it("creates one on an animation of the game, without files of its own", async () => {
         const admin = await registerPlayer("NovaRider");
         await makeAdmin(admin);
@@ -191,6 +209,13 @@ describe("entities made online (admin)", () => {
             [{ animation: { pivot: [20, 16] } }, "pivot : [20, 16] hors de l'image"],
             [{ animation: { clips: { walk: { row: 0, count: 6 }, hurt: { row: 1, count: 2 }, death: { row: 2, count: 5 }, telegraph: { row: 3, count: 2 }, attack: { row: 4, count: 3 } } } }, "clip « idle » manquant"],
             [{ animation: { frameWidth: 300 } }, "frameWidth : 300 hors de [1 ; 256]"],
+            // 2.107, « L'œuf »: its clips, never into itself, never on a boss, its ranges.
+            [{ extra: { egg: { hp: 2 } } }, "clip « egg » manquant"],
+            [{ extra: { egg: { anim: "idle" } } }, "clip « rage » manquant"],
+            [{ extra: { egg: { anim: "idle", rageId: "bad_mob" } } }, "egg.rageId : une entité ne peut pas éclore en elle-même"],
+            [{ extra: { egg: { anim: "idle", rage: { anim: "walk" } }, boss: {} } }, "egg : un boss ne laisse pas d'œuf"],
+            [{ extra: { egg: { anim: "idle", hatchSeconds: 0, rage: { anim: "walk" } } } }, "egg.hatchSeconds : 0 hors de [1 ; 60]"],
+            [{ extra: { egg: { anim: "idle", rage: { anim: "walk", sparkle: true } } } }, "egg.rage.sparkle : champ inconnu"],
         ];
         for (const [opts, reason] of cases) {
             const f = await files("bad_mob", opts);

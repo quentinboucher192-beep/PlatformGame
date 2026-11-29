@@ -32,6 +32,7 @@ enum class EnemyState {
     TeleportIn,
     PhaseTransition,
     Dead,
+    Egg,  // 2.107, « L'œuf » (EnemyEgg): the egg it left at its first death (last: the states of before keep their values)
 };
 const char* enemyStateName(EnemyState s);
 
@@ -203,6 +204,17 @@ public:
     /// Its edges on each side of the line (`partsAcross`: {≤ 0, ≥ 0}, along (-dir.y, dir.x)), never inside its box's.
     Vec2 diveLane(Vec2 dir) const;
 
+    /// 2.107, « L'œuf » (EnemyEgg): at its first death it left an egg (it lies there, can be attacked, hatches after
+    /// a while), or it hatched from it (its rage form: it never lays again). 0: neither (every enemy without an egg).
+    bool inEgg() const { return state_ == EnemyState::Egg; }
+    bool hatched() const { return eggStage_ == 2; }
+    int eggStage() const { return eggStage_; }
+    /// The seconds before its egg hatches, and how far it is (0 laid .. 1 hatching).
+    float eggLeft() const { return inEgg() ? eggTimer_ : 0.0f; }
+    float eggProgress() const { return inEgg() && eggTotal_ > 0.0f ? 1.0f - eggTimer_ / eggTotal_ : 0.0f; }
+    /// It flies now: its definition says so, but its egg falls and lies on the floor (deadly liquids reach it).
+    bool flies() const { return def_.flying && state_ != EnemyState::Egg; }
+
     bool alive() const { return state_ != EnemyState::Dead; }
     bool dormant() const { return state_ == EnemyState::Dormant; }
     bool removable() const { return state_ == EnemyState::Dead && deathTimer_ <= 0.0f; }
@@ -274,6 +286,25 @@ private:
     std::vector<const AttackDef*> availableAttacks() const;
     void playClip(const std::string& clip, bool restart = false);
     void onAnimEvent(GameWorld& w, const std::string& e);
+    /// What its attacks make of it (the bosses' brains, its doubles) and their first cooldowns: at its birth, and
+    /// when it hatches into another entity (2.107).
+    void scanAttacks();
+
+    // 2.107, « L'œuf » (EnemyEgg), in EnemyEgg.cpp.
+    bool laysEgg() const;                    // its health just ran out: does it leave its egg (once)?
+    void layEgg(GameWorld& w);               // its first death: the egg where it fell
+    void stepEgg(GameWorld& w, float dt);    // the egg falls to the floor and counts down
+    bool hitEgg(GameWorld& w, const DamageInfo& dmg);
+    void hatch(GameWorld& w);                // its rage form comes out (once)
+    void adopt(GameWorld& w, const EnemyDefinition& d);  // it hatches into another entity (EnemyEgg::rageId)
+    void renderEgg(RenderContext& ctx, const Texture& tex, Rect src, Vec2 feet, bool flip) const;
+    void renderEggTimer(RenderContext& ctx) const;  // its countdown, over it (with the telegraphs)
+    uint8_t eggStage_ = 0;     // 0 none, 1 its egg lies there, 2 hatched (its rage)
+    float eggTimer_ = 0.0f;    // seconds before it hatches
+    float eggTotal_ = 0.0f;
+    bool eggBroken_ = false;   // its end came as an egg (display: its shell, not its death clip)
+    std::string eggAnim_;      // the egg's clip (its frames: its cracks)
+    std::string rageAnim_;     // hatched: the clip it plays at rest and moving
 
     EnemyDefinition def_;
     Animator anim_;

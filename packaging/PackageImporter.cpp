@@ -264,6 +264,7 @@ bool PackageImporter::install(PackageInspection& insp, ConflictPolicy policy, st
         else if (content_.isNativeEnemy(d.id)) continue;  // identical to the native one: nothing to install
         for (auto& a : d.attacks)
             if (enemyRename.count(a.summonId)) a.summonId = enemyRename[a.summonId];
+        if (d.egg && enemyRename.count(d.egg->rageId)) d.egg->rageId = enemyRename[d.egg->rageId];  // 2.107
         ok = ok && writeJson("enemies/" + FileUtil::slugify(d.id) + ".json", d.toJson());
     }
     for (auto d : insp.powers) {

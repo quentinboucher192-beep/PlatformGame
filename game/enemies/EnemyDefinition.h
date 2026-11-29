@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -225,6 +226,39 @@ struct DropDef {
     float chance = 0.5f;
 };
 
+/// 2.107, « L'œuf » (docs/ENEMY_FORMAT.md § 2.3): its form once hatched, its « rage ». What changes from the form
+/// that hatches (itself, or EnemyEgg::rageId), applied once, when it hatches. Neutral by default.
+struct EggRage {
+    float hp = 0.0f;                  // its health in rage (0: the health of the form that hatches)
+    float speedMultiplier = 1.0f;     // × its speed
+    float damageMultiplier = 1.0f;    // × the damage of its attacks and of its contact (each at most 50)
+    float cooldownMultiplier = 1.0f;  // × the cooldowns of its attacks
+    float scaleMultiplier = 1.0f;     // × the scale of its drawing (appearance only: its box stays the same)
+    Color tint = Color::white();      // multiplied on its sprite (appearance only)
+    bool hasLight = false;            // its own light in rage (else the hatched form's)
+    Color lightColor{255, 77, 109, 255};
+    float lightRadius = 30.0f;
+    int score = -1;                   // the score of its real end in rage (-1: the hatched form's rewards.score)
+    std::string anim = "rage";        // the clip it plays at rest and moving in rage (missing: idle / move)
+};
+
+/// 2.107, « L'œuf », a rule any enemy may use (never a boss: it has its phases). At its FIRST death it leaves an
+/// egg where it fell: an object that does not move (it falls to the floor), with its own small health and its own
+/// clip (its frames are the stages of its cracks, from whole to bursting), that can be attacked and shows how long
+/// it has left. Broken in time: that is its real end (score, drops, « killed »). Not broken: after `hatchSeconds`
+/// it hatches, once, into its rage form (itself with `rage`, or the entity `rageId`), which never lays again; its
+/// end in rage is its real end. Every step of it is in the fixed step (records, replays, the TAS).
+struct EnemyEgg {
+    float hatchSeconds = 6.0f;
+    float hp = 3.0f;
+    std::string anim = "egg";
+    Vec2 size{10, 12};  // the egg's box (its feet where the enemy's were)
+    std::string rageId;  // the entity it hatches into ("" : itself in rage)
+    EggRage rage;
+    Json toJson() const;
+    static EnemyEgg fromJson(const Json& j);
+};
+
 /// Complete enemy archetype (data/enemies/<id>.json or the user's enemies folder).
 struct EnemyDefinition {
     std::string id;
@@ -277,6 +311,8 @@ struct EnemyDefinition {
     std::string alertSound = "sounds/enemy_alert.wav";
     std::string deathSpawnId;  // spawned when killed (slimes splitting)
     int deathSpawnCount = 0;
+    /// 2.107: « L'œuf » (EnemyEgg): absent for every enemy of before (their definitions and fingerprints unchanged).
+    std::optional<EnemyEgg> egg;
     bool isBoss = false;
     std::string bossTitle;
     std::vector<BossPhase> phases;
