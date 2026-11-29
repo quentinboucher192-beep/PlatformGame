@@ -5985,6 +5985,8 @@
     "Rayon": "Beam",
     "Rayon d'alerte": "Alert radius",
     "Rayon d'explosion (bombes)": "Explosion radius (bombs)",
+    "Ondulation (px, 0 = non)": "Wave (px, 0 = none)",
+    "Fréquence (Hz, 0 = 2)": "Frequency (Hz, 0 = 2)",
     "Mine de proximité": "Proximity mine",
     "Rayon de détection": "Detection radius",
     "Boomerang (revient au tireur)": "Boomerang (comes back to its shooter)",

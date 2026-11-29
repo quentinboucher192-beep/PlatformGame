@@ -212,7 +212,17 @@ void EnemyShots::fly(GameWorld& w, Projectile& p, float dt) {
         const float speed = p.vel.length();
         p.vel = Vec2{dmath::cos(cur + turn), dmath::sin(cur + turn)} * speed;
     }
-    const Vec2 np = p.pos + p.vel * dt;
+    Vec2 np = p.pos + p.vel * dt;
+    if (r.wave > 0.0f) {
+        // Its swing across its flight: the step of a sine (amplitude `wave`, `waveFrequency` Hz) on top of its
+        // straight step, so a bounce or a homing turn carries the swing along without a jump.
+        const Vec2 d = p.vel.lengthSq() > 0.01f ? p.vel.normalized() : s.dir;
+        const Vec2 n{-d.y, d.x};
+        const float omega = 2.0f * kPi * (r.waveFrequency > 0.0f ? r.waveFrequency : 2.0f);
+        const float now = r.wave * dmath::sin(omega * p.age), before = r.wave * dmath::sin(omega * (p.age - dt));
+        np += n * (now - before);
+        s.base = np - n * now;
+    }
     // Falling (or lying down at last), it comes down onto the platforms' tops too: grenades hop along them.
     const bool tops = r.fuse > 0.0f || r.mine || p.gravity > 0.0f;
     if (auto hit = sceneryHit(w, p.pos, np, tops)) {
@@ -509,6 +519,14 @@ bool EnemyShots::spriteAngle(const Projectile& p, float& degrees, bool& flip) {
     if (p.rules->boomerang) {
         degrees = std::fmod(p.age * 900.0f, 360.0f);  // a boomerang spins (2,5 turns a second)
         flip = false;
+        return true;
+    }
+    if (p.rules->wave > 0.0f) {
+        // Along its path (its swing), not its straight flight.
+        const Vec2 m = p.pos - p.prevPos;
+        if (m.lengthSq() < 1e-6f) return false;
+        flip = m.x < 0.0f;
+        degrees = flip ? -radToDeg(std::atan2(m.y, -m.x)) : radToDeg(std::atan2(m.y, m.x));
         return true;
     }
     return false;

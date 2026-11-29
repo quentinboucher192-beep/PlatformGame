@@ -301,6 +301,8 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 | `type` | liste | `melee` | `attackType` | type d'attaque (liste plus bas) |
 | `vulnerability` | nombre | `0` | 0 à 4 | `perch`, `shell` : dégâts reçus posé / étourdi (0 = 1,5) |
 | `warningEffect` | nom | `eruption_warning_fire` | `effect` | `eruption` : effet d'avertissement au sol |
+| `wave` | nombre | `0` | 0 à 200 | > 0 : le tir ondule de part et d'autre de sa trajectoire (px, § 3.2) |
+| `waveFrequency` | nombre | `0` | 0 à 10 | ... à cette fréquence (Hz, 0 = 2) |
 | `weight` | nombre | `1` | 0,01 à 100 | poids dans le tirage entre ses attaques |
 
 ### 3.1 Champs par type d'attaque
@@ -309,7 +311,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 |---|---|
 | tous | `id`, `name`, `type`, `damage`, `range`, `minRange`, `telegraph`, `active`, `recover`, `cooldown`, `weight`, `telegraphAnim`, `attackAnim`, `knockback`, `sound`, `telegraphSound`, `origin`, `slow`, `slowDuration`, `lead`, `bursts`, `burstInterval`, `homing`, `homingTime` |
 | `contact`, `melee`, `slam` | les communs seulement |
-| `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` ; les comportements de leurs tirs (§ 3.2) : `fuse`, `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack`, `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage`, `boomerang`, `mine`, `armSeconds`, `triggerRadius` |
+| `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` ; les comportements de leurs tirs (§ 3.2) : `fuse`, `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack`, `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage`, `boomerang`, `mine`, `armSeconds`, `triggerRadius`, `wave`, `waveFrequency` |
 | `rain` | + `rainHeight` |
 | `eruption` | + `warningEffect`, `eruptionEffect` |
 | `lunge`, `charge` | `lungeSpeed` |
@@ -341,6 +343,7 @@ une mine qui se fragmente…). Code : `game/enemies/EnemyProjectiles.cpp` ; dans
 | Fragmentation | `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage` | à sa fin (un impact, la fin de sa vie, son explosion) il éclate en `split` tirs ordinaires : en éventail autour de sa direction, `splitSpread` degrés entre eux, ou tout autour (`0`) ; contre un mur ou un sol, sur le demi-cercle qui s'en éloigne. Ils volent à `splitSpeed` (0 = 0,75 × sa vitesse), avec la gravité de l'attaque, 1,5 s au plus ; projectile `splitProjectile` (`""` = `shard_small`), dégâts `splitDamage` (0 = ceux de l'attaque). Un seul niveau : un fragment n'éclate jamais. |
 | Boomerang | `boomerang` | vole tout droit jusqu'à la portée de l'attaque (`range`, 48 à 600 px ; un mur le renvoie plus tôt), puis revient vers son tireur à travers tout (son tireur disparu : là d'où il est parti), où il est rattrapé. Il blesse une fois à l'aller et une fois au retour, sans s'arrêter ; il tourne sur lui-même. |
 | Mine de proximité | `mine`, `armSeconds`, `triggerRadius` | tombe (tiré droit, il chute) et se pose sur un sol ou le dessus d'une plateforme ; il s'arme `armSeconds` après (son cercle se remplit), puis Nova dans `triggerRadius` le déclenche : un bip, un éclair rouge et il explose 0,3 s plus tard (`explosionRadius`, 0 = 36). Son cercle de détection est toujours visible. Il ne blesse jamais au contact ; personne ne s'approche : il s'éteint sans danger après 15 s (avec `fuse`, il explose à la fin de son compte à rebours). |
+| Trajectoire ondulée | `wave`, `waveFrequency` | ondule de part et d'autre de sa trajectoire, en sinusoïde : `wave` pixels de chaque côté, `waveFrequency` fois par seconde (0 = 2). Sa trajectoire droite garde sa gravité, son guidage et ses rebonds ; l'ondulation les suit. |
 
 Exemple, une grenade lancée en cloche qui explose 2,5 s après son lancer :
 
@@ -390,6 +393,13 @@ Une mine lancée en cloche, armée 0,8 s après s'être posée :
 ```json
 {"id": "mine", "type": "arc", "projectile": "bomb", "projectileSpeed": 150, "gravity": 420, "explosionRadius": 42,
  "mine": true, "armSeconds": 0.8, "triggerRadius": 34}
+```
+
+Trois orbes qui ondulent de 14 px, un peu plus d'une fois par seconde :
+
+```json
+{"id": "ondes", "type": "spread", "count": 3, "spread": 16, "projectile": "wisp_orb", "projectileSpeed": 80,
+ "wave": 14, "waveFrequency": 1.2}
 ```
 
 ## 4. Boss (`boss`)

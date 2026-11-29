@@ -446,6 +446,32 @@ TEST_CASE("Enemy shots: a mine nobody comes near stays, then goes out harmless")
     CHECK(r.p().health == hp);
 }
 
+// ===================================================================== 6. trajectoire ondulée
+
+TEST_CASE("Enemy shots: a wave shot swings across its flight, a sine of its amplitude and frequency") {
+    ShotRoom r;
+    r.placePlayer(150.0f);
+    Enemy* e = r.spawn(Json{{"type", "projectile"}}, {1300.0f, kFloor});
+    r.launch(e, Json{{"type", "projectile"}, {"wave", 20}, {"waveFrequency", 1}}, {500.0f, 660.0f}, {100.0f, 0.0f});
+    r.step();
+    float lo = 0.0f, hi = 0.0f;
+    for (int i = 1; i < 120; ++i) {
+        const auto s = r.shots();
+        CHECK(s.size() == 1);
+        if (s.empty()) break;
+        const float t = s.front()->age;
+        const float dy = s.front()->pos.y - 660.0f;
+        CHECK(std::abs(dy - 20.0f * std::sin(2.0f * kPi * t)) < 0.2f);
+        CHECK(std::abs(s.front()->pos.x - (500.0f + 100.0f * t)) < 0.2f);  // its straight flight goes on
+        CHECK(std::abs(s.front()->st.base.y - 660.0f) < 0.2f);
+        lo = std::min(lo, dy);
+        hi = std::max(hi, dy);
+        r.step();
+    }
+    CHECK(hi > 19.5f);
+    CHECK(lo < -19.5f);
+}
+
 TEST_CASE("Enemy shots: a fuse plays the same twice") {
     CHECK(runDigest(grenade(), 300.0f, 560.0f, 400) == runDigest(grenade(), 300.0f, 560.0f, 400));
 }

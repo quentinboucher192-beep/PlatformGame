@@ -85,6 +85,9 @@ bool editShotRules(UIContext& ui, FieldRow& row, float x, float& y, float w, Att
         num("sh_marm", "Armée après (s)", s.armSeconds, 0.1f, 0, 10, "%.1f");
         num("sh_mrad", "Rayon de détection", s.triggerRadius, 2, 8, 200, "%.0f");
     }
+    // Trajectoire ondulée: a swing across its flight.
+    num("sh_wave", "Ondulation (px, 0 = non)", s.wave, 1, 0, 200, "%.0f");
+    if (s.wave > 0.0f) num("sh_wfrq", "Fréquence (Hz, 0 = 2)", s.waveFrequency, 0.1f, 0, 10, "%.1f");
     return c;
 }
 
