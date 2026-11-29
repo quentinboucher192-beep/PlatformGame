@@ -34,7 +34,9 @@ struct AdminEnemies::Created {
 struct AdminEnemies::Import {
     int step = 0;                // 0 the source, 1 the preview
     int dialog = 0;              // a file window open (FileDialogs)
-    bool loose = false;          // its window chooses three files
+    bool loose = false;          // its window chooses several files (to their slots)
+    int dialogSlot = -1;         // its window chooses the file of that slot
+    EnemySlots slots;            // enemy.json, animation.json, sprite.png: dropped or chosen one at a time
     std::string source;          // what was read (a path, « 3 fichiers », « presse-papiers »)
     bool clipboard = false;      // a definition alone, on an animation of the game
     EnemyFiles files;            // package form (the clipboard: the definition only)
@@ -55,9 +57,11 @@ struct AdminEnemies::Import {
     std::string error;
 };
 
-/// « Exporter »: where the package was written, and what would stop its import.
+/// « Exporter »: where the package and the folder of its three files were written, and what would stop its import.
 struct AdminEnemies::Export {
-    std::string path;
+    std::string path;    // the package
+    std::string folder;  // the folder of its three files ("": not written, `folderError`)
+    std::string folderError;
     std::string error;
     std::vector<std::string> warnings;
 };

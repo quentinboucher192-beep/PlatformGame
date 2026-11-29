@@ -8,8 +8,9 @@
 //
 // Entities made by an administrator (docs/ENEMY_FORMAT.md): « Créer nouveau » (a minimal entity on an
 // animation of the game, then its editor), « Dupliquer » (any entity, with its own copy of its animation and
-// sheet), « Importer… » (a .cenemy package, three files chosen together, or a definition pasted), « Exporter »
-// (a .cenemy in the exports folder). Each is checked with every rule of the format, published online first
+// sheet), « Importer… » (a .cenemy package, its three files dropped or chosen one at a time into their slots, a
+// folder holding them, or a definition pasted), « Exporter » (a .cenemy and a folder of its three files, in the
+// exports folder). Each is checked with every rule of the format, published online first
 // (POST /admin/enemies), then downloaded by every game. Selecting an entity shows its code on the right (its
 // definition, its animation: copied with « Copier » or a selection and Ctrl+C; an entity made online:
 // « Modifier le code », « Appliquer » publishes it once the real parser and every rule accept it).
@@ -48,8 +49,15 @@ public:
     void drawModal();
     /// Échap belongs to the code being edited.
     bool capturesBack() const;
-    /// A file dropped on the window (a .cenemy, or three files at once): imported.
+    /// A file or a folder dropped on the window: « Importer… » opens (or is fed): a .cenemy is read at once, a
+    /// .json or a .png goes to its slot, a folder gives its files.
     void dropFile(const std::string& path);
+    /// Files are dragged over the window (SDL_EVENT_DROP_BEGIN / POSITION … COMPLETE): the drop zone lit.
+    void dragOver(bool on) { dragging_ = on; }
+    /// Tests: « Importer… »'s step (-1: closed), its slots, its message.
+    int importStep() const;
+    const EnemySlots* importSlots() const;
+    std::string importMessage() const;
 
     // ------------------------------------------------------------------ layouts (measured; tests)
     struct TopBar {
@@ -84,24 +92,32 @@ public:
         Rect nameLabel, nameField, idLabel, idField, animLabel, list, preview, message;
     };
     static CreateLayout createLayout(UIContext& ui, const std::string& message);
-    /// « Importer une entité »: step 0 its sources; step 1 its preview (animation, numbers and attacks), its
-    /// problems, its id taken (renamed or replaced), a message.
+    /// « Importer une entité »: step 0 its drop zone, its three slots (enemy.json, animation.json, sprite.png: a
+    /// title, a status of two lines, « Choisir… » and « Retirer »), its sources; step 1 its preview (animation,
+    /// numbers and attacks), its problems, its id taken (renamed or replaced), a message.
     struct ImportLayout {
         Dialog d;
         Rect intro, message;
         std::vector<Rect> sources;
         float sourceSize = 16;
+        Rect drop, dropLine, dropSub;
+        float dropSize = 17, dropSubSize = 14;
+        std::vector<Rect> slots, slotTitle, slotName, slotState, slotChoose, slotClear;
+        float slotButtonSize = 15;
         Rect source, preview, clipPrev, clipName, clipNext, stats, problems, conflictText, renameField, replace;
         std::vector<std::string> problemLines;
         float problemSize = 14;
     };
     static ImportLayout importLayout(UIContext& ui, int step, const std::vector<std::string>& problems, bool conflict, const std::string& message);
-    /// « Entité exportée » (or a refusal): what happened, where, what its import would refuse.
+    /// « Entité exportée » (or a refusal): what happened, where (the package, the folder of its three files: each
+    /// row its kind, its path and « Copier »), what its import would refuse; « Ouvrir le dossier » with a folder.
     struct ExportLayout {
         Dialog d;
-        Rect head, path, warnings;
+        Rect head, warnings;
+        std::vector<Rect> pathKind, pathBox, pathCopy;
+        float kindSize = 15, copySize = 15;
     };
-    static ExportLayout exportLayout(UIContext& ui, const std::string& head, const std::string& path, size_t warnings);
+    static ExportLayout exportLayout(UIContext& ui, const std::string& head, const std::vector<std::string>& paths, size_t warnings, bool folder);
 
 private:
     struct Created;
@@ -137,6 +153,11 @@ private:
     void drawImport();
     void pollImport();
     void readImport(EnemyFiles files, const std::string& source, bool clipboard);
+    /// Files or folders given (dropped, or chosen: `want` the slot they were chosen for, -1 any): a package read
+    /// at once, the others to their slots; the three slots filled: checked and previewed.
+    void takeFiles(const std::vector<std::string>& paths, int want);
+    /// « Retour »: the sources again, the slots kept.
+    void backToSources();
     void sendImport();
     /// Publishes an entity made online (POST /admin/enemies) and installs it here once the server took it.
     void publish(const EnemyFiles& files, bool withAssets, int baseRevision, const std::string& origin,
@@ -168,6 +189,7 @@ private:
     std::unique_ptr<Import> import_;
     std::unique_ptr<Export> export_;
     std::vector<std::string> drops_;  // files dropped this frame
+    bool dragging_ = false;           // files dragged over the window
 };
 
 }  // namespace cosmic

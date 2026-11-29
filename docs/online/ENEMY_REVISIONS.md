@@ -88,7 +88,8 @@ Une entité ajoutée au jeu doit être recopiée dans `enemyCatalog.json`
 ## 5. Entités créées par un admin
 
 ADMINISTRATION › Ennemis crée aussi des entités **qui ne sont pas dans le jeu** : *Créer nouveau*,
-*Dupliquer*, *Importer…* (paquet `.cenemy`, trois fichiers, définition collée). Chacune est vérifiée par le
+*Dupliquer*, *Importer…* (paquet `.cenemy`, ses trois fichiers glissés ou choisis un par un, un dossier qui
+les contient, définition collée) ; *Exporter* écrit le paquet et un dossier de ses trois fichiers. Chacune est vérifiée par le
 jeu puis par le serveur avec les mêmes règles ([../ENEMY_FORMAT.md](../ENEMY_FORMAT.md)), publiée en ligne
 (`POST /admin/enemies`, tables `enemy_creations` et `enemy_assets`, migration `0260_enemy_creations.sql`)
 avec son animation et sa planche, puis téléchargée par chaque jeu (écran « Nouveaux contenus »). Elle a des

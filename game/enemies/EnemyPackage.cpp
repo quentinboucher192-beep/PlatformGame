@@ -4,6 +4,7 @@
 #include <SDL3_image/SDL_image.h>
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 
@@ -1202,6 +1203,174 @@ std::map<std::string, int> jsonLines(const std::string& text) {
     std::map<std::string, int> out;
     LineScan s{text, 0, 1, out};
     s.value("");
+    return out;
+}
+
+// ------------------------------------------------------------------ the three files as a folder, one at a time
+
+namespace {
+bool isZip(const std::string& d) { return d.size() >= 4 && d[0] == 'P' && d[1] == 'K' && d[2] == 3 && d[3] == 4; }
+
+/// What each slot holds, said in a refusal.
+const char* slotWhat(int slot) {
+    switch (slot) {
+        case 0: return "la définition (format cosmic.enemy)";
+        case 1: return "l'animation (clips)";
+        default: return "la planche PNG";
+    }
+}
+
+size_t slotMax(int slot) { return slot == 0 ? kEnemyMaxBytes : slot == 1 ? kAnimationMaxBytes : kSpriteMaxBytes; }
+
+std::string lowerName(std::string s) {
+    for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return s;
+}
+}  // namespace
+
+EnemyFileKind enemyFileKind(const std::string& bytes, std::string* reason) {
+    auto none = [&](const std::string& why) {
+        if (reason) *reason = why;
+        return EnemyFileKind::Unknown;
+    };
+    if (isPng(bytes)) return EnemyFileKind::Sprite;
+    if (isZip(bytes)) return EnemyFileKind::Package;
+    size_t first = bytes.find_first_not_of(" \t\r\n");
+    if (first == std::string::npos) return none("fichier vide");
+    if (bytes.compare(first, 3, "\xEF\xBB\xBF") == 0) first = bytes.find_first_not_of(" \t\r\n", first + 3);
+    if (first == std::string::npos || (bytes[first] != '{' && bytes[first] != '['))
+        return none("ni une image PNG, ni un fichier JSON, ni un paquet .cenemy");
+    Json j;
+    try {
+        j = Json::parse(bytes);
+    } catch (const Json::parse_error& e) {
+        return none("JSON illisible, ligne " + std::to_string(lineAt(bytes, e.byte > 0 ? e.byte - 1 : 0)));
+    } catch (const std::exception&) {
+        return none("JSON illisible");
+    }
+    if (!j.is_object()) return none("JSON ni de définition (format cosmic.enemy) ni d'animation (clips)");
+    if (jstr(j, "format") == "cosmic.enemy") return EnemyFileKind::Definition;
+    if (j.contains("clips") || j.contains("frameWidth")) return EnemyFileKind::Animation;
+    return none("JSON ni de définition (format cosmic.enemy) ni d'animation (clips)");
+}
+
+int enemySlotOf(EnemyFileKind k) {
+    switch (k) {
+        case EnemyFileKind::Definition: return 0;
+        case EnemyFileKind::Animation: return 1;
+        case EnemyFileKind::Sprite: return 2;
+        default: return -1;
+    }
+}
+
+const char* enemySlotFile(int slot) { return slot == 0 ? kEnemyFile : slot == 1 ? kAnimationFile : kSpriteFile; }
+
+int EnemySlots::offer(const std::string& name, const std::string& bytes, int want, std::string* error) {
+    auto refuse = [&](int at, const std::string& why) {
+        if (at >= 0 && at < 3) slot[at] = Slot{name, {}, why};
+        if (error) *error = name + " : " + why;
+        return -1;
+    };
+    std::string reason;
+    const EnemyFileKind kind = enemyFileKind(bytes, &reason);
+    const int is = enemySlotOf(kind);
+    if (kind == EnemyFileKind::Package) return refuse(want, "c'est un paquet .cenemy : glissez-le seul, ou « Paquet .cenemy… »");
+    if (is < 0) {
+        // Nothing of the three: its reason in the slot it was chosen for, or in the one named like it.
+        int at = want;
+        for (int i = 0; i < 3 && at < 0; ++i)
+            if (lowerName(name) == enemySlotFile(i)) at = i;
+        return refuse(at, reason);
+    }
+    if (want >= 0 && want != is) return refuse(want, std::string("c'est ") + slotWhat(is) + ", pas " + slotWhat(want));
+    if (bytes.size() > slotMax(is)) return refuse(is, "fichier trop grand (au plus " + std::to_string(slotMax(is) / 1024) + " Kio)");
+    slot[is] = Slot{name, bytes, {}};
+    if (error) error->clear();
+    return is;
+}
+
+int EnemySlots::add(const fs::path& path, int want, std::string* error) {
+    const std::string name = Paths::toUtf8(path.filename());
+    std::error_code ec;
+    const auto size = fs::file_size(path, ec);
+    if (ec) {
+        if (error) *error = name + " : fichier introuvable";
+        return -1;
+    }
+    if (size > kSpriteMaxBytes) {
+        if (want >= 0 && want < 3) slot[want] = Slot{name, {}, "fichier trop grand (au plus 4096 Kio)"};
+        if (error) *error = name + " : fichier trop grand (au plus 4096 Kio)";
+        return -1;
+    }
+    auto data = FileUtil::readBinary(path);
+    if (!data) {
+        if (error) *error = name + " : lecture impossible";
+        return -1;
+    }
+    return offer(name, std::string(data->begin(), data->end()), want, error);
+}
+
+int EnemySlots::count() const {
+    int n = 0;
+    for (const Slot& s : slot) n += s.filled() ? 1 : 0;
+    return n;
+}
+
+EnemyFiles EnemySlots::files() const { return {slot[0].bytes, slot[1].bytes, slot[2].bytes}; }
+
+std::string EnemySlots::names() const { return slot[0].name + " · " + slot[1].name + " · " + slot[2].name; }
+
+bool listEnemyFolder(const fs::path& dir, std::vector<fs::path>& files, std::vector<fs::path>& packages, std::string* error) {
+    std::error_code ec;
+    fs::directory_iterator it(dir, ec);
+    if (ec) {
+        if (error) *error = "dossier illisible";
+        return false;
+    }
+    for (const fs::directory_entry& e : it) {
+        if (!e.is_regular_file(ec)) continue;
+        const std::string ext = FileUtil::extensionLower(e.path());
+        if (ext == ".json" || ext == ".png") files.push_back(e.path());
+        else if (ext == kExtension) packages.push_back(e.path());
+    }
+    std::sort(files.begin(), files.end());
+    std::sort(packages.begin(), packages.end());
+    return true;
+}
+
+bool writeEnemyFolder(const EnemyFiles& files, const fs::path& dir, std::string* error) {
+    std::error_code ec;
+    fs::create_directories(dir, ec);
+    if (ec) {
+        if (error) *error = "création du dossier impossible";
+        return false;
+    }
+    for (int i = 0; i < 3; ++i) {
+        const std::string& bytes = i == 0 ? files.enemy : i == 1 ? files.animation : files.sprite;
+        if (!FileUtil::writeTextAtomic(dir / enemySlotFile(i), bytes)) {
+            if (error) *error = std::string(enemySlotFile(i)) + " : écriture impossible";
+            return false;
+        }
+    }
+    return true;
+}
+
+EnemyExport exportEnemyFiles(const EnemyFiles& files, const fs::path& dir, const std::string& id) {
+    EnemyExport out;
+    std::error_code ec;
+    fs::create_directories(dir, ec);
+    // One name for both: the first where neither the package nor the folder exists.
+    std::string base = id;
+    for (int n = 2; n < 1000 && (fs::exists(dir / Paths::fromUtf8(base + kExtension), ec) || fs::exists(dir / Paths::fromUtf8(base), ec)); ++n)
+        base = id + "_" + std::to_string(n);
+    const fs::path pkg = dir / Paths::fromUtf8(base + kExtension);
+    if (!writeEnemyPackage(files, pkg, &out.error)) {
+        if (out.error.empty()) out.error = "écriture du paquet impossible";
+        return out;
+    }
+    out.package = pkg;
+    const fs::path folder = dir / Paths::fromUtf8(base);
+    if (writeEnemyFolder(files, folder, &out.folderError)) out.folder = folder;
     return out;
 }
 

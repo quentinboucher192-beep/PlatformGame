@@ -203,6 +203,9 @@ public:
     void onResume() override { reloadAll(); }
 
     void handleEvent(const SDL_Event& e) override {
+        // Files dragged over the window (from their entry to their drop or their exit): « Ennemis »'s drop zone lit.
+        if (e.type == SDL_EVENT_DROP_BEGIN || e.type == SDL_EVENT_DROP_POSITION) enemies_.dragOver(tab_ == kTabEnemies);
+        else if (e.type == SDL_EVENT_DROP_COMPLETE) enemies_.dragOver(false);
         // 2.61: a file dropped on the window goes to the Studio (Créations › Studio › Importer).
         if (e.type == SDL_EVENT_DROP_FILE && e.drop.data) {
             // An entity's files (a .cenemy, or its three files) dropped on « Ennemis »: imported.

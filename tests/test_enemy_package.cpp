@@ -316,6 +316,91 @@ TEST_CASE("Enemy package: each rule refuses with its reason, and its line when i
     CHECK(validEnemyId("abc") && validEnemyId("mob_2") && !validEnemyId("ab") && !validEnemyId("Mob") && !validEnemyId("a-b"));
 }
 
+TEST_CASE("Enemy package: « Exporter » writes a package and a folder of its three files; the folder imports again as it is") {
+    ContentDatabase content;
+    content.reload();
+    const EnemyRefs refs = EnemyRefs::ofGame(content);
+    const EnemyFiles good = validFiles("export_mob");
+    const fs::path dir = Paths::userDir() / "exports_test";
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    const EnemyExport a = exportEnemyFiles(good, dir, "export_mob");
+    CHECK(a.error.empty() && a.folderError.empty());
+    CHECK(a.package == dir / "export_mob.cenemy" && a.folder == dir / "export_mob");
+    for (int i = 0; i < 3; ++i) {
+        auto bytes = FileUtil::readBinary(a.folder / enemySlotFile(i));
+        CHECK(bytes.has_value());
+        const std::string& want = i == 0 ? good.enemy : i == 1 ? good.animation : good.sprite;
+        CHECK(bytes && std::string(bytes->begin(), bytes->end()) == want);  // exactly as the package has them
+    }
+    auto back = readEnemyPackage(a.package);
+    CHECK(back && back->enemy == good.enemy && back->sprite == good.sprite);
+    // Never over an older one: the package and the folder share the next free name.
+    const EnemyExport b = exportEnemyFiles(good, dir, "export_mob");
+    CHECK(b.package == dir / "export_mob_2.cenemy" && b.folder == dir / "export_mob_2");
+    fs::create_directories(dir / "other_mob", ec);  // a folder alone takes the name too
+    const EnemyExport c = exportEnemyFiles(good, dir, "other_mob");
+    CHECK(c.package == dir / "other_mob_2.cenemy" && c.folder == dir / "other_mob_2");
+    // The folder imports again: its files to their slots, the three files of the package, every rule passed.
+    std::vector<fs::path> files, packages;
+    CHECK(listEnemyFolder(a.folder, files, packages));
+    CHECK(files.size() == 3 && packages.empty());
+    EnemySlots s;
+    for (const fs::path& p : files) CHECK(s.add(p) >= 0);
+    CHECK(s.complete());
+    CHECK(s.files().enemy == good.enemy && s.files().animation == good.animation && s.files().sprite == good.sprite);
+    CHECK(okOr(checkEnemyPackage(refs, s.files())));
+    // The exports folder itself: no loose file, its packages.
+    files.clear();
+    packages.clear();
+    CHECK(listEnemyFolder(dir, files, packages));
+    CHECK(files.empty() && packages.size() == 3);
+}
+
+TEST_CASE("Enemy package: the import's slots take files one at a time, in any order, told by their content") {
+    const EnemyFiles good = validFiles("slot_mob");
+    // Out of order, the names misleading: each to the slot its content says.
+    EnemySlots s;
+    std::string err;
+    CHECK(s.offer("planche_finale.png", good.sprite, -1, &err) == 2);
+    CHECK(s.count() == 1 && !s.complete() && s.slot[2].filled() && s.slot[0].empty());
+    CHECK(s.offer("animation.json", good.enemy, -1, &err) == 0);  // a definition, whatever its name
+    CHECK(s.count() == 2 && !s.complete());
+    CHECK(s.offer("enemy.json", good.animation, -1, &err) == 1);
+    CHECK(s.complete());
+    CHECK(s.files().enemy == good.enemy && s.files().animation == good.animation && s.files().sprite == good.sprite);
+    CHECK(s.names() == "animation.json · enemy.json · planche_finale.png");
+    // Another sheet replaces the first; « Retirer » empties its slot.
+    const std::string other = makePng(96, 96);
+    CHECK(s.offer("autre.png", other, -1, &err) == 2 && s.slot[2].name == "autre.png");
+    s.clear(1);
+    CHECK(s.slot[1].empty() && s.count() == 2 && !s.complete());
+    // A wrong file in a slot: refused there, with its reason.
+    EnemySlots w;
+    CHECK(w.offer("sprite.png", good.enemy, 2, &err) == -1);
+    CHECK(!w.slot[2].filled() && w.slot[2].name == "sprite.png");
+    CHECK(w.slot[2].error == "c'est la définition (format cosmic.enemy), pas la planche PNG");
+    CHECK(err == "sprite.png : c'est la définition (format cosmic.enemy), pas la planche PNG");
+    CHECK(w.offer("mob.png", good.sprite, 0, &err) == -1 && w.slot[0].error.find("c'est la planche PNG, pas la définition") == 0);
+    CHECK(w.offer("mob.png", good.sprite, 2, &err) == 2 && w.slot[2].filled());  // the right one goes in
+    // Nothing of the three: refused with why (in the slot named like it, if any).
+    CHECK(w.offer("notes.json", "{\"titre\": 1}", -1, &err) == -1);
+    CHECK(err == "notes.json : JSON ni de définition (format cosmic.enemy) ni d'animation (clips)");
+    CHECK(w.slot[1].empty());
+    CHECK(w.offer("enemy.json", "{\n  \"format\": \"cosmic.enemy\",\n  \"id\": \n}", -1, &err) == -1);
+    CHECK(w.slot[0].error == "JSON illisible, ligne 4");
+    CHECK(w.offer("lisez-moi.txt", "bonjour", -1, &err) == -1 && err.find("ni une image PNG") != std::string::npos);
+    std::string big = good.animation;
+    big.insert(big.size() - 2, std::string(70 * 1024, ' '));
+    CHECK(w.offer("grosse.json", big, -1, &err) == -1 && w.slot[1].error == "fichier trop grand (au plus 64 Kio)");
+    // A package is never a slot's file.
+    const fs::path pkg = Paths::userDir() / "slot_mob.cenemy";
+    CHECK(writeEnemyPackage(good, pkg));
+    auto zip = FileUtil::readBinary(pkg);
+    CHECK(zip && enemyFileKind(std::string(zip->begin(), zip->end())) == EnemyFileKind::Package);
+    CHECK(w.offer("slot_mob.cenemy", std::string(zip->begin(), zip->end()), -1, &err) == -1 && err.find("paquet .cenemy") != std::string::npos);
+}
+
 TEST_CASE("Enemy package: a copy has its own id, its own animation and sheet; editing one never changes the other") {
     std::set<std::string> taken = {"glowmite", "glowmite_copie"};
     auto isTaken = [&](const std::string& id) { return taken.count(id) > 0; };
@@ -729,8 +814,25 @@ TEST_CASE("Enemy package: the panel and the windows at 1280×720 and 1920×1080 
                     CHECK(L.sources.size() == 3 && allApart(L.sources));
                     const char* labels[] = {"Paquet .cenemy…", "Trois fichiers…", "Depuis le presse-papiers"};
                     for (size_t i = 0; i < 3; ++i) {
-                        CHECK(inside(L.d.rows[1], L.sources[i]));
+                        CHECK(inside(L.d.rows[3], L.sources[i]));
                         CHECK(ui.text().measure(labels[i], FontFace::Bold, ui.s(L.sourceSize)).x <= L.sources[i].w - ui.s(20));
+                    }
+                    // The drop zone and its two lines; the three slots, each its parts one under the other.
+                    CHECK(allApart({L.intro, L.drop, L.d.rows[2], L.d.rows[3], L.message}));
+                    CHECK(inside(L.drop, L.dropLine) && inside(L.drop, L.dropSub) && allApart({L.dropLine, L.dropSub}));
+                    CHECK(ui.text().measure("Glissez ici un .cenemy, ou enemy.json + animation.json + sprite.png", FontFace::Bold, ui.s(L.dropSize)).x <=
+                          L.dropLine.w + 0.5f);
+                    CHECK(ui.text().measure("ou le dossier qui les contient ; chaque fichier va dans sa case", FontFace::Body, ui.s(L.dropSubSize)).x <=
+                          L.dropSub.w + 0.5f);
+                    CHECK(L.slots.size() == 3 && allApart(L.slots));
+                    for (size_t i = 0; i < 3; ++i) {
+                        CHECK(inside(L.d.rows[2], L.slots[i]));
+                        for (const Rect& r : {L.slotTitle[i], L.slotName[i], L.slotState[i], L.slotChoose[i], L.slotClear[i]}) CHECK(inside(L.slots[i], r));
+                        CHECK(allApart({L.slotTitle[i], L.slotName[i], L.slotState[i], L.slotChoose[i], L.slotClear[i]}));
+                        CHECK(ui.text().measure("Choisir…", FontFace::Bold, ui.s(L.slotButtonSize)).x <= L.slotChoose[i].w - ui.s(20));
+                        CHECK(ui.text().measure("Retirer", FontFace::Bold, ui.s(L.slotButtonSize)).x <= L.slotClear[i].w - ui.s(20));
+                        i18n::Verbatim v;
+                        CHECK(ui.text().measure("animation.json", FontFace::Bold, ui.s(16)).x <= L.slotTitle[i].w);
                     }
                 }
                 {
@@ -744,10 +846,23 @@ TEST_CASE("Enemy package: the panel and the windows at 1280×720 and 1920×1080 
                     CHECK(L.problemLines.size() == 6);
                 }
                 {
-                    const auto L = AdminEnemies::exportLayout(ui, "Le paquet .cenemy (enemy.json, animation.json, sprite.png) est écrit dans le dossier des exports :",
-                                                             "/home/joueur/.local/share/CosmicStudio/CosmicPlatformer/exports/gardien_des_cristaux_copie_2.cenemy", 7);
-                    checkDialog(L.d, {"Copier le chemin", "Fermer"});
-                    CHECK(allApart({L.head, L.path, L.warnings}));
+                    const std::vector<std::string> paths = {"/home/joueur/.local/share/CosmicStudio/CosmicPlatformer/exports/gardien_des_cristaux_copie_2.cenemy",
+                                                            "/home/joueur/.local/share/CosmicStudio/CosmicPlatformer/exports/gardien_des_cristaux_copie_2"};
+                    const auto L = AdminEnemies::exportLayout(ui, "Le paquet .cenemy, et un dossier de ses trois fichiers (enemy.json, animation.json, sprite.png) qui "
+                                                             "s'importe tel quel, sont écrits dans le dossier des exports :", paths, 7, true);
+                    checkDialog(L.d, {"Ouvrir le dossier", "Fermer"});
+                    std::vector<Rect> parts = {L.head, L.warnings};
+                    CHECK(L.pathBox.size() == 2);
+                    for (size_t i = 0; i < 2; ++i) {
+                        for (const Rect& r : {L.pathKind[i], L.pathBox[i], L.pathCopy[i]}) {
+                            CHECK(inside(L.d.rows[1 + i], r));
+                            parts.push_back(r);
+                        }
+                        CHECK(ui.text().measure("Dossier", FontFace::Bold, ui.s(L.kindSize)).x <= L.pathKind[i].w);
+                        CHECK(ui.text().measure("Copier", FontFace::Bold, ui.s(L.copySize)).x <= L.pathCopy[i].w - ui.s(20));
+                        CHECK(L.pathBox[i].w > ui.s(300));
+                    }
+                    CHECK(allApart(parts));
                     CHECK(L.warnings.h >= ui.s(22) * 7);
                 }
                 // « Nouveaux contenus »: downloading, then failed with its button.
@@ -801,7 +916,48 @@ TEST_CASE("Enemy package: the panel and the windows at 1280×720 and 1920×1080 
         tab.dropFile(Paths::toUtf8(pkg));
         for (int i = 0; i < 3; ++i) frame();
         CHECK(tab.modal());
+        CHECK(tab.importStep() == 1);
         CHECK(ui.navigable("enemiesimport/ok") && ui.navigable("enemiesimport/clipnext"));
+        // Then its three files one at a time, the window open, over several frames: each to its slot (a lone
+        // .json or .png is never read as a package), the check and the preview once the third is there.
+        {
+            const EnemyFiles f = validFiles("dropped_loose");
+            const fs::path dir = Paths::userDir() / "dropped_loose";
+            std::error_code ec;
+            fs::create_directories(dir, ec);
+            CHECK(FileUtil::writeTextAtomic(dir / "feuille.png", f.sprite));
+            CHECK(FileUtil::writeTextAtomic(dir / "def.json", f.enemy));
+            CHECK(FileUtil::writeTextAtomic(dir / "anim.json", f.animation));
+            CHECK(FileUtil::writeTextAtomic(dir / "notes.json", std::string("{\"titre\": 1}")));
+            tab.dropFile(Paths::toUtf8(dir / "feuille.png"));
+            for (int i = 0; i < 2; ++i) frame();
+            CHECK(tab.importStep() == 0 && tab.importMessage().empty());
+            CHECK(tab.importSlots() && tab.importSlots()->slot[2].name == "feuille.png" && tab.importSlots()->count() >= 1);
+            CHECK(ui.navigable("enemiesimport/slot0choose") && ui.navigable("enemiesimport/slot2clear") && ui.navigable("enemiesimport/src1"));
+            tab.dropFile(Paths::toUtf8(dir / "notes.json"));  // nothing of the three: refused, said
+            frame();
+            CHECK(tab.importStep() == 0 && tab.importMessage().find("notes.json : JSON ni de définition") == 0);
+            tab.dropFile(Paths::toUtf8(dir / "def.json"));
+            frame();
+            CHECK(tab.importStep() == 0 && tab.importSlots()->slot[0].filled());
+            tab.dropFile(Paths::toUtf8(dir / "anim.json"));
+            for (int i = 0; i < 2; ++i) frame();
+            CHECK(tab.importStep() == 1);
+            CHECK(ui.navigable("enemiesimport/ok") && ui.navigable("enemiesimport/back"));
+            // A folder holding them (the export's): the same.
+            const EnemyExport ex = exportEnemyFiles(validFiles("dropped_folder"), Paths::userDir() / "exports_drop", "dropped_folder");
+            tab.dropFile(Paths::toUtf8(ex.folder));
+            for (int i = 0; i < 2; ++i) frame();
+            CHECK(tab.importStep() == 1);
+            CHECK(tab.importSlots()->slot[0].name == "enemy.json" && tab.importSlots()->slot[2].name == "sprite.png");
+            // A .cenemy dropped on the sources (a refused file brought them back): read at once.
+            tab.dropFile(Paths::toUtf8(dir / "notes.json"));
+            frame();
+            CHECK(tab.importStep() == 0);
+            tab.dropFile(Paths::toUtf8(pkg));
+            for (int i = 0; i < 2; ++i) frame();
+            CHECK(tab.importStep() == 1 && ui.navigable("enemiesimport/ok"));
+        }
         contentsync::Texts t;
         t.status = "Téléchargement des ennemis… 1 / 3";
         t.button = "Jouer hors ligne";

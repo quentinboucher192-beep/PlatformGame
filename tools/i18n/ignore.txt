@@ -417,3 +417,4 @@ min
 move|walk|run
 stationary
 walk
+json

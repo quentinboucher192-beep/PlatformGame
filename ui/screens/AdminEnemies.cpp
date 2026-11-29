@@ -290,24 +290,17 @@ AdminEnemies::Dialog AdminEnemies::dialog(UIContext& ui, float w, const std::str
 void AdminEnemies::draw(const Rect& in) {
     UIContext& ui = g_.ui;
     ui.pushId("enemies");
-    // Files dropped on the window: imported (a .cenemy, or three files at once).
-    if (!drops_.empty() && !modal()) {
+    // Files dropped on the window (this frame's, the import window open or not): « Importer… » takes them, a
+    // .cenemy read at once, each .json or .png to its slot, a folder giving its files.
+    if (!drops_.empty()) {
         std::vector<std::string> d = std::move(drops_);
         drops_.clear();
-        if (d.size() == 1) {
-            std::string err;
-            auto files = readEnemyPackage(Paths::fromUtf8(d[0]), &err);
-            openImport();
-            if (files) readImport(std::move(*files), d[0], false);
-            else import_->readError = err;
-        } else {
-            std::vector<fs::path> paths;
-            for (const auto& p : d) paths.push_back(Paths::fromUtf8(p));
-            std::string err;
-            auto files = sortLooseFiles(paths, &err);
-            openImport();
-            if (files) readImport(std::move(*files), std::to_string(d.size()) + " fichiers", false);
-            else import_->readError = err;
+        if (create_) say_("Fichiers ignorés : fermez d'abord « Nouvelle entité ».", true);
+        else if (import_ && import_->sending) say_("Fichiers ignorés : une publication est en cours.", true);
+        else {
+            export_.reset();
+            if (!import_) openImport();
+            takeFiles(d, -1);
         }
     }
     // An entity just created: its editor once it is in this game.

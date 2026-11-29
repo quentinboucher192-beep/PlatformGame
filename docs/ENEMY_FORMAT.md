@@ -40,19 +40,41 @@ Refusé : une autre entrée (dossier, lien, `readme.txt`…), un fichier en doub
 plus de 256 Kio, `animation.json` de plus de 64 Kio, `sprite.png` de plus de 4 Mio, un paquet de plus de
 16 Mio, un taux de compression supérieur à 250 (bombe ZIP), une archive abîmée (CRC).
 
-*Exporter* écrit `<id>.cenemy` (puis `<id>_2.cenemy`… jamais par-dessus un fichier) dans le **dossier des
-exports** du jeu, celui des paquets `.cplanet` (`<dossier utilisateur>/exports`), et affiche son chemin
-(*Copier le chemin*). Une entité native exportée peut ne pas passer l'import (la planche d'un boss dépasse
-souvent 2048 pixels) : la fenêtre le dit.
+*Exporter* écrit, dans le **dossier des exports** du jeu, celui des paquets `.cplanet`
+(`<dossier utilisateur>/exports`), **les deux formes** de l'entité, sous le même nom (puis `<id>_2`… : jamais
+par-dessus un paquet ou un dossier existant) :
 
-*Importer…* accepte :
+```
+exports/<id>.cenemy          le paquet
+exports/<id>/enemy.json      ses trois fichiers, exactement comme dans le paquet
+exports/<id>/animation.json  ("animation": "animation.json", "texture": "sprite.png") :
+exports/<id>/sprite.png      le dossier se réimporte tel quel (glissé, ou ses fichiers choisis)
+```
 
-1. un paquet `.cenemy` (ou glissé sur la fenêtre) ;
-2. **trois fichiers choisis ensemble** (ou glissés ensemble) : reconnus **à leur contenu**, jamais à leur
-   nom — le PNG à sa signature, la définition à `"format": "cosmic.enemy"`, l'animation à `clips` /
-   `frameWidth` ; il faut exactement une définition, une animation et une planche ;
-3. une définition JSON **collée depuis le presse-papiers**, dont `animation` nomme une animation déjà dans le
+La fenêtre affiche les deux chemins (*Copier* sur chacun) et *Ouvrir le dossier* (celui des trois fichiers).
+Une entité native exportée peut ne pas passer l'import (la planche d'un boss dépasse souvent 2048 pixels) : la
+fenêtre le dit.
+
+*Importer…* ouvre une petite fenêtre qui accepte, **glissés sur la fenêtre du jeu** (la zone « Glissez ici… »
+s'allume pendant le glisser) ou choisis :
+
+1. un paquet `.cenemy` (reconnu à son nom ou à son contenu ZIP) : lu aussitôt ;
+2. ses **trois fichiers**, un par un ou ensemble, dans n'importe quel ordre, en plusieurs fois : chacun va dans
+   sa **case** (`enemy.json`, `animation.json`, `sprite.png`) selon **son contenu**, jamais son nom — le PNG à
+   sa signature, la définition à `"format": "cosmic.enemy"`, l'animation à `clips` / `frameWidth`. Chaque case
+   montre le nom du fichier reçu et ✓, ou pourquoi il est refusé (« c'est la planche PNG, pas la définition »,
+   « JSON illisible, ligne 4 », « fichier trop grand »…), et se vide avec *Retirer*. *Choisir…* sous une case
+   ouvre le sélecteur de fichiers pour ce seul fichier (clavier, manette) ; *Trois fichiers…* en choisit
+   plusieurs d'un coup. Dès que les trois cases sont pleines, la vérification et l'aperçu s'ouvrent ; *Retour*
+   garde les cases (un fichier corrigé, glissé de nouveau, remplace l'ancien et relance la vérification) ;
+3. un **dossier** qui contient les trois fichiers (ses `.json` et `.png`, à sa racine ; à défaut, son paquet
+   `.cenemy`) : le dossier d'*Exporter*, par exemple ;
+4. une définition JSON **collée depuis le presse-papiers**, dont `animation` nomme une animation déjà dans le
    jeu (liste en § 6.5).
+
+Des fichiers glissés sur l'onglet **Ennemis** alors que la fenêtre est fermée l'ouvrent et la remplissent ; un
+`.json` ou un `.png` seul n'est jamais pris pour un paquet. Un fichier qui n'est rien des trois est refusé avec
+sa raison (« notes.json : JSON ni de définition (format cosmic.enemy) ni d'animation (clips) »).
 
 Tout est vérifié (§ 5), puis un **aperçu** montre ses animations (chaque clip à tour de rôle, *<* et *>*),
 ses statistiques et ses attaques ; rien n'est publié avant *Importer*. Un identifiant déjà pris propose
