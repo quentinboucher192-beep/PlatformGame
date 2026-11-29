@@ -159,6 +159,8 @@ const std::vector<F>& attackFields() {
         {"trailDuration", T::Number, 0, 10, "", false, false, "0"},
         {"trailSpacing", T::Number, 0, 200, "", false, false, "0"},
         {"trailDamage", T::Number, 0, 50, "", false, false, "1"},
+        {"pierce", T::Int, 0, 8, "", false, false, "0"},
+        {"pierceWalls", T::Bool, 0, 0, "", false, false, "false"},
     };
     return f;
 }
@@ -657,6 +659,20 @@ void checkEnemyDefinition(const EnemyRefs& refs, const std::string& text, EnemyC
         }
     for (const auto& [p, aid] : w.attackRefs)
         if (!attackIds.count(aid)) w.bad(p, "attaque « " + aid + " » absente de « attacks »");
+    // Projectiles à comportement (docs/ENEMY_FORMAT.md § 3.2): the rules that cannot go together.
+    if (j.contains("attacks") && j["attacks"].is_array())
+        for (size_t i = 0; i < j["attacks"].size(); ++i) {
+            const Json& a = j["attacks"][i];
+            if (!a.is_object()) continue;
+            auto on = [&](const char* key) {
+                const Json& v = jfield(a, key, Json());
+                return (v.is_boolean() && v.get<bool>()) || (isNumber(v) && v.get<double>() != 0.0);
+            };
+            const std::string p = "attacks[" + std::to_string(i) + "].";
+            if (on("pierceWalls") && (on("bounces") || on("fuse") || on("mine") || on("sticky")))
+                w.bad(p + "pierceWalls", "incompatible avec bounces, fuse, mine et sticky (il ne touche jamais le décor)");
+            if (on("boomerang") && (on("fuse") || on("mine") || on("sticky"))) w.bad(p + "boomerang", "incompatible avec fuse, mine et sticky (un boomerang ne se pose jamais)");
+        }
     if (const Json& ds = jfield(j, "deathSpawn", Json()); ds.is_object() && jstr(ds, "id") == id && !id.empty())
         w.bad("deathSpawn.id", "une entité ne peut pas se diviser en elle-même");
     if (jget<bool>(j, "tutorial", false) || !jstr(j, "raid").empty()) w.bad("", "les créatures du tutoriel et des raids ne s'importent pas");

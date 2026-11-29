@@ -275,6 +275,8 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 | `minRange` | nombre | `0` | 0 à 5000 | distance minimale pour la choisir |
 | `name` | texte | `= id` | 1 à 80 car. | nom affiché |
 | `origin` | [x, y] | — | -1000 à 1000 | point de départ des tirs `[x, y]` depuis ses pieds (x vers où il regarde) |
+| `pierce` | entier | `0` | 0 à 8 | le tir traverse ce nombre de joueurs touchés (§ 3.2) |
+| `pierceWalls` | booléen | `false` | | le tir traverse le décor (§ 3.2) |
 | `projectile` | nom | `drone_bolt` | `projectile` | projectile (liste plus bas) |
 | `projectileRadius` | nombre | `0` | 0 à 40 | rayon de collision (0 = automatique) |
 | `projectileSpeed` | nombre | `160` | 0 à 3000 | vitesse des projectiles |
@@ -317,7 +319,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 |---|---|
 | tous | `id`, `name`, `type`, `damage`, `range`, `minRange`, `telegraph`, `active`, `recover`, `cooldown`, `weight`, `telegraphAnim`, `attackAnim`, `knockback`, `sound`, `telegraphSound`, `origin`, `slow`, `slowDuration`, `lead`, `bursts`, `burstInterval`, `homing`, `homingTime` |
 | `contact`, `melee`, `slam` | les communs seulement |
-| `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` ; les comportements de leurs tirs (§ 3.2) : `fuse`, `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack`, `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage`, `boomerang`, `mine`, `armSeconds`, `triggerRadius`, `wave`, `waveFrequency`, `accel`, `maxSpeed`, `trail`, `trailDuration`, `trailSpacing`, `trailDamage` |
+| `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` ; les comportements de leurs tirs (§ 3.2) : `fuse`, `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack`, `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage`, `boomerang`, `mine`, `armSeconds`, `triggerRadius`, `wave`, `waveFrequency`, `accel`, `maxSpeed`, `trail`, `trailDuration`, `trailSpacing`, `trailDamage`, `pierce`, `pierceWalls` |
 | `rain` | + `rainHeight` |
 | `eruption` | + `warningEffect`, `eruptionEffect` |
 | `lunge`, `charge` | `lungeSpeed` |
@@ -352,6 +354,7 @@ une mine qui se fragmente…). Code : `game/enemies/EnemyProjectiles.cpp` ; dans
 | Trajectoire ondulée | `wave`, `waveFrequency` | ondule de part et d'autre de sa trajectoire, en sinusoïde : `wave` pixels de chaque côté, `waveFrequency` fois par seconde (0 = 2). Sa trajectoire droite garde sa gravité, son guidage et ses rebonds ; l'ondulation les suit. |
 | Accélération | `accel`, `maxSpeed` | sa vitesse le long de sa trajectoire change de `accel` px/s² : > 0, d'un départ lent (`projectileSpeed`) jusqu'à `maxSpeed` (0 = 3 × sa vitesse de départ) ; < 0, il freine, s'arrête et **reste suspendu** en l'air (il enfle et palpite de plus en plus vite) jusqu'à la fin de sa vie, puis éclate (avec `split` : ses fragments). |
 | Traînée dangereuse | `trail`, `trailDuration`, `trailSpacing`, `trailDamage` | laisse sur sa trajectoire (en l'air aussi) une flaque tous les `trailSpacing` pixels (0 = 18), qui dure `trailDuration` s (0 = 2) : `fire` (du feu : Nova est un peu projetée), `ice` (de la glace : elle est ralentie) ou `poison` (ses sauts sont alourdis 2 s). Dedans, Nova subit son effet et `trailDamage` dégâts toutes les 0,5 s (0 = l'effet seul). Une flaque n'appartient à aucun ennemi : elle dure son temps (192 à la fois au plus, la plus ancienne s'efface). |
+| Traversant | `pierce`, `pierceWalls` | `pierce` : il blesse un joueur et continue, `pierce` fois (jamais deux fois le même joueur) ; `pierceWalls` : il traverse les murs, les sols et les plateformes (il vole jusqu'à la fin de sa vie). |
 
 Exemple, une grenade lancée en cloche qui explose 2,5 s après son lancer :
 
@@ -427,6 +430,17 @@ Une boule de feu qui laisse une traînée de feu de 2,4 s :
  "trailDuration": 2.4, "trailSpacing": 16, "trailDamage": 1}
 ```
 
+Un trait qui traverse les murs et deux joueurs :
+
+```json
+{"id": "trait", "type": "projectile", "projectile": "solar_bolt", "projectileSpeed": 260, "pierce": 2,
+ "pierceWalls": true}
+```
+
+Certaines règles ne vont pas ensemble, et sont refusées : `pierceWalls` avec `bounces`, `fuse`, `mine` ou `sticky`
+(un tir qui traverse le décor ne le touche jamais) ; `boomerang` avec `fuse`, `mine` ou `sticky` (un boomerang ne se
+pose jamais).
+
 ## 4. Boss (`boss`)
 
 Présent : l'entité est un boss (barre de vie, phases). Ses phases sont triées par `hpThreshold`
@@ -487,6 +501,8 @@ dit sa raison et, quand il le peut, sa **ligne** dans le fichier.
   `stall` (une entité du jeu ou créée en ligne, ou elle-même ; `deathSpawn.id` jamais elle-même) ;
 * les `id` des attaques uniques ; les attaques nommées par `boss.phases[].attacks` et
   `boss.finalAttacks` existent ;
+* les comportements de leurs tirs compatibles entre eux (§ 3.2) : ni `pierceWalls` avec `bounces`, `fuse`, `mine` ou
+  `sticky`, ni `boomerang` avec `fuse`, `mine` ou `sticky` ;
 * `tutorial` et `raid` ne sont pas acceptés (les créatures du tutoriel et des raids ne s'importent pas) ;
 * `animation` : dans un paquet, `animation.json` ; collée, une animation du jeu (§ 6.5).
 

@@ -106,6 +106,9 @@ bool editShotRules(UIContext& ui, FieldRow& row, float x, float& y, float w, Att
         num("sh_tgap", "Espacement (px, 0 = 18)", s.trailSpacing, 2, 0, 200, "%.0f");
         num("sh_tdmg", "Dégâts par 0,5 s (0 = effet seul)", s.trailDamage, 0.5f, 0, 50, "%.1f");
     }
+    // Traversant: through N players hit, and through the scenery.
+    whole("sh_pierce", "Traverse N joueurs touchés", s.pierce, 0, 8);
+    flag("sh_pwall", "Traverse le décor", s.pierceWalls);
     return c;
 }
 

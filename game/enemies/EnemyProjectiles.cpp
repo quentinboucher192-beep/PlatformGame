@@ -98,6 +98,7 @@ void EnemyShots::arm(const AttackDef& a, Projectile& p, const Enemy& shooter, in
     s.fall = p.gravity > 0.0f ? p.gravity : 600.0f;
     s.gravity = a.gravity;
     p.bounces = a.bounces;
+    p.pierce = r.pierce;
     if (r.boomerang) {
         // Out to the attack's range, then back: it flies straight, never falls.
         s.reach = std::clamp(a.range, 48.0f, 600.0f);
@@ -262,12 +263,14 @@ void EnemyShots::fly(GameWorld& w, Projectile& p, float dt) {
         np += n * (now - before);
         s.base = np - n * now;
     }
-    // Falling (or lying down at last), it comes down onto the platforms' tops too: grenades hop along them.
+    // Falling (or lying down at last), it comes down onto the platforms' tops too: grenades hop along them. Through
+    // the walls (`pierceWalls`): no scenery at all.
     const bool tops = r.fuse > 0.0f || r.mine || p.gravity > 0.0f;
-    if (auto hit = sceneryHit(w, p.pos, np, tops)) {
-        impact(w, p, Surface{hit->first, hit->second});
-        return;
-    }
+    if (!r.pierceWalls)
+        if (auto hit = sceneryHit(w, p.pos, np, tops)) {
+            impact(w, p, Surface{hit->first, hit->second});
+            return;
+        }
     if (r.boomerang) {
         s.out += distance(p.pos, np);
         if (s.out >= s.reach) turnBack(w, p);
@@ -367,6 +370,7 @@ void EnemyShots::touch(GameWorld& w, Projectile& p) {
     int index = 0;
     w.forEachPlayer([&](Player& pl) {
         if (hit || !pl.alive() || !Collision::circleIntersectsRect(p.pos, p.radius, pl.box)) return;
+        if (std::find(p.hitTargets.begin(), p.hitTargets.end(), &pl) != p.hitTargets.end()) return;  // pierced already
         hit = &pl;
         index = w.currentPlayer();
     });
@@ -403,6 +407,13 @@ void EnemyShots::touch(GameWorld& w, Projectile& p) {
     }
     if (r.boomerang) {
         (s.returning ? s.hitBack : s.hitOut) = true;  // it flies on
+        w.particles().emit(p.hitEffect, p.pos, 0.6f);
+        return;
+    }
+    if (p.pierce > 0) {
+        // `pierce`: through her, on to the next (never the same player twice).
+        --p.pierce;
+        p.hitTargets.push_back(hit);
         w.particles().emit(p.hitEffect, p.pos, 0.6f);
         return;
     }

@@ -477,6 +477,16 @@
     "min": -1000.0,
     "type": "vec2"
    },
+   "pierce": {
+    "default": "0",
+    "max": 8.0,
+    "min": 0.0,
+    "type": "int"
+   },
+   "pierceWalls": {
+    "default": "false",
+    "type": "bool"
+   },
    "projectile": {
     "default": "drone_bolt",
     "of": "projectile",

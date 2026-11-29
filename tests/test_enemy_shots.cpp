@@ -125,6 +125,9 @@ struct ShotRoom {
     }
 };
 
+/// An enemy that never attacks by itself (its only attack out of reach, harmless): the shooter of launch().
+Json idleShooter() { return Json{{"type", "projectile"}, {"range", 1}, {"damage", 0}}; }
+
 PlayerInput pressAttack() {
     PlayerInput in;
     in.pressed[static_cast<int>(Action::Attack)] = true;
@@ -246,7 +249,7 @@ TEST_CASE("Enemy shots: Nova's blow knocks a fuse away, it lies down again furth
 TEST_CASE("Enemy shots: bounces ricochet off the walls, their speed × bounceSpeed each time, then they burst") {
     ShotRoom r;
     r.placePlayer(200.0f);
-    Enemy* e = r.spawn(Json{{"type", "projectile"}}, {700.0f, kFloor});
+    Enemy* e = r.spawn(idleShooter(), {700.0f, kFloor});
     r.launch(e, Json{{"type", "projectile"}, {"bounces", 2}, {"bounceSpeed", 0.5}}, {900.0f, 680.0f}, {300.0f, 0.0f}, 40.0f);
     r.step();
     CHECK(r.shots().size() == 1);
@@ -271,7 +274,7 @@ TEST_CASE("Enemy shots: bounces ricochet off the walls, their speed × bounceSpe
 TEST_CASE("Enemy shots: a grenade hops lower and lower along the floor (bounceDamping), then lies down") {
     ShotRoom r;
     r.placePlayer(200.0f);
-    Enemy* e = r.spawn(Json{{"type", "projectile"}}, {1300.0f, kFloor});
+    Enemy* e = r.spawn(idleShooter(), {1300.0f, kFloor});
     r.launch(e, Json{{"type", "arc"}, {"gravity", 600}, {"fuse", 4}, {"bounces", 6}, {"bounceDamping", 0.5}}, {600.0f, 700.0f},
              {60.0f, 0.0f});
     r.step();
@@ -294,7 +297,7 @@ TEST_CASE("Enemy shots: a grenade hops lower and lower along the floor (bounceDa
 TEST_CASE("Enemy shots: falling, a grenade lands on a platform's top") {
     ShotRoom r({Rect{560.0f, 700.0f, 120.0f, 16.0f}});
     r.placePlayer(200.0f);
-    Enemy* e = r.spawn(Json{{"type", "projectile"}}, {1300.0f, kFloor});
+    Enemy* e = r.spawn(idleShooter(), {1300.0f, kFloor});
     r.launch(e, Json{{"type", "arc"}, {"gravity", 600}, {"fuse", 3}}, {620.0f, 600.0f}, {0.0f, 0.0f});
     CHECK(r.until([&] { return !r.shots().empty() && r.shots().front()->st.resting; }, 2.0f));
     CHECK(!r.shots().empty() && std::abs(r.shots().front()->pos.y - 700.0f) < 8.0f);  // on the ledge, not the floor
@@ -333,7 +336,7 @@ TEST_CASE("Enemy shots: Nova's blow parries a shot that bounces on her attacks, 
 TEST_CASE("Enemy shots: a split shot bursts into plain fragments, away from the wall it hits") {
     ShotRoom r;
     r.placePlayer(200.0f);
-    Enemy* e = r.spawn(Json{{"type", "projectile"}}, {700.0f, kFloor});
+    Enemy* e = r.spawn(idleShooter(), {700.0f, kFloor});
     r.launch(e, Json{{"type", "projectile"}, {"damage", 2}, {"split", 5}, {"splitSpeed", 120}, {"splitDamage", 1}},
              {1300.0f, 680.0f}, {300.0f, 0.0f});
     CHECK(r.until([&] { return r.shots().empty(); }, 2.0f));
@@ -353,7 +356,7 @@ TEST_CASE("Enemy shots: a split shot bursts into plain fragments, away from the 
 TEST_CASE("Enemy shots: at the end of its life a split shot bursts all around") {
     ShotRoom r;
     r.placePlayer(200.0f);
-    Enemy* e = r.spawn(Json{{"type", "projectile"}}, {700.0f, kFloor});
+    Enemy* e = r.spawn(idleShooter(), {700.0f, kFloor});
     r.launch(e, Json{{"type", "projectile"}, {"split", 4}, {"splitProjectile", "drone_bolt"}}, {900.0f, 650.0f}, {100.0f, 0.0f}, 0.3f);
     CHECK(r.until([&] { return r.shots().empty(); }, 1.0f));
     r.step();
@@ -406,7 +409,7 @@ Json mineShot() { return Json{{"type", "arc"}, {"gravity", 600}, {"mine", true},
 TEST_CASE("Enemy shots: a mine lies on the ground, arms, then Nova in its ring sets it off") {
     ShotRoom r;
     r.placePlayer(410.0f);  // right by where it lands
-    Enemy* e = r.spawn(Json{{"type", "projectile"}}, {1300.0f, kFloor});
+    Enemy* e = r.spawn(idleShooter(), {1300.0f, kFloor});
     const int hp = r.p().health;
     r.launch(e, mineShot(), {440.0f, 720.0f}, {0.0f, 0.0f});
     CHECK(r.until([&] { return !r.shots().empty() && r.shots().front()->st.resting; }, 2.0f));
@@ -436,7 +439,7 @@ TEST_CASE("Enemy shots: a mine lies on the ground, arms, then Nova in its ring s
 TEST_CASE("Enemy shots: a mine nobody comes near stays, then goes out harmless") {
     ShotRoom r;
     r.placePlayer(150.0f);
-    Enemy* e = r.spawn(Json{{"type", "projectile"}}, {1300.0f, kFloor});
+    Enemy* e = r.spawn(idleShooter(), {1300.0f, kFloor});
     const int hp = r.p().health;
     r.launch(e, mineShot(), {700.0f, 720.0f}, {0.0f, 0.0f});
     CHECK(r.until([&] { return !r.shots().empty() && r.shots().front()->st.resting; }, 2.0f));
@@ -451,7 +454,7 @@ TEST_CASE("Enemy shots: a mine nobody comes near stays, then goes out harmless")
 TEST_CASE("Enemy shots: a wave shot swings across its flight, a sine of its amplitude and frequency") {
     ShotRoom r;
     r.placePlayer(150.0f);
-    Enemy* e = r.spawn(Json{{"type", "projectile"}}, {1300.0f, kFloor});
+    Enemy* e = r.spawn(idleShooter(), {1300.0f, kFloor});
     r.launch(e, Json{{"type", "projectile"}, {"wave", 20}, {"waveFrequency", 1}}, {500.0f, 660.0f}, {100.0f, 0.0f});
     r.step();
     float lo = 0.0f, hi = 0.0f;
@@ -477,7 +480,7 @@ TEST_CASE("Enemy shots: a wave shot swings across its flight, a sine of its ampl
 TEST_CASE("Enemy shots: an accelerating shot speeds up from a slow start to its top speed") {
     ShotRoom r;
     r.placePlayer(150.0f);
-    Enemy* e = r.spawn(Json{{"type", "projectile"}}, {1300.0f, kFloor});
+    Enemy* e = r.spawn(idleShooter(), {1300.0f, kFloor});
     r.launch(e, Json{{"type", "projectile"}, {"accel", 300}, {"maxSpeed", 200}}, {300.0f, 660.0f}, {50.0f, 0.0f});
     for (int i = 0; i < 30; ++i) r.step();  // 0.25 s
     CHECK(!r.shots().empty() && std::abs(r.shots().front()->vel.x - 125.0f) < 3.0f);
@@ -488,7 +491,7 @@ TEST_CASE("Enemy shots: an accelerating shot speeds up from a slow start to its 
 TEST_CASE("Enemy shots: a braking shot stops, hangs in the air, then bursts into its fragments") {
     ShotRoom r;
     r.placePlayer(150.0f);
-    Enemy* e = r.spawn(Json{{"type", "projectile"}}, {1300.0f, kFloor});
+    Enemy* e = r.spawn(idleShooter(), {1300.0f, kFloor});
     r.launch(e, Json{{"type", "projectile"}, {"accel", -400}, {"split", 4}}, {600.0f, 660.0f}, {200.0f, 0.0f}, 2.0f);
     for (int i = 0; i < 120; ++i) r.step();  // 1 s
     CHECK(r.shots().size() == 1);
@@ -510,7 +513,7 @@ TEST_CASE("Enemy shots: a braking shot stops, hangs in the air, then bursts into
 TEST_CASE("Enemy shots: a trail leaves patches along the path that last their time and hurt Nova inside") {
     ShotRoom r;
     r.placePlayer(150.0f);
-    Enemy* e = r.spawn(Json{{"type", "projectile"}}, {1300.0f, kFloor});
+    Enemy* e = r.spawn(idleShooter(), {1300.0f, kFloor});
     // Low over the floor, through where Nova will walk.
     r.launch(e, Json{{"type", "projectile"}, {"trail", "ice"}, {"trailDuration", 3}, {"trailSpacing", 20}, {"trailDamage", 1}},
              {300.0f, 792.0f}, {200.0f, 0.0f}, 1.0f);
@@ -525,6 +528,38 @@ TEST_CASE("Enemy shots: a trail leaves patches along the path that last their ti
     // They last their time, then go.
     for (int i = 0; i < 120 * 3; ++i) r.step();
     CHECK(r.w->hazards().trails().empty());
+}
+
+// ===================================================================== 9. traversant
+
+TEST_CASE("Enemy shots: a piercing shot hurts Nova and flies on, through the walls with pierceWalls") {
+    ShotRoom r;
+    r.placePlayer(1000.0f);
+    Enemy* e = r.spawn(idleShooter(), {200.0f, kFloor});
+    const int hp = r.p().health;
+    r.launch(e, Json{{"type", "projectile"}, {"pierce", 1}, {"pierceWalls", true}}, {800.0f, 789.0f}, {300.0f, 0.0f}, 3.0f);
+    CHECK(r.until([&] { return r.p().health < hp; }, 2.0f));
+    CHECK(r.shots().size() == 1);  // on through her
+    CHECK(r.until([&] { return r.shots().empty() || r.shots().front()->pos.x > 1450.0f; }, 2.0f));
+    CHECK(r.shots().size() == 1);  // and through the wall (x 1400)
+    CHECK(r.p().health == hp - 1);  // never the same player twice
+}
+
+TEST_CASE("Enemy shots: rules that cannot go together are refused, with their reason") {
+    ContentDatabase& content = shotContent();
+    const EnemyRefs refs = EnemyRefs::ofGame(content);
+    auto check = [&](const Json& attack) {
+        Json d = {{"format", "cosmic.enemy"}, {"id", "tir_test"}, {"name", "Tir"}, {"animation", "animations/glowmite.json"},
+                  {"attacks", Json::array({attack})}};
+        EnemyCheck c;
+        checkEnemyDefinition(refs, d.dump(2), c);
+        return c.summary(10);
+    };
+    CHECK(check(Json{{"id", "a"}, {"type", "projectile"}, {"pierceWalls", true}, {"fuse", 2}}).find("attacks[0].pierceWalls : incompatible") !=
+          std::string::npos);
+    CHECK(check(Json{{"id", "a"}, {"type", "projectile"}, {"boomerang", true}, {"mine", true}}).find("attacks[0].boomerang : incompatible") !=
+          std::string::npos);
+    CHECK(check(Json{{"id", "a"}, {"type", "projectile"}, {"pierceWalls", true}, {"pierce", 2}}).empty());
 }
 
 TEST_CASE("Enemy shots: a fuse plays the same twice") {

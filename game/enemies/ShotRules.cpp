@@ -16,7 +16,10 @@ ShotTrail shotTrailFromId(const std::string& id) {
     return ShotTrail::None;
 }
 
-bool ShotRules::any() const { return fuse > 0.0f || bounceOnPlayerAttack || split > 0 || boomerang || mine || wave > 0.0f || accel != 0.0f || trail != ShotTrail::None; }
+bool ShotRules::any() const {
+    return fuse > 0.0f || bounceOnPlayerAttack || split > 0 || boomerang || mine || wave > 0.0f || accel != 0.0f ||
+           trail != ShotTrail::None || pierce > 0 || pierceWalls;
+}
 
 void ShotRules::write(Json& j) const {
     // Only what is set: the attacks of before keep their JSON (and the fingerprints of the levels).
@@ -41,6 +44,8 @@ void ShotRules::write(Json& j) const {
     if (trailDuration > 0.0f) j["trailDuration"] = trailDuration;
     if (trailSpacing > 0.0f) j["trailSpacing"] = trailSpacing;
     if (trailDamage != 1.0f) j["trailDamage"] = trailDamage;
+    if (pierce > 0) j["pierce"] = pierce;
+    if (pierceWalls) j["pierceWalls"] = true;
 }
 
 void ShotRules::read(const Json& j) {
@@ -65,6 +70,8 @@ void ShotRules::read(const Json& j) {
     trailDuration = std::clamp(jget<float>(j, "trailDuration", 0.0f), 0.0f, 10.0f);
     trailSpacing = std::clamp(jget<float>(j, "trailSpacing", 0.0f), 0.0f, 200.0f);
     trailDamage = std::clamp(jget<float>(j, "trailDamage", 1.0f), 0.0f, 50.0f);
+    pierce = std::clamp(jget<int>(j, "pierce", 0), 0, 8);
+    pierceWalls = jget<bool>(j, "pierceWalls", false);
 }
 
 }  // namespace cosmic
