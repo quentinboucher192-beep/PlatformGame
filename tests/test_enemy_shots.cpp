@@ -368,6 +368,35 @@ TEST_CASE("Enemy shots: at the end of its life a split shot bursts all around") 
     CHECK(sum.length() < 1.0f);  // evenly round
 }
 
+// ===================================================================== 4. boomerang
+
+TEST_CASE("Enemy shots: a boomerang goes out to its range, comes back to its shooter, hurts on both legs") {
+    ShotRoom r;
+    r.placePlayer(700.0f);
+    Enemy* e = r.spawn(Json{{"type", "projectile"}, {"range", 600}, {"telegraph", 0.2}, {"projectileSpeed", 240}, {"boomerang", true}},
+                       {960.0f, kFloor});
+    const int hp = r.p().health;
+    e->forceAttack(*r.w, "shot");
+    CHECK(r.until([&] { return !r.shots().empty(); }, 2.0f));
+    const Vec2 home = r.shots().front()->st.home;
+    float farthest = 0.0f;
+    bool out = false, back = false;
+    CHECK(r.until(
+        [&] {
+            const auto s = r.shots();
+            if (s.empty()) return true;
+            farthest = std::max(farthest, distance(s.front()->pos, home));
+            out = out || s.front()->st.hitOut;
+            back = back || s.front()->st.hitBack;
+            return false;
+        },
+        8.0f));
+    CHECK(std::abs(farthest - 600.0f) < 6.0f);  // its range, then back
+    CHECK(out);
+    CHECK(back);
+    CHECK(r.p().health == hp - 2);  // hurt on its way out and on its way back (1.5 s apart at least)
+}
+
 TEST_CASE("Enemy shots: a fuse plays the same twice") {
     CHECK(runDigest(grenade(), 300.0f, 560.0f, 400) == runDigest(grenade(), 300.0f, 560.0f, 400));
 }

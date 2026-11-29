@@ -95,6 +95,13 @@ void EnemyShots::arm(const AttackDef& a, Projectile& p, const Enemy& shooter, in
     s.fall = p.gravity > 0.0f ? p.gravity : 600.0f;
     s.gravity = a.gravity;
     p.bounces = a.bounces;
+    if (r.boomerang) {
+        // Out to the attack's range, then back: it flies straight, never falls.
+        s.reach = std::clamp(a.range, 48.0f, 600.0f);
+        p.gravity = 0.0f;
+        p.life = std::max(p.life, 2.0f * s.reach / std::max(40.0f, s.speed) + 3.0f);
+        p.hitSound.clear();
+    }
     if (r.fuse > 0.0f) {
         s.fuse = r.fuse;
         p.life = r.fuse + 1.0f;  // its fuse ends it, never its life
@@ -145,6 +152,11 @@ void EnemyShots::step(GameWorld& w, Projectile& p, float dt) {
 void EnemyShots::fly(GameWorld& w, Projectile& p, float dt) {
     const ShotRules& r = *p.rules;
     ShotState& s = p.st;
+    if (r.boomerang && s.returning) {
+        // Back to its shooter through everything (it always comes home).
+        if (comeBack(w, p, dt)) p.pos = p.pos + p.vel * dt;
+        return;
+    }
     p.vel.y += p.gravity * dt;
     if (p.homing > 0.0f && p.age < p.homingTime && w.nearestPlayer(p.pos).alive()) {
         // Seeker: turns toward the player at a bounded rate (as every enemy shot, deterministic math).
@@ -165,13 +177,46 @@ void EnemyShots::fly(GameWorld& w, Projectile& p, float dt) {
         impact(w, p, Surface{hit->first, hit->second});
         return;
     }
+    if (r.boomerang) {
+        s.out += distance(p.pos, np);
+        if (s.out >= s.reach) turnBack(w, p);
+    }
     p.pos = np;
     if (const float sp = p.vel.length(); sp > 0.01f) s.dir = p.vel / sp;
+}
+
+void EnemyShots::turnBack(GameWorld& w, Projectile& p) {
+    ShotState& s = p.st;
+    s.returning = true;
+    p.vel = -p.vel;
+    w.particles().emit("boomerang_turn", p.pos, 0.8f);
+    w.playSound("sounds/boomerang_return.wav", p.pos, 0.5f, 1.1f);
+}
+
+bool EnemyShots::comeBack(GameWorld& w, Projectile& p, float dt) {
+    ShotState& s = p.st;
+    Vec2 home = s.home;  // its shooter gone: where it was thrown from
+    if (Enemy* e = w.findEnemy(s.shooter); e && e->alive()) home = e->center();
+    const Vec2 to = home - p.pos;
+    const float d = to.length();
+    const float speed = std::max(40.0f, s.speed);
+    if (d <= std::max(10.0f, speed * dt * 1.5f)) {
+        p.alive = false;  // caught
+        w.particles().emit("boomerang_catch", home, 0.8f);
+        return false;
+    }
+    p.vel = to / d * speed;
+    return true;
 }
 
 void EnemyShots::impact(GameWorld& w, Projectile& p, const Surface& h) {
     const ShotRules& r = *p.rules;
     if (p.bounces > 0 && bounce(w, p, h)) return;
+    if (r.boomerang && !p.st.returning) {
+        p.pos = h.at + h.normal * 1.5f;  // a wall sends it back early
+        turnBack(w, p);
+        return;
+    }
     if (r.fuse > 0.0f) {
         land(w, p, h);
         return;
@@ -222,7 +267,9 @@ bool EnemyShots::grounded(GameWorld& w, const Projectile& p) {
 
 void EnemyShots::touch(GameWorld& w, Projectile& p) {
     const ShotRules& r = *p.rules;
+    ShotState& s = p.st;
     if (r.fuse > 0.0f) return;  // only its blast hurts
+    if (r.boomerang && (s.returning ? s.hitBack : s.hitOut)) return;  // once on each leg
     // The first player in play it touches (alone: the only one, alive), as every enemy shot.
     Player* hit = nullptr;
     int index = 0;
@@ -261,6 +308,11 @@ void EnemyShots::touch(GameWorld& w, Projectile& p) {
     {
         GameWorld::HurtScope shot(w, static_cast<HurtOrigin>(p.origin), w.findEnemy(p.owner), p.uid, &p.attackName);
         w.damagePlayer(d);
+    }
+    if (r.boomerang) {
+        (s.returning ? s.hitBack : s.hitOut) = true;  // it flies on
+        w.particles().emit(p.hitEffect, p.pos, 0.6f);
+        return;
     }
     finish(w, p, p.pos, false);
 }
@@ -408,6 +460,11 @@ bool EnemyShots::spriteAngle(const Projectile& p, float& degrees, bool& flip) {
     if (!p.rules) return false;
     if (p.st.resting) {
         degrees = 0.0f;  // lying on the ground, upright
+        flip = false;
+        return true;
+    }
+    if (p.rules->boomerang) {
+        degrees = std::fmod(p.age * 900.0f, 360.0f);  // a boomerang spins (2,5 turns a second)
         flip = false;
         return true;
     }

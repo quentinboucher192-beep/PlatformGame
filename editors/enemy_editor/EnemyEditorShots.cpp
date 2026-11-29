@@ -77,6 +77,8 @@ bool editShotRules(UIContext& ui, FieldRow& row, float x, float& y, float w, Att
         }
         y += ui.s(54);
     }
+    // Boomerang: out to the attack's range (« Portée max »), then back to its shooter.
+    flag("sh_boom", "Boomerang (revient au tireur)", s.boomerang);
     return c;
 }
 

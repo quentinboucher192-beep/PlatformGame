@@ -238,6 +238,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 | `attackAnim` | clip | `attack` | un clip de l'animation | clip joué pendant l'attaque (doit exister) |
 | `beamTexture` | nom | `""` | `beam` ou `""` | `laser`, `prism` : texture du rayon (liste plus bas ; apparence seulement) |
 | `beamWidth` | nombre | `14` | 4 à 48 | épaisseur du rayon texturé (apparence seulement) |
+| `boomerang` | booléen | `false` | | le tir va jusqu'à la portée `range` puis revient à son tireur (§ 3.2) |
 | `bounceDamping` | nombre | `0` | 0 à 1 | part du rebond perdue sur un sol (§ 3.2) |
 | `bounceOnPlayerAttack` | booléen | `false` | | un coup de Nova le renvoie à son tireur (parade, § 3.2) |
 | `bounceSpeed` | nombre | `1` | 0,1 à 1,5 | vitesse gardée à chaque rebond (§ 3.2) |
@@ -305,7 +306,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 |---|---|
 | tous | `id`, `name`, `type`, `damage`, `range`, `minRange`, `telegraph`, `active`, `recover`, `cooldown`, `weight`, `telegraphAnim`, `attackAnim`, `knockback`, `sound`, `telegraphSound`, `origin`, `slow`, `slowDuration`, `lead`, `bursts`, `burstInterval`, `homing`, `homingTime` |
 | `contact`, `melee`, `slam` | les communs seulement |
-| `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` ; les comportements de leurs tirs (§ 3.2) : `fuse`, `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack`, `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage` |
+| `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` ; les comportements de leurs tirs (§ 3.2) : `fuse`, `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack`, `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage`, `boomerang` |
 | `rain` | + `rainHeight` |
 | `eruption` | + `warningEffect`, `eruptionEffect` |
 | `lunge`, `charge` | `lungeSpeed` |
@@ -335,6 +336,7 @@ une mine qui se fragmente…). Code : `game/enemies/EnemyProjectiles.cpp` ; dans
 | À retardement | `fuse` | se pose (ou colle) et reste ; affiche son compte à rebours (les secondes au-dessus de lui, une lumière qui clignote, des bips de plus en plus rapides) ; explose à 0 (`explosionRadius`, 0 = 40 ; `damage`, `knockback`). Il ne blesse jamais au contact. Un coup ou l'onde de Nova l'éloigne (il se repose plus loin, son compte à rebours continue). |
 | Rebond avancé | `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack` | ricoche `bounces` fois sur les murs, les plafonds, les sols et le dessus des plateformes (quand il tombe), sa vitesse × `bounceSpeed` à chaque rebond ; sur un sol son rebond perd en plus `bounceDamping` (une grenade qui sautille de plus en plus bas ; trop lente pour rebondir, elle s'arrête : un tir à retardement s'y pose). `bounceOnPlayerAttack` : un coup ou l'onde de Nova le **pare** (un éclair, des étincelles, un son d'acier) et le renvoie vers son tireur, plus vite : c'est alors un tir de Nova (deux fois ses dégâts) qui blesse les ennemis. |
 | Fragmentation | `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage` | à sa fin (un impact, la fin de sa vie, son explosion) il éclate en `split` tirs ordinaires : en éventail autour de sa direction, `splitSpread` degrés entre eux, ou tout autour (`0`) ; contre un mur ou un sol, sur le demi-cercle qui s'en éloigne. Ils volent à `splitSpeed` (0 = 0,75 × sa vitesse), avec la gravité de l'attaque, 1,5 s au plus ; projectile `splitProjectile` (`""` = `shard_small`), dégâts `splitDamage` (0 = ceux de l'attaque). Un seul niveau : un fragment n'éclate jamais. |
+| Boomerang | `boomerang` | vole tout droit jusqu'à la portée de l'attaque (`range`, 48 à 600 px ; un mur le renvoie plus tôt), puis revient vers son tireur à travers tout (son tireur disparu : là d'où il est parti), où il est rattrapé. Il blesse une fois à l'aller et une fois au retour, sans s'arrêter ; il tourne sur lui-même. |
 
 Exemple, une grenade lancée en cloche qui explose 2,5 s après son lancer :
 
@@ -370,6 +372,13 @@ Un obus qui éclate en six fragments à l'impact :
 ```json
 {"id": "obus", "type": "projectile", "projectile": "boss_orb", "projectileSpeed": 220, "split": 6,
  "splitSpeed": 150, "splitProjectile": "shard_small", "splitDamage": 1}
+```
+
+Une lame qui va à 230 px et revient :
+
+```json
+{"id": "lame", "type": "projectile", "range": 230, "projectile": "energy_disc", "projectileSpeed": 230,
+ "boomerang": true}
 ```
 
 ## 4. Boss (`boss`)

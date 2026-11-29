@@ -67,6 +67,10 @@ private:
     static void knock(GameWorld& w, Projectile& p, Vec2 from);
     /// `bounceOnPlayerAttack`: parried by Nova's blow, back at its shooter (one of her shots from now on).
     static void parry(GameWorld& w, Projectile& p, Vec2 from);
+    /// A boomerang turning back at its reach (or against a wall).
+    static void turnBack(GameWorld& w, Projectile& p);
+    /// A boomerang on its way back: it flies to its shooter; false: caught (it is gone).
+    static bool comeBack(GameWorld& w, Projectile& p, float dt);
 };
 
 }  // namespace cosmic

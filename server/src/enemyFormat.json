@@ -254,6 +254,10 @@
     "min": 4.0,
     "type": "number"
    },
+   "boomerang": {
+    "default": "false",
+    "type": "bool"
+   },
    "bounceDamping": {
     "default": "0",
     "max": 1.0,

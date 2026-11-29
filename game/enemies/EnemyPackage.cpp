@@ -147,6 +147,7 @@ const std::vector<F>& attackFields() {
         {"splitSpeed", T::Number, 0, 3000, "", false, false, "0"},
         {"splitProjectile", T::Ref, 0, 0, "projectile", false, true, "\"\""},
         {"splitDamage", T::Number, 0, 50, "", false, false, "0"},
+        {"boomerang", T::Bool, 0, 0, "", false, false, "false"},
     };
     return f;
 }
