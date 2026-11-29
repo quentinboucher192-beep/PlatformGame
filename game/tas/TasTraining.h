@@ -114,6 +114,9 @@ public:
         std::optional<TasRuns> runs;
         std::vector<TasAdvice> advice;
         fs::path adviceFile;
+        /// 2.109: « − / + essayeurs » sent to it (a command in its advice file, never in `advice`): the essayeurs
+        /// asked (0: none), the command's number.
+        int threadsWanted = 0, threadsCommand = 0;
         std::future<std::optional<TasProgress>> progressRead;
         std::future<std::optional<TasRuns>> runsRead;
         /// This session's time (since its lease), as this computer counts it.
@@ -141,6 +144,8 @@ public:
 
     void loadSettings();
     void saveSettings() const;
+    /// The file the training of `p` polls: its advice and its last command (essayeurs).
+    bool writeAdvice(Job& j) const;
     TasTrainingSettings& settings() { return settings_; }
     const TasTrainingSettings& settings() const { return settings_; }
 
@@ -157,6 +162,9 @@ public:
     /// 2.106: the run so far of a training of `p` (its sections done, before a whole run is verified), a replay of
     /// its inputs (« Meilleure course » shows it up to where it reaches).
     static fs::path partialFile(const TasPair& p);
+    /// The progress file of the training of `p` (kept after it ends: its last state, its last candidate — next to
+    /// it, tasCandidateFileFor — until the next training of the pair).
+    static fs::path progressFileFor(const TasPair& p);
     /// « Tout entraîner »: these pairs at the end of the queue (those already queued or training are skipped).
     int enqueue(const std::vector<TasPair>& pairs);
     void unqueue(const TasPair& p);
@@ -164,6 +172,12 @@ public:
     /// 2.104: an advice for the training of `p` under way (its id given here): written in the file it
     /// polls. False (and why, French) when it cannot take one: not running, too many already.
     bool sendAdvice(const TasPair& p, TasAdvice a, std::string* why = nullptr);
+    /// 2.109 (docs/TAS.md « Les essayeurs en direct »): the essayeurs of the trainings (1 to maxThreads()), kept for
+    /// the next ones; the training under way changes to them live (its round ends, what it found kept, the next one
+    /// runs on them). False (and why, French) when it cannot (its IA off: it keeps its essayeurs until it ends).
+    bool setThreads(int n, std::string* why = nullptr);
+    /// Every core but one (the game's), at least 1, at most TasTrainingSettings::kMaxThreads.
+    static int maxThreads();
     /// « Arrêter l'entraînement »: the child asked to stop, the lease released now (or the pair left out of the queue).
     void stop(const TasPair& p);
     void stopAll();

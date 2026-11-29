@@ -247,6 +247,7 @@ struct AdminTasLayout {
     int mindTab = -1;  // the tab « IA » (a short column: the mind apart), else -1
     Rect mind;
     int thoughtsDrawn = 0, workersDrawn = 0, memoryDrawn = 0;
+    Rect essayeurs;  // 2.109: the live panel's « − / + essayeurs » (empty: not shown)
     // 2.104: the tabs (« Courbe », « Carte », the sections, « IA »), the page they take, the map (its
     // view, its overview, its layers, its panel), a section (its cards, its map, its timeline, its list),
     // the advice's popover; what was drawn on them.
@@ -272,6 +273,7 @@ struct AdminTasLayout {
     Rect retryButton, memModes;
     int bestTab = -1;
     Rect bestHeader, bestReplay, bestMap, bestTimeline, bestSections;
+    Rect bestPotential;  // 2.109: « Potentiel (meilleures sections) » (empty: none measured)
     int bestCircles = 0, bestAdviceMarks = 0, bestSectionRows = 0;
     bool bestShown = false;  // the best run's replay drawn by the game
 };
@@ -444,6 +446,8 @@ private:
     void drawRow(const tasadmin::Row& row, const Rect& r, float actionsW);
     void text(const std::string& t, const Rect& box, float size, Color c, FontFace face = FontFace::Body, Align a = Align::Left, bool verbatim = false);
     bool button(const std::string& id, const Rect& r, const std::string& label, bool enabled, bool primary = false, bool danger = false);
+    /// 2.109: « − / + essayeurs » (the toolbar, the live panel): kept, sent to the training under way (said).
+    void setEssayeurs(int n);
 
     GameServices& g_;
     std::function<void(const std::string&, bool)> say_;

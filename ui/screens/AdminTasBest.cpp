@@ -1,7 +1,10 @@
-// ADMINISTRATION › TAS › « Meilleure course » (2.106, docs/TAS.md « Meilleure course »): the best run the
-// training of this computer has found so far (its verified run, or, before one, its run so far: the sections it
-// has done), played by the game itself (ReplayPlayback, drawn by its renderer: play / pause, frame by frame,
-// speeds, a click on the timeline), against the TAS the level shows today (the installed or the online run):
+// ADMINISTRATION › TAS › « Meilleure course » (2.106, 2.109, docs/TAS.md « Meilleure course »): the best
+// potential the essayeurs are computing now — the leading candidate of the training (the run furthest ahead of
+// the TAS where it reached: partial, its finish estimated, or whole and verified; written by cosmic_tas next to its
+// progress file), live; the training stopped, its last one (its date) — and the theoretical potential (the sum of
+// the best time of each section in this training: never a single run, said). Before any candidate, the best run
+// verified on this computer (said). Played by the game itself (ReplayPlayback, drawn by its renderer: play / pause,
+// frame by frame, speeds, a click on the timeline), up to where it reached, against the TAS the level shows today:
 // every stretch where it gains or loses, circled with its delta on the real map, on the timeline and per section
 // — the gap curve of both replays' recorded trajectories and splits (game/ghost/ReplayGap.h), never made up.
 // The advice sent are drawn too (their frames on the map, their passages on the timeline); a circle inside the
@@ -15,6 +18,7 @@
 #include <future>
 #include <optional>
 
+#include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "engine/input/InputManager.h"
 #include "engine/rendering/Renderer.h"
@@ -49,6 +53,12 @@ struct BestLoaded {
     std::vector<GapMark> marks;
     std::vector<int64_t> bestSections, refSections;
     std::string why;  // nothing to show: why (French)
+    /// 2.109: the leading candidate shown (seq 0: none — the best run verified here shown instead), the best time
+    /// of each section in the training (the potential), whether the training runs (else: its last candidate).
+    TasCandidate cand;
+    std::vector<TasSectionBest> potential;
+    bool running = false;
+    int64_t endMs = 0;  // the candidate's clock where its replay ends (where it reached)
 };
 
 /// The best run shown: what was read on a thread (the runs, the level, the gap), its playback and its renderer.
@@ -85,8 +95,10 @@ const Color kInk{10, 15, 34, 255};
 constexpr float kSpeeds[3] = {0.25f, 0.5f, 1.0f};
 constexpr const char* kSpeedLabels[3] = {"×0,25", "×0,5", "×1"};
 
-/// What « Meilleure course » shows for a pair: read on a thread.
-BestLoaded loadBest(const ContentDatabase* content, const std::string& levelId, RunCategory cat, const std::string& hash, int sections) {
+/// What « Meilleure course » shows for a pair: read on a thread. `live`: the progress of the training under way
+/// (none: its file on disk, the last training's).
+BestLoaded loadBest(const ContentDatabase* content, const std::string& levelId, RunCategory cat, const std::string& hash, int sections,
+                    std::optional<TasProgress> live) {
     BestLoaded L;
     // The TAS the level shows today: the fastest valid run of the installed and the downloaded ones.
     if (auto ref = tasFor(levelId, cat, hash)) {
@@ -94,8 +106,29 @@ BestLoaded loadBest(const ContentDatabase* content, const std::string& levelId, 
         L.refSplits = ref->splits;
         L.ref = loadTasReplay(*ref);
     }
-    // The best run of the trainings of this computer (verified), else the run so far of the training.
-    if (auto b = bestTasAmong(levelId, cat, hash, {TasTraining::localRoot()})) {
+    // 2.109: the leading candidate of the training (its replay next to its progress file), the section bests.
+    const fs::path progressFile = TasTraining::progressFileFor({levelId, cat});
+    L.running = live.has_value();
+    if (!live)
+        if (auto t = FileUtil::readText(progressFile)) live = TasProgress::parse(*t);
+    if (live && (live->levelId != levelId || live->category != cat)) live.reset();
+    if (live && live->candidate.seq > 0) {
+        std::string err;
+        auto c = GhostStore::loadReplay(tasCandidateFileFor(progressFile), &err);
+        if (c && c->exact() && c->levelId == levelId && c->levelHash == hash && c->simVersion == kSimulationVersion && c->frames.size() > 2) {
+            L.best = std::move(c);
+            L.cand = live->candidate;
+            L.endMs = L.best->durationMs;
+            L.bestMs = L.cand.verified ? L.cand.clockMs : 0;
+            L.partial = !L.cand.verified;
+            // (its checkpoints in the course's order: the TAS's of the same rank)
+            for (size_t k = 0; k < L.cand.splits.size(); ++k) L.bestSplits.push_back({k < L.refSplits.size() ? L.refSplits[k].checkpoint : std::string(), L.cand.splits[k]});
+        }
+    }
+    if (live) L.potential = live->sectionBests;
+    // Before any candidate: the best run verified on this computer, else the run so far of the training.
+    if (L.cand.seq > 0) {
+    } else if (auto b = bestTasAmong(levelId, cat, hash, {TasTraining::localRoot()})) {
         L.bestMs = b->timeMs;
         L.bestSplits = b->splits;
         L.best = loadTasReplay(*b, TasTraining::localRoot());
@@ -118,26 +151,39 @@ BestLoaded loadBest(const ContentDatabase* content, const std::string& levelId, 
         L.best.reset();
         return L;
     }
+    // (the level's sections: the TAS's checkpoints, a whole run's — the training's count may not be known here)
+    sections = std::max({sections, static_cast<int>(L.refSplits.size()) + 1, L.bestMs > 0 ? static_cast<int>(L.bestSplits.size()) + 1 : 0});
     L.bestSections = sectionTimes([&] {
         std::vector<int64_t> v;
         for (const TasSplit& s : L.bestSplits) v.push_back(s.timeMs);
         return v;
     }(), L.bestMs, sections);
+    if (L.cand.seq > 0 && !L.cand.verified) {
+        // A partial candidate: the sections it has done.
+        int64_t prev = 0;
+        for (const TasSplit& s : L.bestSplits) {
+            if (s.timeMs <= prev) break;
+            L.bestSections.push_back(s.timeMs - prev);
+            prev = s.timeMs;
+        }
+    }
     L.refSections = sectionTimes([&] {
         std::vector<int64_t> v;
         for (const TasSplit& s : L.refSplits) v.push_back(s.timeMs);
         return v;
     }(), L.refMs, sections);
     // The gap, from both replays' recorded trajectories and splits (exact at the checkpoints and the exit).
-    if (!L.partial && L.ref && L.bestMs > 0 && L.best->frames.size() > 2 && L.ref->frames.size() > 2) {
+    // A partial candidate: up to where it reached (not finished: the gap there, estimated along the route).
+    const int64_t until = L.bestMs > 0 ? L.bestMs : L.cand.seq > 0 ? L.endMs : 0;
+    if (until > 0 && L.ref && L.best->frames.size() > 2 && L.ref->frames.size() > 2) {
         const LevelProgressTrack track = buildProgressTrack(*L.level, *content);
         if (track.valid()) {
             const RouteRun br = RouteRun::fromReplay(*L.best, track);
             GapRun run;
             run.run = &br;
             for (const TasSplit& s : L.bestSplits) run.splitsMs.push_back(s.timeMs);
-            run.durationMs = L.bestMs;
-            run.finished = true;
+            run.durationMs = until;
+            run.finished = L.bestMs > 0;
             GapReference ref;
             ref.run = RouteRun::fromReplay(*L.ref, track);
             for (const TasSplit& s : L.bestSplits) {
@@ -147,7 +193,7 @@ BestLoaded loadBest(const ContentDatabase* content, const std::string& levelId, 
                 ref.atSplitsMs.push_back(at);
             }
             ref.finishMs = L.refMs;
-            const GapCurve c = gapCurve(run, ref, static_cast<double>(L.bestMs) / 1000.0, 3000);
+            const GapCurve c = gapCurve(run, ref, static_cast<double>(until) / 1000.0, 3000);
             for (const GapSample& s : c.samples)
                 if (s.hasTime) L.gap.push_back({s.t, s.timeMs});
             const ReplayData& rep = *L.best;
@@ -199,7 +245,8 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
     const TasProgress* p = mapProgress(row);
     const TasCurveVersion* v = currentVersion(g_, row);
     int nCp = checkpointCount(p, v);
-    if (best_ && best_->loaded) nCp = std::max(nCp, static_cast<int>(best_->data.bestSplits.size()));  // (no training here: the run's own checkpoints)
+    // (no training here: the run's own checkpoints — a partial candidate's, the TAS's)
+    if (best_ && best_->loaded) nCp = std::max({nCp, static_cast<int>(best_->data.bestSplits.size()), static_cast<int>(best_->data.refSplits.size())});
     const std::string key = TasPair{row.local.levelId, row.local.category}.key() + "/" + row.local.hash;
     // Read (again when the training writes a faster run, or its run so far grows: checked every 3 s).
     if (!best_ || best_->key != key) {
@@ -207,14 +254,19 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
         best_->key = key;
     }
     BestView& B = *best_;
-    const bool live = p && p->bestMs > 0 && (B.data.bestMs == 0 || p->bestMs < B.data.bestMs);
-    if (!B.reading.valid() && (!B.loaded || ((live || B.data.partial || !B.data.best) && ui.time() - B.checkedAt > 3.0f))) {
+    // (the training under way: its progress; a new candidate, new section bests — read again, at most every 2 s)
+    const TasTraining::Job* job = g_.tasTraining.jobFor({row.local.levelId, row.local.category});
+    const TasProgress* running = job && job->progress && job->state == TasTraining::JobState::Running ? &*job->progress : nullptr;
+    const bool changed = running && (running->candidate.seq != B.data.cand.seq || !B.data.running);
+    const bool stopped = !running && B.data.running;
+    if (!B.reading.valid() && (!B.loaded || (changed && ui.time() - B.checkedAt > 2.0f) || stopped || (!running && !B.data.best && ui.time() - B.checkedAt > 3.0f))) {
         B.checkedAt = ui.time();
         if (!row.local.hash.empty()) {
             const ContentDatabase* content = &g_.content;
-            B.reading = std::async(std::launch::async, [content, level = row.local.levelId, cat = row.local.category, hash = row.local.hash, n = nCp + 1] {
-                return loadBest(content, level, cat, hash, n);
-            });
+            std::optional<TasProgress> live;
+            if (running) live = *running;
+            B.reading = std::async(std::launch::async, [content, level = row.local.levelId, cat = row.local.category, hash = row.local.hash, n = nCp + 1,
+                                                        live = std::move(live)]() mutable { return loadBest(content, level, cat, hash, n, std::move(live)); });
         } else {
             B.loaded = true;  // (no version of the level known here: nothing to compare)
             B.data.why = "empreinte du niveau inconnue";
@@ -224,7 +276,10 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
         BestLoaded L = B.reading.get();
         // A new run (or the first): its playback built again; the same run: nothing changes.
         const bool same = B.loaded && L.best && B.data.best && L.best->inputs == B.data.best->inputs && L.refMs == B.data.refMs;
-        if (!same) {
+        if (same) {
+            // (the same run: its facts and the potential, as read now)
+            B.data.cand = L.cand, B.data.potential = L.potential, B.data.running = L.running;
+        } else {
             B.playback.reset();
             B.data = std::move(L);
             B.terrainLeft = 1;
@@ -243,36 +298,87 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
         B.loaded = true;
     }
 
-    // ---------------------------------------------------------------- the header
-    const float hh = ui.s(30);
+    // ---------------------------------------------------------------- the header: the candidate, the potential
+    const float hh = ui.s(50);
     {
         std::string head;
         Color hc = th.text;
         const BestLoaded& D = B.data;
+        const TasCandidate& c = D.cand;
+        const std::string tas = formatRunTime(D.refMs);
         if (!B.loaded) {
-            head = "Lecture de la meilleure course…";
+            head = "Lecture de la candidate en tête…";
             hc = th.textDim;
+        } else if (D.best && c.seq > 0 && c.verified) {
+            const std::string time = formatRunTime(c.clockMs), delta = seconds(c.clockMs - D.refMs, true);
+            head = "Candidate en tête : " + time + ", course entière" + (D.refMs > 0 ? " (" + delta + " vs TAS actuel " + tas + ")" : std::string());
+            hc = D.refMs > 0 && c.clockMs < D.refMs ? th.success : th.text;
+        } else if (D.best && c.seq > 0) {
+            const int done = static_cast<int>(D.bestSplits.size());
+            const std::string reach = done >= 1 ? "CP" + std::to_string(done) : std::string("sa première section");
+            const std::string at = seconds(done >= 1 ? D.bestSplits.back().timeMs : D.endMs, false), estimate = formatRunTime(c.estimateMs),
+                              delta = seconds(c.estimateMs - D.refMs, true);
+            head = "Candidate en tête : " + reach + " à " + at + " · fin estimée " + estimate + (D.refMs > 0 ? " (" + delta + " vs TAS actuel " + tas + ")" : std::string());
+            hc = D.refMs > 0 && c.estimateMs < D.refMs ? th.success : th.text;
         } else if (!D.best) {
             head = D.why;
             hc = th.textDim;
         } else if (D.partial) {
             head = "Course en cours de calcul : ses premières sections, jusqu'où elle va (pas encore de comparaison).";
             hc = th.textDim;
-        } else if (D.refMs <= 0) {
-            head = formatRunTime(D.bestMs) + " · pas de TAS affiché aujourd'hui pour comparer";
-        } else if (D.bestMs < D.refMs) {
-            head = formatRunTime(D.bestMs) + " · " + seconds(D.bestMs - D.refMs, false) + " vs TAS actuel " + formatRunTime(D.refMs);
-            hc = th.success;
-        } else if (D.bestMs == D.refMs) {
-            head = "Rien de plus rapide pour l'instant : la meilleure course est le TAS actuel (" + formatRunTime(D.refMs) + ").";
-            hc = th.textDim;
         } else {
-            head = "Rien de plus rapide que le TAS actuel (" + formatRunTime(D.refMs) + ") pour l'instant : " + formatRunTime(D.bestMs) + " (" +
-                   seconds(D.bestMs - D.refMs, true) + ").";
-            hc = th.textDim;
+            // (no candidate yet: the best run verified on this computer, said)
+            const std::string time = formatRunTime(D.bestMs), delta = seconds(D.bestMs - D.refMs, true);
+            head = "Pas encore de candidate · meilleure course vérifiée ici : " + time +
+                   (D.refMs <= 0                 ? std::string(" (pas de TAS affiché aujourd'hui pour comparer)")
+                    : D.bestMs == D.refMs ? std::string(" (le TAS actuel)")
+                                          : " (" + delta + " vs TAS actuel " + tas + ")");
+            hc = D.refMs > 0 && D.bestMs < D.refMs ? th.success : th.textDim;
         }
-        layout_.bestHeader = {r.x, r.y, r.w, hh};
+        layout_.bestHeader = {r.x, r.y, r.w, ui.s(26)};
         text(head, layout_.bestHeader, 15, hc, FontFace::Bold);
+        // The second line: what the candidate is (or why none), then the theoretical potential (its tooltip: each
+        // section's best, where it came from; never a single run).
+        const float y2 = r.y + ui.s(27), h2 = ui.s(21);
+        std::string state;
+        if (B.loaded && c.seq > 0) {
+            state = c.verified ? std::string("vérifiée jusqu'à l'arrivée") : std::string("candidate en cours — pas encore vérifiée jusqu'à l'arrivée");
+            if (!c.source.empty()) state += " · trouvée par " + tasStrategyLabel(c.source) + " (" + stamp(c.at) + ")";
+            state += D.running ? std::string(" · en direct") : " · entraînement arrêté, dernière candidate du " + stamp(c.at);
+        } else if (B.loaded) {
+            state = D.running ? std::string("L'entraînement n'a pas encore de candidate : la première s'affiche ici dès qu'il en trouve une.")
+                              : std::string("Aucun entraînement de cette paire n'a laissé de candidate sur cet ordinateur.");
+        }
+        // (live: the training's own; stopped: its file's)
+        const std::vector<TasSectionBest>& potential = running ? running->sectionBests : D.potential;
+        int known = 0;
+        int64_t sum = 0;
+        const int sections = nCp + 1;
+        for (int k = 0; k < sections && static_cast<size_t>(k) < potential.size(); ++k)
+            if (potential[static_cast<size_t>(k)].ms > 0) ++known, sum += potential[static_cast<size_t>(k)].ms;
+        std::string pot;
+        if (known == sections && sum > 0) pot = "Potentiel (meilleures sections) : " + formatRunTime(sum);
+        else if (known > 0) pot = "Potentiel : " + std::to_string(known) + " sections sur " + std::to_string(sections) + " mesurées";
+        const float pw = pot.empty() ? 0.0f : std::min(r.w * 0.45f, ui.text().measure(pot, FontFace::Bold, ui.s(12.5f)).x + ui.s(18));
+        text(state, {r.x, y2, r.w - pw - (pw > 0 ? ui.s(10) : 0.0f), h2}, 12.5f, c.seq > 0 && !c.verified ? th.warm : th.textDim);
+        layout_.bestPotential = {};
+        if (pw > 0) {
+            const Rect pr{r.right() - pw, y2, pw, h2};
+            layout_.bestPotential = pr;
+            const charts::Pointing pp = charts::pointing(ui, "best_potential", pr);
+            R.fillRoundedRect(pr, ui.s(6), kCard);
+            R.drawRoundedRect(pr, ui.s(6), pp.any() ? th.accent : kCardLine, 1.0f);
+            text(pot, {pr.x + ui.s(9), pr.y, pr.w - ui.s(18), pr.h}, 12.5f, kGold, FontFace::Bold);
+            if (pp.any() && charts::showTip(ui, rowTip_, {pr.center().x, pr.bottom()}, pr)) {
+                rowTip_.title = known == sections ? "Potentiel : " + formatRunTime(sum) : std::string("Potentiel : incomplet");
+                for (int k = 0; k < sections; ++k) {
+                    const TasSectionBest* b = static_cast<size_t>(k) < potential.size() && potential[static_cast<size_t>(k)].ms > 0 ? &potential[static_cast<size_t>(k)] : nullptr;
+                    rowTip_.rows.push_back({b ? kGold : Color{0, 0, 0, 0}, sectionTabName(k, nCp),
+                                            b ? seconds(b->ms, false) + " · " + tasStrategyLabel(b->source) + " · tour " + std::to_string(b->round) : std::string("pas encore mesurée")});
+                }
+                rowTip_.rows.push_back({Color{0, 0, 0, 0}, "Attention", "la somme des meilleures sections de cet entraînement, pas une seule course"});
+            }
+        }
     }
     const float top = r.y + hh + ui.s(8);
     const float gap = ui.s(12);
@@ -644,7 +750,8 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
             R.fillRect({in.x, y, in.w, 1.0f}, kCardLine);
             y += ui.s(6);
         }
-        text("PAR SECTION · MEILLEURE COURSE / TAS ACTUEL", {in.x, y, in.w, ui.s(17)}, 11.5f, th.textDim, FontFace::Bold);
+        text(D.cand.seq > 0 ? "PAR SECTION · CANDIDATE / TAS ACTUEL" : "PAR SECTION · MEILLEURE COURSE / TAS ACTUEL", {in.x, y, in.w, ui.s(17)}, 11.5f, th.textDim,
+             FontFace::Bold);
         y += ui.s(20);
         const int sections = nCp + 1;
         const float rh = ui.s(21);

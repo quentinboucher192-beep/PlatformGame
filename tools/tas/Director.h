@@ -67,6 +67,8 @@ public:
     /// 2.104: the administrator's advice (Advice.h): while one waits, its core first (none: no advice).
     AdviceBoard* advice = nullptr;
     int threads() const { return threads_; }
+    /// 2.109: the essayeurs changed live (the next plan uses them; their counts kept, the new ones from 0).
+    void setThreads(int n);
 
 private:
     Portfolio& P_;
