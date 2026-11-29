@@ -38,6 +38,7 @@ import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 
 import effects as FX  # noqa: E402
+import pkg_demo  # noqa: E402
 from raster import Mat, TCanvas, put  # noqa: E402
 from sheet import Sheet, dumps  # noqa: E402
 
@@ -716,7 +717,9 @@ def phenix_definition():
 def build():
     """id -> (enemy.json text, animation.json text, PNG bytes, PIL image)."""
     out = {}
-    for ident, definition, sheet in (("mini_rapace", rapace_definition(), raptor_sheet()), ("mini_phenix", phenix_definition(), phenix_sheet())):
+    items = [("mini_rapace", rapace_definition(), raptor_sheet()), ("mini_phenix", phenix_definition(), phenix_sheet())]
+    items += [(ident, d, s) for ident, (d, s) in pkg_demo.demo_packages().items()]  # 2.109: the mechanics' demos
+    for ident, definition, sheet in items:
         enemy = json.dumps(definition, ensure_ascii=False, indent=2) + "\n"
         animation = dumps(sheet.meta()) + "\n"
         png, img = sheet_png(sheet)
@@ -739,7 +742,7 @@ def package(enemy, animation, png):
 
 def review(built, path):
     """Both sheets on a dark ground, enlarged x4 (for the eyes only, never shipped)."""
-    imgs = [built[k][3] for k in ("mini_phenix", "mini_rapace")]
+    imgs = [built[k][3] for k in built]
     z = 4
     w = max(i.width for i in imgs) * z + 16
     h = sum(i.height for i in imgs) * z + 16 * (len(imgs) + 1)
