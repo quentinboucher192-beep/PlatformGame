@@ -16694,6 +16694,11 @@
     "{0} sur le TAS": "{0} on the TAS",
     "{0} · pas de TAS affiché aujourd'hui pour comparer": "{0} · no TAS shown today to compare with",
     "{0} · {1} vs TAS actuel {2}": "{0} · {1} vs current TAS {2}",
-    "utilisation": "use"
+    "utilisation": "use",
+    "Hors ligne : l'entraînement tourne sur cet ordinateur sans le verrou du serveur ; son temps et ses essais sont gardés ici et envoyés dès que le serveur répond.": "Offline: the training runs on this computer without the server's lease; its time and attempts are kept here and sent as soon as the server answers.",
+    "aussi entraîné par {0}": "also trained by {0}",
+    "{0} · {1} : connexion perdue, l'entraînement continue hors ligne.": "{0} · {1}: connection lost, the training goes on offline.",
+    "{0} · {1} : serveur injoignable, entraînement hors ligne sur cet ordinateur.": "{0} · {1}: server unreachable, training offline on this computer.",
+    "{0} · {1} : verrou perdu ({2}), l'entraînement continue sur cet ordinateur.": "{0} · {1}: lease lost ({2}), the training goes on on this computer."
   }
 }

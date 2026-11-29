@@ -61,6 +61,8 @@ public:
     ~ArenaStudier();
     /// The arena whose waves list `objectId`, as `run` (from the load, to its end or the exit) fights it.
     ArenaStudy study(const std::vector<InputFrame>& run, const std::string& objectId);
+    /// The level's clock at the end of `run` (from the load).
+    float clockAt(const std::vector<InputFrame>& run);
 
 private:
     const LevelData& level_;
@@ -99,6 +101,12 @@ struct TargetOutcome {
     float bestClock = 0.0f, clock = 0.0f;
     int passes = 0;             // the beam's passes over the section
     int64_t explored = 0;
+    /// The earliest arrival at the arena's section end that does what the advice asks but does not re-join the
+    /// best run (its world out of phase for the next sections): the run from the load through that section and its
+    /// lead there, for a branch that carries it to the finish (none: `leadThrough` 0).
+    std::vector<InputFrame> leadRun;
+    size_t leadThrough = 0;
+    float lead = 0.0f;
 };
 
 /// The beam search over the section of `best` where the targets' arena is fought, with the targets

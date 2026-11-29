@@ -887,7 +887,8 @@ void AdminTas::drawRow(const Row& row, const Rect& r, float actionsW) {
     }
     {
         std::string label = "Entraîner";
-        bool enabled = toolFound_ && online && !row.local.hash.empty() && st != Status::HeldByOther;
+        // 2.106: a training is pure computing on this computer: no Internet needed (its lease taken when there is).
+        bool enabled = toolFound_ && !row.local.hash.empty() && st != Status::HeldByOther;
         bool danger = false;
         if (st == Status::Training || st == Status::Acquiring) label = "Arrêter", danger = true, enabled = true;
         else if (st == Status::Stopping) label = "Arrêt…", enabled = false;
@@ -1009,6 +1010,8 @@ void AdminTas::drawRow(const Row& row, const Rect& r, float actionsW) {
     switch (st) {
         case Status::Training: {
             sc = th.accent;
+            // 2.106: without the server's lease, « hors ligne » (its time and attempts kept here, sent when it answers).
+            if (job && job->offline) line1 += " · hors ligne";
             line1 += " · " + durationText(job ? job->sessionMs() : 0);
             if (job && job->progress) {
                 const TasProgress& p = *job->progress;
@@ -1026,6 +1029,7 @@ void AdminTas::drawRow(const Row& row, const Rect& r, float actionsW) {
                     line2 += " · " + std::to_string(p.improvements) + " amélioration(s)";
                 }
             } else line2 = "démarrage de cosmic_tas…";
+            if (job && !job->alsoBy.empty()) line2 = "aussi entraîné par " + job->alsoBy;
             break;
         }
         case Status::Acquiring:
@@ -1068,7 +1072,13 @@ void AdminTas::drawRow(const Row& row, const Rect& r, float actionsW) {
     } else {
         text(line1, colBox(5, false), 15, sc, FontFace::Bold);
     }
-    if (!line2.empty()) text(line2, colBox(5, true), 12, th.textDim);
+    if (!line2.empty()) text(line2, colBox(5, true), 12, th.textDim, FontFace::Body, Align::Left, job && !job->alsoBy.empty());
+    if (st == Status::Training && job && job->offline) {
+        // Its explanation in one line (the pointer over its state).
+        const Rect box = colBox(5, false);
+        if (ui.acceptsInput() && ui.usingPointer() && box.contains(ui.input().mousePos()) && charts::showTip(ui, rowTip_, {box.center().x, box.y}, box))
+            rowTip_.title = "Hors ligne : l'entraînement tourne sur cet ordinateur sans le verrou du serveur ; son temps et ses essais sont gardés ici et envoyés dès que le serveur répond.";
+    }
 }
 
 }  // namespace cosmic

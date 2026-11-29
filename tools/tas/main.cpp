@@ -997,6 +997,9 @@ int main(int argc, char** argv) {
         };
         env.log = [&](const std::string& line) { say(line); };
         env.stopped = [&] { return training.stop.load(); };
+        env.onLead = [&](const std::vector<InputFrame>& prefix, size_t through, float lead, const std::string& how) {
+            if (opt.onLead) opt.onLead(prefix, through, lead, how);
+        };
         env.seed = baseSeed;
         env.beam = opt.beam;
         adviceArm->setTargetEnv(std::move(env));
@@ -1283,6 +1286,14 @@ int main(int argc, char** argv) {
         to.onRun = [&](const std::vector<InputFrame>& run, float clock) { verifier.submit(run, clockMs(clock), "advice"); };
         const tas::TargetOutcome r = tas::targetSearch(content, *level, category, best, to);
         verifier.stop();
+        // --target-out <file>: its earlier arrival that does not re-join (a branch can carry it: --branch <file> --branch-through <n>).
+        if (const std::string tout = value("--target-out", ""); !tout.empty() && r.leadThrough > 0) {
+            writeInputs(tout, r.leadRun);
+            char line[260];
+            std::snprintf(line, sizeof line, "Arrivée en avance de %.3f s à la fin de la section %zu écrite dans %s : --branch %s --branch-through %zu", static_cast<double>(r.lead),
+                          r.leadThrough, tout.c_str(), tout.c_str(), r.leadThrough);
+            say(line);
+        }
         if (writeFailed) return finish(TasPhase::Failed, "Écriture impossible dans " + Paths::toUtf8(file.parent_path()), 1);
         if (!r.why.empty()) return finish(TasPhase::Failed, "Priorité : rien à chercher (" + r.why + ")", 1);
         auto orderOf = [](const tas::ArenaStudy& a) {

@@ -599,7 +599,7 @@ TEST_CASE("tas training: the statuses of ADMINISTRATION > TAS, a changed level �
     r.local.levelId = "sylvanox_01";
     r.local.category = RunCategory::AnyPercent;
     r.local.hash = hash;
-    OnlineService offline;  // never started: the trainings wait in the queue
+    OnlineService offline;  // never started: no server (2.106: the trainings start all the same, without a lease)
     TasTraining training(offline);
     CHECK(statusOf(r, training) == Status::Free);
     // The level changed: only runs of its old version → to compute again, as never trained.
@@ -622,14 +622,27 @@ TEST_CASE("tas training: the statuses of ADMINISTRATION > TAS, a changed level �
     CHECK(statusOf(r, training) == Status::HeldByOther);
     r.server.mine = true;
     CHECK(statusOf(r, training) == Status::HeldByMe);
-    // Queued here.
+    // 2.106: without the server, « Entraîner » starts it here at once (« hors ligne »: no lease); another pair waits
+    // its turn in the queue.
     r.server.holder.clear();
-    training.train({r.local.levelId, r.local.category});
-    CHECK(training.queued({r.local.levelId, r.local.category}) && statusOf(r, training) == Status::Queued);
-    training.enqueue({{r.local.levelId, r.local.category}, {"sylvanox_02", RunCategory::NoDeath}});
-    CHECK(training.queue().size() == 2);
-    training.stop({r.local.levelId, r.local.category});
-    CHECK(training.queue().size() == 1 && statusOf(r, training) == Status::Free);
+    if (!TasTraining::toolPath().empty()) {
+        training.hashFor = [&](const std::string&) { return hash; };
+        const TasPair a{r.local.levelId, r.local.category}, b{"sylvanox_02", RunCategory::NoDeath};
+        training.train(a);
+        const TasTraining::Job* j = training.jobFor(a);
+        CHECK(j && j->state == TasTraining::JobState::Running && j->offline && j->leaseId.empty() && statusOf(r, training) == Status::Training);
+        Row r2 = r;
+        r2.local.levelId = b.levelId, r2.local.category = b.category;
+        training.enqueue({a, b});
+        CHECK(training.queue().size() == 1 && training.queued(b) && statusOf(r2, training) == Status::Queued);
+        training.stop(b);
+        CHECK(training.queue().empty() && statusOf(r2, training) == Status::Free);
+        training.stopAll();
+        for (int i = 0; i < 400 && training.running() > 0; ++i) {
+            training.update(0.05f);
+            SDL_Delay(25);
+        }
+    }
 
     // The server's list read for this game's version: its run, the old one apart, its training.
     Json pair = {{"level_id", "sylvanox_01"},

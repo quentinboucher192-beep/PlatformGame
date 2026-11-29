@@ -227,13 +227,6 @@ void dashedRect(Renderer& R, const Rect& r, Color c, float th, float dash) {
 /// What an anchor point found, for a label or a list: « rejoint la course 1,942 s plus tôt ».
 Color anchorColor(const TasAnchor& a) { return a.gainMs > 0 || a.lead >= 36 ? kGreen : a.lead > 0 ? kPale : kGrey; }
 
-std::string adviceStatusText(const TasAdviceState* st, bool sent) {
-    if (!st) return sent ? "envoyé" : "";
-    if (st->status == "queued") return st->kind == "splice" ? "au tour suivant" : "en attente";
-    if (st->status == "testing") return st->kind == "splice" ? "assemblage en cours" : "en test · 1 cœur";
-    return "testé";
-}
-
 }  // namespace
 
 // ------------------------------------------------------------------ the tabs and their data

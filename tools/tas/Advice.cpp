@@ -702,6 +702,9 @@ void AdviceArm::tick() {
             if (env.submit) env.submit(run, clock);
         };
         j->outcome = targetSearch(*env.content, *env.level, env.category, best, o);
+        // An earlier arena that does not re-join the best run: carried to the finish by a branch (« poursuivre jusqu'au bout »).
+        if (!j->outcome.faster && j->outcome.leadThrough > 0 && env.onLead)
+            env.onLead(j->outcome.leadRun, j->outcome.leadThrough, j->outcome.lead, "conseil " + std::to_string(spec.id));
         j->done = true;
     });
     std::lock_guard<std::mutex> l(m_);

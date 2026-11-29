@@ -4770,12 +4770,6 @@
    ]
   },
   {
-   "fr": "assemblage en cours",
-   "where": [
-    "ui/screens/AdminTasMap.cpp"
-   ]
-  },
-  {
    "fr": "Assets",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -6112,12 +6106,6 @@
    "fr": "Au sommet du vent !",
    "where": [
     "data/levels/glacior_01.json"
-   ]
-  },
-  {
-   "fr": "au tour suivant",
-   "where": [
-    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -7925,6 +7913,12 @@
    "fr": "Aussi dans {0} autres niveaux aux mêmes touches.",
    "where": [
     "ui/screens/LevelPowerKeysScene.cpp"
+   ]
+  },
+  {
+   "fr": "aussi entraîné par {0}",
+   "where": [
+    "ui/screens/AdminTas.cpp"
    ]
   },
   {
@@ -17968,12 +17962,6 @@
    ]
   },
   {
-   "fr": "connexion perdue : le verrou a expiré",
-   "where": [
-    "game/tas/TasTraining.cpp"
-   ]
-  },
-  {
    "fr": "Connexion refusée depuis un autre ordinateur",
    "where": [
     "ui/screens/OnlineComputer.cpp"
@@ -26851,7 +26839,6 @@
     "game/gameplay/entities/HazardEntities.cpp",
     "game/gameplay/entities/ZoneEntities.cpp",
     "game/online/AdminView.cpp",
-    "ui/screens/AdminTasMap.cpp",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/RaidEventScene.cpp",
     "ui/screens/RaidResultsScene.cpp",
@@ -27574,7 +27561,6 @@
   {
    "fr": "en test · 1 cœur",
    "where": [
-    "ui/screens/AdminTasMap.cpp",
     "ui/screens/AdminTasMemory.cpp"
    ]
   },
@@ -35265,8 +35251,10 @@
   {
    "fr": "hors ligne",
    "where": [
+    "game/tas/TasTraining.cpp",
     "ui/online/OnlineWidgets.cpp",
     "ui/screens/AdminScene.cpp",
+    "ui/screens/AdminTas.cpp",
     "ui/screens/MainMenuScene.cpp"
    ]
   },
@@ -35304,6 +35292,12 @@
    "fr": "Hors ligne : envoi automatique au retour de la connexion.",
    "where": [
     "ui/screens/ResultsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Hors ligne : l'entraînement tourne sur cet ordinateur sans le verrou du serveur ; son temps et ses essais sont gardés ici et envoyés dès que le serveur répond.",
+   "where": [
+    "ui/screens/AdminTas.cpp"
    ]
   },
   {
@@ -72225,7 +72219,8 @@
   {
    "fr": "serveur injoignable",
    "where": [
-    "game/coop/CoopTransport.cpp"
+    "game/coop/CoopTransport.cpp",
+    "game/tas/TasTraining.cpp"
    ]
   },
   {
@@ -78677,7 +78672,6 @@
   {
    "fr": "testé",
    "where": [
-    "ui/screens/AdminTasMap.cpp",
     "ui/screens/AdminTasMemory.cpp"
    ]
   },
@@ -84908,12 +84902,6 @@
    "fr": "Verrou du calque",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp"
-   ]
-  },
-  {
-   "fr": "verrou perdu : {0}",
-   "where": [
-    "game/tas/TasTraining.cpp"
    ]
   },
   {
@@ -93763,7 +93751,25 @@
    ]
   },
   {
+   "fr": "{0} · {1} : connexion perdue, l'entraînement continue hors ligne.",
+   "where": [
+    "game/tas/TasTraining.cpp"
+   ]
+  },
+  {
    "fr": "{0} · {1} : en entraînement par {2}, passé.",
+   "where": [
+    "game/tas/TasTraining.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · {1} : serveur injoignable, entraînement hors ligne sur cet ordinateur.",
+   "where": [
+    "game/tas/TasTraining.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · {1} : verrou perdu ({2}), l'entraînement continue sur cet ordinateur.",
    "where": [
     "game/tas/TasTraining.cpp"
    ]

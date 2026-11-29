@@ -126,6 +126,15 @@ ArenaStudy ArenaStudier::study(const std::vector<InputFrame>& run, const std::st
     return out;
 }
 
+float ArenaStudier::clockAt(const std::vector<InputFrame>& run) {
+    Sim& sim = *sim_;
+    sim.arena().restore(sim.origin());
+    for (const InputFrame& f : run) sim.arena().step(f);
+    const float c = sim.world().timer().elapsed();
+    sim.arena().restore(sim.origin());
+    return c;
+}
+
 bool obeys(const ArenaStudy& a, const ArenaStudy& before, const TargetPriority& t) {
     const ArenaStudy::Kill* k = a.kill(t.objectId);
     if (!k) return false;
@@ -153,10 +162,11 @@ TargetOutcome targetSearch(const ContentDatabase& content, const LevelData& leve
         if (opt.log) opt.log(s);
     };
     ArenaStudier studier(content, level, category);
+    RunStudy g;
     {
         Course course(level, content, category);
         Sim sim(content, level, course, category);
-        const RunStudy g = sim.study(best);
+        g = sim.study(best);
         if (!g.finishes()) {
             out.why = "no_run";
             return out;
@@ -214,6 +224,12 @@ TargetOutcome targetSearch(const ContentDatabase& content, const LevelData& leve
         if (!all) return;
         ++out.obeying;
         // (measured first: a finish re-joined to the exit is a fact, an estimate is not)
+        // (an arrival that does what it asks, earlier than the best run at the section's end, not re-joined: a lead)
+        if (!measured && static_cast<size_t>(out.before.section) < g.ends.size()) {
+            const float split = g.clockAt[std::min(g.ends[static_cast<size_t>(out.before.section)], g.clockAt.size() - 1)];
+            const float lead = split - studier.clockAt(run);
+            if (lead > out.lead + 1.0e-4f && lead >= 0.05f) out.lead = lead, out.leadRun = run, out.leadThrough = static_cast<size_t>(out.before.section) + 1;
+        }
         const bool better = !out.obeyed || (measured && !out.obeyedMeasured) || (measured == out.obeyedMeasured && finish < out.obeyedFinish);
         if (better) {
             out.obeyed = true;

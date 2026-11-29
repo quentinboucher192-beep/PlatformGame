@@ -153,6 +153,9 @@ public:
         std::function<void(const std::vector<InputFrame>& run, float clock)> submit;
         std::function<void(const std::string&)> log;
         std::function<bool()> stopped;
+        /// An arrival of the advice earlier at the arena's section end that does not re-join the best run: the
+        /// director's branch carries it to the finish (Slice::onLead).
+        std::function<void(const std::vector<InputFrame>& prefix, size_t through, float lead, const std::string& how)> onLead;
         uint64_t seed = 1;
         int beam = 24;
     };

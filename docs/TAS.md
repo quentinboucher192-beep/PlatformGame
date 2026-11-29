@@ -103,6 +103,7 @@ cmake --build build --target cosmic_tas
 | `--branch <replay> [--branch-through <n>]` | une branche : les `n` premières sections du replay gardées, la suite entraînée avec sa propre meilleure course ; voir [La branche](#la-branche) |
 | `--no-phase-leads` | sans les pistes de phase (pour comparer) |
 | `--target <objet>:<but>[,…]` | (2.106) le faisceau sur la section où l'arène de cet ennemi est combattue, l'ennemi pesé comme un conseil le dit (`first`, `faster`, `spare`, `avoid`), `--budget` minutes ; voir [Priorités dans une arène](#priorités-dans-une-arène-2106) |
+| `--target-out <fichier>` | (2.106) avec `--target` : son arrivée en avance qui ne rejoint pas la meilleure course, écrite pour une branche |
 | `--rotate-windows` | (2.106) les fenêtres tournent sur tout le niveau comme avant 2.106, au lieu du front (pour comparer) ; voir [Le front](#le-front-2106) |
 
 La course trouvée est **vérifiée** avant d'être écrite ; un fichier qui garde une course plus
@@ -1084,6 +1085,11 @@ honnête (« … une course 0,xxx s plus rapide … » ou « … le plus rapide 
 pas plus vite que … : aucun gain. »). `cosmic_tas --target o218:faster,o219:first` fait la même chose
 en ligne de commande.
 
+Quand le chemin le plus rapide qui fait ce que le conseil demande arrive en avance au bout de la section
+sans rejoindre la meilleure course (son monde n'est plus en phase pour la suite), son avance est donnée au
+directeur : la branche la porte jusqu'à l'arrivée (« Concentrer les essayeurs », ci-dessous).
+`--target-out <fichier>` l'écrit pour `--branch <fichier> --branch-through <n>`.
+
 **Mesure** (`sylvanox_01` ANY%, depuis la course livrée 1:12.908) : voir [Résultats](#résultats).
 
 ## Où en est un conseil (2.106)
@@ -1211,6 +1217,21 @@ finissent pas le niveau dans ce budget et s'arrêtent proprement avec la raison 
 terminée dans le budget ») sans rien écrire. En entraînement (`--until-stopped`), un tour qui n'a
 pas encore de course ne recommence pas de zéro : le suivant repart des sections atteintes (gardées
 telles quelles) avec un tour deux fois plus long (60 min au plus), jusqu'à une première course.
+
+### Sans Internet (2.106)
+
+Un entraînement est un calcul de cet ordinateur : il **démarre sans Internet**, sans compte, ou quand le
+serveur ne répond pas (« Entraîner » ne demande plus d'être connecté). Il tourne alors **sans verrou** :
+sa ligne dit « En entraînement ici · hors ligne » (la bulle de son état l'explique en une ligne), son
+temps et ses essais sont comptés ici, ses nouveaux meilleurs temps et ses fenêtres d'essais gardés pour
+le serveur. Toutes les minutes, il redemande le verrou ; dès que le serveur répond et le donne, ce qui a
+été fait hors ligne part avec **le premier battement** (les points de la courbe, les fenêtres, les essais
+de la séance : le serveur les compte une fois, comme ceux de tout battement — il ne crédite que le temps
+qu'il mesure lui-même). Si un autre administrateur tient le verrou pendant ce temps, l'entraînement
+continue ici et sa ligne dit « aussi entraîné par X » ; publier reste en ligne (le serveur revérifie).
+Un verrou **refusé** quand le serveur répond (`TAS_LOCKED` au départ) reste un refus : l'entraînement ne
+démarre pas. Un verrou perdu en cours de route (le serveur muet trop longtemps, ou pris) n'arrête plus
+l'entraînement : il continue hors ligne et redemande le verrou. Tests : `tests/test_tas_offline.cpp`.
 
 ## Courbe d'entraînement
 
@@ -1481,7 +1502,38 @@ gardée pour les tests qui dépendent de sa forme, `tests/data/tas_old/sylvanox_
 lecture normale des replays du jeu (`verifyTasReplay`) et jamais à travers un mur. La première course
 de la machine (1:26.692, 2.92, 20 min sur 2 fils) est dans l'historique du dépôt.
 
-%RESULTS%
+**Le front contre la rotation des fenêtres (2.106).** `sylvanox_01` ANY%, depuis la course livrée 1:12.908,
+les deux entraînements en même temps sur la même machine (4 cœurs), 2 fils chacun, tours de 5 min, graine 1,
+mémoire vide, 45 min chacun (`--rotate-windows` contre le front) :
+
+| Stratégie | Meilleure course après 45 min | Premier gain vérifié | Tours (sections) |
+|---|---|---|---|
+| Rotation des fenêtres | 1:12.700 (−0,208 s) | tour 5 (sections 6 à 7), entre 20 et 25 min | 1-2, 3-4, 5-6, branche, 6-7, branche, 1-2, branche, 3-4 |
+| Front | **1:12.583 (−0,325 s)** | tour 7 (section 7), entre 30 et 35 min | 1, 2, 3, 4, 5, 6, 7, branche, 7 (resté : il y gagnait) |
+
+Les deux ont trouvé leurs gains dans la fin du niveau (sections 6 et 7 : le boss) ; le front y est arrivé
+plus tard (une section par tour sans gain sur 1 à 6) mais y est resté tant qu'il gagnait, et finit 0,117 s
+devant. Une seule mesure, une seule graine : l'écart est réel pour cette mesure, pas une loi ; la rotation
+reste disponible (`--rotate-windows`). Le front est la stratégie par défaut.
+
+**Priorités dans une arène (2.106).** La même course, la première arène (o222, section 4 : de 35,883 s à
+44,350 s ; victoires : glowmites o216 36,408 s et o217 37,142 s, traqueur o218 37,975 s, golem o221
+42,733 s, sentinelles o220 43,450 s et o219 44,342 s — le volant de gauche tué en dernier, comme le joueur
+l'a vu). `cosmic_tas --target`, 10 min sur 2 fils par conseil :
+
+| Conseil | Chemins qui le font | Le plus rapide d'entre eux : arène vidée | sa fin | Course entière plus rapide |
+|---|---|---|---|---|
+| « tue le chien plus vite » (o218:faster) | 17 sur 32 | **42,750 s** (−1,600 s ; o218 à 37,500 s) | estimée 70,683 s (ne rejoint pas) | non |
+| « tue le volant de gauche en premier » (o219:first) | 0 sur 32 | — | — | non |
+| les deux ensemble | 7 sur 61 | 43,392 s (−0,958 s ; o219 premier de sa vague à 42,050 s) | estimée 71,400 s | non |
+
+Résultat honnête : la priorité change vraiment le combat (le chien tombe 0,475 s plus tôt, l'arène est
+vidée jusqu'à 1,6 s plus tôt), mais ces arrivées en avance ne rejoignent pas la suite de la meilleure
+course (son monde n'est plus en phase) : aucune course entière plus rapide en 10 minutes. Seul, « le
+volant de gauche en premier » n'a donné aucun chemin où il tombe le premier de sa vague. Depuis, une telle
+avance est donnée au directeur pour une branche qui la porte jusqu'à l'arrivée (ci-dessus) :
+
+%BRANCH%
 
 ---
 
