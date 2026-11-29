@@ -469,6 +469,10 @@ Certaines règles ne vont pas ensemble, et sont refusées : `pierceWalls` avec `
 (un tir qui traverse le décor ne le touche jamais) ; `boomerang` avec `fuse`, `mine` ou `sticky` (un boomerang ne se
 pose jamais).
 
+Quatre entités de démonstration les utilisent, en paquets `.cenemy` à importer : « Grenadier », « Lanceur de lames »,
+« Semeur de mines » et « Tourelle à fragmentation » (`tools/assetgen/characters/demo_shooters.py`, qui dessine aussi
+leurs planches ; une copie dans `tests/data/enemy_shots`).
+
 ## 4. Boss (`boss`)
 
 Présent : l'entité est un boss (barre de vie, phases). Ses phases sont triées par `hpThreshold`
