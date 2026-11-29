@@ -1530,6 +1530,12 @@
    ]
   },
   {
+   "fr": "a supprimé l'entité « {0} » ({1})",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "a tenté de changer son propre rôle : refusé",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -3336,6 +3342,12 @@
    ]
   },
   {
+   "fr": "Animation (animation.json)",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Animation (victory, idle…)",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -3539,6 +3551,7 @@
     "ui/screens/AdminCampaign.cpp",
     "ui/screens/AdminClans.cpp",
     "ui/screens/AdminEnemies.cpp",
+    "ui/screens/AdminEnemiesDelete.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/AdminGifts.cpp",
     "ui/screens/AdminScene.cpp",
@@ -6799,6 +6812,12 @@
    ]
   },
   {
+   "fr": "aucun niveau en ligne ne la plaçait",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "Aucun niveau en ligne publié ne correspond.",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -6839,6 +6858,12 @@
    "fr": "Aucun niveau ne correspond.",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun niveau ne l'utilise.",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -9085,6 +9110,7 @@
   {
    "fr": "base64 invalide",
    "where": [
+    "server/src/enemyDeletion.ts",
     "server/src/enemyRevisions.ts",
     "server/src/tas.ts"
    ]
@@ -10934,6 +10960,12 @@
    ]
   },
   {
+   "fr": "c'est un paquet .cenemy : glissez-le seul, ou « Paquet .cenemy… »",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "c'est votre propre clan",
    "where": [
     "server/src/raids.ts"
@@ -10943,6 +10975,12 @@
    "fr": "C'est votre propre clan.",
    "where": [
     "ui/screens/RaidEventScene.cpp"
+   ]
+  },
+  {
+   "fr": "c'est {0}, pas {1}",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -11474,6 +11512,7 @@
    "fr": "Campagne",
    "where": [
     "ui/screens/AdminCalendar.cpp",
+    "ui/screens/AdminEnemiesDelete.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/CoopLobbyScene.cpp",
     "ui/screens/MainMenuScene.cpp"
@@ -12239,6 +12278,12 @@
    ]
   },
   {
+   "fr": "ce jeu ne le joue pas comme sa version publiée (règles d'une autre version du jeu ?)",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
    "fr": "Ce joueur a choisi de masquer son profil public : seuls son pseudonyme, son avatar et ses niveaux publiés sont visibles.",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
@@ -12565,6 +12610,12 @@
    "fr": "Ce niveau nécessite Cosmic Platformer {0} (version installée : {1})",
    "where": [
     "packaging/PackageImporter.cpp"
+   ]
+  },
+  {
+   "fr": "Ce niveau place une entité supprimée par un administrateur ({0}) : rouvrez-le dans l'éditeur, qui la retire.",
+   "where": [
+    "server/src/community.ts"
    ]
   },
   {
@@ -13276,6 +13327,12 @@
    ]
   },
   {
+   "fr": "Cet identifiant est celui d'une entité supprimée : il n'est jamais repris (ses anciennes versions de niveaux le gardent).",
+   "where": [
+    "server/src/enemyRevisions.ts"
+   ]
+  },
+  {
    "fr": "Cet identifiant est déjà pris par une entité créée en ligne : renommez-la, ou remplacez celle-ci.",
    "where": [
     "server/src/enemyRevisions.ts"
@@ -13463,6 +13520,18 @@
    "fr": "Cette création est archivée : restaurez-la avant de lui donner une image.",
    "where": [
     "server/src/creationAssets.ts"
+   ]
+  },
+  {
+   "fr": "Cette entité a été supprimée : elle ne se publie plus.",
+   "where": [
+    "server/src/enemyRevisions.ts"
+   ]
+  },
+  {
+   "fr": "Cette entité est déjà supprimée.",
+   "where": [
+    "server/src/enemyDeletion.ts"
    ]
   },
   {
@@ -14822,6 +14891,7 @@
   {
    "fr": "Choisir…",
    "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/GhostSetupScene.cpp"
    ]
   },
@@ -16974,6 +17044,7 @@
    "fr": "Communauté",
    "where": [
     "data/achievements/achievements.json",
+    "ui/screens/AdminEnemiesDelete.cpp",
     "ui/screens/ChallengeUi.cpp",
     "ui/screens/CoopLobbyScene.cpp"
    ]
@@ -17112,6 +17183,12 @@
    "fr": "Compléter avec Nova",
    "where": [
     "ui/studio/StudioFrise.cpp"
+   ]
+  },
+  {
+   "fr": "Compris",
+   "where": [
+    "editors/level_editor/LevelEditorDeleted.cpp"
    ]
   },
   {
@@ -17828,7 +17905,8 @@
    "fr": "connexion impossible",
    "where": [
     "game/online/HttpTransport.cpp",
-    "game/online/HttpTransportWinHttp.cpp"
+    "game/online/HttpTransportWinHttp.cpp",
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -18535,19 +18613,14 @@
   {
    "fr": "Copier",
    "where": [
-    "ui/screens/AdminEnemies.cpp"
+    "ui/screens/AdminEnemies.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
    "fr": "Copier la clé",
    "where": [
     "ui/screens/ProjectsScene.cpp"
-   ]
-  },
-  {
-   "fr": "Copier le chemin",
-   "where": [
-    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -20286,6 +20359,12 @@
    ]
   },
   {
+   "fr": "création du dossier impossible",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "Création du salon impossible.",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -21031,6 +21110,12 @@
    "fr": "d'après sa définition, pour un joueur : il grandit avec le groupe",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
+   ]
+  },
+  {
+   "fr": "D'autres entités l'utilisent : {0}. Modifiez-les d'abord.",
+   "where": [
+    "server/src/enemyDeletion.ts"
    ]
   },
   {
@@ -23603,7 +23688,8 @@
   {
    "fr": "Dossier",
    "where": [
-    "ui/screens/AdminAssets.cpp"
+    "ui/screens/AdminAssets.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -23613,9 +23699,21 @@
    ]
   },
   {
+   "fr": "Dossier de l'entité ouvert.",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Dossier des sauvegardes :",
    "where": [
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "dossier illisible",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -25195,6 +25293,12 @@
    "fr": "Définition",
    "where": [
     "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "Définition (enemy.json)",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -28288,7 +28392,14 @@
   {
    "fr": "Entité inconnue.",
    "where": [
+    "server/src/enemyDeletion.ts",
     "server/src/enemyRevisions.ts"
+   ]
+  },
+  {
+   "fr": "Entité native : livrée avec le jeu, la campagne (générée par tools/levelgen) l'utilise. Elle ne se supprime pas.",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -30775,10 +30886,22 @@
    ]
   },
   {
+   "fr": "fichier trop grand (au plus 4096 Kio)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "fichier trop grand (au plus 64 Kio)",
    "where": [
     "game/enemies/EnemyPackage.cpp",
     "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "fichier trop grand (au plus {0} Kio)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -30826,7 +30949,8 @@
   {
    "fr": "fichier vide",
    "where": [
-    "game/cosmetics/CreationImages.cpp"
+    "game/cosmetics/CreationImages.cpp",
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -30854,15 +30978,33 @@
    ]
   },
   {
+   "fr": "Fichiers ignorés : fermez d'abord la suppression.",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "Fichiers ignorés : fermez d'abord « Nouvelle entité ».",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "Fichiers ignorés : une publication est en cours.",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
    "fr": "Fichiers manquants : {0}",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
    ]
   },
   {
-   "fr": "Fichiers refusés : {0}",
+   "fr": "fichiers manquants : {0}",
    "where": [
-    "ui/screens/AdminEnemiesDialogs.cpp"
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -33358,6 +33500,12 @@
    ]
   },
   {
+   "fr": "Glissez ici un .cenemy, ou enemy.json + animation.json + sprite.png",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Glissez-vous entre deux bras de la spirale, en tournant avec elle.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -35084,6 +35232,12 @@
    "fr": "Hors ligne : la note se donne une fois reconnecté.",
    "where": [
     "ui/online/RatingWidgets.cpp"
+   ]
+  },
+  {
+   "fr": "Hors ligne : la suppression passe par le serveur.",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -36898,7 +37052,8 @@
   {
    "fr": "installation impossible : {0}",
    "where": [
-    "packaging/PackageImporter.cpp"
+    "packaging/PackageImporter.cpp",
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -38403,6 +38558,18 @@
    ]
   },
   {
+   "fr": "JSON illisible",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "JSON illisible, ligne {0}",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "JSON invalide",
    "where": [
     "game/enemies/EnemyPackage.cpp",
@@ -38419,6 +38586,12 @@
   },
   {
    "fr": "JSON invalide ({0})",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "JSON ni de définition (format cosmic.enemy) ni d'animation (clips)",
    "where": [
     "game/enemies/EnemyPackage.cpp"
    ]
@@ -38709,6 +38882,18 @@
    "fr": "l'ancre",
    "where": [
     "game/raid/bots/TacticHeart.cpp"
+   ]
+  },
+  {
+   "fr": "l'animation",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "l'animation (clips)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -39866,6 +40051,18 @@
    ]
   },
   {
+   "fr": "la définition",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "la définition (format cosmic.enemy)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "La définition de l'entité n'est pas valide.",
    "where": [
     "server/src/enemyRevisions.ts"
@@ -40625,6 +40822,12 @@
    ]
   },
   {
+   "fr": "la planche",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "La planche doit mesurer {0} × {1} pixels (ses images côte à côte).",
    "where": [
     "game/cosmetics/CreationImages.cpp",
@@ -40633,6 +40836,12 @@
   },
   {
    "fr": "la planche ferait {0} × {1} pixels (au plus {2} × {3})",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "la planche PNG",
    "where": [
     "game/enemies/EnemyPackage.cpp"
    ]
@@ -40850,6 +41059,12 @@
    ]
   },
   {
+   "fr": "La révision en ligne de « {0} » a changé entre-temps : rouvrez la fenêtre.",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
    "fr": "La révision {0} de cette entité n'est pas téléchargée : revenez à l'administration et actualisez, ou mettez le jeu à jour.",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -40967,6 +41182,12 @@
    "fr": "la startpos",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
+   ]
+  },
+  {
+   "fr": "La supprimer la retire des listes et des palettes, et les nouveaux jeux ne la téléchargent plus. Ses fichiers sont gardés : les anciennes versions des niveaux, leurs replays et leurs records restent vérifiables. Chaque niveau en ligne qui la place reçoit une nouvelle version sans ses objets (nouveaux classements) ; vos niveaux de l'éditeur la perdent à leur prochaine ouverture.",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -42435,7 +42656,8 @@
   {
    "fr": "Le dossier ne s'ouvre pas sur cet ordinateur.",
    "where": [
-    "ui/screens/AdminAssets.cpp"
+    "ui/screens/AdminAssets.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -43495,7 +43717,13 @@
    ]
   },
   {
-   "fr": "Le paquet .cenemy (enemy.json, animation.json, sprite.png) est écrit dans le dossier des exports :",
+   "fr": "Le paquet .cenemy est écrit dans le dossier des exports, mais pas le dossier de ses trois fichiers ({0}) :",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Le paquet .cenemy, et un dossier de ses trois fichiers (enemy.json, animation.json, sprite.png) qui s'importe tel quel, sont écrits dans le dossier des exports :",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
    ]
@@ -44809,6 +45037,12 @@
    ]
   },
   {
+   "fr": "lecture du paquet impossible",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
    "fr": "Lecture du replay impossible.",
    "where": [
     "game/ghost/ReplayLibrary.cpp"
@@ -45887,6 +46121,12 @@
    "fr": "Les niveaux officiels et importés sont protégés : l'éditeur en crée une copie modifiable.",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Les niveaux qui l'utilisent ont changé entre-temps : rouvrez la fenêtre.",
+   "where": [
+    "server/src/enemyDeletion.ts"
    ]
   },
   {
@@ -47367,6 +47607,12 @@
    "fr": "Liste triée par date, filtre par niveau, Regarder / Comparer / Supprimer ; un replay fait sur une autre version du niveau le signale au lieu d'être mal rejoué.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "listes de 0 à {0} niveaux attendues",
+   "where": [
+    "server/src/enemyDeletion.ts"
    ]
   },
   {
@@ -49405,6 +49651,12 @@
    "fr": "metadata.enemyRevisions.{0} : entité inconnue",
    "where": [
     "server/src/enemyRevisions.ts"
+   ]
+  },
+  {
+   "fr": "metadata.enemyRevisions.{0} : l'entité supprimée ne peut plus y être",
+   "where": [
+    "server/src/enemyDeletion.ts"
    ]
   },
   {
@@ -51478,6 +51730,12 @@
    ]
   },
   {
+   "fr": "ni une image PNG, ni un fichier JSON, ni un paquet .cenemy",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "Nicaragua",
    "where": [
     "data/online/countries.json",
@@ -51832,6 +52090,12 @@
    "fr": "Niveau installé : il reste jouable hors ligne.",
    "where": [
     "ui/screens/ChallengesScene.cpp"
+   ]
+  },
+  {
+   "fr": "niveau installé illisible",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -52794,6 +53058,7 @@
    "fr": "note de difficulté invalide",
    "where": [
     "server/src/campaignRevisions.ts",
+    "server/src/enemyDeletion.ts",
     "server/src/enemyRevisions.ts"
    ]
   },
@@ -53919,6 +54184,27 @@
    ]
   },
   {
+   "fr": "objects",
+   "where": [
+    "game/online/LevelFingerprint.cpp",
+    "packaging/PackageExporter.cpp",
+    "ui/screens/AdminEnemiesDelete.cpp",
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "objects : {0} objets attendus (l'ancien fichier sans ceux de l'entité), {1} reçus",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
+   "fr": "objects[{0}] : différent de l'ancien fichier",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
    "fr": "objects[{0}] : objet attendu",
    "where": [
     "server/src/campaignRevisions.ts"
@@ -53966,6 +54252,7 @@
     "game/enemies/EnemyPackage.cpp",
     "server/src/admin.ts",
     "server/src/devices.ts",
+    "server/src/enemyDeletion.ts",
     "server/src/enemyFormat.ts",
     "server/src/enemyRevisions.ts",
     "server/src/live.ts",
@@ -53990,6 +54277,7 @@
    "where": [
     "server/src/campaignRevisions.ts",
     "server/src/devices.ts",
+    "server/src/enemyDeletion.ts",
     "server/src/enemyRevisions.ts",
     "server/src/tas.ts"
    ]
@@ -55119,6 +55407,12 @@
    ]
   },
   {
+   "fr": "ou le dossier qui les contient ; chaque fichier va dans sa case",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Oublier",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
@@ -55384,6 +55678,7 @@
    "fr": "Ouvrir le dossier",
    "where": [
     "ui/screens/AdminAssets.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/NotificationsScene.cpp"
    ]
   },
@@ -55524,6 +55819,7 @@
   {
    "fr": "package",
    "where": [
+    "ui/screens/AdminEnemiesDelete.cpp",
     "ui/screens/CommunityPublishScene.cpp"
    ]
   },
@@ -55550,6 +55846,18 @@
    "where": [
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Package refusé : level.json : objet JSON attendu.",
+   "where": [
+    "server/src/community.ts"
+   ]
+  },
+  {
+   "fr": "Package refusé : level.json manquant.",
+   "where": [
+    "server/src/community.ts"
    ]
   },
   {
@@ -55738,15 +56046,39 @@
    ]
   },
   {
+   "fr": "Paquet",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Paquet .cenemy…",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
+   "fr": "paquet impossible : {0}",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
+   "fr": "paquet refusé : invalide",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
    "fr": "Paquet refusé : {0}",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "paquet refusé : {0}",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -59012,6 +59344,12 @@
    ]
   },
   {
+   "fr": "Planche (sprite.png)",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "planche de l'animation invalide",
    "where": [
     "game/online/EnemyRevisions.cpp"
@@ -59027,6 +59365,26 @@
    "fr": "planche introuvable : {0}",
    "where": [
     "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "planet",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp",
+    "game/achievements/Achievements.cpp",
+    "game/content/ContentDatabase.cpp",
+    "game/levels/LevelData.cpp",
+    "packaging/PackageExporter.cpp",
+    "ui/screens/CollectionScene.cpp",
+    "ui/screens/CommunityPublishScene.cpp",
+    "ui/screens/OnlineLevelsScene.cpp",
+    "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "planet : modifié (seuls les objets de l'entité peuvent être retirés)",
+   "where": [
+    "server/src/enemyDeletion.ts"
    ]
   },
   {
@@ -62203,6 +62561,18 @@
    ]
   },
   {
+   "fr": "Préparation de « {0} »…",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
+   "fr": "Préparation des niveaux de la communauté…",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
    "fr": "Préparation des niveaux qui utilisent cette entité : empreintes, manifestes, notes de difficulté…",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
@@ -62364,6 +62734,12 @@
    "fr": "Prêt",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "prêt",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -64749,6 +65125,12 @@
    "fr": "Recherche des niveaux EXTRÊME…",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Recherche des niveaux qui l'utilisent…",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -67176,6 +67558,7 @@
     "editors/level_editor/LevelEditorLayout.cpp",
     "ui/online/RaidTestGuests.cpp",
     "ui/screens/AdminAssets.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/AdminGifts.cpp",
     "ui/screens/AdminTas.cpp",
     "ui/screens/OnlineSettingsScene.cpp",
@@ -72465,6 +72848,12 @@
    ]
   },
   {
+   "fr": "Seule une entité créée en ligne se supprime.",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
    "fr": "Seulement ce que vous avez déjà exploré",
    "where": [
     "ui/screens/PauseScene.cpp"
@@ -75164,6 +75553,12 @@
    ]
   },
   {
+   "fr": "Suppression en ligne…",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
    "fr": "Suppression impossible",
    "where": [
     "ui/screens/ContentManagerScene.cpp"
@@ -75196,6 +75591,12 @@
     "ui/screens/SocialScene.cpp",
     "ui/screens/TrainingMarksPanel.cpp",
     "ui/studio/StudioFrise.cpp"
+   ]
+  },
+  {
+   "fr": "Supprimer définitivement",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -75274,6 +75675,18 @@
    "fr": "Supprimer {0} objet(s)",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Supprimer « {0} » ?",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
+   "fr": "Supprimer…",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -76416,6 +76829,18 @@
    "fr": "Tapez au moins deux lettres.",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "tapez l'identifiant « {0} » pour confirmer",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
+   "fr": "Tapez son identifiant « {0} » pour confirmer :",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -79877,6 +80302,7 @@
    "where": [
     "server/src/campaignRevisions.ts",
     "server/src/community.ts",
+    "server/src/enemyDeletion.ts",
     "server/src/enemyRevisions.ts"
    ]
   },
@@ -80876,6 +81302,12 @@
    ]
   },
   {
+   "fr": "téléchargement refusé ({0})",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
    "fr": "Téléchargement refusé ({0}).",
    "where": [
     "ui/screens/AdminBackups.cpp",
@@ -81093,6 +81525,12 @@
    "fr": "Un administrateur",
    "where": [
     "ui/screens/RaidTestInviteScene.cpp"
+   ]
+  },
+  {
+   "fr": "Un administrateur a supprimé l'entité que ces objets plaçaient : elle n'existe plus pour les nouveaux niveaux. Ils ont été retirés de ce niveau et son fichier est enregistré sans eux.",
+   "where": [
+    "editors/level_editor/LevelEditorDeleted.cpp"
    ]
   },
   {
@@ -81806,6 +82244,12 @@
    ]
   },
   {
+   "fr": "Un niveau a changé entre-temps, ou l'entité est déjà supprimée : rouvrez la fenêtre.",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
    "fr": "Un niveau EXTRÊME se joue avec une seule vie : réglez ses vies sur 1 dans l'éditeur.",
    "where": [
     "server/src/community.ts"
@@ -81879,7 +82323,7 @@
    ]
   },
   {
-   "fr": "Un paquet .cenemy (enemy.json, animation.json, sprite.png), ou ces trois fichiers choisis ensemble (reconnus à leur contenu), ou une définition JSON copiée dont l'animation est déjà dans le jeu. Tout est vérifié avant l'aperçu ; rien n'est publié sans votre accord.",
+   "fr": "Un paquet .cenemy, ou ses trois fichiers reconnus à leur contenu (quel que soit leur nom : glissés ou choisis un par un, dans n'importe quel ordre), ou une définition JSON copiée dont l'animation est déjà dans le jeu. Tout est vérifié avant l'aperçu ; rien n'est publié sans votre accord.",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
    ]
@@ -82500,6 +82944,12 @@
    "fr": "Une entité native ne se remplace pas : renommez l'import.",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Une entité native ne se supprime pas : elle est livrée avec le jeu et la campagne (générée par tools/levelgen) l'utilise.",
+   "where": [
+    "server/src/enemyDeletion.ts"
    ]
   },
   {
@@ -83467,6 +83917,12 @@
    "fr": "Utilisée",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "Utilisée par d'autres entités ({0}) : modifiez-les d'abord, elle ne peut pas être supprimée.",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -84606,6 +85062,7 @@
     "saves/SaveFile.cpp",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminCampaign.cpp",
+    "ui/screens/AdminEnemiesDelete.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/ChallengeUi.cpp",
     "ui/screens/ChallengesScene.cpp",
@@ -84763,6 +85220,12 @@
    "where": [
     "server/src/campaignRevisions.ts",
     "server/src/enemyRevisions.ts"
+   ]
+  },
+  {
+   "fr": "Version du jeu trop ancienne pour supprimer une entité.",
+   "where": [
+    "server/src/enemyDeletion.ts"
    ]
   },
   {
@@ -85111,6 +85574,12 @@
    "fr": "vide",
    "where": [
     "ui/studio/StudioFrise.cpp"
+   ]
+  },
+  {
+   "fr": "vide : glissez-le ici ou « Choisir… »",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -85896,6 +86365,12 @@
    "fr": "Vos meilleurs segments à la suite, chacun rejoué à l'identique (course ou entraînement).",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
+   ]
+  },
+  {
+   "fr": "vos niveaux de l'éditeur la perdent à leur prochaine ouverture",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -88723,6 +89198,12 @@
    ]
   },
   {
+   "fr": "{0} : aucun fichier .json, .png ni .cenemy dans ce dossier",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "{0} : aucun plan",
    "where": [
     "game/content/BossStories.cpp"
@@ -88737,6 +89218,7 @@
   {
    "fr": "{0} : ce contenu est déjà la révision {1} de ce niveau.",
    "where": [
+    "server/src/enemyDeletion.ts",
     "server/src/enemyRevisions.ts"
    ]
   },
@@ -88855,6 +89337,12 @@
    ]
   },
   {
+   "fr": "{0} : fichier trop grand (au plus 4096 Kio)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "{0} : illisible (archive abîmée)",
    "where": [
     "game/enemies/EnemyPackage.cpp"
@@ -88903,6 +89391,12 @@
    ]
   },
   {
+   "fr": "{0} : l'empreinte doit changer avec ses objets.",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
    "fr": "{0} : la référence « {1} » n'existe pas",
    "where": [
     "editors/level_editor/LevelEditorTools.cpp"
@@ -88923,7 +89417,26 @@
   {
    "fr": "{0} : le manifeste ne correspond pas au fichier du niveau.",
    "where": [
+    "server/src/enemyDeletion.ts",
     "server/src/enemyRevisions.ts"
+   ]
+  },
+  {
+   "fr": "{0} : le nouveau fichier n'est pas l'ancien sans les objets de l'entité.",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
+   "fr": "{0} : le nouveau niveau n'est pas l'ancien sans les objets de l'entité.",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
+   "fr": "{0} : le tracé de sa course manque.",
+   "where": [
+    "server/src/enemyDeletion.ts"
    ]
   },
   {
@@ -88948,6 +89461,12 @@
    "fr": "{0} : long ({1} à {2} images)",
    "where": [
     "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : modifié (seuls les objets de l'entité peuvent être retirés)",
+   "where": [
+    "server/src/enemyDeletion.ts"
    ]
   },
   {
@@ -89020,6 +89539,18 @@
    "fr": "{0} : ordres",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : package trop volumineux.",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
+   "fr": "{0} : paquet refusé : {1}",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -89236,6 +89767,12 @@
    "fr": "{0} : à venir",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : écriture impossible",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -90578,13 +91115,6 @@
    ]
   },
   {
-   "fr": "{0} fichiers",
-   "where": [
-    "ui/screens/AdminEnemies.cpp",
-    "ui/screens/AdminEnemiesDialogs.cpp"
-   ]
-  },
-  {
    "fr": "{0} fichiers de replays remplacés restent sur le serveur.",
    "where": [
     "ui/screens/OnlineMigration.cpp"
@@ -91527,6 +92057,12 @@
    ]
   },
   {
+   "fr": "{0} niveau en ligne a une nouvelle version sans elle",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
    "fr": "{0} niveau fini",
    "where": [
     "ui/screens/OnlineComputer.cpp"
@@ -91578,6 +92114,12 @@
    "fr": "{0} niveaux de la campagne utilisent « {1} » : chacun reçoit une nouvelle révision (même contenu, avec cette définition, note recalculée). Cochée, « Réinitialiser les records » lui donne de nouveaux classements ; décochée, ses meilleurs temps et les progressions de sa course à la vérification (EXTRÊME) y sont reportés.",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
+   ]
+  },
+  {
+   "fr": "{0} niveaux en ligne ont une nouvelle version sans elle",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -91701,15 +92243,39 @@
    ]
   },
   {
+   "fr": "{0} objet",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
+   "fr": "{0} objet retiré : entité supprimée",
+   "where": [
+    "editors/level_editor/LevelEditorDeleted.cpp"
+   ]
+  },
+  {
    "fr": "{0} objet(s) copié(s)",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
   {
+   "fr": "{0} objets",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
    "fr": "{0} objets groupés ({1}) : un clic sélectionne tout le groupe",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} objets retirés : entité supprimée",
+   "where": [
+    "editors/level_editor/LevelEditorDeleted.cpp"
    ]
   },
   {
@@ -93042,6 +93608,12 @@
    ]
   },
   {
+   "fr": "{0} · révision {1} · {2} · {3} meilleurs temps",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
    "fr": "{0} · révision {1} → {2} · aucun meilleur temps · amenée par une autre entité",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
@@ -93328,6 +93900,12 @@
    "fr": "{0} · {1} · vaincu",
    "where": [
     "game/online/Raids.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · {1} · version {2} · {3}",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -93963,9 +94541,21 @@
    ]
   },
   {
+   "fr": "« {0} » ({1}) · objet {2} · x {3}, y {4}",
+   "where": [
+    "editors/level_editor/LevelEditorDeleted.cpp"
+   ]
+  },
+  {
    "fr": "« {0} » : ce jeu ne joue pas sa révision en ligne (révision {1}) : actualisez, ou mettez le jeu à jour.",
    "where": [
     "game/online/EnemyPublication.cpp"
+   ]
+  },
+  {
+   "fr": "« {0} » : ce jeu ne joue pas sa révision en ligne (révision {1}) : actualisez, puis recommencez.",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -93977,7 +94567,8 @@
   {
    "fr": "« {0} » : empreinte impossible à calculer.",
    "where": [
-    "game/online/EnemyPublication.cpp"
+    "game/online/EnemyPublication.cpp",
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -94068,6 +94659,12 @@
    "fr": "« {0} » : « {1} » dans ce niveau.{2}",
    "where": [
     "ui/screens/LevelPowerKeysScene.cpp"
+   ]
+  },
+  {
+   "fr": "« {0} » a une nouvelle version entre-temps : rouvrez la fenêtre.",
+   "where": [
+    "server/src/enemyDeletion.ts"
    ]
   },
   {
@@ -94235,6 +94832,18 @@
   },
   {
    "fr": "« {0} » révision {1} (records réinitialisés)",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "« {0} » supprimée",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
+   "fr": "« {0} » version {1} sans ses {2} objets",
    "where": [
     "ui/screens/AdminScene.cpp"
    ]
@@ -95807,11 +96416,18 @@
    ]
   },
   {
+   "fr": "écriture du paquet impossible",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "écriture impossible",
    "where": [
     "game/online/CampaignRevisions.cpp",
     "game/online/EnemyRevisions.cpp",
-    "game/tas/TasOnline.cpp"
+    "game/tas/TasOnline.cpp",
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -95865,6 +96481,7 @@
   {
    "fr": "Éditeur",
    "where": [
+    "ui/screens/AdminEnemiesDelete.cpp",
     "ui/screens/ProjectsScene.cpp"
    ]
   },
@@ -97182,6 +97799,7 @@
   {
    "fr": "… et {0} autres",
    "where": [
+    "editors/level_editor/LevelEditorDeleted.cpp",
     "ui/screens/ContentSyncScene.cpp"
    ]
   },

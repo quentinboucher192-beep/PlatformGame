@@ -14,7 +14,7 @@ Une entité, ce sont **trois fichiers** :
 | `animation.json` | le découpage de sa planche : taille d'une image, pivot, clips |
 | `sprite.png` | sa planche : PNG RGBA 8 bits, une ligne par clip, images de gauche à droite |
 
-Dans ADMINISTRATION › **Ennemis** : *Créer nouveau*, *Dupliquer*, *Importer…*, *Exporter*, et le code brut
+Dans ADMINISTRATION › **Ennemis** : *Créer nouveau*, *Dupliquer*, *Importer…*, *Exporter*, *Supprimer…*, et le code brut
 de l'entité sélectionnée (*Copier*, *Modifier le code* → *Appliquer*). Toute entité créée, dupliquée ou
 importée est vérifiée par le jeu, **publiée en ligne d'abord** (le serveur la vérifie de nouveau avec les
 mêmes règles), puis **téléchargée par chaque jeu** à sa connexion (écran « Nouveaux contenus »). Les entités
@@ -89,6 +89,23 @@ animations/online/<id>_<sha12 de animation.json>.json      "texture": "sprites/e
 sprites/enemies/online/<id>_<sha12 du PNG>.png
 enemy.json : "animation": "animations/online/<id>_<sha12>.json"
 ```
+
+*Supprimer…* (une entité créée en ligne seulement : une native est livrée avec le jeu et la campagne,
+générée par `tools/levelgen`, l'utilise ; son bouton est grisé avec la raison) ouvre une fenêtre qui
+montre où elle est utilisée, lu dans les fichiers eux-mêmes : les niveaux de la communauté et les niveaux de
+la campagne modifiés en ligne dont la version actuelle la place (le serveur les lit ; le nombre d'objets de
+chacun), les niveaux de l'éditeur de cet ordinateur, et les entités qui la nomment (une invocation… : elles
+bloquent la suppression). Son identifiant se tape pour confirmer. La suppression est une **pierre tombale**
+(`enemy_deletions`, migration `0251_enemy_deletions.sql`), jamais un effacement : ses révisions et ses
+fichiers restent, son identifiant n'est jamais repris, les anciennes versions des niveaux, leurs replays et
+leurs records restent vérifiables. Elle quitte le manifeste public (liste `deleted` : les nouveaux jeux ne la
+téléchargent plus, les jeux qui l'ont la gardent pour ces anciennes versions, cachée de leurs listes et
+palettes), aucune définition ni aucun niveau publié ensuite ne peut la nommer. Chaque niveau en ligne qui la
+place reçoit, dans le même lot, une **nouvelle version sans ses objets** préparée par le jeu de l'admin (une
+révision de campagne : empreinte, manifeste, note ; un niveau de la communauté : son paquet reconstruit),
+que le serveur vérifie (exactement ces niveaux, chacun l'ancien fichier sans ses objets) ; ses anciennes
+versions ne changent pas, ses classements repartent de zéro. Un niveau de l'éditeur du joueur la perd à sa
+prochaine ouverture (fichier enregistré sans elle, une fois, avec « N objets retirés : entité supprimée »).
 
 *Dupliquer* copie l'entité sélectionnée (native ou non) sous `<id>_copie` (puis `<id>_copie_2`…) et le nom
 « … (copie) », **avec sa propre copie** de l'animation et de la planche (des chemins à son nom) : modifier

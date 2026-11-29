@@ -590,7 +590,8 @@ réutilise l'identifiant d'une entité native est ignoré (renommé à l'import)
   attaques, phases de boss, arène de test où l'on peut contrôler le joueur.
 * **Entités créées par un admin** (ADMINISTRATION › Ennemis) : *Créer nouveau*, *Dupliquer*, *Importer…*
   (paquet `.cenemy`, ses trois fichiers glissés un par un dans leurs cases, un dossier, ou une définition
-  collée), *Exporter* (le paquet et un dossier de ses trois fichiers), et le code brut JSON de chaque
+  collée), *Exporter* (le paquet et un dossier de ses trois fichiers), *Supprimer…* (pierre tombale : ses
+  niveaux en ligne reçoivent une version sans elle), et le code brut JSON de chaque
   entité (à copier ; *Modifier le code* pour une entité créée en ligne). Publiées en ligne, puis téléchargées
   par chaque jeu à sa connexion (écran « Nouveaux contenus »). Format complet, règles et exemples :
   [docs/ENEMY_FORMAT.md](docs/ENEMY_FORMAT.md).

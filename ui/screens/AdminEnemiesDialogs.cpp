@@ -157,12 +157,13 @@ void AdminEnemies::publish(const EnemyFiles& files, bool withAssets, int baseRev
         120000);
 }
 
-bool AdminEnemies::modal() const { return create_ || import_ || export_; }
+bool AdminEnemies::modal() const { return create_ || import_ || export_ || delete_; }
 
 void AdminEnemies::drawModal() {
     if (create_) drawCreate();
     else if (import_) drawImport();
     else if (export_) drawExport();
+    else if (delete_) drawDelete();
 }
 
 // ------------------------------------------------------------------ « Créer nouveau »

@@ -750,7 +750,7 @@ TEST_CASE("Enemy package: the panel and the windows at 1280×720 and 1920×1080 
                 const Rect inner{body.x + ui.s(22), body.y + ui.s(18), body.w - ui.s(44), body.h - ui.s(36)};
                 // The row of buttons.
                 const AdminEnemies::TopBar T = AdminEnemies::topBar(ui, inner);
-                CHECK(T.buttons.size() == 5);
+                CHECK(T.buttons.size() == 6);
                 for (size_t i = 0; i < T.buttons.size(); ++i) {
                     CHECK(inside(inner, T.buttons[i]));
                     CHECK(ui.text().measure(T.labels[i], FontFace::Bold, ui.s(T.fontSize)).x <= T.buttons[i].w - ui.s(20));

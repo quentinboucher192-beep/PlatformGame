@@ -5,6 +5,7 @@
 
 import { audit, optionalAuth, requireAuth } from "./auth";
 import { sha256Hex } from "./crypto";
+import { deletedEnemies } from "./enemyRevisions";
 import { ApiError, Errors, json, nowIso, readJsonObject, readLimited, type Ctx } from "./http";
 import { playerSummary, type LevelVersionRow, type PlayerRow, type RecordRow } from "./model";
 import { notifyMany } from "./notifications";
@@ -192,6 +193,15 @@ export async function inspectPackage(data: Uint8Array): Promise<PackageInfo> {
         oneLife,
         thumbnail,
     };
+}
+
+/** The level.json of a .cplanet package, parsed (throws on a package that has none or a JSON that does not parse). */
+export async function readPackageLevel(data: Uint8Array): Promise<Record<string, unknown>> {
+    const e = listZip(data, MAX_ENTRIES).find((x) => x.name === ROOT + "level.json");
+    if (!e) throw new ApiError(422, "PACKAGE_INVALID", "Package refusé : level.json manquant.");
+    const v = JSON.parse(new TextDecoder().decode(await readEntry(data, e))) as unknown;
+    if (typeof v !== "object" || v === null || Array.isArray(v)) throw new ApiError(422, "PACKAGE_INVALID", "Package refusé : level.json : objet JSON attendu.");
+    return v as Record<string, unknown>;
 }
 
 // ------------------------------------------------------------------ helpers
@@ -560,6 +570,20 @@ export async function uploadPackage(ctx: Ctx): Promise<Response> {
         throw new ApiError(415, "UNSUPPORTED_MEDIA_TYPE", "Le package doit être envoyé en application/octet-stream.");
     const data = await readLimited(ctx.request, MAX_PACKAGE);
     const info = await inspectPackage(data);
+    // An entity deleted by an administrator is no longer placed in a new version (its older versions keep it).
+    const deleted = await deletedEnemies(ctx);
+    if (deleted.size) {
+        const level = await readPackageLevel(data);
+        const gone = new Set<string>();
+        for (const o of Array.isArray(level.objects) ? level.objects : [])
+            if (typeof o === "object" && o !== null && (o as Record<string, unknown>).type === "enemy") {
+                const props = (o as Record<string, unknown>).props;
+                const id = typeof props === "object" && props !== null ? (props as Record<string, unknown>).enemy : undefined;
+                if (typeof id === "string" && deleted.has(id)) gone.add(id);
+            }
+        if (gone.size)
+            throw new ApiError(422, "ENEMY_DELETED", `Ce niveau place une entité supprimée par un administrateur (${[...gone].join(", ")}) : rouvrez-le dans l'éditeur, qui la retire.`);
+    }
     if (info.extreme && !info.oneLife)
         throw new ApiError(422, "EXTREME_LIVES", "Un niveau EXTRÊME se joue avec une seule vie : réglez ses vies sur 1 dans l'éditeur.");
     if (info.extreme && !(v as VersionRow & { race?: string | null }).race)

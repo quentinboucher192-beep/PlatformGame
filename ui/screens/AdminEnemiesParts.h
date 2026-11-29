@@ -66,4 +66,23 @@ struct AdminEnemies::Export {
     std::vector<std::string> warnings;
 };
 
+/// « Supprimer… »: where the entity is used, its confirmation, the next version of each level online it is in.
+struct AdminEnemies::Deletion {
+    std::string id, name;
+    int step = 0;  // 0 reading where it is used, 1 the list and the confirmation, 2 preparing the levels, 3 sending
+    Json usage;    // GET /admin/enemies/{id}/usage
+    struct Row {
+        std::string text;    // « Nom du niveau · 3 objets »
+        int group = 0;       // 0 community, 1 campaign, 2 this computer's editor levels
+    };
+    std::vector<Row> rows;
+    int localLevels = 0;
+    std::string typed;       // its id, typed to confirm
+    std::string error;
+    std::string status;
+    Json campaign = Json::array();   // the next revision of each campaign level, prepared
+    Json community = Json::array();  // the next version of each community level, prepared
+    size_t nextCommunity = 0;
+};
+
 }  // namespace cosmic

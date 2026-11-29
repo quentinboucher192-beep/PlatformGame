@@ -52,6 +52,8 @@ public:
     /// A file or a folder dropped on the window: « Importer… » opens (or is fed): a .cenemy is read at once, a
     /// .json or a .png goes to its slot, a folder gives its files.
     void dropFile(const std::string& path);
+    /// Why « Supprimer… » is greyed (a native, offline), over everything, when it is pointed at or focused.
+    void drawTooltip();
     /// Files are dragged over the window (SDL_EVENT_DROP_BEGIN / POSITION … COMPLETE): the drop zone lit.
     void dragOver(bool on) { dragging_ = on; }
     /// Tests: « Importer… »'s step (-1: closed), its slots, its message.
@@ -61,7 +63,7 @@ public:
 
     // ------------------------------------------------------------------ layouts (measured; tests)
     struct TopBar {
-        std::vector<Rect> buttons;  // Créer nouveau, Dupliquer, Importer…, Exporter, Actualiser
+        std::vector<Rect> buttons;  // Créer nouveau, Dupliquer, Importer…, Exporter, Supprimer…, Actualiser
         std::vector<std::string> labels;
         float fontSize = 16;
     };
@@ -118,11 +120,27 @@ public:
         float kindSize = 15, copySize = 15;
     };
     static ExportLayout exportLayout(UIContext& ui, const std::string& head, const std::vector<std::string>& paths, size_t warnings, bool folder);
+    /// « Supprimer l'entité » (AdminEnemiesDelete.cpp): what deleting does, where it is used (one row per level,
+    /// scrolled), its id typed to confirm, a message.
+    struct DeleteLayout {
+        Dialog d;
+        Rect intro, list, confirmLabel, confirmField, message;
+        float rowH = 26, confirmSize = 15;
+    };
+    static DeleteLayout deleteLayout(UIContext& ui, const std::string& title, const std::string& intro, size_t rows, const std::string& confirm,
+                                     const std::string& message);
+    /// The tooltip of a greyed button: its text wrapped under (or over) `anchor`, inside the screen.
+    struct Tooltip {
+        Rect box, text;
+        float size = 14;
+    };
+    static Tooltip tooltipLayout(UIContext& ui, const Rect& anchor, const std::string& text);
 
 private:
     struct Created;
     struct Import;
     struct Export;
+    struct Deletion;
     void load();
     void loadHistory(const std::string& id);
     void edit(const std::string& id);
@@ -159,6 +177,13 @@ private:
     /// « Retour »: the sources again, the slots kept.
     void backToSources();
     void sendImport();
+    // « Supprimer… » (AdminEnemiesDelete.cpp): where it is used (the server's levels, this computer's editor
+    // levels), the confirmation, the next version of each level online prepared here, the tombstone published.
+    void openDelete();
+    void drawDelete();
+    void prepareDelete();
+    void nextCommunityLevel();
+    void sendDelete();
     /// Publishes an entity made online (POST /admin/enemies) and installs it here once the server took it.
     void publish(const EnemyFiles& files, bool withAssets, int baseRevision, const std::string& origin,
                  std::function<void(bool ok, int revision, const std::string& error)> done);
@@ -188,6 +213,9 @@ private:
     std::unique_ptr<Created> create_;
     std::unique_ptr<Import> import_;
     std::unique_ptr<Export> export_;
+    std::unique_ptr<Deletion> delete_;
+    std::string tooltip_;  // this frame's tooltip (a greyed button pointed at)
+    Rect tooltipAt_;
     std::vector<std::string> drops_;  // files dropped this frame
     bool dragging_ = false;           // files dragged over the window
 };
