@@ -14,8 +14,20 @@
 
 namespace cosmic {
 
+namespace {
+/// The projectiles a fragment may be (animations/projectiles.json, and those the game draws), "" first (shard_small).
+std::vector<std::string> fragmentNames(ResourceManager& res) {
+    std::vector<std::string> v;
+    if (auto pa = res.animation("animations/projectiles.json"))
+        for (const auto& [k, _] : pa->clips) v.push_back(k);
+    for (const char* drawn : {"feather", "soul", "bone"}) v.push_back(drawn);
+    std::sort(v.begin(), v.end());
+    v.insert(v.begin(), std::string());
+    return v;
+}
+}  // namespace
+
 bool editShotRules(UIContext& ui, FieldRow& row, float x, float& y, float w, AttackDef& a, ResourceManager& res) {
-    (void)res;
     ShotRules& s = a.shot;
     bool c = false;
     auto num = [&](const char* id, const char* label, float& v, float step, float lo, float hi, const char* fmt) {
@@ -47,6 +59,24 @@ bool editShotRules(UIContext& ui, FieldRow& row, float x, float& y, float w, Att
         num("sh_bdmp", "Amorti au sol (0 = aucun)", s.bounceDamping, 0.05f, 0, 1, "%.2f");
     }
     flag("sh_parry", "Renvoyé par un coup (parade)", s.bounceOnPlayerAttack);
+    // Fragmentation: at its end it bursts into plain shots.
+    whole("sh_split", "Éclats à la fin (0 = non)", s.split, 0, 12);
+    if (s.split > 0) {
+        num("sh_sspr", "Écart des éclats (°, 0 = autour)", s.splitSpread, 5, 0, 360, "%.0f");
+        num("sh_sspd", "Vitesse des éclats (0 = auto)", s.splitSpeed, 10, 0, 1000, "%.0f");
+        num("sh_sdmg", "Dégâts d'un éclat (0 = du tir)", s.splitDamage, 0.5f, 0, 50, "%.1f");
+        const std::vector<std::string> names = fragmentNames(res);
+        int idx = 0;
+        for (size_t k = 0; k < names.size(); ++k)
+            if (names[k] == s.splitProjectile) idx = static_cast<int>(k);
+        std::vector<std::string> shown = names;
+        shown[0] = "Par défaut (shard_small)";
+        if (ui.cycle("sh_sproj", {x, y, w, ui.s(46)}, "Projectile des éclats", idx, shown)) {
+            s.splitProjectile = names[static_cast<size_t>(idx)];
+            c = true;
+        }
+        y += ui.s(54);
+    }
     return c;
 }
 

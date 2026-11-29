@@ -281,6 +281,11 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 | `slow` | nombre | `0` | 0 à 1 | > 0 : ralentit Nova à cette part de sa vitesse |
 | `slowDuration` | nombre | `0` | 0 à 10 | durée du ralentissement (s) |
 | `sound` | nom | `""` | `sound` ou `""` | son de l'attaque (`""` = aucun) |
+| `split` | entier | `0` | 0 à 12 | > 0 : à sa fin, le tir éclate en autant de fragments (§ 3.2) |
+| `splitDamage` | nombre | `0` | 0 à 50 | dégâts d'un fragment (0 = ceux de l'attaque) |
+| `splitProjectile` | nom | `""` | `projectile` ou `""` | projectile des fragments (`""` = `shard_small`) |
+| `splitSpeed` | nombre | `0` | 0 à 3000 | vitesse des fragments (0 = 0,75 × celle du tir) |
+| `splitSpread` | nombre | `0` | 0 à 360 | écart entre les fragments (degrés, 0 = tout autour) |
 | `spread` | nombre | `0` | -360 à 360 | écart entre projectiles (degrés) |
 | `stagger` | nombre | `0` | 0 à 1 | `rain`, `eruption` : impacts l'un après l'autre (s) |
 | `summonCount` | entier | `2` | 1 à 8 | `summon` : entités par appel |
@@ -300,7 +305,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 |---|---|
 | tous | `id`, `name`, `type`, `damage`, `range`, `minRange`, `telegraph`, `active`, `recover`, `cooldown`, `weight`, `telegraphAnim`, `attackAnim`, `knockback`, `sound`, `telegraphSound`, `origin`, `slow`, `slowDuration`, `lead`, `bursts`, `burstInterval`, `homing`, `homingTime` |
 | `contact`, `melee`, `slam` | les communs seulement |
-| `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` ; les comportements de leurs tirs (§ 3.2) : `fuse`, `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack` |
+| `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` ; les comportements de leurs tirs (§ 3.2) : `fuse`, `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack`, `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage` |
 | `rain` | + `rainHeight` |
 | `eruption` | + `warningEffect`, `eruptionEffect` |
 | `lunge`, `charge` | `lungeSpeed` |
@@ -329,6 +334,7 @@ une mine qui se fragmente…). Code : `game/enemies/EnemyProjectiles.cpp` ; dans
 |---|---|---|
 | À retardement | `fuse` | se pose (ou colle) et reste ; affiche son compte à rebours (les secondes au-dessus de lui, une lumière qui clignote, des bips de plus en plus rapides) ; explose à 0 (`explosionRadius`, 0 = 40 ; `damage`, `knockback`). Il ne blesse jamais au contact. Un coup ou l'onde de Nova l'éloigne (il se repose plus loin, son compte à rebours continue). |
 | Rebond avancé | `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack` | ricoche `bounces` fois sur les murs, les plafonds, les sols et le dessus des plateformes (quand il tombe), sa vitesse × `bounceSpeed` à chaque rebond ; sur un sol son rebond perd en plus `bounceDamping` (une grenade qui sautille de plus en plus bas ; trop lente pour rebondir, elle s'arrête : un tir à retardement s'y pose). `bounceOnPlayerAttack` : un coup ou l'onde de Nova le **pare** (un éclair, des étincelles, un son d'acier) et le renvoie vers son tireur, plus vite : c'est alors un tir de Nova (deux fois ses dégâts) qui blesse les ennemis. |
+| Fragmentation | `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage` | à sa fin (un impact, la fin de sa vie, son explosion) il éclate en `split` tirs ordinaires : en éventail autour de sa direction, `splitSpread` degrés entre eux, ou tout autour (`0`) ; contre un mur ou un sol, sur le demi-cercle qui s'en éloigne. Ils volent à `splitSpeed` (0 = 0,75 × sa vitesse), avec la gravité de l'attaque, 1,5 s au plus ; projectile `splitProjectile` (`""` = `shard_small`), dégâts `splitDamage` (0 = ceux de l'attaque). Un seul niveau : un fragment n'éclate jamais. |
 
 Exemple, une grenade lancée en cloche qui explose 2,5 s après son lancer :
 
@@ -357,6 +363,13 @@ La même, qui sautille trois fois de plus en plus bas avant de se poser, et un o
 ```json
 {"id": "orbe", "type": "projectile", "projectile": "boss_orb", "projectileSpeed": 190, "bounces": 4,
  "bounceOnPlayerAttack": true}
+```
+
+Un obus qui éclate en six fragments à l'impact :
+
+```json
+{"id": "obus", "type": "projectile", "projectile": "boss_orb", "projectileSpeed": 220, "split": 6,
+ "splitSpeed": 150, "splitProjectile": "shard_small", "splitDamage": 1}
 ```
 
 ## 4. Boss (`boss`)

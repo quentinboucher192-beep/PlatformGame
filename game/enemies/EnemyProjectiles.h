@@ -56,8 +56,11 @@ private:
     static bool grounded(GameWorld& w, const Projectile& p);
     /// The players it touches (only its blast hurts for a fuse).
     static void touch(GameWorld& w, Projectile& p);
-    /// Its end at `at`: a blast (`blast`: a fuse's even without explosionRadius) or its burst, its cloud.
-    static void finish(GameWorld& w, Projectile& p, Vec2 at, bool blast);
+    /// Its end at `at`: a blast (`blast`: a fuse's even without explosionRadius) or its burst, its cloud, its
+    /// fragments (`normal`: the surface it hit, the fragments fly away from it; none: around its flight).
+    static void finish(GameWorld& w, Projectile& p, Vec2 at, bool blast, const Vec2* normal = nullptr);
+    /// `split`: its fragments, plain shots (they never split again).
+    static void splitInto(GameWorld& w, const Projectile& p, Vec2 at, const Vec2* normal);
     /// Nova's blow (`blow`: her melee, her blade, her wave) or another of her shots meeting it (from `from`).
     static bool hitBy(GameWorld& w, Projectile& p, Vec2 from, bool blow);
     /// A fuse knocked away by Nova's blow.

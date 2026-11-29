@@ -142,6 +142,11 @@ const std::vector<F>& attackFields() {
         {"bounceSpeed", T::Number, 0.1, 1.5, "", false, false, "1"},
         {"bounceDamping", T::Number, 0, 1, "", false, false, "0"},
         {"bounceOnPlayerAttack", T::Bool, 0, 0, "", false, false, "false"},
+        {"split", T::Int, 0, 12, "", false, false, "0"},
+        {"splitSpread", T::Number, 0, 360, "", false, false, "0"},
+        {"splitSpeed", T::Number, 0, 3000, "", false, false, "0"},
+        {"splitProjectile", T::Ref, 0, 0, "projectile", false, true, "\"\""},
+        {"splitDamage", T::Number, 0, 50, "", false, false, "0"},
     };
     return f;
 }

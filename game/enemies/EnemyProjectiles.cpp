@@ -93,6 +93,7 @@ void EnemyShots::arm(const AttackDef& a, Projectile& p, const Enemy& shooter, in
     s.speed = p.vel.length();
     if (s.speed > 0.01f) s.dir = p.vel / s.speed;
     s.fall = p.gravity > 0.0f ? p.gravity : 600.0f;
+    s.gravity = a.gravity;
     p.bounces = a.bounces;
     if (r.fuse > 0.0f) {
         s.fuse = r.fuse;
@@ -175,7 +176,7 @@ void EnemyShots::impact(GameWorld& w, Projectile& p, const Surface& h) {
         land(w, p, h);
         return;
     }
-    finish(w, p, h.at, false);  // it bursts on the scenery, as every shot
+    finish(w, p, h.at, false, &h.normal);  // it bursts on the scenery, as every shot
 }
 
 bool EnemyShots::bounce(GameWorld& w, Projectile& p, const Surface& h) {
@@ -264,7 +265,7 @@ void EnemyShots::touch(GameWorld& w, Projectile& p) {
     finish(w, p, p.pos, false);
 }
 
-void EnemyShots::finish(GameWorld& w, Projectile& p, Vec2 at, bool blast) {
+void EnemyShots::finish(GameWorld& w, Projectile& p, Vec2 at, bool blast, const Vec2* normal) {
     p.alive = false;
     float radius = p.explosionRadius;
     if (blast && radius <= 0.0f) radius = kFuseBlast;
@@ -277,6 +278,50 @@ void EnemyShots::finish(GameWorld& w, Projectile& p, Vec2 at, bool blast) {
         if (!p.hitSound.empty()) w.playSound(p.hitSound, at, 0.6f);
     }
     if (p.cloudRadius > 0.0f) w.cloudFromShot(p, at);
+    if (p.rules->split > 0) splitInto(w, p, at, normal);
+}
+
+void EnemyShots::splitInto(GameWorld& w, const Projectile& p, Vec2 at, const Vec2* normal) {
+    const ShotRules& r = *p.rules;
+    const ShotState& s = p.st;
+    const int n = r.split;
+    // Their fan: about its flight, or away from the surface it hit; `splitSpread` degrees apart, or else all around
+    // (off a surface: its half of the circle).
+    const Vec2 c = normal ? *normal : s.dir;
+    const float base = dmath::atan2(c.y, c.x);
+    const bool spaced = r.splitSpread > 0.0f && r.splitSpread * static_cast<float>(n) < 360.0f;
+    float step = 2.0f * kPi / static_cast<float>(n);
+    if (spaced) step = degToRad(r.splitSpread);
+    else if (normal) step = n > 1 ? kPi * 0.9f / static_cast<float>(n - 1) : 0.0f;
+    const bool fan = spaced || normal;
+    const float speed = r.splitSpeed > 0.0f ? r.splitSpeed : std::max(60.0f, s.speed * 0.75f);
+    for (int i = 0; i < n; ++i) {
+        const float k = static_cast<float>(i);
+        const float ang = fan ? base + (k - static_cast<float>(n - 1) * 0.5f) * step : base + k * step;
+        const Vec2 d = Vec2::fromAngle(ang);
+        Projectile f;
+        f.pos = f.prevPos = at + (normal ? *normal * 3.0f : Vec2{}) + d * 2.0f;
+        f.vel = d * speed;
+        f.gravity = s.gravity;
+        f.damage = r.splitDamage > 0.0f ? r.splitDamage : p.damage;
+        f.type = DamageType::Projectile;
+        f.clip = r.splitProjectile.empty() ? "shard_small" : r.splitProjectile;
+        f.radius = 3.0f;
+        f.life = 1.5f;
+        f.light = p.light;
+        f.lightRadius = 16.0f;
+        f.knockback = p.knockback * 0.6f;
+        f.hitEffect = "hit_spark";
+        f.slow = p.slow;
+        f.slowDuration = p.slowDuration;
+        w.spawnProjectile(f);
+        Projectile& q = w.pendingProjectiles_.back();  // the statistics: the same enemy's, the same attack's
+        q.origin = p.origin;
+        q.owner = p.owner;
+        q.attackName = p.attackName;
+    }
+    w.particles().emit("crystal_shatter", at, 0.8f);
+    w.playSound("sounds/ice_shatter.wav", at, 0.5f, 1.3f);
 }
 
 // ------------------------------------------------------------------ Nova's blows

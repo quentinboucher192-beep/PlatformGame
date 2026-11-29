@@ -16,7 +16,7 @@ ShotTrail shotTrailFromId(const std::string& id) {
     return ShotTrail::None;
 }
 
-bool ShotRules::any() const { return fuse > 0.0f || bounceOnPlayerAttack; }
+bool ShotRules::any() const { return fuse > 0.0f || bounceOnPlayerAttack || split > 0; }
 
 void ShotRules::write(Json& j) const {
     // Only what is set: the attacks of before keep their JSON (and the fingerprints of the levels).
@@ -24,6 +24,11 @@ void ShotRules::write(Json& j) const {
     if (bounceSpeed != 1.0f) j["bounceSpeed"] = bounceSpeed;
     if (bounceDamping > 0.0f) j["bounceDamping"] = bounceDamping;
     if (bounceOnPlayerAttack) j["bounceOnPlayerAttack"] = true;
+    if (split > 0) j["split"] = split;
+    if (splitSpread > 0.0f) j["splitSpread"] = splitSpread;
+    if (splitSpeed > 0.0f) j["splitSpeed"] = splitSpeed;
+    if (!splitProjectile.empty()) j["splitProjectile"] = splitProjectile;
+    if (splitDamage > 0.0f) j["splitDamage"] = splitDamage;
 }
 
 void ShotRules::read(const Json& j) {
@@ -31,6 +36,11 @@ void ShotRules::read(const Json& j) {
     bounceSpeed = std::clamp(jget<float>(j, "bounceSpeed", 1.0f), 0.1f, 1.5f);
     bounceDamping = std::clamp(jget<float>(j, "bounceDamping", 0.0f), 0.0f, 1.0f);
     bounceOnPlayerAttack = jget<bool>(j, "bounceOnPlayerAttack", false);
+    split = std::clamp(jget<int>(j, "split", 0), 0, 12);
+    splitSpread = std::clamp(jget<float>(j, "splitSpread", 0.0f), 0.0f, 360.0f);
+    splitSpeed = std::clamp(jget<float>(j, "splitSpeed", 0.0f), 0.0f, 3000.0f);
+    splitProjectile = jstr(j, "splitProjectile", "");
+    splitDamage = std::clamp(jget<float>(j, "splitDamage", 0.0f), 0.0f, 50.0f);
 }
 
 }  // namespace cosmic

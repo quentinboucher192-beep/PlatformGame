@@ -506,6 +506,36 @@
     "of": "sound",
     "type": "ref"
    },
+   "split": {
+    "default": "0",
+    "max": 12.0,
+    "min": 0.0,
+    "type": "int"
+   },
+   "splitDamage": {
+    "default": "0",
+    "max": 50.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "splitProjectile": {
+    "default": "\"\"",
+    "empty": true,
+    "of": "projectile",
+    "type": "ref"
+   },
+   "splitSpeed": {
+    "default": "0",
+    "max": 3000.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "splitSpread": {
+    "default": "0",
+    "max": 360.0,
+    "min": 0.0,
+    "type": "number"
+   },
    "spread": {
     "default": "0",
     "max": 360.0,
