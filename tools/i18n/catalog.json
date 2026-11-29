@@ -1002,6 +1002,12 @@
    ]
   },
   {
+   "fr": "<dev>",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
    "fr": "= ANY%",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
@@ -3334,6 +3340,7 @@
   {
    "fr": "animation",
    "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp",
     "game/enemies/EnemyDefinition.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/online/EnemyRevisions.cpp",
@@ -3405,6 +3412,12 @@
    "fr": "Animation suivante ({0} / {1})",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "animation.json : animation illisible.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -3538,6 +3551,7 @@
   {
    "fr": "Annuler",
    "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp",
     "editors/enemy_editor/EnemyEditorParts.cpp",
     "editors/enemy_editor/EnemyEditorPublish.cpp",
     "editors/level_editor/LevelEditorCampaign.cpp",
@@ -3633,6 +3647,7 @@
   {
    "fr": "Annuler les modifications",
    "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp",
     "editors/enemy_editor/EnemyEditorPublish.cpp",
     "ui/screens/AdminCreations.cpp"
    ]
@@ -3990,6 +4005,7 @@
   {
    "fr": "Appliquer",
    "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp",
     "ui/screens/AdminEnemies.cpp",
     "ui/screens/ReplayScene.cpp"
    ]
@@ -4010,6 +4026,12 @@
    "fr": "Appliquer la configuration améliorée",
    "where": [
     "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Appliqué : les onglets de l'éditeur le montrent. « Enregistrer » l'écrit.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -13535,6 +13557,12 @@
    ]
   },
   {
+   "fr": "Cette entité n'a pas d'animation.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "Cette entité n'est pas encore téléchargée : patientez, ou actualisez.",
    "where": [
     "ui/screens/AdminEnemies.cpp"
@@ -18805,6 +18833,12 @@
    ]
   },
   {
+   "fr": "Corrigez d'abord les erreurs de la liste.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "Corrigé : changer une touche ou un bouton dans les paramètres déclenchait aussi une action (Entrée relançait la modification, Échap fermait les paramètres, Q / E changeaient d'onglet) ; la touche choisie ne sert plus qu'à la nouvelle commande, jusqu'à ce qu'elle soit relâchée.",
    "where": [
     "data/news/changelog.json"
@@ -20008,6 +20042,7 @@
   {
    "fr": "Crayon",
    "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp",
     "engine/input/InputTypes.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
@@ -27748,6 +27783,12 @@
    ]
   },
   {
+   "fr": "enemy.json : JSON invalide.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "enemy.json : un objet JSON est attendu",
    "where": [
     "server/src/enemyFormat.ts"
@@ -29720,6 +29761,12 @@
    ]
   },
   {
+   "fr": "Export impossible.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "Exporter",
    "where": [
     "ui/screens/AdminEnemies.cpp",
@@ -29730,6 +29777,12 @@
    "fr": "Exporter 5 planètes (.cplanet).",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Exporter le PNG",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -33619,6 +33672,7 @@
   {
    "fr": "Gomme",
    "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp",
     "engine/input/InputTypes.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
@@ -35766,6 +35820,12 @@
    "fr": "Identifiants manquants dans le manifeste",
    "where": [
     "packaging/PackageImporter.cpp"
+   ]
+  },
+  {
+   "fr": "Identique à l'éditeur.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -39304,6 +39364,12 @@
    "fr": "L'identifiant du niveau ne correspond pas au manifeste",
    "where": [
     "packaging/PackageImporter.cpp"
+   ]
+  },
+  {
+   "fr": "L'identifiant reste « {0} » ici.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -45031,6 +45097,12 @@
    ]
   },
   {
+   "fr": "Lecture du fichier impossible.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "Lecture du package ou du replay impossible.",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
@@ -45089,15 +45161,39 @@
    ]
   },
   {
+   "fr": "Lecture seule : ce fichier se lit et se copie ici.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture seule : la planche de cette entité reste la sienne ici (native : celle du jeu ; créée en ligne : un import la remplace).",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "Lecture seule : rien n'est modifié ici.",
    "where": [
     "ui/screens/AdminAssets.cpp"
    ]
   },
   {
+   "fr": "Lecture seule : sa planche reste la sienne ici (native : celle du jeu ; créée en ligne : un import la remplace).",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "Lecture seule : votre rôle dans le projet ne permet pas de le modifier",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture seule : « Dupliquer pour modifier » crée votre copie.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -45366,6 +45462,12 @@
    "fr": "Les clans présents à la chute d'Asterion.",
    "where": [
     "ui/screens/AsterionFilm.cpp"
+   ]
+  },
+  {
+   "fr": "Les clips de cette entité restent ceux de sa planche ici (une entité native : ceux du jeu ; créée en ligne : un import les remplace).",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -47221,6 +47323,18 @@
    "fr": "ligne illisible dans {0}",
    "where": [
     "server/src/backups.ts"
+   ]
+  },
+  {
+   "fr": "Ligne {0} : {1}",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
+   "fr": "Ligne {0} : {1} (déjà présent)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -50151,6 +50265,12 @@
    ]
   },
   {
+   "fr": "Modifications du texte annulées.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "Modifications non enregistrées",
    "where": [
     "editors/level_editor/LevelEditorPanels.cpp",
@@ -50400,6 +50520,12 @@
    "fr": "Molette : zoom · glisser : déplacer · E : encadrer · Échap : annuler",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Molette : zoom · glisser : déplacer · un .png déposé sur la fenêtre remplace la planche.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -56993,6 +57119,12 @@
    ]
   },
   {
+   "fr": "Pas de planche lisible pour cette entité.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "Pas de période précédente",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -59084,6 +59216,7 @@
   {
    "fr": "Pipette",
    "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp",
     "engine/input/InputTypes.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
@@ -59346,6 +59479,7 @@
   {
    "fr": "Planche (sprite.png)",
    "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
@@ -59365,6 +59499,18 @@
    "fr": "planche introuvable : {0}",
    "where": [
     "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "Planche remplacée ({0} × {1}) : « Enregistrer » l'écrit avec l'animation.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
+   "fr": "Planche retouchée : « Enregistrer » l'écrit avec l'animation.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -60341,9 +60487,27 @@
    ]
   },
   {
+   "fr": "PNG exporté : {0}",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "PNG illisible",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "PNG refusé :",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
+   "fr": "PNG refusé : illisible.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -66585,6 +66749,12 @@
    "fr": "Remplacer le groupe éliminé ici (tout votre groupe y va)",
    "where": [
     "ui/screens/RaidBranchScene.cpp"
+   ]
+  },
+  {
+   "fr": "Remplacer le PNG…",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -72842,6 +73012,12 @@
    ]
   },
   {
+   "fr": "Seul un PNG se dépose ici : il remplace la planche.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "Seul un événement mondial publié, non annulé, a des sessions de rattrapage.",
    "where": [
     "server/src/raidWorld.ts"
@@ -78699,6 +78875,7 @@
   {
    "fr": "texture",
    "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp",
     "engine/animation/Animation.cpp",
     "engine/rendering/Parallax.cpp",
     "engine/rendering/ParticleSystem.cpp",
@@ -79981,6 +80158,12 @@
    "fr": "Tout réinitialiser",
    "where": [
     "ui/screens/HudEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Tout voir",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -87957,6 +88140,12 @@
    ]
   },
   {
+   "fr": "Vérifié : « Appliquer » le donne à l'éditeur.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "vérifié en ligne",
    "where": [
     "ui/screens/GhostSetupScene.cpp",
@@ -88853,6 +89042,12 @@
    "fr": "{0} (course de {1})",
    "where": [
     "server/src/workshop.ts"
+   ]
+  },
+  {
+   "fr": "{0} (déjà présent)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -90878,9 +91073,21 @@
    ]
   },
   {
+   "fr": "{0} erreur à corriger avant « Appliquer »",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "{0} erreur(s), {1} remarque(s)",
    "where": [
     "editors/level_editor/LevelEditorTools.cpp"
+   ]
+  },
+  {
+   "fr": "{0} erreurs à corriger avant « Appliquer »",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
