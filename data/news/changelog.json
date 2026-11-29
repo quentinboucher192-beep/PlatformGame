@@ -1,4 +1,10 @@
 {
+  "2.108.0": [
+    "Historique des TAS : chaque TAS publié reste disponible ; les révisions de la version installée du niveau sont téléchargées et rejouées à l'identique avant d'être proposées, à choisir dans la course contre des fantômes, « Comparer deux replays » et le lecteur (le bouton TAS passe d'une révision à l'autre) ; la fiche du TAS ouvre l'« Historique » : temps, date, gain sur la précédente, « Regarder », « Comparer ».",
+    "ADMINISTRATION › Ennemis : « Exporter » écrit le paquet .cenemy et un dossier de ses trois fichiers, réimportable tel quel ; « Importer… » accepte le glisser-déposer : un .cenemy, un dossier, ou enemy.json, animation.json et sprite.png un par un dans leurs cases, reconnus à leur contenu.",
+    "ADMINISTRATION › Ennemis : « Supprimer… » une entité créée en ligne : chaque niveau en ligne qui la place reçoit une nouvelle version sans elle, vos niveaux de l'éditeur la perdent à leur prochaine ouverture, et les anciennes versions des niveaux, leurs replays et leurs records restent vérifiables.",
+    "Éditeur d'ennemis : onglet « <dev> » : enemy.json et animation.json modifiés en texte et vérifiés en direct (« Appliquer »), et la planche PNG entière (zoom, grille, remplacer, exporter, retouches)."
+  ],
   "2.107.0": [
     "ADMINISTRATION › TAS : tous les essayeurs travaillent sur la même section (le front) ; une amélioration est adoptée aussitôt et portée jusqu'à l'arrivée, puis une nouvelle passe repart du début ; « Concentrer les essayeurs ici » sur chaque section.",
     "ADMINISTRATION › TAS : conseils sur les ennemis d'une arène (« tue le chien plus vite », « tue le volant de gauche en premier », « ne tue pas X », « évite X »), en français et en anglais ; chaque conseil dit s'il a été reçu par l'IA, où il en est et ce qu'il a vraiment fait gagner.",

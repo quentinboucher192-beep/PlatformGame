@@ -2438,6 +2438,18 @@
    ]
   },
   {
+   "fr": "ADMINISTRATION › Ennemis : « Exporter » écrit le paquet .cenemy et un dossier de ses trois fichiers, réimportable tel quel ; « Importer… » accepte le glisser-déposer : un .cenemy, un dossier, ou enemy.json, animation.json et sprite.png un par un dans leurs cases, reconnus à leur contenu.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "ADMINISTRATION › Ennemis : « Supprimer… » une entité créée en ligne : chaque niveau en ligne qui la place reçoit une nouvelle version sans elle, vos niveaux de l'éditeur la perdent à leur prochaine ouverture, et les anciennes versions des niveaux, leurs replays et leurs records restent vérifiables.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "ADMINISTRATION › Films : tous les mini-films et présentations du jeu en une liste (histoires des giga-boss, film d'Asterion, chute d'Asterion, « Après Asterion », bande-annonce, didacticiel), avec leur vignette, leur durée et où les joueurs les voient. Une recherche, des filtres, et un bouton pour lancer chacun, verrouillé ou non. « Rejouer le didacticiel » le relance depuis le début sans rien toucher : ni progression, ni souvenir, ni record, ni succès, ni statistique.",
    "where": [
     "data/news/changelog.json"
@@ -35350,6 +35362,12 @@
    "fr": "HISTORIQUE DES TAS",
    "where": [
     "ui/screens/TasHistoryScene.cpp"
+   ]
+  },
+  {
+   "fr": "Historique des TAS : chaque TAS publié reste disponible ; les révisions de la version installée du niveau sont téléchargées et rejouées à l'identique avant d'être proposées, à choisir dans la course contre des fantômes, « Comparer deux replays » et le lecteur (le bouton TAS passe d'une révision à l'autre) ; la fiche du TAS ouvre l'« Historique » : temps, date, gain sur la précédente, « Regarder », « Comparer ».",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -97504,6 +97522,12 @@
   },
   {
    "fr": "Éditeur d'ennemis (EN LIGNE › ATELIER) : les entités natives sont en lecture seule ; « Dupliquer pour modifier » crée votre copie, que vous modifiez librement.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur d'ennemis : onglet « <dev> » : enemy.json et animation.json modifiés en texte et vérifiés en direct (« Appliquer »), et la planche PNG entière (zoom, grille, remplacer, exporter, retouches).",
    "where": [
     "data/news/changelog.json"
    ]
