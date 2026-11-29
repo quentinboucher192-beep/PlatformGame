@@ -206,6 +206,14 @@ export function checkDefinitionText(text: string, enemies: ReadonlySet<string>, 
         ids.add(a.id);
     });
     for (const [p, id] of attackRefs) if (!ids.has(id)) bad(p, `attaque « ${id} » absente de « attacks »`);
+    // Projectiles à comportement (docs/ENEMY_FORMAT.md § 3.2): the rules that cannot go together (the game's own).
+    attacks.forEach((a, i) => {
+        if (!isObject(a)) return;
+        const on = (k: string) => a[k] === true || (isNumber(a[k]) && a[k] !== 0);
+        if (on("pierceWalls") && (on("bounces") || on("fuse") || on("mine") || on("sticky")))
+            bad(`attacks[${i}].pierceWalls`, "incompatible avec bounces, fuse, mine et sticky (il ne touche jamais le décor)");
+        if (on("boomerang") && (on("fuse") || on("mine") || on("sticky"))) bad(`attacks[${i}].boomerang`, "incompatible avec fuse, mine et sticky (un boomerang ne se pose jamais)");
+    });
     if (isObject(d.deathSpawn) && d.deathSpawn.id === selfId && selfId) bad("deathSpawn.id", "une entité ne peut pas se diviser en elle-même");
     // 2.107, « L'œuf »: never on a boss (it has its phases); it hatches into another entity, or into itself in rage.
     const egg = isObject(d.egg) ? d.egg : null;

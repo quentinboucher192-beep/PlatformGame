@@ -8,6 +8,7 @@
 
 #include "engine/resources/ResourceManager.h"
 #include "game/enemies/Enemy.h"
+#include "game/enemies/EnemyProjectiles.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/powers/PowerFx.h"
@@ -427,14 +428,17 @@ void GameRenderer::drawProjectiles(Renderer& r, GameWorld& world, float alpha, L
                     flip = true;
                     ang = radToDeg(std::atan2(p.vel.y, -p.vel.x)) * -1.0f;
                 }
+                if (p.rules) EnemyShots::spriteAngle(p, ang, flip);  // lying, spinning (EnemyProjectiles.cpp)
                 Rect dst = Rect::fromCenter(pos, {static_cast<float>(projectiles_->frameWidth),
                                                   static_cast<float>(projectiles_->frameHeight)});
                 r.drawWorldTexture(*projectiles_->texture, &src, dst, Color::white(), BlendMode::Alpha, flip, ang);
                 r.drawWorldGlow(pos, p.radius * 2.2f, p.light.withAlpha(110));
+                if (p.rules) EnemyShots::draw(r, lights, p, pos, world.shownTime());  // its countdown, its ring…
                 continue;
             }
         }
         r.fillWorldCircle(pos, p.radius, p.light);
+        if (p.rules) EnemyShots::draw(r, lights, p, pos, world.shownTime());
     }
 }
 

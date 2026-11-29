@@ -108,6 +108,9 @@ Json AttackDef::toJson() const {
         if (projectileRadius > 0) j["projectileRadius"] = projectileRadius;
         if (explosionRadius > 0) j["explosionRadius"] = explosionRadius;
         if (!hitEffect.empty()) j["hitEffect"] = hitEffect;
+        // Projectiles à comportement (ShotRules), written only when set: the attacks of before keep their JSON.
+        if (bounces > 0) j["bounces"] = bounces;  // their shots ricochet (EnemyProjectiles.cpp)
+        shot.write(j);
     }
     if (type == AttackType::Rain) j["rainHeight"] = rainHeight;
     if (type == AttackType::Eruption) {
@@ -305,6 +308,7 @@ AttackDef AttackDef::fromJson(const Json& j) {
     a.vulnerability = std::clamp(jget<float>(j, "vulnerability", 0.0f), 0.0f, 4.0f);
     a.armor = std::clamp(jget<float>(j, "armor", 0.0f), 0.0f, 1.0f);
     a.curse = std::clamp(jget<float>(j, "curse", 0.0f), 0.0f, 1.0f);
+    a.shot.read(j);  // projectiles à comportement (ShotRules)
     return a;
 }
 

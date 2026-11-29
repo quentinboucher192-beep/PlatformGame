@@ -12,6 +12,7 @@
 #include "game/content/ContentDatabase.h"
 #include "game/enemies/Enemy.h"
 #include "game/enemies/EnemyMechanics.h"
+#include "game/enemies/EnemyProjectiles.h"
 #include "game/enemies/HitParts.h"
 #include "game/gameplay/EntityFactory.h"
 #include "game/gameplay/InputFrame.h"
@@ -506,10 +507,16 @@ void GameWorld::updateEnemies(float dt) {
 void GameWorld::updateProjectiles(float frameDt) {
     for (auto& p : pendingProjectiles_) projectiles_.push_back(std::move(p));
     pendingProjectiles_.clear();
+    // Enemy shots with rules of their own (a fuse, a mine, bounces…): Nova's shots may meet them. None: as before.
+    const bool ruledShots = std::any_of(projectiles_.begin(), projectiles_.end(), [](const Projectile& q) { return q.rules && !q.fromPlayer; });
     for (auto& p : projectiles_) {
         if (!p.alive) continue;
         // Enemy shots follow the time slow power; the player's never do.
         const float dt = (!p.fromPlayer && timeSlow_ > 0.0f) ? frameDt * timeSlowFactor_ : frameDt;
+        if (p.rules && !p.fromPlayer) {
+            EnemyShots::step(*this, p, dt);  // game/enemies/EnemyProjectiles.cpp
+            continue;
+        }
         p.prevPos = p.pos;
         p.age += dt;
         p.life -= dt;
@@ -581,6 +588,7 @@ void GameWorld::updateProjectiles(float frameDt) {
         p.pos = np;
         Rect pr = Rect::fromCenter(p.pos, {p.radius * 2, p.radius * 2});
         if (p.fromPlayer) {
+            if (ruledShots && EnemyShots::meetPlayerShot(*this, p)) continue;  // spent on an enemy shot
             if (p.type == DamageType::Wave) powerHit("wave", pr);
             if (p.type == DamageType::ChargeShot) powerHit("charge_shot", pr);
             for (auto& e : enemies_) {
@@ -858,6 +866,7 @@ int GameWorld::damageEnemies(const Rect& area, const DamageInfo& dmg, const void
 }
 
 bool GameWorld::powerHit(const std::string& power, const Rect& area) {
+    if (power == "melee" || power == "boomerang") EnemyShots::struck(*this, power, area);  // knocks, parries, pops
     bool any = false;
     for (size_t i = 0; i < entities_.size(); ++i)
         if (entities_[i]->active && entities_[i]->onPowerHit(*this, power, area)) any = true;

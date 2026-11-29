@@ -235,6 +235,12 @@ describe("entities made online (admin)", () => {
             [{ animation: { pivot: [20, 16] } }, "pivot : [20, 16] hors de l'image"],
             [{ animation: { clips: { walk: { row: 0, count: 6 }, hurt: { row: 1, count: 2 }, death: { row: 2, count: 5 }, telegraph: { row: 3, count: 2 }, attack: { row: 4, count: 3 } } } }, "clip « idle » manquant"],
             [{ animation: { frameWidth: 300 } }, "frameWidth : 300 hors de [1 ; 256]"],
+            // Projectiles à comportement (docs/ENEMY_FORMAT.md § 3.2): their ranges, their lists, the rules that cannot go together.
+            [{ extra: { attacks: [{ id: "a", type: "arc", fuse: 11 }] } }, "fuse : 11 hors de [0 ; 10]"],
+            [{ extra: { attacks: [{ id: "a", type: "projectile", trail: "lava" }] } }, "trail : valeur « lava » inconnue"],
+            [{ extra: { attacks: [{ id: "a", type: "projectile", split: 3, splitProjectile: "nope" }] } }, "projectile « nope » introuvable"],
+            [{ extra: { attacks: [{ id: "a", type: "projectile", pierceWalls: true, fuse: 2 }] } }, "attacks[0].pierceWalls : incompatible avec bounces"],
+            [{ extra: { attacks: [{ id: "a", type: "projectile", boomerang: true, sticky: 1 }] } }, "attacks[0].boomerang : incompatible avec fuse"],
             // 2.107, « L'œuf »: its clips, never into itself, never on a boss, its ranges.
             [{ extra: { egg: { hp: 2 } } }, "clip « egg » manquant"],
             [{ extra: { egg: { anim: "idle" } } }, "clip « rage » manquant"],
@@ -277,6 +283,23 @@ describe("entities made online (admin)", () => {
         expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM enemy_creations").first<{ n: number }>())?.n).toBe(0);
         expect(await stored("enemy-assets/")).toBe(assetsBefore); // nothing kept of a refused entity
         expect(await stored("enemies/bad_mob")).toBe(filesBefore);
+    });
+
+    it("accepts the projectiles à comportement (fuse, bounces, split, boomerang, mine, wave, accel, trail, pierce, orbit, shotHp, sticky)", async () => {
+        const admin = await registerPlayer("NovaRider");
+        await makeAdmin(admin);
+        const attacks = [
+            { id: "grenade", type: "arc", projectile: "grenade", explosionRadius: 40, fuse: 2.4, bounces: 3, bounceSpeed: 0.8, bounceDamping: 0.45 },
+            { id: "orbe", type: "projectile", projectile: "wave_orb", bounces: 4, bounceOnPlayerAttack: true, split: 6, splitSpread: 30, splitSpeed: 150, splitProjectile: "shard_small", splitDamage: 1 },
+            { id: "lame", type: "projectile", projectile: "blade_boomerang", boomerang: true, orbitFirst: 1.4, orbitRadius: 24, pierce: 1 },
+            { id: "mine", type: "arc", projectile: "mine", mine: true, armSeconds: 0.8, triggerRadius: 34 },
+            { id: "comete", type: "projectile", projectile: "comet", accel: 420, maxSpeed: 300, trail: "fire", trailDuration: 2.4, trailSpacing: 16, trailDamage: 1 },
+            { id: "bulles", type: "spread", projectile: "bubble", wave: 14, waveFrequency: 1.2, shotHp: 2, pierceWalls: true },
+            { id: "glu", type: "projectile", projectile: "sticky_glob", sticky: 2, fuse: 2.2 },
+        ];
+        const f = await files("shot_mob", { extra: { attacks } });
+        const res = await create(admin, { definition: f.definition, animation: f.animation, sprite: f.sprite });
+        expect(res.status, JSON.stringify(res.body)).toBe(201);
     });
 
     it("never replaces a native, never takes an id twice; « Remplacer » adds the next revision", async () => {

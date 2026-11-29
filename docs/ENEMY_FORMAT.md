@@ -516,13 +516,19 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 
 | Champ | Type | Défaut | Valeurs | Sens |
 |---|---|---|---|---|
+| `accel` | nombre | `0` | -3000 à 3000 | accélération du tir le long de sa trajectoire (px/s² ; < 0 : il freine, s'arrête et reste suspendu, § 3.2) |
 | `active` | nombre | `0.2` | 0 à 10 | durée de l'attaque elle-même (s) |
 | `armor` | nombre | `0` | 0 à 1 | `shell` : dégâts reçus dans sa carapace (0 = 0,35) |
+| `armSeconds` | nombre | `1` | 0 à 10 | une mine : posée, elle s'arme après ce temps (s, § 3.2) |
 | `arms` | entier | `0` | 0 à 8 | `spiral`, `orbit`, `prism` (2 = deux rayons) : bras |
 | `attackAnim` | clip | `attack` | un clip de l'animation | clip joué pendant l'attaque (doit exister) |
 | `beamTexture` | nom | `""` | `beam` ou `""` | `laser`, `prism` : texture du rayon (liste plus bas ; apparence seulement) |
 | `beamWidth` | nombre | `14` | 4 à 48 | épaisseur du rayon texturé (apparence seulement) |
-| `bounces` | entier | `0` | 0 à 6 | `prism`, `shell` : rebonds |
+| `boomerang` | booléen | `false` | | le tir va jusqu'à la portée `range` puis revient à son tireur (§ 3.2) |
+| `bounceDamping` | nombre | `0` | 0 à 1 | part du rebond perdue sur un sol (§ 3.2) |
+| `bounceOnPlayerAttack` | booléen | `false` | | un coup de Nova le renvoie à son tireur (parade, § 3.2) |
+| `bounceSpeed` | nombre | `1` | 0,1 à 1,5 | vitesse gardée à chaque rebond (§ 3.2) |
+| `bounces` | entier | `0` | 0 à 6 | `prism`, `shell` : rebonds ; projectiles : ricochets (§ 3.2) |
 | `burstInterval` | nombre | `0.3` | 0,05 à 3 | secondes entre deux salves |
 | `bursts` | entier | `1` | 1 à 8 | salves pendant l'attaque |
 | `color` | couleur | `#ff4d6d` | `#rrggbb[aa]` | `laser`, `prism` : couleur du rayon |
@@ -533,6 +539,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 | `duration` | nombre | `0` | 0 à 60 | types de boss : durée de l'effet (0 = celle du type) |
 | `eruptionEffect` | nom | `eruption_fire` | `effect` | `eruption` : effet de l'éruption |
 | `explosionRadius` | nombre | `0` | 0 à 200 | > 0 : les projectiles explosent |
+| `fuse` | nombre | `0` | 0 à 10 | > 0 : tir à retardement, explose après ce temps (s, § 3.2) |
 | `gravity` | nombre | `0` | -3000 à 3000 | gravité des projectiles |
 | `grip` | nombre | `0` | 0 à 1 | `frost_floor` : adhérence du sol gelé (1 = normale) |
 | `height` | nombre | `0` | 0 à 600 | types de boss : hauteur (0 = celle du type) |
@@ -547,9 +554,15 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 | `look` | liste | `""` | `look` ou `""` | apparence d'un effet durable (liste plus bas) |
 | `lungeSpeed` | nombre | `260` | 0 à 3000 | `lunge`, `charge` (et types de boss) : vitesse de l'élan |
 | `maxSummoned` | entier | `4` | 1 à 16 | `summon` : en même temps au plus |
+| `mine` | booléen | `false` | | le tir est une mine de proximité (§ 3.2) |
+| `maxSpeed` | nombre | `0` | 0 à 3000 | vitesse maximale du tir qui accélère (0 = 3 × la sienne) |
 | `minRange` | nombre | `0` | 0 à 5000 | distance minimale pour la choisir |
 | `name` | texte | `= id` | 1 à 80 car. | nom affiché |
+| `orbitFirst` | nombre | `0` | 0 à 10 | les tirs tournent autour du tireur ce temps (s) avant de partir vers Nova (§ 3.2) |
+| `orbitRadius` | nombre | `0` | 0 à 300 | rayon de leur orbite (0 = juste autour de lui) |
 | `origin` | [x, y] | — | -1000 à 1000 | point de départ des tirs `[x, y]` depuis ses pieds (x vers où il regarde) |
+| `pierce` | entier | `0` | 0 à 8 | le tir traverse ce nombre de joueurs touchés (§ 3.2) |
+| `pierceWalls` | booléen | `false` | | le tir traverse le décor (§ 3.2) |
 | `projectile` | nom | `drone_bolt` | `projectile` | projectile (liste plus bas) |
 | `projectileRadius` | nombre | `0` | 0 à 40 | rayon de collision (0 = automatique) |
 | `projectileSpeed` | nombre | `160` | 0 à 3000 | vitesse des projectiles |
@@ -558,10 +571,17 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 | `rainHeight` | nombre | `220` | 40 à 800 | `rain` : hauteur d'apparition au-dessus de Nova |
 | `range` | nombre | `28` | 0 à 5000 | portée à laquelle elle est choisie |
 | `recover` | nombre | `0.5` | 0 à 10 | récupération, où il est vulnérable (s) |
+| `shotHp` | entier | `0` | 0 à 3 | Nova détruit le tir en ce nombre de coups ou de tirs (0 = jamais, § 3.2) |
 | `slow` | nombre | `0` | 0 à 1 | > 0 : ralentit Nova à cette part de sa vitesse |
 | `slowDuration` | nombre | `0` | 0 à 10 | durée du ralentissement (s) |
 | `sound` | nom | `""` | `sound` ou `""` | son de l'attaque (`""` = aucun) |
+| `split` | entier | `0` | 0 à 12 | > 0 : à sa fin, le tir éclate en autant de fragments (§ 3.2) |
+| `splitDamage` | nombre | `0` | 0 à 50 | dégâts d'un fragment (0 = ceux de l'attaque) |
+| `splitProjectile` | nom | `""` | `projectile` ou `""` | projectile des fragments (`""` = `shard_small`) |
+| `splitSpeed` | nombre | `0` | 0 à 3000 | vitesse des fragments (0 = 0,75 × celle du tir) |
+| `splitSpread` | nombre | `0` | 0 à 360 | écart entre les fragments (degrés, 0 = tout autour) |
 | `spread` | nombre | `0` | -360 à 360 | écart entre projectiles (degrés) |
+| `sticky` | nombre | `0` | 0 à 10 | le tir colle où il touche le décor ce temps (s), puis tombe (§ 3.2) |
 | `stagger` | nombre | `0` | 0 à 1 | `rain`, `eruption` : impacts l'un après l'autre (s) |
 | `summonCount` | entier | `2` | 1 à 8 | `summon` : entités par appel |
 | `summonId` | entité | `glowmite` | une entité | `summon` : entité appelée (doit exister) |
@@ -569,9 +589,16 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 | `telegraph` | nombre | `0.5` | 0 à 10 | durée de l'avertissement (s) |
 | `telegraphAnim` | clip | `telegraph` | un clip de l'animation | clip joué pendant l'avertissement (doit exister) |
 | `telegraphSound` | nom | `sounds/enemy_telegraph.wav` | `sound` ou `""` | son de l'avertissement (`""` = aucun) |
+| `trail` | liste | `""` | `trail` ou `""` | le tir laisse une traînée dangereuse : `fire`, `ice`, `poison` (§ 3.2) |
+| `trailDamage` | nombre | `1` | 0 à 50 | dégâts de la traînée toutes les 0,5 s (0 = son effet seul) |
+| `trailDuration` | nombre | `0` | 0 à 10 | durée d'une flaque de la traînée (s, 0 = 2) |
+| `trailSpacing` | nombre | `0` | 0 à 200 | une flaque tous les … pixels (0 = 18) |
+| `triggerRadius` | nombre | `32` | 8 à 200 | une mine : Nova dans ce rayon la déclenche (§ 3.2) |
 | `type` | liste | `melee` | `attackType` | type d'attaque (liste plus bas) |
 | `vulnerability` | nombre | `0` | 0 à 4 | `perch`, `shell` : dégâts reçus posé / étourdi (0 = 1,5) |
 | `warningEffect` | nom | `eruption_warning_fire` | `effect` | `eruption` : effet d'avertissement au sol |
+| `wave` | nombre | `0` | 0 à 200 | > 0 : le tir ondule de part et d'autre de sa trajectoire (px, § 3.2) |
+| `waveFrequency` | nombre | `0` | 0 à 10 | ... à cette fréquence (Hz, 0 = 2) |
 | `weight` | nombre | `1` | 0,01 à 100 | poids dans le tirage entre ses attaques |
 
 ### 3.1 Champs par type d'attaque
@@ -580,7 +607,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 |---|---|
 | tous | `id`, `name`, `type`, `damage`, `range`, `minRange`, `telegraph`, `active`, `recover`, `cooldown`, `weight`, `telegraphAnim`, `attackAnim`, `knockback`, `sound`, `telegraphSound`, `origin`, `slow`, `slowDuration`, `lead`, `bursts`, `burstInterval`, `homing`, `homingTime` |
 | `contact`, `melee`, `slam` | les communs seulement |
-| `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` |
+| `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` ; les comportements de leurs tirs (§ 3.2) : `fuse`, `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack`, `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage`, `boomerang`, `mine`, `armSeconds`, `triggerRadius`, `wave`, `waveFrequency`, `accel`, `maxSpeed`, `trail`, `trailDuration`, `trailSpacing`, `trailDamage`, `pierce`, `pierceWalls`, `orbitFirst`, `orbitRadius`, `shotHp`, `sticky` |
 | `rain` | + `rainHeight` |
 | `eruption` | + `warningEffect`, `eruptionEffect` |
 | `lunge`, `charge` | `lungeSpeed` |
@@ -596,6 +623,139 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 
 Les durées, rayons et hauteurs à `0` des types de boss prennent la valeur du type (une attaque faite dans
 l'éditeur marche tout de suite).
+
+### 3.2 Projectiles à comportement
+
+Les tirs des attaques à projectiles (`projectile`, `spread`, `arc`, `rain`, `eruption`) peuvent avoir un
+**comportement** en plus de leur vol : chaque champ ci-dessous est désactivé par défaut (`0`, `false`) et un tir
+sans aucun d'eux vole exactement comme avant. Ils se combinent (une grenade qui rebondit puis se pose et explose,
+une mine qui se fragmente…). Code : `game/enemies/EnemyProjectiles.cpp` ; dans l'éditeur d'ennemis, onglet
+*Attaques*, section « Projectiles à comportement » (le bouton « Tester : <attaque> » de l'arène les montre).
+
+| Comportement | Champs | Ce que fait le tir |
+|---|---|---|
+| À retardement | `fuse` | se pose (ou colle) et reste ; affiche son compte à rebours (les secondes au-dessus de lui, une lumière qui clignote, des bips de plus en plus rapides) ; explose à 0 (`explosionRadius`, 0 = 40 ; `damage`, `knockback`). Il ne blesse jamais au contact. Un coup ou l'onde de Nova l'éloigne (il se repose plus loin, son compte à rebours continue). |
+| Rebond avancé | `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack` | ricoche `bounces` fois sur les murs, les plafonds, les sols et le dessus des plateformes (quand il tombe), sa vitesse × `bounceSpeed` à chaque rebond ; sur un sol son rebond perd en plus `bounceDamping` (une grenade qui sautille de plus en plus bas ; trop lente pour rebondir, elle s'arrête : un tir à retardement s'y pose). `bounceOnPlayerAttack` : un coup ou l'onde de Nova le **pare** (un éclair, des étincelles, un son d'acier) et le renvoie vers son tireur, plus vite : c'est alors un tir de Nova (deux fois ses dégâts) qui blesse les ennemis. |
+| Fragmentation | `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage` | à sa fin (un impact, la fin de sa vie, son explosion) il éclate en `split` tirs ordinaires : en éventail autour de sa direction, `splitSpread` degrés entre eux, ou tout autour (`0`) ; contre un mur ou un sol, sur le demi-cercle qui s'en éloigne. Ils volent à `splitSpeed` (0 = 0,75 × sa vitesse), avec la gravité de l'attaque, 1,5 s au plus ; projectile `splitProjectile` (`""` = `shard_small`), dégâts `splitDamage` (0 = ceux de l'attaque). Un seul niveau : un fragment n'éclate jamais. |
+| Boomerang | `boomerang` | vole tout droit jusqu'à la portée de l'attaque (`range`, 48 à 600 px ; un mur le renvoie plus tôt), puis revient vers son tireur à travers tout (son tireur disparu : là d'où il est parti), où il est rattrapé. Il blesse une fois à l'aller et une fois au retour, sans s'arrêter ; il tourne sur lui-même. |
+| Mine de proximité | `mine`, `armSeconds`, `triggerRadius` | tombe (tiré droit, il chute) et se pose sur un sol ou le dessus d'une plateforme ; il s'arme `armSeconds` après (son cercle se remplit), puis Nova dans `triggerRadius` le déclenche : un bip, un éclair rouge et il explose 0,3 s plus tard (`explosionRadius`, 0 = 36). Son cercle de détection est toujours visible. Il ne blesse jamais au contact ; personne ne s'approche : il s'éteint sans danger après 15 s (avec `fuse`, il explose à la fin de son compte à rebours). |
+| Trajectoire ondulée | `wave`, `waveFrequency` | ondule de part et d'autre de sa trajectoire, en sinusoïde : `wave` pixels de chaque côté, `waveFrequency` fois par seconde (0 = 2). Sa trajectoire droite garde sa gravité, son guidage et ses rebonds ; l'ondulation les suit. |
+| Accélération | `accel`, `maxSpeed` | sa vitesse le long de sa trajectoire change de `accel` px/s² : > 0, d'un départ lent (`projectileSpeed`) jusqu'à `maxSpeed` (0 = 3 × sa vitesse de départ) ; < 0, il freine, s'arrête et **reste suspendu** en l'air (il enfle et palpite de plus en plus vite) jusqu'à la fin de sa vie, puis éclate (avec `split` : ses fragments). |
+| Traînée dangereuse | `trail`, `trailDuration`, `trailSpacing`, `trailDamage` | laisse sur sa trajectoire (en l'air aussi) une flaque tous les `trailSpacing` pixels (0 = 18), qui dure `trailDuration` s (0 = 2) : `fire` (du feu : Nova est un peu projetée), `ice` (de la glace : elle est ralentie) ou `poison` (ses sauts sont alourdis 2 s). Dedans, Nova subit son effet et `trailDamage` dégâts toutes les 0,5 s (0 = l'effet seul). Une flaque n'appartient à aucun ennemi : elle dure son temps (192 à la fois au plus, la plus ancienne s'efface). |
+| Traversant | `pierce`, `pierceWalls` | `pierce` : il blesse un joueur et continue, `pierce` fois (jamais deux fois le même joueur) ; `pierceWalls` : il traverse les murs, les sols et les plateformes (il vole jusqu'à la fin de sa vie). |
+| Orbitaux avant tir | `orbitFirst`, `orbitRadius` | (`projectile`, `spread`, `arc`) les tirs d'une salve tournent d'abord autour de leur tireur, répartis sur le cercle (`orbitRadius`, 0 = juste autour de lui ; environ un tour en 2 s), en le suivant, pendant `orbitFirst` s ; puis chacun part tout droit vers Nova à `projectileSpeed` (son tireur mort : tout de suite). Ils blessent déjà en tournant ; leur guidage (`homingTime`) compte à partir de leur départ. |
+| Destructible | `shotHp` | Nova l'abat : chaque coup (son attaque, sa lame boomerang, son onde) ou chacun de ses tirs qui le touche lui retire un point (un tir de Nova s'y arrête, son onde continue) ; des points au-dessus de lui montrent ceux qui restent. Au dernier il **éclate**, sans danger (ni explosion, ni nuage, ni fragments). |
+| Collant | `sticky` | il colle là où il touche le décor (un mur, un plafond, un sol), y reste `sticky` s en blessant au contact (une goutte s'étire quand il va tomber), puis se détache, tombe et éclate où il retombe. Avec `fuse`, il reste collé jusqu'à son explosion (une grenade collante) ; avec `bounces`, il rebondit d'abord puis colle. |
+
+Exemple, une grenade lancée en cloche qui explose 2,5 s après son lancer :
+
+```json
+{
+  "id": "grenade",
+  "name": "Grenade",
+  "type": "arc",
+  "damage": 2,
+  "range": 260,
+  "projectile": "grenade",
+  "projectileSpeed": 240,
+  "gravity": 520,
+  "explosionRadius": 40,
+  "fuse": 2.5
+}
+```
+
+La même, qui sautille trois fois de plus en plus bas avant de se poser, et un orbe à parer :
+
+```json
+{"id": "grenade_rebond", "type": "arc", "projectile": "grenade", "projectileSpeed": 240, "gravity": 520,
+ "explosionRadius": 40, "fuse": 2.5, "bounces": 3, "bounceSpeed": 0.8, "bounceDamping": 0.45}
+```
+
+```json
+{"id": "orbe", "type": "projectile", "projectile": "wave_orb", "projectileSpeed": 190, "bounces": 4,
+ "bounceOnPlayerAttack": true}
+```
+
+Un obus qui éclate en six fragments à l'impact :
+
+```json
+{"id": "obus", "type": "projectile", "projectile": "wave_orb", "projectileSpeed": 220, "split": 6,
+ "splitSpeed": 150, "splitProjectile": "shard_small", "splitDamage": 1}
+```
+
+Une lame qui va à 230 px et revient :
+
+```json
+{"id": "lame", "type": "projectile", "range": 230, "projectile": "blade_boomerang", "projectileSpeed": 230,
+ "boomerang": true}
+```
+
+Une mine lancée en cloche, armée 0,8 s après s'être posée :
+
+```json
+{"id": "mine", "type": "arc", "projectile": "mine", "projectileSpeed": 150, "gravity": 420, "explosionRadius": 42,
+ "mine": true, "armSeconds": 0.8, "triggerRadius": 34}
+```
+
+Trois orbes qui ondulent de 14 px, un peu plus d'une fois par seconde :
+
+```json
+{"id": "ondes", "type": "spread", "count": 3, "spread": 16, "projectile": "wave_orb", "projectileSpeed": 80,
+ "wave": 14, "waveFrequency": 1.2}
+```
+
+Une comète partie lentement qui accélère jusqu'à 300 px/s, et un obus qui freine, s'arrête puis éclate :
+
+```json
+{"id": "comete", "type": "projectile", "projectile": "comet", "projectileSpeed": 60, "accel": 420, "maxSpeed": 300}
+```
+
+```json
+{"id": "obus", "type": "projectile", "projectile": "wave_orb", "projectileSpeed": 240, "accel": -260, "split": 6}
+```
+
+Une boule de feu qui laisse une traînée de feu de 2,4 s :
+
+```json
+{"id": "sillage", "type": "projectile", "projectile": "fireball", "projectileSpeed": 150, "trail": "fire",
+ "trailDuration": 2.4, "trailSpacing": 16, "trailDamage": 1}
+```
+
+Un trait qui traverse les murs et deux joueurs :
+
+```json
+{"id": "trait", "type": "projectile", "projectile": "solar_bolt", "projectileSpeed": 260, "pierce": 2,
+ "pierceWalls": true}
+```
+
+Une couronne de trois lames qui tournent 1,4 s autour du tireur avant de fondre sur Nova :
+
+```json
+{"id": "couronne", "type": "projectile", "count": 3, "projectile": "blade_boomerang", "projectileSpeed": 210,
+ "orbitFirst": 1.4, "orbitRadius": 24}
+```
+
+Des bulles lentes qui ondulent, à crever en deux coups :
+
+```json
+{"id": "bulles", "type": "spread", "count": 3, "spread": 16, "projectile": "bubble", "projectileSpeed": 70,
+ "wave": 14, "waveFrequency": 1.2, "shotHp": 2}
+```
+
+Une grenade collante : elle colle au premier mur et y explose 2,2 s après son lancer :
+
+```json
+{"id": "grenade_collante", "type": "projectile", "projectile": "sticky_glob", "projectileSpeed": 200, "gravity": 120,
+ "explosionRadius": 34, "sticky": 2, "fuse": 2.2}
+```
+
+Certaines règles ne vont pas ensemble, et sont refusées : `pierceWalls` avec `bounces`, `fuse`, `mine` ou `sticky`
+(un tir qui traverse le décor ne le touche jamais) ; `boomerang` avec `fuse`, `mine` ou `sticky` (un boomerang ne se
+pose jamais).
+
+Quatre entités de démonstration les utilisent, en paquets `.cenemy` à importer : « Grenadier », « Lanceur de lames »,
+« Semeur de mines » et « Tourelle à fragmentation » (`tools/assetgen/characters/demo_shooters.py`, qui dessine aussi
+leurs planches ; une copie dans `tests/data/enemy_shots`).
 
 ## 4. Boss (`boss`)
 
@@ -657,6 +817,8 @@ dit sa raison et, quand il le peut, sa **ligne** dans le fichier.
   `stall` (une entité du jeu ou créée en ligne, ou elle-même ; `deathSpawn.id` jamais elle-même) ;
 * les `id` des attaques uniques ; les attaques nommées par `boss.phases[].attacks` et
   `boss.finalAttacks` existent ;
+* les comportements de leurs tirs compatibles entre eux (§ 3.2) : ni `pierceWalls` avec `bounces`, `fuse`, `mine` ou
+  `sticky`, ni `boomerang` avec `fuse`, `mine` ou `sticky` ;
 * `tutorial` et `raid` ne sont pas acceptés (les créatures du tutoriel et des raids ne s'importent pas) ;
 * les mécaniques (§ 2.3) : `egg`, `fuse`, `link`, `disguise`, `shadow` jamais sur un boss ; `egg` et `link` pas
   ensemble ; `egg.rageId` et `totem.id` jamais elle-même ; `bounce` seulement avec `"movement": "bounce"` ;
@@ -823,6 +985,14 @@ Le jeu et le serveur n'acceptent que ces valeurs (les libellés sont ceux de l'�
 | `eye` | Œil |
 | `star` | Étoile |
 
+### Traînée d'un tir (`attacks[].trail`)
+
+| Valeur | Effet |
+|---|---|
+| `fire` | Feu : Nova est un peu projetée |
+| `ice` | Glace : Nova est ralentie (55 % de sa vitesse, 1,2 s) |
+| `poison` | Poison : ses sauts sont alourdis (70 % de leur hauteur, 2 s) |
+
 ### Apparence d'un effet durable (`attacks[].look`)
 
 | Valeur | Libellé |
@@ -840,7 +1010,12 @@ Le jeu et le serveur n'acceptent que ces valeurs (les libellés sont ceux de l'�
 Les clips de `animations/projectiles.json`, ceux que le jeu dessine lui-même (`feather`, `soul`, `bone`,
 `shockwave`) et les noms que donnent les entités natives (`root_spike` : la pointe d'une racine traqueuse) :
 
-`acid_glob`, `aurora_shard`, `bomb`, `bone`, `boss_orb`, `boss_thorn`, `charge_shot`, `drone_bolt`, `ember`, `energy_disc`, `feather`, `fireball`, `frost_orb`, `grapple_hook`, `ice_shard`, `magma_glob`, `meteor`, `player_wave`, `pollen`, `rock`, `root_spike`, `shockwave`, `solar_bolt`, `solar_flame`, `soul`, `spore`, `spore_big`, `star_shard`, `void_star`, `web`, `wisp_orb`
+`acid_glob`, `aurora_shard`, `blade_boomerang`, `bomb`, `bone`, `boss_orb`, `boss_thorn`, `bubble`, `charge_shot`, `comet`, `drone_bolt`, `ember`, `energy_disc`, `feather`, `fireball`, `frost_orb`, `grapple_hook`, `grenade`, `ice_shard`, `magma_glob`, `meteor`, `mine`, `player_wave`, `pollen`, `rock`, `root_spike`, `shard_small`, `shockwave`, `solar_bolt`, `solar_flame`, `soul`, `spore`, `spore_big`, `star_shard`, `sticky_glob`, `void_star`, `wave_orb`, `web`, `wisp_orb`
+
+Ceux des projectiles à comportement (§ 3.2, `tools/assetgen/characters/shot_projectiles.py`) : `grenade` (une
+grenade et sa lumière qui clignote), `mine` (une mine posée sur sa base), `shard_small` (un éclat : les fragments de
+`split`), `blade_boomerang` (une lame à deux branches), `sticky_glob` (une boule de glu), `wave_orb` (un orbe
+ondulant), `comet` (une comète et sa traîne bleue), `bubble` (une bulle à crever).
 
 ### 6.2 Textures de rayon (`attacks[].beamTexture`, `animations/beams.json`)
 

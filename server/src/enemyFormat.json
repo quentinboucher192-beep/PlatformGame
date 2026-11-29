@@ -116,6 +116,11 @@
    "keepDistance",
    "flee",
    "guardZone"
+  ],
+  "trail": [
+   "fire",
+   "ice",
+   "poison"
   ]
  },
  "format": "cosmic.enemy_rules",
@@ -241,6 +246,11 @@
    "guardZone": "Protège sa zone",
    "keepDistance": "Garde ses distances (tir)",
    "none": "Aucune"
+  },
+  "trail": {
+   "fire": "Feu",
+   "ice": "Glace (ralentit)",
+   "poison": "Poison (sauts alourdis)"
   }
  },
  "limits": {
@@ -270,8 +280,20 @@
    }
   },
   "attack": {
+   "accel": {
+    "default": "0",
+    "max": 3000.0,
+    "min": -3000.0,
+    "type": "number"
+   },
    "active": {
     "default": "0.2",
+    "max": 10.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "armSeconds": {
+    "default": "1",
     "max": 10.0,
     "min": 0.0,
     "type": "number"
@@ -302,6 +324,26 @@
     "default": "14",
     "max": 48.0,
     "min": 4.0,
+    "type": "number"
+   },
+   "boomerang": {
+    "default": "false",
+    "type": "bool"
+   },
+   "bounceDamping": {
+    "default": "0",
+    "max": 1.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "bounceOnPlayerAttack": {
+    "default": "false",
+    "type": "bool"
+   },
+   "bounceSpeed": {
+    "default": "1",
+    "max": 1.5,
+    "min": 0.1,
     "type": "number"
    },
    "bounces": {
@@ -364,6 +406,12 @@
    "explosionRadius": {
     "default": "0",
     "max": 200.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "fuse": {
+    "default": "0",
+    "max": 10.0,
     "min": 0.0,
     "type": "number"
    },
@@ -446,6 +494,12 @@
     "min": 0.0,
     "type": "number"
    },
+   "maxSpeed": {
+    "default": "0",
+    "max": 3000.0,
+    "min": 0.0,
+    "type": "number"
+   },
    "maxSummoned": {
     "default": "4",
     "max": 16.0,
@@ -458,16 +512,42 @@
     "min": 0.0,
     "type": "number"
    },
+   "mine": {
+    "default": "false",
+    "type": "bool"
+   },
    "name": {
     "default": "= id",
     "max": 80.0,
     "min": 1.0,
     "type": "string"
    },
+   "orbitFirst": {
+    "default": "0",
+    "max": 10.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "orbitRadius": {
+    "default": "0",
+    "max": 300.0,
+    "min": 0.0,
+    "type": "number"
+   },
    "origin": {
     "max": 1000.0,
     "min": -1000.0,
     "type": "vec2"
+   },
+   "pierce": {
+    "default": "0",
+    "max": 8.0,
+    "min": 0.0,
+    "type": "int"
+   },
+   "pierceWalls": {
+    "default": "false",
+    "type": "bool"
    },
    "projectile": {
     "default": "drone_bolt",
@@ -516,6 +596,12 @@
     "min": 0.0,
     "type": "number"
    },
+   "shotHp": {
+    "default": "0",
+    "max": 3.0,
+    "min": 0.0,
+    "type": "int"
+   },
    "slow": {
     "default": "0",
     "max": 1.0,
@@ -534,6 +620,36 @@
     "of": "sound",
     "type": "ref"
    },
+   "split": {
+    "default": "0",
+    "max": 12.0,
+    "min": 0.0,
+    "type": "int"
+   },
+   "splitDamage": {
+    "default": "0",
+    "max": 50.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "splitProjectile": {
+    "default": "\"\"",
+    "empty": true,
+    "of": "projectile",
+    "type": "ref"
+   },
+   "splitSpeed": {
+    "default": "0",
+    "max": 3000.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "splitSpread": {
+    "default": "0",
+    "max": 360.0,
+    "min": 0.0,
+    "type": "number"
+   },
    "spread": {
     "default": "0",
     "max": 360.0,
@@ -543,6 +659,12 @@
    "stagger": {
     "default": "0",
     "max": 1.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "sticky": {
+    "default": "0",
+    "max": 10.0,
     "min": 0.0,
     "type": "number"
    },
@@ -578,6 +700,36 @@
     "of": "sound",
     "type": "ref"
    },
+   "trail": {
+    "default": "\"\"",
+    "empty": true,
+    "of": "trail",
+    "type": "enum"
+   },
+   "trailDamage": {
+    "default": "1",
+    "max": 50.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "trailDuration": {
+    "default": "0",
+    "max": 10.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "trailSpacing": {
+    "default": "0",
+    "max": 200.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "triggerRadius": {
+    "default": "32",
+    "max": 200.0,
+    "min": 8.0,
+    "type": "number"
+   },
    "type": {
     "default": "melee",
     "of": "attackType",
@@ -593,6 +745,18 @@
     "default": "eruption_warning_fire",
     "of": "effect",
     "type": "ref"
+   },
+   "wave": {
+    "default": "0",
+    "max": 200.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "waveFrequency": {
+    "default": "0",
+    "max": 10.0,
+    "min": 0.0,
+    "type": "number"
    },
    "weight": {
     "default": "1",
@@ -2453,11 +2617,14 @@
   "projectile": [
    "acid_glob",
    "aurora_shard",
+   "blade_boomerang",
    "bomb",
    "bone",
    "boss_orb",
    "boss_thorn",
+   "bubble",
    "charge_shot",
+   "comet",
    "drone_bolt",
    "ember",
    "energy_disc",
@@ -2465,13 +2632,16 @@
    "fireball",
    "frost_orb",
    "grapple_hook",
+   "grenade",
    "ice_shard",
    "magma_glob",
    "meteor",
+   "mine",
    "player_wave",
    "pollen",
    "rock",
    "root_spike",
+   "shard_small",
    "shockwave",
    "solar_bolt",
    "solar_flame",
@@ -2479,7 +2649,9 @@
    "spore",
    "spore_big",
    "star_shard",
+   "sticky_glob",
    "void_star",
+   "wave_orb",
    "web",
    "wisp_orb"
   ],

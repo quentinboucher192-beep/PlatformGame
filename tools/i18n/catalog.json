@@ -1971,6 +1971,12 @@
    ]
   },
   {
+   "fr": "Accélération (px/s², < 0 : freine)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
+   ]
+  },
+  {
    "fr": "Accélérer",
    "where": [
     "engine/input/InputTypes.cpp"
@@ -3292,6 +3298,12 @@
    ]
   },
   {
+   "fr": "Amorti au sol (0 = aucun)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
+   ]
+  },
+  {
    "fr": "améliorable",
    "where": [
     "ui/screens/AdminTas.cpp",
@@ -4586,7 +4598,8 @@
   {
    "fr": "Armée après (s)",
    "where": [
-    "editors/enemy_editor/EnemyEditorProperties.cpp"
+    "editors/enemy_editor/EnemyEditorProperties.cpp",
+    "editors/enemy_editor/EnemyEditorShots.cpp"
    ]
   },
   {
@@ -7477,6 +7490,7 @@
    "fr": "Aucune",
    "where": [
     "data/cosmetics/cosmetics.json",
+    "editors/enemy_editor/EnemyEditorShots.cpp",
     "game/enemies/BossAttackSheet.cpp",
     "game/enemies/EnemyDefinition.cpp",
     "game/levels/LevelData.cpp",
@@ -9986,6 +10000,12 @@
     "server/src/achievements.ts",
     "server/src/coopRace.ts",
     "server/src/race.ts"
+   ]
+  },
+  {
+   "fr": "Boomerang (revient au tireur)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
    ]
   },
   {
@@ -16627,6 +16647,12 @@
    ]
   },
   {
+   "fr": "Colle au décor (s, 0 = non)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
+   ]
+  },
+  {
    "fr": "COLLECTION",
    "where": [
     "ui/screens/CollectionScene.cpp"
@@ -17650,6 +17676,12 @@
    "fr": "Compte à rebours (explose à 0)",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Compte à rebours (s, 0 = non)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
    ]
   },
   {
@@ -19864,6 +19896,12 @@
    "fr": "Coups bloqués au bouclier et alliés relevés.",
    "where": [
     "ui/online/ContribTable.cpp"
+   ]
+  },
+  {
+   "fr": "Coups pour le détruire (0 = non)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
    ]
   },
   {
@@ -24616,6 +24654,12 @@
    ]
   },
   {
+   "fr": "Durée d'une flaque (s, 0 = 2)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
+   ]
+  },
+  {
    "fr": "durée de 0,001 à 10 secondes attendue",
    "where": [
     "game/enemies/EnemyPackage.cpp",
@@ -26064,6 +26108,12 @@
    ]
   },
   {
+   "fr": "Dégâts d'un éclat (0 = du tir)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
+   ]
+  },
+  {
    "fr": "Dégâts de contact",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -26121,6 +26171,12 @@
    "fr": "Dégâts infligés au simple contact du corps du boss.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Dégâts par 0,5 s (0 = effet seul)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
    ]
   },
   {
@@ -29045,6 +29101,18 @@
    ]
   },
   {
+   "fr": "Entités : 15 mécaniques facultatives pour toute entité importée — l'œuf qui éclot en rage, la rage au seuil de PV, le compte à rebours explosif (en chaîne), le rebond (tête rebondissante), les jumeaux liés, la garde de face, la mimique, le totem, l'écho de Nova, le chef de meute, le voleur de pouvoir, l'absorbeur d'élément, l'armure cassable, la phase et l'aura d'aimant ; dans l'éditeur (IA › Mécaniques), le format .cenemy et le serveur.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Entités : projectiles à comportement — tirs à retardement (compte à rebours, bips, explosion ; un coup de Nova les éloigne), rebonds amortis, parade (un coup de Nova renvoie le tir), fragmentation, boomerang, mines de proximité, trajectoire ondulée, accélération ou freinage, traînées de feu, de glace ou de poison, tirs traversants, tirs en orbite avant de partir, tirs destructibles et tirs collants ; huit nouveaux projectiles (grenade, mine, éclat, lame boomerang, glu, orbe ondulant, comète, bulle), réglables dans l'éditeur d'ennemis et testables dans son arène.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Entités {0}  colliders {1}  chunks {2}",
    "where": [
     "ui/screens/GameScene.cpp"
@@ -29818,6 +29886,12 @@
    "fr": "Espacement (px)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Espacement (px, 0 = 18)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
    ]
   },
   {
@@ -31036,7 +31110,9 @@
   {
    "fr": "Feu",
    "where": [
-    "editors/enemy_editor/EnemyEditorProperties.cpp"
+    "editors/enemy_editor/EnemyEditorProperties.cpp",
+    "editors/enemy_editor/EnemyEditorShots.cpp",
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -32784,6 +32860,12 @@
    ]
   },
   {
+   "fr": "Fréquence (Hz, 0 = 2)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
+   ]
+  },
+  {
    "fr": "fréquence d'échantillonnage invalide",
    "where": [
     "server/src/replay.ts"
@@ -34038,6 +34120,13 @@
    "fr": "Glace (glissante)",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Glace (ralentit)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp",
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -37541,6 +37630,20 @@
    "fr": "Incandescent : l'arène se resserre",
    "where": [
     "data/levels/confins_02.json"
+   ]
+  },
+  {
+   "fr": "incompatible avec bounces, fuse, mine et sticky (il ne touche jamais le décor)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "incompatible avec fuse, mine et sticky (un boomerang ne se pose jamais)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "server/src/enemyFormat.ts"
    ]
   },
   {
@@ -50804,6 +50907,12 @@
    ]
   },
   {
+   "fr": "Mine de proximité",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
+   ]
+  },
+  {
    "fr": "Mini-boss",
    "where": [
     "game/enemies/EnemyDefinition.cpp",
@@ -55972,6 +56081,12 @@
    ]
   },
   {
+   "fr": "Ondulation (px, 0 = non)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
+   ]
+  },
+  {
    "fr": "Onglet précédent",
    "where": [
     "engine/input/InputTypes.cpp"
@@ -56266,6 +56381,12 @@
    "where": [
     "data/cosmetics/cosmetics.json",
     "game/cosmetics/CreationLooks.cpp"
+   ]
+  },
+  {
+   "fr": "Orbite avant le tir (s, 0 = non)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
    ]
   },
   {
@@ -57149,6 +57270,12 @@
    "fr": "par défaut",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
+   ]
+  },
+  {
+   "fr": "Par défaut (shard_small)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
    ]
   },
   {
@@ -62007,6 +62134,20 @@
    ]
   },
   {
+   "fr": "poison",
+   "where": [
+    "game/enemies/EnemyPackage.cpp",
+    "game/enemies/ShotRules.cpp"
+   ]
+  },
+  {
+   "fr": "Poison (sauts alourdis)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp",
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "Police",
    "where": [
     "game/content/AssetCatalog.cpp"
@@ -63481,6 +63622,12 @@
    ]
   },
   {
+   "fr": "Projectile des éclats",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
+   ]
+  },
+  {
    "fr": "Projectile visé",
    "where": [
     "game/enemies/EnemyDefinition.cpp"
@@ -63496,6 +63643,12 @@
    "fr": "Projectiles et attaques",
    "where": [
     "game/content/AssetCatalog.cpp"
+   ]
+  },
+  {
+   "fr": "Projectiles à comportement",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
    ]
   },
   {
@@ -66096,6 +66249,12 @@
    ]
   },
   {
+   "fr": "Rayon de détection",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
+   ]
+  },
+  {
    "fr": "Rayon de fusion",
    "where": [
     "data/enemies/astrarque.json",
@@ -66108,6 +66267,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Rayon de l'orbite (0 = auto)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
    ]
   },
   {
@@ -66309,6 +66474,12 @@
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "game/enemies/BossAttackSheet.cpp",
     "game/powers/PowerStats.cpp"
+   ]
+  },
+  {
+   "fr": "Rebonds (murs, sols)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
    ]
   },
   {
@@ -68097,6 +68268,12 @@
    "fr": "Renommée.",
    "where": [
     "ui/studio/Studio.cpp"
+   ]
+  },
+  {
+   "fr": "Renvoyé par un coup (parade)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
    ]
   },
   {
@@ -82162,6 +82339,18 @@
    ]
   },
   {
+   "fr": "Traverse le décor",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
+   ]
+  },
+  {
+   "fr": "Traverse N joueurs touchés",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
+   ]
+  },
+  {
    "fr": "traverse sous son bouclier",
    "where": [
     "game/raid/RaidBots.cpp"
@@ -82206,6 +82395,7 @@
   {
    "fr": "Traînée",
    "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp",
     "game/cosmetics/Collection.cpp",
     "game/online/Gifts.cpp",
     "ui/screens/PlayerProfileScene.cpp",
@@ -87657,6 +87847,12 @@
    ]
   },
   {
+   "fr": "Vitesse des éclats (0 = auto)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
+   ]
+  },
+  {
    "fr": "Vitesse du grappin",
    "where": [
     "game/powers/PowerStats.cpp"
@@ -87679,6 +87875,18 @@
    "fr": "Vitesse en planant",
    "where": [
     "game/powers/PowerStats.cpp"
+   ]
+  },
+  {
+   "fr": "Vitesse gardée par rebond",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
+   ]
+  },
+  {
+   "fr": "Vitesse max (0 = 3 × la sienne)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
    ]
   },
   {
@@ -97310,6 +97518,12 @@
    ]
   },
   {
+   "fr": "Écart des éclats (°, 0 = autour)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
+   ]
+  },
+  {
    "fr": "Écart en direct",
    "where": [
     "ui/screens/GhostOptionsScene.cpp"
@@ -98089,6 +98303,12 @@
    "fr": "Éclats {0}/{1}   Morts {2}   Ennemis {3}",
    "where": [
     "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "Éclats à la fin (0 = non)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
    ]
   },
   {

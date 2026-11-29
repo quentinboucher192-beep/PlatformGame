@@ -248,6 +248,21 @@ public:
         bool done() const { return age >= warn + time + 0.4f; }
         Rect area() const { return dir > 0.0f ? Rect{from.x, from.y - height, length, height} : Rect{from.x - length, from.y - height, length, height}; }
     };
+    /// A patch of an enemy shot's trail (`trail`, game/enemies/EnemyProjectiles.cpp): fire, ice or poison left on
+    /// its path for `time` seconds. Inside, Nova is hurt every kTick seconds (`damage`, 0 = never) and burnt (thrown
+    /// up a little), slowed (ice) or poisoned (her jumps heavy). It belongs to no enemy: it lasts its time.
+    struct Trail {
+        static constexpr float kTick = 0.5f;
+        Vec2 at;
+        float radius = 9.0f;
+        float time = 2.0f;
+        float age = 0.0f;
+        float damage = 1.0f;
+        uint8_t kind = 1;  // ShotTrail: 1 fire, 2 ice, 3 poison
+        bool done() const { return age >= time; }
+        /// It hurts after a short flare and fades harmless in its last quarter second.
+        bool burning() const { return age >= 0.08f && age < time - 0.25f; }
+    };
     struct Wind {
         uint32_t owner = 0;
         Vec2 center;           // Nova is pushed away from it, horizontally
@@ -266,6 +281,9 @@ public:
     void addMissile(const Missile& m);
     void addBelt(const Belt& b);         // a belt already running on the same strip is replaced
     void addSteam(const Steam& s);
+    /// A patch of an enemy shot's trail (at most kMaxTrails: the oldest goes).
+    void addTrail(const Trail& t);
+    static constexpr size_t kMaxTrails = 192;
     /// Freezes the floors, ledges and platforms whose top lies in `area` (grip < 1).
     void addIce(GameWorld& w, uint32_t owner, const Rect& area, float grip, float seconds);
     void addFlood(const Flood& f);
@@ -283,7 +301,8 @@ public:
 
     bool empty() const {
         return pulls_.empty() && ice_.empty() && floods_.empty() && walls_.empty() && clouds_.empty() && winds_.empty() &&
-               cracks_.empty() && runes_.empty() && presses_.empty() && missiles_.empty() && belts_.empty() && steams_.empty();
+               cracks_.empty() && runes_.empty() && presses_.empty() && missiles_.empty() && belts_.empty() && steams_.empty() &&
+               trails_.empty();
     }
     bool hasIce(uint32_t owner) const;
     bool hasFlood(uint32_t owner) const;
@@ -309,13 +328,19 @@ public:
     const std::vector<Missile>& missiles() const { return missiles_; }
     const std::vector<Belt>& belts() const { return belts_; }
     const std::vector<Steam>& steams() const { return steams_; }
+    const std::vector<Trail>& trails() const { return trails_; }
 
     /// Display only.
     void render(RenderContext& ctx) const;
     void renderTitan(RenderContext& ctx) const;  // 2.58: its presses, missiles, belts and jets
+    void renderTrails(RenderContext& ctx) const;  // the enemy shots' trails (EnemyProjectiles.cpp)
 
 private:
     void restore(GameWorld& w, Ice& ice);
+    /// The enemy shots' trails: their time, and Nova inside (EnemyProjectiles.cpp).
+    void stepTrails(GameWorld& w, float dt);
+    std::vector<Trail> trails_;
+    float trailTick_ = 0.0f;  // seconds before a trail can hurt again
     std::vector<Pull> pulls_;
     std::vector<Ice> ice_;
     std::vector<Flood> floods_;

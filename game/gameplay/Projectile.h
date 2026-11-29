@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -15,6 +16,41 @@ namespace cosmic {
 inline bool drawnProjectile(const std::string& clip) {
     return clip == "shockwave" || clip == "feather" || clip == "soul" || clip == "bone";
 }
+
+struct ShotRules;
+
+/// Where an enemy shot with rules of its own (Projectile::rules) stands in them: its fuse, its mine, its bounces, its
+/// boomerang's way, its orbit… Simulation (game/enemies/EnemyProjectiles.cpp, EnemyShots::step).
+struct ShotState {
+    uint32_t shooter = 0;     // Enemy::uid() of the enemy that fired it
+    Vec2 home;                // where it was fired from (a boomerang whose shooter is gone comes back here)
+    Vec2 base;                // `wave`: the point it swings about (where it would be without the swing)
+    Vec2 dir{1.0f, 0.0f};     // its last direction of flight (`accel`: it keeps it while hanging)
+    Vec2 normal{0.0f, -1.0f}; // landed or stuck: the normal of the surface
+    float speed = 0.0f;       // its launch speed
+    float fall = 600.0f;      // the gravity it falls with when it must (knocked away, dropped, a mine)
+    float fuse = 0.0f;        // seconds left on its fuse
+    float beep = 0.0f;        // seconds to its next beep (sound only)
+    float arm = 0.0f;         // a mine: seconds before it is armed
+    float trigger = -1.0f;    // a mine set off: seconds before it blows (-1: not set off)
+    float stuck = -1.0f;      // `sticky`: seconds it stays stuck (-1: not stuck)
+    float orbit = 0.0f;       // `orbitFirst`: seconds left circling its shooter
+    float angle = 0.0f;       // ... its angle around it
+    float radius = 0.0f;      // ... and its distance from its middle
+    float gap = 0.0f;         // `trail`: distance flown since its last patch
+    float out = 0.0f;         // a boomerang: distance flown on its way out
+    float reach = 0.0f;       // ... and how far it goes before it turns back (its attack's range)
+    float gravity = 0.0f;     // its attack's gravity (its fragments fall with it)
+    float immune = 0.0f;      // destructible: seconds before it can be hit again
+    float flash = 0.0f;       // display: a hit or a parry just now (seconds left)
+    int hp = 0;               // destructible: hits it still takes
+    bool resting = false;     // landed: it stays where it is
+    bool dropped = false;     // `sticky`: fallen off its surface; it bursts at its next impact
+    bool returning = false;   // a boomerang on its way back
+    bool hitOut = false;      // a boomerang: it hurt on its way out
+    bool hitBack = false;     // ... and on its way back
+    bool hanging = false;     // `accel` < 0: stopped, it hangs in the air
+};
 
 struct Projectile {
     Vec2 pos;
@@ -53,6 +89,10 @@ struct Projectile {
     bool cloudInk = false;                // display only (2.53, the Kraken): a cloud of ink, not of fire
     bool cloudAsh = false;                // display only (2.56, the Phénix): a cloud of ash, embers in it
     std::vector<const void*> hitTargets;  // already damaged (piercing)
+    /// An enemy shot with rules of its own (its attack's ShotRules: a fuse, a mine, bounces, a split, a boomerang…,
+    /// game/enemies/EnemyProjectiles.cpp); null: a shot as before, on the usual path of GameWorld::updateProjectiles.
+    std::shared_ptr<const ShotRules> rules;
+    ShotState st;
     // 2.54, statistics only (never read by the simulation): set by GameWorld::spawnProjectile.
     uint32_t uid = 0;           // a serial of the run's shots
     uint32_t attackTag = 0;     // Nova's shot: the attack it belongs to (GameWorld::newAttackTag)

@@ -153,6 +153,34 @@ const std::vector<F>& attackFields() {
         {"vulnerability", T::Number, 0, 4, "", false, false, "0"},
         {"armor", T::Number, 0, 1, "", false, false, "0"},
         {"curse", T::Number, 0, 1, "", false, false, "0"},
+        // Projectiles à comportement (ShotRules, docs/ENEMY_FORMAT.md § 3.2): the shots of the projectile types.
+        {"fuse", T::Number, 0, 10, "", false, false, "0"},
+        {"bounceSpeed", T::Number, 0.1, 1.5, "", false, false, "1"},
+        {"bounceDamping", T::Number, 0, 1, "", false, false, "0"},
+        {"bounceOnPlayerAttack", T::Bool, 0, 0, "", false, false, "false"},
+        {"split", T::Int, 0, 12, "", false, false, "0"},
+        {"splitSpread", T::Number, 0, 360, "", false, false, "0"},
+        {"splitSpeed", T::Number, 0, 3000, "", false, false, "0"},
+        {"splitProjectile", T::Ref, 0, 0, "projectile", false, true, "\"\""},
+        {"splitDamage", T::Number, 0, 50, "", false, false, "0"},
+        {"boomerang", T::Bool, 0, 0, "", false, false, "false"},
+        {"mine", T::Bool, 0, 0, "", false, false, "false"},
+        {"armSeconds", T::Number, 0, 10, "", false, false, "1"},
+        {"triggerRadius", T::Number, 8, 200, "", false, false, "32"},
+        {"wave", T::Number, 0, 200, "", false, false, "0"},
+        {"waveFrequency", T::Number, 0, 10, "", false, false, "0"},
+        {"accel", T::Number, -3000, 3000, "", false, false, "0"},
+        {"maxSpeed", T::Number, 0, 3000, "", false, false, "0"},
+        {"trail", T::Enum, 0, 0, "trail", false, true, "\"\""},
+        {"trailDuration", T::Number, 0, 10, "", false, false, "0"},
+        {"trailSpacing", T::Number, 0, 200, "", false, false, "0"},
+        {"trailDamage", T::Number, 0, 50, "", false, false, "1"},
+        {"pierce", T::Int, 0, 8, "", false, false, "0"},
+        {"pierceWalls", T::Bool, 0, 0, "", false, false, "false"},
+        {"orbitFirst", T::Number, 0, 10, "", false, false, "0"},
+        {"orbitRadius", T::Number, 0, 300, "", false, false, "0"},
+        {"shotHp", T::Int, 0, 3, "", false, false, "0"},
+        {"sticky", T::Number, 0, 10, "", false, false, "0"},
     };
     return f;
 }
@@ -331,6 +359,7 @@ const std::map<std::string, std::vector<EnumValue>>& enums() {
         m["look"] = {{"plasma", "Plasma stellaire (Flood)"}, {"star", "Lumière d'étoile (Cage)"}, {"tide", "Eau sombre (Flood)"},
                      {"tentacle", "Tentacules (Cage)"},      {"ink", "Encre (CloudShot, Perch)"},  {"ash", "Cendre (CloudShot)"},
                      {"bone", "Os (Cage)"}};
+        m["trail"] = {{"fire", "Feu"}, {"ice", "Glace (ralentit)"}, {"poison", "Poison (sauts alourdis)"}};
         return m;
     }();
     return e;
@@ -738,6 +767,20 @@ void checkEnemyDefinition(const EnemyRefs& refs, const std::string& text, EnemyC
         }
     for (const auto& [p, aid] : w.attackRefs)
         if (!attackIds.count(aid)) w.bad(p, "attaque « " + aid + " » absente de « attacks »");
+    // Projectiles à comportement (docs/ENEMY_FORMAT.md § 3.2): the rules that cannot go together.
+    if (j.contains("attacks") && j["attacks"].is_array())
+        for (size_t i = 0; i < j["attacks"].size(); ++i) {
+            const Json& a = j["attacks"][i];
+            if (!a.is_object()) continue;
+            auto on = [&](const char* key) {
+                const Json& v = jfield(a, key, Json());
+                return (v.is_boolean() && v.get<bool>()) || (isNumber(v) && v.get<double>() != 0.0);
+            };
+            const std::string p = "attacks[" + std::to_string(i) + "].";
+            if (on("pierceWalls") && (on("bounces") || on("fuse") || on("mine") || on("sticky")))
+                w.bad(p + "pierceWalls", "incompatible avec bounces, fuse, mine et sticky (il ne touche jamais le décor)");
+            if (on("boomerang") && (on("fuse") || on("mine") || on("sticky"))) w.bad(p + "boomerang", "incompatible avec fuse, mine et sticky (un boomerang ne se pose jamais)");
+        }
     if (const Json& ds = jfield(j, "deathSpawn", Json()); ds.is_object() && jstr(ds, "id") == id && !id.empty())
         w.bad("deathSpawn.id", "une entité ne peut pas se diviser en elle-même");
     // 2.107, « L'œuf »: never on a boss (it has its phases and its rebirths); it hatches into another entity, or into

@@ -670,6 +670,8 @@ private:
     Player* shotTarget(const Projectile& p);
     int playerIndex(const Player& p) const;
     friend uint64_t simulationStateHash(const GameWorld& world);
+    /// The enemy shots with rules of their own (a fuse, a mine, bounces, a split…): game/enemies/EnemyProjectiles.cpp.
+    friend struct EnemyShots;
 
     Vec2 decoyPos_;
     float decoyTimer_ = 0.0f;

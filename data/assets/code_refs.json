@@ -112,6 +112,7 @@
   },
   "animations/projectiles.json": {
    "editors/enemy_editor/EnemyEditorProperties.cpp": 4,
+   "editors/enemy_editor/EnemyEditorShots.cpp": 1,
    "game/enemies/EnemyPackage.cpp": 1,
    "game/enemies/GuardianAttacks.cpp": 1,
    "game/gameplay/GameRenderer.cpp": 2,
@@ -242,6 +243,7 @@
    "ui/online/OnlineWidgets.cpp": 1
   },
   "sounds/bomb_drop.wav": {
+   "game/enemies/EnemyProjectiles.cpp": 1,
    "game/enemies/TitanAttacks.cpp": 1,
    "game/gameplay/GameWorld.cpp": 1
   },
@@ -254,6 +256,7 @@
    "game/gameplay/GameWorld.cpp": 1
   },
   "sounds/boomerang_return.wav": {
+   "game/enemies/EnemyProjectiles.cpp": 1,
    "game/powers/PowersCharged.cpp": 1,
    "game/powers/PowersSanctuary.cpp": 1
   },
@@ -279,6 +282,7 @@
   },
   "sounds/bounce.wav": {
    "game/enemies/EnemyMechanics.cpp": 2,
+   "game/enemies/EnemyProjectiles.cpp": 1,
    "game/gameplay/entities/PlatformEntities.cpp": 2
   },
   "sounds/burrow.wav": {
@@ -291,6 +295,7 @@
    "game/powers/PowersExtra.cpp": 1
   },
   "sounds/charge_ready.wav": {
+   "game/enemies/EnemyProjectiles.cpp": 2,
    "game/powers/PowersCharged.cpp": 1,
    "game/powers/PowersExtra.cpp": 1
   },
@@ -348,7 +353,8 @@
    "game/enemies/EnemyPackage.cpp": 1
   },
   "sounds/enemy_shoot.wav": {
-   "game/enemies/EnemyAttacks.cpp": 2
+   "game/enemies/EnemyAttacks.cpp": 2,
+   "game/enemies/EnemyProjectiles.cpp": 1
   },
   "sounds/enemy_telegraph.wav": {
    "game/enemies/EnemyDefinition.cpp": 1,
@@ -409,6 +415,7 @@
    "game/enemies/GuardianAttacks.cpp": 1
   },
   "sounds/ice_shatter.wav": {
+   "game/enemies/EnemyProjectiles.cpp": 1,
    "game/enemies/LicheAttacks.cpp": 1,
    "game/raid/DreadfangRoutine.cpp": 1
   },
@@ -539,6 +546,7 @@
    "game/enemies/EnemyMechanics.cpp": 3,
    "game/enemies/EnemyMechanicsJson.cpp": 1,
    "game/enemies/EnemyPackage.cpp": 1,
+   "game/enemies/EnemyProjectiles.cpp": 2,
    "game/gameplay/GameWorld.cpp": 1,
    "game/gameplay/entities/PlatformEntities.cpp": 1,
    "game/player/PlayerActions.cpp": 1,
@@ -557,12 +565,14 @@
    "game/raid/DreadfangRoutine.cpp": 1
   },
   "sounds/slash_hit.wav": {
+   "game/enemies/EnemyProjectiles.cpp": 2,
    "game/player/PlayerActions.cpp": 1
   },
   "sounds/slide.wav": {
    "game/player/Player.cpp": 1
   },
   "sounds/slime_split.wav": {
+   "game/enemies/EnemyProjectiles.cpp": 1,
    "game/gameplay/GameWorld.cpp": 1
   },
   "sounds/spiral.wav": {
@@ -611,9 +621,11 @@
    "game/enemies/EnemyDefinition.h": 1,
    "game/enemies/EnemyMechanicsJson.cpp": 1,
    "game/enemies/EnemyPackage.cpp": 1,
+   "game/enemies/EnemyProjectiles.cpp": 1,
    "game/gameplay/Hud.cpp": 1
   },
   "sounds/timer_warning.wav": {
+   "game/enemies/EnemyProjectiles.cpp": 1,
    "game/gameplay/Hud.cpp": 1
   },
   "sounds/triple_jump.wav": {
@@ -686,6 +698,9 @@
    "game/powers/PowersCharged.cpp": 3,
    "game/powers/PowersExtra.cpp": 1,
    "game/powers/PowersSanctuary.cpp": 1
+  },
+  "sounds/web_hit.wav": {
+   "game/enemies/EnemyProjectiles.cpp": 2
   },
   "sounds/wisp_teleport.wav": {
    "game/enemies/Enemy.cpp": 1,
