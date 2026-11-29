@@ -231,7 +231,7 @@ struct MemRig {
 
 TEST_CASE("tas memory: ADMINISTRATION > TAS > IA > Configurations mémorisées fits at 1280 x 720 and 1920 x 1080, in French and in English, its replay played") {
     // The shipped run as the run a configuration was learned on: kept where the tool keeps them.
-    const fs::path shipped = tasRoot() / "sylvanox_01" / "ANY_PERCENT.cprz";
+    const fs::path shipped = Paths::fromUtf8("tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz");  // (the 1:23.900 run these numbers are of)
     std::string why;
     auto rep = GhostStore::loadReplay(shipped, &why);
     if (!rep || !rep->exact()) return;
@@ -262,6 +262,7 @@ TEST_CASE("tas memory: ADMINISTRATION > TAS > IA > Configurations mémorisées f
     shown.category = RunCategory::AnyPercent, shown.runHash = runHash, shown.frame = 900, shown.joinAt = 960;
     shown.frames.assign(best.begin() + 900, best.begin() + 960);
     shown.improvedFrom = 300;
+    shown.path = {{4699, 700}, {4716, 676}, {4738, 662}, {4760, 664}, {4781, 680}, {4800, 700}};  // (its way, as the tool records it)
     TasMemoryUsage u;
     u.level = "sylvanox_01", u.frame = 900, u.end = 960, u.hash = tasInputsHash(best, 960), u.lead = 300;
     shown.usages.push_back(u);
@@ -298,8 +299,9 @@ TEST_CASE("tas memory: ADMINISTRATION > TAS > IA > Configurations mémorisées f
     page.select("sylvanox_01", RunCategory::AnyPercent);
     for (Vec2 size : {Vec2{1280, 720}, Vec2{1920, 1080}})
         for (Language lang : {Language::French, Language::English})
-            for (int pass = 0; pass < 3; ++pass) {
-                // 0: the configuration with its replay; 1: one learned before its run was kept; 2: « Pensées et essayeurs ».
+            for (int pass = 0; pass < 4; ++pass) {
+                // 0: the configuration with its replay; 1: one learned before its run was kept (its map); 2: « Pensées et
+                // essayeurs »; 3 (2.106): the configuration on the real map (its way on it).
                 r.app.setWindowSize(static_cast<int>(size.x), static_cast<int>(size.y));
                 r.app.renderer().refreshOutputSize();
                 i18n::setLanguage(lang);
@@ -317,6 +319,7 @@ TEST_CASE("tas memory: ADMINISTRATION > TAS > IA > Configurations mémorisées f
                 page.setCurveTab(page.lastLayout().mindTab);
                 page.setMindSub(pass == 2 ? 0 : 1);
                 page.selectMemory(pass == 1 ? oldKey : shownKey);
+                page.setMemMode(pass == 0 ? 1 : 0);
                 // The replay read on its thread, the level loaded, the clip's start reached (simulated a little each frame).
                 int startFrame = -1;
                 for (int f = 0; f < 900; ++f) {
@@ -325,7 +328,8 @@ TEST_CASE("tas memory: ADMINISTRATION > TAS > IA > Configurations mémorisées f
                     page.draw(inner);
                     page.drawTooltip();
                     ui.end();
-                    if (pass != 0 && f >= 3) break;
+                    if (pass == 3 && f >= 3 && page.lastLayout().configMapShown) break;
+                    if (pass != 0 && pass != 3 && f >= 3) break;
                     if (pass == 0 && page.clipReady()) {
                         if (startFrame < 0) startFrame = page.clipFrame();
                         else if (page.clipFrame() != startFrame && f >= 3) break;
@@ -351,11 +355,13 @@ TEST_CASE("tas memory: ADMINISTRATION > TAS > IA > Configurations mémorisées f
                 CHECK(L.fullPage && L.rowsDrawn == 1 && L.mindSubTabs.size() == 2u && L.mindSub == (pass == 2 ? 0 : 1));
                 CHECK(L.improvableMarks >= (pass == 2 ? 2 : 3));  // the pair's row, the header (and the configuration's row)
                 for (const Rect& t : L.mindSubTabs) CHECK(L.detail.containsRect(t));
-                if (pass < 2) {
+                if (pass != 2) {
                     CHECK(L.detail.containsRect(L.memList) && L.detail.containsRect(L.memDetail) && L.memList.right() <= L.memDetail.x);
                     CHECK(L.memDetail.containsRect(L.clip) && L.memDetail.containsRect(L.inputs) && L.clip.bottom() <= L.clipControls.y && L.clipControls.bottom() <= L.inputs.y);
-                    CHECK(L.memoryRows >= 5 && L.thumbs >= 5 && L.inputRows == 4 && L.facts.h > ui.s(100));
+                    CHECK(L.memDetail.containsRect(L.memModes) && L.memModes.bottom() <= L.clip.y);
+                    CHECK(L.memoryRows >= 5 && L.thumbs + L.configMaps >= 5 && L.inputRows == 4 && L.facts.h > ui.s(100));
                     CHECK(L.clipShown == (pass == 0));
+                    if (pass == 3) CHECK(L.configMapShown);  // the real level around its place, its way on it
                     if (pass == 0) CHECK(L.commentsDrawn == 1);
                 }
                 // Every text inside the page, fitted to its box, none over another nor under a button.

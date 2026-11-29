@@ -170,6 +170,38 @@ std::string improvableText(const std::vector<Improvable>& list);
 /// An advice's result in short (French): « course gardée : −0,042 s », « aucune ne rejoint plus tôt »…;
 /// `tone`: 1 good, -1 bad, 0 neither.
 std::string adviceResult(const TasAdvice& a, const TasAdviceState* st, int* tone);
+/// 2.106 (docs/TAS.md « Où en est un conseil »): an advice's live status, read back from the progress file
+/// (never assumed): « pas encore lu : l'entraînement est-il lancé ? » (no state after `unreadSeconds` s),
+/// « reçu par l'IA · … », « en cours : 1 essayeur, 12 345 essais, meilleur −0,050 s », « terminé : gain de
+/// 0,025 s » / « terminé : aucun gain (…) ». `tone`: 1 good, -1 bad, 0 neither.
+std::string adviceLive(const TasAdvice& a, const TasAdviceState* st, double unreadSeconds, int* tone);
+/// In a word or two (a frame on the map, a badge): « −0,025 s », « aucun gain », « en cours », « reçu »,
+/// « pas encore lu », « envoyé ».
+std::string adviceShort(const TasAdvice& a, const TasAdviceState* st, double unreadSeconds, int* tone);
+/// The time an advice gained for real: its run verified and kept (ms; 0: none).
+int64_t adviceGainMs(const TasAdviceState* st);
+/// « −0,12 s », « +0,05 s » (two decimals: a badge).
+std::string shortDelta(int64_t ms);
+/// 2.106: which essayeurs try in section `k` (0-based) now: those whose live try is in it (by its clock on
+/// the best run's splits), the others by the sections they search.
+int essayeursIn(const TasProgress& p, int k);
+
+/// 2.106 (docs/TAS.md « Meilleure course »): where the best run gains or loses on a reference (the TAS the
+/// level shows today): its gap curve (game/ghost/ReplayGap.h, from both replays' recorded trajectories and
+/// their splits) cut into stretches where it keeps changing the same way, each with its delta, its time on
+/// the best run and where Nova is then.
+struct GapMark {
+    double t = 0.0;       // the best run's time (s) at its middle
+    double from = 0.0, to = 0.0;
+    int64_t deltaMs = 0;  // what it gains (<0) or loses (>0) over that stretch
+    Vec2 at;              // Nova's feet then (world px)
+    int section = 0;      // 0-based
+    int advice = 0;       // the advice whose kept run changed the best run there (its frame holds it), 0: none
+};
+/// The stretches of `samples` (time, gap ms) where the gap moves by `minMs` or more one way (the samples in
+/// time order); `feetAt(t)`, `sectionAt(t)` place each one.
+std::vector<GapMark> gapMarks(const std::vector<std::pair<double, int64_t>>& samples, int64_t minMs, const std::function<Vec2(double)>& feetAt,
+                              const std::function<int(double)>& sectionAt);
 /// The runs of this computer of every pair `memory` has an improvable usage in (its own trainings', the
 /// downloaded, the shipped: their replays read), the improvable ones by pair key: for a worker thread.
 std::map<std::string, std::vector<Improvable>> scanImprovable(const std::vector<TasMemoryRecord>& memory, const std::vector<Local>& pairs);
@@ -230,6 +262,18 @@ struct AdminTasLayout {
     Rect memList, memDetail, clip, clipControls, inputs, facts, comments;
     int memoryRows = 0, inputRows = 0, improvableMarks = 0, commentsDrawn = 0, thumbs = 0;
     bool clipShown = false;  // the game's rendering of the replay drawn (else why not, said)
+    // 2.106: the tabs' badges (essayeurs trying there, a gain not seen yet), « Concentrer les essayeurs ici »,
+    // the advice's live status drawn; the configurations' real map (rows, detail), « essayée 3 fois sans gain »
+    // and « Réessayer »; « Meilleure course » (its header, replay, map, timeline, circles, advice marks).
+    int tabBadges = 0, gainBadges = 0, adviceStatus = 0;
+    Rect focusButton;
+    int configMaps = 0, givenUpMarks = 0;
+    bool configMapShown = false;
+    Rect retryButton, memModes;
+    int bestTab = -1;
+    Rect bestHeader, bestReplay, bestMap, bestTimeline, bestSections;
+    int bestCircles = 0, bestAdviceMarks = 0, bestSectionRows = 0;
+    bool bestShown = false;  // the best run's replay drawn by the game
 };
 
 class AdminTas {
@@ -263,6 +307,8 @@ public:
     void setPreviewMemory(std::vector<TasMemoryRecord> m) { previewMemory_ = std::move(m); }
     void setMindSub(int s) { mindSub_ = s; }
     void selectMemory(uint64_t key) { memSel_ = key; }
+    /// 2.106: the configuration's detail on its map (0) or its replay (1).
+    void setMemMode(int m) { memMode_ = m; }
     void setImprovable(const std::string& pairKey, std::vector<tasadmin::Improvable> v) { improvable_[pairKey] = std::move(v); }
     /// The replay of the configuration shown: ready (its frame now, its frames), playing.
     bool clipReady() const;
@@ -309,7 +355,7 @@ private:
     /// 2.101: the TAS's mind under the curve: its thoughts, its essayeurs, its memory.
     void drawMind(const TasProgress& p, const Rect& r);
     /// 2.104 (AdminTasMap.cpp): the tabs of the row selected, what each one is.
-    enum class TabKind { Curve, Map, Section, Mind };
+    enum class TabKind { Curve, Map, Section, Mind, Best };
     struct TabInfo {
         TabKind kind = TabKind::Curve;
         int section = 0;  // a section's (0-based)
@@ -335,6 +381,28 @@ private:
     void drawOverview(const tasadmin::Row& row, const Rect& r);
     void drawMapSide(const tasadmin::Row& row, const Rect& r);
     void drawAdvicePopover(const tasadmin::Row& row, const Rect& bounds);
+    /// 2.106: the enemies the advice's words can name: those whose spawn is in `frame`, and those of the arenas
+    /// it touches (the level of the map).
+    std::vector<TasAdviceEnemy> adviceEnemies(const Rect& frame) const;
+    /// The enemy under a point of the map (world px), within `radius` px: its spawn object, else "".
+    std::string enemyAt(Vec2 world, float radius) const;
+    /// How long the advice `id` of the pair has waited for its state (s since first drawn without one).
+    double adviceUnread(const tasadmin::Row& row, int id, const TasAdviceState* st);
+    /// 2.106 (AdminTasBest.cpp): « Meilleure course »: the best run of the training, played, against the TAS shown today.
+    void drawBestTab(const tasadmin::Row& row, const Rect& r);
+    struct BestView;
+    std::shared_ptr<BestView> best_;
+    /// 2.106: the level of the map (its world, its renderer) for `levelId`, loaded once and kept (a few levels:
+    /// the configurations of other levels drawn too); nullptr while it loads.
+    struct LevelView;
+    LevelView* levelFor(const std::string& levelId);
+    /// The level drawn in `dst` for the view `v` from a view already loaded (drawLevel's own drawing).
+    bool drawLevelView(LevelView& L, const Rect& dst, const MapView& v);
+    /// 2.106: a configuration on the real map — the level around its place, the way its maneuver goes — in `r`
+    /// (`view`: pan and zoom of the detail, none: a row's fixed crop); false when its level or place is not known.
+    bool drawConfigMap(const TasMemoryRecord& e, const Rect& r, MapView* view, const std::string& id);
+    /// « Réessayer » a usage given up (the trainings under way told, the file written on a thread).
+    bool retryUsage(const TasMemoryRecord& e, const TasMemoryUsage& u, std::string* why);
     /// The popover's rect in `bounds` (beside its frame); the powers the words can name (the content's, French and English).
     Rect adviceRect(const Rect& bounds) const;
     std::vector<TasAdvicePower> advicePowers() const;
@@ -436,8 +504,20 @@ private:
     // layers shown, the framing of an advice and its popover.
     MapView mapView_, secView_;
     int secViewOf_ = -1;
-    struct LevelView;
     std::shared_ptr<LevelView> levelView_;  // (shared: its type is AdminTasMap.cpp's)
+    std::vector<std::shared_ptr<LevelView>> levelCache_;  // 2.106: the other levels drawn lately (a few)
+    // 2.106: per pair, each section's best time when its tab was last seen (a gain since: its badge); per advice
+    // (pair key + id), when it was first drawn without a state (« pas encore lu »).
+    std::map<std::string, std::vector<int64_t>> sectionSeen_;
+    std::map<std::string, float> adviceUnread_;
+    // 2.106: the configuration's map in the detail (its view, the configuration it is of), « Carte » / « Replay ».
+    MapView memMapView_;
+    uint64_t memMapKey_ = 0;
+    int memMode_ = 0;
+    bool memDrag_ = false;  // the configuration's map dragged with the mouse (from where, the view then)
+    Vec2 memDragFrom_;
+    MapView memDragView_;
+    int bestAdviceOpen_ = 0;  // « Meilleure course »: the advice opened from its circle (its id, 0: none)
     bool layers_[6] = {true, false, true, true, true, true};  // best, start, anchors, live, memory, advice
     bool secLayers_[4] = {true, true, true, true};            // best, start, anchors, live
     bool usefulOnly_ = true;
@@ -460,6 +540,8 @@ private:
         TasAdvice draft;
         std::vector<std::string> unknown;
         bool focusText = false;
+        std::string clicked;     // 2.106: the enemy clicked on the map to open it (its spawn object)
+        std::string unresolved;  // « none » / « several »: the enemy of a « tue X » not told
     } advice_;
     float pulse_ = 0.0f;
     // 2.104: « IA » › « Configurations mémorisées » (AdminTasMemory.cpp): the sub-tab, the memory's

@@ -140,6 +140,9 @@ public:
     void train(const TasPair& p);
     /// The memory's file of this computer (tools/tas/Memory.h).
     static fs::path memoryFile();
+    /// 2.106: the run so far of a training of `p` (its sections done, before a whole run is verified), a replay of
+    /// its inputs (« Meilleure course » shows it up to where it reaches).
+    static fs::path partialFile(const TasPair& p);
     /// « Tout entraîner »: these pairs at the end of the queue (those already queued or training are skipped).
     int enqueue(const std::vector<TasPair>& pairs);
     void unqueue(const TasPair& p);

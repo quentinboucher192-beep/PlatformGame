@@ -41,6 +41,7 @@
 #include "game/tas/TasTraining.h"
 #include "ui/online/RaidWidgets.h"
 #include "ui/screens/AdminTas.h"
+#include "ui/screens/AdminTasParts.h"
 #include "ui/screens/Navigation.h"
 #include "ui/widgets/Charts.h"
 #include "ui/widgets/CosmicFrame.h"
@@ -319,6 +320,56 @@ bool AdminTas::forgetConfig(const TasMemoryRecord& e, std::string* why) {
         if (clip_->state == 1) clipsLeft_.push_back(clip_);
         clip_.reset();
     }
+    return true;
+}
+
+bool AdminTas::retryUsage(const TasMemoryRecord& e, const TasMemoryUsage& u, std::string* why) {
+    // 2.106: « Réessayer »: the trainings under way keep the memory and write it: each is told (it resets the
+    // count itself, then writes); the file of this computer reset on a thread too.
+    for (const auto& jp : g_.tasTraining.jobs()) {
+        const TasTraining::Job& j = *jp;
+        if (j.state != TasTraining::JobState::Running || !g_.tasTraining.settings().memory) continue;
+        if (!g_.tasTraining.settings().director || j.adviceFile.empty()) {
+            if (why) *why = "Arrêtez l'entraînement en cours pour réessayer une configuration : il garde la mémoire et la réécrirait.";
+            return false;
+        }
+        TasAdvice a;
+        a.kind = TasAdvice::Kind::Retry;
+        a.config = e.key;
+        a.level = u.level;
+        a.category = categoryId(u.category);
+        a.startFrame = u.frame;
+        if (!g_.tasTraining.sendAdvice(j.pair, a, why)) return false;
+    }
+    if (memoryWrite_.valid()) memoryWrite_.wait();
+    const uint64_t key = e.key;
+    const std::string level = u.level, cat = categoryId(u.category);
+    const int frame = u.frame;
+    memoryWrite_ = std::async(std::launch::async, [file = TasTraining::memoryFile(), key, level, cat, frame] {
+        const auto text = FileUtil::readText(file);
+        if (!text) return false;
+        Json j = Json::parse(*text, nullptr, false);
+        if (j.is_discarded() || !j.is_object() || !j.contains("entries") || !j["entries"].is_array()) return false;
+        for (Json& x : j["entries"]) {
+            if (!x.is_object() || jstr(x, "key") != tasHex(key) || !x.contains("usages") || !x["usages"].is_array()) continue;
+            for (Json& us : x["usages"])
+                if (us.is_object() && jstr(us, "level") == level && jstr(us, "category") == cat && jget<int>(us, "frame", -1) == frame && jstr(us, "resolved") == "tried") {
+                    us.erase("resolved");
+                    us.erase("tries");
+                }
+        }
+        return FileUtil::writeTextAtomic(file, j.dump(1));
+    });
+    // Shown at once (the file read again after its write).
+    auto reset = [&](std::vector<TasMemoryRecord>& v) {
+        for (TasMemoryRecord& r : v)
+            if (r.key == key)
+                for (TasMemoryUsage& x : r.usages)
+                    if (x.level == level && categoryId(x.category) == cat && x.frame == frame && x.resolved == "tried") x.resolved.clear(), x.tries = 0;
+    };
+    reset(memory_);
+    if (previewMemory_) reset(*previewMemory_);
+    improvableStale_ = true;
     return true;
 }
 
@@ -605,7 +656,15 @@ void AdminTas::drawMemoryTab(const Row& row, const Rect& r) {
         if (on) R.drawRoundedRect(rr, ui.s(8), th.accent.withAlpha(200), std::max(1.0f, ui.s(1.5f)));
         else if (ui.focused(id) && !ui.usingPointer()) R.drawRoundedRect(rr, ui.s(8), th.accent.withAlpha(170), std::max(1.0f, ui.s(1.5f)));
         else R.drawLine({rr.x + ui.s(8), rr.bottom() + rowGap * 0.5f}, {rr.right() - ui.s(8), rr.bottom() + rowGap * 0.5f}, kCardLine, 1.0f);
-        drawConfigThumb(*e, {rr.x + ui.s(8), rr.y + ui.s(8), ui.s(72), rowH - ui.s(16)}, kViolet);
+        {
+            // 2.106: the real map around its place (its way on it), else the drawing of the situation.
+            const Rect thumb{rr.x + ui.s(8), rr.y + ui.s(8), ui.s(72), rowH - ui.s(16)};
+            R.pushClip(thumb);
+            const bool real = drawConfigMap(*e, thumb, nullptr, id + "_map");
+            R.popClip();
+            if (real) R.drawRoundedRect(thumb, ui.s(5), kCardLine, 1.0f);
+            else drawConfigThumb(*e, thumb, kViolet);
+        }
         const float tx = rr.x + ui.s(90), right = rr.right() - ui.s(10);
         const std::string lead = seconds(static_cast<int64_t>(e->leadFrames) * 1000 / 120, true);
         const float lw = ui.text().measure(lead, FontFace::Bold, ui.s(14)).x + ui.s(4);
@@ -619,7 +678,12 @@ void AdminTas::drawMemoryTab(const Row& row, const Rect& r) {
         const auto imp = improvableByKey.find(e->key);
         const std::string fasterLabel = "plus vite ?";
         const float fasterW = faster ? ui.text().measure(fasterLabel, FontFace::Bold, ui.s(11)).x + ui.s(14) : 0.0f;
-        const float impW = imp != improvableByKey.end() ? ui.text().measure("améliorable", FontFace::Bold, ui.s(11)).x + ui.s(14) : 0.0f;
+        // 2.106: a usage given up after three trainings without a gain: a small grey note instead of the alarm.
+        const bool gaveUp = imp == improvableByKey.end() && !e->givenUp().empty();
+        const std::string gaveUpLabel = "essayée 3 fois sans gain";
+        const float impW = imp != improvableByKey.end() ? ui.text().measure("améliorable", FontFace::Bold, ui.s(11)).x + ui.s(14)
+                           : gaveUp                  ? ui.text().measure(gaveUpLabel, FontFace::Body, ui.s(11)).x + ui.s(14)
+                                                     : 0.0f;
         const float nameRoom = std::max(0.0f, right - lw - ui.s(10) - tx);
         const float badges = (fasterW > 0.0f ? fasterW + ui.s(6) : 0.0f) + (impW > 0.0f ? impW + ui.s(6) : 0.0f);
         const float nameW = std::min(ui.text().measure(name, FontFace::Bold, ui.s(14)).x + ui.s(4), std::max(nameRoom * 0.45f, nameRoom - badges));
@@ -634,6 +698,12 @@ void AdminTas::drawMemoryTab(const Row& row, const Rect& r) {
             bx += fasterW + ui.s(6);
         }
         if (imp != improvableByKey.end()) improvablePill(id + "_imp", bx, cy, std::max(0.0f, tx + nameRoom - bx), imp->second);
+        else if (gaveUp && bx + impW <= tx + nameRoom) {
+            const Rect pr{bx, cy - bh * 0.5f, impW, bh};
+            R.drawRoundedRect(pr, bh * 0.5f, th.textDim.withAlpha(140), 1.0f);
+            text(gaveUpLabel, pr, 11, th.textDim, FontFace::Body, Align::Center);
+            ++layout_.givenUpMarks;
+        }
         const std::string sub = i18n::tr(tasConfigSituation(*e)) + " → " + i18n::tr(tasManeuverText(e->maneuver));
         text(sub, {tx, rr.y + ui.s(34), std::max(0.0f, right - tx), ui.s(20)}, 12.5f, th.textDim, FontFace::Body, Align::Left, true);
         ++layout_.memoryRows;
@@ -674,6 +744,30 @@ void AdminTas::drawMemoryDetail(const Row& row, const TasMemoryRecord& e, const 
         if (!imp.empty()) improvablePill("mem_detail_imp", in.x + tw + ui.s(10), y + ui.s(15), std::max(0.0f, room - tw - ui.s(10)), imp);
         y += ui.s(32);
     }
+    // 2.106: a usage given up (« essayée 3 fois sans gain »): said in grey, with « Réessayer » (its count reset).
+    if (imp.empty())
+        if (const auto gone = e.givenUp(); !gone.empty()) {
+            const TasMemoryUsage& u = *gone.front();
+            const LevelEntry* le = g_.content.level(u.level);
+            char b[200];
+            std::snprintf(b, sizeof b, "Essayée %d fois sans gain dans %s (%s) : l'alarme est éteinte.", u.tries, le && !le->name.empty() ? le->name.c_str() : u.level.c_str(),
+                          categoryLabel(u.category));
+            const std::string retry = "Réessayer";
+            const float rw = ui.text().measure(retry, FontFace::Bold, ui.s(14)).x + ui.s(26);
+            const float nw = std::max(0.0f, in.w - rw - ui.s(10));
+            text(b, {in.x, y, nw, ui.s(28)}, 12.5f, th.textDim);
+            const Rect rb{in.right() - rw, y, rw, ui.s(28)};
+            layout_.retryButton = rb;
+            ++layout_.givenUpMarks;
+            if (button("mem_retry", rb, retry, true)) {
+                std::string why;
+                const TasMemoryRecord copy = e;
+                const TasMemoryUsage uc = u;
+                if (retryUsage(copy, uc, &why)) say_("Configuration réessayée : le prochain entraînement l'appliquera de nouveau.", false);
+                else say_(why, true);
+            }
+            y += ui.s(34);
+        }
     // Where and when it was learned.
     {
         std::vector<std::string> parts;
@@ -706,15 +800,54 @@ void AdminTas::drawMemoryDetail(const Row& row, const TasMemoryRecord& e, const 
     const float leftW = (in.w - colGap) * 0.6f;
     const Rect left{in.x, y, leftW, bodyH};
     const Rect right{in.x + leftW + colGap, y, in.w - leftW - colGap, bodyH};
-    // The replay, its controls, its inputs.
+    // 2.106: « Carte » (the real level around its place, its way on it: pan and zoom) or « Replay » (the run where it
+    // was learned, played), its controls, its inputs.
     {
-        const float controlsH = ui.s(30);
+        const float modeH = ui.s(28), controlsH = ui.s(30);
         const float inputsH = std::clamp(bodyH * 0.25f, ui.s(100), ui.s(150));
-        const float clipH = std::max(ui.s(60), bodyH - controlsH - ui.s(8) - inputsH - ui.s(10));
-        const Rect clipR{left.x, left.y, left.w, clipH};
-        drawClip(e, clipR);
+        const float clipH = std::max(ui.s(60), bodyH - modeH - ui.s(6) - controlsH - ui.s(8) - inputsH - ui.s(10));
+        {
+            const std::string m0 = "Carte", m1 = "Replay";
+            const float w0 = ui.text().measure(m0, FontFace::Bold, ui.s(13)).x + ui.s(28), w1 = ui.text().measure(m1, FontFace::Bold, ui.s(13)).x + ui.s(28);
+            layout_.memModes = {left.x, left.y, w0 + ui.s(4) + w1, modeH};
+            if (segment("mem_mode0", {left.x, left.y, w0, modeH}, m0, memMode_ == 0, 13)) memMode_ = 0;
+            if (segment("mem_mode1", {left.x + w0 + ui.s(4), left.y, w1, modeH}, m1, memMode_ == 1, 13)) memMode_ = 1;
+            // What each one shows (its way known or not), at the right of the toggle.
+            const std::string note = memMode_ == 0 ? (e.path.empty() ? std::string("le trajet sera enregistré à sa prochaine utilisation") : std::string("trajet de la manœuvre"))
+                                                   : std::string("la course où elle a été apprise");
+            const float nx = left.x + w0 + w1 + ui.s(16);
+            text(note, {nx, left.y, std::max(0.0f, left.right() - nx), modeH}, 12, th.textDim);
+        }
+        const Rect clipR{left.x, left.y + modeH + ui.s(6), left.w, clipH};
+        if (memMapKey_ != e.key) memMapKey_ = e.key, memMapView_ = MapView{};
+        float ch = 0.0f;
         const float cy = clipR.bottom() + ui.s(8);
-        const float ch = drawClipControls({left.x, cy, left.w, controlsH});
+        if (memMode_ == 0) {
+            layout_.clip = clipR;
+            Renderer& R = ui.r();
+            R.pushClip(clipR);
+            const bool real = drawConfigMap(e, clipR, &memMapView_, "mem_map");
+            R.popClip();
+            if (!real) {
+                // No place known (learned before 2.104): the drawing of the situation, and why.
+                R.fillRoundedRect(clipR, ui.s(6), kInk);
+                drawConfigThumb(e, {clipR.x + clipR.w * 0.25f, clipR.y + clipR.h * 0.1f, clipR.w * 0.5f, clipR.h * 0.5f}, kViolet);
+                paragraph("Carte non disponible : cette configuration a été apprise avant que le TAS ne note son endroit ; il sera noté à sa prochaine utilisation.",
+                          clipR.x + ui.s(16), clipR.y + clipR.h * 0.66f, clipR.w - ui.s(32), 13.5f, th.textDim, 3);
+            }
+            R.drawRoundedRect(clipR, ui.s(6), kCardLine, 1.0f);
+            // Its controls: back to its place, zoom.
+            const std::string recenter = "Recentrer", minus = "−", plus = "+";
+            const float wr = ui.text().measure(recenter, FontFace::Bold, ui.s(14)).x + ui.s(26), wz = ui.s(40);
+            if (button("mem_map_center", {left.x, cy, wr, controlsH}, recenter, real)) memMapView_ = MapView{};
+            if (button("mem_map_out", {left.x + wr + ui.s(6), cy, wz, controlsH}, minus, real && memMapView_.set)) memMapView_.scale = std::max(0.08f, memMapView_.scale * 0.8f);
+            if (button("mem_map_in", {left.x + wr + wz + ui.s(12), cy, wz, controlsH}, plus, real && memMapView_.set)) memMapView_.scale = std::min(4.0f, memMapView_.scale * 1.25f);
+            layout_.clipControls = {left.x, cy, wr + 2 * wz + ui.s(12), controlsH};
+            ch = controlsH;
+        } else {
+            drawClip(e, clipR);
+            ch = drawClipControls({left.x, cy, left.w, controlsH});
+        }
         const float iy = cy + ch + ui.s(10);
         drawInputs(e, {left.x, iy, left.w, std::max(0.0f, left.bottom() - iy)});
     }
@@ -834,7 +967,8 @@ void AdminTas::drawClip(const TasMemoryRecord& e, const Rect& r) {
         clip_->key = e.key;
         if (!e.hasReplay()) {
             clip_->state = 3;
-            clip_->why = "Replay non disponible : cette configuration a été apprise avant que le TAS ne garde la course où il l'apprend.";
+            clip_->why = "Replay non disponible : cette configuration a été apprise avant que le TAS ne garde la course où il l'apprend. "
+                         "Le replay sera enregistré à sa prochaine utilisation par un entraînement.";
         } else {
             clip_->state = 1;
             const fs::path file = tasMemoryRunFile(TasTraining::memoryFile(), e.runHash);
@@ -848,13 +982,17 @@ void AdminTas::drawClip(const TasMemoryRecord& e, const Rect& r) {
         }
     }
     ClipView& c = *clip_;
-    if (c.state == 1 && c.reading.valid() && c.reading.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+    // (2.106: the level's version on this computer is known once the pairs are scanned: judged only then — before,
+    // a replay of the very version was refused as « le niveau a changé »)
+    if (c.state == 1 && (scanned_ || !local_.empty()) && c.reading.valid() && c.reading.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
         ClipView::Loaded L = c.reading.get();
         c.state = 3;
         std::string installed;
         for (const Local& l : local_)
             if (l.levelId == e.level && !l.hash.empty()) installed = l.hash;
-        if (!L.replay || !L.replay->exact()) c.why = "Replay non disponible : le fichier de la course où elle a été apprise est introuvable ou illisible.";
+        if (!L.replay || !L.replay->exact())
+            c.why = "Replay non disponible : le fichier de la course où elle a été apprise (memory_runs/" + tasHex(e.runHash) + ".cprz) est introuvable ou illisible" +
+                    (L.error.empty() ? std::string(".") : " (" + L.error + ").");
         else if (!L.level) c.why = "Replay non disponible : ce niveau n'est pas installé dans ce jeu.";
         else if (installed.empty() || L.replay->levelHash != installed) c.why = "Replay non disponible : le niveau a changé depuis cette course.";
         else if (static_cast<size_t>(e.frame) > L.replay->inputs.size()) c.why = "Replay non disponible : la course est plus courte que l'endroit de la configuration.";

@@ -133,6 +133,8 @@ fs::path TasTraining::toolPath() {
 
 fs::path TasTraining::localRoot() { return Paths::savesDir() / "tas_local"; }
 
+fs::path TasTraining::partialFile(const TasPair& p) { return trainingDir() / (fileStem(p) + ".partial.cprz"); }
+
 int TasTraining::cores() { return std::max(1, SDL_GetNumLogicalCPUCores()); }
 
 void TasTraining::loadSettings() {
@@ -354,7 +356,7 @@ void TasTraining::launch(Job& j) {
     // The run so far after each section, kept for the next training of the pair: a level whose
     // first run takes longer than a session goes on from where the last one got to (only a run of
     // this very version of the level: its fingerprint and simulation).
-    const fs::path partial = trainingDir() / (fileStem(j.pair) + ".partial.cprz");
+    const fs::path partial = partialFile(j.pair);
     args.push_back("--save-partial");
     args.push_back(Paths::toUtf8(partial));
     if (j.hasSeed) {

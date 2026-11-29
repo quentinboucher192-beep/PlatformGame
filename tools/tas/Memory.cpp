@@ -133,6 +133,11 @@ Json Remembered::toJson() const {
     }
     if (improvedFrom > 0) j["improvedFrom"] = improvedFrom;
     if (learnedAt > 0) j["learnedAt"] = learnedAt;
+    if (!path.empty()) {
+        Json a = Json::array();
+        for (const Vec2& q : path) a.push_back(std::lround(q.x)), a.push_back(std::lround(q.y));
+        j["path"] = a;
+    }
     return j;
 }
 
@@ -178,6 +183,10 @@ std::optional<Remembered> Remembered::fromJson(const Json& j) {
             if (auto x = TasMemoryUsage::fromJson(u); x && r.usages.size() < TasMemoryUsage::kMax) r.usages.push_back(std::move(*x));
     r.improvedFrom = std::max(0, jget<int>(j, "improvedFrom", 0));
     r.learnedAt = std::max<int64_t>(0, jget<int64_t>(j, "learnedAt", 0));
+    if (const Json p = j.value("path", Json::array()); p.is_array())
+        for (size_t k = 0; k + 1 < p.size() && r.path.size() < kPathMax; k += 2)
+            if (p[k].is_number() && p[k + 1].is_number())
+                r.path.push_back({static_cast<float>(std::clamp(p[k].get<double>(), -1.0e6, 1.0e6)), static_cast<float>(std::clamp(p[k + 1].get<double>(), -1.0e6, 1.0e6))});
     return r;
 }
 
@@ -217,6 +226,7 @@ void TrajectoryMemory::remember(const Configuration& c, const Maneuver& m, int l
             r.frame = static_cast<int>(learned->frame);
             r.joinAt = static_cast<int>(learned->joinAt);
             r.frames = tasFramesText(learned->frames);
+            r.path.assign(learned->path.begin(), learned->path.begin() + static_cast<std::ptrdiff_t>(std::min(learned->path.size(), Remembered::kPathMax)));
         }
         r.learnedAt = static_cast<int64_t>(std::time(nullptr));
     };
@@ -306,6 +316,55 @@ void TrajectoryMemory::resolve(uint64_t key, const std::string& level, RunCatego
                     }
     }
     save();
+}
+
+int TrajectoryMemory::tried(uint64_t key, const std::string& level, RunCategory category, int frame) {
+    int tries = 0;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        for (Remembered& r : entries_)
+            if (r.config.key == key)
+                for (TasMemoryUsage& u : r.usages)
+                    if (u.level == level && u.category == category && u.frame == frame && u.lead < r.leadFrames && u.resolved.empty()) {
+                        tries = ++u.tries;
+                        if (u.tries >= TasMemoryUsage::kMaxTries) u.resolved = "tried";
+                    }
+    }
+    save();
+    return tries;
+}
+
+void TrajectoryMemory::retry(uint64_t key, const std::string& level, RunCategory category, int frame) {
+    {
+        std::lock_guard<std::mutex> l(m_);
+        for (Remembered& r : entries_)
+            if (r.config.key == key)
+                for (TasMemoryUsage& u : r.usages)
+                    if (u.level == level && u.category == category && u.frame == frame && u.resolved == "tried") u.resolved.clear(), u.tries = 0;
+    }
+    save();
+}
+
+void TrajectoryMemory::keepRun(uint64_t key, const Maneuver& m, const Learned& learned, const Vec2& place, float clock) {
+    bool kept = false;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        for (Remembered& r : entries_) {
+            if (r.config.key != key || !(r.maneuver == m) || learned.runHash == 0 || learned.frames.empty()) continue;
+            if (r.runHash != 0 && !r.frames.empty() && !r.path.empty()) continue;  // (it has its run and its way)
+            if (r.runHash == 0 || r.frames.empty()) {
+                r.category = learned.category;
+                r.runHash = learned.runHash;
+                r.frame = static_cast<int>(learned.frame);
+                r.joinAt = static_cast<int>(learned.joinAt);
+                r.frames = tasFramesText(learned.frames);
+                if (!r.placed) r.placed = true, r.x = place.x, r.y = place.y, r.clock = clock;
+            }
+            if (r.path.empty()) r.path.assign(learned.path.begin(), learned.path.begin() + static_cast<std::ptrdiff_t>(std::min(learned.path.size(), Remembered::kPathMax)));
+            kept = true;
+        }
+    }
+    if (kept) save();
 }
 
 bool TrajectoryMemory::forget(uint64_t key) {

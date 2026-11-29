@@ -71,6 +71,7 @@
 #include "tools/tas/Course.h"
 #include "game/tas/TasMemoryFile.h"
 #include "tools/tas/Advice.h"
+#include "tools/tas/Target.h"
 #include "tools/tas/Director.h"
 #include "tools/tas/Memory.h"
 #include "tools/tas/Output.h"
@@ -394,6 +395,7 @@ int main(int argc, char** argv) {
     const double roundSeconds = std::max(0.1, std::atof(value("--round", "10").c_str())) * 60.0;
     opt.budgetSeconds = untilStopped ? roundSeconds : std::max(0.1, std::atof(value("--budget", "30").c_str())) * 60.0;
     opt.threads = std::clamp(std::atoi(value("--threads", "2").c_str()), 1, 64);
+    const int allThreads = opt.threads;  // (a round with an advice worker running takes one less)
     opt.beam = std::clamp(std::atoi(value("--beam", "24").c_str()), 4, 4096);
     opt.planner = !flag("--no-planner");
     opt.phaseLeads = !flag("--no-phase-leads");
@@ -485,18 +487,41 @@ int main(int argc, char** argv) {
                 adviceBoard->forget = [memory](uint64_t key) {
                     if (memory) memory->forget(key);
                 };
-                adviceBoard->onDone = [memory, levelId, category](const TasAdvice& a, const TasAdviceState& st) {
-                    // A faster run found (offered to the verification like any other: « applied »), or nothing at
-                    // that place (no spot in that configuration on the run any more, no earlier join: « nothing »):
-                    // the alarm off. An earlier join that does not carry to the exit (its lead offered for a
-                    // branch), or its minutes spent first: the run can still go faster, tried again next time.
+                // 2.106 (docs/TAS.md « Une configuration améliorée »): an attempt that gives no faster verified run
+                // is counted on the usage; the third training without a gain gives it up (« essayée 3 fois sans
+                // gain »: the alarm off, said in a thought).
+                auto failed = [memory, levelId, category, director](const TasAdvice& a) {
+                    const int tries = memory->tried(a.config, levelId, category, a.startFrame);
+                    if (tries >= TasMemoryUsage::kMaxTries)
+                        director->think(tas::Thought{"observe", "improve_given_up", {static_cast<double>(memory->numberOf(a.config)), static_cast<double>(tries)}, {}});
+                };
+                adviceBoard->onDone = [memory, levelId, category, failed](const TasAdvice& a, const TasAdviceState& st) {
+                    // A faster run found: its verdict decides (onVerdict). Nothing at that place (no spot in that
+                    // configuration on the run any more, no earlier join: « nothing »): the alarm off. An earlier join
+                    // that does not carry to the exit (its lead offered for a branch), or its minutes spent first: a
+                    // failed attempt, tried again next time until the third.
                     if (!memory || a.kind != TasAdvice::Kind::Apply) return;
-                    if (st.foundMs > 0) memory->resolve(a.config, levelId, category, a.startFrame, "applied");
-                    else if (st.leadFrames <= 0 && st.why != "time") memory->resolve(a.config, levelId, category, a.startFrame, "nothing");
+                    if (st.foundMs > 0) return;
+                    if (st.leadFrames <= 0 && st.why != "time") memory->resolve(a.config, levelId, category, a.startFrame, "nothing");
+                    else failed(a);
+                };
+                adviceBoard->onVerdict = [memory, levelId, category, failed](const TasAdvice& a, const TasAdviceState& st) {
+                    // The faster run kept (verified, written): the run updated. Refused or beaten: a failed attempt.
+                    if (!memory || a.kind != TasAdvice::Kind::Apply) return;
+                    if (st.verdict == "kept") memory->resolve(a.config, levelId, category, a.startFrame, "applied");
+                    else failed(a);
+                };
+                adviceBoard->retry = [memory](const TasAdvice& a) {
+                    // « Réessayer » (the game's file): the usage's count reset, the training told before it writes.
+                    RunCategory c = RunCategory::AnyPercent;
+                    if (memory && categoryFromId(a.category, c)) memory->retry(a.config, a.level, c, a.startFrame);
                 };
                 portfolio->setAdvice(adviceArm.get());
                 director->advice = adviceBoard.get();
-                training.tick = [adviceBoard] { adviceBoard->poll(); };
+                training.tick = [adviceBoard, adviceArm] {
+                    adviceBoard->poll();
+                    adviceArm->tick();  // (2.106: a Target advice's worker started, counted, ended)
+                };
             }
             training.refresh = [director, memory, adviceBoard, levelId](TasProgress& p) {
                 p.workers.clear();
@@ -564,10 +589,22 @@ int main(int argc, char** argv) {
     };
     std::mutex leadMutex;
     std::optional<PendingLead> pendingLead;
+    // 2.106 (docs/TAS.md « Concentrer les essayeurs »): the first section improvement that does not carry to the
+    // exit ends the round under way, so that the branch the director commits to it — the essayeurs carrying that
+    // improved state through the next sections to the finish — starts at once, not a round later.
+    std::atomic<bool> leadBreak{false};      // (the round's end without an advice board)
+    std::atomic<bool> leadCanBranch{false};  // a branch can be committed now (set at each round's start)
+    bool leadSaid = false;
     opt.onLead = [&](const std::vector<InputFrame>& prefix, size_t through, float lead, const std::string&) {
         std::lock_guard<std::mutex> l(leadMutex);
         if (!pendingLead || lead > pendingLead->lead + 1.0e-4f || (std::abs(lead - pendingLead->lead) <= 1.0e-4f && through > pendingLead->through))
             pendingLead = PendingLead{prefix, through, lead};
+        if (director && leadCanBranch.load() && !leadSaid && lead >= 0.05f) {
+            leadSaid = true;
+            director->think(tas::Thought{"decide", "focus_lead", {static_cast<double>(through), static_cast<double>(lead)}, {}});
+            if (adviceBoard) adviceBoard->roundBreak = true;
+            else leadBreak = true;
+        }
     };
     // The splits of a run at each checkpoint (the log: where a faster run gains).
     auto splitsLine = [&](const std::vector<InputFrame>& run) {
@@ -750,7 +787,10 @@ int main(int argc, char** argv) {
     }
     if (untilStopped || !training.progressFile.empty()) {
         tas::Course course(*level, content, category);
-        planner = tas::WindowPlanner(static_cast<int>(course.sectionEnds().size()));
+        // 2.106 (docs/TAS.md « Le front »): every essayeur on the earliest section that still has potential (the
+        // default); --rotate-windows: the windows rotating over the level as before (to compare).
+        planner = tas::WindowPlanner(static_cast<int>(course.sectionEnds().size()),
+                                     flag("--rotate-windows") ? tas::WindowPlanner::Mode::Rotate : tas::WindowPlanner::Mode::Frontier);
         std::vector<TasCheckpoint> cps;
         for (const tas::Waypoint& w : course.waypoints()) {
             if (w.kind != tas::Waypoint::Kind::Checkpoint || cps.size() >= static_cast<size_t>(TasAttemptWindow::kMaxSections)) continue;
@@ -939,6 +979,28 @@ int main(int argc, char** argv) {
     Verifier verifier;
     verifier.check = keep;
     verifier.start();
+    if (adviceArm) {
+        // 2.106 (docs/TAS.md « Priorités dans une arène »): what a Target advice's worker needs — the best run
+        // verified now, the verification of a faster run (like any other: source « advice »), the log.
+        tas::AdviceArm::TargetEnv env;
+        env.content = &content;
+        env.level = &*level;
+        env.category = category;
+        env.best = [&] {
+            std::lock_guard<std::mutex> l(keepMutex);
+            return best;
+        };
+        env.submit = [&](const std::vector<InputFrame>& run, float clock) {
+            const int64_t c = clockMs(clock), b = bestAtomic.load();
+            if (b > 0 && c >= b) return;
+            verifier.submit(run, c, "advice");
+        };
+        env.log = [&](const std::string& line) { say(line); };
+        env.stopped = [&] { return training.stop.load(); };
+        env.seed = baseSeed;
+        env.beam = opt.beam;
+        adviceArm->setTargetEnv(std::move(env));
+    }
     // 2.104 (docs/TAS.md « La carte du TAS »): the map of the training on a thread of its own — the
     // best run studied when it changes (its census, its path in the runs' file), the spots searched
     // put in the progress file every second.
@@ -985,7 +1047,9 @@ int main(int argc, char** argv) {
             if (t.joinable()) t.join();
         }
     } mapStop{mapDone, mapThread};
-    if (adviceBoard) opt.roundEnd = &adviceBoard->roundBreak;
+    opt.roundEnd = adviceBoard ? &adviceBoard->roundBreak : &leadBreak;
+    int focusAdvice = 0;      // 2.106: an advice « Concentrer les essayeurs ici » taken by this round (its id)
+    int64_t focusFrom = 0;    // ...and the best time then
     int spliceAdvice = 0;     // an advice « raccorder la course de départ » taken by this round (its id)
     int64_t spliceFrom = 0;   // ...and the best time then
     opt.onRun = [&](const std::vector<InputFrame>& run, float clock, const std::string& source) {
@@ -1187,6 +1251,56 @@ int main(int argc, char** argv) {
             return finish(TasPhase::Stopped, line, 0);
         }
     }
+    // --target <object>:<goal>[,<object>:<goal>…] (docs/TAS.md « Priorités dans une arène »): the beam over
+    // the section of the best run where that enemy's arena is fought, the enemy weighed as an advice says
+    // (goal: first, faster, spare, avoid), for --budget minutes; a faster run verified and written like any
+    // other, what the arena became said against the best run.
+    if (const std::string tg = value("--target", ""); !tg.empty()) {
+        if (best.empty()) return finish(TasPhase::Failed, "Une priorité demande une course de départ (--seed-replay)", 2);
+        tas::TargetOptions to;
+        for (std::string rest = tg; !rest.empty();) {
+            const size_t c = rest.find(',');
+            const std::string one = rest.substr(0, c);
+            rest = c == std::string::npos ? std::string() : rest.substr(c + 1);
+            const size_t colon = one.find(':');
+            tas::TargetPriority t;
+            t.objectId = one.substr(0, colon);
+            const std::string goal = colon == std::string::npos ? std::string("first") : one.substr(colon + 1);
+            if (goal == "first") t.goal = tas::TargetPriority::Goal::First;
+            else if (goal == "faster") t.goal = tas::TargetPriority::Goal::Faster;
+            else if (goal == "spare") t.goal = tas::TargetPriority::Goal::Spare;
+            else if (goal == "avoid") t.goal = tas::TargetPriority::Goal::Avoid;
+            else return finish(TasPhase::Failed, "Priorité inconnue : " + goal + " (first, faster, spare, avoid)", 2);
+            to.targets.push_back(std::move(t));
+        }
+        to.budgetSeconds = opt.budgetSeconds;
+        to.threads = opt.threads;
+        to.seed = baseSeed;
+        to.beam = opt.beam;
+        to.stop = &training.stop;
+        to.explored = &training.explored;
+        to.log = [&](const std::string& line) { say(line); };
+        to.onRun = [&](const std::vector<InputFrame>& run, float clock) { verifier.submit(run, clockMs(clock), "advice"); };
+        const tas::TargetOutcome r = tas::targetSearch(content, *level, category, best, to);
+        verifier.stop();
+        if (writeFailed) return finish(TasPhase::Failed, "Écriture impossible dans " + Paths::toUtf8(file.parent_path()), 1);
+        if (!r.why.empty()) return finish(TasPhase::Failed, "Priorité : rien à chercher (" + r.why + ")", 1);
+        auto orderOf = [](const tas::ArenaStudy& a) {
+            std::string o;
+            for (const tas::ArenaStudy::Kill& k : a.kills) {
+                char b[96];
+                std::snprintf(b, sizeof b, "%s%s %.3f", o.empty() ? "" : ", ", k.id.c_str(), static_cast<double>(k.clock));
+                o += b;
+            }
+            return o;
+        };
+        say("Meilleure course : arène vidée à " + std::to_string(r.before.clearClock) + " s ; " + orderOf(r.before));
+        if (r.obeyed) say("Avec la priorité : arène vidée à " + std::to_string(r.after.clearClock) + " s ; " + orderOf(r.after));
+        char line[200];
+        std::snprintf(line, sizeof line, "Priorité : %s", r.faster ? (formatRunTime(clockMs(r.bestClock)) + " -> " + formatRunTime(clockMs(r.clock))).c_str()
+                                                                     : "aucune course plus rapide");
+        return finish(TasPhase::Stopped, line, 0);
+    }
     // --phase (or --phase-source): a phase splice at the start of every round whose sources changed,
     // at most --phase-budget minutes (3).
     const bool phaseRounds = flag("--phase") || !phaseFiles.empty();
@@ -1297,6 +1411,8 @@ int main(int argc, char** argv) {
     // level; with a best run, the next ones a window of one or two sections (the rest follows the
     // best run), rotating over the level, sooner again where a round gained.
     int focusFirst = 0, focusLast = 0;
+    int64_t lastRoundGain = 0;  // 2.106: what the last round of the best run gained (ms: the front's thought)
+    const int baseBeam = opt.beam;
     int64_t roundFrom = 0;  // the best time when the round started (the branch's in its rounds)
     bool lastBranch = false;
     do {
@@ -1306,6 +1422,7 @@ int main(int argc, char** argv) {
             const int64_t gain = roundFrom > 0 && now > 0 ? std::max<int64_t>(0, roundFrom - now) : 0;
             if (lastBranch) branch.done(round - 1, focusFirst, focusLast, gain);
             else planner.done(round - 1, focusFirst, focusLast, gain);
+            lastRoundGain = lastBranch ? 0 : gain;
             opt.seed = baseSeed + static_cast<uint64_t>(round - 1) * 7919u;
         }
         drainAll();  // the last round's runs verified: the round starts from the best one
@@ -1334,6 +1451,8 @@ int main(int argc, char** argv) {
         }
         const bool branchRound = branch.roundIsBranch(round);
         lastBranch = branchRound;
+        leadBreak = false;
+        leadCanBranch = director && !branching && !branchRoot.empty();
         opt.onRun = branchRound ? std::function<void(const std::vector<InputFrame>&, float, const std::string&)>(branchOnRun) : mainOnRun;
         std::vector<PhaseSrc> branchSrc;
         if (branching && !branch.best().empty()) branchSrc.push_back({branch.best(), "la branche"});
@@ -1426,6 +1545,16 @@ int main(int argc, char** argv) {
                 opt.keepSeedSections = 0;
                 // (with the portfolio, from the first round: its strategies need a best run and a window)
                 if (untilStopped && (round > 1 || portfolio) && planner.sections() > 0) std::tie(focusFirst, focusLast) = planner.next(round);
+                // 2.106: « Concentrer les essayeurs ici »: the window of this round starts at the section asked.
+                if (adviceBoard && planner.sections() > 0)
+                    if (auto fa = adviceBoard->takeFocus()) {
+                        focusFirst = std::clamp(fa->section, 1, planner.sections());
+                        focusLast = std::min(planner.sections(), focusFirst + planner.width() - 1);
+                        focusAdvice = fa->id;
+                        focusFrom = bestMs;
+                        say("Conseil " + std::to_string(fa->id) + " : les essayeurs se concentrent sur les sections " + std::to_string(focusFirst) + " à " +
+                            std::to_string(focusLast));
+                    }
             } else if (round > 1 && !partialRun.empty()) {
                 // No run yet: from where the last round got to (its sections kept), with a longer round.
                 opt.seedRun = partialRun;
@@ -1442,6 +1571,16 @@ int main(int argc, char** argv) {
         training.closeWindow();  // the last round's attempts stay in their own window
         opt.windowFirst = focusFirst;
         opt.windowLast = focusLast;
+        // 2.106: the front said (where the essayeurs are, what the last round gained there); each new pass over the
+        // level searches deeper (a wider beam: other ways than the last pass's).
+        if (!branchRound && planner.mode() == tas::WindowPlanner::Mode::Frontier && focusFirst > 0 && focusAdvice == 0) {
+            opt.beam = baseBeam * (1 + (planner.pass() - 1) % 3);
+            if (director)
+                director->think(tas::Thought{"decide", "frontier",
+                                             {static_cast<double>(focusFirst), static_cast<double>(planner.sections()), static_cast<double>(allThreads),
+                                              static_cast<double>(planner.pass()), static_cast<double>(lastRoundGain) / 1000.0},
+                                             {}});
+        }
         training.edit([&](TasProgress& p) {
             p.phase = TasPhase::Searching;
             p.round = round;
@@ -1456,13 +1595,29 @@ int main(int argc, char** argv) {
             else if (branchRound) say(who + " : depuis la fin de la section " + std::to_string(branch.through()) + " de la branche");
             else say(who + " : tout le niveau");
         }
+        // 2.106: a Target advice's worker has a core of its own: the round's search takes one less.
+        opt.threads = std::max(1, allThreads - (adviceArm && adviceArm->working() && allThreads > 1 ? 1 : 0));
         const tas::SearchOutcome found = tas::search(content, *level, opt);
+        if (focusAdvice > 0) {
+            // The advice's round: what it gained (its runs verified like any other).
+            drainAll();
+            adviceBoard->focused(focusAdvice, focusFrom > 0 && bestMs > 0 && bestMs < focusFrom ? focusFrom - bestMs : 0);
+            focusAdvice = 0;
+        }
         if (spliceAdvice > 0) {
             // The advice's splice: where it finished, what it gained (its run verified like any other).
             const int64_t sc = found.spliceClock >= 0.0f ? clockMs(found.spliceClock) : 0;
             adviceBoard->spliced(spliceAdvice, sc, sc > 0 && spliceFrom > 0 && sc < spliceFrom ? spliceFrom - sc : 0);
             spliceAdvice = 0;
         }
+        // 2.106: an earlier arrival at the front's end that gives nothing at the finish (absorbed further on: a
+        // platform's cycle, a door, a wait) is no improvement: said so.
+        if (director && !branchRound && planner.mode() == tas::WindowPlanner::Mode::Frontier && focusFirst > 0 && clockMs(found.clock) >= roundFrom)
+            for (const auto& e : found.early)
+                if (static_cast<int>(e.sections) == focusFirst && e.lead >= 0.1f) {
+                    director->think(tas::Thought{"observe", "absorbed", {static_cast<double>(focusFirst), static_cast<double>(e.lead)}, {}});
+                    break;
+                }
         if (phaseRounds && !found.early.empty() && !training.stop.load()) {
             // The round's arrivals earlier than the best run that did not re-join it: realigned on
             // every source (docs/TAS.md « Le réalignement de phase »), the largest leads first.
@@ -1505,6 +1660,7 @@ int main(int argc, char** argv) {
         drainAll();
         if (writeFailed) break;
     } while (untilStopped && !training.stop.load());
+    if (adviceArm) adviceArm->stopWorkers();  // (its runs go to the verifier: stopped first)
     mapDone = true;
     if (mapThread.joinable()) mapThread.join();
     if (branching) branchVerifier.stop();

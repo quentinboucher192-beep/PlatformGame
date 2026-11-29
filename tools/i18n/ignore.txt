@@ -417,3 +417,7 @@ min
 move|walk|run
 stationary
 walk
+first
+spare
+arene|arenes|arena|arenas|embuscade|embuscades|ambush|ennemi|ennemis|enemy|enemies|monstre|monstres|monster|monsters|elle|she|peut|pourrait|devrait|doit|can|could|should|must|aller|devoir|go|need|fin|end|vague|vagues|wave|waves|dans|in|au|at
+memory

@@ -158,11 +158,30 @@ Course::Course(const LevelData& level, const ContentDatabase& content, RunCatego
     }
 }
 
+float TargetPriority::weight() const {
+    switch (goal) {
+        case Goal::First: return 4.0f;
+        case Goal::Faster: return 2.5f;
+        default: return 0.25f;  // Spare, Avoid: in an arena, last
+    }
+}
+
 Course::Bound Course::bind(GameWorld& w) const {
     Bound b;
     for (const Waypoint& wp : waypoints_) b.waypointEntity.push_back(wp.kind == Waypoint::Kind::Exit ? nullptr : w.entity(wp.objectId));
     for (auto& e : w.entities())
         if (keptKind(e->type())) b.kept.push_back(e.get());
+    for (const TargetPriority& t : targets_) {
+        Bound::Target x;
+        x.id = t.objectId;
+        x.spawn = dynamic_cast<const EnemySpawnEntity*>(w.entity(t.objectId));
+        if (!x.spawn) continue;  // (not an enemy of this level: nothing to weigh)
+        for (LevelEntity* e : b.kept)
+            if (const auto* zone = dynamic_cast<const CombatZoneEntity*>(e); zone && zone->lists(t.objectId)) x.zone = zone;
+        x.weight = t.weight();
+        x.goal = t.goal;
+        b.targets.push_back(std::move(x));
+    }
     return b;
 }
 
@@ -223,8 +242,18 @@ Progress Course::measure(GameWorld& w, const Bound& b, int fromWaypoint) const {
     // Every enemy an arena still asks for counts against a state the same way, whether its fight
     // has started or not (entering an arena costs nothing; beating its enemies is what counts), and
     // starting an arena is a step on the way.
+    // 2.106 (docs/TAS.md « Priorités dans une arène »): an enemy an advice gives a priority weighs its
+    // weight instead of 1 — its kill, its wounds, the way to it (none: every one alike).
+    auto weightOf = [&b](const Enemy& en) {
+        for (const Bound::Target& t : b.targets)
+            if (t.zone && t.id == en.objectId()) return t.weight;
+        return 1.0f;
+    };
     float seek = kInf;
     int left = 0, started = 0;
+    float leftWeight = 0.0f;  // the targets still to beat: their weight beyond 1
+    for (const Bound::Target& t : b.targets)
+        if (t.zone && !t.zone->cleared() && !t.spawn->defeated() && t.spawn->enemyAlive(w)) leftWeight += t.weight - 1.0f;
     for (LevelEntity* e : b.kept) {
         auto* zone = dynamic_cast<CombatZoneEntity*>(e);
         if (!zone || zone->cleared()) continue;
@@ -243,13 +272,25 @@ Progress Course::measure(GameWorld& w, const Bound& b, int fromWaypoint) const {
         }
         float nearest = kInf;
         for (const Enemy* en : zone->fightingEnemies(w)) {
-            nearest = std::min(nearest, (en->box.center() - player.box.center()).length());
+            const float weight = b.targets.empty() ? 1.0f : weightOf(*en);
+            // (a target first: its way counts as if it were `weight` times nearer; one left for last, farther)
+            nearest = std::min(nearest, (en->box.center() - player.box.center()).length() / weight);
             // The wounds count only here: an arena's enemies must fall for its doors to open.
-            if (!en->def().isBoss && en->alive()) p.wounds += 1.0f - en->hpRatio();
+            if (!en->def().isBoss && en->alive()) p.wounds += weight * (1.0f - en->hpRatio());
         }
         seek = std::min(seek, nearest);
     }
     p.enemiesLeft = left;
+    // Outside the arenas, an enemy to spare costs its wounds (and its death), one to avoid the nearness of
+    // Nova to it.
+    float spared = 0.0f;
+    for (const Bound::Target& t : b.targets) {
+        if (t.goal != TargetPriority::Goal::Spare && t.goal != TargetPriority::Goal::Avoid) continue;
+        const Enemy* en = t.spawn->enemy(w);
+        if (t.goal == TargetPriority::Goal::Spare && !t.zone) spared += !en || !en->alive() ? 1.0f : 1.0f - en->hpRatio();
+        if (t.goal == TargetPriority::Goal::Avoid && en && en->alive() && player.alive())
+            spared += std::max(0.0f, TargetPriority::kAvoidRadius - (en->box.center() - player.box.center()).length()) / TargetPriority::kAvoidRadius;
+    }
 
     // What the world did on the way.
     for (LevelEntity* e : b.kept)
@@ -273,7 +314,7 @@ Progress Course::measure(GameWorld& w, const Bound& b, int fromWaypoint) const {
 
     p.score = p.potential + 250.0f * static_cast<float>(p.milestones) + 120.0f * static_cast<float>(p.powers) + 400.0f * p.bosses + 100.0f * p.wounds +
               30.0f * static_cast<float>(p.health);
-    p.score += 250.0f * static_cast<float>(started) - 300.0f * static_cast<float>(left);
+    p.score += 250.0f * static_cast<float>(started) - 300.0f * (static_cast<float>(left) + leftWeight) - 300.0f * spared;
     if (p.fighting && std::isfinite(seek)) p.score += 0.5f * std::max(0.0f, 400.0f - seek);
     if (category_ == RunCategory::HundredPercent) p.score += 150.0f * static_cast<float>(p.collectibles);
     if (p.finished) p.score += 1.0e7f - p.clock * 1000.0f;

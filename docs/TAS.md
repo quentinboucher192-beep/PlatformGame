@@ -102,6 +102,8 @@ cmake --build build --target cosmic_tas
 | `--phase`, `--phase-source <replay>`, `--realign <replay>` | le réalignement de phase : une arrivée en avance continuée par la suite des autres courses, après les attentes qui remettent le niveau en phase ; voir [Le réalignement de phase](#le-réalignement-de-phase) |
 | `--branch <replay> [--branch-through <n>]` | une branche : les `n` premières sections du replay gardées, la suite entraînée avec sa propre meilleure course ; voir [La branche](#la-branche) |
 | `--no-phase-leads` | sans les pistes de phase (pour comparer) |
+| `--target <objet>:<but>[,…]` | (2.106) le faisceau sur la section où l'arène de cet ennemi est combattue, l'ennemi pesé comme un conseil le dit (`first`, `faster`, `spare`, `avoid`), `--budget` minutes ; voir [Priorités dans une arène](#priorités-dans-une-arène-2106) |
+| `--rotate-windows` | (2.106) les fenêtres tournent sur tout le niveau comme avant 2.106, au lieu du front (pour comparer) ; voir [Le front](#le-front-2106) |
 
 La course trouvée est **vérifiée** avant d'être écrite ; un fichier qui garde une course plus
 rapide (ou égale) du même niveau et de la même simulation n'est pas remplacé. Arrêtée (fichier ou
@@ -863,6 +865,27 @@ cuit en quelques images, la partie montrée d'abord), réduit dans la vue :
   par point d'accroche), les essayeurs ; un clic y va. À droite : les essayeurs (stratégie,
   sections, lieu, variation jouée, essais), les dernières pensées, les apprentissages, les conseils.
 
+**Les onglets des sections (2.106).** Sous le nom de chaque section, son **temps sur la meilleure
+course** (vert : plus rapide que sur la course de départ ; rouge : plus lent ; « — » quand il n'est pas
+connu, jamais un 0 inventé). Un badge bleu qui pulse compte les **essayeurs qui y essaient en ce
+moment** (leur essai en direct, placé par son instant sur la meilleure course ; sinon les sections
+qu'ils cherchent) ; un badge vert (« −0,12 s ») dit qu'**une amélioration y a été trouvée** depuis la
+dernière fois que l'onglet a été regardé, jusqu'à ce qu'il le soit.
+
+**Meilleure course (2.106).** Un onglet de plus : la meilleure course que l'entraînement a trouvée (sa
+course vérifiée ; avant elle, sa course jusqu'où elle va, ses sections faites), **en direct** (relue
+quand l'entraînement en écrit une plus rapide), **jouée par le jeu** (Lecture / Pause, image par image,
+×0,25 / ×0,5 / ×1, un clic sur la chronologie y va), contre **le TAS que le niveau montre aujourd'hui**
+(le livré ou celui publié en ligne) : l'en-tête dit l'écart total (« 1:12.908 · −0,017 s vs TAS actuel
+1:12.925 », ou « Rien de plus rapide … pour l'instant ») ; chaque endroit où elle gagne ou perd est
+**entouré** avec son écart (vert « −0,025 s », rouge « +0,010 s ») sur la vraie carte, sur la chronologie
+et par section (DÉPART → CP1 …). Les écarts viennent de la courbe d'écart des deux replays
+(`game/ghost/ReplayGap.h` : leurs trajectoires enregistrées le long du parcours, exactes aux points de
+passage), découpée en tronçons où l'écart va dans le même sens de 0,010 s au moins ; un clic sur un
+cercle va à ce moment du replay. Les conseils y sont aussi : leurs cadres sur la carte, leurs passages
+sur la chronologie ; un cercle dans le cadre d'un conseil dont la course a été gardée est le sien
+(« conseil n°2 · −0,025 s ») et un clic l'ouvre (ses mots, où il en est). `ui/screens/AdminTasBest.cpp`.
+
 **Section.** Le temps de la section sur la meilleure course et sur la course de départ, le gain ou
 la perte, et la **progression** : les points d'accroche cherchés sur la meilleure course actuelle
 parmi ceux qu'elle a (le **recensement** de l'outil). Sa carte (les points cherchés pleins et
@@ -954,6 +977,18 @@ du fichier, et de l'entraînement en cours (un conseil `forget` : il l'oublie av
 mémoire). Les configurations apprises avant la 2.104 se chargent toujours, sans replay (« Replay non
 disponible », avec la raison) : leurs entrées viennent alors de la description de leur manœuvre.
 
+**Sur la vraie carte (2.106).** Le détail d'une configuration montre « **Carte** » (par défaut) ou
+« **Replay** ». La carte est le vrai niveau, dessiné par le jeu comme l'onglet Carte, recadré sur son
+endroit, avec **le trajet de sa manœuvre** (les pieds de Nova toutes les 4 images, tels que l'outil l'a
+jouée) ; zoom à la molette, + / −, gâchettes, déplacement en glissant, flèches, stick ; « Recentrer ».
+Les lignes de la liste montrent la même carte en petit (sinon le dessin de la situation). Pourquoi
+le replay pouvait manquer : les configurations apprises avant 2.104 n'ont pas gardé leur course ; un
+défaut faisait aussi refuser un replay de la bonne version quand l'écran le lisait avant d'avoir
+recensé les niveaux de cet ordinateur (« le niveau a changé ») : il attend maintenant ce recensement.
+Une configuration sans course (ou sans trajet) **reçoit les siens à sa prochaine utilisation** : quand
+un entraînement la rejoue et qu'elle rejoint la course, l'outil garde cette course et le trajet
+(`TrajectoryMemory::keepRun`) ; c'est ce que l'écran dit.
+
 **Commentaires et conseils.** Les commentaires restent attachés à la configuration, sur cet
 ordinateur (`<dossier utilisateur>/tas/memory_comments.json`). **« On peut aller plus vite ici »**
 envoie un vrai conseil (`config`, par le même chemin que ceux de la carte) à l'entraînement en
@@ -982,12 +1017,22 @@ Au prochain entraînement de ce niveau et de cette catégorie, l'outil **appliqu
 configuration améliorée là où la meilleure course l'utilise (un conseil `apply` de l'outil lui-même,
 sur le cœur des conseils, 3 minutes) : la meilleure course jusqu'au point d'accroche, la nouvelle
 manœuvre, puis la recherche jusqu'à la fin avec les mêmes moyens que les autres (le retour sur la
-course, sinon une branche), vérifiée comme toute course. L'alarme s'éteint quand la course est mise
-à jour (« Configuration n°X appliquée : une course 0,xxx s plus rapide, je la vérifie. ») ou quand
-l'IA trouve que la nouvelle manœuvre ne fait rien gagner à cet endroit (« … je la laisse telle
-quelle. ») — dans les deux cas dit dans ses pensées. Une manœuvre qui rejoint la course plus tôt sans
-tenir jusqu'à l'arrivée (son avance proposée au directeur pour une branche) laisse l'alarme : la course
-peut encore aller plus vite, et l'entraînement suivant la réessaie.
+course, sinon une branche), vérifiée comme toute course. L'alarme s'éteint quand la course plus rapide
+est **vérifiée et gardée** (« Configuration n°X appliquée : une course 0,xxx s plus rapide, je la
+vérifie. ») ou quand l'IA trouve que la nouvelle manœuvre ne fait rien gagner à cet endroit (« … je la
+laisse telle quelle. ») — dans les deux cas dit dans ses pensées.
+
+**Essayée 3 fois sans gain (2.106).** Une manœuvre qui rejoint la course plus tôt sans tenir jusqu'à
+l'arrivée (son avance proposée au directeur pour une branche), une application qui épuise son temps,
+ou une course trouvée mais refusée ou dépassée à la vérification, est un **essai sans gain**, compté
+sur l'utilisation (`tries` dans `memory.json`). Au **troisième entraînement** sans course plus rapide
+vérifiée depuis elle, l'utilisation devient « essayée 3 fois sans gain » (`resolved: "tried"`) :
+l'alarme s'éteint, et une pensée le dit (« Configuration n°X : essayée 3 fois sans gain à cet endroit
+de la course, je ne l'y applique plus (« Réessayer » sur sa ligne la relance). »). Sa ligne dans
+« Configurations mémorisées » garde une petite note grise (« essayée 3 fois sans gain »), et son détail
+le bouton **« Réessayer »** (clavier, manette, souris) : le compte remis à zéro dans le fichier, et
+dans l'entraînement en cours par un conseil `retry` (il garde la mémoire et la réécrit) ; le prochain
+entraînement de la paire l'applique de nouveau.
 
 Mesure (`sylvanox_01` ANY%, course livrée, 2 cœurs) : en 5 minutes l'outil apprend 7 configurations
 avec leur course (un seul replay de 2 Ko pour les 7) ; rejouées par le jeu, chaque manœuvre posée dans
@@ -998,6 +1043,93 @@ d'abord … », testée sur le cœur des conseils à la première tranche du por
 première passe du faisceau) ; elle rejoint 1,233 s plus tôt, ne tient pas jusqu'à l'arrivée, garde
 1,225 s d'avance à la fin de la section 1, et le directeur fait de cette avance la branche du tour
 suivant.
+
+## Priorités dans une arène (2.106)
+
+Dans une arène, l'ordre des ennemis compte : « dans la première arène elle peut tuer le chien plus vite ;
+ensuite elle peut tuer le volant de gauche en premier pour ne pas aller devoir le tuer à la fin ». Ce
+combat n'est pas celui des trajectoires (qui varient les sauts d'un passage) mais celui du **faisceau**,
+qui sans priorité compte tous les ennemis d'une arène de la même façon et va vers le plus proche.
+
+**Les mots** (français ou anglais, `tasParseAdvice`) : « tue X en premier / kill X first », « tue X plus
+vite / kill X faster » (aussi « plus tôt », « sooner »), « ne tue pas X / don't kill X » (« épargne »,
+« spare »), « évite X / avoid X ». X est l'ennemi **encadré**, **cliqué** sur la carte (E, puis un clic
+sur lui) ou **nommé** par son genre dans les deux langues — chien / dog (traqueur), volant / flyer (tout
+ce qui vole : les sentinelles), sentinelle, drone, glowmite, scarabée, golem, et les mots du nom de chaque
+ennemi — avec « de gauche / left » ou « de droite / right » pour choisir parmi plusieurs (ceux du cadre
+et ceux des arènes qu'il touche). Une phrase peut en dire plusieurs (une par proposition, 4 au plus).
+Ce que l'IA a compris s'affiche en étiquettes : « Priorité : sentinelle de gauche (o219) », puis
+« Tuer en premier » (un clic change la priorité) ; un ennemi qu'elle ne peut pas désigner (plusieurs
+volants sans « de gauche ») est dit en orange et le conseil n'est pas envoyé.
+
+**Le poids** (`Course::setTargets`, `TargetPriority`) : dans la mesure d'un état du faisceau, l'ennemi
+pèse son poids au lieu de 1 — sa mort (300 par ennemi restant), ses blessures (100), le chemin vers lui
+(la distance divisée par le poids) : ×4 « en premier », ×2,5 « plus vite », ×0,25 « ne pas tuer » et
+« éviter » dans une arène (il doit tomber pour que les portes s'ouvrent : le dernier). Hors d'une arène,
+« ne pas tuer » coûte ses blessures et sa mort, « éviter » la proximité de Nova (120 px). Rien de la
+simulation ne change : seul le classement des états de la recherche.
+
+**L'essayeur du conseil** (`tools/tas/Target.h`, `AdviceArm::tick`) : un fil à lui, sur le cœur que le
+directeur donne au conseil (le tour en cours prend un cœur de moins pendant ce temps), lance le
+faisceau sur **la section où l'arène est combattue**, depuis l'état de la meilleure course au début de
+la section (les sections d'avant gardées, la suite qui rejoint la meilleure course), avec ces poids,
+pour ses minutes. Il étudie d'abord l'arène dans la meilleure course (quand elle commence, quand elle
+est vidée, l'ordre des victoires : pensée « Conseil N reçu : la meilleure course tue sentinelle de
+gauche (o219) à 39,9 s (3 sur 3 de sa vague) et vide l'arène à … ; je cherche la section 4 avec cette
+priorité sur un cœur. »), puis, à chaque passe, chaque chemin trouvé par la section : ce qu'il fait
+dans l'arène, et le plus rapide de ceux qui **font ce que le conseil demande** (en premier : il tombe
+le premier de sa vague ; plus vite : plus tôt que dans la meilleure course). Une course entière plus
+rapide passe par la même vérification que toutes les autres ; la pensée de fin dit le résultat
+honnête (« … une course 0,xxx s plus rapide … » ou « … le plus rapide vide l'arène à … et finit en …,
+pas plus vite que … : aucun gain. »). `cosmic_tas --target o218:faster,o219:first` fait la même chose
+en ligne de commande.
+
+**Mesure** (`sylvanox_01` ANY%, depuis la course livrée 1:12.908) : voir [Résultats](#résultats).
+
+## Où en est un conseil (2.106)
+
+Chaque conseil montre où il en est, **lu dans le fichier de progression** (jamais supposé) : dans la
+liste des conseils, sur son cadre de la carte et dans l'onglet de sa section. « envoyé, l'IA le lit… »,
+puis, si l'outil ne l'a pas lu au bout de 6 s, « pas encore lu : l'entraînement est-il lancé ? » ;
+« reçu par l'IA · en attente de son cœur » ; « en cours : 1 essayeur, 12 345 essais, meilleur
+−0,050 s » ; « terminé : gain de 0,025 s » ou « terminé : aucun gain (raison) ». Le gain d'un conseil
+est celui de **sa** course vérifiée et gardée (l'outil sait quel conseil a proposé chaque course) ;
+jamais un gain trouvé par une autre stratégie.
+
+## Concentrer les essayeurs (2.106)
+
+* **À la main** : « Concentrer les essayeurs ici » dans l'onglet d'une section envoie un conseil
+  `focus` : le tour en cours s'arrête, le suivant cherche la fenêtre qui commence à cette section (le
+  reste suit la meilleure course).
+* **D'elle-même** : la première amélioration d'une section qui ne tient pas jusqu'à l'arrivée (son
+  avance proposée pour une branche, 0,05 s au moins) arrête le tour en cours ; le directeur engage
+  aussitôt la branche qui la porte, section après section, jusqu'à l'arrivée (pensée « Section k
+  améliorée de x s mais la suite ne tient pas : je concentre les essayeurs sur la suite, depuis là
+  jusqu'à l'arrivée. »). Les onglets des sections montrent où sont les essayeurs (le badge).
+
+## Le front (2.106)
+
+« Pourquoi elles travaillent des sections du CP4-5 alors que ça va changer si on améliore le début ? »
+Depuis 2.106, un entraînement met **tous les essayeurs sur la même section** : le **front**, la
+première section qui a encore du potentiel, depuis la meilleure course du moment (`WindowPlanner`,
+mode `Frontier`).
+
+* Un tour cherche la fenêtre d'une section, le front ; tout le reste suit la meilleure course (les
+  raccords), le directeur répartit ses stratégies (trajectoires, exploration…) dans cette fenêtre.
+* **Adopter aussitôt** : chaque tour part de la meilleure course vérifiée ; une amélioration n'est
+  jugée qu'à l'arrivée (une course entière plus rapide, vérifiée), jamais au temps de la section.
+  Une arrivée plus tôt au bout du front qui ne gagne rien à l'arrivée (absorbée plus loin : une
+  plateforme, un cycle, une attente) est dite comme telle (pensée « … ce n'est pas une
+  amélioration »). Une avance qui ne tient pas jusqu'au bout part dans une branche, portée jusqu'à
+  l'arrivée (ci-dessus).
+* Un tour qui gagne garde le front sur sa section (3 tours de suite au plus) ; un tour sans gain le
+  fait avancer d'une section ; après la dernière, une **nouvelle passe** depuis le début, plus
+  profonde (le faisceau ×2, puis ×3). Pensée à chaque tour : « Front : CP2 → CP3, 3 essayeurs (passe
+  1) ; amélioration adoptée −0,031 s, on poursuit jusqu'à l'arrivée. »
+* Exceptions : un conseil garde son cœur (il peut viser une autre section) ; un « Concentrer les
+  essayeurs ici » prend le tour suivant.
+* `--rotate-windows` : l'ancienne rotation des fenêtres (pour comparer). Mesure : voir
+  [Résultats](#résultats).
 
 ## Vérification
 
@@ -1339,17 +1471,17 @@ ses fils, et la course finale est rejouée sur le tas normal avec d'autres régl
 
 ## Résultats
 
-Calculés avec `cosmic_tas` 1 (jeu 2.92.0, simulation 19), sur nos machines, en une seule recherche
-partie de rien (sans course de départ) :
-
-| Niveau | Catégorie | Meilleur temps trouvé par la machine | Essais simulés | Recherche | Morts, dégâts, collectibles |
+| Niveau | Catégorie | Meilleur temps trouvé par la machine | Essais simulés | Livrée avec | Morts, dégâts, collectibles |
 |---|---|---|---|---|---|
-| Les Ruines Suspendues (`sylvanox_01`) | ANY% | **1:26.692** | 549 337 | 20 min, 2 fils | 0 mort, 1 dégât, 24 sur 75 |
+| Les Ruines Suspendues (`sylvanox_01`) | ANY% | **1:12.908** | 23 225 603 | 2.106 (simulation 21) | 0 mort, 1 dégât, 20 sur 75 |
 
-Course trouvée après 9,7 min (1:26.733 ; les points de passage à 11,0 s, 30,1 s, 39,7 s, 51,4 s,
-64,7 s et 83,5 s), puis affinée jusqu'à la fin du budget (1:26.692). Pour comparer : la médaille
-de platine du niveau demande moins de 3:20. Les autres niveaux et catégories ne sont pas encore
-calculés (sur demande) : leurs écrans n'affichent rien tant que leur fichier manque.
+Points de passage : 9,758 s, 24,108 s, 35,092 s, 46,550 s, 56,908 s et 69,808 s. Trouvée par un
+entraînement de nuit (l'IA du TAS, simulation 21) parti de la course livrée avant elle (1:23.900, 2.100 :
+gardée pour les tests qui dépendent de sa forme, `tests/data/tas_old/sylvanox_01/`), vérifiée par la
+lecture normale des replays du jeu (`verifyTasReplay`) et jamais à travers un mur. La première course
+de la machine (1:26.692, 2.92, 20 min sur 2 fils) est dans l'historique du dépôt.
+
+%RESULTS%
 
 ---
 

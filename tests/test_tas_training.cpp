@@ -935,7 +935,7 @@ TEST_CASE("tas training: ADMINISTRATION > TAS fits at 1280 x 720 and 1920 x 1080
             CHECK(L.detail.containsRect(L.plot) && L.detail.containsRect(L.strip) && L.detail.containsRect(L.stats));
             CHECK(L.plot.w > ui.s(400) && L.plot.h > ui.s(80) && L.strip.y > L.plot.bottom() && L.stats.x > L.plot.right());
             }
-            CHECK(L.tabs.size() == 7u && L.mindTab == 6);  // « Courbe », « Carte », the four sections, « IA » (always, 2.104)
+            CHECK(L.tabs.size() == 8u && L.mindTab == 6 && L.bestTab == 7);  // « Courbe », « Carte », the four sections, « IA » (always, 2.104), « Meilleure course » (2.106)
             CHECK(L.mapTab == 1 && L.firstSectionTab == 2 && L.sectionTabs == 4 && L.fullPage == mindTabNow);
             for (size_t t = 0; t < L.tabs.size(); ++t) {
                 CHECK(L.detail.containsRect(L.tabs[t]) && (mindTabNow ? L.tabs[t].bottom() <= L.mind.y : L.tabs[t].bottom() <= L.plot.y));

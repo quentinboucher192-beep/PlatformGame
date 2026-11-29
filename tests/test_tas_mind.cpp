@@ -117,7 +117,7 @@ TEST_CASE("tas mind: the trajectories find the double jump at 7.9 s, the memory 
     if (!level) return;
     std::vector<InputFrame> best;
     std::string why;
-    if (!tas::readSeedReplay(Paths::toUtf8(tasRoot() / "sylvanox_01" / "ANY_PERCENT.cprz"), "sylvanox_01", best, why)) return;
+    if (!tas::readSeedReplay(std::string("tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz"), "sylvanox_01", best, why)) return;
     tas::Course course(*level, content, RunCategory::AnyPercent);
     std::vector<std::unique_ptr<tas::Sim>> own;
     std::vector<tas::Sim*> sims;

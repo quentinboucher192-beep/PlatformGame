@@ -12,6 +12,13 @@
 // * a SPLICE advice (« raccorder la course de départ »): the run the training started from becomes a
 //   guide of the next round's splice (section by section, the fastest way among the best run and its
 //   guides, Search.cpp); the round under way ends at once for it.
+// * 2.106, a TARGET advice (« tue le volant de gauche en premier », docs/TAS.md « Priorités dans une
+//   arène »): a worker of its own (AdviceArm::tick) runs the beam over the section where that enemy's arena
+//   is fought, from the best run's state, the enemy weighed as the words say (Target.h), on the core the
+//   director gives it (the round's own search takes one core less meanwhile); a faster run is verified
+//   like any other, the arena's outcome said in its thoughts.
+// * 2.106, a RETRY advice (« Réessayer »): a usage of a configuration given up after three trainings
+//   without a gain is tried again (its count reset in the memory the training keeps).
 //
 // Where each one stands goes to the progress file (TasAdviceState) and to the thoughts (« Conseil
 // reçu… », « Conseil testé… »). Nothing of the file is trusted beyond its bounds (TasAdvice::fromJson).
@@ -27,10 +34,17 @@
 #include <string>
 #include <vector>
 
+#include "game/online/OnlineTypes.h"
 #include "game/tas/TasAdvice.h"
 #include "game/tas/TasProgress.h"
 #include "tools/tas/Strategy.h"
+#include "tools/tas/Target.h"
 #include "tools/tas/Trajectory.h"
+
+namespace cosmic {
+class ContentDatabase;
+struct LevelData;
+}  // namespace cosmic
 
 namespace cosmic::tas {
 
@@ -75,12 +89,23 @@ public:
     /// tool's own advice, at the start of a training): its key, the spot's frame, its number, the gain
     /// of its improvement (ms). Returns its id.
     int addApply(uint64_t config, int frame, int number, int64_t improvedMs);
-    /// What to do when a Forget advice comes (the memory), when an advice is done (an Apply: the usage resolved).
+    /// What to do when a Forget advice comes (the memory), when an advice is done (an Apply: the usage resolved),
+    /// when the run it found has its verdict (2.106: an Apply's usage resolved only by a run kept), when a
+    /// Retry advice comes (2.106: the usage's count reset).
     std::function<void(uint64_t config)> forget;
     std::function<void(const TasAdvice& a, const TasAdviceState& st)> onDone;
+    std::function<void(const TasAdvice& a, const TasAdviceState& st)> onVerdict;
+    std::function<void(const TasAdvice& a)> retry;
+    /// 2.106: a Target advice's worker started (the best run's arena: `before`), and done.
+    void targetStarted(int id, const ArenaStudy& before, float bestClock);
+    void targetDone(int id, const TargetOutcome& r);
     /// A splice advice waiting for the next round (taken once); `roundBreak` set while one waits.
     std::optional<TasAdvice> takeSplice();
     void spliced(int id, int64_t clockMs, int64_t gainMs);
+    /// 2.106: a Focus advice (« Concentrer les essayeurs ici ») waiting for the next round (taken once), and
+    /// its round done (what it gained).
+    std::optional<TasAdvice> takeFocus();
+    void focused(int id, int64_t gainMs);
     std::atomic<bool> roundBreak{false};
 
     /// A run verified (or refused) by the writer: the advice that found it says so.
@@ -96,6 +121,7 @@ private:
         bool announced = false;
         int64_t spotsLeft = 0;
         int number = 0;  // an Apply: the configuration's number
+        bool verdictSaid = false;
     };
     int applies_ = 0;
     Entry* find(int id);
@@ -112,11 +138,39 @@ private:
 class AdviceArm {
 public:
     AdviceArm(AdviceBoard& board, const TrajectoryOptimizer::Options& base, TrajectoryMemory* memory = nullptr);
+    ~AdviceArm();
     void run(const std::vector<Sim*>& sims, const Slice& slice);
     /// Every spot the advice searched (the map), from any thread.
     std::vector<TrajectorySpot> spots() const;
 
+    /// 2.106: what a Target advice's worker needs from the training: the level, the best run now (verified)
+    /// and its time, the verification of a faster run, the log, whether the training stops.
+    struct TargetEnv {
+        const ContentDatabase* content = nullptr;
+        const LevelData* level = nullptr;
+        RunCategory category = RunCategory::AnyPercent;
+        std::function<std::vector<InputFrame>()> best;
+        std::function<void(const std::vector<InputFrame>& run, float clock)> submit;
+        std::function<void(const std::string&)> log;
+        std::function<bool()> stopped;
+        uint64_t seed = 1;
+        int beam = 24;
+    };
+    void setTargetEnv(TargetEnv env);
+    /// The progress writer's thread, every half second: the current Target advice's worker started (a core
+    /// of its own), its attempts counted, its end said (AdviceBoard::targetDone).
+    void tick();
+    /// A Target advice's worker runs now (the round's own search takes one core less).
+    bool working() const;
+    /// The worker stopped and joined (before the training's verifier stops).
+    void stopWorkers();
+
 private:
+    struct TargetJob;
+    std::unique_ptr<TargetJob> target_;
+    std::optional<TargetEnv> env_;
+    std::atomic<bool> stop_{false};
+
     AdviceBoard& board_;
     TrajectoryOptimizer::Options base_;
     TrajectoryMemory* memory_ = nullptr;

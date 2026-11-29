@@ -32,11 +32,13 @@
 #include "game/GameServices.h"
 #include "game/gameplay/GameRenderer.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/enemies/EnemyDefinition.h"
 #include "game/player/Player.h"
 #include "game/tas/TasCurve.h"
 #include "game/tas/TasTraining.h"
 #include "ui/online/RaidWidgets.h"
 #include "ui/screens/AdminTas.h"
+#include "ui/screens/AdminTasParts.h"
 #include "ui/widgets/Charts.h"
 #include "ui/widgets/CosmicFrame.h"
 #include "ui/widgets/UIContext.h"
@@ -44,19 +46,8 @@
 namespace cosmic {
 
 using namespace tasadmin;
+using namespace tasmap;
 
-/// The level drawn small: its world (an editor's: nothing moves), its renderer (terrain baked over frames).
-struct AdminTas::LevelView {
-    std::string levelId;
-    int state = 0;  // 1: its file read on a thread, 2: ready, 3: unavailable
-    std::future<std::optional<LevelData>> reading;
-    std::string mount;
-    LevelData level;
-    std::unique_ptr<GameWorld> world;
-    GameRenderer renderer;
-    size_t terrainLeft = 1;
-    Rect lastWindow;
-};
 
 namespace {
 
@@ -77,6 +68,10 @@ Color workerColor(size_t i) {
     static const Color c[] = {{255, 159, 67, 255}, {255, 107, 213, 255}, {61, 224, 192, 255}, {120, 170, 255, 255}, {255, 230, 110, 255}, {200, 130, 255, 255}};
     return c[i % 6];
 }
+
+}  // namespace
+
+namespace tasmap {
 
 /// « 10,984 s », « −1,549 s », « +2,000 s » (seconds, the French decimal comma).
 std::string seconds(int64_t ms, bool sign) {
@@ -115,17 +110,6 @@ std::vector<int64_t> sectionTimes(const std::vector<int64_t>& splits, int64_t ti
     out.push_back(timeMs - prev);
     return out;
 }
-
-/// The runs the sections compare: the best one now and the one the training started from.
-struct RunTimes {
-    int sections = 0;
-    int64_t bestMs = 0, startMs = 0;
-    std::vector<int64_t> bestSplits, startSplits;
-    std::vector<int64_t> best, start;  // per section
-    int64_t splitAt(const std::vector<int64_t>& splits, int k) const {  // the clock at the start of section k
-        return k <= 0 ? 0 : static_cast<size_t>(k - 1) < splits.size() ? splits[static_cast<size_t>(k - 1)] : 0;
-    }
-};
 
 RunTimes runTimesOf(const TasProgress* p, const TasCurveVersion* v, int checkpoints) {
     RunTimes r;
@@ -191,6 +175,10 @@ void fitView(AdminTas::MapView& v, const Rect& box, const Rect& dst) {
     v.cy = box.center().y;
     v.set = true;
 }
+
+}  // namespace tasmap
+
+namespace {
 
 /// A polyline of world points (x, y pairs), plain or dashed.
 void polyline(Renderer& R, const AdminTas::MapView& v, const Rect& dst, const TasPath& pts, Color c, float th, float dash = 0.0f) {
@@ -308,6 +296,166 @@ bool AdminTas::canAdvise(const Row& row, std::string* why) const {
     return true;
 }
 
+int64_t tasadmin::adviceGainMs(const TasAdviceState* st) {
+    // Only a run of the advice verified and kept (written): its gain on the best run it started from.
+    return st && st->foundMs > 0 && st->verdict == "kept" ? std::max<int64_t>(0, st->gainMs) : 0;
+}
+
+std::string tasadmin::shortDelta(int64_t ms) {
+    char b[40];
+    std::snprintf(b, sizeof b, "%s%.2f s", ms < 0 ? "−" : ms > 0 ? "+" : "", static_cast<double>(ms < 0 ? -ms : ms) / 1000.0);
+    std::string s = b;
+    std::replace(s.begin(), s.end(), '.', ',');
+    return s;
+}
+
+namespace {
+
+/// Why an advice done gained nothing, in a few words (French).
+std::string noGainWhy(const TasAdvice& a, const TasAdviceState& st) {
+    const bool config = a.kind == TasAdvice::Kind::Config || a.kind == TasAdvice::Kind::Apply;
+    if (st.why == "no_spot") return config ? "pas sur la meilleure course" : "aucun point d'accroche dans le cadre";
+    if (st.why == "no_power") return "ce pouvoir n'est pas porté là";
+    if (st.why == "no_seed") return "course de départ inconnue";
+    if (st.why == "no_arena") return "cet ennemi n'est dans aucune arène combattue";
+    if (st.why == "no_run" || st.why == "no_target") return "rien à chercher";
+    if (st.foundMs > 0 && st.verdict == "refused") return "course refusée à la vérification";
+    if (st.foundMs > 0 && st.verdict == "beaten") return "dépassée par une course plus rapide";
+    if (a.kind == TasAdvice::Kind::Target) {
+        if (st.obeying <= 0) return "aucun chemin ne fait ce qu'il demande";
+        if (st.finishMs > 0 && st.bestRunMs > 0) return "le plus rapide qui le fait finit " + seconds(st.finishMs - st.bestRunMs, true) + " après";
+        return "pas plus rapide";
+    }
+    if (st.leadFrames > 0) return "rejoint " + seconds(static_cast<int64_t>(st.leadFrames) * 1000 / 120, false) + " plus tôt sans tenir jusqu'à l'arrivée";
+    if (a.kind == TasAdvice::Kind::Splice || a.kind == TasAdvice::Kind::Focus) return "pas plus rapide";
+    if (st.why == "time") return "temps écoulé sans course plus rapide";
+    return config ? "rien de plus rapide" : "aucune ne rejoint plus tôt";
+}
+
+/// The best advance it found so far (ms; 0: nothing yet), for « meilleur −0,050 s ».
+int64_t advanceOf(const TasAdvice& a, const TasAdviceState& st) {
+    if (st.foundMs > 0 && st.gainMs > 0) return st.gainMs;
+    if (a.kind == TasAdvice::Kind::Target) return st.finishMs > 0 && st.bestRunMs > st.finishMs ? st.bestRunMs - st.finishMs : 0;
+    return st.leadFrames > 0 ? static_cast<int64_t>(st.leadFrames) * 1000 / 120 : 0;
+}
+
+}  // namespace
+
+std::string tasadmin::adviceLive(const TasAdvice& a, const TasAdviceState* st, double unreadSeconds, int* tone) {
+    if (tone) *tone = 0;
+    if (!st) {
+        if (unreadSeconds >= 6.0) {
+            if (tone) *tone = -1;
+            return "pas encore lu : l'entraînement est-il lancé ?";
+        }
+        return "envoyé, l'IA le lit…";
+    }
+    if (st->status == "queued")
+        return a.kind == TasAdvice::Kind::Splice || a.kind == TasAdvice::Kind::Focus ? std::string("reçu par l'IA · au tour suivant")
+                                                                                       : std::string("reçu par l'IA · en attente de son cœur");
+    if (st->status == "testing") {
+        if (a.kind == TasAdvice::Kind::Splice) return "en cours : assemblage du tour";
+        if (a.kind == TasAdvice::Kind::Focus) return "en cours : les essayeurs sur la section";
+        const int64_t adv = advanceOf(a, *st);
+        const std::string who = st->workers == 1 ? std::string("1 essayeur") : std::to_string(st->workers) + " essayeurs";
+        const std::string tries = st->tried == 1 ? std::string("1 essai") : countText(st->tried) + " essais";
+        if (adv > 0) {
+            if (tone) *tone = 1;
+            return "en cours : " + who + ", " + tries + ", meilleur " + seconds(-adv, false);
+        }
+        return "en cours : " + who + ", " + tries + ", rien de plus rapide encore";
+    }
+    if (const int64_t g = adviceGainMs(st); g > 0) {
+        if (tone) *tone = 1;
+        return "terminé : gain de " + seconds(g, false);
+    }
+    if (st->foundMs > 0 && st->verdict.empty()) {
+        if (tone) *tone = 1;
+        return "terminé : " + seconds(-st->gainMs, false) + ", en vérification";
+    }
+    if (st->kind == "forget") return "terminé : oubliée";
+    if (st->kind == "retry") return "terminé : réessayée au prochain entraînement";
+    if (tone) *tone = -1;
+    return "terminé : aucun gain (" + noGainWhy(a, *st) + ")";
+}
+
+std::string tasadmin::adviceShort(const TasAdvice& a, const TasAdviceState* st, double unreadSeconds, int* tone) {
+    if (tone) *tone = 0;
+    if (!st) {
+        if (unreadSeconds >= 6.0 && tone) *tone = -1;
+        return unreadSeconds >= 6.0 ? "pas encore lu" : "envoyé";
+    }
+    if (st->status == "queued") return "reçu";
+    if (st->status == "testing") return "en cours";
+    if (const int64_t g = adviceGainMs(st); g > 0) {
+        if (tone) *tone = 1;
+        return seconds(-g, false);
+    }
+    if (st->foundMs > 0 && st->verdict.empty()) return "en vérification";
+    if (st->kind == "forget" || st->kind == "retry") return "fait";
+    if (tone) *tone = -1;
+    return "aucun gain";
+}
+
+int tasadmin::essayeursIn(const TasProgress& p, int k) {
+    int n = 0;
+    for (const TasWorker& w : p.workers) {
+        if (w.live && w.clockMs > 0 && !p.bestSplits.empty()) {
+            // Its try now: the section of its clock on the best run.
+            int s = 0;
+            while (static_cast<size_t>(s) < p.bestSplits.size() && w.clockMs >= p.bestSplits[static_cast<size_t>(s)]) ++s;
+            n += s == k ? 1 : 0;
+            continue;
+        }
+        const int last = w.last < 0 ? 1000 : w.last;
+        n += k >= w.first && k <= last ? 1 : 0;
+    }
+    return n;
+}
+
+std::vector<GapMark> tasadmin::gapMarks(const std::vector<std::pair<double, int64_t>>& samples, int64_t minMs, const std::function<Vec2(double)>& feetAt,
+                                        const std::function<int(double)>& sectionAt) {
+    std::vector<GapMark> out;
+    if (samples.size() < 2) return out;
+    // A stretch goes on while the gap keeps moving the same way (a turn back by less than minMs / 2 is noise);
+    // it is kept when it moved by minMs or more.
+    size_t start = 0, peak = 0;
+    int dir = 0;
+    auto close = [&](size_t a, size_t b) {
+        while (a + 1 < b && samples[a + 1].second == samples[a].second) ++a;  // (a flat start is not part of the change)
+        const int64_t d = samples[b].second - samples[a].second;
+        if (std::llabs(d) < minMs || b <= a) return;
+        GapMark m;
+        m.from = samples[a].first;
+        m.to = samples[b].first;
+        m.t = (m.from + m.to) * 0.5;
+        m.deltaMs = d;
+        if (feetAt) m.at = feetAt(m.t);
+        if (sectionAt) m.section = sectionAt(m.t);
+        out.push_back(m);
+    };
+    for (size_t i = 1; i < samples.size(); ++i) {
+        const int64_t g = samples[i].second, gp = samples[peak].second;
+        if (dir == 0) {
+            if (g != samples[start].second) dir = g > samples[start].second ? 1 : -1, peak = i;
+            continue;
+        }
+        if ((dir > 0 && g > gp) || (dir < 0 && g < gp)) {  // (a flat stretch keeps its first sample: the change ends there)
+            peak = i;
+            continue;
+        }
+        if (std::llabs(g - gp) * 2 >= minMs) {
+            // Turned back for real: the stretch to its peak, a new one from there.
+            close(start, peak);
+            start = peak;
+            peak = i;
+            dir = g > samples[start].second ? 1 : -1;
+        }
+    }
+    if (dir != 0) close(start, peak);
+    return out;
+}
+
 std::vector<AdminTas::TabInfo> AdminTas::tabsOf(const Row& row) const {
     std::vector<TabInfo> out = {{TabKind::Curve, 0}, {TabKind::Map, 0}};
     const TasProgress* p = mapProgress(row);
@@ -318,6 +466,8 @@ std::vector<AdminTas::TabInfo> AdminTas::tabsOf(const Row& row) const {
         for (int k = 0; k <= n; ++k) out.push_back({TabKind::Section, k});
     // « IA »: the thoughts of the training under way, the configurations of the memory (always there).
     out.push_back({TabKind::Mind, 0});
+    // 2.106: « Meilleure course »: the best run of the training against the TAS shown today (always there).
+    out.push_back({TabKind::Best, 0});
     return out;
 }
 
@@ -325,7 +475,7 @@ bool AdminTas::fullPageTab(const Row& row) const {
     const auto tabs = tabsOf(row);
     if (cpTab_ < 0 || cpTab_ >= static_cast<int>(tabs.size())) return false;
     const TabKind k = tabs[static_cast<size_t>(cpTab_)].kind;
-    return k == TabKind::Map || k == TabKind::Section || k == TabKind::Mind;
+    return k == TabKind::Map || k == TabKind::Section || k == TabKind::Mind || k == TabKind::Best;
 }
 
 float AdminTas::drawTabs(const Row& row, const Rect& r, const std::vector<TabInfo>& tabs) {
@@ -356,12 +506,14 @@ float AdminTas::drawTabs(const Row& row, const Rect& r, const std::vector<TabInf
                 x.subColor = th.textDim;
                 break;
             case TabKind::Section: {
+                // 2.106: the section's own time on the best run (« — » when not known: never a 0 made up), green or
+                // red when it gained or lost on the run the training started from.
                 x.title = sectionTabName(t.section, n);
                 x.flex = true;
                 const size_t k = static_cast<size_t>(t.section);
-                if (k < rt.best.size() && k < rt.start.size()) {
-                    const int64_t d = rt.best[k] - rt.start[k];
-                    x.sub = seconds(d, true);
+                if (k < rt.best.size() && rt.best[k] > 0) {
+                    x.sub = seconds(rt.best[k], false);
+                    const int64_t d = k < rt.start.size() ? rt.best[k] - rt.start[k] : 0;
                     x.subColor = d < 0 ? th.success : d > 0 ? th.danger : th.textDim;
                 } else {
                     x.sub = "—";
@@ -372,6 +524,11 @@ float AdminTas::drawTabs(const Row& row, const Rect& r, const std::vector<TabInf
             case TabKind::Mind:
                 x.title = "IA";
                 x.sub = "pensées · mémoire";
+                x.subColor = th.textDim;
+                break;
+            case TabKind::Best:
+                x.title = "Meilleure course";
+                x.sub = "replay · gains sur le TAS";
                 x.subColor = th.textDim;
                 break;
         }
@@ -412,24 +569,71 @@ float AdminTas::drawTabs(const Row& row, const Rect& r, const std::vector<TabInf
         ui.consumeNavigation(true, false);
         if (t != cpTab_) cpTab_ = t, tip_ = charts::Tip{};
     }
+    // 2.106: each section's best time when its tab was last seen (a gain since: a green badge until it is seen).
+    std::vector<int64_t>& seen = sectionSeen_[TasPair{row.local.levelId, row.local.category}.key()];
+    if (seen.size() < rt.best.size()) seen.resize(rt.best.size(), 0);
+    for (size_t k = 0; k < rt.best.size(); ++k)
+        if (seen[k] <= 0) seen[k] = rt.best[k];  // (known from now on: no badge for what was there before)
     float x = r.x;
     for (size_t i = 0; i < ts.size(); ++i) {
         const Rect tr{x, r.y, w[i], r.h};
         x += w[i] + gap;
         const bool on = static_cast<int>(i) == cpTab_;
+        if (on && tabs[i].kind == TabKind::Section && static_cast<size_t>(tabs[i].section) < rt.best.size())
+            seen[static_cast<size_t>(tabs[i].section)] = rt.best[static_cast<size_t>(tabs[i].section)];
         const bool hover = ui.acceptsInput() && ui.usingPointer() && tr.contains(input.mousePos()) && !capturesKeys();
         if (hover && input.mousePressed(SDL_BUTTON_LEFT)) cpTab_ = static_cast<int>(i), tip_ = charts::Tip{};
         R.fillRoundedRect(tr, ui.s(7), on ? Color{28, 44, 84, 245} : hover ? Color{22, 36, 64, 235} : Color{16, 22, 44, 225});
         R.drawRoundedRect(tr, ui.s(7), on ? Color{58, 74, 133, 255} : kCardLine, 1.0f);
         if (on) R.fillRect({tr.x + ui.s(6), tr.y + ui.s(1), std::max(0.0f, tr.w - ui.s(12)), ui.s(2.5f)}, kCyan);
         if (on && tp.keys) R.drawRoundedRect(tr.expanded(ui.s(2)), ui.s(8), th.text.withAlpha(200), std::max(1.0f, ui.s(1.5f)));
-        const Rect inner{tr.x + ui.s(5), tr.y + ui.s(3), std::max(0.0f, tr.w - ui.s(10)), tr.h - ui.s(6)};
+        Rect inner{tr.x + ui.s(5), tr.y + ui.s(3), std::max(0.0f, tr.w - ui.s(10)), tr.h - ui.s(6)};
+        // 2.106: a section's badges — the essayeurs trying there now (a count, pulsing), at the top right (the title
+        // kept off it, centred in what is left); a gain not seen yet (green, « −0,12 s »), on the line under it.
+        int trying = 0;
+        std::string gainLabel;
+        if (tabs[i].kind == TabKind::Section) {
+            const size_t k = static_cast<size_t>(tabs[i].section);
+            if (p) trying = essayeursIn(*p, tabs[i].section);
+            if (k < rt.best.size() && k < seen.size() && seen[k] > 0 && rt.best[k] > 0 && rt.best[k] < seen[k]) gainLabel = shortDelta(rt.best[k] - seen[k]);
+        }
+        const float h1 = inner.h * 0.54f;
+        if (trying > 0) {
+            const std::string c = std::to_string(trying);
+            const float d = std::max(ui.s(15), ui.text().measure(c, FontFace::Bold, ui.s(10.5f)).x + ui.s(8));
+            if (inner.w > d * 2.0f + ui.s(30)) {
+                const float pulse = 0.5f + 0.5f * std::sin(pulse_ * 5.0f);
+                const Rect br{tr.right() - ui.s(3) - d, tr.y + ui.s(3), d, ui.s(15)};
+                R.fillRoundedRect(br.expanded(ui.s(1.5f) * pulse), ui.s(8), kCyan.withAlpha(static_cast<uint8_t>(60 + 80 * pulse)));
+                R.fillRoundedRect(br, ui.s(7.5f), kCyan);
+                text(c, br, 10.5f, Color{8, 14, 30, 255}, FontFace::Bold, Align::Center);
+                inner.x += d + ui.s(2), inner.w -= 2.0f * (d + ui.s(2));  // (both sides: the title stays centred)
+                ++layout_.tabBadges;
+            }
+        }
         if (ts[i].sub.empty()) {
             text(ts[i].title, inner, fT, on ? th.text : th.textDim, FontFace::Bold, Align::Center);
         } else {
-            const float h1 = inner.h * 0.54f;
             text(ts[i].title, {inner.x, inner.y, inner.w, h1}, fT, on ? th.text : th.textDim, FontFace::Bold, Align::Center);
-            text(ts[i].sub, {inner.x, inner.y + h1, inner.w, inner.h - h1}, fS, ts[i].subColor, FontFace::Body, Align::Center);
+            Rect subR{tr.x + ui.s(5), inner.y + h1, std::max(0.0f, tr.w - ui.s(10)), inner.h - h1};
+            if (!gainLabel.empty()) {
+                const float gw = ui.text().measure(gainLabel, FontFace::Bold, ui.s(10)).x + ui.s(10);
+                if (gw <= subR.w) {
+                    const float subW = ui.text().measure(ts[i].sub, FontFace::Body, ui.s(fS)).x + ui.s(4);
+                    // The time and the badge side by side when both fit, else the badge alone.
+                    const bool both = subW + ui.s(4) + gw <= subR.w;
+                    const float total = both ? subW + ui.s(4) + gw : gw;
+                    const float x0 = subR.center().x - total * 0.5f;
+                    const Rect gr{x0 + (both ? subW + ui.s(4) : 0.0f), subR.center().y - ui.s(7), gw, ui.s(14)};
+                    R.fillRoundedRect(gr, ui.s(7), th.success.withAlpha(45));
+                    R.drawRoundedRect(gr, ui.s(7), th.success, 1.0f);
+                    text(gainLabel, gr, 10, th.success, FontFace::Bold, Align::Center);
+                    ++layout_.gainBadges;
+                    if (both) text(ts[i].sub, {x0, subR.y, subW, subR.h}, fS, ts[i].subColor, FontFace::Body, Align::Center);
+                    subR.w = 0.0f;
+                }
+            }
+            if (subR.w > 0.0f) text(ts[i].sub, subR, fS, ts[i].subColor, FontFace::Body, Align::Center);
         }
         layout_.tabs.push_back(tr);
         if (tabs[i].kind == TabKind::Map) layout_.mapTab = static_cast<int>(i);
@@ -438,6 +642,7 @@ float AdminTas::drawTabs(const Row& row, const Rect& r, const std::vector<TabInf
             ++layout_.sectionTabs;
         }
         if (tabs[i].kind == TabKind::Mind) layout_.mindTab = static_cast<int>(i);
+        if (tabs[i].kind == TabKind::Best) layout_.bestTab = static_cast<int>(i);
     }
     return r.h;
 }
@@ -451,22 +656,34 @@ Rect AdminTas::levelBox(const std::string& levelId) const {
     return {0, 0, 3200, 1200};
 }
 
-bool AdminTas::drawLevel(const std::string& levelId, const Rect& dst, const MapView& v) {
-    UIContext& ui = g_.ui;
-    Renderer& R = ui.r();
-    R.fillRect(dst, kMapBg);
-    if (!levelView_ || levelView_->levelId != levelId) {
-        // Its file read and parsed on a thread (« Chargement de la carte… » meanwhile), its world made
-        // here once it is (its textures are the renderer's), its terrain baked over the next frames.
-        levelView_ = std::make_shared<LevelView>();
-        levelView_->levelId = levelId;
-        levelView_->state = 1;
+AdminTas::LevelView* AdminTas::levelFor(const std::string& levelId) {
+    if (levelId.empty()) return nullptr;
+    // The level of the map first, then the others drawn lately (2.106: the configurations of other levels), a few.
+    std::shared_ptr<LevelView> found;
+    if (levelView_ && levelView_->levelId == levelId) found = levelView_;
+    for (auto it = levelCache_.begin(); !found && it != levelCache_.end(); ++it)
+        if ((*it)->levelId == levelId) {
+            found = *it;
+            levelCache_.erase(it);
+            levelCache_.insert(levelCache_.begin(), found);  // (the most recent first)
+            break;
+        }
+    if (!found) {
+        // One level read at a time (the others wait their turn): its file read and parsed on a thread (« Chargement
+        // de la carte… » meanwhile), its world made here once it is (its textures are the renderer's), its terrain
+        // baked over the next frames.
+        for (const auto& c : levelCache_)
+            if (c->state == 1) return nullptr;
+        found = std::make_shared<LevelView>();
+        found->levelId = levelId;
+        found->state = 1;
         const ContentDatabase* content = &g_.content;
-        levelView_->reading = std::async(std::launch::async, [content, levelId] { return content->loadLevel(levelId); });
-        return false;
+        found->reading = std::async(std::launch::async, [content, levelId] { return content->loadLevel(levelId); });
+        levelCache_.insert(levelCache_.begin(), found);
+        while (levelCache_.size() > 4) levelCache_.pop_back();
     }
-    LevelView& L = *levelView_;
-    if (L.state == 1 && L.reading.valid() && L.reading.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return false;
+    LevelView& L = *found;
+    if (L.state == 1 && L.reading.valid() && L.reading.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return nullptr;
     if (L.state == 1) {
         L.state = 3;
         if (auto lvl = L.reading.get()) {
@@ -485,11 +702,48 @@ bool AdminTas::drawLevel(const std::string& levelId, const Rect& dst, const MapV
             Log::warn("TAS : carte de {} indisponible (niveau illisible)", levelId);
         }
     }
+    return L.state == 2 && L.world ? &L : nullptr;
+}
+
+bool AdminTas::drawLevel(const std::string& levelId, const Rect& dst, const MapView& v) {
+    UIContext& ui = g_.ui;
+    Renderer& R = ui.r();
+    R.fillRect(dst, kMapBg);
+    if (!levelView_ || levelView_->levelId != levelId) {
+        // The level of the map changes: the one before kept among the others (drawn again without a new load).
+        if (levelView_) {
+            bool kept = false;
+            for (const auto& c : levelCache_) kept = kept || c == levelView_;
+            if (!kept) levelCache_.insert(levelCache_.begin(), levelView_);
+            while (levelCache_.size() > 4) levelCache_.pop_back();
+        }
+        levelView_.reset();
+        for (const auto& c : levelCache_)
+            if (c->levelId == levelId) levelView_ = c;
+        if (!levelView_) {
+            levelFor(levelId);  // (its reading started)
+            for (const auto& c : levelCache_)
+                if (c->levelId == levelId) levelView_ = c;
+        }
+        if (!levelView_) return false;
+    }
+    LevelView* L = levelFor(levelId);
+    if (!L) return false;
+    return drawLevelView(*L, dst, v);
+}
+
+bool AdminTas::drawLevelView(LevelView& L, const Rect& dst, const MapView& v) {
+    UIContext& ui = g_.ui;
+    Renderer& R = ui.r();
     if (L.state != 2 || !L.world) return false;
     const Rect win = visibleWorld(v, dst);
     ResourceManager& res = g_.app.resources();
     if (!L.mount.empty()) res.pushMount(Paths::fromUtf8(L.mount));
-    if (L.terrainLeft > 0) L.terrainLeft = L.renderer.bakeTerrain(R, 6.0, &win);  // a few ms a frame, the part shown first
+    if (L.terrainLeft > 0 && L.bakedAt != ui.time()) {
+        // A few ms a frame, the part shown first (once a frame: the configurations draw the same level several times).
+        L.bakedAt = ui.time();
+        L.terrainLeft = L.renderer.bakeTerrain(R, 6.0, &win);
+    }
     L.lastWindow = win;
     WorldView wv;
     wv.scale = v.scale;
@@ -505,6 +759,97 @@ bool AdminTas::drawLevel(const std::string& levelId, const Rect& dst, const MapV
     R.setView(WorldView{});
     R.popClip();
     if (!L.mount.empty()) res.popMount();
+    return true;
+}
+
+bool AdminTas::drawConfigMap(const TasMemoryRecord& e, const Rect& r, MapView* view, const std::string& id) {
+    // 2.106 (docs/TAS.md « Configurations mémorisées »): the configuration on the real level — the game's own
+    // drawing, as the map's — around its place, the way its maneuver goes (recorded by the tool) on it.
+    UIContext& ui = g_.ui;
+    const UITheme& th = ui.theme();
+    Renderer& R = ui.r();
+    InputManager& in = ui.input();
+    if (!e.placed || e.level.empty() || r.w < ui.s(24) || r.h < ui.s(16)) return false;
+    R.fillRect(r, kMapBg);
+    // The box to show: the way (and the place), with a margin.
+    Rect box{e.x - 120.0f, e.y - 110.0f, 240.0f, 150.0f};
+    for (const Vec2& q : e.path) {
+        const float x0 = std::min(box.x, q.x - 60.0f), y0 = std::min(box.y, q.y - 70.0f);
+        const float x1 = std::max(box.right(), q.x + 60.0f), y1 = std::max(box.bottom(), q.y + 40.0f);
+        box = {x0, y0, x1 - x0, y1 - y0};
+    }
+    LevelView* L = levelFor(e.level);
+    MapView v;
+    if (view) {
+        if (!view->set) fitView(*view, box, r);
+        // Zoom (the wheel, + / −, the triggers), move (a drag, the arrows, the left stick), as the map's.
+        const charts::Pointing pp = charts::pointing(ui, id, r);
+        ui.claimWheel(r);
+        auto zoomAt = [&](Vec2 screen, float k) {
+            const Vec2 w0 = toWorld(*view, r, screen);
+            view->scale = std::clamp(view->scale * k, 0.08f, 4.0f);
+            const Vec2 w1 = toWorld(*view, r, screen);
+            view->cx += w0.x - w1.x, view->cy += w0.y - w1.y;
+        };
+        if (pp.mouse) {
+            if (in.wheel() != 0.0f) zoomAt(in.mousePos(), std::pow(1.18f, in.wheel()));
+            if (in.mousePressed(SDL_BUTTON_LEFT)) memDrag_ = true, memDragFrom_ = in.mousePos(), memDragView_ = *view;
+        }
+        if (memDrag_) {
+            if (in.mouseDown(SDL_BUTTON_LEFT)) {
+                view->cx = memDragView_.cx - (in.mousePos().x - memDragFrom_.x) / view->scale;
+                view->cy = memDragView_.cy - (in.mousePos().y - memDragFrom_.y) / view->scale;
+            } else {
+                memDrag_ = false;
+            }
+        }
+        if (pp.keys) {
+            const Rect vis = visibleWorld(*view, r);
+            const float dt = std::clamp(ui.dt(), 0.0f, 0.1f);
+            if (in.menuPressed(Action::MenuLeft)) view->cx -= vis.w / 8.0f;
+            if (in.menuPressed(Action::MenuRight)) view->cx += vis.w / 8.0f;
+            ui.consumeNavigation(true, false);
+            const Vec2 ls = in.leftStick();
+            if (std::abs(ls.x) > 0.2f || std::abs(ls.y) > 0.2f) {
+                view->cx += ls.x * vis.w * 0.6f * dt, view->cy += ls.y * vis.h * 0.6f * dt;
+                ui.consumeNavigation(true, true);
+            }
+            const float lt = in.leftTrigger() > 0.08f ? in.leftTrigger() : 0.0f, rt = in.rightTrigger() > 0.08f ? in.rightTrigger() : 0.0f;
+            if (rt - lt != 0.0f) zoomAt(r.center(), std::exp((rt - lt) * 1.6f * dt));
+        }
+        if (pp.any() && !ui.editingText()) {
+            if (in.commandPressed(Action::ViewZoomIn)) zoomAt(r.center(), 1.25f);
+            if (in.commandPressed(Action::ViewZoomOut)) zoomAt(r.center(), 0.8f);
+        }
+        if (L) {
+            const Rect lb = L->level.bounds;
+            view->cx = std::clamp(view->cx, lb.x, lb.right());
+            view->cy = std::clamp(view->cy, lb.y, lb.bottom());
+        }
+        v = *view;
+    } else {
+        fitView(v, box, r);
+        v.scale = std::clamp(v.scale, 0.12f, 1.6f);
+    }
+    if (!L) {
+        if (r.h >= ui.s(30)) text("Chargement de la carte…", {r.x + ui.s(6), r.center().y - ui.s(9), r.w - ui.s(12), ui.s(18)}, 12, th.textDim, FontFace::Body, Align::Center);
+        return true;
+    }
+    drawLevelView(*L, r, v);
+    R.pushClip(r);
+    // The way of the maneuver (Nova's feet every 4 frames, as the tool played it), its start and its end.
+    const float lt = std::max(1.5f, ui.s(view ? 2.5f : 2.0f));
+    for (size_t i = 1; i < e.path.size(); ++i)
+        R.drawLine(toScreen(v, r, e.path[i - 1].x, e.path[i - 1].y), toScreen(v, r, e.path[i].x, e.path[i].y), kViolet, lt);
+    const Vec2 spot = toScreen(v, r, e.x, e.y);
+    R.drawRing(spot, ui.s(view ? 7.0f : 4.5f), std::max(1.5f, ui.s(2.0f)), kGreen);
+    if (!e.path.empty()) {
+        const Vec2 end = toScreen(v, r, e.path.back().x, e.path.back().y);
+        R.fillRoundedRect({end.x - ui.s(3), end.y - ui.s(3), ui.s(6), ui.s(6)}, ui.s(3), kViolet);
+    }
+    R.popClip();
+    ++layout_.configMaps;
+    if (view) layout_.configMapShown = true;
     return true;
 }
 
@@ -609,6 +954,14 @@ void AdminTas::mapInput(const std::string& id, const Rect& dst, MapView& v, cons
             if (frameWorld_.w * v.scale >= ui.s(10) && frameWorld_.h * v.scale >= ui.s(10)) {
                 openAdvice(frameWorld_, std::string());
                 advice_.section = sectionMap;
+            } else if (const std::string hit = enemyAt(frameFrom_, ui.s(14) / std::max(1.0e-3f, v.scale)); !hit.empty()) {
+                // 2.106: a click on an enemy: the advice is about it (its frame around it).
+                Rect box{frameFrom_.x - 48.0f, frameFrom_.y - 48.0f, 96.0f, 96.0f};
+                for (const LevelObject& o : levelView_->level.objects)
+                    if (o.id == hit) box = o.rect.expanded(40.0f);
+                openAdvice(box, std::string());
+                advice_.section = sectionMap;
+                advice_.clicked = hit;
             } else {
                 framing_ = Framing::Armed;  // (a click: drawn again)
             }
@@ -806,9 +1159,10 @@ void AdminTas::drawOverlays(const Row& row, const Rect& dst, const MapView& v, i
             if (p)
                 for (const TasAdviceState& s : p->advice)
                     if (s.id == a.id) st = &s;
-            char b[64];
-            std::snprintf(b, sizeof b, "Conseil %d · %s", a.id, adviceStatusText(st, true).c_str());
+            char b[96];
+            std::snprintf(b, sizeof b, "Conseil %d · %s", a.id, adviceShort(a, st, adviceUnread(row, a.id, st), nullptr).c_str());
             adviceLabels.push_back({fr, b});
+            ++layout_.adviceStatus;
             ++layout_.adviceDrawn;
         }
         if ((framing_ == Framing::Armed || framing_ == Framing::Drawing) && framingSection_ == !map) {
@@ -1291,10 +1645,13 @@ void AdminTas::drawMapSide(const Row& row, const Rect& r) {
             float cy = inner.y;
             char head[32];
             std::snprintf(head, sizeof head, "Conseil %d", a.id);
-            const std::string status = adviceStatusText(st, true);
-            const float sw = std::min(inner.w * 0.55f, ui.text().measure(status, FontFace::Body, ui.s(12)).x + ui.s(4));
+            // 2.106: its gain for real (its run verified and kept) or « aucun gain », « en cours »… at the right.
+            int stone = 0;
+            const double unread = adviceUnread(row, a.id, st);
+            const std::string status = adviceShort(a, st, unread, &stone);
+            const float sw = std::min(inner.w * 0.55f, ui.text().measure(status, FontFace::Bold, ui.s(12.5f)).x + ui.s(4));
             text(head, {inner.x, cy, inner.w - sw - ui.s(6), ui.s(17)}, 12.5f, th.text, FontFace::Bold);
-            text(status, {inner.right() - sw, cy, sw, ui.s(17)}, 12, st && st->status == "done" ? th.success : kCyan, FontFace::Body, Align::Right);
+            text(status, {inner.right() - sw, cy, sw, ui.s(17)}, 12.5f, stone > 0 ? th.success : stone < 0 ? th.textDim : kCyan, FontFace::Bold, Align::Right);
             cy += ui.s(18);
             if (!a.text.empty()) cy += paragraph("« " + a.text + " »", inner.x, cy, inner.w, 11.5f, th.textDim, 2, FontFace::Body, true);
             const std::string sectionName = a.section > 0 ? sectionTabName(a.section - 1, nCp) : std::string();
@@ -1312,16 +1669,17 @@ void AdminTas::drawMapSide(const Row& row, const Rect& r) {
                 if (total > 0) R.fillRoundedRect({bar.x, bar.y, bar.w * static_cast<float>(tried) / static_cast<float>(total), bar.h}, ui.s(2.5f), kCyan);
                 cy += ui.s(11);
             }
-            std::string left;
-            if (a.kind == TasAdvice::Kind::Trajectory || a.kind == TasAdvice::Kind::Config) left = countText(tried) + " / " + countText(total) + " variations";
-            int tone = 0;
-            const std::string result = adviceResult(a, st, &tone);
-            const Color rc = tone > 0 ? th.success : tone < 0 ? th.danger : th.textDim;
-            if (cy + ui.s(16) <= in.bottom()) {
-                const float rw = std::min(inner.w * (left.empty() ? 1.0f : 0.55f), ui.text().measure(result, FontFace::Body, ui.s(11.5f)).x + ui.s(4));
-                if (!left.empty()) text(left, {inner.x, cy, inner.w - rw - ui.s(6), ui.s(16)}, 11.5f, th.textDim);
-                text(result, {inner.right() - rw, cy, rw, ui.s(16)}, 11.5f, rc, FontFace::Body, Align::Right);
+            if ((a.kind == TasAdvice::Kind::Trajectory || a.kind == TasAdvice::Kind::Config) && cy + ui.s(16) <= in.bottom()) {
+                text(countText(tried) + " / " + countText(total) + " variations", {inner.x, cy, inner.w, ui.s(16)}, 11.5f, th.textDim);
                 cy += ui.s(17);
+            }
+            // Where it stands, read back from the training (« reçu par l'IA », « en cours : … », « terminé : … »).
+            int tone = 0;
+            const std::string live = adviceLive(a, st, unread, &tone);
+            const Color rc = tone > 0 ? th.success : tone < 0 ? th.warm : kCyan;
+            if (cy + ui.s(16) <= in.bottom()) {
+                cy += paragraph(live, inner.x, cy, inner.w, 11.5f, rc, 2);
+                ++layout_.adviceStatus;
             }
             const Rect cardR{in.x, cardTop, in.w, cy + ui.s(6) - cardTop};
             R.drawRoundedRect(cardR, ui.s(8), Color{44, 61, 110, 255}, 1.0f);
@@ -1332,6 +1690,74 @@ void AdminTas::drawMapSide(const Row& row, const Rect& r) {
 }
 
 // ------------------------------------------------------------------ the advice's popover
+
+double AdminTas::adviceUnread(const Row& row, int id, const TasAdviceState* st) {
+    const std::string key = TasPair{row.local.levelId, row.local.category}.key() + "#" + std::to_string(id);
+    if (st) {
+        adviceUnread_.erase(key);
+        return 0.0;
+    }
+    auto it = adviceUnread_.find(key);
+    if (it == adviceUnread_.end()) it = adviceUnread_.emplace(key, g_.ui.time()).first;
+    return std::max(0.0, static_cast<double>(g_.ui.time() - it->second));
+}
+
+std::vector<TasAdviceEnemy> AdminTas::adviceEnemies(const Rect& frame) const {
+    std::vector<TasAdviceEnemy> out;
+    if (!levelView_ || levelView_->state != 2) return out;
+    const LevelData& level = levelView_->level;
+    const i18n::Dictionary& en = i18n::dictionary(Language::English);
+    // The arenas the frame touches: their enemies are named too (« le volant de gauche » of the whole arena).
+    std::vector<std::string> arena;
+    for (const LevelObject& z : level.objects) {
+        if (z.type != "combat_zone" || !z.rect.intersects(frame)) continue;
+        std::string waves = z.propStr("waves"), id;
+        for (char c : waves + ";") {
+            if (c == ',' || c == ';') {
+                const size_t a = id.find_first_not_of(' '), b = id.find_last_not_of(' ');
+                if (a != std::string::npos) arena.push_back(id.substr(a, b - a + 1));
+                id.clear();
+            } else {
+                id += c;
+            }
+        }
+        if (waves.empty())
+            for (const LevelObject& e : level.objects)
+                if (e.type == "enemy" && z.rect.contains(e.rect.center())) arena.push_back(e.id);
+    }
+    for (const LevelObject& o : level.objects) {
+        if (o.type != "enemy") continue;
+        const bool inFrame = frame.contains(o.rect.center());
+        if (!inFrame && std::find(arena.begin(), arena.end(), o.id) == arena.end()) continue;
+        TasAdviceEnemy e;
+        e.id = o.id;
+        e.kind = o.propStr("enemy", "glowmite");
+        const EnemyDefinition* d = g_.content.enemy(e.kind);
+        const std::string fr = d ? d->name : e.kind;
+        e.name = tasEnemyShortName(e.kind, fr);
+        e.words = tasEnemyWords(e.kind, fr, en.translate(fr), d && d->flying, (d && d->isBoss) || o.prop<bool>("boss", false));
+        e.x = o.rect.center().x;
+        e.y = o.rect.center().y;
+        e.inFrame = inFrame;
+        out.push_back(std::move(e));
+    }
+    return out;
+}
+
+std::string AdminTas::enemyAt(Vec2 world, float radius) const {
+    if (!levelView_ || levelView_->state != 2) return {};
+    std::string best;
+    float bestD = radius;
+    for (const LevelObject& o : levelView_->level.objects) {
+        if (o.type != "enemy") continue;
+        const float d = (o.rect.center() - world).length();
+        if (d <= bestD || o.rect.expanded(radius * 0.5f).contains(world)) {
+            if (d <= bestD) bestD = d;
+            best = o.id;
+        }
+    }
+    return best;
+}
 
 std::vector<TasAdvicePower> AdminTas::advicePowers() const {
     std::vector<TasAdvicePower> out;
@@ -1398,9 +1824,11 @@ void AdminTas::drawAdvicePopover(const Row& row, const Rect& bounds) {
     const std::vector<TasAdvicePower> powers = advicePowers();
     if (advice_.parsedFor != advice_.text) {
         advice_.parsedFor = advice_.text;
-        TasAdviceParse r = tasParseAdvice(advice_.text, powers);
+        // 2.106: the enemies of the frame (and of the arenas it touches) the words can name, the one clicked.
+        TasAdviceParse r = tasParseAdvice(advice_.text, powers, adviceEnemies(advice_.world), advice_.clicked);
         advice_.draft = r.advice;
         advice_.unknown = r.unknown;
+        advice_.unresolved = r.unresolved;
     }
     advice_.draft.x0 = advice_.world.x;
     advice_.draft.y0 = advice_.world.y;
@@ -1428,7 +1856,7 @@ void AdminTas::drawAdvicePopover(const Row& row, const Rect& bounds) {
     text("Compris comme (clique une étiquette pour la corriger) :", {in.x, y, in.w, ui.s(17)}, 12, th.textDim);
     y += ui.s(20);
     // The labels, in rows (each one measured, wrapped to the popover's width).
-    const std::vector<TasAdviceChip> chips = tasAdviceChips(advice_.draft, advice_.unknown, sectionTabName(section, nCp), powers);
+    const std::vector<TasAdviceChip> chips = tasAdviceChips(advice_.draft, advice_.unknown, sectionTabName(section, nCp), powers, advice_.unresolved);
     {
         float cx = in.x;
         const float ch = ui.s(26), fs = 12.5f;
@@ -1463,10 +1891,16 @@ void AdminTas::drawAdvicePopover(const Row& row, const Rect& bounds) {
     }
     // What the AI understands (never a language model), what it does not.
     y += paragraph("L'IA du TAS n'est pas un modèle de langage : elle reconnaît le vocabulaire du TAS (saut, double saut, maintenu longtemps / pas longtemps, premier / deuxième, "
-                   "glissade, plus tôt / plus tard, pouvoirs, raccord). Ce qu'elle ne comprend pas apparaît en orange et n'est pas envoyé.",
-                   in.x, y, in.w, 11.5f, th.textDim, 4);
+                   "glissade, plus tôt / plus tard, pouvoirs, raccord ; tue / ne tue pas / évite un ennemi, en premier / plus vite, chien, volant, de gauche / de droite). "
+                   "Ce qu'elle ne comprend pas apparaît en orange et n'est pas envoyé.",
+                   in.x, y, in.w, 11.5f, th.textDim, 5);
     std::string why;
-    const bool can = canAdvise(row, &why);
+    bool can = canAdvise(row, &why);
+    if (can && advice_.draft.kind == TasAdvice::Kind::Target && (advice_.draft.targets.empty() || !advice_.unresolved.empty())) {
+        // (a « tue X » whose enemy is not told is not sent: which one first)
+        can = false;
+        why = "Précise l'ennemi : encadre-le, clique dessus sur la carte (E, puis un clic) ou nomme-le (chien, volant de gauche…).";
+    }
     const std::string err = !advice_.error.empty() ? advice_.error : !can ? why : std::string();
     if (!err.empty()) y += ui.s(4) + paragraph(err, in.x, y + ui.s(4), in.w, 11.5f, th.danger, 2);
     // Annuler / Envoyer à l'IA, at the bottom.
@@ -1763,6 +2197,54 @@ void AdminTas::drawSectionTab(const Row& row, const Rect& r, int k) {
         const Rect boxR{sin.x, top, sin.w, py + ui.s(10) - top};
         R.drawRoundedRect(boxR, ui.s(8), Color{44, 61, 110, 255}, 1.0f);
         sy = boxR.bottom() + ui.s(10);
+    }
+    // 2.106: « Concentrer les essayeurs ici » (an advice: the next round's window starts at this section), and the
+    // advice of this section with where each one stands, read back from the training.
+    if (sy + ui.s(44) < sin.bottom()) {
+        const std::string fl = "Concentrer les essayeurs ici";
+        const float flw = std::min(sin.w, ui.text().measure(fl, FontFace::Bold, ui.s(14)).x + ui.s(26));
+        const Rect fb{sin.x, sy, flw, ui.s(30)};
+        layout_.focusButton = fb;
+        std::string why;
+        const bool can = canAdvise(row, &why);
+        if (!can && ui.acceptsInput() && ui.usingPointer() && fb.contains(ui.input().mousePos()) && charts::showTip(ui, rowTip_, {fb.center().x, fb.y}, fb))
+            rowTip_.title = why;
+        if (button("focus_here", fb, fl, can)) {
+            TasAdvice f;
+            f.kind = TasAdvice::Kind::Focus;
+            f.section = k + 1;
+            const Rect box = sectionBox(row, k);
+            f.x0 = box.x, f.y0 = box.y, f.x1 = box.right(), f.y1 = box.bottom();
+            f.text = "Concentrer les essayeurs ici";
+            std::string bad;
+            if (g_.tasTraining.sendAdvice({row.local.levelId, row.local.category}, f, &bad))
+                say_("Demande envoyée : les essayeurs se concentrent sur cette section au tour suivant.", false);
+            else
+                say_(bad, true);
+        }
+        sy += ui.s(36);
+    }
+    {
+        std::vector<TasAdvice> here;
+        for (const TasAdvice& a : adviceSent(row))
+            if (a.section == k + 1 && a.kind != TasAdvice::Kind::Forget && a.kind != TasAdvice::Kind::Retry) here.push_back(a);
+        if (!here.empty() && sy + ui.s(40) < sin.bottom()) {
+            title("CONSEILS ICI");
+            for (auto it = here.rbegin(); it != here.rend() && sy + ui.s(36) < sin.bottom(); ++it) {
+                const TasAdviceState* st = nullptr;
+                if (p)
+                    for (const TasAdviceState& x : p->advice)
+                        if (x.id == it->id) st = &x;
+                int tone = 0;
+                const std::string live = adviceLive(*it, st, adviceUnread(row, it->id, st), &tone);
+                char head[32];
+                std::snprintf(head, sizeof head, "Conseil %d", it->id);
+                text(head, {sin.x, sy, sin.w, ui.s(18)}, 12.5f, th.text, FontFace::Bold);
+                sy += ui.s(18);
+                sy += paragraph(live, sin.x, sy, sin.w, 11.5f, tone > 0 ? th.success : tone < 0 ? th.warm : kCyan, 2) + ui.s(4);
+                ++layout_.adviceStatus;
+            }
+        }
     }
     if (sy + ui.s(40) < sin.bottom()) {
         title("EN CE MOMENT");

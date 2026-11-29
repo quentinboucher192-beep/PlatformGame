@@ -53,7 +53,7 @@ struct Shipped {
         level = std::move(*l);
         fp = fps.get(content, "sylvanox_01");
         std::string why;
-        if (!fp || !tas::readSeedReplay(Paths::toUtf8(tasRoot() / "sylvanox_01" / "ANY_PERCENT.cprz"), "sylvanox_01", best, why)) return;
+        if (!fp || !tas::readSeedReplay(std::string("tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz"), "sylvanox_01", best, why)) return;
         const tas::Verified v = tas::recordAndVerify(content, *level, *fp, RunCategory::AnyPercent, best, 0);
         if (!v.ok) {
             std::printf("  AVERTISSEMENT : la course livrée de sylvanox_01 ne se vérifie plus (%s) : non testé\n", v.why.c_str());
