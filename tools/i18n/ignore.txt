@@ -426,3 +426,11 @@ memory
 {0}time
 json
 candidate
+egg.rageId
+enrage
+explosion
+rage
+totem
+as
+phase.phaseSeconds
+= rewards.score

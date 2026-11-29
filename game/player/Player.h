@@ -181,6 +181,15 @@ public:
     /// 2.57, the Liche's « Maléfice »: for `seconds`, her jumps (from the ground, in the air, off a
     /// wall) reach only `heightRatio` of their height; the stronger curse and the longer time hold.
     void applyCurse(float heightRatio, float seconds);
+    /// 2.109, « Voleur de pouvoir » (EnemyStealPower): one of her powers taken for `seconds` by the enemy `by` (its
+    /// key does nothing, the HUD greys it with its time left); given back when the time is over or the thief dies.
+    /// Simulation state (replays, the TAS): stepped in the fixed step, hashed while it lasts.
+    void stealPower(const std::string& id, float seconds, uint32_t by);
+    void returnStolenPower();
+    bool powerStolen(const std::string& id) const { return stolenTimer_ > 0.0f && id == stolenPower_; }
+    const std::string& stolenPower() const { return stolenPower_; }
+    float stolenLeft() const { return stolenTimer_; }
+    uint32_t stolenBy() const { return stolenBy_; }
     bool cursed() const { return curseTimer_ > 0.0f; }
     float curseTime() const { return curseTimer_; }
     float curseRatio() const { return curseTimer_ > 0.0f ? curseRatio_ : 1.0f; }
@@ -286,6 +295,9 @@ private:
     float slowTimer_ = 0.0f;
     float slowMultiplier_ = 1.0f;
     float curseTimer_ = 0.0f;  // 2.57: the Liche's « Maléfice »
+    std::string stolenPower_;  // 2.109: a power taken by a thief (stealPower)
+    float stolenTimer_ = 0.0f;
+    uint32_t stolenBy_ = 0;
     float curseRatio_ = 1.0f;
     float curseSpeed() const;  // the factor of her jump speeds while cursed (sqrt of the height ratio)
     float wallJumpLockTimer_ = 0.0f;

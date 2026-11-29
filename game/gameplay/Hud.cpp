@@ -489,6 +489,14 @@ void Hud::drawPowers(UIContext& ui, GameWorld& w, Vec2 o, float k) {
             r.drawRoundedRect(state, S(10), {57, 240, 216, 90}, S(1.5f));
         }
         if (free) Glyphs::drawFreePowerFrame(ui, box.expanded(S(4)), S(10), S(2));
+        if (p.powerStolen(pw->id())) {
+            // 2.109, « Voleur de pouvoir »: taken, greyed out, the seconds before it comes back over it (digits only).
+            r.fillRoundedRect(box, S(8), {10, 8, 18, 200});
+            r.drawRoundedRect(box.expanded(S(4)), S(10), {190, 90, 255, 220}, S(2.5f));
+            const std::string secs = std::to_string(static_cast<int>(std::ceil(p.stolenLeft())));
+            const float fs = ui.fitFont(secs, FontFace::Bold, 26.0f * k, box.w - S(8));
+            ui.text().draw(secs, box.center(), style(ui, fs, {230, 200, 255, 255}, FontFace::Bold, Align::Center, VAlign::Middle));
+        }
         // Below: the key of its slot, the move that uses it, or « passif » — never wider
         // than its column (a long key name is drawn smaller).
         const float gy = box.bottom() + S(22), room = pitch - S(6);

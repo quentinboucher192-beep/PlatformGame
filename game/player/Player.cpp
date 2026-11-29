@@ -48,6 +48,7 @@ void Player::spawn(GameWorld& w, Vec2 feet, bool faceLeft, bool materialize) {
     grounded_ = wasGrounded_ = false;
     invulnTimer_ = blowGuardTimer_ = hurtTimer_ = attackTimer_ = castTimer_ = 0.0f;
     curseTimer_ = 0.0f;  // 2.57: a curse never outlives a death
+    returnStolenPower();  // 2.109: nor a stolen power
     afterimages_.clear();
     shield_ = false;
     for (auto& p : powers_) p->cancel(*this, w);
@@ -262,6 +263,10 @@ void Player::fixedUpdate(GameWorld& w, const PlayerInput& inRaw, float dt) {
     tick(hurtFlash_);
     tick(slowTimer_);
     tick(curseTimer_);
+    if (stolenTimer_ > 0.0f) {  // 2.109: a stolen power comes back with its time
+        stolenTimer_ = std::max(0.0f, stolenTimer_ - dt);
+        if (stolenTimer_ <= 0.0f) returnStolenPower();
+    }
     if (forcedAnimTimer_ > 0) {
         forcedAnimTimer_ -= dt;
         if (forcedAnimTimer_ <= 0) forcedAnim_.clear();

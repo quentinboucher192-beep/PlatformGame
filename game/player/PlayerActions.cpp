@@ -118,6 +118,19 @@ void Player::applyCurse(float heightRatio, float seconds) {
     curseTimer_ = std::max(curseTimer_, seconds);
 }
 
+void Player::stealPower(const std::string& id, float seconds, uint32_t by) {
+    if (id.empty() || seconds <= 0.0f) return;
+    stolenPower_ = id;
+    stolenTimer_ = seconds;
+    stolenBy_ = by;
+}
+
+void Player::returnStolenPower() {
+    stolenPower_.clear();
+    stolenTimer_ = 0.0f;
+    stolenBy_ = 0;
+}
+
 float Player::curseSpeed() const { return curseTimer_ > 0.0f ? std::sqrt(curseRatio_) : 1.0f; }
 
 bool Player::hasPower(const std::string& id) const {
@@ -133,7 +146,9 @@ Power* Player::power(const std::string& id) {
 }
 
 void Player::handlePowers(GameWorld& w, const PlayerInput& in, float dt) {
+    // 2.109, « Voleur de pouvoir »: a power taken by a thief does nothing until it comes back (Player::fixedUpdate).
     for (auto& p : powers_) {
+        if (stolenTimer_ > 0.0f && p->id() == stolenPower_) continue;
         GameWorld::AttackScope tag(w, p->attackTag());  // 2.54 (statistics)
         p->handleInput(*this, w, in, dt);
     }
@@ -147,7 +162,7 @@ void Player::handlePowers(GameWorld& w, const PlayerInput& in, float dt) {
         if (!allowed) return;
     }
     for (auto& p : powers_) {
-        if (p->passive() || !p->wantsActivation(*this, w, in)) continue;
+        if (p->passive() || (stolenTimer_ > 0.0f && p->id() == stolenPower_) || !p->wantsActivation(*this, w, in)) continue;
         if (!p->ready(*this)) {
             if (energy < p->activationCost(*this)) {
                 w.playSound("sounds/energy_low.wav", 0.5f);
