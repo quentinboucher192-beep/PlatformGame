@@ -169,6 +169,7 @@ private:
     GameRenderer arenaRenderer_;
     bool arenaDirty_ = true;
     bool controlPlayer_ = false;
+    bool releasedByBack_ = false;  // Échap gave the input back this frame: it does not also quit
     bool godMode_ = true;
     Rect arenaRect_;
     std::string startId_;  // enemy shown first (command line, links)

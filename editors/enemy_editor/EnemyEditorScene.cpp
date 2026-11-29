@@ -344,10 +344,13 @@ void EnemyEditorScene::update(float dt) {
     if (arena_) arena_->update(dt);
     if (previewPlaying_) previewAnim_.update(dt * previewSpeed_);
     InputManager& in = g_.app.input();
-    if (controlPlayer_ && (in.keyPressed(SDL_SCANCODE_ESCAPE) || in.rawPadButton(SDL_GAMEPAD_BUTTON_BACK))) controlPlayer_ = false;
+    if (controlPlayer_ && (in.keyPressed(SDL_SCANCODE_ESCAPE) || in.rawPadButton(SDL_GAMEPAD_BUTTON_BACK))) {
+        controlPlayer_ = false;
+        releasedByBack_ = true;  // the same press must not also leave the editor (render reads « back » after this)
+    }
     updatePublish();
     const EnemyEditAccess acc = access();
-    if (!g_.ui.editingText() && in.ctrl() && !publish_) {
+    if (!g_.ui.editingText() && in.ctrl() && !publish_ && !controlPlayer_) {
         if (in.shortcutPressed(SDLK_S)) {
             if (acc.parts && partsDirty_ && tab_ == 6 && bossParts_) saveParts();  // Boss › Parties (2.76.2)
             else if (acc.publish) openPublish();
@@ -373,7 +376,9 @@ void EnemyEditorScene::render(float alpha) {
     float listW = ui.s(340), propW = ui.s(520), top = ui.s(70);
     const EnemyEditAccess acc = access();
     const bool modal = publish_ != nullptr;  // the publication dialog takes the input
-    ui.inputEnabled = !modal;
+    // Nova played in the arena: the keyboard and the gamepad are hers alone, no menu of the editor takes them (its
+    // buttons kept the focus: Space or Enter pressed them). Échap, or a click outside the arena, gives them back.
+    ui.inputEnabled = !modal && !controlPlayer_;
     // Title bar: the buttons from the right, each as wide as its label needs, the title in the
     // room left of them.
     ui.r().fillGradientV({0, 0, W, top}, {18, 26, 50, 255}, {12, 16, 32, 255});
@@ -388,7 +393,8 @@ void EnemyEditorScene::render(float alpha) {
     UIContext::ButtonStyle q;
     q.small = true;
     q.danger = !admin_ || confirmQuit_;
-    if (ui.button("quit", {bx, ui.s(12), qw, bh}, quitLabel, q) || (ui.backPressed() && !controlPlayer_)) quit();
+    if (ui.button("quit", {bx, ui.s(12), qw, bh}, quitLabel, q) || (ui.backPressed() && !controlPlayer_ && !releasedByBack_)) quit();
+    releasedByBack_ = false;
     if (!admin_) {
         const std::string lv = "Éditeur de niveaux";
         const float lw = widthOf(lv, ui.s(200));
@@ -584,22 +590,44 @@ void EnemyEditorScene::drawArena(const Rect& r, float alpha) {
     st.small = true;
     st.selected = controlPlayer_;
     bool en = ui.inputEnabled;
-    ui.inputEnabled = !publish_;  // (behind the publication dialog: nothing)
-    if (ui.button("control", {r.x, by, ui.s(300), ui.s(48)}, controlPlayer_ ? "Contrôle : joueur (Échap)" : "Jouer dans l'arène", st))
-        controlPlayer_ = !controlPlayer_;
+    const Rect controlR{r.x, by, ui.s(300), ui.s(48)};
+    const Rect resetR{r.x + ui.s(310), by, ui.s(200), ui.s(48)};
+    const Rect godR{r.x + ui.s(520), by, ui.s(300), ui.s(48)};
+    const Rect attackR{r.x + ui.s(830), by, std::max(ui.s(200), r.right() - r.x - ui.s(830)), ui.s(48)};
+    auto testAttack = [&] {
+        if (!arena_ || work_.attacks.empty()) return;
+        for (auto& e : arena_->enemies())
+            if (e->alive()) e->forceAttack(*arena_, work_.attacks[selectedAttack_].id);
+    };
+    bool started = false;
+    // While Nova is played these buttons take no keyboard nor gamepad (the input is hers): drawn without input, their
+    // clicks read below; behind the publication dialog, nothing.
+    ui.inputEnabled = !publish_ && !controlPlayer_;
+    if (ui.button("control", controlR, controlPlayer_ ? "Contrôle : joueur (Échap)" : "Jouer dans l'arène", st)) started = controlPlayer_ = true;
     ui.inputEnabled = en;
-    if (ui.button("reset", {r.x + ui.s(310), by, ui.s(200), ui.s(48)}, "Réinitialiser", UIContext::ButtonStyle{false, false, true}))
-        arenaDirty_ = true;
-    ui.toggle("god", {r.x + ui.s(520), by, ui.s(300), ui.s(48)}, "Joueur invulnérable", godMode_);
+    if (ui.button("reset", resetR, "Réinitialiser", UIContext::ButtonStyle{false, false, true})) arenaDirty_ = true;
+    ui.toggle("god", godR, "Joueur invulnérable", godMode_);
     if (!work_.attacks.empty()) {
         selectedAttack_ = std::clamp(selectedAttack_, 0, static_cast<int>(work_.attacks.size()) - 1);
         UIContext::ButtonStyle a;
         a.small = true;
         a.primary = true;
-        if (ui.button("attack", {r.x + ui.s(830), by, std::max(ui.s(200), r.right() - r.x - ui.s(830)), ui.s(48)},
-                      "Tester : " + work_.attacks[selectedAttack_].name, a) && arena_) {
-            for (auto& e : arena_->enemies())
-                if (e->alive()) e->forceAttack(*arena_, work_.attacks[selectedAttack_].id);
+        if (ui.button("attack", attackR, "Tester : " + work_.attacks[selectedAttack_].name, a)) testAttack();
+    }
+    // The mouse: a click in the arena gives it the keyboard and the gamepad (Nova played); while she is, the bar's
+    // buttons still answer the mouse, and a click anywhere else gives the input back to the menus.
+    if (!publish_ && !started && g_.app.input().mousePressed(SDL_BUTTON_LEFT)) {
+        const Vec2 m = g_.app.input().mousePos();
+        if (!controlPlayer_) {
+            if (r.contains(m)) controlPlayer_ = true;
+        } else if (resetR.contains(m)) {
+            arenaDirty_ = true;
+        } else if (godR.contains(m)) {
+            godMode_ = !godMode_;
+        } else if (attackR.contains(m) && !work_.attacks.empty()) {
+            testAttack();
+        } else if (!r.contains(m)) {
+            controlPlayer_ = false;  // the « Contrôle » button too
         }
     }
     ui.popId();
@@ -633,7 +661,7 @@ void EnemyEditorScene::drawArena(const Rect& r, float alpha) {
     rr.popClip();
     rr.drawRect(r, controlPlayer_ ? ui.theme().accent : ui.theme().border, controlPlayer_ ? 3.0f : 1.5f);
     if (!controlPlayer_)
-        ui.label("Cliquez sur « Jouer dans l'arène » pour piloter Nova et tester l'ennemi", {r.center().x, r.bottom() - ui.s(26)}, 17,
+        ui.label("Cliquez dans l'arène pour piloter Nova et tester l'ennemi", {r.center().x, r.bottom() - ui.s(26)}, 17,
                  ui.theme().textDim, Align::Center, FontFace::Body, VAlign::Middle);
 }
 

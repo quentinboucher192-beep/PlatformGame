@@ -16249,6 +16249,12 @@
    ]
   },
   {
+   "fr": "Cliquez dans l'arène pour piloter Nova et tester l'ennemi",
+   "where": [
+    "editors/enemy_editor/EnemyEditorScene.cpp"
+   ]
+  },
+  {
    "fr": "Cliquez pour télécharger{0} et installer : le jeu se ferme.",
    "where": [
     "ui/screens/MainMenuScene.cpp"
@@ -16270,12 +16276,6 @@
    "fr": "Cliquez sur une étape pour y revenir. Ctrl+Z / Ctrl+Y : un pas en arrière / en avant.",
    "where": [
     "editors/level_editor/LevelEditorTools.cpp"
-   ]
-  },
-  {
-   "fr": "Cliquez sur « Jouer dans l'arène » pour piloter Nova et tester l'ennemi",
-   "where": [
-    "editors/enemy_editor/EnemyEditorScene.cpp"
    ]
   },
   {

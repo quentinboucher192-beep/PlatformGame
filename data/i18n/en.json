@@ -1684,7 +1684,7 @@
     "Cliquez sur un objet du niveau pour l'ajouter (Échap pour annuler)": "Click an object of the level to add it (Esc to cancel)",
     "Cliquez sur une touche puis appuyez sur la nouvelle (Échap : annuler).": "Click a key, then press the new one (Esc: cancel).",
     "Cliquez sur une étape pour y revenir. Ctrl+Z / Ctrl+Y : un pas en arrière / en avant.": "Click a step to go back to it. Ctrl+Z / Ctrl+Y: one step back / forward.",
-    "Cliquez sur « Jouer dans l'arène » pour piloter Nova et tester l'ennemi": "Click \"Play in the arena\" to control Nova and test the enemy",
+    "Cliquez dans l'arène pour piloter Nova et tester l'ennemi": "Click in the arena to control Nova and test the enemy",
     "close": "close",
     "Clé copiée dans le presse-papiers.": "Key copied to the clipboard.",
     "Clé créée : elle ne sera plus affichée, copiez-la maintenant.": "Key created: it will not be shown again, copy it now.",
