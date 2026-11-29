@@ -192,6 +192,7 @@ void EnemyEditorScene::tabBehaviour(float x, float& y, float w) {
                     "protection d'une zone une fois le joueur repéré. Toutes les attaques sont annoncées (télégraphiées).",
                     {x, y}, w, 17, ui.theme().textDim);
     y += ui.s(80);
+    c |= mechanicsFields(x, y, w);  // 2.109: the opt-in mechanics (EnemyEditorMechanics.cpp)
     if (c) changed();
 }
 
@@ -703,7 +704,8 @@ void EnemyEditorScene::tabResistances(float x, float& y, float w) {
         auto t = static_cast<DamageType>(i);
         if (t == DamageType::Contact) continue;
         float& m = work_.damageMultipliers[i];
-        c |= ui.slider(std::string("dm") + damageTypeId(t), {x, y, w, ui.s(44)}, damageTypeLabel(t), m, 0.0f, 3.0f, 0.1f, "x%.1f");
+        // 2.109: below 0 the blow heals it (« Absorbeur d'élément »)
+        c |= ui.slider(std::string("dm") + damageTypeId(t), {x, y, w, ui.s(44)}, damageTypeLabel(t), m, -2.0f, 3.0f, 0.1f, "x%.1f");
         y += ui.s(52);
     }
     if (c) changed();
@@ -757,7 +759,6 @@ void EnemyEditorScene::tabRewards(float x, float& y, float w) {
         work_.deathSpawnCount = static_cast<int>(dc);
         c = true;
     }
-    c |= eggFields(x, y, w);
     if (c) changed();
 }
 

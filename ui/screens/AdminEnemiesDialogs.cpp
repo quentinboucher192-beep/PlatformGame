@@ -998,6 +998,29 @@ void AdminEnemies::drawImport() {
             {"Taille", num(d.size.x) + " × " + num(d.size.y) + (d.flying ? " · volante" : "")},
         };
         if (d.isBoss) facts.push_back({"Boss", std::to_string(d.phases.size()) + (d.phases.size() > 1 ? " phases" : " phase")});
+        {
+            // 2.109: its opt-in mechanics (docs/ENEMY_FORMAT.md § 2.3), named as the editor names them
+            std::vector<const char*> m;
+            if (d.egg) m.push_back("Œuf");
+            if (d.enrage) m.push_back("Rage au seuil");
+            if (d.fuse) m.push_back("Compte à rebours");
+            if (d.movement == MovementType::Bounce) m.push_back("Rebond");
+            if (d.link) m.push_back("Jumeaux liés");
+            if (d.frontShield) m.push_back("Garde de face");
+            if (d.disguise) m.push_back("Mimique");
+            if (d.totem) m.push_back("Totem");
+            if (d.shadow) m.push_back("Écho de Nova");
+            if (d.packLeader) m.push_back("Chef de meute");
+            if (!d.packId.empty()) m.push_back("Meute");
+            if (d.stealPower) m.push_back("Voleur de pouvoir");
+            if (std::any_of(d.damageMultipliers.begin(), d.damageMultipliers.end(), [](float x) { return x < 0.0f; })) m.push_back("Absorbeur");
+            if (d.armorPlates) m.push_back("Armure cassable");
+            if (d.phase) m.push_back("Phase");
+            if (d.pullAura) m.push_back("Aura d'aimant");
+            std::string joined;
+            for (const char* s : m) joined += (joined.empty() ? "" : " · ") + std::string(s);
+            if (!joined.empty()) facts.push_back({"Mécaniques", joined});
+        }
         const float lh = ui.s(24);
         const float total = lh * static_cast<float>(facts.size() + 1 + std::max<size_t>(1, d.attacks.size()));
         ui.beginScroll("stats", L.stats, total);

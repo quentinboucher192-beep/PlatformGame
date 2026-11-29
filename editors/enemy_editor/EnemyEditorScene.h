@@ -138,7 +138,10 @@ private:
     void tabPowers(float x, float& y, float w);
     void tabResistances(float x, float& y, float w);
     void tabRewards(float x, float& y, float w);
-    bool eggFields(float x, float& y, float w);  // 2.107: « L'œuf » (EnemyEgg), in the « Butin » tab
+    bool eggFields(float x, float& y, float w);  // 2.107: « L'œuf » (EnemyEgg)
+    /// 2.109: every opt-in mechanic (the egg, the rage, the fuse, the bounce…), at the end of the « IA » tab
+    /// (EnemyEditorMechanics.cpp): each a toggle, its settings shown when it is on.
+    bool mechanicsFields(float x, float& y, float w);
     void tabBoss(float x, float& y, float w);
     // 2.76.2 (EnemyEditorParts.cpp): the hit parts of a boss on its sprite (the pose and the frame chosen) and
     // their rules — role, damage multiplier, the attacks during which a part also hurts. Read-only but on a
