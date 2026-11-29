@@ -38,6 +38,7 @@
 namespace cosmic {
 
 struct EnemyEditorScene::Dev {
+    Dev() = default;  // not an aggregate: MSVC refuses `Dev{}` as aggregate initialization (C2512)
     std::string forId;      // the entity its texts were read for
     int file = 0;           // 0 enemy.json, 1 animation.json, 2 sprite.png
     std::string text[2];    // as edited
