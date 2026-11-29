@@ -137,25 +137,25 @@ TEST_CASE("Enemy deletion: a player's level opened in the editor loses its objec
         CHECK(g.content.saveUserLevel(level));
         g.content.reload();
         g.content.setDeletedEnemies({"doomed_mob"});
-        auto editor = std::make_unique<LevelEditorScene>(g, "lvl_suppr_editeur");
-        LevelEditorScene* scene = editor.get();
-        app.pushScene(std::move(editor));
-        app.runFrames(3);
-        CHECK(scene->removedObjects().size() == 1 && scene->removedObjects()[0].objectId == "a1");
-        CHECK(scene->deletedNoticeOpen());
-        CHECK(g.ui.navigable("modal/deletedok"));
+        // Opened (its onEnter: the level read, as the editor does; the scene is not drawn here, its notice's layout is
+        // checked below).
+        {
+            LevelEditorScene scene(g, "lvl_suppr_editeur");
+            scene.onEnter();
+            CHECK(scene.removedObjects().size() == 1 && scene.removedObjects()[0].objectId == "a1");
+            CHECK(scene.removedObjects()[0].enemyName == "Entité condamnée");
+            CHECK(scene.deletedNoticeOpen());
+            scene.onExit();
+        }
         // Saved without it: opened again, nothing to remove, no notice.
         auto saved = g.content.loadLevel("lvl_suppr_editeur");
         CHECK(saved && objectsPlacing(*saved, "doomed_mob") == 0 && objectsPlacing(*saved, "glowmite") == 1);
-        app.popScene();
-        app.runFrames(1);
-        auto again = std::make_unique<LevelEditorScene>(g, "lvl_suppr_editeur");
-        LevelEditorScene* second = again.get();
-        app.pushScene(std::move(again));
-        app.runFrames(2);
-        CHECK(second->removedObjects().empty() && !second->deletedNoticeOpen());
-        app.popScene();
-        app.runFrames(1);
+        {
+            LevelEditorScene again(g, "lvl_suppr_editeur");
+            again.onEnter();
+            CHECK(again.removedObjects().empty() && !again.deletedNoticeOpen());
+            again.onExit();
+        }
 
         // The layouts at 1280 × 720 and 1920 × 1080, in French and in English.
         for (const Language lang : {Language::French, Language::English}) {
