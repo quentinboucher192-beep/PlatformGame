@@ -109,6 +109,9 @@ bool editShotRules(UIContext& ui, FieldRow& row, float x, float& y, float w, Att
     // Traversant: through N players hit, and through the scenery.
     whole("sh_pierce", "Traverse N joueurs touchés", s.pierce, 0, 8);
     flag("sh_pwall", "Traverse le décor", s.pierceWalls);
+    // Orbitaux avant tir: they circle their shooter first, then fly at Nova.
+    num("sh_orb", "Orbite avant le tir (s, 0 = non)", s.orbitFirst, 0.1f, 0, 10, "%.1f");
+    if (s.orbitFirst > 0.0f) num("sh_orbr", "Rayon de l'orbite (0 = auto)", s.orbitRadius, 2, 0, 300, "%.0f");
     return c;
 }
 

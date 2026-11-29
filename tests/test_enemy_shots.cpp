@@ -562,6 +562,30 @@ TEST_CASE("Enemy shots: rules that cannot go together are refused, with their re
     CHECK(check(Json{{"id", "a"}, {"type", "projectile"}, {"pierceWalls", true}, {"pierce", 2}}).empty());
 }
 
+// ===================================================================== 10. orbitaux avant tir
+
+TEST_CASE("Enemy shots: orbiting shots circle their shooter, spread evenly, then fly at Nova") {
+    ShotRoom r;
+    r.placePlayer(300.0f);
+    Enemy* e = r.spawn(Json{{"type", "projectile"}, {"count", 3}, {"telegraph", 0.2}, {"projectileSpeed", 200}, {"orbitFirst", 1.0},
+                            {"orbitRadius", 30}},
+                       {900.0f, kFloor});
+    e->forceAttack(*r.w, "shot");
+    CHECK(r.until([&] { return r.shots().size() == 3; }, 2.0f));
+    for (int i = 0; i < 60; ++i) r.step();  // half its orbit
+    auto s = r.shots();
+    CHECK(s.size() == 3);
+    if (s.size() != 3) return;
+    for (const Projectile* q : s) CHECK(std::abs(distance(q->pos, e->center()) - 30.0f) < 0.5f);
+    const float gap = std::abs(std::remainder(s[1]->st.angle - s[0]->st.angle, 2.0f * kPi));
+    CHECK(std::abs(gap - 2.0f * kPi / 3.0f) < 0.01f);
+    CHECK(r.until([&] { return r.shots().size() == 3 && r.shots().front()->st.orbit <= 0.0f; }, 1.0f));
+    for (const Projectile* q : r.shots()) {
+        CHECK(q->vel.x < 0.0f);  // at Nova, on the left
+        CHECK(std::abs(q->vel.length() - 200.0f) < 0.5f);
+    }
+}
+
 TEST_CASE("Enemy shots: a fuse plays the same twice") {
     CHECK(runDigest(grenade(), 300.0f, 560.0f, 400) == runDigest(grenade(), 300.0f, 560.0f, 400));
 }

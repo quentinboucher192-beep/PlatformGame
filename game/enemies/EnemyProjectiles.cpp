@@ -24,6 +24,7 @@ constexpr float kHop = 40.0f;         // a rebound off a floor slower than this 
 constexpr float kMineBlast = 36.0f;   // the blast of a mine without an explosionRadius
 constexpr float kMineDelay = 0.3f;    // a mine set off blows this long after (a beep: a chance to jump away)
 constexpr float kMineLife = 15.0f;    // a mine lying longer than this goes out (harmless)
+constexpr float kOrbitTurn = 3.2f;    // orbiting its shooter first: radians a second (about a turn in 2 s)
 
 /// Seconds between two beeps of a fuse with `left` seconds to go: faster and faster.
 float beepEvery(float left) { return std::clamp(left * 0.2f, 0.08f, 0.5f); }
@@ -85,8 +86,6 @@ void drawNumber(Renderer& r, int n, Vec2 center, float cell, Color c) {
 // ------------------------------------------------------------------ launch
 
 void EnemyShots::arm(const AttackDef& a, Projectile& p, const Enemy& shooter, int index, int count) {
-    (void)index;
-    (void)count;
     if (!a.shot.any() && a.bounces <= 0) return;  // `bounces`: the shots of a projectile type ricochet
     const ShotRules& r = a.shot;
     p.rules = std::make_shared<const ShotRules>(r);
@@ -105,6 +104,18 @@ void EnemyShots::arm(const AttackDef& a, Projectile& p, const Enemy& shooter, in
         p.gravity = 0.0f;
         p.life = std::max(p.life, 2.0f * s.reach / std::max(40.0f, s.speed) + 3.0f);
         p.hitSound.clear();
+    }
+    if (r.orbitFirst > 0.0f && a.type != AttackType::Rain && a.type != AttackType::Eruption) {
+        // It circles its shooter first (the volley spread evenly round it), then flies at Nova at the attack's speed.
+        s.orbit = r.orbitFirst;
+        s.radius = r.orbitRadius > 0.0f ? r.orbitRadius : std::max(shooter.box.w, shooter.box.h) * 0.5f + 14.0f;
+        s.angle = 2.0f * kPi * static_cast<float>(index) / static_cast<float>(std::max(1, count));
+        s.home = shooter.center();
+        s.speed = std::max(40.0f, a.projectileSpeed);
+        p.pos = p.prevPos = s.home + Vec2{dmath::cos(s.angle), dmath::sin(s.angle)} * s.radius;
+        p.gravity = 0.0f;
+        p.life += r.orbitFirst;
+        p.homingTime += r.orbitFirst;  // its guidance counts from its launch
     }
     if (r.mine) {
         // It falls to the ground (thrown straight, it drops), lies there and arms.
@@ -154,6 +165,11 @@ void EnemyShots::step(GameWorld& w, Projectile& p, float dt) {
         finish(w, p, p.pos, false);
         return;
     }
+    if (s.orbit > 0.0f) {
+        orbitStep(w, p, dt);
+        touch(w, p);
+        return;
+    }
     if (s.hanging) {
         touch(w, p);  // stopped in the air, it waits for its end (its burst, its fragments)
         return;
@@ -170,6 +186,27 @@ void EnemyShots::step(GameWorld& w, Projectile& p, float dt) {
     if (!p.alive) return;
     if (r.trail != ShotTrail::None) leaveTrail(w, p);
     touch(w, p);
+}
+
+void EnemyShots::orbitStep(GameWorld& w, Projectile& p, float dt) {
+    ShotState& s = p.st;
+    Enemy* e = w.findEnemy(s.shooter);
+    const bool there = e && e->alive();
+    if (there) s.home = e->center();  // it follows its shooter
+    s.orbit -= dt;
+    s.angle += kOrbitTurn * dt;
+    const Vec2 radial{dmath::cos(s.angle), dmath::sin(s.angle)};
+    p.pos = s.home + radial * s.radius;
+    p.vel = Vec2{-radial.y, radial.x} * (s.radius * kOrbitTurn);  // along its circle (its sprite, its blows)
+    if (s.orbit > 0.0f && there) return;
+    // Its time is up (or its shooter is gone): straight at Nova (the nearest player), at the attack's speed; its
+    // gravity, its guidance and the rest of its rules from now on.
+    s.orbit = 0.0f;
+    const Vec2 to = w.nearestPlayer(p.pos).center() - p.pos;
+    s.dir = to.lengthSq() > 1.0f ? to.normalized() : radial;
+    p.vel = s.dir * s.speed;
+    p.gravity = s.gravity;
+    w.playSound("sounds/enemy_shoot.wav", p.pos, 0.5f, 1.25f);
 }
 
 void EnemyShots::leaveTrail(GameWorld& w, Projectile& p) {
@@ -616,6 +653,14 @@ void EnemyShots::draw(Renderer& r, LightMap& lights, const Projectile& p, Vec2 p
                 r.drawWorldGlow(pos + Vec2{0.0f, -1.0f}, 6.0f, Color{255, 80, 80, 200});
                 lights.add(pos, set ? 40.0f : 22.0f, Color{255, 70, 70, 255});
             }
+        }
+    }
+    if (s.orbit > 0.0f) {
+        // Circling its shooter: a fading wake along its circle.
+        for (int k = 1; k <= 3; ++k) {
+            const float a = s.angle - static_cast<float>(k) * 0.22f;
+            const Vec2 q = s.home + Vec2{std::cos(a), std::sin(a)} * s.radius;
+            r.drawWorldGlow(q, p.radius * (1.6f - 0.3f * static_cast<float>(k)), p.light.withAlpha(static_cast<uint8_t>(120 - 35 * k)));
         }
     }
     if (s.hanging) {

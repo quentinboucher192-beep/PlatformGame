@@ -472,6 +472,18 @@
     "min": 1.0,
     "type": "string"
    },
+   "orbitFirst": {
+    "default": "0",
+    "max": 10.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "orbitRadius": {
+    "default": "0",
+    "max": 300.0,
+    "min": 0.0,
+    "type": "number"
+   },
    "origin": {
     "max": 1000.0,
     "min": -1000.0,

@@ -75,6 +75,8 @@ private:
     static bool mineStep(GameWorld& w, Projectile& p, float dt);
     /// `trail`: a patch of fire, ice or poison every `trailSpacing` pixels of its flight (BossHazards::Trail).
     static void leaveTrail(GameWorld& w, Projectile& p);
+    /// `orbitFirst`: one step circling its shooter; its time up (or its shooter gone), it flies at Nova.
+    static void orbitStep(GameWorld& w, Projectile& p, float dt);
 };
 
 }  // namespace cosmic

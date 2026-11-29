@@ -274,6 +274,8 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 | `maxSpeed` | nombre | `0` | 0 à 3000 | vitesse maximale du tir qui accélère (0 = 3 × la sienne) |
 | `minRange` | nombre | `0` | 0 à 5000 | distance minimale pour la choisir |
 | `name` | texte | `= id` | 1 à 80 car. | nom affiché |
+| `orbitFirst` | nombre | `0` | 0 à 10 | les tirs tournent autour du tireur ce temps (s) avant de partir vers Nova (§ 3.2) |
+| `orbitRadius` | nombre | `0` | 0 à 300 | rayon de leur orbite (0 = juste autour de lui) |
 | `origin` | [x, y] | — | -1000 à 1000 | point de départ des tirs `[x, y]` depuis ses pieds (x vers où il regarde) |
 | `pierce` | entier | `0` | 0 à 8 | le tir traverse ce nombre de joueurs touchés (§ 3.2) |
 | `pierceWalls` | booléen | `false` | | le tir traverse le décor (§ 3.2) |
@@ -319,7 +321,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 |---|---|
 | tous | `id`, `name`, `type`, `damage`, `range`, `minRange`, `telegraph`, `active`, `recover`, `cooldown`, `weight`, `telegraphAnim`, `attackAnim`, `knockback`, `sound`, `telegraphSound`, `origin`, `slow`, `slowDuration`, `lead`, `bursts`, `burstInterval`, `homing`, `homingTime` |
 | `contact`, `melee`, `slam` | les communs seulement |
-| `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` ; les comportements de leurs tirs (§ 3.2) : `fuse`, `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack`, `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage`, `boomerang`, `mine`, `armSeconds`, `triggerRadius`, `wave`, `waveFrequency`, `accel`, `maxSpeed`, `trail`, `trailDuration`, `trailSpacing`, `trailDamage`, `pierce`, `pierceWalls` |
+| `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` ; les comportements de leurs tirs (§ 3.2) : `fuse`, `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack`, `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage`, `boomerang`, `mine`, `armSeconds`, `triggerRadius`, `wave`, `waveFrequency`, `accel`, `maxSpeed`, `trail`, `trailDuration`, `trailSpacing`, `trailDamage`, `pierce`, `pierceWalls`, `orbitFirst`, `orbitRadius` |
 | `rain` | + `rainHeight` |
 | `eruption` | + `warningEffect`, `eruptionEffect` |
 | `lunge`, `charge` | `lungeSpeed` |
@@ -355,6 +357,7 @@ une mine qui se fragmente…). Code : `game/enemies/EnemyProjectiles.cpp` ; dans
 | Accélération | `accel`, `maxSpeed` | sa vitesse le long de sa trajectoire change de `accel` px/s² : > 0, d'un départ lent (`projectileSpeed`) jusqu'à `maxSpeed` (0 = 3 × sa vitesse de départ) ; < 0, il freine, s'arrête et **reste suspendu** en l'air (il enfle et palpite de plus en plus vite) jusqu'à la fin de sa vie, puis éclate (avec `split` : ses fragments). |
 | Traînée dangereuse | `trail`, `trailDuration`, `trailSpacing`, `trailDamage` | laisse sur sa trajectoire (en l'air aussi) une flaque tous les `trailSpacing` pixels (0 = 18), qui dure `trailDuration` s (0 = 2) : `fire` (du feu : Nova est un peu projetée), `ice` (de la glace : elle est ralentie) ou `poison` (ses sauts sont alourdis 2 s). Dedans, Nova subit son effet et `trailDamage` dégâts toutes les 0,5 s (0 = l'effet seul). Une flaque n'appartient à aucun ennemi : elle dure son temps (192 à la fois au plus, la plus ancienne s'efface). |
 | Traversant | `pierce`, `pierceWalls` | `pierce` : il blesse un joueur et continue, `pierce` fois (jamais deux fois le même joueur) ; `pierceWalls` : il traverse les murs, les sols et les plateformes (il vole jusqu'à la fin de sa vie). |
+| Orbitaux avant tir | `orbitFirst`, `orbitRadius` | (`projectile`, `spread`, `arc`) les tirs d'une salve tournent d'abord autour de leur tireur, répartis sur le cercle (`orbitRadius`, 0 = juste autour de lui ; environ un tour en 2 s), en le suivant, pendant `orbitFirst` s ; puis chacun part tout droit vers Nova à `projectileSpeed` (son tireur mort : tout de suite). Ils blessent déjà en tournant ; leur guidage (`homingTime`) compte à partir de leur départ. |
 
 Exemple, une grenade lancée en cloche qui explose 2,5 s après son lancer :
 
@@ -435,6 +438,13 @@ Un trait qui traverse les murs et deux joueurs :
 ```json
 {"id": "trait", "type": "projectile", "projectile": "solar_bolt", "projectileSpeed": 260, "pierce": 2,
  "pierceWalls": true}
+```
+
+Une couronne de trois lames qui tournent 1,4 s autour du tireur avant de fondre sur Nova :
+
+```json
+{"id": "couronne", "type": "projectile", "count": 3, "projectile": "energy_disc", "projectileSpeed": 210,
+ "orbitFirst": 1.4, "orbitRadius": 24}
 ```
 
 Certaines règles ne vont pas ensemble, et sont refusées : `pierceWalls` avec `bounces`, `fuse`, `mine` ou `sticky`

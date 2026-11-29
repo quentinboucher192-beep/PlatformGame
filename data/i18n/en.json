@@ -5985,6 +5985,8 @@
     "Rayon": "Beam",
     "Rayon d'alerte": "Alert radius",
     "Rayon d'explosion (bombes)": "Explosion radius (bombs)",
+    "Orbite avant le tir (s, 0 = non)": "Orbit before firing (s, 0 = none)",
+    "Rayon de l'orbite (0 = auto)": "Orbit radius (0 = auto)",
     "incompatible avec bounces, fuse, mine et sticky (il ne touche jamais le décor)": "incompatible with bounces, fuse, mine and sticky (it never touches the scenery)",
     "incompatible avec fuse, mine et sticky (un boomerang ne se pose jamais)": "incompatible with fuse, mine and sticky (a boomerang never lands)",
     "Traverse N joueurs touchés": "Goes through N players hit",
