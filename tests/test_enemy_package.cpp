@@ -439,6 +439,8 @@ TEST_CASE("Enemy package: the examples of docs/ENEMY_FORMAT.md follow every rule
     const EnemyRefs refs = EnemyRefs::ofGame(content);
     auto text = FileUtil::readText(doc);
     CHECK(text.has_value());
+    if (!text) return;
+    std::erase(*text, '\r');  // a Windows checkout writes CRLF (.gitattributes text=auto)
     std::vector<std::string> blocks;
     for (size_t at = text->find("```json\n"); at != std::string::npos; at = text->find("```json\n", at)) {
         at += 8;
