@@ -137,6 +137,8 @@ const std::vector<F>& attackFields() {
         {"vulnerability", T::Number, 0, 4, "", false, false, "0"},
         {"armor", T::Number, 0, 1, "", false, false, "0"},
         {"curse", T::Number, 0, 1, "", false, false, "0"},
+        // Projectiles à comportement (ShotRules, docs/ENEMY_FORMAT.md § 3.2): the shots of the projectile types.
+        {"fuse", T::Number, 0, 10, "", false, false, "0"},
     };
     return f;
 }

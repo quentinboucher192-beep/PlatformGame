@@ -317,6 +317,12 @@
     "min": 0.0,
     "type": "number"
    },
+   "fuse": {
+    "default": "0",
+    "max": 10.0,
+    "min": 0.0,
+    "type": "number"
+   },
    "gravity": {
     "default": "0",
     "max": 3000.0,

@@ -8,6 +8,7 @@
 #include "engine/core/Json.h"
 #include "engine/core/Math.h"
 #include "engine/core/Paths.h"
+#include "game/enemies/ShotRules.h"
 #include "game/gameplay/Damage.h"
 
 namespace cosmic {
@@ -146,6 +147,10 @@ struct AttackDef {
     // v7 (2.57, the Liche): Hex: how high the cursed player still jumps (a ratio of her jumps, 0 =
     // the type's default, 0.72) for `duration` seconds.
     float curse = 0.0f;
+    // Projectiles à comportement: what the shots of a projectile type do besides flying (a fuse, bounces, a
+    // split, a boomerang, mines, a wave, an acceleration, a trail, piercing, an orbit first, shot down, sticky).
+    // Their fields are the attack's own (ShotRules::read/write); all off by default.
+    ShotRules shot;
 
     bool isProjectileType() const {
         return type == AttackType::Projectile || type == AttackType::Spread || type == AttackType::Arc ||

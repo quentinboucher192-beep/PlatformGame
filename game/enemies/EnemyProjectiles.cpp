@@ -1,0 +1,339 @@
+// The enemy shots with rules of their own (« projectiles à comportement »): see EnemyProjectiles.h.
+
+#include "game/enemies/EnemyProjectiles.h"
+
+#include <algorithm>
+#include <cmath>
+#include <optional>
+
+#include "engine/core/DetMath.h"
+#include "engine/physics/Collision.h"
+#include "engine/rendering/Parallax.h"
+#include "engine/rendering/Renderer.h"
+#include "game/enemies/Enemy.h"
+#include "game/enemies/ShotRules.h"
+#include "game/gameplay/GameWorld.h"
+
+namespace cosmic {
+
+namespace {
+
+constexpr float kFuseBlast = 40.0f;   // the blast of a fuse without an explosionRadius
+constexpr float kKnockSpeed = 250.0f; // a fuse knocked away by Nova's blow
+
+/// Seconds between two beeps of a fuse with `left` seconds to go: faster and faster.
+float beepEvery(float left) { return std::clamp(left * 0.2f, 0.08f, 0.5f); }
+
+/// How far above the surface it lies (its centre): its bottom on it.
+float restLift(const Projectile& p) { return std::clamp(p.radius, 1.5f, 6.0f); }
+
+/// The scenery between `from` and `to` for a shot: the solids (as every enemy shot meets them), and the tops of the
+/// one-way platforms when it comes down onto them (`tops`).
+std::optional<std::pair<Vec2, Vec2>> sceneryHit(GameWorld& w, Vec2 from, Vec2 to, bool tops) {
+    const PhysicsWorld& ph = w.physics();
+    std::optional<std::pair<Vec2, Vec2>> best;
+    float bestT = 2.0f;
+    if (auto t = ph.raycast(from, to, false, ColliderTag::EnemyOnly)) {
+        // The axis whose move alone hits the scenery tells the surface (as the bounces of the plasma bomb).
+        const bool hx = ph.raycast(from, {to.x, from.y}, false, ColliderTag::EnemyOnly).has_value();
+        const bool hy = ph.raycast(from, {from.x, to.y}, false, ColliderTag::EnemyOnly).has_value();
+        Vec2 n;
+        if (hx) n.x = to.x > from.x ? -1.0f : 1.0f;
+        if (hy || !hx) n.y = to.y > from.y ? -1.0f : 1.0f;
+        bestT = *t;
+        best = std::make_pair(from + (to - from) * *t, n);
+    }
+    if (tops && to.y > from.y) {
+        const Rect area{std::min(from.x, to.x), from.y, std::abs(to.x - from.x) + 1.0f, to.y - from.y + 1.0f};
+        ph.forEachIn(area, [&](const Collider& c) {
+            if (!c.enabled || c.kind != ColliderKind::OneWay || (c.tags & (ColliderTag::EnemyOnly | ColliderTag::Teammate))) return;
+            const float top = c.box.y;
+            if (from.y > top || to.y < top) return;
+            const float t = (top - from.y) / (to.y - from.y);
+            const float x = from.x + (to.x - from.x) * t;
+            if (x < c.box.x || x > c.box.right() || t >= bestT) return;
+            bestT = t;
+            best = std::make_pair(Vec2{x, top}, Vec2{0.0f, -1.0f});
+        });
+    }
+    return best;
+}
+
+/// A digit of 3 × 5 cells (bit 14 = top left), drawn in world space: the countdown of a fuse.
+constexpr uint16_t kDigits[10] = {0x7B6F, 0x2C97, 0x73E7, 0x73CF, 0x5BC9, 0x79CF, 0x79EF, 0x7292, 0x7BEF, 0x7BCF};
+
+void drawNumber(Renderer& r, int n, Vec2 center, float cell, Color c) {
+    const std::string digits = std::to_string(std::max(0, n));
+    const float w = static_cast<float>(digits.size()) * cell * 4.0f - cell;
+    const float h = cell * 5.0f;
+    const Vec2 o{center.x - w * 0.5f, center.y - h * 0.5f};
+    r.fillWorldRect({o.x - cell, o.y - cell, w + cell * 2.0f, h + cell * 2.0f}, Color{10, 8, 20, 200});
+    for (size_t k = 0; k < digits.size(); ++k) {
+        const uint16_t bits = kDigits[digits[k] - '0'];
+        for (int i = 0; i < 15; ++i)
+            if (bits & (1u << (14 - i)))
+                r.fillWorldRect({o.x + (static_cast<float>(k) * 4.0f + static_cast<float>(i % 3)) * cell, o.y + static_cast<float>(i / 3) * cell, cell, cell}, c);
+    }
+}
+
+}  // namespace
+
+// ------------------------------------------------------------------ launch
+
+void EnemyShots::arm(const AttackDef& a, Projectile& p, const Enemy& shooter, int index, int count) {
+    (void)index;
+    (void)count;
+    if (!a.shot.any()) return;
+    const ShotRules& r = a.shot;
+    p.rules = std::make_shared<const ShotRules>(r);
+    ShotState& s = p.st;
+    s.shooter = shooter.uid();
+    s.home = p.pos;
+    s.speed = p.vel.length();
+    if (s.speed > 0.01f) s.dir = p.vel / s.speed;
+    s.fall = p.gravity > 0.0f ? p.gravity : 600.0f;
+    if (r.fuse > 0.0f) {
+        s.fuse = r.fuse;
+        p.life = r.fuse + 1.0f;  // its fuse ends it, never its life
+        p.hitSound.clear();
+    }
+}
+
+// ------------------------------------------------------------------ one step
+
+void EnemyShots::step(GameWorld& w, Projectile& p, float dt) {
+    const ShotRules& r = *p.rules;
+    ShotState& s = p.st;
+    p.prevPos = p.pos;
+    p.age += dt;
+    p.life -= dt;
+    if (s.immune > 0.0f) s.immune -= dt;
+    if (s.flash > 0.0f) s.flash -= dt;
+    if (r.fuse > 0.0f) {
+        // Its countdown: beeps faster and faster (and its light blinks with them, draw()), then its blast.
+        s.fuse -= dt;
+        if (s.fuse <= 0.0f) {
+            finish(w, p, p.pos, true);
+            return;
+        }
+        s.beep -= dt;
+        if (s.beep <= 0.0f) {
+            s.beep = beepEvery(s.fuse);
+            const float k = 1.0f - std::clamp(s.fuse / r.fuse, 0.0f, 1.0f);
+            w.playSound("sounds/timer_tick.wav", p.pos, 0.35f + 0.35f * k, 1.0f + 0.5f * k);
+        }
+    }
+    if (p.life <= 0.0f) {
+        finish(w, p, p.pos, false);
+        return;
+    }
+    if (s.resting) {
+        if (grounded(w, p)) {
+            touch(w, p);
+            return;
+        }
+        s.resting = false;  // its ground went (a platform crumbled, a door opened): it falls again
+        if (p.gravity <= 0.0f) p.gravity = s.fall;
+    }
+    fly(w, p, dt);
+    if (p.alive) touch(w, p);
+}
+
+void EnemyShots::fly(GameWorld& w, Projectile& p, float dt) {
+    const ShotRules& r = *p.rules;
+    ShotState& s = p.st;
+    p.vel.y += p.gravity * dt;
+    if (p.homing > 0.0f && p.age < p.homingTime && w.nearestPlayer(p.pos).alive()) {
+        // Seeker: turns toward the player at a bounded rate (as every enemy shot, deterministic math).
+        const Vec2 to = w.nearestPlayer(p.pos).center() - p.pos;
+        const float want = dmath::atan2(to.y, to.x);
+        const float cur = dmath::atan2(p.vel.y, p.vel.x);
+        float diff = want - cur;
+        while (diff > kPi) diff -= 2.0f * kPi;
+        while (diff < -kPi) diff += 2.0f * kPi;
+        const float turn = std::clamp(diff, -p.homing * dt, p.homing * dt);
+        const float speed = p.vel.length();
+        p.vel = Vec2{dmath::cos(cur + turn), dmath::sin(cur + turn)} * speed;
+    }
+    const Vec2 np = p.pos + p.vel * dt;
+    const bool lands = r.fuse > 0.0f;  // it comes down onto the platforms' tops too
+    if (auto hit = sceneryHit(w, p.pos, np, lands)) {
+        impact(w, p, Surface{hit->first, hit->second});
+        return;
+    }
+    p.pos = np;
+    if (const float sp = p.vel.length(); sp > 0.01f) s.dir = p.vel / sp;
+}
+
+void EnemyShots::impact(GameWorld& w, Projectile& p, const Surface& h) {
+    const ShotRules& r = *p.rules;
+    if (r.fuse > 0.0f) {
+        land(w, p, h);
+        return;
+    }
+    finish(w, p, h.at, false);  // it bursts on the scenery, as every shot
+}
+
+void EnemyShots::land(GameWorld& w, Projectile& p, const Surface& h) {
+    ShotState& s = p.st;
+    if (h.normal.y < -0.5f) {
+        // A floor or a platform's top: it lies there until its end.
+        s.resting = true;
+        s.normal = h.normal;
+        p.vel = {};
+        p.pos = h.at + h.normal * restLift(p);
+        w.playSound("sounds/bomb_drop.wav", p.pos, 0.35f, 1.4f);
+        return;
+    }
+    // A wall or a ceiling: it loses that way and falls on (nothing holds it up any more).
+    p.pos = h.at + h.normal * 1.5f;
+    if (std::abs(h.normal.x) > 0.5f) p.vel.x = 0.0f;
+    if (h.normal.y > 0.5f) p.vel.y = 0.0f;
+    if (p.gravity <= 0.0f) p.gravity = s.fall;
+}
+
+bool EnemyShots::grounded(GameWorld& w, const Projectile& p) {
+    return w.physics().raycast(p.pos, p.pos + Vec2{0.0f, restLift(p) + 3.0f}, true).has_value();
+}
+
+void EnemyShots::touch(GameWorld& w, Projectile& p) {
+    const ShotRules& r = *p.rules;
+    if (r.fuse > 0.0f) return;  // only its blast hurts
+    // The first player in play it touches (alone: the only one, alive), as every enemy shot.
+    Player* hit = nullptr;
+    int index = 0;
+    w.forEachPlayer([&](Player& pl) {
+        if (hit || !pl.alive() || !Collision::circleIntersectsRect(p.pos, p.radius, pl.box)) return;
+        hit = &pl;
+        index = w.currentPlayer();
+    });
+    if (!hit) return;
+    GameWorld::PlayerScope scope(w, index);
+    if (hit->shieldActive()) {
+        // Her shield sends it back at the enemies, as every shot: a plain shot of hers from now on.
+        w.noteBlocked(p.damage);
+        p.vel = -p.vel * 1.25f;
+        p.fromPlayer = true;
+        p.reflected = true;
+        p.type = DamageType::Wave;
+        p.damage *= 2.0f;
+        p.life = 2.0f;
+        p.rules.reset();
+        w.playSound("sounds/shield_block.wav", p.pos, 0.9f);
+        w.particles().emit("shield_hit", p.pos, 1.0f);
+        return;
+    }
+    if (p.explosionRadius > 0.0f) {
+        finish(w, p, p.pos, false);
+        return;
+    }
+    DamageInfo d;
+    d.amount = p.damage;
+    d.type = p.type;
+    d.source = p.pos - p.vel.normalized() * 8.0f;
+    d.knockback = p.knockback;
+    d.slow = p.slow;
+    d.slowDuration = p.slowDuration;
+    {
+        GameWorld::HurtScope shot(w, static_cast<HurtOrigin>(p.origin), w.findEnemy(p.owner), p.uid, &p.attackName);
+        w.damagePlayer(d);
+    }
+    finish(w, p, p.pos, false);
+}
+
+void EnemyShots::finish(GameWorld& w, Projectile& p, Vec2 at, bool blast) {
+    p.alive = false;
+    float radius = p.explosionRadius;
+    if (blast && radius <= 0.0f) radius = kFuseBlast;
+    if (radius > 0.0f) {
+        Projectile q = p;
+        q.explosionRadius = radius;
+        w.explodeProjectile(q, at);
+    } else {
+        w.particles().emit(p.hitEffect, at, 0.8f);
+        if (!p.hitSound.empty()) w.playSound(p.hitSound, at, 0.6f);
+    }
+    if (p.cloudRadius > 0.0f) w.cloudFromShot(p, at);
+}
+
+// ------------------------------------------------------------------ Nova's blows
+
+void EnemyShots::struck(GameWorld& w, const std::string& power, const Rect& area) {
+    const Vec2 from = w.player().center();  // the current player: the one striking
+    const bool blow = power == "melee" || power == "boomerang";
+    for (Projectile& p : w.projectiles())
+        if (p.alive && p.rules && !p.fromPlayer && Collision::circleIntersectsRect(p.pos, p.radius + 2.0f, area)) hitBy(w, p, from, blow);
+}
+
+bool EnemyShots::meetPlayerShot(GameWorld& w, Projectile& shot) {
+    bool spent = false;
+    const Vec2 dir = shot.vel.lengthSq() > 1.0f ? shot.vel.normalized() : Vec2{1.0f, 0.0f};
+    for (Projectile& p : w.projectiles()) {
+        if (&p == &shot || !p.alive || !p.rules || p.fromPlayer) continue;
+        if (distance(p.pos, shot.pos) > p.radius + shot.radius) continue;
+        // Her wave strikes as her blow does (it knocks, it parries); the shot comes from behind it.
+        if (hitBy(w, p, shot.pos - dir * 16.0f, shot.type == DamageType::Wave) && shot.type != DamageType::Wave) spent = true;
+    }
+    if (spent) shot.alive = false;
+    return spent;
+}
+
+bool EnemyShots::hitBy(GameWorld& w, Projectile& p, Vec2 from, bool blow) {
+    const ShotRules& r = *p.rules;
+    if (blow && r.fuse > 0.0f) {
+        knock(w, p, from);
+        return true;
+    }
+    return false;
+}
+
+void EnemyShots::knock(GameWorld& w, Projectile& p, Vec2 from) {
+    ShotState& s = p.st;
+    if (s.immune > 0.0f) return;  // the same blow (her wave over a few steps) knocks it once
+    Vec2 d = p.pos - from;
+    d = d.lengthSq() > 1.0f ? d.normalized() : Vec2{w.player().facing, 0.0f};
+    // Away from her and up: it flies off, falls, lies down again further (its fuse still running).
+    p.vel = {d.x * kKnockSpeed, std::min(d.y * kKnockSpeed, -kKnockSpeed * 0.6f)};
+    s.resting = false;
+    s.stuck = -1.0f;
+    p.gravity = s.fall;
+    s.immune = 0.25f;
+    s.flash = 0.15f;
+    w.playSound("sounds/slash_hit.wav", p.pos, 0.6f, 1.3f);
+    w.particles().emit("hit_spark", p.pos, 0.8f);
+}
+
+// ------------------------------------------------------------------ display
+
+bool EnemyShots::spriteAngle(const Projectile& p, float& degrees, bool& flip) {
+    if (!p.rules) return false;
+    if (p.st.resting) {
+        degrees = 0.0f;  // lying on the ground, upright
+        flip = false;
+        return true;
+    }
+    return false;
+}
+
+void EnemyShots::draw(Renderer& r, LightMap& lights, const Projectile& p, Vec2 pos, float time) {
+    (void)time;
+    if (!p.rules) return;
+    const ShotRules& rules = *p.rules;
+    const ShotState& s = p.st;
+    if (rules.fuse > 0.0f) {
+        // Its countdown: the seconds left over it, its light blinking with each beep (faster and faster), red
+        // in its last second.
+        const bool last = s.fuse <= 1.0f;
+        const Color c = last ? Color{255, 70, 70, 255} : Color{255, 200, 80, 255};
+        const bool on = s.beep > beepEvery(s.fuse) * 0.5f;
+        if (on) {
+            r.drawWorldGlow(pos, std::max(6.0f, p.radius * 2.6f), c.withAlpha(200));
+            lights.add(pos, 34.0f, c);
+        }
+        r.fillWorldCircle(pos + Vec2{0.0f, -p.radius * 0.6f}, 1.3f, on ? Color{255, 255, 255, 255} : c.withAlpha(150));
+        drawNumber(r, static_cast<int>(std::ceil(s.fuse)), pos + Vec2{0.0f, -p.radius - 9.0f}, 1.2f, last ? c : Color{255, 244, 214, 255});
+    }
+    if (s.flash > 0.0f) r.drawWorldGlow(pos, p.radius * 3.0f, Color{255, 255, 255, static_cast<uint8_t>(std::min(1.0f, s.flash / 0.15f) * 200.0f)});
+}
+
+}  // namespace cosmic

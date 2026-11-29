@@ -3,6 +3,7 @@
 #include <format>
 
 #include "editors/enemy_editor/EnemyEditorScene.h"
+#include "editors/enemy_editor/EnemyEditorShots.h"
 #include "game/gameplay/BeamRenderer.h"
 #include "editors/shared/PropertyEditor.h"
 #include "game/gameplay/BossBadge.h"
@@ -312,6 +313,8 @@ void EnemyEditorScene::tabAttacks(float x, float& y, float w) {
         }
         if (a.type == AttackType::Rain || a.type == AttackType::Eruption)
             c |= ui.numberField("stag", row.field("Impacts successifs en ligne (s, 0 = ensemble)"), a.stagger, 0.02f, 0, 1, "%.2f");
+        // Projectiles à comportement (EnemyEditorShots.cpp): retardement, rebonds, fragmentation, boomerang, mines…
+        if (a.isProjectileType()) c |= editShotRules(ui, row, x, y, w, a, g_.app.resources());
         if (a.type == AttackType::Summon) {
             auto ids = PropertyEditor::enemyIds(g_);
             c |= stringCycle(ui, "sumid", {x, y, w, ui.s(46)}, "Renfort", a.summonId, ids);

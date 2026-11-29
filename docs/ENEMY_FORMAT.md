@@ -249,6 +249,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 | `duration` | nombre | `0` | 0 à 60 | types de boss : durée de l'effet (0 = celle du type) |
 | `eruptionEffect` | nom | `eruption_fire` | `effect` | `eruption` : effet de l'éruption |
 | `explosionRadius` | nombre | `0` | 0 à 200 | > 0 : les projectiles explosent |
+| `fuse` | nombre | `0` | 0 à 10 | > 0 : tir à retardement, explose après ce temps (s, § 3.2) |
 | `gravity` | nombre | `0` | -3000 à 3000 | gravité des projectiles |
 | `grip` | nombre | `0` | 0 à 1 | `frost_floor` : adhérence du sol gelé (1 = normale) |
 | `height` | nombre | `0` | 0 à 600 | types de boss : hauteur (0 = celle du type) |
@@ -296,7 +297,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 |---|---|
 | tous | `id`, `name`, `type`, `damage`, `range`, `minRange`, `telegraph`, `active`, `recover`, `cooldown`, `weight`, `telegraphAnim`, `attackAnim`, `knockback`, `sound`, `telegraphSound`, `origin`, `slow`, `slowDuration`, `lead`, `bursts`, `burstInterval`, `homing`, `homingTime` |
 | `contact`, `melee`, `slam` | les communs seulement |
-| `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` |
+| `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` ; les comportements de leurs tirs (§ 3.2) : `fuse` |
 | `rain` | + `rainHeight` |
 | `eruption` | + `warningEffect`, `eruptionEffect` |
 | `lunge`, `charge` | `lungeSpeed` |
@@ -312,6 +313,35 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 
 Les durées, rayons et hauteurs à `0` des types de boss prennent la valeur du type (une attaque faite dans
 l'éditeur marche tout de suite).
+
+### 3.2 Projectiles à comportement
+
+Les tirs des attaques à projectiles (`projectile`, `spread`, `arc`, `rain`, `eruption`) peuvent avoir un
+**comportement** en plus de leur vol : chaque champ ci-dessous est désactivé par défaut (`0`, `false`) et un tir
+sans aucun d'eux vole exactement comme avant. Ils se combinent (une grenade qui rebondit puis se pose et explose,
+une mine qui se fragmente…). Code : `game/enemies/EnemyProjectiles.cpp` ; dans l'éditeur d'ennemis, onglet
+*Attaques*, section « Projectiles à comportement » (le bouton « Tester : <attaque> » de l'arène les montre).
+
+| Comportement | Champs | Ce que fait le tir |
+|---|---|---|
+| À retardement | `fuse` | se pose (ou colle) et reste ; affiche son compte à rebours (les secondes au-dessus de lui, une lumière qui clignote, des bips de plus en plus rapides) ; explose à 0 (`explosionRadius`, 0 = 40 ; `damage`, `knockback`). Il ne blesse jamais au contact. Un coup ou l'onde de Nova l'éloigne (il se repose plus loin, son compte à rebours continue). |
+
+Exemple, une grenade lancée en cloche qui explose 2,5 s après son lancer :
+
+```json
+{
+  "id": "grenade",
+  "name": "Grenade",
+  "type": "arc",
+  "damage": 2,
+  "range": 260,
+  "projectile": "bomb",
+  "projectileSpeed": 240,
+  "gravity": 520,
+  "explosionRadius": 40,
+  "fuse": 2.5
+}
+```
 
 ## 4. Boss (`boss`)
 

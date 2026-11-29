@@ -6,6 +6,7 @@
 #include "engine/resources/ResourceManager.h"
 #include "game/enemies/HitParts.h"
 #include "game/enemies/Enemy.h"
+#include "game/enemies/EnemyProjectiles.h"
 #include "game/gameplay/BeamRenderer.h"
 #include "game/gameplay/GameWorld.h"
 #include "engine/core/DetMath.h"
@@ -386,6 +387,7 @@ void Enemy::spawnImpact(GameWorld& w, const AttackDef& a, Vec2 t) {
     p.slow = a.slow;
     p.slowDuration = a.slowDuration;
     p.explosionRadius = a.explosionRadius;
+    EnemyShots::arm(a, p, *this, 0, 1);  // projectiles à comportement (EnemyProjectiles.cpp)
     w.spawnProjectile(p);
     if (!rain && a.stagger > 0.0f) w.playSound("sounds/golem_slam.wav", t, 0.35f, 1.4f);
 }
@@ -434,6 +436,7 @@ void Enemy::fireProjectiles(GameWorld& w, const AttackDef& a) {
         p.homing = a.homing;
         p.homingTime = a.homingTime;
         if (a.explosionRadius > 0.0f) p.hitSound.clear();
+        EnemyShots::arm(a, p, *this, i, a.count);  // projectiles à comportement (EnemyProjectiles.cpp)
         w.spawnProjectile(p);
     }
     w.particles().emit("muzzle_enemy", origin, 1.0f, baseDir);
