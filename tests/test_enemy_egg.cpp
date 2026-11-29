@@ -391,15 +391,16 @@ TEST_CASE("Enemy egg: not broken, it hatches once into its rage, whose end is it
     const float speed = e->def().speed;
     for (int i = 0; i < 4; ++i) CHECK(r.hit(e));
     REQUIRE(e->inEgg());
-    // A blow or two on it, not enough: it hatches when its 6 seconds are over.
+    // A blow on it (past the guard of a fresh egg), not enough: it hatches when its 6 seconds are over.
+    r.steps(20);
     CHECK(r.hit(e));
     int stepsToHatch = 0;
     while (e->inEgg() && stepsToHatch < 2000) {
         r.step();
         ++stepsToHatch;
     }
-    const int laidSteps = 4 * 20 + 20 + stepsToHatch;  // the egg was laid by the 4th blow, 20 steps before
-    CHECK(laidSteps >= 6 * 120 - 2 && laidSteps <= 6 * 120 + 22);
+    const int laidSteps = 20 + 20 + 20 + stepsToHatch;  // laid by the 4th blow: its 20 steps, the wait, the 5th blow
+    CHECK(laidSteps >= 6 * 120 - 2 && laidSteps <= 6 * 120 + 2);
     CHECK(e->alive() && e->hatched() && e->eggStage() == 2 && !e->inEgg() && e->uid() == uid);
     // Its rage: its own health in rage, faster, bigger, its own light; no egg any more, nothing rewarded yet.
     CHECK(e->hp() == 5.0f && e->maxHp() == 5.0f);
@@ -431,7 +432,8 @@ TEST_CASE("Enemy egg: hatching into another entity, it stays the same enemy for 
     CHECK(e->def().id == "mini_rapace" && e->uid() == uid && e->objectId() == "layer_1");
     CHECK(e->hp() == 3.0f && std::abs(e->def().scale - 1.5f) < 0.001f);
     CHECK(e->animator().has("idle") && !e->animator().has("egg"));
-    for (int i = 0; i < 3 && e->alive(); ++i) r.hit(e);
+    r.steps(60);  // past the guard of its hatching
+    for (int i = 0; i < 5 && e->alive(); ++i) r.hit(e);
     CHECK(!e->alive() && r.w->stats().kills == 1 && r.w->stats().scoreBonus == 60);
 }
 
