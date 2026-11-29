@@ -228,8 +228,10 @@ TEST_CASE("Enemy shots: Nova's blow knocks a fuse away, it lies down again furth
     e->forceAttack(*r.w, "shot");
     CHECK(r.until([&] { return !r.shots().empty() && r.shots().front()->st.resting; }, 3.0f));
     const Vec2 lay = r.shots().front()->pos;
-    // Nova faces it and strikes (the grenade lies at her feet).
-    r.p().facing = lay.x >= r.p().center().x ? 1.0f : -1.0f;
+    // Nova steps up to it, faces it and strikes.
+    r.w->startAt({lay.x - 16.0f, kFloor});
+    r.step();
+    r.p().facing = 1.0f;
     r.step(pressAttack());
     bool moved = false;
     CHECK(r.until(
@@ -584,6 +586,49 @@ TEST_CASE("Enemy shots: orbiting shots circle their shooter, spread evenly, then
         CHECK(q->vel.x < 0.0f);  // at Nova, on the left
         CHECK(std::abs(q->vel.length() - 200.0f) < 0.5f);
     }
+}
+
+// ===================================================================== 11. destructible
+
+TEST_CASE("Enemy shots: Nova shoots a destructible shot down in its hits, it pops harmless") {
+    ShotRoom r;
+    r.placePlayer(300.0f);
+    Enemy* e = r.spawn(idleShooter(), {1300.0f, kFloor});
+    const int hp = r.p().health;
+    // Hanging still in front of her (a destructible that also splits: popped, it never does).
+    const Vec2 at = r.p().center() + Vec2{14.0f, 0.0f};
+    r.launch(e, Json{{"type", "projectile"}, {"shotHp", 2}, {"split", 4}}, at, {0.0f, 0.0f}, 10.0f);
+    r.step();
+    CHECK(r.shots().size() == 1 && r.shots().front()->st.hp == 2);
+    r.p().facing = 1.0f;
+    r.step(pressAttack());
+    CHECK(r.until([&] { return !r.shots().empty() && r.shots().front()->st.hp == 1; }, 0.3f));
+    for (int i = 0; i < 60; ++i) r.step();
+    r.p().facing = 1.0f;
+    r.step(pressAttack());
+    CHECK(r.until([&] { return r.shots().empty(); }, 0.3f));
+    r.step();
+    for (const Projectile& q : r.w->projectiles()) CHECK(!(q.alive && q.clip == "shard_small"));  // no fragments
+    CHECK(r.p().health == hp);
+}
+
+TEST_CASE("Enemy shots: one of Nova's shots is spent on a destructible shot") {
+    ShotRoom r;
+    r.placePlayer(200.0f);
+    Enemy* e = r.spawn(idleShooter(), {1300.0f, kFloor});
+    r.launch(e, Json{{"type", "projectile"}, {"shotHp", 1}}, {700.0f, 660.0f}, {0.0f, 0.0f}, 10.0f);
+    Projectile mine;
+    mine.pos = mine.prevPos = {600.0f, 660.0f};
+    mine.vel = {300.0f, 0.0f};
+    mine.fromPlayer = true;
+    mine.type = DamageType::ChargeShot;
+    mine.clip = "charge_shot";
+    mine.life = 2.0f;
+    r.w->spawnProjectile(mine);
+    CHECK(r.until([&] { return r.shots().empty(); }, 1.0f));
+    bool mineAlive = false;
+    for (const Projectile& q : r.w->projectiles()) mineAlive = mineAlive || (q.alive && q.fromPlayer);
+    CHECK(!mineAlive);  // spent on it
 }
 
 TEST_CASE("Enemy shots: a fuse plays the same twice") {

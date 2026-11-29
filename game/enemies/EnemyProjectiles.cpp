@@ -98,6 +98,7 @@ void EnemyShots::arm(const AttackDef& a, Projectile& p, const Enemy& shooter, in
     s.gravity = a.gravity;
     p.bounces = a.bounces;
     p.pierce = r.pierce;
+    s.hp = r.shotHp;
     if (r.boomerang) {
         // Out to the attack's range, then back: it flies straight, never falls.
         s.reach = std::clamp(a.range, 48.0f, 600.0f);
@@ -548,7 +549,28 @@ bool EnemyShots::hitBy(GameWorld& w, Projectile& p, Vec2 from, bool blow) {
         knock(w, p, from);
         return true;
     }
+    if (r.shotHp > 0) {
+        shotDown(w, p);
+        return true;
+    }
     return false;
+}
+
+void EnemyShots::shotDown(GameWorld& w, Projectile& p) {
+    ShotState& s = p.st;
+    if (s.immune > 0.0f) return;  // the same blow (her wave over a few steps) hits it once
+    s.immune = 0.15f;
+    s.flash = 0.15f;
+    if (--s.hp > 0) {
+        w.particles().emit("hit_spark", p.pos, 0.7f);
+        w.playSound("sounds/web_hit.wav", p.pos, 0.6f, 1.4f);
+        return;
+    }
+    // Popped: gone at once, harmless (no blast, no cloud, no fragments).
+    p.alive = false;
+    w.particles().emit("split_splash", p.pos, 0.9f);
+    w.particles().emit("hit_spark", p.pos, 0.6f);
+    w.playSound("sounds/slime_split.wav", p.pos, 0.7f, 1.7f);
 }
 
 void EnemyShots::parry(GameWorld& w, Projectile& p, Vec2 from) {
@@ -669,6 +691,13 @@ void EnemyShots::draw(Renderer& r, LightMap& lights, const Projectile& p, Vec2 p
         const float pulse = 0.5f + 0.5f * std::sin(p.age * (6.0f + 24.0f * k));
         r.drawWorldGlow(pos, p.radius * (2.4f + 1.6f * k), p.light.withAlpha(static_cast<uint8_t>(90 + 120 * pulse)));
         lights.add(pos, 24.0f + 16.0f * k, p.light);
+    }
+    if (rules.shotHp > 1 && s.hp > 0) {
+        // The hits it still takes: small pips over it.
+        for (int k = 0; k < s.hp; ++k) {
+            const float x = (static_cast<float>(k) - static_cast<float>(s.hp - 1) * 0.5f) * 3.0f;
+            r.fillWorldCircle(pos + Vec2{x, -p.radius - 4.0f}, 1.0f, Color{255, 255, 255, 220});
+        }
     }
     if (s.flash > 0.0f) r.drawWorldGlow(pos, p.radius * 3.0f, Color{255, 255, 255, static_cast<uint8_t>(std::min(1.0f, s.flash / 0.15f) * 200.0f)});
 }

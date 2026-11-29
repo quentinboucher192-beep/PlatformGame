@@ -163,6 +163,7 @@ const std::vector<F>& attackFields() {
         {"pierceWalls", T::Bool, 0, 0, "", false, false, "false"},
         {"orbitFirst", T::Number, 0, 10, "", false, false, "0"},
         {"orbitRadius", T::Number, 0, 300, "", false, false, "0"},
+        {"shotHp", T::Int, 0, 3, "", false, false, "0"},
     };
     return f;
 }

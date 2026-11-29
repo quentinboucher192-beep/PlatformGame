@@ -112,6 +112,8 @@ bool editShotRules(UIContext& ui, FieldRow& row, float x, float& y, float w, Att
     // Orbitaux avant tir: they circle their shooter first, then fly at Nova.
     num("sh_orb", "Orbite avant le tir (s, 0 = non)", s.orbitFirst, 0.1f, 0, 10, "%.1f");
     if (s.orbitFirst > 0.0f) num("sh_orbr", "Rayon de l'orbite (0 = auto)", s.orbitRadius, 2, 0, 300, "%.0f");
+    // Destructible: Nova shoots it down (her blows, her shots).
+    whole("sh_hp", "Coups pour le détruire (0 = non)", s.shotHp, 0, 3);
     return c;
 }
 
