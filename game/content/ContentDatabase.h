@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -52,6 +53,10 @@ struct PackageInfo {
 /// creations) and imported packages.
 class ContentDatabase {
 public:
+    /// Called first by every function below that changes the content (reload, levels, entities, packages): the
+    /// game waits there for a reading of the content still under way on another thread (NewsCenter::finishScan),
+    /// so that it never reads a list while it changes.
+    std::function<void()> beforeChange;
     void reload();
 
     // Planets
@@ -134,6 +139,12 @@ public:
     void forgetCreatedEnemies();
     /// A native, or an entity made online: its definition comes from Cosmic Online's revisions.
     bool isOnlineEnemy(const std::string& id) const { return isNativeEnemy(id) || isCreatedEnemy(id); }
+    /// Entities made online then deleted by an administrator (« Supprimer… », docs/ENEMY_FORMAT.md): still
+    /// played by the level versions that hold them (enemy(), replays), never listed (enemies(): the palettes,
+    /// the lists) nor placed again. Kept across reload(); thread-safe.
+    void setDeletedEnemies(std::set<std::string> ids);
+    bool isDeletedEnemy(const std::string& id) const;
+    std::set<std::string> deletedEnemies() const;
 
     // Powers (native powers cannot be replaced by packages either)
     std::vector<const PowerDefinition*> powers() const;
@@ -170,6 +181,7 @@ private:
     std::shared_ptr<std::mutex> enemyRevisionsMutex_ = std::make_shared<std::mutex>();
     /// The entities made online and the revision each one plays (guarded by the same mutex).
     std::map<std::string, int> created_;
+    std::set<std::string> deleted_;  // entities made online then deleted (guarded by the same mutex)
     std::map<std::string, PowerDefinition> powers_;
     std::vector<PackageInfo> packages_;
     std::set<std::string> nativePowers_;

@@ -53,6 +53,8 @@
 #include "ui/screens/ReplayCompareNav.h"
 #include "ui/screens/ReplayGapSources.h"
 #include "ui/screens/ReplayGapView.h"
+#include "ui/screens/TasHistoryUi.h"
+#include "ui/screens/TasRevisions.h"
 #include "ui/screens/TasUi.h"
 #include "ui/widgets/Glyphs.h"
 
@@ -102,6 +104,7 @@ public:
     /// the playback starts at `at` seconds (the sheet's route clicked there).
     void watchTas(const tas::TasRun& t, double at) {
         watchingTas_ = true;
+        watchedTasMs_ = t.timeMs;  // the history's other revisions stay references (« TAS n°4 » while n°5 plays)
         a_.meta.source = "tas";
         a_.meta.category = categoryId(t.category);
         a_.meta.levelVersion = t.levelVersion;
@@ -558,7 +561,12 @@ private:
         switch (kind) {
             case replaygap::RefKind::Record: req = replaygap::prepareRecord(g_, levelId_, a_.replay->levelHash); break;
             case replaygap::RefKind::SumOfBest: req = replaygap::prepareSumOfBest(g_, levelId_, a_.replay->levelHash); break;
-            case replaygap::RefKind::Tas: req = replaygap::prepareTas(g_, levelId_, a_.replay->levelHash, tasCategory()); break;
+            case replaygap::RefKind::Tas: {
+                // The revision of the history chosen (its number), else the level's TAS of this version.
+                const tas::Revision* rev = viewerTasRevision();
+                req = replaygap::prepareTas(g_, levelId_, a_.replay->levelHash, tasCategory(), rev ? rev->number : 0);
+                break;
+            }
             case replaygap::RefKind::Other:
                 if (!otherRef_) return;
                 req.kind = replaygap::RefKind::Other;
@@ -579,13 +587,60 @@ private:
         RunCategory c = RunCategory::AnyPercent;
         return categoryFromId(a_.meta.category, c) ? a_.meta.category : std::string(categoryId(RunCategory::AnyPercent));
     }
-    /// The machine's run of this version in the replay's category: the viewer's « TAS » reference
-    /// (nullptr: the level has none for this version, or the replay watched is the TAS itself).
-    const tas::TasRun* viewerTas() const {
-        if (comparing_ || watchingTas_ || !a_.replay || levelId_.empty()) return nullptr;
+    /// The machine's runs of this version in the replay's category that can be the viewer's « TAS »
+    /// reference: every revision of its history played again here (ui/screens/TasRevisions.h), newest
+    /// first, the TAS watched itself left out.
+    std::vector<const tas::Revision*> tasChoices() const {
+        std::vector<const tas::Revision*> out;
+        if (comparing_ || !a_.replay || levelId_.empty()) return out;
         RunCategory c = RunCategory::AnyPercent;
         categoryFromId(tasCategory(), c);
-        return tas::catalog().tasFor(levelId_, c, a_.replay->levelHash);
+        for (const tas::Revision& r : tas::revisions(g_, levelId_, c))
+            if (r.playable() && r.levelHash == a_.replay->levelHash && !(watchingTas_ && r.timeMs == watchedTasMs_)) out.push_back(&r);
+        return out;
+    }
+    /// The viewer's « TAS » reference: the revision chosen (« TAS n°3 »: the TAS button pressed again),
+    /// else the level's TAS of this version in the replay's category (nullptr: none, or only the TAS
+    /// watched itself).
+    const tas::TasRun* viewerTas() const {
+        if (comparing_ || !a_.replay || levelId_.empty()) return nullptr;
+        RunCategory c = RunCategory::AnyPercent;
+        categoryFromId(tasCategory(), c);
+        if (tasRev_ > 0)
+            for (const tas::Revision* r : tasChoices())
+                if (r->number == tasRev_) return &*r->run;
+        const tas::TasRun* best = tas::catalog().tasFor(levelId_, c, a_.replay->levelHash);
+        if (!watchingTas_ || (best && best->timeMs != watchedTasMs_)) return best;
+        // The TAS watched is the level's: the newest other revision of its history.
+        const auto choices = tasChoices();
+        return choices.empty() ? nullptr : &*choices.front()->run;
+    }
+    /// The revision of the history the reference is (nullptr: none names it).
+    const tas::Revision* viewerTasRevision() const {
+        const tas::TasRun* t = viewerTas();
+        return t ? tas::revisionOf(g_, *t) : nullptr;
+    }
+    /// « TAS », « TAS n°4 » (its button, the tag of its ghost).
+    std::string viewerTasName() const {
+        const tas::Revision* r = viewerTasRevision();
+        return r ? r->name() : std::string("TAS");
+    }
+    /// The TAS button pressed again: the next revision of the history played here becomes the reference.
+    void nextTasRevision() {
+        const auto choices = tasChoices();
+        if (choices.size() < 2) return;
+        const tas::Revision* now = viewerTasRevision();
+        size_t i = 0;
+        for (size_t k = 0; k < choices.size(); ++k)
+            if (now && choices[k]->number == now->number) i = k;
+        const int next = choices[(i + 1) % choices.size()]->number;
+        if (next <= 0) return;
+        tasRev_ = next;
+        GapRefSlot& slot = gapRefs_[static_cast<size_t>(replaygap::RefKind::Tas)];
+        if (slot.job.valid()) slot.job.wait();
+        slot = GapRefSlot{};
+        selectGapRef(replaygap::RefKind::Tas);
+        g_.uiSound("ui_move", 0.6f);
     }
     /// R: Record (PB) → Somme des meilleurs → TAS (when there is one) → Record (PB).
     void cycleGapRef() {
@@ -602,7 +657,8 @@ private:
         if (!rep) return;
         ReplayChoice b;
         b.replay = std::make_shared<const ReplayData>(std::move(*rep));
-        b.meta = t->ghost().meta;
+        const tas::Revision* rev = viewerTasRevision();
+        b.meta = rev ? rev->ghost().meta : t->ghost().meta;  // « TAS n°4 » when the history names it
         ReplayChoice a = a_;
         applyChoice(std::move(a), std::move(b));
     }
@@ -1353,7 +1409,7 @@ private:
         if (!comparing_) {
             const replaygap::LoadedRef* ref = viewerRef();
             if (refPose && ref) {
-                if (gapKind_ == replaygap::RefKind::Tas) tag("TAS", refPose->feet, tasui::kTas);
+                if (gapKind_ == replaygap::RefKind::Tas) tag(viewerTasName(), refPose->feet, tasui::kTas);
                 else tag(ref->name, refPose->feet, kColorB);
             }
             return;
@@ -1738,7 +1794,10 @@ private:
     /// ranked, and its sheet (F, or a click on the box).
     std::vector<std::pair<std::string, float>> tasBoxLines(const tas::TasRun& t) const {
         std::vector<std::pair<std::string, float>> l;
-        l.push_back({"RÉFÉRENCE : TAS " + std::string(categoryLabel(t.category)), 13.0f});
+        if (const tas::Revision* rev = tas::revisionOf(g_, t); rev && rev->number > 0)
+            l.push_back({"RÉFÉRENCE : " + rev->name() + " · " + std::string(categoryLabel(t.category)) + (rev->current ? " · actuel" : ""), 13.0f});
+        else
+            l.push_back({"RÉFÉRENCE : TAS " + std::string(categoryLabel(t.category)), 13.0f});
         l.push_back({tas::timeText(t.timeMs) + " · meilleur trouvé par la machine", 15.0f});
         std::string v = "Niveau v" + std::to_string(t.levelVersion) + " · simulation " + std::to_string(t.simVersion);
         if (const std::string d = tas::dateText(t.computedAt); !d.empty()) v += " · calculé le " + d;
@@ -2312,7 +2371,8 @@ private:
         {
             refs = {{"pb", "Record (PB)", gapKind_ == replaygap::RefKind::Record},
                     {"sob", "Somme des meilleurs", gapKind_ == replaygap::RefKind::SumOfBest}};
-            if (viewerTas()) refs.push_back({"tas", "TAS", gapKind_ == replaygap::RefKind::Tas});
+            // « TAS », « TAS n°4 »: pressed again, the next revision of its history played here.
+            if (viewerTas()) refs.push_back({"tas", viewerTasName(), gapKind_ == replaygap::RefKind::Tas});
             refs.push_back({"other", "Autre replay…", gapKind_ == replaygap::RefKind::Other});
         }
         units = {{"time", "En temps", !gapDistance_}, {"dist", "En distance", gapDistance_}};
@@ -2387,7 +2447,10 @@ private:
         }
         if (pressed == "pb") selectGapRef(replaygap::RefKind::Record);
         else if (pressed == "sob") selectGapRef(replaygap::RefKind::SumOfBest);
-        else if (pressed == "tas") selectGapRef(replaygap::RefKind::Tas);
+        else if (pressed == "tas") {
+            if (gapKind_ == replaygap::RefKind::Tas) nextTasRevision();
+            else selectGapRef(replaygap::RefKind::Tas);
+        }
         else if (pressed == "other") {
             if (gapKind_ != replaygap::RefKind::Other && otherRef_) selectGapRef(replaygap::RefKind::Other);
             else openOtherReference();
@@ -2780,6 +2843,8 @@ private:
     bool gapDistance_ = false;  // the curve in metres
     std::array<GapRefSlot, replaygap::kRefKinds> gapRefs_;
     bool watchingTas_ = false;    // the replay watched is the TAS itself (makeTasReplayViewer)
+    int64_t watchedTasMs_ = 0;    // its time (left out of the TAS references)
+    int tasRev_ = 0;              // the revision of the TAS history chosen as the reference (0: the level's TAS)
     double startAt_ = -1.0;       // where the playback starts (the sheet's route clicked)
     bool refOffscreen_ = false;   // the reference's ghost is out of the view (the live counter says so)
     std::shared_ptr<const ReplayData> otherRef_;  // « Autre replay… »
@@ -2860,6 +2925,15 @@ std::unique_ptr<Scene> makeLocalReplayViewer(GameServices& g, ReplayData replay,
 std::unique_ptr<Scene> makeTasReplayViewer(GameServices& g, ReplayData replay, const tas::TasRun& t, double at) {
     auto s = std::make_unique<ReplayScene>(g, std::move(replay), "TAS · " + std::string(categoryLabel(t.category)) + " · meilleur temps trouvé par la machine");
     s->watchTas(t, at);
+    return s;
+}
+
+std::unique_ptr<Scene> makeTasRevisionViewer(GameServices& g, ReplayData replay, const tas::Revision& r, double at) {
+    // « TAS n°3 · 1:13,250 · 28/11 · ANY% » (« · actuel » for the current one).
+    std::string title = r.label() + " · " + std::string(categoryLabel(r.category));
+    if (r.current) title += " · actuel";
+    auto s = std::make_unique<ReplayScene>(g, std::move(replay), title);
+    s->watchTas(*r.run, at);
     return s;
 }
 

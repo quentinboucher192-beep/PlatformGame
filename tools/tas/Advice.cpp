@@ -7,6 +7,7 @@
 
 #include "engine/core/FileUtil.h"
 #include "tools/tas/Memory.h"
+#include "tools/tas/Sim.h"
 
 namespace cosmic::tas {
 
@@ -258,18 +259,30 @@ void AdviceBoard::add(const TasAdvice& a) {
         if (a.kind == TasAdvice::Kind::Forget) {
             e.st.kind = "forget";
             e.st.status = "done";
+        } else if (a.kind == TasAdvice::Kind::Retry) {
+            e.st.kind = "retry";
+            e.st.status = "done";
         } else if (a.kind == TasAdvice::Kind::Config) {
             e.st.kind = "config";
+        } else if (a.kind == TasAdvice::Kind::Target) {
+            e.st.kind = "target";
+        } else if (a.kind == TasAdvice::Kind::Focus) {
+            e.st.kind = "focus";
         }
         entries_.push_back(e);
         if (a.kind == TasAdvice::Kind::Splice) {
             roundBreak = true;  // the round under way ends: the next one splices
             say = think;
             th = Thought{"decide", "advice_splice", {static_cast<double>(a.id), static_cast<double>(std::max(1, a.section))}, {}};
+        } else if (a.kind == TasAdvice::Kind::Focus) {
+            roundBreak = true;  // the round under way ends: the next one is the section's
+            say = think;
+            th = Thought{"decide", "focus_asked", {static_cast<double>(std::max(1, a.section))}, {}};
         }
     }
     if (say) say(th);
     if (a.kind == TasAdvice::Kind::Forget && forget) forget(a.config);
+    if (a.kind == TasAdvice::Kind::Retry && retry) retry(a);
 }
 
 int AdviceBoard::addApply(uint64_t config, int frame, int number, int64_t improvedMs) {
@@ -300,7 +313,10 @@ int AdviceBoard::addApply(uint64_t config, int frame, int number, int64_t improv
 bool AdviceBoard::wantsCore() const {
     std::lock_guard<std::mutex> l(m_);
     for (const Entry& e : entries_)
-        if ((e.spec.kind == TasAdvice::Kind::Trajectory || e.spec.kind == TasAdvice::Kind::Config || e.spec.kind == TasAdvice::Kind::Apply) && e.st.status != "done") return true;
+        if ((e.spec.kind == TasAdvice::Kind::Trajectory || e.spec.kind == TasAdvice::Kind::Config || e.spec.kind == TasAdvice::Kind::Apply ||
+             e.spec.kind == TasAdvice::Kind::Target) &&
+            e.st.status != "done")
+            return true;
     return false;
 }
 
@@ -310,7 +326,8 @@ std::optional<TasAdvice> AdviceBoard::current() const {
     for (const Entry& e : entries_)
         if (e.spec.kind == TasAdvice::Kind::Apply && e.st.status != "done") return e.spec;
     for (const Entry& e : entries_)
-        if ((e.spec.kind == TasAdvice::Kind::Trajectory || e.spec.kind == TasAdvice::Kind::Config) && e.st.status != "done") return e.spec;
+        if ((e.spec.kind == TasAdvice::Kind::Trajectory || e.spec.kind == TasAdvice::Kind::Config || e.spec.kind == TasAdvice::Kind::Target) && e.st.status != "done")
+            return e.spec;
     return std::nullopt;
 }
 
@@ -408,16 +425,41 @@ bool AdviceBoard::done(int id) const {
 
 std::optional<TasAdvice> AdviceBoard::takeSplice() {
     std::lock_guard<std::mutex> l(m_);
+    auto waiting = [this] {
+        for (const Entry& o : entries_)
+            if ((o.spec.kind == TasAdvice::Kind::Splice || o.spec.kind == TasAdvice::Kind::Focus) && o.st.status == "queued") return true;
+        return false;
+    };
     for (Entry& e : entries_)
         if (e.spec.kind == TasAdvice::Kind::Splice && e.st.status == "queued") {
             e.st.status = "testing";
-            bool more = false;
-            for (const Entry& o : entries_) more = more || (o.spec.kind == TasAdvice::Kind::Splice && o.st.status == "queued");
-            roundBreak = more;
+            roundBreak = waiting();
             return e.spec;
         }
-    roundBreak = false;
+    roundBreak = waiting();
     return std::nullopt;
+}
+
+std::optional<TasAdvice> AdviceBoard::takeFocus() {
+    std::lock_guard<std::mutex> l(m_);
+    std::optional<TasAdvice> out;
+    for (Entry& e : entries_)
+        if (e.spec.kind == TasAdvice::Kind::Focus && e.st.status == "queued" && !out) {
+            e.st.status = "testing";
+            out = e.spec;
+        }
+    bool more = false;
+    for (const Entry& o : entries_) more = more || ((o.spec.kind == TasAdvice::Kind::Splice || o.spec.kind == TasAdvice::Kind::Focus) && o.st.status == "queued");
+    roundBreak = more;
+    return out;
+}
+
+void AdviceBoard::focused(int id, int64_t gainMs) {
+    std::lock_guard<std::mutex> l(m_);
+    if (Entry* e = find(id)) {
+        e->st.status = "done";
+        e->st.gainMs = std::max<int64_t>(0, gainMs);
+    }
 }
 
 void AdviceBoard::spliced(int id, int64_t clockMs, int64_t gainMs) {
@@ -437,21 +479,120 @@ void AdviceBoard::spliced(int id, int64_t clockMs, int64_t gainMs) {
 }
 
 void AdviceBoard::verdict(const std::string& source, int64_t clockMs, const std::string& v) {
-    std::lock_guard<std::mutex> l(m_);
-    for (Entry& e : entries_) {
-        const bool mine = (source == "advice" && e.spec.kind == TasAdvice::Kind::Trajectory) || (source == "splice" && e.spec.kind == TasAdvice::Kind::Splice);
-        if (mine && e.st.foundMs > 0 && e.st.verdict.empty() && std::llabs(e.st.foundMs - clockMs) <= 1) e.st.verdict = v;
+    std::vector<std::pair<TasAdvice, TasAdviceState>> said;
+    std::function<void(const TasAdvice&, const TasAdviceState&)> cb;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        for (Entry& e : entries_) {
+            const bool core = e.spec.kind == TasAdvice::Kind::Trajectory || e.spec.kind == TasAdvice::Kind::Config || e.spec.kind == TasAdvice::Kind::Apply ||
+                              e.spec.kind == TasAdvice::Kind::Target;
+            const bool mine = (source == "advice" && core) || (source == "splice" && e.spec.kind == TasAdvice::Kind::Splice);
+            if (mine && e.st.foundMs > 0 && e.st.verdict.empty() && std::llabs(e.st.foundMs - clockMs) <= 1) {
+                e.st.verdict = v;
+                if (!e.verdictSaid) e.verdictSaid = true, said.emplace_back(e.spec, e.st);
+            }
+        }
+        cb = onVerdict;
     }
+    if (cb)
+        for (const auto& [a, st] : said) cb(a, st);
 }
 
 std::vector<TasAdviceState> AdviceBoard::states() const {
     std::lock_guard<std::mutex> l(m_);
     std::vector<TasAdviceState> out;
-    for (const Entry& e : entries_) out.push_back(e.st);
+    bool first = true;  // (one advice at a time has the advice's core: the first one under test)
+    for (const Entry& e : entries_) {
+        out.push_back(e.st);
+        const bool core = e.spec.kind != TasAdvice::Kind::Splice && e.spec.kind != TasAdvice::Kind::Forget && e.spec.kind != TasAdvice::Kind::Retry &&
+                          e.spec.kind != TasAdvice::Kind::Focus;
+        out.back().workers = core && first && e.st.status == "testing" ? 1 : 0;
+        if (out.back().workers > 0) first = false;
+    }
     return out;
 }
 
+void AdviceBoard::targetStarted(int id, const ArenaStudy& before, float bestClock) {
+    std::function<void(const Thought&)> say;
+    Thought th;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        Entry* e = find(id);
+        if (!e) return;
+        e->st.status = "testing";
+        e->st.bestRunMs = static_cast<int64_t>(std::llround(static_cast<double>(bestClock) * 1000.0));
+        e->st.clearBeforeMs = before.cleared() ? static_cast<int64_t>(std::llround(static_cast<double>(before.clearClock) * 1000.0)) : 0;
+        if (!e->announced) {
+            e->announced = true;
+            say = think;
+            const TasAdviceTarget t = e->spec.targets.empty() ? TasAdviceTarget{} : e->spec.targets.front();
+            const ArenaStudy::Kill* k = before.kill(t.id);
+            int inWave = 0;
+            if (k)
+                for (const ArenaStudy::Kill& o : before.kills) inWave += o.wave == k->wave ? 1 : 0;
+            th = Thought{"decide", "target_plan",
+                         {static_cast<double>(id), static_cast<double>(before.section + 1), k ? static_cast<double>(k->clock) : -1.0,
+                          static_cast<double>(before.rankInWave(t.id)), static_cast<double>(inWave), static_cast<double>(before.clearClock)},
+                         tasTargetLabel(t)};
+        }
+    }
+    if (say) say(th);
+}
+
+void AdviceBoard::targetDone(int id, const TargetOutcome& r) {
+    std::function<void(const Thought&)> say;
+    std::function<void(const TasAdvice&, const TasAdviceState&)> done;
+    Thought th;
+    TasAdvice spec;
+    TasAdviceState st;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        Entry* e = find(id);
+        if (!e || e->st.status == "done") return;
+        e->st.status = "done";
+        e->st.why = r.why;
+        e->st.ways = r.ways;
+        e->st.obeying = r.obeying;
+        auto ms = [](float s) { return static_cast<int64_t>(std::llround(static_cast<double>(s) * 1000.0)); };
+        if (r.before.cleared()) e->st.clearBeforeMs = ms(r.before.clearClock);
+        if (r.obeyed) {
+            e->st.clearMs = ms(r.after.clearClock);
+            e->st.finishMs = ms(r.obeyedFinish);
+        }
+        if (r.bestClock > 0.0f) e->st.bestRunMs = ms(r.bestClock);
+        if (r.faster && (e->st.foundMs == 0 || ms(r.clock) < e->st.foundMs)) {
+            e->st.foundMs = ms(r.clock);
+            e->st.gainMs = std::max<int64_t>(0, ms(r.bestClock) - ms(r.clock));
+        }
+        const TasAdviceTarget t = e->spec.targets.empty() ? TasAdviceTarget{} : e->spec.targets.front();
+        say = think;
+        if (!r.why.empty())
+            th = Thought{"decide", "target_none", {static_cast<double>(id)}, r.why};
+        else
+            th = Thought{"verify", "target_tested",
+                         {static_cast<double>(id), static_cast<double>(e->st.gainMs) / 1000.0, r.obeyed ? 1.0 : 0.0, static_cast<double>(r.after.clearClock),
+                          static_cast<double>(r.before.clearClock), static_cast<double>(r.obeyedFinish), static_cast<double>(r.bestClock),
+                          static_cast<double>(r.obeying)},
+                         tasTargetLabel(t)};
+        done = onDone;
+        spec = e->spec;
+        st = e->st;
+    }
+    if (say) say(th);
+    if (done) done(spec, st);
+}
+
 // ------------------------------------------------------------------ the arm
+
+/// 2.106: a Target advice's worker (its own thread: the beam over the arena's section, Target.h).
+struct AdviceArm::TargetJob {
+    int id = 0;
+    std::thread thread;
+    std::atomic<bool> done{false};
+    std::atomic<int64_t> explored{0};
+    int64_t counted = 0;  // its attempts already given to the board
+    TargetOutcome outcome;
+};
 
 AdviceArm::AdviceArm(AdviceBoard& board, const TrajectoryOptimizer::Options& base, TrajectoryMemory* memory) : board_(board), base_(base), memory_(memory) {
     base_.memory = base.memory;
@@ -459,12 +600,125 @@ AdviceArm::AdviceArm(AdviceBoard& board, const TrajectoryOptimizer::Options& bas
     base_.toClock = 1.0e9f;
 }
 
+AdviceArm::~AdviceArm() { stopWorkers(); }
+
+void AdviceArm::setTargetEnv(TargetEnv env) {
+    std::lock_guard<std::mutex> l(m_);
+    env_ = std::move(env);
+}
+
+bool AdviceArm::working() const {
+    std::lock_guard<std::mutex> l(m_);
+    return target_ && !target_->done.load();
+}
+
+void AdviceArm::stopWorkers() {
+    stop_ = true;
+    std::unique_ptr<TargetJob> job;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        job = std::move(target_);
+    }
+    if (job && job->thread.joinable()) job->thread.join();
+}
+
+void AdviceArm::tick() {
+    std::optional<TargetEnv> env;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        env = env_;
+    }
+    if (!env || stop_.load()) return;
+    if (env->stopped && env->stopped()) {
+        stop_ = true;  // (the training stops: the worker ends with what it has)
+        return;
+    }
+    TargetJob* job = nullptr;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        job = target_.get();
+    }
+    if (job) {
+        // Its attempts so far; done: what it found said, the thread joined, the next advice's turn.
+        const int64_t n = job->explored.load();
+        if (n > job->counted) board_.played(job->id, n - job->counted), job->counted = n;
+        if (!job->done.load()) return;
+        std::unique_ptr<TargetJob> over;
+        {
+            std::lock_guard<std::mutex> l(m_);
+            over = std::move(target_);
+        }
+        if (over->thread.joinable()) over->thread.join();
+        board_.targetDone(over->id, over->outcome);
+        return;
+    }
+    const std::optional<TasAdvice> a = board_.current();
+    if (!a || a->kind != TasAdvice::Kind::Target || !env->content || !env->level || !env->best) return;
+    const std::vector<InputFrame> best = env->best();
+    if (best.empty()) return;
+    auto fresh = std::make_unique<TargetJob>();
+    fresh->id = a->id;
+    TargetJob* j = fresh.get();
+    const TasAdvice spec = *a;
+    AdviceBoard* board = &board_;
+    std::atomic<bool>* stop = &stop_;
+    j->thread = std::thread([j, spec, best, env = *env, board, stop] {
+        TargetOptions o;
+        for (const TasAdviceTarget& t : spec.targets) {
+            TargetPriority p;
+            p.objectId = t.id;
+            p.goal = t.goal == TasAdviceTarget::Goal::Faster ? TargetPriority::Goal::Faster
+                     : t.goal == TasAdviceTarget::Goal::Spare ? TargetPriority::Goal::Spare
+                     : t.goal == TasAdviceTarget::Goal::Avoid ? TargetPriority::Goal::Avoid
+                                                              : TargetPriority::Goal::First;
+            o.targets.push_back(std::move(p));
+        }
+        o.budgetSeconds = static_cast<double>(spec.minutes) * 60.0;
+        o.threads = 1;
+        o.seed = env.seed * 977u + static_cast<uint64_t>(spec.id);
+        o.beam = env.beam;
+        o.stop = stop;
+        o.explored = &j->explored;
+        o.log = [env, id = spec.id](const std::string& line) {
+            if (env.log) env.log("Conseil " + std::to_string(id) + " : " + line);
+        };
+        // The best run's arena first (its thought), then the beam; each faster whole run to the verification.
+        float bestClock = 0.0f;
+        {
+            ArenaStudier studier(*env.content, *env.level, env.category);
+            const ArenaStudy before = o.targets.empty() ? ArenaStudy{} : studier.study(best, o.targets.front().objectId);
+            {
+                Course course(*env.level, *env.content, env.category);
+                Sim sim(*env.content, *env.level, course, env.category);
+                bestClock = sim.study(best).clock;
+            }
+            if (!before.zone.empty()) board->targetStarted(spec.id, before, bestClock);
+        }
+        o.onRun = [env, board, id = spec.id, bestClock](const std::vector<InputFrame>& run, float clock) {
+            // (its gain on the best run it started from: what it gained, once its run is verified and kept)
+            const int64_t c = static_cast<int64_t>(std::llround(static_cast<double>(clock) * 1000.0));
+            const int64_t b = static_cast<int64_t>(std::llround(static_cast<double>(bestClock) * 1000.0));
+            board->found(id, c, std::max<int64_t>(0, b - c));
+            if (env.submit) env.submit(run, clock);
+        };
+        j->outcome = targetSearch(*env.content, *env.level, env.category, best, o);
+        // An earlier arena that does not re-join the best run: carried to the finish by a branch (« poursuivre jusqu'au bout »).
+        if (!j->outcome.faster && j->outcome.leadThrough > 0 && env.onLead)
+            env.onLead(j->outcome.leadRun, j->outcome.leadThrough, j->outcome.lead, "conseil " + std::to_string(spec.id));
+        j->done = true;
+    });
+    std::lock_guard<std::mutex> l(m_);
+    target_ = std::move(fresh);
+}
+
 void AdviceArm::run(const std::vector<Sim*>& sims, const Slice& slice) {
     const auto t0 = std::chrono::steady_clock::now();
     const std::optional<TasAdvice> a = board_.current();
-    if (!a) {
-        // Nothing to test (the slice's core waits for its end: the director gave it for an advice).
+    if (!a || a->kind == TasAdvice::Kind::Target) {
+        // Nothing to test, or a Target advice: its worker has the core (AdviceArm::tick); the slice's core
+        // waits for its end (the director gave it for an advice).
         while (!slice.over()) std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        if (a) board_.spent(a->id, std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
         return;
     }
     Run* r = nullptr;

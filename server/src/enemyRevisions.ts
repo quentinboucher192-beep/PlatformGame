@@ -64,7 +64,7 @@ export const MAX_DEFINITION_BYTES = 256 * 1024;
 export const MAX_PUBLISH_LEVELS = 60;
 const ENEMY_ID_RE = /^[a-z0-9_]{1,64}$/;
 
-const NATIVES: ReadonlyMap<string, string> = new Map((catalog.enemies as { id: string; name: string }[]).map((e) => [e.id, e.name]));
+export const NATIVES: ReadonlyMap<string, string> = new Map((catalog.enemies as { id: string; name: string }[]).map((e) => [e.id, e.name]));
 
 interface CreationRow {
     enemy_id: string;
@@ -127,6 +127,12 @@ async function creations(ctx: Ctx): Promise<Map<string, CreationRow>> {
     return new Map(rows.results.map((r) => [r.enemy_id, r]));
 }
 
+/** The entities made online then deleted (« Supprimer… », enemyDeletion.ts): tombstones, their files kept. */
+export async function deletedEnemies(ctx: Ctx): Promise<Set<string>> {
+    const rows = await ctx.env.DB.prepare("SELECT enemy_id FROM enemy_deletions").all<{ enemy_id: string }>();
+    return new Set(rows.results.map((r) => r.enemy_id));
+}
+
 /** A native, or an entity made online: its id (404 otherwise). */
 async function knownOr404(ctx: Ctx): Promise<{ id: string; created: CreationRow | null }> {
     const id = ctx.params.enemyId ?? "";
@@ -165,9 +171,10 @@ async function animationClips(ctx: Ctx, path: string): Promise<Set<string> | nul
     }
 }
 
-/** Every entity a definition may name: the natives and those made online. */
+/** Every entity a definition may name: the natives and those made online (never one deleted). */
 async function knownEnemies(ctx: Ctx): Promise<Set<string>> {
-    return new Set([...NATIVES.keys(), ...(await creations(ctx)).keys()]);
+    const deleted = await deletedEnemies(ctx);
+    return new Set([...NATIVES.keys(), ...[...(await creations(ctx)).keys()].filter((id) => !deleted.has(id))]);
 }
 
 /**
@@ -262,6 +269,8 @@ export async function adminList(ctx: Ctx): Promise<Response> {
     ).all<RevisionRow & { n: number }>();
     const cur = new Map(rows.results.map((r) => [r.enemy_id, r]));
     const made = await creations(ctx);
+    const deleted = await deletedEnemies(ctx);
+    for (const id of deleted) made.delete(id);  // deleted: no longer listed (their files kept, enemyDeletion.ts)
     const entry = (id: string, name: string) => {
         const r = cur.get(id);
         return {
@@ -284,6 +293,7 @@ export async function adminList(ctx: Ctx): Promise<Response> {
                 },
             })),
         ],
+        deleted: [...deleted],
     });
 }
 
@@ -373,6 +383,7 @@ export async function publish(ctx: Ctx): Promise<Response> {
     await rateLimit(ctx, RULES.adminWrite, "player:" + auth.player.id);
     const known = await knownOr404(ctx);
     const enemyId = known.id;
+    if (known.created && (await deletedEnemies(ctx)).has(enemyId)) throw Errors.conflict("ENEMY_DELETED", "Cette entité a été supprimée : elle ne se publie plus.");
     const body = await readJsonObject(ctx, 32 * 1024 * 1024);
     const v = new Validator(body, ["definition", "base_revision", "game_version", "levels"]);
     const definition = v.str("definition", { min: 2, max: MAX_DEFINITION_BYTES, multiline: true });
@@ -656,14 +667,16 @@ export async function publish(ctx: Ctx): Promise<Response> {
  * download and keep (a level revision plays the enemy revisions it is bound to).
  */
 export async function manifest(ctx: Ctx): Promise<Response> {
-    const [rows, made, assets] = await Promise.all([
+    const [rows, made, assets, deleted] = await Promise.all([
         ctx.env.DB.prepare("SELECT * FROM enemy_revisions ORDER BY enemy_id, revision").all<RevisionRow>(),
         creations(ctx),
         ctx.env.DB.prepare("SELECT * FROM enemy_assets ORDER BY path").all<AssetRow>(),
+        deletedEnemies(ctx),
     ]);
     const byId = new Map<string, RevisionRow[]>();
     for (const r of rows.results) {
-        if (!NATIVES.has(r.enemy_id) && !made.has(r.enemy_id)) continue;
+        // A deleted entity: no longer downloaded by new games (the games that have it keep it for old versions).
+        if ((!NATIVES.has(r.enemy_id) && !made.has(r.enemy_id)) || deleted.has(r.enemy_id)) continue;
         const list = byId.get(r.enemy_id) ?? [];
         list.push(r);
         byId.set(r.enemy_id, list);
@@ -687,8 +700,10 @@ export async function manifest(ctx: Ctx): Promise<Response> {
                 })),
             };
         }),
+        // The entities deleted by an administrator: hidden from every list and palette of the games that have them.
+        deleted: [...deleted],
         // The animations and sheets of the entities made online, each checked by its SHA-256 by the games.
-        assets: assets.results.map((a) => ({
+        assets: assets.results.filter((a) => !deleted.has(a.enemy_id)).map((a) => ({
             path: a.path,
             kind: a.kind,
             sha256: a.file_sha256,
@@ -767,6 +782,9 @@ export async function create(ctx: Ctx): Promise<Response> {
     if (NATIVES.has(enemyId))
         await refuse(ctx, auth, Errors.conflict("NATIVE_ENTITY", "Cet identifiant est celui d'une entité native : elle ne se remplace pas (modifiez-la dans son éditeur)."), what);
     const created = await ctx.env.DB.prepare("SELECT * FROM enemy_creations WHERE enemy_id = ?1").bind(enemyId).first<CreationRow>();
+    const deleted = await deletedEnemies(ctx);
+    if (created && deleted.has(enemyId))
+        await refuse(ctx, auth, Errors.conflict("ENEMY_DELETED", "Cet identifiant est celui d'une entité supprimée : il n'est jamais repris (ses anciennes versions de niveaux le gardent)."), what);
     const current = await currentRevisions(ctx);
     const cur = current.get(enemyId) ?? 0;
     if (baseRevision === 0 && created)
@@ -777,7 +795,7 @@ export async function create(ctx: Ctx): Promise<Response> {
 
     // Its own animation and sheet, when it brings them: their paths, their rules.
     const problems: string[] = [];
-    const known = new Set([...NATIVES.keys(), ...(await creations(ctx)).keys(), enemyId]);
+    const known = new Set([...[...NATIVES.keys(), ...(await creations(ctx)).keys()].filter((id) => !deleted.has(id)), enemyId]);
     let spriteBytes: Uint8Array | null = null;
     let animPath = "";
     let sprPath = "";

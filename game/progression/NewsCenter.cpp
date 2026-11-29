@@ -152,13 +152,28 @@ bool NewsCenter::save() const {
 }
 
 void NewsCenter::startScan(const ContentDatabase& content) {
-    pending_ = std::async(std::launch::async, [&content] { return snapshot(content); });
+    std::lock_guard<std::mutex> l(pendingMutex_);
+    pending_ = std::async(std::launch::async, [&content] { return snapshot(content); }).share();
+}
+
+void NewsCenter::finishScan() const {
+    std::shared_future<Snapshot> f;
+    {
+        std::lock_guard<std::mutex> l(pendingMutex_);
+        f = pending_;
+    }
+    if (f.valid()) f.wait();
 }
 
 void NewsCenter::poll(const ContentDatabase& content, RecordsManager& records, const std::string& gameVersion) {
     (void)content;
-    if (!pending_.valid() || pending_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
-    Snapshot s = pending_.get();
+    Snapshot s;
+    {
+        std::lock_guard<std::mutex> l(pendingMutex_);
+        if (!pending_.valid() || pending_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
+        s = pending_.get();
+        pending_ = {};
+    }
     auto changelog = FileUtil::loadJson(Paths::dataDir() / "news" / "changelog.json");
     apply(s, records, gameVersion, changelog ? *changelog : Json::object());
     records.save();

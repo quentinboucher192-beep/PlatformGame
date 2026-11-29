@@ -218,7 +218,11 @@ void AdminTas::drawDetail(const Row& row, const Rect& area) {
             bx -= ui.s(12);
         }
     }
-    const char* what = kind == TabKind::Map ? "Carte du TAS · " : kind == TabKind::Section ? "Sections · " : kind == TabKind::Mind ? "IA du TAS · " : "Courbe d'entraînement · ";
+    const char* what = kind == TabKind::Map       ? "Carte du TAS · "
+                       : kind == TabKind::Section ? "Sections · "
+                       : kind == TabKind::Mind    ? "IA du TAS · "
+                       : kind == TabKind::Best    ? "Meilleure course · "
+                                                  : "Courbe d'entraînement · ";
     text(what + row.local.levelName + " · " + categoryLabel(row.local.category), {in.x, in.y, std::max(0.0f, bx - in.x), hh}, 17, th.text, FontFace::Bold);
     if (selLevel_.empty()) {  // closed by its button
         ui.popId();
@@ -247,6 +251,12 @@ void AdminTas::drawDetail(const Row& row, const Rect& area) {
     if (kind == TabKind::Mind) {
         // The tab « IA »: the mind (« Pensées et essayeurs ») or the memory (« Configurations mémorisées »).
         drawMindTab(row, content, mindOf);
+        ui.popId();
+        return;
+    }
+    if (kind == TabKind::Best) {
+        // 2.106: « Meilleure course »: the best run of the training, played, against the TAS shown today.
+        drawBestTab(row, content);
         ui.popId();
         return;
     }

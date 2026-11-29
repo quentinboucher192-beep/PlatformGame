@@ -277,6 +277,12 @@ struct TasAdviceState {
     std::string verdict;    // that run: "" not yet, "kept" (verified and written), "refused", "beaten" (a faster one meanwhile)
     std::string why;        // done without trying: "no_spot" (no anchor point in its frame), "no_power", "no_seed"
     int64_t cpuMs = 0;      // the time of its core so far
+    /// 2.106: the essayeurs on it now (its live status: « en cours : N essayeurs »); a Target advice: the
+    /// best run's time when it started, its arena cleared there and in the fastest way that does what it
+    /// asks, that way's finish (measured or estimated), the ways studied and those that obey.
+    int workers = 0;
+    int64_t bestRunMs = 0, clearBeforeMs = 0, clearMs = 0, finishMs = 0;
+    int ways = 0, obeying = 0;
     bool operator==(const TasAdviceState&) const = default;
 };
 /// What an essayeur (a core) does now.

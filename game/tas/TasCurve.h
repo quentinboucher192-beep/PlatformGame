@@ -164,6 +164,8 @@ public:
                      const std::vector<TasCurvePoint>& added, const std::vector<int64_t>& sentWindows);
     /// The lease ended without taking them: its pending points and windows stay here only.
     void abandon(const std::string& leaseId);
+    /// 2.106: what waits for a lease (pending under `from`: offline, none) goes with the lease `to`.
+    void adopt(const std::string& from, const std::string& to);
 
     Json toJson() const;
     /// Nullopt for anything but a curve file; the pending points and windows of a file come back

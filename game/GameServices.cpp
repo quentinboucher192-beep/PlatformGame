@@ -18,6 +18,8 @@
 namespace cosmic {
 
 void GameServices::loadAll() {
+    // The news' reading of the content (its own thread, started below) is waited for before any change of it.
+    content.beforeChange = [this] { news.finishScan(); };
     settings = SettingsStore::load();
     // The language chosen in the Windows installer, when it is new (see Settings.h).
     if (applyInstallerLanguage(settings, Paths::installDir() / "language.ini")) saveSettings();
@@ -214,6 +216,8 @@ void GameServices::startCampaignRevisions(bool fetch) {
     if (fetch) refreshCampaignRevisions();
     // The machine's runs published online and verified here before: visible at once, offline too.
     tasOnline.start(Paths::savesDir() / "tas_online", fetch);
+    tasHistory.start(Paths::savesDir() / "tas_online" / "history", fetch);
+    tasOnline.setHistory(&tasHistory);
     tasTraining.loadSettings();
     tasTraining.seedFor = [this](const TasPair& p) { return tasSeedFor(p); };
     tasTraining.hashFor = [this](const std::string& levelId) {

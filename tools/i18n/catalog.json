@@ -501,6 +501,12 @@
    ]
   },
   {
+   "fr": "1 course publiée",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
+   ]
+  },
+  {
    "fr": "1 cœur · {0} min · priorité haute",
    "where": [
     "game/tas/TasAdvice.cpp"
@@ -510,6 +516,18 @@
    "fr": "1 défi {0}",
    "where": [
     "ui/screens/ChallengeRewardsUi.cpp"
+   ]
+  },
+  {
+   "fr": "1 essai",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "1 essayeur",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -999,6 +1017,12 @@
    "fr": ": vérification manuelle.",
    "where": [
     "server/src/records.ts"
+   ]
+  },
+  {
+   "fr": "<dev>",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
   {
@@ -1525,6 +1549,12 @@
   },
   {
    "fr": "a rétabli le commentaire de {0} sur {1}",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a supprimé l'entité « {0} » ({1})",
    "where": [
     "ui/screens/AdminScene.cpp"
    ]
@@ -2186,6 +2216,20 @@
    ]
   },
   {
+   "fr": "actuel",
+   "where": [
+    "ui/screens/GhostSetupScene.cpp",
+    "ui/screens/ReplayScene.cpp",
+    "ui/screens/TasRevisions.cpp"
+   ]
+  },
+  {
+   "fr": "actuel : {0}, {1}",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
+   ]
+  },
+  {
    "fr": "actuelle",
    "where": [
     "editors/level_editor/LevelEditorTools.cpp"
@@ -2394,6 +2438,18 @@
    ]
   },
   {
+   "fr": "ADMINISTRATION › Ennemis : « Exporter » écrit le paquet .cenemy et un dossier de ses trois fichiers, réimportable tel quel ; « Importer… » accepte le glisser-déposer : un .cenemy, un dossier, ou enemy.json, animation.json et sprite.png un par un dans leurs cases, reconnus à leur contenu.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "ADMINISTRATION › Ennemis : « Supprimer… » une entité créée en ligne : chaque niveau en ligne qui la place reçoit une nouvelle version sans elle, vos niveaux de l'éditeur la perdent à leur prochaine ouverture, et les anciennes versions des niveaux, leurs replays et leurs records restent vérifiables.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "ADMINISTRATION › Films : tous les mini-films et présentations du jeu en une liste (histoires des giga-boss, film d'Asterion, chute d'Asterion, « Après Asterion », bande-annonce, didacticiel), avec leur vignette, leur durée et où les joueurs les voient. Une recherche, des filtres, et un bouton pour lancer chacun, verrouillé ou non. « Rejouer le didacticiel » le relance depuis le début sans rien toucher : ni progression, ni souvenir, ni record, ni succès, ni statistique.",
    "where": [
     "data/news/changelog.json"
@@ -2448,7 +2504,19 @@
    ]
   },
   {
+   "fr": "ADMINISTRATION › TAS : conseils sur les ennemis d'une arène (« tue le chien plus vite », « tue le volant de gauche en premier », « ne tue pas X », « évite X »), en français et en anglais ; chaque conseil dit s'il a été reçu par l'IA, où il en est et ce qu'il a vraiment fait gagner.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "ADMINISTRATION › TAS : courbe d'entraînement de chaque niveau et catégorie — le meilleur temps au fil de l'entraînement (améliorations, publications, temps livré et en ligne), les essais en cours (finis, meilleur/médian/pire, sections atteintes, morts par section, tours) et les chiffres de tout l'entraînement et du tour, partagée entre administrateurs.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "ADMINISTRATION › TAS : l'entraînement fonctionne sans Internet ; son travail part au serveur au retour de la connexion.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -2461,6 +2529,24 @@
   },
   {
    "fr": "ADMINISTRATION › TAS : les administrateurs améliorent les courses de la machine sur leur propre ordinateur (plusieurs niveaux à la fois, un verrou par niveau, catégorie et version), les publient, et chaque jeu les rejoue avant de les montrer.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "ADMINISTRATION › TAS : les onglets des sections montrent leur vrai temps, les essayeurs en cours et les gains trouvés ; les configurations mémorisées s'affichent sur la vraie carte avec leur trajet ; « essayée 3 fois sans gain » éteint l'alarme « améliorable », « Réessayer » la relance.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "ADMINISTRATION › TAS : nouvel onglet « Meilleure course » : la meilleure course de l'entraînement contre le TAS actuel, ses gains et pertes entourés sur la carte, la chronologie et chaque section.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "ADMINISTRATION › TAS : tous les essayeurs travaillent sur la même section (le front) ; une amélioration est adoptée aussitôt et portée jusqu'à l'arrivée, puis une nouvelle passe repart du début ; « Concentrer les essayeurs ici » sur chaque section.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -3245,6 +3331,18 @@
    ]
   },
   {
+   "fr": "ancienne version du jeu : non rejouable",
+   "where": [
+    "ui/screens/TasRevisions.cpp"
+   ]
+  },
+  {
+   "fr": "ancienne version du niveau : non rejouable",
+   "where": [
+    "ui/screens/TasRevisions.cpp"
+   ]
+  },
+  {
    "fr": "ancienne version, non comparable",
    "where": [
     "ui/screens/AdminTas.cpp"
@@ -3328,10 +3426,17 @@
   {
    "fr": "animation",
    "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp",
     "game/enemies/EnemyDefinition.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/online/EnemyRevisions.cpp",
     "ui/screens/AdminEnemies.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Animation (animation.json)",
+   "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
@@ -3393,6 +3498,12 @@
    "fr": "Animation suivante ({0} / {1})",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "animation.json : animation illisible.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -3526,6 +3637,7 @@
   {
    "fr": "Annuler",
    "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp",
     "editors/enemy_editor/EnemyEditorParts.cpp",
     "editors/enemy_editor/EnemyEditorPublish.cpp",
     "editors/level_editor/LevelEditorCampaign.cpp",
@@ -3539,6 +3651,7 @@
     "ui/screens/AdminCampaign.cpp",
     "ui/screens/AdminClans.cpp",
     "ui/screens/AdminEnemies.cpp",
+    "ui/screens/AdminEnemiesDelete.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/AdminGifts.cpp",
     "ui/screens/AdminScene.cpp",
@@ -3620,6 +3733,7 @@
   {
    "fr": "Annuler les modifications",
    "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp",
     "editors/enemy_editor/EnemyEditorPublish.cpp",
     "ui/screens/AdminCreations.cpp"
    ]
@@ -3977,6 +4091,7 @@
   {
    "fr": "Appliquer",
    "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp",
     "ui/screens/AdminEnemies.cpp",
     "ui/screens/ReplayScene.cpp"
    ]
@@ -3997,6 +4112,12 @@
    "fr": "Appliquer la configuration améliorée",
    "where": [
     "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Appliqué : les onglets de l'éditeur le montrent. « Enregistrer » l'écrit.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -4622,6 +4743,12 @@
    ]
   },
   {
+   "fr": "Arrêtez l'entraînement en cours pour réessayer une configuration : il garde la mémoire et la réécrirait.",
+   "where": [
+    "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
    "fr": "arrêtée",
    "where": [
     "game/gameplay/entities/PlatformEntities.cpp"
@@ -4749,12 +4876,6 @@
    "fr": "Assaillant d'Asterion",
    "where": [
     "data/cosmetics/cosmetics.json"
-   ]
-  },
-  {
-   "fr": "assemblage en cours",
-   "where": [
-    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -6097,12 +6218,6 @@
    ]
   },
   {
-   "fr": "au tour suivant",
-   "where": [
-    "ui/screens/AdminTasMap.cpp"
-   ]
-  },
-  {
    "fr": "Au tour suivant · priorité haute",
    "where": [
     "game/tas/TasAdvice.cpp"
@@ -6323,6 +6438,12 @@
    "fr": "Aucun cadre créé pour l'instant : « Nouveau cadre » pour commencer.",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "aucun chemin ne fait ce qu'il demande",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -6573,6 +6694,12 @@
    ]
   },
   {
+   "fr": "aucun gain",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "Aucun groupe",
    "where": [
     "ui/online/ContribTable.cpp"
@@ -6799,6 +6926,12 @@
    ]
   },
   {
+   "fr": "aucun niveau en ligne ne la plaçait",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "Aucun niveau en ligne publié ne correspond.",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -6839,6 +6972,12 @@
    "fr": "Aucun niveau ne correspond.",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun niveau ne l'utilise.",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -7187,6 +7326,12 @@
    ]
   },
   {
+   "fr": "Aucun TAS publié pour ce niveau dans cette catégorie : l'historique vient de Cosmic Online (il s'affiche après la prochaine connexion).",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
+   ]
+  },
+  {
    "fr": "Aucun temps encore sur cette version du niveau : une course ou un entraînement donne vos meilleurs segments, et la somme des meilleurs (SoB) dès que chacun est connu.",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
@@ -7208,6 +7353,12 @@
    "fr": "Aucun tracé de la SOB : terminez le niveau ou entraînez ses segments d'abord.",
    "where": [
     "ui/screens/TrainingSession.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun écart de 0,010 s ou plus avec le TAS actuel le long de la course.",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -7889,6 +8040,12 @@
    "fr": "Aussi dans {0} autres niveaux aux mêmes touches.",
    "where": [
     "ui/screens/LevelPowerKeysScene.cpp"
+   ]
+  },
+  {
+   "fr": "aussi entraîné par {0}",
+   "where": [
+    "ui/screens/AdminTas.cpp"
    ]
   },
   {
@@ -9085,6 +9242,7 @@
   {
    "fr": "base64 invalide",
    "where": [
+    "server/src/enemyDeletion.ts",
     "server/src/enemyRevisions.ts",
     "server/src/tas.ts"
    ]
@@ -9793,10 +9951,12 @@
     "game/race/Race.cpp",
     "game/raid/RaidBranch.cpp",
     "game/raid/RaidCatalog.cpp",
+    "game/tas/TasAdvice.cpp",
     "game/tutorial/Tutorial.cpp",
     "saves/HudLayout.cpp",
     "saves/RaidHudLayout.cpp",
     "ui/online/RaidHud.cpp",
+    "ui/screens/AdminTasMap.cpp",
     "ui/screens/RaidBranchScene.cpp",
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -10934,6 +11094,12 @@
    ]
   },
   {
+   "fr": "c'est un paquet .cenemy : glissez-le seul, ou « Paquet .cenemy… »",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "c'est votre propre clan",
    "where": [
     "server/src/raids.ts"
@@ -10943,6 +11109,12 @@
    "fr": "C'est votre propre clan.",
    "where": [
     "ui/screens/RaidEventScene.cpp"
+   ]
+  },
+  {
+   "fr": "c'est {0}, pas {1}",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -11474,6 +11646,7 @@
    "fr": "Campagne",
    "where": [
     "ui/screens/AdminCalendar.cpp",
+    "ui/screens/AdminEnemiesDelete.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/CoopLobbyScene.cpp",
     "ui/screens/MainMenuScene.cpp"
@@ -11758,6 +11931,7 @@
    "fr": "Carte",
    "where": [
     "ui/screens/AdminTasMap.cpp",
+    "ui/screens/AdminTasMemory.cpp",
     "ui/screens/StatisticsLevels.cpp"
    ]
   },
@@ -11816,6 +11990,12 @@
    "fr": "Carte jamais validée pour cet événement : la publication la vérifie d'office.",
    "where": [
     "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "Carte non disponible : cette configuration a été apprise avant que le TAS ne note son endroit ; il sera noté à sa prochaine utilisation.",
+   "where": [
+    "ui/screens/AdminTasMemory.cpp"
    ]
   },
   {
@@ -11919,6 +12099,7 @@
    "where": [
     "ui/screens/OnlineThreadScene.cpp",
     "ui/screens/PlayerProfileScene.cpp",
+    "ui/screens/TasHistoryScene.cpp",
     "ui/screens/TasSheetScene.cpp"
    ]
   },
@@ -12239,6 +12420,12 @@
    ]
   },
   {
+   "fr": "ce jeu ne le joue pas comme sa version publiée (règles d'une autre version du jeu ?)",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
    "fr": "Ce joueur a choisi de masquer son profil public : seuls son pseudonyme, son avatar et ses niveaux publiés sont visibles.",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
@@ -12519,6 +12706,12 @@
    ]
   },
   {
+   "fr": "Ce niveau n'est pas installé dans ce jeu.",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
    "fr": "Ce niveau n'est pas installé dans votre jeu.",
    "where": [
     "ui/screens/ReplayScene.cpp",
@@ -12565,6 +12758,12 @@
    "fr": "Ce niveau nécessite Cosmic Platformer {0} (version installée : {1})",
    "where": [
     "packaging/PackageImporter.cpp"
+   ]
+  },
+  {
+   "fr": "Ce niveau place une entité supprimée par un administrateur ({0}) : rouvrez-le dans l'éditeur, qui la retire.",
+   "where": [
+    "server/src/community.ts"
    ]
   },
   {
@@ -13015,6 +13214,12 @@
    ]
   },
   {
+   "fr": "Ce TAS n'est plus dans l'historique.",
+   "where": [
+    "ui/screens/ReplayGapSources.cpp"
+   ]
+  },
+  {
    "fr": "Ce TAS n'est plus valable pour la version installée du niveau : il reviendra une fois recalculé.",
    "where": [
     "ui/screens/TasSheetScene.cpp"
@@ -13252,6 +13457,12 @@
    ]
   },
   {
+   "fr": "cet ennemi n'est dans aucune arène combattue",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "Cet envoi est déjà en cours d'écriture : renvoyez la même demande.",
    "where": [
     "server/src/gifts.ts"
@@ -13271,6 +13482,12 @@
   },
   {
    "fr": "Cet identifiant est celui d'une entité native : elle ne se remplace pas (modifiez-la dans son éditeur).",
+   "where": [
+    "server/src/enemyRevisions.ts"
+   ]
+  },
+  {
+   "fr": "Cet identifiant est celui d'une entité supprimée : il n'est jamais repris (ses anciennes versions de niveaux le gardent).",
    "where": [
     "server/src/enemyRevisions.ts"
    ]
@@ -13463,6 +13680,24 @@
    "fr": "Cette création est archivée : restaurez-la avant de lui donner une image.",
    "where": [
     "server/src/creationAssets.ts"
+   ]
+  },
+  {
+   "fr": "Cette entité a été supprimée : elle ne se publie plus.",
+   "where": [
+    "server/src/enemyRevisions.ts"
+   ]
+  },
+  {
+   "fr": "Cette entité est déjà supprimée.",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
+   "fr": "Cette entité n'a pas d'animation.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -13925,6 +14160,18 @@
    ]
   },
   {
+   "fr": "Chaque course publiée par un administrateur est gardée. Celles de la version installée du niveau sont téléchargées puis rejouées à l'identique par ce jeu avant d'être proposées ; celles d'une autre version restent listées, non rejouables.",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
+   ]
+  },
+  {
+   "fr": "Chaque course publiée par un administrateur est gardée. Celles de la version installée du niveau sont téléchargées puis rejouées à l'identique par ce jeu avant d'être proposées ; celles d'une autre version restent listées, non rejouables. Hors ligne : l'historique est celui de la dernière connexion.",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
+   ]
+  },
+  {
    "fr": "Chaque crochet libre crache à son tour un geyser d'acide toutes les {0} s, annoncé {1} s avant : une colonne de {2} px de haut pendant {3} s.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -14246,6 +14493,7 @@
   {
    "fr": "Chargement de la carte…",
    "where": [
+    "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasMap.cpp"
    ]
   },
@@ -14411,6 +14659,7 @@
     "ui/screens/AdminGifts.cpp",
     "ui/screens/AdminRaids.cpp",
     "ui/screens/AdminScene.cpp",
+    "ui/screens/AdminTasBest.cpp",
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/ClanRaids.cpp",
     "ui/screens/ClanScene.cpp",
@@ -14822,6 +15071,7 @@
   {
    "fr": "Choisir…",
    "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/GhostSetupScene.cpp"
    ]
   },
@@ -15999,6 +16249,12 @@
    ]
   },
   {
+   "fr": "Cliquez dans l'arène pour piloter Nova et tester l'ennemi",
+   "where": [
+    "editors/enemy_editor/EnemyEditorScene.cpp"
+   ]
+  },
+  {
    "fr": "Cliquez pour télécharger{0} et installer : le jeu se ferme.",
    "where": [
     "ui/screens/MainMenuScene.cpp"
@@ -16020,12 +16276,6 @@
    "fr": "Cliquez sur une étape pour y revenir. Ctrl+Z / Ctrl+Y : un pas en arrière / en avant.",
    "where": [
     "editors/level_editor/LevelEditorTools.cpp"
-   ]
-  },
-  {
-   "fr": "Cliquez sur « Jouer dans l'arène » pour piloter Nova et tester l'ennemi",
-   "where": [
-    "editors/enemy_editor/EnemyEditorScene.cpp"
    ]
   },
   {
@@ -16974,6 +17224,7 @@
    "fr": "Communauté",
    "where": [
     "data/achievements/achievements.json",
+    "ui/screens/AdminEnemiesDelete.cpp",
     "ui/screens/ChallengeUi.cpp",
     "ui/screens/CoopLobbyScene.cpp"
    ]
@@ -17032,7 +17283,8 @@
    "where": [
     "ui/screens/DownloadedReplaysUi.cpp",
     "ui/screens/ProjectsScene.cpp",
-    "ui/screens/ReplayCompareSetupScene.cpp"
+    "ui/screens/ReplayCompareSetupScene.cpp",
+    "ui/screens/TasHistoryScene.cpp"
    ]
   },
   {
@@ -17112,6 +17364,12 @@
    "fr": "Compléter avec Nova",
    "where": [
     "ui/studio/StudioFrise.cpp"
+   ]
+  },
+  {
+   "fr": "Compris",
+   "where": [
+    "editors/level_editor/LevelEditorDeleted.cpp"
    ]
   },
   {
@@ -17278,6 +17536,13 @@
    ]
   },
   {
+   "fr": "Concentrer les essayeurs ici",
+   "where": [
+    "game/tas/TasAdvice.cpp",
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "Conception, programmation, graphismes et musique",
    "where": [
     "data/levels/glacior_03.json"
@@ -17360,6 +17625,12 @@
    ]
   },
   {
+   "fr": "Configuration n°{0} : essayée {1} fois sans gain à cet endroit de la course, je ne l'y applique plus (« Réessayer » sur sa ligne la relance).",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "Configuration n°{0} : la nouvelle manœuvre ne fait rien gagner à cet endroit de la course, je la laisse telle quelle.",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -17393,6 +17664,12 @@
    "fr": "Configuration par défaut restaurée",
    "where": [
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Configuration réessayée : le prochain entraînement l'appliquera de nouveau.",
+   "where": [
+    "ui/screens/AdminTasMemory.cpp"
    ]
   },
   {
@@ -17828,7 +18105,8 @@
    "fr": "connexion impossible",
    "where": [
     "game/online/HttpTransport.cpp",
-    "game/online/HttpTransportWinHttp.cpp"
+    "game/online/HttpTransportWinHttp.cpp",
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -17887,12 +18165,6 @@
    "fr": "Connexion perdue",
    "where": [
     "ui/screens/SpectateScene.cpp"
-   ]
-  },
-  {
-   "fr": "connexion perdue : le verrou a expiré",
-   "where": [
-    "game/tas/TasTraining.cpp"
    ]
   },
   {
@@ -17990,6 +18262,24 @@
    ]
   },
   {
+   "fr": "Conseil n°{0}",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "conseil n°{0}",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "conseil n°{0} · {1}",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
    "fr": "Conseil pour la zone",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -18008,13 +18298,37 @@
    ]
   },
   {
+   "fr": "Conseil {0} reçu : cet ennemi n'est dans aucune arène que la meilleure course combat, rien à chercher.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "Conseil {0} reçu : la meilleure course n'a aucun point d'accroche dans le cadre, rien à essayer.",
    "where": [
     "game/tas/TasProgress.cpp"
    ]
   },
   {
+   "fr": "Conseil {0} reçu : la meilleure course tue {1} à {2} s ({3} sur {4} de sa vague) et vide l'arène à {5} s ; je cherche la section {6} avec cette priorité sur un cœur.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Conseil {0} reçu : la meilleure course vide l'arène à {1} s ; je cherche la section {2} avec la priorité sur {3}, sur un cœur.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "Conseil {0} reçu : Nova n'a pas ce pouvoir dans le cadre, rien à essayer.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Conseil {0} reçu : pas de meilleure course à partir de laquelle chercher.",
    "where": [
     "game/tas/TasProgress.cpp"
    ]
@@ -18027,6 +18341,18 @@
   },
   {
    "fr": "Conseil {0} reçu : {1} points d'accroche dans le cadre, {2} variations à essayer sur un cœur en priorité.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Conseil {0} testé : aucun chemin par la section ne fait ce qu'il demande pour {1} : aucun gain.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Conseil {0} testé : avec la priorité sur {1}, une course {2} s plus rapide (arène vidée à {3} s au lieu de {4} s), je la vérifie.",
    "where": [
     "game/tas/TasProgress.cpp"
    ]
@@ -18045,6 +18371,12 @@
   },
   {
    "fr": "Conseil {0} testé : le raccord avec la course de départ ne finit pas la catégorie.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Conseil {0} testé : {1} chemins font ce qu'il demande pour {2} ; le plus rapide vide l'arène à {3} s (meilleure course : {4} s) et finit en {5} s, pas plus vite que {6} s : aucun gain.",
    "where": [
     "game/tas/TasProgress.cpp"
    ]
@@ -18101,6 +18433,12 @@
    "fr": "conseils",
    "where": [
     "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "CONSEILS ICI",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -18535,19 +18873,14 @@
   {
    "fr": "Copier",
    "where": [
-    "ui/screens/AdminEnemies.cpp"
+    "ui/screens/AdminEnemies.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
    "fr": "Copier la clé",
    "where": [
     "ui/screens/ProjectsScene.cpp"
-   ]
-  },
-  {
-   "fr": "Copier le chemin",
-   "where": [
-    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -18729,6 +19062,12 @@
    "fr": "Corrections : changer le rôle d'un membre ne recharge plus la page ; Historique de l'éditeur lisible ; un profil ouvert depuis une liste d'abonnés ne laisse plus l'écran rogné ; textes ajustés à leur place partout.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Corrigez d'abord les erreurs de la liste.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -19655,6 +19994,12 @@
    ]
   },
   {
+   "fr": "Course en cours de calcul : ses premières sections, jusqu'où elle va (pas encore de comparaison).",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
    "fr": "course gardée : {0}",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -19701,6 +20046,12 @@
    "fr": "course plus rapide trouvée",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "course précédente de la machine, relue à l'identique ici",
+   "where": [
+    "ui/screens/GhostSetupScene.cpp"
    ]
   },
   {
@@ -19887,12 +20238,14 @@
   {
    "fr": "CP{0} → ARRIVÉE",
    "where": [
+    "game/tas/TasProgress.cpp",
     "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
    "fr": "CP{0} → CP{1}",
    "where": [
+    "game/tas/TasProgress.cpp",
     "ui/screens/AdminTasMap.cpp"
    ]
   },
@@ -19935,6 +20288,7 @@
   {
    "fr": "Crayon",
    "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp",
     "engine/input/InputTypes.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
@@ -20283,6 +20637,12 @@
    "fr": "création de {0} {1}",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "création du dossier impossible",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -21034,6 +21394,12 @@
    ]
   },
   {
+   "fr": "D'autres entités l'utilisent : {0}. Modifiez-les d'abord.",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
    "fr": "d'une plateforme à l'autre",
    "where": [
     "ui/screens/BossTrainingScene.cpp"
@@ -21590,6 +21956,12 @@
    ]
   },
   {
+   "fr": "de {0} ({1}) à {2} ({3}) sur cette version : {4}",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
+   ]
+  },
+  {
    "fr": "De {0} · ajouté à votre collection",
    "where": [
     "ui/screens/GiftsScene.cpp"
@@ -21731,6 +22103,12 @@
    ]
   },
   {
+   "fr": "Demande envoyée : les essayeurs se concentrent sur cette section au tour suivant.",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "Demande envoyée.",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp",
@@ -21748,6 +22126,12 @@
    "where": [
     "ui/screens/ProjectsScene.cpp",
     "ui/screens/SocialScene.cpp"
+   ]
+  },
+  {
+   "fr": "Demande reçue : les essayeurs se concentrent sur la section {0} dès le tour suivant.",
+   "where": [
+    "game/tas/TasProgress.cpp"
    ]
   },
   {
@@ -23603,7 +23987,8 @@
   {
    "fr": "Dossier",
    "where": [
-    "ui/screens/AdminAssets.cpp"
+    "ui/screens/AdminAssets.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -23613,9 +23998,21 @@
    ]
   },
   {
+   "fr": "Dossier de l'entité ouvert.",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Dossier des sauvegardes :",
    "where": [
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "dossier illisible",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -24307,6 +24704,7 @@
    "fr": "Début",
    "where": [
     "ui/screens/AdminCreations.cpp",
+    "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/ReplayScene.cpp"
    ]
@@ -25198,6 +25596,12 @@
    ]
   },
   {
+   "fr": "Définition (enemy.json)",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Définition d'ennemi invalide : {0}",
    "where": [
     "packaging/PackageImporter.cpp"
@@ -25822,12 +26226,14 @@
   {
    "fr": "DÉPART → ARRIVÉE",
    "where": [
+    "game/tas/TasProgress.cpp",
     "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
    "fr": "DÉPART → CP{0}",
    "where": [
+    "game/tas/TasProgress.cpp",
     "ui/screens/AdminTasMap.cpp"
    ]
   },
@@ -26614,7 +27020,8 @@
   {
    "fr": "empreinte du niveau inconnue",
    "where": [
-    "ui/screens/AdminTas.cpp"
+    "ui/screens/AdminTas.cpp",
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -26684,7 +27091,6 @@
     "game/gameplay/entities/HazardEntities.cpp",
     "game/gameplay/entities/ZoneEntities.cpp",
     "game/online/AdminView.cpp",
-    "ui/screens/AdminTasMap.cpp",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/RaidEventScene.cpp",
     "ui/screens/RaidResultsScene.cpp",
@@ -26726,7 +27132,8 @@
   {
    "fr": "en attente de vérification",
    "where": [
-    "game/online/AdminView.cpp"
+    "game/online/AdminView.cpp",
+    "ui/screens/TasRevisions.cpp"
    ]
   },
   {
@@ -26894,6 +27301,7 @@
    "where": [
     "ui/screens/AdminBackups.cpp",
     "ui/screens/AdminCalendar.cpp",
+    "ui/screens/AdminTasMap.cpp",
     "ui/screens/TrainingSession.cpp"
    ]
   },
@@ -26907,6 +27315,30 @@
    "fr": "En cours ({0})",
    "where": [
     "ui/screens/AdminTas.cpp"
+   ]
+  },
+  {
+   "fr": "en cours : assemblage du tour",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "en cours : les essayeurs sur la section",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "en cours : {0}, {1}, meilleur {2}",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "en cours : {0}, {1}, rien de plus rapide encore",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -27382,7 +27814,6 @@
   {
    "fr": "en test · 1 cœur",
    "where": [
-    "ui/screens/AdminTasMap.cpp",
     "ui/screens/AdminTasMemory.cpp"
    ]
   },
@@ -27395,7 +27826,8 @@
   {
    "fr": "en vérification",
    "where": [
-    "ui/screens/AdminScene.cpp"
+    "ui/screens/AdminScene.cpp",
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -27644,6 +28076,12 @@
    ]
   },
   {
+   "fr": "enemy.json : JSON invalide.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "enemy.json : un objet JSON est attendu",
    "where": [
     "server/src/enemyFormat.ts"
@@ -27682,7 +28120,8 @@
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp",
     "game/achievements/AchievementSuggestions.cpp",
-    "game/content/ContentDatabase.cpp"
+    "game/content/ContentDatabase.cpp",
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -28288,7 +28727,14 @@
   {
    "fr": "Entité inconnue.",
    "where": [
+    "server/src/enemyDeletion.ts",
     "server/src/enemyRevisions.ts"
+   ]
+  },
+  {
+   "fr": "Entité native : livrée avec le jeu, la campagne (générée par tools/levelgen) l'utilise. Elle ne se supprime pas.",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -29019,6 +29465,12 @@
    ]
   },
   {
+   "fr": "envoyé, l'IA le lit…",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "Erreur du serveur.",
    "where": [
     "game/online/OnlineTypes.cpp"
@@ -29279,6 +29731,18 @@
    "fr": "ESSAYEURS",
    "where": [
     "ui/screens/AdminTasMind.cpp"
+   ]
+  },
+  {
+   "fr": "essayée 3 fois sans gain",
+   "where": [
+    "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "Essayée {0} fois sans gain dans {1} ({2}) : l'alarme est éteinte.",
+   "where": [
+    "ui/screens/AdminTasMemory.cpp"
    ]
   },
   {
@@ -29609,6 +30073,12 @@
    ]
   },
   {
+   "fr": "Export impossible.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "Exporter",
    "where": [
     "ui/screens/AdminEnemies.cpp",
@@ -29619,6 +30089,12 @@
    "fr": "Exporter 5 planètes (.cplanet).",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Exporter le PNG",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -29893,6 +30369,7 @@
   {
    "fr": "fait",
    "where": [
+    "ui/screens/AdminTasMap.cpp",
     "ui/screens/MainMenuScene.cpp"
    ]
   },
@@ -30135,6 +30612,7 @@
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/AdminScene.cpp",
+    "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasCurve.cpp",
     "ui/screens/ClanScene.cpp",
     "ui/screens/CommunityPublishScene.cpp",
@@ -30775,10 +31253,22 @@
    ]
   },
   {
+   "fr": "fichier trop grand (au plus 4096 Kio)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "fichier trop grand (au plus 64 Kio)",
    "where": [
     "game/enemies/EnemyPackage.cpp",
     "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "fichier trop grand (au plus {0} Kio)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -30826,7 +31316,8 @@
   {
    "fr": "fichier vide",
    "where": [
-    "game/cosmetics/CreationImages.cpp"
+    "game/cosmetics/CreationImages.cpp",
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -30854,15 +31345,33 @@
    ]
   },
   {
+   "fr": "Fichiers ignorés : fermez d'abord la suppression.",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "Fichiers ignorés : fermez d'abord « Nouvelle entité ».",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "Fichiers ignorés : une publication est en cours.",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
    "fr": "Fichiers manquants : {0}",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
    ]
   },
   {
-   "fr": "Fichiers refusés : {0}",
+   "fr": "fichiers manquants : {0}",
    "where": [
-    "ui/screens/AdminEnemiesDialogs.cpp"
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -31582,6 +32091,7 @@
     "game/tas/TasAdvice.cpp",
     "game/tas/TasCurve.cpp",
     "game/tas/TasFile.cpp",
+    "game/tas/TasHistory.cpp",
     "game/tas/TasMemoryFile.cpp",
     "game/tas/TasOnline.cpp",
     "game/tas/TasProgress.cpp",
@@ -31949,6 +32459,18 @@
    ]
   },
   {
+   "fr": "Front : {0}, {1} essayeurs (passe {2}) ; amélioration adoptée −{3} s, on poursuit jusqu'à l'arrivée.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Front : {0}, {1} essayeurs (passe {2}), depuis la meilleure course.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "fréquence d'échantillonnage invalide",
    "where": [
     "server/src/replay.ts"
@@ -32132,6 +32654,12 @@
    "fr": "gagnée par {0} joueurs",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "GAIN",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
    ]
   },
   {
@@ -33358,6 +33886,12 @@
    ]
   },
   {
+   "fr": "Glissez ici un .cenemy, ou enemy.json + animation.json + sprite.png",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Glissez-vous entre deux bras de la spirale, en tournant avec elle.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -33471,6 +34005,7 @@
   {
    "fr": "Gomme",
    "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp",
     "engine/input/InputTypes.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
@@ -34824,6 +35359,18 @@
    ]
   },
   {
+   "fr": "HISTORIQUE DES TAS",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
+   ]
+  },
+  {
+   "fr": "Historique des TAS : chaque TAS publié reste disponible ; les révisions de la version installée du niveau sont téléchargées et rejouées à l'identique avant d'être proposées, à choisir dans la course contre des fantômes, « Comparer deux replays » et le lecteur (le bouton TAS passe d'une révision à l'autre) ; la fiche du TAS ouvre l'« Historique » : temps, date, gain sur la précédente, « Regarder », « Comparer ».",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Historique indisponible.",
    "where": [
     "ui/screens/AdminCampaign.cpp",
@@ -34834,6 +35381,12 @@
    "fr": "Historique · {0}",
    "where": [
     "ui/screens/AdminCampaign.cpp"
+   ]
+  },
+  {
+   "fr": "Historique…",
+   "where": [
+    "ui/screens/TasSheetScene.cpp"
    ]
   },
   {
@@ -34913,6 +35466,12 @@
     "game/content/AssetCatalog.cpp",
     "ui/screens/BossStatsScene.cpp",
     "ui/screens/BossTrainingScene.cpp"
+   ]
+  },
+  {
+   "fr": "hors classement",
+   "where": [
+    "ui/screens/GhostSetupScene.cpp"
    ]
   },
   {
@@ -35039,8 +35598,10 @@
   {
    "fr": "hors ligne",
    "where": [
+    "game/tas/TasTraining.cpp",
     "ui/online/OnlineWidgets.cpp",
     "ui/screens/AdminScene.cpp",
+    "ui/screens/AdminTas.cpp",
     "ui/screens/MainMenuScene.cpp"
    ]
   },
@@ -35081,9 +35642,21 @@
    ]
   },
   {
+   "fr": "Hors ligne : l'entraînement tourne sur cet ordinateur sans le verrou du serveur ; son temps et ses essais sont gardés ici et envoyés dès que le serveur répond.",
+   "where": [
+    "ui/screens/AdminTas.cpp"
+   ]
+  },
+  {
    "fr": "Hors ligne : la note se donne une fois reconnecté.",
    "where": [
     "ui/online/RatingWidgets.cpp"
+   ]
+  },
+  {
+   "fr": "Hors ligne : la suppression passe par le serveur.",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -35612,6 +36185,12 @@
    "fr": "Identifiants manquants dans le manifeste",
    "where": [
     "packaging/PackageImporter.cpp"
+   ]
+  },
+  {
+   "fr": "Identique à l'éditeur.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -36226,6 +36805,7 @@
   {
    "fr": "Image ›",
    "where": [
+    "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/ReplayScene.cpp"
    ]
@@ -36898,7 +37478,8 @@
   {
    "fr": "installation impossible : {0}",
    "where": [
-    "packaging/PackageImporter.cpp"
+    "packaging/PackageImporter.cpp",
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -38403,6 +38984,18 @@
    ]
   },
   {
+   "fr": "JSON illisible",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "JSON illisible, ligne {0}",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "JSON invalide",
    "where": [
     "game/enemies/EnemyPackage.cpp",
@@ -38419,6 +39012,12 @@
   },
   {
    "fr": "JSON invalide ({0})",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "JSON ni de définition (format cosmic.enemy) ni d'animation (clips)",
    "where": [
     "game/enemies/EnemyPackage.cpp"
    ]
@@ -38709,6 +39308,18 @@
    "fr": "l'ancre",
    "where": [
     "game/raid/bots/TacticHeart.cpp"
+   ]
+  },
+  {
+   "fr": "l'animation",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "l'animation (clips)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -39110,7 +39721,7 @@
    ]
   },
   {
-   "fr": "L'IA du TAS n'est pas un modèle de langage : elle reconnaît le vocabulaire du TAS (saut, double saut, maintenu longtemps / pas longtemps, premier / deuxième, glissade, plus tôt / plus tard, pouvoirs, raccord). Ce qu'elle ne comprend pas apparaît en orange et n'est pas envoyé.",
+   "fr": "L'IA du TAS n'est pas un modèle de langage : elle reconnaît le vocabulaire du TAS (saut, double saut, maintenu longtemps / pas longtemps, premier / deuxième, glissade, plus tôt / plus tard, pouvoirs, raccord ; tue / ne tue pas / évite un ennemi, en premier / plus vite, chien, volant, de gauche / de droite). Ce qu'elle ne comprend pas apparaît en orange et n'est pas envoyé.",
    "where": [
     "ui/screens/AdminTasMap.cpp"
    ]
@@ -39119,6 +39730,12 @@
    "fr": "L'identifiant du niveau ne correspond pas au manifeste",
    "where": [
     "packaging/PackageImporter.cpp"
+   ]
+  },
+  {
+   "fr": "L'identifiant reste « {0} » ici.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -39319,6 +39936,12 @@
    "fr": "l'évent",
    "where": [
     "game/raid/bots/BossTactic.cpp"
+   ]
+  },
+  {
+   "fr": "L'éviter (le dernier dans une arène)",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -39637,6 +40260,12 @@
    ]
   },
   {
+   "fr": "La chronologie de la course s'affiche avec son replay.",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
    "fr": "LA CHUTE D'ASTERION",
    "where": [
     "data/raids/asterion_victoire.json"
@@ -39799,6 +40428,12 @@
    ]
   },
   {
+   "fr": "la course où elle a été apprise",
+   "where": [
+    "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
    "fr": "La course publiée pour cette version est déjà aussi rapide.",
    "where": [
     "server/src/tas.ts"
@@ -39863,6 +40498,18 @@
    "fr": "la dissolution doit être confirmée",
    "where": [
     "server/src/clans.ts"
+   ]
+  },
+  {
+   "fr": "la définition",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "la définition (format cosmic.enemy)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -40625,6 +41272,12 @@
    ]
   },
   {
+   "fr": "la planche",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "La planche doit mesurer {0} × {1} pixels (ses images côte à côte).",
    "where": [
     "game/cosmetics/CreationImages.cpp",
@@ -40633,6 +41286,12 @@
   },
   {
    "fr": "la planche ferait {0} × {1} pixels (au plus {2} × {3})",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "la planche PNG",
    "where": [
     "game/enemies/EnemyPackage.cpp"
    ]
@@ -40850,6 +41509,12 @@
    ]
   },
   {
+   "fr": "La révision en ligne de « {0} » a changé entre-temps : rouvrez la fenêtre.",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
    "fr": "La révision {0} de cette entité n'est pas téléchargée : revenez à l'administration et actualisez, ou mettez le jeu à jour.",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -40967,6 +41632,12 @@
    "fr": "la startpos",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
+   ]
+  },
+  {
+   "fr": "La supprimer la retire des listes et des palettes, et les nouveaux jeux ne la téléchargent plus. Ses fichiers sont gardés : les anciennes versions des niveaux, leurs replays et leurs records restent vérifiables. Chaque niveau en ligne qui la place reçoit une nouvelle version sans ses objets (nouveaux classements) ; vos niveaux de l'éditeur la perdent à leur prochaine ouverture.",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -42435,7 +43106,8 @@
   {
    "fr": "Le dossier ne s'ouvre pas sur cet ordinateur.",
    "where": [
-    "ui/screens/AdminAssets.cpp"
+    "ui/screens/AdminAssets.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -43495,7 +44167,13 @@
    ]
   },
   {
-   "fr": "Le paquet .cenemy (enemy.json, animation.json, sprite.png) est écrit dans le dossier des exports :",
+   "fr": "Le paquet .cenemy est écrit dans le dossier des exports, mais pas le dossier de ses trois fichiers ({0}) :",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Le paquet .cenemy, et un dossier de ses trois fichiers (enemy.json, animation.json, sprite.png) qui s'importe tel quel, sont écrits dans le dossier des exports :",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
    ]
@@ -43662,6 +44340,12 @@
    "fr": "Le plus du raid :",
    "where": [
     "ui/online/ContribTable.cpp"
+   ]
+  },
+  {
+   "fr": "le plus rapide qui le fait finit {0} après",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -44589,6 +45273,12 @@
    ]
   },
   {
+   "fr": "le trajet sera enregistré à sa prochaine utilisation",
+   "where": [
+    "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
    "fr": "le Triple saut",
    "where": [
     "game/levels/CampaignPipeline.cpp"
@@ -44729,6 +45419,7 @@
    "fr": "Lecture",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp",
+    "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/ReplayScene.cpp",
     "ui/screens/SobMontageScene.cpp",
@@ -44757,6 +45448,12 @@
    "fr": "Lecture de la définition en ligne et des niveaux de la campagne…",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture de la meilleure course…",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -44803,9 +45500,21 @@
    ]
   },
   {
+   "fr": "Lecture du fichier impossible.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "Lecture du package ou du replay impossible.",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
+   ]
+  },
+  {
+   "fr": "lecture du paquet impossible",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -44855,15 +45564,39 @@
    ]
   },
   {
+   "fr": "Lecture seule : ce fichier se lit et se copie ici.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture seule : la planche de cette entité reste la sienne ici (native : celle du jeu ; créée en ligne : un import la remplace).",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "Lecture seule : rien n'est modifié ici.",
    "where": [
     "ui/screens/AdminAssets.cpp"
    ]
   },
   {
+   "fr": "Lecture seule : sa planche reste la sienne ici (native : celle du jeu ; créée en ligne : un import la remplace).",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "Lecture seule : votre rôle dans le projet ne permet pas de le modifier",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture seule : « Dupliquer pour modifier » crée votre copie.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -45132,6 +45865,12 @@
    "fr": "Les clans présents à la chute d'Asterion.",
    "where": [
     "ui/screens/AsterionFilm.cpp"
+   ]
+  },
+  {
+   "fr": "Les clips de cette entité restent ceux de sa planche ici (une entité native : ceux du jeu ; créée en ligne : un import les remplace).",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -45890,6 +46629,12 @@
    ]
   },
   {
+   "fr": "Les niveaux qui l'utilisent ont changé entre-temps : rouvrez la fenêtre.",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
    "fr": "Les niveaux sont créés par les joueurs dans l'ATELIER. Chacun a été terminé par son auteur avant d'être publié. Les temps de chaque niveau sont classés après vérification de leur replay.",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
@@ -46170,6 +46915,12 @@
    "fr": "Les Ruines Suspendues",
    "where": [
     "data/levels/sylvanox_01.json"
+   ]
+  },
+  {
+   "fr": "Les Ruines Suspendues : le TAS ANY% livré avec le jeu passe à 1:12.908.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -46984,6 +47735,18 @@
    ]
   },
   {
+   "fr": "Ligne {0} : {1}",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
+   "fr": "Ligne {0} : {1} (déjà présent)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "Ligne {0} · {1}",
    "where": [
     "ui/screens/AdminEnemies.cpp"
@@ -47370,6 +48133,12 @@
    ]
   },
   {
+   "fr": "listes de 0 à {0} niveaux attendues",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
    "fr": "listes privées",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
@@ -47392,6 +48161,12 @@
    "fr": "Livré",
    "where": [
     "ui/screens/AdminTasMind.cpp"
+   ]
+  },
+  {
+   "fr": "livré avec le jeu",
+   "where": [
+    "ui/screens/TasRevisions.cpp"
    ]
   },
   {
@@ -47744,6 +48519,7 @@
    "where": [
     "ui/screens/GhostSetupScene.cpp",
     "ui/screens/OnlineRankingScene.cpp",
+    "ui/screens/TasHistoryScene.cpp",
     "ui/screens/TasSheetScene.cpp"
    ]
   },
@@ -48711,6 +49487,7 @@
   {
    "fr": "meilleur temps trouvé par la machine",
    "where": [
+    "ui/screens/GhostSetupScene.cpp",
     "ui/screens/OnlineRankingScene.cpp"
    ]
   },
@@ -48789,6 +49566,7 @@
   {
    "fr": "Meilleure course",
    "where": [
+    "ui/screens/AdminTasCurve.cpp",
     "ui/screens/AdminTasMap.cpp"
    ]
   },
@@ -49408,6 +50186,12 @@
    ]
   },
   {
+   "fr": "metadata.enemyRevisions.{0} : l'entité supprimée ne peut plus y être",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
    "fr": "metadata.enemyRevisions.{0} : révision inconnue",
    "where": [
     "server/src/enemyRevisions.ts"
@@ -49899,6 +50683,12 @@
    ]
   },
   {
+   "fr": "Modifications du texte annulées.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "Modifications non enregistrées",
    "where": [
     "editors/level_editor/LevelEditorPanels.cpp",
@@ -50148,6 +50938,12 @@
    "fr": "Molette : zoom · glisser : déplacer · E : encadrer · Échap : annuler",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Molette : zoom · glisser : déplacer · un .png déposé sur la fenêtre remplace la planche.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -51375,9 +52171,21 @@
    ]
   },
   {
+   "fr": "Ne pas tuer (le dernier dans une arène)",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "Ne plus suivre",
    "where": [
     "ui/screens/AchievementsScene.cpp"
+   ]
+  },
+  {
+   "fr": "ne se rejoue pas à l'identique : non montré",
+   "where": [
+    "ui/screens/TasRevisions.cpp"
    ]
   },
   {
@@ -51475,6 +52283,12 @@
    "fr": "ni dégât",
    "where": [
     "ui/screens/TasSheetScene.cpp"
+   ]
+  },
+  {
+   "fr": "ni une image PNG, ni un fichier JSON, ni un paquet .cenemy",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -51832,6 +52646,12 @@
    "fr": "Niveau installé : il reste jouable hors ligne.",
    "where": [
     "ui/screens/ChallengesScene.cpp"
+   ]
+  },
+  {
+   "fr": "niveau installé illisible",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -52781,7 +53601,8 @@
    "fr": "note",
    "where": [
     "game/online/DailyChallenges.cpp",
-    "game/online/OnlineRecord.cpp"
+    "game/online/OnlineRecord.cpp",
+    "ui/screens/TasHistoryScene.cpp"
    ]
   },
   {
@@ -52794,6 +53615,7 @@
    "fr": "note de difficulté invalide",
    "where": [
     "server/src/campaignRevisions.ts",
+    "server/src/enemyDeletion.ts",
     "server/src/enemyRevisions.ts"
    ]
   },
@@ -53919,6 +54741,27 @@
    ]
   },
   {
+   "fr": "objects",
+   "where": [
+    "game/online/LevelFingerprint.cpp",
+    "packaging/PackageExporter.cpp",
+    "ui/screens/AdminEnemiesDelete.cpp",
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "objects : {0} objets attendus (l'ancien fichier sans ceux de l'entité), {1} reçus",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
+   "fr": "objects[{0}] : différent de l'ancien fichier",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
    "fr": "objects[{0}] : objet attendu",
    "where": [
     "server/src/campaignRevisions.ts"
@@ -53966,6 +54809,7 @@
     "game/enemies/EnemyPackage.cpp",
     "server/src/admin.ts",
     "server/src/devices.ts",
+    "server/src/enemyDeletion.ts",
     "server/src/enemyFormat.ts",
     "server/src/enemyRevisions.ts",
     "server/src/live.ts",
@@ -53990,6 +54834,7 @@
    "where": [
     "server/src/campaignRevisions.ts",
     "server/src/devices.ts",
+    "server/src/enemyDeletion.ts",
     "server/src/enemyRevisions.ts",
     "server/src/tas.ts"
    ]
@@ -55119,6 +55964,12 @@
    ]
   },
   {
+   "fr": "ou le dossier qui les contient ; chaque fichier va dans sa case",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Oublier",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
@@ -55384,6 +56235,7 @@
    "fr": "Ouvrir le dossier",
    "where": [
     "ui/screens/AdminAssets.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/NotificationsScene.cpp"
    ]
   },
@@ -55524,6 +56376,7 @@
   {
    "fr": "package",
    "where": [
+    "ui/screens/AdminEnemiesDelete.cpp",
     "ui/screens/CommunityPublishScene.cpp"
    ]
   },
@@ -55550,6 +56403,18 @@
    "where": [
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Package refusé : level.json : objet JSON attendu.",
+   "where": [
+    "server/src/community.ts"
+   ]
+  },
+  {
+   "fr": "Package refusé : level.json manquant.",
+   "where": [
+    "server/src/community.ts"
    ]
   },
   {
@@ -55738,15 +56603,39 @@
    ]
   },
   {
+   "fr": "Paquet",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Paquet .cenemy…",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
+   "fr": "paquet impossible : {0}",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
+   "fr": "paquet refusé : invalide",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
    "fr": "Paquet refusé : {0}",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "paquet refusé : {0}",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -55804,6 +56693,12 @@
    "fr": "par la couleur 1 :",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "PAR SECTION · MEILLEURE COURSE / TAS ACTUEL",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -56575,6 +57470,12 @@
    ]
   },
   {
+   "fr": "Pas de comparaison possible : le TAS actuel ou sa trajectoire manque.",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
    "fr": "Pas de copie locale de ce projet sur cet ordinateur.",
    "where": [
     "ui/screens/ProjectsScene.cpp"
@@ -56661,6 +57562,12 @@
    ]
   },
   {
+   "fr": "Pas de planche lisible pour cette entité.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "Pas de période précédente",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -56700,6 +57607,12 @@
    "fr": "Pas de tirage prévu : choisissez-le ici.",
    "where": [
     "ui/screens/AdminCalendar.cpp"
+   ]
+  },
+  {
+   "fr": "Pas de trajectoire dans ce replay.",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -56814,6 +57727,12 @@
    ]
   },
   {
+   "fr": "Pas encore de course : la première que l'entraînement vérifie (ou ses premières sections) s'affiche ici.",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
    "fr": "Pas encore de données sur la période.",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -56903,6 +57822,18 @@
    "fr": "pas encore envoyé au serveur",
    "where": [
     "ui/studio/Studio.cpp"
+   ]
+  },
+  {
+   "fr": "pas encore lu",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "pas encore lu : l'entraînement est-il lancé ?",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -57021,6 +57952,12 @@
   },
   {
    "fr": "pas plus rapide",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "pas sur la meilleure course",
    "where": [
     "ui/screens/AdminTasMap.cpp"
    ]
@@ -57810,6 +58747,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp",
     "engine/input/InputTypes.cpp",
+    "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/ReplayScene.cpp",
     "ui/screens/SobMontageScene.cpp",
@@ -58752,6 +59690,7 @@
   {
    "fr": "Pipette",
    "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp",
     "engine/input/InputTypes.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
@@ -59012,6 +59951,13 @@
    ]
   },
   {
+   "fr": "Planche (sprite.png)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "planche de l'animation invalide",
    "where": [
     "game/online/EnemyRevisions.cpp"
@@ -59027,6 +59973,38 @@
    "fr": "planche introuvable : {0}",
    "where": [
     "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "Planche remplacée ({0} × {1}) : « Enregistrer » l'écrit avec l'animation.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
+   "fr": "Planche retouchée : « Enregistrer » l'écrit avec l'animation.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
+   "fr": "planet",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp",
+    "game/achievements/Achievements.cpp",
+    "game/content/ContentDatabase.cpp",
+    "game/levels/LevelData.cpp",
+    "packaging/PackageExporter.cpp",
+    "ui/screens/CollectionScene.cpp",
+    "ui/screens/CommunityPublishScene.cpp",
+    "ui/screens/OnlineLevelsScene.cpp",
+    "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "planet : modifié (seuls les objets de l'entité peuvent être retirés)",
+   "where": [
+    "server/src/enemyDeletion.ts"
    ]
   },
   {
@@ -59965,6 +60943,12 @@
    ]
   },
   {
+   "fr": "Plusieurs ennemis possibles : précise gauche ou droite",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "Plusieurs objets sélectionnés : tableau sous la vue (calque, groupe, liens) ; aligner et répartir dans ENTITÉ",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -59983,9 +60967,27 @@
    ]
   },
   {
+   "fr": "PNG exporté : {0}",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "PNG illisible",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "PNG refusé :",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
+   "fr": "PNG refusé : illisible.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -61549,6 +62551,12 @@
    ]
   },
   {
+   "fr": "Priorité : {0}",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "Prisme",
    "where": [
     "data/cosmetics/cosmetics.json",
@@ -62100,6 +63108,12 @@
    ]
   },
   {
+   "fr": "Précise l'ennemi : encadre-le, clique dessus sur la carte (E, puis un clic) ou nomme-le (chien, volant de gauche…).",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "PRÉCISION",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -62200,6 +63214,18 @@
    "fr": "Préparation de la startpos…",
    "where": [
     "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Préparation de « {0} »…",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
+   "fr": "Préparation des niveaux de la communauté…",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -62364,6 +63390,12 @@
    "fr": "Prêt",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "prêt",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -62686,6 +63718,12 @@
    "fr": "Publié avant les règles de la 2.17 : vos temps n'y sont plus classés tant que son auteur n'en publie pas une nouvelle version.",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "PUBLIÉ LE",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
    ]
   },
   {
@@ -63185,6 +64223,12 @@
    "fr": "Que contient-il ?",
    "where": [
     "ui/screens/GiftsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Quel ennemi ? Encadre-le, clique dessus ou nomme-le (chien, volant…)",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -64679,6 +65723,7 @@
    "fr": "Recentrer",
    "where": [
     "ui/screens/AchievementsScene.cpp",
+    "ui/screens/AdminTasMemory.cpp",
     "ui/widgets/HitPartsView.cpp"
    ]
   },
@@ -64722,6 +65767,7 @@
   {
    "fr": "Recherche de l'instant… {0} %",
    "where": [
+    "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/ReplayScene.cpp"
    ]
@@ -64749,6 +65795,12 @@
    "fr": "Recherche des niveaux EXTRÊME…",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Recherche des niveaux qui l'utilisent…",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -65699,7 +66751,8 @@
     "ui/screens/GhostSetupScene.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/RaidGameScene.cpp",
-    "ui/screens/SocialScene.cpp"
+    "ui/screens/SocialScene.cpp",
+    "ui/screens/TasHistoryScene.cpp"
    ]
   },
   {
@@ -65875,6 +66928,18 @@
    "fr": "rejoint {0} plus tôt",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "rejoint {0} plus tôt sans tenir jusqu'à l'arrivée",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "rejouable",
+   "where": [
+    "ui/screens/TasRevisions.cpp"
    ]
   },
   {
@@ -66206,6 +67271,12 @@
    ]
   },
   {
+   "fr": "Remplacer le PNG…",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "REMPLACER TOUTES LES DONNÉES",
    "where": [
     "server/src/backups.ts",
@@ -66390,6 +67461,7 @@
    "fr": "Replay",
    "where": [
     "ui/screens/AdminScene.cpp",
+    "ui/screens/AdminTasMemory.cpp",
     "ui/screens/ReplayScene.cpp"
    ]
   },
@@ -66657,7 +67729,7 @@
    ]
   },
   {
-   "fr": "Replay non disponible : cette configuration a été apprise avant que le TAS ne garde la course où il l'apprend.",
+   "fr": "Replay non disponible : cette configuration a été apprise avant que le TAS ne garde la course où il l'apprend. Le replay sera enregistré à sa prochaine utilisation par un entraînement.",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
    ]
@@ -66669,7 +67741,13 @@
    ]
   },
   {
-   "fr": "Replay non disponible : le fichier de la course où elle a été apprise est introuvable ou illisible.",
+   "fr": "Replay non disponible : le fichier de la course où elle a été apprise (memory_runs/{0}.cprz) est introuvable ou illisible ({1}).",
+   "where": [
+    "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "Replay non disponible : le fichier de la course où elle a été apprise (memory_runs/{0}.cprz) est introuvable ou illisible.",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
    ]
@@ -66678,6 +67756,12 @@
    "fr": "Replay non disponible : le niveau a changé depuis cette course.",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "Replay non disponible.",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -66798,6 +67882,12 @@
    "fr": "replay vérifié (structure, version du niveau, durée, trajectoire), non re-simulé",
    "where": [
     "server/src/community.ts"
+   ]
+  },
+  {
+   "fr": "replay · gains sur le TAS",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -67176,6 +68266,7 @@
     "editors/level_editor/LevelEditorLayout.cpp",
     "ui/online/RaidTestGuests.cpp",
     "ui/screens/AdminAssets.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/AdminGifts.cpp",
     "ui/screens/AdminTas.cpp",
     "ui/screens/OnlineSettingsScene.cpp",
@@ -67341,6 +68432,7 @@
     "ui/screens/SobMontageScene.cpp",
     "ui/screens/SpectateScene.cpp",
     "ui/screens/StatisticsScene.cpp",
+    "ui/screens/TasHistoryScene.cpp",
     "ui/screens/TasSheetScene.cpp",
     "ui/studio/StudioDoc.cpp",
     "ui/widgets/CosmicFrame.h"
@@ -67707,6 +68799,24 @@
    ]
   },
   {
+   "fr": "reçu",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "reçu par l'IA · au tour suivant",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "reçu par l'IA · en attente de son cœur",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "reçue le {0}",
    "where": [
     "ui/screens/ClanScene.cpp"
@@ -67797,9 +68907,21 @@
    ]
   },
   {
+   "fr": "Rien de plus rapide pour l'instant : la meilleure course est le TAS actuel ({0}).",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
    "fr": "Rien de plus rapide que la version en ligne",
    "where": [
     "ui/screens/AdminTas.cpp"
+   ]
+  },
+  {
+   "fr": "Rien de plus rapide que le TAS actuel ({0}) pour l'instant : {1} ({2}).",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
    ]
   },
   {
@@ -67872,6 +68994,12 @@
    "fr": "Rien à changer : le serveur l'avait déjà ainsi.",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "rien à chercher",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -69001,6 +70129,7 @@
     "editors/enemy_editor/EnemyEditorPublish.cpp",
     "editors/level_editor/LevelEditorCampaign.cpp",
     "ui/screens/AdminCalendar.cpp",
+    "ui/screens/AdminTasMemory.cpp",
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/OnlineRankingScene.cpp"
    ]
@@ -69009,6 +70138,12 @@
    "fr": "Réessayer en entraînement",
    "where": [
     "ui/screens/ResultsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Réessayer la configuration améliorée",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -69043,6 +70178,18 @@
   },
   {
    "fr": "référence : {0}",
+   "where": [
+    "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
+   "fr": "RÉFÉRENCE : {0} · {1}",
+   "where": [
+    "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
+   "fr": "RÉFÉRENCE : {0} · {1} · actuel",
    "where": [
     "ui/screens/ReplayScene.cpp"
    ]
@@ -69686,6 +70833,12 @@
    "fr": "Réveil tout doux",
    "where": [
     "data/enemies/mycelia_tendre.json"
+   ]
+  },
+  {
+   "fr": "RÉVISION",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
    ]
   },
   {
@@ -71441,6 +72594,18 @@
    ]
   },
   {
+   "fr": "Section {0} : une arrivée {1} s plus tôt ne gagne rien à l'arrivée (absorbée plus loin : plateforme, cycle ou attente) ; ce n'est pas une amélioration.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Section {0} améliorée de {1} s mais la suite ne tient pas : je concentre les essayeurs sur la suite, depuis là jusqu'à l'arrivée.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "Section {0} atteinte",
    "where": [
     "ui/screens/AdminTasCurve.cpp"
@@ -71701,6 +72866,12 @@
    ]
   },
   {
+   "fr": "sentinelle",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "Sentinelle Prime",
    "where": [
     "data/achievements/achievements.json",
@@ -71799,7 +72970,8 @@
   {
    "fr": "serveur injoignable",
    "where": [
-    "game/coop/CoopTransport.cpp"
+    "game/coop/CoopTransport.cpp",
+    "game/tas/TasTraining.cpp"
    ]
   },
   {
@@ -72459,9 +73631,21 @@
    ]
   },
   {
+   "fr": "Seul un PNG se dépose ici : il remplace la planche.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "Seul un événement mondial publié, non annulé, a des sessions de rattrapage.",
    "where": [
     "server/src/raidWorld.ts"
+   ]
+  },
+  {
+   "fr": "Seule une entité créée en ligne se supprime.",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -75164,6 +76348,12 @@
    ]
   },
   {
+   "fr": "Suppression en ligne…",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
    "fr": "Suppression impossible",
    "where": [
     "ui/screens/ContentManagerScene.cpp"
@@ -75196,6 +76386,12 @@
     "ui/screens/SocialScene.cpp",
     "ui/screens/TrainingMarksPanel.cpp",
     "ui/studio/StudioFrise.cpp"
+   ]
+  },
+  {
+   "fr": "Supprimer définitivement",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -75274,6 +76470,18 @@
    "fr": "Supprimer {0} objet(s)",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Supprimer « {0} » ?",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
+   "fr": "Supprimer…",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -76419,6 +77627,18 @@
    ]
   },
   {
+   "fr": "tapez l'identifiant « {0} » pour confirmer",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
+   "fr": "Tapez son identifiant « {0} » pour confirmer :",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
    "fr": "Tapez {0} pour confirmer",
    "where": [
     "ui/screens/OnlineMigration.cpp"
@@ -76460,6 +77680,7 @@
     "ui/screens/ReplayScene.cpp",
     "ui/screens/StatisticsLevels.cpp",
     "ui/screens/TasCatalog.cpp",
+    "ui/screens/TasRevisions.cpp",
     "ui/screens/TasSheetScene.cpp"
    ]
   },
@@ -76562,6 +77783,18 @@
    ]
   },
   {
+   "fr": "TAS n°{0}",
+   "where": [
+    "ui/screens/TasRevisions.cpp"
+   ]
+  },
+  {
+   "fr": "TAS n°{0} : {1}.",
+   "where": [
+    "ui/screens/ReplayGapSources.cpp"
+   ]
+  },
+  {
    "fr": "TAS {0}",
    "where": [
     "ui/screens/ReplayGapSources.cpp",
@@ -76595,13 +77828,13 @@
   {
    "fr": "TAS · {0}",
    "where": [
-    "ui/screens/GhostRun.cpp"
+    "ui/screens/GhostRun.cpp",
+    "ui/screens/GhostSetupScene.cpp"
    ]
   },
   {
    "fr": "TAS · {0} · meilleur temps trouvé par la machine",
    "where": [
-    "ui/screens/GhostSetupScene.cpp",
     "ui/screens/ReplayScene.cpp"
    ]
   },
@@ -76696,7 +77929,8 @@
   {
    "fr": "TEMPS",
    "where": [
-    "ui/screens/OnlineRankingScene.cpp"
+    "ui/screens/OnlineRankingScene.cpp",
+    "ui/screens/TasHistoryScene.cpp"
    ]
   },
   {
@@ -77043,6 +78277,12 @@
    "fr": "Temps écoulé : retour au dernier point de sauvegarde (+60 s)",
    "where": [
     "game/gameplay/GameWorld.cpp"
+   ]
+  },
+  {
+   "fr": "temps écoulé sans course plus rapide",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -77659,6 +78899,36 @@
    ]
   },
   {
+   "fr": "terminé : aucun gain ({0})",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "terminé : gain de {0}",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "terminé : oubliée",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "terminé : réessayée au prochain entraînement",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "terminé : {0}, en vérification",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "Terminé depuis le départ ({0})",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
@@ -78215,7 +79485,6 @@
   {
    "fr": "testé",
    "where": [
-    "ui/screens/AdminTasMap.cpp",
     "ui/screens/AdminTasMemory.cpp"
    ]
   },
@@ -78274,6 +79543,7 @@
   {
    "fr": "texture",
    "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp",
     "engine/animation/Animation.cpp",
     "engine/rendering/Parallax.cpp",
     "engine/rendering/ParticleSystem.cpp",
@@ -78940,6 +80210,7 @@
    "where": [
     "game/online/OnlineService.cpp",
     "game/online/RaidReviews.cpp",
+    "game/tas/TasHistory.cpp",
     "game/tas/TasProgress.cpp",
     "ui/online/RaidTestGuests.cpp",
     "ui/screens/AdminClans.cpp",
@@ -79559,6 +80830,12 @@
    ]
   },
   {
+   "fr": "Tout voir",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "Toute l'équipe est en pause.",
    "where": [
     "ui/screens/CoopGameScene.cpp"
@@ -79877,6 +81154,7 @@
    "where": [
     "server/src/campaignRevisions.ts",
     "server/src/community.ts",
+    "server/src/enemyDeletion.ts",
     "server/src/enemyRevisions.ts"
    ]
   },
@@ -79980,6 +81258,12 @@
    "fr": "Trajet : {0}",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
+   ]
+  },
+  {
+   "fr": "trajet de la manœuvre",
+   "where": [
+    "ui/screens/AdminTasMemory.cpp"
    ]
   },
   {
@@ -80096,6 +81380,12 @@
    "fr": "Traqueur",
    "where": [
     "data/enemies/stalker.json"
+   ]
+  },
+  {
+   "fr": "traqueur",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -80590,9 +81880,21 @@
    ]
   },
   {
+   "fr": "Tuer en premier",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "Tuer le joueur",
    "where": [
     "game/levels/EventSystem.cpp"
+   ]
+  },
+  {
+   "fr": "Tuer plus vite",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -80876,6 +82178,12 @@
    ]
   },
   {
+   "fr": "téléchargement refusé ({0})",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
    "fr": "Téléchargement refusé ({0}).",
    "where": [
     "ui/screens/AdminBackups.cpp",
@@ -80992,6 +82300,12 @@
    ]
   },
   {
+   "fr": "téléchargé",
+   "where": [
+    "ui/screens/TasRevisions.cpp"
+   ]
+  },
+  {
    "fr": "Téléchargé : à regarder sans connexion dans Collection › Replays",
    "where": [
     "ui/screens/ReplayDownloadUi.cpp"
@@ -81093,6 +82407,12 @@
    "fr": "Un administrateur",
    "where": [
     "ui/screens/RaidTestInviteScene.cpp"
+   ]
+  },
+  {
+   "fr": "Un administrateur a supprimé l'entité que ces objets plaçaient : elle n'existe plus pour les nouveaux niveaux. Ils ont été retirés de ce niveau et son fichier est enregistré sans eux.",
+   "where": [
+    "editors/level_editor/LevelEditorDeleted.cpp"
    ]
   },
   {
@@ -81806,6 +83126,12 @@
    ]
   },
   {
+   "fr": "Un niveau a changé entre-temps, ou l'entité est déjà supprimée : rouvrez la fenêtre.",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
    "fr": "Un niveau EXTRÊME se joue avec une seule vie : réglez ses vies sur 1 dans l'éditeur.",
    "where": [
     "server/src/community.ts"
@@ -81879,7 +83205,7 @@
    ]
   },
   {
-   "fr": "Un paquet .cenemy (enemy.json, animation.json, sprite.png), ou ces trois fichiers choisis ensemble (reconnus à leur contenu), ou une définition JSON copiée dont l'animation est déjà dans le jeu. Tout est vérifié avant l'aperçu ; rien n'est publié sans votre accord.",
+   "fr": "Un paquet .cenemy, ou ses trois fichiers reconnus à leur contenu (quel que soit leur nom : glissés ou choisis un par un, dans n'importe quel ordre), ou une définition JSON copiée dont l'animation est déjà dans le jeu. Tout est vérifié avant l'aperçu ; rien n'est publié sans votre accord.",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
    ]
@@ -82500,6 +83826,12 @@
    "fr": "Une entité native ne se remplace pas : renommez l'import.",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Une entité native ne se supprime pas : elle est livrée avec le jeu et la campagne (générée par tools/levelgen) l'utilise.",
+   "where": [
+    "server/src/enemyDeletion.ts"
    ]
   },
   {
@@ -83278,6 +84610,12 @@
    ]
   },
   {
+   "fr": "utilisation",
+   "where": [
+    "game/achievements/AchievementSuggestions.cpp"
+   ]
+  },
+  {
    "fr": "Utiliser 5 pouvoirs différents.",
    "where": [
     "data/achievements/achievements.json"
@@ -83467,6 +84805,12 @@
    "fr": "Utilisée",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "Utilisée par d'autres entités ({0}) : modifiez-les d'abord, elle ne peut pas être supprimée.",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -84419,12 +85763,6 @@
    ]
   },
   {
-   "fr": "verrou perdu : {0}",
-   "where": [
-    "game/tas/TasTraining.cpp"
-   ]
-  },
-  {
    "fr": "Verrouillage des inscriptions",
    "where": [
     "ui/screens/AdminRaids.cpp"
@@ -84606,6 +85944,7 @@
     "saves/SaveFile.cpp",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminCampaign.cpp",
+    "ui/screens/AdminEnemiesDelete.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/ChallengeUi.cpp",
     "ui/screens/ChallengesScene.cpp",
@@ -84766,6 +86105,12 @@
    ]
   },
   {
+   "fr": "Version du jeu trop ancienne pour supprimer une entité.",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
    "fr": "Version du jeu {0} · {1}",
    "where": [
     "ui/screens/AdminCampaign.cpp"
@@ -84826,6 +86171,18 @@
    "fr": "Version invalide.",
    "where": [
     "server/src/releases.ts"
+   ]
+  },
+  {
+   "fr": "version plus récente du jeu : non rejouable ici",
+   "where": [
+    "ui/screens/TasRevisions.cpp"
+   ]
+  },
+  {
+   "fr": "version plus récente du niveau : non rejouable ici",
+   "where": [
+    "ui/screens/TasRevisions.cpp"
    ]
   },
   {
@@ -85111,6 +86468,12 @@
    "fr": "vide",
    "where": [
     "ui/studio/StudioFrise.cpp"
+   ]
+  },
+  {
+   "fr": "vide : glissez-le ici ou « Choisir… »",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -85896,6 +87259,12 @@
    "fr": "Vos meilleurs segments à la suite, chacun rejoué à l'identique (course ou entraînement).",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
+   ]
+  },
+  {
+   "fr": "vos niveaux de l'éditeur la perdent à leur prochaine ouverture",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -87411,6 +88780,12 @@
    ]
   },
   {
+   "fr": "vérification en cours…",
+   "where": [
+    "ui/screens/TasRevisions.cpp"
+   ]
+  },
+  {
    "fr": "Vérification impossible pour l'instant",
    "where": [
     "ui/screens/OnlineAccountScene.cpp"
@@ -87479,6 +88854,12 @@
    "fr": "vérifié",
    "where": [
     "game/online/AdminView.cpp"
+   ]
+  },
+  {
+   "fr": "Vérifié : « Appliquer » le donne à l'éditeur.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -88381,6 +89762,12 @@
    ]
   },
   {
+   "fr": "{0} (déjà présent)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "{0} (et d'autres : NOTIFICATIONS).",
    "where": [
     "game/online/OnlineService.cpp"
@@ -88723,6 +90110,12 @@
    ]
   },
   {
+   "fr": "{0} : aucun fichier .json, .png ni .cenemy dans ce dossier",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
    "fr": "{0} : aucun plan",
    "where": [
     "game/content/BossStories.cpp"
@@ -88737,6 +90130,7 @@
   {
    "fr": "{0} : ce contenu est déjà la révision {1} de ce niveau.",
    "where": [
+    "server/src/enemyDeletion.ts",
     "server/src/enemyRevisions.ts"
    ]
   },
@@ -88855,6 +90249,12 @@
    ]
   },
   {
+   "fr": "{0} : fichier trop grand (au plus 4096 Kio)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "{0} : illisible (archive abîmée)",
    "where": [
     "game/enemies/EnemyPackage.cpp"
@@ -88903,6 +90303,12 @@
    ]
   },
   {
+   "fr": "{0} : l'empreinte doit changer avec ses objets.",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
    "fr": "{0} : la référence « {1} » n'existe pas",
    "where": [
     "editors/level_editor/LevelEditorTools.cpp"
@@ -88923,7 +90329,26 @@
   {
    "fr": "{0} : le manifeste ne correspond pas au fichier du niveau.",
    "where": [
+    "server/src/enemyDeletion.ts",
     "server/src/enemyRevisions.ts"
+   ]
+  },
+  {
+   "fr": "{0} : le nouveau fichier n'est pas l'ancien sans les objets de l'entité.",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
+   "fr": "{0} : le nouveau niveau n'est pas l'ancien sans les objets de l'entité.",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
+   "fr": "{0} : le tracé de sa course manque.",
+   "where": [
+    "server/src/enemyDeletion.ts"
    ]
   },
   {
@@ -88948,6 +90373,12 @@
    "fr": "{0} : long ({1} à {2} images)",
    "where": [
     "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : modifié (seuls les objets de l'entité peuvent être retirés)",
+   "where": [
+    "server/src/enemyDeletion.ts"
    ]
   },
   {
@@ -89020,6 +90451,18 @@
    "fr": "{0} : ordres",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : package trop volumineux.",
+   "where": [
+    "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
+   "fr": "{0} : paquet refusé : {1}",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -89236,6 +90679,12 @@
    "fr": "{0} : à venir",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : écriture impossible",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -89939,6 +91388,12 @@
    ]
   },
   {
+   "fr": "{0} courses publiées",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} créé sur Cosmic Online · récompense de ce défi",
    "where": [
     "ui/screens/ChallengeRewardsUi.cpp"
@@ -90020,6 +91475,18 @@
    "fr": "{0} dans {1} s · {2} !",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} de droite ({1})",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "{0} de gauche ({1})",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -90341,9 +91808,21 @@
    ]
   },
   {
+   "fr": "{0} erreur à corriger avant « Appliquer »",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
    "fr": "{0} erreur(s), {1} remarque(s)",
    "where": [
     "editors/level_editor/LevelEditorTools.cpp"
+   ]
+  },
+  {
+   "fr": "{0} erreurs à corriger avant « Appliquer »",
+   "where": [
+    "editors/enemy_editor/EnemyEditorDev.cpp"
    ]
   },
   {
@@ -90395,6 +91874,12 @@
    "fr": "{0} essais · dernier {1}",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
+   ]
+  },
+  {
+   "fr": "{0} essayeurs",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -90575,13 +92060,6 @@
    "fr": "{0} fichier(s) manquant(s)",
    "where": [
     "packaging/PackageExporter.cpp"
-   ]
-  },
-  {
-   "fr": "{0} fichiers",
-   "where": [
-    "ui/screens/AdminEnemies.cpp",
-    "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
@@ -91527,6 +93005,12 @@
    ]
   },
   {
+   "fr": "{0} niveau en ligne a une nouvelle version sans elle",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
    "fr": "{0} niveau fini",
    "where": [
     "ui/screens/OnlineComputer.cpp"
@@ -91578,6 +93062,12 @@
    "fr": "{0} niveaux de la campagne utilisent « {1} » : chacun reçoit une nouvelle révision (même contenu, avec cette définition, note recalculée). Cochée, « Réinitialiser les records » lui donne de nouveaux classements ; décochée, ses meilleurs temps et les progressions de sa course à la vérification (EXTRÊME) y sont reportés.",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
+   ]
+  },
+  {
+   "fr": "{0} niveaux en ligne ont une nouvelle version sans elle",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -91701,15 +93191,39 @@
    ]
   },
   {
+   "fr": "{0} objet",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
+   "fr": "{0} objet retiré : entité supprimée",
+   "where": [
+    "editors/level_editor/LevelEditorDeleted.cpp"
+   ]
+  },
+  {
    "fr": "{0} objet(s) copié(s)",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
   {
+   "fr": "{0} objets",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
    "fr": "{0} objets groupés ({1}) : un clic sélectionne tout le groupe",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} objets retirés : entité supprimée",
+   "where": [
+    "editors/level_editor/LevelEditorDeleted.cpp"
    ]
   },
   {
@@ -92368,6 +93882,12 @@
    ]
   },
   {
+   "fr": "{0} sur le TAS",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
    "fr": "{0} sur les plaques",
    "where": [
     "game/raid/RaidBots.cpp"
@@ -92748,6 +94268,13 @@
    ]
   },
   {
+   "fr": "{0} · actuel",
+   "where": [
+    "ui/screens/ReplayCompareSetupScene.cpp",
+    "ui/screens/ReplayGapSources.cpp"
+   ]
+  },
+  {
    "fr": "{0} · affinage de la course",
    "where": [
     "ui/screens/AdminTasCurve.cpp"
@@ -92982,6 +94509,12 @@
    ]
   },
   {
+   "fr": "{0} · pas de TAS affiché aujourd'hui pour comparer",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
    "fr": "{0} · pas encore téléchargée",
    "where": [
     "ui/screens/AdminEnemies.cpp"
@@ -93039,6 +94572,12 @@
    "fr": "{0} · Résultats du raid : pause, menu du raid, section Titan.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · révision {1} · {2} · {3} meilleurs temps",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -93211,6 +94750,12 @@
    ]
   },
   {
+   "fr": "{0} · v{1} · cette version · machine, hors classement · rejouée à l'identique ici",
+   "where": [
+    "ui/screens/ReplayCompareSetupScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} · v{1} · lu sur son replay, en continu",
    "where": [
     "ui/screens/ReplayScene.cpp"
@@ -93241,7 +94786,25 @@
    ]
   },
   {
+   "fr": "{0} · {1} : connexion perdue, l'entraînement continue hors ligne.",
+   "where": [
+    "game/tas/TasTraining.cpp"
+   ]
+  },
+  {
    "fr": "{0} · {1} : en entraînement par {2}, passé.",
+   "where": [
+    "game/tas/TasTraining.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · {1} : serveur injoignable, entraînement hors ligne sur cet ordinateur.",
+   "where": [
+    "game/tas/TasTraining.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · {1} : verrou perdu ({2}), l'entraînement continue sur cet ordinateur.",
    "where": [
     "game/tas/TasTraining.cpp"
    ]
@@ -93289,6 +94852,12 @@
    ]
   },
   {
+   "fr": "{0} · {1} vs TAS actuel {2}",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
    "fr": "{0} · {1} zones",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
@@ -93328,6 +94897,12 @@
    "fr": "{0} · {1} · vaincu",
    "where": [
     "game/online/Raids.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · {1} · version {2} · {3}",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -93963,9 +95538,21 @@
    ]
   },
   {
+   "fr": "« {0} » ({1}) · objet {2} · x {3}, y {4}",
+   "where": [
+    "editors/level_editor/LevelEditorDeleted.cpp"
+   ]
+  },
+  {
    "fr": "« {0} » : ce jeu ne joue pas sa révision en ligne (révision {1}) : actualisez, ou mettez le jeu à jour.",
    "where": [
     "game/online/EnemyPublication.cpp"
+   ]
+  },
+  {
+   "fr": "« {0} » : ce jeu ne joue pas sa révision en ligne (révision {1}) : actualisez, puis recommencez.",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -93977,7 +95564,8 @@
   {
    "fr": "« {0} » : empreinte impossible à calculer.",
    "where": [
-    "game/online/EnemyPublication.cpp"
+    "game/online/EnemyPublication.cpp",
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -94068,6 +95656,12 @@
    "fr": "« {0} » : « {1} » dans ce niveau.{2}",
    "where": [
     "ui/screens/LevelPowerKeysScene.cpp"
+   ]
+  },
+  {
+   "fr": "« {0} » a une nouvelle version entre-temps : rouvrez la fenêtre.",
+   "where": [
+    "server/src/enemyDeletion.ts"
    ]
   },
   {
@@ -94235,6 +95829,18 @@
   },
   {
    "fr": "« {0} » révision {1} (records réinitialisés)",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "« {0} » supprimée",
+   "where": [
+    "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
+   "fr": "« {0} » version {1} sans ses {2} objets",
    "where": [
     "ui/screens/AdminScene.cpp"
    ]
@@ -94650,6 +96256,12 @@
    ]
   },
   {
+   "fr": "à télécharger (en ligne)",
+   "where": [
+    "ui/screens/TasRevisions.cpp"
+   ]
+  },
+  {
    "fr": "À vérifier : {0}",
    "where": [
     "editors/level_editor/LevelEditorCampaign.cpp"
@@ -94976,6 +96588,12 @@
    "fr": "Écart à la machine",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "écart à la précédente : {0}",
+   "where": [
+    "ui/screens/GhostSetupScene.cpp"
    ]
   },
   {
@@ -95807,11 +97425,19 @@
    ]
   },
   {
+   "fr": "écriture du paquet impossible",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "écriture impossible",
    "where": [
     "game/online/CampaignRevisions.cpp",
     "game/online/EnemyRevisions.cpp",
-    "game/tas/TasOnline.cpp"
+    "game/tas/TasHistory.cpp",
+    "game/tas/TasOnline.cpp",
+    "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
   {
@@ -95865,6 +97491,7 @@
   {
    "fr": "Éditeur",
    "where": [
+    "ui/screens/AdminEnemiesDelete.cpp",
     "ui/screens/ProjectsScene.cpp"
    ]
   },
@@ -95895,6 +97522,12 @@
   },
   {
    "fr": "Éditeur d'ennemis (EN LIGNE › ATELIER) : les entités natives sont en lecture seule ; « Dupliquer pour modifier » crée votre copie, que vous modifiez librement.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur d'ennemis : onglet « <dev> » : enemy.json et animation.json modifiés en texte et vérifiés en direct (« Appliquer »), et la planche PNG entière (zoom, grille, remplacer, exporter, retouches).",
    "where": [
     "data/news/changelog.json"
    ]
@@ -96455,6 +98088,12 @@
    "fr": "Étapes de la campagne (comme tools/levelgen) :",
    "where": [
     "editors/level_editor/LevelEditorCampaign.cpp"
+   ]
+  },
+  {
+   "fr": "ÉTAT",
+   "where": [
+    "ui/screens/TasHistoryScene.cpp"
    ]
   },
   {
@@ -97182,6 +98821,7 @@
   {
    "fr": "… et {0} autres",
    "where": [
+    "editors/level_editor/LevelEditorDeleted.cpp",
     "ui/screens/ContentSyncScene.cpp"
    ]
   },
@@ -97257,6 +98897,7 @@
   {
    "fr": "‹ Image",
    "where": [
+    "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/ReplayScene.cpp"
    ]

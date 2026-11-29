@@ -65,6 +65,12 @@ void LevelEditorScene::drawModal() {
         h = std::min(ui.screenH() - ui.s(120), ui.s(760));
         y = (ui.screenH() - h) * 0.5f;
     }
+    if (modal_ == Modal::DeletedEnemies) {
+        // The objects of deleted entities removed when the level was opened: a window of their size.
+        w = std::min(ui.screenW() - ui.s(120), ui.s(820));
+        h = std::min(ui.screenH() - ui.s(170), ui.s(520));
+        y = (ui.screenH() - h) * 0.5f;
+    }
     if (modal_ == Modal::New || modal_ == Modal::ConfirmQuit) {
         w = ui.s(760);
         h = ui.s(400);
@@ -84,6 +90,7 @@ void LevelEditorScene::drawModal() {
         case Modal::Help: modalHelp(c); break;
         case Modal::PowerKeys: modalPowerKeys(c); break;
         case Modal::Publish: modalPublish(c); break;
+        case Modal::DeletedEnemies: modalDeletedEnemies(c); break;
         case Modal::ConfirmQuit: {
             if (campaignMode_) {
                 // A campaign revision not published: its draft is kept on this computer.

@@ -499,6 +499,16 @@ void TasCurve::abandon(const std::string& leaseId) {
     }
 }
 
+void TasCurve::adopt(const std::string& from, const std::string& to) {
+    if (to.empty() || from == to) return;
+    for (TasCurveVersion& v : versions) {
+        for (TasCurvePoint& p : v.points)
+            if (p.share == TasShare::Pending && p.leaseId == from) p.leaseId = to;
+        for (TasCurveWindow& w : v.windows)
+            if (w.share == TasShare::Pending && w.leaseId == from) w.leaseId = to;
+    }
+}
+
 Json TasCurve::toJson() const {
     Json vs = Json::array();
     for (const TasCurveVersion& v : versions) {

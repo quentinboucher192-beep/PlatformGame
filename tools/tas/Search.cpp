@@ -1175,11 +1175,16 @@ InputFrame playerFrame(const GameWorld& w, InputFrame want, int& cinematicSteps)
 
 // ------------------------------------------------------------------ the windows of the rounds
 
-WindowPlanner::WindowPlanner(int sections) : last_(static_cast<size_t>(std::max(0, sections)), 0), gain_(static_cast<size_t>(std::max(0, sections)), 0.0) {}
+WindowPlanner::WindowPlanner(int sections, Mode mode)
+    : last_(static_cast<size_t>(std::max(0, sections)), 0), gain_(static_cast<size_t>(std::max(0, sections)), 0.0), mode_(mode) {}
 
 std::pair<int, int> WindowPlanner::next(int round) const {
     const int n = sections();
     if (n <= 0) return {0, 0};
+    if (mode_ == Mode::Frontier) {
+        const int f = std::clamp(front_, 1, n);
+        return {f, f};
+    }
     const int w = std::min(width(), n);
     // Each window's score: how long ago its sections were searched (in rounds), their past gains,
     // and its stalest section once more (a section left out the longest is taken first).
@@ -1206,6 +1211,16 @@ std::pair<int, int> WindowPlanner::next(int round) const {
 void WindowPlanner::done(int round, int first, int last, int64_t gainMs) {
     const int n = sections();
     if (n <= 0) return;
+    if (mode_ == Mode::Frontier && first == front_) {
+        // The front stays where a round gains (the essayeurs carry on from the run it gave), moves on where it
+        // gains nothing; past the last section, a new pass from the first.
+        if (gainMs > 0 && stay_ + 1 < kStay) {
+            ++stay_;
+        } else {
+            stay_ = 0;
+            if (++front_ > n) front_ = 1, ++pass_;
+        }
+    }
     if (first <= 0) first = 1, last = n;  // the whole level
     first = std::clamp(first, 1, n);
     last = std::clamp(last, first, n);
@@ -1223,6 +1238,7 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
     const auto start = Clock::now();
     const auto deadline = start + std::chrono::milliseconds(static_cast<int64_t>(opt.budgetSeconds * 1000.0));
     Course course(level, content, opt.category);
+    course.setTargets(opt.targets);  // 2.106: an advice's priorities in an arena (none: every enemy alike)
     Shared sh{content, level, course, opt};
     auto log = [&](const std::string& s) { sh.log(s); };
     {
@@ -1912,6 +1928,13 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
                     break;
                 }
                 std::vector<Ranked> ranked = rank(s, std::move(all));
+                if (s == wb && opt.onWindowEnd)
+                    // (the best ways through the window this pass: measured first, by their finish)
+                    for (size_t i = 0; i < ranked.size() && i < 8; ++i) {
+                        std::vector<InputFrame> through = run;
+                        through.insert(through.end(), ranked[i].a.frames.begin(), ranked[i].a.frames.end());
+                        opt.onWindowEnd(through, ranked[i].finish(), ranked[i].j.measured);
+                    }
                 // After the window, a measured re-join ends the pass (its run was offered).
                 if (s >= wb && std::any_of(ranked.begin(), ranked.end(), [](const Ranked& x) { return x.j.measured; })) {
                     end = "raccord après la section " + std::to_string(s + 1);

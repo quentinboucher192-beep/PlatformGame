@@ -28,7 +28,8 @@ export const ADMIN_ACTIONS = {
     creation: ["admin_creation_created", "admin_creation_updated", "admin_creation_archived", "admin_creation_restored", "admin_creation_image"],
     // 2.46: ADMINISTRATION › Ennemis (enemyRevisions.ts): a native entity published as a revision.
     // An entity made online (« Créer », « Dupliquer », « Importer », docs/ENEMY_FORMAT.md).
-    enemy: ["admin_enemy_published", "admin_enemy_created"],
+    // « Supprimer… » (enemyDeletion.ts): an entity made online deleted, its levels re-versioned without it.
+    enemy: ["admin_enemy_published", "admin_enemy_created", "admin_enemy_deleted"],
     // 2.47: ADMINISTRATION › Joueurs: the computer an account is bound to (devices.ts).
     // 2.50: an account's data migrated to another one, by an admin or by the player with a code (accountMigration.ts).
     // 2.75: a player's latest levels looked at, a replay watched through a privacy lock (moderation).

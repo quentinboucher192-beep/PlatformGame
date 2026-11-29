@@ -1,6 +1,7 @@
 #pragma once
 
 #include <future>
+#include <mutex>
 #include <map>
 #include <optional>
 #include <set>
@@ -54,6 +55,9 @@ public:
     bool save() const;
     /// Starts the snapshot on a worker thread; poll() applies it when ready.
     void startScan(const ContentDatabase& content);
+    /// Waits for the snapshot under way, if any (poll() still applies it). The content it reads must not change
+    /// meanwhile: ContentDatabase::beforeChange calls this first (GameServices). From any thread.
+    void finishScan() const;
     void poll(const ContentDatabase& content, RecordsManager& records, const std::string& gameVersion);
     /// Compares with what was already seen and adds the notifications.
     void apply(const Snapshot& now, RecordsManager& records, const std::string& gameVersion, const Json& changelog);
@@ -79,7 +83,8 @@ private:
     Json known_ = Json::object();
     std::string lastVersion_;
     std::vector<Item> items_;
-    std::future<Snapshot> pending_;
+    std::shared_future<Snapshot> pending_;  // shared: finishScan() waits on its own copy
+    mutable std::mutex pendingMutex_;
     bool scanned_ = false;
 };
 

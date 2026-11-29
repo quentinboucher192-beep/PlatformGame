@@ -23,15 +23,16 @@ struct ReplayChoice {
 
 /// « Comparer deux replays » (choice of A and B): the same sources as the pre-race screen
 /// of Ghost Racing (my runs of this level, downloads kept in the cache, imported files,
-/// online records), plus the replay being watched. Read only: no record, no progression,
-/// nothing sent; online replays are downloaded here, before the playback.
+/// online records, every revision of the TAS played again here), plus the replay being watched.
+/// Read only: no record, no progression, nothing sent; online replays are downloaded here,
+/// before the playback.
 struct ReplayCompareRequest {
     std::string levelId;                         // installed level
     /// The replay being watched (offered first, A by default).
     std::shared_ptr<const ReplayData> current;
     GhostMeta currentMeta;
-    /// Chosen at once when offered: local sources ("last", "pb", "prev") or online record ids,
-    /// A first, then B.
+    /// Chosen at once when offered: local sources ("last", "pb", "prev"), online record ids or
+    /// revisions of the TAS ("tas:ANY_PERCENT:5", ui/screens/TasRevisions.h), A first, then B.
     std::vector<std::string> preselect;
     /// Online records to offer even when they are not in the first places of the board
     /// (ranking entries: record_id, player, time_ms, achieved_at).

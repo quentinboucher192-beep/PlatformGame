@@ -65,7 +65,10 @@ void TasCatalog::setRoot(fs::path root) {
 
 fs::path TasCatalog::root() const { return rootSet_ ? root_ : tasRoot(); }
 
-void TasCatalog::clear() { levels_.clear(); }
+void TasCatalog::clear() {
+    levels_.clear();
+    ++epoch_;
+}
 
 const TasRun* TasCatalog::tasFor(const std::string& levelId, RunCategory c, const std::string& levelHash) {
     if (levelId.empty() || levelHash.empty()) return nullptr;

@@ -44,6 +44,7 @@
 #include "engine/core/Math.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/online/OnlineTypes.h"
+#include "tools/tas/Course.h"
 #include "tools/tas/Planner.h"
 
 namespace cosmic {
@@ -150,6 +151,13 @@ struct SearchOptions {
     /// that take the player's way are searched under today's rules. The planner aims along them too.
     std::vector<RouteHint> routeHints;
     static constexpr float kRouteRadius = 24.0f;
+    /// 2.106 (docs/TAS.md « Priorités dans une arène »): the enemies an advice gives a priority (the course
+    /// weighs them, Course::setTargets); none: every enemy of an arena alike.
+    std::vector<TargetPriority> targets;
+    /// A window round: each pass's best ways through the window's last section (8 at most, the best finish
+    /// first: the run from the load to the section's end, the finish it gives — measured: re-joined to the
+    /// exit; else estimated).
+    std::function<void(const std::vector<InputFrame>& run, float finish, bool measured)> onWindowEnd;
 };
 
 struct SearchOutcome {
@@ -198,9 +206,19 @@ struct SearchOutcome {
 /// long as the process (cosmic_tas --until-stopped).
 class WindowPlanner {
 public:
-    explicit WindowPlanner(int sections = 0);
+    /// Rotate (2.98): windows of one or two sections rotating over the level. Frontier (2.106, docs/TAS.md « Le
+    /// front »): every essayeur on the same section — the earliest that still has potential — from the best run
+    /// now: a round that gains there keeps the front there (at most kStay rounds in a row), one that gains nothing
+    /// moves it to the next section; past the last one, a new pass from the first (deeper).
+    enum class Mode { Rotate, Frontier };
+    static constexpr int kStay = 3;
+    explicit WindowPlanner(int sections = 0, Mode mode = Mode::Rotate);
     int sections() const { return static_cast<int>(last_.size()); }
-    int width() const { return sections() <= 2 ? 1 : 2; }
+    int width() const { return mode_ == Mode::Frontier || sections() <= 2 ? 1 : 2; }
+    Mode mode() const { return mode_; }
+    /// The frontier (1-based) and the pass over the level (from 1).
+    int front() const { return front_; }
+    int pass() const { return pass_; }
     /// The window of `round` (1-based sections, first <= last); {0, 0} without sections.
     std::pair<int, int> next(int round) const;
     /// What a round did: the sections it searched (1-based; {0, 0}: the whole level), the time it
@@ -212,6 +230,8 @@ public:
 private:
     std::vector<int> last_;      // per section: the last round that searched it
     std::vector<double> gain_;   // per section: its recent gains (+1 per round that gained, halved per round that did not)
+    Mode mode_ = Mode::Rotate;
+    int front_ = 1, pass_ = 1, stay_ = 0;
 };
 
 /// The rest of `best` after its section `section` (0-based) played after `prefix`, realigned by a

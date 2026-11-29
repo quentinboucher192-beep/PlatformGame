@@ -27,6 +27,7 @@
 #include "game/GameServices.h"
 #include "game/content/ContentDatabase.h"
 #include "game/levels/LevelData.h"
+#include "game/online/LevelFingerprint.h"
 #include "game/tas/TasAdvice.h"
 #include "game/tas/TasCurve.h"
 #include "game/tas/TasFile.h"
@@ -294,7 +295,7 @@ TEST_CASE("tas map: on the shipped run, the census of the trajectories, the path
     if (!level) return;
     std::vector<InputFrame> best;
     std::string why;
-    if (!tas::readSeedReplay(Paths::toUtf8(tasRoot() / "sylvanox_01" / "ANY_PERCENT.cprz"), "sylvanox_01", best, why)) return;
+    if (!tas::readSeedReplay(std::string("tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz"), "sylvanox_01", best, why)) return;
     tas::TrajectoryOptimizer::Options o;
     tas::MapExport map(content, *level, RunCategory::AnyPercent, o);
     CHECK(map.setBest(best, 83900));
@@ -413,7 +414,7 @@ TEST_CASE("tas map: ADMINISTRATION > TAS, the map and the sections fit at 1280 x
     if (!level) return;
     std::vector<InputFrame> best;
     std::string why;
-    if (!tas::readSeedReplay(Paths::toUtf8(tasRoot() / "sylvanox_01" / "ANY_PERCENT.cprz"), "sylvanox_01", best, why)) return;
+    if (!tas::readSeedReplay(std::string("tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz"), "sylvanox_01", best, why)) return;
     // The real paths and census of the shipped run (the tool's export).
     tas::TrajectoryOptimizer::Options o;
     tas::MapExport map(content, *level, RunCategory::AnyPercent, o);
@@ -516,7 +517,7 @@ TEST_CASE("tas map: ADMINISTRATION > TAS, the map and the sections fit at 1280 x
                 page.draw(inner);
                 ui.end();
                 const AdminTasLayout first = page.lastLayout();
-                CHECK(first.mapTab == 1 && first.firstSectionTab == 2 && first.sectionTabs == 7 && first.mindTab == 9 && first.tabs.size() == 10u);
+                CHECK(first.mapTab == 1 && first.firstSectionTab == 2 && first.sectionTabs == 7 && first.mindTab == 9 && first.bestTab == 10 && first.tabs.size() == 11u);
                 const int tab = pass <= 1 ? first.mapTab : first.firstSectionTab + (pass == 2 ? 2 : pass == 3 ? 5 : 0);
                 page.setCurveTab(tab);
                 if (pass == 1) page.openAdvice({4560, 640, 340, 220}, "essaie le double saut maintenu longtemps sur le premier et pas longtemps sur le deuxième, vite");
@@ -547,7 +548,7 @@ TEST_CASE("tas map: ADMINISTRATION > TAS, the map and the sections fit at 1280 x
                     i18n::stopAudit();
                 }
                 CHECK(L.fullPage && L.levelDrawn && L.rowsDrawn == 1);
-                CHECK(L.tabs.size() == 10u);
+                CHECK(L.tabs.size() == 11u);
                 for (size_t a = 0; a < L.tabs.size(); ++a) {
                     CHECK(L.detail.containsRect(L.tabs[a]) && L.tabs[a].bottom() <= L.map.y);
                     for (size_t b = a + 1; b < L.tabs.size(); ++b) CHECK(!overlaps(L.tabs[a], L.tabs[b]));
@@ -611,4 +612,102 @@ TEST_CASE("tas map: ADMINISTRATION > TAS, the map and the sections fit at 1280 x
             }
     i18n::setLanguage(Language::French);
     page.select("sylvanox_01", RunCategory::AnyPercent);
+}
+
+// 2.106 (docs/TAS.md « Meilleure course »): the best run of the trainings of this computer, played by the game,
+// against the TAS the level shows today: the header says the gap, every stretch where it gains or loses is circled
+// (from both replays' trajectories, never made up), per section too; nothing over anything, in French and English.
+TEST_CASE("tas best run: the tab plays the best run of this computer against the TAS shown today, its gaps circled") {
+    MapRig r;
+    GameServices& g = *r.g;
+    LevelFingerprints fps;
+    const LevelFingerprint* fp = fps.get(g.content, "sylvanox_01");
+    if (!fp) return;
+    // The best run of this computer's trainings: the old 1:23.900 run (slower than the TAS shipped today: its losses circled).
+    const fs::path local = TasTraining::localRoot() / "sylvanox_01";
+    std::error_code ec;
+    fs::create_directories(local, ec);
+    fs::copy_file("tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz", local / "ANY_PERCENT.cprz", fs::copy_options::overwrite_existing, ec);
+    fs::copy_file("tests/data/tas_old/sylvanox_01/ANY_PERCENT.json", local / "ANY_PERCENT.json", fs::copy_options::overwrite_existing, ec);
+    const auto shipped = tasFor(g.content, fps, "sylvanox_01", RunCategory::AnyPercent);
+    if (!shipped || !bestTasAmong("sylvanox_01", RunCategory::AnyPercent, fp->hash, {TasTraining::localRoot()})) {
+        std::printf("  AVERTISSEMENT : course livrée ou ancienne course non valide pour cette version : non testé\n");
+        fs::remove_all(local, ec);
+        return;
+    }
+    AdminTas page(g, [](const std::string&, bool) {}, [](const ApiResult&) { return false; });
+    tasadmin::Local l;
+    l.levelId = "sylvanox_01";
+    l.levelName = "Les Ruines Suspendues";
+    l.category = RunCategory::AnyPercent;
+    l.hash = fp->hash;
+    l.shippedMs = shipped->timeMs;
+    page.setLocal({l});
+    page.select("sylvanox_01", RunCategory::AnyPercent);
+    for (Language lang : {Language::French, Language::English}) {
+        i18n::setLanguage(lang);
+        UIContext& ui = g.ui;
+        const Rect inner{ui.s(40), ui.s(140), ui.screenW() - ui.s(80), ui.screenH() - ui.s(180)};
+        r.app.runFrames(1);
+        ui.begin(r.app, 1.0f / 60.0f);
+        page.draw(inner);
+        ui.end();
+        CHECK(page.lastLayout().bestTab >= 0);
+        page.setCurveTab(page.lastLayout().bestTab);
+        // Read on its thread (the runs, the level, the gap), then played and drawn by the game.
+        for (int f = 0; f < 900; ++f) {
+            r.app.runFrames(1);
+            ui.begin(r.app, 1.0f / 60.0f);
+            page.draw(inner);
+            page.drawTooltip();
+            ui.end();
+            if (f >= 3 && page.lastLayout().bestShown && page.lastLayout().bestCircles > 0) break;
+            SDL_Delay(5);
+        }
+        r.app.runFrames(1);
+        ui.begin(r.app, 1.0f / 60.0f);
+        if (lang == Language::English) i18n::startAudit();
+        page.draw(inner);
+        page.drawTooltip();
+        ui.end();
+        const AdminTasLayout& L = page.lastLayout();
+        if (lang == Language::English) {
+            for (const auto& fnd : i18n::auditFindings()) {
+                std::printf("  [en meilleure course] %s : « %s » (%s)\n", fnd.reason.c_str(), fnd.text.c_str(), fnd.part.c_str());
+                CHECK(false);
+            }
+            i18n::stopAudit();
+        }
+        if (!L.bestShown || L.bestCircles == 0 || L.bestSectionRows < 7) {
+            std::printf("  [meilleure course] affichée %d, cercles %d, sections %d :", L.bestShown ? 1 : 0, L.bestCircles, L.bestSectionRows);
+            for (const auto& tx : L.texts) std::printf(" « %s »", tx.text.c_str());
+            std::printf("\n");
+        }
+        CHECK(L.bestShown && L.bestCircles > 0 && L.bestSectionRows >= 7);
+        CHECK(L.detail.containsRect(L.bestReplay) && L.detail.containsRect(L.bestMap) && L.detail.containsRect(L.bestTimeline) && L.detail.containsRect(L.bestSections));
+        CHECK(!overlaps(L.bestReplay, L.bestMap) && !overlaps(L.bestTimeline, L.bestSections) && !overlaps(L.bestReplay, L.bestTimeline));
+        bool header = false;
+        for (const auto& tx : L.texts) header = header || tx.text.find("Rien de plus rapide que le TAS actuel") != std::string::npos;
+        CHECK(header);  // (1:23.900 against 1:12.908: nothing faster, said so)
+        std::printf("  [%s] meilleure course : %d cercles, %d sections\n", lang == Language::French ? "fr" : "en", L.bestCircles, L.bestSectionRows);
+        for (size_t i = 0; i < L.texts.size(); ++i) {
+            const auto& tx = L.texts[i];
+            i18n::Verbatim v(tx.verbatim);
+            const float w = ui.text().measure(tx.text, tx.face, ui.s(tx.size)).x;
+            if (w > tx.r.w + 0.5f) std::printf("  [meilleure course] « %s » : %.1f > %.1f\n", tx.text.c_str(), w, tx.r.w);
+            CHECK(w <= tx.r.w + 0.5f);
+            for (size_t j = i + 1; j < L.texts.size(); ++j)
+                if (overlaps(tx.r, L.texts[j].r)) {
+                    std::printf("  [meilleure course] « %s » sur « %s »\n", tx.text.c_str(), L.texts[j].text.c_str());
+                    CHECK(false);
+                }
+            for (const Rect& b : L.buttons)
+                if (overlaps(tx.r, b)) {
+                    std::printf("  [meilleure course] « %s » sous un bouton\n", tx.text.c_str());
+                    CHECK(false);
+                }
+        }
+    }
+    i18n::setLanguage(Language::French);
+    fs::remove_all(local, ec);
 }

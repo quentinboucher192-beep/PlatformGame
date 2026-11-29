@@ -103,8 +103,10 @@ int64_t TasTraining::Job::sessionMs() const {
 }
 
 int64_t TasTraining::Job::trainingTotalMs() const {
-    if (leaseId.empty() || lastBeatOk == Clock::time_point{}) return serverTotalMs;
-    return serverTotalMs + std::max<int64_t>(0, msSince(lastBeatOk));
+    // (2.106: the time trained without a lease counts on this computer: before it, and since it was lost)
+    const int64_t away = offlineMs + (offline && leaseId.empty() && offlineSince != Clock::time_point{} ? std::max<int64_t>(0, msSince(offlineSince)) : 0);
+    if (leaseId.empty() || lastBeatOk == Clock::time_point{}) return serverTotalMs + away;
+    return serverTotalMs + away + std::max<int64_t>(0, msSince(lastBeatOk));
 }
 
 int64_t TasTraining::Job::exploredAt(int64_t sessionExplored) const { return std::max<int64_t>(0, serverExplored + sessionExplored - exploredReported); }
@@ -132,6 +134,8 @@ fs::path TasTraining::toolPath() {
 }
 
 fs::path TasTraining::localRoot() { return Paths::savesDir() / "tas_local"; }
+
+fs::path TasTraining::partialFile(const TasPair& p) { return trainingDir() / (fileStem(p) + ".partial.cprz"); }
 
 int TasTraining::cores() { return std::max(1, SDL_GetNumLogicalCPUCores()); }
 
@@ -220,7 +224,7 @@ void TasTraining::stopAll() {
 }
 
 void TasTraining::startNext() {
-    if (!online_.usable() || !online_.loggedIn()) return;
+    // 2.106: without Internet (or an account) a training starts all the same, on this computer, without a lease.
     while (running() < 1 && !queue_.empty()) {
         const TasPair p = queue_.front();
         queue_.pop_front();
@@ -230,8 +234,78 @@ void TasTraining::startNext() {
         j->pair = p;
         Job& ref = *j;
         jobs_.push_back(std::move(j));
-        acquire(ref);
+        if (online_.usable() && online_.loggedIn()) acquire(ref);
+        else startOffline(ref, "hors ligne");
     }
+}
+
+void TasTraining::startOffline(Job& j, const std::string& why) {
+    if (j.levelHash.empty()) j.levelHash = hashFor ? hashFor(j.pair.levelId) : std::string();
+    if (j.levelHash.empty()) {
+        j.state = JobState::Failed;
+        j.error = "empreinte du niveau inconnue : pas de course de la machine pour ce niveau";
+        say(j.pair.levelId + " · " + categoryLabel(j.pair.category) + " : " + j.error, true);
+        return;
+    }
+    // Pure computing on this computer: nothing waits for the server; the lease is asked again when it answers.
+    j.offline = true;
+    j.offlineSince = j.leaseAsked = Clock::now();
+    Log::info("TAS : entraînement de {} sans verrou ({})", j.pair.key(), why);
+    launch(j);
+}
+
+void TasTraining::goOffline(Job& j) {
+    // The lease lost while the training goes on: kept here, asked again (what it carried not taken stays here).
+    if (!j.leaseId.empty()) curves_.at(j.pair.levelId, j.pair.category).abandon(j.leaseId);
+    if (!j.leaseId.empty() && j.lastBeatOk != Clock::time_point{}) j.offlineMs += std::max<int64_t>(0, msSince(j.lastBeatOk));
+    j.leaseId.clear();
+    j.offline = true;
+    j.offlineSince = j.leaseAsked = Clock::now();
+}
+
+void TasTraining::askLease(Job& j) {
+    // Back online: the lease asked; given, what was done meanwhile goes with the next heartbeat (its curve, its
+    // attempts: the session's count, which the server takes once, as the heartbeats' own).
+    if (j.leaseAsking || !online_.usable() || !online_.loggedIn()) return;
+    j.leaseAsking = true;
+    j.leaseAsked = Clock::now();
+    const TasPair p = j.pair;
+    const Json body = {{"level_hash", j.levelHash}, {"sim_version", kSimulationVersion}};
+    online_.send("POST", leasePath(p), body, OnlineService::guard(life_, [this, p](const ApiResult& r) {
+                     Job* j = nullptr;
+                     for (auto& x : jobs_)
+                         if (x->pair == p && x->offline && x->leaseAsking) j = x.get();
+                     if (!j) {
+                         if (r.ok && !jstr(r.data, "lease_id").empty())
+                             online_.send("POST", leasePath(p) + "/release", {{"lease_id", jstr(r.data, "lease_id")}, {"explored", 0}}, [](const ApiResult&) {});
+                         return;
+                     }
+                     j->leaseAsking = false;
+                     j->leaseAsked = Clock::now();
+                     if (!r.ok) {
+                         // Another administrator holds it: the training goes on here, said on its row; the server
+                         // unreachable: still offline.
+                         if (r.code == "TAS_LOCKED") j->alsoBy = jstr(jfield(r.details, "holder", Json()), "username", "un autre administrateur");
+                         return;
+                     }
+                     if (j->state != JobState::Running) {
+                         online_.send("POST", leasePath(p) + "/release", {{"lease_id", jstr(r.data, "lease_id")}, {"explored", 0}}, [](const ApiResult&) {});
+                         return;
+                     }
+                     j->offlineMs += std::max<int64_t>(0, msSince(j->offlineSince));
+                     j->offline = false;
+                     j->alsoBy.clear();
+                     j->leaseId = jstr(r.data, "lease_id");
+                     const Json& t = jfield(r.data, "training", Json::object());
+                     j->serverTotalMs = jget<int64_t>(t, "total_ms", 0);
+                     j->serverExplored = jget<int64_t>(t, "total_explored", 0);
+                     j->session = jget<int>(t, "sessions", 0);
+                     j->exploredReported = 0;  // (the server's count of this lease starts at 0: the session's whole count goes)
+                     j->lastBeatOk = Clock::now();
+                     j->lastBeatSent = Clock::now() - kBeatEvery;  // a heartbeat at once, with what was done offline
+                     curves_.at(p.levelId, p.category).adopt("", j->leaseId);
+                     Log::info("TAS : entraînement de {} : verrou obtenu, ce qui a été fait hors ligne part avec le prochain battement", p.key());
+                 }));
 }
 
 void TasTraining::acquire(Job& j) {
@@ -253,6 +327,13 @@ void TasTraining::acquire(Job& j) {
                          // Stopped while it waited: a lease given meanwhile is given back.
                          if (r.ok && !jstr(r.data, "lease_id").empty())
                              online_.send("POST", leasePath(p) + "/release", {{"lease_id", jstr(r.data, "lease_id")}, {"explored", 0}}, [](const ApiResult&) {});
+                         return;
+                     }
+                     if (!r.ok && r.networkFailure() && r.code != "TAS_LOCKED") {
+                         // 2.106: the server unreachable is no refusal: the training starts here, without a lease.
+                         say(p.levelId + " · " + categoryLabel(p.category) + " : serveur injoignable, entraînement hors ligne sur cet ordinateur.", false);
+                         j->state = JobState::Acquiring;
+                         startOffline(*j, "serveur injoignable");
                          return;
                      }
                      if (!r.ok) {
@@ -354,7 +435,7 @@ void TasTraining::launch(Job& j) {
     // The run so far after each section, kept for the next training of the pair: a level whose
     // first run takes longer than a session goes on from where the last one got to (only a run of
     // this very version of the level: its fingerprint and simulation).
-    const fs::path partial = trainingDir() / (fileStem(j.pair) + ".partial.cprz");
+    const fs::path partial = partialFile(j.pair);
     args.push_back("--save-partial");
     args.push_back(Paths::toUtf8(partial));
     if (j.hasSeed) {
@@ -477,7 +558,8 @@ void TasTraining::noteCurve(Job& j) {
     const TasProgress& p = *j.progress;
     TasCurve& curve = curves_.at(j.pair.levelId, j.pair.category);
     const int64_t now = tasNowMs(), total = j.trainingTotalMs();
-    const TasShare share = j.leaseId.empty() ? TasShare::Unshared : TasShare::Pending;
+    // (2.106: offline, pending for the lease to come — sent with its first heartbeat)
+    const TasShare share = j.leaseId.empty() && !j.offline ? TasShare::Unshared : TasShare::Pending;
     bool changed = false, point = false;
     // A new best time: where cosmic_tas verified it (its elapsed time then), never in between.
     if (p.bestMs > 0 && (j.lastBest == 0 || p.bestMs < j.lastBest)) {
@@ -610,11 +692,9 @@ void TasTraining::heartbeat(Job& j) {
                          j->lastBeatSent = Clock::now() - kBeatEvery + kBeatRetry;  // again sooner
                          return;
                      }
-                     // The lease is no longer ours (expired, taken): the training stops at once.
-                     j->leaseId.clear();
-                     j->error = "verrou perdu : " + r.message;
-                     say(p.levelId + " · " + categoryLabel(p.category) + " : " + j->error, true);
-                     requestStop(*j);
+                     // 2.106: the lease is no longer ours (expired, taken): the training goes on here, without it.
+                     say(p.levelId + " · " + categoryLabel(p.category) + " : verrou perdu (" + r.message + "), l'entraînement continue sur cet ordinateur.", true);
+                     goOffline(*j);
                  }));
 }
 
@@ -771,12 +851,13 @@ void TasTraining::update(float dt) {
             if (!j.leaseId.empty() && !j.releasing) {
                 if (now - j.lastBeatSent >= kBeatEvery) heartbeat(j);
                 if (now - j.lastBeatOk >= kLeaseSafe) {
-                    // No heartbeat answered for almost the lease's life: it can no longer be ours.
-                    j.error = "connexion perdue : le verrou a expiré";
-                    say(j.pair.levelId + " · " + categoryLabel(j.pair.category) + " : " + j.error, true);
-                    j.leaseId.clear();
-                    requestStop(j);
+                    // No heartbeat answered for almost the lease's life: it can no longer be ours; the training goes on
+                    // here without it (2.106), the lease asked again once the server answers.
+                    say(j.pair.levelId + " · " + categoryLabel(j.pair.category) + " : connexion perdue, l'entraînement continue hors ligne.", false);
+                    goOffline(j);
                 }
+            } else if (j.offline && !j.releasing && now - j.leaseAsked >= kBeatEvery) {
+                askLease(j);
             }
             if (settings_.budgetMinutes > 0 && j.sessionMs() >= int64_t(settings_.budgetMinutes) * 60000 && j.state == JobState::Running) {
                 j.budgetReached = true;

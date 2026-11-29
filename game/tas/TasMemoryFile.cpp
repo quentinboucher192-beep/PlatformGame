@@ -107,6 +107,7 @@ std::vector<InputFrame> tasSpliceFrames(const std::vector<InputFrame>& run, size
 Json TasMemoryUsage::toJson() const {
     Json j = {{"level", level}, {"category", categoryId(category)}, {"frame", frame}, {"end", end}, {"hash", tasHex(hash)}, {"lead", lead}};
     if (!resolved.empty()) j["resolved"] = resolved;
+    if (tries > 0) j["tries"] = tries;
     return j;
 }
 
@@ -119,7 +120,8 @@ std::optional<TasMemoryUsage> TasMemoryUsage::fromJson(const Json& j) {
     u.end = std::clamp(jget<int>(j, "end", 0), u.frame, 10000000);
     u.lead = std::clamp(jget<int>(j, "lead", 0), 0, 1000000);
     u.resolved = jstr(j, "resolved");
-    if (u.resolved != "applied" && u.resolved != "nothing") u.resolved.clear();
+    if (u.resolved != "applied" && u.resolved != "nothing" && u.resolved != "tried") u.resolved.clear();
+    u.tries = std::clamp(jget<int>(j, "tries", 0), 0, 1000);
     return u;
 }
 
@@ -127,6 +129,13 @@ std::vector<const TasMemoryUsage*> TasMemoryRecord::improvable() const {
     std::vector<const TasMemoryUsage*> out;
     for (const TasMemoryUsage& u : usages)
         if (u.lead < leadFrames && u.resolved.empty()) out.push_back(&u);
+    return out;
+}
+
+std::vector<const TasMemoryUsage*> TasMemoryRecord::givenUp() const {
+    std::vector<const TasMemoryUsage*> out;
+    for (const TasMemoryUsage& u : usages)
+        if (u.lead < leadFrames && u.resolved == "tried") out.push_back(&u);
     return out;
 }
 
@@ -199,6 +208,11 @@ std::vector<TasMemoryRecord> tasMemoryParse(const std::string& text) {
             }
         r.improvedFrom = std::clamp(jget<int>(e, "improvedFrom", 0), 0, 1000000);
         r.learnedAt = std::max<int64_t>(0, jget<int64_t>(e, "learnedAt", 0));
+        // 2.106: the way its maneuver goes (pairs of world px), at most 160 points.
+        if (const Json pa = jfield(e, "path", Json::array()); pa.is_array())
+            for (size_t k = 0; k + 1 < pa.size() && r.path.size() < 160; k += 2)
+                if (pa[k].is_number() && pa[k + 1].is_number())
+                    r.path.push_back({static_cast<float>(std::clamp(pa[k].get<double>(), -1.0e6, 1.0e6)), static_cast<float>(std::clamp(pa[k + 1].get<double>(), -1.0e6, 1.0e6))});
         out.push_back(std::move(r));
     }
     return out;

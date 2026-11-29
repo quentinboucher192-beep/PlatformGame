@@ -14,11 +14,13 @@
 #include "game/gameplay/GameRenderer.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/levels/CampaignPipeline.h"
+#include "game/enemies/DeletedEnemies.h"
 #include "game/levels/LevelData.h"
 
 namespace cosmic {
 
 class GameServices;
+class UIContext;
 
 /// Integrated level editor: layered object placement with snapping, selection,
 /// move / resize / rotate, copy-paste, undo / redo, asset library, property panel,
@@ -45,7 +47,7 @@ public:
 private:
     enum class Tool { Select, Place, Pan };
     enum class Drag { None, Move, Resize, BoxSelect, Pan, Create };
-    enum class Modal { None, Open, New, Settings, Events, Cinematics, Help, ConfirmQuit, PowerKeys, Publish };
+    enum class Modal { None, Open, New, Settings, Events, Cinematics, Help, ConfirmQuit, PowerKeys, Publish, DeletedEnemies };
     enum class LeftTab { Explorer, History, Check };
     enum class Menu { None, File, Test };
     struct Issue {
@@ -144,6 +146,26 @@ private:
     /// « Touches des pouvoirs » (2.31, LevelEditorPowerKeys.cpp): the key and gamepad button of
     /// each power of the level used with a key of its own (LevelData::powerKeys).
     void modalPowerKeys(const Rect& r);
+    /// The objects of entities deleted by an administrator, removed once when the level was opened (its file
+    /// saved without them): « N objets retirés : entité supprimée » (LevelEditorDeleted.cpp).
+    void modalDeletedEnemies(const Rect& r);
+    std::vector<RemovedEnemyObject> removedObjects_;
+
+public:
+    /// Tests: the objects removed when the level was opened (empty: none), and that notice open.
+    const std::vector<RemovedEnemyObject>& removedObjects() const { return removedObjects_; }
+    bool deletedNoticeOpen() const { return modal_ == Modal::DeletedEnemies; }
+    struct DeletedNoticeLayout {
+        Rect title, text, list, ok;
+        float titleSize = 28, textSize = 19, okSize = 20;
+        std::vector<std::string> lines;  // one per object, as drawn
+        float lineSize = 17;
+    };
+    /// The notice in its room `c`: its title, its text, the list of objects (elided to its width), « Compris ».
+    static DeletedNoticeLayout deletedNoticeLayout(UIContext& ui, const Rect& c, const std::string& title, const std::string& text,
+                                                   const std::vector<std::string>& lines);
+
+private:
     std::string powerKeyCapture_;  // the power whose key (or button) is being captured
     bool powerKeyCapturePad_ = false;
     float powerKeyCaptureTimer_ = 0.0f;

@@ -65,6 +65,9 @@ struct Remembered {
     std::vector<TasMemoryUsage> usages;
     int improvedFrom = 0;
     int64_t learnedAt = 0;
+    std::vector<Vec2> path;  // 2.106: the way the maneuver goes (Nova's feet every kPathStep frames, to the join)
+    static constexpr int kPathStep = 4;
+    static constexpr size_t kPathMax = 160;
     Json toJson() const;
     static std::optional<Remembered> fromJson(const Json& j);
 };
@@ -87,6 +90,7 @@ public:
         uint64_t runHash = 0;
         size_t frame = 0, joinAt = 0;
         std::vector<InputFrame> frames;
+        std::vector<Vec2> path;  // 2.106: Nova's feet every kPathStep frames of the maneuver (the map of the configuration)
     };
     void remember(const Configuration& c, const Maneuver& m, int leadFrames, const std::string& level, const Vec2* place = nullptr, float clock = 0.0f,
                   const std::string& power = {}, const Learned* learned = nullptr);
@@ -95,6 +99,15 @@ public:
     /// 2.104: the usage at `frame` of a run of (level, category) brought up to the maneuver now:
     /// « applied » (the run updated) or « nothing » (it gives nothing there).
     void resolve(uint64_t key, const std::string& level, RunCategory category, int frame, const std::string& outcome);
+    /// 2.106: a training applied it at that usage without a faster verified run: its count (the new one); the
+    /// kMaxTries-th gives it up (resolved « tried »: the alarm off).
+    int tried(uint64_t key, const std::string& level, RunCategory category, int frame);
+    /// 2.106: « Réessayer »: the usage given up waits again, its count reset.
+    void retry(uint64_t key, const std::string& level, RunCategory category, int frame);
+    /// 2.106: an entry without the run it was learned on (learned before 2.104) gets it the first time a
+    /// training plays it again and it joins: its replay kept then (« le replay sera enregistré à sa prochaine
+    /// utilisation »). Nothing when it has one, or when its maneuver is not `m` any more.
+    void keepRun(uint64_t key, const Maneuver& m, const Learned& learned, const Vec2& place, float clock);
     /// 2.104: taken away (« Oublier… »): true when it was there.
     bool forget(uint64_t key);
     /// 2.104: its number (its place in the file, from 1; 0: none), every entry (a copy).

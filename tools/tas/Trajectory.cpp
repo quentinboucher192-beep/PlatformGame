@@ -870,6 +870,27 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
             if (fromMemory) {
                 all.push_back(lf);
                 ++stats.recalled;
+                // 2.106: an entry learned before its run was kept (2.104) gets it now, with its way (the map).
+                if (o.memory && o.saveRun && (recalled->runHash == 0 || recalled->frames.empty() || recalled->path.empty())) {
+                    prepare(L0, *sp);
+                    TrajectoryMemory::Learned learned;
+                    learned.category = o.category;
+                    learned.frame = sp->start;
+                    learned.joinAt = lf.j;
+                    {
+                        Walker w(L0, *sp, o);
+                        w.begin();
+                        w.m = recalled->maneuver;
+                        w.record = &learned.frames;
+                        while (w.now() < lf.f && learned.frames.size() < 1200) {
+                            if (learned.frames.size() % Remembered::kPathStep == 0) learned.path.push_back(L0.sim->world().player().feet());
+                            w.stepRaw();
+                        }
+                        learned.path.push_back(L0.sim->world().player().feet());
+                    }
+                    learned.runHash = o.saveRun(best);
+                    o.memory->keepRun(cfg.key, recalled->maneuver, learned, rep.feet, rep.clock);
+                }
             }
         }
 
@@ -1102,7 +1123,11 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
                 w.begin();
                 w.m = top.m;
                 w.record = &learned.frames;
-                while (w.now() < top.f && learned.frames.size() < 1200) w.stepRaw();
+                while (w.now() < top.f && learned.frames.size() < 1200) {
+                    if (learned.frames.size() % Remembered::kPathStep == 0) learned.path.push_back(L0.sim->world().player().feet());
+                    w.stepRaw();
+                }
+                learned.path.push_back(L0.sim->world().player().feet());
             }
             learned.runHash = o.saveRun ? o.saveRun(best) : 0;
             o.memory->remember(cfg, top.m, top.lead, o.level, &rep.feet, rep.clock, pw, &learned);

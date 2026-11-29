@@ -52,7 +52,7 @@ struct Shipped {
         level = std::move(*l);
         fp = fps.get(content, "sylvanox_01");
         std::string why;
-        ok = fp && tas::readSeedReplay(Paths::toUtf8(tasRoot() / "sylvanox_01" / "ANY_PERCENT.cprz"), "sylvanox_01", best, why);
+        ok = fp && tas::readSeedReplay(std::string("tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz"), "sylvanox_01", best, why);
     }
     int64_t verified(const std::vector<InputFrame>& run) const {
         const tas::Verified v = tas::recordAndVerify(content, *level, *fp, RunCategory::AnyPercent, run, 0);

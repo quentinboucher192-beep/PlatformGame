@@ -25,6 +25,8 @@ namespace cosmic {
 class ContentDatabase;
 class GameWorld;
 class LevelEntity;
+class CombatZoneEntity;
+class EnemySpawnEntity;
 struct LevelData;
 }  // namespace cosmic
 
@@ -66,6 +68,21 @@ struct Progress {
     uint64_t cell = 0;        // where it is, for the diversity of the beam
 };
 
+/// 2.106 (docs/TAS.md « Priorités dans une arène »): an enemy given a priority by an advice of the
+/// administrator, by its spawn object (« o219 »). Its weight in the measure of a state (Course::measure):
+/// First (« tue X en premier »: its kill and its wounds weigh four times, the beam goes for it before the
+/// others of its wave), Faster (« tue X plus vite »: two and a half times), Spare (« ne tue pas X »: in an
+/// arena it must fall, so last — a quarter —; outside one, its wounds cost), Avoid (« évite X »: Nova keeps
+/// away from it; in an arena, last). Nothing of the simulation: only how the search ranks its states.
+struct TargetPriority {
+    enum class Goal { First, Faster, Spare, Avoid };
+    std::string objectId;
+    Goal goal = Goal::First;
+    /// Its weight among the enemies of its arena (1: as the others).
+    float weight() const;
+    static constexpr float kAvoidRadius = 120.0f;  // px between Nova and it that cost (Avoid)
+};
+
 class Course {
 public:
     Course(const LevelData& level, const ContentDatabase& content, RunCategory category);
@@ -75,6 +92,10 @@ public:
     /// Index of the waypoint that ends the section `s` (its checkpoint, the exit for the last).
     const std::vector<int>& sectionEnds() const { return sectionEnds_; }
     int totalCollectibles() const { return totalCollectibles_; }
+    /// 2.106: the enemies an advice gives a priority (set before the course is bound to a world; none: every
+    /// enemy of an arena weighs the same, the search as before).
+    void setTargets(std::vector<TargetPriority> t) { targets_ = std::move(t); }
+    const std::vector<TargetPriority>& targets() const { return targets_; }
     float length() const { return waypoints_.empty() ? 0.0f : waypoints_.back().cumulative; }
     /// The distance of the level's geometry from `feet` to the waypoint `wp` (checks, the log).
     float distanceTo(int wp, Vec2 feet) const { return nav_->distance(waypoints_[static_cast<size_t>(wp)].field, feet); }
@@ -84,6 +105,16 @@ public:
     struct Bound {
         std::vector<const LevelEntity*> waypointEntity;  // per waypoint (nullptr for the exit)
         std::vector<LevelEntity*> kept;                   // doors, levers, receptors, triggers, arenas, enemy spawns
+        /// 2.106: the targets of the advice (targets()) found in this world: their spawn, the arena that lists
+        /// them (none: an enemy outside the arenas), their weight and goal.
+        struct Target {
+            std::string id;
+            const EnemySpawnEntity* spawn = nullptr;
+            const CombatZoneEntity* zone = nullptr;
+            float weight = 1.0f;
+            TargetPriority::Goal goal = TargetPriority::Goal::First;
+        };
+        std::vector<Target> targets;
     };
     Bound bind(GameWorld& w) const;
     /// The progress of `w` now, from the waypoint reached before (`fromWaypoint`).
@@ -95,6 +126,7 @@ private:
     std::vector<Waypoint> waypoints_;
     std::vector<int> sectionEnds_;
     int totalCollectibles_ = 0;
+    std::vector<TargetPriority> targets_;
 };
 
 }  // namespace cosmic::tas

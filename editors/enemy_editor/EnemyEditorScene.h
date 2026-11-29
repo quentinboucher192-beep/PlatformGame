@@ -12,6 +12,7 @@
 #include "engine/core/Scene.h"
 #include "engine/rendering/Text.h"
 #include "game/enemies/EnemyDefinition.h"
+#include "game/enemies/EnemyPackage.h"
 #include "game/enemies/HitParts.h"
 #include "game/gameplay/GameRenderer.h"
 #include "game/gameplay/GameWorld.h"
@@ -22,6 +23,7 @@
 namespace cosmic {
 
 class GameServices;
+class UIContext;
 
 /// Visual enemy editor: create and tune enemies without code (appearance,
 /// animations, stats, behaviours, attacks, powers, resistances, rewards, boss phases),
@@ -38,6 +40,8 @@ public:
     void update(float dt) override;
     void fixedUpdate(float dt) override;
     void render(float alpha) override;
+    /// A .png dropped on the window while « <dev> » shows the sheet: it replaces it (checked first).
+    void handleEvent(const SDL_Event& e) override;
 
     /// What Boss › Parties drew last (tests: nothing overlaps, every text holds in its place).
     struct PartsLayout {
@@ -54,7 +58,35 @@ public:
     };
     const PartsLayout& partsLayout() const { return partsLayout_; }
 
+    // « <dev> » (EnemyEditorDev.cpp): enemy.json (0) and animation.json (1) as text, checked live with the real
+    // rules; « Appliquer » loads them into the editor; the sheet (sprite.png) shown, replaced, exported, retouched.
+    // Tests drive it through these.
+    std::string devText(int file);
+    void devEdit(int file, const std::string& text);
+    std::vector<EnemyProblem> devProblems(int file);
+    bool devApply(std::string* error = nullptr);
+    void devRevert();
+    bool devReplaceSheet(const std::string& png, std::string* error = nullptr);
+    const EnemyDefinition& working() const { return work_; }
+    /// « <dev> » in its room: the file tabs, then a JSON file (its code, its problems, « Appliquer » and « Annuler les
+    /// modifications ») or the sheet (its buttons, its tools when it may be retouched, the sheet, a message).
+    struct DevLayout {
+        Rect files, code, problems, status, apply, revert;
+        Rect replace, exportPng, zoomOut, zoomIn, fit, sheet, message;
+        std::vector<Rect> tools;  // Crayon, Gomme, Pipette, the colour, Annuler (when it may be retouched)
+        float buttonSize = 15, toolSize = 14;
+        size_t problemRows = 0;
+    };
+    static DevLayout devLayout(UIContext& ui, const Rect& r, int file, size_t problems, bool retouch);
+
 private:
+    struct Dev;
+    std::shared_ptr<Dev> dev_;  // created when the tab is first shown
+    Dev& dev();
+    void drawDev(const Rect& r);
+    /// The sheet replaced or retouched in « <dev> », written with the animation when it is saved (its own file,
+    /// named after its SHA-256, the animation pointing at it). False when it cannot be written.
+    bool devWriteSheet();
     void select(const std::string& id);
     void newEnemy(bool duplicate);
     void saveEnemy();
@@ -138,6 +170,7 @@ private:
     GameRenderer arenaRenderer_;
     bool arenaDirty_ = true;
     bool controlPlayer_ = false;
+    bool releasedByBack_ = false;  // Échap gave the input back this frame: it does not also quit
     bool godMode_ = true;
     Rect arenaRect_;
     std::string startId_;  // enemy shown first (command line, links)

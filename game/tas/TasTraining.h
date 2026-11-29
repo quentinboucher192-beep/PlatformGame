@@ -98,6 +98,15 @@ public:
         int64_t lastBest = 0;                           // the best time last put on the curve by this training
         int64_t lastWindow = 0;                         // the progress file's last window taken
         std::string error;
+        /// 2.106 (docs/TAS.md « Sans Internet »): started (or going on) without the server's lease — offline, not
+        /// logged in, the server unreachable —: its time and attempts kept here (`offlineMs`, the time without a
+        /// lease so far; `offlineSince`), the lease asked again every minute; another administrator holding it
+        /// meanwhile (`alsoBy`): the training goes on here, said on its row.
+        bool offline = false;
+        int64_t offlineMs = 0;
+        std::chrono::steady_clock::time_point offlineSince{}, leaseAsked{};
+        bool leaseAsking = false;
+        std::string alsoBy;
         fs::path progressFile, stopFile;
         /// 2.104 (docs/TAS.md « La carte du TAS », « Conseiller l'IA »): the runs' paths file read
         /// (its sequence: the progress file's runsSequence), the advice sent to it (the file it polls),
@@ -140,6 +149,14 @@ public:
     void train(const TasPair& p);
     /// The memory's file of this computer (tools/tas/Memory.h).
     static fs::path memoryFile();
+    /// 2.106: started without a lease (offline, no account, the server unreachable), the lease lost: the training
+    /// goes on here; the lease asked again (askLease) while offline.
+    void startOffline(Job& j, const std::string& why);
+    void goOffline(Job& j);
+    void askLease(Job& j);
+    /// 2.106: the run so far of a training of `p` (its sections done, before a whole run is verified), a replay of
+    /// its inputs (« Meilleure course » shows it up to where it reaches).
+    static fs::path partialFile(const TasPair& p);
     /// « Tout entraîner »: these pairs at the end of the queue (those already queued or training are skipped).
     int enqueue(const std::vector<TasPair>& pairs);
     void unqueue(const TasPair& p);

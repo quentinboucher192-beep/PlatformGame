@@ -23,6 +23,7 @@
 #include <vector>
 
 #include "engine/core/Json.h"
+#include "engine/core/Math.h"
 #include "engine/core/Paths.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/online/OnlineTypes.h"
@@ -40,7 +41,12 @@ struct TasMemoryUsage {
     int frame = 0, end = 0;  // the spot's start, the end of the maneuver's frames (from the load)
     uint64_t hash = 0;       // tasInputsHash(run, end)
     int lead = 0;            // the entry's lead (frames) when the run used it
-    std::string resolved;    // "" waiting, "applied" (the run updated), "nothing" (the new maneuver gives nothing there)
+    /// "" waiting, "applied" (the run updated), "nothing" (the new maneuver gives nothing there), 2.106: "tried"
+    /// (« essayée 3 fois sans gain »: kMaxTries trainings applied it without a faster verified run; the alarm
+    /// off until « Réessayer » resets `tries`).
+    std::string resolved;
+    static constexpr int kMaxTries = 3;
+    int tries = 0;           // 2.106: the trainings that applied it without a faster verified run
     bool operator==(const TasMemoryUsage&) const = default;
     Json toJson() const;
     static std::optional<TasMemoryUsage> fromJson(const Json& j);
@@ -69,9 +75,12 @@ struct TasMemoryRecord {
     std::vector<TasMemoryUsage> usages;
     int improvedFrom = 0;    // its lead before its last improvement (0: never improved)
     int64_t learnedAt = 0;   // when (seconds since 1970)
+    std::vector<Vec2> path;  // 2.106: the way its maneuver goes (Nova's feet every 4 frames, world px; empty: not known yet)
     bool hasReplay() const { return runHash != 0 && frame >= 0 && joinAt >= 0 && !frames.empty(); }
     /// The runs using an older maneuver of it (their lead below the entry's), not resolved yet.
     std::vector<const TasMemoryUsage*> improvable() const;
+    /// 2.106: those given up (« essayée 3 fois sans gain »), still below the entry's lead.
+    std::vector<const TasMemoryUsage*> givenUp() const;
 };
 
 /// The entries of a memory file (numbered in its order); empty for anything else.

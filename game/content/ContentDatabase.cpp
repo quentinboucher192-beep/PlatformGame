@@ -31,6 +31,7 @@ std::vector<fs::path> jsonFiles(const fs::path& dir) {
 }  // namespace
 
 void ContentDatabase::reload() {
+    if (beforeChange) beforeChange();
     planets_.clear();
     levels_.clear();
     enemies_.clear();
@@ -271,6 +272,7 @@ bool ContentDatabase::applyCampaignRevision(LevelEntry& e, const fs::path& file)
 }
 
 bool ContentDatabase::setCampaignRevision(const std::string& levelId, const fs::path& file) {
+    if (beforeChange) beforeChange();
     auto it = levels_.find(levelId);
     if (it == levels_.end() || it->second.source != ContentSource::Builtin) return false;
     LevelEntry& e = it->second;
@@ -318,6 +320,7 @@ std::optional<LevelData> ContentDatabase::loadLevel(const std::string& id, std::
 }
 
 bool ContentDatabase::saveUserLevel(const LevelData& level) {
+    if (beforeChange) beforeChange();
     fs::path p = Paths::userLevelsDir() / (FileUtil::slugify(level.id) + ".json");
     if (!FileUtil::saveJson(p, level.toJson())) return false;
     auto it = levels_.find(level.id);
@@ -341,6 +344,7 @@ void ContentDatabase::resolveAssetPackage(LevelEntry& e) const {
 }
 
 bool ContentDatabase::deleteUserLevel(const std::string& id) {
+    if (beforeChange) beforeChange();
     auto it = levels_.find(id);
     if (it == levels_.end() || it->second.source != ContentSource::User) return false;
     std::error_code ec;
@@ -354,9 +358,10 @@ std::vector<const EnemyDefinition*> ContentDatabase::enemies() const {
     {
         std::lock_guard<std::mutex> lock(*enemyRevisionsMutex_);
         for (const auto& [id, e] : enemies_)
-            if (e.builtin || !created_.count(id)) v.push_back(&e);  // an entity made online wins over a player's file
+            if ((e.builtin || !created_.count(id)) && (e.builtin || !deleted_.count(id))) v.push_back(&e);  // an entity made online wins over a player's file
         for (const auto& [id, rev] : created_) {
             if (auto n = enemies_.find(id); n != enemies_.end() && n->second.builtin) continue;
+            if (deleted_.count(id)) continue;  // deleted by an administrator: still played, never listed
             auto it = enemyRevisions_.find(id);
             if (it == enemyRevisions_.end()) continue;
             if (auto r = it->second.find(rev); r != it->second.end()) v.push_back(&r->second);
@@ -382,6 +387,7 @@ const EnemyDefinition* ContentDatabase::enemy(const std::string& id) const {
 }
 
 bool ContentDatabase::setCreatedEnemy(const std::string& id, int revision) {
+    if (beforeChange) beforeChange();
     if (id.empty() || isNativeEnemy(id) || revision < 1) return false;
     std::lock_guard<std::mutex> lock(*enemyRevisionsMutex_);
     auto it = enemyRevisions_.find(id);
@@ -408,7 +414,25 @@ std::vector<std::string> ContentDatabase::createdEnemies() const {
     return out;
 }
 
+void ContentDatabase::setDeletedEnemies(std::set<std::string> ids) {
+    if (beforeChange) beforeChange();
+    std::lock_guard<std::mutex> lock(*enemyRevisionsMutex_);
+    for (auto it = ids.begin(); it != ids.end();) it = enemies_.count(*it) && enemies_.at(*it).builtin ? ids.erase(it) : std::next(it);  // never a native
+    deleted_ = std::move(ids);
+}
+
+bool ContentDatabase::isDeletedEnemy(const std::string& id) const {
+    std::lock_guard<std::mutex> lock(*enemyRevisionsMutex_);
+    return deleted_.count(id) > 0;
+}
+
+std::set<std::string> ContentDatabase::deletedEnemies() const {
+    std::lock_guard<std::mutex> lock(*enemyRevisionsMutex_);
+    return deleted_;
+}
+
 void ContentDatabase::forgetCreatedEnemies() {
+    if (beforeChange) beforeChange();
     std::lock_guard<std::mutex> lock(*enemyRevisionsMutex_);
     for (const auto& [id, rev] : created_) enemyRevisions_.erase(id);
     created_.clear();
@@ -428,6 +452,7 @@ std::string ContentDatabase::freeEnemyId(const std::string& base) const {
 }
 
 bool ContentDatabase::setEnemyRevision(int revision, EnemyDefinition def, bool created) {
+    if (beforeChange) beforeChange();
     if (revision < 1 || def.id.empty()) return false;
     if (created ? isNativeEnemy(def.id) : !isNativeEnemy(def.id)) return false;
     // A native's sheets and sounds: those of the game (never a package's); an entity made online's: the
@@ -442,6 +467,7 @@ bool ContentDatabase::setEnemyRevision(int revision, EnemyDefinition def, bool c
 }
 
 void ContentDatabase::removeEnemyRevision(const std::string& id, int revision) {
+    if (beforeChange) beforeChange();
     std::lock_guard<std::mutex> lock(*enemyRevisionsMutex_);
     auto it = enemyRevisions_.find(id);
     if (it == enemyRevisions_.end()) return;
@@ -476,6 +502,7 @@ const EnemyDefinition* ContentDatabase::enemyFor(const std::string& id, const st
 }
 
 bool ContentDatabase::saveUserEnemy(const EnemyDefinition& def) {
+    if (beforeChange) beforeChange();
     if (def.id.empty() || isOnlineEnemy(def.id) || isOnlineEnemy(FileUtil::slugify(def.id))) {
         Log::warn("Refusing to save enemy '{}': native entities are read-only", def.id);
         return false;
@@ -492,6 +519,7 @@ bool ContentDatabase::saveUserEnemy(const EnemyDefinition& def) {
 }
 
 bool ContentDatabase::deleteUserEnemy(const std::string& id) {
+    if (beforeChange) beforeChange();
     auto it = enemies_.find(id);
     if (it == enemies_.end() || it->second.builtin) return false;
     std::error_code ec;
@@ -519,6 +547,7 @@ const PackageInfo* ContentDatabase::package(const std::string& id) const {
 }
 
 bool ContentDatabase::removePackage(const std::string& id) {
+    if (beforeChange) beforeChange();
     const PackageInfo* p = package(id);
     if (!p) return false;
     std::error_code ec;

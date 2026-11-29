@@ -551,7 +551,9 @@ Json TasProgress::toJson() const {
                  Json a = Json::array();
                  for (const TasAdviceState& x : advice)
                      a.push_back({{"id", x.id}, {"status", x.status}, {"kind", x.kind}, {"tried", x.tried}, {"total", x.total}, {"spots", x.spots},
-                                  {"leadFrames", x.leadFrames}, {"foundMs", x.foundMs}, {"gainMs", x.gainMs}, {"verdict", x.verdict}, {"why", x.why}, {"cpuMs", x.cpuMs}});
+                                  {"leadFrames", x.leadFrames}, {"foundMs", x.foundMs}, {"gainMs", x.gainMs}, {"verdict", x.verdict}, {"why", x.why}, {"cpuMs", x.cpuMs},
+                                  {"workers", x.workers}, {"bestRunMs", x.bestRunMs}, {"clearBeforeMs", x.clearBeforeMs}, {"clearMs", x.clearMs},
+                                  {"finishMs", x.finishMs}, {"ways", x.ways}, {"obeying", x.obeying}});
                  return a;
              }()},
             {"runsSequence", runsSequence}};
@@ -733,6 +735,13 @@ std::optional<TasProgress> TasProgress::fromJson(const Json& j, std::string* err
             a.verdict = shortText(jstr(x, "verdict"), 16);
             a.why = shortText(jstr(x, "why"), 16);
             a.cpuMs = std::max<int64_t>(0, jget<int64_t>(x, "cpuMs", 0));
+            a.workers = std::clamp(jget<int>(x, "workers", 0), 0, 256);
+            a.bestRunMs = std::clamp<int64_t>(jget<int64_t>(x, "bestRunMs", 0), 0, 360000000);
+            a.clearBeforeMs = std::clamp<int64_t>(jget<int64_t>(x, "clearBeforeMs", 0), 0, 360000000);
+            a.clearMs = std::clamp<int64_t>(jget<int64_t>(x, "clearMs", 0), 0, 360000000);
+            a.finishMs = std::clamp<int64_t>(jget<int64_t>(x, "finishMs", 0), 0, 360000000);
+            a.ways = std::clamp(jget<int>(x, "ways", 0), 0, 1000000);
+            a.obeying = std::clamp(jget<int>(x, "obeying", 0), 0, a.ways);
             p.advice.push_back(std::move(a));
         }
     p.runsSequence = count("runsSequence");
@@ -850,6 +859,58 @@ std::string tasThoughtText(const TasThought& t) {
     } else if (c == "improve_nothing") {
         std::snprintf(b, sizeof b, "Configuration n°%d : la nouvelle manœuvre ne fait rien gagner à cet endroit de la course, je la laisse telle quelle.",
                       static_cast<int>(num(t, 0)));
+    } else if (c == "improve_given_up") {
+        // 2.106: three trainings applied it there without a faster verified run: given up (the alarm off).
+        std::snprintf(b, sizeof b,
+                      "Configuration n°%d : essayée %d fois sans gain à cet endroit de la course, je ne l'y applique plus (« Réessayer » sur sa ligne la relance).",
+                      static_cast<int>(num(t, 0)), static_cast<int>(num(t, 1)));
+    } else if (c == "target_plan") {
+        // 2.106 (docs/TAS.md « Priorités dans une arène »): the best run's arena, then the beam with the priority.
+        const int id = static_cast<int>(num(t, 0)), section = static_cast<int>(num(t, 1)), rank = static_cast<int>(num(t, 3)), wave = static_cast<int>(num(t, 4));
+        if (rank > 0)
+            std::snprintf(b, sizeof b,
+                          "Conseil %d reçu : la meilleure course tue %s à %.3f s (%d sur %d de sa vague) et vide l'arène à %.3f s ; je cherche la section %d avec cette priorité sur un cœur.",
+                          id, t.s.c_str(), num(t, 2), rank, wave, num(t, 5), section);
+        else
+            std::snprintf(b, sizeof b, "Conseil %d reçu : la meilleure course vide l'arène à %.3f s ; je cherche la section %d avec la priorité sur %s, sur un cœur.", id,
+                          num(t, 5), section, t.s.c_str());
+    } else if (c == "target_tested") {
+        const int id = static_cast<int>(num(t, 0)), obeying = static_cast<int>(num(t, 7));
+        if (num(t, 1) > 0.0)
+            std::snprintf(b, sizeof b, "Conseil %d testé : avec la priorité sur %s, une course %.3f s plus rapide (arène vidée à %.3f s au lieu de %.3f s), je la vérifie.", id,
+                          t.s.c_str(), num(t, 1), num(t, 3), num(t, 4));
+        else if (num(t, 2) > 0.0)
+            std::snprintf(b, sizeof b,
+                          "Conseil %d testé : %d chemins font ce qu'il demande pour %s ; le plus rapide vide l'arène à %.3f s (meilleure course : %.3f s) et finit en %.3f s, pas plus vite que %.3f s : aucun gain.",
+                          id, obeying, t.s.c_str(), num(t, 3), num(t, 4), num(t, 5), num(t, 6));
+        else
+            std::snprintf(b, sizeof b, "Conseil %d testé : aucun chemin par la section ne fait ce qu'il demande pour %s : aucun gain.", id, t.s.c_str());
+    } else if (c == "target_none") {
+        const int id = static_cast<int>(num(t, 0));
+        if (t.s == "no_arena") std::snprintf(b, sizeof b, "Conseil %d reçu : cet ennemi n'est dans aucune arène que la meilleure course combat, rien à chercher.", id);
+        else std::snprintf(b, sizeof b, "Conseil %d reçu : pas de meilleure course à partir de laquelle chercher.", id);
+    } else if (c == "frontier") {
+        // 2.106 (docs/TAS.md « Le front »): every essayeur on the same section, the earliest with potential.
+        const int k = static_cast<int>(num(t, 0)), n = static_cast<int>(num(t, 1)), cores = static_cast<int>(num(t, 2)), pass = static_cast<int>(num(t, 3));
+        char sec[48];
+        if (n <= 1) std::snprintf(sec, sizeof sec, "DÉPART → ARRIVÉE");
+        else if (k <= 1) std::snprintf(sec, sizeof sec, "DÉPART → CP%d", 1);
+        else if (k >= n) std::snprintf(sec, sizeof sec, "CP%d → ARRIVÉE", n - 1);
+        else std::snprintf(sec, sizeof sec, "CP%d → CP%d", k - 1, k);
+        if (num(t, 4) > 0.0)
+            std::snprintf(b, sizeof b, "Front : %s, %d essayeurs (passe %d) ; amélioration adoptée −%.3f s, on poursuit jusqu'à l'arrivée.", sec, cores, pass, num(t, 4));
+        else
+            std::snprintf(b, sizeof b, "Front : %s, %d essayeurs (passe %d), depuis la meilleure course.", sec, cores, pass);
+    } else if (c == "absorbed") {
+        std::snprintf(b, sizeof b,
+                      "Section %d : une arrivée %.3f s plus tôt ne gagne rien à l'arrivée (absorbée plus loin : plateforme, cycle ou attente) ; ce n'est pas une amélioration.",
+                      static_cast<int>(num(t, 0)), num(t, 1));
+    } else if (c == "focus_lead") {
+        // 2.106: an improvement of a section that does not carry to the exit: the essayeurs carry it to the finish.
+        std::snprintf(b, sizeof b, "Section %d améliorée de %.3f s mais la suite ne tient pas : je concentre les essayeurs sur la suite, depuis là jusqu'à l'arrivée.",
+                      static_cast<int>(num(t, 0)), num(t, 1));
+    } else if (c == "focus_asked") {
+        std::snprintf(b, sizeof b, "Demande reçue : les essayeurs se concentrent sur la section %d dès le tour suivant.", static_cast<int>(num(t, 0)));
     } else if (c == "plan_advice") {
         std::snprintf(b, sizeof b, "Un conseil attend : je lui donne un cœur en priorité.");
     } else if (c == "plan_after_gain") {
