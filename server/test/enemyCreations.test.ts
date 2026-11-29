@@ -174,6 +174,32 @@ describe("entities made online (admin)", () => {
         expect(res3.body.error.details.join(" ")).toContain("egg.rageId : entité « nope » inconnue");
     });
 
+    it("publishes an entity with the opt-in mechanics (2.109), every block of them", async () => {
+        const admin = await registerPlayer("NovaRider");
+        await makeAdmin(admin);
+        const extra = {
+            movement: "bounce",
+            bounce: { angle: 50, gain: 6, maxSpeed: 150, bouncyTop: true, boost: 400 },
+            enrage: { hpRatio: 0.4, speedMultiplier: 1.3, tint: "#ff9080", anim: "walk" },
+            fuse: { seconds: 3, trigger: "sight", radius: 56, damage: 2, knockback: 300, effect: "explosion", chain: true },
+            link: { reviveSeconds: 3, beamDamage: 1, beamColor: "#b48cff", range: 360 },
+            frontShield: { angle: 120, turnSpeed: 1.6, sound: "sounds/shield_block.wav" },
+            disguise: { as: "shard", revealRange: 44, anim: "idle" },
+            totem: { id: "glowmite", offset: [-44, 0], stun: 2, beamColor: "#9dff3a" },
+            shadow: { delay: 1.5, destructible: true },
+            packLeader: { packId: "bande", effect: "flee", seconds: 5 },
+            packId: "bande",
+            stealPower: { seconds: 6 },
+            armorPlates: { plates: 2, plateHp: 1, weakBack: true },
+            phase: { phaseSeconds: 1.2, cycleSeconds: 5, telegraph: 0.6 },
+            pullAura: { radius: 140, strength: -60, coreRadius: 14, coreDamage: 1 },
+            damageMultipliers: { projectile: -1 },
+        };
+        const f = await files("mech_mob", { extra });
+        const res = await create(admin, { definition: f.definition, animation: f.animation, sprite: f.sprite });
+        expect(res.status, JSON.stringify(res.body)).toBe(201);
+    });
+
     it("creates one on an animation of the game, without files of its own", async () => {
         const admin = await registerPlayer("NovaRider");
         await makeAdmin(admin);
@@ -216,6 +242,22 @@ describe("entities made online (admin)", () => {
             [{ extra: { egg: { anim: "idle", rage: { anim: "walk" } }, boss: {} } }, "egg : un boss ne laisse pas d'œuf"],
             [{ extra: { egg: { anim: "idle", hatchSeconds: 0, rage: { anim: "walk" } } } }, "egg.hatchSeconds : 0 hors de [1 ; 60]"],
             [{ extra: { egg: { anim: "idle", rage: { anim: "walk", sparkle: true } } } }, "egg.rage.sparkle : champ inconnu"],
+            // 2.109: the other opt-in mechanics: their ranges, their lists, their names, their own rules, their clips.
+            [{ extra: { fuse: { trigger: "touch" } } }, "fuse.trigger : valeur « touch » inconnue"],
+            [{ extra: { fuse: { seconds: 0.1 } } }, "fuse.seconds : 0,1 hors de [0,5 ; 60]"],
+            [{ extra: { bounce: { gain: 5 } } }, "bounce : seulement avec « movement » : « bounce »"],
+            [{ extra: { totem: {} } }, "totem.id : champ obligatoire manquant"],
+            [{ extra: { totem: { id: "bad_mob" } } }, "totem.id : une entité ne peut pas être son propre totem"],
+            [{ extra: { totem: { id: "nope" } } }, "totem.id : entité « nope » inconnue"],
+            [{ extra: { phase: { phaseSeconds: 4, cycleSeconds: 3 } } }, "phase.phaseSeconds : plus court que cycleSeconds attendu"],
+            [{ extra: { pullAura: { strength: 200 } } }, "pullAura.strength : 200 hors de [-140 ; 140]"],
+            [{ extra: { disguise: { as: "relic", anim: "idle" } } }, "disguise.as : valeur « relic » inconnue"],
+            [{ extra: { packLeader: { effect: "flee" } } }, "packLeader.packId : champ obligatoire manquant"],
+            [{ extra: { damageMultipliers: { melee: -5 } } }, "damageMultipliers.melee : -5 hors de [-4 ; 10]"],
+            [{ extra: { fuse: {}, boss: {} } }, "fuse : pas sur un boss"],
+            [{ extra: { egg: { anim: "idle", rage: { anim: "walk" } }, link: {} } }, "egg : un œuf ou des jumeaux liés, pas les deux"],
+            [{ extra: { enrage: { hpRatio: 0.5 } } }, "clip « rage » manquant"],
+            [{ extra: { disguise: {} } }, "clip « reveal » manquant"],
         ];
         for (const [opts, reason] of cases) {
             const f = await files("bad_mob", opts);

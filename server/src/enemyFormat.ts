@@ -213,6 +213,16 @@ export function checkDefinitionText(text: string, enemies: ReadonlySet<string>, 
         if ("boss" in d) bad("egg", "un boss ne laisse pas d'œuf (il a ses phases)");
         if (typeof egg.rageId === "string" && egg.rageId === selfId && selfId)
             bad("egg.rageId", "une entité ne peut pas éclore en elle-même : laissez rageId vide pour sa propre rage");
+        if ("link" in d) bad("egg", "un œuf ou des jumeaux liés, pas les deux (chacun décide de sa première mort)");
+    }
+    // 2.109: the mechanics that take a boss's fight over are not for a boss (it has its phases).
+    if ("boss" in d) for (const k of ["fuse", "link", "disguise", "shadow"]) if (k in d) bad(k, "pas sur un boss (il a ses phases)");
+    if ("bounce" in d && (typeof d.movement === "string" ? d.movement : "patrol") !== "bounce") bad("bounce", "seulement avec « movement » : « bounce »");
+    if (isObject(d.totem) && d.totem.id === selfId && selfId) bad("totem.id", "une entité ne peut pas être son propre totem");
+    if (isObject(d.phase)) {
+        const ps = typeof d.phase.phaseSeconds === "number" ? d.phase.phaseSeconds : 1.5;
+        const cs = typeof d.phase.cycleSeconds === "number" ? d.phase.cycleSeconds : 5;
+        if (ps >= cs) bad("phase.phaseSeconds", "plus court que cycleSeconds attendu");
     }
     if (d.tutorial === true || (typeof d.raid === "string" && d.raid)) bad("", "les créatures du tutoriel et des raids ne s'importent pas");
     out.clipsNeeded = new Set(["idle", "hurt", "death"]);
@@ -221,6 +231,14 @@ export function checkDefinitionText(text: string, enemies: ReadonlySet<string>, 
         if (!isObject(a)) continue;
         out.clipsNeeded.add(typeof a.telegraphAnim === "string" ? a.telegraphAnim : "telegraph");
         out.clipsNeeded.add(typeof a.attackAnim === "string" ? a.attackAnim : "attack");
+    }
+    // 2.109: the clips of its rage at a threshold and of its reveal.
+    for (const [k, def] of [
+        ["enrage", "rage"],
+        ["disguise", "reveal"],
+    ]) {
+        const o = d[k!];
+        if (isObject(o)) out.clipsNeeded.add(typeof o.anim === "string" ? o.anim : def!);
     }
     if (egg) {
         // Its egg's clip, and its rage's when it hatches into itself (another entity plays its own sheet).

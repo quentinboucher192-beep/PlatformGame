@@ -5,6 +5,7 @@
 
 #include "engine/resources/ResourceManager.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/enemies/EnemyMechanics.h"
 #include "game/enemies/HitParts.h"
 #include "engine/core/DetMath.h"
 
@@ -33,13 +34,14 @@ const char* enemyStateName(EnemyState s) {
         case EnemyState::PhaseTransition: return "Phase";
         case EnemyState::Dead: return "Dead";
         case EnemyState::Egg: return "Egg";
+        case EnemyState::Fallen: return "Fallen";
     }
     return "?";
 }
 
 Enemy::Enemy(const EnemyDefinition& def, AnimationSetPtr anim, Vec2 feet, bool faceLeft, std::string objectId,
              float patrolRange, uint32_t uid)
-    : def_(def), objectId_(std::move(objectId)), uid_(uid) {
+    : mech_(std::make_unique<EnemyMech>()), def_(def), objectId_(std::move(objectId)), uid_(uid) {
     anim_.setSet(std::move(anim));
     box = Rect::fromBottomCenter(feet, def_.size);
     prevBox = box;
@@ -54,8 +56,11 @@ Enemy::Enemy(const EnemyDefinition& def, AnimationSetPtr anim, Vec2 feet, bool f
     state_ = def_.movement == MovementType::Patrol || def_.movement == MovementType::Fly || def_.movement == MovementType::Hop
                  ? EnemyState::Patrol
                  : EnemyState::Idle;
+    EnemyMechanics::init(*this);  // 2.109: its opt-in mechanics (nothing for an entity without any)
     playClip("idle", true);
 }
+
+Enemy::~Enemy() = default;
 
 void Enemy::scanAttacks() {
     attackCooldowns_.assign(def_.attacks.size(), 0.0f);
@@ -130,7 +135,7 @@ void Enemy::wake(GameWorld& w) {
 }
 
 void Enemy::alert(GameWorld& w) {
-    if (!alive() || dormant() || engaged_) return;
+    if (!alive() || dormant() || engaged_ || disguised()) return;  // 2.109: a mimic keeps its disguise
     engaged_ = true;
     if (state_ == EnemyState::TeleportIn) return;  // keeps its appearance animation
     state_ = EnemyState::Alert;
@@ -274,7 +279,9 @@ void Enemy::fixedUpdate(GameWorld& w, float dt) {
         stepEgg(w, dt);
         return;
     }
+    if (EnemyMechanics::takeOver(*this, w, dt)) return;  // 2.109: disguised, a shadow, fallen, stunned, fleeing its pack
     sense(w);
+    if (!EnemyMechanics::step(*this, w, dt)) return;  // 2.109: its fuse, its twin, its totem, its phase, its aura
     if (lastStand_) {
         // « Dernière lumière » (2.33): its final attacks, then it dies.
         stateTimer_ -= dt;
@@ -413,7 +420,7 @@ void Enemy::fixedUpdate(GameWorld& w, float dt) {
     // 2.56: the Phénix never stays against a wall nor under the roof of its arena (not during a
     // dive, which goes to its end, nor in its ashes).
     if (hasPhoenix_ && def_.flying && def_.isBoss && engaged_ && !inAshes() && stage_ != Stage::Dash) phoenixKeepOff(w);
-    applyPhysics(w, dt);
+    if (!EnemyMechanics::move(*this, w, dt)) applyPhysics(w, dt);  // 2.109: « Rebond » moves it as a ball
     contactDamage(w);
 }
 
@@ -793,7 +800,8 @@ void Enemy::applyPhysics(GameWorld& w, float dt) {
 
 void Enemy::contactDamage(GameWorld& w) {
     if (def_.contactDamage <= 0.0f || contactTimer_ > 0.0f || state_ == EnemyState::TeleportOut ||
-        state_ == EnemyState::TeleportIn || inAshes())  // 2.56: its ashes do not burn on contact
+        state_ == EnemyState::TeleportIn || inAshes() ||  // 2.56: its ashes do not burn on contact
+        EnemyMechanics::harmless(*this))                   // 2.109: out of phase, disguised, fallen
         return;
     // 2.62: every player it touches (alone: the only one).
     bool hit = false;
@@ -805,6 +813,7 @@ void Enemy::contactDamage(GameWorld& w) {
         if (!p.alive()) return;
         const bool touches = !parts ? box.expanded(-1).intersects(p.box) : whole ? touchesWithParts(*this, p.box) : hurtsWithParts(*this, p.box);
         if (!touches) return;
+        if (EnemyMechanics::stomped(*this, w, p)) return;  // 2.109: « Rebond »: she bounced off its head
         DamageInfo d;
         d.amount = def_.contactDamage;
         d.type = DamageType::Contact;
@@ -820,6 +829,7 @@ void Enemy::contactDamage(GameWorld& w) {
 bool Enemy::takeDamage(GameWorld& w, const DamageInfo& dmg) {
     if (!alive() || dormant() || invuln_ > 0.0f) return false;
     if (state_ == EnemyState::Egg) return hitEgg(w, dmg);  // 2.107: its egg (EnemyEgg.cpp)
+    if (auto r = EnemyMechanics::intercept(*this, w, dmg)) return *r;  // 2.109: shield, totem, phase, disguise
     if (outOfSight()) return false;  // 2.52: the golem above its arena, out of reach
     if (inAshes()) {
         // 2.56: the Phénix in its ashes cannot be hurt (sparks fly off them).
@@ -869,6 +879,7 @@ bool Enemy::takeDamage(GameWorld& w, const DamageInfo& dmg) {
         defendCooldown_ = def_.defendCooldown;
     }
     float mult = def_.multiplier(dmg.type);
+    if (mult < 0.0f) return EnemyMechanics::absorb(*this, w, dmg, mult);  // 2.109: « Absorbeur d'élément »: it heals
     if (mult <= 0.0f) {
         w.particles().emit("block_sparks", box.center(), 0.6f);
         w.playSound("sounds/shield_block.wav", box.center(), 0.5f, 1.3f);
@@ -890,6 +901,7 @@ bool Enemy::takeDamage(GameWorld& w, const DamageInfo& dmg) {
     if (hasTitan_ && coreExposed()) mult *= 1.8f;
     mult *= raidMult_;  // 2.68: a raid's gigaboss, its weak point bare (1 elsewhere)
     float amount = dmg.amount * mult;
+    amount = EnemyMechanics::armour(*this, w, dmg, amount);  // 2.109: its plates first (« Armure cassable »)
     hp_ -= amount;
     w.noteEnemyDamaged(*this, dmg, amount);  // 2.54: statistics only (which attack of Nova reached it); 2.68: and how much
     hurtFlash_ = 0.14f;
@@ -905,9 +917,11 @@ bool Enemy::takeDamage(GameWorld& w, const DamageInfo& dmg) {
     if (hp_ <= 0.0f) {
         if (def_.isBoss && !def_.finalAttacks.empty() && mirrorOf_ == 0) beginLastStand(w);
         else if (laysEgg()) layEgg(w);  // 2.107: its first death leaves its egg (not its real end)
+        else if (EnemyMechanics::falls(*this, w)) {}  // 2.109: a twin falls, its partner may raise it
         else kill(w);
         return true;
     }
+    EnemyMechanics::afterHit(*this, w, dmg);  // 2.109: a fuse lit by a blow, the rage at its threshold
     w.playSound(def_.hurtSound, box.center(), 0.8f, w.fxRng().range(0.95f, 1.1f));
     bool staggers = def_.knockbackResist < 0.75f && !def_.isBoss;
     if (staggers && state_ != EnemyState::PhaseTransition) {
@@ -930,6 +944,7 @@ void Enemy::wound(GameWorld& w, float amount) {
     if (hp_ <= 0.0f) {
         if (def_.isBoss && !def_.finalAttacks.empty() && mirrorOf_ == 0) beginLastStand(w);
         else if (laysEgg()) layEgg(w);  // 2.107
+        else if (EnemyMechanics::falls(*this, w)) {}  // 2.109
         else kill(w);
     }
 }
@@ -957,6 +972,7 @@ void Enemy::kill(GameWorld& w) {
         w.playSound("sounds/shell_shatter.wav", box.center(), 0.9f);
         w.particles().emit("rock_shatter", box.center(), 0.8f);
         w.shake(0.2f);
+        EnemyMechanics::onKilled(*this, w);  // 2.109
         w.onEnemyKilled(*this);
         return;
     }
@@ -964,6 +980,7 @@ void Enemy::kill(GameWorld& w) {
     w.playSound(def_.deathSound, box.center(), 1.0f);
     w.particles().emit(def_.isBoss ? "boss_death" : "enemy_death", box.center(), def_.isBoss ? 2.5f : 1.0f);
     w.shake(def_.isBoss ? 1.0f : 0.2f);
+    EnemyMechanics::onKilled(*this, w);  // 2.109: its blast, its pack, a stolen power given back, its twin
     w.onEnemyKilled(*this);
 }
 

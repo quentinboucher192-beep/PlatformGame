@@ -13,7 +13,9 @@ constexpr Named kFamilies[] = {{"ground", "Créature terrestre"}, {"robot", "Rob
                                {"turret", "Tourelle"},           {"fast", "Ennemi rapide"},   {"heavy", "Ennemi lourd"},
                                {"caster", "Utilisateur de pouvoirs"}, {"miniboss", "Mini-boss"}};
 constexpr Named kMovements[] = {{"idle", "Immobile (garde)"}, {"patrol", "Patrouille"},  {"guard", "Surveillance"},
-                                {"fly", "Vol"},               {"hop", "Sauts"},          {"stationary", "Fixe (tourelle)"}};
+                                {"fly", "Vol"},               {"hop", "Sauts"},          {"stationary", "Fixe (tourelle)"},
+                                {"bounce", "Rebond"}};  // 2.109
+static_assert(sizeof(kMovements) / sizeof(kMovements[0]) == static_cast<size_t>(MovementType::Count), "one label per movement");
 constexpr Named kReactions[] = {{"none", "Aucune"},
                                 {"chase", "Poursuite"},
                                 {"keepDistance", "Garde ses distances (tir)"},
@@ -452,6 +454,7 @@ Json EnemyDefinition::toJson() const {
     if (!deathSpawnId.empty() && deathSpawnCount > 0) j["deathSpawn"] = {{"id", deathSpawnId}, {"count", deathSpawnCount}};
     // 2.107: written only when it has one (the definitions of before keep their fingerprints).
     if (egg) j["egg"] = egg->toJson();
+    writeMechanics(j);  // 2.109: the other opt-in mechanics, each only when present
     j["light"] = {{"color", lightColor.toHex()}, {"radius", lightRadius}};
     if (tint != Color::white()) j["tint"] = tint.toHex();
     if (!variantOf.empty()) j["variantOf"] = variantOf;
@@ -520,12 +523,13 @@ EnemyDefinition EnemyDefinition::fromJson(const Json& j) {
     }
     if (j.contains("damageMultipliers") && j["damageMultipliers"].is_object())
         for (auto& [k, v] : j["damageMultipliers"].items())
-            if (v.is_number()) d.damageMultipliers[static_cast<size_t>(damageTypeFromId(k))] = std::clamp(v.get<float>(), 0.0f, 10.0f);
+            if (v.is_number()) d.damageMultipliers[static_cast<size_t>(damageTypeFromId(k))] = std::clamp(v.get<float>(), -4.0f, 10.0f);  // 2.109: < 0 heals
     if (j.contains("deathSpawn") && j["deathSpawn"].is_object()) {
         d.deathSpawnId = jstr(j["deathSpawn"], "id");
         d.deathSpawnCount = std::clamp(jget<int>(j["deathSpawn"], "count", 2), 0, 6);
     }
     if (j.contains("egg") && j["egg"].is_object()) d.egg = EnemyEgg::fromJson(j["egg"]);
+    d.readMechanics(j);  // 2.109
     if (j.contains("rewards")) {
         d.scoreValue = jget<int>(j["rewards"], "score", 100);
         if (j["rewards"].contains("drops") && j["rewards"]["drops"].is_array())

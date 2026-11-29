@@ -2,8 +2,10 @@
 
 #include <algorithm>
 #include <cstring>
+#include <vector>
 
 #include "game/enemies/Enemy.h"
+#include "game/enemies/EnemyMechanics.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/entities/Entities.h"
 
@@ -116,6 +118,12 @@ uint64_t simulationStateHash(const GameWorld& w) {
         f.f32(w.decoyPos().x);
         f.f32(w.decoyPos().y);
     }
+    // 2.109 (« Voleur de pouvoir »): only hashed while a power is taken.
+    if (p.stolenLeft() > 0.0f) {
+        f.f32(p.stolenLeft());
+        f.bytes(p.stolenPower().data(), p.stolenPower().size());
+    }
+    std::vector<float> mech;
     f.i32(static_cast<int32_t>(w.enemies().size()));
     for (const auto& e : w.enemies()) {
         f.rect(e->box);
@@ -130,6 +138,13 @@ uint64_t simulationStateHash(const GameWorld& w) {
         if (e->eggStage() != 0) {
             f.i32(e->eggStage());
             f.f32(e->eggLeft());
+        }
+        // 2.109: what its opt-in mechanics hold (nothing for an entity without any: the digests of before unchanged).
+        mech.clear();
+        EnemyMechanics::digest(*e, mech);
+        if (!mech.empty()) {
+            f.i32(static_cast<int32_t>(mech.size()));
+            for (float x : mech) f.f32(x);
         }
     }
     f.i32(static_cast<int32_t>(w.projectiles().size()));

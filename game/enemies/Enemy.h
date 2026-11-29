@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
@@ -15,6 +16,8 @@ namespace cosmic {
 
 class GameWorld;
 struct RenderContext;
+struct EnemyMech;        // 2.109: the runtime state of its opt-in mechanics (game/enemies/EnemyMechanics.h)
+struct EnemyMechanics;   // 2.109: their rules (EnemyMechanics*.cpp)
 
 enum class EnemyState {
     Dormant,
@@ -33,6 +36,7 @@ enum class EnemyState {
     PhaseTransition,
     Dead,
     Egg,  // 2.107, « L'œuf » (EnemyEgg): the egg it left at its first death (last: the states of before keep their values)
+    Fallen,  // 2.109, « Jumeaux liés » (EnemyLink): fallen, its partner raises it unless it falls too in time
 };
 const char* enemyStateName(EnemyState s);
 
@@ -43,6 +47,7 @@ class Enemy {
 public:
     Enemy(const EnemyDefinition& def, AnimationSetPtr anim, Vec2 feet, bool faceLeft, std::string objectId,
           float patrolRange, uint32_t uid);
+    ~Enemy();
 
     void fixedUpdate(GameWorld& w, float dt);
     void update(GameWorld& w, float dt);
@@ -253,8 +258,19 @@ public:
     bool countsForStats = true;
     /// Dies with its summoner (2.17): no reward, no split.
     bool vanishing = false;
+    /// 2.109: its end gives no score and no drop, yet counts as beaten (a fuse that blew itself up).
+    bool noRewards = false;
+    /// 2.109: the state of its opt-in mechanics (EnemyMechanics.h: fuse, link, shield, armour…); never null.
+    EnemyMech& mech() { return *mech_; }
+    const EnemyMech& mech() const { return *mech_; }
+    /// 2.109: blows and shots pass through it now (« Phase » out of phase, a fallen twin); it still lives.
+    bool intangible() const;
+    /// 2.109: it still looks like a pickup (« Mimique »).
+    bool disguised() const;
 
 private:
+    friend struct EnemyMechanics;
+    std::unique_ptr<EnemyMech> mech_;
     // AI
     void sense(GameWorld& w);
     void stepIdle(GameWorld& w, float dt);
