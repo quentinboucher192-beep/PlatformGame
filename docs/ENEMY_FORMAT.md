@@ -372,7 +372,7 @@ Exemple, une grenade lancée en cloche qui explose 2,5 s après son lancer :
   "type": "arc",
   "damage": 2,
   "range": 260,
-  "projectile": "bomb",
+  "projectile": "grenade",
   "projectileSpeed": 240,
   "gravity": 520,
   "explosionRadius": 40,
@@ -383,51 +383,51 @@ Exemple, une grenade lancée en cloche qui explose 2,5 s après son lancer :
 La même, qui sautille trois fois de plus en plus bas avant de se poser, et un orbe à parer :
 
 ```json
-{"id": "grenade_rebond", "type": "arc", "projectile": "bomb", "projectileSpeed": 240, "gravity": 520,
+{"id": "grenade_rebond", "type": "arc", "projectile": "grenade", "projectileSpeed": 240, "gravity": 520,
  "explosionRadius": 40, "fuse": 2.5, "bounces": 3, "bounceSpeed": 0.8, "bounceDamping": 0.45}
 ```
 
 ```json
-{"id": "orbe", "type": "projectile", "projectile": "boss_orb", "projectileSpeed": 190, "bounces": 4,
+{"id": "orbe", "type": "projectile", "projectile": "wave_orb", "projectileSpeed": 190, "bounces": 4,
  "bounceOnPlayerAttack": true}
 ```
 
 Un obus qui éclate en six fragments à l'impact :
 
 ```json
-{"id": "obus", "type": "projectile", "projectile": "boss_orb", "projectileSpeed": 220, "split": 6,
+{"id": "obus", "type": "projectile", "projectile": "wave_orb", "projectileSpeed": 220, "split": 6,
  "splitSpeed": 150, "splitProjectile": "shard_small", "splitDamage": 1}
 ```
 
 Une lame qui va à 230 px et revient :
 
 ```json
-{"id": "lame", "type": "projectile", "range": 230, "projectile": "energy_disc", "projectileSpeed": 230,
+{"id": "lame", "type": "projectile", "range": 230, "projectile": "blade_boomerang", "projectileSpeed": 230,
  "boomerang": true}
 ```
 
 Une mine lancée en cloche, armée 0,8 s après s'être posée :
 
 ```json
-{"id": "mine", "type": "arc", "projectile": "bomb", "projectileSpeed": 150, "gravity": 420, "explosionRadius": 42,
+{"id": "mine", "type": "arc", "projectile": "mine", "projectileSpeed": 150, "gravity": 420, "explosionRadius": 42,
  "mine": true, "armSeconds": 0.8, "triggerRadius": 34}
 ```
 
 Trois orbes qui ondulent de 14 px, un peu plus d'une fois par seconde :
 
 ```json
-{"id": "ondes", "type": "spread", "count": 3, "spread": 16, "projectile": "wisp_orb", "projectileSpeed": 80,
+{"id": "ondes", "type": "spread", "count": 3, "spread": 16, "projectile": "wave_orb", "projectileSpeed": 80,
  "wave": 14, "waveFrequency": 1.2}
 ```
 
 Une comète partie lentement qui accélère jusqu'à 300 px/s, et un obus qui freine, s'arrête puis éclate :
 
 ```json
-{"id": "comete", "type": "projectile", "projectile": "fireball", "projectileSpeed": 60, "accel": 420, "maxSpeed": 300}
+{"id": "comete", "type": "projectile", "projectile": "comet", "projectileSpeed": 60, "accel": 420, "maxSpeed": 300}
 ```
 
 ```json
-{"id": "obus", "type": "projectile", "projectile": "boss_orb", "projectileSpeed": 240, "accel": -260, "split": 6}
+{"id": "obus", "type": "projectile", "projectile": "wave_orb", "projectileSpeed": 240, "accel": -260, "split": 6}
 ```
 
 Une boule de feu qui laisse une traînée de feu de 2,4 s :
@@ -447,21 +447,21 @@ Un trait qui traverse les murs et deux joueurs :
 Une couronne de trois lames qui tournent 1,4 s autour du tireur avant de fondre sur Nova :
 
 ```json
-{"id": "couronne", "type": "projectile", "count": 3, "projectile": "energy_disc", "projectileSpeed": 210,
+{"id": "couronne", "type": "projectile", "count": 3, "projectile": "blade_boomerang", "projectileSpeed": 210,
  "orbitFirst": 1.4, "orbitRadius": 24}
 ```
 
 Des bulles lentes qui ondulent, à crever en deux coups :
 
 ```json
-{"id": "bulles", "type": "spread", "count": 3, "spread": 16, "projectile": "spore", "projectileSpeed": 70,
+{"id": "bulles", "type": "spread", "count": 3, "spread": 16, "projectile": "bubble", "projectileSpeed": 70,
  "wave": 14, "waveFrequency": 1.2, "shotHp": 2}
 ```
 
 Une grenade collante : elle colle au premier mur et y explose 2,2 s après son lancer :
 
 ```json
-{"id": "grenade_collante", "type": "projectile", "projectile": "acid_glob", "projectileSpeed": 200, "gravity": 120,
+{"id": "grenade_collante", "type": "projectile", "projectile": "sticky_glob", "projectileSpeed": 200, "gravity": 120,
  "explosionRadius": 34, "sticky": 2, "fuse": 2.2}
 ```
 
@@ -717,7 +717,12 @@ Le jeu et le serveur n'acceptent que ces valeurs (les libellés sont ceux de l'�
 Les clips de `animations/projectiles.json`, ceux que le jeu dessine lui-même (`feather`, `soul`, `bone`,
 `shockwave`) et les noms que donnent les entités natives (`root_spike` : la pointe d'une racine traqueuse) :
 
-`acid_glob`, `aurora_shard`, `bomb`, `bone`, `boss_orb`, `boss_thorn`, `charge_shot`, `drone_bolt`, `ember`, `energy_disc`, `feather`, `fireball`, `frost_orb`, `grapple_hook`, `ice_shard`, `magma_glob`, `meteor`, `player_wave`, `pollen`, `rock`, `root_spike`, `shockwave`, `solar_bolt`, `solar_flame`, `soul`, `spore`, `spore_big`, `star_shard`, `void_star`, `web`, `wisp_orb`
+`acid_glob`, `aurora_shard`, `blade_boomerang`, `bomb`, `bone`, `boss_orb`, `boss_thorn`, `bubble`, `charge_shot`, `comet`, `drone_bolt`, `ember`, `energy_disc`, `feather`, `fireball`, `frost_orb`, `grapple_hook`, `grenade`, `ice_shard`, `magma_glob`, `meteor`, `mine`, `player_wave`, `pollen`, `rock`, `root_spike`, `shard_small`, `shockwave`, `solar_bolt`, `solar_flame`, `soul`, `spore`, `spore_big`, `star_shard`, `sticky_glob`, `void_star`, `wave_orb`, `web`, `wisp_orb`
+
+Ceux des projectiles à comportement (§ 3.2, `tools/assetgen/characters/shot_projectiles.py`) : `grenade` (une
+grenade et sa lumière qui clignote), `mine` (une mine posée sur sa base), `shard_small` (un éclat : les fragments de
+`split`), `blade_boomerang` (une lame à deux branches), `sticky_glob` (une boule de glu), `wave_orb` (un orbe
+ondulant), `comet` (une comète et sa traîne bleue), `bubble` (une bulle à crever).
 
 ### 6.2 Textures de rayon (`attacks[].beamTexture`, `animations/beams.json`)
 

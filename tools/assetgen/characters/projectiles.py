@@ -1,7 +1,9 @@
 """Projectile sheet (docs/ASSET_SPEC.md section 5): 16x16 frames, pivot
 [8, 8], one looping 4-frame clip per row, all travelling to the right.
 Rows 0-5 = v1 clips below, rows 6-18 = v2 clips from player_projectiles.py, rows 19-23 = the
-sanctuary guardians' projectiles (boss_c_projectiles.py)."""
+sanctuary guardians' projectiles (boss_c_projectiles.py), rows 24-25 = Singularis's (boss_d_projectiles.py),
+rows 26-33 = the projectiles à comportement (shot_projectiles.py: grenade, mine, shard_small, blade_boomerang,
+sticky_glob, wave_orb, comet, bubble)."""
 import math
 
 import numpy as np
@@ -10,6 +12,7 @@ import effects as FX
 import boss_c_projectiles
 import boss_d_projectiles
 import player_projectiles
+import shot_projectiles
 from common.palette import AMBER, CYAN, DANGER, MOSS, VIOLET, hex_rgba
 from raster import Canvas, Mat, put
 from sheet import Sheet
@@ -167,4 +170,5 @@ def build():
     player_projectiles.add_rows(s)  # v2 rows 6-18
     boss_c_projectiles.add_rows(s)  # 2.19 rows 19-23 (sanctuary guardians)
     boss_d_projectiles.add_rows(s)  # 2.33 rows 24-25 (Singularis)
+    shot_projectiles.add_rows(s)  # rows 26-33: projectiles à comportement (grenade, mine, shard_small…)
     s.save("animations/projectiles.json")

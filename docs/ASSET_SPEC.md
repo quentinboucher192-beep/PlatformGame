@@ -421,6 +421,11 @@ The mirror doubles of Aurorax are this sheet drawn translucent (only the real on
 
 ### 15.2 Projectiles and effects
 
+* `animations/projectiles.json` rows 26-33 (`characters/shot_projectiles.py`, the projectiles à comportement of
+  docs/ENEMY_FORMAT.md § 3.2; 16x16, pivot [8,8], 4-frame loops, travelling right; `--check` compares them with
+  the sheet): `grenade` (its light lit on frames 0-1), `mine` (lying on its base, its bottom 5 px under the
+  middle), `shard_small`, `blade_boomerang` (spun by the game too), `sticky_glob`, `wave_orb`, `comet`, `bubble`
+  (see-through).
 * `animations/projectiles.json` rows 19-23 (16x16, pivot [8,8], 4-frame loops, travelling right):
   `pollen`, `aurora_shard`, `solar_flame`, `solar_bolt`, `void_star`.
 * `animations/beams.json` row 5: `prism` (same 64x16 strip layout as the other beams).
