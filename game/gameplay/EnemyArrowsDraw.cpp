@@ -26,7 +26,8 @@ Targets targets(GameWorld& w, const WorldView& view, const Rect& screen, Tracker
     std::vector<Tracker::Enemy> seen;
     seen.reserve(w.enemies().size());
     for (const auto& e : w.enemies())
-        seen.push_back({e->uid(), view.toScreen(e->box), e->alive() && !e->dormant() && !e->def().isBoss && !inAmbush.count(e->uid())});
+        // 2.109: a mimic still disguised is a pickup to the eye: no arrow gives it away
+        seen.push_back({e->uid(), view.toScreen(e->box), e->alive() && !e->dormant() && !e->disguised() && !e->def().isBoss && !inAmbush.count(e->uid())});
     t.usual = tracker.update(screen, seen);
     return t;
 }

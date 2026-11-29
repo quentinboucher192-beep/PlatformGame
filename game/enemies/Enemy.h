@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
@@ -15,6 +16,8 @@ namespace cosmic {
 
 class GameWorld;
 struct RenderContext;
+struct EnemyMech;        // 2.109: the runtime state of its opt-in mechanics (game/enemies/EnemyMechanics.h)
+struct EnemyMechanics;   // 2.109: their rules (EnemyMechanics*.cpp)
 
 enum class EnemyState {
     Dormant,
@@ -32,6 +35,8 @@ enum class EnemyState {
     TeleportIn,
     PhaseTransition,
     Dead,
+    Egg,  // 2.107, « L'œuf » (EnemyEgg): the egg it left at its first death (last: the states of before keep their values)
+    Fallen,  // 2.109, « Jumeaux liés » (EnemyLink): fallen, its partner raises it unless it falls too in time
 };
 const char* enemyStateName(EnemyState s);
 
@@ -42,6 +47,7 @@ class Enemy {
 public:
     Enemy(const EnemyDefinition& def, AnimationSetPtr anim, Vec2 feet, bool faceLeft, std::string objectId,
           float patrolRange, uint32_t uid);
+    ~Enemy();
 
     void fixedUpdate(GameWorld& w, float dt);
     void update(GameWorld& w, float dt);
@@ -203,6 +209,17 @@ public:
     /// Its edges on each side of the line (`partsAcross`: {≤ 0, ≥ 0}, along (-dir.y, dir.x)), never inside its box's.
     Vec2 diveLane(Vec2 dir) const;
 
+    /// 2.107, « L'œuf » (EnemyEgg): at its first death it left an egg (it lies there, can be attacked, hatches after
+    /// a while), or it hatched from it (its rage form: it never lays again). 0: neither (every enemy without an egg).
+    bool inEgg() const { return state_ == EnemyState::Egg; }
+    bool hatched() const { return eggStage_ == 2; }
+    int eggStage() const { return eggStage_; }
+    /// The seconds before its egg hatches, and how far it is (0 laid .. 1 hatching).
+    float eggLeft() const { return inEgg() ? eggTimer_ : 0.0f; }
+    float eggProgress() const { return inEgg() && eggTotal_ > 0.0f ? 1.0f - eggTimer_ / eggTotal_ : 0.0f; }
+    /// It flies now: its definition says so, but its egg falls and lies on the floor (deadly liquids reach it).
+    bool flies() const { return def_.flying && state_ != EnemyState::Egg; }
+
     bool alive() const { return state_ != EnemyState::Dead; }
     bool dormant() const { return state_ == EnemyState::Dormant; }
     bool removable() const { return state_ == EnemyState::Dead && deathTimer_ <= 0.0f; }
@@ -241,8 +258,19 @@ public:
     bool countsForStats = true;
     /// Dies with its summoner (2.17): no reward, no split.
     bool vanishing = false;
+    /// 2.109: its end gives no score and no drop, yet counts as beaten (a fuse that blew itself up).
+    bool noRewards = false;
+    /// 2.109: the state of its opt-in mechanics (EnemyMechanics.h: fuse, link, shield, armour…); never null.
+    EnemyMech& mech() { return *mech_; }
+    const EnemyMech& mech() const { return *mech_; }
+    /// 2.109: blows and shots pass through it now (« Phase » out of phase, a fallen twin); it still lives.
+    bool intangible() const;
+    /// 2.109: it still looks like a pickup (« Mimique »).
+    bool disguised() const;
 
 private:
+    friend struct EnemyMechanics;
+    std::unique_ptr<EnemyMech> mech_;
     // AI
     void sense(GameWorld& w);
     void stepIdle(GameWorld& w, float dt);
@@ -274,6 +302,25 @@ private:
     std::vector<const AttackDef*> availableAttacks() const;
     void playClip(const std::string& clip, bool restart = false);
     void onAnimEvent(GameWorld& w, const std::string& e);
+    /// What its attacks make of it (the bosses' brains, its doubles) and their first cooldowns: at its birth, and
+    /// when it hatches into another entity (2.107).
+    void scanAttacks();
+
+    // 2.107, « L'œuf » (EnemyEgg), in EnemyEgg.cpp.
+    bool laysEgg() const;                    // its health just ran out: does it leave its egg (once)?
+    void layEgg(GameWorld& w);               // its first death: the egg where it fell
+    void stepEgg(GameWorld& w, float dt);    // the egg falls to the floor and counts down
+    bool hitEgg(GameWorld& w, const DamageInfo& dmg);
+    void hatch(GameWorld& w);                // its rage form comes out (once)
+    void adopt(GameWorld& w, const EnemyDefinition& d);  // it hatches into another entity (EnemyEgg::rageId)
+    void renderEgg(RenderContext& ctx, const Texture& tex, Rect src, Vec2 feet, bool flip) const;
+    void renderEggTimer(RenderContext& ctx) const;  // its countdown, over it (with the telegraphs)
+    uint8_t eggStage_ = 0;     // 0 none, 1 its egg lies there, 2 hatched (its rage)
+    float eggTimer_ = 0.0f;    // seconds before it hatches
+    float eggTotal_ = 0.0f;
+    bool eggBroken_ = false;   // its end came as an egg (display: its shell, not its death clip)
+    std::string eggAnim_;      // the egg's clip (its frames: its cracks)
+    std::string rageAnim_;     // hatched: the clip it plays at rest and moving
 
     EnemyDefinition def_;
     Animator anim_;

@@ -11,6 +11,7 @@
 #include "engine/resources/ResourceManager.h"
 #include "game/content/ContentDatabase.h"
 #include "game/enemies/Enemy.h"
+#include "game/enemies/EnemyMechanics.h"
 #include "game/enemies/HitParts.h"
 #include "game/gameplay/EntityFactory.h"
 #include "game/gameplay/InputFrame.h"
@@ -583,7 +584,7 @@ void GameWorld::updateProjectiles(float frameDt) {
             if (p.type == DamageType::Wave) powerHit("wave", pr);
             if (p.type == DamageType::ChargeShot) powerHit("charge_shot", pr);
             for (auto& e : enemies_) {
-                if (!e->alive() || e->dormant()) continue;
+                if (!e->alive() || e->dormant() || e->intangible()) continue;  // 2.109: a shot passes through
                 if (std::find(p.hitTargets.begin(), p.hitTargets.end(), e.get()) != p.hitTargets.end()) continue;
                 float mult = 1.0f;  // 2.76.0: the part it touches (a boss that fights by parts), else its box as before
                 if (!reaches(*e, *this, p.pos, p.radius, &mult)) continue;
@@ -842,7 +843,7 @@ void GameWorld::spawnDrop(const std::string& type, Vec2 pos) {
 int GameWorld::damageEnemies(const Rect& area, const DamageInfo& dmg, const void* /*source*/) {
     int hits = 0;
     for (auto& e : enemies_) {
-        if (!e->alive() || e->dormant()) continue;
+        if (!e->alive() || e->dormant() || e->intangible()) continue;  // 2.109: a blow too
         float mult = 1.0f;  // 2.76.0: the part it touches (a boss that fights by parts), else its box as before
         if (!reaches(*e, *this, area, &mult)) continue;
         if (mult == 1.0f) {
@@ -867,6 +868,8 @@ bool GameWorld::damagePlayer(const DamageInfo& dmg) {
     ++inDamage_;
     const bool hurt = player().hurt(*this, dmg);
     --inDamage_;
+    // 2.109, « Voleur de pouvoir »: a blow of a thief (its body, its strike, its shot) takes one of her powers.
+    if (hurt && hurtEnemy_ && hurtEnemy_->def().stealPower) EnemyMechanics::stealFrom(*this, *hurtEnemy_, player());
     if (hurt && listener) listener->playerHurt(*this, dmg, hurtSource(&dmg));
     return hurt;
 }
@@ -927,9 +930,9 @@ void GameWorld::onEnemyKilled(Enemy& e) {
     if (e.countsForStats && !e.vanishing) {
         stats_.kills++;
         stats_.familyKills[familyId(e.def().family)]++;  // achievements only (2.24)
-        stats_.scoreBonus += e.def().scoreValue;
+        if (!e.noRewards) stats_.scoreBonus += e.def().scoreValue;  // 2.109: a fuse that blew itself up gives none
     }
-    if (!e.vanishing)
+    if (!e.vanishing && !e.noRewards)
         for (const auto& d : e.def().drops)
             if (rng_.chance(d.chance)) spawnDrop(d.type, e.center());
     // Minions vanish with their summoner (2.17: those just summoned too, and without

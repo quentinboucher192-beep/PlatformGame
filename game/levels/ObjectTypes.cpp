@@ -577,7 +577,10 @@ std::vector<ObjectTypeInfo> build() {
                    pBool("faceLeft", "Regarde à gauche", false),
                    pFloat("patrol", "Distance de patrouille", 96, 0, 2000, 8),
                    pBool("dormant", "En attente (apparaît par événement)", false),
-                   pBool("boss", "Boss du niveau", false)};
+                   pBool("boss", "Boss du niveau", false),
+                   // 2.109: « Jumeaux liés » (the same group links two entities) and « Totem » (the enemy that shields it)
+                   pStr("linkGroup", "Groupe de jumeaux liés", "", PropType::String, "Deux entités « jumeaux liés » du même groupe sont liées"),
+                   pStr("totem", "Son totem (id)", "", PropType::ObjectRef, "L'ennemi placé qui le protège tant qu'il tient")};
         add(t);
     }
 

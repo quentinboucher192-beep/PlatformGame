@@ -5,6 +5,7 @@
 
 #include "engine/resources/ResourceManager.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/enemies/EnemyMechanics.h"
 #include "game/enemies/HitParts.h"
 #include "engine/core/DetMath.h"
 
@@ -32,13 +33,15 @@ const char* enemyStateName(EnemyState s) {
         case EnemyState::TeleportIn: return "TeleportIn";
         case EnemyState::PhaseTransition: return "Phase";
         case EnemyState::Dead: return "Dead";
+        case EnemyState::Egg: return "Egg";
+        case EnemyState::Fallen: return "Fallen";
     }
     return "?";
 }
 
 Enemy::Enemy(const EnemyDefinition& def, AnimationSetPtr anim, Vec2 feet, bool faceLeft, std::string objectId,
              float patrolRange, uint32_t uid)
-    : def_(def), objectId_(std::move(objectId)), uid_(uid) {
+    : mech_(std::make_unique<EnemyMech>()), def_(def), objectId_(std::move(objectId)), uid_(uid) {
     anim_.setSet(std::move(anim));
     box = Rect::fromBottomCenter(feet, def_.size);
     prevBox = box;
@@ -46,9 +49,23 @@ Enemy::Enemy(const EnemyDefinition& def, AnimationSetPtr anim, Vec2 feet, bool f
     facing = faceLeft ? -1.0f : 1.0f;
     patrolRange_ = patrolRange;
     hp_ = maxHp_ = def_.hp;
+    scanAttacks();
+    hoverPhase_ = static_cast<float>(uid % 17) * 0.37f;
+    standSize_ = def_.size;
+    teleportTimer_ = def_.teleportCooldown;
+    state_ = def_.movement == MovementType::Patrol || def_.movement == MovementType::Fly || def_.movement == MovementType::Hop
+                 ? EnemyState::Patrol
+                 : EnemyState::Idle;
+    EnemyMechanics::init(*this);  // 2.109: its opt-in mechanics (nothing for an entity without any)
+    playClip("idle", true);
+}
+
+Enemy::~Enemy() = default;
+
+void Enemy::scanAttacks() {
     attackCooldowns_.assign(def_.attacks.size(), 0.0f);
     for (size_t i = 0; i < attackCooldowns_.size(); ++i) attackCooldowns_[i] = 0.4f + 0.25f * static_cast<float>(i);
-    hoverPhase_ = static_cast<float>(uid % 17) * 0.37f;
+    hasMirror_ = hasDragon_ = hasGolem_ = hasPhoenix_ = hasLiche_ = hasTitan_ = false;
     for (const auto& a : def_.attacks) {
         if (a.type == AttackType::Mirror) hasMirror_ = true;
         if (a.isDragonType()) hasDragon_ = true;
@@ -57,15 +74,16 @@ Enemy::Enemy(const EnemyDefinition& def, AnimationSetPtr anim, Vec2 feet, bool f
         if (a.isLicheType()) hasLiche_ = true;      // 2.57: the lich, its altars, its runes, its curse
         if (a.isTitanType()) hasTitan_ = true;      // 2.58: the war machine, its presses, its missiles, its belts
     }
-    standSize_ = def_.size;
-    teleportTimer_ = def_.teleportCooldown;
-    state_ = def_.movement == MovementType::Patrol || def_.movement == MovementType::Fly || def_.movement == MovementType::Hop
-                 ? EnemyState::Patrol
-                 : EnemyState::Idle;
-    playClip("idle", true);
 }
 
 void Enemy::playClip(const std::string& clip, bool restart) {
+    // 2.107: hatched from its egg, its rage clip at rest and moving (the clips that fall back on idle too).
+    if (!rageAnim_.empty() && anim_.has(rageAnim_) &&
+        (clip == "idle" || clip == "walk" || clip == "move" || clip == "run" || clip == "recover" || clip == "defend" ||
+         clip == "summon" || clip == "roar")) {
+        anim_.play(rageAnim_, restart);
+        return;
+    }
     if (anim_.has(clip)) {
         anim_.play(clip, restart);
         return;
@@ -117,7 +135,7 @@ void Enemy::wake(GameWorld& w) {
 }
 
 void Enemy::alert(GameWorld& w) {
-    if (!alive() || dormant() || engaged_) return;
+    if (!alive() || dormant() || engaged_ || disguised()) return;  // 2.109: a mimic keeps its disguise
     engaged_ = true;
     if (state_ == EnemyState::TeleportIn) return;  // keeps its appearance animation
     state_ = EnemyState::Alert;
@@ -236,7 +254,7 @@ void Enemy::fixedUpdate(GameWorld& w, float dt) {
     if (state_ == EnemyState::Dead) {
         deathTimer_ -= dt;
         vel.x = approach(vel.x, 0.0f, 400.0f * dt);
-        if (!def_.flying) applyPhysics(w, dt);
+        if (!def_.flying || eggBroken_) applyPhysics(w, dt);  // 2.107: a broken egg lies on the floor
         return;
     }
 
@@ -257,7 +275,13 @@ void Enemy::fixedUpdate(GameWorld& w, float dt) {
         for (const auto& e : w.enemies())
             if (e->mirrorOf_ == uid_ && e->alive()) ++doubles_;
     }
+    if (state_ == EnemyState::Egg) {  // 2.107: its egg lies there and counts down (EnemyEgg.cpp)
+        stepEgg(w, dt);
+        return;
+    }
+    if (EnemyMechanics::takeOver(*this, w, dt)) return;  // 2.109: disguised, a shadow, fallen, stunned, fleeing its pack
     sense(w);
+    if (!EnemyMechanics::step(*this, w, dt)) return;  // 2.109: its fuse, its twin, its totem, its phase, its aura
     if (lastStand_) {
         // « Dernière lumière » (2.33): its final attacks, then it dies.
         stateTimer_ -= dt;
@@ -396,7 +420,7 @@ void Enemy::fixedUpdate(GameWorld& w, float dt) {
     // 2.56: the Phénix never stays against a wall nor under the roof of its arena (not during a
     // dive, which goes to its end, nor in its ashes).
     if (hasPhoenix_ && def_.flying && def_.isBoss && engaged_ && !inAshes() && stage_ != Stage::Dash) phoenixKeepOff(w);
-    applyPhysics(w, dt);
+    if (!EnemyMechanics::move(*this, w, dt)) applyPhysics(w, dt);  // 2.109: « Rebond » moves it as a ball
     contactDamage(w);
 }
 
@@ -741,7 +765,7 @@ void Enemy::applyPhysics(GameWorld& w, float dt) {
         grounded_ = false;
         return;
     }
-    if (def_.flying && state_ != EnemyState::Dead) {
+    if (def_.flying && state_ != EnemyState::Dead && state_ != EnemyState::Egg) {  // 2.107: its egg falls
         w.physics().move(box, vel * dt, opt);
         grounded_ = false;
         return;
@@ -776,7 +800,8 @@ void Enemy::applyPhysics(GameWorld& w, float dt) {
 
 void Enemy::contactDamage(GameWorld& w) {
     if (def_.contactDamage <= 0.0f || contactTimer_ > 0.0f || state_ == EnemyState::TeleportOut ||
-        state_ == EnemyState::TeleportIn || inAshes())  // 2.56: its ashes do not burn on contact
+        state_ == EnemyState::TeleportIn || inAshes() ||  // 2.56: its ashes do not burn on contact
+        EnemyMechanics::harmless(*this))                   // 2.109: out of phase, disguised, fallen
         return;
     // 2.62: every player it touches (alone: the only one).
     bool hit = false;
@@ -788,6 +813,7 @@ void Enemy::contactDamage(GameWorld& w) {
         if (!p.alive()) return;
         const bool touches = !parts ? box.expanded(-1).intersects(p.box) : whole ? touchesWithParts(*this, p.box) : hurtsWithParts(*this, p.box);
         if (!touches) return;
+        if (EnemyMechanics::stomped(*this, w, p)) return;  // 2.109: « Rebond »: she bounced off its head
         DamageInfo d;
         d.amount = def_.contactDamage;
         d.type = DamageType::Contact;
@@ -802,6 +828,8 @@ void Enemy::contactDamage(GameWorld& w) {
 
 bool Enemy::takeDamage(GameWorld& w, const DamageInfo& dmg) {
     if (!alive() || dormant() || invuln_ > 0.0f) return false;
+    if (state_ == EnemyState::Egg) return hitEgg(w, dmg);  // 2.107: its egg (EnemyEgg.cpp)
+    if (auto r = EnemyMechanics::intercept(*this, w, dmg)) return *r;  // 2.109: shield, totem, phase, disguise
     if (outOfSight()) return false;  // 2.52: the golem above its arena, out of reach
     if (inAshes()) {
         // 2.56: the Phénix in its ashes cannot be hurt (sparks fly off them).
@@ -851,6 +879,7 @@ bool Enemy::takeDamage(GameWorld& w, const DamageInfo& dmg) {
         defendCooldown_ = def_.defendCooldown;
     }
     float mult = def_.multiplier(dmg.type);
+    if (mult < 0.0f) return EnemyMechanics::absorb(*this, w, dmg, mult);  // 2.109: « Absorbeur d'élément »: it heals
     if (mult <= 0.0f) {
         w.particles().emit("block_sparks", box.center(), 0.6f);
         w.playSound("sounds/shield_block.wav", box.center(), 0.5f, 1.3f);
@@ -872,6 +901,7 @@ bool Enemy::takeDamage(GameWorld& w, const DamageInfo& dmg) {
     if (hasTitan_ && coreExposed()) mult *= 1.8f;
     mult *= raidMult_;  // 2.68: a raid's gigaboss, its weak point bare (1 elsewhere)
     float amount = dmg.amount * mult;
+    amount = EnemyMechanics::armour(*this, w, dmg, amount);  // 2.109: its plates first (« Armure cassable »)
     hp_ -= amount;
     w.noteEnemyDamaged(*this, dmg, amount);  // 2.54: statistics only (which attack of Nova reached it); 2.68: and how much
     hurtFlash_ = 0.14f;
@@ -886,9 +916,12 @@ bool Enemy::takeDamage(GameWorld& w, const DamageInfo& dmg) {
     w.particles().emit(mult > 1.2f ? "hit_weak" : "hit_spark", box.center(), 1.0f);
     if (hp_ <= 0.0f) {
         if (def_.isBoss && !def_.finalAttacks.empty() && mirrorOf_ == 0) beginLastStand(w);
+        else if (laysEgg()) layEgg(w);  // 2.107: its first death leaves its egg (not its real end)
+        else if (EnemyMechanics::falls(*this, w)) {}  // 2.109: a twin falls, its partner may raise it
         else kill(w);
         return true;
     }
+    EnemyMechanics::afterHit(*this, w, dmg);  // 2.109: a fuse lit by a blow, the rage at its threshold
     w.playSound(def_.hurtSound, box.center(), 0.8f, w.fxRng().range(0.95f, 1.1f));
     bool staggers = def_.knockbackResist < 0.75f && !def_.isBoss;
     if (staggers && state_ != EnemyState::PhaseTransition) {
@@ -910,6 +943,8 @@ void Enemy::wound(GameWorld& w, float amount) {
     w.shake(0.45f);
     if (hp_ <= 0.0f) {
         if (def_.isBoss && !def_.finalAttacks.empty() && mirrorOf_ == 0) beginLastStand(w);
+        else if (laysEgg()) layEgg(w);  // 2.107
+        else if (EnemyMechanics::falls(*this, w)) {}  // 2.109
         else kill(w);
     }
 }
@@ -931,10 +966,21 @@ void Enemy::kill(GameWorld& w) {
         prevBox = box;
         golem_ = GolemStage::None;
     }
+    if (eggStage_ == 1) {
+        // 2.107: its egg broken (or lost) before it hatched: its shell bursts; this is its real end.
+        eggBroken_ = true;
+        w.playSound("sounds/shell_shatter.wav", box.center(), 0.9f);
+        w.particles().emit("rock_shatter", box.center(), 0.8f);
+        w.shake(0.2f);
+        EnemyMechanics::onKilled(*this, w);  // 2.109
+        w.onEnemyKilled(*this);
+        return;
+    }
     playClip(anim_.has("death") ? "death" : "hurt", true);
     w.playSound(def_.deathSound, box.center(), 1.0f);
     w.particles().emit(def_.isBoss ? "boss_death" : "enemy_death", box.center(), def_.isBoss ? 2.5f : 1.0f);
     w.shake(def_.isBoss ? 1.0f : 0.2f);
+    EnemyMechanics::onKilled(*this, w);  // 2.109: its blast, its pack, a stolen power given back, its twin
     w.onEnemyKilled(*this);
 }
 
@@ -951,7 +997,7 @@ void Enemy::onAnimEvent(GameWorld& w, const std::string& e) {
 }
 
 void Enemy::freeze(float seconds) {
-    if (state_ == EnemyState::Dead || state_ == EnemyState::Dormant) return;
+    if (state_ == EnemyState::Dead || state_ == EnemyState::Dormant || state_ == EnemyState::Egg) return;  // 2.107: an egg
     if (def_.isBoss) slowTimer_ = std::max(slowTimer_, seconds);
     else frozenTimer_ = std::max(frozenTimer_, seconds);
 }

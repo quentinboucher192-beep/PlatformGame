@@ -149,6 +149,7 @@ float enemyThreat(const EnemyDefinition& d) {
     if (d.canDefend) t += 0.3f;
     if (d.callsReinforcements) t += 0.3f;
     if (d.deathSpawnCount > 0) t += 0.2f * static_cast<float>(d.deathSpawnCount);
+    if (d.egg) t += 0.5f;  // 2.107: its egg, a second life unless broken in time
     return t;
 }
 

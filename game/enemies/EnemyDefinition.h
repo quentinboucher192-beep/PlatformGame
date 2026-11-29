@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -13,7 +14,7 @@
 namespace cosmic {
 
 enum class EnemyFamily { Ground, Robot, Flying, Turret, Fast, Heavy, Caster, MiniBoss, Count };
-enum class MovementType { Idle, Patrol, Guard, Fly, Hop, Stationary, Count };
+enum class MovementType { Idle, Patrol, Guard, Fly, Hop, Stationary, Bounce /* 2.109 */, Count };
 enum class ReactionType { None, Chase, KeepDistance, Flee, GuardZone, Count };
 enum class AttackType {
     Contact, Melee, Lunge, Projectile, Spread, Arc, Slam, Charge, Laser, Summon, Rain, Eruption, Leap,
@@ -225,6 +226,153 @@ struct DropDef {
     float chance = 0.5f;
 };
 
+/// 2.107, « L'œuf » (docs/ENEMY_FORMAT.md § 2.3): its form once hatched, its « rage ». What changes from the form
+/// that hatches (itself, or EnemyEgg::rageId), applied once, when it hatches. Neutral by default.
+struct EggRage {
+    float hp = 0.0f;                  // its health in rage (0: the health of the form that hatches)
+    float speedMultiplier = 1.0f;     // × its speed
+    float damageMultiplier = 1.0f;    // × the damage of its attacks and of its contact (each at most 50)
+    float cooldownMultiplier = 1.0f;  // × the cooldowns of its attacks
+    float scaleMultiplier = 1.0f;     // × the scale of its drawing (appearance only: its box stays the same)
+    Color tint = Color::white();      // multiplied on its sprite (appearance only)
+    bool hasLight = false;            // its own light in rage (else the hatched form's)
+    Color lightColor{255, 77, 109, 255};
+    float lightRadius = 30.0f;
+    int score = -1;                   // the score of its real end in rage (-1: the hatched form's rewards.score)
+    std::string anim = "rage";        // the clip it plays at rest and moving in rage (missing: idle / move)
+};
+
+/// 2.107, « L'œuf », a rule any enemy may use (never a boss: it has its phases). At its FIRST death it leaves an
+/// egg where it fell: an object that does not move (it falls to the floor), with its own small health and its own
+/// clip (its frames are the stages of its cracks, from whole to bursting), that can be attacked and shows how long
+/// it has left. Broken in time: that is its real end (score, drops, « killed »). Not broken: after `hatchSeconds`
+/// it hatches, once, into its rage form (itself with `rage`, or the entity `rageId`), which never lays again; its
+/// end in rage is its real end. Every step of it is in the fixed step (records, replays, the TAS).
+struct EnemyEgg {
+    float hatchSeconds = 6.0f;
+    float hp = 3.0f;
+    std::string anim = "egg";
+    Vec2 size{10, 12};  // the egg's box (its feet where the enemy's were)
+    std::string rageId;  // the entity it hatches into ("" : itself in rage)
+    EggRage rage;
+    Json toJson() const;
+    static EnemyEgg fromJson(const Json& j);
+};
+
+// 2.109: more opt-in mechanics any entity may use (docs/ENEMY_FORMAT.md § 2.4 to 2.17; their runtime in
+// game/enemies/EnemyMechanics*.cpp). Absent, an entity plays exactly as before (its definition and the
+// fingerprints of its levels unchanged). Their JSON: EnemyMechanicsJson.cpp.
+
+/// « Rage au seuil »: when its health falls to `hpRatio` of its maximum, once, it enrages (the overrides of a rage,
+/// rage.hp unused), with a flash; its tint pulses while it rages.
+struct EnemyEnrage {
+    float hpRatio = 0.3f;
+    EggRage rage;  // tint defaults to a red (kEnrageTint)
+};
+constexpr Color kEnrageTint{255, 144, 128, 255};
+
+/// « Compte à rebours »: lit (on its spawn, on seeing Nova, or when hit) it counts down, its seconds shown over it,
+/// a beep each second; at 0 it explodes (around it: damage, knockback, an effect) and dies (no score, no drop).
+struct EnemyFuse {
+    float seconds = 3.0f;
+    std::string trigger = "sight";  // "spawn", "sight", "hit"
+    float radius = 48.0f;
+    float damage = 2.0f;
+    float knockback = 280.0f;
+    std::string effect = "explosion";
+    std::string sound = "sounds/bomb_explode.wav";
+    std::string beep = "sounds/timer_tick.wav";
+    bool resetOnHit = false;    // a blow restarts its countdown
+    bool defuseByKill = false;  // killed before 0, it does not explode (else it blows at once)
+    bool chain = false;         // its blast lights the fuses of the others within its radius
+};
+
+/// « Rebond » (movement "bounce"): it moves like a ball at its `speed`, its path reflected by floors, walls and
+/// ceilings, faster by `gain` at each bounce up to `maxSpeed`.
+struct EnemyBounce {
+    float angle = 45.0f;       // its first direction, degrees above the horizontal, toward where it faces
+    float gain = 0.0f;         // px/s added at each bounce
+    float maxSpeed = 0.0f;     // its fastest (0: its speed, never faster)
+    bool bouncyTop = false;    // Nova lands on its head and bounces off it (a stomp) instead of being hurt
+    float boost = 360.0f;      // her upward speed off its head
+};
+
+/// « Jumeaux liés »: two entities linked by a beam (the same `linkGroup` of their level objects, or spawned
+/// together: the nearest of its kind). One falls: unless its partner falls too within `reviveSeconds`, the partner
+/// raises it with full health. The beam may hurt Nova.
+struct EnemyLink {
+    float reviveSeconds = 4.0f;
+    float beamDamage = 0.0f;  // 0: the beam does not hurt
+    Color beamColor{150, 230, 255, 255};
+    float range = 480.0f;     // two of its kind farther apart are not linked
+};
+
+/// « Garde de face »: hits from the cone in front of it (`angle`) are blocked; it turns toward Nova at `turnSpeed`.
+struct EnemyFrontShield {
+    float angle = 120.0f;    // degrees
+    float turnSpeed = 2.5f;  // radians per second
+    std::string sound = "sounds/shield_block.wav";
+};
+
+/// « Mimique »: it looks like a pickup until Nova comes within `revealRange` (or strikes it), then shows itself.
+struct EnemyDisguise {
+    std::string as = "shard";  // "shard", "health_orb", "energy_orb"
+    float revealRange = 40.0f;
+    std::string anim = "reveal";
+};
+
+/// « Totem »: it cannot be hurt while its totem stands (an entity placed in the level — its object's `totem` names
+/// it — or spawned at `offset`); the totem broken, it is stunned for `stun` seconds and can be hurt.
+struct EnemyTotem {
+    std::string id;           // the entity spawned as its totem (when its level places none)
+    Vec2 offset{-40.0f, 0.0f};
+    float stun = 2.0f;
+    Color beamColor{120, 255, 170, 255};
+};
+
+/// « Écho de Nova »: it follows Nova's own path `delay` seconds behind her (her positions of the fixed steps).
+struct EnemyShadow {
+    float delay = 1.5f;
+    bool destructible = true;
+};
+
+/// « Chef de meute »: when it dies, the entities of its pack (EnemyDefinition::packId) flee, enrage or are stunned.
+struct EnemyPackLeader {
+    std::string packId;
+    std::string effect = "flee";  // "flee", "enrage", "stun"
+    float seconds = 5.0f;
+};
+
+/// « Voleur de pouvoir »: its blows take one of Nova's powers for `seconds` (given back at once when it dies).
+struct EnemyStealPower {
+    float seconds = 6.0f;
+};
+
+/// « Armure cassable »: `plates` plates of `plateHp` each take the blows before its health; from behind, with
+/// `weakBack`, a blow reaches its health.
+struct EnemyArmor {
+    int plates = 3;
+    float plateHp = 2.0f;
+    bool weakBack = false;
+};
+
+/// « Phase »: every `cycleSeconds`, for `phaseSeconds`, it is intangible (attacks pass through it, it does not hurt);
+/// it flickers `telegraph` seconds before.
+struct EnemyPhase {
+    float phaseSeconds = 1.5f;
+    float cycleSeconds = 5.0f;
+    float telegraph = 0.5f;
+};
+
+/// « Aura d'aimant »: within `radius` Nova is pulled toward it (strength > 0) or pushed away (< 0), always below her
+/// run speed; within `coreRadius` she is hurt.
+struct EnemyPullAura {
+    float radius = 120.0f;
+    float strength = 50.0f;
+    float coreRadius = 0.0f;
+    float coreDamage = 1.0f;
+};
+
 /// Complete enemy archetype (data/enemies/<id>.json or the user's enemies folder).
 struct EnemyDefinition {
     std::string id;
@@ -277,6 +425,26 @@ struct EnemyDefinition {
     std::string alertSound = "sounds/enemy_alert.wav";
     std::string deathSpawnId;  // spawned when killed (slimes splitting)
     int deathSpawnCount = 0;
+    /// 2.107: « L'œuf » (EnemyEgg): absent for every enemy of before (their definitions and fingerprints unchanged).
+    std::optional<EnemyEgg> egg;
+    /// 2.109: the other opt-in mechanics (each absent for every enemy of before).
+    std::optional<EnemyEnrage> enrage;
+    std::optional<EnemyFuse> fuse;
+    std::optional<EnemyBounce> bounce;  // its settings when movement is "bounce"
+    std::optional<EnemyLink> link;
+    std::optional<EnemyFrontShield> frontShield;
+    std::optional<EnemyDisguise> disguise;
+    std::optional<EnemyTotem> totem;
+    std::optional<EnemyShadow> shadow;
+    std::optional<EnemyPackLeader> packLeader;
+    std::string packId;  // the pack it belongs to (a leader's packId)
+    std::optional<EnemyStealPower> stealPower;
+    std::optional<EnemyArmor> armorPlates;
+    std::optional<EnemyPhase> phase;
+    std::optional<EnemyPullAura> pullAura;
+    /// 2.109: reads and writes them (EnemyMechanicsJson.cpp), each written only when present.
+    void readMechanics(const Json& j);
+    void writeMechanics(Json& j) const;
     bool isBoss = false;
     std::string bossTitle;
     std::vector<BossPhase> phases;

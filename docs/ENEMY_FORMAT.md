@@ -24,7 +24,8 @@ natives (livrées avec le jeu) restent en lecture seule : leurs révisions se pu
 Code : `game/enemies/EnemyDefinition.*` (le parseur), `game/enemies/EnemyPackage.*` (les règles, le paquet),
 `game/online/EnemyRevisions.*` et `game/online/EnemySync.*` (téléchargement), `ui/screens/AdminEnemies*`
 (l'onglet), `ui/screens/ContentSyncScene.*` (l'écran bloquant), `server/src/enemyFormat.ts` et
-`server/src/enemyFormat.json` (les mêmes règles côté serveur), `server/src/enemyRevisions.ts` (routes).
+`server/src/enemyFormat.json` (les mêmes règles côté serveur), `server/src/enemyRevisions.ts` (routes) ; les mécaniques
+facultatives (§ 2.3) : `game/enemies/EnemyEgg.cpp`, `game/enemies/EnemyMechanics*.cpp`.
 
 ## 1. Le paquet `.cenemy`
 
@@ -121,38 +122,53 @@ prennent leur défaut. Nombres : finis, dans leur plage (sinon refusé, jamais r
 | Champ | Type | Défaut | Valeurs | Sens |
 |---|---|---|---|---|
 | `animation` **(obligatoire)** | chemin | — | 1 à 160 car. | son animation : `animation.json` dans un paquet ; une animation du jeu (`animations/glowmite.json`…) pour une définition collée |
+| `armorPlates` | objet | — | *armorPlates* | armure cassable : des plaques avant ses PV (§ 2.3) |
 | `attackRange` | nombre | `28` | 0 à 5000 | distance à laquelle il attaque |
 | `attacks` | liste | `[]` | 48 au plus | ses attaques (voir *Attaques*) |
 | `boss` | objet | — | *boss* | présent = c'est un boss (voir *Boss*) |
+| `bounce` | objet | — | *bounce* | réglages du rebond (avec `"movement": "bounce"`, § 2.3) |
 | `chaseSpeedMultiplier` | nombre | `1.6` | 0,1 à 5 | × vitesse pendant une poursuite |
 | `contactDamage` | nombre | `1` | 0 à 50 | dégâts infligés au contact de Nova |
-| `damageMultipliers` | objet | `{}` | valeurs 0 à 10 | `{type de dégâts: multiplicateur}` (1 = normal, 0 = immunisé) |
+| `damageMultipliers` | objet | `{}` | valeurs -4 à 10 | `{type de dégâts: multiplicateur}` (1 = normal, 0 = immunisé, < 0 : le soigne, § 2.3) |
 | `deathSpawn` | objet | — | *deathSpawn* | `{id, count}` : entités qui apparaissent à sa mort (division) |
 | `description` | texte | `""` | 0 à 600 car. | texte libre de la fiche |
 | `detectionRange` | nombre | `140` | 0 à 5000 | distance à laquelle il repère Nova |
+| `disguise` | objet | — | *disguise* | mimique : déguisée en objet jusqu'à ce que Nova approche (§ 2.3) |
+| `egg` | objet | — | *egg* | l'œuf : à sa première mort, il éclot en sa rage s'il n'est pas brisé à temps (§ 2.3) |
+| `enrage` | objet | — | *enrage* | rage au seuil de PV, une fois (§ 2.3) |
 | `family` | liste | `ground` | `family` | famille (liste plus bas) : icône et classement |
 | `fleeHealthRatio` | nombre | `0` | 0 à 1 | fuit sous cette part de ses PV (0 = jamais) |
 | `fleeMaxDistance` | nombre | `88` | 16 à 480 | distance de fuite au plus (px) |
 | `flying` | booléen | `false` |  | vole (ignore la gravité) |
 | `format` **(obligatoire)** | texte | `cosmic.enemy` | `cosmic.enemy` | toujours `cosmic.enemy` |
+| `frontShield` | objet | — | *frontShield* | garde de face : bloque les coups venus de devant (§ 2.3) |
+| `fuse` | objet | — | *fuse* | compte à rebours : explose à 0 (§ 2.3) |
 | `hopVelocity` | nombre | `220` | 0 à 2000 | impulsion des sauts (`hop`) |
 | `hp` | nombre | `2` | 1 à 10000 | points de vie |
 | `id` **(obligatoire)** | texte | — | `a-z`, `0-9`, `_`, 3 à 40 car. | identifiant unique : 3 à 40 caractères parmi `a-z`, `0-9`, `_` ; jamais celui d'une entité native |
 | `knockbackResist` | nombre | `0` | 0 à 1 | résistance au recul (0 = aucune, 1 = totale) |
 | `light` | objet | `{}` | *light* | `{color, radius}` : sa lumière |
+| `link` | objet | — | *link* | jumeaux liés : se relèvent l'un l'autre (§ 2.3) |
 | `loseRange` | nombre | `260` | 0 à 10000 | distance à laquelle il la perd (au moins `detectionRange`) |
 | `movement` | liste | `patrol` | `movement` | déplacement au repos (liste plus bas) |
 | `name` **(obligatoire)** | texte | — | 1 à 80 car. | nom affiché (éditeurs, bestiaire, barre du boss) |
 | `needsLineOfSight` | booléen | `true` |  | doit la voir pour la repérer |
+| `packId` | texte | `""` | 0 à 40 car. | sa meute (celle d'un `packLeader`, § 2.3) |
+| `packLeader` | objet | — | *packLeader* | chef de meute (§ 2.3) |
+| `phase` | objet | — | *phaseCycle* | intangible par cycles (§ 2.3) |
 | `powers` | objet | `{}` | *powers* | pouvoirs : `teleport`, `defend`, `reinforcements` (voir plus bas) |
 | `preferredDistance` | nombre | `110` | 0 à 5000 | distance gardée par `keepDistance` |
+| `pullAura` | objet | — | *pullAura* | aura d'aimant : attire ou repousse Nova (§ 2.3) |
 | `reaction` | liste | `chase` | `reaction` | réaction quand il la repère (liste plus bas) |
 | `rewards` | objet | `{}` | *rewards* | `{score, drops}` : score et objets lâchés |
 | `scale` | nombre | `1` | 0,25 à 4 | échelle du dessin (la boîte ne change pas) |
+| `shadow` | objet | — | *shadow* | écho de Nova : refait son chemin avec un retard (§ 2.3) |
 | `size` | [x, y] | `[14, 10]` | 2 à 400 | boîte de collision `[largeur, hauteur]` en pixels du monde |
 | `sounds` | objet | `{}` | *sounds* | `{hurt, death, alert}` : ses sons |
 | `speed` | nombre | `40` | 0 à 1000 | vitesse de déplacement (px/s) |
+| `stealPower` | objet | — | *stealPower* | voleur de pouvoir (§ 2.3) |
 | `tint` | couleur | `#ffffff` | `#rrggbb[aa]` | couleur multipliée sur son sprite (blanc = ses couleurs) |
+| `totem` | objet | — | *totem* | invulnérable tant que son totem tient (§ 2.3) |
 | `variantOf` | entité | `""` | une entité ou `""` | identifiant de l'entité dont c'est une variante |
 
 ### 2.1 Pouvoirs (`powers`)
@@ -223,6 +239,274 @@ Un objet de `rewards.drops` :
 | `alert` | nom | `sounds/enemy_alert.wav` | `sound` ou `""` | repère Nova |
 | `death` | nom | `sounds/enemy_death.wav` | `sound` ou `""` | mort |
 | `hurt` | nom | `sounds/enemy_hurt.wav` | `sound` ou `""` | touché |
+
+### 2.3 Mécaniques facultatives
+
+Chacune est un bloc facultatif (ou `"movement": "bounce"`) que **toute** entité peut porter, seule ou avec
+d'autres. Absent, l'entité joue exactement comme avant (sa définition, l'empreinte de ses niveaux, les
+classements et les replays ne changent pas). Tout se joue dans la simulation à 120 Hz, sans hasard : les
+records, les replays et le TAS les rejouent à l'identique (l'empreinte d'état de chaque pas contient ce que
+chaque mécanique active retient). Code : `game/enemies/EnemyEgg.cpp`, `game/enemies/EnemyMechanics*.cpp` ;
+éditeur : onglet **IA › Mécaniques** (chaque mécanique une case à cocher, ses réglages dessous) et l'onglet
+**<dev>** (le JSON). Les champs de chaque bloc suivent les règles du § 5 (plages, listes, noms qui existent).
+
+Ne vont pas sur un **boss** (il a ses phases) : `egg`, `fuse`, `link`, `disguise`, `shadow`. Un œuf et des
+jumeaux liés s'excluent (chacun décide de sa première mort).
+
+#### L'œuf (`egg`)
+
+À sa **première mort**, l'entité laisse un œuf là où elle est tombée (il tombe au sol, même d'un volant) :
+sa petite boîte (`size`), ses PV (`hp`), son clip (`anim` : ses images sont ses fissures, de l'œuf intact à
+l'éclosion, choisies par le temps écoulé), un anneau qui se vide au-dessus de lui (rouge sur son dernier tiers),
+un battement de plus en plus rapide et un tremblement avant l'éclosion. Il ne bouge pas, ne blesse pas, ne
+résiste à aucun coup (aucune immunité) et ne gèle pas. **Brisé à temps** (ou perdu : un liquide mortel, un
+trou) : c'est sa vraie fin (score, objets lâchés, « killed » du niveau). **Pas brisé** : au bout de
+`hatchSeconds` il éclot, une seule fois, en sa **rage** (elle-même avec `rage`, ou l'entité `rageId`, jamais
+un boss), qui ne pond plus ; sa fin en rage est sa vraie fin. L'entité garde son identifiant d'objet, son
+invocateur et ses créatures : les arènes et les statistiques la suivent comme une seule.
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `anim` | clip | `egg` | un clip de l'animation | clip de l'œuf (ses fissures, image par image) |
+| `hatchSeconds` | nombre | `6` | 1 à 60 | secondes avant l'éclosion |
+| `hp` | nombre | `3` | 1 à 10000 | PV de l'œuf |
+| `rage` | objet | `{}` | *rage* | sa forme éclose (voir ci-dessous) |
+| `rageId` | entité | `""` | une entité ou `""` | entité qui éclot (`""` = elle-même ; jamais elle-même nommée) |
+| `size` | [x, y] | `[10, 12]` | 2 à 400 | boîte de l'œuf |
+
+`rage` (et `enrage`, ci-dessous, qui y ajoute `hpRatio` mais pas `hp`) :
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `anim` | clip | `rage` | un clip | clip joué au repos et en mouvement (absent de la planche : `idle` / `move`) |
+| `cooldownMultiplier` | nombre | `1` | 0,1 à 4 | × délais de ses attaques |
+| `damageMultiplier` | nombre | `1` | 0 à 4 | × dégâts de ses attaques et de son contact (50 au plus) |
+| `hp` | nombre | `0` | 0 à 10000 | `rage` seulement : ses PV en rage (0 = les siens) |
+| `light` | objet | — | *light* | sa lumière en rage |
+| `scaleMultiplier` | nombre | `1` | 0,5 à 2 | × taille du dessin (sa boîte ne change pas) |
+| `score` | entier | `= rewards.score` | 0 à 100000 | score de sa vraie fin en rage |
+| `speedMultiplier` | nombre | `1` | 0,2 à 4 | × vitesse |
+| `tint` | couleur | `#ffffff` (`enrage` : `#ff9080`) | `#rrggbb[aa]` | teinte multipliée sur son sprite |
+
+Clips : `egg.anim`, et `rage.anim` quand elle éclot en elle-même.
+
+```json
+"egg": {"hatchSeconds": 6, "hp": 3, "anim": "egg", "size": [12, 14],
+        "rage": {"hp": 5, "speedMultiplier": 1.35, "cooldownMultiplier": 0.6, "scaleMultiplier": 1.15,
+                 "light": {"color": "#ffd23c", "radius": 40}, "score": 300, "anim": "rage"}}
+```
+
+#### Rage au seuil (`enrage`)
+
+Quand ses PV tombent à `hpRatio` de son maximum, **une seule fois**, elle entre en rage : un éclair blanc, sa
+teinte (rouge par défaut) qui pulse, et les mêmes réglages que `rage` (sans `hp` : elle garde ses PV).
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `hpRatio` | nombre | `0.3` | 0,01 à 0,99 | part de ses PV où elle enrage |
+| … | | | | les champs de `rage` ci-dessus, sauf `hp` |
+
+Clip : `enrage.anim` (`rage` par défaut). Exemple : `"enrage": {"hpRatio": 0.3, "speedMultiplier": 1.4, "anim": "rage"}`.
+
+#### Compte à rebours (`fuse`)
+
+Allumée (`trigger` : à son apparition, quand elle voit Nova, ou quand elle est touchée), ses secondes
+s'affichent au-dessus d'elle, elle pulse de plus en plus vite et bipe chaque seconde. À 0 elle **explose**
+(dégâts et recul dans `radius`, l'effet `effect`, le son `sound`) et meurt : battue, mais **sans score ni objet**.
+Tuée allumée, elle explose aussitôt, sauf `defuseByKill` ; tuée éteinte, elle n'explose pas.
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `beep` | nom | `sounds/timer_tick.wav` | `sound` ou `""` | bip de chaque seconde |
+| `chain` | booléen | `false` | | son explosion allume la mèche des autres dans son rayon |
+| `damage` | nombre | `2` | 0 à 50 | dégâts de l'explosion |
+| `defuseByKill` | booléen | `false` | | tuée avant 0, elle n'explose pas |
+| `effect` | nom | `explosion` | `effect` | effet de l'explosion |
+| `knockback` | nombre | `280` | 0 à 3000 | recul |
+| `radius` | nombre | `48` | 8 à 400 | rayon de l'explosion (px) |
+| `resetOnHit` | booléen | `false` | | un coup relance le compte |
+| `seconds` | nombre | `3` | 0,5 à 60 | durée du compte |
+| `sound` | nom | `sounds/bomb_explode.wav` | `sound` ou `""` | son de l'explosion |
+| `trigger` | liste | `sight` | `spawn`, `sight`, `hit` | ce qui l'allume |
+
+Exemple : `"fuse": {"seconds": 3, "trigger": "sight", "radius": 56, "damage": 2, "chain": true}`.
+
+#### Rebond (`"movement": "bounce"`, `bounce`)
+
+Elle se déplace comme une balle, à sa vitesse (`speed`), sa trajectoire renvoyée par les sols, les murs et les
+plafonds ; chaque rebond l'accélère de `gain` jusqu'à `maxSpeed`. Avec `bouncyTop`, Nova qui tombe sur sa tête
+**rebondit** (élan `boost`) au lieu d'être blessée. `bounce` n'est accepté qu'avec `"movement": "bounce"`.
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `angle` | nombre | `45` | 5 à 85 | direction de départ (degrés au-dessus de l'horizontale, vers où elle regarde) |
+| `boost` | nombre | `360` | 100 à 900 | élan vers le haut que Nova prend sur sa tête |
+| `bouncyTop` | booléen | `false` | | Nova rebondit sur sa tête |
+| `gain` | nombre | `0` | 0 à 200 | vitesse gagnée à chaque rebond (px/s) |
+| `maxSpeed` | nombre | `0` | 0 à 1000 | vitesse maximale (0 = sa vitesse) |
+
+Exemple : `"movement": "bounce", "speed": 90, "bounce": {"gain": 8, "maxSpeed": 160, "bouncyTop": true}`.
+
+#### Jumeaux liés (`link`)
+
+Deux entités liées par un rayon : celles dont les objets du niveau ont la même propriété `linkGroup`, sinon la
+plus proche de la même entité (deux apparues ensemble). Quand l'une tombe, l'autre la **relève** avec tous ses PV
+après `reviveSeconds` (un anneau le montre), sauf si elle tombe aussi à temps : c'est alors leur vraie fin à
+toutes les deux. Tombée, elle est traversée par les coups. Le rayon peut blesser Nova (`beamDamage`).
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `beamColor` | couleur | `#96e6ff` | `#rrggbb[aa]` | couleur du rayon |
+| `beamDamage` | nombre | `0` | 0 à 50 | dégâts du rayon à Nova (0 = aucun) |
+| `range` | nombre | `480` | 32 à 4000 | au-delà, pas de lien |
+| `reviveSeconds` | nombre | `4` | 0,5 à 60 | délai avant de relever l'autre |
+
+Exemple : `"link": {"reviveSeconds": 3, "beamDamage": 1, "beamColor": "#b48cff"}`.
+
+#### Garde de face (`frontShield`)
+
+Les coups venus du cône devant elle (`angle`) sont **bloqués** (étincelles, un son, son arc s'illumine) ; elle
+tourne vers Nova à `turnSpeed` : Nova peut passer derrière elle ou au-dessus.
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `angle` | nombre | `120` | 10 à 300 | angle gardé (degrés) |
+| `sound` | nom | `sounds/shield_block.wav` | `sound` ou `""` | son d'un coup bloqué |
+| `turnSpeed` | nombre | `2.5` | 0,1 à 30 | vitesse de rotation (radians par seconde) |
+
+Exemple : `"frontShield": {"angle": 110, "turnSpeed": 1.8}`.
+
+#### Mimique (`disguise`)
+
+Elle a l'air d'un objet du jeu (l'éclat, l'orbe de vie ou l'orbe d'énergie, dessinés avec leurs planches) jusqu'à
+ce que Nova arrive à `revealRange` (ou la frappe) : elle se révèle (son clip `anim`) et se bat. Ce n'est pas un
+objet : elle ne compte pas dans les objets du niveau, et ne blesse pas tant qu'elle est déguisée.
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `anim` | clip | `reveal` | un clip | clip de sa révélation |
+| `as` | liste | `shard` | `shard`, `health_orb`, `energy_orb` | objet imité |
+| `revealRange` | nombre | `40` | 4 à 400 | distance de révélation (px) |
+
+Clip : `disguise.anim`. Exemple : `"disguise": {"as": "shard", "revealRange": 48, "anim": "reveal"}`.
+
+#### Totem (`totem`)
+
+Invulnérable tant que son totem tient : une autre entité placée dans le niveau (la propriété `totem` de son
+objet nomme l'objet du totem) ou apparue à `offset` de ses pieds (x vers où elle regarde), reliée par un rayon.
+Le totem brisé, elle est étourdie `stun` secondes et peut être blessée.
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `beamColor` | couleur | `#78ffaa` | `#rrggbb[aa]` | couleur du rayon |
+| `id` **(obligatoire)** | entité | — | une entité (jamais elle-même) | entité qui apparaît comme son totem |
+| `offset` | [x, y] | `[-40, 0]` | -1000 à 1000 | où il apparaît, depuis ses pieds |
+| `stun` | nombre | `2` | 0 à 30 | secondes d'étourdissement quand il tombe |
+
+Exemple : `"totem": {"id": "totem_de_braise", "offset": [-48, 0], "stun": 2}`.
+
+#### Écho de Nova (`shadow`)
+
+Une ombre qui refait le chemin de Nova `delay` secondes derrière elle (ses positions de la simulation, pas à
+pas) ; elle blesse au contact et peut être indestructible.
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `delay` | nombre | `1.5` | 0,2 à 10 | retard (s) |
+| `destructible` | booléen | `true` | | peut être détruite |
+
+Exemple : `"shadow": {"delay": 1.2, "destructible": true}`.
+
+#### Chef de meute (`packLeader`, `packId`)
+
+À la mort du chef, les entités de sa meute (même `packId`) **fuient**, **enragent** (leur `enrage`, sinon
+vitesse × 1,3 et délais × 0,7) ou sont **étourdies**, pendant `seconds`.
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `effect` | liste | `flee` | `flee`, `enrage`, `stun` | ce que fait la meute |
+| `packId` **(obligatoire)** | texte | — | 1 à 40 car. | sa meute |
+| `seconds` | nombre | `5` | 0,5 à 60 | durée de la fuite ou de l'étourdissement |
+
+`packId` (texte, 0 à 40 car., à la racine) : la meute dont l'entité fait partie. Exemple :
+`"packLeader": {"packId": "loups_de_cendre", "effect": "flee", "seconds": 4}` sur le chef,
+`"packId": "loups_de_cendre"` sur les membres.
+
+#### Voleur de pouvoir (`stealPower`)
+
+Ses coups (contact, attaques, tirs) prennent à Nova un de ses pouvoirs actifs pendant `seconds` : sa touche ne
+fait plus rien, son icône est grisée avec le temps restant. Le voleur tué, le pouvoir revient aussitôt.
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `seconds` | nombre | `6` | 0,5 à 60 | durée du vol |
+
+Exemple : `"stealPower": {"seconds": 6}`.
+
+#### Absorbeur d'élément (`damageMultipliers` négatifs)
+
+Un multiplicateur **négatif** soigne l'entité de |multiplicateur| × les dégâts de ce type (jamais au-delà de ses
+PV), avec des particules de soin et un nombre vert. Exemple : `"damageMultipliers": {"projectile": -1}`.
+
+#### Armure cassable (`armorPlates`)
+
+`plates` plaques de `plateHp` chacune prennent les coups avant ses PV : fissures sur la plaque entamée, une
+plaque brisée tombe. Avec `weakBack`, un coup de dos atteint ses PV.
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `plateHp` | nombre | `2` | 0,1 à 1000 | solidité d'une plaque |
+| `plates` | entier | `3` | 1 à 12 | nombre de plaques |
+| `weakBack` | booléen | `false` | | point faible dans le dos |
+
+Exemple : `"armorPlates": {"plates": 3, "plateHp": 2, "weakBack": true}`.
+
+#### Phase (`phase`)
+
+Tous les `cycleSeconds`, pendant `phaseSeconds`, elle devient **intangible** (translucide, traversée par les
+coups et les tirs, elle ne blesse pas) ; elle clignote `telegraph` secondes avant.
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `cycleSeconds` | nombre | `5` | 0,5 à 60 | durée d'un cycle |
+| `phaseSeconds` | nombre | `1.5` | 0,1 à 60 | durée intangible (plus courte que le cycle) |
+| `telegraph` | nombre | `0.5` | 0 à 5 | annonce (s) |
+
+Exemple : `"phase": {"phaseSeconds": 1.5, "cycleSeconds": 4, "telegraph": 0.5}`.
+
+#### Aura d'aimant (`pullAura`)
+
+Dans `radius`, Nova est attirée (`strength` > 0) ou repoussée (< 0), toujours moins vite qu'elle ne court ; dans
+`coreRadius`, elle est blessée.
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `coreDamage` | nombre | `1` | 0 à 50 | dégâts du cœur |
+| `coreRadius` | nombre | `0` | 0 à 400 | rayon du cœur qui blesse (0 = aucun) |
+| `radius` | nombre | `120` | 8 à 1000 | portée (px) |
+| `strength` | nombre | `50` | -140 à 140 | attraction (px/s ; < 0 : repousse) |
+
+Exemple : `"pullAura": {"radius": 140, "strength": 60, "coreRadius": 14, "coreDamage": 1}`.
+
+#### Les entités de démonstration
+
+`tools/assetgen/enemy_packages.py` dessine et écrit des paquets `.cenemy` prêts à importer qui combinent ces
+mécaniques (leurs copies de test : `tests/data/enemies/`, vérifiées par `--check`, par `tests/test_enemy_egg.cpp`
+et par `tests/test_enemy_mechanics.cpp`). À publier dans cet ordre (une entité nommée doit déjà exister) :
+
+| Paquet | Entité | Mécaniques |
+|---|---|---|
+| `mini_rapace` | Mini-rapace | (appelé par le mini phénix) |
+| `mini_phenix` | Mini Phénix | œuf et rage, appel des mini-rapaces |
+| `bombillon` | Bombillon | compte à rebours en chaîne |
+| `rebondeur` | Rebondeur | rebond, tête rebondissante, rage au seuil |
+| `jumeau_spectral` | Jumeau spectral | jumeaux liés (rayon qui blesse), phase |
+| `templier` | Templier | garde de face, rage au seuil |
+| `coffre_affame` | Coffre affamé | mimique (un éclat), absorbe les tirs |
+| `totem_chaman` | Totem du chaman | (le totem du chaman) |
+| `chaman_cendre` | Chaman de cendre | totem, chef de meute (la bande du chaman) |
+| `ombre_de_nova` | Ombre de Nova | écho de Nova |
+| `voleur_eclat` | Voleur d'éclat | voleur de pouvoir, armure cassable (dos nu), membre de la bande du chaman |
 
 ## 3. Attaques (`attacks`)
 
@@ -374,9 +658,13 @@ dit sa raison et, quand il le peut, sa **ligne** dans le fichier.
 * les `id` des attaques uniques ; les attaques nommées par `boss.phases[].attacks` et
   `boss.finalAttacks` existent ;
 * `tutorial` et `raid` ne sont pas acceptés (les créatures du tutoriel et des raids ne s'importent pas) ;
+* les mécaniques (§ 2.3) : `egg`, `fuse`, `link`, `disguise`, `shadow` jamais sur un boss ; `egg` et `link` pas
+  ensemble ; `egg.rageId` et `totem.id` jamais elle-même ; `bounce` seulement avec `"movement": "bounce"` ;
+  `phase.phaseSeconds` plus court que `phase.cycleSeconds` ;
 * `animation` : dans un paquet, `animation.json` ; collée, une animation du jeu (§ 6.5).
 
-**Clips obligatoires** (ceux que l'entité joue) : `idle`, `hurt`, `death` ; un clip de déplacement `move`,
+**Clips obligatoires** (ceux que l'entité joue ; avec les mécaniques du § 2.3 : `egg.anim`, `egg.rage.anim` quand
+elle éclot en elle-même, `enrage.anim`, `disguise.anim`) : `idle`, `hurt`, `death` ; un clip de déplacement `move`,
 `walk` ou `run` sauf pour `"movement": "stationary"` ; pour chaque attaque, son `telegraphAnim` et son
 `attackAnim` (par défaut `telegraph` et `attack` : une entité avec des attaques aux noms par défaut a donc
 besoin de `telegraph` et `attack`).
@@ -444,6 +732,7 @@ Le jeu et le serveur n'acceptent que ces valeurs (les libellés sont ceux de l'�
 | `fly` | Vol |
 | `hop` | Sauts |
 | `stationary` | Fixe (tourelle) |
+| `bounce` | Rebond |
 
 ### Réactions (`reaction`)
 
