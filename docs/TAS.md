@@ -1402,7 +1402,9 @@ Mesuré sur `sylvanox_01` ANY%, depuis la révision 26 (1:11.258 ; CP3 34,433 s,
   ennemis ailleurs (les patrouilles de la section 5 décalées jusqu'à 50 px), et **le générateur aléatoire
   du jeu** dans un autre état (`3666f325…` contre `8cb97c1e…` : les ennemis de l'arène ne l'ont pas
   consommé de la même façon). Les attaques du Gardien (le boss de la section 6) tirent dans ce générateur :
-  ses choix ne sont plus ceux du combat de la meilleure course, quel que soit l'état de Nova.
+  ses choix ne sont plus ceux du combat de la meilleure course, quel que soit l'état de Nova. (Depuis la
+  simulation 22, en 2.112, plus jamais : chaque ennemi tire de son propre flux et chaque zone attend les
+  joueurs, voir [Simulation 22](#simulation-22-2112--chaque-zone-se-joue-à-son-heure).)
 * **La séparation et évaluation coupait la suite** (`--continue … --split-bound`, l'ancienne règle) :
   la section 5 cherchée depuis l'avance arrive au CP5 à 54,792 s (**0,79 s d'avance** : 1,55 s perdus
   dans la section, surtout pour l'énergie qui manque aux dashs), puis **les 1 355 états du boss sont
