@@ -23619,6 +23619,12 @@
    ]
   },
   {
+   "fr": "Deux phases. Sans course encore, le faisceau cherche une première course complète, section par section : on le voit avancer d'onglet en onglet, ses essais comptés dans chaque section. Dès qu'une course est vérifiée, les tours l'améliorent une section à la fois.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Deux pistons à bloquer ensemble : le groupe se partage, un piston chacun, à 3 s près (un pouvoir de tir).",
    "where": [
     "data/raids/asterion/jambe_droite/zone_4.json"
@@ -60459,6 +60465,18 @@
    ]
   },
   {
+   "fr": "Phase 1 · première course complète : le faisceau cherche section par section",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Phase 1 · première course complète : le faisceau cherche section par section (section {0}/{1})",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "Phase 2",
    "where": [
     "data/raids/asterion/bras_gauche/zone_8.json",
@@ -60471,6 +60489,24 @@
    "fr": "phase 2 / 4",
    "where": [
     "ui/screens/HudEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Phase 2 · amélioration de la meilleure course : section {0}",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Phase 2 · amélioration de la meilleure course : sections {0} et {1}",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Phase 2 · amélioration de la meilleure course : tout le niveau",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -62569,6 +62605,12 @@
    "fr": "Points cosmiques : 1000 × record mondial / votre temps, sur tous les niveaux",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
+   ]
+  },
+  {
+   "fr": "points d'accroche : après la première course",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -93624,6 +93666,12 @@
    ]
   },
   {
+   "fr": "{0} essai dans cette section",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "{0} essai · dernier {1}",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
@@ -93641,6 +93689,12 @@
    "fr": "{0} essais cette séance",
    "where": [
     "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} essais dans cette section",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {

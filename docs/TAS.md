@@ -1124,6 +1124,47 @@ jeu) ».
   plus lente, son fichier d'avancement cohérent (autant d'essayeurs listés que de cœurs), arrêté
   proprement, sa candidate écrite.
 
+## Les deux phases d'un entraînement, à l'écran (2.113)
+
+« On ne comprend jamais ce qui se passe : pourquoi je vois des 8 partout, les essais montent mais dans chaque
+section je vois 0 essai sur tous les essayeurs, je vois aucune flèche, rien. » Un entraînement sans course
+commence par une **première phase** : des tours sur tout le niveau où le **faisceau** cherche une première
+course complète, section par section ; puis, dès qu'une course est vérifiée, la **deuxième phase** : les tours
+l'améliorent une section à la fois (le front, une autre section à côté : « Le partage des essayeurs »). Avant
+2.113, rien de la première phase n'arrivait aux écrans :
+
+* seuls les bras du portefeuille (trajectoires, exploration…) créditaient leurs essais à un essayeur : le
+  faisceau, qui fait toute la première phase, n'en créditait aucun (« 0 essai » partout, le total montant) ;
+* seules les trajectoires et les conseils disaient ce qu'ils jouent en direct : aucune flèche du faisceau ;
+* la fenêtre d'un essayeur du faisceau était tout le niveau : son badge sur **chaque** section, « En ce
+  moment » aussi ;
+* une section que le faisceau avait cherchée restait « Pas encore essayée », sa progression « 0 % ».
+
+Depuis 2.113 (`SearchOptions::firstWorker`, `Director::stage`, `Director::live`) :
+
+* chaque fil du faisceau est un essayeur : ses essais lui sont comptés (ceux des sections, des raccords, des
+  attentes de phase, de l'assemblage, de l'affinage), et **la somme des essayeurs est le total** ; la
+  section cherchée à côté du front a les siens (les derniers essayeurs) ;
+* quand le faisceau passe à une section, ses essayeurs y sont (« faisceau », cette section seule) : le badge
+  d'une section et « En ce moment » comptent les essayeurs **qui y sont maintenant** — un essayeur sur tout le
+  niveau qui ne dit pas où il est (l'affinage d'une course entière) n'est compté sur aucune ;
+* chaque essayeur du faisceau dit ce qu'il joue, quelques fois par seconde (toutes les 0,12 s au plus) : le
+  coup qu'il essaie et le chemin de Nova depuis les derniers coups de son état (40 points au plus, un toutes
+  les 4 images) — les flèches de la carte et des sections, son saut ou son pouvoir dans sa ligne ;
+* les essais de chaque section sont comptés (`sectionTries` dans le fichier de progression) : une section
+  cherchée n'est plus « pas encore essayée » ; sa carte « Progression de la section » dit « 12 345 essais
+  dans cette section » (et « points d'accroche : après la première course » tant qu'il n'y en a pas) ;
+* une ligne sous les onglets de la paire dit la phase : « Phase 1 · première course complète : le faisceau
+  cherche section par section (section 3/7) », puis « Phase 2 · amélioration de la meilleure course : sections
+  4 et 6 » ; l'« À propos » (« Le principe ») l'explique en un paragraphe.
+
+Mesuré (`sylvanox_01` ANY%, de rien, 2 essayeurs, 45 s) : les deux essayeurs « faisceau » sur la section 2
+avec 35 700 et 34 932 essais (le total : 70 632), chacun en direct (sa flèche de 32 et 40 points), les
+sections 1 et 2 avec 38 390 et 32 242 essais (« En cours d'exploration »), les autres « Pas encore essayée ».
+Testé par `tests/test_tas_map.cpp` (« during the first phase the beam's essayeurs are counted, shown live,
+in the section they search ») : une recherche de 8 s sur `sylvanox_01`, chaque essayeur crédité, au moins un
+essai en direct avec son chemin, les badges sur la seule section cherchée, ses essais comptés, la phase dite.
+
 **Section.** Le temps de la section sur la meilleure course et sur la course de départ, le gain ou
 la perte, et la **progression** : les points d'accroche cherchés sur la meilleure course actuelle
 parmi ceux qu'elle a (le **recensement** de l'outil). Sa carte (les points cherchés pleins et
@@ -1659,7 +1700,7 @@ ADMINISTRATION › TAS › **IA** a, à droite de ses sous-onglets, un petit bou
 droite, avec son schéma dessiné par les primitives du moteur (rectangles, lignes, triangles, textes
 mesurés). Échap, B de la manette ou « Fermer » la ferment ; LB / RB et les flèches changent de sujet ;
 ce qui est dessous ne réagit pas tant qu'elle est ouverte. Les sujets : le principe (la simulation
-rejouée, essayeurs → candidates → vérification → TAS), le front des essayeurs, juger à l'arrivée, la
+rejouée, essayeurs → candidates → vérification → TAS ; 2.113 : les deux phases d'un entraînement), le front des essayeurs, juger à l'arrivée, la
 mémoire (« améliorable », « essayée 3 fois sans gain »), les conseils (reçu → en cours → terminé), ce
 qu'elle optimise et ce qu'elle ne fait jamais, un glossaire.
 

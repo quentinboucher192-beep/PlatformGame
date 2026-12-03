@@ -482,6 +482,9 @@ struct TasProgress {
     int64_t theoreticalTotalMs = 0;
     TasSearchStats search;
     std::vector<TasAllocation> allocation;
+    /// 2.113: the attempts made in each section so far (the beam's, from the first phase on: a section the beam has
+    /// searched is never « pas encore essayée »; the others' when their window is one section), section 1 first.
+    std::vector<int64_t> sectionTries;
 
     /// The process is done (stopped or failed): nothing more will be written.
     bool finished() const { return phase == TasPhase::Stopped || phase == TasPhase::Failed; }

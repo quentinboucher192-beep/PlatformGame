@@ -393,20 +393,45 @@ std::string tasadmin::adviceShort(const TasAdvice& a, const TasAdviceState* st, 
     return "aucun gain";
 }
 
+bool tasadmin::workerIn(const TasProgress& p, const TasWorker& w, int k) {
+    // Searching one section (the beam there, a slice on a window of one section): that one.
+    if (w.last >= 0 && w.first == w.last) return k == w.first;
+    if (w.live && w.clockMs > 0 && !p.bestSplits.empty()) {
+        // Its try now: the section of its clock on the best run.
+        int s = 0;
+        while (static_cast<size_t>(s) < p.bestSplits.size() && w.clockMs >= p.bestSplits[static_cast<size_t>(s)]) ++s;
+        return s == k;
+    }
+    // A window of several sections: each of them; the whole level, saying nothing of where: none (2.113: never every one).
+    return w.last >= 0 && k >= w.first && k <= w.last;
+}
+
 int tasadmin::essayeursIn(const TasProgress& p, int k) {
     int n = 0;
-    for (const TasWorker& w : p.workers) {
-        if (w.live && w.clockMs > 0 && !p.bestSplits.empty()) {
-            // Its try now: the section of its clock on the best run.
-            int s = 0;
-            while (static_cast<size_t>(s) < p.bestSplits.size() && w.clockMs >= p.bestSplits[static_cast<size_t>(s)]) ++s;
-            n += s == k ? 1 : 0;
-            continue;
-        }
-        const int last = w.last < 0 ? 1000 : w.last;
-        n += k >= w.first && k <= last ? 1 : 0;
-    }
+    for (const TasWorker& w : p.workers) n += workerIn(p, w, k) ? 1 : 0;
     return n;
+}
+
+std::string tasadmin::trainingPhaseText(const TasProgress& p) {
+    char b[200];
+    const int n = std::max(1, p.sections);
+    if (p.bestMs <= 0) {
+        // No verified run yet: the beam goes through the level section by section (the first phase).
+        if (p.section > 0)
+            std::snprintf(b, sizeof b, "Phase 1 · première course complète : le faisceau cherche section par section (section %d/%d)", std::min(p.section, n), n);
+        else
+            std::snprintf(b, sizeof b, "Phase 1 · première course complète : le faisceau cherche section par section");
+        return b;
+    }
+    // A verified run: the rounds improve it, a section at a time (and one more beside it).
+    std::vector<int> where;
+    if (p.focusFirst > 0) where.push_back(p.focusFirst);
+    for (const TasAllocation& a : p.allocation)
+        if (a.trainers > 0 && a.section > 0 && std::find(where.begin(), where.end(), a.section) == where.end() && where.size() < 2) where.push_back(a.section);
+    if (where.empty()) return "Phase 2 · amélioration de la meilleure course : tout le niveau";
+    if (where.size() == 1) std::snprintf(b, sizeof b, "Phase 2 · amélioration de la meilleure course : section %d", where[0]);
+    else std::snprintf(b, sizeof b, "Phase 2 · amélioration de la meilleure course : sections %d et %d", where[0], where[1]);
+    return b;
 }
 
 std::vector<GapMark> tasadmin::gapMarks(const std::vector<std::pair<double, int64_t>>& samples, int64_t minMs, const std::function<Vec2(double)>& feetAt,
@@ -2064,11 +2089,18 @@ void AdminTas::drawSectionTab(const Row& row, const Rect& r, int k) {
                 const float tx = c0.x + rr + ui.s(14), tw = std::max(0.0f, in.right() - tx);
                 const float lh3 = in.h / 3.0f;
                 text("Progression de la section", {tx, in.y, tw, lh3}, 12, th.textDim);
+                // 2.113: the attempts made here (the beam's from the first phase on: a section it searched is never shown untried).
+                const int64_t tries = p && ks < p->sectionTries.size() ? p->sectionTries[ks] : 0;
+                const std::string triesHere = countText(tries) + (tries > 1 ? " essais dans cette section" : " essai dans cette section");
                 if (p && s.found > 0) {
                     char b[160];
                     std::snprintf(b, sizeof b, s.searched > 1 ? "%d points d'accroche cherchés sur %d repérés" : "%d point d'accroche cherché sur %d repérés", s.searched, s.found);
                     text(b, {tx, in.y + lh3, tw, lh3}, 12, th.text);
-                    text("sur la meilleure course actuelle", {tx, in.y + 2 * lh3, tw, lh3}, 12, th.textDim);
+                    text(tries > 0 ? triesHere : std::string("sur la meilleure course actuelle"), {tx, in.y + 2 * lh3, tw, lh3}, 12, th.textDim);
+                } else if (tries > 0) {
+                    text(triesHere, {tx, in.y + lh3, tw, lh3}, 12, th.text);
+                    text(p->bestMs > 0 ? "pas encore de point d'accroche repéré" : "points d'accroche : après la première course", {tx, in.y + 2 * lh3, tw, lh3}, 12,
+                         th.textDim);
                 } else {
                     text(p ? "pas encore de point d'accroche repéré" : "se compte pendant un entraînement", {tx, in.y + lh3, tw, lh3}, 12, th.textDim);
                 }
@@ -2379,8 +2411,7 @@ void AdminTas::drawSectionTab(const Row& row, const Rect& r, int k) {
         if (p)
             for (size_t i = 0; i < p->workers.size(); ++i) {
                 const TasWorker& w = p->workers[i];
-                const int last = w.last < 0 ? 1000 : w.last;
-                if (k < w.first || k > last) continue;
+                if (!workerIn(*p, w, k)) continue;  // (2.113: where it is now, as the badge counts)
                 if (sy + ui.s(22) > sin.bottom() - ui.s(20)) break;
                 R.fillRoundedRect({sin.x, sy + ui.s(5), ui.s(10), ui.s(10)}, ui.s(3), workerColor(i));
                 const std::string count = countText(w.attempts) + (w.attempts > 1 ? " essais" : " essai");

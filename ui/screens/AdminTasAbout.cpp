@@ -215,6 +215,8 @@ float AdminTas::drawAboutTopic(int topic, const Rect& r, float fs, bool draw) {
             title("Le jeu est rejoué à l'identique, image par image");
             para("La partie tourne à 120 images par seconde et donne toujours le même résultat pour les mêmes touches. L'IA essaie donc des millions de suites de touches dans la vraie simulation, et garde seulement ce qui va plus vite.");
             para("Une course n'est jamais estimée : avant d'être écrite, elle est rejouée en entier, comme un replay. Aucun modèle de langage, aucun service en ligne : tout tourne sur cet ordinateur.");
+            // 2.113: the two phases of a training (the line under the tabs says which one runs).
+            para("Deux phases. Sans course encore, le faisceau cherche une première course complète, section par section : on le voit avancer d'onglet en onglet, ses essais comptés dans chaque section. Dès qu'une course est vérifiée, les tours l'améliorent une section à la fois.");
             y += ui.s(10);
             const float top = y;
             const float arrowW = ui.s(46);

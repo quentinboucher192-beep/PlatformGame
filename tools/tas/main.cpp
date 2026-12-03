@@ -427,6 +427,9 @@ int main(int argc, char** argv) {
     opt.phaseLeads = !flag("--no-phase-leads");
     opt.transpositions = !flag("--no-tt");  // 2.111: the transposition table (Transposition.h)
     opt.floor2111 = flag("--floor-2111");   // 2.111.1: the floors of 2.111 (the A/B of « Le plancher »)
+    // 2.113: in a training with the portfolio, --first-refine <s>: the first run found refined that long, then the round ends
+    // and the next ones improve it section by section (-1, the default: to the round's end).
+    opt.firstRefineSeconds = untilStopped && (flag("--portfolio") || !value("--arms", "").empty()) ? std::atof(value("--first-refine", "-1").c_str()) : -1.0;
     const uint64_t baseSeed = static_cast<uint64_t>(std::strtoull(value("--seed", "1").c_str(), nullptr, 10));
     opt.seed = baseSeed;
     opt.log = [&](const std::string& s) { say(s); };
@@ -1829,6 +1832,16 @@ int main(int argc, char** argv) {
         float period = 0.0f;     // ... the cycle of the moving elements the best run meets after it (absorbed)
     };
     std::vector<SectionBook> book(nSections);
+    std::atomic<int> stageTrainers{0};  // 2.113: the essayeurs of a round over the whole level (they follow its stage)
+    // 2.113: the attempts made in each section (the beam's from the first phase on), for the screens.
+    std::unique_ptr<std::atomic<int64_t>[]> sectionTries(new std::atomic<int64_t>[std::max<size_t>(1, nSections)]);
+    for (size_t k = 0; k < std::max<size_t>(1, nSections); ++k) sectionTries[k] = 0;
+    opt.sectionTries = sectionTries.get();
+    opt.sectionTriesCount = static_cast<int>(nSections);
+    training.addRefresh([tries = sectionTries.get(), n = nSections](TasProgress& p) {
+        p.sectionTries.assign(n, 0);
+        for (size_t k = 0; k < n; ++k) p.sectionTries[k] = tries[k].load(std::memory_order_relaxed);
+    });
     std::vector<int> trainersNow(nSections, 0);
     std::vector<float> theory;  // per section (s), for the best run now
     int64_t theoryFor = -1;     // the best time it was computed for
@@ -1887,7 +1900,7 @@ int main(int argc, char** argv) {
                 if (near) t.diag.kind = kTasDiagOptimal;
                 else if (b.verdict == 1) t.diag.kind = kTasDiagAbsorbed, t.diag.leadMs = b.leadMs, t.diag.periodS = b.period;
                 else if (b.verdict == 2) t.diag.kind = kTasDiagDeviated, t.diag.leadMs = b.leadMs;
-                else if (trainersNow[k] > 0 || b.rounds > 0) t.diag.kind = kTasDiagExploring;
+                else if (trainersNow[k] > 0 || b.rounds > 0 || sectionTries[k].load() > 0) t.diag.kind = kTasDiagExploring;
                 else t.diag.kind = kTasDiagUntried;
                 t.diag.text = tasSectionDiagText(t.diag);
                 st.push_back(std::move(t));
@@ -2009,6 +2022,21 @@ int main(int argc, char** argv) {
         }
         verifier.drain();
     };
+    if (opt.onStage) {
+        // 2.113: during a round over the whole level, the essayeurs are where the beam is (the badges, the allocation).
+        auto stage = opt.onStage;
+        opt.onStage = [&, stage](int section, int sections) {
+            stage(section, sections);
+            const int n = stageTrainers.load();
+            if (n <= 0 || section <= 0 || section > static_cast<int>(nSections)) return;
+            {
+                std::lock_guard<std::mutex> l(bookMutex);
+                std::fill(trainersNow.begin(), trainersNow.end(), 0);
+                trainersNow[static_cast<size_t>(section - 1)] = n;
+            }
+            publishTheory();
+        };
+    }
     do {
         ++round;
         roundNow = round;
@@ -2228,6 +2256,7 @@ int main(int argc, char** argv) {
         }
         // 2.106: a Target advice's worker has a core of its own: the round's search takes one less.
         opt.threads = std::max(1, allThreads - (adviceArm && adviceArm->working() && allThreads > 1 ? 1 : 0));
+        opt.firstWorker = allThreads - opt.threads;  // (2.113: the essayeur of an advice's worker is the first one)
         // 2.111 (docs/TAS.md « Le partage des essayeurs », Allocation.h): the front keeps priority, but the section
         // worth the most time after it (its gains for its time, its gap to its theoretical time, the least searched)
         // gets the essayeurs the front does not need — a search of its own, beside the front's, the rest of the
@@ -2259,6 +2288,8 @@ int main(int argc, char** argv) {
                 trainersNow[std::min(nSections - 1, static_cast<size_t>(branchRound ? branch.through() : 0))] += opt.threads;
             if (sideSection >= 0) trainersNow[static_cast<size_t>(sideSection)] += sideTrainers;
         }
+        // 2.113: a round over the whole level (the first phase): its essayeurs move with the beam, section by section.
+        stageTrainers = focusFirst > 0 ? 0 : opt.threads;
         publishTheory();
         const auto roundStarted = std::chrono::steady_clock::now();
         tas::SearchOutcome sideOut;
@@ -2269,7 +2300,8 @@ int main(int argc, char** argv) {
             so.threads = sideTrainers;
             so.windowFirst = so.windowLast = sideSection + 1;
             so.portfolio = nullptr;  // (the beam alone: the portfolio's strategies are the front's)
-            so.director = nullptr;
+            // (2.113: its essayeurs — the last ones, lent — counted and shown live; the director never plans for it)
+            so.firstWorker = opt.firstWorker + opt.threads;
             so.boundRule = portfolio ? portfolio->boundRule : 2;
             so.beam = baseBeam;
             so.seed = opt.seed * 31u + 7u;

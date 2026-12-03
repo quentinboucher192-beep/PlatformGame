@@ -17,6 +17,8 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <thread>
+#include <atomic>
 #include <vector>
 
 #include "engine/core/Application.h"
@@ -37,6 +39,9 @@
 #include "tests/TestFramework.h"
 #include "tools/tas/Advice.h"
 #include "tools/tas/Course.h"
+#include "tools/tas/Director.h"
+#include "tools/tas/Portfolio.h"
+#include "tools/tas/Search.h"
 #include "tools/tas/Map.h"
 #include "tools/tas/Output.h"
 #include "tools/tas/Sim.h"
@@ -266,6 +271,97 @@ TEST_CASE("tas map: the essayeurs command — never an advice, bounded, applied 
     board.add(c);
     CHECK(applied == std::vector<int>({4, 2}));
     CHECK(board.states().empty() && !board.wantsCore());
+}
+
+TEST_CASE("tas map (2.113): during the first phase the beam's essayeurs are counted, shown live, in the section they search") {
+    // « On ne comprend jamais ce qui se passe » : during a round over the whole level (no run yet) the beam searched
+    // section by section, but no essayeur was credited with its attempts (« 0 essai » while the total climbed), none
+    // played anything live (no way on the map), each one's window was the whole level (a badge « 2 » on every
+    // section) and no section was ever « essayée ».
+    ContentDatabase content;
+    content.reload();
+    auto level = content.loadLevel("sylvanox_01");
+    CHECK(level.has_value());
+    if (!level) return;
+    tas::Portfolio portfolio(content, *level, RunCategory::AnyPercent, 2, 1);
+    tas::Director director(portfolio, 2);
+    tas::Course course(*level, content, RunCategory::AnyPercent);
+    const size_t sections = course.sectionEnds().size();
+    std::unique_ptr<std::atomic<int64_t>[]> tries(new std::atomic<int64_t>[sections]);
+    for (size_t k = 0; k < sections; ++k) tries[k] = 0;
+    tas::SearchOptions o;
+    o.budgetSeconds = 8.0;
+    o.threads = 2;
+    o.director = &director;
+    o.sectionTries = tries.get();
+    o.sectionTriesCount = static_cast<int>(sections);
+    std::atomic<int> stage{0};
+    o.onStage = [&](int section, int) { stage = section; };
+    // The progress file as cosmic_tas writes it (its essayeurs), read a few times a second while the search runs.
+    auto progressNow = [&] {
+        TasProgress p;
+        p.sections = static_cast<int>(sections);
+        for (const tas::WorkerState& w : director.workers()) {
+            TasWorker x{w.arm, w.first, w.last, w.attempts};
+            if (w.live) {
+                x.live = true;
+                x.clockMs = static_cast<int64_t>(std::llround(static_cast<double>(w.now.clock) * 1000.0));
+                x.x = static_cast<int>(std::lround(w.now.feet.x));
+                x.y = static_cast<int>(std::lround(w.now.feet.y));
+                for (const Vec2& q : w.now.path) x.path.push_back(static_cast<int>(std::lround(q.x))), x.path.push_back(static_cast<int>(std::lround(q.y)));
+            }
+            p.workers.push_back(std::move(x));
+        }
+        return p;
+    };
+    std::atomic<bool> done{false};
+    int samples = 0, badgesRight = 0, liveWithWay = 0;
+    std::thread watcher([&] {
+        while (!done.load()) {
+            const int s = stage.load();
+            const TasProgress p = progressNow();
+            if (s > 0) {
+                ++samples;
+                bool right = tasadmin::essayeursIn(p, s - 1) == 2;
+                for (int k = 0; k < static_cast<int>(sections); ++k)
+                    if (k != s - 1) right = right && tasadmin::essayeursIn(p, k) == 0;
+                badgesRight += right ? 1 : 0;
+                for (const TasWorker& w : p.workers) liveWithWay += w.live && w.path.size() >= 4 && w.arm == "beam" ? 1 : 0;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(150));
+        }
+    });
+    const tas::SearchOutcome r = tas::search(content, *level, o);
+    done = true;
+    watcher.join();
+    CHECK(r.explored > 0);
+    // Each essayeur credited with its attempts, the two together with all of the beam's (none counted twice).
+    int64_t credited = 0;
+    for (const tas::WorkerState& w : director.workers()) {
+        CHECK(w.attempts > 0);
+        CHECK(w.arm == "beam");
+        credited += w.attempts;
+    }
+    CHECK(credited > 0 && credited <= r.explored);
+    // Live: the way of what they play (a few points at least), as the map draws it.
+    CHECK(liveWithWay > 0);
+    // The badges: both essayeurs on the section the beam searches, none on the others (never « 2 » everywhere).
+    CHECK(samples > 0);
+    CHECK(badgesRight > 0 && badgesRight * 10 >= samples * 9);  // (a sample may fall between two sections)
+    // The section the beam searched has its attempts (never « pas encore essayée »), the others none yet.
+    CHECK(tries[0].load() > 0);
+    int64_t inSections = 0;
+    for (size_t k = 0; k < sections; ++k) inSections += tries[k].load();
+    CHECK(inSections <= r.explored);
+    // The phase said in one line (the header of the training's tabs).
+    TasProgress p = progressNow();
+    p.section = 1;
+    const std::string phase = tasadmin::trainingPhaseText(p);
+    CHECK(phase.find("Phase 1") == 0 && phase.find("(section 1/7)") != std::string::npos);
+    p.bestMs = 71258;
+    p.focusFirst = 4;
+    p.allocation = {{4, 1, 0.5}, {6, 1, 0.3}};
+    CHECK(tasadmin::trainingPhaseText(p) == "Phase 2 · amélioration de la meilleure course : sections 4 et 6");
 }
 
 TEST_CASE("tas map: the advice board — received, tested on its core, reported, its run's verdict") {
