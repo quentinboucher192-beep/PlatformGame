@@ -54,8 +54,12 @@ ValueError valueError(const Mlp& net, const std::vector<float>& x, const std::ve
 
 struct ValueTrainOptions {
     int epochs = 4;
+    int newEpochs = 20;  // at least, for a network just made
     size_t batch = 128;
     AdamOptions adam;
+    /// The labels are the time ONE run took from a state, slow runs included: the network aims at their lower
+    /// quartile (the time the good runs took), not at their mean (docs/TAS.md « Le réseau de neurones »).
+    float quantile = 0.25f;
     uint64_t seed = 1;
     std::vector<int> hidden = {96, 96};
     double maxSeconds = 1.0e9;                // stops after the epoch that passes it
@@ -69,8 +73,11 @@ struct ValueReport {
     int epochs = 0;
     double seconds = 0.0;
     float loss = 0.0f;
+    bool made = false;  // a new network (none before, or its data grown fourfold)
     ValueError validation;
 };
+/// A network is made again when its training rows have grown this many times since its scales were fitted.
+inline constexpr uint64_t kRefitGrowth = 4;
 
 /// `o.epochs` passes of Adam over the training rows of `data` (the held-out runs apart), the
 /// batches in an order drawn from `o.seed`. `net` is made (fitted to the data's scales) when it is
@@ -115,6 +122,8 @@ public:
     bool save();
     /// Forget both (--value-fresh).
     void reset();
+    /// A new network at the next training, on the data kept (--value-refit).
+    void forgetNetwork();
 
     ValueGuide& guide() { return *guide_; }
     const ValueFeatures& features() const { return *fx_; }
@@ -193,7 +202,8 @@ TasValue valueStatusOf(const ValueSystem& s);
 /// `cosmic_tas <niveau> <catégorie> --train-value` (offline): the runs given (--value-run, --seed-replay, several)
 /// added to the pair's data, `--value-epochs` epochs (30) of training, the error on the held-out runs and along each
 /// --value-holdout run (never learned), the files saved. `--value-eval <replay>`: only the error along it.
-/// `--value-fresh`: from nothing. The exit code.
+/// `--value-fresh`: from nothing; `--value-refit`: a new network on the data kept; `--value-quantile q`: the
+/// quantile the loss aims at (AdamOptions::quantile). The exit code.
 int valueCommand(const std::vector<std::string>& args, const ValueSystem::Setup& s);
 
 }  // namespace cosmic::tas

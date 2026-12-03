@@ -115,14 +115,21 @@ ValueReport trainValue(Mlp& net, const ValueDataset& data, const ValueTrainOptio
     r.validationRows = val.size();
     r.runs = data.runs();
     if (train.empty()) return r;
-    if (net.empty() || net.inputs() != data.dim()) {
+    // A new network when there is none, of another shape, or when its data has grown fourfold since its scales were
+    // fitted (the first ones, on a few situations of the first sections, would not fit the level): trained longer.
+    int epochs = o.epochs;
+    if (net.empty() || net.inputs() != data.dim() || train.size() >= kRefitGrowth * std::max<uint64_t>(1, net.fittedOn())) {
         net = Mlp(data.dim(), o.hidden, o.seed);
         net.fitScales(data.x(), data.y(), train);
+        epochs = std::max(epochs, o.newEpochs);
+        r.made = true;
     }
     // The batches' order: from the seed and the steps already taken (the same data and network, the same order).
     ValueRng rng(o.seed * 0x9E3779B97F4A7C15ull + static_cast<uint64_t>(net.steps()) + 1u);
     const size_t batch = std::max<size_t>(1, o.batch);
-    for (int e = 0; e < o.epochs; ++e) {
+    AdamOptions adam = o.adam;
+    adam.quantile = std::clamp(o.quantile, 0.05f, 0.95f);
+    for (int e = 0; e < epochs; ++e) {
         for (size_t i = train.size(); i > 1; --i) std::swap(train[i - 1], train[static_cast<size_t>(rng.below(i))]);
         double loss = 0.0;
         size_t batches = 0;
@@ -132,7 +139,7 @@ ValueReport trainValue(Mlp& net, const ValueDataset& data, const ValueTrainOptio
                 stopped = true;
                 break;
             }
-            loss += net.step(data.x(), data.y(), data.w(), train.data() + at, std::min(batch, train.size() - at), o.adam);
+            loss += net.step(data.x(), data.y(), data.w(), train.data() + at, std::min(batch, train.size() - at), adam);
             ++batches;
         }
         r.loss = batches > 0 ? static_cast<float>(loss / static_cast<double>(batches)) : 0.0f;
@@ -234,6 +241,11 @@ bool ValueSystem::save() {
         ok = writeAtomic(modelFile(), b.out) && ok;
     }
     return ok;
+}
+
+void ValueSystem::forgetNetwork() {
+    std::lock_guard<std::mutex> w(work_);
+    net_ = Mlp();
 }
 
 void ValueSystem::reset() {
@@ -510,6 +522,8 @@ int valueCommand(const std::vector<std::string>& args, const ValueSystem::Setup&
         ValueTrainOptions o;
         o.epochs = std::clamp(values("--value-epochs").empty() ? 30 : std::atoi(values("--value-epochs").back().c_str()), 1, 10000);
         o.seed = setup.seed;
+        if (!values("--value-quantile").empty()) o.quantile = static_cast<float>(std::atof(values("--value-quantile").back().c_str()));
+        if (has("--value-refit")) vs.forgetNetwork();
         const ValueReport r = vs.train(o, [&](int epoch, float loss) {
             if (epoch % 5 == 0 || epoch == o.epochs) {
                 char line[120];
@@ -537,7 +551,11 @@ int valueCommand(const std::vector<std::string>& args, const ValueSystem::Setup&
     }
     for (const std::string& f : held) {
         std::vector<InputFrame> run;
-        if (read(f, run)) error("Le long de " + Paths::toUtf8(Paths::fromUtf8(f).filename()), vs.accuracyAlong(run));
+        if (!read(f, run)) continue;
+        // (named by its last folders: the files are often all « ANY_PERCENT.cprz »)
+        const fs::path p = Paths::fromUtf8(f);
+        const std::string name = Paths::toUtf8(p.parent_path().parent_path().filename() / p.parent_path().filename() / p.filename());
+        error("Le long de " + name, vs.accuracyAlong(run));
     }
     return 0;
 }

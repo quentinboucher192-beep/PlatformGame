@@ -81,12 +81,15 @@ struct AdamOptions {
     float beta1 = 0.9f, beta2 = 0.999f, eps = 1.0e-8f;
     float decay = 1.0e-5f;  // decoupled weight decay (AdamW), on the weights only
     float huber = 1.0f;     // the Huber loss's threshold, in the labels' standard deviations
+    /// The quantile the loss aims at (0.5: the middle, the plain Huber loss; lower: an estimate too high costs
+    /// more than one too low, the network aims under most labels — the time the good runs took, not the mean).
+    float quantile = 0.5f;
 };
 
 class Mlp {
 public:
     static constexpr int kMaxWidth = 512;
-    static constexpr uint32_t kFormat = 1;
+    static constexpr uint32_t kFormat = 2;
 
     Mlp() = default;
     /// `inputs` → each of `hidden` (ReLU) → 1; He-initialised from `seed`.
@@ -107,6 +110,8 @@ public:
     Normalizer norm;
     float yMean = 0.0f, yScale = 1.0f;
     void fitScales(const float* x, const float* y, const std::vector<uint32_t>& rows);
+    /// How many rows the scales were fitted on (a network made when its data has grown much: trainValue).
+    uint64_t fittedOn() const { return fitted_; }
 
     /// One step of Adam over the mini-batch `rows` (of `x`: inputs() floats each; `y` the labels,
     /// `w` their weights, null: 1): the batch's weighted mean loss (Huber, in standard deviations).
@@ -125,6 +130,7 @@ private:
     std::vector<std::vector<float>> mW_, vW_, mb_, vb_;  // Adam's moments
     std::vector<std::vector<float>> gW_, gb_;            // a batch's gradients (scratch)
     int64_t t_ = 0;
+    uint64_t fitted_ = 0;
 };
 
 }  // namespace cosmic::tas

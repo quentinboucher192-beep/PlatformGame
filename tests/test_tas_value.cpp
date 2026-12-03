@@ -81,3 +81,32 @@ TEST_CASE("tas value: the same seed gives the same network, and its file gives i
     other[4] ^= 0x7F;
     CHECK(!tas::Mlp::decode(other.data(), other.size()).has_value());
 }
+
+TEST_CASE("tas value: a lower quantile aims under the noisy labels") {
+    // y = x0 ± 2 (half the rows each way): the middle aims at x0, the lower quartile under it.
+    tas::ValueRng rng(21);
+    std::vector<float> x, y;
+    std::vector<uint32_t> rows;
+    for (uint32_t i = 0; i < 3000; ++i) {
+        const float v = rng.unit() * 4.0f - 2.0f;
+        x.push_back(v);
+        y.push_back(v + (i % 2 ? 2.0f : -2.0f));
+        rows.push_back(i);
+    }
+    auto fit = [&](float q) {
+        tas::Mlp net(1, {16}, 4);
+        net.fitScales(x.data(), y.data(), rows);
+        tas::AdamOptions o;
+        o.lr = 3.0e-3f;
+        o.quantile = q;
+        for (int e = 0; e < 30; ++e)
+            for (size_t at = 0; at < rows.size(); at += 64) net.step(x.data(), y.data(), nullptr, rows.data() + at, std::min<size_t>(64, rows.size() - at), o);
+        double bias = 0.0;
+        for (size_t i = 0; i < rows.size(); ++i) bias += static_cast<double>(net.predict(x.data() + i)) - x[i];
+        return bias / static_cast<double>(rows.size());
+    };
+    const double middle = fit(0.5f), low = fit(0.25f);
+    std::printf("    écart au milieu des étiquettes : %.2f (quantile 0,5), %.2f (quantile 0,25)\n", middle, low);
+    CHECK(std::abs(middle) < 0.4);
+    CHECK(low < middle - 0.4);
+}

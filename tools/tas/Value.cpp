@@ -183,6 +183,7 @@ void Mlp::fitScales(const float* x, const float* y, const std::vector<uint32_t>&
     const double m = s / n;
     yMean = static_cast<float>(m);
     yScale = static_cast<float>(std::max(1.0e-3, std::sqrt(std::max(0.0, s2 / n - m * m))));
+    fitted_ = rows.size();
 }
 
 void Mlp::ensureTraining() {
@@ -232,9 +233,11 @@ float Mlp::step(const float* x, const float* y, const float* w, const uint32_t* 
         const float target = (y[r] - yMean) / yScale;
         const float res = act[L][0] - target;
         const float ar = std::abs(res);
-        lossSum += weight * (ar <= o.huber ? 0.5 * res * res : o.huber * (ar - 0.5 * o.huber));
+        // (asymmetric when quantile != 0.5: an estimate above the label weighs 2(1 − q), below it 2q)
+        const float side = res > 0.0f ? 2.0f * (1.0f - o.quantile) : 2.0f * o.quantile;
+        lossSum += weight * side * (ar <= o.huber ? 0.5 * res * res : o.huber * (ar - 0.5 * o.huber));
         wSum += weight;
-        delta[0] = weight * std::clamp(res, -o.huber, o.huber);
+        delta[0] = weight * side * std::clamp(res, -o.huber, o.huber);
         // Back through the layers: the gradient of each weight, the delta of the layer below.
         for (size_t l = L; l-- > 0;) {
             const int in = width_[l], out = width_[l + 1];
@@ -291,6 +294,7 @@ std::vector<uint8_t> Mlp::encode() const {
     w.f32(yMean);
     w.f32(yScale);
     w.i64(t_);
+    w.u64(fitted_);
     for (size_t l = 0; l < W_.size(); ++l) {
         w.floats(W_[l].data(), W_[l].size());
         w.floats(b_[l].data(), b_[l].size());
@@ -317,6 +321,7 @@ std::optional<Mlp> Mlp::decode(const uint8_t* data, size_t size) {
     m.yMean = r.f32();
     m.yScale = r.f32();
     m.t_ = r.i64();
+    m.fitted_ = r.u64();
     const size_t L = m.width_.size() - 1;
     m.W_.resize(L);
     m.b_.resize(L);

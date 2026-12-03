@@ -355,7 +355,7 @@ struct TasSectionBest {
 /// « X.progress.json » → « X.progress.candidate.cprz ».
 fs::path tasCandidateFileFor(const fs::path& progressFile);
 /// The TAS's network for the pair (docs/TAS.md « Le réseau de neurones », cosmic_tas --value / --train-value): the
-/// situations it learns from, its error on the runs held out (ms: the mean, the 90th percentile; 0: not trained yet),
+/// situations it learns from, its error on the runs held out (ms: the mean, the 90th percentile; 0: not measured yet),
 /// when it was last trained (ISO). Absent: no network for the pair.
 struct TasValue {
     int64_t samples = 0, maeMs = 0, p90Ms = 0;
