@@ -1103,6 +1103,12 @@ void AdminTas::drawRow(const Row& row, const Rect& r, float actionsW) {
         if (ui.acceptsInput() && ui.usingPointer() && box.contains(ui.input().mousePos()) && charts::showTip(ui, rowTip_, {box.center().x, box.y}, box))
             rowTip_.title = "Hors ligne : l'entraînement tourne sur cet ordinateur sans le verrou du serveur ; son temps et ses essais sont gardés ici et envoyés dès que le serveur répond.";
     }
+    if (st == Status::Failed && !line2.empty()) {
+        // 2.111.1: the whole reason of a failure (a crash of the tool and its last line), shortened in its column.
+        const Rect box = colBox(5, true);
+        if (ui.acceptsInput() && ui.usingPointer() && box.contains(ui.input().mousePos()) && charts::showTip(ui, rowTip_, {box.center().x, box.y}, box))
+            rowTip_.title = line2;
+    }
 }
 
 }  // namespace cosmic

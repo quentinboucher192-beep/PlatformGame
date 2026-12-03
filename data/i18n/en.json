@@ -17177,6 +17177,11 @@
     "Réseau : {0} situations apprises · erreur ±{1} s": "Network: {0} {0|situation|situations} learned · error ±{1} s",
     "Réseau : {0} situations recueillies, pas encore entraîné": "Network: {0} {0|situation|situations} collected, not trained yet",
     "Réseau : {0} situation apprise": "Network: {0} {0|situation|situations} learned",
-    "Réseau : {0} situations apprises": "Network: {0} {0|situation|situations} learned"
+    "Réseau : {0} situations apprises": "Network: {0} {0|situation|situations} learned",
+    "L'outil cosmic_tas s'est arrêté de façon inattendue ({0})": "The cosmic_tas tool stopped unexpectedly ({0})",
+    "code 0x{0}": "code 0x{0}",
+    "code {0}": "code {0}",
+    "signal {0}": "signal {0}",
+    "{0} ; dernière ligne : {1}": "{0}; last line: {1}"
   }
 }

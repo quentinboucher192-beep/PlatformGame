@@ -16685,6 +16685,12 @@
    ]
   },
   {
+   "fr": "code 0x{0}",
+   "where": [
+    "game/tas/TasTraining.cpp"
+   ]
+  },
+  {
    "fr": "Code copié",
    "where": [
     "ui/screens/AdminEnemies.cpp"
@@ -16732,6 +16738,12 @@
     "server/src/challenges.ts",
     "server/src/globe.ts",
     "server/src/leaderboards.ts"
+   ]
+  },
+  {
+   "fr": "code {0}",
+   "where": [
+    "game/tas/TasTraining.cpp"
    ]
   },
   {
@@ -40583,6 +40595,12 @@
    "fr": "L'ordre des ennemis d'une arène, quand tu le lui conseilles.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "L'outil cosmic_tas s'est arrêté de façon inattendue ({0})",
+   "where": [
+    "game/tas/TasTraining.cpp"
    ]
   },
   {
@@ -75223,6 +75241,12 @@
    ]
   },
   {
+   "fr": "signal {0}",
+   "where": [
+    "game/tas/TasTraining.cpp"
+   ]
+  },
+  {
    "fr": "Signaler",
    "where": [
     "ui/online/CommentsPanel.cpp",
@@ -92385,6 +92409,12 @@
    "fr": "{0} : égalité avec {1}",
    "where": [
     "ui/screens/ResultsScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} ; dernière ligne : {1}",
+   "where": [
+    "game/tas/TasTraining.cpp"
    ]
   },
   {

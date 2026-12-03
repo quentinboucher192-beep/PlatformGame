@@ -3,6 +3,7 @@
 #include <SDL3/SDL.h>
 
 #include <algorithm>
+#include <cstdio>
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
@@ -859,16 +860,30 @@ bool TasTraining::setThreads(int n, std::string* why) {
     return true;
 }
 
-void TasTraining::ended(Job& j) {
+std::string tasEndedReason(const TasProgress* p, int exitCode) {
+    const std::string last = p ? p->message : std::string();
+    // cosmic_tas's own ends (tools/tas/main.cpp finish()): the phase written, then an exit with 0, 1 or 2.
+    if (p && (p->phase == TasPhase::Failed || p->phase == TasPhase::Stopped) && exitCode >= 0 && exitCode <= 2)
+        return last.empty() ? std::string("cosmic_tas s'est arrêté") : last;
+    char how[32];
+    if (exitCode < 0 && exitCode > -256) std::snprintf(how, sizeof how, "signal %d", -exitCode);  // (Linux, macOS)
+    else if (exitCode < 0) std::snprintf(how, sizeof how, "code 0x%08X", static_cast<unsigned>(exitCode));  // (Windows: 0xC0000005...)
+    else std::snprintf(how, sizeof how, "code %d", exitCode);
+    const std::string why = "L'outil cosmic_tas s'est arrêté de façon inattendue (" + std::string(how) + ")";
+    return last.empty() ? why : why + " ; dernière ligne : " + last;
+}
+
+void TasTraining::ended(Job& j, int exitCode) {
     readProgress(j);
     if (j.process) {
         SDL_DestroyProcess(j.process);
         j.process = nullptr;
     }
     if (j.state == JobState::Running) {
-        // Ended by itself (a failure: the level, the seed...): its last words say why.
+        // Ended by itself: a failure it said (the level, the seed...: its own words), or a crash of the tool, said as
+        // such (2.111.1: its last progress message is then an ordinary log line, kept as context only).
         j.state = JobState::Failed;
-        j.error = j.progress && !j.progress->message.empty() ? j.progress->message : std::string("cosmic_tas s'est arrêté");
+        j.error = tasEndedReason(j.progress ? &*j.progress : nullptr, exitCode);
         say(j.pair.levelId + " · " + categoryLabel(j.pair.category) + " : " + j.error, true);
     } else if (j.state == JobState::Stopping) {
         j.state = JobState::Finished;
@@ -910,7 +925,7 @@ void TasTraining::update(float dt) {
         if (j.state == JobState::Stopping && now - j.stopAsked >= kReleaseGrace) release(j);
         if (j.state == JobState::Stopping && j.process && now - j.stopAsked >= kStopGrace) SDL_KillProcess(j.process, true);
         int code = 0;
-        if (poll && j.process && SDL_WaitProcess(j.process, false, &code)) ended(j);
+        if (poll && j.process && SDL_WaitProcess(j.process, false, &code)) ended(j, code);
     }
     // The ended trainings leave the list (a failure stays said in its pair's line: failureOf).
     for (const auto& j : jobs_)

@@ -267,7 +267,7 @@ std::string ValueSystem::summary() const {
     else if (st.maeMs <= 0) std::snprintf(error, sizeof error, "erreur pas encore mesurée");
     else std::snprintf(error, sizeof error, "erreur %lld ms (p90 %lld ms)", static_cast<long long>(st.maeMs), static_cast<long long>(st.p90Ms));
     char line[300];
-    std::snprintf(line, sizeof line, "Réseau du TAS : %lld situations, %s ; %lld états estimés pour la recherche (%.1f µs chacun)", static_cast<long long>(st.samples), error,
+    std::snprintf(line, sizeof line, "Réseau du TAS : %lld situations, %s ; %lld états estimés pour la recherche (%.1f μs chacun)", static_cast<long long>(st.samples), error,
                   static_cast<long long>(n), n > 0 ? static_cast<double>(ns) / static_cast<double>(n) / 1000.0 : 0.0);
     return line;
 }

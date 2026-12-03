@@ -247,7 +247,7 @@ private:
     void requestStop(Job& j);
     void release(Job& j);
     void readProgress(Job& j);
-    void ended(Job& j);
+    void ended(Job& j, int exitCode);
     void say(const std::string& m, bool error);
     /// The server's answer to a heartbeat or a release that carried `sent`.
     void curveAnswer(const TasPair& p, const std::string& hash, const std::string& lease, const CurveSend& sent, const ApiResult& r);
@@ -273,5 +273,12 @@ private:
 };
 
 const char* tasJobStateLabel(TasTraining::JobState s);
+
+/// 2.111.1: why a training's cosmic_tas ended by itself, from its exit code (SDL_WaitProcess: its code, a negative
+/// signal on Linux, an exception code such as 0xC0000005 on Windows) and its progress file (`p`; none: it wrote
+/// none). A failure it said itself (its phase « Failed » or « Stopped » written, a code 0 to 2): its own words. Any
+/// other end is a crash of the tool, said as such, its last line kept as context (« dernière ligne : … »): that last
+/// progress message is an ordinary log line, never the reason.
+std::string tasEndedReason(const TasProgress* p, int exitCode);
 
 }  // namespace cosmic
