@@ -157,6 +157,12 @@ voulu.
   pause (une ligne dans le panneau d'équipe), la règle des 60 s de reconnexion ne change pas.
 * **Pile faible** (seulement si SDL donne la charge, sur batterie, 15 % ou moins) : une ligne dans
   le panneau d'équipe, sans pause.
+* **La pause** (2.112, la même qu'en solo : [README › Menu pause](../README.md#menu-pause)) : sur un même
+  PC elle arrête toute l'équipe (*Recommencer* une nouvelle tentative, *Guide des pouvoirs*, l'éditeur du
+  HUD depuis *Mode concentré*) ; en ligne et en réseau local la partie continue : bandeau rouge, voile plus
+  léger, ni *Recommencer* ni écran ouvert par-dessus le jeu. Son onglet **Groupe** : les éclats, morts,
+  ennemis et réanimations de l'équipe, chaque joueur (cœurs, « À TERRE », distance au joueur de ce PC et
+  latence quand elle est mesurée, en ligne) et le parcours de l'équipe.
 * Rien de tout cela ne touche la simulation : les choix passent par les trames (`InputFrame`),
   les empreintes de référence ne changent pas.
 * Un joueur local n'a pas besoin de compte. Il peut se connecter à son compte dans le salon

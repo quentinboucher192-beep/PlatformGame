@@ -94,8 +94,16 @@ segment 1 part du départ du niveau.
 | Recommencer (contre-la-montre, entraînement) | R | Vue |
 
 Toutes se changent dans *Paramètres → Contrôles*. Les options des fantômes (nombre à la fois,
-opacité, couleurs, noms, écart, panneau) sont dans la pause (*Fantômes*) et sur l'écran
-d'avant le départ.
+opacité, couleurs, noms, écart, panneau) sont dans la pause (*Fantômes*, onglet *Segment* en
+entraînement, *Réglages* sinon) et sur l'écran d'avant le départ.
+
+**Jouer sans fantôme** (2.112) : *Fantômes visibles* (pause › Réglages), *Afficher les fantômes*
+(options des fantômes) et **G** changent le même réglage, **enregistré aussitôt** et suivi par toutes
+les parties suivantes, quels que soient les fantômes choisis avant le départ (écran des fantômes,
+« Fantôme » d'un entraînement, enchaînements, défis) ; masqués, la partie le rappelle une fois
+(« G : afficher les fantômes »), et l'écran des fantômes ne coche plus votre meilleur temps tout seul.
+Avant 2.112, les fantômes choisis avant le départ s'affichaient malgré le réglage : décochés dans la
+pause, ils revenaient à l'essai suivant, et G ne gardait rien.
 
 ### Performances
 
@@ -679,11 +687,12 @@ sont communes aux deux modes (deux éléments ne se chevauchent dans aucun des d
 **messages du niveau** (indications, titres de pouvoirs et de boss) s'affichent ou non dans
 chaque mode.
 
-Dans le **menu pause**, la ligne « Mode concentré » montre son état (ACTIVÉ / DÉSACTIVÉ) et
-son interrupteur, comme la ligne « Invincible (admin) » des administrateurs : un clic sur la
-ligne, Entrée ou A l'active ou le désactive. La flèche « › » au bout de la ligne (ou →, la
-croix directionnelle à droite, quand la ligne a le focus) ouvre l'éditeur du HUD directement
-sur son onglet « Mode concentré » ; au retour, la pause montre ce qui a été enregistré.
+Dans le **menu pause** (onglet *Réglages*, 2.112), la ligne « Mode concentré » montre son état
+(ACTIVÉ / DÉSACTIVÉ) et son interrupteur, comme la ligne « Invincible (admin) » des administrateurs
+(onglet *Segment*) : un clic sur la ligne, Entrée ou A l'active ou le désactive. La flèche « › » au
+bout de la ligne (ou →, la croix directionnelle à droite, quand la ligne a le focus) ouvre l'éditeur
+du HUD directement sur son onglet « Mode concentré » ; au retour, la pause montre ce qui a été
+enregistré, la ligne à nouveau choisie. Le reste du menu pause : [README › Menu pause](../README.md#menu-pause).
 
 ---
 

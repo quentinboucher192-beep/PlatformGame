@@ -1,6 +1,6 @@
 #pragma once
 
-// 2.112 — the pause menu redesigned (the approved mockup; docs/MENU_PAUSE.md): the same frame in every mode, the solo
+// 2.112 — the pause menu redesigned (the approved mockup; README « Menu pause »): the same frame in every mode, the solo
 // pause (PauseScene: campaign, training, a boss training, a challenge, the editor's test, the tutorial), a team's
 // (CoopGameScene, one PC or online) and a raid's (RaidGameScene).
 //
