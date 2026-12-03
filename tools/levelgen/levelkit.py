@@ -551,6 +551,9 @@ class Level:
         # 2.17: ranking generation 8 (power energy costs by strength, a boss's creatures
         # vanish with it): a new revision of every campaign level, fresh rankings.
         meta["revision"] = max(8, meta.get("revision", 0) + 1) if meta.get("revision", 0) < 8 else meta["revision"]
+        # 2.112: ranking generation 9 (simulation 22: each enemy draws from its own random stream, each zone
+        # between two checkpoints waits for the players): a new revision of every campaign level, fresh rankings.
+        meta["revision"] += 1
         ids = [o["id"] for o in self.data["objects"]]
         assert len(ids) == len(set(ids)), "duplicate ids"
         with open(path, "w", encoding="utf-8") as f:

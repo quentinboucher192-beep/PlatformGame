@@ -135,7 +135,7 @@ bool sameRects(const std::vector<Rect>& a, const std::vector<Rect>& b) {
 
 TEST_CASE("held start (19): the level is the same when Nova can move, its intro watched or skipped") {
     CHECK(kSimulationVersion >= 19 && kHeldStartSimulation == 19);
-    CHECK(kRankingGeneration == 8);  // the records are kept (the player asked for it)
+    CHECK(kRankingGeneration == 9);  // 19 kept the records; 2.112 (simulation 22): a new generation
     // sylvanox_01: Nova appears during its intro (« spawnPlayer »); aethra_01 and confins_01: after it.
     const auto inputs = script(2026, 120 * 20);
     for (const char* level : {"sylvanox_01", "aethra_01", "confins_01"}) {

@@ -1,7 +1,10 @@
 // Notifications of the main menu: new content, campaign levels modified (records dropped),
 // versions and installers.
 
+#include "engine/core/FileUtil.h"
+#include "engine/core/Paths.h"
 #include "game/content/ContentDatabase.h"
+#include "game/online/LevelFingerprint.h"
 #include "game/progression/NewsCenter.h"
 #include "game/records/Records.h"
 #include "tests/TestFramework.h"
@@ -140,6 +143,63 @@ TEST_CASE("news: a best time set on a downloaded revision is never dropped at st
     n2.apply(snap({{"b_01", "v2"}}), r2, "2.50.0", Json::object());
     CHECK(r2.get("b_01")->bestTime == 0.0f);
     CHECK(has(n2, "record"));
+}
+
+// 2.112 (simulation 22, ranking generation 9): new rules of the simulation. One news says why every level's
+// fingerprint changed and every record stops counting (never a « Niveau modifié » per level); a record of before is
+// never kept, not even on a version kept without a major change; the next start says nothing more.
+TEST_CASE("news: new rules of the simulation (a new generation of the rankings) reset every record, said once") {
+    const fs::path file = Paths::savesDir() / "news.json";
+    std::error_code ec;
+    fs::create_directories(file.parent_path(), ec);
+    // What a game of 2.110 saved: the levels it saw, no generation (8 then).
+    const Json known = {{"levels", {{"a_01", "h1"}, {"a_02", "k1"}}}, {"powers", {"dash"}}, {"enemies", {"glowmite"}}, {"bosses", {"sentinel"}}};
+    CHECK(FileUtil::saveJson(file, Json{{"format", "cosmic.news"}, {"version", 1}, {"lastVersion", "2.110.0"}, {"known", known}, {"items", Json::array()}}));
+    RecordsManager records;
+    for (const char* id : {"a_01", "a_02"}) {
+        RunResult run;
+        run.levelId = id;
+        run.completed = true;
+        run.time = 70.0f;
+        run.medal = Medal::Gold;
+        run.levelHash = std::string(id) == "a_01" ? "h1" : "k1";
+        records.submit(run);
+    }
+    NewsCenter n;
+    n.load();
+    CHECK(n.knownGeneration() == 8);
+    CHECK(n.rulesChanged());
+    NewsCenter::Snapshot now = snap({{"a_01", "h2"}, {"a_02", "k2"}});
+    now.keptLevels["a_02"] = {"k1"};  // a_02's version of before kept without a major change: not across new rules
+    n.apply(now, records, "2.112.0", Json::object());
+    CHECK(has(n, "rules"));
+    CHECK(!has(n, "level_changed"));
+    CHECK(records.get("a_01")->bestTime == 0.0f);
+    CHECK(records.get("a_02")->bestTime == 0.0f);
+    int lost = 0;
+    for (const auto& it : n.items())
+        if (it.kind == "record") {
+            ++lost;
+            CHECK(it.text.find("nouvelles règles") != std::string::npos);
+        }
+    CHECK(lost == 2);
+    CHECK(n.knownGeneration() == kRankingGeneration);
+    CHECK(n.rulesChanged());  // for the rest of this session (the revisions checked after the news)
+    CHECK(n.save());
+    // The next start: nothing more, the rules are known.
+    NewsCenter next;
+    next.load();
+    CHECK(next.knownGeneration() == kRankingGeneration);
+    CHECK(!next.rulesChanged());
+    const size_t before = next.items().size();
+    next.apply(now, records, "2.112.0", Json::object());
+    CHECK(next.items().size() == before);
+    // A fresh install: no generation seen, nothing to say.
+    fs::remove(file, ec);
+    NewsCenter fresh;
+    fresh.load();
+    CHECK(fresh.knownGeneration() == 0);
+    CHECK(!fresh.rulesChanged());
 }
 
 TEST_CASE("news: a newer installer is offered once") {

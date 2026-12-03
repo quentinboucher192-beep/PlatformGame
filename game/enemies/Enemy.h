@@ -9,6 +9,7 @@
 
 #include "engine/animation/Animation.h"
 #include "engine/core/Math.h"
+#include "engine/core/Random.h"
 #include "game/enemies/EnemyDefinition.h"
 #include "game/gameplay/Damage.h"
 
@@ -268,9 +269,34 @@ public:
     /// 2.109: it still looks like a pickup (« Mimique »).
     bool disguised() const;
 
+    // ------------------------------- 2.112 (simulation 22): its own random stream, its zone
+    /// Its random choices (attacks, aims, spreads, teleports, the drops it leaves...) come from its own
+    /// stream: what it draws depends only on its own life, never on when the player reached it nor on what
+    /// the other enemies drew (docs/online/REPLAY_FORMAT.md). With the rules of 21 and before (a replay of before), every
+    /// choice of the level came from one stream shared in the order of the steps: GameWorld::gameplayStream.
+    Random& rng(GameWorld& w);
+    /// Its identity as a stream key (GameWorld::spawnEnemy: a level object's id and its incarnation, its
+    /// parent's key and its rank among its children…); its stream is seeded from it and the level's seed.
+    uint64_t streamKey() const { return streamKey_; }
+    uint64_t rngState() const { return rng_.state(); }
+    /// Called by GameWorld (spawnEnemy, seedGameplay): its key and the level's seed.
+    void seedStream(uint64_t key, uint64_t levelSeed);
+    /// At its birth (simulation 22): the phase of its hover from its identity, not from its uid (a count of the
+    /// enemies of the whole level: a flyer born in an ambush would hover by what was spawned before it).
+    void hoverFromKey() { hoverPhase_ = static_cast<float>(streamKey_ % 17u) * 0.37f; }
+    /// The key of the next enemy it brings into the world (a summon, a double, a valve, a split child...).
+    uint64_t nextChildKey() { return mixKeys(streamKey_, ++children_); }
+    /// The zone of the level it belongs to (GameWorld::zones): it stands still, as it was placed, until a
+    /// player comes near that zone; -1: none (always awake: the editor's arena, an enemy of a raid's script).
+    int zone = -1;
+
 private:
     friend struct EnemyMechanics;
     std::unique_ptr<EnemyMech> mech_;
+    Random rng_;                 // 2.112: its own stream (rng)
+    uint64_t streamKey_ = 0;
+    uint32_t children_ = 0;      // the enemies it brought into the world (nextChildKey)
+    bool stepped_ = false;       // its first step is behind it (hoverFromKey)
     // AI
     void sense(GameWorld& w);
     void stepIdle(GameWorld& w, float dt);
@@ -555,7 +581,7 @@ private:
     void licheBlink(GameWorld& w, float dt);  // its teleport (TeleportOut, then TeleportIn)
     void findAltars(GameWorld& w);
     Vec2 altarSpot(int k) const;  // where its feet float over altar k
-    int chooseAltar(GameWorld& w) const;
+    int chooseAltar(GameWorld& w);  // 2.112: draws from its own stream (rng)
     void beginTeleport(GameWorld& w, int k);
     void planRunes(GameWorld& w);
     void beginWard(GameWorld& w, int next);

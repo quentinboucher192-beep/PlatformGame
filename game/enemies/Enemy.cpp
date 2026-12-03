@@ -62,6 +62,13 @@ Enemy::Enemy(const EnemyDefinition& def, AnimationSetPtr anim, Vec2 feet, bool f
 
 Enemy::~Enemy() = default;
 
+Random& Enemy::rng(GameWorld& w) { return w.gameplayStream(rng_); }
+
+void Enemy::seedStream(uint64_t key, uint64_t levelSeed) {
+    streamKey_ = key;
+    rng_.reseed(mixKeys(levelSeed, key));
+}
+
 void Enemy::scanAttacks() {
     attackCooldowns_.assign(def_.attacks.size(), 0.0f);
     for (size_t i = 0; i < attackCooldowns_.size(); ++i) attackCooldowns_[i] = 0.4f + 0.25f * static_cast<float>(i);
@@ -222,6 +229,16 @@ void Enemy::moveTowards(GameWorld& w, Vec2 target, float speed, float dt) {
 
 void Enemy::fixedUpdate(GameWorld& w, float dt) {
     prevBox = box;
+    if (!stepped_) {
+        // 2.112: its first step (the rules are known by then: a replay sets them after the load). With those of 22,
+        // its hover from its identity.
+        stepped_ = true;
+        if (w.ownStreams()) hoverFromKey();
+    }
+    // 2.112 (simulation 22): a dormant enemy (a boss before its fight, an ambush's wave before it starts) waits as it
+    // is: none of its clocks (cooldowns, hover) runs before it wakes, so that its fight depends on the fight alone, never
+    // on how long the players took to reach it. With the rules of 21 and before its clocks ran (below).
+    if (state_ == EnemyState::Dormant && w.ownStreams()) return;
     // 2.76.2: whether it fights by its parts in this run, at every step (its shots leave its drawing).
     partsFight_ = fightsByParts(*this, w);
     wholeBody_ = partsFight_ && w.simulationVersion() >= kWholeBodyContactSimulation;
@@ -546,7 +563,7 @@ void Enemy::stepEngaged(GameWorld& w, float dt) {
         return;
     }
 
-    if (def_.canTeleport && teleportTimer_ <= 0.0f && playerVisible_ && (playerDist_ < 56.0f || w.rng().chance(0.004f))) {
+    if (def_.canTeleport && teleportTimer_ <= 0.0f && playerVisible_ && (playerDist_ < 56.0f || rng(w).chance(0.004f))) {
         tryTeleport(w);
         return;
     }
@@ -629,7 +646,7 @@ void Enemy::stepEngaged(GameWorld& w, float dt) {
 void Enemy::tryTeleport(GameWorld& w) {
     teleportTimer_ = def_.teleportCooldown;
     for (int attempt = 0; attempt < 12; ++attempt) {
-        float ang = w.rng().range(0.0f, 2.0f * kPi);
+        float ang = rng(w).range(0.0f, 2.0f * kPi);
         Vec2 c = playerPos_ + Vec2::fromAngle(ang) * def_.teleportRange;
         if (!def_.flying) c.y = playerPos_.y;
         Rect cand = Rect::fromCenter(c, box.size());

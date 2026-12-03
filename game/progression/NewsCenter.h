@@ -78,6 +78,16 @@ public:
     /// The version run before this one ("" on a fresh install), until poll() records the new one.
     const std::string& lastVersion() const { return lastVersion_; }
 
+    /// 2.112: the generation of the rankings (kRankingGeneration) the player last saw: 8 for the news of a game
+    /// from before it was kept (2.110 and before), 0 on a fresh install.
+    int knownGeneration() const;
+    /// The rules of the simulation changed since the player last played (a new generation of the rankings): every
+    /// record set before stops counting, for that reason and not because a level changed. True from the load to
+    /// the end of this session (apply() records the new generation; the revisions checked after it still know).
+    bool rulesChanged() const { return rulesChangedNow_ || (knownGeneration() != 0 && knownGeneration() != kRankingGenerationNow); }
+    /// kRankingGeneration (game/online/LevelFingerprint.h), here so that this header does not need that one.
+    static const int kRankingGenerationNow;
+
 private:
     void add(Item it);
     Json known_ = Json::object();
@@ -86,6 +96,7 @@ private:
     std::shared_future<Snapshot> pending_;  // shared: finishScan() waits on its own copy
     mutable std::mutex pendingMutex_;
     bool scanned_ = false;
+    bool rulesChangedNow_ = false;  // 2.112: apply() met new rules in this session (rulesChanged)
 };
 
 /// "2.10.0" > "2.4.1" (numeric parts).

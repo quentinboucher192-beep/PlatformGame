@@ -144,6 +144,18 @@ absente prend sa valeur par défaut.
 Les références entre objets (portes d'une arène, cibles d'un levier, vagues…) utilisent
 les `id` d'objets.
 
+**Zones (2.112, simulation 22).** Les points de contrôle (hors `optional`) découpent le niveau en
+zones le long de sa route (départ → points de contrôle → sortie). Ce qui vit à son propre rythme —
+`enemy`, `moving_platform`, `bubble`, `crumble_platform`, `laser`, `damage_zone`, `slow_zone`,
+`updraft` et les objets à ramasser — appartient à la zone du tronçon le plus proche et **reste
+immobile, tel que placé, jusqu'à ce qu'un joueur arrive à moins d'environ un écran** de cette zone
+(1 056 px en largeur, 608 px en hauteur : la vue la plus large de la caméra et un écran de marge) ;
+il démarre alors, avec les décalages du niveau entre les éléments d'une même zone. Une zone se joue
+donc toujours de la même façon, quel que soit le moment où on l'atteint : pour qu'un rythme soit le
+même pour tous, placez ses éléments dans la même zone (entre les deux mêmes points de contrôle).
+Chaque ennemi tire ses choix de son propre hasard, semé par la graine du niveau et l'`id` de son
+objet. Détails : [Déterminisme](online/REPLAY_FORMAT.md#déterminisme).
+
 ## Événements
 
 ```json

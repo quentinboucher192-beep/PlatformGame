@@ -397,7 +397,7 @@ void Enemy::planPresses(GameWorld& w) {
         if (cands.empty())
             for (int k = 0; k < n; ++k)
                 if (k != her) cands.push_back(k);
-        const int safe = cands.empty() ? -1 : cands[static_cast<size_t>(w.rng().rangeInt(0, static_cast<int>(cands.size()) - 1))];
+        const int safe = cands.empty() ? -1 : cands[static_cast<size_t>(rng(w).rangeInt(0, static_cast<int>(cands.size()) - 1))];
         std::vector<int> round;
         for (int k = 0; k < n; ++k)
             if (k != safe && !overMe(k)) round.push_back(k);

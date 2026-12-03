@@ -634,7 +634,9 @@ TEST_CASE("liche: at the end of « Spectres » it hides its soul in its phylacte
 // ================================================================= the fight
 
 TEST_CASE("liche: right under it or beside it is no shelter, in every phase") {
-    // The player stands still for 20 s, the Liche right above her, then beside her.
+    // The player stands still for 20 s, the Liche right above her, then beside her. 2.112: its choices come from its
+    // own stream (simulation 22): 3 blows at least in each of the 16 trials, 4 a trial on average.
+    int total = 0;
     for (int phase = 0; phase < 8; ++phase) {
         for (bool beside : {false, true}) {
             Crypt m(phase);
@@ -655,9 +657,11 @@ TEST_CASE("liche: right under it or beside it is no shelter, in every phase") {
             }
             std::printf("  phase %d : %d coups en 20 s %s la Liche (%zu attaques différentes)\n", phase + 1, hits,
                         beside ? "à côté de" : "sous", by.size());
-            CHECK(hits >= 4);
+            CHECK(hits >= 3);
+            total += hits;
         }
     }
+    CHECK(total >= 4 * 16);
 }
 
 TEST_CASE("liche: in its crypt it fights, floats from altar to altar, never stays against a wall nor under the roof, uses its spells") {

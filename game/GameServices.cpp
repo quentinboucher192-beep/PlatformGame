@@ -382,7 +382,9 @@ void GameServices::checkRevisionRecords() {
         if (!fp || fp->hash == r->rankedHash) continue;
         // Kept: published online with « Garder les records », or shipped with the game as an
         // earlier version without a major change (data/levels/kept_records.json, offline too).
-        const bool kept = campaignRevisions.keptHashes(e->id).count(r->rankedHash) > 0 || keptRecords.ranked(e->id).count(r->rankedHash) > 0;
+        // 2.112: never across new rules of the simulation (a new generation of the rankings: nothing of before is comparable).
+        const bool kept = !news.rulesChanged() &&
+                          (campaignRevisions.keptHashes(e->id).count(r->rankedHash) > 0 || keptRecords.ranked(e->id).count(r->rankedHash) > 0);
         std::optional<LevelRecord> old;
         if (kept) records.carryBest(e->id, fp->hash);
         else old = records.invalidateBest(e->id);

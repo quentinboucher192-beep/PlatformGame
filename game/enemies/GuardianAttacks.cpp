@@ -202,7 +202,7 @@ void Enemy::guardianBegin(GameWorld& w) {
         }
         case AttackType::Orbit:
         case AttackType::Spiral:
-            spin_ = w.rng().chance(0.5f) ? 1.0f : -1.0f;
+            spin_ = rng(w).chance(0.5f) ? 1.0f : -1.0f;
             angle_ = dmath::atan2(playerPos_.y - box.center().y, playerPos_.x - box.center().x);
             break;
         case AttackType::Flood: {
@@ -244,7 +244,7 @@ void Enemy::guardianBegin(GameWorld& w) {
             // One opening, somewhere in the lower half (reachable from the ground), drawn by the
             // gameplay generator: it changes every time, the same in a replay.
             markPos_ = box.center();
-            angle_ = degToRad(w.rng().range(25.0f, 155.0f));
+            angle_ = degToRad(rng(w).range(25.0f, 155.0f));
             ringRadius_ = std::max(box.w, box.h) * 0.5f * def_.scale;
             break;
         }
@@ -443,9 +443,9 @@ void Enemy::guardianActive(GameWorld& w, float dt) {
                 burstTimer_ = orDefault(a.burstInterval, 0.45f);
                 float h = orDefault(a.height, 136.0f);
                 Projectile s;
-                float x = w.rng().range(path_[0].x + 14.0f, path_[1].x - 14.0f);
+                float x = rng(w).range(path_[0].x + 14.0f, path_[1].x - 14.0f);
                 s.pos = s.prevPos = {x, std::min(path_[0].y, path_[1].y) - h + 10.0f};
-                s.vel = {w.rng().range(-14.0f, 14.0f), std::min(a.projectileSpeed, 140.0f)};
+                s.vel = {rng(w).range(-14.0f, 14.0f), std::min(a.projectileSpeed, 140.0f)};
                 s.gravity = 60.0f;
                 s.damage = a.damage;
                 s.type = DamageType::Projectile;

@@ -301,7 +301,7 @@ TEST_CASE("aimed slash: a new replay plays back exactly and says its simulation"
 
 TEST_CASE("aimed slash: a replay recorded before 2.71 still reproduces its run") {
     CHECK(kSimulationVersion >= 16 && kAimedSlashSimulation == 15);  // 2.76: 16, the bosses by parts and the bounded flight
-    CHECK(kRankingGeneration == 8);      // the records are kept (the player asked for it)
+    CHECK(kRankingGeneration == 9);      // 2.112: a new generation (simulation 22), the rankings start again
     CHECK(kCoopSimulationVersion == 4);  // 2.75: players pass through each other; 2.77: souls on safe places, revivals held; 2.80: passages wait for the team (team rules only)
     // A run of 2.68 or before: the old rules, and no version in the file (simVersion 0).
     uint64_t finalHash = 0;
@@ -331,7 +331,7 @@ TEST_CASE("aimed slash: a replay recorded before 2.71 still reproduces its run")
     CHECK(back2->simVersion == 0);
     CHECK(replayPogo(*back2, releasedHash));
     ReplayData today = *back2;
-    today.simVersion = static_cast<uint16_t>(kSimulationVersion);
+    today.simVersion = static_cast<uint16_t>(kZoneClockSimulation - 1);  // the aim of today (15 and after); 22 changes the digests from the start
     int desync = 0;
     CHECK(!replayPogo(today, releasedHash, &desync));
     CHECK(desync > 150);
