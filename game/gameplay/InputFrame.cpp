@@ -160,6 +160,16 @@ uint64_t simulationStateHash(const GameWorld& w) {
         uint8_t bits = static_cast<uint8_t>((e->active ? 1 : 0) | (e->removed ? 2 : 0) | (e->playerInside ? 4 : 0));
         f.bytes(&bits, 1);
     }
+    if (w.ownStreams()) {
+        // 2.111 (simulation 22): the zones of the level, which woke and when (the streams are in
+        // gameplayRngState: every enemy's).
+        const LevelZones& z = w.zones();
+        f.i32(z.count());
+        for (const LevelZones::Zone& zone : z.zones) {
+            f.i32(zone.awake ? 1 : 0);
+            f.f32(zone.wokeAt);
+        }
+    }
     if (w.teamSize() > 1) {
         // 2.62, a team only (the solo digests are unchanged): the other players, everyone's
         // team state, the revivals left and who is inside what.

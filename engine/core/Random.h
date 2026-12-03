@@ -46,6 +46,28 @@ private:
     uint64_t state_ = 0;
 };
 
+/// 2.111: a 64-bit avalanche (the finalizer of SplitMix64): every bit of `x` stirs every bit of the result.
+inline uint64_t mix64(uint64_t x) {
+    x += 0x9E3779B97F4A7C15ULL;
+    x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    x = (x ^ (x >> 27)) * 0x94D049BB133111EBULL;
+    return x ^ (x >> 31);
+}
+
+/// 2.111: the key of a random stream made of two others (a level's seed and an identity, a parent's key
+/// and the number of its child...): integer arithmetic only, the same on every platform.
+inline uint64_t mixKeys(uint64_t a, uint64_t b) { return mix64(a ^ mix64(b ^ 0xD1B54A32D192ED03ULL)); }
+
+/// 2.111: a stable 64-bit hash of bytes (FNV-1a): an identity (a level object's id) as a stream key.
+inline uint64_t hashBytes(const char* data, unsigned long long n) {
+    uint64_t h = 0xcbf29ce484222325ULL;
+    for (unsigned long long i = 0; i < n; ++i) {
+        h ^= static_cast<unsigned char>(data[i]);
+        h *= 0x100000001b3ULL;
+    }
+    return h;
+}
+
 /// Stable 32-bit hash for (x, y) integer coordinates (tile variants, decor jitter...).
 inline uint32_t hash2(int x, int y, uint32_t seed = 0) {
     uint32_t h = static_cast<uint32_t>(x) * 374761393u + static_cast<uint32_t>(y) * 668265263u + seed * 2246822519u;
