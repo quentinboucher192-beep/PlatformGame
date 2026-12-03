@@ -133,6 +133,7 @@ void PauseMenu::open(UIContext& ui, float t) {
     lastAction_ = "resume";
     pendingFocus_.clear();
     keys_.reset();
+    opening_ = true;
     card_.flicker(t);
     title_.restart(t);
     ui.setFocus("resume");
@@ -159,6 +160,10 @@ void PauseMenu::begin(UIContext& ui, InputManager& in, const Spec& spec, float t
     arrowFor_.clear();
     pan_ = 0.0f;
     tabChanged_ = false;
+    // The frame it opens: the press that opened it (Échap is the pause key and « back ») never closes it, even a tap
+    // shorter than a frame (already released, FreshKeys cannot tell).
+    firstFrame_ = opening_;
+    opening_ = false;
     keys_.update(in);
     ui.consumeNavigation(keys_.waitingH(), keys_.waitingV());  // titan 13: nothing moved by a direction held since it opened
     L_ = pauseMenuLayout(ui.screenW(), ui.screenH(), ui.scale(), spec.online);
@@ -263,8 +268,8 @@ void PauseMenu::navigate(const Spec& spec) {
     if (mapTab_ && !(cur && cur->choice) && !keys_.waitingH())
         pan_ = (in.held(Action::MenuRight) ? 1.0f : 0.0f) - (in.held(Action::MenuLeft) ? 1.0f : 0.0f);
     // Échap / B: an armed QUITTER is cancelled first; else (the pause key too) the game resumes.
-    const bool back = ui.backPressed() && !keys_.waiting(Action::MenuBack);
-    const bool pauseKey = pauseKeyResumes_ && keys_.pressed(in, Action::Pause) && t_ - t0_ > 0.1f;
+    const bool back = !firstFrame_ && ui.backPressed() && !keys_.waiting(Action::MenuBack);
+    const bool pauseKey = !firstFrame_ && pauseKeyResumes_ && keys_.pressed(in, Action::Pause) && t_ - t0_ > 0.1f;
     if (back || pauseKey) {
         if (armed_) armed_ = false;
         else resumeAsked_ = true;

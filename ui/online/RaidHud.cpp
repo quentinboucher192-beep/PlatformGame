@@ -819,7 +819,7 @@ void Minimap::drawLarge(UIContext& ui, ResourceManager& res, const GameWorld& w,
         for (const ZoneChip& z : zones) twoLines = twoLines || !z.missing.empty();
         const float chipH = ui.s(twoLines ? 52.0f : 34.0f), gap = ui.s(8);
         for (const ZoneChip& z : zones) {
-            const std::string t = z.name + " · " + z.state;
+            const std::string t = i18n::keep(i18n::tr(z.name) + " · " + i18n::tr(z.state));  // as drawn below
             const float mw = z.missing.empty() ? 0.0f : std::min(textW(ui, z.missing, 12), iw / 3.0f);
             const float cw = std::min(iw, std::max(textW(ui, t, 14, FontFace::Bold), mw) + ui.s(24));
             if (cx + cw > x + iw && cx > x) {
@@ -836,11 +836,11 @@ void Minimap::drawLarge(UIContext& ui, ResourceManager& res, const GameWorld& w,
             rr.fillRoundedRect(cr, ui.s(10), z->here ? Color{60, 44, 20, 240} : Color{26, 33, 72, 245});
             rr.drawRoundedRect(cr, ui.s(10), z->here ? kGold : z->color.withAlpha(140), ui.s(z->here ? 2.0f : 1.0f));
             if (twoLines) {
-                fit(ui, z->name + " · " + z->state, {cr.center().x, cr.y + ui.s(16)}, 14, cr.w - ui.s(16), z->here ? kGold : z->color, FontFace::Bold,
+                fit(ui, i18n::keep(i18n::tr(z->name) + " · " + i18n::tr(z->state)), {cr.center().x, cr.y + ui.s(16)}, 14, cr.w - ui.s(16), z->here ? kGold : z->color, FontFace::Bold,
                     Align::Center);
                 if (!z->missing.empty()) fit(ui, z->missing, {cr.center().x, cr.y + ui.s(37)}, 12, cr.w - ui.s(16), kDim, FontFace::Body, Align::Center);
             } else {
-                fit(ui, z->name + " · " + z->state, cr.center(), 14, cr.w - ui.s(16), z->here ? kGold : z->color, FontFace::Bold, Align::Center);
+                fit(ui, i18n::keep(i18n::tr(z->name) + " · " + i18n::tr(z->state)), cr.center(), 14, cr.w - ui.s(16), z->here ? kGold : z->color, FontFace::Bold, Align::Center);
             }
         }
         bottom -= ui.s(12);

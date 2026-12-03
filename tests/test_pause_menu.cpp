@@ -125,7 +125,7 @@ struct Rig {
         g->progression.asterionFilmSeen = true;
         g->settings.language = i18n::code(lang);
         g->applySettings();
-        TextRenderer& t = g->ui.text();
+        TextRenderer& t = app.text();
         t.setListener([this, &t](std::string_view s, const Rect& box, const Rect& clip) {
             if (drawn.size() > 20000) drawn.erase(drawn.begin(), drawn.begin() + 10000);
             drawn.push_back({std::string(s), box, clip, t.drawCount()});
@@ -136,7 +136,7 @@ struct Rig {
         g->settings.ghosts.enabled = true;
         g->settings.gameplay.focusMode = false;
         g->saveSettings();
-        g->ui.text().setListener(nullptr);
+        app.text().setListener(nullptr);
         g->online.shutdown();
         app.shutdown();
         app.onSceneRender = nullptr;
@@ -228,10 +228,11 @@ int checkPause(Rig& rig, const std::string& scope, const std::string& what) {
 void checkEnglish(Rig& rig, std::set<std::string>& shown) {
     for (const Rig::Drawn& d : rig.pauseTexts()) shown.insert(d.text);
 }
-void auditEnglish(const std::set<std::string>& shown, const std::string& what) {
+/// `names`: players' names (proper names, the same in both languages; the HUD under the pause draws them too).
+void auditEnglish(const std::set<std::string>& shown, const std::string& what, const std::set<std::string>& names = {}) {
     int wrong = 0;
     for (const i18n::AuditFinding& f : i18n::auditFindings())
-        if (shown.count(f.shown)) {
+        if (shown.count(f.shown) && !names.count(f.text)) {
             if (++wrong <= 12) std::fprintf(stderr, "  pause %s: [%s] %s -> %s\n", what.c_str(), f.reason.c_str(), f.text.c_str(), f.shown.c_str());
         }
     CHECK(wrong == 0);
@@ -436,10 +437,12 @@ TEST_CASE("pause menu (2.112): the frame is measured — inside the window, its 
     CHECK(std::abs(M.panel.w - 1040.0f) < 1.0f && std::abs(M.panel.h - 608.0f) < 1.0f);
     CHECK(std::abs(M.panel.x - 120.0f) < 1.0f && std::abs(M.panel.y - 56.0f) < 1.0f);
     CHECK(std::abs(M.actions.w - 300.0f) < 1.0f);
-    // A short window: the tightest bands, the panel inside it all the same.
-    const PauseMenuLayout S = pauseMenuLayout(1600.0f, 600.0f, 0.5f, true);
+    // A very short window (the UI scale never under 0.5): the tightest bands, the panel and
+    // its banner inside it all the same, the actions still in their column (720 reference pixels high).
+    const PauseMenuLayout S = pauseMenuLayout(1280.0f, 360.0f, 0.5f, true);
     CHECK(S.k > 0.99f);
-    CHECK(S.banner.y >= 0.0f && S.panel.bottom() <= 600.0f);
+    CHECK(S.banner.y >= 0.0f && S.panel.bottom() <= 360.0f);
+    CHECK(S.actionsHeight(true, true) <= S.actions.h);
 }
 
 TEST_CASE("pause menu (2.112): « Succès suivis » fits what the tab leaves, never more") {
@@ -634,7 +637,7 @@ TEST_CASE("pause menu (2.112): a team online — the game goes on (banner, no RE
             rig.button(SDL_GAMEPAD_BUTTON_EAST, 4);
             CHECK(!ui.navigable("coop/pause/resume"));
             if (lang == Language::English) {
-                auditEnglish(english, "coop online");
+                auditEnglish(english, "coop online", {"Lyra", "Kael"});
                 i18n::stopAudit();
             }
         }

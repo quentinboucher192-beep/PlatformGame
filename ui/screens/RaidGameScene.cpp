@@ -2978,7 +2978,7 @@ public:
         std::string out;
         for (int i = 0; i < raid::kMaxInstancePlayers; ++i) {
             if (run_->zoneOf(i) != zone || !((run_->seatsIn(zone) >> i) & 1u)) continue;
-            const std::string n = i == local_ ? i18n::tr("Vous") : seatName(i);
+            const std::string n = i18n::tr(i == local_ ? std::string("Vous") : seatName(i));  // « Joueur simulé 2 » in the language shown
             out = i == local_ ? n + (out.empty() ? "" : ", " + out) : out + (out.empty() ? "" : ", ") + n;
         }
         return out;
@@ -3133,7 +3133,12 @@ public:
             if (g.passage) c.state = c.here ? "zone de passage · vous êtes ici" : g.reachable ? "zone de passage" : "verrouillée";  // 2.78
             if (const std::string who = playersIn(g.zone); !who.empty()) c.state = i18n::keep(i18n::tr(c.state) + " · " + who);  // 2.78
             c.color = c.here ? kGold : g.finished ? kGreen : retake ? kDanger : g.reachable ? kSky : kDim;
-            if (!g.finished) c.missing = (retake ? fell->second + " est tombé · " : std::string()) + g.missing() + (g.optional && !g.passage ? " (facultatif)" : "");
+            if (!g.finished) {
+                // 2.112: each piece in the language shown (its goals are data, « · » between them).
+                std::string m = i18n::tr(retake ? fell->second + " est tombé · " + g.missing() : g.missing());
+                if (g.optional && !g.passage) m += " " + i18n::tr("(facultatif)");
+                c.missing = i18n::keep(m);
+            }
             zones.push_back(std::move(c));
         }
         const raid::ZoneInfo* z = branch_->zone(run_->zone());

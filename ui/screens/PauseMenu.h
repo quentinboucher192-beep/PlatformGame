@@ -220,6 +220,7 @@ private:
     std::vector<Stop> stops_, lastStops_;
     std::string lastAction_ = "resume";  // ← from a row goes back there
     bool tabChanged_ = false;
+    bool opening_ = false, firstFrame_ = false;  // open() called / this frame is its first
     std::string pendingFocus_;  // given at the next frame, before the widgets (a tab changed under a row)
     float actionsY_ = 0.0f;     // the left column's cursor
     Rect titleBox_, chipBox_;
