@@ -187,7 +187,7 @@ void PauseMenu::begin(UIContext& ui, InputManager& in, const Spec& spec, float t
         // « La partie continue pendant la pause : vous pouvez encore être touché »: in red, impossible to miss.
         const Rect b = L_.banner;
         const float u = L_.unit;
-        ui.r().fillRoundedRect(b, 9.0f * u, Color{60, 12, 20, 218});
+        ui.r().fillRoundedRect(b, 9.0f * u, Color{60, 12, 20, 245});
         ui.r().drawRoundedRect(b, 9.0f * u, kRed, std::max(1.0f, 1.5f * u));
         const float is = std::min(b.h * 0.62f, 27.0f * u);
         const float fs = ui.fitFont(spec.banner, FontFace::Bold, readable(ui, 21.0f), b.w - is - 60.0f * u, 0.8f);
@@ -199,6 +199,9 @@ void PauseMenu::begin(UIContext& ui, InputManager& in, const Spec& spec, float t
     }
     navigate(spec);
     const float cu = cstyle::CosmicLayout::of(W, H).unit;
+    // Under the holographic glass, a dark backing: nothing of the HUD shows through the menu's texts (online too; the
+    // veil around it stays light).
+    ui.r().fillRoundedRect(L_.panel, 14.0f * cu, Color{6, 10, 24, 255}.withAlphaF(0.85f * k));
     card_.begin(ui, L_.panel, t, cu, m);
     drawHeader(spec);
     drawTabs(spec);
