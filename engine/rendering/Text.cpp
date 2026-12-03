@@ -161,6 +161,7 @@ void TextRenderer::tell(std::string_view shown, const Rect& box) {
 }
 
 Vec2 TextRenderer::draw(std::string_view text, Vec2 pos, const TextStyle& style) {
+    ++drawCount_;
     text = i18n::display(text);
     const Cached* c = get(text, faceFor(text, style.face, style.face == FontFace::Title ? font(FontFace::Title, 24) : nullptr), static_cast<int>(std::lround(style.size)), 0);
     if (!c) return {0.0f, style.size};
@@ -182,6 +183,7 @@ Vec2 TextRenderer::draw(std::string_view text, Vec2 pos, const TextStyle& style)
 }
 
 Vec2 TextRenderer::drawWrapped(std::string_view text, Vec2 pos, float maxWidth, const TextStyle& style) {
+    ++drawCount_;
     text = i18n::display(text);
     const Cached* c =
         get(text, faceFor(text, style.face, style.face == FontFace::Title ? font(FontFace::Title, 24) : nullptr), static_cast<int>(std::lround(style.size)), std::max(1, static_cast<int>(maxWidth)));

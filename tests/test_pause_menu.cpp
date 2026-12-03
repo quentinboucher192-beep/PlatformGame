@@ -1,0 +1,640 @@
+// 2.112: the redesigned pause menu (ui/screens/PauseMenu.h, the approved mockup) in each mode — the campaign, a section
+// training (Invincible allowed, ghosts), a team online, a raid — at 1280 x 720 and 1920 x 1080, in French and in English:
+// no text over another, out of its plate or its row, out of the panel or of the window; nothing left in French in English;
+// every tab reached with the keyboard (Q / E) and with the gamepad's buttons (LB / RB); REPRENDRE focused when it opens,
+// ↑ ↓ through the actions then the tab's rows; QUITTER confirmed in place where the game asks (Échap cancels first).
+// Then the bug of 2.111: « Afficher les fantômes » unticked was forgotten (the ghosts chosen before a run showed anyway).
+
+#include <SDL3/SDL.h>
+
+#include <chrono>
+#include <cstdio>
+#include <filesystem>
+#include <memory>
+#include <set>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "engine/core/Application.h"
+#include "engine/core/I18n.h"
+#include "engine/core/Json.h"
+#include "game/GameServices.h"
+#include "game/coop/CoopLink.h"
+#include "game/online/HttpTransport.h"
+#include "game/online/OnlineService.h"
+#include "saves/Settings.h"
+#include "tests/TestFramework.h"
+#include "ui/screens/CoopGameScene.h"
+#include "ui/screens/GameScene.h"
+#include "ui/screens/Navigation.h"
+#include "ui/screens/PauseLayout.h"
+#include "ui/screens/PauseMenu.h"
+#include "ui/screens/PauseScene.h"
+#include "ui/widgets/UIContext.h"
+
+using namespace cosmic;
+namespace fs = std::filesystem;
+
+namespace {
+
+void key(SDL_Scancode sc, SDL_Keycode k) {
+    SDL_Event down{};
+    down.type = SDL_EVENT_KEY_DOWN;
+    down.key.scancode = sc;
+    down.key.key = k;
+    down.key.down = true;
+    SDL_PushEvent(&down);
+    SDL_Event up = down;
+    up.type = SDL_EVENT_KEY_UP;
+    up.key.down = false;
+    SDL_PushEvent(&up);
+}
+
+void pad(SDL_GamepadButton b) {
+    SDL_Event down{};
+    down.type = SDL_EVENT_GAMEPAD_BUTTON_DOWN;
+    down.gbutton.button = static_cast<Uint8>(b);
+    down.gbutton.down = true;
+    SDL_PushEvent(&down);
+    SDL_Event up = down;
+    up.type = SDL_EVENT_GAMEPAD_BUTTON_UP;
+    up.gbutton.down = false;
+    SDL_PushEvent(&up);
+}
+
+bool within(const Rect& r, const Rect& box, float tol = 0.5f) {
+    return r.x >= box.x - tol && r.y >= box.y - tol && r.right() <= box.right() + tol && r.bottom() <= box.bottom() + tol;
+}
+bool overlap(const Rect& a, const Rect& b) { return a.x < b.right() - 0.5f && b.x < a.right() - 0.5f && a.y < b.bottom() - 0.5f && b.y < a.bottom() - 0.5f; }
+
+/// What a text's letters cover: its box without the font's line spacing above and below.
+Rect ink(const Rect& r) { return {r.x + 0.5f, r.y + r.h * 0.12f, std::max(0.0f, r.w - 1.0f), r.h * 0.76f}; }
+
+/// A server that knows one administrator (a training's « Invincible (admin) »), and refuses the rest.
+class AdminServer final : public IHttpTransport {
+public:
+    HttpResponse perform(const HttpRequest& rq) override {
+        const size_t api = rq.url.find("/api/");
+        const std::string path = api == std::string::npos ? rq.url : rq.url.substr(api);
+        if (path == "/api/v1/auth/login")
+            return reply(200, {{"ok", true},
+                               {"data",
+                                {{"player", {{"id", "00000000-0000-4000-8000-000000000001"}, {"username", "Nova"}, {"country_code", "FR"}, {"role", "admin"}}},
+                                 {"session", {{"access_token", "access-token-000000000000000000"}, {"access_expires_at", "2099-01-01T00:00:00.000Z"},
+                                              {"refresh_token", "refresh-token-00000000000000000"}, {"refresh_expires_at", "2099-02-01T00:00:00.000Z"}}}}},
+                               {"request_id", "t"}});
+        return reply(404, {{"ok", false}, {"error", {{"code", "NOT_FOUND"}, {"message", "NOT_FOUND"}}}, {"request_id", "t"}});
+    }
+    const char* name() const override { return "fake"; }
+
+private:
+    static HttpResponse reply(int status, const Json& body) {
+        HttpResponse r;
+        r.status = status;
+        r.body = body.dump();
+        r.headers["content-type"] = "application/json";
+        return r;
+    }
+};
+
+/// A headless game at `w` x `h` in `lang`, the texts drawn recorded (their order, their box).
+struct Rig {
+    struct Drawn {
+        std::string text;
+        Rect box, clip;
+        uint64_t index = 0;
+    };
+    Application app;
+    std::unique_ptr<GameServices> g;
+    std::vector<Drawn> drawn;
+    Rig(int w, int h, Language lang) {
+        SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
+        AppConfig cfg;
+        cfg.headless = true;
+        cfg.width = w;
+        cfg.height = h;
+        cfg.vsync = false;
+        app.init(cfg);
+        app.headlessDt = 1.0f / 30.0f;
+        g = std::make_unique<GameServices>(app);
+        g->loadAll();
+        app.onSceneRender = [this](bool covered) { g->ui.sceneInput = !covered; };
+        g->progression.tutorial = "finished";
+        g->settings.gameplay.attractTrailer = false;
+        g->progression.asterionFilmSeen = true;
+        g->settings.language = i18n::code(lang);
+        g->applySettings();
+        TextRenderer& t = g->ui.text();
+        t.setListener([this, &t](std::string_view s, const Rect& box, const Rect& clip) {
+            if (drawn.size() > 20000) drawn.erase(drawn.begin(), drawn.begin() + 10000);
+            drawn.push_back({std::string(s), box, clip, t.drawCount()});
+        });
+    }
+    ~Rig() {
+        g->ui.text().setListener(nullptr);
+        g->online.shutdown();
+        app.shutdown();
+        app.onSceneRender = nullptr;
+        i18n::setLanguage(Language::French);
+    }
+    void press(SDL_Scancode sc, SDL_Keycode k, int frames = 3) {
+        key(sc, k);
+        app.runFrames(frames);
+    }
+    void button(SDL_GamepadButton b, int frames = 3) {
+        pad(b);
+        app.runFrames(frames);
+    }
+    /// Logged in as an administrator (a fake server): « Invincible (admin) » in a training run.
+    bool admin() {
+        g->online.shutdown();
+        const fs::path dir = fs::temp_directory_path() / ("cosmic_pause_admin_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+        g->online.init(OnlineSettings{}, "http://127.0.0.1:9", std::make_unique<AdminServer>(), dir);
+        bool done = false;
+        g->online.login("Nova", "good password", false, [&](const ApiResult&) { done = true; });
+        for (int i = 0; i < 300 && !(done && g->online.isAdmin()); ++i) {
+            g->online.update(0.02f);
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        return g->online.isAdmin();
+    }
+    /// The texts the pause drew last.
+    std::vector<Drawn> pauseTexts() const {
+        std::vector<Drawn> out;
+        const PauseMenu* m = PauseMenu::drawnLast();
+        if (!m) return out;
+        const auto [from, to] = m->textRange();
+        for (const Drawn& d : drawn)
+            if (d.index > from && d.index <= to) out.push_back(d);
+        return out;
+    }
+};
+
+/// The pause drawn last: every text inside the window and the panel (or its banner), none over another nor over « PAUSE »
+/// or the chip, each text of a plate or a row inside it (a focused plate slides right: its room counted).
+int checkPause(Rig& rig, const std::string& scope, const std::string& what) {
+    UIContext& ui = rig.g->ui;
+    const PauseMenu* m = PauseMenu::drawnLast();
+    CHECK(m != nullptr);
+    if (!m) return 0;
+    const PauseMenuLayout& L = m->layout();
+    const float W = ui.screenW(), H = ui.screenH();
+    const std::vector<Rig::Drawn> texts = rig.pauseTexts();
+    CHECK(!texts.empty());
+    int problems = 0;
+    auto fail = [&](const std::string& why) {
+        if (++problems <= 8) std::fprintf(stderr, "  pause %s at %.0fx%.0f (%s): %s\n", what.c_str(), W, H, i18n::code(i18n::language()), why.c_str());
+    };
+    std::vector<Rect> boxes;
+    for (const Rig::Drawn& d : texts) {
+        Rect b = ink(d.box);
+        if (!d.clip.empty()) {
+            if (!d.clip.intersects(b)) continue;
+            b = d.clip.intersection(b);
+        }
+        if (!within(b, {0, 0, W, H})) fail("« " + d.text + " » out of the window");
+        if (!within(b, L.panel) && !(L.banner.w > 0.0f && within(b, L.banner))) fail("« " + d.text + " » out of the panel");
+        boxes.push_back(b);
+    }
+    for (size_t i = 0; i < boxes.size(); ++i) {
+        if (overlap(boxes[i], m->titleBox())) fail("« " + texts[i].text + " » over PAUSE");
+        if (m->chipBox().w > 0.0f && overlap(boxes[i], m->chipBox()) && !within(boxes[i], m->chipBox(), 1.0f)) fail("« " + texts[i].text + " » over the chip");
+        for (size_t k = i + 1; k < boxes.size(); ++k)
+            if (overlap(boxes[i], boxes[k])) fail("« " + texts[i].text + " » over « " + texts[k].text + " »");
+    }
+    if (m->chipBox().w > 0.0f && overlap(m->titleBox(), m->chipBox())) fail("the chip over PAUSE");
+    // Each plate's and each row's texts inside it.
+    for (const std::string& id : m->stopIds()) {
+        Rect r;
+        if (!ui.navigableRect(scope + "/" + id, r)) {
+            fail("no stop " + id);
+            continue;
+        }
+        if (!within(r, L.panel)) fail(id + " out of the panel");
+        const Rect room{r.x - 1.0f, r.y - 1.0f, r.w + 26.0f * ui.scale() + 2.0f, r.h + 2.0f};
+        for (const Rect& b : boxes)
+            if (r.contains(b.center()) && !within(b, room)) fail("a text out of " + id);
+    }
+    CHECK(problems == 0);
+    return problems;
+}
+
+/// No text of the pause left in French (the audit on since the rig started in English).
+void checkEnglish(Rig& rig, std::set<std::string>& shown) {
+    for (const Rig::Drawn& d : rig.pauseTexts()) shown.insert(d.text);
+}
+void auditEnglish(const std::set<std::string>& shown, const std::string& what) {
+    int wrong = 0;
+    for (const i18n::AuditFinding& f : i18n::auditFindings())
+        if (shown.count(f.shown)) {
+            if (++wrong <= 12) std::fprintf(stderr, "  pause %s: [%s] %s -> %s\n", what.c_str(), f.reason.c_str(), f.text.c_str(), f.shown.c_str());
+        }
+    CHECK(wrong == 0);
+}
+
+/// Every tab drawn and checked: E (the keyboard) from the first one around to it, then RB / LB (the gamepad's buttons).
+void everyTab(Rig& rig, const std::string& scope, const std::string& what, int tabs, std::set<std::string>* english) {
+    const PauseMenu* m = PauseMenu::drawnLast();
+    CHECK(m && m->tab() == 0);
+    for (int t = 0; t < tabs; ++t) {
+        rig.app.runFrames(12);  // the plates slid in
+        CHECK(PauseMenu::drawnLast() && PauseMenu::drawnLast()->tab() == t);
+        checkPause(rig, scope, what + " tab " + std::to_string(t));
+        if (english) checkEnglish(rig, *english);
+        rig.press(SDL_SCANCODE_E, SDLK_E);
+    }
+    CHECK(PauseMenu::drawnLast()->tab() == 0);  // around
+    rig.button(SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER);
+    CHECK(PauseMenu::drawnLast()->tab() == 1 % tabs);
+    rig.button(SDL_GAMEPAD_BUTTON_LEFT_SHOULDER);
+    CHECK(PauseMenu::drawnLast()->tab() == 0);
+    rig.press(SDL_SCANCODE_Q, SDLK_Q);
+    CHECK(PauseMenu::drawnLast()->tab() == tabs - 1);
+    rig.press(SDL_SCANCODE_E, SDLK_E);
+    CHECK(PauseMenu::drawnLast()->tab() == 0);
+}
+
+/// ↓ goes through every stop in order (the actions, then the tab's rows), around; ↑ back.
+void walk(Rig& rig, const std::string& scope) {
+    UIContext& ui = rig.g->ui;
+    const std::vector<std::string> stops = PauseMenu::drawnLast()->stopIds();
+    CHECK(stops.size() >= 2);
+    CHECK(ui.focused(scope + "/resume"));
+    for (size_t i = 1; i <= stops.size(); ++i) {
+        rig.press(SDL_SCANCODE_DOWN, SDLK_DOWN);
+        CHECK(ui.focused(scope + "/" + stops[i % stops.size()]));
+    }
+    rig.button(SDL_GAMEPAD_BUTTON_DPAD_UP);
+    CHECK(ui.focused(scope + "/" + stops.back()));
+    rig.press(SDL_SCANCODE_DOWN, SDLK_DOWN);
+    CHECK(ui.focused(scope + "/resume"));
+}
+
+GhostEntry tasGhost() {
+    GhostEntry e;
+    e.file = fs::absolute("data/tas/sylvanox_01/ANY_PERCENT.cprz");
+    e.meta.source = "file";
+    e.meta.label = "Nova";
+    e.meta.levelId = "sylvanox_01";
+    return e;
+}
+
+/// A section training of sylvanox_01, from its start to its first checkpoint, `ghosts` chosen before it.
+std::unique_ptr<Scene> training(GameServices& g, bool ghosts) {
+    auto level = g.content.loadLevel("sylvanox_01");
+    std::string firstCp;
+    float firstX = 1e9f;
+    Vec2 start;
+    for (const LevelObject& o : level->objects) {
+        if (o.type == "checkpoint" && o.rect.x < firstX) {
+            firstX = o.rect.x;
+            firstCp = o.id;
+        }
+        if (o.type == "player_start") start = o.rect.bottomCenter();
+    }
+    PlayOptions o;
+    o.training = true;
+    o.spawn = start;
+    o.trainingEnd = firstCp;
+    if (ghosts) {
+        o.ghostsChosen = true;
+        o.ghosts = {tasGhost()};
+    }
+    return makeGameScene(g, "sylvanox_01", o);
+}
+
+}  // namespace
+
+TEST_CASE("pause menu (2.112): the frame is measured — inside the window, its bands apart, the actions in their column") {
+    for (auto [w, h] : {std::pair{1280.0f, 720.0f}, std::pair{1920.0f, 1080.0f}, std::pair{1920.0f, 1200.0f}, std::pair{2560.0f, 1080.0f},
+                        std::pair{1024.0f, 768.0f}, std::pair{800.0f, 600.0f}, std::pair{1280.0f, 600.0f}})
+        for (bool banner : {false, true}) {
+            const float scale = std::max(0.5f, std::min(w / 1920.0f, h / 1080.0f));
+            const PauseMenuLayout L = pauseMenuLayout(w, h, scale, banner);
+            const Rect screen{0, 0, w, h};
+            CHECK(within(L.panel, screen));
+            CHECK(L.banner.empty() != banner);
+            if (banner) {
+                CHECK(within(L.banner, screen));
+                CHECK(!overlap(L.banner, L.panel));
+            }
+            for (const Rect& r : {L.header, L.footer, L.actions, L.side, L.tabs, L.content}) CHECK(within(r, L.panel));
+            for (const Rect& r : {L.actions, L.side}) {
+                CHECK(!overlap(r, L.header));
+                CHECK(!overlap(r, L.footer));
+            }
+            CHECK(!overlap(L.actions, L.side));
+            CHECK(!overlap(L.tabs, L.content));
+            CHECK(within(L.tabs, L.side) && within(L.content, L.side));
+            // REPRENDRE, RECOMMENCER with its choice, QUITTER at the bottom: in their column.
+            CHECK(L.actionsHeight(true, true) <= L.actions.h);
+            CHECK(L.content.h >= 4.0f * L.rowH);
+            CHECK(L.resumeH > L.plateH && L.choiceH > L.plateH);
+            // The comfortable sizes whenever the window has the room of the mockup (16:9 and taller).
+            if (h / scale >= 1080.0f - 0.5f) CHECK(L.k < 0.001f);
+        }
+    // The mockup at 1280 x 720: its panel (1040 x 608, at 120 / 56), its column (300), times the window's scale.
+    const PauseMenuLayout M = pauseMenuLayout(1280.0f, 720.0f, 1280.0f / 1920.0f, false);
+    CHECK(std::abs(M.panel.w - 1040.0f) < 1.0f && std::abs(M.panel.h - 608.0f) < 1.0f);
+    CHECK(std::abs(M.panel.x - 120.0f) < 1.0f && std::abs(M.panel.y - 56.0f) < 1.0f);
+    CHECK(std::abs(M.actions.w - 300.0f) < 1.0f);
+    // A short window: the tightest bands, the panel inside it all the same.
+    const PauseMenuLayout S = pauseMenuLayout(1600.0f, 600.0f, 0.5f, true);
+    CHECK(S.k > 0.99f);
+    CHECK(S.banner.y >= 0.0f && S.panel.bottom() <= 600.0f);
+}
+
+TEST_CASE("pause menu (2.112): « Succès suivis » fits what the tab leaves, never more") {
+    // Room for everything: each with its description.
+    PauseTrackedFit f = pauseTrackedFit(5, true, 2000.0f, 1.0f);
+    CHECK(f.description && f.rows == 5 && !f.more);
+    CHECK(f.height <= 2000.0f);
+    // Less room: no description; still less: the rows that fit, the others counted on a line.
+    for (float room : {500.0f, 300.0f, 200.0f, 120.0f}) {
+        f = pauseTrackedFit(5, true, room, 1.0f);
+        CHECK(f.height <= room + 0.01f);
+        if (room < 500.0f) CHECK(!f.description);
+    }
+    f = pauseTrackedFit(5, false, 200.0f, 1.0f);
+    CHECK(f.more && f.rows < 5);
+    // None followed: the title line and the invitation.
+    f = pauseTrackedFit(0, false, 500.0f, 1.0f);
+    CHECK(f.rows == 0 && f.height == f.headerH + f.emptyH);
+    // Never more than the five places.
+    CHECK(pauseTrackedFit(9, false, 5000.0f, 1.0f).rows == 5);
+}
+
+TEST_CASE("pause menu (2.112): the campaign — its three actions, its tabs, nothing over anything, in French and in English") {
+    for (auto [w, h] : {std::pair{1280, 720}, std::pair{1920, 1080}})
+        for (Language lang : {Language::French, Language::English}) {
+            Rig rig(w, h, lang);
+            GameServices& g = *rig.g;
+            UIContext& ui = g.ui;
+            // Five achievements followed (their rows, one counted after the run: the note).
+            g.achievements.fromJson(Json::object());
+            int followed = 0;
+            for (const AchievementDef& a : g.achievementCatalog.achievements())
+                if (followed < 5 && g.achievements.track(a.id)) ++followed;
+            if (lang == Language::English) i18n::startAudit();
+            std::unique_ptr<Scene> scene = makeGameScene(g, "sylvanox_01");
+            GameScene* game = static_cast<GameScene*>(scene.get());
+            rig.app.pushScene(std::move(scene));
+            rig.app.runFrames(30);
+            rig.app.pushScene(std::make_unique<PauseScene>(g, *game));
+            rig.app.runFrames(3);
+            CHECK(ui.focused("pause/resume"));
+            const std::string what = std::string("campaign");
+            std::set<std::string> english;
+            const PauseScene* pause = static_cast<const PauseScene*>(rig.app.topScene());
+            CHECK(pause->tabs().size() == 3);
+            everyTab(rig, "pause", what, 3, lang == Language::English ? &english : nullptr);
+            walk(rig, "pause");
+            // RECOMMENCER without a choice in a campaign run (no « Point de passage »: a rule of the game, not of the menu).
+            CHECK(PauseMenu::drawnLast()->stopIds()[1] == "restart");
+            // QUITTER asks again in place: « Confirmer : … », the hints say how; Échap cancels it (the pause stays open),
+            // then resumes.
+            ui.setFocus("pause/quit");
+            rig.app.runFrames(2);
+            rig.press(SDL_SCANCODE_RETURN, SDLK_RETURN, 4);
+            CHECK(PauseMenu::drawnLast()->armed());
+            checkPause(rig, "pause", what + " armed");
+            if (lang == Language::English) checkEnglish(rig, english);
+            rig.press(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE, 4);
+            CHECK(!PauseMenu::drawnLast()->armed());
+            CHECK(rig.app.sceneCount() == 2);
+            // The tab « Réglages » by the mouse: a click on its label.
+            const PauseMenu* m = PauseMenu::drawnLast();
+            if (m->tabBoxes().size() == 3) {
+                const Rect t = m->tabBoxes()[2];
+                SDL_Event e{};
+                e.type = SDL_EVENT_MOUSE_MOTION;
+                e.motion.x = t.center().x;
+                e.motion.y = t.center().y;
+                SDL_PushEvent(&e);
+                SDL_Event d{};
+                d.type = SDL_EVENT_MOUSE_BUTTON_DOWN;
+                d.button.button = SDL_BUTTON_LEFT;
+                d.button.down = true;
+                d.button.x = t.center().x;
+                d.button.y = t.center().y;
+                SDL_PushEvent(&d);
+                SDL_Event u = d;
+                u.type = SDL_EVENT_MOUSE_BUTTON_UP;
+                u.button.down = false;
+                SDL_PushEvent(&u);
+                rig.app.runFrames(3);
+                CHECK(PauseMenu::drawnLast()->tab() == 2);
+                CHECK(ui.navigable("pause/focus") && ui.navigable("pause/guide") && ui.navigable("pause/settings"));
+            }
+            rig.press(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE, 4);
+            CHECK(rig.app.sceneCount() == 1);
+            if (lang == Language::English) {
+                auditEnglish(english, what);
+                i18n::stopAudit();
+            }
+            g.achievements.fromJson(Json::object());
+        }
+}
+
+TEST_CASE("pause menu (2.112): a section training — « Segment », « Startpos et mesures », ghosts, « Invincible (admin) »") {
+    for (auto [w, h] : {std::pair{1280, 720}, std::pair{1920, 1080}})
+        for (Language lang : {Language::French, Language::English}) {
+            Rig rig(w, h, lang);
+            GameServices& g = *rig.g;
+            UIContext& ui = g.ui;
+            g.settings.ghosts.enabled = true;
+            CHECK(rig.admin());
+            if (lang == Language::English) i18n::startAudit();
+            std::unique_ptr<Scene> scene = training(g, true);
+            GameScene* game = static_cast<GameScene*>(scene.get());
+            rig.app.pushScene(std::move(scene));
+            rig.app.runFrames(60);
+            CHECK(game->sectionTraining() && game->hasGhosts() && game->invincibleAllowed());
+            rig.app.pushScene(std::make_unique<PauseScene>(g, *game));
+            rig.app.runFrames(3);
+            const PauseScene* pause = static_cast<const PauseScene*>(rig.app.topScene());
+            CHECK(pause->tabs().size() == 3 && pause->tabs()[0] == "Segment");
+            // « Segment »: its tools, every one a stop.
+            CHECK(ui.navigable("pause/marks") && ui.navigable("pause/ghosts") && ui.navigable("pause/invincible"));
+            CHECK(!ui.navigable("pause/trackedit"));  // a training records nothing: no « Succès suivis »
+            std::set<std::string> english;
+            everyTab(rig, "pause", "training", 3, lang == Language::English ? &english : nullptr);
+            walk(rig, "pause");
+            // Invincible switched in place (the chip says « non classé »), and back.
+            ui.setFocus("pause/invincible");
+            rig.app.runFrames(2);
+            rig.press(SDL_SCANCODE_RETURN, SDLK_RETURN, 4);
+            CHECK(game->invincible());
+            checkPause(rig, "pause", "training invincible");
+            if (lang == Language::English) checkEnglish(rig, english);
+            rig.press(SDL_SCANCODE_RETURN, SDLK_RETURN, 4);
+            CHECK(!game->invincible());
+            // Réglages: « Fantômes visibles », kept in the settings.
+            rig.press(SDL_SCANCODE_Q, SDLK_Q);
+            CHECK(PauseMenu::drawnLast()->tab() == 2);
+            CHECK(ui.navigable("pause/ghostsvisible"));
+            CHECK(!ui.navigable("pause/ghosts"));  // the ghosts' options are in « Segment » here
+            ui.setFocus("pause/ghostsvisible");
+            rig.app.runFrames(2);
+            rig.press(SDL_SCANCODE_RETURN, SDLK_RETURN, 4);
+            CHECK(!game->ghostsVisible());
+            CHECK(!g.settings.ghosts.enabled);
+            CHECK(!SettingsStore::load().ghosts.enabled);  // saved at once
+            rig.press(SDL_SCANCODE_RETURN, SDLK_RETURN, 4);
+            CHECK(game->ghostsVisible() && SettingsStore::load().ghosts.enabled);
+            rig.press(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE, 4);
+            CHECK(rig.app.sceneCount() == 1);
+            if (lang == Language::English) {
+                auditEnglish(english, "training");
+                i18n::stopAudit();
+            }
+        }
+}
+
+TEST_CASE("pause menu (2.112): a team online — the game goes on (banner, no RECOMMENCER), « Groupe » with the real players") {
+    for (auto [w, h] : {std::pair{1280, 720}, std::pair{1920, 1080}})
+        for (Language lang : {Language::French, Language::English}) {
+            Rig rig(w, h, lang);
+            GameServices& g = *rig.g;
+            UIContext& ui = g.ui;
+            if (lang == Language::English) i18n::startAudit();
+            CoopSetup setup;
+            setup.mode = CoopSetup::Mode::Online;
+            setup.levelId = "sylvanox_01";
+            setup.localSeat = 0;
+            for (int i = 0; i < 2; ++i) {
+                CoopSeat s;
+                s.name = i == 0 ? "Lyra" : "Kael";
+                s.device = i == 0 ? CoopSeat::Device::Keyboard : CoopSeat::Device::Remote;
+                s.color = coopColor(i);
+                setup.seats.push_back(s);
+            }
+            rig.app.pushScene(makeCoopGame(g, setup, std::make_unique<LocalCoopLink>(2)));
+            rig.app.runFrames(30);
+            rig.press(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE, 4);
+            CHECK(ui.navigable("coop/pause/resume"));
+            CHECK(ui.focused("coop/pause/resume"));
+            CHECK(!ui.navigable("coop/pause/restart"));  // the game is shared: no RECOMMENCER
+            CHECK(ui.navigable("coop/pause/quit"));
+            const PauseMenu* m = PauseMenu::drawnLast();
+            CHECK(m && m->layout().banner.w > 0.0f);
+            std::set<std::string> english;
+            everyTab(rig, "coop/pause", "coop online", 2, lang == Language::English ? &english : nullptr);
+            // The players' names are drawn (real data), each once.
+            int lyra = 0, kael = 0;
+            for (const Rig::Drawn& d : rig.pauseTexts()) {
+                lyra += d.text == "Lyra" ? 1 : 0;
+                kael += d.text == "Kael" ? 1 : 0;
+            }
+            CHECK(lyra == 1 && kael == 1);
+            // Réglages: « Mode concentré » only (nothing opens a screen over a game that goes on).
+            rig.press(SDL_SCANCODE_E, SDLK_E);
+            CHECK(ui.navigable("coop/pause/focus") && !ui.navigable("coop/pause/guide"));
+            rig.press(SDL_SCANCODE_E, SDLK_E);
+            walk(rig, "coop/pause");
+            // B resumes (the game never stopped).
+            rig.button(SDL_GAMEPAD_BUTTON_EAST, 4);
+            CHECK(!ui.navigable("coop/pause/resume"));
+            if (lang == Language::English) {
+                auditEnglish(english, "coop online");
+                i18n::stopAudit();
+            }
+        }
+}
+
+TEST_CASE("pause menu (2.112): a raid — « Groupe » (its players, « Menu du raid »), « Carte » (the zone), « Réglages »") {
+    for (auto [w, h] : {std::pair{1280, 720}, std::pair{1920, 1080}})
+        for (Language lang : {Language::French, Language::English}) {
+            Rig rig(w, h, lang);
+            GameServices& g = *rig.g;
+            UIContext& ui = g.ui;
+            if (lang == Language::English) i18n::startAudit();
+            RaidTestSetup t;
+            t.branch = "bras_droit";
+            t.zone = 3;
+            t.players = 3;
+            t.capture = true;
+            rig.app.pushScene(makeRaidTest(g, t));
+            rig.app.runFrames(40);
+            rig.press(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE, 4);
+            CHECK(ui.navigable("raidgame/pause/resume"));
+            CHECK(ui.navigable("raidgame/pause/raidmenu"));
+            CHECK(ui.navigable("raidgame/pause/quit"));
+            CHECK(!ui.navigable("raidgame/pause/restart"));
+            std::set<std::string> english;
+            everyTab(rig, "raidgame/pause", "raid", 3, lang == Language::English ? &english : nullptr);
+            walk(rig, "raidgame/pause");
+            rig.press(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE, 4);
+            CHECK(!ui.navigable("raidgame/pause/resume"));
+            if (lang == Language::English) {
+                auditEnglish(english, "raid");
+                i18n::stopAudit();
+            }
+        }
+}
+
+TEST_CASE("ghosts (2.112): « Afficher les fantômes » unticked is kept — saved, and the next run (ghosts chosen) shows none") {
+    Rig rig(1280, 720, Language::French);
+    GameServices& g = *rig.g;
+    UIContext& ui = g.ui;
+    g.settings.ghosts.enabled = true;
+    g.saveSettings();
+    // A training with a ghost chosen before it (the ghosts' screen): shown.
+    {
+        std::unique_ptr<Scene> scene = training(g, true);
+        GameScene* game = static_cast<GameScene*>(scene.get());
+        rig.app.pushScene(std::move(scene));
+        rig.app.runFrames(30);
+        CHECK(game->hasGhosts() && game->ghostsVisible());
+        // Pause › Segment › Fantômes › « Afficher les fantômes » unticked, the window closed by Échap.
+        rig.app.pushScene(std::make_unique<PauseScene>(g, *game));
+        rig.app.runFrames(3);
+        ui.setFocus("pause/ghosts");
+        rig.app.runFrames(2);
+        rig.press(SDL_SCANCODE_RETURN, SDLK_RETURN, 6);
+        CHECK(rig.app.sceneCount() == 3);
+        CHECK(ui.focused("gopt/visible"));
+        rig.press(SDL_SCANCODE_RETURN, SDLK_RETURN, 3);
+        CHECK(!game->ghostsVisible());
+        rig.press(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE, 4);
+        CHECK(rig.app.sceneCount() == 2);
+        CHECK(ui.focused("pause/ghosts"));  // back where it was
+        rig.press(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE, 4);
+    }
+    // Saved: the settings read back from the disk say so.
+    CHECK(!SettingsStore::load().ghosts.enabled);
+    g.settings = SettingsStore::load();
+    // The next attempt (a new run, the same ghosts chosen): none shown.
+    rig.app.popScene();
+    rig.app.runFrames(2);
+    {
+        std::unique_ptr<Scene> scene = training(g, true);
+        GameScene* game = static_cast<GameScene*>(scene.get());
+        rig.app.pushScene(std::move(scene));
+        rig.app.runFrames(30);
+        CHECK(game->hasGhosts());
+        CHECK(!game->ghostsVisible());
+        // G shows them again, and that is kept too.
+        rig.press(SDL_SCANCODE_G, SDLK_G, 3);
+        CHECK(game->ghostsVisible());
+        CHECK(SettingsStore::load().ghosts.enabled);
+        rig.press(SDL_SCANCODE_G, SDLK_G, 3);
+        CHECK(!game->ghostsVisible());
+        CHECK(!SettingsStore::load().ghosts.enabled);
+        rig.app.popScene();
+        rig.app.runFrames(2);
+    }
+    // A campaign run: the best time is not raced by default while ghosts are hidden either, and nothing shows.
+    {
+        std::unique_ptr<Scene> scene = makeGameScene(g, "sylvanox_01");
+        GameScene* game = static_cast<GameScene*>(scene.get());
+        rig.app.pushScene(std::move(scene));
+        rig.app.runFrames(10);
+        CHECK(!game->ghostsVisible() || !game->hasGhosts());
+        rig.app.popScene();
+        rig.app.runFrames(2);
+    }
+    g.settings.ghosts.enabled = true;
+    g.saveSettings();
+}

@@ -37,6 +37,10 @@ class UIContext;
 
 class PauseMenu {
 public:
+    PauseMenu() = default;
+    ~PauseMenu();
+    PauseMenu(const PauseMenu&) = delete;
+    PauseMenu& operator=(const PauseMenu&) = delete;
     struct Header {
         std::string chip;  // the mode, in French (shown in capitals)
         Color chipColor{94, 224, 255, 255};
@@ -150,6 +154,12 @@ public:
     const Rect& titleBox() const { return titleBox_; }
     const Rect& chipBox() const { return chipBox_; }
     const std::vector<Rect>& tabBoxes() const { return tabBoxes_; }
+    /// The stops of the navigation drawn last, in their order (the actions, then the tab's rows).
+    std::vector<std::string> stopIds() const;
+    /// The texts it drew last: those of TextRenderer::drawCount() in [first, second) (tests).
+    std::pair<uint64_t, uint64_t> textRange() const { return {textFrom_, textTo_}; }
+    /// The pause menu drawn last (tests: its tab, its layout, its texts), nullptr before any.
+    static const PauseMenu* drawnLast();
 
 private:
     struct PlateSpec {
@@ -213,6 +223,7 @@ private:
     std::string pendingFocus_;  // given at the next frame, before the widgets (a tab changed under a row)
     float actionsY_ = 0.0f;     // the left column's cursor
     Rect titleBox_, chipBox_;
+    uint64_t textFrom_ = 0, textTo_ = 0;
     std::vector<Rect> tabBoxes_;
 };
 

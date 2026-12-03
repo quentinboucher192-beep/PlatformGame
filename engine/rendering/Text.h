@@ -53,6 +53,8 @@ public:
     /// with the box it takes and the clip in force (empty: none). Display only; nullptr: none.
     using DrawListener = std::function<void(std::string_view shown, const Rect& box, const Rect& clip)>;
     void setListener(DrawListener l) { listener_ = std::move(l); }
+    /// Texts drawn since the start (draw, drawWrapped): which ones a part of a screen drew (tests).
+    uint64_t drawCount() const { return drawCount_; }
 
 private:
     struct Cached {
@@ -70,6 +72,7 @@ private:
     uint64_t frame_ = 0;
     bool ready_ = false;
     DrawListener listener_;
+    uint64_t drawCount_ = 0;
     void tell(std::string_view shown, const Rect& box);
 };
 

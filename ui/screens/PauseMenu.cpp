@@ -107,9 +107,23 @@ PlateLabel plateLabel(UIContext& ui, const std::string& label, float size, float
     return p;
 }
 
+const PauseMenu* gDrawnLast = nullptr;
+
 }  // namespace
 
 // ------------------------------------------------------------------ frame
+
+const PauseMenu* PauseMenu::drawnLast() { return gDrawnLast; }
+
+PauseMenu::~PauseMenu() {
+    if (gDrawnLast == this) gDrawnLast = nullptr;
+}
+
+std::vector<std::string> PauseMenu::stopIds() const {
+    std::vector<std::string> out;
+    for (const Stop& s : lastStops_) out.push_back(s.id);
+    return out;
+}
 
 void PauseMenu::open(UIContext& ui, float t) {
     t0_ = t;
@@ -127,6 +141,8 @@ void PauseMenu::open(UIContext& ui, float t) {
 void PauseMenu::begin(UIContext& ui, InputManager& in, const Spec& spec, float t, float dt, const cstyle::Motion& m) {
     ui_ = &ui;
     in_ = &in;
+    gDrawnLast = this;
+    textFrom_ = ui.text().drawCount();
     t_ = t;
     dt_ = dt;
     m_ = m;
@@ -428,6 +444,7 @@ bool PauseMenu::end() {
         }
     }
     lastStops_ = stops_;
+    textTo_ = ui.text().drawCount();
     return resumeAsked_;
 }
 
