@@ -87291,19 +87291,6 @@
    ]
   },
   {
-   "fr": "value",
-   "where": [
-    "game/cosmetics/Collection.cpp",
-    "game/gameplay/entities/PickupEntities.cpp",
-    "game/levels/ObjectTypes.cpp",
-    "game/online/DailyChallenges.cpp",
-    "game/online/RaidRecap.cpp",
-    "game/tas/TasProgress.cpp",
-    "ui/screens/AdminScene.cpp",
-    "ui/screens/ChallengeRewardsUi.cpp"
-   ]
-  },
-  {
    "fr": "Vanne de pression",
    "where": [
     "data/enemies/vanne.json"
