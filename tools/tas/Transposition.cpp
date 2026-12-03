@@ -130,11 +130,12 @@ void TranspositionTable::clear() {
 }
 
 TranspositionTable::Band& TranspositionTable::band(uint32_t id) {
-    for (Band& b : list_)
-        if (b.id == id) return b;
+    for (const auto& b : list_)
+        if (b->id == id) return *b;
     if (list_.size() >= bands_) dropFarthestBand(id);
-    list_.push_back(Band{id, {}});
-    return list_.back();
+    list_.push_back(std::make_unique<Band>());
+    list_.back()->id = id;
+    return *list_.back();
 }
 
 void TranspositionTable::evict(Band& b) {
@@ -148,11 +149,11 @@ void TranspositionTable::dropFarthestBand(uint32_t from) {
     size_t far = 0;
     uint32_t dist = 0;
     for (size_t i = 0; i < list_.size(); ++i) {
-        const uint32_t d = list_[i].id > from ? list_[i].id - from : from - list_[i].id;
+        const uint32_t d = list_[i]->id > from ? list_[i]->id - from : from - list_[i]->id;
         if (i == 0 || d > dist) far = i, dist = d;
     }
-    for (uint64_t k : list_[far].lru) map_.erase(k);
-    evictions_ += static_cast<int64_t>(list_[far].lru.size());
+    for (uint64_t k : list_[far]->lru) map_.erase(k);
+    evictions_ += static_cast<int64_t>(list_[far]->lru.size());
     list_.erase(list_.begin() + static_cast<std::ptrdiff_t>(far));
 }
 
@@ -164,18 +165,18 @@ bool TranspositionTable::seen(uint64_t key, uint32_t frame) {
         Entry& e = it->second;
         if (e.frame <= frame) {
             // Reached again, no earlier: dropped (its entry made the most recent of its band).
-            for (Band& b : list_)
-                if (b.id == e.band) {
-                    b.lru.splice(b.lru.begin(), b.lru, e.at);
+            for (const auto& b : list_)
+                if (b->id == e.band) {
+                    b->lru.splice(b->lru.begin(), b->lru, e.at);
                     break;
                 }
             ++hits_;
             return true;
         }
         // Reached earlier than before: the entry moves to this frame's band.
-        for (Band& b : list_)
-            if (b.id == e.band) {
-                b.lru.erase(e.at);
+        for (const auto& b : list_)
+            if (b->id == e.band) {
+                b->lru.erase(e.at);
                 break;
             }
         map_.erase(it);

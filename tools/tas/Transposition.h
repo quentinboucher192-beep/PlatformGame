@@ -21,6 +21,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <list>
+#include <memory>
 #include <unordered_map>
 #include <vector>
 
@@ -61,7 +62,11 @@ private:
     size_t perBand_, bands_;
     uint32_t bandFrames_;
     std::unordered_map<uint64_t, Entry> map_;
-    std::vector<Band> list_;  // the bands, any order
+    // The bands, any order, each on the heap so that it never moves: an Entry keeps an iterator into its
+    // band's list. (2.111.1: a std::vector<Band> copied its bands when it grew on MSVC, whose std::list
+    // move constructor is not noexcept — the entries' iterators then pointed into freed lists and the
+    // search crashed on Windows; libstdc++ moves them, which hid it on Linux.)
+    std::vector<std::unique_ptr<Band>> list_;
     int64_t lookups_ = 0, hits_ = 0, evictions_ = 0;
 };
 
