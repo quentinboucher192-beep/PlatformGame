@@ -355,6 +355,52 @@ struct TasSectionBest {
 /// « X.progress.json » → « X.progress.candidate.cprz ».
 fs::path tasCandidateFileFor(const fs::path& progressFile);
 
+// ------------------------------------------------------------------------------------------------
+// 2.111 (docs/TAS.md « Le temps théorique », « Pourquoi une section est bloquée »): the theoretical time
+// of each section and the diagnostic of why it is stuck, the search's efficiency, how the essayeurs
+// are shared out among the sections. Optional in the file (absent before 2.111: nothing shown).
+
+/// Why a section is where it is (cosmic_tas decides it, the game words it: tasSectionDiagText).
+struct TasSectionDiag {
+    std::string kind;     // absorbed, deviated, optimal, exploring, untried (empty: none)
+    std::string text;     // the tool's words (French; the game words it again from kind and the numbers)
+    int64_t leadMs = 0;   // absorbed, deviated: the lead found at the section's end that did not carry
+    double periodS = 0.0; // absorbed: the cycle of the moving element where it was lost (s; 0: none known)
+    bool operator==(const TasSectionDiag&) const = default;
+};
+/// The diagnostic's kinds.
+inline constexpr const char* kTasDiagAbsorbed = "absorbed";
+inline constexpr const char* kTasDiagDeviated = "deviated";
+inline constexpr const char* kTasDiagOptimal = "optimal";
+inline constexpr const char* kTasDiagExploring = "exploring";
+inline constexpr const char* kTasDiagUntried = "untried";
+/// A section: its theoretical time (its lower bound: tools/tas/Bound.h FinishBound; 0: unknown), its diagnostic.
+struct TasSectionTheory {
+    int64_t theoreticalMs = 0;
+    TasSectionDiag diag;
+    bool operator==(const TasSectionTheory&) const = default;
+};
+/// The search's efficiency: the states branch-and-bound dropped, the duplicates the transposition table
+/// dropped (this session), the attempts per second now.
+struct TasSearchStats {
+    int64_t prunedByBound = 0, duplicates = 0;
+    double triesPerSec = 0.0;
+    bool operator==(const TasSearchStats&) const = default;
+};
+/// How the essayeurs are shared out: a section (1-based), the essayeurs on it now, its share of the time.
+struct TasAllocation {
+    static constexpr size_t kMax = 64;
+    int section = 0;
+    int trainers = 0;
+    double share = 0.0;  // 0..1
+    bool operator==(const TasAllocation&) const = default;
+};
+/// The diagnostic in the player's language (French here, the dictionary for English): « Avance de 1,667 s
+/// perdue en attendant un élément mobile (cycle de 7,40 s) »…
+std::string tasSectionDiagText(const TasSectionDiag& d);
+/// Its chip: « absorbée », « déviée », « optimale », « en exploration », « pas essayée » (empty: none).
+std::string tasSectionDiagLabel(const std::string& kind);
+
 struct TasProgress {
     static constexpr size_t kMaxWindows = 24;  // the last two minutes
     static constexpr int64_t kWindowMs = 5000;
@@ -420,6 +466,13 @@ struct TasProgress {
     /// 2.109: the leading candidate, the best time of each section (the theoretical potential).
     TasCandidate candidate;
     std::vector<TasSectionBest> sectionBests;
+
+    // 2.111 (a block of its own; all optional): each section's theoretical time and diagnostic, their sum,
+    // the search's efficiency, the essayeurs' allocation among the sections.
+    std::vector<TasSectionTheory> sectionTheory;
+    int64_t theoreticalTotalMs = 0;
+    TasSearchStats search;
+    std::vector<TasAllocation> allocation;
 
     /// The process is done (stopped or failed): nothing more will be written.
     bool finished() const { return phase == TasPhase::Stopped || phase == TasPhase::Failed; }

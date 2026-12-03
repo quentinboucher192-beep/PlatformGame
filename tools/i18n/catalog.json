@@ -1824,6 +1824,12 @@
    ]
   },
   {
+   "fr": "absorbée",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "Abysse",
    "where": [
     "data/cosmetics/cosmetics.json",
@@ -8298,6 +8304,12 @@
    ]
   },
   {
+   "fr": "autre section",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "autre version",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
@@ -8436,6 +8448,24 @@
    "fr": "avance",
    "where": [
     "ui/screens/GhostRun.cpp"
+   ]
+  },
+  {
+   "fr": "Avance de {0} s perdue en attendant un élément mobile (cycle de {1} s).",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Avance de {0} s perdue plus loin, en attendant.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Avance de {0} s, mais la sortie diffère de la meilleure course : pas encore de rendez-vous.",
+   "where": [
+    "game/tas/TasProgress.cpp"
    ]
   },
   {
@@ -26798,6 +26828,12 @@
    ]
   },
   {
+   "fr": "déviée",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "Dévoreurs dévorés",
    "where": [
     "data/cosmetics/cosmetics.json",
@@ -27655,6 +27691,12 @@
    ]
   },
   {
+   "fr": "En cours d'exploration.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "En cours · fin prévue dans",
    "where": [
     "game/online/Raids.cpp"
@@ -27811,6 +27853,12 @@
    "fr": "En entraînement par {0}.",
    "where": [
     "server/src/tas.ts"
+   ]
+  },
+  {
+   "fr": "en exploration",
+   "where": [
+    "game/tas/TasProgress.cpp"
    ]
   },
   {
@@ -42122,6 +42170,12 @@
    "fr": "la somme doit valoir les essais non finis",
    "where": [
     "server/src/tas.ts"
+   ]
+  },
+  {
+   "fr": "La sortie diffère de la meilleure course : pas encore de rendez-vous.",
+   "where": [
+    "game/tas/TasProgress.cpp"
    ]
   },
   {
@@ -57671,6 +57725,18 @@
    ]
   },
   {
+   "fr": "Partage : {0} essayeur(s) sur le front (section {1}), {2} sur la section {3}, qui vaut le plus de temps après lui.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "PARTAGE DES ESSAYEURS",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "parti",
    "where": [
     "game/gameplay/HudTeam.cpp",
@@ -58413,6 +58479,12 @@
    ]
   },
   {
+   "fr": "Pas encore de temps donné aux sections.",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "Pas encore de temps sur ce défi.",
    "where": [
     "ui/screens/ChallengesScene.cpp"
@@ -58441,6 +58513,12 @@
    "fr": "pas encore envoyé au serveur",
    "where": [
     "ui/studio/Studio.cpp"
+   ]
+  },
+  {
+   "fr": "Pas encore essayée.",
+   "where": [
+    "game/tas/TasProgress.cpp"
    ]
   },
   {
@@ -58537,6 +58615,12 @@
    "fr": "Pas encore vérifié : une seule vie, le premier à finir le vérifie",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "pas essayée",
+   "where": [
+    "game/tas/TasProgress.cpp"
    ]
   },
   {
@@ -63356,6 +63440,12 @@
    "fr": "Prochain palier : {0}, {1} (encore {2})",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Proche de son temps théorique.",
+   "where": [
+    "game/tas/TasProgress.cpp"
    ]
   },
   {
@@ -73439,6 +73529,24 @@
    ]
   },
   {
+   "fr": "Section {0} : l'arrivée {1} s plus tôt ne rejoint pas la meilleure course (au plus près, place et vitesse : {2}) ; sa sortie est autre.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Section {0} : l'arrivée {1} s plus tôt rejoint la meilleure course ({2} s d'avance au rendez-vous) et finit en {3} s.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Section {0} : l'arrivée {1} s plus tôt rejoint la meilleure course ({2} s d'avance au rendez-vous), mais sa suite ne finit pas plus tôt : avance absorbée.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "Section {0} : une arrivée {1} s plus tôt ne gagne rien à l'arrivée (absorbée plus loin : plateforme, cycle ou attente) ; ce n'est pas une amélioration.",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -80492,6 +80600,24 @@
    "fr": "Thème principal",
    "where": [
     "data/music/tracks.json"
+   ]
+  },
+  {
+   "fr": "Théorique {0}",
+   "where": [
+    "ui/screens/AdminTasCurve.cpp"
+   ]
+  },
+  {
+   "fr": "Théorique {0} · meilleur {1} · actuel {2}",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Théorique {0} · meilleur {1} · actuel {2} · récupérable {3}",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -92897,6 +93023,18 @@
    "fr": "{0} essais · dernier {1}",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
+   ]
+  },
+  {
+   "fr": "{0} essais/s · {1} % élagués · {2} % doublons",
+   "where": [
+    "ui/screens/AdminTasCurve.cpp"
+   ]
+  },
+  {
+   "fr": "{0} essayeur",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
