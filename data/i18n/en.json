@@ -17081,6 +17081,7 @@
     "en exploration": "exploring",
     "pas essayée": "untried",
     "{0} essais/s · {1} % élagués · {2} % doublons": "{0} tries/s · {1}% pruned · {2}% duplicates",
-    "{0} essayeur": "{0} tester"
+    "{0} essayeur": "{0} tester",
+    "optimale": "optimal"
   }
 }

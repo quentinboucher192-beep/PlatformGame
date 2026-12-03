@@ -509,6 +509,23 @@ TEST_CASE("tas map: ADMINISTRATION > TAS, the map and the sections fit at 1280 x
     e.maneuver.pressAt = 0, e.maneuver.hold = 13, e.maneuver.gap = 32, e.maneuver.hold2 = 44;
     p.memoryHere = {e, e};
     p.advice = {{1, "testing", "trajectory", 1164, 1884, 3, 233, 0, 0, "", "", 60000}, {2, "done", "splice", 0, 0, 0, 0, 76200, 2283, "kept", "", 0}};
+    // 2.111: each section's theoretical time and diagnostic (every kind), the search's efficiency, the essayeurs' share.
+    {
+        const char* kinds[7] = {kTasDiagOptimal, kTasDiagExploring, kTasDiagAbsorbed, kTasDiagDeviated, kTasDiagUntried, kTasDiagExploring, kTasDiagAbsorbed};
+        for (int k = 0; k < 7; ++k) {
+            TasSectionTheory s;
+            s.theoreticalMs = 1900 + k * 300;
+            s.diag.kind = kinds[k];
+            s.diag.leadMs = k == 2 ? 1667 : k == 3 ? 2475 : 0;
+            s.diag.periodS = k == 2 ? 7.4 : 0.0;
+            s.diag.text = tasSectionDiagText(s.diag);
+            p.sectionTheory.push_back(s);
+            p.allocation.push_back({k + 1, k == 1 ? 2 : k == 4 ? 1 : 0, k == 1 ? 0.6 : k == 4 ? 0.3 : 0.02});
+            if (p.sectionBests.size() < 7) p.sectionBests.push_back({9000 + k * 100, "beam", 2});
+        }
+        p.theoreticalTotalMs = 13948;
+        p.search = {123456, 23456, 4321.0};
+    }
     TasAdvice a1;
     a1.id = 1, a1.x0 = 4560, a1.y0 = 640, a1.x1 = 4900, a1.y1 = 860, a1.section = 3, a1.jump = TasAdvice::Jump::Double, a1.hold1 = TasAdvice::Hold::Long, a1.hold2 = TasAdvice::Hold::Short;
     a1.text = "essaie le double saut maintenu longtemps sur le premier et pas longtemps sur le deuxième";
@@ -604,6 +621,9 @@ TEST_CASE("tas map: ADMINISTRATION > TAS, the map and the sections fit at 1280 x
                         std::printf("  [%s %.0f carte] ancres %d, bords %d, mémoire %d, conseils %d\n", where, size.x, L.anchorsDrawn, L.sectionBorders, L.memoryDrawn, L.adviceDrawn);
                 } else {
                     CHECK(L.statCards == 4 && L.detail.containsRect(L.sectionCards) && L.detail.containsRect(L.timeline) && L.timeline.y >= L.map.bottom());
+                    // 2.111: « théorique · meilleur · actuel », its bar and its diagnostic, between the cards and the map.
+                    CHECK(!L.sectionTheory.empty() && L.detail.containsRect(L.sectionTheory) && L.sectionTheory.y >= L.sectionCards.bottom() &&
+                          L.sectionTheory.bottom() <= L.map.y);
                     CHECK(L.timelineBars > 0 && L.layerToggles == 4);
                     if (L.timelineBars == 0) std::printf("  [%s %.0f section %d] barres %d\n", where, size.x, tab, L.timelineBars);
                 }

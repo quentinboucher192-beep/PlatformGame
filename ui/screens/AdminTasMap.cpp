@@ -628,6 +628,26 @@ float AdminTas::drawTabs(const Row& row, const Rect& r, const std::vector<TabInf
             }
             if (subR.w > 0.0f) text(ts[i].sub, subR, fS, ts[i].subColor, FontFace::Body, Align::Center);
         }
+        // 2.111: under a section's name, a thin bar (its theoretical time on its time now, violet on gold) and its
+        // diagnostic's color at the bar's left end — on the tab's bottom edge, below its words.
+        if (tabs[i].kind == TabKind::Section && p && static_cast<size_t>(tabs[i].section) < p->sectionTheory.size()) {
+            const size_t k = static_cast<size_t>(tabs[i].section);
+            const TasSectionTheory& sec = p->sectionTheory[k];
+            const int64_t now = k < rt.best.size() ? rt.best[k] : 0;
+            const Rect bar{tr.x + ui.s(10), tr.bottom() - ui.s(4), std::max(0.0f, tr.w - ui.s(20)), ui.s(2)};
+            if (bar.w > ui.s(12) && now > 0 && sec.theoreticalMs > 0) {
+                R.fillRect(bar, kGold.withAlpha(120));
+                R.fillRect({bar.x, bar.y, bar.w * std::clamp(static_cast<float>(sec.theoreticalMs) / static_cast<float>(now), 0.0f, 1.0f), bar.h}, kViolet);
+            }
+            if (!sec.diag.kind.empty() && bar.w > ui.s(12)) {
+                const Color cc = sec.diag.kind == kTasDiagOptimal    ? th.success
+                                 : sec.diag.kind == kTasDiagDeviated ? th.danger
+                                 : sec.diag.kind == kTasDiagAbsorbed ? Color{232, 160, 64, 255}
+                                 : sec.diag.kind == kTasDiagExploring ? kCyan
+                                                                      : th.textDim;
+                R.fillRect({bar.x, bar.y - ui.s(1), ui.s(10), bar.h + ui.s(2)}, cc);
+            }
+        }
         layout_.tabs.push_back(tr);
         if (tabs[i].kind == TabKind::Map) layout_.mapTab = static_cast<int>(i);
         if (tabs[i].kind == TabKind::Section) {
@@ -1608,6 +1628,34 @@ void AdminTas::drawMapSide(const Row& row, const Rect& r) {
         }
         y += ui.s(6);
     }
+    // 1b. 2.111 (docs/TAS.md « Le partage des essayeurs »): how the essayeurs are shared out among the sections —
+    // each section with time or essayeurs: its essayeurs now, its share of the time so far (a bar).
+    if (!p->allocation.empty() && y + lh * 3 < in.bottom() && title("PARTAGE DES ESSAYEURS", "", th.textDim)) {
+        int shown = 0;
+        for (const TasAllocation& a : p->allocation) {
+            if (a.trainers <= 0 && a.share < 0.005) continue;
+            if (shown >= 4 || y + ui.s(20) > in.bottom() - ui.s(60)) break;
+            const std::string name = sectionTabName(std::max(0, a.section - 1), nCp);
+            char pct[32];
+            std::snprintf(pct, sizeof pct, "%d %%", static_cast<int>(std::lround(a.share * 100.0)));
+            char whoB[48];
+            std::snprintf(whoB, sizeof whoB, a.trainers > 1 ? "%d essayeurs" : "%d essayeur", a.trainers);
+            const std::string who = a.trainers > 0 ? std::string(whoB) : std::string("—");
+            const float pw = ui.text().measure(pct, FontFace::Bold, ui.s(12)).x + ui.s(6);
+            const float ww = std::min(in.w * 0.3f, ui.text().measure(who, FontFace::Body, ui.s(12)).x + ui.s(6));
+            const float nw = std::max(0.0f, in.w - pw - ww - ui.s(8));
+            text(name, {in.x, y, nw, ui.s(16)}, 12, th.text, FontFace::Bold);
+            text(who, {in.x + nw + ui.s(4), y, ww, ui.s(16)}, 12, a.trainers > 0 ? kCyan : th.textDim, FontFace::Body, Align::Right);
+            text(pct, {in.right() - pw, y, pw, ui.s(16)}, 12, th.text, FontFace::Bold, Align::Right);
+            const Rect bar{in.x, y + ui.s(17), in.w, ui.s(3)};
+            R.fillRect(bar, Color{34, 44, 85, 255});
+            R.fillRect({bar.x, bar.y, bar.w * static_cast<float>(std::clamp(a.share, 0.0, 1.0)), bar.h}, kCyan);
+            y += ui.s(24);
+            ++shown;
+        }
+        if (shown == 0) y += paragraph("Pas encore de temps donné aux sections.", in.x, y, in.w, 11.5f, th.textDim, 1);
+        y += ui.s(4);
+    }
     // 2. The last thoughts (newest first).
     if (y + lh * 3 < in.bottom() && title("DERNIÈRES PENSÉES", "", th.textDim)) {
         int shown = 0;
@@ -2024,6 +2072,58 @@ void AdminTas::drawSectionTab(const Row& row, const Rect& r, int k) {
             }
         }
         y += cardsH + ui.s(12);
+    }
+    // 2.111 (docs/TAS.md « Le temps théorique », « Pourquoi une section est bloquée »): « théorique · meilleur ·
+    // actuel » on a bar, the time that can be recovered here (a faster way through it already seen), the
+    // diagnostic's chip and its words. Only when the training's file says (2.111 and later).
+    if (p && ks < p->sectionTheory.size()) {
+        const TasSectionTheory& sec = p->sectionTheory[ks];
+        const int64_t theo = sec.theoreticalMs;
+        const int64_t seen = ks < p->sectionBests.size() ? p->sectionBests[ks].ms : 0;
+        const int64_t now = hasBest ? rt.best[ks] : 0;
+        const int64_t rec = now > 0 && seen > 0 && seen < now ? now - seen : 0;
+        const float stripH = ui.s(52);
+        const Rect sr{r.x, y, r.w, stripH};
+        layout_.sectionTheory = sr;
+        R.fillRoundedRect(sr, ui.s(10), kCard);
+        R.drawRoundedRect(sr, ui.s(10), kCardLine, 1.0f);
+        const Rect in{sr.x + ui.s(14), sr.y + ui.s(7), sr.w - ui.s(28), sr.h - ui.s(14)};
+        const float leftW = std::floor(in.w * 0.52f), gapW = ui.s(16);
+        const std::string a = theo > 0 ? seconds(theo, false) : std::string("—"), b = seen > 0 ? seconds(seen, false) : std::string("—"),
+                          c = now > 0 ? seconds(now, false) : std::string("—");
+        char line[200];
+        if (rec > 0)
+            std::snprintf(line, sizeof line, "Théorique %s · meilleur %s · actuel %s · récupérable %s", a.c_str(), b.c_str(), c.c_str(), seconds(rec, false).c_str());
+        else
+            std::snprintf(line, sizeof line, "Théorique %s · meilleur %s · actuel %s", a.c_str(), b.c_str(), c.c_str());
+        text(line, {in.x, in.y, leftW, in.h * 0.55f}, 13, th.text, FontFace::Bold);
+        // The bar: from 0 to the largest of the three; the theoretical time (violet), the best seen (green), now (gold).
+        const int64_t top = std::max({theo, seen, now, int64_t(1)});
+        const Rect bar{in.x, in.y + in.h * 0.66f, leftW, std::max(ui.s(6), in.h * 0.22f)};
+        R.fillRoundedRect(bar, bar.h * 0.5f, Color{34, 44, 85, 255});
+        auto at = [&](int64_t ms) { return bar.x + bar.w * static_cast<float>(ms) / static_cast<float>(top); };
+        if (now > 0) R.fillRoundedRect({bar.x, bar.y, at(now) - bar.x, bar.h}, bar.h * 0.5f, kGold.withAlpha(150));
+        if (seen > 0) R.fillRoundedRect({bar.x, bar.y, at(seen) - bar.x, bar.h}, bar.h * 0.5f, th.success.withAlpha(200));
+        if (theo > 0) R.fillRoundedRect({bar.x, bar.y, at(theo) - bar.x, bar.h}, bar.h * 0.5f, kViolet);
+        // The diagnostic: its chip, then its words in what is left.
+        const std::string label = tasSectionDiagLabel(sec.diag.kind);
+        float x = in.x + leftW + gapW;
+        if (!label.empty() && x < in.right()) {
+            const Color cc = sec.diag.kind == kTasDiagOptimal    ? th.success
+                             : sec.diag.kind == kTasDiagDeviated ? th.danger
+                             : sec.diag.kind == kTasDiagAbsorbed ? Color{232, 160, 64, 255}
+                             : sec.diag.kind == kTasDiagExploring ? kCyan
+                                                                  : th.textDim;
+            const float cw = std::min(in.right() - x, ui.text().measure(label, FontFace::Bold, ui.s(12)).x + ui.s(16));
+            const Rect chip{x, in.center().y - ui.s(11), cw, ui.s(22)};
+            R.fillRoundedRect(chip, ui.s(11), cc.withAlpha(60));
+            R.drawRoundedRect(chip, ui.s(11), cc, 1.0f);
+            text(label, chip, 12, cc, FontFace::Bold, Align::Center);
+            x += cw + ui.s(10);
+            const std::string words = tasSectionDiagText(sec.diag);
+            if (x + ui.s(40) < in.right()) paragraph(words, x, in.y + ui.s(1), in.right() - x, 12, th.textDim, 2);
+        }
+        y += stripH + ui.s(10);
     }
     // The map of the section (its toolbar, its layers), its anchor points in the time; the list at its right.
     const float gap = ui.s(10);
