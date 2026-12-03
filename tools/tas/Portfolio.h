@@ -99,8 +99,14 @@ public:
     bool allowed(int arm) const;
     Bandit& bandit() { return bandit_; }
     /// The arm of the next slice: during the beam's part of a round (`beamPart`: every arm but the
-    /// refinement), or after it (every arm but the beam). -1: none allowed.
-    int pick(bool beamPart);
+    /// refinement), or after it (every arm but the beam). -1: none allowed. 2.113: `bestClock`, the best run now —
+    /// the trajectories are not drawn while they have searched every place of that very run (trajectoryDone).
+    int pick(bool beamPart, float bestClock = -1.0f);
+    /// 2.113: the trajectories have no place left on the best run of `bestClock` (until a faster one). Before, the
+    /// bandit kept drawing them — their floor (15 % of the time) put them first while their share was under it —:
+    /// each slice studied the run again for nothing, and beside the exploration their cores waited for its slice.
+    void trajectoryDone(float bestClock);
+    bool trajectoryDoneFor(float bestClock) const;
     const std::string& id(int arm) const { return bandit_.arms()[static_cast<size_t>(arm)].id; }
     double sliceSeconds = 45.0;
     /// Branch-and-bound (Bound.h) in the beam and the exploration, and its slack (s).
@@ -150,6 +156,7 @@ private:
     std::mutex simsMutex_;
     std::vector<FoundGain> gains_;
     int64_t began_ = 0;
+    float trajectoryDoneFor_ = -1.0f;  // 2.113: the best clock the trajectories had no place left on (under m_)
 };
 
 /// The French name of an arm (tasStrategyLabel: the log, the progress file's readers).

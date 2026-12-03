@@ -17,13 +17,16 @@
 #include "engine/core/FileUtil.h"
 #include "engine/core/Paths.h"
 #include "game/content/ContentDatabase.h"
+#include "game/enemies/EnemyDefinition.h"
 #include "game/levels/LevelData.h"
 #include "game/online/LevelFingerprint.h"
 #include "game/online/Replay.h"
 #include "game/tas/TasFile.h"
 #include "tests/TestFramework.h"
+#include "tools/tas/Course.h"
 #include "tools/tas/Output.h"
 #include "tools/tas/Search.h"
+#include "tools/tas/Sim.h"
 
 using namespace cosmic;
 
@@ -116,6 +119,58 @@ TEST_CASE("tas search: a training's rounds are twice as long while there is no r
     // A round longer than an hour asked for (--round 90) is never shortened.
     CHECK(tas::nextRoundSeconds(5400.0, 5400.0, false, true) == 5400.0);
     CHECK(tas::nextRoundSeconds(R, R, false, false) == R);
+}
+
+TEST_CASE("tas search: a boss's progress is counted phase by phase, every wound of it worth its share of its phase") {
+    // Pyrrhax (confins_01): 760 health, eight phases an eighth of it apart. Counted over its whole health, a wound of
+    // 1 was worth 400 / 760 ≈ 0.5 point in the beam's measure (a phase 400, a heart lost 30, a step forward 1): the beam
+    // dodged and did not fight (from scratch, no first run in 15 minutes). Phase by phase, a phase is worth 400 points
+    // from its threshold to the next one: a wound of 1 is worth about 4.
+    ContentDatabase content;
+    content.reload();
+    const EnemyDefinition* def = content.enemy("pyrrhax");
+    CHECK(def != nullptr && def->isBoss);
+    if (!def) return;
+    std::vector<float> t;
+    for (const auto& ph : def->phases) t.push_back(ph.hpThreshold);
+    CHECK(t.size() == 8);
+    const float* th = t.data();
+    auto at = [&](int phase, float hp) { return tas::Course::bossProgress(phase, hp, th, t.size()); };
+    CHECK(std::abs(at(0, 1.0f)) < 1e-5f);
+    CHECK(std::abs(at(0, 1.0f - 0.0625f) - 0.5f) < 1e-4f);  // half of the first phase
+    CHECK(std::abs(at(1, 0.875f) - 1.0f) < 1e-4f);           // the second one just begun
+    CHECK(std::abs(at(7, 0.0625f) - 7.5f) < 1e-4f);          // half of the last one
+    const float wound = 1.0f / 760.0f;
+    CHECK(at(0, 1.0f - wound) - at(0, 1.0f) > 7.0f * wound);  // a wound: eight times what it was worth
+    // Before 2.113 (--boss-hp): its whole health.
+    tas::Course::bossByPhase = false;
+    CHECK(std::abs(at(0, 1.0f - 0.0625f) - 0.0625f) < 1e-4f);
+    CHECK(std::abs(at(1, 0.875f) - 1.125f) < 1e-4f);
+    tas::Course::bossByPhase = true;
+    // A boss without phases: its health, as before.
+    CHECK(std::abs(tas::Course::bossProgress(0, 0.25f, nullptr, 0) - 0.75f) < 1e-5f);
+}
+
+TEST_CASE("tas search: the beam knows the powers charged by holding their key (the charged shot of pyralis_04)") {
+    // pyralis_04's second section: « Tir chargé sur le récepteur, puis courez ». The beam held a key 16 frames at most
+    // (48 when stalled): never a charged shot (0,25 s to start, 0,85 s full), the receptor never lit, no first run.
+    ContentDatabase content;
+    content.reload();
+    auto level = content.loadLevel("pyralis_04");
+    CHECK(level.has_value());
+    if (!level) return;
+    tas::Course course(*level, content, RunCategory::AnyPercent);
+    tas::Sim sim(content, *level, course, RunCategory::AnyPercent);
+    const auto keys = tas::chargedKeys(sim.world());
+    bool shot = false;
+    for (const auto& [key, frames] : keys) shot = shot || (key == static_cast<int8_t>(Action::Attack) && frames == 102);  // 0,85 s
+    CHECK(shot);
+    // A level whose powers have no charge: none.
+    auto other = content.loadLevel("sylvanox_01");
+    if (!other) return;
+    tas::Course c2(*other, content, RunCategory::AnyPercent);
+    tas::Sim s2(content, *other, c2, RunCategory::AnyPercent);
+    CHECK(tas::chargedKeys(s2.world()).empty());
 }
 
 TEST_CASE("tas search: after the run has left the best run, the best run's frames lead it to the exit") {

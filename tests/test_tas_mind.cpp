@@ -236,6 +236,31 @@ TEST_CASE("tas mind: the trajectories find the double jump at 7.9 s, the memory 
     CHECK(sawTrajectory && sawRecall);
 }
 
+TEST_CASE("tas mind (2.113): the trajectories never search before the clock starts") {
+    // A run of the simulation 22 (sylvanox_01 ANY%, 1:18.867, found from scratch by a training of 2.113's diagnosis):
+    // before 2.113 its first places were at 0,000 s (Nova appearing, the clock not started): a variation there
+    // « joined 0,608 s earlier » in frames — the intro skipped sooner — with the same clock, and the memory learned
+    // the level's start as a configuration worth 0,608 s.
+    ContentDatabase content;
+    content.reload();
+    auto level = content.loadLevel("sylvanox_01");
+    if (!level) return;
+    std::vector<InputFrame> run;
+    std::string why;
+    CHECK(tas::readSeedReplay(std::string("tests/data/tas_v22/sylvanox_01/ANY_PERCENT.cprz"), "sylvanox_01", run, why));
+    tas::Course course(*level, content, RunCategory::AnyPercent);
+    tas::Sim sim(content, *level, course, RunCategory::AnyPercent);
+    const tas::RunStudy g = sim.study(run);
+    if (!g.finishes()) {
+        std::printf("  AVERTISSEMENT : tests/data/tas_v22/sylvanox_01/ANY_PERCENT.cprz ne va plus jusqu'à la sortie : à recalculer, non testé\n");
+        return;
+    }
+    CHECK(std::abs(g.clock - 78.867f) < 0.01f);
+    const std::vector<tas::TrajectoryPlace> places = tas::trajectoryPlaces(sim, run, g, tas::TrajectoryOptimizer::Options{});
+    CHECK(places.size() > 10);
+    for (const tas::TrajectoryPlace& p : places) CHECK(p.clock > 0.0f);
+}
+
 TEST_CASE("tas mind: every thought is worded, the progress file keeps the mind") {
     TasProgress p;
     p.levelId = "sylvanox_01";

@@ -159,14 +159,25 @@ bool Portfolio::allowed(int arm) const {
     return only_.empty() || std::find(only_.begin(), only_.end(), a) != only_.end();
 }
 
-int Portfolio::pick(bool beamPart) {
+int Portfolio::pick(bool beamPart, float bestClock) {
     std::lock_guard<std::mutex> l(m_);
+    const bool trajectoryDone = bestClock > 0.0f && trajectoryDoneFor_ > 0.0f && std::abs(trajectoryDoneFor_ - bestClock) < 1.0e-6f;
     for (size_t i = 0; i < bandit_.arms().size(); ++i) {
         const std::string& a = bandit_.arms()[i].id;
         const bool allowed = only_.empty() || std::find(only_.begin(), only_.end(), a) != only_.end();
-        bandit_.enable(static_cast<int>(i), allowed && a != (beamPart ? kRefine : kBeam) && a != kAdvice);
+        bandit_.enable(static_cast<int>(i), allowed && a != (beamPart ? kRefine : kBeam) && a != kAdvice && !(trajectoryDone && a == kTrajectory));
     }
     return bandit_.pick();
+}
+
+void Portfolio::trajectoryDone(float bestClock) {
+    std::lock_guard<std::mutex> l(m_);
+    trajectoryDoneFor_ = bestClock;
+}
+
+bool Portfolio::trajectoryDoneFor(float bestClock) const {
+    std::lock_guard<std::mutex> l(m_);
+    return bestClock > 0.0f && trajectoryDoneFor_ > 0.0f && std::abs(trajectoryDoneFor_ - bestClock) < 1.0e-6f;
 }
 
 std::vector<Sim*> Portfolio::sims(int n, int offset) {

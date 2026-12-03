@@ -160,6 +160,10 @@ std::vector<Spot> findSpotsIn(const RunStudy& g, const Track& t, const std::vect
         if (!clear) continue;
         const float clock = g.clockAt[s];
         if (clock < o.fromClock || clock > o.toClock) continue;
+        // 2.113: never before the clock starts (the intro, Nova appearing): a variation there « joins earlier » in frames
+        // — the intro skipped sooner — but the clock is the same (sylvanox_01: 0,608 s « gained » at 0,000 s, no faster
+        // run, and that start learned by the memory as a configuration worth 0,608 s).
+        if (!(clock > 0.0f)) continue;
         Spot sp;
         sp.start = s;
         sp.event = e - s;

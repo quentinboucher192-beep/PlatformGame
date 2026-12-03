@@ -427,6 +427,9 @@ int main(int argc, char** argv) {
     opt.phaseLeads = !flag("--no-phase-leads");
     opt.transpositions = !flag("--no-tt");  // 2.111: the transposition table (Transposition.h)
     opt.floor2111 = flag("--floor-2111");   // 2.111.1: the floors of 2.111 (the A/B of « Le plancher »)
+    // 2.113: a boss's wounds counted by its phase (Course::bossByPhase); --boss-hp: by its whole health, as before (the A/B).
+    if (flag("--boss-hp")) tas::Course::bossByPhase = false;
+    opt.chargeMoves = !flag("--no-charge-moves");  // 2.113: the moves that charge a power by holding its key (the A/B)
     // 2.113: in a training with the portfolio, --first-refine <s>: the first run found refined that long, then the round ends
     // and the next ones improve it section by section (-1, the default: to the round's end).
     opt.firstRefineSeconds = untilStopped && (flag("--portfolio") || !value("--arms", "").empty()) ? std::atof(value("--first-refine", "-1").c_str()) : -1.0;

@@ -1,6 +1,7 @@
 #include "tools/tas/Course.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <limits>
 
@@ -185,6 +186,26 @@ Course::Bound Course::bind(GameWorld& w) const {
     return b;
 }
 
+float Course::bossProgress(int phase, float hpRatio, const float* thresholds, size_t phases) {
+    if (!bossByPhase.load(std::memory_order_relaxed) || phases == 0 || phase < 0 || static_cast<size_t>(phase) >= phases)
+        return static_cast<float>(phase) + (1.0f - hpRatio);
+    // From this phase's threshold (its start; the first one starts at full health) to the next one's (its end; 0 for
+    // the last phase).
+    const auto i = static_cast<size_t>(phase);
+    const float hi = i == 0 ? 1.0f : thresholds[i];
+    const float lo = i + 1 < phases ? thresholds[i + 1] : 0.0f;
+    const float within = hi > lo + 1.0e-4f ? std::clamp((hi - hpRatio) / (hi - lo), 0.0f, 1.0f) : 1.0f - hpRatio;
+    return static_cast<float>(phase) + within;
+}
+
+float Course::bossProgress(const Enemy& e) {
+    // (no allocation: measured for every state of the search)
+    std::array<float, 32> t{};
+    const size_t n = std::min(t.size(), e.def().phases.size());
+    for (size_t k = 0; k < n; ++k) t[k] = e.def().phases[k].hpThreshold;
+    return bossProgress(e.phaseIndex(), e.hpRatio(), t.data(), n);
+}
+
 Progress Course::measure(GameWorld& w, const Bound& b, int fromWaypoint) const {
     Progress p;
     const Player& player = w.player();
@@ -311,7 +332,7 @@ Progress Course::measure(GameWorld& w, const Bound& b, int fromWaypoint) const {
     for (const auto& e : w.enemies()) {
         if (!e->def().isBoss) continue;
         if (!e->alive()) p.bosses += static_cast<float>(e->def().phases.size()) + 1.0f;
-        else if (!e->dormant()) p.bosses += static_cast<float>(e->phaseIndex()) + (1.0f - e->hpRatio());
+        else if (!e->dormant()) p.bosses += bossProgress(*e);
     }
 
     p.score = p.potential + 250.0f * static_cast<float>(p.milestones) + 120.0f * static_cast<float>(p.powers) + 400.0f * p.bosses + 100.0f * p.wounds +
