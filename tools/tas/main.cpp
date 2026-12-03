@@ -9,7 +9,7 @@
 //              [--portfolio] [--arms beam,explore,timing,refine] [--slice seconds] [--no-bnb] [--bound-slack s]
 //              [--phase] [--phase-source replay]... [--phase-budget minutes] [--phase-wait s] [--phase-keep n]
 //              [--realign replay [--realign-through n] [--realign-source replay]... [--realign-out file]]
-//              [--branch replay [--branch-through n] [--branch-out folder] [--branch-share f]] [--no-assembly]
+//              [--branch replay [--branch-through n] [--branch-out folder] [--branch-share f]] [--no-assembly] [--assemble replay]...
 //
 // <category>: ANY_PERCENT, HUNDRED_PERCENT, NO_DEATH, NO_DAMAGE (or ANY%, 100%...). The run found
 // is verified by the normal replay playback, then written next to the levels:
@@ -109,7 +109,7 @@ int usage() {
     std::fprintf(stderr,
                  "Usage : cosmic_tas <niveau> <catégorie> [--budget minutes] [--seed-replay fichier] [--threads n] [--beam n] [--seed n] [--out dossier] [--no-planner]\n"
                  "        [--until-stopped] [--round minutes] [--progress fichier] [--stop-file fichier] [--stop-on-stdin] [--user-dir dossier] [--server url]\n"
-                 "        [--advice fichier] [--no-assembly]\n"
+                 "        [--advice fichier] [--no-assembly] [--assemble replay]...\n"
                  "        [--guide replay.cprz [--guide-name joueur]]...\n"
                  "        [--phase] [--phase-source replay]... [--phase-budget minutes] [--realign replay [--realign-through n] [--realign-source replay]... [--realign-out fichier]]\n"
                  "        [--branch replay [--branch-through n] [--branch-out dossier] [--branch-share f]]\n"
@@ -1751,6 +1751,56 @@ int main(int argc, char** argv) {
                       static_cast<long long>(met), top.finished ? formatRunTime(clockMs(top.finish)).c_str() : "aucune", formatRunTime(bestMs).c_str(), static_cast<long long>(tries),
                       static_cast<long long>(dups));
         return finish(TasPhase::Stopped, line, 0);
+    }
+    // 2.113 (docs/TAS.md « L'assemblage des meilleures sections »): --assemble <replay> (several): the assembly alone, on these
+    // runs and the seed run (other trainings' best runs, a branch's, a player's...), for --budget minutes: each section's best
+    // among them, their sum, the fastest run made of their sections — verified and written like any other.
+    if (std::find(args.begin() + 2, args.end(), std::string("--assemble")) != args.end()) {
+        tas::Assembly solo(content, *level, category);
+        if (!opt.seedRun.empty()) solo.add(opt.seedRun, "seed");
+        for (size_t i = 2; i + 1 < args.size(); ++i) {
+            if (args[i] != "--assemble") continue;
+            std::vector<InputFrame> r;
+            std::string why;
+            if (!tas::readSeedReplay(args[i + 1], levelId, r, why)) return finish(TasPhase::Failed, "Course refusée (" + args[i + 1] + ") : " + why, 2);
+            solo.add(r, Paths::toUtf8(Paths::fromUtf8(args[i + 1]).filename()));
+        }
+        tas::AssemblyOptions ao;
+        ao.threads = opt.threads;
+        ao.budgetSeconds = opt.budgetSeconds;
+        ao.maxTries = 256;
+        ao.seed = baseSeed;
+        auto stopped = [&] { return training.stop.load(); };
+        solo.refresh(ao, stopped);
+        const int64_t beat = bestMs > 0 && (solo.stats().bestWholeMs == 0 || bestMs < solo.stats().bestWholeMs) ? bestMs : solo.stats().bestWholeMs;
+        if (beat <= 0) return finish(TasPhase::Failed, "Assemblage : aucune de ces courses ne finit la catégorie", 2);
+        const std::vector<tas::AssembledRun> got = solo.assemble(static_cast<float>(beat) / 1000.0f, ao, stopped);
+        const tas::AssemblyStats st = solo.stats();
+        std::string secs;
+        for (size_t k = 0; k < st.sectionBestMs.size(); ++k) {
+            char b[80];
+            std::snprintf(b, sizeof b, "%s%.3f (%s)", k ? " · " : "", static_cast<double>(st.sectionBestMs[k]) / 1000.0, st.sectionSource[k].c_str());
+            secs += b;
+        }
+        say("Assemblage : meilleures sections " + secs);
+        char line[400];
+        std::snprintf(line, sizeof line, "Assemblage : %d course(s) (%d entière(s)), somme des meilleures sections %s, la plus rapide %s ; états égaux %d/%d, raccords %d/%d, réparés %d/%d",
+                      st.pool, st.whole, st.sumOfBestMs > 0 ? formatRunTime(st.sumOfBestMs).c_str() : "incomplète", formatRunTime(beat).c_str(), st.exactOk, st.exactTried,
+                      st.raccordOk, st.raccordTried, st.repairOk, st.repairTried);
+        say(line);
+        for (size_t k = 0; k < got.size() && k < 5; ++k) {
+            const tas::AssembledRun& a = got[k];
+            std::string joins, from;
+            for (size_t j = 0; j < a.joins.size(); ++j) joins += (j ? ", " : "") + std::to_string(a.joins[j]);
+            for (size_t j = 0; j < a.sources.size(); ++j) from += (j ? " + " : "") + a.sources[j];
+            std::snprintf(line, sizeof line, "  %s : %s après la section %s (%s), prévu %s", formatRunTime(clockMs(a.clock)).c_str(), a.how.c_str(), joins.c_str(), from.c_str(),
+                          formatRunTime(clockMs(a.predicted)).c_str());
+            say(line);
+        }
+        if (!got.empty() && (bestMs == 0 || clockMs(got.front().clock) < bestMs)) verifier.submit(got.front().inputs, clockMs(got.front().clock), "assembly");
+        verifier.stop();
+        if (writeFailed) return finish(TasPhase::Failed, "Écriture impossible dans " + Paths::toUtf8(file.parent_path()), 1);
+        return finish(TasPhase::Stopped, got.empty() ? std::string("Assemblage : rien de plus rapide") : "Assemblage : " + formatRunTime(clockMs(got.front().clock)), 0);
     }
     // --phase (or --phase-source): a phase splice at the start of every round whose sources changed,
     // at most --phase-budget minutes (3).
