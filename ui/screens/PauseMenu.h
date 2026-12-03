@@ -174,7 +174,7 @@ private:
     bool plate(const std::string& id, const PlateSpec& s, const Rect& r);
     float unitOf(float h, bool big) const;
     /// The plate's height: its own, or more when its label takes two lines (`extraSub`: a drawn second line).
-    float plateHeight(const std::string& label, bool sub, bool big, float extraSub = 0.0f);
+    float plateHeight(const std::string& label, const std::string& sub, bool big, float extraSub = 0.0f);
     float plateWidth() const;
     /// A row's rect (its room kept by reserveRows), empty when it does not fit.
     Rect rowRect();

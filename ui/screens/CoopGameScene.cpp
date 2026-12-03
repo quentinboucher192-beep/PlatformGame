@@ -230,6 +230,13 @@ public:
         else if (world_->state() == WorldState::Failed) finish(false);
     }
 
+    /// 2.112: back from a screen the pause opened (one PC: the HUD editor, the power guide), on the row that opened it.
+    void onResume() override {
+        if (pauseResumeFocus_.empty()) return;
+        g_.ui.setFocus(pauseResumeFocus_);
+        pauseResumeFocus_.clear();
+    }
+
     void onExit() override {
         releaseInput();
         g_.app.input().clearPowerSlotKeys();
@@ -983,10 +990,15 @@ public:
             g_.settings.gameplay.focusMode = !on;
             g_.saveSettings();
         }
-        if (hud) g_.app.pushScene(makeHudEditor(g_, g_.settings.gameplay, 1));
+        if (hud) {
+            pauseResumeFocus_ = "coop/pause/focus";
+            g_.app.pushScene(makeHudEditor(g_, g_.settings.gameplay, 1));
+        }
         if (!network && m.row({"guide", "Guide des pouvoirs", "Chaque pouvoir expliqué, avec sa démonstration", "achievements", Color{190, 150, 255, 255},
-                               "powers.guide"}))
+                               "powers.guide"})) {
+            pauseResumeFocus_ = "coop/pause/guide";
             g_.app.pushScene(makePowerGuide(g_));
+        }
         if (network) m.text("La partie continue : les autres réglages s'ouvrent depuis le menu principal, après la partie.", 2);
     }
 
@@ -1194,6 +1206,7 @@ public:
     std::string loadError_;
     bool paused_ = false;
     PauseMenu pauseMenu_;            // 2.112: the redesigned pause
+    std::string pauseResumeFocus_;   // 2.112: the row of the pause a screen opened over it was opened from
     LevelProgressTrack routeTrack_;  // 2.112: the pause's « Parcours »
     bool choosing_ = false;
     int choiceIndex_ = 0;

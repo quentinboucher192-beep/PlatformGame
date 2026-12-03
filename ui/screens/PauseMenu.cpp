@@ -466,7 +466,10 @@ bool PauseMenu::plate(const std::string& id, const PlateSpec& s, const Rect& r) 
         const PlateLabel lab = plateLabel(ui, s.label, size, room.w);
         const float lh = lineHeight(ui, FontFace::Bold, lab.size) * 0.98f;
         const float sf = readable(ui, 13.0f * pu / ui.scale());
-        const float sh = s.sub.empty() && !s.drawSub ? 0.0f : (s.drawSub ? s.subH : lineHeight(ui, FontFace::Body, sf));
+        // The help line on two lines rather than cut (the plate is as high as they need: plateHeight).
+        const std::vector<std::string> subLines = s.drawSub || s.sub.empty() ? std::vector<std::string>{} : wrapped(ui, s.sub, FontFace::Body, sf, room.w, 2, false);
+        const float subLineH = lineHeight(ui, FontFace::Body, sf);
+        const float sh = s.drawSub ? s.subH : subLineH * static_cast<float>(subLines.size());
         const float block = lh * static_cast<float>(lab.lines.size()) + (sh > 0.0f ? 4.0f * pu + sh : 0.0f);
         float y = room.center().y - block * 0.5f;
         const Color ink = Color::lerp(kInk, Color::white(), k);
@@ -480,8 +483,10 @@ bool PauseMenu::plate(const std::string& id, const PlateSpec& s, const Rect& r) 
             s.drawSub(Rect{room.x, y, room.w, sh}, k);
             return;
         }
-        const std::string sub = ui.elide(s.sub, FontFace::Body, sf, room.w);
-        ui.label(sub, {room.x, y + sh * 0.5f}, sf, s.subColor, Align::Left, FontFace::Body, VAlign::Middle);
+        for (const std::string& l : subLines) {
+            ui.label(l, {room.x, y + subLineH * 0.5f}, sf, s.subColor, Align::Left, FontFace::Body, VAlign::Middle);
+            y += subLineH;
+        }
     };
     const float appear = m_.reduced ? 1.0f : std::clamp((t_ - t0_ - 0.03f * static_cast<float>(stops_.size())) / 0.22f, 0.0f, 1.0f);
     return cstyle::plateButtonEx(ui, anims_, id, r, p, pu, appear, t_, dt_, m_);
@@ -494,7 +499,7 @@ float PauseMenu::unitOf(float h, bool big) const {
     return big ? base * 1.12f : base;
 }
 
-float PauseMenu::plateHeight(const std::string& label, bool sub, bool big, float extraSub) {
+float PauseMenu::plateHeight(const std::string& label, const std::string& sub, bool big, float extraSub) {
     // The plate's own height, or more when its label takes two lines (measured as plate() draws it).
     UIContext& ui = *ui_;
     const float base = big ? L_.resumeH : (extraSub > 0.0f ? L_.choiceH : L_.plateH);
@@ -504,7 +509,9 @@ float PauseMenu::plateHeight(const std::string& label, bool sub, bool big, float
     const PlateLabel lab = plateLabel(ui, label, 21.0f * pu / ui.scale(), room);
     const float lh = lineHeight(ui, FontFace::Bold, lab.size) * 0.98f;
     const float sf = readable(ui, 13.0f * pu / ui.scale());
-    const float sh = extraSub > 0.0f ? extraSub : sub ? lineHeight(ui, FontFace::Body, sf) : 0.0f;
+    const float sh = extraSub > 0.0f ? extraSub
+                     : sub.empty()   ? 0.0f
+                                     : lineHeight(ui, FontFace::Body, sf) * static_cast<float>(wrapped(ui, sub, FontFace::Body, sf, room, 2, false).size());
     const float block = lh * static_cast<float>(lab.lines.size()) + (sh > 0.0f ? 4.0f * pu + sh : 0.0f);
     return std::max(base, block + 18.0f * pu);
 }
@@ -522,7 +529,7 @@ bool PauseMenu::resume(const std::string& help) {
     s.icon = "continue";
     s.accent = kGold;
     s.big = true;
-    const float h = plateHeight(s.label, !help.empty(), true);
+    const float h = plateHeight(s.label, help, true);
     actionsY_ = L_.actions.y;
     const Rect r{L_.actions.x, actionsY_, plateWidth(), h};
     actionsY_ = r.bottom() + L_.gap;
@@ -585,7 +592,7 @@ bool PauseMenu::restart(const std::string& help, const std::vector<std::string>&
             }
         };
     }
-    const float h = plateHeight(s.label, !help.empty(), false, hasChoice ? pillH : 0.0f);
+    const float h = plateHeight(s.label, help, false, hasChoice ? pillH : 0.0f);
     const Rect r{L_.actions.x, actionsY_, plateWidth(), h};
     actionsY_ = r.bottom() + L_.gap;
     const bool act = plate("restart", s, r);
@@ -603,8 +610,8 @@ bool PauseMenu::quit(const std::string& label, const std::string& armedLabel, co
     s.selected = armed_;
     if (armed_) s.subColor = Color{255, 196, 196, 255};
     // Its height for the longer of its two labels: it never jumps when it is armed.
-    float h = plateHeight(label, !consequence.empty(), false);
-    if (!armedLabel.empty()) h = std::max(h, plateHeight(armedLabel, !consequence.empty(), false));
+    float h = plateHeight(label, consequence, false);
+    if (!armedLabel.empty()) h = std::max(h, plateHeight(armedLabel, consequence, false));
     const Rect r{L_.actions.x, std::max(actionsY_ + L_.gap, L_.actions.bottom() - h), plateWidth(), h};
     // Apart from the others: a line over it.
     const float u = L_.unit;

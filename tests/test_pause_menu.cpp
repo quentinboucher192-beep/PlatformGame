@@ -152,7 +152,7 @@ struct Rig {
         const fs::path dir = fs::temp_directory_path() / ("cosmic_pause_admin_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
         g->online.init(OnlineSettings{}, "http://127.0.0.1:9", std::make_unique<AdminServer>(), dir);
         bool done = false;
-        g->online.login("Nova", "good password", false, [&](const ApiResult&) { done = true; });
+        g->online.login("Nova", "good password", true, [&](const ApiResult&) { done = true; });
         for (int i = 0; i < 300 && !(done && g->online.isAdmin()); ++i) {
             g->online.update(0.02f);
             std::this_thread::sleep_for(std::chrono::milliseconds(5));
