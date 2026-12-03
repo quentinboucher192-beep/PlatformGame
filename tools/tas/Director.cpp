@@ -18,7 +18,7 @@ Director::Plan Director::decide(float bestClock, int first, int last) {
     const int adv = P_.bandit().find(Portfolio::kAdvice);
     const bool advising = advice && adv >= 0 && P_.allowed(adv) && advice->wantsCore();
     if (advising) plan.parts.push_back({adv, 1});
-    const int T = threads_ - (advising ? 1 : 0);
+    const int T = threads_ - (advising ? 1 : 0) - lent_;  // (2.111: those lent to another section this round)
     const int traj = P_.bandit().find(Portfolio::kTrajectory);
     const int expl = P_.bandit().find(Portfolio::kExplore);
     const int refine = P_.bandit().find(Portfolio::kRefine);
@@ -147,7 +147,21 @@ void Director::live(int worker, const LiveTry& t) {
 
 std::vector<WorkerState> Director::workers() const {
     std::lock_guard<std::mutex> l(m_);
-    return workers_;
+    std::vector<WorkerState> out = workers_;
+    // 2.111: the essayeurs lent to another section this round are shown on it (the last ones).
+    for (int k = 0; k < lent_ && k < static_cast<int>(out.size()); ++k) {
+        WorkerState& w = out[out.size() - 1 - static_cast<size_t>(k)];
+        w.arm = "beam";
+        w.first = w.last = lentSection_;
+        w.live = false;
+    }
+    return out;
+}
+
+void Director::lend(int n, int section) {
+    std::lock_guard<std::mutex> l(m_);
+    lent_ = std::clamp(n, 0, std::max(0, threads_ - 1));
+    lentSection_ = section;
 }
 
 }  // namespace cosmic::tas

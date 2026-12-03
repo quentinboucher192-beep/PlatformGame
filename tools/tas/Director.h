@@ -69,6 +69,9 @@ public:
     int threads() const { return threads_; }
     /// 2.109: the essayeurs changed live (the next plan uses them; their counts kept, the new ones from 0).
     void setThreads(int n);
+    /// 2.111 (Allocation.h): `n` essayeurs lent this round to the search of another section (`section`,
+    /// 0-based): the plans use the others; they are listed on that section (0: none lent).
+    void lend(int n, int section);
 
 private:
     Portfolio& P_;
@@ -76,6 +79,7 @@ private:
     float trajectoryDoneAt_ = -1.0f;  // the best clock when the trajectories had nothing left
     float lastRefined_ = -1.0f;       // the best clock the refinement last ran on
     int decisions_ = 0;
+    int lent_ = 0, lentSection_ = -1;  // 2.111: lend()
     std::string lastPlan_;
     mutable std::mutex m_;
     std::vector<WorkerState> workers_;
