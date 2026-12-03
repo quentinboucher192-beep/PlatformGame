@@ -106,7 +106,8 @@ cmake --build build --target cosmic_tas
 | `--target-out <fichier>` | (2.106) avec `--target` : son arrivée en avance qui ne rejoint pas la meilleure course, écrite pour une branche |
 | `--rotate-windows` | (2.106) les fenêtres tournent sur tout le niveau comme avant 2.106, au lieu du front (pour comparer) ; voir [Le front](#le-front-2106) |
 | `--split-bound`, `--finish-bound` | (2.111) la séparation et évaluation d'avant (le temps au point de passage seul), ou la borne de la fin seule ; par défaut, la règle hybride : voir [Le temps théorique](#le-temps-théorique-la-borne-de-la-fin) |
-| `--no-tt`, `--no-rendezvous`, `--no-share` | (2.111) sans la table de transposition, sans le rendez-vous des arrivées en avance, sans le partage des essayeurs (le front les prend tous) ; avec `--split-bound`, c'est la recherche d'avant 2.111 (pour comparer) |
+| `--no-tt`, `--no-share` | (2.111) sans la table de transposition, sans le partage des essayeurs (le front les prend tous) ; avec `--split-bound`, c'est la recherche d'avant 2.111 (pour comparer) |
+| `--rendezvous-early` | (2.111) le rendez-vous des arrivées en avance après chaque tour (éteint par défaut : il n'a rien converti dans la [mesure](#mesure-ab) ; `--no-rendezvous` reste accepté) |
 | `--rendezvous <replay> [--rendezvous-through <n>]` | (2.111) le diagnostic d'une arrivée en avance (ses `n` premières sections) contre la meilleure course — le chrono, l'état de sortie de Nova, le monde, où la suite de la meilleure course la quitte —, puis le rendez-vous sur tous les fils pendant `--budget` ; `--rz-horizon`, `--rz-window`, `--rz-behind` (secondes) |
 | `--continue <replay> [--continue-through <n>]` | (2.111) la recherche de la suite de ce préfixe jusqu'à l'arrivée, la meilleure course pour guide, la séparation et évaluation comme dans un entraînement (mesurer le piège d'un optimum local) |
 
@@ -1316,8 +1317,9 @@ sinon, la meilleure course jusqu'à la fin de la section de la rencontre puis le
 Les doublons sont écartés (table de transposition). Chaque course gardée est rejouée depuis le chargement
 et vérifiée par la lecture normale des replays.
 
-Dans un entraînement, après chaque tour, ses **arrivées en avance** qui ne se raccordent pas (les plus
-grandes avances d'abord, trois au plus) passent au rendez-vous sur tous les essayeurs, quelques secondes
+Dans un entraînement **avec `--rendezvous-early`** (éteint par défaut depuis la [mesure](#mesure-ab) : trois
+rendez-vous sur trois rejoints, aucun converti), après chaque tour, ses **arrivées en avance** qui ne se
+raccordent pas (les plus grandes avances d'abord, trois au plus) passent au rendez-vous sur tous les essayeurs, quelques secondes
 chacune (un dixième du tour, de 10 à 60 s en tout). Une avance non convertie d'au moins 0,5 s part dans
 **une branche** (le directeur l'engage au tour suivant, comme une avance des trajectoires), qui cherche la
 suite depuis elle — avec la règle hybride, elle n'est plus coupée au boss.
@@ -1362,8 +1364,8 @@ Pour chaque section, l'outil écrit un **diagnostic** (le jeu le formule en fran
 
 | Diagnostic | Quand |
 |---|---|
-| **absorbée** | une arrivée en avance à sa fin a rejoint la meilleure course, mais sa suite ne finit pas plus tôt : l'avance s'est perdue en attendant (le cycle de l'élément mobile que la meilleure course rencontre ensuite est dit quand il y en a un) |
-| **déviée** | une arrivée en avance à sa fin ne rejoint jamais la meilleure course : sa sortie est autre, pas encore de rendez-vous |
+| **absorbée** | une arrivée en avance à sa fin a rejoint la meilleure course, mais sa suite ne finit pas plus tôt : l'avance s'est perdue en attendant (le cycle de l'élément mobile que la meilleure course rencontre ensuite est dit quand il y en a un) ; sans le rendez-vous, une arrivée en avance au bout du front qui ne donne rien à l'arrivée |
+| **déviée** | (avec `--rendezvous-early`) une arrivée en avance à sa fin ne rejoint jamais la meilleure course : sa sortie est autre, pas encore de rendez-vous |
 | **optimale** | son temps sur la meilleure course est à 5 % (0,15 s au moins) de son temps théorique |
 | **en exploration** | des essayeurs y sont, ou des tours l'ont cherchée, sans verdict |
 | **pas essayée** | aucun tour ne l'a encore cherchée |
@@ -1384,7 +1386,42 @@ par la borne, part de doublons).
 
 ### Mesure (A/B)
 
-La comparaison ancien / nouveau comportement (60 min, 2 fils chacun) est en cours ; ses résultats viendront ici.
+Depuis la révision 26 (1:11.258), deux entraînements côte à côte pendant **60 min, 2 fils chacun**, la même
+graine, le même conseil (o218 « plus vite », qui donne l'avance de 3,433 s au CP4, et sa branche), sur une
+machine de 4 cœurs (à partir de la 31e minute, un autre calcul de 4 fils la partageait : les deux bras
+ralentis de même). **Avant** : `--split-bound --no-tt --no-rendezvous --no-share` ; **après** : tout ce qui
+précède allumé, le rendez-vous compris.
+
+| | avant | après |
+|---|---|---|
+| meilleure course | 1:11.258 (aucun gain) | **1:11.250** (−8 ms, la section 6 cherchée à côté du front : le partage) |
+| branche de l'avance du CP4 (3,433 s) | 1:15.400 (+4,142 s) | 1:13.475 (+2,225 s) |
+| tours (dont de la branche) | 7 (2) | 6 (3) |
+| essais comptés | 1 806 512 | 3 067 905 |
+| abandonnés par la borne | 19 053 (1,1 %) | 30 292 (1,0 %) ; dans les sections du faisceau : 10 292 au point de passage, 567 à la fin |
+| doublons écartés | — | 578 562 (18,9 % des essais) |
+| rendez-vous | — | 3 (0,608 s au CP1 ; 3,433 et 2,092 s au CP4) : tous rejoints (au CP4 avec 2,817 et 1,983 s d'avance), aucun plus rapide à l'arrivée |
+
+Ce qui se lit, sans l'arranger :
+
+* **L'avance du CP4 ne se convertit pas** en 60 min, ni avant ni après : la branche finit 2,2 s derrière la
+  meilleure course (avant : 4,1 s). Les 1,9 s gagnées viennent du faisceau dans le troisième tour de la
+  branche (sections 6 et 7 : le boss), un tour que l'ancien comportement n'a pas eu dans l'heure : la
+  mesure ne sépare pas la part de la borne de celle du calendrier. Ce qui est sûr (diagnostic ci-dessus) :
+  avec l'ancienne règle seule, la suite de l'avance est coupée au boss.
+* **Le partage** donne le seul gain de la meilleure course.
+* **Le rendez-vous ne convertit rien** : la suite de la meilleure course, reprise là où il la rejoint, perd
+  l'avance plus loin (les patrouilles décalées, les tirages du boss : le monde n'est plus le sien). Il est
+  donc **éteint par défaut** (`--rendezvous-early` l'allume ; `--rendezvous <replay>` reste le diagnostic) ;
+  le verdict « absorbée » vient alors du front, comme avant.
+* **La table de transposition** écarte un essai sur cinq. Isolée (`--continue` depuis l'avance du CP4, un
+  fil, la même passe) : CP5 à **54,792 s** avec la table, 54,858 s sans, pour le même nombre d'essais
+  (24 467 contre 24 476). Elle reste allumée.
+* **La borne de la fin** n'abandonne que 5 % des états abandonnés par la borne (567 contre 10 292) : elle
+  est lâche (13,9 s de temps théorique pour 71,3 s). Son effet est ailleurs : elle laisse vivre la suite
+  d'une avance au boss, et l'état de sortie classe les arrivées. Elle reste allumée.
+* Les « essais comptés » ne mesurent pas la vitesse : les méthodes du portefeuille ne comptent pas leurs essais
+  de la même façon, et l'essai par seconde de l'en-tête est celui du moment (après : 1 721 à la fin).
 
 ## Vérification
 

@@ -1800,7 +1800,9 @@ int main(int argc, char** argv) {
     std::mutex bookMutex;       // book, trainersNow, theory (the progress writer reads them)
     tas::SectionAllocator alloc(static_cast<int>(nSections));
     const bool sharing = !flag("--no-share");
-    const bool rendezvousOn = !flag("--no-rendezvous");
+    // Off by default: in the 60-minute A/B (docs/TAS.md « Mesure (A/B) ») its three rendez-vous all met the best
+    // run and none finished sooner; --rendezvous-early turns it on (--no-rendezvous, the default, still accepted).
+    const bool rendezvousOn = flag("--rendezvous-early") && !flag("--no-rendezvous");
     constexpr float kBranchLead = 0.5f;  // s: an early arrival not converted, carried by a branch from this lead on
     std::atomic<int64_t> prunedTotal{0}, dupTotal{0};
     opt.prunedTotal = &prunedTotal;
