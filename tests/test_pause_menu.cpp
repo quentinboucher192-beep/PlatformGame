@@ -132,6 +132,10 @@ struct Rig {
         });
     }
     ~Rig() {
+        // The next tests start from the usual settings, whatever a check stopped here.
+        g->settings.ghosts.enabled = true;
+        g->settings.gameplay.focusMode = false;
+        g->saveSettings();
         g->ui.text().setListener(nullptr);
         g->online.shutdown();
         app.shutdown();
