@@ -1063,6 +1063,13 @@ int main(int argc, char** argv) {
             if (lead) lead(prefix, through, ahead, how);
             const int64_t b = bestAtomic.load();
             if (b > 0) offerCandidate(prefix, through, 0.0f, static_cast<float>(b) / 1000.0f - ahead, false, how.rfind("conseil", 0) == 0 ? "advice" : "trajectory");
+            // (2.113: an early arrival that does not carry to the exit: a prefix for the assembly, its clock there estimated)
+            float at = 0.0f;
+            {
+                std::lock_guard<std::mutex> l(training.m);
+                if (through >= 1 && through - 1 < training.p.bestSplits.size()) at = static_cast<float>(training.p.bestSplits[through - 1]) / 1000.0f - ahead;
+            }
+            pool(prefix, "lead", through, at);
         };
     }
     // The TAS's network (docs/TAS.md « Le réseau de neurones »): --value guides the beam with it (order, moves; never a
