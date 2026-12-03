@@ -255,8 +255,10 @@ fantôme.
   écran ordinaire, si bien que rien n'est jamais vu figé. Que le point de contrôle soit touché ou
   sauté ne change rien ; une zone réveillée le reste (chute, retour au point de contrôle). La
   caméra n'y entre jamais : seules comptent les positions des joueurs. Un boss dont le combat
-  commence réveille sa zone ; une embuscade part toujours à l'entrée dans son arène. Un niveau sans
-  point de contrôle n'a qu'une zone, éveillée dès le départ.
+  commence réveille sa zone et celles de tout ce que la caméra montre de son arène ; une embuscade part toujours à l'entrée dans son arène. Un ennemi
+  **endormi** (un boss avant son combat, une vague d'embuscade avant son départ) n'avance aucune de
+  ses horloges (temps de recharge, vol stationnaire) avant son réveil : son combat ne dépend que du
+  combat. Un niveau sans point de contrôle n'a qu'une zone, éveillée dès le départ.
 * **Ce qui dépend encore du moment** : l'état dans lequel on entre dans une zone (vitesse, vie,
   énergie, pouvoirs) et le moment où l'on agit **dans** la zone une fois réveillée : c'est
   l'habileté du joueur, plus jamais la chance. Arriver plus vite à une zone ne change ni ses

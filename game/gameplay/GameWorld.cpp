@@ -1415,6 +1415,15 @@ void GameWorld::startBoss(Enemy& boss) {
         z.clampToArea = true;
         z.fitArea = true;
         bossZone_ = z;
+        // 2.111 (simulation 22): the camera shows the whole arena (up to its widest view): whatever of the level is
+        // in it runs from now on, never seen frozen.
+        if (ownStreams())
+            for (size_t k = 0; k < zones_.zones.size(); ++k)
+                for (const Rect& a : zones_.zones[k].anchors)
+                    if (a.intersects(z.area)) {
+                        zones_.wake(static_cast<int>(k), time_);
+                        break;
+                    }
     }
     if (boss.dormant()) boss.wake(*this);
     boss.alert(*this);
