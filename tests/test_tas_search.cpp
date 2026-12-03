@@ -102,6 +102,22 @@ TEST_CASE("tas search: the windows of the rounds rotate over the level, sooner a
     CHECK(gained.gainOf(0) == 1.0 && plain.gainOf(0) == 0.0);
 }
 
+TEST_CASE("tas search: a training's rounds are twice as long while there is no run, --round minutes again once there is one") {
+    const double R = 600.0;  // --round 10
+    // No run after round 1 (whether or not it got through a section): round 2 twice as long, then 4×…, 60 min at most.
+    CHECK(tas::nextRoundSeconds(R, R, false, true) == 2 * R);
+    CHECK(tas::nextRoundSeconds(R, 2 * R, false, true) == 4 * R);
+    CHECK(tas::nextRoundSeconds(R, 4 * R, false, true) == tas::kMaxFirstRound);
+    CHECK(tas::nextRoundSeconds(R, tas::kMaxFirstRound, false, true) == tas::kMaxFirstRound);
+    // The first run found (in a 40-minute round): the next rounds are --round minutes again (before 2.113 they stayed
+    // 40 minutes long: the front moved four times slower for the rest of the training).
+    CHECK(tas::nextRoundSeconds(R, 4 * R, true, false) == R);
+    CHECK(tas::nextRoundSeconds(R, 4 * R, true, true) == R);  // (a window round that found nothing: still --round)
+    // A round longer than an hour asked for (--round 90) is never shortened.
+    CHECK(tas::nextRoundSeconds(5400.0, 5400.0, false, true) == 5400.0);
+    CHECK(tas::nextRoundSeconds(R, R, false, false) == R);
+}
+
 TEST_CASE("tas search: after the run has left the best run, the best run's frames lead it to the exit") {
     Shipped S;
     if (!S.ok) return;

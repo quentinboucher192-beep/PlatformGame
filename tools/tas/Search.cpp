@@ -852,7 +852,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
                     }
                 }
                 // 2.111: a state reached again (the same digest, at this frame or earlier): dropped.
-                if (!c.arrived && sh_.opt.transpositions) {
+                if (!c.arrived && sh_.opt.transpositions && transposable(world_.world())) {
                     sh_.lookups.fetch_add(1, std::memory_order_relaxed);
                     if (table_.seen(searchStateDigest(world_.world(), c.pad.held) ^ (static_cast<uint64_t>(c.pad.cinematic) * 0x9E3779B97F4A7C15ull), world_.steps())) {
                         sh_.duplicate();
@@ -1238,6 +1238,12 @@ InputFrame playerFrame(const GameWorld& w, InputFrame want, int& cinematicSteps)
 }
 
 // ------------------------------------------------------------------ the windows of the rounds
+
+double nextRoundSeconds(double roundSeconds, double lastSeconds, bool hasRun, bool lastFoundNothing) {
+    if (hasRun) return roundSeconds;
+    if (!lastFoundNothing) return std::max(roundSeconds, lastSeconds);
+    return std::min(std::max(roundSeconds, lastSeconds * 2.0), std::max(roundSeconds, kMaxFirstRound));
+}
 
 WindowPlanner::WindowPlanner(int sections, Mode mode)
     : last_(static_cast<size_t>(std::max(0, sections)), 0), gain_(static_cast<size_t>(std::max(0, sections)), 0.0), mode_(mode) {}

@@ -11,6 +11,7 @@
 #include <cmath>
 #include <cstdio>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <vector>
@@ -26,6 +27,7 @@
 #include "tools/tas/Course.h"
 #include "tools/tas/Output.h"
 #include "tools/tas/Rendezvous.h"
+#include "tools/tas/Search.h"
 #include "tools/tas/Sim.h"
 #include "tools/tas/Transposition.h"
 
@@ -258,6 +260,56 @@ TEST_CASE("tas transposition: a state reached again is dropped, the earliest kep
     CHECK(tas::searchStateDigest(a.world(), held) != tas::searchStateDigest(a.world(), held ^ tas::keyBit(Action::Jump)));
     b.arena().step(S.best[600]);
     CHECK(tas::searchStateDigest(a.world(), held) != tas::searchStateDigest(b.world(), S.best[600].held));
+}
+
+TEST_CASE("tas transposition (2.113): the level's intro is never judged by the table; the beam does not start it again and again") {
+    Shipped S;
+    if (!S.level) return;
+    // sylvanox_01 opens on its intro, then Nova appears; the level waits for its clock. Whatever is pressed, the world
+    // after 16 steps has the digest of the world before (the intro's and the appearance's own timers are not in it):
+    // « reached earlier », every candidate of the beam was dropped and the section started again (14 times, 110
+    // generations, before 2.113).
+    tas::Course course(*S.level, S.content, RunCategory::AnyPercent);
+    tas::Sim sim(S.content, *S.level, course, RunCategory::AnyPercent);
+    CHECK(sim.world().state() == WorldState::Intro);
+    CHECK(!tas::transposable(sim.world()));
+    InputFrame right;
+    right.held = tas::keyBit(Action::MoveRight);
+    right.moveX = 127;
+    for (int i = 0; i < 16; ++i) sim.arena().step(right);
+    CHECK(sim.world().state() == WorldState::Intro);
+    CHECK(!tas::transposable(sim.world()));
+    int cine = 0;
+    for (int i = 0; i < 120 * 30 && sim.world().state() == WorldState::Intro; ++i) sim.arena().step(tas::playerFrame(sim.world(), right, cine));
+    CHECK(sim.world().state() == WorldState::Playing);
+    // Then Nova appears, the clock not started yet: not judged either (her appearance's timer is not in the digest).
+    CHECK(sim.world().startHeld());
+    CHECK(!tas::transposable(sim.world()));
+    {
+        const uint64_t before = tas::searchStateDigest(sim.world(), right.held);
+        for (int i = 0; i < 8; ++i) sim.arena().step(tas::playerFrame(sim.world(), right, cine));
+        if (sim.world().startHeld()) CHECK(tas::searchStateDigest(sim.world(), right.held) == before);  // (why the table cannot judge it)
+    }
+    for (int i = 0; i < 120 * 30 && sim.world().startHeld(); ++i) sim.arena().step(tas::playerFrame(sim.world(), right, cine));
+    CHECK(!sim.world().startHeld() && !sim.world().cinematic().active());
+    CHECK(tas::transposable(sim.world()));
+    // A search from the level's start, the table on: never « plus aucun état en vie » in the intro.
+    tas::SearchOptions o;
+    o.budgetSeconds = 6.0;
+    o.threads = 1;
+    o.planner = false;
+    o.refine = false;
+    std::vector<std::string> lines;
+    std::mutex m;
+    o.log = [&](const std::string& s) {
+        std::lock_guard<std::mutex> l(m);
+        lines.push_back(s);
+    };
+    const tas::SearchOutcome r = tas::search(S.content, *S.level, o);
+    int restarts = 0;
+    for (const std::string& s : lines) restarts += s.find("plus aucun état en vie") != std::string::npos ? 1 : 0;
+    CHECK(restarts == 0);
+    CHECK(r.explored > 0);
 }
 
 TEST_CASE("tas transposition (2.111.1): bands created, refreshed and dropped many times, every entry still where it was") {

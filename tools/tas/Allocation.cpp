@@ -48,16 +48,22 @@ double SectionAllocator::score(int s) const {
     return r + explore + gap;
 }
 
+int SectionAllocator::pick(int except) const {
+    int out = -1;
+    double best = -1.0;
+    for (int s = 0; s < sections(); ++s)
+        if (s != except && score(s) > best + 1e-12) best = score(s), out = s;
+    return out;
+}
+
 SectionAllocator::Plan SectionAllocator::plan(int front, int trainers) const {
     Plan p;
     p.front = std::clamp(front, 0, std::max(0, sections() - 1));
     p.frontTrainers = std::max(1, trainers);
     if (trainers <= 1 || sections() <= 1) return p;
-    int other = -1;
-    double best = -1.0;
-    for (int s = 0; s < sections(); ++s)
-        if (s != p.front && score(s) > best + 1e-12) best = score(s), other = s;
+    const int other = pick(p.front);
     if (other < 0) return p;
+    const double best = score(other);
     const double mine = score(p.front);
     const double f = std::max(kFrontFloor, mine / std::max(1e-9, mine + best));
     p.frontTrainers = std::clamp(static_cast<int>(std::lround(static_cast<double>(trainers) * f)), 1, trainers);

@@ -12,6 +12,7 @@
 #include <mutex>
 #include <optional>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "engine/core/FileUtil.h"
@@ -105,6 +106,40 @@ TEST_CASE("tas mind: the memory keeps the best maneuver of a configuration, on d
         tas::TrajectoryMemory broken(file);
         broken.load();
         CHECK(broken.size() == 0);
+    }
+    fs::remove_all(dir, ec);
+}
+
+TEST_CASE("tas mind: the memory written from several threads at once stays whole on disk") {
+    // The trajectories, an advice's worker, the verifier's verdicts and the progress writer (« Oublier… ») change the
+    // memory from their own threads; each change writes the file. Two writes at once shared its temporary copy: a
+    // broken file (an empty memory at the next training) or an older list written last (configurations lost).
+    const fs::path dir = fs::temp_directory_path() / ("cosmic_tas_mind_mt_" + std::to_string(reinterpret_cast<uintptr_t>(&dir) & 0xffffff));
+    std::error_code ec;
+    fs::create_directories(dir, ec);
+    const fs::path file = dir / "memory.json";
+    constexpr int kThreads = 6, kEach = 40;
+    for (int trial = 0; trial < 3; ++trial) {
+        fs::remove(file, ec);
+        {
+            tas::TrajectoryMemory mem(file);
+            mem.load();
+            std::vector<std::thread> pool;
+            for (int t = 0; t < kThreads; ++t)
+                pool.emplace_back([&mem, t] {
+                    for (int k = 0; k < kEach; ++k) {
+                        const uint64_t key = 0x10000u + static_cast<uint64_t>(t) * 1000u + static_cast<uint64_t>(k);
+                        mem.remember(config(key, 16 * (k % 8)), doubleJump(static_cast<int16_t>(8 + k % 30)), 6 + k, "sylvanox_0" + std::to_string(1 + t % 4));
+                        if (k % 5 == 0) mem.used(key, 10);
+                    }
+                });
+            for (auto& th : pool) th.join();
+            CHECK(mem.size() == static_cast<size_t>(kThreads * kEach));
+        }
+        tas::TrajectoryMemory back(file);
+        back.load();
+        CHECK(back.size() == static_cast<size_t>(kThreads * kEach));
+        CHECK(back.find(0x10000u + 1000u * (kThreads - 1) + (kEach - 1)).has_value());
     }
     fs::remove_all(dir, ec);
 }

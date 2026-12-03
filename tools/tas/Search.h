@@ -226,6 +226,14 @@ struct SearchOutcome {
     std::vector<float> theoretical;
 };
 
+/// The length of a training's next round (docs/TAS.md « Les tours »): `roundSeconds` (--round) once the training has
+/// a verified run; before it, each round that ended without one twice as long as the last (kMaxFirstRound at most),
+/// whether or not it got through a section — a first section harder than its share of a round is never left
+/// searched again with the same time. (Before 2.113 a round without a run doubled only when it had finished a
+/// section, and the doubled length stayed after the first run: every later round as long as that first one.)
+inline constexpr double kMaxFirstRound = 60.0 * 60.0;
+double nextRoundSeconds(double roundSeconds, double lastSeconds, bool hasRun, bool lastFoundNothing);
+
 /// The windows of a training's rounds (docs/TAS.md « Les tours »): from the second round, each
 /// round searches one or two consecutive sections (one for a level of one or two sections). They
 /// rotate over the whole level: the sections searched the longest ago first, those where a round

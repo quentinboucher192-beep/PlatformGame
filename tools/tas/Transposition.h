@@ -31,6 +31,14 @@ class GameWorld;
 
 namespace cosmic::tas {
 
+/// 2.113: whether the table may judge `w` now: the level playing, its clock started, no cinematic. While a level waits
+/// for its clock (its intro, then Nova appearing) or a cinematic plays, the world does not move with the steps: every
+/// state has the digest of the one before (the cinematic's and the appearance's own timers are not in it), so each one
+/// was « reached earlier » and was dropped — every candidate of a generation, and the beam started its section again,
+/// over and over (sylvanox_01: about 110 generations and 14 restarts before the clock started, at every search from the
+/// level's start).
+bool transposable(const GameWorld& w);
+
 /// The digest of the state for the table (see above). `held`: the keys held at the last step.
 uint64_t searchStateDigest(const GameWorld& w, uint32_t held);
 

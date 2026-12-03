@@ -37,6 +37,10 @@ public:
     };
     /// The next round's essayeurs: `trainers` of them, the front `front` (0-based).
     Plan plan(int front, int trainers) const;
+    /// 2.113 (docs/TAS.md « Les zones »): the section with the best score (0-based; the first of equals; -1:
+    /// none), `except` left out — under the simulation 22 a section plays the same whatever the time it is
+    /// reached, so the round's main search can go where the time pays, not only to the earliest section.
+    int pick(int except = -1) const;
     /// Each section's share of all the CPU time given so far (0..1; all 0 before any).
     std::vector<double> shares() const;
     double cpu(int s) const { return s >= 0 && s < sections() ? cpu_[static_cast<size_t>(s)] : 0.0; }

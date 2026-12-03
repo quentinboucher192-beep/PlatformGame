@@ -125,6 +125,10 @@ private:
     void save() const;
     std::filesystem::path file_;
     mutable std::mutex m_;
+    /// One write of the file at a time, in the order of the changes: the trajectories, an advice's worker,
+    /// the verifier (verdicts) and the progress writer (« Oublier… ») change the memory from their own
+    /// threads, and two writes at once shared the file's temporary copy (a broken file: an empty memory).
+    mutable std::mutex saveMutex_;
     std::vector<Remembered> entries_;
 };
 
