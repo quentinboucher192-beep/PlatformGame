@@ -2596,6 +2596,12 @@
    ]
   },
   {
+   "fr": "ADMINISTRATION › TAS : un arrêt inattendu de l'outil d'entraînement est maintenant dit comme tel (avec son code et sa dernière ligne), au lieu de donner sa dernière ligne pour la raison ; « μs » s'affiche dans ses messages.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "ADMINISTRATION › TAS : un niveau et une catégorie à la fois, sur les cœurs alloués ; nouveau panneau d'avancement (meilleur temps vérifié, repères, segments, qui trouve les gains) et, sous la courbe, l'IA du TAS : ses pensées, ses essayeurs, sa mémoire.",
    "where": [
     "data/news/changelog.json"
@@ -36562,7 +36568,19 @@
    ]
   },
   {
+   "fr": "IA du TAS (outil) : un petit réseau de neurones estime le temps qui reste jusqu'à l'arrivée depuis un état du jeu ; avec --value, il ordonne le faisceau et répartit les essais sans jamais élaguer, et apprend en tâche de fond (--train-value hors recherche). L'onglet IA dit ce qu'il a appris. Aucun gain mesuré pour l'instant : éteint par défaut.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "IA du TAS : ADMINISTRATION › TAS montre par section le temps théorique, le meilleur et l'actuel, le diagnostic de la section, l'efficacité de la recherche (essais par seconde, élagués, doublons) et le partage des essayeurs.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "IA du TAS : correctif — l'entraînement s'arrêtait sous Windows au bout de quelques secondes (et au démarrage du partage des essayeurs) : la table des états déjà vus gardait des repères vers une copie effacée de ses tranches.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -87270,6 +87288,19 @@
    "fr": "Validée par le serveur pour toute la branche.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "value",
+   "where": [
+    "game/cosmetics/Collection.cpp",
+    "game/gameplay/entities/PickupEntities.cpp",
+    "game/levels/ObjectTypes.cpp",
+    "game/online/DailyChallenges.cpp",
+    "game/online/RaidRecap.cpp",
+    "game/tas/TasProgress.cpp",
+    "ui/screens/AdminScene.cpp",
+    "ui/screens/ChallengeRewardsUi.cpp"
    ]
   },
   {
