@@ -154,6 +154,7 @@ struct ArenaRun {
 ArenaRun arenaRun(bool detour, int rules, const std::set<int>* watch = nullptr) {
     ZoneWorld s("sylvanox_01", rules);
     ArenaRun out;
+    s.step();  // the level's first step, at the start (the enemies placed at the load join the world)
     if (detour) {
         s.idle(20 * 120);
         Enemy* flower = s.enemyOf("o103");
