@@ -71346,6 +71346,30 @@
    ]
   },
   {
+   "fr": "Réseau : {0} situation apprise · erreur ±{1} s",
+   "where": [
+    "ui/screens/AdminTasValue.cpp"
+   ]
+  },
+  {
+   "fr": "Réseau : {0} situation recueillie, pas encore entraîné",
+   "where": [
+    "ui/screens/AdminTasValue.cpp"
+   ]
+  },
+  {
+   "fr": "Réseau : {0} situations apprises · erreur ±{1} s",
+   "where": [
+    "ui/screens/AdminTasValue.cpp"
+   ]
+  },
+  {
+   "fr": "Réseau : {0} situations recueillies, pas encore entraîné",
+   "where": [
+    "ui/screens/AdminTasValue.cpp"
+   ]
+  },
+  {
    "fr": "Réseau indisponible",
    "where": [
     "game/online/OnlineTypes.cpp"

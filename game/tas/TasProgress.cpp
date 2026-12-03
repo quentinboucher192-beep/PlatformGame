@@ -480,7 +480,7 @@ Json TasProgress::toJson() const {
         refs.push_back({{"player", r.player}, {"timeMs", r.timeMs}, {"splits", r.splits}});
         if (r.oldVersion) refs.back()["oldVersion"] = true;
     }
-    return {{"format", kTasProgressFormat},
+    Json out = {{"format", kTasProgressFormat},
             {"phase", tasPhaseId(phase)},
             {"level", levelId},
             {"category", categoryId(category)},
@@ -565,6 +565,8 @@ Json TasProgress::toJson() const {
                  for (const TasSectionBest& b : sectionBests) a.push_back({{"ms", b.ms}, {"source", b.source}, {"round", b.round}});
                  return a;
              }()}};
+    if (value) out["value"] = {{"samples", value->samples}, {"maeMs", value->maeMs}, {"p90Ms", value->p90Ms}, {"trainedAt", value->trainedAt}};
+    return out;
 }
 
 std::optional<TasProgress> TasProgress::fromJson(const Json& j, std::string* error) {
@@ -773,6 +775,14 @@ std::optional<TasProgress> TasProgress::fromJson(const Json& j, std::string* err
             p.sectionBests.push_back({std::clamp<int64_t>(jget<int64_t>(x, "ms", 0), 0, 360000000), shortText(jstr(x, "source"), 24),
                                       std::clamp(jget<int>(x, "round", 0), 0, 1000000)});
         }
+    if (const Json v = jfield(j, "value", Json()); v.is_object()) {
+        TasValue x;
+        x.samples = std::clamp<int64_t>(jget<int64_t>(v, "samples", 0), 0, 1000000000);
+        x.maeMs = std::clamp<int64_t>(jget<int64_t>(v, "maeMs", 0), 0, 3600000);
+        x.p90Ms = std::clamp<int64_t>(jget<int64_t>(v, "p90Ms", 0), 0, 3600000);
+        x.trainedAt = shortText(jstr(v, "trainedAt"), 32);
+        p.value = x;
+    }
     p.message = jstr(j, "message");
     if (p.message.size() > 400) {
         size_t n = 400;  // never in the middle of a UTF-8 character

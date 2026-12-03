@@ -57,6 +57,7 @@ namespace cosmic::tas {
 
 class Portfolio;
 class Director;
+class ValueGuide;
 
 /// One attempt of the search, for the counts of a training (game/tas/TasProgress.h windows).
 struct AttemptNote {
@@ -164,6 +165,9 @@ struct SearchOptions {
     /// over its section (from the section's start: the theoretical potential).
     std::function<void(const std::vector<InputFrame>& run, size_t sections, float clock, float finish, const std::string& source)> onArrival;
     std::function<void(size_t section, float seconds, const std::string& source)> onSectionTime;
+    /// The TAS's network (tools/tas/ValueGuide.h, --value): it orders the beam's candidates and gives more moves to
+    /// the states it expects to finish earliest — never prunes. None: the search as before.
+    const ValueGuide* value = nullptr;
 };
 
 struct SearchOutcome {

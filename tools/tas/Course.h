@@ -66,6 +66,7 @@ struct Progress {
     int state = 0;            // PlayerState (the log)
     float score = 0.0f;
     uint64_t cell = 0;        // where it is, for the diversity of the beam
+    float value = -1.0f;      // the network's expected seconds to the finish (tools/tas/ValueGuide.h, --value); negative: none
 };
 
 /// 2.106 (docs/TAS.md « Priorités dans une arène »): an enemy given a priority by an advice of the

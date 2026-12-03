@@ -16,6 +16,7 @@
 #include "game/tas/TasTraining.h"
 #include "ui/online/RaidWidgets.h"
 #include "ui/screens/AdminTas.h"
+#include "ui/screens/AdminTasValue.h"
 #include "ui/widgets/UIContext.h"
 
 namespace cosmic {
@@ -442,7 +443,7 @@ void AdminTas::drawMind(const TasProgress& p, const Rect& r) {
     const Rect in{r.x + ui.s(12), r.y + ui.s(8), r.w - ui.s(24), r.h - ui.s(16)};
     const float split = in.w * 0.56f;
     const Rect left{in.x, in.y, split - ui.s(10), in.h};
-    const Rect right{in.x + split + ui.s(10), in.y, in.w - split - ui.s(10), in.h};
+    const Rect right = tasadmin::valueLine(ui, p, {in.x + split + ui.s(10), in.y, in.w - split - ui.s(10), in.h}, [&](const std::string& t, const Rect& b, float s, Color c) { text(t, b, s, c); });
     R.fillRect({in.x + split, in.y, ui.s(1), in.h}, kLine);
 
     // The thoughts, newest first: a word for what it is, the time, the thought wrapped.

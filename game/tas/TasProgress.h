@@ -354,6 +354,14 @@ struct TasSectionBest {
 };
 /// « X.progress.json » → « X.progress.candidate.cprz ».
 fs::path tasCandidateFileFor(const fs::path& progressFile);
+/// The TAS's network for the pair (docs/TAS.md « Le réseau de neurones », cosmic_tas --value / --train-value): the
+/// situations it learns from, its error on the runs held out (ms: the mean, the 90th percentile; 0: not trained yet),
+/// when it was last trained (ISO). Absent: no network for the pair.
+struct TasValue {
+    int64_t samples = 0, maeMs = 0, p90Ms = 0;
+    std::string trainedAt;
+    bool operator==(const TasValue&) const = default;
+};
 
 struct TasProgress {
     static constexpr size_t kMaxWindows = 24;  // the last two minutes
@@ -420,6 +428,7 @@ struct TasProgress {
     /// 2.109: the leading candidate, the best time of each section (the theoretical potential).
     TasCandidate candidate;
     std::vector<TasSectionBest> sectionBests;
+    std::optional<TasValue> value;  // the TAS's network (absent: none)
 
     /// The process is done (stopped or failed): nothing more will be written.
     bool finished() const { return phase == TasPhase::Stopped || phase == TasPhase::Failed; }
