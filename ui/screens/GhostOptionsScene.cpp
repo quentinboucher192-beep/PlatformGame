@@ -50,7 +50,7 @@ public:
             y += rowH + gap;
             return r;
         };
-        // In game: the quick toggle (also G / left stick click). 2.112: saved at once, whatever closes this window,
+        // In game: the quick toggle (also G / left stick click). 2.113: saved at once, whatever closes this window,
         // and followed by every run that shows ghosts (the ghosts chosen before a run too).
         bool shown = game_ ? game_->ghostsVisible() : s.enabled;
         if (ui.toggle("visible", row(), "Afficher les fantômes", shown)) {

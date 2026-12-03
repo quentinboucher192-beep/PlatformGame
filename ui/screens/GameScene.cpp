@@ -151,7 +151,7 @@ void GameScene::onEnter() {
     }
     renderer_.build(g_.app.renderer(), res, *world_);
     Hud::warmUp(*world_);  // 2.60: where Nova and the bosses show (the HUD fades over them)
-    // The route: the progress bar's (when shown) and, 2.112, the pause's « Parcours » (always).
+    // The route: the progress bar's (when shown) and, 2.113, the pause's « Parcours » (always).
     trackFuture_ = std::async(std::launch::async, [level = level_, &content = g_.content] { return buildProgressTrack(level, content); });
     if (!opt_.editorTest && !opt_.training && counted) {
         g_.records.registerAttempt(levelId_);
@@ -350,7 +350,7 @@ void GameScene::startChallenge() {
         });
         ghostRun_.setTrailLook([this](const GhostMeta& m) { return m.mine() ? g_.cosmeticLook("trail") : g_.cosmetics.lookOr("trail", m.trail); });
         ghostRun_.begin(opt_.ghosts, level_, g_.content, ghostHash_, g_.settings.ghosts, false);
-        // 2.112: « Afficher les fantômes » (saved) decides, ghosts chosen or not (they used to show anyway).
+        // 2.113: « Afficher les fantômes » (saved) decides, ghosts chosen or not (they used to show anyway).
         ghostRun_.setVisible(g_.settings.ghosts.enabled);
         if (!g_.settings.ghosts.enabled) ghostsHiddenHint_ = true;
     }
@@ -520,7 +520,7 @@ void GameScene::startGhosts() {
         ghostRun_.setPersonal(std::move(golds), pb->meta.splits, static_cast<float>(pb->meta.timeMs) / 1000.0f);
     }
     ghostRun_.setSumOfBest(sobAtStart_);
-    // 2.112: the saved choice « Afficher les fantômes » decides in every mode. The ghosts chosen before the start
+    // 2.113: the saved choice « Afficher les fantômes » decides in every mode. The ghosts chosen before the start
     // (the ghosts' screen, a training's « Fantôme », an enchaînement) used to show whatever it said: unticked in the
     // pause, they were back at the next attempt. Hidden, the run says so once it is in play (G to show them).
     ghostRun_.setVisible(gs.enabled);
@@ -1609,7 +1609,7 @@ void GameScene::update(float dt) {
         ghostRun_.update(*world_, dt);
         // Quick toggle (G / left stick click): display only, never part of the run.
         if (in.menuPressed(Action::GhostToggle)) {
-            // 2.112: kept (the setting « Afficher les fantômes »): the next attempt, the next run, as left here.
+            // 2.113: kept (the setting « Afficher les fantômes »): the next attempt, the next run, as left here.
             setGhostsVisible(!ghostRun_.visible());
             world_->hint(ghostRun_.visible() ? "Fantômes affichés" : "Fantômes masqués", 1.4f);
         }

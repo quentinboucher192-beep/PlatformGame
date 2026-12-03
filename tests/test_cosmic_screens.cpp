@@ -205,7 +205,7 @@ TEST_CASE("cosmic screens: every label fits its place in French and in English")
             for (auto [s, size, room] : {std::tuple{"SYSTÈME KEPLER-VOSS", 44.0f * M.unit, M.title.w}, std::tuple{"NIVEAU TERMINÉ", 50.0f * R.unit, R.title.w},
                                          std::tuple{"NOUVEAU RECORD !", 32.0f * R.unit, R.record.w}, std::tuple{"PREMIÈRE VICTOIRE !", 32.0f * R.unit, R.record.w}})
                 CHECK(ui.text().measure(i18n::tr(s), FontFace::Title, size * 0.6f).x <= room);
-            // The pause (2.112): measured with its texts in tests/test_pause_menu.cpp.
+            // The pause (2.113): measured with its texts in tests/test_pause_menu.cpp.
             // ONLINE's column.
             {
                 const float pu = ui.s(50) / 64.0f, pw = ui.s(272 - 18);
@@ -260,7 +260,7 @@ TEST_CASE("cosmic screens: the pause and the results, by the keyboard") {
         rig.press(SDL_SCANCODE_DOWN, SDLK_DOWN);
         CHECK(ui.focused("pause/restart"));
         rig.press(SDL_SCANCODE_DOWN, SDLK_DOWN);
-        CHECK(ui.focused("pause/quit"));  // 2.112: REPRENDRE, RECOMMENCER, QUITTER, then the tab's rows
+        CHECK(ui.focused("pause/quit"));  // 2.113: REPRENDRE, RECOMMENCER, QUITTER, then the tab's rows
         rig.press(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
         CHECK(rig.app.sceneCount() == 1);  // Échap: back to the run
 
@@ -298,7 +298,7 @@ TEST_CASE("cosmic screens: the pause's « Mode concentré », its switch and its
         rig.app.runFrames(20);
         rig.app.pushScene(std::make_unique<PauseScene>(g, *game));
         rig.app.runFrames(10);
-        // 2.112: « Mode concentré » is in the tab « Réglages » (Q: the last tab, from the first).
+        // 2.113: « Mode concentré » is in the tab « Réglages » (Q: the last tab, from the first).
         rig.press(SDL_SCANCODE_Q, SDLK_Q);
         // Entrée on the row: its switch. The UI frame begins in the run drawn under the pause (a covered scene):
         // Entrée / A still reach the pause's plates.
@@ -327,7 +327,7 @@ TEST_CASE("cosmic screens: the pause's « Mode concentré », its switch and its
         CHECK(!g.settings.gameplay.focusMode);
         CHECK(ui.focused("pause/focus"));
         // The mouse: a click on the « › » opens the editor without touching the switch; elsewhere on the row, the
-        // switch. 2.112: the « › » is the row's last 18 + 42 reference pixels but its margin.
+        // switch. 2.113: the « › » is the row's last 18 + 42 reference pixels but its margin.
         rig.app.runFrames(2);
         Rect row;
         CHECK(ui.navigableRect("pause/focus", row));

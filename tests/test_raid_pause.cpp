@@ -72,7 +72,7 @@ TEST_CASE("raid (§42): the raid's menu is in the pause only — « Menu du raid
         CHECK(ui.navigable("raidgame/pause/resume"));
         CHECK(ui.navigable("raidgame/pause/raidmenu"));  // « Menu du raid »
         CHECK(ui.navigable("raidgame/pause/quit"));
-        // 2.112: down from « Reprendre »: « Quitter », then the tab « Groupe »'s « Menu du raid ».
+        // 2.113: down from « Reprendre »: « Quitter », then the tab « Groupe »'s « Menu du raid ».
         ui.setFocus("raidgame/pause/resume");
         app.runFrames(1);
         key(SDL_SCANCODE_DOWN, SDLK_DOWN);

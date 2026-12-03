@@ -141,7 +141,7 @@ public:
                 if (setup_.local(i)) mine |= 1u << i;
             renderer_.setOpaquePlayers(mine);
         }
-        // The route: the progress bar's (when shown) and, 2.112, the pause's « Parcours » (always).
+        // The route: the progress bar's (when shown) and, 2.113, the pause's « Parcours » (always).
         trackFuture_ = std::async(std::launch::async, [level = level_, &content = g_.content] { return buildProgressTrack(level, content); });
         // The progress of the attempt (the course à la vérification counts the most advanced player).
         RaceLayout layout = buildRaceLayout(level_, g_.content, false);
@@ -230,7 +230,7 @@ public:
         else if (world_->state() == WorldState::Failed) finish(false);
     }
 
-    /// 2.112: back from a screen the pause opened (one PC: the HUD editor, the power guide), on the row that opened it.
+    /// 2.113: back from a screen the pause opened (one PC: the HUD editor, the power guide), on the row that opened it.
     void onResume() override {
         if (pauseResumeFocus_.empty()) return;
         g_.ui.setFocus(pauseResumeFocus_);
@@ -502,7 +502,7 @@ public:
             if (toggle) {
                 paused_ = !paused_;
                 if (paused_) {
-                    // 2.112: REPRENDRE focused, the first tab; the key that opened it waits for its release.
+                    // 2.113: REPRENDRE focused, the first tab; the key that opened it waits for its release.
                     g_.ui.pushId("coop/pause");
                     pauseMenu_.open(g_.ui, g_.ui.time());
                     g_.ui.popId();
@@ -869,7 +869,7 @@ public:
     }
 
     void drawPause() {
-        // 2.112: the redesigned pause (ui/screens/PauseMenu.h), the same as alone: REPRENDRE, RECOMMENCER (one PC: the whole
+        // 2.113: the redesigned pause (ui/screens/PauseMenu.h), the same as alone: REPRENDRE, RECOMMENCER (one PC: the whole
         // team is paused), QUITTER; the tabs « Groupe » and « Réglages ». Online the game goes on: the red banner, a
         // lighter veil, no RECOMMENCER, nothing that would open a screen over the game (it would stop it here).
         UIContext& ui = g_.ui;
@@ -1205,9 +1205,9 @@ public:
     bool mounted_ = false, loadFailed_ = false;
     std::string loadError_;
     bool paused_ = false;
-    PauseMenu pauseMenu_;            // 2.112: the redesigned pause
-    std::string pauseResumeFocus_;   // 2.112: the row of the pause a screen opened over it was opened from
-    LevelProgressTrack routeTrack_;  // 2.112: the pause's « Parcours »
+    PauseMenu pauseMenu_;            // 2.113: the redesigned pause
+    std::string pauseResumeFocus_;   // 2.113: the row of the pause a screen opened over it was opened from
+    LevelProgressTrack routeTrack_;  // 2.113: the pause's « Parcours »
     bool choosing_ = false;
     int choiceIndex_ = 0;
     uint8_t pendingChoice_ = 0;

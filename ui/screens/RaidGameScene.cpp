@@ -1340,7 +1340,7 @@ public:
             g_.app.input().menuPressed(Action::Pause)) {  // 2.72: not under the victory film
             paused_ = !paused_;
             if (paused_) {
-                // 2.112: REPRENDRE focused, the first tab; titan 13: what is held now (moving, Échap) waits for its release.
+                // 2.113: REPRENDRE focused, the first tab; titan 13: what is held now (moving, Échap) waits for its release.
                 g_.ui.pushId("raidgame");
                 g_.ui.pushId("pause");
                 pauseMenu_.open(g_.ui, g_.ui.time());
@@ -1348,7 +1348,7 @@ public:
                 g_.ui.popId();
             }
         }
-        // 2.112, a capture (--raid-test … --pause): the pause opened as Échap would, once the test has played that long.
+        // 2.113, a capture (--raid-test … --pause): the pause opened as Échap would, once the test has played that long.
         if (testSetup_.pauseAfter > 0.0f && !capturePaused_ && !paused_ && !ended_ && run_ && raidSeconds() >= testSetup_.pauseAfter) {
             capturePaused_ = true;
             paused_ = true;
@@ -3112,7 +3112,7 @@ public:
     }
 
     /// The zone's large map in `r`: over the game (`framed`, its own panel, title and how to close it), or inside the pause's
-    /// tab « Carte » (2.112). Dragged with the mouse, the wheel; `mapPan_`.
+    /// tab « Carte » (2.113). Dragged with the mouse, the wheel; `mapPan_`.
     void drawZoneMap(GameWorld& w, const Rect& r, bool framed) {
         UIContext& ui = g_.ui;
         InputManager& in = g_.app.input();
@@ -3134,7 +3134,7 @@ public:
             if (const std::string who = playersIn(g.zone); !who.empty()) c.state = i18n::keep(i18n::tr(c.state) + " · " + who);  // 2.78
             c.color = c.here ? kGold : g.finished ? kGreen : retake ? kDanger : g.reachable ? kSky : kDim;
             if (!g.finished) {
-                // 2.112: each piece in the language shown (its goals are data, « · » between them).
+                // 2.113: each piece in the language shown (its goals are data, « · » between them).
                 std::string m = i18n::tr(retake ? fell->second + " est tombé · " + g.missing() : g.missing());
                 if (g.optional && !g.passage) m += " " + i18n::tr("(facultatif)");
                 c.missing = i18n::keep(m);
@@ -4294,7 +4294,7 @@ public:
     }
 
     void drawPause() {
-        // 2.112: the redesigned pause (ui/screens/PauseMenu.h), the same as alone and in a team: REPRENDRE, QUITTER (its
+        // 2.113: the redesigned pause (ui/screens/PauseMenu.h), the same as alone and in a team: REPRENDRE, QUITTER (its
         // variants), the tabs « Groupe » (the players, « Menu du raid » and the invited players: §42, the raid's menu is
         // here only), « Carte » (the zone, as the large map) and « Réglages ». The raid never stops under it: the banner,
         // a lighter veil, no RECOMMENCER, nothing that opens a screen over the game.
@@ -4387,7 +4387,7 @@ public:
         }
     }
 
-    /// 2.112: the players of the group for the pause's « Groupe » (real data only): each seat with a player, their hearts in
+    /// 2.113: the players of the group for the pause's « Groupe » (real data only): each seat with a player, their hearts in
     /// their zone's world, « À TERRE », their zone and, in this computer's zone, how far they are.
     std::vector<PauseMenu::Member> pauseMembers() {
         std::vector<PauseMenu::Member> out;
@@ -4536,8 +4536,8 @@ public:
     bool fresh_ = false;         // 2.74: link_ is an attempt of the reconnection (its GO not come yet)
     bool rejoining_ = false;     // 2.74: the catch-up of a reconnection (its text)
     FreshKeys simKeys_;     // titan 13: the test's panel's keys: held ones wait for their release
-    PauseMenu pauseMenu_;  // 2.112: the redesigned pause (its own keys: titan 13)
-    bool capturePaused_ = false;  // 2.112, captures: the pause opened once (RaidTestSetup::pauseAfter)
+    PauseMenu pauseMenu_;  // 2.113: the redesigned pause (its own keys: titan 13)
+    bool capturePaused_ = false;  // 2.113, captures: the pause opened once (RaidTestSetup::pauseAfter)
     bool test_ = false;         // 2.68: an administrator's test (solo, local, never reported)
     RaidTestSetup testSetup_;
     // 2.80 (docs/RAIDS.md « Tester avec des joueurs invités »): the test relayed to invited players (raid::stepRelayed).

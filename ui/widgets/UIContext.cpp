@@ -217,7 +217,7 @@ bool UIContext::interact(WidgetId wid, const Rect& rc, bool* hoveredOut) {
 }
 
 void UIContext::end() {
-    // 2.112: a scene drawn under another one (the pause under its « Fantômes » window, its « Touches de ce niveau »…)
+    // 2.113: a scene drawn under another one (the pause under its « Fantômes » window, its « Touches de ce niveau »…)
     // never ends the frame: the scene on top does. Ending here dropped the focus the window above had given (its
     // widgets are drawn after) at every frame: no keyboard nor gamepad in those windows.
     if (ended_ || !sceneInput) return;

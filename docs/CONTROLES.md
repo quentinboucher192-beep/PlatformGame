@@ -44,7 +44,7 @@ niveau, « Recommencer » et celles de « Partout » comprises.
 | Saut, attaque, interagir | partie | Espace, J, E | A, X, Y | Déjà |
 | Pause | partie | Échap | Menu / Start | Déjà |
 | Mode concentré | partie | T | Partage (+ pavé tactile) | Déjà |
-| **Recommencer** | contre-la-montre, entraînement, défis, entraînement de boss, niveau hardcore avec réapparitions, leurs écrans de fin ; 2.112 : le menu pause (son action « Recommencer », hors ligne) | R | Vue | **Oui (2.93)** |
+| **Recommencer** | contre-la-montre, entraînement, défis, entraînement de boss, niveau hardcore avec réapparitions, leurs écrans de fin ; 2.113 : le menu pause (son action « Recommencer », hors ligne) | R | Vue | **Oui (2.93)** |
 | Afficher / masquer les fantômes | course aux fantômes | G | L3 | Déjà |
 | Startpos : poser, précédente, suivante ; point de mesure | entraînement (le point aussi en replay) | F5, F6, F7, F8 | bouton de « Recommencer » maintenu + croix | Déjà ; l'accord suit le bouton de « Recommencer » |
 | Carte, ordres et pensées des joueurs simulés | raid | M, C, V | Vue, R3 | Déjà |
@@ -52,7 +52,7 @@ niveau, « Recommencer » et celles de « Partout » comprises.
 | **Changer de canal du chat** | chat du raid ouvert | Tab | RB (LB aussi, fixe) | **Oui (2.95)** : lue seulement chat ouvert, elle ne prend la touche d'aucune autre commande |
 | Chat ouvert : envoyer, fermer, défiler, messages rapides | chat du raid ouvert | Entrée, Échap, Page préc. / suiv. | A, B ou Start, stick droit, croix | Non : touches des menus et du champ de texte |
 | Touches des pouvoirs | niveau | par niveau | par niveau | Déjà, ailleurs : éditeur, choix du niveau › Touches…, pause › Réglages › Touches de ce niveau |
-| Onglets du menu pause (2.112) | pause | Q, E (+ Page préc. / suiv.) | LB, RB | Non : touches des menus (« Onglet précédent / suivant ») |
+| Onglets du menu pause (2.113) | pause | Q, E (+ Page préc. / suiv.) | LB, RB | Non : touches des menus (« Onglet précédent / suivant ») |
 
 ### Replays et montage « Regarder »
 

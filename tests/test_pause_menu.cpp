@@ -1,4 +1,4 @@
-// 2.112: the redesigned pause menu (ui/screens/PauseMenu.h, the approved mockup) in each mode — the campaign, a section
+// 2.113: the redesigned pause menu (ui/screens/PauseMenu.h, the approved mockup) in each mode — the campaign, a section
 // training (Invincible allowed, ghosts), a team online, a raid — at 1280 x 720 and 1920 x 1080, in French and in English:
 // no text over another, out of its plate or its row, out of the panel or of the window; nothing left in French in English;
 // every tab reached with the keyboard (Q / E) and with the gamepad's buttons (LB / RB); REPRENDRE focused when it opens,
@@ -368,7 +368,7 @@ private:
 
 }  // namespace
 
-TEST_CASE("pause menu (2.112): everything at once — the gap, the choice, every block — nothing over anything") {
+TEST_CASE("pause menu (2.113): everything at once — the gap, the choice, every block — nothing over anything") {
     for (auto [w, h] : {std::pair{1280, 720}, std::pair{1920, 1080}, std::pair{1024, 768}})
         for (Language lang : {Language::French, Language::English}) {
             Rig rig(w, h, lang);
@@ -404,7 +404,7 @@ TEST_CASE("pause menu (2.112): everything at once — the gap, the choice, every
         }
 }
 
-TEST_CASE("pause menu (2.112): the frame is measured — inside the window, its bands apart, the actions in their column") {
+TEST_CASE("pause menu (2.113): the frame is measured — inside the window, its bands apart, the actions in their column") {
     for (auto [w, h] : {std::pair{1280.0f, 720.0f}, std::pair{1920.0f, 1080.0f}, std::pair{1920.0f, 1200.0f}, std::pair{2560.0f, 1080.0f},
                         std::pair{1024.0f, 768.0f}, std::pair{800.0f, 600.0f}, std::pair{1280.0f, 600.0f}})
         for (bool banner : {false, true}) {
@@ -445,7 +445,7 @@ TEST_CASE("pause menu (2.112): the frame is measured — inside the window, its 
     CHECK(S.actionsHeight(true, true) <= S.actions.h);
 }
 
-TEST_CASE("pause menu (2.112): « Succès suivis » fits what the tab leaves, never more") {
+TEST_CASE("pause menu (2.113): « Succès suivis » fits what the tab leaves, never more") {
     // Room for everything: each with its description.
     PauseTrackedFit f = pauseTrackedFit(5, true, 2000.0f, 1.0f);
     CHECK(f.description && f.rows == 5 && !f.more);
@@ -465,7 +465,7 @@ TEST_CASE("pause menu (2.112): « Succès suivis » fits what the tab leaves, ne
     CHECK(pauseTrackedFit(9, false, 5000.0f, 1.0f).rows == 5);
 }
 
-TEST_CASE("pause menu (2.112): the campaign — its three actions, its tabs, nothing over anything, in French and in English") {
+TEST_CASE("pause menu (2.113): the campaign — its three actions, its tabs, nothing over anything, in French and in English") {
     for (auto [w, h] : {std::pair{1280, 720}, std::pair{1920, 1080}})
         for (Language lang : {Language::French, Language::English}) {
             Rig rig(w, h, lang);
@@ -537,7 +537,7 @@ TEST_CASE("pause menu (2.112): the campaign — its three actions, its tabs, not
         }
 }
 
-TEST_CASE("pause menu (2.112): a section training — « Segment », « Startpos et mesures », ghosts, « Invincible (admin) »") {
+TEST_CASE("pause menu (2.113): a section training — « Segment », « Startpos et mesures », ghosts, « Invincible (admin) »") {
     for (auto [w, h] : {std::pair{1280, 720}, std::pair{1920, 1080}})
         for (Language lang : {Language::French, Language::English}) {
             Rig rig(w, h, lang);
@@ -592,7 +592,7 @@ TEST_CASE("pause menu (2.112): a section training — « Segment », « Startpos
         }
 }
 
-TEST_CASE("pause menu (2.112): a team online — the game goes on (banner, no RECOMMENCER), « Groupe » with the real players") {
+TEST_CASE("pause menu (2.113): a team online — the game goes on (banner, no RECOMMENCER), « Groupe » with the real players") {
     for (auto [w, h] : {std::pair{1280, 720}, std::pair{1920, 1080}})
         for (Language lang : {Language::French, Language::English}) {
             Rig rig(w, h, lang);
@@ -643,7 +643,7 @@ TEST_CASE("pause menu (2.112): a team online — the game goes on (banner, no RE
         }
 }
 
-TEST_CASE("pause menu (2.112): a raid — « Groupe » (its players, « Menu du raid »), « Carte » (the zone), « Réglages »") {
+TEST_CASE("pause menu (2.113): a raid — « Groupe » (its players, « Menu du raid »), « Carte » (the zone), « Réglages »") {
     for (auto [w, h] : {std::pair{1280, 720}, std::pair{1920, 1080}})
         for (Language lang : {Language::French, Language::English}) {
             Rig rig(w, h, lang);
@@ -674,7 +674,7 @@ TEST_CASE("pause menu (2.112): a raid — « Groupe » (its players, « Menu du 
         }
 }
 
-TEST_CASE("ghosts (2.112): « Afficher les fantômes » unticked is kept — saved, and the next run (ghosts chosen) shows none") {
+TEST_CASE("ghosts (2.113): « Afficher les fantômes » unticked is kept — saved, and the next run (ghosts chosen) shows none") {
     Rig rig(1280, 720, Language::French);
     GameServices& g = *rig.g;
     UIContext& ui = g.ui;

@@ -14,7 +14,7 @@ class GameServices;
 class GameScene;
 class UIContext;
 
-/// The solo pause (2.112: the redesigned menu, ui/screens/PauseMenu.h): REPRENDRE, RECOMMENCER (in a section
+/// The solo pause (2.113: the redesigned menu, ui/screens/PauseMenu.h): REPRENDRE, RECOMMENCER (in a section
 /// training: « Segment » or « Startpos »), QUITTER (its label and its confirmation as each mode had them); the tabs
 /// « Partie » (or « Segment » in a section training), « Carte », « Réglages ».
 class PauseScene : public Scene {

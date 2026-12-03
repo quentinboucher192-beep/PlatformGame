@@ -1,6 +1,6 @@
 #pragma once
 
-// 2.112: the pause menu redesigned (ui/screens/PauseMenu.h, README « Menu pause »), measured. The same frame in every
+// 2.113: the pause menu redesigned (ui/screens/PauseMenu.h, README « Menu pause »), measured. The same frame in every
 // mode: a header (PAUSE, the mode's chip, the level and the run's clock), the three actions in a column on the left
 // (REPRENDRE, RECOMMENCER, QUITTER at the bottom), the tabs on the right (their bar, then their content), the hints at
 // the bottom; online, a red banner over the panel. The comfortable sizes are those of the approved mockup (1280 x 720

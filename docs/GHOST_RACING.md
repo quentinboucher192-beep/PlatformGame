@@ -97,12 +97,12 @@ Toutes se changent dans *Paramètres → Contrôles*. Les options des fantômes 
 opacité, couleurs, noms, écart, panneau) sont dans la pause (*Fantômes*, onglet *Segment* en
 entraînement, *Réglages* sinon) et sur l'écran d'avant le départ.
 
-**Jouer sans fantôme** (2.112) : *Fantômes visibles* (pause › Réglages), *Afficher les fantômes*
+**Jouer sans fantôme** (2.113) : *Fantômes visibles* (pause › Réglages), *Afficher les fantômes*
 (options des fantômes) et **G** changent le même réglage, **enregistré aussitôt** et suivi par toutes
 les parties suivantes, quels que soient les fantômes choisis avant le départ (écran des fantômes,
 « Fantôme » d'un entraînement, enchaînements, défis) ; masqués, la partie le rappelle une fois
 (« G : afficher les fantômes »), et l'écran des fantômes ne coche plus votre meilleur temps tout seul.
-Avant 2.112, les fantômes choisis avant le départ s'affichaient malgré le réglage : décochés dans la
+Avant 2.113, les fantômes choisis avant le départ s'affichaient malgré le réglage : décochés dans la
 pause, ils revenaient à l'essai suivant, et G ne gardait rien.
 
 ### Performances
@@ -687,7 +687,7 @@ sont communes aux deux modes (deux éléments ne se chevauchent dans aucun des d
 **messages du niveau** (indications, titres de pouvoirs et de boss) s'affichent ou non dans
 chaque mode.
 
-Dans le **menu pause** (onglet *Réglages*, 2.112), la ligne « Mode concentré » montre son état
+Dans le **menu pause** (onglet *Réglages*, 2.113), la ligne « Mode concentré » montre son état
 (ACTIVÉ / DÉSACTIVÉ) et son interrupteur, comme la ligne « Invincible (admin) » des administrateurs
 (onglet *Segment*) : un clic sur la ligne, Entrée ou A l'active ou le désactive. La flèche « › » au
 bout de la ligne (ou →, la croix directionnelle à droite, quand la ligne a le focus) ouvre l'éditeur

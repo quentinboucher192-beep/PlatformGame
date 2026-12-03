@@ -420,7 +420,7 @@ struct RaidTestSetup {
     /// 2.78, captures (`--raid-contrib`): the « Tableau des contributions » opens over the raid's menu at the
     /// first zone finished (the real numbers of the test, nothing sent).
     bool openContrib = false;
-    /// 2.112, captures (`--pause`, `--pause-after <s>`): the pause opens once the test has played that long (0: never).
+    /// 2.113, captures (`--pause`, `--pause-after <s>`): the pause opens once the test has played that long (0: never).
     float pauseAfter = 0.0f;
     /// 2.80: the players invited (none: the test stays local and offline).
     std::vector<RaidTestGuest> guests;

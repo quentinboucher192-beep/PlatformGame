@@ -410,7 +410,7 @@ void PauseScene::drawSettingsTab() {
         }
     }
     if (ghosts) {
-        // 2.112: kept (« Afficher les fantômes »): the next attempts and runs start as left here.
+        // 2.113: kept (« Afficher les fantômes »): the next attempts and runs start as left here.
         const bool on = game_.ghostsVisible();
         if (menu_.switchRow({"ghostsvisible", "Fantômes visibles", "Votre choix est gardé pour les prochaines parties", "coop", kViolet}, on))
             game_.setGhostsVisible(!on);

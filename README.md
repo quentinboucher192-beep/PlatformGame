@@ -495,7 +495,7 @@ et les fiches des boss) · *Paramètres* · *Quitter*.
 
 ### Menu pause
 
-Le même menu partout — campagne, entraînement, défis, test de l'éditeur, didacticiel, coopération et raids (2.112) :
+Le même menu partout — campagne, entraînement, défis, test de l'éditeur, didacticiel, coopération et raids (2.113) :
 
 * **En haut** : « PAUSE », le mode (*Campagne*, *Entraînement* — *non classé* avec Invincible —, *Défi*, *Coopération*,
   *En ligne · la partie continue* qui clignote en rouge…), le niveau et le chrono de la partie ; l'écart avec votre record

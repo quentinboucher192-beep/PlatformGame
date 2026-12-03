@@ -96,17 +96,17 @@ public:
     void restartPractice();
     void quitToMenu();
     bool editorTest() const { return opt_.editorTest; }
-    /// 2.112, the pause's chip and its QUITTER: what kind of run this is.
+    /// 2.113, the pause's chip and its QUITTER: what kind of run this is.
     bool bossTraining() const { return opt_.bossTraining.has_value(); }
     bool challenge() const { return opt_.challenge.has_value(); }
     bool workshop() const { return workshop_; }
-    /// 2.112: the run's gap to the record's split at the last checkpoint passed (`out`, seconds, below 0 ahead), as the
+    /// 2.113: the run's gap to the record's split at the last checkpoint passed (`out`, seconds, below 0 ahead), as the
     /// timer flashed it; false when the game has no reference there (no record, a training, no checkpoint passed yet).
     bool recordSplitDelta(float& out) const;
-    /// 2.112: the pause's « Parcours »: where each checkpoint lies along the route (0..1, in order), how many were
+    /// 2.113: the pause's « Parcours »: where each checkpoint lies along the route (0..1, in order), how many were
     /// passed, where Nova is. False while the route is computed or when the level has none.
     bool pauseRoute(std::vector<float>& checkpoints, int& passed, float& at) const;
-    /// 2.112: what the pause shows of a section training, real data only: its segment's ends (French: « Départ »,
+    /// 2.113: what the pause shows of a section training, real data only: its segment's ends (French: « Départ »,
     /// « Arrivée », the checkpoints' labels), this attempt's number this session, the range's best (-1: none yet).
     struct TrainingPauseInfo {
         std::string from, to;
@@ -142,7 +142,7 @@ public:
     // Ghost Racing (pause menu → Fantômes).
     bool hasGhosts() const { return ghostRun_.active(); }
     bool ghostsVisible() const { return ghostRun_.visible(); }
-    /// 2.112: shown or hidden, and kept (the setting « Afficher les fantômes », saved): the next attempt and the
+    /// 2.113: shown or hidden, and kept (the setting « Afficher les fantômes », saved): the next attempt and the
     /// next runs start that way, in every mode that shows ghosts.
     void setGhostsVisible(bool on);
     void applyGhostSettings();
@@ -169,8 +169,8 @@ private:
     uint8_t pendingChoice_ = 0;
     /// Route of the progress bar, computed off the main thread when the level starts.
     std::future<LevelProgressTrack> trackFuture_;
-    LevelProgressTrack routeTrack_;     // 2.112: kept for the pause's « Parcours »
-    std::vector<float> recordSplits_;   // 2.112: the record's splits the timer compares with (the pause's gap)
+    LevelProgressTrack routeTrack_;     // 2.113: kept for the pause's « Parcours »
+    std::vector<float> recordSplits_;   // 2.113: the record's splits the timer compares with (the pause's gap)
     LevelData level_;
     std::unique_ptr<GameWorld> world_;
     GameRenderer renderer_;
@@ -240,7 +240,7 @@ private:
     void startGhosts();
     void saveGhosts(const RunResult& r);
     GhostRun ghostRun_;
-    bool ghostsHiddenHint_ = false;  // 2.112: ghosts hidden by the setting: said once the run is in play
+    bool ghostsHiddenHint_ = false;  // 2.113: ghosts hidden by the setting: said once the run is in play
     // Collection (2.19, display only): the equipped suit, trail and victory effect, and the
     // creatures met during this run (the gallery).
     void applyCosmetics();
