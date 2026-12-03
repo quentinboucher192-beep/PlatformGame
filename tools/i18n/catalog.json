@@ -344,8 +344,15 @@
    ]
   },
   {
+   "fr": "+0,58 s",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "+1 s",
    "where": [
+    "ui/screens/AdminTasAbout.cpp",
     "ui/screens/ReplayScene.cpp"
    ]
   },
@@ -1827,6 +1834,12 @@
    "fr": "absorbée",
    "where": [
     "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "absorbée : 0 s d'avance à l'arrivée",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -3313,6 +3326,7 @@
    "fr": "améliorable",
    "where": [
     "ui/screens/AdminTas.cpp",
+    "ui/screens/AdminTasAbout.cpp",
     "ui/screens/AdminTasCurve.cpp",
     "ui/screens/AdminTasMemory.cpp"
    ]
@@ -3690,6 +3704,12 @@
    "fr": "Annoncer le combat (titres)",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Annoncer un gain qui n'a pas été mesuré : un conseil ne compte que sa propre course vérifiée.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -4670,6 +4690,12 @@
    ]
   },
   {
+   "fr": "Arriver plus tôt à une plateforme mobile ne sert à rien si on l'attend plus longtemps : l'avance est absorbée. L'IA juge donc chaque essai sur l'arrivée du niveau, jamais sur le temps de la section seule.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Arriver à moins d'un dixième de seconde d'un fantôme.",
    "where": [
     "data/achievements/achievements.json"
@@ -4684,6 +4710,7 @@
   {
    "fr": "ARRIVÉE",
    "where": [
+    "ui/screens/AdminTasAbout.cpp",
     "ui/screens/AdminTasMap.cpp"
    ]
   },
@@ -8451,6 +8478,18 @@
    ]
   },
   {
+   "fr": "avance : 0,071 s",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Avance absorbée",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Avance de {0} s perdue en attendant un élément mobile (cycle de {1} s).",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -8466,6 +8505,12 @@
    "fr": "Avance de {0} s, mais la sortie diffère de la meilleure course : pas encore de rendez-vous.",
    "where": [
     "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "avance gagnée sur le TAS",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -10509,6 +10554,7 @@
    "where": [
     "game/levels/ObjectTypes.cpp",
     "ui/screens/AdminRaids.cpp",
+    "ui/screens/AdminTasAbout.cpp",
     "ui/screens/RaidSheetsScene.cpp",
     "ui/screens/RaidWorldScene.cpp"
    ]
@@ -11901,6 +11947,12 @@
    ]
   },
   {
+   "fr": "Candidate",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "candidate en cours — pas encore vérifiée jusqu'à l'arrivée",
    "where": [
     "ui/screens/AdminTasBest.cpp"
@@ -11928,6 +11980,12 @@
    "fr": "Candidate en tête : {0}, course entière ({1} vs TAS actuel {2})",
    "where": [
     "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Candidates",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -12242,6 +12300,12 @@
    "fr": "Cartographe émérite",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Cas réel d'un entraînement : 0,58 s d'avance à la section 3, entièrement perdues à attendre la plateforme. Le tracé est un schéma ; les 0,58 s sont mesurés.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -13012,6 +13076,30 @@
    "fr": "Ce pseudonyme est réservé.",
    "where": [
     "server/src/auth.ts"
+   ]
+  },
+  {
+   "fr": "Ce qu'elle fait",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Ce qu'elle ne fait jamais",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Ce qu'elle optimise",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Ce qu'elle optimise, et ce qu'elle ne fait jamais",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -14304,6 +14392,12 @@
    ]
   },
   {
+   "fr": "Changer les règles du jeu : elle ne joue que des touches, comme un joueur.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Changer les réglages",
    "where": [
     "ui/screens/BossTrainingScene.cpp"
@@ -14343,6 +14437,12 @@
    "fr": "Chaque badge est l'emblème du succès (couleur de sa catégorie, ses étoiles) ; au survol ou au focus, une bulle donne son nom.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Chaque configuration se rejoue pour de vrai, sur la vraie carte, avec le replay de la course où elle a été apprise.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -14509,6 +14609,12 @@
    ]
   },
   {
+   "fr": "Chaque passage résolu qui fait gagner au moins 6 images devient une configuration mémorisée : la situation (sol devant Nova, vitesse, au sol ou en l'air, sauts et énergie restants, pouvoirs prêts) et les touches qui l'ont résolue. La mémoire sert dans tous les niveaux ; elle garde 4 000 configurations au plus.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Chaque passage résolu y est gardé, pour tous les niveaux.",
    "where": [
     "ui/screens/AdminTasMind.cpp"
@@ -14560,6 +14666,12 @@
    "fr": "Chaque relique des branches validée lui retire {0} % de sa vie (au moins {1} % gardés).",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
+   ]
+  },
+  {
+   "fr": "Chaque section l'une après l'autre en commençant par le front, jusqu'à l'arrivée.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -17855,6 +17967,12 @@
    ]
   },
   {
+   "fr": "Configuration",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Configuration déjà vue à x {0} (obstacle de {1} px), mais sa suite de touches ne rejoint pas la course ici : je cherche à nouveau.",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -20474,6 +20592,7 @@
    "fr": "CP{0}",
    "where": [
     "game/tas/TasProgress.cpp",
+    "ui/screens/AdminTasAbout.cpp",
     "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasCurve.cpp",
     "ui/screens/AdminTasMap.cpp"
@@ -24555,6 +24674,12 @@
    ]
   },
   {
+   "fr": "Du temps gagné puis perdu à attendre plus loin : une plateforme, un cycle.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Du type du groupe choisi dans l'explorateur. Une combinaison part de la planche de Nova.",
    "where": [
     "ui/studio/Studio.cpp"
@@ -26319,6 +26444,12 @@
    ]
   },
   {
+   "fr": "déjà cherchée dans cette passe",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "déjà commencé",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -26431,6 +26562,7 @@
   {
    "fr": "DÉPART",
    "where": [
+    "ui/screens/AdminTasAbout.cpp",
     "ui/screens/AdminTasMap.cpp"
    ]
   },
@@ -27151,6 +27283,12 @@
    ]
   },
   {
+   "fr": "Elle se souvient de ce qui marche",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Elle tire plusieurs salves de suite.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -27664,6 +27802,12 @@
    "fr": "En cours ({0})",
    "where": [
     "ui/screens/AdminTas.cpp"
+   ]
+  },
+  {
+   "fr": "en cours : 1 essayeur, 12 345 essais, meilleur −0,050 s",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -28263,6 +28407,12 @@
    "fr": "en-tête PNG invalide",
    "where": [
     "server/src/players.ts"
+   ]
+  },
+  {
+   "fr": "Encadre une zone de la carte (touche E, ou X à la manette) ou clique un ennemi, puis écris ce que l'IA doit essayer, en français ou en anglais : « double saut maintenu longtemps », « tue le volant de gauche en premier », « glissade plus tôt ».",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -30113,6 +30263,12 @@
    ]
   },
   {
+   "fr": "Essayeur",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Essayeur {0}",
    "where": [
     "ui/screens/AdminTasMap.cpp",
@@ -30141,6 +30297,7 @@
    "fr": "Essayeurs",
    "where": [
     "ui/screens/AdminTas.cpp",
+    "ui/screens/AdminTasAbout.cpp",
     "ui/screens/AdminTasMap.cpp"
    ]
   },
@@ -30159,6 +30316,7 @@
   {
    "fr": "essayée 3 fois sans gain",
    "where": [
+    "ui/screens/AdminTasAbout.cpp",
     "ui/screens/AdminTasMemory.cpp"
    ]
   },
@@ -30384,6 +30542,18 @@
    "fr": "Exemple : tout le groupe est à terre, la zone attend un groupe de renfort.",
    "where": [
     "ui/screens/HudEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Exemple : un niveau de 7 sections",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Exemple de suivi (les chiffres sont un exemple)",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -31041,6 +31211,7 @@
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/AdminScene.cpp",
+    "ui/screens/AdminTasAbout.cpp",
     "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasCurve.cpp",
     "ui/screens/ClanScene.cpp",
@@ -32896,6 +33067,24 @@
    ]
   },
   {
+   "fr": "Front",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "front : cherchée par tous",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "front : tous les essayeurs ici",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Front : {0}, {1} essayeurs (passe {2}) ; amélioration adoptée −{3} s, on poursuit jusqu'à l'arrivée.",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -33363,6 +33552,12 @@
    "fr": "Garder pour plus tard",
    "where": [
     "ui/screens/RewardsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Garder une mort, ou une course qui ne finit pas la catégorie.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -39531,6 +39726,12 @@
    ]
   },
   {
+   "fr": "Juger à l'arrivée",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Juillet",
    "where": [
     "ui/screens/ChallengeUi.cpp",
@@ -40265,6 +40466,12 @@
    ]
   },
   {
+   "fr": "L'IA du TAS n'est pas un modèle de langage : elle reconnaît le vocabulaire du TAS et montre ce qu'elle a compris en étiquettes. Les mots qu'elle ne comprend pas sont en orange, et ne sont pas envoyés.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "L'identifiant du niveau ne correspond pas au manifeste",
    "where": [
     "packaging/PackageImporter.cpp"
@@ -40352,6 +40559,12 @@
    "fr": "L'orbite gauche, où l'œil du titan fixe les intrus. Une onde psychique balaie le sol ; une fente cache un ossuaire.",
    "where": [
     "data/raids/asterion/crane/zone_2.json"
+   ]
+  },
+  {
+   "fr": "L'ordre des ennemis d'une arène, quand tu le lui conseilles.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -40966,6 +41179,18 @@
    ]
   },
   {
+   "fr": "La course en tête que calculent les essayeurs, même partielle : pas encore vérifiée jusqu'à l'arrivée.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "la course en tête, même partielle, pas encore vérifiée",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "la course ne remplit pas la catégorie {0}",
    "where": [
     "game/tas/TasVerify.cpp"
@@ -40981,6 +41206,12 @@
    "fr": "La course publiée pour cette version est déjà aussi rapide.",
    "where": [
     "server/src/tas.ts"
+   ]
+  },
+  {
+   "fr": "La course rejouée en entier par la lecture normale des replays : au temps annoncé, sans mur traversé.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -41293,6 +41524,12 @@
    "fr": "La glande sud : crevez-la avec un pouvoir de tir.",
    "where": [
     "data/raids/asterion/abdomen/zone_6.json"
+   ]
+  },
+  {
+   "fr": "La glissade, la chute rapide, le lâcher d'une plateforme.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -41628,6 +41865,12 @@
    ]
   },
   {
+   "fr": "La mémoire",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "La mémoire est vide : chaque passage que l'IA du TAS résout y est gardé, pour tous les niveaux.",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
@@ -41783,6 +42026,12 @@
    "fr": "LA PARTIE REPREND",
    "where": [
     "ui/screens/DeviceLostUi.cpp"
+   ]
+  },
+  {
+   "fr": "La partie tourne à 120 images par seconde et donne toujours le même résultat pour les mêmes touches. L'IA essaie donc des millions de suites de touches dans la vraie simulation, et garde seulement ce qui va plus vite.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -42149,6 +42398,12 @@
    ]
   },
   {
+   "fr": "La section où travaillent les essayeurs en ce moment : la première qui peut encore gagner du temps.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "La Sentinelle Prime s'éteint... L'ascenseur des Anciens se réveille.",
    "where": [
     "data/levels/sylvanox_03.json"
@@ -42164,6 +42419,12 @@
    "fr": "la somme des meilleures sections de cet entraînement, pas une seule course",
    "where": [
     "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "La somme des meilleurs temps de chaque section : un plancher visé, pas une course réelle.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -43679,6 +43940,12 @@
    ]
   },
   {
+   "fr": "Le double saut : quand, et tenu combien de temps.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Le Dragon d'Obsidienne",
    "where": [
     "data/music/tracks.json",
@@ -43859,6 +44126,12 @@
    "fr": "Le Forgeron Primordial s'éteint. La fonderie se tait enfin.",
    "where": [
     "data/levels/pyralis_03.json"
+   ]
+  },
+  {
+   "fr": "Le front des essayeurs",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -44119,6 +44392,12 @@
    "fr": "Le jeu est en pause tant que tu n'as pas lu.",
    "where": [
     "ui/screens/TutorialScenes.h"
+   ]
+  },
+  {
+   "fr": "Le jeu est rejoué à l'identique, image par image",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -44445,6 +44724,12 @@
    ]
   },
   {
+   "fr": "Le moment de chaque saut, à l'image près, et le temps pendant lequel il est tenu.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Le monde à l'envers",
    "where": [
     "data/enemies/graviton.json",
@@ -44690,6 +44975,12 @@
    "fr": "Le niveau envoyé par l'hôte est incohérent : il n'est pas installé.",
    "where": [
     "game/coop/CoopProtocol.cpp"
+   ]
+  },
+  {
+   "fr": "Le niveau est découpé en sections entre les points de contrôle. Un entraînement met tous les essayeurs sur la même section : le front, la première qui peut encore gagner du temps. Ce qu'ils trouvent est jugé à l'arrivée, puis adopté aussitôt ; le reste du niveau suit la meilleure course.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -45048,6 +45339,12 @@
    "fr": "Le presse-papiers est vide : copiez d'abord une définition JSON (format cosmic.enemy).",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Le principe",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -47341,6 +47638,12 @@
    ]
   },
   {
+   "fr": "Les pouvoirs prêts (dash, onde, impulsion…) : quand, dans quelle direction, tenus combien de temps.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Les pouvoirs qui n'utilisent pas la touche de leur emplacement ont un cadre pointillé doré dans le HUD, au choix d'un pouvoir et dans le guide : passifs (aimant, dash aérien) ou utilisés avec un mouvement (planeur, triple saut, frappe au sol, tir chargé, grappin), avec la touche concernée.",
    "where": [
     "data/news/changelog.json"
@@ -49494,6 +49797,12 @@
    "fr": "Manuelle",
    "where": [
     "ui/screens/AdminBackups.cpp"
+   ]
+  },
+  {
+   "fr": "manœuvre : saut tenu 9 images, puis double saut tenu 12 images",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -52208,6 +52517,12 @@
    "fr": "motif : {0}",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Mots à connaître",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -58333,6 +58648,12 @@
    ]
   },
   {
+   "fr": "pas encore cherchée dans cette passe",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Pas encore classé",
    "where": [
     "ui/screens/ClanScene.cpp",
@@ -59335,6 +59656,12 @@
    "fr": "passages à 1/30 s près",
    "where": [
     "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
+   "fr": "Passe",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -61051,6 +61378,12 @@
    ]
   },
   {
+   "fr": "plateforme",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Plateforme fragile",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -62718,6 +63051,12 @@
    "where": [
     "engine/input/InputTypes.cpp",
     "ui/studio/StudioCanvas.cpp"
+   ]
+  },
+  {
+   "fr": "Potentiel",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -64603,6 +64942,12 @@
    "fr": "Puis les gens partirent vers les étoiles. Personne ne pensa à effacer la rune.",
    "where": [
     "data/stories/monolithe.json"
+   ]
+  },
+  {
+   "fr": "puis une nouvelle passe, plus profonde",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -67895,6 +68240,12 @@
    ]
   },
   {
+   "fr": "rejouée en entier, au temps annoncé, sans mur traversé",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "RELAIS ACTIVÉ",
    "where": [
     "data/levels/sylvanox_01.json"
@@ -69610,6 +69961,12 @@
    ]
   },
   {
+   "fr": "Retrouvée plus tard, elle est rejouée aussitôt au lieu de refaire des milliers d'essais ; si elle ne rejoint pas la course à cet endroit, la recherche complète reprend.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Revenir au tirage",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -69723,6 +70080,12 @@
    "fr": "reçu",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "reçu par l'IA",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -69873,6 +70236,12 @@
    "fr": "Rien n'est remplacé avant « Importer » ; ensuite, Ctrl+Z annule l'import en entier.",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "Rien n'est écrit sans la vérification.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -74979,6 +75348,12 @@
    ]
   },
   {
+   "fr": "situation : au sol, 180 px/s, double saut prêt",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Six récompenses au plus par défi.",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -78670,6 +79045,7 @@
    "fr": "TAS",
    "where": [
     "ui/screens/AdminScene.cpp",
+    "ui/screens/AdminTasAbout.cpp",
     "ui/screens/AdminTasMind.cpp",
     "ui/screens/GhostRun.cpp",
     "ui/screens/GhostSetupScene.cpp",
@@ -79903,9 +80279,21 @@
    ]
   },
   {
+   "fr": "terminé : aucun gain (raison)",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "terminé : aucun gain ({0})",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "terminé : gain de 0,025 s",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -80152,6 +80540,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Tes conseils",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -81575,6 +81969,12 @@
    ]
   },
   {
+   "fr": "Tous les essayeurs travaillent au même endroit",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Tous les groupes de votre clan ont été éliminés.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -82483,6 +82883,12 @@
    ]
   },
   {
+   "fr": "Traverser un mur : une course qui touche un solide est refusée, rien n'est écrit.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Traversez la canopée jusqu'à sa couronne.",
    "where": [
     "data/levels/sylvanox_02.json"
@@ -82930,6 +83336,12 @@
    "fr": "Trésors",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Tu peux lui donner des conseils",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -83890,6 +84302,12 @@
    ]
   },
   {
+   "fr": "Un cœur du processeur qui essaie des suites de touches. Tu choisis leur nombre (« Essayeurs − / + »), même pendant un entraînement.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Un Dash de plus avant de toucher le sol (passif, avec le Dash).",
    "where": [
     "data/powers/air_dash.json"
@@ -83992,6 +84410,12 @@
    ]
   },
   {
+   "fr": "Un essayeur teste ton conseil en priorité, sur un cœur à lui. Une course plus rapide trouvée ainsi passe par la même vérification que toutes les autres. Tu suis son état en direct :",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Un feu vert monte de son cœur de magma !",
    "where": [
     "data/enemies/pyrrhax.json"
@@ -84013,6 +84437,12 @@
    "fr": "Un fleuve de lave traverse les forges de Pyralis. Empruntez les radeaux des passeurs, apprenez le Tir chargé et affrontez Ignivore, le serpent qui règne sur le lac de feu.",
    "where": [
     "data/levels/pyralis_02.json"
+   ]
+  },
+  {
+   "fr": "Un gain ne compte que s'il tient jusqu'à l'arrivée",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -84286,6 +84716,18 @@
    "fr": "Un paquet .cenemy, ou ses trois fichiers reconnus à leur contenu (quel que soit leur nom : glissés ou choisis un par un, dans n'importe quel ordre), ou une définition JSON copiée dont l'animation est déjà dans le jeu. Tout est vérifié avant l'aperçu ; rien n'est publié sans votre accord.",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "un par cœur du processeur : chacun essaie des suites de touches",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Un parcours du front, de la première section à la dernière ; la suivante cherche plus profond.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -84581,6 +85023,12 @@
    ]
   },
   {
+   "fr": "Un tour qui gagne garde le front sur sa section (trois tours de suite au plus) ; un tour sans gain le fait avancer d'une section ; après la dernière, une nouvelle passe repart du début, plus profonde.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "un toutes les {0}",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -84691,6 +85139,18 @@
    ]
   },
   {
+   "fr": "Une avance qui ne tient pas jusqu'au bout : l'IA la porte, section après section, jusqu'à l'arrivée.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Une avance qui ne tient pas jusqu'au bout n'est pas perdue pour autant : une branche la porte, section après section, jusqu'à l'arrivée.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Une barrière d'énergie : le Tir chargé la dissout aussi.",
    "where": [
     "data/levels/pyralis_02.json"
@@ -84788,6 +85248,12 @@
    ]
   },
   {
+   "fr": "Une configuration (exemple)",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Une copie automatique chaque nuit · 14 gardées · manuelles 90 jours",
    "where": [
     "ui/screens/AdminBackups.cpp"
@@ -84863,6 +85329,12 @@
    "fr": "Une course d'une version plus récente de la simulation est publiée : mettez le jeu à jour.",
    "where": [
     "server/src/tas.ts"
+   ]
+  },
+  {
+   "fr": "Une course n'est jamais estimée : avant d'être écrite, elle est rejouée en entier, comme un replay. Aucun modèle de langage, aucun service en ligne : tout tourne sur cet ordinateur.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -85095,6 +85567,12 @@
    "fr": "Une machine de guerre restée en marche au fond d'une fonderie engloutie des Confins. Huit phases, huit lumières : ses presses, ses tapis, ses missiles, sa surchauffe et son calage, et sa dernière salve à survivre.",
    "where": [
     "data/enemies/titan.json"
+   ]
+  },
+  {
+   "fr": "Une manœuvre mémorisée avec la situation où elle marche, réutilisable dans tous les niveaux.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -89876,6 +90354,7 @@
   {
    "fr": "Vérification",
    "where": [
+    "ui/screens/AdminTasAbout.cpp",
     "ui/screens/AdminTasMind.cpp",
     "ui/screens/TasSheetScene.cpp"
    ]
@@ -93918,6 +94397,12 @@
    ]
   },
   {
+   "fr": "{0} millions",
+   "where": [
+    "ui/screens/TasCatalog.cpp"
+   ]
+  },
+  {
    "fr": "{0} min",
    "where": [
     "game/online/RaidRecap.cpp",
@@ -96506,6 +96991,12 @@
    ]
   },
   {
+   "fr": "« améliorable » : une meilleure manœuvre existe maintenant. Les courses qui utilisent l'ancienne restent valides, mais peuvent aller plus vite.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "« Appliquer » vérifie la définition (parseur du jeu, toutes les règles) puis la publie.",
    "where": [
     "ui/screens/AdminEnemies.cpp"
@@ -96524,6 +97015,12 @@
    ]
   },
   {
+   "fr": "« Concentrer les essayeurs ici », dans l'onglet d'une section, y envoie le front tout de suite.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "« cosmic.enemy » attendu",
    "where": [
     "game/enemies/EnemyPackage.cpp",
@@ -96534,6 +97031,12 @@
    "fr": "« Enregistrer » garde un brouillon sur ce PC ; « Envoyer au serveur » publie la création et son image : le serveur vérifie le PNG (signature, dimensions, taille), le garde sous son empreinte et note chaque envoi et chaque refus au Journal. Les jeux téléchargent l'image d'une création que vous avez gagnée, ou qui apparaît dans un classement, un profil ou les récompenses d'un défi, la gardent pour le jeu hors ligne et dessinent l'apparence simple tant qu'elle manque.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "« essayée 3 fois sans gain » : après trois entraînements sans course plus rapide vérifiée, l'IA ne l'applique plus à cet endroit. « Réessayer » la relance.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -97319,6 +97822,18 @@
    "fr": "à prendre",
    "where": [
     "ui/screens/RaidBranchScene.cpp"
+   ]
+  },
+  {
+   "fr": "À propos",
+   "where": [
+    "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "À propos de l'IA du TAS",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -98581,6 +99096,12 @@
    ]
   },
   {
+   "fr": "Écrire une course non vérifiée : elle est rejouée en entier avant.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Écrire une réponse",
    "where": [
     "ui/online/CommentsPanel.cpp"
@@ -98590,6 +99111,12 @@
    "fr": "Écris ce que l'IA doit essayer dans ce cadre.",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "écrite seulement si elle est vérifiée et plus rapide",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -100207,6 +100734,7 @@
   {
    "fr": "−1 s",
    "where": [
+    "ui/screens/AdminTasAbout.cpp",
     "ui/screens/ReplayScene.cpp"
    ]
   },

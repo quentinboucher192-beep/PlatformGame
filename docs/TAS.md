@@ -1423,6 +1423,28 @@ Ce qui se lit, sans l'arranger :
 * Les « essais comptés » ne mesurent pas la vitesse : les méthodes du portefeuille ne comptent pas leurs essais
   de la même façon, et l'essai par seconde de l'en-tête est celui du moment (après : 1 721 à la fin).
 
+## « À propos » de l'IA (fenêtre d'explication)
+
+ADMINISTRATION › TAS › **IA** a, à droite de ses sous-onglets, un petit bouton **« À propos »**
+(`ui/screens/AdminTasAbout.cpp`) qui ouvre une fenêtre : la liste de sept sujets à gauche, le sujet à
+droite, avec son schéma dessiné par les primitives du moteur (rectangles, lignes, triangles, textes
+mesurés). Échap, B de la manette ou « Fermer » la ferment ; LB / RB et les flèches changent de sujet ;
+ce qui est dessous ne réagit pas tant qu'elle est ouverte. Les sujets : le principe (la simulation
+rejouée, essayeurs → candidates → vérification → TAS), le front des essayeurs, juger à l'arrivée, la
+mémoire (« améliorable », « essayée 3 fois sans gain »), les conseils (reçu → en cours → terminé), ce
+qu'elle optimise et ce qu'elle ne fait jamais, un glossaire.
+
+**Elle dit ce que ce document dit** (le front : « Le front » ci-dessus ; la mémoire : « La mémoire » et
+« Configurations mémorisées » ; les conseils : « Conseiller l'IA » et « Où en est un conseil ») : en cas de
+changement de l'IA, ses textes sont à relire avec lui. Aucun chiffre vivant : les chiffres des schémas
+(un niveau de 7 sections, « 12 345 essais », « −0,050 s », la configuration d'exemple) sont donnés pour
+des **exemples**, et le seul chiffre réel est le cas mesuré d'un entraînement : 0,58 s d'avance à la
+section 3, entièrement absorbés par l'attente d'une plateforme (le tracé autour est un schéma, dit
+comme tel). Le texte de chaque sujet est placé à la plus grande taille qui tient dans la fenêtre
+(mesuré, par langue), jamais coupé. Testé par `tests/test_tas_map.cpp` (« tas about… ») : 1280 × 720 et
+1920 × 1080, français et anglais, aucun texte sur un autre ni sous un bouton, aucun reste de français
+en anglais.
+
 ## Vérification
 
 Avant d'écrire quoi que ce soit (`tools/tas/Output.cpp`, les étapes 2 et 3 dans

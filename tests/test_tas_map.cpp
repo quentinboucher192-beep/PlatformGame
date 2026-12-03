@@ -884,3 +884,140 @@ TEST_CASE("tas best run: the tab plays the best run of this computer against the
     i18n::setLanguage(Language::French);
     fs::remove_all(local, ec);
 }
+
+// (docs/TAS.md « À propos de l'IA »): ADMINISTRATION › TAS › IA has a small « À propos » button; it opens a window
+// that explains how the AI works, seven topics (a list at the left, the topic at the right, each with its diagram drawn
+// by the renderer's primitives), at 1280 x 720 and 1920 x 1080, in French and in English: every text fitted to its box,
+// none over another nor under a button, none cut, no French left in English; what is under the window does not react.
+TEST_CASE("tas about: the « À propos » window of IA explains the AI in seven topics, nothing over anything, in French and in English") {
+    MapRig r;
+    GameServices& g = *r.g;
+    AdminTas page(g, [](const std::string&, bool) {}, [](const ApiResult&) { return false; });
+    tasadmin::Local l;
+    l.levelId = "sylvanox_01";
+    l.levelName = "Les Ruines Suspendues";
+    l.category = RunCategory::AnyPercent;
+    l.hash = std::string(64, 'a');
+    l.shippedMs = 83900;
+    page.setLocal({l});
+    TasProgress p;
+    p.levelId = "sylvanox_01";
+    p.phase = TasPhase::Searching;
+    p.director = true;
+    p.threads = 3;
+    p.round = 4;
+    p.bestMs = 78483;
+    p.seedMs = 83900;
+    for (const char* id : {"o63", "o140", "o206", "o252", "o311", "o359"}) p.checkpoints.push_back({id, "Canopée brisée"});
+    page.setPreviewProgress(p);
+    page.select("sylvanox_01", RunCategory::AnyPercent);
+    CHECK(!page.aboutOpen());
+    const char* const topicNames[7] = {"principe", "front", "arrivée", "mémoire", "conseils", "optimise", "mots"};
+    for (Vec2 size : {Vec2{1280, 720}, Vec2{1920, 1080}})
+        for (Language lang : {Language::French, Language::English}) {
+            r.app.setWindowSize(static_cast<int>(size.x), static_cast<int>(size.y));
+            r.app.renderer().refreshOutputSize();
+            i18n::setLanguage(lang);
+            UIContext& ui = g.ui;
+            const char* where = lang == Language::French ? "fr" : "en";
+            auto frame = [&](bool audit) {
+                r.app.runFrames(1);
+                r.app.renderer().refreshOutputSize();
+                ui.begin(r.app, 1.0f / 60.0f);
+                if (audit) i18n::startAudit();
+                const float W = std::min(ui.screenW() - ui.s(96), ui.s(1760)), x0 = (ui.screenW() - W) * 0.5f;
+                const float bodyY = ui.s(36) + ui.s(52) + ui.s(22) + ui.s(52) + ui.s(16);
+                const Rect body{x0, bodyY, W, ui.screenH() - bodyY - ui.s(64)};
+                const Rect inner{body.x + ui.s(22), body.y + ui.s(18), body.w - ui.s(44), body.h - ui.s(36)};
+                page.draw(inner);
+                ui.end();
+                return inner;
+            };
+            page.closeAbout();
+            page.setCurveTab(0);
+            Rect inner = frame(false);
+            const int mindTab = page.lastLayout().mindTab;
+            CHECK(mindTab > 0);
+            page.setCurveTab(mindTab);
+            inner = frame(false);
+            {
+                // The button, at the right of the sub-tabs of « IA », over nothing.
+                const AdminTasLayout& L = page.lastLayout();
+                CHECK(!L.aboutButton.empty() && inner.containsRect(L.aboutButton) && L.mindSubTabs.size() == 2u);
+                for (const Rect& s : L.mindSubTabs) CHECK(!overlaps(L.aboutButton, s) && s.right() <= L.aboutButton.x + 0.5f);
+                bool listed = false;
+                for (const Rect& b : L.buttons) listed = listed || (std::abs(b.x - L.aboutButton.x) < 0.5f && std::abs(b.y - L.aboutButton.y) < 0.5f);
+                CHECK(listed);
+                CHECK(!page.aboutOpen() && L.about.empty());
+            }
+            page.openAbout(0);
+            CHECK(page.aboutOpen() && page.capturesKeys());
+            frame(false);
+            for (int topic = 0; topic < AdminTas::kAboutTopics; ++topic) {
+                page.setAboutTopic(topic);
+                frame(false);  // (the size found for the text, once)
+                const bool english = lang == Language::English;
+                frame(english);
+                const AdminTasLayout& L = page.lastLayout();
+                if (english) {
+                    for (const auto& fnd : i18n::auditFindings()) {
+                        std::printf("  [en %.0f sujet %s] %s : « %s » (%s)\n", size.x, topicNames[topic], fnd.reason.c_str(), fnd.text.c_str(), fnd.part.c_str());
+                        CHECK(false);
+                    }
+                    i18n::stopAudit();
+                }
+                CHECK(page.aboutOpen() && L.aboutTopic == topic);
+                const Rect screen{0.0f, 0.0f, ui.screenW(), ui.screenH()};
+                CHECK(screen.containsRect(L.about) && L.about.containsRect(L.aboutNav) && L.about.containsRect(L.aboutBody) && L.about.containsRect(L.aboutClose));
+                CHECK(L.aboutTopics.size() == 7u && L.aboutBody.x >= L.aboutNav.right() && L.aboutBody.w > ui.s(500) && L.aboutBody.h > ui.s(400));
+                for (const Rect& t : L.aboutTopics) CHECK(L.aboutNav.containsRect(t));
+                CHECK(L.buttons.size() == 8u);  // the seven topics and « Fermer »: nothing of the page under the window
+                CHECK(L.aboutFont >= 10.0f);
+                int inBody = 0;
+                for (size_t i = 0; i < L.texts.size(); ++i) {
+                    const auto& tx = L.texts[i];
+                    CHECK(L.about.containsRect(tx.r));
+                    if (L.aboutBody.containsRect(tx.r)) ++inBody;
+                    i18n::Verbatim v(tx.verbatim);
+                    const float w = ui.text().measure(tx.text, tx.face, ui.s(tx.size)).x;
+                    if (w > tx.r.w + 0.5f) std::printf("  [%s %.0f sujet %s] « %s » : %.1f > %.1f\n", where, size.x, topicNames[topic], tx.text.c_str(), w, tx.r.w);
+                    CHECK(w <= tx.r.w + 0.5f);
+                    CHECK(ui.s(tx.size) <= tx.r.h + 0.5f);
+                    // Nothing cut (« … »).
+                    if (tx.text.size() >= 3 && tx.text.compare(tx.text.size() - 3, 3, "…") == 0) {
+                        std::printf("  [%s %.0f sujet %s] « %s » coupé\n", where, size.x, topicNames[topic], tx.text.c_str());
+                        CHECK(false);
+                    }
+                    for (size_t j = i + 1; j < L.texts.size(); ++j)
+                        if (overlaps(tx.r, L.texts[j].r)) {
+                            std::printf("  [%s %.0f sujet %s] « %s » sur « %s »\n", where, size.x, topicNames[topic], tx.text.c_str(), L.texts[j].text.c_str());
+                            CHECK(false);
+                        }
+                    for (const Rect& b : L.buttons)
+                        if (overlaps(tx.r, b) && !b.containsRect(tx.r)) {
+                            std::printf("  [%s %.0f sujet %s] « %s » sous un bouton\n", where, size.x, topicNames[topic], tx.text.c_str());
+                            CHECK(false);
+                        }
+                }
+                CHECK(inBody >= 4);
+                for (size_t i = 0; i < L.buttons.size(); ++i)
+                    for (size_t j = i + 1; j < L.buttons.size(); ++j) CHECK(!overlaps(L.buttons[i], L.buttons[j]));
+                if (topic <= 4) {
+                    // The diagram: drawn with rects, lines and triangles, inside the area.
+                    CHECK(!L.aboutDiagram.empty() && L.aboutBody.containsRect(L.aboutDiagram) && L.aboutShapes >= 8);
+                    if (L.aboutShapes < 8) std::printf("  [%s %.0f sujet %s] formes %d\n", where, size.x, topicNames[topic], L.aboutShapes);
+                }
+                if (const char* shots = std::getenv("COSMIC_TAS_ABOUT_SHOTS"); shots && lang == Language::English)
+                    if (SDL_Surface* s = SDL_RenderReadPixels(r.app.renderer().sdl(), nullptr)) {
+                        IMG_SavePNG(s, (std::string(shots) + "/about_" + std::to_string(static_cast<int>(size.x)) + "_" + std::to_string(topic) + ".png").c_str());
+                        SDL_DestroySurface(s);
+                    }
+            }
+            // The window is closed by « Fermer » / Échap / B (the page behind then reacts again).
+            page.closeAbout();
+            frame(false);
+            CHECK(!page.aboutOpen() && page.lastLayout().about.empty() && !page.capturesKeys());
+        }
+    r.app.setWindowSize(1280, 720);
+    i18n::setLanguage(Language::French);
+}
