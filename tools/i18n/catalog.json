@@ -36550,6 +36550,18 @@
    ]
   },
   {
+   "fr": "IA du TAS : ADMINISTRATION › TAS montre par section le temps théorique, le meilleur et l'actuel, le diagnostic de la section, l'efficacité de la recherche (essais par seconde, élagués, doublons) et le partage des essayeurs.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "IA du TAS : la recherche juge un état par l'arrivée (borne de la fin, temps théorique par section) au lieu du seul point de passage, écarte les états déjà vus (table de transposition), partage les essayeurs entre le front et la section qui vaut le plus de temps, et dit pourquoi chaque section est bloquée (absorbée, optimale, en exploration, pas essayée ; déviée avec le rendez-vous, une course déviée ramenée sur la meilleure course, à allumer avec --rendezvous-early).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "IA du TAS : non",
    "where": [
     "ui/screens/AdminTas.cpp"
@@ -36559,6 +36571,12 @@
    "fr": "IA du TAS : oui",
    "where": [
     "ui/screens/AdminTas.cpp"
+   ]
+  },
+  {
+   "fr": "IA du TAS : un bouton « À propos » dans l'onglet IA explique son fonctionnement en sept sujets illustrés (le principe, le front des essayeurs, juger à l'arrivée, la mémoire, les conseils, ce qu'elle optimise et ce qu'elle ne fait jamais, un glossaire).",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -56520,6 +56538,12 @@
    "fr": "Opacité {0} · panneau des segments",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
+   ]
+  },
+  {
+   "fr": "optimale",
+   "where": [
+    "game/tas/TasProgress.cpp"
    ]
   },
   {
@@ -77124,6 +77148,12 @@
   },
   {
    "fr": "Statistiques : calendrier des jours joués et « Récemment joué » ; la SOB unique de chaque niveau avec la source de chaque segment, « ▶ Regarder » et « S'entraîner » ; « Répartition du fichier » dans Données et sauvegarde.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Statistiques : les dates sont traduites en anglais (mois et jour de la semaine).",
    "where": [
     "data/news/changelog.json"
    ]
