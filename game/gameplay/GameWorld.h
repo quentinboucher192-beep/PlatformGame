@@ -47,7 +47,7 @@ enum class WorldState { Intro, Playing, Outro, Completed, Failed };
 /// or skipped. A replay recorded before plays with the rules of its time (GameWorld::simulationVersion).
 constexpr int kHeldStartSimulation = 19;
 
-/// 2.111 (simulation 22, docs/DETERMINISM.md): the first simulation where a level plays the same however soon or
+/// 2.111 (simulation 22, docs/online/REPLAY_FORMAT.md): the first simulation where a level plays the same however soon or
 /// late the players reach each of its parts. Every random choice is drawn from the stream of what makes it (an
 /// enemy's own, Enemy::rng; seeded at its birth from the level's seed and its identity), never from one stream
 /// shared by the whole level in the order of the steps; and each zone of the level (LevelZones: between two

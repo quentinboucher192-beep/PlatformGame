@@ -5221,7 +5221,7 @@
  },
  "metadata": {
   "generator": "tools/levelgen/aethra.py",
-  "revision": 8,
+  "revision": 9,
   "rooms": [
    {
     "type": "gaps",

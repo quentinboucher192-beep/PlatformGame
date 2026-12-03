@@ -44,6 +44,7 @@ KindStyle styleOf(const std::string& kind) {
     if (kind == "enemy") return {"E", {255, 138, 92, 255}, "Monstre"};
     if (kind == "boss") return {"B", {255, 217, 138, 255}, "Boss"};
     if (kind == "update") return {"", {120, 230, 140, 255}, "Mise à jour"};
+    if (kind == "rules") return {"!", {255, 217, 138, 255}, "Règles"};  // 2.111: new rules of the simulation
     return {"i", {127, 184, 255, 255}, "Version"};
 }
 

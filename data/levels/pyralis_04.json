@@ -3205,7 +3205,7 @@
  },
  "metadata": {
   "generator": "tools/levelgen/challenge.py",
-  "revision": 8,
+  "revision": 9,
   "rooms": [
    {
     "type": "rafts",

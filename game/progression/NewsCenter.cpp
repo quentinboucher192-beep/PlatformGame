@@ -31,6 +31,23 @@ const char* medalLabel(Medal m) {
 }
 }  // namespace
 
+const int NewsCenter::kRankingGenerationNow = kRankingGeneration;
+
+int NewsCenter::knownGeneration() const {
+    if (known_.empty() || !known_.contains("levels")) return 0;  // a fresh install: nothing was ranked before
+    return jget<int>(known_, "generation", 8);                    // 2.110 and before did not keep it: 8
+}
+
+namespace {
+/// 2.111: the news of new rules of the simulation (a new generation of the rankings): every record starts again.
+const char* const kRulesTitle = "Nouvelles règles : tous les records repartent de zéro";
+const char* const kRulesText =
+    "Chaque partie d'un niveau se joue désormais de la même façon quel que soit le moment où vous l'atteignez : "
+    "chaque ennemi tire ses propres choix et chaque zone entre deux points de contrôle attend votre arrivée. "
+    "Aller plus vite n'est plus jamais puni par la chance. Les records, classements et replays d'avant ne sont "
+    "plus comparables : à vous d'en établir de nouveaux !";
+}  // namespace
+
 bool versionNewer(const std::string& a, const std::string& b) {
     int pa[3] = {0, 0, 0}, pb[3] = {0, 0, 0};
     std::sscanf(a.c_str(), "%d.%d.%d", &pa[0], &pa[1], &pa[2]);
@@ -190,6 +207,12 @@ void NewsCenter::add(Item it) {
 
 void NewsCenter::apply(const Snapshot& now, RecordsManager& records, const std::string& gameVersion, const Json& changelog) {
     bool first = known_.empty() || !known_.contains("levels");
+    // 2.111: new rules of the simulation since the last start (a new generation of the rankings): one news says
+    // why every level's fingerprint changed and every record stops counting (no news per level « modifié »).
+    const bool newRules = !first && rulesChanged();
+    if (newRules) rulesChangedNow_ = true;
+    if (newRules)
+        add({"rules:" + std::to_string(kRankingGeneration), "rules", kRulesTitle, kRulesText, "", std::to_string(kRankingGeneration)});
     // The bundled levels seen at the previous start (before this update).
     const Json previous = known_.value("levels", Json::object());
     // The version just installed, with its changes.
@@ -226,7 +249,7 @@ void NewsCenter::apply(const Snapshot& now, RecordsManager& records, const std::
         for (const auto& [id, hash] : now.levels) {
             std::string name = now.levelNames.count(id) ? now.levelNames.at(id) : id;
             if (!lv.contains(id)) add({"level:" + id, "level", "Nouveau niveau dans la campagne : " + name, "À jouer depuis la carte des planètes.", "", id});
-            else if (lv[id].is_string() && lv[id].get<std::string>() != hash) {
+            else if (!newRules && lv[id].is_string() && lv[id].get<std::string>() != hash) {
                 auto k = now.keptLevels.find(id);
                 if (k != now.keptLevels.end() && k->second.count(lv[id].get<std::string>()))
                     add({"level_kept:" + id + ":" + hash.substr(0, 12), "level_changed", "Niveau modifié sans changement majeur : " + name,
@@ -247,12 +270,14 @@ void NewsCenter::apply(const Snapshot& now, RecordsManager& records, const std::
         if (!r || r->bestTime <= 0.0f || r->levelHash == hash) continue;
         const std::string before = previous.contains(id) && previous[id].is_string() ? previous[id].get<std::string>() : std::string();
         if (!r->levelHash.empty() && r->levelHash != before) continue;
-        // 2.50: an earlier version kept (no major change): the best time stays.
-        if (auto k = now.keptLevels.find(id); k != now.keptLevels.end() && k->second.count(r->levelHash)) continue;
+        // 2.50: an earlier version kept (no major change): the best time stays (never across new rules: 2.111).
+        if (auto k = now.keptLevels.find(id); !newRules && k != now.keptLevels.end() && k->second.count(r->levelHash)) continue;
         auto old = records.invalidateBest(id);
         if (!old) continue;
         std::string name = now.levelNames.count(id) ? now.levelNames.at(id) : id;
-        std::string text = "Le niveau a changé depuis votre record de " + LevelTimer::format(old->bestTime);
+        // 2.111: new rules of the simulation, not a change of the level.
+        std::string text = newRules ? "Les nouvelles règles de la simulation rendent incomparable votre record de " + LevelTimer::format(old->bestTime)
+                                    : "Le niveau a changé depuis votre record de " + LevelTimer::format(old->bestTime);
         if (old->bestMedal != Medal::None) text += std::string(" (médaille ") + medalLabel(old->bestMedal) + ")";
         text += " : il ne compte plus. À vous d'en établir un nouveau !";
         add({"record:" + id + ":" + hash.substr(0, 12), "record", "Record perdu : " + name, text, "", id});
@@ -264,7 +289,7 @@ void NewsCenter::apply(const Snapshot& now, RecordsManager& records, const std::
     for (const auto& [id, n] : now.powers) pw.push_back(id);
     for (const auto& [id, n] : now.enemies) en.push_back(id);
     for (const auto& [id, n] : now.bosses) bo.push_back(id);
-    known_ = {{"levels", levels}, {"powers", pw}, {"enemies", en}, {"bosses", bo}};
+    known_ = {{"levels", levels}, {"powers", pw}, {"enemies", en}, {"bosses", bo}, {"generation", kRankingGeneration}};
     lastVersion_ = gameVersion;
     scanned_ = true;
 }
@@ -278,9 +303,17 @@ void NewsCenter::noteRevision(const std::string& levelId, const std::string& lev
         return;
     }
     if (!old || old->bestTime <= 0.0f) return;
-    std::string text = "Une nouvelle version du niveau change le parcours : votre record de " + LevelTimer::format(old->bestTime);
-    if (old->bestMedal != Medal::None) text += std::string(" (médaille ") + medalLabel(old->bestMedal) + ")";
-    text += " ne compte plus. À vous d'en établir un nouveau !";
+    std::string text;
+    if (rulesChanged()) {
+        // 2.111: the record stops counting because the rules of the simulation changed (not the level).
+        text = "Les nouvelles règles de la simulation rendent incomparable votre record de " + LevelTimer::format(old->bestTime);
+        if (old->bestMedal != Medal::None) text += std::string(" (médaille ") + medalLabel(old->bestMedal) + ")";
+        text += " : il ne compte plus. À vous d'en établir un nouveau !";
+    } else {
+        text = "Une nouvelle version du niveau change le parcours : votre record de " + LevelTimer::format(old->bestTime);
+        if (old->bestMedal != Medal::None) text += std::string(" (médaille ") + medalLabel(old->bestMedal) + ")";
+        text += " ne compte plus. À vous d'en établir un nouveau !";
+    }
     add({"record:" + levelId + ":" + tag, "record", "Record perdu : " + levelName, text, "", levelId});
 }
 

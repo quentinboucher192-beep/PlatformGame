@@ -2055,7 +2055,7 @@
  },
  "metadata": {
   "generator": "tools/levelgen/confins.py",
-  "revision": 8,
+  "revision": 9,
   "rooms": [
    {
     "type": "boss",

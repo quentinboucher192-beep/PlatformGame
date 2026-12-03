@@ -101,7 +101,7 @@ constexpr int kSimulationVersion = 22;  // 6: energy 150, time slow, magnet, air
                                        //    there is room (kPowerStandUpSimulation): she no longer
                                        //    runs through a low block. Replays of before: their rules.
                                        // 22: (2.111) a level plays the same however soon or late its
-                                       //    parts are reached (kZoneClockSimulation, docs/DETERMINISM.md):
+                                       //    parts are reached (kZoneClockSimulation, docs/online/REPLAY_FORMAT.md):
                                        //    every random choice from the stream of what makes it (an
                                        //    enemy's own, seeded from its identity), and each zone (between
                                        //    two checkpoints) waits as placed until a player comes near it,

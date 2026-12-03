@@ -1,6 +1,6 @@
 #pragma once
 
-// 2.111 (simulation 22, kZoneClockSimulation): the zones of a level and their clocks (docs/DETERMINISM.md).
+// 2.111 (simulation 22, kZoneClockSimulation): the zones of a level and their clocks (docs/online/REPLAY_FORMAT.md).
 //
 // A zone is the part of a level between two consecutive checkpoints along its route: zone 0 from the start
 // to the first checkpoint, the last one from the last checkpoint to the exit. What runs on its own time

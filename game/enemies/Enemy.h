@@ -272,7 +272,7 @@ public:
     // ------------------------------- 2.111 (simulation 22): its own random stream, its zone
     /// Its random choices (attacks, aims, spreads, teleports, the drops it leaves...) come from its own
     /// stream: what it draws depends only on its own life, never on when the player reached it nor on what
-    /// the other enemies drew (docs/DETERMINISM.md). With the rules of 21 and before (a replay of before), every
+    /// the other enemies drew (docs/online/REPLAY_FORMAT.md). With the rules of 21 and before (a replay of before), every
     /// choice of the level came from one stream shared in the order of the steps: GameWorld::gameplayStream.
     Random& rng(GameWorld& w);
     /// Its identity as a stream key (GameWorld::spawnEnemy: a level object's id and its incarnation, its
