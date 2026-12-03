@@ -28,6 +28,7 @@
 #include "tools/tas/Director.h"
 #include "tools/tas/Trajectory.h"
 #include "tools/tas/Portfolio.h"
+#include "tools/tas/Transposition.h"
 
 namespace cosmic::tas {
 
@@ -216,6 +217,20 @@ struct Shared {
     /// section's end before the best run's split are dropped from the beam.
     Pruner pruner;
     std::atomic<int64_t> pruned{0};
+    /// 2.111: by rule (the split, the finish), the duplicates the transposition table dropped, its lookups.
+    std::atomic<int64_t> prunedSplit{0}, prunedFinish{0}, duplicates{0}, lookups{0};
+    /// 2.111: the finish an arrival's exit state gives (its nearest state of the best run, that run's rest
+    /// from there); none without a best run. Ranks the arrivals a section keeps (Worker::section).
+    std::function<float(const Progress&)> exitEstimate;
+    void prunedBy(Pruner::Why why) {
+        pruned.fetch_add(1, std::memory_order_relaxed);
+        (why == Pruner::kFinish ? prunedFinish : prunedSplit).fetch_add(1, std::memory_order_relaxed);
+        if (opt.prunedTotal) opt.prunedTotal->fetch_add(1, std::memory_order_relaxed);
+    }
+    void duplicate() {
+        duplicates.fetch_add(1, std::memory_order_relaxed);
+        if (opt.duplicatesTotal) opt.duplicatesTotal->fetch_add(1, std::memory_order_relaxed);
+    }
     std::mutex logMutex;
     /// The search ends as soon as it can: asked from outside (SearchOptions::stopRequested), or by itself.
     bool stopped() const { return stop.load() || (opt.stopRequested && opt.stopRequested->load()) || (opt.roundEnd && opt.roundEnd->load()); }
@@ -511,6 +526,20 @@ private:
     Nova baseNova_, startNova_;
     std::vector<std::unique_ptr<ArenaWorld::State>> pool_;
     std::unique_ptr<Planner> planner_;
+    TranspositionTable table_;  // 2.111: the states of the section searched now (cleared at each section and restart)
+
+public:
+    /// 2.111: the best run played from the load, its route's arenas noted section by section (FinishBound).
+    void noteRoute(const Guide& g, FinishBound& fb) {
+        world_.restore(origin_);
+        size_t s = 0;
+        for (size_t i = 0; i < g.exitAt && i < g.frames.size(); ++i) {
+            world_.step(g.frames[i]);
+            while (s < g.ends.size() && i + 1 > g.ends[s]) ++s;
+            fb.noteRoute(world_.world(), std::min(s, g.ends.empty() ? size_t(0) : g.ends.size() - 1));
+        }
+        world_.restore(origin_);
+    }
 };
 
 bool Worker::reachedTarget(int target) {
@@ -648,6 +677,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
     const int baseDeaths = baseProgress_.deaths;
     int restarts = 0;
     std::vector<Node> beam;
+    table_.clear();
     auto makeRoot = [&] {
         Node root;
         root.snap = takeSnap();
@@ -739,6 +769,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
         dropPlans();
         startGuides();
         addPlans(nullptr);
+        table_.clear();  // (a wider beam may go again where the last one went)
         ++restarts;
         tune.beam = std::min(base.beam * 4, std::max(tune.beam, base.beam) * 3 / 2);
         tune.moves = std::min(32, tune.moves + 4);
@@ -803,11 +834,22 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
                     continue;
                 }
                 if (c.p.waypoint > target) c.arrived = true;
-                if (!c.arrived && sh_.pruner.active() && sh_.pruner.prune(world_.world(), sectionIdx, target, c.p.clock, baseProgress_.clock)) {
-                    ++prunedNow;
-                    sh_.pruned.fetch_add(1, std::memory_order_relaxed);
-                    if (noting) notes.push_back(stoppedAt(c.p, false));
-                    continue;
+                if (!c.arrived && sh_.pruner.active()) {
+                    if (const Pruner::Why why = sh_.pruner.why(world_.world(), sectionIdx, target, c.p.clock, baseProgress_.clock); why != Pruner::kKept) {
+                        ++prunedNow;
+                        sh_.prunedBy(why);
+                        if (noting) notes.push_back(stoppedAt(c.p, false));
+                        continue;
+                    }
+                }
+                // 2.111: a state reached again (the same digest, at this frame or earlier): dropped.
+                if (!c.arrived && sh_.opt.transpositions) {
+                    sh_.lookups.fetch_add(1, std::memory_order_relaxed);
+                    if (table_.seen(searchStateDigest(world_.world(), c.pad.held) ^ (static_cast<uint64_t>(c.pad.cinematic) * 0x9E3779B97F4A7C15ull), world_.steps())) {
+                        sh_.duplicate();
+                        if (noting) notes.push_back(stoppedAt(c.p, false));
+                        continue;
+                    }
                 }
                 if (noting) {
                     if (c.p.finished) {
@@ -1019,10 +1061,22 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
     for (Node& n : beam) giveSnap(std::move(n.snap));
     for (GuideRun& G : gr) giveSnap(std::move(G.snap));
     std::stable_sort(arrivals.begin(), arrivals.end(), [](const Arrival& a, const Arrival& b) { return a.cost < b.cost; });
-    // The six earliest, and the guides' arrivals whatever their rank (the best run's own way).
+    // The six earliest, and the guides' arrivals whatever their rank (the best run's own way); 2.111: and the
+    // two whose exit state gives the best finish (a later arrival further along the best run's way, faster).
+    std::vector<uint8_t> take(arrivals.size(), 0);
+    for (size_t i = 0; i < arrivals.size(); ++i) take[i] = i < 6 || arrivals[i].guide >= 0;
+    if (sh_.exitEstimate && arrivals.size() > 6) {
+        std::vector<std::pair<float, size_t>> est;
+        for (size_t i = 6; i < arrivals.size(); ++i) est.push_back({sh_.exitEstimate(arrivals[i].p) + (arrivals[i].cost - static_cast<float>(arrivals[i].frames.size())) / 120.0f, i});
+        std::stable_sort(est.begin(), est.end());
+        float worstKept = -1.0e9f;
+        for (size_t i = 0; i < 6; ++i) worstKept = std::max(worstKept, sh_.exitEstimate(arrivals[i].p) + (arrivals[i].cost - static_cast<float>(arrivals[i].frames.size())) / 120.0f);
+        for (size_t k = 0; k < est.size() && k < 2; ++k)
+            if (est[k].first + 1.0e-4f < worstKept) take[est[k].second] = 1;
+    }
     std::vector<Arrival> out;
     for (size_t i = 0; i < arrivals.size(); ++i)
-        if (i < 6 || arrivals[i].guide >= 0) out.push_back(std::move(arrivals[i]));
+        if (take[i]) out.push_back(std::move(arrivals[i]));
     return out;
 }
 
@@ -1240,6 +1294,13 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
     Course course(level, content, opt.category);
     course.setTargets(opt.targets);  // 2.106: an advice's priorities in an arena (none: every enemy alike)
     Shared sh{content, level, course, opt};
+    // 2.111: what branch-and-bound and the transposition table did, in the outcome (before each return).
+    auto stamp = [&] {
+        out.prunedSplit = sh.prunedSplit.load();
+        out.prunedFinish = sh.prunedFinish.load();
+        out.duplicates = sh.duplicates.load();
+        out.lookups = sh.lookups.load();
+    };
     auto log = [&](const std::string& s) { sh.log(s); };
     {
         char line[200];
@@ -1525,6 +1586,9 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
             // margin: an arrival that cannot re-join is a guess. Without a best run: by cost.
             const float hurt = (x.a.cost - static_cast<float>(x.a.frames.size())) / 120.0f;
             x.j.finish = canJoin ? x.a.p.clock + rest + hurt + 0.25f : 1.0e6f + x.a.cost;
+            // 2.111: by its exit state when the best run is known (its nearest state, that run's rest from there):
+            // an arrival later at the checkpoint but further along the best run's way is not ranked behind.
+            if (canJoin && sh.exitEstimate) x.j.finish = sh.exitEstimate(x.a.p) + hurt + 0.25f;
         }
         // The early arrivals that did not re-join (out of phase for the best run's next sections):
         // kept for the phase realignment, the earliest two per section (docs/TAS.md).
@@ -1595,10 +1659,11 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
         return r;
     };
     auto sectionLine = [&](size_t s, const Arrival& w, const Ranked* how) {
-        char line[260];
-        std::snprintf(line, sizeof line, "Section %zu/%zu : %.3f s au chrono (%zu pas), santé %d, fin %s %.3f s, %lld essais", s + 1, sections,
-                      static_cast<double>(w.p.clock), run.size(), w.p.health, how && how->j.measured ? "mesurée" : "estimée",
-                      static_cast<double>(how ? how->finish() : 0.0f), static_cast<long long>(sh.explored.load()));
+        char line[360];
+        std::snprintf(line, sizeof line, "Section %zu/%zu : %.3f s au chrono (%zu pas), santé %d, fin %s %.3f s, %lld essais (abandonnés : %lld au point de passage, %lld à la fin ; doublons %lld)",
+                      s + 1, sections, static_cast<double>(w.p.clock), run.size(), w.p.health, how && how->j.measured ? "mesurée" : "estimée",
+                      static_cast<double>(how ? how->finish() : 0.0f), static_cast<long long>(sh.explored.load()), static_cast<long long>(sh.prunedSplit.load()),
+                      static_cast<long long>(sh.prunedFinish.load()), static_cast<long long>(sh.duplicates.load()));
         log(line);
     };
 
@@ -1667,6 +1732,7 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
             adopt(top.a);
             if (!sameWorlds()) {
                 out.why = "les mondes des fils de la recherche divergent (non-déterminisme)";
+                stamp();
                 return out;
             }
             if (src != 0) ++out.splicedSections;
@@ -1696,20 +1762,47 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
     // Branch-and-bound (tools/tas/Bound.h): with a portfolio and a best run, the beam drops the
     // states that cannot reach their section's end before the best run's split (the best run the
     // round builds on: after the splice, when it made a faster one).
-    std::unique_ptr<TimeBound> timeBound;
-    if (opt.portfolio && opt.portfolio->branchAndBound && guide.finishes()) {
-        timeBound = std::make_unique<TimeBound>(course, workers[0]->world().world());
+    // 2.111 (docs/TAS.md « Le temps théorique »): the bound to the FINISH (Bound.h FinishBound) — the time
+    // bound to the section's end, the theoretical time of each section after it — and the rule: the finish,
+    // the split only where it stays safe (Pruner::Rule; the portfolio's boundRule, --split-bound: before).
+    std::unique_ptr<FinishBound> finishBound;
+    const int boundRule = opt.boundRule >= 0 ? std::clamp(opt.boundRule, 0, 2) : opt.portfolio ? std::clamp(opt.portfolio->boundRule, 0, 2) : -1;
+    if (guide.finishes() && ((opt.portfolio && opt.portfolio->branchAndBound) || opt.boundRule >= 0)) {
+        workers[0]->world().restore(workers[0]->origin());
+        finishBound = std::make_unique<FinishBound>(course, workers[0]->world().world(), &content);
         float vx = 0.0f, v = 0.0f;
         for (const Vec2& u : guide.vel) vx = std::max(vx, std::abs(u.x)), v = std::max(v, u.length());
-        timeBound->observe(vx, v);
-        timeBound->extra = opt.portfolio->lowerBound;
-        sh.pruner.bound = timeBound.get();
-        sh.pruner.slack = opt.portfolio->boundSlack;
+        finishBound->observe(vx, v);
+        if (opt.portfolio) finishBound->near().extra = opt.portfolio->lowerBound;
+        workers[0]->noteRoute(guide, *finishBound);
+        sh.pruner.bound = &finishBound->near();
+        sh.pruner.finish = finishBound.get();
+        sh.pruner.rule = static_cast<Pruner::Rule>(boundRule);
+        sh.pruner.bestFinish = guide.clock;
+        sh.pruner.slack = opt.portfolio ? opt.portfolio->boundSlack : 0.0f;
         for (size_t s = 0; s < guide.ends.size(); ++s) {
             sh.pruner.split.push_back(guide.clockAt[std::min(guide.ends[s], guide.clockAt.size() - 1)]);
             sh.pruner.startSplit.push_back(guide.clockAt[std::min(guide.sectionStart(s), guide.clockAt.size() - 1)]);
         }
+        for (size_t s = 0; s < finishBound->sections(); ++s) out.theoretical.push_back(finishBound->section(s));
+        char line[240];
+        std::snprintf(line, sizeof line, "Borne de la fin : temps théorique %.3f s (la meilleure course %.3f s), règle %s", static_cast<double>(finishBound->total()),
+                      static_cast<double>(guide.clock), sh.pruner.rule == Pruner::Rule::Split ? "point de passage" : sh.pruner.rule == Pruner::Rule::Finish ? "fin" : "fin et point de passage");
+        log(line);
     }
+    // 2.111: an arrival's exit state, the finish it gives: the best run's rest from its state nearest to it
+    // (place and speed, within 2 s of its own arrival there), a second per 200 px still between them.
+    if (guide.finishes() && boundRule > 0)
+        sh.exitEstimate = [&guide](const Progress& p) {
+            const float hurt = 0.0f;
+            const auto it = std::upper_bound(guide.clockAt.begin(), guide.clockAt.end(), p.clock);
+            const size_t center = it == guide.clockAt.begin() ? 0 : static_cast<size_t>(it - guide.clockAt.begin()) - 1;
+            const std::vector<size_t> js = guide.nearest(p.feet, p.vel, std::min(center, guide.exitAt), 240, 1);
+            if (js.empty()) return p.clock + 1.0e3f;
+            const size_t j = js.front();
+            const float off = (guide.feet[j] - p.feet).length() + 0.02f * (guide.vel[j] - p.vel).length();
+            return p.clock + (guide.clock - guide.clockAt[j]) + off / 200.0f + hurt;
+        };
 
     const Effort normal{opt.beam, 10, 16, 4};
     const bool windowed = opt.windowFirst > 0 && guide.finishes() && sections > 0 && guide.ends.size() >= sections;
@@ -1853,6 +1946,7 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
             adopt(winner);
             if (!sameWorlds()) {
                 out.why = "les mondes des fils de la recherche divergent (non-déterminisme)";
+                stamp();
                 return out;
             }
             Ranked shown;
@@ -1964,6 +2058,7 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
                 adopt(chosen.a);
                 if (!sameWorlds()) {
                     out.why = "les mondes des fils de la recherche divergent (non-déterminisme)";
+                    stamp();
                     return out;
                 }
                 sectionLine(s, chosen.a, &chosen);
@@ -1985,6 +2080,7 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
     if (bestClock < 0.0f) {
         if (out.why.empty()) out.why = "la course trouvée ne termine pas la catégorie";
         out.explored = sh.explored.load();
+        stamp();
         return out;
     }
     out.why.clear();
@@ -2212,6 +2308,7 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
     out.inputs = std::move(current);
     out.clock = currentClock;
     out.explored = sh.explored.load();
+    stamp();
     return out;
 }
 

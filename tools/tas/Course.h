@@ -63,6 +63,8 @@ struct Progress {
     int enemiesLeft = 0;      // the enemies still to beat in the arenas being fought
     float clock = 0.0f;       // the level's clock (s)
     Vec2 feet;                // where Nova is (the log)
+    Vec2 vel;                 // 2.111: her velocity, her energy (the exit state of an arrival: Search.cpp rank)
+    float energy = 0.0f;
     int state = 0;            // PlayerState (the log)
     float score = 0.0f;
     uint64_t cell = 0;        // where it is, for the diversity of the beam

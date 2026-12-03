@@ -106,6 +106,9 @@ public:
     /// Branch-and-bound (Bound.h) in the beam and the exploration, and its slack (s).
     bool branchAndBound = true;
     float boundSlack = 0.0f;
+    /// 2.111 (Bound.h Pruner::Rule): 0 the split alone (before 2.111, --split-bound), 1 the finish alone,
+    /// 2 the finish and the split where it stays safe (the default).
+    int boundRule = 2;
     /// A tighter admissible lower bound from elsewhere (the planner): seconds from the world to a waypoint.
     std::function<float(const GameWorld&, int wp)> lowerBound;
 

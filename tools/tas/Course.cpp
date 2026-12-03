@@ -193,6 +193,8 @@ Progress Course::measure(GameWorld& w, const Bound& b, int fromWaypoint) const {
     p.finished = w.state() == WorldState::Outro || w.state() == WorldState::Completed;
     p.clock = w.timer().elapsed();
     p.feet = feet;
+    p.vel = player.vel;
+    p.energy = player.energy;
     p.state = static_cast<int>(player.state());
     p.deaths = s.deaths;
     p.damage = s.damageTaken;
