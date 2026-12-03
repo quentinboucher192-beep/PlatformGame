@@ -34,6 +34,7 @@
 
 namespace cosmic {
 class ContentDatabase;
+class GameWorld;
 struct LevelData;
 }  // namespace cosmic
 
@@ -101,6 +102,9 @@ public:
     /// The pool's runs played now (the new ones), without assembling: its stats are then up to date.
     void refresh(const AssemblyOptions& o, const std::function<bool()>& stop = {});
     AssemblyStats stats() const;
+    /// The key of `w` at the end of section `boundary` (0-based, not the last): its frontier digest, the zones before the
+    /// one its checkpoint opens being behind (LevelZones: the zone of the checkpoint's place, a tie going to the zone it opens).
+    uint64_t boundaryKey(const GameWorld& w, uint32_t held, size_t boundary) const;
 
     struct Entry;
 
@@ -115,6 +119,7 @@ private:
     RunCategory category_;
     std::unique_ptr<Course> course_;
     int sections_ = 0;
+    std::vector<int> zoneFrom_;                   // per boundary: the zone its checkpoint opens (-1: no zone)
     mutable std::mutex m_;                       // entries_, stats_
     std::vector<std::shared_ptr<Entry>> entries_;
     std::unordered_set<uint64_t> known_;          // the inputs' hashes ever added (a run pruned is not added again)

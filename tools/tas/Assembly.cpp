@@ -9,6 +9,7 @@
 
 #include "game/content/ContentDatabase.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/LevelZones.h"
 #include "game/levels/LevelData.h"
 #include "game/player/Player.h"
 #include "tools/tas/Course.h"
@@ -123,6 +124,21 @@ Assembly::Assembly(const ContentDatabase& content, const LevelData& level, RunCa
     : content_(content), level_(level), category_(category), course_(std::make_unique<Course>(level, content, category)) {
     sections_ = static_cast<int>(course_->sectionEnds().size());
     stats_.sections = sections_;
+    // The zone each boundary's checkpoint opens: the zones before it are behind (never Nova's place, which may still be
+    // a few pixels on the leg before when the checkpoint counts as passed).
+    LevelZones zones;
+    zones.build(level);
+    for (size_t s = 0; s + 1 < course_->sectionEnds().size(); ++s) {
+        const Waypoint& wp = course_->waypoints()[static_cast<size_t>(course_->sectionEnds()[s])];
+        int z = -1;
+        for (const LevelObject& o : level.objects)
+            if (o.id == wp.objectId) z = zones.count() > 0 ? zones.zoneOf(o.rect.bottomCenter()) : -1;
+        zoneFrom_.push_back(z);
+    }
+}
+
+uint64_t Assembly::boundaryKey(const GameWorld& w, uint32_t held, size_t boundary) const {
+    return frontierStateDigest(w, held, boundary < zoneFrom_.size() ? zoneFrom_[boundary] : -1);
 }
 
 Assembly::~Assembly() = default;
@@ -175,7 +191,7 @@ AssemblyStats Assembly::stats() const {
 namespace {
 
 /// `e` played from the load in `sim`: where it ends each section, the clock and its frontier digest there.
-void playEntry(Sim& sim, const Course& course, Entry& e) {
+void playEntry(Sim& sim, const Course& course, const std::vector<int>& zoneFrom, Entry& e) {
     sim.arena().restore(sim.origin());
     const std::vector<int>& ends = course.sectionEnds();
     int wp = 0;
@@ -190,7 +206,7 @@ void playEntry(Sim& sim, const Course& course, Entry& e) {
             e.at.push_back(sim.world().timer().elapsed());
             if (s + 1 < ends.size()) {
                 const GameWorld& w = sim.world();
-                e.keys.push_back(frontierStateDigest(w, e.frames[i].held, w.zones().zoneOf(w.player().feet())));
+                e.keys.push_back(frontierStateDigest(w, e.frames[i].held, s < zoneFrom.size() ? zoneFrom[s] : -1));
             }
         }
         bool refused = false;
@@ -227,7 +243,7 @@ void Assembly::study(const AssemblyOptions& o, const std::function<bool()>& stop
         Sim& sim = *sims_[t];
         for (size_t k = next++; k < todo.size(); k = next++) {
             if ((stop && stop()) || Clock::now() >= until) return;
-            playEntry(sim, *course_, *todo[k]);
+            playEntry(sim, *course_, zoneFrom_, *todo[k]);
             std::lock_guard<std::mutex> l(m_);
             todo[k]->studied = true;
         }
