@@ -18,6 +18,9 @@ target_sources(cosmic_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/tas/Sim.cpp ${CMAK
 # 2.111 (test_tas_rendezvous.cpp: the transposition table, the rendez-vous, the essayeurs' allocation).
 target_sources(cosmic_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/tas/Transposition.cpp ${CMAKE_SOURCE_DIR}/tools/tas/Rendezvous.cpp
                                     ${CMAKE_SOURCE_DIR}/tools/tas/Allocation.cpp)
+# The TAS's network (test_tas_value*.cpp: the perceptron, the features, the data, the training, the guide of the search).
+target_sources(cosmic_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/tas/Value.cpp ${CMAKE_SOURCE_DIR}/tools/tas/Features.cpp ${CMAKE_SOURCE_DIR}/tools/tas/ValueData.cpp
+                                    ${CMAKE_SOURCE_DIR}/tools/tas/ValueGuide.cpp ${CMAKE_SOURCE_DIR}/tools/tas/ValueTrain.cpp)
 # Arena heaps (savestates of the machine's search, docs/TAS.md): the tests redirect operator new too.
 target_link_libraries(cosmic_tests PRIVATE cosmic_game cosmic_heap_hooks)
 if(WIN32)

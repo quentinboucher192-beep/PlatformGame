@@ -354,6 +354,14 @@ struct TasSectionBest {
 };
 /// « X.progress.json » → « X.progress.candidate.cprz ».
 fs::path tasCandidateFileFor(const fs::path& progressFile);
+/// The TAS's network for the pair (docs/TAS.md « Le réseau de neurones », cosmic_tas --value / --train-value): the
+/// situations it learns from, its error on the runs held out (ms: the mean, the 90th percentile; 0: not measured yet),
+/// when it was last trained (ISO). Absent: no network for the pair.
+struct TasValue {
+    int64_t samples = 0, maeMs = 0, p90Ms = 0;
+    std::string trainedAt;
+    bool operator==(const TasValue&) const = default;
+};
 
 // ------------------------------------------------------------------------------------------------
 // 2.111 (docs/TAS.md « Le temps théorique », « Pourquoi une section est bloquée »): the theoretical time
@@ -466,6 +474,7 @@ struct TasProgress {
     /// 2.109: the leading candidate, the best time of each section (the theoretical potential).
     TasCandidate candidate;
     std::vector<TasSectionBest> sectionBests;
+    std::optional<TasValue> value;  // the TAS's network (absent: none)
 
     // 2.111 (a block of its own; all optional): each section's theoretical time and diagnostic, their sum,
     // the search's efficiency, the essayeurs' allocation among the sections.

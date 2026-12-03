@@ -86,6 +86,7 @@
 #include "tools/tas/Sim.h"
 #include "tools/tas/Map.h"
 #include "tools/tas/Trajectory.h"
+#include "tools/tas/ValueTrain.h"
 
 using namespace cosmic;
 
@@ -793,6 +794,12 @@ int main(int argc, char** argv) {
                 std::printf("  x %5.0f : %.0f\n", static_cast<double>(x), static_cast<double>(course.distanceTo(wp, {x, y})));
             return finish(TasPhase::Stopped, "", 0);
         }
+    // The TAS's network (docs/TAS.md « Le réseau de neurones »): its files for the pair (--value-dir: elsewhere);
+    // --train-value / --value-eval: trained or measured offline, then nothing else.
+    const tas::ValueSystem::Setup valueSetup{&content, &*level, category, levelId, fp->hash,
+                                             value("--value-dir", "").empty() ? tas::ValueSystem::dirFor(Paths::userDir()) : Paths::fromUtf8(value("--value-dir", "")),
+                                             baseSeed, say};
+    if (flag("--train-value") || !value("--value-eval", "").empty()) return finish(TasPhase::Stopped, "", tas::valueCommand(args, valueSetup));
 
     // The level's sections (the windows of a training's rounds) and checkpoints (the attempts that
     // reach each one: the clouds of the training curve), CP1 first, named as the level names them.
@@ -995,6 +1002,18 @@ int main(int argc, char** argv) {
             if (b > 0) offerCandidate(prefix, through, 0.0f, static_cast<float>(b) / 1000.0f - ahead, false, how.rfind("conseil", 0) == 0 ? "advice" : "trajectory");
         };
     }
+    // The TAS's network (docs/TAS.md « Le réseau de neurones »): --value guides the beam with it (order, moves; never a
+    // pruning) and learns online, --value-learn only learns, --no-value-learn keeps it as it is; its line in the
+    // progress file whenever the pair has one.
+    const std::unique_ptr<tas::ValueSystem> valueSys =
+        tas::attachValue(opt, valueSetup, flag("--value"), (flag("--value") || flag("--value-learn")) && !flag("--no-value-learn"));
+    if (valueSys) {
+        std::lock_guard<std::mutex> l(training.m);
+        training.refresh = [prev = training.refresh, vs = valueSys.get()](TasProgress& p) {
+            if (prev) prev(p);
+            p.value = tas::valueStatusOf(*vs);
+        };
+    }
     // A run verified (by the normal replay playback) and, when faster than the best, written —
     // never before its verification. On the verifier's thread (or after it has drained).
     auto keep = [&](const Verifier::Job& job) {
@@ -1051,6 +1070,7 @@ int main(int argc, char** argv) {
         best = job.run;
         bestMs = v.record.timeMs;
         bestAtomic = bestMs;
+        if (valueSys) valueSys->setBest(best), valueSys->offerWhole(best);  // (a verified run: the network learns its every state)
         if (seedMs > 0) ++improvements;  // faster than the run it started from
         // A faster run of the same level and simulation already in the file is kept.
         if (auto old = readTasFile(file); old && old->levelHash == fp->hash && old->simVersion == kSimulationVersion && old->timeMs <= v.record.timeMs) {
@@ -1748,6 +1768,7 @@ int main(int argc, char** argv) {
             if (!branch.offer(job.run, v.record.timeMs)) return;
             branchAtomic = branch.bestMs();
         }
+        if (valueSys) valueSys->offerWhole(job.run);  // (a branch that reaches the finish, verified)
         TasRecord r = v.record;
         r.guidedBy = guidedBy;
         if (!FileUtil::writeBinary(tasReplayPath(r, branchRoot), v.bytes) || !writeTasFile(branchFile, r)) say("Branche : écriture impossible dans " + Paths::toUtf8(branchRoot));
@@ -2347,6 +2368,11 @@ int main(int argc, char** argv) {
     }
     if (branching) branchVerifier.stop();
     verifier.stop();
+    if (valueSys) {
+        valueSys->stop();  // (the learner stopped, its files saved)
+        training.edit([&](TasProgress& p) { p.value = tas::valueStatusOf(*valueSys); });
+        say(valueSys->summary());
+    }
     if (writeFailed) return finish(TasPhase::Failed, "Écriture impossible dans " + Paths::toUtf8(file.parent_path()), 1);
 
     if (bestMs == 0)

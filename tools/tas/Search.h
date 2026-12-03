@@ -57,6 +57,7 @@ namespace cosmic::tas {
 
 class Portfolio;
 class Director;
+class ValueGuide;
 
 /// One attempt of the search, for the counts of a training (game/tas/TasProgress.h windows).
 struct AttemptNote {
@@ -173,6 +174,9 @@ struct SearchOptions {
     /// 2.111: the search's counts as they go (pruned by each rule, duplicates dropped), for the progress file.
     std::atomic<int64_t>* prunedTotal = nullptr;
     std::atomic<int64_t>* duplicatesTotal = nullptr;
+    /// The TAS's network (tools/tas/ValueGuide.h, --value): it orders the beam's candidates and gives more moves to
+    /// the states it expects to finish earliest — never prunes. None: the search as before.
+    const ValueGuide* value = nullptr;
 };
 
 struct SearchOutcome {

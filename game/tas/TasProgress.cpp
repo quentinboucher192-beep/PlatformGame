@@ -588,6 +588,7 @@ Json TasProgress::toJson() const {
         for (const TasAllocation& x : allocation) a.push_back({{"section", x.section}, {"trainers", x.trainers}, {"share", x.share}});
         out["allocation"] = std::move(a);
     }
+    if (value) out["value"] = {{"samples", value->samples}, {"maeMs", value->maeMs}, {"p90Ms", value->p90Ms}, {"trainedAt", value->trainedAt}};
     return out;
 }
 
@@ -830,6 +831,14 @@ std::optional<TasProgress> TasProgress::fromJson(const Json& j, std::string* err
             a.share = std::clamp(jget<double>(x, "share", 0.0), 0.0, 1.0);
             p.allocation.push_back(a);
         }
+    if (const Json v = jfield(j, "value", Json()); v.is_object()) {
+        TasValue x;
+        x.samples = std::clamp<int64_t>(jget<int64_t>(v, "samples", 0), 0, 1000000000);
+        x.maeMs = std::clamp<int64_t>(jget<int64_t>(v, "maeMs", 0), 0, 3600000);
+        x.p90Ms = std::clamp<int64_t>(jget<int64_t>(v, "p90Ms", 0), 0, 3600000);
+        x.trainedAt = shortText(jstr(v, "trainedAt"), 32);
+        p.value = x;
+    }
     p.message = jstr(j, "message");
     if (p.message.size() > 400) {
         size_t n = 400;  // never in the middle of a UTF-8 character
