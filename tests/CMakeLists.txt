@@ -15,6 +15,8 @@ target_sources(cosmic_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/tas/Sim.cpp ${CMAK
                                     ${CMAKE_SOURCE_DIR}/tools/tas/Trajectory.cpp ${CMAKE_SOURCE_DIR}/tools/tas/Memory.cpp
                                     ${CMAKE_SOURCE_DIR}/tools/tas/Director.cpp ${CMAKE_SOURCE_DIR}/tools/tas/Advice.cpp ${CMAKE_SOURCE_DIR}/tools/tas/Map.cpp
                                     ${CMAKE_SOURCE_DIR}/tools/tas/Target.cpp)
+# The TAS's network (test_tas_value*.cpp: the perceptron, the features, the data, the training, the guide of the search).
+target_sources(cosmic_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/tas/Value.cpp)
 # Arena heaps (savestates of the machine's search, docs/TAS.md): the tests redirect operator new too.
 target_link_libraries(cosmic_tests PRIVATE cosmic_game cosmic_heap_hooks)
 if(WIN32)
