@@ -729,6 +729,13 @@ void AdminTas::draw(const Rect& in) {
     UIContext& ui = g_.ui;
     layout_ = AdminTasLayout{};
     layout_.inner = in;
+    // « À propos » open: what is under it does not react (restored when this frame is drawn).
+    struct InputGuard {
+        UIContext& ui;
+        bool was;
+        ~InputGuard() { ui.inputEnabled = was; }
+    } guard{ui, ui.inputEnabled};
+    if (aboutOpen_) ui.inputEnabled = false;
     if (scan_.valid() && scan_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) setLocal(scan_.get());
     // A training that verified (and wrote) a faster run: this computer's runs read again, so that
     // « Publier » is there within seconds while the training goes on.
@@ -759,6 +766,7 @@ void AdminTas::draw(const Rect& in) {
     // 2.104: the map and the sections take the whole page (the row selected kept at its top).
     const bool full = sel && fullPageTab(*sel);
     layout_.fullPage = full;
+    if (!full) aboutOpen_ = false;
     if (viewLevel_ != selLevel_) {
         viewLevel_ = selLevel_;
         mapView_ = MapView{};
@@ -817,6 +825,10 @@ void AdminTas::draw(const Rect& in) {
         ++layout_.rowsDrawn;
         if (ui.time() - curveT_ > 30.0f) loadCurve();
         drawDetail(*sel, detail);
+        if (aboutOpen_) {
+            ui.inputEnabled = guard.was;
+            drawAbout();
+        }
         ui.popId();
         return;
     }

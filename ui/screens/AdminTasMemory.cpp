@@ -502,9 +502,16 @@ void AdminTas::drawMindTab(const Row& row, const Rect& r, const TasProgress* min
     else std::snprintf(second, sizeof second, "Configurations mémorisées");
     const std::string labels[2] = {"Pensées et essayeurs", second};
     const float h = ui.s(32), gap = ui.s(8), fs = 14.0f;
+    // « À propos » at the right of the sub-tabs (what the AI does, explained: AdminTasAbout.cpp).
+    const std::string aboutLabel = "À propos";
+    const float aboutW = std::min(ui.text().measure(aboutLabel, FontFace::Bold, ui.s(15)).x + ui.s(30), r.w * 0.3f);
+    const Rect aboutR{r.right() - aboutW, r.y, aboutW, h};
+    layout_.aboutButton = aboutR;
+    if (button("about", aboutR, aboutLabel, true)) openAbout(aboutTopic_);
+    const float roomW = std::max(0.0f, r.w - aboutW - gap);
     float want[2], total = gap;
     for (int i = 0; i < 2; ++i) total += want[i] = ui.text().measure(labels[i], FontFace::Bold, ui.s(fs)).x + ui.s(32);
-    const float k = total > r.w ? (r.w - gap) / (total - gap) : 1.0f;
+    const float k = total > roomW ? (roomW - gap) / (total - gap) : 1.0f;
     float x = r.x;
     for (int i = 0; i < 2; ++i) {
         const Rect tr{x, r.y, want[i] * k, h};
