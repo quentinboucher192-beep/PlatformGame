@@ -1,0 +1,68 @@
+#pragma once
+
+// The transposition table of the search (docs/TAS.md « La table de transposition »): a state of the
+// world reached again is not searched again. Keyed on an exact digest of the state — the replays'
+// digest (simulationStateHash: Nova, the enemies, the projectiles, every entity, the gameplay random
+// generator) WITHOUT the clock, plus what that digest leaves out of Nova (her movement's private
+// state: jumps left, coyote time, buffered jump, wall, slide and dash timers, attack cooldown; her
+// energy; each power's cooldown) and the keys held (the next presses depend on them). The same key
+// at the same frame is the same state (a duplicate); at a later frame, it is the same state reached
+// later (dominated: the earlier one can do everything it can, sooner). Either way it is dropped; the
+// earliest arrival is kept.
+//
+// Bounded: entries are grouped in bands of frames, each band an LRU of at most `perBand` keys, and
+// at most `bands` bands (the band furthest from the frames being searched goes first). Counted: the
+// keys looked up, the hits (states dropped), the evictions.
+//
+// What the digest does not see (an enemy's own timers, a projectile's life left) can make two states
+// with the same key differ: such a state is then dropped wrongly. The search never trusts a run for
+// that: every run kept is played again from the load and verified by the normal replay reader.
+
+#include <cstddef>
+#include <cstdint>
+#include <list>
+#include <unordered_map>
+#include <vector>
+
+namespace cosmic {
+class GameWorld;
+}
+
+namespace cosmic::tas {
+
+/// The digest of the state for the table (see above). `held`: the keys held at the last step.
+uint64_t searchStateDigest(const GameWorld& w, uint32_t held);
+
+class TranspositionTable {
+public:
+    explicit TranspositionTable(size_t perBand = 8192, size_t bands = 64, uint32_t bandFrames = 120);
+    /// True when `key` was already reached at `frame` or earlier (the state is to be dropped);
+    /// otherwise it is kept as reached at `frame` (an earlier frame replaces a later one).
+    bool seen(uint64_t key, uint32_t frame);
+    void clear();
+    size_t size() const { return map_.size(); }
+    int64_t lookups() const { return lookups_; }
+    int64_t hits() const { return hits_; }
+    int64_t evictions() const { return evictions_; }
+
+private:
+    struct Entry {
+        uint32_t frame = 0;
+        uint32_t band = 0;
+        std::list<uint64_t>::iterator at;
+    };
+    struct Band {
+        uint32_t id = 0;
+        std::list<uint64_t> lru;  // most recent first
+    };
+    Band& band(uint32_t id);
+    void evict(Band& b);
+    void dropFarthestBand(uint32_t from);
+    size_t perBand_, bands_;
+    uint32_t bandFrames_;
+    std::unordered_map<uint64_t, Entry> map_;
+    std::vector<Band> list_;  // the bands, any order
+    int64_t lookups_ = 0, hits_ = 0, evictions_ = 0;
+};
+
+}  // namespace cosmic::tas
