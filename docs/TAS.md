@@ -105,6 +105,11 @@ cmake --build build --target cosmic_tas
 | `--target <objet>:<but>[,…]` | (2.106) le faisceau sur la section où l'arène de cet ennemi est combattue, l'ennemi pesé comme un conseil le dit (`first`, `faster`, `spare`, `avoid`), `--budget` minutes ; voir [Priorités dans une arène](#priorités-dans-une-arène-2106) |
 | `--target-out <fichier>` | (2.106) avec `--target` : son arrivée en avance qui ne rejoint pas la meilleure course, écrite pour une branche |
 | `--rotate-windows` | (2.106) les fenêtres tournent sur tout le niveau comme avant 2.106, au lieu du front (pour comparer) ; voir [Le front](#le-front-2106) |
+| `--value` | le réseau de neurones guide le faisceau (l'ordre de ses candidats, les coups donnés à chaque état ; jamais un élagage) et apprend pendant la recherche ; voir [Le réseau de neurones](#le-réseau-de-neurones) |
+| `--value-learn`, `--no-value-learn` | le réseau apprend sans guider la recherche ; ou, avec `--value`, il guide tel qu'il est (sans apprendre : la recherche reste déterministe) |
+| `--train-value [--value-run <replay>]… [--value-epochs <n>] [--value-holdout <replay>]… [--value-fresh] [--value-refit] [--value-quantile <q>]` | l'entraînement du réseau hors recherche : les courses données ajoutées à ses situations, `n` passes (30), son erreur sur les courses mises à part et le long de chaque `--value-holdout`, puis rien d'autre ; `--value-fresh` repart de rien, `--value-refit` refait le réseau sur les situations gardées, `q` le quantile visé (0,25) |
+| `--value-eval <replay>` | l'erreur du réseau le long de cette course (jamais apprise), puis rien d'autre |
+| `--value-dir <dossier>` | ailleurs que `<dossier utilisateur>/tas/value/` |
 
 La course trouvée est **vérifiée** avant d'être écrite ; un fichier qui garde une course plus
 rapide (ou égale) du même niveau et de la même simulation n'est pas remplacé. Arrêtée (fichier ou
@@ -834,6 +839,157 @@ le bord ; les trajectoires trouvent un **double saut** (saut aussitôt tenu 13 i
 1,225 s au CP1. La suite ne se rejouant plus, une branche est partie de là et a fini en 1:16.850 ;
 mais cette course contenait le défaut du pouvoir sous un plafond (49,567 à 49,975 s) : refusée, elle
 ne compte pas. L'entraînement reprend en simulation 21, avec le refus de toute traversée.
+
+## Le réseau de neurones
+
+Un petit réseau de neurones, écrit dans `cosmic_tas` (aucune bibliothèque, aucun service, rien
+d'envoyé), qui **estime le temps qui reste jusqu'à l'arrivée** depuis un état du jeu. Il ne fait
+que **guider** la recherche : l'ordre du faisceau et les essais donnés à chaque état. Chaque course
+gardée ou publiée reste **vérifiée par la lecture normale des replays** : le réseau peut faire
+chercher ailleurs, jamais rendre une course plus rapide qu'elle ne l'est. Rien de la simulation :
+ni `kSimulationVersion`, ni les empreintes. Derrière une option (`--value`), et mesuré (ci-dessous).
+
+**Ce qu'il est** (`tools/tas/Value.h`) : un perceptron de 76 entrées, deux couches cachées de 96
+unités (ReLU), une sortie : 16 801 poids en float32. Ses entrées sont mises à la même échelle (moyenne
+et écart type des situations sur lesquelles il a été fait), sa sortie en secondes ; il est **refait**
+(échelles reprises, 20 passes au moins) quand ses situations ont quadruplé depuis. Ses premiers poids
+viennent d'une graine (splitmix64) : la même graine, les mêmes données et les mêmes lots donnent le
+même réseau, bit pour bit (les mêmes additions dans le même ordre à l'entraînement et à l'estimation,
+sans contraction en FMA). Adam par lots de 128, une perte de Huber (une étiquette fausse — une fin
+seulement estimée — pèse moins qu'au carré) **asymétrique** : une estimation trop haute coûte trois fois
+plus qu'une trop basse, le réseau vise le **quartile bas** des étiquettes (le temps des bonnes courses
+depuis un état, pas la moyenne de toutes celles qui y sont passées).
+
+**Ce qu'il voit d'un état** (`tools/tas/Features.h`, 76 nombres, quelques microsecondes, déterministe,
+sans rien écrire dans le monde) :
+
+* où en est Nova : sa progression le long de la route (`Course::measure`), dans sa section, jusqu'au
+  prochain repère et jusqu'à la sortie (en distance du niveau et en décalage), le repère, le chrono ;
+* son corps : sa vitesse, au sol ou contre un mur, le dash, la glissade, l'échelle ou l'eau, les sauts
+  en l'air qui restent, son énergie, sa santé, le sens où elle regarde ;
+* ses pouvoirs : combien, combien de prêts, chacun rangé (par son nom) dans une de 8 cases ;
+* le monde : jalons, boss, ennemis que les arènes demandent encore, arène en combat (portes fermées),
+  pouvoir proposé ;
+* 12 rayons (tous les 30°, 240 px) jusqu'aux solides autour d'elle (les plateformes à sens unique pour
+  les rayons qui descendent) ;
+* les 3 ennemis les plus proches (décalage, santé) et combien sont près ; les 2 plateformes mobiles les
+  plus proches (décalage et vitesse : leur phase vue de Nova).
+
+`kFeatureVersion` change quand cette liste change : un réseau et des données d'une autre version
+sont laissés de côté.
+
+**D'où il apprend** (`tools/tas/ValueData.h`) : des **situations** — les entrées d'un état, et le
+temps que le chrono a encore couru de là jusqu'à l'arrivée sur une course qui y est arrivée :
+
+* chaque course **vérifiée** (la course de départ, chaque course plus rapide écrite, chaque course
+  d'une branche) : tous ses états, toutes les 8 images ;
+* les **arrivées au bout d'une section** (`SearchOptions::onArrival`) et les meilleures manières de
+  passer la dernière section d'une fenêtre (`onWindowEnd`), étiquetées par la fin qu'elles donnent :
+  **mesurée** quand l'arrivée rejoint la meilleure course jusqu'à la sortie (poids 1), **estimée**
+  sinon (poids 0,3) ; leurs états à partir de 0,5 s avant l'endroit où elles quittent la meilleure
+  course (avant, ce sont les siens).
+
+Les situations sont gardées dans un **réservoir** de 65 536 au plus par niveau et par catégorie (une
+nouvelle y entre avec une probabilité qui ne descend jamais sous 20 % : les courses récentes, plus
+rapides, continuent d'entrer). Une course sur huit (par l'empreinte de ses entrées) est **mise à
+part** : jamais apprise, elle mesure l'erreur.
+
+**Ses fichiers** : `<dossier utilisateur>/tas/value/<niveau>.<CATÉGORIE>.cvnet` (le réseau et sa
+dernière erreur, 68 Ko) et `.cvdata` (ses situations, 316 octets chacune : 21 Mo au plus), à côté de la
+mémoire du TAS. Chacun dit l'empreinte du niveau, la simulation et la version des entrées avec
+lesquelles il a été fait : d'une autre version, il est laissé de côté et remplacé.
+
+**Comment il apprend** (`tools/tas/ValueTrain.h`) : avec `--value` ou `--value-learn`, un fil à part,
+à la **priorité la plus basse** (il ne prend que ce que la recherche laisse), rejoue les courses qu'on
+lui donne dans son propre monde, en tire les situations, s'entraîne 3 passes toutes les 2 000
+situations nouvelles (20 quand il est refait ; 45 s au plus), mesure son erreur sur les courses mises à part, publie le
+réseau à la recherche et l'enregistre toutes les 2 minutes et à l'arrêt. Hors recherche :
+`cosmic_tas <niveau> <catégorie> --train-value`. L'erreur (moyenne et 90e centile, en ms) et le
+nombre de situations vont dans le fichier de progression (`value` : `samples`, `maeMs`, `p90Ms`,
+`trainedAt`), et une ligne de l'onglet **IA** les dit (« Réseau : 11 599 situations apprises · erreur
+±0,33 s ») dès que la paire a un réseau.
+
+**Comment la recherche s'en sert** (`tools/tas/ValueGuide.h`, `--value`) :
+
+* chaque état mesuré par la recherche reçoit `Progress::value`, le temps que le réseau attend jusqu'à
+  l'arrivée, **jamais sous la borne admissible** jusqu'à la sortie (`TimeBound`, « Séparation et
+  évaluation ») ;
+* **l'ordre** : les candidats d'une génération, classés par la mesure de la course, sont reclassés :
+  deux places sur trois par la fin attendue (chrono + valeur, la plus tôt d'abord), une sur trois dans
+  l'ordre de la mesure (la part de l'exploration) ; la première reste la meilleure de la mesure. Le
+  faisceau garde autant d'états qu'avant, choisis de la même façon (un par endroit et situation,
+  quelques-uns au hasard) ;
+* **les essais** : chaque état du faisceau garde au moins la moitié de ses coups ; l'autre moitié va,
+  par rang, aux états dont la fin attendue est la plus tôt (le total ne change pas) ;
+* **jamais d'élagage par le réseau** : seules les bornes admissibles élaguent (séparation et
+  évaluation). Avec un réseau qui n'apprend pas (`--no-value-learn`), la recherche reste
+  déterministe pour une graine et un nombre d'essayeurs ; s'il apprend pendant qu'elle cherche, non.
+
+**Ses limites** : il n'apprend que ce que les courses lui montrent, presque toutes proches de la
+meilleure course : loin d'elle (une autre route), il devine. Une étiquette dit le temps qu'**une**
+course a mis depuis là, pas le meilleur temps possible (un état d'une course lente est noté lent).
+Ses entrées ne voient ni les projectiles, ni les portes au-delà de 240 px, ni l'état exact d'une
+plateforme qui s'effondre. Un réseau par niveau et par catégorie : il ne sert pas d'un niveau à
+l'autre. Pas encore de « priors » sur les coups (quel coup essayer d'abord) : seulement la valeur.
+
+### Mesure du réseau (`sylvanox_01` ANY%)
+
+Le 3 décembre 2026, depuis la révision 26 de l'entraînement (1:11.258), sur une machine de 4 cœurs
+qu'un autre entraînement occupait en même temps (charge de 4 à 7).
+
+**Ses situations** : un entraînement de 25 minutes (1 essayeur, `--value-learn` : la recherche n'est
+pas guidée, elle a trouvé 1:11.250 puis 1:11.233 à la section 5) a donné **11 599 situations** de
+108 courses : 3,7 Mo de données, 68 Ko de réseau. Pendant la recherche, l'apprenti s'est entraîné 16
+fois (0,2 à 1 s chaque fois, au fil le plus bas ; c'était avant le quartile bas et le réseau refait) ;
+son erreur sur les courses mises à part :
+
+| situations | 1 644 | 2 403 | 3 678 | 5 259 | 7 828 | 10 009 |
+|---|---|---|---|---|---|---|
+| erreur moyenne (90e centile) | 6,96 s (9,63) | 1,33 s (2,61) | 0,67 s (1,42) | 0,36 s (0,70) | 0,42 s (0,96) | 0,42 s (0,90) |
+
+**Son erreur** (hors recherche, `--train-value --value-refit`, 40 passes en une dizaine de secondes ;
+moyenne / 90e centile, en ms ; trois courses jamais apprises : la course livrée 1:12.908, une branche
+1:12.583 et une course lente 1:23.758) :
+
+| réseau | courses mises à part | livrée 1:12.908 | branche 1:12.583 | lente 1:23.758 |
+|---|---|---|---|---|
+| les 11 599 situations, quantile 0,5 | 354 / 743 | 1 570 / 2 241 | 1 299 / 2 085 | 7 837 / 12 404 |
+| les mêmes, quantile 0,25 (**gardé**) | **333 / 715** | 1 398 / 2 116 | 1 162 / 1 876 | 7 588 / 12 324 |
+| + 41 courses entières plus anciennes, quantile 0,5 | 2 661 / 8 530 | 2 133 / 7 203 | 2 350 / 7 607 | 2 508 / 4 955 |
+| + les mêmes 41 courses, quantile 0,25 | 1 758 / 5 438 | 1 421 / 4 301 | 1 529 / 4 688 | 2 817 / 7 042 |
+
+(Les courses mises à part des deux dernières lignes ne sont pas les mêmes : celles des 41 courses s'y
+ajoutent.) Sur les trois courses jamais apprises, l'erreur est surtout un **biais** : le réseau attend
+moins (−0,6 à −7,6 s) que ces courses, plus lentes que les siennes, n'ont mis — ce qu'il doit faire
+s'il estime le temps des bonnes courses. Ajouter de vieilles courses lentes le rend meilleur sur la
+course lente et pire partout ailleurs : il apprend du temps qu'**une** course a mis, pas du meilleur.
+
+**Contre une simple table** : sur les mêmes 1 480 situations mises à part, une table qui donne, pour
+chacun de 200 morceaux de la route, la fin médiane des situations apprises (moins le chrono) se trompe
+de 257 ms en moyenne (90e centile 1 133 ms) ; le réseau, de 333 ms (715 ms). Une constante : 17,7 s.
+Le réseau ne fait donc **pas mieux qu'une table en moyenne** ; il se trompe moins souvent de beaucoup.
+
+**Son coût** : 6,9 µs par état estimé seul, 14 à 17 µs pendant la recherche sur la machine chargée
+(un pas de simulation : 20 à 30 µs) ; la recherche guidée a simulé 4,6 % d'essais de moins dans le
+même temps (graine 1 ci-dessous).
+
+**A/B** (`--seed-replay` de la révision 26, `--until-stopped --round 3`, 2 essayeurs de chaque côté,
+lancés ensemble, la même graine, le même temps ; A sans réseau, B `--value --no-value-learn` avec le
+réseau gardé ci-dessus, gelé) :
+
+| graine, durée | A (sans) | B (`--value`) |
+|---|---|---|
+| 1, 15 min (sections 1 à 4) | 1:11.250 (1 239 873 essais) | 1:11.250 (1 183 372 essais) |
+| 2, 30 min (toutes les sections) | **1:11.100** | 1:11.200 |
+
+Avec la graine 2, A a gagné 92 ms à la section 6 (une arène) que B n'a pas trouvés, puis chacun a gagné
+à la section 7 (A 34 ms, B 42 ms), en plus des affinages habituels (8 ms chacun). **Aucun gain
+mesuré** : sur deux essais, le réseau n'a rien trouvé de plus, et une fois moins. Deux essais ne
+suffisent pas à dire qu'il nuit (le hasard d'une passe pèse plus), mais rien ne justifie de
+l'activer par défaut : `--value` reste une option. Les pistes pour la suite : lui donner en entrée la
+fin que la meilleure course connue a depuis le même endroit de la route (la table ci-dessus, dont il
+n'apprendrait que l'écart), des situations plus loin de la meilleure course (les branches perdues
+des faisceaux), et des « priors » sur les coups.
 
 ## La carte du TAS (2.104)
 
