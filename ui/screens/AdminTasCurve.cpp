@@ -192,6 +192,26 @@ void AdminTas::drawDetail(const Row& row, const Rect& area) {
                 }
         std::vector<std::pair<std::string, Color>> parts;
         if (bestMs > 0) parts.push_back({formatRunTime(bestMs), Color{255, 207, 90, 255}});
+        // 2.111 (docs/TAS.md « Le temps théorique »): on « Carte » and « IA », the theoretical time (the sum of the
+        // sections' lower bounds) and the search's efficiency (attempts per second, those the bound and the
+        // transposition table dropped), first after the best time (as many parts as fit, from the right).
+        if (lp && (kind == TabKind::Map || kind == TabKind::Mind)) {
+            if (lp->theoreticalTotalMs > 0) {
+                char b[96];
+                std::snprintf(b, sizeof b, "Théorique %s", formatRunTime(lp->theoreticalTotalMs).c_str());
+                parts.push_back({b, Color{180, 140, 255, 255}});
+            }
+            if (lp->search.triesPerSec > 0.0 || lp->search.prunedByBound > 0 || lp->search.duplicates > 0) {
+                const double ex = static_cast<double>(std::max<int64_t>(1, lp->explored));
+                std::string rate = std::to_string(static_cast<long long>(std::llround(lp->search.triesPerSec)));
+                for (int k = static_cast<int>(rate.size()) - 3; k > 0; k -= 3) rate.insert(static_cast<size_t>(k), " ");
+                char b[160];
+                std::snprintf(b, sizeof b, "%s essais/s · %d %% élagués · %d %% doublons", rate.c_str(),
+                              static_cast<int>(std::lround(100.0 * static_cast<double>(lp->search.prunedByBound) / ex)),
+                              static_cast<int>(std::lround(100.0 * static_cast<double>(lp->search.duplicates) / ex)));
+                parts.push_back({b, th.textDim});
+            }
+        }
         if (bestMs > 0 && startMs > bestMs) {
             char b[96];
             std::snprintf(b, sizeof b, "−%.3f s depuis le départ (%s)", static_cast<double>(startMs - bestMs) / 1000.0, formatRunTime(startMs).c_str());

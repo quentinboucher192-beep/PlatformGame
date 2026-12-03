@@ -101,9 +101,10 @@ std::string dayShort(int day) {
 std::string dayLong(int day) {
     int y, m, d;
     civilFromDays(day, y, m, d);
-    return std::to_string(d) + " " + kMonths[std::clamp(m, 1, 12) - 1] + " " + std::to_string(y);
+    // The month in the language in use (« 2 déc. 2026 », "2 Dec. 2026"): a composed text, drawn as it is.
+    return i18n::keep(std::to_string(d) + " " + i18n::tr(kMonths[std::clamp(m, 1, 12) - 1]) + " " + std::to_string(y));
 }
-std::string dayNamed(int day) { return std::string(kWeekdays[((day % 7) + 7) % 7]) + " " + dayShort(day); }
+std::string dayNamed(int day) { return i18n::keep(i18n::tr(kWeekdays[((day % 7) + 7) % 7]) + " " + dayShort(day)); }
 std::string dayAgo(int day, int today) {
     if (day <= 0) return {};
     if (day == today) return "AUJOURD'HUI";

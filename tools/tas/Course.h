@@ -63,9 +63,12 @@ struct Progress {
     int enemiesLeft = 0;      // the enemies still to beat in the arenas being fought
     float clock = 0.0f;       // the level's clock (s)
     Vec2 feet;                // where Nova is (the log)
+    Vec2 vel;                 // 2.111: her velocity, her energy (the exit state of an arrival: Search.cpp rank)
+    float energy = 0.0f;
     int state = 0;            // PlayerState (the log)
     float score = 0.0f;
     uint64_t cell = 0;        // where it is, for the diversity of the beam
+    float value = -1.0f;      // the network's expected seconds to the finish (tools/tas/ValueGuide.h, --value); negative: none
 };
 
 /// 2.106 (docs/TAS.md « Priorités dans une arène »): an enemy given a priority by an advice of the

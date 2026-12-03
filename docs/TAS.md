@@ -105,6 +105,16 @@ cmake --build build --target cosmic_tas
 | `--target <objet>:<but>[,…]` | (2.106) le faisceau sur la section où l'arène de cet ennemi est combattue, l'ennemi pesé comme un conseil le dit (`first`, `faster`, `spare`, `avoid`), `--budget` minutes ; voir [Priorités dans une arène](#priorités-dans-une-arène-2106) |
 | `--target-out <fichier>` | (2.106) avec `--target` : son arrivée en avance qui ne rejoint pas la meilleure course, écrite pour une branche |
 | `--rotate-windows` | (2.106) les fenêtres tournent sur tout le niveau comme avant 2.106, au lieu du front (pour comparer) ; voir [Le front](#le-front-2106) |
+| `--split-bound`, `--finish-bound` | (2.111) la séparation et évaluation d'avant (le temps au point de passage seul), ou la borne de la fin seule ; par défaut, la règle hybride : voir [Le temps théorique](#le-temps-théorique-la-borne-de-la-fin) |
+| `--no-tt`, `--no-share` | (2.111) sans la table de transposition, sans le partage des essayeurs (le front les prend tous) ; avec `--split-bound`, c'est la recherche d'avant 2.111 (pour comparer) |
+| `--rendezvous-early` | (2.111) le rendez-vous des arrivées en avance après chaque tour (éteint par défaut : il n'a rien converti dans la [mesure](#mesure-ab) ; `--no-rendezvous` reste accepté) |
+| `--rendezvous <replay> [--rendezvous-through <n>]` | (2.111) le diagnostic d'une arrivée en avance (ses `n` premières sections) contre la meilleure course — le chrono, l'état de sortie de Nova, le monde, où la suite de la meilleure course la quitte —, puis le rendez-vous sur tous les fils pendant `--budget` ; `--rz-horizon`, `--rz-window`, `--rz-behind` (secondes) |
+| `--continue <replay> [--continue-through <n>]` | (2.111) la recherche de la suite de ce préfixe jusqu'à l'arrivée, la meilleure course pour guide, la séparation et évaluation comme dans un entraînement (mesurer le piège d'un optimum local) |
+| `--value` | le réseau de neurones guide le faisceau (l'ordre de ses candidats, les coups donnés à chaque état ; jamais un élagage) et apprend pendant la recherche ; voir [Le réseau de neurones](#le-réseau-de-neurones) |
+| `--value-learn`, `--no-value-learn` | le réseau apprend sans guider la recherche ; ou, avec `--value`, il guide tel qu'il est (sans apprendre : la recherche reste déterministe) |
+| `--train-value [--value-run <replay>]… [--value-epochs <n>] [--value-holdout <replay>]… [--value-fresh] [--value-refit] [--value-quantile <q>]` | l'entraînement du réseau hors recherche : les courses données ajoutées à ses situations, `n` passes (30), son erreur sur les courses mises à part et le long de chaque `--value-holdout`, puis rien d'autre ; `--value-fresh` repart de rien, `--value-refit` refait le réseau sur les situations gardées, `q` le quantile visé (0,25) |
+| `--value-eval <replay>` | l'erreur du réseau le long de cette course (jamais apprise), puis rien d'autre |
+| `--value-dir <dossier>` | ailleurs que `<dossier utilisateur>/tas/value/` |
 
 La course trouvée est **vérifiée** avant d'être écrite ; un fichier qui garde une course plus
 rapide (ou égale) du même niveau et de la même simulation n'est pas remplacé. Arrêtée (fichier ou
@@ -440,6 +450,14 @@ la borne ne dépasse **jamais** le temps qu'il lui restait vraiment, aucun de se
 et la même course retardée de 2 s l'est avant le premier point de passage. Les états que le
 faisceau proposait lui-même (ses images de la meilleure course) ne sont jamais abandonnés ; une
 génération entièrement abandonnée termine la section au lieu de la recommencer.
+
+**Depuis 2.111, la fin d'abord.** Comparer au temps de la meilleure course **au point de passage**
+condamne un état qui arrive plus tard au point de passage mais finirait plus tôt (une autre sortie de
+section, une avance perdue puis regagnée) : c'est ce qui empêchait l'avance de l'arène de devenir une
+course (voir [Convertir le potentiel](#convertir-le-potentiel-2111)). La règle par défaut est
+**hybride** : la borne de la **fin** (admissible) toujours, le point de passage seulement pour un état
+dont la section a commencé au plus tôt comme celle de la meilleure course — un état qui porte une
+avance n'est jugé que par la fin. `--split-bound` remet la règle d'avant, `--finish-bound` la fin seule.
 
 ### Mesure du portefeuille
 
@@ -835,6 +853,157 @@ le bord ; les trajectoires trouvent un **double saut** (saut aussitôt tenu 13 i
 mais cette course contenait le défaut du pouvoir sous un plafond (49,567 à 49,975 s) : refusée, elle
 ne compte pas. L'entraînement reprend en simulation 21, avec le refus de toute traversée.
 
+## Le réseau de neurones
+
+Un petit réseau de neurones, écrit dans `cosmic_tas` (aucune bibliothèque, aucun service, rien
+d'envoyé), qui **estime le temps qui reste jusqu'à l'arrivée** depuis un état du jeu. Il ne fait
+que **guider** la recherche : l'ordre du faisceau et les essais donnés à chaque état. Chaque course
+gardée ou publiée reste **vérifiée par la lecture normale des replays** : le réseau peut faire
+chercher ailleurs, jamais rendre une course plus rapide qu'elle ne l'est. Rien de la simulation :
+ni `kSimulationVersion`, ni les empreintes. Derrière une option (`--value`), et mesuré (ci-dessous).
+
+**Ce qu'il est** (`tools/tas/Value.h`) : un perceptron de 76 entrées, deux couches cachées de 96
+unités (ReLU), une sortie : 16 801 poids en float32. Ses entrées sont mises à la même échelle (moyenne
+et écart type des situations sur lesquelles il a été fait), sa sortie en secondes ; il est **refait**
+(échelles reprises, 20 passes au moins) quand ses situations ont quadruplé depuis. Ses premiers poids
+viennent d'une graine (splitmix64) : la même graine, les mêmes données et les mêmes lots donnent le
+même réseau, bit pour bit (les mêmes additions dans le même ordre à l'entraînement et à l'estimation,
+sans contraction en FMA). Adam par lots de 128, une perte de Huber (une étiquette fausse — une fin
+seulement estimée — pèse moins qu'au carré) **asymétrique** : une estimation trop haute coûte trois fois
+plus qu'une trop basse, le réseau vise le **quartile bas** des étiquettes (le temps des bonnes courses
+depuis un état, pas la moyenne de toutes celles qui y sont passées).
+
+**Ce qu'il voit d'un état** (`tools/tas/Features.h`, 76 nombres, quelques microsecondes, déterministe,
+sans rien écrire dans le monde) :
+
+* où en est Nova : sa progression le long de la route (`Course::measure`), dans sa section, jusqu'au
+  prochain repère et jusqu'à la sortie (en distance du niveau et en décalage), le repère, le chrono ;
+* son corps : sa vitesse, au sol ou contre un mur, le dash, la glissade, l'échelle ou l'eau, les sauts
+  en l'air qui restent, son énergie, sa santé, le sens où elle regarde ;
+* ses pouvoirs : combien, combien de prêts, chacun rangé (par son nom) dans une de 8 cases ;
+* le monde : jalons, boss, ennemis que les arènes demandent encore, arène en combat (portes fermées),
+  pouvoir proposé ;
+* 12 rayons (tous les 30°, 240 px) jusqu'aux solides autour d'elle (les plateformes à sens unique pour
+  les rayons qui descendent) ;
+* les 3 ennemis les plus proches (décalage, santé) et combien sont près ; les 2 plateformes mobiles les
+  plus proches (décalage et vitesse : leur phase vue de Nova).
+
+`kFeatureVersion` change quand cette liste change : un réseau et des données d'une autre version
+sont laissés de côté.
+
+**D'où il apprend** (`tools/tas/ValueData.h`) : des **situations** — les entrées d'un état, et le
+temps que le chrono a encore couru de là jusqu'à l'arrivée sur une course qui y est arrivée :
+
+* chaque course **vérifiée** (la course de départ, chaque course plus rapide écrite, chaque course
+  d'une branche) : tous ses états, toutes les 8 images ;
+* les **arrivées au bout d'une section** (`SearchOptions::onArrival`) et les meilleures manières de
+  passer la dernière section d'une fenêtre (`onWindowEnd`), étiquetées par la fin qu'elles donnent :
+  **mesurée** quand l'arrivée rejoint la meilleure course jusqu'à la sortie (poids 1), **estimée**
+  sinon (poids 0,3) ; leurs états à partir de 0,5 s avant l'endroit où elles quittent la meilleure
+  course (avant, ce sont les siens).
+
+Les situations sont gardées dans un **réservoir** de 65 536 au plus par niveau et par catégorie (une
+nouvelle y entre avec une probabilité qui ne descend jamais sous 20 % : les courses récentes, plus
+rapides, continuent d'entrer). Une course sur huit (par l'empreinte de ses entrées) est **mise à
+part** : jamais apprise, elle mesure l'erreur.
+
+**Ses fichiers** : `<dossier utilisateur>/tas/value/<niveau>.<CATÉGORIE>.cvnet` (le réseau et sa
+dernière erreur, 68 Ko) et `.cvdata` (ses situations, 316 octets chacune : 21 Mo au plus), à côté de la
+mémoire du TAS. Chacun dit l'empreinte du niveau, la simulation et la version des entrées avec
+lesquelles il a été fait : d'une autre version, il est laissé de côté et remplacé.
+
+**Comment il apprend** (`tools/tas/ValueTrain.h`) : avec `--value` ou `--value-learn`, un fil à part,
+à la **priorité la plus basse** (il ne prend que ce que la recherche laisse), rejoue les courses qu'on
+lui donne dans son propre monde, en tire les situations, s'entraîne 3 passes toutes les 2 000
+situations nouvelles (20 quand il est refait ; 45 s au plus), mesure son erreur sur les courses mises à part, publie le
+réseau à la recherche et l'enregistre toutes les 2 minutes et à l'arrêt. Hors recherche :
+`cosmic_tas <niveau> <catégorie> --train-value`. L'erreur (moyenne et 90e centile, en ms) et le
+nombre de situations vont dans le fichier de progression (`value` : `samples`, `maeMs`, `p90Ms`,
+`trainedAt`), et une ligne de l'onglet **IA** les dit (« Réseau : 11 599 situations apprises · erreur
+±0,33 s ») dès que la paire a un réseau.
+
+**Comment la recherche s'en sert** (`tools/tas/ValueGuide.h`, `--value`) :
+
+* chaque état mesuré par la recherche reçoit `Progress::value`, le temps que le réseau attend jusqu'à
+  l'arrivée, **jamais sous la borne admissible** jusqu'à la sortie (`TimeBound`, « Séparation et
+  évaluation ») ;
+* **l'ordre** : les candidats d'une génération, classés par la mesure de la course, sont reclassés :
+  deux places sur trois par la fin attendue (chrono + valeur, la plus tôt d'abord), une sur trois dans
+  l'ordre de la mesure (la part de l'exploration) ; la première reste la meilleure de la mesure. Le
+  faisceau garde autant d'états qu'avant, choisis de la même façon (un par endroit et situation,
+  quelques-uns au hasard) ;
+* **les essais** : chaque état du faisceau garde au moins la moitié de ses coups ; l'autre moitié va,
+  par rang, aux états dont la fin attendue est la plus tôt (le total ne change pas) ;
+* **jamais d'élagage par le réseau** : seules les bornes admissibles élaguent (séparation et
+  évaluation). Avec un réseau qui n'apprend pas (`--no-value-learn`), la recherche reste
+  déterministe pour une graine et un nombre d'essayeurs ; s'il apprend pendant qu'elle cherche, non.
+
+**Ses limites** : il n'apprend que ce que les courses lui montrent, presque toutes proches de la
+meilleure course : loin d'elle (une autre route), il devine. Une étiquette dit le temps qu'**une**
+course a mis depuis là, pas le meilleur temps possible (un état d'une course lente est noté lent).
+Ses entrées ne voient ni les projectiles, ni les portes au-delà de 240 px, ni l'état exact d'une
+plateforme qui s'effondre. Un réseau par niveau et par catégorie : il ne sert pas d'un niveau à
+l'autre. Pas encore de « priors » sur les coups (quel coup essayer d'abord) : seulement la valeur.
+
+### Mesure du réseau (`sylvanox_01` ANY%)
+
+Le 3 décembre 2026, depuis la révision 26 de l'entraînement (1:11.258), sur une machine de 4 cœurs
+qu'un autre entraînement occupait en même temps (charge de 4 à 7).
+
+**Ses situations** : un entraînement de 25 minutes (1 essayeur, `--value-learn` : la recherche n'est
+pas guidée, elle a trouvé 1:11.250 puis 1:11.233 à la section 5) a donné **11 599 situations** de
+108 courses : 3,7 Mo de données, 68 Ko de réseau. Pendant la recherche, l'apprenti s'est entraîné 16
+fois (0,2 à 1 s chaque fois, au fil le plus bas ; c'était avant le quartile bas et le réseau refait) ;
+son erreur sur les courses mises à part :
+
+| situations | 1 644 | 2 403 | 3 678 | 5 259 | 7 828 | 10 009 |
+|---|---|---|---|---|---|---|
+| erreur moyenne (90e centile) | 6,96 s (9,63) | 1,33 s (2,61) | 0,67 s (1,42) | 0,36 s (0,70) | 0,42 s (0,96) | 0,42 s (0,90) |
+
+**Son erreur** (hors recherche, `--train-value --value-refit`, 40 passes en une dizaine de secondes ;
+moyenne / 90e centile, en ms ; trois courses jamais apprises : la course livrée 1:12.908, une branche
+1:12.583 et une course lente 1:23.758) :
+
+| réseau | courses mises à part | livrée 1:12.908 | branche 1:12.583 | lente 1:23.758 |
+|---|---|---|---|---|
+| les 11 599 situations, quantile 0,5 | 354 / 743 | 1 570 / 2 241 | 1 299 / 2 085 | 7 837 / 12 404 |
+| les mêmes, quantile 0,25 (**gardé**) | **333 / 715** | 1 398 / 2 116 | 1 162 / 1 876 | 7 588 / 12 324 |
+| + 41 courses entières plus anciennes, quantile 0,5 | 2 661 / 8 530 | 2 133 / 7 203 | 2 350 / 7 607 | 2 508 / 4 955 |
+| + les mêmes 41 courses, quantile 0,25 | 1 758 / 5 438 | 1 421 / 4 301 | 1 529 / 4 688 | 2 817 / 7 042 |
+
+(Les courses mises à part des deux dernières lignes ne sont pas les mêmes : celles des 41 courses s'y
+ajoutent.) Sur les trois courses jamais apprises, l'erreur est surtout un **biais** : le réseau attend
+moins (−0,6 à −7,6 s) que ces courses, plus lentes que les siennes, n'ont mis — ce qu'il doit faire
+s'il estime le temps des bonnes courses. Ajouter de vieilles courses lentes le rend meilleur sur la
+course lente et pire partout ailleurs : il apprend du temps qu'**une** course a mis, pas du meilleur.
+
+**Contre une simple table** : sur les mêmes 1 480 situations mises à part, une table qui donne, pour
+chacun de 200 morceaux de la route, la fin médiane des situations apprises (moins le chrono) se trompe
+de 257 ms en moyenne (90e centile 1 133 ms) ; le réseau, de 333 ms (715 ms). Une constante : 17,7 s.
+Le réseau ne fait donc **pas mieux qu'une table en moyenne** ; il se trompe moins souvent de beaucoup.
+
+**Son coût** : 6,9 µs par état estimé seul, 14 à 17 µs pendant la recherche sur la machine chargée
+(un pas de simulation : 20 à 30 µs) ; la recherche guidée a simulé 4,6 % d'essais de moins dans le
+même temps (graine 1 ci-dessous).
+
+**A/B** (`--seed-replay` de la révision 26, `--until-stopped --round 3`, 2 essayeurs de chaque côté,
+lancés ensemble, la même graine, le même temps ; A sans réseau, B `--value --no-value-learn` avec le
+réseau gardé ci-dessus, gelé) :
+
+| graine, durée | A (sans) | B (`--value`) |
+|---|---|---|
+| 1, 15 min (sections 1 à 4) | 1:11.250 (1 239 873 essais) | 1:11.250 (1 183 372 essais) |
+| 2, 30 min (toutes les sections) | **1:11.100** | 1:11.200 |
+
+Avec la graine 2, A a gagné 92 ms à la section 6 (une arène) que B n'a pas trouvés, puis chacun a gagné
+à la section 7 (A 34 ms, B 42 ms), en plus des affinages habituels (8 ms chacun). **Aucun gain
+mesuré** : sur deux essais, le réseau n'a rien trouvé de plus, et une fois moins. Deux essais ne
+suffisent pas à dire qu'il nuit (le hasard d'une passe pèse plus), mais rien ne justifie de
+l'activer par défaut : `--value` reste une option. Les pistes pour la suite : lui donner en entrée la
+fin que la meilleure course connue a depuis le même endroit de la route (la table ci-dessus, dont il
+n'apprendrait que l'écart), des situations plus loin de la meilleure course (les branches perdues
+des faisceaux), et des « priors » sur les coups.
+
 ## La carte du TAS (2.104)
 
 ADMINISTRATION › TAS, une paire ouverte : ses onglets sont **Courbe** (la courbe d'entraînement,
@@ -1203,6 +1372,234 @@ mode `Frontier`).
   essayeurs ici » prend le tour suivant.
 * `--rotate-windows` : l'ancienne rotation des fenêtres (pour comparer). Mesure : voir
   [Résultats](#résultats).
+
+## Convertir le potentiel (2.111)
+
+« Une candidate a gagné −1,667 s entre CP3 et CP4 (la première arène, o222), mais l'entraînement n'a
+jamais trouvé de suite pour CP4 → CP5 (« — ») : l'avance n'a jamais été convertie. » La somme des
+meilleures sections (1:08.815) est loin de la meilleure course (1:11.258, révision 26) : la recherche
+trouve des sections plus rapides qu'elle ne sait pas enchaîner. Cette partie dit pourquoi, mesuré, et
+ce qui a changé.
+
+### Diagnostic : l'avance du CP4
+
+Mesuré sur `sylvanox_01` ANY%, depuis la révision 26 (1:11.258 ; CP3 34,433 s, CP4 45,892 s, CP5
+55,583 s, CP6 68,367 s). Le conseil « tue le chien plus vite » (`--target o218:faster --target-out`,
+10 min sur un fil) vide l'arène o222 à 42,083 s au lieu de 43,675 s et arrive au CP4 à **43,550 s,
+2,342 s plus tôt**. Puis `--rendezvous` (le diagnostic) et `--continue` (la recherche de la suite) :
+
+* **Personne ne cherchait la suite d'une avance du faisceau.** Une passe du front s'arrête dès qu'une
+  arrivée de sa section se raccorde à la meilleure course (« raccord après la section 4 », à chaque passe
+  du conseil) : l'arrivée en avance, qui ne se raccorde pas, devient la candidate (« CP4 −1,667 s »), est
+  gardée pour le réalignement de phase (absent d'un entraînement lancé par le jeu), et rien de plus — seules
+  les avances des trajectoires et des conseils partaient dans une branche. D'où le « — » de CP4 → CP5.
+* **L'état de sortie diffère** : au CP4, Nova court au sol à 194 px/s avec 39,5 d'énergie ; la meilleure
+  course y arrive en l'air, au milieu d'un dash sauté (304 px/s, −304 px/s) avec **66,8 d'énergie**.
+  Jouées depuis l'arrivée en avance, les images de la meilleure course quittent son chemin **0,67 s plus
+  tard** (x 6805). Ce n'est **pas une phase** : le réalignement de phase (ses attentes) ne peut pas
+  rendre l'énergie ni la vitesse.
+* **Le monde diffère** : 42 entités ailleurs (plateformes, éléments mobiles en avance de phase), 9
+  ennemis ailleurs (les patrouilles de la section 5 décalées jusqu'à 50 px), et **le générateur aléatoire
+  du jeu** dans un autre état (`3666f325…` contre `8cb97c1e…` : les ennemis de l'arène ne l'ont pas
+  consommé de la même façon). Les attaques du Gardien (le boss de la section 6) tirent dans ce générateur :
+  ses choix ne sont plus ceux du combat de la meilleure course, quel que soit l'état de Nova.
+* **La séparation et évaluation coupait la suite** (`--continue … --split-bound`, l'ancienne règle) :
+  la section 5 cherchée depuis l'avance arrive au CP5 à 54,792 s (**0,79 s d'avance** : 1,55 s perdus
+  dans la section, surtout pour l'énergie qui manque aux dashs), puis **les 1 355 états du boss sont
+  abandonnés** — aucun ne peut atteindre le CP6 avant 68,367 s — : pas de suite, le « — » de
+  l'entraînement. L'élément périodique o186 (x 4864) est dans la section 3, avant l'arène : il n'est pour
+  rien dans cette avance-ci (il absorbe celles des sections 1 et 2).
+* **Avec la règle hybride** (la fin seulement pour un état qui porte une avance), la suite existe : le
+  boss en **17,5 s au lieu de 12,8 s** (un combat cherché en une minute contre un combat affiné pendant
+  des heures, sur d'autres tirages aléatoires), CP6 à 72,333 s, arrivée **75,658 s : 4,4 s plus lent** —
+  ce que la branche mesurait en 2.106 (« 4 s plus lent »).
+* **Le rendez-vous** rejoint la meilleure course dans 37 essais sur 56 (4 min, un fil), juste après le CP4,
+  **1,0 à 1,9 s en avance** (après la station de l'Impulsion, qui rend l'énergie). Mais la suite de la
+  meilleure course reprise de là meurt dans la section 5 (x 7300 à 7550 : les patrouilles et les éléments
+  mobiles décalés) ou au boss (les tirages) : aucune course entière plus rapide, et le réalignement de
+  phase ne peut pas partir (la suite n'atteint pas le CP5).
+
+Conclusion : l'avance de l'arène est réelle, mais elle laisse **une autre sortie** (énergie, vitesse) et
+**un autre monde** (patrouilles, tirages aléatoires du boss). Elle ne se convertit qu'en cherchant les
+sections 5 et 6 **depuis elle** — ce que l'ancienne borne interdisait au boss —, longtemps : le combat
+de la meilleure course a demandé des heures.
+
+### Le temps théorique (la borne de la fin)
+
+`FinishBound` (`tools/tas/Bound.h`) : une borne inférieure **admissible** du temps jusqu'à **l'arrivée**.
+Depuis un état de la section `s` : la borne jusqu'à la fin de sa section (celle d'avant, et la même sur
+le kit du niveau), puis le **temps théorique** de chaque section suivante :
+
+* **le déplacement** : l'écart horizontal entre le point de passage du départ et celui de l'arrivée sur la
+  plus grande vitesse horizontale que le niveau permet, et la distance du niveau entre eux (×0,7) sur la
+  plus grande vitesse dans toutes les directions ; les pouvoirs que le niveau peut donner comptés **par
+  leur comportement** (le dash, l'impulsion, le grappin, le planeur, la frappe, la téléportation et sa
+  recharge — la vitesse d'une onde ou d'un boomerang déplace un projectile, pas Nova), les tremplins, les
+  plateformes, la plus grande vitesse de la meilleure course, marge de 25 % ;
+* **les attentes obligatoires** : une arène de la route (une zone de combat que la meilleure course combat
+  dans cette section : ses portes restent fermées jusqu'à sa dernière vague) attend **0,9 s entre deux
+  vagues** ; un état dans une arène en combat attend ce qui en reste.
+
+Ce qui n'est **pas** compté, honnêtement : les cycles des éléments périodiques (que la route **doive**
+attendre une plateforme n'est pas prouvable avec le modèle de navigation du niveau : il ne sait pas
+quelle plateforme est le seul passage) ; la durée d'un combat de boss (ses points de vie sur les dégâts
+les plus rapides, ses phases invulnérables) ; l'énergie des dashs. La borne est donc **lâche** : 13,9 s
+pour toute la révision 26 (71,3 s), 1,1 à 3,2 s par section. Elle est admissible pour les courses de la
+recherche (elles passent par les points de passage de la route, dans l'ordre) : vérifiée image par image
+le long de la course livrée (jamais au-dessus du temps restant ; écart minimal 0,083 s) et chaque temps
+théorique sous le temps réel de sa section (`tests/test_tas_rendezvous.cpp`).
+
+**La règle** (`Pruner::Rule`) : `Hybrid` par défaut, `Split` avec `--split-bound` (avant 2.111), `Finish`
+avec `--finish-bound`. Le journal compte les états abandonnés par chaque règle à chaque section.
+
+**L'état de sortie.** Une arrivée qui ne se raccorde pas était classée par son chrono au point de passage
+plus le reste de la meilleure course depuis le sien. Elle l'est maintenant par **son état de sortie** :
+l'état de la meilleure course le plus proche du sien (place et vitesse, à ±2 s), le reste de la meilleure
+course depuis **cet** état, une seconde par 200 px d'écart. Une arrivée plus tard au point de passage mais
+plus loin sur le chemin de la meilleure course, et plus vite, n'est plus classée derrière ; une section
+garde en plus ses deux meilleures arrivées selon cette estimation (en plus des six plus tôt).
+
+### Le rendez-vous
+
+`tools/tas/Rendezvous.h`. Le réalignement de phase remet en phase une course **en avance** en attendant :
+il ne sait rien faire quand ce qui diffère est **l'état de sortie** de Nova. Le rendez-vous la ramène sur
+la meilleure course : depuis l'état dévié, un court faisceau (des coups de joueur, comme ceux de la
+recherche, le saut déjà tenu pouvant l'être encore) dont les états sont classés par ce qu'ils ont de plus
+proche d'un état **plus tard** de la meilleure course, et par leur avance sur lui ; une **rencontre** est
+un état de la meilleure course retrouvé à 3 px, au sol ou en l'air comme lui, à 20 px/s (40 en l'air, les
+mêmes sauts restants), sans moins d'énergie, et **le même monde** (portes, arènes, ennemis vaincus,
+pouvoirs : `Course::measure`). De là, les entrées de la meilleure course sont reprises jusqu'à l'arrivée ;
+sinon, la meilleure course jusqu'à la fin de la section de la rencontre puis le réalignement de phase.
+Les doublons sont écartés (table de transposition). Chaque course gardée est rejouée depuis le chargement
+et vérifiée par la lecture normale des replays.
+
+Dans un entraînement **avec `--rendezvous-early`** (éteint par défaut depuis la [mesure](#mesure-ab) : trois
+rendez-vous sur trois rejoints, aucun converti), après chaque tour, ses **arrivées en avance** qui ne se
+raccordent pas (les plus grandes avances d'abord, trois au plus) passent au rendez-vous sur tous les essayeurs, quelques secondes
+chacune (un dixième du tour, de 10 à 60 s en tout). Une avance non convertie d'au moins 0,5 s part dans
+**une branche** (le directeur l'engage au tour suivant, comme une avance des trajectoires), qui cherche la
+suite depuis elle — avec la règle hybride, elle n'est plus coupée au boss.
+
+Mesuré (`tests/test_tas_rendezvous.cpp`, course livrée) : depuis son propre état à 5 s, le rendez-vous la
+rejoint aussitôt et sa suite finit en 83,900 s, vérifiée ; après un arrêt de 0,1 s là où elle court, il la
+rejoint 0,092 s derrière — mais la suite reprise de là meurt plus loin : la course livrée ne tolère pas un
+décalage de 0,1 s (ce qui bouge avec le temps). Sur l'avance du CP4 : voir le diagnostic ci-dessus.
+
+### La table de transposition
+
+`tools/tas/Transposition.h`. Un état de la recherche **déjà atteint** — à la même image (un doublon) ou
+plus tard (le même état, en retard) — est écarté ; le plus tôt est gardé. La clé : l'empreinte des replays
+(`simulationStateHash` : Nova, les ennemis, les projectiles, chaque entité, le générateur aléatoire)
+**sans le chrono**, plus ce qu'elle ne voit pas de Nova (l'état privé de son mouvement — sauts restants,
+coyote, saut tamponné, minuteurs du mur, de la glissade, du dash, de l'attaque —, son énergie, la recharge
+de chaque pouvoir) et les touches tenues. Bornée : une LRU par tranche d'une seconde d'images, 64 tranches
+au plus (les plus loin d'abord). Dans le faisceau, la table est vidée à chaque section et à chaque reprise
+(une passe plus profonde doit pouvoir repasser où la précédente est passée). Ce que la clé ne voit pas (les
+minuteurs propres d'un ennemi) peut écarter un état à tort : aucune course n'en dépend (toutes sont
+vérifiées).
+
+Mesuré : 15 % des essais du faisceau sont des doublons dans la section 5 depuis l'avance du CP4 (3 678 sur
+24 478), 17 % des essais du rendez-vous (44 819 sur 266 147).
+
+### Le partage des essayeurs
+
+`tools/tas/Allocation.h`. Le front (2.106) prenait tous les essayeurs. Il garde la **priorité**, mais une
+**part** : un bandit (UCB, sans tirage : la même histoire donne le même plan) donne à chaque section un
+score — son gain par minute de calcul (les tours récents pèsent plus, ×0,8 par tour), son écart à son
+temps théorique, un terme d'exploration pour les moins cherchées — ; la section au meilleur score après le
+front reçoit les essayeurs dont le front n'a pas besoin : le front en garde au moins la moitié, tous quand
+son score domine (et s'il n'y a qu'un essayeur). Elle est cherchée à côté du front, par le faisceau, sa
+propre séparation et évaluation, le reste du niveau suivant la meilleure course ; ses courses sont vérifiées
+comme les autres (source « autre section »). Un conseil garde son cœur, « Concentrer les essayeurs ici »
+prend tout le tour, les tours d'une branche sont à la branche. Le panneau de la carte montre le partage
+(« PARTAGE DES ESSAYEURS » : par section, ses essayeurs et sa part du temps).
+
+### Pourquoi une section est bloquée
+
+Pour chaque section, l'outil écrit un **diagnostic** (le jeu le formule en français ou en anglais) :
+
+| Diagnostic | Quand |
+|---|---|
+| **absorbée** | une arrivée en avance à sa fin a rejoint la meilleure course, mais sa suite ne finit pas plus tôt : l'avance s'est perdue en attendant (le cycle de l'élément mobile que la meilleure course rencontre ensuite est dit quand il y en a un) ; sans le rendez-vous, une arrivée en avance au bout du front qui ne donne rien à l'arrivée |
+| **déviée** | (avec `--rendezvous-early`) une arrivée en avance à sa fin ne rejoint jamais la meilleure course : sa sortie est autre, pas encore de rendez-vous |
+| **optimale** | son temps sur la meilleure course est à 5 % (0,15 s au moins) de son temps théorique |
+| **en exploration** | des essayeurs y sont, ou des tours l'ont cherchée, sans verdict |
+| **pas essayée** | aucun tour ne l'a encore cherchée |
+
+Une nouvelle meilleure course remet les verdicts à zéro. Avec une borne aussi lâche, « optimale » n'arrive
+pas sur `sylvanox_01` : c'est dit tel quel, pas maquillé.
+
+**Le fichier de progression** (champs facultatifs, en bloc à part) : `sectionTheory`
+(`[{theoreticalMs, diag: {kind, text, leadMs, periodS}}]`), `theoreticalTotalMs`, `search`
+(`{prunedByBound, duplicates, triesPerSec}`) et `allocation` (`[{section, trainers, share}]`).
+
+**À l'écran** (ADMINISTRATION › TAS) : l'onglet d'une section montre « Théorique · meilleur · actuel »
+(« récupérable » quand une autre manière de passer la section a déjà été vue plus rapide dans
+l'entraînement) sur une barre, la pastille du diagnostic et ses mots ; sous le nom de chaque section, un
+trait (son temps théorique sur son temps actuel) et la couleur de son diagnostic. L'en-tête de **Carte** et
+d'**IA** donne le temps théorique total et l'efficacité de la recherche (essais par seconde, part élaguée
+par la borne, part de doublons).
+
+### Mesure (A/B)
+
+Depuis la révision 26 (1:11.258), deux entraînements côte à côte pendant **60 min, 2 fils chacun**, la même
+graine, le même conseil (o218 « plus vite », qui donne l'avance de 3,433 s au CP4, et sa branche), sur une
+machine de 4 cœurs (à partir de la 31e minute, un autre calcul de 4 fils la partageait : les deux bras
+ralentis de même). **Avant** : `--split-bound --no-tt --no-rendezvous --no-share` ; **après** : tout ce qui
+précède allumé, le rendez-vous compris.
+
+| | avant | après |
+|---|---|---|
+| meilleure course | 1:11.258 (aucun gain) | **1:11.250** (−8 ms, la section 6 cherchée à côté du front : le partage) |
+| branche de l'avance du CP4 (3,433 s) | 1:15.400 (+4,142 s) | 1:13.475 (+2,225 s) |
+| tours (dont de la branche) | 7 (2) | 6 (3) |
+| essais comptés | 1 806 512 | 3 067 905 |
+| abandonnés par la borne | 19 053 (1,1 %) | 30 292 (1,0 %) ; dans les sections du faisceau : 10 292 au point de passage, 567 à la fin |
+| doublons écartés | — | 578 562 (18,9 % des essais) |
+| rendez-vous | — | 3 (0,608 s au CP1 ; 3,433 et 2,092 s au CP4) : tous rejoints (au CP4 avec 2,817 et 1,983 s d'avance), aucun plus rapide à l'arrivée |
+
+Ce qui se lit, sans l'arranger :
+
+* **L'avance du CP4 ne se convertit pas** en 60 min, ni avant ni après : la branche finit 2,2 s derrière la
+  meilleure course (avant : 4,1 s). Les 1,9 s gagnées viennent du faisceau dans le troisième tour de la
+  branche (sections 6 et 7 : le boss), un tour que l'ancien comportement n'a pas eu dans l'heure : la
+  mesure ne sépare pas la part de la borne de celle du calendrier. Ce qui est sûr (diagnostic ci-dessus) :
+  avec l'ancienne règle seule, la suite de l'avance est coupée au boss.
+* **Le partage** donne le seul gain de la meilleure course.
+* **Le rendez-vous ne convertit rien** : la suite de la meilleure course, reprise là où il la rejoint, perd
+  l'avance plus loin (les patrouilles décalées, les tirages du boss : le monde n'est plus le sien). Il est
+  donc **éteint par défaut** (`--rendezvous-early` l'allume ; `--rendezvous <replay>` reste le diagnostic) ;
+  le verdict « absorbée » vient alors du front, comme avant.
+* **La table de transposition** écarte un essai sur cinq. Isolée (`--continue` depuis l'avance du CP4, un
+  fil, la même passe) : CP5 à **54,792 s** avec la table, 54,858 s sans, pour le même nombre d'essais
+  (24 467 contre 24 476). Elle reste allumée.
+* **La borne de la fin** n'abandonne que 5 % des états abandonnés par la borne (567 contre 10 292) : elle
+  est lâche (13,9 s de temps théorique pour 71,3 s). Son effet est ailleurs : elle laisse vivre la suite
+  d'une avance au boss, et l'état de sortie classe les arrivées. Elle reste allumée.
+* Les « essais comptés » ne mesurent pas la vitesse : les méthodes du portefeuille ne comptent pas leurs essais
+  de la même façon, et l'essai par seconde de l'en-tête est celui du moment (après : 1 721 à la fin).
+
+## « À propos » de l'IA (fenêtre d'explication)
+
+ADMINISTRATION › TAS › **IA** a, à droite de ses sous-onglets, un petit bouton **« À propos »**
+(`ui/screens/AdminTasAbout.cpp`) qui ouvre une fenêtre : la liste de sept sujets à gauche, le sujet à
+droite, avec son schéma dessiné par les primitives du moteur (rectangles, lignes, triangles, textes
+mesurés). Échap, B de la manette ou « Fermer » la ferment ; LB / RB et les flèches changent de sujet ;
+ce qui est dessous ne réagit pas tant qu'elle est ouverte. Les sujets : le principe (la simulation
+rejouée, essayeurs → candidates → vérification → TAS), le front des essayeurs, juger à l'arrivée, la
+mémoire (« améliorable », « essayée 3 fois sans gain »), les conseils (reçu → en cours → terminé), ce
+qu'elle optimise et ce qu'elle ne fait jamais, un glossaire.
+
+**Elle dit ce que ce document dit** (le front : « Le front » ci-dessus ; la mémoire : « La mémoire » et
+« Configurations mémorisées » ; les conseils : « Conseiller l'IA » et « Où en est un conseil ») : en cas de
+changement de l'IA, ses textes sont à relire avec lui. Aucun chiffre vivant : les chiffres des schémas
+(un niveau de 7 sections, « 12 345 essais », « −0,050 s », la configuration d'exemple) sont donnés pour
+des **exemples**, et le seul chiffre réel est le cas mesuré d'un entraînement : 0,58 s d'avance à la
+section 3, entièrement absorbés par l'attente d'une plateforme (le tracé autour est un schéma, dit
+comme tel). Le texte de chaque sujet est placé à la plus grande taille qui tient dans la fenêtre
+(mesuré, par langue), jamais coupé. Testé par `tests/test_tas_map.cpp` (« tas about… ») : 1280 × 720 et
+1920 × 1080, français et anglais, aucun texte sur un autre ni sous un bouton, aucun reste de français
+en anglais.
 
 ## Vérification
 

@@ -1,4 +1,10 @@
 {
+  "2.111.0": [
+    "IA du TAS : la recherche juge un état par l'arrivée (borne de la fin, temps théorique par section) au lieu du seul point de passage, écarte les états déjà vus (table de transposition), partage les essayeurs entre le front et la section qui vaut le plus de temps, et dit pourquoi chaque section est bloquée (absorbée, optimale, en exploration, pas essayée ; déviée avec le rendez-vous, une course déviée ramenée sur la meilleure course, à allumer avec --rendezvous-early).",
+    "IA du TAS : ADMINISTRATION › TAS montre par section le temps théorique, le meilleur et l'actuel, le diagnostic de la section, l'efficacité de la recherche (essais par seconde, élagués, doublons) et le partage des essayeurs.",
+    "IA du TAS : un bouton « À propos » dans l'onglet IA explique son fonctionnement en sept sujets illustrés (le principe, le front des essayeurs, juger à l'arrivée, la mémoire, les conseils, ce qu'elle optimise et ce qu'elle ne fait jamais, un glossaire).",
+    "Statistiques : les dates sont traduites en anglais (mois et jour de la semaine)."
+  ],
   "2.110.0": [
     "Entités : 15 mécaniques facultatives pour toute entité importée — l'œuf qui éclot en rage, la rage au seuil de PV, le compte à rebours explosif (en chaîne), le rebond (tête rebondissante), les jumeaux liés, la garde de face, la mimique, le totem, l'écho de Nova, le chef de meute, le voleur de pouvoir, l'absorbeur d'élément, l'armure cassable, la phase et l'aura d'aimant ; dans l'éditeur (IA › Mécaniques), le format .cenemy et le serveur.",
     "Entités : projectiles à comportement — tirs à retardement (compte à rebours, bips, explosion ; un coup de Nova les éloigne), rebonds amortis, parade (un coup de Nova renvoie le tir), fragmentation, boomerang, mines de proximité, trajectoire ondulée, accélération ou freinage, traînées de feu, de glace ou de poison, tirs traversants, tirs en orbite avant de partir, tirs destructibles et tirs collants ; huit nouveaux projectiles (grenade, mine, éclat, lame boomerang, glu, orbe ondulant, comète, bulle), réglables dans l'éditeur d'ennemis et testables dans son arène."

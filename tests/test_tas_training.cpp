@@ -958,6 +958,7 @@ TEST_CASE("tas training: ADMINISTRATION > TAS fits at 1280 x 720 and 1920 x 1080
                                  thought(7900000, "decide", "plan_bandit", {38, 5, 2, 3}, "timing:5,explore:1")};
                 for (int k = 0; k < 6; ++k) mind.workers.push_back({k < 5 ? "trajectory" : "explore", 1, 2, 4000000 + k * 123457});
                 mind.memorySize = 214;
+                mind.value = TasValue{41200, 180, 420, "2026-12-03T10:00:00Z"};  // (the network's line, docs/TAS.md « Le réseau de neurones »)
                 mind.memoryTop = {{96, 32, 0, 150, "dash", 148, 3, 1284, "level_0"}, {0, 0, 140, 150, "dash,wave", 36, 5, 310, "level_0"}, {48, 64, 0, 125, "", 14, 2, 120, "level_1"}};
                 mind.strategies = {{"beam", 3000000, 1108, 9}, {"trajectory", 2400000, 1233, 2}, {"explore", 1200000, 17, 1}, {"timing", 900000, 17, 1}};
                 for (int k = 0; k < 4; ++k) {

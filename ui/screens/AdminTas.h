@@ -38,6 +38,7 @@
 // a configuration improved since is « améliorable »: in the list, on the screen's header, on the
 // configuration's row (AdminTasMemory.cpp).
 
+#include <algorithm>
 #include <functional>
 #include <future>
 #include <map>
@@ -254,6 +255,7 @@ struct AdminTasLayout {
     int mapTab = -1, firstSectionTab = -1, sectionTabs = 0;
     bool fullPage = false, levelDrawn = false;
     Rect map, overview, side, popover, sectionCards, timeline;
+    Rect sectionTheory;  // 2.111: a section's « théorique · meilleur · actuel » strip (empty: none)
     int anchorsDrawn = 0, spotsDrawn = 0, livePaths = 0, adviceDrawn = 0, adviceChips = 0, layerToggles = 0, statCards = 0, bestTries = 0;
     int timelineBars = 0, sectionBorders = 0, overviewTicks = 0, memoryMarks = 0, mapLabels = 0;
     // 2.104: « IA » (its sub-tabs) › « Configurations mémorisées »: the list (its rows), the detail (the
@@ -276,6 +278,13 @@ struct AdminTasLayout {
     Rect bestPotential;  // 2.109: « Potentiel (meilleures sections) » (empty: none measured)
     int bestCircles = 0, bestAdviceMarks = 0, bestSectionRows = 0;
     bool bestShown = false;  // the best run's replay drawn by the game
+    // « À propos » (AdminTasAbout.cpp): the button on « IA », the window (its list of topics, its
+    // text area, « Fermer »), the topic shown, its diagram, the font size its text was fitted at; while
+    // it is open `texts` and `buttons` hold the window's only (what is under its veil is not placed).
+    Rect aboutButton, about, aboutNav, aboutBody, aboutClose, aboutDiagram;
+    std::vector<Rect> aboutTopics;
+    int aboutTopic = -1, aboutShapes = 0;
+    float aboutFont = 0.0f;
 };
 
 class AdminTas {
@@ -294,6 +303,13 @@ public:
     /// as a drag of the mouse then typing do).
     void openAdvice(const Rect& world, const std::string& text);
     bool adviceOpen() const { return advice_.open; }
+    /// « À propos » on « IA »: the window that explains the TAS's AI (7 topics; Échap / B / « Fermer » close it).
+    bool aboutOpen() const { return aboutOpen_; }
+    int aboutTopic() const { return aboutTopic_; }
+    void openAbout(int topic = 0);
+    void closeAbout() { aboutOpen_ = false; }
+    void setAboutTopic(int topic) { aboutTopic_ = std::clamp(topic, 0, kAboutTopics - 1); }
+    static constexpr int kAboutTopics = 7;
     void closeAdvice() {
         advice_ = AdviceDraft{};
         framing_ = Framing::None;
@@ -332,7 +348,7 @@ public:
     /// Échap / B closes the curve first (ADMINISTRATION does not leave).
     bool capturesBack() const { return !selLevel_.empty(); }
     /// 2.104: the advice's popover or the framing has the keys (text typed, Échap / B cancels it).
-    bool capturesKeys() const { return advice_.open || framing_ != Framing::None || forgetAsk_ != 0; }
+    bool capturesKeys() const { return advice_.open || framing_ != Framing::None || forgetAsk_ != 0 || aboutOpen_; }
     /// The curve's tabs have the keyboard / gamepad focus: LB / RB are theirs (not ADMINISTRATION's).
     bool capturesTabs() const { return !selLevel_.empty() && (tabsFocused_ || capturesKeys()); }
     /// The curve's tab (0: « TOUT », k: CPk) and its zoomed view (the tests).
@@ -575,6 +591,13 @@ private:
     std::shared_ptr<ClipView> clip_;  // (shared: its type is AdminTasMemory.cpp's)
     std::vector<std::shared_ptr<ClipView>> clipsLeft_;  // replays left while still read (dropped once read: never waited for)
     bool stopsOpen_ = false;  // « Arrêts par section »: every section unfolded (scrolled), or the busiest ones
+    // « À propos » (AdminTasAbout.cpp): open, the topic, just opened (its first frame ignores the click that
+    // opened it), the focus still to give, the font size found for each topic (per size of its area and language).
+    bool aboutOpen_ = false, aboutFresh_ = false;
+    int aboutTopic_ = 0, aboutFocus_ = 0;
+    std::map<std::string, float> aboutFit_;
+    void drawAbout();
+    float drawAboutTopic(int topic, const Rect& r, float fs, bool draw);
 
     AdminTasLayout layout_;
 };
