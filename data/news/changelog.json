@@ -1,4 +1,10 @@
 {
+  "2.112.0": [
+    "Menu pause repensé, le même partout : en haut le mode, le niveau, le chrono et l'écart avec votre record au dernier point de passage franchi (quand il existe) ; à gauche Reprendre, Recommencer et Quitter (confirmé sur place) ; à droite des onglets (LB / RB, Q / E, la souris) : Partie (éclats, morts, ennemis, parcours, succès suivis), Carte et Réglages.",
+    "Entraînement : la pause montre le segment, l'essai et le meilleur temps ; Recommencer part du segment ou de la startpos (← →) ; la touche « Recommencer » (R / Vue) marche aussi dans la pause.",
+    "Coopération et raids : la même pause, avec l'onglet Groupe (cœurs, « À TERRE », distance et latence quand elle est mesurée), la carte de la zone en raid ; en ligne, un bandeau rouge rappelle que la partie continue.",
+    "Correctif : décocher « Afficher les fantômes » est enfin gardé ; les fantômes choisis avant la partie, ceux de l'entraînement et des défis ne reviennent plus à l'essai suivant, et la touche G garde aussi son choix."
+  ],
   "2.111.1": [
     "IA du TAS : correctif — l'entraînement s'arrêtait sous Windows au bout de quelques secondes (et au démarrage du partage des essayeurs) : la table des états déjà vus gardait des repères vers une copie effacée de ses tranches.",
     "ADMINISTRATION › TAS : un arrêt inattendu de l'outil d'entraînement est maintenant dit comme tel (avec son code et sa dernière ligne), au lieu de donner sa dernière ligne pour la raison ; « μs » s'affiche dans ses messages.",
