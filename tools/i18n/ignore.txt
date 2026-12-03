@@ -443,3 +443,4 @@ phase.phaseSeconds
 = rewards.score
 chance
 p90Ms
+value

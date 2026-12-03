@@ -133,6 +133,36 @@ TEST_CASE("tas training: the progress file of cosmic_tas reads back, and refuses
     CHECK(!TasProgress::fromJson(j));
 }
 
+// 2.111.1: a cosmic_tas that crashes (a signal, a Windows exception, or an exit without its phase written) is said
+// to have stopped unexpectedly, its last progress line kept as context only; a failure it said itself keeps its words.
+TEST_CASE("tas training: a crash of cosmic_tas is said as such, its last line as context only") {
+    TasProgress p;
+    p.phase = TasPhase::Searching;
+    p.message = "[section 6] [  0.2 min] Tour en fenêtre : sections 6 à 6";
+    // Windows: an access violation (0xC0000005), the phase still « searching ».
+    const std::string win = tasEndedReason(&p, static_cast<int>(0xC0000005u));
+    CHECK(win == "L'outil cosmic_tas s'est arrêté de façon inattendue (code 0xC0000005) ; dernière ligne : " + p.message);
+    // Linux: a signal (SDL_WaitProcess gives it negative).
+    CHECK(tasEndedReason(&p, -11) == "L'outil cosmic_tas s'est arrêté de façon inattendue (signal 11) ; dernière ligne : " + p.message);
+    // An exit with code 0 but no end written: not a failure it said either.
+    CHECK(tasEndedReason(&p, 0).rfind("L'outil cosmic_tas s'est arrêté de façon inattendue (code 0)", 0) == 0);
+    // No progress file at all.
+    CHECK(tasEndedReason(nullptr, 3) == "L'outil cosmic_tas s'est arrêté de façon inattendue (code 3)");
+    // A failure it said itself (finish(): phase « failed », code 2): its own words, as before.
+    p.phase = TasPhase::Failed;
+    p.message = "Niveau inconnu ou pas un niveau du jeu : x";
+    CHECK(tasEndedReason(&p, 2) == p.message);
+    // ... but a crash after it wrote « failed » (an abnormal code) is still a crash.
+    CHECK(tasEndedReason(&p, static_cast<int>(0xC0000409u)).rfind("L'outil cosmic_tas s'est arrêté de façon inattendue (code 0xC0000409)", 0) == 0);
+    p.message.clear();
+    CHECK(tasEndedReason(&p, 1) == "cosmic_tas s'est arrêté");
+    // In English, the crash said as such (the last line, a log line of the tool, stays as it is).
+    i18n::setLanguage(Language::English);
+    const std::string en = i18n::tr(tasEndedReason(nullptr, static_cast<int>(0xC0000005u)));
+    i18n::setLanguage(Language::French);
+    CHECK(en == "The cosmic_tas tool stopped unexpectedly (code 0xC0000005)");
+}
+
 // The child process exactly as a training launches it: it writes its progress, and the end of its
 // input (« Arrêter », the game closed or crashed) stops it cleanly, its last progress « stopped ».
 TEST_CASE("tas training: cosmic_tas, launched as a child, reports its progress and stops when its input closes") {

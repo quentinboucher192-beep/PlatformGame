@@ -166,6 +166,33 @@ TEST_CASE("tas transposition: a state reached again is dropped, the earliest kep
     CHECK(tas::searchStateDigest(a.world(), held) != tas::searchStateDigest(b.world(), S.best[600].held));
 }
 
+TEST_CASE("tas transposition (2.111.1): bands created, refreshed and dropped many times, every entry still where it was") {
+    // 2.111.1: the bands lived in a std::vector<Band>; on MSVC (std::list's move constructor not noexcept) growing it
+    // copied every band, and the entries' iterators pointed into freed lists: cosmic_tas crashed on Windows ~20 s into a
+    // search. The bands are on the heap now; this walks them through every path (new band, refresh, earlier frame
+    // moving an entry to another band, eviction, farthest band dropped) many times, checking the answers.
+    tas::TranspositionTable t(32, 5, 120);
+    int64_t expectHits = 0;
+    for (uint32_t round = 0; round < 40; ++round) {
+        const uint32_t base = (round % 9) * 120;
+        for (uint64_t k = 0; k < 24; ++k) {
+            const uint64_t key = 100000 + round * 1000 + k;
+            CHECK(!t.seen(key, base + 60));  // new
+            CHECK(t.seen(key, base + 60));   // again: dropped
+            ++expectHits;
+            CHECK(!t.seen(key, base + 1));   // earlier, maybe another band: kept, moved
+            CHECK(t.seen(key, base + 200));  // later than its earliest: dropped
+            ++expectHits;
+        }
+    }
+    CHECK(t.hits() == expectHits);
+    CHECK(t.size() <= 32 * 5);
+    t.clear();
+    CHECK(t.size() == 0);
+    CHECK(!t.seen(7, 3));
+    CHECK(t.seen(7, 3));
+}
+
 TEST_CASE("tas rendezvous: a run that left the best run is steered back onto it; the run it gives finishes as it says, verified") {
     Shipped S;
     if (!S.ok) return;

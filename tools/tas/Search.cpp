@@ -1337,7 +1337,7 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
         const auto t2 = Clock::now();
         aw.restore(workers[0]->origin());
         char line[200];
-        std::snprintf(line, sizeof line, "Coûts : un pas %.1f µs, un état sauvegardé %.2f Mo restauré en %.0f µs",
+        std::snprintf(line, sizeof line, "Coûts : un pas %.1f μs, un état sauvegardé %.2f Mo restauré en %.0f μs",
                       std::chrono::duration<double, std::micro>(t1 - t0).count() / 1200.0, static_cast<double>(s.size) / (1024.0 * 1024.0),
                       std::chrono::duration<double, std::micro>(t2 - t1).count() / 50.0);
         log(line);

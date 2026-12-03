@@ -138,6 +138,29 @@ TEST_CASE("fonts (2.72): every text of the i18n catalogue and its English has it
     CHECK(missing.empty());
 }
 
+// 2.111.1: the lines of cosmic_tas are shown by the game as they are (ADMINISTRATION › TAS: its last progress
+// message, a failure's last line): « μs » with the Greek letter, which the fonts have (the micro sign « µ » they lack).
+TEST_CASE("fonts (2.111.1): the messages of the TAS tool, shown by the game, only write glyphs of the game's fonts") {
+    Fonts fonts;
+    if (fonts.body.size() != 2) return;
+    const auto root = Paths::dataDir().parent_path();
+    int read = 0;
+    std::set<std::string> bad;
+    std::error_code ec;
+    for (const auto& e : fs::directory_iterator(root / "tools" / "tas", ec)) {
+        if (e.path().extension() != ".cpp") continue;
+        const auto src = FileUtil::readText(e.path());
+        if (!src) continue;
+        ++read;
+        for (const std::string& lit : literals(*src))
+            for (uint32_t cp : codepoints(lit))
+                if (!fonts.has(cp)) bad.insert(e.path().filename().string() + " : " + hexOf(cp) + " dans \"" + lit.substr(0, 60) + "\"");
+    }
+    for (const std::string& b : bad) std::printf("  %s\n", b.c_str());
+    CHECK(read >= 20);
+    CHECK(bad.empty());
+}
+
 TEST_CASE("fonts (2.72): the raid screens and the gigabosses' routines only write glyphs of the game's fonts") {
     Fonts fonts;
     if (fonts.body.size() != 2) return;
