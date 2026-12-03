@@ -190,14 +190,22 @@ AssemblyStats Assembly::stats() const {
 
 namespace {
 
-/// `e` played from the load in `sim`: where it ends each section, the clock and its frontier digest there.
+/// Nova inside a solid now (a physics bug a search can find: docs/TAS.md « Jamais à travers un mur »; Sim::clipAt).
+bool clipping(const GameWorld& w) {
+    const Player& p = w.player();
+    if (!p.alive() || p.state() == PlayerState::Hidden) return false;
+    return w.physics().firstSolid(p.box.expanded(-0.05f), p.moveOptions()) != nullptr;
+}
+
+/// `e` played from the load in `sim`: where it ends each section, the clock and its frontier digest there. A run that goes
+/// through a solid keeps only its sections before (never written, never assembled).
 void playEntry(Sim& sim, const Course& course, const std::vector<int>& zoneFrom, Entry& e) {
     sim.arena().restore(sim.origin());
     const std::vector<int>& ends = course.sectionEnds();
     int wp = 0;
     for (size_t i = 0; i < e.frames.size(); ++i) {
         sim.arena().step(e.frames[i]);
-        if (sim.broken(kAnyDeaths)) break;
+        if (sim.broken(kAnyDeaths) || clipping(sim.world())) break;
         const Progress pr = sim.measure(wp);
         wp = pr.waypoint;
         while (e.ends.size() < ends.size() && pr.waypoint > ends[e.ends.size()]) {
@@ -420,13 +428,15 @@ std::vector<AssembledRun> Assembly::assemble(float beat, const AssemblyOptions& 
         auto at = sim.take();
         uint64_t atSig = 0;
         // `run` played from the load: its own time (never the sum of its sections), the frames to the exit; negative: it
-        // does not finish sooner than the run to beat.
+        // does not finish sooner than the run to beat, or Nova goes through a solid.
         auto measured = [&](std::vector<InputFrame>& run) {
             size_t played = 0;
             const float c = sim.playToExit(sim.origin(), run, 0, beat, &played, Sim::kSame);
             atSig = 0;
             if (c < 0.0f || ms(c) >= beatMs) return -1.0f;
             run.resize(played);
+            // (never through a solid: a join can put Nova where her own run never was)
+            if (sim.clipAt(run) >= 0.0f) return -1.0f;
             return c;
         };
         for (size_t k = next++; k < chosen.size(); k = next++) {
