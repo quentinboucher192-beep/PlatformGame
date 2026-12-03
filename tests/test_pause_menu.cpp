@@ -304,7 +304,100 @@ std::unique_ptr<Scene> training(GameServices& g, bool ghosts) {
     return makeGameScene(g, "sylvanox_01", o);
 }
 
+/// The menu with everything at once (tests): the gap to the record, a long level name, the longest chip, a choice on
+/// RECOMMENCER, an armed-able QUITTER with the longest label, chips, the route, a section, every kind of row, players.
+class FullPause final : public Scene {
+public:
+    explicit FullPause(GameServices& g) : g_(g) {}
+    void onEnter() override {
+        g_.ui.pushId("full");
+        menu_.open(g_.ui, 0.0f);
+        g_.ui.popId();
+    }
+    void update(float dt) override { t_ += dt; }
+    void render(float) override {
+        UIContext& ui = g_.ui;
+        ui.begin(g_.app, 1.0f / 30.0f);
+        PauseMenu::Spec spec;
+        spec.header.chip = "Entraînement · non classé";
+        spec.header.chipColor = Color{255, 180, 74, 255};
+        spec.header.level = "Les Ruines Suspendues";
+        spec.header.clock = "12:47.32";
+        spec.header.hasDelta = true;
+        spec.header.delta = -0.84f;
+        spec.tabs = {"\x1F" "onglet|Partie", "Carte", "Réglages"};
+        spec.restart = true;
+        ui.pushId("full");
+        menu_.begin(ui, g_.app.input(), spec, t_, 1.0f / 30.0f, cstyle::Motion{});
+        menu_.resume("Le chrono repart où il s'est arrêté");
+        menu_.restart("", {"Segment", "Startpos"}, choice_);
+        menu_.quit("Passer le didacticiel", "Confirmer : passer le didacticiel", "Il ne sera plus proposé");
+        if (menu_.tab() == 0) {
+            menu_.reserveRows(2, menu_.sectionHeight() + menu_.layout().blockGap);
+            menu_.chips({{3, Color::white(), "28/30", "éclats"}, {5, Color::white(), "12", "morts"}, {7, Color::white(), "140", "ennemis vaincus"},
+                         {0, Color::white(), "2/3", "vies"}, {6, Color::white(), "1:02.75", "meilleur"}});
+            menu_.route({{0.18f, 0.2f, 0.39f, 0.62f, 0.64f, 0.84f}, 3, 0.46f});
+            menu_.section("Succès suivis", "2 / 5", "trackedit", "Suivre un succès", "pause.tracked_achievements");
+            menu_.members({{"Lyra", Color{94, 224, 255, 255}, "vous", false, 3, 5, false},
+                           {"Kael", Color{190, 150, 255, 255}, "à 18 m de vous", false, 0, 5, true}});
+            menu_.row({"guide", "Guide des pouvoirs", "Chaque pouvoir expliqué, avec sa démonstration", "achievements", Color{190, 150, 255, 255}});
+            bool hud = false;
+            menu_.switchRow({"focus", "Mode concentré", "HUD réduit à l'essentiel · → pour le personnaliser", "stats", Color{94, 224, 255, 255}}, true,
+                            false, &hud);
+        } else {
+            menu_.reserveRows(1);
+            menu_.text("La partie continue : les autres réglages s'ouvrent depuis le menu principal, après la partie.", 2);
+            menu_.switchRow({"invincible", "Invincible (admin)", "Aucun dégât, une chute ramène au sol", "admin", Color{110, 225, 150, 255}}, true, true);
+        }
+        menu_.end();
+        ui.popId();
+        ui.end();
+    }
+
+private:
+    GameServices& g_;
+    PauseMenu menu_;
+    float t_ = 0.0f;
+    int choice_ = 1;
+};
+
 }  // namespace
+
+TEST_CASE("pause menu (2.112): everything at once — the gap, the choice, every block — nothing over anything") {
+    for (auto [w, h] : {std::pair{1280, 720}, std::pair{1920, 1080}, std::pair{1024, 768}})
+        for (Language lang : {Language::French, Language::English}) {
+            Rig rig(w, h, lang);
+            if (lang == Language::English) i18n::startAudit();
+            rig.app.pushScene(std::make_unique<FullPause>(*rig.g));
+            rig.app.runFrames(12);
+            std::set<std::string> english;
+            checkPause(rig, "full", "everything");
+            if (lang == Language::English) checkEnglish(rig, english);
+            // The gap is drawn, the choice too.
+            bool gap = false, choice = false;
+            for (const Rig::Drawn& d : rig.pauseTexts()) {
+                gap = gap || d.text.find("0.84") != std::string::npos;
+                choice = choice || d.text == "Startpos" || d.text == "StartPos";
+            }
+            CHECK(gap && choice);
+            // QUITTER armed: its longest label.
+            rig.g->ui.setFocus("full/quit");
+            rig.app.runFrames(2);
+            rig.press(SDL_SCANCODE_RETURN, SDLK_RETURN, 4);
+            CHECK(PauseMenu::drawnLast()->armed());
+            checkPause(rig, "full", "everything armed");
+            rig.press(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE, 4);
+            CHECK(!PauseMenu::drawnLast()->armed());
+            // The other tab: a text block, the switch with « NON CLASSÉ ».
+            rig.press(SDL_SCANCODE_E, SDLK_E, 4);
+            checkPause(rig, "full", "everything tab 1");
+            if (lang == Language::English) {
+                checkEnglish(rig, english);
+                auditEnglish(english, "everything");
+                i18n::stopAudit();
+            }
+        }
+}
 
 TEST_CASE("pause menu (2.112): the frame is measured — inside the window, its bands apart, the actions in their column") {
     for (auto [w, h] : {std::pair{1280.0f, 720.0f}, std::pair{1920.0f, 1080.0f}, std::pair{1920.0f, 1200.0f}, std::pair{2560.0f, 1080.0f},
@@ -605,9 +698,7 @@ TEST_CASE("ghosts (2.112): « Afficher les fantômes » unticked is kept — sav
     // Saved: the settings read back from the disk say so.
     CHECK(!SettingsStore::load().ghosts.enabled);
     g.settings = SettingsStore::load();
-    // The next attempt (a new run, the same ghosts chosen): none shown.
-    rig.app.popScene();
-    rig.app.runFrames(2);
+    // The next attempt (a new run over it, the same ghosts chosen): none shown.
     {
         std::unique_ptr<Scene> scene = training(g, true);
         GameScene* game = static_cast<GameScene*>(scene.get());
@@ -622,8 +713,6 @@ TEST_CASE("ghosts (2.112): « Afficher les fantômes » unticked is kept — sav
         rig.press(SDL_SCANCODE_G, SDLK_G, 3);
         CHECK(!game->ghostsVisible());
         CHECK(!SettingsStore::load().ghosts.enabled);
-        rig.app.popScene();
-        rig.app.runFrames(2);
     }
     // A campaign run: the best time is not raced by default while ghosts are hidden either, and nothing shows.
     {
@@ -632,8 +721,6 @@ TEST_CASE("ghosts (2.112): « Afficher les fantômes » unticked is kept — sav
         rig.app.pushScene(std::move(scene));
         rig.app.runFrames(10);
         CHECK(!game->ghostsVisible() || !game->hasGhosts());
-        rig.app.popScene();
-        rig.app.runFrames(2);
     }
     g.settings.ghosts.enabled = true;
     g.saveSettings();
