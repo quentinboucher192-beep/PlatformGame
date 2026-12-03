@@ -14201,13 +14201,6 @@
    ]
   },
   {
-   "fr": "chance",
-   "where": [
-    "game/enemies/EnemyDefinition.cpp",
-    "game/enemies/EnemyPackage.cpp"
-   ]
-  },
-  {
    "fr": "change d'étage avant la lame",
    "where": [
     "game/raid/RaidBots.cpp"

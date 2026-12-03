@@ -468,7 +468,7 @@ TEST_CASE("coop: same inputs, same team run; reference digests") {
     const Golden golden[] = {{2, "bb2676ab728f2c52", 1}, {3, "2ac42252542c66bd", 1}, {2, "91d4357955571446", 2}, {3, "c965b1d603d7a5d0", 2},
                              {2, "f7e9af3feb027a98", 3},  {3, "ccb9426b84949f0b", 3},  {2, "f7e9af3feb027a98", 4}, {3, "ccb9426b84949f0b", 4},
                              {2, "0bd106b842078fce", 4, 19},  {3, "8712b2ce21f03f39", 4, 19},
-                             {2, "COOP2_22", 4, 22},          {3, "COOP3_22", 4, 22}};
+                             {2, "09eaf7126fe9dcb5", 4, 22},          {3, "fcd53110442b845c", 4, 22}};
     int mismatches = 0;
     for (const auto& g : golden) {
         auto script = teamScript(g.players, 31, 120 * 40);

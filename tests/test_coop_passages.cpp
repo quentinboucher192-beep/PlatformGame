@@ -466,8 +466,8 @@ TEST_CASE("2.80 the same inputs give the same digests on two computers; rules 3 
     const Golden golden[] = {{2, 3, "e8a3a534b94445b3", 18}, {2, 4, "cbe132da7d60e543", 18}, {3, 3, "7b1cab268fc62ade", 18},
                              {3, 4, "2887c97997d446e2", 18}, {2, 3, "2a598c9b7ad17ee9", 19}, {2, 4, "2c248682b6c53c96", 19},
                              {3, 3, "cb00600dc7e6242c", 19}, {3, 4, "7c2b0c59e67efc39", 19},
-                             {2, 3, "PASS23_22", 22},        {2, 4, "PASS24_22", 22},
-                             {3, 3, "PASS33_22", 22},        {3, 4, "PASS34_22", 22}};
+                             {2, 3, "47a43fc369280976", 22},        {2, 4, "d2ee50233b06e93d", 22},
+                             {3, 3, "10b4c51feb1a40e1", 22},        {3, 4, "c60489fee416c158", 22}};
     CHECK(kSimulationVersion == 22);
     int mismatches = 0;
     for (const int sim : {18, 19, kSimulationVersion}) {

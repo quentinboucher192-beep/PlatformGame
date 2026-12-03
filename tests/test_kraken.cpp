@@ -243,25 +243,43 @@ TEST_CASE("kraken: « La Fosse des Abysses », the last level of Les Confins, th
 // ===================================================================== tentacles, tides
 
 TEST_CASE("kraken: its tentacles burst out of the floor on both sides of Nova, ink drips between them") {
-    Room r;
-    Enemy* e = r.spawn({1000.0f, kFloor - 220.0f});
-    REQUIRE(e != nullptr);
-    REQUIRE(e->forceAttack(*r.w, "etau"));
-    const float px = r.p().center().x;
-    while (e->state() == EnemyState::Telegraph) r.step();
-    const auto& walls = r.w->hazards().walls();
-    REQUIRE(walls.size() == 2);
-    for (const auto& wl : walls) {
-        CHECK(wl.look == "tentacle");
-        CHECK(std::abs(wl.rect.bottom() - kFloor) < 1.0f);  // out of the floor, under the swimming Kraken
+    // 2.111: where each drop falls is the Kraken's own random choice (its stream): over three fights (three
+    // seeds), every drop falls between the tentacles, and standing still there, Nova is hit.
+    int hurtFights = 0;
+    for (uint64_t seed : {7ull, 11ull, 23ull}) {
+        Room r(seed);
+        Enemy* e = r.spawn({1000.0f, kFloor - 220.0f});
+        REQUIRE(e != nullptr);
+        REQUIRE(e->forceAttack(*r.w, "etau"));
+        const float px = r.p().center().x;
+        while (e->state() == EnemyState::Telegraph) r.step();
+        const auto& walls = r.w->hazards().walls();
+        REQUIRE(walls.size() == 2);
+        for (const auto& wl : walls) {
+            CHECK(wl.look == "tentacle");
+            CHECK(std::abs(wl.rect.bottom() - kFloor) < 1.0f);  // out of the floor, under the swimming Kraken
+        }
+        const float left = std::min(walls[0].rect.center().x, walls[1].rect.center().x);
+        const float right = std::max(walls[0].rect.center().x, walls[1].rect.center().x);
+        CHECK(left < px);
+        CHECK(right > px);
+        // Standing still between them: the ink falls from above, between them.
+        int start = r.p().health;
+        int drops = 0;
+        for (int i = 0; i < 120 * 4; ++i) {
+            r.step();
+            if (r.w->hazards().walls().empty()) continue;  // the attack is over: what follows is another one
+            for (const Projectile& q : r.w->projectiles())
+                if (!q.fromPlayer && q.alive && q.age < kDt * 1.5f) {
+                    ++drops;
+                    CHECK(q.pos.x > left && q.pos.x < right);
+                }
+        }
+        CHECK(drops >= 3);
+        if (r.p().health < start) ++hurtFights;
+        CHECK(r.w->hazards().walls().empty());
     }
-    CHECK(std::min(walls[0].rect.center().x, walls[1].rect.center().x) < px);
-    CHECK(std::max(walls[0].rect.center().x, walls[1].rect.center().x) > px);
-    // Standing still between them: the ink falling from above hits her.
-    int start = r.p().health;
-    for (int i = 0; i < 120 * 4; ++i) r.step();
-    CHECK(r.p().health < start);
-    CHECK(r.w->hazards().walls().empty());
+    CHECK(hurtFights >= 1);
 }
 
 TEST_CASE("kraken: its tide of dark water floods the floor of its arena, holds, then goes down") {

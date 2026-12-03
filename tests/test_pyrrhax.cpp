@@ -359,7 +359,7 @@ TEST_CASE("pyrrhax: it lands where Nova stands, breathes a lasting cloud of fire
     CHECK(std::abs(e->attackMark().x - r.p().center().x) < 60.0f);
     // The player steps back out of its way, then stays still.
     int start = r.p().health;
-    bool perched = false, tookMore = false;
+    bool perched = false, tookMore = false, tookOff = false;
     float cloudLife = 0.0f;
     float cloudLeft = 0.0f, cloudRight = 0.0f;
     for (int i = 0; i < 120 * 8; ++i) {
@@ -384,6 +384,8 @@ TEST_CASE("pyrrhax: it lands where Nova stands, breathes a lasting cloud of fire
                 cloudRight = c.area.right();
                 break;
             }
+        // 2.111: once landed, it takes off again (what it does next is its own choice: it may land again later).
+        if (perched && !e->perched() && e->box.bottom() < kFloor - 100.0f) tookOff = true;
     }
     CHECK(perched);
     CHECK(tookMore);
@@ -394,8 +396,7 @@ TEST_CASE("pyrrhax: it lands where Nova stands, breathes a lasting cloud of fire
     // The player standing in it got burnt.
     CHECK(r.p().health < start);
     // It took off again.
-    CHECK(!e->perched());
-    CHECK(e->box.bottom() < kFloor - 100.0f);
+    CHECK(tookOff);
 }
 
 // ============================================================ fireballs, gust

@@ -17061,7 +17061,6 @@
     "poison": "poison",
     "Chaque partie d'un niveau se joue désormais de la même façon quel que soit le moment où vous l'atteignez : chaque ennemi tire ses propres choix et chaque zone entre deux points de contrôle attend votre arrivée. Aller plus vite n'est plus jamais puni par la chance. Les records, classements et replays d'avant ne sont plus comparables : à vous d'en établir de nouveaux !": "Every part of a level now plays out the same whenever you reach it: each enemy makes its own random choices and each zone between two checkpoints waits for you to arrive. Going faster is never punished by luck any more. Records, rankings and replays from before can no longer be compared: time to set new ones!",
     "Les nouvelles règles de la simulation rendent incomparable votre record de {0}": "The new rules of the simulation make your record of {0} no longer comparable",
-    "Nouvelles règles : tous les records repartent de zéro": "New rules: every record starts again from zero",
-    "chance": "chance"
+    "Nouvelles règles : tous les records repartent de zéro": "New rules: every record starts again from zero"
   }
 }

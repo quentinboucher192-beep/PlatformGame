@@ -1587,8 +1587,11 @@ d'une arrivée directe ; avec les règles de 21, le même détour change la zone
 71 258 ms) n'est plus montrée ni livrée (« Quand un niveau change », ci-dessus) : aucune course de la
 machine n'existe pour la simulation 22 tant qu'une nouvelle n'est pas calculée et publiée. Pour en
 repartir : `--seed-replay data/tas/sylvanox_01/ANY_PERCENT.cprz` (ses entrées sont lues sans contrôle
-de version ; elles ne se rejouent plus jusqu'au bout, mais chaque section offre ses images à la
-recherche, qui continue avec elles là où la course diverge), ou `--guide` (son tracé seulement).
+de version ; elles ne vont plus jusqu'à la sortie — « Course de départ : ne termine pas la catégorie
+(utilisée jusqu'où elle va) » —, mais chaque section offre ses images à la recherche, qui continue
+au-delà de l'endroit où la course diverge : vérifié sur 3 minutes, sans plantage), ou `--guide` (son
+tracé seulement). Une nouvelle course livrée demande un entraînement complet (ADMINISTRATION › TAS ou
+`--until-stopped`).
 
 ## États sauvegardés
 

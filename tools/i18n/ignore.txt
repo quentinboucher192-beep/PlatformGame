@@ -441,3 +441,4 @@ totem
 as
 phase.phaseSeconds
 = rewards.score
+chance
