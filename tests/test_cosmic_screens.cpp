@@ -22,7 +22,6 @@
 #include "ui/screens/CosmicScreensLayout.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/Navigation.h"
-#include "ui/screens/PauseLayout.h"
 #include "ui/screens/PauseScene.h"
 #include "ui/screens/ResultsScene.h"
 #include "ui/widgets/CosmicStyle2.h"
@@ -206,27 +205,7 @@ TEST_CASE("cosmic screens: every label fits its place in French and in English")
             for (auto [s, size, room] : {std::tuple{"SYSTÈME KEPLER-VOSS", 44.0f * M.unit, M.title.w}, std::tuple{"NIVEAU TERMINÉ", 50.0f * R.unit, R.title.w},
                                          std::tuple{"NOUVEAU RECORD !", 32.0f * R.unit, R.record.w}, std::tuple{"PREMIÈRE VICTOIRE !", 32.0f * R.unit, R.record.w}})
                 CHECK(ui.text().measure(i18n::tr(s), FontFace::Title, size * 0.6f).x <= room);
-            // The pause's plates, at the comfortable and the tight sizes of its column.
-            for (float screenH : {ui.screenH(), ui.screenH() * 2.0f}) {
-                const PauseLayout P = pauseLayout(9, 5, true, ui.scale(), screenH);
-                const float pu = ui.s(P.buttonH) / 64.0f, bw = ui.s(560 - 120);
-                for (const char* s : {"Reprendre", "Recommencer", "Paramètres", "Guide des pouvoirs", "Touches de ce niveau", "Fantômes (masqués)",
-                                      "Retour à l'éditeur", "Retour à l'entraînement", "Retour à l'administration", "Confirmer : passer le didacticiel",
-                                      "Passer le didacticiel", "Confirmer : quitter le niveau", "Retour au menu"})
-                    CHECK(plateFits(ui, s, bw, pu, true, true));
-                // The switch rows: the label, then the state (« NON CLASSÉ » with it when Invincible is shown), the
-                // switch and the « › » in the room kept at the right; the state's lines within the plate's height.
-                for (bool unranked : {false, true}) {
-                    const PauseSwitchRight sw = pauseSwitchRight(ui, pu, unranked);
-                    CHECK(plateFits(ui, "Mode concentré", bw, pu, false, true, sw.width));
-                    if (unranked) CHECK(plateFits(ui, "Invincible (admin)", bw, pu, false, true, sw.width));
-                    for (const std::string* t : {&sw.on, &sw.off, unranked ? &sw.onUnranked : &sw.on, unranked ? &sw.unranked : &sw.off})
-                        CHECK(ui.text().measure(*t, FontFace::Bold, ui.s(sw.font)).x <= sw.stateW + 0.5f);
-                    CHECK(sw.font * ui.scale() >= 11.5f - 0.01f);
-                    CHECK((sw.twoLines ? 2.0f : 1.0f) * sw.lineH <= 64.0f * pu - 4.0f * pu);
-                    CHECK(sw.arrowH <= 64.0f * pu - 8.0f * pu && sw.switchH < sw.arrowH);
-                }
-            }
+            // The pause (2.113): measured with its texts in tests/test_pause_menu.cpp.
             // ONLINE's column.
             {
                 const float pu = ui.s(50) / 64.0f, pw = ui.s(272 - 18);
@@ -281,7 +260,7 @@ TEST_CASE("cosmic screens: the pause and the results, by the keyboard") {
         rig.press(SDL_SCANCODE_DOWN, SDLK_DOWN);
         CHECK(ui.focused("pause/restart"));
         rig.press(SDL_SCANCODE_DOWN, SDLK_DOWN);
-        CHECK(ui.focused("pause/settings"));
+        CHECK(ui.focused("pause/quit"));  // 2.113: REPRENDRE, RECOMMENCER, QUITTER, then the tab's rows
         rig.press(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
         CHECK(rig.app.sceneCount() == 1);  // Échap: back to the run
 
@@ -319,6 +298,8 @@ TEST_CASE("cosmic screens: the pause's « Mode concentré », its switch and its
         rig.app.runFrames(20);
         rig.app.pushScene(std::make_unique<PauseScene>(g, *game));
         rig.app.runFrames(10);
+        // 2.113: « Mode concentré » is in the tab « Réglages » (Q: the last tab, from the first).
+        rig.press(SDL_SCANCODE_Q, SDLK_Q);
         // Entrée on the row: its switch. The UI frame begins in the run drawn under the pause (a covered scene):
         // Entrée / A still reach the pause's plates.
         ui.setFocus("pause/focus");
@@ -346,13 +327,11 @@ TEST_CASE("cosmic screens: the pause's « Mode concentré », its switch and its
         CHECK(!g.settings.gameplay.focusMode);
         CHECK(ui.focused("pause/focus"));
         // The mouse: a click on the « › » opens the editor without touching the switch; elsewhere on the row, the
-        // switch. The « › » is at the plate's right whether the row slid with the focus or not (16 reference
-        // pixels of the plate): 18 + 40 at rest, 2 + 40 slid.
+        // switch. 2.113: the « › » is the row's last 18 + 42 reference pixels but its margin.
         rig.app.runFrames(2);
         Rect row;
         CHECK(ui.navigableRect("pause/focus", row));
-        const float pu = row.h / 64.0f;
-        click(row.right() - 30.0f * pu, row.center().y);
+        click(row.right() - 39.0f * ui.scale(), row.center().y);
         rig.app.runFrames(3);
         CHECK(rig.app.sceneCount() == 3);
         CHECK(!g.settings.gameplay.focusMode);

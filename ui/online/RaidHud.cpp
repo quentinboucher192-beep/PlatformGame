@@ -760,16 +760,22 @@ void Minimap::drawSmall(UIContext& ui, ResourceManager& res, const GameWorld& w,
 
 void Minimap::drawLarge(UIContext& ui, ResourceManager& res, const GameWorld& w, const Rect& r, const std::string& title, const std::string& header,
                         Color headerColor, const std::vector<Mark>& marks, const std::vector<MagmaArea>& magma, Vec2 focus, float pan,
-                        const std::vector<ZoneChip>& zones, const std::string& closeHint) {
+                        const std::vector<ZoneChip>& zones, const std::string& closeHint, bool framed) {
     const bool ready = ensure(ui, res, w);
     Renderer& rr = ui.r();
-    rr.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 150});
-    ui.panel(r, true, 16);
-    const float pad = ui.s(24), x = r.x + pad, iw = r.w - pad * 2;
-    // Title at the left, the danger now at the right (each in its measured share of the row).
-    const float headerW = header.empty() ? 0.0f : std::min(textW(ui, header, 18, FontFace::Bold), iw * 0.45f);
-    fit(ui, title, {x, r.y + ui.s(30)}, 24, iw - (headerW > 0.0f ? headerW + ui.s(20) : 0.0f), kText, FontFace::Bold);
-    if (!header.empty()) fit(ui, header, {r.right() - pad, r.y + ui.s(30)}, 18, headerW, headerColor, FontFace::Bold, Align::Right);
+    if (framed) {
+        rr.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 150});
+        ui.panel(r, true, 16);
+    }
+    const float pad = framed ? ui.s(24) : 0.0f, x = r.x + pad, iw = r.w - pad * 2;
+    if (framed) {
+        // Title at the left, the danger now at the right (each in its measured share of the row).
+        const float headerW = header.empty() ? 0.0f : std::min(textW(ui, header, 18, FontFace::Bold), iw * 0.45f);
+        fit(ui, title, {x, r.y + ui.s(30)}, 24, iw - (headerW > 0.0f ? headerW + ui.s(20) : 0.0f), kText, FontFace::Bold);
+        if (!header.empty()) fit(ui, header, {r.right() - pad, r.y + ui.s(30)}, 18, headerW, headerColor, FontFace::Bold, Align::Right);
+    } else if (!header.empty()) {
+        fit(ui, header, {x, r.y + ui.s(12)}, 18, iw, headerColor, FontFace::Bold);  // the danger now, on its own line
+    }
     // From the bottom up: how to close it, the legend, the branch's zones; the map takes the rest.
     float bottom = r.bottom() - pad;
     fit(ui, closeHint, {r.center().x, bottom - ui.s(10)}, 15, iw, kDim, FontFace::Body, Align::Center);
@@ -813,7 +819,7 @@ void Minimap::drawLarge(UIContext& ui, ResourceManager& res, const GameWorld& w,
         for (const ZoneChip& z : zones) twoLines = twoLines || !z.missing.empty();
         const float chipH = ui.s(twoLines ? 52.0f : 34.0f), gap = ui.s(8);
         for (const ZoneChip& z : zones) {
-            const std::string t = z.name + " · " + z.state;
+            const std::string t = i18n::keep(i18n::tr(z.name) + " · " + i18n::tr(z.state));  // as drawn below
             const float mw = z.missing.empty() ? 0.0f : std::min(textW(ui, z.missing, 12), iw / 3.0f);
             const float cw = std::min(iw, std::max(textW(ui, t, 14, FontFace::Bold), mw) + ui.s(24));
             if (cx + cw > x + iw && cx > x) {
@@ -830,16 +836,16 @@ void Minimap::drawLarge(UIContext& ui, ResourceManager& res, const GameWorld& w,
             rr.fillRoundedRect(cr, ui.s(10), z->here ? Color{60, 44, 20, 240} : Color{26, 33, 72, 245});
             rr.drawRoundedRect(cr, ui.s(10), z->here ? kGold : z->color.withAlpha(140), ui.s(z->here ? 2.0f : 1.0f));
             if (twoLines) {
-                fit(ui, z->name + " · " + z->state, {cr.center().x, cr.y + ui.s(16)}, 14, cr.w - ui.s(16), z->here ? kGold : z->color, FontFace::Bold,
+                fit(ui, i18n::keep(i18n::tr(z->name) + " · " + i18n::tr(z->state)), {cr.center().x, cr.y + ui.s(16)}, 14, cr.w - ui.s(16), z->here ? kGold : z->color, FontFace::Bold,
                     Align::Center);
                 if (!z->missing.empty()) fit(ui, z->missing, {cr.center().x, cr.y + ui.s(37)}, 12, cr.w - ui.s(16), kDim, FontFace::Body, Align::Center);
             } else {
-                fit(ui, z->name + " · " + z->state, cr.center(), 14, cr.w - ui.s(16), z->here ? kGold : z->color, FontFace::Bold, Align::Center);
+                fit(ui, i18n::keep(i18n::tr(z->name) + " · " + i18n::tr(z->state)), cr.center(), 14, cr.w - ui.s(16), z->here ? kGold : z->color, FontFace::Bold, Align::Center);
             }
         }
         bottom -= ui.s(12);
     }
-    const float top = r.y + ui.s(56);
+    const float top = framed ? r.y + ui.s(56) : r.y + (header.empty() ? 0.0f : ui.s(30));
     Rect area{x, top, iw, bottom - top};
     if (!ready || area.h < ui.s(40)) return;
     // The zone: its whole width when that keeps it at least 35 % of the room's height, else a window

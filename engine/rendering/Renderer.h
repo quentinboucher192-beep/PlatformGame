@@ -79,6 +79,8 @@ public:
 
     void pushClip(const Rect& r);
     void popClip();
+    /// The clip in force (nullptr: none).
+    const Rect* currentClip() const { return clipStack_.empty() ? nullptr : &clipStack_.back(); }
 
     /// 2.60, display only: every colour drawn is multiplied by this opacity (0..1), textures
     /// and text included (a block of the HUD faded over the action). Restore it after use.

@@ -314,9 +314,21 @@
    ]
   },
   {
+   "fr": "+ {0} autre joueur",
+   "where": [
+    "ui/screens/PauseMenu.cpp"
+   ]
+  },
+  {
    "fr": "+ {0} autre lien (cartes des branches)",
    "where": [
     "ui/screens/RaidTitanScene.cpp"
+   ]
+  },
+  {
+   "fr": "+ {0} autre succès suivi",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -326,9 +338,21 @@
    ]
   },
   {
+   "fr": "+ {0} autres joueurs",
+   "where": [
+    "ui/screens/PauseMenu.cpp"
+   ]
+  },
+  {
    "fr": "+ {0} autres liens (cartes des branches)",
    "where": [
     "ui/screens/RaidTitanScene.cpp"
+   ]
+  },
+  {
+   "fr": "+ {0} autres succès suivis",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -567,12 +591,6 @@
    "fr": "1 m = 1 tuile (16 px)",
    "where": [
     "ui/screens/ReplayScene.cpp"
-   ]
-  },
-  {
-   "fr": "1 place libre : « Modifier » pour suivre un autre succès",
-   "where": [
-    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -1454,6 +1472,18 @@
    ]
   },
   {
+   "fr": "a quitté la partie",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "a quitté le raid",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "a regardé un replay de {0}",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -2331,6 +2361,7 @@
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/PauseScene.cpp",
     "ui/screens/ProjectsScene.cpp",
+    "ui/screens/RaidGameScene.cpp",
     "ui/widgets/CosmicStyle.cpp"
    ]
   },
@@ -3774,6 +3805,7 @@
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/OnlineMigration.cpp",
     "ui/screens/OnlineSettingsScene.cpp",
+    "ui/screens/PauseMenu.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/ProjectsScene.cpp",
     "ui/screens/RaidEventScene.cpp",
@@ -5691,6 +5723,12 @@
    ]
   },
   {
+   "fr": "Atelier",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "ATELIER : supprimer un niveau publié propose aussi de le retirer des NIVEAUX EN LIGNE. Notifications : niveau EXTRÊME vérifié, réponse dans un projet, retrait d'un projet.",
    "where": [
     "data/news/changelog.json"
@@ -6747,6 +6785,12 @@
    "fr": "Aucun dégât compté zone par zone pour ce joueur.",
    "where": [
     "ui/online/ContribTable.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun dégât, une chute ramène au sol",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -11863,7 +11907,8 @@
     "ui/screens/AdminEnemiesDelete.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/CoopLobbyScene.cpp",
-    "ui/screens/MainMenuScene.cpp"
+    "ui/screens/MainMenuScene.cpp",
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -12178,16 +12223,12 @@
    ]
   },
   {
-   "fr": "CARTE",
-   "where": [
-    "ui/screens/PauseScene.cpp"
-   ]
-  },
-  {
    "fr": "Carte",
    "where": [
     "ui/screens/AdminTasMap.cpp",
     "ui/screens/AdminTasMemory.cpp",
+    "ui/screens/PauseScene.cpp",
+    "ui/screens/RaidGameScene.cpp",
     "ui/screens/StatisticsLevels.cpp"
    ]
   },
@@ -13152,6 +13193,12 @@
    ]
   },
   {
+   "fr": "Ce qu'il reste à faire, zones, journal, groupe, titan",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Ce qu'ils font : {0}",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -13764,6 +13811,12 @@
    "fr": "Cet essai a été refusé.",
    "where": [
     "server/src/challenges.ts"
+   ]
+  },
+  {
+   "fr": "Cet essai s'arrête, sans record",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -14669,6 +14722,19 @@
    ]
   },
   {
+   "fr": "Chaque pouvoir expliqué, avec sa démonstration",
+   "where": [
+    "ui/screens/CoopGameScene.cpp",
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "Chaque pouvoir garde sa touche dans ce niveau",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "Chaque pouvoir garde sa touche dans tout le niveau, quel que soit son emplacement. Vos choix ne valent que pour vous : pour ce niveau, et pour les niveaux qui ont exactement les mêmes touches si l'option ci-dessous est cochée ; « Par défaut » reprend la touche du niveau.",
    "where": [
     "ui/screens/LevelPowerKeysScene.cpp"
@@ -15365,12 +15431,6 @@
    "where": [
     "editors/shared/PropertyEditor.cpp",
     "ui/screens/AchievementsScene.cpp"
-   ]
-  },
-  {
-   "fr": "Choisir des succès",
-   "where": [
-    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -18109,7 +18169,8 @@
    "where": [
     "ui/screens/AdminGifts.cpp",
     "ui/screens/ContentManagerScene.cpp",
-    "ui/screens/DownloadedReplaysUi.cpp"
+    "ui/screens/DownloadedReplaysUi.cpp",
+    "ui/screens/PauseMenu.cpp"
    ]
   },
   {
@@ -19112,6 +19173,7 @@
   {
    "fr": "Coopération",
    "where": [
+    "ui/screens/CoopGameScene.cpp",
     "ui/screens/MainMenuScene.cpp"
    ]
   },
@@ -19123,6 +19185,12 @@
   },
   {
    "fr": "Coopération et raids : l'âme d'un joueur à terre tombe à la verticale jusqu'au sol sous le point de sa mort : tué en plein saut, il attend juste dessous. Au-dessus du vide, d'un liquide mortel, de pics, d'un sol trop bas ou d'une porte, elle va sur son dernier endroit sûr (sol ferme, hors liquide et hors danger, toujours atteignable à pied) : mort dans le magma, l'acide, sur des pics, en l'air ou dans le vide, il peut toujours être relevé. L'âme glisse jusqu'à sa place, une marque au sol montre où réanimer, et une flèche la montre quand elle est hors de l'écran. Si un liquide monte sur l'âme, elle remonte au-dessus. Dans un raid, une âme n'attend jamais dans un passage ni une porte (elle va sur le dernier endroit sûr du joueur, ou sur le sol sûr le plus proche) : réanimer un joueur ne fait jamais changer le groupe de zone.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Coopération et raids : la même pause, avec l'onglet Groupe (cœurs, « À TERRE », distance et latence quand elle est mesurée), la carte de la zone en raid ; en ligne, un bandeau rouge rappelle que la partie continue.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -19396,6 +19464,12 @@
   },
   {
    "fr": "Correctif : des symboles s'affichaient comme des carrés vides dans le HUD des raids, la légende de la carte d'une branche et la carte du titan (coches, croix, flèches doubles, losanges). Ils sont remplacés par des signes que les polices du jeu contiennent (« OK », « + », « ◊ », « ■ », « ◀▶ », « – ») ; un test vérifie désormais que chaque texte du jeu, en français et en anglais, n'utilise que des caractères présents dans ses polices.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Correctif : décocher « Afficher les fantômes » est enfin gardé ; les fantômes choisis avant la partie, ceux de l'entraînement et des défis ne reviennent plus à l'essai suivant, et la touche G garde aussi son choix.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -23748,7 +23822,8 @@
   {
    "fr": "Didacticiel",
    "where": [
-    "ui/screens/FilmCatalog.cpp"
+    "ui/screens/FilmCatalog.cpp",
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -25783,7 +25858,8 @@
   {
    "fr": "Défi",
    "where": [
-    "ui/screens/AdminScene.cpp"
+    "ui/screens/AdminScene.cpp",
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -28183,6 +28259,13 @@
    ]
   },
   {
+   "fr": "En ligne · la partie continue",
+   "where": [
+    "ui/screens/CoopGameScene.cpp",
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "en ligne · téléchargé si choisi",
    "where": [
     "ui/screens/GhostSetupScene.cpp",
@@ -28732,6 +28815,13 @@
    ]
   },
   {
+   "fr": "ennemi vaincu",
+   "where": [
+    "ui/screens/CoopGameScene.cpp",
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "Ennemi « {0} » absent du package",
    "where": [
     "packaging/PackageImporter.cpp"
@@ -29038,6 +29128,13 @@
    ]
   },
   {
+   "fr": "ennemis vaincus",
+   "where": [
+    "ui/screens/CoopGameScene.cpp",
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "Ennemis vaincus : {0} / {1}",
    "where": [
     "game/gameplay/Hud.h"
@@ -29060,6 +29157,12 @@
    "where": [
     "ui/screens/PlanetMapScene.cpp",
     "ui/screens/ResultsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ennemis, embuscade, boss, alliés",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -29405,7 +29508,14 @@
     "ui/screens/AdminTasCurve.cpp",
     "ui/screens/BossStatsScene.cpp",
     "ui/screens/GhostSetupScene.cpp",
+    "ui/screens/PauseScene.cpp",
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "Entraînement : la pause montre le segment, l'essai et le meilleur temps ; Recommencer part du segment ou de la startpos (← →) ; la touche « Recommencer » (R / Vue) marche aussi dans la pause.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -29502,6 +29612,12 @@
    "fr": "ENTRAÎNEMENT TERMINÉ",
    "where": [
     "ui/screens/ChallengesScene.cpp"
+   ]
+  },
+  {
+   "fr": "Entraînement · non classé",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -30222,7 +30338,8 @@
   {
    "fr": "essai",
    "where": [
-    "game/achievements/AchievementSuggestions.cpp"
+    "game/achievements/AchievementSuggestions.cpp",
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -30265,7 +30382,8 @@
   {
    "fr": "essais",
    "where": [
-    "game/achievements/AchievementSuggestions.cpp"
+    "game/achievements/AchievementSuggestions.cpp",
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -30978,12 +31096,6 @@
    ]
   },
   {
-   "fr": "Faire défiler : glisser, molette, ← → ou LB / RB",
-   "where": [
-    "ui/screens/PauseScene.cpp"
-   ]
-  },
-  {
    "fr": "Faire taire la voûte : vaincre sa garde",
    "where": [
     "data/raids/asterion/crane/branch.json"
@@ -31140,12 +31252,6 @@
    ]
   },
   {
-   "fr": "Fantômes (masqués)",
-   "where": [
-    "ui/screens/PauseScene.cpp"
-   ]
-  },
-  {
    "fr": "FANTÔMES : ÉCART ET SEGMENTS",
    "where": [
     "ui/screens/GhostRun.cpp"
@@ -31182,9 +31288,27 @@
    ]
   },
   {
+   "fr": "Fantômes masqués (aucun ne s'affiche)",
+   "where": [
+    "ui/screens/GhostSetupScene.cpp"
+   ]
+  },
+  {
+   "fr": "Fantômes masqués : « Afficher les fantômes » dans « Options d'affichage » pour les voir.",
+   "where": [
+    "ui/screens/GhostSetupScene.cpp"
+   ]
+  },
+  {
    "fr": "Fantômes translucides colorés avec contour lumineux, nom et temps de référence ; aucune collision, aucun déclenchement : purement visuels. Touche G (clic du stick gauche) pour les masquer.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Fantômes visibles",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -32503,6 +32627,12 @@
    "fr": "flèches haut / bas : joueurs",
    "where": [
     "ui/online/ContribTable.cpp"
+   ]
+  },
+  {
+   "fr": "Flèches hors écran",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -34604,6 +34734,12 @@
    ]
   },
   {
+   "fr": "Glisser, molette ou ← → pour faire défiler · le groupe continue à jouer",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Glissez ici un .cenemy, ou enemy.json + animation.json + sprite.png",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
@@ -34800,6 +34936,12 @@
    "fr": "Graphismes, audio, clavier, manette et langue.",
    "where": [
     "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "Graphismes, audio, clavier, manette, jeu",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -35102,6 +35244,7 @@
     "game/raid/RaidChat.cpp",
     "ui/online/RaidHud.cpp",
     "ui/online/RaidMenu.cpp",
+    "ui/screens/CoopGameScene.cpp",
     "ui/screens/RaidGameScene.cpp",
     "ui/screens/RaidWorldScene.cpp"
    ]
@@ -35473,6 +35616,12 @@
    ]
   },
   {
+   "fr": "Groupes, contributions, carte du titan",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Grèce",
    "where": [
     "data/online/countries.json",
@@ -35570,6 +35719,7 @@
    "fr": "Guide des pouvoirs",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "ui/screens/CoopGameScene.cpp",
     "ui/screens/PauseScene.cpp"
    ]
   },
@@ -36527,8 +36677,15 @@
    ]
   },
   {
-   "fr": "HUD du mode concentré",
+   "fr": "HUD réduit à l'essentiel",
    "where": [
+    "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "HUD réduit à l'essentiel · → pour le personnaliser",
+   "where": [
+    "ui/screens/CoopGameScene.cpp",
     "ui/screens/PauseScene.cpp"
    ]
   },
@@ -37185,6 +37342,12 @@
    "fr": "Il n'a pas d'attaque.",
    "where": [
     "editors/enemy_editor/EnemyEditorParts.cpp"
+   ]
+  },
+  {
+   "fr": "Il ne sera plus proposé",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -38388,13 +38551,13 @@
   {
    "fr": "interrupteur|Activé",
    "where": [
-    "ui/screens/PauseScene.cpp"
+    "ui/screens/PauseMenu.cpp"
    ]
   },
   {
    "fr": "interrupteur|Désactivé",
    "where": [
-    "ui/screens/PauseScene.cpp"
+    "ui/screens/PauseMenu.cpp"
    ]
   },
   {
@@ -39575,6 +39738,12 @@
    ]
   },
   {
+   "fr": "Joueurs invités",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "JOUEURS INVITÉS AU TEST",
    "where": [
     "ui/online/RaidTestGuests.cpp"
@@ -39583,8 +39752,7 @@
   {
    "fr": "Joueurs invités · {0}",
    "where": [
-    "ui/screens/AdminRaids.cpp",
-    "ui/screens/RaidGameScene.cpp"
+    "ui/screens/AdminRaids.cpp"
    ]
   },
   {
@@ -40717,6 +40885,12 @@
    "fr": "L'équipe n'a plus de réanimation : vous restez à terre jusqu'à la fin de la tentative",
    "where": [
     "ui/screens/DownedView.cpp"
+   ]
+  },
+  {
+   "fr": "L'équipe repart d'où elle s'est arrêtée",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
    ]
   },
   {
@@ -42064,6 +42238,12 @@
    ]
   },
   {
+   "fr": "La partie continue : les autres réglages s'ouvrent depuis le menu principal, après la partie.",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
    "fr": "La partie continue pendant la pause : vous pouvez encore être touché.",
    "where": [
     "ui/screens/CoopGameScene.cpp"
@@ -42110,6 +42290,13 @@
    "fr": "La partie et le chrono sont en pause. Rebranchez la manette (ou réveillez-la) : la partie reprend après un compte à rebours de 3 secondes.",
    "where": [
     "ui/screens/DeviceLostUi.cpp"
+   ]
+  },
+  {
+   "fr": "La partie ne s'est pas arrêtée",
+   "where": [
+    "ui/screens/CoopGameScene.cpp",
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -42587,6 +42774,12 @@
    "fr": "La tempe du titan. Un golem la garde ; son levier ouvre le passage vers les nerfs. Une paroi mène à la voûte.",
    "where": [
     "data/raids/asterion/crane/zone_6.json"
+   ]
+  },
+  {
+   "fr": "La tentative s'arrête pour toute l'équipe",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
    ]
   },
   {
@@ -43356,9 +43549,21 @@
    ]
   },
   {
+   "fr": "Le chrono repart de zéro, au début du niveau",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "Le chrono repart en même temps que la partie.",
    "where": [
     "ui/screens/DeviceLostUi.cpp"
+   ]
+  },
+  {
+   "fr": "Le chrono repart où il s'est arrêté",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -43456,6 +43661,12 @@
    "fr": "Le combat final se joue pendant l'événement, pour les inscrits.",
    "where": [
     "ui/screens/RaidTitanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Le combat reprend depuis le début",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -45587,6 +45798,12 @@
    ]
   },
   {
+   "fr": "Le raid ne s'est pas arrêté",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "le Ralenti",
    "where": [
     "game/levels/CampaignPipeline.cpp"
@@ -46110,6 +46327,12 @@
    "fr": "Le test n'a pas encore commencé : réessayez dans un instant.",
    "where": [
     "server/src/raidTests.ts"
+   ]
+  },
+  {
+   "fr": "Le test s'arrête ici",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -48304,6 +48527,12 @@
    ]
   },
   {
+   "fr": "Leur rôle, ce qu'ils font, où ils vont",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Leurre holographique",
    "where": [
     "data/powers/decoy.json",
@@ -50391,6 +50620,12 @@
    ]
   },
   {
+   "fr": "meilleur",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "MEILLEUR (DANS LA SOB)",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
@@ -50804,12 +51039,6 @@
    ]
   },
   {
-   "fr": "Menu du raid · groupes, contributions, carte du titan",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
-   ]
-  },
-  {
    "fr": "MENU DU RAID · {0}",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -50831,6 +51060,12 @@
    "fr": "Menu haut",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Menu pause repensé, le même partout : en haut le mode, le niveau, le chrono et l'écart avec votre record au dernier point de passage franchi (quand il existe) ; à gauche Reprendre, Recommencer et Quitter (confirmé sur place) ; à droite des onglets (LB / RB, Q / E, la souris) : Partie (éclats, morts, ennemis, parcours, succès suivis), Carte et Réglages.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -51598,6 +51833,7 @@
    "fr": "Mode concentré",
    "where": [
     "engine/input/InputTypes.cpp",
+    "ui/screens/CoopGameScene.cpp",
     "ui/screens/GameScene.cpp",
     "ui/screens/HudEditorScene.cpp",
     "ui/screens/PauseScene.cpp"
@@ -52504,6 +52740,13 @@
    ]
   },
   {
+   "fr": "mort",
+   "where": [
+    "ui/screens/CoopGameScene.cpp",
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "Mort instantanée",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -52518,6 +52761,13 @@
     "ui/screens/ResultsScene.cpp",
     "ui/screens/StatisticsLevels.cpp",
     "ui/widgets/Charts.cpp"
+   ]
+  },
+  {
+   "fr": "morts",
+   "where": [
+    "ui/screens/CoopGameScene.cpp",
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -53097,6 +53347,12 @@
    "fr": "même PC, réseau local ou en ligne",
    "where": [
     "data/trailer/trailer.json"
+   ]
+  },
+  {
+   "fr": "Même segment, mêmes réglages",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -54540,7 +54796,7 @@
    "where": [
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/OnlineRankingScene.cpp",
-    "ui/screens/PauseScene.cpp"
+    "ui/screens/PauseMenu.cpp"
    ]
   },
   {
@@ -55138,6 +55394,12 @@
    "fr": "Nouvel ennemi",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Nouvel essai, depuis le début du segment",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -56590,7 +56852,14 @@
   {
    "fr": "Onglets",
    "where": [
+    "ui/screens/PauseMenu.cpp",
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "onglet|Partie",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -56634,6 +56903,12 @@
    "fr": "Opacité {0} · panneau des segments",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
+   ]
+  },
+  {
+   "fr": "Opacité, noms, écarts et couleurs",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -57943,8 +58218,7 @@
   {
    "fr": "Paramètres",
    "where": [
-    "ui/screens/MainMenuScene.cpp",
-    "ui/screens/PauseScene.cpp"
+    "ui/screens/MainMenuScene.cpp"
    ]
   },
   {
@@ -58041,6 +58315,7 @@
   {
    "fr": "Parcours",
    "where": [
+    "ui/screens/PauseMenu.cpp",
     "ui/screens/RaceScene.cpp"
    ]
   },
@@ -59900,9 +60175,7 @@
   {
    "fr": "PAUSE",
    "where": [
-    "ui/screens/CoopGameScene.cpp",
-    "ui/screens/PauseScene.cpp",
-    "ui/screens/RaidGameScene.cpp"
+    "ui/screens/PauseMenu.cpp"
    ]
   },
   {
@@ -60199,7 +60472,8 @@
   {
    "fr": "Pensées des joueurs simulés (tests)",
    "where": [
-    "ui/screens/HudEditorScene.cpp"
+    "ui/screens/HudEditorScene.cpp",
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -60291,12 +60565,6 @@
    "fr": "Personnaliser le HUD (place et taille de chaque élément)",
    "where": [
     "ui/screens/SettingsScene.cpp"
-   ]
-  },
-  {
-   "fr": "Personnaliser le HUD du mode concentré",
-   "where": [
-    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -61075,12 +61343,6 @@
    "fr": "Place libre : un joueur du réseau local la prend en rejoignant la partie.",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
-   ]
-  },
-  {
-   "fr": "Place libre — « Modifier » pour suivre un succès",
-   "where": [
-    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -62478,6 +62740,12 @@
    ]
   },
   {
+   "fr": "point de passage {0} sur {1} · {2} %",
+   "where": [
+    "ui/screens/PauseMenu.cpp"
+   ]
+  },
+  {
    "fr": "Point de sauvegarde",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -63376,6 +63644,18 @@
    "fr": "Pour participer aux classements, vous créez un compte avec un pseudonyme et un mot de passe. Le pseudonyme est public. Le mot de passe n'est jamais stocké en clair : seule une empreinte irréversible (PBKDF2-SHA-256 avec sel) est conservée. Vous êtes responsable de la confidentialité de votre mot de passe. Les pseudonymes injurieux, trompeurs ou usurpant l'identité d'une autre personne sont interdits.",
    "where": [
     "data/online/terms_fr.txt"
+   ]
+  },
+  {
+   "fr": "Pour tester ce raid avec eux",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Pour tous les joueurs",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -65714,7 +65994,7 @@
    ]
   },
   {
-   "fr": "Quitter le raid (retour à la carte)",
+   "fr": "Quitter le raid",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -65727,18 +66007,6 @@
   },
   {
    "fr": "Quitter le test",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
-   ]
-  },
-  {
-   "fr": "Quitter le test (retour à l'administration)",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
-   ]
-  },
-  {
-   "fr": "Quitter le test (un joueur simulé reprend votre place)",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -67371,7 +67639,7 @@
     "engine/input/InputTypes.cpp",
     "ui/screens/BossTrainingScene.cpp",
     "ui/screens/ChallengesScene.cpp",
-    "ui/screens/PauseScene.cpp",
+    "ui/screens/PauseMenu.cpp",
     "ui/screens/ResultsScene.cpp"
    ]
   },
@@ -67379,12 +67647,6 @@
    "fr": "Recommencer : contre-la-montre, entraînement, défis et leurs écrans de fin.",
    "where": [
     "ui/screens/SettingsScene.cpp"
-   ]
-  },
-  {
-   "fr": "Recommencer la tentative",
-   "where": [
-    "ui/screens/CoopGameScene.cpp"
    ]
   },
   {
@@ -69419,11 +69681,9 @@
   {
    "fr": "Reprendre",
    "where": [
-    "ui/screens/CoopGameScene.cpp",
     "ui/screens/DeviceLostUi.cpp",
     "ui/screens/MainMenuScene.cpp",
-    "ui/screens/PauseScene.cpp",
-    "ui/screens/RaidGameScene.cpp",
+    "ui/screens/PauseMenu.cpp",
     "ui/screens/TrainingMarksScene.cpp"
    ]
   },
@@ -69948,7 +70208,8 @@
   {
    "fr": "Retour aux défis",
    "where": [
-    "ui/screens/ChallengesScene.cpp"
+    "ui/screens/ChallengesScene.cpp",
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -70021,6 +70282,7 @@
    "fr": "Retour à l'administration",
    "where": [
     "ui/screens/PauseScene.cpp",
+    "ui/screens/RaidGameScene.cpp",
     "ui/screens/TutorialScenes.cpp"
    ]
   },
@@ -70065,6 +70327,12 @@
    "fr": "Retour à la carte de la branche",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Retour à la fiche du boss",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -70410,6 +70678,12 @@
    "fr": "Rien n'a encore été donné en récompense ici : Calendrier des défis › Récompenses.",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Rien n'est gardé",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -71174,6 +71448,12 @@
    ]
   },
   {
+   "fr": "réanimation restante",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Réanimations",
    "where": [
     "game/online/RaidRecap.cpp"
@@ -71225,6 +71505,12 @@
    "fr": "réanimations incohérentes",
    "where": [
     "server/src/coopRace.ts"
+   ]
+  },
+  {
+   "fr": "réanimations restantes",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
    ]
   },
   {
@@ -71676,8 +71962,11 @@
    "fr": "Réglages",
    "where": [
     "ui/screens/AdminCreations.cpp",
+    "ui/screens/CoopGameScene.cpp",
     "ui/screens/MainMenuScene.cpp",
-    "ui/screens/NotificationsScene.cpp"
+    "ui/screens/NotificationsScene.cpp",
+    "ui/screens/PauseScene.cpp",
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -74198,6 +74487,7 @@
    "where": [
     "ui/screens/AdminTasMind.cpp",
     "ui/screens/GhostRun.cpp",
+    "ui/screens/PauseScene.cpp",
     "ui/screens/ReplayScene.cpp",
     "ui/screens/SegmentsScene.cpp",
     "ui/screens/StatisticsLevels.cpp"
@@ -74207,6 +74497,7 @@
    "fr": "segment",
    "where": [
     "game/ghost/StartPosStore.cpp",
+    "ui/screens/PauseScene.cpp",
     "ui/screens/SegmentsScene.cpp",
     "ui/screens/StatisticsLevels.cpp"
    ]
@@ -75202,6 +75493,12 @@
   },
   {
    "fr": "Seulement ce que vous avez déjà exploré",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "Seulement ce que vous avez déjà exploré · glisser, molette ou ← → pour la faire défiler",
    "where": [
     "ui/screens/PauseScene.cpp"
    ]
@@ -76996,6 +77293,12 @@
    ]
   },
   {
+   "fr": "Startpos",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "startpos",
    "where": [
     "game/ghost/PersonalBests.cpp",
@@ -77679,15 +77982,10 @@
    ]
   },
   {
-   "fr": "SUCCÈS SUIVIS",
-   "where": [
-    "ui/screens/PauseScene.cpp"
-   ]
-  },
-  {
    "fr": "Succès suivis",
    "where": [
-    "ui/screens/AchievementsScene.cpp"
+    "ui/screens/AchievementsScene.cpp",
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -77857,6 +78155,12 @@
    "fr": "Suivre les essayeurs",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Suivre un succès",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -80331,7 +80635,7 @@
    ]
   },
   {
-   "fr": "Terminer le test (pour tous les joueurs)",
+   "fr": "Terminer le test",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -80868,6 +81172,12 @@
    ]
   },
   {
+   "fr": "Test de l'éditeur",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "Test depuis l'éditeur : les records ne sont pas enregistrés",
    "where": [
     "ui/screens/ResultsScene.cpp"
@@ -80949,6 +81259,12 @@
    "fr": "Test « Tester Asterion » : « Joueurs simulés : 0 (vous seul) … 7 », sans compter l'administrateur (avant, choisir 2 donnait un seul joueur simulé).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Test · la partie continue",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -82259,6 +82575,12 @@
    ]
   },
   {
+   "fr": "Tous les paramètres",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "Tous les passages de la course en {0} s ont été cherchés.",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -82478,12 +82800,6 @@
    "fr": "Tout voir",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp"
-   ]
-  },
-  {
-   "fr": "Toute l'équipe est en pause.",
-   "where": [
-    "ui/screens/CoopGameScene.cpp"
    ]
   },
   {
@@ -84797,6 +85113,12 @@
    ]
   },
   {
+   "fr": "Un joueur simulé reprend votre place",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Un joueur à terre laisse son âme sur son dernier endroit sûr : un allié maintient « Interagir » 2 s près d'elle pour le relever (relâcher l'interrompt). 2 réanimations par équipe et par tentative.",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -85838,6 +86160,12 @@
    "fr": "Une nouvelle copie de la progression n'a pas pu partir ({0}) : c'est celle du {1} qui sera transférée.",
    "where": [
     "ui/screens/OnlineMigration.cpp"
+   ]
+  },
+  {
+   "fr": "Une nouvelle tentative pour toute l'équipe",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
    ]
   },
   {
@@ -87354,7 +87682,7 @@
     "ui/screens/BossTrainingScene.cpp",
     "ui/screens/GhostSetupScene.cpp",
     "ui/screens/MainMenuScene.cpp",
-    "ui/screens/PauseScene.cpp"
+    "ui/screens/PauseMenu.cpp"
    ]
   },
   {
@@ -88352,6 +88680,7 @@
   {
    "fr": "vies",
    "where": [
+    "ui/screens/PauseScene.cpp",
     "ui/screens/ProjectsScene.cpp"
    ]
   },
@@ -88359,12 +88688,6 @@
    "fr": "Vies (0 = illimitées)",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
-   ]
-  },
-  {
-   "fr": "Vies {0}/{1}",
-   "where": [
-    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -89178,6 +89501,12 @@
    ]
   },
   {
+   "fr": "Votre choix est gardé pour les prochaines parties",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "Votre choix, retenu pour ce segment.",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
@@ -89761,7 +90090,9 @@
    "fr": "vous",
    "where": [
     "ui/screens/AdminScene.cpp",
-    "ui/screens/CoopLobbyScene.cpp"
+    "ui/screens/CoopGameScene.cpp",
+    "ui/screens/CoopLobbyScene.cpp",
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -90263,6 +90594,12 @@
    "fr": "vous remplacez {0}",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Vous revenez au salon",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
    ]
   },
   {
@@ -91144,6 +91481,7 @@
    "where": [
     "game/raid/ZoneGoals.cpp",
     "ui/online/ContribTable.cpp",
+    "ui/screens/RaidGameScene.cpp",
     "ui/screens/RaidResultsScene.cpp"
    ]
   },
@@ -91520,6 +91858,12 @@
    ]
   },
   {
+   "fr": "{0} % du parcours",
+   "where": [
+    "ui/screens/PauseMenu.cpp"
+   ]
+  },
+  {
    "fr": "{0} % fait",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
@@ -91610,12 +91954,6 @@
    "fr": "{0} (et d'autres : NOTIFICATIONS).",
    "where": [
     "game/online/OnlineService.cpp"
-   ]
-  },
-  {
-   "fr": "{0} (facultatif)",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -91946,6 +92284,12 @@
    "fr": "{0} : 1re équipe {1} · {2} %",
    "where": [
     "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : afficher les fantômes (masqués)",
+   "where": [
+    "ui/screens/GameScene.cpp"
    ]
   },
   {
@@ -93854,12 +94198,6 @@
    ]
   },
   {
-   "fr": "{0} est tombé · {1} (facultatif)",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
-   ]
-  },
-  {
    "fr": "{0} EST VAINCU",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -94791,6 +95129,7 @@
    "where": [
     "ui/screens/AdminCreations.cpp",
     "ui/screens/AdminRaids.cpp",
+    "ui/screens/CoopGameScene.cpp",
     "ui/screens/CoopLobbyScene.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
@@ -95197,12 +95536,6 @@
    "fr": "{0} pièges sur le parcours",
    "where": [
     "game/levels/DifficultyRating.cpp"
-   ]
-  },
-  {
-   "fr": "{0} places libres : « Modifier » pour suivre d'autres succès",
-   "where": [
-    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -95736,6 +96069,18 @@
    "fr": "{0} signalements",
    "where": [
     "ui/online/RaidReviewsPanel.cpp"
+   ]
+  },
+  {
+   "fr": "{0} startpos · {1} paire de mesure",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} startpos · {1} paires de mesure",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -98127,6 +98472,12 @@
    ]
   },
   {
+   "fr": "À terre",
+   "where": [
+    "ui/screens/PauseMenu.cpp"
+   ]
+  },
+  {
    "fr": "à terre",
    "where": [
     "game/gameplay/HudTeam.cpp",
@@ -98206,6 +98557,13 @@
    "fr": "à {0} de votre vitesse pendant {1}",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "à {0} m de vous",
+   "where": [
+    "ui/screens/CoopGameScene.cpp",
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -99124,7 +99482,9 @@
   {
    "fr": "éclats",
    "where": [
-    "game/achievements/AchievementSuggestions.cpp"
+    "game/achievements/AchievementSuggestions.cpp",
+    "ui/screens/CoopGameScene.cpp",
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -99179,12 +99539,6 @@
    "where": [
     "saves/HudLayout.cpp",
     "ui/screens/TasSheetScene.cpp"
-   ]
-  },
-  {
-   "fr": "Éclats {0}/{1}   Morts {2}   Ennemis {3}",
-   "where": [
-    "ui/screens/PauseScene.cpp"
    ]
   },
   {

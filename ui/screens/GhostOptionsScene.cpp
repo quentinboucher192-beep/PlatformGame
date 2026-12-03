@@ -50,11 +50,13 @@ public:
             y += rowH + gap;
             return r;
         };
-        // In game: the quick toggle (also G / left stick click).
+        // In game: the quick toggle (also G / left stick click). 2.113: saved at once, whatever closes this window,
+        // and followed by every run that shows ghosts (the ghosts chosen before a run too).
         bool shown = game_ ? game_->ghostsVisible() : s.enabled;
         if (ui.toggle("visible", row(), "Afficher les fantômes", shown)) {
             if (game_) game_->setGhostsVisible(shown);
             s.enabled = shown;
+            g_.saveSettings();
             changed = true;
         }
         changed |= ui.toggle("pb", row(), "Courir contre mon meilleur temps par défaut", s.personalByDefault);
