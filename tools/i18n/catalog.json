@@ -14609,6 +14609,12 @@
    ]
   },
   {
+   "fr": "Chaque partie d'un niveau se joue désormais de la même façon quel que soit le moment où on l'atteint : chaque ennemi tire ses propres choix et chaque zone entre deux points de contrôle attend votre arrivée pour s'animer ; aller plus vite n'est plus jamais puni par la chance (simulation 22 : tous les records, classements et replays repartent de zéro).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Chaque partie d'un niveau se joue désormais de la même façon quel que soit le moment où vous l'atteignez : chaque ennemi tire ses propres choix et chaque zone entre deux points de contrôle attend votre arrivée. Aller plus vite n'est plus jamais puni par la chance. Les records, classements et replays d'avant ne sont plus comparables : à vous d'en établir de nouveaux !",
    "where": [
     "game/progression/NewsCenter.cpp"
