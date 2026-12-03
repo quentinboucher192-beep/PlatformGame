@@ -2033,7 +2033,7 @@ float AdminTas::drawAssemblyBand(const TasProgress& p, int64_t bestMs, int64_t b
             }
             break;
         }
-        if (i > 0) text(dot, {x, r.y, dotW + ui.s(1), r.h}, fs, th.textDim);
+        if (i > 0) text(dot, {x, r.y, dotW, r.h}, fs, th.textDim);
         x += lead;
         text(parts[i].t, {x, r.y, w, r.h}, fs, parts[i].c, parts[i].f);
         x += w;

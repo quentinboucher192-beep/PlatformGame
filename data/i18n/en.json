@@ -17189,6 +17189,22 @@
     "IA du TAS : correctif — l'entraînement s'arrêtait sous Windows au bout de quelques secondes (et au démarrage du partage des essayeurs) : la table des états déjà vus gardait des repères vers une copie effacée de ses tranches.": "TAS AI: fix — training stopped on Windows after a few seconds (and when the testers' sharing started): the table of states already seen kept references to an erased copy of its bands.",
     "ADMINISTRATION › TAS : un arrêt inattendu de l'outil d'entraînement est maintenant dit comme tel (avec son code et sa dernière ligne), au lieu de donner sa dernière ligne pour la raison ; « μs » s'affiche dans ses messages.": "ADMINISTRATION › TAS: an unexpected stop of the training tool is now reported as such (with its exit code and last line) instead of showing its last line as the reason; « μs » now displays in its messages.",
     "IA du TAS (outil) : un petit réseau de neurones estime le temps qui reste jusqu'à l'arrivée depuis un état du jeu ; avec --value, il ordonne le faisceau et répartit les essais sans jamais élaguer, et apprend en tâche de fond (--train-value hors recherche). L'onglet IA dit ce qu'il a appris. Aucun gain mesuré pour l'instant : éteint par défaut.": "TAS AI (tool): a small neural network estimates the time left to the finish from a game state; with --value it orders the beam and shares out the tries without ever pruning, and learns in the background (--train-value outside a search). The AI tab shows what it has learned. No gain measured yet: off by default.",
-    "Chaque partie d'un niveau se joue désormais de la même façon quel que soit le moment où on l'atteint : chaque ennemi tire ses propres choix et chaque zone entre deux points de contrôle attend votre arrivée pour s'animer ; aller plus vite n'est plus jamais puni par la chance (simulation 22 : tous les records, classements et replays repartent de zéro).": "Every part of a level now plays out the same whenever you reach it: each enemy makes its own random choices and each zone between two checkpoints waits for you before it comes to life; going faster is never punished by luck any more (simulation 22: all records, rankings and replays start again from zero)."
+    "Chaque partie d'un niveau se joue désormais de la même façon quel que soit le moment où on l'atteint : chaque ennemi tire ses propres choix et chaque zone entre deux points de contrôle attend votre arrivée pour s'animer ; aller plus vite n'est plus jamais puni par la chance (simulation 22 : tous les records, classements et replays repartent de zéro).": "Every part of a level now plays out the same whenever you reach it: each enemy makes its own random choices and each zone between two checkpoints waits for you before it comes to life; going faster is never punished by luck any more (simulation 22: all records, rankings and replays start again from zero).",
+    "Assemblée": "Assembled",
+    "Courses jouées": "Runs played",
+    "Jointures gardées": "Joins kept",
+    "La plus rapide d'entre elles": "The fastest of them",
+    "Somme des meilleures sections : incomplète": "Sum of best sections: incomplete",
+    "Somme des meilleures sections : {0}": "Sum of best sections: {0}",
+    "Somme des meilleures sections : {0} sections sur {1} mesurées": "Sum of best sections: {0} of {1} sections measured",
+    "assemblage des sections": "section assembly",
+    "assemblée : {0}": "assembled: {0}",
+    "cette section au mieux : {0}": "this section at best: {0}",
+    "cette section au mieux : {0} ({1} sur la meilleure course)": "this section at best: {0} ({1} on the best run)",
+    "l'assemblage des meilleures sections": "the assembly of the best sections",
+    "la somme vient de plusieurs courses : réelle seulement là où l'assemblage les raccorde": "the sum comes from several runs: real only where the assembly joins them",
+    "meilleure course {0}": "best run {0}",
+    "{0} dont {1} jusqu'à l'arrivée": "{0}, {1} of them to the finish",
+    "états égaux {0}/{1} · raccords {2}/{3} · réparés {4}/{5}": "equal states {0}/{1} · re-joins {2}/{3} · repaired {4}/{5}"
   }
 }

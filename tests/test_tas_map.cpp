@@ -687,6 +687,103 @@ TEST_CASE("tas map: ADMINISTRATION > TAS, the map and the sections fit at 1280 x
     page.select("sylvanox_01", RunCategory::AnyPercent);
 }
 
+// 2.113 (docs/TAS.md « L'assemblage des meilleures sections »): a section's line of the assembly — the sum of the best
+// sections of the runs played, the best run, this section's best, the run assembled — under its title, the parts that
+// fit, measured; nothing over anything, in French and in English, at 1280 × 720 and 1920 × 1080 (no run needed: the
+// progress file's numbers alone).
+TEST_CASE("tas assembly: a section's line of the assembly fits at 1280 x 720 and 1920 x 1080, in French and in English") {
+    TasProgress p;
+    p.levelId = "sylvanox_01";
+    p.phase = TasPhase::Searching;
+    p.round = 3;
+    p.threads = 2;
+    p.bestMs = 71258;
+    p.bestSplits = {9758, 24108, 34433, 45892, 55583, 68367};
+    for (const char* id : {"o63", "o140", "o206", "o252", "o311", "o359"}) p.checkpoints.push_back({id, "Canopée brisée"});
+    p.assembly.on = true;
+    p.assembly.pool = 14;
+    p.assembly.whole = 4;
+    p.assembly.sectionBestMs = {9758, 14012, 10325, 11459, 9691, 12784, 2891};
+    for (int64_t t : p.assembly.sectionBestMs) p.assembly.sumOfBestMs += t;
+    p.assembly.bestWholeMs = 71258;
+    p.assembly.assembledMs = 71142;
+    p.assembly.raccordTried = 9, p.assembly.raccordOk = 2, p.assembly.repairTried = 4, p.assembly.repairOk = 1;
+    MapRig r;
+    GameServices& g = *r.g;
+    AdminTas page(g, [](const std::string&, bool) {}, [](const ApiResult&) { return false; });
+    tasadmin::Local l;
+    l.levelId = "sylvanox_01";
+    l.levelName = "Les Ruines Suspendues";
+    l.category = RunCategory::AnyPercent;
+    l.hash = std::string(64, 'a');
+    page.setLocal({l});
+    page.setPreviewProgress(p);
+    page.select("sylvanox_01", RunCategory::AnyPercent);
+    for (Vec2 size : {Vec2{1280, 720}, Vec2{1920, 1080}})
+        for (Language lang : {Language::French, Language::English})
+            for (int k : {0, 3}) {
+                r.app.setWindowSize(static_cast<int>(size.x), static_cast<int>(size.y));
+                r.app.renderer().refreshOutputSize();
+                i18n::setLanguage(lang);
+                UIContext& ui = g.ui;
+                r.app.runFrames(1);
+                r.app.renderer().refreshOutputSize();
+                const float W = std::min(ui.screenW() - ui.s(96), ui.s(1760)), x0 = (ui.screenW() - W) * 0.5f;
+                const float bodyY = ui.s(36) + ui.s(52) + ui.s(22) + ui.s(52) + ui.s(16);
+                const Rect body{x0, bodyY, W, ui.screenH() - bodyY - ui.s(64)};
+                const Rect inner{body.x + ui.s(22), body.y + ui.s(18), body.w - ui.s(44), body.h - ui.s(36)};
+                ui.begin(r.app, 1.0f / 60.0f);
+                page.draw(inner);
+                ui.end();
+                page.setCurveTab(page.lastLayout().firstSectionTab + k);
+                for (int f = 0; f < 600; ++f) {
+                    r.app.runFrames(1);
+                    ui.begin(r.app, 1.0f / 60.0f);
+                    page.draw(inner);
+                    ui.end();
+                    if (f >= 3 && page.lastLayout().levelDrawn) break;
+                    if (!page.lastLayout().levelDrawn) SDL_Delay(5);
+                }
+                r.app.runFrames(1);
+                ui.begin(r.app, 1.0f / 60.0f);
+                if (lang == Language::English) i18n::startAudit();
+                page.draw(inner);
+                ui.end();
+                const AdminTasLayout& L = page.lastLayout();
+                const char* where = lang == Language::French ? "fr" : "en";
+                if (lang == Language::English) {
+                    for (const auto& fnd : i18n::auditFindings()) {
+                        std::printf("  [en %.0f section %d] %s : « %s » (%s)\n", size.x, k + 1, fnd.reason.c_str(), fnd.text.c_str(), fnd.part.c_str());
+                        CHECK(false);
+                    }
+                    i18n::stopAudit();
+                }
+                // The line: under the title, above the cards, its parts (at least the sum and the best run).
+                CHECK(!L.assemblyBand.empty() && L.detail.containsRect(L.assemblyBand) && L.assemblyBand.bottom() <= L.sectionCards.y);
+                CHECK(L.assemblyParts >= 2);
+                if (size.x >= 1920) CHECK(L.assemblyParts == 4);
+                for (size_t i = 0; i < L.texts.size(); ++i) {
+                    const auto& tx = L.texts[i];
+                    i18n::Verbatim v(tx.verbatim);
+                    const float w = ui.text().measure(tx.text, tx.face, ui.s(tx.size)).x;
+                    if (w > tx.r.w + 0.5f) std::printf("  [%s %.0f section %d] « %s » : %.1f > %.1f\n", where, size.x, k + 1, tx.text.c_str(), w, tx.r.w);
+                    CHECK(w <= tx.r.w + 0.5f);
+                    for (size_t j = i + 1; j < L.texts.size(); ++j)
+                        if (overlaps(tx.r, L.texts[j].r)) {
+                            std::printf("  [%s %.0f section %d] « %s » sur « %s »\n", where, size.x, k + 1, tx.text.c_str(), L.texts[j].text.c_str());
+                            CHECK(false);
+                        }
+                    for (const Rect& b : L.buttons)
+                        if (overlaps(tx.r, b)) {
+                            std::printf("  [%s %.0f section %d] « %s » sous un bouton\n", where, size.x, k + 1, tx.text.c_str());
+                            CHECK(false);
+                        }
+                }
+                page.setCurveTab(0);
+            }
+    i18n::setLanguage(Language::French);
+}
+
 // Every text of the best tab fitted to its box, none over another nor under a button.
 static void fits(const AdminTasLayout& L, UIContext& ui) {
     for (size_t i = 0; i < L.texts.size(); ++i) {

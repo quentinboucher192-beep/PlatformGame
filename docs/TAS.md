@@ -1582,6 +1582,67 @@ Ce qui se lit, sans l'arranger :
 * Les « essais comptés » ne mesurent pas la vitesse : les méthodes du portefeuille ne comptent pas leurs essais
   de la même façon, et l'essai par seconde de l'en-tête est celui du moment (après : 1 721 à la fin).
 
+## L'assemblage des meilleures sections (2.113)
+
+`tools/tas/Assembly.h`. Depuis la [simulation 22](#simulation-22-2112--chaque-zone-se-joue-à-son-heure), une section
+se joue de la même façon quelle que soit l'heure à laquelle on l'atteint : ce qui s'y passe ne dépend que de **l'état
+dans lequel on y entre**. La « somme des meilleures sections » des courses qu'un entraînement a jouées devient donc
+atteignable partout où leurs états se rejoignent à un point de passage. Avant, améliorer une section changeait la chance
+de la suite (mesuré en 2.111 : 3,4 s d'avance au CP4, finies 2,2 s plus lentement).
+
+**Le lot.** Les courses que l'entraînement joue, entières ou seulement jusqu'à la fin de leurs premières sections : la
+course de départ (même quand elle ne va plus jusqu'au bout), les guides, les courses de la mémoire où ses configurations de
+cette paire ont été apprises (`memory_runs/`), chaque course vérifiée (gardée ou battue), celles de la branche, les arrivées
+que la recherche signale (les meilleures estimées de chaque section) et les arrivées en avance de chaque tour (le front et
+l'autre section). Chacune est jouée une fois depuis le chargement : où elle finit chaque section, son chrono là, et son
+**état de frontière** là. Le lot ne garde que ce qui peut servir : à chaque point de passage, les trois arrivées les plus
+tôt, les trois sections les plus rapides et les trois suites les plus rapides (96 courses au plus).
+
+**L'état de frontière** (`frontierStateDigest`, `tools/tas/Transposition.h`) : l'empreinte de la table de transposition,
+**sans le chrono** (Nova, son mouvement, son énergie, ses pouvoirs et leurs recharges, les touches tenues), limitée à ce
+que la suite peut rencontrer : chaque zone éveillée ou non et, devant, les pas depuis son réveil (son horloge), ses
+ennemis (leur flux aléatoire compris), ses objets, les projectiles à portée ; **derrière** (les zones avant celle où
+entre Nova), seulement ce qui se transporte — les ennemis encore vivants de chaque zone, les ramassages faits — et ce qui
+est à moins de 320 px de Nova (un ennemi qui la suit, une plateforme au bord du point de passage). Deux courses qui ont le
+même état de frontière à un point de passage jouent pareil ensuite, quel que soit leur chrono.
+
+**Les jointures.**
+
+* **États égaux** : une programmation dynamique sur les sections garde, pour chaque état de frontière, le chemin le plus
+  tôt pour y arriver (le début d'une course, ou une chaîne de sections de plusieurs courses qui se rejoignent) ; une course
+  entière qui passe par cet état finit de là en son propre temps. La course assemblée est le début, puis la suite telle
+  qu'elle a été jouée.
+* **Raccord** : pas d'état égal. Depuis la fin du début, les entrées de la suite jouées telles quelles, reprises à son
+  image de point de passage (à ± 2 images, et là où Nova y était la plus proche de son état). Une suite qui quitte son
+  chemin (elle ne finit pas, ou pas plus tôt) est **réparée** par un court [rendez-vous](#le-rendez-vous) vers la course
+  d'où elle vient (2 s de pilotage au plus), puis son reste.
+* Une jointure n'est essayée que si elle **prédit** un gain (le temps du début plus celui de la suite depuis le point de
+  passage, au moins une image de moins que la meilleure course) ; les états égaux d'abord, puis les raccords par gain
+  prédit, 24 au plus par appel ; une jointure essayée ne l'est plus.
+* **Chaque course assemblée est rejouée depuis le chargement** (son temps est mesuré là, jamais additionné), puis vérifiée
+  par la lecture normale des replays avant d'être gardée ou proposée, comme toute course du TAS (source « assemblage »).
+
+**Dans l'entraînement** : après chaque tour (sur tous les essayeurs, un dixième du tour, 10 à 60 s ; rien de nouveau à
+essayer : aussitôt), et pendant un tour quand la meilleure fois d'une section s'améliore (sur un fil, 10 s, au plus une
+fois par minute). Le journal : « Assemblage des meilleures sections : lot de N course(s) (M entière(s)), somme des
+meilleures sections …, meilleure course … ; K jointure(s) essayée(s) … (états égaux a/b, raccords c/d, réparés e/f) »,
+puis la course trouvée (« Assemblage : 1:10.950 (raccord après la section 3 : early + best), prévu 1:10.900 »). Le fichier
+de progression a un bloc `assembly` (`pool`, `whole`, `sectionBestMs`, `sumOfBestMs`, `bestWholeMs`, `assembledMs`,
+`sharedStates`, `tried` et `kept` : états égaux, raccords, réparés). `--no-assembly` l'éteint (pour comparer).
+
+**À l'écran** (ADMINISTRATION › TAS) : l'onglet d'une section a, sous son titre, la ligne de l'assemblage — « Somme des
+meilleures sections : … · meilleure course … · cette section au mieux : … (… sur la meilleure course) · assemblée : … »,
+les parties qui tiennent, mesurées —, et son infobulle (chaque section, les courses du lot, les jointures gardées). La
+source « assemblage des sections » est dite partout où une course dit d'où elle vient (historique, candidate, meilleure
+course).
+
+**Ce qu'il ne sait pas faire.** Un état de frontière égal est rare entre deux courses différentes : il faut que Nova
+arrive au bit près dans le même état (une même suite d'entrées depuis un même état) ; l'essentiel passe par les raccords.
+La clé ne voit pas les minuteurs propres d'un élément ni une zone de derrière où la course revient : la vérification
+rattrape tout. Une seule jointure par raccord dans un appel (la course assemblée rejoint le lot, l'appel suivant peut la
+joindre encore). Le temps d'une section reste celui de sa course : une section rapide d'une course qui y entre dans un
+état que personne d'autre n'atteint ne sert à rien.
+
 ## « À propos » de l'IA (fenêtre d'explication)
 
 ADMINISTRATION › TAS › **IA** a, à droite de ses sous-onglets, un petit bouton **« À propos »**
