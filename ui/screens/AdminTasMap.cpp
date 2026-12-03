@@ -63,6 +63,9 @@ const Color kCard{18, 25, 51, 240};
 const Color kCardLine{39, 50, 92, 255};
 const Color kMapBg{10, 15, 34, 255};
 const Color kInk{6, 9, 20, 225};
+// 2.111.1 (docs/TAS.md « Le plancher »): what a section's floor counts and ignores (its tooltip).
+const char* const kFloorTip =
+    "Le plus court possible avec les pouvoirs déjà obtenus, l'énergie et les recharges ; ignore les ennemis et les plateformes à attendre.";
 
 Color workerColor(size_t i) {
     static const Color c[] = {{255, 159, 67, 255}, {255, 107, 213, 255}, {61, 224, 192, 255}, {120, 170, 255, 255}, {255, 230, 110, 255}, {200, 130, 255, 255}};
@@ -2073,9 +2076,9 @@ void AdminTas::drawSectionTab(const Row& row, const Rect& r, int k) {
         }
         y += cardsH + ui.s(12);
     }
-    // 2.111 (docs/TAS.md « Le temps théorique », « Pourquoi une section est bloquée »): « théorique · meilleur ·
-    // actuel » on a bar, the time that can be recovered here (a faster way through it already seen), the
-    // diagnostic's chip and its words. Only when the training's file says (2.111 and later).
+    // 2.111 (docs/TAS.md « Le plancher », « Pourquoi une section est bloquée »): « plancher · meilleur · actuel »
+    // (2.111.1; « théorique » before) on a bar, the time that can be recovered here (a faster way through it already
+    // seen), the diagnostic's chip and its words. Only when the training's file says (2.111 and later).
     if (p && ks < p->sectionTheory.size()) {
         const TasSectionTheory& sec = p->sectionTheory[ks];
         const int64_t theo = sec.theoreticalMs;
@@ -2093,11 +2096,15 @@ void AdminTas::drawSectionTab(const Row& row, const Rect& r, int k) {
                           c = now > 0 ? seconds(now, false) : std::string("—");
         char line[200];
         if (rec > 0)
-            std::snprintf(line, sizeof line, "Théorique %s · meilleur %s · actuel %s · récupérable %s", a.c_str(), b.c_str(), c.c_str(), seconds(rec, false).c_str());
+            std::snprintf(line, sizeof line, "Plancher %s · meilleur %s · actuel %s · récupérable %s", a.c_str(), b.c_str(), c.c_str(), seconds(rec, false).c_str());
         else
-            std::snprintf(line, sizeof line, "Théorique %s · meilleur %s · actuel %s", a.c_str(), b.c_str(), c.c_str());
-        text(line, {in.x, in.y, leftW, in.h * 0.55f}, 13, th.text, FontFace::Bold);
-        // The bar: from 0 to the largest of the three; the theoretical time (violet), the best seen (green), now (gold).
+            std::snprintf(line, sizeof line, "Plancher %s · meilleur %s · actuel %s", a.c_str(), b.c_str(), c.c_str());
+        const Rect head{in.x, in.y, leftW, in.h * 0.55f};
+        text(line, head, 13, th.text, FontFace::Bold);
+        // 2.111.1: what the floor counts and ignores, under the pointer (in lines that fit the tooltip).
+        if (ui.acceptsInput() && ui.usingPointer() && head.contains(ui.input().mousePos()) && charts::showTip(ui, rowTip_, {head.center().x, head.bottom()}, head))
+            charts::tipParagraph(ui, rowTip_, kFloorTip);
+        // The bar: from 0 to the largest of the three; the floor (violet), the best seen (green), now (gold).
         const int64_t top = std::max({theo, seen, now, int64_t(1)});
         const Rect bar{in.x, in.y + in.h * 0.66f, leftW, std::max(ui.s(6), in.h * 0.22f)};
         R.fillRoundedRect(bar, bar.h * 0.5f, Color{34, 44, 85, 255});

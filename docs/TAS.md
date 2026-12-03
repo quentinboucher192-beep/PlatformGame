@@ -105,7 +105,8 @@ cmake --build build --target cosmic_tas
 | `--target <objet>:<but>[,…]` | (2.106) le faisceau sur la section où l'arène de cet ennemi est combattue, l'ennemi pesé comme un conseil le dit (`first`, `faster`, `spare`, `avoid`), `--budget` minutes ; voir [Priorités dans une arène](#priorités-dans-une-arène-2106) |
 | `--target-out <fichier>` | (2.106) avec `--target` : son arrivée en avance qui ne rejoint pas la meilleure course, écrite pour une branche |
 | `--rotate-windows` | (2.106) les fenêtres tournent sur tout le niveau comme avant 2.106, au lieu du front (pour comparer) ; voir [Le front](#le-front-2106) |
-| `--split-bound`, `--finish-bound` | (2.111) la séparation et évaluation d'avant (le temps au point de passage seul), ou la borne de la fin seule ; par défaut, la règle hybride : voir [Le temps théorique](#le-temps-théorique-la-borne-de-la-fin) |
+| `--split-bound`, `--finish-bound` | (2.111) la séparation et évaluation d'avant (le temps au point de passage seul), ou la borne de la fin seule ; par défaut, la règle hybride : voir [Le plancher](#le-plancher-la-borne-de-la-fin) |
+| `--floor-2111` | (2.111.1) les planchers de 2.111 (tous les pouvoirs du niveau comptés partout, +25 %) au lieu du kit de chaque section : pour comparer ; voir [Le plancher](#le-plancher-la-borne-de-la-fin) |
 | `--no-tt`, `--no-share` | (2.111) sans la table de transposition, sans le partage des essayeurs (le front les prend tous) ; avec `--split-bound`, c'est la recherche d'avant 2.111 (pour comparer) |
 | `--rendezvous-early` | (2.111) le rendez-vous des arrivées en avance après chaque tour (éteint par défaut : il n'a rien converti dans la [mesure](#mesure-ab) ; `--no-rendezvous` reste accepté) |
 | `--rendezvous <replay> [--rendezvous-through <n>]` | (2.111) le diagnostic d'une arrivée en avance (ses `n` premières sections) contre la meilleure course — le chrono, l'état de sortie de Nova, le monde, où la suite de la meilleure course la quitte —, puis le rendez-vous sur tous les fils pendant `--budget` ; `--rz-horizon`, `--rz-window`, `--rz-behind` (secondes) |
@@ -1424,30 +1425,75 @@ Conclusion : l'avance de l'arène est réelle, mais elle laisse **une autre sort
 sections 5 et 6 **depuis elle** — ce que l'ancienne borne interdisait au boss —, longtemps : le combat
 de la meilleure course a demandé des heures.
 
-### Le temps théorique (la borne de la fin)
+### Le plancher (la borne de la fin)
 
 `FinishBound` (`tools/tas/Bound.h`) : une borne inférieure **admissible** du temps jusqu'à **l'arrivée**.
 Depuis un état de la section `s` : la borne jusqu'à la fin de sa section (celle d'avant, et la même sur
-le kit du niveau), puis le **temps théorique** de chaque section suivante :
+le kit de la section), puis le **plancher** de chaque section suivante (« temps théorique » en 2.111) : le
+plus court qu'une course de la recherche peut y mettre.
 
-* **le déplacement** : l'écart horizontal entre le point de passage du départ et celui de l'arrivée sur la
-  plus grande vitesse horizontale que le niveau permet, et la distance du niveau entre eux (×0,7) sur la
-  plus grande vitesse dans toutes les directions ; les pouvoirs que le niveau peut donner comptés **par
-  leur comportement** (le dash, l'impulsion, le grappin, le planeur, la frappe, la téléportation et sa
-  recharge — la vitesse d'une onde ou d'un boomerang déplace un projectile, pas Nova), les tremplins, les
-  plateformes, la plus grande vitesse de la meilleure course, marge de 25 % ;
-* **les attentes obligatoires** : une arène de la route (une zone de combat que la meilleure course combat
-  dans cette section : ses portes restent fermées jusqu'à sa dernière vague) attend **0,9 s entre deux
-  vagues** ; un état dans une arène en combat attend ce qui en reste.
+**Le kit de la section** (2.111.1). Seulement les pouvoirs que Nova **peut avoir** là : ceux du départ du
+niveau, ceux que ses évènements donnent, et chaque tablette (station de pouvoirs comprise) à partir de la
+section de la route où elle est — son tronçon entre deux points de passage au moindre détour (distances du
+niveau), le plus tôt de ceux à 96 px près ; hors de portée du modèle : dès la première. La meilleure course
+le vérifie : un pouvoir qu'elle porte plus tôt avance sa tablette. Sur `sylvanox_01`, la section 1 n'a aucun
+pouvoir, le dash vient dans la section 2, l'onde et le bouclier dans la 3, l'impulsion et la téléportation
+dans la 5.
 
-Ce qui n'est **pas** compté, honnêtement : les cycles des éléments périodiques (que la route **doive**
-attendre une plateforme n'est pas prouvable avec le modèle de navigation du niveau : il ne sait pas
-quelle plateforme est le seul passage) ; la durée d'un combat de boss (ses points de vie sur les dégâts
-les plus rapides, ses phases invulnérables) ; l'énergie des dashs. La borne est donc **lâche** : 13,9 s
-pour toute la révision 26 (71,3 s), 1,1 à 3,2 s par section. Elle est admissible pour les courses de la
-recherche (elles passent par les points de passage de la route, dans l'ordre) : vérifiée image par image
-le long de la course livrée (jamais au-dessus du temps restant ; écart minimal 0,083 s) et chaque temps
-théorique sous le temps réel de sa section (`tests/test_tas_rendezvous.cpp`).
+**Le déplacement**, par section, avec son kit :
+
+* **la vitesse qu'elle garde** : la course (150 px/s), mais aussi **la glissade enchaînée** : une glissade
+  part à 235 px/s, et un saut hors de la glissade garde cette vitesse ; sous un plafond bas, glissade, saut
+  et atterrissage s'enchaînent en quelques images. Le plancher compte donc 235 px/s (`slideSpeed`), le
+  planeur s'il est là (175 px/s). Mesuré sur la révision 26 : sur les mêmes 3 s (image 1300), la glissade
+  enchaînée fait 145,6 px/s contre 120,1 en courant ; un plancher à la vitesse de course ne serait pas
+  admissible ;
+* **ce que chaque pouvoir ajoute au plus par utilisation**, limité par sa **recharge** (une utilisation par
+  recharge, la première tout de suite) et par **l'énergie** (son maximum, sa régénération, les éclats et
+  orbes de la section ; pas de limite avec une tablette ou des ennemis dans la section : un échange rend
+  100, les ennemis lâchent des orbes) : le dash, sa vitesse au-dessus de 235 px/s pendant sa durée
+  (430 px/s × 0,16 s : 31,5 px par 0,45 s) ; la téléportation, sa distance (80 px par 1,1 s, 25 d'énergie) ;
+  le grappin, sa traction sur sa portée puis ce qui reste de son élan ; le recul d'un tir en l'air (onde,
+  tir chargé) et un recul de dégât (×2 au plus, une fois par invulnérabilité), ce qui en reste pendant qu'il
+  s'éteint (380 px/s² au plus lent) ; la poussée du bouclier hors d'un rideau de plasma (46 px) ;
+* **le transport des plateformes mobiles** dont le parcours touche la section (sa vitesse horizontale, au plus
+  son trajet par cycle) ;
+* les vitesses connues par les définitions sont **exactes** (+1 %) ; la marge de 25 % ne reste que pour
+  l'inconnu : un comportement de pouvoir que le plancher ne connaît pas, un tapis roulant d'un boss, ou la
+  meilleure course plus rapide que le modèle dans une section — ces sections gardent le plancher de 2.111 ;
+* le plancher est le plus petit temps `T` où la distance couverte atteint l'écart horizontal entre le point de
+  passage du départ et celui de la fin — un point de passage compte aussi un peu après lui (plus près du
+  suivant : 48 px de plus de chaque côté) — (bissection : jamais au-dessus du vrai) ; et toujours au moins la
+  distance du niveau entre eux (×0,7) sur la plus grande vitesse dans toutes les directions (marge gardée :
+  chutes, tremplins), et au moins le plancher de 2.111.
+
+**Les attentes obligatoires** : une arène de la route (une zone de combat que la meilleure course combat
+dans cette section : ses portes restent fermées jusqu'à sa dernière vague) attend **0,9 s entre deux
+vagues** ; un état dans une arène en combat attend ce qui en reste.
+
+Ce qui n'est **pas** compté, honnêtement : les **ennemis** (la durée d'un combat, les phases d'un boss) et
+les **plateformes à attendre** (que la route doive attendre une plateforme n'est pas prouvable avec le
+modèle de navigation du niveau) ; le temps de monter (le déplacement vertical ne compte que par la distance
+du niveau). Un état qui porte un pouvoir que le kit d'une section ne compte pas est jugé, pour elle, avec
+le plancher de 2.111 (`FinishBound::looseSection`).
+
+Sur `sylvanox_01` (ANY%), par section — avant (2.111 : tous les pouvoirs du niveau comptés dès le départ,
++25 %) / plancher (2.111.1) / meilleure course (révision 26, 1:11.258) :
+
+| Section | 1 | 2 | 3 | 4 | 5 | 6 | 7 | Total |
+|---|---|---|---|---|---|---|---|---|
+| 2.111 | 1,919 | 3,244 | 2,815 | 1,103 | 2,815 | 1,293 | 0,758 | 13,948 |
+| plancher | 5,455 | 6,750 | 4,687 | 1,867 | 4,400 | 1,800 | 1,100 | 26,058 |
+| meilleure | 9,692 | 14,350 | 10,392 | 11,458 | 9,692 | 12,783 | 2,892 | 71,258 |
+
+Les sections 4 et 6 restent loin : leurs arènes (la section 6 : le boss) ne comptent que leurs attentes
+entre vagues, pas le combat. Admissible pour les courses de la recherche (elles passent par les points de
+passage de la route, dans l'ordre) : vérifié image par image (une image sur dix) le long des trois courses
+de `sylvanox_01` du dépôt — livrée (1:12.908), ancienne (1:23.900), révision 26 (1:11.258) : jamais
+au-dessus du temps restant, chaque plancher sous le temps réel de sa section, jamais une de leurs images
+élaguée (`tests/test_tas_rendezvous.cpp`, « tas floor »). Les autres niveaux de la campagne n'ont pas de
+course dans le dépôt : leur plancher n'est vérifié que par sa construction (et par la meilleure course
+de chaque entraînement, qui corrige le kit).
 
 **La règle** (`Pruner::Rule`) : `Hybrid` par défaut, `Split` avec `--split-bound` (avant 2.111), `Finish`
 avec `--finish-bound`. Le journal compte les états abandonnés par chaque règle à chaque section.
@@ -1506,7 +1552,7 @@ Mesuré : 15 % des essais du faisceau sont des doublons dans la section 5 depuis
 `tools/tas/Allocation.h`. Le front (2.106) prenait tous les essayeurs. Il garde la **priorité**, mais une
 **part** : un bandit (UCB, sans tirage : la même histoire donne le même plan) donne à chaque section un
 score — son gain par minute de calcul (les tours récents pèsent plus, ×0,8 par tour), son écart à son
-temps théorique, un terme d'exploration pour les moins cherchées — ; la section au meilleur score après le
+plancher, un terme d'exploration pour les moins cherchées — ; la section au meilleur score après le
 front reçoit les essayeurs dont le front n'a pas besoin : le front en garde au moins la moitié, tous quand
 son score domine (et s'il n'y a qu'un essayeur). Elle est cherchée à côté du front, par le faisceau, sa
 propre séparation et évaluation, le reste du niveau suivant la meilleure course ; ses courses sont vérifiées
@@ -1522,7 +1568,7 @@ Pour chaque section, l'outil écrit un **diagnostic** (le jeu le formule en fran
 |---|---|
 | **absorbée** | une arrivée en avance à sa fin a rejoint la meilleure course, mais sa suite ne finit pas plus tôt : l'avance s'est perdue en attendant (le cycle de l'élément mobile que la meilleure course rencontre ensuite est dit quand il y en a un) ; sans le rendez-vous, une arrivée en avance au bout du front qui ne donne rien à l'arrivée |
 | **déviée** | (avec `--rendezvous-early`) une arrivée en avance à sa fin ne rejoint jamais la meilleure course : sa sortie est autre, pas encore de rendez-vous |
-| **optimale** | son temps sur la meilleure course est à 5 % (0,15 s au moins) de son temps théorique |
+| **optimale** | son temps sur la meilleure course est à 5 % (0,15 s au moins) de son plancher |
 | **en exploration** | des essayeurs y sont, ou des tours l'ont cherchée, sans verdict |
 | **pas essayée** | aucun tour ne l'a encore cherchée |
 
@@ -1533,12 +1579,14 @@ pas sur `sylvanox_01` : c'est dit tel quel, pas maquillé.
 (`[{theoreticalMs, diag: {kind, text, leadMs, periodS}}]`), `theoreticalTotalMs`, `search`
 (`{prunedByBound, duplicates, triesPerSec}`) et `allocation` (`[{section, trainers, share}]`).
 
-**À l'écran** (ADMINISTRATION › TAS) : l'onglet d'une section montre « Théorique · meilleur · actuel »
-(« récupérable » quand une autre manière de passer la section a déjà été vue plus rapide dans
-l'entraînement) sur une barre, la pastille du diagnostic et ses mots ; sous le nom de chaque section, un
-trait (son temps théorique sur son temps actuel) et la couleur de son diagnostic. L'en-tête de **Carte** et
-d'**IA** donne le temps théorique total et l'efficacité de la recherche (essais par seconde, part élaguée
-par la borne, part de doublons).
+**À l'écran** (ADMINISTRATION › TAS) : l'onglet d'une section montre « Plancher · meilleur · actuel »
+(« Théorique » en 2.111 ; « récupérable » quand une autre manière de passer la section a déjà été vue plus
+rapide dans l'entraînement) sur une barre, la pastille du diagnostic et ses mots ; le pointeur sur cette ligne
+dit ce que le plancher compte et ignore (« Le plus court possible avec les pouvoirs déjà obtenus, l'énergie
+et les recharges ; ignore les ennemis et les plateformes à attendre. », en lignes mesurées) ; sous le nom de
+chaque section, un trait (son plancher sur son temps actuel) et la couleur de son diagnostic. L'en-tête de
+**Carte** et d'**IA** donne le plancher total et l'efficacité de la recherche (essais par seconde, part
+élaguée par la borne, part de doublons). Le glossaire de l'« À propos » définit « Plancher ».
 
 ### Mesure (A/B)
 
@@ -1574,10 +1622,30 @@ Ce qui se lit, sans l'arranger :
   fil, la même passe) : CP5 à **54,792 s** avec la table, 54,858 s sans, pour le même nombre d'essais
   (24 467 contre 24 476). Elle reste allumée.
 * **La borne de la fin** n'abandonne que 5 % des états abandonnés par la borne (567 contre 10 292) : elle
-  est lâche (13,9 s de temps théorique pour 71,3 s). Son effet est ailleurs : elle laisse vivre la suite
-  d'une avance au boss, et l'état de sortie classe les arrivées. Elle reste allumée.
+  était lâche (13,9 s de temps théorique pour 71,3 s ; 26,1 s de plancher depuis 2.111.1). Son effet est
+  ailleurs : elle laisse vivre la suite d'une avance au boss, et l'état de sortie classe les arrivées. Elle
+  reste allumée.
 * Les « essais comptés » ne mesurent pas la vitesse : les méthodes du portefeuille ne comptent pas leurs essais
   de la même façon, et l'essai par seconde de l'en-tête est celui du moment (après : 1 721 à la fin).
+
+**Le plancher (2.111.1).** Depuis la révision 26, deux entraînements côte à côte pendant **10 min, 2 fils
+chacun**, la même graine (7), des tours de 2 min (5 tours, le partage dès le premier), sur une machine de
+4 cœurs chargée par d'autres calculs (les deux bras ralentis de même) : le plancher par section (26,058 s)
+contre `--floor-2111` (13,948 s).
+
+| | plancher (2.111.1) | `--floor-2111` |
+|---|---|---|
+| meilleure course | 1:11.258 (aucun gain) | 1:11.258 (aucun gain) |
+| essais comptés | 268 225 | 273 345 |
+| abandonnés par la borne | 2 724 (1,02 %) | 2 845 (1,04 %) |
+| doublons écartés | 38 639 | 39 283 |
+
+Ce qui se lit : **aucun effet mesurable** sur la recherche en 10 min. Dans un tour en fenêtre, les états
+partent du point où la meilleure course part : c'est la règle du point de passage qui les juge (la règle
+hybride), pas la borne de la fin ; et même 26 s de plancher laissent 45 s de marge sous la meilleure course
+— la borne de la fin ne tranche que pour un état qui a déjà perdu presque tout ce temps. Le plancher sert
+d'abord à **dire vrai** : à l'écran (la section 1 : 5,455 s au lieu de 1,919 s pour 9,692 s), dans l'écart
+qui guide le partage des essayeurs, et dans le verdict « optimale ».
 
 ## « À propos » de l'IA (fenêtre d'explication)
 

@@ -1107,7 +1107,7 @@ void AdminTas::drawRow(const Row& row, const Rect& r, float actionsW) {
         // 2.111.1: the whole reason of a failure (a crash of the tool and its last line), shortened in its column.
         const Rect box = colBox(5, true);
         if (ui.acceptsInput() && ui.usingPointer() && box.contains(ui.input().mousePos()) && charts::showTip(ui, rowTip_, {box.center().x, box.y}, box))
-            rowTip_.title = line2;
+            charts::tipParagraph(ui, rowTip_, line2);  // (in lines: a tooltip's title is shortened)
     }
 }
 

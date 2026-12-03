@@ -63,6 +63,9 @@ Pointing pointing(UIContext& ui, const std::string& id, const Rect& r);
 /// page's scroll region), drawn from `anchor` (kept on that part). False, and `tip` left as it is,
 /// when nothing of the item shows (scrolled out of sight).
 bool showTip(UIContext& ui, Tip& tip, Vec2 anchor, const Rect& item);
+/// 2.111.1: `french` (a sentence or two) as rows of `tip`, cut between words where each line fits the
+/// box's widest (measured in the language shown: translated first, each line kept as it is), never shortened.
+void tipParagraph(UIContext& ui, Tip& tip, const std::string& french);
 
 /// Never below 11.5 pixels on screen (the font loses its spaces under that).
 float fz(const UIContext& ui, float size);

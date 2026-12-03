@@ -171,6 +171,9 @@ struct SearchOptions {
     /// 2.111: branch-and-bound without a portfolio (a search sharing the round on another section: Allocation.h),
     /// with this rule (Bound.h Pruner::Rule as an int); -1: the portfolio's, none without one.
     int boundRule = -1;
+    /// 2.111.1 (docs/TAS.md « Le plancher »): the floors of the 2.111 bound (every power of the level, +25 %) instead of
+    /// each section's kit (--floor-2111: the A/B).
+    bool floor2111 = false;
     /// 2.111: the search's counts as they go (pruned by each rule, duplicates dropped), for the progress file.
     std::atomic<int64_t>* prunedTotal = nullptr;
     std::atomic<int64_t>* duplicatesTotal = nullptr;
