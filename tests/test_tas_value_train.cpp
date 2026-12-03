@@ -144,6 +144,8 @@ TEST_CASE("tas value: the progress file keeps the network's line") {
     CHECK(back->value == p.value);
     CHECK(tasadmin::valueLineText(*p.value) == "Réseau : 412 000 situations apprises · erreur ±0,18 s");
     CHECK(tasadmin::valueLineText(TasValue{900, 0, 0, ""}) == "Réseau : 900 situations recueillies, pas encore entraîné");
+    // Trained, its error not measured yet (no run held out): no « ±0,00 s » made up.
+    CHECK(tasadmin::valueLineText(TasValue{900, 0, 0, "2026-12-03T10:00:00Z"}) == "Réseau : 900 situations apprises");
     CHECK(tasadmin::valueLineText(TasValue{}).empty());
     // Numbers out of range are clamped.
     Json j = p.toJson();

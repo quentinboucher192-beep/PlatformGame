@@ -28,6 +28,7 @@
 #include "tools/tas/Director.h"
 #include "tools/tas/Trajectory.h"
 #include "tools/tas/Portfolio.h"
+#include "tools/tas/ValueGuide.h"
 
 namespace cosmic::tas {
 
@@ -351,7 +352,11 @@ public:
         baseNova_ = startNova_;
     }
 
-    Progress measure(int fromWaypoint) { return sh_.course.measure(const_cast<GameWorld&>(world_.world()), bound_, fromWaypoint); }
+    Progress measure(int fromWaypoint) {
+        Progress p = sh_.course.measure(const_cast<GameWorld&>(world_.world()), bound_, fromWaypoint);
+        if (sh_.opt.value) sh_.opt.value->annotate(world_.world(), p);  // (--value: the network's expected time to the finish)
+        return p;
+    }
 
     /// The best run played from the load, measured at every step (where it reaches each section's end).
     Guide study(const std::vector<InputFrame>& frames);
@@ -764,9 +769,13 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
         std::vector<AttemptNote> notes;  // the attempts of this generation (a training's counts)
         std::vector<Crossing> crossings;
         const bool noting = static_cast<bool>(sh_.opt.onAttempts);
+        // (--value: more moves to the states the network expects to finish earliest, half at least to each)
+        const std::vector<int> tries = sh_.opt.value ? sh_.opt.value->allocate(beam.size(), [&](size_t i) -> const Progress& { return beam[i].p; }, tune.moves) : std::vector<int>();
         for (size_t b = 0; b < beam.size(); ++b) {
             const Node& n = beam[b];
-            const std::vector<Move> moves = movesFor(n, tune);
+            Tuning nt = tune;
+            if (!tries.empty()) nt.moves = tries[b];
+            const std::vector<Move> moves = movesFor(n, nt);
             for (const Move& m : moves) {
                 world_.restore(*n.snap);
                 Watch wt;
@@ -904,6 +913,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
         std::vector<int> order(cands.size());
         for (size_t i = 0; i < order.size(); ++i) order[i] = static_cast<int>(i);
         std::stable_sort(order.begin(), order.end(), [&](int a, int b) { return cands[static_cast<size_t>(a)].p.score > cands[static_cast<size_t>(b)].p.score; });
+        if (sh_.opt.value) sh_.opt.value->order(order, [&](int i) -> const Progress& { return cands[static_cast<size_t>(i)].p; });  // (--value)
         std::vector<int> keep;
         std::unordered_set<uint64_t> cells;
         std::vector<int> rest;

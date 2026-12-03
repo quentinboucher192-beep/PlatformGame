@@ -12,6 +12,7 @@ std::string valueLineText(const TasValue& v) {
     if (v.samples <= 0) return {};
     const std::string n = countText(v.samples);
     if (v.trainedAt.empty()) return "Réseau : " + n + (v.samples > 1 ? " situations recueillies, pas encore entraîné" : " situation recueillie, pas encore entraîné");
+    if (v.maeMs <= 0) return "Réseau : " + n + (v.samples > 1 ? " situations apprises" : " situation apprise");  // (its error not measured yet)
     // « ±0,18 s »: the mean error on the runs held out (the French decimal comma).
     char err[32];
     std::snprintf(err, sizeof err, "%.2f", static_cast<double>(v.maeMs) / 1000.0);

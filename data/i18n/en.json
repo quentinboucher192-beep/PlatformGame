@@ -17062,6 +17062,8 @@
     "Réseau : {0} situation apprise · erreur ±{1} s": "Network: {0} {0|situation|situations} learned · error ±{1} s",
     "Réseau : {0} situation recueillie, pas encore entraîné": "Network: {0} {0|situation|situations} collected, not trained yet",
     "Réseau : {0} situations apprises · erreur ±{1} s": "Network: {0} {0|situation|situations} learned · error ±{1} s",
-    "Réseau : {0} situations recueillies, pas encore entraîné": "Network: {0} {0|situation|situations} collected, not trained yet"
+    "Réseau : {0} situations recueillies, pas encore entraîné": "Network: {0} {0|situation|situations} collected, not trained yet",
+    "Réseau : {0} situation apprise": "Network: {0} {0|situation|situations} learned",
+    "Réseau : {0} situations apprises": "Network: {0} {0|situation|situations} learned"
   }
 }

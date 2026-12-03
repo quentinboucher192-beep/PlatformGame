@@ -71346,6 +71346,12 @@
    ]
   },
   {
+   "fr": "Réseau : {0} situation apprise",
+   "where": [
+    "ui/screens/AdminTasValue.cpp"
+   ]
+  },
+  {
    "fr": "Réseau : {0} situation apprise · erreur ±{1} s",
    "where": [
     "ui/screens/AdminTasValue.cpp"
@@ -71353,6 +71359,12 @@
   },
   {
    "fr": "Réseau : {0} situation recueillie, pas encore entraîné",
+   "where": [
+    "ui/screens/AdminTasValue.cpp"
+   ]
+  },
+  {
+   "fr": "Réseau : {0} situations apprises",
    "where": [
     "ui/screens/AdminTasValue.cpp"
    ]

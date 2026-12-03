@@ -250,9 +250,12 @@ std::shared_ptr<const Mlp> ValueSystem::model() const { return guide_->model(); 
 std::string ValueSystem::summary() const {
     const Status st = status();
     const int64_t n = guide_->annotated.load(), ns = guide_->nanos.load();
-    char line[260];
-    std::snprintf(line, sizeof line, "Réseau du TAS : %lld situations, erreur %lld ms (p90 %lld ms)%s ; %lld états estimés pour la recherche (%.1f µs chacun)",
-                  static_cast<long long>(st.samples), static_cast<long long>(st.maeMs), static_cast<long long>(st.p90Ms), st.trainedAt.empty() ? ", pas encore entraîné" : "",
+    char error[96];
+    if (st.trainedAt.empty()) std::snprintf(error, sizeof error, "pas encore entraîné");
+    else if (st.maeMs <= 0) std::snprintf(error, sizeof error, "erreur pas encore mesurée");
+    else std::snprintf(error, sizeof error, "erreur %lld ms (p90 %lld ms)", static_cast<long long>(st.maeMs), static_cast<long long>(st.p90Ms));
+    char line[300];
+    std::snprintf(line, sizeof line, "Réseau du TAS : %lld situations, %s ; %lld états estimés pour la recherche (%.1f µs chacun)", static_cast<long long>(st.samples), error,
                   static_cast<long long>(n), n > 0 ? static_cast<double>(ns) / static_cast<double>(n) / 1000.0 : 0.0);
     return line;
 }
@@ -336,16 +339,21 @@ ValueReport ValueSystem::train(const ValueTrainOptions& o, const std::function<v
     guide_->setModel(std::make_shared<const Mlp>(net_));
     Status st;
     st.samples = static_cast<int64_t>(data_.size());
-    st.maeMs = static_cast<int64_t>(std::llround(r.validation.maeMs));
-    st.p90Ms = static_cast<int64_t>(std::llround(r.validation.p90Ms));
+    // (0: not measured — no run held out yet; a measured error is 1 ms at least)
+    st.maeMs = r.validation.n > 0 ? std::max<int64_t>(1, std::llround(r.validation.maeMs)) : 0;
+    st.p90Ms = r.validation.n > 0 ? std::max<int64_t>(1, std::llround(r.validation.p90Ms)) : 0;
     st.trainedAt = tasIsoUtc(tasNowMs());
     {
         std::lock_guard<std::mutex> l(m_);
         status_ = st;
     }
     char line[240];
-    std::snprintf(line, sizeof line, "Réseau du TAS : %zu situations (%zu courses), %d passes en %.1f s, erreur sur les courses mises à part %.0f ms (p90 %.0f ms)",
-                  r.samples, r.runs, r.epochs, r.seconds, r.validation.maeMs, r.validation.p90Ms);
+    if (r.validation.n == 0)
+        std::snprintf(line, sizeof line, "Réseau du TAS : %zu situations (%zu courses), %d passes en %.1f s, pas encore de course mise à part pour mesurer son erreur",
+                      r.samples, r.runs, r.epochs, r.seconds);
+    else
+        std::snprintf(line, sizeof line, "Réseau du TAS : %zu situations (%zu courses), %d passes en %.1f s, erreur sur les courses mises à part %.0f ms (p90 %.0f ms)",
+                      r.samples, r.runs, r.epochs, r.seconds, r.validation.maeMs, r.validation.p90Ms);
     say(line);
     return r;
 }
@@ -514,7 +522,7 @@ int valueCommand(const std::vector<std::string>& args, const ValueSystem::Setup&
             vs.save();
             return 1;
         }
-        error("Courses mises à part (validation)", r.validation);
+        if (r.validation.n > 0) error("Courses mises à part (validation)", r.validation);
         if (!vs.save()) {
             say("Écriture impossible : " + Paths::toUtf8(vs.modelFile()));
             return 1;
