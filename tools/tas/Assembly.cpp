@@ -400,6 +400,12 @@ std::vector<AssembledRun> Assembly::assemble(float beat, const AssemblyOptions& 
                 j.predicted = p->time + (e->finish - e->at[b]);
                 if (!(j.predicted < target)) continue;
                 j.id = mix(mix(p->signature(), e->hash), b);
+                if (j.exact) {
+                    // (equal states: the run is known before it is played — joins at other boundaries that give the same inputs, once)
+                    std::vector<Piece> pieces = p->pieces;
+                    appendPiece(pieces, e.get(), e->ends[b], e->frames.size());
+                    j.id = assemblyInputsHash(inputsOf(pieces));
+                }
                 joins.push_back(std::move(j));
             }
     }
