@@ -1972,7 +1972,8 @@ int main(int argc, char** argv) {
     const bool sharing = !flag("--no-share");
     const bool zones = flag("--zones");
     // Off by default: in the 60-minute A/B (docs/TAS.md « Mesure (A/B) ») its three rendez-vous all met the best
-    // run and none finished sooner; --rendezvous-early turns it on (--no-rendezvous, the default, still accepted).
+    // run and none finished sooner; measured again under the simulation 22 (2.113, docs/TAS.md « Mesure de l'assemblage »):
+    // still nothing converted. --rendezvous-early turns it on (--no-rendezvous, the default, still accepted).
     const bool rendezvousOn = flag("--rendezvous-early") && !flag("--no-rendezvous");
     constexpr float kBranchLead = 0.5f;  // s: an early arrival not converted, carried by a branch from this lead on
     std::atomic<int64_t> prunedTotal{0}, dupTotal{0};
