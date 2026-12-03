@@ -18,6 +18,7 @@
 #include "game/gameplay/ChallengeRules.h"
 #include "game/gameplay/Damage.h"
 #include "game/gameplay/Entity.h"
+#include "game/gameplay/LevelZones.h"
 #include "game/gameplay/Projectile.h"
 #include "game/gameplay/RunStats.h"
 #include "game/gameplay/StartPos.h"
@@ -45,6 +46,14 @@ enum class WorldState { Intro, Playing, Outro, Completed, Failed };
 /// clock (GameWorld::startHeld): the level starts at the same step for everybody, the intro watched
 /// or skipped. A replay recorded before plays with the rules of its time (GameWorld::simulationVersion).
 constexpr int kHeldStartSimulation = 19;
+
+/// 2.112 (simulation 22, docs/online/REPLAY_FORMAT.md): the first simulation where a level plays the same however soon or
+/// late the players reach each of its parts. Every random choice is drawn from the stream of what makes it (an
+/// enemy's own, Enemy::rng; seeded at its birth from the level's seed and its identity), never from one stream
+/// shared by the whole level in the order of the steps; and each zone of the level (LevelZones: between two
+/// checkpoints) waits, as placed, until a player comes near it, then runs on its own clock. A replay recorded
+/// before plays with the rules of its time (one shared stream, everything running from the load).
+constexpr int kZoneClockSimulation = 22;
 
 /// Services the world uses (owned by the application / scene).
 struct WorldServices {
@@ -149,17 +158,45 @@ public:
     /// load, a held start included, so that the intro shows a living level. The same as time() but
     /// during a held start (2.92) and in a world whose rules are older.
     float shownTime() const { return shownTime_; }
-    /// Gameplay randomness (attack choices, drops...). Only used from fixedUpdate: with the
-    /// same seed and the same inputs, a run plays out identically (replays, speedruns).
-    Random& rng() { return rng_; }
+    /// Gameplay randomness (attack choices, aims, drops...), only from fixedUpdate: with the same seed and the
+    /// same inputs, a run plays out identically (replays, speedruns). 2.112 (simulation 22, kZoneClockSimulation):
+    /// each choice is drawn from the stream of what makes it (`own`: an enemy's, Enemy::rng), so that what one
+    /// thing draws never depends on when the players reached it nor on what anything else drew. There is no
+    /// stream of the whole level any more: with the rules of 21 and before (a replay of before), every choice
+    /// came from one stream shared in the order of the steps, given here in place of `own`.
+    Random& gameplayStream(Random& own) { return ownStreams() ? own : sharedRng_; }
+    /// The rules of 22 and after: own streams (gameplayStream) and zone clocks (zones).
+    bool ownStreams() const { return simVersion_ >= kZoneClockSimulation; }
     /// Cosmetic randomness (sound pitch, particles): never affects the simulation.
     Random& fxRng() { return fxRng_; }
-    /// Seeds the gameplay generator (call before the first step).
-    void seedGameplay(uint64_t seed) {
-        seed_ = seed;
-        rng_.reseed(seed);
-    }
+    /// Seeds the gameplay randomness (call before the first step): the level's seed, from which every stream
+    /// is seeded with the identity of its owner (the enemies already there are seeded again).
+    void seedGameplay(uint64_t seed);
     uint64_t gameplaySeed() const { return seed_; }
+
+    // ------------------------------------------- 2.112 (simulation 22): the zones of the level
+    /// The zones of the level and their clocks (LevelZones): what runs on its own time waits, as placed, until a
+    /// player comes near its zone. Built at the load whatever the rules; only read with the rules of 22.
+    const LevelZones& zones() const { return zones_; }
+    /// Whether what belongs to `zone` runs now: always with the rules of 21 and before, or without a zone (-1).
+    bool zoneAwake(int zone) const { return !ownStreams() || zones_.awake(zone); }
+    /// Wakes a zone now (a boss fight starting in it; tests). Nothing with the rules of 21 and before.
+    void wakeZone(int zone) {
+        if (ownStreams()) zones_.wake(zone, time_);
+    }
+    /// Who brings an enemy into the world (its step, its death): the enemies it spawns take their streams from
+    /// its own (Enemy::nextChildKey). The current one for the scope (restored after).
+    class SpawnerScope {
+    public:
+        SpawnerScope(GameWorld& w, Enemy* e) : w_(w), prev_(w.spawner_) { w.spawner_ = e; }
+        ~SpawnerScope() { w_.spawner_ = prev_; }
+        SpawnerScope(const SpawnerScope&) = delete;
+        SpawnerScope& operator=(const SpawnerScope&) = delete;
+
+    private:
+        GameWorld& w_;
+        Enemy* prev_;
+    };
     /// A training run (boss statistics → Entraînement), or a challenge run: nothing it does
     /// counts. Every recorder checks it (boss statistics, achievement counters, records,
     /// progression, creatures met). The simulation reads it once: a boss training ends at the
@@ -212,7 +249,9 @@ public:
     /// (training()). A world without a challenge plays exactly as before.
     void setChallenge(const ChallengeRules& rules);
     const ChallengeRules* challenge() const { return challenge_ ? &*challenge_ : nullptr; }
-    uint64_t gameplayRngState() const { return rng_.state(); }
+    /// The state of the gameplay randomness (the digests): the shared stream of the rules of 21 and before;
+    /// from 22, the streams of every enemy (in the world's order) folded together.
+    uint64_t gameplayRngState() const;
 
     std::vector<std::unique_ptr<LevelEntity>>& entities() { return entities_; }
     const std::vector<std::unique_ptr<LevelEntity>>& entities() const { return entities_; }
@@ -446,7 +485,8 @@ public:
     void spawnProjectile(const Projectile& p);
     /// Enemy by unique id, including the ones spawned during this step (not yet in enemies()).
     Enemy* findEnemy(uint32_t uid) const;
-    void spawnDrop(const std::string& type, Vec2 pos);
+    /// A pickup thrown out at `pos` (an enemy's drop), its throw drawn from `stream` (the enemy's own).
+    void spawnDrop(const std::string& type, Vec2 pos, Random& stream);
 
     // ------------------------------------------------------------ combat
     /// Damages enemies overlapping `area`; returns how many were hit.
@@ -705,9 +745,17 @@ private:
     std::vector<Projectile> pendingProjectiles_;
     std::vector<WorldMessage> messages_;
     BossHazards hazards_;
-    Random rng_{0xC0FFEE};
+    Random sharedRng_{0xC0FFEE};  // the rules of 21 and before only (gameplayStream)
     Random fxRng_{0xF1F1F1};
     uint64_t seed_ = 0xC0FFEE;
+    LevelZones zones_;            // 2.112 (simulation 22)
+    Enemy* spawner_ = nullptr;    // 2.112: SpawnerScope
+    /// 2.112: enemies brought in by nobody (a raid's script, an editor's arena) by key: their streams (spawnEnemy).
+    std::map<uint64_t, uint32_t> spawnCounts_;
+    /// The stream key of an enemy about to be born, and its zone (spawnEnemy).
+    std::pair<uint64_t, int> birthOf(const EnemyDefinition& def, const std::string& objectId);
+    /// 2.112: wakes the zones the players come near (every step, the rules of 22).
+    void wakeZones();
     bool training_ = false;
     bool invincible_ = false;
     uint32_t invincibleSeats_ = 1u;  // 2.80: in a raid's test (the administrator's seat by default)

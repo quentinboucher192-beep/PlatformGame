@@ -266,7 +266,7 @@ void Enemy::golemBegin(GameWorld& w) {
             face(rollDir_);
             bouncesLeft_ = a.bounces > 0 ? a.bounces : 1;
             // Its last leg ends toward the middle of its floor (a little aside, never the same).
-            rollStop_ = clampIn((walkLo() + walkHi()) * 0.5f + w.rng().range(-90.0f, 90.0f), walkLo(), walkHi());
+            rollStop_ = clampIn((walkLo() + walkHi()) * 0.5f + rng(w).range(-90.0f, 90.0f), walkLo(), walkHi());
             rollLane(w);
             if (a.sound.empty()) w.playSound("sounds/golem_slam.wav", box.center(), 0.5f, 0.7f);
             break;
@@ -359,9 +359,9 @@ void Enemy::quakeWave(GameWorld& w) {
     const float g = orDefault(a.gravity, 900.0f);
     const float top = arena.y + 10.0f;
     float behind = -signf(playerVel_.x);
-    if (std::abs(playerVel_.x) < 30.0f) behind = w.rng().chance(0.5f) ? 1.0f : -1.0f;
+    if (std::abs(playerVel_.x) < 30.0f) behind = rng(w).chance(0.5f) ? 1.0f : -1.0f;
     for (int k = 0; k < rocks; ++k) {
-        const float x = clampIn(playerPos_.x + behind * 110.0f * static_cast<float>(k) + w.rng().range(-16.0f, 16.0f), arena.x + 24.0f,
+        const float x = clampIn(playerPos_.x + behind * 110.0f * static_cast<float>(k) + rng(w).range(-16.0f, 16.0f), arena.x + 24.0f,
                                 arena.right() - 24.0f);
         // It lands on the surface she stands on (it crashes through the ledges above her).
         auto ground = groundAt(w, x, playerPos_.y);

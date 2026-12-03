@@ -51,7 +51,7 @@ bool Enemy::chooseAttack(GameWorld& w) {
     }
     if (candidates.empty()) return false;
     const AttackDef* chosen = candidates.front();
-    float r = w.rng().range(0.0f, total);
+    float r = rng(w).range(0.0f, total);
     for (const AttackDef* a : candidates) {
         r -= a->weight;
         if (r <= 0.0f) {
@@ -182,7 +182,7 @@ bool Enemy::chooseBossAttack(GameWorld& w, const std::vector<const AttackDef*>& 
         }
         if (static_cast<int>(idx) == lastAttack_) fit *= 0.1f;
         else if (static_cast<int>(idx) == prevAttack_) fit *= 0.45f;
-        fit *= w.rng().range(0.7f, 1.3f);
+        fit *= rng(w).range(0.7f, 1.3f);
         cands.push_back({a, fit});
         total += fit;
     }
@@ -191,7 +191,7 @@ bool Enemy::chooseBossAttack(GameWorld& w, const std::vector<const AttackDef*>& 
         return false;
     }
     const AttackDef* chosen = cands.front().a;
-    float r = w.rng().range(0.0f, total);
+    float r = rng(w).range(0.0f, total);
     for (const Cand& c : cands) {
         r -= c.score;
         if (r <= 0.0f) {
@@ -275,7 +275,7 @@ void Enemy::beginAttack(GameWorld& w) {
                 }
                 x = n > 1 ? start + (end - start) * static_cast<float>(i) / static_cast<float>(n - 1) : aim.x;
             } else {
-                x = aim.x + (static_cast<float>(i) - (n - 1) * 0.5f) * spacing + w.rng().range(-6.0f, 6.0f);
+                x = aim.x + (static_cast<float>(i) - (n - 1) * 0.5f) * spacing + rng(w).range(-6.0f, 6.0f);
             }
             Vec2 from{x, aim.y - 40.0f};
             Vec2 to{x, aim.y + 400.0f};
@@ -367,13 +367,13 @@ void Enemy::spawnImpact(GameWorld& w, const AttackDef& a, Vec2 t) {
     bool rain = a.type == AttackType::Rain;
     Projectile p;
     if (rain) {
-        p.pos = p.prevPos = {t.x + w.rng().range(-4.0f, 4.0f), std::min(t.y, playerPos_.y) - a.rainHeight};
-        p.vel = {w.rng().range(-12.0f, 12.0f), a.projectileSpeed};
+        p.pos = p.prevPos = {t.x + rng(w).range(-4.0f, 4.0f), std::min(t.y, playerPos_.y) - a.rainHeight};
+        p.vel = {rng(w).range(-12.0f, 12.0f), a.projectileSpeed};
         p.gravity = a.gravity;
         p.life = 4.0f;
     } else {
         p.pos = p.prevPos = t + Vec2{0, -6.0f};
-        p.vel = {w.rng().range(-20.0f, 20.0f), -a.projectileSpeed};
+        p.vel = {rng(w).range(-20.0f, 20.0f), -a.projectileSpeed};
         p.gravity = a.gravity > 0 ? a.gravity : 700.0f;
         p.life = 2.0f;
         w.particles().emit(a.eruptionEffect, t, 1.0f);
@@ -767,7 +767,7 @@ void Enemy::finishAttack(GameWorld& w) {
     if (hasLiche_ && def_.isBoss && comboLeft_ <= 0) {
         // 2.57: after a few spells at the same altar, the Liche leaves for another one.
         ++castsHere_;
-        if (castsHere_ >= 2 || (castsHere_ >= 1 && w.rng().chance(0.6f))) teleportDue_ = true;
+        if (castsHere_ >= 2 || (castsHere_ >= 1 && rng(w).chance(0.6f))) teleportDue_ = true;
     }
     if (hasGolem_) {
         walkTime_ = 0.0f;  // 2.52: its steps before the next blow

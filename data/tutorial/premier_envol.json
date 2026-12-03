@@ -2708,7 +2708,7 @@
  },
  "metadata": {
   "generator": "tools/levelgen/tutorial.py",
-  "revision": 8
+  "revision": 9
  },
  "tutorial": true,
  "killY": 534,

@@ -46,6 +46,7 @@ void CollectibleEntity::makeDrop(float vx, float vy) {
 }
 
 void CollectibleEntity::fixedUpdate(GameWorld& w, float dt) {
+    clock_ += dt;  // 2.112: its own time (its zone's: it only steps once its zone woke; a drop's: since it fell)
     if (pickupDelay_ > 0.0f) pickupDelay_ -= dt;
     if (life_ > 0.0f) {
         life_ -= dt;
@@ -84,7 +85,9 @@ void CollectibleEntity::fixedUpdate(GameWorld& w, float dt) {
             box = Rect::fromCenter(c, box.size());
             base_ = c;
         } else {
-            box = Rect::fromCenter(base_ + Vec2{0, dmath::sin(w.time() * 2.5f + seed_) * 2.0f}, box.size());
+            // It bobs on its own clock (2.112, simulation 22); with the rules of 21 and before, on the level's.
+            const float t = w.ownStreams() ? clock_ : w.time();
+            box = Rect::fromCenter(base_ + Vec2{0, dmath::sin(t * 2.5f + seed_) * 2.0f}, box.size());
         }
     }
     sprite_.anim.update(dt);

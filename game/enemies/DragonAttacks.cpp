@@ -399,7 +399,7 @@ void Enemy::blowEmbers(GameWorld& w) {
     for (int i = 0; i < std::max(1, a.count); ++i) {
         Projectile p;
         p.pos = p.prevPos = from;
-        p.vel = Vec2::fromAngle(base + degToRad(w.rng().range(-a.spread, a.spread))) * std::max(60.0f, a.projectileSpeed);
+        p.vel = Vec2::fromAngle(base + degToRad(rng(w).range(-a.spread, a.spread))) * std::max(60.0f, a.projectileSpeed);
         p.damage = a.damage;
         p.type = DamageType::Projectile;
         p.clip = a.projectile;

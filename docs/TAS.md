@@ -1403,7 +1403,9 @@ Mesuré sur `sylvanox_01` ANY%, depuis la révision 26 (1:11.258 ; CP3 34,433 s,
   ennemis ailleurs (les patrouilles de la section 5 décalées jusqu'à 50 px), et **le générateur aléatoire
   du jeu** dans un autre état (`3666f325…` contre `8cb97c1e…` : les ennemis de l'arène ne l'ont pas
   consommé de la même façon). Les attaques du Gardien (le boss de la section 6) tirent dans ce générateur :
-  ses choix ne sont plus ceux du combat de la meilleure course, quel que soit l'état de Nova.
+  ses choix ne sont plus ceux du combat de la meilleure course, quel que soit l'état de Nova. (Depuis la
+  simulation 22, en 2.112, plus jamais : chaque ennemi tire de son propre flux et chaque zone attend les
+  joueurs, voir [Simulation 22](#simulation-22-2112--chaque-zone-se-joue-à-son-heure).)
 * **La séparation et évaluation coupait la suite** (`--continue … --split-bound`, l'ancienne règle) :
   la section 5 cherchée depuis l'avance arrive au CP5 à 54,792 s (**0,79 s d'avance** : 1,55 s perdus
   dans la section, surtout pour l'énergie qui manque aux dashs), puis **les 1 355 états du boss sont
@@ -1491,9 +1493,12 @@ entre vagues, pas le combat. Admissible pour les courses de la recherche (elles 
 passage de la route, dans l'ordre) : vérifié image par image (une image sur dix) le long des trois courses
 de `sylvanox_01` du dépôt — livrée (1:12.908), ancienne (1:23.900), révision 26 (1:11.258) : jamais
 au-dessus du temps restant, chaque plancher sous le temps réel de sa section, jamais une de leurs images
-élaguée (`tests/test_tas_rendezvous.cpp`, « tas floor »). Les autres niveaux de la campagne n'ont pas de
-course dans le dépôt : leur plancher n'est vérifié que par sa construction (et par la meilleure course
-de chaque entraînement, qui corrige le kit).
+élaguée (`tests/test_tas_rendezvous.cpp`, « tas floor »). Ces trois courses sont de la simulation 21 : depuis
+la 22 (2.112, hasard et horloges par zone), le test les rejoue avec les règles de la 21 (`tas::Sim` prend une
+version) — le déplacement de Nova, que le plancher compte, n'a pas changé ; les chiffres ci-dessus sont ceux
+de la 21, le TAS de la 22 reste à recalculer. Les autres niveaux de la campagne n'ont pas de course dans le
+dépôt : leur plancher n'est vérifié que par sa construction (et par la meilleure course de chaque
+entraînement, qui corrige le kit).
 
 **La règle** (`Pruner::Rule`) : `Hybrid` par défaut, `Split` avec `--split-bound` (avant 2.111), `Finish`
 avec `--finish-bound`. Le journal compte les états abandonnés par chaque règle à chaque section.
@@ -2019,6 +2024,44 @@ quand la simulation change (`kSimulationVersion`). Alors :
   qui annonce l'empreinte actuelle et ne se reproduit pas est un échec) ; une course livrée d'une
   ancienne version n'est qu'un **avertissement** qui liste les fichiers à recalculer (les niveaux
   sont régénérés souvent : la construction continue).
+
+### Simulation 22 (2.112) : chaque zone se joue à son heure
+
+**Le problème mesuré.** Jusqu'à la simulation 21, tout le niveau vivait dès le chargement et tous les
+ennemis tiraient leurs choix d'**un seul** générateur aléatoire, dans l'ordre des pas. La recherche a
+trouvé une course arrivée au CP5 de `sylvanox_01` 0,79 s avant le record, mais finie 4,4 s plus
+lentement : arrivée plus tôt, elle avait tiré un autre nombre de valeurs avant le boss, et le
+Gardien (Thornwarden) avait fait d'autres choix (17,5 s de combat au lieu de 12,8 s). Aller plus vite
+pouvait être puni par la chance.
+
+**Depuis la simulation 22** (`kZoneClockSimulation`, détails dans
+[Déterminisme](online/REPLAY_FORMAT.md#déterminisme)) :
+
+* chaque ennemi tire ses choix de **son propre flux**, semé par la graine du niveau et son identité
+  (l'objet du niveau, ou son parent et son rang pour ce qu'un ennemi fait naître) : un combat ne
+  dépend que de ce qui s'y passe, jamais de ce que les autres ennemis ont tiré avant ;
+* chaque **zone** (entre deux points de contrôle le long de la route) attend, telle que placée, qu'un
+  joueur passe à moins de 1 056 × 608 px de son point de contrôle ou d'un de ses éléments, puis vit
+  sur sa propre horloge. Les cycles d'une zone (plateformes, lasers, patrouilles) partent de son
+  réveil : une arrivée en avance **n'a plus à attendre un cycle commun au niveau** (le « CP3 fixé
+  vers 39,5 s » et la fin « quantifiée » par l'ascenseur o364, ci-dessus, venaient de là). Le
+  réalignement de phase ne sert plus qu'aux cycles d'une même zone, entre son réveil et le passage.
+
+**Ce qui compte encore** à l'entrée d'une zone : l'état de Nova (vitesse, vie, énergie, pouvoirs) ;
+et, dans la zone, le moment de chaque action : c'est l'habileté (celle de la machine aussi), plus
+jamais la chance. Le test `tests/test_zone_clocks.cpp` le vérifie : le combat du Gardien après un
+détour de 29 s (20 s au départ, 6 s sous le feu de la première fleur à spores) est, au bit près, celui
+d'une arrivée directe ; avec les règles de 21, le même détour change la zone et le combat.
+
+**Les courses d'avant.** La course livrée de la simulation 21 (`sylvanox_01` ANY%, révision 26,
+71 258 ms) n'est plus montrée ni livrée (« Quand un niveau change », ci-dessus) : aucune course de la
+machine n'existe pour la simulation 22 tant qu'une nouvelle n'est pas calculée et publiée. Pour en
+repartir : `--seed-replay data/tas/sylvanox_01/ANY_PERCENT.cprz` (ses entrées sont lues sans contrôle
+de version ; elles ne vont plus jusqu'à la sortie — « Course de départ : ne termine pas la catégorie
+(utilisée jusqu'où elle va) » —, mais chaque section offre ses images à la recherche, qui continue
+au-delà de l'endroit où la course diverge : vérifié sur 3 minutes, sans plantage), ou `--guide` (son
+tracé seulement). Une nouvelle course livrée demande un entraînement complet (ADMINISTRATION › TAS ou
+`--until-stopped`).
 
 ## États sauvegardés
 

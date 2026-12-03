@@ -168,9 +168,10 @@ entrées de ce pas. Un pouvoir remplacé reste sur la tablette.
 | hash | u64 | FNV-1a 64 bits de l'état (`simulationStateHash`) |
 
 Une empreinte tous les 60 pas (0,5 s), plus une au dernier pas. L'état couvre l'état du monde,
-le temps, le chronomètre, le générateur aléatoire du gameplay, le joueur (boîte, vitesse, vie,
-état, morts), chaque ennemi (boîte, vitesse, vie, état), chaque projectile et chaque entité
-(boîte, actif, retiré).
+le temps, le chronomètre, le hasard du gameplay (simulation 22 : les flux de tous les ennemis ;
+avant : le générateur commun), le joueur (boîte, vitesse, vie, état, morts), chaque ennemi (boîte,
+vitesse, vie, état), chaque projectile, chaque entité (boîte, actif, retiré) et, depuis la
+simulation 22, les zones du niveau (réveillées ou non, et quand).
 
 ## Règles d'un défi (version 4, simulation 11, jeu 2.32)
 
@@ -228,8 +229,42 @@ fantôme.
 * Pas fixe de 1/120 s ; tout ce qui modifie le gameplay se passe dans `fixedUpdate`. Les mises
   à jour à la fréquence de l'affichage (animations, particules, sons, HUD) ne touchent jamais
   la simulation (test : mêmes empreintes avec un affichage à 37, 60 ou 144 images/s).
-* Deux générateurs aléatoires : `rng()` pour le gameplay (graine du niveau, utilisé seulement
-  au pas fixe) et `fxRng()` pour le cosmétique.
+* Hasard du gameplay (simulation 22, jeu 2.112) : **chaque ennemi a son propre flux** (`Enemy::rng`,
+  PCG32), tiré seulement au pas fixe, semé à sa naissance par la graine du niveau et son identité :
+  l'identifiant de son objet dans le niveau et le numéro de sa naissance à cet endroit (une vague
+  d'arène, une remise à zéro après une chute). Ce qu'un ennemi fait naître (invocation, double,
+  vanne, enfant d'une division, œuf qui éclot…) prend un flux tiré de celui de son parent et de son
+  rang parmi ses enfants (`Enemy::nextChildKey`) ; ses butins sont tirés de son propre flux. Il
+  n'existe plus de flux commun au niveau : ce qu'un ennemi tire ne dépend que de sa propre vie
+  (ce qu'on lui fait, ce qu'il voit), jamais du moment où le joueur l'atteint ni de ce que les
+  autres ont tiré. `fxRng()` reste le hasard cosmétique (particules, sons).
+* **Horloges des zones** (simulation 22, `game/gameplay/LevelZones.h`) : une zone est la partie du
+  niveau entre deux points de contrôle consécutifs le long de sa route (zone 0 : du départ au
+  premier ; la dernière : du dernier à la sortie). Route : le départ, les points de contrôle (les
+  facultatifs mis à part) dans l'ordre de leur projection sur la droite départ → sortie, puis la
+  sortie ; un élément appartient à la zone du tronçon le plus proche de l'endroit où le niveau le
+  place (calcul fait au chargement : sommes, produits et comparaisons, identique sur toutes les
+  plateformes). Ce qui vit à son propre rythme — ennemis, plateformes mobiles, en orbite et bulles,
+  plateformes friables, lasers, zones de dégâts et de ralentissement, courants d'air, objets à
+  ramasser qui flottent — **reste immobile, tel que placé, jusqu'au réveil de sa zone**, puis vit
+  sur sa propre horloge (le temps depuis ce réveil) : les décalages voulus entre les éléments d'une
+  même zone restent ceux du niveau. Une zone se réveille quand un joueur (le premier d'une équipe ou
+  d'un raid) passe à moins de **1 056 px en largeur et 608 px en hauteur** de son point de contrôle
+  ou d'un de ses éléments (toute leur portée : la route d'une plateforme, la patrouille d'un
+  ennemi, l'arène qui le nomme) : la vue la plus large de la caméra (1 143 × 643 px) en demi plus un
+  écran ordinaire, si bien que rien n'est jamais vu figé. Que le point de contrôle soit touché ou
+  sauté ne change rien ; une zone réveillée le reste (chute, retour au point de contrôle). La
+  caméra n'y entre jamais : seules comptent les positions des joueurs. Un boss dont le combat
+  commence réveille sa zone et celles de tout ce que la caméra montre de son arène ; une embuscade part toujours à l'entrée dans son arène. Un ennemi
+  **endormi** (un boss avant son combat, une vague d'embuscade avant son départ) n'avance aucune de
+  ses horloges (temps de recharge, vol stationnaire) avant son réveil : son combat ne dépend que du
+  combat. Un niveau sans point de contrôle n'a qu'une zone, éveillée dès le départ.
+* **Ce qui dépend encore du moment** : l'état dans lequel on entre dans une zone (vitesse, vie,
+  énergie, pouvoirs) et le moment où l'on agit **dans** la zone une fois réveillée : c'est
+  l'habileté du joueur, plus jamais la chance. Arriver plus vite à une zone ne change ni ses
+  ennemis, ni leurs choix, ni la phase de ses plateformes.
+* Un replay enregistré avant la simulation 22 se rejoue avec ses règles (un flux partagé par tout
+  le niveau, tiré dans l'ordre des pas ; tout vit dès le chargement) : `GameWorld::ownStreams`.
 * `sin`, `cos`, `atan2` et `exp` viennent de `engine/core/DetMath.h` (opérations IEEE de base
   en double) et non de la bibliothèque C, dont les arrondis diffèrent entre MSVC et GCC.
   Compilation sans *fast-math* ni contraction FMA (`-ffp-contract=off`, `/fp:precise`).

@@ -6693,7 +6693,7 @@
  },
  "metadata": {
   "generator": "tools/levelgen/stellar_core.py",
-  "revision": 9,
+  "revision": 10,
   "rooms": [
    {
     "type": "echo",
