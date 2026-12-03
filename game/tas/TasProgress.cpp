@@ -589,6 +589,18 @@ Json TasProgress::toJson() const {
         out["allocation"] = std::move(a);
     }
     if (value) out["value"] = {{"samples", value->samples}, {"maeMs", value->maeMs}, {"p90Ms", value->p90Ms}, {"trainedAt", value->trainedAt}};
+    if (assembly.on) {
+        const TasAssembly& a = assembly;
+        out["assembly"] = {{"pool", a.pool},
+                           {"whole", a.whole},
+                           {"sectionBestMs", a.sectionBestMs},
+                           {"sumOfBestMs", a.sumOfBestMs},
+                           {"bestWholeMs", a.bestWholeMs},
+                           {"assembledMs", a.assembledMs},
+                           {"sharedStates", a.sharedStates},
+                           {"tried", {a.exactTried, a.raccordTried, a.repairTried}},
+                           {"kept", {a.exactOk, a.raccordOk, a.repairOk}}};
+    }
     return out;
 }
 
@@ -831,6 +843,28 @@ std::optional<TasProgress> TasProgress::fromJson(const Json& j, std::string* err
             a.share = std::clamp(jget<double>(x, "share", 0.0), 0.0, 1.0);
             p.allocation.push_back(a);
         }
+    if (const Json a = jfield(j, "assembly", Json()); a.is_object()) {
+        TasAssembly& x = p.assembly;
+        x.on = true;
+        x.pool = std::clamp(jget<int>(a, "pool", 0), 0, 100000);
+        x.whole = std::clamp(jget<int>(a, "whole", 0), 0, x.pool);
+        if (const Json s = jfield(a, "sectionBestMs", Json::array()); s.is_array())
+            for (const Json& t : s) {
+                if (!t.is_number() || x.sectionBestMs.size() >= TasAssembly::kMaxSections) break;
+                x.sectionBestMs.push_back(std::clamp<int64_t>(t.get<int64_t>(), 0, 360000000));
+            }
+        x.sumOfBestMs = std::clamp<int64_t>(jget<int64_t>(a, "sumOfBestMs", 0), 0, 360000000);
+        x.bestWholeMs = std::clamp<int64_t>(jget<int64_t>(a, "bestWholeMs", 0), 0, 360000000);
+        x.assembledMs = std::clamp<int64_t>(jget<int64_t>(a, "assembledMs", 0), 0, 360000000);
+        x.sharedStates = std::clamp(jget<int>(a, "sharedStates", 0), 0, 1000000);
+        auto three = [&](const char* key, int& e, int& r, int& z) {
+            const Json v = jfield(a, key, Json::array());
+            auto at = [&](size_t i) { return v.is_array() && i < v.size() && v[i].is_number_integer() ? std::clamp(v[i].get<int>(), 0, 100000000) : 0; };
+            e = at(0), r = at(1), z = at(2);
+        };
+        three("tried", x.exactTried, x.raccordTried, x.repairTried);
+        three("kept", x.exactOk, x.raccordOk, x.repairOk);
+    }
     if (const Json v = jfield(j, "value", Json()); v.is_object()) {
         TasValue x;
         x.samples = std::clamp<int64_t>(jget<int64_t>(v, "samples", 0), 0, 1000000000);
@@ -897,6 +931,7 @@ std::string tasStrategyLabel(const std::string& id) {
     if (id == "polish") return "affinage";
     if (id == "rendezvous") return "rendez-vous";
     if (id == "side") return "autre section";
+    if (id == "assembly") return "assemblage des sections";
     return id;
 }
 

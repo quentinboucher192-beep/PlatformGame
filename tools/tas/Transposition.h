@@ -34,6 +34,17 @@ namespace cosmic::tas {
 /// The digest of the state for the table (see above). `held`: the keys held at the last step.
 uint64_t searchStateDigest(const GameWorld& w, uint32_t held);
 
+/// 2.113 (docs/TAS.md « L'assemblage des meilleures sections », tools/tas/Assembly.h): the state at a section's
+/// boundary as far as what comes NEXT can tell (the rules of 22: each zone plays on its own clock, from its waking).
+/// searchStateDigest's Nova and keys held (the clock left out), the damage and collectibles counted, every zone awake
+/// or not and, from `zoneFrom` on, the steps since it woke; then what lies ahead — the enemies (their own random
+/// stream too), the objects, the projectiles that can still reach her — and of the zones BEHIND (before `zoneFrom`),
+/// only what carries over: their enemies still alive, the pickups taken, and whatever is within `near` px of Nova
+/// (an enemy that follows her, a platform by the checkpoint). Two runs with the same frontier digest at a boundary
+/// play the same from there whatever their times: a section of one can follow the other's. What it cannot see (an
+/// element's own timer, a zone behind reached again) is caught by the verification of every run assembled.
+uint64_t frontierStateDigest(const GameWorld& w, uint32_t held, int zoneFrom, float near = 320.0f);
+
 class TranspositionTable {
 public:
     explicit TranspositionTable(size_t perBand = 8192, size_t bands = 64, uint32_t bandFrames = 120);

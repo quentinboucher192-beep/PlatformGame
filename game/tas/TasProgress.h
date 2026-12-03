@@ -403,6 +403,20 @@ struct TasAllocation {
     double share = 0.0;  // 0..1
     bool operator==(const TasAllocation&) const = default;
 };
+/// 2.113 (docs/TAS.md « L'assemblage des meilleures sections », tools/tas/Assembly.h): the runs the training has played
+/// (its pool: whole or through their first sections), the best time of each section among them and their sum (« somme des
+/// meilleures sections »: 0 until every section has one), the fastest whole run of the pool, the fastest run assembled
+/// (played from the load; 0: none yet), and the joins tried (equal states, raccords, raccords repaired) and kept.
+struct TasAssembly {
+    static constexpr size_t kMaxSections = 64;
+    bool on = false;  // the assembly runs in this training (--no-assembly: off)
+    int pool = 0, whole = 0;
+    std::vector<int64_t> sectionBestMs;
+    int64_t sumOfBestMs = 0, bestWholeMs = 0, assembledMs = 0;
+    int sharedStates = 0;
+    int exactTried = 0, exactOk = 0, raccordTried = 0, raccordOk = 0, repairTried = 0, repairOk = 0;
+    bool operator==(const TasAssembly&) const = default;
+};
 /// The diagnostic in the player's language (French here, the dictionary for English): « Avance de 1,667 s
 /// perdue en attendant un élément mobile (cycle de 7,40 s) »…
 std::string tasSectionDiagText(const TasSectionDiag& d);
@@ -482,6 +496,8 @@ struct TasProgress {
     int64_t theoreticalTotalMs = 0;
     TasSearchStats search;
     std::vector<TasAllocation> allocation;
+    /// 2.113 (a block of its own, optional): the assembly of the best sections.
+    TasAssembly assembly;
 
     /// The process is done (stopped or failed): nothing more will be written.
     bool finished() const { return phase == TasPhase::Stopped || phase == TasPhase::Failed; }
