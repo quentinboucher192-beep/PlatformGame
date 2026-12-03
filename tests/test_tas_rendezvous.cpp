@@ -1,4 +1,4 @@
-// 2.111: the search converts its potential into runs (docs/TAS.md « Le temps théorique », « Le rendez-vous »,
+// 2.111: the search converts its potential into runs (docs/TAS.md « Le plancher », « Le rendez-vous »,
 // « La table de transposition », « Le partage des essayeurs », « Pourquoi une section est bloquée »):
 // the bound to the FINISH never says more than the time left (on the shipped run, frame by frame), the split
 // rule spares a state that carries a lead; the transposition table drops a state reached again, keeps the
@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -88,7 +89,7 @@ TEST_CASE("tas finish bound: never above the time left to the finish; the split 
         worst = std::min(worst, g.clock - p.clock - lb);
         ++checked;
     }
-    std::printf("  borne de la fin : jamais au-dessus du temps restant (écart minimal %.3f s sur %d images) ; temps théorique %.3f s pour %.3f s\n", static_cast<double>(worst),
+    std::printf("  borne de la fin : jamais au-dessus du temps restant (écart minimal %.3f s sur %d images) ; plancher %.3f s pour %.3f s\n", static_cast<double>(worst),
                 checked, static_cast<double>(fb.total()), static_cast<double>(g.clock));
     CHECK(checked > 100);
     CHECK(worst >= 0.0f);
@@ -99,7 +100,7 @@ TEST_CASE("tas finish bound: never above the time left to the finish; the split 
         CHECK(fb.section(s) <= actual + 1.0e-3f);  // each section's theoretical time is a lower bound of its time
         waits += fb.waits(s);
     }
-    for (size_t s = 0; s < fb.sections(); ++s) std::printf("  section %zu : théorique %.3f s (attentes %.3f s), réel %.3f s\n", s + 1, static_cast<double>(fb.section(s)), static_cast<double>(fb.waits(s)), static_cast<double>(g.splitAt(s) - (s == 0 ? 0.0f : g.splitAt(s - 1))));
+    for (size_t s = 0; s < fb.sections(); ++s) std::printf("  section %zu : plancher %.3f s (attentes %.3f s), réel %.3f s\n", s + 1, static_cast<double>(fb.section(s)), static_cast<double>(fb.waits(s)), static_cast<double>(g.splitAt(s) - (s == 0 ? 0.0f : g.splitAt(s - 1))));
     CHECK(waits >= tas::FinishBound::kWaveDelay);  // the arenas of the route wait between their waves
     // The same numbers from the helper the training uses.
     const std::vector<float> t = tas::theoreticalTimes(sim, g, &S.content);
@@ -137,6 +138,99 @@ TEST_CASE("tas finish bound: never above the time left to the finish; the split 
     CHECK(pr.why(sim.world(), s, course.sectionEnds()[s], late, pr.startSplit[s]) == tas::Pruner::kSplit);  // (on the best run's line: as before)
     // Hopeless for the finish: dropped by the finish rule whatever it carries.
     CHECK(pr.why(sim.world(), s, course.sectionEnds()[s], g.clock + 1.0f, pr.startSplit[s] - 1.0f) == tas::Pruner::kFinish);
+}
+
+// 2.111.1 (docs/TAS.md « Le plancher »): each section's floor counts only the powers Nova can have there, their
+// energy and cooldowns: on sylvanox_01 the first section (no power yet) is no longer 1.9 s for a 9.7 s best; never
+// above any run of the level's TAS (the shipped one, an older one, the published revision 26), frame by frame.
+TEST_CASE("tas floor: only the powers she can have, their energy and cooldowns; never above a real run, frame by frame") {
+    Shipped S;
+    if (!S.ok) return;
+    tas::Course course(*S.level, S.content, RunCategory::AnyPercent);
+    tas::Sim sim(S.content, *S.level, course, RunCategory::AnyPercent);
+    // The kits in route order: nothing in the first section, the dash from the second (its tablet is there).
+    sim.arena().restore(sim.origin());
+    {
+        tas::FinishBound fb(course, sim.world(), &S.content);
+        CHECK(fb.sections() == 7);
+        if (fb.sections() < 2) return;
+        CHECK(fb.kit(0).powers.empty());
+        CHECK(std::find(fb.kit(1).powers.begin(), fb.kit(1).powers.end(), "dash") != fb.kit(1).powers.end());
+        CHECK(fb.kit(0).uses.size() == 1);  // (a knockback only)
+        // Section 1, before any run: the floor of 2.111 said 1.9 s (every power of the level, +25 %); now her run and
+        // her slide alone (≥ 5 s for its 1 380 px).
+        std::printf("  section 1 : plancher %.3f s (2.111 : %.3f s)\n", static_cast<double>(fb.section(0)), static_cast<double>(fb.looseSection(0)));
+        CHECK(fb.looseSection(0) < 2.5f);
+        CHECK(fb.section(0) >= 5.0f);
+    }
+    int runs = 0;
+    for (const char* file : {"tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz", "data/tas/sylvanox_01/ANY_PERCENT.cprz", "tests/data/tas_rev26/sylvanox_01/ANY_PERCENT.cprz"}) {
+        std::vector<InputFrame> run;
+        std::string why;
+        if (!tas::readSeedReplay(std::string(file), "sylvanox_01", run, why)) continue;
+        // The run under the rules it was found with: this simulation's, or an older one's (2.112: these runs are of
+        // the simulation 21; the floor counts Nova's movement, which the later rules did not change).
+        std::unique_ptr<tas::Sim> own;
+        tas::RunStudy g;
+        int version = kSimulationVersion;
+        for (; version >= 21; --version) {
+            own = std::make_unique<tas::Sim>(S.content, *S.level, course, RunCategory::AnyPercent, version);
+            g = own->study(run);
+            if (g.finishes()) break;
+        }
+        if (!g.finishes()) continue;  // (a run of another version of the level)
+        tas::Sim& sm = *own;
+        ++runs;
+        sm.arena().restore(sm.origin());
+        tas::FinishBound fb(course, sm.world(), &S.content);
+        fb.observe(g.maxSpeedX, g.maxSpeed);
+        int wp = 0, checked = 0;
+        float worst = 1.0e9f;
+        for (size_t i = 0; i < g.exitAt; ++i) {
+            sm.arena().step(run[i]);
+            const tas::Progress p = sm.measure(wp);
+            wp = p.waypoint;
+            if (p.finished) break;
+            const size_t s = sectionOf(course, wp);
+            fb.noteRoute(sm.world(), s);
+            if (i % 10 != 0) continue;
+            worst = std::min(worst, g.clock - p.clock - fb.toFinish(sm.world(), s, course.sectionEnds()[s]));
+            ++checked;
+        }
+        std::printf("  %s (simulation %d, %.3f s) : plancher %.3f s, jamais au-dessus du temps restant (écart minimal %.3f s sur %d images)\n", file, version, static_cast<double>(g.clock),
+                    static_cast<double>(fb.total()), static_cast<double>(worst), checked);
+        CHECK(checked > 300);
+        CHECK(worst >= 0.0f);
+        float loose = 0.0f;
+        for (size_t s = 0; s < fb.sections(); ++s) {
+            const float actual = g.splitAt(s) - (s == 0 ? 0.0f : g.splitAt(s - 1));
+            std::printf("    section %zu : plancher %.3f s (2.111 : %.3f s), réel %.3f s\n", s + 1, static_cast<double>(fb.section(s)),
+                        static_cast<double>(fb.looseSection(s)), static_cast<double>(actual));
+            CHECK(fb.section(s) <= actual + 1.0e-3f);
+            CHECK(fb.section(s) + 1.0e-4f >= fb.looseSection(s));  // (never looser than before)
+            loose += fb.looseSection(s);
+        }
+        CHECK(fb.total() >= 1.6f * loose);  // (far tighter than the 2.111 one)
+        // Never the run's own states, whatever the rule.
+        tas::Pruner pr = tas::Pruner::from(fb.near(), g, 0.0f);
+        pr.finish = &fb;
+        for (tas::Pruner::Rule rule : {tas::Pruner::Rule::Finish, tas::Pruner::Rule::Hybrid}) {
+            pr.rule = rule;
+            sm.arena().restore(sm.origin());
+            wp = 0;
+            int pruned = 0;
+            for (size_t i = 0; i < g.exitAt; ++i) {
+                sm.arena().step(run[i]);
+                const tas::Progress p = sm.measure(wp);
+                wp = p.waypoint;
+                if (p.finished) break;
+                const size_t s = sectionOf(course, wp);
+                if (i % 10 == 0 && pr.prune(sm.world(), s, course.sectionEnds()[s], p.clock, pr.startSplit[s])) ++pruned;
+            }
+            CHECK(pruned == 0);
+        }
+    }
+    CHECK(runs >= 2);
 }
 
 TEST_CASE("tas transposition: a state reached again is dropped, the earliest kept, the table bounded") {

@@ -255,7 +255,7 @@ struct AdminTasLayout {
     int mapTab = -1, firstSectionTab = -1, sectionTabs = 0;
     bool fullPage = false, levelDrawn = false;
     Rect map, overview, side, popover, sectionCards, timeline;
-    Rect sectionTheory;  // 2.111: a section's « théorique · meilleur · actuel » strip (empty: none)
+    Rect sectionTheory;  // 2.111: a section's « plancher · meilleur · actuel » strip (empty: none)
     int anchorsDrawn = 0, spotsDrawn = 0, livePaths = 0, adviceDrawn = 0, adviceChips = 0, layerToggles = 0, statCards = 0, bestTries = 0;
     int timelineBars = 0, sectionBorders = 0, overviewTicks = 0, memoryMarks = 0, mapLabels = 0;
     // 2.104: « IA » (its sub-tabs) › « Configurations mémorisées »: the list (its rows), the detail (the

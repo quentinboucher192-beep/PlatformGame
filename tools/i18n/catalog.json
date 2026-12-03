@@ -42675,7 +42675,7 @@
    ]
   },
   {
-   "fr": "La somme des meilleurs temps de chaque section : un plancher visé, pas une course réelle.",
+   "fr": "La somme des meilleurs temps de chaque section : un objectif, pas une course réelle.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
    ]
@@ -45452,6 +45452,18 @@
    "fr": "Le platine sur les 25 niveaux.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Le plus court possible avec les pouvoirs déjà obtenus, l'énergie et les recharges ; ignore les ennemis et les plateformes à attendre.",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Le plus court possible pour une section avec les pouvoirs déjà obtenus, l'énergie et les recharges ; ignore les ennemis et les plateformes à attendre.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -61391,6 +61403,30 @@
    ]
   },
   {
+   "fr": "Plancher",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Plancher {0}",
+   "where": [
+    "ui/screens/AdminTasCurve.cpp"
+   ]
+  },
+  {
+   "fr": "Plancher {0} · meilleur {1} · actuel {2}",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Plancher {0} · meilleur {1} · actuel {2} · récupérable {3}",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "planet",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
@@ -64146,7 +64182,7 @@
    ]
   },
   {
-   "fr": "Proche de son temps théorique.",
+   "fr": "Proche de son plancher.",
    "where": [
     "game/tas/TasProgress.cpp"
    ]
@@ -81443,24 +81479,6 @@
    "fr": "Thème principal",
    "where": [
     "data/music/tracks.json"
-   ]
-  },
-  {
-   "fr": "Théorique {0}",
-   "where": [
-    "ui/screens/AdminTasCurve.cpp"
-   ]
-  },
-  {
-   "fr": "Théorique {0} · meilleur {1} · actuel {2}",
-   "where": [
-    "ui/screens/AdminTasMap.cpp"
-   ]
-  },
-  {
-   "fr": "Théorique {0} · meilleur {1} · actuel {2} · récupérable {3}",
-   "where": [
-    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {

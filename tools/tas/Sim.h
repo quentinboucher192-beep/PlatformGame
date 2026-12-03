@@ -82,7 +82,8 @@ struct JoinTry {
 
 class Sim {
 public:
-    Sim(const ContentDatabase& content, const LevelData& level, const Course& course, RunCategory category);
+    /// `simVersion`: the rules it plays with (an older one: a run of that simulation checked as it was, the tests).
+    Sim(const ContentDatabase& content, const LevelData& level, const Course& course, RunCategory category, int simVersion = kSimulationVersion);
     ~Sim();
     Sim(const Sim&) = delete;
     Sim& operator=(const Sim&) = delete;

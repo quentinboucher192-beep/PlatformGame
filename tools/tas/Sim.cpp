@@ -82,8 +82,16 @@ void repressRun(std::vector<InputFrame>& in, size_t lo, size_t hi) {
     }
 }
 
-Sim::Sim(const ContentDatabase& content, const LevelData& level, const Course& course, RunCategory category)
-    : course_(course), category_(category), world_(content, level) {
+namespace {
+ArenaWorld::Options withVersion(int simVersion) {
+    ArenaWorld::Options o;
+    o.simVersion = simVersion;
+    return o;
+}
+}  // namespace
+
+Sim::Sim(const ContentDatabase& content, const LevelData& level, const Course& course, RunCategory category, int simVersion)
+    : course_(course), category_(category), world_(content, level, withVersion(simVersion)) {
     bound_ = course.bind(const_cast<GameWorld&>(world_.world()));
     const auto& wps = course.waypoints();
     for (size_t k = 0; k < wps.size(); ++k)
