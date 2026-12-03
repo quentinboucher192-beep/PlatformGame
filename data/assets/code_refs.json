@@ -653,6 +653,7 @@
    "ui/screens/LevelPowerKeysScene.cpp": 4,
    "ui/screens/NotificationsScene.cpp": 1,
    "ui/screens/OnlineRankingScene.cpp": 2,
+   "ui/screens/PauseMenu.cpp": 1,
    "ui/screens/PauseScene.cpp": 1,
    "ui/screens/ReplayScene.cpp": 1,
    "ui/screens/SettingsScene.cpp": 3,
@@ -676,6 +677,7 @@
    "ui/screens/AchievementsScene.cpp": 2,
    "ui/screens/BossTrainingScene.cpp": 1,
    "ui/screens/OnlineRankingScene.cpp": 1,
+   "ui/screens/PauseMenu.cpp": 6,
    "ui/screens/PlanetMapScene.cpp": 1,
    "ui/screens/ReplayScene.cpp": 2,
    "ui/screens/SocialScene.cpp": 1,
@@ -949,6 +951,7 @@
    "packaging/DependencyCollector.cpp": 1,
    "ui/online/RaidHud.cpp": 1,
    "ui/screens/BossStatsScene.cpp": 1,
+   "ui/screens/PauseMenu.cpp": 1,
    "ui/screens/PlanetMapScene.cpp": 2,
    "ui/screens/StatisticsBoss.cpp": 1,
    "ui/screens/StatisticsScene.cpp": 3

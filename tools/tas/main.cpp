@@ -194,6 +194,19 @@ struct Training {
     std::function<void(TasProgress&)> refresh;
     /// 2.104: called by the writer before each write, outside m (the advice file polled).
     std::function<void()> tick;
+    /// The writer thread runs from begin(): `refresh` and `tick` are installed under m (never while it reads them).
+    /// `more` runs after what was there.
+    void addRefresh(std::function<void(TasProgress&)> more) {
+        std::lock_guard<std::mutex> l(m);
+        refresh = [prev = std::move(refresh), more = std::move(more)](TasProgress& p) {
+            if (prev) prev(p);
+            more(p);
+        };
+    }
+    void setTick(std::function<void()> t) {
+        std::lock_guard<std::mutex> l(m);
+        tick = std::move(t);
+    }
     /// A thought of the TAS's mind, kept in the file (the last TasThought::kMax).
     void thought(const tas::Thought& t) {
         std::lock_guard<std::mutex> l(m);
@@ -255,7 +268,12 @@ struct Training {
                     due = elapsed() - windowStart >= TasProgress::kWindowMs;
                 }
                 if (due) closeWindow();
-                if (tick) tick();
+                std::function<void()> t;
+                {
+                    std::lock_guard<std::mutex> g(m);
+                    t = tick;
+                }
+                if (t) t();
                 write();
                 l.lock();
                 cv.wait_for(l, std::chrono::milliseconds(500), [this] { return done; });
@@ -410,6 +428,9 @@ int main(int argc, char** argv) {
     opt.phaseLeads = !flag("--no-phase-leads");
     opt.transpositions = !flag("--no-tt");  // 2.111: the transposition table (Transposition.h)
     opt.floor2111 = flag("--floor-2111");   // 2.111.1: the floors of 2.111 (the A/B of « Le plancher »)
+    // 2.113: in a training with the portfolio, --first-refine <s>: the first run found refined that long, then the round ends
+    // and the next ones improve it section by section (-1, the default: to the round's end).
+    opt.firstRefineSeconds = untilStopped && (flag("--portfolio") || !value("--arms", "").empty()) ? std::atof(value("--first-refine", "-1").c_str()) : -1.0;
     const uint64_t baseSeed = static_cast<uint64_t>(std::strtoull(value("--seed", "1").c_str(), nullptr, 10));
     opt.seed = baseSeed;
     opt.log = [&](const std::string& s) { say(s); };
@@ -539,12 +560,12 @@ int main(int argc, char** argv) {
                 };
                 portfolio->setAdvice(adviceArm.get());
                 director->advice = adviceBoard.get();
-                training.tick = [adviceBoard, adviceArm] {
+                training.setTick([adviceBoard, adviceArm] {
                     adviceBoard->poll();
                     adviceArm->tick();  // (2.106: a Target advice's worker started, counted, ended)
-                };
+                });
             }
-            training.refresh = [director, memory, adviceBoard, levelId](TasProgress& p) {
+            training.addRefresh([director, memory, adviceBoard, levelId](TasProgress& p) {
                 p.workers.clear();
                 for (const tas::WorkerState& w : director->workers()) {
                     TasWorker x{w.arm, w.first, w.last, w.attempts};
@@ -593,7 +614,7 @@ int main(int argc, char** argv) {
                     p.memoryHere.clear();
                     for (const tas::Remembered& r : memory->here(levelId, TasMemoryEntry::kMaxHere)) p.memoryHere.push_back(entry(r));
                 }
-            };
+            });
             char line[160];
             std::snprintf(line, sizeof line, "IA du TAS : le directeur sur %d cœur(s), mémoire %s (%zu configuration(s))", opt.threads, memory ? "oui" : "non",
                           memory ? memory->size() : size_t(0));
@@ -1077,13 +1098,7 @@ int main(int argc, char** argv) {
     // progress file whenever the pair has one.
     const std::unique_ptr<tas::ValueSystem> valueSys =
         tas::attachValue(opt, valueSetup, flag("--value"), (flag("--value") || flag("--value-learn")) && !flag("--no-value-learn"));
-    if (valueSys) {
-        std::lock_guard<std::mutex> l(training.m);
-        training.refresh = [prev = training.refresh, vs = valueSys.get()](TasProgress& p) {
-            if (prev) prev(p);
-            p.value = tas::valueStatusOf(*vs);
-        };
-    }
+    if (valueSys) training.addRefresh([vs = valueSys.get()](TasProgress& p) { p.value = tas::valueStatusOf(*vs); });
     // A run verified (by the normal replay playback) and, when faster than the best, written —
     // never before its verification. On the verifier's thread (or after it has drained).
     auto keep = [&](const Verifier::Job& job) {
@@ -1927,6 +1942,7 @@ int main(int argc, char** argv) {
     int64_t roundFrom = 0;  // the best time when the round started (the branch's in its rounds)
     bool lastBranch = false;
     int64_t lastSideGain = 0;  // 2.111: what the section sharing the last round gained (ms)
+    bool lastNothing = false;  // 2.113: the last round found no run (the next one is longer while there is none)
     // 2.111 (docs/TAS.md « Le plancher », « Le rendez-vous », « Le partage des essayeurs »,
     // « Pourquoi une section est bloquée »): each section's theoretical time, what the rounds did there,
     // the essayeurs shared out among the sections, the early arrivals steered back onto the best run.
@@ -1938,12 +1954,23 @@ int main(int argc, char** argv) {
         float period = 0.0f;     // ... the cycle of the moving elements the best run meets after it (absorbed)
     };
     std::vector<SectionBook> book(nSections);
+    std::atomic<int> stageTrainers{0};  // 2.113: the essayeurs of a round over the whole level (they follow its stage)
+    // 2.113: the attempts made in each section (the beam's from the first phase on), for the screens.
+    std::unique_ptr<std::atomic<int64_t>[]> sectionTries(new std::atomic<int64_t>[std::max<size_t>(1, nSections)]);
+    for (size_t k = 0; k < std::max<size_t>(1, nSections); ++k) sectionTries[k] = 0;
+    opt.sectionTries = sectionTries.get();
+    opt.sectionTriesCount = static_cast<int>(nSections);
+    training.addRefresh([tries = sectionTries.get(), n = nSections](TasProgress& p) {
+        p.sectionTries.assign(n, 0);
+        for (size_t k = 0; k < n; ++k) p.sectionTries[k] = tries[k].load(std::memory_order_relaxed);
+    });
     std::vector<int> trainersNow(nSections, 0);
     std::vector<float> theory;  // per section (s), for the best run now
     int64_t theoryFor = -1;     // the best time it was computed for
     std::mutex bookMutex;       // book, trainersNow, theory (the progress writer reads them)
     tas::SectionAllocator alloc(static_cast<int>(nSections));
     const bool sharing = !flag("--no-share");
+    const bool zones = flag("--zones");
     // Off by default: in the 60-minute A/B (docs/TAS.md « Mesure (A/B) ») its three rendez-vous all met the best
     // run and none finished sooner; --rendezvous-early turns it on (--no-rendezvous, the default, still accepted).
     const bool rendezvousOn = flag("--rendezvous-early") && !flag("--no-rendezvous");
@@ -1995,7 +2022,7 @@ int main(int argc, char** argv) {
                 if (near) t.diag.kind = kTasDiagOptimal;
                 else if (b.verdict == 1) t.diag.kind = kTasDiagAbsorbed, t.diag.leadMs = b.leadMs, t.diag.periodS = b.period;
                 else if (b.verdict == 2) t.diag.kind = kTasDiagDeviated, t.diag.leadMs = b.leadMs;
-                else if (trainersNow[k] > 0 || b.rounds > 0) t.diag.kind = kTasDiagExploring;
+                else if (trainersNow[k] > 0 || b.rounds > 0 || sectionTries[k].load() > 0) t.diag.kind = kTasDiagExploring;
                 else t.diag.kind = kTasDiagUntried;
                 t.diag.text = tasSectionDiagText(t.diag);
                 st.push_back(std::move(t));
@@ -2034,11 +2061,9 @@ int main(int argc, char** argv) {
     };
     {
         // The search's efficiency in the progress file: states dropped by the bound, duplicates, attempts per second.
-        auto prev = training.refresh;
         auto rate = std::make_shared<std::pair<int64_t, int64_t>>(0, 0);
         auto tps = std::make_shared<double>(0.0);
-        training.refresh = [prev, rate, tps, &prunedTotal, &dupTotal, &training](TasProgress& p) {
-            if (prev) prev(p);
+        training.addRefresh([rate, tps, &prunedTotal, &dupTotal, &training](TasProgress& p) {
             p.search.prunedByBound = prunedTotal.load();
             p.search.duplicates = dupTotal.load();
             const int64_t now = training.elapsed(), ex = training.explored.load();
@@ -2047,7 +2072,7 @@ int main(int argc, char** argv) {
                 *rate = {now, ex};
             }
             p.search.triesPerSec = *tps;
-        };
+        });
     }
     // The rendez-vous of a round's early arrivals (Rendezvous.h): each one steered back onto the best run, on
     // every thread, for a few seconds; a faster finish verified like any run; what it found judges its section.
@@ -2119,6 +2144,21 @@ int main(int argc, char** argv) {
         }
         verifier.drain();
     };
+    if (opt.onStage) {
+        // 2.113: during a round over the whole level, the essayeurs are where the beam is (the badges, the allocation).
+        auto stage = opt.onStage;
+        opt.onStage = [&, stage](int section, int sections) {
+            stage(section, sections);
+            const int n = stageTrainers.load();
+            if (n <= 0 || section <= 0 || section > static_cast<int>(nSections)) return;
+            {
+                std::lock_guard<std::mutex> l(bookMutex);
+                std::fill(trainersNow.begin(), trainersNow.end(), 0);
+                trainersNow[static_cast<size_t>(section - 1)] = n;
+            }
+            publishTheory();
+        };
+    }
     // 2.113 (docs/TAS.md « L'assemblage des meilleures sections »): one call of the assembly — the pool's new runs
     // played, the joins that predict a faster run tried —, its fastest run verified like any other (source
     // « assembly »), what the pool holds in the progress file.
@@ -2232,6 +2272,13 @@ int main(int argc, char** argv) {
         }
         drainAll();  // the last round's runs verified: the round starts from the best one
         refreshTheory();  // 2.111: the theoretical times of the best run now
+        // 2.113: --round minutes once there is a run; before it, twice as long after each round without one.
+        if (round > 1) {
+            const double was = opt.budgetSeconds;
+            opt.budgetSeconds = tas::nextRoundSeconds(roundSeconds, was, !best.empty() || !branch.best().empty(), lastNothing);
+            if (opt.budgetSeconds > was + 1.0)
+                say("Pas encore de course : le tour " + std::to_string(round) + " dure " + std::to_string(std::lround(opt.budgetSeconds / 60.0)) + " min");
+        }
         // The director's branch: an early arrival of the trajectories, committed to once.
         if (director && !branching && !branchRoot.empty()) {
             std::optional<PendingLead> lead;
@@ -2351,6 +2398,13 @@ int main(int argc, char** argv) {
                 opt.keepSeedSections = 0;
                 // (with the portfolio, from the first round: its strategies need a best run and a window)
                 if (untilStopped && (round > 1 || portfolio) && planner.sections() > 0) std::tie(focusFirst, focusLast) = planner.next(round);
+                // 2.113 (docs/TAS.md « Les zones »): under the simulation 22 a section plays the same whatever the time it
+                // is reached: --zones puts the round's main search where the time pays (the allocator's best score: its
+                // gains for its time, its gap to its floor, the least searched), not on the earliest section.
+                if (zones && focusFirst > 0) {
+                    std::lock_guard<std::mutex> l(bookMutex);
+                    if (const int z = alloc.pick(); z >= 0) focusFirst = focusLast = z + 1;
+                }
                 // 2.106: « Concentrer les essayeurs ici »: the window of this round starts at the section asked.
                 if (adviceBoard && planner.sections() > 0)
                     if (auto fa = adviceBoard->takeFocus()) {
@@ -2365,7 +2419,6 @@ int main(int argc, char** argv) {
                 // No run yet: from where the last round got to (its sections kept), with a longer round.
                 opt.seedRun = partialRun;
                 opt.keepSeedSections = partialSections;
-                opt.budgetSeconds = std::min(opt.budgetSeconds * 2.0, 60.0 * 60.0);
                 say("Pas encore de course : le tour " + std::to_string(round) + " repart de la section " + std::to_string(partialSections + 1));
             }
         }
@@ -2380,11 +2433,17 @@ int main(int argc, char** argv) {
         // 2.106: the front said (where the essayeurs are, what the last round gained there); each new pass over the
         // level searches deeper (a wider beam: other ways than the last pass's).
         if (!branchRound && planner.mode() == tas::WindowPlanner::Mode::Frontier && focusFirst > 0 && focusAdvice == 0) {
-            opt.beam = baseBeam * (1 + (planner.pass() - 1) % 3);
+            // (--zones: deeper at each round a section is searched again)
+            int pass = planner.pass();
+            if (zones) {
+                std::lock_guard<std::mutex> l(bookMutex);
+                pass = 1 + book[static_cast<size_t>(focusFirst - 1)].rounds;
+            }
+            opt.beam = baseBeam * (1 + (pass - 1) % 3);
             if (director)
                 director->think(tas::Thought{"decide", "frontier",
                                              {static_cast<double>(focusFirst), static_cast<double>(planner.sections()), static_cast<double>(allThreads),
-                                              static_cast<double>(planner.pass()), static_cast<double>(lastRoundGain) / 1000.0},
+                                              static_cast<double>(pass), static_cast<double>(lastRoundGain) / 1000.0},
                                              {}});
         }
         training.edit([&](TasProgress& p) {
@@ -2403,6 +2462,7 @@ int main(int argc, char** argv) {
         }
         // 2.106: a Target advice's worker has a core of its own: the round's search takes one less.
         opt.threads = std::max(1, allThreads - (adviceArm && adviceArm->working() && allThreads > 1 ? 1 : 0));
+        opt.firstWorker = allThreads - opt.threads;  // (2.113: the essayeur of an advice's worker is the first one)
         // 2.111 (docs/TAS.md « Le partage des essayeurs », Allocation.h): the front keeps priority, but the section
         // worth the most time after it (its gains for its time, its gap to its theoretical time, the least searched)
         // gets the essayeurs the front does not need — a search of its own, beside the front's, the rest of the
@@ -2434,6 +2494,8 @@ int main(int argc, char** argv) {
                 trainersNow[std::min(nSections - 1, static_cast<size_t>(branchRound ? branch.through() : 0))] += opt.threads;
             if (sideSection >= 0) trainersNow[static_cast<size_t>(sideSection)] += sideTrainers;
         }
+        // 2.113: a round over the whole level (the first phase): its essayeurs move with the beam, section by section.
+        stageTrainers = focusFirst > 0 ? 0 : opt.threads;
         publishTheory();
         const auto roundStarted = std::chrono::steady_clock::now();
         tas::SearchOutcome sideOut;
@@ -2444,7 +2506,8 @@ int main(int argc, char** argv) {
             so.threads = sideTrainers;
             so.windowFirst = so.windowLast = sideSection + 1;
             so.portfolio = nullptr;  // (the beam alone: the portfolio's strategies are the front's)
-            so.director = nullptr;
+            // (2.113: its essayeurs — the last ones, lent — counted and shown live; the director never plans for it)
+            so.firstWorker = opt.firstWorker + opt.threads;
             so.boundRule = portfolio ? portfolio->boundRule : 2;
             so.beam = baseBeam;
             so.seed = opt.seed * 31u + 7u;
@@ -2465,6 +2528,7 @@ int main(int argc, char** argv) {
             sideThread = std::thread([&content, &level, so, &sideOut] { sideOut = tas::search(content, *level, so); });
         }
         const tas::SearchOutcome found = tas::search(content, *level, opt);
+        lastNothing = !found.found;
         if (sideThread.joinable()) sideThread.join();
         if (director) director->lend(0, -1);
         {

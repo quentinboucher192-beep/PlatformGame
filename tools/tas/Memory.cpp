@@ -403,6 +403,8 @@ std::vector<Remembered> TrajectoryMemory::here(const std::string& level, size_t 
 
 void TrajectoryMemory::save() const {
     if (file_.empty()) return;
+    // (the snapshot and its write under one lock: an older snapshot never written over a newer one)
+    std::lock_guard<std::mutex> w(saveMutex_);
     Json arr = Json::array();
     {
         std::lock_guard<std::mutex> l(m_);

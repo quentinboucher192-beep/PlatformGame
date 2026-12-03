@@ -290,7 +290,7 @@ RendezvousResult rendezvous(Sim& sim, const RunStudy& ref, const RendezvousTrack
                 if (broke) continue;
                 const Progress pr = sim.measure(n.waypoint);
                 if (pr.rejected || pr.finished) continue;
-                if (o.table && table.seen(searchStateDigest(sim.world(), c.held), sim.arena().steps())) {
+                if (o.table && transposable(sim.world()) && table.seen(searchStateDigest(sim.world(), c.held), sim.arena().steps())) {
                     ++out.duplicates;
                     continue;
                 }

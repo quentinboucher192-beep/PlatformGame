@@ -92,6 +92,11 @@ struct SearchOptions {
     /// seed run. 0: the whole level. Only with a seed run that finishes the category.
     int windowFirst = 0, windowLast = 0;
     bool refine = true;  // the refinement of the run found (a window round: from the window on)
+    /// 2.113: a round over the whole level that finds the first run (no seed run that finishes): its refinement lasts
+    /// this long at most, then the round ends (negative: to the end of the budget). In a training the next rounds
+    /// improve the run section by section; a long refinement of a run just found gains little (sylvanox_01: 75 ms in
+    /// 9 minutes).
+    double firstRefineSeconds = -1.0;
     /// The planner (docs/TAS.md « Le planificateur »): plans in BodySim offered to the beams as one
     /// more source of candidates, at each section's start and every `plannerEvery` generations
     /// (--no-planner: off, for A/B tests).
@@ -130,6 +135,14 @@ struct SearchOptions {
     /// plans the slices after the beam's part of a round — strategies side by side, each on its
     /// own cores — and says why. None: the bandit alone, one strategy on every core.
     Director* director = nullptr;
+    /// 2.113 (what the screens show of the beam): the director's essayeur of this search's first thread (its threads
+    /// are the essayeurs firstWorker.. firstWorker + threads - 1): each one's attempts (Director::counted), the section
+    /// it searches now (Director::stage), what it plays now (Director::live: its way, a few times a second). A search
+    /// without a portfolio (a section searched beside the front) uses the director only for that, never for its plans.
+    int firstWorker = 0;
+    /// 2.113: the attempts of the search in each section (0-based; `sectionTriesCount` of them), whoever made them.
+    std::atomic<int64_t>* sectionTries = nullptr;
+    int sectionTriesCount = 0;
     /// An early arrival that does not carry to the exit (Slice::onLead): a branch may commit to it.
     std::function<void(const std::vector<InputFrame>& prefix, size_t through, float lead, const std::string& how)> onLead;
     /// Each faster whole run the search holds (played from the load, before its verification), from
@@ -225,6 +238,14 @@ struct SearchOutcome {
     int64_t prunedSplit = 0, prunedFinish = 0, duplicates = 0, lookups = 0;
     std::vector<float> theoretical;
 };
+
+/// The length of a training's next round (docs/TAS.md « Les tours »): `roundSeconds` (--round) once the training has
+/// a verified run; before it, each round that ended without one twice as long as the last (kMaxFirstRound at most),
+/// whether or not it got through a section — a first section harder than its share of a round is never left
+/// searched again with the same time. (Before 2.113 a round without a run doubled only when it had finished a
+/// section, and the doubled length stayed after the first run: every later round as long as that first one.)
+inline constexpr double kMaxFirstRound = 60.0 * 60.0;
+double nextRoundSeconds(double roundSeconds, double lastSeconds, bool hasRun, bool lastFoundNothing);
 
 /// The windows of a training's rounds (docs/TAS.md « Les tours »): from the second round, each
 /// round searches one or two consecutive sections (one for a level of one or two sections). They

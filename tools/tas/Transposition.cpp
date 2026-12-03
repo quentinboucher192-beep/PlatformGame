@@ -109,6 +109,12 @@ void mixEnemy(Mix& m, const Enemy& e, std::vector<float>& mech) {
 
 }  // namespace
 
+bool transposable(const GameWorld& w) {
+    // (startHeld: after the intro, Nova still appears before the clock starts — her materialisation's timer is not in the
+    // digest either)
+    return w.state() == WorldState::Playing && !w.cinematic().active() && !w.startHeld();
+}
+
 uint64_t searchStateDigest(const GameWorld& w, uint32_t held) {
     Mix m;
     mixPlayer(m, w, held);

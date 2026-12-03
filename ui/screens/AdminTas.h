@@ -184,8 +184,13 @@ int64_t adviceGainMs(const TasAdviceState* st);
 /// « −0,12 s », « +0,05 s » (two decimals: a badge).
 std::string shortDelta(int64_t ms);
 /// 2.106: which essayeurs try in section `k` (0-based) now: those whose live try is in it (by its clock on
-/// the best run's splits), the others by the sections they search.
+/// the best run's splits), the others by the sections they search. 2.113: an essayeur on the whole level that
+/// says nothing of where it is (the refinement of a whole run) is in none of them — never in every one.
 int essayeursIn(const TasProgress& p, int k);
+bool workerIn(const TasProgress& p, const TasWorker& w, int k);
+/// 2.113: what the training does now, in one line (the header of the training's tabs, « IA »): « Phase 1 · première
+/// course complète : le faisceau cherche section par section (section 3/7) », then « Phase 2 · amélioration… ».
+std::string trainingPhaseText(const TasProgress& p);
 
 /// 2.106 (docs/TAS.md « Meilleure course »): where the best run gains or loses on a reference (the TAS the
 /// level shows today): its gap curve (game/ghost/ReplayGap.h, from both replays' recorded trajectories and
@@ -256,6 +261,7 @@ struct AdminTasLayout {
     bool fullPage = false, levelDrawn = false;
     Rect map, overview, side, popover, sectionCards, timeline;
     Rect sectionTheory;  // 2.111: a section's « plancher · meilleur · actuel » strip (empty: none)
+    Rect phaseLine;      // 2.113: the training's phase under the tabs (empty: no training)
     Rect assemblyBand;   // 2.113: a section's line of the assembly (empty: none), its parts drawn
     int assemblyParts = 0;
     int anchorsDrawn = 0, spotsDrawn = 0, livePaths = 0, adviceDrawn = 0, adviceChips = 0, layerToggles = 0, statCards = 0, bestTries = 0;

@@ -253,7 +253,15 @@ void AdminTas::drawDetail(const Row& row, const Rect& area) {
     const float tabH = ui.s(40);
     const float tabsTop = in.y + hh + ui.s(8);
     drawTabs(row, {in.x, tabsTop, in.w, tabH}, tabs);
-    const float top = tabsTop + tabH + ui.s(10);
+    float top = tabsTop + tabH + ui.s(10);
+    // 2.113: what the training does now, in one line under the tabs (« Phase 1 · première course complète : le faisceau
+    // cherche section par section (section 3/7) », then « Phase 2 · amélioration… »): never a first phase not understood.
+    if (training && job && job->progress && !job->progress->finished()) {
+        const float ph = ui.s(18);
+        layout_.phaseLine = {in.x, top, in.w, ph};
+        text(tasadmin::trainingPhaseText(*job->progress), layout_.phaseLine, 13, th.accent, FontFace::Bold);
+        top += ph + ui.s(8);
+    }
     const Rect content{in.x, top, in.w, std::max(0.0f, in.bottom() - top)};
     const TasProgress* mindOf = training && job && job->progress && job->progress->director ? &*job->progress
                                 : (!training && previewProgress_ && previewProgress_->director) ? &*previewProgress_

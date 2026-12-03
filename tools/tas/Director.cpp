@@ -147,21 +147,34 @@ void Director::live(int worker, const LiveTry& t) {
 
 std::vector<WorkerState> Director::workers() const {
     std::lock_guard<std::mutex> l(m_);
-    std::vector<WorkerState> out = workers_;
-    // 2.111: the essayeurs lent to another section this round are shown on it (the last ones).
-    for (int k = 0; k < lent_ && k < static_cast<int>(out.size()); ++k) {
-        WorkerState& w = out[out.size() - 1 - static_cast<size_t>(k)];
-        w.arm = "beam";
-        w.first = w.last = lentSection_;
-        w.live = false;
-    }
-    return out;
+    return workers_;
 }
 
 void Director::lend(int n, int section) {
     std::lock_guard<std::mutex> l(m_);
     lent_ = std::clamp(n, 0, std::max(0, threads_ - 1));
     lentSection_ = section;
+    // 2.111: the essayeurs lent to another section this round are shown on it (the last ones; the search there says
+    // more as it goes: stage, live).
+    for (int k = 0; k < lent_ && k < static_cast<int>(workers_.size()); ++k) {
+        WorkerState& w = workers_[workers_.size() - 1 - static_cast<size_t>(k)];
+        w.arm = "beam";
+        w.first = w.last = lentSection_;
+        w.live = false;
+    }
+}
+
+void Director::stage(int firstWorker, int count, const std::string& arm, int section) {
+    std::lock_guard<std::mutex> l(m_);
+    for (int k = 0; k < count; ++k) {
+        const int i = firstWorker + k;
+        if (i < 0 || i >= static_cast<int>(workers_.size())) continue;
+        WorkerState& w = workers_[static_cast<size_t>(i)];
+        if (w.arm != arm || w.first != std::max(0, section)) w.live = false;  // (what it played was elsewhere)
+        w.arm = arm;
+        w.first = std::max(0, section);
+        w.last = section < 0 ? -1 : section;
+    }
 }
 
 }  // namespace cosmic::tas

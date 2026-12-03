@@ -117,11 +117,15 @@ struct Node {
     std::vector<int8_t> actions;  // what can be pressed there (actionsOf)
     int slots = 1;                // power slots (the answers to an offer)
     std::unique_ptr<ArenaWorld::State> snap;
+    std::vector<Vec2> trail;      // 2.113: Nova's feet every kTrailStep steps of its last moves (what the screens draw)
 };
+constexpr int kTrailStep = 4;        // steps between two points of a trail (TasAnchor::kPathStep)
+constexpr size_t kTrailPoints = 40;  // a trail's points at most (its last ones)
 
 struct Candidate {
     int parent = 0;  // the beam's state it comes from; negative: the guide -1 - parent
     std::vector<InputFrame> frames;
+    std::vector<Vec2> pts;  // 2.113: Nova's feet every kTrailStep steps of its move
     Pad pad;
     Progress p;
     bool arrived = false;
@@ -235,10 +239,13 @@ struct Shared {
     std::mutex logMutex;
     /// The search ends as soon as it can: asked from outside (SearchOptions::stopRequested), or by itself.
     bool stopped() const { return stop.load() || (opt.stopRequested && opt.stopRequested->load()) || (opt.roundEnd && opt.roundEnd->load()); }
-    /// One more attempt simulated (and in SearchOptions::exploredTotal, read by the progress of a training).
-    void count() {
+    /// One more attempt simulated (and in SearchOptions::exploredTotal, read by the progress of a training); 2.113: by
+    /// `worker` (its essayeur's count: Director::counted) in `section` (0-based: SearchOptions::sectionTries), when known.
+    void count(int worker = -1, int section = -1) {
         explored.fetch_add(1, std::memory_order_relaxed);
         if (opt.exploredTotal) opt.exploredTotal->fetch_add(1, std::memory_order_relaxed);
+        if (worker >= 0 && opt.director) opt.director->counted(opt.firstWorker + worker, 1, 1);
+        if (section >= 0 && section < opt.sectionTriesCount && opt.sectionTries) opt.sectionTries[section].fetch_add(1, std::memory_order_relaxed);
     }
     /// The section (0-based) a state is in: the section ends it has passed.
     int sectionOf(int waypoint) const {
@@ -421,7 +428,7 @@ public:
                         off = 0;
                     }
                 }
-                sh_.count();
+                sh_.count(index_, static_cast<int>(s));
                 const size_t reach = i - from - std::min<size_t>(i - from, static_cast<size_t>(off));
                 const float clock = world_.world().timer().elapsed();
                 world_.restore(*rung);
@@ -448,6 +455,44 @@ public:
     /// The beam from the base to the waypoint `target` (reached: arrivals), until `deadline`.
     /// `guides`: the best run's frames for this section (each is played on and joins the beam).
     std::vector<Arrival> section(int target, Clock::time_point deadline, int maxSteps, const std::vector<Lead>& guides, const Effort& effort);
+
+    /// 2.113: what this essayeur plays now, for the screens (Director::live, a few times a second): the move just
+    /// simulated from `n` — its way (the state's last moves, then this one), where Nova is, its jump or power.
+    void sayLive(const Node& n, const Candidate& c, const Move& m) {
+        const auto now = Clock::now();
+        if (now < nextLive_) return;
+        nextLive_ = now + std::chrono::milliseconds(120);
+        const GameWorld& w = world_.world();
+        LiveTry t;
+        t.clock = w.timer().elapsed();
+        t.feet = w.player().feet();
+        t.m.dir = m.dir < 0 ? int8_t{-1} : int8_t{1};
+        if (m.jumpAt != 255 && m.jumpHold > 0) {
+            t.m.pressAt = m.jumpAt;
+            t.m.hold = m.jumpHold;
+            if (m.jump2At != 255 && m.jump2Hold > 0 && m.jump2At >= m.jumpAt + m.jumpHold) {
+                t.m.gap = static_cast<int16_t>(m.jump2At - (m.jumpAt + m.jumpHold));
+                t.m.hold2 = m.jump2Hold;
+            }
+        }
+        if (m.action >= 0)
+            for (const auto& pw : w.player().powers())
+                if (static_cast<int8_t>(pw->key()) == m.action) {
+                    t.m.key = m.action;
+                    t.m.keyAt = m.actionAt;
+                    t.m.keyHold = std::max<int16_t>(1, m.actionHold);
+                    t.m.keyX = m.dir;
+                    t.m.keyY = m.vert;
+                    t.power = pw->id();
+                    break;
+                }
+        const size_t keepN = std::min(n.trail.size(), kTrailPoints - std::min(kTrailPoints, c.pts.size()));
+        t.path.assign(n.trail.end() - static_cast<std::ptrdiff_t>(keepN), n.trail.end());
+        t.path.insert(t.path.end(), c.pts.begin(), c.pts.end());
+        if (t.path.empty() || (t.path.back() - t.feet).length() > 0.5f) t.path.push_back(t.feet);
+        t.step = kTrailStep;
+        sh_.opt.director->live(sh_.opt.firstWorker + index_, t);
+    }
 
     /// `a` (from the base) played on with the rest of the best run after its section `s`, realigned
     /// by a few steps: the fastest finish under `clockLimit` (none: it does not re-join). An arrival
@@ -532,6 +577,7 @@ private:
     std::vector<std::unique_ptr<ArenaWorld::State>> pool_;
     std::unique_ptr<Planner> planner_;
     TranspositionTable table_;  // 2.111: the states of the section searched now (cleared at each section and restart)
+    Clock::time_point nextLive_{};  // 2.113: sayLive's next time
 
 public:
     /// 2.111: the best run played from the load, its route's arenas noted section by section (FinishBound).
@@ -820,6 +866,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
                     const InputFrame f = send(world_.world(), m.want(t), c.pad);
                     world_.step(f);
                     c.frames.push_back(f);
+                    if ((n.steps + static_cast<uint32_t>(t) + 1) % kTrailStep == 0) c.pts.push_back(world_.world().player().feet());
                     if (noting) crossed(wt, &crossings);
                     if (broken(baseDeaths)) {
                         brokenMove = true;
@@ -831,7 +878,8 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
                     }
                     if (world_.world().powerOffer()) break;  // the next move answers it
                 }
-                sh_.count();
+                sh_.count(index_, static_cast<int>(sectionIdx));
+                if (sh_.opt.director) sayLive(n, c, m);
                 // A broken attempt counts where its move started (its last state kept).
                 if (brokenMove) {
                     if (noting) notes.push_back(stoppedAt(n.p, true));
@@ -852,7 +900,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
                     }
                 }
                 // 2.111: a state reached again (the same digest, at this frame or earlier): dropped.
-                if (!c.arrived && sh_.opt.transpositions) {
+                if (!c.arrived && sh_.opt.transpositions && transposable(world_.world())) {
                     sh_.lookups.fetch_add(1, std::memory_order_relaxed);
                     if (table_.seen(searchStateDigest(world_.world(), c.pad.held) ^ (static_cast<uint64_t>(c.pad.cinematic) * 0x9E3779B97F4A7C15ull), world_.steps())) {
                         sh_.duplicate();
@@ -1028,6 +1076,10 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
                 for (const InputFrame& f : c.frames) world_.step(f);
                 parentTree = parent.tree;
                 n.steps = parent.steps + static_cast<uint32_t>(c.frames.size());
+                // (2.113: its way, for the screens: its parent's, then its move's)
+                const size_t keepN = std::min(parent.trail.size(), kTrailPoints - std::min(kTrailPoints, c.pts.size()));
+                n.trail.assign(parent.trail.end() - static_cast<std::ptrdiff_t>(keepN), parent.trail.end());
+                n.trail.insert(n.trail.end(), c.pts.begin(), c.pts.end());
             } else {
                 const size_t g = static_cast<size_t>(-1 - c.parent);
                 GuideRun& G = gr[g];
@@ -1152,7 +1204,7 @@ JoinResult Worker::rejoin(const Guide& g, size_t s, const Arrival& a, float cloc
         size_t played = 0;
         AttemptNote note;
         const float c = playOn(*tmp_, g, j, a.pad.held, r.measured ? std::min(clockLimit, r.finish) : clockLimit, played, notes ? &note : nullptr, crossings);
-        sh_.count();
+        sh_.count(index_, static_cast<int>(s));
         ++r.tried;
         if (notes) notes->push_back(note);
         if (c >= 0.0f && (!r.measured || c < r.finish)) {
@@ -1238,6 +1290,12 @@ InputFrame playerFrame(const GameWorld& w, InputFrame want, int& cinematicSteps)
 }
 
 // ------------------------------------------------------------------ the windows of the rounds
+
+double nextRoundSeconds(double roundSeconds, double lastSeconds, bool hasRun, bool lastFoundNothing) {
+    if (hasRun) return roundSeconds;
+    if (!lastFoundNothing) return std::max(roundSeconds, lastSeconds);
+    return std::min(std::max(roundSeconds, lastSeconds * 2.0), std::max(roundSeconds, kMaxFirstRound));
+}
 
 WindowPlanner::WindowPlanner(int sections, Mode mode)
     : last_(static_cast<size_t>(std::max(0, sections)), 0), gain_(static_cast<size_t>(std::max(0, sections)), 0.0), mode_(mode) {}
@@ -1524,6 +1582,8 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
         return guide.clockAt[std::min(guide.ends[s], guide.clockAt.size() - 1)] > hints[h].clock;
     };
     auto searchSection = [&](size_t s, Clock::time_point until, const Effort& effort, const std::vector<Lead>& gs) {
+        // (2.113: the essayeurs of this search are on section s now, with the beam)
+        if (opt.director) opt.director->stage(opt.firstWorker, threads, Portfolio::kBeam, static_cast<int>(s));
         Effort e = effort;
         e.route = routeWanted(s);
         std::vector<std::vector<Arrival>> found(workers.size());
@@ -1717,7 +1777,7 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
                     pool.emplace_back([&, wi] {
                         for (size_t k = wi; k < ways.size(); k += workers.size()) {
                             got[k] = workers[wi]->playTo(ways[k].second, course.sectionEnds()[s]);
-                            sh.count();
+                            sh.count(static_cast<int>(wi), static_cast<int>(s));
                         }
                     });
                 for (auto& t : pool) t.join();
@@ -1826,6 +1886,7 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
         const float before = bestClock;
         const auto t0 = Clock::now();
         arm = P.id(a);
+        if (opt.director) opt.director->stage(opt.firstWorker, threads, arm, armFirst);  // (2.113: where its essayeurs are, what they do)
         if (arm == Portfolio::kRefine) {
             refineSlice();
         } else {
@@ -1849,11 +1910,11 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
             sl.onLead = opt.onLead;
             if (opt.director) {
                 sl.think = [&](const Thought& t) { opt.director->think(t); };
-                sl.live = [&](int w, const LiveTry& t) { opt.director->live(w, t); };
+                sl.live = [&](int w, const LiveTry& t) { opt.director->live(opt.firstWorker + w, t); };
                 const auto counted = sl.count;
                 sl.count = [&, counted](int64_t n) {
                     counted(n);
-                    opt.director->counted(0, threads, n);
+                    opt.director->counted(opt.firstWorker, threads, n);
                 };
             }
             P.runSlice(a, sl);
@@ -2115,6 +2176,10 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
     // the frames before the window too.
     const size_t minFrame = std::max<size_t>(1, kept);
     auto refineUntil = deadline;  // (a slice of the portfolio ends sooner)
+    // 2.113: a first run just found (no run to start from): refined a little, then the round ends — the next rounds
+    // improve it section by section (SearchOptions::firstRefineSeconds).
+    if (!windowed && !guide.finishes() && opt.firstRefineSeconds >= 0.0)
+        refineUntil = std::min(deadline, Clock::now() + std::chrono::milliseconds(static_cast<int64_t>(opt.firstRefineSeconds * 1000.0)));
     std::mutex mutex;
     int currentChanges = changes(current);
     std::atomic<uint64_t> version{0};
@@ -2187,7 +2252,7 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
             const bool noting = static_cast<bool>(opt.onAttempts);
             const float clock = w.evaluate(edited, rung * kRung, *ladder[rung], 0, static_cast<uint32_t>(edited.size()), noting ? &note : nullptr,
                                            noting ? &crossings : nullptr);
-            sh.count();
+            sh.count(wi);
             if (noting) opt.onAttempts(&note, 1, crossings.data(), crossings.size());
             if (clock < 0.0f) continue;
             const int ch = changes(edited);
@@ -2251,7 +2316,7 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
                 std::vector<float> partBest(plan.parts.size(), before);
                 std::mutex partMutex;
                 std::vector<std::thread> pool;
-                int offset = 0;
+                int offset = opt.firstWorker;
                 for (size_t k = 0; k < plan.parts.size(); ++k) {
                     const Director::Part part = plan.parts[k];
                     const std::string id = P.id(part.arm);
@@ -2310,6 +2375,7 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
         if (bestClock + 1e-6f < currentClock) current = best, currentClock = bestClock;
         log("Portefeuille : " + opt.portfolio->summary());
     } else if (opt.refine) {
+        if (opt.director) opt.director->stage(opt.firstWorker, threads, Portfolio::kRefine, -1);
         std::vector<std::thread> pool;
         for (int i = 0; i < threads; ++i) pool.emplace_back(refine, i);
         for (auto& t : pool) t.join();

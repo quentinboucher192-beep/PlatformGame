@@ -72,6 +72,10 @@ public:
     /// 2.111 (Allocation.h): `n` essayeurs lent this round to the search of another section (`section`,
     /// 0-based): the plans use the others; they are listed on that section (0: none lent).
     void lend(int n, int section);
+    /// 2.113: essayeurs [firstWorker, firstWorker + count) work now with `arm` on `section` (0-based; -1: the whole
+    /// level) — the beam moving from section to section, a slice of a strategy in the beam's part of a round: what the
+    /// progress file says of them (their strategy, the section where they are: the badges, « En ce moment »).
+    void stage(int firstWorker, int count, const std::string& arm, int section);
 
 private:
     Portfolio& P_;
