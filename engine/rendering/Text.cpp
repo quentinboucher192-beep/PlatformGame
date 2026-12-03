@@ -154,7 +154,14 @@ Vec2 TextRenderer::place(Vec2 pos, Vec2 size, const TextStyle& style) const {
     return {std::round(p.x), std::round(p.y)};
 }
 
+void TextRenderer::tell(std::string_view shown, const Rect& box) {
+    if (!listener_ || !renderer_ || SDL_GetRenderTarget(renderer_->sdl())) return;  // into a texture: not the screen yet
+    const Rect* clip = renderer_->currentClip();
+    listener_(shown, box, clip ? *clip : Rect{});
+}
+
 Vec2 TextRenderer::draw(std::string_view text, Vec2 pos, const TextStyle& style) {
+    ++drawCount_;
     text = i18n::display(text);
     const Cached* c = get(text, faceFor(text, style.face, style.face == FontFace::Title ? font(FontFace::Title, 24) : nullptr), static_cast<int>(std::lround(style.size)), 0);
     if (!c) return {0.0f, style.size};
@@ -171,10 +178,12 @@ Vec2 TextRenderer::draw(std::string_view text, Vec2 pos, const TextStyle& style)
                                {p.x + style.shadowOffset, p.y + style.shadowOffset, size.x, size.y}, sc);
     }
     renderer_->drawTexture(*c->texture, nullptr, {p.x, p.y, size.x, size.y}, style.color);
+    if (listener_) tell(text, {p.x, p.y, size.x, size.y});
     return size;
 }
 
 Vec2 TextRenderer::drawWrapped(std::string_view text, Vec2 pos, float maxWidth, const TextStyle& style) {
+    ++drawCount_;
     text = i18n::display(text);
     const Cached* c =
         get(text, faceFor(text, style.face, style.face == FontFace::Title ? font(FontFace::Title, 24) : nullptr), static_cast<int>(std::lround(style.size)), std::max(1, static_cast<int>(maxWidth)));
@@ -186,6 +195,7 @@ Vec2 TextRenderer::drawWrapped(std::string_view text, Vec2 pos, float maxWidth, 
                                {p.x + style.shadowOffset, p.y + style.shadowOffset, size.x, size.y},
                                style.shadowColor);
     renderer_->drawTexture(*c->texture, nullptr, {p.x, p.y, size.x, size.y}, style.color);
+    if (listener_) tell(text, {p.x, p.y, size.x, size.y});
     return size;
 }
 

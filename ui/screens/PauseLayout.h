@@ -1,59 +1,56 @@
 #pragma once
 
-#include <vector>
-// 2.52: the pause menu's column, measured: its buttons, then « Succès suivis » (one row per
-// achievement followed, or a line inviting to follow some), then the hints. Everything is in
-// unscaled units (1920 x 1080); when the window is too short for the comfortable sizes, the
-// gaps, the buttons and the rows shrink together (never under their compact sizes) so that the
-// whole column stays on screen and nothing overlaps.
-// 2.60: when the map is shown on the right, « Succès suivis » moves under it (PauseSideTracked):
-// the five places, each achievement with its description; the column then holds the buttons.
+// 2.113: the pause menu redesigned (ui/screens/PauseMenu.h, README « Menu pause »), measured. The same frame in every
+// mode: a header (PAUSE, the mode's chip, the level and the run's clock), the three actions in a column on the left
+// (REPRENDRE, RECOMMENCER, QUITTER at the bottom), the tabs on the right (their bar, then their content), the hints at
+// the bottom; online, a red banner over the panel. The comfortable sizes are those of the approved mockup (1280 x 720
+// times 1.5, in reference pixels of a 1920 x 1080 window); a short window shrinks the bands and the plates together
+// (never under their tightest sizes), a narrow one the panel and its left column: nothing leaves the window, nothing
+// overlaps. Everything here is in screen pixels.
+
+#include "engine/core/Math.h"
 
 namespace cosmic {
 
-struct PauseLayout {
-    float top = 200.0f;        // the first button, from the panel's top (title, level, run's stats above)
-    float buttonH = 64.0f;
-    float gap = 16.0f;         // under each button
-    float sectionGap = 10.0f;  // between the last button and « Succès suivis »
-    float headerH = 44.0f;     // the section's title line (with its « Modifier » button)
-    float rowH = 66.0f;        // one achievement followed: name and numbers, its description, its bar
-    float emptyH = 34.0f;      // the line shown when none is followed (or how many places are free)
-    float noteH = 26.0f;       // « * compté après la partie » (rows that do not move in a run)
-    float footer = 84.0f;      // under the section: the hints (Valider, Reprendre)
-    float height = 0.0f;       // the panel
-    bool section = true;       // « Succès suivis » in the column (false: under the map, on the right)
-    /// Where the section starts, from the panel's top.
-    float sectionTop(int buttons) const { return top + static_cast<float>(buttons) * (buttonH + gap) + sectionGap; }
-    /// The section's height (title, rows, the line of the free places or the empty line, the note).
-    float sectionHeight(int rows, bool note) const {
-        if (!section) return 0.0f;
-        return headerH + static_cast<float>(rows) * rowH + (rows < kPlaces ? emptyH : 0.0f) + (note ? noteH : 0.0f);
-    }
-    /// Room for the description under each name (else the name and the bar only).
-    bool rowDescription() const { return rowH >= 54.0f; }
-    static constexpr int kPlaces = 5;  // achievements followed at most (AchievementBook::kMaxTracked)
+struct PauseMenuLayout {
+    float k = 0.0f;   // 0: the comfortable sizes .. 1: the tightest (a short window)
+    float unit = 1.0f;  // screen pixels per reference pixel (UIContext::scale)
+    Rect banner;      // online: the red banner over the panel (empty otherwise)
+    Rect panel;
+    Rect header;      // PAUSE, the chip, the level and the run's clock
+    Rect actions;     // the left column (its plates; QUITTER at its bottom)
+    Rect side;        // the right column: the tab bar, then the content
+    Rect tabs;
+    Rect content;
+    Rect footer;      // the hints
+    float pad = 0.0f;     // the panel's inner margin on the sides
+    float resumeH = 0.0f;  // REPRENDRE (its help line under its label)
+    float plateH = 0.0f;   // RECOMMENCER, QUITTER
+    float choiceH = 0.0f;  // RECOMMENCER with a choice on its second line
+    float gap = 0.0f;      // between the plates
+    float blockGap = 0.0f;  // between the blocks of a tab
+    float rowH = 0.0f;      // a row of a tab (its title, its description)
+    float titleSize = 0.0f;  // « PAUSE » (Title face, pixels)
+    float clockSize = 0.0f;  // the run's clock (Title face, pixels)
+    /// What the plates of the column take: REPRENDRE, RECOMMENCER (`restart`; `choice`: with its choice), QUITTER.
+    float actionsHeight(bool restart, bool choice) const;
 };
 
-/// « Succès suivis » under the map (2.60), in unscaled units: the title line, then the five
-/// places: each achievement followed (its name and numbers, its description on `descLines`
-/// lines, its bar), each free place (a dashed slot); the note under them.
-struct PauseSideTracked {
-    float headerH = 44.0f;
-    float nameH = 26.0f;
-    float lineH = 20.0f;   // a line of description
-    float barH = 7.0f;
-    float rowGap = 12.0f;  // under each place
-    float freeH = 34.0f;   // a free place
-    float noteH = 24.0f;
-    float rowHeight(int descLines) const { return nameH + static_cast<float>(descLines) * lineH + 6.0f + barH + rowGap; }
-    /// The section's height: `descLines` holds the lines of each row followed.
-    float height(const std::vector<int>& descLines, bool note) const;
-};
+/// The layout in a window of `screenW` x `screenH` pixels at UI scale `scale`; `banner`: the online banner above.
+PauseMenuLayout pauseMenuLayout(float screenW, float screenH, float scale, bool banner);
 
-/// The layout of a pause menu of `buttons` buttons and `rows` achievements followed (`note`: the
-/// footnote line is shown), in a window `screenH` pixels high at UI scale `scale`.
-/// `section` false: « Succès suivis » is drawn elsewhere (under the map).
-PauseLayout pauseLayout(int buttons, int rows, bool note, float scale, float screenH, bool section = true);
+/// « Succès suivis » in the tab « Partie »: how its rows fit the room left (`room`, pixels) at `unit`.
+struct PauseTrackedFit {
+    float headerH = 0.0f;  // the section's title line (and its button)
+    float rowH = 0.0f;     // one achievement: its name and numbers, its description when `description`, its bar
+    float noteH = 0.0f;    // « * compté après la partie, pas pendant »
+    float emptyH = 0.0f;   // none followed: the line inviting to follow some
+    bool description = true;
+    int rows = 0;          // the rows shown (the others are counted on a line, « + n autres »)
+    bool more = false;     // that line is shown
+    float height = 0.0f;   // all of it
+};
+/// `followed` achievements followed (`note`: one of them is counted after the run only).
+PauseTrackedFit pauseTrackedFit(int followed, bool note, float room, float unit);
 
 }  // namespace cosmic

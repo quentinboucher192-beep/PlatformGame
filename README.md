@@ -111,7 +111,9 @@ segment** répète une section depuis un point de sauvegarde ; la **somme des me
 réunit vos courses et vos entraînements, et **« Regarder »** enchaîne ces meilleurs segments, chacun
 rejoué à l'identique depuis son replay exact. Les boss ont aussi leur **entraînement** (phase, cœurs,
 pouvoirs et lieu d'apparition au choix). L'entraînement ne compte pour aucun record, et les fantômes,
-purement visuels, ne changent rien à la partie. Détails : [docs/GHOST_RACING.md](docs/GHOST_RACING.md).
+purement visuels, ne changent rien à la partie. Pour courir sans aucun fantôme : *Fantômes visibles* (pause ›
+Réglages), *Afficher les fantômes* dans leurs options, ou **G** ; le choix est gardé pour toutes les parties suivantes.
+Détails : [docs/GHOST_RACING.md](docs/GHOST_RACING.md).
 
 ## Fiches des boss et statistiques
 
@@ -490,6 +492,31 @@ local sans compte Cloudflare. Documentation complète : [docs/online/](docs/onli
 *En ligne* · *Notifications* · *Succès* (la toile des succès et de leurs étoiles) · *Collection*
 (vestiaire, route des étoiles, musiques, galerie, replays) · *Statistiques* (vos statistiques de jeu,
 et les fiches des boss) · *Paramètres* · *Quitter*.
+
+### Menu pause
+
+Le même menu partout — campagne, entraînement, défis, test de l'éditeur, didacticiel, coopération et raids (2.113) :
+
+* **En haut** : « PAUSE », le mode (*Campagne*, *Entraînement* — *non classé* avec Invincible —, *Défi*, *Coopération*,
+  *En ligne · la partie continue* qui clignote en rouge…), le niveau et le chrono de la partie ; l'écart avec votre record
+  (vert en avance, rouge en retard) seulement quand le jeu a une référence à cet endroit : le temps du record au dernier
+  point de passage franchi.
+* **À gauche, toujours dans cet ordre** : **Reprendre** (en grand, choisi à l'ouverture), **Recommencer** (en entraînement,
+  « Segment » ou « Startpos » sur sa deuxième ligne, ← →, quand une startpos utilisable existe ; jamais en ligne) et, en bas,
+  à part, **Quitter** avec son texte habituel (Retour au menu, Retour à l'entraînement, Retour à l'éditeur, Passer le
+  didacticiel, Quitter la partie, Retour au salon, Quitter le raid…) et sa conséquence en dessous ; là où le jeu demandait
+  confirmation, un premier appui affiche « Confirmer : … » (A / Entrée confirme, B / Échap annule).
+* **À droite, des onglets** (LB / RB, Q / E ou la souris) : **Partie** (éclats, morts, ennemis vaincus, vies, le
+  **parcours** avec ses points de passage, les **succès suivis** et « Suivre un succès ») ou **Segment** en entraînement
+  (le segment, l'essai, le meilleur temps, *Startpos et mesures*, *Fantômes*, *Invincible (admin)*) ; **Carte** (ce que
+  vous avez exploré) ; **Réglages** (*Mode concentré* et sa flèche vers l'éditeur du HUD, *Fantômes visibles* — gardé
+  pour les parties suivantes —, *Touches de ce niveau*, *Guide des pouvoirs*, *Tous les paramètres*). En coopération et en
+  raid : **Groupe** (chaque joueur, ses cœurs, « À TERRE », sa distance et, en ligne, sa latence quand elle est mesurée ;
+  en raid, *Menu du raid* et *Inviter des joueurs*) et, en raid, la carte de la zone.
+* **En ligne**, la partie ne s'arrête pas : un bandeau rouge le rappelle, le voile est plus léger pour garder un œil sur
+  son personnage, et rien ne s'ouvre par-dessus le jeu.
+* En bas, les aides : Valider, Reprendre, Onglets, Recommencer (R / Vue, la touche « Recommencer » des commandes).
+  ↑ ↓ passent par les actions puis par les lignes de l'onglet ; → d'une action va à l'onglet, ← en revient.
 
 ### Statistiques
 

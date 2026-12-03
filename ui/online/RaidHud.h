@@ -211,9 +211,11 @@ public:
     /// The large map over most of the screen: the zone (and an overview of it when it is wider than
     /// the view), the branch's zones, the whole legend, how to close it; `header` at the right of the
     /// title (the danger now). `pan`: world pixels the player dragged it by.
+    /// 2.113 `framed` false: inside a frame drawn by the caller (the pause's tab « Carte »): no veil, no panel, no title,
+    /// the danger at the top, `closeHint` at the bottom.
     void drawLarge(UIContext& ui, ResourceManager& res, const GameWorld& w, const Rect& r, const std::string& title, const std::string& header,
                    Color headerColor, const std::vector<Mark>& marks, const std::vector<MagmaArea>& magma, Vec2 focus, float pan,
-                   const std::vector<ZoneChip>& zones, const std::string& closeHint);
+                   const std::vector<ZoneChip>& zones, const std::string& closeHint, bool framed = true);
     /// The world pixels per screen pixel the large map last used (dragging it).
     float largeScale() const { return largeScale_; }
 

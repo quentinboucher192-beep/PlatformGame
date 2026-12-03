@@ -97,8 +97,11 @@ public:
         for (GhostEntry& e : g_.ghosts.files())
             if (e.meta.levelId == levelId_ || e.meta.levelHash == hash_) addReady(std::move(e));
         // By default: my best time on this version (and the TAS when asked: « Course contre le fantôme TAS »).
+        // 2.113: only while the settings ask for it (« Afficher les fantômes », « Courir contre mon meilleur temps
+        // par défaut »): ghosts hidden, nothing is ticked behind the player's back.
         if (tasRow_ >= 0 && !req_.tasCategory.empty()) select(static_cast<size_t>(tasRow_), true);
-        for (size_t i = 0; i < rows_.size(); ++i)
+        const bool pbByDefault = g_.settings.ghosts.enabled && g_.settings.ghosts.personalByDefault;
+        for (size_t i = 0; i < rows_.size() && pbByDefault; ++i)
             if (rows_[i].entry.meta.source == "pb" && rows_[i].sameVersion) {
                 select(i, true);
                 break;
@@ -308,6 +311,8 @@ private:
             return;
         }
         r.selected = on;
+        // 2.113: chosen while the ghosts are hidden (the saved setting): said, so that nobody waits for it in vain.
+        if (on && !g_.settings.ghosts.enabled) say("Fantômes masqués : « Afficher les fantômes » dans « Options d'affichage » pour les voir.", false);
         if (on) order_.push_back(i);
         else order_.erase(std::remove(order_.begin(), order_.end(), i), order_.end());
         if (on && (r.state == Row::State::Remote || r.state == Row::State::Failed)) download(i);
@@ -816,9 +821,10 @@ private:
         static const char* kOpacity[] = {"discrète", "normale", "marquée"};
         std::string look = std::string("Opacité ") + kOpacity[std::clamp(s.opacity, 0, 2)] + (s.showNames ? " · noms affichés" : "") +
                            (s.showPanel ? " · panneau des segments" : "");
+        if (!s.enabled) look = "Fantômes masqués (aucun ne s'affiche)";  // 2.113: the saved switch, said first
         // One line, the two buttons side by side: the training below needs the room.
         float lf = ui.fitFont(look, FontFace::Body, fz(ui, 15), area.w, 0.85f);
-        ui.label(ui.elide(look, FontFace::Body, lf, area.w), {area.x, y + ui.s(10)}, lf, th.textDim, Align::Left, FontFace::Body, VAlign::Middle);
+        ui.label(ui.elide(look, FontFace::Body, lf, area.w), {area.x, y + ui.s(10)}, lf, s.enabled ? th.textDim : th.warm, Align::Left, FontFace::Body, VAlign::Middle);
         y += ui.s(30);
         UIContext::ButtonStyle st;
         st.small = true;
