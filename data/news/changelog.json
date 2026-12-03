@@ -1,4 +1,9 @@
 {
+  "2.112.1": [
+    "ADMINISTRATION › TAS : la première phase de l'entraînement se voit enfin : chaque essayeur du faisceau compte ses vrais essais et montre son essai en cours sur la carte (flèches), les pastilles des sections comptent les essayeurs qui y travaillent maintenant, chaque section compte ses essais, et la phase en cours est écrite en clair (« Phase 1 · première course complète… »).",
+    "IA du TAS : correctifs — la table des états déjà vus écartait tous les états pendant l'apparition de Nova (la recherche recommençait sans fin depuis le départ) ; la durée des tours ne double plus pour toujours après une première course lente ; la mémoire n'est plus écrite par plusieurs fils à la fois.",
+    "ADMINISTRATION › TAS : « Théorique » devient « Plancher » : le plus court possible pour chaque section avec les pouvoirs que Nova peut y avoir, l'énergie et les recharges (sylvanox_01, section 1 : 5,455 s au lieu de 1,919 s pour 9,692 s) ; une infobulle dit ce qu'il compte et ignore."
+  ],
   "2.112.0": [
     "Chaque partie d'un niveau se joue désormais de la même façon quel que soit le moment où on l'atteint : chaque ennemi tire ses propres choix et chaque zone entre deux points de contrôle attend votre arrivée pour s'animer ; aller plus vite n'est plus jamais puni par la chance (simulation 22 : tous les records, classements et replays repartent de zéro)."
   ],
