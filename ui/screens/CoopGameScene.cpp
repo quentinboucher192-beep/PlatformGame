@@ -32,6 +32,7 @@
 #include "ui/screens/DeviceLostUi.h"
 #include "ui/screens/DownedView.h"
 #include "ui/screens/PassageWaitView.h"
+#include "ui/screens/PauseMenu.h"
 #include "ui/widgets/CosmicStyle2.h"
 #include "ui/widgets/PowerLabels.h"
 #include "ui/screens/Navigation.h"
@@ -140,8 +141,8 @@ public:
                 if (setup_.local(i)) mine |= 1u << i;
             renderer_.setOpaquePlayers(mine);
         }
-        if (g_.settings.gameplay.progressBar > 0)
-            trackFuture_ = std::async(std::launch::async, [level = level_, &content = g_.content] { return buildProgressTrack(level, content); });
+        // The route: the progress bar's (when shown) and, 2.112, the pause's « Parcours » (always).
+        trackFuture_ = std::async(std::launch::async, [level = level_, &content = g_.content] { return buildProgressTrack(level, content); });
         // The progress of the attempt (the course à la vérification counts the most advanced player).
         RaceLayout layout = buildRaceLayout(level_, g_.content, false);
         trackers_.resize(static_cast<size_t>(n));
@@ -458,7 +459,10 @@ public:
         }
         world_->update(dt);
         hud_.update(*world_, dt);
-        if (trackFuture_.valid() && trackFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) hud_.setProgressTrack(trackFuture_.get());
+        if (trackFuture_.valid() && trackFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+            routeTrack_ = trackFuture_.get();
+            if (g_.settings.gameplay.progressBar > 0) hud_.setProgressTrack(routeTrack_);
+        }
         if (routeFuture_.valid() && routeFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
             auto route = routeFuture_.get();
             for (auto& t : trackers_) t.setRoute(route);
@@ -490,8 +494,12 @@ public:
                 if (p && p->startPressed()) toggle = true;
             if (toggle) {
                 paused_ = !paused_;
-                pauseOpenedNow_ = paused_;  // the same press (Échap = pause and back) must not close it
-                g_.ui.setFocus("coop/pause/resume");
+                if (paused_) {
+                    // 2.112: REPRENDRE focused, the first tab; the key that opened it waits for its release.
+                    g_.ui.pushId("coop/pause");
+                    pauseMenu_.open(g_.ui, g_.ui.time());
+                    g_.ui.popId();
+                }
             }
         }
         // 2.70, a capture: a scripted seat leaves the power offered (no menu).
@@ -854,38 +862,132 @@ public:
     }
 
     void drawPause() {
-        // 2.84: the Cosmic kit, as the solo pause (holographic panel, chrome title, plates).
+        // 2.112: the redesigned pause (ui/screens/PauseMenu.h), the same as alone: REPRENDRE, RECOMMENCER (one PC: the whole
+        // team is paused), QUITTER; the tabs « Groupe » and « Réglages ». Online the game goes on: the red banner, a
+        // lighter veil, no RECOMMENCER, nothing that would open a screen over the game (it would stop it here).
         UIContext& ui = g_.ui;
         const cstyle::Motion mo = cstyle::Motion::from(g_.settings.graphics.particleQuality, g_.settings.graphics.screenShake);
-        const float t = ui.time(), dt = g_.app.frameTime() / 1000.0f;
-        const float cu = cstyle::CosmicLayout::of(ui.screenW(), ui.screenH()).unit;
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 170});
+        const float dt = g_.app.frameTime() / 1000.0f;
         const bool network = setup_.mode != CoopSetup::Mode::SamePc;
-        Rect box = centred(ui.s(560), ui.s(network ? 330 : 400));
-        pauseCard_.begin(ui, box, t, cu, mo);
-        pauseTitle_.draw(ui, "PAUSE", {box.center().x, box.y + ui.s(44)}, ui.s(46), box.w - ui.s(80), Align::Center, t, mo, cu);
-        const std::string note = network ? "La partie continue pendant la pause : vous pouvez encore être touché." : "Toute l'équipe est en pause.";
-        const float nf = ui.fitFont(note, FontFace::Body, 18, box.w - ui.s(48));
-        ui.label(ui.elide(note, FontFace::Body, nf, box.w - ui.s(48)), {box.center().x, box.y + ui.s(88)}, nf, ui.theme().textDim, Align::Center,
-                 FontFace::Body, VAlign::Middle);
+        PauseMenu::Spec spec;
+        PauseMenu::Header& h = spec.header;
+        if (network) {
+            h.chip = "En ligne · la partie continue";
+            h.chipColor = Color{255, 106, 106, 255};
+            h.pulse = true;
+        } else {
+            h.chip = "Coopération";
+        }
+        h.level = level_.name;
+        h.levelVerbatim = !setup_.communityId.empty();  // a community level: its name as its author wrote it
+        h.clock = LevelTimer::format(world_->timer().elapsed());
+        spec.tabs = {"Groupe", "Réglages"};
+        spec.online = network;
+        spec.banner = "La partie continue pendant la pause : vous pouvez encore être touché.";
+        spec.restart = !network;
+        spec.pauseKeyResumes = false;  // update() closes it on the pause key
         ui.pushId("coop/pause");
-        float y = box.y + ui.s(124);
-        const float bw = box.w - ui.s(80), bh = ui.s(58);
-        auto plate = [&](const char* id, const char* label, const char* icon, Color accent) {
-            cstyle::PlateEx p;
-            p.plate = {label, "", icon, accent};
-            p.wrap = true;
-            const bool act = cstyle::plateButtonEx(ui, pauseAnims_, id, {box.x + ui.s(40), y, bw, bh}, p, bh / 64.0f, 1.0f, t, dt, mo);
-            y += bh + ui.s(14);
-            return act;
-        };
-        if (plate("resume", "Reprendre", "continue", {255, 205, 110, 255})) paused_ = false;
-        if (!network && plate("restart", "Recommencer la tentative", "challenges", {94, 224, 255, 255})) restart();
-        if (plate("quit", network ? "Quitter la partie" : "Retour au salon", "quit", {255, 106, 106, 255})) backToLobby();
+        pauseMenu_.begin(ui, g_.app.input(), spec, ui.time(), dt, mo);
+        pauseMenu_.resume(network ? "La partie ne s'est pas arrêtée" : "L'équipe repart d'où elle s'est arrêtée");
+        int none = 0;
+        const bool again = !network && pauseMenu_.restart("Une nouvelle tentative pour toute l'équipe", {}, none);
+        const bool leave = pauseMenu_.quit(network ? "Quitter la partie" : "Retour au salon", "",
+                                           network ? "Vous revenez au salon" : "La tentative s'arrête pour toute l'équipe");
+        if (pauseMenu_.tab() == 0) drawPauseGroup(network);
+        else drawPauseSettings(network);
+        const bool resume = pauseMenu_.end();
         ui.popId();
-        pauseCard_.end(ui, t);
-        if (!pauseOpenedNow_ && ui.backPressed()) paused_ = false;
-        pauseOpenedNow_ = false;
+        if (resume) paused_ = false;
+        if (again) restart();
+        else if (leave) backToLobby();
+    }
+
+    /// « Groupe »: the team's numbers, each player (their hearts, « À TERRE », how far from this computer's player
+    /// online and their link when it is measured), the route.
+    void drawPauseGroup(bool network) {
+        PauseMenu& m = pauseMenu_;
+        const RunStats& s = world_->stats();
+        std::vector<PauseMenu::Chip> chips;
+        if (s.totalShards > 0) chips.push_back({3, Color::white(), std::to_string(s.shards) + "/" + std::to_string(s.totalShards), "éclats"});
+        chips.push_back({5, Color{190, 150, 255, 255}, std::to_string(s.deaths), s.deaths > 1 ? "morts" : "mort"});
+        chips.push_back({7, Color::white(), std::to_string(s.kills), s.kills > 1 ? "ennemis vaincus" : "ennemi vaincu"});
+        if (!world_->revivesUnlimited())
+            chips.push_back({0, Color::white(), std::to_string(world_->revivesLeft()) + "/" + std::to_string(GameWorld::kTeamRevives),
+                             world_->revivesLeft() > 1 ? "réanimations restantes" : "réanimation restante"});
+        m.chips(chips);
+        std::vector<PauseMenu::Member> members;
+        const int n = std::min(world_->teamSize(), static_cast<int>(setup_.seats.size()));
+        const int me = setup_.localSeat;
+        const bool meIn = network && me >= 0 && me < n && world_->member(me).presence == GameWorld::Presence::Playing;
+        for (int i = 0; i < n; ++i) {
+            const GameWorld::TeamMember& tm = world_->member(i);
+            if (tm.presence == GameWorld::Presence::Vacant) continue;
+            const CoopSeat& seat = setup_.seats[static_cast<size_t>(i)];
+            const Player& p = world_->playerAt(i);
+            PauseMenu::Member x;
+            x.name = i18n::keep(i18n::tr(seat.name));  // « Joueur 2 » (no account) in the language shown
+            x.color = seat.color;
+            x.hearts = std::max(0, p.health);
+            x.maxHearts = p.maxHealth();
+            x.down = tm.presence == GameWorld::Presence::Down;
+            std::string where;
+            if (tm.presence == GameWorld::Presence::Gone) {
+                where = "a quitté la partie";
+                x.hearts = -1;
+            } else if (tm.presence == GameWorld::Presence::Standby) {
+                where = "absent";
+            } else if (network && i == me) {
+                where = "vous";
+            } else if (meIn && tm.presence == GameWorld::Presence::Playing) {
+                const float d = (p.feet() - world_->playerAt(me).feet()).length();
+                where = "à " + std::to_string(static_cast<int>(std::lround(d / 16.0f))) + " m de vous";  // 1 m = 1 tile = 16 px
+            }
+            // Online: their link, when it is measured (never on this computer).
+            if (const int ping = network && i != me ? link_->pingMs(i) : -1; ping >= 0)
+                where = where.empty() ? std::to_string(ping) + " ms" : i18n::keep(i18n::tr(where) + " · " + i18n::tr(std::to_string(ping) + " ms"));
+            x.where = where;
+            members.push_back(std::move(x));
+        }
+        m.members(members);
+        if (routeTrack_.valid()) {
+            // The team's progress: its most advanced player's (a soul counts where it waits), as the progress bar.
+            PauseMenu::Route r;
+            for (int i = 0; i < n; ++i) {
+                const GameWorld::TeamMember& tm = world_->member(i);
+                if (tm.presence == GameWorld::Presence::Gone || tm.presence == GameWorld::Presence::Vacant) continue;
+                const Vec2 at = tm.presence == GameWorld::Presence::Down ? tm.soul : world_->playerAt(i).box.bottomCenter();
+                r.at = std::max(r.at, routeTrack_.fractionAt(at));
+            }
+            float reached = r.at;
+            for (const LevelProgressTrack::Marker& mk : routeTrack_.markers) {
+                if (mk.kind != LevelProgressTrack::Marker::Kind::Checkpoint) continue;
+                r.checkpoints.push_back(mk.at);
+                if (!world_->checkpointId().empty() && mk.objectId == world_->checkpointId()) reached = std::max(reached, mk.at);
+            }
+            std::sort(r.checkpoints.begin(), r.checkpoints.end());
+            for (float c : r.checkpoints) r.passed += c <= reached + 0.002f ? 1 : 0;
+            m.route(r);
+        }
+    }
+
+    /// « Réglages »: « Mode concentré » (the team's HUD follows it); one PC (the game paused), its HUD editor and the power
+    /// guide; online nothing opens over the game, said.
+    void drawPauseSettings(bool network) {
+        PauseMenu& m = pauseMenu_;
+        m.reserveRows(network ? 1 : 2);
+        bool hud = false;
+        const bool on = g_.settings.gameplay.focusMode;
+        if (m.switchRow({"focus", "Mode concentré", network ? "HUD réduit à l'essentiel" : "HUD réduit à l'essentiel · → pour le personnaliser", "stats",
+                         Color{94, 224, 255, 255}},
+                        on, false, network ? nullptr : &hud)) {
+            g_.settings.gameplay.focusMode = !on;
+            g_.saveSettings();
+        }
+        if (hud) g_.app.pushScene(makeHudEditor(g_, g_.settings.gameplay, 1));
+        if (!network && m.row({"guide", "Guide des pouvoirs", "Chaque pouvoir expliqué, avec sa démonstration", "achievements", Color{190, 150, 255, 255},
+                               "powers.guide"}))
+            g_.app.pushScene(makePowerGuide(g_));
+        if (network) m.text("La partie continue : les autres réglages s'ouvrent depuis le menu principal, après la partie.", 2);
     }
 
     void drawChoice() {
@@ -1091,10 +1193,8 @@ public:
     bool mounted_ = false, loadFailed_ = false;
     std::string loadError_;
     bool paused_ = false;
-    bool pauseOpenedNow_ = false;  // the pause opened this frame: its own key press must not close it
-    cstyle::Anims pauseAnims_;  // 2.84: the pause in the Cosmic kit
-    cstyle::HoloCard pauseCard_;
-    cstyle::ChromeText pauseTitle_;
+    PauseMenu pauseMenu_;            // 2.112: the redesigned pause
+    LevelProgressTrack routeTrack_;  // 2.112: the pause's « Parcours »
     bool choosing_ = false;
     int choiceIndex_ = 0;
     uint8_t pendingChoice_ = 0;

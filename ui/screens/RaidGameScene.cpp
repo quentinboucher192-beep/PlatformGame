@@ -107,6 +107,7 @@
 #include "ui/widgets/Glyphs.h"
 #include "ui/screens/DownedView.h"
 #include "ui/screens/PassageWaitView.h"
+#include "ui/screens/PauseMenu.h"
 #include "ui/screens/Navigation.h"
 #include "ui/screens/PowerChoiceScene.h"
 #include "ui/screens/RaidSpectator.h"
@@ -1338,9 +1339,14 @@ public:
             !waitingRelay && !chat_.open && !chatBack_ &&  // 2.95: Échap closes the chat first
             g_.app.input().menuPressed(Action::Pause)) {  // 2.72: not under the victory film
             paused_ = !paused_;
-            pauseOpenedNow_ = paused_;  // the same press (Échap = pause and back) must not close it
-            pauseKeys_.reset();          // titan 13: the directions held now (moving) are ignored until released
-            g_.ui.setFocus("raidgame/pause/resume");
+            if (paused_) {
+                // 2.112: REPRENDRE focused, the first tab; titan 13: what is held now (moving, Échap) waits for its release.
+                g_.ui.pushId("raidgame");
+                g_.ui.pushId("pause");
+                pauseMenu_.open(g_.ui, g_.ui.time());
+                g_.ui.popId();
+                g_.ui.popId();
+            }
         }
         // 2.72: the large map (display only: the group, and this player, keep playing).
         if (!ended_ && !paused_ && simPanel_ < 0 && !guestsOpen() && !waitingRelay && !chat_.open && g_.app.input().menuPressed(Action::RaidMap)) {
@@ -3091,9 +3097,15 @@ public:
     /// zone is wider than the view.
     void drawBigMap(GameWorld& w) {
         UIContext& ui = g_.ui;
-        InputManager& in = g_.app.input();
         const float m = ui.s(40);
-        const Rect r{m, m, ui.screenW() - m * 2, ui.screenH() - m * 2};
+        drawZoneMap(w, {m, m, ui.screenW() - m * 2, ui.screenH() - m * 2}, true);
+    }
+
+    /// The zone's large map in `r`: over the game (`framed`, its own panel, title and how to close it), or inside the pause's
+    /// tab « Carte » (2.112). Dragged with the mouse, the wheel; `mapPan_`.
+    void drawZoneMap(GameWorld& w, const Rect& r, bool framed) {
+        UIContext& ui = g_.ui;
+        InputManager& in = g_.app.input();
         if (in.mouseDown(SDL_BUTTON_LEFT) && r.contains(in.mousePos())) mapPan_ -= in.mouseDelta().x * minimap_.largeScale();
         if (in.wheel() != 0.0f && r.contains(in.mousePos())) mapPan_ -= in.wheel() * 160.0f;
         const Rect b = w.level().bounds;
@@ -3119,9 +3131,10 @@ public:
         std::string hint = (key.empty() ? std::string("La touche de la carte") : key) +
                            " (ou Vue à la manette) : fermer la carte · le groupe continue à jouer · glisser à la souris : déplacer";
         if (sim_) hint += " · tout le raid et la carte du titan : pause › Menu du raid";  // 2.77
+        if (!framed) hint = "Glisser, molette ou ← → pour faire défiler · le groupe continue à jouer";
         const Vec2 focus = local_ >= 0 && local_ < w.teamSize() ? w.playerAt(local_).center() : b.center();
         minimap_.drawLarge(ui, g_.app.resources(), w, r, "CARTE · " + std::string(branch_->name) + " · " + std::string(z ? z->name : "?"),
-                           dangerText(), kDanger, mapMarks(w), magmaAreas(w), focus, mapPan_, zones, hint);
+                           dangerText(), kDanger, mapMarks(w), magmaAreas(w), focus, mapPan_, zones, hint, framed);
     }
 
     // ------------------------------------------------------------- 2.68: the gigaboss
@@ -4266,69 +4279,137 @@ public:
     }
 
     void drawPause() {
-        // 2.84: the Cosmic kit, as the solo and coop pauses (holographic panel, chrome title, plates). §42 (the user's
-        // wish): the raid's menu is here only (no key of its own, no HUD button): « Menu du raid » (the full raid's
-        // simulation: its panel, with the groups, the contributions, the titan and the menu's sections).
+        // 2.112: the redesigned pause (ui/screens/PauseMenu.h), the same as alone and in a team: REPRENDRE, QUITTER (its
+        // variants), the tabs « Groupe » (the players, « Menu du raid » and the invited players: §42, the raid's menu is
+        // here only), « Carte » (the zone, as the large map) and « Réglages ». The raid never stops under it: the banner,
+        // a lighter veil, no RECOMMENCER, nothing that opens a screen over the game.
         UIContext& ui = g_.ui;
         const cstyle::Motion mo = cstyle::Motion::from(g_.settings.graphics.particleQuality, g_.settings.graphics.screenShake);
-        const float t = ui.time(), dt = g_.app.frameTime() / 1000.0f;
-        const float cu = cstyle::CosmicLayout::of(ui.screenW(), ui.screenH()).unit;
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 170});
-        Rect box = centred(ui.s(600), ui.s(470) + (guests_ ? ui.s(72) : 0.0f));
-        if (pauseOpenedNow_) pauseCard_.flicker(t);
-        pauseKeys_.update(g_.app.input());
-        ui.consumeNavigation(pauseKeys_.waitingH(), pauseKeys_.waitingV());  // titan 13: no focus moved by a direction held since it opened
-        pauseCard_.begin(ui, box, t, cu, mo);
-        pauseTitle_.draw(ui, "PAUSE", {box.center().x, box.y + ui.s(44)}, ui.s(46), box.w - ui.s(80), Align::Center, t, mo, cu);
-        fit(ui, sim_ ? "Le raid continue pendant la pause : tous les groupes jouent." : test_ ? "Le test continue pendant la pause : vous pouvez encore être touché." : "Le groupe continue à jouer : vous pouvez encore être touché.", {box.center().x, box.y + ui.s(88)}, 18, box.w - ui.s(48), kDim,
-            FontFace::Body, Align::Center);
+        const float dt = g_.app.frameTime() / 1000.0f;
+        PauseMenu::Spec spec;
+        PauseMenu::Header& h = spec.header;
+        h.chip = sim_ || test_ ? "Test · la partie continue" : "En ligne · la partie continue";
+        h.chipColor = kDanger;
+        h.pulse = true;
+        if (branch_) {
+            const raid::ZoneInfo* z = run_ ? branch_->zone(run_->zone()) : nullptr;
+            h.level = std::string(branch_->name) + (z ? " · " + std::string(z->name) : std::string());
+        }
+        if (run_) h.clock = LevelTimer::format(raidSeconds(), false);
+        spec.tabs = {"Groupe", "Carte", "Réglages"};
+        spec.online = true;
+        spec.banner = sim_ ? "Le raid continue pendant la pause : tous les groupes jouent."
+                      : test_ ? "Le test continue pendant la pause : vous pouvez encore être touché."
+                              : "Le groupe continue à jouer : vous pouvez encore être touché.";
+        spec.restart = false;
+        spec.pauseKeyResumes = false;  // update() closes it on the pause key
+        spec.mapTab = 1;
         ui.pushId("pause");
-        const float bw = box.w - ui.s(80), bh = ui.s(58);
-        float y = box.y + ui.s(124);
-        auto plate = [&](const char* id, const std::string& label, const char* icon, Color accent) {
-            cstyle::PlateEx p;
-            p.plate = {label, "", icon, accent};
-            p.wrap = true;
-            const bool act = cstyle::plateButtonEx(ui, pauseAnims_, id, {box.x + ui.s(40), y, bw, bh}, p, bh / 64.0f, 1.0f, t, dt, mo);
-            y += bh + ui.s(14);
-            return act;
-        };
-        if (plate("resume", "Reprendre", "continue", {255, 205, 110, 255})) paused_ = false;
-        // 2.77: the groups (join, watch), the contributions, the world's events, the titan's map; §42: the menu's sections.
-        if (sim_) {
-            if (plate("raid", "Menu du raid · groupes, contributions, carte du titan", "online", {94, 224, 255, 255})) {
-                paused_ = false;
-                openSimPanel(0);
+        pauseMenu_.begin(ui, g_.app.input(), spec, ui.time(), dt, mo);
+        pauseMenu_.resume(sim_ ? "Le raid ne s'est pas arrêté" : "La partie ne s'est pas arrêtée");
+        // QUITTER: the same choices as before, their consequence under them.
+        const bool admin = relay_.on && relay_.admin;
+        const std::string quit = admin ? "Terminer le test" : relay_.on || test_ ? "Quitter le test" : "Quitter le raid";
+        const std::string then = admin        ? "Pour tous les joueurs"
+                                 : relay_.on  ? "Un joueur simulé reprend votre place"
+                                 : test_      ? "Retour à l'administration"
+                                              : "Retour à la carte";
+        const bool leaveNow = pauseMenu_.quit(quit, "", then);
+        bool raidMenu = false, guests = false;
+        if (pauseMenu_.tab() == 0) {
+            // « Groupe »: its players (their hearts, « À TERRE », their zone, how far in this one), then its two rows.
+            pauseMenu_.reserveRows(guests_ ? 2 : 1);
+            if (run_) pauseMenu_.members(pauseMembers());
+            // 2.77: the groups (join, watch), the contributions, the world's events, the titan's map; §42: the menu's sections.
+            raidMenu = pauseMenu_.row({"raidmenu", "Menu du raid",
+                                       sim_ ? "Groupes, contributions, carte du titan" : "Ce qu'il reste à faire, zones, journal, groupe, titan", "online",
+                                       Color{94, 224, 255, 255}});
+            if (guests_) {
+                // 2.80: the invited players (invite, cancel, « Invincible », group).
+                const std::string n = guests_->summary();
+                guests = pauseMenu_.row({"guests", n.empty() ? "Inviter des joueurs" : "Joueurs invités", n.empty() ? "Pour tester ce raid avec eux" : n,
+                                         "coop", Color{190, 150, 255, 255}});
             }
-        } else if (plate("raidmenu", "Menu du raid", "online", {94, 224, 255, 255})) {
-            // §42: what is left, the zones' tables, the journal, the group (its chat), the titan (« Résultats du raid »).
-            paused_ = false;
-            overlay_.menu.open(menuSectionNow());
-        }
-        if (guests_) {
-            // 2.80: the invited players (invite, cancel, « Invincible », group), the pause closed.
-            const std::string n = guests_->summary();
-            if (plate("guests", n.empty() ? std::string("Inviter des joueurs") : "Joueurs invités · " + n, "coop", {190, 150, 255, 255})) {
-                paused_ = false;
-                openGuests();
+        } else if (pauseMenu_.tab() == 1) {
+            // « Carte »: the zone as the large map shows it (the branch's zones, the legend), dragged or ← →.
+            const Rect area = pauseMenu_.take(pauseMenu_.room());
+            if (run_ && !area.empty()) {
+                mapPan_ += pauseMenu_.panAxis() * 900.0f * dt;
+                drawZoneMap(run_->world(), area, false);
+            }
+        } else {
+            // « Réglages »: the raid HUD's switches (saved), then its keys.
+            RaidHudLayout& rh = g_.settings.gameplay.raidHud;
+            const bool bots = test_ || sim_;
+            pauseMenu_.reserveRows(bots ? 2 : 1);
+            const std::string mapKey = actionKey(g_.app.input(), Action::RaidMap);
+            const std::string keys = "Commandes du raid · carte agrandie : " + (mapKey.empty() ? std::string("aucune touche") : mapKey) +
+                                     " (Vue / Retour à la manette) · à changer dans Paramètres › Commandes";
+            pauseMenu_.text(keys, 3);
+            if (pauseMenu_.switchRow({"raidarrows", "Flèches hors écran", "Ennemis, embuscade, boss, alliés", "online", Color{94, 224, 255, 255}}, rh.arrows)) {
+                rh.arrows = !rh.arrows;
+                g_.saveSettings();
+            }
+            if (bots && pauseMenu_.switchRow({"raidthoughts", "Pensées des joueurs simulés (tests)", "Leur rôle, ce qu'ils font, où ils vont", "admin",
+                                              Color{190, 150, 255, 255}},
+                                             rh.thoughts)) {
+                rh.thoughts = !rh.thoughts;
+                g_.saveSettings();
             }
         }
-        const std::string quit = relay_.on && relay_.admin ? "Terminer le test (pour tous les joueurs)"
-                                 : relay_.on                ? "Quitter le test (un joueur simulé reprend votre place)"
-                                 : test_                    ? "Quitter le test (retour à l'administration)"
-                                                            : "Quitter le raid (retour à la carte)";
-        if (plate("quit", quit, "quit", {255, 106, 106, 255})) leave();
-        y += ui.s(4);
-        // 2.72: the raid's keys (the large map), measured into the panel; §42: the menu is the plate above.
-        const std::string mapKey = actionKey(g_.app.input(), Action::RaidMap);
-        const std::string keys = "Commandes du raid · carte agrandie : " + (mapKey.empty() ? std::string("aucune touche") : mapKey) +
-                                 " (Vue / Retour à la manette) · à changer dans Paramètres › Commandes";
-        const auto lines = wrap(ui, keys, FontFace::Body, 15, box.w - ui.s(80), 3);
-        drawLines(ui, lines, {box.x + ui.s(40), y}, 15, ui.s(20), kDim);
+        const bool resume = pauseMenu_.end();
         ui.popId();
-        pauseCard_.end(ui, t);
-        if (!pauseOpenedNow_ && ui.backPressed()) paused_ = false;
-        pauseOpenedNow_ = false;
+        if (resume) paused_ = false;
+        if (raidMenu) {
+            paused_ = false;
+            if (sim_) openSimPanel(0);
+            else overlay_.menu.open(menuSectionNow());  // §42: what is left, the zones' tables, the journal, the group, the titan
+        } else if (guests) {
+            paused_ = false;
+            openGuests();
+        } else if (leaveNow) {
+            leave();
+        }
+    }
+
+    /// 2.112: the players of the group for the pause's « Groupe » (real data only): each seat with a player, their hearts in
+    /// their zone's world, « À TERRE », their zone and, in this computer's zone, how far they are.
+    std::vector<PauseMenu::Member> pauseMembers() {
+        std::vector<PauseMenu::Member> out;
+        const GameWorld& here = run_->world();
+        const int n = here.teamSize();
+        const bool meIn = local_ >= 0 && local_ < n && here.member(local_).presence == GameWorld::Presence::Playing;
+        for (int s = 0; s < n; ++s) {
+            const int zone = run_->zoneOf(s);
+            const GameWorld* sw = run_->worldOf(zone);
+            if (!sw || s >= sw->teamSize()) continue;
+            const GameWorld::TeamMember& tm = sw->member(s);
+            if (tm.presence == GameWorld::Presence::Vacant) continue;
+            PauseMenu::Member m;
+            m.name = i18n::keep(i18n::tr(seatName(s)));  // « Vous », « Joueur 3 », a simulated player: in the language shown
+            m.color = seatColor(s, local_);
+            const Player& p = sw->playerAt(s);
+            m.hearts = std::max(0, p.health);
+            m.maxHearts = p.maxHealth();
+            m.down = tm.presence == GameWorld::Presence::Down;
+            const std::string zoneName = "Zone " + std::to_string(zone);
+            auto join = [&](const std::string& b) { return i18n::keep(i18n::tr(zoneName) + " · " + i18n::tr(b)); };
+            std::string where = zoneName;
+            if (tm.presence == GameWorld::Presence::Gone) {
+                where = join("a quitté le raid");
+                m.hearts = -1;
+            } else if (tm.presence == GameWorld::Presence::Standby) {
+                where = join("absent");
+            } else if (s == local_) {
+                where = join("vous");
+            } else if (meIn && zone == run_->zone() && tm.presence == GameWorld::Presence::Playing) {
+                const float d = (p.feet() - here.playerAt(local_).feet()).length();
+                where = join("à " + std::to_string(static_cast<int>(std::lround(d / 16.0f))) + " m de vous");  // 1 m = 1 tile = 16 px
+            }
+            m.where = where;
+            out.push_back(std::move(m));
+        }
+        return out;
     }
 
     /// 2.74: the link to the relay is lost: the world stays shown (frozen) under this card while the
@@ -4439,11 +4520,8 @@ public:
     raid::Reconnect reconnect_;  // 2.74: the automatic reconnection after a lost link
     bool fresh_ = false;         // 2.74: link_ is an attempt of the reconnection (its GO not come yet)
     bool rejoining_ = false;     // 2.74: the catch-up of a reconnection (its text)
-    bool pauseOpenedNow_ = false;  // the pause opened this frame: its own key press must not close it
-    FreshKeys pauseKeys_, simKeys_;  // titan 13: the pause's and the test's panel's keys: held ones wait for their release
-    cstyle::Anims pauseAnims_;        // 2.84: the pause in the Cosmic kit
-    cstyle::HoloCard pauseCard_;
-    cstyle::ChromeText pauseTitle_;
+    FreshKeys simKeys_;     // titan 13: the test's panel's keys: held ones wait for their release
+    PauseMenu pauseMenu_;  // 2.112: the redesigned pause (its own keys: titan 13)
     bool test_ = false;         // 2.68: an administrator's test (solo, local, never reported)
     RaidTestSetup testSetup_;
     // 2.80 (docs/RAIDS.md « Tester avec des joueurs invités »): the test relayed to invited players (raid::stepRelayed).

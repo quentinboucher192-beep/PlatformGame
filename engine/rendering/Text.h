@@ -2,6 +2,7 @@
 
 #include <SDL3_ttf/SDL_ttf.h>
 
+#include <functional>
 #include <map>
 #include <string>
 #include <string_view>
@@ -48,6 +49,11 @@ public:
 
     bool ready() const { return ready_; }
 
+    /// 2.112, tests only: told about every text drawn on the screen (not into a texture), as displayed (translated),
+    /// with the box it takes and the clip in force (empty: none). Display only; nullptr: none.
+    using DrawListener = std::function<void(std::string_view shown, const Rect& box, const Rect& clip)>;
+    void setListener(DrawListener l) { listener_ = std::move(l); }
+
 private:
     struct Cached {
         TexturePtr texture;
@@ -63,6 +69,8 @@ private:
     std::unordered_map<std::string, Cached> cache_;
     uint64_t frame_ = 0;
     bool ready_ = false;
+    DrawListener listener_;
+    void tell(std::string_view shown, const Rect& box);
 };
 
 }  // namespace cosmic

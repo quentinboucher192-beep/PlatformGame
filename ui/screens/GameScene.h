@@ -96,6 +96,24 @@ public:
     void restartPractice();
     void quitToMenu();
     bool editorTest() const { return opt_.editorTest; }
+    /// 2.112, the pause's chip and its QUITTER: what kind of run this is.
+    bool bossTraining() const { return opt_.bossTraining.has_value(); }
+    bool challenge() const { return opt_.challenge.has_value(); }
+    bool workshop() const { return workshop_; }
+    /// 2.112: the run's gap to the record's split at the last checkpoint passed (`out`, seconds, below 0 ahead), as the
+    /// timer flashed it; false when the game has no reference there (no record, a training, no checkpoint passed yet).
+    bool recordSplitDelta(float& out) const;
+    /// 2.112: the pause's « Parcours »: where each checkpoint lies along the route (0..1, in order), how many were
+    /// passed, where Nova is. False while the route is computed or when the level has none.
+    bool pauseRoute(std::vector<float>& checkpoints, int& passed, float& at) const;
+    /// 2.112: what the pause shows of a section training, real data only: its segment's ends (French: « Départ »,
+    /// « Arrivée », the checkpoints' labels), this attempt's number this session, the range's best (-1: none yet).
+    struct TrainingPauseInfo {
+        std::string from, to;
+        int attempt = 0;
+        float best = -1.0f;
+    };
+    TrainingPauseInfo trainingPauseInfo() const;
     bool sectionTraining() const { return opt_.training; }  // « Répéter un segment »: quitting returns to its setup
     /// 2.91: the training's StartPos and measure points (Pause › « Startpos et mesures »).
     TrainingSession& trainingSession() { return session_; }
@@ -151,6 +169,8 @@ private:
     uint8_t pendingChoice_ = 0;
     /// Route of the progress bar, computed off the main thread when the level starts.
     std::future<LevelProgressTrack> trackFuture_;
+    LevelProgressTrack routeTrack_;     // 2.112: kept for the pause's « Parcours »
+    std::vector<float> recordSplits_;   // 2.112: the record's splits the timer compares with (the pause's gap)
     LevelData level_;
     std::unique_ptr<GameWorld> world_;
     GameRenderer renderer_;

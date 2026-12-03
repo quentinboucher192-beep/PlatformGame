@@ -145,11 +145,14 @@ void GameScene::onEnter() {
     // 2.95: an attempt from a StartPos starts once the level version is known (startFromStartPos).
     if (opt_.training && !opt_.trainingStartPos) startTraining();
     if (!opt_.trainingNote.empty()) world_->hint(opt_.trainingNote, 4.0f);
-    if (const LevelRecord* rec = g_.records.get(levelId_); rec && !opt_.training && counted) world_->setReferenceSplits(rec->bestSplits);
+    if (const LevelRecord* rec = g_.records.get(levelId_); rec && !opt_.training && counted) {
+        world_->setReferenceSplits(rec->bestSplits);
+        recordSplits_ = rec->bestSplits;
+    }
     renderer_.build(g_.app.renderer(), res, *world_);
     Hud::warmUp(*world_);  // 2.60: where Nova and the bosses show (the HUD fades over them)
-    if (g_.settings.gameplay.progressBar > 0)
-        trackFuture_ = std::async(std::launch::async, [level = level_, &content = g_.content] { return buildProgressTrack(level, content); });
+    // The route: the progress bar's (when shown) and, 2.112, the pause's « Parcours » (always).
+    trackFuture_ = std::async(std::launch::async, [level = level_, &content = g_.content] { return buildProgressTrack(level, content); });
     if (!opt_.editorTest && !opt_.training && counted) {
         g_.records.registerAttempt(levelId_);
         if (!workshop_) {
@@ -739,6 +742,43 @@ void GameScene::drawPreroll() {
     const float p = preroll_ ? preroll_->progress() : 1.0f;
     if (p > 0.0f) ui.r().fillRoundedRect({bar.x, bar.y, std::max(bar.h, bar.w * p), bar.h}, bar.h * 0.5f, th.accent);
     Glyphs::drawHint(ui, Action::MenuBack, "Retour", {x, y + ui.s(48)}, ui.s(28));
+}
+
+bool GameScene::recordSplitDelta(float& out) const {
+    // The world compares each new checkpoint's split with the record's (GameWorld::setCheckpoint): the same here.
+    if (!world_ || recordSplits_.empty() || level_.timerMode == TimerMode::Unlimited) return false;
+    const std::vector<float>& splits = world_->timer().splits();
+    if (splits.empty() || splits.size() > recordSplits_.size()) return false;
+    out = world_->lastSplitDelta();
+    return true;
+}
+
+bool GameScene::pauseRoute(std::vector<float>& checkpoints, int& passed, float& at) const {
+    checkpoints.clear();
+    passed = 0;
+    if (!world_ || !routeTrack_.valid()) return false;
+    const WorldState st = world_->state();
+    at = st == WorldState::Completed || st == WorldState::Outro ? 1.0f : routeTrack_.fractionAt(world_->player().box.bottomCenter());
+    // Passed: up to where Nova is, or up to the checkpoint she would come back to (further, after a fall).
+    float reached = at;
+    for (const LevelProgressTrack::Marker& m : routeTrack_.markers) {
+        if (m.kind != LevelProgressTrack::Marker::Kind::Checkpoint) continue;
+        checkpoints.push_back(m.at);
+        if (!world_->checkpointId().empty() && m.objectId == world_->checkpointId()) reached = std::max(reached, m.at);
+    }
+    std::sort(checkpoints.begin(), checkpoints.end());
+    for (float c : checkpoints) passed += c <= reached + 0.002f ? 1 : 0;
+    return true;
+}
+
+GameScene::TrainingPauseInfo GameScene::trainingPauseInfo() const {
+    TrainingPauseInfo i;
+    if (!opt_.training) return i;
+    i.from = session_.pointName(opt_.trainingCheckpoint, true);
+    i.to = session_.pointName(opt_.trainingEnd, false);
+    i.attempt = session_.setup().attempt;
+    i.best = trainingBestBefore_ > 0.0f ? trainingBestBefore_ : session_.bestAtStart(opt_.trainingCheckpoint, opt_.trainingEnd);
+    return i;
 }
 
 void GameScene::setGhostsVisible(bool on) {
@@ -1527,7 +1567,10 @@ void GameScene::update(float dt) {
     // The pause map: what the camera has shown (display only, outside the simulation).
     if (explored_.cols == 0) explored_.reset(world_->level().bounds);
     explored_.mark(world_->camera().visibleArea(1920, 1080));
-    if (trackFuture_.valid() && trackFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) hud_.setProgressTrack(trackFuture_.get());
+    if (trackFuture_.valid() && trackFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+        routeTrack_ = trackFuture_.get();
+        if (g_.settings.gameplay.progressBar > 0) hud_.setProgressTrack(routeTrack_);
+    }
     if (raceRouteFuture_.valid() && raceRouteFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) race_.setRoute(raceRouteFuture_.get());
     if (challengeRouteFuture_.valid() && challengeRouteFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
         challengeTrack_.setRoute(challengeRouteFuture_.get());
