@@ -84,7 +84,7 @@ Vec2 Enemy::altarSpot(int k) const {
     return altars_[static_cast<size_t>(k)] - Vec2{0.0f, kHover};
 }
 
-int Enemy::chooseAltar(GameWorld& w) const {
+int Enemy::chooseAltar(GameWorld& w) {
     // Another altar, rather one at a fair distance from her (never the crystal's).
     struct Cand {
         int k;
@@ -100,7 +100,7 @@ int Enemy::chooseAltar(GameWorld& w) const {
         total += weight;
     }
     if (cands.empty()) return -1;
-    float r = w.rng().range(0.0f, total);
+    float r = rng(w).range(0.0f, total);
     for (const Cand& c : cands) {
         r -= c.weight;
         if (r <= 0.0f) return c.k;

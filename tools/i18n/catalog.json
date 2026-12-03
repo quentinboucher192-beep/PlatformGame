@@ -14662,6 +14662,18 @@
    ]
   },
   {
+   "fr": "Chaque partie d'un niveau se joue désormais de la même façon quel que soit le moment où on l'atteint : chaque ennemi tire ses propres choix et chaque zone entre deux points de contrôle attend votre arrivée pour s'animer ; aller plus vite n'est plus jamais puni par la chance (simulation 22 : tous les records, classements et replays repartent de zéro).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Chaque partie d'un niveau se joue désormais de la même façon quel que soit le moment où vous l'atteignez : chaque ennemi tire ses propres choix et chaque zone entre deux points de contrôle attend votre arrivée. Aller plus vite n'est plus jamais puni par la chance. Les records, classements et replays d'avant ne sont plus comparables : à vous d'en établir de nouveaux !",
+   "where": [
+    "game/progression/NewsCenter.cpp"
+   ]
+  },
+  {
    "fr": "Chaque partie détruite retire au titan ce que sa ligne décrit : plus elles sont nombreuses à tomber, plus le dernier combat est à votre portée.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -47783,6 +47795,12 @@
    ]
   },
   {
+   "fr": "Les nouvelles règles de la simulation rendent incomparable votre record de {0}",
+   "where": [
+    "game/progression/NewsCenter.cpp"
+   ]
+  },
+  {
    "fr": "Les onglets d'une même barre et les boutons de la fiche d'un niveau EN LIGNE ont une seule taille de texte, sans texte coupé.",
    "where": [
     "data/news/changelog.json"
@@ -55523,6 +55541,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Nouvelles règles : tous les records repartent de zéro",
+   "where": [
+    "game/progression/NewsCenter.cpp"
    ]
   },
   {
@@ -71137,7 +71161,8 @@
   {
    "fr": "Règles",
    "where": [
-    "ui/screens/AdminCalendar.cpp"
+    "ui/screens/AdminCalendar.cpp",
+    "ui/screens/NotificationsScene.cpp"
    ]
   },
   {
@@ -91854,12 +91879,6 @@
    ]
   },
   {
-   "fr": "{0} (facultatif)",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
-   ]
-  },
-  {
    "fr": "{0} (le vôtre) a fini sa branche : spectateurs jusqu'à la chute des sept, un appel à l'aide ou la fin du raid",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -94084,12 +94103,6 @@
   },
   {
    "fr": "{0} est tombé · {1}",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
-   ]
-  },
-  {
-   "fr": "{0} est tombé · {1} (facultatif)",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]

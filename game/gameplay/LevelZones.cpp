@@ -1,0 +1,129 @@
+#include "game/gameplay/LevelZones.h"
+
+#include <algorithm>
+#include <cmath>
+
+#include "game/levels/LevelData.h"
+
+namespace cosmic {
+
+namespace {
+
+/// Squared distance from `p` to the segment [a, b] (a point when a == b): products, sums, one division.
+float distSqToSegment(Vec2 p, Vec2 a, Vec2 b) {
+    const Vec2 ab = b - a, ap = p - a;
+    const float len = ab.x * ab.x + ab.y * ab.y;
+    float t = len > 0.0f ? (ap.x * ab.x + ap.y * ab.y) / len : 0.0f;
+    t = std::clamp(t, 0.0f, 1.0f);
+    const Vec2 q{a.x + ab.x * t - p.x, a.y + ab.y * t - p.y};
+    return q.x * q.x + q.y * q.y;
+}
+
+}  // namespace
+
+bool LevelZones::zoned(const std::string& t) {
+    return t == "enemy" || t == "moving_platform" || t == "bubble" || t == "crumble_platform" || t == "laser" || t == "damage_zone" ||
+           t == "slow_zone" || t == "updraft" || t == "shard" || t == "relic" || t == "health_orb" || t == "energy_orb" ||
+           t == "heart_container";
+}
+
+Rect LevelZones::reach(const LevelObject& o) {
+    Rect r = o.rect;
+    if (o.type == "moving_platform" || o.type == "bubble") {
+        const float dx = o.prop<float>("dx", 128.0f), dy = o.prop<float>("dy", 0.0f);  // as MovingPlatformEntity::init reads them
+        if (o.prop<bool>("orbit", false)) {
+            const Vec2 c = o.rect.center();
+            const float rx = std::abs(dx) + o.rect.w * 0.5f, ry = std::abs(dy) + o.rect.h * 0.5f;
+            r = {c.x - rx, c.y - ry, 2.0f * rx, 2.0f * ry};
+        } else {
+            r = r.united(o.rect.translated({dx, dy}));
+        }
+    } else if (o.type == "enemy") {
+        const float patrol = std::max(0.0f, o.prop<float>("patrol", 96.0f));
+        r = {r.x - patrol, r.y, r.w + 2.0f * patrol, r.h};
+    }
+    return r;
+}
+
+void LevelZones::build(const LevelData& level) {
+    clear();
+    // The start as GameWorld::load places it (the last player_start), the first exit, the checkpoints.
+    Vec2 start{level.bounds.x + 64.0f, level.bounds.y + 64.0f};
+    Vec2 exit;
+    bool hasExit = false;
+    struct Cp {
+        Vec2 feet;
+        Rect box;
+        float along = 0.0f;
+    };
+    std::vector<Cp> cps;
+    for (const LevelObject& o : level.objects) {
+        if (o.type == "player_start") start = o.rect.bottomCenter();
+        else if (o.type == "exit" && !hasExit) exit = o.rect.bottomCenter(), hasExit = true;
+        else if (o.type == "checkpoint" && !o.prop<bool>("optional", false)) cps.push_back({o.rect.bottomCenter(), o.rect});
+    }
+    // Their order: along the line from the start to the exit (without an exit: to the checkpoint farthest
+    // from the start); the order of the level's objects on a tie.
+    Vec2 end = exit;
+    if (!hasExit) {
+        float best = -1.0f;
+        for (const Cp& c : cps) {
+            const Vec2 d = c.feet - start;
+            const float dd = d.x * d.x + d.y * d.y;
+            if (dd > best) best = dd, end = c.feet;
+        }
+    }
+    const Vec2 dir = end - start;
+    for (Cp& c : cps) c.along = (c.feet.x - start.x) * dir.x + (c.feet.y - start.y) * dir.y;
+    std::stable_sort(cps.begin(), cps.end(), [](const Cp& a, const Cp& b) { return a.along < b.along; });
+    route.push_back(start);
+    for (const Cp& c : cps) route.push_back(c.feet);
+    if (hasExit) route.push_back(exit);
+    zones.resize(cps.size() + 1);
+    for (size_t k = 0; k < cps.size(); ++k) zones[k + 1].anchors.push_back(cps[k].box);
+    zones[0].awake = true;  // the start: awake from the first step, as the whole level was before
+    asleep_ = static_cast<int>(zones.size()) - 1;
+}
+
+int LevelZones::zoneOf(Vec2 p) const {
+    if (zones.empty()) return -1;
+    int best = 0;
+    float bestD = 0.0f;
+    for (size_t k = 0; k < zones.size(); ++k) {
+        const Vec2 a = route[k], b = k + 1 < route.size() ? route[k + 1] : route[k];
+        const float d = distSqToSegment(p, a, b);
+        // A tie (a place right at a checkpoint) goes to the zone it opens.
+        if (k == 0 || d <= bestD) {
+            best = static_cast<int>(k);
+            bestD = d;
+        }
+    }
+    return best;
+}
+
+void LevelZones::wake(int zone, float now) {
+    if (zone < 0 || zone >= count()) return;
+    Zone& z = zones[static_cast<size_t>(zone)];
+    if (z.awake) return;
+    z.awake = true;
+    z.wokeAt = now;
+    --asleep_;
+}
+
+bool LevelZones::wakeNear(Vec2 centre, float now) {
+    if (asleep_ <= 0) return false;
+    const Rect area{centre.x - kWakeHalfWidth, centre.y - kWakeHalfHeight, 2.0f * kWakeHalfWidth, 2.0f * kWakeHalfHeight};
+    bool any = false;
+    for (size_t k = 0; k < zones.size(); ++k) {
+        if (zones[k].awake) continue;
+        for (const Rect& a : zones[k].anchors)
+            if (a.intersects(area)) {
+                wake(static_cast<int>(k), now);
+                any = true;
+                break;
+            }
+    }
+    return any;
+}
+
+}  // namespace cosmic

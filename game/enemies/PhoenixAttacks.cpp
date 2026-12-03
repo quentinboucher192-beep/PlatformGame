@@ -182,7 +182,7 @@ void Enemy::phoenixBegin(GameWorld& w) {
             break;
         case AttackType::Sweep:
             bladesLeft_ = std::clamp(a.count, 1, 4);
-            planLane(w, w.rng().chance(0.5f));
+            planLane(w, rng(w).chance(0.5f));
             if (a.sound.empty()) w.playSound("sounds/inhale.wav", box.center(), 0.8f, 1.2f);
             break;
         default: break;
@@ -367,7 +367,7 @@ void Enemy::stepAshes(GameWorld& w, float dt) {
                 for (float side : {-1.0f, 1.0f}) {
                     Projectile p;
                     p.pos = p.prevPos = ashSpot_ + Vec2{side * 10.0f, -18.0f};
-                    p.vel = {side * w.rng().range(60.0f, 210.0f), -w.rng().range(280.0f, 390.0f)};
+                    p.vel = {side * rng(w).range(60.0f, 210.0f), -rng(w).range(280.0f, 390.0f)};
                     p.gravity = 600.0f;
                     p.damage = 1.0f;
                     p.type = DamageType::Projectile;
