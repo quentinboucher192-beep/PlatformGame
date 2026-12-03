@@ -292,9 +292,10 @@ void PauseMenu::drawHeader(const Spec& spec) {
     titleBox_ = {x, cy - ts.y * 0.5f, ts.x, ts.y};
     x += ts.x + 24.0f * u;
     // The chip: what is left before the run's block (the level's name, if longer, is shortened rather than the chip).
-    if (!hd.chip.empty()) {
+    const float chipRoom = right - runW - 24.0f * u - x - 30.0f * u;
+    if (!hd.chip.empty() && chipRoom > 40.0f * u) {
         const std::string chip = i18n::keep(cstyle::upper(i18n::tr(hd.chip)));
-        const float room = std::max(0.0f, right - runW - 24.0f * u - x - 30.0f * u);
+        const float room = chipRoom;
         const float cf = ui.fitFont(chip, FontFace::Bold, readable(ui, 18.0f), room, 0.75f);
         const std::string shown = i18n::keep(ui.elide(chip, FontFace::Bold, cf, room));
         const float cw = width(ui, shown, FontFace::Bold, cf) + 30.0f * u;
@@ -325,8 +326,8 @@ void PauseMenu::drawHeader(const Spec& spec) {
             ui.label(delta, d.center(), dfs, c, Align::Center, FontFace::Bold, VAlign::Middle);
         }
     }
-    if (!hd.level.empty()) {
-        const float room = std::max(0.0f, right - x);
+    if (!hd.level.empty() && right - x > 40.0f * u) {
+        const float room = right - x;
         std::optional<i18n::Verbatim> verbatim;
         if (hd.levelVerbatim) verbatim.emplace();
         const std::string shown = ui.elide(hd.level, FontFace::Body, lfs, room);
@@ -782,6 +783,7 @@ bool PauseMenu::section(const std::string& title, const std::string& right, cons
             }
         }
     }
+    if (roomRight - area.x < 20.0f * u) return pressed;
     const std::string t = i18n::keep(cstyle::upper(i18n::tr(title)));
     const float tf = ui.fitFont(t, FontFace::Bold, hfs, roomRight - area.x, 0.8f);
     const std::string ts = i18n::keep(ui.elide(t, FontFace::Bold, tf, roomRight - area.x));
@@ -859,6 +861,7 @@ bool PauseMenu::rowFrame(const Row& r, const Rect& rect, float rightW, float& k,
     cstyle::menuIcon(ui, r.icon, {rect.x + 18.0f * u, rect.center().y - is * 0.5f, is, is}, 0.0f, r.accent);
     const float x0 = rect.x + 18.0f * u + is + 18.0f * u;
     text = {x0, rect.y, std::max(0.0f, rect.right() - 18.0f * u - rightW - (rightW > 0.0f ? 18.0f * u : 0.0f) - x0), rect.h};
+    if (text.w < 20.0f * u) return act;  // no room for words (never the case at the sizes of the layout)
     const float tfs = readable(ui, 22.5f), dfs = readable(ui, 18.0f);
     const float th = lineHeight(ui, FontFace::Bold, tfs), dh = r.desc.empty() ? 0.0f : lineHeight(ui, FontFace::Body, dfs);
     const float top = rect.center().y - (th + dh * 0.95f) * 0.5f;
@@ -983,7 +986,8 @@ void PauseMenu::members(const std::vector<Member>& list) {
             }
         }
         const float x0 = c.x + av * 0.5f + 15.0f * u;
-        const float tw = std::max(0.0f, right - tail - 15.0f * u - x0);
+        const float tw = right - tail - 15.0f * u - x0;
+        if (tw < 20.0f * u) continue;
         const float nh = lineHeight(ui, FontFace::Bold, nfs), wh = m.where.empty() ? 0.0f : lineHeight(ui, FontFace::Body, wfs);
         const float top = r.center().y - (nh + wh) * 0.5f;
         {
