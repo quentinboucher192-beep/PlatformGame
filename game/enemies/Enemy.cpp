@@ -235,6 +235,10 @@ void Enemy::fixedUpdate(GameWorld& w, float dt) {
         stepped_ = true;
         if (w.ownStreams()) hoverFromKey();
     }
+    // 2.111 (simulation 22): a dormant enemy (a boss before its fight, an ambush's wave before it starts) waits as it
+    // is: none of its clocks (cooldowns, hover) runs before it wakes, so that its fight depends on the fight alone, never
+    // on how long the players took to reach it. With the rules of 21 and before its clocks ran (below).
+    if (state_ == EnemyState::Dormant && w.ownStreams()) return;
     // 2.76.2: whether it fights by its parts in this run, at every step (its shots leave its drawing).
     partsFight_ = fightsByParts(*this, w);
     wholeBody_ = partsFight_ && w.simulationVersion() >= kWholeBodyContactSimulation;

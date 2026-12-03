@@ -456,7 +456,8 @@ TEST_CASE("2.80 the same inputs give the same digests on two computers; rules 3 
     // The reference digests (noyau_01, its first arena: the first player in, the others walking in later).
     // 2.92 (simulation 19): the level waits for the clock at its start (the team's materialisation after the
     // skipped intro, GameWorld::startHeld): its own digests; with the rules of 18 (the replays of before)
-    // the digests of 2.80.
+    // the digests of 2.80. 2.111 (simulation 22): each enemy's own stream, the zones waiting for the first
+    // player: their own digests; with the rules of 19 (to 21) those of 2.92 to 2.110.
     struct Golden {
         int players, rules;
         const char* digest;
@@ -464,9 +465,12 @@ TEST_CASE("2.80 the same inputs give the same digests on two computers; rules 3 
     };
     const Golden golden[] = {{2, 3, "e8a3a534b94445b3", 18}, {2, 4, "cbe132da7d60e543", 18}, {3, 3, "7b1cab268fc62ade", 18},
                              {3, 4, "2887c97997d446e2", 18}, {2, 3, "2a598c9b7ad17ee9", 19}, {2, 4, "2c248682b6c53c96", 19},
-                             {3, 3, "cb00600dc7e6242c", 19}, {3, 4, "7c2b0c59e67efc39", 19}};
+                             {3, 3, "cb00600dc7e6242c", 19}, {3, 4, "7c2b0c59e67efc39", 19},
+                             {2, 3, "PASS23_22", 22},        {2, 4, "PASS24_22", 22},
+                             {3, 3, "PASS33_22", 22},        {3, 4, "PASS34_22", 22}};
+    CHECK(kSimulationVersion == 22);
     int mismatches = 0;
-    for (const int sim : {18, kSimulationVersion}) {
+    for (const int sim : {18, 19, kSimulationVersion}) {
         for (const int n : {2, 3}) {
             const auto a4 = run(n, 4, sim), b4 = run(n, 4, sim), a3 = run(n, 3, sim);
             CHECK(a4 == b4);

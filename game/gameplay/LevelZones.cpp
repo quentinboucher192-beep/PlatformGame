@@ -30,7 +30,7 @@ bool LevelZones::zoned(const std::string& t) {
 Rect LevelZones::reach(const LevelObject& o) {
     Rect r = o.rect;
     if (o.type == "moving_platform" || o.type == "bubble") {
-        const float dx = o.prop<float>("dx", o.type == "bubble" ? 0.0f : 128.0f), dy = o.prop<float>("dy", 0.0f);
+        const float dx = o.prop<float>("dx", 128.0f), dy = o.prop<float>("dy", 0.0f);  // as MovingPlatformEntity::init reads them
         if (o.prop<bool>("orbit", false)) {
             const Vec2 c = o.rect.center();
             const float rx = std::abs(dx) + o.rect.w * 0.5f, ry = std::abs(dy) + o.rect.h * 0.5f;
