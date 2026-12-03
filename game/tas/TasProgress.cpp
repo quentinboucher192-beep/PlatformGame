@@ -565,6 +565,29 @@ Json TasProgress::toJson() const {
                  for (const TasSectionBest& b : sectionBests) a.push_back({{"ms", b.ms}, {"source", b.source}, {"round", b.round}});
                  return a;
              }()}};
+    // 2.111 (a block of its own, written only when known).
+    if (!sectionTheory.empty()) {
+        Json a = Json::array();
+        for (const TasSectionTheory& s : sectionTheory) {
+            Json x = {{"theoreticalMs", s.theoreticalMs}};
+            if (!s.diag.kind.empty()) {
+                Json d = {{"kind", s.diag.kind}, {"text", s.diag.text}};
+                if (s.diag.leadMs != 0) d["leadMs"] = s.diag.leadMs;
+                if (s.diag.periodS > 0.0) d["periodS"] = s.diag.periodS;
+                x["diag"] = std::move(d);
+            }
+            a.push_back(std::move(x));
+        }
+        out["sectionTheory"] = std::move(a);
+    }
+    if (theoreticalTotalMs > 0) out["theoreticalTotalMs"] = theoreticalTotalMs;
+    if (search.prunedByBound > 0 || search.duplicates > 0 || search.triesPerSec > 0.0)
+        out["search"] = {{"prunedByBound", search.prunedByBound}, {"duplicates", search.duplicates}, {"triesPerSec", search.triesPerSec}};
+    if (!allocation.empty()) {
+        Json a = Json::array();
+        for (const TasAllocation& x : allocation) a.push_back({{"section", x.section}, {"trainers", x.trainers}, {"share", x.share}});
+        out["allocation"] = std::move(a);
+    }
     if (value) out["value"] = {{"samples", value->samples}, {"maeMs", value->maeMs}, {"p90Ms", value->p90Ms}, {"trainedAt", value->trainedAt}};
     return out;
 }
@@ -775,6 +798,39 @@ std::optional<TasProgress> TasProgress::fromJson(const Json& j, std::string* err
             p.sectionBests.push_back({std::clamp<int64_t>(jget<int64_t>(x, "ms", 0), 0, 360000000), shortText(jstr(x, "source"), 24),
                                       std::clamp(jget<int>(x, "round", 0), 0, 1000000)});
         }
+    // 2.111 (all optional; an unknown diagnostic is left out, every number bounded).
+    if (const Json st = jfield(j, "sectionTheory", Json::array()); st.is_array())
+        for (const Json& x : st) {
+            if (!x.is_object() || p.sectionTheory.size() >= 64) break;
+            TasSectionTheory s;
+            s.theoreticalMs = std::clamp<int64_t>(jget<int64_t>(x, "theoreticalMs", 0), 0, 360000000);
+            if (const Json d = jfield(x, "diag", Json::object()); d.is_object()) {
+                const std::string kind = jstr(d, "kind");
+                for (const char* k : {kTasDiagAbsorbed, kTasDiagDeviated, kTasDiagOptimal, kTasDiagExploring, kTasDiagUntried})
+                    if (kind == k) s.diag.kind = kind;
+                if (!s.diag.kind.empty()) {
+                    s.diag.text = shortText(jstr(d, "text"), 240);
+                    s.diag.leadMs = std::clamp<int64_t>(jget<int64_t>(d, "leadMs", 0), -360000000, 360000000);
+                    s.diag.periodS = std::clamp(jget<double>(d, "periodS", 0.0), 0.0, 3600.0);
+                }
+            }
+            p.sectionTheory.push_back(std::move(s));
+        }
+    p.theoreticalTotalMs = std::clamp<int64_t>(jget<int64_t>(j, "theoreticalTotalMs", 0), 0, 360000000);
+    if (const Json se = jfield(j, "search", Json::object()); se.is_object()) {
+        p.search.prunedByBound = std::max<int64_t>(0, jget<int64_t>(se, "prunedByBound", 0));
+        p.search.duplicates = std::max<int64_t>(0, jget<int64_t>(se, "duplicates", 0));
+        p.search.triesPerSec = std::clamp(jget<double>(se, "triesPerSec", 0.0), 0.0, 1.0e9);
+    }
+    if (const Json al = jfield(j, "allocation", Json::array()); al.is_array())
+        for (const Json& x : al) {
+            if (!x.is_object() || p.allocation.size() >= TasAllocation::kMax) break;
+            TasAllocation a;
+            a.section = std::clamp(jget<int>(x, "section", 0), 0, 64);
+            a.trainers = std::clamp(jget<int>(x, "trainers", 0), 0, 256);
+            a.share = std::clamp(jget<double>(x, "share", 0.0), 0.0, 1.0);
+            p.allocation.push_back(a);
+        }
     if (const Json v = jfield(j, "value", Json()); v.is_object()) {
         TasValue x;
         x.samples = std::clamp<int64_t>(jget<int64_t>(v, "samples", 0), 0, 1000000000);
@@ -792,6 +848,38 @@ std::optional<TasProgress> TasProgress::fromJson(const Json& j, std::string* err
     return p;
 }
 
+std::string tasSectionDiagText(const TasSectionDiag& d) {
+    char b[240];
+    const double lead = static_cast<double>(d.leadMs) / 1000.0;
+    if (d.kind == kTasDiagAbsorbed) {
+        if (d.periodS > 0.0)
+            std::snprintf(b, sizeof b, "Avance de %.3f s perdue en attendant un élément mobile (cycle de %.2f s).", lead, d.periodS);
+        else
+            std::snprintf(b, sizeof b, "Avance de %.3f s perdue plus loin, en attendant.", lead);
+        return b;
+    }
+    if (d.kind == kTasDiagDeviated) {
+        if (d.leadMs > 0) {
+            std::snprintf(b, sizeof b, "Avance de %.3f s, mais la sortie diffère de la meilleure course : pas encore de rendez-vous.", lead);
+            return b;
+        }
+        return "La sortie diffère de la meilleure course : pas encore de rendez-vous.";
+    }
+    if (d.kind == kTasDiagOptimal) return "Proche de son temps théorique.";
+    if (d.kind == kTasDiagExploring) return "En cours d'exploration.";
+    if (d.kind == kTasDiagUntried) return "Pas encore essayée.";
+    return {};
+}
+
+std::string tasSectionDiagLabel(const std::string& kind) {
+    if (kind == kTasDiagAbsorbed) return "absorbée";
+    if (kind == kTasDiagDeviated) return "déviée";
+    if (kind == kTasDiagOptimal) return "optimale";
+    if (kind == kTasDiagExploring) return "en exploration";
+    if (kind == kTasDiagUntried) return "pas essayée";
+    return {};
+}
+
 std::string tasStrategyLabel(const std::string& id) {
     if (id == "beam") return "faisceau";
     if (id == "explore") return "exploration";
@@ -807,6 +895,8 @@ std::string tasStrategyLabel(const std::string& id) {
     if (id == "guide") return "guide";
     if (id == "splice") return "assemblage";
     if (id == "polish") return "affinage";
+    if (id == "rendezvous") return "rendez-vous";
+    if (id == "side") return "autre section";
     return id;
 }
 
@@ -956,6 +1046,22 @@ std::string tasThoughtText(const TasThought& t) {
         std::snprintf(b, sizeof b,
                       "Section %d : une arrivée %.3f s plus tôt ne gagne rien à l'arrivée (absorbée plus loin : plateforme, cycle ou attente) ; ce n'est pas une amélioration.",
                       static_cast<int>(num(t, 0)), num(t, 1));
+    } else if (c == "rendezvous") {
+        // 2.111 (docs/TAS.md « Le rendez-vous »): an early arrival steered back onto the best run.
+        if (num(t, 3) > 0.0)
+            std::snprintf(b, sizeof b, "Section %d : l'arrivée %.3f s plus tôt rejoint la meilleure course (%.3f s d'avance au rendez-vous) et finit en %.3f s.",
+                          static_cast<int>(num(t, 0)), num(t, 1), num(t, 2), num(t, 3));
+        else
+            std::snprintf(b, sizeof b,
+                          "Section %d : l'arrivée %.3f s plus tôt rejoint la meilleure course (%.3f s d'avance au rendez-vous), mais sa suite ne finit pas plus tôt : avance absorbée.",
+                          static_cast<int>(num(t, 0)), num(t, 1), num(t, 2));
+    } else if (c == "rendezvous_miss") {
+        std::snprintf(b, sizeof b, "Section %d : l'arrivée %.3f s plus tôt ne rejoint pas la meilleure course (au plus près, place et vitesse : %.0f) ; sa sortie est autre.",
+                      static_cast<int>(num(t, 0)), num(t, 1), num(t, 2));
+    } else if (c == "share") {
+        // 2.111 (docs/TAS.md « Le partage des essayeurs »): the front keeps priority, another section gets a share.
+        std::snprintf(b, sizeof b, "Partage : %d essayeur(s) sur le front (section %d), %d sur la section %d, qui vaut le plus de temps après lui.",
+                      static_cast<int>(num(t, 1)), static_cast<int>(num(t, 0)), static_cast<int>(num(t, 3)), static_cast<int>(num(t, 2)));
     } else if (c == "focus_lead") {
         // 2.106: an improvement of a section that does not carry to the exit: the essayeurs carry it to the finish.
         std::snprintf(b, sizeof b, "Section %d améliorée de %.3f s mais la suite ne tient pas : je concentre les essayeurs sur la suite, depuis là jusqu'à l'arrivée.",

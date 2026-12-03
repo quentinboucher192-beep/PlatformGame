@@ -15,6 +15,9 @@ target_sources(cosmic_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/tas/Sim.cpp ${CMAK
                                     ${CMAKE_SOURCE_DIR}/tools/tas/Trajectory.cpp ${CMAKE_SOURCE_DIR}/tools/tas/Memory.cpp
                                     ${CMAKE_SOURCE_DIR}/tools/tas/Director.cpp ${CMAKE_SOURCE_DIR}/tools/tas/Advice.cpp ${CMAKE_SOURCE_DIR}/tools/tas/Map.cpp
                                     ${CMAKE_SOURCE_DIR}/tools/tas/Target.cpp)
+# 2.111 (test_tas_rendezvous.cpp: the transposition table, the rendez-vous, the essayeurs' allocation).
+target_sources(cosmic_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/tas/Transposition.cpp ${CMAKE_SOURCE_DIR}/tools/tas/Rendezvous.cpp
+                                    ${CMAKE_SOURCE_DIR}/tools/tas/Allocation.cpp)
 # The TAS's network (test_tas_value*.cpp: the perceptron, the features, the data, the training, the guide of the search).
 target_sources(cosmic_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/tas/Value.cpp ${CMAKE_SOURCE_DIR}/tools/tas/Features.cpp ${CMAKE_SOURCE_DIR}/tools/tas/ValueData.cpp
                                     ${CMAKE_SOURCE_DIR}/tools/tas/ValueGuide.cpp ${CMAKE_SOURCE_DIR}/tools/tas/ValueTrain.cpp)

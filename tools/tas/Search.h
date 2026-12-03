@@ -165,6 +165,15 @@ struct SearchOptions {
     /// over its section (from the section's start: the theoretical potential).
     std::function<void(const std::vector<InputFrame>& run, size_t sections, float clock, float finish, const std::string& source)> onArrival;
     std::function<void(size_t section, float seconds, const std::string& source)> onSectionTime;
+    /// 2.111 (docs/TAS.md « La table de transposition »): a state of the beam reached again (the same
+    /// digest at the same frame, or later) is dropped (tools/tas/Transposition.h); --no-tt: off.
+    bool transpositions = true;
+    /// 2.111: branch-and-bound without a portfolio (a search sharing the round on another section: Allocation.h),
+    /// with this rule (Bound.h Pruner::Rule as an int); -1: the portfolio's, none without one.
+    int boundRule = -1;
+    /// 2.111: the search's counts as they go (pruned by each rule, duplicates dropped), for the progress file.
+    std::atomic<int64_t>* prunedTotal = nullptr;
+    std::atomic<int64_t>* duplicatesTotal = nullptr;
     /// The TAS's network (tools/tas/ValueGuide.h, --value): it orders the beam's candidates and gives more moves to
     /// the states it expects to finish earliest — never prunes. None: the search as before.
     const ValueGuide* value = nullptr;
@@ -207,6 +216,11 @@ struct SearchOutcome {
     };
     std::vector<EarlyArrival> early;
     static constexpr float kEarlyLead = 0.25f;
+    /// 2.111: what branch-and-bound and the transposition table did (states dropped by the split rule,
+    /// by the finish rule; duplicates dropped, keys looked up), and the theoretical time of each section
+    /// (Bound.h FinishBound; empty without branch-and-bound).
+    int64_t prunedSplit = 0, prunedFinish = 0, duplicates = 0, lookups = 0;
+    std::vector<float> theoretical;
 };
 
 /// The windows of a training's rounds (docs/TAS.md « Les tours »): from the second round, each

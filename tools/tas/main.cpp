@@ -57,6 +57,7 @@
 #include "engine/core/Log.h"
 #include "engine/core/Paths.h"
 #include "game/content/ContentDatabase.h"
+#include "game/enemies/Enemy.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/levels/LevelData.h"
@@ -72,11 +73,14 @@
 #include "tools/tas/Course.h"
 #include "game/tas/TasMemoryFile.h"
 #include "tools/tas/Advice.h"
+#include "tools/tas/Allocation.h"
+#include "tools/tas/Bound.h"
 #include "tools/tas/Target.h"
 #include "tools/tas/Director.h"
 #include "tools/tas/Memory.h"
 #include "tools/tas/Output.h"
 #include "tools/tas/Phase.h"
+#include "tools/tas/Rendezvous.h"
 #include "tools/tas/Portfolio.h"
 #include "tools/tas/Search.h"
 #include "tools/tas/Sim.h"
@@ -403,6 +407,7 @@ int main(int argc, char** argv) {
     opt.beam = std::clamp(std::atoi(value("--beam", "24").c_str()), 4, 4096);
     opt.planner = !flag("--no-planner");
     opt.phaseLeads = !flag("--no-phase-leads");
+    opt.transpositions = !flag("--no-tt");  // 2.111: the transposition table (Transposition.h)
     const uint64_t baseSeed = static_cast<uint64_t>(std::strtoull(value("--seed", "1").c_str(), nullptr, 10));
     opt.seed = baseSeed;
     opt.log = [&](const std::string& s) { say(s); };
@@ -429,6 +434,8 @@ int main(int argc, char** argv) {
         portfolio->sliceSeconds = std::clamp(std::atof(value("--slice", "45").c_str()), 5.0, 600.0);
         portfolio->branchAndBound = !flag("--no-bnb");
         portfolio->boundSlack = static_cast<float>(std::max(0.0, std::atof(value("--bound-slack", "0").c_str())));
+        // 2.111 (Bound.h Pruner::Rule): --split-bound the split alone (before 2.111), --finish-bound the finish alone; else both.
+        portfolio->boundRule = flag("--split-bound") ? 0 : flag("--finish-bound") ? 1 : 2;
         std::vector<std::string> arms;
         for (std::string rest = value("--arms", ""); !rest.empty();) {
             const size_t c = rest.find(',');
@@ -1487,6 +1494,200 @@ int main(int argc, char** argv) {
                                                                      : "aucune course plus rapide");
         return finish(TasPhase::Stopped, line, 0);
     }
+    // 2.111 (docs/TAS.md « Le rendez-vous »): --rendezvous <replay> [--rendezvous-through n]: an early arrival
+    // of that replay (its first n sections) against the best run: what differs at its end (the clock, Nova's
+    // exit state, the world), the best run's rest played from there (where it leaves the best run's path),
+    // then the rendez-vous (Rendezvous.h) from it; a faster run verified and written like any other.
+    // --continue <replay> [--continue-through n]: the search from that prefix to the exit with the best run
+    // as its guide (branch-and-bound as the training does it: the measure of the local-optimum trap).
+    if (const std::string rz = value("--rendezvous", "").empty() ? value("--continue", "") : value("--rendezvous", ""); !rz.empty()) {
+        const bool cont = value("--rendezvous", "").empty();
+        if (best.empty()) return finish(TasPhase::Failed, "Le rendez-vous demande une course de départ (--seed-replay)", 2);
+        std::vector<InputFrame> lead;
+        std::string why;
+        if (!tas::readSeedReplay(rz, levelId, lead, why)) return finish(TasPhase::Failed, "Course refusée : " + why, 2);
+        tas::Course course(*level, content, category);
+        std::vector<std::unique_ptr<tas::Sim>> own;
+        for (int t = 0; t < std::max(1, opt.threads); ++t) own.push_back(std::make_unique<tas::Sim>(content, *level, course, category));
+        tas::Sim& sim = *own.front();
+        const tas::RunStudy ref = sim.study(best);
+        size_t through = 0;
+        const int want = std::atoi(value(cont ? "--continue-through" : "--rendezvous-through", "0").c_str());
+        const std::vector<InputFrame> prefix = tas::throughSections(sim, lead, through, want > 0 ? static_cast<size_t>(want) : static_cast<size_t>(-1));
+        if (through == 0 || through >= course.sectionEnds().size()) return finish(TasPhase::Failed, "La course doit finir au moins une section et en laisser une après", 2);
+        const tas::RunStudy mine = sim.study(prefix);
+        const float at = mine.clockAt.back(), refAt = ref.splitAt(through - 1);
+        {
+            // What differs at the end of the prefix: the clock, Nova's exit state, the world.
+            auto stateOf = [&](const std::vector<InputFrame>& frames, size_t n) {
+                sim.arena().restore(sim.origin());
+                for (size_t i = 0; i < n && i < frames.size(); ++i) sim.arena().step(frames[i]);
+            };
+            struct Ent {
+                std::string id;
+                bool active = false, removed = false;
+                float x = 0.0f, y = 0.0f;
+            };
+            struct Foe {
+                bool alive = false;
+                float hp = 0.0f, x = 0.0f, y = 0.0f;
+            };
+            auto snapshot = [&](std::vector<Ent>& ents, std::vector<Foe>& foes, std::string& nova) {
+                const GameWorld& w = sim.world();
+                const Player& p = w.player();
+                std::string powers;
+                for (const auto& pw : p.powers()) powers += (powers.empty() ? "" : ",") + pw->id();
+                char b[360];
+                std::snprintf(b, sizeof b, "pieds (%.1f, %.1f), vitesse (%.1f, %.1f), état %d, au sol %d, sauts %d, énergie %.1f, santé %d, pouvoirs %s, générateur %016llx",
+                              static_cast<double>(p.feet().x), static_cast<double>(p.feet().y), static_cast<double>(p.vel.x), static_cast<double>(p.vel.y),
+                              static_cast<int>(p.state()), p.grounded() ? 1 : 0, p.airJumpsLeft(), static_cast<double>(p.energy), p.health, powers.c_str(),
+                              static_cast<unsigned long long>(w.gameplayRngState()));
+                nova = b;
+                for (const auto& e : w.entities()) ents.push_back({e->id(), e->active, e->removed, e->box.x, e->box.y});
+                for (const auto& e : w.enemies()) foes.push_back({e->alive(), e->hp(), e->box.x, e->box.y});
+            };
+            std::vector<Ent> ea, eb;
+            std::vector<Foe> fa, fb;
+            std::string na, nb;
+            stateOf(prefix, prefix.size());
+            snapshot(ea, fa, na);
+            stateOf(best, ref.ends[through - 1]);
+            snapshot(eb, fb, nb);
+            char line[320];
+            std::snprintf(line, sizeof line, "Diagnostic : fin de la section %zu à %.3f s (la meilleure course : %.3f s, avance %.3f s)", through, static_cast<double>(at),
+                          static_cast<double>(refAt), static_cast<double>(refAt - at));
+            say(line);
+            say("  la course : " + na);
+            say("  la meilleure course : " + nb);
+            int moved = 0;
+            for (size_t i = 0; i < ea.size() && i < eb.size(); ++i) {
+                const bool state = ea[i].active != eb[i].active || ea[i].removed != eb[i].removed;
+                const bool place = std::abs(ea[i].x - eb[i].x) > 0.5f || std::abs(ea[i].y - eb[i].y) > 0.5f;
+                if (!state && !place) continue;
+                ++moved;
+                if (state || moved <= 12) {
+                    std::snprintf(line, sizeof line, "  entité %s : %s%s (%.0f, %.0f) contre %s%s (%.0f, %.0f)", ea[i].id.c_str(), ea[i].active ? "active" : "inactive",
+                                  ea[i].removed ? ", retirée" : "", static_cast<double>(ea[i].x), static_cast<double>(ea[i].y), eb[i].active ? "active" : "inactive",
+                                  eb[i].removed ? ", retirée" : "", static_cast<double>(eb[i].x), static_cast<double>(eb[i].y));
+                    say(line);
+                }
+            }
+            int foesDiff = 0;
+            for (size_t i = 0; i < std::max(fa.size(), fb.size()); ++i) {
+                const bool differ = i >= fa.size() || i >= fb.size() || fa[i].alive != fb[i].alive || std::abs(fa[i].hp - fb[i].hp) > 0.01f ||
+                                    std::abs(fa[i].x - fb[i].x) > 1.0f || std::abs(fa[i].y - fb[i].y) > 1.0f;
+                if (!differ) continue;
+                ++foesDiff;
+                if (i < fa.size() && i < fb.size()) {
+                    std::snprintf(line, sizeof line, "  ennemi %zu : %s pv %.1f (%.0f, %.0f) contre %s pv %.1f (%.0f, %.0f)", i, fa[i].alive ? "vivant" : "mort", static_cast<double>(fa[i].hp),
+                                  static_cast<double>(fa[i].x), static_cast<double>(fa[i].y), fb[i].alive ? "vivant" : "mort", static_cast<double>(fb[i].hp),
+                                  static_cast<double>(fb[i].x), static_cast<double>(fb[i].y));
+                    say(line);
+                }
+            }
+            std::snprintf(line, sizeof line, "  %d entité(s) ailleurs ou dans un autre état, %d ennemi(s) différent(s), %zu contre %zu ennemis", moved, foesDiff, fa.size(), fb.size());
+            say(line);
+            // The best run's rest played from the prefix's end (its own frames from its own split): where it leaves its path.
+            stateOf(prefix, prefix.size());
+            const int deaths = sim.world().stats().deaths;
+            uint32_t held = prefix.empty() ? 0 : prefix.back().held;
+            size_t off = 0, leftAt = 0;
+            float leftClock = -1.0f;
+            for (size_t i = ref.ends[through - 1]; i < ref.exitAt; ++i) {
+                InputFrame f = best[i];
+                if (i == ref.ends[through - 1]) f.pressed = f.held & ~held, f.released = held & ~f.held;
+                sim.arena().step(f);
+                if (sim.broken(deaths)) {
+                    std::snprintf(line, sizeof line, "  la suite de la meilleure course : morte à %.3f s (x %.0f)", static_cast<double>(sim.world().timer().elapsed()),
+                                  static_cast<double>(sim.world().player().feet().x));
+                    say(line);
+                    leftClock = -2.0f;
+                    break;
+                }
+                if (sim.atExit()) {
+                    std::snprintf(line, sizeof line, "  la suite de la meilleure course finit : %.3f s", static_cast<double>(sim.world().timer().elapsed()));
+                    say(line);
+                    leftClock = -2.0f;
+                    break;
+                }
+                const size_t bi = std::min(i + 1, ref.feet.size() - 1);
+                if ((sim.world().player().feet() - ref.feet[bi]).length() > 96.0f) {
+                    if (++off == 1) leftAt = i, leftClock = sim.world().timer().elapsed();
+                    if (off >= 40) break;
+                } else {
+                    off = 0;
+                }
+            }
+            if (leftClock >= 0.0f) {
+                std::snprintf(line, sizeof line, "  la suite de la meilleure course quitte son chemin à %.3f s (image %zu de la meilleure course, x %.0f)", static_cast<double>(leftClock), leftAt,
+                              static_cast<double>(ref.feet[std::min(leftAt, ref.feet.size() - 1)].x));
+                say(line);
+            }
+        }
+        if (cont) {
+            // The search from the prefix (the best run its guide, branch-and-bound as the training's).
+            tas::SearchOptions so = opt;
+            so.startRun = prefix;
+            so.seedRun = best;
+            so.windowFirst = so.windowLast = 0;
+            so.splice = false;
+            so.refine = false;
+            so.onRun = [&](const std::vector<InputFrame>& run, float clock, const std::string& source) { verifier.submit(run, clockMs(clock), source); };
+            const tas::SearchOutcome r = tas::search(content, *level, so);
+            verifier.stop();
+            char line[300];
+            std::snprintf(line, sizeof line, "Suite : %s ; abandonnés %lld (point de passage) + %lld (fin), doublons %lld sur %lld, %lld essais",
+                          r.found ? formatRunTime(clockMs(r.clock)).c_str() : ("aucune course (" + r.why + ")").c_str(), static_cast<long long>(r.prunedSplit),
+                          static_cast<long long>(r.prunedFinish), static_cast<long long>(r.duplicates), static_cast<long long>(r.lookups), static_cast<long long>(r.explored));
+            return finish(TasPhase::Stopped, line, 0);
+        }
+        // The rendez-vous, on every thread (each its own seed), until --budget.
+        const tas::RendezvousTrack track = tas::rendezvousTrack(sim, ref);
+        tas::RendezvousOptions ro;
+        ro.horizon = static_cast<float>(std::clamp(std::atof(value("--rz-horizon", "3").c_str()), 0.2, 30.0));
+        ro.window = static_cast<float>(std::clamp(std::atof(value("--rz-window", "5").c_str()), 0.2, 60.0));
+        ro.table = !flag("--no-tt");
+        ro.behind = static_cast<float>(std::clamp(std::atof(value("--rz-behind", "0.05").c_str()), 0.0, 10.0));
+        const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(static_cast<int64_t>(opt.budgetSeconds * 1000.0));
+        std::mutex m;
+        tas::RendezvousResult top;
+        int64_t tries = 0, dups = 0, met = 0, calls = 0;
+        std::vector<std::thread> pool;
+        for (size_t t = 0; t < own.size(); ++t)
+            pool.emplace_back([&, t] {
+                for (uint64_t k = t; std::chrono::steady_clock::now() < until && !training.stop.load(); k += own.size()) {
+                    tas::RendezvousOptions o = ro;
+                    o.seed = baseSeed * 977u + k;
+                    const tas::RendezvousResult r = tas::rendezvous(*own[t], ref, track, prefix, o, [&] { return training.stop.load() || std::chrono::steady_clock::now() >= until; });
+                    std::lock_guard<std::mutex> l(m);
+                    ++calls;
+                    tries += r.tried;
+                    dups += r.duplicates;
+                    met += r.met ? 1 : 0;
+                    training.explored += r.tried;
+                    char line[400];
+                    std::snprintf(line, sizeof line, "Rendez-vous %llu : %s, %d rencontre(s), avance %.3f s à l'image %zu (%.3f s), %s, %lld essais, %lld doublons, au plus près %.0f",
+                                  static_cast<unsigned long long>(k), r.why.c_str(), r.meetings, static_cast<double>(r.lead), r.refFrame, static_cast<double>(r.meetClock),
+                                  r.finished ? formatRunTime(clockMs(r.finish)).c_str() : "pas de fin", static_cast<long long>(r.tried), static_cast<long long>(r.duplicates),
+                                  static_cast<double>(r.nearest));
+                    std::string said = line;
+                    if (r.met && !r.finished) {
+                        std::snprintf(line, sizeof line, " ; la suite s'arrête à %.3f s (x %.0f, %s)", static_cast<double>(r.failClock), static_cast<double>(r.failX), r.failWhy.c_str());
+                        said += line;
+                    }
+                    say(said);
+                    if (r.finished && (!top.finished || r.finish < top.finish)) top = r;
+                    if (r.finished && clockMs(r.finish) < bestAtomic.load()) verifier.submit(r.run, clockMs(r.finish), "rendezvous");
+                }
+            });
+        for (auto& t : pool) t.join();
+        verifier.stop();
+        char line[300];
+        std::snprintf(line, sizeof line, "Rendez-vous : %lld essai(s) de rendez-vous, %lld rencontré(s), la meilleure fin %s (la meilleure course %s) ; %lld essais, %lld doublons", static_cast<long long>(calls),
+                      static_cast<long long>(met), top.finished ? formatRunTime(clockMs(top.finish)).c_str() : "aucune", formatRunTime(bestMs).c_str(), static_cast<long long>(tries),
+                      static_cast<long long>(dups));
+        return finish(TasPhase::Stopped, line, 0);
+    }
     // --phase (or --phase-source): a phase splice at the start of every round whose sources changed,
     // at most --phase-budget minutes (3).
     const bool phaseRounds = flag("--phase") || !phaseFiles.empty();
@@ -1602,6 +1803,199 @@ int main(int argc, char** argv) {
     const int baseBeam = opt.beam;
     int64_t roundFrom = 0;  // the best time when the round started (the branch's in its rounds)
     bool lastBranch = false;
+    int64_t lastSideGain = 0;  // 2.111: what the section sharing the last round gained (ms)
+    // 2.111 (docs/TAS.md « Le temps théorique », « Le rendez-vous », « Le partage des essayeurs »,
+    // « Pourquoi une section est bloquée »): each section's theoretical time, what the rounds did there,
+    // the essayeurs shared out among the sections, the early arrivals steered back onto the best run.
+    const size_t nSections = tas::Course(*level, content, category).sectionEnds().size();
+    struct SectionBook {
+        int rounds = 0;          // rounds that searched it
+        int verdict = 0;         // its last early arrival: 1 absorbed (met the best run, no faster finish), 2 deviated (never met)
+        int64_t leadMs = 0;      // ... its lead at the section's end
+        float period = 0.0f;     // ... the cycle of the moving elements the best run meets after it (absorbed)
+    };
+    std::vector<SectionBook> book(nSections);
+    std::vector<int> trainersNow(nSections, 0);
+    std::vector<float> theory;  // per section (s), for the best run now
+    int64_t theoryFor = -1;     // the best time it was computed for
+    std::mutex bookMutex;       // book, trainersNow, theory (the progress writer reads them)
+    tas::SectionAllocator alloc(static_cast<int>(nSections));
+    const bool sharing = !flag("--no-share");
+    // Off by default: in the 60-minute A/B (docs/TAS.md « Mesure (A/B) ») its three rendez-vous all met the best
+    // run and none finished sooner; --rendezvous-early turns it on (--no-rendezvous, the default, still accepted).
+    const bool rendezvousOn = flag("--rendezvous-early") && !flag("--no-rendezvous");
+    constexpr float kBranchLead = 0.5f;  // s: an early arrival not converted, carried by a branch from this lead on
+    std::atomic<int64_t> prunedTotal{0}, dupTotal{0};
+    opt.prunedTotal = &prunedTotal;
+    opt.duplicatesTotal = &dupTotal;
+    tas::Course rzCourse(*level, content, category);
+    std::vector<std::unique_ptr<tas::Sim>> rzSims;  // (the rendez-vous', the theoretical times': one per thread)
+    auto rzSimsFor = [&](int n) {
+        while (static_cast<int>(rzSims.size()) < std::max(1, n)) rzSims.push_back(std::make_unique<tas::Sim>(content, *level, rzCourse, category));
+        std::vector<tas::Sim*> out;
+        for (int k = 0; k < std::max(1, n); ++k) out.push_back(rzSims[static_cast<size_t>(k)].get());
+        return out;
+    };
+    // Each section's time on the best run (ms; 0: unknown), from its verified splits.
+    auto bestSections = [&]() {
+        std::vector<int64_t> out(nSections, 0);
+        TasProgress p;
+        {
+            std::lock_guard<std::mutex> l(training.m);
+            p.bestSplits = training.p.bestSplits;
+            p.bestMs = training.p.bestMs;
+        }
+        int64_t prev = 0;
+        for (size_t k = 0; k < nSections; ++k) {
+            const int64_t at = k < p.bestSplits.size() ? p.bestSplits[k] : (k + 1 == nSections ? p.bestMs : 0);
+            if (at <= 0 || at < prev) break;
+            out[k] = at - prev;
+            prev = at;
+        }
+        return out;
+    };
+    // The diagnostics and the theoretical times, written into the progress file.
+    auto publishTheory = [&] {
+        const std::vector<int64_t> secs = bestSections();
+        std::vector<TasSectionTheory> st;
+        std::vector<TasAllocation> al;
+        int64_t total = 0;
+        {
+            std::lock_guard<std::mutex> l(bookMutex);
+            const std::vector<double> shares = alloc.shares();
+            for (size_t k = 0; k < nSections; ++k) {
+                TasSectionTheory t;
+                t.theoreticalMs = k < theory.size() ? clockMs(theory[k]) : 0;
+                total += t.theoreticalMs;
+                const SectionBook& b = book[k];
+                const bool near = secs[k] > 0 && t.theoreticalMs > 0 && secs[k] <= t.theoreticalMs + std::max<int64_t>(150, t.theoreticalMs / 20);
+                if (near) t.diag.kind = kTasDiagOptimal;
+                else if (b.verdict == 1) t.diag.kind = kTasDiagAbsorbed, t.diag.leadMs = b.leadMs, t.diag.periodS = b.period;
+                else if (b.verdict == 2) t.diag.kind = kTasDiagDeviated, t.diag.leadMs = b.leadMs;
+                else if (trainersNow[k] > 0 || b.rounds > 0) t.diag.kind = kTasDiagExploring;
+                else t.diag.kind = kTasDiagUntried;
+                t.diag.text = tasSectionDiagText(t.diag);
+                st.push_back(std::move(t));
+                al.push_back({static_cast<int>(k) + 1, trainersNow[k], k < shares.size() ? shares[k] : 0.0});
+            }
+        }
+        training.edit([&](TasProgress& p) {
+            p.sectionTheory = std::move(st);
+            p.theoreticalTotalMs = theory.empty() ? 0 : total;
+            p.allocation = std::move(al);
+        });
+    };
+    // The theoretical times for the best run now (its route's arenas, its speeds), when it changed.
+    auto refreshTheory = [&] {
+        std::vector<InputFrame> b;
+        int64_t bm = 0;
+        {
+            std::lock_guard<std::mutex> l(keepMutex);
+            b = best;
+            bm = bestMs;
+        }
+        if (b.empty() || bm == theoryFor) return;
+        tas::Sim& sim = *rzSimsFor(1).front();
+        const tas::RunStudy g = sim.study(b);
+        if (!g.finishes()) return;
+        std::vector<float> t = tas::theoreticalTimes(sim, g, &content);
+        const std::vector<int64_t> secs = bestSections();
+        std::vector<double> gaps;
+        for (size_t k = 0; k < t.size(); ++k) gaps.push_back(k < secs.size() && secs[k] > 0 ? std::max(0.0, secs[k] / 1000.0 - t[k]) : 0.0);
+        std::lock_guard<std::mutex> l(bookMutex);
+        if (theoryFor > 0 && bm != theoryFor)
+            for (SectionBook& x : book) x.verdict = 0, x.leadMs = 0, x.period = 0.0f;  // (a new best run: its sections judged again)
+        theory = std::move(t);
+        theoryFor = bm;
+        alloc.setGaps(gaps);
+    };
+    {
+        // The search's efficiency in the progress file: states dropped by the bound, duplicates, attempts per second.
+        auto prev = training.refresh;
+        auto rate = std::make_shared<std::pair<int64_t, int64_t>>(0, 0);
+        auto tps = std::make_shared<double>(0.0);
+        training.refresh = [prev, rate, tps, &prunedTotal, &dupTotal, &training](TasProgress& p) {
+            if (prev) prev(p);
+            p.search.prunedByBound = prunedTotal.load();
+            p.search.duplicates = dupTotal.load();
+            const int64_t now = training.elapsed(), ex = training.explored.load();
+            if (now - rate->first >= 2000) {
+                if (rate->first > 0) *tps = static_cast<double>(ex - rate->second) * 1000.0 / static_cast<double>(now - rate->first);
+                *rate = {now, ex};
+            }
+            p.search.triesPerSec = *tps;
+        };
+    }
+    // The rendez-vous of a round's early arrivals (Rendezvous.h): each one steered back onto the best run, on
+    // every thread, for a few seconds; a faster finish verified like any run; what it found judges its section.
+    auto rendezvousEarly = [&](const std::vector<tas::SearchOutcome::EarlyArrival>& early, const std::vector<InputFrame>& ref, double capSeconds) {
+        if (early.empty() || ref.empty() || training.stop.load()) return;
+        const int T = std::max(1, allThreads);
+        std::vector<tas::Sim*> sims = rzSimsFor(T);
+        const tas::RunStudy g = sims[0]->study(ref);
+        if (!g.finishes()) return;
+        const tas::RendezvousTrack track = tas::rendezvousTrack(*sims[0], g);
+        std::vector<const tas::SearchOutcome::EarlyArrival*> order;
+        for (const auto& e : early) order.push_back(&e);
+        std::stable_sort(order.begin(), order.end(), [](const auto* a, const auto* b) { return a->lead > b->lead; });
+        if (order.size() > 3) order.resize(3);
+        const double each = capSeconds / static_cast<double>(order.size());
+        for (const auto* e : order) {
+            if (e->sections == 0 || e->sections >= nSections) continue;
+            const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(static_cast<int64_t>(each * 1000.0));
+            std::mutex m;
+            tas::RendezvousResult top;
+            int calls = 0;
+            std::vector<std::thread> pool;
+            for (int t = 0; t < T; ++t)
+                pool.emplace_back([&, t] {
+                    for (uint64_t k = static_cast<uint64_t>(t); std::chrono::steady_clock::now() < until && !training.stop.load(); k += static_cast<uint64_t>(T)) {
+                        tas::RendezvousOptions o;
+                        o.seed = opt.seed * 131u + k;
+                        o.table = opt.transpositions;
+                        const tas::RendezvousResult r = tas::rendezvous(*sims[static_cast<size_t>(t)], g, track, e->run, o,
+                                                                        [&] { return training.stop.load() || std::chrono::steady_clock::now() >= until; });
+                        training.explored += r.tried;
+                        dupTotal += r.duplicates;
+                        std::lock_guard<std::mutex> l(m);
+                        ++calls;
+                        const bool better = (r.finished && (!top.finished || r.finish < top.finish)) || (!top.finished && r.met && (!top.met || r.lead > top.lead)) ||
+                                            (!top.met && !top.finished && r.nearest >= 0.0f && (top.nearest < 0.0f || r.nearest < top.nearest));
+                        if (better) top = r;
+                    }
+                });
+            for (auto& t : pool) t.join();
+            const size_t s = e->sections - 1;  // (0-based: the section at whose end it was early)
+            char line[300];
+            std::snprintf(line, sizeof line, "Rendez-vous de l'arrivée en avance de %.3f s (fin de la section %zu) : %d essai(s), %s", static_cast<double>(e->lead), e->sections, calls,
+                          top.finished ? ("rejointe, fin " + formatRunTime(clockMs(top.finish))).c_str()
+                          : top.met    ? "rejointe, mais la suite de la meilleure course ne finit pas plus tôt"
+                                       : "jamais rejointe");
+            say(line);
+            if (director) {
+                if (top.met)
+                    director->think(tas::Thought{"observe", "rendezvous", {static_cast<double>(e->sections), static_cast<double>(e->lead), static_cast<double>(top.lead),
+                                                                           top.finished ? static_cast<double>(top.finish) : 0.0}, {}});
+                else
+                    director->think(tas::Thought{"observe", "rendezvous_miss", {static_cast<double>(e->sections), static_cast<double>(e->lead),
+                                                                                static_cast<double>(std::max(0.0f, top.nearest))}, {}});
+            }
+            if (top.finished && clockMs(top.finish) < bestAtomic.load()) verifier.submit(top.run, clockMs(top.finish), "rendezvous");
+            if (!(top.finished && clockMs(top.finish) < bestAtomic.load())) {
+                {
+                    std::lock_guard<std::mutex> l(bookMutex);
+                    SectionBook& b = book[s];
+                    b.verdict = top.met ? 1 : 2;
+                    b.leadMs = clockMs(e->lead);
+                    b.period = top.met ? tas::periodMet(g, s + 1, elements) : 0.0f;
+                }
+                // Not converted: a lead of half a second or more is carried to the finish by a branch (the director
+                // commits one to it at the next round, as to a lead of the trajectories), its sections searched from it.
+                if (e->lead >= kBranchLead && opt.onLead) opt.onLead(e->run, e->sections, e->lead, "beam");
+            }
+        }
+        verifier.drain();
+    };
     do {
         ++round;
         roundNow = round;
@@ -1617,7 +2011,8 @@ int main(int argc, char** argv) {
         }
         if (round > 1) {
             const int64_t now = lastBranch ? branch.bestMs() : bestMs;
-            const int64_t gain = roundFrom > 0 && now > 0 ? std::max<int64_t>(0, roundFrom - now) : 0;
+            // (2.111: what the section sharing the round found is its own, not the front's)
+            const int64_t gain = roundFrom > 0 && now > 0 ? std::max<int64_t>(0, roundFrom - now - lastSideGain) : 0;
             // (a round cut short by « − / + essayeurs »: its section not counted as searched — the front stays)
             if (threadsBreak.exchange(false)) {
             } else if (lastBranch) {
@@ -1629,6 +2024,7 @@ int main(int argc, char** argv) {
             opt.seed = baseSeed + static_cast<uint64_t>(round - 1) * 7919u;
         }
         drainAll();  // the last round's runs verified: the round starts from the best one
+        refreshTheory();  // 2.111: the theoretical times of the best run now
         // The director's branch: an early arrival of the trajectories, committed to once.
         if (director && !branching && !branchRoot.empty()) {
             std::optional<PendingLead> lead;
@@ -1800,7 +2196,89 @@ int main(int argc, char** argv) {
         }
         // 2.106: a Target advice's worker has a core of its own: the round's search takes one less.
         opt.threads = std::max(1, allThreads - (adviceArm && adviceArm->working() && allThreads > 1 ? 1 : 0));
+        // 2.111 (docs/TAS.md « Le partage des essayeurs », Allocation.h): the front keeps priority, but the section
+        // worth the most time after it (its gains for its time, its gap to its theoretical time, the least searched)
+        // gets the essayeurs the front does not need — a search of its own, beside the front's, the rest of the
+        // level following the best run. Not in a branch's rounds, nor for « Concentrer les essayeurs ici ».
+        int sideSection = -1, sideTrainers = 0;
+        if (sharing && !branchRound && focusFirst > 0 && focusAdvice == 0 && planner.mode() == tas::WindowPlanner::Mode::Frontier && !best.empty()) {
+            const tas::SectionAllocator::Plan plan = alloc.plan(focusFirst - 1, opt.threads);
+            if (plan.other >= 0 && plan.otherTrainers > 0) {
+                sideSection = plan.other;
+                sideTrainers = plan.otherTrainers;
+                opt.threads = plan.frontTrainers;
+                if (director) {
+                    director->lend(sideTrainers, sideSection);
+                    director->think(tas::Thought{"decide", "share",
+                                                 {static_cast<double>(focusFirst), static_cast<double>(plan.frontTrainers), static_cast<double>(sideSection + 1),
+                                                  static_cast<double>(sideTrainers)},
+                                                 {}});
+                }
+                say("Partage : " + std::to_string(plan.frontTrainers) + " essayeur(s) sur le front (section " + std::to_string(focusFirst) + "), " +
+                    std::to_string(sideTrainers) + " sur la section " + std::to_string(sideSection + 1));
+            }
+        }
+        {
+            std::lock_guard<std::mutex> l(bookMutex);
+            std::fill(trainersNow.begin(), trainersNow.end(), 0);
+            if (focusFirst > 0 && focusFirst <= static_cast<int>(nSections))
+                trainersNow[static_cast<size_t>(focusFirst - 1)] += opt.threads;
+            else if (!trainersNow.empty())
+                trainersNow[std::min(nSections - 1, static_cast<size_t>(branchRound ? branch.through() : 0))] += opt.threads;
+            if (sideSection >= 0) trainersNow[static_cast<size_t>(sideSection)] += sideTrainers;
+        }
+        publishTheory();
+        const auto roundStarted = std::chrono::steady_clock::now();
+        tas::SearchOutcome sideOut;
+        std::atomic<int64_t> sideOffered{0};
+        std::thread sideThread;
+        if (sideSection >= 0) {
+            tas::SearchOptions so = opt;
+            so.threads = sideTrainers;
+            so.windowFirst = so.windowLast = sideSection + 1;
+            so.portfolio = nullptr;  // (the beam alone: the portfolio's strategies are the front's)
+            so.director = nullptr;
+            so.boundRule = portfolio ? portfolio->boundRule : 2;
+            so.beam = baseBeam;
+            so.seed = opt.seed * 31u + 7u;
+            so.splice = false;
+            so.onStage = nullptr;
+            so.onSection = nullptr;
+            so.onWindowEnd = nullptr;
+            const auto onRunNow = opt.onRun;
+            so.onRun = [onRunNow, &sideOffered](const std::vector<InputFrame>& run, float clock, const std::string&) {
+                const int64_t c = clockMs(clock);
+                int64_t old = sideOffered.load();
+                while ((old == 0 || c < old) && !sideOffered.compare_exchange_weak(old, c)) {
+                }
+                if (onRunNow) onRunNow(run, clock, "side");
+            };
+            const std::string tag = "[section " + std::to_string(sideSection + 1) + "] ";
+            so.log = [&say, tag](const std::string& s) { say(tag + s); };
+            sideThread = std::thread([&content, &level, so, &sideOut] { sideOut = tas::search(content, *level, so); });
+        }
         const tas::SearchOutcome found = tas::search(content, *level, opt);
+        if (sideThread.joinable()) sideThread.join();
+        if (director) director->lend(0, -1);
+        {
+            // What each section got (CPU time) and gave (the gain verified this round), for the allocation.
+            drainAll();
+            const double wall = std::chrono::duration<double>(std::chrono::steady_clock::now() - roundStarted).count();
+            const int64_t now = branchRound ? branch.bestMs() : bestMs;
+            const int64_t total = roundFrom > 0 && now > 0 ? std::max<int64_t>(0, roundFrom - now) : 0;
+            const int64_t so = sideOffered.load();
+            lastSideGain = sideSection >= 0 && so > 0 && total > 0 && now >= so ? total : 0;  // (the best verified is the side's)
+            std::lock_guard<std::mutex> l(bookMutex);
+            if (!branchRound && focusFirst > 0) {
+                alloc.record(focusFirst - 1, wall * opt.threads, static_cast<double>(total - lastSideGain));
+                ++book[static_cast<size_t>(focusFirst - 1)].rounds;
+            }
+            if (sideSection >= 0) {
+                alloc.record(sideSection, wall * sideTrainers, static_cast<double>(lastSideGain));
+                ++book[static_cast<size_t>(sideSection)].rounds;
+            }
+            alloc.nextRound();
+        }
         if (focusAdvice > 0) {
             // The advice's round: what it gained (its runs verified like any other).
             drainAll();
@@ -1819,8 +2297,26 @@ int main(int argc, char** argv) {
             for (const auto& e : found.early)
                 if (static_cast<int>(e.sections) == focusFirst && e.lead >= 0.1f) {
                     director->think(tas::Thought{"observe", "absorbed", {static_cast<double>(focusFirst), static_cast<double>(e.lead)}, {}});
+                    if (!rendezvousOn) {
+                        std::lock_guard<std::mutex> l(bookMutex);
+                        book[static_cast<size_t>(focusFirst - 1)].verdict = 1;
+                        book[static_cast<size_t>(focusFirst - 1)].leadMs = clockMs(e.lead);
+                    }
                     break;
                 }
+        // 2.111 (docs/TAS.md « Le rendez-vous »): the round's early arrivals that did not re-join the best run are
+        // steered back onto it (its rest spliced from where they meet it); what they become judges their section.
+        if (rendezvousOn && !branchRound && !training.stop.load()) {
+            std::vector<tas::SearchOutcome::EarlyArrival> early = found.early;
+            early.insert(early.end(), sideOut.early.begin(), sideOut.early.end());
+            std::vector<InputFrame> ref;
+            {
+                std::lock_guard<std::mutex> l(keepMutex);
+                ref = best;
+            }
+            rendezvousEarly(early, ref, std::clamp(opt.budgetSeconds * 0.1, 10.0, 60.0));
+        }
+        publishTheory();
         if (phaseRounds && !found.early.empty() && !training.stop.load()) {
             // The round's arrivals earlier than the best run that did not re-join it: realigned on
             // every source (docs/TAS.md « Le réalignement de phase »), the largest leads first.
