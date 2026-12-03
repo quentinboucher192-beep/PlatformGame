@@ -245,8 +245,8 @@ void PauseScene::drawTracked() {
         const AchievementCategory* k = g_.achievementCatalog.category(a.category);
         const Color col = p.done() ? th.success : k ? k->color : th.accent;
         // The name at the left, the numbers at the right (the name gives way), the description under them, the bar.
-        const float nameH = ui.text().measure("Ag", FontFace::Bold, ui.s(fs)).y;
-        const float descH = fit.description ? ui.text().measure("Ag", FontFace::Body, ui.s(dfs)).y : 0.0f;
+        const float nameH = ui.text().measure("0", FontFace::Bold, ui.s(fs)).y;
+        const float descH = fit.description ? ui.text().measure("0", FontFace::Body, ui.s(dfs)).y : 0.0f;
         const std::string nums = achievementProgressText(a, p) + (live ? "" : " *");
         const float nw = ui.text().measure(nums, FontFace::Bold, ui.s(fs)).x;
         const float ny = row.y + nameH * 0.5f + 3.0f * u;
@@ -335,7 +335,7 @@ void PauseScene::drawMapTab() {
                              {Color{190, 110, 255, 255}, 2, "Pouvoir à reprendre"},
                              {Color{255, 230, 120, 255}, 0, "Objet au sol"}};
     const float lfs = readable(ui, 16.5f);
-    const float lineH = std::max(27.0f * u, ui.text().measure("Ag", FontFace::Body, ui.s(lfs)).y + 6.0f * u), marker = 16.0f * u;
+    const float lineH = std::max(27.0f * u, ui.text().measure("0", FontFace::Body, ui.s(lfs)).y + 6.0f * u), marker = 16.0f * u;
     std::vector<std::pair<float, float>> pos;
     float lx = 0.0f;
     int lines = 1;

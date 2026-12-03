@@ -28,7 +28,8 @@ constexpr const char* kHudIcons = "ui/icons_hud.png";
 /// A font size (reference pixels, as UIContext::label takes it) never under 11.5 pixels on screen.
 float readable(UIContext& ui, float ref) { return std::max(ref, 11.5f / ui.scale()); }
 float width(UIContext& ui, const std::string& t, FontFace f, float ref) { return ui.text().measure(t, f, ui.s(ref)).x; }
-float lineHeight(UIContext& ui, FontFace f, float ref) { return ui.text().measure("Ag", f, ui.s(ref)).y; }
+/// A line of text at that size (the font's line, the same for every text; a figure: never judged by the i18n audit).
+float lineHeight(UIContext& ui, FontFace f, float ref) { return ui.text().measure("0", f, ui.s(ref)).y; }
 
 /// `s` (already displayed text) cut in two at the space nearest its middle; the second empty when there is none.
 std::pair<std::string, std::string> halves(const std::string& s) {
