@@ -212,7 +212,7 @@ void DamageZoneEntity::fixedUpdate(GameWorld& w, float dt) {
             for (auto& e : w.enemies()) {
                 if (!e->alive() || !body.intersects(e->box)) continue;
                 if (body.y < e->box.y) hidden_.push_back(e->center().x);  // display: under the surface
-                if (!burn || e->dormant() || e->def().isBoss || !w.zoneAwake(e->zone)) continue;  // 2.111: nor one whose zone waits
+                if (!burn || e->dormant() || e->def().isBoss || !w.zoneAwake(e->zone)) continue;  // 2.112: nor one whose zone waits
                 if (e->summonedBy != 0)  // a boss's creatures (Pyroclast's weak points) are its fight's
                     if (const Enemy* owner = w.findEnemy(e->summonedBy); owner && owner->def().isBoss) continue;
                 DamageInfo d;

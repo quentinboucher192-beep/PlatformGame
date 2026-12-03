@@ -463,7 +463,7 @@ TEST_CASE("coop: same inputs, same team run; reference digests") {
     // 2.92 (simulation 19): the level waits for the clock at its start (the team's materialisation after the
     // skipped intro, GameWorld::startHeld): the team of today has its own; with the rules of 18 (the replays of
     // before) every version keeps its digests.
-    // 2.111 (simulation 22): each enemy's own stream, the zones waiting for the first player: their own digests;
+    // 2.112 (simulation 22): each enemy's own stream, the zones waiting for the first player: their own digests;
     // with the rules of 19 (to 21) those of 2.92 to 2.110.
     const Golden golden[] = {{2, "bb2676ab728f2c52", 1}, {3, "2ac42252542c66bd", 1}, {2, "91d4357955571446", 2}, {3, "c965b1d603d7a5d0", 2},
                              {2, "f7e9af3feb027a98", 3},  {3, "ccb9426b84949f0b", 3},  {2, "f7e9af3feb027a98", 4}, {3, "ccb9426b84949f0b", 4},

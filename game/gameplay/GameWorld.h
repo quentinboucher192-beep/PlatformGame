@@ -47,7 +47,7 @@ enum class WorldState { Intro, Playing, Outro, Completed, Failed };
 /// or skipped. A replay recorded before plays with the rules of its time (GameWorld::simulationVersion).
 constexpr int kHeldStartSimulation = 19;
 
-/// 2.111 (simulation 22, docs/online/REPLAY_FORMAT.md): the first simulation where a level plays the same however soon or
+/// 2.112 (simulation 22, docs/online/REPLAY_FORMAT.md): the first simulation where a level plays the same however soon or
 /// late the players reach each of its parts. Every random choice is drawn from the stream of what makes it (an
 /// enemy's own, Enemy::rng; seeded at its birth from the level's seed and its identity), never from one stream
 /// shared by the whole level in the order of the steps; and each zone of the level (LevelZones: between two
@@ -159,7 +159,7 @@ public:
     /// during a held start (2.92) and in a world whose rules are older.
     float shownTime() const { return shownTime_; }
     /// Gameplay randomness (attack choices, aims, drops...), only from fixedUpdate: with the same seed and the
-    /// same inputs, a run plays out identically (replays, speedruns). 2.111 (simulation 22, kZoneClockSimulation):
+    /// same inputs, a run plays out identically (replays, speedruns). 2.112 (simulation 22, kZoneClockSimulation):
     /// each choice is drawn from the stream of what makes it (`own`: an enemy's, Enemy::rng), so that what one
     /// thing draws never depends on when the players reached it nor on what anything else drew. There is no
     /// stream of the whole level any more: with the rules of 21 and before (a replay of before), every choice
@@ -174,7 +174,7 @@ public:
     void seedGameplay(uint64_t seed);
     uint64_t gameplaySeed() const { return seed_; }
 
-    // ------------------------------------------- 2.111 (simulation 22): the zones of the level
+    // ------------------------------------------- 2.112 (simulation 22): the zones of the level
     /// The zones of the level and their clocks (LevelZones): what runs on its own time waits, as placed, until a
     /// player comes near its zone. Built at the load whatever the rules; only read with the rules of 22.
     const LevelZones& zones() const { return zones_; }
@@ -748,13 +748,13 @@ private:
     Random sharedRng_{0xC0FFEE};  // the rules of 21 and before only (gameplayStream)
     Random fxRng_{0xF1F1F1};
     uint64_t seed_ = 0xC0FFEE;
-    LevelZones zones_;            // 2.111 (simulation 22)
-    Enemy* spawner_ = nullptr;    // 2.111: SpawnerScope
-    /// 2.111: enemies brought in by nobody (a raid's script, an editor's arena) by key: their streams (spawnEnemy).
+    LevelZones zones_;            // 2.112 (simulation 22)
+    Enemy* spawner_ = nullptr;    // 2.112: SpawnerScope
+    /// 2.112: enemies brought in by nobody (a raid's script, an editor's arena) by key: their streams (spawnEnemy).
     std::map<uint64_t, uint32_t> spawnCounts_;
     /// The stream key of an enemy about to be born, and its zone (spawnEnemy).
     std::pair<uint64_t, int> birthOf(const EnemyDefinition& def, const std::string& objectId);
-    /// 2.111: wakes the zones the players come near (every step, the rules of 22).
+    /// 2.112: wakes the zones the players come near (every step, the rules of 22).
     void wakeZones();
     bool training_ = false;
     bool invincible_ = false;

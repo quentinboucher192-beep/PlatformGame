@@ -100,7 +100,7 @@ constexpr int kSimulationVersion = 22;  // 6: energy 150, time slow, magnet, air
                                        // 21: a power used during a slide stands Nova up only where
                                        //    there is room (kPowerStandUpSimulation): she no longer
                                        //    runs through a low block. Replays of before: their rules.
-                                       // 22: (2.111) a level plays the same however soon or late its
+                                       // 22: (2.112) a level plays the same however soon or late its
                                        //    parts are reached (kZoneClockSimulation, docs/online/REPLAY_FORMAT.md):
                                        //    every random choice from the stream of what makes it (an
                                        //    enemy's own, seeded from its identity), and each zone (between
@@ -146,7 +146,7 @@ constexpr int kCoopSimulationVersion = 4;  // 2 (2.75): the players pass through
 ///        the clock at its start, the intro watched or skipped; the clock already started at the same
 ///        moment: the records stay, as the player asked, and the replays recorded before play with
 ///        their own rules).
-///   9 -> simulation 22 (2.111: each enemy draws from its own stream and each zone of a level waits for the
+///   9 -> simulation 22 (2.112: each enemy draws from its own stream and each zone of a level waits for the
 ///        players: the choices of the enemies and the state of every zone met change, the earlier runs are not
 ///        comparable any more: every record and ranking starts again, as the player asked).
 constexpr int kRankingGeneration = 9;

@@ -100,7 +100,7 @@ bool GameWorld::load(const LevelData& level) {
     powerOffer_.reset();
 
     buildStatic();
-    // 2.111 (simulation 22): the zones of the level, before its objects (each one zoned takes the zone of its
+    // 2.112 (simulation 22): the zones of the level, before its objects (each one zoned takes the zone of its
     // place; its enemy, born in init, the zone of its object). Whatever the rules: only read with those of 22.
     zones_.build(level_);
     spawner_ = nullptr;
@@ -210,7 +210,7 @@ void GameWorld::createEntities() {
             e->layerOrder = l->order * 1000 + o.z;
             e->foreground = l->foreground;
         }
-        // 2.111: what runs on its own time waits for its zone (LevelZones), which its whole reach wakes.
+        // 2.112: what runs on its own time waits for its zone (LevelZones), which its whole reach wakes.
         if (LevelZones::zoned(o.type)) {
             e->zone = zones_.zoneOf(o.rect.center());
             zones_.addAnchor(e->zone, LevelZones::reach(o));
@@ -344,13 +344,13 @@ void GameWorld::fixedUpdate(const PlayerInput& in, float dt) {
         }
         time_ += dt;  // the clock started in this step: the level starts with it
     }
-    if (ownStreams()) wakeZones();  // 2.111 (simulation 22): before anything of the level moves
+    if (ownStreams()) wakeZones();  // 2.112 (simulation 22): before anything of the level moves
     events_.fixedUpdate(*this, dt, timer_.elapsed());
 
     {
         HurtScope traps(*this, HurtOrigin::Hazard);  // 2.54 (statistics): the level's dangers
         for (size_t i = 0; i < entities_.size(); ++i)
-            if (zoneAwake(entities_[i]->zone)) entities_[i]->fixedUpdate(*this, dt);  // 2.111: its zone runs
+            if (zoneAwake(entities_[i]->zone)) entities_[i]->fixedUpdate(*this, dt);  // 2.112: its zone runs
     }
     carryBodies();
 
@@ -423,7 +423,7 @@ void GameWorld::update(float dt) {
     for (size_t i = 1; i < team_.size(); ++i)
         if (team_[i].player && team_[i].player != &player_) team_[i].player->update(*this, dt);
     for (auto& e : enemies_)
-        if (!e->frozen() && zoneAwake(e->zone)) e->update(*this, dt);  // a frozen enemy keeps its pose (2.111: one whose zone waits too)
+        if (!e->frozen() && zoneAwake(e->zone)) e->update(*this, dt);  // a frozen enemy keeps its pose (2.112: one whose zone waits too)
     for (auto& e : entities_) e->update(*this, dt);
     for (auto& m : messages_) m.age += dt;
     messages_.erase(std::remove_if(messages_.begin(), messages_.end(), [](const auto& m) { return m.age >= m.duration; }),
@@ -458,7 +458,7 @@ void GameWorld::carryBodies() {
             teamBodies(-1, false);
         }
         for (auto& en : enemies_) {
-            if (!zoneAwake(en->zone)) continue;  // 2.111: it waits for its zone, as placed
+            if (!zoneAwake(en->zone)) continue;  // 2.112: it waits for its zone, as placed
             Rect feet{en->box.x, en->box.bottom() - 1, en->box.w, 3};
             if (feet.intersects(Rect{mp->box.x, mp->box.y - 1, mp->box.w, 3})) en->box = en->box.translated(d);
         }
@@ -505,9 +505,9 @@ void GameWorld::updatePlayerOverlaps(float dt) {
 void GameWorld::updateEnemies(float dt) {
     for (size_t i = 0; i < enemies_.size(); ++i) {
         Enemy* e = enemies_[i].get();
-        if (!zoneAwake(e->zone)) continue;  // 2.111 (simulation 22): it waits for its zone, as placed
+        if (!zoneAwake(e->zone)) continue;  // 2.112 (simulation 22): it waits for its zone, as placed
         HurtScope blows(*this, e->def().isBoss ? HurtOrigin::BossAttack : HurtOrigin::EnemyAttack, e);  // 2.54 (statistics)
-        SpawnerScope spawning(*this, e);  // 2.111: what it brings into the world draws from its stream
+        SpawnerScope spawning(*this, e);  // 2.112: what it brings into the world draws from its stream
         if (!team_.empty()) {
             PlayerScope target(*this, targetIndex(e->center()));  // 2.62: its nearest player
             e->fixedUpdate(*this, dt);
@@ -806,7 +806,7 @@ Enemy* GameWorld::spawnEnemy(const EnemyDefinition& def, Vec2 feet, bool faceLef
     // Per-world counter: a run must not depend on what was played before (replays).
     auto e = std::make_unique<Enemy>(def, anim, feet, faceLeft, objectId, patrol, nextEnemyUid_++);
     Enemy* raw = e.get();
-    // 2.111 (simulation 22): its own stream, seeded from its identity (never from a count of the whole level),
+    // 2.112 (simulation 22): its own stream, seeded from its identity (never from a count of the whole level),
     // and its zone. Whatever the rules (they may be set after the load): only read with those of 22.
     const auto [key, zone] = birthOf(def, objectId);
     raw->seedStream(key, seed_);
@@ -1014,7 +1014,7 @@ void GameWorld::onEnemyKilled(Enemy& e) {
         if (!e.noRewards) stats_.scoreBonus += e.def().scoreValue;  // 2.109: a fuse that blew itself up gives none
     }
     if (!e.vanishing && !e.noRewards) {
-        Random& stream = e.rng(*this);  // 2.111: its own (the rules of 21: the level's shared stream, in that order)
+        Random& stream = e.rng(*this);  // 2.112: its own (the rules of 21: the level's shared stream, in that order)
         for (const auto& d : e.def().drops)
             if (stream.chance(d.chance)) spawnDrop(d.type, e.center(), stream);
     }
@@ -1032,7 +1032,7 @@ void GameWorld::onEnemyKilled(Enemy& e) {
     if (!e.vanishing && e.def().deathSpawnCount > 0 && !e.def().deathSpawnId.empty() && e.def().deathSpawnId != e.def().id) {
         particles_.emit("split_splash", e.center(), 1.0f);
         playSound("sounds/slime_split.wav", e.center(), 0.9f);
-        SpawnerScope spawning(*this, &e);  // 2.111: its children's streams come from its own
+        SpawnerScope spawning(*this, &e);  // 2.112: its children's streams come from its own
         for (int i = 0; i < e.def().deathSpawnCount; ++i) {
             float side = (i % 2 == 0) ? -1.0f : 1.0f;
             Vec2 feet = e.box.bottomCenter() + Vec2{side * (6.0f + 6.0f * static_cast<float>(i / 2)), 0.0f};
@@ -1406,7 +1406,7 @@ std::optional<Rect> GameWorld::arenaOf(const Enemy& e) const {
 
 void GameWorld::startBoss(Enemy& boss) {
     boss_ = &boss;
-    wakeZone(boss.zone);  // 2.111 (simulation 22): its fight starts now, wherever the players are
+    wakeZone(boss.zone);  // 2.112 (simulation 22): its fight starts now, wherever the players are
     // The camera shows the whole arena (walls and floor included) during the fight.
     bossZone_.reset();
     if (auto arena = arenaOf(boss)) {
@@ -1415,7 +1415,7 @@ void GameWorld::startBoss(Enemy& boss) {
         z.clampToArea = true;
         z.fitArea = true;
         bossZone_ = z;
-        // 2.111 (simulation 22): the camera shows the whole arena (up to its widest view): whatever of the level is
+        // 2.112 (simulation 22): the camera shows the whole arena (up to its widest view): whatever of the level is
         // in it runs from now on, never seen frozen.
         if (ownStreams())
             for (size_t k = 0; k < zones_.zones.size(); ++k)

@@ -161,7 +161,7 @@ uint64_t simulationStateHash(const GameWorld& w) {
         f.bytes(&bits, 1);
     }
     if (w.ownStreams()) {
-        // 2.111 (simulation 22): the zones of the level, which woke and when (the streams are in
+        // 2.112 (simulation 22): the zones of the level, which woke and when (the streams are in
         // gameplayRngState: every enemy's).
         const LevelZones& z = w.zones();
         f.i32(z.count());

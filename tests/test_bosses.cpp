@@ -98,7 +98,7 @@ TEST_CASE("bosses: every boss attacks, changes phase and dies") {
                 d.fromPlayer = true;
                 const float hpBefore = boss->hp();
                 boss->takeDamage(w, d);
-                // 2.111: a blow it shrugs off (vanishing in a teleport, appearing) is tried again at the next step:
+                // 2.112: a blow it shrugs off (vanishing in a teleport, appearing) is tried again at the next step:
                 // when its choices fall is its own stream's (simulation 22), not the test's.
                 if (boss->hp() >= hpBefore) wearDue = true;
             }
@@ -231,7 +231,7 @@ TEST_CASE("bosses: they read the fight — moving players get hit, campers get p
         // "Long" = 90 s, or longer for a boss whose rage comes later (the Astrarque: 90 s).
         float longFight = std::max(90.0f, def->enrageTime + 10.0f);
         Row r{def->id, fight(*def, false, 40.0f), fight(*def, true, 20.0f), fight(*def, false, longFight)};
-        // 2.111: what a boss chooses comes from its own stream (simulation 22): the camper is watched in two fights of
+        // 2.112: what a boss chooses comes from its own stream (simulation 22): the camper is watched in two fights of
         // 20 s (two seeds), so that the test reads the boss's rule, not the luck of one sequence of choices.
         r.camping.hits += fight(*def, true, 20.0f, 4321).hits;
         r.rageInPhase = def->enrageTime <= 0.0f && std::any_of(def->phases.begin(), def->phases.end(),
@@ -247,7 +247,7 @@ TEST_CASE("bosses: they read the fight — moving players get hit, campers get p
         CHECK(r.moving.attacks >= 13);
         CHECK(r.moving.used.size() >= 3);  // varied (phase 1 only here)
         CHECK(r.moving.hits >= 4);         // aimed where the player goes
-        CHECK(r.camping.hits >= 2);        // no safe spot (2.111: over the two fights, the luck of one sequence aside)
+        CHECK(r.camping.hits >= 2);        // no safe spot (2.112: over the two fights, the luck of one sequence aside)
         CHECK(r.late.enraged || r.rageInPhase);  // a fight that drags on enrages it
     }
 }

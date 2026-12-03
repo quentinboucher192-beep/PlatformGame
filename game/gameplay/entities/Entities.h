@@ -389,7 +389,7 @@ private:
     float pickupDelay_ = 0.0f;
     float life_ = -1.0f;
     float seed_ = 0.0f;
-    float clock_ = 0.0f;  // 2.111: the time it has run (its bobbing, simulation 22)
+    float clock_ = 0.0f;  // 2.112: the time it has run (its bobbing, simulation 22)
 };
 
 class PowerUnlockEntity : public LevelEntity {

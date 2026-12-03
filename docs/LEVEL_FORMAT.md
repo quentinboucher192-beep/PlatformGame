@@ -144,7 +144,7 @@ absente prend sa valeur par défaut.
 Les références entre objets (portes d'une arène, cibles d'un levier, vagues…) utilisent
 les `id` d'objets.
 
-**Zones (2.111, simulation 22).** Les points de contrôle (hors `optional`) découpent le niveau en
+**Zones (2.112, simulation 22).** Les points de contrôle (hors `optional`) découpent le niveau en
 zones le long de sa route (départ → points de contrôle → sortie). Ce qui vit à son propre rythme —
 `enemy`, `moving_platform`, `bubble`, `crumble_platform`, `laser`, `damage_zone`, `slow_zone`,
 `updraft` et les objets à ramasser — appartient à la zone du tronçon le plus proche et **reste

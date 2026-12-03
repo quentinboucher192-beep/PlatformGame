@@ -384,7 +384,7 @@ TEST_CASE("pyrrhax: it lands where Nova stands, breathes a lasting cloud of fire
                 cloudRight = c.area.right();
                 break;
             }
-        // 2.111: once landed, it takes off again (what it does next is its own choice: it may land again later).
+        // 2.112: once landed, it takes off again (what it does next is its own choice: it may land again later).
         if (perched && !e->perched() && e->box.bottom() < kFloor - 100.0f) tookOff = true;
     }
     CHECK(perched);

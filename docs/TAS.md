@@ -1555,7 +1555,7 @@ quand la simulation change (`kSimulationVersion`). Alors :
   ancienne version n'est qu'un **avertissement** qui liste les fichiers à recalculer (les niveaux
   sont régénérés souvent : la construction continue).
 
-### Simulation 22 (2.111) : chaque zone se joue à son heure
+### Simulation 22 (2.112) : chaque zone se joue à son heure
 
 **Le problème mesuré.** Jusqu'à la simulation 21, tout le niveau vivait dès le chargement et tous les
 ennemis tiraient leurs choix d'**un seul** générateur aléatoire, dans l'ordre des pas. La recherche a

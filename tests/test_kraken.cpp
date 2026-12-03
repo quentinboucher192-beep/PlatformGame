@@ -243,7 +243,7 @@ TEST_CASE("kraken: « La Fosse des Abysses », the last level of Les Confins, th
 // ===================================================================== tentacles, tides
 
 TEST_CASE("kraken: its tentacles burst out of the floor on both sides of Nova, ink drips between them") {
-    // 2.111: where each drop falls is the Kraken's own random choice (its stream): over three fights (three
+    // 2.112: where each drop falls is the Kraken's own random choice (its stream): over three fights (three
     // seeds), every drop falls between the tentacles, and standing still there, Nova is hit.
     int hurtFights = 0;
     for (uint64_t seed : {7ull, 11ull, 23ull}) {

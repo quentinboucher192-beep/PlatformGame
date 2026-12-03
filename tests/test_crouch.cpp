@@ -105,7 +105,7 @@ TEST_CASE("crouch: a shot at head height passes over a crouching player") {
 
 TEST_CASE("crouch: the rankings generation follows the rules (2.17: a new generation)") {
     CHECK(kSimulationVersion == 22);  // 22: own streams and zone clocks; 21: a power stands Nova up where there is room; 20: the slide off the walls; 2.71: the attack upwards and downwards (2.62.2: ambushes kept); 2.76: parts, flight; 17: every boss by parts; 18: the guard after a dash; 19: the held start
-    CHECK(kRankingGeneration == 9);  // 2.111 (simulation 22): a new generation, the rankings start again
+    CHECK(kRankingGeneration == 9);  // 2.112 (simulation 22): a new generation, the rankings start again
     ContentDatabase content;
     content.reload();
     LevelFingerprints fps;
@@ -116,7 +116,7 @@ TEST_CASE("crouch: the rankings generation follows the rules (2.17: a new genera
     if (fp) {
         CHECK(fp->hash != "e6b2f3ab5ab26dfa9d28cedf0e776f0b6662681b46f0e67c50a703053c2feefc");
         CHECK(fp->version >= 8);
-        // 2.111 (generation 9): a new revision of every campaign level (tools/levelgen), so that Cosmic Online
+        // 2.112 (generation 9): a new revision of every campaign level (tools/levelgen), so that Cosmic Online
         // registers the new fingerprints; noyau_01 was at revision 9.
         CHECK(fp->version >= 10);
     }

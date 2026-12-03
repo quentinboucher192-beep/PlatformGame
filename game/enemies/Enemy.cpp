@@ -230,12 +230,12 @@ void Enemy::moveTowards(GameWorld& w, Vec2 target, float speed, float dt) {
 void Enemy::fixedUpdate(GameWorld& w, float dt) {
     prevBox = box;
     if (!stepped_) {
-        // 2.111: its first step (the rules are known by then: a replay sets them after the load). With those of 22,
+        // 2.112: its first step (the rules are known by then: a replay sets them after the load). With those of 22,
         // its hover from its identity.
         stepped_ = true;
         if (w.ownStreams()) hoverFromKey();
     }
-    // 2.111 (simulation 22): a dormant enemy (a boss before its fight, an ambush's wave before it starts) waits as it
+    // 2.112 (simulation 22): a dormant enemy (a boss before its fight, an ambush's wave before it starts) waits as it
     // is: none of its clocks (cooldowns, hover) runs before it wakes, so that its fight depends on the fight alone, never
     // on how long the players took to reach it. With the rules of 21 and before its clocks ran (below).
     if (state_ == EnemyState::Dormant && w.ownStreams()) return;

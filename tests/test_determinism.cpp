@@ -155,14 +155,14 @@ TEST_CASE("determinism: same seed and inputs, same run, at any frame rate") {
 // 2.92 (simulation 19): the intro is skipped at the first step, then the level waits for the clock
 // (the end of Nova's materialisation, GameWorld::startHeld): its own digests; with the rules of 18
 // (the replays of before) the run is the one of 2.91 to the bit.
-// 2.111 (simulation 22): each enemy draws from its own stream, each zone waits for the players
+// 2.112 (simulation 22): each enemy draws from its own stream, each zone waits for the players
 // (kZoneClockSimulation): its own digests; with the rules of 21 the run is the one of 2.110 to the bit.
 TEST_CASE("determinism: golden digests are identical on every platform") {
     struct Golden {
         const char* level;
         const char* digest18;  // the rules of 18 (2.91: the level went on during the materialisation)
         const char* digest21;  // 2.92: the held start (the rules of 19 to 21)
-        const char* digest;    // 2.111: own streams and zone clocks
+        const char* digest;    // 2.112: own streams and zone clocks
     };
     const Golden golden[] = {
         {"sylvanox_01", "7cb6e985398f32d1", "4bac8c5d09c3a2c5", "8e32280ea70718c9"},
@@ -229,7 +229,7 @@ TEST_CASE("determinism: the giga boss's fight has its golden digest on every pla
     const char* golden16 = "c96ae243962c105a";  // 2.50: the tablets of every power before it (the arena moved); its box
     const char* golden17 = "84a948a263c9f92f";  // 2.76.2: by its parts, its whole body hurting on contact
     const char* golden18 = "22930c2cd1ab204e";  // 2.90: the blows miss Nova 0.31 s after a dash (0.21 s before)
-    const char* golden22 = "c3d95a7ec8f56690";      // 2.111: its own stream (simulation 22)
+    const char* golden22 = "c3d95a7ec8f56690";      // 2.112: its own stream (simulation 22)
     if (before != golden16) std::printf("  noyau_03 (Singularis, phase 5, règles 16) : %s (attendu %s)\n", before.c_str(), golden16);
     if (older != golden16) std::printf("  noyau_03 (Singularis, phase 5, règles 15) : %s (attendu %s)\n", older.c_str(), golden16);
     if (parts != golden17) std::printf("  noyau_03 (Singularis, phase 5, règles 17) : %s (attendu %s)\n", parts.c_str(), golden17);
@@ -256,7 +256,7 @@ TEST_CASE("determinism: the gigaboss of the campaign by their parts (17), their 
         const char* golden16;
         const char* golden17;
         const char* golden18;  // 2.90: the guard after a dash (the rules of 18 to 21)
-        const char* golden22;  // 2.111: its own stream (simulation 22)
+        const char* golden22;  // 2.112: its own stream (simulation 22)
     };
     const Fight fights[] = {
         {"confins_02", "monolithe", 4, 48.0f, 4.0f, "3f7efa1e0052ed3f", "3f7efa1e0052ed3f", "46022345e3c6642e", "46022345e3c6642e", "32d1bae9c1959ddc"},
@@ -416,7 +416,7 @@ TEST_CASE("determinism: Pyrrhax's fight by parts has its golden digest, and its 
     const char* golden16 = "c410f3197ff713d1";  // 2.76.0: by its parts
     // 2.76.2 (17): its whole body hurts on contact, its red parts strike during their attacks, it dives wings folded.
     const char* golden17 = "a014cba12fa14d2c";
-    const char* golden22 = "feb039de7820df4b";  // 2.111: its own stream (simulation 22)
+    const char* golden22 = "feb039de7820df4b";  // 2.112: its own stream (simulation 22)
     if (before != golden15) std::printf("  confins_01 (Pyrrhax, règles 15) : %s (attendu %s)\n", before.c_str(), golden15);
     if (now != golden16) std::printf("  confins_01 (Pyrrhax, règles 16) : %s (attendu %s)\n", now.c_str(), golden16);
     if (latest != golden17) std::printf("  confins_01 (Pyrrhax, règles 21) : %s (attendu %s)\n", latest.c_str(), golden17);
@@ -459,7 +459,7 @@ TEST_CASE("determinism: the classic bosses' fights by parts have their golden di
         const char* rules16;  // the 2.76.0 build (its box)
         const char* rules17;  // 2.76.2: by its parts
         const char* rules18;  // 2.90: the guard after a dash (the rules of 18 to 21)
-        const char* rules22;  // 2.111: its own stream, its zone (simulation 22)
+        const char* rules22;  // 2.112: its own stream, its zone (simulation 22)
     };
     const Golden golden[] = {
         {"pyralis_01", "magmaroth", "ea62c92bfe9cdf0e", "ea62c92bfe9cdf0e", "bf67add1641a1568", "151afdf259a71ac1", "63d85c76f456a213"},
@@ -492,7 +492,7 @@ TEST_CASE("determinism: the bosses of the shared levels (boss rush, Noyau) by th
         const char* rules16;  // the 2.76.1 build (63333d3), its box
         const char* rules17;  // 2.76.2: by its parts
         const char* rules18;  // 2.90: the guard after a dash (the rules of 18 to 21)
-        const char* rules22;  // 2.111: its own stream, its zone (simulation 22)
+        const char* rules22;  // 2.112: its own stream, its zone (simulation 22)
     };
     const Golden golden[] = {
         {"noyau_01", "echo_thornwarden", "8818b3de79f5a31f", "8818b3de79f5a31f", "2d7091e29e203815", "2d7091e29e203815", "b7306e0f6fef6cde"},

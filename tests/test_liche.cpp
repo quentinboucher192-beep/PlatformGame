@@ -634,7 +634,7 @@ TEST_CASE("liche: at the end of « Spectres » it hides its soul in its phylacte
 // ================================================================= the fight
 
 TEST_CASE("liche: right under it or beside it is no shelter, in every phase") {
-    // The player stands still for 20 s, the Liche right above her, then beside her. 2.111: its choices come from its
+    // The player stands still for 20 s, the Liche right above her, then beside her. 2.112: its choices come from its
     // own stream (simulation 22): 3 blows at least in each of the 16 trials, 4 a trial on average.
     int total = 0;
     for (int phase = 0; phase < 8; ++phase) {

@@ -250,7 +250,7 @@ TEST_CASE("2.75 raid lockstep: 2 and 8 seats, the same digest twice; reference d
         const char* digest;
     };
     // 2.78: the run's digest holds every zone's world, the zone of each seat and the zones' tables (deaths, revivals).
-    // titan 9: the Épaule's doors (its guard gates its ways on); 2.111 (simulation 22): each enemy's own stream, the zones
+    // titan 9: the Épaule's doors (its guard gates its ways on); 2.112 (simulation 22): each enemy's own stream, the zones
     // of each world waiting for its players.
     const Golden golden[] = {{2, "a22e60a353772221"}, {8, "245952f61bd95d1a"}};
     int mismatches = 0;

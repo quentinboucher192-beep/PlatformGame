@@ -39,7 +39,7 @@ int NewsCenter::knownGeneration() const {
 }
 
 namespace {
-/// 2.111: the news of new rules of the simulation (a new generation of the rankings): every record starts again.
+/// 2.112: the news of new rules of the simulation (a new generation of the rankings): every record starts again.
 const char* const kRulesTitle = "Nouvelles règles : tous les records repartent de zéro";
 const char* const kRulesText =
     "Chaque partie d'un niveau se joue désormais de la même façon quel que soit le moment où vous l'atteignez : "
@@ -207,7 +207,7 @@ void NewsCenter::add(Item it) {
 
 void NewsCenter::apply(const Snapshot& now, RecordsManager& records, const std::string& gameVersion, const Json& changelog) {
     bool first = known_.empty() || !known_.contains("levels");
-    // 2.111: new rules of the simulation since the last start (a new generation of the rankings): one news says
+    // 2.112: new rules of the simulation since the last start (a new generation of the rankings): one news says
     // why every level's fingerprint changed and every record stops counting (no news per level « modifié »).
     const bool newRules = !first && rulesChanged();
     if (newRules) rulesChangedNow_ = true;
@@ -270,12 +270,12 @@ void NewsCenter::apply(const Snapshot& now, RecordsManager& records, const std::
         if (!r || r->bestTime <= 0.0f || r->levelHash == hash) continue;
         const std::string before = previous.contains(id) && previous[id].is_string() ? previous[id].get<std::string>() : std::string();
         if (!r->levelHash.empty() && r->levelHash != before) continue;
-        // 2.50: an earlier version kept (no major change): the best time stays (never across new rules: 2.111).
+        // 2.50: an earlier version kept (no major change): the best time stays (never across new rules: 2.112).
         if (auto k = now.keptLevels.find(id); !newRules && k != now.keptLevels.end() && k->second.count(r->levelHash)) continue;
         auto old = records.invalidateBest(id);
         if (!old) continue;
         std::string name = now.levelNames.count(id) ? now.levelNames.at(id) : id;
-        // 2.111: new rules of the simulation, not a change of the level.
+        // 2.112: new rules of the simulation, not a change of the level.
         std::string text = newRules ? "Les nouvelles règles de la simulation rendent incomparable votre record de " + LevelTimer::format(old->bestTime)
                                     : "Le niveau a changé depuis votre record de " + LevelTimer::format(old->bestTime);
         if (old->bestMedal != Medal::None) text += std::string(" (médaille ") + medalLabel(old->bestMedal) + ")";
@@ -305,7 +305,7 @@ void NewsCenter::noteRevision(const std::string& levelId, const std::string& lev
     if (!old || old->bestTime <= 0.0f) return;
     std::string text;
     if (rulesChanged()) {
-        // 2.111: the record stops counting because the rules of the simulation changed (not the level).
+        // 2.112: the record stops counting because the rules of the simulation changed (not the level).
         text = "Les nouvelles règles de la simulation rendent incomparable votre record de " + LevelTimer::format(old->bestTime);
         if (old->bestMedal != Medal::None) text += std::string(" (médaille ") + medalLabel(old->bestMedal) + ")";
         text += " : il ne compte plus. À vous d'en établir un nouveau !";

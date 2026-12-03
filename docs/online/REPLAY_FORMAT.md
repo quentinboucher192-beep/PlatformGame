@@ -229,7 +229,7 @@ fantôme.
 * Pas fixe de 1/120 s ; tout ce qui modifie le gameplay se passe dans `fixedUpdate`. Les mises
   à jour à la fréquence de l'affichage (animations, particules, sons, HUD) ne touchent jamais
   la simulation (test : mêmes empreintes avec un affichage à 37, 60 ou 144 images/s).
-* Hasard du gameplay (simulation 22, jeu 2.111) : **chaque ennemi a son propre flux** (`Enemy::rng`,
+* Hasard du gameplay (simulation 22, jeu 2.112) : **chaque ennemi a son propre flux** (`Enemy::rng`,
   PCG32), tiré seulement au pas fixe, semé à sa naissance par la graine du niveau et son identité :
   l'identifiant de son objet dans le niveau et le numéro de sa naissance à cet endroit (une vague
   d'arène, une remise à zéro après une chute). Ce qu'un ennemi fait naître (invocation, double,

@@ -301,7 +301,7 @@ TEST_CASE("aimed slash: a new replay plays back exactly and says its simulation"
 
 TEST_CASE("aimed slash: a replay recorded before 2.71 still reproduces its run") {
     CHECK(kSimulationVersion >= 16 && kAimedSlashSimulation == 15);  // 2.76: 16, the bosses by parts and the bounded flight
-    CHECK(kRankingGeneration == 9);      // 2.111: a new generation (simulation 22), the rankings start again
+    CHECK(kRankingGeneration == 9);      // 2.112: a new generation (simulation 22), the rankings start again
     CHECK(kCoopSimulationVersion == 4);  // 2.75: players pass through each other; 2.77: souls on safe places, revivals held; 2.80: passages wait for the team (team rules only)
     // A run of 2.68 or before: the old rules, and no version in the file (simVersion 0).
     uint64_t finalHash = 0;

@@ -456,7 +456,7 @@ TEST_CASE("2.80 the same inputs give the same digests on two computers; rules 3 
     // The reference digests (noyau_01, its first arena: the first player in, the others walking in later).
     // 2.92 (simulation 19): the level waits for the clock at its start (the team's materialisation after the
     // skipped intro, GameWorld::startHeld): its own digests; with the rules of 18 (the replays of before)
-    // the digests of 2.80. 2.111 (simulation 22): each enemy's own stream, the zones waiting for the first
+    // the digests of 2.80. 2.112 (simulation 22): each enemy's own stream, the zones waiting for the first
     // player: their own digests; with the rules of 19 (to 21) those of 2.92 to 2.110.
     struct Golden {
         int players, rules;

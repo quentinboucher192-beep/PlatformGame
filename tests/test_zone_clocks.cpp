@@ -1,4 +1,4 @@
-// 2.111 (simulation 22, kZoneClockSimulation): a level plays the same however soon or late each of its parts is
+// 2.112 (simulation 22, kZoneClockSimulation): a level plays the same however soon or late each of its parts is
 // reached. Every enemy draws its choices from its own stream (seeded from the level's seed and its identity), and
 // each zone of the level (between two checkpoints along its route) waits, as the level placed it, until a player
 // comes near it, then runs on its own clock (docs/online/REPLAY_FORMAT.md, « Déterminisme »).
