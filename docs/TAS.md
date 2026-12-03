@@ -1555,6 +1555,41 @@ quand la simulation change (`kSimulationVersion`). Alors :
   ancienne version n'est qu'un **avertissement** qui liste les fichiers à recalculer (les niveaux
   sont régénérés souvent : la construction continue).
 
+### Simulation 22 (2.111) : chaque zone se joue à son heure
+
+**Le problème mesuré.** Jusqu'à la simulation 21, tout le niveau vivait dès le chargement et tous les
+ennemis tiraient leurs choix d'**un seul** générateur aléatoire, dans l'ordre des pas. La recherche a
+trouvé une course arrivée au CP5 de `sylvanox_01` 0,79 s avant le record, mais finie 4,4 s plus
+lentement : arrivée plus tôt, elle avait tiré un autre nombre de valeurs avant le boss, et le
+Gardien (Thornwarden) avait fait d'autres choix (17,5 s de combat au lieu de 12,8 s). Aller plus vite
+pouvait être puni par la chance.
+
+**Depuis la simulation 22** (`kZoneClockSimulation`, détails dans
+[Déterminisme](online/REPLAY_FORMAT.md#déterminisme)) :
+
+* chaque ennemi tire ses choix de **son propre flux**, semé par la graine du niveau et son identité
+  (l'objet du niveau, ou son parent et son rang pour ce qu'un ennemi fait naître) : un combat ne
+  dépend que de ce qui s'y passe, jamais de ce que les autres ennemis ont tiré avant ;
+* chaque **zone** (entre deux points de contrôle le long de la route) attend, telle que placée, qu'un
+  joueur passe à moins de 1 056 × 608 px de son point de contrôle ou d'un de ses éléments, puis vit
+  sur sa propre horloge. Les cycles d'une zone (plateformes, lasers, patrouilles) partent de son
+  réveil : une arrivée en avance **n'a plus à attendre un cycle commun au niveau** (le « CP3 fixé
+  vers 39,5 s » et la fin « quantifiée » par l'ascenseur o364, ci-dessus, venaient de là). Le
+  réalignement de phase ne sert plus qu'aux cycles d'une même zone, entre son réveil et le passage.
+
+**Ce qui compte encore** à l'entrée d'une zone : l'état de Nova (vitesse, vie, énergie, pouvoirs) ;
+et, dans la zone, le moment de chaque action : c'est l'habileté (celle de la machine aussi), plus
+jamais la chance. Le test `tests/test_zone_clocks.cpp` le vérifie : le combat du Gardien après un
+détour de 29 s (20 s au départ, 6 s sous le feu de la première fleur à spores) est, au bit près, celui
+d'une arrivée directe ; avec les règles de 21, le même détour change la zone et le combat.
+
+**Les courses d'avant.** La course livrée de la simulation 21 (`sylvanox_01` ANY%, révision 26,
+71 258 ms) n'est plus montrée ni livrée (« Quand un niveau change », ci-dessus) : aucune course de la
+machine n'existe pour la simulation 22 tant qu'une nouvelle n'est pas calculée et publiée. Pour en
+repartir : `--seed-replay data/tas/sylvanox_01/ANY_PERCENT.cprz` (ses entrées sont lues sans contrôle
+de version ; elles ne se rejouent plus jusqu'au bout, mais chaque section offre ses images à la
+recherche, qui continue avec elles là où la course diverge), ou `--guide` (son tracé seulement).
+
 ## États sauvegardés
 
 `game/tas/ArenaWorld.h`, `engine/core/ArenaHeap.h`. Une course solo (son `GameWorld` et tout ce

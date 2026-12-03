@@ -14201,6 +14201,13 @@
    ]
   },
   {
+   "fr": "chance",
+   "where": [
+    "game/enemies/EnemyDefinition.cpp",
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "change d'étage avant la lame",
    "where": [
     "game/raid/RaidBots.cpp"
@@ -14470,6 +14477,12 @@
    "fr": "Chaque partie",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "Chaque partie d'un niveau se joue désormais de la même façon quel que soit le moment où vous l'atteignez : chaque ennemi tire ses propres choix et chaque zone entre deux points de contrôle attend votre arrivée. Aller plus vite n'est plus jamais puni par la chance. Les records, classements et replays d'avant ne sont plus comparables : à vous d'en établir de nouveaux !",
+   "where": [
+    "game/progression/NewsCenter.cpp"
    ]
   },
   {
@@ -47155,6 +47168,12 @@
    ]
   },
   {
+   "fr": "Les nouvelles règles de la simulation rendent incomparable votre record de {0}",
+   "where": [
+    "game/progression/NewsCenter.cpp"
+   ]
+  },
+  {
    "fr": "Les onglets d'une même barre et les boutons de la fiche d'un niveau EN LIGNE ont une seule taille de texte, sans texte coupé.",
    "where": [
     "data/news/changelog.json"
@@ -54838,6 +54857,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Nouvelles règles : tous les records repartent de zéro",
+   "where": [
+    "game/progression/NewsCenter.cpp"
    ]
   },
   {
@@ -70344,7 +70369,8 @@
   {
    "fr": "Règles",
    "where": [
-    "ui/screens/AdminCalendar.cpp"
+    "ui/screens/AdminCalendar.cpp",
+    "ui/screens/NotificationsScene.cpp"
    ]
   },
   {
