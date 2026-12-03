@@ -197,6 +197,29 @@ bool showTip(UIContext& ui, Tip& tip, Vec2 anchor, const Rect& item) {
     return true;
 }
 
+void tipParagraph(UIContext& ui, Tip& tip, const std::string& french) {
+    // The rows' font and the box's widest (tipMetrics), a little slack for the rounding of the measures.
+    const float rf = fz(ui, 13), maxW = ui.screenW() * 0.45f - ui.s(6);
+    const std::string shown = i18n::tr(french);
+    std::string line;
+    size_t i = 0;
+    while (i < shown.size()) {
+        size_t j = shown.find(' ', i);
+        if (j == std::string::npos) j = shown.size();
+        const std::string word = shown.substr(i, j - i);
+        i = j + 1;
+        if (word.empty()) continue;
+        const std::string longer = line.empty() ? word : line + " " + word;
+        if (!line.empty() && textW(ui, i18n::keep(longer), FontFace::Body, rf) > maxW) {
+            tip.rows.push_back({kNoSwatch, i18n::keep(line), ""});
+            line = word;
+        } else {
+            line = longer;
+        }
+    }
+    if (!line.empty()) tip.rows.push_back({kNoSwatch, i18n::keep(line), ""});
+}
+
 Rect tipBox(UIContext& ui, const Tip& t) {
     if (!t.show) return {};
     const TipMetrics k = tipMetrics(ui, t);

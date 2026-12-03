@@ -1772,14 +1772,15 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
     // Branch-and-bound (tools/tas/Bound.h): with a portfolio and a best run, the beam drops the
     // states that cannot reach their section's end before the best run's split (the best run the
     // round builds on: after the splice, when it made a faster one).
-    // 2.111 (docs/TAS.md « Le temps théorique »): the bound to the FINISH (Bound.h FinishBound) — the time
-    // bound to the section's end, the theoretical time of each section after it — and the rule: the finish,
+    // 2.111 (docs/TAS.md « Le plancher »): the bound to the FINISH (Bound.h FinishBound) — the time
+    // bound to the section's end, the floor of each section after it — and the rule: the finish,
     // the split only where it stays safe (Pruner::Rule; the portfolio's boundRule, --split-bound: before).
     std::unique_ptr<FinishBound> finishBound;
     const int boundRule = opt.boundRule >= 0 ? std::clamp(opt.boundRule, 0, 2) : opt.portfolio ? std::clamp(opt.portfolio->boundRule, 0, 2) : -1;
     if (guide.finishes() && ((opt.portfolio && opt.portfolio->branchAndBound) || opt.boundRule >= 0)) {
         workers[0]->world().restore(workers[0]->origin());
         finishBound = std::make_unique<FinishBound>(course, workers[0]->world().world(), &content);
+        if (opt.floor2111) finishBound->useLoose();
         float vx = 0.0f, v = 0.0f;
         for (const Vec2& u : guide.vel) vx = std::max(vx, std::abs(u.x)), v = std::max(v, u.length());
         finishBound->observe(vx, v);
@@ -1796,7 +1797,7 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
         }
         for (size_t s = 0; s < finishBound->sections(); ++s) out.theoretical.push_back(finishBound->section(s));
         char line[240];
-        std::snprintf(line, sizeof line, "Borne de la fin : temps théorique %.3f s (la meilleure course %.3f s), règle %s", static_cast<double>(finishBound->total()),
+        std::snprintf(line, sizeof line, "Borne de la fin : plancher %.3f s (la meilleure course %.3f s), règle %s", static_cast<double>(finishBound->total()),
                       static_cast<double>(guide.clock), sh.pruner.rule == Pruner::Rule::Split ? "point de passage" : sh.pruner.rule == Pruner::Rule::Finish ? "fin" : "fin et point de passage");
         log(line);
     }

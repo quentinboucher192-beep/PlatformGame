@@ -192,13 +192,13 @@ void AdminTas::drawDetail(const Row& row, const Rect& area) {
                 }
         std::vector<std::pair<std::string, Color>> parts;
         if (bestMs > 0) parts.push_back({formatRunTime(bestMs), Color{255, 207, 90, 255}});
-        // 2.111 (docs/TAS.md « Le temps théorique »): on « Carte » and « IA », the theoretical time (the sum of the
-        // sections' lower bounds) and the search's efficiency (attempts per second, those the bound and the
+        // 2.111 (docs/TAS.md « Le plancher »): on « Carte » and « IA », the floor (2.111.1: « Plancher », « Théorique »
+        // before: the sum of the sections' lower bounds) and the search's efficiency (attempts per second, those the bound and the
         // transposition table dropped), first after the best time (as many parts as fit, from the right).
         if (lp && (kind == TabKind::Map || kind == TabKind::Mind)) {
             if (lp->theoreticalTotalMs > 0) {
                 char b[96];
-                std::snprintf(b, sizeof b, "Théorique %s", formatRunTime(lp->theoreticalTotalMs).c_str());
+                std::snprintf(b, sizeof b, "Plancher %s", formatRunTime(lp->theoreticalTotalMs).c_str());
                 parts.push_back({b, Color{180, 140, 255, 255}});
             }
             if (lp->search.triesPerSec > 0.0 || lp->search.prunedByBound > 0 || lp->search.duplicates > 0) {

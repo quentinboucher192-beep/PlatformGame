@@ -530,11 +530,12 @@ float AdminTas::drawAboutTopic(int topic, const Rect& r, float fs, bool draw) {
             const struct {
                 const char* term;
                 const char* def;
-            } words[9] = {{"Essayeur", "Un cœur du processeur qui essaie des suites de touches. Tu choisis leur nombre (« Essayeurs − / + »), même pendant un entraînement."},
+            } words[10] = {{"Essayeur", "Un cœur du processeur qui essaie des suites de touches. Tu choisis leur nombre (« Essayeurs − / + »), même pendant un entraînement."},
                           {"Front", "La section où travaillent les essayeurs en ce moment : la première qui peut encore gagner du temps."},
                           {"Passe", "Un parcours du front, de la première section à la dernière ; la suivante cherche plus profond."},
                           {"Candidate", "La course en tête que calculent les essayeurs, même partielle : pas encore vérifiée jusqu'à l'arrivée."},
-                          {"Potentiel", "La somme des meilleurs temps de chaque section : un plancher visé, pas une course réelle."},
+                          {"Potentiel", "La somme des meilleurs temps de chaque section : un objectif, pas une course réelle."},
+                          {"Plancher", "Le plus court possible pour une section avec les pouvoirs déjà obtenus, l'énergie et les recharges ; ignore les ennemis et les plateformes à attendre."},
                           {"Avance absorbée", "Du temps gagné puis perdu à attendre plus loin : une plateforme, un cycle."},
                           {"Branche", "Une avance qui ne tient pas jusqu'au bout : l'IA la porte, section après section, jusqu'à l'arrivée."},
                           {"Configuration", "Une manœuvre mémorisée avec la situation où elle marche, réutilisable dans tous les niveaux."},
@@ -542,7 +543,7 @@ float AdminTas::drawAboutTopic(int topic, const Rect& r, float fs, bool draw) {
             float termW = 0.0f;
             for (const auto& w : words) termW = std::max(termW, ui.text().measure(w.term, FontFace::Bold, ui.s(fs)).x);
             termW = std::min(termW + ui.s(18), r.w * 0.28f);
-            for (int i = 0; i < 9; ++i) {
+            for (int i = 0; i < 10; ++i) {
                 const float hd = H(words[i].def, r.w - termW, fs), rh = std::max(hd, lineH(fs));
                 if (i > 0) line({r.x, y - ui.s(4)}, {r.right(), y - ui.s(4)}, kLine, 1.0f);
                 T(words[i].term, {r.x, y, termW - ui.s(10), lineH(fs)}, fs, kCyan, FontFace::Bold, Align::Left);

@@ -899,7 +899,7 @@ std::string tasSectionDiagText(const TasSectionDiag& d) {
         }
         return "La sortie diffère de la meilleure course : pas encore de rendez-vous.";
     }
-    if (d.kind == kTasDiagOptimal) return "Proche de son temps théorique.";
+    if (d.kind == kTasDiagOptimal) return "Proche de son plancher.";
     if (d.kind == kTasDiagExploring) return "En cours d'exploration.";
     if (d.kind == kTasDiagUntried) return "Pas encore essayée.";
     return {};

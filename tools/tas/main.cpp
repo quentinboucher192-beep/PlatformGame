@@ -409,6 +409,7 @@ int main(int argc, char** argv) {
     opt.planner = !flag("--no-planner");
     opt.phaseLeads = !flag("--no-phase-leads");
     opt.transpositions = !flag("--no-tt");  // 2.111: the transposition table (Transposition.h)
+    opt.floor2111 = flag("--floor-2111");   // 2.111.1: the floors of 2.111 (the A/B of « Le plancher »)
     const uint64_t baseSeed = static_cast<uint64_t>(std::strtoull(value("--seed", "1").c_str(), nullptr, 10));
     opt.seed = baseSeed;
     opt.log = [&](const std::string& s) { say(s); };
@@ -1919,7 +1920,7 @@ int main(int argc, char** argv) {
     int64_t roundFrom = 0;  // the best time when the round started (the branch's in its rounds)
     bool lastBranch = false;
     int64_t lastSideGain = 0;  // 2.111: what the section sharing the last round gained (ms)
-    // 2.111 (docs/TAS.md « Le temps théorique », « Le rendez-vous », « Le partage des essayeurs »,
+    // 2.111 (docs/TAS.md « Le plancher », « Le rendez-vous », « Le partage des essayeurs »,
     // « Pourquoi une section est bloquée »): each section's theoretical time, what the rounds did there,
     // the essayeurs shared out among the sections, the early arrivals steered back onto the best run.
     const size_t nSections = tas::Course(*level, content, category).sectionEnds().size();
@@ -2013,7 +2014,7 @@ int main(int argc, char** argv) {
         tas::Sim& sim = *rzSimsFor(1).front();
         const tas::RunStudy g = sim.study(b);
         if (!g.finishes()) return;
-        std::vector<float> t = tas::theoreticalTimes(sim, g, &content);
+        std::vector<float> t = tas::theoreticalTimes(sim, g, &content, opt.floor2111);
         const std::vector<int64_t> secs = bestSections();
         std::vector<double> gaps;
         for (size_t k = 0; k < t.size(); ++k) gaps.push_back(k < secs.size() && secs[k] > 0 ? std::max(0.0, secs[k] / 1000.0 - t[k]) : 0.0);

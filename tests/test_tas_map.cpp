@@ -631,7 +631,7 @@ TEST_CASE("tas map: ADMINISTRATION > TAS, the map and the sections fit at 1280 x
                         std::printf("  [%s %.0f carte] ancres %d, bords %d, mémoire %d, conseils %d\n", where, size.x, L.anchorsDrawn, L.sectionBorders, L.memoryDrawn, L.adviceDrawn);
                 } else {
                     CHECK(L.statCards == 4 && L.detail.containsRect(L.sectionCards) && L.detail.containsRect(L.timeline) && L.timeline.y >= L.map.bottom());
-                    // 2.111: « théorique · meilleur · actuel », its bar and its diagnostic, between the cards and the map.
+                    // 2.111: « plancher · meilleur · actuel », its bar and its diagnostic, between the cards and the map.
                     CHECK(!L.sectionTheory.empty() && L.detail.containsRect(L.sectionTheory) && L.sectionTheory.y >= L.sectionCards.bottom() &&
                           L.sectionTheory.bottom() <= L.map.y);
                     CHECK(L.timelineBars > 0 && L.layerToggles == 4);
@@ -1124,6 +1124,33 @@ TEST_CASE("tas about: the « À propos » window of IA explains the AI in seven 
             page.closeAbout();
             frame(false);
             CHECK(!page.aboutOpen() && page.lastLayout().about.empty() && !page.capturesKeys());
+        }
+    r.app.setWindowSize(1280, 720);
+    i18n::setLanguage(Language::French);
+}
+
+// 2.111.1 (docs/TAS.md « Le plancher »): what a section's floor counts and ignores, under the pointer, in lines cut
+// between words that each fit the tooltip's widest (never shortened), in French and in English.
+TEST_CASE("tas floor: its explanation in lines that fit the tooltip, never shortened, in French and in English") {
+    MapRig r;
+    GameServices& g = *r.g;
+    const std::string text = "Le plus court possible avec les pouvoirs déjà obtenus, l'énergie et les recharges ; ignore les ennemis et les plateformes à attendre.";
+    for (Vec2 size : {Vec2{1280, 720}, Vec2{1920, 1080}})
+        for (Language lang : {Language::French, Language::English}) {
+            r.app.setWindowSize(static_cast<int>(size.x), static_cast<int>(size.y));
+            r.app.renderer().refreshOutputSize();
+            i18n::setLanguage(lang);
+            UIContext& ui = g.ui;
+            charts::Tip tip;
+            charts::tipParagraph(ui, tip, text);
+            CHECK(!tip.rows.empty() && tip.rows.size() <= 4);
+            std::string joined;
+            for (const auto& row : tip.rows) {
+                CHECK(ui.text().measure(row.label, FontFace::Body, ui.s(charts::fz(ui, 13))).x <= ui.screenW() * 0.45f - ui.s(6) + 0.5f);
+                joined += (joined.empty() ? "" : " ") + row.label;
+            }
+            CHECK(joined == i18n::tr(text));  // (every word, in order: nothing cut off)
+            if (lang == Language::English) CHECK(joined.find("shortest") != std::string::npos);
         }
     r.app.setWindowSize(1280, 720);
     i18n::setLanguage(Language::French);

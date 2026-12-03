@@ -255,7 +255,7 @@ struct AdminTasLayout {
     int mapTab = -1, firstSectionTab = -1, sectionTabs = 0;
     bool fullPage = false, levelDrawn = false;
     Rect map, overview, side, popover, sectionCards, timeline;
-    Rect sectionTheory;  // 2.111: a section's « théorique · meilleur · actuel » strip (empty: none)
+    Rect sectionTheory;  // 2.111: a section's « plancher · meilleur · actuel » strip (empty: none)
     Rect assemblyBand;   // 2.113: a section's line of the assembly (empty: none), its parts drawn
     int assemblyParts = 0;
     int anchorsDrawn = 0, spotsDrawn = 0, livePaths = 0, adviceDrawn = 0, adviceChips = 0, layerToggles = 0, statCards = 0, bestTries = 0;

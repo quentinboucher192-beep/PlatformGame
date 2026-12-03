@@ -364,7 +364,7 @@ struct TasValue {
 };
 
 // ------------------------------------------------------------------------------------------------
-// 2.111 (docs/TAS.md « Le temps théorique », « Pourquoi une section est bloquée »): the theoretical time
+// 2.111 (docs/TAS.md « Le plancher », « Pourquoi une section est bloquée »): the floor (« temps théorique » before 2.111.1)
 // of each section and the diagnostic of why it is stuck, the search's efficiency, how the essayeurs
 // are shared out among the sections. Optional in the file (absent before 2.111: nothing shown).
 
