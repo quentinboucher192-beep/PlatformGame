@@ -347,7 +347,9 @@ void GameScene::startChallenge() {
         });
         ghostRun_.setTrailLook([this](const GhostMeta& m) { return m.mine() ? g_.cosmeticLook("trail") : g_.cosmetics.lookOr("trail", m.trail); });
         ghostRun_.begin(opt_.ghosts, level_, g_.content, ghostHash_, g_.settings.ghosts, false);
-        ghostRun_.setVisible(true);
+        // 2.112: « Afficher les fantômes » (saved) decides, ghosts chosen or not (they used to show anyway).
+        ghostRun_.setVisible(g_.settings.ghosts.enabled);
+        if (!g_.settings.ghosts.enabled) ghostsHiddenHint_ = true;
     }
 }
 
@@ -515,7 +517,11 @@ void GameScene::startGhosts() {
         ghostRun_.setPersonal(std::move(golds), pb->meta.splits, static_cast<float>(pb->meta.timeMs) / 1000.0f);
     }
     ghostRun_.setSumOfBest(sobAtStart_);
-    ghostRun_.setVisible(gs.enabled || opt_.ghostsChosen);
+    // 2.112: the saved choice « Afficher les fantômes » decides in every mode. The ghosts chosen before the start
+    // (the ghosts' screen, a training's « Fantôme », an enchaînement) used to show whatever it said: unticked in the
+    // pause, they were back at the next attempt. Hidden, the run says so once it is in play (G to show them).
+    ghostRun_.setVisible(gs.enabled);
+    if (!gs.enabled) ghostsHiddenHint_ = true;
 }
 
 bool GameScene::addRunCounters(AchievementStats& a, bool completed, int64_t& uses) const {
@@ -733,6 +739,13 @@ void GameScene::drawPreroll() {
     const float p = preroll_ ? preroll_->progress() : 1.0f;
     if (p > 0.0f) ui.r().fillRoundedRect({bar.x, bar.y, std::max(bar.h, bar.w * p), bar.h}, bar.h * 0.5f, th.accent);
     Glyphs::drawHint(ui, Action::MenuBack, "Retour", {x, y + ui.s(48)}, ui.s(28));
+}
+
+void GameScene::setGhostsVisible(bool on) {
+    ghostRun_.setVisible(on);
+    if (g_.settings.ghosts.enabled == on) return;
+    g_.settings.ghosts.enabled = on;
+    g_.saveSettings();
 }
 
 void GameScene::restartFrom(int startPosId) {
@@ -1553,8 +1566,13 @@ void GameScene::update(float dt) {
         ghostRun_.update(*world_, dt);
         // Quick toggle (G / left stick click): display only, never part of the run.
         if (in.menuPressed(Action::GhostToggle)) {
-            ghostRun_.setVisible(!ghostRun_.visible());
+            // 2.112: kept (the setting « Afficher les fantômes »): the next attempt, the next run, as left here.
+            setGhostsVisible(!ghostRun_.visible());
             world_->hint(ghostRun_.visible() ? "Fantômes affichés" : "Fantômes masqués", 1.4f);
+        }
+        if (ghostsHiddenHint_ && world_->state() == WorldState::Playing) {
+            ghostsHiddenHint_ = false;
+            if (!ghostRun_.visible()) world_->hint(Glyphs::keyAndButton(in, Action::GhostToggle) + " : afficher les fantômes (masqués)", 2.5f);
         }
     }
     // A power tablet with every slot taken: ask which power to keep (live play only).

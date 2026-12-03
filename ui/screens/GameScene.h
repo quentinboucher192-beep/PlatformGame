@@ -124,7 +124,9 @@ public:
     // Ghost Racing (pause menu → Fantômes).
     bool hasGhosts() const { return ghostRun_.active(); }
     bool ghostsVisible() const { return ghostRun_.visible(); }
-    void setGhostsVisible(bool on) { ghostRun_.setVisible(on); }
+    /// 2.112: shown or hidden, and kept (the setting « Afficher les fantômes », saved): the next attempt and the
+    /// next runs start that way, in every mode that shows ghosts.
+    void setGhostsVisible(bool on);
     void applyGhostSettings();
     GameWorld* world() override { return world_.get(); }
     /// 2.51: the achievements' counters with what this run has added so far, as leaving it now
@@ -218,6 +220,7 @@ private:
     void startGhosts();
     void saveGhosts(const RunResult& r);
     GhostRun ghostRun_;
+    bool ghostsHiddenHint_ = false;  // 2.112: ghosts hidden by the setting: said once the run is in play
     // Collection (2.19, display only): the equipped suit, trail and victory effect, and the
     // creatures met during this run (the gallery).
     void applyCosmetics();
