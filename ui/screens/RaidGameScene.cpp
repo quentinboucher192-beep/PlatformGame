@@ -1348,6 +1348,16 @@ public:
                 g_.ui.popId();
             }
         }
+        // 2.112, a capture (--raid-test … --pause): the pause opened as Échap would, once the test has played that long.
+        if (testSetup_.pauseAfter > 0.0f && !capturePaused_ && !paused_ && !ended_ && run_ && raidSeconds() >= testSetup_.pauseAfter) {
+            capturePaused_ = true;
+            paused_ = true;
+            g_.ui.pushId("raidgame");
+            g_.ui.pushId("pause");
+            pauseMenu_.open(g_.ui, g_.ui.time());
+            g_.ui.popId();
+            g_.ui.popId();
+        }
         // 2.72: the large map (display only: the group, and this player, keep playing).
         if (!ended_ && !paused_ && simPanel_ < 0 && !guestsOpen() && !waitingRelay && !chat_.open && g_.app.input().menuPressed(Action::RaidMap)) {
             bigMap_ = !bigMap_;
@@ -4522,6 +4532,7 @@ public:
     bool rejoining_ = false;     // 2.74: the catch-up of a reconnection (its text)
     FreshKeys simKeys_;     // titan 13: the test's panel's keys: held ones wait for their release
     PauseMenu pauseMenu_;  // 2.112: the redesigned pause (its own keys: titan 13)
+    bool capturePaused_ = false;  // 2.112, captures: the pause opened once (RaidTestSetup::pauseAfter)
     bool test_ = false;         // 2.68: an administrator's test (solo, local, never reported)
     RaidTestSetup testSetup_;
     // 2.80 (docs/RAIDS.md « Tester avec des joueurs invités »): the test relayed to invited players (raid::stepRelayed).

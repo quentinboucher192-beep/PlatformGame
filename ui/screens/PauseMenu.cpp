@@ -246,7 +246,7 @@ void PauseMenu::navigate(const Spec& spec) {
             if (keys_.fresh(in, Action::MenuRight)) arrowFor_ = cur->id;
         } else if (mapTab_) {
             // the map pans (below)
-        } else if (cur->action && right) {
+        } else if (cur->action && right && !tabChanged_) {  // (a tab just changed: its rows are not known yet)
             for (const Stop& s : lastStops_)
                 if (!s.action) {
                     ui.setFocus(s.id);

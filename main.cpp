@@ -3,7 +3,7 @@
 // Command line (all optional):
 //   --level <id>            start directly in a level
 //   --spawn <x>,<y>         with --level: start at this position (pixels), skipping the intro
-//   --pause                 with --level: open the pause menu once playing (screenshots)
+//   --pause                 with --level (or --raid-test, 2.112): open the pause menu once playing (screenshots)
 //   --boss-attack <id>      with --level: the active boss uses this attack whenever it can (screenshots)
 //   --editor [<id>]         start in the level editor (--editor-help: with its help open)
 //   --tutorial              start the tutorial of the first launch at once (--tutorial-welcome: its welcome)
@@ -930,6 +930,8 @@ int main(int argc, char** argv) {
         t.invincible = f.size() <= 4 || f[4] != "0";
         t.capture = true;
         t.openContrib = has("--raid-contrib");  // 2.78: the contributions table at the first zone finished
+        // 2.112: the pause opened once the test has played a little (--pause) or that long (--pause-after <s>).
+        if (has("--pause") || has("--pause-after")) t.pauseAfter = std::max(0.5f, static_cast<float>(std::atof(value("--pause-after").c_str())));
         t.scripts = captureScripts(8);
         t.spawns = captureSpawns();
         app.pushScene(makeMainMenu(game));
