@@ -2857,9 +2857,25 @@ int main(int argc, char** argv) {
         // in another state: the earliest such arrival is carried to the finish by a branch (the director commits one to
         // it at the next round, as to a lead of the trajectories), its sections after searched from it.
         if (!waitRoundKey.empty() && !training.stop.load() && opt.onLead) {
-            const tas::SearchOutcome::EarlyArrival* top = nullptr;
+            // (the largest lead whose way never goes through a solid: a branch keeps its prefix as it is, so every run of a
+            // branch on a prefix that does is refused — measured on seed 104 of the A/B: the prefix in a solid at 29.358 s, its
+            // branch's six runs from 1:22.967 refused)
+            std::vector<const tas::SearchOutcome::EarlyArrival*> order;
             for (const auto& e : found.early)
-                if (static_cast<int>(e.sections) == focusFirst && e.lead >= kBranchLead && (!top || e.lead > top->lead)) top = &e;
+                if (static_cast<int>(e.sections) == focusFirst && e.lead >= kBranchLead) order.push_back(&e);
+            std::stable_sort(order.begin(), order.end(), [](const auto* a, const auto* b) { return a->lead > b->lead; });
+            const tas::SearchOutcome::EarlyArrival* top = nullptr;
+            for (const auto* e : order) {
+                if (const float at = rzSimsFor(1).front()->clipAt(e->run); at >= 0.0f) {
+                    char line[200];
+                    std::snprintf(line, sizeof line, "Attente : l'arrivée %.3f s plus tôt passe à travers un solide à %.3f s : pas de branche sur elle",
+                                  static_cast<double>(e->lead), static_cast<double>(at));
+                    say(line);
+                    continue;
+                }
+                top = e;
+                break;
+            }
             // (its section solved sooner: the wait is not searched again; carried by a branch unless the round gained half
             // as much already)
             if (top) waitRounds[waitRoundKey] = kWaitRounds;

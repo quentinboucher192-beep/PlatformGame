@@ -2155,7 +2155,7 @@ autre chemin** à travers les plateformes, depuis la porte ouverte plus tôt —
    les candidats proposés au faisceau comme les images de la meilleure course — joués, leurs états gardés à chaque
    génération, le faisceau partant d'eux ; leurs raccords rejoignent aussi le lot de l'assemblage ;
 4. à la fin de ce tour, l'assemblage **cherche depuis les avances** (la recherche de 2.115, même éteinte ailleurs) ; et la
-   plus grande arrivée en avance à la fin de la section (une demi-seconde au moins) qui n'a rien donné est **gardée par
+   plus grande arrivée en avance à la fin de la section (une demi-seconde au moins, jamais à travers un mur) qui n'a rien donné est **gardée par
    une branche** (le directeur l'engage au tour suivant, comme une avance des trajectoires) : les sections d'après
    cherchées depuis elle. L'attente n'est plus cherchée ; sinon, elle l'est au plus deux tours dans un entraînement ;
 5. le front reprend où il était.
@@ -2191,25 +2191,33 @@ A sans les attentes (`--no-waits`), B avec.
 | 101 | 1:25.483 | **1:22.358** | non / non | 1 256 642 / 1 152 503 | 13,6 min (1:22.400, la branche) |
 | 102 | 1:25.517 | **1:21.308** | non / **oui** | 1 326 021 / 1 327 950 | 13,5 min (1:21.333, la branche) |
 | 103 | **1:24.817** | 1:25.533 | non / non | 1 441 690 / 1 128 982 | 13,5 min (1:22.192, la branche), **refusée** : Nova passe à travers un solide à 81,1 s |
-[ROW104]
+| 104 | 1:25.517 | **1:25.300** | non / non | 1 329 167 / 1 452 090 | aucune gardée : 1:23.817 (6,8 min) puis la branche (1:22.967 à 1:23.050), toutes **refusées** : à travers un solide à 34,283 s et 29,358 s |
 
 Ce qui se lit, sans l'arranger :
 
-* **Le tour sur l'attente trouve l'arrivée en avance à chaque graine** : la section 3 finie 6,4, 5,9 et 5,1 s plus tôt
-  que la meilleure course ; la suite de la meilleure course ne s'y raccorde jamais (autre énergie, autres horloges de
+* **Le tour sur l'attente trouve l'arrivée en avance à chaque graine** : la section 3 finie 6,4, 5,9, 5,1 et 6,3 s plus
+  tôt que la meilleure course ; la suite de la meilleure course ne s'y raccorde jamais (autre énergie, autres horloges de
   zones), la recherche depuis l'avance non plus en 30 s (le CP4 atteint avec 1,050 s de retard, 3,133 s d'avance, 0,425 s
-  de retard, sans course plus rapide) ; **la branche** la convertit en 13,5 min : 1:22.400, 1:21.333, 1:22.192.
-* **Sans les attentes**, aucune des trois courses finales ne tire l'onde plus tôt : la meilleure course attend toujours
-  devant o171 (5,1 s, 6,1 s, 5,9 s). Le front n'atteint pas la section 3 en 20 min ; A 103 gagne 0,75 s par une branche
-  de la section 1.
-* **Graine 103** : la branche de B a trouvé 1:22.192, 1:22.175 puis 1:22.167, toutes **refusées** par le contrôle « jamais
-  à travers un mur » (Nova dans un solide à 81,1 s) : rien d'écrit, B reste à 1:25.533. Le
-  contrôle a fait son travail ; le défaut de physique qu'il attrape reste à corriger dans le jeu.
+  de retard, 1,525 s d'avance, sans course plus rapide) ; **la branche** la convertit en 13,5 min : 1:22.400, 1:21.333,
+  1:22.192 (et 1:22.967 sur un chemin refusé).
+* **Sans les attentes**, aucune des quatre courses finales ne tire l'onde plus tôt : la meilleure course attend toujours
+  devant o171 (5,1 s, 6,1 s, 5,9 s, 6,0 s). Le front n'atteint pas la section 3 en 20 min ; A 103 gagne 0,75 s par une
+  branche de la section 1.
+* **Graines 103 et 104 : des courses plus rapides refusées.** La branche de B 103 a trouvé 1:22.192, 1:22.175 puis
+  1:22.167, refusées par le contrôle « jamais à travers un mur » (Nova dans un solide à 81,1 s) ; en 104, le tour sur
+  l'attente a trouvé 1:23.817 (dans un solide à 34,283 s), et son arrivée en avance passait elle-même dans un solide
+  (29,358 s) : les six courses de sa branche (1:22.967 à 1:23.050) refusées, un tour perdu. Rien n'est écrit, B reste à
+  1:25.533 et 1:25.300. Le contrôle a fait son travail ; le défaut de physique qu'il attrape, dans la section 3 (les bras
+  A en butent aussi : leurs branches refusées à 35,6, 35,75 et 36,3 s), reste à corriger dans le jeu. **Depuis cette
+  mesure** (non remesuré) : une arrivée en avance dont le chemin passe dans un solide n'est plus donnée à une branche (la
+  branche garde son début tel quel : toutes ses courses seraient refusées), la suivante l'est.
 * **Le coût** : un tour de 10 min sur la section de l'attente au lieu du front, puis un tour de branche ; l'étude d'une
-  meilleure course, 11 s (une fois par meilleure course). Les essais comptés de B : −8,3 %, +0,1 % et −21,7 %.
-* **Par défaut : allumé** (`--no-waits` l'éteint) : sur trois graines, la meilleure course de B est 3,1 s et 4,2 s plus
-  rapide deux fois, 0,7 s plus lente une fois (sa course de 1:22.192 refusée) ; une course sous 1:21.6 sur trois au lieu
-  d'aucune.
+  meilleure course, 11 s (une fois par meilleure course). Les essais comptés de B : −8,3 %, +0,1 %, −21,7 % et +9,2 %.
+* **Par défaut : allumé** (`--no-waits` l'éteint) : sur quatre graines, la meilleure course de B est plus rapide de
+  3,125 s, 4,209 s et 0,217 s, plus lente de 0,716 s une fois (sa course de 1:22.192 refusée) : −1,7 s en moyenne ; une
+  course sous 1:21.6 sur quatre (1:21.308) au lieu d'aucune. Le hasard reste grand (l'écart entre deux graines d'un même
+  bras va jusqu'à 4,2 s), mais il ne décide plus seul si l'onde est tirée tôt : avec les attentes, chaque graine l'a
+  trouvé au premier tour.
 
 **Un deuxième niveau : `pyralis_04` en partant de rien** (le récepteur o81 qu'allume un tir chargé, sa porte o80 fermée
 de nouveau 5,5 s après). Les deux bras ensemble (graine 201, sans course de départ) : la **première course entière à
