@@ -298,7 +298,9 @@ segment d'avant (`game/ghost/LaunchedStart.h`, `ui/screens/GameScene.cpp`).
    les pouvoirs du segment), dit à l'écran d'avant la course et en jeu (« Pas encore de meilleur temps
    sur A → B : départ arrêté à B »…) ; son premier segment ne compte pas non plus.
 6. **Recommencer** (R, Vue à la manette, et le nouvel essai automatique) refait le départ lancé : le
-   replay rejoué jusqu'à la seconde lancée, jamais le segment d'avant par le joueur.
+   replay rejoué jusqu'à la seconde lancée, jamais le segment d'avant par le joueur. Une startpos
+   active (posée par F5, choisie par F6 / F7 ou « Partir de SP n ») reste le départ de « Recommencer »,
+   comme avant ; Pause › Startpos et mesures › *Départ de l'entraînement* revient au départ lancé.
 7. **Startpos** (« Partir de SP n ») : inchangé.
 
 Pouvoirs : au départ lancé, ceux de cette course (l'écran d'avant la course le dit et n'en propose
