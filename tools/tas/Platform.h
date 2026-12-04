@@ -13,9 +13,16 @@
 // * clockJoins: at each checkpoint, an earlier run's arrival followed by a later run's rest (the raccord of the
 //   assembly): whether it finishes sooner, and when not, what differs — Nova's state, the zones' clocks — and whether
 //   a pause that puts the zone's cycles back in phase (modulo each element's period) makes it finish sooner.
-// * BoardingPlanner: from a state of the search near a zone's platforms, plans through them (the planner's light copy of
-//   Nova, the platforms where their zone's clock puts them, standing still allowed), played in the real world; the
-//   fastest offered to the beam as leads (source « platform »).
+// * BoardingPlanner: from a state of the search near a zone's platforms — the beam's best one standing on the ground, not
+//   one already over the gap — plans through them (the planner's light copy of Nova, the copy focused on the platforms
+//   where their zone's clock puts them; once as the planner of the search plans, once with bodies standing still kept in
+//   its beam: waiting for a platform), played in the real world, offered to the beam as leads (source « platform »); and in
+//   a training, from the best run's state before a passage where it loses time (main.cpp, planPlatforms).
+//
+// Measured first (docs/TAS.md): the time lost at the platforms is lost mostly by the search itself, when an improvement
+// before them changes their phase (2.118's candidates of the wait: 7 s fallen and climbing back in section 3 of
+// sylvanox_01), far more than in the best runs (1 to 2 s); a pause that puts a raccord's zone back in phase (modulo each
+// cycle's period) saved 1 raccord of 30.
 //
 // Deterministic, generic (nothing here knows a level). Tool code only: nothing of the simulation changes.
 
