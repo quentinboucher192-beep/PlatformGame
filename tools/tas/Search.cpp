@@ -320,7 +320,6 @@ public:
     PlanStats planStats() const { return planner_ ? planner_->stats : PlanStats{}; }
     /// 2.119: what its arena planner did.
     const ArenaStats& arenaStats() const { return arenaStats_; }
-    ArenaStats& arenaStatsMut() { return arenaStats_; }
     /// The level just loaded.
     const ArenaWorld::State& origin() const { return origin_; }
     const Progress& baseProgress() const { return baseProgress_; }

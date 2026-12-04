@@ -113,7 +113,7 @@ int usage() {
                  "Usage : cosmic_tas <niveau> <catégorie> [--budget minutes] [--seed-replay fichier] [--threads n] [--beam n] [--seed n] [--out dossier] [--no-planner]\n"
                  "        [--until-stopped] [--round minutes] [--progress fichier] [--stop-file fichier] [--stop-on-stdin] [--user-dir dossier] [--server url]\n"
                  "        [--advice fichier] [--no-assembly] [--research] [--no-research] [--mid-joins] [--assemble replay]... [--assembly-dump dossier]\n"
-                 "        [--no-waits] [--waits-report [--waits-out dossier]] [--no-arena] [--arena-report replay...]\n"
+                 "        [--no-waits] [--waits-report [--waits-out dossier]] [--no-arena] [--arena-report replay...] [--arena-search replay]\n"
                  "        [--guide replay.cprz [--guide-name joueur]]...\n"
                  "        [--phase] [--phase-source replay]... [--phase-budget minutes] [--realign replay [--realign-through n] [--realign-source replay]... [--realign-out fichier]]\n"
                  "        [--branch replay [--branch-through n] [--branch-out dossier] [--branch-share f]]\n"
@@ -435,8 +435,8 @@ int main(int argc, char** argv) {
     if (flag("--boss-hp")) tas::Course::bossByPhase = false;
     opt.chargeMoves = !flag("--no-charge-moves");  // 2.113: the moves that charge a power by holding its key (the A/B)
     // 2.119: the arena planner (Arena.h; the A/B: --no-arena), for every search of the process.
-    tas::SearchOptions::arenaPlansByDefault = (!flag("--no-arena") && !flag("--no-arena-plans")) || flag("--arena");
-    tas::SearchOptions::arenaMovesByDefault = (!flag("--no-arena") && !flag("--no-arena-moves")) || flag("--arena");
+    tas::SearchOptions::arenaPlansByDefault = !flag("--no-arena") && !flag("--no-arena-plans");
+    tas::SearchOptions::arenaMovesByDefault = !flag("--no-arena") && !flag("--no-arena-moves");
     opt.arenaPlans = tas::SearchOptions::arenaPlansByDefault.load();
     opt.arenaMoves = tas::SearchOptions::arenaMovesByDefault.load();
     opt.wholeRoundSections = flag("--whole-round-sections");  // 2.113: the first phase's sections may take the rest of the round (measured, off)
