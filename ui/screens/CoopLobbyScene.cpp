@@ -1433,13 +1433,7 @@ public:
         }
         for (size_t i = 0; i < nRooms; ++i) {
             const Json& v = invitations_[i];
-            coopui::RoomLine line;
-            line.host = jstr(v.value("host", Json::object()), "username", "Un ami");
-            line.title = jstr(v, "title");
-            line.titleTheirs = onlineId(jstr(v, "level"));  // a community level's title: its author's words
-            line.players = jget<int>(v, "players", 0);
-            line.maxPlayers = jget<int>(v, "max_players", 3);
-            line.started = jget<bool>(v, "started", false);
+            coopui::RoomLine line = coopui::invitationLine(v);
             line.enabled = !busy_;
             if (coopui::drawRoomLine(ui, "room" + std::to_string(i), {list.x, ry, list.w - ui.s(14), rowH}, line)) connectRoom(jstr(v, "room"), 255);
             ry += rowH + gap;
@@ -1463,23 +1457,9 @@ public:
         ui.pushId("public");
         for (size_t i = 0; i < publicRooms_.size(); ++i) {
             const Json& v = publicRooms_[i];
-            const Json lvl = v.value("level", Json::object());
-            coopui::RoomLine line;
-            line.host = jstr(v.value("host", Json::object()), "username", "Un joueur");
-            line.title = jstr(lvl, "title");
-            line.community = jstr(lvl, "source") == "community";
-            line.titleTheirs = line.community;
-            line.version = jget<int>(lvl, "version", 0);
-            line.extreme = jstr(v, "mode") == "extreme";
-            line.showMode = true;
-            line.players = jget<int>(v, "players", 0);
-            line.maxPlayers = jget<int>(v, "max_players", 3);
             // A room this game cannot play: another version of the rules, or of a campaign level.
-            const int rules = jget<int>(v, "rules", 0);
-            if (rules > 0 && rules != kCoopSimulationVersion) line.why = "autre version des règles : mettez le jeu à jour";
-            else if (!line.community && !jstr(lvl, "hash").empty() && levelHash(jstr(lvl, "id")) != jstr(lvl, "hash"))
-                line.why = "autre version du niveau : mettez le jeu à jour";
-            line.enabled = !busy_ && line.why.empty();
+            coopui::RoomLine line = coopui::publicRoomLine(v, kCoopSimulationVersion, [this](const std::string& id) { return levelHash(id); });
+            line.enabled = line.enabled && !busy_;
             if (coopui::drawRoomLine(ui, "pub" + std::to_string(i), {list.x, ry, list.w - ui.s(14), rowH}, line)) connectRoom(jstr(v, "room"), 255);
             ry += rowH + gap;
         }
@@ -1557,12 +1537,7 @@ public:
         const float cardsH = rowY - ui.s(12) - y;
         const float cw = (box.w - ui.s(24)) / 3.0f;
         // 2.121: the friends invited who are not in the room yet, one per free place (each can be cancelled there).
-        std::vector<std::string> waiting;
-        for (const std::string& id : roomInvited()) {
-            bool seated = false;
-            for (const auto& s : seats) seated = seated || jstr(s, "account") == id;
-            if (!seated) waiting.push_back(id);
-        }
+        const std::vector<std::string> waiting = coopui::waitingInvites(lobby);
         size_t nextWaiting = 0;
         for (int i = 0; i < 3; ++i) {
             const Json* seat = nullptr;

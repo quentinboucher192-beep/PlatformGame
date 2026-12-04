@@ -67,7 +67,7 @@ std::string roomDetail(const RoomLine& l) {
     auto add = [&d](const std::string& part) {
         if (!part.empty()) d += (d.empty() ? "" : " · ") + part;
     };
-    if (l.community) add("Communauté v" + std::to_string(l.version));
+    if (l.community) add(l.version > 0 ? "Communauté v" + std::to_string(l.version) : std::string("Communauté"));
     if (l.showMode) add(coopModeLabel(l.extreme));
     if (l.started) add("partie commencée : revenir");
     add(l.why);
@@ -124,6 +124,40 @@ bool drawRoomLine(UIContext& ui, const std::string& name, const Rect& row, const
         line(ui, detail, {L.detail.x, L.detail.center().y}, 15, L.detail.w, l.why.empty() ? kSoft : ui.theme().warm, FontFace::Body, false);
     }
     return clicked && l.enabled;
+}
+
+bool onlineId(const std::string& s) {
+    if (s.size() != 36) return false;
+    for (char c : s)
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || c == '-')) return false;
+    return true;
+}
+
+RoomLine invitationLine(const Json& v) {
+    RoomLine line;
+    line.host = jstr(v.value("host", Json::object()), "username");
+    line.title = jstr(v, "title");
+    line.community = onlineId(jstr(v, "level"));
+    line.titleTheirs = line.community;  // a community level's title: its author's words
+    line.players = jget<int>(v, "players", 0);
+    line.maxPlayers = jget<int>(v, "max_players", 3);
+    line.started = jget<bool>(v, "started", false);
+    return line;
+}
+
+std::vector<std::string> waitingInvites(const Json& lobby) {
+    std::vector<std::string> out;
+    if (!lobby.is_object()) return out;
+    const Json seats = lobby.value("seats", Json::array());
+    for (const auto& j : lobby.value("invited", Json::array())) {
+        if (!j.is_string() || !onlineId(j.get<std::string>())) continue;
+        const std::string id = j.get<std::string>();
+        bool seated = false;
+        if (seats.is_array())
+            for (const auto& s : seats) seated = seated || jstr(s, "account") == id;
+        if (!seated && std::find(out.begin(), out.end(), id) == out.end()) out.push_back(id);
+    }
+    return out;
 }
 
 // ------------------------------------------------------------------ an administrator's invitation to a test

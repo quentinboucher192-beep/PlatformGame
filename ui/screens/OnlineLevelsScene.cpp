@@ -20,6 +20,7 @@
 #include "ui/screens/CoopGameScene.h"
 #include "ui/screens/LevelPowerKeysScene.h"
 #include "ui/screens/MenuBackground.h"
+#include "ui/screens/CoopBoards.h"
 #include "ui/screens/Navigation.h"
 #include "ui/screens/OnlineNav.h"
 #include "ui/screens/ReplayDownloadUi.h"
@@ -270,16 +271,28 @@ private:
                 }
                 detail_ = r.data;
                 const Json& l = detail_.value("level", Json::object());
-                if (jget<bool>(l, "extreme", false)) loadCoopBoards(id, jget<int>(l, "version", 1));
+                loadCoopBoards(id, jget<int>(l, "version", 1), jget<bool>(l, "extreme", false));  // 2.121: every level
             }),
             false);
     }
 
-    /// 2.63.5: the Duo and Trio boards of an EXTRÊME level's current version (their best team).
-    void loadCoopBoards(const std::string& id, int version) {
+    /// The board of a size (Duo, Trio) of a level's version: 2.63.5, by progression (EXTRÊME); 2.121, by time (the others).
+    coopboard::Ref coopRef(const std::string& id, int version, bool extreme, int size) const {
+        coopboard::Ref ref;
+        ref.extreme = extreme;
+        ref.kind = "community";
+        ref.levelId = id;
+        ref.version = version;
+        ref.size = size;
+        return ref;
+    }
+
+    /// 2.63.5: the Duo and Trio boards of a level's current version (their best team). 2.121: every level.
+    void loadCoopBoards(const std::string& id, int version, bool extreme) {
         coopBoards_[0] = coopBoards_[1] = Json();
+        coopExtreme_ = extreme;
         for (int size = 2; size <= 3; ++size)
-            g_.online.get("/api/v1/coop/board?size=" + std::to_string(size) + "&kind=community&level_id=" + id + "&version=" + std::to_string(version),
+            g_.online.get(coopboard::query(coopRef(id, version, extreme, size)),
                           OnlineService::guard(life_, [this, id, size](const ApiResult& r) {
                               if (id != selected_) return;
                               coopBoards_[size - 2] = r.ok ? r.data : Json{{"error", r.message.empty() ? std::string("indisponible") : r.message}};
@@ -297,6 +310,8 @@ private:
         if (!ranking.is_array() || ranking.empty()) return t + " · aucune équipe classée";
         std::string names;
         for (const auto& p : ranking[0].value("players", Json::array())) names += (names.empty() ? "" : " + ") + jstr(p, "username");
+        // 2.121: a level that is not EXTRÊME is ranked by time.
+        if (!coopExtreme_) return t + " · " + names + " · " + formatRunTime(jget<int64_t>(ranking[0], "time_ms", 0));
         return t + " · " + names + " · " + decimal(jget<double>(ranking[0], "score", 0.0)) + " %";
     }
 
@@ -375,7 +390,7 @@ private:
                 if (coopAfterInstall_) {
                     // 2.63.5: « Jouer en coop »: the lobby, on this level (its published version only).
                     coopAfterInstall_ = false;
-                    if (verified && lvl->extreme && lvl->oneLife()) openCoop(installed);
+                    if (verified) openCoop(installed);  // 2.121: every level of the community, EXTRÊME or not
                     return;
                 }
                 if (ghostAfterInstall_) {
@@ -714,10 +729,8 @@ private:
         {
             std::vector<std::pair<std::string, float>> all = {{working_ ? "Téléchargement…" : playLabel, w}, {"Course contre un fantôme…", w},
                                                               {"Touches des pouvoirs…", w}, {favLabel, half}, {comLabel, half}};
-            if (extreme) {
-                all.push_back({"Jouer en coop…", half});
-                all.push_back({"Course à la vérification", half});
-            }
+            all.push_back({"Jouer en coop…", half});  // 2.121: every level
+            if (extreme) all.push_back({"Course à la vérification", half});
             for (const auto& [label, bw] : all) cardFont = std::min(cardFont, ui.fitFont(label, FontFace::Bold, 20.0f, bw - ui.s(24), 0.55f));
         }
         p.fontSize = cardFont;
@@ -766,14 +779,15 @@ private:
                 y += ui.s(52);
             }
         }
-        if (extreme) {
+        {
             // 2.63.5: the level in co-op (the lobby, on this version: downloaded first if needed),
             // its race (Solo), and its Duo and Trio boards' best teams (each opens its board).
+            // 2.121: every level; one that is not EXTRÊME has no race, its Duo and Trio are by time.
             UIContext::ButtonStyle cs;
             cs.small = true;
             cs.fontSize = cardFont;
             cs.enabled = !working_;
-            const Rect coopR{x, y, half, ui.s(42)};
+            const Rect coopR{x, y, extreme ? half : w, ui.s(42)};
             if (ui.button("coop", coopR, "Jouer en coop…", cs)) {
                 ghostAfterInstall_ = false;
                 if (!local.empty() && ver == current && verified) {
@@ -787,7 +801,7 @@ private:
             UIContext::ButtonStyle rs;
             rs.small = true;
             rs.fontSize = cardFont;
-            if (ui.button("race", {x + half + ui.s(10), y, half, ui.s(42)}, "Course à la vérification", rs))
+            if (extreme && ui.button("race", {x + half + ui.s(10), y, half, ui.s(42)}, "Course à la vérification", rs))
                 g_.app.pushScene(makeRaceBoard(g_, "community", id, current));
             y += ui.s(52);
             for (int size = 2; size <= 3; ++size) {
@@ -796,8 +810,14 @@ private:
                 bs.small = true;
                 bs.fontSize = std::min(cardFont, 16.0f);
                 const Rect br{x + (size - 2) * (half + ui.s(10)), y, half, ui.s(36)};
-                if (ui.button(size == 2 ? "duo" : "trio", br, ui.elide(t, FontFace::Bold, bs.fontSize, br.w - ui.s(28)), bs))
-                    g_.app.pushScene(makeRaceBoard(g_, "community", id, current, {}, size));
+                if (ui.button(size == 2 ? "duo" : "trio", br, ui.elide(t, FontFace::Bold, bs.fontSize, br.w - ui.s(28)), bs)) {
+                    if (extreme) g_.app.pushScene(makeRaceBoard(g_, "community", id, current, {}, size));
+                    else {
+                        coopboard::Ref ref = coopRef(id, current, false, size);
+                        ref.title = title;
+                        g_.app.pushScene(makeCoopTimeBoard(g_, ref));  // 2.121: by time
+                    }
+                }
             }
             y += ui.s(46);
         }
@@ -1007,6 +1027,7 @@ private:
     bool ghostAfterInstall_ = false;
     bool coopAfterInstall_ = false;  // 2.63.5: « Jouer en coop » after the download
     Json coopBoards_[2];             // 2.63.5: the Duo and Trio boards of the level shown
+    bool coopExtreme_ = false;       // 2.121: by progression (EXTRÊME) or by time
     std::string keysLevelId_;               // the installed level whose power keys can be set (2.31)
     std::optional<LevelData> keysLevel_;    // loaded once; empty when none of its powers has a key  // « Course contre un fantôme » on a level to install first
     bool confirmReport_ = false, confirmRemove_ = false;

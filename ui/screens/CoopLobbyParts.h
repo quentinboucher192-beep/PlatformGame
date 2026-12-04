@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+#include "engine/core/Json.h"
 #include "engine/core/Math.h"
 #include "game/coop/CoopLevels.h"
 
@@ -52,6 +53,16 @@ std::string roomPlaces(const RoomLine& l);
 /// Draws it; true when chosen (Entrée, A, a click) and enabled.
 bool drawRoomLine(UIContext& ui, const std::string& name, const Rect& row, const RoomLine& l);
 
+/// The line of an invitation of GET /coop/invitations (`community`: its level is a community one).
+RoomLine invitationLine(const Json& invitation);
+/// The line of a public room of GET /coop/rooms/public: joinable, or why not — another version of the rules of
+/// cooperation than `rules` (this game's), or of a campaign level than `campaignHash(id)` (this PC's fingerprint).
+template <class HashOf>
+RoomLine publicRoomLine(const Json& room, int rules, HashOf campaignHash);
+/// The players the room's lobby (the relay's LOBBY) says invited and not seated yet, in its order: the host
+/// cancels each one's invitation from a free place of the lobby.
+std::vector<std::string> waitingInvites(const Json& lobby);
+
 /// An administrator's invitation to a test of Asterion in « Invitations reçues ».
 struct TestCard {
     std::string admin;  // the administrator's name (never translated)
@@ -77,6 +88,33 @@ FriendRow friendRow(UIContext& ui, const Rect& row, bool invited);
 /// The level picker: a planet's heading, a level's line (locked: dimmed, its reason, never chosen). True when chosen.
 void drawPlanetHeading(UIContext& ui, const Rect& r, const std::string& planet);
 bool drawLevelRow(UIContext& ui, const std::string& name, const Rect& r, const CoopPickRow& row, bool selected, bool theirs);
+
+// ------------------------------------------------------------------ implementation of the template
+
+/// A Cosmic Online id (a community level's).
+bool onlineId(const std::string& s);
+
+template <class HashOf>
+RoomLine publicRoomLine(const Json& v, int rules, HashOf campaignHash) {
+    const Json lvl = v.value("level", Json::object());
+    RoomLine line;
+    line.host = jstr(v.value("host", Json::object()), "username");
+    line.title = jstr(lvl, "title");
+    line.community = jstr(lvl, "source") == "community";
+    line.titleTheirs = line.community;
+    line.version = jget<int>(lvl, "version", 0);
+    line.extreme = jstr(v, "mode") == "extreme";
+    line.showMode = true;
+    line.players = jget<int>(v, "players", 0);
+    line.maxPlayers = jget<int>(v, "max_players", 3);
+    const int theirs = jget<int>(v, "rules", 0);
+    if (theirs > 0 && theirs != rules) line.why = "autre version des règles : mettez le jeu à jour";
+    else if (!line.community && !jstr(lvl, "hash").empty() && campaignHash(jstr(lvl, "id")) != jstr(lvl, "hash"))
+        line.why = "autre version du niveau : mettez le jeu à jour";
+    else if (line.players >= line.maxPlayers) line.why = "complet";
+    line.enabled = line.why.empty();
+    return line;
+}
 
 }  // namespace coopui
 }  // namespace cosmic

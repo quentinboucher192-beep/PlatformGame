@@ -6,6 +6,7 @@
 // of a team's game, the time board's own screen, CLASSEMENTS and a community level's page.
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 
@@ -41,6 +42,9 @@ std::string label(int size);
 std::string bestLine(const Ref& r, const Json& data);
 /// A board's answer, a team's names: « Nova · Lyra ».
 std::string teamNames(const Json& entry);
+/// The replay of a team's time (an entry of GET /coop/times/board), downloaded then played; `status` says
+/// how it goes (« Téléchargement du replay… », why it cannot be watched, "" once shown).
+void watchTime(GameServices& g, const Json& entry, int size, std::weak_ptr<int> life, std::function<void(const std::string&)> status);
 
 }  // namespace coopboard
 

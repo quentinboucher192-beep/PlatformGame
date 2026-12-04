@@ -85,8 +85,10 @@ std::string dateFr(const std::string& iso) {
     return iso.substr(8, 2) + "/" + iso.substr(5, 2) + "/" + iso.substr(0, 4);
 }
 
+}  // namespace
+
 /// The replay of a team's time, downloaded then played (as the race's attempts).
-void watchTeamTime(GameServices& g, const Json& e, int size, std::weak_ptr<int> life, std::function<void(const std::string&)> status) {
+void coopboard::watchTime(GameServices& g, const Json& e, int size, std::weak_ptr<int> life, std::function<void(const std::string&)> status) {
     const std::string runId = jstr(e, "run_id");
     if (runId.empty()) return;
     const std::string title = coopboard::label(size) + " – " + coopboard::teamNames(e) + " – " + formatRunTime(jget<int64_t>(e, "time_ms", 0));
@@ -110,6 +112,8 @@ void watchTeamTime(GameServices& g, const Json& e, int size, std::weak_ptr<int> 
         },
         16u << 20);
 }
+
+namespace {
 
 class CoopTimeBoardScene : public Scene {
 public:
@@ -255,7 +259,7 @@ private:
             const std::string runId = jstr(e, "run_id");
             if (ui.button("rep" + std::to_string(index), vb, "", vst)) {
                 fetching_ = runId;
-                watchTeamTime(g_, e, ref_.size, life_, [this](const std::string& m) {
+                coopboard::watchTime(g_, e, ref_.size, life_, [this](const std::string& m) {
                     note_ = m;
                     if (m != "Téléchargement du replay…") fetching_.clear();
                 });
