@@ -8,7 +8,7 @@
 // gets it before « Prêt »: downloaded from Cosmic Online, or sent by the PC that hosts on the
 // local network (bounded, SHA-256 checked off the main thread), then its fingerprint compared:
 // a game never starts with two versions of a level.
-// 2.121 (docs/COOP.md § 10, § 11): every level — the campaign planet by planet (locked as in solo, by this
+// 2.121 (docs/COOP.md § 11, § 13): every level — the campaign planet by planet (locked as in solo, by this
 // PC's progression: in a room, the host's), the community's —; a room public or private (« Salons
 // publics »); the host cancels an invitation; « Invitations reçues » shows each invitation once, and an
 // administrator's invitations to a test of Asterion (« Accepter et rejoindre », « Refuser »).
@@ -1424,7 +1424,7 @@ public:
             c.state = raidtest::stateText(inv, now, &c.open);
             c.accepted = jstr(inv, "status") == "accepted";
             c.busy = answering_;
-            const coopui::TestAnswer a = coopui::drawTestCard(ui, "test" + std::to_string(i), {list.x, ry, list.w - ui.s(14), testH}, c);
+            const coopui::TestAnswer a = coopui::drawTestCard(ui, "rt" + std::to_string(i), {list.x, ry, list.w - ui.s(14), testH}, c);
             if (a != coopui::TestAnswer::None) {
                 clicked = static_cast<int>(i);
                 yes = a == coopui::TestAnswer::Accept;

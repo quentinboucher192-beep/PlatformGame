@@ -1,4 +1,4 @@
-// 2.121 (coopRooms.ts, docs/COOP.md § 11): the rooms of the cooperation around their invitations. One
+// 2.121 (coopRooms.ts, docs/COOP.md § 13): the rooms of the cooperation around their invitations. One
 // invitation per room and invited player (inviting again refreshes it and its notification, never a
 // second one); the host cancels it (the invited player no longer sees it, nor enters with it); public or
 // private rooms (a public room is listed for every connected player until it is full or started, anyone

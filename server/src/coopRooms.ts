@@ -1,4 +1,4 @@
-// 2.121: the rooms of the cooperation, around their invitations (docs/COOP.md § 11).
+// 2.121: the rooms of the cooperation, around their invitations (docs/COOP.md § 13).
 //
 // * One invitation per room and invited player (coop_invitations, migration 0270): inviting again
 //   refreshes it and its notification, never a second one (coop.ts invite). « Invitations reçues »

@@ -3,7 +3,7 @@
 // 2.63.5: the levels a team can play (docs/COOP.md § 9). A room plays one level in one version for
 // everybody: a community level is found on a PC by its online id, its published version and its
 // gameplay fingerprint, never by its name.
-// 2.121 (docs/COOP.md § 10): EVERY level — the campaign's, planet by planet in the order the solo game
+// 2.121 (docs/COOP.md § 11): EVERY level — the campaign's, planet by planet in the order the solo game
 // plays them (locked as in solo, by this PC's progression: in a room, the host's), and the community
 // levels installed from Cosmic Online (EXTRÊME or not) whose copy is their published version. An EXTRÊME
 // level is ranked by progression (Duo / Trio of the « course à la vérification »), the others by time.

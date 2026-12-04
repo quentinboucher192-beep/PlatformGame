@@ -155,6 +155,10 @@ de `wrangler.jsonc`, plafonnée à 1 000) multiplie toutes les limites.
 | `clan_write` | 120 | 1 h | joueur | les autres changements d'un clan (réglages, rôles, réponses, exclusions, départ, dissolution) |
 | `raid_write` | 120 | 1 h | joueur | inscriptions aux raids (joueur, clan), réponses aux invitations, consignes, rappels |
 | `raid_call` | 6 | 1 h | joueur | `POST /raids/events/{id}/call` (« Inviter des membres… ») |
+| `coop_room` | 30 | 1 h | joueur | `POST /coop/rooms` (2.121) |
+| `coop_invite` | 60 | 1 h | joueur | `POST /coop/rooms/{roomId}/invite`, `DELETE /coop/rooms/{roomId}/invitations/{playerId}` (2.121, compteur partagé) |
+| `coop_write` | 120 | 1 h | joueur | `PATCH /coop/rooms/{roomId}` (2.121 : public ou privé) |
+| `race_submit` | 240 | 1 h | joueur | `POST /races/runs`, `PUT /races/runs/{id}/replay`, `POST /coop/runs`, `PUT /coop/runs/{id}/replay`, `POST /coop/attempts/{id}/confirm`, `POST /coop/times`, `PUT /coop/times/{id}/replay` (compteur partagé) |
 | `community_publish` | 10 | 1 h | joueur | `POST /community/levels` |
 | `community_upload` | 40 | 1 h | joueur | `PUT …/versions/{v}/package` et `…/replay` |
 | `community_download` | 120 | 1 h | joueur (ou IP) | `GET /community/levels/{id}/package` |
@@ -1378,6 +1382,50 @@ tracé déclaré. Le premier joueur dont la tentative finie est acceptée devien
 (une seule fois par version, jamais remplacé) ; les autres participants et l'auteur reçoivent
 la notification `race_verified`. Les cartes des NIVEAUX EN LIGNE donnent `extreme`,
 `verified { player, at }` (pour la version courante) et `race_best`.
+
+### 8.9 octies bis Coopération : salons, invitations, classements Duo et Trio (2.62, 2.121)
+
+Le détail (règles, relais, replays d'équipe) est dans [COOP.md](../COOP.md) ; ici, les routes. Le joueur est
+toujours celui de la session ; un salon est toujours demandé à son objet durable (`CoopRoom`) : son hôte, ses
+places, ses invitations et sa visibilité ne viennent jamais du jeu.
+
+**Salons et invitations** ([COOP.md § 4, § 13](../COOP.md#13-les-salons-en-ligne--une-invitation-par-salon-public-ou-privé-2121)) :
+
+| Méthode | Route | Compte | Règle |
+|---|---|---|---|
+| POST | `/coop/rooms` `{ level: { source, id, hash, title, version? }, visibility? }` | oui · `coop_room` | un salon dont je suis l'hôte. 2.121 : **tout niveau** (campagne ou communauté, EXTRÊME ou non) ; un niveau de la communauté doit être publié dans cette version et `hash` son empreinte (`404 COMMUNITY_VERSION_NOT_FOUND`, `409 LEVEL_VERSION_MISMATCH`) ; `visibility` `private` (défaut : sur invitation) ou `public`. `201 { room: { id, host, level, visibility } }` |
+| PATCH | `/coop/rooms/{roomId}` `{ visibility }` | oui (l'hôte) · `coop_write` | 2.121 : public ou privé, avant le départ de la partie (`409 ROOM_STARTED`) ; un autre joueur : `404 ROOM_NOT_FOUND`. `{ room: { id, visibility } }` |
+| POST | `/coop/rooms/{roomId}/invite` `{ player_id }` | oui (l'hôte) · `coop_invite` | un **ami accepté**, aucun blocage dans un sens ou l'autre (`403 NOT_FRIENDS`), avant le départ (`409 ROOM_STARTED`). 2.121 : **une invitation par salon et par invité** (`coop_invitations`) : réinviter la rafraîchit, sa notification `coop_invite` aussi (non lue, datée de maintenant), jamais une seconde. `{ invited }` |
+| DELETE | `/coop/rooms/{roomId}/invitations/{playerId}` | oui (l'hôte) · `coop_invite` | 2.121 : annule une invitation avant le départ (`409 ROOM_STARTED`, `404 INVITATION_NOT_FOUND`) : le salon l'oublie (un joueur déjà dans le salon avec elle en sort : `END` 6), l'invité ne la voit plus (ni sa notification) et ne peut plus entrer avec elle. `{ cancelled }` |
+| GET | `/coop/invitations` | oui | les salons où je suis invité depuis 2 h, **une ligne par salon**, encore ouverts et m'invitant encore (un salon commencé : seulement si j'y ai une place, pour revenir), jamais d'un hôte bloqué dans un sens ou l'autre : `{ invitations: [{ room, title, level, host: { id, username }, started, players, max_players, at }], raid_tests: [ … ], server_time }`. 2.121 : `raid_tests` = les invitations d'un administrateur à un test d'Asterion encore à répondre ou acceptées (même forme que `GET /raid-tests/invitations`, [RAIDS.md § 30](../RAIDS.md#30-tester-avec-des-joueurs-invités-280)) |
+| GET | `/coop/rooms/public` | oui | 2.121 : les salons **publics** où je peux entrer maintenant — ni complets, ni commencés, entendus depuis moins de 90 s —, du plus récent, 30 au plus ; jamais les miens, jamais un salon où un joueur m'a bloqué ou que j'ai bloqué : `{ rooms: [{ room, host: { id, username }, level: { source, id, version, title, hash }, mode: extreme \| time, players, max_players, rules, created_at }], server_time }` (`rules` : version des règles de coopération du salon, `null` avant l'arrivée de son hôte) |
+| GET | `/coop/rooms/{roomId}/socket` | oui (WebSocket) | le relais du salon. Entrent : l'hôte, un joueur qui y a une place (retour), un invité (une invitation annulée n'y est plus) ; 2.121 : dans un salon **public**, tout joueur tant qu'il n'est ni commencé (`409 ROOM_STARTED`) ni complet (`409 ROOM_FULL`). Jamais un joueur bloqué par un joueur du salon ou qui en a bloqué un (vérifié à chaque entrée), jamais le salon d'un raid ou d'un test. Sinon `404 ROOM_NOT_FOUND` |
+
+**Classements Duo et Trio** : un niveau **EXTRÊME** se classe à la progression (course à la vérification,
+[COOP.md § 6](../COOP.md#6-classements-duo-et-trio)), **tout autre niveau au temps** (2.121,
+[COOP.md § 12](../COOP.md#12-classements-duo-et-trio-au-temps-2121)). Chaque joueur confirme la tentative avec son propre compte
+(`POST /coop/attempts/{attemptId}/confirm`, `race_submit`) : l'équipe n'est classée qu'une fois toutes les confirmations
+reçues.
+
+| Méthode | Route | Compte | Règle |
+|---|---|---|---|
+| POST | `/coop/runs` `{ kind, level_id, version? \| level_hash?, attempt_id, time_ms, finished, bosses, waves, mode, players }` | oui | une tentative d'équipe d'un niveau EXTRÊME (2.62) ; `201 { run, upload }` |
+| PUT | `/coop/runs/{runId}/replay` | oui (l'auteur) | le replay d'équipe (format 5) ; le serveur calcule le score |
+| GET | `/coop/board?kind=&level_id=&version=\|level_hash=&size=2\|3` | facultative | le classement Duo ou Trio à la progression |
+| POST | `/coop/times` `{ kind, level_id, level_hash (official) \| version (community), attempt_id, time_ms, mode, players }` | oui | 2.121 : le **temps** d'une équipe qui a **fini** un niveau qui n'est pas EXTRÊME (`409 EXTREME_LEVEL` sinon). `players` : 2 ou 3 joueurs distincts par place, moi parmi eux (`403 NOT_IN_TEAM`) ; en ligne, exactement ceux que le relais a notés, sur ce niveau (`409 SESSION_MISMATCH`). La révision exacte, encore classée (`409 LEVEL_VERSION_RETIRED`), classement activé (`403 RANKING_DISABLED`). `201 { run: { id, status: PENDING }, upload }` ; `409 RUN_EXISTS` pour une tentative déjà envoyée |
+| PUT | `/coop/times/{runId}/replay` | oui (l'auteur) | 2.121 : le replay d'équipe (format 5, `application/octet-stream`, 1 Mio compressé au plus), vérifié comme une tentative d'équipe (voir ci-dessous) : `{ run: { id, status: VERIFIED \| REJECTED, time_ms, rank, reasons } }` (`rank` : la place de l'équipe une fois chaque joueur confirmé, sinon `null`) ; `409 REPLAY_EXISTS`, `422 REPLAY_MALFORMED` |
+| GET | `/coop/times/board?kind=official\|community&level_id=&level_hash=\|version=&size=2\|3` | facultative | 2.121 : le classement Duo ou Trio **au temps** de cette version du niveau (la courante par défaut ; un niveau officiel compte aussi les révisions qu'il a gardées, « Garder les records ») : `{ board: { kind, level_id, version, level_hash, title, size, retired }, ranking: [{ rank, run_id, players: [{ id, username, avatar }], time_ms, revives, incomplete, at, has_replay, me }], me: { rank, time_ms } \| null, my_pending }` — le meilleur temps vérifié de chaque équipe (ses joueurs exacts), 100 au plus ; égalité : le plus tôt vérifié |
+| GET | `/coop/times/{runId}/replay` | facultative | 2.121 : le replay d'un temps vérifié (ses joueurs : le leur, quel que soit son statut) |
+
+Ce que le serveur vérifie pour un temps (sinon `REJECTED`, avec les raisons) : un replay d'équipe de la bonne
+taille et de la version des règles de coopération du serveur ; la version du niveau, la tentative, pas une partie
+de défi ; le temps est la durée du replay (500 ms près), jamais sous le minimum du niveau ni au-delà de sa limite ;
+les entrées de chaque joueur pour chaque pas ; la trajectoire de chaque joueur (départ au point de départ, dans les
+limites du niveau, aucun déplacement impossible hors d'une mort, d'une réapparition, d'une réanimation, d'un retour
+dans le cadre ou de veille, d'une téléportation) ; les réanimations comptées comme le dit la section d'équipe ; la
+fin du niveau (l'événement de fin du joueur 1 et un joueur dans la sortie) ; en ligne, les entrées sont celles que
+le relais a données (`coop_sessions`). Migrations : `0270_coop_rooms.sql` (`coop_invitations`, `coop_rooms`),
+`0271_coop_times.sql` (`coop_time_runs`, `coop_time_members`).
 
 ### 8.9 nonies Succès déclarés (profil)
 

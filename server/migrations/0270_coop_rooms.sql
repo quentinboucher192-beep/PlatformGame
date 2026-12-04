@@ -1,4 +1,4 @@
--- 2.121: the rooms of the cooperation (docs/COOP.md § 11, coop.ts, coopRooms.ts).
+-- 2.121: the rooms of the cooperation (docs/COOP.md § 13, coop.ts, coopRooms.ts).
 --
 -- coop_invitations: ONE invitation per room and invited player. Inviting again refreshes it (its
 -- date, its notification), never adds a second one; the host cancels it (status 'cancelled': the

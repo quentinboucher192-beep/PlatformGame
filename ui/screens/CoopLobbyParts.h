@@ -1,6 +1,6 @@
 #pragma once
 
-// 2.121: the parts of the co-op lobby (« COOPÉRATION », docs/COOP.md § 10, § 11) that the tests measure:
+// 2.121: the parts of the co-op lobby (« COOPÉRATION », docs/COOP.md § 11, § 13) that the tests measure:
 // a choice of two (« Privé » / « Public », « Invitations reçues » / « Salons publics ») made of buttons — never
 // a tab bar (the lobby's tab bars already answer the gamepad's shoulders) —, a room's line (an invitation,
 // a public room), an administrator's invitation to a test of Asterion with « Accepter et rejoindre » /
