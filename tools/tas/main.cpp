@@ -2348,13 +2348,16 @@ int main(int argc, char** argv) {
     // 2.114 (docs/TAS.md « L'assemblage des meilleures sections »): one call of the assembly — the pool's new runs
     // played, the joins that predict a faster run tried —, its fastest run verified like any other (source
     // « assembly »), what the pool holds in the progress file.
+    // 2.117: the call at the end of a round on a wait searches from the early ways (its arrival at the section's end in
+    // another state: the passage opened sooner), even when the search from an early way is off.
+    std::atomic<bool> researchNow{false};
     auto runAssembly = [&](int threads, double budget) {
         const int64_t beat = bestAtomic.load();
         tas::AssemblyOptions ao;
         ao.threads = std::max(1, threads);
         ao.budgetSeconds = budget;
         ao.seed = baseSeed;
-        ao.research = researchOn;  // (2.115: the search from an early way, in the calls at the end of a round)
+        ao.research = researchOn || researchNow.load();  // (2.115: the search from an early way, in the calls at the end of a round)
         ao.midJoins = midJoinsOn;  // (2.115: the joins inside a section)
         ao.log = say;
         const tas::AssemblyStats before = assembly.stats();
@@ -2841,9 +2844,26 @@ int main(int argc, char** argv) {
             for (const tas::SearchOutcome* o : std::initializer_list<const tas::SearchOutcome*>{&found, &sideOut})
                 for (const auto& e : o->early) pool(e.run, "early", e.sections, e.clock);
             drainAll();
+            researchNow = !waitRoundKey.empty();
             pokeAssembly(allThreads, std::clamp(opt.budgetSeconds * 0.1, 10.0, 60.0));
             waitAssembly();
+            researchNow = false;
             drainAll();
+        }
+        // 2.117: the round on a wait gained nothing, but arrived at its section's end sooner (the passage opened sooner)
+        // in another state: the earliest such arrival is carried to the finish by a branch (the director commits one to
+        // it at the next round, as to a lead of the trajectories), its sections after searched from it.
+        if (!waitRoundKey.empty() && !training.stop.load() && opt.onLead && bestMs >= roundFrom) {
+            const tas::SearchOutcome::EarlyArrival* top = nullptr;
+            for (const auto& e : found.early)
+                if (static_cast<int>(e.sections) == focusFirst && e.lead >= kBranchLead && (!top || e.lead > top->lead)) top = &e;
+            if (top) {
+                char line[200];
+                std::snprintf(line, sizeof line, "Attente : la section %d finie %.3f s plus tôt sans course plus rapide ; une branche la gardera", focusFirst,
+                              static_cast<double>(top->lead));
+                say(line);
+                opt.onLead(top->run, top->sections, top->lead, "wait");
+            }
         }
         if (portfolio) {
             training.edit([&](TasProgress& p) { p.strategies = strategiesNow(); });

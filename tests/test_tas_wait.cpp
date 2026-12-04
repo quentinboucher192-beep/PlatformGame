@@ -4,6 +4,7 @@
 // inputs lights the receptor more than five seconds sooner; the candidates built from it pass the door open, sooner, in
 // the same world; every thought of the waits is worded.
 
+#include <cmath>
 #include <cstdio>
 #include <memory>
 #include <string>
@@ -55,7 +56,11 @@ TEST_CASE("tas wait (2.117): the best run's wait before the receptor o172 is fou
     CHECK(w->door == "o171");
     CHECK(w->section == 2);
     CHECK(w->actionable());
-    CHECK(&ws.waits.front() == w);
+    for (const tas::MechanismWait& x : ws.waits)  // (the longest but the arenas' fights)
+        if (x.kind != tas::MechanismWait::Kind::Arena) {
+            CHECK(&x == w);
+            break;
+        }
     CHECK(w->seconds > 5.5f && w->seconds < 7.0f);
     CHECK(w->clockFrom > 25.0f && w->clockFrom < 26.5f);
     CHECK(w->clockActs > 31.9f && w->clockActs < 32.1f);
@@ -100,11 +105,12 @@ TEST_CASE("tas wait (2.117): the best run's wait before the receptor o172 is fou
         if (c.joinAt > 0) {
             ++joined;
             CHECK(c.joinAt >= w->acts);       // (the run's rest taken up after its own opening: the same world)
-            CHECK(c.lead > 4.0f);             // (the wait skipped)
+            CHECK(c.pause > 0 || c.lead > 4.0f);  // (the wait skipped; or a pause before the rest, its moving elements met later)
+            CHECK(std::abs(c.lead - static_cast<float>(static_cast<int>(c.joinAt - c.switchAt) - c.pause) / 120.0f) < 1.0e-4f);
             CHECK(c.clock < 0.0f || c.clock < g.clock);
         }
-        std::printf("  candidat : touche à %.3f s, reprise %zu -> %zu (%.3f s d'avance), %s\n", static_cast<double>(g.clockAt[c.press.at]), c.switchAt, c.joinAt,
-                    static_cast<double>(c.lead), c.clock >= 0.0f ? "course plus rapide" : "ne finit pas plus tôt");
+        std::printf("  candidat : touche à %.3f s, reprise %zu -> %zu après %d image(s) d'arrêt (%.3f s d'avance), %s\n", static_cast<double>(g.clockAt[c.press.at]),
+                    c.switchAt, c.joinAt, c.pause, static_cast<double>(c.lead), c.clock >= 0.0f ? "course plus rapide" : "ne finit pas plus tôt");
     }
     CHECK(joined > 0);
 }
