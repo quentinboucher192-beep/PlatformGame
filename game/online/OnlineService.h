@@ -258,6 +258,12 @@ public:
     /// `players` their account ids by seat; the replay is a team replay (format 5). The team is
     /// ranked once each player confirmed it (confirmCoopAttempt, from their own game).
     void submitCoopAttempt(RaceAttempt a, const std::string& mode, std::vector<std::string> players, std::vector<uint8_t> replay);
+    /// 2.121: a team's TIME on a level that is not EXTRÊME (Duo / Trio time boards, docs/COOP.md § 12): only a
+    /// level finished; `a.timeMs` the team's time. Checked by the server with the team replay; ranked once each
+    /// player confirmed it. `done(status, rank)` (optional): « VERIFIED » / « REJECTED » / "" (not sent), the
+    /// team's place once ranked (0: not yet).
+    void submitCoopTime(RaceAttempt a, const std::string& mode, std::vector<std::string> players, std::vector<uint8_t> replay,
+                        std::function<void(const std::string& status, int rank)> done = {});
     void confirmCoopAttempt(const std::string& attemptId);
     void submitCommunityRun(const std::string& localLevelId, int64_t timeMs, int deaths, const std::string& attemptId,
                             std::vector<uint8_t> replay);

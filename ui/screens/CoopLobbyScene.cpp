@@ -8,6 +8,10 @@
 // gets it before « Prêt »: downloaded from Cosmic Online, or sent by the PC that hosts on the
 // local network (bounded, SHA-256 checked off the main thread), then its fingerprint compared:
 // a game never starts with two versions of a level.
+// 2.121 (docs/COOP.md § 10, § 11): every level — the campaign planet by planet (locked as in solo, by this
+// PC's progression: in a room, the host's), the community's —; a room public or private (« Salons
+// publics »); the host cancels an invitation; « Invitations reçues » shows each invitation once, and an
+// administrator's invitations to a test of Asterion (« Accepter et rejoindre », « Refuser »).
 
 #include <algorithm>
 #include <atomic>
@@ -31,6 +35,7 @@
 #include "game/enemies/EnemyDefinition.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/online/Replay.h"
+#include "game/progression/Progression.h"
 #include "packaging/PackageImporter.h"
 #include "ui/widgets/CosmicFrame.h"
 #include "ui/widgets/Glyphs.h"
@@ -38,6 +43,9 @@
 #include "ui/screens/CoopGameScene.h"
 #include "ui/screens/LevelPowerKeysScene.h"
 #include "ui/screens/Navigation.h"
+#include "ui/online/RaidWidgets.h"
+#include "ui/screens/CoopLobbyParts.h"
+#include "ui/screens/RaidTestAnswer.h"
 
 namespace cosmic {
 
@@ -125,7 +133,7 @@ public:
             levelsLoaded_ = true;
             level_ = -1;
             for (size_t i = 0; i < levels_.size(); ++i)
-                if (levels_[i].id == keep) level_ = static_cast<int>(i);
+                if (levels_[i].id == keep && lockOf(levels_[i]).empty()) level_ = static_cast<int>(i);  // 2.121: never a locked one
             if (level_ >= 0) source_ = levels_[static_cast<size_t>(level_)].community ? 1 : 0;
             else level_ = firstOfSource(source_);
         }
@@ -144,11 +152,12 @@ public:
         });
     }
 
-    /// The first level of a source (0: the campaign, 1: the community), -1 if none.
+    /// 2.121: why a level is locked for this PC's player ("" : open), as the solo game locks it.
+    std::string lockOf(const CoopLevel& l) const { return coopLockReason(l, g_.progression, g_.content); }
+
+    /// The first open level of a source (0: the campaign, 1: the community), -1 if none.
     int firstOfSource(int source) const {
-        for (size_t i = 0; i < levels_.size(); ++i)
-            if (levels_[i].community == (source == 1)) return static_cast<int>(i);
-        return -1;
+        return firstOpenCoopLevel(levels_, source == 1, [this](const CoopLevel& l) { return lockOf(l); });
     }
     int countOfSource(int source) const {
         return static_cast<int>(std::count_if(levels_.begin(), levels_.end(), [source](const CoopLevel& l) { return l.community == (source == 1); }));
@@ -388,7 +397,7 @@ public:
         const coopnet::RoomLevel rl = roomLevelOf(*l);
         Json level = {{"source", rl.source}, {"id", rl.id}, {"hash", rl.hash}, {"title", rl.title}};
         if (rl.community()) level["version"] = rl.version;
-        Json body = {{"level", level}};
+        Json body = {{"level", level}, {"visibility", createPublic_ ? "public" : "private"}};  // 2.121
         g_.online.send("POST", "/api/v1/coop/rooms", body, OnlineService::guard(life_, [this](const ApiResult& r) {
             busy_ = false;
             if (!r.ok) {
@@ -415,12 +424,73 @@ public:
     }
 
     void invite(const std::string& playerId) {
-        if (roomId_.empty()) return;
+        if (roomId_.empty() || sending_.count(playerId)) return;
+        sending_.insert(playerId);
         g_.online.send("POST", "/api/v1/coop/rooms/" + roomId_ + "/invite", Json{{"player_id", playerId}},
                        OnlineService::guard(life_, [this, playerId](const ApiResult& r) {
+                           sending_.erase(playerId);
                            if (r.ok) invited_.insert(playerId);
                            else netError_ = r.message.empty() ? "Invitation impossible." : r.message;
                        }));
+    }
+
+    /// 2.121: the host cancels an invitation (the friend no longer sees it, nor enters with it).
+    void cancelInvite(const std::string& playerId) {
+        if (roomId_.empty() || sending_.count(playerId)) return;
+        sending_.insert(playerId);
+        g_.online.send("DELETE", "/api/v1/coop/rooms/" + roomId_ + "/invitations/" + playerId, Json(),
+                       OnlineService::guard(life_, [this, playerId](const ApiResult& r) {
+                           sending_.erase(playerId);
+                           if (r.ok) invited_.erase(playerId);
+                           else netError_ = r.message.empty() ? "Annulation impossible." : r.message;
+                       }));
+    }
+
+    /// 2.121: the host makes the room public or private (the relay says it back in the lobby).
+    void setVisibility(bool open) {
+        if (roomId_.empty() || visBusy_) return;
+        visBusy_ = true;
+        g_.online.send("PATCH", "/api/v1/coop/rooms/" + roomId_, Json{{"visibility", open ? "public" : "private"}},
+                       OnlineService::guard(life_, [this](const ApiResult& r) {
+                           visBusy_ = false;
+                           if (!r.ok) netError_ = r.message.empty() ? "Changement impossible." : r.message;
+                       }));
+    }
+
+    /// 2.121: the players the room invites now (the relay's word; their names from the friends' list).
+    std::vector<std::string> roomInvited() const {
+        std::vector<std::string> out;
+        if (!link_ || !link_->lobby().is_object()) return out;
+        for (const auto& j : link_->lobby().value("invited", Json::array()))
+            if (j.is_string() && onlineId(j.get<std::string>())) out.push_back(j.get<std::string>());
+        return out;
+    }
+
+    /// A friend's name (else « Un ami »).
+    std::string friendName(const std::string& id) const {
+        if (friends_.is_array())
+            for (const auto& f : friends_) {
+                const Json p = f.value("player", Json::object());
+                if (jstr(p, "id") == id) return jstr(p, "username", "Un ami");
+            }
+        return "Un ami";
+    }
+
+    /// 2.121: an administrator's invitation to a test of Asterion answered from « Invitations reçues ».
+    void answerTest(const Json& inv, bool yes) {
+        if (answering_) return;
+        answering_ = true;
+        answerError_.clear();
+        raidtest::answer(g_, life_, inv, yes, [this](const std::string& error, std::optional<RaidTestJoin> join) {
+            answering_ = false;
+            invTimer_ = 0.0f;  // the list again at once
+            if (join) {
+                leaveNet();
+                g_.app.pushScene(makeRaidTestJoin(g_, std::move(*join)));  // back here at its end
+                return;
+            }
+            answerError_ = error;
+        });
     }
 
     void updateNet(float dt) {
@@ -438,7 +508,22 @@ public:
             if (invTimer_ <= 0.0f) {
                 invTimer_ = 5.0f;
                 g_.online.get("/api/v1/coop/invitations", OnlineService::guard(life_, [this](const ApiResult& r) {
-                    if (r.ok) invitations_ = r.data.value("invitations", Json::array());
+                    if (!r.ok) return;
+                    invitations_ = r.data.value("invitations", Json::array());
+                    // 2.121: an administrator's invitations to a test of Asterion come with them.
+                    if (const auto it = r.data.find("raid_tests"); it != r.data.end() && it->is_array()) {
+                        raidTests_ = *it;
+                        g_.online.noteTestInvitations(raidTests_);
+                    }
+                    if (const int64_t sk = raidui::skewOf(r.data); sk != 0) skew_ = sk;
+                }), false);
+            }
+            // 2.121: the public rooms, every 5 s (each one until it is full or its game starts).
+            pubTimer_ -= dt;
+            if (pubTimer_ <= 0.0f) {
+                pubTimer_ = 5.0f;
+                g_.online.get("/api/v1/coop/rooms/public", OnlineService::guard(life_, [this](const ApiResult& r) {
+                    if (r.ok) publicRooms_ = r.data.value("rooms", Json::array());
                 }), false);
             }
         }
@@ -698,7 +783,7 @@ public:
         // Header: title, « NOUVEAU », the line about the mode, « Retour » at the right.
         const float headH = ui.s(48);
         const Rect back{W - pad - ui.s(170), y + (headH - ui.s(44)) * 0.5f, ui.s(170), ui.s(44)};
-        if (cframe::back(ui, "back", back) || (ui.backPressed() && !choosingLevel_ && !inviting_)) {
+        if (cframe::back(ui, "back", back) || (ui.backPressed() && !choosingLevel_ && !inviting_ && !answering_)) {
             leaveNet();
             ui.popId();
             g_.localTeam.clear();  // the keys screens are the solo game's again
@@ -708,7 +793,7 @@ public:
         const float titleW = cframe::title(ui, "COOPÉRATION", {pad, y + headH * 0.5f}, 34, Align::Left, VAlign::Middle, back.x - ui.s(20) - pad).x;
         float hx = pad + titleW + ui.s(16);
         {
-            const std::string sub = "Niveaux EXTRÊME à 2 ou 3 joueurs · une seule vie chacun · classement par équipe";
+            const std::string sub = "Tous les niveaux à 2 ou 3 joueurs · classements Duo et Trio";
             const float room = back.x - ui.s(20) - hx;
             if (room > ui.s(60)) {
                 const float fs = ui.fitFont(sub, FontFace::Body, 16, room, 0.75f);
@@ -768,10 +853,10 @@ public:
                 drawRoomLevelState(x, y, w);
                 return;
             }
-            const std::string m = !levelsLoaded_ ? "Recherche des niveaux EXTRÊME…"
+            const std::string m = !levelsLoaded_ ? "Recherche des niveaux…"
                                   : source_ == 0
-                                      ? "Aucun niveau EXTRÊME installé."
-                                      : "Aucun niveau EXTRÊME de la communauté installé : choisissez-en un dans NIVEAUX EN LIGNE, puis « Jouer en coop ».";
+                                      ? "Aucun niveau de la campagne ouvert."
+                                      : "Aucun niveau de la communauté installé : choisissez-en un dans NIVEAUX EN LIGNE, puis « Jouer en coop ».";
             y += ui.labelWrapped(m, {x, y}, w, 17, ui.theme().textDim).y + ui.s(14);
             if (levelsLoaded_ && source_ == 1 && !link_ && cframe::button(ui, "online", {x, y, w, ui.s(44)}, "Niveaux en ligne…")) {
                 leaveNet();
@@ -789,7 +874,7 @@ public:
                 const Vec2 sz{tex->width() * s, tex->height() * s};
                 r.drawTexture(*tex, nullptr, Rect::fromCenter(pic.center(), sz));
             }
-        ui.extremeBadge({pic.x + ui.s(10), pic.y + ui.s(22)}, ui.s(26));
+        if (l.extreme) ui.extremeBadge({pic.x + ui.s(10), pic.y + ui.s(22)}, ui.s(26));  // 2.121: EXTRÊME levels only
         y = pic.bottom() + ui.s(14);
         {
             std::optional<i18n::Verbatim> theirs;  // a community level's title: its author's words
@@ -805,7 +890,9 @@ public:
             detail += detail.empty() ? "" : " · ";
             for (size_t i = 0; i < l.bosses.size(); ++i) detail += (i ? ", " : "") + l.bosses[i];
         }
-        detail += "\nMêmes règles qu'en solo : aucune vie de plus.";
+        // 2.121: how its Duo / Trio boards rank a team.
+        detail += l.extreme ? "\nEXTRÊME : mêmes règles qu'en solo, aucune vie de plus ; classée à la progression."
+                            : "\nClassée au temps en Duo ou en Trio quand l'équipe finit le niveau.";
         y += ui.labelWrapped(detail, {x, y}, w, 16, Color{201, 211, 238, 255}).y + ui.s(12);
         // How the game is ranked: never on one PC (an account opens only on its own computer,
         // 2.47), on the network when every player has an account (docs/COOP.md § 6 and § 8).
@@ -1274,33 +1361,127 @@ public:
         const float gap = ui.s(12), in = ui.s(16);
         const Rect left{box.x, box.y, box.w * 0.42f, box.h};
         const Rect right{left.right() + gap, box.y, box.right() - left.right() - gap, box.h};
-        float y = card(left, "Créer un salon", "Vous êtes l'hôte : invitez un ou deux amis ; ils rejoignent depuis leur écran de coopération.");
+        float y = card(left, "Créer un salon", "Vous êtes l'hôte : invitez un ou deux amis, ou ouvrez le salon à tous.");
         const float w = left.w - in * 2.0f;
+        // 2.121: private (invitation only, by default) or public (« Salons publics »).
+        int vis = createPublic_ ? 1 : 0;
+        if (coopui::segmented(ui, "createvis", {left.x + in, y, w, ui.s(40)}, {"Privé", "Public"}, vis)) createPublic_ = vis == 1;
+        y += ui.s(48);
+        const std::string visNote = createPublic_ ? "Public : listé pour tous les joueurs connectés jusqu'à ce qu'il soit complet."
+                                                  : "Privé : seuls vos amis invités entrent.";
+        y += ui.labelWrapped(visNote, {left.x + in, y}, w, 14, Color{185, 191, 230, 255}).y + ui.s(12);
         UIContext::ButtonStyle ps;
         ps.primary = true;
         ps.enabled = chosenLevel() != nullptr && !busy_;
-        if (cframe::button(ui, "create", {left.x + in, y, w, ui.s(48)}, busy_ ? "Connexion…" : "Créer un salon", ps)) createRoom();
+        if (y + ui.s(48) <= left.bottom() - in && cframe::button(ui, "create", {left.x + in, y, w, ui.s(48)}, busy_ ? "Connexion…" : "Créer un salon", ps))
+            createRoom();
         y += ui.s(60);
         if (previous_ && previous_->mode == CoopSetup::Mode::Online && previous_->localSeat >= 0 && !previous_->roomId.empty() &&
-            cframe::button(ui, "rejoin", {left.x + in, y, w, ui.s(48)}, "Revenir dans la partie"))
+            y + ui.s(48) <= left.bottom() - in && cframe::button(ui, "rejoin", {left.x + in, y, w, ui.s(48)}, "Revenir dans la partie"))
             rejoin();
-        y = card(right, "Invitations reçues", "");
-        const Rect list{right.x + in, y, right.w - in * 2.0f, right.bottom() - in - y};
-        if (!invitations_.is_array() || invitations_.empty()) {
+        // The right card: « Invitations reçues » or « Salons publics » (each counted).
+        cframe::panel(ui, right, false, 14);
+        const float rw = right.w - in * 2.0f;
+        const int nInv = static_cast<int>((invitations_.is_array() ? invitations_.size() : 0) + (raidTests_.is_array() ? raidTests_.size() : 0));
+        const int nPub = static_cast<int>(publicRooms_.is_array() ? publicRooms_.size() : 0);
+        int list = onlineList_;
+        if (coopui::segmented(ui, "lists", {right.x + in, right.y + in, rw, ui.s(42)},
+                              {"Invitations reçues (" + std::to_string(nInv) + ")", "Salons publics (" + std::to_string(nPub) + ")"}, list))
+            onlineList_ = list;
+        const Rect area{right.x + in, right.y + in + ui.s(54), rw, right.bottom() - in - (right.y + in + ui.s(54))};
+        if (onlineList_ == 1) drawPublicRooms(area);
+        else drawInvitations(area);
+    }
+
+    /// 2.121: « Invitations reçues »: an administrator's invitations to a test of Asterion first (« Accepter et
+    /// rejoindre », « Refuser »), then the rooms of friends (one line each, whatever the times invited).
+    void drawInvitations(const Rect& area) {
+        UIContext& ui = g_.ui;
+        Rect list = area;
+        if (!answerError_.empty() || answering_) {
+            const std::string t = answering_ ? std::string("Réponse envoyée au serveur…") : answerError_;
+            const Vec2 sz = ui.text().measureWrapped(t, FontFace::Body, ui.s(14), area.w);
+            ui.labelWrapped(t, {area.x, area.bottom() - sz.y}, area.w, 14, answering_ ? ui.theme().textDim : ui.theme().danger);
+            list.h -= sz.y + ui.s(10);
+        }
+        const size_t nTests = raidTests_.is_array() ? raidTests_.size() : 0, nRooms = invitations_.is_array() ? invitations_.size() : 0;
+        if (nTests + nRooms == 0) {
             ui.labelWrapped("Aucune invitation pour l'instant : un ami vous invite depuis son salon.", {list.x, list.y}, list.w, 15, ui.theme().textDim);
             return;
         }
-        const float rowH = ui.s(58), gap2 = ui.s(8);
-        ui.beginScroll("invites", list, static_cast<float>(invitations_.size()) * (rowH + gap2));
+        const float testH = coopui::kTestCardHeight * ui.s(1.0f), rowH = ui.s(58), gap = ui.s(8);
+        ui.beginScroll("invites", list, static_cast<float>(nTests) * (testH + gap) + static_cast<float>(nRooms) * (rowH + gap));
         float ry = list.y - ui.scrollOffset();
         ui.pushId("invites");
-        for (size_t i = 0; i < invitations_.size(); ++i) {
+        const int64_t now = raidui::nowUtc(skew_);
+        int clicked = -1;
+        bool yes = false;
+        for (size_t i = 0; i < nTests; ++i) {
+            const Json& inv = raidTests_[i];
+            coopui::TestCard c;
+            c.admin = jstr(inv.value("admin", Json::object()), "username");
+            c.what = raidtest::describe(inv);
+            c.state = raidtest::stateText(inv, now, &c.open);
+            c.accepted = jstr(inv, "status") == "accepted";
+            c.busy = answering_;
+            const coopui::TestAnswer a = coopui::drawTestCard(ui, "test" + std::to_string(i), {list.x, ry, list.w - ui.s(14), testH}, c);
+            if (a != coopui::TestAnswer::None) {
+                clicked = static_cast<int>(i);
+                yes = a == coopui::TestAnswer::Accept;
+            }
+            ry += testH + gap;
+        }
+        for (size_t i = 0; i < nRooms; ++i) {
             const Json& v = invitations_[i];
-            const std::string host = jstr(v.value("host", Json::object()), "username", "Un ami");
-            i18n::Verbatim theirs;
-            if (ui.listItem(std::to_string(i), {list.x, ry, list.w - ui.s(14), rowH}, host, false, jstr(v, "title")) && !busy_)
-                connectRoom(jstr(v, "room"), 255);
-            ry += rowH + gap2;
+            coopui::RoomLine line;
+            line.host = jstr(v.value("host", Json::object()), "username", "Un ami");
+            line.title = jstr(v, "title");
+            line.titleTheirs = onlineId(jstr(v, "level"));  // a community level's title: its author's words
+            line.players = jget<int>(v, "players", 0);
+            line.maxPlayers = jget<int>(v, "max_players", 3);
+            line.started = jget<bool>(v, "started", false);
+            line.enabled = !busy_;
+            if (coopui::drawRoomLine(ui, "room" + std::to_string(i), {list.x, ry, list.w - ui.s(14), rowH}, line)) connectRoom(jstr(v, "room"), 255);
+            ry += rowH + gap;
+        }
+        ui.popId();
+        ui.endScroll();
+        if (clicked >= 0) answerTest(Json(raidTests_[static_cast<size_t>(clicked)]), yes);
+    }
+
+    /// 2.121: « Salons publics »: the rooms anyone may join now (never full, never started), refreshed every 5 s.
+    void drawPublicRooms(const Rect& list) {
+        UIContext& ui = g_.ui;
+        if (!publicRooms_.is_array() || publicRooms_.empty()) {
+            ui.labelWrapped("Aucun salon public pour l'instant : créez-en un (« Public ») ou attendez qu'un joueur en ouvre un.", {list.x, list.y}, list.w, 15,
+                            ui.theme().textDim);
+            return;
+        }
+        const float rowH = ui.s(58), gap = ui.s(8);
+        ui.beginScroll("public", list, static_cast<float>(publicRooms_.size()) * (rowH + gap));
+        float ry = list.y - ui.scrollOffset();
+        ui.pushId("public");
+        for (size_t i = 0; i < publicRooms_.size(); ++i) {
+            const Json& v = publicRooms_[i];
+            const Json lvl = v.value("level", Json::object());
+            coopui::RoomLine line;
+            line.host = jstr(v.value("host", Json::object()), "username", "Un joueur");
+            line.title = jstr(lvl, "title");
+            line.community = jstr(lvl, "source") == "community";
+            line.titleTheirs = line.community;
+            line.version = jget<int>(lvl, "version", 0);
+            line.extreme = jstr(v, "mode") == "extreme";
+            line.showMode = true;
+            line.players = jget<int>(v, "players", 0);
+            line.maxPlayers = jget<int>(v, "max_players", 3);
+            // A room this game cannot play: another version of the rules, or of a campaign level.
+            const int rules = jget<int>(v, "rules", 0);
+            if (rules > 0 && rules != kCoopSimulationVersion) line.why = "autre version des règles : mettez le jeu à jour";
+            else if (!line.community && !jstr(lvl, "hash").empty() && levelHash(jstr(lvl, "id")) != jstr(lvl, "hash"))
+                line.why = "autre version du niveau : mettez le jeu à jour";
+            line.enabled = !busy_ && line.why.empty();
+            if (coopui::drawRoomLine(ui, "pub" + std::to_string(i), {list.x, ry, list.w - ui.s(14), rowH}, line)) connectRoom(jstr(v, "room"), 255);
+            ry += rowH + gap;
         }
         ui.popId();
         ui.endScroll();
@@ -1331,6 +1512,29 @@ public:
             leaveNet();
             return;
         }
+        // 2.121, online: public or private (the host changes it before the game; the others read it).
+        if (mode_ == 2) {
+            const bool open = jstr(lobby, "visibility") == "public";
+            const float rowH2 = ui.s(40);
+            if (host) {
+                const float segW = std::min(ui.s(300), box.w * 0.45f);
+                int vis = open ? 1 : 0;
+                if (coopui::segmented(ui, "roomvis", {box.x, y, segW, rowH2}, {"Privé", "Public"}, vis, !visBusy_) && (vis == 1) != open) setVisibility(vis == 1);
+                const std::string t = open ? "Listé dans « Salons publics » : tout joueur connecté peut entrer." : "Seuls vos amis invités entrent.";
+                const float room = box.w - segW - ui.s(14);
+                if (room > ui.s(60)) {
+                    const float fs = ui.fitFont(t, FontFace::Body, 14, room, 0.8f);
+                    ui.label(ui.elide(t, FontFace::Body, fs, room), {box.x + segW + ui.s(14), y + rowH2 * 0.5f}, fs, Color{185, 191, 230, 255}, Align::Left,
+                             FontFace::Body, VAlign::Middle);
+                }
+            } else {
+                const std::string t = open ? "Salon public : tout joueur connecté peut entrer." : "Salon privé : sur invitation de l'hôte.";
+                const float fs = ui.fitFont(t, FontFace::Body, 15, box.w, 0.8f);
+                ui.label(ui.elide(t, FontFace::Body, fs, box.w), {box.x, y + rowH2 * 0.5f}, fs, Color{185, 191, 230, 255}, Align::Left, FontFace::Body,
+                         VAlign::Middle);
+            }
+            y += rowH2 + ui.s(10);
+        }
         UIContext::ButtonStyle ps;
         ps.primary = true;
         if (host) {
@@ -1352,16 +1556,26 @@ public:
         }
         const float cardsH = rowY - ui.s(12) - y;
         const float cw = (box.w - ui.s(24)) / 3.0f;
+        // 2.121: the friends invited who are not in the room yet, one per free place (each can be cancelled there).
+        std::vector<std::string> waiting;
+        for (const std::string& id : roomInvited()) {
+            bool seated = false;
+            for (const auto& s : seats) seated = seated || jstr(s, "account") == id;
+            if (!seated) waiting.push_back(id);
+        }
+        size_t nextWaiting = 0;
         for (int i = 0; i < 3; ++i) {
             const Json* seat = nullptr;
             for (const auto& s : seats)
                 if (jget<int>(s, "seat", -1) == i) seat = &s;
-            drawNetSeat(i, {box.x + static_cast<float>(i) * (cw + ui.s(12)), y, cw, cardsH}, seat, host);
+            std::string pending;
+            if (!seat && host && mode_ == 2 && nextWaiting < waiting.size()) pending = waiting[nextWaiting++];
+            drawNetSeat(i, {box.x + static_cast<float>(i) * (cw + ui.s(12)), y, cw, cardsH}, seat, host, pending);
         }
         if (inviting_) drawInvite();
     }
 
-    void drawNetSeat(int i, const Rect& c, const Json* seat, bool host) {
+    void drawNetSeat(int i, const Rect& c, const Json* seat, bool host, const std::string& pending = {}) {
         UIContext& ui = g_.ui;
         Renderer& r = ui.r();
         const Color color = coopColor(i);
@@ -1377,6 +1591,28 @@ public:
                 bs.enabled = !roomId_.empty();
                 if (cframe::button(ui, "invite" + std::to_string(i), {c.x + in, y, w, ui.s(44)}, "Inviter un ami", bs)) inviting_ = true;
                 y += ui.s(56);
+                if (!pending.empty()) {
+                    // 2.121: a friend invited, not here yet: « Annuler l'invitation » next to their name.
+                    {
+                        i18n::Verbatim theirs;  // a player's name
+                        const std::string name = friendName(pending);
+                        const float fs = ui.fitFont(name, FontFace::Bold, 17, w, 0.7f);
+                        ui.label(ui.elide(name, FontFace::Bold, fs, w), {c.x + in, y}, fs, ui.theme().text, Align::Left, FontFace::Bold);
+                        y += ui.text().measure(name, FontFace::Bold, ui.s(fs)).y + ui.s(4);
+                    }
+                    const std::string st = "invité · en attente";
+                    const float sf = ui.fitFont(st, FontFace::Body, 14, w, 0.8f);
+                    ui.label(ui.elide(st, FontFace::Body, sf, w), {c.x + in, y}, sf, Color{185, 191, 230, 255}, Align::Left, FontFace::Body);
+                    y += ui.s(24);
+                    UIContext::ButtonStyle cs;
+                    cs.small = true;
+                    cs.danger = true;
+                    cs.enabled = !sending_.count(pending);
+                    if (y + ui.s(40) <= c.bottom() - in &&
+                        cframe::button(ui, "cancel" + std::to_string(i), {c.x + in, y, w, ui.s(40)}, "Annuler l'invitation", cs))
+                        cancelInvite(pending);
+                    y += ui.s(52);
+                }
             }
             const std::string t = mode_ == 1 ? "Place libre : un joueur du réseau local la prend en rejoignant la partie."
                                              : "Place libre : un ami invité la prend en rejoignant le salon.";
@@ -1434,13 +1670,25 @@ public:
             ui.beginScroll("friends", view, static_cast<float>(n) * (rowH + gap));
             float y = view.y - ui.scrollOffset();
             ui.pushId("friends");
+            const std::vector<std::string> inRoom = roomInvited();
             for (size_t i = 0; i < n; ++i) {
                 const Json& p = friends_[i].value("player", Json::object());
                 const std::string id = jstr(p, "id");
-                const bool done = invited_.count(id) > 0;
-                i18n::Verbatim theirs;
-                if (ui.listItem(std::to_string(i), {view.x, y, view.w - ui.s(14), rowH}, jstr(p, "username"), done, done ? "invité" : "") && !done)
-                    invite(id);
+                // 2.121: the relay's word (an invitation cancelled is no longer there).
+                const bool done = std::find(inRoom.begin(), inRoom.end(), id) != inRoom.end();
+                const coopui::FriendRow fr = coopui::friendRow(ui, {view.x, y, view.w - ui.s(14), rowH}, done);
+                {
+                    i18n::Verbatim theirs;
+                    if (ui.listItem(std::to_string(i), fr.item, jstr(p, "username"), done) && !done) invite(id);
+                }
+                if (done) {
+                    UIContext::ButtonStyle cs;
+                    cs.small = true;
+                    cs.danger = true;
+                    cs.enabled = !sending_.count(id);
+                    cs.fontSize = ui.fitFont("Annuler l'invitation", FontFace::Bold, 16, fr.cancel.w - ui.s(16), 0.6f);
+                    if (cframe::button(ui, "cancel" + std::to_string(i), fr.cancel, "Annuler l'invitation", cs)) cancelInvite(id);
+                }
                 y += rowH + gap;
             }
             ui.popId();
@@ -1480,32 +1728,37 @@ public:
         ui.endScroll();
     }
 
+    /// 2.121: the levels of a source, as the solo game shows them: the campaign planet by planet (a heading each,
+    /// a level locked as in solo shown with its reason, never chosen), the community by name.
     void drawLevelList() {
         UIContext& ui = g_.ui;
         Renderer& r = ui.r();
         r.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 200});
-        const float rowH = ui.s(64), gap = ui.s(8);
-        const float W = std::min(ui.s(720), ui.screenW() - ui.s(40));
-        const int count = countOfSource(source_);
-        const float listH = std::min(ui.screenH() - ui.s(220), static_cast<float>(count) * (rowH + gap));
+        const auto rows = coopPickRows(levels_, source_ == 1, [this](const CoopLevel& l) { return lockOf(l); });
+        const float rowH = ui.s(64), headH = ui.s(40), gap = ui.s(8);
+        float contentH = 0.0f;
+        for (const CoopPickRow& row : rows) contentH += (row.heading ? headH : rowH) + gap;
+        const float W = std::min(ui.s(760), ui.screenW() - ui.s(40));
+        const float listH = std::min(ui.screenH() - ui.s(220), contentH);
         const Rect box{(ui.screenW() - W) * 0.5f, (ui.screenH() - listH - ui.s(150)) * 0.5f, W, listH + ui.s(150)};
         cframe::panel(ui, box, true, 16);
-        const std::string title = source_ == 1 ? "Niveaux EXTRÊME de la communauté" : "Choisir un niveau EXTRÊME";
+        const std::string title = source_ == 1 ? "Niveaux de la communauté" : "Choisir un niveau";
         ui.label(title, {box.center().x, box.y + ui.s(36)}, ui.fitFont(title, FontFace::Title, 28, box.w - ui.s(48)), ui.theme().text, Align::Center,
                  FontFace::Title, VAlign::Middle);
         const Rect view{box.x + ui.s(24), box.y + ui.s(70), box.w - ui.s(48), listH};
-        ui.beginScroll("levellist", view, static_cast<float>(count) * (rowH + gap));
+        ui.beginScroll("levellist", view, contentH);
         float y = view.y - ui.scrollOffset();
         ui.pushId("levels");
-        for (size_t i = 0; i < levels_.size(); ++i) {
-            const CoopLevel& l = levels_[i];
-            if (l.community != (source_ == 1)) continue;
-            const std::string sub = l.community ? "par " + (l.author.empty() ? std::string("un joueur") : l.author) + " · version " + std::to_string(l.version)
-                                                : l.planet;
-            std::optional<i18n::Verbatim> theirs;  // a community level's title and author
-            if (l.community) theirs.emplace();
-            if (ui.listItem(std::to_string(i), {view.x, y, view.w - ui.s(14), rowH}, l.name, static_cast<int>(i) == level_, sub)) {
-                level_ = static_cast<int>(i);
+        for (const CoopPickRow& row : rows) {
+            if (row.heading) {
+                coopui::drawPlanetHeading(ui, {view.x, y, view.w - ui.s(14), headH}, row.title);
+                y += headH + gap;
+                continue;
+            }
+            const CoopLevel& l = levels_[static_cast<size_t>(row.level)];
+            if (coopui::drawLevelRow(ui, std::to_string(row.level), {view.x, y, view.w - ui.s(14), rowH}, row, row.level == level_, l.community) &&
+                !row.locked) {
+                level_ = row.level;
                 choosingLevel_ = false;
                 ui.setFocus("coop/level");
             }
@@ -1561,6 +1814,15 @@ public:
     std::future<Installed> installFuture_;
     Json invitations_, friends_;
     std::set<std::string> invited_;
+    // 2.121: the invitations being sent or cancelled; a room created public; the list shown (0: the invitations,
+    // 1: the public rooms); the public rooms and an administrator's invitations to a test, as last read.
+    std::set<std::string> sending_;
+    bool createPublic_ = false, visBusy_ = false, answering_ = false;
+    int onlineList_ = 0;
+    Json publicRooms_ = Json::array(), raidTests_ = Json::array();
+    std::string answerError_;
+    int64_t skew_ = 0;
+    float pubTimer_ = 0.0f;
     std::shared_ptr<int> life_ = std::make_shared<int>(0);
     bool ready_ = false, busy_ = false, inviting_ = false;
     float invTimer_ = 0.0f;
