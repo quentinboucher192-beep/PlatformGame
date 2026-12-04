@@ -2499,7 +2499,8 @@ faisceau partant d'eux. Une arrivée dont le chemin passe par l'un d'eux a pour 
 d'embarquement »). Le journal : « Plans d'embarquement : n appels, n plans (n arrivent dans la copie), n gardés par les
 faisceaux, n arrivés au bout de leur section, n sections gagnées ».
 
-**Dans un entraînement**, à chaque nouvelle meilleure course, quand ni une attente ni une arène ne demandent le tour :
+**Dans un entraînement** (avec `--platform-rounds`, **éteint par défaut** : la mesure ci-dessous), à chaque nouvelle
+meilleure course, quand ni une attente ni une arène ne demandent le tour :
 ses passages aux plateformes (`studyPlatforms`) sont dits (journal ; l'onglet IA : « La meilleure course perd 2.7 s aux
 plateformes mobiles de la section 3 (0.4 s à les attendre, 2.3 s tombée ou à remonter). ») ; pour le passage qui perd le
 plus (0,5 s au moins), les plans d'embarquement depuis l'état de la meilleure course une seconde avant le passage, à son
@@ -2512,7 +2513,47 @@ essayeurs, les plans proposés au faisceau comme des pistes, l'arrivée en avanc
 
 ### Mesure des plans d'embarquement (A/B)
 
-PLATFORM_AB
+Le protocole de 2.118 et 2.119 : chaque bras lancé comme le jeu le lance (`--until-stopped --round 10 --threads 2 --portfolio
+--director --advice … --memory … --save-partial …`, mémoire vide), **20 min**, les deux bras d'une graine ensemble (deux
+`cosmic_tas` à la fois, 2 fils chacun, sur 4 cœurs) ; A sans les plans d'embarquement (`--no-platforms`), B avec.
+`sylvanox_01` depuis la course 1:25.567 (le protocole de 2.118 : la porte o171 ouverte 6 s plus tôt change la phase des
+plateformes de la section 3) ; `pyralis_04` depuis la course 1:30.025 du lot ci-dessus.
+
+**Première mesure : tout allumé** (B : les plans dans le faisceau **et** le tour sur le passage où la meilleure course perd
+du temps). « Section 3 » : son temps sur la meilleure course (les plateformes o186 à o188) ; « premier gain » : quand le
+tour sur l'attente (2.118) trouve sa première course plus rapide que celle de départ ; « plans » : appels, plans, gardés
+par les faisceaux, sections gagnées.
+
+| Graine | A : meilleure course | B : meilleure course | B − A | section 3 (A / B) | premier gain (A / B) | plans de B | essais (A / B) |
+|---|---|---|---|---|---|---|---|
+| `sylvanox_01` 401 | 1:18.092 | **1:16.658** | −1,434 s | 8,750 / 8,450 s | 446 / **50 s** | 112, 370, 144, 3 | 1 613 999 / 1 585 823 |
+| `sylvanox_01` 402 | 1:16.567 | **1:15.325** | −1,242 s | 9,517 / 8,850 s | 524 / **68 s** | 98, 334, 136, 1 | 1 585 339 / 1 487 233 |
+| `sylvanox_01` 403 | **1:14.625** | 1:23.908 | +9,283 s | 8,617 / 13,500 s | 98 / 346 s | 105, 357, 168, 0 | 1 764 771 / 1 659 872 |
+| `pyralis_04` 411 | **1:27.450** | 1:30.025 | +2,575 s | — | — | 171, 630, 356, 2 | 3 799 048 / 3 050 001 |
+| `pyralis_04` 412 | **1:25.475** | 1:30.017 | +4,542 s | — | — | 188, 714, 421, 2 | 3 926 786 / 2 870 642 |
+| `pyralis_04` 413 | 1:28.292 | **1:27.692** | −0,600 s | — | — | 146, 558, 357, 0 | 2 196 062 / 3 884 713 |
+
+Ce qui se lit, sans l'arranger :
+
+* **Sur `sylvanox_01`, les plans d'embarquement font passer les plateformes juste après la porte ouverte plus tôt** : dans
+  le tour sur l'attente (2.118), B trouve sa première course plus rapide en **50 et 68 s** aux graines 401 et 402 (A : 446 et
+  524 s), une section gagnée par un plan à la graine 401 ; la section 3 de sa meilleure course est 0,3 et 0,7 s plus courte.
+  Ensuite les deux bras font la même chose (la branche portée sur l'avance de la section 3 : 6,4 à 6,8 s) et B finit 1,43 et
+  1,24 s devant. À la graine 403, la branche de B trouve **1:17.175, refusée** (« Nova passe à travers un solide à
+  75,792 s » : le défaut de physique que 2.118 a déjà rencontré, que le contrôle « jamais à travers un mur » arrête) : B reste
+  à 1:23.908, 9,3 s derrière A. Le tour sur les plateformes ne s'est jamais lancé sur ce niveau en 20 min (l'attente, puis la
+  branche, passent avant ; à la graine 401, il partait à la 20ᵉ minute, sur l'ascenseur de la section 5, ses plans 1,075 s
+  plus tôt que la course).
+* **Sur `pyralis_04`, le tour sur les plateformes coûte** : à chaque graine, B le donne à l'ascenseur o59 de la section 2 (un
+  plan y passe 1,3 à 1,6 s plus tôt) ; tous les essayeurs y finissent la section 1,1 à 1,4 s plus tôt, mais la suite de la
+  meilleure course ne s'y raccorde pas, et la branche qui porte l'avance finit 7 s plus lente (1:37.225 à 411, 1:32.692 à
+  412) en un tour. Pendant ce temps, A cherche la section 1 avec le partage des essayeurs, dont l'autre section, le boss de
+  la section 5 : c'est là que viennent ses gains (2,3 à 4,5 s). Ce tour est donc **éteint par défaut** (`--platform-rounds`
+  l'allume).
+* **Le coût** des plans dans le faisceau : 10 à 12 s de planification par entraînement de 20 min sur `sylvanox_01`, 57 à 74 s
+  sur `pyralis_04` (dix plateformes, souvent près de Nova) ; les essais comptés de B : −2 à −7 % sur `sylvanox_01`.
+
+PLATFORM_AB3
 
 ## « À propos » de l'IA (fenêtre d'explication)
 
