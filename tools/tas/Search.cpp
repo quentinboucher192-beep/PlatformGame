@@ -2014,7 +2014,11 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
             } else {
                 const bool following = onGuide();
                 const auto gs = guidesFor(s);
-                std::vector<Arrival> all = searchSection(s, std::min(deadline, now + share * 3), normal, gs);
+                // 2.113: no run to start from (the first phase): the section may take the rest of the round — the next
+                // section cannot be searched before it, and a round cut at three shares started it again from scratch
+                // at the next one (SearchOptions::wholeRoundSections).
+                const auto until = opt.wholeRoundSections && !guide.finishes() ? deadline : std::min(deadline, now + share * 3);
+                std::vector<Arrival> all = searchSection(s, until, normal, gs);
                 if (!gs.empty() && !following) {
                     ++out.guidedSections;
                     if (std::any_of(all.begin(), all.end(), [](const Arrival& a) { return a.guide >= 0; })) ++out.guideArrivals;

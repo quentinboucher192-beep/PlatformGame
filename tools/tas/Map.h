@@ -63,4 +63,10 @@ private:
     std::unordered_map<uint64_t, int8_t> current_;  // per spot key seen: on the best run now (1) or not (0)
 };
 
+/// 2.113: a thought into the progress file's list (its last TasThought::kMax). When it is full, the oldest observation of
+/// the trajectories (« spot », « no_gain »: a few a second while they search) leaves first: the decisions, the gains and
+/// the verifications stay longer. Before, a training's IA tab held almost nothing else (56 of its 60 thoughts in a
+/// window round of sylvanox_01): what the training had decided was gone within a minute.
+void pushThought(std::vector<TasThought>& list, TasThought t);
+
 }  // namespace cosmic::tas

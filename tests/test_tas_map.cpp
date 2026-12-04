@@ -364,6 +364,29 @@ TEST_CASE("tas map (2.113): during the first phase the beam's essayeurs are coun
     CHECK(tasadmin::trainingPhaseText(p) == "Phase 2 · amélioration de la meilleure course : sections 4 et 6");
 }
 
+TEST_CASE("tas map (2.113): the thoughts kept — the trajectories' chatter leaves first, the decisions stay") {
+    // A window round: the front decided, a run verified, then the trajectories observe a few places a second.
+    std::vector<TasThought> list;
+    auto add = [&](const char* kind, const char* code) {
+        TasThought t;
+        t.kind = kind;
+        t.code = code;
+        tas::pushThought(list, t);
+    };
+    add("decide", "frontier");
+    add("decide", "share");
+    add("verify", "verified");
+    for (int i = 0; i < 200; ++i) add("observe", i % 2 ? "no_gain" : "spot");
+    CHECK(list.size() == TasThought::kMax);
+    // (before 2.113 the oldest left first: after 57 observations the three decisions were gone)
+    CHECK(list[0].code == "frontier" && list[1].code == "share" && list[2].code == "verified");
+    CHECK(list.back().code == "no_gain");
+    // Only decisions: the oldest leaves, the list bounded.
+    for (int i = 0; i < 100; ++i) add("decide", "plan_bandit");
+    CHECK(list.size() == TasThought::kMax);
+    for (const TasThought& t : list) CHECK(t.code == "plan_bandit");
+}
+
 TEST_CASE("tas map: the advice board — received, tested on its core, reported, its run's verdict") {
     std::vector<std::string> said;
     std::mutex m;

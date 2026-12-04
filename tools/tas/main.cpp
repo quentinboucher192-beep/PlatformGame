@@ -216,8 +216,7 @@ struct Training {
         x.n = t.n;
         if (x.n.size() > TasThought::kNumbers) x.n.resize(TasThought::kNumbers);
         x.s = t.s;
-        p.thoughts.push_back(std::move(x));
-        if (p.thoughts.size() > TasThought::kMax) p.thoughts.erase(p.thoughts.begin());
+        tas::pushThought(p.thoughts, std::move(x));  // (2.113: the trajectories' chatter leaves first)
     }
 
     void write() {
@@ -430,6 +429,7 @@ int main(int argc, char** argv) {
     // 2.113: a boss's wounds counted by its phase (Course::bossByPhase); --boss-hp: by its whole health, as before (the A/B).
     if (flag("--boss-hp")) tas::Course::bossByPhase = false;
     opt.chargeMoves = !flag("--no-charge-moves");  // 2.113: the moves that charge a power by holding its key (the A/B)
+    opt.wholeRoundSections = flag("--whole-round-sections");  // 2.113: the first phase's sections may take the rest of the round (measured, off)
     // 2.113: in a training with the portfolio, --first-refine <s>: the first run found refined that long, then the round ends
     // and the next ones improve it section by section (-1, the default: to the round's end).
     opt.firstRefineSeconds = untilStopped && (flag("--portfolio") || !value("--arms", "").empty()) ? std::atof(value("--first-refine", "-1").c_str()) : -1.0;

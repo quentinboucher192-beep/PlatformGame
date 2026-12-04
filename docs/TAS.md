@@ -116,7 +116,7 @@ cmake --build build --target cosmic_tas
 | `--train-value [--value-run <replay>]… [--value-epochs <n>] [--value-holdout <replay>]… [--value-fresh] [--value-refit] [--value-quantile <q>]` | l'entraînement du réseau hors recherche : les courses données ajoutées à ses situations, `n` passes (30), son erreur sur les courses mises à part et le long de chaque `--value-holdout`, puis rien d'autre ; `--value-fresh` repart de rien, `--value-refit` refait le réseau sur les situations gardées, `q` le quantile visé (0,25) |
 | `--value-eval <replay>` | l'erreur du réseau le long de cette course (jamais apprise), puis rien d'autre |
 | `--value-dir <dossier>` | ailleurs que `<dossier utilisateur>/tas/value/` |
-| `--zones`, `--first-refine <s>` | (2.113, éteints : la mesure) la section principale d'un tour choisie par le partage au lieu du front ; la première course trouvée affinée `s` secondes au plus, puis le tour finit ; voir [le diagnostic](#la-simulation-22-en-partant-de-rien--le-diagnostic-2113) |
+| `--zones`, `--first-refine <s>`, `--whole-round-sections` | (2.113, éteints : la mesure) la section principale d'un tour choisie par le partage au lieu du front ; la première course trouvée affinée `s` secondes au plus, puis le tour finit ; sans course, une section qui peut prendre le reste du tour ; voir [le diagnostic](#la-simulation-22-en-partant-de-rien--le-diagnostic-2113) |
 | `--boss-hp`, `--no-charge-moves` | (2.113) un boss compté par sa santé sur tout le combat au lieu de phase par phase ; sans les coups qui chargent un pouvoir (pour comparer) |
 
 La course trouvée est **vérifiée** avant d'être écrite ; un fichier qui garde une course plus
@@ -842,6 +842,13 @@ configuration rappelée ou apprise, une branche, une course vérifiée, une cour
 fichier de progression garde les 60 dernières, l'état de chaque essayeur (sa stratégie, ses
 sections, ses essais) et les configurations de la mémoire qui ont le plus gagné.
 
+**Les pensées gardées (2.113).** Le fichier de progression garde 60 pensées ; pendant qu'elles cherchent, les
+trajectoires en ajoutent plusieurs par seconde (« À x … la course perd … », « … aucune ne rejoint la course plus
+tôt ») : dans un tour en fenêtre de `sylvanox_01`, 56 des 60 pensées en étaient, et ce que l'entraînement avait
+décidé (le front, le partage, la course vérifiée) disparaissait en une minute de l'onglet « IA ». Quand la liste est
+pleine, la plus ancienne de ces observations part d'abord ; les décisions, les gains et les vérifications restent
+(`tas::pushThought`, `tests/test_tas_map.cpp`, « the thoughts kept »).
+
 **Deux défauts corrigés (2.113).**
 
 * **Des trajectoires sans endroit à chercher.** Quand les trajectoires ont cherché chaque endroit de la meilleure
@@ -849,7 +856,10 @@ sections, ses essais) et les configurations de la mémoire qui ont le plus gagn�
   plancher (15 % du temps) les mettait d'abord tant que leur part restait dessous, et une tranche sans endroit
   revient aussitôt — sa part ne montait presque pas. Chaque tirage rejouait la meilleure course pour rien ; à côté
   de l'exploration (le partage « trajectoires + exploration » du directeur), leurs cœurs attendaient la fin de la
-  tranche de l'exploration. Maintenant le portefeuille note la meilleure course où elles n'ont plus rien
+  tranche de l'exploration. (Lu dans le code ; dans la mesure de cette nuit — un tour de 10 min sur la section 1,
+  les trajectoires épuisées à 6,9 min avec déjà 2,5 min de temps —, le bandit ne les a plus tirées : le défaut ne
+  se montre que quand elles s'épuisent sous leur plancher, une petite fenêtre vite cherchée.) Maintenant le
+  portefeuille note la meilleure course où elles n'ont plus rien
   (`Portfolio::trajectoryDone`) et ne les tire plus, ni dans la part du faisceau ni après, jusqu'à une course plus
   rapide (`tests/test_tas_portfolio.cpp`, « the trajectories are never drawn while they have no place left »).
 * **Jamais avant le départ du chrono.** Les endroits des trajectoires commençaient à l'image 0 : pendant l'intro et
@@ -1239,6 +1249,13 @@ Ce qui a été mesuré et **laissé éteint** :
   fin de son tour (sur `sylvanox_01` : 9 min, −75 ms). Les tours suivants n'ont pas fait mieux au même rythme
   (le front ci-dessus : −84 ms en 15 min, puis la branche) : rien ne justifie de couper l'affinage ; l'option reste
   pour la mesure.
+* **Une section de la première phase qui prend le reste du tour (`--whole-round-sections`)** : sans course, une
+  section reçoit au plus trois parts du tour ; coupée là, le tour finit et le suivant la reprend depuis son début
+  (l'arène de 12 de `sylvanox_03` laissée à 2 ennemis, puis recommencée). Avec l'option, elle peut prendre le reste du
+  tour (la suivante ne peut pas être cherchée avant elle). Mesuré (`sylvanox_03` de rien, tours de 3 min, 24 min,
+  2 essayeurs, graine 51, les deux à la fois) : première course à **10,8 min** (1:48.033) contre 13,8 min
+  (1:44.008) ; au bout des 24 min, 1:48.025 contre **1:43.992**. Plus tôt, mais plus lente, sur une graine : laissé
+  éteint.
 * **Ce qui reste** : l'arène de 12 ennemis de `sylvanox_03` (le faisceau n'y arrive pas en 15 min) et un boss de
   huit phases en un seul tour ; la mémoire des configurations et le réseau de neurones n'ont pas été remesurés
   sous la simulation 22 cette nuit.

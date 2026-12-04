@@ -99,6 +99,10 @@ struct SearchOptions {
     double firstRefineSeconds = -1.0;
     /// 2.113: the moves that hold the key of a power charged by holding it (chargedKeys); --no-charge-moves: off (the A/B).
     bool chargeMoves = true;
+    /// 2.113: a round over the whole level without a run that finishes (the first phase): each section may take the rest
+    /// of the round instead of three shares of it (a section cut there was searched again from its start at the next
+    /// round: sylvanox_03's arena of 12 down to 2 when cut, never finished in four rounds). Off by default (the A/B: docs/TAS.md « le diagnostic »); --whole-round-sections.
+    bool wholeRoundSections = false;
     /// The planner (docs/TAS.md « Le planificateur »): plans in BodySim offered to the beams as one
     /// more source of candidates, at each section's start and every `plannerEvery` generations
     /// (--no-planner: off, for A/B tests).
