@@ -100,6 +100,11 @@ public:
         float behind = 0.25f;   // s: further behind the best run at equal progress, a variation is dropped
         int seeds = 3;          // the best variations of the grid refined frame by frame
         int rejoins = 4;        // re-joins tried per spot (the largest leads first)
+        /// 2.116: a power's key also pressed turned back (the direction away from the spot's), and a re-join looked for
+        /// after the best run's wait when it stands still: a receptor Nova has passed, behind her, lit at once instead of
+        /// waiting (sylvanox_01, section 3: the best run of a training stood 6 s before the door o171, then turned to fire
+        /// the wave at o172). Measured: the re-join found (5,5 s), not converted into a faster run: off; --back-keys.
+        bool backKeys = false;
         float fromClock = 0.0f, toClock = 1.0e9f;  // only the spots whose start is within (the clock, s)
         TrajectoryMemory* memory = nullptr;  // the configurations already solved (Memory.h; none: not used)
         std::string level;                   // where a configuration is found (the memory's note)

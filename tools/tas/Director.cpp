@@ -55,7 +55,7 @@ Director::Plan Director::decide(float bestClock, int first, int last) {
     } else {
         // Otherwise the strategy that gained the most for its time lately (the bandit), the
         // exploration keeping a core when the other one can share.
-        const int a = P_.pick(false);
+        const int a = P_.pick(false, bestClock);
         if (a < 0 && plan.parts.empty()) return plan;
         if (a >= 0) {
             const std::string& id = P_.id(a);

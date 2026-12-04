@@ -133,6 +133,38 @@ TEST_CASE("tas portfolio: the bandit gives the time to the arm that improves, an
     CHECK(same);
 }
 
+TEST_CASE("tas portfolio (2.113): the trajectories are never drawn while they have no place left on the best run") {
+    ContentDatabase content;
+    content.reload();
+    auto level = content.loadLevel("sylvanox_01");
+    CHECK(level.has_value());
+    if (!level) return;
+    tas::Portfolio P(content, *level, RunCategory::AnyPercent, 2, 1);
+    const int traj = P.bandit().find(tas::Portfolio::kTrajectory);
+    CHECK(traj >= 0);
+    // Slices of 10 CPU-seconds, no gain: the trajectories' floor (15 %) draws them regularly...
+    auto draws = [&](bool beamPart, float best, int n) {
+        int t = 0;
+        for (int i = 0; i < n; ++i) {
+            const int a = P.pick(beamPart, best);
+            CHECK(a >= 0);
+            t += a == traj ? 1 : 0;
+            // (an exhausted slice returned at once: before 2.113 its share never reached its floor)
+            P.record(a, a == traj ? 0.5 : 10.0, best, best);
+        }
+        return t;
+    };
+    CHECK(draws(true, 78.942f, 40) > 0);
+    // ...until they have searched every place of this best run: then never, in the beam's part or after it.
+    P.trajectoryDone(78.942f);
+    CHECK(P.trajectoryDoneFor(78.942f));
+    CHECK(draws(true, 78.942f, 60) == 0);
+    CHECK(draws(false, 78.942f, 60) == 0);
+    // A faster run: their places are new, they are drawn again.
+    CHECK(!P.trajectoryDoneFor(78.867f));
+    CHECK(draws(true, 78.867f, 60) > 0);
+}
+
 TEST_CASE("tas portfolio: branch-and-bound never prunes the best run's own states") {
     Shipped S;
     if (!S.ok) return;

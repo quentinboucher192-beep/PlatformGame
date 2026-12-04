@@ -217,8 +217,7 @@ struct Training {
         x.n = t.n;
         if (x.n.size() > TasThought::kNumbers) x.n.resize(TasThought::kNumbers);
         x.s = t.s;
-        p.thoughts.push_back(std::move(x));
-        if (p.thoughts.size() > TasThought::kMax) p.thoughts.erase(p.thoughts.begin());
+        tas::pushThought(p.thoughts, std::move(x));  // (2.113: the trajectories' chatter leaves first)
     }
 
     void write() {
@@ -428,6 +427,10 @@ int main(int argc, char** argv) {
     opt.phaseLeads = !flag("--no-phase-leads");
     opt.transpositions = !flag("--no-tt");  // 2.111: the transposition table (Transposition.h)
     opt.floor2111 = flag("--floor-2111");   // 2.111.1: the floors of 2.111 (the A/B of « Le plancher »)
+    // 2.113: a boss's wounds counted by its phase (Course::bossByPhase); --boss-hp: by its whole health, as before (the A/B).
+    if (flag("--boss-hp")) tas::Course::bossByPhase = false;
+    opt.chargeMoves = !flag("--no-charge-moves");  // 2.113: the moves that charge a power by holding its key (the A/B)
+    opt.wholeRoundSections = flag("--whole-round-sections");  // 2.113: the first phase's sections may take the rest of the round (measured, off)
     // 2.113: in a training with the portfolio, --first-refine <s>: the first run found refined that long, then the round ends
     // and the next ones improve it section by section (-1, the default: to the round's end).
     opt.firstRefineSeconds = untilStopped && (flag("--portfolio") || !value("--arms", "").empty()) ? std::atof(value("--first-refine", "-1").c_str()) : -1.0;
@@ -480,6 +483,7 @@ int main(int argc, char** argv) {
     if (portfolio) {
         portfolio->trajectory().options().level = levelId;
         portfolio->trajectory().options().category = category;
+        portfolio->trajectory().options().backKeys = flag("--back-keys");  // (2.116: a power fired turned back — measured, off by default)
         if (!flag("--no-memory")) {
             const std::string mf = value("--memory", "");
             const fs::path memoryFile = mf.empty() ? Paths::userDir() / "tas" / "memory.json" : Paths::fromUtf8(mf);
@@ -1502,6 +1506,7 @@ int main(int argc, char** argv) {
         tas::TrajectoryOptimizer traj;
         traj.options().fromClock = static_cast<float>(std::atof(value("--traj-from", "0").c_str()));
         traj.options().toClock = static_cast<float>(std::atof(value("--traj-to", "1e9").c_str()));
+        traj.options().backKeys = flag("--back-keys");  // (2.116: a power fired turned back — measured, off by default)
         tas::Slice sl;
         sl.best = best;
         sl.bestClock = sims[0]->study(best).clock;
@@ -1879,6 +1884,13 @@ int main(int argc, char** argv) {
         tas::Sim sim(content, *level, course, category);
         size_t through = 0;
         std::vector<InputFrame> prefix = tas::throughSections(sim, r, through, want);
+        {
+            // 2.116: a lead inside its section (--traj-out of a re-join that the best run's rest does not carry to the
+            // section's end): the replay finishes no section after `want`, its frames past it are the lead — kept whole.
+            size_t all = 0;
+            tas::throughSections(sim, r, all);
+            if (all == want && through == want && r.size() > prefix.size()) prefix = r;
+        }
         const size_t sections = course.sectionEnds().size();
         if (through < want || through >= sections)
             return finish(TasPhase::Failed, "Branche : la course doit finir la section " + std::to_string(want) + " et en laisser au moins une après", 2);

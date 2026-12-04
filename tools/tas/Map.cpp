@@ -200,4 +200,12 @@ void MapExport::fill(TasProgress& p, const std::vector<TrajectorySpot>& reports)
     }
 }
 
+void pushThought(std::vector<TasThought>& list, TasThought t) {
+    list.push_back(std::move(t));
+    if (list.size() <= TasThought::kMax) return;
+    const auto chatter = [](const TasThought& x) { return x.kind == "observe" && (x.code == "spot" || x.code == "no_gain"); };
+    auto it = std::find_if(list.begin(), list.end() - 1, chatter);
+    list.erase(it != list.end() - 1 ? it : list.begin());
+}
+
 }  // namespace cosmic::tas

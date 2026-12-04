@@ -21,6 +21,7 @@
 #include "game/levels/LevelData.h"
 #include "game/player/Player.h"
 #include "game/powers/Power.h"
+#include "game/powers/PowerDefinition.h"
 #include "game/tas/ArenaWorld.h"
 #include "tools/tas/Bound.h"
 #include "tools/tas/Course.h"
@@ -95,6 +96,21 @@ std::vector<int8_t> actionsOf(const GameWorld& w) {
     return a;
 }
 
+}  // namespace
+
+std::vector<std::pair<int8_t, uint8_t>> chargedKeys(const GameWorld& w) {
+    std::vector<std::pair<int8_t, uint8_t>> out;
+    for (const auto& p : w.player().powers()) {
+        if (p->trigger() == PowerTrigger::Passive) continue;
+        const float t = std::max(p->def().param("chargeTime", 0.0f), p->def().param("chargeMax", 0.0f));
+        if (!(t > 0.0f)) continue;
+        out.push_back({static_cast<int8_t>(p->key()), static_cast<uint8_t>(std::clamp(static_cast<int>(std::lround(t * 120.0f)), 30, 220))});
+    }
+    return out;
+}
+
+namespace {
+
 struct Tuning {
     int beam = 40;
     int moves = 14;  // moves tried per state
@@ -115,6 +131,7 @@ struct Node {
     Pad pad;
     Progress p;
     std::vector<int8_t> actions;  // what can be pressed there (actionsOf)
+    std::vector<std::pair<int8_t, uint8_t>> charges;  // 2.113: the keys of the powers charged by holding them, and their full charge (frames)
     int slots = 1;                // power slots (the answers to an offer)
     std::unique_ptr<ArenaWorld::State> snap;
     std::vector<Vec2> trail;      // 2.113: Nova's feet every kTrailStep steps of its last moves (what the screens draw)
@@ -669,6 +686,21 @@ std::vector<Move> Worker::movesFor(const Node& n, const Tuning& t) {
         }
         out.push_back(m);
     }
+    // 2.113: a power charged by holding its key: a longer move that holds it (the least charge, a full one, a little
+    // more) and lets it go, toward either side or standing — now and then, every state when the beam stalls.
+    if (sh_.opt.chargeMoves && !n.charges.empty() && !out.empty() && rng_.chance(t.len > 16 ? 1.0f : 0.25f)) {
+        const auto& [key, full] = n.charges[static_cast<size_t>(rng_.rangeInt(0, static_cast<int>(n.charges.size()) - 1))];
+        const int pick = rng_.rangeInt(0, 2);
+        const int hold = pick == 0 ? 31 : pick == 1 ? full + 1 : std::min(240, full + 13);
+        const bool held = (n.pad.held & (1u << key)) != 0;
+        Move m;
+        m.dir = rng_.chance(0.25f) ? 0 : (rng_.chance(0.5f) ? 1 : -1);
+        m.action = key;
+        m.actionAt = held ? 1 : 0;
+        m.actionHold = static_cast<uint8_t>(hold);
+        m.len = static_cast<uint8_t>(std::min(255, m.actionAt + hold + 2 + rng_.rangeInt(0, 8)));
+        out.back() = m;
+    }
     return out;
 }
 
@@ -737,6 +769,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
         root.pad = basePad_;
         root.p = baseProgress_;
         root.actions = actionsOf(world_.world());
+        root.charges = chargedKeys(world_.world());
         root.slots = world_.world().player().powerSlots();
         beam.push_back(std::move(root));
     };
@@ -1095,6 +1128,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
             n.pad = c.pad;
             n.p = c.p;
             n.actions = actionsOf(world_.world());
+            n.charges = chargedKeys(world_.world());
             n.slots = world_.world().player().powerSlots();
             treeParent.push_back(parentTree);
             treeFrames.push_back(std::move(c.frames));
@@ -1114,9 +1148,9 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
         if (gen % 25 == 0 && index_ == 0) {
             const Progress& p = cands[static_cast<size_t>(order.front())].p;
             char line[512];
-            std::snprintf(line, sizeof line, "    génération %d : %.1f s, repère %d, potentiel %.0f px, jalons %d, pieds (%.0f, %.0f), état %d, santé %d, morts %d, arène %d (%d), faisceau %d, coups %d x %d pas", gen,
+            std::snprintf(line, sizeof line, "    génération %d : %.1f s, repère %d, potentiel %.0f px, jalons %d, pieds (%.0f, %.0f), état %d, santé %d, morts %d, arène %d (%d), boss %.2f, blessures %.2f, faisceau %d, coups %d x %d pas", gen,
                           static_cast<double>(p.clock), p.waypoint, static_cast<double>(p.potential), p.milestones, static_cast<double>(p.feet.x),
-                          static_cast<double>(p.feet.y), p.state, p.health, p.deaths, p.fighting ? 1 : 0, p.enemiesLeft, tune.beam, tune.moves, tune.len);
+                          static_cast<double>(p.feet.y), p.state, p.health, p.deaths, p.fighting ? 1 : 0, p.enemiesLeft, static_cast<double>(p.bosses), static_cast<double>(p.wounds), tune.beam, tune.moves, tune.len);
             sh_.log(line);
         }
     }
@@ -1729,11 +1763,14 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
         return r;
     };
     auto sectionLine = [&](size_t s, const Arrival& w, const Ranked* how) {
-        char line[360];
-        std::snprintf(line, sizeof line, "Section %zu/%zu : %.3f s au chrono (%zu pas), santé %d, fin %s %.3f s, %lld essais (abandonnés : %lld au point de passage, %lld à la fin ; doublons %lld)",
-                      s + 1, sections, static_cast<double>(w.p.clock), run.size(), w.p.health, how && how->j.measured ? "mesurée" : "estimée",
-                      static_cast<double>(how ? how->finish() : 0.0f), static_cast<long long>(sh.explored.load()), static_cast<long long>(sh.prunedSplit.load()),
-                      static_cast<long long>(sh.prunedFinish.load()), static_cast<long long>(sh.duplicates.load()));
+        char line[360], fin[64];
+        // (2.113: no run to measure or estimate the finish by — the first phase —, or a section kept as it is: no number)
+        const float f = how ? how->finish() : 0.0f;
+        if (f > 0.0f && f < 1.0e5f) std::snprintf(fin, sizeof fin, "fin %s %.3f s", how->j.measured ? "mesurée" : "estimée", static_cast<double>(f));
+        else std::snprintf(fin, sizeof fin, "fin non estimée");
+        std::snprintf(line, sizeof line, "Section %zu/%zu : %.3f s au chrono (%zu pas), santé %d, %s, %lld essais (abandonnés : %lld au point de passage, %lld à la fin ; doublons %lld)",
+                      s + 1, sections, static_cast<double>(w.p.clock), run.size(), w.p.health, fin, static_cast<long long>(sh.explored.load()),
+                      static_cast<long long>(sh.prunedSplit.load()), static_cast<long long>(sh.prunedFinish.load()), static_cast<long long>(sh.duplicates.load()));
         log(line);
     };
 
@@ -1918,7 +1955,10 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
                 };
             }
             P.runSlice(a, sl);
-            if (opt.director && P.id(a) == Portfolio::kTrajectory && P.trajectory().exhausted()) opt.director->trajectoriesExhausted(bestClock);
+            if (P.id(a) == Portfolio::kTrajectory && P.trajectory().exhausted()) {
+                P.trajectoryDone(bestClock);
+                if (opt.director) opt.director->trajectoriesExhausted(bestClock);
+            }
         }
         arm = Portfolio::kBeam;
         const double secs = std::chrono::duration<double>(Clock::now() - t0).count();
@@ -1975,7 +2015,11 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
             } else {
                 const bool following = onGuide();
                 const auto gs = guidesFor(s);
-                std::vector<Arrival> all = searchSection(s, std::min(deadline, now + share * 3), normal, gs);
+                // 2.113: no run to start from (the first phase): the section may take the rest of the round — the next
+                // section cannot be searched before it, and a round cut at three shares started it again from scratch
+                // at the next one (SearchOptions::wholeRoundSections).
+                const auto until = opt.wholeRoundSections && !guide.finishes() ? deadline : std::min(deadline, now + share * 3);
+                std::vector<Arrival> all = searchSection(s, until, normal, gs);
                 if (!gs.empty() && !following) {
                     ++out.guidedSections;
                     if (std::any_of(all.begin(), all.end(), [](const Arrival& a) { return a.guide >= 0; })) ++out.guideArrivals;
@@ -2074,7 +2118,7 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
             auto passEnd = windowEnd;
             int beamArm = -1;
             if (opt.portfolio) {
-                const int a = opt.portfolio->pick(true);
+                const int a = opt.portfolio->pick(true, bestClock);
                 if (a < 0) break;
                 if (opt.portfolio->id(a) != Portfolio::kBeam) {
                     armSlice(a, std::min(windowEnd, Clock::now() + std::chrono::milliseconds(static_cast<int64_t>(opt.portfolio->sliceSeconds * 1000.0))), [] {});
@@ -2363,7 +2407,10 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
                 const double secs = std::chrono::duration<double>(Clock::now() - t0).count();
                 for (size_t k = 0; k < plan.parts.size(); ++k) {
                     opt.director->done(plan.parts[k], before, partBest[k], secs);
-                    if (P.id(plan.parts[k].arm) == Portfolio::kTrajectory && P.trajectory().exhausted()) opt.director->trajectoriesExhausted(bestClock);
+                    if (P.id(plan.parts[k].arm) == Portfolio::kTrajectory && P.trajectory().exhausted()) {
+                        P.trajectoryDone(bestClock);
+                        opt.director->trajectoriesExhausted(bestClock);
+                    }
                 }
                 char line[240];
                 std::string names;
@@ -2373,7 +2420,7 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
                 log(line);
                 continue;
             }
-            const int a = opt.portfolio->pick(false);
+            const int a = opt.portfolio->pick(false, bestClock);
             if (a < 0) break;
             armSlice(a, refineUntil, refineSlice);
         }

@@ -97,6 +97,12 @@ struct SearchOptions {
     /// improve the run section by section; a long refinement of a run just found gains little (sylvanox_01: 75 ms in
     /// 9 minutes).
     double firstRefineSeconds = -1.0;
+    /// 2.113: the moves that hold the key of a power charged by holding it (chargedKeys); --no-charge-moves: off (the A/B).
+    bool chargeMoves = true;
+    /// 2.113: a round over the whole level without a run that finishes (the first phase): each section may take the rest
+    /// of the round instead of three shares of it (a section cut there was searched again from its start at the next
+    /// round: sylvanox_03's arena of 12 down to 2 when cut, never finished in four rounds). Off by default (the A/B: docs/TAS.md « le diagnostic »); --whole-round-sections.
+    bool wholeRoundSections = false;
     /// The planner (docs/TAS.md « Le planificateur »): plans in BodySim offered to the beams as one
     /// more source of candidates, at each section's start and every `plannerEvery` generations
     /// (--no-planner: off, for A/B tests).
@@ -300,6 +306,14 @@ Rejoin rejoinBest(const ContentDatabase& content, const LevelData& level, RunCat
                   const std::vector<InputFrame>& best, int section);
 /// The frame index of `run` just after each section's end it reaches (the search's measure).
 std::vector<size_t> sectionEndsOf(const ContentDatabase& content, const LevelData& level, RunCategory category, const std::vector<InputFrame>& run);
+
+/// 2.113: the powers Nova carries that are charged by holding their key (a parameter « chargeTime » or « chargeMax »: the
+/// charged shot, the charged boomerang): their key (an Action) and the frames of a full charge. The beam's moves held a
+/// key 16 frames at most (48 when it stalls), less than a charge (0,25 s to start, 0,85 s full for the charged shot): a
+/// receptor that only a charged shot lights (pyralis_04, « Tir chargé sur le récepteur, puis courez ») was never lit,
+/// its section never finished. Now and then (every state when the beam stalls) a longer move holds such a key — the
+/// least charge, a full one, a little more — and lets it go.
+std::vector<std::pair<int8_t, uint8_t>> chargedKeys(const GameWorld& w);
 
 /// The steps a player has to hold « confirm » before a cinematic is skipped (GameScene: 0.8 s).
 constexpr int kSkipHoldSteps = 97;

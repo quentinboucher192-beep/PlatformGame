@@ -36822,7 +36822,19 @@
    ]
   },
   {
+   "fr": "IA du TAS : l'onglet IA garde les décisions de l'entraînement ; les trajectoires ne cherchent plus avant le départ du chrono, ne rejoignent plus la course dans un autre monde (une porte fermée d'un côté, ouverte de l'autre) et ne sont plus tirées en boucle quand il n'y a plus rien à chercher.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "IA du TAS : la recherche juge un état par l'arrivée (borne de la fin, temps théorique par section) au lieu du seul point de passage, écarte les états déjà vus (table de transposition), partage les essayeurs entre le front et la section qui vaut le plus de temps, et dit pourquoi chaque section est bloquée (absorbée, optimale, en exploration, pas essayée ; déviée avec le rendez-vous, une course déviée ramenée sur la meilleure course, à allumer avec --rendezvous-early).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "IA du TAS : le faisceau sait charger un tir (récepteurs qui demandent un tir chargé) et compte un boss phase par phase ; des niveaux restés sans première course s'en approchent (pyralis_04 : section 2 passée en 6 s au lieu de jamais en 12 min ; Pyrrhax : 6,4 phases sur 8 en 12 min au lieu de 1,2).",
    "where": [
     "data/news/changelog.json"
    ]
@@ -57455,6 +57467,12 @@
    "fr": "Outil sélection",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Outil TAS : l'assemblage hors entraînement (--assemble) cherche depuis l'avance — une course arrivée plus tôt à un point de passage dans un autre état est continuée par la recherche jusqu'au suivant, puis raccordée à la meilleure course ; chaque course rendue est rejouée et vérifiée. Dans les entraînements, cette recherche reste éteinte par défaut (--research) : mesurée, elle n'y a pas encore payé son coût.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {

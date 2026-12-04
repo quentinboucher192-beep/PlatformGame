@@ -12,6 +12,7 @@
 // * What the world did on the way, read generically: doors and levers opened, receptors lit,
 //   arenas cleared, enemies beaten, power gates broken, powers carried, bosses wounded.
 
+#include <atomic>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -26,6 +27,7 @@ class ContentDatabase;
 class GameWorld;
 class LevelEntity;
 class CombatZoneEntity;
+class Enemy;
 class EnemySpawnEntity;
 struct LevelData;
 }  // namespace cosmic
@@ -98,6 +100,15 @@ public:
     /// 2.106: the enemies an advice gives a priority (set before the course is bound to a world; none: every
     /// enemy of an arena weighs the same, the search as before).
     void setTargets(std::vector<TargetPriority> t) { targets_ = std::move(t); }
+    /// 2.113: a boss's wounds counted by its phase (each phase worth 1 from its threshold to the next one), instead of
+    /// its health over the whole fight (a phase of an eight-phase boss was worth 400 points, one wound of it half a
+    /// point: less than a step, far less than a heart, so the beam dodged and never fought). Process-wide (the A/B:
+    /// --boss-hp turns it off).
+    static inline std::atomic<bool> bossByPhase{true};
+    /// A boss's progress: its phase, and how far its health has gone from that phase's threshold to the next one
+    /// (`thresholds`: each phase's, the first one first).
+    static float bossProgress(const Enemy& e);
+    static float bossProgress(int phase, float hpRatio, const float* thresholds, size_t phases);
     const std::vector<TargetPriority>& targets() const { return targets_; }
     float length() const { return waypoints_.empty() ? 0.0f : waypoints_.back().cumulative; }
     /// The distance of the level's geometry from `feet` to the waypoint `wp` (checks, the log).

@@ -1,4 +1,11 @@
 {
+  "2.116.0": [
+    "IA du TAS : le faisceau sait charger un tir (récepteurs qui demandent un tir chargé) et compte un boss phase par phase ; des niveaux restés sans première course s'en approchent (pyralis_04 : section 2 passée en 6 s au lieu de jamais en 12 min ; Pyrrhax : 6,4 phases sur 8 en 12 min au lieu de 1,2).",
+    "IA du TAS : l'onglet IA garde les décisions de l'entraînement ; les trajectoires ne cherchent plus avant le départ du chrono, ne rejoignent plus la course dans un autre monde (une porte fermée d'un côté, ouverte de l'autre) et ne sont plus tirées en boucle quand il n'y a plus rien à chercher."
+  ],
+  "2.115.0": [
+    "Outil TAS : l'assemblage hors entraînement (--assemble) cherche depuis l'avance — une course arrivée plus tôt à un point de passage dans un autre état est continuée par la recherche jusqu'au suivant, puis raccordée à la meilleure course ; chaque course rendue est rejouée et vérifiée. Dans les entraînements, cette recherche reste éteinte par défaut (--research) : mesurée, elle n'y a pas encore payé son coût."
+  ],
   "2.114.0": [
     "IA du TAS : l'assemblage des meilleures sections — une section se jouant désormais pareil quelle que soit l'heure à laquelle on l'atteint, l'entraînement garde les courses qu'il a jouées et assemble la plus rapide à partir de leurs sections (états égaux à un point de passage, ou raccord réparé par le rendez-vous), rejouée et vérifiée comme toute course ; l'onglet de chaque section montre la somme des meilleures sections.",
     "IA du TAS : une course assemblée qui passe à travers un mur n'est jamais rendue ; d'une course qui le fait, l'assemblage ne garde que les sections d'avant."

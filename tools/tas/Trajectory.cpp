@@ -67,6 +67,7 @@ struct Track {
     std::vector<int8_t> airJumps;
     std::vector<float> energy;
     std::vector<int16_t> waypoint;
+    std::vector<int16_t> milestones;  // 2.116: what the world has done (Progress::milestones: doors, receptors, arenas...)
 };
 
 /// A place of the best run where variations are tried.
@@ -102,6 +103,7 @@ Track buildTrack(Sim& sim, const std::vector<InputFrame>& best, size_t limit, st
         const Progress pr = sim.measure(wp);
         wp = pr.waypoint;
         t.waypoint.push_back(static_cast<int16_t>(wp));
+        t.milestones.push_back(static_cast<int16_t>(pr.milestones));
         if (i < limit) sim.arena().step(best[i]);
     }
     return t;
@@ -117,6 +119,15 @@ void spotReach(const RunStudy& g, size_t s, size_t trackLast, const Options& o, 
             break;
         }
     joinEnd = std::min(end + 240, trackLast);
+    // 2.116: the best run standing still there (a wait before a door, for a platform): a variation that does not wait
+    // re-joins it only after the wait — the reach goes on while the best run stays within 48 px of where it was a second
+    // before (10 s more at most), then 2 s more (sylvanox_01: 6 s before the door o171, never re-joined in 2 s).
+    if (o.backKeys && joinEnd >= 120 && joinEnd < g.feet.size()) {
+        size_t j = joinEnd;
+        const size_t cap = std::min({trackLast, joinEnd + 1200, g.feet.size() - 1});
+        while (j < cap && (g.feet[j] - g.feet[j - 120]).length() < 48.0f) ++j;
+        if (j > joinEnd) joinEnd = std::min(trackLast, j + 240);
+    }
 }
 
 /// The key of a spot at `s`: the run's frames up to its reach (the same key on another best run: the
@@ -160,6 +171,10 @@ std::vector<Spot> findSpotsIn(const RunStudy& g, const Track& t, const std::vect
         if (!clear) continue;
         const float clock = g.clockAt[s];
         if (clock < o.fromClock || clock > o.toClock) continue;
+        // 2.113: never before the clock starts (the intro, Nova appearing): a variation there « joins earlier » in frames
+        // — the intro skipped sooner — but the clock is the same (sylvanox_01: 0,608 s « gained » at 0,000 s, no faster
+        // run, and that start learned by the memory as a configuration worth 0,608 s).
+        if (!(clock > 0.0f)) continue;
         Spot sp;
         sp.start = s;
         sp.event = e - s;
@@ -387,7 +402,7 @@ public:
             reachable = std::abs(p.feet().x - L_.g.feet[j].x) - 4.0f <= vmax_ * kStep * static_cast<float>(j - at);
         if (!reachable) return false;
         // The same place, speed and state as the best run at a frame j: ahead of it (j > at), a join.
-        const size_t j = match(p);
+        const size_t j = match(p, pr.milestones);
         if (j != kNone) {
             const int lead = static_cast<int>(j) - static_cast<int>(at);
             if (lead >= kMerge) {
@@ -464,7 +479,7 @@ public:
     }
 
 private:
-    size_t match(const Player& p) const {
+    size_t match(const Player& p, int milestones) const {
         const RunStudy& g = L_.g;
         const Track& t = L_.t;
         const Vec2 feet = p.feet();
@@ -478,6 +493,10 @@ private:
             if (std::abs(p.vel.x - g.vel[j].x) > 20.0f) continue;
             if (!grounded && (std::abs(p.vel.y - g.vel[j].y) > 40.0f || p.airJumpsLeft() != t.airJumps[j])) continue;
             if (p.energy + 1.0f < t.energy[j]) continue;
+            // 2.116: the same world too (a door opened, a receptor lit): before, Nova's place and speed alone — before
+            // the door o171 of sylvanox_01, a variation « joined 6 s earlier » the moment the best run stood there with
+            // the door open; the best run's rest then ran into the closed door.
+            if (j < t.milestones.size() && milestones != t.milestones[j]) continue;
             found = j;
         }
         return found;
@@ -703,6 +722,7 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
         size_t through = 0;
         float lead = 0.0f;
         std::vector<InputFrame> prefix;
+        bool within = false;  // 2.116: the lead is inside the next section (the prefix ends at the join, mid-section)
     };
     // A join played on: the variation up to it, then the best run's rest from the frame it joins;
     // a faster finish played again from the load.
@@ -740,6 +760,38 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
                     r.lead = lead;
                     r.prefix.assign(on.begin(), on.begin() + static_cast<std::ptrdiff_t>(std::min(s2.ends[k - 1], on.size())));
                     break;
+                }
+                // 2.116: a join a second or more earlier that the best run's rest does not carry to the next section's end
+                // (the best run waited; what it met after the wait is not met at the same moment: a platform of the same
+                // zone): the prefix to the join is itself the lead, inside its section — a branch searches on from there
+                // (sylvanox_01: the wave fired back at the receptor, 5,5 s earlier at the door o171, lost at the platforms).
+                if (r.through == 0 && o.backKeys && lf.lead >= 120) {
+                    size_t done = 0;
+                    while (done < L.g.ends.size() && L.g.ends[done] <= sp.start) ++done;
+                    if (done > 0) {
+                        r.through = done;
+                        r.lead = static_cast<float>(lf.lead) / 120.0f;
+                        // The variation, then the best run's rest from the join for as long as it stays on the best run's
+                        // way (96 px; it leaves it 40 frames in a row where what it meets is not met at the same moment):
+                        // the lead, what was gained included (the wave fired, the door passed), not only the place.
+                        size_t cut = std::min(on.size(), s2.feet.size() > 0 ? s2.feet.size() - 1 : size_t(0));
+                        int off = 0;
+                        for (size_t i = lf.f; i < cut; ++i) {
+                            const size_t b = lf.j + (i - lf.f);
+                            if (b >= L.g.feet.size()) break;
+                            if ((s2.feet[i] - L.g.feet[b]).length() > 96.0f) {
+                                if (++off >= 40) {
+                                    cut = i + 1 - static_cast<size_t>(off);  // (where it left the way...)
+                                    cut = cut > lf.f + 120 ? cut - 120 : lf.f;  // (...a second before: never a fall already begun)
+                                    break;
+                                }
+                            } else {
+                                off = 0;
+                            }
+                        }
+                        r.prefix.assign(on.begin(), on.begin() + static_cast<std::ptrdiff_t>(std::max(cut, whole.size())));
+                        r.within = true;
+                    }
                 }
                 return r;
             }
@@ -1021,7 +1073,10 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
                 for (int t : at) {
                     if (t < 0) continue;
                     const int8_t d = m.dir;
-                    for (const auto& [kx, ky] : std::vector<std::pair<int8_t, int8_t>>{{d, 0}, {d, -1}, {0, -1}, {d, 1}})
+                    // (2.116: also turned back — a receptor passed, behind her: o.backKeys)
+                    std::vector<std::pair<int8_t, int8_t>> dirs{{d, 0}, {d, -1}, {0, -1}, {d, 1}};
+                    if (o.backKeys) dirs.push_back({static_cast<int8_t>(-d), 0});
+                    for (const auto& [kx, ky] : dirs)
                         for (int hold : {1, 10}) {
                             Maneuver x = m;
                             x.key = key;
@@ -1097,8 +1152,12 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
             rep.leadSeconds = f.lead;
             rep.best = joins[static_cast<size_t>(leadPick)].m;
             ++stats.leads;
-            std::snprintf(line, sizeof line, " ; ne tient pas jusqu'à l'arrivée sur la suite de la meilleure course, mais garde %.3f s d'avance à la fin de la section %zu",
-                          static_cast<double>(f.lead), f.through);
+            if (f.within)
+                std::snprintf(line, sizeof line, " ; ne tient pas jusqu'à la fin de la section %zu sur la suite de la meilleure course, mais y rejoint son chemin %.3f s plus tôt",
+                              f.through + 1, static_cast<double>(f.lead));
+            else
+                std::snprintf(line, sizeof line, " ; ne tient pas jusqu'à l'arrivée sur la suite de la meilleure course, mais garde %.3f s d'avance à la fin de la section %zu",
+                              static_cast<double>(f.lead), f.through);
             msg += line;
             if (slice.onLead) slice.onLead(f.prefix, f.through, f.lead, "trajectoires (" + rep.best.describe() + ")");
         }

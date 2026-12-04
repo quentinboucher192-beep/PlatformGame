@@ -266,6 +266,89 @@ TEST_CASE("tas mind: the trajectories find the double jump at 62.8 s, the memory
     CHECK(sawTrajectory && sawRecall);
 }
 
+TEST_CASE("tas mind (2.113): the trajectories never search before the clock starts") {
+    // A run of the simulation 22 (sylvanox_01 ANY%, 1:18.867, found from scratch by a training of 2.113's diagnosis):
+    // before 2.113 its first places were at 0,000 s (Nova appearing, the clock not started): a variation there
+    // « joined 0,608 s earlier » in frames — the intro skipped sooner — with the same clock, and the memory learned
+    // the level's start as a configuration worth 0,608 s.
+    ContentDatabase content;
+    content.reload();
+    auto level = content.loadLevel("sylvanox_01");
+    if (!level) return;
+    std::vector<InputFrame> run;
+    std::string why;
+    CHECK(tas::readSeedReplay(std::string("tests/data/tas_v22/sylvanox_01/ANY_PERCENT.cprz"), "sylvanox_01", run, why));
+    tas::Course course(*level, content, RunCategory::AnyPercent);
+    tas::Sim sim(content, *level, course, RunCategory::AnyPercent);
+    const tas::RunStudy g = sim.study(run);
+    if (!g.finishes()) {
+        std::printf("  AVERTISSEMENT : tests/data/tas_v22/sylvanox_01/ANY_PERCENT.cprz ne va plus jusqu'à la sortie : à recalculer, non testé\n");
+        return;
+    }
+    CHECK(std::abs(g.clock - 78.867f) < 0.01f);
+    const std::vector<tas::TrajectoryPlace> places = tas::trajectoryPlaces(sim, run, g, tas::TrajectoryOptimizer::Options{});
+    CHECK(places.size() > 10);
+    for (const tas::TrajectoryPlace& p : places) CHECK(p.clock > 0.0f);
+}
+
+TEST_CASE("tas mind (2.116): a receptor passed is lit turned back, the wait before its door skipped, the lead offered to a branch") {
+    // A run of a 2.114 training (sylvanox_01 ANY%, 1:25.567): past the receptor o172 at 25,8 s, it stands 6 s before the door
+    // o171, then turns and fires the wave (31,88 s). The trajectories only fired a power facing the spot's way and looked for
+    // a re-join 2 s after their variations: neither the fire turned back, nor a re-join 5,5 s later, was ever found.
+    ContentDatabase content;
+    content.reload();
+    auto level = content.loadLevel("sylvanox_01");
+    if (!level) return;
+    std::vector<InputFrame> best;
+    std::string why;
+    CHECK(tas::readSeedReplay(std::string("tests/data/tas_v22/sylvanox_01/ANY_PERCENT_receptor_wait.cprz"), "sylvanox_01", best, why));
+    tas::Course course(*level, content, RunCategory::AnyPercent);
+    std::vector<std::unique_ptr<tas::Sim>> own;
+    std::vector<tas::Sim*> sims;
+    for (int i = 0; i < 2; ++i) {
+        own.push_back(std::make_unique<tas::Sim>(content, *level, course, RunCategory::AnyPercent));
+        sims.push_back(own.back().get());
+    }
+    const tas::RunStudy g = sims[0]->study(best);
+    if (!g.finishes()) {
+        std::printf("  AVERTISSEMENT : tests/data/tas_v22/sylvanox_01/ANY_PERCENT_receptor_wait.cprz ne va plus jusqu'à la sortie : à recalculer, non testé\n");
+        return;
+    }
+    std::mutex m;
+    float bestLead = 0.0f;
+    size_t leadThrough = 0;
+    auto run = [&](bool back) {
+        tas::Slice s;
+        s.best = best;
+        s.bestClock = g.clock;
+        s.until = std::chrono::steady_clock::now() + std::chrono::minutes(3);
+        s.threads = static_cast<int>(sims.size());
+        s.seed = 3;
+        s.offer = [](const std::vector<InputFrame>&, float, const std::string&) {};
+        s.onLead = [&](const std::vector<InputFrame>& prefix, size_t through, float lead, const std::string&) {
+            std::lock_guard<std::mutex> l(m);
+            if (!prefix.empty() && lead > bestLead) bestLead = lead, leadThrough = through;
+        };
+        tas::TrajectoryOptimizer::Options o;
+        o.fromClock = 25.95f;  // (the spot just past the receptor)
+        o.toClock = 26.1f;
+        o.backKeys = back;
+        tas::TrajectoryOptimizer t(o);
+        t.run(sims, s);
+        int lead = 0;
+        for (const tas::TrajectorySpot& sp : t.spots()) lead = std::max(lead, sp.joined ? sp.lead : 0);
+        return lead;
+    };
+    // Without the option (the default): nothing re-joins the run more than a third of a second earlier.
+    CHECK(run(false) < 60);
+    CHECK(bestLead < 1.0f);
+    // With --back-keys: the wave fired turned back, the run re-joined more than 5 s earlier past the door; its rest from there does not
+    // reach the end of the section (the platforms of the same zone met at another moment): offered as a lead inside
+    // section 3 (after its 2 sections), for a branch to search on.
+    CHECK(run(true) >= 600);
+    CHECK(bestLead > 5.0f && leadThrough == 2);
+}
+
 TEST_CASE("tas mind: every thought is worded, the progress file keeps the mind") {
     TasProgress p;
     p.levelId = "sylvanox_01";
