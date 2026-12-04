@@ -44,6 +44,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
+#include <map>
 #include <memory>
 #include <functional>
 #include <mutex>
@@ -87,6 +88,7 @@
 #include "tools/tas/Sim.h"
 #include "tools/tas/Map.h"
 #include "tools/tas/Trajectory.h"
+#include "tools/tas/Wait.h"
 #include "tools/tas/ValueTrain.h"
 
 using namespace cosmic;
@@ -1491,6 +1493,130 @@ int main(int argc, char** argv) {
             return finish(TasPhase::Stopped, ps.run.found ? "Réalignement : " + formatRunTime(clockMs(ps.run.clock)) : std::string("Réalignement : aucune course"), 0);
         }
     }
+    // 2.117 (tools/tas/Wait.h, docs/TAS.md « Les attentes devant un mécanisme »): where the best run waits before a
+    // mechanism (a receptor, a lever, a door, a moving platform), the earliest frames where the key that opens it does,
+    // and the candidates built from them: a faster one verified at once (source "wait"), the others the ways through the
+    // section that a round searches from (SearchOptions::waitLeads). --no-waits: off (the A/B), --waits: on.
+    const bool waitsOn = flag("--waits") || !flag("--no-waits");
+    constexpr float kWaitFocus = 1.0f;  // s: a shorter wait is said, never given a round
+    constexpr int kWaitRounds = 2;      // rounds given to the same wait (its mechanism in its section) at most
+    struct WaitPlan {
+        int section = -1;  // 0-based: the section the leads start in (the press's)
+        std::string key, what;
+        float seconds = 0.0f;
+        std::vector<tas::SearchOptions::WaitLead> leads;
+    };
+    auto waitKind = [](tas::MechanismWait::Kind k) -> std::string {
+        switch (k) {
+            case tas::MechanismWait::Kind::Receptor: return "receptor";
+            case tas::MechanismWait::Kind::Lever: return "lever";
+            case tas::MechanismWait::Kind::Arena: return "arena";
+            case tas::MechanismWait::Kind::Platform: return "platform";
+            default: return "door";
+        }
+    };
+    // The waits of `run`, said (the log, the director's thoughts); the longest one a key acts on (and `skip` does not
+    // refuse) probed and its candidates made; `out`: a folder to write each candidate in (empty: none).
+    auto planWaits = [&](tas::Sim& sim, const std::vector<InputFrame>& run, const std::function<bool(const std::string&)>& skip,
+                         const std::string& out) -> std::optional<WaitPlan> {
+        const auto t0 = std::chrono::steady_clock::now();
+        const tas::RunStudy g = sim.study(run);
+        if (!g.finishes()) return std::nullopt;
+        tas::WaitStudy ws = tas::studyWaits(sim, run, g);
+        std::optional<WaitPlan> plan;
+        int64_t steps = 0;
+        int seen = 0;
+        auto sectionOf = [&](size_t f) {
+            int s = 0;
+            while (static_cast<size_t>(s) < g.ends.size() && g.ends[static_cast<size_t>(s)] <= f) ++s;
+            return std::min(s, std::max(0, static_cast<int>(g.ends.size()) - 1));
+        };
+        auto clockOf = [&](size_t f) { return static_cast<double>(g.clockAt[std::min(f, g.clockAt.size() - 1)]); };
+        for (tas::MechanismWait& w : ws.waits) {
+            if (w.kind == tas::MechanismWait::Kind::Arena) continue;  // (a fight, not a wait: the course measures it)
+            char line[400];
+            std::snprintf(line, sizeof line, "Attente : la meilleure course attend %.3f s (de %.3f à %.3f s, section %d, x %.0f) : %s, ouvert à %.3f s", static_cast<double>(w.seconds),
+                          static_cast<double>(w.clockFrom), static_cast<double>(w.clockTo), w.section + 1, static_cast<double>(w.feet.x), w.describe().c_str(),
+                          static_cast<double>(w.clockActs));
+            say(line);
+            const std::string what = waitKind(w.kind) + "|" + w.mechanism;
+            if (!w.actionable()) {
+                if (director && w.seconds >= kWaitFocus && seen++ < 3)
+                    director->think(tas::Thought{"observe", "wait_seen", {static_cast<double>(w.seconds), static_cast<double>(w.section + 1)}, what});
+                continue;
+            }
+            if (plan || w.seconds < kWaitFocus || skip(w.key())) continue;
+            tas::probeEarliest(sim, run, g, w, &steps);
+            if (w.ways.empty()) {
+                say("  aucune touche ne l'ouvre plus tôt");
+                if (director) director->think(tas::Thought{"observe", "wait_none", {static_cast<double>(w.seconds), static_cast<double>(w.section + 1)}, what});
+                continue;
+            }
+            for (const tas::WaitPress& p : w.ways) {
+                std::snprintf(line, sizeof line, "  plus tôt : %s (touche %d) à %.3f s (image %zu), direction (%d, %d), tenue %d image(s) : ouvert à %.3f s",
+                              p.power.empty() ? "Interagir" : p.power.c_str(), p.key, clockOf(p.at), p.at, p.dirX, p.dirY, p.hold, clockOf(p.opens));
+                say(line);
+            }
+            const tas::WaitPress& e = w.ways.front();
+            const PowerDefinition* pd = e.power.empty() ? nullptr : content.power(e.power);
+            const std::string said = what + "|" + (pd ? pd->name : e.power);
+            if (director)
+                director->think(tas::Thought{"observe", "wait", {static_cast<double>(w.seconds), static_cast<double>(w.section + 1), static_cast<double>(w.clockFrom), clockOf(e.at)}, said});
+            const std::vector<tas::WaitCandidate> cands = tas::waitCandidates(sim, g, ws, w, 6, &steps);
+            WaitPlan p;
+            p.key = w.key();
+            p.what = what;
+            p.seconds = w.seconds;
+            p.section = sectionOf(std::min(e.at, w.from));
+            float lead = 0.0f;
+            bool gained = false;
+            for (size_t k = 0; k < cands.size(); ++k) {
+                const tas::WaitCandidate& c = cands[k];
+                if (c.joinAt > 0)
+                    std::snprintf(line, sizeof line, "  candidat %zu : la touche à %.3f s, la suite reprise à l'image %zu de la meilleure course depuis l'image %zu (%.3f s d'avance) : %s",
+                                  k + 1, clockOf(c.press.at), c.joinAt, c.switchAt, static_cast<double>(c.lead),
+                                  c.clock >= 0.0f ? ("finit en " + formatRunTime(clockMs(c.clock))).c_str() : "ne finit pas plus tôt");
+                else
+                    std::snprintf(line, sizeof line, "  candidat %zu : la touche à %.3f s, puis les entrées de la meilleure course (la section %d cherchée depuis ses états)", k + 1,
+                                  clockOf(c.press.at), p.section + 1);
+                say(line);
+                if (!out.empty()) writeInputs(out + "/wait_" + std::to_string(k + 1) + ".cprz", c.frames);
+                if (c.clock >= 0.0f) {
+                    gained = true;
+                    verifier.submit(c.frames, clockMs(c.clock), "wait");
+                    if (director)
+                        director->think(tas::Thought{"gain", "wait_gain",
+                                                     {static_cast<double>(w.seconds), static_cast<double>(w.section + 1), static_cast<double>(c.clock),
+                                                      clockOf(c.press.at), static_cast<double>(w.clockActs)},
+                                                     said});
+                } else if (c.joinAt > 0) {
+                    lead = std::max(lead, c.lead);
+                }
+                p.leads.push_back({p.section, c.frames});
+            }
+            if (!gained && lead > 0.0f && director)
+                director->think(tas::Thought{"decide", "wait_lead", {static_cast<double>(w.seconds), static_cast<double>(p.section + 1), static_cast<double>(lead)}, said});
+            plan = std::move(p);
+        }
+        char line[200];
+        std::snprintf(line, sizeof line, "Attentes de la meilleure course : %zu trouvée(s), étudiées en %.1f s (%lld images simulées)", ws.waits.size(),
+                      std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(), static_cast<long long>(steps));
+        say(line);
+        return plan;
+    };
+    // --waits-report [--waits-out <folder>]: the waits of the best run, probed, their candidates (a faster one verified and
+    // written like any run), then nothing else.
+    if (flag("--waits-report")) {
+        if (best.empty()) return finish(TasPhase::Failed, "Les attentes demandent une course de départ (--seed-replay)", 2);
+        tas::Course wcourse(*level, content, category);
+        tas::Sim wsim(content, *level, wcourse, category);
+        const std::optional<WaitPlan> p = planWaits(wsim, best, [](const std::string&) { return false; }, value("--waits-out", ""));
+        verifier.stop();
+        if (writeFailed) return finish(TasPhase::Failed, "Écriture impossible dans " + Paths::toUtf8(file.parent_path()), 1);
+        return finish(TasPhase::Stopped, p ? "Attentes : " + std::to_string(p->leads.size()) + " candidat(s) pour la section " + std::to_string(p->section + 1)
+                                           : std::string("Attentes : aucune qu'une touche ouvre plus tôt"),
+                      0);
+    }
     // --trajectories (docs/TAS.md « Les trajectoires »): the trajectory optimizer alone on the best
     // run, for --budget minutes (--traj-from / --traj-to <s>: only the places whose clock is within);
     // every place it searched is reported, a faster run verified and written like any other.
@@ -1982,6 +2108,11 @@ int main(int argc, char** argv) {
     bool lastBranch = false;
     int64_t lastSideGain = 0;  // 2.111: what the section sharing the last round gained (ms)
     bool lastNothing = false;  // 2.113: the last round found no run (the next one is longer while there is none)
+    // 2.117 (Wait.h): the waits of the best run, studied once per best run; the plan of a round on the longest one.
+    std::optional<WaitPlan> waitPlan;
+    int64_t waitsFor = -1;                 // the best time they were studied for
+    std::map<std::string, int> waitRounds;  // a wait (MechanismWait::key): the rounds that searched it
+    std::string waitRoundKey;              // the wait this round searches (empty: none)
     // 2.111 (docs/TAS.md « Le plancher », « Le rendez-vous », « Le partage des essayeurs »,
     // « Pourquoi une section est bloquée »): each section's theoretical time, what the rounds did there,
     // the essayeurs shared out among the sections, the early arrivals steered back onto the best run.
@@ -2357,6 +2488,22 @@ int main(int argc, char** argv) {
         }
         const bool branchRound = branch.roundIsBranch(round);
         lastBranch = branchRound;
+        opt.waitLeads.clear();
+        waitRoundKey.clear();
+        // 2.117: a new best run: its waits (the candidates that finish sooner verified now, the round started from them).
+        for (int again = 0; waitsOn && !branchRound && again < 2 && !training.stop.load(); ++again) {
+            std::vector<InputFrame> b;
+            int64_t bm = 0;
+            {
+                std::lock_guard<std::mutex> l(keepMutex);
+                b = best;
+                bm = bestMs;
+            }
+            if (b.empty() || bm == waitsFor) break;
+            waitsFor = bm;
+            waitPlan = planWaits(*rzSimsFor(1).front(), b, [&](const std::string& k) { return waitRounds[k] >= kWaitRounds; }, std::string());
+            drainAll();
+        }
         leadBreak = false;
         leadCanBranch = director && !branching && !branchRoot.empty();
         opt.onRun = branchRound ? std::function<void(const std::vector<InputFrame>&, float, const std::string&)>(branchOnRun) : mainOnRun;
@@ -2458,6 +2605,13 @@ int main(int argc, char** argv) {
                     std::lock_guard<std::mutex> l(bookMutex);
                     if (const int z = alloc.pick(); z >= 0) focusFirst = focusLast = z + 1;
                 }
+                // 2.117 (docs/TAS.md « Les attentes devant un mécanisme »): the best run waits before a mechanism that a key
+                // opens sooner: this round searches the section where that key is pressed, the candidates offered to its beam.
+                if (waitPlan && waitPlan->section >= 0 && planner.sections() > 0) {
+                    focusFirst = focusLast = std::clamp(waitPlan->section + 1, 1, planner.sections());
+                    opt.waitLeads = waitPlan->leads;
+                    waitRoundKey = waitPlan->key;
+                }
                 // 2.106: « Concentrer les essayeurs ici »: the window of this round starts at the section asked.
                 if (adviceBoard && planner.sections() > 0)
                     if (auto fa = adviceBoard->takeFocus()) {
@@ -2485,7 +2639,12 @@ int main(int argc, char** argv) {
         opt.windowLast = focusLast;
         // 2.106: the front said (where the essayeurs are, what the last round gained there); each new pass over the
         // level searches deeper (a wider beam: other ways than the last pass's).
-        if (!branchRound && planner.mode() == tas::WindowPlanner::Mode::Frontier && focusFirst > 0 && focusAdvice == 0) {
+        if (!waitRoundKey.empty() && focusAdvice == 0 && waitPlan) {
+            if (director)
+                director->think(tas::Thought{"decide", "wait_focus",
+                                             {static_cast<double>(waitPlan->seconds), static_cast<double>(focusFirst), static_cast<double>(opt.waitLeads.size())},
+                                             waitPlan->what});
+        } else if (!branchRound && planner.mode() == tas::WindowPlanner::Mode::Frontier && focusFirst > 0 && focusAdvice == 0) {
             // (--zones: deeper at each round a section is searched again)
             int pass = planner.pass();
             if (zones) {
@@ -2582,6 +2741,10 @@ int main(int argc, char** argv) {
         }
         const tas::SearchOutcome found = tas::search(content, *level, opt);
         lastNothing = !found.found;
+        if (!waitRoundKey.empty()) {
+            ++waitRounds[waitRoundKey];  // (searched: the next round goes back to the front, unless a new best run waits again)
+            waitPlan.reset();
+        }
         if (sideThread.joinable()) sideThread.join();
         if (director) director->lend(0, -1);
         {

@@ -20,6 +20,8 @@ target_sources(cosmic_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/tas/Transposition.
                                     ${CMAKE_SOURCE_DIR}/tools/tas/Allocation.cpp)
 # 2.114 (test_tas_assembly.cpp: the assembly of the best sections).
 target_sources(cosmic_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/tas/Assembly.cpp)
+# 2.117 (test_tas_wait.cpp: the waits before a mechanism).
+target_sources(cosmic_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/tas/Wait.cpp)
 # The TAS's network (test_tas_value*.cpp: the perceptron, the features, the data, the training, the guide of the search).
 target_sources(cosmic_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/tas/Value.cpp ${CMAKE_SOURCE_DIR}/tools/tas/Features.cpp ${CMAKE_SOURCE_DIR}/tools/tas/ValueData.cpp
                                     ${CMAKE_SOURCE_DIR}/tools/tas/ValueGuide.cpp ${CMAKE_SOURCE_DIR}/tools/tas/ValueTrain.cpp)
