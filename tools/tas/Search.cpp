@@ -150,7 +150,7 @@ struct Node {
 constexpr int kArenaCallsPerSection = 24;
 constexpr int kArenaHorizon = 3000;
 /// 2.120: the boarding planner (Platform.h) in a section: its calls at most, how near the area Nova must be (px).
-constexpr int kBoardingCallsPerSection = 24;
+constexpr int kBoardingCallsPerSection = 16;
 constexpr float kBoardingNear = 360.0f;
 constexpr int kTrailStep = 4;        // steps between two points of a trail (TasAnchor::kPathStep)
 constexpr size_t kTrailPoints = 40;  // a trail's points at most (its last ones)
@@ -941,9 +941,9 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
         ++platformStats_.calls;
         platformStats_.ms += boarding_->stats.ms - before.ms;
         platformStats_.steps += boarding_->stats.simSteps - before.simSteps;
-        platformStats_.arriving += boarding_->stats.arriving - before.arriving;
         for (Plan& pl : plans) {
             ++platformStats_.plans;
+            if (pl.arrives) ++platformStats_.arriving;
             seqs.push_back({"platform", std::move(pl.frames)});
             seqRoot.push_back(from ? from->tree : -1);
             seqFeet.push_back({});

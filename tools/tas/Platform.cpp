@@ -485,6 +485,7 @@ std::vector<Plan> BoardingPlanner::propose(const GameWorld& w, const PlatformAre
     PlanBudget waiting = budget;
     waiting.still = std::max(2, budget.still);
     waiting.proposals = 1;
+    waiting.beam = std::max(8, budget.beam / 2);  // (half the cost)
     for (Plan& p2 : planOn(sim, start, prevHeld, terrain_->physics(), terrain_.get(), terrain_->killY(), goal, waiting, &stats)) {
         bool same = false;
         for (const Plan& q : out) same = same || q.frames == p2.frames;

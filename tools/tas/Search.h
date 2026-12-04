@@ -235,7 +235,7 @@ struct SearchOptions {
     /// is there. --no-platforms: off (process-wide, platformPlansByDefault).
     static inline std::atomic<bool> platformPlansByDefault{true};
     bool platformPlans = platformPlansByDefault.load();
-    int platformEvery = 6;
+    int platformEvery = 8;
 };
 
 /// 2.120: what the boarding planner did in a search (all threads).
