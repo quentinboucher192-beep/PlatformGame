@@ -5709,6 +5709,24 @@
    ]
   },
   {
+   "fr": "Asterion, {0}",
+   "where": [
+    "game/online/RoomWatch.cpp"
+   ]
+  },
+  {
+   "fr": "Asterion, {0}, zone {1}",
+   "where": [
+    "game/online/RoomWatch.cpp"
+   ]
+  },
+  {
+   "fr": "Asterion, {0}, zone {1} ({2})",
+   "where": [
+    "game/online/RoomWatch.cpp"
+   ]
+  },
+  {
    "fr": "Astrarque",
    "where": [
     "data/achievements/achievements.json",
@@ -10818,6 +10836,7 @@
    "where": [
     "data/raids/asterion.json",
     "data/raids/asterion/bras_droit/branch.json",
+    "game/online/RoomWatch.cpp",
     "ui/screens/RaidGameScene.cpp"
    ]
   },
@@ -11992,6 +12011,12 @@
    ]
   },
   {
+   "fr": "Caméra du joueur",
+   "where": [
+    "ui/screens/RoomSpectateScene.cpp"
+   ]
+  },
+  {
    "fr": "Caméra fixe",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -12000,7 +12025,14 @@
   {
    "fr": "Caméra libre",
    "where": [
-    "ui/screens/DownedView.cpp"
+    "ui/screens/DownedView.cpp",
+    "ui/screens/RoomSpectateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Caméra libre (flèches, stick, molette)",
+   "where": [
+    "ui/screens/RoomSpectateScene.cpp"
    ]
   },
   {
@@ -12976,6 +13008,7 @@
   {
    "fr": "Ce niveau de la communauté n'est pas installé.",
    "where": [
+    "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SpectateScene.cpp"
    ]
   },
@@ -13036,6 +13069,7 @@
   {
    "fr": "Ce niveau n'est pas dans votre jeu.",
    "where": [
+    "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SpectateScene.cpp"
    ]
   },
@@ -13370,7 +13404,8 @@
   {
    "fr": "Ce raid se joue avec une autre version de la branche : mettez le jeu à jour.",
    "where": [
-    "ui/screens/RaidGameScene.cpp"
+    "ui/screens/RaidGameScene.cpp",
+    "ui/screens/RoomSpectateScene.cpp"
    ]
   },
   {
@@ -14176,6 +14211,12 @@
    "fr": "Cette partie n'est pas dans cette simulation.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Cette partie n'est plus regardable.",
+   "where": [
+    "server/src/spectateRooms.ts"
    ]
   },
   {
@@ -14997,6 +15038,7 @@
   {
    "fr": "Chargement de la partie…",
    "where": [
+    "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SpectateScene.cpp"
    ]
   },
@@ -15095,6 +15137,7 @@
   {
    "fr": "Chargement du niveau impossible.",
    "where": [
+    "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SpectateScene.cpp"
    ]
   },
@@ -18512,6 +18555,7 @@
   {
    "fr": "Connectez-vous à Cosmic Online pour regarder vos amis.",
    "where": [
+    "game/online/RoomWatch.cpp",
     "ui/screens/SpectateScene.cpp"
    ]
   },
@@ -18712,12 +18756,14 @@
   {
    "fr": "CONNEXION PERDUE",
    "where": [
+    "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SpectateScene.cpp"
    ]
   },
   {
    "fr": "Connexion perdue",
    "where": [
+    "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SpectateScene.cpp"
    ]
   },
@@ -18750,7 +18796,8 @@
    "where": [
     "server/src/coop.ts",
     "server/src/raidTests.ts",
-    "server/src/raidZones.ts"
+    "server/src/raidZones.ts",
+    "server/src/spectateRooms.ts"
    ]
   },
   {
@@ -18786,6 +18833,7 @@
   {
    "fr": "Connexion à la partie de {0}…",
    "where": [
+    "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SpectateScene.cpp"
    ]
   },
@@ -24136,6 +24184,7 @@
   {
    "fr": "direct|EN ATTENTE",
    "where": [
+    "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SpectateScene.cpp"
    ]
   },
@@ -28075,6 +28124,12 @@
    ]
   },
   {
+   "fr": "En coopération",
+   "where": [
+    "game/online/RoomWatch.cpp"
+   ]
+  },
+  {
    "fr": "EN COURS",
    "where": [
     "ui/screens/AdminTasMind.cpp"
@@ -28192,6 +28247,7 @@
    "where": [
     "ui/screens/AdminRaids.cpp",
     "ui/screens/AdminTasMap.cpp",
+    "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SpectateScene.cpp"
    ]
   },
@@ -28547,6 +28603,12 @@
    "fr": "en pause",
    "where": [
     "ui/screens/BossAttackPreview.cpp"
+   ]
+  },
+  {
+   "fr": "En raid",
+   "where": [
+    "game/online/RoomWatch.cpp"
    ]
   },
   {
@@ -37123,6 +37185,7 @@
     "game/online/RaidRecap.cpp",
     "game/online/RaidReviews.cpp",
     "game/online/Raids.cpp",
+    "game/online/RoomWatch.cpp",
     "game/online/Spectate.cpp",
     "game/planets/PlanetData.cpp",
     "game/powers/PowerDefinition.cpp",
@@ -37176,6 +37239,7 @@
     "ui/screens/ReplayCompareSetupScene.cpp",
     "ui/screens/ReplayScene.cpp",
     "ui/screens/ResultsScene.cpp",
+    "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SocialScene.cpp",
     "ui/screens/SpectateScene.cpp",
     "ui/studio/Studio.cpp",
@@ -38277,7 +38341,8 @@
   {
    "fr": "Impossible de charger la première zone du raid.",
    "where": [
-    "ui/screens/RaidGameScene.cpp"
+    "ui/screens/RaidGameScene.cpp",
+    "ui/screens/RoomSpectateScene.cpp"
    ]
   },
   {
@@ -38676,6 +38741,7 @@
   {
    "fr": "Installez-le à nouveau depuis NIVEAUX EN LIGNE pour regarder sa partie.",
    "where": [
+    "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SpectateScene.cpp"
    ]
   },
@@ -39841,7 +39907,8 @@
     "server/src/race.ts",
     "server/src/raidTests.ts",
     "server/src/social.ts",
-    "server/src/spectate.ts"
+    "server/src/spectate.ts",
+    "server/src/spectateRooms.ts"
    ]
   },
   {
@@ -39921,6 +39988,7 @@
    "fr": "Joueur {0}",
    "where": [
     "game/gameplay/HudTeam.cpp",
+    "game/online/RoomWatch.cpp",
     "game/raid/RaidBots.cpp",
     "ui/screens/CoopGameScene.cpp",
     "ui/screens/CoopLobbyScene.cpp",
@@ -41138,6 +41206,12 @@
     "data/levels/glacior_04.json",
     "data/levels/pyralis_04.json",
     "data/levels/sylvanox_04.json"
+   ]
+  },
+  {
+   "fr": "L'équipe de {0} a terminé le niveau !",
+   "where": [
+    "game/online/RoomWatch.cpp"
    ]
   },
   {
@@ -42575,9 +42649,21 @@
    ]
   },
   {
+   "fr": "La partie de {0} est terminée.",
+   "where": [
+    "game/online/RoomWatch.cpp"
+   ]
+  },
+  {
    "fr": "La partie de {0} ne nous parvient plus. Elle reprendra ici si sa connexion revient.",
    "where": [
     "ui/screens/SpectateScene.cpp"
+   ]
+  },
+  {
+   "fr": "La partie de {0} ne peut pas être rejouée à l'identique ici.",
+   "where": [
+    "ui/screens/RoomSpectateScene.cpp"
    ]
   },
   {
@@ -42589,6 +42675,7 @@
   {
    "fr": "La partie de {0} s'est arrêtée sur un échec.",
    "where": [
+    "game/online/RoomWatch.cpp",
     "ui/screens/SpectateScene.cpp"
    ]
   },
@@ -42628,6 +42715,12 @@
    "fr": "LA PARTIE REPREND",
    "where": [
     "ui/screens/DeviceLostUi.cpp"
+   ]
+  },
+  {
+   "fr": "La partie suivie est terminée.",
+   "where": [
+    "game/online/RoomWatch.cpp"
    ]
   },
   {
@@ -44973,6 +45066,12 @@
    ]
   },
   {
+   "fr": "Le groupe de {0} a été éliminé.",
+   "where": [
+    "game/online/RoomWatch.cpp"
+   ]
+  },
+  {
    "fr": "Le groupe joue déjà : rattrapage de la partie ({0} %)",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -46468,6 +46567,7 @@
   {
    "fr": "Le serveur ne répond plus. Nouvel essai en cours…",
    "where": [
+    "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SpectateScene.cpp"
    ]
   },
@@ -51869,9 +51969,27 @@
    ]
   },
   {
+   "fr": "Mettez le jeu à jour pour regarder sa partie en coopération.",
+   "where": [
+    "ui/screens/RoomSpectateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Mettez le jeu à jour pour regarder {0} jouer en coopération.",
+   "where": [
+    "ui/screens/RoomSpectateScene.cpp"
+   ]
+  },
+  {
    "fr": "Mettez le jeu à jour pour regarder {0} jouer « {1} ».",
    "where": [
     "ui/screens/SpectateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Mettez-le à jour dans NIVEAUX EN LIGNE pour regarder {0} y jouer.",
+   "where": [
+    "ui/screens/RoomSpectateScene.cpp"
    ]
   },
   {
@@ -58022,6 +58140,7 @@
   {
    "fr": "Ouvrir NIVEAUX EN LIGNE",
    "where": [
+    "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SpectateScene.cpp"
    ]
   },
@@ -66375,6 +66494,7 @@
     "ui/screens/BossStoryScene.cpp",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/ProjectsScene.cpp",
+    "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SocialScene.cpp"
    ]
   },
@@ -67917,6 +68037,12 @@
     "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
+   "fr": "Recherche de la partie de {0}…",
+   "where": [
+    "ui/screens/RoomSpectateScene.cpp"
    ]
   },
   {
@@ -70795,6 +70921,12 @@
    ]
   },
   {
+   "fr": "Retour à SOCIAL dans {0} s.",
+   "where": [
+    "ui/screens/RoomSpectateScene.cpp"
+   ]
+  },
+  {
    "fr": "retournement",
    "where": [
     "ui/screens/ProjectsScene.cpp"
@@ -73565,9 +73697,21 @@
    ]
   },
   {
+   "fr": "Sa partie est rejouée depuis son début : {0} %.",
+   "where": [
+    "ui/screens/RoomSpectateScene.cpp"
+   ]
+  },
+  {
    "fr": "Sa partie ne peut pas être rejouée à l'identique ici : mettez le jeu à jour ({0} joue en {1}).",
    "where": [
     "ui/screens/SpectateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Sa partie ne peut pas être rejouée à l'identique ici : mettez le jeu à jour.",
+   "where": [
+    "game/online/RoomWatch.cpp"
    ]
   },
   {
@@ -75438,6 +75582,12 @@
    ]
   },
   {
+   "fr": "Ses joueurs ne font plus que regarder les autres groupes : la partie suivie est terminée.",
+   "where": [
+    "game/online/RoomWatch.cpp"
+   ]
+  },
+  {
    "fr": "ses lances stellaires suivent chaque joueur",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -76044,6 +76194,7 @@
   {
    "fr": "Seuls ses amis peuvent regarder un joueur, et seulement s'il l'autorise dans ses paramètres en ligne.",
    "where": [
+    "game/online/RoomWatch.cpp",
     "ui/screens/SpectateScene.cpp"
    ]
   },
@@ -81282,6 +81433,7 @@
    "fr": "TERMINÉ",
    "where": [
     "ui/screens/RaceScene.cpp",
+    "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SpectateScene.cpp"
    ]
   },
@@ -84227,6 +84379,12 @@
    ]
   },
   {
+   "fr": "Trop de spectateurs regardent déjà cette partie : réessayez dans un instant.",
+   "where": [
+    "server/src/spectateRooms.ts"
+   ]
+  },
+  {
    "fr": "Trop de startpos",
    "where": [
     "ui/screens/TrainingSession.cpp"
@@ -84777,6 +84935,12 @@
    "fr": "Téléchargez « {0} » dans NIVEAUX EN LIGNE pour regarder {1} y jouer.",
    "where": [
     "ui/screens/SpectateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Téléchargez-le dans NIVEAUX EN LIGNE pour regarder {0} y jouer.",
+   "where": [
+    "ui/screens/RoomSpectateScene.cpp"
    ]
   },
   {
@@ -88545,6 +88709,7 @@
     "game/online/OnlineCache.cpp",
     "game/online/OnlineService.cpp",
     "game/online/OnlineSession.cpp",
+    "game/online/RoomWatch.cpp",
     "game/online/Spectate.cpp",
     "game/progression/NewBadges.cpp",
     "game/progression/NewsCenter.cpp",
@@ -88568,6 +88733,7 @@
     "ui/screens/ProjectsScene.cpp",
     "ui/screens/RaceScene.cpp",
     "ui/screens/ReplayCompareSetupScene.cpp",
+    "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SpectateScene.cpp",
     "ui/studio/StudioDoc.cpp"
    ]
@@ -90168,6 +90334,7 @@
   {
    "fr": "Votre copie du niveau diffère de celle de {0}.",
    "where": [
+    "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SpectateScene.cpp"
    ]
   },
@@ -90513,12 +90680,14 @@
   {
    "fr": "Votre version du jeu diffère de celle de {0}.",
    "where": [
+    "game/online/RoomWatch.cpp",
     "ui/screens/SpectateScene.cpp"
    ]
   },
   {
    "fr": "Votre version du niveau diffère de celle de {0}.",
    "where": [
+    "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SpectateScene.cpp"
    ]
   },
@@ -90749,6 +90918,7 @@
   {
    "fr": "Vous n'avez pas la même version de ce niveau.",
    "where": [
+    "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SpectateScene.cpp"
    ]
   },
@@ -90900,12 +91070,14 @@
   {
    "fr": "Vous ne pouvez pas regarder ce joueur.",
    "where": [
-    "server/src/spectate.ts"
+    "server/src/spectate.ts",
+    "server/src/spectateRooms.ts"
    ]
   },
   {
    "fr": "Vous ne pouvez pas regarder la partie de {0}.",
    "where": [
+    "game/online/RoomWatch.cpp",
     "ui/screens/SpectateScene.cpp"
    ]
   },
@@ -91033,6 +91205,12 @@
    "fr": "Vous pouvez masquer votre profil, exporter vos données ou supprimer votre compte depuis les paramètres en ligne.",
    "where": [
     "ui/screens/OnlineAccountScene.cpp"
+   ]
+  },
+  {
+   "fr": "Vous regardez",
+   "where": [
+    "ui/screens/RoomSpectateScene.cpp"
    ]
   },
   {
@@ -91702,6 +91880,7 @@
     "editors/level_editor/LevelEditorDialogs.cpp",
     "game/levels/EventSystem.cpp",
     "game/online/Raids.cpp",
+    "game/online/RoomWatch.cpp",
     "game/raid/RaidBranch.cpp",
     "game/raid/RaidSheets.cpp",
     "game/raid/RaidTestRelay.cpp",
@@ -95347,6 +95526,12 @@
    ]
   },
   {
+   "fr": "{0} l'a quittée, ou elle s'est arrêtée pour tout son groupe.",
+   "where": [
+    "game/online/RoomWatch.cpp"
+   ]
+  },
+  {
    "fr": "{0} l'attend déjà : {1}",
    "where": [
     "ui/screens/AdminGifts.cpp"
@@ -95674,6 +95859,12 @@
    "fr": "{0} ne commande aucun objet",
    "where": [
     "editors/level_editor/LevelEditorTools.cpp"
+   ]
+  },
+  {
+   "fr": "{0} ne joue ni en raid ni en coopération en ce moment.",
+   "where": [
+    "game/online/RoomWatch.cpp"
    ]
   },
   {
@@ -98249,6 +98440,12 @@
    "fr": "« Regarder » apparaît ici quand un ami joue et vous autorise à le regarder.",
    "where": [
     "ui/screens/SocialScene.cpp"
+   ]
+  },
+  {
+   "fr": "« Regarder » réapparaît dans SOCIAL › Amis dès que {0} joue une partie que vous pouvez regarder.",
+   "where": [
+    "game/online/RoomWatch.cpp"
    ]
   },
   {

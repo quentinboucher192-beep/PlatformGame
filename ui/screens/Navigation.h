@@ -478,6 +478,9 @@ std::unique_ptr<Scene> makeClanByTag(GameServices& g, const std::string& tag);
 /// SOCIAL › Amis › « Regarder » (2.36, pushed over SOCIAL): a friend's run, live, re-simulated
 /// from the inputs their game streams (read only; the friend is never told).
 std::unique_ptr<Scene> makeSpectate(GameServices& g, const std::string& playerId, const std::string& name, const std::string& avatar);
+/// SOCIAL › Amis › « Regarder », a friend in a raid or an online coop room (pushed over SOCIAL): the room the server finds,
+/// re-simulated from its relay's history through a socket that only watches (never a seat; the friend is never told).
+std::unique_ptr<Scene> makeRoomSpectate(GameServices& g, const std::string& playerId, const std::string& name, const std::string& avatar);
 /// Profile of a player (pushed over the current screen): records, creator card and
 /// creations, followers, time played, follow / friend / block.
 std::unique_ptr<Scene> makePlayerProfile(GameServices& g, const std::string& playerId);
