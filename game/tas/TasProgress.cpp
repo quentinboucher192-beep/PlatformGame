@@ -1156,6 +1156,40 @@ std::string tasThoughtText(const TasThought& t) {
             std::snprintf(b, sizeof b, "Ce tour cherche la section %d, où la meilleure course attend %.1f s devant le récepteur %s (%d chemins avec le pouvoir plus tôt).",
                           section, num(t, 0), object.c_str(), static_cast<int>(num(t, 2)));
         }
+    } else if (c == "arena_seen" || c == "arena_gain" || c == "arena_focus") {
+        // 2.119 (docs/TAS.md « Le planificateur d'arène »): the best run's arena, its fight planned. `s`: the arena's object,
+        // then (arena_seen) the order of the targets of the fastest plan (« o201|weakest »); one sentence per case.
+        const size_t bar = t.s.find('|');
+        std::string zone = t.s.substr(0, bar);
+        const std::string order = bar == std::string::npos ? std::string() : t.s.substr(bar + 1);
+        if (zone == "arena") zone = order;  // (arena_focus: « arena|o201 », the round's plan)
+        const int section = static_cast<int>(num(t, 1));
+        if (c == "arena_seen") {
+            const char* how = order == "weakest"   ? "le plus faible d'abord"
+                              : order == "flyers"  ? "les volants d'abord"
+                              : order == "walkers" ? "ceux qui marchent d'abord"
+                              : order == "left"    ? "de gauche à droite"
+                              : order == "right"   ? "de droite à gauche"
+                                                   : "le plus proche d'abord";
+            if (num(t, 4) >= 0.0)
+                std::snprintf(b, sizeof b,
+                              "La meilleure course passe %.1f s dans l'arène %s (section %d, %d ennemis), dont %.1f s sans assez d'énergie pour un tir ; le combat "
+                              "planifié (%s) la vide en %.1f s.",
+                              num(t, 0), zone.c_str(), section, static_cast<int>(num(t, 2)), num(t, 3), how, num(t, 4));
+            else
+                std::snprintf(b, sizeof b,
+                              "La meilleure course passe %.1f s dans l'arène %s (section %d, %d ennemis), dont %.1f s sans assez d'énergie pour un tir ; le combat "
+                              "planifié ne la vide pas.",
+                              num(t, 0), zone.c_str(), section, static_cast<int>(num(t, 2)), num(t, 3));
+        } else if (c == "arena_gain") {
+            std::snprintf(b, sizeof b, "Arène %s vidée en %.3f s au lieu de %.3f s par le combat planifié : la course finit en %.3f s, je la vérifie.", zone.c_str(),
+                          num(t, 0), num(t, 3), num(t, 2));
+        } else {
+            std::snprintf(b, sizeof b,
+                          "Ce tour cherche la section %d, où la meilleure course passe %.1f s dans l'arène %s : le combat planifié la vide en %.1f s (%d chemins "
+                          "pour le faisceau).",
+                          section, num(t, 0), zone.c_str(), num(t, 3), static_cast<int>(num(t, 2)));
+        }
     } else if (c == "rendezvous") {
         // 2.111 (docs/TAS.md « Le rendez-vous »): an early arrival steered back onto the best run.
         if (num(t, 3) > 0.0)

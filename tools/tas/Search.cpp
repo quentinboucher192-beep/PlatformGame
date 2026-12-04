@@ -1661,7 +1661,7 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
         // 2.118 (Wait.h): the ways through the section with a mechanism's key pressed earlier, from this very state.
         for (const SearchOptions::WaitLead& wl : opt.waitLeads)
             if (wl.section == static_cast<int>(s) && wl.frames.size() > run.size() && std::equal(run.begin(), run.end(), wl.frames.begin()))
-                gs.push_back({"wait", std::vector<InputFrame>(wl.frames.begin() + static_cast<std::ptrdiff_t>(run.size()), wl.frames.end())});
+                gs.push_back({wl.source, std::vector<InputFrame>(wl.frames.begin() + static_cast<std::ptrdiff_t>(run.size()), wl.frames.end())});
         // Phase leads (docs/TAS.md « Le réalignement de phase »): when the run is EARLY on a source
         // here, that source's frames for the section after the wait that takes them furthest along
         // its path (what moves with time back in phase; a wait for the energy, a door...).

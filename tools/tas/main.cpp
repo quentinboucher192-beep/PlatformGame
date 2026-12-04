@@ -877,6 +877,57 @@ int main(int argc, char** argv) {
         }
         return finish(TasPhase::Stopped, "", 0);
     }
+    // 2.119: --arena-search <replay> [--arena-zone <object>]: the search of the section where the replay's arena is fought
+    // (its first one, or that one), from the frame its doors close, for --budget minutes on --threads (--no-arena,
+    // --no-arena-plans, --no-arena-moves: the A/B of each part): the clock at the section's end, the arena's time, then
+    // nothing else. A measure of the arena planner alone (no best run to follow: the replay's frames before the doors).
+    if (flag("--arena-search")) {
+        std::vector<InputFrame> r;
+        std::string why;
+        if (!tas::readSeedReplay(value("--arena-search", ""), levelId, r, why)) return finish(TasPhase::Failed, "Course illisible : " + why, 2);
+        tas::Course course(*level, content, category);
+        tas::Sim sim(content, *level, course, category);
+        const std::vector<tas::ArenaFight> fights = tas::studyArenas(sim, r);
+        const std::string zone = value("--arena-zone", "");
+        const tas::ArenaFight* f = nullptr;
+        for (const tas::ArenaFight& x : fights)
+            if (!f && x.lockFrame > 0 && (zone.empty() || x.zone == zone)) f = &x;
+        if (!f) return finish(TasPhase::Failed, "Aucune arène dans cette course", 2);
+        std::printf("course : %s\n", tas::describeFight(*f).c_str());
+        tas::SearchOptions so = opt;
+        so.seedRun.clear();
+        so.guides.clear();
+        so.refine = false;
+        so.splice = false;
+        so.startRun.assign(r.begin(), r.begin() + static_cast<std::ptrdiff_t>(f->lockFrame));
+        so.lastSection = f->section + 1;
+        so.keepOn = [](size_t, float) { return false; };
+        std::vector<InputFrame> got;
+        so.onSection = [&got](const std::vector<InputFrame>& run) { got = run; };
+        so.onRun = nullptr;
+        so.onBest = nullptr;
+        so.log = [](const std::string& s) { std::printf("%s\n", s.c_str()); };
+        const auto t0 = std::chrono::steady_clock::now();
+        const tas::SearchOutcome out = tas::search(content, *level, so);
+        const double took = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+        if (got.size() <= so.startRun.size()) return finish(TasPhase::Stopped, "Recherche d'arène : la section n'est pas finie", 0);
+        const tas::RunStudy g = sim.study(got);
+        const float end = g.ends.size() > static_cast<size_t>(f->section) ? g.splitAt(static_cast<size_t>(f->section)) : -1.0f;
+        for (const tas::ArenaFight& x : tas::studyArenas(sim, got))
+            if (x.zone == f->zone) std::printf("trouvée : %s\n", tas::describeFight(x).c_str());
+        char line[300];
+        std::snprintf(line, sizeof line, "Recherche d'arène : fin de la section %d à %.3f s (la course : %.3f s), %lld essais en %.1f s ; arène : %lld appels, %lld plans, %lld gardés, source %s",
+                      f->section + 1, static_cast<double>(end), static_cast<double>(g.splitAt(static_cast<size_t>(f->section))), static_cast<long long>(out.explored), took,
+                      static_cast<long long>(out.arena.calls), static_cast<long long>(out.arena.plans), static_cast<long long>(out.arena.kept),
+                      out.bestSource.c_str());
+        if (const tas::RunStudy rg = sim.study(r); rg.ends.size() > static_cast<size_t>(f->section))
+            std::snprintf(line, sizeof line,
+                          "Recherche d'arène : fin de la section %d à %.3f s (la course : %.3f s), %lld essais en %.1f s ; arène : %lld appels, %lld plans (%lld la vident), %lld gardés",
+                          f->section + 1, static_cast<double>(end), static_cast<double>(rg.splitAt(static_cast<size_t>(f->section))),
+                          static_cast<long long>(out.explored), took, static_cast<long long>(out.arena.calls), static_cast<long long>(out.arena.plans),
+                          static_cast<long long>(out.arena.clearing), static_cast<long long>(out.arena.kept));
+        return finish(TasPhase::Stopped, line, 0);
+    }
     // --probe <waypoint> <y>: the distances to a waypoint along a line of the level (a check of the
     // route the search follows), then nothing else.
     for (size_t i = 2; i + 2 < args.size(); ++i)
@@ -1573,6 +1624,8 @@ int main(int argc, char** argv) {
         std::string key, what;
         float seconds = 0.0f;
         std::vector<tas::SearchOptions::WaitLead> leads;
+        std::string source = "wait";  // 2.119: "arena": a round on an arena (planArenas), its fight planned
+        float planSeconds = -1.0f;    // 2.119: an arena: the fight planned clears it in this long
     };
     auto waitKind = [](tas::MechanismWait::Kind k) -> std::string {
         switch (k) {
@@ -1683,6 +1736,112 @@ int main(int argc, char** argv) {
         }
         char line[200];
         std::snprintf(line, sizeof line, "Attentes de la meilleure course : %zu trouvée(s), étudiées en %.1f s (%lld images simulées)", ws.waits.size(),
+                      std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(), static_cast<long long>(steps));
+        say(line);
+        return plan;
+    };
+    // 2.119 (tools/tas/Arena.h, docs/TAS.md « Le planificateur d'arène »): the arenas of the best run — how long each one
+    // keeps its doors closed, where the time goes —, and the fight controller from the frame its doors close. A plan that
+    // clears it sooner, the best run's rest taken up after it: a faster run verified at once (source "arena"); otherwise,
+    // when it clears it kArenaFocus s sooner at least, the round on its section (like a wait's: every essayeur there, its
+    // plans offered to the beam as leads, an early arrival at the section's end carried by a branch). --no-arena: off.
+    const bool arenasOn = tas::SearchOptions::arenaPlansByDefault.load();
+    constexpr float kArenaFocus = 0.5f;  // s: a plan that clears the arena this much sooner at least gets a round
+    constexpr int kArenaRounds = 2;      // rounds given to the same arena (its section) at most
+    auto orderCode = [](const tas::FightPolicy& p) -> std::string {
+        switch (p.order) {
+            case tas::FightPolicy::Order::Weakest: return "weakest";
+            case tas::FightPolicy::Order::FlyersFirst: return "flyers";
+            case tas::FightPolicy::Order::WalkersFirst: return "walkers";
+            case tas::FightPolicy::Order::LeftFirst: return "left";
+            case tas::FightPolicy::Order::RightFirst: return "right";
+            default: return "nearest";
+        }
+    };
+    auto planArenas = [&](tas::Sim& sim, const std::vector<InputFrame>& run, const std::function<bool(const std::string&)>& skip) -> std::optional<WaitPlan> {
+        const auto t0 = std::chrono::steady_clock::now();
+        const tas::RunStudy g = sim.study(run);
+        if (!g.finishes()) return std::nullopt;
+        const std::vector<tas::ArenaFight> fights = tas::studyArenas(sim, run);
+        std::optional<WaitPlan> plan;
+        tas::ArenaPlanner planner;
+        int64_t steps = 0;
+        int seen = 0;
+        for (const tas::ArenaFight& f : fights) {
+            if (!f.cleared() || f.lockFrame == 0 || f.lockFrame > run.size() || f.clearFrame <= f.lockFrame) continue;
+            say("Arène de la meilleure course : " + tas::describeFight(f));
+            const std::string key = "arena:" + std::to_string(f.section) + ":" + f.zone;
+            // The controller from the frame the doors closed (each order of the targets).
+            sim.arena().restore(sim.origin());
+            for (size_t k = 0; k < f.lockFrame; ++k) sim.arena().step(run[k]);
+            auto from = sim.take();
+            sim.arena().save(*from);
+            tas::ArenaPlanOptions po;
+            po.horizon = std::clamp(static_cast<int>(std::lround(f.seconds() * 120.0f * 1.25f)), 600, 9000);
+            po.keep = 3;
+            po.category = category;
+            po.deaths = sim.world().stats().deaths;
+            po.damage = sim.world().stats().damageTaken;
+            const uint32_t held = run[f.lockFrame - 1].held;
+            const std::vector<tas::ArenaPlan> plans = planner.propose(sim.arena(), *from, held, po, &steps);
+            const bool clears = !plans.empty() && plans.front().cleared;
+            const float planSeconds = clears ? plans.front().clock - f.lockClock : -1.0f;
+            char line[400];
+            if (clears)
+                std::snprintf(line, sizeof line, "  le combat planifié depuis la fermeture des portes (%s) la vide en %.3f s (%d cœur(s) perdu(s)) ; la meilleure course : %.3f s",
+                              plans.front().policy.name(), static_cast<double>(planSeconds), plans.front().hearts, static_cast<double>(f.seconds()));
+            else
+                std::snprintf(line, sizeof line, "  le combat planifié depuis la fermeture des portes ne la vide pas (%zu plan(s))", plans.size());
+            say(line);
+            if (director && seen++ < 3)
+                director->think(tas::Thought{"observe", "arena_seen",
+                                             {static_cast<double>(f.seconds()), static_cast<double>(f.section + 1), static_cast<double>(f.kills.size()),
+                                              static_cast<double>(f.starvedSeconds), static_cast<double>(planSeconds)},
+                                             f.zone + "|" + (clears ? orderCode(plans.front().policy) : std::string())});
+            if (plan || !clears || skip(key) || planSeconds > f.seconds() - kArenaFocus) {
+                sim.give(std::move(from));
+                continue;
+            }
+            WaitPlan p;
+            p.source = "arena";
+            p.key = key;
+            p.what = "arena|" + f.zone;
+            p.seconds = f.seconds();
+            p.section = f.section;
+            p.planSeconds = planSeconds;
+            for (const tas::ArenaPlan& pl : plans) {
+                if (!pl.cleared || pl.frames.empty()) continue;
+                std::vector<InputFrame> cand(run.begin(), run.begin() + static_cast<std::ptrdiff_t>(f.lockFrame));
+                cand.insert(cand.end(), pl.frames.begin(), pl.frames.end());
+                // The best run's rest taken up after the clear (where Nova is nearest to its state there).
+                sim.arena().restore(*from);
+                for (const InputFrame& x : pl.frames) sim.arena().step(x);
+                const tas::JoinTry j = sim.rejoin(g, f.clearFrame, pl.frames.back().held, g.clock - 0.0005f);
+                if (j.ok && j.seedAt < g.frames.size()) {
+                    std::vector<InputFrame> whole = cand;
+                    const uint32_t h = pl.frames.back().held;
+                    whole.insert(whole.end(), g.frames.begin() + static_cast<std::ptrdiff_t>(j.seedAt), g.frames.end());
+                    InputFrame& seam = whole[cand.size()];
+                    seam.pressed = seam.held & ~h;
+                    seam.released = h & ~seam.held;
+                    std::snprintf(line, sizeof line, "  combat planifié (%s) puis la suite de la meilleure course : %s", pl.policy.name(),
+                                  formatRunTime(clockMs(j.finish)).c_str());
+                    say(line);
+                    verifier.submit(whole, clockMs(j.finish), "arena");
+                    if (director)
+                        director->think(tas::Thought{"gain", "arena_gain",
+                                                     {static_cast<double>(pl.clock - f.lockClock), static_cast<double>(f.section + 1), static_cast<double>(j.finish),
+                                                      static_cast<double>(f.seconds())},
+                                                     f.zone});
+                }
+                pool(cand, "arena", 0, 0.0f);  // (the assembly: its sections, from a state the best run never had)
+                p.leads.push_back({f.section, std::move(cand), "arena"});
+            }
+            plan = std::move(p);
+            sim.give(std::move(from));
+        }
+        char line[200];
+        std::snprintf(line, sizeof line, "Arènes de la meilleure course : %zu, étudiées en %.1f s (%lld images simulées)", fights.size(),
                       std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(), static_cast<long long>(steps));
         say(line);
         return plan;
@@ -2196,6 +2355,7 @@ int main(int argc, char** argv) {
     int64_t waitsFor = -1;                 // the best time they were studied for
     std::map<std::string, int> waitRounds;  // a wait (MechanismWait::key): the rounds that searched it
     std::string waitRoundKey;              // the wait this round searches (empty: none)
+    std::string waitRoundSource = "wait";  // 2.119: "arena": the round is on an arena (planArenas)
     // 2.111 (docs/TAS.md « Le plancher », « Le rendez-vous », « Le partage des essayeurs »,
     // « Pourquoi une section est bloquée »): each section's theoretical time, what the rounds did there,
     // the essayeurs shared out among the sections, the early arrivals steered back onto the best run.
@@ -2577,7 +2737,8 @@ int main(int argc, char** argv) {
         opt.waitLeads.clear();
         waitRoundKey.clear();
         // 2.118: a new best run: its waits (the candidates that finish sooner verified now, the round started from them).
-        for (int again = 0; waitsOn && !branchRound && again < 2 && !training.stop.load(); ++again) {
+        // 2.119: and its arenas (planArenas), when no wait asks for the round.
+        for (int again = 0; (waitsOn || arenasOn) && !branchRound && again < 2 && !training.stop.load(); ++again) {
             std::vector<InputFrame> b;
             int64_t bm = 0;
             {
@@ -2587,7 +2748,10 @@ int main(int argc, char** argv) {
             }
             if (b.empty() || bm == waitsFor) break;
             waitsFor = bm;
-            waitPlan = planWaits(*rzSimsFor(1).front(), b, [&](const std::string& k) { return waitRounds[k] >= kWaitRounds; }, std::string());
+            if (waitsOn) waitPlan = planWaits(*rzSimsFor(1).front(), b, [&](const std::string& k) { return waitRounds[k] >= kWaitRounds; }, std::string());
+            else waitPlan.reset();
+            if (!waitPlan && arenasOn)
+                waitPlan = planArenas(*rzSimsFor(1).front(), b, [&](const std::string& k) { return waitRounds[k] >= kArenaRounds; });
             drainAll();
         }
         leadBreak = false;
@@ -2697,6 +2861,7 @@ int main(int argc, char** argv) {
                     focusFirst = focusLast = std::clamp(waitPlan->section + 1, 1, planner.sections());
                     opt.waitLeads = waitPlan->leads;
                     waitRoundKey = waitPlan->key;
+                    waitRoundSource = waitPlan->source;
                 }
                 // 2.106: « Concentrer les essayeurs ici »: the window of this round starts at the section asked.
                 if (adviceBoard && planner.sections() > 0)
@@ -2728,7 +2893,12 @@ int main(int argc, char** argv) {
         // 2.106: the front said (where the essayeurs are, what the last round gained there); each new pass over the
         // level searches deeper (a wider beam: other ways than the last pass's).
         if (!waitRoundKey.empty() && focusAdvice == 0 && waitPlan) {
-            if (director)
+            if (director && waitPlan->source == "arena")
+                director->think(tas::Thought{"decide", "arena_focus",
+                                             {static_cast<double>(waitPlan->seconds), static_cast<double>(focusFirst), static_cast<double>(opt.waitLeads.size()),
+                                              static_cast<double>(waitPlan->planSeconds)},
+                                             waitPlan->what});
+            else if (director)
                 director->think(tas::Thought{"decide", "wait_focus",
                                              {static_cast<double>(waitPlan->seconds), static_cast<double>(focusFirst), static_cast<double>(opt.waitLeads.size())},
                                              waitPlan->what});
@@ -2948,10 +3118,10 @@ int main(int argc, char** argv) {
             if (top) waitRounds[waitRoundKey] = kWaitRounds;
             if (top && roundFrom - bestMs < clockMs(top->lead) / 2) {
                 char line[200];
-                std::snprintf(line, sizeof line, "Attente : la section %d finie %.3f s plus tôt sans course plus rapide ; une branche la gardera", focusFirst,
-                              static_cast<double>(top->lead));
+                std::snprintf(line, sizeof line, "%s : la section %d finie %.3f s plus tôt sans course plus rapide ; une branche la gardera",
+                              waitRoundSource == "arena" ? "Arène" : "Attente", focusFirst, static_cast<double>(top->lead));
                 say(line);
-                opt.onLead(top->run, top->sections, top->lead, "wait");
+                opt.onLead(top->run, top->sections, top->lead, waitRoundSource);
             }
         }
         if (portfolio) {

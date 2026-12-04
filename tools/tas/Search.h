@@ -212,6 +212,7 @@ struct SearchOptions {
     struct WaitLead {
         int section = 0;  // 0-based
         std::vector<InputFrame> frames;
+        std::string source = "wait";  // 2.119: "arena": the arena planner's fight from where the best run's doors close
     };
     std::vector<WaitLead> waitLeads;
     /// 2.119 (tools/tas/Arena.h, docs/TAS.md « Le planificateur d'arène »): when an arena is being fought (its doors
