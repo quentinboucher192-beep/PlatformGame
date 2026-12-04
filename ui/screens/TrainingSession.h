@@ -11,9 +11,12 @@
 //    its checkpoint in the attempt. A checkpoint lit only after Nova was beyond it on the route
 //    (she passed it without lighting it, then fell further on and came back from the checkpoint
 //    before: a respawn) or behind where she appeared (the attempt's start) is not a boundary of
-//    this attempt: a respawn never starts a segment. A training of a range starting at a
-//    checkpoint starts at the segment before it, its run-up (« élan », never counted, shown so):
-//    the range is entered as in a run, its time starting at that entry.
+//    this attempt: a respawn never starts a segment.
+//  * 2.118: a training of a range starting at a checkpoint starts there by a launched start
+//    (game/ghost/LaunchedStart.h: the last second of the replay holding the best of the segment
+//    before, played by that run's inputs; the time from the checkpoint) or, without it, a standing
+//    start. Its first segment never counts (a practice time); the ones after it, entered by
+//    playing that one whole, do.
 //  * In training: F5 to F8 (or View held + the d-pad) ask for a mark at the next step (the
 //    frame's mark flags: InputFrame::PlaceStartPos…); after the step the world gives Nova's state
 //    back (GameWorld::takeMarks) and the StartPos or the measure point is kept (StartPosStore,
@@ -59,10 +62,10 @@ public:
         int startPosId = 0;          // the attempt starts from this StartPos (0: none)
         SectionTrainingStart start;  // how it started (its replay's start)
         int attempt = 0;             // its number this session (« ESSAI n »)
-        /// 2.95: the attempt starts at this boundary ("" = the level's start), the segment before
-        /// `from` played as its run-up (« élan », never counted). nullopt: it starts at `from` (or
-        /// at the StartPos).
-        std::optional<std::string> runUp;
+        /// 2.118: the attempt starts at `from` by a launched start (its last second before `from`
+        /// played by the replay of the best of the segment before); false: a standing start there
+        /// (or the level's start, or a StartPos).
+        bool launched = false;
     };
     void begin(GameServices& g, const LevelData& level, Setup s);
     const Setup& setup() const { return s_; }
@@ -78,18 +81,24 @@ public:
     /// 2.95: the segments this attempt counts, resolved since the last call ((from, to), seconds):
     /// the statistics' segment times (a run of a classic level), by the same rules.
     std::vector<std::pair<PersonalBests::Range, float>> takeSegments();
-    /// 2.95: in the run-up (the segment before the range trained), the range not entered yet.
-    bool inRunUp() const;
-    /// 2.95: the run-up's start ("" the level's start); only when inRunUp() or after it.
-    std::string runUpFrom() const { return s_.runUp.value_or(std::string{}); }
-    bool hasRunUp() const { return s_.runUp.has_value() && !fromStartPos(); }
+    /// 2.118: a launched start (the range not entered yet: inLaunch()).
+    bool launched() const { return s_.launched && s_.training && !s_.from.empty() && !fromStartPos(); }
+    /// 2.118: the launched second, before the checkpoint `from` is crossed (nothing of it counts).
+    bool inLaunch() const;
+    /// 2.118: a standing start at the checkpoint `from` (no launched start: no replay of the best of
+    /// the segment before).
+    bool standing() const { return s_.training && !s_.from.empty() && !fromStartPos() && !s_.launched; }
+    /// 2.118: the first segment of the range counts (entered from the level's start). A launched or
+    /// standing start never counts it (a practice time); the segments after it count.
+    bool firstCounts() const { return s_.training && s_.from.empty() && !fromStartPos(); }
     /// An attempt from a StartPos (2.95: on the SOB path, its replay played up to it).
     bool fromStartPos() const { return s_.startPosId > 0 || s_.start.startPos.has_value(); }
-    /// 2.95: the chronometer when the attempt entered the range trained (0 without a run-up; -1
-    /// while not entered, or when that entry was not seen: the range then does not count).
+    /// The chronometer when the attempt entered the range trained (0 from a standing start or the
+    /// level's start; 2.118, a launched start: when `from` was crossed, -1 before; -1 when that
+    /// entry was not seen).
     float entryTime() const;
-    /// 2.95: the range trained ended at chronometer `endT`: its time from its entry (-1 when the
-    /// entry was not seen). Waits for the route when it is still computed.
+    /// The range trained ended at chronometer `endT`: its time from its entry (-1 when the entry
+    /// was not seen). Waits for the route when it is still computed.
     float rangeTime(float endT);
     /// Every frame (training): the keys and the gamepad's chord (View held + the d-pad). True when
     /// View was released alone (restart the attempt).

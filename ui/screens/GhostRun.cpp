@@ -42,6 +42,9 @@ void GhostRun::begin(std::vector<GhostEntry> choices, const LevelData& level, co
     labels_.clear();
     refused_.clear();
     seenSplits_ = 0;
+    origin_ = 0.0f;
+    startSplit_ = 0;
+    hasOrigin_ = false;
     recordFlash_ = 0.0f;
     checkpoints_.clear();
     for (const LevelObject& o : level.objects)
@@ -150,12 +153,19 @@ void GhostRun::update(const GameWorld& w, float dt) {
     if (race_.empty()) return;
     const std::vector<float>& sp = w.timer().splits();
     while (seenSplits_ < sp.size()) {
+        if (hasOrigin_) {
+            // 2.118: a launched start: only the splits after its checkpoint, on its time.
+            if (seenSplits_ > startSplit_)
+                race_.onSplit(static_cast<int>(seenSplits_ - startSplit_), sp[seenSplits_] - origin_, w.player().feet());
+            ++seenSplits_;
+            continue;
+        }
         // Training: the checkpoint the run starts on is not a split of the comparison.
         bool startPoint = training_ && seenSplits_ == 0 && sp[0] < 0.75f;
         if (!startPoint) race_.onSplit(static_cast<int>(seenSplits_), sp[seenSplits_], w.player().feet());
         ++seenSplits_;
     }
-    race_.update(w.timer().elapsed(), w.player().feet(), dt);
+    race_.update(w.timer().elapsed() - origin_, w.player().feet(), dt);
     if (race_.finished() && !race_.splits().empty() && race_.splits().back().aheadOfRecord) recordFlash_ += dt;
     if (trails_.size() < static_cast<size_t>(race_.size())) trails_.resize(static_cast<size_t>(race_.size()));
     for (int i = 0; i < race_.size(); ++i) {

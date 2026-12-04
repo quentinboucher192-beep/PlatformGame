@@ -33,6 +33,7 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/LevelProgress.h"
 #include "game/ghost/GhostRace.h"
+#include "game/ghost/LaunchedStart.h"
 #include "game/ghost/SobMontage.h"
 #include "game/ghost/TrainingSegments.h"
 #include "game/ghost/WorldRecordSplits.h"
@@ -1535,6 +1536,13 @@ private:
         const UITheme& th = ui.theme();
         const float f = fz(ui, 16);
         Vec2 ls = ui.label("Pouvoirs", {row.x, row.center().y}, f, th.text, Align::Left, FontFace::Bold, VAlign::Middle);
+        if (training_ && launchOf(startIdx_) == LaunchMissing::None) {
+            // 2.118: a launched start: Nova starts with that run's own powers (its real state): none to choose.
+            const float x0 = row.x + ls.x + ui.s(14), lf = fz(ui, 14);
+            const std::string t = "ceux de votre meilleur temps du segment d'avant (départ lancé)";
+            ui.label(ui.elide(t, FontFace::Body, lf, row.right() - x0), {x0, row.center().y}, lf, th.textDim, Align::Left, FontFace::Body, VAlign::Middle);
+            return;
+        }
         float right = row.right();
         if (!levelPowers_.empty()) {
             UIContext::ButtonStyle st;
@@ -1655,19 +1663,35 @@ private:
         return lineH * rows;
     }
 
+    /// 2.118: how the segment shown starts (a launched start: None; a standing start: why). The
+    /// first segment starts at the level's start (FirstSegment).
+    LaunchMissing launchOf(int k) const {
+        LaunchMissing why = LaunchMissing::FirstSegment;
+        if (k > 0) planLaunchedStart(g_.bests, levelKey_, segFrom(k - 1), segFrom(k), &why);
+        return why;
+    }
+
     /// Under the references: what the training is, or why this segment has no reference.
     std::string trainingNote(int n) const {
         if (n <= 1) return "Ce niveau n'a pas de point de sauvegarde : le segment va du départ à l'arrivée.";
         const std::string from = segFrom(startIdx_), to = segTo(startIdx_);
-        // 2.95: from the segment before (its run-up), so that this one is entered as in a run.
-        const bool runUp = startIdx_ > 0;
-        if (refs_.anyRun && refs_.bestOf(from, to) < 0.0f)
-            return runUp ? "Départ au début du segment précédent (élan non compté), le temps part à l'entrée dans ce segment. Il n'a encore jamais été "
-                           "parcouru en entier : son premier essai fera sa référence."
-                         : "Ce segment n'a encore jamais été parcouru en entier : son premier essai fera sa référence.";
-        return runUp ? "Départ au début du segment précédent (élan non compté), le temps part à l'entrée dans ce segment. Il recommence dès son "
-                       "arrivée. Aucun record, aucune progression, rien n'est envoyé en ligne."
-                     : "Le segment recommence dès son arrivée. Aucun record, aucune progression, rien n'est envoyé en ligne.";
+        if (startIdx_ == 0) {
+            if (refs_.anyRun && refs_.bestOf(from, to) < 0.0f) return "Ce segment n'a encore jamais été parcouru en entier : son premier essai fera sa référence.";
+            return "Le segment recommence dès son arrivée. Aucun record, aucune progression, rien n'est envoyé en ligne.";
+        }
+        // 2.118: a launched start (the last second of the best of the segment before), else a
+        // standing start; either way a practice time, never counted.
+        const std::string a = pointName(startIdx_ - 1), b = pointName(startIdx_);
+        switch (launchOf(startIdx_)) {
+            case LaunchMissing::None:
+                return "Départ lancé : la dernière seconde de votre meilleur temps sur " + a + " → " + b +
+                       " se rejoue seule (état exact de cette course, pouvoirs compris ; vos commandes ignorées), puis Nova est à vous à " + b +
+                       ". Temps d'entraînement : ce segment ne compte jamais.";
+            case LaunchMissing::NoReplay:
+                return "Départ arrêté à " + b + " : le meilleur de " + a + " → " + b + " n'a pas de replay. Temps d'entraînement : ce segment ne compte jamais.";
+            default:
+                return "Départ arrêté à " + b + " : " + a + " → " + b + " n'a pas encore de meilleur temps. Temps d'entraînement : ce segment ne compte jamais.";
+        }
     }
 
     /// « Comparer deux replays »: the ghosts chosen here are offered first (A, then B).
@@ -1710,17 +1734,13 @@ private:
             const Checkpoint& c = checkpoints_[static_cast<size_t>(startIdx_ - 1)];
             o.training = true;
             o.trainingCheckpoint = c.id;
-            // 2.95: the attempt starts at the start of the segment before (its run-up, « élan »,
-            // never counted): this one is entered as in a run, its time from that entry.
-            if (startIdx_ >= 2) {
-                const Checkpoint& r = checkpoints_[static_cast<size_t>(startIdx_ - 2)];
-                o.trainingRunUp = r.id;
-                o.spawn = r.feet;
-            } else {
-                o.trainingRunUp = std::string{};  // the first segment is the run-up: from the level's start
-            }
+            // 2.118: a launched start: the last second of the best of the segment before (from
+            // segFrom(startIdx_ - 1)), Nova the player's at this checkpoint; without it, a standing
+            // start here (its place, its powers below).
+            o.trainingLaunchFrom = segFrom(startIdx_ - 1);
+            o.spawn = c.feet;
             if (startIdx_ < static_cast<int>(checkpoints_.size())) o.trainingEnd = checkpoints_[static_cast<size_t>(startIdx_)].id;
-            o.trainingPowers = tabletsBefore(startIdx_ - 1);
+            o.trainingPowers = tabletsBefore(startIdx_);
         } else if (training_) {
             o.training = true;  // from the start of the level, to the first checkpoint
             if (!checkpoints_.empty()) o.trainingEnd = checkpoints_.front().id;

@@ -6,6 +6,8 @@
 // 2.95: a StartPos lies on the SOB path (placed, moved along it, refused off it or twice in one
 // place); F5 to F8 act in every training; a checkpoint lit only after a fall beyond it never starts
 // a segment (TrainingSession).
+// 2.118: segment N ≥ 2 starts with a launched start (that run's last second, then Nova at the
+// checkpoint in its state there; R starts it again), its fallbacks, what it counts, its banner.
 
 #include <SDL3/SDL.h>
 
@@ -26,12 +28,14 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/ghost/Ghost.h"
 #include "game/ghost/GhostStore.h"
+#include "game/ghost/LaunchedStart.h"
 #include "game/ghost/MeasurePoints.h"
 #include "game/ghost/PersonalBests.h"
 #include "game/ghost/SobPath.h"
 #include "game/ghost/StartPosStore.h"
 #include "game/ghost/TrainingSegments.h"
 #include "game/online/LevelFingerprint.h"
+#include "game/online/Replay.h"
 #include "game/player/Player.h"
 #include "ui/screens/TrainingSession.h"
 #include "game/levels/LevelData.h"
@@ -462,36 +466,319 @@ TEST_CASE("training screens: StartPos and measure points added, moved by the pix
     rig.app.runFrames(1);
 }
 
-TEST_CASE("training screens: training a segment starts at the one before, its run-up (« élan »), never counted") {
+namespace {
+
+/// 2.118: the key of a level version as a training of it keeps it (GameScene::levelKey): its official
+/// fingerprint, else its gameplay's.
+std::string trainingHash(GameServices& g, const std::string& levelId) {
+    auto level = g.content.loadLevel(levelId);
+    if (!level) return {};
+    const LevelFingerprint* fp = g.online.fingerprints().get(g.content, levelId);
+    return fp ? fp->hash : fingerprintGameplay(g.content, *level);
+}
+std::string trainingKey(GameServices& g, const std::string& levelId) { return GhostStore::levelKey(levelId, trainingHash(g, levelId)); }
+
+Vec2 checkpointFeet(const LevelData& level, const std::string& id) {
+    for (const LevelObject& o : level.objects)
+        if (o.id == id) return o.rect.bottomCenter();
+    return {};
+}
+
+/// 2.118: « Répéter un segment » on segment `to` of `levelId` from checkpoint `from` (its segment before
+/// starting at `before`, "" the level's start), as GhostSetupScene launches it.
+GameScene* launchTraining(Rig& rig, const std::string& levelId, const std::string& before, const std::string& from, const std::string& to) {
+    auto level = rig.g->content.loadLevel(levelId);
+    PlayOptions o;
+    o.training = true;
+    o.trainingCheckpoint = from;
+    o.trainingEnd = to;
+    if (!from.empty()) {
+        o.trainingLaunchFrom = before;
+        if (level) o.spawn = checkpointFeet(*level, from);
+    }
+    std::unique_ptr<Scene> scene = makeGameScene(*rig.g, levelId, o);
+    GameScene* game = static_cast<GameScene*>(scene.get());
+    rig.app.pushScene(std::move(scene));
+    return game;
+}
+
+void keyDown(SDL_Scancode sc, SDL_Keycode k, bool down) {
+    SDL_Event e{};
+    e.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+    e.key.scancode = sc;
+    e.key.key = k;
+    e.key.down = down;
+    SDL_PushEvent(&e);
+}
+
+/// The machine's run (tests/TasFixtures.h) played alone, as its viewer does: the step it lights `cp`
+/// at, its state and its chronometer then.
+struct TasAt {
+    uint32_t tick = 0;
+    uint64_t digest = 0;
+    float chrono = -1.0f;
+};
+TasAt tasAt(GameServices& g, const std::string& cp) {
+    TasAt out;
+    auto bytes = FileUtil::readBinary(test::tasFixtureReplay());
+    auto level = g.content.loadLevel("sylvanox_01");
+    if (!bytes || !level) return out;
+    auto rd = ReplayData::decode(*bytes);
+    if (!rd) return out;
+    GameWorld w(WorldServices{g.app.resources(), g.app.audio(), g.content, nullptr, 0.0f, 0.7f}, WorldMode::Play);
+    w.setKeysPerSlot(true);
+    w.load(*level);
+    w.seedGameplay(levelSeed("sylvanox_01"));
+    w.silent = true;
+    ReplaySimulator sim(*rd, w);
+    while (sim.step())
+        if (w.checkpointId() == cp) {
+            out.tick = sim.tick();
+            out.digest = simulationStateHash(w);
+            out.chrono = w.timer().splits().back();
+            break;
+        }
+    return out;
+}
+
+}  // namespace
+
+TEST_CASE("training screens: segment N ≥ 2 starts with a launched start: that run's last second (the player's keys ignored), handed off in its state at the checkpoint; R starts it again") {
+    if (!test::tasFixturePlays()) return;
+    Rig rig(1280, 720, Language::French);
+    GameServices& g = *rig.g;
+    const std::string key = trainingKey(g, "sylvanox_01");
+    CHECK(addTasRun(g, key));  // the machine's run as my full run: every segment's best with its replay
+    const TasAt ref = tasAt(g, "o140");
+    CHECK(ref.tick > 0 && ref.chrono > 1.0f);
+    // « Répéter un segment » on Canopée brisée → Jardins gardés (segment 3).
+    GameScene* game = launchTraining(rig, "sylvanox_01", "o63", "o140", "o206");
+    rig.app.runFrames(1);
+    CHECK(game->levelKey() == key);
+    CHECK(game->preparing());  // « Préparation du départ lancé… »: the best of Seuil → Canopée up to 1 s before
+    CHECK(waitFor(rig, [&] { return !game->preparing(); }));
+    const LaunchedStart* ls = game->launchedStart();
+    CHECK(ls && ls->launching());
+    if (!ls) return;
+    const TrainingSession& s = game->trainingSession();
+    CHECK(s.launched() && s.inLaunch() && !s.firstCounts() && !s.chain());
+    CHECK(s.entryTime() < 0.0f);  // the time has not started
+    CHECK(game->world()->timer().elapsed() >= ref.chrono - kLaunchSeconds - 0.05f && game->world()->timer().elapsed() < ref.chrono);
+    CHECK(game->world()->checkpointId() == "o63");
+    // The player holds left and jumps through the launched second: ignored.
+    keyDown(SDL_SCANCODE_LEFT, SDLK_LEFT, true);
+    keyDown(SDL_SCANCODE_SPACE, SDLK_SPACE, true);
+    CHECK(waitFor(rig, [&] { return ls->handedOff(); }));
+    keyDown(SDL_SCANCODE_LEFT, SDLK_LEFT, false);
+    keyDown(SDL_SCANCODE_SPACE, SDLK_SPACE, false);
+    CHECK(ls->reached());
+    CHECK(ls->tick() == ref.tick);              // at the step that run lit Canopée brisée
+    CHECK(ls->handoffDigest() == ref.digest);  // in that run's own state there
+    CHECK(std::abs(s.entryTime() - ref.chrono) < 1e-4f);  // the time starts there
+    CHECK(!s.inLaunch());
+    rig.app.runFrames(2);
+    // R: the launched second again (never the segment before replayed by the player).
+    const int attempt = s.setup().attempt;
+    rig.press(SDL_SCANCODE_R, SDLK_R);
+    GameScene* next = nullptr;
+    CHECK(waitFor(rig, [&] {
+        next = dynamic_cast<GameScene*>(rig.app.topScene());
+        return next && next->trainingSession().setup().attempt == attempt + 1 && !next->preparing() && next->launchedStart();
+    }));
+    CHECK(next->launchedStart()->launching());
+    CHECK(next->world()->timer().elapsed() < ref.chrono);
+    CHECK(waitFor(rig, [&] { return next->launchedStart()->handedOff(); }));
+    CHECK(next->launchedStart()->handoffDigest() == ref.digest);
+    rig.app.popScene();
+    rig.app.runFrames(1);
+}
+
+TEST_CASE("training screens: a launched start's fallbacks: segment 1 from the level's start, a standing start without a best or its replay") {
+    Rig rig(1280, 720, Language::French);
+    GameServices& g = *rig.g;
+    // Segment 1: the level's start, as a run (no launched start, its time counts).
+    {
+        GameScene* game = launchTraining(rig, "sylvanox_02", "", "", "o61");
+        rig.app.runFrames(3);
+        CHECK(!game->preparing() && !game->launchedStart());
+        CHECK(game->standingReason() == LaunchMissing::None);
+        CHECK(game->trainingSession().firstCounts() && !game->trainingSession().standing());
+        rig.app.popScene();
+        rig.app.runFrames(1);
+    }
+    auto level = g.content.loadLevel("sylvanox_02");
+    CHECK(level.has_value());
+    if (!level) return;
+    const std::string key = trainingKey(g, "sylvanox_02");
+    // Cimes tourmentées → Chambre noyée: Tronc creux → Cimes tourmentées never done: a standing start
+    // at Cimes tourmentées, said.
+    CHECK(g.bests.record(key, "o330", "o410") == nullptr);
+    {
+        GameScene* game = launchTraining(rig, "sylvanox_02", "o330", "o410", "o467");
+        rig.app.runFrames(3);
+        CHECK(!game->preparing() && !game->launchedStart());
+        CHECK(game->standingReason() == LaunchMissing::NoBest);
+        const TrainingSession& s = game->trainingSession();
+        CHECK(s.standing() && !s.launched() && !s.firstCounts());
+        CHECK(s.entryTime() == 0.0f);
+        CHECK(game->world()->checkpointId() == "o410");  // its checkpoint, its respawn
+        CHECK((game->world()->player().feet() - checkpointFeet(*level, "o410")).length() < 48.0f);
+        rig.app.popScene();
+        rig.app.runFrames(1);
+    }
+    // A best without its replay: a standing start too (never a state made up).
+    BestAttempt bare;
+    bare.passage.from = BestPassage::From::Checkpoint;
+    bare.passage.startCheckpoint = "o201";
+    bare.passage.checkpoints = {{"o330", 10.0f}, {"o410", 15.0f}};
+    bare.source = BestSource::Chain;
+    bare.date = "2026-12-04 10:00";
+    g.bests.setRoute(key, {"o61", "o109", "o166", "o201", "o330", "o410", "o467", "o512"});
+    g.bests.add(key, bare);
+    CHECK(g.bests.record(key, "o330", "o410") && !g.bests.record(key, "o330", "o410")->replay.has());
+    {
+        GameScene* game = launchTraining(rig, "sylvanox_02", "o330", "o410", "o467");
+        rig.app.runFrames(3);
+        CHECK(!game->launchedStart());
+        CHECK(game->standingReason() == LaunchMissing::NoReplay);
+        CHECK(game->world()->checkpointId() == "o410");
+        rig.app.popScene();
+        rig.app.runFrames(1);
+    }
+}
+
+TEST_CASE("training session: a launched start's segment never counts; in an enchaînement k..m, the segments after k do") {
     Rig rig(1280, 720, Language::French);
     GameServices& g = *rig.g;
     auto level = g.content.loadLevel("sylvanox_01");
     CHECK(level.has_value());
     if (!level) return;
-    Vec2 seuil;
-    for (const LevelObject& o : level->objects)
-        if (o.id == "o63") seuil = o.rect.bottomCenter();
-    // « Répéter un segment » on Canopée brisée → Jardins gardés (segment 3): from Seuil des Anciens.
-    PlayOptions o;
-    o.training = true;
-    o.trainingCheckpoint = "o140";
-    o.trainingEnd = "o206";
-    o.trainingRunUp = std::string("o63");
-    o.spawn = seuil;
-    std::unique_ptr<Scene> scene = makeGameScene(g, "sylvanox_01", o);
-    GameScene* game = static_cast<GameScene*>(scene.get());
-    rig.app.pushScene(std::move(scene));
-    rig.app.runFrames(10);
-    CHECK(game->world() && game->world()->checkpointId() == "o63");  // set up at the run-up's start
-    CHECK((game->world()->player().feet() - seuil).length() < 48.0f);
-    const TrainingSession& s = game->trainingSession();
-    CHECK(s.hasRunUp() && s.inRunUp());
-    CHECK(s.runUpFrom() == "o63");
-    CHECK(s.entryTime() < 0.0f);  // not entered yet
-    CHECK(!s.chain());
-    CHECK(s.source() == BestSource::Training);
-    rig.app.popScene();
-    rig.app.runFrames(1);
+    // Les Ruines Suspendues: Seuil des Anciens (o63), Canopée brisée (o140), Jardins gardés (o206),
+    // Ponts suspendus (o252)… A level version of its own (nothing else counted there).
+    const std::string key = GhostStore::levelKey("sylvanox_01", std::string(64, 'l'));
+    auto attempt = [&](const std::string& from, const std::string& to, bool launched, const std::function<void(TrainingSession&)>& play) {
+        GameWorld w(WorldServices{g.app.resources(), g.app.audio(), g.content, nullptr, 0.0f, 0.7f}, WorldMode::Play);
+        w.setKeysPerSlot(true);
+        w.load(*level);
+        w.seedGameplay(levelSeed("sylvanox_01"));
+        w.silent = true;
+        TrainingSession s;
+        TrainingSession::Setup ss;
+        ss.levelKey = key;
+        ss.counts = true;
+        ss.training = true;
+        ss.from = from;
+        ss.to = to;
+        ss.launched = launched;
+        s.begin(g, *level, ss);
+        CHECK(waitFor(rig, [&] {
+            s.afterStep(w);
+            return s.route().size() == 6;
+        }));
+        play(s);
+        return s.commit(-1.0f, nullptr);
+    };
+    // One segment from a launched start (Canopée brisée → Jardins gardés): a checkpoint of that run's
+    // in its last second (none here but Seuil, lit long before), the hand-off at Canopée (41 s), the
+    // end at Jardins (55 s): 14 s of practice, never counted.
+    auto added = attempt("o140", "o206", true, [&](TrainingSession& s) {
+        CHECK(s.inLaunch() && s.entryTime() < 0.0f);
+        s.onCheckpoint("o63", 40.5f);  // that run's, in the launched second: not the attempt's
+        s.onCheckpoint("o140", 41.0f);
+        CHECK(!s.inLaunch() && std::abs(s.entryTime() - 41.0f) < 1e-4f);
+        s.onCheckpoint("o206", 55.0f);
+        CHECK(std::abs(s.rangeTime(55.0f) - 14.0f) < 1e-4f);
+    });
+    CHECK(added.newBests.empty());
+    CHECK(g.bests.record(key, "o140", "o206") == nullptr);
+    CHECK(g.bests.record(key, "o63", "o140") == nullptr);
+    // An enchaînement Canopée → Ponts suspendus from a launched start: its first segment does not
+    // count, nor the whole range (it holds it); Jardins → Ponts, entered by playing the one before, does.
+    added = attempt("o140", "o252", true, [&](TrainingSession& s) {
+        s.onCheckpoint("o140", 41.0f);
+        s.onCheckpoint("o206", 55.0f);
+        s.onCheckpoint("o252", 70.0f);
+    });
+    CHECK(g.bests.record(key, "o140", "o206") == nullptr);
+    CHECK(g.bests.record(key, "o140", "o252") == nullptr);
+    CHECK(g.bests.record(key, "o206", "o252") != nullptr);
+    if (const auto* r = g.bests.record(key, "o206", "o252")) CHECK(std::abs(r->best - 15.0f) < 1e-4f && r->source == BestSource::Chain);
+    CHECK(added.newBests.size() == 1);
+    // The same from a standing start (no launched start): the same rule.
+    added = attempt("o140", "o311", false, [&](TrainingSession& s) {
+        CHECK(s.standing() && s.entryTime() == 0.0f);
+        s.onCheckpoint("o206", 13.0f);
+        s.onCheckpoint("o252", 27.0f);
+        s.onCheckpoint("o311", 40.0f);
+    });
+    CHECK(g.bests.record(key, "o140", "o206") == nullptr);
+    if (const auto* r = g.bests.record(key, "o206", "o252")) CHECK(std::abs(r->best - 14.0f) < 1e-4f);
+    CHECK(g.bests.record(key, "o252", "o311") != nullptr);
+    CHECK(g.bests.record(key, "o206", "o311") != nullptr);
+    CHECK(g.bests.record(key, "o140", "o311") == nullptr);
+    // From the level's start (segment 1, enchaînement 1..2): everything counts, as a run.
+    added = attempt("", "o140", false, [&](TrainingSession& s) {
+        CHECK(s.firstCounts());
+        s.onCheckpoint("o63", 12.0f);
+        s.onCheckpoint("o140", 30.0f);
+    });
+    CHECK(g.bests.record(key, "", "o63") != nullptr);
+    CHECK(g.bests.record(key, "o63", "o140") != nullptr);
+    CHECK(g.bests.record(key, "", "o140") != nullptr);
+}
+
+TEST_CASE("training screens: the launched start's banner, the tag, the references and the splits clear of each other and of the HUD, 1280 x 720 and 1920 x 1080, French and English") {
+    if (!test::tasFixturePlays()) return;
+    const std::pair<int, int> sizes[] = {{1280, 720}, {1920, 1080}};
+    for (const auto& [w, h] : sizes)
+        for (Language lang : {Language::French, Language::English}) {
+            Rig rig(w, h, lang);
+            GameServices& g = *rig.g;
+            const std::string key = trainingKey(g, "sylvanox_01");
+            CHECK(addTasRun(g, key));
+            if (lang == Language::English) i18n::startAudit();
+            const Rect screen{0.0f, 0.0f, static_cast<float>(w), static_cast<float>(h)};
+            auto clear = [&](const GameScene::TrainingLayout& l) {
+                CHECK(l.bannerShown);
+                CHECK(inside(l.banner, screen) && inside(l.tag, screen));
+                CHECK(!l.banner.intersects(l.tag));
+                if (l.refs.w > 0.0f) CHECK(!l.banner.intersects(l.refs) && !l.refs.intersects(l.tag));
+                if (l.ghosts.w > 0.0f) CHECK(!l.banner.intersects(l.ghosts));
+                for (const Rect& p : l.panels) CHECK(!l.banner.intersects(p) && !p.intersects(l.tag));
+                for (const Rect& hb : l.hud) CHECK(!l.banner.intersects(hb));
+            };
+            // One segment (its references), then an enchaînement (its splits): « DÉPART LANCÉ », then « À VOUS ».
+            for (const std::string& to : {std::string("o206"), std::string("o252")}) {
+                GameScene* game = launchTraining(rig, "sylvanox_01", "o63", "o140", to);
+                CHECK(waitFor(rig, [&] { return !game->preparing() && game->launchedStart(); }));
+                rig.app.runFrames(2);
+                CHECK(game->launchedStart()->launching());
+                clear(game->trainingLayout());
+                CHECK(waitFor(rig, [&] { return game->launchedStart()->handedOff(); }));
+                rig.app.runFrames(2);
+                clear(game->trainingLayout());  // « À VOUS »
+                rig.app.popScene();
+                rig.app.runFrames(1);
+            }
+            // The screens before: « Répéter un segment » on Canopée brisée, « Segments et enchaînements » from it.
+            GhostSetupRequest gr;
+            gr.training = true;
+            gr.trainingCheckpoint = "o140";
+            rig.app.pushScene(makeGhostSetup(g, "sylvanox_01", std::move(gr)));
+            rig.app.runFrames(30);
+            rig.app.popScene();
+            rig.app.runFrames(1);
+            ChainTrainingRequest req = requestFor(g, "sylvanox_01", trainingHash(g, "sylvanox_01"));
+            CHECK(GhostStore::levelKey("sylvanox_01", req.levelHash) == key);
+            req.from = "o140";
+            req.to = "o252";
+            req.pickFirst = false;
+            rig.app.pushScene(makeChainTraining(g, req));
+            rig.app.runFrames(5);
+            rig.app.popScene();
+            rig.app.runFrames(1);
+            if (lang == Language::English) checkAudit();
+        }
 }
 
 TEST_CASE("training session: a fall inside a segment is part of it; a checkpoint lit only after a fall beyond it never starts a segment") {
