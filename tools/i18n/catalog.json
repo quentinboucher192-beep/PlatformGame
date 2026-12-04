@@ -42364,6 +42364,18 @@
    ]
   },
   {
+   "fr": "La meilleure course passe {0} s dans l'arène {1} (section {2}, un seul ennemi), dont {3} s sans assez d'énergie pour un tir ; le combat planifié la vide en {4} s.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "La meilleure course passe {0} s dans l'arène {1} (section {2}, un seul ennemi), dont {3} s sans assez d'énergie pour un tir ; le combat planifié ne la vide pas.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "La meilleure course passe {0} s dans l'arène {1} (section {2}, {3} ennemis), dont {4} s sans assez d'énergie pour un tir ; le combat planifié ({5}) la vide en {6} s.",
    "where": [
     "game/tas/TasProgress.cpp"

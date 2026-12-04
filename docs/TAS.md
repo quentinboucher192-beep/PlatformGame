@@ -2240,7 +2240,7 @@ section 3 entière dure 47,3 s). Ses vagues durent 12,0, 4,5 et 17,2 s, plus deu
 Dans ces 35,6 s :
 
 * **22,1 s** par tranches d'une demi-seconde ou plus où aucun ennemi ne perd de santé ;
-* **19,7 s** sans assez d'énergie pour une onde (10) : Nova entre dans l'arène avec 3 d'énergie (dépensée en dashs pour
+* **18,9 s** sans assez d'énergie pour une onde (10) : Nova entre dans l'arène avec 3 d'énergie (dépensée en dashs pour
   y arriver), et chaque dépense remet à zéro l'attente de 0,7 s avant la régénération ;
 * 8 attaques et 36 pouvoirs en tout, aucun cœur perdu.
 
@@ -2329,7 +2329,7 @@ la section 6 finie à 72,942 s au lieu de 71,792 s (le chemin après le combat).
 
 À chaque nouvelle meilleure course, quand aucune attente ne demande le tour (les attentes d'abord) : ses arènes étudiées
 et dites (le journal, l'onglet IA : « La meilleure course passe 35.6 s dans l'arène o201 (section 3, 14 ennemis), dont
-19.7 s sans assez d'énergie pour un tir ; le combat planifié (le plus faible d'abord) la vide en 32.7 s. ») ; le combat
+18.9 s sans assez d'énergie pour un tir ; le combat planifié (le plus faible d'abord) la vide en 32.7 s. ») ; le combat
 planifié depuis la fermeture des portes de chacune ; pour chaque plan qui la vide, la suite de la meilleure course reprise
 après (là où Nova est le plus près de son état) : une course plus rapide est vérifiée aussitôt (« Arène o201 vidée en … au
 lieu de … par le combat planifié : la course finit en …, je la vérifie. ») ; sinon, quand le plan la vide 0,5 s plus tôt au

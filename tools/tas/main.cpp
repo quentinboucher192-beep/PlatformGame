@@ -858,12 +858,12 @@ int main(int argc, char** argv) {
                                     p.reserve > 0.0f ? " (réserve)" : "", static_cast<long long>(steps), ms);
                     else if (plan.cleared)
                         std::printf("    plan « %s »%s%s : arène vidée en %.3f s (à %.3f s), %d cœur(s) perdu(s) (%lld images, %.0f ms)\n", p.name(),
-                                    p.dashTravel ? "" : " sans dash", p.reserve > 0.0f ? " (réserve)" : "", plan.frames.size() / 120.0,
+                                    p.dashTravel ? "" : " sans dash", p.reserve > 0.0f ? " (réserve)" : "", static_cast<double>(plan.clock - f.lockClock),
                                     static_cast<double>(plan.clock), plan.hearts, static_cast<long long>(steps), ms);
                     else
                         std::printf("    plan « %s »%s%s : %d ennemi(s) debout (%.0f PV) après %.3f s, %d cœur(s) perdu(s)%s (%.0f ms)\n", p.name(),
                                     p.dashTravel ? "" : " sans dash", p.reserve > 0.0f ? " (réserve)" : "", plan.left, static_cast<double>(plan.hpLeft),
-                                    plan.frames.size() / 120.0, plan.hearts, plan.cut ? ", coupé avant sa mort" : "", ms);
+                                    static_cast<double>(plan.clock - f.lockClock), plan.hearts, plan.cut ? ", coupé avant sa mort" : "", ms);
                     // (the plan's own fight, studied like a run's: where its time goes; --arena-verbose)
                     if (flag("--arena-verbose") && !plan.frames.empty()) {
                         std::vector<InputFrame> whole(r.begin(), r.begin() + static_cast<std::ptrdiff_t>(std::min(f.lockFrame, r.size())));

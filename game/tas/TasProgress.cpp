@@ -1171,16 +1171,27 @@ std::string tasThoughtText(const TasThought& t) {
                               : order == "left"    ? "de gauche à droite"
                               : order == "right"   ? "de droite à gauche"
                                                    : "le plus proche d'abord";
-            if (num(t, 4) >= 0.0)
+            const int foes = static_cast<int>(num(t, 2));
+            if (num(t, 4) >= 0.0 && foes == 1)
+                std::snprintf(b, sizeof b,
+                              "La meilleure course passe %.1f s dans l'arène %s (section %d, un seul ennemi), dont %.1f s sans assez d'énergie pour un tir ; le "
+                              "combat planifié la vide en %.1f s.",
+                              num(t, 0), zone.c_str(), section, num(t, 3), num(t, 4));
+            else if (num(t, 4) >= 0.0)
                 std::snprintf(b, sizeof b,
                               "La meilleure course passe %.1f s dans l'arène %s (section %d, %d ennemis), dont %.1f s sans assez d'énergie pour un tir ; le combat "
                               "planifié (%s) la vide en %.1f s.",
-                              num(t, 0), zone.c_str(), section, static_cast<int>(num(t, 2)), num(t, 3), how, num(t, 4));
+                              num(t, 0), zone.c_str(), section, foes, num(t, 3), how, num(t, 4));
+            else if (foes == 1)
+                std::snprintf(b, sizeof b,
+                              "La meilleure course passe %.1f s dans l'arène %s (section %d, un seul ennemi), dont %.1f s sans assez d'énergie pour un tir ; le "
+                              "combat planifié ne la vide pas.",
+                              num(t, 0), zone.c_str(), section, num(t, 3));
             else
                 std::snprintf(b, sizeof b,
                               "La meilleure course passe %.1f s dans l'arène %s (section %d, %d ennemis), dont %.1f s sans assez d'énergie pour un tir ; le combat "
                               "planifié ne la vide pas.",
-                              num(t, 0), zone.c_str(), section, static_cast<int>(num(t, 2)), num(t, 3));
+                              num(t, 0), zone.c_str(), section, foes, num(t, 3));
         } else if (c == "arena_gain") {
             std::snprintf(b, sizeof b, "Arène %s vidée en %.3f s au lieu de %.3f s par le combat planifié : la course finit en %.3f s, je la vérifie.", zone.c_str(),
                           num(t, 0), num(t, 3), num(t, 2));

@@ -114,11 +114,14 @@ std::vector<ArenaFight> studyArenas(Sim& sim, const std::vector<InputFrame>& run
     int wp = 0, section = 0;
     const Player& P = w.player();
     int healthBefore = P.health;
+    float clockBefore = w.timer().elapsed();
     for (size_t i = 0; i < run.size(); ++i) {
         const InputFrame& f = run[i];
         A.step(f);
         const float clock = w.timer().elapsed();
-        const float dt = 1.0f / 120.0f;
+        // (the clock's time, not the frames': a blow's hit-stop holds the clock for a few frames)
+        const float dt = std::max(0.0f, clock - clockBefore);
+        clockBefore = clock;
         wp = sim.measure(wp).waypoint;
         while (static_cast<size_t>(section) + 1 < ends.size() && wp > ends[static_cast<size_t>(section)]) ++section;
         for (Track& t : tracks) {

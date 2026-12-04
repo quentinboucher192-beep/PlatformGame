@@ -17365,6 +17365,8 @@
     "planificateur d'arène": "arena planner",
     "Combat planifié": "Planned fight",
     "Dans une arène : quel ennemi d'abord, où se placer, quand frapper ou tirer ; joué dans le vrai jeu et proposé aux essayeurs.": "In an arena: which enemy first, where to stand, when to strike or shoot; played in the real game and offered to the testers.",
-    "Exceptions : quand la meilleure course attend devant un mécanisme (un récepteur, un levier), un tour va d'abord sur cette section, la touche essayée plus tôt ; de même quand un combat planifié vide une de ses arènes plus vite qu'elle.": "Exceptions: when the best run waits before a mechanism (a receptor, a lever), a round goes to that section first, trying the key earlier; likewise when a planned fight clears one of its arenas faster than it does."
+    "Exceptions : quand la meilleure course attend devant un mécanisme (un récepteur, un levier), un tour va d'abord sur cette section, la touche essayée plus tôt ; de même quand un combat planifié vide une de ses arènes plus vite qu'elle.": "Exceptions: when the best run waits before a mechanism (a receptor, a lever), a round goes to that section first, trying the key earlier; likewise when a planned fight clears one of its arenas faster than it does.",
+    "La meilleure course passe {0} s dans l'arène {1} (section {2}, un seul ennemi), dont {3} s sans assez d'énergie pour un tir ; le combat planifié la vide en {4} s.": "The best run spends {0} s in the arena {1} (section {2}, a single enemy), {3} s of them without enough energy for a shot; the planned fight clears it in {4} s.",
+    "La meilleure course passe {0} s dans l'arène {1} (section {2}, un seul ennemi), dont {3} s sans assez d'énergie pour un tir ; le combat planifié ne la vide pas.": "The best run spends {0} s in the arena {1} (section {2}, a single enemy), {3} s of them without enough energy for a shot; the planned fight does not clear it."
   }
 }
