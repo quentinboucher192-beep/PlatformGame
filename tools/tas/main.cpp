@@ -109,7 +109,7 @@ int usage() {
     std::fprintf(stderr,
                  "Usage : cosmic_tas <niveau> <catégorie> [--budget minutes] [--seed-replay fichier] [--threads n] [--beam n] [--seed n] [--out dossier] [--no-planner]\n"
                  "        [--until-stopped] [--round minutes] [--progress fichier] [--stop-file fichier] [--stop-on-stdin] [--user-dir dossier] [--server url]\n"
-                 "        [--advice fichier] [--no-assembly] [--assemble replay]...\n"
+                 "        [--advice fichier] [--no-assembly] [--no-research] [--no-mid-joins] [--assemble replay]... [--assembly-dump dossier]\n"
                  "        [--guide replay.cprz [--guide-name joueur]]...\n"
                  "        [--phase] [--phase-source replay]... [--phase-budget minutes] [--realign replay [--realign-through n] [--realign-source replay]... [--realign-out fichier]]\n"
                  "        [--branch replay [--branch-through n] [--branch-out dossier] [--branch-share f]]\n"
@@ -997,9 +997,28 @@ int main(int argc, char** argv) {
     // assembled (equal states at a boundary, or a raccord), played from the load, then verified like any run (source
     // « assembly »). --no-assembly: off (A/B).
     const bool assemblyOn = !flag("--no-assembly");
+    const bool researchOn = !flag("--no-research");  // 2.115 (docs/TAS.md « La recherche depuis une avance »): --no-research: off (A/B)
+    const bool midJoinsOn = !flag("--no-mid-joins");  // 2.115 (docs/TAS.md « Les jointures en cours de section »): --no-mid-joins: off (A/B)
     tas::Assembly assembly(content, *level, category);
-    auto pool = [&](const std::vector<InputFrame>& run, const std::string& source, size_t sections, float clock) {
-        if (assemblyOn) assembly.add(run, source, sections, clock);
+    // 2.115: --assembly-dump <folder>: each run the pool takes, written there as a replay of its inputs (« NNNN_source_sections.cprz »),
+    // to study the pool again with --assemble (docs/TAS.md « Mesure de l'assemblage par recherche »).
+    const std::string assemblyDump = value("--assembly-dump", "");
+    std::atomic<int> dumped{0};
+    auto pool = [&, hash = fp->hash](const std::vector<InputFrame>& run, const std::string& source, size_t sections, float clock) {
+        if (!assemblyOn || !assembly.add(run, source, sections, clock) || assemblyDump.empty()) return;
+        ReplayData d;
+        d.levelId = levelId;
+        d.levelHash = hash;
+        d.attemptId = makeUuidV4();
+        d.seed = levelSeed(levelId);
+        d.keysPerSlot = true;
+        d.inputs = run;
+        d.frames.push_back(ReplayFrame{});
+        char name[96];
+        std::snprintf(name, sizeof name, "%04d_%s_%zu.cprz", dumped++, source.c_str(), sections);
+        std::error_code ec;
+        fs::create_directories(Paths::fromUtf8(assemblyDump), ec);
+        FileUtil::writeBinary(Paths::fromUtf8(assemblyDump) / name, d.encode());
     };
     struct AssemblyRunner {
         std::mutex m;
@@ -1793,6 +1812,10 @@ int main(int argc, char** argv) {
         ao.budgetSeconds = opt.budgetSeconds;
         ao.maxTries = 256;
         ao.seed = baseSeed;
+        ao.research = !flag("--no-research");  // (2.115: the search from an early way)
+        ao.midJoins = !flag("--no-mid-joins");  // (2.115: the joins inside a section)
+        ao.log = say;
+        if (flag("--assembly-verbose")) ao.searchLog = [&](const std::string& s) { say("    [recherche] " + s); };
         auto stopped = [&] { return training.stop.load(); };
         solo.refresh(ao, stopped);
         const int64_t beat = bestMs > 0 && (solo.stats().bestWholeMs == 0 || bestMs < solo.stats().bestWholeMs) ? bestMs : solo.stats().bestWholeMs;
@@ -1807,9 +1830,12 @@ int main(int argc, char** argv) {
         }
         say("Assemblage : meilleures sections " + secs);
         char line[400];
-        std::snprintf(line, sizeof line, "Assemblage : %d course(s) (%d entière(s)), somme des meilleures sections %s, la plus rapide %s ; états égaux %d/%d, raccords %d/%d, réparés %d/%d",
+        std::snprintf(line, sizeof line,
+                      "Assemblage : %d course(s) (%d entière(s)), somme des meilleures sections %s, la plus rapide %s ; états égaux %d/%d, raccords %d/%d, réparés %d/%d, "
+                      "recherches depuis l'avance %d/%d (%d en avance au point de passage suivant, %lld essais), jointures en cours de section %d/%d (%d trouvée(s))",
                       st.pool, st.whole, st.sumOfBestMs > 0 ? formatRunTime(st.sumOfBestMs).c_str() : "incomplète", formatRunTime(beat).c_str(), st.exactOk, st.exactTried,
-                      st.raccordOk, st.raccordTried, st.repairOk, st.repairTried);
+                      st.raccordOk, st.raccordTried, st.repairOk, st.repairTried, st.researchOk, st.researchTried, st.researchAhead,
+                      static_cast<long long>(st.researchExplored), st.midOk, st.midTried, st.midFound);
         say(line);
         for (size_t k = 0; k < got.size() && k < 5; ++k) {
             const tas::AssembledRun& a = got[k];
@@ -2169,6 +2195,9 @@ int main(int argc, char** argv) {
         ao.threads = std::max(1, threads);
         ao.budgetSeconds = budget;
         ao.seed = baseSeed;
+        ao.research = researchOn;  // (2.115: the search from an early way, in the calls at the end of a round)
+        ao.midJoins = midJoinsOn;  // (2.115: the joins inside a section)
+        ao.log = say;
         const tas::AssemblyStats before = assembly.stats();
         const auto t0 = std::chrono::steady_clock::now();
         std::vector<tas::AssembledRun> got;
@@ -2188,25 +2217,35 @@ int main(int argc, char** argv) {
             a.exactTried = st.exactTried, a.exactOk = st.exactOk;
             a.raccordTried = st.raccordTried, a.raccordOk = st.raccordOk;
             a.repairTried = st.repairTried, a.repairOk = st.repairOk;
+            a.researchTried = st.researchTried, a.researchAhead = st.researchAhead, a.researchOk = st.researchOk;
+            a.researchExplored = st.researchExplored;
+            a.midFound = st.midFound, a.midTried = st.midTried, a.midOk = st.midOk;
         });
-        const int tried = (st.exactTried - before.exactTried) + (st.raccordTried - before.raccordTried);
+        const int tried = (st.exactTried - before.exactTried) + (st.raccordTried - before.raccordTried) + (st.researchTried - before.researchTried) +
+                          (st.midTried - before.midTried);
         if (tried == 0 && got.empty()) return;
         char line[420];
         std::snprintf(line, sizeof line,
                       "Assemblage des meilleures sections : lot de %d course(s) (%d entière(s)), somme des meilleures sections %s, meilleure course %s ; %d jointure(s) "
-                      "essayée(s) en %.1f s (états égaux %d/%d, raccords %d/%d, réparés %d/%d)",
+                      "essayée(s) en %.1f s (états égaux %d/%d, raccords %d/%d, réparés %d/%d, en cours de section %d/%d, recherches depuis l'avance %d/%d)",
                       st.pool, st.whole, st.sumOfBestMs > 0 ? formatRunTime(st.sumOfBestMs).c_str() : "incomplète", beat > 0 ? formatRunTime(beat).c_str() : "aucune",
                       tried, std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(), st.exactOk - before.exactOk,
                       st.exactTried - before.exactTried, st.raccordOk - before.raccordOk, st.raccordTried - before.raccordTried, st.repairOk - before.repairOk,
-                      st.repairTried - before.repairTried);
+                      st.repairTried - before.repairTried, st.midOk - before.midOk, st.midTried - before.midTried, st.researchOk - before.researchOk,
+                      st.researchTried - before.researchTried);
         say(line);
         if (got.empty()) return;
         const tas::AssembledRun& a = got.front();
         std::string joins, from;
         for (size_t k = 0; k < a.joins.size(); ++k) joins += (k ? ", " : "") + std::to_string(a.joins[k]);
         for (size_t k = 0; k < a.sources.size(); ++k) from += (k ? " + " : "") + a.sources[k];
-        std::snprintf(line, sizeof line, "Assemblage : %s (%s après la section %s : %s), prévu %s", formatRunTime(clockMs(a.clock)).c_str(),
-                      a.how == "exact" ? "états égaux" : a.how == "raccord" ? "raccord" : "raccord réparé", joins.c_str(), from.c_str(),
+        std::snprintf(line, sizeof line, "Assemblage : %s (%s %s : %s), prévu %s", formatRunTime(clockMs(a.clock)).c_str(),
+                      a.how == "exact"      ? "états égaux après la section"
+                      : a.how == "raccord"  ? "raccord après la section"
+                      : a.how == "research" ? "recherche depuis l'avance après la section"
+                      : a.how == "mid"      ? "jointure en cours de section, la dernière dans la section"
+                                            : "raccord réparé après la section",
+                      joins.c_str(), from.c_str(),
                       formatRunTime(clockMs(a.predicted)).c_str());
         say(line);
         if (clockMs(a.clock) < bestAtomic.load()) verifier.submit(a.inputs, clockMs(a.clock), "assembly");

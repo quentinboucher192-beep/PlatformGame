@@ -52,6 +52,30 @@ struct AssemblyOptions {
     float repairHorizon = 2.0f;   // ... its seconds of steering
     float minGain = 1.0f / 120.0f;  // s: a join is tried only when it predicts at least this gain
     uint64_t seed = 1;
+    // 2.115 (docs/TAS.md « La recherche depuis une avance »): a way to a boundary EARLIER than the best run of the pool there,
+    // in another state (no equal join, its raccord failed): the search (Search.h) from its exact end, toward the next
+    // checkpoint no later than the best run's split there (branch-and-bound by that split), each arrival re-joined into
+    // the best run; on to the next section while it keeps a lead. What the joins leave of the call's budget.
+    bool research = true;
+    double researchMinBudget = 20.0;  // s: only in a call this long at least (the end of a round's, never the short ones during a round)
+    double researchSeconds = 30.0;    // s: one way's search at most
+    double researchShare = 0.65;      // the call's budget kept for them when there are ways to search (the joins first, in the rest)
+    double researchLeast = 4.0;       // s: none started with less than this left
+    int researchMax = 3;              // ways searched in one call (the largest leads first)
+    int researchDepth = 2;            // sections searched from a way's end at most (the next one only while it keeps a lead)
+    float researchLead = 0.05f;       // s: a way at least this much earlier than the best run at its boundary
+    int researchBeam = 12;            // the beam of that search (states per thread and generation)
+    // 2.115 (docs/TAS.md « Les jointures en cours de section »): a join inside a section — a run of the pool AHEAD of one
+    // of the fastest whole runs at a place where Nova is in nearly its state there (as the rendez-vous' meetings: a few px,
+    // the same ground or air, state and jumps left, about the same speed, no less energy, the same world), then that
+    // run's rest from there (± 2 frames). The prefix's time there: its own, or the earliest way to its state at its last
+    // checkpoint, then its frames.
+    bool midJoins = true;
+    int midMax = 12;                  // tried in one call (the largest predicted gains first)
+    int midSuffixes = 3;              // the fastest whole runs whose rests are joined
+    float midPos = 3.0f, midVelX = 20.0f, midVelY = 40.0f;
+    /// What the call did, a line at a time (the training's log; none: silent); the searches' own lines (none: silent).
+    std::function<void(const std::string&)> log, searchLog;
 };
 
 /// A run assembled, played from the load.
@@ -59,7 +83,8 @@ struct AssembledRun {
     std::vector<InputFrame> inputs;  // from the load to the exit
     float clock = 0.0f;              // its time (played from the load)
     float predicted = 0.0f;          // its sections' times in the runs they come from, added up
-    std::string how;                 // "exact" (equal states), "raccord" (the suffix as it is), "rendezvous" (repaired)
+    std::string how;                 // "exact" (equal states), "raccord" (the suffix as it is), "rendezvous" (repaired),
+                                     // "research" (2.115: searched from the prefix's end, then the best run re-joined)
     std::vector<int> joins;          // the boundaries where it changes runs (k: after section k, 1-based)
     std::vector<std::string> sources;  // the pool's runs it is made of, in order
 };
@@ -75,6 +100,12 @@ struct AssemblyStats {
     int64_t bestWholeMs = 0;       // the fastest whole run of the pool
     int sharedStates = 0;          // boundary states reached by two runs or more at different times (the equal joins possible)
     int exactTried = 0, exactOk = 0, raccordTried = 0, raccordOk = 0, repairTried = 0, repairOk = 0;  // all calls
+    /// 2.115, all calls: the searches from an early way (« recherche depuis l'avance »), those that reached the next checkpoint
+    /// no later than the best run there, the faster runs they gave (played from the load); their attempts.
+    int researchTried = 0, researchAhead = 0, researchOk = 0;
+    int64_t researchExplored = 0;
+    /// 2.115, all calls: the joins inside a section found (the states near, the gain predicted), tried, the faster runs they gave.
+    int midFound = 0, midTried = 0, midOk = 0;
     int64_t assembledMs = 0;       // the fastest run assembled so far (played from the load), 0: none
     int calls = 0;
 };
@@ -124,6 +155,7 @@ private:
     std::vector<std::shared_ptr<Entry>> entries_;
     std::unordered_set<uint64_t> known_;          // the inputs' hashes ever added (a run pruned is not added again)
     std::unordered_set<uint64_t> tried_;          // joins already tried (a prefix, a suffix, a boundary)
+    std::unordered_set<uint64_t> researched_;     // 2.115: ways already searched from (a prefix, the best run then)
     AssemblyStats stats_;
     std::mutex call_;                             // one assemble() at a time
     std::vector<std::unique_ptr<Sim>> sims_;

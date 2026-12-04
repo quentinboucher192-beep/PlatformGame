@@ -601,6 +601,9 @@ Json TasProgress::toJson() const {
                            {"sharedStates", a.sharedStates},
                            {"tried", {a.exactTried, a.raccordTried, a.repairTried}},
                            {"kept", {a.exactOk, a.raccordOk, a.repairOk}}};
+        if (a.researchTried > 0)
+            out["assembly"]["research"] = {{"tried", a.researchTried}, {"ahead", a.researchAhead}, {"kept", a.researchOk}, {"explored", a.researchExplored}};
+        if (a.midFound > 0) out["assembly"]["mid"] = {{"found", a.midFound}, {"tried", a.midTried}, {"kept", a.midOk}};
     }
     return out;
 }
@@ -870,6 +873,17 @@ std::optional<TasProgress> TasProgress::fromJson(const Json& j, std::string* err
         };
         three("tried", x.exactTried, x.raccordTried, x.repairTried);
         three("kept", x.exactOk, x.raccordOk, x.repairOk);
+        if (const Json r = jfield(a, "research", Json()); r.is_object()) {
+            x.researchTried = std::clamp(jget<int>(r, "tried", 0), 0, 100000000);
+            x.researchAhead = std::clamp(jget<int>(r, "ahead", 0), 0, x.researchTried);
+            x.researchOk = std::clamp(jget<int>(r, "kept", 0), 0, 100000000);
+            x.researchExplored = std::clamp<int64_t>(jget<int64_t>(r, "explored", 0), 0, int64_t(1) << 50);
+        }
+        if (const Json m = jfield(a, "mid", Json()); m.is_object()) {
+            x.midFound = std::clamp(jget<int>(m, "found", 0), 0, 100000000);
+            x.midTried = std::clamp(jget<int>(m, "tried", 0), 0, 100000000);
+            x.midOk = std::clamp(jget<int>(m, "kept", 0), 0, x.midTried);
+        }
     }
     if (const Json v = jfield(j, "value", Json()); v.is_object()) {
         TasValue x;

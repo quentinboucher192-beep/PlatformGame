@@ -1962,7 +1962,8 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
             // shares when the section needs them: a section ends as soon as it has its arrivals.
             const auto reserve = (deadline - start) / 6;
             const auto left = deadline - now > reserve * 2 ? deadline - now - reserve : (deadline - now) / 2;
-            const auto share = left / static_cast<int64_t>(sections - s);
+            const size_t upTo = opt.lastSection > 0 ? std::clamp<size_t>(static_cast<size_t>(opt.lastSection), s + 1, sections) : sections;  // (2.115)
+            const auto share = left / static_cast<int64_t>(upTo - s);
             if (opt.onStage) opt.onStage(static_cast<int>(s) + 1, static_cast<int>(sections));
             std::vector<Ranked> ranked;
             if (static_cast<int>(s) < opt.keepSeedSections && s < guide.ends.size() && guide.ends[s] > run.size() && onGuide()) {
@@ -2027,6 +2028,10 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
             sectionLine(s, winner, how ? &shown : nullptr);
             if (opt.onSection) opt.onSection(run);
             if (winner.p.finished) break;
+            if (opt.keepOn && !opt.keepOn(s, winner.p.clock)) {
+                out.why = "arrêtée après la section " + std::to_string(s + 1);  // (2.115: as its caller asked)
+                break;
+            }
             ++s;
         }
         // The run found, played again from the load.

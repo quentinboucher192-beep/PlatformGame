@@ -415,6 +415,12 @@ struct TasAssembly {
     int64_t sumOfBestMs = 0, bestWholeMs = 0, assembledMs = 0;
     int sharedStates = 0;
     int exactTried = 0, exactOk = 0, raccordTried = 0, raccordOk = 0, repairTried = 0, repairOk = 0;
+    // 2.115 (docs/TAS.md « La recherche depuis une avance »): the searches from an early way, those that reached the next
+    // checkpoint no later than the best run, the faster runs they gave; their attempts.
+    int researchTried = 0, researchAhead = 0, researchOk = 0;
+    int64_t researchExplored = 0;
+    // 2.115 (docs/TAS.md « Les jointures en cours de section »): the joins inside a section found, tried, kept (faster).
+    int midFound = 0, midTried = 0, midOk = 0;
     bool operator==(const TasAssembly&) const = default;
 };
 /// The diagnostic in the player's language (French here, the dictionary for English): « Avance de 1,667 s
