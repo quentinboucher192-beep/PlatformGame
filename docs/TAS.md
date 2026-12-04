@@ -2393,6 +2393,57 @@ plus loin que le journal montre (tous les 25 générations du premier fil), 8 qu
 `--no-arena` éteint tout (pour comparer) ; `--no-arena-plans`, `--no-arena-moves` une partie. Rien ne change la
 simulation : ni `kSimulationVersion`, ni les empreintes.
 
+## Les plateformes et l'horloge des zones (2.120)
+
+`tools/tas/Platform.h`. Depuis la [simulation 22](#simulation-22-2112--chaque-zone-se-joue-à-son-heure), les plateformes
+mobiles, les lasers et les patrouilles d'une zone restent tels que placés jusqu'à ce qu'un joueur passe à moins de
+1 056 × 608 px de son point de contrôle ou d'un de ses éléments, puis vivent sur **l'horloge de la zone** (les images depuis
+ce réveil). Où est une plateforme quand Nova y arrive dépend donc du temps qu'elle a mis **depuis le réveil de sa zone**, pas
+du chrono du niveau : une amélioration faite entre le réveil et les plateformes (la porte o171 ouverte 6 s plus tôt, une
+arène vidée plus vite) les fait rencontrer à un autre moment de leurs cycles, et la suite de la meilleure course, jouée de
+là, les manque ou tombe.
+
+PLATFORM_MEASURE
+
+### Les plans d'embarquement
+
+**Le planificateur d'embarquement** (`BoardingPlanner`) : le planificateur de la recherche (`tools/tas/Planner.h` :
+la copie légère de Nova, `BodySim`, contre la copie du niveau, `Terrain`), avec deux différences.
+
+* **La copie centrée sur les plateformes**, pas sur Nova : `Terrain` place chaque plateforme mobile là où **l'horloge de
+  sa zone** la mettra à chaque pas (la prédiction exacte de son entité : `MovingPlatformEntity::predict`, son arithmétique
+  même), mais seulement dans une fenêtre de 1 440 × 1 200 px autour du point qu'on lui donne ; au-delà, une plateforme
+  reste où elle est. Le planificateur ordinaire centre cette fenêtre sur Nova ; celui d'embarquement la centre sur
+  **la zone de plateformes** (les balayages de ses plateformes, 64 px de chaque côté, 128 au-dessus) : toutes ses
+  plateformes sont prévues, même celles que Nova n'a pas encore approchées. Il ne planifie que quand la zone est
+  **éveillée** (endormie, ses plateformes restent où elles sont jusqu'au réveil, ce que la copie ne sait pas).
+* **Attendre est permis** : le faisceau de la copie classe ses états par la distance au but ; un corps qui attend une
+  plateforme ne s'en rapproche pas, et ceux qui sautent en avant passent devant lui jusqu'à leur chute. `PlanBudget::still`
+  garde dans le faisceau, en plus des meilleurs, deux corps debout au sol (le plus avancé d'abord).
+
+**Dans la recherche** (`SearchOptions::platformPlans`, `--no-platforms` pour comparer) : quand le meilleur état du
+faisceau est dans une zone de plateformes ou à moins de 360 px (ou dessous : tombé), sa zone éveillée, les plans
+d'embarquement depuis lui (vers la fin de la section), toutes les 6 générations au plus, 24 appels au plus par section,
+3 en cours au plus ; joués dans le vrai jeu comme les plans du planificateur, leurs états gardés **sur leur mérite**, le
+faisceau partant d'eux. Une arrivée dont le chemin passe par l'un d'eux a pour source `platform` (« plans
+d'embarquement »). Le journal : « Plans d'embarquement : n appels, n plans (n arrivent dans la copie), n gardés par les
+faisceaux, n arrivés au bout de leur section, n sections gagnées ».
+
+**Dans un entraînement**, à chaque nouvelle meilleure course, quand ni une attente ni une arène ne demandent le tour :
+ses passages aux plateformes (`studyPlatforms`) sont dits (journal ; l'onglet IA : « La meilleure course perd 2.7 s aux
+plateformes mobiles de la section 3 (0.4 s à les attendre, 2.3 s tombée ou à remonter). ») ; pour le passage qui perd le
+plus (0,5 s au moins), les plans d'embarquement depuis l'état de la meilleure course une seconde avant le passage, à son
+entrée et une demi-seconde avant sa première chute ; chaque plan joué dans le vrai jeu : là où il est aussi loin sur le
+parcours que la course à la fin du passage, la suite de la meilleure course reprise (là où Nova est le plus près de son
+état) ; une course plus rapide est vérifiée aussitôt (source `platform`, pensée « platform_gain ») ; sinon, quand un plan
+passe les plateformes 0,5 s plus tôt au moins, **le tour suivant cherche cette section** comme pour une attente : tous les
+essayeurs, les plans proposés au faisceau comme des pistes, l'arrivée en avance portée par une branche (pensée
+« platform_focus ») ; deux tours au plus par passage.
+
+### Mesure des plans d'embarquement (A/B)
+
+PLATFORM_AB
+
 ## « À propos » de l'IA (fenêtre d'explication)
 
 ADMINISTRATION › TAS › **IA** a, à droite de ses sous-onglets, un petit bouton **« À propos »**
