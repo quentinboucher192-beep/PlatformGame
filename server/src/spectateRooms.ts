@@ -21,6 +21,7 @@
 import { requireAuth } from "./auth";
 import { ApiError, Errors, json, log, readJsonObject, type Bindings, type Ctx } from "./http";
 import type { PlayerRow } from "./model";
+import brasDroitJson from "./raidBranches.json";
 import titanJson from "./raidTitan.json";
 import { RULES, rateLimit } from "./ratelimit";
 import { mayWatch, spectatable } from "./spectate";
@@ -34,9 +35,25 @@ const COOP_WINDOW_MS = 2 * 3600 * 1000 + 10 * 60 * 1000;
 /** Rooms asked at most for one answer (the friend's most recent first). */
 const CANDIDATES = 3;
 
-const TITAN = titanJson as unknown as { branches: { part: string; id: string }[]; heart?: { part: string; id: string } };
+interface CatalogNames {
+    id: string;
+    name: string;
+    zones: { id: number; name: string }[];
+}
+const TITAN = titanJson as unknown as {
+    branches: { part: string; id: string }[];
+    heart?: { part: string; id: string };
+    catalogs: CatalogNames[];
+    heart_catalog?: CatalogNames;
+};
+const CATALOG_NAMES: CatalogNames[] = [brasDroitJson as unknown as CatalogNames, ...TITAN.catalogs, ...(TITAN.heart_catalog ? [TITAN.heart_catalog] : [])];
 /** The titan's part of a branch (« bras_droit », the folder the game loads), "" when unknown. */
 const partOf = (branch: string) => TITAN.branches.find((b) => b.id === branch)?.part ?? (TITAN.heart?.id === branch ? TITAN.heart.part : "");
+/** A branch's name and a zone's (« BRAS DROIT », « Biceps de basalte »: the catalog's, translated by the game). */
+function namesOf(branch: string, zone: number): { branch_name: string; zone_name: string } {
+    const c = CATALOG_NAMES.find((x) => x.id === branch);
+    return { branch_name: c?.name ?? "", zone_name: c?.zones.find((z) => z.id === zone)?.name ?? "" };
+}
 
 interface RaidCandidate {
     kind: "raid";
@@ -219,11 +236,13 @@ export async function lease(ctx: Ctx): Promise<Response> {
         seats: shown,
     };
     if (c.kind === "raid") {
+        const zone = zoneOf(c, a.friend_seat ?? 0);
         answer.raid = {
             branch: c.branch,
             part: partOf(c.branch),
+            ...namesOf(c.branch, zone),
             group: c.group_no,
-            zone: zoneOf(c, a.friend_seat ?? 0),
+            zone,
             start_zone: c.start_zone ?? 0,
             event: c.event_kind,
         };
@@ -262,7 +281,7 @@ export async function socket(ctx: Ctx): Promise<Response> {
 
 /** What GET /friends says of a friend playing a raid or a coop room now (`room`; the solo run is `playing`). */
 export type RoomPlaying =
-    | { kind: "raid"; branch: string; part: string; group: number; zone: number; event: string }
+    | { kind: "raid"; branch: string; part: string; branch_name: string; group: number; zone: number; zone_name: string; event: string }
     | { kind: "coop"; level_title: string; level_source: string };
 
 /**
@@ -294,7 +313,8 @@ export async function roomsNow(env: Bindings, db: D1Database, ids: string[]): Pr
         if (!seat) continue;
         if (c.kind === "raid") {
             if (!st.raid) continue;
-            out.set(c.player, { kind: "raid", branch: c.branch, part: partOf(c.branch), group: c.group_no, zone: zoneOf(c, seat.seat), event: c.event_kind });
+            const zone = zoneOf(c, seat.seat);
+            out.set(c.player, { kind: "raid", branch: c.branch, part: partOf(c.branch), ...namesOf(c.branch, zone), group: c.group_no, zone, event: c.event_kind });
         } else {
             if (st.raid || !st.level) continue;
             let title = st.level.title;

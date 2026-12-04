@@ -407,11 +407,12 @@ describe("watching a friend's raid", () => {
         const { chief, mate, orion, inst, g } = await raidCast();
         // SOCIAL › Amis: « en raid », its branch, group and zone (the game names them).
         const entry = (await friendsOf(orion)).find((f) => f.player.id === chief.id);
-        expect(entry.room).toMatchObject({ kind: "raid", part: "bras_droit", group: 3, event: "world" });
+        expect(entry.room).toMatchObject({ kind: "raid", part: "bras_droit", branch_name: "BRAS DROIT", group: 3, event: "world" });
         expect(entry.room.zone).toBeGreaterThan(0);
+        expect(entry.room.zone_name).not.toBe("");
         const l = await lease(orion, chief);
         expect(l.status, JSON.stringify(l.body)).toBe(200);
-        expect(l.body.data).toMatchObject({ live: true, kind: "raid", room: inst, friend_seat: 0, players: 8, raid: { part: "bras_droit", group: 3, start_zone: 0, event: "world" } });
+        expect(l.body.data).toMatchObject({ live: true, kind: "raid", room: inst, friend_seat: 0, players: 8, raid: { part: "bras_droit", branch_name: "BRAS DROIT", group: 3, start_zone: 0, event: "world" } });
         expect(l.body.data.level.id).toMatch(/^raid:/);
         expect(l.body.data.seats).toEqual([{ seat: 0, name: "AubeChef", friend: true, playing: true }]);
         const delay = g.delay();
