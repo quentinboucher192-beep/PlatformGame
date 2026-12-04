@@ -701,7 +701,7 @@ private:
         }
         float y = zoneC_.y + ui.s(60);
         float x = zoneC_.x + ui.s(12), w = zoneC_.w - ui.s(24);
-        // 2.121 (docs/COOP.md § 12): a level that is not EXTRÊME (NIVEAU tab): Solo, or the teams by time (Duo, Trio).
+        // 2.121 (docs/COOP.md § 13): a level that is not EXTRÊME (NIVEAU tab): Solo, or the teams by time (Duo, Trio).
         if (teamLevel()) {
             int sz = teamSize_ - 1;
             if (coopui::segmented(ui, "teamsize", {x, y, w, ui.s(34)}, {"Solo", "Duo", "Trio"}, sz) && sz + 1 != teamSize_) {

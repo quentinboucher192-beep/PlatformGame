@@ -1,4 +1,4 @@
-// 2.121 (coopTimes.ts, docs/COOP.md § 12): the Duo and Trio TIME boards of the levels that are not EXTRÊME.
+// 2.121 (coopTimes.ts, docs/COOP.md § 13): the Duo and Trio TIME boards of the levels that are not EXTRÊME.
 // A team that finished such a level is ranked by its time once its team replay is verified (every
 // player's trajectory and inputs, the version of the level, the time against the replay and the level's
 // limits; online, the inputs the relay gave) and every player confirmed it with their own account. Duo and

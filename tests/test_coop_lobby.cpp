@@ -1,4 +1,4 @@
-// 2.121 (docs/COOP.md § 11, § 12, § 13): the co-op lobby on every level, its rooms and their invitations, the
+// 2.121 (docs/COOP.md § 12, § 13, § 14): the co-op lobby on every level, its rooms and their invitations, the
 // Duo / Trio boards by time.
 //
 // * The levels: every campaign level, planet by planet in the order of play, EXTRÊME or not, locked as in solo

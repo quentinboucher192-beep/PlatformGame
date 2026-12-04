@@ -453,6 +453,25 @@ export async function broadcast(ctx: Ctx): Promise<Response> {
 }
 
 /**
+ * Whether `me` may watch `other` play: both friends (accepted, no block either way), `other` active and
+ * allowing it (setting on, presence visible), never oneself. The solo run (watch) and a friend's raid or
+ * coop room (spectateRooms.ts) ask the same, at every read or renewal.
+ */
+export async function mayWatch(db: D1Database, me: string, other: string): Promise<boolean> {
+    const row = await db.prepare(
+        `SELECT p.account_status, p.spectate_allowed, p.presence_visible,
+           EXISTS (SELECT 1 FROM player_friends f WHERE f.status = 'accepted'
+                   AND ((f.player_id = ?1 AND f.friend_id = ?2) OR (f.player_id = ?2 AND f.friend_id = ?1))) AS friends,
+           EXISTS (SELECT 1 FROM player_blocks b
+                   WHERE (b.player_id = ?1 AND b.blocked_id = ?2) OR (b.player_id = ?2 AND b.blocked_id = ?1)) AS blocked
+         FROM players p WHERE p.id = ?2`,
+    )
+        .bind(me, other)
+        .first<Pick<PlayerRow, "account_status" | "spectate_allowed" | "presence_visible"> & { friends: number; blocked: number }>();
+    return !!row && other !== me && row.account_status === "active" && !!row.friends && !row.blocked && spectatable(row);
+}
+
+/**
  * GET /spectate/{playerId}?stream=&after=: the run a friend is playing (header and the chunks
  * after « after » of the same stream). 403 unless both are friends (accepted, no block either
  * way) and the friend allows it (setting on, presence visible); the same answer whatever the
@@ -467,18 +486,7 @@ export async function watch(ctx: Ctx): Promise<Response> {
     const afterText = ctx.url.searchParams.get("after") ?? "0";
     if ((stream !== "" && !ID_RE.test(stream)) || !/^\d{1,6}$/.test(afterText))
         throw Errors.validation([{ field: "after", message: "paramètres de lecture invalides" }]);
-    const row = await ctx.env.DB.prepare(
-        `SELECT p.account_status, p.spectate_allowed, p.presence_visible,
-           EXISTS (SELECT 1 FROM player_friends f WHERE f.status = 'accepted'
-                   AND ((f.player_id = ?1 AND f.friend_id = ?2) OR (f.player_id = ?2 AND f.friend_id = ?1))) AS friends,
-           EXISTS (SELECT 1 FROM player_blocks b
-                   WHERE (b.player_id = ?1 AND b.blocked_id = ?2) OR (b.player_id = ?2 AND b.blocked_id = ?1)) AS blocked
-         FROM players p WHERE p.id = ?2`,
-    )
-        .bind(me, other)
-        .first<Pick<PlayerRow, "account_status" | "spectate_allowed" | "presence_visible"> & { friends: number; blocked: number }>();
-    if (!row || other === me || row.account_status !== "active" || !row.friends || row.blocked || !spectatable(row))
-        throw Errors.forbidden("SPECTATE_FORBIDDEN", "Vous ne pouvez pas regarder ce joueur.");
+    if (!(await mayWatch(ctx.env.DB, me, other))) throw Errors.forbidden("SPECTATE_FORBIDDEN", "Vous ne pouvez pas regarder ce joueur.");
     const data = await ask(ctx.env, other, `/read?stream=${encodeURIComponent(stream)}&after=${afterText}`);
     return json(ctx, data);
 }

@@ -4,9 +4,9 @@
 
 Ce document fixe l'architecture, les formats, les règles et la sécurité de la coopération.
 **2.121** : la coopération se joue sur **tous les niveaux** — la campagne et la communauté, EXTRÊME ou non —,
-sur un même PC, en réseau local ou en ligne (§ 11) ; les niveaux qui ne sont pas EXTRÊME ont des classements
-Duo et Trio **au temps** (§ 12) ; les salons en ligne sont publics ou privés, une invitation est unique et
-s'annule (§ 13).
+sur un même PC, en réseau local ou en ligne (§ 12) ; les niveaux qui ne sont pas EXTRÊME ont des classements
+Duo et Trio **au temps** (§ 13) ; les salons en ligne sont publics ou privés, une invitation est unique et
+s'annule (§ 14).
 Il a été écrit **avant** le code et sert de référence aux quatre étapes :
 
 1. le cœur de la simulation (N joueurs dans `GameWorld`) et le HUD d'équipe ;
@@ -24,7 +24,7 @@ clan facultatif (`clan_tag`, toujours vide pour l'instant).
 
 | Règle | Détail |
 |---|---|
-| Équipe | 2 ou 3 joueurs, sur tous les niveaux depuis 2.121 (§ 11 ; avant : les niveaux EXTRÊME seulement). Une vie chacun, mêmes règles qu'en solo (cœurs, pouvoirs, chrono, dégâts du niveau). |
+| Équipe | 2 ou 3 joueurs, sur tous les niveaux depuis 2.121 (§ 12 ; avant : les niveaux EXTRÊME seulement). Une vie chacun, mêmes règles qu'en solo (cœurs, pouvoirs, chrono, dégâts du niveau). |
 | Pas de coups entre alliés | Attaques, tirs, explosions et pouvoirs ne touchent que les ennemis (et les objets du niveau). Un tir renvoyé par le bouclier redevient un tir de joueur : il ne touche que les ennemis. |
 | Joueurs qui se traversent (2.75) | Les joueurs **se traversent** : ils ne sont plus solides les uns pour les autres, aucun ne pousse ni n'arrête un allié. Les autres joueurs sont dessinés **semi-transparents** avec un liseré de leur couleur (affichage seulement). Les tentatives enregistrées avant 2.75 (règles de coopération 1) se rejouent avec leurs joueurs solides. |
 | Pas d'appui sur un allié (2.75) | On ne peut plus se poser sur un allié : on le traverse comme le reste de l'équipe. Quand un joueur tombe, **personne d'autre ne bouge** ni ne réapparaît au dernier point de passage ; lui ne revient qu'une fois réanimé, près de son âme. Les tentatives d'une autre version des règles (`kCoopSimulationVersion` 2) sont refusées par le serveur ; les records Duo/Trio existants sont gardés. |
@@ -237,15 +237,15 @@ que `SkipCinematic`, choix hors de 1 … 8 et 255, pas déjà diffusé ou trop l
 ### En ligne : `CoopRoom` (Durable Object)
 
 * `GET /api/v1/coop/invitations` : les salons où l'on m'a invité depuis 2 h (encore ouverts), **une ligne par
-  salon** (2.121, § 13), et les invitations d'un administrateur à un test d'Asterion (`raid_tests`).
+  salon** (2.121, § 14), et les invitations d'un administrateur à un test d'Asterion (`raid_tests`).
 * `POST /api/v1/coop/rooms` (compte requis) crée un salon (un Durable Object par salon,
   identifiant aléatoire) dont le créateur est l'hôte, pour un niveau donné (2.121 : tout niveau),
-  **privé** (par défaut : sur invitation) ou **public** (`visibility`, § 13).
+  **privé** (par défaut : sur invitation) ou **public** (`visibility`, § 14).
 * `POST /api/v1/coop/rooms/{id}/invite {player_id}` : l'hôte invite un **ami accepté**
   (aucun blocage dans un sens ou l'autre) ; l'invité reçoit une notification
   `coop_invite` (une seule par salon : réinviter la rafraîchit). L'hôte l'annule
-  (`DELETE /api/v1/coop/rooms/{id}/invitations/{joueur}`, § 13). Entrent l'hôte, les invités et, dans un
-  salon public, tout joueur connecté (jamais un joueur bloqué, § 13).
+  (`DELETE /api/v1/coop/rooms/{id}/invitations/{joueur}`, § 14). Entrent l'hôte, les invités et, dans un
+  salon public, tout joueur connecté (jamais un joueur bloqué, § 14).
 * `GET /api/v1/coop/rooms/{id}/socket` (WebSocket, jeton d'accès dans l'en-tête
   `Authorization`) : le Worker vérifie le compte et l'invitation (ou le salon public), puis passe la connexion au
   salon avec l'identifiant du joueur. Le salon garde tout **en mémoire** (salon, trames,
@@ -290,7 +290,7 @@ Le lecteur de replays rejoue l'équipe et suit **un joueur au choix ou toute l'�
 ## 6. Classements Duo et Trio
 
 Ce paragraphe décrit les classements **à la progression** des niveaux **EXTRÊME** (la course à la vérification).
-Depuis 2.121, les autres niveaux ont des classements Duo et Trio **au temps** (§ 12), selon les mêmes principes
+Depuis 2.121, les autres niveaux ont des classements Duo et Trio **au temps** (§ 13), selon les mêmes principes
 (jamais mélangés, une équipe = ses joueurs exacts, chaque joueur confirme, replay vérifié).
 
 * Solo, Duo et Trio ne se mélangent **jamais** : `coop_runs.size` vaut 2 ou 3 et chaque
@@ -326,7 +326,7 @@ Depuis 2.121, les autres niveaux ont des classements Duo et Trio **au temps** (�
   `coop_confirms`).
 * Sur un même PC, seul le joueur 1 a son compte dans le jeu : une partie à plusieurs sur un
   même PC n'est donc pas classée tant que les autres joueurs ne peuvent pas se connecter à leur
-  compte dans le salon (voir § 8). Il en va de même au temps (§ 12).
+  compte dans le salon (voir § 8). Il en va de même au temps (§ 13).
 
 ## 7. Sécurité
 
@@ -373,7 +373,7 @@ Depuis 2.121, les autres niveaux ont des classements Duo et Trio **au temps** (�
 ## 9. Niveaux EXTRÊME de la communauté (2.63.5)
 
 2.121 : tous les niveaux de la communauté (EXTRÊME ou non) se jouent en coopération, avec les mêmes règles de
-version (§ 11) ; ce paragraphe reste vrai pour chacun.
+version (§ 12) ; ce paragraphe reste vrai pour chacun.
 
 * **Le salon** propose « Campagne / Communauté ». La communauté, ce sont les niveaux installés depuis
   NIVEAUX EN LIGNE qui sont EXTRÊME, à une vie, et dont la copie est **la version publiée** (son empreinte de
@@ -422,7 +422,39 @@ durable ; il garde la partie 60 s quand tous les liens tombent (sièges libéré
 joue) ; une seconde connexion du même compte reprend sa place ; le jeu se reconnecte seul pendant ces 60 s
 (`NetCoopLink::connectionLost`, `raid::Reconnect`). La coopération à 2 ou 3 ne change pas.
 
-## 11. Tous les niveaux en coopération (2.121)
+## 11. Regarder un ami en coopération en ligne (SOCIAL › Amis › « Regarder »)
+
+« Regarder » ne suivait que la partie solo d'un ami (docs/online/API.md §8.7 bis). Un salon de coopération en ligne
+(comme une instance de raid, docs/RAIDS.md §45) se regarde désormais **sur son relais** (`server/src/spectateRooms.ts`,
+docs/online/API.md §8.7 ter) :
+
+* **SOCIAL › Amis** : « **En coopération · <niveau>** » (le titre d'un niveau de la campagne vient du serveur, jamais
+  de celui que le jeu de l'hôte a donné à son salon ; celui d'un niveau de la communauté est celui de sa version
+  publiée) et « Regarder ».
+* **Le serveur trouve le salon** depuis `coop_sessions` (la partie commencée, ses comptes par siège, depuis moins de 2 h),
+  puis le salon confirme que l'ami y joue ; il donne une clé de spectateur (15 s, renouvelée toutes les 4 s avec les
+  mêmes vérifications que la partie solo) et la socket qui regarde : `WELCOME` avec le siège `0xFE`, `GO`, l'historique,
+  chaque pas. Elle n'envoie aucune entrée, ne prend aucun des 3 sièges, n'écrit jamais `RESULT` (l'empreinte des
+  entrées pour le classement reste celle des joueurs), ne reçoit jamais le `LOBBY` (les comptes des sièges) ; son
+  `HELLO` dit ses règles de coopération : d'autres que celles du salon sont refusées (`END` 5, « mettez le jeu à jour »).
+* **Le spectateur** (`ui/screens/RoomSpectateScene.cpp`) a besoin du même niveau dans la même version (la campagne par son
+  empreinte classée, la communauté installée dans la version du salon, son empreinte de jeu vérifiée ; sinon il le dit, et
+  propose NIVEAUX EN LIGNE). Il rejoue la partie depuis son début (`GameWorld` à N joueurs, la graine du `GO`, sans son),
+  puis la suit en direct. La caméra commune de l'équipe cadre tout le monde : ici elle **suit l'ami**, adoucie ; **◀ ▶**
+  (Q / E, LB / RB) passent à ses coéquipiers qui laissent leurs amis les regarder (« Joueur N » sinon), **« Caméra
+  libre »** (flèches, stick, molette). Le panneau d'équipe et les noms au-dessus des joueurs comme dans la partie.
+  Niveau terminé, échec, salon vidé, ami parti : il le dit, puis revient à SOCIAL après 6 s.
+* **En réseau local** : pas de serveur, donc rien à regarder de cette façon (le relais d'un PC du réseau local ne connaît
+  pas les amis de Cosmic Online).
+
+**Tests.** `server/test/spectateRooms.test.ts` : la liste d'amis (le titre du serveur), la clé, la socket qui reçoit
+l'historique puis chaque pas, mêmes trames que les joueurs ; ses `INPUT`, `START`, `READY`, `CATCHUP_DONE`, `RESULT`
+sans effet (deux sièges, rien de noté) ; les joueurs ne reçoivent rien de nouveau ; refusé à un inconnu, à une clé ou un
+salon qui ne sont pas les bons, réglage décoché (la socket ouverte se ferme aussitôt), présence masquée, blocage dans un
+sens ou dans l'autre, blocage avec un coéquipier ; « Joueur 2 » pour un coéquipier qui ne se laisse pas regarder ; un
+salon pas commencé, un jeu d'autres règles ; la fin dite quand le salon se vide.
+
+## 12. Tous les niveaux en coopération (2.121)
 
 * **Le salon** (« COOPÉRATION ») propose **tous les niveaux** (`game/coop/CoopLevels`, `findCoopLevels`) :
   * **Campagne** : chaque planète dans l'ordre où le solo les joue (`ContentDatabase::campaignPlanets`), ses niveaux
@@ -440,7 +472,7 @@ joue) ; une seconde connexion du même compte reprend sa place ; le jeu se recon
   même empreinte classée pour la campagne) ; la simulation ne change pas (`kSimulationVersion`,
   `kCoopSimulationVersion` inchangés par ce paragraphe).
 
-## 12. Classements Duo et Trio au temps (2.121)
+## 13. Classements Duo et Trio au temps (2.121)
 
 * Un niveau **EXTRÊME** garde ses classements **à la progression** (§ 6). **Tout autre niveau** (campagne ou
   communauté) a un classement Duo et un classement Trio **au temps**, comme le classement solo d'un niveau, sans
@@ -466,7 +498,7 @@ joue) ; une seconde connexion du même compte reprend sa place ; le jeu se recon
 * Tables : migration `server/migrations/0271_coop_times.sql` (`coop_time_runs`, `coop_time_members` ; les
   confirmations restent `coop_confirms`).
 
-## 13. Les salons en ligne : une invitation par salon, public ou privé (2.121)
+## 14. Les salons en ligne : une invitation par salon, public ou privé (2.121)
 
 * **Une invitation par salon et par invité** (`coop_invitations`, migration `0270_coop_rooms.sql`) : réinviter un ami
   **rafraîchit** son invitation (sa date) et sa notification (`coop_invite`, remise en non lue, jamais une

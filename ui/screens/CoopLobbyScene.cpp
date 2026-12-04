@@ -8,7 +8,7 @@
 // gets it before « Prêt »: downloaded from Cosmic Online, or sent by the PC that hosts on the
 // local network (bounded, SHA-256 checked off the main thread), then its fingerprint compared:
 // a game never starts with two versions of a level.
-// 2.121 (docs/COOP.md § 11, § 13): every level — the campaign planet by planet (locked as in solo, by this
+// 2.121 (docs/COOP.md § 12, § 14): every level — the campaign planet by planet (locked as in solo, by this
 // PC's progression: in a room, the host's), the community's —; a room public or private (« Salons
 // publics »); the host cancels an invitation; « Invitations reçues » shows each invitation once, and an
 // administrator's invitations to a test of Asterion (« Accepter et rejoindre », « Refuser »).

@@ -37,6 +37,17 @@
   (ce qu'un replay contient déjà), rien d'autre ; le spectateur, lui, n'envoie rien à votre
   jeu. Seuls les niveaux de la campagne, de la communauté installés et les défis sont
   diffusés, jamais un test de l'éditeur, un entraînement ou un niveau de l'atelier.
+  **En raid ou en coopération en ligne**, vos amis peuvent aussi regarder la partie de votre
+  groupe, aux mêmes conditions (le même réglage, la même présence, aucun blocage), vérifiées
+  toutes les 4 secondes : rien n'est diffusé en plus, ils reçoivent du serveur les commandes de
+  jeu que le relais donne déjà à chaque joueur du groupe. Ils voient donc tout le groupe ; un
+  coéquipier qui ne laisse pas ses propres amis le regarder (réglage décoché ou présence
+  masquée) y est « Joueur N », sans pseudonyme, et la caméra ne le suit pas ; si un joueur du
+  groupe et le spectateur se sont bloqués, le spectateur est refusé. Un spectateur ne prend
+  jamais de place, ne lit ni n'écrit le chat du raid, et le serveur ne garde aucune trace de
+  qui regarde (le salon sait quel joueur une clé de spectateur regarde, jamais qui la tient).
+  Décocher le réglage ou masquer sa présence arrête aussitôt ; une amitié rompue ou un blocage,
+  au plus 15 secondes après.
 * **Modération (2.75)** : un administrateur (le rôle de sa session, vérifié par le serveur à chaque
   requête, jamais un paramètre) voit la présence réelle et la dernière activité d'un joueur qui
   les masque, et les profils masqués, marqués « masqué » (ADMINISTRATION › Joueurs, membres d'un
@@ -103,6 +114,7 @@
 | Présence en direct (curseur et vue dans le niveau, sélection, activité) | mémoire de la salle du projet, jamais écrite | les membres présents | 20 secondes après le dernier signe de vie |
 | Réglage « Mes amis peuvent me regarder jouer » (2.36, activé par défaut) | D1 `players.spectate_allowed` | le joueur (profil privé, export) | vie du compte |
 | Partie en cours regardable par les amis (2.36) : niveau et version (titre fourni par le serveur), graine, commandes de jeu de chaque pas de simulation, empreintes d'état toutes les 0,5 s, heure de début | mémoire de la salle du joueur (Durable Object `SpectateRoom`), **jamais écrite** (ni D1, ni R2, ni stockage de l'objet) ; rien sur ceux qui regardent | les amis acceptés, si le réglage est coché et la présence montrée ; jamais un joueur bloqué | la partie en cours seulement (30 minutes de jeu au plus) ; oubliée 1 minute après sa fin, 2 minutes après le dernier envoi du jeu, dès qu'une nouvelle partie commence, que le réglage est décoché, la présence masquée ou le compte supprimé |
+| Clés de spectateur d'un raid ou d'un salon de coopération en ligne regardé par un ami : le joueur regardé et l'échéance de la clé, jamais qui la tient ; ce qui est regardé (les commandes de jeu que le relais donne à chaque joueur du groupe) existait déjà | mémoire du salon (Durable Object `CoopRoom`), **jamais écrite** | — (le salon ne le dit à personne) | 15 secondes sans renouvellement ; aussitôt à la fin de la partie, quand le réglage est décoché ou la présence masquée |
 | Journal de sécurité (action, empreinte d'IP) | D1 `audit_log` | opérateurs | 180 jours |
 | Compteurs de limitation (empreintes) | D1 `rate_limits` | personne | 24 heures |
 | Copies de la progression envoyées par le jeu (2.47 : `progress`, `records`, `boss_stats`, `achievements`, `collection` ; 2.55 : `stats`, l'écran Statistiques), avec le nom de l'ordinateur | R2 privé `progress/` + D1 `progress_copies` | vous (restauration après « Migrer vers un nouveau compte ») et les admins ; jamais les autres joueurs | les 5 plus récentes ; supprimées avec votre compte |

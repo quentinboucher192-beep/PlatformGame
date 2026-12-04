@@ -1,4 +1,4 @@
-// 2.121 (docs/COOP.md § 12): the Duo and Trio boards of a level for the cooperation, and the TIME board's own
+// 2.121 (docs/COOP.md § 13): the Duo and Trio boards of a level for the cooperation, and the TIME board's own
 // screen (the levels that are not EXTRÊME). Every number comes from the server, which verified each team's
 // replay; a team is ranked once each of its players confirmed the attempt with their own account.
 

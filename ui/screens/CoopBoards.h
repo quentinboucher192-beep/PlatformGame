@@ -1,6 +1,6 @@
 #pragma once
 
-// 2.121: the Duo and Trio boards of a level as the cooperation reads them (docs/COOP.md § 6, § 12): an EXTRÊME
+// 2.121: the Duo and Trio boards of a level as the cooperation reads them (docs/COOP.md § 6, § 13): an EXTRÊME
 // level's are by progression (GET /coop/board, the « course à la vérification »), every other level's by time
 // (GET /coop/times/board) — per team size, never mixed with solo, per version of the level. Shared by the end
 // of a team's game, the time board's own screen, CLASSEMENTS and a community level's page.

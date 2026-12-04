@@ -145,6 +145,7 @@ de `wrangler.jsonc`, plafonnée à 1 000) multiplie toutes les limites.
 | `presence` | 6 | 1 min | joueur | `POST /presence` |
 | `admin_write` | 60 | 5 min | admin | `POST /admin/players/{playerId}/role` (2.40), `PUT` / `DELETE /admin/challenges/{challengeId}` (2.41, calendrier des défis : voir CHALLENGES_PERIODS.md §7), `PUT /admin/challenges/{challengeId}/rewards` et `POST /admin/titles` (2.43, §8), `POST /admin/campaign/{levelId}/revisions` et `…/revert` (2.45, [CAMPAIGN_REVISIONS.md](CAMPAIGN_REVISIONS.md)), `POST /admin/players/{playerId}/migrate` (2.50, qui compte aussi dans `backup_create` : il fait une sauvegarde complète) |
 | *(salle du joueur, en mémoire)* | 25 | 10 s | joueur | `POST /spectate/broadcast` (2.36, compté par la salle `SpectateRoom`, pas dans D1) |
+| `spectate_room` | 60 | 1 min | joueur | `POST /spectate/{playerId}/room` (regarder un ami en raid ou en coopération : la clé renouvelée toutes les 4 s, §8.7 ter) |
 | `account_delete` | 5 | 1 h | joueur | `DELETE /players/me` |
 | `social_message` | 30 | 1 min | joueur | `POST /social/conversations/{id}/messages` |
 | `social_group` | 10 | 1 h | joueur | `POST /social/groups` |
@@ -959,6 +960,71 @@ montrée, présence « en ligne » ou « absent », pas de blocage, partie ni fi
 porte `playing: { level_title, kind: "campaign" | "community" | "challenge", level_source,
 started_at }` : le bouton « Regarder » n'apparaît que lorsqu'il peut servir.
 
+### 8.7 ter Regarder un ami en raid ou en coopération en ligne
+
+Avant, « Regarder » ne suivait que la partie **solo** d'un ami (sa `SpectateRoom`) : un ami dans une
+instance de raid (Asterion : raid de clan, événement mondial) ou dans un salon de coopération en ligne
+joue sur un **relais** (`CoopRoom`, docs/COOP.md §4 et §10) que rien ne permettait de regarder hors du
+raid. Désormais l'ami le regarde **sur ce relais** : une socket qui ne fait que recevoir la partie, que
+le jeu rejoue depuis l'historique du relais comme le fait le spectateur d'un raid
+(`NetCoopLink::kWatcherSeat`). Code : `server/src/spectateRooms.ts` ; migration
+`0275_spectate_rooms.sql` (un index de `raid_instance_members` par joueur, rien de nouveau n'est écrit).
+La coopération en **réseau local** n'a pas de serveur : elle ne se regarde pas.
+
+* **Les mêmes règles que la partie solo**, vérifiées au début et à **chaque renouvellement** : amis
+  acceptés, aucun blocage dans un sens ou dans l'autre, le réglage « Mes amis peuvent me regarder
+  jouer » coché et la présence montrée ; jamais soi-même. Un **blocage entre le spectateur et un
+  joueur du salon** refuse aussi (la même réponse). Un joueur du salon qui ne laisse pas ses propres
+  amis le regarder (réglage décoché, présence masquée) y apparaît en « Joueur N », sans pseudonyme, et
+  la caméra ne le suit pas.
+* **Le serveur trouve le salon** : depuis ce que les relais écrivent (`raid_instance_members` : siège
+  tenu et en jeu dans une instance d'un événement en cours, groupe non éliminé ; `coop_sessions` : un
+  salon commencé depuis moins de 2 h), puis **le salon confirme** que l'ami y tient un siège et y joue
+  maintenant. Un identifiant de salon venu du jeu n'est jamais que comparé à ceux-là. Ni test
+  d'administration, ni salon pas encore commencé.
+* **Une clé de spectateur** (aléatoire, 15 s) que le salon donne et que le jeu renouvelle toutes les
+  4 s par la même route : une clé non renouvelée (amitié finie, blocage, réglage décoché…) ferme sa
+  socket au plus 15 s plus tard ; décocher le réglage ou masquer sa présence la ferme aussitôt. Le salon
+  sait quel joueur une clé regarde, **jamais qui la tient**.
+* **La socket ne fait que regarder** : `WELCOME` sans siège (`0xFE`) ni chat, `GO`, l'état de la
+  branche, l'historique, puis chaque pas ; son `PING` reçoit un `PONG`, tout le reste (entrée, départ,
+  résultat, chat…) est ignoré. Elle ne prend **jamais de place**, ne compte ni dans les sièges ni dans
+  les 64 spectateurs d'un raid (au plus **32** spectateurs d'amis par salon, à part), ne reçoit jamais le
+  `LOBBY` (les comptes des sièges). Un salon de coopération refuse un jeu d'autres règles de coopération
+  (`END` 5). Fin du jeu du salon : `END` 0, la socket se ferme.
+* **Le joueur regardé n'apprend rien** : aucune réponse, notification, compteur, liste ni journal.
+
+#### `POST /spectate/{playerId}/room`
+Auth : requise · limite `spectate_room` (60 par minute et par joueur). Corps : `{}` ou, pour
+renouveler, `{ "room", "key" }` de la réponse précédente. **403 `SPECTATE_FORBIDDEN`** comme
+`GET /spectate/{playerId}` (ou un blocage avec un joueur du salon) ; **409 `SPECTATE_ROOM_FULL`**
+(32 spectateurs d'amis déjà) ; `{ "live": false }` quand l'ami ne joue ni en raid ni en coopération.
+```json
+{ "ok": true, "data": { "live": true, "kind": "raid", "room": "…", "key": "…", "renew_seconds": 4,
+    "players": 8, "friend_seat": 2,
+    "seats": [{ "seat": 2, "name": "Lyra", "friend": true, "playing": true },
+              { "seat": 5, "name": null, "friend": false, "playing": true }],
+    "level": { "source": "raid", "id": "raid:asterion_bras_droit", "hash": "…" },
+    "raid": { "branch": "asterion_bras_droit", "part": "bras_droit", "branch_name": "BRAS DROIT",
+              "zone_name": "Biceps de basalte", "group": 3, "zone": 2, "start_zone": 0, "event": "world" } },
+  "request_id": "…" }
+```
+Un salon de coopération : `kind: "coop"`, `level: { source: "campaign" | "community", id, hash,
+title, version? }` (le titre d'un niveau de la campagne vient du serveur, jamais du jeu de l'hôte).
+Aucun identifiant de compte dans la réponse. Renouvelée avec `room` et `key` : la même clé tant que
+l'ami joue là ; un autre salon (le Cœur d'Asterion, une nouvelle partie) : une autre clé, le jeu se
+reconnecte.
+
+#### `GET /spectate/{playerId}/room/socket?room=&key=`
+WebSocket (jeton d'accès dans l'en-tête `Authorization`). L'amitié vérifiée à nouveau, `room` un
+salon où l'ami joue (d'après le serveur), `key` une clé de ce salon : sinon 403 / 404
+`SPECTATE_ROOM_GONE`. Les messages sont ceux du relais (docs/COOP.md §4).
+
+Dans `GET /friends`, un ami regardable (mêmes conditions que `playing`) qui joue en raid ou en
+coopération en ligne porte `room` (jamais avec `playing`, qu'un jeu plus ancien ne confond pas) :
+`{ kind: "raid", branch, part, branch_name, group, zone, zone_name, event }` ou `{ kind: "coop",
+level_title, level_source }` ; « Regarder » ouvre alors le spectateur du salon.
+
 ### 8.8 Social : conversations, groupes, blocages
 
 Toutes ces routes exigent une session. Le serveur identifie le joueur par sa session et ne
@@ -1389,7 +1455,7 @@ Le détail (règles, relais, replays d'équipe) est dans [COOP.md](../COOP.md) ;
 toujours celui de la session ; un salon est toujours demandé à son objet durable (`CoopRoom`) : son hôte, ses
 places, ses invitations et sa visibilité ne viennent jamais du jeu.
 
-**Salons et invitations** ([COOP.md § 4, § 13](../COOP.md#13-les-salons-en-ligne--une-invitation-par-salon-public-ou-privé-2121)) :
+**Salons et invitations** ([COOP.md § 4, § 14](../COOP.md#14-les-salons-en-ligne--une-invitation-par-salon-public-ou-privé-2121)) :
 
 | Méthode | Route | Compte | Règle |
 |---|---|---|---|
@@ -1403,7 +1469,7 @@ places, ses invitations et sa visibilité ne viennent jamais du jeu.
 
 **Classements Duo et Trio** : un niveau **EXTRÊME** se classe à la progression (course à la vérification,
 [COOP.md § 6](../COOP.md#6-classements-duo-et-trio)), **tout autre niveau au temps** (2.121,
-[COOP.md § 12](../COOP.md#12-classements-duo-et-trio-au-temps-2121)). Chaque joueur confirme la tentative avec son propre compte
+[COOP.md § 13](../COOP.md#13-classements-duo-et-trio-au-temps-2121)). Chaque joueur confirme la tentative avec son propre compte
 (`POST /coop/attempts/{attemptId}/confirm`, `race_submit`) : l'équipe n'est classée qu'une fois toutes les confirmations
 reçues.
 

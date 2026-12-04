@@ -1,4 +1,4 @@
--- 2.121: Duo and Trio TIME boards of the levels that are not EXTRÊME (docs/COOP.md § 12, coopTimes.ts).
+-- 2.121: Duo and Trio TIME boards of the levels that are not EXTRÊME (docs/COOP.md § 13, coopTimes.ts).
 --
 -- A team that finishes a level of the campaign (or of the community) that is not EXTRÊME is ranked by
 -- its time, per team size (Duo: 2, Trio: 3), never mixed with the solo boards nor with each other. A

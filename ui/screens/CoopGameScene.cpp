@@ -376,7 +376,7 @@ public:
     /// its own account; the host (player 1 on one PC) sends it with the team replay. Ranked only
     /// when every player has an account and confirmed it.
     void submitRanking(bool completed, const RaceProgress& p) {
-        // 2.121: an EXTRÊME level by progression; every other level by time, once finished (docs/COOP.md § 12).
+        // 2.121: an EXTRÊME level by progression; every other level by time, once finished (docs/COOP.md § 13).
         const bool extreme = boardRef().extreme;
         if (!replay_ || replay_->inputs.empty() || (extreme && endScore_ < 0.1f)) return;
         if (setup_.mode == CoopSetup::Mode::SamePc) {
