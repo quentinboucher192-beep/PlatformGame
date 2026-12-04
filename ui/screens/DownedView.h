@@ -74,6 +74,12 @@ enum class State { None, Down, Wiped, Finished };  // §42: Finished, the branch
 /// This computer's player: their group wiped (spectators, `wiped`), their seat `local` down waiting for a
 /// revival, or still playing (None). The group wiped wins.
 State stateOf(const GameWorld& w, int local, bool wiped);
+/// This computer's player back in play by any rule (revived, back from an absence, a place given back): whether the view
+/// still shows something else and must come back to them now. `own`: the world of their own zone (a raid: the zone they
+/// are in; cooperation: the world); `watched`: a player they watched while down (-1: none); `follow`: the seat the camera
+/// follows; `spectatorCamera`: a spectator's camera left on. False while they are not in play (down: what they watch is
+/// their choice), or when the view is theirs already.
+bool viewBack(const GameWorld* own, int local, int watched, int follow, bool spectatorCamera);
 
 /// A button of the banner: its key (the device in use: keyboard or gamepad) then its label; the mouse
 /// clicks it. Action::Count: no key.

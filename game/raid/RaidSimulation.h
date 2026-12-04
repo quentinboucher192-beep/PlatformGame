@@ -185,7 +185,11 @@ public:
     /// seven), -1 none: they watch another group meanwhile (watch()) and play again with it at its next move (a call for
     /// help, the heart). place(): the group whose place they hold, played or spectating (-1: none).
     int home() const { return home_; }
-    int place() const { return seated_ ? viewed_ : home_; }
+    /// The group whose place the administrator keeps while they are DOWN in it and watch another group (watch()): their
+    /// seat stays theirs (never handed to the AI nor freed: their soul waits there for an ally); as soon as they are back
+    /// in play (revived, or by any rule) they are seated there again and the view comes back to them. -1: none.
+    int downHome() const { return downHome_; }
+    int place() const { return seated_ ? viewed_ : downHome_ >= 0 ? downHome_ : home_; }
     /// Takes the free place of group `g` (false: wiped, spectating, or no place; their place kept elsewhere is left);
     /// watch(): spectator of `g` (a place kept stays kept); leavePlace(): no place any more (seated or kept).
     bool join(int g);
@@ -238,6 +242,11 @@ private:
     int viewed_ = 0;
     bool seated_ = true;
     int home_ = -1;  // §42
+    int downHome_ = -1;  // their place, kept while they are down and watch another group (downHome())
+    /// Whether the administrator's seat (0) of group `gi` is down (in the world of its own zone).
+    bool adminDown(int gi) const;
+    /// Back on the place kept while down (downHome_): revived (or back in play), wiped or finished meanwhile.
+    void checkDownHome();
     uint32_t tick_ = 0;
     std::vector<WorldEvent> feed_;
     std::map<int, uint32_t> invincible_;  // 2.80: per group (index), when set

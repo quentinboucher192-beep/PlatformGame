@@ -76,7 +76,7 @@ float LocalPad::value(const PadBinding& b) const {
 }
 
 void LocalPad::update(const InputBindings& bindings, float /*dt*/) {
-    confirm_ = back_ = start_ = navUp_ = navDown_ = false;
+    confirm_ = back_ = start_ = navUp_ = navDown_ = navLeft_ = navRight_ = false;
     if (!connected()) {
         held_.fill(false);
         return;
@@ -123,6 +123,12 @@ void LocalPad::update(const InputBindings& bindings, float /*dt*/) {
     navDown_ = down && !downWas_;
     upWas_ = up;
     downWas_ = down;
+    const bool left = SDL_GetGamepadButton(pad_, SDL_GAMEPAD_BUTTON_DPAD_LEFT) || stick_.x < -0.6f;
+    const bool right = SDL_GetGamepadButton(pad_, SDL_GAMEPAD_BUTTON_DPAD_RIGHT) || stick_.x > 0.6f;
+    navLeft_ = left && !leftWas_;
+    navRight_ = right && !rightWas_;
+    leftWas_ = left;
+    rightWas_ = right;
     southWas_ = south;
     eastWas_ = east;
     startWas_ = start;

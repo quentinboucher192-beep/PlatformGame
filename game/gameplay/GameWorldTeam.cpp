@@ -9,6 +9,7 @@
 #include "engine/resources/ResourceManager.h"
 #include "game/content/ContentDatabase.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/InputFrame.h"
 #include "game/gameplay/entities/Entities.h"
 
 namespace cosmic {
@@ -166,6 +167,9 @@ void GameWorld::stepTeamPlayers(float dt) {
     for (size_t i = 0; i < team_.size(); ++i) {
         TeamMember& m = team_[i];
         Player& p = *m.player;
+        // Rules of cooperation 5: set aside by a power's choice — frozen as it stands (its « inside » bits kept: the
+        // tablet does not offer itself again when it comes back), touching nothing, until its choice.
+        if (m.presence == Presence::Aside) continue;
         PlayerScope scope(*this, static_cast<int>(i));
         p.onLadder = false;
         p.inWater = false;
@@ -201,6 +205,7 @@ void GameWorld::vacateMember(int i) {
     m.standbyTicks = 0;
     m.revive = 0.0f;
     m.offFrame = 0.0f;
+    m.offer.reset();  // rules of cooperation 5: a choice nobody will make
     p.setHidden(true);
     p.clearPowers();
     for (const auto& pid : level_.startPowers)
@@ -212,6 +217,9 @@ void GameWorld::updateTeamStandby() {
     for (size_t i = 0; i < team_.size(); ++i) {
         TeamMember& m = team_[i];
         Player& p = *m.player;
+        // Rules of cooperation 5: an absent player set aside leaves the power on its tablet (stepTeam answers it
+        // already; a world stepped without the frames' choices too).
+        if (m.presence == Presence::Aside && (m.vacantInput || m.standbyInput)) resolvePowerOffer(static_cast<int>(i), InputFrame::kChoiceLeave);
         if (m.vacantInput) {
             if (m.presence != Presence::Vacant) vacateMember(static_cast<int>(i));
             continue;
@@ -300,6 +308,7 @@ void GameWorld::memberDown(int i) {
     Player& p = *m.player;
     if (m.presence == Presence::Gone) return;
     m.presence = Presence::Down;
+    m.offer.reset();  // rules of cooperation 5 (never while set aside: it is invulnerable then)
     // Its soul (rules 1 and 2): where it fell, or on its last solid ground after a fall into the void.
     // 2.77 (rules of cooperation 3): the soul FALLS straight down from where its player died (in a jump, hit
     // in the air…), like a dropped object, to the first firm ground under it, where an ally can walk to it.
@@ -357,8 +366,9 @@ void GameWorld::reviveMember(int i) {
     }
     m.presence = Presence::Playing;
     PlayerScope scope(*this, i);
-    p.spawn(*this, freeSpot(m.soul, i), p.facing < 0.0f, true);
-    p.health = std::max(1, (p.maxHealth() + 1) / 2);
+    p.spawn(*this, freeSpot(m.soul, i), p.facing < 0.0f, true);  // every heart (spawn fills them)
+    // Rules of cooperation 1 to 4 (their replays): half its hearts, rounded up. From 5 (raids included): all of them.
+    if (coopVersion_ < 5) p.health = std::max(1, (p.maxHealth() + 1) / 2);
     p.setInvulnerable(kReviveSeconds + 0.75f);  // 2 s once materialised
     m.safeFeet = p.feet();
     m.hasSafeFeet = true;
@@ -464,8 +474,9 @@ bool GameWorld::teamThrough(const Rect& passage, const Vec2* inner, std::vector<
     for (size_t i = 0; i < team_.size() && n < kMaxTeam; ++i) {
         const TeamMember& m = team_[i];
         if (m.absent) continue;  // disconnected (its inputs in standby): not waited for; back, it comes near the team
-        if (m.presence == Presence::Playing) {
-            // In play: its body (in the doorway: not through yet).
+        if (m.presence == Presence::Playing || m.presence == Presence::Aside) {
+            // In play (or set aside by a power's choice, back in play where it stands): its body (in the doorway: not
+            // through yet).
             const Rect& b = m.player->box;
             side[n] = b.intersects(passage) ? 0 : passageSide(passage, b.center());
             from[n] = b.center();
@@ -542,7 +553,8 @@ void GameWorld::checkTeamDown() {
     if (state_ == WorldState::Failed || state_ == WorldState::Completed || state_ == WorldState::Outro) return;
     if (raidMode_ && raidGroupRule_) return;  // 2.78: the raid run judges the group across its zones
     for (const TeamMember& m : team_)
-        if (m.presence == Presence::Playing || (raidMode_ && m.presence == Presence::Standby)) return;  // 2.75: a raid waits for its absent
+        if (m.presence == Presence::Playing || m.presence == Presence::Aside || (raidMode_ && m.presence == Presence::Standby))
+            return;  // 2.75: a raid waits for its absent; rules 5: a player choosing a power is still there
     failLevel("Toute l'équipe est à terre");
 }
 
@@ -673,6 +685,7 @@ void GameWorld::updateTeamCamera(float dt) {
     // it waits to be revived; « Revenir sur mon âme »), never the whole group's frame.
     const bool follow = raidMode_ && cameraFollow_ >= 0 && cameraFollow_ < static_cast<int>(team_.size()) &&
                         (team_[static_cast<size_t>(cameraFollow_)].presence == Presence::Playing ||
+                         team_[static_cast<size_t>(cameraFollow_)].presence == Presence::Aside ||
                          team_[static_cast<size_t>(cameraFollow_)].presence == Presence::Down);
     if (follow) {
         const TeamMember& f = team_[static_cast<size_t>(cameraFollow_)];
@@ -724,7 +737,7 @@ GameWorld::MemberCarry GameWorld::carryOf(int i) const {
     for (const auto& pw : p.powers()) c.powers.push_back(pw->id());
     if (!team_.empty()) {
         const TeamMember& m = team_[static_cast<size_t>(i)];
-        c.presence = m.presence;
+        c.presence = m.presence == Presence::Aside ? Presence::Playing : m.presence;  // rules 5: a choice is never carried
         c.absent = m.absent;
         c.standbyTicks = m.standbyTicks;
     }
@@ -748,6 +761,7 @@ void GameWorld::restoreMember(int i, const MemberCarry& c, Vec2 feet) {
     m.standbyTicks = c.standbyTicks;
     m.revive = 0.0f;
     m.offFrame = 0.0f;
+    m.offer.reset();  // rules of cooperation 5: a choice left open is dropped (the power stays on its tablet)
     if (c.presence == Presence::Down && raidMode_) {
         // 2.75 (raids): a player down stays down until a teammate revives them, even when the group
         // moves on: their soul waits at the place where the group arrives.
@@ -760,9 +774,10 @@ void GameWorld::restoreMember(int i, const MemberCarry& c, Vec2 feet) {
         p.energy = c.energy;
         return;
     }
-    // A player down when the group left comes back on its feet with half its hearts.
-    m.presence = c.presence == Presence::Down ? Presence::Playing : c.presence;
-    if (c.presence == Presence::Down) health = std::max(1, (p.maxHealth() + 1) / 2);
+    // A player down when the group left comes back on its feet with half its hearts (rules of cooperation 1 to 4;
+    // from 5, as a revival: all of them).
+    m.presence = c.presence == Presence::Down || c.presence == Presence::Aside ? Presence::Playing : c.presence;
+    if (c.presence == Presence::Down) health = coopVersion_ >= 5 ? p.maxHealth() : std::max(1, (p.maxHealth() + 1) / 2);
     if (m.presence == Presence::Playing) {
         PlayerScope scope(*this, i);
         p.spawn(*this, freeSpot(feet, i), false, false);

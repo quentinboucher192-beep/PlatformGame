@@ -31,8 +31,10 @@
 #include "game/race/Race.h"
 #include "ui/screens/DeviceLostUi.h"
 #include "ui/screens/DownedView.h"
+#include "ui/screens/LevelPowerKeysScene.h"
 #include "ui/screens/PassageWaitView.h"
 #include "ui/screens/PauseMenu.h"
+#include "ui/screens/PowerChoiceScene.h"
 #include "ui/widgets/CosmicStyle2.h"
 #include "ui/widgets/PowerLabels.h"
 #include "ui/screens/Navigation.h"
@@ -58,7 +60,7 @@ SuitColors seatSuit(int seat) {
     return c;
 }
 
-class CoopGameScene : public Scene {
+class CoopGameScene : public Scene, public PowerChoiceHost {
 public:
     CoopGameScene(GameServices& g, CoopSetup setup, std::unique_ptr<CoopLink> link)
         : g_(g), setup_(std::move(setup)), link_(std::move(link)) {}
@@ -88,7 +90,42 @@ public:
 
     bool holdsNotifications() const override { return true; }
     bool hidesCursor() const override {
-        return mounted_ && !loadFailed_ && world_ && !catching_ && !paused_ && !choosing_ && !ended_ && !unplugShown_;
+        return mounted_ && !loadFailed_ && world_ && !catching_ && !paused_ && !choiceOpen_ && !ended_ && !unplugShown_;
+    }
+    /// Online and on the local network the game never stops (lockstep: the others play on, this computer's frames are
+    /// due): it goes on under the keys screens its pause opens (this player's frames neutral meanwhile, as in the pause).
+    bool updatesWhenCovered() const override { return keysOpen_ && setup_.mode != CoopSetup::Mode::SamePc; }
+
+    // ------------------------------------------------- the power's choice (PowerChoiceScene, the solo window)
+    /// Rules of cooperation 5: only the player offered waits, set aside; the others play on. The world shown, none
+    /// once the attempt is over (the window closes itself).
+    GameWorld* world() override { return ended_ ? nullptr : world_.get(); }
+    const PowerKeyMap& powerKeys() const override { return keysOf(chooser_); }
+    void answerPowerOffer(uint8_t choice) override {
+        if (chooser_ < 0 || chooser_ >= static_cast<int>(pendingChoices_.size())) return;
+        pendingChoices_[static_cast<size_t>(chooser_)] = choice;
+        choiceSent_[static_cast<size_t>(chooser_)] = 1;  // the window stays closed until the offer goes
+        choiceOpen_ = false;
+        // The key or button that answered moves nobody: what that player pressed is dropped (the others keep theirs).
+        if (setup_.mode == CoopSetup::Mode::SamePc && chooser_ < static_cast<int>(pads_.size()) && pads_[static_cast<size_t>(chooser_)])
+            pads_[static_cast<size_t>(chooser_)]->consume();
+        else
+            g_.app.input().consumePlayerInput();
+    }
+    int offerSeat() const override { return chooser_; }
+    bool worldGoesOn() const override { return world_ && world_->offersSetAside(); }
+    /// One PC: the pad of the player offered drives the window alone (the keyboard player keeps playing); the player
+    /// at the keyboard drives it with the keyboard and the mouse (every pad is reserved during the run).
+    bool padDriven(PadNav& nav) override {
+        if (setup_.mode != CoopSetup::Mode::SamePc || chooser_ < 0 || chooser_ >= static_cast<int>(pads_.size())) return false;
+        const LocalPad* p = pads_[static_cast<size_t>(chooser_)].get();
+        if (!p || setup_.seats[static_cast<size_t>(chooser_)].device != CoopSeat::Device::Pad) return false;
+        nav.prev = p->navLeft() || p->navUp();
+        nav.next = p->navRight() || p->navDown();
+        nav.confirm = p->confirmPressed();
+        nav.back = p->backPressed();
+        nav.style = p->style();
+        return true;
     }
 
     void onEnter() override {
@@ -128,6 +165,10 @@ public:
         }
         info.colors = colors;
         info.promptPlayer = setup_.localSeat >= 0 ? setup_.localSeat : 0;
+        // Online and on the local network: this computer's player has the solo HUD (vitals, powers, at their places), the
+        // others a row each; one PC: every player a row, tagged « J1 » … « J3 » over them.
+        info.soloSeat = setup_.mode != CoopSetup::Mode::SamePc ? setup_.localSeat : -1;
+        info.seatTags = setup_.mode == CoopSetup::Mode::SamePc;
         hud_.setTeam(info);
         // 2.70, a capture: where each seat appears (a free spot near the place given).
         for (size_t i = 0; i < spawns_.size() && static_cast<int>(i) < n; ++i)
@@ -140,6 +181,8 @@ public:
             for (int i = 0; i < n && i < 32; ++i)
                 if (setup_.local(i)) mine |= 1u << i;
             renderer_.setOpaquePlayers(mine);
+            // One PC: every player opaque, each with the outline of its colour (and its « J1 » tag over it).
+            renderer_.setOutlineOpaque(setup_.mode == CoopSetup::Mode::SamePc);
         }
         // The route: the progress bar's (when shown) and, 2.113, the pause's « Parcours » (always).
         trackFuture_ = std::async(std::launch::async, [level = level_, &content = g_.content] { return buildProgressTrack(level, content); });
@@ -191,6 +234,8 @@ public:
         world_->eventObserver = [this](const std::string& src, const std::string& trig) { recorder_.onWorldEvent(src, trig, world_->currentPlayer()); };
         frame_.reserve(static_cast<size_t>(n));
         localFrames_.reserve(static_cast<size_t>(n));
+        pendingChoices_.assign(static_cast<size_t>(n), 0);
+        choiceSent_.assign(static_cast<size_t>(n), 0);
         // Back in a game already started: its steps are played again off the main thread, fast
         // and quiet (no sound, no particle), while the screen shows how far it went.
         if (link_->joinedLate()) {
@@ -232,9 +277,33 @@ public:
 
     /// 2.113: back from a screen the pause opened (one PC: the HUD editor, the power guide), on the row that opened it.
     void onResume() override {
+        // The power's choice closed (answered, or nothing to choose any more).
+        choiceOpen_ = false;
+        if (keysOpen_) {
+            // Back from « Touches de ce niveau » or the commands: the keys as they are now.
+            keysOpen_ = false;
+            reloadKeys();
+        }
         if (pauseResumeFocus_.empty()) return;
         g_.ui.setFocus(pauseResumeFocus_);
         pauseResumeFocus_.clear();
+    }
+
+    /// The keys of every player of this computer as the settings hold them now (back from the keys screens).
+    void reloadKeys() {
+        InputManager& in = g_.app.input();
+        if (setup_.mode == CoopSetup::Mode::SamePc) {
+            if (const int kb = keyboardSeat(); kb >= 0) in.setBindings(g_.settings.playerInput(kb));
+        } else {
+            in.setBindings(g_.settings.input);
+        }
+        powerKeys_ = levelPowerKeys(level_, g_.content, g_.settings.input, &g_.powerKeyOverrides);
+        seatKeys_.clear();
+        for (int i = 0; i < static_cast<int>(setup_.seats.size()); ++i)
+            seatKeys_.push_back(setup_.mode == CoopSetup::Mode::SamePc ? levelPowerKeys(level_, g_.content, g_.settings.playerInput(i), &g_.powerKeysOf(i))
+                                                                        : powerKeys_);
+        syncPowerKeys();
+        flushInputs();
     }
 
     void onExit() override {
@@ -312,15 +381,16 @@ public:
                 frames.emplace_back(i, f);
                 continue;
             }
-            if (paused_ || choosing_) f = InputFrame{};  // nothing moves for a player in a menu
+            // Nothing moves for a player in a menu: the pause (all of them), the power's choice (its player only: the
+            // others keep playing, rules of cooperation 5).
+            if (paused_ || (choiceOpen_ && i == chooser_)) f = InputFrame{};
             if (skip) {
                 f = InputFrame{};
                 f.flags = InputFrame::SkipCinematic;
             }
-            if (pendingChoice_ != 0 && world_->powerOffer() && world_->powerOffer()->player == i) {
-                f.choice = pendingChoice_;
-                pendingChoice_ = 0;
-                choosing_ = false;
+            if (i < static_cast<int>(pendingChoices_.size()) && pendingChoices_[static_cast<size_t>(i)] != 0 && world_->powerOfferFor(i)) {
+                f.choice = pendingChoices_[static_cast<size_t>(i)];  // its own frame: the replay holds it
+                pendingChoices_[static_cast<size_t>(i)] = 0;
             }
             frames.emplace_back(i, f);
         }
@@ -494,13 +564,18 @@ public:
             aborted_ = link_->endReason();
             g_.ui.setFocus("coopend/lobby");
         }
-        // Pause: Échap, or Start on any local gamepad (not while a device is missing).
-        if (!ended_ && !choosing_ && !unplug_.paused()) {
+        // Pause: Échap, or Start on any local gamepad (not while a device is missing, nor under a window of its own).
+        if (!ended_ && !choiceOpen_ && !unplug_.paused() && g_.app.topScene() == this) {
+            int opener = keyboardSeat();
             bool toggle = g_.app.input().menuPressed(Action::Pause);
-            for (auto& p : pads_)
-                if (p && p->startPressed()) toggle = true;
+            for (size_t k = 0; k < pads_.size(); ++k)
+                if (pads_[k] && pads_[k]->startPressed()) {
+                    toggle = true;
+                    opener = static_cast<int>(k);
+                }
             if (toggle) {
                 paused_ = !paused_;
+                pauseSeat_ = setup_.mode == CoopSetup::Mode::SamePc ? std::max(0, opener) : std::max(0, setup_.localSeat);
                 if (paused_) {
                     // 2.113: REPRENDRE focused, the first tab; the key that opened it waits for its release.
                     g_.ui.pushId("coop/pause");
@@ -509,25 +584,32 @@ public:
                 }
             }
         }
-        // 2.70, a capture: a scripted seat leaves the power offered (no menu).
-        if (const auto& offer = world_->powerOffer(); offer && scripted(offer->player) && pendingChoice_ == 0) pendingChoice_ = InputFrame::kChoiceLeave;
-        // A power offered to a player of this computer: its choice (stops the world, as alone).
-        if (const auto& offer = world_->powerOffer(); offer && setup_.local(offer->player) && pendingChoice_ == 0) {
-            if (!choosing_) {
-                choosing_ = true;
-                choiceIndex_ = 0;
-                g_.ui.setFocus("coop/choice/0");
+        updateChoices();
+    }
+
+    /// A power offered to a player of this computer: the solo window (PowerChoiceScene), for that player only — on one
+    /// PC driven by their own device —, the world going on for the others (rules of cooperation 5: set aside until
+    /// their frame brings the choice). One window at a time (the lowest seat first); a capture's scripted seat leaves it.
+    void updateChoices() {
+        const int n = std::min(world_->teamSize(), static_cast<int>(pendingChoices_.size()));
+        for (int i = 0; i < n; ++i) {
+            if (world_->powerOfferFor(i)) continue;
+            pendingChoices_[static_cast<size_t>(i)] = 0;  // never kept for a later offer
+            choiceSent_[static_cast<size_t>(i)] = 0;
+        }
+        for (int i = 0; i < n; ++i)
+            if (world_->powerOfferFor(i) && scripted(i) && pendingChoices_[static_cast<size_t>(i)] == 0 && !choiceSent_[static_cast<size_t>(i)]) {
+                pendingChoices_[static_cast<size_t>(i)] = InputFrame::kChoiceLeave;
+                choiceSent_[static_cast<size_t>(i)] = 1;
             }
-            if (LocalPad* p = offer->player < static_cast<int>(pads_.size()) ? pads_[static_cast<size_t>(offer->player)].get() : nullptr) {
-                // The gamepad of the player it is offered to moves the choice too.
-                const int count = static_cast<int>(world_->playerAt(offer->player).powers().size()) + 1;
-                if (p->navDown()) choiceIndex_ = (choiceIndex_ + 1) % count;
-                if (p->navUp()) choiceIndex_ = (choiceIndex_ + count - 1) % count;
-                if (p->confirmPressed()) pendingChoice_ = choiceIndex_ + 1 >= count ? InputFrame::kChoiceLeave : static_cast<uint8_t>(choiceIndex_ + 1);
-                if (p->backPressed()) pendingChoice_ = InputFrame::kChoiceLeave;
-            }
-        } else if (!world_->powerOffer()) {
-            choosing_ = false;
+        if (choiceOpen_ || ended_ || paused_ || unplug_.paused() || catching_ || g_.app.topScene() != this) return;
+        for (int i = 0; i < n; ++i) {
+            if (!setup_.local(i) || scripted(i) || !world_->powerOfferFor(i)) continue;
+            if (pendingChoices_[static_cast<size_t>(i)] != 0 || choiceSent_[static_cast<size_t>(i)]) continue;
+            chooser_ = i;
+            choiceOpen_ = true;
+            g_.app.pushScene(std::make_unique<PowerChoiceScene>(g_, *this));
+            return;
         }
     }
 
@@ -749,10 +831,10 @@ public:
         if (down >= 0 && !ended_ && !playingHere()) downed::drawFilter(r, ui.screenW(), ui.screenH());
         hud_.render(ui, *world_, view, nullptr, g_.settings.gameplay);
         Rect banner, waitPanel;
-        if (down >= 0 && !ended_ && !paused_ && !choosing_ && !unplug_.paused()) banner = drawDowned(down);
-        if (!ended_ && !paused_ && !choosing_ && !unplug_.paused()) waitPanel = drawPassageWait(banner);
+        if (down >= 0 && !ended_ && !paused_ && !choiceOpen_ && !unplug_.paused()) banner = drawDowned(down);
+        if (!ended_ && !paused_ && !choiceOpen_ && !unplug_.paused()) waitPanel = drawPassageWait(banner);
         // 2.81.2: the names of the powers over their tablets and stations, never over the HUD nor the banners.
-        if (!ended_ && !paused_ && !choosing_ && !unplug_.paused() && !world_->cinematic().active() && world_->state() != WorldState::Intro) {
+        if (!ended_ && !paused_ && !choiceOpen_ && !unplug_.paused() && !world_->cinematic().active() && world_->state() != WorldState::Intro) {
             std::vector<Rect> keepOut = hudTaken();
             keepOut.push_back(banner);
             keepOut.push_back(waitPanel);
@@ -762,7 +844,6 @@ public:
             drawUnplug();
             return;
         }
-        if (choosing_ && !ended_) drawChoice();
         if (paused_ && !ended_) drawPause();
         if (ended_) drawEnd();
     }
@@ -943,6 +1024,8 @@ public:
                 x.hearts = -1;
             } else if (tm.presence == GameWorld::Presence::Standby) {
                 where = "absent";
+            } else if (tm.presence == GameWorld::Presence::Aside) {
+                where = "choisit un pouvoir";  // rules of cooperation 5: set aside by a tablet
             } else if (network && i == me) {
                 where = "vous";
             } else if (meIn && tm.presence == GameWorld::Presence::Playing) {
@@ -977,11 +1060,14 @@ public:
         }
     }
 
-    /// « Réglages »: « Mode concentré » (the team's HUD follows it); one PC (the game paused), its HUD editor and the power
-    /// guide; online nothing opens over the game, said.
+    /// « Réglages »: « Mode concentré » (the team's HUD follows it); the keys as alone — « Touches de ce niveau » and the
+    /// commands (one PC: those of the player who opened the pause first, a tab per player; online: this player's, the
+    /// game going on under them); one PC (the game paused), its HUD editor and the power guide.
     void drawPauseSettings(bool network) {
         PauseMenu& m = pauseMenu_;
-        m.reserveRows(network ? 1 : 2);
+        const int seat = std::clamp(network ? setup_.localSeat : pauseSeat_, 0, std::max(0, static_cast<int>(setup_.seats.size()) - 1));
+        const bool keys = !keysOf(seat).powers.empty();
+        m.reserveRows((network ? 2 : 3) + (keys ? 1 : 0));
         bool hud = false;
         const bool on = g_.settings.gameplay.focusMode;
         if (m.switchRow({"focus", "Mode concentré", network ? "HUD réduit à l'essentiel" : "HUD réduit à l'essentiel · → pour le personnaliser", "stats",
@@ -994,54 +1080,49 @@ public:
             pauseResumeFocus_ = "coop/pause/focus";
             g_.app.pushScene(makeHudEditor(g_, g_.settings.gameplay, 1));
         }
+        // The keys, as from the solo pause: one PC, the player who opened the pause first (a tab per player, each with the
+        // keys and the glyphs of their own device); online and on the local network, this computer's player.
+        const std::string who = network ? std::string() : "J" + std::to_string(seat + 1) + " · " + setup_.seats[static_cast<size_t>(seat)].name;
+        if (keys && m.row({"levelkeys", "Touches de ce niveau",
+                           network ? "Chaque pouvoir garde sa touche dans ce niveau" : "Un onglet par joueur · d'abord " + who, "settings",
+                           Color{94, 224, 255, 255}, "pause.level_keys"})) {
+            pauseResumeFocus_ = "coop/pause/levelkeys";
+            openKeys(seat, false);
+        }
+        if (m.row({"controls", "Commandes", network ? "Clavier, souris et manette" : "Celles de " + who + " · puis des autres joueurs", "settings",
+                   Color{94, 224, 255, 255}})) {
+            pauseResumeFocus_ = "coop/pause/controls";
+            openKeys(seat, true);
+        }
         if (!network && m.row({"guide", "Guide des pouvoirs", "Chaque pouvoir expliqué, avec sa démonstration", "achievements", Color{190, 150, 255, 255},
                                "powers.guide"})) {
             pauseResumeFocus_ = "coop/pause/guide";
             g_.app.pushScene(makePowerGuide(g_));
         }
-        if (network) m.text("La partie continue : les autres réglages s'ouvrent depuis le menu principal, après la partie.", 2);
+        if (network) m.text("La partie continue pendant ces écrans : votre personnage reste immobile, il peut encore être touché.", 2);
     }
 
-    void drawChoice() {
-        UIContext& ui = g_.ui;
-        const auto& offer = world_->powerOffer();
-        if (!offer) return;
-        const Player& p = world_->playerAt(offer->player);
-        const PowerDefinition* def = g_.content.power(offer->powerId);
-        const int count = static_cast<int>(p.powers().size());
-        const float rowH = ui.s(54), gap = ui.s(10);
-        Rect box = centred(ui.s(720), ui.s(190) + (count + 1) * (rowH + gap));
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 150});
-        ui.panel(box, true, 16);
-        const std::string who = setup_.seats[static_cast<size_t>(offer->player)].name;
-        const std::string title = who + " : " + (def ? def->name : offer->powerId);
-        ui.label(title, {box.center().x, box.y + ui.s(40)}, ui.fitFont(title, FontFace::Title, 30, box.w - ui.s(48)), ui.theme().accent, Align::Center,
-                 FontFace::Title, VAlign::Middle);
-        const std::string q = offer->conflictSlot >= 0 ? "Ce pouvoir prend la touche d'un pouvoir porté : l'échanger ?"
-                                                       : "Tous les emplacements sont pris : quel pouvoir laisser ici ?";
-        ui.label(q, {box.center().x, box.y + ui.s(84)}, ui.fitFont(q, FontFace::Body, 18, box.w - ui.s(48)), ui.theme().textDim, Align::Center,
-                 FontFace::Body, VAlign::Middle);
-        ui.pushId("coop/choice");
-        float y = box.y + ui.s(116);
-        for (int i = 0; i <= count; ++i) {
-            const bool leave = i == count;
-            std::string label;
-            bool enabled = true;
-            if (leave) {
-                label = "Laisser " + (def ? def->name : offer->powerId) + " ici";
-            } else {
-                const Power& pw = *p.powers()[static_cast<size_t>(i)];
-                label = "Remplacer " + pw.def().name;
-                enabled = offer->conflictSlot < 0 || offer->conflictSlot == i;
-            }
-            UIContext::ButtonStyle bs;
-            bs.enabled = enabled;
-            bs.selected = i == choiceIndex_;
-            if (ui.button(std::to_string(i), {box.x + ui.s(40), y, box.w - ui.s(80), rowH}, label, bs))
-                pendingChoice_ = leave ? InputFrame::kChoiceLeave : static_cast<uint8_t>(i + 1);
-            y += rowH + gap;
+    /// « Touches de ce niveau » (`commands` false) or the commands (Paramètres › Clavier / Manette) of player `seat`: one PC,
+    /// a tab per player (the keys screens read GameServices::localTeam: this game's devices now); online, this player's
+    /// own, the game going on under them (updatesWhenCovered). The keys are read again when it closes (onResume).
+    void openKeys(int seat, bool commands) {
+        const bool samePc = setup_.mode == CoopSetup::Mode::SamePc;
+        if (samePc) {
+            g_.localTeam.clear();
+            for (int i = 0; i < static_cast<int>(setup_.seats.size()); ++i)
+                g_.localTeam.push_back({setup_.seats[static_cast<size_t>(i)].name, setup_.seats[static_cast<size_t>(i)].color,
+                                        i < static_cast<int>(devices_.size()) ? devices_[static_cast<size_t>(i)] : LocalDevice::none()});
         }
-        ui.popId();
+        keysOpen_ = true;
+        if (commands) {
+            const bool pad = samePc ? seat < static_cast<int>(devices_.size()) && devices_[static_cast<size_t>(seat)].isPad()
+                                    : g_.app.input().lastDevice() == InputDevice::Gamepad;
+            g_.app.pushScene(makeSettingsScene(g_, true, pad ? 3 : 2, samePc ? seat : 0));
+            return;
+        }
+        std::vector<std::string> carried;
+        for (const auto& pw : world_->playerAt(seat).powers()) carried.push_back(pw->id());
+        g_.app.pushScene(makeLevelPowerKeys(g_, level_, {}, carried, samePc ? seat : -1));
     }
 
     /// The board of this level for this team's size (Duo or Trio): kind, id and version or hash.
@@ -1086,7 +1167,10 @@ public:
         UIContext& ui = g_.ui;
         ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 190});
         const int n = world_->teamSize();
-        Rect box = centred(ui.s(760), ui.s(364) + n * ui.s(46));
+        // Online and on the local network a new attempt starts from the lobby (the relay of this one is over): what « Rejouer
+        // en équipe » does is said under the result, on its own line (one PC: a new attempt at once).
+        const std::string again = againNote();
+        Rect box = centred(ui.s(760), ui.s(364) + n * ui.s(46) + (again.empty() ? 0.0f : ui.s(34)));
         ui.panel(box, true, 16);
         std::string title = !aborted_.empty() ? "Partie interrompue" : completed_ ? "Niveau terminé !" : "Toute l'équipe est à terre";
         ui.label(title, {box.center().x, box.y + ui.s(44)}, ui.fitFont(title, FontFace::Title, 38, box.w - ui.s(48)),
@@ -1130,6 +1214,12 @@ public:
             ui.label(t, {box.center().x, y}, ui.fitFont(t, FontFace::Body, 17, box.w - ui.s(48)), Color{201, 179, 255, 255}, Align::Center, FontFace::Body,
                      VAlign::Middle);
         }
+        if (!again.empty()) {
+            y += ui.s(34);
+            const float room = box.w - ui.s(48);
+            const float afs = ui.fitFont(again, FontFace::Body, 16, room, 0.6f);
+            ui.label(ui.elide(again, FontFace::Body, afs, room), {box.center().x, y}, afs, ui.theme().accent, Align::Center, FontFace::Body, VAlign::Middle);
+        }
         ui.pushId("coopend");
         const float gap = ui.s(16), bh = ui.s(58);
         const float bw = (box.w - ui.s(80) - gap * 2.0f) / 3.0f;
@@ -1141,8 +1231,9 @@ public:
         UIContext::ButtonStyle bs;
         bs.primary = true;
         bs.fontSize = fs;
-        bs.enabled = setup_.mode == CoopSetup::Mode::SamePc && aborted_.empty();
-        if (ui.button("again", {box.x + ui.s(40), by, bw, bh}, "Rejouer en équipe", bs)) restart();
+        // Never a dead button: one PC, a new attempt at once; online and on the local network, the lobby on this level (the
+        // relay of this attempt is over: the host starts the next one there, the others join it, as the line above says).
+        if (ui.button("again", {box.x + ui.s(40), by, bw, bh}, "Rejouer en équipe", bs)) playAgain();
         UIContext::ButtonStyle rs;
         rs.fontSize = fs;
         rs.enabled = g_.online.usable() && (!setup_.communityId.empty() || g_.online.fingerprints().get(g_.content, setup_.levelId));
@@ -1153,6 +1244,26 @@ public:
         ls.fontSize = fs;
         if (ui.button("lobby", {box.x + ui.s(40) + (bw + gap) * 2.0f, by, bw, bh}, "Retour au salon", ls)) backToLobby();
         ui.popId();
+    }
+
+    /// What « Rejouer en équipe » does online and on the local network (the host or the others), "" on one PC.
+    std::string againNote() const {
+        if (setup_.mode == CoopSetup::Mode::SamePc) return {};
+        const bool host = setup_.localSeat == 0;
+        if (setup_.mode == CoopSetup::Mode::Online)
+            return host ? "Rejouer : retour au salon sur ce niveau, créez un salon et réinvitez l'équipe."
+                        : "Rejouer : retour au salon, acceptez l'invitation de l'hôte quand il relance la partie.";
+        return host ? "Rejouer : retour au salon sur ce niveau, hébergez la partie, l'équipe la rejoint."
+                    : "Rejouer : retour au salon, rejoignez la partie quand l'hôte l'héberge à nouveau.";
+    }
+
+    /// « Rejouer en équipe »: one PC, a new attempt for the whole team at once; online and on the local network, the lobby on
+    /// this level, in the same mode (the relay of this attempt is over; the next one starts there for everyone).
+    void playAgain() {
+        if (againAsked_) return;  // once (the fade): never two new attempts
+        againAsked_ = true;
+        if (setup_.mode == CoopSetup::Mode::SamePc) restart();
+        else backToLobby();
     }
 
     void restart() {
@@ -1208,9 +1319,14 @@ public:
     PauseMenu pauseMenu_;            // 2.113: the redesigned pause
     std::string pauseResumeFocus_;   // 2.113: the row of the pause a screen opened over it was opened from
     LevelProgressTrack routeTrack_;  // 2.113: the pause's « Parcours »
-    bool choosing_ = false;
-    int choiceIndex_ = 0;
-    uint8_t pendingChoice_ = 0;
+    // Rules of cooperation 5: the power's choice of each seat of this computer (its next frame), whether it was given
+    // (the window stays closed until the offer goes: the input delay), the seat whose window is open.
+    std::vector<uint8_t> pendingChoices_, choiceSent_;
+    int chooser_ = -1;
+    bool choiceOpen_ = false;
+    bool keysOpen_ = false;  // a keys screen opened from the pause (online: the game goes on under it)
+    int pauseSeat_ = 0;      // one PC: the player who opened the pause (their keys first)
+    bool againAsked_ = false;  // « Rejouer en équipe » chosen (once)
     bool ended_ = false, completed_ = false;
     WorldView view_;  // 2.77.2: the view drawn this frame (where the soul of a player down is)
     float endTime_ = 0.0f, endScore_ = 0.0f;

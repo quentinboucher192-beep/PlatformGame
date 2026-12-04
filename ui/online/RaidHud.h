@@ -61,6 +61,7 @@ struct GroupRow {
     std::string name;
     Color color;
     float health = 0.0f;  // 0..1
+    int hearts = 0, maxHearts = 0;  // the solo HUD's hearts (icons_hud) when they fit in the row, else the bar of `health`
     bool vacant = false;
     bool playing = false;
     std::string state;

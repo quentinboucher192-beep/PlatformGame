@@ -12,6 +12,7 @@
 namespace cosmic {
 
 class GameWorld;
+class Player;
 class UIContext;
 struct PowerDefinition;
 struct LevelRecord;
@@ -107,6 +108,14 @@ private:
     bool tierFinish_ = false;
     void drawVitals(UIContext& ui, GameWorld& w, Vec2 o, float k);
     void drawPowers(UIContext& ui, GameWorld& w, Vec2 o, float k);
+    /// The solo HUD's pieces for any player (a team's rows: the same hearts, energy bar and power boxes, at the
+    /// scale `k`): its hearts and energy (`shownHealth`, `shownEnergy`: the values eased toward its own), its powers
+    /// and free slots (`keys`: the key of each slot under it, as alone; a teammate's row: none).
+    void drawVitalsOf(UIContext& ui, const Player& p, float shownHealth, float shownEnergy, Vec2 o, float k);
+    void drawPowersOf(UIContext& ui, const Player& p, Vec2 o, float k, bool keys);
+    /// Their sizes at the scale `k` (what drawVitalsOf / drawPowersOf cover from `o`, as area() measures them alone).
+    static Vec2 vitalsSize(UIContext& ui, const Player& p, float k);
+    static Vec2 powersSize(UIContext& ui, const Player& p, float k, bool keys);
     void drawTimer(UIContext& ui, GameWorld& w, const LevelRecord* record, Vec2 o, float k);
     void drawCollectibles(UIContext& ui, GameWorld& w, Vec2 o, float k);
     void drawBoss(UIContext& ui, GameWorld& w, Vec2 o, float k);
@@ -132,6 +141,7 @@ private:
 
     float displayedHealth_ = 5.0f;
     float displayedEnergy_ = 100.0f;
+    std::vector<float> teamHealth_, teamEnergy_;  // each team player's, eased as alone (the rows of the panel)
     float bossBarDelayed_ = 1.0f;
     float shardPulse_ = 0.0f;
     int lastShards_ = 0;
@@ -182,6 +192,13 @@ public:
         int promptPlayer = 0;            // whose interaction prompt is shown (the local player)
         std::string waitingFor;          // online: « En attente de … » (the lockstep waits)
         std::vector<std::string> deviceNotes;  // 2.65: a pad's low battery (when SDL says it), a pad unplugged online
+        /// Online and on the local network: this computer's player, drawn with the solo HUD itself (its hearts, energy
+        /// and powers at their places, with their keys); the team panel then holds the others, under the timer at the
+        /// right. -1 (one PC): every player a row of the panel (at the top left), each with the solo HUD's pieces.
+        int soloSeat = -1;
+        /// One PC with several players: « J1 · Lyra » over each player and in their row (every player opaque, outlined
+        /// in their colour: GameRenderer::setOutlineOpaque); online, « Vous » over this computer's player.
+        bool seatTags = false;
     };
     void setTeam(TeamInfo t) { team_ = std::move(t); }
     const TeamInfo& team() const { return team_; }
@@ -200,7 +217,9 @@ private:
     std::vector<Rect> teamLabels_;  // 2.79
     std::vector<size_t> teamHints_;
     std::vector<float> teamAt_;  // each player's place on the route (0..1)
-    void drawTeamPanel(UIContext& ui, GameWorld& w);
+    void drawTeamPanel(UIContext& ui, GameWorld& w, const GameplaySettings& settings);
+    /// Whether this computer's player has the solo HUD (TeamInfo::soloSeat) in `w`.
+    bool soloSeatIn(const GameWorld& w) const;
     void drawTeamLabels(UIContext& ui, GameWorld& w, const WorldView& view);
     std::string teamName(int i) const;
     Color teamColor(int i) const;

@@ -224,22 +224,32 @@ void GameRenderer::drawTeam(RenderContext& ctx, GameWorld& world) {
         const GameWorld::TeamMember& m = world.member(i);
         const Player& p = world.playerAt(i);
         const Color c = teamColor(i);
-        if (m.presence == Presence::Playing) {
-            if (i >= 32 || ((opaquePlayers_ >> i) & 1u)) {
-                p.render(ctx);
-                continue;
-            }
-            // 2.75: another computer's player (or a simulated one): an outline of its colour, then its
-            // body semi-transparent (this computer's player is never hidden behind it). The outline goes
-            // AROUND its silhouette only: four copies of its sprite added in its colour (before) covered
-            // the whole body, a figure of light of the colour of its seat where its suit could not be seen.
-            if (p.state() != PlayerState::Hidden && p.anim.set() && p.anim.set()->texture) {
+        // Rules of cooperation 5: a player choosing a power (set aside, frozen, untouchable) stays visible where it
+        // stands, a slow halo of its colour around it (its « choisit un pouvoir » tag: the HUD).
+        const bool aside = m.presence == Presence::Aside;
+        if (aside && p.state() != PlayerState::Hidden) {
+            const float pulse = 0.5f + 0.5f * std::sin(ctx.time * 3.0f + static_cast<float>(i));
+            ctx.r.drawWorldGlow(p.box.center(), 34.0f, Color{c.r, c.g, c.b, static_cast<uint8_t>(55 + 45 * pulse)});
+            ctx.r.drawWorldCircle(p.box.center(), 26.0f + 2.0f * pulse, Color{c.r, c.g, c.b, 150}, 1.5f);
+        }
+        if (m.presence == Presence::Playing || aside) {
+            const bool mine = i >= 32 || ((opaquePlayers_ >> i) & 1u);
+            // 2.75: another computer's player (or a simulated one): an outline of its colour, then its body
+            // semi-transparent (this computer's player is never hidden behind it). The outline goes AROUND its silhouette
+            // only: four copies of its sprite added in its colour (before) covered the whole body, a figure of light of
+            // the colour of its seat where its suit could not be seen. One PC with several players: each player of the
+            // computer opaque, with the outline of its colour too.
+            if ((!mine || outlineOpaque_) && p.state() != PlayerState::Hidden && p.anim.set() && p.anim.set()->texture) {
                 if (const Texture* outline = outlineOf(ctx.r, *p.anim.set())) {
                     const Rect src = p.anim.sourceRect();
                     const Rect dst = p.anim.destRect(p.renderFeet(ctx.alpha), p.facing < 0.0f);
                     ctx.r.drawWorldTexture(*outline, &src, dst, Color{c.r, c.g, c.b, kOtherPlayerOutlineAlpha}, BlendMode::Alpha,
                                            p.facing < 0.0f);
                 }
+            }
+            if (mine) {
+                p.render(ctx);
+                continue;
             }
             DrawGroup ghost(ctx.r, kOtherPlayerOpacity);
             p.render(ctx);

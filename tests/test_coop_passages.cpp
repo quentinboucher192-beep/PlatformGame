@@ -259,7 +259,7 @@ struct Blank : Scene {
 }  // namespace
 
 TEST_CASE("2.80 the bug (rules 3): an arena's door closed on the player left behind; rules 4: it waits") {
-    CHECK(kCoopSimulationVersion == 4);
+    CHECK(kCoopSimulationVersion == 5);  // 5: every heart revived, a tablet sets its player aside (the passages unchanged)
     Svc s;
     const LevelData l = level(s, "noyau_01");
     const std::vector<Arena> arenas = arenasOf(l);

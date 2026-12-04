@@ -29,7 +29,9 @@
 # sept groupes, un par branche, une paire faite par un même groupe, défaite à 60 min (titan 16, §41) ;
 # groupe fini avant les autres : spectateur ; le menu du raid dans la pause seulement (titan 17, §42) ;
 # les films de la fin du raid (« Après Asterion » retiré), le film d'Asterion à l'entrée de l'arène, le retour à l'accueil (§43) ;
-# des clans de 100 joueurs et la liste d'attente au-delà de 56 (§44)
+# des clans de 100 joueurs et la liste d'attente au-delà de 56 (§44) ;
+# règles de coopération 5 : réanimé avec tous ses cœurs, une tablette qui ne bloque plus le groupe, les touches depuis la pause,
+# sa propre vue au retour en jeu, le tableau des contributions de nouveau interactif (titan 18, §45)
 
 # phase 5 : les événements mondiaux (2.69, §14) ; les raids tels qu'on les teste et qu'on les joue (2.72, §16)
 

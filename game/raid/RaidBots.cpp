@@ -282,7 +282,7 @@ std::string TestBots::wishOf(int seat) const {
 }
 
 uint8_t TestBots::choice(const GameWorld& w, int seat) const {
-    const auto& offer = w.powerOffer();
+    const GameWorld::PowerOffer* offer = w.powerOfferFor(seat);  // rules of cooperation 5: its own (it alone waits)
     if (!offer || offer->player != seat || seat < 0 || seat >= w.teamSize()) return InputFrame::kChoiceLeave;
     if (offer->powerId != wishOf(seat)) return InputFrame::kChoiceLeave;
     // Its wish, in place of the impulse (else of the last power that is not the wave, the dash or the shield).
@@ -1683,7 +1683,9 @@ InputFrame TestBots::drive(RaidRun& run, int seat, Bot& b) {
             b.thought.intent = "à terre : attend d'être réanimé";
             b.thought.move.clear();
         }
-        return f;  // down (its soul waits), or not in play
+        // Rules of cooperation 5: set aside by a tablet (it alone waits): its answer, through its frame.
+        if (w.powerOfferFor(seat)) f.choice = choice(w, seat);
+        return f;  // down (its soul waits), set aside, or not in play
     }
     const Player& me = w.playerAt(seat);
     const Vec2 feet = me.feet();
@@ -2870,7 +2872,7 @@ InputFrame TestBots::drive(RaidRun& run, int seat, Bot& b) {
     f.pressed = held & ~b.prevHeld;
     f.released = b.prevHeld & ~held;
     b.prevHeld = held;
-    if (const auto& offer = w.powerOffer(); offer && offer->player == seat) f.choice = choice(w, seat);
+    if (w.powerOfferFor(seat)) f.choice = choice(w, seat);
     // Its thought: what it reacts to now, else its task; how it moves.
     b.thought.role = b.role;
     b.thought.intent = react.empty() ? b.intent : react;

@@ -395,6 +395,20 @@ void drawGroup(UIContext& ui, const Rect& r, float k, const Group& g) {
         const float cy = y + rowH * 0.5f;
         fit(ui, row.vacant ? "—" : row.name, {x, cy}, fs, nameW, row.vacant ? kDim : row.color, FontFace::Bold, Align::Left, true);
         const float hp = std::clamp(row.health, 0.0f, 1.0f);
+        // The solo HUD's hearts (the same icons as alone and in cooperation) when each can be at least 7 px high in the
+        // row's band; else (many hearts, a small panel) its health as a bar.
+        const float gapH = std::max(1.0f, ui.s(1.5f) * k);
+        const float hs = row.maxHearts > 0 ? std::min(rowH * 0.7f, (barW + gapH) / static_cast<float>(row.maxHearts) - gapH) : 0.0f;
+        if (!row.vacant && row.maxHearts > 0 && hs >= 7.0f) {
+            for (int h = 0; h < row.maxHearts; ++h) {
+                const bool full = row.playing && h < row.hearts;
+                ui.icon("ui/icons_hud.png", full ? 0 : 1, 16, {barX + static_cast<float>(h) * (hs + gapH), cy - hs * 0.5f, hs, hs},
+                        row.playing ? Color::white() : Color{255, 255, 255, 110});
+            }
+            fit(ui, row.state, {r.right() - pad, cy}, fs * 0.94f, stateW, row.stateColor, FontFace::Body, Align::Right);
+            y += rowH;
+            continue;
+        }
         const Color hc = hp > 0.6f ? kGreen : hp > 0.3f ? kGold : kOrange;
         const float bh = std::min(ui.s(8) * k, rowH * 0.4f);
         rr.fillRoundedRect({barX, cy - bh * 0.5f, barW, bh}, bh * 0.5f, Color{58, 42, 58, 255});

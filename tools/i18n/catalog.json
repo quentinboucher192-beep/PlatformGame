@@ -13131,12 +13131,6 @@
    ]
   },
   {
-   "fr": "Ce pouvoir prend la touche d'un pouvoir porté : l'échanger ?",
-   "where": [
-    "ui/screens/CoopGameScene.cpp"
-   ]
-  },
-  {
    "fr": "Ce profil est privé.",
    "where": [
     "server/src/creators.ts",
@@ -13677,6 +13671,12 @@
    "fr": "Ceinture d'astéroïdes",
    "where": [
     "data/enemies/singularis.json"
+   ]
+  },
+  {
+   "fr": "Celles de {0} · puis des autres joueurs",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
    ]
   },
   {
@@ -14816,7 +14816,9 @@
   {
    "fr": "Chaque pouvoir garde sa touche dans ce niveau",
    "where": [
-    "ui/screens/PauseScene.cpp"
+    "ui/screens/CoopGameScene.cpp",
+    "ui/screens/PauseScene.cpp",
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -15796,6 +15798,12 @@
    ]
   },
   {
+   "fr": "choisit un pouvoir",
+   "where": [
+    "game/gameplay/HudTeam.cpp"
+   ]
+  },
+  {
    "fr": "choix de pouvoir invalide",
    "where": [
     "server/src/spectate.ts"
@@ -16527,6 +16535,13 @@
    "fr": "Clavier et souris",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Clavier, souris et manette",
+   "where": [
+    "ui/screens/CoopGameScene.cpp",
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -17460,6 +17475,13 @@
    ]
   },
   {
+   "fr": "Commandes",
+   "where": [
+    "ui/screens/CoopGameScene.cpp",
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Commandes de J{0}…",
    "where": [
     "ui/screens/LevelPowerKeysScene.cpp"
@@ -17472,13 +17494,13 @@
    ]
   },
   {
-   "fr": "Commandes du raid · carte agrandie : aucune touche (Vue / Retour à la manette) · à changer dans Paramètres › Commandes",
+   "fr": "Commandes du raid · carte agrandie : aucune touche (Vue / Retour à la manette) · à changer dans « Commandes » ci-dessous",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
-   "fr": "Commandes du raid · carte agrandie : {0} (Vue / Retour à la manette) · à changer dans Paramètres › Commandes",
+   "fr": "Commandes du raid · carte agrandie : {0} (Vue / Retour à la manette) · à changer dans « Commandes » ci-dessous",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -40380,6 +40402,8 @@
   {
    "fr": "J{0} · {1}",
    "where": [
+    "game/gameplay/HudTeam.cpp",
+    "ui/screens/CoopGameScene.cpp",
     "ui/screens/CoopLobbyScene.cpp",
     "ui/screens/LevelPowerKeysScene.cpp",
     "ui/screens/SettingsScene.cpp"
@@ -42563,7 +42587,7 @@
    ]
   },
   {
-   "fr": "La partie continue : les autres réglages s'ouvrent depuis le menu principal, après la partie.",
+   "fr": "La partie continue pendant ces écrans : votre personnage reste immobile, il peut encore être touché.",
    "where": [
     "ui/screens/CoopGameScene.cpp"
    ]
@@ -43273,7 +43297,6 @@
   {
    "fr": "Laisser {0} ici",
    "where": [
-    "ui/screens/CoopGameScene.cpp",
     "ui/screens/PowerChoiceScene.cpp"
    ]
   },
@@ -47302,6 +47325,12 @@
    "fr": "Les autres contenus sont installés. Ceux-ci ont été refusés (fichier abîmé ou non conforme) : le jeu reste jouable sans eux, et ils seront téléchargés de nouveau à la prochaine connexion.",
    "where": [
     "ui/screens/ContentSyncScene.cpp"
+   ]
+  },
+  {
+   "fr": "Les autres continuent de jouer : vous restez immobile et à l'abri le temps de choisir. Un pouvoir remplacé reste sur la tablette : revenez le reprendre quand vous voulez.",
+   "where": [
+    "ui/screens/PowerChoiceScene.cpp"
    ]
   },
   {
@@ -69092,6 +69121,30 @@
    ]
   },
   {
+   "fr": "Rejouer : retour au salon sur ce niveau, créez un salon et réinvitez l'équipe.",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Rejouer : retour au salon sur ce niveau, hébergez la partie, l'équipe la rejoint.",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Rejouer : retour au salon, acceptez l'invitation de l'hôte quand il relance la partie.",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Rejouer : retour au salon, rejoignez la partie quand l'hôte l'héberge à nouveau.",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Rejouer en équipe",
    "where": [
     "ui/screens/CoopGameScene.cpp"
@@ -69441,12 +69494,6 @@
    "fr": "Remplacer toutes les données",
    "where": [
     "ui/screens/AdminBackups.cpp"
-   ]
-  },
-  {
-   "fr": "Remplacer {0}",
-   "where": [
-    "ui/screens/CoopGameScene.cpp"
    ]
   },
   {
@@ -72000,6 +72047,12 @@
    "fr": "Réanimez-moi !",
    "where": [
     "game/raid/RaidChat.cpp"
+   ]
+  },
+  {
+   "fr": "RÉANIMÉ — de retour dans votre groupe : la vue et les commandes sont à nouveau les vôtres",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -82745,7 +82798,9 @@
   {
    "fr": "Touches de ce niveau",
    "where": [
-    "ui/screens/PauseScene.cpp"
+    "ui/screens/CoopGameScene.cpp",
+    "ui/screens/PauseScene.cpp",
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -82963,12 +83018,6 @@
    "fr": "Tous les avis de l'événement, masqués compris. Un commentaire masqué garde sa note.",
    "where": [
     "ui/online/RaidReviewsPanel.cpp"
-   ]
-  },
-  {
-   "fr": "Tous les emplacements sont pris : quel pouvoir laisser ici ?",
-   "where": [
-    "ui/screens/CoopGameScene.cpp"
    ]
   },
   {
@@ -85725,6 +85774,12 @@
    "fr": "Un oiseau de lumière stellaire qui se consume et renaît de ses cendres, aux Confins du système. Huit phases, huit lueurs : il se consume, renaît, et sa dernière aube doit être survécue.",
    "where": [
     "data/enemies/phenix.json"
+   ]
+  },
+  {
+   "fr": "Un onglet par joueur · d'abord {0}",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
    ]
   },
   {
@@ -90569,6 +90624,7 @@
    "fr": "Vous",
    "where": [
     "editors/level_editor/LevelEditorChat.cpp",
+    "game/gameplay/HudTeam.cpp",
     "game/raid/RaidTest.cpp",
     "ui/online/ContribTable.cpp",
     "ui/online/RaidHud.cpp",
@@ -92448,6 +92504,12 @@
    "fr": "{0} (et d'autres : NOTIFICATIONS).",
    "where": [
     "game/online/OnlineService.cpp"
+   ]
+  },
+  {
+   "fr": "{0} (le vôtre) : vous êtes à terre, votre place est gardée ; réanimé, vous y revenez",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {

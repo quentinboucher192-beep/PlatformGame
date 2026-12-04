@@ -10,6 +10,7 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/Hud.h"
 #include "game/powers/Powers.h"
+#include "saves/Settings.h"
 #include "ui/widgets/Glyphs.h"
 #include "ui/widgets/UIContext.h"
 
@@ -54,6 +55,8 @@ Fitted fitText(UIContext& ui, const std::string& t, FontFace face, float size, f
 }
 }  // namespace
 
+bool Hud::soloSeatIn(const GameWorld& w) const { return team_.soloSeat >= 0 && team_.soloSeat < w.teamSize() && w.coop(); }
+
 std::string Hud::teamName(int i) const {
     if (i >= 0 && i < static_cast<int>(team_.names.size()) && !team_.names[static_cast<size_t>(i)].empty())
         return team_.names[static_cast<size_t>(i)];
@@ -67,22 +70,33 @@ Color Hud::teamColor(int i) const {
 }
 
 float Hud::teamPanelHeight(float unit, int players, int notices) {
-    return unit * (static_cast<float>(players) * 64.0f + 34.0f + static_cast<float>(notices) * 46.0f);
+    return unit * (static_cast<float>(players) * 82.0f + 34.0f + static_cast<float>(notices) * 46.0f);
 }
 
-void Hud::drawTeamPanel(UIContext& ui, GameWorld& w) {
+void Hud::drawTeamPanel(UIContext& ui, GameWorld& w, const GameplaySettings& settings) {
     using Presence = GameWorld::Presence;
     Renderer& r = ui.r();
     const float pad = ui.s(12);
     const float W = std::min(ui.s(430), ui.screenW() * 0.36f);
-    const float x = ui.s(20);
-    float y = ui.s(18);
-    const float rowH = ui.s(58);
+    // One PC: at the top left, in place of the solo vitals and powers. Online and on the local network (this computer's
+    // player has the solo HUD itself): the others, at the right under the timer (never over the HUD's other blocks).
+    const bool others = soloSeatIn(w);
+    float x = ui.s(20), y = ui.s(18);
+    if (others) {
+        x = ui.screenW() - ui.s(20) - W;
+        if (hudVisible(settings, HudElement::Timer)) {
+            const Rect t = area(ui, w, HudElement::Timer, place(ui, w, settings, HudElement::Timer));
+            if (t.right() > x && t.x < x + W) y = std::max(y, t.bottom() + ui.s(10));
+        }
+    }
+    const float headH = ui.s(26);
     const Color gold{255, 210, 122, 255}, violet{201, 179, 255, 255}, dim{143, 155, 189, 255}, text{232, 238, 252, 255};
     Rect drawn{x, y, W, 0.0f};
 
     for (int i = 0; i < w.teamSize(); ++i) {
+        if (others && i == team_.soloSeat) continue;  // this computer's player: the solo HUD
         const GameWorld::TeamMember& m = w.member(i);
+        if (m.presence == Presence::Vacant) continue;
         const Player& p = w.playerAt(i);
         const Color c = teamColor(i);
         // Its state, in words, and the colour of the row's frame.
@@ -94,6 +108,11 @@ void Hud::drawTeamPanel(UIContext& ui, GameWorld& w) {
                 else if (p.respawning()) state = "réapparaît";
                 else if (p.cursed()) state = "maudit · " + seconds1(p.curseTime());
                 else state = "en jeu";
+                break;
+            case Presence::Aside:  // rules of cooperation 5: a tablet waits for its choice, the others play on
+                stateColor = violet;
+                frame = violet;
+                state = "choisit un pouvoir";
                 break;
             case Presence::Down:
                 stateColor = gold;
@@ -116,42 +135,38 @@ void Hud::drawTeamPanel(UIContext& ui, GameWorld& w) {
                 state = "place libre";
                 break;
         }
+        // Its hearts, energy and powers: the solo HUD's own pieces (the same icons, bar and boxes), at the scale that
+        // fits the row, side by side (measured: never past the row).
+        const float x0 = x + pad, right = x + W - pad, inner = right - x0;
+        const Vec2 v1 = vitalsSize(ui, p, 1.0f), p1 = powersSize(ui, p, 1.0f, false);
+        const float gap = p1.x > 0.0f ? ui.s(10) : 0.0f;
+        const float k = std::clamp((inner - gap) / std::max(1.0f, v1.x + p1.x), 0.2f, 0.62f);
+        const Vec2 vs = vitalsSize(ui, p, k), ps = powersSize(ui, p, k, false);
+        const float bodyH = std::max(vs.y, ps.y);
+        const float rowH = headH + bodyH + ui.s(8);
         const Rect row{x, y, W, rowH};
         r.fillRoundedRect(row, ui.s(10), {7, 11, 26, 215});
         r.drawRoundedRect(row, ui.s(10), frame.withAlpha(200), ui.s(1.5f));
-        const float x0 = x + pad, right = x + W - pad;
-        // Line 1: its colour, its name, its state at the right (never over the name).
-        const float line1 = y + ui.s(16);
+        // Line 1: its colour, its name (one PC: « J1 · Lyra »), its state at the right (never over the name).
+        const float line1 = y + ui.s(14);
         r.fillCircle({x0 + ui.s(6), line1}, ui.s(6), c);
         const float nameX = x0 + ui.s(18);
-        const float inner = right - nameX;
-        Fitted st = fitText(ui, state, FontFace::Bold, 15, inner * 0.55f);
+        const float room = right - nameX;
+        Fitted st = fitText(ui, state, FontFace::Bold, 15, room * 0.55f);
         const float stateW = ui.text().measure(st.text, FontFace::Bold, ui.s(st.size)).x;
-        Fitted nm = fitText(ui, teamName(i), FontFace::Bold, 19, std::max(ui.s(20), inner - stateW - ui.s(12)));
+        const std::string name = team_.seatTags ? "J" + std::to_string(i + 1) + " · " + teamName(i) : teamName(i);
+        Fitted nm = fitText(ui, name, FontFace::Bold, 18, std::max(ui.s(20), room - stateW - ui.s(12)));
         ui.text().draw(nm.text, {nameX, line1}, teamStyle(ui, nm.size, text, FontFace::Bold, Align::Left, VAlign::Middle));
         ui.text().draw(st.text, {right, line1}, teamStyle(ui, st.size, stateColor, FontFace::Bold, Align::Right, VAlign::Middle));
-        // Line 2: hearts, energy, powers (each in its own band, measured).
-        const float line2 = y + ui.s(41);
-        const int hearts = std::max(1, p.maxHealth());
-        const float heartBand = ui.s(170);
-        const float hs = std::min(ui.s(15), (heartBand + ui.s(2)) / static_cast<float>(hearts) - ui.s(2));
-        const bool shown = m.presence == Presence::Playing || m.presence == Presence::Standby;
-        for (int k = 0; k < hearts; ++k) {
-            const Rect hr{x0 + static_cast<float>(k) * (hs + ui.s(2)), line2 - hs * 0.5f, hs, hs};
-            ui.icon(kHudIcons, shown && k < p.health ? HeartFull : HeartEmpty, 16, hr, shown ? Color::white() : Color{255, 255, 255, 110});
-        }
-        const Rect bar{x0 + heartBand + ui.s(10), line2 - ui.s(3), ui.s(56), ui.s(6)};
-        r.fillRoundedRect(bar.expanded(ui.s(1.5f)), ui.s(3), {4, 7, 18, 220});
-        const float ek = std::clamp(p.energy / std::max(1.0f, p.config().maxEnergy), 0.0f, 1.0f);
-        if (shown) r.fillRoundedRect({bar.x, bar.y, bar.w * ek, bar.h}, ui.s(3), {90, 240, 220, 255});
-        float px = bar.right() + ui.s(10);
-        const float icon = ui.s(18), gap = ui.s(3);
-        for (const auto& pw : p.powers()) {
-            if (px + icon > right) break;  // no room left: the rest is not drawn
-            const bool ready = shown && pw->ready(p);
-            ui.icon("ui/icons_powers.png", pw->def().icon, 32, {px, line2 - icon * 0.5f, icon, icon},
-                    ready ? Color::white() : Color{110, 120, 140, 200});
-            px += icon + gap;
+        // Line 2: the solo pieces (dimmed while it is not in play: down, away, gone).
+        const bool shown = m.presence == Presence::Playing || m.presence == Presence::Standby || m.presence == Presence::Aside;
+        {
+            DrawGroup dimmed(r, shown ? 1.0f : 0.45f);
+            const float by = y + headH;
+            const float sh = i < static_cast<int>(teamHealth_.size()) ? teamHealth_[static_cast<size_t>(i)] : static_cast<float>(p.health);
+            const float se = i < static_cast<int>(teamEnergy_.size()) ? teamEnergy_[static_cast<size_t>(i)] : p.energy;
+            drawVitalsOf(ui, p, shown ? sh : 0.0f, shown ? se : 0.0f, {x0, by + (bodyH - vs.y) * 0.5f}, k);
+            if (ps.x > 0.0f) drawPowersOf(ui, p, {x0 + vs.x + gap, by + (bodyH - ps.y) * 0.5f + ui.s(4) * k}, k, false);
         }
         drawn.h = row.bottom() - drawn.y;
         y = row.bottom() + ui.s(6);
@@ -240,12 +255,21 @@ void Hud::drawTeamLabels(UIContext& ui, GameWorld& w, const WorldView& view) {
         const GameWorld::TeamMember& m = w.member(i);
         const Player& p = w.playerAt(i);
         const Color c = teamColor(i);
-        if (m.presence == Presence::Playing && p.state() != PlayerState::Hidden) {
+        if ((m.presence == Presence::Playing || m.presence == Presence::Aside) && p.state() != PlayerState::Hidden) {
             // 2.79: only over a player in view — a name pushed to the border for a player out of it piled up there,
             // under the panels of the HUD (the raids' arrows show where the others are).
             const Vec2 head = view.toScreen({p.center().x, p.box.y - 4.0f});
             if (head.x < 0.0f || head.x > ui.screenW() || head.y < 0.0f || head.y > ui.screenH() + ui.s(40)) continue;
-            put(teamName(i), head, c, 14, false);
+            // Who is who, at a glance: one PC, « J1 · Lyra » over each (all opaque, outlined in their colour); online,
+            // « Vous » over this computer's player (opaque) and their name over the others (see-through, outlined).
+            const bool me = !team_.seatTags && team_.soloSeat == i;
+            const std::string tag = team_.seatTags ? "J" + std::to_string(i + 1) + " · " + teamName(i) : me ? std::string("Vous") : teamName(i);
+            if (m.presence == Presence::Aside) {
+                // Rules of cooperation 5: set aside by a tablet (frozen, untouchable): the others see it choose.
+                put(tag + " · choisit un pouvoir", head, Color{201, 179, 255, 255}, 14, true);
+                continue;
+            }
+            put(tag, head, me ? Color{255, 255, 255, 255} : c, 14, team_.seatTags || me);
         } else if (m.presence == Presence::Down) {
             const Vec2 at = view.toScreen(m.soul + Vec2{0.0f, -34.0f});
             // 2.77: its soul out of view: an arrow of its colour on the border toward it, its name beside.

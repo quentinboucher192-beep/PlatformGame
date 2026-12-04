@@ -18,6 +18,20 @@ struct ResolvedPowerKey;
 /// Button prompts that follow the device in use: keycaps for the keyboard, Xbox /
 /// PlayStation / generic icons for gamepads (switching live).
 namespace Glyphs {
+/// While it lives, the glyphs drawn are those of a gamepad of `style` (its buttons, never the keyboard's keys),
+/// whatever device was used last: a window driven by one local player's own pad, on one PC with several players
+/// (the power's choice of cooperation). Nested: the previous one comes back after.
+class PadGlyphs {
+public:
+    explicit PadGlyphs(GamepadStyle style);
+    ~PadGlyphs();
+    PadGlyphs(const PadGlyphs&) = delete;
+    PadGlyphs& operator=(const PadGlyphs&) = delete;
+
+private:
+    bool prevOn_;
+    int prevStyle_;
+};
 const char* sheetFor(GamepadStyle style);
 /// Draws the primary binding of `a` with its left edge at `pos.x`, vertically centred
 /// on `pos.y`. Returns the drawn width.

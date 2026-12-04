@@ -78,7 +78,7 @@ void stepRun(RaidRun& run, const InputFrame& f, uint32_t state) {
     InputFrame frames[kMaxInstancePlayers];
     for (int s = 0; s < kMaxInstancePlayers; ++s) frames[s].flags = InputFrame::Vacant;
     frames[kSeat] = f;
-    if (const auto& offer = run.world().powerOffer(); offer && offer->player == kSeat) frames[kSeat].choice = InputFrame::kChoiceLeave;
+    if (run.world().powerOfferFor(kSeat)) frames[kSeat].choice = InputFrame::kChoiceLeave;  // rules 5: its own (set aside)
     run.step(frames, kMaxInstancePlayers, state);
 }
 
