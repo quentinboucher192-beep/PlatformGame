@@ -320,3 +320,50 @@ TEST_CASE("coop lobby (2.121): its lines measured — 1280 × 720, 1920 × 1080,
     }
     app.shutdown();
 }
+
+TEST_CASE("coop lobby (2.121): its texts and the server's new ones in English (i18n audit)") {
+    i18n::setLanguage(Language::English);
+    i18n::startAudit();
+    std::vector<std::string> texts;
+    // The lines of the lobby: rooms (invitations, public ones), the level picker, the boards.
+    for (int variant = 0; variant < 6; ++variant) {
+        coopui::RoomLine l;
+        l.community = variant % 2 == 1;
+        l.version = variant == 3 ? 0 : 3;
+        l.showMode = variant >= 2;
+        l.extreme = variant == 4;
+        l.started = variant == 5;
+        l.players = 2;
+        if (variant == 2) l.why = "autre version des règles : mettez le jeu à jour";
+        if (variant == 3) l.why = "autre version du niveau : mettez le jeu à jour";
+        if (variant == 4) l.why = "complet";
+        texts.push_back(coopui::roomPlaces(l));
+        if (!coopui::roomDetail(l).empty()) texts.push_back(coopui::roomDetail(l));
+    }
+    ContentDatabase content;
+    content.reload();
+    const auto levels = findCoopLevels(content, Json::object(), {});
+    Progression prog;
+    for (const CoopPickRow& r : coopPickRows(levels, false, [&](const CoopLevel& l) { return coopLockReason(l, prog, content); }))
+        texts.push_back(r.heading ? r.title : r.sub);
+    texts.push_back(coopModeLabel(true));
+    texts.push_back(coopModeLabel(false));
+    texts.push_back("version 3 · " + std::string(coopModeLabel(false)));
+    coopboard::Ref ref;
+    ref.size = 3;
+    texts.push_back(coopboard::bestLine(ref, Json{{"ranking", Json::array()}}));
+    // What the server writes (coop.ts, coopRooms.ts, coopTimes.ts): its errors and its reasons; the relay's end.
+    for (const char* t : {"Ce salon est complet.", "La partie a déjà commencé.", "Salon introuvable.", "Invitation introuvable.",
+                          "Un niveau EXTRÊME se classe à la progression (course à la vérification), pas au temps.",
+                          "Cette version du niveau n'est plus classée : mettez le jeu à jour.", "Version du niveau introuvable.",
+                          "Cette partie en ligne n'a pas été jouée sur ce niveau.", "temps impossible (sous le minimum du niveau)",
+                          "temps au-delà de la limite du niveau", "entrées des joueurs absentes du replay", "fin du niveau absente du replay",
+                          "L'hôte a annulé votre invitation.", "Place libre : un ami invité, ou tout joueur connecté (salon public), la prend en entrant."})
+        texts.push_back(t);
+    for (const std::string& t : texts) (void)i18n::tr(t);
+    const auto found = i18n::auditFindings();
+    for (const auto& f : found) std::printf("  [%s] %s -> %s (%s)\n", f.reason.c_str(), f.text.c_str(), f.shown.c_str(), f.part.c_str());
+    CHECK(found.empty());
+    i18n::stopAudit();
+    i18n::setLanguage(Language::French);
+}

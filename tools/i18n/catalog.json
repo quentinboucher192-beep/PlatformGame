@@ -61977,6 +61977,12 @@
    ]
   },
   {
+   "fr": "Place libre : un ami invité, ou tout joueur connecté (salon public), la prend en entrant.",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "Place libre : un joueur du réseau local la prend en rejoignant la partie.",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"

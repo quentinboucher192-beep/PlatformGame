@@ -1589,9 +1589,12 @@ public:
                     y += ui.s(52);
                 }
             }
+            const bool open = link_ && jstr(link_->lobby(), "visibility") == "public";  // 2.121
             const std::string t = mode_ == 1 ? "Place libre : un joueur du réseau local la prend en rejoignant la partie."
+                                  : open     ? "Place libre : un ami invité, ou tout joueur connecté (salon public), la prend en entrant."
                                              : "Place libre : un ami invité la prend en rejoignant le salon.";
-            ui.labelWrapped(t, {c.x + in, y}, w, 15, Color{201, 211, 238, 255});
+            // Only what fits under the buttons above (never past the card).
+            if (ui.text().measureWrapped(t, FontFace::Body, ui.s(15), w).y <= c.bottom() - in - y) ui.labelWrapped(t, {c.x + in, y}, w, 15, Color{201, 211, 238, 255});
             return;
         }
         const float spriteH = std::min(ui.s(150), (c.bottom() - y) * 0.4f);
