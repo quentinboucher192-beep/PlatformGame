@@ -247,7 +247,7 @@ describe("watching a friend's coop room", () => {
         expect(o.closed).toBe(false);
         // The players learn nothing: no message of a kind they did not get before, nothing in the room's status.
         expect(new Set(a.got.map((m) => m[0]))).toEqual(new Set([Msg.Welcome, Msg.Lobby, Msg.Go, Msg.Frames, Msg.Pong]));
-        expect(Object.keys(st).sort()).toEqual(["exists", "host", "invited", "level", "next", "raid", "seats", "started", "test"]);
+        expect(Object.keys(st).sort()).toEqual(["exists", "host", "invited", "level", "next", "raid", "seats", "started", "test", "visibility"]); // 2.121: visibility (coopRooms.ts)
         expect(o.of(Msg.Lobby)).toHaveLength(0); // never the accounts of the seats
         // Renewed: the same key while Nova plays there.
         const again = await lease(orion, nova, { room, key: d.key });
