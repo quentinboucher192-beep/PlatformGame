@@ -7,7 +7,11 @@
 // and the final level); per power (data/powers) its input; the player's maximum health
 // (data/player.json). The server draws the automatic challenges from this copy and never
 // from client data.
-//     node scripts/challenge-catalog.mjs
+//     node scripts/challenge-catalog.mjs [manifest.json]
+// With the manifest of the release (`CosmicPlatformer --online-manifest manifest.json`, the one
+// of scripts/levels-migration.mjs), each level also gets its ranked fingerprint
+// (`content_hash`): the server then recognises its revision by it, even when it registered it
+// under another number than the file's (an administrator's online revision took that number).
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -74,6 +78,19 @@ for (const l of Object.values(levels)) {
     const later = Object.values(levels).some((o) => o.planet === l.planet && o.auto && o.order > l.order);
     l.last = l.auto && !later;
 }
+
+// The fingerprints of the release (optional): the manifest must be of these very files.
+if (process.argv[2]) {
+    const manifest = JSON.parse(readFileSync(process.argv[2], "utf8"));
+    if (manifest.format !== "cosmic.online_manifest" || !Array.isArray(manifest.levels)) throw new Error("manifeste invalide");
+    for (const [id, l] of Object.entries(levels)) {
+        const m = manifest.levels.find((x) => x?.id === id);
+        if (!m) throw new Error(`${id} : absent du manifeste`);
+        if (m.version !== l.revision) throw new Error(`${id} : révision ${m.version} dans le manifeste, ${l.revision} dans data/levels`);
+        if (typeof m.content_hash !== "string" || !/^[0-9a-f]{64}$/.test(m.content_hash)) throw new Error(`${id} : empreinte invalide`);
+        l.content_hash = m.content_hash;
+    }
+} else console.error("Sans manifeste : le serveur reconnaîtra les révisions à leur numéro seulement.");
 
 const player = read("data", "player.json");
 const out = { version: 2, player_max_hearts: Math.max(1, Math.min(20, player.maxHealth | 0)), powers, levels };

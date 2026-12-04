@@ -55,6 +55,12 @@ format, puis vérifie chaque révision de niveau avec les définitions auxquelle
 Hors ligne, tout ce qui a été téléchargé reste joué. Une révision faite par un jeu plus récent
 n'est pas utilisée.
 
+Une version du jeu qui change la génération des empreintes (`kRankingGeneration`, 2.112) rend ces
+révisions de niveau injouables : leur fichier s'y imprime autrement, le jeu joue son niveau livré.
+L'enregistrement de ses niveaux rend alors courant le niveau livré, sous le numéro libre suivant
+([CAMPAIGN_REVISIONS.md § 6](CAMPAIGN_REVISIONS.md)) ; pour retrouver la modification de l'entité,
+la republier depuis ce jeu (nouvelle révision de l'entité et des niveaux qui l'utilisent).
+
 ## 3. Contrôles du serveur (jamais de confiance au client)
 
 Rôle admin vérifié à chaque requête (`requireAdminRole` : `404` pour un autre compte, `401` sans

@@ -28,7 +28,7 @@
    "planet": "aethra",
    "order": 1,
    "last": false,
-   "revision": 8,
+   "revision": 9,
    "slots": 4,
    "start_powers": [
     "dash",
@@ -43,14 +43,15 @@
    ],
    "silver_ms": 218000,
    "gold_ms": 162000,
-   "auto": true
+   "auto": true,
+   "content_hash": "8cec7fc1d88e16823e0045f8e00e96160b3a759db18999048ed51b4f89bc644e"
   },
   "aethra_02": {
    "name": "Le Lac aux Reflets",
    "planet": "aethra",
    "order": 2,
    "last": false,
-   "revision": 8,
+   "revision": 9,
    "slots": 4,
    "start_powers": [
     "glide",
@@ -65,14 +66,15 @@
    ],
    "silver_ms": 224000,
    "gold_ms": 166000,
-   "auto": true
+   "auto": true,
+   "content_hash": "b5296d88cf753ed6239cf6f9f31ec3a497fbe70c107303ebae8217e035c8b46d"
   },
   "aethra_03": {
    "name": "La Caldeira",
    "planet": "aethra",
    "order": 3,
    "last": false,
-   "revision": 8,
+   "revision": 9,
    "slots": 4,
    "start_powers": [
     "glide",
@@ -88,14 +90,15 @@
    ],
    "silver_ms": 207000,
    "gold_ms": 154000,
-   "auto": true
+   "auto": true,
+   "content_hash": "a57b516056fc280b3c98961669208cb57d66ca9e52c728c4e060dcf246994b6a"
   },
   "aethra_04": {
    "name": "L'Horizon des événements",
    "planet": "aethra",
    "order": 4,
    "last": true,
-   "revision": 8,
+   "revision": 9,
    "slots": 4,
    "start_powers": [
     "dash",
@@ -110,14 +113,15 @@
    ],
    "silver_ms": 214000,
    "gold_ms": 159000,
-   "auto": true
+   "auto": true,
+   "content_hash": "495f448a626193acacc25153910a93f9d5e98adbc5cc02c04a5239603d443fbb"
   },
   "confins_01": {
    "name": "La Gueule du Dragon",
    "planet": "confins",
    "order": 1,
    "last": false,
-   "revision": 10,
+   "revision": 11,
    "slots": 4,
    "start_powers": [
     "dash",
@@ -148,14 +152,15 @@
    ],
    "silver_ms": 432000,
    "gold_ms": 360000,
-   "auto": false
+   "auto": false,
+   "content_hash": "c0ca1da0c91a84570d918fd916ffe92aa62882e83d3b0c07199e4a3efe2079ad"
   },
   "confins_02": {
    "name": "Le Cœur de Pierre",
    "planet": "confins",
    "order": 2,
    "last": false,
-   "revision": 10,
+   "revision": 11,
    "slots": 4,
    "start_powers": [
     "dash",
@@ -186,14 +191,15 @@
    ],
    "silver_ms": 432000,
    "gold_ms": 360000,
-   "auto": false
+   "auto": false,
+   "content_hash": "21d1162d2c71ddde95cca8403e8e43098f30ab30c8bff8e5e3080635cb756109"
   },
   "confins_03": {
    "name": "La Fosse des Abysses",
    "planet": "confins",
    "order": 3,
    "last": false,
-   "revision": 8,
+   "revision": 9,
    "slots": 4,
    "start_powers": [
     "dash",
@@ -224,14 +230,15 @@
    ],
    "silver_ms": 432000,
    "gold_ms": 360000,
-   "auto": false
+   "auto": false,
+   "content_hash": "fff5fd7d9829817c1af82d81bf3efa80cca95333c40b654d37bc19d9b383aeda"
   },
   "confins_04": {
    "name": "Le Nid de Cendres",
    "planet": "confins",
    "order": 4,
    "last": false,
-   "revision": 8,
+   "revision": 9,
    "slots": 4,
    "start_powers": [
     "dash",
@@ -262,14 +269,15 @@
    ],
    "silver_ms": 432000,
    "gold_ms": 360000,
-   "auto": false
+   "auto": false,
+   "content_hash": "a6bb22218b9949c22df6b1d591e840cb99c73bf02f765fb99c28622147c60feb"
   },
   "confins_05": {
    "name": "La Crypte des Noms",
    "planet": "confins",
    "order": 5,
    "last": false,
-   "revision": 8,
+   "revision": 9,
    "slots": 4,
    "start_powers": [
     "dash",
@@ -300,14 +308,15 @@
    ],
    "silver_ms": 432000,
    "gold_ms": 360000,
-   "auto": false
+   "auto": false,
+   "content_hash": "5753501ca419b3c143d1a2470e424bb911f0222b6f4a3e02ea867cabc6dfd133"
   },
   "confins_06": {
    "name": "La Fonderie Engloutie",
    "planet": "confins",
    "order": 6,
    "last": false,
-   "revision": 8,
+   "revision": 9,
    "slots": 4,
    "start_powers": [
     "dash",
@@ -338,14 +347,15 @@
    ],
    "silver_ms": 432000,
    "gold_ms": 360000,
-   "auto": false
+   "auto": false,
+   "content_hash": "f310b3be6bba797ec74a207e72d9d15d45d94e390f4721f06b1f6f80a61b9923"
   },
   "glacior_01": {
    "name": "Les Plaines de Givre",
    "planet": "glacior",
    "order": 1,
    "last": false,
-   "revision": 8,
+   "revision": 9,
    "slots": 4,
    "start_powers": [
     "ground_pound",
@@ -364,14 +374,15 @@
    ],
    "silver_ms": 400000,
    "gold_ms": 300000,
-   "auto": true
+   "auto": true,
+   "content_hash": "6f0e03f2dc71cd0a7d95a653bdd6c334336d34c776aecd9b3ac22056ec98ef8d"
   },
   "glacior_02": {
    "name": "Les Grottes de Cristal",
    "planet": "glacior",
    "order": 2,
    "last": false,
-   "revision": 8,
+   "revision": 9,
    "slots": 4,
    "start_powers": [
     "triple_jump",
@@ -391,14 +402,15 @@
    ],
    "silver_ms": 480000,
    "gold_ms": 360000,
-   "auto": true
+   "auto": true,
+   "content_hash": "14f71e2cba530482ea8f3e327816a94892ed3fe1adde4ada475042ffcc215c05"
   },
   "glacior_03": {
    "name": "Le Bastion Gelé",
    "planet": "glacior",
    "order": 3,
    "last": false,
-   "revision": 8,
+   "revision": 9,
    "slots": 4,
    "start_powers": [
     "triple_jump",
@@ -418,14 +430,15 @@
    ],
    "silver_ms": 570000,
    "gold_ms": 430000,
-   "auto": true
+   "auto": true,
+   "content_hash": "692c5cbcc27f3ce7b784c39864089eb690432ee23f7f3e2622f77095edb8ac2a"
   },
   "glacior_04": {
    "name": "La Crevasse Hurlante",
    "planet": "glacior",
    "order": 4,
    "last": true,
-   "revision": 8,
+   "revision": 9,
    "slots": 4,
    "start_powers": [
     "glide",
@@ -441,14 +454,15 @@
    ],
    "silver_ms": 135000,
    "gold_ms": 100000,
-   "auto": true
+   "auto": true,
+   "content_hash": "26ce0ef004e7d00aace65ac118527a9dc7ecaaa3edf01d24edd39ca400d9658a"
   },
   "noyau_01": {
    "name": "L'Arène des Échos",
    "planet": "noyau",
    "order": 1,
    "last": false,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
     "dash",
@@ -470,14 +484,15 @@
    ],
    "silver_ms": 1440000,
    "gold_ms": 1200000,
-   "auto": false
+   "auto": false,
+   "content_hash": "c85ef3463967d9352b0ede01517f0f85eddd3e90773718adbfae95d384b63f59"
   },
   "noyau_02": {
    "name": "Le Cœur de l'Étoile",
    "planet": "noyau",
    "order": 2,
    "last": true,
-   "revision": 8,
+   "revision": 9,
    "slots": 4,
    "start_powers": [
     "dash",
@@ -501,14 +516,15 @@
    ],
    "silver_ms": 360000,
    "gold_ms": 267000,
-   "auto": true
+   "auto": true,
+   "content_hash": "58455b51f5d87d7390c18b6fdbe963e73bf36e80a7aa3397184aedb64e4a51f1"
   },
   "noyau_03": {
    "name": "Le Cœur d'une Étoile Mourante",
    "planet": "noyau",
    "order": 3,
    "last": false,
-   "revision": 10,
+   "revision": 11,
    "slots": 4,
    "start_powers": [
     "dash",
@@ -539,14 +555,15 @@
    ],
    "silver_ms": 432000,
    "gold_ms": 360000,
-   "auto": false
+   "auto": false,
+   "content_hash": "244a0902f7d074d70379658e13db986a3922516d1a3e43c2d2adaecfaab53a72"
   },
   "pyralis_01": {
    "name": "Les Forges Englouties",
    "planet": "pyralis",
    "order": 1,
    "last": false,
-   "revision": 8,
+   "revision": 9,
    "slots": 4,
    "start_powers": [
     "glide",
@@ -564,14 +581,15 @@
    ],
    "silver_ms": 420000,
    "gold_ms": 330000,
-   "auto": true
+   "auto": true,
+   "content_hash": "26be39300b7f912a72d837040bb16c6c74b1252a3d5f1af7e73d3d3854ebf18a"
   },
   "pyralis_02": {
    "name": "Le Fleuve de Lave",
    "planet": "pyralis",
    "order": 2,
    "last": false,
-   "revision": 8,
+   "revision": 9,
    "slots": 4,
    "start_powers": [
     "ground_pound",
@@ -590,14 +608,15 @@
    ],
    "silver_ms": 460000,
    "gold_ms": 360000,
-   "auto": true
+   "auto": true,
+   "content_hash": "4fbb15147374200c7a100e8deee1579312cb930439f7222424751027953f9110"
   },
   "pyralis_03": {
    "name": "La Fonderie Primordiale",
    "planet": "pyralis",
    "order": 3,
    "last": false,
-   "revision": 8,
+   "revision": 9,
    "slots": 4,
    "start_powers": [
     "grapple",
@@ -617,14 +636,15 @@
    ],
    "silver_ms": 570000,
    "gold_ms": 450000,
-   "auto": true
+   "auto": true,
+   "content_hash": "0765555e9c25fe87d05ebba8b04764673ce275676261d4dc711622b7cd8a32c4"
   },
   "pyralis_04": {
    "name": "Le Creuset Profond",
    "planet": "pyralis",
    "order": 4,
    "last": true,
-   "revision": 8,
+   "revision": 9,
    "slots": 4,
    "start_powers": [
     "glide",
@@ -640,14 +660,15 @@
    ],
    "silver_ms": 121000,
    "gold_ms": 90000,
-   "auto": true
+   "auto": true,
+   "content_hash": "8a1e7e609066837f14bd0889f148d8cf787edee7ba107782388a6d532a2bdbe5"
   },
   "sylvanox_01": {
    "name": "Les Ruines Suspendues",
    "planet": "sylvanox",
    "order": 1,
    "last": false,
-   "revision": 8,
+   "revision": 9,
    "slots": 4,
    "start_powers": [],
    "level_powers": [
@@ -659,14 +680,15 @@
    ],
    "silver_ms": 270000,
    "gold_ms": 200000,
-   "auto": true
+   "auto": true,
+   "content_hash": "009457c9be13209b7c5c34a5c3a35795a6ac3e28fb1c9c7e2f5fd1becfe49fba"
   },
   "sylvanox_02": {
    "name": "La Canopée des Spores",
    "planet": "sylvanox",
    "order": 2,
    "last": false,
-   "revision": 8,
+   "revision": 9,
    "slots": 4,
    "start_powers": [
     "teleport",
@@ -684,14 +706,15 @@
    ],
    "silver_ms": 420000,
    "gold_ms": 330000,
-   "auto": true
+   "auto": true,
+   "content_hash": "7b0654847f86fec4efbee5aa3953abb646f5eb13d260f1152a8a752fabd3910f"
   },
   "sylvanox_03": {
    "name": "Le Cœur de la Machine",
    "planet": "sylvanox",
    "order": 3,
    "last": false,
-   "revision": 8,
+   "revision": 9,
    "slots": 4,
    "start_powers": [
     "wave",
@@ -709,14 +732,15 @@
    ],
    "silver_ms": 420000,
    "gold_ms": 330000,
-   "auto": true
+   "auto": true,
+   "content_hash": "f51214f68c63e80b482aa33c77a481ed524ff2acfd3565722797d91bf2742ce3"
   },
   "sylvanox_04": {
    "name": "Les Catacombes des Anciens",
    "planet": "sylvanox",
    "order": 4,
    "last": true,
-   "revision": 8,
+   "revision": 9,
    "slots": 4,
    "start_powers": [
     "dash",
@@ -732,7 +756,8 @@
    ],
    "silver_ms": 120000,
    "gold_ms": 89000,
-   "auto": true
+   "auto": true,
+   "content_hash": "e84e617e94452b7355872c9b58263f28847ab27103aff7bb6d4483786fa2f6a8"
   }
  }
 }

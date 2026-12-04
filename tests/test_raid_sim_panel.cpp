@@ -1,4 +1,4 @@
-// « Simuler un raid complet » (docs/RAIDS.md §45): the raid's panel (Pause › Menu du raid) and its « Contributions »
+// « Simuler un raid complet » (docs/RAIDS.md §46): the raid's panel (Pause › Menu du raid) and its « Contributions »
 // answer the keyboard, the gamepad and the mouse — playing in a group, and watching another one (« Regarder »): the part of
 // the titan chosen (Q / E, LB / RB, a click on a part), the panel's next tab (M), the panel closed (Échap).
 

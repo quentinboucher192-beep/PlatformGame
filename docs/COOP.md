@@ -418,6 +418,38 @@ durable ; il garde la partie 60 s quand tous les liens tombent (sièges libéré
 joue) ; une seconde connexion du même compte reprend sa place ; le jeu se reconnecte seul pendant ces 60 s
 (`NetCoopLink::connectionLost`, `raid::Reconnect`). La coopération à 2 ou 3 ne change pas.
 
+## 11. Regarder un ami en coopération en ligne (SOCIAL › Amis › « Regarder »)
+
+« Regarder » ne suivait que la partie solo d'un ami (docs/online/API.md §8.7 bis). Un salon de coopération en ligne
+(comme une instance de raid, docs/RAIDS.md §45) se regarde désormais **sur son relais** (`server/src/spectateRooms.ts`,
+docs/online/API.md §8.7 ter) :
+
+* **SOCIAL › Amis** : « **En coopération · <niveau>** » (le titre d'un niveau de la campagne vient du serveur, jamais
+  de celui que le jeu de l'hôte a donné à son salon ; celui d'un niveau de la communauté est celui de sa version
+  publiée) et « Regarder ».
+* **Le serveur trouve le salon** depuis `coop_sessions` (la partie commencée, ses comptes par siège, depuis moins de 2 h),
+  puis le salon confirme que l'ami y joue ; il donne une clé de spectateur (15 s, renouvelée toutes les 4 s avec les
+  mêmes vérifications que la partie solo) et la socket qui regarde : `WELCOME` avec le siège `0xFE`, `GO`, l'historique,
+  chaque pas. Elle n'envoie aucune entrée, ne prend aucun des 3 sièges, n'écrit jamais `RESULT` (l'empreinte des
+  entrées pour le classement reste celle des joueurs), ne reçoit jamais le `LOBBY` (les comptes des sièges) ; son
+  `HELLO` dit ses règles de coopération : d'autres que celles du salon sont refusées (`END` 5, « mettez le jeu à jour »).
+* **Le spectateur** (`ui/screens/RoomSpectateScene.cpp`) a besoin du même niveau dans la même version (la campagne par son
+  empreinte classée, la communauté installée dans la version du salon, son empreinte de jeu vérifiée ; sinon il le dit, et
+  propose NIVEAUX EN LIGNE). Il rejoue la partie depuis son début (`GameWorld` à N joueurs, la graine du `GO`, sans son),
+  puis la suit en direct. La caméra commune de l'équipe cadre tout le monde : ici elle **suit l'ami**, adoucie ; **◀ ▶**
+  (Q / E, LB / RB) passent à ses coéquipiers qui laissent leurs amis les regarder (« Joueur N » sinon), **« Caméra
+  libre »** (flèches, stick, molette). Le panneau d'équipe et les noms au-dessus des joueurs comme dans la partie.
+  Niveau terminé, échec, salon vidé, ami parti : il le dit, puis revient à SOCIAL après 6 s.
+* **En réseau local** : pas de serveur, donc rien à regarder de cette façon (le relais d'un PC du réseau local ne connaît
+  pas les amis de Cosmic Online).
+
+**Tests.** `server/test/spectateRooms.test.ts` : la liste d'amis (le titre du serveur), la clé, la socket qui reçoit
+l'historique puis chaque pas, mêmes trames que les joueurs ; ses `INPUT`, `START`, `READY`, `CATCHUP_DONE`, `RESULT`
+sans effet (deux sièges, rien de noté) ; les joueurs ne reçoivent rien de nouveau ; refusé à un inconnu, à une clé ou un
+salon qui ne sont pas les bons, réglage décoché (la socket ouverte se ferme aussitôt), présence masquée, blocage dans un
+sens ou dans l'autre, blocage avec un coéquipier ; « Joueur 2 » pour un coéquipier qui ne se laisse pas regarder ; un
+salon pas commencé, un jeu d'autres règles ; la fin dite quand le salon se vide.
+
 ---
 
 [← Retour à l'accueil (README)](../README.md)

@@ -30,8 +30,9 @@
 # groupe fini avant les autres : spectateur ; le menu du raid dans la pause seulement (titan 17, §42) ;
 # les films de la fin du raid (« Après Asterion » retiré), le film d'Asterion à l'entrée de l'arène, le retour à l'accueil (§43) ;
 # des clans de 100 joueurs et la liste d'attente au-delà de 56 (§44) ;
+# regarder un ami en raid depuis SOCIAL (§45) ;
 # règles de coopération 5 : réanimé avec tous ses cœurs, une tablette qui ne bloque plus le groupe, les touches depuis la pause,
-# sa propre vue au retour en jeu, le tableau des contributions de nouveau interactif (titan 18, §45)
+# sa propre vue au retour en jeu, le tableau des contributions du raid simulé vérifié (titan 18, §46)
 
 # phase 5 : les événements mondiaux (2.69, §14) ; les raids tels qu'on les teste et qu'on les joue (2.72, §16)
 
@@ -4459,7 +4460,52 @@ Rien dans la simulation ni dans les règles d'une partie : `kSimulationVersion`,
 `kRankingGeneration` ne bougent pas pour cela. **Le serveur se déploie avec sa migration 0250** (avant ou avec le jeu : un
 jeu d'avant lit `clan_capacity` effectif comme avant).
 
-## 45. Règles de coopération 5 : réanimé avec tous ses cœurs, une tablette qui ne bloque plus le groupe, les touches dans la pause, sa propre vue au retour en jeu (titan 18)
+## 45. Regarder un ami en raid (SOCIAL › Amis › « Regarder »)
+
+*La demande : « pourquoi je peux pas spectate un ami qui joue à un raid, je dois pouvoir ».* « Regarder » ne suivait que la
+partie **solo** d'un ami : sa partie est diffusée par son jeu à sa salle (`SpectateRoom`, docs/online/API.md §8.7 bis). Un
+ami en raid ne diffuse rien de tel : son instance joue sur le relais du raid (`CoopRoom`), dont seuls les joueurs de
+l'événement pouvaient être spectateurs (§20, §42). Rien ne reliait un ami à ce relais.
+
+**Désormais** (`server/src/spectateRooms.ts`, `ui/screens/RoomSpectateScene.cpp`, `game/online/RoomWatch`) :
+
+* **SOCIAL › Amis** : un ami regardable (les règles de la partie solo : amis acceptés, aucun blocage, « Mes amis peuvent
+  me regarder jouer », présence montrée et en ligne) qui joue dans une instance d'Asterion — un raid de clan comme un
+  événement mondial — a sa ligne « **En raid · Asterion, BRAS DROIT, zone 3 (Biceps de basalte)** » et « Regarder »
+  (`GET /friends` : `room`). La même chose pour un salon de coopération en ligne (docs/COOP.md §11).
+* **Le serveur trouve l'instance** : le siège de l'ami tel que le relais l'écrit (`raid_instance_members` : en jeu, son
+  siège tenu, l'événement en cours, le groupe non éliminé), puis la salle confirme qu'il y joue maintenant ; jamais un
+  identifiant venu du jeu seul. Il donne une **clé de spectateur** (15 s, renouvelée toutes les 4 s tant que l'amitié le
+  permet) et la socket qui regarde : `WELCOME` sans siège (`0xFE`), `GO`, `RAID_STATE`, l'historique, chaque pas. Elle
+  n'envoie aucune entrée, ne prend jamais de place, ne lit ni n'écrit le chat (« Groupe » comme « Raid » restent entre
+  joueurs de l'événement), compte à part (32 par instance, jamais dans les 64 spectateurs du raid ni dans les 8 places).
+  Les joueurs regardés ne le savent pas (ni compteur, ni liste, ni journal).
+* **Le spectateur** rejoue l'instance depuis l'historique du relais, comme le mode spectateur (§20) : `raid::RaidRun`
+  avec la branche, la difficulté (l'empreinte du `GO`), la zone de départ de l'instance et l'état de la branche de
+  chaque pas ; l'historique d'abord (sans son, au plus 12 ms par image, « Chargement de la partie… N % »), puis en direct.
+  La **caméra suit l'ami** (la caméra du jeu, dans sa zone) ; **◀ ▶** (Q / E, LB / RB, ou la souris) passent aux autres
+  joueurs du groupe — seulement ceux qui laissent leurs propres amis les regarder, les autres sont « Joueur N » —, et
+  **« Caméra libre »** (Entrée / A dessus ; flèches, stick, molette) comme au §20. Le HUD du joueur suivi (vie, pouvoirs,
+  jauge du gigaboss) et les noms au-dessus des joueurs ; la barre du bas dit qui l'on regarde (« Vous regardez Lyra ») et
+  ce qui se joue (« Lyra · En raid · Asterion, BRAS DROIT, zone 3 (…) », à côté de son avatar), mesurée morceau par morceau.
+  **« Quitter »**, Échap ou B : retour à SOCIAL.
+* **La fin** : l'instance n'a plus de partie (tous partis), l'ami l'a quittée (sa place libérée, ou absent au-delà des
+  renouvellements), son groupe **éliminé** : le spectateur le dit, puis revient seul à SOCIAL après 6 s. L'ami passe dans
+  une autre instance (le Cœur d'Asterion, une relève) : le spectateur l'y suit. Un réglage décoché, une présence masquée :
+  fini aussitôt ; une amitié rompue ou un blocage : au plus 15 s (la clé n'est plus renouvelée).
+* **Ce qu'il ne montre pas** : la carte, le panneau du groupe et les objectifs du HUD des raids, le menu du raid, le chat
+  (réservés aux joueurs de l'événement), ni les marques des gigaboss par-dessus l'arène (évents, poings ; le combat
+  lui-même se voit). Un ami dont le groupe a fini sa branche (§42) reste dans son instance : on le voit regarder.
+
+**Tests.** `server/test/spectateRooms.test.ts` (Asterion : trouvé par le serveur, la clé, la socket qui regarde sans
+siège ni chat, ses entrées ignorées, aucun membre écrit, les 64 spectateurs intacts, une place prise par un joueur quand
+les 32 spectateurs d'amis sont là, une clé non renouvelée qui ferme la socket ; coopération et refus : voir
+docs/COOP.md §11) ; `tests/test_room_watch.cpp` (la réponse lue sans y croire, qui la caméra peut suivre, ce qui est
+dit, pourquoi cela s'arrête). **Versions** : rien dans la simulation (`kSimulationVersion`, `TITAN_REVISION`,
+`kRankingGeneration` inchangés). **Le serveur se déploie avec sa migration 0275** (un index) ; un jeu d'avant n'affiche
+pas `room` et ne regarde que les parties solo.
+
+## 46. Règles de coopération 5 : réanimé avec tous ses cœurs, une tablette qui ne bloque plus le groupe, les touches dans la pause, sa propre vue au retour en jeu (titan 18)
 
 *Demandé par le propriétaire* : en coopération (même PC, réseau local, en ligne) et en raid, revenir réanimé avec **tous** ses
 cœurs ; qu'une tablette de pouvoir n'arrête plus tout le monde ; pouvoir changer ses touches depuis la pause ; ne plus se

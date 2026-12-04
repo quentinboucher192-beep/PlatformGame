@@ -15,6 +15,7 @@
 #include "game/levels/LevelAnalyzer.h"
 #include "game/online/CampaignRevisions.h"
 #include "game/online/LevelFingerprint.h"
+#include "game/progression/NewsCenter.h"
 #include "packaging/Sha256.h"
 #include "tests/TestFramework.h"
 
@@ -280,4 +281,21 @@ TEST_CASE("Campaign revisions: the campaign steps (seals, power stations, rating
     j["metadata"]["revision"] = 43;
     auto b = fingerprintRankedLevel(content, j);
     CHECK(a && b && a->hash != b->hash && a->version == 42 && b->version == 43);
+}
+
+TEST_CASE("Campaign revisions: the manifest names the first game of its generation of fingerprints") {
+    // server/src/levelRegistration.mjs replaces a current revision made by an older game: no game of
+    // this generation can play it (2.112 on staging: revisions of 2.46 left current, every game
+    // playing its own file). The first game of the generation is a version, never newer than this one.
+    const std::string since = kRankingGenerationSince;
+    int a = -1, b = -1, c = -1;
+    char tail = 0;
+    CHECK(std::sscanf(since.c_str(), "%d.%d.%d%c", &a, &b, &c, &tail) == 3 && a >= 2 && b >= 0 && c >= 0);
+    CHECK(!versionNewer(since, COSMIC_VERSION_STRING));
+    CHECK(kRankingGeneration == 9 && since == "2.112.0");  // bumped together
+    // The fields --online-manifest writes next to the levels (an empty content: no level to print).
+    ContentDatabase empty;
+    Json m = buildOnlineManifest(empty);
+    CHECK(jstr(m, "format") == "cosmic.online_manifest" && jget<int>(m, "ranking_generation", 0) == kRankingGeneration);
+    CHECK(jstr(m, "ranking_since") == since && jstr(m, "game_version") == COSMIC_VERSION_STRING);
 }

@@ -6,6 +6,8 @@ import { audit } from "./auth";
 import { secretsEqual } from "./crypto";
 import { ApiError, Errors, json, readJsonObject, type Ctx } from "./http";
 import type { RecordRow } from "./model";
+import { levelRegistrationSql } from "./levelRegistration.mjs";
+import { parseLayout } from "./race";
 import { applyDecision } from "./records";
 import { HASH_RE, LEVEL_ID_RE, PLANET_ID_RE, SEMVER_RE, Validator, paging } from "./validate";
 
@@ -104,50 +106,53 @@ export function parseManifestLevel(raw: unknown, index: number | string): Manife
 
 /**
  * POST /admin/levels: registers the level revisions of a game release (body = the output
- * of `CosmicPlatformer --online-manifest`). New revisions become current and older ones
- * legacy (their leaderboards stay readable, never mixed). Re-registering is idempotent;
- * a different hash under an existing revision number is refused.
+ * of `CosmicPlatformer --online-manifest`: `levels`, `game_version`, `ranking_since`), with the
+ * rules of scripts/levels-migration.mjs (src/levelRegistration.mjs): a revision is its content
+ * hash; a new content gets the file's revision number, or the next free one when an
+ * administrator's online revision took it, and becomes current; older ones become legacy
+ * (their leaderboards stay readable, never mixed). Re-registering is idempotent.
  */
 export async function registerLevels(ctx: Ctx): Promise<Response> {
     await requireAdmin(ctx);
     const body = await readJsonObject(ctx, 256 * 1024);
     if (!Array.isArray(body.levels) || body.levels.length === 0 || body.levels.length > 500)
         throw Errors.validation([{ field: "levels", message: "liste de 1 à 500 niveaux attendue" }]);
-    const levels = body.levels.map((l, i) => parseManifestLevel(l, i));
-    const minGameVersion = typeof body.game_version === "string" && SEMVER_RE.test(body.game_version) ? body.game_version : ctx.env.MIN_GAME_VERSION;
-    const report: { id: string; version: number; result: string }[] = [];
-    const now = new Date().toISOString();
-    for (const l of levels) {
-        const sameVersion = await ctx.env.DB.prepare("SELECT content_hash FROM level_versions WHERE level_id = ?1 AND version = ?2")
-            .bind(l.id, l.version)
-            .first<{ content_hash: string }>();
-        if (sameVersion && sameVersion.content_hash !== l.content_hash)
-            throw Errors.conflict("REVISION_CONFLICT", `${l.id} : la révision ${l.version} existe avec un autre contenu (augmentez metadata.revision).`);
-        const current = await ctx.env.DB.prepare("SELECT current_version FROM levels WHERE id = ?1").bind(l.id).first<{ current_version: number }>();
-        const becomesCurrent = !current || l.version >= current.current_version;
-        const stmts = [
-            ctx.env.DB.prepare(
-                `INSERT INTO levels (id, name, planet_id, planet_name, level_order, current_version, content_hash, ranking_enabled)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 1)
-                 ON CONFLICT (id) DO UPDATE SET name = ?2, planet_id = ?3, planet_name = ?4, level_order = ?5`,
-            ).bind(l.id, l.name, l.planet_id, l.planet_name ?? "", l.order, l.version, l.content_hash),
-            ctx.env.DB.prepare(
-                `INSERT INTO level_versions (level_id, version, content_hash, compatibility_status, min_game_version, total_collectibles,
-                   total_enemies, time_limit_ms, min_time_ms, bounds_w, bounds_h, spawn_x, spawn_y, exit_x, exit_y, exit_w, exit_h, created_at)
-                 VALUES (?1, ?2, ?3, 'active', ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)
-                 ON CONFLICT (level_id, version) DO NOTHING`,
-            ).bind(l.id, l.version, l.content_hash, minGameVersion, l.total_collectibles, l.total_enemies, l.time_limit_ms, l.min_time_ms,
-                l.bounds[0], l.bounds[1], l.spawn[0], l.spawn[1], l.exit[0], l.exit[1], l.exit[2], l.exit[3], now),
-        ];
-        if (becomesCurrent) {
-            stmts.push(
-                ctx.env.DB.prepare("UPDATE levels SET current_version = ?2, content_hash = ?3 WHERE id = ?1").bind(l.id, l.version, l.content_hash),
-                ctx.env.DB.prepare("UPDATE level_versions SET compatibility_status = 'legacy' WHERE level_id = ?1 AND version < ?2 AND compatibility_status = 'active'")
-                    .bind(l.id, l.version),
-            );
+    const levels = body.levels.map((raw, i) => {
+        // The race layout of an EXTRÊME level (--online-manifest writes it next to the entry).
+        const o = raw !== null && typeof raw === "object" && !Array.isArray(raw) ? { ...(raw as Record<string, unknown>) } : raw;
+        let race: unknown = undefined;
+        if (o !== null && typeof o === "object" && !Array.isArray(o) && (o as Record<string, unknown>).race !== undefined) {
+            race = parseLayout((o as Record<string, unknown>).race);
+            if (!race) throw Errors.validation([{ field: `levels[${i}].race`, message: "tracé de course invalide" }]);
+            delete (o as Record<string, unknown>).race;
         }
-        await ctx.env.DB.batch(stmts);
-        report.push({ id: l.id, version: l.version, result: sameVersion ? "unchanged" : becomesCurrent ? "current" : "added_as_legacy" });
+        return { ...parseManifestLevel(o, i), ...(race ? { race } : {}) };
+    });
+    const minGameVersion = typeof body.game_version === "string" && SEMVER_RE.test(body.game_version) ? body.game_version : ctx.env.MIN_GAME_VERSION;
+    const rankingSince = typeof body.ranking_since === "string" && SEMVER_RE.test(body.ranking_since) ? body.ranking_since : null;
+    const report: { id: string; version: number; file_version: number; result: string }[] = [];
+    const now = new Date().toISOString();
+    const stateOf = (l: ManifestLevel) =>
+        ctx.env.DB.prepare(
+            `SELECT (SELECT version FROM level_versions WHERE level_id = ?1 AND content_hash = ?2) AS version,
+                    (SELECT content_hash FROM levels WHERE id = ?1) AS current_hash`,
+        )
+            .bind(l.id, l.content_hash)
+            .first<{ version: number | null; current_hash: string | null }>();
+    for (const l of levels) {
+        const before = await stateOf(l);
+        const sql = levelRegistrationSql(l, { gameVersion: minGameVersion, rankingSince, now });
+        await ctx.env.DB.batch(sql.map((s) => ctx.env.DB.prepare(s)));
+        const after = await stateOf(l);
+        const result =
+            before?.version != null
+                ? before.current_hash !== l.content_hash && after?.current_hash === l.content_hash
+                    ? "current"
+                    : "unchanged"
+                : after?.current_hash === l.content_hash
+                  ? "current"
+                  : "added_as_legacy";
+        report.push({ id: l.id, version: after?.version ?? l.version, file_version: l.version, result });
     }
     // 2.66: the clans' points follow the current revision of the EXTRÊME levels.
     await refreshAllClanPoints(ctx.env.DB);

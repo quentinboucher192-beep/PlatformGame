@@ -1752,7 +1752,7 @@ paths:
       description: |-
         The player is the session owner; `player_id` is refused. JSON body <= 4 KiB. Rate limit `submit`: 30 per minute per player.
 
-        Checks, in order: schema -> level exists (404) -> ranking enabled (403) -> exact revision: level_version exists and its content hash equals level_hash (409 LEVEL_VERSION_MISMATCH) -> revision still active (409 LEVEL_VERSION_RETIRED) -> game_version >= the revision's and the server's minimum (426) -> category rules (422) -> progression consistency (422) -> idempotence on attempt_id.
+        Checks, in order: schema -> level exists (404) -> ranking enabled (403) -> exact revision: a revision of the level has the content hash level_hash (the revision is found by its fingerprint; level_version, the number of the game's file, may differ from the server's number) — unknown: 409 LEVEL_VERSION_PENDING when it is a release not registered yet (no revision has that number and it is above the current one, or the revision with that number was published online by an older game), else 409 LEVEL_VERSION_MISMATCH -> revision still active (409 LEVEL_VERSION_RETIRED) -> game_version >= the revision's and the server's minimum (426) -> category rules (422) -> progression consistency (422) -> idempotence on attempt_id.
 
         Server decision (the client is never trusted): time below the revision's min_time_ms -> REJECTED IMPOSSIBLE_TIME; above time_limit_ms -> REJECTED TIME_OVER_LIMIT; otherwise, with an already-analysed replay of the same attempt: invalid -> REJECTED REPLAY_INVALID; SPEEDRUN without a valid replay -> PENDING; new world record more than 20 % below the current one and trust_level < 3 -> PENDING; new world record on a board of >= 5 players and trust_level < 2 -> PENDING; valid replay -> VERIFIED; trust_level >= 2 -> VERIFIED; else PENDING (waiting for the replay).
       requestBody:
@@ -3364,10 +3364,11 @@ paths:
       summary: Register the level revisions of a game release
       security:
       - {adminToken: []}
-      description: 'Body = the levels of `CosmicPlatformer --online-manifest` (see server/scripts/register-levels.mjs), JSON <= 256 KiB, 1 to 500 levels. A new revision
-        becomes current and older active ones become legacy (their boards stay readable, never mixed). Re-registering the same revision is idempotent (`unchanged`);
-        a lower revision than the current one is `added_as_legacy`; a different hash under an existing revision number is refused (409). Levels are processed one
-        by one: on a 409, the levels before it are already registered. Not rate limited.'
+      description: 'Body = the levels of `CosmicPlatformer --online-manifest` (see server/scripts/register-levels.mjs), JSON <= 256 KiB, 1 to 500 levels. Same rules
+        as scripts/levels-migration.mjs (src/levelRegistration.mjs): a revision is its content hash. A new content gets the number of its file when it is free and
+        above every revision of the level, else the next free number (an administrator''s online revision took it), and becomes current; the other active ones become
+        legacy (their boards stay readable, never mixed). A known content becomes current again only when the current revision was fingerprinted by a game older
+        than `ranking_since` (another generation of fingerprints: no game of this one can play it); re-registering is idempotent (`unchanged`). Not rate limited.'
       requestBody:
         required: true
         content:
@@ -3405,11 +3406,12 @@ paths:
                 ok: true
                 data:
                   levels:
-                  - {id: sylvanox_01, version: 1, result: current}
+                  - {id: sylvanox_01, version: 1, file_version: 1, result: current}
                 request_id: c4c16a63-d3a9-450b-b73a-925f325b55b0
         '400':
           description: VALIDATION_ERROR (details = list of {field, message}; unknown fields are refused), INVALID_JSON (body is not a JSON object) or BAD_REQUEST
-            (invalid Content-Length header). Field names are prefixed with `levels[i].`; `levels` must be an array of 1 to 500 objects.
+            (invalid Content-Length header). Field names are prefixed with `levels[i].`; `levels` must be an array of 1 to 500 objects; `levels[i].race`, the race
+            layout of an EXTRÊME level, is optional.
           content:
             application/json:
               schema:
@@ -3447,25 +3449,6 @@ paths:
               example:
                 ok: false
                 error: {code: NOT_FOUND, message: Ressource introuvable.}
-                request_id: c4c16a63-d3a9-450b-b73a-925f325b55b0
-        '409':
-          description: 'REVISION_CONFLICT: this revision number already exists with another content hash.'
-          content:
-            application/json:
-              schema:
-                allOf:
-                - {$ref: '#/components/schemas/ErrorEnvelope'}
-                - type: object
-                  properties:
-                    error:
-                      type: object
-                      properties:
-                        code: {type: string, enum: [REVISION_CONFLICT]}
-              example:
-                ok: false
-                error:
-                  code: REVISION_CONFLICT
-                  message: 'sylvanox_01 : la révision 1 existe avec un autre contenu (augmentez metadata.revision).'
                 request_id: c4c16a63-d3a9-450b-b73a-925f325b55b0
         '413': {$ref: '#/components/responses/PayloadTooLarge'}
         '415': {$ref: '#/components/responses/UnsupportedMediaType'}
@@ -5185,6 +5168,9 @@ components:
           minItems: 4
           maxItems: 4
           description: '[x, y, w, h]'
+        race:
+          type: object
+          description: 'The race layout of an EXTRÊME level ({route, bosses, ambushes}, as --online-manifest writes it): level_versions.race of the revision.'
       additionalProperties: false
     RegisterLevelsRequest:
       type: object
@@ -5199,6 +5185,10 @@ components:
           type: string
           pattern: ^\d{1,3}\.\d{1,3}\.\d{1,4}$
           description: min_game_version of the new revisions; when absent or malformed the server's MIN_GAME_VERSION is used.
+        ranking_since:
+          type: string
+          pattern: ^\d{1,3}\.\d{1,3}\.\d{1,4}$
+          description: The first game of the manifest's generation of fingerprints (kRankingGenerationSince); a current revision made by an older game is replaced.
     RegisterLevelsResult:
       type: object
       required: [levels]
@@ -5207,10 +5197,11 @@ components:
           type: array
           items:
             type: object
-            required: [id, version, result]
+            required: [id, version, file_version, result]
             properties:
               id: {type: string}
-              version: {type: integer}
+              version: {type: integer, description: 'The server''s number of the revision (the file''s, or the next free one when an online revision took it).'}
+              file_version: {type: integer, description: The revision number of the file (metadata.revision).}
               result: {type: string, enum: [current, unchanged, added_as_legacy]}
   responses:
     BadRequest:

@@ -21,6 +21,8 @@ export const RULES = {
     profileWrite: { name: "profile_write", limit: 20, windowSeconds: 300 },
     friendRequest: { name: "friend_request", limit: 30, windowSeconds: 3600 },
     presence: { name: "presence", limit: 6, windowSeconds: 60 },
+    // A friend's raid or coop room watched (spectateRooms.ts): its key renewed every 4 s, a reconnection now and then.
+    spectateRoom: { name: "spectate_room", limit: 60, windowSeconds: 60 },
     // ADMINISTRATION (2.40): role changes and, later, the calendar of the challenges.
     adminWrite: { name: "admin_write", limit: 60, windowSeconds: 300 },
     // Backups (ADMINISTRATION › Sauvegardes): copies, downloads, the parts of an imported file

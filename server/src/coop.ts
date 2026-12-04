@@ -290,6 +290,22 @@ export interface RaidRoomInfo {
 /** 2.75: the seat a watching socket is told (WELCOME): it never holds one (NetCoopLink::kWatcherSeat). */
 export const WATCHER_SEAT = 0xfe;
 
+/**
+ * A friend's spectator (spectateRooms.ts, docs/online/API.md §8.7 ter): a watch key the Worker gives after checking the
+ * friendship, renewed while it still allows it. The room knows whom a key watches, never who holds it; nobody in the
+ * room is told (no counter, no list). Apart from the raid's spectators (their 64) and the seats: never a place taken.
+ */
+interface FriendLease {
+    friend: string;
+    until: number;
+    ws: WebSocket | null;
+    welcomed: boolean;
+}
+/** A key not renewed for this long ends its spectator (the friendship ended, a block, the setting off). */
+export const FRIEND_LEASE_MS = 15_000;
+/** Friends' spectators of one room at most (theirs only: never a seat nor a raid spectator less). */
+export const MAX_FRIEND_WATCHERS = 32;
+
 /** 2.80: what makes a room an administrator's test (raidTests.ts): never a raid, never reported. */
 export interface TestRoomInfo {
     test_id: string;
@@ -405,6 +421,9 @@ export class CoopRoom extends DurableObject<Bindings> {
     private chatPeers = new Map<WebSocket, ChatPeer>();
     private groupChat = new ChatHistory<{ line: ChatLine; group: number }>();
     private testRaidChat = new ChatHistory();
+    // A friend's spectators (spectateRooms.ts): the watch keys given (whom each one watches, until when), never who.
+    private friendLeases = new Map<string, FriendLease>();
+    private friendChecked = 0;
 
     constructor(ctx: DurableObjectState, env: Bindings) {
         super(ctx, env);
@@ -482,6 +501,13 @@ export class CoopRoom extends DurableObject<Bindings> {
             }
             case "/socket":
                 return this.socket(request);
+            case "/friend-lease": // spectateRooms.ts (the Worker checked the friendship): a friend's spectator's key
+                return Response.json(this.friendLease((await request.json()) as { friend: string; key?: string }));
+            case "/friend-drop": // spectateRooms.ts: a key (or every key watching a player) ended at once
+                this.dropFriendWatchers((await request.json()) as { key?: string; friend?: string });
+                return Response.json({ ok: true });
+            case "/friend-socket":
+                return this.friendSocket(request);
             case "/test/poll": // tests: the silences as the alarm checks them
                 this.poll(Number(url.searchParams.get("now") ?? Date.now()));
                 return Response.json(this.status());
@@ -617,6 +643,7 @@ export class CoopRoom extends DurableObject<Bindings> {
     private sendAll(bytes: Uint8Array) {
         for (const s of this.seats) this.send(s.ws, bytes);
         for (const w of this.watchers) this.send(w, bytes);  // 2.75: the spectators see the same game
+        this.sendFriendWatchers(bytes); // a friend's spectators too (spectateRooms.ts)
     }
 
     /** 2.75: a spectator arrives: told it holds no seat, then the game so far (as a return gets it). */
@@ -1295,6 +1322,7 @@ export class CoopRoom extends DurableObject<Bindings> {
 
     /** The room empties: nothing is kept (the session row in D1 stays for the ranking). */
     private forget() {
+        this.dropFriendWatchers({}); // the game is over: its friends' spectators are told (spectateRooms.ts)
         this.started = false;
         this.history = [];
         this.seats = [];
@@ -1551,6 +1579,148 @@ export class CoopRoom extends DurableObject<Bindings> {
             })
             .catch(() => this.refuse(ws, msg.channel, ChatRefusal.RaidUnavailable));
         return true;
+    }
+
+    // ------------------------------------------------------------------ a friend's spectators (spectateRooms.ts)
+
+    /**
+     * Where `friend` plays here and a watch key, renewed for FRIEND_LEASE_MS (`key` when it is still this friend's,
+     * else a new one); `live: false` when they do not play here now (a lobby, a test, a wiped group, their seat absent).
+     * The Worker checked the friendship and answers the game: the accounts of the seats never leave it.
+     */
+    private friendLease(body: { friend: string; key?: string }) {
+        const now = Date.now();
+        this.checkFriendLeases(now, true);
+        const info = this.info;
+        const k = this.seats.findIndex((s) => s.playerId === body.friend && !s.vacant);
+        const s = k >= 0 ? this.seats[k]! : null;
+        if (!info || info.test || info.raid?.wiped || !this.started || !s || !s.ws || s.absent) return { live: false };
+        let key = body.key && this.friendLeases.get(body.key)?.friend === body.friend ? body.key : "";
+        if (!key) {
+            if (this.friendLeases.size >= MAX_FRIEND_WATCHERS) return { live: false, full: true };
+            key = crypto.randomUUID();
+            this.friendLeases.set(key, { friend: body.friend, until: 0, ws: null, welcomed: false });
+        }
+        this.friendLeases.get(key)!.until = now + FRIEND_LEASE_MS;
+        return {
+            live: true,
+            key,
+            lease_ms: FRIEND_LEASE_MS,
+            kind: info.raid ? "raid" : "coop",
+            level: info.level,
+            players: this.players,
+            friend_seat: k,
+            seats: this.seats.flatMap((x, i) => (x.vacant || !x.playerId ? [] : [{ seat: i, player_id: x.playerId, name: x.name, playing: !!x.ws && !x.absent }])),
+        };
+    }
+
+    /** Ends the spectators whose key was not renewed in time or whose friend holds no seat here any more (once a second). */
+    private checkFriendLeases(now = Date.now(), force = false) {
+        if (this.friendLeases.size === 0 || (!force && now - this.friendChecked < 1000)) return;
+        this.friendChecked = now;
+        for (const [key, l] of [...this.friendLeases]) {
+            const seated = this.started && this.seats.some((s) => s.playerId === l.friend && !s.vacant);
+            if (now > l.until || !seated) this.dropFriendWatchers({ key });
+        }
+    }
+
+    /** A key (`key`), every key watching a player (`friend`), or all of them (neither): ended, their sockets told (END). */
+    private dropFriendWatchers(which: { key?: string; friend?: string }) {
+        for (const [key, l] of [...this.friendLeases]) {
+            if ((which.key && key !== which.key) || (which.friend && l.friend !== which.friend)) continue;
+            this.friendLeases.delete(key);
+            if (l.ws) this.endTo(l.ws, EndReason.Finished);
+        }
+    }
+
+    /** What every game receives, to the friends' spectators too, never the LOBBY (the accounts of the seats). */
+    private sendFriendWatchers(bytes: Uint8Array) {
+        if (this.friendLeases.size === 0 || bytes[0] === Msg.Lobby) return;
+        this.checkFriendLeases();
+        for (const l of this.friendLeases.values()) if (l.ws && l.welcomed) this.send(l.ws, bytes);
+    }
+
+    /**
+     * The socket of a friend's spectator (its key, the Worker's headers): the game as a raid's spectator gets it (WELCOME
+     * with no seat, GO, the history), then every step. It never holds a seat, never plays, never reads or writes the chat:
+     * its PING is answered, anything else is ignored. The same key again (a link that died): the newest socket wins.
+     */
+    private friendSocket(request: Request): Response {
+        const key = request.headers.get("x-watch-key") ?? "";
+        const friend = request.headers.get("x-watch-friend") ?? "";
+        this.checkFriendLeases(Date.now(), true);
+        const lease = this.friendLeases.get(key);
+        if (!lease || lease.friend !== friend || request.headers.get("upgrade")?.toLowerCase() !== "websocket")
+            return Response.json({ error: "no lease" }, { status: 404 });
+        if (lease.ws) this.endTo(lease.ws, EndReason.Refused);
+        const pair = new WebSocketPair();
+        const [client, server] = Object.values(pair) as [WebSocket, WebSocket];
+        server.accept();
+        server.binaryType = "arraybuffer";
+        lease.ws = server;
+        lease.welcomed = false;
+        const budget = { start: Date.now(), count: 0 };
+        server.addEventListener("message", (ev) => {
+            if (lease.ws !== server) return;
+            const now = Date.now();
+            if (now - budget.start > 1000) {
+                budget.start = now;
+                budget.count = 0;
+            }
+            if (typeof ev.data === "string" || ++budget.count > MAX_MESSAGES_PER_SECOND) {
+                lease.ws = null;
+                return this.endTo(server, EndReason.Refused);
+            }
+            const bytes = ArrayBuffer.isView(ev.data) ? new Uint8Array(ev.data.buffer, ev.data.byteOffset, ev.data.byteLength) : new Uint8Array(ev.data as ArrayBuffer);
+            if (!lease.welcomed) return this.welcomeFriend(server, lease, bytes);
+            if (bytes[0] === Msg.Ping && bytes.length >= 5) {
+                const r = new In(bytes);
+                r.u8();
+                const o = new Out();
+                o.u8(Msg.Pong);
+                o.u32(r.u32());
+                this.send(server, o.done());
+            }
+            // An input, a start, a result, a chat line…: ignored (a spectator never plays nor speaks here).
+        });
+        const gone = () => {
+            if (lease.ws !== server) return;
+            lease.ws = null;
+            lease.welcomed = false;
+        };
+        server.addEventListener("close", gone);
+        server.addEventListener("error", gone);
+        return new Response(null, { status: 101, webSocket: client });
+    }
+
+    /** A friend's spectator's HELLO: told it holds no seat, then the game so far (a team room: refused with other rules). */
+    private welcomeFriend(ws: WebSocket, lease: FriendLease, bytes: Uint8Array) {
+        const r = new In(bytes);
+        const type = r.u8();
+        const protocol = r.u8();
+        r.u8();
+        r.str(24);
+        if (r.ok && r.at < r.b.length) r.str(64);
+        const rules = r.ok && r.at < r.b.length ? r.u8() : RULES_BEFORE_280;
+        if (type !== Msg.Hello || !r.end() || protocol !== PROTOCOL) {
+            lease.ws = null;
+            return this.endTo(ws, EndReason.Refused);
+        }
+        // A team room plays one version of the rules: a game of another one would not replay it the same.
+        if (!this.info?.raid && this.rules !== null && rules !== this.rules) {
+            lease.ws = null;
+            return this.endTo(ws, EndReason.Rules);
+        }
+        lease.welcomed = true;
+        const o = new Out();
+        o.u8(Msg.Welcome);
+        o.u8(WATCHER_SEAT);
+        o.u8(PROTOCOL);
+        this.send(ws, o.done());
+        if (!this.started) return;
+        this.send(ws, this.goMessage());
+        for (const [t, m, h] of this.raidStates) this.send(ws, this.raidStateMessage(t, m, h));
+        for (let t = 0; t < this.next; t += MAX_BATCH) this.send(ws, this.framesMessage(t, Math.min(MAX_BATCH, this.next - t)));
     }
 
     private async writeSession() {

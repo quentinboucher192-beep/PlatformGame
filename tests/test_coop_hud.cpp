@@ -1,4 +1,4 @@
-// Rules of cooperation 5 seen by the players (docs/COOP.md §1 and §3, docs/RAIDS.md §45):
+// Rules of cooperation 5 seen by the players (docs/COOP.md §1 and §3, docs/RAIDS.md §46):
 // * the HUD of a team: the solo HUD's own pieces (hearts, energy, power boxes) in every row of the team panel; online, this
 //   computer's player has the solo HUD itself and the panel holds the others; nothing over anything, 1280 × 720 to 2560 × 1440;
 // * the power's choice: the solo window (PowerChoiceScene) for the player offered only — the game under it goes on, one PC's
