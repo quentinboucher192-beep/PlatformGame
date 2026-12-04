@@ -125,6 +125,9 @@ cmake --build build --target cosmic_tas
 | `--boss-hp`, `--no-charge-moves`, `--back-keys` | (2.116) un boss compté par sa santé sur tout le combat au lieu de phase par phase ; sans les coups qui chargent un pouvoir (pour comparer) ; les trajectoires qui tirent un pouvoir en se retournant (mesuré, éteint : « Un récepteur dépassé ») |
 | `--no-waits`, `--waits` | (2.118, **allumées par défaut** : la mesure) sans les attentes devant un mécanisme (pour comparer), ou avec : où la meilleure course attend devant un récepteur, un levier, une porte, une plateforme mobile ; la touche qui l'ouvre essayée au plus tôt, un tour sur sa section, une branche sur son arrivée en avance ; voir [Les attentes devant un mécanisme](#les-attentes-devant-un-mécanisme-2118) |
 | `--waits-report [--waits-out <dossier>]` | (2.118) les attentes de la course de départ seules : chacune dite, la plus longue qu'une touche ouvre sondée (la touche au plus tôt, chaque façon), ses candidats (une course plus rapide vérifiée et écrite), puis rien d'autre ; `--waits-out` écrit chaque candidat en replay |
+| `--no-arena`, `--no-arena-plans`, `--no-arena-moves` | (2.119, **allumé par défaut** : la mesure) sans le planificateur d'arène (pour comparer), ou sans l'une de ses deux parties : les plans du combat proposés au faisceau, les coups visés ; voir [Le planificateur d'arène](#le-planificateur-darène-2119) |
+| `--arena-report <replay> [--arena-report <replay>]… [--arena-verbose]` | (2.119) les arènes de chaque course (portes fermées et ouvertes, vagues, ordre des victoires, où passe le temps), puis le combat planifié depuis la fermeture des portes, chaque ordre des cibles ; `--arena-verbose` : chaque plan étudié comme une course ; puis rien d'autre |
+| `--arena-search <replay> [--arena-zone <objet>]` | (2.119) la recherche de la section de la première arène du replay (ou de celle-là) depuis l'image où ses portes se ferment, `--budget` minutes : la fin de la section et le temps de l'arène, puis rien d'autre (mesurer le planificateur seul) |
 
 La course trouvée est **vérifiée** avant d'être écrite ; un fichier qui garde une course plus
 rapide (ou égale) du même niveau et de la même simulation n'est pas remplacé. Arrêtée (fichier ou
@@ -2227,6 +2230,115 @@ rien, et le disent : la course tire le récepteur en chemin (aucune attente deva
 sont trois plateformes mobiles de 0,8 s (o59, o119, o121), dites dans le journal (« Attente : la meilleure course
 attend 0.783 s … : plateforme mobile o59 ») ; sous une seconde, ni pensée ni tour. La sonde des tirs chargés (la plus
 petite charge, la charge pleine) n'y a donc pas encore été mesurée sur une vraie attente.
+
+## Le planificateur d'arène (2.119)
+
+`tools/tas/Arena.h`. **Le constat** (`cosmic_tas --arena-report`, sur la meilleure course d'un entraînement de 2.116 de
+`sylvanox_03`, 1:31.975, faite de rien) : l'arène o201 de la section 3 (trois vagues de 5, 4 et 5 ennemis, 58 PV, dont 20
+de volants qui restent 200 px au-dessus de son sol) garde ses portes fermées **35,567 s** (de 18,350 à 53,917 s : la
+section 3 entière dure 47,3 s). Ses vagues durent 12,0, 4,5 et 17,2 s, plus deux pauses de 0,9 s que l'arène impose.
+Dans ces 35,6 s :
+
+* **22,1 s** par tranches d'une demi-seconde ou plus où aucun ennemi ne perd de santé ;
+* **19,7 s** sans assez d'énergie pour une onde (10) : Nova entre dans l'arène avec 3 d'énergie (dépensée en dashs pour
+  y arriver), et chaque dépense remet à zéro l'attente de 0,7 s avant la régénération ;
+* 8 attaques et 36 pouvoirs en tout, aucun cœur perdu.
+
+Une autre course de la même mesure (1:38.825) : 38,7 s dans o201, dont 28,5 s sans coup porté. Le boss de la section 6
+(o372, la Sentinelle Prime, 80 PV) : 19,8 s, dont 11,5 s sans coup porté. Sur `sylvanox_01` (la course des tests,
+1:18.867), l'arène o222 (deux vagues de 3, 25 PV) prend 8,9 s, dont 4,9 s sans coup porté.
+
+**Ce qui manquait.** Les coups du faisceau sont tirés au hasard (une direction, un saut, parfois une touche). Un tir de
+l'onde vers le haut et de côté — ce qu'il faut contre les volants — demande la touche du pouvoir, une direction et Haut à
+la même image : environ un coup sur trois cents. Rien ne disait quel ennemi viser d'abord, où attendre la vague suivante,
+ni quand garder l'énergie pour un tir.
+
+### Les arènes d'une course
+
+`studyArenas` (la course rejouée une fois depuis le chargement, image par image) : pour chaque zone de combat, l'image où
+ses portes se ferment et celle où elles s'ouvrent, chaque vague (ses ennemis éveillés, le dernier vaincu), l'ordre des
+victoires, et où passe le temps : les pauses entre les vagues, les tranches d'au moins 0,5 s **sans coup porté**, sans
+touche qui frappe, **à court d'énergie** (moins que le tir le moins cher porté), l'énergie à l'entrée, au plus bas et à
+la sortie, les cœurs perdus, les attaques et les pouvoirs, et pour un boss chaque changement de phase.
+
+### Le combat planifié
+
+`ArenaPlanner` : un contrôleur joué dans le **vrai monde** (jamais une copie : les ennemis, leurs coups et leurs vols sont
+ceux du jeu), image par image, depuis un état où une arène combat. À chaque image :
+
+* **la cible**, parmi les ennemis de la vague en cours, selon un **ordre** : le plus proche, le plus faible, les volants
+  d'abord, ceux qui marchent d'abord, de gauche à droite, de droite à gauche ; gardée tant qu'elle vit (sauf une bien
+  meilleure) ;
+* **le chemin** vers elle : contre un ennemi qui marche, jusqu'à la portée de l'attaque, jamais contre son corps (il
+  blesse) ; sous un volant hors de portée, au plus près sous lui ou sur une de ses diagonales (là où un tir le rencontre) ;
+  un saut vers une cible au-dessus, ou contre ce qui arrête Nova ; entre deux vagues, là où la suivante apparaît (le
+  premier ennemi que l'ordre prendrait) ;
+* **frapper** quand la boîte de la cible est dans la portée de l'attaque (devant, au-dessus, au-dessous en l'air), là où
+  les deux seront quand le coup porte ;
+* **tirer** : un pouvoir qui blesse avec une vitesse et une portée (l'onde…), dans celle des huit directions du stick dont
+  le tir rencontre un ennemi le plus tôt (son vol, le mouvement de l'ennemi, aucun solide entre eux), si l'énergie garde la
+  réserve de l'ordre ;
+* **le dash** dans un ennemi à sa hauteur (il blesse, et rien ne blesse Nova pendant), ou vers une cible lointaine s'il
+  reste de quoi tirer ;
+* **esquiver** un tir ennemi ou un corps qui la toucherait dans 0,22 s : le dash à travers, sinon un saut par-dessus ce qui
+  vient bas, sinon un pas de côté ;
+* **l'énergie** : à court, l'orbe d'énergie le plus proche (260 px au plus).
+
+Un plan par ordre, plus le plus proche sans dash et le plus proche avec une réserve de 30 d'énergie : huit plans. Un plan
+où Nova meurt est coupé une seconde avant, là où elle a encore plus d'un cœur (jeté s'il n'a rien fait) ; les trois qui
+vident l'arène le plus tôt (un cœur perdu compte 30 images) sont gardés, sinon ceux qui laissent le moins d'ennemis.
+Rien n'y est propre à un niveau, un ennemi ou un pouvoir : un tir est un pouvoir qui a des dégâts, une vitesse et une
+portée ; un dash, un pouvoir au comportement « dash ».
+
+Depuis la fermeture des portes de o201 dans la course 1:31.975 (`--arena-report`, 0,1 à 0,2 s de calcul par plan) : le plus
+faible d'abord la vide en **32,700 s** (2 cœurs perdus ; la course : 35,567 s), le plus proche en 35,017 s, de gauche à
+droite en 38,133 s, les volants d'abord en 38,508 s ; la première vague en 6,5 s au lieu de 12,0 s, mais la deuxième en 9,0 s
+au lieu de 4,5 s. Le contrôleur seul ne vaut donc pas un faisceau : il lui donne des **départs**. Contre la Sentinelle
+Prime (80 PV) il ne finit pas : coupé avant sa mort, 42 PV debout.
+
+### Dans la recherche
+
+* **Les coups visés** (`ArenaPlanner::aims`, `SearchOptions::arenaMoves`) : dans un état où une arène combat, les touches
+  qui blessent maintenant — l'attaque à portée, chaque tir qui rencontre un ennemi (le plus tôt par direction), un dash dans
+  un ennemi à sa hauteur —, quatre au plus, chacun un coup du faisceau (le stick visé pour l'appui, puis vers l'ennemi), à la
+  place d'autant de coups au hasard.
+* **Les plans** (`SearchOptions::arenaPlans`) : quand le meilleur état du faisceau combat, les plans du contrôleur depuis
+  lui — au début d'une section qui commence dans le combat, puis quand un ennemi tombe (six générations au moins après les
+  derniers), ou toutes les vingt-quatre générations ; trois plans au plus en cours, 24 appels au plus par section —, proposés
+  comme ceux du planificateur : joués dans le vrai jeu, leurs états gardés **sur leur mérite**, le faisceau part d'eux.
+* Une arrivée dont le chemin passe par un plan ou un coup visé a pour source `arena` (« planificateur d'arène » : « Trouvé
+  par », la courbe, la candidate). Le journal compte : « Planificateur d'arène : n appels, n plans (n vident l'arène), n
+  gardés par les faisceaux, … ; n coups visés essayés ».
+
+**Chaque partie seule** (`--arena-search` : la section 3 de `sylvanox_03` cherchée depuis la fermeture des portes de o201
+dans la course 1:31.975, sans meilleure course à suivre, 1,5 min sur 2 fils ; la fin de la section, au chrono ; la course :
+54,992 s) :
+
+| Graine | sans (`--no-arena`) | coups visés seuls | plans seuls | les deux |
+|---|---|---|---|---|
+| 1 | 60,867 s | 49,992 s | 53,267 s | 49,808 s |
+| 2 | 57,725 s | 48,067 s | 56,875 s | 49,267 s |
+| 3 | 61,008 s | 47,458 s | 48,683 s | **45,500 s** |
+| moyenne | 59,867 s | 48,506 s | 52,942 s | **48,192 s** |
+
+Sur `sylvanox_01` (la course des tests, graine 1, les deux bras ensemble) : o222 vidée en **6,542 s** au lieu de 9,683 s
+(1 min ; la section 4 finie à 41,017 s au lieu de 44,450 s) ; le boss o351 en 15,692 s au lieu de 16,925 s (1,5 min), mais
+la section 6 finie à 72,942 s au lieu de 71,792 s (le chemin après le combat).
+
+### Dans un entraînement
+
+À chaque nouvelle meilleure course, quand aucune attente ne demande le tour (les attentes d'abord) : ses arènes étudiées
+et dites (le journal, l'onglet IA : « La meilleure course passe 35.6 s dans l'arène o201 (section 3, 14 ennemis), dont
+19.7 s sans assez d'énergie pour un tir ; le combat planifié (le plus faible d'abord) la vide en 32.7 s. ») ; le combat
+planifié depuis la fermeture des portes de chacune ; pour chaque plan qui la vide, la suite de la meilleure course reprise
+après (là où Nova est le plus près de son état) : une course plus rapide est vérifiée aussitôt (« Arène o201 vidée en … au
+lieu de … par le combat planifié : la course finit en …, je la vérifie. ») ; sinon, quand le plan la vide 0,5 s plus tôt au
+moins, **le tour suivant cherche la section de l'arène** comme celui d'une attente : tous les essayeurs sur elle, les plans
+proposés au faisceau comme des pistes depuis l'état de la meilleure course, l'arrivée en avance portée par une branche ;
+deux tours au plus par arène. La fenêtre « À propos » (le front, le glossaire : « Combat planifié ») le dit.
+
+`--no-arena` éteint tout (pour comparer) ; `--no-arena-plans`, `--no-arena-moves` une partie. Rien ne change la
+simulation : ni `kSimulationVersion`, ni les empreintes.
 
 ## « À propos » de l'IA (fenêtre d'explication)
 
