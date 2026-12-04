@@ -19,6 +19,7 @@ import { communityKeys } from "./community";
 import { ownedProjectKeys } from "./projects";
 import { RULES, rateLimit } from "./ratelimit";
 import { clearSpectateRoom } from "./spectate";
+import { endRoomWatchers } from "./spectateRooms";
 import {
     AVATAR_RE,
     CATEGORIES,
@@ -413,7 +414,11 @@ export async function patchMe(ctx: Ctx): Promise<Response> {
         await ctx.env.DB.prepare("UPDATE players SET spectate_allowed = ?2 WHERE id = ?1").bind(p.id, spectateAllowed ? 1 : 0).run();
     // Nobody may watch any more (setting off, or the presence hidden): the run kept in the
     // player's live room is forgotten at once.
-    if (spectateAllowed === false || presenceVisible === false) await clearSpectateRoom(ctx.env, p.id);
+    // A friend watching their raid or coop room (spectateRooms.ts) is told the end at once too.
+    if (spectateAllowed === false || presenceVisible === false) {
+        await clearSpectateRoom(ctx.env, p.id);
+        await endRoomWatchers(ctx.env, p.id).catch(() => undefined);
+    }
     if (avatar && p.avatar === "custom" && p.avatar_custom_key) {
         await ctx.env.STORAGE.delete(p.avatar_custom_key);
         await ctx.env.DB.prepare("UPDATE players SET avatar_custom_key = NULL WHERE id = ?1").bind(p.id).run();

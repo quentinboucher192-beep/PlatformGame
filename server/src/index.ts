@@ -48,6 +48,7 @@ export { RaidChatRoom } from "./raidChat";  // 2.95: the « Raid » channel of e
 import * as coop from "./coop";
 import * as coopRace from "./coopRace";
 import * as spectate from "./spectate";
+import * as spectateRooms from "./spectateRooms";
 import { listLevels } from "./levels";
 import type { RecordRow } from "./model";
 import * as players from "./players";
@@ -232,6 +233,9 @@ route("DELETE", `${V}/friends/{playerId}`, (ctx) => friends.deleteFriend(ctx));
 // Live spectating between friends (2.36): the player's own run sent, a friend's run read
 route("POST", `${V}/spectate/broadcast`, (ctx) => spectate.broadcast(ctx));
 route("GET", `${V}/spectate/{playerId}`, (ctx) => spectate.watch(ctx));
+// A friend's raid instance or coop room (spectateRooms.ts): its watch key, then its spectator's socket.
+route("POST", `${V}/spectate/{playerId}/room`, (ctx) => spectateRooms.lease(ctx));
+route("GET", `${V}/spectate/{playerId}/room/socket`, (ctx) => spectateRooms.socket(ctx));
 // Cooperation on the EXTRÊME levels (2.62, docs/COOP.md): rooms, invitations, the relay's socket.
 route("POST", `${V}/coop/rooms`, (ctx) => coop.createRoom(ctx));
 route("POST", `${V}/coop/rooms/{roomId}/invite`, (ctx) => coop.invite(ctx));
