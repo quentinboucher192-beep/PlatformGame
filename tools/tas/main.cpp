@@ -115,7 +115,7 @@ int usage() {
                  "        [--until-stopped] [--round minutes] [--progress fichier] [--stop-file fichier] [--stop-on-stdin] [--user-dir dossier] [--server url]\n"
                  "        [--advice fichier] [--no-assembly] [--research] [--no-research] [--mid-joins] [--assemble replay]... [--assembly-dump dossier]\n"
                  "        [--no-waits] [--waits-report [--waits-out dossier]] [--no-arena] [--arena-report replay...] [--arena-search replay]\n"
-                 "        [--no-platforms] [--platform-rounds] [--platform-report replay... [--platform-joins] [--platform-plans]]\n"
+                 "        [--platforms] [--platform-rounds] [--platform-report replay... [--platform-joins] [--platform-plans]]\n"
                  "        [--guide replay.cprz [--guide-name joueur]]...\n"
                  "        [--phase] [--phase-source replay]... [--phase-budget minutes] [--realign replay [--realign-through n] [--realign-source replay]... [--realign-out fichier]]\n"
                  "        [--branch replay [--branch-through n] [--branch-out dossier] [--branch-share f]]\n"
@@ -441,8 +441,9 @@ int main(int argc, char** argv) {
     tas::SearchOptions::arenaMovesByDefault = !flag("--no-arena") && !flag("--no-arena-moves");
     opt.arenaPlans = tas::SearchOptions::arenaPlansByDefault.load();
     opt.arenaMoves = tas::SearchOptions::arenaMovesByDefault.load();
-    // 2.120: the boarding planner (Platform.h; the A/B: --no-platforms), for every search of the process.
-    tas::SearchOptions::platformPlansByDefault = !flag("--no-platforms");
+    // 2.120: the boarding planner (Platform.h), for every search of the process: off by default (the A/B of docs/TAS.md),
+    // --platforms turns it on (--platform-rounds too, with the round on a passage), --no-platforms keeps it off.
+    tas::SearchOptions::platformPlansByDefault = (flag("--platforms") || flag("--platform-rounds")) && !flag("--no-platforms");
     opt.platformPlans = tas::SearchOptions::platformPlansByDefault.load();
     opt.wholeRoundSections = flag("--whole-round-sections");  // 2.113: the first phase's sections may take the rest of the round (measured, off)
     // 2.113: in a training with the portfolio, --first-refine <s>: the first run found refined that long, then the round ends
@@ -2002,12 +2003,11 @@ int main(int argc, char** argv) {
     // its state before them (the platforms where their zone's clock puts them). A plan that gets past them sooner, the best
     // run's rest taken up after it: a faster run verified at once (source "platform"); otherwise, when it gets past them
     // kPlatformFocus s sooner at least, the round on its section (like a wait's: every essayeur there, the plans offered to
-    // the beam as leads, an early arrival at the section's end carried by a branch). --no-platforms: off.
+    // the beam as leads, an early arrival at the section's end carried by a branch). Only with --platform-rounds: measured
+    // (docs/TAS.md, the A/B on pyralis_04), it takes every essayeur for a round, its early arrival a branch for the next ones,
+    // and gave nothing in 20 minutes while the rounds it replaced did.
     const bool platformsOn = tas::SearchOptions::platformPlansByDefault.load();
-    // The round on a passage (planPlatforms) is OFF by default (--platform-rounds turns it on): measured (docs/TAS.md, the
-    // A/B on pyralis_04), it takes every essayeur for a round, its early arrival a branch for the next ones, and gave nothing
-    // in 20 minutes while the rounds it replaced did; the boarding plans of the beam stay (--no-platforms: off too).
-    const bool platformRounds = platformsOn && flag("--platform-rounds") && !flag("--no-platform-rounds");
+    const bool platformRounds = platformsOn && flag("--platform-rounds");
     constexpr float kPlatformSay = 0.25f;   // s lost: a passage said
     constexpr float kPlatformFocus = 0.5f;  // s: lost at least, and a plan that gets past the platforms this much sooner: a round
     constexpr int kPlatformRounds = 2;      // rounds given to the same passage (its zone in its section) at most

@@ -128,7 +128,7 @@ cmake --build build --target cosmic_tas
 | `--no-arena`, `--no-arena-plans`, `--no-arena-moves` | (2.119, **allumé par défaut** : la mesure) sans le planificateur d'arène (pour comparer), ou sans l'une de ses deux parties : les plans du combat proposés au faisceau, les coups visés ; voir [Le planificateur d'arène](#le-planificateur-darène-2119) |
 | `--arena-report <replay> [--arena-report <replay>]… [--arena-verbose]` | (2.119) les arènes de chaque course (portes fermées et ouvertes, vagues, ordre des victoires, où passe le temps), puis le combat planifié depuis la fermeture des portes, chaque ordre des cibles ; `--arena-verbose` : chaque plan étudié comme une course ; puis rien d'autre |
 | `--arena-search <replay> [--arena-zone <objet>]` | (2.119) la recherche de la section de la première arène du replay (ou de celle-là) depuis l'image où ses portes se ferment, `--budget` minutes : la fin de la section et le temps de l'arène, puis rien d'autre (mesurer le planificateur seul) |
-| `--no-platforms` | (2.120) sans les plans d'embarquement (pour comparer) : ni dans le faisceau, ni le tour sur les plateformes où la meilleure course perd du temps ; voir [Les plateformes et l'horloge des zones](#les-plateformes-et-lhorloge-des-zones-2120) |
+| `--platforms`, `--platform-rounds`, `--no-platforms` | (2.120, **éteints par défaut** : la mesure) les plans d'embarquement dans le faisceau ; avec `--platform-rounds`, aussi le tour sur le passage aux plateformes où la meilleure course perd du temps ; `--no-platforms` les garde éteints ; voir [Les plateformes et l'horloge des zones](#les-plateformes-et-lhorloge-des-zones-2120) |
 | `--platform-report <replay> [--platform-report <replay>]… [--platform-joins] [--platform-plans]` | (2.120) les passages de chaque course aux plateformes mobiles (le temps à attendre, tombée ou à remonter, porté, sans avancer ; chaque embarquement avec l'horloge de sa zone et la phase de la plateforme) ; `--platform-joins`, avec deux courses ou plus : chaque raccord à un point de passage d'une arrivée plus tôt avec la suite d'une autre : finit-il plus tôt, sinon ce qui diffère (Nova, les horloges des zones, chaque cycle et l'écart modulo sa période) et si une pause qui remet les cycles en phase le sauve ; `--platform-plans` : depuis l'état de la course avant chaque passage où elle perd du temps, les plans du planificateur et ceux d'embarquement joués dans le vrai jeu ; puis rien d'autre |
 
 La course trouvée est **vérifiée** avant d'être écrite ; un fichier qui garde une course plus
@@ -2491,7 +2491,8 @@ la copie légère de Nova, `BodySim`, contre la copie du niveau, `Terrain`), ave
   planifie deux fois : comme le planificateur de la recherche (trois plans), puis avec deux corps debout au sol gardés dans
   le faisceau en plus des meilleurs (`PlanBudget::still`, la moitié du faisceau : son meilleur plan, s'il est autre).
 
-**Dans la recherche** (`SearchOptions::platformPlans`, `--no-platforms` pour comparer) : quand le meilleur état du
+**Dans la recherche** (`SearchOptions::platformPlans`, **éteint par défaut**, `--platforms` l'allume : la mesure plus bas) :
+quand le meilleur état du
 faisceau est dans une zone de plateformes ou à moins de 360 px (ou dessous : tombé), sa zone éveillée, les plans
 d'embarquement depuis **son meilleur état debout au sol** (une plateforme comprise ; sinon le meilleur état), vers la fin de
 la section, toutes les 8 générations au plus, 16 appels au plus par section, 4 en cours au plus ; joués dans le vrai jeu comme les plans du planificateur, leurs états gardés **sur leur mérite**, le

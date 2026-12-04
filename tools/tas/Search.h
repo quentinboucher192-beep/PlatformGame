@@ -232,8 +232,9 @@ struct SearchOptions {
     /// or near a zone's moving platforms (their zone awake: they move on its clock), the boarding planner's plans through
     /// them — the platforms where that clock will put them, standing still allowed — played in the real world from it and
     /// offered to the beam as leads (source "platform"), on their merit; every `platformEvery` generations at most while it
-    /// is there. --no-platforms: off (process-wide, platformPlansByDefault).
-    static inline std::atomic<bool> platformPlansByDefault{true};
+    /// is there. OFF by default (process-wide, platformPlansByDefault): measured in docs/TAS.md (A/B), they did not win on
+    /// average; --platforms turns them on.
+    static inline std::atomic<bool> platformPlansByDefault{false};
     bool platformPlans = platformPlansByDefault.load();
     int platformEvery = 8;
 };
