@@ -319,11 +319,13 @@ function throttled(data: RoomAnswer): never {
 /** The level of a run as the server knows it: its title comes from here, never from the game. */
 async function verifiedLevel(ctx: Ctx, source: "campaign" | "community", id: string, version: number, hash: string): Promise<string> {
     if (source === "campaign") {
+        // 2.121: a campaign revision is its fingerprint, never its number (the game's file number can be held on the
+        // server by an online revision: levelRegistration.mjs, docs/online/CAMPAIGN_REVISIONS.md § 6).
         const row = await ctx.env.DB.prepare(
             `SELECT l.name FROM levels l JOIN level_versions v ON v.level_id = l.id
-             WHERE l.id = ?1 AND v.version = ?2 AND v.content_hash = ?3 AND v.compatibility_status <> 'disabled'`,
+             WHERE l.id = ?1 AND v.content_hash = ?2 AND v.compatibility_status <> 'disabled'`,
         )
-            .bind(id, version, hash)
+            .bind(id, hash)
             .first<{ name: string }>();
         if (!row) throw Errors.conflict("LEVEL_MISMATCH", "Cette version du niveau n'est pas connue du serveur.");
         return row.name;
