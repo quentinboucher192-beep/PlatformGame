@@ -173,6 +173,27 @@ describe("2.121: the host cancels an invitation", () => {
         await until(() => host.lobby()!.seats.length === 1);
     });
 
+    it("the players after the one who left keep their seats: ready, the game starts", async () => {
+        const nova = await registerPlayer("Nova");
+        const lyra = await registerPlayer("Lyra");
+        const orion = await registerPlayer("Orion");
+        await befriend(nova, lyra);
+        await befriend(nova, orion);
+        const room = await roomOf(nova);
+        for (const p of [lyra, orion]) await api("POST", `${V}/coop/rooms/${room}/invite`, { token: nova.token, body: { player_id: p.id } });
+        const host = await sit(nova, room);
+        await sit(lyra, room);
+        const third = await sit(orion, room);
+        await until(() => host.lobby()!.seats.length === 3);
+        expect((await api("DELETE", `${V}/coop/rooms/${room}/invitations/${lyra.id}`, { token: nova.token })).status).toBe(200);
+        await until(() => host.lobby()!.seats.length === 2);
+        // Orion moved from the third seat to the second: his messages still count.
+        third.send(ready());
+        await until(() => (host.lobby() as unknown as { seats: { account: string; ready: boolean }[] }).seats.some((s) => s.account === orion.id && s.ready));
+        host.send(start());
+        await until(() => host.of(Msg.Go).length === 1 && third.of(Msg.Go).length === 1);
+    });
+
     it("never once the game started", async () => {
         const nova = await registerPlayer("Nova");
         const lyra = await registerPlayer("Lyra");

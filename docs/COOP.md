@@ -361,7 +361,7 @@ Depuis 2.121, les autres niveaux ont des classements Duo et Trio **au temps** (�
   tous les PC du réseau les parties hébergées.
 * 2.121 — **Verrous de la campagne** : en ligne et en réseau local, l'**hôte** choisit le niveau parmi ceux que sa
   progression a ouverts (comme en solo) ; un invité joue le niveau du salon même s'il ne l'a pas encore ouvert chez
-  lui (sa progression ne change pas : la coopération ne termine aucun niveau du solo).
+  lui.
 * 2.121 — **Au temps**, seul un niveau **terminé** est classé ; la vérification, comme en solo, est une vérification
   de cohérence et de vraisemblance du replay d'équipe (sans re-simulation).
 * Le relais en ligne d'une équipe de 2 ou 3 garde la partie en mémoire : si Cloudflare déplace
@@ -477,7 +477,9 @@ joue) ; une seconde connexion du même compte reprend sa place ; le jeu se recon
   place libre qui l'attend, et dans « Inviter un ami ») ; `DELETE /coop/rooms/{salon}/invitations/{joueur}`. Le salon
   oublie l'invitation (`/uninvite` du `CoopRoom`) : l'invité ne la voit plus (ni sa notification), ne peut plus
   entrer avec elle, et s'il était déjà dans le salon, il en sort aussitôt (`END` 6 : « L'hôte a annulé votre
-  invitation. »). Une fois la partie commencée, une invitation ne s'annule plus.
+  invitation. »). Une fois la partie commencée, une invitation ne s'annule plus. Corrigé au passage : un joueur qui
+  quittait le salon avant la partie décalait les places suivantes sans que le relais le sache (leurs messages
+  étaient ignorés, puis la liaison coupée au bout de 3 s) ; chaque liaison retrouve maintenant sa place.
 * **Public ou privé** : l'hôte choisit « Privé » (par défaut : sur invitation seulement) ou « Public » en créant le
   salon, et le change dans le salon tant que la partie n'a pas commencé (`PATCH /coop/rooms/{salon}`) ; tous les
   joueurs du salon le voient. Un salon **public** est listé pour tout joueur connecté dans **« Salons publics »**

@@ -636,10 +636,15 @@ export class CoopRoom extends DurableObject<Bindings> {
                 seat = this.hello(server, playerId, name, bytes);
                 return;
             }
+            // 2.121: before the game, a seat that leaves the lobby moves the next ones down (disconnected,
+            // an invitation cancelled): this socket's seat is found again, never an older index.
+            const own = this.seats.findIndex((x) => x.ws === server);
+            if (own >= 0) seat = own;
             this.received(seat, server, bytes);
         });
         const gone = () => {
-            if (seat >= 0 && this.seats[seat]?.ws === server) this.disconnected(seat);
+            const own = this.seats.findIndex((x) => x.ws === server);
+            if (own >= 0) this.disconnected(own);
         };
         server.addEventListener("close", gone);
         server.addEventListener("error", gone);
