@@ -14,6 +14,7 @@
 #include "ui/screens/PowerChoiceScene.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/Hud.h"
+#include "game/ghost/LaunchedStart.h"
 #include "game/online/LevelFingerprint.h"
 #include "game/online/Replay.h"
 #include "game/powers/PowerKeys.h"
@@ -147,6 +148,20 @@ public:
     void setGhostsVisible(bool on);
     void applyGhostSettings();
     GameWorld* world() override { return world_.get(); }
+    /// 2.117: a training's launched start (nullptr: none, or still prepared), and whether the replay
+    /// played up to a start is being prepared (« Préparation… »); a standing start instead, why.
+    const LaunchedStart* launchedStart() const { return launch_.get(); }
+    bool preparing() const { return preroll_ != nullptr; }
+    LaunchMissing standingReason() const { return standing_; }
+    /// Where a training's texts were drawn last (the checks that nothing overlaps): its banner (the
+    /// launched start's, or the attempt's end) when shown, its tag, its references, its panels, the
+    /// HUD's blocks and the ghosts' box.
+    struct TrainingLayout {
+        bool bannerShown = false;
+        Rect banner, tag, refs, ghosts;
+        std::vector<Rect> panels, hud;
+    };
+    TrainingLayout trainingLayout() const;
     /// 2.51: the achievements' counters with what this run has added so far, as leaving it now
     /// would count them (the pause menu's « Succès suivis »); the saved ones when it counts for nothing.
     AchievementStats liveAchievementStats() const;
@@ -321,10 +336,31 @@ private:
     void stepPreroll();
     void finishPreroll();
     void drawPreroll();
+    // 2.117: the launched start (game/ghost/LaunchedStart.h): the replay holding the best of the
+    // segment before, prepared as above up to 1 s before the checkpoint, then that second played
+    // on screen by its own inputs (« DÉPART LANCÉ »), the player's ignored; or a standing start.
+    std::unique_ptr<LaunchedStart> launch_;
+    std::shared_ptr<ReplayData> launchReplay_;  // while it is prepared
+    float launchHandoff_ = 0.0f;                // its chronometer at the checkpoint
+    LaunchMissing standing_ = LaunchMissing::None;  // a standing start instead, and why
+    bool launchDecided_ = false;
+    float handedFor_ = -1.0f;                   // seconds since the hand-off (« À VOUS », briefly)
+    bool launching() const { return launch_ && launch_->launching(); }
+    /// The launched start of this training (its plan, the replay up to 1 s before the checkpoint).
+    void startLaunched();
+    /// A standing start at the training's checkpoint instead (`why`, said once the session knows its names).
+    void startStanding(LaunchMissing why);
+    /// « Pas encore de meilleur temps sur A → B : départ arrêté à B »… (empty: none).
+    std::string standingNote() const;
+    /// « DÉPART LANCÉ » and its countdown, then « À VOUS » (centred, measured; `b` its place).
+    void drawLaunchBanner(const Rect& b);
+    /// The end-of-attempt banner, or the launched start's, is shown (kept clear by the others).
+    bool bannerShown() const { return segmentBanner_ > 0.0f || launching() || (handedFor_ >= 0.0f && handedFor_ < kHandedShown); }
+    static constexpr float kHandedShown = 0.9f;
     float segmentBanner_ = 0.0f;
     float segmentTime_ = 0.0f;
     float segmentBest_ = -1.0f;
-    bool entryMissed_ = false;  // 2.95: the range's entry (after its run-up) was not seen: not counted
+    bool entryMissed_ = false;  // 2.95: the range's entry was not seen (a fall beyond it): not counted
     int64_t runJumps_ = 0;
     bool wasGliding_ = false;  // the glider opens without a « powerUsed » event: counted here
     std::map<std::string, int64_t> runPowers_;

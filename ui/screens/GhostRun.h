@@ -44,10 +44,19 @@ public:
         trainingFrom_ = feet;
         hasTrainingFrom_ = true;
     }
+    /// 2.117, a training's launched start: the run's time starts at the world's chronometer `origin`
+    /// (the hand-off at its checkpoint, where the ghosts start: setTrainingFrom), whose split is the
+    /// world's split `startSplit`; the splits up to it (the replay played up to the launched start,
+    /// the checkpoint itself) are none of the comparison.
+    void setTimeOrigin(float origin, size_t startSplit) {
+        origin_ = origin;
+        startSplit_ = startSplit;
+        hasOrigin_ = true;
+    }
 
     /// Every frame (main thread): collects what finished loading, follows the run.
     void update(const GameWorld& w, float dt);
-    void finish(float runTime) { race_.finish(runTime); }
+    void finish(float runTime) { race_.finish(runTime - origin_); }
 
     /// Sheet of the suit a ghost wears (2.23), nullptr for the normal one: asked once per
     /// ghost, the first time it is drawn. Display only.
@@ -131,6 +140,9 @@ private:
     bool training_ = false;
     Vec2 trainingFrom_;
     bool hasTrainingFrom_ = false;
+    float origin_ = 0.0f;  // 2.117: setTimeOrigin
+    size_t startSplit_ = 0;
+    bool hasOrigin_ = false;
     bool visible_ = true;
     float recordFlash_ = 0.0f;  // "NOUVEAU RECORD" animation
     Rect hudRect_;

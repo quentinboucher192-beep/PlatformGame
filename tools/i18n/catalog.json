@@ -13506,6 +13506,12 @@
    ]
   },
   {
+   "fr": "Ce segment (non compté)",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
    "fr": "Ce segment n'a encore jamais été parcouru en entier : son premier essai fera sa référence.",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
@@ -14342,6 +14348,12 @@
    "fr": "Cette zone n'est pas à reprendre.",
    "where": [
     "server/src/raidWipe.ts"
+   ]
+  },
+  {
+   "fr": "ceux de votre meilleur temps du segment d'avant (départ lancé)",
+   "where": [
+    "ui/screens/GhostSetupScene.cpp"
    ]
   },
   {
@@ -15826,7 +15838,7 @@
    ]
   },
   {
-   "fr": "Chrono à l'entrée dans {0} ; chaque point traversé donne un temps de passage.",
+   "fr": "Chrono à {0} ; le premier segment ne compte pas, les suivants oui.",
    "where": [
     "ui/screens/ChainTrainingScene.cpp"
    ]
@@ -24056,6 +24068,12 @@
    ]
   },
   {
+   "fr": "Direction gardée jusqu'à votre première commande",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
    "fr": "direction invalide",
    "where": [
     "server/src/spectate.ts"
@@ -26816,13 +26834,43 @@
    ]
   },
   {
-   "fr": "Départ au début du segment précédent (élan non compté), le temps part à l'entrée dans ce segment. Il n'a encore jamais été parcouru en entier : son premier essai fera sa référence.",
+   "fr": "DÉPART ARRÊTÉ",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Départ arrêté : le premier segment ne compte pas, les suivants oui",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Départ arrêté : temps d'entraînement, jamais compté dans la SOB",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Départ arrêté à {0}",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Départ arrêté à {0} : le meilleur de {1} → {2} n'a pas de replay. Temps d'entraînement : ce segment ne compte jamais.",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
    ]
   },
   {
-   "fr": "Départ au début du segment précédent (élan non compté), le temps part à l'entrée dans ce segment. Il recommence dès son arrivée. Aucun record, aucune progression, rien n'est envoyé en ligne.",
+   "fr": "Départ arrêté à {0} : {1} → {2} n'a pas de meilleur temps rejouable.",
+   "where": [
+    "ui/screens/ChainTrainingScene.cpp"
+   ]
+  },
+  {
+   "fr": "Départ arrêté à {0} : {1} → {2} n'a pas encore de meilleur temps. Temps d'entraînement : ce segment ne compte jamais.",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
    ]
@@ -26856,6 +26904,36 @@
    "fr": "départ introuvable",
    "where": [
     "game/levels/LevelAnalyzer.cpp"
+   ]
+  },
+  {
+   "fr": "DÉPART LANCÉ",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Départ lancé : la dernière seconde de votre meilleur temps sur {0} → {1} se rejoue seule (état exact de cette course, pouvoirs compris ; vos commandes ignorées), puis Nova est à vous à {2}. Temps d'entraînement : ce segment ne compte jamais.",
+   "where": [
+    "ui/screens/GhostSetupScene.cpp"
+   ]
+  },
+  {
+   "fr": "Départ lancé : la dernière seconde de votre meilleur temps sur {0} → {1} se rejoue seule, vos commandes ignorées.",
+   "where": [
+    "ui/screens/ChainTrainingScene.cpp"
+   ]
+  },
+  {
+   "fr": "Départ lancé : le premier segment ne compte pas, les suivants oui",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Départ lancé : temps d'entraînement, jamais compté dans la SOB",
+   "where": [
+    "ui/screens/GameScene.cpp"
    ]
   },
   {
@@ -29569,6 +29647,12 @@
   },
   {
    "fr": "Entraînement : la pause montre le segment, l'essai et le meilleur temps ; Recommencer part du segment ou de la startpos (← →) ; la touche « Recommencer » (R / Vue) marche aussi dans la pause.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Entraînement : le départ lancé remplace l'élan. Répéter un segment N ≥ 2 (ou lancer un enchaînement depuis un point de passage) ne fait plus rejouer le segment d'avant : comme les points de passage lancés de Trackmania, la dernière seconde de votre meilleur temps du segment d'avant se rejoue seule (« DÉPART LANCÉ », vos commandes ignorées), puis Nova est à vous au point, dans l'état exact de cette course, et le temps part ; sans rien toucher, elle garde sa direction. Ce premier segment est un temps d'entraînement, jamais compté ; les suivants d'un enchaînement comptent. Sans meilleur temps rejouable : départ arrêté au point, annoncé. R / Vue refait le départ lancé.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -38825,6 +38909,12 @@
    ]
   },
   {
+   "fr": "Invincible : pas de départ lancé, départ arrêté à {0}",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
    "fr": "Invincible désactivé",
    "where": [
     "ui/screens/GameScene.cpp"
@@ -45110,6 +45200,18 @@
    ]
   },
   {
+   "fr": "Le meilleur de {0} → {1} n'a pas de replay : départ arrêté à {2}",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Le meilleur de {0} → {1} ne se rejoue plus : départ arrêté à {2}",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
    "fr": "Le meilleur temps de chaque segment, où qu'il ait été fait : en partie, à l'entraînement (segment, enchaînement, segment entier après une startpos), en ligne.",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
@@ -46430,6 +46532,12 @@
    "fr": "le temps est reçu, son replay pas encore contrôlé.",
    "where": [
     "ui/screens/ChallengesScene.cpp"
+   ]
+  },
+  {
+   "fr": "Le temps part à {0}",
+   "where": [
+    "ui/screens/GameScene.cpp"
    ]
   },
   {
@@ -54975,6 +55083,12 @@
    ]
   },
   {
+   "fr": "non compté",
+   "where": [
+    "ui/screens/TrainingSession.cpp"
+   ]
+  },
+  {
    "fr": "non configuré",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
@@ -55778,12 +55892,6 @@
     "ui/screens/CollectionScene.cpp",
     "ui/screens/RewardsScene.cpp",
     "ui/studio/StudioImport.cpp"
-   ]
-  },
-  {
-   "fr": "Nova apparaît au point {0} : le segment d'avant sert d'élan (non compté).",
-   "where": [
-    "ui/screens/ChainTrainingScene.cpp"
    ]
   },
   {
@@ -59324,6 +59432,12 @@
    "fr": "Pas encore de fichier : il est écrit à la fin de la première tentative.",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Pas encore de meilleur temps sur {0} → {1} : départ arrêté à {2}",
+   "where": [
+    "ui/screens/GameScene.cpp"
    ]
   },
   {
@@ -64087,6 +64201,12 @@
    ]
   },
   {
+   "fr": "Pouvoirs : ceux de cette course (son état exact).",
+   "where": [
+    "ui/screens/ChainTrainingScene.cpp"
+   ]
+  },
+  {
    "fr": "Pouvoirs : ceux du départ et des tablettes d'avant (ou ceux choisis pour ce passage).",
    "where": [
     "ui/screens/ChainTrainingScene.cpp"
@@ -65024,6 +65144,12 @@
    "fr": "Préparation des niveaux qui utilisent cette entité : empreintes, manifestes, notes de difficulté…",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
+   ]
+  },
+  {
+   "fr": "Préparation du départ lancé…",
+   "where": [
+    "ui/screens/GameScene.cpp"
    ]
   },
   {
@@ -80089,6 +80215,12 @@
    ]
   },
   {
+   "fr": "TEMPS D'ENTRAÎNEMENT  {0}",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
    "fr": "TEMPS DE JEU",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -90058,6 +90190,12 @@
    ]
   },
   {
+   "fr": "Votre meilleur temps sur {0} → {1} est rejoué jusqu'à 1 s avant {2} : Nova y part dans l'état exact de cette course, cette seconde se joue toute seule, puis elle est à vous.",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
    "fr": "Votre message…",
    "where": [
     "editors/level_editor/LevelEditorChat.cpp",
@@ -98730,6 +98868,18 @@
    ]
   },
   {
+   "fr": "À VOUS !",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "À vous à {0} dans {1} s · vos commandes sont ignorées",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
    "fr": "À vérifier : {0}",
    "where": [
     "editors/level_editor/LevelEditorCampaign.cpp"
@@ -100210,24 +100360,6 @@
    "where": [
     "game/powers/PowerStats.cpp",
     "ui/widgets/HitPartsView.cpp"
-   ]
-  },
-  {
-   "fr": "élan",
-   "where": [
-    "ui/screens/TrainingSession.cpp"
-   ]
-  },
-  {
-   "fr": "Élan (non compté)",
-   "where": [
-    "ui/screens/GameScene.cpp"
-   ]
-  },
-  {
-   "fr": "ÉLAN (non compté) · {0} → {1}",
-   "where": [
-    "ui/screens/GameScene.cpp"
    ]
   },
   {

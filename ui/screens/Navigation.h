@@ -53,11 +53,13 @@ struct PlayOptions {
     bool practiceRespawn = false;
     std::string trainingCheckpoint;
     std::string trainingEnd;                 // the checkpoint ending the segment ("" = the exit)
-    /// 2.95: the attempt starts at this checkpoint ("" = the level's start), at the start of the
-    /// segment before `trainingCheckpoint`, played as its run-up (« élan », never counted): the
-    /// range is entered as in a run (docs/GHOST_RACING.md § « Règles d'un segment »). `spawn` and
-    /// `trainingPowers` are then the run-up's start. nullopt: it starts at `trainingCheckpoint`.
-    std::optional<std::string> trainingRunUp;
+    /// 2.117: a launched start (game/ghost/LaunchedStart.h, docs/GHOST_RACING.md § « Départ lancé »):
+    /// the segment before `trainingCheckpoint` starts at this boundary ("" = the level's start). The
+    /// attempt starts 1 s before `trainingCheckpoint` in the real state of the replay that holds that
+    /// segment's best, that second played by that run's own inputs; the player takes Nova at the
+    /// checkpoint. Without such a replay: a standing start at `trainingCheckpoint` (`spawn`,
+    /// `trainingPowers`). nullopt: no launched start (the level's start, a StartPos, a standing start).
+    std::optional<std::string> trainingLaunchFrom;
     std::vector<std::string> trainingPowers; // tablets picked up before the start, in route order
     /// The powers chosen in the training setup (2.30.2): exactly `trainingPowers` are carried
     /// (the level's start powers only if chosen too). False: the start powers plus the tablets.

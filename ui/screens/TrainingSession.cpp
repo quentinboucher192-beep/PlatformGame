@@ -105,6 +105,8 @@ bool TrainingSession::chain() const {
 }
 
 void TrainingSession::onCheckpoint(const std::string& id, float t) {
+    // 2.117: in the launched second, a checkpoint before `from` is that replay's, not the attempt's.
+    if (launched() && id != s_.from && !seen_.count(s_.from)) return;
     // Its first crossing only (a checkpoint lights once; the start's, lit before, is not one).
     if (committed_ || id.empty() || !seen_.insert(id).second) return;
     pending_.push_back({id, t, beyond_.size()});
@@ -136,8 +138,10 @@ void TrainingSession::resolve(bool wait) {
 
 BestPassage TrainingSession::passage(float exitTime) const {
     BestPassage p;
-    // Where it started: a StartPos, a training's run-up or range start, the level's start.
-    const std::string start = s_.runUp ? *s_.runUp : s_.training ? s_.from : std::string{};
+    // Where it started: a StartPos, a training's checkpoint, the level's start. 2.117: a launched
+    // start (or a standing one) starts at its checkpoint: the segment from it is not entered by
+    // playing the one before (never counted), the next ones are (PersonalBests::counted).
+    const std::string start = s_.training ? s_.from : std::string{};
     if (fromStartPos()) {
         p.from = BestPassage::From::Elsewhere;
     } else if (!start.empty()) {
@@ -146,7 +150,6 @@ BestPassage TrainingSession::passage(float exitTime) const {
     } else {
         p.from = BestPassage::From::LevelStart;
     }
-    if (hasRunUp()) p.countFrom = s_.from;  // the run-up never counts
     p.checkpoints = crossed_;
     p.exitTime = exitTime > 0.0f ? exitTime : -1.0f;
     return p;
@@ -155,7 +158,7 @@ BestPassage TrainingSession::passage(float exitTime) const {
 void TrainingSession::onCrossed(const std::string& id, float t, bool exit) {
     if (!g_ || s_.levelKey.empty() || !s_.counts) return;
     // The segment that ends here, when the rules count it (entered by playing the one before it
-    // whole, never in a run-up): the shortest range that ends here.
+    // whole; 2.117: never the one a launched start enters): the shortest range that ends here.
     const std::vector<PersonalBests::Span> spans = g_->bests.counted(s_.levelKey, passage(exit ? t : -1.0f));
     const PersonalBests::Span* seg = nullptr;
     for (const PersonalBests::Span& sp : spans)
@@ -177,10 +180,10 @@ void TrainingSession::onCrossed(const std::string& id, float t, bool exit) {
 
 std::vector<std::pair<PersonalBests::Range, float>> TrainingSession::takeSegments() { return std::exchange(segmentsOut_, {}); }
 
-bool TrainingSession::inRunUp() const { return hasRunUp() && !seen_.count(s_.from) && exitAt_ < 0.0f; }
+bool TrainingSession::inLaunch() const { return launched() && !seen_.count(s_.from) && exitAt_ < 0.0f && !committed_; }
 
 float TrainingSession::entryTime() const {
-    if (!hasRunUp()) return 0.0f;
+    if (!launched()) return 0.0f;
     for (const auto& [id, t] : crossed_)
         if (id == s_.from) return t;
     return -1.0f;
@@ -695,32 +698,32 @@ void TrainingSession::drawChainPanel(UIContext& ui, const GameWorld& w, std::vec
     const int a = pos(s_.from, true), b = pos(s_.to, false);
     if (a < 0 || b <= a + 1) return;
     auto boundary = [&](int k) { return k <= 0 || k > n ? std::string{} : route_[static_cast<size_t>(k - 1)]; };
-    // The rows: 2.95, the run-up first (« élan », never counted), then the segments of the
-    // enchaînement (the last six when there are more).
+    // The rows: the segments of the enchaînement (the last six when there are more). 2.117: the
+    // first one, entered by a launched (or standing) start, is a practice time: never counted.
     struct Row {
         int index;
         std::string from, to;
         float time = -1.0f, gap = 0.0f;
-        bool current = false, gold = false, has = false, runUp = false, counts = false;
+        bool current = false, gold = false, has = false, first = false, counts = false;
     };
-    const int a0 = hasRunUp() ? std::max(0, a - 1) : a;
     // What this attempt counts so far (the rules): only those rows compare with their best.
     const std::vector<PersonalBests::Span> spans = g_->bests.counted(s_.levelKey, passage(-1.0f));
     auto counted = [&](const std::string& f, const std::string& t) {
         return std::any_of(spans.begin(), spans.end(), [&](const PersonalBests::Span& sp) { return sp.range.first == f && sp.range.second == t; });
     };
     const float entry = entryTime();
+    const int counting = firstCounts() ? a : a + 1;  // the first row that may count
     std::vector<Row> rows;
-    float t0 = 0.0f, cumGap = 0.0f;
-    bool t0Known = true, cumKnown = true;
+    float t0 = std::max(0.0f, entry), cumGap = 0.0f;
+    bool t0Known = entry >= 0.0f, cumKnown = true;
     float lastPoint = 0.0f;
-    int lastIndex = a0;
-    for (int k = a0; k < b; ++k) {
+    int lastIndex = a;
+    for (int k = a; k < b; ++k) {
         Row r;
         r.index = k + 1;
         r.from = boundary(k);
         r.to = boundary(k + 1);
-        r.runUp = k < a;
+        r.first = k < counting;
         const std::string endId = k + 1 > n ? std::string{} : r.to;
         float at = -1.0f;  // its end's first crossing (a boundary of this attempt)
         for (const auto& [id, t] : crossed_)
@@ -733,12 +736,12 @@ void TrainingSession::drawChainPanel(UIContext& ui, const GameWorld& w, std::vec
             lastPoint = at;
             lastIndex = k + 1;
             const float best = bestAtStart(r.from, r.to);
-            r.counts = !r.runUp && r.time >= 0.0f && counted(r.from, r.to);
+            r.counts = !r.first && r.time >= 0.0f && counted(r.from, r.to);
             if (r.counts && best > 0.0f) {
                 r.gap = r.time - best;
                 r.gold = msOf(r.time) < msOf(best);
                 cumGap += r.gap;
-            } else if (!r.runUp) {
+            } else if (!r.first) {
                 cumKnown = false;
             }
         } else if (!endId.empty() && seen_.count(endId)) {
@@ -746,7 +749,7 @@ void TrainingSession::drawChainPanel(UIContext& ui, const GameWorld& w, std::vec
             r.has = true;
             t0Known = false;
             lastIndex = k + 1;
-            if (!r.runUp) cumKnown = false;
+            if (!r.first) cumKnown = false;
         } else if (rows.empty() || rows.back().has) {
             r.current = true;
             r.time = t0Known ? std::max(0.0f, w.timer().elapsed() - t0) : -1.0f;
@@ -760,7 +763,9 @@ void TrainingSession::drawChainPanel(UIContext& ui, const GameWorld& w, std::vec
     const float bw = std::min(ui.s(560), W * 0.4f);
     const float bh = pad * 2 + lineH * (1.0f + static_cast<float>(rows.size()) + 3.0f) + ui.s(8);
     const float m = ui.s(16);
-    const Rect at = placeClear({{W - m - bw, ui.s(110), bw, bh}, {W - m - bw, H * 0.5f - bh * 0.5f, bw, bh}, {m, ui.s(150), bw, bh}}, keep, ui.s(6));
+    // 2.117: or at the bottom right (under a tall ghosts' box), then the left.
+    const Rect at = placeClear({{W - m - bw, ui.s(110), bw, bh}, {W - m - bw, H * 0.5f - bh * 0.5f, bw, bh}, {W - m - bw, H - m - bh, bw, bh}, {m, ui.s(150), bw, bh}},
+                               keep, ui.s(6));
     keep.push_back(at);
     drawn_.push_back(at);
     ui.r().fillRoundedRect(at, ui.s(10), Color{8, 12, 26, 220});
@@ -773,22 +778,22 @@ void TrainingSession::drawChainPanel(UIContext& ui, const GameWorld& w, std::vec
     ui.label(ui.elide(head, FontFace::Bold, fs, room - sw - ui.s(10)), {x, y}, fs, th.accent, Align::Left, FontFace::Bold, VAlign::Middle);
     ui.label(ui.elide(sub, FontFace::Body, fs, sw), {right, y}, fs, th.textDim, Align::Right, FontFace::Body, VAlign::Middle);
     y += lineH;
-    // The right column: a gap, « en cours », « élan » (each measured: none goes under the time).
+    // The right column: a gap, « en cours », « non compté » (each measured: none goes under the time).
     float gapW = ui.text().measure("+00,000", FontFace::Bold, ui.s(fs)).x;
-    for (const char* word : {"en cours", "élan"}) gapW = std::max(gapW, ui.text().measure(word, FontFace::Body, ui.s(fs)).x);
+    for (const char* word : {"en cours", "non compté"}) gapW = std::max(gapW, ui.text().measure(word, FontFace::Body, ui.s(fs)).x);
     gapW += ui.s(10);
     const float timeW = ui.text().measure("0:00,00", FontFace::Bold, ui.s(fs)).x + ui.s(14);
     const float nameRoom = room - gapW - timeW;
     for (const Row& r : rows) {
         if (r.current) ui.r().fillRect({at.x + ui.s(4), y - lineH * 0.5f, at.w - ui.s(8), lineH}, Color{255, 255, 255, 14});
         const std::string name = std::to_string(r.index) + " · " + pointName(r.from, true) + " → " + pointName(r.to, false);
-        ui.label(ui.elide(name, FontFace::Body, fs, nameRoom), {x, y}, fs, r.runUp ? th.textDim : th.text, Align::Left, FontFace::Body, VAlign::Middle);
+        ui.label(ui.elide(name, FontFace::Body, fs, nameRoom), {x, y}, fs, r.first ? th.textDim : th.text, Align::Left, FontFace::Body, VAlign::Middle);
         if (r.time >= 0.0f)
-            ui.label(formatGhostTime(r.time), {right - gapW, y}, fs, r.gold ? kGold : r.runUp ? th.textDim : th.text, Align::Right, FontFace::Bold,
+            ui.label(formatGhostTime(r.time), {right - gapW, y}, fs, r.gold ? kGold : r.first ? th.textDim : th.text, Align::Right, FontFace::Bold,
                      VAlign::Middle);
         else if (r.has)
             ui.label("—", {right - gapW, y}, fs, th.textDim, Align::Right, FontFace::Bold, VAlign::Middle);
-        if (r.runUp) ui.label("élan", {right, y}, fs, th.warm, Align::Right, FontFace::Body, VAlign::Middle);
+        if (r.first) ui.label("non compté", {right, y}, fs, th.warm, Align::Right, FontFace::Body, VAlign::Middle);
         else if (r.current) ui.label("en cours", {right, y}, fs, th.textDim, Align::Right, FontFace::Body, VAlign::Middle);
         else if (r.counts && bestAtStart(r.from, r.to) > 0.0f)
             ui.label(formatGhostDelta(r.gap, false), {right, y}, fs, r.gold ? kGold : (r.gap > 0.0005f ? th.danger : th.textDim), Align::Right, FontFace::Bold,
@@ -796,10 +801,10 @@ void TrainingSession::drawChainPanel(UIContext& ui, const GameWorld& w, std::vec
         y += lineH;
     }
     y += ui.s(8);
-    // The cumulative gap, the best possible at the end (from the entry: the run-up never counts),
-    // the enchaînement's record.
+    // The cumulative gap (the rows that count), the best possible at the end (from the entry: the
+    // launched second never counts), the enchaînement's record.
     float possible = -1.0f;
-    if (entry < 0.0f && inRunUp()) {
+    if (entry < 0.0f && inLaunch()) {
         possible = g_->bests.sumOfBests(s_.levelKey, a, b);
     } else if (entry >= 0.0f && t0Known) {
         const float sumRest = lastIndex < b ? g_->bests.sumOfBests(s_.levelKey, std::max(lastIndex, a), b) : 0.0f;
@@ -807,14 +812,14 @@ void TrainingSession::drawChainPanel(UIContext& ui, const GameWorld& w, std::vec
     }
     const float record = bestAtStart(s_.from, s_.to);
     const std::pair<std::string, std::string> foot[3] = {
-        {"Écart cumulé à la SOB du début de l'essai", lastIndex > a && cumKnown ? formatGhostDelta(cumGap) : std::string("—")},
+        {"Écart cumulé à la SOB du début de l'essai", lastIndex > counting && cumKnown ? formatGhostDelta(cumGap) : std::string("—")},
         {"Meilleur possible à l'arrivée", possible > 0.0f ? formatGhostTime(possible) : std::string("—")},
         {"Record de cet enchaînement", record > 0.0f ? formatGhostTime(record) : std::string("—")}};
     for (int i = 0; i < 3; ++i) {
         const float vw = ui.text().measure(foot[i].second, FontFace::Bold, ui.s(fs)).x;
         ui.label(ui.elide(foot[i].first, FontFace::Body, fs, room - vw - ui.s(12)), {x, y}, fs, th.textDim, Align::Left, FontFace::Body, VAlign::Middle);
         Color c = th.text;
-        if (i == 0 && lastIndex > a && cumKnown) c = cumGap > 0.0005f ? th.danger : cumGap < -0.0005f ? kGold : th.textDim;
+        if (i == 0 && lastIndex > counting && cumKnown) c = cumGap > 0.0005f ? th.danger : cumGap < -0.0005f ? kGold : th.textDim;
         ui.label(foot[i].second, {right, y}, fs, c, Align::Right, FontFace::Bold, VAlign::Middle);
         y += lineH;
     }

@@ -538,7 +538,7 @@ void Hud::drawTimer(UIContext& ui, GameWorld& w, const LevelRecord* record, Vec2
     const LevelData& lvl = w.level();
     float x = o.x, y = o.y;
     bool limited = t.hasLimit();
-    float shown = limited ? t.remaining() : t.elapsed();
+    float shown = limited ? t.remaining() : std::max(0.0f, t.elapsed() - timeOrigin_);  // 2.117: from a launched start's checkpoint
     Color c = ui.theme().text;
     if (limited && t.remaining() < 30.0f) {
         float pulse = 0.5f + 0.5f * std::sin(time_ * (t.remaining() < 10.0f ? 14.0f : 6.0f));
@@ -552,7 +552,7 @@ void Hud::drawTimer(UIContext& ui, GameWorld& w, const LevelRecord* record, Vec2
     float line = y + S(62);
     TextStyle small = style(ui, k * 20, ui.theme().textDim, FontFace::Body, Align::Right);
     if (limited) {
-        ui.text().draw("Temps écoulé " + LevelTimer::format(t.elapsed(), false), {x, line}, small);
+        ui.text().draw("Temps écoulé " + LevelTimer::format(std::max(0.0f, t.elapsed() - timeOrigin_), false), {x, line}, small);
         line += S(26);
     }
     if (record && record->bestTime > 0.0f) {

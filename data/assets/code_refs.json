@@ -648,6 +648,7 @@
    "ui/screens/CollectionScene.cpp": 3,
    "ui/screens/ContentSyncScene.cpp": 1,
    "ui/screens/CoopLobbyScene.cpp": 2,
+   "ui/screens/GameScene.cpp": 1,
    "ui/screens/GhostSetupScene.cpp": 1,
    "ui/screens/GiftsScene.cpp": 3,
    "ui/screens/LevelPowerKeysScene.cpp": 4,

@@ -24,6 +24,7 @@
 #include "engine/core/I18n.h"
 #include "game/GameServices.h"
 #include "game/ghost/GhostRace.h"
+#include "game/ghost/LaunchedStart.h"
 #include "game/ghost/SobMontage.h"
 #include "game/player/PlayerConfig.h"
 #include "ui/screens/Navigation.h"
@@ -453,12 +454,20 @@ private:
         float hy = area.bottom() - pad - ui.s(54) - ui.s(16) - ui.s(4 * 22 + 40);
         ui.label("COMMENT DÉMARRE UN ENCHAÎNEMENT", {x, hy + ui.s(10)}, fz(ui, 13), th.accent, Align::Left, FontFace::Bold, VAlign::Middle);
         hy += ui.s(30);
-        // 2.95: from the segment before (its run-up, never counted), timed from the entry.
+        // 2.117: a launched start (the last second of the best of the segment before), else a
+        // standing start; its first segment never counts, the next ones do.
+        LaunchMissing why = LaunchMissing::FirstSegment;
+        if (from_ > 0) planLaunchedStart(g_.bests, key_, boundaryId(from_ - 1), boundaryId(from_), &why);
         const std::string steps[4] = {
-            from_ > 0 ? "Nova apparaît au point " + boundaryName(from_ - 1) + " : le segment d'avant sert d'élan (non compté)."
-                      : std::string("Nova part du départ du niveau, comme une course."),
-            "Pouvoirs : ceux du départ et des tablettes d'avant (ou ceux choisis pour ce passage).",
-            from_ > 0 ? "Chrono à l'entrée dans " + boundaryName(from_) + " ; chaque point traversé donne un temps de passage."
+            from_ == 0 ? std::string("Nova part du départ du niveau, comme une course.")
+            : why == LaunchMissing::None
+                ? "Départ lancé : la dernière seconde de votre meilleur temps sur " + boundaryName(from_ - 1) + " → " + boundaryName(from_) +
+                      " se rejoue seule, vos commandes ignorées."
+                : "Départ arrêté à " + boundaryName(from_) + " : " + boundaryName(from_ - 1) + " → " + boundaryName(from_) +
+                      " n'a pas de meilleur temps rejouable.",
+            from_ > 0 && why == LaunchMissing::None ? std::string("Pouvoirs : ceux de cette course (son état exact).")
+                                                    : std::string("Pouvoirs : ceux du départ et des tablettes d'avant (ou ceux choisis pour ce passage)."),
+            from_ > 0 ? "Chrono à " + boundaryName(from_) + " ; le premier segment ne compte pas, les suivants oui."
                       : std::string("Chrono au départ ; chaque point traversé donne un temps de passage."),
             "Fin à " + boundaryName(to_) + ", puis l'essai recommence seul (R ou Vue)."};
         for (int k = 0; k < 4; ++k) {
@@ -517,10 +526,10 @@ private:
         o.trainingBestGhost = ghost_;
         o.trainingCheckpoint = boundaryId(from_);
         o.trainingEnd = boundaryId(to_);
-        // 2.95: from the start of the segment before (its run-up, « élan », never counted): the
-        // enchaînement is entered as in a run, its time from that entry.
-        const int start = from_ > 0 ? from_ - 1 : 0;
-        if (from_ > 0) o.trainingRunUp = boundaryId(start);
+        // 2.117: a launched start at its first point (the last second of the best of the segment
+        // before, from boundary from_ - 1); without it, a standing start there (its place, its powers).
+        const int start = from_;
+        if (from_ > 0) o.trainingLaunchFrom = boundaryId(from_ - 1);
         if (start > 0) o.spawn = req_.checkpoints[static_cast<size_t>(start - 1)].feet;
         // The powers: those chosen for this range, else the route's (the tablets before the start).
         const PersonalBests::Range range{o.trainingCheckpoint, o.trainingEnd};
