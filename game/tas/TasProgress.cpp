@@ -954,6 +954,7 @@ std::string tasStrategyLabel(const std::string& id) {
     if (id == "assembly") return "assemblage des sections";
     if (id == "wait") return "attentes devant un mécanisme";
     if (id == "arena") return "planificateur d'arène";
+    if (id == "platform") return "plans d'embarquement";
     return id;
 }
 
@@ -1201,6 +1202,21 @@ std::string tasThoughtText(const TasThought& t) {
                           "pour le faisceau).",
                           section, num(t, 0), zone.c_str(), num(t, 3), static_cast<int>(num(t, 2)));
         }
+    } else if (c == "platform_seen" || c == "platform_gain" || c == "platform_focus") {
+        // 2.120 (docs/TAS.md « Les plateformes et l'horloge des zones »): the best run loses time among a zone's moving
+        // platforms; the boarding planner's plans through them. One sentence per case.
+        const int section = static_cast<int>(num(t, 1));
+        if (c == "platform_seen")
+            std::snprintf(b, sizeof b, "La meilleure course perd %.1f s aux plateformes mobiles de la section %d (%.1f s à les attendre, %.1f s tombée ou à remonter).",
+                          num(t, 0), section, num(t, 2), num(t, 3));
+        else if (c == "platform_gain")
+            std::snprintf(b, sizeof b, "Plateformes mobiles de la section %d passées %.3f s plus tôt par un plan d'embarquement : la course finit en %.3f s, je la vérifie.",
+                          section, num(t, 0), num(t, 2));
+        else
+            std::snprintf(b, sizeof b,
+                          "Ce tour cherche la section %d, où la meilleure course perd %.1f s aux plateformes mobiles : un plan d'embarquement les passe %.1f s plus tôt "
+                          "(%d chemins pour le faisceau).",
+                          section, num(t, 0), num(t, 3), static_cast<int>(num(t, 2)));
     } else if (c == "rendezvous") {
         // 2.111 (docs/TAS.md « Le rendez-vous »): an early arrival steered back onto the best run.
         if (num(t, 3) > 0.0)

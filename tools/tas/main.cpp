@@ -898,12 +898,13 @@ int main(int argc, char** argv) {
             if (!tas::readSeedReplay(args[i + 1], levelId, r, why)) return finish(TasPhase::Failed, "Course illisible : " + why, 2);
             const auto t0 = std::chrono::steady_clock::now();
             const tas::PlatformStudy ps = tas::studyPlatforms(sim, r);
-            float waiting = 0.0f, fallen = 0.0f, riding = 0.0f, seconds = 0.0f;
-            for (const tas::PlatformPassage& p : ps.passages) waiting += p.waiting, fallen += p.fallen, riding += p.riding, seconds += p.seconds;
-            std::printf("course %zu, %s : %s ; plateformes : %zu passage(s), %.3f s, dont %.3f s à attendre, %.3f s tombée ou à remonter, %.3f s portée (étudiée en %.2f s)\n",
+            float waiting = 0.0f, fallen = 0.0f, riding = 0.0f, seconds = 0.0f, stalled = 0.0f;
+            for (const tas::PlatformPassage& p : ps.passages) waiting += p.waiting, fallen += p.fallen, riding += p.riding, seconds += p.seconds, stalled += p.stalled;
+            std::printf("course %zu, %s : %s ; plateformes : %zu passage(s), %.3f s, dont %.3f s à attendre, %.3f s tombée ou à remonter, %.3f s portée, %.3f s sans "
+                        "avancer ; perdu %.3f s (étudiée en %.2f s)\n",
                         runs.size() + 1, args[i + 1].c_str(), ps.clock >= 0.0f ? formatRunTime(clockMs(ps.clock)).c_str() : "ne finit pas", ps.passages.size(),
-                        static_cast<double>(seconds), static_cast<double>(waiting), static_cast<double>(fallen), static_cast<double>(riding),
-                        std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
+                        static_cast<double>(seconds), static_cast<double>(waiting), static_cast<double>(fallen), static_cast<double>(riding), static_cast<double>(stalled),
+                        static_cast<double>(ps.lost()), std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
             for (const tas::PlatformPassage& p : ps.passages) std::printf("  %s\n", tas::describePassage(p).c_str());
             // --platform-plans: from the run's state before each passage where it loses time, the planner's plans (as the
             // search asks them: toward the section's end, the copy around Nova) and the boarding planner's (the copy around
@@ -1990,6 +1991,151 @@ int main(int argc, char** argv) {
         say(line);
         return plan;
     };
+    // 2.120 (tools/tas/Platform.h, docs/TAS.md « Les plateformes et l'horloge des zones »): where the best run loses time
+    // among a zone's moving platforms (standing to wait for one, fallen and climbing back), and the boarding planner from
+    // its state before them (the platforms where their zone's clock puts them). A plan that gets past them sooner, the best
+    // run's rest taken up after it: a faster run verified at once (source "platform"); otherwise, when it gets past them
+    // kPlatformFocus s sooner at least, the round on its section (like a wait's: every essayeur there, the plans offered to
+    // the beam as leads, an early arrival at the section's end carried by a branch). --no-platforms: off.
+    const bool platformsOn = tas::SearchOptions::platformPlansByDefault.load();
+    constexpr float kPlatformSay = 0.25f;   // s lost: a passage said
+    constexpr float kPlatformFocus = 0.5f;  // s: lost at least, and a plan that gets past the platforms this much sooner: a round
+    constexpr int kPlatformRounds = 2;      // rounds given to the same passage (its zone in its section) at most
+    auto planPlatforms = [&](tas::Sim& sim, const std::vector<InputFrame>& run, const std::function<bool(const std::string&)>& skip) -> std::optional<WaitPlan> {
+        const auto t0 = std::chrono::steady_clock::now();
+        const tas::RunStudy g = sim.study(run);
+        if (!g.finishes()) return std::nullopt;
+        const tas::PlatformStudy ps = tas::studyPlatforms(sim, run);
+        std::vector<const tas::PlatformPassage*> order;
+        for (const tas::PlatformPassage& p : ps.passages)
+            if (p.lost() >= kPlatformSay) order.push_back(&p);
+        std::stable_sort(order.begin(), order.end(), [](const auto* a, const auto* b) { return a->lost() > b->lost(); });
+        std::optional<WaitPlan> plan;
+        tas::Course pc(*level, content, category);
+        tas::BoardingPlanner boarding(pc);
+        int64_t steps = 0;
+        int seen = 0;
+        for (const tas::PlatformPassage* pp : order) {
+            const tas::PlatformPassage& p = *pp;
+            say("Plateformes de la meilleure course : " + tas::describePassage(p));
+            const std::string key = "platform:" + std::to_string(p.section) + ":" + std::to_string(p.zone);
+            const std::string what = std::to_string(p.zone) + "|" + (p.boardings.empty() ? std::string() : p.boardings.front().id);
+            if (director && seen++ < 3 && p.lost() >= kPlatformFocus)
+                director->think(tas::Thought{"observe", "platform_seen",
+                                             {static_cast<double>(p.lost()), static_cast<double>(p.section + 1), static_cast<double>(p.waiting), static_cast<double>(p.fallen)},
+                                             what});
+            if (plan || p.lost() < kPlatformFocus || skip(key)) continue;
+            // The run's progress at the passage's end (past the platforms), and where it first fell back.
+            std::vector<float> prog;
+            sim.arena().restore(sim.origin());
+            int wp = 0;
+            float past = 0.0f;
+            for (size_t k = 0; k <= p.to && k < run.size(); ++k) {
+                const tas::Progress pr = sim.measure(wp);
+                wp = pr.waypoint;
+                prog.push_back(pr.potential);
+                past = std::max(past, pr.potential);
+                sim.arena().step(run[k]);
+            }
+            steps += static_cast<int64_t>(p.to);
+            const float runPast = g.clockAt[std::min(p.to, g.clockAt.size() - 1)];
+            size_t firstLoss = p.from;
+            for (size_t k = p.from, top = p.from; k < p.to && k < prog.size(); ++k) {
+                if (prog[k] > prog[top]) top = k;
+                if (prog[k] < prog[top] - tas::PlatformPassage::kFallPx) {
+                    firstLoss = top > 30 ? top - 30 : 1;
+                    break;
+                }
+            }
+            WaitPlan w;
+            w.source = "platform";
+            w.key = key;
+            w.what = "platform|" + what;
+            w.seconds = p.lost();
+            w.section = p.section;
+            float bestPast = -1.0f;
+            std::vector<size_t> starts{p.from > 120 ? p.from - 120 : 1, std::max<size_t>(1, p.from), std::max<size_t>(1, firstLoss)};
+            std::sort(starts.begin(), starts.end());
+            starts.erase(std::unique(starts.begin(), starts.end()), starts.end());
+            for (const size_t s0 : starts) {
+                if (s0 >= run.size()) continue;
+                sim.arena().restore(sim.origin());
+                for (size_t k = 0; k < s0; ++k) sim.arena().step(run[k]);
+                steps += static_cast<int64_t>(s0);
+                const tas::Progress here = sim.measure(0);
+                int section = 0;
+                while (static_cast<size_t>(section) + 1 < pc.sectionEnds().size() && pc.sectionEnds()[static_cast<size_t>(section)] < here.waypoint) ++section;
+                const tas::PlatformArea* area = boarding.areaNear(sim.world(), 2000.0f);
+                if (!area || section != p.section) continue;
+                auto from = sim.take();
+                sim.arena().save(*from);
+                const std::vector<tas::Plan> plans = boarding.propose(sim.world(), *area, pc.sectionEnds()[static_cast<size_t>(section)], run[s0 - 1].held, opt.plannerBudget);
+                for (const tas::Plan& pl : plans) {
+                    // Played in the real world: when it is as far along the route as the run past the platforms.
+                    sim.arena().restore(*from);
+                    int pw = here.waypoint;
+                    float at = -1.0f;
+                    size_t crossed = 0;
+                    for (size_t k = 0; k < pl.frames.size(); ++k) {
+                        sim.arena().step(pl.frames[k]);
+                        if (sim.broken(here.deaths)) break;
+                        const tas::Progress pr = sim.measure(pw);
+                        pw = pr.waypoint;
+                        if (pr.potential >= past) {
+                            at = sim.world().timer().elapsed();
+                            crossed = k + 1;
+                            break;
+                        }
+                    }
+                    steps += static_cast<int64_t>(crossed > 0 ? crossed : pl.frames.size());
+                    if (at < 0.0f) continue;
+                    std::vector<InputFrame> cand(run.begin(), run.begin() + static_cast<std::ptrdiff_t>(s0));
+                    cand.insert(cand.end(), pl.frames.begin(), pl.frames.end());
+                    bestPast = bestPast < 0.0f ? at : std::min(bestPast, at);
+                    // The best run's rest taken up after it (where Nova is nearest to her state there).
+                    const uint32_t h = pl.frames[crossed - 1].held;
+                    const tas::JoinTry j = sim.rejoin(g, p.to, h, g.clock - 0.0005f);
+                    steps += j.played;
+                    if (j.ok && j.seedAt < g.frames.size()) {
+                        std::vector<InputFrame> whole(cand.begin(), cand.begin() + static_cast<std::ptrdiff_t>(s0 + crossed));
+                        whole.insert(whole.end(), g.frames.begin() + static_cast<std::ptrdiff_t>(j.seedAt), g.frames.end());
+                        InputFrame& seam = whole[s0 + crossed];
+                        seam.pressed = seam.held & ~h;
+                        seam.released = h & ~seam.held;
+                        char line[300];
+                        std::snprintf(line, sizeof line, "  plan d'embarquement depuis %.3f s, passé à %.3f s (la course : %.3f s), puis la suite de la meilleure course : %s",
+                                      static_cast<double>(g.clockAt[s0]), static_cast<double>(at), static_cast<double>(runPast), formatRunTime(clockMs(j.finish)).c_str());
+                        say(line);
+                        verifier.submit(whole, clockMs(j.finish), "platform");
+                        if (director)
+                            director->think(tas::Thought{"gain", "platform_gain",
+                                                         {static_cast<double>(runPast - at), static_cast<double>(p.section + 1), static_cast<double>(j.finish)}, what});
+                    }
+                    if (at + kPlatformFocus <= runPast) {
+                        pool(cand, "platform", 0, 0.0f);  // (the assembly: its sections, from a state the best run never had)
+                        w.leads.push_back({p.section, std::move(cand), "platform"});
+                    }
+                }
+                sim.give(std::move(from));
+            }
+            char line[300];
+            if (bestPast >= 0.0f)
+                std::snprintf(line, sizeof line, "  les plans d'embarquement passent au mieux à %.3f s (la course : %.3f s) ; %zu chemin(s) pour le faisceau", static_cast<double>(bestPast),
+                              static_cast<double>(runPast), w.leads.size());
+            else
+                std::snprintf(line, sizeof line, "  aucun plan d'embarquement ne passe les plateformes (la course : %.3f s)", static_cast<double>(runPast));
+            say(line);
+            if (w.leads.empty()) continue;
+            w.planSeconds = runPast - bestPast;
+            plan = std::move(w);
+        }
+        sim.arena().restore(sim.origin());
+        char line[200];
+        std::snprintf(line, sizeof line, "Plateformes de la meilleure course : %zu passage(s), %.3f s perdues, étudiées en %.1f s (%lld images simulées)", ps.passages.size(),
+                      static_cast<double>(ps.lost()), std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(), static_cast<long long>(steps));
+        say(line);
+        return plan;
+    };
     // --waits-report [--waits-out <folder>]: the waits of the best run, probed, their candidates (a faster one verified and
     // written like any run), then nothing else.
     if (flag("--waits-report")) {
@@ -2896,6 +3042,9 @@ int main(int argc, char** argv) {
             else waitPlan.reset();
             if (!waitPlan && arenasOn)
                 waitPlan = planArenas(*rzSimsFor(1).front(), b, [&](const std::string& k) { return waitRounds[k] >= kArenaRounds; });
+            // 2.120: and its moving platforms (planPlatforms), when neither a wait nor an arena asks for the round.
+            if (!waitPlan && platformsOn)
+                waitPlan = planPlatforms(*rzSimsFor(1).front(), b, [&](const std::string& k) { return waitRounds[k] >= kPlatformRounds; });
             drainAll();
         }
         leadBreak = false;
@@ -3037,7 +3186,12 @@ int main(int argc, char** argv) {
         // 2.106: the front said (where the essayeurs are, what the last round gained there); each new pass over the
         // level searches deeper (a wider beam: other ways than the last pass's).
         if (!waitRoundKey.empty() && focusAdvice == 0 && waitPlan) {
-            if (director && waitPlan->source == "arena")
+            if (director && waitPlan->source == "platform")
+                director->think(tas::Thought{"decide", "platform_focus",
+                                             {static_cast<double>(waitPlan->seconds), static_cast<double>(focusFirst), static_cast<double>(opt.waitLeads.size()),
+                                              static_cast<double>(waitPlan->planSeconds)},
+                                             waitPlan->what});
+            else if (director && waitPlan->source == "arena")
                 director->think(tas::Thought{"decide", "arena_focus",
                                              {static_cast<double>(waitPlan->seconds), static_cast<double>(focusFirst), static_cast<double>(opt.waitLeads.size()),
                                               static_cast<double>(waitPlan->planSeconds)},
@@ -3263,7 +3417,7 @@ int main(int argc, char** argv) {
             if (top && roundFrom - bestMs < clockMs(top->lead) / 2) {
                 char line[200];
                 std::snprintf(line, sizeof line, "%s : la section %d finie %.3f s plus tôt sans course plus rapide ; une branche la gardera",
-                              waitRoundSource == "arena" ? "Arène" : "Attente", focusFirst, static_cast<double>(top->lead));
+                              waitRoundSource == "arena" ? "Arène" : waitRoundSource == "platform" ? "Plateformes" : "Attente", focusFirst, static_cast<double>(top->lead));
                 say(line);
                 opt.onLead(top->run, top->sections, top->lead, waitRoundSource);
             }

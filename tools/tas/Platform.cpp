@@ -186,6 +186,22 @@ PlatformStudy studyPlatforms(Sim& sim, const std::vector<InputFrame>& run) {
                 }
                 on = now;
             }
+            // The stalls: from each frame, the first where the furthest progress is kStallPx further (Wait.cpp's rule).
+            {
+                std::vector<float> far(last - i + 1);
+                float m = progress[i];
+                for (size_t f = i; f <= last; ++f) far[f - i] = m = std::max(m, progress[f]);
+                for (size_t a2 = i; a2 < last;) {
+                    size_t b2 = a2;
+                    while (b2 < last && far[b2 - i] < far[a2 - i] + PlatformPassage::kStallPx) ++b2;
+                    if (g.clockAt[b2] - g.clockAt[a2] >= PlatformPassage::kStall) {
+                        P.stalled += g.clockAt[b2] - g.clockAt[a2];
+                        a2 = b2;
+                    } else {
+                        ++a2;
+                    }
+                }
+            }
             out.passages.push_back(std::move(P));
             i = last + 1;
         }
@@ -196,9 +212,9 @@ PlatformStudy studyPlatforms(Sim& sim, const std::vector<InputFrame>& run) {
 
 std::string describePassage(const PlatformPassage& p) {
     char b[400];
-    std::snprintf(b, sizeof b, "zone %d (section %d) : de %.3f à %.3f s (%.3f s), dont %.3f s à attendre, %.3f s tombée ou à remonter, %.3f s portée ; zone éveillée à %.3f s",
+    std::snprintf(b, sizeof b, "zone %d (section %d) : de %.3f à %.3f s (%.3f s), dont %.3f s à attendre, %.3f s tombée ou à remonter, %.3f s portée, %.3f s sans avancer ; zone éveillée à %.3f s",
                   p.zone, p.section + 1, static_cast<double>(p.clockFrom), static_cast<double>(p.clockTo), static_cast<double>(p.seconds), static_cast<double>(p.waiting),
-                  static_cast<double>(p.fallen), static_cast<double>(p.riding), static_cast<double>(p.wokeAt));
+                  static_cast<double>(p.fallen), static_cast<double>(p.riding), static_cast<double>(p.stalled), static_cast<double>(p.wokeAt));
     std::string out = b;
     for (const PlatformPassage::Boarding& x : p.boardings) {
         std::snprintf(b, sizeof b, " ; monte sur %s à %.3f s (horloge de la zone %d images, phase %.2f, %.2f s debout avant)", x.id.c_str(), static_cast<double>(x.clock), x.zoneStep,
@@ -259,6 +275,7 @@ std::vector<ClockJoin> clockJoins(Sim& sim, const std::vector<std::vector<InputF
         for (size_t a = 0; a < runs.size() && out.size() < o.maxPairs; ++a)
             for (size_t b = 0; b < runs.size() && out.size() < o.maxPairs; ++b) {
                 if (a == b || !st[b].finishes() || s >= st[a].ends.size() || s >= st[b].ends.size()) continue;
+                if (o.section >= 0 && static_cast<int>(s) != o.section) continue;
                 const float lead = st[b].splitAt(s) - st[a].splitAt(s);
                 if (lead < o.minLead) continue;
                 ClockJoin j;
@@ -266,6 +283,7 @@ std::vector<ClockJoin> clockJoins(Sim& sim, const std::vector<std::vector<InputF
                 j.prefix = a;
                 j.suffix = b;
                 j.lead = lead;
+                j.best = st[a].finishes() ? std::min(st[a].clock, st[b].clock) : st[b].clock;
                 const Look ref = lookAt(b, st[b].ends[s]);
                 const Look me = lookAt(a, st[a].ends[s]);
                 A.save(*at);
@@ -343,7 +361,7 @@ std::string describeJoin(const ClockJoin& j) {
     std::snprintf(b, sizeof b, "CP%zu : course %zu (%.3f s d'avance) puis la suite de la course %zu : ", j.section + 1, j.prefix + 1, static_cast<double>(j.lead), j.suffix + 1);
     std::string out = b;
     if (j.joined >= 0.0f) {
-        std::snprintf(b, sizeof b, "finit en %.3f s", static_cast<double>(j.joined));
+        std::snprintf(b, sizeof b, "finit en %.3f s (%+.3f s sur la plus rapide des deux)", static_cast<double>(j.joined), static_cast<double>(j.joined - j.best));
         return out + b;
     }
     std::snprintf(b, sizeof b, "ne finit pas plus tôt ; Nova à %.0f px, %.0f px/s, énergie %+.0f%s ; horloges", static_cast<double>(j.novaPx), static_cast<double>(j.novaSpeed),

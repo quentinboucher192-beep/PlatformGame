@@ -19,6 +19,7 @@
 //
 // Deterministic, generic (nothing here knows a level). Tool code only: nothing of the simulation changes.
 
+#include <algorithm>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -66,6 +67,8 @@ struct PlatformPassage {
     float waiting = 0.0f;  // s standing still on solid ground in it
     float fallen = 0.0f;   // s with her progress below the furthest she had reached in it (by kFallPx: fell, climbs back)
     float riding = 0.0f;   // s on one of its platforms
+    float stalled = 0.0f;  // s in stretches of kStall s or more where the furthest progress gains less than kStallPx (waiting
+                           // anywhere, on a platform too; a fall and the climb back)
     float wokeAt = -1.0f;  // the clock when the zone woke (negative: before the clock ran)
     size_t wokeFrame = 0;
     struct Boarding {
@@ -77,8 +80,9 @@ struct PlatformPassage {
         float stood = 0.0f;   // s standing still just before (waiting for it)
     };
     std::vector<Boarding> boardings;
-    float lost() const { return waiting + fallen; }
+    float lost() const { return std::max(stalled, waiting + fallen); }
     static constexpr float kFallPx = 48.0f;
+    static constexpr float kStall = 0.5f, kStallPx = 24.0f;
 };
 
 struct PlatformStudy {
@@ -111,6 +115,7 @@ struct ClockJoin {
     bool clockDiffers() const;
     bool novaDiffers() const { return novaPx > 8.0f || novaSpeed > 30.0f || energy < -1.0f || health < 0; }
     float joined = -1.0f;  // the raccord's finish when it is sooner than the suffix run's (negative: not)
+    float best = -1.0f;    // the faster of the two runs' times (the prefix's when it finishes)
     /// The pauses tried at the boundary before the suffix's frames (the zone's cycles put back in phase: the clock's
     /// difference, and modulo each element's period), the smallest first; the best finish of them (negative: none sooner).
     std::vector<int> pauses;
@@ -128,6 +133,7 @@ struct ClockJoinOptions {
     int realign = 2;        // the suffix taken up at its boundary frame ± realign (and where Nova was nearest)
     bool pauses = true;
     size_t maxPairs = 200;
+    int section = -1;       // only the end of this section (0-based; -1: every checkpoint)
 };
 /// For each checkpoint and each pair of `runs` (from the load) where one gets there earlier than another that finishes.
 std::vector<ClockJoin> clockJoins(Sim& sim, const std::vector<std::vector<InputFrame>>& runs, const ClockJoinOptions& o = {}, int64_t* steps = nullptr);
