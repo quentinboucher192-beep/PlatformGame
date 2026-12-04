@@ -2366,7 +2366,27 @@ Ce qui se lit, sans l'arranger :
   portes de la meilleure course (26,2 à 26,4 s) ne vide pas l'arène dans son horizon (1,25 fois le temps de la course) : aucun
   tour sur la section 3, le front a continué. Le gain vient de la recherche elle-même (les coups visés surtout, et les plans
   — voir « Chaque partie seule »). Le coût : 2 à 7 % d'essais en moins à la graine 1 et 2, 1 % de plus à la graine 3.
-* **Par défaut : allumé** (`--no-arena` l'éteint).
+**Un deuxième niveau : `confins_01` de rien** (Pyrrhax, 760 PV, huit phases, une seule vie, un seul tronçon : le
+diagnostic de 2.116 n'y trouvait aucune course en 12 à 20 min). Le même protocole, trois graines ; « boss » : la phase la
+plus loin que le journal montre (tous les 25 générations du premier fil), 8 quand il tombe.
+
+| Graine | A : meilleure course | B : meilleure course | première course (A / B) | boss (A / B) | essais (A / B) |
+|---|---|---|---|---|---|
+| 1 | aucune | **7:42.467** | — / 7:42.692 à 10,0 min | 7,54 / 8 | 7 991 108 / 5 898 547 |
+| 2 | 8:18.500 | **7:15.592** | 8:18.500 à 10,0 min / 7:15.625 à 9,7 min | 8 / 8 | 6 641 388 / 5 848 607 |
+| 3 | aucune | aucune | — / — | 7,13 / 7,81 | 7 697 832 / 7 929 778 |
+
+* **Les premières courses de `confins_01` sous la simulation 22** : B en trouve à deux graines sur trois (7:42.467 et
+  7:15.592), A à une (8:18.500, 62,9 s plus lente que celle de B à la même graine). La troisième graine ne finit dans aucun bras
+  (B plus loin : 7,81 phases contre 7,13).
+* Le combat y est presque tout : dans la course 7:42.467, les portes de l'arène o87 se ferment à 6,5 s et s'ouvrent à
+  459,8 s ; **371 s** sans coup porté (Pyrrhax vole à 250 px de Nova, ses phases changent toutes les 40 à 77 s). Le combat
+  planifié, lui, n'y tient pas : depuis la fermeture des portes, ses huit plans sont coupés avant la mort de Nova après 18 s
+  (8 PV pris sur 760). Le faisceau garde des états de ces plans (14 au deuxième tour de la graine 1), et il a ses coups
+  visés ; la part de chacun n'est pas mesurée sur ce niveau.
+* Le choix des pouvoirs (quatre emplacements : le dash, le grappin, le planeur et le tir chargé au départ, quinze tablettes
+  avant l'arène) reste celui du faisceau.
+* **Par défaut : allumé** (`--no-arena` l'éteint) : il gagne sur les deux niveaux, à chaque graine où une course existe.
 
 `--no-arena` éteint tout (pour comparer) ; `--no-arena-plans`, `--no-arena-moves` une partie. Rien ne change la
 simulation : ni `kSimulationVersion`, ni les empreintes.
