@@ -3,7 +3,8 @@
 // a round gained; after the run has left the best run, the best run's own frames still lead it to
 // the exit (re-joined, verified by the replays); a section searched after a divergence is offered
 // the best run's frames; a window round keeps the sections before it exactly, re-joins the best
-// run after it, and never gives a slower run. On the run shipped for sylvanox_01 (ANY%).
+// run after it, and never gives a slower run. On a machine's run of sylvanox_01 (ANY%): 2.112,
+// tests/TasFixtures.h's (1:25.417, the simulation 22).
 
 #include <algorithm>
 #include <cmath>
@@ -21,6 +22,7 @@
 #include "game/online/LevelFingerprint.h"
 #include "game/online/Replay.h"
 #include "game/tas/TasFile.h"
+#include "tests/TasFixtures.h"
 #include "tests/TestFramework.h"
 #include "tools/tas/Output.h"
 #include "tools/tas/Search.h"
@@ -37,7 +39,7 @@ constexpr double kMachine = 2.5;
 constexpr double kMachine = 1.0;
 #endif
 
-/// The run shipped for sylvanox_01 ANY%, verified: the best run the tests start from.
+/// A machine's run of sylvanox_01 ANY%, verified: the best run the tests start from (tests/TasFixtures.h).
 struct Shipped {
     ContentDatabase content;
     LevelFingerprints fps;
@@ -53,10 +55,10 @@ struct Shipped {
         level = std::move(*l);
         fp = fps.get(content, "sylvanox_01");
         std::string why;
-        if (!fp || !tas::readSeedReplay(std::string("tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz"), "sylvanox_01", best, why)) return;
+        if (!fp || !tas::readSeedReplay(test::tasFixtureReplay(), "sylvanox_01", best, why)) return;
         const tas::Verified v = tas::recordAndVerify(content, *level, *fp, RunCategory::AnyPercent, best, 0);
         if (!v.ok) {
-            std::printf("  AVERTISSEMENT : la course livrée de sylvanox_01 ne se vérifie plus (%s) : non testé\n", v.why.c_str());
+            std::printf("  AVERTISSEMENT : %s ne se vérifie plus (%s) : à recalculer, non testé\n", test::tasFixtureReplay().c_str(), v.why.c_str());
             return;
         }
         bestMs = v.record.timeMs;
@@ -152,7 +154,7 @@ TEST_CASE("tas search: a section searched after a divergence is offered the best
     Shipped S;
     if (!S.ok) return;
     const auto ends = tas::sectionEndsOf(S.content, *S.level, RunCategory::AnyPercent, S.best);
-    if (ends.size() < 5) return;
+    if (ends.size() < 7) return;
     tas::SearchOptions o;
     o.category = RunCategory::AnyPercent;
     o.threads = 2;
@@ -163,10 +165,12 @@ TEST_CASE("tas search: a section searched after a divergence is offered the best
     // The best run's frames alone, within the share of 25 s of their section; the planner's work (its
     // own test: test_tas_planner.cpp) costs more than that.
     o.planner = false;
-    // A run that has left the best run in section 5 (in the run of 2.100, a few frames late in
-    // section 3 or 4 meet its moving parts out of phase: its frames no longer arrive there).
-    o.startRun.assign(S.best.begin(), S.best.begin() + static_cast<std::ptrdiff_t>(ends[3]));
-    for (int i = 0; i < 3; ++i) {
+    // A run that has left the best run in section 7, four frames late (in the run of 2.100 it was section 5, three frames:
+    // a few frames late in section 3 or 4 met its moving parts out of phase. 2.112: on the run of the tests, of the
+    // simulation 22, no section before CP6 forgives a few frames late — its jumps are frame-tight, the best run's frames
+    // no longer arrive from there —; after CP6, from four frames late, they do, its moving platform waited for).
+    o.startRun.assign(S.best.begin(), S.best.begin() + static_cast<std::ptrdiff_t>(ends[5]));
+    for (int i = 0; i < 4; ++i) {
         InputFrame f = o.startRun.back();
         f.pressed = f.released = 0;
         o.startRun.push_back(f);
@@ -186,19 +190,21 @@ TEST_CASE("tas search: a window round keeps the sections before it, re-joins the
     Shipped S;
     if (!S.ok) return;
     const auto ends = tas::sectionEndsOf(S.content, *S.level, RunCategory::AnyPercent, S.best);
-    if (ends.size() < 3) return;
+    if (ends.size() < 4) return;
     tas::SearchOptions o;
     o.category = RunCategory::AnyPercent;
     o.threads = 2;
     o.budgetSeconds = 30.0 * kMachine;
     o.seed = 5;
     o.seedRun = S.best;
-    o.windowFirst = o.windowLast = 3;
+    // Section 4 (CP3 → CP4). (In the run of 2.100 it was section 3; 2.112: on the run of the tests, of the simulation 22,
+    // the runs a round of 30 s finds in section 3 re-join the best run nowhere, those of section 4 do.)
+    o.windowFirst = o.windowLast = 4;
     const tas::SearchOutcome out = tas::search(S.content, *S.level, o);
     std::printf("  fenêtre %d à %d : %zu pas gardés, %d passe(s), %d raccord(s), %.3f s (livrée %.3f s)\n", out.windowFirst, out.windowLast, out.keptFrames,
                 out.passes, out.rejoins, static_cast<double>(out.clock), static_cast<double>(S.bestMs) / 1000.0);
-    CHECK(out.found && out.windowFirst == 3 && out.windowLast == 3);
-    CHECK(out.keptFrames == ends[1]);
+    CHECK(out.found && out.windowFirst == 4 && out.windowLast == 4);
+    CHECK(out.keptFrames == ends[2]);
     // The sections before the window exactly the best run's, after the refinement too.
     CHECK(samePrefix(out.inputs, S.best, out.keptFrames));
     CHECK(samePrefix(out.beforeRefinement, S.best, out.keptFrames));

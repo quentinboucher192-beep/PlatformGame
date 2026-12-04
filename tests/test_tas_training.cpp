@@ -38,6 +38,7 @@
 #include "game/tas/TasTraining.h"
 #include "game/tas/TasVerify.h"
 #include "packaging/Sha256.h"
+#include "tests/TasFixtures.h"
 #include "tests/TestFramework.h"
 #include "ui/screens/AdminTas.h"
 #include "ui/screens/Navigation.h"
@@ -223,7 +224,7 @@ TEST_CASE("tas training: the essayeurs changed live, up then down, without resta
     const fs::path dir = freshDir("threads");
     const fs::path progress = dir / "x.progress.json", adviceFile = tasAdviceFileFor(progress);
     SDL_Process* p = TasTraining::spawn({Paths::toUtf8(tool), "sylvanox_01", "ANY_PERCENT", "--until-stopped", "--round", "0.2", "--threads", "1", "--seed", "7",
-                                         "--seed-replay", "tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz", "--portfolio", "--director", "--advice",
+                                         "--seed-replay", test::tasFixtureReplay(), "--portfolio", "--director", "--advice",
                                          Paths::toUtf8(adviceFile), "--progress", Paths::toUtf8(progress), "--stop-on-stdin", "--out", Paths::toUtf8(dir / "out"),
                                          "--user-dir", Paths::toUtf8(Paths::userDir())});
     CHECK(p != nullptr);
@@ -269,14 +270,14 @@ TEST_CASE("tas training: the essayeurs changed live, up then down, without resta
         return false;
     };
     const auto t0 = std::chrono::steady_clock::now();
-    // 2.112: a seed run of an older simulation (21) that no longer reaches the exit gives no best run to start from
-    // (the tool says it: « Course de départ non vérifiée »): the fixture is to be computed again.
+    // A seed run of an older simulation that no longer reaches the exit (2.112: the 21st's) gives no best run to start
+    // from (the tool says it: « Course de départ non vérifiée »): the fixture is to be computed again.
     const bool started = waitFor([](const TasProgress& x) {
         return (x.phase == TasPhase::Searching && x.bestMs > 0 && x.threads == 1 && x.round >= 1) ||
                (x.phase == TasPhase::Searching && x.seedMs <= 0 && x.round >= 1 && x.bestMs <= 0);
     }, 120);
     if (started && seen && seen->bestMs <= 0) {
-        std::printf("  AVERTISSEMENT : %s ne va plus jusqu'à la sortie avec les règles de cette simulation (2.112 : 22) : à recalculer, non testé\n", "tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz");
+        test::tasFixtureOutdated();
         if (SDL_IOStream* in = SDL_GetProcessInput(p)) SDL_CloseIO(in);
         int code = -1;
         bool gone = false;
@@ -658,17 +659,15 @@ TEST_CASE("tas training: when a level changes, its runs of the old version are h
     CHECK(store.wanted({{"runs", Json::array({entry})}}, "https://srv", [&](const std::string&) { return before->hash; }).empty());
 }
 
-// The run shipped with sylvanox_01, played again as every game plays a downloaded run; the same
+// A machine's run of sylvanox_01, played again as every game plays a downloaded run; the same
 // replay claiming another time, or with its inputs changed, is refused, and never shown.
+// (2.112: the run of the tests, tests/TasFixtures.h's — the run shipped in data/tas is of the simulation 21.)
 TEST_CASE("tas training: a downloaded run is played again before it is shown; one that does not reproduce is refused") {
     ContentDatabase content;
     content.reload();
     LevelFingerprints fps;
-    auto shipped = tasFor(content, fps, "sylvanox_01", RunCategory::AnyPercent);
-    if (!shipped) {
-        std::printf("  AVERTISSEMENT : data/tas/sylvanox_01/ANY_PERCENT est à recalculer (niveau modifié) : vérification non testée\n");
-        return;
-    }
+    auto shipped = test::tasFixture(content, fps);
+    if (!shipped) return;
     auto level = content.loadLevel("sylvanox_01");
     auto replay = loadTasReplay(*shipped);
     CHECK(level.has_value() && replay.has_value());

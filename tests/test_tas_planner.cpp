@@ -2,11 +2,12 @@
 // small worlds of its own, it crosses a gap that needs the dash, never dashes without the energy
 // (waits for the regeneration or takes another way), presses a jump before a landing when that is
 // faster (the buffered jump), and does as well as a brute force over its maneuvers; its lower bound
-// never exceeds a time really achieved (the brute force, its own plans, the run shipped for
+// never exceeds a time really achieved (the brute force, its own plans, a machine's run of
 // sylvanox_01); its plans are the same for the same state; the search with it never gives a slower
 // run and its run is verified by the replays.
+// (2.112: the machine's run is tests/TasFixtures.h's, of the simulation 22 — the run shipped in data/tas
+// is of the simulation 21 and no longer plays to the exit.)
 
-#include "engine/core/FileUtil.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -23,6 +24,7 @@
 #include "game/raid/nav/BodySim.h"
 #include "game/tas/ArenaWorld.h"
 #include "game/tas/TasFile.h"
+#include "tests/TasFixtures.h"
 #include "tests/TestFramework.h"
 #include "tools/tas/Course.h"
 #include "tools/tas/Output.h"
@@ -30,15 +32,6 @@
 #include "tools/tas/Search.h"
 
 using namespace cosmic;
-
-/// 2.112: the machine's run shipped in data/tas is of simulation 21 (with the rules of 22 it no longer plays to the
-/// exit): what needs it is « à recalculer », said and not tested, as for a shipped run of another version.
-static bool shippedRunPlays() {
-    auto j = cosmic::FileUtil::loadJson("data/tas/sylvanox_01/ANY_PERCENT.json");
-    if (j && cosmic::jget<int>(*j, "simVersion", 0) == cosmic::kSimulationVersion) return true;
-    std::printf("  AVERTISSEMENT : data/tas/sylvanox_01/ANY_PERCENT n'est pas de cette simulation (2.112 : 22) : à recalculer, non testé\n");
-    return false;
-}
 using raid::nav::Body;
 using raid::nav::BodySim;
 using raid::nav::Kit;
@@ -315,15 +308,15 @@ TEST_CASE("tas planner: as fast as a brute force over its maneuvers; the lower b
 }
 
 TEST_CASE("tas planner: on the run shipped for sylvanox_01, the bound never exceeds the time it took; the same state gives the same plans") {
-    if (!shippedRunPlays()) return;
     ContentDatabase content;
     content.reload();
+    LevelFingerprints fps;
     auto level = content.loadLevel("sylvanox_01");
-    if (!level) return;
+    if (!level || !test::tasFixture(content, fps)) return;  // (a machine's run of this simulation: tests/TasFixtures.h)
     std::vector<InputFrame> run;
     std::string why;
-    if (!tas::readSeedReplay(Paths::toUtf8(tasRoot() / "sylvanox_01" / "ANY_PERCENT.cprz"), "sylvanox_01", run, why)) {
-        std::printf("  AVERTISSEMENT : pas de course livrée lisible (%s) : non testé\n", why.c_str());
+    if (!tas::readSeedReplay(test::tasFixtureReplay(), "sylvanox_01", run, why)) {
+        std::printf("  AVERTISSEMENT : %s illisible (%s) : non testé\n", test::tasFixtureReplay().c_str(), why.c_str());
         return;
     }
     tas::Course course(*level, content, RunCategory::AnyPercent);
@@ -400,10 +393,12 @@ TEST_CASE("tas planner: the search with the planner never gives a slower run, an
     auto level = content.loadLevel("sylvanox_01");
     if (!level) return;
     const LevelFingerprint* fp = fps.get(content, "sylvanox_01");
+    if (!fp || !test::tasFixture(content, fps)) return;  // (a machine's run of this simulation: tests/TasFixtures.h)
     std::vector<InputFrame> best;
     std::string why;
-    if (!fp || !tas::readSeedReplay(Paths::toUtf8(tasRoot() / "sylvanox_01" / "ANY_PERCENT.cprz"), "sylvanox_01", best, why)) return;
+    if (!tas::readSeedReplay(test::tasFixtureReplay(), "sylvanox_01", best, why)) return;
     const tas::Verified v = tas::recordAndVerify(content, *level, *fp, RunCategory::AnyPercent, best, 0);
+    CHECK(v.ok && v.record.timeMs == test::kTasFixtureMs);
     if (!v.ok) return;
     tas::SearchOptions o;
     o.category = RunCategory::AnyPercent;

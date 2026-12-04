@@ -27,6 +27,12 @@ using namespace cosmic;
 
 namespace {
 
+/// 2.112: a machine's run of the simulation 22 (the run shipped in data/tas is of the 21st and no longer plays to the
+/// exit): the best run of a 20-minute training of 2.114, 1:25.517 — not tests/TasFixtures.h's (1:25.417), whose id puts
+/// it among the runs held out of the training (one in eight, ValueDataset::heldOut): learned alone, it would train
+/// nothing.
+constexpr const char* kRun = "tests/data/tas_assembly/sylvanox_01_best_85517.cprz";
+
 struct Level {
     ContentDatabase content;
     LevelFingerprints fps;
@@ -41,7 +47,7 @@ struct Level {
         level = std::move(*l);
         fp = fps.get(content, "sylvanox_01");
         std::string why;
-        ok = fp && tas::readSeedReplay(std::string("data/tas/sylvanox_01/ANY_PERCENT.cprz"), "sylvanox_01", run, why);
+        ok = fp && tas::readSeedReplay(std::string(kRun), "sylvanox_01", run, why);
     }
 };
 
@@ -63,11 +69,14 @@ TEST_CASE("tas value: the labels are the time left on a run, and a network learn
     // Its situations from the load, every 8 frames: the label is the clock still to run (0 at the exit).
     tas::ValueDataset d;
     tas::CollectOptions o;
-    // 2.112: the shipped run of an older simulation (21) no longer reaches the exit: to be computed again.
+    // A run of an older simulation no longer reaches the exit (2.112: the 21st's, under the rules of the 22nd): to be
+    // computed again, said, not tested.
     if (!vs.sim().study(L.run).finishes()) {
-        std::printf("  AVERTISSEMENT : %s ne va plus jusqu'à la sortie avec les règles de cette simulation (2.112 : 22) : à recalculer, non testé\n", "data/tas/sylvanox_01/ANY_PERCENT.cprz");
+        std::printf("  AVERTISSEMENT : %s ne va plus jusqu'à la sortie avec les règles de cette simulation (%d) : à recalculer, non testé\n", kRun,
+                    kSimulationVersion);
         return;
     }
+    CHECK(!tas::ValueDataset::heldOut(tas::valueRunId(L.run)));  // (a run the training learns: see kRun)
     const int added = tas::collectRun(vs.sim(), vs.features(), L.run, o, d);
     CHECK(added > 500);
     bool decreasing = true;
@@ -87,7 +96,7 @@ TEST_CASE("tas value: the labels are the time left on a run, and a network learn
     po.from = 3000;
     po.finish = 99.0f;
     const int partAdded = tas::collectRun(vs.sim(), vs.features(), std::vector<InputFrame>(L.run.begin(), L.run.begin() + 4000), po, part);
-    CHECK(partAdded == 126);
+    CHECK(partAdded == 126);  // (one every 8 frames, frames 3000 to 4000 included: the run alive all along, whatever run it is)
     // The network learns the run (its own error on it, after training on it: an upper bound of what it can do).
     vs.offerWhole(L.run);
     CHECK(vs.ingest() == static_cast<size_t>(added));
@@ -97,7 +106,7 @@ TEST_CASE("tas value: the labels are the time left on a run, and a network learn
     const tas::ValueReport r = vs.train(t);
     CHECK(r.epochs == 60);
     const tas::ValueError e = vs.accuracyAlong(L.run);
-    std::printf("    la course livrée apprise : %zu situations, erreur %.0f ms (p90 %.0f ms)\n", e.n, e.maeMs, e.p90Ms);
+    std::printf("    la course de la machine apprise : %zu situations, erreur %.0f ms (p90 %.0f ms)\n", e.n, e.maeMs, e.p90Ms);
     CHECK(e.n == static_cast<size_t>(added));
     CHECK(e.maeMs < 2000.0);
     // Its line in the progress file, its files written (versioned: another hash reads nothing).

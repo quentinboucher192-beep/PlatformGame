@@ -1,11 +1,12 @@
 // 2.111: the search converts its potential into runs (docs/TAS.md « Le plancher », « Le rendez-vous »,
 // « La table de transposition », « Le partage des essayeurs », « Pourquoi une section est bloquée »):
-// the bound to the FINISH never says more than the time left (on the shipped run, frame by frame), the split
+// the bound to the FINISH never says more than the time left (on a machine's run, frame by frame), the split
 // rule spares a state that carries a lead; the transposition table drops a state reached again, keeps the
 // earliest, stays bounded; the rendez-vous steers a run that left the best run back onto it and the run it
 // gives finishes as it says (verified by the normal replay reader); the allocator keeps the front first and
 // gives a share where the time pays; the progress file keeps the theoretical times, the diagnostics, the
 // search's efficiency and the allocation, and the game words every diagnostic.
+// (2.112: the machine's run is tests/TasFixtures.h's, of the simulation 22.)
 
 #include <algorithm>
 #include <cmath>
@@ -21,6 +22,7 @@
 #include "game/levels/LevelData.h"
 #include "game/online/LevelFingerprint.h"
 #include "game/tas/TasProgress.h"
+#include "tests/TasFixtures.h"
 #include "tests/TestFramework.h"
 #include "tools/tas/Allocation.h"
 #include "tools/tas/Bound.h"
@@ -49,7 +51,7 @@ struct Shipped {
         level = std::move(*l);
         fp = fps.get(content, "sylvanox_01");
         std::string why;
-        ok = fp && tas::readSeedReplay(std::string("tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz"), "sylvanox_01", best, why);
+        ok = fp && tas::readSeedReplay(test::tasFixtureReplay(), "sylvanox_01", best, why);
     }
 };
 
@@ -68,9 +70,9 @@ TEST_CASE("tas finish bound: never above the time left to the finish; the split 
     tas::Course course(*S.level, S.content, RunCategory::AnyPercent);
     tas::Sim sim(S.content, *S.level, course, RunCategory::AnyPercent);
     const tas::RunStudy g = sim.study(S.best);
-    // 2.112: a run of an older simulation (21) no longer reaches the exit: the fixture is to be computed again.
+    // A run of an older simulation no longer reaches the exit (2.112): the fixture is to be computed again.
     if (!g.finishes()) {
-        std::printf("  AVERTISSEMENT : %s ne va plus jusqu'à la sortie avec les règles de cette simulation (2.112 : 22) : à recalculer, non testé\n", "tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz");
+        test::tasFixtureOutdated();
         return;
     }
     sim.arena().restore(sim.origin());
@@ -144,7 +146,8 @@ TEST_CASE("tas finish bound: never above the time left to the finish; the split 
 
 // 2.111.1 (docs/TAS.md « Le plancher »): each section's floor counts only the powers Nova can have there, their
 // energy and cooldowns: on sylvanox_01 the first section (no power yet) is no longer 1.9 s for a 9.7 s best; never
-// above any run of the level's TAS (the shipped one, an older one, the published revision 26), frame by frame.
+// above any run of the level's TAS (the shipped one, an older one, the published revision 26, and since 2.112 the run
+// of the tests, of the simulation 22), frame by frame.
 TEST_CASE("tas floor: only the powers she can have, their energy and cooldowns; never above a real run, frame by frame") {
     Shipped S;
     if (!S.ok) return;
@@ -166,7 +169,9 @@ TEST_CASE("tas floor: only the powers she can have, their energy and cooldowns; 
         CHECK(fb.section(0) >= 5.0f);
     }
     int runs = 0;
-    for (const char* file : {"tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz", "data/tas/sylvanox_01/ANY_PERCENT.cprz", "tests/data/tas_rev26/sylvanox_01/ANY_PERCENT.cprz"}) {
+    const std::string fixture = test::tasFixtureReplay();
+    for (const char* file : {"tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz", "data/tas/sylvanox_01/ANY_PERCENT.cprz", "tests/data/tas_rev26/sylvanox_01/ANY_PERCENT.cprz",
+                             fixture.c_str()}) {
         std::vector<InputFrame> run;
         std::string why;
         if (!tas::readSeedReplay(std::string(file), "sylvanox_01", run, why)) continue;
@@ -232,7 +237,7 @@ TEST_CASE("tas floor: only the powers she can have, their energy and cooldowns; 
             CHECK(pruned == 0);
         }
     }
-    CHECK(runs >= 2);
+    CHECK(runs >= 3);  // (four runs: one may be of another version of the level)
 }
 
 TEST_CASE("tas transposition: a state reached again is dropped, the earliest kept, the table bounded") {
@@ -345,7 +350,10 @@ TEST_CASE("tas rendezvous: a run that left the best run is steered back onto it;
     tas::Course course(*S.level, S.content, RunCategory::AnyPercent);
     tas::Sim sim(S.content, *S.level, course, RunCategory::AnyPercent);
     const tas::RunStudy g = sim.study(S.best);
-    if (!g.finishes()) return;
+    if (!g.finishes()) {
+        test::tasFixtureOutdated();
+        return;
+    }
     const tas::RendezvousTrack track = tas::rendezvousTrack(sim, g);
     CHECK(track.size() == g.exitAt + 1);
     // The best run's own state at 5 s: it meets the best run at once, and the best run's rest spliced there finishes

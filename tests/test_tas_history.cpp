@@ -30,6 +30,7 @@
 #include "game/tas/TasHistory.h"
 #include "game/tas/TasVerify.h"
 #include "packaging/Sha256.h"
+#include "tests/TasFixtures.h"
 #include "tests/TestFramework.h"
 #include "ui/screens/Navigation.h"
 #include "ui/screens/ReplayGapSources.h"
@@ -295,17 +296,15 @@ TEST_CASE("tas history: a run here counts as its revision (version and time); a 
     CHECK(!store.verified(lie));
 }
 
-// A revision is played again before it is kept, as the current run is: the shipped run of sylvanox_01 as a
+// A revision is played again before it is kept, as the current run is: a machine's run of sylvanox_01 as a
 // revision is verified, the same replay claiming a faster time is refused (and remembered).
+// (2.112: the run of the tests, tests/TasFixtures.h's — the run shipped in data/tas is of the simulation 21.)
 TEST_CASE("tas history: a downloaded revision is played again on the verifier's thread; one that does not reproduce is refused") {
     ContentDatabase content;
     content.reload();
     LevelFingerprints fps;
-    auto shipped = tasFor(content, fps, "sylvanox_01", RunCategory::AnyPercent);
-    if (!shipped) {
-        std::printf("  AVERTISSEMENT : data/tas/sylvanox_01/ANY_PERCENT est à recalculer (niveau modifié) : vérification non testée\n");
-        return;
-    }
+    auto shipped = test::tasFixture(content, fps);
+    if (!shipped) return;
     auto replay = loadTasReplay(*shipped);
     CHECK(replay.has_value());
     if (!replay) return;

@@ -36,6 +36,7 @@
 #include "ui/screens/TrainingSession.h"
 #include "game/levels/LevelData.h"
 #include "game/player/PlayerConfig.h"
+#include "tests/TasFixtures.h"
 #include "tests/TestFramework.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/Navigation.h"
@@ -44,15 +45,6 @@
 #include "ui/widgets/UIContext.h"
 
 using namespace cosmic;
-
-/// 2.112: the machine's run shipped in data/tas is of simulation 21 (with the rules of 22 it no longer plays to the
-/// exit): what needs it is « à recalculer », said and not tested, as for a shipped run of another version.
-static bool shippedRunPlays() {
-    auto j = cosmic::FileUtil::loadJson("data/tas/sylvanox_01/ANY_PERCENT.json");
-    if (j && cosmic::jget<int>(*j, "simVersion", 0) == cosmic::kSimulationVersion) return true;
-    std::printf("  AVERTISSEMENT : data/tas/sylvanox_01/ANY_PERCENT n'est pas de cette simulation (2.112 : 22) : à recalculer, non testé\n");
-    return false;
-}
 
 namespace {
 
@@ -126,10 +118,11 @@ void checkAudit() {
     i18n::stopAudit();
 }
 
-/// 2.95: the machine's run of Les Ruines Suspendues (data/tas) as a full run of mine with its exact
-/// replay: every segment's best holds a replay — the whole SOB path.
+/// 2.95: a machine's run of Les Ruines Suspendues as a full run of mine with its exact replay: every
+/// segment's best holds a replay — the whole SOB path. (2.112: tests/TasFixtures.h's, of the simulation
+/// 22: the run shipped in data/tas, of the simulation 21, no longer plays where its replay says.)
 bool addTasRun(GameServices& g, const std::string& key) {
-    auto bytes = FileUtil::readBinary("data/tas/sylvanox_01/ANY_PERCENT.cprz");
+    auto bytes = FileUtil::readBinary(test::tasFixtureReplay());
     if (!bytes) return false;
     auto rd = ReplayData::decode(*bytes);
     auto level = g.content.loadLevel("sylvanox_01");
@@ -192,7 +185,7 @@ TEST_CASE("training screens: the grid of ranges and the chosen range, by the key
 }
 
 TEST_CASE("training screens: F5 places a StartPos and F8 the measure points through the inputs; the pause lists them") {
-    if (!shippedRunPlays()) return;
+    if (!test::tasFixturePlays()) return;
     Rig rig(1280, 720, Language::French);
     GameServices& g = *rig.g;
     auto level = g.content.loadLevel("sylvanox_01");
@@ -333,7 +326,7 @@ TEST_CASE("training screens: both strips draw the level itself, what is drawn ov
 }
 
 TEST_CASE("training screens: StartPos and measure points added, moved by the pixel and deleted from « Startpos et mesures », kept on disk") {
-    if (!shippedRunPlays()) return;
+    if (!test::tasFixturePlays()) return;
     Rig rig(1280, 720, Language::English);
     GameServices& g = *rig.g;
     ChainTrainingRequest req = requestFor(g, "sylvanox_01", std::string(64, 'c'));

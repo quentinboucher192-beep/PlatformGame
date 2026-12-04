@@ -4,7 +4,7 @@
 // finds a lost frame again; Go-Explore gets past a wall where the beam's measure of progress says
 // to wait at a door (a small level built here);
 // the same slice gives the same run; every run they give is verified and faster.
-// On the run shipped for sylvanox_01 (ANY%).
+// On a machine's run of sylvanox_01 (ANY%): 2.112, tests/TasFixtures.h's (1:25.417, the simulation 22).
 
 #include <algorithm>
 #include <atomic>
@@ -25,6 +25,7 @@
 #include "game/online/LevelFingerprint.h"
 #include "game/tas/TasFile.h"
 #include "game/tas/TasProgress.h"
+#include "tests/TasFixtures.h"
 #include "tests/TestFramework.h"
 #include "tools/tas/Bound.h"
 #include "tools/tas/Course.h"
@@ -52,7 +53,7 @@ struct Shipped {
         level = std::move(*l);
         fp = fps.get(content, "sylvanox_01");
         std::string why;
-        ok = fp && tas::readSeedReplay(std::string("tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz"), "sylvanox_01", best, why);
+        ok = fp && tas::readSeedReplay(test::tasFixtureReplay(), "sylvanox_01", best, why);
     }
     int64_t verified(const std::vector<InputFrame>& run) const {
         const tas::Verified v = tas::recordAndVerify(content, *level, *fp, RunCategory::AnyPercent, run, 0);
@@ -138,9 +139,9 @@ TEST_CASE("tas portfolio: branch-and-bound never prunes the best run's own state
     tas::Course course(*S.level, S.content, RunCategory::AnyPercent);
     tas::Sim sim(S.content, *S.level, course, RunCategory::AnyPercent);
     const tas::RunStudy g = sim.study(S.best);
-    // 2.112: a run of an older simulation (21) no longer reaches the exit: the fixture is to be computed again.
+    // A run of an older simulation no longer reaches the exit (2.112): the fixture is to be computed again.
     if (!g.finishes()) {
-        std::printf("  AVERTISSEMENT : %s ne va plus jusqu'à la sortie avec les règles de cette simulation (2.112 : 22) : à recalculer, non testé\n", "tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz");
+        test::tasFixtureOutdated();
         return;
     }
     CHECK(g.finishes() && g.ends.size() == course.sectionEnds().size());
@@ -195,25 +196,34 @@ TEST_CASE("tas portfolio: the timing polish finds a lost frame again (and the sa
     tas::Course course(*S.level, S.content, RunCategory::AnyPercent);
     tas::Sim sim(S.content, *S.level, course, RunCategory::AnyPercent);
     const tas::RunStudy g = sim.study(S.best);
-    if (!g.finishes() || g.ends.empty()) return;
-    // A run a few frames slower: Right let go for 3 frames while Nova runs to the exit in the last
-    // section. (Earlier, the run's time is set by what comes after: a few frames lost in section 1
-    // are absorbed, the re-join after it even gains 17 ms.)
-    const size_t last = g.ends.size() - 1, from = g.ends[last - 1];
+    if (!g.finishes() || g.ends.empty()) {
+        test::tasFixtureOutdated();
+        return;
+    }
+    // A run a few frames slower, polished in the section it loses them in: the first jump of section 4 (CP3 → CP4) that,
+    // held one frame longer, still finishes, a few frames later (she lands later). (In the run of 2.100: Right let go for 3
+    // frames while Nova runs to the exit in the last section. 2.112: on the run of the tests, of the simulation 22, no
+    // frame lost in its last section counts — its moving platform waits for her — and before it 3 frames of Right let go
+    // break the run's rest, its jumps frame-tight; of every input event of the run moved by −3 to +6 frames, this jump
+    // alone gives a run that finishes slower by less than 0.1 s: 85.450 s.)
+    if (g.ends.size() < 5) return;
+    const size_t last = 3, from = g.ends[last - 1], to = g.ends[last];
+    tas::ArenaWorld::State start;  // (the run at the section's start)
+    sim.arena().restore(sim.origin());
+    for (size_t i = 0; i < from; ++i) sim.arena().step(S.best[i]);
+    sim.arena().save(start);
     std::vector<InputFrame> slow;
     float slowClock = 0.0f;
-    const uint32_t right = tas::keyBit(Action::MoveRight);
-    for (size_t i = g.exitAt - 20; i > from + 10 && slow.empty(); i -= 7) {
-        bool running = true;
-        for (size_t k = i - 6; k < i + 8 && k < g.exitAt; ++k) running = running && (S.best[k].held & right) && !g.frozen[k];
-        if (!running || std::abs(g.vel[i].x) < 100.0f) continue;
-        std::vector<InputFrame> e = S.best;
-        for (size_t k = i; k < i + 3; ++k) e[k].held &= ~right;
-        tas::repressRun(e, i, i + 3);
-        const float c = sim.playToExit(sim.origin(), e, 0, 1e9f);
+    const uint32_t jump = tas::keyBit(Action::Jump);
+    for (const tas::InputEvent& e : tas::inputEvents(S.best, g.frozen, from, to)) {
+        if (e.bit != jump || e.press) continue;
+        std::vector<InputFrame> r = S.best;
+        if (!tas::shiftEvent(r, e, 1, g.frozen)) continue;
+        const float c = sim.playToExit(start, r, from, 1e9f);
         if (c > g.clock + 0.5f / 120.0f && c < g.clock + 0.1f) {
-            slow = e;
+            slow = std::move(r);
             slowClock = c;
+            break;
         }
     }
     CHECK(!slow.empty());
@@ -233,7 +243,7 @@ TEST_CASE("tas portfolio: the timing polish finds a lost frame again (and the sa
         CHECK(S.verified(T.run) == ms(T.clock));     // a real run, at the time claimed
         if (attempt == 0) first = T.run;
         else CHECK(T.run == first);  // deterministic: the same first gain
-        std::printf("  polissage : %.3f s -> %.3f s (la course livrée : %.3f s), %lld essais\n", static_cast<double>(slowClock), static_cast<double>(T.clock),
+        std::printf("  polissage : %.3f s -> %.3f s (la course de départ : %.3f s), %lld essais\n", static_cast<double>(slowClock), static_cast<double>(T.clock),
                     static_cast<double>(g.clock), static_cast<long long>(polish.total().tried));
     }
 }

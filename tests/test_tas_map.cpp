@@ -50,6 +50,7 @@
 #include "ui/screens/Navigation.h"
 #include "ui/widgets/Charts.h"
 #include "ui/widgets/UIContext.h"
+#include "tests/TasFixtures.h"
 
 using namespace cosmic;
 namespace fs = std::filesystem;
@@ -432,16 +433,16 @@ TEST_CASE("tas map: on the shipped run, the census of the trajectories, the path
     if (!level) return;
     std::vector<InputFrame> best;
     std::string why;
-    if (!tas::readSeedReplay(std::string("tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz"), "sylvanox_01", best, why)) return;
+    if (!tas::readSeedReplay(test::tasFixtureReplay(), "sylvanox_01", best, why)) return;  // (2.112: tests/TasFixtures.h's run)
     tas::TrajectoryOptimizer::Options o;
     tas::MapExport map(content, *level, RunCategory::AnyPercent, o);
-    CHECK(map.setBest(best, 83900));
-    // 2.112: a run of an older simulation (21) no longer reaches the exit: the fixture is to be computed again.
+    CHECK(map.setBest(best, test::kTasFixtureMs));
+    // A run of an older simulation no longer reaches the exit (2.112): the fixture is to be computed again.
     if (!map.study().finishes()) {
-        std::printf("  AVERTISSEMENT : %s ne va plus jusqu'à la sortie avec les règles de cette simulation (2.112 : 22) : à recalculer, non testé\n", "tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz");
+        test::tasFixtureOutdated();
         return;
     }
-    CHECK(!map.setBest(best, 83900));  // the same run: nothing studied again
+    CHECK(!map.setBest(best, test::kTasFixtureMs));  // the same run: nothing studied again
     const auto& places = map.places();
     CHECK(places.size() > 40);
     std::vector<int> perSection(map.study().ends.size(), 0);
@@ -452,7 +453,7 @@ TEST_CASE("tas map: on the shipped run, the census of the trajectories, the path
     for (size_t k = 0; k < perSection.size(); ++k) CHECK(perSection[k] > 0);  // every section has its places
     std::printf("  recensement : %zu points d'accroche sur la course livrée\n", places.size());
     const TasRuns runs = map.runs(1);
-    CHECK(!runs.best.empty() && runs.best.ends.size() == map.study().ends.size() && runs.best.timeMs == 83900);
+    CHECK(!runs.best.empty() && runs.best.ends.size() == map.study().ends.size() && runs.best.timeMs == test::kTasFixtureMs);
     CHECK(runs.best.pts.size() / 2 <= TasRunPath::kMaxPoints);
     // A spot searched on this very run (its key) is current and counted; one of another run is not.
     if (places.size() > 10) {
@@ -556,17 +557,19 @@ TEST_CASE("tas map: ADMINISTRATION > TAS, the map and the sections fit at 1280 x
     if (!level) return;
     std::vector<InputFrame> best;
     std::string why;
-    if (!tas::readSeedReplay(std::string("tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz"), "sylvanox_01", best, why)) return;
-    // The real paths and census of the shipped run (the tool's export).
+    if (!tas::readSeedReplay(test::tasFixtureReplay(), "sylvanox_01", best, why)) return;
+    // The real paths and census of a machine's run (the tool's export; 2.112: tests/TasFixtures.h's run).
     tas::TrajectoryOptimizer::Options o;
     tas::MapExport map(content, *level, RunCategory::AnyPercent, o);
-    map.setBest(best, 83900);
-    // 2.112: a run of an older simulation (21) no longer reaches the exit: the fixture is to be computed again.
-    if (map.places().size() < 10) {
-        std::printf("  AVERTISSEMENT : %s ne va plus jusqu'à la sortie avec les règles de cette simulation (2.112 : 22) : à recalculer, non testé\n", "tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz");
+    map.setBest(best, test::kTasFixtureMs);
+    // A run of an older simulation no longer reaches the exit (2.112): the fixture is to be computed again.
+    if (!map.study().finishes()) {
+        test::tasFixtureOutdated();
         return;
     }
-    map.setStart(best, 83900);
+    CHECK(map.places().size() >= 10);
+    if (map.places().size() < 10) return;
+    map.setStart(best, test::kTasFixtureMs);
     const TasRuns runs = map.runs(1);
     std::vector<tas::TrajectorySpot> reports;
     for (size_t i = 0; i < map.places().size(); i += 3) {
@@ -910,18 +913,40 @@ TEST_CASE("tas best run: the tab plays the best run of this computer against the
     LevelFingerprints fps;
     const LevelFingerprint* fp = fps.get(g.content, "sylvanox_01");
     if (!fp) return;
-    // The best run of this computer's trainings: the old 1:23.900 run (slower than the TAS shipped today: its losses circled).
-    const fs::path local = TasTraining::localRoot() / "sylvanox_01";
+    // The best run of this computer's trainings, slower than the TAS the level shows today: its losses circled. 2.112: both
+    // of the simulation 22 (the run shipped in data/tas and the old 1:23.900 run are of the 21st) — the TAS shown,
+    // tests/TasFixtures.h's (1:25.417) as a run downloaded from Cosmic Online and verified here; the best run here, the
+    // first run of the training it comes from (tests/data/tas_assembly, 1:25.567), verified and written as cosmic_tas
+    // writes one.
+    const fs::path local = TasTraining::localRoot() / "sylvanox_01", shown = Paths::userDir() / "tas_best_shown";
     std::error_code ec;
     fs::create_directories(local, ec);
-    fs::copy_file("tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz", local / "ANY_PERCENT.cprz", fs::copy_options::overwrite_existing, ec);
-    fs::copy_file("tests/data/tas_old/sylvanox_01/ANY_PERCENT.json", local / "ANY_PERCENT.json", fs::copy_options::overwrite_existing, ec);
+    fs::create_directories(shown / "sylvanox_01", ec);
+    for (const char* f : {"ANY_PERCENT.cprz", "ANY_PERCENT.json"})
+        fs::copy_file(test::tasFixtureRoot() / "sylvanox_01" / f, shown / "sylvanox_01" / f, fs::copy_options::overwrite_existing, ec);
+    struct Downloaded {
+        fs::path before = tasDownloadedRoot();
+        ~Downloaded() { setTasDownloadedRoot(before); }
+    } downloaded;
+    setTasDownloadedRoot(shown);
+    if (auto level = g.content.loadLevel("sylvanox_01")) {
+        std::vector<InputFrame> slower;
+        std::string why;
+        if (tas::readSeedReplay("tests/data/tas_assembly/sylvanox_01_ANY_PERCENT.cprz", "sylvanox_01", slower, why))
+            if (const tas::Verified v = tas::recordAndVerify(g.content, *level, *fp, RunCategory::AnyPercent, slower, 0); v.ok) {
+                CHECK(FileUtil::writeBinary(tasReplayPath(v.record, TasTraining::localRoot()), v.bytes));
+                CHECK(writeTasFile(tasFilePath("sylvanox_01", RunCategory::AnyPercent, TasTraining::localRoot()), v.record));
+            }
+    }
     const auto shipped = tasFor(g.content, fps, "sylvanox_01", RunCategory::AnyPercent);
-    if (!shipped || !bestTasAmong("sylvanox_01", RunCategory::AnyPercent, fp->hash, {TasTraining::localRoot()})) {
-        std::printf("  AVERTISSEMENT : course livrée ou ancienne course non valide pour cette version : non testé\n");
+    const auto mine = bestTasAmong("sylvanox_01", RunCategory::AnyPercent, fp->hash, {TasTraining::localRoot()});
+    if (!shipped || !mine) {
+        std::printf("  AVERTISSEMENT : les courses de tests/data (TAS affiché, course de cet ordinateur) ne sont pas de cette version : à recalculer, non testé\n");
         fs::remove_all(local, ec);
+        fs::remove_all(shown, ec);
         return;
     }
+    CHECK(mine->timeMs > shipped->timeMs);  // (slower: what it loses is circled)
     AdminTas page(g, [](const std::string&, bool) {}, [](const ApiResult&) { return false; });
     tasadmin::Local l;
     l.levelId = "sylvanox_01";
@@ -975,7 +1000,7 @@ TEST_CASE("tas best run: the tab plays the best run of this computer against the
         CHECK(!overlaps(L.bestReplay, L.bestMap) && !overlaps(L.bestTimeline, L.bestSections) && !overlaps(L.bestReplay, L.bestTimeline));
         bool header = false;
         for (const auto& tx : L.texts) header = header || tx.text.find("Pas encore de candidate") != std::string::npos;
-        CHECK(header);  // (no training here: the best run verified on this computer, said so — 1:23.900 against 1:12.908)
+        CHECK(header);  // (no training here: the best run verified on this computer, said so — 1:25.567 against 1:25.417)
         std::printf("  [%s] meilleure course : %d cercles, %d sections\n", lang == Language::French ? "fr" : "en", L.bestCircles, L.bestSectionRows);
         fits(L, ui);
     }
@@ -985,7 +1010,7 @@ TEST_CASE("tas best run: the tab plays the best run of this computer against the
     // the game; here written as the tool writes them. At 1280 x 720 and 1920 x 1080, in French and in English.
     {
         std::string err;
-        auto old = GhostStore::loadReplay(fs::path("tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz"), &err);
+        auto old = GhostStore::loadReplay(local / "ANY_PERCENT.cprz", &err);  // (the best run of this computer)
         const auto oldRun = bestTasAmong("sylvanox_01", RunCategory::AnyPercent, fp->hash, {TasTraining::localRoot()});
         CHECK(old && oldRun && oldRun->splits.size() >= 3 && shipped->splits.size() >= 3);
         if (!old || !oldRun || oldRun->splits.size() < 3 || shipped->splits.size() < 3) return;
@@ -1086,6 +1111,7 @@ TEST_CASE("tas best run: the tab plays the best run of this computer against the
     }
     i18n::setLanguage(Language::French);
     fs::remove_all(local, ec);
+    fs::remove_all(shown, ec);
 }
 
 // (docs/TAS.md « À propos de l'IA »): ADMINISTRATION › TAS › IA has a small « À propos » button; it opens a window

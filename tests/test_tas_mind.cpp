@@ -1,10 +1,12 @@
 // The TAS's mind (tools/tas/Trajectory.h, Memory.h, Director.h; docs/TAS.md « L'IA du TAS »): the
 // memory keeps the best maneuver of a configuration (a larger lead replaces it, a smaller one does
-// not), on disk and back, a broken file being an empty memory; on the run shipped for sylvanox_01
-// (ANY%), the trajectories find the double jump at 7.9 s (more than a second ahead), and the second
-// time the memory plays it at once; the shipped run never goes through a solid; every thought is
-// worded, and the progress file keeps the mind.
+// not), on disk and back, a broken file being an empty memory; on a machine's run of sylvanox_01
+// (ANY%, tests/TasFixtures.h's, the simulation 22), the trajectories find the double jump at 62.8 s
+// (more than a second ahead), and the second time the memory plays it at once; a join that keeps a
+// lead to CP1 is offered to a branch; the run never goes through a solid; every thought is worded,
+// and the progress file keeps the mind.
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
@@ -22,6 +24,7 @@
 #include "game/online/LevelFingerprint.h"
 #include "game/tas/TasFile.h"
 #include "game/tas/TasProgress.h"
+#include "tests/TasFixtures.h"
 #include "tests/TestFramework.h"
 #include "tools/tas/Course.h"
 #include "tools/tas/Memory.h"
@@ -144,7 +147,13 @@ TEST_CASE("tas mind: the memory written from several threads at once stays whole
     fs::remove_all(dir, ec);
 }
 
-TEST_CASE("tas mind: the trajectories find the double jump at 7.9 s, the memory plays it again at once") {
+// 2.112: on the run of the tests (1:25.417, the simulation 22). Before, on the run of 2.100 (the simulation 21), one
+// place did it all: the double jump at 7.9 s re-joined the run more than a second earlier and kept its lead to CP1 (not
+// to the exit: the level's moving parts out of phase). Under the zones' own clocks of the simulation 22 a lead of more
+// than a second is found on this run only at the door of the arena of section 6, which starts its clock as she enters:
+// re-joining 3.7 s earlier in it, the run's rest no longer fits its enemies, the lead is kept nowhere. The lead kept to
+// CP1 and offered to a branch is checked where this run has one: the slide and double jump at 3.2 s.
+TEST_CASE("tas mind: the trajectories find the double jump at 62.8 s, the memory plays it again at once; a lead kept to CP1 goes to a branch") {
     ContentDatabase content;
     content.reload();
     LevelFingerprints fps;
@@ -152,7 +161,7 @@ TEST_CASE("tas mind: the trajectories find the double jump at 7.9 s, the memory 
     if (!level) return;
     std::vector<InputFrame> best;
     std::string why;
-    if (!tas::readSeedReplay(std::string("tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz"), "sylvanox_01", best, why)) return;
+    if (!tas::readSeedReplay(test::tasFixtureReplay(), "sylvanox_01", best, why)) return;
     tas::Course course(*level, content, RunCategory::AnyPercent);
     std::vector<std::unique_ptr<tas::Sim>> own;
     std::vector<tas::Sim*> sims;
@@ -160,12 +169,12 @@ TEST_CASE("tas mind: the trajectories find the double jump at 7.9 s, the memory 
         own.push_back(std::make_unique<tas::Sim>(content, *level, course, RunCategory::AnyPercent));
         sims.push_back(own.back().get());
     }
-    // The shipped run never goes through a solid (the check every kept run passes).
+    // The run never goes through a solid (the check every kept run passes).
     CHECK(sims[0]->clipAt(best) < 0.0f);
     const tas::RunStudy study0 = sims[0]->study(best);
-    // 2.112: a run of an older simulation (21) no longer reaches the exit: the fixture is to be computed again.
+    // A run of an older simulation no longer reaches the exit (2.112): the fixture is to be computed again.
     if (!study0.finishes()) {
-        std::printf("  AVERTISSEMENT : %s ne va plus jusqu'à la sortie avec les règles de cette simulation (2.112 : 22) : à recalculer, non testé\n", "tests/data/tas_old/sylvanox_01/ANY_PERCENT.cprz");
+        test::tasFixtureOutdated();
         return;
     }
     const float bestClock = study0.clock;
@@ -175,6 +184,7 @@ TEST_CASE("tas mind: the trajectories find the double jump at 7.9 s, the memory 
     std::mutex m;
     std::vector<TasThought> thoughts;
     size_t leads = 0;
+    float leadSeconds = 0.0f;
     auto slice = [&] {
         tas::Slice s;
         s.best = best;
@@ -185,7 +195,7 @@ TEST_CASE("tas mind: the trajectories find the double jump at 7.9 s, the memory 
         s.offer = [](const std::vector<InputFrame>&, float, const std::string&) {};
         s.onLead = [&](const std::vector<InputFrame>& prefix, size_t through, float lead, const std::string&) {
             std::lock_guard<std::mutex> l(m);
-            if (!prefix.empty() && through >= 1 && lead > 1.0f) ++leads;
+            if (!prefix.empty() && through >= 1 && lead > 0.0f) ++leads, leadSeconds = std::max(leadSeconds, lead);
         };
         s.think = [&](const tas::Thought& t) {
             std::lock_guard<std::mutex> l(m);
@@ -196,8 +206,8 @@ TEST_CASE("tas mind: the trajectories find the double jump at 7.9 s, the memory 
         return s;
     };
     tas::TrajectoryOptimizer::Options o;
-    o.fromClock = 7.6f;
-    o.toClock = 8.0f;
+    o.fromClock = 62.6f;  // (the door of the arena of section 6: 3.7 s ahead where it re-joins the run)
+    o.toClock = 63.0f;
     o.memory = &mem;
     o.level = "sylvanox_01";
 
@@ -209,11 +219,9 @@ TEST_CASE("tas mind: the trajectories find the double jump at 7.9 s, the memory 
     const tas::TrajectorySpot sp = first.spots().front();
     std::printf("  trajectoires : %.3f s, %lld variations, %d images d'avance (%s)\n", static_cast<double>(sp.clock), static_cast<long long>(sp.tried), sp.lead,
                 sp.best.describe().c_str());
-    CHECK(sp.clock > 7.8f && sp.clock < 8.0f);
+    CHECK(sp.clock > 62.7f && sp.clock < 63.0f);
     CHECK(sp.joined && sp.lead >= 120);         // more than a second ahead where it re-joins the run
     CHECK(sp.best.secondAt() > sp.best.pressAt);  // a double jump
-    CHECK(sp.leadThrough >= 1 && sp.leadSeconds > 1.0f);  // still ahead at CP1
-    CHECK(leads >= 1);                           // offered to a branch
     CHECK(a.learned >= 1 && mem.size() >= 1);    // remembered
 
     // The same place again, the memory helping: played at once, the same lead, far fewer attempts.
@@ -222,10 +230,32 @@ TEST_CASE("tas mind: the trajectories find the double jump at 7.9 s, the memory 
     CHECK(b.recalled >= 1);
     CHECK(!second.spots().empty());
     if (!second.spots().empty()) {
+        std::printf("  de mémoire : %lld variation(s) au lieu de %lld, %d images d'avance\n", static_cast<long long>(second.spots().front().tried),
+                    static_cast<long long>(sp.tried), second.spots().front().lead);
         CHECK(second.spots().front().lead == sp.lead);
-        CHECK(second.spots().front().tried * 10 < sp.tried);
-        std::printf("  de mémoire : %lld variation(s) au lieu de %lld\n", static_cast<long long>(second.spots().front().tried), static_cast<long long>(sp.tried));
+        // Far fewer: no grid, only the refinement around the maneuver remembered and the extras — the keys of the four
+        // powers she carries there among them (206 variations against 1 736; at 7.9 s on the run of 2.100, before any
+        // power, it was more than ten times fewer).
+        CHECK(second.spots().front().tried * 8 < sp.tried);
     }
+    // A join that does not carry to the exit on the run's rest but keeps a lead to the end of a section: offered to a
+    // branch. On this run, at 3.2 s: a slide then a double jump re-join the run 0.158 s earlier and keep 0.142 s at CP1
+    // (on the run of 2.100 it was the double jump at 7.9 s, more than a second ahead there).
+    const size_t leadsBefore = leads;
+    tas::TrajectoryOptimizer::Options o1 = o;
+    o1.fromClock = 3.1f;
+    o1.toClock = 3.4f;
+    tas::TrajectoryOptimizer third(o1);
+    third.run(sims, slice());
+    CHECK(third.exhausted());
+    CHECK(third.spots().size() == 1);
+    if (third.spots().empty()) return;
+    const tas::TrajectorySpot cp = third.spots().front();
+    std::printf("  avance gardée : %.3f s, %d images d'avance, %.3f s encore à la fin de la section %zu (%s)\n", static_cast<double>(cp.clock), cp.lead,
+                static_cast<double>(cp.leadSeconds), cp.leadThrough, cp.best.describe().c_str());
+    CHECK(cp.joined && cp.lead > 0 && cp.best.secondAt() > cp.best.pressAt);  // a double jump, earlier where it re-joins
+    CHECK(cp.leadThrough >= 1 && cp.leadSeconds > 0.1f);                      // still ahead at CP1
+    CHECK(leads > leadsBefore && leadSeconds > 0.1f);                         // offered to a branch
     // Every thought said is worded in the player's language, none left with a format's mark.
     bool sawTrajectory = false, sawRecall = false;
     for (const TasThought& t : thoughts) {

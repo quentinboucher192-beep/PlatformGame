@@ -6,7 +6,6 @@
 // gain and tried again on « Réessayer »; the front of the essayeurs stays where a round gains and moves on where it
 // does not; an advice's live status is read back, never assumed; the gaps of a run on the TAS are cut into circles.
 
-#include "game/online/LevelFingerprint.h"
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -22,6 +21,7 @@
 #include "game/tas/TasFile.h"
 #include "game/tas/TasMemoryFile.h"
 #include "game/tas/TasProgress.h"
+#include "tests/TasFixtures.h"
 #include "tests/TestFramework.h"
 #include "tools/tas/Advice.h"
 #include "tools/tas/Course.h"
@@ -33,15 +33,6 @@
 #include "ui/screens/AdminTas.h"
 
 using namespace cosmic;
-
-/// 2.112: the machine's run shipped in data/tas is of simulation 21 (with the rules of 22 it no longer plays to the
-/// exit): what needs it is « à recalculer », said and not tested, as for a shipped run of another version.
-static bool shippedRunPlays() {
-    auto j = cosmic::FileUtil::loadJson("data/tas/sylvanox_01/ANY_PERCENT.json");
-    if (j && cosmic::jget<int>(*j, "simVersion", 0) == cosmic::kSimulationVersion) return true;
-    std::printf("  AVERTISSEMENT : data/tas/sylvanox_01/ANY_PERCENT n'est pas de cette simulation (2.112 : 22) : à recalculer, non testé\n");
-    return false;
-}
 namespace fs = std::filesystem;
 
 namespace {
@@ -174,15 +165,15 @@ TEST_CASE("tas target: target, retry and focus advice go through the file and ba
 }
 
 TEST_CASE("tas target: the course weighs an enemy given a priority in its arena, nothing else changes") {
-    if (!shippedRunPlays()) return;
     ContentDatabase content;
     content.reload();
+    LevelFingerprints fps;
     auto level = content.loadLevel("sylvanox_01");
-    if (!level) return;
+    if (!level || !test::tasFixture(content, fps)) return;  // (a machine's run of this simulation: tests/TasFixtures.h)
     std::vector<InputFrame> run;
     std::string why;
-    if (!tas::readSeedReplay(Paths::toUtf8(tasRoot() / "sylvanox_01" / "ANY_PERCENT.cprz"), "sylvanox_01", run, why)) return;
-    // The shipped run's first arena: its enemies in the order they fall.
+    if (!tas::readSeedReplay(test::tasFixtureReplay(), "sylvanox_01", run, why)) return;
+    // The run's first arena: its enemies in the order they fall.
     tas::ArenaStudier studier(content, *level, RunCategory::AnyPercent);
     const tas::ArenaStudy a = studier.study(run, "o219");
     CHECK(a.zone == "o222" && a.cleared() && a.kills.size() == 6u);
@@ -192,7 +183,7 @@ TEST_CASE("tas target: the course weighs an enemy given a priority in its arena,
         for (const auto& k : a.kills) wave2 += k.wave == 1 ? 1 : 0;
         CHECK(wave2 == 3);
         CHECK(a.rankInWave("o219") >= 1 && a.rankInWave("o219") <= 3);
-        std::printf("  arène o222 de la course livrée : %.3f s → %.3f s ;", static_cast<double>(a.startClock), static_cast<double>(a.clearClock));
+        std::printf("  arène o222 de la course de la machine : %.3f s → %.3f s ;", static_cast<double>(a.startClock), static_cast<double>(a.clearClock));
         for (const auto& k : a.kills) std::printf(" %s %.3f", k.id.c_str(), static_cast<double>(k.clock));
         std::printf("\n");
     }

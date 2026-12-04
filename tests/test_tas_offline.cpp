@@ -4,8 +4,6 @@
 // another administrator holding the lease meanwhile: the training goes on here, said; a refusal TAS_LOCKED while
 // online is still a refusal (the training does not start).
 
-#include "engine/core/FileUtil.h"
-#include <cstdio>
 #include <chrono>
 #include <filesystem>
 #include <memory>
@@ -20,18 +18,10 @@
 #include "game/online/LevelFingerprint.h"
 #include "game/online/OnlineService.h"
 #include "game/tas/TasTraining.h"
+#include "tests/TasFixtures.h"
 #include "tests/TestFramework.h"
 
 using namespace cosmic;
-
-/// 2.112: the machine's run shipped in data/tas is of simulation 21 (with the rules of 22 it no longer plays to the
-/// exit): what needs it is « à recalculer », said and not tested, as for a shipped run of another version.
-static bool shippedRunPlays() {
-    auto j = cosmic::FileUtil::loadJson("data/tas/sylvanox_01/ANY_PERCENT.json");
-    if (j && cosmic::jget<int>(*j, "simVersion", 0) == cosmic::kSimulationVersion) return true;
-    std::printf("  AVERTISSEMENT : data/tas/sylvanox_01/ANY_PERCENT n'est pas de cette simulation (2.112 : 22) : à recalculer, non testé\n");
-    return false;
-}
 namespace fs = std::filesystem;
 
 namespace {
@@ -105,14 +95,15 @@ struct Rig {
         dir = fs::temp_directory_path() / ("cosmic_tas_offline_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
         online.init(OnlineSettings{}, "http://127.0.0.1:9", std::make_unique<Transport>(server), dir);
         tas = std::make_unique<TasTraining>(online);
-        // The version of the level this game plays (its shipped run then starts the training, verified: a point of the curve).
+        // The version of the level this game plays (a run of it then starts the training, verified: a point of the curve;
+        // 2.112: tests/TasFixtures.h's, the run shipped in data/tas being of the simulation 21).
         ContentDatabase content;
         content.reload();
         LevelFingerprints fps;
         const LevelFingerprint* fp = fps.get(content, "sylvanox_01");
         const std::string hash = fp ? fp->hash : std::string(64, 'a');
         tas->hashFor = [hash](const std::string&) { return hash; };
-        tas->seedFor = [](const TasPair&) { return fs::absolute("data/tas/sylvanox_01/ANY_PERCENT.cprz"); };
+        tas->seedFor = [](const TasPair&) { return fs::absolute(test::tasFixtureReplay()); };
         tas->settings().threadsPerJob = 1;
     }
     ~Rig() {
@@ -153,7 +144,7 @@ struct Rig {
 }  // namespace
 
 TEST_CASE("tas offline: a training starts without the server, its work goes with the lease once it answers, once") {
-    if (!shippedRunPlays()) return;
+    if (!test::tasFixturePlays()) return;
     if (TasTraining::toolPath().empty()) return;
     Rig r;
     const TasPair p{"sylvanox_01", RunCategory::AnyPercent};
