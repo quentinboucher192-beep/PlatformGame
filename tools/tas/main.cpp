@@ -2004,6 +2004,8 @@ int main(int argc, char** argv) {
     // kPlatformFocus s sooner at least, the round on its section (like a wait's: every essayeur there, the plans offered to
     // the beam as leads, an early arrival at the section's end carried by a branch). --no-platforms: off.
     const bool platformsOn = tas::SearchOptions::platformPlansByDefault.load();
+    // (--no-platform-rounds: the boarding plans of the beam kept, the best run's passages not studied, no round on them)
+    const bool platformRounds = platformsOn && !flag("--no-platform-rounds");
     constexpr float kPlatformSay = 0.25f;   // s lost: a passage said
     constexpr float kPlatformFocus = 0.5f;  // s: lost at least, and a plan that gets past the platforms this much sooner: a round
     constexpr int kPlatformRounds = 2;      // rounds given to the same passage (its zone in its section) at most
@@ -3049,7 +3051,7 @@ int main(int argc, char** argv) {
             if (!waitPlan && arenasOn)
                 waitPlan = planArenas(*rzSimsFor(1).front(), b, [&](const std::string& k) { return waitRounds[k] >= kArenaRounds; });
             // 2.120: and its moving platforms (planPlatforms), when neither a wait nor an arena asks for the round.
-            if (!waitPlan && platformsOn)
+            if (!waitPlan && platformRounds)
                 waitPlan = planPlatforms(*rzSimsFor(1).front(), b, [&](const std::string& k) { return waitRounds[k] >= kPlatformRounds; });
             drainAll();
         }
