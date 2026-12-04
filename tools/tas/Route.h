@@ -8,25 +8,29 @@
 //
 // * The places: along the top of every solid floor, one-way platform and crumbling platform of a span of the level
 //   (one every 16 px, room for her body above, out of spikes and deadly liquids), up the ladders. The places joined by
-//   walking are a floor (a segment).
-// * The moves: walking along a floor (at her full running speed), climbing a ladder, and from each floor to each other
-//   one within reach, from its best takeoffs, standing and at full speed, every move of the raid's library
-//   (game/raid/nav/Maneuver.h: a drop, the jumps held more or less, the double and triple jump, a dash in the air or on
-//   the ground, the long jump, the impulse, the wall jumps): the FASTEST that lands on that floor, per set of powers it
-//   needs (a move that needs the dash is kept beside the one that does not). The bounce pads launch the body in the
-//   simulation as they launch Nova. A power gate whose power the level gives is open in the copy; the moves that cross
-//   it need that power.
+//   walking or a ladder are a floor (a segment).
+// * The moves: walking along a floor (at her fastest sustained speed there, simulated: running, or the dash chained when
+//   she carries it), climbing a ladder, and from each floor to each surface of another floor within reach, from its two
+//   best takeoffs, standing and at full speed, every move of the raid's library (game/raid/nav/Maneuver.h: a drop, the
+//   jumps held more or less, the double and triple jump, a dash in the air or on the ground, the long jump, the impulse,
+//   the wall jumps of a chimney) and the climbs of a wall in front (Climb: the double jump, the slide that gives the air
+//   jump back, the wall jump, the double jump straight up along the wall — as the runs climb): the FASTEST that lands on
+//   that surface, per set of powers it needs (a move that needs the dash is kept beside the one that does not). The
+//   bounce pads launch the body in the simulation as they launch Nova. A power gate whose power the level gives is open
+//   in the copy; the moves that cross it need that power.
 // * What Nova can do at a place depends on what she carries: the itinerary is searched on (place, powers), a tablet of
 //   the span adding its power when the way passes it.
-// * Not in it: the moving platforms (their place depends on their zone's clock: 2.120), the enemies, the doors that a
-//   mechanism opens (a closed door blocks; with `openDoors`, it is open and the moves through it are marked: a section
-//   behind a mechanism is the waits' and the arenas' — 2.118, 2.119).
+// * Not in it: the moving platforms (their place depends on their zone's clock: 2.120), the enemies, the grapple, the
+//   glide and the teleport (BodySim does not play them), the doors that a mechanism opens (a closed door blocks; with
+//   `openDoors`, it is open and the moves through it are marked: a section behind a mechanism is the waits' and the
+//   arenas' — 2.118, 2.119).
 //
 // What uses it: studyRoutes (the best run's sections against the graph's fastest itinerary: --route-report), the route
-// planner (planAlong: the planner's copy aimed at each floor of the itinerary in turn, then at the section's end), the
-// beam (SearchOptions::routePlans: those plans offered as leads, source « route ») and a training (main.cpp: the round
-// on the section where the itinerary beats the best run the most). Never a bound: an itinerary is made of the moves the
-// library has, not of every move there is (docs/TAS.md: the best run beats it in some sections).
+// planner (RoutePlanner::along: the planner's copy aimed at each floor of the itinerary in turn, then at the section's
+// end), the beam (SearchOptions::routePlans: those plans offered as leads, source « route ») and a training (main.cpp,
+// planRoutes: a faster run verified at once, or the round on the section where a plan along an itinerary, played in the
+// real game, beats the best run). Never a bound: an itinerary is made of the moves the library has, not of every move
+// there is (docs/TAS.md: the best run beats it in a section, tests/test_tas_route.cpp).
 //
 // Deterministic, generic (nothing here knows a level). Tool code only: nothing of the simulation changes.
 
@@ -183,7 +187,9 @@ struct RouteStudy {
 /// distinct ways (other floors), the run's own floors and moves there.
 RouteStudy studyRoutes(Sim& sim, const RunStudy& g, const ContentDatabase& content);
 /// One line for the log (French, like the tool's log).
-std::string describeRouteSection(const RouteSection& r, const RouteGraph* graph = nullptr);
+std::string describeRouteSection(const RouteSection& r);
+/// An itinerary's moves through the air (French: the move, from where to where, its frames), for the log.
+std::string describeItinerary(const RouteGraph& graph, const RouteGraph::Itinerary& it);
 
 /// The section's graph (built at its start from the world, `w`) and its fastest itinerary to `target` (a waypoint of
 /// `course`), cached per section and doors (one per thread; graphs shared by the threads of a process).

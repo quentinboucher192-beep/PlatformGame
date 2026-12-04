@@ -130,6 +130,8 @@ cmake --build build --target cosmic_tas
 | `--arena-search <replay> [--arena-zone <objet>]` | (2.119) la recherche de la section de la première arène du replay (ou de celle-là) depuis l'image où ses portes se ferment, `--budget` minutes : la fin de la section et le temps de l'arène, puis rien d'autre (mesurer le planificateur seul) |
 | `--platforms`, `--platform-rounds`, `--no-platforms` | (2.120, **éteints par défaut** : la mesure) les plans d'embarquement dans le faisceau ; avec `--platform-rounds`, aussi le tour sur le passage aux plateformes où la meilleure course perd du temps ; `--no-platforms` les garde éteints ; voir [Les plateformes et l'horloge des zones](#les-plateformes-et-lhorloge-des-zones-2120) |
 | `--platform-report <replay> [--platform-report <replay>]… [--platform-joins] [--platform-plans]` | (2.120) les passages de chaque course aux plateformes mobiles (le temps à attendre, tombée ou à remonter, porté, sans avancer ; chaque embarquement avec l'horloge de sa zone et la phase de la plateforme) ; `--platform-joins`, avec deux courses ou plus : chaque raccord à un point de passage d'une arrivée plus tôt avec la suite d'une autre : finit-il plus tôt, sinon ce qui diffère (Nova, les horloges des zones, chaque cycle et l'écart modulo sa période) et si une pause qui remet les cycles en phase le sauve ; `--platform-plans` : depuis l'état de la course avant chaque passage où elle perd du temps, les plans du planificateur et ceux d'embarquement joués dans le vrai jeu ; puis rien d'autre |
+| `--routes`, `--no-routes` | (2.121, **éteint par défaut** en attendant la mesure) le graphe de routes : ses plans dans le faisceau et, dans un entraînement, la course plus rapide vérifiée aussitôt ou le tour sur la section où un de ses itinéraires, joué dans le vrai jeu, bat la meilleure course ; voir [Le graphe de routes](#le-graphe-de-routes-2121) |
+| `--route-report <replay> [--route-report <replay>]… [--route-plans] [--route-trace <x0> <x1>]`, `--route-survey` | (2.121) chaque section de chaque course contre le graphe de routes (son itinéraire le plus rapide, les itinéraires par d'autres sols, les sols et les doubles sauts de la course) ; `--route-plans` : le planificateur le long des itinéraires, et le planificateur seul, joués dans le vrai jeu depuis l'état de la course au début de la section ; `--route-trace` : la course image par image entre deux x ; `--route-survey` : sans course, le graphe de chaque section depuis le niveau chargé ; puis rien d'autre |
 
 La course trouvée est **vérifiée** avant d'être écrite ; un fichier qui garde une course plus
 rapide (ou égale) du même niveau et de la même simulation n'est pas remplacé. Arrêtée (fichier ou
@@ -2588,6 +2590,158 @@ recherche en 2.111.1) ; **choisir quand réveiller une zone** (le réveil se fai
 ci-dessus) ; **le raccord remis en phase par une pause** dans l'assemblage (un raccord sauvé sur 30). La copie du
 planificateur ne sait pas encore qu'une zone endormie ne bouge pas (`Terrain` fait bouger ses plateformes dès qu'elles sont à
 moins de 720 px du point qu'on lui donne) : le planificateur d'embarquement ne planifie donc que dans une zone éveillée.
+
+## Le graphe de routes (2.121)
+
+`tools/tas/Route.h`. **La question** : l'IA optimise très bien le chemin qu'elle a, mais n'en essaie presque jamais un
+vraiment autre — un début qui marche est gardé, et rien ne renvoie le faisceau regarder cet endroit-là de nouveau. Le plan :
+une carte des endroits où Nova peut se tenir, reliés par les sauts, doubles sauts, sauts au mur, dashs et chutes qu'elle peut
+réellement y faire, calculée depuis la vraie physique ; on y cherche l'itinéraire le plus rapide de chaque section, que le
+planificateur et le faisceau réalisent ensuite image par image.
+
+### Ce que la mesure a montré d'abord
+
+`--route-report` (`studyRoutes`) : pour chaque section d'une course, le graphe bâti depuis le monde de la course au début de
+la section (ses portes, ses barrières, les pouvoirs que Nova porte), l'itinéraire le plus rapide de là jusqu'à la fin de la
+section, les itinéraires **par d'autres sols** (une suite de sols différente, à 50 % au plus du plus rapide), les sols de la
+course et ce qu'elle y fait ; `--route-plans` joue en plus, dans le vrai jeu, le planificateur le long des trois premiers
+itinéraires et le planificateur seul, depuis l'état de la course au début de la section (Nova en main).
+
+**Le double saut au départ de `sylvanox_01`.** Nova l'a dès le départ (`airJumps` 1, aucun pouvoir au départ du niveau) ; les
+deux courses des tests **s'en servent dès le début** : la 1:25.567 (`ANY_PERCENT_receptor_wait.cprz`) à 0,317 s (pieds en
+(184, 887), 9 doubles sauts dans la section 1), la 1:18.867 (`ANY_PERCENT.cprz`) à 0,550 s (8 dans la section 1). Le graphe,
+lui, monte la première marche (o5, 48 px) d'un saut simple depuis x 287, puis enchaîne 4 doubles sauts : ses deux itinéraires
+de la section 1 (sols 1-2-4-5-7-8-9 en 9,372 s, 1-2-4-5-6-7-8-9 en 9,581 s ; la course passe par le sol 6, le oneway o46),
+**joués dans le vrai jeu, finissent la section à 9,108 et 9,117 s** — la course : 9,092 s (la 1:25.567) et 9,108 s (la
+1:18.867) ; le planificateur seul, du même état : 10,408 s. Sur ces deux courses, le début n'est donc pas un chemin sans
+double saut gardé par défaut : le graphe ne trouve pas de départ plus rapide.
+
+**Section par section** (les deux courses des tests ; « le graphe » : son itinéraire le plus rapide, ses coûts en images
+simulées ; « itinéraires » : par d'autres sols à 50 % ; « dans le jeu » : le meilleur plan le long d'eux joué dans le vrai jeu) :
+
+| Section | 1:25.567 : la course | le graphe | itinéraires | dans le jeu | 1:18.867 : la course | le graphe | dans le jeu |
+|---|---|---|---|---|---|---|---|
+| 1 (départ → o63) | 9,092 s | 9,372 s | 2 | 9,108 s (+0,017) | 9,108 s | 9,372 s | 9,108 s (0) |
+| 2 (→ o140) | 15,083 s | aucun (bloqué en (3450, 800)) | — | — | 14,542 s | aucun | — |
+| 3 (→ o206) | 15,158 s | aucun (plateformes o186-o188) | — | — | 9,117 s | aucun | — |
+| 4 (→ o252, arène o222) | 10,042 s | 3,307 s, porte ouverte | 3 | ne la finit pas | 10,967 s | 3,250 s, porte ouverte | ne la finit pas |
+| 5 (→ o311) | 11,925 s | aucun (l'ascenseur o266) | — | — | 10,075 s | aucun | — |
+| 6 (→ o359, le boss) | 21,025 s | 3,910 s, porte ouverte | 4 | ne la finit pas | 21,783 s | 3,910 s, porte ouverte | ne la finit pas |
+| 7 (→ la sortie) | 3,242 s | 2,833 s | 12 | **85,508 s** au lieu de 85,567 s (−0,059) | 3,275 s | 2,833 s | 79,125 s au lieu de 78,867 s (+0,258) |
+
+Ce qui se lit, sans l'arranger :
+
+* **Le graphe ne couvre que les sections de mouvement** : 1 et 7 entières, 2 jusqu'au trou de 224 px après o123 (x 3 450).
+  Les sections 3 et 5 passent par des plateformes mobiles (leur place dépend de l'horloge de leur zone : 2.120), qui ne sont
+  pas dans le graphe ; les sections 4 et 6 n'ont d'itinéraire que les portes ouvertes (l'arène, le boss : un mécanisme, pas un
+  chemin — leurs plans ne finissent jamais la section, la porte reste fermée).
+* **La section 2 a montré deux choses que le graphe ne savait pas faire.** (1) La racine o73 (208 px) : la course la monte par
+  un saut, un double saut, puis, en retombant contre elle, une glissade qui rend le double saut, un saut au mur, un double
+  saut, encore une glissade et un double saut **droit le long du mur** (la direction lâchée une image : la glissade s'arrête,
+  le saut qu'elle a rendu reste) — `--route-trace 1850 1935`. La bibliothèque des raids ne connaît que les sauts au mur d'une
+  cheminée ; le graphe a maintenant ces **escalades** (`Climb` : avant le mur, les sauts au mur, puis ces « recharges ») et
+  passe o73. (2) Le trou après o123 : la course le franchit en sortant du bord (le temps de coyote), un dash à plat, un double
+  saut, et rattrape le mur d'en face par une glissade ; aucun mouvement du graphe ne le fait encore.
+* **Les itinéraires différents existent** (12 dans la section 7 à 50 %, 2 dans la section 1), mais sur `sylvanox_01` la course
+  optimisée est déjà sur l'un des plus rapides : la meilleure réalisation du graphe fait **−0,059 s** sur la 1:25.567 (la
+  section 7 par les sols 0-10-12-9, une course plus rapide vérifiée aussitôt dans un entraînement : 1:25.508), **+0,258 s** sur
+  la 1:18.867 (qui passe par le sol 6, un autre chemin, plus rapide que les trois du graphe dans le jeu).
+* **L'écart du graphe n'est pas réel tel quel** : ses temps sont ceux de ses mouvements (une marche à 150 px/s, 273 px/s avec
+  le dash enchaîné, mesurés en simulant ; un saut de la bibliothèque), pas ceux du faisceau, qui fait mieux (les doubles sauts
+  au coyote, les dashs enchaînés en l'air) ; sur la section 7, le graphe annonce 2,833 s, ses plans font 3,2 à 4,2 s dans le jeu
+  (la course : 3,24 et 3,28 s).
+
+**Un deuxième niveau : `aethra_01`**, choisi par `--route-survey` (le graphe de chaque section depuis le niveau chargé, sans
+course) : sa section 3 (de o148, la Clairière, à o213, le Sous-bois, la canopée en étages) a **12 itinéraires par d'autres
+sols** à 50 % du plus rapide, et Nova y a le dash dès le départ (les pouvoirs du graphe : dash, impulsion, sauts) ; les autres
+niveaux sondés en ont moins (`sylvanox_01` 2 sections sur 7 avec plusieurs itinéraires, `pyralis_04` aucune, `glacior_02`
+aucune) ou ne donnent pas de course entière en 20 min (`sylvanox_02` : son arène de la section 5). Sur la course de départ
+d'une recherche d'une minute (les trois premières sections, 21,9 s) :
+
+| Section | la course | le graphe | itinéraires | sols (course / graphe) |
+|---|---|---|---|---|
+| 1 | 8,017 s | 7,887 s | 1 | les mêmes |
+| 2 | 6,833 s | aucun (bloqué en (2170, 608)) | — | — |
+| 3 | 7,050 s | 6,587 s | 12 (le 2e : 6,705 s) | 0-11-12-1-3-5 / 0-11-13-2-3-5 |
+
+La section 3 y est **un autre chemin que celui de la course**, annoncé 0,46 s plus rapide ; joués dans le vrai jeu, les plans le
+long des trois premiers itinéraires (et le planificateur seul) ne finissent pas la section (le dernier saut vers o213, en haut).
+
+**Jamais une borne.** Un itinéraire du graphe est fait des mouvements que sa bibliothèque connaît, pas de tous ceux qui
+existent : la course bat le graphe dans la section 1 de `sylvanox_01` (9,092 s contre 9,372 s). Une borne qui dépasse la
+vérité élague des états qui finissaient plus vite : le plancher (2.111.1) ne s'en sert donc pas (le test le vérifie).
+
+### Le graphe
+
+* **Les places** : le dessus de chaque sol, plateforme à sens unique et plateforme qui s'effrite d'une portion du niveau (la
+  section, 640 px de chaque côté), une tous les 16 px, la place pour le corps de Nova au-dessus, hors des pics et des liquides
+  mortels ; les échelles, tous les 16 px. Les places reliées en marchant ou par une échelle forment un **sol**.
+* **Les mouvements**, tous simulés (`BodySim`, la copie de Nova du planificateur, vérifiée contre le vrai `Player`) : marcher
+  (au plus vite qu'elle tient sur un sol : 150 px/s en courant, 273 px/s en enchaînant les dashs, mesurés en simulant les
+  deux), monter à l'échelle, et de chaque sol vers chaque surface d'un autre sol à portée, depuis ses deux meilleurs départs, à
+  l'arrêt et lancée, **chaque** mouvement de la bibliothèque des raids (chute, sauts tenus plus ou moins, double et triple
+  saut, dash en l'air et au sol, saut long, impulsion, sauts au mur d'une cheminée) et les escalades d'un mur devant : **le
+  plus rapide** qui se pose sur cette surface, par ensemble de pouvoirs qu'il demande. Son coût : les images de la simulation.
+  Les trampolines lancent le corps comme dans le jeu ; une barrière de pouvoir que le niveau donne est ouverte, les mouvements
+  qui la traversent demandent ce pouvoir.
+* **Les pouvoirs** : l'itinéraire est cherché sur (place, pouvoirs portés) ; une tablette au-dessus d'une place (à un saut)
+  ajoute le sien.
+* **Pas dedans** : les plateformes mobiles, les ennemis, le grappin, le planeur et la téléportation (que `BodySim` ne joue
+  pas), les portes qu'un mécanisme ouvre (fermées, elles bloquent ; le rapport les ouvre pour dire qu'une section est derrière
+  un mécanisme).
+
+Bâti en 50 à 400 ms par section (150 à 370 places, 450 à 1 170 mouvements, 1 700 à 8 500 simulations), une fois par section et
+par état des portes dans un processus (partagé par les fils).
+
+### Les itinéraires
+
+Dijkstra sur (place, pouvoirs) jusqu'à une place où le corps touche la boîte de la fin de la section ; les **itinéraires par
+d'autres sols** : chacun le plus rapide avec un changement de sol d'un itinéraire déjà trouvé interdit, de plus en plus
+(12 au plus, à 50 % au plus du plus rapide).
+
+### Le planificateur le long d'un itinéraire
+
+`RoutePlanner` : la copie du planificateur (`planOn`, sur `Terrain` : les plateformes mobiles là où elles seront) visant
+**chaque sol où l'itinéraire se pose**, tour à tour (n'importe où sur lui : la première arrivée), puis la fin de la section
+(la distance du niveau) ; chaque étape repart de l'état où la précédente laisse la copie (ses plateformes à leur image :
+`planOn` reçoit maintenant le `Terrain::Run` d'où partir). Il s'arrête à une tablette (le pouvoir change Nova : le vrai jeu
+décide) ou quand une étape n'arrive pas. 70 à 280 ms par itinéraire.
+
+### Dans la recherche
+
+`SearchOptions::routePlans` (`--routes`) : au début de chaque section, puis toutes les 24 générations depuis le meilleur état
+du faisceau au sol, l'itinéraire le plus rapide et le plus rapide par d'autres sols, planifiés le long et **proposés au faisceau
+comme des pistes** (source `route`, « graphe des routes ») : joués dans le vrai jeu, leurs états gardés sur leur mérite, le
+faisceau partant d'eux ; 4 appels au plus par section, aucun dans une section sans itinéraire. Le journal : « Graphe des
+routes : n appels, n plans (n arrivent dans la copie), n gardés par les faisceaux, n arrivés au bout de leur section, n
+sections gagnées ».
+
+### Dans un entraînement
+
+À chaque nouvelle meilleure course, quand ni une attente, ni une arène, ni des plateformes ne demandent le tour : chaque
+section étudiée et dite (journal ; l'onglet IA : « Le graphe des routes traverse la section 7 en 2.8 s (la meilleure course :
+3.2 s) ; 12 itinéraires par d'autres sols. ») ; dans chaque section qui a un itinéraire (pas derrière un mécanisme), le
+planificateur le long des trois premiers, depuis l'état de la meilleure course au début de la section, joué dans le vrai jeu :
+un plan qui finit la section plus tôt, la suite de la meilleure course reprise après (ou la course finie, à la dernière
+section) : une course plus rapide **vérifiée aussitôt** (source `route`, pensée « route_gain ») ; quand un plan finit la section
+0,25 s plus tôt au moins, **le tour suivant cherche cette section** comme pour une attente (tous les essayeurs, les plans
+proposés au faisceau comme des pistes, l'arrivée en avance portée par une branche ; pensée « route_focus ») ; deux tours au plus
+par section. L'étude d'une meilleure course : 1,7 à 3,6 s.
+
+### Mesure du graphe de routes (A/B)
+
+*(À venir : la mesure attend une machine calme ; le protocole est celui de 2.118 à 2.120 — chaque bras lancé comme le jeu le
+lance, 20 min, les deux bras d'une graine ensemble, trois graines sur `sylvanox_01` depuis la course 1:25.567 et trois sur
+`aethra_01` de rien ; A `--no-routes`, B `--routes`.)*
+
+### Ce qui n'a pas été construit, et pourquoi
+
+* **Un plancher tiré du graphe** : il n'est pas admissible (ci-dessus : la course le bat dans une section) ; prouver qu'un
+  chemin plus court n'existe pas demanderait tous les mouvements, pas une bibliothèque.
+* **Les plateformes mobiles dans le graphe** : leur place dépend de l'horloge de leur zone (2.120) ; un itinéraire qui en a
+  besoin dépend de quand Nova y arrive.
+* **Le trou de la section 2 de `sylvanox_01`** (coyote, dash à plat, double saut, glissade contre le mur d'en face) et le
+  grappin, le planeur, la téléportation : à ajouter à la bibliothèque des mouvements (et à `BodySim` pour les pouvoirs).
 
 ## « À propos » de l'IA (fenêtre d'explication)
 

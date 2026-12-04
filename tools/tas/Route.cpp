@@ -204,19 +204,20 @@ float sustainedSpeed(const PlayerConfig& cfg, const Kit& kit, int64_t* steps) {
     return best;
 }
 
-/// 2.121: a climb the raid's library has not — up a wall in front: the jump toward it (the double jump, the impulse on
-/// the way up), a wall jump off it (it gives the air jumps back), then the double jump, the impulse or a dash upward
-/// after it, steered back over the wall onto its top. A TAS climbs a single wall so (sylvanox_01, section 2: the root
-/// o73, 208 px, without the dash).
+/// 2.121: a climb the raid's library has not — up a single wall in front of the takeoff, as the run of the tests climbs
+/// the root o73 of sylvanox_01 (208 px, without the dash): the jump toward the wall, the double jump; falling against it
+/// she slides, and the slide gives the air jumps back (BodySim, Player: entering WallSlide); then a wall jump (the jump
+/// pressed while pushing toward the wall), the double jump after it, steered back toward the wall; and each time she slides
+/// again, a « refill »: the direction let go for one step (the slide ends, the air jump it gave stays) and the jump pressed —
+/// a double jump straight up along the wall. The impulse or an upward dash may end it.
 struct Climb {
     int8_t dir = 1;           // toward the wall
     uint8_t before = 0;       // steps after the takeoff for the double jump before the wall (0: none)
     uint8_t impBefore = 0;    // ... for the impulse (0: none)
-    uint8_t wallAt = 0;       // steps after the takeoff before the first wall jump (0: as soon as it slides: the height of
-                              // the double jump kept when later)
-    uint8_t walls = 1;        // wall jumps
+    uint8_t walls = 1;        // wall jumps (the first ones at each slide)
     uint8_t after = 0;        // steps after the last wall jump for the double jump (0: none)
-    uint8_t impAfter = 0;     // ... for the impulse
+    uint8_t refills = 0;      // then the double jumps straight up at each slide
+    uint8_t impAfter = 0;     // steps after the last wall jump for the impulse (0: none)
     uint8_t dashAfter = 0;    // ... for a dash upward toward the target
     uint32_t needs() const {
         uint32_t n = 0;
@@ -235,26 +236,28 @@ int simulateClimb(const Climb& c, const Body& start, const BodySim& sim, raid::n
     const uint32_t jumpBit = 1u << static_cast<int>(Action::Jump);
     Body b = start;
     uint32_t prev = 0;
-    int takeoff = -1, wallJumps = 0, lastWall = -1000, lastSide = 0;
+    int takeoff = -1, wallJumps = 0, refills = 0, lastWall = -1000, lastRefill = -1000;
     track.clear();
     arena.begin();
     for (int t = 0; t < maxSteps; ++t) {
         uint32_t held = 0;
         int mx = c.dir, my = 0;
         if (takeoff < 0 && !b.grounded && t > 0) takeoff = t;
+        const bool slides = b.state == PlayerState::WallSlide;
         if (takeoff < 0) {
             held |= jumpBit;  // the jump, toward the wall
         } else {
             const int s = t - takeoff;
-            if (wallJumps == 0) {
+            if (wallJumps == 0 && refills == 0) {
                 if (s < 40) held |= jumpBit;
-                if (c.before && s >= c.before && s < c.before + 30) held = (s == c.before ? 0u : jumpBit) | (s == c.before + 1 ? jumpBit : 0u) | (s > c.before + 1 ? jumpBit : 0u);
+                if (c.before && s == c.before) held &= ~jumpBit;
+                if (c.before && s > c.before && s < c.before + 30) held |= jumpBit;
                 if (c.impBefore && s == c.impBefore && kit.hasImpulse()) held |= 1u << kit.impulseKey;
-            } else {
+            }
+            if (wallJumps > 0) {
                 const int a = t - lastWall;
                 if (a < 18) held |= jumpBit;  // the wall jump held (let go at once, it is cut to half its height)
-                if (wallJumps >= c.walls) mx = raid::nav::steerTo(targetX, b, cfg);
-                else mx = -lastSide;  // on toward the other wall
+                mx = raid::nav::steerTo(targetX, b, cfg);
                 if (wallJumps >= c.walls) {
                     if (c.after && a == c.after) held &= ~jumpBit;
                     if (c.after && a > c.after && a < c.after + 30) held |= jumpBit;
@@ -262,24 +265,22 @@ int simulateClimb(const Climb& c, const Body& start, const BodySim& sim, raid::n
                     if (c.dashAfter && a == c.dashAfter && kit.hasDash()) held |= 1u << kit.dashKey, mx = c.dir, my = -1;
                 }
             }
-            // The wall jump (BodySim::tryJump): against the wall, sliding down it or at the top of the air jumps (none left,
-            // her speed up 20 px/s at most); pressed while still pushing toward it (pushing away first would leave it, and
-            // the press would be a double jump).
-            const int side = wallJumps == 0 ? c.dir : -lastSide;
-            const Rect probe{b.box.x + static_cast<float>(side), b.box.y + 2.0f, b.box.w, b.box.h - 4.0f};
-            const bool against = arena.physics().overlapsSolid(probe, MoveOptions{false, ColliderTag::Teammate, false});
-            const bool slides = b.state == PlayerState::WallSlide || (b.vel.y >= -20.0f && b.airJumpsLeft == 0);
-            if (against && slides && wallJumps < c.walls && (wallJumps > 0 ? t - lastWall > 8 : t - takeoff >= c.wallAt)) {
-                if (prev & jumpBit) {
-                    held &= ~jumpBit;
-                    mx = side;
-                } else {
-                    held |= jumpBit;
-                    mx = side;
-                    lastSide = side;
-                    lastWall = t;
-                    ++wallJumps;
-                }
+            if (refills > 0) {
+                const int a = t - lastRefill;
+                if (a < 30) held |= jumpBit;
+                mx = raid::nav::steerTo(targetX, b, cfg);
+                if (b.vel.y > 0.0f && std::abs(b.feet().x - targetX) > 2.0f) mx = c.dir;  // (falling: back against the wall, to slide)
+            }
+            if (slides && wallJumps < c.walls) {
+                // The wall jump: pressed while pushing toward the wall (pushing away first would leave it: a double jump).
+                held = (prev & jumpBit) ? 0u : jumpBit;
+                mx = c.dir;
+                if (held) lastWall = t, ++wallJumps;
+            } else if (slides && wallJumps >= c.walls && refills < c.refills && b.vel.y < 38.0f) {  // (faster: a wall jump, 40 px/s)
+                // The refill: the direction let go (the slide ends, its air jump stays), the jump pressed: straight up.
+                held = (prev & jumpBit) ? 0u : jumpBit;
+                mx = 0;
+                if (held) lastRefill = t, ++refills;
             }
         }
         if (mx > 0) held |= 1u << static_cast<int>(Action::MoveRight);
@@ -298,7 +299,7 @@ int simulateClimb(const Climb& c, const Body& start, const BodySim& sim, raid::n
         if (h >= Harm::Hazard) break;
         if (takeoff >= 0 && b.grounded) {
             arena.end();
-            return wallJumps >= 1 && accept(b) ? t + 1 : -1;
+            return wallJumps + refills >= 1 && accept(b) ? t + 1 : -1;
         }
     }
     arena.end();
@@ -638,9 +639,9 @@ void RouteGraph::build(const GameWorld& w, const ContentDatabase& content, const
         int from, to;
         float d;
     };
-    std::map<std::pair<int, int>, std::vector<Cand>> pairs;
+    std::map<std::pair<int, uint32_t>, std::vector<Cand>> pairs;  // (floor, surface): a floor joined by a ladder has several heights
     {
-        std::map<int, Cand> best;
+        std::map<uint32_t, Cand> best;  // per surface of another floor (its collider)
         const int reachCols = static_cast<int>(kReachAcross / kColumn) + 1;
         for (int i = 0; i < size(); ++i) {
             const Node& a = nodes_[static_cast<size_t>(i)];
@@ -654,8 +655,8 @@ void RouteGraph::build(const GameWorld& w, const ContentDatabase& content, const
                     const float up = a.feet.y - b.feet.y, dx = std::fabs(b.feet.x - a.feet.x);
                     if (up > kReachUp || up < -kReachDown || dx > kReachAcross) continue;
                     const float d = dx + std::max(0.0f, up) * 1.5f + std::max(0.0f, -up) * 0.25f;
-                    auto it = best.find(b.segment);
-                    if (it == best.end() || d < it->second.d || (d == it->second.d && j < it->second.to)) best[b.segment] = {i, j, d};
+                    auto it = best.find(b.surface);
+                    if (it == best.end() || d < it->second.d || (d == it->second.d && j < it->second.to)) best[b.surface] = {i, j, d};
                 }
             for (const auto& [s, c] : best) pairs[{a.segment, s}].push_back(c);
         }
@@ -733,6 +734,28 @@ void RouteGraph::build(const GameWorld& w, const ContentDatabase& content, const
             }
         return best;
     };
+    // The climbs tried up a wall: the double jump before it or not, 0 to 2 wall jumps, the double jump after them at a few
+    // moments, 0 to 4 refills; the impulse or an upward dash in the simplest ones.
+    std::vector<Climb> climbs;
+    for (uint8_t before : {uint8_t{0}, uint8_t{25}, uint8_t{40}})
+        for (uint8_t walls : {uint8_t{0}, uint8_t{1}, uint8_t{2}})
+            for (uint8_t after : {uint8_t{0}, uint8_t{16}, uint8_t{24}, uint8_t{28}, uint8_t{32}})
+                for (uint8_t refills : {uint8_t{0}, uint8_t{1}, uint8_t{2}, uint8_t{4}})
+                    for (int power = 0; power < 4; ++power) {
+                        if (walls == 0 && (after || refills == 0)) continue;
+                        if (power > 0 && (walls != 1 || refills > 1)) continue;
+                        Climb cl;
+                        cl.before = before;
+                        cl.walls = walls;
+                        cl.after = after;
+                        cl.refills = refills;
+                        if (power == 1) cl.impBefore = 26;
+                        if (power == 2) cl.impAfter = 10;
+                        if (power == 3) cl.dashAfter = 12;
+                        if ((cl.impBefore || cl.impAfter) && !kit.hasImpulse()) continue;
+                        if (cl.dashAfter && !kit.hasDash()) continue;
+                        climbs.push_back(cl);
+                    }
     std::vector<Vec2> track;
     for (auto& [key, list] : pairs) {
         std::sort(list.begin(), list.end(), [](const Cand& x, const Cand& y) { return x.d != y.d ? x.d < y.d : x.from < y.from; });
@@ -819,44 +842,30 @@ void RouteGraph::build(const GameWorld& w, const ContentDatabase& content, const
                 }
             }
             // The climbs up a wall beside the takeoff (the target above it).
-            for (const int side : wallSides) {
-                for (uint8_t before : {uint8_t{0}, uint8_t{20}, uint8_t{34}})
-                  for (uint8_t wallAt : {uint8_t{0}, uint8_t{36}, uint8_t{50}, uint8_t{64}, uint8_t{78}})
-                    for (uint8_t walls : {uint8_t{1}, uint8_t{2}})
-                        for (uint8_t after : {uint8_t{0}, uint8_t{8}, uint8_t{16}})
-                            for (int power = 0; power < 4; ++power) {
-                                if (stats_.simulations >= o.maxSimulations) break;
-                                Climb cl;
-                                cl.dir = static_cast<int8_t>(side);
-                                cl.before = before;
-                                cl.wallAt = before && wallAt ? static_cast<uint8_t>(before + wallAt - 20) : wallAt;
-                                cl.walls = walls;
-                                cl.after = after;
-                                if (power == 1) cl.impBefore = 26;
-                                if (power == 2) cl.impAfter = 10;
-                                if (power == 3) cl.dashAfter = 12;
-                                if ((cl.impBefore || cl.impAfter) && !kit.hasImpulse()) continue;
-                                if (cl.dashAfter && !kit.hasDash()) continue;
-                                ++stats_.simulations;
-                                const int steps = simulateClimb(cl, start, sim, arena, tx, [&](const Body& b) { return accept(b, 0); }, 240, track);
-                                if (steps < 0 || landNode < 0) continue;
-                                Edge e;
-                                e.to = landNode;
-                                e.frames = static_cast<float>(steps);
-                                e.move = Move::WallJump;
-                                e.needs = cl.needs();
-                                for (const Vec2& f : track) {
-                                    const Rect box = bodyAt(f);
-                                    for (const Copy::Wall& wl : C.opened)
-                                        if (wl.box.intersects(box)) {
-                                            if (wl.bit) e.needs |= wl.bit;
-                                            else e.door = true;
-                                        }
-                                }
-                                addEdge(c.from, e);
-                                ++stats_.byMove[static_cast<int>(e.move)];
+            for (const int side : wallSides)
+                for (const Climb& cl : climbs) {
+                    if (stats_.simulations >= o.maxSimulations) break;
+                    Climb c2 = cl;
+                    c2.dir = static_cast<int8_t>(side);
+                    ++stats_.simulations;
+                    const int steps = simulateClimb(c2, start, sim, arena, tx, [&](const Body& b) { return accept(b, 0); }, 360, track);
+                    if (steps < 0 || landNode < 0) continue;
+                    Edge e;
+                    e.to = landNode;
+                    e.frames = static_cast<float>(steps);
+                    e.move = Move::WallJump;
+                    e.needs = c2.needs();
+                    for (const Vec2& f : track) {
+                        const Rect box = bodyAt(f);
+                        for (const Copy::Wall& wl : C.opened)
+                            if (wl.box.intersects(box)) {
+                                if (wl.bit) e.needs |= wl.bit;
+                                else e.door = true;
                             }
-            }
+                    }
+                    addEdge(c.from, e);
+                    ++stats_.byMove[static_cast<int>(e.move)];
+                }
         }
     }
     // The walks across an open gate or door (the floor goes through it): what it needs.
@@ -1203,7 +1212,7 @@ RouteStudy studyRoutes(Sim& sim, const RunStudy& g, const ContentDatabase& conte
     return out;
 }
 
-std::string describeRouteSection(const RouteSection& r, const RouteGraph* graph) {
+std::string describeRouteSection(const RouteSection& r) {
     char line[600];
     auto floors = [](const std::vector<int>& v) {
         std::string s;
@@ -1230,8 +1239,21 @@ std::string describeRouteSection(const RouteSection& r, const RouteGraph* graph)
                   static_cast<double>((RouteStudy::kRatio - 1.0f) * 100.0f), static_cast<double>(r.secondSeconds), floors(r.runSegments).c_str(), floors(r.fastest.segments).c_str(),
                   r.follows ? " (les mêmes)" : "", moves.empty() ? "marche" : moves.c_str(), r.nodes, r.edges, r.simulations, static_cast<double>(r.floorRun),
                   static_cast<double>(r.floorDash), r.ms);
-    (void)graph;
     return line;
+}
+
+std::string describeItinerary(const RouteGraph& graph, const RouteGraph::Itinerary& it) {
+    std::string out;
+    for (size_t i = 0; i < it.edges.size(); ++i) {
+        const RouteGraph::Edge& e = it.edges[i];
+        if (e.move == RouteGraph::Move::Walk || e.move == RouteGraph::Move::Climb) continue;
+        const Vec2 a = graph.node(it.nodes[i]).feet, b = graph.node(it.nodes[i + 1]).feet;
+        char line[160];
+        std::snprintf(line, sizeof line, "%s%s (%.0f, %.0f) -> (%.0f, %.0f) %.0f images%s", out.empty() ? "" : " ; ", RouteGraph::moveName(e.move), static_cast<double>(a.x),
+                      static_cast<double>(a.y), static_cast<double>(b.x), static_cast<double>(b.y), static_cast<double>(e.frames), e.running ? " (élan)" : "");
+        out += line;
+    }
+    return out.empty() ? std::string("en marchant") : out;
 }
 
 // ------------------------------------------------------------------------------------------------ the route planner

@@ -955,6 +955,7 @@ std::string tasStrategyLabel(const std::string& id) {
     if (id == "wait") return "attentes devant un mécanisme";
     if (id == "arena") return "planificateur d'arène";
     if (id == "platform") return "plans d'embarquement";
+    if (id == "route") return "graphe des routes";
     return id;
 }
 
@@ -1215,6 +1216,23 @@ std::string tasThoughtText(const TasThought& t) {
         else
             std::snprintf(b, sizeof b,
                           "Ce tour cherche la section %d, où la meilleure course perd %.1f s aux plateformes mobiles : un plan d'embarquement les passe %.1f s plus tôt "
+                          "(%d chemins pour le faisceau).",
+                          section, num(t, 0), num(t, 3), static_cast<int>(num(t, 2)));
+    } else if (c == "route_seen" || c == "route_gain" || c == "route_focus") {
+        // 2.121 (docs/TAS.md « Le graphe de routes »): the route graph's fastest itinerary through a section of the best run
+        // (the places where Nova can stand, joined by the moves of her real physics), played in the real game. One sentence
+        // per case.
+        const int section = static_cast<int>(num(t, 1));
+        if (c == "route_seen")
+            std::snprintf(b, sizeof b,
+                          "Le graphe des routes traverse la section %d en %.1f s (la meilleure course : %.1f s) ; %d itinéraires par d'autres sols.", section,
+                          num(t, 0), num(t, 2), static_cast<int>(num(t, 3)));
+        else if (c == "route_gain")
+            std::snprintf(b, sizeof b, "Section %d finie %.3f s plus tôt en suivant le graphe des routes : la course finit en %.3f s, je la vérifie.", section,
+                          num(t, 0), num(t, 2));
+        else
+            std::snprintf(b, sizeof b,
+                          "Ce tour cherche la section %d (%.1f s dans la meilleure course) : un itinéraire du graphe des routes la finit en %.1f s dans le jeu "
                           "(%d chemins pour le faisceau).",
                           section, num(t, 0), num(t, 3), static_cast<int>(num(t, 2)));
     } else if (c == "rendezvous") {

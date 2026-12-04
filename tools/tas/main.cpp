@@ -960,6 +960,21 @@ int main(int argc, char** argv) {
                 }
                 std::printf("  sauts en l'air de Nova dès le départ : %d\n", sim.world().player().airJumpCount());
             }
+            // --route-trace <x0> <x1>: the run frame by frame while Nova's feet are in [x0, x1] (how it moves there).
+            if (const float x0 = std::stof(value("--route-trace", "-1")); x0 >= 0.0f) {
+                const auto it = std::find(args.begin(), args.end(), std::string("--route-trace"));
+                const float x1 = it + 2 < args.end() ? std::stof(*(it + 2)) : x0 + 200.0f;
+                sim.arena().restore(sim.origin());
+                for (size_t k = 0; k < g.exitAt && k < r.size(); ++k) {
+                    const Player& pl = sim.world().player();
+                    const Player::Motion mo = pl.motion();
+                    if (pl.feet().x >= x0 && pl.feet().x <= x1)
+                        std::printf("    image %zu (%.3f s) : pieds (%.1f, %.1f) vitesse (%.0f, %.0f) état %d sauts %d touches %x\n", k, static_cast<double>(g.clockAt[k]),
+                                    static_cast<double>(pl.feet().x), static_cast<double>(pl.feet().y), static_cast<double>(pl.vel.x), static_cast<double>(pl.vel.y),
+                                    static_cast<int>(mo.state), mo.airJumpsLeft, r[k].held);
+                    sim.arena().step(r[k]);
+                }
+            }
             if (!flag("--route-plans")) continue;
             tas::Planner planner(course, &content);
             tas::RoutePlanner along(course);
@@ -1011,6 +1026,7 @@ int main(int argc, char** argv) {
                 const std::vector<tas::RouteGraph::Itinerary> alts =
                     graph->alternatives(graph->locate(sim.world().player().feet()), goal, graph->carried(sim.world().player()), 3, tas::RouteStudy::kRatio);
                 for (size_t a = 0; a < alts.size(); ++a) {
+                    std::printf("    itinéraire %zu : %s\n", a + 1, tas::describeItinerary(*graph, alts[a]).c_str());
                     sim.arena().restore(*from);
                     const auto p0 = std::chrono::steady_clock::now();
                     const tas::Plan pl = along.along(sim.world(), *graph, alts[a], target, held, opt.plannerBudget);

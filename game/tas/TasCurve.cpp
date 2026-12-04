@@ -233,6 +233,7 @@ std::string tasSourceLabel(const std::string& source) {
     if (source == "wait") return "les attentes devant un mécanisme (le pouvoir ou le levier utilisé plus tôt)";
     if (source == "arena") return "le planificateur d'arène (le combat planifié : quel ennemi d'abord, où se placer, quel pouvoir)";
     if (source == "platform") return "les plans d'embarquement (les plateformes mobiles prises au bon moment de leur cycle)";
+    if (source == "route") return "le graphe des routes (un itinéraire de la vraie physique, réalisé image par image)";
     return source;
 }
 

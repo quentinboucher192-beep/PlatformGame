@@ -13644,6 +13644,12 @@
    ]
   },
   {
+   "fr": "Ce tour cherche la section {0} ({1} s dans la meilleure course) : un itinéraire du graphe des routes la finit en {2} s dans le jeu ({3} chemins pour le faisceau).",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "Ce tour cherche la section {0}, où la meilleure course attend {1} s devant le levier {2} ({3} chemins en l'actionnant plus tôt).",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -35126,6 +35132,12 @@
    ]
   },
   {
+   "fr": "graphe des routes",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "Graphismes",
    "where": [
     "ui/screens/SettingsScene.cpp"
@@ -44940,6 +44952,18 @@
    "fr": "Le gouffre est trop large : enchaînez les ancrages au grappin (Interagir), ou planez.",
    "where": [
     "data/levels/glacior_01.json"
+   ]
+  },
+  {
+   "fr": "le graphe des routes (un itinéraire de la vraie physique, réalisé image par image)",
+   "where": [
+    "game/tas/TasCurve.cpp"
+   ]
+  },
+  {
+   "fr": "Le graphe des routes traverse la section {0} en {1} s (la meilleure course : {2} s) ; {3} itinéraires par d'autres sols.",
+   "where": [
+    "game/tas/TasProgress.cpp"
    ]
   },
   {
@@ -74901,6 +74925,12 @@
    "fr": "Section {0} atteinte",
    "where": [
     "ui/screens/AdminTasCurve.cpp"
+   ]
+  },
+  {
+   "fr": "Section {0} finie {1} s plus tôt en suivant le graphe des routes : la course finit en {2} s, je la vérifie.",
+   "where": [
+    "game/tas/TasProgress.cpp"
    ]
   },
   {
