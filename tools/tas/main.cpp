@@ -89,6 +89,7 @@
 #include "tools/tas/Map.h"
 #include "tools/tas/Trajectory.h"
 #include "tools/tas/Arena.h"
+#include "tools/tas/Platform.h"
 #include "tools/tas/Wait.h"
 #include "tools/tas/ValueTrain.h"
 
@@ -874,6 +875,146 @@ int main(int argc, char** argv) {
                 }
                 sim.give(std::move(from));
             }
+        }
+        return finish(TasPhase::Stopped, "", 0);
+    }
+    // 2.120 (tools/tas/Platform.h, docs/TAS.md « Les plateformes et l'horloge des zones »): --platform-report <replay>... —
+    // where each run spends its time among each zone's moving platforms (the passage, waiting, fallen and climbing back,
+    // riding; each boarding with its zone's clock and the platform's phase), then, with two runs or more, every raccord at
+    // a checkpoint of an earlier run's arrival with a later run's rest: whether it finishes sooner, what differs (Nova, the
+    // zones' clocks, against each cycle's period) and whether a pause that puts the cycles back in phase saves it; then
+    // nothing else.
+    if (flag("--platform-report")) {
+        tas::Course course(*level, content, category);
+        tas::Sim sim(content, *level, course, category);
+        std::vector<std::vector<InputFrame>> runs;
+        for (size_t i = 2; i + 1 < args.size(); ++i) {
+            if (args[i] != "--platform-report" || args[i + 1].rfind("--", 0) == 0) continue;
+            std::vector<InputFrame> r;
+            std::string why;
+            if (!tas::readSeedReplay(args[i + 1], levelId, r, why)) return finish(TasPhase::Failed, "Course illisible : " + why, 2);
+            const auto t0 = std::chrono::steady_clock::now();
+            const tas::PlatformStudy ps = tas::studyPlatforms(sim, r);
+            float waiting = 0.0f, fallen = 0.0f, riding = 0.0f, seconds = 0.0f;
+            for (const tas::PlatformPassage& p : ps.passages) waiting += p.waiting, fallen += p.fallen, riding += p.riding, seconds += p.seconds;
+            std::printf("course %zu, %s : %s ; plateformes : %zu passage(s), %.3f s, dont %.3f s à attendre, %.3f s tombée ou à remonter, %.3f s portée (étudiée en %.2f s)\n",
+                        runs.size() + 1, args[i + 1].c_str(), ps.clock >= 0.0f ? formatRunTime(clockMs(ps.clock)).c_str() : "ne finit pas", ps.passages.size(),
+                        static_cast<double>(seconds), static_cast<double>(waiting), static_cast<double>(fallen), static_cast<double>(riding),
+                        std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
+            for (const tas::PlatformPassage& p : ps.passages) std::printf("  %s\n", tas::describePassage(p).c_str());
+            // --platform-plans: from the run's state before each passage where it loses time, the planner's plans (as the
+            // search asks them: toward the section's end, the copy around Nova) and the boarding planner's (the copy around
+            // the platforms), played in the real world: when each gets as far along the route as the run at the passage's end.
+            if (flag("--platform-plans")) {
+                const tas::RunStudy g = sim.study(r);
+                tas::Planner planner(course, &content);
+                tas::BoardingPlanner boarding(course);
+                for (const tas::PlatformPassage& p : ps.passages) {
+                    if (p.lost() < 0.25f) continue;
+                    // The run's progress at the passage's end (where it is past the platforms).
+                    sim.arena().restore(sim.origin());
+                    int wp = 0;
+                    float target = 0.0f;
+                    std::vector<float> prog;
+                    for (size_t k = 0; k <= p.to && k < r.size(); ++k) {
+                        const tas::Progress pr = sim.measure(wp);
+                        wp = pr.waypoint;
+                        prog.push_back(pr.potential);
+                        target = std::max(target, pr.potential);
+                        sim.arena().step(r[k]);
+                    }
+                    const float runAt = g.clockAt[std::min(p.to, g.clockAt.size() - 1)];
+                    size_t firstLoss = p.from;
+                    {
+                        float furthest = prog[p.from];
+                        for (size_t k = p.from; k < p.to; ++k) {
+                            furthest = std::max(furthest, prog[k]);
+                            if (prog[k] < furthest - tas::PlatformPassage::kFallPx) {
+                                firstLoss = k > 60 ? k - 60 : 0;
+                                break;
+                            }
+                        }
+                    }
+                    std::printf("  plans pour la zone %d (le passage fini à %.3f s, progression %.0f) :\n", p.zone, static_cast<double>(runAt), static_cast<double>(target));
+                    for (const size_t s0 : {p.from > 120 ? p.from - 120 : size_t{0}, p.from, firstLoss}) {
+                        sim.arena().restore(sim.origin());
+                        int w0 = 0;
+                        for (size_t k = 0; k < s0; ++k) {
+                            sim.arena().step(r[k]);
+                        }
+                        const tas::Progress here = sim.measure(0);
+                        w0 = here.waypoint;
+                        int section = 0;
+                        while (static_cast<size_t>(section) + 1 < course.sectionEnds().size() && course.sectionEnds()[static_cast<size_t>(section)] < w0) ++section;
+                        const int goal = course.sectionEnds()[static_cast<size_t>(section)];
+                        auto from = sim.take();
+                        sim.arena().save(*from);
+                        const uint32_t held = s0 > 0 ? r[s0 - 1].held : 0u;
+                        for (int kind = 0; kind < 2; ++kind) {
+                            sim.arena().restore(*from);
+                            tas::PlanBudget b;
+                            std::vector<tas::Plan> plans;
+                            const auto p0 = std::chrono::steady_clock::now();
+                            if (kind == 0) {
+                                plans = planner.propose(sim.world(), goal, held, b);
+                            } else {
+                                const tas::PlatformArea* area = boarding.areaNear(sim.world(), 2000.0f);
+                                if (area) plans = boarding.propose(sim.world(), *area, goal, held, b);
+                            }
+                            const double ms = std::chrono::duration<double>(std::chrono::steady_clock::now() - p0).count() * 1000.0;
+                            for (const tas::Plan& pl : plans) {
+                                sim.arena().restore(*from);
+                                int pw = w0;
+                                float best = 0.0f, at = -1.0f, err = 0.0f;
+                                bool dead = false;
+                                for (size_t k = 0; k < pl.frames.size(); ++k) {
+                                    sim.arena().step(pl.frames[k]);
+                                    if (sim.broken(here.deaths)) {
+                                        dead = true;
+                                        break;
+                                    }
+                                    const tas::Progress pr = sim.measure(pw);
+                                    pw = pr.waypoint;
+                                    best = std::max(best, pr.potential);
+                                    if (k < pl.feet.size()) err = std::max(err, (sim.world().player().feet() - pl.feet[k]).length());
+                                    if (at < 0.0f && pr.potential >= target) {
+                                        at = sim.world().timer().elapsed();
+                                        break;
+                                    }
+                                }
+                                std::printf("    depuis %.3f s, %s : %zu images%s, %s ; écart copie / jeu jusqu'à %.0f px (%.0f ms)\n", static_cast<double>(g.clockAt[s0]),
+                                            kind == 0 ? "planificateur" : "plan d'embarquement", pl.frames.size(), pl.arrives ? " (arrive dans la copie)" : "",
+                                            at >= 0.0f ? ("passé à " + std::to_string(at) + " s (" + std::to_string(runAt - at) + " s d'avance)").c_str()
+                                                       : (dead ? "mort" : ("pas passé (progression " + std::to_string(static_cast<int>(best)) + ")").c_str()),
+                                            static_cast<double>(err), ms);
+                            }
+                            if (plans.empty()) std::printf("    depuis %.3f s, %s : aucun plan\n", static_cast<double>(g.clockAt[s0]), kind == 0 ? "planificateur" : "plan d'embarquement");
+                        }
+                        sim.give(std::move(from));
+                    }
+                }
+            }
+            runs.push_back(std::move(r));
+        }
+        if (runs.size() >= 2) {
+            const auto t0 = std::chrono::steady_clock::now();
+            int64_t steps = 0;
+            const std::vector<tas::ClockJoin> joins = tas::clockJoins(sim, runs, {}, &steps);
+            int joined = 0, clockOnly = 0, novaOnly = 0, both = 0, neither = 0, pausedOk = 0, clockLeads = 0;
+            for (const tas::ClockJoin& j : joins) {
+                std::printf("  %s\n", tas::describeJoin(j).c_str());
+                if (j.joined >= 0.0f) ++joined;
+                else if (j.clockDiffers() && !j.novaDiffers()) ++clockOnly;
+                else if (!j.clockDiffers() && j.novaDiffers()) ++novaOnly;
+                else if (j.clockDiffers()) ++both;
+                else ++neither;
+                if (j.joined < 0.0f && j.paused >= 0.0f) ++pausedOk;
+                if (j.clockDiffers()) ++clockLeads;
+            }
+            std::printf("Raccords : %zu essayés, %d finissent plus tôt ; sans course : %d par les horloges seules, %d par Nova seule, %d par les deux, %d sans écart vu ; "
+                        "%d avec des horloges différentes ; %d sauvés par une pause (%lld images, %.1f s)\n",
+                        joins.size(), joined, clockOnly, novaOnly, both, neither, clockLeads, pausedOk, static_cast<long long>(steps),
+                        std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
         }
         return finish(TasPhase::Stopped, "", 0);
     }
