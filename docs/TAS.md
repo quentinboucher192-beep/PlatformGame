@@ -2426,7 +2426,7 @@ ensemble.
 | `sylvanox_01`, les six candidats de l'attente (2.118 : l'onde tirée à 25,2 s, la suite de la meilleure course reprise après la porte) | 4 à 6 | 9,7 à 11,6 s | **7,0 à 7,7 s** | section 3, dont 4,37 s tombée |
 | `pyralis_04`, 1:30.025 (la meilleure du lot) | 3 | 11,933 s | 2,150 s | 0,69 s debout avant o20 et 0,38 s avant o21 (section 1), 1,07 s sans avancer sur l'ascenseur o59 (section 2), 0,39 s avant o121 (section 3) |
 
-Toutes les courses entières du lot de `pyralis_04` (27) perdent les mêmes 2,1 s : elles partagent ces sections. Dans le tour
+Les 29 courses entières du lot de `pyralis_04` ont le même arrêt de 1,06 s sur l'ascenseur o59 : elles partagent ces sections. Dans le tour
 de `sylvanox_01` sur l'attente (la section 3 cherchée après la porte ouverte 6 s plus tôt), le meilleur état du faisceau est
 **sous les plateformes** à 30,6-30,7 s dans chacune des quatre premières passes (pieds à (4990, 847), (5132, 783),
 (5256, 873), (5275, 874) ; leur dessus est à y 704-768) et n'atteint le CP3 qu'à 37,6-38,6 s, contre 31,1 s pour la course
@@ -2492,17 +2492,15 @@ la copie légère de Nova, `BodySim`, contre la copie du niveau, `Terrain`), ave
   le faisceau en plus des meilleurs (`PlanBudget::still`, la moitié du faisceau : son meilleur plan, s'il est autre).
 
 **Dans la recherche** (`SearchOptions::platformPlans`, **éteint par défaut**, `--platforms` l'allume : la mesure plus bas) :
-quand le meilleur état du
-faisceau est dans une zone de plateformes ou à moins de 360 px (ou dessous : tombé), sa zone éveillée, les plans
-d'embarquement depuis **son meilleur état debout au sol** (une plateforme comprise ; sinon le meilleur état), vers la fin de
-la section, toutes les 8 générations au plus, 16 appels au plus par section, 4 en cours au plus ; joués dans le vrai jeu comme les plans du planificateur, leurs états gardés **sur leur mérite**, le
-faisceau partant d'eux. Une arrivée dont le chemin passe par l'un d'eux a pour source `platform` (« plans
+quand le faisceau est dans une zone de plateformes ou à moins de 360 px (ou dessous : tombé), sa zone éveillée, les plans
+d'embarquement depuis **son meilleur état debout au sol** (une plateforme comprise ; sinon son meilleur état), vers la fin
+de la section, toutes les 8 générations au plus, 16 appels au plus par section, 4 en cours au plus ; joués dans le vrai jeu
+comme les plans du planificateur, leurs états gardés **sur leur mérite**, le faisceau partant d'eux. Une arrivée dont le chemin passe par l'un d'eux a pour source `platform` (« plans
 d'embarquement »). Le journal : « Plans d'embarquement : n appels, n plans (n arrivent dans la copie), n gardés par les
 faisceaux, n arrivés au bout de leur section, n sections gagnées ».
 
 **Dans un entraînement** (avec `--platform-rounds`, **éteint par défaut** : la mesure ci-dessous), à chaque nouvelle
-meilleure course, quand ni une attente ni une arène ne demandent le tour :
-ses passages aux plateformes (`studyPlatforms`) sont dits (journal ; l'onglet IA : « La meilleure course perd 2.7 s aux
+meilleure course, quand ni une attente ni une arène ne demandent le tour : ses passages aux plateformes (`studyPlatforms`) sont dits (journal ; l'onglet IA : « La meilleure course perd 2.7 s aux
 plateformes mobiles de la section 3 (0.4 s à les attendre, 2.3 s tombée ou à remonter). ») ; pour le passage qui perd le
 plus (0,5 s au moins), les plans d'embarquement depuis l'état de la meilleure course une seconde avant le passage, à son
 entrée et une demi-seconde avant sa première chute ; chaque plan joué dans le vrai jeu : là où il est aussi loin sur le
