@@ -240,8 +240,9 @@ struct ArenaStats {
     int64_t wins = 0;      // sections whose winner came from a plan
     int64_t steps = 0;     // frames the controller simulated
     double ms = 0.0;       // time it took
+    int64_t aimed = 0;     // aimed presses the beam tried (ArenaAim moves)
     void add(const ArenaStats& o) {
-        calls += o.calls, plans += o.plans, clearing += o.clearing, kept += o.kept, arrivals += o.arrivals, wins += o.wins, steps += o.steps;
+        calls += o.calls, plans += o.plans, clearing += o.clearing, kept += o.kept, arrivals += o.arrivals, wins += o.wins, steps += o.steps, aimed += o.aimed;
         ms += o.ms;
     }
 };

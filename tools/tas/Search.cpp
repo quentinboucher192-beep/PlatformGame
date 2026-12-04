@@ -71,6 +71,7 @@ struct Move {
     uint8_t vertSteps = 255;  // Down / Up held only for these first steps
     int8_t dir2 = 0;          // 2.119: the direction after the first dirSteps steps (an aimed press, then toward its enemy)
     uint8_t dirSteps = 255;
+    bool aimed = false;       // 2.119: an aimed press of the arena planner (its way: source "arena")
 
     InputFrame want(int t) const {
         InputFrame f;
@@ -156,6 +157,7 @@ struct Candidate {
     Pad pad;
     Progress p;
     bool arrived = false;
+    bool aimed = false;  // 2.119: its move was an aimed press of the arena planner (ArenaAim)
 };
 
 /// The way to a section's end found by one worker.
@@ -684,7 +686,9 @@ std::vector<Move> Worker::movesFor(const Node& n, const Tuning& t) {
         m.action = a.key;
         m.actionAt = 0;
         m.actionHold = 1;
+        m.aimed = true;
         out.push_back(m);
+        ++arenaStats_.aimed;
     }
     const std::vector<int8_t>& actions = n.actions;
     while (static_cast<int>(out.size()) < t.moves) {
@@ -975,6 +979,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
                 if (noting) wt = watch();
                 Candidate c;
                 c.parent = static_cast<int>(b);
+                c.aimed = m.aimed;
                 c.pad = n.pad;
                 c.frames.reserve(m.len);
                 bool brokenMove = false;
@@ -1099,7 +1104,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
             Arrival a;
             if (c.parent >= 0) {
                 a.frames = pathOf(beam[static_cast<size_t>(c.parent)].tree, &c.frames);
-                if (beam[static_cast<size_t>(c.parent)].arena) a.source = "arena";  // (2.119: the beam from an arena plan's state)
+                if (beam[static_cast<size_t>(c.parent)].arena || c.aimed) a.source = "arena";  // (2.119: through an arena plan's state or an aimed press)
             } else {
                 const size_t g = static_cast<size_t>(-1 - c.parent);
                 const std::vector<InputFrame> played(seqs[g].frames.begin(), seqs[g].frames.begin() + static_cast<std::ptrdiff_t>(gr[g].at));
@@ -1194,7 +1199,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
                 world_.restore(*parent.snap);
                 for (const InputFrame& f : c.frames) world_.step(f);
                 parentTree = parent.tree;
-                n.arena = parent.arena;
+                n.arena = parent.arena || c.aimed;
                 n.steps = parent.steps + static_cast<uint32_t>(c.frames.size());
                 // (2.113: its way, for the screens: its parent's, then its move's)
                 const size_t keepN = std::min(parent.trail.size(), kTrailPoints - std::min(kTrailPoints, c.pts.size()));
@@ -1606,13 +1611,14 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
         for (auto& w : workers) t.add(w->arenaStats());
         t.wins = out.arena.wins;
         out.arena = t;
-        if (t.calls == 0) return;
+        if (t.calls == 0 && t.aimed == 0) return;
         char line[400];
         std::snprintf(line, sizeof line,
                       "Planificateur d'arène : %lld appels, %lld plans (%lld vident l'arène), %lld gardés par les faisceaux, %lld arrivés au bout de leur "
-                      "section, %lld sections gagnées ; %.1f s de combat simulé (%lld images)",
+                      "section, %lld sections gagnées ; %.1f s de combat simulé (%lld images) ; %lld coups visés essayés",
                       static_cast<long long>(t.calls), static_cast<long long>(t.plans), static_cast<long long>(t.clearing), static_cast<long long>(t.kept),
-                      static_cast<long long>(t.arrivals), static_cast<long long>(t.wins), t.ms / 1000.0, static_cast<long long>(t.steps));
+                      static_cast<long long>(t.arrivals), static_cast<long long>(t.wins), t.ms / 1000.0, static_cast<long long>(t.steps),
+                      static_cast<long long>(t.aimed));
         log(line);
     };
     std::vector<InputFrame> run;  // the run so far

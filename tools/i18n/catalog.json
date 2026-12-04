@@ -4990,6 +4990,12 @@
    ]
   },
   {
+   "fr": "Arène {0} vidée en {1} s au lieu de {2} s par le combat planifié : la course finit en {3} s, je la vérifie.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "Arènes de boss : quand l'arène tient à l'écran avec de la hauteur en trop, la caméra s'en sert pour garder la voûte sous le HUD du haut et le sol au-dessus de la barre de vie du boss, sans jamais couper l'arène ni l'éloigner. Les arènes des giga-boss, plus hautes que l'écran, gardent leur cadrage : le HUD s'y efface.",
    "where": [
     "data/news/changelog.json"
@@ -13650,6 +13656,12 @@
    ]
   },
   {
+   "fr": "Ce tour cherche la section {0}, où la meilleure course passe {1} s dans l'arène {2} : le combat planifié la vide en {3} s ({4} chemins pour le faisceau).",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "Ce verrou n'est plus le vôtre (expiré ou repris).",
    "where": [
     "server/src/tas.ts"
@@ -14354,6 +14366,12 @@
    "fr": "ceux de votre meilleur temps du segment d'avant (départ lancé)",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
+   ]
+  },
+  {
+   "fr": "ceux qui marchent d'abord",
+   "where": [
+    "game/tas/TasProgress.cpp"
    ]
   },
   {
@@ -17231,6 +17249,12 @@
    "fr": "Combat par parties : vos coups touchent la partie visée (point faible d'abord). Tout le corps blesse au contact ; les parties rouges blessent aussi pendant leurs attaques.",
    "where": [
     "ui/widgets/HitPartsView.cpp"
+   ]
+  },
+  {
+   "fr": "Combat planifié",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {
@@ -22267,6 +22291,12 @@
    ]
   },
   {
+   "fr": "Dans une arène : quel ennemi d'abord, où se placer, quand frapper ou tirer ; joué dans le vrai jeu et proposé aux essayeurs.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "dans une nouvelle création · {0}",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -22437,6 +22467,18 @@
    "fr": "De 1 à {0} images.",
    "where": [
     "game/cosmetics/CreationImages.cpp"
+   ]
+  },
+  {
+   "fr": "de droite à gauche",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "de gauche à droite",
+   "where": [
+    "game/tas/TasProgress.cpp"
    ]
   },
   {
@@ -30771,7 +30813,7 @@
    ]
   },
   {
-   "fr": "Exception : quand la meilleure course attend devant un mécanisme (un récepteur, un levier), un tour va d'abord sur cette section, la touche essayée plus tôt.",
+   "fr": "Exceptions : quand la meilleure course attend devant un mécanisme (un récepteur, un levier), un tour va d'abord sur cette section, la touche essayée plus tôt ; de même quand un combat planifié vide une de ses arènes plus vite qu'elle.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
    ]
@@ -42322,6 +42364,18 @@
    ]
   },
   {
+   "fr": "La meilleure course passe {0} s dans l'arène {1} (section {2}, {3} ennemis), dont {4} s sans assez d'énergie pour un tir ; le combat planifié ({5}) la vide en {6} s.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "La meilleure course passe {0} s dans l'arène {1} (section {2}, {3} ennemis), dont {4} s sans assez d'énergie pour un tir ; le combat planifié ne la vide pas.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "la meilleure de cette section : {0}",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -45726,6 +45780,12 @@
    ]
   },
   {
+   "fr": "le planificateur d'arène (le combat planifié : quel ennemi d'abord, où se placer, quel pouvoir)",
+   "where": [
+    "game/tas/TasCurve.cpp"
+   ]
+  },
+  {
    "fr": "Le plasma referme l'arène !",
    "where": [
     "data/levels/noyau_03.json"
@@ -45771,6 +45831,18 @@
    "fr": "Le plus du raid :",
    "where": [
     "ui/online/ContribTable.cpp"
+   ]
+  },
+  {
+   "fr": "le plus faible d'abord",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "le plus proche d'abord",
+   "where": [
+    "game/tas/TasProgress.cpp"
    ]
   },
   {
@@ -48667,6 +48739,12 @@
    "fr": "Les valves de l'Abdomen sont fermées : les puits de gravité de la Jambe gauche s'éteignent",
    "where": [
     "data/raids/asterion/titan.json"
+   ]
+  },
+  {
+   "fr": "les volants d'abord",
+   "where": [
+    "game/tas/TasProgress.cpp"
    ]
   },
   {
@@ -61855,6 +61933,12 @@
   },
   {
    "fr": "planificateur",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "planificateur d'arène",
    "where": [
     "game/tas/TasProgress.cpp"
    ]

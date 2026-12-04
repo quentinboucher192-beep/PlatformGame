@@ -250,7 +250,7 @@ float AdminTas::drawAboutTopic(int topic, const Rect& r, float fs, bool draw) {
             title("Tous les essayeurs travaillent au même endroit");
             para("Le niveau est découpé en sections entre les points de contrôle. Un entraînement met tous les essayeurs sur la même section : le front, la première qui peut encore gagner du temps. Ce qu'ils trouvent est jugé à l'arrivée, puis adopté aussitôt ; le reste du niveau suit la meilleure course.");
             para("Un tour qui gagne garde le front sur sa section (trois tours de suite au plus) ; un tour sans gain le fait avancer d'une section ; après la dernière, une nouvelle passe repart du début, plus profonde.");
-            para("Exception : quand la meilleure course attend devant un mécanisme (un récepteur, un levier), un tour va d'abord sur cette section, la touche essayée plus tôt.");
+            para("Exceptions : quand la meilleure course attend devant un mécanisme (un récepteur, un levier), un tour va d'abord sur cette section, la touche essayée plus tôt ; de même quand un combat planifié vide une de ses arènes plus vite qu'elle.");
             y += ui.s(6);
             const float top = y;
             y += P("Exemple : un niveau de 7 sections", r.x, y, r.w, fs - 1.0f, dim, FontFace::Bold) + ui.s(6);
@@ -533,7 +533,7 @@ float AdminTas::drawAboutTopic(int topic, const Rect& r, float fs, bool draw) {
             const struct {
                 const char* term;
                 const char* def;
-            } words[10] = {{"Essayeur", "Un cœur du processeur qui essaie des suites de touches. Tu choisis leur nombre (« Essayeurs − / + »), même pendant un entraînement."},
+            } words[11] = {{"Essayeur", "Un cœur du processeur qui essaie des suites de touches. Tu choisis leur nombre (« Essayeurs − / + »), même pendant un entraînement."},
                           {"Front", "La section où travaillent les essayeurs en ce moment : la première qui peut encore gagner du temps."},
                           {"Passe", "Un parcours du front, de la première section à la dernière ; la suivante cherche plus profond."},
                           {"Candidate", "La course en tête que calculent les essayeurs, même partielle : pas encore vérifiée jusqu'à l'arrivée."},
@@ -541,12 +541,13 @@ float AdminTas::drawAboutTopic(int topic, const Rect& r, float fs, bool draw) {
                           {"Plancher", "Le plus court possible pour une section avec les pouvoirs déjà obtenus, l'énergie et les recharges ; ignore les ennemis et les plateformes à attendre."},
                           {"Avance absorbée", "Du temps gagné puis perdu à attendre plus loin : une plateforme, un cycle."},
                           {"Branche", "Une avance qui ne tient pas jusqu'au bout : l'IA la porte, section après section, jusqu'à l'arrivée."},
+                          {"Combat planifié", "Dans une arène : quel ennemi d'abord, où se placer, quand frapper ou tirer ; joué dans le vrai jeu et proposé aux essayeurs."},
                           {"Configuration", "Une manœuvre mémorisée avec la situation où elle marche, réutilisable dans tous les niveaux."},
                           {"Vérification", "La course rejouée en entier par la lecture normale des replays : au temps annoncé, sans mur traversé."}};
             float termW = 0.0f;
             for (const auto& w : words) termW = std::max(termW, ui.text().measure(w.term, FontFace::Bold, ui.s(fs)).x);
             termW = std::min(termW + ui.s(18), r.w * 0.28f);
-            for (int i = 0; i < 10; ++i) {
+            for (int i = 0; i < 11; ++i) {
                 const float hd = H(words[i].def, r.w - termW, fs), rh = std::max(hd, lineH(fs));
                 if (i > 0) line({r.x, y - ui.s(4)}, {r.right(), y - ui.s(4)}, kLine, 1.0f);
                 T(words[i].term, {r.x, y, termW - ui.s(10), lineH(fs)}, fs, kCyan, FontFace::Bold, Align::Left);
