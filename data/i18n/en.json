@@ -17401,6 +17401,14 @@
     "Vous regardez": "You are watching",
     "{0} l'a quittée, ou elle s'est arrêtée pour tout son groupe.": "{0} left it, or it stopped for their whole group.",
     "{0} ne joue ni en raid ni en coopération en ce moment.": "{0} is not playing a raid or a co-op game right now.",
-    "« Regarder » réapparaît dans SOCIAL › Amis dès que {0} joue une partie que vous pouvez regarder.": "\"Watch\" appears again in SOCIAL › Friends as soon as {0} plays a game you can watch."
+    "« Regarder » réapparaît dans SOCIAL › Amis dès que {0} joue une partie que vous pouvez regarder.": "\"Watch\" appears again in SOCIAL › Friends as soon as {0} plays a game you can watch.",
+    "dimensions, départ et sortie du niveau attendus": "level dimensions, start and exit expected",
+    "empreinte invalide": "invalid fingerprint",
+    "identifiant invalide :": "invalid id:",
+    "manifeste invalide": "invalid manifest",
+    "niveau invalide": "invalid level",
+    "nombre invalide": "invalid number",
+    "numéro de révision invalide": "invalid revision number",
+    "version du jeu invalide :": "invalid game version:"
   }
 }

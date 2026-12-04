@@ -62,7 +62,7 @@ export function levelRegistrationSql(l, { gameVersion, rankingSince = null, kept
     const known = `EXISTS (SELECT 1 FROM level_versions WHERE level_id = ${L} AND content_hash = ${H})`;
     const number = `(SELECT version FROM level_versions WHERE level_id = ${L} AND content_hash = ${H})`;
     const isCurrent = `EXISTS (SELECT 1 FROM levels WHERE id = ${L} AND content_hash = ${H})`;
-    if (!Array.isArray(l.bounds) || !Array.isArray(l.spawn) || !Array.isArray(l.exit)) fail("bounds, spawn et exit attendus");
+    if (!Array.isArray(l.bounds) || !Array.isArray(l.spawn) || !Array.isArray(l.exit)) fail("dimensions, départ et sortie du niveau attendus");
     const out = [
         `INSERT INTO levels (id, name, planet_id, planet_name, level_order, current_version, content_hash, ranking_enabled) VALUES (${L}, ${q(l.name)}, ${id(l.planet_id)}, ${q(l.planet_name ?? "")}, ${n(l.order)}, ${R}, ${H}, 1) ON CONFLICT (id) DO UPDATE SET name = excluded.name, planet_id = excluded.planet_id, planet_name = excluded.planet_name, level_order = excluded.level_order;`,
         // 1. Its row, once: the file's number when free and above every revision, else the next one.

@@ -24164,6 +24164,12 @@
    ]
   },
   {
+   "fr": "dimensions, départ et sortie du niveau attendus",
+   "where": [
+    "server/src/levelRegistration.mjs"
+   ]
+  },
+  {
    "fr": "Direction gardée jusqu'à votre première commande",
    "where": [
     "ui/screens/GameScene.cpp"
@@ -27881,6 +27887,12 @@
    "fr": "empreinte incorrecte pour « {0} »",
    "where": [
     "server/src/backups.ts"
+   ]
+  },
+  {
+   "fr": "empreinte invalide",
+   "where": [
+    "server/src/levelRegistration.mjs"
    ]
   },
   {
@@ -37359,6 +37371,12 @@
    "fr": "identifiant invalide",
    "where": [
     "server/src/devices.ts"
+   ]
+  },
+  {
+   "fr": "identifiant invalide :",
+   "where": [
+    "server/src/levelRegistration.mjs"
    ]
   },
   {
@@ -49067,12 +49085,6 @@
    ]
   },
   {
-   "fr": "levelVersion attendue : {0}",
-   "where": [
-    "server/src/tas.ts"
-   ]
-  },
-  {
    "fr": "levelVersion invalide",
    "where": [
     "server/src/tas.ts"
@@ -50607,6 +50619,12 @@
    "fr": "manifeste inconnu",
    "where": [
     "server/src/backups.ts"
+   ]
+  },
+  {
+   "fr": "manifeste invalide",
+   "where": [
+    "server/src/levelRegistration.mjs"
    ]
   },
   {
@@ -54518,6 +54536,12 @@
    ]
   },
   {
+   "fr": "niveau invalide",
+   "where": [
+    "server/src/levelRegistration.mjs"
+   ]
+  },
+  {
    "fr": "Niveau invalide : {0}",
    "where": [
     "packaging/PackageImporter.cpp"
@@ -55266,6 +55290,12 @@
     "game/enemies/EnemyPackage.cpp",
     "server/src/enemyFormat.ts",
     "server/src/projects.ts"
+   ]
+  },
+  {
+   "fr": "nombre invalide",
+   "where": [
+    "server/src/levelRegistration.mjs"
    ]
   },
   {
@@ -56301,6 +56331,12 @@
    "fr": "numéro de révision différent",
    "where": [
     "game/online/CampaignRevisions.cpp"
+   ]
+  },
+  {
+   "fr": "numéro de révision invalide",
+   "where": [
+    "server/src/levelRegistration.mjs"
    ]
   },
   {
@@ -83753,6 +83789,7 @@
   {
    "fr": "tracé de course invalide",
    "where": [
+    "server/src/admin.ts",
     "server/src/campaignRevisions.ts",
     "server/src/community.ts",
     "server/src/enemyDeletion.ts",
@@ -88850,6 +88887,12 @@
    ]
   },
   {
+   "fr": "version du jeu invalide :",
+   "where": [
+    "server/src/levelRegistration.mjs"
+   ]
+  },
+  {
    "fr": "Version du jeu trop ancienne : mettez le jeu à jour.",
    "where": [
     "game/online/DailyChallenges.cpp"
@@ -93168,12 +93211,6 @@
    "fr": "{0} : la référence « {1} » n'existe pas",
    "where": [
     "editors/level_editor/LevelEditorTools.cpp"
-   ]
-  },
-  {
-   "fr": "{0} : la révision {1} existe avec un autre contenu (augmentez metadata.revision).",
-   "where": [
-    "server/src/admin.ts"
    ]
   },
   {
