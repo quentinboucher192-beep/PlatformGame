@@ -180,7 +180,8 @@ export async function lease(ctx: Ctx): Promise<Response> {
         await ask(ctx.env, roomId, "/friend-drop", { key, friend: other }).catch(() => undefined);
     };
     if (!(await mayWatch(db, me, other))) {
-        if (wanted && oldKey) await drop(wanted, oldKey); // the key ends now (a key is bound to its friend: nobody else's)
+        // The key ends now (a key is bound to its friend: nobody else's), in a room of that player only (the server's rows).
+        if (wanted && oldKey && (await candidatesOf(db, [other], false)).some((c) => c.room === wanted)) await drop(wanted, oldKey);
         forbidden();
     }
     const all = (await candidatesOf(db, [other])).filter((c) => c.player === other);
