@@ -1,4 +1,8 @@
 {
+  "2.118.0": [
+    "IA du TAS : l'entraînement repère où la meilleure course attend devant un mécanisme (récepteur, levier, porte, plateforme mobile), cherche la première image où la touche qui l'ouvre marche (un pouvoir tiré ou chargé, vers l'avant ou en se retournant), puis donne un tour à cette section et une branche à son arrivée en avance. Mesuré sur sylvanox_01 (quatre paires d'entraînements de 20 min) : la meilleure course gagne 1,7 s en moyenne, et une passe sous 1:21.6 (1:21.308) contre aucune sans ; l'onglet IA le dit dans ses pensées.",
+    "Entraînement : Recommencer ne fait plus attendre. Le départ lancé (et un départ depuis une startpos) est préparé pendant que vous jouez l'essai en cours : R / Vue vous remet aussitôt dans la seconde lancée, même sur la dernière section d'un long niveau, au lieu de refaire « Préparation… » à chaque fois. Si vous recommencez avant qu'il soit prêt, la préparation reprend d'où elle en est. Même état, au pas près, que la préparation refaite ; rien de cette préparation ne s'entend ni ne se voit."
+  ],
   "2.117.0": [
     "Entraînement : le départ lancé remplace l'élan. Répéter un segment N ≥ 2 (ou lancer un enchaînement depuis un point de passage) ne fait plus rejouer le segment d'avant : comme les points de passage lancés de Trackmania, la dernière seconde de votre meilleur temps du segment d'avant se rejoue seule (« DÉPART LANCÉ », vos commandes ignorées), puis Nova est à vous au point, dans l'état exact de cette course, et le temps part ; sans rien toucher, elle garde sa direction. Ce premier segment est un temps d'entraînement, jamais compté ; les suivants d'un enchaînement comptent. Sans meilleur temps rejouable : départ arrêté au point, annoncé. R / Vue refait le départ lancé."
   ],

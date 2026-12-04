@@ -302,7 +302,7 @@ segment d'avant (`game/ghost/LaunchedStart.h`, `ui/screens/GameScene.cpp`).
    active (posée par F5, choisie par F6 / F7 ou « Partir de SP n ») reste le départ de « Recommencer »,
    comme avant ; Pause › Startpos et mesures › *Départ de l'entraînement* revient au départ lancé.
 7. **Startpos** (« Partir de SP n ») : inchangé.
-8. **Recommencer sans attendre (2.117.1).** En 2.117.0, chaque Recommencer refaisait la préparation :
+8. **Recommencer sans attendre (2.118).** En 2.117.0, chaque Recommencer refaisait la préparation :
    instantanée au début d'un niveau, une à deux secondes pour la dernière section d'un long niveau.
    Désormais l'essai en cours prépare le suivant pendant qu'il se joue (`ui/screens/PreparedStart.h`) :
    un second monde, construit comme celui de l'essai (`GameScene::newWorld`), **hors de vue**

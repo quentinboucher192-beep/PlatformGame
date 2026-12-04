@@ -1,6 +1,6 @@
 #pragma once
 
-// 2.117.1 — the next attempt's start, prepared during this one (docs/GHOST_RACING.md § « Départ
+// 2.118 — the next attempt's start, prepared during this one (docs/GHOST_RACING.md § « Départ
 // lancé » › « Recommencer sans attendre »). A launched start (game/ghost/LaunchedStart.h) or a
 // StartPos on the SOB path (game/ghost/SobPath.h) plays the replay holding a best quietly from its
 // own start up to its moment there (SobPreroll): a few hundred milliseconds early in a level, one

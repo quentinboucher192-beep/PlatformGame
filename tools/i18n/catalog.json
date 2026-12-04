@@ -29670,6 +29670,12 @@
    ]
   },
   {
+   "fr": "Entraînement : Recommencer ne fait plus attendre. Le départ lancé (et un départ depuis une startpos) est préparé pendant que vous jouez l'essai en cours : R / Vue vous remet aussitôt dans la seconde lancée, même sur la dernière section d'un long niveau, au lieu de refaire « Préparation… » à chaque fois. Si vous recommencez avant qu'il soit prêt, la préparation reprend d'où elle en est. Même état, au pas près, que la préparation refaite ; rien de cette préparation ne s'entend ni ne se voit.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Entraînement : réapparition sur place (hors classements)",
    "where": [
     "game/gameplay/GameWorld.cpp"
@@ -36925,6 +36931,12 @@
   },
   {
    "fr": "IA du TAS : l'assemblage des meilleures sections — une section se jouant désormais pareil quelle que soit l'heure à laquelle on l'atteint, l'entraînement garde les courses qu'il a jouées et assemble la plus rapide à partir de leurs sections (états égaux à un point de passage, ou raccord réparé par le rendez-vous), rejouée et vérifiée comme toute course ; l'onglet de chaque section montre la somme des meilleures sections.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "IA du TAS : l'entraînement repère où la meilleure course attend devant un mécanisme (récepteur, levier, porte, plateforme mobile), cherche la première image où la touche qui l'ouvre marche (un pouvoir tiré ou chargé, vers l'avant ou en se retournant), puis donne un tour à cette section et une branche à son arrivée en avance. Mesuré sur sylvanox_01 (quatre paires d'entraînements de 20 min) : la meilleure course gagne 1,7 s en moyenne, et une passe sous 1:21.6 (1:21.308) contre aucune sans ; l'onglet IA le dit dans ses pensées.",
    "where": [
     "data/news/changelog.json"
    ]

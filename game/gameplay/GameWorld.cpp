@@ -82,7 +82,7 @@ bool GameWorld::load(const LevelData& level) {
 
     particles_.init(&services_.res);
     particles_.loadPresets(services_.content.effects());
-    particles_.setQuality(offstage_ ? 0.0f : services_.particleQuality);  // 2.117.1: out of sight, none
+    particles_.setQuality(offstage_ ? 0.0f : services_.particleQuality);  // 2.118: out of sight, none
 
     camera_.setBounds(level_.bounds);
     camera_.setZoom(level_.cameraZoom);
@@ -1441,7 +1441,7 @@ void GameWorld::startBoss(Enemy& boss) {
 void GameWorld::setMusic(const std::string& rel) {
     if (rel.empty() || mode_ == WorldMode::Editor) return;
     currentMusic_ = rel;
-    if (offstage_) return;  // 2.117.1: noted, heard once shown (setOffstage)
+    if (offstage_) return;  // 2.118: noted, heard once shown (setOffstage)
     std::string p = services_.res.soundPath(rel);
     if (!p.empty()) services_.audio.playMusic(p, 1500);
 }

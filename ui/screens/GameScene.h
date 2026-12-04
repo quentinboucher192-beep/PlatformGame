@@ -154,7 +154,7 @@ public:
     const LaunchedStart* launchedStart() const { return launch_.get(); }
     bool preparing() const { return preroll_ != nullptr; }
     LaunchMissing standingReason() const { return standing_; }
-    /// 2.117.1: the next attempt's start is ready (prepared during this one: « Recommencer » finds Nova
+    /// 2.118: the next attempt's start is ready (prepared during this one: « Recommencer » finds Nova
     /// there at once), and this attempt's own was prepared during the one before.
     bool nextStartReady() const { return spare_ && spare_->ready(); }
     bool startWasPrepared() const { return tookPrepared_; }
@@ -344,7 +344,7 @@ private:
     /// The start prepared (`ok`: arrived; the replay's steps played, `tick`): the player's attempt from here.
     void finishPreroll(bool ok, uint32_t tick);
     void drawPreroll();
-    // 2.117.1: the next attempt's start, prepared during this one (ui/screens/PreparedStart.h):
+    // 2.118: the next attempt's start, prepared during this one (ui/screens/PreparedStart.h):
     // « Recommencer » finds Nova there at once instead of « Préparation… » again.
     struct NextStart {
         PreparedStart::Kind kind = PreparedStart::Kind::Launched;
@@ -368,7 +368,7 @@ private:
     bool spareWanted() const;
     /// A little of each frame towards the next attempt's start (update()).
     void prepareSpare();
-    /// The player's statistics, from where they take Nova (2.117.1: after a start prepared).
+    /// The player's statistics, from where they take Nova (2.118: after a start prepared).
     void beginPlayStats();
     // 2.117: the launched start (game/ghost/LaunchedStart.h): the replay holding the best of the
     // segment before, prepared as above up to 1 s before the checkpoint, then that second played

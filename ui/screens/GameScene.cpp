@@ -265,9 +265,9 @@ void GameScene::onEnter() {
     if (standing_ != LaunchMissing::None) world_->hint(standingNote(), 4.5f);
     startSpectate();
     counted_ = counted;
-    opt_.preparedStart.reset();  // 2.117.1: taken (startLaunched, startFromStartPos) or not this start: never kept
+    opt_.preparedStart.reset();  // 2.118: taken (startLaunched, startFromStartPos) or not this start: never kept
     if (taken_) {
-        // 2.117.1: prepared during the attempt before: its steps are this attempt's first ones.
+        // 2.118: prepared during the attempt before: its steps are this attempt's first ones.
         if (recordMode_ == RecordMode::Training && taken_->recorder.active()) {
             recorder_ = std::move(taken_->recorder);
             attemptId_ = taken_->attemptId;
@@ -283,7 +283,7 @@ void GameScene::onEnter() {
             return;
         }
     }
-    // 2.117.1: a start being prepared (a StartPos, a launched start): the statistics from where the
+    // 2.118: a start being prepared (a StartPos, a launched start): the statistics from where the
     // player takes Nova (finishPreroll), never the replay played up to there.
     if (!preroll_) beginPlayStats();
 }
@@ -302,7 +302,7 @@ void GameScene::beginPlayStats() {
 }
 
 std::unique_ptr<GameWorld> GameScene::newWorld(bool offstage) {
-    // The attempt's world, as every run builds it (and a replay plays it); 2.117.1: the next
+    // The attempt's world, as every run builds it (and a replay plays it); 2.118: the next
     // attempt's start prepared during this one is built here too, out of sight (setOffstage).
     ResourceManager& res = g_.app.resources();
     WorldServices ws{res, g_.app.audio(), g_.content, &g_.app.input(), worldShake(), worldParticles()};
@@ -730,7 +730,7 @@ void GameScene::startFromStartPos() {
     sobStart_ = true;
     sobSetup_ = rec->replay.fromLevelStart ? SectionTrainingStart{} : rec->replay.setup;
     const fs::path file = g_.bests.replayPath(key, rec->replay.file);
-    // 2.117.1: prepared during the attempt before (the same StartPos, the same replay, the same moment).
+    // 2.118: prepared during the attempt before (the same StartPos, the same replay, the same moment).
     if (takePrepared(PreparedStart::Kind::StartPos, file, anchor->chrono, 0.0f)) return;
     nextStart_ = {PreparedStart::Kind::StartPos, file, anchor->chrono, 0.0f, replay};
     world_->silent = true;
@@ -746,7 +746,7 @@ void GameScene::startLaunched() {
     launchDecided_ = true;
     LaunchMissing why = LaunchMissing::None;
     const auto plan = planLaunchedStart(g_.bests, levelKey(), *opt_.trainingLaunchFrom, opt_.trainingCheckpoint, &why);
-    // 2.117.1: prepared during the attempt before (the same replay up to the same moment): taken as it is.
+    // 2.118: prepared during the attempt before (the same replay up to the same moment): taken as it is.
     if (plan && opt_.preparedStart && opt_.preparedStart->replay &&
         takePrepared(PreparedStart::Kind::Launched, plan->file, plan->chrono, plan->handoff)) {
         sobStart_ = true;
@@ -798,7 +798,7 @@ void GameScene::stepPreroll() {
         recorder_.recordInput(f);
         recorder_.tick(*world_);
     };
-    // 2.117.1: 12 ms of each frame (6 before): only this screen is drawn meanwhile.
+    // 2.118: 12 ms of each frame (6 before): only this screen is drawn meanwhile.
     while (!preroll_->advance(30, record))
         if ((SDL_GetPerformanceCounter() - t0) * 1000 >= freq * 12) return;
     const bool ok = preroll_->arrived();
@@ -848,11 +848,11 @@ void GameScene::finishPreroll(bool ok, uint32_t tick) {
         hud_.setTimeOrigin(launchHandoff_);
         ghostRun_.setTimeOrigin(launchHandoff_, world_->timer().splits().size());
     }
-    beginPlayStats();  // 2.117.1: from here (the replay played up to here is not the player's)
+    beginPlayStats();  // 2.118: from here (the replay played up to here is not the player's)
 }
 
 bool GameScene::takePrepared(PreparedStart::Kind kind, const fs::path& file, float chrono, float handoff) {
-    // 2.117.1 (ui/screens/PreparedStart.h): the start prepared during the attempt before, taken only
+    // 2.118 (ui/screens/PreparedStart.h): the start prepared during the attempt before, taken only
     // for the very same one; anything else and it is dropped (prepared again here, as before).
     std::shared_ptr<PreparedStart> p = std::move(opt_.preparedStart);
     opt_.preparedStart.reset();
@@ -1251,7 +1251,7 @@ void GameScene::restart() {
             }
             g_.startPositions.save();
         }
-        // 2.117.1: the next start, prepared during this attempt (taken only if it is the same).
+        // 2.118: the next start, prepared during this attempt (taken only if it is the same).
         o.preparedStart = std::move(spare_);
     }
     g_.app.replaceTop(makeGameScene(g_, levelId_, o), 0.3f);
@@ -1779,7 +1779,7 @@ void GameScene::update(float dt) {
         stepPreroll();
         return;
     }
-    prepareSpare();  // 2.117.1: the next attempt's start, a little of each frame
+    prepareSpare();  // 2.118: the next attempt's start, a little of each frame
     // The story of a giga boss whose fight just started, over the waiting run.
     if (!storyBoss_.empty()) {
         if (!storyOpen_) {

@@ -413,7 +413,7 @@ TEST_CASE("launched start: that run held no direction at the checkpoint: nothing
 }
 
 TEST_CASE("launched start: a world prepared out of sight (the next attempt's start) is heard and felt nowhere, its steps the same; shown, its music") {
-    // 2.117.1 (ui/screens/PreparedStart.h): GameWorld::setOffstage before the load: no music, ambience,
+    // 2.118 (ui/screens/PreparedStart.h): GameWorld::setOffstage before the load: no music, ambience,
     // sound or rumble while the attempt shown goes on; its digests those of a world on stage, step for step.
     if (!test::tasFixturePlays()) return;
     ContentDatabase& content = fx().content;

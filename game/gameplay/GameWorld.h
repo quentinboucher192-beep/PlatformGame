@@ -604,7 +604,7 @@ public:
         particles_.setQuality(on ? 0.0f : services_.particleQuality);
     }
     bool quiet() const { return quiet_; }
-    /// 2.117.1: a world prepared out of sight (the next attempt's start, ui/screens/PreparedStart.h):
+    /// 2.118: a world prepared out of sight (the next attempt's start, ui/screens/PreparedStart.h):
     /// quiet (no sound, rumble or particle) and its music and ambience only noted, never started or
     /// stopped, so that what is heard stays the run shown. Set before load(). setOffstage(false)
     /// shows it: quiet off, its music and ambience as they are now. Nothing of the simulation changes.
@@ -767,7 +767,7 @@ private:
     bool invincible_ = false;
     uint32_t invincibleSeats_ = 1u;  // 2.80: in a raid's test (the administrator's seat by default)
     bool quiet_ = false;
-    bool offstage_ = false;  // 2.117.1: setOffstage
+    bool offstage_ = false;  // 2.118: setOffstage
     std::optional<ChallengeRules> challenge_;
     /// Challenge without checkpoints: a death goes back to the start with its start state,
     /// the power tablets as the level placed them (none lost, none exchanged).

@@ -596,7 +596,7 @@ TEST_CASE("training screens: segment N ≥ 2 starts with a launched start: that 
 
 namespace {
 
-/// 2.117.1: an attempt's replay (GameScene::currentReplay) played alone, from that run's start as the
+/// 2.118: an attempt's replay (GameScene::currentReplay) played alone, from that run's start as the
 /// attempt's start was prepared (SobPreroll: the replay's simulator, then its setup — none from the
 /// level's start): every digest it carries the same, and its state where it lit `cp` (0: not lit).
 struct AloneCheck {
