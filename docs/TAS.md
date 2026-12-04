@@ -896,7 +896,12 @@ meilleure course tant qu'elle reste sur son chemin, moins une seconde), pour une
   (−0,49 s, pas le gain du récepteur) ; un entraînement de 24 min (tours de 3 min, graine 61) : 1:25.250 avec l'option,
   1:23.858 sans (le front n'avait pas atteint la section 3 ; l'écart vient d'une branche des sections 3 et 4). Une autre
   recherche, partie d'un autre état au CP2, a tiré à 24,775 s et gagné 3,1 s dans la section 3 : le gain existe, il
-  demande de chercher les plateformes après le tir plus tôt — pas seulement de trouver le tir. L'option reste éteinte.
+  demande de chercher les plateformes après le tir plus tôt — pas seulement de trouver le tir ;
+* deux paires d'entraînements de 20 min (tours de 3 min, 1 fil, depuis cette course, graines 71 et 72, les deux bras
+  ensemble) : 1:25.400 avec l'option contre 1:25.375 sans, 1:25.308 contre 1:25.283 — rien (l'écart entre deux
+  entraînements pareils va jusqu'à 4,4 s selon que l'onde est tirée tout de suite ou non : 1:25.458 et 1:21.092). Dans
+  aucun des quatre les trajectoires n'ont travaillé devant le récepteur (leur meilleure avance : 0,158 s) : les fenêtres
+  sont restées sur les sections 1 et 2. L'option reste éteinte.
 
 **Le même monde pour rejoindre la course (2.116).** Un retour sur la meilleure course comparait la place, la vitesse,
 l'état de Nova, ses sauts et son énergie — pas le monde : devant la porte o171, une variation « rejoignait la course
