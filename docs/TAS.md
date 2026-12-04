@@ -2337,6 +2337,37 @@ moins, **le tour suivant cherche la section de l'arène** comme celui d'une atte
 proposés au faisceau comme des pistes depuis l'état de la meilleure course, l'arrivée en avance portée par une branche ;
 deux tours au plus par arène. La fenêtre « À propos » (le front, le glossaire : « Combat planifié ») le dit.
 
+Essayé sur la course 1:31.975 (un entraînement de 4 min, tours de 1,5 min) : le combat planifié la vide en 32,7 s au lieu de
+35,6 s, la suite de la meilleure course reprise après ne finit pas plus tôt, et le tour suivant cherche la section 3 avec
+ses trois plans (pensées « arena_seen », « arena_focus »).
+
+### Mesure du planificateur d'arène (A/B)
+
+Le protocole de 2.118 : chaque bras lancé comme le jeu le lance (`--until-stopped --round 10 --threads 2 --portfolio
+--director --advice … --memory … --save-partial …`, mémoire vide), **20 min**, les deux bras d'une graine ensemble (deux
+`cosmic_tas` à la fois, 2 fils chacun, sur 4 cœurs) ; A sans le planificateur (`--no-arena`), B avec. `sylvanox_03` ANY%
+**de rien** (aucune course de cette simulation n'existe : la première phase, puis le front).
+
+| Graine | A : meilleure course | B : meilleure course | première course (A / B) | o201 dans la meilleure (A / B) | o372, le boss (A / B) | CP3 (A / B) | essais (A / B) |
+|---|---|---|---|---|---|---|---|
+| 1 | 1:47.200 | **1:25.692** | 1:47.208 à 7,1 min / 1:25.942 à 6,9 min | 45,067 / **26,417 s** | 23,867 / 20,433 s | 64,858 / 45,742 s | 1 212 076 / 1 185 619 |
+| 2 | 1:43.958 | **1:26.558** | 1:44.375 à 6,5 min / 1:26.717 à 4,7 min | 42,508 / **26,150 s** | 24,658 / 20,417 s | 62,300 / 46,825 s | 1 373 619 / 1 280 531 |
+| 3 | 1:44.450 | **1:24.400** | 1:44.458 à 6,3 min / 1:24.575 à 6,3 min | 49,900 / **26,208 s** | 18,467 / 19,892 s | 69,858 / 46,592 s | 1 341 780 / 1 358 269 |
+| moyenne | 1:45.203 | **1:25.550** | — | 45,825 / **26,258 s** | 22,331 / 20,247 s | 65,672 / 46,386 s | — |
+
+Ce qui se lit, sans l'arranger :
+
+* **B gagne aux trois graines, de 17,4 à 21,5 s (19,65 s en moyenne)**, et presque tout le gain est dans l'arène o201 :
+  26,2 à 26,4 s au lieu de 42,5 à 49,9 s (19,6 s en moyenne) ; le boss o372 gagne 3,4 et 4,2 s aux graines 1 et 2, en perd
+  1,4 à la graine 3. Les trois courses de B battent aussi la meilleure course du diagnostic de 2.116 (1:31.975 en 24 min).
+* La première course arrive au même moment ou plus tôt (4,7 à 6,9 min contre 6,3 à 7,1 min) : la section 3 du premier tour
+  finit dans les deux bras, mais celle de B arrive au CP3 15,5 à 23,3 s plus tôt.
+* **Les tours sur une arène n'ont pas servi** : dans les trois entraînements B, le combat planifié depuis la fermeture des
+  portes de la meilleure course (26,2 à 26,4 s) ne vide pas l'arène dans son horizon (1,25 fois le temps de la course) : aucun
+  tour sur la section 3, le front a continué. Le gain vient de la recherche elle-même (les coups visés surtout, et les plans
+  — voir « Chaque partie seule »). Le coût : 2 à 7 % d'essais en moins à la graine 1 et 2, 1 % de plus à la graine 3.
+* **Par défaut : allumé** (`--no-arena` l'éteint).
+
 `--no-arena` éteint tout (pour comparer) ; `--no-arena-plans`, `--no-arena-moves` une partie. Rien ne change la
 simulation : ni `kSimulationVersion`, ni les empreintes.
 
