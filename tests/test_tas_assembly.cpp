@@ -1,7 +1,7 @@
-// 2.113 (tools/tas/Assembly.h, docs/TAS.md « L'assemblage des meilleures sections »): since the simulation 22 a
+// 2.114 (tools/tas/Assembly.h, docs/TAS.md « L'assemblage des meilleures sections »): since the simulation 22 a
 // section plays the same whatever the time it is reached, so the best sections of several runs can be put end to end
 // where their states at a boundary agree. On a real level (sylvanox_01 ANY%) and a run of the simulation 22
-// (tests/data/tas_assembly: the first run of a cosmic_tas training of 2.113, 1:25.567; given a second where Nova stands
+// (tests/data/tas_assembly: the first run of a cosmic_tas training of 2.114, 1:25.567; given a second where Nova stands
 // still as soon as the level starts): two runs made from it — one slower in its first section (a pause where Nova stands
 // still: she reaches CP1 later in the same state), one slower further on (a pause after CP1) — are assembled into the
 // faster sections of each, the join's states equal; a join whose states differ and whose raccord fails gives nothing;

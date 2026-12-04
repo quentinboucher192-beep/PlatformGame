@@ -36816,6 +36816,12 @@
    ]
   },
   {
+   "fr": "IA du TAS : l'assemblage des meilleures sections — une section se jouant désormais pareil quelle que soit l'heure à laquelle on l'atteint, l'entraînement garde les courses qu'il a jouées et assemble la plus rapide à partir de leurs sections (états égaux à un point de passage, ou raccord réparé par le rendez-vous), rejouée et vérifiée comme toute course ; l'onglet de chaque section montre la somme des meilleures sections.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "IA du TAS : la recherche juge un état par l'arrivée (borne de la fin, temps théorique par section) au lieu du seul point de passage, écarte les états déjà vus (table de transposition), partage les essayeurs entre le front et la section qui vaut le plus de temps, et dit pourquoi chaque section est bloquée (absorbée, optimale, en exploration, pas essayée ; déviée avec le rendez-vous, une course déviée ramenée sur la meilleure course, à allumer avec --rendezvous-early).",
    "where": [
     "data/news/changelog.json"
@@ -36835,6 +36841,12 @@
   },
   {
    "fr": "IA du TAS : un bouton « À propos » dans l'onglet IA explique son fonctionnement en sept sujets illustrés (le principe, le front des essayeurs, juger à l'arrivée, la mémoire, les conseils, ce qu'elle optimise et ce qu'elle ne fait jamais, un glossaire).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "IA du TAS : une course assemblée qui passe à travers un mur n'est jamais rendue ; d'une course qui le fait, l'assemblage ne garde que les sections d'avant.",
    "where": [
     "data/news/changelog.json"
    ]

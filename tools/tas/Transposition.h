@@ -42,7 +42,7 @@ bool transposable(const GameWorld& w);
 /// The digest of the state for the table (see above). `held`: the keys held at the last step.
 uint64_t searchStateDigest(const GameWorld& w, uint32_t held);
 
-/// 2.113 (docs/TAS.md « L'assemblage des meilleures sections », tools/tas/Assembly.h): the state at a section's
+/// 2.114 (docs/TAS.md « L'assemblage des meilleures sections », tools/tas/Assembly.h): the state at a section's
 /// boundary as far as what comes NEXT can tell (the rules of 22: each zone plays on its own clock, from its waking).
 /// searchStateDigest's Nova and keys held (the clock left out), the damage and collectibles counted, every zone awake
 /// or not and, from `zoneFrom` on, the steps since it woke; then what lies ahead — the enemies (their own random

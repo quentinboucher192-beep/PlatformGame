@@ -1,6 +1,6 @@
 #pragma once
 
-// 2.113 (docs/TAS.md « L'assemblage des meilleures sections »): the fastest run made of the sections of the runs a
+// 2.114 (docs/TAS.md « L'assemblage des meilleures sections »): the fastest run made of the sections of the runs a
 // training has played. Since the simulation 22 (2.112) a section plays the same whatever the time it is reached
 // (each zone of the level on its own clock from its waking, each enemy on its own random stream): what happens in it
 // depends only on the state it is entered with. The « somme des meilleures sections » of the runs played becomes

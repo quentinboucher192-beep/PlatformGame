@@ -990,7 +990,7 @@ int main(int argc, char** argv) {
         k.splits.clear();
         cand.dirty = true;
     };
-    // 2.113 (docs/TAS.md « L'assemblage des meilleures sections », tools/tas/Assembly.h): the runs the training plays —
+    // 2.114 (docs/TAS.md « L'assemblage des meilleures sections », tools/tas/Assembly.h): the runs the training plays —
     // the seed run, the guides, the memory's runs of this pair, every run verified, the branch's, the arrivals of the
     // search and its early arrivals (whole or through their first sections) — in a pool; after each round, and when a
     // section's best time improves (at most once a minute, on one thread), the fastest run made of their sections is
@@ -1084,7 +1084,7 @@ int main(int argc, char** argv) {
             if (lead) lead(prefix, through, ahead, how);
             const int64_t b = bestAtomic.load();
             if (b > 0) offerCandidate(prefix, through, 0.0f, static_cast<float>(b) / 1000.0f - ahead, false, how.rfind("conseil", 0) == 0 ? "advice" : "trajectory");
-            // (2.113: an early arrival that does not carry to the exit: a prefix for the assembly, its clock there estimated)
+            // (2.114: an early arrival that does not carry to the exit: a prefix for the assembly, its clock there estimated)
             float at = 0.0f;
             {
                 std::lock_guard<std::mutex> l(training.m);
@@ -1117,7 +1117,7 @@ int main(int argc, char** argv) {
             if (adviceBoard) adviceBoard->verdict(job.source, job.clockMs, "refused");
             return done();
         }
-        // (2.113: a whole run verified, kept or beaten: the assembly's pool)
+        // (2.114: a whole run verified, kept or beaten: the assembly's pool)
         pool(job.run, job.source.empty() ? std::string("verified") : job.source, v.record.splits.size() + 1, static_cast<float>(v.record.timeMs) / 1000.0f);
         if (bestMs > 0 && v.record.timeMs >= bestMs) {
             if (adviceBoard) adviceBoard->verdict(job.source, job.clockMs, "beaten");
@@ -1775,7 +1775,7 @@ int main(int argc, char** argv) {
                       static_cast<long long>(dups));
         return finish(TasPhase::Stopped, line, 0);
     }
-    // 2.113 (docs/TAS.md « L'assemblage des meilleures sections »): --assemble <replay> (several): the assembly alone, on these
+    // 2.114 (docs/TAS.md « L'assemblage des meilleures sections »): --assemble <replay> (several): the assembly alone, on these
     // runs and the seed run (other trainings' best runs, a branch's, a player's...), for --budget minutes: each section's best
     // among them, their sum, the fastest run made of their sections — verified and written like any other.
     if (std::find(args.begin() + 2, args.end(), std::string("--assemble")) != args.end()) {
@@ -1890,7 +1890,7 @@ int main(int argc, char** argv) {
             say("Branche : course refusée à la vérification : " + v.why + ". Rien n'est écrit.");
             return;
         }
-        pool(job.run, "branch", v.record.splits.size() + 1, static_cast<float>(v.record.timeMs) / 1000.0f);  // (2.113: the assembly's pool)
+        pool(job.run, "branch", v.record.splits.size() + 1, static_cast<float>(v.record.timeMs) / 1000.0f);  // (2.114: the assembly's pool)
         {
             tas::Course ccourse(*level, content, category);
             tas::Sim csim(content, *level, ccourse, category);
@@ -1972,7 +1972,7 @@ int main(int argc, char** argv) {
     const bool sharing = !flag("--no-share");
     const bool zones = flag("--zones");
     // Off by default: in the 60-minute A/B (docs/TAS.md « Mesure (A/B) ») its three rendez-vous all met the best
-    // run and none finished sooner; measured again under the simulation 22 (2.113, docs/TAS.md « Mesure de l'assemblage »):
+    // run and none finished sooner; measured again under the simulation 22 (2.114, docs/TAS.md « Mesure de l'assemblage »):
     // still nothing converted. --rendezvous-early turns it on (--no-rendezvous, the default, still accepted).
     const bool rendezvousOn = flag("--rendezvous-early") && !flag("--no-rendezvous");
     constexpr float kBranchLead = 0.5f;  // s: an early arrival not converted, carried by a branch from this lead on
@@ -2160,7 +2160,7 @@ int main(int argc, char** argv) {
             publishTheory();
         };
     }
-    // 2.113 (docs/TAS.md « L'assemblage des meilleures sections »): one call of the assembly — the pool's new runs
+    // 2.114 (docs/TAS.md « L'assemblage des meilleures sections »): one call of the assembly — the pool's new runs
     // played, the joins that predict a faster run tried —, its fastest run verified like any other (source
     // « assembly »), what the pool holds in the progress file.
     auto runAssembly = [&](int threads, double budget) {
@@ -2399,7 +2399,7 @@ int main(int argc, char** argv) {
                 opt.keepSeedSections = 0;
                 // (with the portfolio, from the first round: its strategies need a best run and a window)
                 if (untilStopped && (round > 1 || portfolio) && planner.sections() > 0) std::tie(focusFirst, focusLast) = planner.next(round);
-                // 2.113 (docs/TAS.md « Les zones »): under the simulation 22 a section plays the same whatever the time it
+                // 2.114 (docs/TAS.md « Les zones »): under the simulation 22 a section plays the same whatever the time it
                 // is reached: --zones puts the round's main search where the time pays (the allocator's best score: its
                 // gains for its time, its gap to its floor, the least searched), not on the earliest section.
                 if (zones && focusFirst > 0) {
@@ -2603,7 +2603,7 @@ int main(int argc, char** argv) {
             realignRuns(runs, leads, phaseBudget);
             drainAll();
         }
-        // 2.113 (docs/TAS.md « L'assemblage des meilleures sections »): the round's early arrivals in the pool, the round's
+        // 2.114 (docs/TAS.md « L'assemblage des meilleures sections »): the round's early arrivals in the pool, the round's
         // runs verified, then the assembly on every thread (a tenth of the round, 10 to 60 s; nothing new to try: at once).
         if (assemblyOn && !training.stop.load()) {
             for (const tas::SearchOutcome* o : std::initializer_list<const tas::SearchOutcome*>{&found, &sideOut})

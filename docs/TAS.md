@@ -108,9 +108,9 @@ cmake --build build --target cosmic_tas
 | `--split-bound`, `--finish-bound` | (2.111) la séparation et évaluation d'avant (le temps au point de passage seul), ou la borne de la fin seule ; par défaut, la règle hybride : voir [Le plancher](#le-plancher-la-borne-de-la-fin) |
 | `--floor-2111` | (2.111.1) les planchers de 2.111 (tous les pouvoirs du niveau comptés partout, +25 %) au lieu du kit de chaque section : pour comparer ; voir [Le plancher](#le-plancher-la-borne-de-la-fin) |
 | `--no-tt`, `--no-share` | (2.111) sans la table de transposition, sans le partage des essayeurs (le front les prend tous) ; avec `--split-bound`, c'est la recherche d'avant 2.111 (pour comparer) |
-| `--rendezvous-early` | (2.111) le rendez-vous des arrivées en avance après chaque tour (éteint par défaut : il n'a rien converti dans la [mesure](#mesure-ab), ni sous la simulation 22 en 2.113 : [mesure](#mesure-de-lassemblage-ab) ; `--no-rendezvous` reste accepté) |
-| `--no-assembly` | (2.113) sans l'assemblage des meilleures sections (pour comparer) : voir [L'assemblage des meilleures sections](#lassemblage-des-meilleures-sections-2113) |
-| `--assemble <replay>` | (2.113, plusieurs fois) l'assemblage seul, sur ces courses et la course de départ (les meilleures courses de plusieurs entraînements, une branche…), pendant `--budget` : la meilleure fois de chaque section parmi elles, leur somme, la course la plus rapide faite de leurs sections, vérifiée et écrite comme toute course |
+| `--rendezvous-early` | (2.111) le rendez-vous des arrivées en avance après chaque tour (éteint par défaut : il n'a rien converti dans la [mesure](#mesure-ab), ni sous la simulation 22 en 2.114 : [mesure](#mesure-de-lassemblage-ab) ; `--no-rendezvous` reste accepté) |
+| `--no-assembly` | (2.114) sans l'assemblage des meilleures sections (pour comparer) : voir [L'assemblage des meilleures sections](#lassemblage-des-meilleures-sections-2114) |
+| `--assemble <replay>` | (2.114, plusieurs fois) l'assemblage seul, sur ces courses et la course de départ (les meilleures courses de plusieurs entraînements, une branche…), pendant `--budget` : la meilleure fois de chaque section parmi elles, leur somme, la course la plus rapide faite de leurs sections, vérifiée et écrite comme toute course |
 | `--rendezvous <replay> [--rendezvous-through <n>]` | (2.111) le diagnostic d'une arrivée en avance (ses `n` premières sections) contre la meilleure course — le chrono, l'état de sortie de Nova, le monde, où la suite de la meilleure course la quitte —, puis le rendez-vous sur tous les fils pendant `--budget` ; `--rz-horizon`, `--rz-window`, `--rz-behind` (secondes) |
 | `--continue <replay> [--continue-through <n>]` | (2.111) la recherche de la suite de ce préfixe jusqu'à l'arrivée, la meilleure course pour guide, la séparation et évaluation comme dans un entraînement (mesurer le piège d'un optimum local) |
 | `--value` | le réseau de neurones guide le faisceau (l'ordre de ses candidats, les coups donnés à chaque état ; jamais un élagage) et apprend pendant la recherche ; voir [Le réseau de neurones](#le-réseau-de-neurones) |
@@ -1568,7 +1568,7 @@ Les doublons sont écartés (table de transposition). Chaque course gardée est 
 et vérifiée par la lecture normale des replays.
 
 Dans un entraînement **avec `--rendezvous-early`** (éteint par défaut depuis la [mesure](#mesure-ab) : trois
-rendez-vous sur trois rejoints, aucun converti ; revu sous la simulation 22 en 2.113, toujours rien converti : voir
+rendez-vous sur trois rejoints, aucun converti ; revu sous la simulation 22 en 2.114, toujours rien converti : voir
 [Mesure de l'assemblage](#mesure-de-lassemblage-ab)), après chaque tour, ses **arrivées en avance** qui ne se
 raccordent pas (les plus grandes avances d'abord, trois au plus) passent au rendez-vous sur tous les essayeurs, quelques secondes
 chacune (un dixième du tour, de 10 à 60 s en tout). Une avance non convertie d'au moins 0,5 s part dans
@@ -1696,7 +1696,7 @@ hybride), pas la borne de la fin ; et même 26 s de plancher laissent 45 s de ma
 d'abord à **dire vrai** : à l'écran (la section 1 : 5,455 s au lieu de 1,919 s pour 9,692 s), dans l'écart
 qui guide le partage des essayeurs, et dans le verdict « optimale ».
 
-## L'assemblage des meilleures sections (2.113)
+## L'assemblage des meilleures sections (2.114)
 
 `tools/tas/Assembly.h`. Depuis la [simulation 22](#simulation-22-2112--chaque-zone-se-joue-à-son-heure), une section
 se joue de la même façon quelle que soit l'heure à laquelle on l'atteint : ce qui s'y passe ne dépend que de **l'état
