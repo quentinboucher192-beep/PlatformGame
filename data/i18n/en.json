@@ -17455,6 +17455,7 @@
     "{0} équipe · temps vérifiés avec le replay": "{0} {0|team|teams} · times verified with the replay",
     "{0} équipes · temps vérifiés avec le replay": "{0} {0|team|teams} · times verified with the replay",
     "{0}/{1} joueurs": "{0}/{1} players",
-    "« {0} » en {1} : {2}. Classé dès que chaque joueur l'a confirmé depuis son compte.": "\"{0}\" in {1}: {2}. Ranked once each player has confirmed it from their account."
+    "« {0} » en {1} : {2}. Classé dès que chaque joueur l'a confirmé depuis son compte.": "\"{0}\" in {1}: {2}. Ranked once each player has confirmed it from their account.",
+    "L'hôte a annulé votre invitation.": "The host cancelled your invitation."
   }
 }

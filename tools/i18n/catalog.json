@@ -41133,6 +41133,12 @@
    ]
   },
   {
+   "fr": "L'hôte a annulé votre invitation.",
+   "where": [
+    "game/coop/NetCoopLink.cpp"
+   ]
+  },
+  {
    "fr": "L'hôte a quitté la partie.",
    "where": [
     "game/coop/NetCoopLink.cpp"
