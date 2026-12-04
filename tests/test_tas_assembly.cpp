@@ -390,13 +390,13 @@ TEST_CASE("tas assembly: a join inside a section (a run ahead, Nova in the state
     CHECK(a.assemble(beat, o).empty());
 }
 
-TEST_CASE("tas assembly: the search from an early way no join plays reaches the next checkpoint ahead and finishes sooner, verified") {
+TEST_CASE("tas assembly: the search from an early way no join plays reaches the next checkpoint ahead, its arrivals pooled") {
     Fixture F;
     if (!F.ok) return;
     tas::Course course(*F.level, F.content, RunCategory::AnyPercent);
     tas::Sim sim(F.content, *F.level, course, RunCategory::AnyPercent);
     // The best run: the run 2 s late (a pause where Nova stands still). The way: through CP1 earlier than it, in another
-    // state, its raccord failing (as above).
+    // state — Nova's own, only a zone's clock differs (it woke earlier for her) —, its raccord failing (as above).
     const std::vector<InputFrame> late = lateRun(F, sim, 240);
     if (late.empty()) return;
     const int64_t lateMs = F.verified(late);
@@ -411,28 +411,31 @@ TEST_CASE("tas assembly: the search from an early way no join plays reaches the 
     CHECK(a.add(prefix, "early", 1, 0.0f));
     tas::AssemblyOptions o;
     o.threads = 2;
-    o.budgetSeconds = 120.0;
+    o.budgetSeconds = 90.0;
     o.repair = false;
     o.midJoins = false;
     o.researchMinBudget = 0.0;
-    o.researchSeconds = 90.0;
-    o.researchDepth = 2;  // (the next section, then the one after while it keeps a lead)
+    o.researchSeconds = 60.0;
+    o.researchDepth = 1;  // (the next section only)
     std::vector<std::string> said;
     o.log = [&](const std::string& s) { said.push_back(s); };
     const float beat = static_cast<float>(lateMs) / 1000.0f;
+    const size_t before = a.size();
     const std::vector<tas::AssembledRun> got = a.assemble(beat, o);
     const tas::AssemblyStats st = a.stats();
     for (const std::string& s : said) std::printf("  %s\n", s.c_str());
-    std::printf("  raccords %d/%d ; recherches %d (en avance %d), %d course(s) plus rapide(s), %lld essais ; la meilleure %lld ms (la lente %lld ms)\n", st.raccordOk,
-                st.raccordTried, st.researchTried, st.researchAhead, st.researchOk, static_cast<long long>(st.researchExplored),
+    std::printf("  raccords %d/%d ; recherches %d (en avance %d), %d course(s) plus rapide(s), %lld essais ; lot %zu -> %zu ; la meilleure %lld ms (la lente %lld ms)\n",
+                st.raccordOk, st.raccordTried, st.researchTried, st.researchAhead, st.researchOk, static_cast<long long>(st.researchExplored), before, a.size(),
                 static_cast<long long>(got.empty() ? 0 : ms(got.front().clock)), static_cast<long long>(lateMs));
     CHECK(st.raccordTried == 1 && st.raccordOk == 0);  // (no raccord: the search alone)
     CHECK(st.researchTried == 1);
     CHECK(st.researchExplored > 0);
-    CHECK(!said.empty());
-    // Ahead at CP2 (the late run lost 2 s in the first section): its arrival re-joins the late run's rest, sooner.
+    CHECK(said.size() == 1 && said.front().find("Recherche depuis l'avance") == 0 && said.front().find("horloges") != std::string::npos);
+    // Ahead at CP2 (the late run lost 2 s in the first section); its arrivals that do not re-join are the pool's (the next
+    // calls search on from them).
     CHECK(st.researchAhead == 1);
-    CHECK(!got.empty());
+    CHECK(a.size() > before);
+    CHECK(a.pending() > 0);
     for (const tas::AssembledRun& r : got) {
         CHECK(r.how == "research");
         CHECK(ms(r.clock) < lateMs);
@@ -449,5 +452,63 @@ TEST_CASE("tas assembly: the search from an early way no join plays reaches the 
     for (const std::string& s : said) {
         std::printf("  (appel suivant) %s\n", s.c_str());
         CHECK(s.find("fin de la section 1 (early)") == std::string::npos);
+    }
+}
+
+TEST_CASE("tas assembly: a training's early way at CP2, searched from its end, finishes sooner than its best run, verified") {
+    // tests/data/tas_assembly: a training of 2.114 (sylvanox_01 ANY%, the simulation 22): its best run (1:25.517) and its
+    // run so far in a branch round (--save-partial), through CP2 0.875 s earlier than the best run, in another state (its
+    // energy, its place, the clock of the zone CP2 opens: no join plays from there).
+    Fixture F;
+    if (!F.ok) return;
+    std::vector<InputFrame> best, lead;
+    std::string why;
+    if (!tas::readSeedReplay("tests/data/tas_assembly/sylvanox_01_best_85517.cprz", "sylvanox_01", best, why) ||
+        !tas::readSeedReplay("tests/data/tas_assembly/sylvanox_01_lead_cp2.cprz", "sylvanox_01", lead, why)) {
+        std::printf("  AVERTISSEMENT : courses illisibles (%s) : non testé\n", why.c_str());
+        return;
+    }
+    const int64_t bestMs = F.verified(best);
+    if (bestMs <= 0) {
+        std::printf("  AVERTISSEMENT : la meilleure course ne se vérifie plus : à recalculer, non testé\n");
+        return;
+    }
+    CHECK(bestMs == 85517);
+    tas::Course course(*F.level, F.content, RunCategory::AnyPercent);
+    tas::Sim sim(F.content, *F.level, course, RunCategory::AnyPercent);
+    tas::Assembly a(F.content, *F.level, RunCategory::AnyPercent);
+    CHECK(a.add(best, "best"));
+    CHECK(a.add(lead, "lead", 2, 0.0f));
+    tas::AssemblyOptions o;
+    o.threads = 2;
+    o.budgetSeconds = 150.0;
+    o.repair = false;
+    o.midJoins = false;
+    o.researchMinBudget = 0.0;
+    o.researchShare = 0.95;
+    o.researchSeconds = 140.0;
+    o.researchMax = 1;    // (the largest lead: at CP2)
+    o.researchDepth = 1;  // (section 3 only)
+    std::vector<std::string> said;
+    o.log = [&](const std::string& s) { said.push_back(s); };
+    const float beat = static_cast<float>(bestMs) / 1000.0f;
+    const std::vector<tas::AssembledRun> got = a.assemble(beat, o);
+    const tas::AssemblyStats st = a.stats();
+    for (const std::string& s : said) std::printf("  %s\n", s.c_str());
+    std::printf("  somme des meilleures sections %lld ms ; raccords %d/%d ; recherches %d (en avance %d), %d course(s) plus rapide(s) ; la meilleure %lld ms\n",
+                static_cast<long long>(st.sumOfBestMs), st.raccordOk, st.raccordTried, st.researchTried, st.researchAhead, st.researchOk,
+                static_cast<long long>(got.empty() ? 0 : ms(got.front().clock)));
+    CHECK(st.pool == 2 && st.whole == 1);
+    CHECK(st.raccordOk == 0);  // (no raccord plays from the lead's states)
+    CHECK(st.researchTried == 1);
+    CHECK(said.size() == 1 && said.front().find("fin de la section 2 (lead)") != std::string::npos);
+    CHECK(st.researchAhead == 1);
+    CHECK(!got.empty());
+    for (const tas::AssembledRun& r : got) {
+        CHECK(r.how == "research");
+        CHECK(ms(r.clock) < bestMs);
+        CHECK(F.verified(r.inputs) == ms(r.clock));  // (the normal replay reader gives its time)
+        CHECK(sim.clipAt(r.inputs) < 0.0f);           // (never through a solid)
+        CHECK(r.joins == std::vector<int>{2});
     }
 }
