@@ -129,7 +129,7 @@ cmake --build build --target cosmic_tas
 | `--arena-report <replay> [--arena-report <replay>]… [--arena-verbose]` | (2.119) les arènes de chaque course (portes fermées et ouvertes, vagues, ordre des victoires, où passe le temps), puis le combat planifié depuis la fermeture des portes, chaque ordre des cibles ; `--arena-verbose` : chaque plan étudié comme une course ; puis rien d'autre |
 | `--arena-search <replay> [--arena-zone <objet>]` | (2.119) la recherche de la section de la première arène du replay (ou de celle-là) depuis l'image où ses portes se ferment, `--budget` minutes : la fin de la section et le temps de l'arène, puis rien d'autre (mesurer le planificateur seul) |
 | `--no-platforms` | (2.120) sans les plans d'embarquement (pour comparer) : ni dans le faisceau, ni le tour sur les plateformes où la meilleure course perd du temps ; voir [Les plateformes et l'horloge des zones](#les-plateformes-et-lhorloge-des-zones-2120) |
-| `--platform-report <replay> [--platform-report <replay>]… [--platform-plans]` | (2.120) les passages de chaque course aux plateformes mobiles (le temps à attendre, tombée ou à remonter, porté, sans avancer ; chaque embarquement avec l'horloge de sa zone et la phase de la plateforme) ; avec deux courses ou plus, chaque raccord à un point de passage d'une arrivée plus tôt avec la suite d'une autre : finit-il plus tôt, sinon ce qui diffère (Nova, les horloges des zones, chaque cycle et l'écart modulo sa période) et si une pause qui remet les cycles en phase le sauve ; `--platform-plans` : depuis l'état de la course avant chaque passage où elle perd du temps, les plans du planificateur et ceux d'embarquement joués dans le vrai jeu ; puis rien d'autre |
+| `--platform-report <replay> [--platform-report <replay>]… [--platform-joins] [--platform-plans]` | (2.120) les passages de chaque course aux plateformes mobiles (le temps à attendre, tombée ou à remonter, porté, sans avancer ; chaque embarquement avec l'horloge de sa zone et la phase de la plateforme) ; `--platform-joins`, avec deux courses ou plus : chaque raccord à un point de passage d'une arrivée plus tôt avec la suite d'une autre : finit-il plus tôt, sinon ce qui diffère (Nova, les horloges des zones, chaque cycle et l'écart modulo sa période) et si une pause qui remet les cycles en phase le sauve ; `--platform-plans` : depuis l'état de la course avant chaque passage où elle perd du temps, les plans du planificateur et ceux d'embarquement joués dans le vrai jeu ; puis rien d'autre |
 
 La course trouvée est **vérifiée** avant d'être écrite ; un fichier qui garde une course plus
 rapide (ou égale) du même niveau et de la même simulation n'est pas remplacé. Arrêtée (fichier ou
@@ -2403,7 +2403,76 @@ du chrono du niveau : une amélioration faite entre le réveil et les plateforme
 arène vidée plus vite) les fait rencontrer à un autre moment de leurs cycles, et la suite de la meilleure course, jouée de
 là, les manque ou tombe.
 
-PLATFORM_MEASURE
+### Ce que la mesure a montré d'abord
+
+`--platform-report` (`studyPlatforms`) : pour chaque zone qui a des plateformes, le **passage** de la course (ses pieds
+dans les balayages des plateformes, 64 px de chaque côté, 128 au-dessus et tout ce qui est dessous ; depuis l'endroit où
+elle s'arrête pour attendre la première quand elle le fait), et dedans : le temps **à attendre** (debout au sol, immobile),
+**tombée ou à remonter** (sa progression à 48 px ou plus sous la plus loin atteinte), **portée** (sur une plateforme), **sans
+avancer** (les tranches d'une demi-seconde ou plus où la progression la plus loin gagne moins de 24 px : l'attente sur une
+plateforme aussi) ; chaque embarquement avec **l'horloge de sa zone** et la phase de la plateforme dans son cycle. Le temps
+**perdu** : le plus grand de « sans avancer » et de « attendre + tombée ».
+
+Deux lots, faits pour cette mesure : un entraînement de 20 min de `sylvanox_01` depuis la course 1:25.567 des tests (2.118 :
+`ANY_PERCENT_receptor_wait.cprz`), et un de `pyralis_04` de rien (dix plateformes, deux qui attendent Nova, quatre lasers :
+première course 1:34.067 à 1,4 min, 1:30.025 au bout des 20 min) ; `--no-platforms --assembly-dump`, 2 fils chacun, les deux
+ensemble.
+
+| Course | passages | temps aux plateformes | perdu | où |
+|---|---|---|---|---|
+| `sylvanox_01`, 1:18.867 (les tests) | 3 | 4,375 s | **0** | o186, o187, o188 pris sans attendre (section 3) |
+| `sylvanox_01`, 1:25.567 (la course de départ) | 3 | 6,317 s | 1,067 s | section 5 (zone 4 : l'ascenseur o266, le laser o274), dont 0,308 s tombée |
+| `sylvanox_01`, 1:15.008 (la meilleure du lot) | 3 | 6,450 s | 1,058 s | la même |
+| `sylvanox_01`, les six candidats de l'attente (2.118 : l'onde tirée à 25,2 s, la suite de la meilleure course reprise après la porte) | 4 à 6 | 9,7 à 11,6 s | **7,0 à 7,7 s** | section 3, dont 4,37 s tombée |
+| `pyralis_04`, 1:30.025 (la meilleure du lot) | 3 | 11,933 s | 2,150 s | 0,69 s debout avant o20 et 0,38 s avant o21 (section 1), 1,07 s sans avancer sur l'ascenseur o59 (section 2), 0,39 s avant o121 (section 3) |
+
+Toutes les courses entières du lot de `pyralis_04` (27) perdent les mêmes 2,1 s : elles partagent ces sections. Dans le tour
+de `sylvanox_01` sur l'attente (la section 3 cherchée après la porte ouverte 6 s plus tôt), le meilleur état du faisceau est
+**sous les plateformes** à 30,6-30,7 s dans chacune des quatre premières passes (pieds à (4990, 847), (5132, 783),
+(5256, 873), (5275, 874) ; leur dessus est à y 704-768) et n'atteint le CP3 qu'à 37,6-38,6 s, contre 31,1 s pour la course
+1:18.867 ; les arrivées finales de la section (le lot) les passent en 3,1 à 3,7 s, sans rien perdre.
+
+**Les raccords** (`--platform-joins`, `clockJoins` : à chaque point de passage, l'arrivée d'une course plus tôt qu'une autre,
+puis la suite de l'autre, reprise à ± 2 images et là où Nova y était le plus près ; 8 courses de `sylvanox_01` : les trois
+ci-dessus, 1:23.350, deux arrivées en avance au CP3, une au CP5, un candidat de l'attente) : **38 raccords**, 8 finissent
+plus tôt que la course de la suite (2 plus tôt que les deux courses : −0,808 s, le début de 1:18.867 jusqu'au CP5 puis la
+suite de 1:25.567 ; −0,008 s), 30 non :
+
+* **2 par les horloges seules** (Nova à 0 px, 10 px/s, 41 d'énergie de plus ; la zone 4 éveillée 267 images de moins), 28 par
+  Nova et les horloges ensemble, aucun par Nova seule ; **37 raccords sur 38** arrivent avec d'autres horloges de zones ;
+* l'écart d'horloge va de 12 à 362 images, contre des périodes de 312 à 888 images : de 2 % à 99 % d'une période, sans
+  rien de régulier ;
+* **une pause qui remet la zone en phase** (l'écart, ou l'écart modulo la période de chaque cycle de la zone, plus courte que
+  l'avance) : essayée sur chaque raccord qui ne finit pas, elle en sauve **un sur 30** (au CP3, 211 images de pause : 85,517 s
+  au lieu de 85,567 s ; 1,775 s d'avance mangées à 0,05 s près), jamais une course plus rapide que les deux. Les plateformes
+  d'une zone n'ont pas la même période (o186 7,4 s, o187 5,26 s, o188 6,76 s) : aucune pause ne les remet toutes en phase,
+  sauf l'avance entière.
+
+**Le réveil.** La zone 2 de `sylvanox_01` s'éveille à 18,16-18,38 s dans toutes ces courses, quand Nova passe à 1 056 px du
+CP2 (x ≈ 2 770, dans la section 2) ; o186 est pris 10,6 s (1:18.867) à 17,1 s (1:25.567) plus tard : la phase à
+l'embarquement est le temps passé entre le réveil et les plateformes (la porte o171, son récepteur), pas l'instant du réveil,
+qui se fait au même endroit sur toutes les routes. Choisir « quand réveiller la zone » revient à aller plus ou moins vite
+entre le réveil et les plateformes : ce que la recherche fait déjà.
+
+**Les plans du planificateur dans le vrai jeu** (`--platform-plans`, depuis l'état de la course une seconde avant le passage, à
+son entrée, et une demi-seconde avant sa première chute ; trois plans chacun, joués jusqu'à ce qu'ils soient aussi loin sur le
+parcours que la course à la fin du passage) :
+
+* **deux candidats de l'attente** qui tombent (quatre passages chacun : ils tombent, réapparaissent et retombent) : depuis
+  19 des 24 départs, le meilleur plan passe **1,18 à 2,26 s plus tôt** que le candidat ; les 5 autres partent d'un état
+  déjà mal engagé (en l'air au-dessus du vide, ou trop tôt pour la plateforme) ;
+* **`pyralis_04`, l'ascenseur o59** : depuis l'entrée du passage, **1,32 s plus tôt** (13,250 s au lieu de 14,567 s) ;
+* les autres passages des meilleures courses : rien (−0,08 à +0,12 s à la section 5 de `sylvanox_01`, l'attente y est celle
+  de l'ascenseur et du laser) ; aux sections 1 et 3 de `pyralis_04`, aucun plan ne passe (le faisceau de la copie meurt).
+* Centrer la copie sur les plateformes plutôt que sur Nova n'a changé aucun plan (à ces endroits, les plateformes sont déjà
+  à moins de 720 px de Nova) ; garder deux corps debout en a changé (section 3 de `pyralis_04` : à 22 px de passer, au lieu
+  d'un faisceau mort ; ailleurs parfois plus lent) ; éviter les lasers dans la copie n'a rien donné.
+
+Ce qui en sort : **le temps perdu aux plateformes l'est surtout par la recherche elle-même, quand une amélioration plus tôt
+change leur phase** (les candidats de l'attente : 7 s ; les passes du tour sur l'attente : 6 s), bien plus que dans les
+meilleures courses (1 à 2 s, qu'aucun plan ne rattrape sauf à l'ascenseur de `pyralis_04`) ; les plans du planificateur
+passent mieux, **depuis un état au sol avant le vide** — le planificateur de la recherche part du meilleur état du faisceau,
+souvent déjà en l'air au-dessus du vide ; et remettre un raccord en phase par une pause ne sauve presque rien.
 
 ### Les plans d'embarquement
 
@@ -2418,13 +2487,14 @@ la copie légère de Nova, `BodySim`, contre la copie du niveau, `Terrain`), ave
   plateformes sont prévues, même celles que Nova n'a pas encore approchées. Il ne planifie que quand la zone est
   **éveillée** (endormie, ses plateformes restent où elles sont jusqu'au réveil, ce que la copie ne sait pas).
 * **Attendre est permis** : le faisceau de la copie classe ses états par la distance au but ; un corps qui attend une
-  plateforme ne s'en rapproche pas, et ceux qui sautent en avant passent devant lui jusqu'à leur chute. `PlanBudget::still`
-  garde dans le faisceau, en plus des meilleurs, deux corps debout au sol (le plus avancé d'abord).
+  plateforme ne s'en rapproche pas, et ceux qui sautent en avant passent devant lui jusqu'à leur chute. Chaque appel
+  planifie deux fois : comme le planificateur de la recherche (trois plans), puis avec deux corps debout au sol gardés dans
+  le faisceau en plus des meilleurs (`PlanBudget::still`, la moitié du faisceau : son meilleur plan, s'il est autre).
 
 **Dans la recherche** (`SearchOptions::platformPlans`, `--no-platforms` pour comparer) : quand le meilleur état du
 faisceau est dans une zone de plateformes ou à moins de 360 px (ou dessous : tombé), sa zone éveillée, les plans
-d'embarquement depuis lui (vers la fin de la section), toutes les 6 générations au plus, 24 appels au plus par section,
-3 en cours au plus ; joués dans le vrai jeu comme les plans du planificateur, leurs états gardés **sur leur mérite**, le
+d'embarquement depuis **son meilleur état debout au sol** (une plateforme comprise ; sinon le meilleur état), vers la fin de
+la section, toutes les 8 générations au plus, 16 appels au plus par section, 4 en cours au plus ; joués dans le vrai jeu comme les plans du planificateur, leurs états gardés **sur leur mérite**, le
 faisceau partant d'eux. Une arrivée dont le chemin passe par l'un d'eux a pour source `platform` (« plans
 d'embarquement »). Le journal : « Plans d'embarquement : n appels, n plans (n arrivent dans la copie), n gardés par les
 faisceaux, n arrivés au bout de leur section, n sections gagnées ».
