@@ -58,6 +58,10 @@ struct PlanBudget {
     int horizon = 1440; // steps planned at most (12 s)
     int segment = 8;    // steps per maneuver
     int proposals = 3;  // plans returned
+    /// 2.120 (Platform.h, the boarding planner): beam slots kept, besides the best, for a body standing still on the ground
+    /// (waiting for a moving platform: its distance does not get smaller while it waits, the bodies that jump ahead rank
+    /// first until they fall). 0: none (the planner of the search).
+    int still = 0;
 };
 
 /// A plan: frames from the state it was planned from (pressed / released from the keys held

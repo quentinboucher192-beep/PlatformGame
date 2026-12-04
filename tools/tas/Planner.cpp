@@ -310,6 +310,18 @@ std::vector<Plan> planOn(const BodySim& sim, const Body& start, uint32_t prevHel
             }
             next.push_back(i);
         }
+        // 2.120: a few bodies standing still on the ground (the best of them), when the best did not keep one.
+        if (budget.still > 0) {
+            auto standing = [&](const PNode& c) { return !c.arrived && c.b.grounded && std::abs(c.b.vel.x) < 1.0f && std::abs(c.b.vel.y) < 1.0f; };
+            int have = 0;
+            for (int i : next) have += standing(cands[static_cast<size_t>(i)]) ? 1 : 0;
+            for (int i : order) {
+                if (have >= budget.still) break;
+                if (!standing(cands[static_cast<size_t>(i)]) || std::find(next.begin(), next.end(), i) != next.end()) continue;
+                next.push_back(i);
+                ++have;
+            }
+        }
         // Kept: into the tree, their frames into the pool.
         std::vector<int> kept;
         for (int i : next) {
