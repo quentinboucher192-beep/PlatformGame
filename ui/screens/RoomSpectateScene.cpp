@@ -31,6 +31,7 @@
 #include "game/gameplay/InputFrame.h"
 #include "game/online/LevelFingerprint.h"
 #include "game/online/RoomWatch.h"
+#include "game/powers/PowerKeys.h"
 #include "game/raid/Difficulty.h"
 #include "game/raid/RaidBranch.h"
 #include "game/raid/RaidRun.h"
@@ -47,6 +48,7 @@ using namespace roomwatch;
 
 constexpr double kCatchUpBudgetMs = 12.0;  // per image: the history re-simulated (quiet) before the game is shown
 constexpr uint32_t kBehind = 36;           // steps behind the relay beyond which it plays a little faster
+constexpr uint32_t kFarBehind = 3 * 120;   // beyond this, quietly to live (a slow computer, back from a cut)
 constexpr float kReturnAfter = 6.0f;       // an end said, then back to SOCIAL
 constexpr float kLostAfter = 15.0f;        // nothing from the server for this long: « connexion perdue »
 const Color kLive{255, 77, 109, 255};
@@ -80,12 +82,14 @@ public:
     void onExit() override {
         closeLink();
         dropWorld();
+        g_.app.input().clearPowerSlotKeys();
         g_.app.audio().stopAmbience(600);
         g_.playMusic("music/menu_theme.ogg");  // the music of SOCIAL again
     }
 
     void update(float dt) override {
-        clock_ += dt;
+        // The watch key's renewals keep to the wall clock (a slow image never makes it lapse at the room).
+        clock_ = std::chrono::duration<float>(std::chrono::steady_clock::now() - started_).count();
         sinceAnswer_ += dt;
         if (stop_ != Stop::None) {
             if (stopReturns(stop_) && clock_ - stoppedAt_ >= kReturnAfter) leave();
@@ -343,8 +347,7 @@ private:
         // Caught up: the history given at the connection received (a moment) and played, within a few steps of the relay.
         if (!link_ || clock_ - builtAt_ < 0.75f || tick_ + 6 < link_->available()) return;
         catching_ = false;
-        if (raid_) raid_->setQuiet(false);
-        else world_->setQuiet(false);
+        setQuiet(false);
         acc_ = 0.0f;
         Log::info("Regarder : partie de {} rattrapée au pas {}", name_, tick_);
         zoneReady();
@@ -357,27 +360,56 @@ private:
 
     /// Live: at the game's pace, a little faster when the relay is ahead.
     void play(float dt) {
-        acc_ += dt;
-        int steps = static_cast<int>(acc_ / kSimDt);
-        acc_ -= static_cast<float>(steps) * kSimDt;
-        if (link_ && link_->available() > tick_ + kBehind) steps += 2;
-        steps = std::min(steps, 12);
+        const uint32_t avail = link_ ? link_->available() : tick_;
         bool waited = false;
-        for (int k = 0; k < steps && stop_ == Stop::None; ++k) {
-            if (!step()) {
-                acc_ = 0.0f;  // waiting for the next frames
-                waited = true;
-                break;
+        if (avail > tick_ + kFarBehind) {
+            // Far behind the relay (a slow computer, back from a cut): quietly to a moment behind live, within an
+            // image's budget, the world still shown.
+            setQuiet(true);
+            const auto t0 = std::chrono::steady_clock::now();
+            while (stop_ == Stop::None && link_ && link_->available() > tick_ + kBehind &&
+                   std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() < kCatchUpBudgetMs) {
+                if (!step()) break;
+                if (raid_ && raid_->zoneSerial() != serial_) zoneReady();
+                checkEnd();
             }
-            if (raid_ && raid_->zoneSerial() != serial_) zoneReady();
-            checkEnd();
+            setQuiet(false);
+            acc_ = 0.0f;
+        } else {
+            acc_ += dt;
+            int steps = static_cast<int>(acc_ / kSimDt);
+            acc_ -= static_cast<float>(steps) * kSimDt;
+            if (avail > tick_ + kBehind) steps += 2;
+            steps = std::min(steps, 12);
+            for (int k = 0; k < steps && stop_ == Stop::None; ++k) {
+                if (!step()) {
+                    acc_ = 0.0f;  // waiting for the next frames
+                    waited = true;
+                    break;
+                }
+                if (raid_ && raid_->zoneSerial() != serial_) zoneReady();
+                checkEnd();
+            }
         }
         waiting_ = waited ? waiting_ + dt : 0.0f;
+        lagLog_ += dt;
+        if (lagLog_ >= 10.0f) {
+            lagLog_ = 0.0f;
+            Log::info("Regarder : pas {} montré, {} reçus du relais", tick_, link_ ? link_->available() : 0u);
+        }
         if (GameWorld* w = shown()) {
             w->update(dt);
-            GameWorld::PlayerScope who(*w, std::clamp(follow_, 0, w->teamSize() - 1));
+            const int seat = std::clamp(follow_, 0, w->teamSize() - 1);
+            GameWorld::PlayerScope who(*w, seat);
             hud_.update(*w, dt);
+            applyPowerSlotKeys(g_.app.input(), w->playerAt(seat), powerKeys_);
         }
+    }
+
+    /// No sound, no particle (the history, or a catch-up while live); nothing of the simulation changes.
+    void setQuiet(bool on) {
+        if (raid_) raid_->setQuiet(on);
+        else if (world_) world_->setQuiet(on);
     }
 
     /// The end of what is watched: the coop level finished or failed, the raid group wiped.
@@ -403,6 +435,8 @@ private:
         renderer_.setOpaquePlayers(follow_ >= 0 && follow_ < 32 ? 1u << follow_ : 0u);  // the player followed opaque
         hud_ = Hud{};
         hud_.setRaidView(raid_ != nullptr);
+        // The HUD shows each power with this computer's key in this level (as the solo spectator and the replays do).
+        powerKeys_ = levelPowerKeys(w->level(), g_.content, g_.settings.input, &g_.powerKeyOverrides);
         teamInfo();
     }
 
@@ -492,6 +526,7 @@ private:
         if (stop_ != Stop::None) return;
         stop_ = s;
         stoppedAt_ = clock_;
+        Log::info("Regarder : fin ({}) au pas {}", static_cast<int>(s), tick_);
         closeLink();
         g_.ui.setFocus("roomwatch/quit");
         if (s == Stop::NotPlaying || s == Stop::Forbidden || s == Stop::SignedOut || s == Stop::Version) dropWorld();
@@ -753,6 +788,7 @@ private:
     std::unique_ptr<NetCoopLink> link_;
     bool asking_ = false, connecting_ = false, answered_ = false, everLive_ = false, leaving_ = false;
     int misses_ = 0;
+    std::chrono::steady_clock::time_point started_ = std::chrono::steady_clock::now();
     float clock_ = 0.0f, askAt_ = 0.0f, sinceAnswer_ = 0.0f, stoppedAt_ = 0.0f;
     Stop stop_ = Stop::None;
     std::string problem_, problemText_, onlineLevel_, notice_;
@@ -763,11 +799,12 @@ private:
     std::string attempt_;
     uint32_t tick_ = 0;
     bool catching_ = false;
-    float acc_ = 0.0f, builtAt_ = 0.0f, waiting_ = 0.0f;
+    float acc_ = 0.0f, builtAt_ = 0.0f, waiting_ = 0.0f, lagLog_ = 0.0f;
     int serial_ = -1;
     std::vector<InputFrame> frame_;
     GameRenderer renderer_;
     Hud hud_;
+    PowerKeyMap powerKeys_;
 
     int follow_ = -1;
     bool free_ = false;
