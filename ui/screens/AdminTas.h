@@ -262,6 +262,8 @@ struct AdminTasLayout {
     Rect map, overview, side, popover, sectionCards, timeline;
     Rect sectionTheory;  // 2.111: a section's « plancher · meilleur · actuel » strip (empty: none)
     Rect phaseLine;      // 2.113: the training's phase under the tabs (empty: no training)
+    Rect assemblyBand;   // 2.113: a section's line of the assembly (empty: none), its parts drawn
+    int assemblyParts = 0;
     int anchorsDrawn = 0, spotsDrawn = 0, livePaths = 0, adviceDrawn = 0, adviceChips = 0, layerToggles = 0, statCards = 0, bestTries = 0;
     int timelineBars = 0, sectionBorders = 0, overviewTicks = 0, memoryMarks = 0, mapLabels = 0;
     // 2.104: « IA » (its sub-tabs) › « Configurations mémorisées »: the list (its rows), the detail (the
@@ -395,6 +397,11 @@ private:
     float drawTabs(const tasadmin::Row& row, const Rect& r, const std::vector<TabInfo>& tabs);
     void drawMapTab(const tasadmin::Row& row, const Rect& r);
     void drawSectionTab(const tasadmin::Row& row, const Rect& r, int section);
+    /// 2.113 (docs/TAS.md « L'assemblage des meilleures sections »): a section's line of the assembly — the sum of the best
+    /// section times of the runs the training played, next to the best run (`bestMs`; `bestHere`: its time on this
+    /// section, 0: unknown), this section's best among them, the fastest run assembled — the parts that fit, measured, in
+    /// one row of `r`; its tooltip, each section's. Returns the height used.
+    float drawAssemblyBand(const TasProgress& p, int64_t bestMs, int64_t bestHere, int checkpoints, int section, const Rect& r);
     /// The level drawn in `dst` for the view `v` (loaded the first time, its terrain baked over frames).
     bool drawLevel(const std::string& levelId, const Rect& dst, const MapView& v);
     /// The overlays of the map in `dst` (the best run, the start run, anchors, live tries, memory,

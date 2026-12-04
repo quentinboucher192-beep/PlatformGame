@@ -2021,6 +2021,73 @@ void AdminTas::drawAdvicePopover(const Row& row, const Rect& bounds) {
 
 // ------------------------------------------------------------------ a section
 
+float AdminTas::drawAssemblyBand(const TasProgress& p, int64_t bestMs, int64_t bestHere, int nCp, int k, const Rect& r) {
+    UIContext& ui = g_.ui;
+    const UITheme& th = ui.theme();
+    const TasAssembly& as = p.assembly;
+    const int sections = nCp + 1;
+    int known = 0;
+    for (int s = 0; s < sections && static_cast<size_t>(s) < as.sectionBestMs.size(); ++s) known += as.sectionBestMs[static_cast<size_t>(s)] > 0 ? 1 : 0;
+    const int64_t here = static_cast<size_t>(k) < as.sectionBestMs.size() ? as.sectionBestMs[static_cast<size_t>(k)] : 0;
+    // The parts, in order of importance: the sum (or how many sections it still misses), the best run, this section, the
+    // fastest run assembled. Only real times: nothing shown that the pool has not played.
+    struct Part {
+        std::string t;
+        Color c;
+        FontFace f;
+    };
+    std::vector<Part> parts;
+    if (as.sumOfBestMs > 0 && known == sections) parts.push_back({"Somme des meilleures sections : " + formatRunTime(as.sumOfBestMs), kGold, FontFace::Bold});
+    else parts.push_back({"Somme des meilleures sections : " + std::to_string(known) + " sections sur " + std::to_string(sections) + " mesurées", th.textDim, FontFace::Body});
+    if (bestMs > 0) parts.push_back({"meilleure course " + formatRunTime(bestMs), th.textDim, FontFace::Body});
+    if (here > 0)
+        parts.push_back({bestHere > 0 ? "cette section au mieux : " + seconds(here, false) + " (" + seconds(bestHere, false) + " sur la meilleure course)"
+                                      : "cette section au mieux : " + seconds(here, false),
+                         th.text, FontFace::Body});
+    if (as.assembledMs > 0) parts.push_back({"assemblée : " + formatRunTime(as.assembledMs), th.success, FontFace::Bold});
+    // One row, measured: the parts that fit whole, separated by « · »; the first one shortened if it must.
+    const float fs = 13.0f;
+    const std::string dot = " · ";
+    const float dotW = ui.text().measure(dot, FontFace::Body, ui.s(fs)).x;
+    float x = r.x;
+    layout_.assemblyBand = r;
+    for (size_t i = 0; i < parts.size(); ++i) {
+        const float w = ui.text().measure(parts[i].t, parts[i].f, ui.s(fs)).x + ui.s(2);
+        const float lead = i == 0 ? 0.0f : dotW;
+        if (x + lead + w > r.right()) {
+            if (i == 0) {
+                text(parts[i].t, {x, r.y, r.right() - x, r.h}, fs, parts[i].c, parts[i].f);
+                ++layout_.assemblyParts;
+            }
+            break;
+        }
+        if (i > 0) text(dot, {x, r.y, dotW, r.h}, fs, th.textDim);
+        x += lead;
+        text(parts[i].t, {x, r.y, w, r.h}, fs, parts[i].c, parts[i].f);
+        x += w;
+        ++layout_.assemblyParts;
+    }
+    // Its tooltip: each section's best in the pool, what the pool holds, the joins tried and kept.
+    const Rect hit{r.x, r.y, std::max(0.0f, std::min(r.w, x - r.x)), r.h};
+    const charts::Pointing pp = charts::pointing(ui, "assembly_band", hit);
+    if (pp.any() && charts::showTip(ui, rowTip_, {hit.center().x, hit.bottom()}, hit)) {
+        rowTip_.title = as.sumOfBestMs > 0 && known == sections ? "Somme des meilleures sections : " + formatRunTime(as.sumOfBestMs)
+                                                               : std::string("Somme des meilleures sections : incomplète");
+        for (int s = 0; s < sections; ++s) {
+            const int64_t b = static_cast<size_t>(s) < as.sectionBestMs.size() ? as.sectionBestMs[static_cast<size_t>(s)] : 0;
+            rowTip_.rows.push_back({b > 0 ? kGold : Color{0, 0, 0, 0}, sectionTabName(s, nCp), b > 0 ? seconds(b, false) : std::string("pas encore mesurée")});
+        }
+        rowTip_.rows.push_back({Color{0, 0, 0, 0}, "Courses jouées", std::to_string(as.pool) + " dont " + std::to_string(as.whole) + " jusqu'à l'arrivée"});
+        if (as.bestWholeMs > 0) rowTip_.rows.push_back({Color{0, 0, 0, 0}, "La plus rapide d'entre elles", formatRunTime(as.bestWholeMs)});
+        rowTip_.rows.push_back({Color{0, 0, 0, 0}, "Jointures gardées",
+                                "états égaux " + std::to_string(as.exactOk) + "/" + std::to_string(as.exactTried) + " · raccords " + std::to_string(as.raccordOk) + "/" +
+                                    std::to_string(as.raccordTried) + " · réparés " + std::to_string(as.repairOk) + "/" + std::to_string(as.repairTried)});
+        if (as.assembledMs > 0) rowTip_.rows.push_back({th.success, "Assemblée", formatRunTime(as.assembledMs)});
+        rowTip_.rows.push_back({Color{0, 0, 0, 0}, "Attention", "la somme vient de plusieurs courses : réelle seulement là où l'assemblage les raccorde"});
+    }
+    return r.h;
+}
+
 void AdminTas::drawSectionTab(const Row& row, const Rect& r, int k) {
     UIContext& ui = g_.ui;
     const UITheme& th = ui.theme();
@@ -2042,6 +2109,8 @@ void AdminTas::drawSectionTab(const Row& row, const Rect& r, int k) {
         text(from + " → " + to, {r.x + tw + ui.s(10), y + ui.s(3), std::max(0.0f, r.w - tw - ui.s(10)), ui.s(22)}, 14, th.textDim);
         y += ui.s(30);
     }
+    if (p && p->assembly.on && p->assembly.pool > 0)
+        y += drawAssemblyBand(*p, rt.bestMs, hasBest ? rt.best[ks] : 0, nCp, k, {r.x, y, r.w, ui.s(22)}) + ui.s(6);
     // The cards: the best run here, the start run here, the gain, the anchor points searched.
     const float cardsH = std::clamp(r.h * 0.17f, ui.s(76), ui.s(92));
     layout_.sectionCards = {r.x, y, r.w, cardsH};

@@ -108,7 +108,9 @@ cmake --build build --target cosmic_tas
 | `--split-bound`, `--finish-bound` | (2.111) la séparation et évaluation d'avant (le temps au point de passage seul), ou la borne de la fin seule ; par défaut, la règle hybride : voir [Le plancher](#le-plancher-la-borne-de-la-fin) |
 | `--floor-2111` | (2.111.1) les planchers de 2.111 (tous les pouvoirs du niveau comptés partout, +25 %) au lieu du kit de chaque section : pour comparer ; voir [Le plancher](#le-plancher-la-borne-de-la-fin) |
 | `--no-tt`, `--no-share` | (2.111) sans la table de transposition, sans le partage des essayeurs (le front les prend tous) ; avec `--split-bound`, c'est la recherche d'avant 2.111 (pour comparer) |
-| `--rendezvous-early` | (2.111) le rendez-vous des arrivées en avance après chaque tour (éteint par défaut : il n'a rien converti dans la [mesure](#mesure-ab) ; `--no-rendezvous` reste accepté) |
+| `--rendezvous-early` | (2.111) le rendez-vous des arrivées en avance après chaque tour (éteint par défaut : il n'a rien converti dans la [mesure](#mesure-ab), ni sous la simulation 22 en 2.113 : [mesure](#mesure-de-lassemblage-ab) ; `--no-rendezvous` reste accepté) |
+| `--no-assembly` | (2.113) sans l'assemblage des meilleures sections (pour comparer) : voir [L'assemblage des meilleures sections](#lassemblage-des-meilleures-sections-2113) |
+| `--assemble <replay>` | (2.113, plusieurs fois) l'assemblage seul, sur ces courses et la course de départ (les meilleures courses de plusieurs entraînements, une branche…), pendant `--budget` : la meilleure fois de chaque section parmi elles, leur somme, la course la plus rapide faite de leurs sections, vérifiée et écrite comme toute course |
 | `--rendezvous <replay> [--rendezvous-through <n>]` | (2.111) le diagnostic d'une arrivée en avance (ses `n` premières sections) contre la meilleure course — le chrono, l'état de sortie de Nova, le monde, où la suite de la meilleure course la quitte —, puis le rendez-vous sur tous les fils pendant `--budget` ; `--rz-horizon`, `--rz-window`, `--rz-behind` (secondes) |
 | `--continue <replay> [--continue-through <n>]` | (2.111) la recherche de la suite de ce préfixe jusqu'à l'arrivée, la meilleure course pour guide, la séparation et évaluation comme dans un entraînement (mesurer le piège d'un optimum local) |
 | `--value` | le réseau de neurones guide le faisceau (l'ordre de ses candidats, les coups donnés à chaque état ; jamais un élagage) et apprend pendant la recherche ; voir [Le réseau de neurones](#le-réseau-de-neurones) |
@@ -1661,7 +1663,8 @@ Les doublons sont écartés (table de transposition). Chaque course gardée est 
 et vérifiée par la lecture normale des replays.
 
 Dans un entraînement **avec `--rendezvous-early`** (éteint par défaut depuis la [mesure](#mesure-ab) : trois
-rendez-vous sur trois rejoints, aucun converti), après chaque tour, ses **arrivées en avance** qui ne se
+rendez-vous sur trois rejoints, aucun converti ; revu sous la simulation 22 en 2.113, toujours rien converti : voir
+[Mesure de l'assemblage](#mesure-de-lassemblage-ab)), après chaque tour, ses **arrivées en avance** qui ne se
 raccordent pas (les plus grandes avances d'abord, trois au plus) passent au rendez-vous sur tous les essayeurs, quelques secondes
 chacune (un dixième du tour, de 10 à 60 s en tout). Une avance non convertie d'au moins 0,5 s part dans
 **une branche** (le directeur l'engage au tour suivant, comme une avance des trajectoires), qui cherche la
@@ -1798,6 +1801,123 @@ hybride), pas la borne de la fin ; et même 26 s de plancher laissent 45 s de ma
 — la borne de la fin ne tranche que pour un état qui a déjà perdu presque tout ce temps. Le plancher sert
 d'abord à **dire vrai** : à l'écran (la section 1 : 5,455 s au lieu de 1,919 s pour 9,692 s), dans l'écart
 qui guide le partage des essayeurs, et dans le verdict « optimale ».
+
+## L'assemblage des meilleures sections (2.113)
+
+`tools/tas/Assembly.h`. Depuis la [simulation 22](#simulation-22-2112--chaque-zone-se-joue-à-son-heure), une section
+se joue de la même façon quelle que soit l'heure à laquelle on l'atteint : ce qui s'y passe ne dépend que de **l'état
+dans lequel on y entre**. La « somme des meilleures sections » des courses qu'un entraînement a jouées devient donc
+atteignable partout où leurs états se rejoignent à un point de passage. Avant, améliorer une section changeait la chance
+de la suite (mesuré en 2.111 : 3,4 s d'avance au CP4, finies 2,2 s plus lentement).
+
+**Le lot.** Les courses que l'entraînement joue, entières ou seulement jusqu'à la fin de leurs premières sections : la
+course de départ (même quand elle ne va plus jusqu'au bout), les guides, les courses de la mémoire où ses configurations de
+cette paire ont été apprises (`memory_runs/`), chaque course vérifiée (gardée ou battue), celles de la branche, les arrivées
+que la recherche signale (les meilleures estimées de chaque section), les arrivées en avance de chaque tour (le front et
+l'autre section) et les avances des trajectoires et des conseils. Chacune est jouée une fois depuis le chargement : où elle
+finit chaque section, son chrono là, et son **état de frontière** là. Une course où Nova passe dans un solide ne garde que
+ses sections d'avant ([jamais à travers un mur](#jamais-à-travers-un-mur)). Le lot ne garde que ce qui peut servir : à
+chaque point de passage, les trois arrivées les plus tôt, les trois sections les plus rapides et les trois suites les plus
+rapides (96 courses au plus).
+
+**L'état de frontière** (`frontierStateDigest`, `tools/tas/Transposition.h`) : l'empreinte de la table de transposition,
+**sans le chrono** (Nova, son mouvement, son énergie, ses pouvoirs et leurs recharges, les touches tenues), limitée à ce
+que la suite peut rencontrer : chaque zone éveillée ou non et, devant, les pas depuis son réveil (son horloge), ses
+ennemis (leur flux aléatoire compris), ses objets, les projectiles à portée ; **derrière** (les zones avant celle que le
+point de passage ouvre, lue à la place du point de passage, jamais à celle de Nova, qui peut être encore à quelques pixels
+sur le tronçon d'avant), seulement ce qui se transporte — les ennemis encore vivants de chaque zone, les ramassages faits — et ce qui
+est à moins de 320 px de Nova (un ennemi qui la suit, une plateforme au bord du point de passage). Deux courses qui ont le
+même état de frontière à un point de passage jouent pareil ensuite, quel que soit leur chrono.
+
+**Les jointures.**
+
+* **États égaux** : une programmation dynamique sur les sections garde, pour chaque état de frontière, le chemin le plus
+  tôt pour y arriver (le début d'une course, ou une chaîne de sections de plusieurs courses qui se rejoignent) ; une course
+  entière qui passe par cet état finit de là en son propre temps. La course assemblée est le début, puis la suite telle
+  qu'elle a été jouée.
+* **Raccord** : pas d'état égal. Depuis la fin du début, les entrées de la suite jouées telles quelles, reprises à son
+  image de point de passage (à ± 2 images, et là où Nova y était la plus proche de son état). Une suite qui quitte son
+  chemin (elle ne finit pas, ou pas plus tôt) est **réparée** par un court [rendez-vous](#le-rendez-vous) vers la course
+  d'où elle vient (2 s de pilotage au plus), puis son reste.
+* Une jointure n'est essayée que si elle **prédit** un gain (le temps du début plus celui de la suite depuis le point de
+  passage, au moins une image de moins que la meilleure course) ; les états égaux d'abord, puis les raccords par gain
+  prédit, 24 au plus par appel ; une jointure essayée ne l'est plus (et des états égaux qui donnent les mêmes entrées, une
+  seule fois).
+* **Chaque course assemblée est rejouée depuis le chargement** (son temps est mesuré là, jamais additionné ; une course où
+  Nova passe dans un solide n'est pas rendue), puis vérifiée par la lecture normale des replays avant d'être gardée ou
+  proposée, comme toute course du TAS (source « assemblage »).
+
+**Dans l'entraînement** : après chaque tour (sur tous les essayeurs, un dixième du tour, 10 à 60 s ; rien de nouveau à
+essayer : aussitôt), et pendant un tour quand la meilleure fois d'une section s'améliore (sur un fil, 10 s, au plus une
+fois par minute). Le journal : « Assemblage des meilleures sections : lot de N course(s) (M entière(s)), somme des
+meilleures sections …, meilleure course … ; K jointure(s) essayée(s) … (états égaux a/b, raccords c/d, réparés e/f) »,
+puis la course trouvée (« Assemblage : 1:10.950 (raccord après la section 3 : early + best), prévu 1:10.900 »). Le fichier
+de progression a un bloc `assembly` (`pool`, `whole`, `sectionBestMs`, `sumOfBestMs`, `bestWholeMs`, `assembledMs`,
+`sharedStates`, `tried` et `kept` : états égaux, raccords, réparés). `--no-assembly` l'éteint (pour comparer).
+
+**À l'écran** (ADMINISTRATION › TAS) : l'onglet d'une section a, sous son titre, la ligne de l'assemblage — « Somme des
+meilleures sections : … · meilleure course … · cette section au mieux : … (… sur la meilleure course) · assemblée : … »,
+les parties qui tiennent, mesurées —, et son infobulle (chaque section, les courses du lot, les jointures gardées). La
+source « assemblage des sections » est dite partout où une course dit d'où elle vient (historique, candidate, meilleure
+course).
+
+**Hors entraînement** : `cosmic_tas <niveau> <catégorie> --seed-replay <course> --assemble <replay> [--assemble …]
+--budget <min>` assemble ces courses seules (les meilleures courses de plusieurs entraînements, d'une branche) : chaque
+section au mieux, leur somme, la course assemblée, vérifiée et écrite comme toute course.
+
+### Mesure de l'assemblage (A/B)
+
+Sur une machine de 4 cœurs partagée et chargée (charge de 6 à 12 : d'autres calculs, et jusqu'à cinq entraînements en même
+temps), chaque bras sur **2 fils**, tours de 5 min, `--portfolio --director`, graine 1, mémoire vide ; les bras d'une même
+mesure lancés ensemble (ralentis de même).
+
+**La première course de la simulation 22** (`sylvanox_01` ANY%, `--seed-replay data/tas/sylvanox_01/ANY_PERCENT.cprz`,
+qui diverge vers 23,7 s) : le premier tour (5 min) ne finit pas la section 3, le deuxième (10 min, repris des sections
+atteintes) donne **1:25.567** à 13 min ; `aethra_01`, sans course de départ : 1:05.217 puis **1:05.183** au troisième tour
+(20 min). Sans course entière, l'assemblage n'a rien à faire (le lot ne tient que des débuts) : les bras sont identiques
+jusque-là. Les mesures suivantes partent donc de ces courses, 20 min chacune.
+
+| | `sylvanox_01`, sans (`--no-assembly`) | avec | `aethra_01`, sans | avec |
+|---|---|---|---|---|
+| meilleure course après 20 min | 1:25.517 | 1:25.517 | 1:05.167 | 1:05.167 |
+| essais comptés | 442 187 | 436 455 (−1,3 %) | 511 627 | 503 595 (−1,6 %) |
+| lot (courses entières) | — | 10 (4) | — | 14 (2) |
+| somme des meilleures sections du lot | — | **1:24.642** | — | **1:04.501** |
+| jointures : états égaux / raccords / réparés (gardées) | — | 0 / 13 / 12 (0) | — | 0 / 9 / 9 (0) |
+| course assemblée plus rapide | — | aucune | — | aucune |
+
+Ce qui se lit, sans l'arranger :
+
+* **Aucune course plus rapide** en 20 min sur les deux niveaux. La somme des meilleures sections est 0,875 s (`sylvanox_01`)
+  et 0,666 s (`aethra_01`) sous la meilleure course, mais ses meilleures sections viennent surtout des avances (une avance
+  de 0,142 s au CP1 portée par une branche, une section 2 plus rapide de 0,733 s) dont **l'état de sortie diffère** :
+  la suite de la meilleure course, reprise telle quelle, ne finit pas plus tôt depuis elles, et le rendez-vous court (2 s)
+  ne les ramène pas sur un chemin plus rapide. La somme reste un potentiel, dit comme tel à l'écran.
+* **Des états égaux existent** entre courses de stratégies différentes : dans une première mesure (la même, avec le
+  premier état du code), l'assemblage a refait une chaîne de trois courses aux états égaux à deux points de passage (la
+  course de départ, puis une course du polissage, puis une de l'autre section) en 1:25.375, 0,142 s de mieux que la
+  meilleure course, exactement le temps prévu. Elle a été **refusée** : la section de l'autre section passait dans un
+  solide à 36,3 s (refusée elle aussi à sa propre vérification). Depuis, une course du lot ne garde que ses sections
+  d'avant un tel passage, et une course assemblée qui en contient un n'est pas rendue.
+* **Le coût** : 1,3 à 1,6 % d'essais en moins (une première mesure : 1,5 %), du même ordre que l'écart entre deux bras
+  identiques (0,1 à 0,5 %). L'assemblage reste **allumé par défaut** ; `--no-assembly` l'éteint.
+* Le test (`tests/test_tas_assembly.cpp`), sur une course de cette mesure : deux courses ralenties (au départ, après
+  CP1) donnent la course elle-même par états égaux au CP1, exactement au temps prévu, et des raccords de 9 et 25 ms plus
+  rapides qu'elle (une section de la course ralentie, jouée après sa pause, est plus rapide que la sienne) ; tout vérifié.
+
+**Le rendez-vous revu sous la simulation 22** (`--rendezvous-early`, les mêmes mesures, un troisième bras sans
+l'assemblage) : `sylvanox_01`, un seul rendez-vous en 20 min (une arrivée en avance de 0,283 s à la fin de la section 3),
+rejointe, mais la suite de la meilleure course ne finit pas plus tôt : 1:25.517 comme sans lui ; `aethra_01`, aucune
+arrivée en avance à lui donner : 1:05.167 comme sans lui. Il ne convertit toujours rien : il reste **éteint par défaut**.
+
+**Ce qu'il ne sait pas faire.** Un état de frontière égal est rare entre deux courses différentes : il faut que Nova
+arrive au bit près dans le même état (une même suite d'entrées depuis un même état) ; l'essentiel passe par les raccords,
+qui ne savent pas corriger un état de sortie trop différent (une autre vitesse, une autre énergie). La clé ne voit pas les
+minuteurs propres d'un élément ni une zone de derrière où la course revient : la vérification rattrape tout. Une seule
+jointure par raccord dans un appel (la course assemblée rejoint le lot, l'appel suivant peut la joindre encore). Le temps
+d'une section reste celui de sa course : une section rapide d'une course qui y entre dans un état que personne d'autre
+n'atteint ne sert à rien. Sur 20 min, le lot est petit (10 à 14 courses) : son intérêt grandit avec les heures
+d'entraînement, quand le front et l'autre section gagnent chacun de leur côté.
 
 ## « À propos » de l'IA (fenêtre d'explication)
 
