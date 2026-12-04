@@ -1113,7 +1113,8 @@ export async function publish(ctx: Ctx): Promise<Response> {
     if (level) {
         if (rec.levelHash !== level.content_hash) throw outdatedError(level);
         const mismatch: string[] = [];
-        if (rec.levelVersion !== level.current_version) mismatch.push(`levelVersion attendue : ${level.current_version}`);
+        // Its fingerprint is the current revision's (it holds the file's own revision number, which
+        // may differ from the server's: scripts/levels-migration.mjs): levelVersion is not compared.
         if (level.total_collectibles !== null && rec.totalCollectibles !== level.total_collectibles) mismatch.push("totalCollectibles différent du niveau");
         if (mismatch.length) throw new ApiError(422, "LEVEL_VERSION_MISMATCH", "La fiche ne correspond pas à la révision en ligne du niveau.", mismatch);
     }

@@ -15,15 +15,18 @@ import { LH, publish } from "./publish";
 
 const V = "/api/v1";
 
-/** Campaign levels registered on the test server, at the revision of the catalogue. */
+/** The fingerprint of a level of the catalogue (from the game's --online-manifest). */
+const fingerprint = (id: string): string => CATALOG.levels[id]!.content_hash!;
+
+/** Campaign levels registered on the test server, at the revision of the catalogue (its fingerprints). */
 const CAMPAIGN: Record<string, string> = {
-    sylvanox_01: "1".repeat(64),
-    glacior_02: "2".repeat(64),
-    pyralis_04: "3".repeat(64),
-    noyau_01: "4".repeat(64),
-    sylvanox_03: "5".repeat(64),
-    glacior_04: "6".repeat(64),
-    noyau_02: "7".repeat(64),
+    sylvanox_01: fingerprint("sylvanox_01"),
+    glacior_02: fingerprint("glacior_02"),
+    pyralis_04: fingerprint("pyralis_04"),
+    noyau_01: fingerprint("noyau_01"),
+    sylvanox_03: fingerprint("sylvanox_03"),
+    glacior_04: fingerprint("glacior_04"),
+    noyau_02: fingerprint("noyau_02"),
 };
 
 async function seedCampaign(): Promise<void> {

@@ -75,8 +75,10 @@ Dans l'ordre :
 1. **Authentification** : le joueur est celui de la session. Le champ `player_id` est refusé.
 2. **Schéma** : champs connus uniquement, types et bornes (`time_ms` entier de 1 ms à 24 h,
    `attempt_id` UUID v4, `level_hash` 64 hexadécimaux, version `x.y.z`...). Corps limité à 4 Kio.
-3. **Niveau** existant et classé (`ranking_enabled`), **révision** exacte (version + empreinte),
-   révision active (sinon `LEVEL_VERSION_MISMATCH` / `LEVEL_VERSION_RETIRED`).
+3. **Niveau** existant et classé (`ranking_enabled`), **révision** exacte (retrouvée par son
+   empreinte : le numéro du fichier peut différer de celui du serveur,
+   [CAMPAIGN_REVISIONS.md § 6](CAMPAIGN_REVISIONS.md)), révision active (sinon
+   `LEVEL_VERSION_MISMATCH` / `LEVEL_VERSION_RETIRED`).
 4. **Version du jeu** compatible (sinon 426 `GAME_VERSION_UNSUPPORTED`).
 5. **Règles de la catégorie** (sinon 422 `CATEGORY_RULES_NOT_MET`, rien n'est enregistré).
 6. **Cohérence de progression** : total d'objets identique à la révision, objets ≤ total

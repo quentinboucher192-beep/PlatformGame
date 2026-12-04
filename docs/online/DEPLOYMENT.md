@@ -83,8 +83,10 @@ dans le tableau de bord, puis `wrangler r2 bucket create <nom>`).
 ## Nouvelle version du jeu
 
 * Un niveau modifié change d'empreinte : incrémentez `metadata.revision` dans son fichier
-  JSON (le serveur refuse une révision existante avec un contenu différent), générez le
-  manifeste, enregistrez-le. L'ancienne révision devient *legacy* : ses classements restent
+  JSON, générez le manifeste, enregistrez-le. Le serveur retrouve une révision par son
+  empreinte : si une révision publiée en ligne a déjà pris ce numéro, la version du jeu est
+  enregistrée au numéro libre suivant ([CAMPAIGN_REVISIONS.md § 6](CAMPAIGN_REVISIONS.md)).
+  L'ancienne révision devient *legacy* : ses classements restent
   consultables (`?level_version=N`) mais ne reçoivent plus de records et ne sont jamais
   mélangés avec la nouvelle.
 * `MIN_GAME_VERSION` (variable de `wrangler.jsonc`) refuse les records des versions trop
@@ -138,8 +140,13 @@ node scripts/levels-migration.mjs manifest.json > migrations/0006_levels_X_Y_Z.s
 npx wrangler d1 migrations apply cosmic-online-staging --remote --env staging
 ```
 
-La migration a le même effet que `POST /admin/levels` : les nouvelles révisions deviennent
-courantes, les anciennes passent « legacy », une révision existante n'est jamais modifiée.
+La migration a le même effet que `POST /admin/levels` (`src/levelRegistration.mjs`) : les
+nouvelles révisions deviennent courantes, les anciennes passent « legacy », une révision
+existante n'est jamais modifiée. Un numéro déjà pris par une révision publiée en ligne donne le
+numéro libre suivant, et une révision courante d'une génération d'empreintes plus ancienne
+(`ranking_since` du manifeste) est remplacée : aucun jeu de la nouvelle ne peut la jouer
+([CAMPAIGN_REVISIONS.md § 6](CAMPAIGN_REVISIONS.md)). Régénérez aussi le catalogue des défis avec
+ce manifeste (ci-dessous).
 
 
 ## Défis du jour, de la semaine et du mois (2.32, 2.33)
@@ -169,10 +176,12 @@ avec `challenge-set.mjs`, ou un niveau EXTRÊME de la communauté. Vérifier qu'
 révision active sur le serveur est celle de `src/challengeCatalog.json` (version 2 depuis
 2.33 : il donne aussi la place de chaque niveau dans sa planète, pour les semaines et les
 mois). À chaque nouvelle révision des niveaux (migration `levels-migration.mjs`),
-régénérez-le depuis les fichiers du jeu et redéployez le Worker :
+régénérez-le depuis les fichiers du jeu **et le manifeste de la version** (l'empreinte de chaque
+niveau : le serveur reconnaît la révision même enregistrée sous un autre numéro que celui de
+son fichier) et redéployez le Worker :
 
 ```bash
-node scripts/challenge-catalog.mjs
+node scripts/challenge-catalog.mjs manifest.json
 ```
 
 Sans niveau utilisable pour une sorte, aucun défi de cette sorte n'est tiré (journal

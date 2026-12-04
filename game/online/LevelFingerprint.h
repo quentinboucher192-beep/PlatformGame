@@ -150,6 +150,12 @@ constexpr int kCoopSimulationVersion = 4;  // 2 (2.75): the players pass through
 ///        players: the choices of the enemies and the state of every zone met change, the earlier runs are not
 ///        comparable any more: every record and ranking starts again, as the player asked).
 constexpr int kRankingGeneration = 9;
+/// The first version of the game of kRankingGeneration (bump it with it). Every fingerprint
+/// computed by an older game holds another generation: no game of this one can play or rank
+/// that revision, even one published online by an administrator (its file prints differently
+/// here). `--online-manifest` writes it (`ranking_since`) so that the registration of a release
+/// (server/scripts/levels-migration.mjs, POST /admin/levels) replaces such a current revision.
+inline constexpr const char* kRankingGenerationSince = "2.112.0";
 
 struct LevelFingerprint {
     std::string levelId;

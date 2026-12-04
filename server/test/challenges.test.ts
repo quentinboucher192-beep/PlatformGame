@@ -38,20 +38,23 @@ import {
 import { EXIT, SPAWN, api, buildReplay, registerPlayer, seedAll, submission, uploadReplay, type ReplaySpec, type TestPlayer } from "./helpers";
 import { LH, publish } from "./publish";
 
-/** Campaign levels registered on the test server, at the revision of the catalogue. */
+/** The fingerprint of a level of the catalogue (from the game's --online-manifest). */
+const fingerprint = (id: string): string => CATALOG.levels[id]!.content_hash!;
+
+/** Campaign levels registered on the test server, at the revision of the catalogue (its fingerprints). */
 const CAMPAIGN: Record<string, string> = {
-    sylvanox_01: "1".repeat(64),
-    glacior_02: "2".repeat(64),
-    pyralis_04: "3".repeat(64),
+    sylvanox_01: fingerprint("sylvanox_01"),
+    glacior_02: fingerprint("glacior_02"),
+    pyralis_04: fingerprint("pyralis_04"),
     // EXTRÊME: never drawn automatically.
-    noyau_01: "4".repeat(64),
+    noyau_01: fingerprint("noyau_01"),
 };
 
 /** The hardest levels (3rd / 4th / last of a planet), for the draws of the weeks and months. */
 const HARD: Record<string, string> = {
-    sylvanox_03: "5".repeat(64),
-    glacior_04: "6".repeat(64),
-    noyau_02: "7".repeat(64),
+    sylvanox_03: fingerprint("sylvanox_03"),
+    glacior_04: fingerprint("glacior_04"),
+    noyau_02: fingerprint("noyau_02"),
 };
 
 async function seedCampaign(levels: Record<string, string> = CAMPAIGN): Promise<void> {
@@ -315,6 +318,30 @@ describe("daily challenges: generation", () => {
         const far = await submit(p, `daily-${addDays(t, 40)}`, runBody({ level_hash: "0".repeat(64), hash: "0".repeat(64) } as TestChallenge));
         expect(far.body.error.code).toBe("CHALLENGE_NOT_STARTED");
         expect((await api("GET", "/api/v1/challenges/daily?limit=31")).status).toBe(400);
+    });
+
+    it("recognises a level registered under another number than its file's by its fingerprint", async () => {
+        // glacior_02: the catalogue's content, registered as revision + 2 (an administrator's
+        // revisions had taken its number); pyralis_04: the catalogue's number, another content.
+        const g = CATALOG.levels.glacior_02!;
+        const p = CATALOG.levels.pyralis_04!;
+        await env.DB.batch([
+            env.DB.prepare("DELETE FROM level_versions WHERE level_id IN ('glacior_02', 'pyralis_04')"),
+            env.DB.prepare("UPDATE levels SET current_version = ?1 WHERE id = 'glacior_02'").bind(g.revision + 2),
+            env.DB.prepare("UPDATE levels SET content_hash = ?1 WHERE id = 'pyralis_04'").bind("0".repeat(64)),
+            env.DB.prepare(
+                `INSERT INTO level_versions (level_id, version, content_hash, compatibility_status, min_game_version, total_collectibles,
+                   total_enemies, time_limit_ms, min_time_ms, max_speed_px_s, bounds_w, bounds_h, spawn_x, spawn_y, exit_x, exit_y, exit_w, exit_h, created_at)
+                 VALUES (?1, ?2, ?3, 'active', '2.112.0', 10, 20, 900000, 30000, 1500, 6000, 1200, ?4, ?5, ?6, ?7, ?8, ?9, '2026-11-01T00:00:00.000Z'),
+                        (?10, ?11, ?12, 'active', '2.112.0', 10, 20, 900000, 30000, 1500, 6000, 1200, ?4, ?5, ?6, ?7, ?8, ?9, '2026-11-01T00:00:00.000Z')`,
+            ).bind("glacior_02", g.revision + 2, CAMPAIGN.glacior_02, SPAWN.x, SPAWN.y, EXIT.x, EXIT.y, EXIT.w, EXIT.h, "pyralis_04", p.revision, "0".repeat(64)),
+        ]);
+        expect((await api("GET", "/api/v1/challenges/daily/current")).status).toBe(200);
+        const rows = (await env.DB.prepare("SELECT level_id, level_version, level_hash FROM challenges WHERE kind = 'daily'").all<any>()).results;
+        expect(rows).toHaveLength(8);
+        expect(rows.map((r) => r.level_id)).toContain("glacior_02");
+        for (const r of rows) expect(["sylvanox_01", "glacior_02"]).toContain(r.level_id);
+        for (const r of rows.filter((x) => x.level_id === "glacior_02")) expect(r).toMatchObject({ level_version: g.revision + 2, level_hash: CAMPAIGN.glacior_02 });
     });
 
     it("draws each day once when many readers arrive together", async () => {
