@@ -24,6 +24,8 @@ target_sources(cosmic_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/tas/Assembly.cpp)
 target_sources(cosmic_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/tas/Wait.cpp)
 # 2.119 (test_tas_arena.cpp: the arenas of a run, the fight controller, its plans in the beam).
 target_sources(cosmic_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/tas/Arena.cpp)
+# 2.120 (test_tas_platform.cpp: the platforms and the zones' clocks, the boarding planner in the beam).
+target_sources(cosmic_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/tas/Platform.cpp)
 # The TAS's network (test_tas_value*.cpp: the perceptron, the features, the data, the training, the guide of the search).
 target_sources(cosmic_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/tas/Value.cpp ${CMAKE_SOURCE_DIR}/tools/tas/Features.cpp ${CMAKE_SOURCE_DIR}/tools/tas/ValueData.cpp
                                     ${CMAKE_SOURCE_DIR}/tools/tas/ValueGuide.cpp ${CMAKE_SOURCE_DIR}/tools/tas/ValueTrain.cpp)

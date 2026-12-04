@@ -392,19 +392,33 @@ std::vector<PlatformArea> platformAreas(const std::vector<ZoneCycle>& cycles) {
 BoardingPlanner::BoardingPlanner(const Course& course) : course_(course), terrain_(std::make_unique<raid::nav::Terrain>()) {}
 BoardingPlanner::~BoardingPlanner() = default;
 
-const PlatformArea* BoardingPlanner::areaNear(const GameWorld& w, float near) {
+namespace {
+/// How far `f` is from an area's box (under it counts as in it: fallen).
+float areaGap(const PlatformArea& a, Vec2 f) {
+    const float dx = std::max({0.0f, a.box.x - f.x, f.x - a.box.right()});
+    const float dy = std::max({0.0f, a.box.y - f.y, f.y - a.box.bottom() - 400.0f});
+    return std::sqrt(dx * dx + dy * dy);
+}
+}  // namespace
+
+bool BoardingPlanner::nearAny(const GameWorld& w, Vec2 feet, float near) {
     if (level_ != w.level().id) {
         level_ = w.level().id;
         areas_ = platformAreas(zoneCycles(w));
     }
+    for (const PlatformArea& a : areas_)
+        if (areaGap(a, feet) <= near) return true;
+    return false;
+}
+
+const PlatformArea* BoardingPlanner::areaNear(const GameWorld& w, float near) {
     const Vec2 f = w.player().feet();
+    if (!nearAny(w, f, near)) return nullptr;
     const PlatformArea* best = nullptr;
     float bestD = near;
     for (const PlatformArea& a : areas_) {
         if (a.zone >= 0 && !w.zoneAwake(a.zone)) continue;  // (asleep: its platforms stand as placed, Terrain would move them)
-        const float dx = std::max({0.0f, a.box.x - f.x, f.x - a.box.right()});
-        const float dy = std::max({0.0f, a.box.y - f.y, f.y - a.box.bottom() - 400.0f});  // (below it: fallen, still in it)
-        const float d = std::sqrt(dx * dx + dy * dy);
+        const float d = areaGap(a, f);
         if (d <= bestD) bestD = d, best = &a;
     }
     return best;

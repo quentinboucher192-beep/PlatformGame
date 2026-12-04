@@ -27,6 +27,7 @@
 #include "tools/tas/Bound.h"
 #include "tools/tas/Course.h"
 #include "tools/tas/Planner.h"
+#include "tools/tas/Platform.h"
 #include "tools/tas/Director.h"
 #include "tools/tas/Trajectory.h"
 #include "tools/tas/Portfolio.h"
@@ -141,12 +142,16 @@ struct Node {
     std::unique_ptr<ArenaWorld::State> snap;
     std::vector<Vec2> trail;      // 2.113: Nova's feet every kTrailStep steps of its last moves (what the screens draw)
     bool arena = false;           // 2.119: its way went through a state of an arena plan (Arena.h): its arrival's source
+    bool platform = false;        // 2.120: ... of a boarding plan (Platform.h)
     std::vector<ArenaAim> aims;   // 2.119: the presses that hurt an enemy of the arena being fought there (Arena.h)
 };
 /// 2.119: the arena planner (Arena.h) in a section: its calls at most (each one plays one plan per policy), the frames a
 /// plan plays at most.
 constexpr int kArenaCallsPerSection = 24;
 constexpr int kArenaHorizon = 3000;
+/// 2.120: the boarding planner (Platform.h) in a section: its calls at most, how near the area Nova must be (px).
+constexpr int kBoardingCallsPerSection = 24;
+constexpr float kBoardingNear = 360.0f;
 constexpr int kTrailStep = 4;        // steps between two points of a trail (TasAnchor::kPathStep)
 constexpr size_t kTrailPoints = 40;  // a trail's points at most (its last ones)
 
@@ -313,6 +318,7 @@ public:
             planner_ = std::make_unique<Planner>(sh.course, &sh.content);
             planner_->setRouteHints(sh.opt.routeHints);
         }
+        if (sh.opt.platformPlans) boarding_ = std::make_unique<BoardingPlanner>(sh.course);
     }
 
     ArenaWorld& world() { return world_; }
@@ -320,6 +326,8 @@ public:
     PlanStats planStats() const { return planner_ ? planner_->stats : PlanStats{}; }
     /// 2.119: what its arena planner did.
     const ArenaStats& arenaStats() const { return arenaStats_; }
+    /// 2.120: what its boarding planner did.
+    const PlatformStats& platformStats() const { return platformStats_; }
     /// The level just loaded.
     const ArenaWorld::State& origin() const { return origin_; }
     const Progress& baseProgress() const { return baseProgress_; }
@@ -609,6 +617,8 @@ private:
     std::unique_ptr<Planner> planner_;
     ArenaPlanner arenaPlanner_;  // 2.119: the fight controller (Arena.h)
     ArenaStats arenaStats_;
+    std::unique_ptr<BoardingPlanner> boarding_;  // 2.120: plans through a zone's moving platforms (Platform.h)
+    PlatformStats platformStats_;
     TranspositionTable table_;  // 2.111: the states of the section searched now (cleared at each section and restart)
     Clock::time_point nextLive_{};  // 2.113: sayLive's next time
 
@@ -911,6 +921,44 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
             gr.push_back(std::move(G));
         }
     };
+    // 2.120 (Platform.h, docs/TAS.md « Les plateformes et l'horloge des zones »): from a state of the beam in or near a zone's
+    // moving platforms (null: the base), the boarding planner's plans through them (the platforms where their zone's clock
+    // puts them), played in the real world like the planner's, offered as leads (source "platform") — on their merit.
+    int boardGen = -1000, boardCalls = 0;
+    auto addBoardingPlans = [&](const Node* from) {
+        if (!boarding_ || boardCalls >= kBoardingCallsPerSection) return;
+        int live = 0;
+        for (size_t g = nGuides; g < seqs.size(); ++g) live += !gr[g].done && seqs[g].source == "platform" ? 1 : 0;
+        if (live >= 3) return;
+        boardGen = gen;
+        world_.restore(from ? *from->snap : *base_);
+        const PlatformArea* area = boarding_->areaNear(world_.world(), kBoardingNear);
+        if (!area) return;
+        ++boardCalls;
+        const Pad pad = from ? from->pad : basePad_;
+        const PlanStats before = boarding_->stats;
+        std::vector<Plan> plans = boarding_->propose(world_.world(), *area, target, pad.held, sh_.opt.plannerBudget);
+        ++platformStats_.calls;
+        platformStats_.ms += boarding_->stats.ms - before.ms;
+        platformStats_.steps += boarding_->stats.simSteps - before.simSteps;
+        platformStats_.arriving += boarding_->stats.arriving - before.arriving;
+        for (Plan& pl : plans) {
+            ++platformStats_.plans;
+            seqs.push_back({"platform", std::move(pl.frames)});
+            seqRoot.push_back(from ? from->tree : -1);
+            seqFeet.push_back({});
+            seqKept.push_back(0);
+            GuideRun G;
+            G.snap = takeSnap();
+            world_.save(*G.snap);  // (propose reads the world only)
+            G.pad = pad;
+            G.p = from ? from->p : baseProgress_;
+            G.tree = from ? from->tree : -1;
+            gr.push_back(std::move(G));
+        }
+    };
+    // (whether a state is near a zone's platforms: its feet only, the world read when it is)
+    auto nearPlatforms = [&](const Node& n) { return boarding_ && boarding_->nearAny(world_.world(), n.p.feet, kBoardingNear); };
     auto dropPlans = [&] {
         for (size_t g = nGuides; g < gr.size(); ++g) giveSnap(std::move(gr[g].snap));
         seqs.resize(nGuides);
@@ -921,6 +969,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
     };
     addPlans(nullptr);
     if (baseProgress_.fighting) addArenaPlans(nullptr);
+    if (boarding_ && boarding_->nearAny(world_.world(), baseProgress_.feet, kBoardingNear)) addBoardingPlans(nullptr);
     float bestScore = -1e30f;
     int stalled = 0, firstArrivalGen = -1;
     uint32_t steps = 0;
@@ -932,6 +981,8 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
         startGuides();
         addPlans(nullptr);
         if (baseProgress_.fighting) addArenaPlans(nullptr);
+        boardGen = -1000;
+        if (boarding_ && boarding_->nearAny(world_.world(), baseProgress_.feet, kBoardingNear)) addBoardingPlans(nullptr);
         table_.clear();  // (a wider beam may go again where the last one went)
         ++restarts;
         tune.beam = std::min(base.beam * 4, std::max(tune.beam, base.beam) * 3 / 2);
@@ -959,6 +1010,8 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
             const int every = std::max(1, sh_.opt.arenaEvery);
             if (since >= 4 * every || (since >= every && beam.front().p.enemiesLeft != arenaLeft)) addArenaPlans(&beam.front());
         }
+        // 2.120: the best state is in or near a zone's moving platforms: the boarding planner's plans from it.
+        if (boarding_ && !beam.empty() && gen - boardGen >= std::max(1, sh_.opt.platformEvery) && nearPlatforms(beam.front())) addBoardingPlans(&beam.front());
         // Expansion: every move from every state.
         std::vector<Candidate> cands;
         int prunedNow = 0;               // dropped by branch-and-bound
@@ -1104,6 +1157,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
             if (c.parent >= 0) {
                 a.frames = pathOf(beam[static_cast<size_t>(c.parent)].tree, &c.frames);
                 if (beam[static_cast<size_t>(c.parent)].arena || c.aimed) a.source = "arena";  // (2.119: through an arena plan's state or an aimed press)
+                else if (beam[static_cast<size_t>(c.parent)].platform) a.source = "platform";  // (2.120: through a boarding plan's state)
             } else {
                 const size_t g = static_cast<size_t>(-1 - c.parent);
                 const std::vector<InputFrame> played(seqs[g].frames.begin(), seqs[g].frames.begin() + static_cast<std::ptrdiff_t>(gr[g].at));
@@ -1111,6 +1165,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
                 a.source = seqs[g].source;
                 if (g < nGuides) a.guide = static_cast<int>(g);
                 else if (a.source == "arena") ++arenaStats_.arrivals;  // (2.119)
+                else if (a.source == "platform") ++platformStats_.arrivals;  // (2.120)
                 else if (planner_) ++planner_->stats.arrivals;  // a plan: ranked like the beam's own
             }
             const int maxHealth = world_.world().player().maxHealth();
@@ -1171,6 +1226,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
             if (const int g = -1 - cands[static_cast<size_t>(i)].parent; g >= static_cast<int>(nGuides) && !seqKept[static_cast<size_t>(g)]) {
                 seqKept[static_cast<size_t>(g)] = 1;
                 if (seqs[static_cast<size_t>(g)].source == "arena") ++arenaStats_.kept;  // (2.119)
+                else if (seqs[static_cast<size_t>(g)].source == "platform") ++platformStats_.kept;  // (2.120)
                 else if (planner_) ++planner_->stats.kept;
             }
         // Progress and stall: the beam widens and the moves lengthen while nothing gets better.
@@ -1199,6 +1255,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
                 for (const InputFrame& f : c.frames) world_.step(f);
                 parentTree = parent.tree;
                 n.arena = parent.arena || c.aimed;
+                n.platform = parent.platform;
                 n.steps = parent.steps + static_cast<uint32_t>(c.frames.size());
                 // (2.113: its way, for the screens: its parent's, then its move's)
                 const size_t keepN = std::min(parent.trail.size(), kTrailPoints - std::min(kTrailPoints, c.pts.size()));
@@ -1210,6 +1267,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
                 world_.restore(*G.snap);
                 parentTree = G.tree;
                 n.arena = seqs[g].source == "arena";
+                n.platform = seqs[g].source == "platform";
                 n.steps = static_cast<uint32_t>(G.at);
                 // Its frames since its last state kept (all of a plan's states are not).
                 c.frames.assign(seqs[g].frames.begin() + static_cast<std::ptrdiff_t>(G.treeAt), seqs[g].frames.begin() + static_cast<std::ptrdiff_t>(G.at));
@@ -1620,11 +1678,27 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
                       static_cast<long long>(t.aimed));
         log(line);
     };
+    // 2.120: what the boarding planner did (all threads), in the outcome and the log (only when it planned).
+    auto platformReport = [&] {
+        PlatformStats t;
+        for (auto& w : workers) t.add(w->platformStats());
+        t.wins = out.platform.wins;
+        out.platform = t;
+        if (t.calls == 0) return;
+        char line[400];
+        std::snprintf(line, sizeof line,
+                      "Plans d'embarquement : %lld appels, %lld plans (%lld arrivent dans la copie), %lld gardés par les faisceaux, %lld arrivés au bout de "
+                      "leur section, %lld sections gagnées ; %.1f s de planification, %lld pas simulés",
+                      static_cast<long long>(t.calls), static_cast<long long>(t.plans), static_cast<long long>(t.arriving), static_cast<long long>(t.kept),
+                      static_cast<long long>(t.arrivals), static_cast<long long>(t.wins), t.ms / 1000.0, static_cast<long long>(t.steps));
+        log(line);
+    };
     std::vector<InputFrame> run;  // the run so far
     bool splicing = false;        // the splice under way (its gains are the splice's)
     auto adopt = [&](const Arrival& a) {
         if (a.source == "planner") ++out.planner.wins;  // a section won by a plan
         if (a.source == "arena") ++out.arena.wins;      // 2.119: by the way of an arena plan
+        if (a.source == "platform") ++out.platform.wins;  // 2.120: by the way of a boarding plan
         std::vector<std::thread> pool;
         for (auto& w : workers) pool.emplace_back([&w, &a] { w->advanceBase(a.frames, a.pad); });
         for (auto& t : pool) t.join();
@@ -2316,6 +2390,7 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
 
     plannerReport();
     arenaReport();
+    platformReport();
     if (bestClock < 0.0f) {
         if (out.why.empty()) out.why = "la course trouvée ne termine pas la catégorie";
         out.explored = sh.explored.load();

@@ -228,6 +228,30 @@ struct SearchOptions {
     /// --no-arena: off (with the plans), --no-arena-moves: these alone off.
     static inline std::atomic<bool> arenaMovesByDefault{true};
     bool arenaMoves = arenaMovesByDefault.load();
+    /// 2.120 (tools/tas/Platform.h, docs/TAS.md « Les plateformes et l'horloge des zones »): when the beam's best state is in
+    /// or near a zone's moving platforms (their zone awake: they move on its clock), the boarding planner's plans through
+    /// them — the platforms where that clock will put them, standing still allowed — played in the real world from it and
+    /// offered to the beam as leads (source "platform"), on their merit; every `platformEvery` generations at most while it
+    /// is there. --no-platforms: off (process-wide, platformPlansByDefault).
+    static inline std::atomic<bool> platformPlansByDefault{true};
+    bool platformPlans = platformPlansByDefault.load();
+    int platformEvery = 6;
+};
+
+/// 2.120: what the boarding planner did in a search (all threads).
+struct PlatformStats {
+    int64_t calls = 0;     // times it planned (a state of the beam near a zone's platforms)
+    int64_t plans = 0;     // plans offered to the beam
+    int64_t arriving = 0;  // ... that reach the section's end in the copy
+    int64_t kept = 0;      // plans with a state the beam kept on its merit
+    int64_t arrivals = 0;  // plans played to the section's end in the real game
+    int64_t wins = 0;      // sections whose winner came from a plan
+    int64_t steps = 0;     // BodySim steps
+    double ms = 0.0;       // time it took
+    void add(const PlatformStats& o) {
+        calls += o.calls, plans += o.plans, arriving += o.arriving, kept += o.kept, arrivals += o.arrivals, wins += o.wins, steps += o.steps;
+        ms += o.ms;
+    }
 };
 
 /// 2.119: what the arena planner did in a search (all threads).
@@ -273,6 +297,7 @@ struct SearchOutcome {
     std::vector<InputFrame> beforeRefinement;  // the run kept before the refinement
     PlanStats planner;                         // what the planner did, all threads
     ArenaStats arena;                          // 2.119: what the arena planner did, all threads
+    PlatformStats platform;                    // 2.120: what the boarding planner did, all threads
     /// Arrivals EARLIER than the best run at a section's end that did not re-join it (their world
     /// out of phase for its next sections): the run from the load through that section, for the
     /// phase realignment (tools/tas/Phase.h, docs/TAS.md « Le réalignement de phase »). The earliest

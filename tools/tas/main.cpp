@@ -440,6 +440,9 @@ int main(int argc, char** argv) {
     tas::SearchOptions::arenaMovesByDefault = !flag("--no-arena") && !flag("--no-arena-moves");
     opt.arenaPlans = tas::SearchOptions::arenaPlansByDefault.load();
     opt.arenaMoves = tas::SearchOptions::arenaMovesByDefault.load();
+    // 2.120: the boarding planner (Platform.h; the A/B: --no-platforms), for every search of the process.
+    tas::SearchOptions::platformPlansByDefault = !flag("--no-platforms");
+    opt.platformPlans = tas::SearchOptions::platformPlansByDefault.load();
     opt.wholeRoundSections = flag("--whole-round-sections");  // 2.113: the first phase's sections may take the rest of the round (measured, off)
     // 2.113: in a training with the portfolio, --first-refine <s>: the first run found refined that long, then the round ends
     // and the next ones improve it section by section (-1, the default: to the round's end).

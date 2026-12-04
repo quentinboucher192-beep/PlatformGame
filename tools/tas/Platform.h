@@ -150,8 +150,10 @@ public:
     ~BoardingPlanner();
     BoardingPlanner(const BoardingPlanner&) = delete;
     BoardingPlanner& operator=(const BoardingPlanner&) = delete;
-    /// The platform area Nova is in or nears (within `near` px of its box), its zone awake; null: none.
+    /// The platform area Nova is in or nears (within `near` px of its box, or under it: fallen), its zone awake; null: none.
     const PlatformArea* areaNear(const GameWorld& w, float near);
+    /// Whether `feet` is in or near one of `w`'s level's platform areas (cheap: the world is not read but for its level).
+    bool nearAny(const GameWorld& w, Vec2 feet, float near);
     /// Plans from `w` now through `area` to the waypoint `target` (the fastest first; the furthest when none arrives).
     std::vector<Plan> propose(const GameWorld& w, const PlatformArea& area, int target, uint32_t prevHeld, const PlanBudget& budget);
     PlanStats stats;
