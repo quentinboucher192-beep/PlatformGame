@@ -47,6 +47,8 @@ export { CoopRoom } from "./coop";
 export { RaidChatRoom } from "./raidChat";  // 2.95: the « Raid » channel of each event
 import * as coop from "./coop";
 import * as coopRace from "./coopRace";
+import * as coopRooms from "./coopRooms";
+import * as coopTimes from "./coopTimes";
 import * as spectate from "./spectate";
 import { listLevels } from "./levels";
 import type { RecordRow } from "./model";
@@ -235,8 +237,17 @@ route("GET", `${V}/spectate/{playerId}`, (ctx) => spectate.watch(ctx));
 // Cooperation on the EXTRÊME levels (2.62, docs/COOP.md): rooms, invitations, the relay's socket.
 route("POST", `${V}/coop/rooms`, (ctx) => coop.createRoom(ctx));
 route("POST", `${V}/coop/rooms/{roomId}/invite`, (ctx) => coop.invite(ctx));
-route("GET", `${V}/coop/invitations`, (ctx) => coop.invitations(ctx));
+route("GET", `${V}/coop/invitations`, (ctx) => coopRooms.invitations(ctx));
 route("GET", `${V}/coop/rooms/{roomId}/socket`, (ctx) => coop.socket(ctx));
+// 2.121 (coopRooms.ts): public rooms, the host's changes, cancelled invitations.
+route("GET", `${V}/coop/rooms/public`, (ctx) => coopRooms.publicRooms(ctx));
+route("PATCH", `${V}/coop/rooms/{roomId}`, (ctx) => coopRooms.updateRoom(ctx));
+route("DELETE", `${V}/coop/rooms/{roomId}/invitations/{playerId}`, (ctx) => coopRooms.cancelInvitation(ctx));
+// 2.121 (coopTimes.ts): the Duo and Trio TIME boards of the levels that are not EXTRÊME.
+route("POST", `${V}/coop/times`, (ctx) => coopTimes.submitTime(ctx));
+route("PUT", `${V}/coop/times/{runId}/replay`, (ctx) => coopTimes.uploadTimeReplay(ctx));
+route("GET", `${V}/coop/times/{runId}/replay`, (ctx) => coopTimes.downloadTimeReplay(ctx));
+route("GET", `${V}/coop/times/board`, (ctx) => coopTimes.getTimeBoard(ctx));
 // Duo / Trio boards of the « course à la vérification » (2.62): team attempts, confirmations.
 route("POST", `${V}/coop/runs`, (ctx) => coopRace.submitRun(ctx));
 route("PUT", `${V}/coop/runs/{runId}/replay`, (ctx) => coopRace.uploadRunReplay(ctx));
@@ -670,6 +681,15 @@ async function maintenance(env: Bindings, exec: ExecutionContext): Promise<void>
         rewardsWon = m.rewards_won;
     } catch (e) {
         log("error", "challenge_maintenance_failed", { error: e instanceof Error ? e.message : String(e) });
+    }
+    // 2.121 (coopRooms.ts): the lines of the rooms of the cooperation and their invitations, a day after their last word.
+    try {
+        await env.DB.batch([
+            env.DB.prepare("DELETE FROM coop_rooms WHERE seen_at < ?1").bind(iso(now - 86400000)),
+            env.DB.prepare("DELETE FROM coop_invitations WHERE updated_at < ?1").bind(iso(now - 86400000)),
+        ]);
+    } catch (e) {
+        log("error", "coop_rooms_maintenance_failed", { error: e instanceof Error ? e.message : String(e) });
     }
     log("info", "maintenance", {
         deleted: results.map((r) => r.meta.changes),

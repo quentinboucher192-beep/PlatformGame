@@ -290,7 +290,7 @@ export async function loadBoard(ctx: Ctx, kind: string, levelId: string, version
  * The race boards an official board of hash `hash` counts: its own and those of the revisions
  * it carried (« Garder les records », campaign_board_links, kept transitive at publication).
  */
-async function officialKeys(ctx: Ctx, levelId: string, hash: string): Promise<string[]> {
+export async function officialKeys(ctx: Ctx, levelId: string, hash: string): Promise<string[]> {
     const links = await ctx.env.DB.prepare("SELECT from_hash FROM campaign_board_links WHERE level_id = ?1 AND to_hash = ?2 ORDER BY from_hash")
         .bind(levelId, hash)
         .all<{ from_hash: string }>();

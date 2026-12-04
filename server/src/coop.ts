@@ -36,6 +36,7 @@ import { requireAuth } from "./auth";
 import { toHex } from "./crypto";
 import { ApiError, Errors, json, log, nowIso, readJsonObject, type Bindings, type Ctx } from "./http";
 import { notify } from "./notifications";
+import { RULES, rateLimit } from "./ratelimit";
 import { branchMaskOf } from "./raidZones";
 import { heartPackFor, isHeart } from "./raidHeart";
 import { HASH_RE, LEVEL_ID_RE, Validator } from "./validate";
@@ -107,7 +108,8 @@ export const Msg = {
 export const ORDER_KINDS = 6;
 /** 2.80: Removed — an administrator's test: the administrator removed this player (raidTests.ts). */
 /** 2.80: Rules — the game plays another version of the rules of cooperation than the room (it must be updated). */
-export const EndReason = { Finished: 0, HostLeft: 1, TooLong: 2, Refused: 3, Removed: 4, Rules: 5 } as const;
+/** 2.121: Cancelled — the host cancelled this player's invitation (coopRooms.ts): out of the room's lobby. */
+export const EndReason = { Finished: 0, HostLeft: 1, TooLong: 2, Refused: 3, Removed: 4, Rules: 5, Cancelled: 6 } as const;
 /** 2.80: the rules of cooperation a HELLO without them says (a game before 2.80: 3 at most). */
 export const RULES_BEFORE_280 = 3;
 
@@ -318,7 +320,14 @@ interface RoomInfo {
     created: number;
     raid?: RaidRoomInfo;
     test?: TestRoomInfo;
+    /** 2.121 (coopRooms.ts): a team room is private (invitation only) or public (listed, anyone may join). */
+    visibility?: "public" | "private";
+    /** 2.121: an EXTRÊME level (ranked by progression) or not (ranked by time): what the list of public rooms says. */
+    extreme?: boolean;
 }
+
+/** 2.121: a public room's line of coop_rooms is written again at least this often while somebody is connected. */
+export const ROOM_BEAT_MS = 30_000;
 
 /** 2.74 (raids): steps per stored part of an instance's history (4 s; at most ~65 KB written compact). */
 export const HISTORY_CHUNK = 480;
@@ -420,6 +429,12 @@ export class CoopRoom extends DurableObject<Bindings> {
                 const body = (await request.json()) as RoomInfo & { host_name: string };
                 if (this.info) return Response.json({ error: "exists" }, { status: 409 });
                 this.info = { id: body.id, host: body.host, level: body.level, invited: [], created: Date.now(), raid: body.raid, test: body.test };
+                if (!body.raid && !body.test) {
+                    // 2.121 (coopRooms.ts): private unless the host chose public; its line in the list of the rooms.
+                    this.info.visibility = body.visibility === "public" ? "public" : "private";
+                    this.info.extreme = body.extreme === true;
+                    this.syncRoom(true);
+                }
                 if (this.info.raid) await this.ctx.storage.put("info", this.info); // 2.74: a raid room outlives its object
                 if (this.info.test) this.testPlaces.set(body.host, { group: 0, invincible: !!this.info.test.invincible }); // 2.80
                 return Response.json({ ok: true });
@@ -472,6 +487,29 @@ export class CoopRoom extends DurableObject<Bindings> {
                 if (!this.info.invited.includes(body.player_id) && this.info.invited.length < 20) this.info.invited.push(body.player_id);
                 return Response.json({ ok: true });
             }
+            case "/uninvite": {
+                // 2.121 (coopRooms.ts, the Worker checked the host): the invitation is cancelled: never in with it again;
+                // a player who already sat in the lobby with it leaves at once.
+                const body = (await request.json()) as { player_id: string };
+                if (!this.info || this.info.raid || this.info.test) return Response.json({ error: "gone" }, { status: 404 });
+                this.info.invited = this.info.invited.filter((p) => p !== body.player_id);
+                const k = this.seats.findIndex((x, i) => i > 0 && x.playerId === body.player_id);
+                if (k > 0 && !this.started) {
+                    const ws = this.seats[k]!.ws;
+                    if (ws) this.endTo(ws, EndReason.Cancelled);
+                    this.disconnected(k);
+                } else this.lobby();
+                return Response.json(this.status());
+            }
+            case "/visibility": {
+                // 2.121: the host makes the room public or private (before its game starts).
+                const body = (await request.json()) as { visibility: string };
+                if (!this.info || this.info.raid || this.info.test) return Response.json({ error: "gone" }, { status: 404 });
+                if (this.started) return Response.json({ error: "started" }, { status: 409 });
+                this.info.visibility = body.visibility === "public" ? "public" : "private";
+                this.lobby();
+                return Response.json(this.status());
+            }
             case "/status":
                 return Response.json(this.status());
             case "/chat-deliver": {
@@ -493,6 +531,7 @@ export class CoopRoom extends DurableObject<Bindings> {
     async alarm(): Promise<void> {
         const now = Date.now();
         this.poll(now);
+        if (!this.started) this.syncRoom(); // 2.121: a public room's line stays fresh while somebody waits in it
         const raidGame = (!!this.info?.raid || !!this.info?.test) && this.started;
         if (raidGame) {
             // 2.74: nobody in play: the seats absent for 60 s on the clock are freed; once every seat is
@@ -518,6 +557,7 @@ export class CoopRoom extends DurableObject<Bindings> {
             level: this.info?.level ?? null,
             invited: this.info?.invited ?? [],
             started: this.started,
+            visibility: this.info?.visibility ?? "private", // 2.121
             next: this.next,
             // 2.69: `ping` (ms, -1 unknown): the latency each game measured, for the raids' live panel (raidWorld.ts).
             seats: this.seats.map((s, i) => ({ seat: i, player_id: s.playerId, name: s.name, connected: s.ws !== null && !s.absent, absent: s.absent, vacant: s.vacant, ping: s.rtt })),
@@ -540,7 +580,8 @@ export class CoopRoom extends DurableObject<Bindings> {
         if (!this.info || request.headers.get("upgrade")?.toLowerCase() !== "websocket")
             return Response.json({ error: "no room" }, { status: 404 });
         // A raid instance: the Worker checked the registration (raidZones.ts); a room: invited only.
-        if (!this.info.raid && playerId !== this.info.host && !this.info.invited.includes(playerId)) return Response.json({ error: "not invited" }, { status: 403 });
+        if (!this.info.raid && playerId !== this.info.host && !this.info.invited.includes(playerId) && !this.mayEnterPublic(request, playerId))
+            return Response.json({ error: "not invited" }, { status: 403 });
         if (this.info.test?.ended) return Response.json({ error: "ended" }, { status: 404 }); // 2.80
         const pair = new WebSocketPair();
         const [client, server] = Object.values(pair) as [WebSocket, WebSocket];
@@ -955,6 +996,7 @@ export class CoopRoom extends DurableObject<Bindings> {
         this.flush();
         if (raid) void this.persist();
         if (!raid && !test) void this.writeSession();
+        if (!raid && !test) this.syncRoom(true); // 2.121: a started room leaves the list of the public rooms
     }
 
     // ------------------------------------------------------------------ 2.80: an administrator's test
@@ -1440,7 +1482,11 @@ export class CoopRoom extends DurableObject<Bindings> {
             size: this.info?.level.size ?? 0,
             started: this.started,
             seats: this.seats.map((s, i) => ({ seat: i, name: s.name, account: s.playerId, ready: s.ready || i === 0 || !!this.info?.raid, ping: s.rtt, connected: s.ws !== null })),
+            // 2.121 (coopRooms.ts): public or private, and the players invited (the host cancels an invitation).
+            visibility: this.info?.visibility ?? "private",
+            invited: this.info?.raid || this.info?.test ? [] : (this.info?.invited ?? []),
         };
+        this.syncRoom();
         const text = new TextEncoder().encode(JSON.stringify(data));
         const o = new Uint8Array(text.length + 1);
         o[0] = Msg.Lobby;
@@ -1553,6 +1599,56 @@ export class CoopRoom extends DurableObject<Bindings> {
         return true;
     }
 
+    // ------------------------------------------------------------------ 2.121: public rooms (coopRooms.ts)
+
+    /**
+     * A player neither the host nor invited enters a PUBLIC room (the Worker checked them and said so with
+     * `x-coop-public`: never a header of the game's), before its game starts; a player who holds a seat comes
+     * back to it whatever the room is now.
+     */
+    private mayEnterPublic(request: Request, playerId: string): boolean {
+        if (!this.info || this.info.raid || this.info.test) return false;
+        if (this.seats.some((s) => s.playerId === playerId && !s.vacant)) return true;
+        return request.headers.get("x-coop-public") === "1" && this.info.visibility === "public" && !this.started;
+    }
+
+    private roomSync = { key: "", at: 0 };
+    private roomWrites: Promise<void> = Promise.resolve();
+
+    /**
+     * What the list of the public rooms knows of this team room (coop_rooms): written when its seats, its
+     * visibility or its start change, and every ROOM_BEAT_MS while somebody waits in it (a silent line is
+     * never listed: its object went away). In order, never an older state over a newer one.
+     */
+    private syncRoom(force = false) {
+        const info = this.info;
+        if (!info || info.raid || info.test) return;
+        const members = this.seats.filter((s) => !s.vacant && s.playerId).map((s) => s.playerId);
+        const key = JSON.stringify([info.visibility ?? "private", members, this.started, this.rules]);
+        const now = Date.now();
+        if (!force && key === this.roomSync.key && now - this.roomSync.at < ROOM_BEAT_MS) return;
+        this.roomSync = { key, at: now };
+        const l = info.level;
+        const db = this.env.DB;
+        const write = () =>
+            db
+                .prepare(
+                    `INSERT INTO coop_rooms (id, host_id, visibility, source, level_id, version, title, extreme, members, players, max_players, started, created_at, seen_at, level_hash, rules)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)
+                     ON CONFLICT (id) DO UPDATE SET visibility = ?3, members = ?9, players = ?10, started = ?12, seen_at = ?14, rules = ?16`,
+                )
+                .bind(info.id, info.host, info.visibility ?? "private", l.source === "community" ? "community" : "campaign", l.id, l.version ?? null, l.title,
+                    info.extreme ? 1 : 0, JSON.stringify(members), members.length, MAX_PLAYERS, this.started ? 1 : 0, new Date(info.created).toISOString(),
+                    new Date(now).toISOString(), l.hash, this.rules)
+                .run()
+                .then(
+                    () => undefined,
+                    () => undefined, // before migration 0270: the room plays, it is not listed
+                );
+        this.roomWrites = this.roomWrites.then(write);
+        this.ctx.waitUntil(this.roomWrites);
+    }
+
     private async writeSession() {
         try {
             await this.env.DB.prepare(
@@ -1593,17 +1689,20 @@ export async function ask<T>(env: Bindings, roomId: string, path: string, body?:
 }
 
 /**
- * POST /coop/rooms {level: {source, id, hash, title, version?}} : a room hosted by me. 2.63.5: a
- * community level (`id` its online id, `version` a published version) must be an EXTRÊME level
- * published, and `hash` that version's fingerprint: every guest downloads exactly that version
- * (its title and package size come from here, never from the game).
+ * POST /coop/rooms {level: {source, id, hash, title, version?}, visibility?} : a room hosted by me. 2.63.5: a
+ * community level (`id` its online id, `version` a published version) must be published, and `hash` that
+ * version's fingerprint: every guest downloads exactly that version (its title and package size come from
+ * here, never from the game). 2.121: every level, EXTRÊME or not; `visibility` « private » (by default:
+ * invitation only) or « public » (listed for every connected player, coopRooms.ts).
  */
 export async function createRoom(ctx: Ctx): Promise<Response> {
     const auth = await requireAuth(ctx);
+    await rateLimit(ctx, RULES.coopRoom, "player:" + auth.player.id);
     const body = await readJsonObject(ctx);
-    const v = new Validator(body, ["level"]);
+    const v = new Validator(body, ["level", "visibility"]);
     const level = body.level as Record<string, unknown> | undefined;
     if (!level || typeof level !== "object") v.fail("level", "niveau attendu");
+    const visibility = v.oneOf("visibility", ["public", "private"] as const, { optional: true }) ?? "private";
     v.done();
     const lv = new Validator(level!, ["source", "id", "hash", "title", "version"]);
     const source = lv.oneOf("source", ["campaign", "community"] as const)!;
@@ -1613,6 +1712,7 @@ export async function createRoom(ctx: Ctx): Promise<Response> {
     const version = lv.int("version", { min: 1, max: 100000, optional: source !== "community" });
     lv.done();
     const info: RoomInfo["level"] = { source, id, hash, title };
+    let extreme = false;
     if (source === "community") {
         const row = await ctx.env.DB.prepare(
             `SELECT l.title, l.extreme, l.status, v.level_hash, v.package_size, v.status AS version_status
@@ -1622,21 +1722,32 @@ export async function createRoom(ctx: Ctx): Promise<Response> {
             .first<{ title: string; extreme: number; status: string; level_hash: string; package_size: number | null; version_status: string }>();
         if (!row || row.status !== "published" || row.version_status === "uploading")
             throw Errors.notFound("COMMUNITY_VERSION_NOT_FOUND", "Ce niveau n'est pas publié dans cette version.");
-        if (!row.extreme) throw Errors.validation([{ field: "level", message: "la coopération se joue sur les niveaux EXTRÊME" }]);
+        extreme = !!row.extreme; // 2.121: every level of the community plays in a team
         if (row.level_hash !== hash) throw Errors.conflict("LEVEL_VERSION_MISMATCH", "Cette copie du niveau n'est pas sa version publiée : retéléchargez-la.");
         title = row.title.slice(0, 80);
         info.title = title;
         info.version = version!;
         info.size = row.package_size ?? 0;
+    } else {
+        // 2.121: a campaign level's revision with a race is EXTRÊME (ranked by progression; the others by time).
+        const rev = await ctx.env.DB.prepare("SELECT race IS NOT NULL AS extreme FROM level_versions WHERE level_id = ?1 AND content_hash = ?2")
+            .bind(id, hash)
+            .first<{ extreme: number }>();
+        extreme = !!rev?.extreme;
     }
     const roomId = crypto.randomUUID();
-    await ask(ctx.env, roomId, "/create", { id: roomId, host: auth.player.id, host_name: auth.player.username, level: info });
-    return json(ctx, { room: { id: roomId, host: auth.player.id, level: info } }, { status: 201 });
+    await ask(ctx.env, roomId, "/create", { id: roomId, host: auth.player.id, host_name: auth.player.username, level: info, visibility, extreme });
+    return json(ctx, { room: { id: roomId, host: auth.player.id, level: info, visibility } }, { status: 201 });
 }
 
-/** POST /coop/rooms/{roomId}/invite {player_id} : the host invites an accepted friend. */
+/**
+ * POST /coop/rooms/{roomId}/invite {player_id} : the host invites an accepted friend. 2.121: one invitation
+ * per room and friend (coop_invitations): inviting again refreshes it and its notification (unread, of
+ * now), never a second one.
+ */
 export async function invite(ctx: Ctx): Promise<Response> {
     const auth = await requireAuth(ctx);
+    await rateLimit(ctx, RULES.coopInvite, "player:" + auth.player.id);
     const roomId = ctx.params.roomId ?? "";
     if (!ID_RE.test(roomId)) throw Errors.notFound("ROOM_NOT_FOUND", "Salon introuvable.");
     const body = await readJsonObject(ctx);
@@ -1656,32 +1767,76 @@ export async function invite(ctx: Ctx): Promise<Response> {
         .first();
     if (!ok) throw Errors.forbidden("NOT_FRIENDS", "On ne peut inviter qu'un ami.");
     await ask(ctx.env, roomId, "/invite", { player_id: friend });
-    await notify(ctx, friend, "coop_invite", { actor: auth.player.id, data: { room: roomId, title: st.level?.title ?? "", level: st.level?.id ?? "" } });
+    const now = nowIso();
+    const title = st.level?.title ?? "";
+    const levelId = st.level?.id ?? "";
+    try {
+        await ctx.env.DB.prepare(
+            `INSERT INTO coop_invitations (room_id, player_id, host_id, level_id, title, status, created_at, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, 'pending', ?6, ?6)
+             ON CONFLICT (room_id, player_id) DO UPDATE SET status = 'pending', title = ?5, level_id = ?4, updated_at = ?6`,
+        )
+            .bind(roomId, friend, auth.player.id, levelId, title, now)
+            .run();
+    } catch {
+        /* before migration 0270: the room still lets the friend in */
+    }
+    // Its notification: the same one refreshed (unread, of now), else a new one with the room's key.
+    const data = { room: roomId, title, level: levelId };
+    const key = "coop_invite:" + roomId;
+    const again = await ctx.env.DB.prepare("UPDATE notifications SET created_at = ?3, read_at = NULL, actor_id = ?4, data = ?5, count = 1 WHERE player_id = ?1 AND group_key = ?2")
+        .bind(friend, key, now, auth.player.id, JSON.stringify(data))
+        .run();
+    if (!again.meta.changes) await notify(ctx, friend, "coop_invite", { actor: auth.player.id, data, groupKey: key });
     return json(ctx, { invited: friend });
 }
 
-/** GET /coop/invitations : the rooms I was invited to in the last 2 hours (still open). */
-export async function invitations(ctx: Ctx): Promise<Response> {
-    const auth = await requireAuth(ctx);
-    const since = new Date(Date.now() - INVITE_TTL_MS).toISOString();
-    const rows = await ctx.env.DB.prepare(
-        `SELECT n.data, n.created_at, p.id AS host_id, p.username AS host FROM notifications n LEFT JOIN players p ON p.id = n.actor_id
-         WHERE n.player_id = ?1 AND n.kind = 'coop_invite' AND n.created_at >= ?2 ORDER BY n.created_at DESC LIMIT 10`,
-    )
-        .bind(auth.player.id, since)
-        .all<{ data: string; created_at: string; host_id: string | null; host: string | null }>();
-    const out = [];
-    for (const r of rows.results) {
-        const d = JSON.parse(r.data) as { room?: string; title?: string; level?: string };
-        if (!d.room || !ID_RE.test(d.room)) continue;
-        const st = await ask<{ exists: boolean; started: boolean; invited: string[] }>(ctx.env, d.room, "/status");
-        if (!st.exists || !st.invited.includes(auth.player.id)) continue;
-        out.push({ room: d.room, title: d.title ?? "", level: d.level ?? "", host: { id: r.host_id, username: r.host }, started: st.started, at: r.created_at });
-    }
-    return json(ctx, { invitations: out });
+/** 2.121: a team room as its object tells it (GET /status). */
+export interface RoomStatus {
+    exists: boolean;
+    host: string | null;
+    level: RoomInfo["level"] | null;
+    invited: string[];
+    started: boolean;
+    visibility?: "public" | "private";
+    seats: { seat: number; player_id: string; name: string; connected: boolean; vacant: boolean }[];
+    raid: unknown;
+    test: unknown;
 }
 
-/** GET /coop/rooms/{roomId}/socket : the WebSocket of a game (the host or an invited friend). */
+/** 2.121: whether `me` and one of `others` blocked the other (either way). */
+export async function blockedAmong(ctx: Ctx, me: string, others: string[]): Promise<boolean> {
+    const ids = others.filter((x) => x && x !== me);
+    if (!ids.length) return false;
+    return !!(await ctx.env.DB.prepare(
+        `SELECT 1 AS x FROM player_blocks b WHERE (b.player_id = ?1 AND b.blocked_id IN (SELECT value FROM json_each(?2)))
+            OR (b.blocked_id = ?1 AND b.player_id IN (SELECT value FROM json_each(?2))) LIMIT 1`,
+    )
+        .bind(me, JSON.stringify(ids))
+        .first());
+}
+
+/**
+ * 2.121: who opens a team room's socket: its host; a player who holds a seat in it (coming back); a player
+ * invited (an invitation cancelled is no longer there); or, a PUBLIC room whose game has not started and
+ * that has a free seat, any player — never one blocked by one of its players or who blocked one of them
+ * (checked at each entry). « public » for the last one (the room lets them in on this Worker's word
+ * only). A raid's or a test's room is never entered here (their own routes check their players).
+ */
+async function enterRoom(ctx: Ctx, roomId: string, me: string): Promise<"member" | "public" | null> {
+    const st = await ask<RoomStatus>(ctx.env, roomId, "/status");
+    if (!st.exists || st.raid || st.test) return null;
+    const seated = st.seats.filter((x) => !x.vacant && x.player_id).map((x) => x.player_id);
+    if (st.host === me || seated.includes(me)) return "member";
+    if (await blockedAmong(ctx, me, [st.host ?? "", ...seated])) return null;
+    if (st.invited.includes(me)) return "member";
+    if (st.visibility !== "public") return null;
+    if (st.started) throw Errors.conflict("ROOM_STARTED", "La partie a déjà commencé.");
+    if (seated.length >= MAX_PLAYERS) throw Errors.conflict("ROOM_FULL", "Ce salon est complet.");
+    return "public";
+}
+
+/** GET /coop/rooms/{roomId}/socket : the WebSocket of a game (the host, an invited friend, 2.121: anyone in a public room). */
 export async function socket(ctx: Ctx): Promise<Response> {
     const auth = await requireAuth(ctx);
     const roomId = ctx.params.roomId ?? "";
@@ -1691,6 +1846,10 @@ export async function socket(ctx: Ctx): Promise<Response> {
     headers.set("x-player-id", auth.player.id);
     headers.set("x-player-name", auth.player.username);
     setChatHeaders(headers, null); // 2.95: a team room has no chat (never the game's own headers)
+    headers.delete("x-coop-public"); // 2.121: said by this Worker only (enterRoom), never by a game
+    const entry = await enterRoom(ctx, roomId, auth.player.id);
+    if (!entry) throw Errors.notFound("ROOM_NOT_FOUND", "Salon introuvable.");
+    if (entry === "public") headers.set("x-coop-public", "1");
     const res = await stub(ctx.env, roomId).fetch(new Request("https://coop/socket", { headers }));
     if (res.status === 403 || res.status === 404) throw Errors.notFound("ROOM_NOT_FOUND", "Salon introuvable.");
     return res;

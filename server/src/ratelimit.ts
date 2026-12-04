@@ -95,6 +95,11 @@ export const RULES = {
     // 2.80 (raidTests.ts): an administrator's tests with invited players, and the invitations sent.
     raidTestCreate: { name: "raid_test_create", limit: 30, windowSeconds: 3600 },
     raidTestInvite: { name: "raid_test_invite", limit: 40, windowSeconds: 3600 },
+    // 2.121 (coop.ts, coopRooms.ts): the rooms of the cooperation created, the invitations sent or cancelled,
+    // the changes of a room (public or private).
+    coopRoom: { name: "coop_room", limit: 30, windowSeconds: 3600 },
+    coopInvite: { name: "coop_invite", limit: 60, windowSeconds: 3600 },
+    coopWrite: { name: "coop_write", limit: 120, windowSeconds: 3600 },
 } as const satisfies Record<string, RateRule>;
 
 /** RATE_LIMIT_SCALE multiplies every limit (development only: repeated local test runs). */
