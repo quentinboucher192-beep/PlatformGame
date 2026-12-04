@@ -1103,7 +1103,7 @@ std::string tasThoughtText(const TasThought& t) {
                       "Section %d : une arrivée %.3f s plus tôt ne gagne rien à l'arrivée (absorbée plus loin : plateforme, cycle ou attente) ; ce n'est pas une amélioration.",
                       static_cast<int>(num(t, 0)), num(t, 1));
     } else if (c == "wait" || c == "wait_none" || c == "wait_seen" || c == "wait_gain" || c == "wait_lead" || c == "wait_focus") {
-        // 2.117 (docs/TAS.md « Les attentes devant un mécanisme »): the best run waits before a mechanism. `s`: its kind,
+        // 2.118 (docs/TAS.md « Les attentes devant un mécanisme »): the best run waits before a mechanism. `s`: its kind,
         // its object, the power that acts on it (« receptor|o172|Onde énergétique »); one sentence per case.
         std::string kind, object, power;
         {

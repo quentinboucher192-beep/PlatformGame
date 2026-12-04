@@ -1,6 +1,6 @@
 #pragma once
 
-// 2.117 (docs/TAS.md « Les attentes devant un mécanisme »): where the best run WAITS before a mechanism. Its progress
+// 2.118 (docs/TAS.md « Les attentes devant un mécanisme »): where the best run WAITS before a mechanism. Its progress
 // along the route stalls while a passage ahead stays closed — a receptor not lit, a lever not pulled, an arena not
 // cleared, a door — or until it boards a moving platform; read from the world as the run plays (the doors open or
 // closed, what each one is opened by in the level, the arenas fighting, the platform under Nova's feet), never from a

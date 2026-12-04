@@ -204,7 +204,7 @@ struct SearchOptions {
     /// The TAS's network (tools/tas/ValueGuide.h, --value): it orders the beam's candidates and gives more moves to
     /// the states it expects to finish earliest — never prunes. None: the search as before.
     const ValueGuide* value = nullptr;
-    /// 2.117 (tools/tas/Wait.h, docs/TAS.md « Les attentes devant un mécanisme »): ways through a section where the best
+    /// 2.118 (tools/tas/Wait.h, docs/TAS.md « Les attentes devant un mécanisme »): ways through a section where the best
     /// run waits before a mechanism, the key that opens it pressed earlier (its runs from the load). When the search is
     /// at that section's start in the very state their frames give there (the best run's own beginning), they are
     /// offered to its beam like the best run's frames (source "wait"): played on, their states kept at every

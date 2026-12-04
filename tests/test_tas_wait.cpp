@@ -1,4 +1,4 @@
-// 2.117 (tools/tas/Wait.h, docs/TAS.md « Les attentes devant un mécanisme »): the waits of a best run before a mechanism.
+// 2.118 (tools/tas/Wait.h, docs/TAS.md « Les attentes devant un mécanisme »): the waits of a best run before a mechanism.
 // On a run of a 2.114 training (sylvanox_01 ANY%, 1:25.567: tests/data/tas_v22/sylvanox_01/ANY_PERCENT_receptor_wait.cprz),
 // the wait before the door o171 is found (its receptor o172, section 3, about 6 s); the wave fired over the run's own
 // inputs lights the receptor more than five seconds sooner; the candidates built from it pass the door open, sooner, in
@@ -29,7 +29,7 @@ const char* kRun = "tests/data/tas_v22/sylvanox_01/ANY_PERCENT_receptor_wait.cpr
 
 }  // namespace
 
-TEST_CASE("tas wait (2.117): the best run's wait before the receptor o172 is found, the wave fired sooner opens the door sooner") {
+TEST_CASE("tas wait (2.118): the best run's wait before the receptor o172 is found, the wave fired sooner opens the door sooner") {
     ContentDatabase content;
     content.reload();
     auto level = content.loadLevel("sylvanox_01");
@@ -115,7 +115,7 @@ TEST_CASE("tas wait (2.117): the best run's wait before the receptor o172 is fou
     CHECK(joined > 0);
 }
 
-TEST_CASE("tas wait (2.117): every thought of the waits is worded") {
+TEST_CASE("tas wait (2.118): every thought of the waits is worded") {
     struct Case {
         const char* code;
         std::vector<double> n;

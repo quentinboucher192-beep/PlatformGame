@@ -30681,6 +30681,12 @@
    ]
   },
   {
+   "fr": "Exception : quand la meilleure course attend devant un mécanisme (un récepteur, un levier), un tour va d'abord sur cette section, la touche essayée plus tôt.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "Exclure",
    "where": [
     "ui/screens/ClanScene.cpp"

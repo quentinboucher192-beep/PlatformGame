@@ -112,6 +112,7 @@ int usage() {
                  "Usage : cosmic_tas <niveau> <catégorie> [--budget minutes] [--seed-replay fichier] [--threads n] [--beam n] [--seed n] [--out dossier] [--no-planner]\n"
                  "        [--until-stopped] [--round minutes] [--progress fichier] [--stop-file fichier] [--stop-on-stdin] [--user-dir dossier] [--server url]\n"
                  "        [--advice fichier] [--no-assembly] [--research] [--no-research] [--mid-joins] [--assemble replay]... [--assembly-dump dossier]\n"
+                 "        [--no-waits] [--waits-report [--waits-out dossier]]\n"
                  "        [--guide replay.cprz [--guide-name joueur]]...\n"
                  "        [--phase] [--phase-source replay]... [--phase-budget minutes] [--realign replay [--realign-through n] [--realign-source replay]... [--realign-out fichier]]\n"
                  "        [--branch replay [--branch-through n] [--branch-out dossier] [--branch-share f]]\n"
@@ -1493,7 +1494,7 @@ int main(int argc, char** argv) {
             return finish(TasPhase::Stopped, ps.run.found ? "Réalignement : " + formatRunTime(clockMs(ps.run.clock)) : std::string("Réalignement : aucune course"), 0);
         }
     }
-    // 2.117 (tools/tas/Wait.h, docs/TAS.md « Les attentes devant un mécanisme »): where the best run waits before a
+    // 2.118 (tools/tas/Wait.h, docs/TAS.md « Les attentes devant un mécanisme »): where the best run waits before a
     // mechanism (a receptor, a lever, a door, a moving platform), the earliest frames where the key that opens it does,
     // and the candidates built from them: a faster one verified at once (source "wait"), the others the ways through the
     // section that a round searches from (SearchOptions::waitLeads). --no-waits: off (the A/B), --waits: on.
@@ -2123,7 +2124,7 @@ int main(int argc, char** argv) {
     bool lastBranch = false;
     int64_t lastSideGain = 0;  // 2.111: what the section sharing the last round gained (ms)
     bool lastNothing = false;  // 2.113: the last round found no run (the next one is longer while there is none)
-    // 2.117 (Wait.h): the waits of the best run, studied once per best run; the plan of a round on the longest one.
+    // 2.118 (Wait.h): the waits of the best run, studied once per best run; the plan of a round on the longest one.
     std::optional<WaitPlan> waitPlan;
     int64_t waitsFor = -1;                 // the best time they were studied for
     std::map<std::string, int> waitRounds;  // a wait (MechanismWait::key): the rounds that searched it
@@ -2348,7 +2349,7 @@ int main(int argc, char** argv) {
     // 2.114 (docs/TAS.md « L'assemblage des meilleures sections »): one call of the assembly — the pool's new runs
     // played, the joins that predict a faster run tried —, its fastest run verified like any other (source
     // « assembly »), what the pool holds in the progress file.
-    // 2.117: the call at the end of a round on a wait searches from the early ways (its arrival at the section's end in
+    // 2.118: the call at the end of a round on a wait searches from the early ways (its arrival at the section's end in
     // another state: the passage opened sooner), even when the search from an early way is off.
     std::atomic<bool> researchNow{false};
     auto runAssembly = [&](int threads, double budget) {
@@ -2508,7 +2509,7 @@ int main(int argc, char** argv) {
         lastBranch = branchRound;
         opt.waitLeads.clear();
         waitRoundKey.clear();
-        // 2.117: a new best run: its waits (the candidates that finish sooner verified now, the round started from them).
+        // 2.118: a new best run: its waits (the candidates that finish sooner verified now, the round started from them).
         for (int again = 0; waitsOn && !branchRound && again < 2 && !training.stop.load(); ++again) {
             std::vector<InputFrame> b;
             int64_t bm = 0;
@@ -2623,7 +2624,7 @@ int main(int argc, char** argv) {
                     std::lock_guard<std::mutex> l(bookMutex);
                     if (const int z = alloc.pick(); z >= 0) focusFirst = focusLast = z + 1;
                 }
-                // 2.117 (docs/TAS.md « Les attentes devant un mécanisme »): the best run waits before a mechanism that a key
+                // 2.118 (docs/TAS.md « Les attentes devant un mécanisme »): the best run waits before a mechanism that a key
                 // opens sooner: this round searches the section where that key is pressed, the candidates offered to its beam.
                 if (waitPlan && waitPlan->section >= 0 && planner.sections() > 0) {
                     focusFirst = focusLast = std::clamp(waitPlan->section + 1, 1, planner.sections());
@@ -2636,6 +2637,8 @@ int main(int argc, char** argv) {
                         focusFirst = std::clamp(fa->section, 1, planner.sections());
                         focusLast = std::min(planner.sections(), focusFirst + planner.width() - 1);
                         focusAdvice = fa->id;
+                        opt.waitLeads.clear();  // (2.118: the administrator's focus first: no round on a wait)
+                        waitRoundKey.clear();
                         focusFrom = bestMs;
                         say("Conseil " + std::to_string(fa->id) + " : les essayeurs se concentrent sur les sections " + std::to_string(focusFirst) + " à " +
                             std::to_string(focusLast));
@@ -2698,7 +2701,7 @@ int main(int argc, char** argv) {
         // gets the essayeurs the front does not need — a search of its own, beside the front's, the rest of the
         // level following the best run. Not in a branch's rounds, nor for « Concentrer les essayeurs ici ».
         int sideSection = -1, sideTrainers = 0;
-        // (2.117: a round on a wait keeps every essayeur on its section)
+        // (2.118: a round on a wait keeps every essayeur on its section)
         if (sharing && !branchRound && focusFirst > 0 && focusAdvice == 0 && waitRoundKey.empty() && planner.mode() == tas::WindowPlanner::Mode::Frontier &&
             !best.empty()) {
             const tas::SectionAllocator::Plan plan = alloc.plan(focusFirst - 1, opt.threads);
@@ -2850,14 +2853,17 @@ int main(int argc, char** argv) {
             researchNow = false;
             drainAll();
         }
-        // 2.117: the round on a wait gained nothing, but arrived at its section's end sooner (the passage opened sooner)
+        // 2.118: the round on a wait gained nothing, but arrived at its section's end sooner (the passage opened sooner)
         // in another state: the earliest such arrival is carried to the finish by a branch (the director commits one to
         // it at the next round, as to a lead of the trajectories), its sections after searched from it.
-        if (!waitRoundKey.empty() && !training.stop.load() && opt.onLead && bestMs >= roundFrom) {
+        if (!waitRoundKey.empty() && !training.stop.load() && opt.onLead) {
             const tas::SearchOutcome::EarlyArrival* top = nullptr;
             for (const auto& e : found.early)
                 if (static_cast<int>(e.sections) == focusFirst && e.lead >= kBranchLead && (!top || e.lead > top->lead)) top = &e;
-            if (top) {
+            // (its section solved sooner: the wait is not searched again; carried by a branch unless the round gained half
+            // as much already)
+            if (top) waitRounds[waitRoundKey] = kWaitRounds;
+            if (top && roundFrom - bestMs < clockMs(top->lead) / 2) {
                 char line[200];
                 std::snprintf(line, sizeof line, "Attente : la section %d finie %.3f s plus tôt sans course plus rapide ; une branche la gardera", focusFirst,
                               static_cast<double>(top->lead));

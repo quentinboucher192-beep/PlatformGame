@@ -17318,6 +17318,7 @@
     "Récepteur {0} allumé plus tôt ({1} s au lieu de {2} s) : la course finit en {3} s, je la vérifie.": "Receptor {0} lit earlier ({1} s instead of {2} s): the run finishes in {3} s, verifying it.",
     "Récepteur {0} allumé plus tôt : la course rejoint la meilleure course {1} s plus tôt, mais sa suite ne tient pas ; je cherche la section {2} depuis là.": "Receptor {0} lit earlier: the run rejoins the best run {1} s earlier, but its rest does not hold; searching section {2} from there.",
     "attentes devant un mécanisme": "waits before a mechanism",
-    "les attentes devant un mécanisme (le pouvoir ou le levier utilisé plus tôt)": "the waits before a mechanism (the power or the lever used earlier)"
+    "les attentes devant un mécanisme (le pouvoir ou le levier utilisé plus tôt)": "the waits before a mechanism (the power or the lever used earlier)",
+    "Exception : quand la meilleure course attend devant un mécanisme (un récepteur, un levier), un tour va d'abord sur cette section, la touche essayée plus tôt.": "Exception: when the best run waits before a mechanism (a receptor, a lever), a round goes to that section first, trying the key earlier."
   }
 }
