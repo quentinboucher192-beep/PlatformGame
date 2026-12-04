@@ -763,7 +763,9 @@ void TrainingSession::drawChainPanel(UIContext& ui, const GameWorld& w, std::vec
     const float bw = std::min(ui.s(560), W * 0.4f);
     const float bh = pad * 2 + lineH * (1.0f + static_cast<float>(rows.size()) + 3.0f) + ui.s(8);
     const float m = ui.s(16);
-    const Rect at = placeClear({{W - m - bw, ui.s(110), bw, bh}, {W - m - bw, H * 0.5f - bh * 0.5f, bw, bh}, {m, ui.s(150), bw, bh}}, keep, ui.s(6));
+    // 2.118: or at the bottom right (under a tall ghosts' box), then the left.
+    const Rect at = placeClear({{W - m - bw, ui.s(110), bw, bh}, {W - m - bw, H * 0.5f - bh * 0.5f, bw, bh}, {W - m - bw, H - m - bh, bw, bh}, {m, ui.s(150), bw, bh}},
+                               keep, ui.s(6));
     keep.push_back(at);
     drawn_.push_back(at);
     ui.r().fillRoundedRect(at, ui.s(10), Color{8, 12, 26, 220});

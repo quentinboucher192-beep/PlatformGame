@@ -745,7 +745,11 @@ TEST_CASE("training screens: the launched start's banner, the tag, the reference
                 CHECK(!l.banner.intersects(l.tag));
                 if (l.refs.w > 0.0f) CHECK(!l.banner.intersects(l.refs) && !l.refs.intersects(l.tag));
                 if (l.ghosts.w > 0.0f) CHECK(!l.banner.intersects(l.ghosts));
-                for (const Rect& p : l.panels) CHECK(!l.banner.intersects(p) && !p.intersects(l.tag));
+                for (const Rect& p : l.panels) {
+                    CHECK(inside(p, screen) && !l.banner.intersects(p) && !p.intersects(l.tag));
+                    if (l.ghosts.w > 0.0f) CHECK(!p.intersects(l.ghosts));
+                    for (const Rect& hb : l.hud) CHECK(!p.intersects(hb));  // the ghosts' box drawn among them
+                }
                 for (const Rect& hb : l.hud) CHECK(!l.banner.intersects(hb));
             };
             // One segment (its references), then an enchaînement (its splits): « DÉPART LANCÉ », then « À VOUS ».

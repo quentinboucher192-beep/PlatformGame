@@ -552,7 +552,7 @@ void Hud::drawTimer(UIContext& ui, GameWorld& w, const LevelRecord* record, Vec2
     float line = y + S(62);
     TextStyle small = style(ui, k * 20, ui.theme().textDim, FontFace::Body, Align::Right);
     if (limited) {
-        ui.text().draw("Temps écoulé " + LevelTimer::format(t.elapsed(), false), {x, line}, small);
+        ui.text().draw("Temps écoulé " + LevelTimer::format(std::max(0.0f, t.elapsed() - timeOrigin_), false), {x, line}, small);
         line += S(26);
     }
     if (record && record->bestTime > 0.0f) {
