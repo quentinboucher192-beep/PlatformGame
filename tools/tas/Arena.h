@@ -147,7 +147,6 @@ private:
         std::vector<std::vector<const EnemySpawnEntity*>> waves;  // its waves' spawns (where the next one appears)
     };
     std::vector<Zone> zones_;
-    std::vector<const LevelEntity*> orbs_;  // energy orbs (taken when the energy runs short)
 };
 
 }  // namespace cosmic::tas

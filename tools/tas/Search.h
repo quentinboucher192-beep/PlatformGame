@@ -214,6 +214,30 @@ struct SearchOptions {
         std::vector<InputFrame> frames;
     };
     std::vector<WaitLead> waitLeads;
+    /// 2.119 (tools/tas/Arena.h, docs/TAS.md « Le planificateur d'arène »): when an arena is being fought (its doors
+    /// closed), the fight controller's plans — one per order of the targets — played in the real world from the beam's
+    /// best state that fights, the fastest ones offered to the beam as leads (source "arena"): their states join it on
+    /// their merit. Every `arenaEvery` generations at most while the fight goes on (sooner when it changed); --no-arena: off
+    /// (process-wide, arenaPlansByDefault: every search of the process — the round's, the assembly's, an advice's).
+    static inline std::atomic<bool> arenaPlansByDefault{true};
+    bool arenaPlans = arenaPlansByDefault.load();
+    int arenaEvery = 6;
+};
+
+/// 2.119: what the arena planner did in a search (all threads).
+struct ArenaStats {
+    int64_t calls = 0;     // times it planned (a state of the beam that fights)
+    int64_t plans = 0;     // plans offered to the beam
+    int64_t clearing = 0;  // ... that clear the arena in the real world
+    int64_t kept = 0;      // plans with a state the beam kept on its merit
+    int64_t arrivals = 0;  // plans played to the section's end
+    int64_t wins = 0;      // sections whose winner came from a plan
+    int64_t steps = 0;     // frames the controller simulated
+    double ms = 0.0;       // time it took
+    void add(const ArenaStats& o) {
+        calls += o.calls, plans += o.plans, clearing += o.clearing, kept += o.kept, arrivals += o.arrivals, wins += o.wins, steps += o.steps;
+        ms += o.ms;
+    }
 };
 
 struct SearchOutcome {
@@ -241,6 +265,7 @@ struct SearchOutcome {
     size_t rejoinAt = 0, rejoinSeedAt = 0;
     std::vector<InputFrame> beforeRefinement;  // the run kept before the refinement
     PlanStats planner;                         // what the planner did, all threads
+    ArenaStats arena;                          // 2.119: what the arena planner did, all threads
     /// Arrivals EARLIER than the best run at a section's end that did not re-join it (their world
     /// out of phase for its next sections): the run from the load through that section, for the
     /// phase realignment (tools/tas/Phase.h, docs/TAS.md « Le réalignement de phase »). The earliest

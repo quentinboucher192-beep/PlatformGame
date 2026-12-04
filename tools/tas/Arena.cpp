@@ -297,7 +297,6 @@ void ArenaPlanner::bind(const GameWorld& w) {
     if (bound_ == &w) return;
     bound_ = &w;
     zones_.clear();
-    orbs_.clear();
     GameWorld& W = const_cast<GameWorld&>(w);
     for (const auto& e : w.entities()) {
         if (auto* z = dynamic_cast<CombatZoneEntity*>(e.get())) {
@@ -310,8 +309,6 @@ void ArenaPlanner::bind(const GameWorld& w) {
                 Z.waves.push_back(std::move(ws));
             }
             zones_.push_back(std::move(Z));
-        } else if (e->type() == "energy_orb") {
-            orbs_.push_back(e.get());
         }
     }
 }
@@ -466,8 +463,10 @@ ArenaPlan ArenaPlanner::play(ArenaWorld& A, uint32_t held, const FightPolicy& po
         const float cheapest = cheapestHurt(P);
         if (std::isfinite(cheapest) && P.energy < cheapest + policy.reserve) {
             float bestD = 260.0f;
-            for (const LevelEntity* orb : orbs_) {
-                if (orb->removed) continue;
+            // (looked up now: a taken orb leaves the world, its entity freed)
+            for (const auto& e : w.entities()) {
+                const LevelEntity* orb = e.get();
+                if (orb->removed || orb->type() != "energy_orb") continue;
                 const float d = (orb->box.center() - c).length();
                 if (d < bestD && (!T || (T->center() - c).length() > 60.0f)) bestD = d, goal = orb->box.center(), haveGoal = true;
             }
