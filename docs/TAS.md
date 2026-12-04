@@ -1861,7 +1861,7 @@ meilleure course ; un chemin dont la section suivante ne tient pas dans ce qui r
 par seconde de cette section sur la meilleure course) attend un appel plus long (sans cette règle, la première mesure
 a passé ses 19 s, deux fois, sur une avance de 2 s au CP5 dont la section suivante dure 21 s). **Le budget** : celui
 de l'assemblage (dans un entraînement : un dixième du tour, 10 à 60 s, sur tous les essayeurs ; avec `--assemble` :
-`--budget`) ; quand il y a un chemin à chercher, les jointures n'en ont que le premier tiers (`researchShare` : 65 %
+`--budget`, chaque chemin jusqu'au quart de `--budget`) ; quand il y a un chemin à chercher, les jointures n'en ont que le premier tiers (`researchShare` : 65 %
 gardés pour la recherche), et seulement dans les appels de 20 s au moins (la fin d'un tour, jamais les appels courts
 pendant un tour). Ses essais sont comptés à part (`assembly.research.explored`), pas dans ceux de l'entraînement : ce
 que la recherche principale y perd se lit dans ses essais.
@@ -1930,7 +1930,10 @@ Ce qui se lit, sans l'arranger :
 * **Les jointures en cours de section** n'ont rien converti (0 sur 12 hors entraînement, 0 sur 9 dedans) : éteintes par
   défaut (`--mid-joins`).
 * Les deux courses de la recherche (1:21.567 et 1:19.467) sont rejouées par le jeu lui-même (`CosmicPlatformer
-  --headless --replay`, la visionneuse des replays) : RESULTAT_VISIONNEUSE.
+  --headless --replay`, la visionneuse des replays, jusqu'à l'arrivée) : « Partie rejouée à l'identique · 170 contrôles
+  vérifiés » (1:21,567) et « … 165 contrôles vérifiés » (1:19,467), aucune désynchronisation. Dans la seconde, l'onde
+  part à 25,11 s, la porte s'ouvre à 25,16 s et Nova la passe ouverte à 25,57 s, sans tomber ensuite : sa section 3 en
+  9,94 s.
 
 ## « À propos » de l'IA (fenêtre d'explication)
 

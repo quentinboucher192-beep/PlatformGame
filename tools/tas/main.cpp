@@ -1813,6 +1813,7 @@ int main(int argc, char** argv) {
         ao.maxTries = 256;
         ao.seed = baseSeed;
         ao.research = !flag("--no-research");  // (2.115: the search from an early way)
+        ao.researchSeconds = std::max(ao.researchSeconds, opt.budgetSeconds / 4.0);  // (alone: each way up to a quarter of --budget)
         ao.midJoins = flag("--mid-joins");  // (2.115: the joins inside a section, off by default)
         ao.log = say;
         if (flag("--assembly-verbose")) ao.searchLog = [&](const std::string& s) { say("    [recherche] " + s); };
