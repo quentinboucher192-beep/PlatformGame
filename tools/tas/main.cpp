@@ -483,6 +483,7 @@ int main(int argc, char** argv) {
     if (portfolio) {
         portfolio->trajectory().options().level = levelId;
         portfolio->trajectory().options().category = category;
+        portfolio->trajectory().options().backKeys = !flag("--no-back-keys");  // (2.115: a power fired turned back; off: the A/B)
         if (!flag("--no-memory")) {
             const std::string mf = value("--memory", "");
             const fs::path memoryFile = mf.empty() ? Paths::userDir() / "tas" / "memory.json" : Paths::fromUtf8(mf);
@@ -1486,6 +1487,7 @@ int main(int argc, char** argv) {
         tas::TrajectoryOptimizer traj;
         traj.options().fromClock = static_cast<float>(std::atof(value("--traj-from", "0").c_str()));
         traj.options().toClock = static_cast<float>(std::atof(value("--traj-to", "1e9").c_str()));
+        traj.options().backKeys = !flag("--no-back-keys");  // (2.115: a power fired turned back; off: the A/B)
         tas::Slice sl;
         sl.best = best;
         sl.bestClock = sims[0]->study(best).clock;

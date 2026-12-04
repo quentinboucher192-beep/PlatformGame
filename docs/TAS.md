@@ -872,6 +872,20 @@ pleine, la plus ancienne de ces observations part d'abord ; les décisions, les 
   starts », sur une course de la simulation 22 : `tests/data/tas_v22/sylvanox_01/ANY_PERCENT.cprz`, 1:18.867,
   trouvée de rien par un entraînement du diagnostic).
 
+**Un récepteur dépassé (2.115).** La meilleure course d'un entraînement de 2.114 (`sylvanox_01` ANY%, 1:25.567) passe
+le récepteur o172 à 25,8 s avec 135 d'énergie, attend 6 s devant la porte o171 (x ≈ 4310), puis se retourne et tire
+l'onde (31,88 s) : la porte s'ouvre à 31,975 s. Les trajectoires ne pouvaient pas le corriger : elles n'appuyaient la
+touche d'un pouvoir que tournées dans le sens de l'endroit (jamais en arrière), et ne cherchaient le retour sur la
+meilleure course que 2 s après leurs variations (la meilleure course, elle, ne repart que 6 s plus tard). Maintenant
+(`TrajectoryOptimizer::Options::backKeys`, `--no-back-keys` pour comparer) : la touche aussi appuyée en se retournant ;
+quand la meilleure course reste sur place (à 48 px de là où elle était une seconde avant), le retour est cherché jusqu'à
+la fin de son attente (10 s de plus au plus) puis 2 s ; et un retour d'une seconde ou plus que la suite de la meilleure
+course ne porte pas jusqu'à la fin de la section (les plateformes de la même zone rencontrées à un autre moment) est
+donné tel quel, au milieu de sa section, comme une avance pour une branche. Mesuré (les trajectoires seules sur 24 à
+32 s de cette course, 2 fils) : avant, au mieux 0,292 s plus tôt ; maintenant, l'onde tirée en arrière à 26,06 s
+**rejoint la course 5,508 s plus tôt** de l'autre côté de la porte (`tests/test_tas_mind.cpp`, « a receptor passed is
+lit turned back », sur cette course : `tests/data/tas_v22/sylvanox_01/ANY_PERCENT_receptor_wait.cprz`).
+
 ### Jamais à travers un mur
 
 Chaque course gardée (meilleure course ou branche) passe d'abord par `Sim::clipAt` : rejouée image
