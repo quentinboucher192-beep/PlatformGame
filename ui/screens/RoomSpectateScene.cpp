@@ -95,6 +95,7 @@ public:
             if (stopReturns(stop_) && clock_ - stoppedAt_ >= kReturnAfter) leave();
             return;  // the last image stays, still
         }
+        if (!problem_.empty()) return;  // a level or a version that differs: said, nothing more is asked
         if (!asking_ && clock_ >= askAt_) ask();
         if (link_) updateLink(dt);
         if (stop_ != Stop::None) return;
@@ -148,7 +149,7 @@ private:
     }
 
     void answer(const ApiResult& r) {
-        if (stop_ != Stop::None) return;
+        if (stop_ != Stop::None || !problem_.empty()) return;
         if (!r.ok) {
             // Not (any more) a friend, blocked, the setting off, the presence hidden: the same answer whatever the reason.
             if (r.status == 403 || r.status == 404) return stopWith(Stop::Forbidden);
