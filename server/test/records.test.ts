@@ -386,21 +386,34 @@ describe("level registration (admin)", () => {
     });
     const admin = { authorization: `Bearer ${env.ADMIN_TOKEN}` };
 
-    it("registers revisions, keeps old ones as legacy and refuses conflicting content", async () => {
+    it("registers revisions, keeps old ones as legacy, and numbers a content whose number is taken after the others", async () => {
         expect((await api("POST", "/api/v1/admin/levels", { body: { levels: [level()] } })).status).toBe(401);
         const first = await api("POST", "/api/v1/admin/levels", { headers: admin, body: { levels: [level()], game_version: "2.1.0" } });
         expect(first.status).toBe(200);
-        expect(first.body.data.levels[0].result).toBe("current");
+        expect(first.body.data.levels[0]).toMatchObject({ version: 1, file_version: 1, result: "current" });
         const again = await api("POST", "/api/v1/admin/levels", { headers: admin, body: { levels: [level()] } });
         expect(again.body.data.levels[0].result).toBe("unchanged");
-        const conflict = await api("POST", "/api/v1/admin/levels", { headers: admin, body: { levels: [level({ content_hash: "f".repeat(64) })] } });
-        expect(conflict.status).toBe(409);
-        const v2 = await api("POST", "/api/v1/admin/levels", { headers: admin, body: { levels: [level({ version: 2, content_hash: "f".repeat(64) })] } });
-        expect(v2.body.data.levels[0].result).toBe("current");
+        // Revision 1 of the file with another content (its number is taken): revision 2 of the server.
+        const taken = await api("POST", "/api/v1/admin/levels", { headers: admin, body: { levels: [level({ content_hash: "f".repeat(64) })] } });
+        expect(taken.status).toBe(200);
+        expect(taken.body.data.levels[0]).toMatchObject({ version: 2, file_version: 1, result: "current" });
+        const v3 = await api("POST", "/api/v1/admin/levels", { headers: admin, body: { levels: [level({ version: 3, content_hash: "d".repeat(64) })] } });
+        expect(v3.body.data.levels[0]).toMatchObject({ version: 3, result: "current" });
         const meta = await api("GET", "/api/v1/meta");
-        expect(meta.body.data.levels.find((l: any) => l.id === "new_01")).toMatchObject({ version: 2, content_hash: "f".repeat(64) });
+        expect(meta.body.data.levels.find((l: any) => l.id === "new_01")).toMatchObject({ version: 3, content_hash: "d".repeat(64) });
         const old = await env.DB.prepare("SELECT compatibility_status FROM level_versions WHERE level_id = 'new_01' AND version = 1").first("compatibility_status");
         expect(old).toBe("legacy");
+        // An older revision registered again does not come back.
+        const back = await api("POST", "/api/v1/admin/levels", { headers: admin, body: { levels: [level()] } });
+        expect(back.body.data.levels[0]).toMatchObject({ version: 1, result: "unchanged" });
+        // The race layout of an EXTRÊME level comes with its entry.
+        const race = { route: [[0, 0], [100, 0]], bosses: [], ambushes: [] };
+        const extreme = await api("POST", "/api/v1/admin/levels", { headers: admin, body: { levels: [level({ version: 4, content_hash: "c".repeat(64), race })] } });
+        expect(extreme.status).toBe(200);
+        const layout = await env.DB.prepare("SELECT race FROM level_versions WHERE level_id = 'new_01' AND version = 4").first<string>("race");
+        expect(JSON.parse(layout!)).toEqual(race);
+        const badRace = await api("POST", "/api/v1/admin/levels", { headers: admin, body: { levels: [level({ version: 5, content_hash: "b".repeat(64), race: { route: [] } })] } });
+        expect(badRace.status).toBe(400);
         const bad = await api("POST", "/api/v1/admin/levels", { headers: admin, body: { levels: [level({ spawn: [1] })] } });
         expect(bad.status).toBe(400);
     });

@@ -149,11 +149,39 @@ servis uniquement par le Worker (et inclus dans les sauvegardes).
 
 ## 6. Versions du jeu suivantes
 
-Une révision publiée en ligne prend un numéro de révision. La version suivante du jeu qui
-régénère la campagne doit utiliser un `metadata.revision` plus grand que la plus haute révision
-du serveur, sinon la migration de ses niveaux ne la rend pas courante (`levels-migration.mjs`
-vérifie maintenant que ce numéro correspond bien à ce contenu). Pour intégrer une révision
-publiée en ligne dans les niveaux livrés, la reproduire dans `tools/levelgen`.
+Une révision publiée en ligne prend un numéro de révision ; le jeu suivant ne connaît pas les
+numéros du serveur (ni ceux de staging, ni ceux de la production). Une révision est donc
+**son empreinte**, jamais son numéro : l'enregistrement des niveaux d'une version du jeu
+(`scripts/levels-migration.mjs` et `POST /admin/levels`, mêmes règles dans
+`server/src/levelRegistration.mjs`) :
+
+1. donne au contenu livré sa ligne une seule fois, au numéro de son fichier quand il est libre et
+   au-dessus de toutes les révisions du serveur, **sinon au numéro libre suivant** (une révision
+   en ligne l'a pris) ;
+2. la rend courante quand elle est au-dessus de la révision courante (un contenu nouveau l'est
+   toujours), ou quand la révision courante a été calculée par un jeu d'une **génération
+   d'empreintes plus ancienne** (`ranking_since` du manifeste, `kRankingGenerationSince` du jeu) :
+   aucun jeu de cette génération ne peut la jouer, son fichier s'y imprime autrement ;
+   sinon (un admin a publié par-dessus avec un jeu de la même génération) la courante reste ;
+3. passe les autres révisions actives en `legacy` (leurs classements restent lisibles, jamais
+   mélangés) ; le tracé de course et les records gardés suivent l'empreinte.
+
+Le jeu envoie le numéro de **son fichier** : le serveur retrouve la révision par l'empreinte
+(`records/submit`, fiches du TAS ; course, coop et classements le faisaient déjà) ; une empreinte
+inconnue dont le numéro est tenu par une révision en ligne d'un jeu plus ancien est « pas encore
+enregistrée » (`LEVEL_VERSION_PENDING` : le jeu garde la performance et la renvoie). Le catalogue
+des défis (`scripts/challenge-catalog.mjs manifest.json`) porte aussi l'empreinte de chaque
+niveau.
+
+**2.112 sur staging** : sept niveaux (`aethra_03`, `noyau_01`, `noyau_02`, `pyralis_01` à
+`pyralis_04`) avaient des révisions en ligne de la 2.46 (l'entité `ash_wing`) aux numéros 9 à 11,
+ceux des fichiers de la 2.112 ; l'ancienne migration (`ON CONFLICT` sur le numéro) a sauté leurs
+lignes et laissé courantes ces révisions, qu'aucun jeu ≥ 2.112 ne peut jouer (nouvelle génération
+d'empreintes) : chaque jeu jouait son fichier, inconnu du serveur (« Version du niveau différente
+de celle du serveur », records refusés, pas de course à la vérification pour L'Arène des Échos).
+`0269_levels_2_120_0.sql` les enregistre en révisions 11 et 12. Après un changement de
+génération, une révision en ligne n'est plus jouée : pour garder une modification d'admin, la
+republier depuis le nouveau jeu (ou l'intégrer à `tools/levelgen`, à `data/enemies`).
 
 ---
 

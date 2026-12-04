@@ -243,8 +243,8 @@ prévu est coupé et refusé (`413 PAYLOAD_TOO_LARGE`). Un `Content-Length` inva
 | 409 | `USERNAME_TAKEN` | Pseudonyme déjà utilisé (sans tenir compte de la casse), ou celui d'un compte fermé par une migration il y a moins de 30 jours |
 | 409 | `SAME_ACCOUNT` | (2.50) Migration d'un compte vers lui-même |
 | 409 | `LAST_ADMIN` | (2.50) Migration qui fermerait le dernier compte admin |
-| 409 | `LEVEL_VERSION_MISMATCH` | `level_version` / `level_hash` inconnus du serveur ; `details.current_version` |
-| 409 | `LEVEL_VERSION_PENDING` | révision plus récente que toutes celles du serveur (jeu mis à jour avant l'enregistrement des niveaux) : le jeu garde la performance et la renvoie plus tard |
+| 409 | `LEVEL_VERSION_MISMATCH` | `level_hash` inconnu du serveur pour ce niveau (la révision est retrouvée par son empreinte : le numéro `level_version` du fichier peut différer de celui du serveur) ; `details.current_version` |
+| 409 | `LEVEL_VERSION_PENDING` | empreinte inconnue d'une révision pas encore enregistrée (numéro du fichier plus récent que toutes les révisions du serveur, ou tenu par une révision publiée en ligne par un jeu plus ancien) : le jeu garde la performance et la renvoie plus tard |
 | 409 | `LEVEL_VERSION_RETIRED` | Révision plus classée (legacy) ; `details.current_version` |
 | 409 | `ATTEMPT_CONFLICT` | `attempt_id` déjà soumis avec d'autres `time_ms`, `deaths` ou `level_hash` |
 | 409 | `DUPLICATE_SUBMISSION` | Deux soumissions identiques simultanées |
@@ -263,7 +263,7 @@ prévu est coupé et refusé (`413 PAYLOAD_TOO_LARGE`). Un `Content-Length` inva
 | 409 | `REQUEST_ALREADY_SENT` | Demande déjà envoyée |
 | 409 | `FRIEND_LIMIT` | 200 liens sortants atteints |
 | 409 | `NOT_PENDING` | Modération d'un record qui n'est pas `PENDING` |
-| 409 | `REVISION_CONFLICT` | Révision déjà enregistrée avec un autre contenu |
+| 409 | `REVISION_CONFLICT` | Une autre révision vient d'être enregistrée en même temps (révision de la campagne, projet partagé) |
 | 413 | `PAYLOAD_TOO_LARGE` | Corps trop volumineux (§4) |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | `Content-Type` inattendu (JSON, `image/png`, `application/octet-stream`) |
 | 422 | `CATEGORY_RULES_NOT_MET` | Run hors des règles de la catégorie ; `details` = liste de phrases |
@@ -713,7 +713,9 @@ celui de la session.
 | `has_replay` | non | booléen, renvoyé tel quel dans `replay.accepted` |
 
 Contrôles dans l'ordre : niveau connu (404), classement activé (403 `RANKING_DISABLED`),
-révision exacte (409 `LEVEL_VERSION_MISMATCH`), révision encore active (409
+révision exacte, retrouvée par son empreinte `level_hash` (409 `LEVEL_VERSION_MISMATCH`, ou
+`LEVEL_VERSION_PENDING` pour une version du jeu pas encore enregistrée ; `level_version`, le
+numéro du fichier du jeu, peut différer de celui du serveur), révision encore active (409
 `LEVEL_VERSION_RETIRED`), version du jeu (426), règles de catégorie (422
 `CATEGORY_RULES_NOT_MET` : 100 % des objets pour `HUNDRED_PERCENT`, 0 mort pour `NO_DEATH`
 et `NO_DAMAGE`, 0 dégât pour `NO_DAMAGE`), cohérence des objets (422
@@ -1915,21 +1917,25 @@ Erreurs : 400, 401, 404 (`NOT_FOUND`, `RECORD_NOT_FOUND`), 409 `NOT_PENDING`, 41
 
 #### `POST /admin/levels` — enregistrer les révisions d'une version du jeu
 Corps (≤ 256 Kio) : `levels` (1 à 500 entrées produites par
-`CosmicPlatformer --online-manifest`) et `game_version` facultatif (version minimale du jeu
-des nouvelles révisions ; défaut `MIN_GAME_VERSION`). Chaque niveau : `id`, `name` (1 à 80),
+`CosmicPlatformer --online-manifest`), `game_version` facultatif (version minimale du jeu
+des nouvelles révisions ; défaut `MIN_GAME_VERSION`) et `ranking_since` facultatif (premier jeu
+de la génération d'empreintes du manifeste). Chaque niveau : `id`, `name` (1 à 80),
 `planet_id`, `planet_name` (facultatif), `order` (0 à 1 000), `version` (≥ 1),
 `content_hash`, `total_collectibles`, `total_enemies`, `time_limit_ms` (≥ 1 000),
-`min_time_ms`, `bounds` `[l, h]`, `spawn` `[x, y]`, `exit` `[x, y, l, h]`. Les erreurs de
-validation sont nommées `levels[i].champ`. Le script `server/scripts/register-levels.mjs`
+`min_time_ms`, `bounds` `[l, h]`, `spawn` `[x, y]`, `exit` `[x, y, l, h]`, `race` facultatif
+(tracé d'un niveau EXTRÊME). Les erreurs de validation sont nommées `levels[i].champ`. Mêmes
+règles que `scripts/levels-migration.mjs` (`src/levelRegistration.mjs`,
+[CAMPAIGN_REVISIONS.md § 6](CAMPAIGN_REVISIONS.md)). Le script `server/scripts/register-levels.mjs`
 fait cet appel.
 ```sh
 ADMIN_TOKEN=… node scripts/register-levels.mjs manifest.json http://127.0.0.1:8787
 ```
-`200` : `{ "levels": [{ "id": "sylvanox_01", "version": 2, "result": "current" }] }` —
-`current` (nouvelle révision courante, les précédentes deviennent `legacy`), `unchanged`
-(déjà enregistrée, idempotent), `added_as_legacy` (révision plus ancienne que la courante).
-Erreurs : 400, 401, 404, 409 `REVISION_CONFLICT` (même numéro, autre contenu ; les niveaux
-précédents de la liste sont déjà enregistrés), 413, 415.
+`200` : `{ "levels": [{ "id": "sylvanox_01", "version": 2, "file_version": 2, "result": "current" }] }` —
+`version` : le numéro du serveur (celui du fichier, `file_version`, quand il est libre et
+au-dessus des autres, sinon le numéro libre suivant : une révision publiée en ligne l'a pris) ;
+`current` (révision courante, les autres deviennent `legacy`), `unchanged` (déjà enregistrée,
+idempotent), `added_as_legacy` (un admin a publié par-dessus avec un jeu de la même génération).
+Erreurs : 400, 401, 404, 413, 415.
 
 ### 8.10 bis Créations d'un admin : combinaisons recolorées (2.45), traînées, cadres et effets de victoire (2.59)
 
