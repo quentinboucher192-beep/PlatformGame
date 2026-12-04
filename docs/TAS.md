@@ -2554,7 +2554,42 @@ Ce qui se lit, sans l'arranger :
 * **Le coût** des plans dans le faisceau : 10 à 12 s de planification par entraînement de 20 min sur `sylvanox_01`, 57 à 74 s
   sur `pyralis_04` (dix plateformes, souvent près de Nova) ; les essais comptés de B : −2 à −7 % sur `sylvanox_01`.
 
-PLATFORM_AB3
+Le temps **perdu aux plateformes** (`--platform-report`) par la meilleure course de chaque bras à la fin : `sylvanox_01`
+401 : A 1,083 s / B 0,942 s ; 402 : 1,700 / 0,892 s ; 403 : 0,742 / 3,458 s (la course 1:23.908 du tour sur l'attente) ;
+`pyralis_04` : A 1,458 s aux trois graines, B 2,150 s (la course de départ ; la section 2 reste à 7,583 s dans les six
+meilleures courses).
+
+**Deuxième mesure : les plans dans le faisceau seuls** (B : `--no-platform-rounds` dans le binaire de la mesure, ce qui est
+devenu `--platforms`), sur `pyralis_04`, les trois mêmes graines, les deux bras ensemble de nouveau (les bras A refaits
+donnent les mêmes temps qu'à la première mesure : la recherche est déterministe pour une graine et un nombre d'essayeurs).
+« Sections 1 / 2 » : leurs temps sur la meilleure course (les plateformes o18 à o21 ; les ascenseurs o58 à o61).
+
+| Graine | A : meilleure course | B : meilleure course | B − A | sections 1 / 2 (A) | sections 1 / 2 (B) | perdu aux plateformes (A / B) | plans de B | essais (A / B) |
+|---|---|---|---|---|---|---|---|---|
+| 411 | 1:27.450 | 1:27.450 | 0 | 9,825 / 7,583 s | 9,825 / 7,583 s | 1,458 / 1,458 s | 85, 297, 128, 0 | 3 896 117 / 3 881 151 |
+| 412 | **1:25.475** | 1:26.017 | +0,542 s | 9,825 / 7,583 s | 9,800 / 7,583 s | 1,458 / 1,458 s | 87, 311, 145, 0 | 3 737 748 / 3 779 471 |
+| 413 | 1:28.292 | **1:27.683** | −0,609 s | 9,800 / 7,575 s | **9,692 / 7,183 s** | 1,458 / **0,400 s** | 66, 231, 94, 2 | 2 061 326 / 2 121 004 |
+
+* À la graine 413, deux sections gagnées par un plan : l'arrêt de 1,07 s sur l'ascenseur o59 disparaît (la section 2 en
+  7,183 s au lieu de 7,575 s), B passe le CP4 0,57 s devant A et finit 0,61 s devant. Le même bras a trouvé **1:23.892**,
+  refusée (Nova à travers un solide à 34,683 s ; A a aussi quatre courses refusées, à travers un solide, à cette graine).
+  À 411 les deux bras font exactement la même course ; à 412, B perd 0,54 s au boss (section 5), pas aux plateformes.
+* En moyenne B − A : **−0,02 s** (une graine gagnée, une perdue, une égale). Coût : 12 à 17 s de planification par
+  entraînement de 20 min.
+
+**Par défaut : éteint.** Les plans gagnent quand une amélioration plus tôt change la phase des plateformes (`sylvanox_01`
+401 et 402 : la première course plus rapide du tour sur l'attente en 50 et 68 s au lieu de 446 et 524 s ; `pyralis_04` 413 :
+l'ascenseur), mais en moyenne : **+2,20 s** sur `sylvanox_01` (une branche refusée à la graine 403), **+2,17 s** sur
+`pyralis_04` avec le tour sur les plateformes, **−0,02 s** sans lui. Ils ne gagnent pas en moyenne : `--platforms` les allume
+(dans le faisceau), `--platform-rounds` avec le tour. `--platform-report` (l'étude, les raccords, les plans joués) reste
+l'outil de la mesure. Rien ne change la simulation : ni `kSimulationVersion`, ni les empreintes.
+
+**Ce qui n'a pas été construit, et pourquoi** : un **plancher qui compte les plateformes à attendre** (il faudrait prouver
+qu'aucun chemin ne passe sans une plateforme, et l'attente dépend de l'état d'arrivée ; et le plancher n'a pas changé la
+recherche en 2.111.1) ; **choisir quand réveiller une zone** (le réveil se fait au même endroit sur toutes les routes,
+ci-dessus) ; **le raccord remis en phase par une pause** dans l'assemblage (un raccord sauvé sur 30). La copie du
+planificateur ne sait pas encore qu'une zone endormie ne bouge pas (`Terrain` fait bouger ses plateformes dès qu'elles sont à
+moins de 720 px du point qu'on lui donne) : le planificateur d'embarquement ne planifie donc que dans une zone éveillée.
 
 ## « À propos » de l'IA (fenêtre d'explication)
 
