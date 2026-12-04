@@ -167,6 +167,10 @@ describe("2.121: the host cancels an invitation", () => {
         const host = await sit(nova, room);
         const guest = await sit(lyra, room);
         await until(() => host.lobby()!.seats.length === 2);
+        // Whom the host invited: the host's lobby only.
+        expect(host.lobby()!.invited).toEqual([lyra.id]);
+        await until(() => guest.lobby()!.seats.length === 2);
+        expect(guest.lobby()!.invited).toBeUndefined();
         expect((await api("DELETE", `${V}/coop/rooms/${room}/invitations/${lyra.id}`, { token: nova.token })).status).toBe(200);
         await until(() => guest.of(Msg.End).length > 0);
         expect(guest.of(Msg.End).at(-1)![1]).toBe(EndReason.Cancelled);

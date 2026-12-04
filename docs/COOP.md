@@ -222,7 +222,7 @@ tout drapeau autre que `SkipCinematic`/`Standby`, tout choix hors de 1 … 8 et 
 | 7 `LEAVE` | jeu → relais | — (le joueur quitte : absent tout de suite) |
 | 8 `RESULT` | jeu → relais | `u32 pas de la tentative` (en ligne : le relais note l'empreinte des entrées de ces pas) |
 | 10 `WELCOME` | relais → jeu | `u8 siège`, `u8 protocole` |
-| 11 `LOBBY` | relais → jeu | JSON (UTF-8) : sièges (nom, prêt, liaison en ms, connecté), niveau, hôte ; 2.121, en ligne : `visibility` (`public` / `private`) et `invited` (les joueurs invités, pour « Annuler l'invitation ») |
+| 11 `LOBBY` | relais → jeu | JSON (UTF-8) : sièges (nom, prêt, liaison en ms, connecté), niveau, hôte ; 2.121, en ligne : `visibility` (`public` / `private`) et, à l'hôte seulement, `invited` (les joueurs invités, pour « Annuler l'invitation ») |
 | 12 `GO` | relais → jeu | `u64 graine`, `u8 joueurs`, `u8 D`, chaîne `niveau`, chaîne `empreinte`, chaîne `tentative` (UUID) |
 | 13 `FRAMES` | relais → jeu | `u32 premier pas`, `u16 n`, puis pour chaque siège ses `n` entrées compactes |
 | 14 `PONG` | relais → jeu | `u32 horloge du jeu renvoyée` |

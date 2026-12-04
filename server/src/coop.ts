@@ -1487,16 +1487,24 @@ export class CoopRoom extends DurableObject<Bindings> {
             size: this.info?.level.size ?? 0,
             started: this.started,
             seats: this.seats.map((s, i) => ({ seat: i, name: s.name, account: s.playerId, ready: s.ready || i === 0 || !!this.info?.raid, ping: s.rtt, connected: s.ws !== null })),
-            // 2.121 (coopRooms.ts): public or private, and the players invited (the host cancels an invitation).
+            // 2.121 (coopRooms.ts): public or private.
             visibility: this.info?.visibility ?? "private",
-            invited: this.info?.raid || this.info?.test ? [] : (this.info?.invited ?? []),
         };
         this.syncRoom();
-        const text = new TextEncoder().encode(JSON.stringify(data));
-        const o = new Uint8Array(text.length + 1);
-        o[0] = Msg.Lobby;
-        o.set(text, 1);
-        this.sendAll(o);
+        const encode = (d: object) => {
+            const text = new TextEncoder().encode(JSON.stringify(d));
+            const o = new Uint8Array(text.length + 1);
+            o[0] = Msg.Lobby;
+            o.set(text, 1);
+            return o;
+        };
+        const o = encode(data);
+        const host = this.info && !this.info.raid && !this.info.test ? this.seats.find((s) => s.playerId === this.info!.host && s.ws) : undefined;
+        if (!host) return this.sendAll(o);
+        // 2.121: the players invited, to the host only (who cancels an invitation; the others never see whom).
+        const forHost = encode({ ...data, invited: this.info!.invited });
+        for (const s of this.seats) this.send(s.ws, s === host ? forHost : o);
+        for (const w of this.watchers) this.send(w, o);
     }
 
     // ------------------------------------------------------------------ 2.95: the raid's chat (raidChat.ts)
