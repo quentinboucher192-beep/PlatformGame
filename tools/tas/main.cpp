@@ -109,7 +109,7 @@ int usage() {
     std::fprintf(stderr,
                  "Usage : cosmic_tas <niveau> <catégorie> [--budget minutes] [--seed-replay fichier] [--threads n] [--beam n] [--seed n] [--out dossier] [--no-planner]\n"
                  "        [--until-stopped] [--round minutes] [--progress fichier] [--stop-file fichier] [--stop-on-stdin] [--user-dir dossier] [--server url]\n"
-                 "        [--advice fichier] [--no-assembly] [--no-research] [--no-mid-joins] [--assemble replay]... [--assembly-dump dossier]\n"
+                 "        [--advice fichier] [--no-assembly] [--no-research] [--mid-joins] [--assemble replay]... [--assembly-dump dossier]\n"
                  "        [--guide replay.cprz [--guide-name joueur]]...\n"
                  "        [--phase] [--phase-source replay]... [--phase-budget minutes] [--realign replay [--realign-through n] [--realign-source replay]... [--realign-out fichier]]\n"
                  "        [--branch replay [--branch-through n] [--branch-out dossier] [--branch-share f]]\n"
@@ -998,7 +998,7 @@ int main(int argc, char** argv) {
     // « assembly »). --no-assembly: off (A/B).
     const bool assemblyOn = !flag("--no-assembly");
     const bool researchOn = !flag("--no-research");  // 2.115 (docs/TAS.md « La recherche depuis une avance »): --no-research: off (A/B)
-    const bool midJoinsOn = !flag("--no-mid-joins");  // 2.115 (docs/TAS.md « Les jointures en cours de section »): --no-mid-joins: off (A/B)
+    const bool midJoinsOn = flag("--mid-joins");  // 2.115 (docs/TAS.md « Les jointures en cours de section »): off by default (nothing converted)
     tas::Assembly assembly(content, *level, category);
     // 2.115: --assembly-dump <folder>: each run the pool takes, written there as a replay of its inputs (« NNNN_source_sections.cprz »),
     // to study the pool again with --assemble (docs/TAS.md « Mesure de l'assemblage par recherche »).
@@ -1813,7 +1813,7 @@ int main(int argc, char** argv) {
         ao.maxTries = 256;
         ao.seed = baseSeed;
         ao.research = !flag("--no-research");  // (2.115: the search from an early way)
-        ao.midJoins = !flag("--no-mid-joins");  // (2.115: the joins inside a section)
+        ao.midJoins = flag("--mid-joins");  // (2.115: the joins inside a section, off by default)
         ao.log = say;
         if (flag("--assembly-verbose")) ao.searchLog = [&](const std::string& s) { say("    [recherche] " + s); };
         auto stopped = [&] { return training.stop.load(); };

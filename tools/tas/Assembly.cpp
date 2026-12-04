@@ -878,6 +878,10 @@ std::vector<AssembledRun> Assembly::assemble(float beat, const AssemblyOptions& 
             if (researchTried >= o.researchMax || over()) break;
             const double left = std::chrono::duration<double>(until - Clock::now()).count();
             if (left < o.researchLeast) break;
+            // (its next section must fit: about researchPace s of search per second of it on the best run; else it waits
+            // for a longer call, not marked as searched)
+            const double need = o.researchPace * std::max(0.0f, ref->section(w.b + 1));
+            if (left < need) continue;
             {
                 std::lock_guard<std::mutex> l(m_);
                 if (!researched_.insert(w.id).second) continue;
@@ -889,7 +893,7 @@ std::vector<AssembledRun> Assembly::assemble(float beat, const AssemblyOptions& 
             so.threads = std::max(1, o.threads);
             so.beam = std::max(4, o.researchBeam);
             so.seed = o.seed * 104729u + w.id;
-            so.budgetSeconds = std::min(o.researchSeconds, left);
+            so.budgetSeconds = std::min(left, std::max(o.researchSeconds, need));
             so.seedRun = ref->frames;
             so.startRun = inputsOf(w.p->pieces);
             so.splice = false;

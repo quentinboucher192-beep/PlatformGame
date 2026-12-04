@@ -61,6 +61,7 @@ struct AssemblyOptions {
     double researchSeconds = 30.0;    // s: one way's search at most
     double researchShare = 0.65;      // the call's budget kept for them when there are ways to search (the joins first, in the rest)
     double researchLeast = 4.0;       // s: none started with less than this left
+    double researchPace = 1.5;        // s of search per second of the next section on the best run: a way whose section does not fit waits
     int researchMax = 3;              // ways searched in one call (the largest leads first)
     int researchDepth = 2;            // sections searched from a way's end at most (the next one only while it keeps a lead)
     float researchLead = 0.05f;       // s: a way at least this much earlier than the best run at its boundary
@@ -70,7 +71,7 @@ struct AssemblyOptions {
     // the same ground or air, state and jumps left, about the same speed, no less energy, the same world), then that
     // run's rest from there (± 2 frames). The prefix's time there: its own, or the earliest way to its state at its last
     // checkpoint, then its frames.
-    bool midJoins = true;
+    bool midJoins = false;            // (off by default: nothing converted in the A/B of 2.115, docs/TAS.md)
     int midMax = 12;                  // tried in one call (the largest predicted gains first)
     int midSuffixes = 3;              // the fastest whole runs whose rests are joined
     float midPos = 3.0f, midVelX = 20.0f, midVelY = 40.0f;

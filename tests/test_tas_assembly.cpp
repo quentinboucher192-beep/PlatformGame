@@ -363,6 +363,7 @@ TEST_CASE("tas assembly: a join inside a section (a run ahead, Nova in the state
     o.threads = 2;
     o.budgetSeconds = 120.0;
     o.maxTries = 0;  // (no join at a checkpoint: the joins inside a section alone)
+    o.midJoins = true;  // (off by default)
     o.research = false;
     const float beat = static_cast<float>(lateMs) / 1000.0f;
     const std::vector<tas::AssembledRun> got = a.assemble(beat, o);
