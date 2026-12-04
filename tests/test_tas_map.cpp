@@ -806,7 +806,7 @@ TEST_CASE("tas map: ADMINISTRATION > TAS, the map and the sections fit at 1280 x
     page.select("sylvanox_01", RunCategory::AnyPercent);
 }
 
-// 2.113 (docs/TAS.md « L'assemblage des meilleures sections »): a section's line of the assembly — the sum of the best
+// 2.114 (docs/TAS.md « L'assemblage des meilleures sections »): a section's line of the assembly — the sum of the best
 // sections of the runs played, the best run, this section's best, the run assembled — under its title, the parts that
 // fit, measured; nothing over anything, in French and in English, at 1280 × 720 and 1920 × 1080 (no run needed: the
 // progress file's numbers alone).

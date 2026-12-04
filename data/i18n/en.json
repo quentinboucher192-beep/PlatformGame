@@ -17299,6 +17299,8 @@
     "la somme vient de plusieurs courses : réelle seulement là où l'assemblage les raccorde": "the sum comes from several runs: real only where the assembly joins them",
     "meilleure course {0}": "best run {0}",
     "{0} dont {1} jusqu'à l'arrivée": "{0}, {1} of them to the finish",
-    "états égaux {0}/{1} · raccords {2}/{3} · réparés {4}/{5}": "equal states {0}/{1} · re-joins {2}/{3} · repaired {4}/{5}"
+    "états égaux {0}/{1} · raccords {2}/{3} · réparés {4}/{5}": "equal states {0}/{1} · re-joins {2}/{3} · repaired {4}/{5}",
+    "IA du TAS : l'assemblage des meilleures sections — une section se jouant désormais pareil quelle que soit l'heure à laquelle on l'atteint, l'entraînement garde les courses qu'il a jouées et assemble la plus rapide à partir de leurs sections (états égaux à un point de passage, ou raccord réparé par le rendez-vous), rejouée et vérifiée comme toute course ; l'onglet de chaque section montre la somme des meilleures sections.": "TAS AI: the assembly of the best sections — since a section now plays the same whatever time it is reached, the training keeps the runs it played and assembles the fastest one from their sections (equal states at a checkpoint, or a re-join repaired by the rendez-vous), replayed and verified like any run; each section's tab shows the sum of best sections.",
+    "IA du TAS : une course assemblée qui passe à travers un mur n'est jamais rendue ; d'une course qui le fait, l'assemblage ne garde que les sections d'avant.": "TAS AI: an assembled run that goes through a wall is never returned; of a run that does, the assembly keeps only the sections before it."
   }
 }

@@ -117,6 +117,11 @@ struct SearchOptions {
     /// they end in) — a run that has already left the seed run (the tests of the guidance).
     std::vector<InputFrame> startRun;
     std::function<void(const std::vector<InputFrame>&)> onSection;  // the run so far, after each section
+    /// 2.115 (Assembly.h, the search from an early prefix): the whole level only — after each section (0-based) and the
+    /// clock its winner ends it at, false ends the search there (the whole runs it re-joined are offered already).
+    std::function<bool(size_t section, float clock)> keepOn;
+    /// ... and the sections it may search at most (1-based, the last; 0: to the exit): the budget is shared out over them only.
+    int lastSection = 0;
     std::function<void(const std::string&)> log;
     // A training from the game (docs/TAS.md « Entraînement depuis ADMINISTRATION »): stopped from
     // outside (the search ends as soon as it can, with the best run it has), its attempts counted

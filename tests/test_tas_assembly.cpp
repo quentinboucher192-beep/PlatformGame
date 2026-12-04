@@ -1,11 +1,14 @@
-// 2.113 (tools/tas/Assembly.h, docs/TAS.md « L'assemblage des meilleures sections »): since the simulation 22 a
+// 2.114 (tools/tas/Assembly.h, docs/TAS.md « L'assemblage des meilleures sections »): since the simulation 22 a
 // section plays the same whatever the time it is reached, so the best sections of several runs can be put end to end
 // where their states at a boundary agree. On a real level (sylvanox_01 ANY%) and a run of the simulation 22
-// (tests/data/tas_assembly: the first run of a cosmic_tas training of 2.113, 1:25.567; given a second where Nova stands
+// (tests/data/tas_assembly: the first run of a cosmic_tas training of 2.114, 1:25.567; given a second where Nova stands
 // still as soon as the level starts): two runs made from it — one slower in its first section (a pause where Nova stands
 // still: she reaches CP1 later in the same state), one slower further on (a pause after CP1) — are assembled into the
 // faster sections of each, the join's states equal; a join whose states differ and whose raccord fails gives nothing;
 // every run assembled is verified by the normal replay reader.
+// 2.115: a join inside a section (a run ahead where Nova is in the state she has in a slower run, then the slower run's
+// rest) and the search from an early way that no join plays (docs/TAS.md « La recherche depuis une avance »): every run
+// they give is verified, never through a solid.
 
 #include <algorithm>
 #include <cmath>
@@ -161,6 +164,48 @@ std::vector<InputFrame> lateRun(const Fixture& F, tas::Sim& sim, int idle) {
     return {};
 }
 
+/// A way through CP1 EARLIER than `late` there, in another state (a pause in its first section while Nova runs: she
+/// reaches CP1 later than the run, slower, the zone ahead woken earlier for her), whose raccord into `late` fails (its
+/// rest from there, at its boundary frame ± 2 and where Nova was nearest, does not finish sooner). Empty: none found.
+std::vector<InputFrame> failingPrefix(const Fixture& F, tas::Sim& sim, const std::vector<InputFrame>& late, int64_t lateMs, int* triedOut = nullptr) {
+    const float beat = static_cast<float>(lateMs) / 1000.0f;
+    const std::vector<size_t> lateEnds = tas::sectionEndsOf(F.content, *F.level, RunCategory::AnyPercent, late);
+    const tas::RunStudy lateStudy = sim.study(late);
+    const uint64_t lateKey = frontierAfter(F, sim, late, lateEnds[0]);
+    // What a raccord tries, by hand: the late one's rest from the prefix's end, taken up at its boundary frame ± 2 and
+    // where Nova was nearest; the fastest finish faster than the late one (negative: none).
+    auto byHand = [&](const std::vector<InputFrame>& prefix) {
+        sim.arena().restore(sim.origin());
+        for (const InputFrame& f : prefix) sim.arena().step(f);
+        auto at = sim.take();
+        sim.arena().save(*at);
+        std::vector<size_t> starts;
+        for (int d = -2; d <= 2; ++d) starts.push_back(static_cast<size_t>(static_cast<int>(lateEnds[0]) + d));
+        for (size_t x : lateStudy.nearest(sim.world().player().feet(), sim.world().player().vel, lateEnds[0], 120, 2)) starts.push_back(x);
+        float best = -1.0f;
+        for (size_t s0 : starts) {
+            const float c = sim.playToExit(*at, late, s0, beat, nullptr, prefix.back().held);
+            if (c >= 0.0f && ms(c) < lateMs && (best < 0.0f || c < best)) best = c;
+        }
+        sim.give(std::move(at));
+        sim.arena().restore(sim.origin());
+        return best;
+    };
+    // The first such prefix whose raccord fails (pauses of 0.75 s at a few places of the first section).
+    std::vector<InputFrame> prefix;
+    int tried = 0;
+    for (size_t back = 60; back < F.ends[0] && prefix.empty() && tried < 12; back += 90, ++tried) {
+        std::vector<InputFrame> r = withPause(F.run, F.ends[0] - back, 90);
+        const std::vector<size_t> e = tas::sectionEndsOf(F.content, *F.level, RunCategory::AnyPercent, r);
+        if (e.empty() || e[0] >= lateEnds[0]) continue;  // (it must be faster there than the late one)
+        r.resize(e[0]);
+        if (frontierAfter(F, sim, r, r.size()) == lateKey) continue;
+        if (byHand(r) < 0.0f) prefix = std::move(r);
+    }
+    if (triedOut) *triedOut = tried;
+    return prefix;
+}
+
 }  // namespace
 
 TEST_CASE("tas assembly: the better section of each run, joined where their states are equal, verified") {
@@ -206,6 +251,8 @@ TEST_CASE("tas assembly: the better section of each run, joined where their stat
     tas::AssemblyOptions o;
     o.threads = 2;
     o.budgetSeconds = 120.0;
+    o.midJoins = false;  // (2.115: the joins inside a section and the search from an early way: their own tests below)
+    o.research = false;
     const float beat = static_cast<float>(std::min(lateMs, slowMs)) / 1000.0f;
     const std::vector<tas::AssembledRun> got = a.assemble(beat, o);
     const tas::AssemblyStats st = a.stats();
@@ -256,39 +303,8 @@ TEST_CASE("tas assembly: a join whose states differ and whose raccord fails give
     CHECK(lateMs == F.runMs + 2000);
     if (lateMs <= 0) return;
     const float beat = static_cast<float>(lateMs) / 1000.0f;
-    const std::vector<size_t> lateEnds = tas::sectionEndsOf(F.content, *F.level, RunCategory::AnyPercent, late);
-    const tas::RunStudy lateStudy = sim.study(late);
-    const uint64_t lateKey = frontierAfter(F, sim, late, lateEnds[0]);
-    // What a raccord tries, by hand: the late one's rest from the prefix's end, taken up at its boundary frame ± 2 and
-    // where Nova was nearest; the fastest finish faster than the late one (negative: none).
-    auto byHand = [&](const std::vector<InputFrame>& prefix) {
-        sim.arena().restore(sim.origin());
-        for (const InputFrame& f : prefix) sim.arena().step(f);
-        auto at = sim.take();
-        sim.arena().save(*at);
-        std::vector<size_t> starts;
-        for (int d = -2; d <= 2; ++d) starts.push_back(static_cast<size_t>(static_cast<int>(lateEnds[0]) + d));
-        for (size_t x : lateStudy.nearest(sim.world().player().feet(), sim.world().player().vel, lateEnds[0], 120, 2)) starts.push_back(x);
-        float best = -1.0f;
-        for (size_t s0 : starts) {
-            const float c = sim.playToExit(*at, late, s0, beat, nullptr, prefix.back().held);
-            if (c >= 0.0f && ms(c) < lateMs && (best < 0.0f || c < best)) best = c;
-        }
-        sim.give(std::move(at));
-        sim.arena().restore(sim.origin());
-        return best;
-    };
-    // The first such prefix whose raccord fails (pauses of 0.75 s at a few places of the first section).
-    std::vector<InputFrame> prefix;
     int tried = 0;
-    for (size_t back = 60; back < F.ends[0] && prefix.empty() && tried < 12; back += 90, ++tried) {
-        std::vector<InputFrame> r = withPause(F.run, F.ends[0] - back, 90);
-        const std::vector<size_t> e = tas::sectionEndsOf(F.content, *F.level, RunCategory::AnyPercent, r);
-        if (e.empty() || e[0] >= lateEnds[0]) continue;  // (it must be faster there than the late one)
-        r.resize(e[0]);
-        if (frontierAfter(F, sim, r, r.size()) == lateKey) continue;
-        if (byHand(r) < 0.0f) prefix = std::move(r);
-    }
+    const std::vector<InputFrame> prefix = failingPrefix(F, sim, late, lateMs, &tried);
     std::printf("  préfixe dont le raccord échoue : %s (%d essayé(s))\n", prefix.empty() ? "aucun" : std::to_string(prefix.size()).c_str(), tried);
     if (prefix.empty()) {
         std::printf("  (chaque raccord finit depuis ces états : le refus n'est pas testé ici)\n");
@@ -301,6 +317,8 @@ TEST_CASE("tas assembly: a join whose states differ and whose raccord fails give
         o.threads = 2;
         o.budgetSeconds = 120.0;
         o.repair = false;
+        o.midJoins = false;  // (2.115: their own tests below)
+        o.research = false;
         const std::vector<tas::AssembledRun> got = a.assemble(beat, o);
         const tas::AssemblyStats st = a.stats();
         std::printf("  assemblage : %zu course(s), états égaux %d/%d, raccords %d/%d\n", got.size(), st.exactOk, st.exactTried, st.raccordOk, st.raccordTried);
@@ -321,5 +339,179 @@ TEST_CASE("tas assembly: a join whose states differ and whose raccord fails give
             CHECK(ms(r.clock) < lateMs);
             CHECK(F.verified(r.inputs) == ms(r.clock));
         }
+    }
+}
+
+TEST_CASE("tas assembly: a join inside a section (a run ahead, Nova in the state she has in a slower run) gives the run, verified") {
+    Fixture F;
+    if (!F.ok) return;
+    tas::Course course(*F.level, F.content, RunCategory::AnyPercent);
+    tas::Sim sim(F.content, *F.level, course, RunCategory::AnyPercent);
+    // The slower run: a pause of 1 s where Nova stands still in the first section (every state after it is the run's,
+    // 1 s later). Ahead of it: the run itself, but only to the middle of its second section (no whole run of its own).
+    const std::vector<InputFrame> late = lateRun(F, sim, 120);
+    if (late.empty()) return;
+    const int64_t lateMs = F.verified(late);
+    CHECK(lateMs == F.runMs + 1000);
+    if (lateMs <= 0) return;
+    const size_t cut = (F.ends[0] + F.ends[1]) / 2;
+    const std::vector<InputFrame> ahead(F.run.begin(), F.run.begin() + static_cast<std::ptrdiff_t>(cut));
+    tas::Assembly a(F.content, *F.level, RunCategory::AnyPercent);
+    CHECK(a.add(late, "late"));
+    CHECK(a.add(ahead, "ahead", 1, 0.0f));
+    tas::AssemblyOptions o;
+    o.threads = 2;
+    o.budgetSeconds = 120.0;
+    o.maxTries = 0;  // (no join at a checkpoint: the joins inside a section alone)
+    o.midJoins = true;  // (off by default)
+    o.research = false;
+    const float beat = static_cast<float>(lateMs) / 1000.0f;
+    const std::vector<tas::AssembledRun> got = a.assemble(beat, o);
+    const tas::AssemblyStats st = a.stats();
+    std::printf("  en cours de section : %d trouvée(s), %d essayée(s), %d plus rapide(s) ; la meilleure %lld ms (la course %lld ms, la lente %lld ms)\n", st.midFound,
+                st.midTried, st.midOk, static_cast<long long>(got.empty() ? 0 : ms(got.front().clock)), static_cast<long long>(F.runMs), static_cast<long long>(lateMs));
+    CHECK(st.exactTried == 0 && st.raccordTried == 0);
+    CHECK(st.midFound >= 1);
+    CHECK(st.midOk >= 1);
+    CHECK(!got.empty());
+    if (got.empty()) return;
+    for (const tas::AssembledRun& r : got) {
+        std::printf("    %s : %lld ms (prévu %lld), section %d, %s + %s\n", r.how.c_str(), static_cast<long long>(ms(r.clock)), static_cast<long long>(ms(r.predicted)),
+                    r.joins.empty() ? 0 : r.joins.back(), r.sources.empty() ? "?" : r.sources.front().c_str(), r.sources.empty() ? "?" : r.sources.back().c_str());
+        CHECK(r.how == "mid");
+        CHECK(ms(r.clock) < lateMs);
+        CHECK(F.verified(r.inputs) == ms(r.clock));  // (the normal replay reader gives its time)
+        CHECK(sim.clipAt(r.inputs) < 0.0f);           // (never through a solid)
+    }
+    // The run's own states 1 s earlier: the run itself, the time predicted within two frames (the slower run's frame met
+    // may be one or two away from the same state: a few px, the same speed within 20 px/s).
+    CHECK(ms(got.front().clock) <= F.runMs);
+    CHECK(std::any_of(got.begin(), got.end(), [&](const tas::AssembledRun& r) { return ms(r.clock) == F.runMs && std::abs(ms(r.predicted) - F.runMs) <= 17; }));
+    // Nothing more to try: the same joins are not played twice.
+    CHECK(a.assemble(beat, o).empty());
+}
+
+TEST_CASE("tas assembly: the search from an early way no join plays reaches the next checkpoint ahead, its arrivals pooled") {
+    Fixture F;
+    if (!F.ok) return;
+    tas::Course course(*F.level, F.content, RunCategory::AnyPercent);
+    tas::Sim sim(F.content, *F.level, course, RunCategory::AnyPercent);
+    // The best run: the run 2 s late (a pause where Nova stands still). The way: through CP1 earlier than it, in another
+    // state — Nova's own, only a zone's clock differs (it woke earlier for her) —, its raccord failing (as above).
+    const std::vector<InputFrame> late = lateRun(F, sim, 240);
+    if (late.empty()) return;
+    const int64_t lateMs = F.verified(late);
+    if (lateMs <= 0) return;
+    const std::vector<InputFrame> prefix = failingPrefix(F, sim, late, lateMs);
+    if (prefix.empty()) {
+        std::printf("  (chaque raccord finit depuis ces états : la recherche n'est pas testée ici)\n");
+        return;
+    }
+    tas::Assembly a(F.content, *F.level, RunCategory::AnyPercent);
+    CHECK(a.add(late, "late"));
+    CHECK(a.add(prefix, "early", 1, 0.0f));
+    tas::AssemblyOptions o;
+    o.threads = 2;
+    o.budgetSeconds = 90.0;
+    o.repair = false;
+    o.midJoins = false;
+    o.research = true;  // (off by default in a training)
+    o.researchMinBudget = 0.0;
+    o.researchSeconds = 60.0;
+    o.researchDepth = 1;  // (the next section only)
+    std::vector<std::string> said;
+    o.log = [&](const std::string& s) { said.push_back(s); };
+    const float beat = static_cast<float>(lateMs) / 1000.0f;
+    const size_t before = a.size();
+    const std::vector<tas::AssembledRun> got = a.assemble(beat, o);
+    const tas::AssemblyStats st = a.stats();
+    for (const std::string& s : said) std::printf("  %s\n", s.c_str());
+    std::printf("  raccords %d/%d ; recherches %d (en avance %d), %d course(s) plus rapide(s), %lld essais ; lot %zu -> %zu ; la meilleure %lld ms (la lente %lld ms)\n",
+                st.raccordOk, st.raccordTried, st.researchTried, st.researchAhead, st.researchOk, static_cast<long long>(st.researchExplored), before, a.size(),
+                static_cast<long long>(got.empty() ? 0 : ms(got.front().clock)), static_cast<long long>(lateMs));
+    CHECK(st.raccordTried == 1 && st.raccordOk == 0);  // (no raccord: the search alone)
+    CHECK(st.researchTried == 1);
+    CHECK(st.researchExplored > 0);
+    CHECK(said.size() == 1 && said.front().find("Recherche depuis l'avance") == 0 && said.front().find("horloges") != std::string::npos);
+    // Ahead at CP2 (the late run lost 2 s in the first section); its arrivals that do not re-join are the pool's (the next
+    // calls search on from them).
+    CHECK(st.researchAhead == 1);
+    CHECK(a.size() > before);
+    CHECK(a.pending() > 0);
+    for (const tas::AssembledRun& r : got) {
+        CHECK(r.how == "research");
+        CHECK(ms(r.clock) < lateMs);
+        CHECK(F.verified(r.inputs) == ms(r.clock));  // (the normal replay reader gives its time)
+        CHECK(sim.clipAt(r.inputs) < 0.0f);           // (never through a solid)
+        CHECK(r.joins == std::vector<int>{1});
+    }
+    // The same way is not searched again (the next call may search from the arrivals it left in the pool, at CP2).
+    said.clear();
+    o.researchSeconds = 5.0;
+    o.researchLeast = 1.0;
+    o.researchMax = 1;
+    a.assemble(beat, o);
+    for (const std::string& s : said) {
+        std::printf("  (appel suivant) %s\n", s.c_str());
+        CHECK(s.find("fin de la section 1 (early)") == std::string::npos);
+    }
+}
+
+TEST_CASE("tas assembly: a training's early way at CP2, searched from its end, finishes sooner than its best run, verified") {
+    // tests/data/tas_assembly: a training of 2.114 (sylvanox_01 ANY%, the simulation 22): its best run (1:25.517) and its
+    // run so far in a branch round (--save-partial), through CP2 0.875 s earlier than the best run, in another state (its
+    // energy, its place, the clock of the zone CP2 opens: no join plays from there).
+    Fixture F;
+    if (!F.ok) return;
+    std::vector<InputFrame> best, lead;
+    std::string why;
+    if (!tas::readSeedReplay("tests/data/tas_assembly/sylvanox_01_best_85517.cprz", "sylvanox_01", best, why) ||
+        !tas::readSeedReplay("tests/data/tas_assembly/sylvanox_01_lead_cp2.cprz", "sylvanox_01", lead, why)) {
+        std::printf("  AVERTISSEMENT : courses illisibles (%s) : non testé\n", why.c_str());
+        return;
+    }
+    const int64_t bestMs = F.verified(best);
+    if (bestMs <= 0) {
+        std::printf("  AVERTISSEMENT : la meilleure course ne se vérifie plus : à recalculer, non testé\n");
+        return;
+    }
+    CHECK(bestMs == 85517);
+    tas::Course course(*F.level, F.content, RunCategory::AnyPercent);
+    tas::Sim sim(F.content, *F.level, course, RunCategory::AnyPercent);
+    tas::Assembly a(F.content, *F.level, RunCategory::AnyPercent);
+    CHECK(a.add(best, "best"));
+    CHECK(a.add(lead, "lead", 2, 0.0f));
+    tas::AssemblyOptions o;
+    o.threads = 2;
+    o.budgetSeconds = 150.0;
+    o.repair = false;
+    o.midJoins = false;
+    o.research = true;  // (off by default in a training)
+    o.researchMinBudget = 0.0;
+    o.researchShare = 0.95;
+    o.researchSeconds = 140.0;
+    o.researchMax = 1;    // (the largest lead: at CP2)
+    o.researchDepth = 1;  // (section 3 only)
+    std::vector<std::string> said;
+    o.log = [&](const std::string& s) { said.push_back(s); };
+    const float beat = static_cast<float>(bestMs) / 1000.0f;
+    const std::vector<tas::AssembledRun> got = a.assemble(beat, o);
+    const tas::AssemblyStats st = a.stats();
+    for (const std::string& s : said) std::printf("  %s\n", s.c_str());
+    std::printf("  somme des meilleures sections %lld ms ; raccords %d/%d ; recherches %d (en avance %d), %d course(s) plus rapide(s) ; la meilleure %lld ms\n",
+                static_cast<long long>(st.sumOfBestMs), st.raccordOk, st.raccordTried, st.researchTried, st.researchAhead, st.researchOk,
+                static_cast<long long>(got.empty() ? 0 : ms(got.front().clock)));
+    CHECK(st.pool == 2 && st.whole == 1);
+    CHECK(st.raccordOk == 0);  // (no raccord plays from the lead's states)
+    CHECK(st.researchTried == 1);
+    CHECK(said.size() == 1 && said.front().find("fin de la section 2 (lead)") != std::string::npos);
+    CHECK(st.researchAhead == 1);
+    CHECK(!got.empty());
+    for (const tas::AssembledRun& r : got) {
+        CHECK(r.how == "research");
+        CHECK(ms(r.clock) < bestMs);
+        CHECK(F.verified(r.inputs) == ms(r.clock));  // (the normal replay reader gives its time)
+        CHECK(sim.clipAt(r.inputs) < 0.0f);           // (never through a solid)
+        CHECK(r.joins == std::vector<int>{2});
     }
 }

@@ -403,7 +403,7 @@ struct TasAllocation {
     double share = 0.0;  // 0..1
     bool operator==(const TasAllocation&) const = default;
 };
-/// 2.113 (docs/TAS.md « L'assemblage des meilleures sections », tools/tas/Assembly.h): the runs the training has played
+/// 2.114 (docs/TAS.md « L'assemblage des meilleures sections », tools/tas/Assembly.h): the runs the training has played
 /// (its pool: whole or through their first sections), the best time of each section among them and their sum (« somme des
 /// meilleures sections »: 0 until every section has one), the fastest whole run of the pool, the fastest run assembled
 /// (played from the load; 0: none yet), and the joins tried (equal states, raccords, raccords repaired) and kept.
@@ -415,6 +415,12 @@ struct TasAssembly {
     int64_t sumOfBestMs = 0, bestWholeMs = 0, assembledMs = 0;
     int sharedStates = 0;
     int exactTried = 0, exactOk = 0, raccordTried = 0, raccordOk = 0, repairTried = 0, repairOk = 0;
+    // 2.115 (docs/TAS.md « La recherche depuis une avance »): the searches from an early way, those that reached the next
+    // checkpoint no later than the best run, the faster runs they gave; their attempts.
+    int researchTried = 0, researchAhead = 0, researchOk = 0;
+    int64_t researchExplored = 0;
+    // 2.115 (docs/TAS.md « Les jointures en cours de section »): the joins inside a section found, tried, kept (faster).
+    int midFound = 0, midTried = 0, midOk = 0;
     bool operator==(const TasAssembly&) const = default;
 };
 /// The diagnostic in the player's language (French here, the dictionary for English): « Avance de 1,667 s
@@ -499,7 +505,7 @@ struct TasProgress {
     /// 2.113: the attempts made in each section so far (the beam's, from the first phase on: a section the beam has
     /// searched is never « pas encore essayée »; the others' when their window is one section), section 1 first.
     std::vector<int64_t> sectionTries;
-    /// 2.113 (a block of its own, optional): the assembly of the best sections.
+    /// 2.114 (a block of its own, optional): the assembly of the best sections.
     TasAssembly assembly;
 
     /// The process is done (stopped or failed): nothing more will be written.
