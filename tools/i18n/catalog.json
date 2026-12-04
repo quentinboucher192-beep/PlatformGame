@@ -69846,12 +69846,6 @@
    ]
   },
   {
-   "fr": "research",
-   "where": [
-    "game/tas/TasProgress.cpp"
-   ]
-  },
-  {
    "fr": "Respawn",
    "where": [
     "game/player/Player.cpp"
