@@ -115,7 +115,7 @@ int usage() {
                  "        [--until-stopped] [--round minutes] [--progress fichier] [--stop-file fichier] [--stop-on-stdin] [--user-dir dossier] [--server url]\n"
                  "        [--advice fichier] [--no-assembly] [--research] [--no-research] [--mid-joins] [--assemble replay]... [--assembly-dump dossier]\n"
                  "        [--no-waits] [--waits-report [--waits-out dossier]] [--no-arena] [--arena-report replay...] [--arena-search replay]\n"
-                 "        [--no-platforms] [--platform-report replay... [--platform-joins] [--platform-plans]]\n"
+                 "        [--no-platforms] [--platform-rounds] [--platform-report replay... [--platform-joins] [--platform-plans]]\n"
                  "        [--guide replay.cprz [--guide-name joueur]]...\n"
                  "        [--phase] [--phase-source replay]... [--phase-budget minutes] [--realign replay [--realign-through n] [--realign-source replay]... [--realign-out fichier]]\n"
                  "        [--branch replay [--branch-through n] [--branch-out dossier] [--branch-share f]]\n"
@@ -2004,8 +2004,10 @@ int main(int argc, char** argv) {
     // kPlatformFocus s sooner at least, the round on its section (like a wait's: every essayeur there, the plans offered to
     // the beam as leads, an early arrival at the section's end carried by a branch). --no-platforms: off.
     const bool platformsOn = tas::SearchOptions::platformPlansByDefault.load();
-    // (--no-platform-rounds: the boarding plans of the beam kept, the best run's passages not studied, no round on them)
-    const bool platformRounds = platformsOn && !flag("--no-platform-rounds");
+    // The round on a passage (planPlatforms) is OFF by default (--platform-rounds turns it on): measured (docs/TAS.md, the
+    // A/B on pyralis_04), it takes every essayeur for a round, its early arrival a branch for the next ones, and gave nothing
+    // in 20 minutes while the rounds it replaced did; the boarding plans of the beam stay (--no-platforms: off too).
+    const bool platformRounds = platformsOn && flag("--platform-rounds") && !flag("--no-platform-rounds");
     constexpr float kPlatformSay = 0.25f;   // s lost: a passage said
     constexpr float kPlatformFocus = 0.5f;  // s: lost at least, and a plan that gets past the platforms this much sooner: a round
     constexpr int kPlatformRounds = 2;      // rounds given to the same passage (its zone in its section) at most
