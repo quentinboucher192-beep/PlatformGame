@@ -21,6 +21,10 @@ constexpr float kBackSeconds = 12.0f;  // ...at most this long before the wait
 constexpr int kProbeStep = 4;       // frames between two probes (then the frames between, at the first that works)
 constexpr int kProbeHorizon = 132;  // frames played after the key acts (a shot's flight: 300 to 420 px at 330 to 380 px/s)
 constexpr int64_t kProbeCap = 900000;  // frames simulated by one probe at most
+constexpr float kJoinPx = 40.0f;    // a candidate takes the run's rest up where Nova is this near her place in the run
+constexpr size_t kJoinStep = 6;     // frames between two moments a candidate may take it up
+constexpr size_t kJoinsPerPress = 3;  // the rests played on per press at most (the nearest)
+constexpr int kPauseStep = 12;      // frames between two pauses tried before the run's rest is taken up
 
 /// The ids of a comma-separated list (a « targets » or « doors » property).
 std::vector<std::string> idList(const std::string& s) {
@@ -264,7 +268,14 @@ bool probeEarliest(Sim& sim, const std::vector<InputFrame>& run, const RunStudy&
     // From where Nova nears the mechanism (the clock running), at most kBackSeconds before the wait.
     size_t lo = w.from;
     while (lo > 1 && (g.feet[lo - 1] - w.at).length() < kNear && w.from - lo < static_cast<size_t>(kBackSeconds * 120.0f) && g.clockAt[lo - 1] > 0.0f) --lo;
-    const size_t hi = w.acts;  // (the run's own opening: a press must open it sooner)
+    // The run's own press that opens it (the last press of a key other than a direction or Jump while it waits): a probe
+    // plays up to there only — what opens the passage after it is the run's own press, not the probe's.
+    size_t hi = w.acts;
+    for (size_t f = std::min(w.acts, run.size()); f-- > w.from;)
+        if ((run[f].pressed & ~(kDirMask | keyBit(Action::Jump))) != 0) {
+            hi = f;
+            break;
+        }
     int64_t played = 0;
     A.restore(sim.origin());
     for (size_t i = 0; i < lo; ++i) A.step(run[i]);
@@ -399,42 +410,62 @@ std::vector<WaitCandidate> waitCandidates(Sim& sim, const RunStudy& g, const Wai
             if (!dup) presses.push_back(p);
             if (presses.size() >= 8) break;
         }
-    // Where the run's rest is taken up: Nova at the same place (24 px), moving the same way, the same milestones, after
-    // the passage opened in the run (and before it is far past the wait).
-    const size_t jLo = w.acts, jHi = std::min({g.exitAt, run.size(), study.milestones.size()}) - 1;
+    // Where the run's rest is taken up: after the passage opened in the run (and before it is far past the wait), Nova at
+    // the same place (kJoinPx), moving the same way, in the same world (the same milestones: the passage open, its
+    // mechanism acted, as in the candidate).
+    const size_t jHi = std::min({g.exitAt, run.size(), study.milestones.size(), g.feet.size()}) - 1;
     const size_t jEnd = std::min(jHi, w.to + 360);
-    auto joinOf = [&](Vec2 feet, Vec2 vel, int milestones) -> size_t {
-        size_t best = kNone;
+    struct Join {
         float score = 1.0e9f;
-        for (size_t j = jLo; j <= jEnd && j < g.feet.size(); ++j) {
+        size_t k = 0, j = kNone;
+    };
+    auto joinOf = [&](Vec2 feet, Vec2 vel, int milestones) -> Join {
+        Join best;
+        for (size_t j = w.acts; j <= jEnd; ++j) {
             if (study.milestones[j] != milestones) continue;
             const float d = (g.feet[j] - feet).length();
-            if (d > 24.0f) continue;
-            if (std::abs(g.vel[j].x - vel.x) > 120.0f) continue;
-            const float s = d + 0.05f * (g.vel[j] - vel).length();
-            if (s < score) score = s, best = j;
+            if (d > kJoinPx) continue;
+            if (g.vel[j].x * vel.x < 0.0f && std::abs(g.vel[j].x - vel.x) > 60.0f) continue;
+            const float sc = d + 0.05f * (g.vel[j] - vel).length();
+            if (sc < best.score) best.score = sc, best.j = j;
         }
         return best;
     };
     auto at = sim.take();
     for (const WaitPress& p : presses) {
         const std::vector<InputFrame> frames = withPress(run, p);
-        // The moments to take the rest up: before the run stands still, as it does, and a little after.
-        std::vector<size_t> switches;
-        for (int d : {-45, -20, 0, 20}) {
-            const auto k = static_cast<std::ptrdiff_t>(w.from) + d;
-            if (k > static_cast<std::ptrdiff_t>(aimLast(p) + 2) && static_cast<size_t>(k) < w.acts) switches.push_back(static_cast<size_t>(k));
-        }
-        if (switches.empty()) continue;
+        // The moments to take the rest up: every few frames from just after the press acts to a little after the run
+        // began to wait (the press opened the passage), the nearest to the run's states first.
+        const size_t kLo = aimLast(p) + 2, kHi = std::min(w.acts, w.from + 60);
+        if (kLo >= kHi) continue;
+        std::vector<Join> joins;
         A.restore(sim.origin());
-        size_t i = 0;
-        for (size_t k : switches) {
-            for (; i < k; ++i) A.step(frames[i]), ++played;
-            if (door && !door->isOpen()) continue;  // (the press has not opened it yet)
+        for (size_t i = 0; i < kHi; ++i) {
+            A.step(frames[i]);
+            ++played;
+            const size_t k = i + 1;
+            if (k < kLo || (k - kLo) % kJoinStep != 0 || (door && !door->isOpen())) continue;
             const Player& pl = W.player();
             if (!pl.alive()) break;
-            const size_t j = joinOf(pl.feet(), pl.vel, sim.measure(0).milestones);
-            if (j == kNone || j <= k) continue;
+            Join jn = joinOf(pl.feet(), pl.vel, sim.measure(0).milestones);
+            if (jn.j == kNone || jn.j <= k) continue;
+            jn.k = k;
+            joins.push_back(jn);
+        }
+        std::stable_sort(joins.begin(), joins.end(), [](const Join& x, const Join& y) { return x.score < y.score; });
+        std::vector<Join> picked;
+        for (const Join& jn : joins) {
+            bool close = false;
+            for (const Join& q : picked) close = close || (jn.k > q.k ? jn.k - q.k : q.k - jn.k) < 24;
+            if (!close) picked.push_back(jn);
+            if (picked.size() >= kJoinsPerPress) break;
+        }
+        std::stable_sort(picked.begin(), picked.end(), [](const Join& x, const Join& y) { return x.k < y.k; });
+        A.restore(sim.origin());
+        size_t i = 0;
+        for (const Join& jn : picked) {
+            const size_t k = jn.k, j = jn.j;
+            for (; i < k; ++i) A.step(frames[i]), ++played;
             A.save(*at);
             WaitCandidate c;
             c.press = p;
@@ -455,31 +486,105 @@ std::vector<WaitCandidate> waitCandidates(Sim& sim, const RunStudy& g, const Wai
                 c.clock = clock;
                 c.frames.resize(first + n);
             }
-            bool dup = false;
-            for (const WaitCandidate& o : out) dup = dup || (o.press.at == c.press.at && o.press.key == c.press.key && o.press.dirX == c.press.dirX && o.joinAt - o.switchAt == j - k);
+            bool dup = false;  // (another direction at the same frame that comes to the same: once)
+            for (const WaitCandidate& o : out) dup = dup || (o.press.at == c.press.at && o.switchAt == k && o.joinAt == j && o.clock == c.clock);
             if (!dup) out.push_back(std::move(c));
             A.restore(*at);
+        }
+    }
+    // The rest taken up after a pause (Nova standing still where she takes it up): the run's rest met the zone's moving
+    // elements after its whole wait — a shorter pause meets them at another moment of their cycles. The shortest pause
+    // after which the rest still finishes sooner is a faster run; a few pauses are ways for the search (what follows met
+    // at other moments). From the joined candidate with the largest lead.
+    std::vector<WaitCandidate> paused;
+    {
+        const WaitCandidate* base = nullptr;
+        for (const WaitCandidate& c : out)
+            if (c.clock < 0.0f && c.joinAt > c.switchAt && (!base || c.lead > base->lead)) base = &c;
+        if (base) {
+            const WaitCandidate b = *base;
+            const size_t k = b.switchAt, j = b.joinAt;
+            A.restore(sim.origin());
+            for (size_t i = 0; i < k; ++i) A.step(b.frames[i]), ++played;
+            A.save(*at);
+            const uint32_t held = b.frames[k - 1].held;
+            auto idle = [&](int f) {
+                InputFrame x;
+                if (f == 0) x.released = held;
+                return x;
+            };
+            auto tail = sim.take();
+            // The rest after `wait` frames standing: its clock at the exit (negative: not sooner than the run), its frames.
+            auto tryPause = [&](int wait, size_t* n) {
+                A.restore(*at);
+                for (int f = 0; f < wait; ++f) A.step(idle(f));
+                A.save(*tail);
+                const float c = sim.playToExit(*tail, run, j, g.clock - 1.0e-4f, n, 0);
+                played += wait + static_cast<int64_t>(*n);
+                return c;
+            };
+            auto make = [&](int wait, float clock, size_t n) {
+                WaitCandidate c = b;
+                c.pause = wait;
+                c.lead = static_cast<float>(static_cast<int>(j - k) - wait) / 120.0f;
+                c.frames.assign(b.frames.begin(), b.frames.begin() + static_cast<std::ptrdiff_t>(k));
+                for (int f = 0; f < wait; ++f) c.frames.push_back(idle(f));
+                const size_t first = c.frames.size();
+                c.frames.insert(c.frames.end(), run.begin() + static_cast<std::ptrdiff_t>(j), run.end());
+                if (c.frames.size() > first) c.frames[first].pressed = c.frames[first].held, c.frames[first].released = 0;  // (from nothing held)
+                c.clock = clock;
+                if (clock >= 0.0f) c.frames.resize(first + n);
+                return c;
+            };
+            const int most = static_cast<int>(j - k);
+            for (int wait = kPauseStep; wait < most && played < kProbeCap; wait += kPauseStep) {
+                size_t n = 0;
+                float c = tryPause(wait, &n);
+                if (c < 0.0f) continue;
+                int at2 = wait;
+                for (int w2 = wait - kPauseStep + 1; w2 < wait; ++w2) {  // (the frames between, the shortest first)
+                    size_t n2 = 0;
+                    if (const float c2 = tryPause(w2, &n2); c2 >= 0.0f) {
+                        at2 = w2, c = c2, n = n2;
+                        break;
+                    }
+                }
+                if (at2 != wait) tryPause(at2, &n);  // (its frames counted again: n)
+                paused.push_back(make(at2, c, n));
+                break;
+            }
+            for (float sec : {0.4f, 0.8f, 1.6f, 3.2f}) {
+                const int wait = static_cast<int>(std::lround(sec * 120.0f));
+                if (wait < most) paused.push_back(make(wait, -1.0f, 0));
+            }
+            sim.give(std::move(tail));
         }
     }
     sim.give(std::move(at));
     A.restore(sim.origin());
     if (steps) *steps += played;
-    std::stable_sort(out.begin(), out.end(), [](const WaitCandidate& x, const WaitCandidate& y) {
-        const bool fx = x.clock >= 0.0f, fy = y.clock >= 0.0f;
-        if (fx != fy) return fx;
-        if (fx) return x.clock < y.clock;
-        return x.lead > y.lead;
-    });
-    // Then the press alone, the run's inputs after it as they are (a search of the section goes on from its states: the
-    // passage open sooner, the wait not skipped by the run's own inputs), the earliest presses first.
-    const size_t joined = std::min(out.size(), count > 2 ? count - 2 : count);
-    out.resize(joined);
-    for (size_t k = 0; k < presses.size() && out.size() < count; ++k) {
+    // In order: those that finish sooner (the fastest first), the joins (the largest leads first), the pauses, then the
+    // press alone (the run's inputs after it as they are: a search of the section goes on from its states).
+    std::vector<WaitCandidate> all;
+    for (const auto* list : {&out, &paused})
+        for (const WaitCandidate& c : *list)
+            if (c.clock >= 0.0f) all.push_back(c);
+    std::stable_sort(all.begin(), all.end(), [](const WaitCandidate& x, const WaitCandidate& y) { return x.clock < y.clock; });
+    std::vector<WaitCandidate> joins;
+    for (const WaitCandidate& c : out)
+        if (c.clock < 0.0f) joins.push_back(c);
+    std::stable_sort(joins.begin(), joins.end(), [](const WaitCandidate& x, const WaitCandidate& y) { return x.lead > y.lead; });
+    for (size_t k = 0; k < joins.size() && k < 2; ++k) all.push_back(joins[k]);
+    for (const WaitCandidate& c : paused)
+        if (c.clock < 0.0f) all.push_back(c);
+    for (size_t k = 0; k < presses.size() && k < 2; ++k) {
         WaitCandidate c;
         c.press = presses[k];
         c.frames = withPress(run, presses[k]);
-        out.push_back(std::move(c));
+        all.push_back(std::move(c));
     }
+    if (all.size() > count) all.resize(count);
+    out = std::move(all);
     return out;
 }
 

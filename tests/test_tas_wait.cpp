@@ -10,6 +10,8 @@
 #include <vector>
 
 #include "game/content/ContentDatabase.h"
+#include "game/gameplay/GameWorld.h"
+#include "game/gameplay/entities/Entities.h"
 #include "game/levels/LevelData.h"
 #include "game/tas/TasProgress.h"
 #include "tests/TestFramework.h"
@@ -77,9 +79,18 @@ TEST_CASE("tas wait (2.117): the best run's wait before the receptor o172 is fou
     // after its own opening.
     {
         const std::vector<InputFrame> pressed = tas::withPress(best, e);
-        tas::Sim s2(content, *level, course, RunCategory::AnyPercent);
-        const tas::RunStudy g2 = s2.study(pressed);
-        CHECK(g2.feet.size() > w->from);
+        auto doorOpen = [&](const std::vector<InputFrame>& run, size_t frames) {
+            sim.arena().restore(sim.origin());
+            for (size_t i = 0; i < frames && i < run.size(); ++i) sim.arena().step(run[i]);
+            bool open = false;
+            for (const auto& x : sim.world().entities())
+                if (x->id() == "o171")
+                    if (const auto* d = dynamic_cast<const DoorEntity*>(x.get())) open = d->isOpen();
+            sim.arena().restore(sim.origin());
+            return open;
+        };
+        CHECK(!doorOpen(best, w->from));    // (the run reaches it closed...)
+        CHECK(doorOpen(pressed, w->from));  // (...the wave fired sooner: open when Nova gets there)
     }
     const std::vector<tas::WaitCandidate> cands = tas::waitCandidates(sim, g, ws, probed, 6, &steps);
     CHECK(!cands.empty());

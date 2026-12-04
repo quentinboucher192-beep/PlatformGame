@@ -92,11 +92,14 @@ struct WaitCandidate {
     WaitPress press;
     size_t switchAt = 0, joinAt = 0;  // its frame where the rest is taken up, and the run's frame it takes up (0, 0: the
                                       // press alone, the run's inputs after it as they are)
-    float lead = 0.0f;                // (joinAt - switchAt) / 120: s ahead of the run there
+    int pause = 0;                    // frames Nova stands still before the rest is taken up (its moving elements met later)
+    float lead = 0.0f;                // (joinAt - switchAt - pause) / 120: s ahead of the run there
     float clock = -1.0f;              // it finishes the category sooner than the run: its clock (else negative)
 };
-/// At most `count` candidates (distinct presses and joins), those that finish sooner first, then the largest leads, then
-/// (two at least when there are) the presses alone.
+/// At most `count` candidates: those that finish sooner first (the fastest first), then the two joins with the largest
+/// leads, then that join after a few pauses (0.4, 0.8, 1.6, 3.2 s: what follows met at other moments of its cycles; and
+/// the shortest pause after which the run's rest still finishes sooner, a faster run), then the two earliest presses
+/// alone.
 std::vector<WaitCandidate> waitCandidates(Sim& sim, const RunStudy& g, const WaitStudy& study, const MechanismWait& w, size_t count,
                                           int64_t* steps = nullptr);
 

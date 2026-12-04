@@ -6076,6 +6076,12 @@
    ]
   },
   {
+   "fr": "attentes devant un mécanisme",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "Attention",
    "where": [
     "ui/screens/AdminTasBest.cpp",
@@ -13623,6 +13629,18 @@
    "fr": "Ce titre existe déjà : choisissez-le dans la liste des titres.",
    "where": [
     "server/src/adminChallenges.ts"
+   ]
+  },
+  {
+   "fr": "Ce tour cherche la section {0}, où la meilleure course attend {1} s devant le levier {2} ({3} chemins en l'actionnant plus tôt).",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Ce tour cherche la section {0}, où la meilleure course attend {1} s devant le récepteur {2} ({3} chemins avec le pouvoir plus tôt).",
+   "where": [
+    "game/tas/TasProgress.cpp"
    ]
   },
   {
@@ -42160,6 +42178,42 @@
    ]
   },
   {
+   "fr": "La meilleure course attend {0} s devant la porte {1} (section {2}).",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "La meilleure course attend {0} s devant le levier {1} (section {2}) : je l'essaie actionné plus tôt, dès {3} s.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "La meilleure course attend {0} s devant le levier {1} (section {2}), mais l'actionner plus tôt ne l'ouvre pas plus tôt.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "La meilleure course attend {0} s devant le récepteur {1} (section {2}) : j'essaie {3} plus tôt, dès {4} s.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "La meilleure course attend {0} s devant le récepteur {1} (section {2}), mais aucun pouvoir tiré plus tôt ne l'allume.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "La meilleure course attend {0} s la plateforme mobile {1} (section {2}).",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "la meilleure de cette section : {0}",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -47005,6 +47059,12 @@
    ]
   },
   {
+   "fr": "les attentes devant un mécanisme (le pouvoir ou le levier utilisé plus tôt)",
+   "where": [
+    "game/tas/TasCurve.cpp"
+   ]
+  },
+  {
    "fr": "Les autres contenus sont installés. Ceux-ci ont été refusés (fichier abîmé ou non conforme) : le jeu reste jouable sans eux, et ils seront téléchargés de nouveau à la prochaine connexion.",
    "where": [
     "ui/screens/ContentSyncScene.cpp"
@@ -48718,6 +48778,18 @@
    "fr": "levier du raccourci vers les nerfs",
    "where": [
     "data/raids/asterion/crane/branch.json"
+   ]
+  },
+  {
+   "fr": "Levier {0} actionné plus tôt ({1} s au lieu de {2} s) : la course finit en {3} s, je la vérifie.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Levier {0} actionné plus tôt : la course rejoint la meilleure course {1} s plus tôt, mais sa suite ne tient pas ; je cherche la section {2} depuis là.",
+   "where": [
+    "game/tas/TasProgress.cpp"
    ]
   },
   {
@@ -71690,6 +71762,18 @@
    "fr": "Récepteur d'énergie",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Récepteur {0} allumé plus tôt ({1} s au lieu de {2} s) : la course finit en {3} s, je la vérifie.",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Récepteur {0} allumé plus tôt : la course rejoint la meilleure course {1} s plus tôt, mais sa suite ne tient pas ; je cherche la section {2} depuis là.",
+   "where": [
+    "game/tas/TasProgress.cpp"
    ]
   },
   {

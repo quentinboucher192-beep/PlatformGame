@@ -1562,7 +1562,7 @@ int main(int argc, char** argv) {
             const std::string said = what + "|" + (pd ? pd->name : e.power);
             if (director)
                 director->think(tas::Thought{"observe", "wait", {static_cast<double>(w.seconds), static_cast<double>(w.section + 1), static_cast<double>(w.clockFrom), clockOf(e.at)}, said});
-            const std::vector<tas::WaitCandidate> cands = tas::waitCandidates(sim, g, ws, w, 6, &steps);
+            const std::vector<tas::WaitCandidate> cands = tas::waitCandidates(sim, g, ws, w, 10, &steps);
             WaitPlan p;
             p.key = w.key();
             p.what = what;
@@ -1573,13 +1573,27 @@ int main(int argc, char** argv) {
             for (size_t k = 0; k < cands.size(); ++k) {
                 const tas::WaitCandidate& c = cands[k];
                 if (c.joinAt > 0)
-                    std::snprintf(line, sizeof line, "  candidat %zu : la touche à %.3f s, la suite reprise à l'image %zu de la meilleure course depuis l'image %zu (%.3f s d'avance) : %s",
-                                  k + 1, clockOf(c.press.at), c.joinAt, c.switchAt, static_cast<double>(c.lead),
+                    std::snprintf(line, sizeof line,
+                                  "  candidat %zu : la touche à %.3f s, la suite reprise à l'image %zu de la meilleure course depuis l'image %zu après %.3f s d'arrêt (%.3f s d'avance) : %s",
+                                  k + 1, clockOf(c.press.at), c.joinAt, c.switchAt, c.pause / 120.0, static_cast<double>(c.lead),
                                   c.clock >= 0.0f ? ("finit en " + formatRunTime(clockMs(c.clock))).c_str() : "ne finit pas plus tôt");
                 else
                     std::snprintf(line, sizeof line, "  candidat %zu : la touche à %.3f s, puis les entrées de la meilleure course (la section %d cherchée depuis ses états)", k + 1,
                                   clockOf(c.press.at), p.section + 1);
                 say(line);
+                if (c.joinAt > 0 && c.clock < 0.0f) {
+                    // How far its lead carries: each checkpoint it reaches, against the best run there.
+                    const tas::RunStudy cg = sim.study(c.frames);
+                    std::string at;
+                    for (size_t s = 0; s < cg.ends.size() && s < g.ends.size(); ++s)
+                        if (cg.splitAt(s) >= 0.0f && static_cast<int>(s) >= p.section) {
+                            char b[64];
+                            std::snprintf(b, sizeof b, "%sCP%zu %.3f s (%+.3f)", at.empty() ? "" : ", ", s + 1, static_cast<double>(cg.splitAt(s)),
+                                          static_cast<double>(cg.splitAt(s) - g.splitAt(s)));
+                            at += b;
+                        }
+                    say("    points de passage atteints : " + (at.empty() ? std::string("aucun après la section ") + std::to_string(p.section + 1) : at));
+                }
                 if (!out.empty()) writeInputs(out + "/wait_" + std::to_string(k + 1) + ".cprz", c.frames);
                 if (c.clock >= 0.0f) {
                     gained = true;
@@ -1591,6 +1605,7 @@ int main(int argc, char** argv) {
                                                      said});
                 } else if (c.joinAt > 0) {
                     lead = std::max(lead, c.lead);
+                    pool(c.frames, "wait", 0, 0.0f);  // (the assembly: its sections, from a state the best run never had)
                 }
                 p.leads.push_back({p.section, c.frames});
             }
@@ -2680,7 +2695,9 @@ int main(int argc, char** argv) {
         // gets the essayeurs the front does not need — a search of its own, beside the front's, the rest of the
         // level following the best run. Not in a branch's rounds, nor for « Concentrer les essayeurs ici ».
         int sideSection = -1, sideTrainers = 0;
-        if (sharing && !branchRound && focusFirst > 0 && focusAdvice == 0 && planner.mode() == tas::WindowPlanner::Mode::Frontier && !best.empty()) {
+        // (2.117: a round on a wait keeps every essayeur on its section)
+        if (sharing && !branchRound && focusFirst > 0 && focusAdvice == 0 && waitRoundKey.empty() && planner.mode() == tas::WindowPlanner::Mode::Frontier &&
+            !best.empty()) {
             const tas::SectionAllocator::Plan plan = alloc.plan(focusFirst - 1, opt.threads);
             if (plan.other >= 0 && plan.otherTrainers > 0) {
                 sideSection = plan.other;
