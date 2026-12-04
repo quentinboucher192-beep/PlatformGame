@@ -776,7 +776,7 @@ int main(int argc, char** argv) {
             opt.training = true;
             if (tf != "start") opt.trainingCheckpoint = tf;
             if (std::string te = value("--training-to"); !te.empty()) opt.trainingEnd = te == "exit" ? std::string{} : te;
-            // 2.118: --training-launch <boundary>: a launched start (the segment before starts there,
+            // 2.117: --training-launch <boundary>: a launched start (the segment before starts there,
             // "start" = the level's start), as « Répéter un segment » launches segment 2 and after.
             if (std::string tl = value("--training-launch"); !tl.empty() && tf != "start") opt.trainingLaunchFrom = tl == "start" ? std::string{} : tl;
         }

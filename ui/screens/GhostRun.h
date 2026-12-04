@@ -44,7 +44,7 @@ public:
         trainingFrom_ = feet;
         hasTrainingFrom_ = true;
     }
-    /// 2.118, a training's launched start: the run's time starts at the world's chronometer `origin`
+    /// 2.117, a training's launched start: the run's time starts at the world's chronometer `origin`
     /// (the hand-off at its checkpoint, where the ghosts start: setTrainingFrom), whose split is the
     /// world's split `startSplit`; the splits up to it (the replay played up to the launched start,
     /// the checkpoint itself) are none of the comparison.
@@ -140,7 +140,7 @@ private:
     bool training_ = false;
     Vec2 trainingFrom_;
     bool hasTrainingFrom_ = false;
-    float origin_ = 0.0f;  // 2.118: setTimeOrigin
+    float origin_ = 0.0f;  // 2.117: setTimeOrigin
     size_t startSplit_ = 0;
     bool hasOrigin_ = false;
     bool visible_ = true;

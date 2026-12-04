@@ -1,4 +1,4 @@
-// 2.118 — the launched start of a section training (game/ghost/LaunchedStart.h, docs/GHOST_RACING.md
+// 2.117 — the launched start of a section training (game/ghost/LaunchedStart.h, docs/GHOST_RACING.md
 // § « Départ lancé »): segment N ≥ 2 starts 1 s before its checkpoint in the real state of the replay
 // that holds the best of segment N − 1, that second played by that run's own inputs (the player's
 // ignored), the player taking Nova at the checkpoint — exactly that run's state there (its digest) —

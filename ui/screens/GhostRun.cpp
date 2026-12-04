@@ -154,7 +154,7 @@ void GhostRun::update(const GameWorld& w, float dt) {
     const std::vector<float>& sp = w.timer().splits();
     while (seenSplits_ < sp.size()) {
         if (hasOrigin_) {
-            // 2.118: a launched start: only the splits after its checkpoint, on its time.
+            // 2.117: a launched start: only the splits after its checkpoint, on its time.
             if (seenSplits_ > startSplit_)
                 race_.onSplit(static_cast<int>(seenSplits_ - startSplit_), sp[seenSplits_] - origin_, w.player().feet());
             ++seenSplits_;

@@ -138,7 +138,7 @@ private:
     int lastSecond_ = -1;
     float time_ = 0.0f;
     float skipHold_ = 0.0f;
-    float timeOrigin_ = 0.0f;  // 2.118: setTimeOrigin
+    float timeOrigin_ = 0.0f;  // 2.117: setTimeOrigin
 
     LevelProgressTrack track_;
     size_t trackHint_ = 0;
@@ -208,7 +208,7 @@ private:
 public:
     float skipProgress() const { return skipHold_; }
     void setSkipHold(float v) { skipHold_ = v; }
-    /// 2.118: the timer shows the time from this chronometer (a training's launched start: from its
+    /// 2.117: the timer shows the time from this chronometer (a training's launched start: from its
     /// checkpoint; 0 before it). Display only.
     void setTimeOrigin(float seconds) { timeOrigin_ = seconds; }
     /// 2.65 (raids, docs/RAIDS.md): the vitals and powers of the current player (the scene draws

@@ -546,7 +546,7 @@ Calculées à partir de **vos vraies parties**, sans compte ni Internet, et gard
   unique** du niveau (2.91, la même partout : le meilleur temps de chaque segment, qu'il ait été fait
   en partie, à l'entraînement — segment, enchaînement, segment entré après une startpos — ou dans
   vos courses vérifiées en ligne ; 2.95 : compté depuis sa première entrée, après le segment d'avant
-  joué en entier, une startpos posée sur le tracé de la SOB ; 2.118 : l'entraînement d'un segment
+  joué en entier, une startpos posée sur le tracé de la SOB ; 2.117 : l'entraînement d'un segment
   N ≥ 2 part d'un **départ lancé** — la dernière seconde de votre meilleur temps du segment d'avant,
   rejouée seule, puis Nova à vous au point, dans l'état exact de cette course —, temps
   d'entraînement jamais compté, les segments suivants d'un enchaînement comptant ; voir

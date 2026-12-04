@@ -53,7 +53,7 @@ struct PlayOptions {
     bool practiceRespawn = false;
     std::string trainingCheckpoint;
     std::string trainingEnd;                 // the checkpoint ending the segment ("" = the exit)
-    /// 2.118: a launched start (game/ghost/LaunchedStart.h, docs/GHOST_RACING.md § « Départ lancé »):
+    /// 2.117: a launched start (game/ghost/LaunchedStart.h, docs/GHOST_RACING.md § « Départ lancé »):
     /// the segment before `trainingCheckpoint` starts at this boundary ("" = the level's start). The
     /// attempt starts 1 s before `trainingCheckpoint` in the real state of the replay that holds that
     /// segment's best, that second played by that run's own inputs; the player takes Nova at the

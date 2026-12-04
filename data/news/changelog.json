@@ -1,4 +1,7 @@
 {
+  "2.117.0": [
+    "Entraînement : le départ lancé remplace l'élan. Répéter un segment N ≥ 2 (ou lancer un enchaînement depuis un point de passage) ne fait plus rejouer le segment d'avant : comme les points de passage lancés de Trackmania, la dernière seconde de votre meilleur temps du segment d'avant se rejoue seule (« DÉPART LANCÉ », vos commandes ignorées), puis Nova est à vous au point, dans l'état exact de cette course, et le temps part ; sans rien toucher, elle garde sa direction. Ce premier segment est un temps d'entraînement, jamais compté ; les suivants d'un enchaînement comptent. Sans meilleur temps rejouable : départ arrêté au point, annoncé. R / Vue refait le départ lancé."
+  ],
   "2.116.0": [
     "IA du TAS : le faisceau sait charger un tir (récepteurs qui demandent un tir chargé) et compte un boss phase par phase ; des niveaux restés sans première course s'en approchent (pyralis_04 : section 2 passée en 6 s au lieu de jamais en 12 min ; Pyrrhax : 6,4 phases sur 8 en 12 min au lieu de 1,2).",
     "IA du TAS : l'onglet IA garde les décisions de l'entraînement ; les trajectoires ne cherchent plus avant le départ du chrono, ne rejoignent plus la course dans un autre monde (une porte fermée d'un côté, ouverte de l'autre) et ne sont plus tirées en boucle quand il n'y a plus rien à chercher."

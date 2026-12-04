@@ -454,7 +454,7 @@ private:
         float hy = area.bottom() - pad - ui.s(54) - ui.s(16) - ui.s(4 * 22 + 40);
         ui.label("COMMENT DÉMARRE UN ENCHAÎNEMENT", {x, hy + ui.s(10)}, fz(ui, 13), th.accent, Align::Left, FontFace::Bold, VAlign::Middle);
         hy += ui.s(30);
-        // 2.118: a launched start (the last second of the best of the segment before), else a
+        // 2.117: a launched start (the last second of the best of the segment before), else a
         // standing start; its first segment never counts, the next ones do.
         LaunchMissing why = LaunchMissing::FirstSegment;
         if (from_ > 0) planLaunchedStart(g_.bests, key_, boundaryId(from_ - 1), boundaryId(from_), &why);
@@ -526,7 +526,7 @@ private:
         o.trainingBestGhost = ghost_;
         o.trainingCheckpoint = boundaryId(from_);
         o.trainingEnd = boundaryId(to_);
-        // 2.118: a launched start at its first point (the last second of the best of the segment
+        // 2.117: a launched start at its first point (the last second of the best of the segment
         // before, from boundary from_ - 1); without it, a standing start there (its place, its powers).
         const int start = from_;
         if (from_ > 0) o.trainingLaunchFrom = boundaryId(from_ - 1);

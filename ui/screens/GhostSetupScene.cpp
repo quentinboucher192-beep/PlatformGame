@@ -1537,7 +1537,7 @@ private:
         const float f = fz(ui, 16);
         Vec2 ls = ui.label("Pouvoirs", {row.x, row.center().y}, f, th.text, Align::Left, FontFace::Bold, VAlign::Middle);
         if (training_ && launchOf(startIdx_) == LaunchMissing::None) {
-            // 2.118: a launched start: Nova starts with that run's own powers (its real state): none to choose.
+            // 2.117: a launched start: Nova starts with that run's own powers (its real state): none to choose.
             const float x0 = row.x + ls.x + ui.s(14), lf = fz(ui, 14);
             const std::string t = "ceux de votre meilleur temps du segment d'avant (départ lancé)";
             ui.label(ui.elide(t, FontFace::Body, lf, row.right() - x0), {x0, row.center().y}, lf, th.textDim, Align::Left, FontFace::Body, VAlign::Middle);
@@ -1663,7 +1663,7 @@ private:
         return lineH * rows;
     }
 
-    /// 2.118: how the segment shown starts (a launched start: None; a standing start: why). The
+    /// 2.117: how the segment shown starts (a launched start: None; a standing start: why). The
     /// first segment starts at the level's start (FirstSegment).
     LaunchMissing launchOf(int k) const {
         LaunchMissing why = LaunchMissing::FirstSegment;
@@ -1679,7 +1679,7 @@ private:
             if (refs_.anyRun && refs_.bestOf(from, to) < 0.0f) return "Ce segment n'a encore jamais été parcouru en entier : son premier essai fera sa référence.";
             return "Le segment recommence dès son arrivée. Aucun record, aucune progression, rien n'est envoyé en ligne.";
         }
-        // 2.118: a launched start (the last second of the best of the segment before), else a
+        // 2.117: a launched start (the last second of the best of the segment before), else a
         // standing start; either way a practice time, never counted.
         const std::string a = pointName(startIdx_ - 1), b = pointName(startIdx_);
         switch (launchOf(startIdx_)) {
@@ -1734,7 +1734,7 @@ private:
             const Checkpoint& c = checkpoints_[static_cast<size_t>(startIdx_ - 1)];
             o.training = true;
             o.trainingCheckpoint = c.id;
-            // 2.118: a launched start: the last second of the best of the segment before (from
+            // 2.117: a launched start: the last second of the best of the segment before (from
             // segFrom(startIdx_ - 1)), Nova the player's at this checkpoint; without it, a standing
             // start here (its place, its powers below).
             o.trainingLaunchFrom = segFrom(startIdx_ - 1);

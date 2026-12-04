@@ -1,6 +1,6 @@
 #pragma once
 
-// 2.118 — the launched start of a section training (docs/GHOST_RACING.md § « Départ lancé »), as
+// 2.117 — the launched start of a section training (docs/GHOST_RACING.md § « Départ lancé »), as
 // Trackmania's launched checkpoints: training segment N ≥ 2 (or an enchaînement starting there)
 // no longer replays segment N − 1 as a run-up. Nova starts one second before the checkpoint that
 // opens N, in the real state of the replay that holds the player's best of N − 1 (their Sum of

@@ -105,7 +105,7 @@ bool TrainingSession::chain() const {
 }
 
 void TrainingSession::onCheckpoint(const std::string& id, float t) {
-    // 2.118: in the launched second, a checkpoint before `from` is that replay's, not the attempt's.
+    // 2.117: in the launched second, a checkpoint before `from` is that replay's, not the attempt's.
     if (launched() && id != s_.from && !seen_.count(s_.from)) return;
     // Its first crossing only (a checkpoint lights once; the start's, lit before, is not one).
     if (committed_ || id.empty() || !seen_.insert(id).second) return;
@@ -138,7 +138,7 @@ void TrainingSession::resolve(bool wait) {
 
 BestPassage TrainingSession::passage(float exitTime) const {
     BestPassage p;
-    // Where it started: a StartPos, a training's checkpoint, the level's start. 2.118: a launched
+    // Where it started: a StartPos, a training's checkpoint, the level's start. 2.117: a launched
     // start (or a standing one) starts at its checkpoint: the segment from it is not entered by
     // playing the one before (never counted), the next ones are (PersonalBests::counted).
     const std::string start = s_.training ? s_.from : std::string{};
@@ -158,7 +158,7 @@ BestPassage TrainingSession::passage(float exitTime) const {
 void TrainingSession::onCrossed(const std::string& id, float t, bool exit) {
     if (!g_ || s_.levelKey.empty() || !s_.counts) return;
     // The segment that ends here, when the rules count it (entered by playing the one before it
-    // whole; 2.118: never the one a launched start enters): the shortest range that ends here.
+    // whole; 2.117: never the one a launched start enters): the shortest range that ends here.
     const std::vector<PersonalBests::Span> spans = g_->bests.counted(s_.levelKey, passage(exit ? t : -1.0f));
     const PersonalBests::Span* seg = nullptr;
     for (const PersonalBests::Span& sp : spans)
@@ -698,7 +698,7 @@ void TrainingSession::drawChainPanel(UIContext& ui, const GameWorld& w, std::vec
     const int a = pos(s_.from, true), b = pos(s_.to, false);
     if (a < 0 || b <= a + 1) return;
     auto boundary = [&](int k) { return k <= 0 || k > n ? std::string{} : route_[static_cast<size_t>(k - 1)]; };
-    // The rows: the segments of the enchaînement (the last six when there are more). 2.118: the
+    // The rows: the segments of the enchaînement (the last six when there are more). 2.117: the
     // first one, entered by a launched (or standing) start, is a practice time: never counted.
     struct Row {
         int index;
@@ -763,7 +763,7 @@ void TrainingSession::drawChainPanel(UIContext& ui, const GameWorld& w, std::vec
     const float bw = std::min(ui.s(560), W * 0.4f);
     const float bh = pad * 2 + lineH * (1.0f + static_cast<float>(rows.size()) + 3.0f) + ui.s(8);
     const float m = ui.s(16);
-    // 2.118: or at the bottom right (under a tall ghosts' box), then the left.
+    // 2.117: or at the bottom right (under a tall ghosts' box), then the left.
     const Rect at = placeClear({{W - m - bw, ui.s(110), bw, bh}, {W - m - bw, H * 0.5f - bh * 0.5f, bw, bh}, {W - m - bw, H - m - bh, bw, bh}, {m, ui.s(150), bw, bh}},
                                keep, ui.s(6));
     keep.push_back(at);

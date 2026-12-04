@@ -148,7 +148,7 @@ public:
     void setGhostsVisible(bool on);
     void applyGhostSettings();
     GameWorld* world() override { return world_.get(); }
-    /// 2.118: a training's launched start (nullptr: none, or still prepared), and whether the replay
+    /// 2.117: a training's launched start (nullptr: none, or still prepared), and whether the replay
     /// played up to a start is being prepared (« Préparation… »); a standing start instead, why.
     const LaunchedStart* launchedStart() const { return launch_.get(); }
     bool preparing() const { return preroll_ != nullptr; }
@@ -336,7 +336,7 @@ private:
     void stepPreroll();
     void finishPreroll();
     void drawPreroll();
-    // 2.118: the launched start (game/ghost/LaunchedStart.h): the replay holding the best of the
+    // 2.117: the launched start (game/ghost/LaunchedStart.h): the replay holding the best of the
     // segment before, prepared as above up to 1 s before the checkpoint, then that second played
     // on screen by its own inputs (« DÉPART LANCÉ »), the player's ignored; or a standing start.
     std::unique_ptr<LaunchedStart> launch_;

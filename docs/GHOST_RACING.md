@@ -80,10 +80,10 @@ emplacements manquent). Le fantôme part du moment où il est passé à ce point
 recommence tout seul ; R (ou Vue à la manette) recommence à tout moment.
 **Aucun record, aucune progression, rien n'est envoyé en ligne.**
 
-2.118 : l'entraînement d'un segment N ≥ 2 commence par un **départ lancé**, comme les points de
+2.117 : l'entraînement d'un segment N ≥ 2 commence par un **départ lancé**, comme les points de
 passage lancés de Trackmania : la dernière seconde avant son point de passage, rejouée par votre
 meilleur temps du segment N − 1, puis Nova est à vous au point, dans l'état exact de cette course ;
-le temps part là (voir « Départ lancé (2.118) »). Le segment 1 part du départ du niveau. De 2.95 à
+le temps part là (voir « Départ lancé (2.117) »). Le segment 1 part du départ du niveau. De 2.95 à
 2.117, l'essai partait du début du segment N − 1, joué en entier comme « élan » non compté.
 
 ### Commandes
@@ -118,7 +118,7 @@ téléchargements se font avant le départ.
 * Le fantôme est la trajectoire enregistrée, pas une re-simulation : les ennemis, blocs et
   portes du monde ne sont pas montrés dans l'état où ils étaient pour lui.
 * L'état des pouvoirs montré se limite au planeur et au bouclier (et à l'animation).
-* En entraînement, au départ arrêté (2.118 : seulement sans meilleur temps rejouable du segment
+* En entraînement, au départ arrêté (2.117 : seulement sans meilleur temps rejouable du segment
   d'avant), l'état du niveau n'est pas celui d'une course complète arrivée à ce point (ennemis déjà
   vaincus, leviers, portes) : seuls les pouvoirs sont reconstitués. Le départ lancé et la startpos
   partent de l'état réel d'une course.
@@ -149,7 +149,7 @@ gardant ses blessures) ramenaient Nova au point d'avant : en repassant, elle all
    du départ du niveau). Même chose pour un enchaînement k..m (k entré après avoir joué k − 1).
    Les courses complètes et vos courses vérifiées en ligne partent du départ : tout y compte. Un
    point sauté (jamais allumé) : le segment qui suit ne compte pas.
-3. **Départ lancé (2.118).** L'entraînement du segment N ≥ 2, ou d'un enchaînement k..m (k ≥ 2),
+3. **Départ lancé (2.117).** L'entraînement du segment N ≥ 2, ou d'un enchaînement k..m (k ≥ 2),
    part de son point de passage par un départ lancé (ou, sans lui, un départ arrêté) : ce premier
    segment n'est **jamais** compté — ni meilleur temps, ni SOB, ni segment d'or, ni « SEGMENT
    D'OR » —, c'est un temps d'entraînement ; dans un enchaînement k..m, les segments k + 1..m
@@ -186,8 +186,8 @@ fichier `saves/bests.json`). Toutes les sources s'y rejoignent :
 | Source (étiquette) | Ce qui compte |
 |---|---|
 | **Partie** | chaque course depuis le départ du niveau, terminée ou non : tout ce qu'elle a traversé en entier |
-| **Entraînement** | l'entraînement d'un segment (« Répéter un segment ») ; 2.118 : le segment 1 seulement (les autres partent d'un départ lancé, jamais comptés) |
-| **Enchaînement** | l'entraînement de plusieurs segments à la suite (ex. zone 1 → 2) ; 2.118 : sauf son premier segment s'il part d'un départ lancé |
+| **Entraînement** | l'entraînement d'un segment (« Répéter un segment ») ; 2.117 : le segment 1 seulement (les autres partent d'un départ lancé, jamais comptés) |
+| **Enchaînement** | l'entraînement de plusieurs segments à la suite (ex. zone 1 → 2) ; 2.117 : sauf son premier segment s'il part d'un départ lancé |
 | **StartPos** | après une startpos (sur le tracé de la SOB, 2.95), chaque segment **entré** ensuite |
 | **En ligne** | les courses du joueur vérifiées en ligne (jamais comptées deux fois) |
 
@@ -264,7 +264,7 @@ en doré dans le niveau en entraînement, sur les bandes des écrans d'entraîne
   quand il passe à moins de 48 px, sinon « à replacer ».
 * **Compté** : le segment où elle se trouve jamais (partiel) ; le segment suivant entré, oui.
 
-### Départ lancé (2.118)
+### Départ lancé (2.117)
 
 Comme les points de passage lancés de Trackmania : l'entraînement d'un segment N ≥ 2 (« Répéter un
 segment »), ou d'un enchaînement qui part d'un point de passage, ne fait plus rejouer au joueur le
@@ -393,7 +393,7 @@ segment »), `ui/screens/ChainTrainingScene.cpp` :
 * **L'enchaînement choisi** : départ et arrivée (choix en boucle), son meilleur (source et
   date), la somme des meilleurs de ses segments, ce qu'il reste à gagner, chacun de ses
   segments avec son meilleur et sa source, comment démarre un essai, puis
-  **Lancer l'enchaînement** (un entraînement de section de son premier point à son dernier ; 2.118 :
+  **Lancer l'enchaînement** (un entraînement de section de son premier point à son dernier ; 2.117 :
   départ lancé à son premier point, ou départ arrêté sans meilleur temps rejouable du segment d'avant
   — pouvoirs du départ et des tablettes d'avant, ou ceux choisis pour ce passage — ; chrono à ce point,
   le premier segment non compté, les suivants oui), **Regarder** (les meilleurs de ses segments rejoués à la suite, chacun
@@ -426,8 +426,8 @@ segment »), `ui/screens/ChainTrainingScene.cpp` :
   son passage rejoint la SOB unique, avec son replay exact (une seule fois).
 * **Segment d'or** (entraînement, enchaînement, startpos) : dès qu'un segment **que les règles
   comptent** bat son meilleur, un bandeau « SEGMENT D'OR · −0,055 s » le dit, avec la SOB recalculée
-  aussitôt (jamais pour le segment d'un départ lancé ou arrêté, 2.118).
-* **Départ lancé** (2.118, ci-dessus) : pendant la seconde lancée, le bandeau « DÉPART LANCÉ » et son
+  aussitôt (jamais pour le segment d'un départ lancé ou arrêté, 2.117).
+* **Départ lancé** (2.117, ci-dessus) : pendant la seconde lancée, le bandeau « DÉPART LANCÉ » et son
   compte à rebours, l'étiquette « ENTRAÎNEMENT · DÉPART LANCÉ » (« DÉPART ARRÊTÉ » au repli) ; puis
   « À VOUS ! », « Ce segment (non compté) » et son temps depuis le point ; en fin d'essai « TEMPS
   D'ENTRAÎNEMENT » et « Départ lancé : temps d'entraînement, jamais compté dans la SOB ». Une entrée non

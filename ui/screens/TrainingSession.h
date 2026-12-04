@@ -12,7 +12,7 @@
 //    (she passed it without lighting it, then fell further on and came back from the checkpoint
 //    before: a respawn) or behind where she appeared (the attempt's start) is not a boundary of
 //    this attempt: a respawn never starts a segment.
-//  * 2.118: a training of a range starting at a checkpoint starts there by a launched start
+//  * 2.117: a training of a range starting at a checkpoint starts there by a launched start
 //    (game/ghost/LaunchedStart.h: the last second of the replay holding the best of the segment
 //    before, played by that run's inputs; the time from the checkpoint) or, without it, a standing
 //    start. Its first segment never counts (a practice time); the ones after it, entered by
@@ -62,7 +62,7 @@ public:
         int startPosId = 0;          // the attempt starts from this StartPos (0: none)
         SectionTrainingStart start;  // how it started (its replay's start)
         int attempt = 0;             // its number this session (« ESSAI n »)
-        /// 2.118: the attempt starts at `from` by a launched start (its last second before `from`
+        /// 2.117: the attempt starts at `from` by a launched start (its last second before `from`
         /// played by the replay of the best of the segment before); false: a standing start there
         /// (or the level's start, or a StartPos).
         bool launched = false;
@@ -81,20 +81,20 @@ public:
     /// 2.95: the segments this attempt counts, resolved since the last call ((from, to), seconds):
     /// the statistics' segment times (a run of a classic level), by the same rules.
     std::vector<std::pair<PersonalBests::Range, float>> takeSegments();
-    /// 2.118: a launched start (the range not entered yet: inLaunch()).
+    /// 2.117: a launched start (the range not entered yet: inLaunch()).
     bool launched() const { return s_.launched && s_.training && !s_.from.empty() && !fromStartPos(); }
-    /// 2.118: the launched second, before the checkpoint `from` is crossed (nothing of it counts).
+    /// 2.117: the launched second, before the checkpoint `from` is crossed (nothing of it counts).
     bool inLaunch() const;
-    /// 2.118: a standing start at the checkpoint `from` (no launched start: no replay of the best of
+    /// 2.117: a standing start at the checkpoint `from` (no launched start: no replay of the best of
     /// the segment before).
     bool standing() const { return s_.training && !s_.from.empty() && !fromStartPos() && !s_.launched; }
-    /// 2.118: the first segment of the range counts (entered from the level's start). A launched or
+    /// 2.117: the first segment of the range counts (entered from the level's start). A launched or
     /// standing start never counts it (a practice time); the segments after it count.
     bool firstCounts() const { return s_.training && s_.from.empty() && !fromStartPos(); }
     /// An attempt from a StartPos (2.95: on the SOB path, its replay played up to it).
     bool fromStartPos() const { return s_.startPosId > 0 || s_.start.startPos.has_value(); }
     /// The chronometer when the attempt entered the range trained (0 from a standing start or the
-    /// level's start; 2.118, a launched start: when `from` was crossed, -1 before; -1 when that
+    /// level's start; 2.117, a launched start: when `from` was crossed, -1 before; -1 when that
     /// entry was not seen).
     float entryTime() const;
     /// The range trained ended at chronometer `endT`: its time from its entry (-1 when the entry

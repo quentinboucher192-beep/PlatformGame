@@ -143,7 +143,7 @@ void GameScene::onEnter() {
     refreshPowerKeys();
     const bool counted = !world_->training();  // a training (or challenge) run records nothing
     // 2.95: an attempt from a StartPos starts once the level version is known (startFromStartPos);
-    // 2.118: a launched start too (startLaunched).
+    // 2.117: a launched start too (startLaunched).
     if (opt_.training && !opt_.trainingStartPos && !opt_.trainingLaunchFrom) startTraining();
     if (!opt_.trainingNote.empty()) world_->hint(opt_.trainingNote, 4.0f);
     if (const LevelRecord* rec = g_.records.get(levelId_); rec && !opt_.training && counted) {
@@ -225,7 +225,7 @@ void GameScene::onEnter() {
         else if (const LevelFingerprint* fp = g_.online.fingerprints().get(g_.content, levelId_)) ghostHash_ = fp->hash;
         else ghostHash_ = fingerprintGameplay(g_.content, level_);
         if (opt_.training && opt_.trainingStartPos) startFromStartPos();  // 2.95: its level version known
-        else if (opt_.training && opt_.trainingLaunchFrom) startLaunched();  // 2.118
+        else if (opt_.training && opt_.trainingLaunchFrom) startLaunched();  // 2.117
         startGhosts();
     }
     if (opt_.training && opt_.trainingStartPos && !sobStart_) {
@@ -235,7 +235,7 @@ void GameScene::onEnter() {
         if (opt_.trainingLaunchFrom) startStanding(LaunchMissing::Unavailable);
         else startTraining();
     }
-    // 2.118: no level version (an « Invincible » training: its run is not the replay's): standing start.
+    // 2.117: no level version (an « Invincible » training: its run is not the replay's): standing start.
     if (opt_.training && opt_.trainingLaunchFrom && !opt_.trainingStartPos && !launchDecided_) startStanding(LaunchMissing::Unavailable);
     // 2.60.3: a section training is recorded for this computer only (never sent, never ranked):
     // its best attempt keeps its replay, which plays the segment again exactly (« Regarder »).
@@ -263,12 +263,12 @@ void GameScene::onEnter() {
         ss.to = opt_.trainingEnd;
         ss.startPosId = opt_.trainingStartPos ? opt_.trainingStartPosId : 0;
         if (opt_.training) ss.start = trainingStart();
-        ss.launched = opt_.training && !opt_.trainingStartPos && launchReplay_ != nullptr;  // 2.118: its first segment never counts
+        ss.launched = opt_.training && !opt_.trainingStartPos && launchReplay_ != nullptr;  // 2.117: its first segment never counts
         static std::map<std::string, int> attempts;  // this session's attempts, per range (« ESSAI n »)
         if (opt_.training) ss.attempt = ++attempts[ss.levelKey + "|" + ss.from + "|" + ss.to];
         session_.begin(g_, level_, std::move(ss));
     }
-    // 2.118: a standing start instead of the launched one: said (its names known now).
+    // 2.117: a standing start instead of the launched one: said (its names known now).
     if (standing_ != LaunchMissing::None) world_->hint(standingNote(), 4.5f);
     startSpectate();
     // 2.54: the player's statistics (they read the run, never change it); a classic campaign level
@@ -514,7 +514,7 @@ void GameScene::startGhosts() {
     ghostRun_.setTrailLook([this](const GhostMeta& m) { return m.mine() ? g_.cosmeticLook("trail") : g_.cosmetics.lookOr("trail", m.trail); });
     ghostRun_.begin(std::move(choices), level_, g_.content, ghostHash_, gs, opt_.training);
     // The ghosts start where they passed the attempt's start (its checkpoint; 2.95: from a StartPos,
-    // the start of the replay played up to it, whose chronometer the attempt goes on with; 2.118: a
+    // the start of the replay played up to it, whose chronometer the attempt goes on with; 2.117: a
     // launched start, its checkpoint: they cross it with Nova, at the hand-off).
     const LevelObject* cp = nullptr;
     for (const LevelObject& o : level_.objects)
@@ -695,7 +695,7 @@ void GameScene::startFromStartPos() {
 }
 
 void GameScene::startLaunched() {
-    // 2.118: the replay that holds the best of the segment before the range (the player's Sum of
+    // 2.117: the replay that holds the best of the segment before the range (the player's Sum of
     // Best), played quietly from its own start up to 1 s before it crossed the range's checkpoint
     // (stepPreroll); then that second on screen, by its own inputs (fixedUpdate). Without it: a
     // standing start at the checkpoint, said — never a state made up.
@@ -756,7 +756,7 @@ void GameScene::finishPreroll() {
     world_->silent = false;
     g_.app.input().consumePlayerInput();  // what was pressed while it was prepared counts for nothing
     if (!ok && launchReplay_) {
-        // 2.118: that replay no longer plays the same: a standing start at the checkpoint, said.
+        // 2.117: that replay no longer plays the same: a standing start at the checkpoint, said.
         PlayOptions o = opt_;
         o.trainingLaunchFrom.reset();
         o.trainingNote = "Le meilleur de " + session_.pointName(*opt_.trainingLaunchFrom, true) + " → " + session_.pointName(opt_.trainingCheckpoint, false) +
@@ -784,7 +784,7 @@ void GameScene::finishPreroll() {
     if (const auto* cp = opt_.trainingEnd.empty() ? nullptr : dynamic_cast<const CheckpointEntity*>(world_->entity(opt_.trainingEnd)))
         endLitBefore_ = cp->activated();
     if (launchReplay_) {
-        // 2.118: the launched second, by that replay's own inputs from its next step; the time (the
+        // 2.117: the launched second, by that replay's own inputs from its next step; the time (the
         // HUD's, the ghosts') starts at the checkpoint. What that run's level said while it was
         // prepared (its titles, its hints: display only, never the simulation) is not shown now.
         world_->messages().clear();
@@ -801,7 +801,7 @@ void GameScene::drawPreroll() {
     const float W = ui.screenW(), H = ui.screenH();
     ui.r().fillRect({0, 0, W, H}, Color{6, 9, 20, 255});
     const float room = std::min(W - ui.s(80), ui.s(900)), x = W * 0.5f - room * 0.5f;
-    // 2.118: a launched start is prepared the same way, up to 1 s before the checkpoint.
+    // 2.117: a launched start is prepared the same way, up to 1 s before the checkpoint.
     const bool launch = launchReplay_ != nullptr && opt_.trainingLaunchFrom.has_value();
     const std::string title = launch ? "Préparation du départ lancé…" : "Préparation de la startpos…";
     const float tf = ui.fitFont(title, FontFace::Title, 34, room, 0.6f);
@@ -1178,7 +1178,7 @@ void GameScene::fixedUpdate(float dt) {
     if (!tutorialCard_.empty()) return;
     // A power offer waits for the player's answer (PowerChoiceScene): nothing is simulated
     // or recorded until it comes. Scripted runs leave the power unless told otherwise.
-    // 2.118: the launched second: the replay's own inputs (its power choice, its cinematic skip),
+    // 2.117: the launched second: the replay's own inputs (its power choice, its cinematic skip),
     // the player's ignored.
     const bool launched = launching();
     uint8_t choice = 0;
@@ -1215,7 +1215,7 @@ void GameScene::fixedUpdate(float dt) {
         frame.choice = choice;
         // 2.91: training's marks (a StartPos, a measure point), read by the world after this step.
         if (!ended_ && opt_.training && !(frame.flags & InputFrame::SkipCinematic)) frame.flags |= session_.takeFlags();
-        // 2.118: after the hand-off, that run's direction kept while the player holds nothing.
+        // 2.117: after the hand-off, that run's direction kept while the player holds nothing.
         if (launch_) frame = launch_->frame(frame);
     }
     if (!ended_) recorder_.recordInput(frame);
@@ -1224,7 +1224,7 @@ void GameScene::fixedUpdate(float dt) {
     if (launch_) {
         launch_->afterStep(*world_);
         if (launched && launch_->handedOff()) {
-            // 2.118: the checkpoint crossed: Nova is the player's, the time starts (its split, the
+            // 2.117: the checkpoint crossed: Nova is the player's, the time starts (its split, the
             // ghosts' start point).
             handedFor_ = 0.0f;
             if (launch_->reached() && !world_->timer().splits().empty())
@@ -1722,9 +1722,9 @@ void GameScene::update(float dt) {
             if (!ghostRun_.visible()) world_->hint(Glyphs::keyAndButton(in, Action::GhostToggle) + " : afficher les fantômes (masqués)", 2.5f);
         }
     }
-    // 2.118: « À VOUS », a moment after the hand-off of a launched start.
+    // 2.117: « À VOUS », a moment after the hand-off of a launched start.
     if (handedFor_ >= 0.0f) handedFor_ += dt;
-    // A power tablet with every slot taken: ask which power to keep (live play only; 2.118: in the
+    // A power tablet with every slot taken: ask which power to keep (live play only; 2.117: in the
     // launched second, the replay's own answer).
     if (!ended_ && world_->powerOffer() && !pendingChoice_ && !script_.active() && !launching()) {
         g_.app.pushScene(std::make_unique<PowerChoiceScene>(g_, *this));
@@ -1819,10 +1819,10 @@ void GameScene::update(float dt) {
 
 SectionTrainingStart GameScene::trainingStart() const {
     // 2.95: from a StartPos, the start of the replay played up to it (its setup), which the attempt
-    // goes on from: its own replay starts the same way (2.118: a launched start too).
+    // goes on from: its own replay starts the same way (2.117: a launched start too).
     if (sobStart_) return sobSetup_;
     SectionTrainingStart s;
-    s.checkpointId = opt_.trainingCheckpoint;  // 2.118: a standing start there (no launched start)
+    s.checkpointId = opt_.trainingCheckpoint;  // 2.117: a standing start there (no launched start)
     if (opt_.spawn) {
         s.hasSpawn = true;
         s.spawn = *opt_.spawn;
@@ -1840,7 +1840,7 @@ void GameScene::startTraining() {
 
 void GameScene::trainingSegmentDone() {
     ended_ = true;
-    const float total = world_->timer().elapsed();  // the attempt's chronometer (2.118: a launched start's, that replay's)
+    const float total = world_->timer().elapsed();  // the attempt's chronometer (2.117: a launched start's, that replay's)
     // The segment's comparison is its last split (the run itself is not over: no finish).
     if (opt_.trainingEnd.empty()) ghostRun_.finish(total);  // a segment ending at the exit (its time origin taken off)
     // 2.91: the range's best before (every source: the ONE Sum of Best), then the attempt joins
@@ -1854,7 +1854,7 @@ void GameScene::trainingSegmentDone() {
         if (rd.exact()) replay = rd.encode();
     }
     const PersonalBests::Added added = commitBests(opt_.trainingEnd.empty() ? total : -1.0f, replay.empty() ? nullptr : &replay);
-    // 2.95: the range's time runs from its entry (2.118: a launched start's hand-off), never from the
+    // 2.95: the range's time runs from its entry (2.117: a launched start's hand-off), never from the
     // start of the attempt; an entry not seen (passed before a fall beyond it) counts nothing.
     const float t = opt_.trainingStartPos ? total - attemptStart_ : session_.rangeTime(total);
     entryMissed_ = t < 0.0f;
@@ -1872,7 +1872,7 @@ void GameScene::trainingSegmentDone() {
         const PersonalBests::Range range{opt_.trainingCheckpoint, opt_.trainingEnd};
         trainingNewBest_ = std::find(added.newBests.begin(), added.newBests.end(), range) != added.newBests.end();
         // The statistics' segment times (they travel with the copy of the progression): the range
-        // when the rules count it (from the level's start; 2.118: never a launched or standing start's
+        // when the rules count it (from the level's start; 2.117: never a launched or standing start's
         // first segment, a practice time).
         if (playStats_ && !session_.chain() && session_.firstCounts()) playStats_->noteTrainingSegment(opt_.trainingCheckpoint, opt_.trainingEnd, t);
     }
@@ -2069,7 +2069,7 @@ void GameScene::drawTrainingBanner() {
     } else {
         if (session_.chain())
             what = "ENCHAÎNEMENT · " + session_.pointName(opt_.trainingCheckpoint, true) + " → " + session_.pointName(opt_.trainingEnd, false) + " · ";
-        // 2.118: how the attempt starts (its first segment never counts then).
+        // 2.117: how the attempt starts (its first segment never counts then).
         if (session_.launched()) what += "DÉPART LANCÉ · ";
         else if (session_.standing()) what += "DÉPART ARRÊTÉ · ";
     }
@@ -2104,7 +2104,7 @@ void GameScene::drawTrainingBanner() {
             lines.push_back({(session_.chain() ? "Record de l'enchaînement " : "Meilleur segment ") + formatGhostTime(trainingBestBefore_) + " (" +
                                  formatGhostDelta(segmentTime_ - trainingBestBefore_) + ")",
                              th.textDim, false});
-        // 2.118: a launched or standing start: a practice time (its first segment never counts).
+        // 2.117: a launched or standing start: a practice time (its first segment never counts).
         if (!opt_.trainingStartPos && !session_.firstCounts())
             lines.push_back({session_.chain() ? (session_.launched() ? "Départ lancé : le premier segment ne compte pas, les suivants oui"
                                                                      : "Départ arrêté : le premier segment ne compte pas, les suivants oui")
@@ -2139,7 +2139,7 @@ void GameScene::drawTrainingBanner() {
     if (!session_.chain() && !opt_.trainingStartPos) drawTrainingRefs(tagRect, b);
     else trainingRefsRect_ = {};
     if (segmentBanner_ <= 0.0f) {
-        // 2.118: the launched second (« DÉPART LANCÉ », its countdown), then « À VOUS », at its place.
+        // 2.117: the launched second (« DÉPART LANCÉ », its countdown), then « À VOUS », at its place.
         if (bannerShown()) drawLaunchBanner(b);
         return;
     }
@@ -2182,7 +2182,7 @@ GameScene::TrainingLayout GameScene::trainingLayout() const {
 }
 
 void GameScene::drawLaunchBanner(const Rect& place) {
-    // 2.118: the launched second, said while it plays (the player's inputs ignored, its countdown),
+    // 2.117: the launched second, said while it plays (the player's inputs ignored, its countdown),
     // then « À VOUS » a moment (the direction kept when nothing is held). Centred at the place of
     // the attempt's banner (kept clear by the other panels), each text measured to its room.
     if (!launch_ || !world_) return;
@@ -2245,7 +2245,7 @@ void GameScene::drawTrainingRefs(const Rect& tagRect, const Rect& banner) {
     std::string bestLabel = "Meilleur segment";
     if (const PersonalBests::Record* rec = g_.bests.record(levelKey(), opt_.trainingCheckpoint, opt_.trainingEnd); rec && rec->best > 0.0f)
         bestLabel += " · " + i18n::tr(bestSourceLabel(rec->source));  // translated first: its context is never shown
-    // And this attempt, from its entry (2.118: a launched start's hand-off; nothing in the launched
+    // And this attempt, from its entry (2.117: a launched start's hand-off; nothing in the launched
     // second). A launched or standing start's segment is a practice time, never counted: said so.
     const float now = world_->timer().elapsed(), entry = session_.entryTime();
     float mine = -1.0f;

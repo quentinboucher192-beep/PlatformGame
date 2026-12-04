@@ -6,7 +6,7 @@
 // 2.95: a StartPos lies on the SOB path (placed, moved along it, refused off it or twice in one
 // place); F5 to F8 act in every training; a checkpoint lit only after a fall beyond it never starts
 // a segment (TrainingSession).
-// 2.118: segment N ≥ 2 starts with a launched start (that run's last second, then Nova at the
+// 2.117: segment N ≥ 2 starts with a launched start (that run's last second, then Nova at the
 // checkpoint in its state there; R starts it again), its fallbacks, what it counts, its banner.
 
 #include <SDL3/SDL.h>
@@ -468,7 +468,7 @@ TEST_CASE("training screens: StartPos and measure points added, moved by the pix
 
 namespace {
 
-/// 2.118: the key of a level version as a training of it keeps it (GameScene::levelKey): its official
+/// 2.117: the key of a level version as a training of it keeps it (GameScene::levelKey): its official
 /// fingerprint, else its gameplay's.
 std::string trainingHash(GameServices& g, const std::string& levelId) {
     auto level = g.content.loadLevel(levelId);
@@ -484,7 +484,7 @@ Vec2 checkpointFeet(const LevelData& level, const std::string& id) {
     return {};
 }
 
-/// 2.118: « Répéter un segment » on segment `to` of `levelId` from checkpoint `from` (its segment before
+/// 2.117: « Répéter un segment » on segment `to` of `levelId` from checkpoint `from` (its segment before
 /// starting at `before`, "" the level's start), as GhostSetupScene launches it.
 GameScene* launchTraining(Rig& rig, const std::string& levelId, const std::string& before, const std::string& from, const std::string& to) {
     auto level = rig.g->content.loadLevel(levelId);
