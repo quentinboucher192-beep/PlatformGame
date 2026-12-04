@@ -37014,6 +37014,12 @@
    ]
   },
   {
+   "fr": "IA du TAS : les plateformes mobiles et l'horloge des zones. L'IA mesure où une course perd du temps aux plateformes mobiles (à les attendre, tombée, à remonter) avec l'horloge de leur zone, et peut proposer aux essayeurs des plans d'embarquement qui les prennent au bon moment de leur cycle. Mesuré (neuf paires d'entraînements de 20 min sur sylvanox_01 et pyralis_04) : ils passent les plateformes plus tôt quand une amélioration change leur phase, mais ne gagnent pas en moyenne ; ils restent donc éteints par défaut (--platforms).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "IA du TAS : non",
    "where": [
     "ui/screens/AdminTas.cpp"

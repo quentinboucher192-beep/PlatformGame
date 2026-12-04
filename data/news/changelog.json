@@ -1,4 +1,7 @@
 {
+  "2.120.0": [
+    "IA du TAS : les plateformes mobiles et l'horloge des zones. L'IA mesure où une course perd du temps aux plateformes mobiles (à les attendre, tombée, à remonter) avec l'horloge de leur zone, et peut proposer aux essayeurs des plans d'embarquement qui les prennent au bon moment de leur cycle. Mesuré (neuf paires d'entraînements de 20 min sur sylvanox_01 et pyralis_04) : ils passent les plateformes plus tôt quand une amélioration change leur phase, mais ne gagnent pas en moyenne ; ils restent donc éteints par défaut (--platforms)."
+  ],
   "2.119.0": [
     "IA du TAS : le planificateur d'arène. Dans une arène, l'IA planifie le combat (quel ennemi d'abord, où se placer, quand frapper, tirer ou esquiver), le joue dans le vrai jeu et le propose aux essayeurs, avec des coups visés (un tir vers le haut ou en diagonale sur un ennemi volant). Mesuré (trois paires d'entraînements de 20 min) : sur sylvanox_03, la meilleure course gagne 19,7 s en moyenne (l'arène de 14 ennemis vidée en 26 s au lieu de 46) ; sur confins_01, une course trouvée sur deux graines de trois contre une sans, la meilleure en 7:15.592. L'onglet IA le dit dans ses pensées."
   ],
