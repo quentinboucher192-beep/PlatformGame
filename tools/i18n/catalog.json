@@ -57458,6 +57458,12 @@
    ]
   },
   {
+   "fr": "Outil TAS : l'assemblage hors entraînement (--assemble) cherche depuis l'avance — une course arrivée plus tôt à un point de passage dans un autre état est continuée par la recherche jusqu'au suivant, puis raccordée à la meilleure course ; chaque course rendue est rejouée et vérifiée. Dans les entraînements, cette recherche reste éteinte par défaut (--research) : mesurée, elle n'y a pas encore payé son coût.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outils admin",
    "where": [
     "ui/screens/MainMenuScene.cpp"
@@ -69837,6 +69843,12 @@
    "fr": "Requête trop volumineuse (maximum {0} octets).",
    "where": [
     "server/src/http.ts"
+   ]
+  },
+  {
+   "fr": "research",
+   "where": [
+    "game/tas/TasProgress.cpp"
    ]
   },
   {
