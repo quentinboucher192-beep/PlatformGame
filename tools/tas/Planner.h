@@ -31,6 +31,7 @@
 #include "engine/core/Math.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/raid/nav/BodySim.h"
+#include "game/raid/nav/Terrain.h"
 #include "tools/tas/RouteHint.h"
 
 namespace cosmic {
@@ -39,10 +40,6 @@ class GameWorld;
 class PhysicsWorld;
 struct LevelData;
 }  // namespace cosmic
-
-namespace cosmic::raid::nav {
-class Terrain;
-}
 
 namespace cosmic::tas {
 
@@ -104,9 +101,11 @@ struct PlanGoal {
 
 /// The search itself, on any physics (the unit tests call it on a world of their own). `terrain`
 /// (may be null): the moving platforms, crumbling platforms and surroundings of the level's copy,
-/// already synced and `plan`ned; `ph` is then its physics.
+/// already synced and `plan`ned; `ph` is then its physics. `from` (2.121, the route planner's legs): the terrain's run to
+/// go on from (its moving platforms at that step, its crumbling platforms as it left them); null: from now.
 std::vector<Plan> planOn(const raid::nav::BodySim& sim, const raid::nav::Body& start, uint32_t prevHeld, const PhysicsWorld& ph, raid::nav::Terrain* terrain,
-                         float killY, const PlanGoal& goal, const PlanBudget& budget, PlanStats* stats = nullptr);
+                         float killY, const PlanGoal& goal, const PlanBudget& budget, PlanStats* stats = nullptr,
+                         const raid::nav::Terrain::Run* from = nullptr);
 
 /// Speed caps beyond the body's kit (the level's bounce pads, moving platforms, powers it may still
 /// be given): what lowerBoundSeconds may never be faster than.

@@ -184,7 +184,7 @@ struct PNode {
 }  // namespace
 
 std::vector<Plan> planOn(const BodySim& sim, const Body& start, uint32_t prevHeld, const PhysicsWorld& ph, Terrain* terrain, float killY, const PlanGoal& goal,
-                         const PlanBudget& budget, PlanStats* stats) {
+                         const PlanBudget& budget, PlanStats* stats, const Terrain::Run* from) {
     const auto t0 = std::chrono::steady_clock::now();
     const Kit& kit = sim.kit();
     const PlayerConfig& cfg = sim.config();
@@ -216,7 +216,10 @@ std::vector<Plan> planOn(const BodySim& sim, const Body& start, uint32_t prevHel
     root.b = start;
     root.b.airJumpsUsed = root.b.dashes = root.b.impulses = root.b.wallJumps = 0;
     root.held = prevHeld;
-    if (terrain) terrain->begin(root.run);
+    if (terrain) {
+        if (from) root.run = *from;
+        else terrain->begin(root.run);
+    }
     root.score = score(root.b);
     tree.push_back(root);
     std::vector<int> beam{0};

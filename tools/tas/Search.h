@@ -46,6 +46,7 @@
 #include "game/online/OnlineTypes.h"
 #include "tools/tas/Course.h"
 #include "tools/tas/Planner.h"
+#include "tools/tas/Route.h"
 
 namespace cosmic {
 class ContentDatabase;
@@ -237,6 +238,15 @@ struct SearchOptions {
     static inline std::atomic<bool> platformPlansByDefault{false};
     bool platformPlans = platformPlansByDefault.load();
     int platformEvery = 8;
+    /// 2.121 (tools/tas/Route.h, docs/TAS.md « Le graphe de routes »): the route graph of the section (the places where
+    /// Nova can stand, joined by the moves found by simulating her physics), its fastest itinerary from the beam's state —
+    /// and the fastest through other floors — to the section's end, the planner's copy aimed at each floor of it in turn:
+    /// those plans played in the real world and offered to the beam as leads (source "route"), on their merit. At the
+    /// section's start, then every `routeEvery` generations from the beam's best state on the ground. Process-wide
+    /// (routePlansByDefault): --routes / --no-routes; the default is the A/B's (docs/TAS.md).
+    static inline std::atomic<bool> routePlansByDefault{false};
+    bool routePlans = routePlansByDefault.load();
+    int routeEvery = 24;
 };
 
 /// 2.120: what the boarding planner did in a search (all threads).
@@ -299,6 +309,7 @@ struct SearchOutcome {
     PlanStats planner;                         // what the planner did, all threads
     ArenaStats arena;                          // 2.119: what the arena planner did, all threads
     PlatformStats platform;                    // 2.120: what the boarding planner did, all threads
+    RouteStats route;                          // 2.121: what the route planner did, all threads
     /// Arrivals EARLIER than the best run at a section's end that did not re-join it (their world
     /// out of phase for its next sections): the run from the load through that section, for the
     /// phase realignment (tools/tas/Phase.h, docs/TAS.md « Le réalignement de phase »). The earliest

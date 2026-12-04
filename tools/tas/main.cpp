@@ -90,6 +90,7 @@
 #include "tools/tas/Trajectory.h"
 #include "tools/tas/Arena.h"
 #include "tools/tas/Platform.h"
+#include "tools/tas/Route.h"
 #include "tools/tas/Wait.h"
 #include "tools/tas/ValueTrain.h"
 
@@ -116,6 +117,7 @@ int usage() {
                  "        [--advice fichier] [--no-assembly] [--research] [--no-research] [--mid-joins] [--assemble replay]... [--assembly-dump dossier]\n"
                  "        [--no-waits] [--waits-report [--waits-out dossier]] [--no-arena] [--arena-report replay...] [--arena-search replay]\n"
                  "        [--platforms] [--platform-rounds] [--platform-report replay... [--platform-joins] [--platform-plans]]\n"
+                 "        [--routes] [--no-routes] [--route-report replay... [--route-plans]]\n"
                  "        [--guide replay.cprz [--guide-name joueur]]...\n"
                  "        [--phase] [--phase-source replay]... [--phase-budget minutes] [--realign replay [--realign-through n] [--realign-source replay]... [--realign-out fichier]]\n"
                  "        [--branch replay [--branch-through n] [--branch-out dossier] [--branch-share f]]\n"
@@ -445,6 +447,12 @@ int main(int argc, char** argv) {
     // --platforms turns it on (--platform-rounds too, with the round on a passage), --no-platforms keeps it off.
     tas::SearchOptions::platformPlansByDefault = (flag("--platforms") || flag("--platform-rounds")) && !flag("--no-platforms");
     opt.platformPlans = tas::SearchOptions::platformPlansByDefault.load();
+    // 2.121: the route graph (Route.h), for every search of the process (the beam's leads) and a training's round on the
+    // section where its itinerary, played in the real game, beats the best run: --routes / --no-routes (the A/B of
+    // docs/TAS.md decides the default: kRoutesByDefault).
+    constexpr bool kRoutesByDefault = false;
+    tas::SearchOptions::routePlansByDefault = kRoutesByDefault ? !flag("--no-routes") : (flag("--routes") && !flag("--no-routes"));
+    opt.routePlans = tas::SearchOptions::routePlansByDefault.load();
     opt.wholeRoundSections = flag("--whole-round-sections");  // 2.113: the first phase's sections may take the rest of the round (measured, off)
     // 2.113: in a training with the portfolio, --first-refine <s>: the first run found refined that long, then the round ends
     // and the next ones improve it section by section (-1, the default: to the round's end).
@@ -877,6 +885,154 @@ int main(int argc, char** argv) {
                         for (const tas::ArenaFight& pf : tas::studyArenas(sim, whole))
                             if (pf.zone == f.zone) std::printf("      %s\n", tas::describeFight(pf).c_str());
                     }
+                }
+                sim.give(std::move(from));
+            }
+        }
+        return finish(TasPhase::Stopped, "", 0);
+    }
+    // 2.121 (tools/tas/Route.h, docs/TAS.md « Le graphe de routes »): --route-report <replay>... — each section of each run
+    // against the route graph built from the run's world at the section's start: the fastest itinerary to its end with what
+    // Nova carries, the ways through other floors, the run's own floors and moves (its double jumps); with --route-plans,
+    // the route planner's plan along the fastest itinerary (and the second way), and the planner's own, played in the real
+    // game from the run's state at the section's start: when each reaches the section's end. Then nothing else.
+    // --route-survey: the same without a run — each section's graph built from the level as it loads (its doors as placed,
+    // the start's powers), from the checkpoint before it (the start) to its end: whether the graph has an itinerary, and how
+    // many through other floors (choosing a level with routes to try).
+    if (flag("--route-survey")) {
+        tas::Course course(*level, content, category);
+        tas::Sim sim(content, *level, course, category);
+        sim.arena().restore(sim.origin());
+        const auto& wps = course.waypoints();
+        int found = 0, several = 0;
+        for (size_t s = 0; s < course.sectionEnds().size(); ++s) {
+            const int target = course.sectionEnds()[s];
+            const Vec2 from = s == 0 ? sim.world().player().feet() : wps[static_cast<size_t>(course.sectionEnds()[s - 1])].feet;
+            const Rect goal = tas::waypointBox(sim.world(), course, target);
+            tas::RouteGraph g;
+            tas::RouteGraph::Options o;
+            o.x0 = std::min(from.x, goal.x) - 640.0f;
+            o.x1 = std::max(from.x, goal.right()) + 640.0f;
+            for (int open = 0; open < 2; ++open) {
+                o.openDoors = open == 1;
+                g.build(sim.world(), content, o);
+                const std::vector<tas::RouteGraph::Itinerary> its = g.alternatives(g.locate(from), goal, g.carried(sim.world().player()), 12, tas::RouteStudy::kRatio);
+                if (its.empty() && !open) continue;
+                std::printf("  section %zu : %s%zu itinéraire(s) par d'autres sols à 50 %%%s%s (%d places, %zu mouvements, %.0f ms)\n", s + 1, open ? "portes ouvertes, " : "", its.size(),
+                            its.empty() ? "" : (", le plus rapide " + std::to_string(its.front().seconds()) + " s").c_str(),
+                            its.size() > 1 ? (", le 2e " + std::to_string(its[1].seconds()) + " s").c_str() : "", g.size(), g.edgeCount(), g.stats().ms);
+                found += its.empty() ? 0 : 1;
+                several += its.size() > 1 ? 1 : 0;
+                break;
+            }
+        }
+        std::printf("%s : %zu sections, %d avec un itinéraire, %d avec plusieurs\n", levelId.c_str(), course.sectionEnds().size(), found, several);
+        return finish(TasPhase::Stopped, "", 0);
+    }
+    if (flag("--route-report")) {
+        tas::Course course(*level, content, category);
+        tas::Sim sim(content, *level, course, category);
+        for (size_t i = 2; i + 1 < args.size(); ++i) {
+            if (args[i] != "--route-report" || args[i + 1].rfind("--", 0) == 0) continue;
+            std::vector<InputFrame> r;
+            std::string why;
+            if (!tas::readSeedReplay(args[i + 1], levelId, r, why)) return finish(TasPhase::Failed, "Course illisible : " + why, 2);
+            const tas::RunStudy g = sim.study(r);
+            const tas::RouteStudy rs = tas::studyRoutes(sim, g, content);
+            std::printf("course %s : %s ; graphe des routes de ses %zu sections en %.1f s\n", args[i + 1].c_str(), g.finishes() ? formatRunTime(clockMs(g.clock)).c_str() : "ne finit pas",
+                        rs.sections.size(), rs.ms / 1000.0);
+            for (const tas::RouteSection& s : rs.sections) std::printf("  %s\n", tas::describeRouteSection(s).c_str());
+            // The run's first double jump (and when the double jump was first available: from the start, cfg.airJumps).
+            {
+                sim.arena().restore(sim.origin());
+                int last = -1;
+                bool wasGrounded = true;
+                for (size_t k = 0; k < g.exitAt && k < r.size(); ++k) {
+                    const Player::Motion mo = sim.world().player().motion();
+                    if (!mo.grounded && !wasGrounded && last >= 0 && mo.airJumpsLeft < last && mo.state != PlayerState::WallSlide) {
+                        std::printf("  premier double saut de la course : %.3f s (image %zu, pieds (%.0f, %.0f))\n", static_cast<double>(g.clockAt[k]), k,
+                                    static_cast<double>(sim.world().player().feet().x), static_cast<double>(sim.world().player().feet().y));
+                        break;
+                    }
+                    last = mo.airJumpsLeft;
+                    wasGrounded = mo.grounded;
+                    sim.arena().step(r[k]);
+                }
+                std::printf("  sauts en l'air de Nova dès le départ : %d\n", sim.world().player().airJumpCount());
+            }
+            if (!flag("--route-plans")) continue;
+            tas::Planner planner(course, &content);
+            tas::RoutePlanner along(course);
+            for (const tas::RouteSection& s : rs.sections) {
+                if (!s.found) continue;
+                size_t f0 = g.sectionStart(static_cast<size_t>(s.section));
+                sim.arena().restore(sim.origin());
+                for (size_t k = 0; k < f0; ++k) sim.arena().step(r[k]);
+                // (the run's own frames while Nova is not in control: the intro, a cinematic)
+                auto control = [&] {
+                    const PlayerState st = sim.world().player().state();
+                    return !sim.world().cinematic().active() && sim.world().state() == WorldState::Playing && !sim.world().powerOffer() && st != PlayerState::Hidden &&
+                           st != PlayerState::Respawn && st != PlayerState::Dead;
+                };
+                while (f0 < r.size() && !control())
+                    sim.arena().step(r[f0++]);
+                auto from = sim.take();
+                sim.arena().save(*from);
+                const tas::Progress here = sim.measure(0);
+                const int target = course.sectionEnds()[static_cast<size_t>(s.section)];
+                const uint32_t held = f0 > 0 ? r[f0 - 1].held : 0u;
+                // When a plan's frames, played in the real game from `from`, end the section (negative: never).
+                auto play = [&](const std::vector<InputFrame>& frames, float* furthest) {
+                    sim.arena().restore(*from);
+                    int wp = here.waypoint;
+                    float best = 0.0f;
+                    // (then a few frames more, the direction held: the copy's arrival is a step before the game's)
+                    InputFrame tail;
+                    if (!frames.empty()) tail.held = frames.back().held & ~tas::keyBit(Action::Jump), tail.moveX = frames.back().moveX;
+                    for (size_t k = 0; k < frames.size() + 30; ++k) {
+                        InputFrame f = k < frames.size() ? frames[k] : tail;
+                        if (k == frames.size() && k > 0) f.pressed = 0, f.released = frames.back().held & ~tail.held;
+                        else if (k > frames.size()) f.pressed = f.released = 0;
+                        sim.arena().step(f);
+                        if (sim.broken(here.deaths)) break;
+                        const tas::Progress pr = sim.measure(wp);
+                        wp = pr.waypoint;
+                        best = std::max(best, pr.potential);
+                        if (pr.waypoint > target) return sim.world().timer().elapsed();
+                    }
+                    if (furthest) *furthest = best;
+                    return -1.0f;
+                };
+                const float runEnd = s.clockFrom + s.runSeconds;
+                std::printf("  section %d (la course la finit à %.3f s) :\n", s.section + 1, static_cast<double>(runEnd));
+                sim.arena().restore(*from);
+                std::shared_ptr<const tas::RouteGraph> graph = tas::routeGraphFor(sim.world(), course, content, s.section, s.mechanism);
+                const Rect goal = tas::waypointBox(sim.world(), course, target);
+                const std::vector<tas::RouteGraph::Itinerary> alts =
+                    graph->alternatives(graph->locate(sim.world().player().feet()), goal, graph->carried(sim.world().player()), 3, tas::RouteStudy::kRatio);
+                for (size_t a = 0; a < alts.size(); ++a) {
+                    sim.arena().restore(*from);
+                    const auto p0 = std::chrono::steady_clock::now();
+                    const tas::Plan pl = along.along(sim.world(), *graph, alts[a], target, held, opt.plannerBudget);
+                    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - p0).count();
+                    float furthest = 0.0f;
+                    const float at = play(pl.frames, &furthest);
+                    std::string floors;
+                    for (size_t k = 0; k < alts[a].segments.size(); ++k) floors += (k ? "-" : "") + std::to_string(alts[a].segments[k]);
+                    std::printf("    itinéraire %zu (%s, le graphe %.3f s) : plan de %zu images%s, %s (%.0f ms)\n", a + 1, floors.c_str(), static_cast<double>(alts[a].seconds()),
+                                pl.frames.size(), pl.arrives ? " (arrive dans la copie)" : "",
+                                at >= 0.0f ? ("fin de section à " + std::to_string(at) + " s (" + std::to_string(runEnd - at) + " s d'avance)").c_str()
+                                           : ("ne la finit pas (progression " + std::to_string(static_cast<int>(furthest)) + ")").c_str(),
+                                ms);
+                }
+                sim.arena().restore(*from);
+                for (const tas::Plan& pl : planner.propose(sim.world(), target, held, opt.plannerBudget)) {
+                    float furthest = 0.0f;
+                    const float at = play(pl.frames, &furthest);
+                    std::printf("    planificateur : plan de %zu images, %s\n", pl.frames.size(),
+                                at >= 0.0f ? ("fin de section à " + std::to_string(at) + " s (" + std::to_string(runEnd - at) + " s d'avance)").c_str()
+                                           : ("ne la finit pas (progression " + std::to_string(static_cast<int>(furthest)) + ")").c_str());
+                    break;
                 }
                 sim.give(std::move(from));
             }
@@ -2146,6 +2302,160 @@ int main(int argc, char** argv) {
         say(line);
         return plan;
     };
+    // 2.121 (tools/tas/Route.h, docs/TAS.md « Le graphe de routes »): each section of the best run against the route graph
+    // (built from the run's world at the section's start: the places where Nova can stand, joined by the moves found by
+    // simulating her physics), and the route planner along its fastest itineraries from the run's state there, played in
+    // the real game. A plan that ends the section sooner, the best run's rest taken up after it: a faster run verified at
+    // once (source "route"); otherwise, when one ends it kRouteFocus s sooner at least, the round on that section (like a
+    // wait's: every essayeur there, the plans offered to the beam as leads, an early arrival carried by a branch).
+    const bool routesOn = tas::SearchOptions::routePlansByDefault.load();
+    constexpr float kRouteSay = 0.25f;    // s: a graph's itinerary this much faster than the best run is said
+    constexpr float kRouteFocus = 0.25f;  // s: a plan that ends the section this much sooner gets a round
+    constexpr int kRouteRounds = 2;       // rounds given to the same section at most
+    auto planRoutes = [&](tas::Sim& sim, const std::vector<InputFrame>& run, const std::function<bool(const std::string&)>& skip) -> std::optional<WaitPlan> {
+        const auto t0 = std::chrono::steady_clock::now();
+        const tas::RunStudy g = sim.study(run);
+        if (!g.finishes()) return std::nullopt;
+        const tas::RouteStudy rs = tas::studyRoutes(sim, g, content);
+        std::optional<WaitPlan> plan;
+        tas::Course rc(*level, content, category);
+        tas::RoutePlanner along(rc);
+        int64_t steps = 0;
+        float bestGain = 0.0f;
+        const tas::RouteSection* seen = nullptr;
+        for (const tas::RouteSection& s : rs.sections) {
+            say("Graphe des routes : " + tas::describeRouteSection(s));
+            if (!s.found || s.mechanism) continue;
+            if (s.gap() >= kRouteSay && (!seen || s.gap() > seen->gap())) seen = &s;
+        }
+        if (director && seen)
+            director->think(tas::Thought{"observe", "route_seen",
+                                         {static_cast<double>(seen->fastest.seconds()), static_cast<double>(seen->section + 1), static_cast<double>(seen->runSeconds),
+                                          static_cast<double>(seen->routes)},
+                                         {}});
+        for (const tas::RouteSection& s : rs.sections) {
+            if (!s.found || s.mechanism || training.stop.load()) continue;
+            const std::string key = "route:" + std::to_string(s.section);
+            if (skip(key)) continue;
+            // The run's state at the section's start (its own frames while Nova is not in control: the intro, a cinematic).
+            size_t f0 = g.sectionStart(static_cast<size_t>(s.section));
+            sim.arena().restore(sim.origin());
+            for (size_t k = 0; k < f0; ++k) sim.arena().step(run[k]);
+            auto control = [&] {
+                const GameWorld& W = sim.world();
+                const PlayerState st = W.player().state();
+                return !W.cinematic().active() && W.state() == WorldState::Playing && !W.powerOffer() && st != PlayerState::Hidden && st != PlayerState::Respawn &&
+                       st != PlayerState::Dead;
+            };
+            while (f0 < run.size() && !control()) sim.arena().step(run[f0++]);
+            steps += static_cast<int64_t>(f0);
+            auto from = sim.take();
+            sim.arena().save(*from);
+            const tas::Progress here = sim.measure(0);
+            const int target = rc.sectionEnds()[static_cast<size_t>(s.section)];
+            const uint32_t held = f0 > 0 ? run[f0 - 1].held : 0u;
+            const float runEnd = s.clockFrom + s.runSeconds;
+            std::shared_ptr<const tas::RouteGraph> graph = tas::routeGraphFor(sim.world(), rc, content, s.section, false);
+            const std::vector<tas::RouteGraph::Itinerary> its = graph->alternatives(graph->locate(sim.world().player().feet()), tas::waypointBox(sim.world(), rc, target),
+                                                                                  graph->carried(sim.world().player()), 3, tas::RouteStudy::kRatio);
+            WaitPlan w;
+            w.source = "route";
+            w.key = key;
+            w.seconds = s.runSeconds;
+            w.section = s.section;
+            float bestAt = -1.0f;
+            for (const tas::RouteGraph::Itinerary& it : its) {
+                sim.arena().restore(*from);
+                const tas::Plan pl = along.along(sim.world(), *graph, it, target, held, opt.plannerBudget);
+                if (pl.frames.empty()) continue;
+                // Played in the real game: where it ends the section (a few frames more, the direction held: the copy's arrival
+                // is a step before the game's).
+                sim.arena().restore(*from);
+                int wp = here.waypoint;
+                float at = -1.0f;
+                size_t crossed = 0;
+                InputFrame tail;
+                tail.held = pl.frames.back().held & ~tas::keyBit(Action::Jump);
+                tail.moveX = pl.frames.back().moveX;
+                std::vector<InputFrame> played;
+                for (size_t k = 0; k < pl.frames.size() + 30; ++k) {
+                    InputFrame f = k < pl.frames.size() ? pl.frames[k] : tail;
+                    if (k >= pl.frames.size()) {
+                        const uint32_t prev = played.empty() ? held : played.back().held;
+                        f.pressed = f.held & ~prev;
+                        f.released = prev & ~f.held;
+                    }
+                    sim.arena().step(f);
+                    played.push_back(f);
+                    if (sim.broken(here.deaths)) break;
+                    const tas::Progress pr = sim.measure(wp);
+                    wp = pr.waypoint;
+                    if (pr.waypoint > target) {
+                        at = sim.world().timer().elapsed();
+                        crossed = k + 1;
+                        break;
+                    }
+                }
+                steps += static_cast<int64_t>(played.size());
+                if (at < 0.0f) continue;
+                bestAt = bestAt < 0.0f ? at : std::min(bestAt, at);
+                if (at + 0.0005f >= runEnd) continue;
+                std::vector<InputFrame> cand(run.begin(), run.begin() + static_cast<std::ptrdiff_t>(f0));
+                cand.insert(cand.end(), played.begin(), played.begin() + static_cast<std::ptrdiff_t>(crossed));
+                // The best run's rest taken up after it (where Nova is nearest to her state there).
+                if (static_cast<size_t>(s.section) + 1 < rc.sectionEnds().size()) {
+                    const tas::JoinTry j = sim.rejoin(g, g.ends[static_cast<size_t>(s.section)], played[crossed - 1].held, g.clock - 0.0005f);
+                    steps += j.played;
+                    if (j.ok && j.seedAt < g.frames.size()) {
+                        std::vector<InputFrame> whole = cand;
+                        const uint32_t h = played[crossed - 1].held;
+                        whole.insert(whole.end(), g.frames.begin() + static_cast<std::ptrdiff_t>(j.seedAt), g.frames.end());
+                        InputFrame& seam = whole[cand.size()];
+                        seam.pressed = seam.held & ~h;
+                        seam.released = h & ~seam.held;
+                        char line[300];
+                        std::snprintf(line, sizeof line, "  itinéraire du graphe des routes : la section %d finie à %.3f s (la course : %.3f s), puis la suite de la meilleure course : %s",
+                                      s.section + 1, static_cast<double>(at), static_cast<double>(runEnd), formatRunTime(clockMs(j.finish)).c_str());
+                        say(line);
+                        verifier.submit(whole, clockMs(j.finish), "route");
+                        if (director)
+                            director->think(tas::Thought{"gain", "route_gain", {static_cast<double>(runEnd - at), static_cast<double>(s.section + 1), static_cast<double>(j.finish)}, {}});
+                    }
+                } else if (sim.atExit()) {
+                    // The last section: the plan ends the run.
+                    char line[300];
+                    std::snprintf(line, sizeof line, "  itinéraire du graphe des routes : la course finie à %.3f s (la meilleure : %.3f s)", static_cast<double>(at),
+                                  static_cast<double>(runEnd));
+                    say(line);
+                    verifier.submit(cand, clockMs(at), "route");
+                    if (director) director->think(tas::Thought{"gain", "route_gain", {static_cast<double>(runEnd - at), static_cast<double>(s.section + 1), static_cast<double>(at)}, {}});
+                }
+                if (at + kRouteFocus <= runEnd) {
+                    pool(cand, "route", 0, 0.0f);  // (the assembly: its sections, from a state the best run never had)
+                    w.leads.push_back({s.section, std::move(cand), "route"});
+                }
+            }
+            sim.give(std::move(from));
+            char line[300];
+            if (bestAt >= 0.0f)
+                std::snprintf(line, sizeof line, "  section %d : les itinéraires du graphe la finissent au mieux à %.3f s dans le jeu (la course : %.3f s) ; %zu chemin(s) pour le faisceau",
+                              s.section + 1, static_cast<double>(bestAt), static_cast<double>(runEnd), w.leads.size());
+            else
+                std::snprintf(line, sizeof line, "  section %d : aucun itinéraire du graphe ne la finit dans le jeu (la course : %.3f s)", s.section + 1, static_cast<double>(runEnd));
+            say(line);
+            if (w.leads.empty() || runEnd - bestAt <= bestGain) continue;
+            bestGain = runEnd - bestAt;
+            w.what = "route|" + std::to_string(s.section + 1);
+            w.planSeconds = bestAt - s.clockFrom;
+            plan = std::move(w);
+        }
+        sim.arena().restore(sim.origin());
+        char line[200];
+        std::snprintf(line, sizeof line, "Graphe des routes de la meilleure course : %zu section(s), étudiées en %.1f s (%lld images simulées)", rs.sections.size(),
+                      std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(), static_cast<long long>(steps));
+        say(line);
+        return plan;
+    };
     // --waits-report [--waits-out <folder>]: the waits of the best run, probed, their candidates (a faster one verified and
     // written like any run), then nothing else.
     if (flag("--waits-report")) {
@@ -3038,7 +3348,7 @@ int main(int argc, char** argv) {
         waitRoundKey.clear();
         // 2.118: a new best run: its waits (the candidates that finish sooner verified now, the round started from them).
         // 2.119: and its arenas (planArenas), when no wait asks for the round.
-        for (int again = 0; (waitsOn || arenasOn) && !branchRound && again < 2 && !training.stop.load(); ++again) {
+        for (int again = 0; (waitsOn || arenasOn || routesOn) && !branchRound && again < 2 && !training.stop.load(); ++again) {
             std::vector<InputFrame> b;
             int64_t bm = 0;
             {
@@ -3055,6 +3365,8 @@ int main(int argc, char** argv) {
             // 2.120: and its moving platforms (planPlatforms), when neither a wait nor an arena asks for the round.
             if (!waitPlan && platformRounds)
                 waitPlan = planPlatforms(*rzSimsFor(1).front(), b, [&](const std::string& k) { return waitRounds[k] >= kPlatformRounds; });
+            // 2.121: and its route graph (planRoutes), when nothing before asks for the round.
+            if (!waitPlan && routesOn) waitPlan = planRoutes(*rzSimsFor(1).front(), b, [&](const std::string& k) { return waitRounds[k] >= kRouteRounds; });
             drainAll();
         }
         leadBreak = false;
@@ -3196,7 +3508,12 @@ int main(int argc, char** argv) {
         // 2.106: the front said (where the essayeurs are, what the last round gained there); each new pass over the
         // level searches deeper (a wider beam: other ways than the last pass's).
         if (!waitRoundKey.empty() && focusAdvice == 0 && waitPlan) {
-            if (director && waitPlan->source == "platform")
+            if (director && waitPlan->source == "route")
+                director->think(tas::Thought{"decide", "route_focus",
+                                             {static_cast<double>(waitPlan->seconds), static_cast<double>(focusFirst), static_cast<double>(opt.waitLeads.size()),
+                                              static_cast<double>(waitPlan->planSeconds)},
+                                             {}});
+            else if (director && waitPlan->source == "platform")
                 director->think(tas::Thought{"decide", "platform_focus",
                                              {static_cast<double>(waitPlan->seconds), static_cast<double>(focusFirst), static_cast<double>(opt.waitLeads.size()),
                                               static_cast<double>(waitPlan->planSeconds)},
@@ -3427,7 +3744,8 @@ int main(int argc, char** argv) {
             if (top && roundFrom - bestMs < clockMs(top->lead) / 2) {
                 char line[200];
                 std::snprintf(line, sizeof line, "%s : la section %d finie %.3f s plus tôt sans course plus rapide ; une branche la gardera",
-                              waitRoundSource == "arena" ? "Arène" : waitRoundSource == "platform" ? "Plateformes" : "Attente", focusFirst, static_cast<double>(top->lead));
+                              waitRoundSource == "arena" ? "Arène" : waitRoundSource == "platform" ? "Plateformes" : waitRoundSource == "route" ? "Routes" : "Attente", focusFirst,
+                              static_cast<double>(top->lead));
                 say(line);
                 opt.onLead(top->run, top->sections, top->lead, waitRoundSource);
             }
