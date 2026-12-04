@@ -123,7 +123,7 @@ cmake --build build --target cosmic_tas
 | `--value-dir <dossier>` | ailleurs que `<dossier utilisateur>/tas/value/` |
 | `--zones`, `--first-refine <s>`, `--whole-round-sections` | (2.116, éteints : la mesure) la section principale d'un tour choisie par le partage au lieu du front ; la première course trouvée affinée `s` secondes au plus, puis le tour finit ; sans course, une section qui peut prendre le reste du tour ; voir [le diagnostic](#la-simulation-22-en-partant-de-rien--le-diagnostic-2116) |
 | `--boss-hp`, `--no-charge-moves`, `--back-keys` | (2.116) un boss compté par sa santé sur tout le combat au lieu de phase par phase ; sans les coups qui chargent un pouvoir (pour comparer) ; les trajectoires qui tirent un pouvoir en se retournant (mesuré, éteint : « Un récepteur dépassé ») |
-| `--no-waits`, `--waits` | (2.118, **allumées par défaut** : la mesure) sans les attentes devant un mécanisme (pour comparer), ou avec : où la meilleure course attend devant un récepteur, un levier, une porte, une plateforme mobile ; la touche qui l'ouvre essayée au plus tôt, un tour sur sa section, une branche sur son arrivée en avance ; voir [Les attentes devant un mécanisme](#les-attentes-devant-un-mécanisme-2117) |
+| `--no-waits`, `--waits` | (2.118, **allumées par défaut** : la mesure) sans les attentes devant un mécanisme (pour comparer), ou avec : où la meilleure course attend devant un récepteur, un levier, une porte, une plateforme mobile ; la touche qui l'ouvre essayée au plus tôt, un tour sur sa section, une branche sur son arrivée en avance ; voir [Les attentes devant un mécanisme](#les-attentes-devant-un-mécanisme-2118) |
 | `--waits-report [--waits-out <dossier>]` | (2.118) les attentes de la course de départ seules : chacune dite, la plus longue qu'une touche ouvre sondée (la touche au plus tôt, chaque façon), ses candidats (une course plus rapide vérifiée et écrite), puis rien d'autre ; `--waits-out` écrit chaque candidat en replay |
 
 La course trouvée est **vérifiée** avant d'être écrite ; un fichier qui garde une course plus
@@ -903,7 +903,8 @@ meilleure course tant qu'elle reste sur son chemin, moins une seconde), pour une
   ensemble) : 1:25.400 avec l'option contre 1:25.375 sans, 1:25.308 contre 1:25.283 — rien (l'écart entre deux
   entraînements pareils va jusqu'à 4,4 s selon que l'onde est tirée tout de suite ou non : 1:25.458 et 1:21.092). Dans
   aucun des quatre les trajectoires n'ont travaillé devant le récepteur (leur meilleure avance : 0,158 s) : les fenêtres
-  sont restées sur les sections 1 et 2. L'option reste éteinte.
+  sont restées sur les sections 1 et 2. L'option reste éteinte. Depuis 2.118, [les attentes devant un mécanisme](#les-attentes-devant-un-mécanisme-2118)
+  repèrent cette attente, tirent l'onde au plus tôt (vers l'avant) et donnent un tour à la section 3, puis une branche à son arrivée en avance.
 
 **Le même monde pour rejoindre la course (2.116).** Un retour sur la meilleure course comparait la place, la vitesse,
 l'état de Nova, ses sauts et son énergie — pas le monde : devant la porte o171, une variation « rejoignait la course
@@ -2077,6 +2078,147 @@ Ce qui se lit, sans l'arranger :
   vérifiés » (1:21,567) et « … 165 contrôles vérifiés » (1:19,467), aucune désynchronisation. Dans la seconde, l'onde
   part à 25,11 s, la porte s'ouvre à 25,16 s et Nova la passe ouverte à 25,57 s, sans tomber ensuite : sa section 3 en
   9,94 s.
+
+## Les attentes devant un mécanisme (2.118)
+
+`tools/tas/Wait.h`. **Le constat de 2.116** : la meilleure course d'un entraînement de `sylvanox_01` (1:25.567) arrive
+devant la porte scellée o171 à 25,8 s, **n'appuie sur rien pendant 6 s**, puis se retourne et tire l'Onde énergétique
+sur le récepteur o172 (31,88 s) : la porte s'ouvre à 31,975 s. Deux entraînements pareils de 20 min finissaient à
+1:25.458 et 1:21.092 selon que l'onde était tirée tout de suite ou non : le hasard dominait. Rien ne disait au directeur
+que la meilleure course attendait dans la section 3 (le front n'y arrive pas en 20 min : tours de 10 min, sections 1
+puis 1 ou 2), et rien ne proposait « le pouvoir que demande le mécanisme, maintenant, à la première image où il marche ».
+
+### Repérer une attente
+
+La meilleure course est rejouée une fois depuis le chargement, image par image (`studyWaits`) : sa **progression** (la
+distance le long du parcours, la plus loin atteinte), l'état de chaque **porte**, le collisionneur sous les pieds de
+Nova, l'arène qui combat, les jalons du monde. Une **attente** : la progression ne gagne pas 24 px pendant au moins
+0,75 s de chrono (le chrono en marche), puis repart. Ce que le monde y fait la nomme :
+
+* une porte **fermée** quand la course s'arrête, **ouverte** avant qu'elle reparte (la plus proche de Nova, à moins de
+  640 px) : ce qui l'ouvre, lu dans le niveau — un objet dont les cibles (`targets`) la nomment (un **récepteur**, un
+  **levier**…), une arène dont les portes (`doors`) la nomment —, sinon la **porte** elle-même ;
+* sinon une **plateforme mobile** sur laquelle Nova monte quand la course repart (elle l'attendait) ;
+* une **arène** combattue la plus grande partie du temps : son combat, pas une attente (non dit : la mesure d'un état
+  compte déjà ses ennemis) ;
+* rien de tout cela : pas une attente devant un mécanisme (non dite).
+
+Sur cette course : « récepteur o172 (porte o171) », 6,075 s (de 26,083 à 32,158 s), section 3, la porte ouverte à
+32,025 s (le test : `tests/test_tas_wait.cpp`, sur `tests/data/tas_v22/sylvanox_01/ANY_PERCENT_receptor_wait.cprz`).
+
+### La touche au plus tôt
+
+Pour une attente qu'une touche abrège (un récepteur : un pouvoir qui l'allume ; un levier : Interagir), la **sonde**
+(`probeEarliest`) appuie chaque touche que Nova a là **par-dessus les entrées de la meilleure course** (ses déplacements
+gardés, la direction changée seulement aux images où la touche agit) : chaque pouvoir porté qui n'est pas passif (un
+pouvoir qu'on charge — le tir chargé de `pyralis_04`, le boomerang chargé — tenu le temps de sa plus petite charge, puis
+de sa charge pleine, puis lâché), **vers l'avant et en se retournant**, visé vers le haut ou le bas quand le mécanisme
+est au-dessus ou au-dessous de Nova, et Interagir pour un levier. Depuis l'endroit où Nova s'approche du mécanisme
+(900 px, 12 s au plus avant l'attente), une image sur quatre, puis, à la première qui marche, chacune de celles d'avant ;
+chaque essai est joué jusqu'à l'appui de la course elle-même (ce qui ouvre la porte ensuite est le sien) : **la
+première image où la porte s'ouvre plus tôt**. Rien n'est propre à un niveau : la porte qui s'ouvre est le seul juge.
+Sur cette course : l'onde vers l'avant à **25,192 s** (la porte ouverte à 25,608 s, avant que Nova y arrive), visée vers
+le bas à 25,283 s, en se retournant à 25,875 s ; 11 s de calcul (372 260 images simulées, une fois par meilleure course).
+
+### Les candidats
+
+Pour chaque façon trouvée (la plus tôt d'abord), la touche à sa première image, puis 8, 20 et 40 images plus tard
+(`waitCandidates`) :
+
+* **le raccord** : la course avec la touche, puis, toutes les 6 images autour de l'endroit où elle commençait à attendre,
+  **sa suite reprise après que la porte s'est ouverte dans la meilleure course** là où Nova y est au même endroit
+  (40 px), dans le même sens et **dans le même monde** (les mêmes jalons : la règle des trajectoires de 2.116), les trois
+  plus proches jouées jusqu'à l'arrivée — une suite qui finit plus tôt est une course, vérifiée aussitôt (source
+  « attentes devant un mécanisme ») ;
+* **le raccord après une pause** : le meilleur raccord, Nova arrêtée 0,1 à 6 s avant de reprendre la suite (les
+  éléments mobiles de la zone rencontrés à un autre moment de leur cycle) : la plus courte pause après laquelle la suite
+  finit plus tôt est une course ; 0,4, 0,8, 1,6 et 3,2 s sont des chemins pour la recherche ;
+* **la touche seule** : la course avec la touche, ses entrées ensuite telles qu'elles sont.
+
+Sur cette course, aucun ne finit plus tôt : le raccord rejoint la meilleure course **6,09 s plus tôt** de l'autre côté de
+la porte, mais sa suite tombe aux plateformes o186 à o188 (rencontrées 6 s plus tôt dans leurs cycles de 5,3 à 7,4 s),
+et aucune pause ne la remet en phase (le chemin de la meilleure course y est serré). Le gain demande de chercher **un
+autre chemin** à travers les plateformes, depuis la porte ouverte plus tôt — ce que fait le tour suivant.
+
+### Dans un entraînement
+
+À chaque nouvelle meilleure course (avant un tour qui n'est pas celui d'une branche) :
+
+1. ses attentes sont repérées et dites (le journal, l'onglet IA : « La meilleure course attend 6.1 s devant le
+   récepteur o172 (section 3) : j'essaie Onde énergétique plus tôt, dès 25.192 s. ») ;
+2. la plus longue (1 s au moins) qu'une touche abrège, pas déjà cherchée deux tours, est sondée et ses candidats faits ;
+   un candidat qui finit plus tôt est vérifié tout de suite, et la course qui en sort étudiée à son tour ;
+3. **le tour suivant cherche la section de la touche** au lieu du front (« Ce tour cherche la section 3, où la meilleure
+   course attend 6.1 s devant le récepteur o172 (8 chemins avec le pouvoir plus tôt). » ; un conseil « Concentrer les
+   essayeurs ici » passe avant) : **tous les essayeurs** sur cette section (pas de partage) ; **ses passes au faisceau**
+   (le bandit du portefeuille, qui juge sur ce que les stratégies ont gagné ailleurs, ne lui en donnait qu'une en 10 min) ;
+   les candidats proposés au faisceau comme les images de la meilleure course — joués, leurs états gardés à chaque
+   génération, le faisceau partant d'eux ; leurs raccords rejoignent aussi le lot de l'assemblage ;
+4. à la fin de ce tour, l'assemblage **cherche depuis les avances** (la recherche de 2.115, même éteinte ailleurs) ; et la
+   plus grande arrivée en avance à la fin de la section (une demi-seconde au moins) qui n'a rien donné est **gardée par
+   une branche** (le directeur l'engage au tour suivant, comme une avance des trajectoires) : les sections d'après
+   cherchées depuis elle. L'attente n'est plus cherchée ; sinon, elle l'est au plus deux tours dans un entraînement ;
+5. le front reprend où il était.
+
+`--no-waits` éteint tout cela (pour comparer) ; `--waits-report` le fait sur la course de départ seule (`--waits-out`
+écrit chaque candidat en replay). Rien ne change la simulation : ni `kSimulationVersion`, ni les empreintes.
+
+### Ce que la mise au point a montré (`sylvanox_01`, graine 101)
+
+Chaque étape mesurée contre le même bras sans les attentes, les deux lancés ensemble, comme le jeu les lance :
+
+* **le tour sur la section 3 seul** (partage gardé, passes au bandit) : le faisceau passe la porte à 27,4 s (au lieu de
+  32,2), atteint x 5 200 à 30,7 s, puis tombe aux plateformes ; 1:25.175 contre 1:25.483 (sa section 3 n'est plus
+  attendue que 5,9 s) ;
+* **le bandit** ne donnait au faisceau qu'une passe sur dix minutes (polissage et exploration avaient gagné quelques
+  millisecondes ailleurs) : avec toutes les passes, le faisceau arrive au CP3 **6,3 s plus tôt** (somme des meilleures
+  sections du lot 1:19.218), mais **dans un autre état** : 33 d'énergie de moins (la meilleure course se rechargeait
+  pendant ses 6 s d'attente), les horloges des zones 3 et 4 décalées de 73 et 62 images ; la suite de la meilleure
+  course ne s'y raccorde pas, et la recherche depuis l'avance (30 s) n'atteint le CP4 qu'avec 1,075 s d'avance (l'arène
+  de la section 4 coûte l'énergie qui manque) ;
+* **la branche** sur cette avance : la section 3 finie 6,433 s plus tôt, le tour suivant entraîne les sections 4 à 7
+  depuis elle : **1:22.400** à 13,6 min, puis 1:22.358.
+
+### Mesure des attentes (A/B)
+
+Le protocole : `sylvanox_01` ANY%, depuis la course 1:25.567 (`ANY_PERCENT_receptor_wait.cprz`), chaque bras lancé comme
+le jeu le lance (`--until-stopped --round 10 --threads 2 --portfolio --director --advice … --memory … --save-partial …`,
+mémoire vide), 20 min, les deux bras d'une graine ensemble (deux `cosmic_tas` à la fois, 2 fils chacun, sur 4 cœurs) ;
+A sans les attentes (`--no-waits`), B avec.
+
+| Graine | A : meilleure course | B : meilleure course | ≤ 1:21.6 (A / B) | essais (A / B) | B : première course sans l'attente d'o172 |
+|---|---|---|---|---|---|
+| 101 | 1:25.483 | **1:22.358** | non / non | 1 256 642 / 1 152 503 | 13,6 min (1:22.400, la branche) |
+| 102 | 1:25.517 | **1:21.308** | non / **oui** | 1 326 021 / 1 327 950 | 13,5 min (1:21.333, la branche) |
+| 103 | **1:24.817** | 1:25.533 | non / non | 1 441 690 / 1 128 982 | 13,5 min (1:22.192, la branche), **refusée** : Nova passe à travers un solide à 81,1 s |
+[ROW104]
+
+Ce qui se lit, sans l'arranger :
+
+* **Le tour sur l'attente trouve l'arrivée en avance à chaque graine** : la section 3 finie 6,4, 5,9 et 5,1 s plus tôt
+  que la meilleure course ; la suite de la meilleure course ne s'y raccorde jamais (autre énergie, autres horloges de
+  zones), la recherche depuis l'avance non plus en 30 s (le CP4 atteint avec 1,050 s de retard, 3,133 s d'avance, 0,425 s
+  de retard, sans course plus rapide) ; **la branche** la convertit en 13,5 min : 1:22.400, 1:21.333, 1:22.192.
+* **Sans les attentes**, aucune des trois courses finales ne tire l'onde plus tôt : la meilleure course attend toujours
+  devant o171 (5,1 s, 6,1 s, 5,9 s). Le front n'atteint pas la section 3 en 20 min ; A 103 gagne 0,75 s par une branche
+  de la section 1.
+* **Graine 103** : la branche de B a trouvé 1:22.192, 1:22.175 puis 1:22.167, toutes **refusées** par le contrôle « jamais
+  à travers un mur » (Nova dans un solide à 81,1 s) : rien d'écrit, B reste à 1:25.533. Le
+  contrôle a fait son travail ; le défaut de physique qu'il attrape reste à corriger dans le jeu.
+* **Le coût** : un tour de 10 min sur la section de l'attente au lieu du front, puis un tour de branche ; l'étude d'une
+  meilleure course, 11 s (une fois par meilleure course). Les essais comptés de B : −8,3 %, +0,1 % et −21,7 %.
+* **Par défaut : allumé** (`--no-waits` l'éteint) : sur trois graines, la meilleure course de B est 3,1 s et 4,2 s plus
+  rapide deux fois, 0,7 s plus lente une fois (sa course de 1:22.192 refusée) ; une course sous 1:21.6 sur trois au lieu
+  d'aucune.
+
+**Un deuxième niveau : `pyralis_04` en partant de rien** (le récepteur o81 qu'allume un tir chargé, sa porte o80 fermée
+de nouveau 5,5 s après). Les deux bras ensemble (graine 201, sans course de départ) : la **première course entière à
+1,4 min** dans les deux (1:36.200 ; le diagnostic de 2.116 n'en trouvait aucune en 15 à 20 min : le tir chargé de
+2.116 l'a débloquée), 1:35.850 et 1:36.008 au bout du premier tour (10 min, arrêtés là). Les attentes n'y changent
+rien, et le disent : la course tire le récepteur en chemin (aucune attente devant lui) ; les seules attentes trouvées
+sont trois plateformes mobiles de 0,8 s (o59, o119, o121), dites dans le journal (« Attente : la meilleure course
+attend 0.783 s … : plateforme mobile o59 ») ; sous une seconde, ni pensée ni tour. La sonde des tirs chargés (la plus
+petite charge, la charge pleine) n'y a donc pas encore été mesurée sur une vraie attente.
 
 ## « À propos » de l'IA (fenêtre d'explication)
 
