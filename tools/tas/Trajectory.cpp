@@ -67,7 +67,7 @@ struct Track {
     std::vector<int8_t> airJumps;
     std::vector<float> energy;
     std::vector<int16_t> waypoint;
-    std::vector<int16_t> milestones;  // 2.115: what the world has done (Progress::milestones: doors, receptors, arenas...)
+    std::vector<int16_t> milestones;  // 2.116: what the world has done (Progress::milestones: doors, receptors, arenas...)
 };
 
 /// A place of the best run where variations are tried.
@@ -119,7 +119,7 @@ void spotReach(const RunStudy& g, size_t s, size_t trackLast, const Options& o, 
             break;
         }
     joinEnd = std::min(end + 240, trackLast);
-    // 2.115: the best run standing still there (a wait before a door, for a platform): a variation that does not wait
+    // 2.116: the best run standing still there (a wait before a door, for a platform): a variation that does not wait
     // re-joins it only after the wait — the reach goes on while the best run stays within 48 px of where it was a second
     // before (10 s more at most), then 2 s more (sylvanox_01: 6 s before the door o171, never re-joined in 2 s).
     if (o.backKeys && joinEnd >= 120 && joinEnd < g.feet.size()) {
@@ -493,7 +493,7 @@ private:
             if (std::abs(p.vel.x - g.vel[j].x) > 20.0f) continue;
             if (!grounded && (std::abs(p.vel.y - g.vel[j].y) > 40.0f || p.airJumpsLeft() != t.airJumps[j])) continue;
             if (p.energy + 1.0f < t.energy[j]) continue;
-            // 2.115: the same world too (a door opened, a receptor lit): before, Nova's place and speed alone — before
+            // 2.116: the same world too (a door opened, a receptor lit): before, Nova's place and speed alone — before
             // the door o171 of sylvanox_01, a variation « joined 6 s earlier » the moment the best run stood there with
             // the door open; the best run's rest then ran into the closed door.
             if (j < t.milestones.size() && milestones != t.milestones[j]) continue;
@@ -722,7 +722,7 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
         size_t through = 0;
         float lead = 0.0f;
         std::vector<InputFrame> prefix;
-        bool within = false;  // 2.115: the lead is inside the next section (the prefix ends at the join, mid-section)
+        bool within = false;  // 2.116: the lead is inside the next section (the prefix ends at the join, mid-section)
     };
     // A join played on: the variation up to it, then the best run's rest from the frame it joins;
     // a faster finish played again from the load.
@@ -761,7 +761,7 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
                     r.prefix.assign(on.begin(), on.begin() + static_cast<std::ptrdiff_t>(std::min(s2.ends[k - 1], on.size())));
                     break;
                 }
-                // 2.115: a join a second or more earlier that the best run's rest does not carry to the next section's end
+                // 2.116: a join a second or more earlier that the best run's rest does not carry to the next section's end
                 // (the best run waited; what it met after the wait is not met at the same moment: a platform of the same
                 // zone): the prefix to the join is itself the lead, inside its section — a branch searches on from there
                 // (sylvanox_01: the wave fired back at the receptor, 5,5 s earlier at the door o171, lost at the platforms).
@@ -1073,7 +1073,7 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
                 for (int t : at) {
                     if (t < 0) continue;
                     const int8_t d = m.dir;
-                    // (2.115: also turned back — a receptor passed, behind her: o.backKeys)
+                    // (2.116: also turned back — a receptor passed, behind her: o.backKeys)
                     std::vector<std::pair<int8_t, int8_t>> dirs{{d, 0}, {d, -1}, {0, -1}, {d, 1}};
                     if (o.backKeys) dirs.push_back({static_cast<int8_t>(-d), 0});
                     for (const auto& [kx, ky] : dirs)

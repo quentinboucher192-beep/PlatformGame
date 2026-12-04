@@ -483,7 +483,7 @@ int main(int argc, char** argv) {
     if (portfolio) {
         portfolio->trajectory().options().level = levelId;
         portfolio->trajectory().options().category = category;
-        portfolio->trajectory().options().backKeys = flag("--back-keys");  // (2.115: a power fired turned back — measured, off by default)
+        portfolio->trajectory().options().backKeys = flag("--back-keys");  // (2.116: a power fired turned back — measured, off by default)
         if (!flag("--no-memory")) {
             const std::string mf = value("--memory", "");
             const fs::path memoryFile = mf.empty() ? Paths::userDir() / "tas" / "memory.json" : Paths::fromUtf8(mf);
@@ -1506,7 +1506,7 @@ int main(int argc, char** argv) {
         tas::TrajectoryOptimizer traj;
         traj.options().fromClock = static_cast<float>(std::atof(value("--traj-from", "0").c_str()));
         traj.options().toClock = static_cast<float>(std::atof(value("--traj-to", "1e9").c_str()));
-        traj.options().backKeys = flag("--back-keys");  // (2.115: a power fired turned back — measured, off by default)
+        traj.options().backKeys = flag("--back-keys");  // (2.116: a power fired turned back — measured, off by default)
         tas::Slice sl;
         sl.best = best;
         sl.bestClock = sims[0]->study(best).clock;
@@ -1885,7 +1885,7 @@ int main(int argc, char** argv) {
         size_t through = 0;
         std::vector<InputFrame> prefix = tas::throughSections(sim, r, through, want);
         {
-            // 2.115: a lead inside its section (--traj-out of a re-join that the best run's rest does not carry to the
+            // 2.116: a lead inside its section (--traj-out of a re-join that the best run's rest does not carry to the
             // section's end): the replay finishes no section after `want`, its frames past it are the lead — kept whole.
             size_t all = 0;
             tas::throughSections(sim, r, all);

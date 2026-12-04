@@ -261,7 +261,7 @@ TEST_CASE("tas mind (2.113): the trajectories never search before the clock star
     for (const tas::TrajectoryPlace& p : places) CHECK(p.clock > 0.0f);
 }
 
-TEST_CASE("tas mind (2.115): a receptor passed is lit turned back, the wait before its door skipped, the lead offered to a branch") {
+TEST_CASE("tas mind (2.116): a receptor passed is lit turned back, the wait before its door skipped, the lead offered to a branch") {
     // A run of a 2.114 training (sylvanox_01 ANY%, 1:25.567): past the receptor o172 at 25,8 s, it stands 6 s before the door
     // o171, then turns and fires the wave (31,88 s). The trajectories only fired a power facing the spot's way and looked for
     // a re-join 2 s after their variations: neither the fire turned back, nor a re-join 5,5 s later, was ever found.

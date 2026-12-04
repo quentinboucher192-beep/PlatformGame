@@ -121,8 +121,8 @@ cmake --build build --target cosmic_tas
 | `--train-value [--value-run <replay>]… [--value-epochs <n>] [--value-holdout <replay>]… [--value-fresh] [--value-refit] [--value-quantile <q>]` | l'entraînement du réseau hors recherche : les courses données ajoutées à ses situations, `n` passes (30), son erreur sur les courses mises à part et le long de chaque `--value-holdout`, puis rien d'autre ; `--value-fresh` repart de rien, `--value-refit` refait le réseau sur les situations gardées, `q` le quantile visé (0,25) |
 | `--value-eval <replay>` | l'erreur du réseau le long de cette course (jamais apprise), puis rien d'autre |
 | `--value-dir <dossier>` | ailleurs que `<dossier utilisateur>/tas/value/` |
-| `--zones`, `--first-refine <s>`, `--whole-round-sections` | (2.115, éteints : la mesure) la section principale d'un tour choisie par le partage au lieu du front ; la première course trouvée affinée `s` secondes au plus, puis le tour finit ; sans course, une section qui peut prendre le reste du tour ; voir [le diagnostic](#la-simulation-22-en-partant-de-rien--le-diagnostic-2115) |
-| `--boss-hp`, `--no-charge-moves`, `--back-keys` | (2.115) un boss compté par sa santé sur tout le combat au lieu de phase par phase ; sans les coups qui chargent un pouvoir (pour comparer) ; les trajectoires qui tirent un pouvoir en se retournant (mesuré, éteint : « Un récepteur dépassé ») |
+| `--zones`, `--first-refine <s>`, `--whole-round-sections` | (2.116, éteints : la mesure) la section principale d'un tour choisie par le partage au lieu du front ; la première course trouvée affinée `s` secondes au plus, puis le tour finit ; sans course, une section qui peut prendre le reste du tour ; voir [le diagnostic](#la-simulation-22-en-partant-de-rien--le-diagnostic-2115) |
+| `--boss-hp`, `--no-charge-moves`, `--back-keys` | (2.116) un boss compté par sa santé sur tout le combat au lieu de phase par phase ; sans les coups qui chargent un pouvoir (pour comparer) ; les trajectoires qui tirent un pouvoir en se retournant (mesuré, éteint : « Un récepteur dépassé ») |
 
 La course trouvée est **vérifiée** avant d'être écrite ; un fichier qui garde une course plus
 rapide (ou égale) du même niveau et de la même simulation n'est pas remplacé. Arrêtée (fichier ou
@@ -847,14 +847,14 @@ configuration rappelée ou apprise, une branche, une course vérifiée, une cour
 fichier de progression garde les 60 dernières, l'état de chaque essayeur (sa stratégie, ses
 sections, ses essais) et les configurations de la mémoire qui ont le plus gagné.
 
-**Les pensées gardées (2.115).** Le fichier de progression garde 60 pensées ; pendant qu'elles cherchent, les
+**Les pensées gardées (2.116).** Le fichier de progression garde 60 pensées ; pendant qu'elles cherchent, les
 trajectoires en ajoutent plusieurs par seconde (« À x … la course perd … », « … aucune ne rejoint la course plus
 tôt ») : dans un tour en fenêtre de `sylvanox_01`, 56 des 60 pensées en étaient, et ce que l'entraînement avait
 décidé (le front, le partage, la course vérifiée) disparaissait en une minute de l'onglet « IA ». Quand la liste est
 pleine, la plus ancienne de ces observations part d'abord ; les décisions, les gains et les vérifications restent
 (`tas::pushThought`, `tests/test_tas_map.cpp`, « the thoughts kept »).
 
-**Deux défauts corrigés (2.115).**
+**Deux défauts corrigés (2.116).**
 
 * **Des trajectoires sans endroit à chercher.** Quand les trajectoires ont cherché chaque endroit de la meilleure
   course (« Tous les passages de la course en … ont été cherchés »), le bandit pouvait encore les tirer : leur
@@ -875,7 +875,7 @@ pleine, la plus ancienne de ces observations part d'abord ; les décisions, les 
   starts », sur une course de la simulation 22 : `tests/data/tas_v22/sylvanox_01/ANY_PERCENT.cprz`, 1:18.867,
   trouvée de rien par un entraînement du diagnostic).
 
-**Un récepteur dépassé (2.115, mesuré, éteint : `--back-keys`).** La meilleure course d'un entraînement de 2.114
+**Un récepteur dépassé (2.116, mesuré, éteint : `--back-keys`).** La meilleure course d'un entraînement de 2.114
 (`sylvanox_01` ANY%, 1:25.567) passe le récepteur o172 à 25,8 s avec 135 d'énergie, attend 6 s devant la porte o171
 (x ≈ 4310), puis se retourne et tire l'onde (31,88 s) : la porte s'ouvre à 31,975 s. Les trajectoires ne pouvaient pas
 le voir : elles n'appuyaient la touche d'un pouvoir que tournées dans le sens de l'endroit (jamais en arrière), et ne
@@ -898,7 +898,7 @@ meilleure course tant qu'elle reste sur son chemin, moins une seconde), pour une
   recherche, partie d'un autre état au CP2, a tiré à 24,775 s et gagné 3,1 s dans la section 3 : le gain existe, il
   demande de chercher les plateformes après le tir plus tôt — pas seulement de trouver le tir. L'option reste éteinte.
 
-**Le même monde pour rejoindre la course (2.115).** Un retour sur la meilleure course comparait la place, la vitesse,
+**Le même monde pour rejoindre la course (2.116).** Un retour sur la meilleure course comparait la place, la vitesse,
 l'état de Nova, ses sauts et son énergie — pas le monde : devant la porte o171, une variation « rejoignait la course
 6,067 s plus tôt » à l'instant où la meilleure course s'y tenait, mais porte ouverte ; sa suite se heurtait à la porte
 fermée (un faux retour : des essais perdus, une fausse avance pour une branche ou pour la mémoire). Le retour demande
@@ -1232,7 +1232,7 @@ Testé par `tests/test_tas_map.cpp` (« during the first phase the beam's essaye
 in the section they search ») : une recherche de 8 s sur `sylvanox_01`, chaque essayeur crédité, au moins un
 essai en direct avec son chemin, les badges sur la seule section cherchée, ses essais comptés, la phase dite.
 
-## La simulation 22 en partant de rien : le diagnostic (2.115)
+## La simulation 22 en partant de rien : le diagnostic (2.116)
 
 Depuis la simulation 22, un entraînement sans course de cette version part de rien. Quatre entraînements lancés
 comme le jeu les lance (`--until-stopped --portfolio --director --memory … --save-partial …`, 2 essayeurs, tours de
