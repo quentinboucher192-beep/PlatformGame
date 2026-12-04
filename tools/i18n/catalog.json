@@ -13662,6 +13662,12 @@
    ]
   },
   {
+   "fr": "Ce tour cherche la section {0}, où la meilleure course perd {1} s aux plateformes mobiles : un plan d'embarquement les passe {2} s plus tôt ({3} chemins pour le faisceau).",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "Ce verrou n'est plus le vôtre (expiré ou repris).",
    "where": [
     "server/src/tas.ts"
@@ -42394,6 +42400,12 @@
    ]
   },
   {
+   "fr": "La meilleure course perd {0} s aux plateformes mobiles de la section {1} ({2} s à les attendre, {3} s tombée ou à remonter).",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "la meilleure de cette section : {0}",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -48267,6 +48279,12 @@
    "fr": "Les Plaines de Givre",
    "where": [
     "data/levels/glacior_01.json"
+   ]
+  },
+  {
+   "fr": "les plans d'embarquement (les plateformes mobiles prises au bon moment de leur cycle)",
+   "where": [
+    "game/tas/TasCurve.cpp"
    ]
   },
   {
@@ -61962,6 +61980,12 @@
    ]
   },
   {
+   "fr": "plans d'embarquement",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
    "fr": "Plante carnivore colossale enracinée au cœur de la canopée. Ses trois têtes mordent, ses sacs crachent des spores.",
    "where": [
     "data/enemies/spore_queen.json"
@@ -62258,6 +62282,12 @@
    "fr": "plateformes de glace fragiles",
    "where": [
     "data/raids/asterion/bras_gauche/branch.json"
+   ]
+  },
+  {
+   "fr": "Plateformes mobiles de la section {0} passées {1} s plus tôt par un plan d'embarquement : la course finit en {2} s, je la vérifie.",
+   "where": [
+    "game/tas/TasProgress.cpp"
    ]
   },
   {
