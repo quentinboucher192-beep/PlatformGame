@@ -258,7 +258,9 @@ describe("raid chat: the relays of an event", () => {
         const st = (await (await chatRoom(env, ev).fetch("https://raid-chat/status")).json()) as { rooms: string[]; history: number };
         expect(new Set(st.rooms)).toEqual(new Set([instA, instB]));
         expect(st.history).toBe(2);
-    });
+        // Six sockets across two instances and the pace of the chat: about 2 s alone, past vitest's 5 s
+        // on a loaded CI runner (timed out 3 times on 2026-12-03/04, passed on the re-runs).
+    }, 20_000);
 
     it("a blocked player is never heard; a game that comes gets the last lines once, as history", async () => {
         const { ev, clans } = await eventWith([["BLOC", 3]]);
