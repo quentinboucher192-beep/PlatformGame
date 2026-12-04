@@ -309,10 +309,10 @@ TEST_CASE("tas mind (2.115): a receptor passed is lit turned back, the wait befo
         for (const tas::TrajectorySpot& sp : t.spots()) lead = std::max(lead, sp.joined ? sp.lead : 0);
         return lead;
     };
-    // Before (--no-back-keys): nothing re-joins the run more than a third of a second earlier.
+    // Without the option (the default): nothing re-joins the run more than a third of a second earlier.
     CHECK(run(false) < 60);
     CHECK(bestLead < 1.0f);
-    // Now: the wave fired turned back, the run re-joined more than 5 s earlier past the door; its rest from there does not
+    // With --back-keys: the wave fired turned back, the run re-joined more than 5 s earlier past the door; its rest from there does not
     // reach the end of the section (the platforms of the same zone met at another moment): offered as a lead inside
     // section 3 (after its 2 sections), for a branch to search on.
     CHECK(run(true) >= 600);

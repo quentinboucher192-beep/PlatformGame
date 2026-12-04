@@ -67,6 +67,7 @@ struct Track {
     std::vector<int8_t> airJumps;
     std::vector<float> energy;
     std::vector<int16_t> waypoint;
+    std::vector<int16_t> milestones;  // 2.115: what the world has done (Progress::milestones: doors, receptors, arenas...)
 };
 
 /// A place of the best run where variations are tried.
@@ -102,6 +103,7 @@ Track buildTrack(Sim& sim, const std::vector<InputFrame>& best, size_t limit, st
         const Progress pr = sim.measure(wp);
         wp = pr.waypoint;
         t.waypoint.push_back(static_cast<int16_t>(wp));
+        t.milestones.push_back(static_cast<int16_t>(pr.milestones));
         if (i < limit) sim.arena().step(best[i]);
     }
     return t;
@@ -400,7 +402,7 @@ public:
             reachable = std::abs(p.feet().x - L_.g.feet[j].x) - 4.0f <= vmax_ * kStep * static_cast<float>(j - at);
         if (!reachable) return false;
         // The same place, speed and state as the best run at a frame j: ahead of it (j > at), a join.
-        const size_t j = match(p);
+        const size_t j = match(p, pr.milestones);
         if (j != kNone) {
             const int lead = static_cast<int>(j) - static_cast<int>(at);
             if (lead >= kMerge) {
@@ -477,7 +479,7 @@ public:
     }
 
 private:
-    size_t match(const Player& p) const {
+    size_t match(const Player& p, int milestones) const {
         const RunStudy& g = L_.g;
         const Track& t = L_.t;
         const Vec2 feet = p.feet();
@@ -491,6 +493,10 @@ private:
             if (std::abs(p.vel.x - g.vel[j].x) > 20.0f) continue;
             if (!grounded && (std::abs(p.vel.y - g.vel[j].y) > 40.0f || p.airJumpsLeft() != t.airJumps[j])) continue;
             if (p.energy + 1.0f < t.energy[j]) continue;
+            // 2.115: the same world too (a door opened, a receptor lit): before, Nova's place and speed alone — before
+            // the door o171 of sylvanox_01, a variation « joined 6 s earlier » the moment the best run stood there with
+            // the door open; the best run's rest then ran into the closed door.
+            if (j < t.milestones.size() && milestones != t.milestones[j]) continue;
             found = j;
         }
         return found;
@@ -765,7 +771,25 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
                     if (done > 0) {
                         r.through = done;
                         r.lead = static_cast<float>(lf.lead) / 120.0f;
-                        r.prefix = whole;
+                        // The variation, then the best run's rest from the join for as long as it stays on the best run's
+                        // way (96 px; it leaves it 40 frames in a row where what it meets is not met at the same moment):
+                        // the lead, what was gained included (the wave fired, the door passed), not only the place.
+                        size_t cut = std::min(on.size(), s2.feet.size() > 0 ? s2.feet.size() - 1 : size_t(0));
+                        int off = 0;
+                        for (size_t i = lf.f; i < cut; ++i) {
+                            const size_t b = lf.j + (i - lf.f);
+                            if (b >= L.g.feet.size()) break;
+                            if ((s2.feet[i] - L.g.feet[b]).length() > 96.0f) {
+                                if (++off >= 40) {
+                                    cut = i + 1 - static_cast<size_t>(off);  // (where it left the way...)
+                                    cut = cut > lf.f + 120 ? cut - 120 : lf.f;  // (...a second before: never a fall already begun)
+                                    break;
+                                }
+                            } else {
+                                off = 0;
+                            }
+                        }
+                        r.prefix.assign(on.begin(), on.begin() + static_cast<std::ptrdiff_t>(std::max(cut, whole.size())));
                         r.within = true;
                     }
                 }

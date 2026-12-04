@@ -119,7 +119,7 @@ cmake --build build --target cosmic_tas
 | `--value-eval <replay>` | l'erreur du réseau le long de cette course (jamais apprise), puis rien d'autre |
 | `--value-dir <dossier>` | ailleurs que `<dossier utilisateur>/tas/value/` |
 | `--zones`, `--first-refine <s>`, `--whole-round-sections` | (2.115, éteints : la mesure) la section principale d'un tour choisie par le partage au lieu du front ; la première course trouvée affinée `s` secondes au plus, puis le tour finit ; sans course, une section qui peut prendre le reste du tour ; voir [le diagnostic](#la-simulation-22-en-partant-de-rien--le-diagnostic-2115) |
-| `--boss-hp`, `--no-charge-moves` | (2.115) un boss compté par sa santé sur tout le combat au lieu de phase par phase ; sans les coups qui chargent un pouvoir (pour comparer) |
+| `--boss-hp`, `--no-charge-moves`, `--back-keys` | (2.115) un boss compté par sa santé sur tout le combat au lieu de phase par phase ; sans les coups qui chargent un pouvoir (pour comparer) ; les trajectoires qui tirent un pouvoir en se retournant (mesuré, éteint : « Un récepteur dépassé ») |
 
 La course trouvée est **vérifiée** avant d'être écrite ; un fichier qui garde une course plus
 rapide (ou égale) du même niveau et de la même simulation n'est pas remplacé. Arrêtée (fichier ou
@@ -872,19 +872,34 @@ pleine, la plus ancienne de ces observations part d'abord ; les décisions, les 
   starts », sur une course de la simulation 22 : `tests/data/tas_v22/sylvanox_01/ANY_PERCENT.cprz`, 1:18.867,
   trouvée de rien par un entraînement du diagnostic).
 
-**Un récepteur dépassé (2.115).** La meilleure course d'un entraînement de 2.114 (`sylvanox_01` ANY%, 1:25.567) passe
-le récepteur o172 à 25,8 s avec 135 d'énergie, attend 6 s devant la porte o171 (x ≈ 4310), puis se retourne et tire
-l'onde (31,88 s) : la porte s'ouvre à 31,975 s. Les trajectoires ne pouvaient pas le corriger : elles n'appuyaient la
-touche d'un pouvoir que tournées dans le sens de l'endroit (jamais en arrière), et ne cherchaient le retour sur la
-meilleure course que 2 s après leurs variations (la meilleure course, elle, ne repart que 6 s plus tard). Maintenant
-(`TrajectoryOptimizer::Options::backKeys`, `--no-back-keys` pour comparer) : la touche aussi appuyée en se retournant ;
-quand la meilleure course reste sur place (à 48 px de là où elle était une seconde avant), le retour est cherché jusqu'à
-la fin de son attente (10 s de plus au plus) puis 2 s ; et un retour d'une seconde ou plus que la suite de la meilleure
-course ne porte pas jusqu'à la fin de la section (les plateformes de la même zone rencontrées à un autre moment) est
-donné tel quel, au milieu de sa section, comme une avance pour une branche. Mesuré (les trajectoires seules sur 24 à
-32 s de cette course, 2 fils) : avant, au mieux 0,292 s plus tôt ; maintenant, l'onde tirée en arrière à 26,06 s
-**rejoint la course 5,508 s plus tôt** de l'autre côté de la porte (`tests/test_tas_mind.cpp`, « a receptor passed is
-lit turned back », sur cette course : `tests/data/tas_v22/sylvanox_01/ANY_PERCENT_receptor_wait.cprz`).
+**Un récepteur dépassé (2.115, mesuré, éteint : `--back-keys`).** La meilleure course d'un entraînement de 2.114
+(`sylvanox_01` ANY%, 1:25.567) passe le récepteur o172 à 25,8 s avec 135 d'énergie, attend 6 s devant la porte o171
+(x ≈ 4310), puis se retourne et tire l'onde (31,88 s) : la porte s'ouvre à 31,975 s. Les trajectoires ne pouvaient pas
+le voir : elles n'appuyaient la touche d'un pouvoir que tournées dans le sens de l'endroit (jamais en arrière), et ne
+cherchaient le retour sur la meilleure course que 2 s après leurs variations (la meilleure course ne repart que 6 s plus
+tard). Avec `--back-keys` (`TrajectoryOptimizer::Options::backKeys`) : la touche aussi appuyée en se retournant ; quand
+la meilleure course reste sur place (à 48 px de là où elle était une seconde avant), le retour cherché jusqu'à la fin de
+son attente (10 s de plus au plus) puis 2 s ; un retour d'une seconde ou plus que la suite de la meilleure course ne porte
+pas jusqu'à la fin de la section est donné comme une avance au milieu de sa section (la variation, puis la suite de la
+meilleure course tant qu'elle reste sur son chemin, moins une seconde), pour une branche. Mesuré :
+
+* les trajectoires seules sur 24 à 32 s de cette course (2 fils, graine 3) : avant, au mieux 0,292 s plus tôt ; avec
+  l'option, l'onde tirée en arrière à 26,06 s **rejoint la course 5,508 s plus tôt** de l'autre côté de la porte
+  (`tests/test_tas_mind.cpp`, « a receptor passed is lit turned back », sur cette course :
+  `tests/data/tas_v22/sylvanox_01/ANY_PERCENT_receptor_wait.cprz`) ;
+* mais cette avance **ne s'est pas convertie** : la suite de la meilleure course la perd aux plateformes o186 à o188 de
+  la même zone (rencontrées 5 s plus tôt dans leur cycle) ; une branche engagée sur l'avance (jusqu'à 29,0 s, x 4781)
+  n'a pas fini la section 3 en 9 min ; la section 3 cherchée depuis CP2 avec l'avance pour guide : 1:25.075 en 12 min
+  (−0,49 s, pas le gain du récepteur) ; un entraînement de 24 min (tours de 3 min, graine 61) : 1:25.250 avec l'option,
+  1:23.858 sans (le front n'avait pas atteint la section 3 ; l'écart vient d'une branche des sections 3 et 4). Une autre
+  recherche, partie d'un autre état au CP2, a tiré à 24,775 s et gagné 3,1 s dans la section 3 : le gain existe, il
+  demande de chercher les plateformes après le tir plus tôt — pas seulement de trouver le tir. L'option reste éteinte.
+
+**Le même monde pour rejoindre la course (2.115).** Un retour sur la meilleure course comparait la place, la vitesse,
+l'état de Nova, ses sauts et son énergie — pas le monde : devant la porte o171, une variation « rejoignait la course
+6,067 s plus tôt » à l'instant où la meilleure course s'y tenait, mais porte ouverte ; sa suite se heurtait à la porte
+fermée (un faux retour : des essais perdus, une fausse avance pour une branche ou pour la mémoire). Le retour demande
+maintenant aussi ce que le monde a fait (`Progress::milestones` : portes, leviers, récepteurs, arènes, barrières).
 
 ### Jamais à travers un mur
 
