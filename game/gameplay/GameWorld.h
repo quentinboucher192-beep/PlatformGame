@@ -345,7 +345,8 @@ public:
     /// 2.75: the rules of cooperation a team plays with (kCoopSimulationVersion; a team replay: the
     /// version it recorded, ReplayData::coopVersion). From 2 the players pass through each other (no
     /// body, nobody stands on an ally's head); 1 (the replays of 2.62 to 2.74): solid for each other.
-    /// A raid world always lets its players pass through each other.
+    /// A raid world always lets its players pass through each other. 5: a revival gives back every heart (1 to 4: half,
+    /// rounded up) and a tablet sets only its player aside (offersSetAside; 1 to 4: the whole world waits).
     void setCoopVersion(int version) { coopVersion_ = version; }
     int coopVersion() const { return coopVersion_; }
     bool solidTeammates() const { return !raidMode_ && coopVersion_ < 2; }

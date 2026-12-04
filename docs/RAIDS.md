@@ -4459,6 +4459,98 @@ Rien dans la simulation ni dans les règles d'une partie : `kSimulationVersion`,
 `kRankingGeneration` ne bougent pas pour cela. **Le serveur se déploie avec sa migration 0250** (avant ou avec le jeu : un
 jeu d'avant lit `clan_capacity` effectif comme avant).
 
+## 45. Règles de coopération 5 : réanimé avec tous ses cœurs, une tablette qui ne bloque plus le groupe, les touches dans la pause, sa propre vue au retour en jeu (titan 18)
+
+*Demandé par le propriétaire* : en coopération (même PC, réseau local, en ligne) et en raid, revenir réanimé avec **tous** ses
+cœurs ; qu'une tablette de pouvoir n'arrête plus tout le monde ; pouvoir changer ses touches depuis la pause ; ne plus se
+confondre avec les autres ; le même HUD qu'en solo ; et (raid simulé) « je suis resté bloqué en spectateur alors que j'ai
+ressuscité ». Les règles de la coopération sont dans [docs/COOP.md §1](COOP.md#1-règles-du-jeu) ; ici, ce qui touche les raids.
+
+### Réanimé avec tous ses cœurs
+
+Un joueur relevé (« Interagir » maintenu 2 s près de son âme, §22) revient avec **tous ses cœurs** et toujours 2 s
+d'invulnérabilité (avant : la moitié, arrondie au-dessus). Pareil pour un joueur à terre qu'une zone remet debout
+(`GameWorld::restoreMember` hors raid). Les replays d'équipe des règles 1 à 4 gardent la moitié (`GameWorld::setCoopVersion`).
+
+### Une tablette ne bloque plus le groupe (`Presence::Aside`)
+
+Une tablette offerte à un joueur dont les emplacements sont pleins (le vestiaire, §20 et §26) n'arrête plus la zone : seul ce
+joueur est **mis à l'écart** jusqu'à son choix — figé où il est, visible (un halo de sa couleur, « nom · choisit un pouvoir »
+au-dessus de lui, « choisit un pouvoir » dans le panneau du groupe et dans « Groupe » de la pause), intouchable et invulnérable
+(`Player::hurt`, `Player::kill`), ignoré des ennemis et de leurs tirs, sans rien déclencher (ses indicateurs « dedans » gardés :
+revenu en jeu sur la tablette, elle ne se propose pas de nouveau). Les autres continuent ; la caméra du joueur reste sur lui.
+Son choix arrive par **sa** trame (`InputFrame::choice`, `stepTeam`) : chaque jeu de l'instance l'applique au même pas.
+Absent (`Standby`) ou place libérée (`Vacant`) pendant le choix : le pouvoir reste sur sa tablette. Il compte comme encore
+là pour le groupe (aucune élimination tant qu'il choisit) et pour un passage qui se ferme (§33 : par son corps) ; une zone
+qu'il quitterait (`carryOf`) ne garde jamais un choix en cours. Les joueurs simulés répondent à leur propre tablette
+(`TestBots::choice`, `TestBots::drive` aussi quand ils sont à l'écart).
+
+La fenêtre est **celle du solo** (`PowerChoiceScene` : mêmes cartes, mêmes touches, même pied de page sauf sa première phrase,
+« Les autres continuent de jouer : vous restez immobile et à l'abri le temps de choisir. ») ; la partie **continue dessous**
+(`Scene::updatesSceneBelow` : les trames partent, le relais n'attend personne — avant, une fenêtre ouverte plus de 3 s
+pouvait faire passer le joueur absent). Une réponse envoyée attend son pas (le délai d'entrée) sans rouvrir la fenêtre.
+
+### Les touches depuis la pause
+
+« Réglages » de la pause du raid : **« Touches de ce niveau »** (les pouvoirs de la zone, `LevelPowerKeysScene`) et
+**« Commandes »** (Paramètres, sur l'onglet Clavier / souris ou Manette selon l'appareil en main). Le raid continue sous ces
+écrans (`Scene::updatesWhenCovered`, les trames de ce joueur neutres comme pendant la pause) ; au retour, ses touches sont
+relues. La ligne « à changer dans Paramètres › Commandes » dit maintenant « dans « Commandes » ci-dessous ».
+
+### Qui est qui, et le HUD
+
+Les autres joueurs sont dessinés à **35 %** d'opacité (50 % avant : « je me confonds avec les autres ») avec le liseré de leur
+couleur (`kOtherPlayerOutlineAlpha` 235) et leur nom ; ce joueur reste opaque. Le panneau du groupe (8 lignes) montre les
+**cœurs du HUD du solo** (mêmes icônes) quand chacun tient sur au moins 7 px, sinon la barre de vie comme avant ; les cœurs,
+l'énergie et les pouvoirs de ce joueur sont déjà ceux du HUD du solo (§16).
+
+### Revenu en jeu : sa vue et ses commandes, tout de suite
+
+* **La cause (raid simulé)** : à terre, « Regarder » un autre groupe (Pause › Menu du raid › Groupes, ou Haut / Bas) faisait
+  **quitter sa place** : son siège libéré, ou joué par l'IA (« Joueurs par groupe »). Relevé par un allié, le joueur restait
+  spectateur de l'autre groupe, sans commandes. Maintenant `RaidSimulation::watch` **garde la place** d'un joueur à terre
+  (`downHome`) : son siège reste le sien, son âme attend ; dès qu'il est de nouveau en jeu (réanimé, ou par toute autre règle),
+  il y est remis (`checkDownHome`), le groupe montré redevient le sien (« RÉANIMÉ — de retour dans votre groupe »). Regarder
+  de nouveau son propre groupe pendant qu'il est à terre le remet aussi à sa place ; son groupe éliminé ou fini pendant ce
+  temps : comme avant (spectateur, ou place gardée du §42). La place gardée se lit dans le panneau (« VOTRE PLACE (gardée) ») et
+  dans le cadre « VOUS REGARDEZ ».
+* **Jamais en pilote automatique au retour** : le décompte « AFK » (15 s sans touche : l'IA joue le siège de l'administrateur,
+  §22) ne compte plus pendant que son joueur est à terre ou à l'écart ; relevé après une longue attente, il a son personnage,
+  pas celui de l'IA.
+* **Chaque image, dans tous les modes** (`RaidGameScene::ownViewBack`, `downed::viewBack`) : ce joueur de nouveau en jeu dans
+  **sa** zone — réanimé, revenu d'absence, place rendue — sans que la vue soit à lui (un joueur ou une âme regardés à terre,
+  une caméra qui suit un autre siège, une caméra de spectateur restée) : la caméra revient sur lui, son corps opaque, plus
+  personne de regardé, plus de bandeau. L'état « à terre » se lit dans le monde de **sa** zone (`ownWorld`), plus dans celui
+  de la zone montrée (regarder un allié dans une autre zone le faisait passer pour relevé). Un groupe éliminé ou fini (§42)
+  garde son mode spectateur, qui est son choix. En coopération, rien ne restait : la caméra est celle de l'équipe.
+
+### Le tableau des contributions du raid simulé
+
+Rapporté comme « plus interactif, au moins en regardant un autre groupe ». Vérifié au clavier (Q / E, M, Échap), à la manette
+(LB / RB) et à la souris (onglets du panneau, carte d'un groupe qui ouvre sa partie du titan), en jouant dans un groupe et en
+regardant un autre, à 1280 × 720 et 1920 × 1080 (`tests/test_raid_sim_panel.cpp`) : tout répond, aucune cause trouvée dans
+ce chemin. Le blocage décrit plus haut (spectateur sans commandes après la réanimation) est corrigé ; le test reste pour
+que ces interactions ne cassent pas.
+
+### Versions
+
+`TITAN_REVISION` passe à **18** (`tools/levelgen/raid_asterion.py`, `titan.json` et `server/src/raidTitan.json` régénérés ;
+aucune zone ne change, l'empreinte d'une branche `<révision>.<titan>` suit) : une instance ne réunit que des jeux aux mêmes
+règles. `kCoopSimulationVersion` passe à **5** (aussi dans l'empreinte des tests relayés, `RaidTestRelay`) ;
+`kSimulationVersion` (22) et `kRankingGeneration` (9) ne changent pas (rien en solo). Le serveur accepte les tentatives Duo /
+Trio de la version 5 et refuse les autres (`COOP_SIMULATION_VERSION`), records gardés. **Le serveur se déploie avec le jeu**
+(la constante et le catalogue du titan) ; aucune migration.
+
+### Tests
+
+`tests/test_coop.cpp` (réanimé : tous les cœurs en règles 5, la moitié en règles 4 ; la tablette : le monde continue, le
+joueur figé, intouchable, ignoré des ennemis, son choix dans sa trame, les mêmes trames donnent les mêmes empreintes, la
+règle 4 attend ; absent pendant le choix), `tests/test_raid_revive.cpp` (tous les cœurs en raid ; le vestiaire : le joueur à
+l'écart, jamais la zone), `tests/test_coop_hud.cpp` (le HUD ; la fenêtre du solo pilotée par la seule manette du joueur ; les
+touches depuis la pause en coopération et en raid, la partie continuant dessous en ligne ; « Rejouer en équipe » ;
+`downed::viewBack` ; le raid simulé : à terre, regarder un autre groupe, réanimé, de retour à sa place),
+`tests/test_raid_sim_panel.cpp` ; serveur : `server/test/coopRace.test.ts`, `server/test/coop.test.ts`.
+
 ---
 
 [← Retour à l'accueil (README)](../README.md)

@@ -197,7 +197,8 @@ void Contributions::seats(uint32_t tick, const SeatView* views, int n) {
             continue;
         }
         if (seatRecord_[i] < 0) continue;
-        if (v.presence == kPlaying || v.presence == kDown) ++records_[static_cast<size_t>(seatRecord_[i])].ticks;
+        if (v.presence == kPlaying || v.presence == kDown || v.presence == static_cast<uint8_t>(GameWorld::Presence::Aside))  // rules 5: choosing a power
+            ++records_[static_cast<size_t>(seatRecord_[i])].ticks;
         // 2.78: the deaths (in play, then down) and the revivals (down, then up again: only a revival
         // brings a player down back on their feet), counted in the zone of the seat.
         const uint8_t before = prevPresence_[i];

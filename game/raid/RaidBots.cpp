@@ -1672,6 +1672,15 @@ void TestBots::steer(const GameWorld& w, int seat, Bot& b, InputFrame& f, uint32
 InputFrame TestBots::drive(RaidRun& run, int seat, Bot& b) {
     InputFrame f;
     GameWorld& w = run.world();
+    if (seat < w.teamSize() && w.member(seat).presence == GameWorld::Presence::Aside) {
+        // Rules of cooperation 5: set aside by a tablet (it alone waits, frozen): its answer through its frame, its way
+        // kept as it was and its keys still held (back in play at this very step, it goes on where it was going — a jump
+        // included, never cut by a frame without its keys).
+        f.held = b.prevHeld;
+        f.moveX = static_cast<int8_t>(((b.prevHeld >> kRight) & 1u) ? 127 : ((b.prevHeld >> kLeft) & 1u) ? -127 : 0);
+        if (w.powerOfferFor(seat)) f.choice = choice(w, seat);
+        return f;
+    }
     if (!playing(w, seat)) {
         b.prevHeld = 0;
         b.jumpHold = 0;
@@ -1683,9 +1692,7 @@ InputFrame TestBots::drive(RaidRun& run, int seat, Bot& b) {
             b.thought.intent = "à terre : attend d'être réanimé";
             b.thought.move.clear();
         }
-        // Rules of cooperation 5: set aside by a tablet (it alone waits): its answer, through its frame.
-        if (w.powerOfferFor(seat)) f.choice = choice(w, seat);
-        return f;  // down (its soul waits), set aside, or not in play
+        return f;  // down (its soul waits), or not in play
     }
     const Player& me = w.playerAt(seat);
     const Vec2 feet = me.feet();

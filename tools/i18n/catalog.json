@@ -15800,7 +15800,9 @@
   {
    "fr": "choisit un pouvoir",
    "where": [
-    "game/gameplay/HudTeam.cpp"
+    "game/gameplay/HudTeam.cpp",
+    "ui/screens/CoopGameScene.cpp",
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {

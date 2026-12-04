@@ -659,4 +659,22 @@ TEST_CASE("coop 5: the same frames play the same run (a player set aside, its ch
     CHECK(!t.w->anyPowerOffer());
     CHECK(!t.p(1).hasPower("decoy"));
     CHECK(t.m(1).presence == GameWorld::Presence::Standby);
+    // The others all down while one chooses: the attempt goes on (it is still there), and it can revive them.
+    Team u(2, {}, 5, fullSlotsAndTablet);
+    u.idle(60);
+    u.place(1, {860.0f, u.p(0).feet().y});
+    for (int i = 0; i < 200 && !u.w->powerOfferFor(1); ++i) u.step({InputFrame{}, frame(1)});
+    CHECK(u.m(1).presence == GameWorld::Presence::Aside);
+    {
+        GameWorld::PlayerScope s(*u.w, 0);
+        u.p(0).kill(*u.w);
+    }
+    u.idle(200);
+    CHECK(u.m(0).presence == GameWorld::Presence::Down);
+    CHECK(u.w->state() == WorldState::Playing);
+    InputFrame leave;
+    leave.choice = InputFrame::kChoiceLeave;
+    u.step({InputFrame{}, leave});
+    CHECK(u.m(1).presence == GameWorld::Presence::Playing);
+    CHECK(u.w->state() == WorldState::Playing);
 }

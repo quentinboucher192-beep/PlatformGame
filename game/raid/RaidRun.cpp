@@ -1020,10 +1020,10 @@ void RaidRun::step(const InputFrame* frames, int count, uint32_t branchMask, con
         for (int i = 0; i < w.teamSize() && i < kMaxInstancePlayers; ++i) {
             if (seatZone_[i] != zp->zone) continue;
             const P p = w.member(i).presence;
-            inPlay = inPlay || p == P::Playing || p == P::Standby;
+            inPlay = inPlay || p == P::Playing || p == P::Standby || p == P::Aside;  // rules 5: choosing a power, still there
             down = down || p == P::Down;
             gone = gone || p == P::Gone;
-            n += p == P::Playing || p == P::Standby || p == P::Down ? 1 : 0;
+            n += p == P::Playing || p == P::Standby || p == P::Down || p == P::Aside ? 1 : 0;
             if (p == P::Playing) zp->restarted = false;
         }
         if (n > 0) occupied.push_back(zp->zone);
