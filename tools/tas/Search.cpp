@@ -2122,7 +2122,10 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
             auto passEnd = windowEnd;
             int beamArm = -1;
             if (opt.portfolio) {
-                const int a = opt.portfolio->pick(true, bestClock);
+                // 2.117 (Wait.h): a round on a wait gives its passes to the beam (the ways through the wait are its leads; the
+                // bandit, from what the other strategies gained elsewhere, gave it one pass in ten minutes).
+                const int beamId = opt.waitLeads.empty() ? -1 : opt.portfolio->bandit().find(Portfolio::kBeam);
+                const int a = beamId >= 0 ? beamId : opt.portfolio->pick(true, bestClock);
                 if (a < 0) break;
                 if (opt.portfolio->id(a) != Portfolio::kBeam) {
                     armSlice(a, std::min(windowEnd, Clock::now() + std::chrono::milliseconds(static_cast<int64_t>(opt.portfolio->sliceSeconds * 1000.0))), [] {});
