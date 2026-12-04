@@ -88,6 +88,7 @@
 #include "tools/tas/Sim.h"
 #include "tools/tas/Map.h"
 #include "tools/tas/Trajectory.h"
+#include "tools/tas/Arena.h"
 #include "tools/tas/Wait.h"
 #include "tools/tas/ValueTrain.h"
 
@@ -810,6 +811,60 @@ int main(int argc, char** argv) {
             }
             return finish(TasPhase::Stopped, "", 0);
         }
+    // 2.119 (tools/tas/Arena.h, docs/TAS.md « Le planificateur d'arène »): --arena-report <replay>... — the arenas each
+    // run fights (when their doors close and open, the order of the kills, where the time goes: the pauses between the
+    // waves, the stretches without a blow, without a key that strikes, short of energy), then the fight controller from
+    // the frame each arena's doors close (each policy: the clock at the clear), then nothing else.
+    if (flag("--arena-report")) {
+        tas::Course course(*level, content, category);
+        tas::Sim sim(content, *level, course, category);
+        tas::ArenaPlanner planner;
+        for (size_t i = 2; i + 1 < args.size(); ++i) {
+            if (args[i] != "--arena-report") continue;
+            std::vector<InputFrame> r;
+            std::string why;
+            if (args[i + 1].rfind("--", 0) == 0) continue;
+            if (!tas::readSeedReplay(args[i + 1], levelId, r, why)) return finish(TasPhase::Failed, "Course illisible : " + why, 2);
+            const tas::RunStudy g = sim.study(r);
+            std::printf("%s : %s\n", args[i + 1].c_str(), g.finishes() ? (std::to_string(clockMs(g.clock)) + " ms").c_str() : "ne finit pas");
+            const auto t0 = std::chrono::steady_clock::now();
+            const std::vector<tas::ArenaFight> fights = tas::studyArenas(sim, r);
+            std::printf("  (%zu arène(s), étudiées en %.2f s)\n", fights.size(), std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
+            for (const tas::ArenaFight& f : fights) {
+                std::printf("  %s\n", tas::describeFight(f).c_str());
+                // The controller from the frame the doors closed: each policy's plan.
+                sim.arena().restore(sim.origin());
+                for (size_t k = 0; k < f.lockFrame && k < r.size(); ++k) sim.arena().step(r[k]);
+                auto from = sim.take();
+                sim.arena().save(*from);
+                tas::ArenaPlanOptions po;
+                po.horizon = std::max(2400, static_cast<int>(std::lround((f.cleared() ? f.seconds() : 30.0f) * 120.0f * 2.0f)));
+                po.category = category;
+                po.deaths = sim.world().stats().deaths;
+                po.damage = sim.world().stats().damageTaken;
+                for (const tas::FightPolicy& p : tas::fightPolicies()) {
+                    sim.arena().restore(*from);
+                    int64_t steps = 0;
+                    const auto p0 = std::chrono::steady_clock::now();
+                    const tas::ArenaPlan plan = planner.play(sim.arena(), f.lockFrame > 0 && f.lockFrame <= r.size() ? r[f.lockFrame - 1].held : 0u, p, po, &steps);
+                    const double ms = std::chrono::duration<double>(std::chrono::steady_clock::now() - p0).count() * 1000.0;
+                    if (plan.frames.empty())
+                        std::printf("    plan « %s »%s%s : mort ou catégorie perdue (%lld images, %.0f ms)\n", p.name(), p.dashTravel ? "" : " sans dash",
+                                    p.reserve > 0.0f ? " (réserve)" : "", static_cast<long long>(steps), ms);
+                    else if (plan.cleared)
+                        std::printf("    plan « %s »%s%s : arène vidée en %.3f s (à %.3f s), %d cœur(s) perdu(s) (%lld images, %.0f ms)\n", p.name(),
+                                    p.dashTravel ? "" : " sans dash", p.reserve > 0.0f ? " (réserve)" : "", plan.frames.size() / 120.0,
+                                    static_cast<double>(plan.clock), plan.hearts, static_cast<long long>(steps), ms);
+                    else
+                        std::printf("    plan « %s »%s%s : %d ennemi(s) debout (%.0f PV) après %.3f s, %d cœur(s) perdu(s) (%.0f ms)\n", p.name(),
+                                    p.dashTravel ? "" : " sans dash", p.reserve > 0.0f ? " (réserve)" : "", plan.left, static_cast<double>(plan.hpLeft),
+                                    plan.frames.size() / 120.0, plan.hearts, ms);
+                }
+                sim.give(std::move(from));
+            }
+        }
+        return finish(TasPhase::Stopped, "", 0);
+    }
     // --probe <waypoint> <y>: the distances to a waypoint along a line of the level (a check of the
     // route the search follows), then nothing else.
     for (size_t i = 2; i + 2 < args.size(); ++i)
