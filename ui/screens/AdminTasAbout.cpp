@@ -250,6 +250,7 @@ float AdminTas::drawAboutTopic(int topic, const Rect& r, float fs, bool draw) {
             title("Tous les essayeurs travaillent au même endroit");
             para("Le niveau est découpé en sections entre les points de contrôle. Un entraînement met tous les essayeurs sur la même section : le front, la première qui peut encore gagner du temps. Ce qu'ils trouvent est jugé à l'arrivée, puis adopté aussitôt ; le reste du niveau suit la meilleure course.");
             para("Un tour qui gagne garde le front sur sa section (trois tours de suite au plus) ; un tour sans gain le fait avancer d'une section ; après la dernière, une nouvelle passe repart du début, plus profonde.");
+            para("Exception : quand la meilleure course attend devant un mécanisme (un récepteur, un levier), un tour va d'abord sur cette section, la touche essayée plus tôt.");
             y += ui.s(6);
             const float top = y;
             y += P("Exemple : un niveau de 7 sections", r.x, y, r.w, fs - 1.0f, dim, FontFace::Bold) + ui.s(6);

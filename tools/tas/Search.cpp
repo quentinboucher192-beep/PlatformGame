@@ -1553,6 +1553,10 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
             for (size_t j : g.nearest(n.feet, n.vel, from, 120, 1))
                 if (j != from) gs.push_back({name, seamed(g.frames, j, to - from, held)});
         }
+        // 2.118 (Wait.h): the ways through the section with a mechanism's key pressed earlier, from this very state.
+        for (const SearchOptions::WaitLead& wl : opt.waitLeads)
+            if (wl.section == static_cast<int>(s) && wl.frames.size() > run.size() && std::equal(run.begin(), run.end(), wl.frames.begin()))
+                gs.push_back({"wait", std::vector<InputFrame>(wl.frames.begin() + static_cast<std::ptrdiff_t>(run.size()), wl.frames.end())});
         // Phase leads (docs/TAS.md « Le réalignement de phase »): when the run is EARLY on a source
         // here, that source's frames for the section after the wait that takes them furthest along
         // its path (what moves with time back in phase; a wait for the energy, a door...).
@@ -2118,7 +2122,10 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
             auto passEnd = windowEnd;
             int beamArm = -1;
             if (opt.portfolio) {
-                const int a = opt.portfolio->pick(true, bestClock);
+                // 2.118 (Wait.h): a round on a wait gives its passes to the beam (the ways through the wait are its leads; the
+                // bandit, from what the other strategies gained elsewhere, gave it one pass in ten minutes).
+                const int beamId = opt.waitLeads.empty() ? -1 : opt.portfolio->bandit().find(Portfolio::kBeam);
+                const int a = beamId >= 0 ? beamId : opt.portfolio->pick(true, bestClock);
                 if (a < 0) break;
                 if (opt.portfolio->id(a) != Portfolio::kBeam) {
                     armSlice(a, std::min(windowEnd, Clock::now() + std::chrono::milliseconds(static_cast<int64_t>(opt.portfolio->sliceSeconds * 1000.0))), [] {});

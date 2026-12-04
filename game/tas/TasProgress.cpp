@@ -952,6 +952,7 @@ std::string tasStrategyLabel(const std::string& id) {
     if (id == "rendezvous") return "rendez-vous";
     if (id == "side") return "autre section";
     if (id == "assembly") return "assemblage des sections";
+    if (id == "wait") return "attentes devant un mécanisme";
     return id;
 }
 
@@ -1101,6 +1102,59 @@ std::string tasThoughtText(const TasThought& t) {
         std::snprintf(b, sizeof b,
                       "Section %d : une arrivée %.3f s plus tôt ne gagne rien à l'arrivée (absorbée plus loin : plateforme, cycle ou attente) ; ce n'est pas une amélioration.",
                       static_cast<int>(num(t, 0)), num(t, 1));
+    } else if (c == "wait" || c == "wait_none" || c == "wait_seen" || c == "wait_gain" || c == "wait_lead" || c == "wait_focus") {
+        // 2.118 (docs/TAS.md « Les attentes devant un mécanisme »): the best run waits before a mechanism. `s`: its kind,
+        // its object, the power that acts on it (« receptor|o172|Onde énergétique »); one sentence per case.
+        std::string kind, object, power;
+        {
+            const size_t p1 = t.s.find('|'), p2 = p1 == std::string::npos ? p1 : t.s.find('|', p1 + 1);
+            kind = t.s.substr(0, p1);
+            object = p1 == std::string::npos ? std::string() : t.s.substr(p1 + 1, p2 == std::string::npos ? std::string::npos : p2 - p1 - 1);
+            power = p2 == std::string::npos ? std::string() : t.s.substr(p2 + 1);
+        }
+        const int section = static_cast<int>(num(t, 1));
+        if (c == "wait") {
+            if (kind == "lever")
+                std::snprintf(b, sizeof b, "La meilleure course attend %.1f s devant le levier %s (section %d) : je l'essaie actionné plus tôt, dès %.3f s.", num(t, 0),
+                              object.c_str(), section, num(t, 3));
+            else
+                std::snprintf(b, sizeof b, "La meilleure course attend %.1f s devant le récepteur %s (section %d) : j'essaie %s plus tôt, dès %.3f s.", num(t, 0),
+                              object.c_str(), section, power.c_str(), num(t, 3));
+        } else if (c == "wait_none") {
+            if (kind == "lever")
+                std::snprintf(b, sizeof b, "La meilleure course attend %.1f s devant le levier %s (section %d), mais l'actionner plus tôt ne l'ouvre pas plus tôt.",
+                              num(t, 0), object.c_str(), section);
+            else
+                std::snprintf(b, sizeof b, "La meilleure course attend %.1f s devant le récepteur %s (section %d), mais aucun pouvoir tiré plus tôt ne l'allume.",
+                              num(t, 0), object.c_str(), section);
+        } else if (c == "wait_seen") {
+            if (kind == "platform")
+                std::snprintf(b, sizeof b, "La meilleure course attend %.1f s la plateforme mobile %s (section %d).", num(t, 0), object.c_str(), section);
+            else
+                std::snprintf(b, sizeof b, "La meilleure course attend %.1f s devant la porte %s (section %d).", num(t, 0), object.c_str(), section);
+        } else if (c == "wait_gain") {
+            if (kind == "lever")
+                std::snprintf(b, sizeof b, "Levier %s actionné plus tôt (%.3f s au lieu de %.3f s) : la course finit en %.3f s, je la vérifie.", object.c_str(),
+                              num(t, 3), num(t, 4), num(t, 2));
+            else
+                std::snprintf(b, sizeof b, "Récepteur %s allumé plus tôt (%.3f s au lieu de %.3f s) : la course finit en %.3f s, je la vérifie.", object.c_str(),
+                              num(t, 3), num(t, 4), num(t, 2));
+        } else if (c == "wait_lead") {
+            if (kind == "lever")
+                std::snprintf(b, sizeof b,
+                              "Levier %s actionné plus tôt : la course rejoint la meilleure course %.1f s plus tôt, mais sa suite ne tient pas ; je cherche la section %d depuis là.",
+                              object.c_str(), num(t, 2), section);
+            else
+                std::snprintf(b, sizeof b,
+                              "Récepteur %s allumé plus tôt : la course rejoint la meilleure course %.1f s plus tôt, mais sa suite ne tient pas ; je cherche la section %d depuis là.",
+                              object.c_str(), num(t, 2), section);
+        } else if (kind == "lever") {
+            std::snprintf(b, sizeof b, "Ce tour cherche la section %d, où la meilleure course attend %.1f s devant le levier %s (%d chemins en l'actionnant plus tôt).",
+                          section, num(t, 0), object.c_str(), static_cast<int>(num(t, 2)));
+        } else {
+            std::snprintf(b, sizeof b, "Ce tour cherche la section %d, où la meilleure course attend %.1f s devant le récepteur %s (%d chemins avec le pouvoir plus tôt).",
+                          section, num(t, 0), object.c_str(), static_cast<int>(num(t, 2)));
+        }
     } else if (c == "rendezvous") {
         // 2.111 (docs/TAS.md « Le rendez-vous »): an early arrival steered back onto the best run.
         if (num(t, 3) > 0.0)
