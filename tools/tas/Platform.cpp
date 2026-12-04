@@ -163,6 +163,21 @@ PlatformStudy studyPlatforms(Sim& sim, const std::vector<InputFrame>& run) {
                     P.wokeAt = g.clockAt[f];
                     break;
                 }
+            // Standing still just before a boarding (out of the area: on the ledge before it) is waiting for it too: the
+            // passage begins there.
+            for (size_t f = i; f < last; ++f) {
+                const ZoneCycle* now = onPlatform(f, a);
+                if (!now || (f > 0 && onPlatform(f - 1, a) == now)) continue;
+                const size_t lo = f > static_cast<size_t>(framesOf(kStoodWindow)) ? f - static_cast<size_t>(framesOf(kStoodWindow)) : 1;
+                for (size_t q = lo; q < P.from; ++q)
+                    if (grounded[q] && !movingCollider(ground[q]) && std::abs(vel[q].x) < kStillSpeed && g.clockAt[q] > 0.0f) {
+                        P.from = q;
+                        break;
+                    }
+            }
+            i = P.from;
+            P.clockFrom = g.clockAt[i];
+            P.seconds = P.clockTo - P.clockFrom;
             float furthest = progress[i];
             const ZoneCycle* on = nullptr;
             for (size_t f = i; f < last; ++f) {
@@ -464,7 +479,18 @@ std::vector<Plan> BoardingPlanner::propose(const GameWorld& w, const PlatformAre
     PlanGoal goal;
     goal.box = box;
     goal.distance = [this, target](Vec2 f) { return course_.distanceTo(target, f); };
-    return planOn(sim, start, prevHeld, terrain_->physics(), terrain_.get(), terrain_->killY(), goal, budget, &stats);
+    // Twice: as the planner of the search plans, then with two bodies standing still kept in its beam (waiting for a
+    // platform: measured, each finds crossings the other misses); the second adds its best plan when it is another one.
+    std::vector<Plan> out = planOn(sim, start, prevHeld, terrain_->physics(), terrain_.get(), terrain_->killY(), goal, budget, &stats);
+    PlanBudget waiting = budget;
+    waiting.still = std::max(2, budget.still);
+    waiting.proposals = 1;
+    for (Plan& p2 : planOn(sim, start, prevHeld, terrain_->physics(), terrain_.get(), terrain_->killY(), goal, waiting, &stats)) {
+        bool same = false;
+        for (const Plan& q : out) same = same || q.frames == p2.frames;
+        if (!same) out.push_back(std::move(p2));
+    }
+    return out;
 }
 
 }  // namespace cosmic::tas

@@ -954,10 +954,11 @@ int main(int argc, char** argv) {
                         auto from = sim.take();
                         sim.arena().save(*from);
                         const uint32_t held = s0 > 0 ? r[s0 - 1].held : 0u;
-                        for (int kind = 0; kind < 3; ++kind) {
+                        for (int kind = 0; kind < 4; ++kind) {
                             sim.arena().restore(*from);
                             tas::PlanBudget b;
-                            if (kind == 2) b.still = 2;  // (bodies standing still kept in the plan's beam)
+                            if (kind >= 2) b.still = 2;  // (bodies standing still kept in the plan's beam)
+                            if (kind == 3) b.avoidBeams = true;  // (a laser's beam ends a body of the copy)
                             std::vector<tas::Plan> plans;
                             const auto p0 = std::chrono::steady_clock::now();
                             if (kind == 0) {
@@ -988,7 +989,7 @@ int main(int argc, char** argv) {
                                     }
                                 }
                                 std::printf("    depuis %.3f s, %s : %zu images%s, %s ; écart copie / jeu jusqu'à %.0f px (%.0f ms)\n", static_cast<double>(g.clockAt[s0]),
-                                            kind == 0 ? "planificateur" : kind == 1 ? "plan d'embarquement" : "plan d'embarquement (debout gardé)", pl.frames.size(),
+                                            kind == 0 ? "planificateur" : kind == 1 ? "plan d'embarquement" : kind == 2 ? "plan d'embarquement (debout gardé)" : "plan d'embarquement (debout gardé, lasers évités)", pl.frames.size(),
                                             pl.arrives ? " (arrive dans la copie)" : "",
                                             at >= 0.0f ? ("passé à " + std::to_string(at) + " s (" + std::to_string(runAt - at) + " s d'avance)").c_str()
                                                        : (dead ? "mort" : ("pas passé (progression " + std::to_string(static_cast<int>(best)) + ")").c_str()),
@@ -996,7 +997,7 @@ int main(int argc, char** argv) {
                             }
                             if (plans.empty())
                                 std::printf("    depuis %.3f s, %s : aucun plan\n", static_cast<double>(g.clockAt[s0]),
-                                            kind == 0 ? "planificateur" : kind == 1 ? "plan d'embarquement" : "plan d'embarquement (debout gardé)");
+                                            kind == 0 ? "planificateur" : kind == 1 ? "plan d'embarquement" : kind == 2 ? "plan d'embarquement (debout gardé)" : "plan d'embarquement (debout gardé, lasers évités)");
                         }
                         sim.give(std::move(from));
                     }
@@ -1004,7 +1005,7 @@ int main(int argc, char** argv) {
             }
             runs.push_back(std::move(r));
         }
-        if (runs.size() >= 2) {
+        if (runs.size() >= 2 && flag("--platform-joins")) {
             const auto t0 = std::chrono::steady_clock::now();
             int64_t steps = 0;
             const std::vector<tas::ClockJoin> joins = tas::clockJoins(sim, runs, {}, &steps);

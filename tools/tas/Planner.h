@@ -62,6 +62,9 @@ struct PlanBudget {
     /// (waiting for a moving platform: its distance does not get smaller while it waits, the bodies that jump ahead rank
     /// first until they fall). 0: none (the planner of the search).
     int still = 0;
+    /// 2.120: a laser's beam ends a body of the copy like a hazard (the boarding planner: a beam's blow pushes Nova off a
+    /// platform); false: it only hurts (the planner of the search).
+    bool avoidBeams = false;
 };
 
 /// A plan: frames from the state it was planned from (pressed / released from the keys held

@@ -929,7 +929,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
         if (!boarding_ || boardCalls >= kBoardingCallsPerSection) return;
         int live = 0;
         for (size_t g = nGuides; g < seqs.size(); ++g) live += !gr[g].done && seqs[g].source == "platform" ? 1 : 0;
-        if (live >= 3) return;
+        if (live >= 4) return;
         boardGen = gen;
         world_.restore(from ? *from->snap : *base_);
         const PlatformArea* area = boarding_->areaNear(world_.world(), kBoardingNear);
@@ -1010,8 +1010,21 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
             const int every = std::max(1, sh_.opt.arenaEvery);
             if (since >= 4 * every || (since >= every && beam.front().p.enemiesLeft != arenaLeft)) addArenaPlans(&beam.front());
         }
-        // 2.120: the best state is in or near a zone's moving platforms: the boarding planner's plans from it.
-        if (boarding_ && !beam.empty() && gen - boardGen >= std::max(1, sh_.opt.platformEvery) && nearPlatforms(beam.front())) addBoardingPlans(&beam.front());
+        // 2.120: the beam is in or near a zone's moving platforms: the boarding planner's plans from its best state there
+        // that stands on the ground (on a platform too) — not one already over the gap, falling (measured: the planner's
+        // plans from the beam's best state, often in the air past the ledge, did not keep it from falling).
+        if (boarding_ && !beam.empty() && gen - boardGen >= std::max(1, sh_.opt.platformEvery)) {
+            const Node* from = nullptr;
+            for (const Node& n : beam) {
+                const auto st = static_cast<PlayerState>(n.p.state);
+                if ((st == PlayerState::Idle || st == PlayerState::Run || st == PlayerState::Crouch || st == PlayerState::Slide) && nearPlatforms(n)) {
+                    from = &n;
+                    break;
+                }
+            }
+            if (!from && nearPlatforms(beam.front())) from = &beam.front();
+            if (from) addBoardingPlans(from);
+        }
         // Expansion: every move from every state.
         std::vector<Candidate> cands;
         int prunedNow = 0;               // dropped by branch-and-bound

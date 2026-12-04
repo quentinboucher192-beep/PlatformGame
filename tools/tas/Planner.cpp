@@ -266,7 +266,7 @@ std::vector<Plan> planOn(const BodySim& sim, const Body& start, uint32_t prevHel
                     }
                     if (terrain) {
                         const Harm h = terrain->harm(c.b.box, std::min(c.run.k, terrain->horizon()));
-                        if (h >= Harm::Hazard) {
+                        if (h >= Harm::Hazard || (budget.avoidBeams && h == Harm::Beam)) {
                             dead = true;
                             break;
                         }
