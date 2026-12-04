@@ -111,6 +111,9 @@ cmake --build build --target cosmic_tas
 | `--rendezvous-early` | (2.111) le rendez-vous des arrivées en avance après chaque tour (éteint par défaut : il n'a rien converti dans la [mesure](#mesure-ab), ni sous la simulation 22 en 2.114 : [mesure](#mesure-de-lassemblage-ab) ; `--no-rendezvous` reste accepté) |
 | `--no-assembly` | (2.114) sans l'assemblage des meilleures sections (pour comparer) : voir [L'assemblage des meilleures sections](#lassemblage-des-meilleures-sections-2114) |
 | `--assemble <replay>` | (2.114, plusieurs fois) l'assemblage seul, sur ces courses et la course de départ (les meilleures courses de plusieurs entraînements, une branche…), pendant `--budget` : la meilleure fois de chaque section parmi elles, leur somme, la course la plus rapide faite de leurs sections, vérifiée et écrite comme toute course |
+| `--research`, `--no-research` | (2.115) la recherche depuis une avance dans l'assemblage : éteinte par défaut dans un entraînement (`--research` l'allume), allumée avec `--assemble` (`--no-research` l'éteint) ; voir [La recherche depuis une avance](#la-recherche-depuis-une-avance-2115) |
+| `--mid-joins` | (2.115) les jointures en cours de section dans l'assemblage (éteintes par défaut : rien converti) |
+| `--assembly-dump <dossier>`, `--assembly-verbose` | (2.115) chaque course que le lot de l'assemblage prend, écrite en replay (pour la rejouer avec `--assemble`) ; avec `--assemble`, le journal de chaque recherche depuis une avance et l'écart de chaque raccord qui échoue |
 | `--rendezvous <replay> [--rendezvous-through <n>]` | (2.111) le diagnostic d'une arrivée en avance (ses `n` premières sections) contre la meilleure course — le chrono, l'état de sortie de Nova, le monde, où la suite de la meilleure course la quitte —, puis le rendez-vous sur tous les fils pendant `--budget` ; `--rz-horizon`, `--rz-window`, `--rz-behind` (secondes) |
 | `--continue <replay> [--continue-through <n>]` | (2.111) la recherche de la suite de ce préfixe jusqu'à l'arrivée, la meilleure course pour guide, la séparation et évaluation comme dans un entraînement (mesurer le piège d'un optimum local) |
 | `--value` | le réseau de neurones guide le faisceau (l'ordre de ses candidats, les coups donnés à chaque état ; jamais un élagage) et apprend pendant la recherche ; voir [Le réseau de neurones](#le-réseau-de-neurones) |
@@ -1812,6 +1815,122 @@ jointure par raccord dans un appel (la course assemblée rejoint le lot, l'appel
 d'une section reste celui de sa course : une section rapide d'une course qui y entre dans un état que personne d'autre
 n'atteint ne sert à rien. Sur 20 min, le lot est petit (10 à 14 courses) : son intérêt grandit avec les heures
 d'entraînement, quand le front et l'autre section gagnent chacun de leur côté.
+
+### La recherche depuis une avance (2.115)
+
+**Le constat de 2.114.** Les sections les plus rapides du lot viennent surtout des avances (trajectoires, conseils,
+l'autre section, la branche) : elles arrivent plus tôt à un point de passage, mais **dans un autre état**, et ni la
+suite de la meilleure course reprise telle quelle (le raccord) ni le rendez-vous court ne finissent plus tôt depuis
+là. La somme des meilleures sections restait un potentiel (0,875 s sous la meilleure course sur `sylvanox_01`,
+0,666 s sur `aethra_01`).
+
+**Ce qui casse les jointures : l'horloge de la zone, pas seulement Nova.** Chaque recherche (et, avec
+`--assembly-verbose`, chaque raccord qui échoue) dit ce qui diffère au point de passage : la place, la vitesse et
+l'énergie de Nova, et l'**horloge de chaque zone** devant (les pas depuis son réveil : ce que font ses plateformes,
+lasers et patrouilles). Mesuré :
+
+* le test (`tests/test_tas_assembly.cpp`) : une course arrivée au CP1 de `sylvanox_01` avec **Nova dans le même
+  état** que la meilleure course (0 px, 3 px/s, la même énergie), seule l'horloge de la zone 1 en avance de
+  **91 images** (la zone s'est éveillée plus tôt pour elle) : le raccord échoue ;
+* un entraînement de `sylvanox_01` : au CP1, Nova à 1 px, même vitesse, même énergie, zone 1 à −17 images : le raccord
+  échoue ; au CP2, Nova à 9 px, même vitesse, énergie −16, zone 2 à −90 images : il échoue aussi.
+
+Une zone s'éveille quand Nova arrive à moins de 1 056 × 608 px de son point de contrôle ou d'un de ses éléments : une
+avance prise après ce réveil arrive au point de passage avec une autre **phase** des éléments de la zone, et la suite
+d'une autre course, jouée telle quelle, ne les rencontre plus au même moment. Attendre quelques images est une entrée
+permise : la recherche le fait d'elle-même (le coup « rien » du faisceau ; les pistes de phase quand l'avance dépasse
+0,25 s).
+
+**La recherche depuis une avance** (`AssemblyOptions::research` ; **allumée par `--assemble`, éteinte par défaut dans
+un entraînement** — `--research` l'allume —, voir la mesure plus bas). Pour chaque chemin du lot qui arrive à un point
+de passage **plus tôt** que la meilleure course du lot (0,05 s au moins) dans un **autre état** (aucune jointure à états
+égaux), la recherche du TAS (`tools/tas/Search.h`, celle des tours) repart de **sa fin exacte** :
+
+* la section suivante, avec la meilleure course pour guide (ses images de la section, réalignées, et ses pistes de
+  phase) ;
+* **la cible** : arriver au point de passage suivant **au plus tard** au temps de la meilleure course là-bas (la
+  séparation et évaluation par ce temps de passage : un état qui ne peut plus y arriver à temps est abandonné) ;
+* chaque arrivée y est **raccordée** à la meilleure course (sa suite, réalignée de quelques images) : une fin plus
+  rapide est une course, rejouée depuis le chargement (jamais à travers un mur), puis vérifiée par la lecture normale
+  des replays comme toute course (source « assemblage ») ;
+* tant qu'elle garde une avance, la section d'après (2 sections au plus) ;
+* ses arrivées qui ne se raccordent pas rejoignent le lot : l'appel suivant en repart, un point de passage plus loin.
+
+Le choix : les plus grandes avances d'abord, 3 au plus par appel, un chemin jamais cherché deux fois contre la même
+meilleure course ; un chemin dont la section suivante ne tient pas dans ce qui reste de l'appel (1,5 s de recherche
+par seconde de cette section sur la meilleure course) attend un appel plus long (sans cette règle, la première mesure
+a passé ses 19 s, deux fois, sur une avance de 2 s au CP5 dont la section suivante dure 21 s). **Le budget** : celui
+de l'assemblage (dans un entraînement : un dixième du tour, 10 à 60 s, sur tous les essayeurs ; avec `--assemble` :
+`--budget`) ; quand il y a un chemin à chercher, les jointures n'en ont que le premier tiers (`researchShare` : 65 %
+gardés pour la recherche), et seulement dans les appels de 20 s au moins (la fin d'un tour, jamais les appels courts
+pendant un tour). Ses essais sont comptés à part (`assembly.research.explored`), pas dans ceux de l'entraînement : ce
+que la recherche principale y perd se lit dans ses essais.
+
+**D'où vient le gain** (`sylvanox_01`, une avance de 0,875 s au CP2, prise par une branche d'un entraînement de 2.114,
+contre sa meilleure course 1:25.517 ; `cosmic_tas --assemble`) : la recherche depuis le CP2 trouve la section 3 en
+12,06 s au lieu de 15,13 s, raccordée ensuite à la meilleure course : **1:21.567**, vérifiée (dans le test, le même
+chemin a donné 9,94 s et 1:19.467). Tout le gain est dans la section 3 : la meilleure course arrive devant la porte
+scellée o171 (le récepteur o172 l'ouvre à l'Onde énergétique, ramassée juste après le CP2) à 25,8 s avec 135
+d'énergie, puis **n'appuie sur rien pendant 6 s** et ne tire l'onde qu'à 31,88 s (la porte s'ouvre à 31,98 s) ; la
+course trouvée tire l'onde dès 24,78 s (la porte s'ouvre à 24,84 s), passe la porte ouverte, puis perd environ 2,7 s
+sur les plateformes mobiles (elle tombe le long du mur o196 et le remonte par sauts muraux). Rien d'anormal : Nova
+n'est jamais dans la porte fermée, `clipAt` ne trouve aucun passage dans un solide sur toute la course, et le jeu la
+rejoue (voir la mesure). C'est une **attente inutile de la meilleure course** que les tours n'avaient pas corrigée
+depuis l'état de la meilleure course au CP2, et que la recherche corrige depuis un autre état. (Les tours d'un
+entraînement peuvent la trouver aussi : dans une des mesures, le bras sans la recherche a fini à 1:21.092, sa section 3
+en 9,25 s, par un raccord réparé.)
+
+**Les jointures en cours de section** (`AssemblyOptions::midJoins`, `--mid-joins` ; **éteintes par défaut** : rien
+converti). Chaque course du lot garde, image par image, l'état de Nova (place, vitesse, au sol ou en l'air, état,
+sauts restants, énergie, ce que le monde a fait). Une course **en avance** sur une des trois courses entières les plus
+rapides, à un endroit où Nova est presque dans l'état qu'elle a là dans cette course (3 px, le même sol ou air, état
+et sauts, 20 px/s en travers, 40 en hauteur, pas moins d'énergie, le même monde), est jointe à sa suite (à ± 2
+images), son temps mesuré depuis le chargement ; le temps du début : le sien, ou le chemin le plus tôt vers son état
+à son dernier point de passage, puis ses images. Le test les vérifie (une course en avance d'une seconde, dans les
+états de la plus lente : la course elle-même). Sur de vrais lots : 18 trouvées, 12 essayées, aucune plus rapide avec
+`--assemble` ; 12 trouvées, 9 essayées, aucune dans un entraînement — l'horloge des zones, encore.
+
+**Où on le lit.** Le journal : « Recherche depuis l'avance : 0.875 s d'avance à la fin de la section 2 (lead) ;
+section 3 atteinte avec une avance de 3.950 s ; course plus rapide : 81.567 s ; 43077 essais en 32.0 s ; au point de
+passage : Nova à 9 px et 0 px/s de son état dans la meilleure course, énergie -16 ; horloges : zone 2 -90 image(s) »
+(et « Jointures en cours de section : … » quand elles sont allumées). Le fichier de progression : `assembly.research`
+(`tried` ; `ahead` : arrivées au point de passage suivant à temps ; `kept` ; `explored`) et `assembly.mid` (`found`,
+`tried`, `kept`), quand elles ont servi. `--assembly-dump <dossier>` écrit chaque course que le lot prend
+(« 0012_lead_2.cprz ») pour la rejouer avec `--assemble` ; `--assembly-verbose` (avec `--assemble`) ajoute le journal
+de chaque recherche et l'écart de chaque raccord qui échoue.
+
+### Mesure de la recherche depuis une avance (A/B)
+
+Le protocole de 2.114 : machine de 4 cœurs partagée avec un autre entraînement (deux `cosmic_tas` de plus), chaque bras
+sur **2 fils**, tours de 5 min, `--portfolio --director`, graine 1, mémoire vide, 20 min, les deux bras lancés ensemble ;
+A sans la recherche (`--no-research`, l'assemblage de 2.114), B avec. Les courses de départ : 1:25.567
+(`sylvanox_01`) et 1:05.183 (`aethra_01`).
+
+| | `sylvanox_01` (1) A | B | `sylvanox_01` (2) A | B | `aethra_01` A | B |
+|---|---|---|---|---|---|---|
+| meilleure course après 20 min | 1:25.458 | 1:25.492 | **1:21.092** | 1:23.083 | 1:03.592 | 1:03.592 |
+| essais comptés | 1 630 982 | 1 528 310 (−6,3 %) | 1 177 276 | 1 026 760 (−12,8 %) | 1 552 898 | 1 508 726 (−2,8 %) |
+| recherches : essayées / à temps / gardées | — | 4 / 1 / 0 | — | 6 / 1 / 2 | — | 3 / 0 / 0 |
+| jointures en cours de section : trouvées / essayées / gardées | — | 12 / 9 / 0 | — | — | — | — |
+| somme des meilleures sections du lot | 1:21.600 | 1:21.384 | 1:16.184 | 1:21.451 | 1:03.067 | 1:03.125 |
+
+(1) : la première version (sans la règle « la section doit tenir », avec les jointures en cours de section) ; (2) :
+la version livrée.
+
+Ce qui se lit, sans l'arranger :
+
+* **Hors entraînement, elle convertit** : sur les courses d'un entraînement de 2.114 (`--assemble`, 3 min, 2 fils),
+  1:25.517 → **1:21.567** (le test : 1:19.467), là où 2 jointures, 6 raccords et 6 réparations ne donnaient rien.
+* **Dans un entraînement, aucun gain mesuré** : la recherche y a gardé deux courses (1:23.492 → 1:23.383 → 1:23.325,
+  depuis une avance de 0,267 s au CP6), mais le bras sans elle a fini plus vite ou pareil dans les trois paires, et elle
+  coûte 3 à 13 % des essais (18 à 80 s de recherche par entraînement de 20 min, sur tous les essayeurs). Le hasard des tours
+  domine : deux bras A identiques ont fini à 1:25.458 et 1:21.092 (le second a trouvé de lui-même la porte o171 tirée
+  tout de suite). Elle reste donc **éteinte par défaut** dans un entraînement (`--research` l'allume) et **allumée avec
+  `--assemble`**, où elle n'enlève rien à une recherche.
+* **Les jointures en cours de section** n'ont rien converti (0 sur 12 hors entraînement, 0 sur 9 dedans) : éteintes par
+  défaut (`--mid-joins`).
+* Les deux courses de la recherche (1:21.567 et 1:19.467) sont rejouées par le jeu lui-même (`CosmicPlatformer
+  --headless --replay`, la visionneuse des replays) : RESULTAT_VISIONNEUSE.
 
 ## « À propos » de l'IA (fenêtre d'explication)
 

@@ -109,7 +109,7 @@ int usage() {
     std::fprintf(stderr,
                  "Usage : cosmic_tas <niveau> <catégorie> [--budget minutes] [--seed-replay fichier] [--threads n] [--beam n] [--seed n] [--out dossier] [--no-planner]\n"
                  "        [--until-stopped] [--round minutes] [--progress fichier] [--stop-file fichier] [--stop-on-stdin] [--user-dir dossier] [--server url]\n"
-                 "        [--advice fichier] [--no-assembly] [--no-research] [--mid-joins] [--assemble replay]... [--assembly-dump dossier]\n"
+                 "        [--advice fichier] [--no-assembly] [--research] [--no-research] [--mid-joins] [--assemble replay]... [--assembly-dump dossier]\n"
                  "        [--guide replay.cprz [--guide-name joueur]]...\n"
                  "        [--phase] [--phase-source replay]... [--phase-budget minutes] [--realign replay [--realign-through n] [--realign-source replay]... [--realign-out fichier]]\n"
                  "        [--branch replay [--branch-through n] [--branch-out dossier] [--branch-share f]]\n"
@@ -997,7 +997,7 @@ int main(int argc, char** argv) {
     // assembled (equal states at a boundary, or a raccord), played from the load, then verified like any run (source
     // « assembly »). --no-assembly: off (A/B).
     const bool assemblyOn = !flag("--no-assembly");
-    const bool researchOn = !flag("--no-research");  // 2.115 (docs/TAS.md « La recherche depuis une avance »): --no-research: off (A/B)
+    const bool researchOn = flag("--research");  // 2.115 (docs/TAS.md « La recherche depuis une avance »): off by default in a training (no gain measured for its cost)
     const bool midJoinsOn = flag("--mid-joins");  // 2.115 (docs/TAS.md « Les jointures en cours de section »): off by default (nothing converted)
     tas::Assembly assembly(content, *level, category);
     // 2.115: --assembly-dump <folder>: each run the pool takes, written there as a replay of its inputs (« NNNN_source_sections.cprz »),

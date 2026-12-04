@@ -56,7 +56,7 @@ struct AssemblyOptions {
     // in another state (no equal join, its raccord failed): the search (Search.h) from its exact end, toward the next
     // checkpoint no later than the best run's split there (branch-and-bound by that split), each arrival re-joined into
     // the best run; on to the next section while it keeps a lead. What the joins leave of the call's budget.
-    bool research = true;
+    bool research = false;            // (off by default in a training: no gain measured for its cost, docs/TAS.md ; on with --assemble)
     double researchMinBudget = 20.0;  // s: only in a call this long at least (the end of a round's, never the short ones during a round)
     double researchSeconds = 30.0;    // s: one way's search at most
     double researchShare = 0.65;      // the call's budget kept for them when there are ways to search (the joins first, in the rest)

@@ -415,6 +415,7 @@ TEST_CASE("tas assembly: the search from an early way no join plays reaches the 
     o.budgetSeconds = 90.0;
     o.repair = false;
     o.midJoins = false;
+    o.research = true;  // (off by default in a training)
     o.researchMinBudget = 0.0;
     o.researchSeconds = 60.0;
     o.researchDepth = 1;  // (the next section only)
@@ -485,6 +486,7 @@ TEST_CASE("tas assembly: a training's early way at CP2, searched from its end, f
     o.budgetSeconds = 150.0;
     o.repair = false;
     o.midJoins = false;
+    o.research = true;  // (off by default in a training)
     o.researchMinBudget = 0.0;
     o.researchShare = 0.95;
     o.researchSeconds = 140.0;

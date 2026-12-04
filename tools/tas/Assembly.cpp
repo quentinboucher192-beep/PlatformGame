@@ -977,12 +977,13 @@ std::vector<AssembledRun> Assembly::assemble(float beat, const AssemblyOptions& 
                 a.sources.push_back(ref->source);
                 out.push_back(std::move(a));
             }
+            if (!ahead && reached < 0.0f && w.b + 2 == S && bestHere > 0.0f) ++researchAhead;  // (the last section: the exit reached sooner)
             // Its arrivals that did not re-join, and its early ones: the pool's (the next calls join them).
             for (const Arrived& x : arrived) add(x.run, "research", x.sections, x.clock);
             for (const auto& e : r.early) add(e.run, "research", e.sections, e.clock);
             if (o.log) {
                 char there[96], found[64], line[400];
-                if (reached < 0.0f) std::snprintf(there, sizeof there, "non atteinte");
+                if (reached < 0.0f) std::snprintf(there, sizeof there, "%s", w.b + 2 == S && !faster.empty() ? "jusqu'à la sortie" : "non atteinte");
                 else std::snprintf(there, sizeof there, "atteinte %s de %.3f s", ahead ? "avec une avance" : "avec un retard", static_cast<double>(std::abs(refThere - reached)));
                 if (bestHere > 0.0f) std::snprintf(found, sizeof found, "course plus rapide : %.3f s", static_cast<double>(bestHere));
                 else std::snprintf(found, sizeof found, "rien de plus rapide");
