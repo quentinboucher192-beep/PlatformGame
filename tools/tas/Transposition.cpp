@@ -1,6 +1,7 @@
 #include "tools/tas/Transposition.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 
 #include "game/enemies/Enemy.h"
@@ -45,16 +46,8 @@ struct Mix {
     }
 };
 
-}  // namespace
-
-bool transposable(const GameWorld& w) {
-    // (startHeld: after the intro, Nova still appears before the clock starts — her materialisation's timer is not in the
-    // digest either)
-    return w.state() == WorldState::Playing && !w.cinematic().active() && !w.startHeld();
-}
-
-uint64_t searchStateDigest(const GameWorld& w, uint32_t held) {
-    Mix m;
+/// Nova and what goes with her: searchStateDigest's first fields, in its order (also the assembly's frontier digest).
+void mixPlayer(Mix& m, const GameWorld& w, uint32_t held) {
     // simulationStateHash's fields, the clock left out.
     m.i32(static_cast<int32_t>(w.state()));
     m.u64(w.gameplayRngState());
@@ -95,23 +88,39 @@ uint64_t searchStateDigest(const GameWorld& w, uint32_t held) {
     m.f32(p.energy);
     m.f32(p.facing);
     m.u64(held);
+}
+
+/// An enemy, as searchStateDigest sees it.
+void mixEnemy(Mix& m, const Enemy& e, std::vector<float>& mech) {
+    m.rect(e.box);
+    m.f32(e.vel.x);
+    m.f32(e.vel.y);
+    m.f32(e.hp());
+    m.i32(static_cast<int32_t>(e.state()));
+    m.i32((e.frozen() ? 1 : 0) | (e.slowed() ? 2 : 0));
+    if (e.eggStage() != 0) {
+        m.i32(e.eggStage());
+        m.f32(e.eggLeft());
+    }
+    mech.clear();
+    EnemyMechanics::digest(e, mech);
+    for (float x : mech) m.f32(x);
+}
+
+}  // namespace
+
+bool transposable(const GameWorld& w) {
+    // (startHeld: after the intro, Nova still appears before the clock starts — her materialisation's timer is not in the
+    // digest either)
+    return w.state() == WorldState::Playing && !w.cinematic().active() && !w.startHeld();
+}
+
+uint64_t searchStateDigest(const GameWorld& w, uint32_t held) {
+    Mix m;
+    mixPlayer(m, w, held);
     std::vector<float> mech;
     m.i32(static_cast<int32_t>(w.enemies().size()));
-    for (const auto& e : w.enemies()) {
-        m.rect(e->box);
-        m.f32(e->vel.x);
-        m.f32(e->vel.y);
-        m.f32(e->hp());
-        m.i32(static_cast<int32_t>(e->state()));
-        m.i32((e->frozen() ? 1 : 0) | (e->slowed() ? 2 : 0));
-        if (e->eggStage() != 0) {
-            m.i32(e->eggStage());
-            m.f32(e->eggLeft());
-        }
-        mech.clear();
-        EnemyMechanics::digest(*e, mech);
-        for (float x : mech) m.f32(x);
-    }
+    for (const auto& e : w.enemies()) mixEnemy(m, *e, mech);
     m.i32(static_cast<int32_t>(w.projectiles().size()));
     for (const auto& pr : w.projectiles()) {
         m.f32(pr.pos.x);
@@ -121,6 +130,59 @@ uint64_t searchStateDigest(const GameWorld& w, uint32_t held) {
     }
     m.i32(static_cast<int32_t>(w.entities().size()));
     for (const auto& e : w.entities()) {
+        m.rect(e->box);
+        m.i32((e->active ? 1 : 0) | (e->removed ? 2 : 0) | (e->playerInside ? 4 : 0));
+    }
+    return m.done();
+}
+
+uint64_t frontierStateDigest(const GameWorld& w, uint32_t held, int zoneFrom, float near) {
+    Mix m;
+    mixPlayer(m, w, held);
+    m.i32(w.stats().damageTaken);
+    m.i32(w.stats().collectibles());
+    const LevelZones& zones = w.zones();
+    const bool zoned = w.ownStreams() && zones.count() > 0;
+    const Vec2 c = w.player().center();
+    const Rect around{c.x - near, c.y - near, 2.0f * near, 2.0f * near};
+    // Behind: in a zone before `zoneFrom`, away from Nova (rules of 22 only: before, the whole level was one clock).
+    auto behind = [&](int zone, const Rect& box) { return zoned && zone >= 0 && zone < zoneFrom && !box.intersects(around); };
+    // The zones: awake or not; ahead, the steps since each one woke (its clock: what its elements will do).
+    if (zoned)
+        for (int k = 0; k < zones.count(); ++k) {
+            const LevelZones::Zone& z = zones.zones[static_cast<size_t>(k)];
+            m.i32(z.awake ? 1 : 0);
+            if (z.awake && k >= zoneFrom) m.i32(static_cast<int32_t>(std::lround(static_cast<double>(w.time() - z.wokeAt) * 120.0)));
+        }
+    // The enemies: ahead (or near), as the search sees them; behind, how many of each zone are still alive.
+    std::vector<float> mech;
+    std::vector<int32_t> aliveBehind(zoned ? static_cast<size_t>(zones.count()) : 0, 0);
+    for (const auto& e : w.enemies()) {
+        if (behind(e->zone, e->box)) {
+            if (e->alive()) ++aliveBehind[static_cast<size_t>(e->zone)];
+            continue;
+        }
+        m.i32(e->zone);
+        mixEnemy(m, *e, mech);
+        m.u64(e->rngState());
+    }
+    for (int32_t n : aliveBehind) m.i32(n);
+    // The projectiles that can still reach her (within a zone's wake distances).
+    for (const auto& pr : w.projectiles())
+        if (std::abs(pr.pos.x - c.x) <= LevelZones::kWakeHalfWidth && std::abs(pr.pos.y - c.y) <= LevelZones::kWakeHalfHeight) {
+            m.f32(pr.pos.x);
+            m.f32(pr.pos.y);
+            m.f32(pr.vel.x);
+            m.f32(pr.vel.y);
+        }
+    // The objects: ahead, near her or of no zone (doors, levers, arenas...), their place and flags; behind, only a
+    // pickup taken (what carries over: the collectibles of 100 %, a heart).
+    for (const auto& e : w.entities()) {
+        if (behind(e->zone, e->box)) {
+            const std::string& t = e->type();
+            if (t == "shard" || t == "relic" || t == "health_orb" || t == "energy_orb" || t == "heart_container") m.i32(e->removed ? 1 : 0);
+            continue;
+        }
         m.rect(e->box);
         m.i32((e->active ? 1 : 0) | (e->removed ? 2 : 0) | (e->playerInside ? 4 : 0));
     }

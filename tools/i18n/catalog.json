@@ -5045,6 +5045,24 @@
    ]
   },
   {
+   "fr": "assemblage des sections",
+   "where": [
+    "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Assemblée",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "assemblée : {0}",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "Assets",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -6060,7 +6078,8 @@
   {
    "fr": "Attention",
    "where": [
-    "ui/screens/AdminTasBest.cpp"
+    "ui/screens/AdminTasBest.cpp",
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -14202,6 +14221,18 @@
    ]
   },
   {
+   "fr": "cette section au mieux : {0}",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "cette section au mieux : {0} ({1} sur la meilleure course)",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "Cette tentative a déjà été envoyée.",
    "where": [
     "server/src/community.ts",
@@ -20666,6 +20697,12 @@
    "fr": "Courses de la machine : pour chaque niveau et catégorie, le meilleur temps trouvé par la machine (outil hors ligne cosmic_tas, replay ordinaire vérifié, jamais classé) ; premier résultat : Les Ruines Suspendues en ANY%, 1:26.692.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Courses jouées",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -39368,6 +39405,12 @@
    ]
   },
   {
+   "fr": "Jointures gardées",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "Jordanie",
    "where": [
     "data/online/countries.json",
@@ -40437,6 +40480,12 @@
   },
   {
    "fr": "l'assemblage des guides",
+   "where": [
+    "game/tas/TasCurve.cpp"
+   ]
+  },
+  {
+   "fr": "l'assemblage des meilleures sections",
    "where": [
     "game/tas/TasCurve.cpp"
    ]
@@ -42397,6 +42446,12 @@
    ]
   },
   {
+   "fr": "La plus rapide d'entre elles",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "La poche gonflée où Voidworm digère un allié avalé : la crever le libère (un sauvetage pour qui la brise).",
    "where": [
     "data/enemies/voidworm_poche.json"
@@ -42708,6 +42763,12 @@
    "fr": "la somme doit valoir les essais non finis",
    "where": [
     "server/src/tas.ts"
+   ]
+  },
+  {
+   "fr": "la somme vient de plusieurs courses : réelle seulement là où l'assemblage les raccorde",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -50810,6 +50871,12 @@
   },
   {
    "fr": "Meilleure course (—)",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "meilleure course {0}",
    "where": [
     "ui/screens/AdminTasMap.cpp"
    ]
@@ -59252,7 +59319,8 @@
   {
    "fr": "pas encore mesurée",
    "where": [
-    "ui/screens/AdminTasBest.cpp"
+    "ui/screens/AdminTasBest.cpp",
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -76101,6 +76169,24 @@
    "fr": "SOMME DES MEILL.",
    "where": [
     "ui/screens/ChainTrainingScene.cpp"
+   ]
+  },
+  {
+   "fr": "Somme des meilleures sections : incomplète",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Somme des meilleures sections : {0}",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Somme des meilleures sections : {0} sections sur {1} mesurées",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -93815,6 +93901,12 @@
    ]
   },
   {
+   "fr": "{0} dont {1} jusqu'à l'arrivée",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "{0} durées pour {1} images",
    "where": [
     "game/enemies/EnemyPackage.cpp",
@@ -100459,6 +100551,12 @@
    "fr": "États : {0}",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
+   ]
+  },
+  {
+   "fr": "états égaux {0}/{1} · raccords {2}/{3} · réparés {4}/{5}",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {

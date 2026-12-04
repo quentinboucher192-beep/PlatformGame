@@ -17283,6 +17283,22 @@
     "{0} startpos · {1} paire de mesure": "{0} StartPos · {1} measure pair",
     "{0} startpos · {1} paires de mesure": "{0} StartPos · {1} measure pairs",
     "À terre": "Down",
-    "à {0} m de vous": "{0} m from you"
+    "à {0} m de vous": "{0} m from you",
+    "Assemblée": "Assembled",
+    "Courses jouées": "Runs played",
+    "Jointures gardées": "Joins kept",
+    "La plus rapide d'entre elles": "The fastest of them",
+    "Somme des meilleures sections : incomplète": "Sum of best sections: incomplete",
+    "Somme des meilleures sections : {0}": "Sum of best sections: {0}",
+    "Somme des meilleures sections : {0} sections sur {1} mesurées": "Sum of best sections: {0} of {1} sections measured",
+    "assemblage des sections": "section assembly",
+    "assemblée : {0}": "assembled: {0}",
+    "cette section au mieux : {0}": "this section at best: {0}",
+    "cette section au mieux : {0} ({1} sur la meilleure course)": "this section at best: {0} ({1} on the best run)",
+    "l'assemblage des meilleures sections": "the assembly of the best sections",
+    "la somme vient de plusieurs courses : réelle seulement là où l'assemblage les raccorde": "the sum comes from several runs: real only where the assembly joins them",
+    "meilleure course {0}": "best run {0}",
+    "{0} dont {1} jusqu'à l'arrivée": "{0}, {1} of them to the finish",
+    "états égaux {0}/{1} · raccords {2}/{3} · réparés {4}/{5}": "equal states {0}/{1} · re-joins {2}/{3} · repaired {4}/{5}"
   }
 }
