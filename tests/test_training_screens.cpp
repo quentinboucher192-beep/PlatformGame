@@ -549,6 +549,7 @@ TEST_CASE("training screens: segment N ≥ 2 starts with a launched start: that 
     GameServices& g = *rig.g;
     const std::string key = trainingKey(g, "sylvanox_01");
     CHECK(addTasRun(g, key));  // the machine's run as my full run: every segment's best with its replay
+    g.startPositions.setActive(key, 0);  // no StartPos in use (« Recommencer » would start from it: unchanged)
     const TasAt ref = tasAt(g, "o140");
     CHECK(ref.tick > 0 && ref.chrono > 1.0f);
     // « Répéter un segment » on Canopée brisée → Jardins gardés (segment 3).

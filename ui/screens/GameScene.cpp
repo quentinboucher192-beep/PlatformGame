@@ -785,7 +785,10 @@ void GameScene::finishPreroll() {
         endLitBefore_ = cp->activated();
     if (launchReplay_) {
         // 2.118: the launched second, by that replay's own inputs from its next step; the time (the
-        // HUD's, the ghosts') starts at the checkpoint.
+        // HUD's, the ghosts') starts at the checkpoint. What that run's level said while it was
+        // prepared (its titles, its hints: display only, never the simulation) is not shown now.
+        world_->messages().clear();
+        if (!opt_.trainingNote.empty()) world_->hint(opt_.trainingNote, 4.0f);
         launch_ = std::make_unique<LaunchedStart>(std::move(launchReplay_), tick, opt_.trainingCheckpoint, launchHandoff_, *world_);
         hud_.setTimeOrigin(launchHandoff_);
         ghostRun_.setTimeOrigin(launchHandoff_, world_->timer().splits().size());
