@@ -302,6 +302,22 @@ segment d'avant (`game/ghost/LaunchedStart.h`, `ui/screens/GameScene.cpp`).
    active (posée par F5, choisie par F6 / F7 ou « Partir de SP n ») reste le départ de « Recommencer »,
    comme avant ; Pause › Startpos et mesures › *Départ de l'entraînement* revient au départ lancé.
 7. **Startpos** (« Partir de SP n ») : inchangé.
+8. **Recommencer sans attendre (2.117.1).** En 2.117.0, chaque Recommencer refaisait la préparation :
+   instantanée au début d'un niveau, une à deux secondes pour la dernière section d'un long niveau.
+   Désormais l'essai en cours prépare le suivant pendant qu'il se joue (`ui/screens/PreparedStart.h`) :
+   un second monde, construit comme celui de l'essai (`GameScene::newWorld`), **hors de vue**
+   (`GameWorld::setOffstage` : ni musique, ni ambiance, ni son, ni vibration, ni particule), rejoué par
+   le même replay jusqu'au même instant avec 2 ms de chaque image (8 ms une fois l'essai fini), ses pas
+   enregistrés comme ceux de l'essai. Recommencer le lui donne : **prêt**, Nova est là tout de suite, la
+   seconde lancée déjà en cours ; **à moitié**, la préparation continue d'où elle en est (l'écran de
+   préparation prend désormais 12 ms par image au lieu de 6). Il n'est pris que pour exactement le même
+   départ (le même replay, le même instant, la même version du niveau, les mêmes réglages
+   d'affichage) ; sinon il est jeté et la préparation refaite comme avant. Il en va de même d'un essai
+   depuis une startpos du tracé de la SOB. L'état est celui de la préparation refaite, pas à pas (même
+   empreinte au point), et le replay de l'essai se rejoue à l'identique (tests `launched start: a world
+   prepared out of sight…` et `training screens: the next attempt's start is prepared during this
+   one…`). Les statistiques du joueur commencent au moment où il prend Nova : la course rejouée n'y
+   entre jamais. Rien de la simulation ne change.
 
 Pouvoirs : au départ lancé, ceux de cette course (l'écran d'avant la course le dit et n'en propose
 pas d'autres) ; ceux choisis servent au départ arrêté et au segment 1. Rien de la simulation ne

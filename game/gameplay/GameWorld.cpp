@@ -82,7 +82,7 @@ bool GameWorld::load(const LevelData& level) {
 
     particles_.init(&services_.res);
     particles_.loadPresets(services_.content.effects());
-    particles_.setQuality(services_.particleQuality);
+    particles_.setQuality(offstage_ ? 0.0f : services_.particleQuality);  // 2.117.1: out of sight, none
 
     camera_.setBounds(level_.bounds);
     camera_.setZoom(level_.cameraZoom);
@@ -144,7 +144,7 @@ bool GameWorld::load(const LevelData& level) {
         return true;
     }
     setMusic(level_.music);
-    if (!level_.ambience.empty()) {
+    if (!level_.ambience.empty() && !offstage_) {
         std::string amb = services_.res.soundPath(level_.ambience);
         if (!amb.empty()) services_.audio.playAmbience(amb);
     }
@@ -1348,7 +1348,7 @@ void GameWorld::reachExit(const LevelEntity& exitEntity) {
     });
     player().startVictory();
     emit(exitEntity.id(), "exit");
-    services_.audio.stopMusic(600);
+    if (!offstage_) services_.audio.stopMusic(600);
     playSound("sounds/portal.wav", 1.0f);
     CinematicDef outro = level_.outro;
     if (outro.empty()) {
@@ -1441,11 +1441,25 @@ void GameWorld::startBoss(Enemy& boss) {
 void GameWorld::setMusic(const std::string& rel) {
     if (rel.empty() || mode_ == WorldMode::Editor) return;
     currentMusic_ = rel;
+    if (offstage_) return;  // 2.117.1: noted, heard once shown (setOffstage)
     std::string p = services_.res.soundPath(rel);
     if (!p.empty()) services_.audio.playMusic(p, 1500);
 }
 
 void GameWorld::restoreLevelMusic() { setMusic(level_.music); }
+
+void GameWorld::setOffstage(bool on) {
+    if (offstage_ == on) return;
+    offstage_ = on;
+    setQuiet(on);
+    if (on || mode_ == WorldMode::Editor) return;
+    // Shown: what it plays now is heard (its music, the level's ambience), as a world loaded here would.
+    if (!currentMusic_.empty()) setMusic(currentMusic_);
+    if (!level_.ambience.empty()) {
+        std::string amb = services_.res.soundPath(level_.ambience);
+        if (!amb.empty()) services_.audio.playAmbience(amb);
+    }
+}
 
 void GameWorld::lockCameraZone(const CameraZone* zone) {
     if (zone)

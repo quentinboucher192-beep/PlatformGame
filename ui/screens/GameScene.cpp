@@ -101,15 +101,8 @@ void GameScene::onEnter() {
         res.pushMount(Paths::fromUtf8(root));
         mounted_ = true;
     }
-    WorldServices ws{res, g_.app.audio(), g_.content, &g_.app.input(), g_.settings.graphics.screenShake,
-                     g_.settings.graphics.particleQuality == 0 ? 0.4f : g_.settings.graphics.particleQuality == 1 ? 0.7f : 1.0f};
-    world_ = std::make_unique<GameWorld>(ws, WorldMode::Play);
-    // 2.24: each power slot has its key (Paramètres › Clavier / souris, Manette).
-    world_->setKeysPerSlot(true);
-    world_->load(level_);
+    world_ = newWorld(false);
     applyCosmetics();
-    // Same randomness for every player of this level (and in its replays).
-    world_->seedGameplay(levelSeed(levelId_));
     // Boss training: set up with the world (start, hearts, powers, phase), marked as training.
     if (opt_.bossTraining) {
         if (!applyBossTraining(*world_, *opt_.bossTraining))
@@ -271,15 +264,62 @@ void GameScene::onEnter() {
     // 2.117: a standing start instead of the launched one: said (its names known now).
     if (standing_ != LaunchMissing::None) world_->hint(standingNote(), 4.5f);
     startSpectate();
+    counted_ = counted;
+    opt_.preparedStart.reset();  // 2.117.1: taken (startLaunched, startFromStartPos) or not this start: never kept
+    if (taken_) {
+        // 2.117.1: prepared during the attempt before: its steps are this attempt's first ones.
+        if (recordMode_ == RecordMode::Training && taken_->recorder.active()) {
+            recorder_ = std::move(taken_->recorder);
+            attemptId_ = taken_->attemptId;
+        } else if (recordMode_ == RecordMode::Training) {
+            recorder_.abort();  // never a replay without its start (not prepared that way: never so)
+            recordMode_ = RecordMode::None;
+        }
+        const bool ready = taken_->ready();
+        const uint32_t tick = taken_->tick;
+        taken_.reset();
+        if (ready) {
+            finishPreroll(true, tick);  // Nova is there at once
+            return;
+        }
+    }
+    // 2.117.1: a start being prepared (a StartPos, a launched start): the statistics from where the
+    // player takes Nova (finishPreroll), never the replay played up to there.
+    if (!preroll_) beginPlayStats();
+}
+
+void GameScene::beginPlayStats() {
     // 2.54: the player's statistics (they read the run, never change it); a classic campaign level
     // from its start counts its segments too.
-    if (!opt_.tutorial)
+    if (opt_.tutorial || playStats_ || !world_) return;
+    const bool counted = counted_;
     playStats_ = g_.playStats.beginRun(
         *world_, PlayStatsRun{levelId_, &level_, opt_.editorTest, opt_.training,
                               counted && !opt_.training && !workshop_ && !opt_.spawn && !opt_.level && !level_.extreme, ghostHash_,
                               // 2.60.3: a section training of such a level: its segment's time joins the Sum of Best.
                               counted && opt_.training && !workshop_ && !opt_.level && !level_.extreme && !ghostHash_.empty()},
         g_.content);
+}
+
+std::unique_ptr<GameWorld> GameScene::newWorld(bool offstage) {
+    // The attempt's world, as every run builds it (and a replay plays it); 2.117.1: the next
+    // attempt's start prepared during this one is built here too, out of sight (setOffstage).
+    ResourceManager& res = g_.app.resources();
+    WorldServices ws{res, g_.app.audio(), g_.content, &g_.app.input(), worldShake(), worldParticles()};
+    auto w = std::make_unique<GameWorld>(ws, WorldMode::Play);
+    if (offstage) w->setOffstage(true);  // before its load: its music and ambience never heard
+    // 2.24: each power slot has its key (Paramètres › Clavier / souris, Manette).
+    w->setKeysPerSlot(true);
+    w->load(level_);
+    // Same randomness for every player of this level (and in its replays).
+    w->seedGameplay(levelSeed(levelId_));
+    return w;
+}
+
+float GameScene::worldShake() const { return g_.settings.graphics.screenShake; }
+
+float GameScene::worldParticles() const {
+    return g_.settings.graphics.particleQuality == 0 ? 0.4f : g_.settings.graphics.particleQuality == 1 ? 0.7f : 1.0f;
 }
 
 void GameScene::startSpectate() {
@@ -689,6 +729,10 @@ void GameScene::startFromStartPos() {
     }
     sobStart_ = true;
     sobSetup_ = rec->replay.fromLevelStart ? SectionTrainingStart{} : rec->replay.setup;
+    const fs::path file = g_.bests.replayPath(key, rec->replay.file);
+    // 2.117.1: prepared during the attempt before (the same StartPos, the same replay, the same moment).
+    if (takePrepared(PreparedStart::Kind::StartPos, file, anchor->chrono, 0.0f)) return;
+    nextStart_ = {PreparedStart::Kind::StartPos, file, anchor->chrono, 0.0f, replay};
     world_->silent = true;
     const SectionTrainingStart setup = sobSetup_;
     preroll_ = std::make_unique<SobPreroll>(std::move(replay), *world_, [setup](GameWorld& w) { applySectionTraining(w, setup); }, anchor->chrono);
@@ -702,6 +746,15 @@ void GameScene::startLaunched() {
     launchDecided_ = true;
     LaunchMissing why = LaunchMissing::None;
     const auto plan = planLaunchedStart(g_.bests, levelKey(), *opt_.trainingLaunchFrom, opt_.trainingCheckpoint, &why);
+    // 2.117.1: prepared during the attempt before (the same replay up to the same moment): taken as it is.
+    if (plan && opt_.preparedStart && opt_.preparedStart->replay &&
+        takePrepared(PreparedStart::Kind::Launched, plan->file, plan->chrono, plan->handoff)) {
+        sobStart_ = true;
+        sobSetup_ = plan->replay.fromLevelStart ? SectionTrainingStart{} : plan->replay.setup;
+        launchHandoff_ = plan->handoff;
+        launchReplay_ = nextStart_.replay;
+        return;
+    }
     std::shared_ptr<ReplayData> replay = plan ? readLaunchReplay(*plan) : nullptr;
     if (!replay) {
         startStanding(plan ? LaunchMissing::NotPlayable : why);
@@ -711,6 +764,7 @@ void GameScene::startLaunched() {
     sobSetup_ = plan->replay.fromLevelStart ? SectionTrainingStart{} : plan->replay.setup;
     launchHandoff_ = plan->handoff;
     launchReplay_ = replay;
+    nextStart_ = {PreparedStart::Kind::Launched, plan->file, plan->chrono, plan->handoff, replay};
     world_->silent = true;
     const SectionTrainingStart setup = sobSetup_;
     preroll_ = std::make_unique<SobPreroll>(std::move(replay), *world_, [setup](GameWorld& w) { applySectionTraining(w, setup); }, plan->chrono);
@@ -744,15 +798,16 @@ void GameScene::stepPreroll() {
         recorder_.recordInput(f);
         recorder_.tick(*world_);
     };
+    // 2.117.1: 12 ms of each frame (6 before): only this screen is drawn meanwhile.
     while (!preroll_->advance(30, record))
-        if ((SDL_GetPerformanceCounter() - t0) * 1000 >= freq * 6) return;
-    finishPreroll();
-}
-
-void GameScene::finishPreroll() {
+        if ((SDL_GetPerformanceCounter() - t0) * 1000 >= freq * 12) return;
     const bool ok = preroll_->arrived();
     const uint32_t tick = preroll_->tick();
     preroll_.reset();
+    finishPreroll(ok, tick);
+}
+
+void GameScene::finishPreroll(bool ok, uint32_t tick) {
     world_->silent = false;
     g_.app.input().consumePlayerInput();  // what was pressed while it was prepared counts for nothing
     if (!ok && launchReplay_) {
@@ -792,6 +847,100 @@ void GameScene::finishPreroll() {
         launch_ = std::make_unique<LaunchedStart>(std::move(launchReplay_), tick, opt_.trainingCheckpoint, launchHandoff_, *world_);
         hud_.setTimeOrigin(launchHandoff_);
         ghostRun_.setTimeOrigin(launchHandoff_, world_->timer().splits().size());
+    }
+    beginPlayStats();  // 2.117.1: from here (the replay played up to here is not the player's)
+}
+
+bool GameScene::takePrepared(PreparedStart::Kind kind, const fs::path& file, float chrono, float handoff) {
+    // 2.117.1 (ui/screens/PreparedStart.h): the start prepared during the attempt before, taken only
+    // for the very same one; anything else and it is dropped (prepared again here, as before).
+    std::shared_ptr<PreparedStart> p = std::move(opt_.preparedStart);
+    opt_.preparedStart.reset();
+    if (!p || !p->world || p->failed || (!p->arrived && !p->preroll) || !world_) return false;
+    const bool same = p->kind == kind && p->levelId == levelId_ && p->levelKey == levelKey() && p->file == file && p->chrono == chrono &&
+                      p->handoff == handoff && p->screenShake == worldShake() && p->particleQuality == worldParticles() &&
+                      (kind == PreparedStart::Kind::Launched
+                           ? opt_.trainingLaunchFrom && p->from == *opt_.trainingLaunchFrom && p->checkpoint == opt_.trainingCheckpoint
+                           : p->startPosId == opt_.trainingStartPosId);
+    if (!same) return false;
+    // Its world is this attempt's from now on: what the run observes of it, what it shows, what it plays.
+    p->world->eventObserver = std::move(world_->eventObserver);
+    world_ = std::move(p->world);
+    world_->setOffstage(false);
+    applyCosmetics();
+    syncPowerKeys();
+    if (!opt_.trainingNote.empty()) world_->hint(opt_.trainingNote, 4.0f);
+    nextStart_ = {kind, file, chrono, handoff, p->replay};
+    if (!p->arrived) {
+        world_->silent = true;  // the rest of its preparation, here (stepPreroll)
+        preroll_ = std::move(p->preroll);
+    }
+    taken_ = std::move(p);  // its recorder joins the attempt's (onEnter)
+    tookPrepared_ = true;
+    return true;
+}
+
+bool GameScene::spareWanted() const {
+    // The next attempt starts as this one did (the same StartPos, or none: the same launched start),
+    // recorded as this one is; not while this one is still prepared.
+    if (!world_ || preroll_ || !sobStart_ || !nextStart_.replay || spareRefused_ || recordMode_ != RecordMode::Training) return false;
+    if (!opt_.training || world_->invincible()) return false;
+    const std::string key = levelKey();
+    if (key.empty()) return false;
+    const int active = g_.startPositions.activeId(key);
+    if (nextStart_.kind == PreparedStart::Kind::StartPos) return opt_.trainingStartPos && active == opt_.trainingStartPosId;
+    return opt_.trainingLaunchFrom.has_value() && active == 0 && !opt_.trainingStartPos;
+}
+
+void GameScene::prepareSpare() {
+    if (!spareWanted()) {
+        spare_.reset();
+        return;
+    }
+    if (spare_ && (spare_->arrived || spare_->failed)) return;
+    const uint64_t t0 = SDL_GetPerformanceCounter(), freq = std::max<uint64_t>(1, SDL_GetPerformanceFrequency());
+    if (!spare_) {
+        auto p = std::make_shared<PreparedStart>();
+        p->kind = nextStart_.kind;
+        p->levelId = levelId_;
+        p->levelKey = levelKey();
+        if (opt_.trainingLaunchFrom) p->from = *opt_.trainingLaunchFrom;
+        p->checkpoint = opt_.trainingCheckpoint;
+        p->startPosId = opt_.trainingStartPos ? opt_.trainingStartPosId : 0;
+        p->file = nextStart_.file;
+        p->chrono = nextStart_.chrono;
+        p->handoff = nextStart_.handoff;
+        p->screenShake = worldShake();
+        p->particleQuality = worldParticles();
+        p->setup = sobSetup_;
+        p->replay = nextStart_.replay;
+        p->world = newWorld(true);
+        PreparedStart* raw = p.get();
+        p->world->eventObserver = [raw](const std::string& src, const std::string& trig) { raw->recorder.onWorldEvent(src, trig); };
+        // In the attempt's order (onEnter): the replay's simulator and its start, then the recorder.
+        const SectionTrainingStart setup = p->setup;
+        p->preroll = std::make_unique<SobPreroll>(p->replay, *p->world, [setup](GameWorld& w) { applySectionTraining(w, setup); }, p->chrono);
+        p->attemptId = makeUuidV4();
+        p->recorder.begin(levelId_, ghostHash_, p->attemptId, p->world->gameplaySeed());
+        spare_ = std::move(p);
+        return;  // its world built this frame: its steps from the next ones
+    }
+    // A little of each frame: 2 ms while the attempt is played, 8 once it is over (its banner).
+    PreparedStart& p = *spare_;
+    const uint64_t budget = freq * (ended_ ? 8 : 2) / 1000;
+    auto record = [&p](const InputFrame& f) {
+        p.recorder.recordInput(f);
+        p.recorder.tick(*p.world);
+    };
+    while (!p.preroll->advance(15, record))
+        if (SDL_GetPerformanceCounter() - t0 >= budget) return;
+    p.arrived = p.preroll->arrived();
+    p.failed = p.preroll->failed();
+    p.tick = p.preroll->tick();
+    p.preroll.reset();
+    if (p.failed) {
+        spareRefused_ = true;  // that replay no longer plays the same: the next attempt says it
+        spare_.reset();
     }
 }
 
@@ -1102,6 +1251,8 @@ void GameScene::restart() {
             }
             g_.startPositions.save();
         }
+        // 2.117.1: the next start, prepared during this attempt (taken only if it is the same).
+        o.preparedStart = std::move(spare_);
     }
     g_.app.replaceTop(makeGameScene(g_, levelId_, o), 0.3f);
 }
@@ -1628,6 +1779,7 @@ void GameScene::update(float dt) {
         stepPreroll();
         return;
     }
+    prepareSpare();  // 2.117.1: the next attempt's start, a little of each frame
     // The story of a giga boss whose fight just started, over the waiting run.
     if (!storyBoss_.empty()) {
         if (!storyOpen_) {

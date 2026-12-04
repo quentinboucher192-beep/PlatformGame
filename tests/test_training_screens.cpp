@@ -594,6 +594,133 @@ TEST_CASE("training screens: segment N ≥ 2 starts with a launched start: that 
     rig.app.runFrames(1);
 }
 
+namespace {
+
+/// 2.117.1: an attempt's replay (GameScene::currentReplay) played alone, from that run's start as the
+/// attempt's start was prepared (SobPreroll: the replay's simulator, then its setup — none from the
+/// level's start): every digest it carries the same, and its state where it lit `cp` (0: not lit).
+struct AloneCheck {
+    bool exact = false;
+    size_t checks = 0;
+    uint64_t digestAt = 0;
+};
+AloneCheck playAlone(GameServices& g, const std::vector<uint8_t>& bytes, const std::string& cp) {
+    AloneCheck out;
+    auto rd = ReplayData::decode(bytes);
+    auto level = g.content.loadLevel("sylvanox_01");
+    if (!rd || !level) return out;
+    GameWorld w(WorldServices{g.app.resources(), g.app.audio(), g.content, nullptr, 0.0f, 0.7f}, WorldMode::Play);
+    w.setKeysPerSlot(true);
+    w.load(*level);
+    w.seedGameplay(levelSeed("sylvanox_01"));
+    w.silent = true;
+    ReplaySimulator sim(*rd, w);
+    applySectionTraining(w, SectionTrainingStart{});
+    while (sim.step())
+        if (!out.digestAt && w.checkpointId() == cp) out.digestAt = simulationStateHash(w);
+    out.exact = sim.finished() && !sim.desynced();
+    out.checks = sim.checksPassed();
+    return out;
+}
+
+}  // namespace
+
+TEST_CASE("training screens: the next attempt's start is prepared during this one: R finds Nova there at once (a launched start, a StartPos), in that run's state, its replay exact") {
+    if (!test::tasFixturePlays()) return;
+    Rig rig(1280, 720, Language::French);
+    GameServices& g = *rig.g;
+    const std::string key = trainingKey(g, "sylvanox_01");
+    CHECK(addTasRun(g, key));
+    g.startPositions.clear(key);  // no StartPos in use: « Recommencer » is the launched start again
+    // The last segment (Nid des lucioles → the exit): the longest preparation of the level.
+    const TasAt ref = tasAt(g, "o359");
+    CHECK(ref.tick > 0);
+    GameScene* game = launchTraining(rig, "sylvanox_01", "o311", "o359", "");
+    rig.app.runFrames(1);
+    CHECK(game->preparing() && !game->startWasPrepared());  // the first one: « Préparation du départ lancé… »
+    CHECK(waitFor(rig, [&] { return !game->preparing(); }));
+    CHECK(waitFor(rig, [&] { return game->launchedStart() && game->launchedStart()->handedOff(); }));
+    CHECK(game->launchedStart()->handoffDigest() == ref.digest);
+    // The next one, prepared meanwhile (a little of each frame, nothing of it heard or shown).
+    CHECK(waitFor(rig, [&] { return game->nextStartReady(); }));
+    CHECK(game->world()->checkpointId() == "o359");  // the attempt shown goes on, untouched
+    const int attempt = game->trainingSession().setup().attempt;
+    rig.press(SDL_SCANCODE_R, SDLK_R);
+    GameScene* next = nullptr;
+    CHECK(waitFor(rig, [&] {
+        next = dynamic_cast<GameScene*>(rig.app.topScene());
+        return next && next != game && next->trainingSession().setup().attempt == attempt + 1;
+    }));
+    if (!next) return;
+    // Nova there at once: no « Préparation… », the launched second already on.
+    CHECK(next->startWasPrepared());
+    CHECK(!next->preparing());
+    CHECK(next->launchedStart() && next->launchedStart()->launching());
+    CHECK(next->world()->timer().elapsed() >= ref.chrono - kLaunchSeconds - 0.05f && next->world()->timer().elapsed() < ref.chrono);
+    CHECK(!next->world()->offstage() && !next->world()->quiet());
+    CHECK(waitFor(rig, [&] { return next->launchedStart()->handedOff(); }));
+    CHECK(next->launchedStart()->tick() == ref.tick);
+    CHECK(next->launchedStart()->handoffDigest() == ref.digest);  // that run's own state there, as prepared again
+    {
+        const AloneCheck c = playAlone(g, next->currentReplay(), "o359");
+        CHECK(c.exact && c.checks > 0);  // its replay plays back exactly, from that run's start
+        CHECK(c.digestAt == ref.digest);
+    }
+    // R at once: the next one only begun — its preparation goes on from where it is.
+    const int attempt2 = next->trainingSession().setup().attempt;
+    rig.press(SDL_SCANCODE_R, SDLK_R);
+    GameScene* third = nullptr;
+    CHECK(waitFor(rig, [&] {
+        third = dynamic_cast<GameScene*>(rig.app.topScene());
+        return third && third != next && third->trainingSession().setup().attempt == attempt2 + 1;
+    }));
+    if (!third) return;
+    CHECK(waitFor(rig, [&] { return third->launchedStart() && third->launchedStart()->handedOff(); }));
+    CHECK(third->launchedStart()->handoffDigest() == ref.digest);
+    {
+        const AloneCheck c = playAlone(g, third->currentReplay(), "o359");
+        CHECK(c.exact && c.checks > 0);
+        CHECK(c.digestAt == ref.digest);
+    }
+    // A StartPos in use: R starts from it — prepared there once, then during each attempt from it.
+    const SobPath* path = nullptr;
+    CHECK(waitFor(rig, [&] { return (path = third->trainingSession().sobPath()) != nullptr && path->segments.size() >= 3; }));
+    if (!path || path->segments.size() < 3) return;
+    const SobPathSegment& seg = path->segments[2];
+    const Vec2 at = seg.points[seg.points.size() / 2];
+    const int sp = g.startPositions.addOnPath(key, at, seg.range.first, seg.range.second, -1.0f, "2026-12-04 12:00", false, kSobPathSame);
+    CHECK(sp > 0);
+    third->restartFrom(sp);
+    GameScene* fromSp = nullptr;
+    CHECK(waitFor(rig, [&] {
+        fromSp = dynamic_cast<GameScene*>(rig.app.topScene());
+        return fromSp && fromSp != third && fromSp->world() && !fromSp->preparing() && (fromSp->world()->player().feet() - at).length() < 0.5f;
+    }));
+    if (!fromSp) return;
+    CHECK(!fromSp->startWasPrepared());  // another start than the launched one prepared: prepared here
+    const float spChrono = fromSp->world()->timer().elapsed();  // that run's moment there
+    CHECK(waitFor(rig, [&] { return fromSp->nextStartReady(); }));
+    const int attempt3 = fromSp->trainingSession().setup().attempt;
+    rig.press(SDL_SCANCODE_R, SDLK_R);
+    GameScene* again = nullptr;
+    CHECK(waitFor(rig, [&] {
+        again = dynamic_cast<GameScene*>(rig.app.topScene());
+        return again && again != fromSp && again->trainingSession().setup().attempt == attempt3 + 1;
+    }));
+    if (!again) return;
+    CHECK(again->startWasPrepared() && !again->preparing());
+    // There at once, at that run's moment there (the first frame of the attempt already played).
+    CHECK(again->world()->timer().elapsed() >= spChrono - 1e-4f && again->world()->timer().elapsed() < spChrono + 0.1f);
+    CHECK(g.startPositions.find(key, sp)->attempts == 2);
+    rig.app.runFrames(30);
+    {
+        const AloneCheck c = playAlone(g, again->currentReplay(), "");
+        CHECK(c.exact && c.checks > 0);
+    }
+    rig.app.popScene();
+    rig.app.runFrames(1);
+}
+
 TEST_CASE("training screens: a launched start's fallbacks: segment 1 from the level's start, a standing start without a best or its replay") {
     Rig rig(1280, 720, Language::French);
     GameServices& g = *rig.g;

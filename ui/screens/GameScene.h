@@ -24,6 +24,7 @@
 #include "ui/screens/CosmeticFx.h"
 #include "ui/screens/GhostRun.h"
 #include "ui/screens/PauseMap.h"
+#include "ui/screens/PreparedStart.h"
 #include "ui/screens/Navigation.h"
 #include "ui/screens/TrainingSession.h"
 
@@ -153,6 +154,12 @@ public:
     const LaunchedStart* launchedStart() const { return launch_.get(); }
     bool preparing() const { return preroll_ != nullptr; }
     LaunchMissing standingReason() const { return standing_; }
+    /// 2.117.1: the next attempt's start is ready (prepared during this one: « Recommencer » finds Nova
+    /// there at once), and this attempt's own was prepared during the one before.
+    bool nextStartReady() const { return spare_ && spare_->ready(); }
+    bool startWasPrepared() const { return tookPrepared_; }
+    /// This attempt's exact replay so far, encoded (empty: not recorded).
+    std::vector<uint8_t> currentReplay() const { return attemptReplay(); }
     /// Where a training's texts were drawn last (the checks that nothing overlaps): its banner (the
     /// launched start's, or the attempt's end) when shown, its tag, its references, its panels, the
     /// HUD's blocks and the ghosts' box.
@@ -334,8 +341,35 @@ private:
     bool endLitBefore_ = false;      // the training's end lit by that replay already (never its end then)
     void startFromStartPos();
     void stepPreroll();
-    void finishPreroll();
+    /// The start prepared (`ok`: arrived; the replay's steps played, `tick`): the player's attempt from here.
+    void finishPreroll(bool ok, uint32_t tick);
     void drawPreroll();
+    // 2.117.1: the next attempt's start, prepared during this one (ui/screens/PreparedStart.h):
+    // « Recommencer » finds Nova there at once instead of « Préparation… » again.
+    struct NextStart {
+        PreparedStart::Kind kind = PreparedStart::Kind::Launched;
+        fs::path file;  // the replay this attempt started from (the best it holds)
+        float chrono = 0.0f, handoff = 0.0f;
+        std::shared_ptr<ReplayData> replay;
+    };
+    NextStart nextStart_;                    // how this attempt started (its replay kept for the next)
+    std::shared_ptr<PreparedStart> spare_;   // the next one's, being prepared or ready
+    std::shared_ptr<PreparedStart> taken_;   // this one's, prepared before (its recorder joins it in onEnter)
+    bool spareRefused_ = false;              // that replay no longer plays the same: not prepared again
+    bool tookPrepared_ = false;              // this attempt's start was (startWasPrepared)
+    bool counted_ = false;                   // this attempt counts (onEnter), for the statistics begun later
+    /// The attempt's world, as every run builds it (offstage: the next attempt's, out of sight).
+    std::unique_ptr<GameWorld> newWorld(bool offstage);
+    float worldShake() const;
+    float worldParticles() const;
+    /// The start prepared before, if it is this one (`kind`, that replay, that moment): its world
+    /// taken as this attempt's (ready, or its preparation going on here). False: prepared here.
+    bool takePrepared(PreparedStart::Kind kind, const fs::path& file, float chrono, float handoff);
+    bool spareWanted() const;
+    /// A little of each frame towards the next attempt's start (update()).
+    void prepareSpare();
+    /// The player's statistics, from where they take Nova (2.117.1: after a start prepared).
+    void beginPlayStats();
     // 2.117: the launched start (game/ghost/LaunchedStart.h): the replay holding the best of the
     // segment before, prepared as above up to 1 s before the checkpoint, then that second played
     // on screen by its own inputs (« DÉPART LANCÉ »), the player's ignored; or a standing start.

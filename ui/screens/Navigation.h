@@ -18,6 +18,7 @@ namespace cosmic {
 
 struct ReplayData;
 struct GameplaySettings;
+struct PreparedStart;
 
 class GameServices;
 
@@ -74,6 +75,9 @@ struct PlayOptions {
     int trainingStartPosId = 0;
     /// 2.95: said as the attempt starts (a StartPos that could not be used: « à replacer »).
     std::string trainingNote;
+    /// 2.117.1: the start of this attempt, prepared during the one before (ui/screens/PreparedStart.h):
+    /// taken only for the very same start (else dropped), never kept beyond the attempt it opens.
+    std::shared_ptr<PreparedStart> preparedStart;
     /// 2.91: launched from « Segments et enchaînements »: leaving goes back there.
     bool trainingFromChains = false;
     /// 2.91: the replay of the best time of the range trained (an enchaînement's record, a

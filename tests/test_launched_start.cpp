@@ -23,6 +23,7 @@
 #include "game/online/LevelFingerprint.h"
 #include "game/online/Replay.h"
 #include "game/player/Player.h"
+#include "tests/TasFixtures.h"
 #include "tests/TestFramework.h"
 
 using namespace cosmic;
@@ -409,4 +410,51 @@ TEST_CASE("launched start: that run held no direction at the checkpoint: nothing
     CHECK(!l.ls->carrying());
     const InputFrame f = l.ls->frame(InputFrame{});
     CHECK(f.held == 0 && f.moveX == 0);
+}
+
+TEST_CASE("launched start: a world prepared out of sight (the next attempt's start) is heard and felt nowhere, its steps the same; shown, its music") {
+    // 2.117.1 (ui/screens/PreparedStart.h): GameWorld::setOffstage before the load: no music, ambience,
+    // sound or rumble while the attempt shown goes on; its digests those of a world on stage, step for step.
+    if (!test::tasFixturePlays()) return;
+    ContentDatabase& content = fx().content;
+    auto level = content.loadLevel("sylvanox_01");
+    CHECK(level.has_value());
+    if (!level) return;
+    auto bytes = FileUtil::readBinary(test::tasFixtureReplay());
+    CHECK(bytes.has_value());
+    if (!bytes) return;
+    auto rd = ReplayData::decode(*bytes);
+    CHECK(rd.has_value());
+    if (!rd) return;
+    AudioSystem audio;  // never initialised: what it would play is only noted (currentMusic)
+    ResourceManager res;
+    res.init(nullptr, &audio);
+    auto make = [&](bool offstage) {
+        auto w = std::make_unique<GameWorld>(WorldServices{res, audio, content, nullptr, 1.0f, 1.0f}, WorldMode::Play);
+        if (offstage) w->setOffstage(true);
+        w->setKeysPerSlot(true);
+        w->load(*level);
+        w->seedGameplay(levelSeed(level->id));
+        return w;
+    };
+    auto off = make(true);
+    CHECK(audio.currentMusic().empty());  // its load started nothing
+    CHECK(off->offstage() && off->quiet() && off->silent);
+    auto on = make(false);
+    const std::string levelMusic = audio.currentMusic();
+    CHECK(!levelMusic.empty());
+    on->silent = true;
+    ReplaySimulator simOff(*rd, *off), simOn(*rd, *on);
+    int same = 0, steps = 0;
+    while (steps < 6000 && simOff.step() && simOn.step()) {
+        ++steps;
+        if (steps % 250 == 0) same += simulationStateHash(*off) == simulationStateHash(*on) ? 1 : 0;
+    }
+    CHECK(steps == 6000 && same == 24);  // nothing of the simulation changes
+    CHECK(!simOff.desynced() && !simOn.desynced());
+    CHECK(audio.currentMusic() == levelMusic);  // what the world on stage plays, never the one out of sight
+    // Shown: quiet no more, its music as it is now.
+    off->setOffstage(false);
+    CHECK(!off->offstage() && !off->quiet() && !off->silent);
+    CHECK(!audio.currentMusic().empty());
 }
