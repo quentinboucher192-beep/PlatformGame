@@ -50,9 +50,12 @@ uint64_t mix(uint64_t h, uint64_t v) {
     return h;
 }
 
+/// In play: on its feet, or (rules of cooperation 5) set aside a step by a tablet it answers in its frame — its role, its
+/// wish and its way kept, as when the whole world waited for its choice (the same decisions).
 bool playing(const GameWorld& w, int i) {
-    return i >= 0 && i < w.teamSize() && w.member(i).presence == GameWorld::Presence::Playing && w.playerAt(i).alive() &&
-           !w.playerAt(i).respawning();
+    if (i < 0 || i >= w.teamSize()) return false;
+    const GameWorld::Presence p = w.member(i).presence;
+    return (p == GameWorld::Presence::Playing || p == GameWorld::Presence::Aside) && w.playerAt(i).alive() && !w.playerAt(i).respawning();
 }
 
 /// A deterministic number in [0, 1) for a seat at a step (the bots' precision; no random generator).
@@ -1672,15 +1675,9 @@ void TestBots::steer(const GameWorld& w, int seat, Bot& b, InputFrame& f, uint32
 InputFrame TestBots::drive(RaidRun& run, int seat, Bot& b) {
     InputFrame f;
     GameWorld& w = run.world();
-    if (seat < w.teamSize() && w.member(seat).presence == GameWorld::Presence::Aside) {
-        // Rules of cooperation 5: set aside by a tablet (it alone waits, frozen): its answer through its frame, its way
-        // kept as it was and its keys still held (back in play at this very step, it goes on where it was going — a jump
-        // included, never cut by a frame without its keys).
-        f.held = b.prevHeld;
-        f.moveX = static_cast<int8_t>(((b.prevHeld >> kRight) & 1u) ? 127 : ((b.prevHeld >> kLeft) & 1u) ? -127 : 0);
-        if (w.powerOfferFor(seat)) f.choice = choice(w, seat);
-        return f;
-    }
+    // Rules of cooperation 5: set aside by a tablet (it alone waits, frozen), it drives as if in play (playing()): its frame
+    // brings its choice (below) and puts it back in play at the start of that very step, which plays its keys — as when the
+    // whole world waited for the choice (rules 1 to 4): the same way, the same decisions.
     if (!playing(w, seat)) {
         b.prevHeld = 0;
         b.jumpHold = 0;
