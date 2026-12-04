@@ -512,9 +512,10 @@ Le même menu partout — campagne, entraînement, défis, test de l'éditeur, d
   vous avez exploré) ; **Réglages** (*Mode concentré* et sa flèche vers l'éditeur du HUD, *Fantômes visibles* — gardé
   pour les parties suivantes —, *Touches de ce niveau*, *Guide des pouvoirs*, *Tous les paramètres*). En coopération et en
   raid : **Groupe** (chaque joueur, ses cœurs, « À TERRE », sa distance et, en ligne, sa latence quand elle est mesurée ;
-  en raid, *Menu du raid* et *Inviter des joueurs*) et, en raid, la carte de la zone.
+  en raid, *Menu du raid* et *Inviter des joueurs*) et, en raid, la carte de la zone ; leurs **Réglages** ont aussi
+  *Touches de ce niveau* et *Commandes* (sur un même PC, un onglet par joueur, d'abord celui qui a ouvert la pause).
 * **En ligne**, la partie ne s'arrête pas : un bandeau rouge le rappelle, le voile est plus léger pour garder un œil sur
-  son personnage, et rien ne s'ouvre par-dessus le jeu.
+  son personnage ; les écrans des touches ouverts depuis la pause laissent la partie continuer dessous.
 * En bas, les aides : Valider, Reprendre, Onglets, Recommencer (R / Vue, la touche « Recommencer » des commandes).
   ↑ ↓ passent par les actions puis par les lignes de l'onglet ; → d'une action va à l'onglet, ← en revient.
 
