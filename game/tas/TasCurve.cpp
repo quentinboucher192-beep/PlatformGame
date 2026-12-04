@@ -231,6 +231,7 @@ std::string tasSourceLabel(const std::string& source) {
     if (source == "branch") return "la branche (une avance gardée, la suite entraînée)";
     if (source == "trajectory") return "les trajectoires (chaque passage essayé avec tous ses sauts et pouvoirs)";
     if (source == "wait") return "les attentes devant un mécanisme (le pouvoir ou le levier utilisé plus tôt)";
+    if (source == "arena") return "le planificateur d'arène (le combat planifié : quel ennemi d'abord, où se placer, quel pouvoir)";
     return source;
 }
 

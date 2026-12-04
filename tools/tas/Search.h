@@ -222,6 +222,11 @@ struct SearchOptions {
     static inline std::atomic<bool> arenaPlansByDefault{true};
     bool arenaPlans = arenaPlansByDefault.load();
     int arenaEvery = 6;
+    /// 2.119: in an arena being fought, the beam's moves include the presses that hurt one of its enemies now (ArenaAim:
+    /// the attack in reach, a shot aimed in one of the eight directions, a dash into one) instead of as many random ones;
+    /// --no-arena: off (with the plans), --no-arena-moves: these alone off.
+    static inline std::atomic<bool> arenaMovesByDefault{true};
+    bool arenaMoves = arenaMovesByDefault.load();
 };
 
 /// 2.119: what the arena planner did in a search (all threads).

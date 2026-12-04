@@ -104,6 +104,7 @@ struct ArenaPlan {
     float hpLeft = 0.0f;    // their health
     int hearts = 0;         // health lost
     float clock = 0.0f;     // the level's clock at its end
+    bool cut = false;       // Nova died in it: cut back to a second before, while she still had more than a heart
     /// The rank of a plan: cleared first (the earliest, a heart lost counting as kHeartFrames), then the fewest left.
     double cost() const;
     static constexpr double kHeartFrames = 30.0;
@@ -126,6 +127,18 @@ struct ArenaNow {
     size_t zones = 0;
 };
 
+/// A press that hurts an enemy of an arena being fought, from the state the world is in now (ArenaPlanner::aims): the
+/// key, the stick when it is pressed (the aim: a strike forward, up or down; a shot in one of eight directions; a dash on
+/// the level), how soon it meets the enemy. The beam's moves press them (Search.cpp: an aimed press is a rare draw among
+/// its random moves — a shot up and to the side at a flyer, about one move in three hundred).
+struct ArenaAim {
+    int8_t key = -1;          // an Action (Attack, a power's slot key)
+    int8_t ax = 0, ay = 0;    // the stick when it is pressed
+    int8_t toward = 0;        // the way to the enemy it aims at (-1, 0, 1: the move goes on toward it)
+    float in = 0.0f;          // s before it meets the enemy
+    bool strike = false;      // the attack (not a power)
+};
+
 /// The fight controller (deterministic: the same world and policy give the same plan). One per thread: it remembers
 /// the combat zones of the world it was last given (an entity keeps its address in a world and all its savestates).
 class ArenaPlanner {
@@ -138,6 +151,10 @@ public:
     std::vector<ArenaPlan> propose(ArenaWorld& A, const ArenaWorld::State& from, uint32_t held, const ArenaPlanOptions& o, int64_t* steps = nullptr);
     /// One plan with `policy` (the world played from where it is now; not restored).
     ArenaPlan play(ArenaWorld& A, uint32_t held, const FightPolicy& policy, const ArenaPlanOptions& o, int64_t* steps = nullptr);
+    /// The presses that hurt an enemy of an arena being fought now: the attack when one is in its reach, the shots of the
+    /// powers ready that meet one (the soonest per aim), a dash into one on its level; the soonest first, `most` at most.
+    /// A key held in `held` is not pressed (it must be released first). Nothing when no arena fights.
+    std::vector<ArenaAim> aims(const GameWorld& w, uint32_t held, size_t most = 4);
 
 private:
     void bind(const GameWorld& w);

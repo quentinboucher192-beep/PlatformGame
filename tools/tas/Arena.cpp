@@ -71,6 +71,14 @@ float cheapestHurt(const Player& pl) {
     return c;
 }
 
+/// The cheapest shot Nova carries (its energy), else the cheapest power that hurts: what « short of energy » means.
+float cheapestShot(const Player& pl) {
+    float c = kInf;
+    for (const auto& p : pl.powers())
+        if (isShot(*p)) c = std::min(c, p->activationCost(pl));
+    return std::isfinite(c) ? c : cheapestHurt(pl);
+}
+
 }  // namespace
 
 // ------------------------------------------------------------------------------------------------ the study
@@ -183,7 +191,7 @@ std::vector<ArenaFight> studyArenas(Sim& sim, const std::vector<InputFrame>& run
             if (!between && !(f.held & hurtKeys)) F.noKeySeconds += dt;
             if (f.pressed & keyBit(Action::Attack)) ++F.attacks;
             if (f.pressed & shotKeys) ++F.shots;
-            if (!between && P.energy < cheapestHurt(P)) F.starvedSeconds += dt;
+            if (!between && P.energy < cheapestShot(P)) F.starvedSeconds += dt;
             F.energyMin = std::min(F.energyMin, P.energy);
             if (P.health < healthBefore) F.hearts += healthBefore - P.health;
             healthBefore = P.health;
@@ -378,6 +386,56 @@ float shotMeets(const GameWorld& w, const Player& pl, const Power& p, int ax, in
     return t;
 }
 
+/// What is about to hurt Nova: an enemy's shot on its way to her, or an enemy's body against hers, within kThreat s (her
+/// motion and theirs as they are now). `from`: where it comes from (to step away); `low`: under her middle (a jump clears it).
+struct Threat {
+    bool near = false;
+    float in = kInf;  // s before it meets her
+    Vec2 from;
+    bool low = false;
+};
+constexpr float kThreat = 0.22f;
+
+Threat threatOf(const GameWorld& w, const Player& pl) {
+    Threat t;
+    const Vec2 c = pl.center();
+    auto note = [&](float in, Vec2 from) {
+        if (in >= t.in) return;
+        t.near = true;
+        t.in = in;
+        t.from = from;
+        t.low = from.y > c.y - 4.0f;
+    };
+    for (const Projectile& p : w.projectiles()) {
+        if (!p.alive || p.fromPlayer) continue;
+        if ((p.pos - c).lengthSq() > 260.0f * 260.0f) continue;
+        for (int k = 1; k <= 13; ++k) {
+            const float s = static_cast<float>(k) * (kThreat / 13.0f);
+            const Vec2 at = p.pos + p.vel * s + Vec2{0.0f, 0.5f * p.gravity * s * s};
+            const Rect body = pl.box.expanded(p.radius + std::max(p.explosionRadius * 0.5f, 2.0f));
+            const Rect moved{body.x + pl.vel.x * s, body.y + pl.vel.y * s, body.w, body.h};
+            if (moved.contains(at)) {
+                note(s, p.pos);
+                break;
+            }
+        }
+    }
+    for (const auto& e : w.enemies()) {
+        if (!e->alive() || e->dormant() || e->intangible() || e->def().contactDamage <= 0.0f) continue;
+        if ((e->center() - c).lengthSq() > 200.0f * 200.0f) continue;
+        for (int k = 0; k <= 4; ++k) {
+            const float s = static_cast<float>(k) * (kThreat / 4.0f);
+            const Rect a{pl.box.x + pl.vel.x * s, pl.box.y + pl.vel.y * s, pl.box.w, pl.box.h};
+            const Rect b{e->box.x + e->vel.x * s - 2.0f, e->box.y + e->vel.y * s - 2.0f, e->box.w + 4.0f, e->box.h + 4.0f};
+            if (a.intersects(b)) {
+                note(s, e->center());
+                break;
+            }
+        }
+    }
+    return t;
+}
+
 InputFrame stickTo(InputFrame f, int ax, int ay) {
     f.held &= ~kDirMask;
     f.moveX = 0;
@@ -411,6 +469,8 @@ ArenaPlan ArenaPlanner::play(ArenaWorld& A, uint32_t held, const FightPolicy& po
     if (mine.empty()) return plan;
     const int attackSteps = std::max(1, static_cast<int>(std::lround(P.config().attackCooldown * 120.0f)) + 1);
     int tail = -1;  // steps played after the clear
+    std::vector<int16_t> healthAt, leftAt;
+    std::vector<float> hpAt, clockAt;
     for (int step = 0; step < o.horizon; ++step) {
         if (!P.alive()) break;
         // ---- what to go for
@@ -476,6 +536,11 @@ ArenaPlan ArenaPlanner::play(ArenaWorld& A, uint32_t held, const FightPolicy& po
         const float dx = goal.x - c.x, dy = goal.y - c.y;
         int dir = 0;
         if (haveGoal && std::abs(dx) > 6.0f) dir = dx > 0.0f ? 1 : -1;
+        // A walker: near enough for a strike, never against its body (it hurts): stop at the reach of the attack.
+        if (T && !T->flies() && std::abs(T->center().y - c.y) < 40.0f) {
+            const float gap = std::abs(dx) - 0.5f * (P.box.w + T->box.w);
+            if (gap < P.config().attackRange.x - 8.0f) dir = 0;
+        }
         // A flyer out of reach above: to the nearest place under it or on one of its diagonals (where a shot meets it).
         if (T && T->flies() && dy < -48.0f) {
             const float h = -dy;
@@ -553,6 +618,31 @@ ArenaPlan ArenaPlanner::play(ArenaWorld& A, uint32_t held, const FightPolicy& po
                 acted = true;
             }
         }
+        // What is about to hurt her (a shot, a body), unless she cannot be hurt now: a dash through it toward the target
+        // (a dash cannot be hurt, and it hurts), else a jump over what comes low, else a step away.
+        const Threat danger = P.invulnerable() || P.dashing() ? Threat{} : threatOf(w, P);
+        if (danger.near) {
+            bool dodged = false;
+            for (const auto& p : P.powers()) {
+                if (!isDash(*p) || p->key() == Action::Count || !p->ready(P)) continue;
+                const auto key = static_cast<int8_t>(p->key());
+                if (prev & (1u << key)) break;
+                const int toward = T ? (T->center().x >= c.x ? 1 : -1) : (danger.from.x >= c.x ? -1 : 1);
+                want = stickTo(want, toward, 0);
+                want.held &= ~keyBit(Action::Attack);
+                want.held |= 1u << key;
+                acted = dodged = true;
+                break;
+            }
+            if (!dodged) {
+                const int away = danger.from.x >= c.x ? -1 : 1;
+                if (P.grounded() && danger.low && !(prev & keyBit(Action::Jump))) {
+                    m.jump = 18;
+                    want.held |= keyBit(Action::Jump);
+                }
+                if (!acted) want = stickTo(want, away, 0);
+            }
+        }
         // A dash into the target on its level (it hurts), or toward one far away on its level.
         if (!acted && T) {
             const float tdx = T->center().x - c.x, tdy = T->center().y - c.y;
@@ -581,8 +671,33 @@ ArenaPlan ArenaPlanner::play(ArenaWorld& A, uint32_t held, const FightPolicy& po
         A.step(f);
         plan.frames.push_back(f);
         if (steps) ++*steps;
+        // (what it has done after each frame: a plan that dies is cut back to before the blows that killed her)
+        int leftNow = 0;
+        float hpNow = 0.0f;
+        for (const Zone* Z : mine) {
+            leftNow += Z->zone->enemiesLeft(W);
+            for (const Enemy* e : Z->zone->fightingEnemies(W)) hpNow += e->hp();
+        }
+        healthAt.push_back(static_cast<int16_t>(P.alive() ? P.health : 0));
+        leftAt.push_back(static_cast<int16_t>(leftNow));
+        hpAt.push_back(hpNow);
+        clockAt.push_back(w.timer().elapsed());
         if (w.stats().deaths > deaths0 || w.state() == WorldState::Failed) {
-            plan.frames.clear();
+            // Back to the last frame where she still had more than a heart, a second before her death at least.
+            size_t keep = plan.frames.size() > 120 ? plan.frames.size() - 120 : 0;
+            while (keep > 0 && healthAt[keep - 1] <= 1) --keep;
+            const bool progressed = keep > 0 && (leftAt[keep - 1] < leftAt.front() || hpAt[keep - 1] < hpAt.front() - 1.0e-4f);
+            if (keep < 60 || !progressed) {
+                plan.frames.clear();
+                return plan;
+            }
+            plan.frames.resize(keep);
+            plan.cleared = false;
+            plan.left = leftAt[keep - 1];
+            plan.hpLeft = hpAt[keep - 1];
+            plan.hearts = std::max(0, healthAtStart - healthAt[keep - 1]);
+            plan.clock = clockAt[keep - 1];
+            plan.cut = true;
             return plan;
         }
         if ((o.category == RunCategory::NoDamage && w.stats().damageTaken > o.damage) || (o.category == RunCategory::NoDeath && w.stats().deaths > 0)) {
@@ -624,6 +739,95 @@ std::vector<ArenaPlan> ArenaPlanner::propose(ArenaWorld& A, const ArenaWorld::St
     std::stable_sort(plans.begin(), plans.end(), [](const ArenaPlan& a, const ArenaPlan& b) { return a.cost() < b.cost(); });
     if (plans.size() > o.keep) plans.resize(o.keep);
     return plans;
+}
+
+std::vector<ArenaAim> ArenaPlanner::aims(const GameWorld& w, uint32_t held, size_t most) {
+    std::vector<ArenaAim> out;
+    bind(w);
+    GameWorld& W = const_cast<GameWorld&>(w);
+    const Player& P = w.player();
+    if (!P.alive()) return out;
+    std::vector<const Enemy*> foes;
+    for (const Zone& Z : zones_)
+        if (Z.zone->fighting()) {
+            const auto f = Z.zone->fightingEnemies(W);
+            foes.insert(foes.end(), f.begin(), f.end());
+        }
+    if (foes.empty()) return out;
+    const Vec2 c = P.center();
+    auto add = [&](const ArenaAim& a) {
+        for (ArenaAim& x : out)
+            if (x.key == a.key && x.ax == a.ax && x.ay == a.ay) {
+                if (a.in < x.in) x = a;
+                return;
+            }
+        out.push_back(a);
+    };
+    // The attack: a foe in its reach (forward on its side, up, down in the air), where both will be when the blow lands.
+    const PlayerState st = P.state();
+    if (!(held & keyBit(Action::Attack)) && !P.attacking() && st != PlayerState::Climb && st != PlayerState::Slide && st != PlayerState::WallSlide) {
+        const float lead = P.config().attackDuration * 0.25f;
+        const Vec2 nc = c + P.vel * lead;
+        const Vec2 range = P.config().attackRange;
+        for (const Enemy* e : foes) {
+            const Rect tb{e->box.x + e->vel.x * lead, e->box.y + e->vel.y * lead, e->box.w, e->box.h};
+            const float face = e->center().x >= c.x ? 1.0f : -1.0f;
+            const Rect fwd = Rect::fromCenter(nc + Vec2{face * (P.box.w * 0.5f + range.x * 0.5f - 2.0f), -2.0f}, range);
+            const Rect up = Rect::fromCenter(nc + Vec2{0.0f, -P.box.h * 0.5f - range.x * 0.4f}, {range.y + 6.0f, range.x});
+            const Rect down = Rect::fromCenter(nc + Vec2{0.0f, P.box.h * 0.5f + range.x * 0.4f}, {range.y + 6.0f, range.x});
+            ArenaAim a;
+            a.key = static_cast<int8_t>(Action::Attack);
+            a.strike = true;
+            a.in = lead;
+            a.toward = static_cast<int8_t>(face > 0.0f ? 1 : -1);
+            if (fwd.intersects(tb)) a.ax = a.toward;
+            else if (up.intersects(tb)) a.ay = -1;
+            else if (!P.grounded() && down.intersects(tb)) a.ay = 1;
+            else continue;
+            add(a);
+        }
+    }
+    // The shots of the powers ready: for each aim, the soonest it meets a foe.
+    for (const auto& p : P.powers()) {
+        if (!isShot(*p) || p->key() == Action::Count || !p->ready(P)) continue;
+        const auto key = static_cast<int8_t>(p->key());
+        if (held & (1u << key)) continue;
+        for (const auto& a : kAims) {
+            if (a[1] > 0 && P.grounded()) continue;
+            for (const Enemy* e : foes) {
+                const float t = shotMeets(w, P, *p, a[0], a[1], *e);
+                if (!std::isfinite(t)) continue;
+                ArenaAim x;
+                x.key = key;
+                x.ax = static_cast<int8_t>(a[0]);
+                x.ay = static_cast<int8_t>(a[1]);
+                x.in = t;
+                x.toward = static_cast<int8_t>(e->center().x >= c.x ? 1 : -1);
+                add(x);
+            }
+        }
+    }
+    // A dash into a foe on its level (it hurts, and nothing hurts Nova during it).
+    for (const auto& p : P.powers()) {
+        if (!isDash(*p) || p->key() == Action::Count || !p->ready(P)) continue;
+        const auto key = static_cast<int8_t>(p->key());
+        if (held & (1u << key)) break;
+        for (const Enemy* e : foes) {
+            const float dx = e->center().x - c.x, dy = e->center().y - c.y;
+            if (std::abs(dy) < 16.0f && std::abs(dx) > 12.0f && std::abs(dx) < 64.0f) {
+                ArenaAim x;
+                x.key = key;
+                x.ax = static_cast<int8_t>(dx > 0.0f ? 1 : -1);
+                x.toward = x.ax;
+                x.in = std::abs(dx) / std::max(1.0f, p->def().param("speed", 400.0f));
+                add(x);
+            }
+        }
+        break;
+    }
+    std::stable_sort(out.begin(), out.end(), [](const ArenaAim& a, const ArenaAim& b) { return a.in < b.in; });
+    if (out.size() > most) out.resize(most);
+    return out;
 }
 
 }  // namespace cosmic::tas

@@ -435,8 +435,10 @@ int main(int argc, char** argv) {
     if (flag("--boss-hp")) tas::Course::bossByPhase = false;
     opt.chargeMoves = !flag("--no-charge-moves");  // 2.113: the moves that charge a power by holding its key (the A/B)
     // 2.119: the arena planner (Arena.h; the A/B: --no-arena), for every search of the process.
-    tas::SearchOptions::arenaPlansByDefault = !flag("--no-arena") || flag("--arena");
+    tas::SearchOptions::arenaPlansByDefault = (!flag("--no-arena") && !flag("--no-arena-plans")) || flag("--arena");
+    tas::SearchOptions::arenaMovesByDefault = (!flag("--no-arena") && !flag("--no-arena-moves")) || flag("--arena");
     opt.arenaPlans = tas::SearchOptions::arenaPlansByDefault.load();
+    opt.arenaMoves = tas::SearchOptions::arenaMovesByDefault.load();
     opt.wholeRoundSections = flag("--whole-round-sections");  // 2.113: the first phase's sections may take the rest of the round (measured, off)
     // 2.113: in a training with the portfolio, --first-refine <s>: the first run found refined that long, then the round ends
     // and the next ones improve it section by section (-1, the default: to the round's end).
@@ -859,9 +861,16 @@ int main(int argc, char** argv) {
                                     p.dashTravel ? "" : " sans dash", p.reserve > 0.0f ? " (réserve)" : "", plan.frames.size() / 120.0,
                                     static_cast<double>(plan.clock), plan.hearts, static_cast<long long>(steps), ms);
                     else
-                        std::printf("    plan « %s »%s%s : %d ennemi(s) debout (%.0f PV) après %.3f s, %d cœur(s) perdu(s) (%.0f ms)\n", p.name(),
+                        std::printf("    plan « %s »%s%s : %d ennemi(s) debout (%.0f PV) après %.3f s, %d cœur(s) perdu(s)%s (%.0f ms)\n", p.name(),
                                     p.dashTravel ? "" : " sans dash", p.reserve > 0.0f ? " (réserve)" : "", plan.left, static_cast<double>(plan.hpLeft),
-                                    plan.frames.size() / 120.0, plan.hearts, ms);
+                                    plan.frames.size() / 120.0, plan.hearts, plan.cut ? ", coupé avant sa mort" : "", ms);
+                    // (the plan's own fight, studied like a run's: where its time goes; --arena-verbose)
+                    if (flag("--arena-verbose") && !plan.frames.empty()) {
+                        std::vector<InputFrame> whole(r.begin(), r.begin() + static_cast<std::ptrdiff_t>(std::min(f.lockFrame, r.size())));
+                        whole.insert(whole.end(), plan.frames.begin(), plan.frames.end());
+                        for (const tas::ArenaFight& pf : tas::studyArenas(sim, whole))
+                            if (pf.zone == f.zone) std::printf("      %s\n", tas::describeFight(pf).c_str());
+                    }
                 }
                 sim.give(std::move(from));
             }

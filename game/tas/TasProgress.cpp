@@ -953,6 +953,7 @@ std::string tasStrategyLabel(const std::string& id) {
     if (id == "side") return "autre section";
     if (id == "assembly") return "assemblage des sections";
     if (id == "wait") return "attentes devant un mécanisme";
+    if (id == "arena") return "planificateur d'arène";
     return id;
 }
 

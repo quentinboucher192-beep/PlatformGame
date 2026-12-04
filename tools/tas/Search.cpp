@@ -69,11 +69,14 @@ struct Move {
     uint8_t actionAt = 0, actionHold = 1;
     uint8_t choice = 0;  // the answer to a pending power offer (first step)
     uint8_t vertSteps = 255;  // Down / Up held only for these first steps
+    int8_t dir2 = 0;          // 2.119: the direction after the first dirSteps steps (an aimed press, then toward its enemy)
+    uint8_t dirSteps = 255;
 
     InputFrame want(int t) const {
         InputFrame f;
-        if (dir > 0) f.held |= bit(Action::MoveRight), f.moveX = 127;
-        if (dir < 0) f.held |= bit(Action::MoveLeft), f.moveX = -127;
+        const int8_t d = t < dirSteps ? dir : dir2;
+        if (d > 0) f.held |= bit(Action::MoveRight), f.moveX = 127;
+        if (d < 0) f.held |= bit(Action::MoveLeft), f.moveX = -127;
         if (vert != 0 && t < vertSteps) {
             f.held |= vert > 0 ? bit(Action::MoveDown) : bit(Action::MoveUp);
             f.moveY = static_cast<int8_t>(vert > 0 ? 127 : -127);
@@ -137,6 +140,7 @@ struct Node {
     std::unique_ptr<ArenaWorld::State> snap;
     std::vector<Vec2> trail;      // 2.113: Nova's feet every kTrailStep steps of its last moves (what the screens draw)
     bool arena = false;           // 2.119: its way went through a state of an arena plan (Arena.h): its arrival's source
+    std::vector<ArenaAim> aims;   // 2.119: the presses that hurt an enemy of the arena being fought there (Arena.h)
 };
 /// 2.119: the arena planner (Arena.h) in a section: its calls at most (each one plays one plan per policy), the frames a
 /// plan plays at most.
@@ -666,6 +670,22 @@ std::vector<Move> Worker::movesFor(const Node& n, const Tuning& t) {
     out.push_back(basic(-1, len));
     out.push_back(basic(0, 0));
     out.push_back(basic(0, len));
+    // 2.119 (Arena.h): in an arena being fought, the presses that hurt one of its enemies now — the attack in reach, a
+    // shot aimed at one, a dash into one —, each a move (the stick aimed for the press, then toward that enemy).
+    for (const ArenaAim& a : n.aims) {
+        if (static_cast<int>(out.size()) >= t.moves) break;
+        Move m;
+        m.len = len;
+        m.dir = a.ax;
+        m.dir2 = a.toward;
+        m.dirSteps = 2;
+        m.vert = a.ay;
+        m.vertSteps = a.ay != 0 ? 2 : 255;
+        m.action = a.key;
+        m.actionAt = 0;
+        m.actionHold = 1;
+        out.push_back(m);
+    }
     const std::vector<int8_t>& actions = n.actions;
     while (static_cast<int>(out.size()) < t.moves) {
         Move m;
@@ -782,6 +802,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
         root.actions = actionsOf(world_.world());
         root.charges = chargedKeys(world_.world());
         root.slots = world_.world().player().powerSlots();
+        if (sh_.opt.arenaMoves && root.p.fighting) root.aims = arenaPlanner_.aims(world_.world(), root.pad.held);
         beam.push_back(std::move(root));
     };
     makeRoot();
@@ -1197,6 +1218,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
             n.actions = actionsOf(world_.world());
             n.charges = chargedKeys(world_.world());
             n.slots = world_.world().player().powerSlots();
+            if (sh_.opt.arenaMoves && n.p.fighting) n.aims = arenaPlanner_.aims(world_.world(), n.pad.held);
             treeParent.push_back(parentTree);
             treeFrames.push_back(std::move(c.frames));
             n.tree = static_cast<int>(treeParent.size()) - 1;
