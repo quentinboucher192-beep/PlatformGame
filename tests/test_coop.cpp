@@ -273,7 +273,9 @@ TEST_CASE("coop: a player down is revived by an ally holding « Interagir » 2 s
     auto holding = [&](Team& t, int ticks) {
         for (int i = 0; i < ticks; ++i) t.step({hold, InputFrame{}});
     };
-    Team t(2);
+    // Rules 5: revived with ALL their hearts; rules 4 (and before: their replays): half, rounded up.
+    for (const int rules : {4, 5}) {
+    Team t(2, {}, rules);
     t.idle(60);
     const float ground = t.p(0).feet().y;
     t.place(0, {500.0f, ground});
@@ -308,7 +310,10 @@ TEST_CASE("coop: a player down is revived by an ally holding « Interagir » 2 s
         if (round < 2) {
             CHECK(t.m(1).presence == GameWorld::Presence::Playing);
             CHECK(t.w->revivesLeft() == 1 - round);
-            CHECK(t.p(1).health == (t.p(1).maxHealth() + 1) / 2);
+            if (rules >= 5) CHECK(t.p(1).health == t.p(1).maxHealth());
+            else CHECK(t.p(1).health == (t.p(1).maxHealth() + 1) / 2);
+            CHECK(t.p(1).maxHealth() > 1);  // the two rules really differ here
+            CHECK(t.p(1).invulnerable());   // 2 s invulnerable, as before
             CHECK(!t.overlapping());
             t.idle(120);
             CHECK(!t.overlapping());
@@ -316,6 +321,7 @@ TEST_CASE("coop: a player down is revived by an ally holding « Interagir » 2 s
             CHECK(t.m(1).presence == GameWorld::Presence::Down);  // no revival left
             CHECK(t.w->revivesLeft() == 0);
         }
+    }
     }
 }
 
@@ -465,10 +471,13 @@ TEST_CASE("coop: same inputs, same team run; reference digests") {
     // before) every version keeps its digests.
     // 2.112 (simulation 22): each enemy's own stream, the zones waiting for the first player: their own digests;
     // with the rules of 19 (to 21) those of 2.92 to 2.110.
+    // Rules of cooperation 5 (a revival with every heart, a tablet that sets its player aside instead of stopping the world):
+    // the same as 4 here (nobody revived, no tablet offered in these 40 s); their own digests where it happens: the tests below.
     const Golden golden[] = {{2, "bb2676ab728f2c52", 1}, {3, "2ac42252542c66bd", 1}, {2, "91d4357955571446", 2}, {3, "c965b1d603d7a5d0", 2},
                              {2, "f7e9af3feb027a98", 3},  {3, "ccb9426b84949f0b", 3},  {2, "f7e9af3feb027a98", 4}, {3, "ccb9426b84949f0b", 4},
                              {2, "0bd106b842078fce", 4, 19},  {3, "8712b2ce21f03f39", 4, 19},
-                             {2, "09eaf7126fe9dcb5", 4, 22},          {3, "fcd53110442b845c", 4, 22}};
+                             {2, "09eaf7126fe9dcb5", 4, 22},          {3, "fcd53110442b845c", 4, 22},
+                             {2, "09eaf7126fe9dcb5", 5, 22},          {3, "fcd53110442b845c", 5, 22}};
     int mismatches = 0;
     for (const auto& g : golden) {
         auto script = teamScript(g.players, 31, 120 * 40);
@@ -491,7 +500,7 @@ TEST_CASE("coop: same inputs, same team run; reference digests") {
     }
     CHECK(kSimulationVersion == 22);
     CHECK(mismatches == 0);
-    CHECK(kCoopSimulationVersion == 4);
+    CHECK(kCoopSimulationVersion == 5);
 }
 
 TEST_CASE("coop and raid (2.84): a power picked up is celebrated on its player's computer only, never on the others'") {
@@ -535,4 +544,137 @@ TEST_CASE("coop and raid (2.84): a power picked up is celebrated on its player's
         t.w->viewers = ~0ull;  // one computer for both (same PC): there
         if (title) CHECK(t.w->shownHere(*title));
     }
+}
+
+namespace {
+/// The flat test level with every power slot taken (dash, shield) and a tablet of the decoy at x 900 on the ground.
+void fullSlotsAndTablet(LevelData& l) {
+    l.startPowers = {"dash", "shield"};
+    l.maxPowers = 2;
+    LevelObject o;
+    o.id = "tab";
+    o.type = "power_unlock";
+    o.layer = "gameplay";
+    o.rect = {900.0f, 776.0f, 24.0f, 24.0f};
+    o.props = Json{{"power", "decoy"}};
+    l.objects.push_back(o);
+}
+}  // namespace
+
+TEST_CASE("coop 5: a tablet offered to a full player sets that player aside — the world goes on for the others; its choice in its own frame") {
+    for (const int rules : {4, 5}) {
+        Team t(2, {}, rules, fullSlotsAndTablet);
+        t.idle(60);
+        const float ground = t.p(0).feet().y;
+        t.place(0, {300.0f, ground});
+        t.place(1, {700.0f, ground});
+        t.idle(5);
+        // Player 2 walks onto the tablet: its slots are full, it is offered the decoy.
+        for (int i = 0; i < 400 && !t.w->powerOfferFor(1); ++i) t.step({InputFrame{}, frame(1)});
+        CHECK(t.w->powerOfferFor(1) != nullptr);
+        if (!t.w->powerOfferFor(1)) continue;
+        CHECK(t.w->powerOfferFor(0) == nullptr);
+        const float clock = t.w->time();
+        const float x0 = t.p(0).feet().x;
+        const Rect aside = t.p(1).box;
+        // The others play on (rules 5), or the whole world waits (rules 4: their replays).
+        for (int i = 0; i < 120; ++i) t.step({frame(1), frame(1)});
+        if (rules >= 5) {
+            CHECK(!t.w->powerOffer().has_value());  // never the world's
+            CHECK(t.m(1).presence == GameWorld::Presence::Aside);
+            CHECK(t.w->time() > clock + 0.9f);
+            CHECK(t.p(0).feet().x > x0 + 40.0f);  // player 1 moved on
+            // Player 2 is frozen where it stood (its frames ignored), visible.
+            CHECK(std::abs(t.p(1).box.x - aside.x) < 0.01f);
+            CHECK(std::abs(t.p(1).box.y - aside.y) < 0.01f);
+            CHECK(t.p(1).state() != PlayerState::Hidden);
+            // Untouchable: no blow, no death; ignored by the enemies (the one in play is aimed at, even farther).
+            const int hearts = t.p(1).health;
+            {
+                GameWorld::PlayerScope s(*t.w, 1);
+                DamageInfo d;
+                d.amount = 3.0f;
+                d.type = DamageType::Hazard;
+                CHECK(!t.w->damagePlayer(d));
+                t.p(1).kill(*t.w);
+            }
+            CHECK(t.p(1).health == hearts);
+            CHECK(t.p(1).state() != PlayerState::Dead);
+            CHECK(t.w->targetIndex(t.p(1).center()) == 0);
+            CHECK(t.w->state() == WorldState::Playing);
+            CHECK(t.w->anyPowerOffer());
+        } else {
+            CHECK(t.w->powerOffer().has_value());  // the world's: everything waits
+            CHECK(std::abs(t.w->time() - clock) < 0.01f);
+            CHECK(std::abs(t.p(0).feet().x - x0) < 0.01f);
+        }
+        // Its choice, in its own frame (slot 1: the dash left on the tablet).
+        InputFrame choose = frame(0);
+        choose.choice = 1;
+        t.step({frame(1), choose});
+        CHECK(t.w->powerOfferFor(1) == nullptr);
+        CHECK(!t.w->anyPowerOffer());
+        CHECK(t.m(1).presence == GameWorld::Presence::Playing);
+        CHECK(t.p(1).hasPower("decoy"));
+        CHECK(!t.p(1).hasPower("dash"));
+        CHECK(!t.p(0).hasPower("decoy"));
+        // Back in play: it moves again, and the tablet (now the dash) does not offer itself again at once.
+        const float x1 = t.p(1).feet().x;
+        for (int i = 0; i < 60; ++i) t.step({InputFrame{}, frame(-1)});
+        CHECK(t.p(1).feet().x < x1 - 20.0f);
+        CHECK(!t.w->anyPowerOffer());
+    }
+}
+
+TEST_CASE("coop 5: the same frames play the same run (a player set aside, its choice); an absent player leaves the power") {
+    // Replays exact: two worlds fed the same team frames (a tablet, a choice in the frame) end in the same digests.
+    auto play = [](int rules) {
+        Team t(2, {}, rules, fullSlotsAndTablet);
+        std::vector<uint64_t> digests;
+        for (int i = 0; i < 60; ++i) t.step({});
+        t.place(1, {860.0f, t.p(0).feet().y});
+        for (int i = 0; i < 600; ++i) {
+            InputFrame a = frame(i % 200 < 100 ? 1 : -1, i % 37 == 0);
+            InputFrame b = frame(i < 300 ? 1 : 0);
+            if (i == 420) b.choice = 2;  // the shield left on the tablet
+            t.step({a, b});
+            if (i % 30 == 0) digests.push_back(simulationStateHash(*t.w));
+        }
+        CHECK(t.p(1).hasPower("decoy"));
+        CHECK(!t.p(1).hasPower("shield"));
+        return digests;
+    };
+    const auto a = play(5), b = play(5);
+    CHECK(a == b);
+    CHECK(play(4) != a);  // rules 4: the world waited for the choice
+    // A player who leaves (standby) while choosing: the power stays on its tablet, and it goes to standby.
+    Team t(2, {}, 5, fullSlotsAndTablet);
+    t.idle(60);
+    t.place(1, {860.0f, t.p(0).feet().y});
+    for (int i = 0; i < 200 && !t.w->powerOfferFor(1); ++i) t.step({InputFrame{}, frame(1)});
+    CHECK(t.m(1).presence == GameWorld::Presence::Aside);
+    std::vector<InputFrame> away(2);
+    away[1].flags = InputFrame::Standby;
+    t.step(away);
+    CHECK(!t.w->anyPowerOffer());
+    CHECK(!t.p(1).hasPower("decoy"));
+    CHECK(t.m(1).presence == GameWorld::Presence::Standby);
+    // The others all down while one chooses: the attempt goes on (it is still there), and it can revive them.
+    Team u(2, {}, 5, fullSlotsAndTablet);
+    u.idle(60);
+    u.place(1, {860.0f, u.p(0).feet().y});
+    for (int i = 0; i < 200 && !u.w->powerOfferFor(1); ++i) u.step({InputFrame{}, frame(1)});
+    CHECK(u.m(1).presence == GameWorld::Presence::Aside);
+    {
+        GameWorld::PlayerScope s(*u.w, 0);
+        u.p(0).kill(*u.w);
+    }
+    u.idle(200);
+    CHECK(u.m(0).presence == GameWorld::Presence::Down);
+    CHECK(u.w->state() == WorldState::Playing);
+    InputFrame leave;
+    leave.choice = InputFrame::kChoiceLeave;
+    u.step({InputFrame{}, leave});
+    CHECK(u.m(1).presence == GameWorld::Presence::Playing);
+    CHECK(u.w->state() == WorldState::Playing);
 }

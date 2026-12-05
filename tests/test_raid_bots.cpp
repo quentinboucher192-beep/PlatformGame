@@ -624,7 +624,7 @@ TEST_CASE("raid armory (2.77): walking on the floor to « Prêts » takes nothin
         for (int t = 0; t < 30 * kSimHz && w.playerAt(0).feet().x < plate.x; ++t) {
             auto f = pair.frames({r});
             run.step(f.data(), static_cast<int>(f.size()), 0);
-            offered = offered || w.powerOffer().has_value();
+            offered = offered || w.anyPowerOffer();
         }
         CHECK(w.playerAt(0).feet().x >= plate.x);
         CHECK(!offered);

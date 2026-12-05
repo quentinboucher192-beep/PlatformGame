@@ -42,6 +42,9 @@ public:
     /// This frame: up / down on the d-pad or the left stick (choices in a list).
     bool navUp() const { return navUp_; }
     bool navDown() const { return navDown_; }
+    /// This frame: left / right on the d-pad or the left stick (cards side by side: the choice of a power).
+    bool navLeft() const { return navLeft_; }
+    bool navRight() const { return navRight_; }
     bool heldJump() const { return held_[static_cast<size_t>(Action::Jump)]; }
     void rumble(float low, float high, int ms) const;
     /// 2.65: the charge of its battery in % when SDL reports it (on battery, a known level), -1
@@ -63,6 +66,7 @@ private:
     bool confirm_ = false, back_ = false, start_ = false;
     bool southWas_ = false, eastWas_ = false, startWas_ = false;
     bool navUp_ = false, navDown_ = false, upWas_ = false, downWas_ = false;
+    bool navLeft_ = false, navRight_ = false, leftWas_ = false, rightWas_ = false;
 };
 
 /// Every gamepad connected now (ids), in SDL's order.

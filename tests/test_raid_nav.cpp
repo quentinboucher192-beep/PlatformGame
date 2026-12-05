@@ -78,7 +78,7 @@ void stepRun(RaidRun& run, const InputFrame& f, uint32_t state) {
     InputFrame frames[kMaxInstancePlayers];
     for (int s = 0; s < kMaxInstancePlayers; ++s) frames[s].flags = InputFrame::Vacant;
     frames[kSeat] = f;
-    if (const auto& offer = run.world().powerOffer(); offer && offer->player == kSeat) frames[kSeat].choice = InputFrame::kChoiceLeave;
+    if (run.world().powerOfferFor(kSeat)) frames[kSeat].choice = InputFrame::kChoiceLeave;  // rules 5: its own (set aside)
     run.step(frames, kMaxInstancePlayers, state);
 }
 
@@ -375,7 +375,7 @@ ZoneResult runZone(Svc& s, const Branch& br, int zone, int level = 2) {
         for (int step = 0; step < limit && !done; ++step) {
             GameWorld& w = run->world();
             Player& me = w.playerAt(kSeat);
-            if (w.member(kSeat).presence != GameWorld::Presence::Playing) break;
+            if (w.member(kSeat).presence != GameWorld::Presence::Playing && w.member(kSeat).presence != GameWorld::Presence::Aside) break;
             me.setInvulnerable(0.5f);  // the enemies' blows: nothing but the terrain is counted
             me.health = me.maxHealth();
             if (d.navi.graph() != last) {
@@ -428,7 +428,7 @@ ZoneResult runZone(Svc& s, const Branch& br, int zone, int level = 2) {
             }
             GameWorld& w2 = run->world();
             const Player& p2 = w2.playerAt(kSeat);
-            if (w2.member(kSeat).presence != GameWorld::Presence::Playing || !p2.alive()) {
+            if ((w2.member(kSeat).presence != GameWorld::Presence::Playing && w2.member(kSeat).presence != GameWorld::Presence::Aside) || !p2.alive()) {
                 ++res.deaths;
                 res.missed += "(mort vers " + t.what + ") ";
                 break;
@@ -453,7 +453,7 @@ ZoneResult runZone(Svc& s, const Branch& br, int zone, int level = 2) {
         }
         if (done) ++res.reached;
         else res.missed += t.what + " ";
-        if (run->zone() != startZone || run->world().member(kSeat).presence != GameWorld::Presence::Playing) break;
+        if (run->zone() != startZone || (run->world().member(kSeat).presence != GameWorld::Presence::Playing && run->world().member(kSeat).presence != GameWorld::Presence::Aside)) break;
     }
     res.used = d.navi.pilot(kSeat).used();
     res.ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();

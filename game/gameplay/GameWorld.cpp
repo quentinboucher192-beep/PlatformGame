@@ -1184,7 +1184,27 @@ void GameWorld::onPlayerDeathAnimationDone() {
 }
 
 void GameWorld::offerPower(const std::string& tabletId, const std::string& powerId, int conflictSlot) {
-    if (powerOffer_ || mode_ == WorldMode::Editor) return;
+    if (mode_ == WorldMode::Editor) return;
+    if (offersSetAside()) {
+        // Rules of cooperation 5 (raids included): this player alone waits for their choice, set aside where they
+        // stand (frozen, visible, intangible, invulnerable, ignored by the enemies); the world goes on for the
+        // others. Their own frame brings the choice (stepTeam: InputFrame::choice), so replays stay exact.
+        TeamMember& m = team_[static_cast<size_t>(curIndex_)];
+        if (m.offer || m.presence != Presence::Playing) return;
+        const PowerOffer offer{tabletId, powerId, conflictSlot, curIndex_};
+        if (autoPowerChoice) {
+            applyPowerChoice(offer, autoPowerChoice);
+            return;
+        }
+        m.offer = offer;
+        m.presence = Presence::Aside;
+        m.interactable = nullptr;
+        m.offFrame = 0.0f;
+        player().vel = {0.0f, std::min(player().vel.y, 0.0f)};
+        if (viewing(curIndex_)) playSound("sounds/power_unlock.wav", 0.6f, 0.8f);
+        return;
+    }
+    if (powerOffer_) return;
     powerOffer_ = PowerOffer{tabletId, powerId, conflictSlot, curIndex_};
     if (autoPowerChoice) {
         resolvePowerOffer(autoPowerChoice);
@@ -1194,10 +1214,38 @@ void GameWorld::offerPower(const std::string& tabletId, const std::string& power
     if (viewing(team_.empty() ? -1 : curIndex_)) playSound("sounds/power_unlock.wav", 0.6f, 0.8f);  // 2.84: its player's sound
 }
 
+const GameWorld::PowerOffer* GameWorld::powerOfferFor(int i) const {
+    if (powerOffer_ && (team_.empty() ? i == 0 : powerOffer_->player == i)) return &*powerOffer_;
+    if (i >= 0 && i < static_cast<int>(team_.size()) && team_[static_cast<size_t>(i)].offer) return &*team_[static_cast<size_t>(i)].offer;
+    return nullptr;
+}
+
+bool GameWorld::anyPowerOffer() const {
+    if (powerOffer_) return true;
+    return std::any_of(team_.begin(), team_.end(), [](const TeamMember& m) { return m.offer.has_value(); });
+}
+
+bool GameWorld::resolvePowerOffer(int i, uint8_t choice) {
+    if (!offersSetAside()) return powerOffer_ && powerOffer_->player == i && resolvePowerOffer(choice);
+    if (i < 0 || i >= static_cast<int>(team_.size())) return false;
+    TeamMember& m = team_[static_cast<size_t>(i)];
+    if (!m.offer) return false;
+    const PowerOffer offer = *m.offer;
+    m.offer.reset();
+    if (m.presence == Presence::Aside) m.presence = Presence::Playing;  // back in play where it stood
+    applyPowerChoice(offer, choice);
+    return true;
+}
+
 bool GameWorld::resolvePowerOffer(uint8_t choice) {
     if (!powerOffer_) return false;
     PowerOffer offer = *powerOffer_;
     powerOffer_.reset();
+    applyPowerChoice(offer, choice);
+    return true;
+}
+
+void GameWorld::applyPowerChoice(const PowerOffer& offer, uint8_t choice) {
     PlayerScope who(*this, team_.empty() ? 0 : offer.player);  // 2.62: the player it was offered to
     Player& pl = player();
     const PowerDefinition* def = services_.content.power(offer.powerId);
@@ -1208,7 +1256,7 @@ bool GameWorld::resolvePowerOffer(uint8_t choice) {
                  slot < 0 || slot >= static_cast<int>(pl.powers().size());
     if (leave) {
         hint("Pouvoir laissé ici : vous pourrez revenir le prendre.", 2.5f, team_.empty() ? -1 : offer.player);  // 2.84: for that player
-        return true;
+        return;
     }
     std::string dropped = pl.replacePower(slot, *def);
     pl.addEnergy(100.0f);
@@ -1218,7 +1266,12 @@ bool GameWorld::resolvePowerOffer(uint8_t choice) {
     PowerUnlockEntity::celebrate(*this, *def, tablet->box.center(), {}, dropped);
     emit(offer.tabletId, "collected");
     emit(offer.powerId, "unlocked");
-    return true;
+}
+
+bool GameWorld::setAside(const Player& p) const {
+    for (const TeamMember& m : team_)
+        if (m.player == &p) return m.presence == Presence::Aside;
+    return false;
 }
 
 void GameWorld::practiceRespawnNow() {

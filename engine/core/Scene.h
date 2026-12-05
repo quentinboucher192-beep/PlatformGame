@@ -29,6 +29,10 @@ public:
     /// Overlays let the scene below render (and optionally update).
     virtual bool isOverlay() const { return false; }
     virtual bool updatesSceneBelow() const { return false; }
+    /// A game that must go on whatever covers it (a team online or on the local network, a raid: the others play
+    /// on, its frames must be sent): stepped and updated even under screens opened over it (the keys of its pause).
+    /// It then reads no menu input of its own while it is not on top.
+    virtual bool updatesWhenCovered() const { return false; }
     /// While this scene is on top, non-essential popups (online notifications) wait.
     virtual bool holdsNotifications() const { return false; }
     /// While this scene is on top, the mouse pointer is hidden (a level being played); it comes

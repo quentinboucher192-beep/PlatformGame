@@ -1,6 +1,7 @@
 #include "ui/screens/PowerChoiceScene.h"
 
 #include <algorithm>
+#include <optional>
 
 #include "engine/core/Easing.h"
 #include "game/GameServices.h"
@@ -11,15 +12,38 @@
 
 namespace cosmic {
 
-void PowerChoiceScene::onEnter() {
-    g_.app.audio().setMusicDuck(0.45f);
-    g_.ui.setFocus("pchoice/slot0");
-    if (GameWorld* w = game_.world())
-        if (const auto& offer = w->powerOffer(); offer && offer->conflictSlot >= 0)
-            g_.ui.setFocus("pchoice/slot" + std::to_string(offer->conflictSlot));
+namespace {
+/// The offer the window answers: this player's own (a team, a raid), else the world's (alone).
+const GameWorld::PowerOffer* offerOf(GameWorld* w, int seat) {
+    if (!w) return nullptr;
+    if (seat >= 0) return w->powerOfferFor(seat);
+    return w->powerOffer() ? &*w->powerOffer() : nullptr;
+}
+}  // namespace
+
+const char* PowerChoiceScene::waitText() {
+    return "Le jeu attend votre choix. Un pouvoir remplacé reste sur la tablette : revenez le reprendre quand vous voulez.";
 }
 
-void PowerChoiceScene::onExit() { g_.app.audio().setMusicDuck(1.0f); }
+const char* PowerChoiceScene::goesOnText() {
+    return "Les autres continuent de jouer : vous restez immobile et à l'abri le temps de choisir. Un pouvoir remplacé reste sur la tablette : "
+           "revenez le reprendre quand vous voulez.";
+}
+
+void PowerChoiceScene::onEnter() {
+    // Rules of cooperation 5: the others play on — the music is not lowered for a choice that stops nothing.
+    if (!game_.worldGoesOn()) g_.app.audio().setMusicDuck(0.45f);
+    g_.ui.setFocus("pchoice/slot0");
+    padIndex_ = 0;
+    if (const GameWorld::PowerOffer* offer = offerOf(game_.world(), game_.offerSeat()); offer && offer->conflictSlot >= 0) {
+        g_.ui.setFocus("pchoice/slot" + std::to_string(offer->conflictSlot));
+        padIndex_ = offer->conflictSlot;
+    }
+}
+
+void PowerChoiceScene::onExit() {
+    if (!game_.worldGoesOn()) g_.app.audio().setMusicDuck(1.0f);
+}
 
 void PowerChoiceScene::answer(uint8_t choice) {
     if (answered_) return;
@@ -33,7 +57,7 @@ void PowerChoiceScene::render(float /*alpha*/) {
     UIContext& ui = g_.ui;
     ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
     GameWorld* w = game_.world();
-    const GameWorld::PowerOffer* offer = w && w->powerOffer() ? &*w->powerOffer() : nullptr;
+    const GameWorld::PowerOffer* offer = offerOf(w, game_.offerSeat());
     const PowerDefinition* def = offer ? g_.content.power(offer->powerId) : nullptr;
     if (!w || !offer || !def || game_.offerAnsweredByAi()) {
         // Nothing to choose any more (level restarted...), or the AI plays this seat (2.95): just close.
@@ -48,6 +72,28 @@ void PowerChoiceScene::render(float /*alpha*/) {
     ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{3, 5, 12, 255}.withAlphaF(0.72f * k));
     const auto& powers = w->playerAt(offer->player).powers();  // 2.75: the player it was offered to (a raid: any seat)
     int n = static_cast<int>(powers.size());
+    // One PC with several players: only the pad of the player offered drives the window (the keyboard, the mouse
+    // and the others' pads keep playing); the same cards, the same focus, the glyphs of that pad.
+    PowerChoiceHost::PadNav nav;
+    const bool padDriven = game_.padDriven(nav);
+    const bool savedInput = ui.inputEnabled;
+    std::optional<Glyphs::PadGlyphs> padGlyphs;
+    auto enabledCard = [&](int i) { return i >= n || offer->conflictSlot < 0 || offer->conflictSlot == i; };
+    bool padConfirm = false, padBack = false;
+    if (padDriven) {
+        padGlyphs.emplace(nav.style);
+        ui.inputEnabled = false;
+        padIndex_ = std::clamp(padIndex_, 0, n);
+        if (!enabledCard(padIndex_)) padIndex_ = offer->conflictSlot >= 0 ? offer->conflictSlot : 0;
+        const int step = nav.next ? 1 : nav.prev ? -1 : 0;
+        for (int guard = 0; step != 0 && guard <= n; ++guard) {
+            padIndex_ = (padIndex_ + step + n + 1) % (n + 1);
+            if (enabledCard(padIndex_)) break;
+        }
+        padConfirm = nav.confirm && t_ > 0.15f;
+        padBack = nav.back && t_ > 0.15f;
+        ui.setFocus(padIndex_ >= n ? "pchoice/leave" : "pchoice/slot" + std::to_string(padIndex_));
+    }
     const PowerTriggerInfo newUse = powerTriggerInfo(*def);
     const bool newFree = newUse.kind != PowerTrigger::SlotKey;
     float cardW = ui.s(220), gap = ui.s(18);
@@ -60,8 +106,8 @@ void PowerChoiceScene::render(float /*alpha*/) {
     const float headH = std::max(ui.s(84), ui.s(50) + descH + ui.s(12) + useH);
     const float cardH = ui.s(214);
     const float footText = 17.0f;
-    const std::string waitText = "Le jeu attend votre choix. Un pouvoir remplacé reste sur la tablette : revenez le reprendre quand vous voulez.";
-    const float footH = ui.text().measureWrapped(waitText, FontFace::Body, ui.s(footText), w0 - ui.s(80)).y;
+    const std::string footer = game_.worldGoesOn() ? goesOnText() : waitText();
+    const float footH = ui.text().measureWrapped(footer, FontFace::Body, ui.s(footText), w0 - ui.s(80)).y;
     float h0 = ui.s(34) + headH + ui.s(16) + ui.s(18) + ui.s(48) + cardH + ui.s(28) + ui.s(56) + ui.s(22) + footH + ui.s(26);
     h0 = std::min(h0, ui.screenH() - ui.s(20));
     Rect panel{(ui.screenW() - w0) * 0.5f, (ui.screenH() - h0) * 0.5f + (1.0f - applyEase(Ease::OutCubic, k)) * ui.s(30), w0, h0};
@@ -144,22 +190,25 @@ void PowerChoiceScene::render(float /*alpha*/) {
             }
             Glyphs::drawPowerKey(ui, pk ? *pk : none, {card.center().x - kw * 0.5f, ky}, h);
         }
-        bool focusedNow = ui.focused("slot" + std::to_string(i));
+        bool focusedNow = padDriven ? padIndex_ == i : ui.focused("slot" + std::to_string(i));
         const std::string action = st.enabled ? (focusedNow ? "Remplacer" : "Laisser ici en échange") : "Autre bouton";
         ui.label(action, {card.center().x, card.bottom() - ui.s(34)}, ui.fitFont(action, FontFace::Body, 17, cardW - ui.s(20)),
                  focusedNow ? ui.theme().accent : ui.theme().textDim, Align::Center);
         if (chosen && st.enabled) answer(static_cast<uint8_t>(i + 1));
+        if (padDriven && padConfirm && padIndex_ == i && st.enabled) answer(static_cast<uint8_t>(i + 1));
     }
     y += cardH + ui.s(28);
     UIContext::ButtonStyle leave;
     bool doLeave = ui.button("leave", {panel.x + ui.s(40), y, ui.s(380), ui.s(56)}, "Laisser " + def->name + " ici", leave);
     ui.popId();
-    ui.labelWrapped(waitText, {panel.x + ui.s(40), y + ui.s(56) + ui.s(22)}, panel.w - ui.s(80), footText, ui.theme().textDim);
+    ui.labelWrapped(footer, {panel.x + ui.s(40), y + ui.s(56) + ui.s(22)}, panel.w - ui.s(80), footText, ui.theme().textDim);
     float hx = panel.x + ui.s(40) + ui.s(380) + ui.s(36);
     hx += Glyphs::drawHint(ui, Action::MenuConfirm, "remplacer", {hx, y + ui.s(28)}, ui.s(28)) + ui.s(28);
     Glyphs::drawHint(ui, Action::MenuBack, "laisser", {hx, y + ui.s(28)}, ui.s(28));
     if (doLeave || (ui.backPressed() && t_ > 0.15f)) answer(InputFrame::kChoiceLeave);
+    if (padDriven && (padBack || (padConfirm && padIndex_ >= n))) answer(InputFrame::kChoiceLeave);
     ui.end();
+    ui.inputEnabled = savedInput;
 }
 
 }  // namespace cosmic

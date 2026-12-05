@@ -7,6 +7,23 @@
 
 namespace cosmic::Glyphs {
 
+namespace {
+/// A window driven by one local player's own gamepad (PadGlyphs): its glyphs, whatever device was used last.
+bool g_padForced = false;
+GamepadStyle g_padStyle = GamepadStyle::Xbox;
+bool padShown(const InputManager& in) { return g_padForced || (in.lastDevice() == InputDevice::Gamepad && in.hasGamepad()); }
+GamepadStyle padStyleShown(const InputManager& in) { return g_padForced ? g_padStyle : in.gamepadStyle(); }
+}  // namespace
+
+PadGlyphs::PadGlyphs(GamepadStyle style) : prevOn_(g_padForced), prevStyle_(static_cast<int>(g_padStyle)) {
+    g_padForced = true;
+    g_padStyle = style;
+}
+PadGlyphs::~PadGlyphs() {
+    g_padForced = prevOn_;
+    g_padStyle = static_cast<GamepadStyle>(prevStyle_);
+}
+
 const char* sheetFor(GamepadStyle style) {
     switch (style) {
         case GamepadStyle::Xbox: return "ui/glyphs/xbox.png";
@@ -37,7 +54,7 @@ float drawKeycap(UIContext& ui, const std::string& label, Vec2 pos, float height
     return w;
 }
 
-float drawPadButton(UIContext& ui, const PadBinding& b, Vec2 pos, float height) { return drawPadButton(ui, b, pos, height, ui.input().gamepadStyle()); }
+float drawPadButton(UIContext& ui, const PadBinding& b, Vec2 pos, float height) { return drawPadButton(ui, b, pos, height, padStyleShown(ui.input())); }
 
 float drawPadButton(UIContext& ui, const PadBinding& b, Vec2 pos, float height, GamepadStyle style) {
     int idx = glyphIndex(b);
@@ -51,7 +68,7 @@ float drawAction(UIContext& ui, Action a, Vec2 pos, float height) {
     const InputBindings& b = in.bindings();
     int i = static_cast<int>(a);
     if (i < 0 || i >= kActionCount) return drawKeycap(ui, keyName(SDL_SCANCODE_UNKNOWN), pos, height);  // no key: « — »
-    if (in.lastDevice() == InputDevice::Gamepad && in.hasGamepad()) {
+    if (padShown(in)) {
         const PadBinding& pb = b.pad[i][0].kind != PadBinding::Kind::None ? b.pad[i][0] : b.pad[i][1];
         return drawPadButton(ui, pb, pos, height);
     }
@@ -72,7 +89,7 @@ Shown shownBinding(UIContext& ui, Action a) {
     int i = static_cast<int>(a);
     Shown s;
     if (i < 0 || i >= kActionCount) return s;
-    if (in.lastDevice() == InputDevice::Gamepad && in.hasGamepad()) {
+    if (padShown(in)) {
         s.pad = true;
         s.pb = b.pad[i][0].kind != PadBinding::Kind::None ? b.pad[i][0] : b.pad[i][1];
     } else {
@@ -91,7 +108,7 @@ float measureAction(UIContext& ui, Action a, float height) {
     Shown s = shownBinding(ui, a);
     if (s.pad) {
         if (glyphIndex(s.pb) >= 0) return height;
-        return keycapWidth(ui, padBindingName(s.pb, ui.input().gamepadStyle()), height);
+        return keycapWidth(ui, padBindingName(s.pb, padStyleShown(ui.input())), height);
     }
     return keycapWidth(ui, keyName(s.sc), height);
 }
@@ -177,10 +194,7 @@ std::string keyAndButton(const InputManager& in, Action a) {
     return actionKeyName(in.bindings(), a) + " / " + actionPadName(in.bindings(), a, in.gamepadStyle());
 }
 
-bool showsPad(UIContext& ui) {
-    const InputManager& in = ui.input();
-    return in.lastDevice() == InputDevice::Gamepad && in.hasGamepad();
-}
+bool showsPad(UIContext& ui) { return padShown(ui.input()); }
 
 float drawBinding(UIContext& ui, SDL_Scancode key, const PadBinding& padBinding, bool pad, Vec2 pos, float height, bool draw) {
     if (pad) {
@@ -188,7 +202,7 @@ float drawBinding(UIContext& ui, SDL_Scancode key, const PadBinding& padBinding,
             if (draw) drawPadButton(ui, padBinding, pos, height);
             return height;
         }
-        const std::string name = padBinding.kind == PadBinding::Kind::None ? keyName(SDL_SCANCODE_UNKNOWN) : padBindingName(padBinding, ui.input().gamepadStyle());
+        const std::string name = padBinding.kind == PadBinding::Kind::None ? keyName(SDL_SCANCODE_UNKNOWN) : padBindingName(padBinding, padStyleShown(ui.input()));
         return draw ? drawKeycap(ui, name, pos, height) : keycapWidth(ui, name, height);
     }
     return draw ? drawKeycap(ui, keyName(key), pos, height) : keycapWidth(ui, keyName(key), height);

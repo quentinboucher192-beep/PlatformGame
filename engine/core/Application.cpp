@@ -243,7 +243,7 @@ void Application::run() {
             for (size_t i = 0; i < scenes_.size(); ++i) {
                 bool top = i + 1 == scenes_.size();
                 bool belowUpdates = !top && scenes_[i + 1]->isOverlay() && scenes_[i + 1]->updatesSceneBelow();
-                if (top || belowUpdates) scenes_[i]->fixedUpdate(kFixedDt);
+                if (top || belowUpdates || scenes_[i]->updatesWhenCovered()) scenes_[i]->fixedUpdate(kFixedDt);
             }
             accumulator -= kFixedDt;
             ++steps;
@@ -254,7 +254,7 @@ void Application::run() {
         for (size_t i = 0; i < scenes_.size(); ++i) {
             bool top = i + 1 == scenes_.size();
             bool belowUpdates = !top && scenes_[i + 1]->isOverlay() && scenes_[i + 1]->updatesSceneBelow();
-            if (top || belowUpdates) scenes_[i]->update(static_cast<float>(dt));
+            if (top || belowUpdates || scenes_[i]->updatesWhenCovered()) scenes_[i]->update(static_cast<float>(dt));
         }
         audio_.updateLoops();
         if (onUpdate) onUpdate(static_cast<float>(dt));

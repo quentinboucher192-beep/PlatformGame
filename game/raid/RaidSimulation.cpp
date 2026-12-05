@@ -209,7 +209,7 @@ void RaidSimulation::moveGroup(Group& g, int branch, int zone) {
     int idx = 0;
     while (idx < static_cast<int>(groups_.size()) && groups_[static_cast<size_t>(idx)].get() != &g) ++idx;
     // §42: the administrator who kept their place in this spectating group plays again with it (the view follows them).
-    const bool homeHere = home_ == idx;
+    const bool homeHere = home_ == idx || downHome_ == idx;  // a place kept (spectating, or down watching another group)
     const bool seatedHere = (seated_ && &group(viewed_) == &g) || homeHere;
     RaidRun::Test t;
     t.on = true;
@@ -234,6 +234,7 @@ void RaidSimulation::moveGroup(Group& g, int branch, int zone) {
         viewed_ = idx;
         seated_ = true;
         home_ = -1;
+        downHome_ = -1;
     }
     g.session->run().setQuiet(&group(viewed_) != &g);
     g.branch = branch;
@@ -282,6 +283,8 @@ bool RaidSimulation::join(int g) {
     // §42: a spectating group plays nothing (its instance no longer steps): no place to take there.
     if (g < 0 || g >= static_cast<int>(groups_.size()) || group(g).wiped || group(g).spectating) return false;
     home_ = -1;  // a place kept in a spectating group is left for this one
+    if (downHome_ >= 0 && downHome_ != g) group(downHome_).session->setAdminSeated(false);  // so is a place kept while down
+    downHome_ = -1;
     if (seated_) group(viewed_).session->setAdminSeated(false);
     group(viewed_).session->run().setQuiet(true);
     viewed_ = g;
@@ -293,7 +296,22 @@ bool RaidSimulation::join(int g) {
 
 void RaidSimulation::watch(int g) {
     if (g < 0 || g >= static_cast<int>(groups_.size())) return;
-    if (seated_) group(viewed_).session->setAdminSeated(false);
+    if (downHome_ >= 0 && g == downHome_) {
+        // Their own group watched again while down: back on their place (their soul, their seat).
+        group(viewed_).session->run().setQuiet(true);
+        viewed_ = g;
+        seated_ = true;
+        downHome_ = -1;
+        group(g).session->run().setQuiet(false);
+        return;
+    }
+    if (seated_ && g != viewed_ && adminDown(viewed_)) {
+        // Down, waiting for a revival: another group watched meanwhile keeps their place (« resté bloqué en spectateur alors
+        // que j'ai ressuscité »: the place was left, the AI took the seat); revived, they are back on it (checkDownHome).
+        downHome_ = viewed_;
+    } else if (seated_) {
+        group(viewed_).session->setAdminSeated(false);
+    }
     group(viewed_).session->run().setQuiet(true);
     viewed_ = g;
     seated_ = false;
@@ -302,7 +320,41 @@ void RaidSimulation::watch(int g) {
 
 void RaidSimulation::leavePlace() {
     if (seated_) watch(viewed_);
+    if (downHome_ >= 0) group(downHome_).session->setAdminSeated(false);
+    downHome_ = -1;
     home_ = -1;
+}
+
+bool RaidSimulation::adminDown(int gi) const {
+    if (gi < 0 || gi >= static_cast<int>(groups_.size()) || !groups_[static_cast<size_t>(gi)]->session) return false;
+    const RaidRun& r = groups_[static_cast<size_t>(gi)]->session->run();
+    const GameWorld* w = r.worldOf(r.zoneOf(0));
+    return w && w->teamSize() > 0 && w->member(0).presence == GameWorld::Presence::Down;
+}
+
+void RaidSimulation::checkDownHome() {
+    if (downHome_ < 0) return;
+    Group& h = group(downHome_);
+    if (h.wiped) {
+        // Their group wiped meanwhile: no place to come back to (its players spectate), as when they were seated there.
+        h.session->setAdminSeated(false);
+        downHome_ = -1;
+        return;
+    }
+    if (h.spectating) {
+        // §42: its branch finished meanwhile: the place kept as a spectating group's (home_).
+        h.session->setAdminSeated(false);
+        home_ = downHome_;
+        downHome_ = -1;
+        return;
+    }
+    if (adminDown(downHome_)) return;  // still waiting for a revival
+    // Back in play (revived, or by any rule): their place again, the group shown theirs.
+    group(viewed_).session->run().setQuiet(true);
+    viewed_ = downHome_;
+    seated_ = true;
+    downHome_ = -1;
+    h.session->run().setQuiet(false);
 }
 
 void RaidSimulation::step(const InputFrame& admin) { step(admin, {}); }
@@ -357,6 +409,7 @@ void RaidSimulation::step(const InputFrame& admin, const std::vector<Human>& hum
     }
     ++tick_;
     aggregate();
+    checkDownHome();  // revived while watching another group: back on their place
     const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
     lastMs_ = ms;
     avgMs_ = avgMs_ <= 0.0 ? ms : avgMs_ * 0.98 + ms * 0.02;

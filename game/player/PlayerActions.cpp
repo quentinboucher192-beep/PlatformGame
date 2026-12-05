@@ -288,6 +288,7 @@ void Player::handleInteract(GameWorld& w, const PlayerInput& in) {
 
 bool Player::hurt(GameWorld& w, const DamageInfo& dmg) {
     if (!alive() || state_ == PlayerState::Respawn || state_ == PlayerState::Victory) return false;
+    if (w.coop() && w.setAside(*this)) return false;  // rules of cooperation 5: choosing a power, set aside
     if (w.invinciblePlayer()) return false;  // 2.51: administrators' training runs (2.75: a raid test: the administrator only)
     if ((invulnerable() || blowGuardTimer_ > 0.0f) && dmg.type != DamageType::Hazard) return false;  // 2.90: the guard after a dash
     if (shield_ && !dmg.ignoreShield) {
@@ -339,6 +340,7 @@ bool Player::hurt(GameWorld& w, const DamageInfo& dmg) {
 
 void Player::kill(GameWorld& w) {
     if (state_ == PlayerState::Dead) return;
+    if (w.coop() && w.setAside(*this)) return;  // rules of cooperation 5: choosing a power, set aside (invulnerable)
     if (w.rescueInvincible()) return;  // 2.51: an invincible Nova goes back to solid ground
     w.notePlayerKilled();              // 2.54: statistics only
     if (state_ == PlayerState::Slide || state_ == PlayerState::Climb) setHitbox(cfg_.size);
