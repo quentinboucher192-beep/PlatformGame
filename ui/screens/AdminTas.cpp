@@ -735,7 +735,7 @@ void AdminTas::draw(const Rect& in) {
         bool was;
         ~InputGuard() { ui.inputEnabled = was; }
     } guard{ui, ui.inputEnabled};
-    if (aboutOpen_) ui.inputEnabled = false;
+    if (aboutOpen_ || wordsOpen_) ui.inputEnabled = false;
     if (scan_.valid() && scan_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) setLocal(scan_.get());
     // A training that verified (and wrote) a faster run: this computer's runs read again, so that
     // « Publier » is there within seconds while the training goes on.
@@ -767,6 +767,7 @@ void AdminTas::draw(const Rect& in) {
     const bool full = sel && fullPageTab(*sel);
     layout_.fullPage = full;
     if (!full) aboutOpen_ = false;
+    if (!full || !advice_.open) wordsOpen_ = false;  // (« Mots compris » belongs to the advice's bubble)
     if (viewLevel_ != selLevel_) {
         viewLevel_ = selLevel_;
         mapView_ = MapView{};
@@ -828,6 +829,9 @@ void AdminTas::draw(const Rect& in) {
         if (aboutOpen_) {
             ui.inputEnabled = guard.was;
             drawAbout();
+        } else if (wordsOpen_) {
+            ui.inputEnabled = guard.was;
+            drawWords();
         }
         ui.popId();
         return;
