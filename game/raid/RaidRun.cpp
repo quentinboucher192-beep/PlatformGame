@@ -174,6 +174,7 @@ std::vector<int> RaidRun::seatZones() const {
 bool RaidRun::begin(uint32_t branchMask, int zone) {
     branchMask_ = branchMask;
     heartWon_ = heartObjective_ >= 0 && Branch::done(branchMask_, heartObjective_);  // 2.72: already validated
+    repaired_ = branch_.horloger() && branch_.repaired(branchMask_);                 // raid 2: already repaired (no film)
     zones_.clear();
     const int first = zone > 0 ? zone : zone == kArmory && branch_.hasArmory() ? 0 : branch_.startZone;
     for (int i = 0; i < kMaxInstancePlayers; ++i) seatZone_[i] = first;
@@ -243,6 +244,13 @@ RaidRun::ZoneWorld* RaidRun::loadZone(int zid, const std::string& from, bool eve
     world.eventObserver = [this, zp](const std::string& src, const std::string& trig) {
         zp->events.push_back({src, trig, contrib_.ownerOf(*zp->world, zp->world->attackTag())});
     };
+    // Raid 2 (docs/HORLOGER.md): the world's missions, those of the world's state done already; the players' blows and
+    // shots of each step for its keys (never in a zone without missions: nothing changes for Asterion).
+    z->missions.load(*rules, mask());
+    if (!z->missions.empty())
+        world.powerHitObserver = [this, zp](const std::string& power, const Rect& area, uint32_t tag) {
+            zp->hits.push_back({power, area, contrib_.ownerOf(*zp->world, tag)});
+        };
     // 2.68: kept when the same zone starts again; 2.72: and when a player comes back to it.
     const auto kept = memory_.find(zid);
     z->lastCheckpoint = kept != memory_.end() ? kept->second.checkpoint : std::string();
@@ -323,6 +331,7 @@ void RaidRun::placeSeat(ZoneWorld& z, int seat, const std::string& from, const G
 void RaidRun::leaveWorld(ZoneWorld& z, int seat) {
     GameWorld& w = *z.world;
     if (seat < 0 || seat >= w.teamSize()) return;
+    z.missions.release(w, seat);  // raid 2: a piece carried drops where its carrier left the zone
     GameWorld::MemberCarry away = w.carryOf(seat);
     away.presence = P::Vacant;
     away.absent = false;
@@ -435,6 +444,8 @@ void RaidRun::applyMask(uint32_t mask, bool initial) {
         // loads (restoreZone): an ambush it beat is beaten here too (its enemies gone, its doors open). Before,
         // the passage it opened let the group by while the ambush still ran in its world.
         for (auto& z : zones_) restoreDone(*z, before);
+        // Raid 2: a mission another group did is done here too (its pieces gone, its waves gone).
+        for (auto& z : zones_) z->missions.sync(*z->world, *z->rules, this->mask());
     }
     for (auto& z : zones_) syncDoors(*z, initial);
 }
@@ -688,6 +699,35 @@ void RaidRun::accomplish(ZoneWorld& z, const ObjectiveInfo& info, const std::str
     }
 }
 
+void RaidRun::accomplishMission(ZoneWorld& z, const MissionRules& m, uint8_t helpers) {
+    const ObjectiveInfo* info = branch_.objective(m.id);
+    if (!info || info->index < 0 || info->index >= 32 || Branch::done(mask(), info->index)) return;
+    local_ |= 1u << info->index;
+    // Who took part: one objective each (the carriers of its pieces, the players who wound its keys, those on its plates and
+    // at its lever, those who defended it), as a generator hit is its shooter's.
+    contrib_.focus(*z.world);
+    for (int i = 0; i < kMaxInstancePlayers; ++i)
+        if ((helpers >> i) & 1u) contrib_.objective(*z.world, i);
+    missionLog_.push_back({info->index, tick_, helpers, z.zone});
+    const std::string name = m.label.substr(0, m.label.find(" ("));
+    const std::string pct = std::to_string(branch_.repair(mask()));
+    alert("MISSION · " + name + " : accomplie · réparation " + pct + " %", Alert::Kind::Group, z.zone);
+    z.world->hint("Mission accomplie : " + name + " · réparation " + pct + " %", 4.0f);
+    Report rep;
+    rep.kind = Report::Kind::Mission;
+    rep.objective = info->id;
+    rep.zone = z.zone;
+    rep.tick = tick_;
+    for (int i = 0; i < kMaxInstancePlayers; ++i) rep.seats.push_back((helpers >> i) & 1u ? 1 : 0);
+    reports_.push_back(std::move(rep));
+    reportResult(z.zone);
+}
+
+const Missions* RaidRun::missionsOf(int zone) const {
+    const ZoneWorld* z = zw(zone);
+    return z ? &z->missions : nullptr;
+}
+
 uint32_t RaidRun::pairStepsLeft(int index) const {
     if (index < 0 || index >= 32 || !((armed_ >> index) & 1u)) return 0;
     const uint32_t since = tick_ - armedTick_[index];
@@ -926,7 +966,18 @@ void RaidRun::step(const InputFrame* frames, int count, uint32_t branchMask, con
                 scratch_[static_cast<size_t>(i)].flags = InputFrame::Vacant;
             }
         }
+        if (!z.missions.empty()) z.missions.before(w, scratch_.data(), count);  // raid 2: carriers without dash nor shot
         stepTeam(w, scratch_.data(), count, kSimDt);
+        if (!z.missions.empty()) {
+            // Raid 2 (docs/HORLOGER.md): the world's missions after its step (pickups, drops, keys, plates, defences).
+            std::vector<MissionDone> doneNow;
+            std::vector<std::string> said;
+            contrib_.focus(w);
+            z.missions.after(w, scratch_.data(), count, *z.rules, mask(), z.hits, doneNow, said);
+            for (std::string& t : said) alert(std::move(t), Alert::Kind::Group, z.zone);
+            for (const MissionDone& d : doneNow)
+                if (d.mission >= 0 && d.mission < static_cast<int>(z.rules->missions.size())) accomplishMission(z, z.rules->missions[static_cast<size_t>(d.mission)], d.helpers);
+        }
         keepSoulsOffPassages(z);  // 2.77: a revival never takes a player to another zone
         // 2.68: the players' contributions of the step, then the gigaboss's rules (vents, jets, weak
         // points, its fall) and what they tell the raid.
@@ -969,6 +1020,22 @@ void RaidRun::step(const InputFrame* frames, int count, uint32_t branchMask, con
     }
     if (mask() != maskBefore)
         for (auto& z : zones_) syncDoors(*z, false);  // 2.78: this instance's own completions open doors too (the lair's)
+    // Raid 2 (docs/HORLOGER.md): the world whole at this step (its last mission, here or by another group): its law of time
+    // calms down (its periodic danger stops), its film plays to everyone of the instance, the portal of its well opens.
+    repairedNow_ = false;
+    if (branch_.horloger() && !repaired_ && branch_.repaired(mask())) {
+        repaired_ = repairedNow_ = true;
+        for (auto& zp : zones_) {
+            ZoneWorld& z = *zp;
+            if (!z.magmaOn || !z.rules->magma.present) continue;
+            z.magmaOn = false;
+            if (LevelEntity* x = z.world->entity(z.rules->magma.zone)) x->handleAction(*z.world, "disable", Json::object());
+        }
+        std::string world = branch_.name;
+        if (const ZoneInfo* zi = branch_.zone(branch_.startZone)) world = zi->name;
+        alert("MONDE · " + world + " est réparée" + (branch_.calm.empty() ? std::string() : " : " + branch_.calm) + ". Le portail du puits s'ouvre !",
+              Alert::Kind::Branch);
+    }
     checkFinished(false);  // 2.75: a zone finished (by this group, or another's validated objective)
     for (auto& zp : zones_) {
         ZoneWorld& z = *zp;
@@ -1152,7 +1219,10 @@ uint64_t RaidRun::hash() const {
         for (unsigned char c : z.lastCheckpoint) h = mix(h, c);
         for (size_t k = 0; k < z.coopDone.size(); ++k)
             if (z.coopDone[k]) h = mix(h, 0x100u + k);
+        if (!z.missions.empty()) h = mix(h, z.missions.hash());  // raid 2 (a zone without missions: the digest of before)
     }
+    for (const MissionLog& l : missionLog_)  // raid 2: who did which mission
+        h = mix(h, 0x4D4C4F4700000000ULL | (static_cast<uint64_t>(l.index & 0xFF) << 24) | (static_cast<uint64_t>(l.helpers) << 16) | (l.tick & 0xFFFFu));
     for (int i = 0; i < kMaxInstancePlayers; ++i) h = mix(h, static_cast<uint64_t>(seatZone_[i] + 1));
     h = mix(h, tick_);
     h = mix(h, (static_cast<uint64_t>(branchMask_) << 32) | local_);

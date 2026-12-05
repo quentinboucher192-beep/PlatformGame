@@ -199,6 +199,39 @@ Rect bodyAt(Vec2 feet) { return {feet.x - 5.0f, feet.y - 22.0f, 10.0f, 22.0f}; }
 /// 2.78: the « thing » of a player sent to hold the plate of a passage of the group (it may step onto it).
 const char* const kGroupPlate = "group_plate";
 
+/// Raid 2 (docs/HORLOGER.md): what a « mission:<k>:<what>[:<i>] » thing of a bot is in the world now (a piece, a key, the
+/// lever, the mechanism), its box; false when it is gone (a piece delivered) or not a mission's.
+bool missionThing(const RaidRun& run, const GameWorld& w, const std::string& thing, Rect& out) {
+    if (thing.rfind("mission:", 0) != 0) return false;
+    const Missions* ms = run.missions();
+    if (!ms) return false;
+    const size_t c1 = thing.find(':', 8);
+    const int k = std::atoi(thing.c_str() + 8);
+    const std::string what = c1 == std::string::npos ? std::string() : thing.substr(c1 + 1, thing.find(':', c1 + 1) == std::string::npos ? std::string::npos : thing.find(':', c1 + 1) - c1 - 1);
+    const size_t c2 = c1 == std::string::npos ? std::string::npos : thing.find(':', c1 + 1);
+    const int i = c2 == std::string::npos ? 0 : std::atoi(thing.c_str() + c2 + 1);
+    const ZoneRules& rules = run.rules();
+    if (k < 0 || k >= static_cast<int>(rules.missions.size()) || k >= static_cast<int>(ms->states().size())) return false;
+    const MissionRules& m = rules.missions[static_cast<size_t>(k)];
+    const MissionState& st = ms->states()[static_cast<size_t>(k)];
+    if (what == "piece") {
+        if (i < 0 || i >= static_cast<int>(st.pieces.size()) || st.pieces[static_cast<size_t>(i)].delivered) return false;
+        out = Missions::pieceBox(st.pieces[static_cast<size_t>(i)].at);
+        return true;
+    }
+    if (what == "key") {
+        if (i < 0 || i >= static_cast<int>(m.keys.size())) return false;
+        out = m.keys[static_cast<size_t>(i)];
+        return true;
+    }
+    if (what == "lever" || what == "mech" || what == "deliver") {
+        out = m.target;
+        return true;
+    }
+    (void)w;
+    return false;
+}
+
 /// 2.87: the steps before a sweeping beam read as it turns (Danger::turn) reaches `box` (its angle from where the beam
 /// is now, at its speed); a wall between its origin and `box` keeps it off (1 << 20). Any other danger: its `in`.
 int sweepIn(const GameWorld& w, const Danger& d, const Rect& box) {
@@ -808,6 +841,14 @@ void TestBots::think(RaidRun& run, InputFrame* frames, int count, uint32_t seats
     const bool newZone = navZone_ != run.zoneSerial();
     sense(run);
     ensureNav(run);
+    {
+        // Raid 2: a seat carrying a piece of a mission moves without its dash (the simulation takes it off its frame).
+        uint32_t carrying = 0;
+        if (const Missions* ms = run.missions())
+            for (int s = 0; s < n; ++s)
+                if (ms->carrierPiece(s) >= 0) carrying |= 1u << s;
+        navi_.setNoDash(carrying);
+    }
     if ((tick_ + seed_ * 7u) % 15u == 0 || newZone || navi_.graphChanged()) plan(run, seats, adminActive);  // 2.84: the seed shifts its plans
     for (int s = 0; s < n; ++s) {
         Bot& b = bots_[static_cast<size_t>(s)];
@@ -1108,7 +1149,9 @@ void TestBots::plan(RaidRun& run, uint32_t seats, bool adminActive) {
         for (const auto& e : w.entities())
             if (!e->removed && e->active && e->visible && e->type() == "health_orb" && (e->box.center() - p.center()).lengthSq() < bd &&
                 safeSpot(w, s, e->box.bottomCenter(), 60) && (!fight_ || !view_.plan.orbsInReach || orbNode(*e, p) >= 0) &&
-                !(view_.plan.elevate > 0.0f && e->box.bottom() > view_.plan.floorY - view_.plan.elevate)) {  // 2.84: not down under its waves, its acid
+                !(view_.plan.elevate > 0.0f && e->box.bottom() > view_.plan.floorY - view_.plan.elevate) &&  // 2.84: not down under its waves, its acid
+                // Raid 2: in a world of floors, an orb on another floor is near as the crow flies, never by the ways: reached only.
+                (!run.branch().horloger() || !nav || navi_.reaches(w, s, standNode(e->box.expanded(4.0f))))) {
                 bd = (e->box.center() - p.center()).lengthSq();
                 orb = e.get();
             }
@@ -1347,9 +1390,33 @@ void TestBots::plan(RaidRun& run, uint32_t seats, bool adminActive) {
     }
     // ------------------------------------------------------------------ the plates held together
     bool platesLeft = false;
+    // Raid 2: a mission of the world available that a player here can reach (its keys, its pieces, its plates, its mechanism).
+    bool missionHere = false;
+    if (!fight_ && run.branch().horloger())
+        if (const Missions* ms = run.missions())
+            for (size_t k = 0; k < run.rules().missions.size() && k < ms->states().size() && !missionHere; ++k) {
+                const MissionRules& m = run.rules().missions[k];
+                if (ms->states()[k].done || Branch::done(run.mask(), m.index) || !Missions::available(m, run.mask())) continue;
+                std::vector<Rect> places;
+                if (m.kind == MissionKind::Wind) places = m.keys;
+                else if (m.kind == MissionKind::Carry)
+                    for (const MissionPiece& p : ms->states()[k].pieces) places.push_back(Missions::pieceBox(p.at));
+                else places.push_back(m.target);
+                for (const Rect& r : places)
+                    for (int s : drivers) missionHere = missionHere || !nav || r.intersects(w.playerAt(s).box) || navi_.reaches(w, s, standNode(r));
+            }
     if (!fight_)
         for (size_t k = 0; k < run.rules().coops.size(); ++k) {
             if (run.coop(k).done) continue;
+            if (run.branch().horloger()) {
+                // Raid 2: a goods lift of a wing waits for its ambushes and for players who can get there (the other wing's: not
+                // these players' way), and for the missions they can reach on their floor (done before going up).
+                if (run.coop(k).ambush || missionHere) continue;
+                const Rect r = run.rules().coops[k].rect;
+                bool can = false;
+                for (int s : drivers) can = can || !nav || r.intersects(w.playerAt(s).box) || navi_.reaches(w, s, standNode(r));
+                if (!can) continue;
+            }
             platesLeft = true;
             const CoopPlate& c = run.rules().coops[k];
             std::vector<size_t> group{k};
@@ -1452,6 +1519,196 @@ void TestBots::plan(RaidRun& run, uint32_t seats, bool adminActive) {
             said.push_back(shortLabel(c.label) + " : " + std::to_string(sent));
             break;  // the first plate of the zone not done (the order of the route)
         }
+    // ------------------------------------------------------------------ raid 2: the world's missions (docs/HORLOGER.md)
+    // Each mission available (its ambushes beaten) that a free player can reach: the pieces carried to the mechanism (one player
+    // per piece; a carrier goes there), the keys shot again before their spring runs down (one player per key), the plates held
+    // by the players they ask and the lever worked by one more once they are held, a press started then defended (every free
+    // player on its waves near it); the reinforcements of a key or plate mission fought by those left.
+    bool missionsLeft = false;
+    if (!fight_)
+        if (const Missions* ms = run.missions()) {
+            const ZoneRules& zr = run.rules();
+            const uint8_t inPlay = Missions::inPlay(w);
+            int playingN = 0;
+            for (int s = 0; s < n; ++s) playingN += (inPlay >> s) & 1u ? 1 : 0;
+            auto reachable = [&](int s, const Rect& r) {
+                if (!nav) return true;
+                const int node = standNode(r);
+                return node < 0 || r.intersects(w.playerAt(s).box) || navi_.reaches(w, s, node);
+            };
+            auto nearestReaching = [&](const Rect& r, const std::function<bool(int)>& ok = nullptr) {
+                return nearestFree(r.bottomCenter(), [&](int s) { return (!ok || ok(s)) && reachable(s, r); });
+            };
+            auto foeJobs = [&](const MissionState& st, const Rect& around, const std::string& why) {
+                // Its foes near it: the free players strike the nearest of them.
+                for (int s : drivers) {
+                    if (busy[static_cast<size_t>(s)]) continue;
+                    const Enemy* best = nullptr;
+                    for (uint32_t uid : st.foes) {
+                        const Enemy* e = enemyOf(w, uid);
+                        if (!e || e->dormant() || !e->box.intersects(around)) continue;
+                        if (!best || (e->center() - w.playerAt(s).center()).lengthSq() < (best->center() - w.playerAt(s).center()).lengthSq()) best = e;
+                    }
+                    if (!best || (best->center() - w.playerAt(s).center()).lengthSq() > 700.0f * 700.0f) continue;
+                    give(s, Task::Fight, best->box.bottomCenter(), Strike, best->uid());
+                    think(bots_[static_cast<size_t>(s)], why + " : frappe " + best->def().name);
+                }
+            };
+            // One group mission at a time (keys, plates, a defended mechanism: the whole group on it), the one under way first (a
+            // defended mechanism whose repair runs, keys wound), then in the order of the catalog; the pieces of a carry are
+            // taken by whoever is free. A mission of plates waits until enough players are free for its plates and its lever.
+            std::vector<size_t> order;
+            for (size_t k = 0; k < zr.missions.size() && k < ms->states().size(); ++k) order.push_back(k);
+            auto underWay = [&](size_t k) {
+                const MissionState& st = ms->states()[k];
+                bool wound = false;
+                for (int v : st.wind) wound = wound || v > 0;
+                return st.started || wound;
+            };
+            std::stable_sort(order.begin(), order.end(), [&](size_t a, size_t b) { return underWay(a) && !underWay(b); });
+            bool engaged = false;
+            for (size_t k : order) {
+                const MissionRules& m = zr.missions[k];
+                const MissionState& st = ms->states()[k];
+                if (st.done || Branch::done(run.mask(), m.index) || !Missions::available(m, run.mask())) continue;
+                if (m.kind != MissionKind::Carry) {
+                    if (engaged) continue;
+                    // Reached by a free player of the group (else not this group's mission yet).
+                    const Rect at = m.kind == MissionKind::Wind ? m.keys.front() : m.target;
+                    int can = 0;
+                    for (int s : drivers) can += !busy[static_cast<size_t>(s)] && reachable(s, at) ? 1 : 0;
+                    if (can == 0) continue;
+                    if (m.kind == MissionKind::Hold) {
+                        int want = 1;
+                        for (int x : Missions::plateNeeds(m, playingN)) want += x;
+                        if (can < want) continue;
+                    }
+                    engaged = true;
+                }
+                const std::string name = shortLabel(m.label);
+                const std::string thing = "mission:" + std::to_string(k) + ":";
+                bool any = false;
+                switch (m.kind) {
+                    case MissionKind::Carry: {
+                        for (size_t i = 0; i < st.pieces.size(); ++i) {
+                            const MissionPiece& p = st.pieces[i];
+                            if (p.delivered) continue;
+                            if (p.carrier >= 0) {
+                                if (!((seats >> p.carrier) & 1u) || !playing(w, p.carrier) || busy[static_cast<size_t>(p.carrier)]) continue;
+                                give(p.carrier, Task::Objective, m.target.bottomCenter(), Enter, 0, thing + "deliver");
+                                bots_[static_cast<size_t>(p.carrier)].goalNode = standNode(m.target);
+                                think(bots_[static_cast<size_t>(p.carrier)], "porte une pièce au mécanisme du puits");
+                                any = true;
+                                continue;
+                            }
+                            const Rect box = Missions::pieceBox(p.at);
+                            const int s = nearestReaching(box, [&](int seat) { return ms->carrierPiece(seat) < 0; });
+                            if (s < 0) continue;
+                            give(s, Task::Objective, box.bottomCenter(), Interact, 0, thing + "piece:" + std::to_string(i));
+                            bots_[static_cast<size_t>(s)].goalNode = standNode(box.expanded(6.0f));
+                            think(bots_[static_cast<size_t>(s)], "va prendre une pièce : " + name);
+                            any = true;
+                        }
+                        break;
+                    }
+                    case MissionKind::Wind: {
+                        const int spring = Missions::springSteps(m, playingN);
+                        for (size_t i = 0; i < m.keys.size(); ++i) {
+                            const Rect& key = m.keys[i];
+                            const int s = nearestReaching(key);
+                            if (s < 0) continue;
+                            const int left = i < st.wind.size() ? st.wind[i] : 0;
+                            // Its key shot again once its spring is under 60 % (or let run down); else it waits by it.
+                            const bool shoot = left * 10 < spring * 6;
+                            give(s, Task::Objective, key.center(), shoot && shooter(w.playerAt(s)) ? Shoot : Stand, 0, thing + "key:" + std::to_string(i));
+                            Bot& b = bots_[static_cast<size_t>(s)];
+                            if (nav) {
+                                const Vec2 c = key.center();
+                                const float half = key.h * 0.5f + 5.0f;
+                                b.goalNode = nav->nearest(c, 230.0f, [&](const NavGraph::Node& nd) {
+                                    const float dy = (nd.feet.y - 11.0f) - c.y;
+                                    const float dx = std::fabs(nd.feet.x - c.x);
+                                    return nd.mover < 0 && std::fabs(dy) <= half && dx >= 30.0f && dx <= 200.0f && w.physics().lineOfSight({nd.feet.x, nd.feet.y - 11.0f}, c);
+                                });
+                                if (b.goalNode < 0) b.goalNode = standNode(key.expanded(24.0f));
+                            }
+                            think(b, shoot ? "remonte une clé : " + name : "garde sa clé remontée : " + name);
+                            any = true;
+                        }
+                        foeJobs(st, Rect{m.keys.front().x, m.keys.front().y, 1, 1}.expanded(900.0f), "défend les clés");
+                        break;
+                    }
+                    case MissionKind::Hold: {
+                        const std::vector<int> needs = Missions::plateNeeds(m, playingN);
+                        bool held = true;
+                        for (size_t q = 0; q < m.plates.size(); ++q) {
+                            const Rect& r = m.plates[q].rect;
+                            int need = std::max(0, needs[q] - heldByOthers(r));
+                            int on = 0;
+                            for (int s = 0; s < n; ++s) on += (((inPlay >> s) & 1u) && r.intersects(w.playerAt(s).box)) ? 1 : 0;
+                            held = held && on >= needs[q];
+                            for (int slot = 0; need > 0; ++slot, --need) {
+                                int s = nearestFree(r.bottomCenter(), [&](int seat) { return wasPlate[static_cast<size_t>(seat)] == r; });
+                                if (s < 0) s = nearestReaching(r);
+                                if (s < 0) break;
+                                const float span = std::max(0.0f, r.w - 16.0f);
+                                const float off = span <= 0.0f ? 0.0f : std::fmod(static_cast<float>(slot) * 13.0f + 6.0f, span) - span * 0.5f;
+                                give(s, Task::Mechanism, {r.center().x + off, r.bottom()}, Stand);
+                                Bot& b = bots_[static_cast<size_t>(s)];
+                                b.mechanism = r;
+                                b.goalNode = nav ? nav->nearest({r.center().x + off, r.bottom()}, std::max(40.0f, r.w),
+                                                                [&](const NavGraph::Node& nd) { return nd.mover < 0 && r.contains({nd.feet.x, nd.feet.y - 4.0f}); })
+                                                 : -1;
+                                if (b.goalNode < 0) b.goalNode = standNode(r);
+                                think(b, "tient une plaque : " + name);
+                                any = true;
+                            }
+                        }
+                        // One more at the lever: it works it once the plates are held (else it waits by it).
+                        const int s = nearestReaching(m.target);
+                        if (s >= 0) {
+                            give(s, Task::Objective, m.target.bottomCenter(), held ? Interact : Stand, 0, thing + "lever");
+                            bots_[static_cast<size_t>(s)].goalNode = standNode(m.target);
+                            think(bots_[static_cast<size_t>(s)], held ? "actionne le levier : " + name : "attend au levier : " + name);
+                            any = true;
+                        }
+                        foeJobs(st, m.target.expanded(900.0f), "défend les plaques");
+                        break;
+                    }
+                    case MissionKind::Defend: {
+                        if (!st.started) {
+                            const int s = nearestReaching(m.target);
+                            if (s >= 0) {
+                                give(s, Task::Objective, m.target.bottomCenter(), Interact, 0, thing + "mech");
+                                bots_[static_cast<size_t>(s)].goalNode = standNode(m.target);
+                                think(bots_[static_cast<size_t>(s)], "lance la réparation : " + name);
+                                any = true;
+                            }
+                            break;
+                        }
+                        any = true;
+                        foeJobs(st, m.target.expanded(m.radius * 4.0f), "défend " + name);
+                        // The others stand by it, wherever they are (its repair goes back while it is let down): every free player
+                        // who can get there.
+                        int k2 = 0;
+                        for (int s : drivers) {
+                            if (busy[static_cast<size_t>(s)] || !reachable(s, m.target)) continue;
+                            const float side = (k2 % 2) != 0 ? -1.0f : 1.0f;
+                            const Vec2 at{m.target.center().x + side * (m.target.w * 0.5f + 24.0f + 14.0f * static_cast<float>(k2 / 2)), m.target.bottom()};
+                            give(s, Task::Wait, at, Stand);
+                            bots_[static_cast<size_t>(s)].goalNode = nav ? nav->locate(at, 96.0f) : -1;
+                            think(bots_[static_cast<size_t>(s)], "garde " + name);
+                            ++k2;
+                        }
+                        break;
+                    }
+                }
+                if (any) {
+                    missionsLeft = true;
+                    said.push_back(name);
+                }
+            }
+        }
     // ------------------------------------------------------------------ the zone's objectives
     struct Job {
         int act;
@@ -1538,9 +1795,25 @@ void TestBots::plan(RaidRun& run, uint32_t seats, bool adminActive) {
         }
         if (sentOf[i] > 0) said.push_back(shortLabel(j.label) + " : " + std::to_string(sentOf[i]));
     }
+    // Raid 2: in a world of floors, only the ambushes a player can reach now (the next one of each wing): the others wait
+    // behind their gates.
+    if (run.branch().horloger() && nav)
+        heavy.erase(std::remove_if(heavy.begin(), heavy.end(),
+                                   [&](const Job& j) {
+                                       const int node = j.act == Strike ? nav->locate(j.at, 120.0f) : standNode(j.area.expanded(-16.0f));
+                                       bool any = false;
+                                       for (int s : drivers) any = any || node < 0 || navi_.reaches(w, s, node);
+                                       return !any;
+                                   }),
+                    heavy.end());
     for (size_t k = 0; !heavy.empty() && freeCount() > 0; ++k) {
         const Job& j = heavy[k % heavy.size()];
-        const int s = nearestFree(j.at);
+        const int s = run.branch().horloger() && nav
+                          ? nearestFree(j.at, [&](int seat) {
+                                const int node = j.act == Strike ? nav->locate(j.at, 120.0f) : standNode(j.area.expanded(-16.0f));
+                                return node < 0 || navi_.reaches(w, seat, node);
+                            })
+                          : nearestFree(j.at);
         if (s < 0) break;
         give(s, j.act == Strike ? Task::Fight : Task::Objective, j.at, j.act, j.target, j.thing);
         Bot& b = bots_[static_cast<size_t>(s)];
@@ -1551,7 +1824,7 @@ void TestBots::plan(RaidRun& run, uint32_t seats, bool adminActive) {
     // ------------------------------------------------------------------ the way out
     // 2.78 (each player changes zone alone): only once every one of them here is free, and together — they
     // gather by the passage, then all go in (never one left alone in a zone).
-    if (!fight_ && !platesLeft && !jobs && freeCount() > 0 && freeCount() == static_cast<int>(drivers.size())) {
+    if (!fight_ && !platesLeft && !jobs && !missionsLeft && freeCount() > 0 && freeCount() == static_cast<int>(drivers.size())) {
         int to = 0;
         const int exit = chooseExit(run, &to);
         if (exit >= 0) {
@@ -2644,8 +2917,11 @@ InputFrame TestBots::drive(RaidRun& run, int seat, Bot& b) {
         }
     }
     if (b.act == Shoot && !fleeing && !dodging) {
-        // A generator: from its place, facing it, the wave (or the boomerang).
+        // A generator: from its place, facing it, the wave (or the boomerang). Raid 2: a mission's key.
         LevelEntity* e = w.entity(b.thing);
+        Rect thingBox;
+        const bool mission = !e && missionThing(run, w, b.thing, thingBox);
+        if (e) thingBox = e->box;
         // §41 (titan 16): a half of a pair waits for its other half (a player at its place, or that half armed): both are
         // hit within 3 s. Past 15 s of waiting it fires anyway (the other one may never come; its half closes again).
         bool together = true;
@@ -2656,8 +2932,8 @@ InputFrame TestBots::drive(RaidRun& run, int seat, Bot& b) {
                     !((run.pairArmed() >> x.index) & 1u) && !((pairReady_ >> x.index) & 1u))
                     together = false;
         }
-        if (e && sh && keyBit(sh) >= 0 && nav && b.goalNode >= 0 && b.path.size() >= 1 && b.at + 1 >= b.path.size() && me.grounded()) {
-            const float dx = e->box.center().x - me.center().x;
+        if ((e || mission) && sh && keyBit(sh) >= 0 && nav && b.goalNode >= 0 && b.path.size() >= 1 && b.at + 1 >= b.path.size() && me.grounded()) {
+            const float dx = thingBox.center().x - me.center().x;
             dir = 0;
             if (!together && ++b.pairWait < 15 * kSimHz) {
                 think(b, "attend l'autre moitié de la paire");
@@ -2687,6 +2963,12 @@ InputFrame TestBots::drive(RaidRun& run, int seat, Bot& b) {
     }
     if (b.act == Interact && !fleeing) {
         if (LevelEntity* e = w.entity(b.thing); e && e->box.expanded(8.0f).intersects(me.box)) {
+            dir = 0;
+            if (!(b.prevHeld & (1u << kInteract))) held |= 1u << kInteract;
+        }
+        // Raid 2: a mission's piece, lever or mechanism within reach (a piece: Missions::kPickupReach).
+        Rect mb;
+        if (missionThing(run, w, b.thing, mb) && mb.expanded(Missions::kPickupReach - 2.0f).intersects(me.box)) {
             dir = 0;
             if (!(b.prevHeld & (1u << kInteract))) held |= 1u << kInteract;
         }

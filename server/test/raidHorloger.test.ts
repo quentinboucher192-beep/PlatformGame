@@ -1,0 +1,333 @@
+// Raid 2 « L'HORLOGER » (docs/HORLOGER.md, raidHorloger.ts): reserved to the administrators' tests (never published), so
+// its events are written straight in the database here. The Dôme (six worlds in the order of the hours, the Serre open,
+// the others closed with their reason, the final route sealed), entering a world (my group's own instance, the relay's level
+// and hash), the reports « mission » (the instance's consensus, once for the whole event, who took part, refused before its
+// ambushes, a minority refused), the world repaired told once, its boss's shared health (only once repaired, in its arena,
+// the largest part per instance, its fall once for every group).
+
+import { env } from "cloudflare:test";
+import { beforeEach, describe, expect, it } from "vitest";
+import {
+    BOSS_UNITS,
+    HORLOGER,
+    HORLOGER_MINUTES,
+    HORLOGER_PUBLIC,
+    HORLOGER_REVISION,
+    WORLD_CATALOGS,
+    bossState,
+    missionsOf,
+    repairLockOpen,
+    repairOf,
+    repairedIn,
+    worldCatalog,
+} from "../src/raidHorlogerCatalog";
+import { worldBossPackFor } from "../src/raidHorloger";
+import { catalogById, levelHashOf, lockOpenIn, maskOfIds, reachableIn, stateMaskOf, type Catalog } from "../src/raidMap";
+import { timesOf } from "../src/raids";
+import { api, registerPlayer, seedAll, type TestPlayer } from "./helpers";
+
+beforeEach(seedAll);
+
+const V = "/api/v1";
+const EMBLEM = { shape: "star", primary: "#FFD27A", secondary: "#a66bff" };
+const iso = (minutes: number) => new Date(Date.now() + minutes * 60000).toISOString();
+const H1 = "0123456789abcdef";
+const H2 = "fedcba9876543210";
+const TICK = 150000;
+const SERRE = worldCatalog("horloger_serre")!;
+const missions = missionsOf(SERRE);
+const ambushes = SERRE.objectives.filter((o) => o.role === "ambush");
+const boss = SERRE.objectives.find((o) => o.role === "gigaboss")!;
+const arena = SERRE.zones.find((z) => z.boss)!.id;
+const maskOf = (ids: string[]) => maskOfIds(SERRE as unknown as Catalog, ids);
+
+async function clan(tag: string, n: number) {
+    const chief = await registerPlayer(`${tag}Chef`);
+    const r = await api("POST", `${V}/clans`, { token: chief.token, body: { name: `Clan ${tag}`, tag, motto: "Ensemble.", emblem: EMBLEM, join_policy: "open" } });
+    expect(r.status, JSON.stringify(r.body)).toBe(201);
+    const id = r.body.data.clan.id as string;
+    const players = [chief];
+    for (let i = 1; i < n; ++i) {
+        const p = await registerPlayer(`${tag}Mem${i}`);
+        expect((await api("POST", `${V}/clans/${id}/join`, { token: p.token, body: {} })).status).toBe(200);
+        players.push(p);
+    }
+    return { id, tag, players };
+}
+
+/** An event of the Horloger running, published by the test (the game never publishes one), its clans registered. */
+async function horlogerEvent(clans: { id: string; players: TestPlayer[] }[], published = true): Promise<string> {
+    const id = crypto.randomUUID();
+    const now = new Date().toISOString();
+    await env.DB.prepare(
+        `INSERT INTO raid_events (id, kind, raid, format, clan_id, starts_at, lock_minutes, lock_at, ends_at, registration_open, capacity, clan_capacity, difficulty, rewards_text, published_at, created_at, updated_at)
+         VALUES (?1, 'world', 'horloger', 'standard', NULL, ?2, 30, ?3, ?4, 1, 0, 50, 3, '', ?5, ?6, ?6)`,
+    )
+        .bind(id, iso(-30), iso(-60), iso(90), published ? now : null, now)
+        .run();
+    let k = 0;
+    for (const c of clans) {
+        await env.DB.prepare("INSERT INTO raid_clan_entries (event_id, clan_id, registered_by, leader_id, instructions, created_at, updated_at) VALUES (?1, ?2, ?3, ?3, '', ?4, ?4)")
+            .bind(id, c.id, c.players[0]!.id, now)
+            .run();
+        for (const p of c.players)
+            await env.DB.prepare("INSERT INTO raid_registrations (event_id, player_id, clan_id, created_at) VALUES (?1, ?2, ?3, ?4)")
+                .bind(id, p.id, c.id, new Date(Date.now() - 60000 + ++k * 10).toISOString())
+                .run();
+    }
+    return id;
+}
+
+async function accept(ev: string, objective: string) {
+    await env.DB.prepare("INSERT OR IGNORE INTO raid_branch_objectives (event_id, branch, objective_id, instance_id, accepted_at) VALUES (?1, ?2, ?3, NULL, ?4)")
+        .bind(ev, SERRE.id, objective, new Date().toISOString())
+        .run();
+}
+
+/** A clan's group in the Serre: joined through the Dôme's route, its players seated and active. */
+async function serreInstance(ev: string, c: { players: TestPlayer[] }) {
+    const j = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_serre/join`, { token: c.players[0]!.token, body: {} });
+    expect(j.status, JSON.stringify(j.body)).toBe(200);
+    const inst = j.body.data.instance.id as string;
+    await env.DB.prepare("UPDATE raid_instances SET started_at = ?2, players = ?3 WHERE id = ?1").bind(inst, iso(-25), c.players.length).run();
+    let seat = 0;
+    for (const p of c.players)
+        await env.DB.prepare("INSERT OR REPLACE INTO raid_instance_members (instance_id, player_id, seat, active, joined_at, left_at, seat_from) VALUES (?1, ?2, ?3, 1, ?4, NULL, 0)")
+            .bind(inst, p.id, seat++, iso(-25))
+            .run();
+    const send = (p: TestPlayer, body: Record<string, unknown>) =>
+        api("POST", `${V}/raids/instances/${inst}/reports`, { token: p.token, body: { zone: 1, tick: TICK, hash: H1, ...body } });
+    return { inst, send, join: j };
+}
+
+const SEATS3 = [1, 1, 0, 0, 0, 0, 0, 0];
+
+describe("raid 2: L'Horloger", () => {
+    it("its catalog: six worlds in the order of the hours, the Serre's missions weigh 100, its portal and boss follow the repair", () => {
+        expect(HORLOGER.worlds.map((w) => w.hour)).toEqual([2, 4, 6, 8, 10, 12]);
+        expect(HORLOGER.worlds.filter((w) => w.open).map((w) => w.id)).toEqual(["horloger_serre"]);
+        for (const w of HORLOGER.worlds.filter((x) => !x.open)) expect(w.reason.length).toBeGreaterThan(10);
+        expect(WORLD_CATALOGS.map((c) => c.id)).toEqual(["horloger_serre"]);
+        expect(HORLOGER_PUBLIC).toBe(false);
+        expect(HORLOGER_MINUTES).toBe(120);
+        expect(missions.length).toBeGreaterThanOrEqual(4);
+        expect(new Set(missions.map((m) => m.mission))).toEqual(new Set(["carry", "wind", "hold", "defend"]));
+        expect(missions.reduce((n, m) => n + (m.weight ?? 0), 0)).toBe(100);
+        expect(ambushes.length).toBeGreaterThan(0);
+        // Every mission waits for ambushes of its world (the gates between it and the well), all of them known.
+        for (const m of missions) {
+            expect(m.ambushes?.length ?? 0).toBeGreaterThan(0);
+            for (const a of m.ambushes!) expect(ambushes.some((x) => x.id === a)).toBe(true);
+        }
+        // Repair: the weights of the missions done; the portal (lock « repair ») with every mission AND every ambush.
+        expect(repairOf(SERRE, 0)).toBe(0);
+        const allMissions = maskOf(missions.map((m) => m.id));
+        expect(repairOf(SERRE, allMissions)).toBe(100);
+        expect(repairedIn(SERRE, allMissions)).toBe(true);
+        expect(repairLockOpen(SERRE, allMissions)).toBe(false);
+        const everything = maskOf([...missions, ...ambushes].map((o) => o.id));
+        expect(repairLockOpen(SERRE, everything)).toBe(true);
+        expect(lockOpenIn(SERRE as unknown as Catalog, "repair", everything)).toBe(true);
+        expect(reachableIn(SERRE as unknown as Catalog, allMissions)[arena]).toBeFalsy();
+        expect(reachableIn(SERRE as unknown as Catalog, everything)[arena]).toBe(true);
+        expect(bossState(SERRE, allMissions)).toBe("endormi");
+        expect(bossState(SERRE, everything)).toBe("eveille");
+        expect(bossState(SERRE, everything | maskOf([boss.id]))).toBe("tombe");
+        // A world is a branch of the same format: the relay's level and its hash (the Horloger's revision).
+        expect(catalogById("horloger_serre")?.id).toBe("horloger_serre");
+        expect(levelHashOf(catalogById("horloger_serre")!)).toBe(`${SERRE.revision}.${HORLOGER_REVISION}`);
+        // Two hours, whatever its format.
+        const t = timesOf(Date.parse("2027-01-01T20:00:00Z"), 30, "court", "horloger");
+        expect(t.ends_at).toBe("2027-01-01T22:00:00.000Z");
+    });
+
+    it("never published: the administrators' publication refuses it", async () => {
+        const a = await clan("PUBL", 1);
+        await env.DB.prepare("UPDATE players SET role = 'admin' WHERE id = ?1").bind(a.players[0]!.id).run();
+        const ev = await horlogerEvent([a], false);
+        await env.DB.prepare("UPDATE raid_events SET starts_at = ?2, lock_at = ?3, ends_at = ?4 WHERE id = ?1").bind(ev, iso(600), iso(570), iso(720)).run();
+        const r = await api("POST", `${V}/admin/raids/${ev}/publish`, { token: a.players[0]!.token, body: {} });
+        expect(r.status, JSON.stringify(r.body)).toBe(409);
+        expect(r.body.error.code).toBe("HORLOGER_NOT_READY");
+        expect((await env.DB.prepare("SELECT published_at FROM raid_events WHERE id = ?1").bind(ev).first<{ published_at: string | null }>())?.published_at).toBeNull();
+        // Unpublished: its Dôme is no one's.
+        expect((await api("GET", `${V}/raids/events/${ev}/horloger`, { token: a.players[0]!.token })).status).toBe(404);
+    });
+
+    it("the Dôme: six worlds, the Serre open at 0 %, the others closed with their reason, the final route sealed", async () => {
+        const a = await clan("DOME", 2);
+        const ev = await horlogerEvent([a]);
+        const r = await api("GET", `${V}/raids/events/${ev}/horloger`, { token: a.players[1]!.token });
+        expect(r.status, JSON.stringify(r.body)).toBe(200);
+        const d = r.body.data;
+        expect(d.minutes).toBe(120);
+        expect(d.worlds.map((w: { part: string }) => w.part)).toEqual(HORLOGER.worlds.map((w) => w.part));
+        const serre = d.worlds[0];
+        expect(serre).toMatchObject({ part: "horloger_serre", open: true, repair: 0, groups: 0, mine: false });
+        expect(serre.boss).toEqual({ name: "Le Jardinier", state: "endormi", health: BOSS_UNITS });
+        expect(serre.missions.length).toBe(missions.length);
+        expect(serre.missions.every((m: { done: boolean; by: string }) => !m.done && m.by === "")).toBe(true);
+        for (const w of d.worlds.slice(1)) {
+            expect(w.open).toBe(false);
+            expect(w.reason).toBeTruthy();
+        }
+        expect(d.final).toMatchObject({ id: "horloger_montee", open: false, fallen: 0, total: 6 });
+        expect(d.innomme.open).toBe(false);
+        expect(d.my).toMatchObject({ registered: true, clan_tag: "DOME", world: null });
+        // A stranger: nothing.
+        const s = await registerPlayer("DomeInconnu");
+        expect((await api("GET", `${V}/raids/events/${ev}/horloger`, { token: s.token })).status).toBe(404);
+    });
+
+    it("entering: the Serre gives my group's own instance and its relay; a closed world, the final route and Asterion's route refuse", async () => {
+        const a = await clan("ENTR", 3);
+        const ev = await horlogerEvent([a]);
+        const tok = a.players[0]!.token;
+        const closed = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_glacier/join`, { token: tok, body: {} });
+        expect(closed.status).toBe(409);
+        expect(closed.body.error.code).toBe("WORLD_CLOSED");
+        const final = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_montee/join`, { token: tok, body: {} });
+        expect(final.status).toBe(409);
+        expect(final.body.error.code).toBe("HORLOGER_FINAL_SEALED");
+        expect((await api("POST", `${V}/raids/events/${ev}/horloger/worlds/nulle_part/join`, { token: tok, body: {} })).status).toBe(404);
+        const asterion = await api("POST", `${V}/raids/events/${ev}/join`, { token: tok, body: {} });
+        expect(asterion.status).toBe(409);
+        expect(asterion.body.error.code).toBe("HORLOGER_DOME");
+        // A stranger to the event: refused.
+        const s = await registerPlayer("EntrInconnu");
+        expect((await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_serre/join`, { token: s.token, body: {} })).status).toBe(403);
+
+        const j = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_serre/join`, { token: tok, body: {} });
+        expect(j.status, JSON.stringify(j.body)).toBe(200);
+        expect(j.body.data.instance).toMatchObject({ branch: "horloger_serre", level: "raid:horloger_serre", group: 1, clan_tag: "ENTR" });
+        expect(j.body.data.instance.hash).toBe(`${SERRE.revision}.${HORLOGER_REVISION}.d3`);
+        // The same group: the same instance, whoever of it enters; one instance per group and world.
+        const j2 = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_serre/join`, { token: a.players[2]!.token, body: {} });
+        expect(j2.body.data.instance.id).toBe(j.body.data.instance.id);
+        const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM raid_instances WHERE event_id = ?1").bind(ev).first<{ n: number }>();
+        expect(n?.n).toBe(1);
+        // Groups of 8 full (a clan of 8 plays together): the ninth registered opens group 2, its own copy of the world.
+        for (let k = 0; k < 6; ++k) {
+            const p = await registerPlayer(`EntrPlus${k}`);
+            expect((await api("POST", `${V}/clans/${a.id}/join`, { token: p.token, body: {} })).status).toBe(200);
+            await env.DB.prepare("INSERT INTO raid_registrations (event_id, player_id, clan_id, created_at) VALUES (?1, ?2, ?3, ?4)").bind(ev, p.id, a.id, iso(-1 + k / 100)).run();
+            a.players.push(p);
+        }
+        const eighth = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_serre/join`, { token: a.players[7]!.token, body: {} });
+        expect(eighth.body.data.instance).toMatchObject({ id: j.body.data.instance.id, group: 1 });
+        const ninth = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_serre/join`, { token: a.players[8]!.token, body: {} });
+        expect(ninth.status, JSON.stringify(ninth.body)).toBe(200);
+        expect(ninth.body.data.instance.group).toBe(2);
+        expect(ninth.body.data.instance.id).not.toBe(j.body.data.instance.id);
+        const dome = await api("GET", `${V}/raids/events/${ev}/horloger`, { token: tok });
+        expect(dome.body.data.my).toMatchObject({ world: "horloger_serre", group: 1, instance_id: j.body.data.instance.id });
+        expect(dome.body.data.worlds[0].mine).toBe(true);
+    });
+
+    it("a mission: by the instance's majority, once for every group, who took part kept; never before its ambushes", async () => {
+        const a = await clan("MISS", 3);
+        const b = await clan("AUTB", 2);
+        const ev = await horlogerEvent([a, b]);
+        const A = await serreInstance(ev, a);
+        const m = missions.find((x) => x.mission === "wind")!;
+        // Before the ambushes it waits for: refused.
+        const early = await A.send(a.players[0]!, { kind: "mission", objective: m.id, seats: SEATS3 });
+        expect(early.body.data.status).toBe("rejected");
+        expect(early.body.data.reason).toContain("embuscades");
+        // An ambush reported as a mission, a mission reported as an objective: refused.
+        const amb = m.ambushes![0]!;
+        expect((await A.send(a.players[0]!, { kind: "mission", objective: amb, seats: SEATS3 })).body.data.reason).toContain("pas une mission");
+        expect((await A.send(a.players[0]!, { kind: "objective", objective: m.id })).body.data.reason).toContain("« mission »");
+        // Without its seats: refused (400).
+        expect((await A.send(a.players[0]!, { kind: "mission", objective: m.id })).status).toBe(400);
+        // Its ambushes: this instance's own acceptances count (two of three agree on each).
+        for (const id of m.ambushes!) {
+            expect((await A.send(a.players[0]!, { kind: "objective", objective: id, tick: TICK - 1000 })).body.data.status).toBe("pending");
+            expect((await A.send(a.players[1]!, { kind: "objective", objective: id, tick: TICK - 1000 })).body.data.status).toBe("accepted");
+        }
+        const first = await A.send(a.players[0]!, { kind: "mission", objective: m.id, seats: SEATS3 });
+        expect(first.body.data.status).toBe("pending");
+        const second = await A.send(a.players[1]!, { kind: "mission", objective: m.id, seats: SEATS3 });
+        expect(second.body.data.status).toBe("accepted");
+        // The third says otherwise: minority, refused.
+        const third = await A.send(a.players[2]!, { kind: "mission", objective: m.id, seats: [1, 1, 1, 0, 0, 0, 0, 0] });
+        expect(third.body.data.status).toBe("rejected");
+        // Who took part: the seats at 1 (seat 0 and 1), not the third.
+        const who = (await env.DB.prepare("SELECT player_id, seat FROM horloger_mission_players WHERE event_id = ?1 AND mission_id = ?2 ORDER BY seat").bind(ev, m.id).all<{ player_id: string; seat: number }>()).results;
+        expect(who).toEqual([
+            { player_id: a.players[0]!.id, seat: 0 },
+            { player_id: a.players[1]!.id, seat: 1 },
+        ]);
+        // Counted for the world: every relay gives it; the Dôme says who.
+        expect((await stateMaskOf(env.DB, ev, SERRE.id)) & (1 << m.index)).not.toBe(0);
+        const dome = await api("GET", `${V}/raids/events/${ev}/horloger`, { token: b.players[0]!.token });
+        const dm = dome.body.data.worlds[0].missions.find((x: { id: string }) => x.id === m.id);
+        expect(dm).toMatchObject({ done: true, by: "[MISS]·1" });
+        expect(dome.body.data.worlds[0].repair).toBe(repairOf(SERRE, maskOf([m.id])));
+        // Another clan's group does it too: accepted for its instance, never counted twice nor credited to it.
+        const B = await serreInstance(ev, b);
+        for (const p of b.players) expect((await B.send(p, { kind: "mission", objective: m.id, seats: [1, 1, 0, 0, 0, 0, 0, 0], hash: H2 })).status).toBe(200);
+        const rows = await env.DB.prepare("SELECT COUNT(*) AS n FROM horloger_mission_players WHERE event_id = ?1 AND mission_id = ?2").bind(ev, m.id).first<{ n: number }>();
+        expect(rows?.n).toBe(2);
+        const counted = await env.DB.prepare("SELECT instance_id FROM raid_branch_objectives WHERE event_id = ?1 AND objective_id = ?2").bind(ev, m.id).first<{ instance_id: string }>();
+        expect(counted?.instance_id).toBe(A.inst);
+    });
+
+    it("the world repaired: told once; its boss wakes, its shared health falls once for every group", async () => {
+        const a = await clan("REPA", 2);
+        const b = await clan("REPB", 2);
+        const ev = await horlogerEvent([a, b]);
+        const A = await serreInstance(ev, a);
+        const B = await serreInstance(ev, b);
+        for (const o of ambushes) await accept(ev, o.id);
+        // The boss sleeps: no part of its health before the repair, nor outside its arena.
+        expect((await A.send(a.players[0]!, { kind: "world_boss", zone: arena, damage: 1000 })).body.data.reason).toContain("réparé");
+        const [last, ...rest] = [...missions].reverse();
+        for (const o of rest) await accept(ev, o.id);
+        const mid = await api("GET", `${V}/raids/events/${ev}/horloger`, { token: a.players[0]!.token });
+        expect(mid.body.data.worlds[0].repair).toBe(100 - (last!.weight ?? 0));
+        expect(mid.body.data.worlds[0].boss.state).toBe("endormi");
+        // The last mission, by the instance's majority: the world repaired, journaled and told once.
+        for (const p of a.players) await A.send(p, { kind: "mission", objective: last!.id, seats: [1, 1, 0, 0, 0, 0, 0, 0] });
+        for (const p of b.players) await B.send(p, { kind: "mission", objective: last!.id, seats: [1, 1, 0, 0, 0, 0, 0, 0] });
+        const repairs = await env.DB.prepare("SELECT instance_id FROM horloger_world_repairs WHERE event_id = ?1").bind(ev).all<{ instance_id: string }>();
+        expect(repairs.results).toEqual([{ instance_id: A.inst }]);
+        const told = await env.DB.prepare("SELECT COUNT(*) AS n FROM notifications WHERE player_id = ?1 AND data LIKE '%horloger_world_repaired%'").bind(b.players[1]!.id).first<{ n: number }>();
+        expect(told?.n).toBe(1);
+        const after = await api("GET", `${V}/raids/events/${ev}/horloger`, { token: a.players[0]!.token });
+        expect(after.body.data.worlds[0].repair).toBe(100);
+        expect(after.body.data.worlds[0].boss.state).toBe("eveille");
+        // Outside its arena: refused.
+        expect((await A.send(a.players[0]!, { kind: "world_boss", zone: 1, damage: 1000 })).body.data.status).toBe("rejected");
+        // Each instance's part by its majority, the largest kept; the relay gives the others' part.
+        for (const p of a.players) expect((await A.send(p, { kind: "world_boss", zone: arena, damage: 6000 })).status).toBe(200);
+        for (const p of a.players) await A.send(p, { kind: "world_boss", zone: arena, damage: 4000, tick: TICK + 10 });
+        const kept = await env.DB.prepare("SELECT damage FROM horloger_boss_damage WHERE instance_id = ?1").bind(A.inst).first<{ damage: number }>();
+        expect(kept?.damage).toBe(6000);
+        expect((await worldBossPackFor(env.DB, ev, SERRE.id, B.inst)) & 0xffff).toBe(6000);
+        expect((await worldBossPackFor(env.DB, ev, SERRE.id, A.inst)) & 0xffff).toBe(0);
+        const half = await api("GET", `${V}/raids/events/${ev}/horloger`, { token: a.players[0]!.token });
+        expect(half.body.data.worlds[0].boss).toMatchObject({ state: "eveille", health: BOSS_UNITS - 6000 });
+        // The other group's part reaches its whole health: it falls once, for everyone.
+        for (const p of b.players) await B.send(p, { kind: "world_boss", zone: arena, damage: 4500, hash: H2 });
+        const falls = await env.DB.prepare("SELECT instance_id FROM horloger_boss_falls WHERE event_id = ?1").bind(ev).all<{ instance_id: string }>();
+        expect(falls.results).toEqual([{ instance_id: B.inst }]);
+        expect((await stateMaskOf(env.DB, ev, SERRE.id)) & (1 << boss.index)).not.toBe(0);
+        const fallen = await api("GET", `${V}/raids/events/${ev}/horloger`, { token: b.players[0]!.token });
+        expect(fallen.body.data.worlds[0].boss).toMatchObject({ state: "tombe", health: 0 });
+        expect(fallen.body.data.final).toMatchObject({ open: false, fallen: 1 });
+        // Frozen once fallen: a late part changes nothing.
+        const late = await A.send(a.players[0]!, { kind: "world_boss", zone: arena, damage: 9000, tick: TICK + 20 });
+        expect(late.body.data.status).toBe("frozen");
+        expect((await worldBossPackFor(env.DB, ev, SERRE.id, A.inst)) >>> 16 & 0xff).toBe(5);
+    });
+
+    it("an Asterion branch refuses the Horloger's reports", async () => {
+        const a = await clan("ASTE", 1);
+        const ev = await horlogerEvent([a]);
+        const A = await serreInstance(ev, a);
+        await env.DB.prepare("UPDATE raid_instances SET branch = 'asterion_bras_droit' WHERE id = ?1").bind(A.inst).run();
+        const r = await A.send(a.players[0]!, { kind: "mission", objective: missions[0]!.id, seats: SEATS3 });
+        expect(r.body.data.status).toBe("rejected");
+    });
+});

@@ -47,10 +47,13 @@ struct Bubble {
     std::string role, intent, move;  // as drawn (shortened when needed)
     float size1 = 13.0f, size2 = 12.0f;
     bool order = false;
+    bool dot = false;  // no room for its text: a dot of its colour over its player
 };
 
 /// Places the bubbles of `in` on a screen of `screen` (its pixels), out of `avoid` (the names over the players, the
-/// HUD's panels) and of every character in `bodies`: never over one another, inside the screen.
+/// HUD's panels, its titles, the arrows on the border) and of every character in `bodies`: never over one another, inside
+/// the screen; the players nearest the middle of the view first, those left without room reduced to a dot over their head
+/// (when even that has none: nothing).
 std::vector<Bubble> layoutThoughts(UIContext& ui, const std::vector<ThoughtView>& in, const std::vector<Rect>& avoid, const std::vector<Rect>& bodies,
                                    const Rect& screen);
 void drawThoughts(UIContext& ui, const std::vector<Bubble>& bubbles);

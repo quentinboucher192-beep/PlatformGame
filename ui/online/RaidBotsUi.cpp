@@ -34,13 +34,27 @@ std::vector<Bubble> layoutThoughts(UIContext& ui, const std::vector<ThoughtView>
     std::vector<Bubble> out;
     const float margin = ui.s(4), padX = ui.s(7), padY = ui.s(4), gap = ui.s(3), dot = ui.s(7);
     const float maxW = std::min(ui.s(270), screen.w - margin * 2.0f);
-    // From left to right (the same order every frame), each one over its player's head, then higher, then beside.
+    // The players nearest the middle of the view (where the camera looks) first (the same order every frame for the same
+    // places), each one over its player's head, then higher, then beside; without room: a dot of its colour.
     std::vector<const ThoughtView*> order;
     for (const ThoughtView& t : in) order.push_back(&t);
-    std::stable_sort(order.begin(), order.end(), [](const ThoughtView* a, const ThoughtView* b) {
-        return a->body.x < b->body.x || (a->body.x == b->body.x && a->seat < b->seat);
+    const Vec2 mid = screen.center();
+    std::stable_sort(order.begin(), order.end(), [&](const ThoughtView* a, const ThoughtView* b) {
+        const float da = (a->body.center() - mid).lengthSq(), db = (b->body.center() - mid).lengthSq();
+        return da < db || (da == db && a->seat < b->seat);
     });
     std::vector<Rect> placed;
+    auto freeRect = [&](const Rect& r) {
+        if (r.x < screen.x + margin || r.y < screen.y + margin || r.right() > screen.right() - margin + 0.5f || r.bottom() > screen.bottom() - margin) return false;
+        for (const Rect& o : placed)
+            if (o.intersects(r.expanded(ui.s(6)))) return false;
+        for (const Rect& o : avoid)
+            if (o.intersects(r.expanded(ui.s(4)))) return false;
+        for (const Rect& o : bodies)
+            if (o.expanded(ui.s(2)).intersects(r)) return false;
+        return true;
+    };
+    std::vector<const ThoughtView*> dots;
     for (const ThoughtView* t : order) {
         if (t->intent.empty() && t->role.empty()) continue;
         Bubble b;
@@ -53,7 +67,10 @@ std::vector<Bubble> layoutThoughts(UIContext& ui, const std::vector<ThoughtView>
         const float roleW = ui.text().measure(t->role, FontFace::Bold, ui.s(b.size1)).x;
         const float arrowW = ui.text().measure(kArrow, FontFace::Body, ui.s(b.size1)).x;
         const float room1 = maxW - padX * 2.0f - dot - ui.s(4) - roleW - arrowW;
-        if (room1 < ui.s(30)) continue;
+        if (room1 < ui.s(30)) {
+            dots.push_back(t);
+            continue;
+        }
         b.role = t->role;
         b.intent = ui.elide(t->intent, FontFace::Body, b.size1, room1);
         const float intentW = ui.text().measure(b.intent, FontFace::Body, ui.s(b.size1)).x;
@@ -81,19 +98,33 @@ std::vector<Bubble> layoutThoughts(UIContext& ui, const std::vector<ThoughtView>
         for (const Vec2& p : tries) {
             Rect r{p.x, p.y, bw, bh};
             r.x = std::clamp(r.x, screen.x + margin, std::max(screen.x + margin, screen.right() - margin - bw));
-            if (r.y < screen.y + margin || r.bottom() > screen.bottom() - margin || r.right() > screen.right() - margin + 0.5f) continue;
-            bool hit = false;
-            for (const Rect& o : placed) hit = hit || o.intersects(r.expanded(ui.s(2)));
-            for (const Rect& o : avoid) hit = hit || o.intersects(r);
-            for (const Rect& o : bodies) hit = hit || o.expanded(ui.s(2)).intersects(r);
-            if (hit) continue;
+            if (!freeRect(r)) continue;
             b.box = r;
             ok = true;
             break;
         }
-        if (!ok) continue;  // no room for it: not drawn (never over anything)
+        if (!ok) {
+            dots.push_back(t);  // no room for its text: a dot, once every bubble that fits is placed
+            continue;
+        }
         placed.push_back(b.box);
         out.push_back(std::move(b));
+    }
+    for (const ThoughtView* t : dots) {
+        // Over its head (its name there: a little higher), never over anything either.
+        for (int level = 0; level < 4; ++level) {
+            const Rect r{t->body.center().x - dot, t->body.y - ui.s(26) - dot * 2.0f - static_cast<float>(level) * (dot * 2.0f + gap), dot * 2.0f, dot * 2.0f};
+            if (!freeRect(r)) continue;
+            Bubble b;
+            b.seat = t->seat;
+            b.color = t->color;
+            b.order = t->order;
+            b.dot = true;
+            b.box = r;
+            placed.push_back(r);
+            out.push_back(std::move(b));
+            break;
+        }
     }
     return out;
 }
@@ -102,6 +133,11 @@ void drawThoughts(UIContext& ui, const std::vector<Bubble>& bubbles) {
     Renderer& r = ui.r();
     const float padX = ui.s(7), padY = ui.s(4), gap = ui.s(3), dot = ui.s(7);
     for (const Bubble& b : bubbles) {
+        if (b.dot) {
+            r.fillCircle(b.box.center(), b.box.w * 0.5f, Color{7, 11, 26, 222});
+            r.fillCircle(b.box.center(), b.box.w * 0.5f - ui.s(2), b.order ? kOrderGold : b.color);
+            continue;
+        }
         r.fillRoundedRect(b.box, ui.s(6), Color{7, 11, 26, 222});
         r.drawRoundedRect(b.box, ui.s(6), (b.order ? kOrderGold : b.color).withAlpha(210), ui.s(b.order ? 1.6f : 1.1f));
         const float h1 = ui.text().measure(b.role, FontFace::Bold, ui.s(b.size1)).y;

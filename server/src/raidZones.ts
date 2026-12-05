@@ -36,6 +36,8 @@ import catalogJson from "./raidBranches.json";
 import { Validator } from "./validate";
 import { acceptWipe, answerCalls, answerCallsAfterFall, branchFinished, spectatorAnswer, spectatorOf } from "./raidWipe";
 import { isTest } from "./raidTests";
+import { acceptMission, bossReportProblem, isMission, storeBossDamage } from "./raidHorloger";
+import { BOSS_UNITS, isHorlogerBranch, worldCatalog } from "./raidHorlogerCatalog";
 
 export interface BranchZone {
     id: number;
@@ -428,8 +430,10 @@ export async function report(ctx: Ctx): Promise<Response> {
     // naming it is refused whoever sends it (the administrator or an invited player).
     if (await isTest(db, id)) throw Errors.forbidden("RAID_TEST_REPORT", "Un test d'administration ne compte jamais : rapport refusé.");
     const v = new Validator(body, ["kind", "objective", "zone", "tick", "hash", "phase", "records", "damage", "seats", "difficulty"]);
-    const kind = v.oneOf("kind", ["objective", "zone", "boss", "result", "heart", "zone_table", "wipe", "zones"] as const)!;
-    const objective = v.str("objective", { min: 1, max: 64, pattern: /^[a-z0-9_]{1,64}$/, optional: kind !== "objective" });
+    // Raid 2 (raidHorloger.ts): « mission » (a mission of a world done: its objective and the seats that took part) and
+    // « world_boss » (the part of a world's boss's shared health this instance took).
+    const kind = v.oneOf("kind", ["objective", "zone", "boss", "result", "heart", "zone_table", "wipe", "zones", "mission", "world_boss"] as const)!;
+    const objective = v.str("objective", { min: 1, max: 64, pattern: /^[a-z0-9_]{1,64}$/, optional: kind !== "objective" && kind !== "mission" });
     const zone = v.int("zone", { min: 1, max: BRANCH.zones.length })!;
     const tick = v.int("tick", { min: 0, max: MAX_TICKS })!;
     const hash = v.str("hash", { min: 16, max: 16, pattern: HASH16_RE })!;
@@ -438,8 +442,8 @@ export async function report(ctx: Ctx): Promise<Response> {
     // 2.68: the gigaboss's phase reached (1 to 4: its fall), the table of the contributions.
     const phase = v.int("phase", { min: 1, max: 4, optional: kind !== "boss" });
     // 2.74 (phase 6): the part of the Cœur d'Asterion's shared health this instance took (ten-thousandths).
-    const damage = v.int("damage", { min: 0, max: HEART_UNITS, optional: kind !== "heart" });
-    if (kind !== "heart" && body.damage !== undefined) v.fail("damage", "réservé aux rapports « heart »");
+    const damage = v.int("damage", { min: 0, max: Math.max(HEART_UNITS, BOSS_UNITS), optional: kind !== "heart" && kind !== "world_boss" });
+    if (kind !== "heart" && kind !== "world_boss" && body.damage !== undefined) v.fail("damage", "réservé aux rapports « heart » et « world_boss »");
     const records = kind === "result" ? readRecords(body.records, (m) => { v.fail("records", m); return v.done() as never; }) : [];
     // 2.75: the « Tableau des contributions » of a zone finished.
     const zoneRows = kind === "zone_table" ? readZoneRecords(body.records, (m) => { v.fail("records", m); return v.done() as never; }) : [];
@@ -451,7 +455,12 @@ export async function report(ctx: Ctx): Promise<Response> {
         if (!Array.isArray(raw) || raw.length !== INSTANCE_SIZE || raw.some((z) => typeof z !== "number" || !Number.isInteger(z) || z < 0 || z > 32))
             v.fail("seats", "8 zones (0 pour un siège libre)");
         else seats = raw as number[];
-    } else if (body.seats !== undefined) v.fail("seats", "réservé aux rapports « zones » et « wipe »");
+    } else if (kind === "mission") {
+        // Raid 2: who took part, one 0 or 1 per seat.
+        const raw = body.seats;
+        if (!Array.isArray(raw) || raw.length !== INSTANCE_SIZE || raw.some((z) => z !== 0 && z !== 1)) v.fail("seats", "8 valeurs, 1 pour un siège qui a pris part à la mission");
+        else seats = raw as number[];
+    } else if (body.seats !== undefined) v.fail("seats", "réservé aux rapports « zones », « wipe » et « mission »");
     v.done();
     const now = nowIso();
     const inst = await db.prepare("SELECT * FROM raid_instances WHERE id = ?1").bind(id).first<InstanceRow>();
@@ -463,8 +472,10 @@ export async function report(ctx: Ctx): Promise<Response> {
     if (!member) throw Errors.forbidden("NOT_IN_INSTANCE", "Vous ne jouez pas dans cette instance.");
     const e = await eventOf(db, inst.event_id);
     const key =
-        kind === "objective"
+        kind === "objective" || kind === "mission"
             ? "o:" + objective
+            : kind === "world_boss"
+              ? `g:${tick}`
             : kind === "boss"
               ? `b:${phase}`
               : kind === "result"
@@ -486,8 +497,10 @@ export async function report(ctx: Ctx): Promise<Response> {
               ? `${zone}:${tick}:${hash}:${zoneCanonical(zoneRows)}`
               : kind === "heart"
                 ? `${zone}:${tick}:${hash}:${damage}`
-                : kind === "zones" || (kind === "wipe" && seats.length)
-                  ? `${zone}:${tick}:${hash}:${seats.join(",")}`
+                : kind === "world_boss"
+                  ? `${zone}:${tick}:${hash}:${damage}`
+                  : kind === "zones" || kind === "mission" || (kind === "wipe" && seats.length)
+                    ? `${zone}:${tick}:${hash}:${seats.join(",")}`
                   : `${zone}:${tick}:${hash}`;
     const reject = async (reason: string) => {
         await journal(db, id, me, key, value, reason);
@@ -542,11 +555,34 @@ export async function report(ctx: Ctx): Promise<Response> {
         if (heartFallenIn(done)) return json(ctx, { status: "frozen", reason: "le Cœur d'Asterion est tombé : sa vie partagée est figée" });
     }
     const mask = await branchMaskOf(db, e.id, inst.branch);
+    const world = isHorlogerBranch(inst.branch) ? worldCatalog(inst.branch) : undefined;
+    if (kind === "world_boss") {
+        // Raid 2: only in a world's arena, the world repaired (its guardian awake), at a pace a group can keep; frozen once fallen.
+        if (!world) return reject("pas un monde de l'Horloger");
+        const why = bossReportProblem(world, zone, mask, damage!, tick);
+        if (why) return reject(why);
+        const b = world.objectives.find((o) => o.role === "gigaboss");
+        if (b && isDone(mask, b.index)) return json(ctx, { status: "frozen", reason: "le gardien est tombé : sa vie partagée est figée" });
+    }
+    if (kind === "mission" && !world) return reject("pas un monde de l'Horloger");
     let obj: BranchObjective | undefined;
-    if (kind === "objective") {
+    if (kind === "objective" || kind === "mission") {
         obj = objectiveIn(cat, objective!);
         if (!obj) return reject("objectif inconnu");
         if (obj.zone !== zone) return reject("objectif d'une autre zone");
+        // Raid 2: a mission is reported as one (with who took part), never as another objective, and the other way round.
+        if (world && (kind === "mission") !== isMission(world, obj.id)) return reject(kind === "mission" ? "pas une mission de ce monde" : "une mission se rapporte en « mission »");
+        if (kind === "mission" && world) {
+            // Raid 2: a mission waits for the ambushes before it (its gates): accepted for the world, or by this instance itself.
+            const waits = world.objectives.find((o) => o.id === obj!.id)?.ambushes ?? [];
+            if (waits.length) {
+                const own = await db.prepare("SELECT report_key FROM raid_accepted WHERE instance_id = ?1 AND report_key LIKE 'o:%'").bind(id).all<{ report_key: string }>();
+                const mine = maskOfIds(cat, own.results.map((r) => r.report_key.slice(2)));
+                const all = (mask | mine) >>> 0;
+                if (waits.some((a) => { const o = objectiveIn(cat, a); return !o || !isDone(all, o.index); }))
+                    return reject("mission avant ses embuscades : elles ne sont pas toutes vaincues");
+            }
+        }
         // §42 (titan 17): the branch finished (its Gigaboss validated before the seven): its group's players spectate, nothing
         // new is played there (a report of what is validated already changes nothing and is no anomaly).
         const giga = cat.objectives.find((o) => o.role === "gigaboss");
@@ -667,6 +703,12 @@ export async function report(ctx: Ctx): Promise<Response> {
                 }
                 // 2.75: the zone finished with this objective: written once (the raid's feed tells it).
                 await checkZoneFinished(db, e.id, cat, inst.branch, o.zone, id, now);
+                // Raid 2: a mission's players (who did it), then the world repaired, told once; never for a mission another group
+                // had done already (its players are that group's).
+                if (kind === "mission" && world && counted.meta.changes > 0) {
+                    const members = await membersOf(db, id);
+                    await acceptMission(db, e as never, world, id, o.id, seats, tick, now, (seat, from) => holderOf(members, seat, from));
+                }
             }
             // Every relay of the event gives the new state to its games (a few seconds anyway);
             // 2.68: those of the other branches too (the titan's links).
@@ -686,6 +728,12 @@ export async function report(ctx: Ctx): Promise<Response> {
                 .bind(id, e.id, inst.branch, cat.gigaboss ?? BRANCH.gigaboss, phase!, phase === 4 ? tick : null, phase === 4 ? now : null, now)
                 .run();
             if (phase === 4) await grantForInstance(db, e.id, id);
+        } else if (kind === "world_boss" && world) {
+            // Raid 2: this instance's part of the world's boss (the largest kept), its fall once the parts reach its health.
+            if (await storeBossDamage(db, e, world, id, damage!, tick, now)) {
+                const rooms = await db.prepare("SELECT id FROM raid_instances WHERE event_id = ?1 AND players > 0").bind(e.id).all<{ id: string }>();
+                ctx.exec.waitUntil(Promise.allSettled(rooms.results.map((r) => ask(ctx.env, r.id, "/raid-state"))));
+            }
         } else if (kind === "heart") {
             // 2.74 (phase 6): this instance's part (the highest accepted), the others told at a step; the fall
             // when the parts of every instance reach its whole health.

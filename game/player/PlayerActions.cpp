@@ -249,7 +249,7 @@ void Player::handleAttack(GameWorld& w, const PlayerInput& in, float dt) {
                 // always (2.71: with the aim the attack started with).
                 if (aim.y > 0.5f && !grounded_) launch(w, {vel.x, -cfg_.jumpVelocity() * 0.75f}, true);
             }
-            w.powerHit("melee", hit);
+            w.powerHit("melee", hit, meleeTag_);  // raid 2: whose swing it is (GameWorld::powerHitObserver; nothing else reads it)
         }
         return;
     }
