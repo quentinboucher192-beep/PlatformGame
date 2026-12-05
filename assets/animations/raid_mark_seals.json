@@ -1,0 +1,31 @@
+{
+  "texture": "sprites/fx/raid_mark_seals.png",
+  "frameWidth": 96,
+  "frameHeight": 96,
+  "pivot": [48, 48],
+  "clips": {
+    "ring": {"row": 0, "count": 1, "fps": 1, "loop": true},
+    "fill": {"row": 1, "count": 24, "fps": 1, "loop": false},
+    "claw": {"row": 2, "count": 1, "fps": 1, "loop": true},
+    "heart": {"row": 2, "count": 1, "start": 1, "fps": 1, "loop": true},
+    "eye": {"row": 2, "count": 1, "start": 2, "fps": 1, "loop": true},
+    "chain": {"row": 2, "count": 1, "start": 3, "fps": 1, "loop": true},
+    "maw": {"row": 2, "count": 1, "start": 4, "fps": 1, "loop": true},
+    "spiral": {"row": 2, "count": 1, "start": 5, "fps": 1, "loop": true},
+    "seed": {"row": 2, "count": 1, "start": 6, "fps": 1, "loop": true},
+    "knot": {"row": 2, "count": 1, "start": 7, "fps": 1, "loop": true},
+    "star": {"row": 2, "count": 1, "start": 8, "fps": 1, "loop": true},
+    "fist": {"row": 2, "count": 1, "start": 9, "fps": 1, "loop": true},
+    "rib": {"row": 2, "count": 1, "start": 10, "fps": 1, "loop": true},
+    "gear": {"row": 2, "count": 1, "start": 11, "fps": 1, "loop": true},
+    "carapace": {"row": 2, "count": 4, "start": 12, "fps": 6, "loop": true},
+    "dial": {"row": 2, "count": 1, "start": 16, "fps": 1, "loop": true},
+    "hand_m": {"row": 2, "count": 1, "start": 17, "fps": 1, "loop": true},
+    "hand_h": {"row": 2, "count": 1, "start": 18, "fps": 1, "loop": true},
+    "portal": {"row": 3, "count": 8, "fps": 10, "loop": true},
+    "portal_shut": {"row": 3, "count": 1, "start": 8, "fps": 1, "loop": true},
+    "lever_off": {"row": 3, "count": 1, "start": 9, "fps": 1, "loop": true},
+    "lever_on": {"row": 3, "count": 1, "start": 10, "fps": 1, "loop": true},
+    "panel": {"row": 3, "count": 1, "start": 11, "fps": 1, "loop": true}
+  }
+}

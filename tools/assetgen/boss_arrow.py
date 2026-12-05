@@ -7,6 +7,8 @@ of energy with a white-hot spine, a dark outline and a soft glow.
   smaller, one per pack with its count).
 * assets/ui/ambush_arrow.png (2.62.2): the enemies of the ambush being fought, in violet (the
   colour of its counter in the HUD), drawn like the amber ones.
+* assets/ui/gravity_arrow.png (2.129): Graviton's sectors turning over (raid of Asterion), in the
+  cyan of its gravity: the game turns it up and lifts it (ui/screens/RaidMarkArt.cpp).
 
     python3 tools/assetgen/boss_arrow.py
 """
@@ -27,6 +29,8 @@ PALETTES = {
                             OUTLINE=(30, 14, 2), GLOW=(255, 176, 64)),
     "ambush_arrow.png": dict(DEEP=(86, 34, 160), RED=(178, 112, 255), HOT=(214, 176, 255), GOLD=(246, 236, 255),
                              OUTLINE=(16, 6, 34), GLOW=(170, 104, 255)),
+    "gravity_arrow.png": dict(DEEP=(14, 92, 128), RED=(70, 214, 255), HOT=(168, 240, 255), GOLD=(236, 252, 255),
+                              OUTLINE=(4, 18, 32), GLOW=(80, 210, 255)),
 }
 
 

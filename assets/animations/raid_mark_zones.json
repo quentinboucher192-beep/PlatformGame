@@ -1,0 +1,16 @@
+{
+  "texture": "sprites/fx/raid_mark_zones.png",
+  "frameWidth": 128,
+  "frameHeight": 64,
+  "pivot": [64, 32],
+  "clips": {
+    "wind": {"row": 0, "count": 6, "fps": 8, "loop": true},
+    "field": {"row": 0, "count": 6, "start": 6, "fps": 8, "loop": true},
+    "cracks": {"row": 1, "count": 6, "fps": 8, "loop": true},
+    "acid": {"row": 1, "count": 6, "start": 6, "fps": 8, "loop": true},
+    "stomach": {"row": 2, "count": 6, "fps": 8, "loop": true},
+    "heat": {"row": 2, "count": 6, "start": 6, "fps": 8, "loop": true},
+    "plasma": {"row": 3, "count": 6, "fps": 8, "loop": true},
+    "time": {"row": 3, "count": 6, "start": 6, "fps": 8, "loop": true}
+  }
+}

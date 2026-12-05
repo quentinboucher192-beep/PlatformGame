@@ -126,6 +126,21 @@
   "animations/raid_magma.json": {
    "game/gameplay/entities/HazardEntities.cpp": 1
   },
+  "animations/raid_mark_cones.json": {
+   "ui/screens/RaidMarkArt.cpp": 1
+  },
+  "animations/raid_mark_motes.json": {
+   "ui/screens/RaidMarkArt.cpp": 1
+  },
+  "animations/raid_mark_seals.json": {
+   "ui/screens/RaidMarkArt.cpp": 1
+  },
+  "animations/raid_mark_strips.json": {
+   "ui/screens/RaidMarkArt.cpp": 1
+  },
+  "animations/raid_mark_zones.json": {
+   "ui/screens/RaidMarkArt.cpp": 1
+  },
   "animations/receptor.json": {
    "game/gameplay/entities/InteractiveEntities.cpp": 1,
    "game/levels/ObjectTypes.cpp": 1
@@ -998,6 +1013,9 @@
   "ui/glyphs/xbox.png": {
    "packaging/DependencyCollector.cpp": 1,
    "ui/widgets/Glyphs.cpp": 1
+  },
+  "ui/gravity_arrow.png": {
+   "ui/screens/RaidMarkArt.cpp": 1
   },
   "ui/icons_hud.png": {
    "game/gameplay/Hud.cpp": 1,

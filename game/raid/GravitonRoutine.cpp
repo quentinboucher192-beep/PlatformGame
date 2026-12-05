@@ -192,6 +192,7 @@ public:
             m.color = Color{190, 150, 255, 255};
             m.progress = 1.0f - static_cast<float>(q.left) / warn;
             m.clip = "well";
+            m.look = "spiral";
             out.push_back(m);
         }
     }

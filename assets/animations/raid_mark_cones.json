@@ -1,0 +1,11 @@
+{
+  "texture": "sprites/fx/raid_mark_cones.png",
+  "frameWidth": 128,
+  "frameHeight": 64,
+  "pivot": [0, 32],
+  "clips": {
+    "cone": {"row": 0, "count": 6, "fps": 8, "loop": true},
+    "wedge": {"row": 1, "count": 4, "fps": 8, "loop": true},
+    "swipe": {"row": 1, "count": 4, "start": 4, "fps": 8, "loop": true}
+  }
+}
