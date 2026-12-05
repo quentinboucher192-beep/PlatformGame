@@ -126,6 +126,10 @@ public:
         for (const raid::GigabossSheet& s : sheets_.gigaboss)
             if (s.def) bosses_.push_back(s.def);
         if (sheets_.heart.def) bosses_.push_back(sheets_.heart.def);
+        // Raid « L'Horloger »: then the gigaboss of the other raids (the Jardinier), their own category.
+        firstOther_ = static_cast<int>(bosses_.size());
+        for (const raid::GigabossSheet& s : sheets_.others)
+            if (s.def) bosses_.push_back(s.def);
         // Automated screenshots: "boss:<id>[:<clip>][:fiche][:attaques][:attaque=<attack id>|:tout]"
         // (the clip then stays shown; « fiche »: its sheet; « attaques »: its list of attacks at the
         // top; an attack unfolded with its example, or every attack unfolded).
@@ -309,15 +313,20 @@ private:
     void drawList(const Rect& area) {
         UIContext& ui = g_.ui;
         float rh = ui.s(78), gap = ui.s(8), headH = ui.s(44);
-        const bool raids = firstRaid_ < static_cast<int>(bosses_.size());
-        ui.beginScroll("list", area, static_cast<float>(bosses_.size()) * (rh + gap) + (raids ? headH : 0.0f));
+        const bool raids = firstRaid_ < firstOther_;
+        const bool others = firstOther_ < static_cast<int>(bosses_.size());
+        ui.beginScroll("list", area, static_cast<float>(bosses_.size()) * (rh + gap) + (raids ? headH : 0.0f) + (others ? headH : 0.0f));
         float y = area.y - ui.scrollOffset();
         for (size_t i = 0; i < bosses_.size(); ++i) {
-            if (static_cast<int>(i) == firstRaid_) {
-                // 2.77.3: « Raid Asterion », its gigaboss and its heart (their records, their sheets).
+            if ((static_cast<int>(i) == firstRaid_ && raids) || (static_cast<int>(i) == firstOther_ && others)) {
+                // 2.77.3: « Raid Asterion », its gigaboss and its heart (their records, their sheets); raid « L'Horloger »: then
+                // the other raids' gigaboss.
                 const Rect head{area.x, y, area.w - ui.s(14), headH};
                 y += headH;
-                const std::string t = "RAID ASTERION · ses Gigaboss et son Cœur";
+                const raid::GigabossSheet* other = static_cast<int>(i) == firstOther_ ? raidSheet(*bosses_[i]) : nullptr;
+                std::string name = other ? other->raidName : std::string();
+                std::transform(name.begin(), name.end(), name.begin(), [](char c) { return c >= 'a' && c <= 'z' ? static_cast<char>(c - 32) : c; });
+                const std::string t = other ? "RAID " + name + " · ses Gigaboss" : std::string("RAID ASTERION · ses Gigaboss et son Cœur");
                 const float hf = fit(ui, t, FontFace::Bold, 17, head.w - ui.s(8), 0.75f);
                 ui.label(ui.elide(t, FontFace::Bold, hf, head.w - ui.s(8)), {head.x + ui.s(4), head.center().y + ui.s(4)}, hf, ui.theme().warm, Align::Left,
                          FontFace::Bold, VAlign::Middle);
@@ -493,9 +502,15 @@ private:
             const auto lines = raidui::wrap(ui, t, FontFace::Body, fz(ui, 16), area.w, 3);
             y += raidui::drawLines(ui, lines, {area.x, y}, fz(ui, 16), ui.s(fz(ui, 16)) * 1.35f, c) + ui.s(8);
         };
-        line("Raid de clan « Asterion, le Dévoreur de mondes » (CLANS › RAIDS), en instances de 8 joueurs.", ui.theme().text);
-        line("Branche : " + gs.branchName + " · antre : zone " + std::to_string(gs.lairZone) + ", « " + gs.lairName + " »", ui.theme().warm);
-        if (!gs.partName.empty()) line("Partie du titan : " + gs.partName, ui.theme().textDim);
+        if (gs.raid != "asterion") {
+            // Raid « L'Horloger »: another raid's gigaboss, in its trial arena until its raid welcomes it.
+            line("Raid de clan « " + gs.raidName + " », en instances de 8 joueurs.", ui.theme().text);
+            line("Son monde : " + gs.partName + " · son arène d'essai : « " + gs.lairName + " » (ADMINISTRATION › Raids › Tester le raid)", ui.theme().warm);
+        } else {
+            line("Raid de clan « Asterion, le Dévoreur de mondes » (CLANS › RAIDS), en instances de 8 joueurs.", ui.theme().text);
+            line("Branche : " + gs.branchName + " · antre : zone " + std::to_string(gs.lairZone) + ", « " + gs.lairName + " »", ui.theme().warm);
+            if (!gs.partName.empty()) line("Partie du titan : " + gs.partName, ui.theme().textDim);
+        }
         line("Sa fiche complète (mécanismes, récompenses) : CLANS › RAIDS › Fiches.", ui.theme().textDim);
     }
 
@@ -930,6 +945,7 @@ private:
     MenuBackground bg_;
     std::vector<const EnemyDefinition*> bosses_;
     int firstRaid_ = 0;            // 2.77.3: bosses_ from here: the raid's (« Raid Asterion »)
+    int firstOther_ = 0;           // raid « L'Horloger »: bosses_ from here: the other raids' gigaboss
     raid::RaidSheets sheets_;      // 2.77.3: their sheets (their statistics)
     gbstats::Tip statsTip_;
     std::string statsOf_;

@@ -412,7 +412,7 @@ public:
     /// vacant), the branch's state kept from zone to zone as RAID_STATE gives it, never reported.
     void beginTest() {
         branch_ = nullptr;
-        for (const raid::Branch* b : raid::Branch::all())
+        for (const raid::Branch* b : raid::Branch::testable())  // raid « L'Horloger »: the trial arenas too (Branch::trials)
             if (b->id == testSetup_.branch || (testSetup_.capture && b->part == testSetup_.branch)) branch_ = b;  // 2.70: « bras_droit » too
         // 2.70: a capture for the documentation (--raid-test, headless only) needs no account. 2.80: a player
         // invited to the test (an administrator or not) joins it.
@@ -457,6 +457,7 @@ public:
         }
         run_ = &session_->run();
         run_->setCameraFollow(local_ >= 0 ? local_ : 0);
+        if (testSetup_.capture && testSetup_.adminBot) session_->setAdminBot(true);  // raid « L'Horloger », captures (--raid-bot)
         // 2.70, a capture: each seat's script, and where it appears.
         scripts_.assign(raid::kMaxInstancePlayers, InputScript{});
         for (size_t k = 0; k < testSetup_.scripts.size() && k < scripts_.size(); ++k) scripts_[k].parse(testSetup_.scripts[k]);
@@ -534,6 +535,8 @@ public:
         }
         std::vector<Rect> avoid = hud_.teamLabelRects();
         for (const Rect& r : hudRects_) avoid.push_back(r);
+        for (const Rect& r : arrowRects_) avoid.push_back(r);  // the arrows on the border (drawn just before)
+        for (const Rect& r : markLabels_) avoid.push_back(r);  // the labels of the gigaboss's marks (« LIBÉREZ-LE »…)
         botsui::drawThoughts(ui, botsui::layoutThoughts(ui, in, avoid, bodies, screen));
     }
 
@@ -1521,6 +1524,7 @@ public:
                 // places (2.72, Paramètres › HUD › « Raids »; display only).
                 GameWorld::PlayerScope me(w, std::clamp((spec_.on || (sim_ && local_ < 0)) && watchSeat_ >= 0 ? watchSeat_ : local_, 0, w.teamSize() - 1));
                 hudSettings_ = raidhud::hudSettings(g_.settings.gameplay);
+                hud_.setLabelKeepOut(shownPanels());  // the raid's own panels (their places at the last frame)
                 hud_.render(ui, w, view, nullptr, hudSettings_);
                 hudAreas_ = {};
                 auto areaOf = [&](HudElement e) {
@@ -1533,8 +1537,8 @@ public:
             }
             drawRaidHud(w);
             drawArmoryLabels(w, view);  // 2.77: the names of the armory's powers
+            drawArrows(w, view);  // before the thoughts: they keep off its arrows
             if (test_ && !paused_ && !ended_ && !overlay_.menu.isOpen()) drawBotThoughts(w, view);  // 2.79
-            drawArrows(w, view);
             if (bigMap_ && !paused_ && !ended_) drawBigMap(w);
             drawArenaIntro();
             if (reconnect_.active() && !paused_ && !ended_) drawReconnect();
@@ -2763,6 +2767,15 @@ public:
         hudRects_.push_back(bannerLayout_.panel);  // the arrows and the armory's names keep off it
     }
 
+    /// The raid's panels drawn at the last frame (hudRects_) without the notifications' area while it shows none: what
+    /// is written over the world (the names over the players, the labels of the gigaboss's marks) keeps out of them.
+    std::vector<Rect> shownPanels() const {
+        std::vector<Rect> out;
+        for (const Rect& o : hudRects_)
+            if (noticesShown_ || !(o == noticesArea_)) out.push_back(o);
+        return out;
+    }
+
     /// The HUD drawn so far, the heart's bar and briefing (drawn after the notifications) and the danger
     /// band's place: what the banner and the notifications under it keep off.
     std::vector<Rect> hudTaken() {
@@ -3221,6 +3234,7 @@ public:
     /// The vents over the arena (the generated sheet: closed, open, announced, throwing magma),
     /// the hold of each (a ring), the carapace around the gigaboss while it protects it.
     void drawGigabossWorld(GameWorld& w, const WorldView& view) {
+        markLabels_.clear();
         const raid::Gigaboss& gb = run_->gigaboss();
         if (!gb.present()) return;
         Renderer& r = g_.ui.r();
@@ -3287,6 +3301,12 @@ public:
         std::vector<raid::BossMark> marks;
         rt->marks(w, gb, marks);
         const float pulse = 0.5f + 0.5f * std::sin(clock_ * 6.0f);
+        struct Label {
+            const raid::BossMark* mark;
+            Rect at;
+            Color color;
+        };
+        std::vector<Label> labels;
         auto clipAt = [&](const std::string& name, const Rect& worldRect, float fps, bool flip = false) {
             if (name.empty() || !vents_ || !vents_->texture) return;
             const AnimationClip* c = vents_->clip(name);
@@ -3300,6 +3320,12 @@ public:
             using K = raid::BossMark::Kind;
             switch (m.kind) {
                 case K::Zone: {
+                    if (m.soft) {
+                        // Raid « L'Horloger »: a whole arena's tint (the Jardinier's mad hour), no outline.
+                        const uint8_t a = static_cast<uint8_t>(m.strong ? 26 + 18 * pulse : 10 + 22 * m.progress);
+                        r.fillRect(sr, Color{c.r, c.g, c.b, a}, BlendMode::Additive);
+                        break;
+                    }
                     const uint8_t a = static_cast<uint8_t>(m.strong ? 60 + 40 * pulse : 25 + 50 * m.progress);
                     r.fillRect(sr, Color{c.r, c.g, c.b, a});
                     r.drawRect(sr, Color{c.r, c.g, c.b, static_cast<uint8_t>(m.strong ? 230 : 150)}, std::max(1.0f, 2.0f * view.scale));
@@ -3370,6 +3396,80 @@ public:
                     });
                     break;
                 }
+                case K::Wedge: {
+                    // Raid « L'Horloger »: the Jardinier's shears — a wedge tinted as it is announced, then its two blades
+                    // closing on its middle (`width`: their angle from it now).
+                    const Vec2 apex = m.area.pos();
+                    const Vec2 d = m.to - apex;
+                    const float len = std::max(1.0f, d.length()), ang = std::atan2(d.y, d.x), half = std::max(0.0f, m.width);
+                    const int n = 10;
+                    const uint8_t fill = static_cast<uint8_t>(m.strong ? 70 + 50 * pulse : 18 + 52 * std::clamp(m.progress, 0.0f, 1.0f));
+                    for (int k = 0; k < n; ++k) {
+                        const float a0 = ang - half + 2.0f * half * static_cast<float>(k) / n, a1 = ang - half + 2.0f * half * static_cast<float>(k + 1) / n;
+                        r.fillTriangle(view.toScreen(apex), view.toScreen(apex + Vec2{std::cos(a0), std::sin(a0)} * len),
+                                       view.toScreen(apex + Vec2{std::cos(a1), std::sin(a1)} * len), Color{c.r, c.g, c.b, fill}, BlendMode::Additive);
+                    }
+                    const float thick = std::max(1.0f, (m.strong ? 7.0f : 2.0f + 2.0f * m.progress) * view.scale);
+                    for (float side : {-1.0f, 1.0f}) {
+                        const float a = ang + side * half;
+                        const Vec2 tip = apex + Vec2{std::cos(a), std::sin(a)} * len;
+                        r.drawLine(view.toScreen(apex), view.toScreen(tip), Color{c.r, c.g, c.b, static_cast<uint8_t>(m.strong ? 240 : 170)}, thick,
+                                   BlendMode::Additive);
+                        if (m.strong) r.drawLine(view.toScreen(apex), view.toScreen(tip), Color{255, 255, 255, 220}, thick * 0.35f, BlendMode::Additive);
+                    }
+                    if (!m.strong) {
+                        // Its edge filling up as the snap comes.
+                        const float k = std::clamp(m.progress, 0.0f, 1.0f);
+                        r.drawLine(view.toScreen(apex), view.toScreen(apex + Vec2{std::cos(ang), std::sin(ang)} * len * k),
+                                   Color{c.r, c.g, c.b, 200}, std::max(1.0f, 2.0f * view.scale), BlendMode::Additive);
+                    }
+                    break;
+                }
+                case K::Clip: {
+                    // Raid « L'Horloger »: a clip stretched over its area (tiled every `width` px): a vine growing, the brambles.
+                    if (!vents_ || !vents_->texture) break;
+                    const AnimationClip* cl = vents_->clip(m.clip);
+                    if (!cl) break;
+                    const int fc = std::max(1, cl->frameCount());
+                    const int f = m.strong ? static_cast<int>(clock_ * 6.0f) % fc
+                                           : std::clamp(static_cast<int>(std::lround(std::clamp(m.progress, 0.0f, 1.0f) * static_cast<float>(fc - 1))), 0, fc - 1);
+                    const Rect src = vents_->frameRect(*cl, f);
+                    if (m.width <= 0.0f) {
+                        r.drawTexture(*vents_->texture, &src, sr, Color::white(), BlendMode::Alpha, m.flip);
+                        break;
+                    }
+                    // Tiles from the wall side, the last one cut to the area's edge.
+                    for (float x = 0.0f; x < m.area.w; x += m.width) {
+                        const float wTile = std::min(m.width, m.area.w - x);
+                        Rect s2 = src;
+                        s2.w = src.w * wTile / m.width;
+                        if (m.flip) s2.x = src.x + src.w - s2.w;
+                        const float wx = m.flip ? m.area.right() - x - wTile : m.area.x + x;
+                        r.drawTexture(*vents_->texture, &s2, view.toScreen({wx, m.area.y, wTile, m.area.h}), Color::white(), BlendMode::Alpha, m.flip);
+                    }
+                    break;
+                }
+                case K::Dial: {
+                    // Raid « L'Horloger »: the Jardinier's dial over it, its hands turning at the greenhouse's tempo.
+                    const Vec2 cc = sr.center();
+                    const float rad = std::min(sr.w, sr.h) * 0.5f;
+                    const float glow = m.strong ? 0.6f + 0.4f * pulse : m.progress > 0.0f ? 0.5f + 0.5f * pulse : 0.45f;
+                    r.fillCircle(cc, rad, Color{14, 30, 34, static_cast<uint8_t>(150 + 60 * glow)});
+                    r.drawRing(cc, rad, std::max(1.0f, 3.0f * view.scale), Color{255, 210, 122, 230});
+                    r.drawRing(cc, rad * 0.86f, std::max(1.0f, 1.5f * view.scale), Color{c.r, c.g, c.b, static_cast<uint8_t>(120 + 120 * glow)},
+                               BlendMode::Additive);
+                    for (int k = 0; k < 12; ++k) {
+                        const float a = 6.2831853f * static_cast<float>(k) / 12.0f;
+                        const Vec2 u{std::cos(a), std::sin(a)};
+                        r.drawLine(cc + u * (rad * 0.72f), cc + u * (rad * 0.84f), Color{255, 236, 200, 220}, std::max(1.0f, (k % 3 ? 1.5f : 3.0f) * view.scale));
+                    }
+                    const float speed = std::max(1.0f, m.width);
+                    const float minute = clock_ * 2.4f * speed * (m.progress > 0.0f ? 2.0f : 1.0f), hour = minute / 12.0f;
+                    r.drawLine(cc, cc + Vec2{std::sin(minute), -std::cos(minute)} * (rad * 0.7f), Color{c.r, c.g, c.b, 240}, std::max(1.0f, 2.5f * view.scale));
+                    r.drawLine(cc, cc + Vec2{std::sin(hour), -std::cos(hour)} * (rad * 0.45f), Color{255, 210, 122, 240}, std::max(1.0f, 4.0f * view.scale));
+                    r.fillCircle(cc, std::max(2.0f, 4.0f * view.scale), Color{255, 236, 200, 255});
+                    break;
+                }
                 case K::Arrow: {
                     const float aw = sr.w, ah = sr.h;
                     const float lift = (m.strong ? std::fmod(clock_ * 1.6f, 1.0f) : pulse * 0.3f) * ah * 0.4f;
@@ -3379,13 +3479,27 @@ public:
                     break;
                 }
             }
-            if (!m.label.empty()) {
-                // Its label over it, measured (never wider than the mark, nor the screen).
+            if (!m.label.empty()) labels.push_back({&m, sr, c});
+        }
+        // Their labels, over every mark (a vine drawn after a knot never hides its « LIBÉREZ-LE »).
+        for (const auto& [mp, sr, c] : labels) {
+            const raid::BossMark& m = *mp;
+            {
+                // Its label over it, measured (never wider than the mark, nor the screen). The HUD is drawn over the
+                // world: a label its panels or the names over the players would cover is left out (their places at the
+                // last frame), never half hidden.
                 const float room = std::clamp(std::max(sr.w, ui.s(90)), ui.s(60), ui.screenW() * 0.4f);
                 const float lw = std::min(textW(ui, m.label, 12, FontFace::Bold) + ui.s(14), room);
                 const Rect pill{sr.center().x - lw * 0.5f, sr.y - ui.s(26), lw, ui.s(22)};
-                r.fillRoundedRect(pill, ui.s(9), Color{16, 12, 30, 210});
-                fit(ui, m.label, pill.center(), 12, pill.w - ui.s(10), c, FontFace::Bold, Align::Center);
+                const auto over = [&](const std::vector<Rect>& rs) {
+                    return std::any_of(rs.begin(), rs.end(), [&](const Rect& o) { return o.intersects(pill); });
+                };
+                const bool covered = over(shownPanels()) || over(hud_.teamLabelRects());
+                if (!covered) {
+                    r.fillRoundedRect(pill, ui.s(9), Color{16, 12, 30, 210});
+                    fit(ui, m.label, pill.center(), 12, pill.w - ui.s(10), c, FontFace::Bold, Align::Center);
+                    markLabels_.push_back(pill);  // the thoughts of a test's simulated players keep off it
+                }
             }
         }
     }
@@ -3485,6 +3599,7 @@ public:
         const Rect screen{0.0f, 0.0f, W, H};
         // Who is on screen is noted whatever the setting (turned on again, the arrows know them).
         const EnemyArrows::Targets away = EnemyArrows::targets(w, view, screen, metEnemies_);
+        arrowRects_.clear();
         if (!g_.settings.gameplay.raidHud.arrows || bigMap_ || arenaCam_.intro()) return;
         const EnemyArrows::Look usual = EnemyArrows::look(false), fight = EnemyArrows::look(true);
         auto tex = g_.app.resources().texture(usual.texture);
@@ -3492,6 +3607,7 @@ public:
         if (!tex || !ambushTex) return;
         EnemyArrows::Layout l = EnemyArrows::standardLayout(ui, screen, std::max<size_t>({away.usual.size(), away.ambush.size(), 8}));
         l.keepOut = hudRects_;
+        for (const Rect& t : hud_.teamLabelRects()) l.keepOut.push_back(t);  // the names over the players near the border
         auto draw = [&](const std::vector<Rect>& targets, const Texture& arrow, Color tint) {
             if (targets.empty()) return;
             const float fs = std::max(22.0f, 13.0f / ui.s(1.0f));
@@ -3504,6 +3620,7 @@ public:
                              VAlign::Middle);
                 }
                 l.keepOut.push_back(a.area);
+                arrowRects_.push_back(a.area);
             }
         };
         const auto off = [&](const Rect& r) { return !view.toScreen(r).intersects(screen); };
@@ -3540,7 +3657,7 @@ public:
             draw({view.toScreen(w.playerAt(i).box)}, *ambushTex, seatColor(i, local_));
         }
         // The enemies: the ambush's first (violet), then those already met (amber), as in solo.
-        EnemyArrows::draw(ui, g_.app.resources(), l, away, nullptr);
+        EnemyArrows::draw(ui, g_.app.resources(), l, away, &arrowRects_);
     }
 
     /// 2.68 (phase 3): the zone's co-op plates over the world (gold until done) and the players each
@@ -3868,6 +3985,8 @@ public:
     /// message of the level (they wait their turn: their time starts when they are drawn). §42: no menu button.
     void drawNoticesHud(GameWorld& w) {
         UIContext& ui = g_.ui;
+        noticesArea_ = {};
+        noticesShown_ = false;
         bool bigMessage = false;
         for (const WorldMessage& m : w.messages()) bigMessage = bigMessage || (m.style != WorldMessage::Style::Hint && m.age < m.duration && w.shownHere(m));
         if (paused_ || ended_ || bigMap_ || overlay_.menu.isOpen() || reconnect_.active() || bigMessage || g_.app.topScene() != this) return;
@@ -3887,6 +4006,8 @@ public:
         raidmenu::drawNotices(ui, r, raidhud::scaleOf(l, RaidHudElement::Notices), list, alpha, sim_ != nullptr, &drawn);
         overlay_.notices.drawn(drawn, clock_);
         hudRects_.push_back(r);
+        noticesArea_ = r;
+        noticesShown_ = drawn > 0;
     }
 
     /// 2.75.5: the raid's menu over the combat (opened by the player; the game goes on under it).
@@ -4685,6 +4806,10 @@ public:
     float raidEnd_ = 0.0f;                            // titan 13: the raid's second at which the event ends
     raid::ArenaCamera arenaCam_;   // 2.68: the camera of a gigaboss's arena (display only)
     std::vector<Rect> hudRects_;   // 2.68: what the HUD covers this frame (kept clear of the arrows)
+    std::vector<Rect> arrowRects_;  // the arrows drawn on the border this frame (kept clear of the thoughts)
+    std::vector<Rect> markLabels_;  // the labels of the gigaboss's marks drawn this frame (kept clear of the thoughts)
+    Rect noticesArea_;              // the notifications' area at the last frame, and whether it showed any
+    bool noticesShown_ = false;
     WorldView view_;
     AnimationSetPtr vents_;     // 2.68: the sheet of its vents
     std::string ventsPath_;     // 2.69: whose (each gigaboss its own: rules().fx)

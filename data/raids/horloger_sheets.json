@@ -1,0 +1,125 @@
+{
+ "format": "cosmic.raid_sheets",
+ "version": 1,
+ "raid": "horloger",
+ "name": "L'Horloger",
+ "comment": "The sheets of the gigaboss of the raid « L'Horloger » (game/raid/RaidSheets: addRaidSheets; docs/HORLOGER.md), after Asterion's in CLANS › RAIDS › Fiches and STATISTIQUES › Boss. The same format as data/raids/asterion_sheets.json (its comment says how a value, a phase, an example are read), only words here: every number comes from the rules of the gigaboss's lair (metadata.raid.gigaboss). Its worlds stand for the parts of the titan; `lair.part` names its arena (a trial arena of data/raids/essais until the raid's own world welcomes it).",
+ "worlds": [
+  {"id": "serre", "name": "SERRE D'AVANT", "boss": "Le Jardinier", "effect": ""}
+ ],
+ "common": {
+  "scaling": [
+   {"text": "Sa vie grandit avec les sièges occupés : × (1 + {0} × (joueurs − 1)), soit × {1} à huit joueurs.", "values": ["hpPerPlayer", "hpmul:8"]},
+   {"text": "Ses points faibles et les cibles de ses mécanismes aussi : × (1 + {0} × (joueurs − 1)).", "values": ["weakHpPerPlayer"]},
+   {"text": "Ses temps de recharge raccourcissent avec les joueurs en jeu : ÷ (1 + {0} × (joueurs − 1)).", "values": ["pressurePerPlayer"]}
+  ],
+  "contributions": [
+   {"text": "Dégâts : à tous les ennemis, et au gigaboss avec ses points faibles."},
+   {"text": "Dégâts évités : ses coups qui vous visaient et que vous avez esquivés, et ceux que votre bouclier a arrêtés."},
+   {"text": "Soutien : les coups bloqués au bouclier et les alliés relevés (un sauvetage)."},
+   {"text": "Progression : les mécanismes tenus, les points faibles brisés et les objectifs de la branche."},
+   {"text": "Présence : le temps passé en jeu, et être en jeu à la chute du gigaboss."}
+  ]
+ },
+ "gigaboss": [
+  {
+   "id": "jardinier",
+   "part": "serre",
+   "enemy": "jardinier",
+   "lair": {"part": "jardinier", "zone": 1},
+   "mechanics": [
+    {
+     "id": "cisailles",
+     "kind": "arena",
+     "name": "Coup de cisailles",
+     "phases": "all",
+     "summary": {"text": "Ses cisailles s'ouvrent vers un joueur, puis se referment : un coin de {0} px", "values": ["shears.reach"]},
+     "text": {"text": "Toutes les {0} s (phases 1 / 2 / 3), ses cisailles s'ouvrent vers un joueur : un coin part de leur charnière, long de {1} px, annoncé {2} s ; puis ses lames se referment en {3} s sur son milieu et coupent qui s'y trouve. À partir de la phase {4}, deux coups, vers deux joueurs.",
+              "values": ["shears.periods", "shears.reach", "shears.warn", "shears.snap", "shears.double"]},
+     "hint": {"text": "Sortez du coin pendant l'annonce : au-dessus, au-dessous, au-delà de sa portée, ou derrière un mur ou une liane (la liane est coupée)."},
+     "facts": [
+      {"label": "Dégâts", "detail": {"text": "{0}", "values": ["shears.damage"]}},
+      {"label": "Annonce", "detail": {"text": "{0} s", "values": ["shears.warn"]}},
+      {"label": "Portée", "detail": {"text": "{0} px", "values": ["shears.reach"]}}
+     ],
+     "example": {"kind": "wedge", "warn": "shears.warn", "time": "shears.snap", "period": "at1:shears.open"}
+    },
+    {
+     "id": "semis",
+     "kind": "each",
+     "name": "Semis",
+     "phases": "all",
+     "summary": {"text": "Une graine sous chaque joueur, une liane {0} s plus tard", "values": ["seeds.grow"]},
+     "text": {"text": "Toutes les {0} s (phases 1 / 2 / 3), une graine tombe sous chaque joueur en jeu ; {1} s plus tard (le temps de la serre), elle devient une liane de {2} px : qui est encore dessus est saisi à son pied, blessé toutes les {3} s, jusqu'à ce qu'un allié brise son nœud ou que la liane le lâche au bout de {4} s. La liane reste {5} s : son sommet est une plateforme, sa tige arrête ses cisailles.",
+              "values": ["seeds.periods", "seeds.grow", "seeds.height", "seeds.every", "seeds.hold", "seeds.life"]},
+     "hint": {"text": "Quittez la graine avant qu'elle pousse. Un allié saisi : brisez le nœud, c'est un sauvetage pour vous. Montez sur les lianes, cachez-vous derrière elles."},
+     "facts": [
+      {"label": "Dégâts", "detail": {"text": "{0} toutes les {1} s", "values": ["seeds.damage", "seeds.every"]}},
+      {"label": "Liane", "detail": {"text": "{0} px de haut, {1} s", "values": ["seeds.height", "seeds.life"]}}
+     ],
+     "example": {"kind": "vine", "warn": "seeds.grow"}
+    },
+    {
+     "id": "ronces",
+     "kind": "arena",
+     "name": "Les ronces",
+     "phases": "from:brambles.from",
+     "summary": {"text": "Les ronces avancent depuis les deux murs"},
+     "text": {"text": "À partir de la phase {0}, des ronces avancent depuis les deux murs à {1} px/s ({5} px/s en phase 3), sur {2} px de haut (le sol et les étages bas), jusqu'à {3} px de chaque mur, tant que son écorce tient ; quand son ressort se bloque, elles reculent de {4} px/s.",
+              "values": ["brambles.from", "at2:brambles.speed", "brambles.height", "brambles.max", "brambles.retreat", "at3:brambles.speed"]},
+     "hint": {"text": "Restez vers le milieu ou en hauteur ; bloquez son ressort pour les faire reculer."},
+     "facts": [
+      {"label": "Dégâts", "detail": {"text": "{0}", "values": ["brambles.damage"]}},
+      {"label": "Hauteur", "detail": {"text": "{0} px", "values": ["brambles.height"]}}
+     ],
+     "example": {"kind": "brambles"}
+    },
+    {
+     "id": "remontoirs",
+     "kind": "collective",
+     "name": "Les remontoirs",
+     "phases": "range:carapace",
+     "summary": {"text": "Ses {0} remontoirs tenus ensemble bloquent son ressort", "values": ["count:vents"]},
+     "text": {"text": "Couvert d'une écorce de ronces, rien ne le blesse. Un joueur {0} s sur un des {1} remontoirs le bloque ; un remontoir bloqué repart au bout de {2} s. Les {1} bloqués ensemble, son ressort se bloque : il s'effondre {3} s, prend × {4} dégâts, son balancier et ses ressorts sont à nu ; les ronces reculent et le temps de la serre reprend son cours.",
+              "values": ["hold", "count:vents", "reopen", "exposed", "exposedMult"]},
+     "message": {"text": "Un joueur par remontoir : deux au sol, deux en hauteur près des murs. Avec peu de joueurs, un remontoir tient plus longtemps : × {0} à deux, × {1} seul.", "values": ["slack:2", "slack:1"]},
+     "hint": {"text": "Répartissez-vous dès sa deuxième phase : les autres gardent les porteurs, puis frappent son balancier dès qu'il tombe."},
+     "facts": [
+      {"label": "Tenir un remontoir", "detail": {"text": "{0} s", "values": ["hold"]}},
+      {"label": "Effondré", "detail": {"text": "{0} s, dégâts × {1}", "values": ["exposed", "exposedMult"]}}
+     ],
+     "example": {"kind": "plates", "count": "count:vents", "hold": "hold", "clip": "closed", "clipHeld": "open"}
+    },
+    {
+     "id": "seve",
+     "kind": "arena",
+     "name": "Jets de sève",
+     "phases": "range:carapace",
+     "summary": {"text": "Les remontoirs libres crachent de la sève à tour de rôle"},
+     "text": {"text": "Chaque remontoir libre lance à son tour un jet de sève toutes les {0} s, annoncé {1} s avant : une colonne de {2} px de haut pendant {3} s.",
+              "values": ["jet.period", "jet.warn", "jet.height", "jet.duration"]},
+     "hint": {"text": "Bloquez le remontoir, ou écartez-vous de sa colonne quand la sève monte."},
+     "example": {"kind": "clip", "clip": "warn", "clipHeld": "jet"}
+    },
+    {
+     "id": "heure_folle",
+     "kind": "arena",
+     "name": "L'heure folle",
+     "phases": "from:tempo.from",
+     "summary": {"text": "Le temps de la serre s'accélère : × {0}, puis × {1}", "values": ["tempo.base", "tempo.surge"]},
+     "text": {"text": "À partir de la phase {0}, le temps de la serre va × {1} plus vite : ses coups, ses tirs, ses lianes, ses ronces, ses cisailles et ses plateformes ; toutes les {2} s, un tic-tac qui s'emballe annonce {3} s à l'avance un emballement de {4} s à × {5}. Vous gardez votre temps ; le Ralenti freine la serre. Quand son ressort se bloque, le temps reprend son cours.",
+              "values": ["tempo.from", "tempo.base", "tempo.period", "tempo.warn", "tempo.time", "tempo.surge"]},
+     "hint": {"text": "Au tic-tac qui s'emballe, gardez vos distances : ses annonces durent moins longtemps."},
+     "facts": [
+      {"label": "Tempo", "detail": {"text": "× {0}, × {1} en emballement", "values": ["tempo.base", "tempo.surge"]}}
+     ],
+     "example": {"kind": "tempo", "hold": "tempo.base", "time": "tempo.surge"}
+    }
+   ],
+   "contributions": [
+    {"text": "Chaque joueur sur un remontoir quand son ressort se bloque compte un mécanisme."},
+    {"text": "Briser le nœud d'une liane qui tient un allié compte un sauvetage ; un coup de cisailles ou une graine évités comptent en dégâts évités."}
+   ]
+  }
+ ]
+}

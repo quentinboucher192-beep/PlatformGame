@@ -2765,6 +2765,8 @@ ADMINISTRATION › Films et Collection › Galerie › Films (`ui/screens/FilmCa
 lancement par le jeu lui-même (après « Après Asterion » quand le Cœur tombe, à la fin officielle d'un événement sinon,
 regardés ensemble à l'heure du serveur) viendra plus tard.
 
+Le raid 2 lui-même : [HORLOGER.md](HORLOGER.md) (son premier gigaboss, **le Jardinier** de la Serre d'Avant).
+
 ### Tests
 
 `tests/test_horloger_films.cpp` : les deux films (100 à 125 s, chaque plan animé, tous leurs fichiers, leurs légendes et

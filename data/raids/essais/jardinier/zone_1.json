@@ -1,0 +1,1861 @@
+{
+ "format": "cosmic.level",
+ "formatVersion": 1,
+ "id": "raid_jardinier_1",
+ "name": "L'Horloger · Serre d'Avant · Arène d'essai du Jardinier",
+ "description": "La serre du Jardinier, assez grande pour huit joueurs : ses cisailles balaient l'arène, ses graines deviennent des lianes, ses ronces avancent depuis les murs, puis il accélère le temps de toute la serre.",
+ "planet": "sylvanox",
+ "author": "Cosmic Studio",
+ "version": "1.0",
+ "difficulty": 4,
+ "music": "music/sylvanox_level.ogg",
+ "bossMusic": "music/mycelia_boss.ogg",
+ "ambience": "music/sylvanox_ambience.ogg",
+ "bounds": [
+  0,
+  0,
+  3968,
+  1152
+ ],
+ "ambientLight": "#7480a8",
+ "backgroundColor": "#0b0f1e",
+ "background": [
+  {
+   "texture": "backgrounds/sylvanox/sky.png",
+   "factor": [
+    0.0,
+    0.0
+   ],
+   "fill": true
+  },
+  {
+   "texture": "backgrounds/sylvanox/far.png",
+   "factor": [
+    0.1,
+    0.05
+   ],
+   "offset": [
+    0,
+    -20
+   ]
+  },
+  {
+   "texture": "backgrounds/sylvanox/mid.png",
+   "factor": [
+    0.25,
+    0.12
+   ],
+   "offset": [
+    0,
+    10
+   ]
+  },
+  {
+   "texture": "backgrounds/sylvanox/abyss.png",
+   "factor": [
+    0.4,
+    0.3
+   ],
+   "offset": [
+    0,
+    210
+   ],
+   "fillBelow": "#2f7a1a"
+  },
+  {
+   "texture": "backgrounds/sylvanox/near.png",
+   "factor": [
+    0.5,
+    0.25
+   ],
+   "offset": [
+    0,
+    60
+   ]
+  },
+  {
+   "texture": "backgrounds/sylvanox/fg_vines.png",
+   "factor": [
+    1.15,
+    1.0
+   ],
+   "offset": [
+    0,
+    -330
+   ],
+   "foreground": true,
+   "tint": "#ffffffc0"
+  }
+ ],
+ "timer": {
+  "mode": "unlimited",
+  "limit": 3600,
+  "onExpire": "continue",
+  "referenceTime": 600,
+  "challengeMaxDeaths": 0
+ },
+ "medals": {
+  "bronze": {},
+  "silver": {
+   "maxTime": 3000
+  },
+  "gold": {
+   "maxTime": 2400
+  },
+  "platinum": {
+   "maxTime": 1800,
+   "maxDeaths": 0
+  }
+ },
+ "startPowers": [
+  "dash",
+  "wave",
+  "shield",
+  "impulse"
+ ],
+ "cameraZoom": 1.0,
+ "layers": [
+  {
+   "id": "bg_decor",
+   "name": "Décor arrière",
+   "order": 0,
+   "visible": true,
+   "locked": false
+  },
+  {
+   "id": "terrain",
+   "name": "Terrain",
+   "order": 10,
+   "visible": true,
+   "locked": false
+  },
+  {
+   "id": "gameplay",
+   "name": "Gameplay",
+   "order": 20,
+   "visible": true,
+   "locked": false
+  },
+  {
+   "id": "fg_decor",
+   "name": "Décor avant",
+   "order": 30,
+   "visible": true,
+   "locked": false,
+   "foreground": true
+  }
+ ],
+ "objects": [
+  {
+   "id": "o1",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    0.0,
+    992.0,
+    256.0,
+    160.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o2",
+   "type": "player_start",
+   "layer": "gameplay",
+   "rect": [
+    139.0,
+    970.0,
+    10.0,
+    22.0
+   ]
+  },
+  {
+   "id": "o3",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    256.0,
+    992.0,
+    448.0,
+    160.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o4",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    340.0,
+    968.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Le Jardinier, gardien de la Serre d'Avant. Quittez le coin de ses cisailles ; tenez ses quatre remontoirs ensemble.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o5",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    472.0,
+    888.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 140,
+    "flicker": 0.3,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o6",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    272.0,
+    944.0,
+    32.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "mushroom_tall",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o7",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    480.0,
+    736.0,
+    224.0,
+    256.0
+   ],
+   "props": {
+    "effect": "fireflies",
+    "rate": 2.5
+   }
+  },
+  {
+   "id": "o8",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    704.0,
+    96.0,
+    32.0,
+    704.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o9",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    704.0,
+    992.0,
+    3264.0,
+    160.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o10",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    736.0,
+    64.0,
+    3200.0,
+    32.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o11",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3936.0,
+    64.0,
+    32.0,
+    928.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o12",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    888.0,
+    664.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#8fe8a0",
+    "radius": 160,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o13",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1368.0,
+    664.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#8fe8a0",
+    "radius": 160,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o14",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1848.0,
+    664.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#8fe8a0",
+    "radius": 160,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o15",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2328.0,
+    664.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#8fe8a0",
+    "radius": 160,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o16",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2808.0,
+    664.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#8fe8a0",
+    "radius": 160,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o17",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3288.0,
+    664.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#8fe8a0",
+    "radius": 160,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o18",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3768.0,
+    664.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#8fe8a0",
+    "radius": 160,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o19",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    864.0,
+    896.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o20",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1280.0,
+    896.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o21",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1696.0,
+    896.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o22",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2112.0,
+    896.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o23",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2528.0,
+    896.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o24",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2944.0,
+    896.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o25",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3360.0,
+    896.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o26",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1072.0,
+    800.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o27",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1488.0,
+    800.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o28",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1904.0,
+    800.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o29",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2320.0,
+    800.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o30",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2736.0,
+    800.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o31",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3152.0,
+    800.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o32",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3568.0,
+    800.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o33",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    864.0,
+    704.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o34",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1280.0,
+    704.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o35",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1696.0,
+    704.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o36",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2112.0,
+    704.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o37",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2528.0,
+    704.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o38",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2944.0,
+    704.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o39",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3360.0,
+    704.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o40",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1072.0,
+    608.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o41",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1488.0,
+    608.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o42",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1904.0,
+    608.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o43",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2320.0,
+    608.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o44",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2736.0,
+    608.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o45",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3152.0,
+    608.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o46",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3568.0,
+    608.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o47",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    864.0,
+    512.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o48",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1280.0,
+    512.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o49",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1696.0,
+    512.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o50",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2112.0,
+    512.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o51",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2528.0,
+    512.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o52",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2944.0,
+    512.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o53",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3360.0,
+    512.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o54",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1072.0,
+    416.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o55",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1488.0,
+    416.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o56",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1904.0,
+    416.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o57",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2320.0,
+    416.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o58",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2736.0,
+    416.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o59",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3152.0,
+    416.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o60",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3568.0,
+    416.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o61",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1344.0,
+    512.0,
+    208.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o62",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3120.0,
+    512.0,
+    208.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o63",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1656.0,
+    952.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 80,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o64",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    1648.0,
+    944.0,
+    32.0,
+    32.0
+   ],
+   "props": {
+    "effect": "fireflies",
+    "rate": 1.0
+   }
+  },
+  {
+   "id": "o65",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1432.0,
+    472.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 80,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o66",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    1424.0,
+    464.0,
+    32.0,
+    32.0
+   ],
+   "props": {
+    "effect": "fireflies",
+    "rate": 1.0
+   }
+  },
+  {
+   "id": "o67",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3224.0,
+    472.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 80,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o68",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    3216.0,
+    464.0,
+    32.0,
+    32.0
+   ],
+   "props": {
+    "effect": "fireflies",
+    "rate": 1.0
+   }
+  },
+  {
+   "id": "o69",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3000.0,
+    952.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 80,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o70",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    2992.0,
+    944.0,
+    32.0,
+    32.0
+   ],
+   "props": {
+    "effect": "fireflies",
+    "rate": 1.0
+   }
+  },
+  {
+   "id": "o71",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    1530.0,
+    762.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 4,
+    "hidden": true
+   }
+  },
+  {
+   "id": "o72",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    3130.0,
+    762.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 4,
+    "hidden": true
+   }
+  },
+  {
+   "id": "o73",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    2330.0,
+    570.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 4,
+    "hidden": true
+   }
+  },
+  {
+   "id": "o74",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    1210.0,
+    570.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 4,
+    "hidden": true
+   }
+  },
+  {
+   "id": "o75",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    3450.0,
+    570.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 4,
+    "hidden": true
+   }
+  },
+  {
+   "id": "o76",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    1914.0,
+    666.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 4,
+    "hidden": true
+   }
+  },
+  {
+   "id": "o77",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    2746.0,
+    666.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 4,
+    "hidden": true
+   }
+  },
+  {
+   "id": "o78",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2546.0,
+    552.0,
+    220.0,
+    440.0
+   ],
+   "props": {
+    "enemy": "jardinier",
+    "faceLeft": true,
+    "patrol": 640,
+    "dormant": true,
+    "boss": true
+   }
+  },
+  {
+   "id": "o79",
+   "type": "combat_zone",
+   "layer": "gameplay",
+   "rect": [
+    752.0,
+    96.0,
+    3184.0,
+    896.0
+   ],
+   "props": {
+    "doors": "",
+    "waves": "o78",
+    "lockCamera": false,
+    "music": "music/mycelia_boss.ogg",
+    "announce": false
+   }
+  },
+  {
+   "id": "o80",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1048.0,
+    976.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "sprite": "glow_flowers",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o81",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1624.0,
+    976.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "sprite": "mushroom_small",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o82",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2196.0,
+    968.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "glow_fern",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o83",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2776.0,
+    976.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "sprite": "glow_flowers",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o84",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3352.0,
+    976.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "sprite": "mushroom_small",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o85",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    1056.0,
+    160.0,
+    2560.0,
+    832.0
+   ],
+   "props": {
+    "effect": "spores",
+    "rate": 2.0
+   }
+  },
+  {
+   "id": "o86",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3664.0,
+    896.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o87",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    864.0,
+    800.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o88",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3664.0,
+    704.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o89",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    864.0,
+    608.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o90",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3664.0,
+    512.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o91",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    864.0,
+    416.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o92",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    0.0,
+    64.0,
+    1120.0,
+    352.0
+   ],
+   "props": {
+    "effect": "spores",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o93",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    1120.0,
+    64.0,
+    1120.0,
+    352.0
+   ],
+   "props": {
+    "effect": "spores",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o94",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    2240.0,
+    64.0,
+    1120.0,
+    352.0
+   ],
+   "props": {
+    "effect": "spores",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o95",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    3360.0,
+    64.0,
+    608.0,
+    352.0
+   ],
+   "props": {
+    "effect": "spores",
+    "rate": 1.2
+   }
+  }
+ ],
+ "events": [
+  {
+   "id": "ev1",
+   "source": "o78",
+   "trigger": "bossPhase",
+   "once": true,
+   "actions": [
+    {
+     "type": "spawn",
+     "target": "o71,o72,o73"
+    },
+    {
+     "type": "shake",
+     "params": {
+      "amount": 0.8
+     }
+    },
+    {
+     "type": "hint",
+     "params": {
+      "text": "Les ronces envahissent la serre : tenez ses quatre remontoirs ensemble pour bloquer son ressort !",
+      "duration": 3.5
+     }
+    }
+   ],
+   "params": {
+    "phase": 2
+   },
+   "name": "Les ronces"
+  },
+  {
+   "id": "ev2",
+   "source": "o78",
+   "trigger": "bossPhase",
+   "once": true,
+   "actions": [
+    {
+     "type": "spawn",
+     "target": "o74,o75,o76,o77"
+    },
+    {
+     "type": "shake",
+     "params": {
+      "amount": 1.0
+     }
+    },
+    {
+     "type": "hint",
+     "params": {
+      "text": "Le tic-tac s'emballe : le temps de la serre s'accélère !",
+      "duration": 3.5
+     }
+    }
+   ],
+   "params": {
+    "phase": 3
+   },
+   "name": "L'heure folle"
+  },
+  {
+   "id": "ev3",
+   "source": "o78",
+   "trigger": "bossDefeated",
+   "once": true,
+   "actions": [
+    {
+     "type": "hint",
+     "params": {
+      "text": "Le Jardinier est vaincu : la Serre d'Avant se tait.",
+      "duration": 4
+     }
+    },
+    {
+     "type": "shake",
+     "params": {
+      "amount": 0.6
+     }
+    }
+   ],
+   "delay": 1.5,
+   "name": "Le Jardinier vaincu"
+  }
+ ],
+ "intro": {},
+ "outro": {},
+ "metadata": {
+  "generator": "tools/levelgen/raid_jardinier.py",
+  "raid": {
+   "branch": "essai_jardinier",
+   "zone": 1,
+   "spawns": {
+    "start": [
+     [
+      144,
+      992
+     ],
+     [
+      192,
+      992
+     ]
+    ]
+   },
+   "passages": [],
+   "objectives": [
+    {
+     "id": "jardinier",
+     "source": "o78",
+     "trigger": "killed"
+    }
+   ],
+   "magma": null,
+   "sealed": null,
+   "arena": {
+    "rect": [
+     736,
+     96,
+     3200,
+     896
+    ],
+    "floor": 992,
+    "door": "",
+    "entry": [
+     832,
+     992
+    ],
+    "players": 8
+   },
+   "gigaboss": {
+    "hpScale": 0.36,
+    "boss": "o78",
+    "name": "Le Jardinier",
+    "objective": "jardinier",
+    "routine": "jardinier",
+    "hpPerPlayer": 0.55,
+    "weakHpPerPlayer": 0.25,
+    "pressurePerPlayer": 0.06,
+    "carapace": [
+     2,
+     4
+    ],
+    "vents": [
+     {
+      "id": "remontoir_ouest",
+      "rect": [
+       1640.0,
+       976,
+       48,
+       16
+      ]
+     },
+     {
+      "id": "remontoir_haut_ouest",
+      "rect": [
+       1416.0,
+       496,
+       48,
+       16
+      ]
+     },
+     {
+      "id": "remontoir_haut_est",
+      "rect": [
+       3208.0,
+       496,
+       48,
+       16
+      ]
+     },
+     {
+      "id": "remontoir_est",
+      "rect": [
+       2984.0,
+       976,
+       48,
+       16
+      ]
+     }
+    ],
+    "hold": 2.5,
+    "reopen": 20.0,
+    "jet": {
+     "name": "Jet de sève",
+     "period": 9.0,
+     "warn": 1.4,
+     "duration": 0.8,
+     "height": 128.0,
+     "damage": 1.0
+    },
+    "exposed": 16.0,
+    "exposedMult": 2.5,
+    "weakEnemy": "jardinier_balancier",
+    "weakSpots": [
+     [
+      32.0,
+      -260.0,
+      "jardinier_balancier"
+     ],
+     [
+      -42.0,
+      -14.0,
+      "jardinier_ressort"
+     ],
+     [
+      30.0,
+      -16.0,
+      "jardinier_ressort"
+     ]
+    ],
+    "weakShare": 0.05,
+    "shears": {
+     "name": "Coup de cisailles",
+     "periods": [
+      9.0,
+      8.0,
+      7.0
+     ],
+     "warn": 1.5,
+     "snap": 0.3,
+     "open": [
+      0.32,
+      0.38,
+      0.42
+     ],
+     "reach": 1500.0,
+     "damage": 2.0,
+     "double": 3,
+     "pivot": [
+      92.0,
+      -250.0
+     ]
+    },
+    "seeds": {
+     "name": "Liane",
+     "periods": [
+      12.0,
+      10.5,
+      9.0
+     ],
+     "grow": 2.0,
+     "reach": 30.0,
+     "height": 96.0,
+     "width": 48.0,
+     "life": 10.0,
+     "hold": 6.0,
+     "every": 2.5,
+     "damage": 1.0,
+     "enemy": "jardinier_noeud",
+     "first": 7.0
+    },
+    "brambles": {
+     "name": "Ronces",
+     "from": 2,
+     "speed": [
+      0.0,
+      12.0,
+      15.0
+     ],
+     "max": 620.0,
+     "height": 216.0,
+     "retreat": 160.0,
+     "damage": 1.0,
+     "left": 736,
+     "right": 3936,
+     "floor": 992
+    },
+    "tempo": {
+     "from": 3,
+     "base": 1.25,
+     "surge": 1.6,
+     "period": 22.0,
+     "warn": 3.0,
+     "time": 8.0,
+     "first": 6.0
+    },
+    "storeys": [
+     992,
+     896,
+     800,
+     704,
+     608,
+     512,
+     416
+    ],
+    "fx": "animations/jardinier_fx.json",
+    "fallText": "La Serre d'Avant se tait : ses lianes cessent de pousser.",
+    "goneText": "La serre est silencieuse",
+    "summary": "Quittez le coin de ses cisailles, ne restez pas sur une graine, tenez ses 4 remontoirs ensemble pour bloquer son ressort."
+   }
+  }
+ },
+ "killY": 1136,
+ "maxPowers": 4
+}

@@ -2,6 +2,7 @@
 
 #include <array>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "engine/rendering/Renderer.h"
@@ -215,6 +216,7 @@ private:
     bool raidView_ = false;
     Rect teamPanel_;
     std::vector<Rect> teamLabels_;  // 2.79
+    std::vector<Rect> labelKeepOut_;  // the screen's own panels (setLabelKeepOut)
     std::vector<size_t> teamHints_;
     std::vector<float> teamAt_;  // each player's place on the route (0..1)
     void drawTeamPanel(UIContext& ui, GameWorld& w, const GameplaySettings& settings);
@@ -234,6 +236,9 @@ public:
     /// it in a GameWorld::PlayerScope of this computer's player) in place of the team panel; the
     /// raid scene draws the group panel of 8 itself. Names over the players stay.
     void setRaidView(bool on) { raidView_ = on; }
+    /// Raid « L'Horloger »: the panels a screen draws over the world after the HUD (the raids' minimap, objectives,
+    /// chat…): the names over the players never go under them (a name they would cover is not drawn). Display only.
+    void setLabelKeepOut(std::vector<Rect> rects) { labelKeepOut_ = std::move(rects); }
 };
 
 }  // namespace cosmic

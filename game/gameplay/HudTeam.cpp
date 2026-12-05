@@ -229,6 +229,8 @@ void Hud::drawTeamLabels(UIContext& ui, GameWorld& w, const WorldView& view) {
             if (!hit) break;
         }
         if (box.y < ui.s(2) || box.bottom() > ui.screenH()) return;  // out of the screen: not drawn
+        for (const Rect& o : labelKeepOut_)
+            if (o.intersects(box)) return;  // under a panel the screen draws over the world: not drawn (never half hidden)
         taken.push_back(box);
         if (framed) {
             r.fillRoundedRect(box, ui.s(6), {7, 11, 26, 215});
@@ -336,7 +338,8 @@ void Hud::drawTeamLabels(UIContext& ui, GameWorld& w, const WorldView& view) {
                         }
                     if (!hit) break;
                 }
-                if (box.y >= ui.s(2) && box.right() <= ui.screenW() && box.bottom() <= ui.screenH()) {
+                const bool under = std::any_of(labelKeepOut_.begin(), labelKeepOut_.end(), [&](const Rect& o) { return o.intersects(box); });
+                if (!under && box.y >= ui.s(2) && box.right() <= ui.screenW() && box.bottom() <= ui.screenH()) {
                     taken.push_back(box);
                     r.fillRoundedRect(box, ui.s(8), {7, 11, 26, 225});
                     r.drawRoundedRect(box, ui.s(8), Color{255, 210, 122, 220}, ui.s(1.4f));

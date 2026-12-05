@@ -1,0 +1,55 @@
+{
+  "format": "cosmic.enemy",
+  "id": "jardinier_noeud",
+  "name": "Nœud de liane",
+  "description": "Le nœud d'une liane du Jardinier, qui tient un joueur saisi au pied de la liane : brisez-le pour le libérer.",
+  "family": "turret",
+  "animation": "animations/jardinier_noeud.json",
+  "size": [
+    48,
+    48
+  ],
+  "scale": 1.6,
+  "hp": 6,
+  "contactDamage": 0,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 2000,
+  "attackRange": 0,
+  "loseRange": 4000,
+  "needsLineOfSight": false,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 0,
+  "hopVelocity": 0,
+  "attacks": [],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 600,
+    "drops": []
+  },
+  "light": {
+    "color": "#8fe8a0",
+    "radius": 60
+  },
+  "sounds": {
+    "hurt": "sounds/shield_block.wav",
+    "death": "sounds/thorn_wall.wav",
+    "alert": ""
+  },
+  "raid": "horloger"
+}

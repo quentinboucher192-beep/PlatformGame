@@ -349,8 +349,12 @@ void GameWorld::fixedUpdate(const PlayerInput& in, float dt) {
 
     {
         HurtScope traps(*this, HurtOrigin::Hazard);  // 2.54 (statistics): the level's dangers
-        for (size_t i = 0; i < entities_.size(); ++i)
-            if (zoneAwake(entities_[i]->zone)) entities_[i]->fixedUpdate(*this, dt);  // 2.112: its zone runs
+        for (size_t i = 0; i < entities_.size(); ++i) {
+            if (!zoneAwake(entities_[i]->zone)) continue;  // 2.112: its zone runs
+            // Raid « L'Horloger »: the moving platforms run on the arena's time (setArenaTempo; 1: as before).
+            const bool arenaTime = arenaTempo_ != 1.0f && dynamic_cast<MovingPlatformEntity*>(entities_[i].get()) != nullptr;
+            entities_[i]->fixedUpdate(*this, arenaTime ? dt * arenaTempo_ : dt);
+        }
     }
     carryBodies();
 
@@ -384,11 +388,12 @@ void GameWorld::fixedUpdate(const PlayerInput& in, float dt) {
     }
 
     // Time slow power: enemies (and, in updateProjectiles, their shots) run slower.
-    updateEnemies(timeSlow_ > 0.0f ? dt * timeSlowFactor_ : dt);
+    // Raid « L'Horloger »: and on the arena's time (× 1 everywhere else: the same numbers as before).
+    updateEnemies((timeSlow_ > 0.0f ? dt * timeSlowFactor_ : dt) * arenaTempo_);
     if (!hazards_.empty()) {
         // 2.54 (statistics): the lasting effects of the bosses' attacks.
         HurtScope lasting(*this, boss_ ? HurtOrigin::BossAttack : HurtOrigin::EnemyAttack, boss_, 0, &kLastingEffects);
-        hazards_.fixedUpdate(*this, timeSlow_ > 0.0f ? dt * timeSlowFactor_ : dt);
+        hazards_.fixedUpdate(*this, (timeSlow_ > 0.0f ? dt * timeSlowFactor_ : dt) * arenaTempo_);
     }
     updateProjectiles(dt);
     if (timeSlow_ > 0.0f) timeSlow_ = std::max(0.0f, timeSlow_ - dt);
@@ -535,7 +540,8 @@ void GameWorld::updateProjectiles(float frameDt) {
     for (auto& p : projectiles_) {
         if (!p.alive) continue;
         // Enemy shots follow the time slow power; the player's never do.
-        const float dt = (!p.fromPlayer && timeSlow_ > 0.0f) ? frameDt * timeSlowFactor_ : frameDt;
+        // Raid « L'Horloger »: the enemies' shots on the arena's time too (setArenaTempo; × 1 elsewhere).
+        const float dt = p.fromPlayer ? frameDt : (timeSlow_ > 0.0f ? frameDt * timeSlowFactor_ : frameDt) * arenaTempo_;
         if (p.rules && !p.fromPlayer) {
             EnemyShots::step(*this, p, dt);  // game/enemies/EnemyProjectiles.cpp
             continue;

@@ -125,5 +125,6 @@ std::unique_ptr<BossTactic> makeVoidwormTactic();
 std::unique_ptr<BossTactic> makeGravitonTactic();
 std::unique_ptr<BossTactic> makeHeartbreakerTactic();
 std::unique_ptr<BossTactic> makeHeartTactic();
+std::unique_ptr<BossTactic> makeJardinierTactic();  // raid « L'Horloger » (docs/HORLOGER.md)
 
 }  // namespace cosmic::raid::bots

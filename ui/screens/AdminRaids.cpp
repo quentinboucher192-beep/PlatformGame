@@ -704,7 +704,8 @@ void AdminRaids::drawTest(const Rect& r) {
         drawSim({r.x, top, r.w, r.bottom() - top});
         return;
     }
-    const auto& branches = raid::Branch::all();
+    // Raid « L'Horloger »: then the trial arenas of the gigaboss not yet in a raid's branches (the Jardinier's).
+    const auto& branches = raid::Branch::testable();
     testBranch_ = std::clamp(testBranch_, 0, static_cast<int>(branches.size()) - 1);
     const raid::Branch& b = *branches[static_cast<size_t>(testBranch_)];
     std::vector<std::string> branchNames;

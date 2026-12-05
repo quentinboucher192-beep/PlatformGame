@@ -136,10 +136,15 @@ const Branch* Branch::builtin(const std::string& part) {
     if (it == loaded.end()) {
         auto b = std::make_unique<Branch>();
         const bool safe = !part.empty() && part.find_first_not_of("abcdefghijklmnopqrstuvwxyz_") == std::string::npos;
-        if (!safe || !b->load(Paths::dataDir() / "raids" / "asterion" / part)) b.reset();
+        bool trial = false;
+        if (safe && !std::filesystem::exists(Paths::dataDir() / "raids" / "asterion" / part / "branch.json") &&
+            std::filesystem::exists(Paths::dataDir() / "raids" / "essais" / part / "branch.json"))
+            trial = true;  // raid « L'Horloger »: a gigaboss's trial arena (data/raids/essais/<part>, docs/HORLOGER.md)
+        if (!safe || !b->load(Paths::dataDir() / "raids" / (trial ? "essais" : "asterion") / part)) b.reset();
         if (b) {
             b->part = part;
-            if (auto titan = FileUtil::loadJson(Paths::dataDir() / "raids/asterion/titan.json")) b->attachTitan(*titan);
+            if (!trial)
+                if (auto titan = FileUtil::loadJson(Paths::dataDir() / "raids/asterion/titan.json")) b->attachTitan(*titan);
         }
         it = loaded.emplace(part, std::move(b)).first;
     }
@@ -284,6 +289,40 @@ const std::vector<const Branch*>& Branch::all() {
             if (const Branch* b = builtin()) list.push_back(b);
     });
     return list;
+}
+
+const std::vector<const Branch*>& Branch::trials() {
+    static std::once_flag once;
+    static std::vector<const Branch*> list;
+    std::call_once(once, [] {
+        std::vector<std::string> names;
+        std::error_code ec;
+        const std::filesystem::path dir = Paths::dataDir() / "raids" / "essais";
+        for (const auto& e : std::filesystem::directory_iterator(dir, ec))
+            if (e.is_directory(ec) && std::filesystem::exists(e.path() / "branch.json")) names.push_back(e.path().filename().string());
+        std::sort(names.begin(), names.end());  // the same order on every computer
+        for (const std::string& n : names)
+            if (const Branch* b = builtin(n)) list.push_back(b);
+    });
+    return list;
+}
+
+const std::vector<const Branch*>& Branch::testable() {
+    static std::once_flag once;
+    static std::vector<const Branch*> list;
+    std::call_once(once, [] {
+        list = all();
+        for (const Branch* b : trials()) list.push_back(b);
+    });
+    return list;
+}
+
+const Branch* Branch::testableById(const std::string& idOrPart) {
+    for (const Branch* b : testable())
+        if (b->id == idOrPart) return b;
+    for (const Branch* b : testable())
+        if (b->part == idOrPart) return b;
+    return nullptr;
 }
 
 const ZoneInfo* Branch::zone(int zid) const {

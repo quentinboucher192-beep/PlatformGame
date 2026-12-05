@@ -1,0 +1,40 @@
+{
+ "id": "essai_jardinier",
+ "revision": 1,
+ "raid": "horloger",
+ "branch": "jardinier",
+ "name": "ESSAI · SERRE D'AVANT",
+ "gigaboss": "Le Jardinier",
+ "start_zone": 1,
+ "generators_needed": 0,
+ "lock_texts": {},
+ "comment": "Written by tools/levelgen/raid_jardinier.py: the trial arena of the Gardener (its lair alone), until the raid « L'Horloger » welcomes it in its own Serre d'Avant. Never edit by hand.",
+ "zones": [
+  {
+   "id": 1,
+   "name": "Arène d'essai du Jardinier",
+   "sub": "GIGABOSS · Le Jardinier",
+   "x": 0,
+   "y": 0,
+   "level": "zone_1.json",
+   "inside": "La serre du Jardinier : son combat seul, pour les tests et les joueurs simulés",
+   "event": "",
+   "secret": false,
+   "boss": true,
+   "groups_required": 1,
+   "minutes": 0
+  }
+ ],
+ "edges": [],
+ "objectives": [
+  {
+   "id": "jardinier",
+   "index": 0,
+   "zone": 1,
+   "label": "Vaincre le Jardinier",
+   "optional": false,
+   "role": "gigaboss",
+   "pair": ""
+  }
+ ]
+}

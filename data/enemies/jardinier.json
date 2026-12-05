@@ -1,0 +1,402 @@
+{
+  "format": "cosmic.enemy",
+  "id": "jardinier",
+  "name": "Le Jardinier",
+  "description": "Le gardien de la Serre d'Avant, sous le dôme de l'Échappement : un vieux jardinier-automate voûté dans un long manteau de feuilles et de laiton, un masque de laiton au long nez sous un grand chapeau de feuilles tressées, des yeux-cadrans, une barbe de racines, une main devenue de grandes cisailles, des jambes de ressorts, à moitié là. Gigaboss d'un raid de clan, pour huit joueurs : ses cisailles balaient l'arène, ses graines deviennent des lianes en deux secondes, ses ronces avancent depuis les murs, puis il accélère le temps de toute la serre.",
+  "family": "miniboss",
+  "animation": "animations/jardinier.json",
+  "size": [
+    220,
+    440
+  ],
+  "scale": 2.5,
+  "hp": 640,
+  "contactDamage": 2,
+  "speed": 50,
+  "chaseSpeedMultiplier": 1.3,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 1000,
+  "attackRange": 1700,
+  "loseRange": 4000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 280,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "racine",
+      "name": "Racine traçante",
+      "type": "tracker",
+      "damage": 2,
+      "range": 1600,
+      "telegraph": 0.8,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 4.5,
+      "telegraphAnim": "telegraph_special",
+      "attackAnim": "special",
+      "projectile": "boss_thorn",
+      "projectileSpeed": 170,
+      "duration": 2.4,
+      "radius": 20,
+      "height": 64,
+      "knockback": 260
+    },
+    {
+      "id": "epines",
+      "name": "Volée d'épines",
+      "type": "spread",
+      "damage": 1,
+      "range": 1200,
+      "telegraph": 0.7,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "boss_thorn",
+      "projectileSpeed": 260,
+      "count": 5,
+      "spread": 14,
+      "origin": [
+        37,
+        -96
+      ],
+      "lead": 0.6
+    },
+    {
+      "id": "bond",
+      "name": "Saut du ressort",
+      "type": "leap",
+      "damage": 2,
+      "range": 1400,
+      "minRange": 160,
+      "telegraph": 0.7,
+      "active": 1.6,
+      "recover": 0.6,
+      "cooldown": 6.5,
+      "telegraphAnim": "telegraph_special",
+      "attackAnim": "special",
+      "projectileSpeed": 260,
+      "knockback": 280,
+      "leapTime": 0.9,
+      "lead": 0.9
+    },
+    {
+      "id": "pollen",
+      "name": "Pluie de pollen",
+      "type": "rain",
+      "damage": 1,
+      "range": 1600,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 4.5,
+      "telegraphAnim": "telegraph_special",
+      "attackAnim": "summon",
+      "projectile": "pollen",
+      "projectileSpeed": 200,
+      "count": 10,
+      "spread": 60,
+      "gravity": 300,
+      "rainHeight": 400,
+      "lead": 0.8,
+      "stagger": 0.1
+    },
+    {
+      "id": "tonnelle",
+      "name": "Tonnelle d'épines",
+      "type": "cage",
+      "damage": 1,
+      "range": 1200,
+      "telegraph": 0.9,
+      "active": 0.2,
+      "recover": 0.8,
+      "cooldown": 8.0,
+      "telegraphAnim": "telegraph_special",
+      "attackAnim": "summon",
+      "projectile": "pollen",
+      "projectileSpeed": 90,
+      "burstInterval": 0.4,
+      "duration": 4.0,
+      "radius": 130,
+      "height": 136,
+      "knockback": 180
+    },
+    {
+      "id": "ruee",
+      "name": "Ruée du Jardinier",
+      "type": "charge",
+      "damage": 2,
+      "range": 1300,
+      "minRange": 120,
+      "telegraph": 0.9,
+      "active": 2.4,
+      "recover": 0.9,
+      "cooldown": 7.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "move",
+      "lungeSpeed": 340,
+      "knockback": 320
+    },
+    {
+      "id": "dernier_bond",
+      "name": "Dernier saut",
+      "type": "leap",
+      "damage": 2,
+      "range": 3000,
+      "minRange": 0,
+      "telegraph": 0.5,
+      "active": 1.4,
+      "recover": 0.3,
+      "cooldown": 0.0,
+      "telegraphAnim": "telegraph_special",
+      "attackAnim": "special",
+      "projectileSpeed": 280,
+      "knockback": 280,
+      "leapTime": 0.8,
+      "lead": 0.9
+    },
+    {
+      "id": "derniere_pluie",
+      "name": "Dernière pluie de pollen",
+      "type": "rain",
+      "damage": 1,
+      "range": 3000,
+      "telegraph": 0.6,
+      "active": 0.3,
+      "recover": 0.3,
+      "cooldown": 0.0,
+      "telegraphAnim": "telegraph_special",
+      "attackAnim": "summon",
+      "projectile": "pollen",
+      "projectileSpeed": 220,
+      "count": 20,
+      "spread": 55,
+      "gravity": 300,
+      "rainHeight": 420,
+      "lead": 0.8
+    }
+  ],
+  "parts": {
+    "profile": "regions",
+    "regions": [
+      {
+        "name": "balancier",
+        "poly": [
+          162,
+          178,
+          186,
+          178,
+          186,
+          202,
+          162,
+          202
+        ]
+      },
+      {
+        "name": "cisailles",
+        "poly": [
+          190,
+          206,
+          318,
+          206,
+          318,
+          308,
+          190,
+          308
+        ]
+      },
+      {
+        "name": "tête",
+        "poly": [
+          146,
+          86,
+          224,
+          86,
+          224,
+          162,
+          146,
+          162
+        ]
+      },
+      {
+        "name": "bosse",
+        "poly": [
+          100,
+          120,
+          172,
+          120,
+          172,
+          178,
+          100,
+          178
+        ]
+      },
+      {
+        "name": "ressorts",
+        "poly": [
+          120,
+          262,
+          196,
+          262,
+          196,
+          312,
+          120,
+          312
+        ]
+      },
+      {
+        "name": "manteau",
+        "poly": [
+          80,
+          170,
+          206,
+          170,
+          206,
+          264,
+          80,
+          264
+        ],
+        "rest": true
+      }
+    ],
+    "roles": {
+      "balancier": {
+        "role": "weak",
+        "damage": 2
+      },
+      "cisailles": {
+        "role": "hurt"
+      },
+      "tête": {
+        "role": "normal",
+        "damage": 1
+      },
+      "bosse": {
+        "role": "armour",
+        "damage": 0.5
+      },
+      "ressorts": {
+        "role": "normal",
+        "damage": 1
+      },
+      "manteau": {
+        "role": "normal",
+        "damage": 1
+      }
+    }
+  },
+  "partsFromVersion": 17,
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2,
+    "ground_pound": 1.3,
+    "dash": 0.5
+  },
+  "rewards": {
+    "score": 30000,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#8fe8a0",
+    "radius": 240
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/story_gong.wav",
+    "alert": "sounds/thorn_wall.wav"
+  },
+  "boss": {
+    "title": "LE JARDINIER, GARDIEN DE LA SERRE D'AVANT",
+    "phases": [
+      {
+        "name": "La taille",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "racine",
+          "epines",
+          "bond",
+          "pollen"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 2,
+        "telegraphMultiplier": 0.9,
+        "enterText": "Le Jardinier ouvre ses cisailles : il taille tout ce qui pousse dans sa serre.",
+        "animation": "animations/jardinier.json",
+        "lightColor": "#8fe8a0"
+      },
+      {
+        "name": "Les ronces",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "racine",
+          "epines",
+          "tonnelle",
+          "bond",
+          "pollen"
+        ],
+        "speedMultiplier": 1.05,
+        "cooldownMultiplier": 0.95,
+        "combo": 2,
+        "telegraphMultiplier": 0.85,
+        "enterText": "Les ronces envahissent la serre et son écorce se referme : tenez ses quatre remontoirs ensemble !",
+        "animation": "animations/jardinier_p2.json",
+        "lightColor": "#ffd27a",
+        "enterSound": "sounds/thorn_wall.wav"
+      },
+      {
+        "name": "L'heure folle",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "ruee",
+          "racine",
+          "epines",
+          "tonnelle",
+          "bond"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 2,
+        "telegraphMultiplier": 0.8,
+        "enrageTime": 90,
+        "enterText": "Le tic-tac s'emballe : le Jardinier accélère le temps de toute la serre !",
+        "animation": "animations/jardinier_p3.json",
+        "lightColor": "#8ffff0",
+        "enterSound": "sounds/story_gong.wav"
+      }
+    ],
+    "barIcon": "star",
+    "barColor": "#8fe8a0",
+    "finalAttacks": [
+      "dernier_bond",
+      "derniere_pluie",
+      "dernier_bond"
+    ],
+    "finalText": "Son dernier ressort : tenez bon !"
+  },
+  "raid": "horloger"
+}
