@@ -297,11 +297,13 @@ TEST_CASE("2.80 the bug (rules 3): an arena's door closed on the player left beh
 
 TEST_CASE("2.80 audit: every arena of every level a team plays waits for the whole team, 2 and 3 players") {
     Svc s;
-    // The campaign's EXTRÊME levels (one life: the levels of cooperation, findCoopLevels).
+    // The campaign's EXTRÊME levels (one life: the levels of cooperation, findCoopLevels). 2.121: findCoopLevels gives
+    // every campaign level; this audit keeps its EXTRÊME ones (the levels it was written for).
     const std::vector<CoopLevel> coop = findCoopLevels(s.content, Json::object(), {});
     CHECK(coop.size() >= 8);
     int passages = 0, levels = 0;
     for (const CoopLevel& c : coop) {
+        if (!c.extreme) continue;
         const LevelData l = level(s, c.id);
         const int arenas = static_cast<int>(arenasOf(l).size());
         if (arenas == 0) continue;

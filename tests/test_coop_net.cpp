@@ -286,7 +286,7 @@ fs::path copyLevel(const ContentDatabase& content, const std::string& from, cons
 
 }  // namespace
 
-TEST_CASE("coop: the lobby offers the community's EXTRÊME levels, in their published version only") {
+TEST_CASE("coop: the lobby offers the community's levels (2.121: EXTRÊME or not), in their published version only") {
     ContentDatabase content;
     content.reload();
     const fs::path extreme = copyLevel(content, "confins_01", "coop_comm_extreme");
@@ -299,9 +299,13 @@ TEST_CASE("coop: the lobby offers the community's EXTRÊME levels, in their publ
     const std::string id = "0b6c58b4-5d0e-4c3a-9f1e-6a2d9e0c1b11";
     Json installs = Json::object();
     installs["coop_comm_extreme"] = {{"id", id}, {"version", 3}, {"level_hash", fp}, {"title", "Le Gouffre"}, {"author", "Lyra"}};
-    // A copy that differs from its published version, and a level that is not EXTRÊME: never offered.
+    // A copy that differs from its published version: never offered. 2.121: a level that is not EXTRÊME, in
+    // its published version, is offered too (its Duo / Trio boards are by time).
     installs["coop_comm_other"] = {{"id", "1b6c58b4-5d0e-4c3a-9f1e-6a2d9e0c1b11"}, {"version", 1}, {"level_hash", std::string(64, 'e')}, {"title", "Autre"}};
-    installs["coop_comm_plain"] = {{"id", "2b6c58b4-5d0e-4c3a-9f1e-6a2d9e0c1b11"}, {"version", 1}, {"level_hash", std::string(64, 'e')}, {"title", "Calme"}};
+    auto plainLvl = content.loadLevel("coop_comm_plain");
+    CHECK(plainLvl.has_value() && !plainLvl->extreme);
+    const std::string plainFp = plainLvl ? fingerprintGameplay(content, *plainLvl) : std::string();
+    installs["coop_comm_plain"] = {{"id", "2b6c58b4-5d0e-4c3a-9f1e-6a2d9e0c1b11"}, {"version", 1}, {"level_hash", plainFp}, {"title", "Calme"}};
     const fs::path downloads = Paths::userDir() / "test_tmp" / "coop_downloads";
     fs::create_directories(downloads);
     CHECK(FileUtil::writeBinary(communityPackagePath(downloads, id, 3), std::vector<uint8_t>{1, 2, 3}));
@@ -309,19 +313,27 @@ TEST_CASE("coop: the lobby offers the community's EXTRÊME levels, in their publ
     int campaign = 0, community = 0;
     bool campaignFirst = true;
     const CoopLevel* found = nullptr;
+    const CoopLevel* calm = nullptr;
     for (const CoopLevel& l : levels) {
         if (l.community) {
             ++community;
             if (l.communityId == id) found = &l;
+            if (l.communityId == "2b6c58b4-5d0e-4c3a-9f1e-6a2d9e0c1b11") calm = &l;
         } else {
             ++campaign;
             if (community > 0) campaignFirst = false;
         }
     }
-    CHECK(campaign >= 1);  // the campaign's EXTRÊME levels are still there, first
+    CHECK(campaign >= 1);  // the campaign's levels are still there, first
     CHECK(campaignFirst);
-    CHECK(community == 1);
+    CHECK(community == 2);
     CHECK(found != nullptr);
+    CHECK(calm != nullptr);
+    if (calm) {
+        CHECK(!calm->extreme);
+        CHECK(calm->name == "Calme");
+    }
+    if (found) CHECK(found->extreme);
     if (found) {
         CHECK(found->id == "coop_comm_extreme");
         CHECK(found->name == "Le Gouffre");

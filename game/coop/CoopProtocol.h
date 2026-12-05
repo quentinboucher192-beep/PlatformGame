@@ -90,7 +90,7 @@ struct RoomLevel {
 /// 2.80: Removed — an administrator's test: its administrator removed this player.
 /// 2.80: Rules — the game plays another version of the rules of cooperation than the room (mixed versions
 /// would not play the same run: the game has to be updated).
-enum class EndReason : uint8_t { Finished = 0, HostLeft = 1, TooLong = 2, Refused = 3, Removed = 4, Rules = 5 };
+enum class EndReason : uint8_t { Finished = 0, HostLeft = 1, TooLong = 2, Refused = 3, Removed = 4, Rules = 5, Cancelled = 6 };  // 6 (2.121): invitation cancelled
 /// 2.80: the rules of cooperation a HELLO without them says (a game before 2.80).
 constexpr uint8_t kRulesBefore280 = 3;
 

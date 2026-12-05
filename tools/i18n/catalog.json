@@ -711,7 +711,8 @@
   {
    "fr": "2 (Duo) ou 3 (Trio)",
    "where": [
-    "server/src/coopRace.ts"
+    "server/src/coopRace.ts",
+    "server/src/coopTimes.ts"
    ]
   },
   {
@@ -747,7 +748,8 @@
   {
    "fr": "2 ou 3 joueurs distincts",
    "where": [
-    "server/src/coopRace.ts"
+    "server/src/coopRace.ts",
+    "server/src/coopTimes.ts"
    ]
   },
   {
@@ -953,6 +955,12 @@
    "fr": "60 images/s",
    "where": [
     "ui/widgets/AssetPreview.cpp"
+   ]
+  },
+  {
+   "fr": "64 caractères hexadécimaux",
+   "where": [
+    "server/src/coopTimes.ts"
    ]
   },
   {
@@ -1912,6 +1920,7 @@
   {
    "fr": "Accepter et rejoindre",
    "where": [
+    "ui/screens/CoopLobbyParts.cpp",
     "ui/screens/RaidTestInviteScene.cpp"
    ]
   },
@@ -1931,7 +1940,7 @@
    "fr": "acceptée",
    "where": [
     "ui/screens/RaidEventScene.cpp",
-    "ui/screens/RaidTestInviteScene.cpp"
+    "ui/screens/RaidTestAnswer.cpp"
    ]
   },
   {
@@ -3774,6 +3783,12 @@
    ]
   },
   {
+   "fr": "Annulation impossible.",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "Annuler",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp",
@@ -3826,6 +3841,13 @@
    "fr": "Annuler cet événement mondial ? Les clans et les joueurs inscrits sont prévenus ; le Journal garde la trace.",
    "where": [
     "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "Annuler l'invitation",
+   "where": [
+    "ui/screens/CoopLobbyParts.cpp",
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -6445,6 +6467,12 @@
    ]
   },
   {
+   "fr": "au temps",
+   "where": [
+    "game/coop/CoopLevels.cpp"
+   ]
+  },
+  {
    "fr": "Au tour suivant · priorité haute",
    "where": [
     "game/tas/TasAdvice.cpp"
@@ -7159,6 +7187,18 @@
    ]
   },
   {
+   "fr": "Aucun niveau de la campagne ouvert.",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun niveau de la communauté installé : choisissez-en un dans NIVEAUX EN LIGNE, puis « Jouer en coop ».",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "Aucun niveau du jeu.",
    "where": [
     "ui/screens/AdminTas.cpp"
@@ -7181,18 +7221,6 @@
    "where": [
     "ui/screens/ClanScene.cpp",
     "ui/screens/PlayerProfileScene.cpp"
-   ]
-  },
-  {
-   "fr": "Aucun niveau EXTRÊME de la communauté installé : choisissez-en un dans NIVEAUX EN LIGNE, puis « Jouer en coop ».",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
-   ]
-  },
-  {
-   "fr": "Aucun niveau EXTRÊME installé.",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -7465,6 +7493,7 @@
    "fr": "Aucun replay pour cette tentative.",
    "where": [
     "server/src/coopRace.ts",
+    "server/src/coopTimes.ts",
     "server/src/race.ts"
    ]
   },
@@ -7490,6 +7519,12 @@
    "fr": "Aucun résultat validé pour l'instant : les tableaux arrivent quand la majorité de chaque instance les confirme.",
    "where": [
     "ui/screens/RaidResultsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun salon public pour l'instant : créez-en un (« Public ») ou attendez qu'un joueur en ouvre un.",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -8183,10 +8218,40 @@
    ]
   },
   {
+   "fr": "Aucune équipe classée",
+   "where": [
+    "ui/screens/OnlineRankingScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aucune équipe de deux n'a encore fini ce niveau : jouez-le en coopération (réseau local ou en ligne), chacun connecté à son compte.",
+   "where": [
+    "ui/screens/OnlineRankingScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aucune équipe de deux n'est encore classée sur ce niveau : finissez-le à deux, chacun connecté à son compte.",
+   "where": [
+    "ui/screens/CoopBoards.cpp"
+   ]
+  },
+  {
    "fr": "Aucune équipe de deux n'est encore classée sur ce niveau.",
    "where": [
     "ui/screens/OnlineRankingScene.cpp",
     "ui/screens/RaceScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aucune équipe de trois n'a encore fini ce niveau : jouez-le en coopération (réseau local ou en ligne), chacun connecté à son compte.",
+   "where": [
+    "ui/screens/OnlineRankingScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aucune équipe de trois n'est encore classée sur ce niveau : finissez-le à trois, chacun connecté à son compte.",
+   "where": [
+    "ui/screens/CoopBoards.cpp"
    ]
   },
   {
@@ -8470,6 +8535,18 @@
    "fr": "Autre version : comparaison non officielle (les deux replays n'ont pas été faits sur la même version du niveau).",
    "where": [
     "ui/screens/ReplayCompareSetupScene.cpp"
+   ]
+  },
+  {
+   "fr": "autre version des règles : mettez le jeu à jour",
+   "where": [
+    "ui/screens/CoopLobbyParts.h"
+   ]
+  },
+  {
+   "fr": "autre version du niveau : mettez le jeu à jour",
+   "where": [
+    "ui/screens/CoopLobbyParts.h"
    ]
   },
   {
@@ -11964,6 +12041,7 @@
   {
    "fr": "campagne",
    "where": [
+    "ui/screens/CoopBoards.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/RaceScene.cpp"
    ]
@@ -13517,6 +13595,12 @@
    ]
   },
   {
+   "fr": "Ce salon est complet.",
+   "where": [
+    "server/src/coop.ts"
+   ]
+  },
+  {
    "fr": "Ce salon joue avec une autre version des règles de coopération : mettez le jeu à jour pour jouer ensemble.",
    "where": [
     "game/coop/NetCoopLink.cpp"
@@ -14198,7 +14282,14 @@
   {
    "fr": "Cette partie en ligne n'a pas été jouée par cette équipe.",
    "where": [
-    "server/src/coopRace.ts"
+    "server/src/coopRace.ts",
+    "server/src/coopTimes.ts"
+   ]
+  },
+  {
+   "fr": "Cette partie en ligne n'a pas été jouée sur ce niveau.",
+   "where": [
+    "server/src/coopTimes.ts"
    ]
   },
   {
@@ -14320,6 +14411,7 @@
    "where": [
     "server/src/community.ts",
     "server/src/coopRace.ts",
+    "server/src/coopTimes.ts",
     "server/src/race.ts"
    ]
   },
@@ -14383,6 +14475,12 @@
    "fr": "Cette version du niveau n'est pas reconnue par le serveur.",
    "where": [
     "server/src/records.ts"
+   ]
+  },
+  {
+   "fr": "Cette version du niveau n'est plus classée : mettez le jeu à jour.",
+   "where": [
+    "server/src/coopTimes.ts"
    ]
   },
   {
@@ -14525,6 +14623,12 @@
    "fr": "Changement de mon rôle dans un projet",
    "where": [
     "ui/screens/NotificationsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Changement impossible.",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -15126,6 +15230,7 @@
   {
    "fr": "Chargement du classement…",
    "where": [
+    "ui/screens/CoopBoards.cpp",
     "ui/screens/RaceScene.cpp"
    ]
   },
@@ -15588,7 +15693,7 @@
    ]
   },
   {
-   "fr": "Choisir un niveau EXTRÊME",
+   "fr": "Choisir un niveau",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
    ]
@@ -16299,6 +16404,18 @@
    ]
   },
   {
+   "fr": "CLASSEMENT AU TEMPS",
+   "where": [
+    "ui/screens/CoopBoards.cpp"
+   ]
+  },
+  {
+   "fr": "Classement au temps : le serveur vérifie la tentative d'équipe avec le replay.",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Classement aux meilleurs temps. Paliers : des temps.",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -16361,6 +16478,7 @@
   {
    "fr": "Classement Duo",
    "where": [
+    "ui/screens/CoopBoards.cpp",
     "ui/screens/CoopGameScene.cpp"
    ]
   },
@@ -16403,6 +16521,7 @@
   {
    "fr": "Classement indisponible.",
    "where": [
+    "ui/screens/CoopBoards.cpp",
     "ui/screens/OnlineRankingScene.cpp",
     "ui/screens/RaceScene.cpp"
    ]
@@ -16434,6 +16553,7 @@
   {
    "fr": "Classement Trio",
    "where": [
+    "ui/screens/CoopBoards.cpp",
     "ui/screens/CoopGameScene.cpp"
    ]
   },
@@ -16522,6 +16642,12 @@
    "fr": "Classique",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Classée au temps en Duo ou en Trio quand l'équipe finit le niveau.",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -17822,7 +17948,14 @@
     "data/achievements/achievements.json",
     "ui/screens/AdminEnemiesDelete.cpp",
     "ui/screens/ChallengeUi.cpp",
+    "ui/screens/CoopLobbyParts.cpp",
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Communauté v{0}",
+   "where": [
+    "ui/screens/CoopLobbyParts.cpp"
    ]
   },
   {
@@ -17841,6 +17974,12 @@
    "fr": "Communauté · version {0}",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "communauté · version {0}",
+   "where": [
+    "ui/screens/CoopBoards.cpp"
    ]
   },
   {
@@ -17954,6 +18093,12 @@
    "fr": "Complet",
    "where": [
     "game/online/Raids.cpp"
+   ]
+  },
+  {
+   "fr": "complet",
+   "where": [
+    "ui/screens/CoopLobbyParts.h"
    ]
   },
   {
@@ -18590,6 +18735,13 @@
    ]
   },
   {
+   "fr": "Connectez-vous à Cosmic Online pour voir la place de votre équipe.",
+   "where": [
+    "ui/screens/CoopBoards.cpp",
+    "ui/screens/OnlineRankingScene.cpp"
+   ]
+  },
+  {
    "fr": "Connectez-vous à Cosmic Online pour voir le classement du défi et y entrer. Sans compte, le défi se joue quand même : vos résultats restent sur ce PC.",
    "where": [
     "ui/screens/ChallengesScene.cpp"
@@ -18746,6 +18898,7 @@
   {
    "fr": "Connexion impossible : replay indisponible pour l'instant.",
    "where": [
+    "ui/screens/CoopBoards.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/RaceScene.cpp"
@@ -25025,6 +25178,7 @@
    "where": [
     "game/online/Clans.cpp",
     "game/online/OnlineCoop.cpp",
+    "ui/screens/CoopBoards.cpp",
     "ui/screens/CoopGameScene.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/OnlineRankingScene.cpp",
@@ -25238,6 +25392,7 @@
   {
    "fr": "durée du replay différente du temps soumis",
    "where": [
+    "server/src/coopTimes.ts",
     "server/src/replay.ts"
    ]
   },
@@ -27073,7 +27228,8 @@
   {
    "fr": "départ éloigné du point de départ ({0})",
    "where": [
-    "server/src/coopRace.ts"
+    "server/src/coopRace.ts",
+    "server/src/coopTimes.ts"
    ]
   },
   {
@@ -27150,7 +27306,8 @@
   {
    "fr": "déplacements impossibles ({0})",
    "where": [
-    "server/src/coopRace.ts"
+    "server/src/coopRace.ts",
+    "server/src/coopTimes.ts"
    ]
   },
   {
@@ -28185,6 +28342,7 @@
     "ui/screens/AdminBackups.cpp",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminTasMap.cpp",
+    "ui/screens/CoopLobbyParts.cpp",
     "ui/screens/TrainingSession.cpp"
    ]
   },
@@ -29614,6 +29772,7 @@
    "fr": "entier attendu",
    "where": [
     "server/src/community.ts",
+    "server/src/coopTimes.ts",
     "server/src/globe.ts"
    ]
   },
@@ -30179,9 +30338,16 @@
    ]
   },
   {
+   "fr": "entrées des joueurs absentes du replay",
+   "where": [
+    "server/src/coopTimes.ts"
+   ]
+  },
+  {
    "fr": "entrées différentes de celles relayées en ligne",
    "where": [
-    "server/src/coopRace.ts"
+    "server/src/coopRace.ts",
+    "server/src/coopTimes.ts"
    ]
   },
   {
@@ -30193,6 +30359,7 @@
   {
    "fr": "entrées enregistrées plus courtes que la partie",
    "where": [
+    "server/src/coopTimes.ts",
     "server/src/replay.ts"
    ]
   },
@@ -31065,7 +31232,7 @@
   {
    "fr": "expire dans {0}",
    "where": [
-    "ui/screens/RaidTestInviteScene.cpp"
+    "ui/screens/RaidTestAnswer.cpp"
    ]
   },
   {
@@ -31073,7 +31240,7 @@
    "where": [
     "ui/online/RaidTestGuests.cpp",
     "ui/screens/ProjectsScene.cpp",
-    "ui/screens/RaidTestInviteScene.cpp"
+    "ui/screens/RaidTestAnswer.cpp"
    ]
   },
   {
@@ -31237,9 +31404,21 @@
    ]
   },
   {
+   "fr": "EXTRÊME : mêmes règles qu'en solo, aucune vie de plus ; classée à la progression.",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "EXTRÊME : une seule vie",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
+   ]
+  },
+  {
+   "fr": "EXTRÊME · progression",
+   "where": [
+    "game/coop/CoopLevels.cpp"
    ]
   },
   {
@@ -31685,6 +31864,7 @@
     "ui/screens/AdminTasCurve.cpp",
     "ui/screens/ClanScene.cpp",
     "ui/screens/CommunityPublishScene.cpp",
+    "ui/screens/CoopBoards.cpp",
     "ui/screens/CoopLobbyScene.cpp",
     "ui/screens/GhostOptionsScene.cpp",
     "ui/screens/GiftsScene.cpp",
@@ -32086,6 +32266,7 @@
    "where": [
     "server/src/challenges.ts",
     "server/src/coopRace.ts",
+    "server/src/coopTimes.ts",
     "server/src/race.ts",
     "server/src/records.ts"
    ]
@@ -32601,6 +32782,7 @@
    "fr": "fin du niveau absente du replay",
    "where": [
     "server/src/coopRace.ts",
+    "server/src/coopTimes.ts",
     "server/src/race.ts",
     "server/src/replay.ts"
    ]
@@ -36652,6 +36834,12 @@
    ]
   },
   {
+   "fr": "Hors classement : au temps, seul un niveau terminé par l'équipe est classé.",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Hors classement : ce temps n'est ni envoyé ni gardé comme meilleur temps.",
    "where": [
     "ui/screens/ChallengesScene.cpp"
@@ -37253,6 +37441,7 @@
     "ui/screens/CollectionScene.cpp",
     "ui/screens/CommunityPublishScene.cpp",
     "ui/screens/ContentManagerScene.cpp",
+    "ui/screens/CoopLobbyParts.h",
     "ui/screens/CoopLobbyScene.cpp",
     "ui/screens/GameScene.cpp",
     "ui/screens/GhostSetupScene.cpp",
@@ -37271,7 +37460,7 @@
     "ui/screens/RaidGameScene.cpp",
     "ui/screens/RaidResultsScene.cpp",
     "ui/screens/RaidRosterScene.cpp",
-    "ui/screens/RaidTestInviteScene.cpp",
+    "ui/screens/RaidTestAnswer.cpp",
     "ui/screens/ReplayCompareSetupScene.cpp",
     "ui/screens/ReplayScene.cpp",
     "ui/screens/ResultsScene.cpp",
@@ -39164,6 +39353,7 @@
   {
    "fr": "Invitation introuvable.",
    "where": [
+    "server/src/coopRooms.ts",
     "server/src/projects.ts",
     "server/src/raidTests.ts"
    ]
@@ -39243,7 +39433,7 @@
    ]
   },
   {
-   "fr": "Invitations reçues",
+   "fr": "Invitations reçues ({0})",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
    ]
@@ -39318,12 +39508,6 @@
    ]
   },
   {
-   "fr": "invité",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
-   ]
-  },
-  {
    "fr": "invité au lancement",
    "where": [
     "ui/online/RaidTestGuests.cpp"
@@ -39345,6 +39529,12 @@
    "fr": "Invité par {0}",
    "where": [
     "ui/screens/ClanScene.cpp"
+   ]
+  },
+  {
+   "fr": "invité · en attente",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -39927,7 +40117,8 @@
   {
    "fr": "joueur inconnu",
    "where": [
-    "server/src/coopRace.ts"
+    "server/src/coopRace.ts",
+    "server/src/coopTimes.ts"
    ]
   },
   {
@@ -40042,7 +40233,8 @@
   {
    "fr": "joueur {0}",
    "where": [
-    "server/src/coopRace.ts"
+    "server/src/coopRace.ts",
+    "server/src/coopTimes.ts"
    ]
   },
   {
@@ -41053,6 +41245,12 @@
    ]
   },
   {
+   "fr": "L'hôte a annulé votre invitation.",
+   "where": [
+    "game/coop/NetCoopLink.cpp"
+   ]
+  },
+  {
    "fr": "L'hôte a quitté la partie.",
    "where": [
     "game/coop/NetCoopLink.cpp"
@@ -41727,12 +41925,6 @@
    "fr": "La connexion automatique conserve un jeton de session protégé par votre compte Windows (ou lisible seulement par votre utilisateur sous Linux). Le mot de passe n'est jamais enregistré.",
    "where": [
     "ui/screens/OnlineAccountScene.cpp"
-   ]
-  },
-  {
-   "fr": "la coopération se joue sur les niveaux EXTRÊME",
-   "where": [
-    "server/src/coop.ts"
    ]
   },
   {
@@ -42671,7 +42863,8 @@
   {
    "fr": "La partie a déjà commencé.",
    "where": [
-    "server/src/coop.ts"
+    "server/src/coop.ts",
+    "server/src/coopRooms.ts"
    ]
   },
   {
@@ -44097,6 +44290,7 @@
   {
    "fr": "Le classement de ce niveau est désactivé.",
    "where": [
+    "server/src/coopTimes.ts",
     "server/src/levels.ts"
    ]
   },
@@ -46372,6 +46566,7 @@
    "fr": "Le replay de cette tentative a déjà été envoyé.",
    "where": [
     "server/src/coopRace.ts",
+    "server/src/coopTimes.ts",
     "server/src/race.ts"
    ]
   },
@@ -46393,6 +46588,7 @@
     "server/src/challenges.ts",
     "server/src/community.ts",
     "server/src/coopRace.ts",
+    "server/src/coopTimes.ts",
     "server/src/race.ts",
     "server/src/records.ts"
    ]
@@ -49905,6 +50101,12 @@
    ]
   },
   {
+   "fr": "Listé dans « Salons publics » : tout joueur connecté peut entrer.",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "Lituanie",
    "where": [
     "data/online/countries.json",
@@ -51251,6 +51453,30 @@
    ]
   },
   {
+   "fr": "Meilleur temps de chaque équipe de deux joueurs, niveau terminé : jamais mélangé au solo ni au Trio.",
+   "where": [
+    "ui/screens/CoopBoards.cpp"
+   ]
+  },
+  {
+   "fr": "Meilleur temps de chaque équipe de deux, niveau terminé",
+   "where": [
+    "ui/screens/OnlineRankingScene.cpp"
+   ]
+  },
+  {
+   "fr": "Meilleur temps de chaque équipe de trois joueurs, niveau terminé : jamais mélangé au solo ni au Duo.",
+   "where": [
+    "ui/screens/CoopBoards.cpp"
+   ]
+  },
+  {
+   "fr": "Meilleur temps de chaque équipe de trois, niveau terminé",
+   "where": [
+    "ui/screens/OnlineRankingScene.cpp"
+   ]
+  },
+  {
    "fr": "Meilleur temps mondial",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
@@ -52400,9 +52626,10 @@
     "game/online/OnlineRecord.cpp",
     "ui/screens/AdminRaids.cpp",
     "ui/screens/AdminScene.cpp",
+    "ui/screens/CoopLobbyParts.h",
     "ui/screens/OnlineMigration.cpp",
     "ui/screens/RaidGameScene.cpp",
-    "ui/screens/RaidTestInviteScene.cpp"
+    "ui/screens/RaidTestAnswer.cpp"
    ]
   },
   {
@@ -53938,12 +54165,6 @@
    ]
   },
   {
-   "fr": "Mêmes règles qu'en solo : aucune vie de plus.",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
-   ]
-  },
-  {
    "fr": "N",
    "where": [
     "ui/screens/NotificationsScene.cpp"
@@ -54562,6 +54783,7 @@
    "fr": "Niveau introuvable.",
    "where": [
     "server/src/community.ts",
+    "server/src/coopTimes.ts",
     "server/src/workshop.ts",
     "ui/screens/CommunityPublishScene.cpp"
    ]
@@ -54868,6 +55090,7 @@
   {
    "fr": "Niveaux de la communauté",
    "where": [
+    "ui/screens/CoopLobbyScene.cpp",
     "ui/screens/OnlineLevelsScene.cpp"
    ]
   },
@@ -54923,18 +55146,6 @@
    "fr": "Niveaux EXTRÊME : « Réessayer en entraînement » après une chute réapparaît sur place, clignotant et protégé un instant ; un bandeau rappelle que la partie est hors classements (R recommence).",
    "where": [
     "data/news/changelog.json"
-   ]
-  },
-  {
-   "fr": "Niveaux EXTRÊME de la communauté",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
-   ]
-  },
-  {
-   "fr": "Niveaux EXTRÊME à 2 ou 3 joueurs · une seule vie chacun · classement par équipe",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -55305,6 +55516,7 @@
    "fr": "nombre d'images incohérent avec la durée",
    "where": [
     "server/src/coopRace.ts",
+    "server/src/coopTimes.ts",
     "server/src/race.ts",
     "server/src/replay.ts"
    ]
@@ -56441,6 +56653,7 @@
   {
    "fr": "n° {0}",
    "where": [
+    "ui/screens/CoopBoards.cpp",
     "ui/screens/StatisticsBoss.cpp",
     "ui/screens/StatisticsLevels.cpp"
    ]
@@ -57128,6 +57341,12 @@
    "fr": "Océan de nébuleuse",
    "where": [
     "data/music/tracks.json"
+   ]
+  },
+  {
+   "fr": "official ou community",
+   "where": [
+    "server/src/coopTimes.ts"
    ]
   },
   {
@@ -58608,7 +58827,8 @@
    "fr": "par",
    "where": [
     "ui/screens/AdminCalendar.cpp",
-    "ui/screens/ChallengesScene.cpp"
+    "ui/screens/ChallengesScene.cpp",
+    "ui/screens/CoopLobbyParts.cpp"
    ]
   },
   {
@@ -58698,12 +58918,6 @@
    ]
   },
   {
-   "fr": "par un joueur · version {0}",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
-   ]
-  },
-  {
    "fr": "Par votre groupe : son tableau des contributions est dans la pause, menu du raid.",
    "where": [
     "ui/screens/HudEditorScene.cpp",
@@ -58789,12 +59003,6 @@
    "fr": "par {0} (vous)",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
-   ]
-  },
-  {
-   "fr": "par {0} · version {1}",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -59141,6 +59349,12 @@
    ]
   },
   {
+   "fr": "partie commencée : revenir",
+   "where": [
+    "ui/screens/CoopLobbyParts.cpp"
+   ]
+  },
+  {
    "fr": "partie complète du {0}",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
@@ -59161,7 +59375,8 @@
   {
    "fr": "partie de défi : elle ne compte que pour son défi",
    "where": [
-    "server/src/coopRace.ts"
+    "server/src/coopRace.ts",
+    "server/src/coopTimes.ts"
    ]
   },
   {
@@ -61948,6 +62163,12 @@
    ]
   },
   {
+   "fr": "Place libre : un ami invité, ou tout joueur connecté (salon public), la prend en entrant.",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "Place libre : un joueur du réseau local la prend en rejoignant la partie.",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -62274,6 +62495,12 @@
    "fr": "Planète inconnue : {0} (le niveau sera rattaché à Sylvanox)",
    "where": [
     "packaging/PackageExporter.cpp"
+   ]
+  },
+  {
+   "fr": "planète pas encore ouverte",
+   "where": [
+    "game/coop/CoopLevels.cpp"
    ]
   },
   {
@@ -64027,7 +64254,8 @@
   {
    "fr": "position hors du niveau ({0})",
    "where": [
-    "server/src/coopRace.ts"
+    "server/src/coopRace.ts",
+    "server/src/coopTimes.ts"
    ]
   },
   {
@@ -64840,6 +65068,7 @@
   {
    "fr": "Privé",
    "where": [
+    "ui/screens/CoopLobbyScene.cpp",
     "ui/screens/ProjectsScene.cpp"
    ]
   },
@@ -64847,6 +65076,12 @@
    "fr": "Privé (membres seulement)",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Privé : seuls vos amis invités entrent.",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -65773,12 +66008,25 @@
    ]
   },
   {
+   "fr": "Public",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "public",
    "where": [
+    "ui/screens/CoopLobbyScene.cpp",
     "ui/screens/OnlineAccountScene.cpp",
     "ui/screens/OnlineSettingsScene.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/SocialScene.cpp"
+   ]
+  },
+  {
+   "fr": "Public : listé pour tous les joueurs connectés jusqu'à ce qu'il soit complet.",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -67039,7 +67287,7 @@
   {
    "fr": "Raid complet simulé : {0} joueurs en 7 groupes · vous jouez dans le Groupe {1} à la place d'un joueur simulé.",
    "where": [
-    "ui/screens/RaidTestInviteScene.cpp"
+    "ui/screens/RaidTestAnswer.cpp"
    ]
   },
   {
@@ -68132,12 +68380,6 @@
    ]
   },
   {
-   "fr": "Recherche des niveaux EXTRÊME…",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
-   ]
-  },
-  {
    "fr": "Recherche des niveaux qui l'utilisent…",
    "where": [
     "ui/screens/AdminEnemiesDelete.cpp"
@@ -68147,6 +68389,12 @@
    "fr": "Recherche des niveaux qui ont exactement les mêmes touches…",
    "where": [
     "ui/screens/LevelPowerKeysScene.cpp"
+   ]
+  },
+  {
+   "fr": "Recherche des niveaux…",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -68901,6 +69149,7 @@
    "where": [
     "ui/screens/ClanRaids.cpp",
     "ui/screens/ClanScene.cpp",
+    "ui/screens/CoopLobbyParts.cpp",
     "ui/screens/OnlineSettingsScene.cpp",
     "ui/screens/ProjectsScene.cpp",
     "ui/screens/RaidEventScene.cpp",
@@ -69925,7 +70174,8 @@
   {
    "fr": "replay d'équipe attendu (format 5)",
    "where": [
-    "server/src/coopRace.ts"
+    "server/src/coopRace.ts",
+    "server/src/coopTimes.ts"
    ]
   },
   {
@@ -69988,6 +70238,7 @@
    "fr": "Replay illisible : {0}",
    "where": [
     "game/online/DailyChallenges.cpp",
+    "ui/screens/CoopBoards.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/RaceScene.cpp",
@@ -70008,6 +70259,7 @@
     "server/src/challenges.ts",
     "server/src/community.ts",
     "server/src/coopRace.ts",
+    "server/src/coopTimes.ts",
     "server/src/race.ts",
     "server/src/records.ts"
    ]
@@ -70042,6 +70294,7 @@
   {
    "fr": "Replay indisponible ({0}).",
    "where": [
+    "ui/screens/CoopBoards.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/RaceScene.cpp"
@@ -71098,6 +71351,7 @@
   {
    "fr": "Revenir dans le test",
    "where": [
+    "ui/screens/CoopLobbyParts.cpp",
     "ui/screens/RaidTestInviteScene.cpp"
    ]
   },
@@ -72173,7 +72427,8 @@
   {
    "fr": "réanimations incohérentes",
    "where": [
-    "server/src/coopRace.ts"
+    "server/src/coopRace.ts",
+    "server/src/coopTimes.ts"
    ]
   },
   {
@@ -72871,7 +73126,14 @@
   {
    "fr": "Réponse envoyée au serveur…",
    "where": [
+    "ui/screens/CoopLobbyScene.cpp",
     "ui/screens/RaidTestInviteScene.cpp"
+   ]
+  },
+  {
+   "fr": "Réponse impossible.",
+   "where": [
+    "ui/screens/RaidTestAnswer.cpp"
    ]
   },
   {
@@ -73973,7 +74235,26 @@
   {
    "fr": "Salon introuvable.",
    "where": [
-    "server/src/coop.ts"
+    "server/src/coop.ts",
+    "server/src/coopRooms.ts"
+   ]
+  },
+  {
+   "fr": "Salon privé : sur invitation de l'hôte.",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Salon public : tout joueur connecté peut entrer.",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Salons publics ({0})",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -74759,7 +75040,7 @@
     "game/online/Raids.cpp",
     "game/records/Records.cpp",
     "ui/screens/ClanScene.cpp",
-    "ui/screens/CoopGameScene.cpp",
+    "ui/screens/CoopBoards.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/OnlineRankingScene.cpp",
     "ui/screens/OnlineThreadScene.cpp",
@@ -76287,6 +76568,12 @@
    "where": [
     "game/online/RoomWatch.cpp",
     "ui/screens/SpectateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Seuls vos amis invités entrent.",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -80174,7 +80461,8 @@
   {
    "fr": "taille d'équipe différente du replay",
    "where": [
-    "server/src/coopRace.ts"
+    "server/src/coopRace.ts",
+    "server/src/coopTimes.ts"
    ]
   },
   {
@@ -80589,6 +80877,12 @@
    ]
   },
   {
+   "fr": "temps au-delà de la limite du niveau",
+   "where": [
+    "server/src/coopTimes.ts"
+   ]
+  },
+  {
    "fr": "Temps classé",
    "where": [
     "game/online/OnlineService.cpp"
@@ -80610,6 +80904,30 @@
    "fr": "TEMPS D'ENTRAÎNEMENT  {0}",
    "where": [
     "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Temps d'équipe non envoyé",
+   "where": [
+    "game/online/OnlineCoop.cpp"
+   ]
+  },
+  {
+   "fr": "Temps d'équipe refusé",
+   "where": [
+    "game/online/OnlineCoop.cpp"
+   ]
+  },
+  {
+   "fr": "Temps d'équipe refusé par le serveur : replay non conforme.",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Temps d'équipe vérifié",
+   "where": [
+    "game/online/OnlineCoop.cpp"
    ]
   },
   {
@@ -80659,6 +80977,12 @@
    "fr": "temps de l'Or (ms)",
    "where": [
     "server/src/challengeSpec.mjs"
+   ]
+  },
+  {
+   "fr": "Temps de l'équipe :",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
    ]
   },
   {
@@ -80765,6 +81089,12 @@
    ]
   },
   {
+   "fr": "temps impossible (sous le minimum du niveau)",
+   "where": [
+    "server/src/coopTimes.ts"
+   ]
+  },
+  {
    "fr": "Temps inconnu : aucune course complète ni aucun entraînement n'a fait ce segment seul.",
    "where": [
     "ui/screens/SobMontageScene.cpp"
@@ -80804,6 +81134,12 @@
    "fr": "Temps joué ({0})",
    "where": [
     "ui/screens/OnlineMigration.cpp"
+   ]
+  },
+  {
+   "fr": "Temps joué :",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
    ]
   },
   {
@@ -81049,6 +81385,7 @@
    "where": [
     "server/src/community.ts",
     "server/src/coopRace.ts",
+    "server/src/coopTimes.ts",
     "server/src/race.ts"
    ]
   },
@@ -81081,6 +81418,7 @@
    "fr": "Tentative introuvable.",
    "where": [
     "server/src/coopRace.ts",
+    "server/src/coopTimes.ts",
     "server/src/devices.ts",
     "server/src/race.ts",
     "server/src/workshop.ts"
@@ -81515,6 +81853,12 @@
    ]
   },
   {
+   "fr": "terminez d'abord « {0} »",
+   "where": [
+    "game/coop/CoopLevels.cpp"
+   ]
+  },
+  {
    "fr": "Terminez le niveau, ou entraînez chacun de ses segments, pour voir vos meilleurs segments à la suite.",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
@@ -81900,6 +82244,12 @@
    "fr": "Test avec joueurs invités : ouverture sur le serveur…",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Test d'Asterion",
+   "where": [
+    "ui/screens/CoopLobbyParts.cpp"
    ]
   },
   {
@@ -83284,6 +83634,12 @@
    ]
   },
   {
+   "fr": "Tous les niveaux à 2 ou 3 joueurs · classements Duo et Trio",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "Tous les nombres des fiches viennent des règles que lisent les combats eux-mêmes : une fiche suit son Gigaboss quand ses données changent. Statistiques des boss › Fiche et les fiches des raids partagent la même liste d'attaques dépliables.",
    "where": [
     "data/news/changelog.json"
@@ -84325,6 +84681,7 @@
    "where": [
     "game/online/Clans.cpp",
     "game/online/OnlineCoop.cpp",
+    "ui/screens/CoopBoards.cpp",
     "ui/screens/CoopGameScene.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/OnlineRankingScene.cpp",
@@ -84844,6 +85201,7 @@
   {
    "fr": "Téléchargement du replay…",
    "where": [
+    "ui/screens/CoopBoards.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/RaceScene.cpp",
@@ -85144,6 +85502,7 @@
   {
    "fr": "Un administrateur",
    "where": [
+    "ui/screens/CoopLobbyParts.cpp",
     "ui/screens/RaidTestInviteScene.cpp"
    ]
   },
@@ -85166,7 +85525,7 @@
    ]
   },
   {
-   "fr": "Un administrateur vous invite ({0}) : répondez dans NOTIFICATIONS, sous 3 minutes.",
+   "fr": "Un administrateur vous invite ({0}) : répondez sous 3 minutes dans COOPÉRATION (Invitations reçues) ou NOTIFICATIONS.",
    "where": [
     "game/online/OnlineService.cpp"
    ]
@@ -85801,7 +86160,8 @@
   {
    "fr": "Un joueur",
    "where": [
-    "server/src/notifications.ts"
+    "server/src/notifications.ts",
+    "ui/screens/CoopLobbyParts.cpp"
    ]
   },
   {
@@ -85910,6 +86270,12 @@
    "fr": "Un niveau a changé entre-temps, ou l'entité est déjà supprimée : rouvrez la fenêtre.",
    "where": [
     "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
+   "fr": "Un niveau EXTRÊME se classe à la progression (course à la vérification), pas au temps.",
+   "where": [
+    "server/src/coopTimes.ts"
    ]
   },
   {
@@ -86261,7 +86627,7 @@
   {
    "fr": "Un test d'Asterion (réglages illisibles pour cette version du jeu : mettez-la à jour).",
    "where": [
-    "ui/screens/RaidTestInviteScene.cpp"
+    "ui/screens/RaidTestAnswer.cpp"
    ]
   },
   {
@@ -87358,7 +87724,7 @@
   {
    "fr": "Une zone : {0} · {1} places · vous jouez à la place d'un joueur simulé.",
    "where": [
-    "ui/screens/RaidTestInviteScene.cpp"
+    "ui/screens/RaidTestAnswer.cpp"
    ]
   },
   {
@@ -87371,6 +87737,12 @@
    "fr": "Une épave gît sous l'eau... une barrière de phase en garde l'entrée.",
    "where": [
     "data/levels/glacior_02.json"
+   ]
+  },
+  {
+   "fr": "Une équipe = ses joueurs exacts · jamais mélangé au solo",
+   "where": [
+    "ui/screens/OnlineRankingScene.cpp"
    ]
   },
   {
@@ -88667,6 +89039,7 @@
   {
    "fr": "verrouillé",
    "where": [
+    "game/coop/CoopLevels.cpp",
     "ui/screens/FilmCatalog.cpp",
     "ui/screens/RaidBranchScene.cpp"
    ]
@@ -88819,6 +89192,8 @@
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/CommunityPublishScene.cpp",
     "ui/screens/ContentManagerScene.cpp",
+    "ui/screens/CoopBoards.cpp",
+    "ui/screens/CoopLobbyParts.h",
     "ui/screens/CoopLobbyScene.cpp",
     "ui/screens/GameScene.cpp",
     "ui/screens/GhostSetupScene.cpp",
@@ -88842,6 +89217,12 @@
    "fr": "Version argentée des sessions de rattrapage d'Asterion : écorce d'argent, visière cyan, écharpe de nacre.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "version attendue",
+   "where": [
+    "server/src/coopTimes.ts"
    ]
   },
   {
@@ -88891,6 +89272,7 @@
    "where": [
     "server/src/community.ts",
     "server/src/coopRace.ts",
+    "server/src/coopTimes.ts",
     "server/src/race.ts"
    ]
   },
@@ -88916,7 +89298,8 @@
   {
    "fr": "version des règles de coopération différente",
    "where": [
-    "server/src/coopRace.ts"
+    "server/src/coopRace.ts",
+    "server/src/coopTimes.ts"
    ]
   },
   {
@@ -89011,6 +89394,12 @@
    ]
   },
   {
+   "fr": "Version du niveau introuvable.",
+   "where": [
+    "server/src/coopTimes.ts"
+   ]
+  },
+  {
    "fr": "Version du projet gardée",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp"
@@ -89039,6 +89428,7 @@
    "fr": "Version introuvable.",
    "where": [
     "server/src/community.ts",
+    "server/src/coopTimes.ts",
     "server/src/projects.ts",
     "server/src/releases.ts"
    ]
@@ -89098,6 +89488,12 @@
    "fr": "Version {0} installée",
    "where": [
     "game/progression/NewsCenter.cpp"
+   ]
+  },
+  {
+   "fr": "version {0} · {1}",
+   "where": [
+    "game/coop/CoopLevels.h"
    ]
   },
   {
@@ -90835,6 +91231,30 @@
    ]
   },
   {
+   "fr": "Votre équipe : n° {0} en {1}",
+   "where": [
+    "ui/screens/OnlineRankingScene.cpp"
+   ]
+  },
+  {
+   "fr": "votre équipe : n° {0} en {1}",
+   "where": [
+    "ui/screens/CoopBoards.cpp"
+   ]
+  },
+  {
+   "fr": "Votre équipe : n° {0} en {1}.",
+   "where": [
+    "ui/screens/CoopBoards.cpp"
+   ]
+  },
+  {
+   "fr": "Votre équipe n'est pas encore classée ici.",
+   "where": [
+    "ui/screens/CoopBoards.cpp"
+   ]
+  },
+  {
    "fr": "Vous",
    "where": [
     "editors/level_editor/LevelEditorChat.cpp",
@@ -91062,7 +91482,8 @@
   {
    "fr": "Vous n'êtes pas dans cette équipe.",
    "where": [
-    "server/src/coopRace.ts"
+    "server/src/coopRace.ts",
+    "server/src/coopTimes.ts"
    ]
   },
   {
@@ -91485,7 +91906,7 @@
    ]
   },
   {
-   "fr": "Vous êtes l'hôte : invitez un ou deux amis ; ils rejoignent depuis leur écran de coopération.",
+   "fr": "Vous êtes l'hôte : invitez un ou deux amis, ou ouvrez le salon à tous.",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
    ]
@@ -93061,9 +93482,9 @@
    ]
   },
   {
-   "fr": "{0} : 1re équipe {1} · {2} %",
+   "fr": "{0} : 1re équipe {1} · {2}",
    "where": [
-    "ui/screens/CoopGameScene.cpp"
+    "ui/screens/CoopBoards.cpp"
    ]
   },
   {
@@ -93087,7 +93508,7 @@
   {
    "fr": "{0} : aucune équipe classée pour l'instant.",
    "where": [
-    "ui/screens/CoopGameScene.cpp"
+    "ui/screens/CoopBoards.cpp"
    ]
   },
   {
@@ -96597,6 +97018,7 @@
   {
    "fr": "{0} réanimation",
    "where": [
+    "ui/screens/CoopBoards.cpp",
     "ui/screens/OnlineRankingScene.cpp",
     "ui/screens/OnlineThreadScene.cpp",
     "ui/screens/RaceScene.cpp"
@@ -96617,6 +97039,7 @@
   {
    "fr": "{0} réanimations",
    "where": [
+    "ui/screens/CoopBoards.cpp",
     "ui/screens/OnlineRankingScene.cpp",
     "ui/screens/OnlineThreadScene.cpp",
     "ui/screens/RaceScene.cpp"
@@ -96974,6 +97397,18 @@
    ]
   },
   {
+   "fr": "{0} tentative attend la confirmation de chaque joueur.",
+   "where": [
+    "ui/screens/CoopBoards.cpp"
+   ]
+  },
+  {
+   "fr": "{0} tentative d'équipe attend ses confirmations.",
+   "where": [
+    "ui/screens/OnlineRankingScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} tentative d'équipe en cours de vérification.",
    "where": [
     "ui/screens/OnlineRankingScene.cpp",
@@ -97002,6 +97437,18 @@
    "fr": "{0} tentatives",
    "where": [
     "ui/screens/StatisticsBoss.cpp"
+   ]
+  },
+  {
+   "fr": "{0} tentatives attendent la confirmation de chaque joueur.",
+   "where": [
+    "ui/screens/CoopBoards.cpp"
+   ]
+  },
+  {
+   "fr": "{0} tentatives d'équipe attendent leurs confirmations.",
+   "where": [
+    "ui/screens/OnlineRankingScene.cpp"
    ]
   },
   {
@@ -97189,7 +97636,7 @@
    ]
   },
   {
-   "fr": "{0} vous invite ({1}) : répondez dans NOTIFICATIONS, sous 3 minutes.",
+   "fr": "{0} vous invite ({1}) : répondez sous 3 minutes dans COOPÉRATION (Invitations reçues) ou NOTIFICATIONS.",
    "where": [
     "game/online/OnlineService.cpp"
    ]
@@ -97734,7 +98181,7 @@
    "fr": "{0} · Vestiaire",
    "where": [
     "ui/screens/RaidGameScene.cpp",
-    "ui/screens/RaidTestInviteScene.cpp"
+    "ui/screens/RaidTestAnswer.cpp"
    ]
   },
   {
@@ -98072,7 +98519,19 @@
    ]
   },
   {
+   "fr": "{0} équipe · temps vérifiés avec le replay",
+   "where": [
+    "ui/screens/OnlineRankingScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} équipes · meilleure progression de chacune",
+   "where": [
+    "ui/screens/OnlineRankingScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} équipes · temps vérifiés avec le replay",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
    ]
@@ -98276,6 +98735,12 @@
    "fr": "{0}/{1} en ligne",
    "where": [
     "ui/online/PresenceList.cpp"
+   ]
+  },
+  {
+   "fr": "{0}/{1} joueurs",
+   "where": [
+    "ui/screens/CoopLobbyParts.cpp"
    ]
   },
   {
@@ -98727,6 +99192,12 @@
   },
   {
    "fr": "« {0} » en {1} : {2} %. Classée dès que chaque joueur l'a confirmée depuis son compte.",
+   "where": [
+    "game/online/OnlineCoop.cpp"
+   ]
+  },
+  {
+   "fr": "« {0} » en {1} : {2}. Classé dès que chaque joueur l'a confirmé depuis son compte.",
    "where": [
     "game/online/OnlineCoop.cpp"
    ]
@@ -101089,6 +101560,7 @@
   {
    "fr": "équipe incomplète",
    "where": [
+    "ui/screens/CoopBoards.cpp",
     "ui/screens/OnlineRankingScene.cpp",
     "ui/screens/OnlineThreadScene.cpp",
     "ui/screens/RaceScene.cpp"
@@ -101713,7 +102185,8 @@
   {
    "fr": "événements incohérents ({0})",
    "where": [
-    "server/src/coopRace.ts"
+    "server/src/coopRace.ts",
+    "server/src/coopTimes.ts"
    ]
   },
   {

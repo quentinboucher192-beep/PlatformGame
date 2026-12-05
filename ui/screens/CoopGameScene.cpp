@@ -29,6 +29,7 @@
 #include "game/powers/PowerKeys.h"
 #include "game/powers/Powers.h"
 #include "game/race/Race.h"
+#include "ui/screens/CoopBoards.h"
 #include "ui/screens/DeviceLostUi.h"
 #include "ui/screens/DownedView.h"
 #include "ui/screens/LevelPowerKeysScene.h"
@@ -445,10 +446,16 @@ public:
     /// its own account; the host (player 1 on one PC) sends it with the team replay. Ranked only
     /// when every player has an account and confirmed it.
     void submitRanking(bool completed, const RaceProgress& p) {
-        if (!replay_ || replay_->inputs.empty() || endScore_ < 0.1f) return;
+        // 2.121: an EXTRÊME level by progression; every other level by time, once finished (docs/COOP.md § 13).
+        const bool extreme = boardRef().extreme;
+        if (!replay_ || replay_->inputs.empty() || (extreme && endScore_ < 0.1f)) return;
         if (setup_.mode == CoopSetup::Mode::SamePc) {
             // An account opens only on its own computer (2.47): players 2 and 3 have none here.
             rankNote_ = "Hors classement : une partie sur un même PC n'est pas classée (chacun joue avec son compte sur son PC).";
+            return;
+        }
+        if (!extreme && !completed) {
+            rankNote_ = "Hors classement : au temps, seul un niveau terminé par l'équipe est classé.";
             return;
         }
         bool accounts = true;
@@ -466,6 +473,10 @@ public:
         rankNote_ = "Tentative envoyée pour le classement " + std::string(ids.size() >= 3 ? "Trio" : "Duo") +
                     " : classée dès que chaque joueur l'a confirmée depuis son compte.";
         if (!submitter) return;
+        if (!extreme) {
+            submitTime(ids);
+            return;
+        }
         OnlineService::RaceAttempt a;
         if (!setup_.communityId.empty()) {
             // 2.63.5: a community level's Duo / Trio boards, per version (no clan points: those
@@ -489,6 +500,26 @@ public:
         a.estimate = endScore_;
         const char* mode = setup_.mode == CoopSetup::Mode::Online ? "online" : setup_.mode == CoopSetup::Mode::Lan ? "lan" : "same_pc";
         g_.online.submitCoopAttempt(std::move(a), mode, ids, replay_->encode());
+    }
+
+    /// 2.121: the host sends the team's time (a level that is not EXTRÊME, finished): the board follows its answer.
+    void submitTime(const std::vector<std::string>& ids) {
+        const coopboard::Ref ref = boardRef();
+        if (ref.kind == "official" && ref.levelHash.empty()) return;
+        OnlineService::RaceAttempt a;
+        a.kind = ref.kind;
+        a.levelId = ref.levelId;
+        a.levelHash = ref.levelHash;
+        a.version = ref.version;
+        a.title = level_.name;
+        a.attemptId = replay_->attemptId;
+        a.timeMs = static_cast<int64_t>(std::llround(static_cast<double>(endTime_) * 1000.0));
+        const char* mode = setup_.mode == CoopSetup::Mode::Online ? "online" : setup_.mode == CoopSetup::Mode::Lan ? "lan" : "same_pc";
+        g_.online.submitCoopTime(std::move(a), mode, ids, replay_->encode(), [this, life = std::weak_ptr<int>(life_)](const std::string& status, int) {
+            if (life.expired()) return;
+            if (status == "VERIFIED") loadBoard();
+            else if (status == "REJECTED") rankNote_ = "Temps d'équipe refusé par le serveur : replay non conforme.";
+        });
     }
 
     // ---------------------------------------------------------------- frame update
@@ -1128,6 +1159,10 @@ public:
     /// The board of this level for this team's size (Duo or Trio): kind, id and version or hash.
     std::string boardKind() const { return setup_.communityId.empty() ? "official" : "community"; }
     std::string boardLevel() const { return setup_.communityId.empty() ? setup_.levelId : setup_.communityId; }
+    /// 2.121: by progression (EXTRÊME) or by time (every other level).
+    coopboard::Ref boardRef() const {
+        return coopboard::of(setup_, level_, setup_.communityId.empty() ? levelHash_ : std::string(), world_ ? world_->teamSize() : static_cast<int>(setup_.seats.size()));
+    }
 
     /// 2.63.5: the best team of the level's Duo / Trio board, under the result.
     void loadBoard() {
@@ -1138,27 +1173,13 @@ public:
             return;
         }
         boardLine_ = label + " : chargement…";
-        std::string q = "/api/v1/coop/board?size=" + std::to_string(n >= 3 ? 3 : 2) + "&kind=" + boardKind() + "&level_id=" + boardLevel();
-        if (!setup_.communityId.empty()) q += "&version=" + std::to_string(setup_.communityVersion);
-        else q += "&level_hash=" + levelHash_;
-        g_.online.get(q, OnlineService::guard(life_, [this, label](const ApiResult& r) {
+        const coopboard::Ref ref = boardRef();  // 2.121: by progression (EXTRÊME) or by time
+        g_.online.get(coopboard::query(ref), OnlineService::guard(life_, [this, label, ref](const ApiResult& r) {
                           if (!r.ok) {
                               boardLine_ = label + " : " + (r.message.empty() ? std::string("indisponible.") : r.message);
                               return;
                           }
-                          const Json ranking = r.data.value("ranking", Json::array());
-                          if (!ranking.is_array() || ranking.empty()) {
-                              boardLine_ = label + " : aucune équipe classée pour l'instant.";
-                              return;
-                          }
-                          std::string names;
-                          for (const auto& p : ranking[0].value("players", Json::array())) names += (names.empty() ? "" : " + ") + jstr(p, "username");
-                          char sc[32];
-                          std::snprintf(sc, sizeof sc, "%.1f", jget<double>(ranking[0], "score", 0.0));
-                          std::string s = sc;
-                          for (char& c : s)
-                              if (c == '.') c = ',';
-                          boardLine_ = label + " : 1re équipe " + names + " · " + s + " %";
+                          boardLine_ = coopboard::bestLine(ref, r.data);
                       }),
                       false);
     }
@@ -1190,7 +1211,11 @@ public:
             for (char& c : score)
                 if (c == '.') c = ',';
             const int used = world_->revivesUsed();
-            line("Progression de l'équipe : " + score + " % · temps " + clock(endTime_), ui.theme().text);
+            // 2.121: an EXTRÊME level's progression; every other level's time (its board is by time).
+            if (boardRef().extreme) line("Progression de l'équipe : " + score + " % · temps " + clock(endTime_), ui.theme().text);
+            else
+                line(std::string(completed_ ? "Temps de l'équipe : " : "Temps joué : ") + formatRunTime(static_cast<int64_t>(std::llround(static_cast<double>(endTime_) * 1000.0))),
+                     ui.theme().text);
             line(std::to_string(used) + (used > 1 ? " réanimations utilisées" : " réanimation utilisée") + " sur " +
                      std::to_string(GameWorld::kTeamRevives) + (world_->teamIncomplete() ? " · équipe incomplète" : ""),
                  ui.theme().textDim);
@@ -1204,7 +1229,9 @@ public:
             ui.label(t, {box.x + ui.s(80), y}, fs, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
             y += ui.s(46);
         }
-        const std::string note = !rankNote_.empty() ? rankNote_ : "Course à la vérification : le serveur vérifie la tentative d'équipe avec le replay.";
+        const std::string note = !rankNote_.empty() ? rankNote_
+                                 : boardRef().extreme ? "Course à la vérification : le serveur vérifie la tentative d'équipe avec le replay."
+                                                      : "Classement au temps : le serveur vérifie la tentative d'équipe avec le replay.";
         ui.label(note, {box.center().x, y}, ui.fitFont(note, FontFace::Body, 16, box.w - ui.s(48)), ui.theme().textDim, Align::Center, FontFace::Body,
                  VAlign::Middle);
         y += ui.s(34);
@@ -1237,9 +1264,12 @@ public:
         UIContext::ButtonStyle rs;
         rs.fontSize = fs;
         rs.enabled = g_.online.usable() && (!setup_.communityId.empty() || g_.online.fingerprints().get(g_.content, setup_.levelId));
-        if (ui.button("board", {box.x + ui.s(40) + bw + gap, by, bw, bh}, boardLabel, rs))
-            g_.app.pushScene(makeRaceBoard(g_, boardKind(), boardLevel(), setup_.communityVersion, setup_.communityId.empty() ? levelHash_ : std::string(),
-                                           n >= 3 ? 3 : 2));
+        if (ui.button("board", {box.x + ui.s(40) + bw + gap, by, bw, bh}, boardLabel, rs)) {
+            if (boardRef().extreme)
+                g_.app.pushScene(makeRaceBoard(g_, boardKind(), boardLevel(), setup_.communityVersion, setup_.communityId.empty() ? levelHash_ : std::string(),
+                                               n >= 3 ? 3 : 2));
+            else g_.app.pushScene(makeCoopTimeBoard(g_, boardRef()));  // 2.121: the time board of a level that is not EXTRÊME
+        }
         UIContext::ButtonStyle ls;
         ls.fontSize = fs;
         if (ui.button("lobby", {box.x + ui.s(40) + (bw + gap) * 2.0f, by, bw, bh}, "Retour au salon", ls)) backToLobby();
