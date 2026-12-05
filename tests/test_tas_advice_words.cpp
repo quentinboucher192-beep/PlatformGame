@@ -1,4 +1,4 @@
-// 2.121 (docs/TAS.md « Conseiller l'IA »): the advice understands more — a typo (never under 4 letters, never between two
+// 2.122 (docs/TAS.md « Conseiller l'IA »): the advice understands more — a typo (never under 4 letters, never between two
 // meanings, shown corrected), the forms of a word (sautez, glissé, jumped…), numbers in words and durations (« 12f »,
 // « 100 ms », « 0,1 s »), the last press, speedrun jargon (DJ, tap, full hop, coyote…); negations, relative amounts, the
 // same maneuver kept and orders really change what the tool tries (adviceVariations), an order it cannot play is said

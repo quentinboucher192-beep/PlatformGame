@@ -1858,7 +1858,7 @@ std::string AdminTas::enemyAt(Vec2 world, float radius) const {
 std::vector<TasAdvicePower> AdminTas::advicePowers() const {
     std::vector<TasAdvicePower> out;
     const i18n::Dictionary& en = i18n::dictionary(Language::English);
-    // 2.121: the powers the level gives (at the start, its stations and tablets): another power's name is understood but
+    // 2.122: the powers the level gives (at the start, its stations and tablets): another power's name is understood but
     // never sent (« pas dans ce niveau »). The level not read yet: every power.
     std::vector<std::string> inLevel;
     const bool known = levelView_ && levelView_->state == 2;
@@ -1897,7 +1897,7 @@ Rect AdminTas::adviceRect(const Rect& bounds) const {
 
 namespace {
 
-/// 2.121: « Order: slide → jump », « Order: Dash during the jump »: the order's label in English, its steps translated one
+/// 2.122: « Order: slide → jump », « Order: Dash during the jump »: the order's label in English, its steps translated one
 /// by one (French: tasAdviceOrderLabel as it is).
 std::string orderEnglish(const TasAdvice& a, const std::vector<TasAdvicePower>& powers) {
     auto step = [&](const std::string& s) -> std::string {
@@ -1956,7 +1956,7 @@ void AdminTas::drawAdvicePopover(const Row& row, const Rect& bounds) {
         const auto tabs = tabsOf(row);
         if (static_cast<size_t>(cpTab_) < tabs.size()) section = tabs[static_cast<size_t>(cpTab_)].section;
     }
-    // The words read again when they changed (a click on a label corrects them until then); 2.121: with the words learned on
+    // The words read again when they changed (a click on a label corrects them until then); 2.122: with the words learned on
     // this computer and those whose correction was refused.
     const std::vector<TasAdvicePower> powers = advicePowers();
     const TasAdviceWords& learned = adviceWords();
@@ -2066,7 +2066,7 @@ void AdminTas::drawAdvicePopover(const Row& row, const Rect& bounds) {
             ++layout_.adviceChips;
             if (hit && c.editable) {
                 if (c.kind == TasAdviceChip::Kind::Fix && static_cast<size_t>(c.index) < advice_.fixes.size()) {
-                    // 2.121: the correction refused: the word kept as typed (parsed again: orange when not understood).
+                    // 2.122: the correction refused: the word kept as typed (parsed again: orange when not understood).
                     advice_.asTyped.push_back(advice_.fixes[static_cast<size_t>(c.index)].typed);
                     advice_.parsedFor = "\x01";
                 } else if (c.kind == TasAdviceChip::Kind::Note && static_cast<size_t>(c.index) < advice_.notes.size()) {
@@ -2082,7 +2082,7 @@ void AdminTas::drawAdvicePopover(const Row& row, const Rect& bounds) {
         }
         if (any) y += ch + ui.s(10);
     }
-    // 2.121: under each word not understood (as room allows): « Voulais-tu dire » and the closest words understood (a click
+    // 2.122: under each word not understood (as room allows): « Voulais-tu dire » and the closest words understood (a click
     // writes it in place of the word), « Apprendre ce mot » (the dictionary picks what it means).
     {
         const float sh = ui.s(24), fs = 12.0f;
@@ -2152,7 +2152,7 @@ void AdminTas::drawAdvicePopover(const Row& row, const Rect& bounds) {
         const std::vector<std::string> unknown = advice_.unknown;
         if (g_.tasTraining.sendAdvice({row.local.levelId, row.local.category}, a, &bad)) {
             say_("Conseil envoyé à l'IA du TAS : il est testé sur un cœur en priorité.", false);
-            // 2.121: the words it did not understand counted on this computer (« À ajouter ? » in « Mots compris »).
+            // 2.122: the words it did not understand counted on this computer (« À ajouter ? » in « Mots compris »).
             if (!unknown.empty()) {
                 words_.countOrange(unknown);
                 saveWords();

@@ -293,7 +293,7 @@ struct AdminTasLayout {
     std::vector<Rect> aboutTopics;
     int aboutTopic = -1, aboutShapes = 0;
     float aboutFont = 0.0f;
-    // 2.121 (docs/TAS.md « Conseiller l'IA »): in the advice's bubble, the help under the words not understood
+    // 2.122 (docs/TAS.md « Conseiller l'IA »): in the advice's bubble, the help under the words not understood
     // (« Voulais-tu dire… »: its rows, the suggestions drawn) and « Mots compris »; the dictionary's window (its box,
     // its list, « Fermer », the notions, words learned and words to add drawn; while it is open `texts` and `buttons`
     // hold the window's only).
@@ -324,7 +324,7 @@ public:
     int aboutTopic() const { return aboutTopic_; }
     void openAbout(int topic = 0);
     void closeAbout() { aboutOpen_ = false; }
-    /// 2.121: « Mots compris » (the dictionary of the advice's words, AdminTasWords.cpp), or « Apprendre ce mot » for
+    /// 2.122: « Mots compris » (the dictionary of the advice's words, AdminTasWords.cpp), or « Apprendre ce mot » for
     /// `learn` (the window then picks the notion it means); Échap / B / « Fermer » close it.
     void openWords(const std::string& learn = {});
     void closeWords();
@@ -600,7 +600,7 @@ private:
         bool focusText = false;
         std::string clicked;     // 2.106: the enemy clicked on the map to open it (its spawn object)
         std::string unresolved;  // « none » / « several »: the enemy of a « tue X » not told
-        // 2.121: the words corrected, what cannot be done (orange), the words whose correction was refused (kept as
+        // 2.122: the words corrected, what cannot be done (orange), the words whose correction was refused (kept as
         // typed), the suggestions of each word not understood (« Voulais-tu dire… »).
         std::vector<TasAdviceFix> fixes;
         std::vector<std::string> notes, asTyped;
@@ -640,7 +640,7 @@ private:
     int aboutTopic_ = 0, aboutFocus_ = 0;
     std::map<std::string, float> aboutFit_;
     void drawAbout();
-    // 2.121: « Mots compris » (AdminTasWords.cpp): open, just opened, the word being learned (empty: the dictionary),
+    // 2.122: « Mots compris » (AdminTasWords.cpp): open, just opened, the word being learned (empty: the dictionary),
     // the focus still to give, the words of this computer (read once), what a learning refused said.
     bool wordsOpen_ = false, wordsFresh_ = false, wordsLoaded_ = false;
     std::string wordsLearn_, wordsWhy_;

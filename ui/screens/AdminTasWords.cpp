@@ -1,4 +1,4 @@
-// 2.121 (docs/TAS.md « Conseiller l'IA »): « Mots compris », the dictionary of the advice's words, opened from the
+// 2.122 (docs/TAS.md « Conseiller l'IA »): « Mots compris », the dictionary of the advice's words, opened from the
 // advice's bubble of ADMINISTRATION › TAS (« Mots compris »), or to learn a word not understood (« Apprendre ce mot »).
 // Every notion the parser knows, by category, with its words in French and in English and an example in each (the
 // words of a language, shown as written: never translated); the powers the level gives; the words learned on this

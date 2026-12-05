@@ -1354,7 +1354,7 @@ longtemps sur le premier et pas longtemps sur le deuxième » donne : double sau
 (30 à 44 images), deuxième court (1 à 8 images), la zone, la section, 1 cœur · 10 min · priorité
 haute.
 
-**Un vocabulaire plus large (2.121).** L'IA reste sans modèle de langage : tout ce qui suit est une table
+**Un vocabulaire plus large (2.122).** L'IA reste sans modèle de langage : tout ce qui suit est une table
 de mots et quelques règles, dans `game/tas/TasAdvice.cpp`, testées phrase par phrase
 (`tests/test_tas_advice_words.cpp`).
 
@@ -1377,7 +1377,7 @@ de mots et quelques règles, dans `game/tas/TasAdvice.cpp`, testées phrase par 
   leur nom — **seulement ceux que le niveau donne** (au départ, ses stations, ses tablettes) : un autre
   pouvoir est compris mais dit en orange (« « Triple saut » : pas dans ce niveau ») et jamais envoyé.
 
-**Des nuances qui changent vraiment la recherche (2.121).** Le fichier des conseils gagne des champs
+**Des nuances qui changent vraiment la recherche (2.122).** Le fichier des conseils gagne des champs
 facultatifs (`noSlide`, `noDouble`, `noPowers`, `shift`, `keep`, `order`, `during` : un fichier plus ancien
 se lit comme avant, et l'outil refuse un conseil dont une valeur sort de ses bornes) ; `adviceVariations`
 (`tools/tas/Advice.cpp`) les applique, puis ne garde que les variations qui les respectent

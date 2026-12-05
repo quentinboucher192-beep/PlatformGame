@@ -259,7 +259,7 @@ const TargetWords& targetWords() {
     return w;
 }
 
-// ------------------------------------------------------------------ 2.121: the vocabulary
+// ------------------------------------------------------------------ 2.122: the vocabulary
 
 /// The vocabulary of the jumps (« Mots compris »), French and English, as written: its words folded to be matched,
 /// shown as they are in the dictionary. A line a notion and a language: « codes|lang|phrase, phrase… ». Codes: S a jump,
@@ -438,7 +438,7 @@ std::vector<Phrase> vocabulary(const std::vector<TasAdvicePower>& powers) {
     return v;
 }
 
-// ------------------------------------------------------------------ 2.121: numbers, durations
+// ------------------------------------------------------------------ 2.122: numbers, durations
 
 /// The numbers in words (« _ » between them, never a text of the screen): « dix-sept » is read as « dix » + « sept ».
 const std::map<std::string, int>& numberWords() {
@@ -517,7 +517,7 @@ Dur durationAt(const std::vector<Tok>& t, size_t i) {
     return {after - i, static_cast<int>(std::clamp<long>(std::lround(fr), 1L, 120L))};
 }
 
-// ------------------------------------------------------------------ 2.121: the words known, typos, word forms
+// ------------------------------------------------------------------ 2.122: the words known, typos, word forms
 
 /// What a known word means (a typo is corrected only towards one meaning).
 enum class Sense { Code, Word, Power, Enemy, Learned, Target, Unit, Number, Filler, Plain, Join, Marker };
@@ -716,7 +716,7 @@ std::string holdLabel(const char* press, TasAdvice::Hold h, int exact, bool keep
             else std::snprintf(b, sizeof b, "%s : %d images", press, exact);
             break;
         default:
-            // 2.121: « garde le même saut »: the best run's own hold there
+            // 2.122: « garde le même saut »: the best run's own hold there
             if (keep) std::snprintf(b, sizeof b, "%s : comme la meilleure course", press);
             else std::snprintf(b, sizeof b, "%s : toutes les durées", press);
             break;
@@ -777,7 +777,7 @@ Json TasAdvice::toJson() const {
         j["category"] = category;
         j["startFrame"] = startFrame;
     }
-    // 2.121: the nuances (only when said: an older tool reads the rest as before).
+    // 2.122: the nuances (only when said: an older tool reads the rest as before).
     if (noSlide) j["noSlide"] = true;
     if (noDouble) j["noDouble"] = true;
     if (!noPowers.empty()) j["noPowers"] = noPowers;
@@ -881,7 +881,7 @@ std::optional<TasAdvice> TasAdvice::fromJson(const Json& j) {
                 return std::nullopt;
             a.powers.push_back(id);
         }
-    // 2.121: the negations, a shift, the same maneuver, an order (each bounded: an unknown step, a power id that is no id,
+    // 2.122: the negations, a shift, the same maneuver, an order (each bounded: an unknown step, a power id that is no id,
     // a shift inside out or an order the optimizer cannot play refuse the advice).
     a.noSlide = jget<bool>(j, "noSlide", false);
     a.noDouble = jget<bool>(j, "noDouble", false);
@@ -1253,7 +1253,7 @@ TasAdviceParse tasParseAdvice(const std::string& text, const std::vector<TasAdvi
         int press = 0;
     };
     std::vector<Clause> clauses(t.empty() ? 1 : static_cast<size_t>(t.back().clause) + 1);
-    // 2.121: the steps said (an order is between two of them) and the words that order them.
+    // 2.122: the steps said (an order is between two of them) and the words that order them.
     struct Step {
         char kind = 'S';  // G a slide, S a jump, D a double jump, 1 the first press, 2 the second, P a power
         std::string power;
@@ -1469,7 +1469,7 @@ TasAdviceParse tasParseAdvice(const std::string& text, const std::vector<TasAdvi
     // The jump: as said; else a second press said makes it double, a first one (or a hold) a jump.
     if (jump == TasAdvice::Jump::Any && (secondSaid || set2)) jump = TasAdvice::Jump::Double;
     if (jump == TasAdvice::Jump::Any && (firstSaid || set1)) jump = TasAdvice::Jump::Single;
-    // 2.121: what contradicts itself is not sent (said in orange).
+    // 2.122: what contradicts itself is not sent (said in orange).
     if (a.slide && a.noSlide) {
         note("Glissade et sans glissade : contradictoires");
         a.slide = a.noSlide = false;
@@ -1497,7 +1497,7 @@ TasAdviceParse tasParseAdvice(const std::string& text, const std::vector<TasAdvi
     if (a.jump == TasAdvice::Jump::None) a.hold1 = TasAdvice::Hold::Any, a.exact1 = 0;
     if (a.when == TasAdvice::When::Any) a.shiftLo = a.shiftHi = 0;
 
-    // 2.121: an order (« glissade puis double saut », « dash pendant le saut », « dash après le saut »): the step before a
+    // 2.122: an order (« glissade puis double saut », « dash pendant le saut », « dash après le saut »): the step before a
     // word that orders and the step after it (in the same clause, or the clause a « puis » starts). The first of a pair is
     // where its step ends (a double jump: its second press), the second where its step starts (its first press).
     struct Pair {
@@ -1623,7 +1623,7 @@ std::vector<TasAdviceChip> tasAdviceChips(const TasAdvice& a, const std::vector<
                                           const std::vector<std::string>& notes) {
     using K = TasAdviceChip::Kind;
     std::vector<TasAdviceChip> out;
-    // 2.121: the words corrected (a click keeps the word as typed), what cannot be done (orange, a click takes it away).
+    // 2.122: the words corrected (a click keeps the word as typed), what cannot be done (orange, a click takes it away).
     auto words = [&] {
         for (size_t k = 0; k < fixes.size(); ++k) out.push_back({K::Fix, "« " + fixes[k].typed + " » → " + fixes[k].word, static_cast<int>(k), false, true});
         for (size_t k = 0; k < notes.size(); ++k) out.push_back({K::Note, notes[k], static_cast<int>(k), true, true});
@@ -1695,7 +1695,7 @@ std::vector<TasAdviceChip> tasAdviceChips(const TasAdvice& a, const std::vector<
         for (size_t k = 0; k < a.noPowers.size(); ++k) out.push_back({K::NoPower, "Sans pouvoir : " + powerName(a.noPowers[k], powers), static_cast<int>(k), false, true});
         if (!a.order.empty()) out.push_back({K::Order, tasAdviceOrderLabel(a, powers), 0, false, true});
     }
-    // (2.121: what was corrected, what cannot be done and what was not understood before where and how long: the first
+    // (2.122: what was corrected, what cannot be done and what was not understood before where and how long: the first
     // to stay when the bubble has little room)
     words();
     for (size_t k = 0; k < unknown.size(); ++k) out.push_back({K::Unknown, "« " + unknown[k] + " » : pas compris", static_cast<int>(k), true, true});
@@ -1726,7 +1726,7 @@ void tasAdviceCycle(TasAdvice& a, std::vector<std::string>& unknown, const TasAd
         case K::Hold2: a.hold2 = nextHold(a.hold2); break;
         case K::Slide: a.slide = false; break;
         case K::When:
-            // (2.121: a shift said kept from earlier to later, dropped with « plus tôt / plus tard »)
+            // (2.122: a shift said kept from earlier to later, dropped with « plus tôt / plus tard »)
             a.when = a.when == TasAdvice::When::Earlier ? TasAdvice::When::Later : TasAdvice::When::Any;
             if (a.when == TasAdvice::When::Any) a.shiftLo = a.shiftHi = 0;
             break;
@@ -1762,7 +1762,7 @@ void tasAdviceCycle(TasAdvice& a, std::vector<std::string>& unknown, const TasAd
     pruneOrder(a);
 }
 
-// ------------------------------------------------------------------ 2.121: « Mots compris », the words learned
+// ------------------------------------------------------------------ 2.122: « Mots compris », the words learned
 
 namespace {
 

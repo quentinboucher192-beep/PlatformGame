@@ -99,7 +99,7 @@ std::vector<Maneuver> adviceVariations(const TasAdvice& a, int8_t dir, int event
                                        const Maneuver* base) {
     std::vector<Maneuver> out;
     if (a.kind != TasAdvice::Kind::Trajectory) return out;
-    // 2.121: « garde le même saut »: the best run's own maneuver there, varied only where the words say.
+    // 2.122: « garde le même saut »: the best run's own maneuver there, varied only where the words say.
     const bool keep = a.keep && base;
     const bool basePress = base && base->pressAt >= 0;
     // The powers asked (never one refused): only those ready at the spot (none of them: nothing to try here).
@@ -116,7 +116,7 @@ std::vector<Maneuver> adviceVariations(const TasAdvice& a, int8_t dir, int event
         jump = TasAdvice::Jump::Single;
     }
     if (a.noDouble && jump == TasAdvice::Jump::Any) jump = TasAdvice::Jump::Single;
-    // The first press: anywhere in reach, or before / after the best run's own takeoff there; 2.121: a shift said (« 3
+    // The first press: anywhere in reach, or before / after the best run's own takeoff there; 2.122: a shift said (« 3
     // images plus tôt », « un peu plus tard ») counts from the best run's own press there.
     std::vector<int> presses;
     const int ev = std::clamp(event, 1, std::max(1, pressRange - 1));
@@ -170,7 +170,7 @@ std::vector<Maneuver> adviceVariations(const TasAdvice& a, int8_t dir, int event
                         }
             }
     }
-    // A slide before the press (or, without a jump, along the way); 2.121: never with « pas de glissade »; the best run's
+    // A slide before the press (or, without a jump, along the way); 2.122: never with « pas de glissade »; the best run's
     // own slide kept with « garde le même saut ».
     if (!a.noSlide && a.slide) {
         std::vector<Maneuver> slid;
@@ -209,7 +209,7 @@ std::vector<Maneuver> adviceVariations(const TasAdvice& a, int8_t dir, int event
             }
         }
     }
-    // A power's key around the jumps (its frame, the direction held, how long); 2.121: within the order said.
+    // A power's key around the jumps (its frame, the direction held, how long); 2.122: within the order said.
     const bool ordered = std::find(a.order.begin(), a.order.end(), "power") != a.order.end();
     if (!powerKeys.empty()) {
         thinTo(jumps, kMaxVariations / (powerKeys.size() * 12));
@@ -257,7 +257,7 @@ std::vector<Maneuver> adviceVariations(const TasAdvice& a, int8_t dir, int event
     } else {
         out = std::move(jumps);
     }
-    // 2.121: only what keeps to the negations and the order, each once.
+    // 2.122: only what keeps to the negations and the order, each once.
     std::vector<Maneuver> kept;
     std::set<Maneuver> seen;
     for (const Maneuver& m : out)

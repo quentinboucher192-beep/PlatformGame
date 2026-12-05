@@ -81,7 +81,7 @@ struct TrajectoryAdvice {
     uint64_t config = 0;       // only the spots where Nova is in this configuration (Memory.h; 0: any)
     int64_t startFrame = -1;   // only the spot starting at this frame of the best run (-1: any)
     /// The variations of a spot: its direction, the frame of the best run's takeoff (or loss) from the
-    /// spot's start, the keys of the powers ready there (Action, power id); 2.121: the best run's own
+    /// spot's start, the keys of the powers ready there (Action, power id); 2.122: the best run's own
     /// maneuver there (spotManeuver: « garde le même saut », « 3 images plus tôt » that press).
     std::function<std::vector<Maneuver>(int8_t dir, int event, const std::vector<std::pair<int8_t, std::string>>& keys, const Maneuver& base)> variations;
     /// Each batch played (variations), each spot started (its variations), each spot done.
@@ -153,7 +153,7 @@ struct TrajectoryPlace {
 };
 /// Every place of `run` (studied: `study`, from the load in `sim`), with the options of the optimizer.
 std::vector<TrajectoryPlace> trajectoryPlaces(Sim& sim, const std::vector<InputFrame>& run, const RunStudy& study, const TrajectoryOptimizer::Options& o);
-/// 2.121: the maneuver `run` plays from its frame `start` (to `end`, excluded) in the direction `dir`, read from its inputs:
+/// 2.122: the maneuver `run` plays from its frame `start` (to `end`, excluded) in the direction `dir`, read from its inputs:
 /// its first jump press and how long it is held, the second press after it and its hold, a slide before the press (Down
 /// pressed on the ground: `grounded` after each frame from the load, empty: unknown), the first power key pressed (its
 /// frame, the direction held then, how long). What an advice that keeps « the same jump » starts from.
