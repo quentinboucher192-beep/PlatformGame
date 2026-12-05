@@ -72,6 +72,7 @@ struct BossMark {
     float width = 0.0f;              // Beam: its thickness (world px); Cone: its half-angle (radians)
     bool flip = false;               // the clip mirrored (a blade or a wave going west)
     bool soft = false;               // Zone: tinted only (no outline: a whole arena's tint)
+    std::string sheet;               // Clip: an animation of its own (its path), "" the gigaboss's effects sheet (rules().fx)
 };
 
 /// A line of the objectives panel (its mark, its text, its colour).

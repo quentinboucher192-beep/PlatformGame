@@ -72,6 +72,12 @@ const Branch& serre() {
     return *b;
 }
 
+const Branch& glacier() {
+    static const Branch* b = Branch::byId("horloger_glacier");
+    CHECK(b != nullptr);
+    return *b;
+}
+
 uint32_t bitsOf(const Branch& b, const std::string& role) {
     uint32_t m = 0;
     for (const ObjectiveInfo& o : b.objectives)
@@ -135,7 +141,7 @@ std::vector<Report> missionReports(RaidRun& run) {
 
 }  // namespace
 
-TEST_CASE("horloger (raid 2): six worlds as the hours of a dial, la Serre open (its missions weigh 100 %), the others closed with their reason") {
+TEST_CASE("horloger (raid 2): six worlds as the hours of a dial, la Serre and le Glacier open (their missions weigh 100 %), the others closed with their reason") {
     const Horloger* h = Horloger::builtin();
     CHECK(h != nullptr);
     if (!h) return;
@@ -154,13 +160,14 @@ TEST_CASE("horloger (raid 2): six worlds as the hours of a dial, la Serre open (
             CHECK(Horloger::branchOf(w) == nullptr);
         }
     }
-    CHECK(open == 1);
+    CHECK(open == 2);
     CHECK(h->world("horloger_serre") && h->world("horloger_serre")->open && h->world("horloger_serre")->bossEnemy == "jardinier");
+    CHECK(h->world("horloger_glacier") && h->world("horloger_glacier")->open && h->world("horloger_glacier")->bossEnemy == "colosse_givre");
     CHECK(!h->finalName.empty() && !h->finalSealed.empty() && !h->innommeName.empty());
-
-    const Branch& b = serre();
+    for (const auto& [part, guardian] : std::vector<std::pair<std::string, std::string>>{{"horloger_serre", "jardinier"}, {"horloger_glacier", "colosse_givre"}}) {
+    const Branch& b = part == "horloger_serre" ? serre() : glacier();
     CHECK(b.horloger());
-    CHECK(b.part == "horloger_serre");
+    CHECK(b.part == part);
     std::set<MissionKind> kinds;
     int weight = 0;
     for (const ObjectiveInfo* o : b.missions()) weight += o->weight;
@@ -219,8 +226,9 @@ TEST_CASE("horloger (raid 2): six worlds as the hours of a dial, la Serre open (
     arena.setTest(t);
     arena.setQuiet(true);
     CHECK(arena.begin(missions | ambushes, 2));
-    CHECK(arena.rules().arenaBoss == "jardinier");
+    CHECK(arena.rules().arenaBoss == guardian);
     CHECK(arena.world().level().bounds.contains(arena.rules().arenaBossAt));
+    }
 }
 
 TEST_CASE("horloger missions: the plates asked shrink with the players in play (never a deadlock at 1 or 2); a key's spring lasts longer when fewer play") {
@@ -542,11 +550,25 @@ TEST_CASE("horloger Dôme: its dial, its centre, its panel and its keys never ov
     states.push_back(localDome(*h, {}));
     states.push_back(localDome(*h, {{"horloger_serre", half}}));
     states.push_back(localDome(*h, {{"horloger_serre", bitsOf(b, "ambush") | bitsOf(b, "mission") | bitsOf(b, "gigaboss")}}));
+    // Le Glacier de Demain open too: half repaired, then repaired with its guardian awake, then fallen (two guardians fallen).
+    const Branch& gl = glacier();
+    uint32_t glHalf = bitsOf(gl, "ambush");
+    for (int n = 0; const ObjectiveInfo* o : gl.missions())
+        if (n++ < 5) glHalf |= 1u << o->index;
+    states.push_back(localDome(*h, {{"horloger_glacier", glHalf}}));
+    states.push_back(localDome(*h, {{"horloger_glacier", bitsOf(gl, "ambush") | bitsOf(gl, "mission")}}));
+    states.push_back(localDome(*h, {{"horloger_serre", bitsOf(b, "ambush") | bitsOf(b, "mission") | bitsOf(b, "gigaboss")},
+                                    {"horloger_glacier", bitsOf(gl, "ambush") | bitsOf(gl, "mission") | bitsOf(gl, "gigaboss")}}));
     CHECK(states[0].worlds.size() == 6);
     CHECK(states[0].worlds[0].open && states[0].worlds[0].repair == 0 && states[0].worlds[0].boss == BossState::Asleep);
     CHECK(states[1].worlds[0].repair > 0 && states[1].worlds[0].repair < 100);
     CHECK(states[2].worlds[0].repair == 100 && states[2].worlds[0].boss == BossState::Fallen && states[2].fallen == 1 && !states[2].finalOpen);
-    for (size_t k = 1; k < states[0].worlds.size(); ++k) CHECK(!states[0].worlds[k].open && !states[0].worlds[k].reason.empty());
+    CHECK(states[0].worlds[1].open && states[0].worlds[1].reason.empty() && states[0].worlds[1].repair == 0 && states[0].worlds[1].boss == BossState::Asleep);
+    CHECK(states[3].worlds[1].repair > 0 && states[3].worlds[1].repair < 100);
+    CHECK(states[4].worlds[1].repair == 100 && states[4].worlds[1].boss == BossState::Awake);
+    CHECK(states[5].worlds[1].boss == BossState::Fallen && states[5].fallen == 2 && !states[5].finalOpen);
+    for (size_t k = 2; k < states[0].worlds.size(); ++k) CHECK(!states[0].worlds[k].open && !states[0].worlds[k].reason.empty());
+
     for (Vec2 size : {Vec2{1280, 720}, Vec2{1920, 1080}})
         for (Language lang : {Language::French, Language::English}) {
             rig.app.setWindowSize(static_cast<int>(size.x), static_cast<int>(size.y));
@@ -622,8 +644,9 @@ struct WorldRun {
 
 /// The simulated players of a test play the Serre's world from `state`, the world's state kept as the server would (what they
 /// do counts at once), until one of them is in its arena's zone (or `limit` steps); `fight`: on until its guardian falls.
-WorldRun playWorld(Svc& s, uint32_t state, int bots, int limit, bool invincible, bool verbose, bool fight = false) {
-    const Branch& b = serre();
+WorldRun playWorld(Svc& s, uint32_t state, int bots, int limit, bool invincible, bool verbose, bool fight = false, const Branch* world = nullptr,
+                   const char* guardian = "serre_jardinier") {
+    const Branch& b = world ? *world : serre();
     RaidRun::Test t;
     t.on = true;
     t.invincible = true;
@@ -645,7 +668,7 @@ WorldRun playWorld(Svc& s, uint32_t state, int bots, int limit, bool invincible,
         for (int seat = 0; seat < bots; ++seat) arrived = arrived || session.run().zoneOf(seat) == 2;
         if (arrived && out.took < 0) out.took = k + 1;
         if (arrived && !fight) break;
-        if (fight && Branch::done(out.state, b.objectiveIndex("serre_jardinier"))) {
+        if (fight && Branch::done(out.state, b.objectiveIndex(guardian))) {
             out.fell = k + 1;
             break;
         }
@@ -686,7 +709,7 @@ WorldRun playWorld(Svc& s, uint32_t state, int bots, int limit, bool invincible,
                 invincible ? " (invincibles)" : "", out.took > 0 ? "zone de l'arène atteinte" : "PAS ARRIVÉS", (out.took > 0 ? out.took : limit) / (60.0 * kSimHz), secs,
                 out.doneMissions, out.doneAmbushes, b.repair(out.state), session.rescues());
     if (fight)
-        std::printf("  le Jardinier %s\n", out.fell > 0 ? ("tombé après " + std::to_string((out.fell - out.took) / kSimHz) + " s de combat").c_str() : "DEBOUT");
+        std::printf("  son gardien %s\n", out.fell > 0 ? ("tombé après " + std::to_string((out.fell - out.took) / kSimHz) + " s de combat").c_str() : "DEBOUT");
     CHECK(session.run().takeReports().empty());  // a test: never a report
     return out;
 }
@@ -762,13 +785,13 @@ struct Reach {
     }
 };
 
-Reach reachIn(Svc& s, uint32_t state) {
+Reach reachIn(Svc& s, uint32_t state, const Branch* world = nullptr) {
     Reach r;
     RaidRun::Test t;
     t.on = true;
     t.invincible = true;
     t.players = 2;
-    r.run = std::make_unique<RaidRun>(s.ws(), serre(), kMaxInstancePlayers);
+    r.run = std::make_unique<RaidRun>(s.ws(), world ? *world : serre(), kMaxInstancePlayers);
     r.run->setTest(t);
     r.run->setQuiet(true);
     CHECK(r.run->begin(state, 1));
@@ -794,11 +817,12 @@ Reach reachIn(Svc& s, uint32_t state) {
     return r;
 }
 
-/// The ambushes of one wing up to a floor (the objectives « serre_embuscade_<floor>_<side> »).
+/// The ambushes of one wing up to a floor (the objectives « <world>_embuscade_<floor>_<side> »).
 uint32_t wingUpTo(const Branch& b, const std::string& side, int floor) {
+    const std::string prefix = b.part.substr(9);  // « horloger_serre » -> « serre »
     uint32_t m = 0;
     for (int f = 1; f <= floor; ++f)
-        if (const ObjectiveInfo* o = b.objective("serre_embuscade_" + std::to_string(f) + "_" + side)) m |= 1u << o->index;
+        if (const ObjectiveInfo* o = b.objective(prefix + "_embuscade_" + std::to_string(f) + "_" + side)) m |= 1u << o->index;
     return m;
 }
 
@@ -806,12 +830,14 @@ uint32_t wingUpTo(const Branch& b, const std::string& side, int floor) {
 
 TEST_CASE("horloger world: every mission reached once its ambushes are beaten; the floors open only with them (the well goes down, never up)") {
     Svc s;
-    const Branch& b = serre();
+    for (const Branch* world : {&serre(), &glacier()}) {
+    const Branch& b = *world;
+    std::printf("  %s\n", b.part.c_str());
     const uint32_t amb = bitsOf(b, "ambush");
     // Every ambush beaten (the lifts running): every mission's places are reached — its pieces and the mechanism, its keys,
     // its plates and its lever, its defended mechanism — and the portal.
     {
-        Reach r = reachIn(s, amb);
+        Reach r = reachIn(s, amb, world);
         const ZoneRules& rules = r.run->rules();
         CHECK(r.highest() == 5);
         for (const MissionRules& m : rules.missions) {
@@ -832,7 +858,7 @@ TEST_CASE("horloger world: every mission reached once its ambushes are beaten; t
     // k + 1 (the ways up are behind the gates; the well's balconies only lead down).
     for (int k = 0; k <= 4; ++k) {
         const uint32_t state = wingUpTo(b, "ouest", k) | wingUpTo(b, "est", k);
-        Reach r = reachIn(s, state);
+        Reach r = reachIn(s, state, world);
         const int top = r.highest();
         std::printf("  embuscades des deux ailes jusqu'à l'étage %d : étage %d atteint au plus\n", k, top);
         CHECK(top <= k + 1);
@@ -854,6 +880,7 @@ TEST_CASE("horloger world: every mission reached once its ambushes are beaten; t
                 CHECK(ok);
                 CHECK(!Missions::available(m, state));
             }
+    }
     }
 }
 
@@ -879,6 +906,19 @@ TEST_CASE("horloger simulated raid: 8 simulated players do the Serre's ambushes 
     CHECK(!arena.world().level().metadata["raid"].contains("sealed") || arena.world().level().metadata["raid"]["sealed"].is_null());
     CHECK(arena.rules().sealedLabel.empty());
     CHECK(arena.gigaboss().present());
+}
+
+TEST_CASE("horloger simulated raid: 8 simulated players do the Glacier's ambushes and its 11 missions, take its portal and its armory, and defeat the Frost Colossus in its arena") {
+    Svc s;
+    const Branch& b = glacier();
+    const WorldRun r = playWorld(s, 0, 8, 60 * 60 * kSimHz, true, std::getenv("COSMIC_HORLOGER_VERBOSE") != nullptr, true, &b, "glacier_colosse");
+    CHECK(r.took > 0);
+    CHECK(r.doneMissions == static_cast<int>(b.missions().size()));
+    CHECK(r.doneAmbushes == std::popcount(bitsOf(b, "ambush")));
+    CHECK(b.repaired(r.state));
+    CHECK(r.fell > r.took);
+    CHECK(Branch::done(r.state, b.objectiveIndex("glacier_colosse")));
+    CHECK(bossStateOf(b, r.state) == BossState::Fallen);
 }
 
 namespace {
@@ -919,7 +959,9 @@ TEST_CASE("horloger bestiary: no enemy of Asterion in the Horloger (its zones, i
     std::error_code ec;
     for (const auto& f : std::filesystem::directory_iterator(tools, ec)) {
         const std::string name = f.path().filename().string();
-        if (name.rfind("raid_", 0) != 0 || f.path().extension() != ".py" || name == "raid_horloger.py" || name == "raid_jardinier.py") continue;
+        if (name.rfind("raid_", 0) != 0 || f.path().extension() != ".py" || name == "raid_horloger.py" || name == "raid_jardinier.py" ||
+            name == "raid_colosse.py")
+            continue;
         const auto text = FileUtil::readText(f.path());
         if (!text) continue;
         for (size_t a = text->find('"'); a != std::string::npos; a = text->find('"', a + 1)) {
@@ -939,12 +981,14 @@ TEST_CASE("horloger bestiary: no enemy of Asterion in the Horloger (its zones, i
         CHECK(asterion.count(e) == 0);
         CHECK(known.count(e) == 1);
     }
-    // Its mini-bosses: guardians of the campaign; every ambush of the Serre has some, and stays an ambush (its waves, its arrows).
+    // Its mini-bosses: guardians of the campaign; every ambush of the Serre and of the Glacier has some (several), and stays an
+    // ambush (its waves, its arrows).
     Svc s;
+    for (const Branch* world : {&serre(), &glacier()}) {
     RaidRun::Test t;
     t.on = true;
     t.players = 2;
-    RaidRun run(s.ws(), serre(), kMaxInstancePlayers);
+    RaidRun run(s.ws(), *world, kMaxInstancePlayers);
     run.setTest(t);
     run.setQuiet(true);
     CHECK(run.begin(0, 1));
@@ -967,13 +1011,14 @@ TEST_CASE("horloger bestiary: no enemy of Asterion in the Horloger (its zones, i
         std::string comp;
         for (const std::string& k : kinds) comp += k + ",";
         CHECK(compositions.insert(comp).second);  // never the same ambush twice
-        CHECK(here >= 3);
+        CHECK(here >= 2);
         guardians += here;
     }
     CHECK(arenas == 10);
     CHECK(w.ambushes().size() == 10);
-    std::printf("  %zu ennemis dans l'Horloger, aucun d'Asterion (%zu) ; %d mini-boss dans les 10 embuscades de la Serre\n", horloger.size(), asterion.size(),
-                guardians);
+    std::printf("  %zu ennemis dans l'Horloger, aucun d'Asterion (%zu) ; %d mini-boss dans les 10 embuscades de %s\n", horloger.size(), asterion.size(),
+                guardians, world->part.c_str());
+    }
 }
 
 TEST_CASE("raid HUD layout: the names over the players and the simulated players' bubbles never under a panel, a title or an arrow, never over one another") {

@@ -474,7 +474,7 @@ std::vector<ObjectTypeInfo> build() {
                    pBool("visible", "Visible (brume toxique)", true),
                    pBool("shieldProtects", "Le bouclier protège", true),
                    pBool("active", "Active au départ", true, "Sinon, un événement l'active"),
-                   pEnum("style", "Apparence", "toxic", {"toxic", "plasma", "abyss", "embers", "souls"},
+                   pEnum("style", "Apparence", "toxic", {"toxic", "plasma", "abyss", "embers", "souls", "snow"},
                          {"Brume toxique", "Plasma d'étoile", "Eaux abyssales", "Braises sous la cendre", "Âmes de l'ossuaire"}),
                    pBool("bounce", "Projette vers le haut", false)};
         add(t);

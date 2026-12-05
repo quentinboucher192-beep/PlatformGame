@@ -1,0 +1,11 @@
+{
+  "texture": "sprites/enemies/colosse_givre_fx.png",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "pivot": [32, 62],
+  "clips": {
+    "idle": {"row": 2, "count": 2, "durations": [0.9, 0.15], "loop": true},
+    "hurt": {"row": 2, "count": 3, "start": 2, "fps": 8, "loop": false},
+    "death": {"row": 2, "count": 4, "start": 5, "fps": 12, "loop": false}
+  }
+}

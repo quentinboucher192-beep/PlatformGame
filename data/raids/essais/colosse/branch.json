@@ -1,0 +1,40 @@
+{
+ "id": "essai_colosse",
+ "revision": 1,
+ "raid": "horloger",
+ "branch": "colosse",
+ "name": "ESSAI · GLACIER DE DEMAIN",
+ "gigaboss": "Le Colosse de givre",
+ "start_zone": 1,
+ "generators_needed": 0,
+ "lock_texts": {},
+ "comment": "Written by tools/levelgen/raid_colosse.py: the trial arena of the Frost Colossus (its lair alone), besides the raid « L'Horloger »'s own Glacier de Demain. Never edit by hand.",
+ "zones": [
+  {
+   "id": 1,
+   "name": "Arène d'essai du Colosse de givre",
+   "sub": "GIGABOSS · Le Colosse de givre",
+   "x": 0,
+   "y": 0,
+   "level": "zone_1.json",
+   "inside": "La salle de glace du Colosse : son combat seul, pour les tests et les joueurs simulés",
+   "event": "",
+   "secret": false,
+   "boss": true,
+   "groups_required": 1,
+   "minutes": 0
+  }
+ ],
+ "edges": [],
+ "objectives": [
+  {
+   "id": "colosse",
+   "index": 0,
+   "zone": 1,
+   "label": "Vaincre le Colosse de givre",
+   "optional": false,
+   "role": "gigaboss",
+   "pair": ""
+  }
+ ]
+}

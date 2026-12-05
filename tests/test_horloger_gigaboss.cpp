@@ -33,11 +33,12 @@ struct Giga {
     const char* script;
     std::vector<const char*> clips;  // its own attacks' clips (besides the standard ones)
     std::vector<const char*> fx;     // the clips of its attacks' sheet
+    bool fought = false;             // its fight is coded (data/enemies names its sheets: docs/HORLOGER.md)
 };
 
 const std::vector<Giga>& gigas() {
     static const std::vector<Giga> g = {
-        {"colosse_givre", "boss_o_colosse.py", {"poing", "sablier", "suspension", "flocons", "gel"}, {"eclat", "flocon", "gel", "gel_brise", "ralenti"}},
+        {"colosse_givre", "boss_o_colosse.py", {"poing", "sablier", "suspension", "flocons", "gel"}, {"eclat", "flocon", "gel", "gel_brise", "ralenti"}, true},
         {"forgeron_fourneau", "boss_o_forgeron.py", {"frappe", "balayage", "rembobine"}, {"onde", "echo", "balancier", "balancier_brise", "rembobinage"}},
         {"pelerin", "boss_o_pelerin.py", {"frappe", "frappe_envers", "aiguilles", "retour", "colonnes"}, {"aiguille", "aiguille_retour", "marque_envers", "colonne"}},
         {"bibliothecaire", "boss_o_bibliothecaire.py", {"plume", "pages", "tampon", "coupe", "rayon", "fige"}, {"page", "page_figee", "sceau", "fige", "bras_brise"}},
@@ -116,10 +117,10 @@ TEST_CASE("Horloger gigaboss: three phase sheets each, the clips of a boss and o
     CHECK(hands && hands->clip("minute") && hands->clip("heure"));
 }
 
-TEST_CASE("Horloger gigaboss: no unfinished boss in the game — no enemy is drawn with their sheets yet") {
+TEST_CASE("Horloger gigaboss: no unfinished boss in the game — no enemy is drawn with their sheets until their fight is coded") {
     namespace fs = std::filesystem;
     std::error_code ec;
-    int read = 0;
+    int read = 0, fought = 0;
     for (const auto& e : fs::directory_iterator(Paths::dataDir() / "enemies", ec)) {
         if (e.path().extension() != ".json") continue;
         const auto text = FileUtil::readText(e.path());
@@ -127,9 +128,15 @@ TEST_CASE("Horloger gigaboss: no unfinished boss in the game — no enemy is dra
         ++read;
         for (const Giga& g : gigas()) {
             const bool uses = text->find(std::string("animations/") + g.sheet) != std::string::npos;
+            if (g.fought) {  // the Colosse de givre (its fight: game/raid/ColosseRoutine): its definition and its two small enemies
+                fought += uses ? 1 : 0;
+                continue;
+            }
             if (uses) std::printf("  %s utilise déjà %s (son combat n'est pas codé)\n", e.path().filename().string().c_str(), g.sheet);
             CHECK(!uses);
         }
     }
     CHECK(read > 50);
+    CHECK(fought == 3);  // colosse_givre, colosse_givre_sablier, colosse_givre_glace
 }
+

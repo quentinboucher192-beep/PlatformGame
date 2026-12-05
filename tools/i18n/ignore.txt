@@ -475,3 +475,13 @@ ruines
 serre
 dome
 serre_jardinier
+bise
+cible
+colosse
+flocon
+glacier_colosse
+jauge
+ralenti
+by
+edit
+frost

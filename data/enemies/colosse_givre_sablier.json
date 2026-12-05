@@ -1,0 +1,55 @@
+{
+  "format": "cosmic.enemy",
+  "id": "colosse_givre_sablier",
+  "name": "Sablier du Colosse",
+  "description": "Le sablier gelé sanglé sur le dos du Colosse de givre, à nu quand ses quatre balanciers relancent le temps : son point faible.",
+  "family": "turret",
+  "animation": "animations/colosse_givre_sablier.json",
+  "size": [
+    48,
+    48
+  ],
+  "scale": 2.0,
+  "hp": 8,
+  "contactDamage": 0,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 2000,
+  "attackRange": 0,
+  "loseRange": 4000,
+  "needsLineOfSight": false,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 0,
+  "hopVelocity": 0,
+  "attacks": [],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 600,
+    "drops": []
+  },
+  "light": {
+    "color": "#bff6ff",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/shield_block.wav",
+    "death": "sounds/ice_shatter.wav",
+    "alert": ""
+  },
+  "raid": "horloger"
+}
