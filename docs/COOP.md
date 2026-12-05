@@ -182,7 +182,9 @@ voulu.
   l'équipe, aussitôt (une seule, même si on clique deux fois pendant le fondu). En ligne et en réseau local, le relais de la
   tentative est fini : le bouton ramène au **salon sur ce niveau**, dans le même mode, et une ligne dit ce qu'il faut — l'hôte crée
   un salon et réinvite l'équipe (en ligne) ou héberge de nouveau (réseau local), les autres acceptent l'invitation ou rejoignent.
-  Avant, ce bouton était grisé hors d'un même PC.
+  Avant, ce bouton était grisé hors d'un même PC. Le temps d'équipe d'un niveau fini (§ 13) part avant : le bouton ne
+  l'annule pas, et la tentative suivante a son propre identifiant. Au salon, « Revenir dans la partie » ne reste
+  proposé que pour une partie quittée ou coupée en cours, jamais pour une tentative finie (plus de relais où revenir).
 * **Le HUD de l'équipe** (affichage seulement) : en ligne et en réseau local, le joueur de ce PC a **le HUD du solo** lui-même (ses
   cœurs, son énergie, ses pouvoirs avec leurs touches, à leurs places, réglables dans l'éditeur du HUD) et le panneau d'équipe, à
   droite sous le chrono, donne les autres ; sur un même PC, le panneau d'équipe en haut à gauche donne chaque joueur. Chaque ligne
@@ -494,6 +496,11 @@ salon pas commencé, un jeu d'autres règles ; la fin dite quand le salon se vid
 * Le niveau est toujours le même pour toute l'équipe (même version, même empreinte : § 9 pour la communauté, la
   même empreinte classée pour la campagne) ; la simulation ne change pas (`kSimulationVersion`,
   `kCoopSimulationVersion` inchangés par ce paragraphe).
+* **Passages qui se ferment** (§ 1) : `tests/test_coop_passages.cpp` vérifie chaque arène de **chaque niveau de la
+  campagne** (plus seulement des niveaux EXTRÊME), à 2 et à 3 joueurs. L'arène du boss Thornwarden de
+  `sylvanox_01` (`o351`), qui « ne démarrait pas » sous cet audit, était une limite du test : elle commence 48 px après
+  sa porte, et le test posait le premier joueur 40 px après la porte, donc dans le couloir ; posé dans l'arène (ou en y
+  marchant, test dédié), elle démarre et sa porte attend l'équipe comme les autres.
 
 ## 13. Classements Duo et Trio au temps (2.121)
 

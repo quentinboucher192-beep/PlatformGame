@@ -1301,7 +1301,16 @@ public:
         again.attemptId = makeUuidV4();  // a new attempt (its own place in the race)
         g_.app.replaceTop(makeCoopGame(g_, again, std::make_unique<LocalCoopLink>(static_cast<int>(again.seats.size()))), 0.3f);
     }
-    void backToLobby() { g_.app.switchScene(makeCoopLobby(g_, setup_), 0.3f); }
+    void backToLobby() {
+        CoopSetup previous = setup_;
+        if (ended_ && aborted_.empty()) {
+            // An attempt that is over (finished or the whole team down) has no relay to come back into: the lobby offers
+            // « Revenir dans la partie » only for a game left or cut while it goes on (the same level and mode are kept).
+            previous.roomId.clear();
+            previous.address.clear();
+        }
+        g_.app.switchScene(makeCoopLobby(g_, std::move(previous)), 0.3f);
+    }
 
     GameServices& g_;
     CoopSetup setup_;
