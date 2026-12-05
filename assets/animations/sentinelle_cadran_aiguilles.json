@@ -1,0 +1,12 @@
+{
+  "texture": "sprites/enemies/sentinelle_cadran_aiguilles.png",
+  "frameWidth": 288,
+  "frameHeight": 32,
+  "pivot": [12, 16],
+  "clips": {
+    "minute": {"row": 0, "count": 1, "fps": 1, "loop": true},
+    "minute_alerte": {"row": 1, "count": 1, "fps": 1, "loop": true},
+    "heure": {"row": 2, "count": 1, "fps": 1, "loop": true},
+    "heure_alerte": {"row": 3, "count": 1, "fps": 1, "loop": true}
+  }
+}

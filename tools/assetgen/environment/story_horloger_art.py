@@ -15,7 +15,9 @@ animated element of the two transition films drawn here as layered pixel art, ea
   * frost taking on frozen debris, a ghost dial and its needle, near stars, a veil, the wave of frozen time, black.
 
 Nothing here names anyone: the old man is a silhouette. Deterministic (fixed seeds, no clock)."""
+import json
 import math
+import os
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -1480,206 +1482,114 @@ def page(k):
     return u8(img)
 
 
-# =================================================================== 2.82, after review: the guardians of the six worlds, half there
-SHADE = ["#030306", "#07070d", "#0c0c16", "#13131f", "#1b1b2a"]
-GW2, GH2 = 150, 180
 GUARD_FRAMES = 12
 
 
-def _shade_part(img, m, top=None, bot=None, bias=0.0):
-    """A dark part with its own volume: a vertical gradient and a lighter core (several parts read as one body with
-    inner contours)."""
-    h, w = m.shape
-    if not m.any():
-        return
-    X, Y = grid(w, h)
-    ys = np.where(m.any(1))[0]
-    top = ys.min() if top is None else top
-    bot = ys.max() if bot is None else bot
-    core = m.copy()
-    depth = np.zeros((h, w), np.float32)
-    for _ in range(4):
-        core = core & np.roll(core, 1, 0) & np.roll(core, -1, 0) & np.roll(core, 1, 1) & np.roll(core, -1, 1)
-        depth += core
-    val = 0.5 + bias - 0.4 * (Y - top) / max(1, bot - top) + 0.06 * depth / 4
-    ramp(img, m, val, SHADE)
-    img[edge(m) & ~np.roll(m, 1, 0)] = C(SHADE[4])
+# =================================================================== the guardians drawn from the gigaboss themselves
+# The shadow of each world is now its gigaboss as the raid will show it (tools/assetgen/characters/boss_o_*.py, docs/
+# HORLOGER.md « Les gigaboss de l'Horloger »): its resting frames (phase 1), read from its sheet — still a shadow, half
+# there. Le Jardinier's are a copy of its sheet's resting frames (horloger_gardiens/jardinier.png: its generator is its
+# own); l'Innommé never shows.
+GUARD_SHEETS = {"serre": None, "glacier": "colosse_givre", "forge": "forgeron_fourneau", "ruines": "pelerin", "archives": "bibliothecaire",
+                "cadran": "sentinelle_cadran"}
+GUARD_COPY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "horloger_gardiens")
+GW3, GH3 = 300, 290   # the frame of a guardian in the films (bottom centre: its feet)
+_GUARD_CACHE = {}
 
 
-def _gear_mask(w, h, cx, cy, R, teeth, turn):
-    X, Y = grid(w, h)
-    r = np.hypot(X - cx, Y - cy)
-    th = np.arctan2(Y - cy, X - cx) - turn
-    tooth = ((th * teeth / TAU) % 1.0) < 0.5
-    return ((r <= R - 2) | ((r <= R) & tooth)) & (r > R * 0.35)
+def _idle_frames(kind):
+    """The resting frames (RGBA uint8) of a world's gigaboss: from its sheet (its clip `idle`), or for the Jardinier
+    from the copy of its resting frames (a strip of square frames)."""
+    sheet = GUARD_SHEETS[kind]
+    if sheet is None:
+        strip = np.array(Image.open(os.path.join(GUARD_COPY, "jardinier.png")).convert("RGBA"))
+        n = strip.shape[1] // strip.shape[0]
+        return [strip[:, k * strip.shape[0]:(k + 1) * strip.shape[0]] for k in range(n)]
+    with open(os.path.join(A.ASSETS, "animations", sheet + ".json"), encoding="utf-8") as f:
+        anim = json.load(f)
+    img = np.array(Image.open(os.path.join(A.ASSETS, anim["texture"])).convert("RGBA"))
+    fw, fh = anim["frameWidth"], anim["frameHeight"]
+    c = anim["clips"]["idle"]
+    r, s0 = c.get("row", 0), c.get("start", 0)
+    return [img[r * fh:(r + 1) * fh, (s0 + k) * fw:(s0 + k + 1) * fw] for k in range(c["count"])]
 
 
-def _guard_parts(kind, w, h, b, f):
-    """The parts of a guardian at breath `b` (pixels) and frame `f`: [(mask, role)] back to front (role: body, detail,
-    glow) and its eyes. Shapes only: the renderer gives them volume, light and the shimmer of a half-materialised thing."""
-    P_ = []
-    turn = f * TAU / GUARD_FRAMES / 3
-    cap = lambda p, q, r: _capsule(w, h, p, q, r)  # noqa: E731
-    if kind == "serre":  # the gardener: a body of coiled springs, roots for legs, shears for a hand, branches for antlers
-        P_ += [(cap((60, 120), (42, 176), 6) | cap((90, 120), (110, 176), 6), "body")]
-        P_ += [(line_mask(w, h, [(42, 176), (30, 178)], 2) | line_mask(w, h, [(110, 176), (124, 178)], 2), "body")]
-        torso = poly_mask(w, h, [(52, 66 + b), (98, 66 + b), (104, 128), (46, 128)])
-        P_ += [(torso, "body")]
-        P_ += [(ell_mask(w, h, 75, 70 + 8 * k + b, 24 - k, 3) & ~ell_mask(w, h, 75, 70 + 8 * k + b, 22 - k, 1.5), "detail") for k in range(7)]
-        P_ += [(cap((52, 74 + b), (24, 100 + b), 4) | line_mask(w, h, [(24, 100 + b), (14, 118 + b), (22, 128 + b), (30, 120 + b)], 2), "body")]
-        P_ += [(cap((98, 74 + b), (120, 98 + b), 4) | poly_mask(w, h, [(118, 94 + b), (140, 84 + b), (124, 100 + b)])
-                | poly_mask(w, h, [(118, 100 + b), (142, 108 + b), (122, 104 + b)]), "body")]
-        head = ell_mask(w, h, 75, 46 + b, 15, 19)
-        P_ += [(head, "body")]
-        for side in (-1, 1):
-            br = line_mask(w, h, [(75 + side * 8, 30 + b), (75 + side * 22, 12 + b), (75 + side * 30, 4 + b)], 3)
-            br |= line_mask(w, h, [(75 + side * 22, 12 + b), (75 + side * 16, 2 + b)], 2)
-            br |= ell_mask(w, h, 75 + side * 30, 4 + b, 4, 2.5) | ell_mask(w, h, 75 + side * 16, 2 + b, 3, 2)
-            P_ += [(br, "body")]
-        P_ += [(ell_mask(w, h, 75, 54 + b, 6, 6) & ~ell_mask(w, h, 75, 54 + b, 4.5, 4.5), "glow")]
-        eyes = [(69, 44 + b), (81, 44 + b)]
-    elif kind == "glacier":  # the frost keeper: a hunched mass, horns of ice, an hourglass of frozen sand in its chest
-        P_ += [(cap((56, 140), (50, 176), 9) | cap((96, 140), (104, 176), 9), "body")]
-        torso = ell_mask(w, h, 76, 112 + b, 40, 42)
-        P_ += [(torso, "body")]
-        for side in (-1, 1):
-            P_ += [(cap((76 + side * 34, 90 + b), (76 + side * 48, 160), 10), "body")]
-            P_ += [(_gear_mask(w, h, 76 + side * 34, 88 + b, 10, 10, turn * side), "detail")]
-            for k in range(3):
-                x = 76 + side * (22 + 8 * k)
-                P_ += [(poly_mask(w, h, [(x - 4, 76 + b), (x + 4, 76 + b), (x + side * 3, 58 - 6 * k + b)]), "body")]
-        head = ell_mask(w, h, 76, 72 + b, 13, 12)
-        P_ += [(head, "body")]
-        for side in (-1, 1):
-            P_ += [(line_mask(w, h, [(76 + side * 9, 64 + b), (76 + side * 22, 48 + b), (76 + side * 26, 24 + b)], 4), "body")]
-        hg = poly_mask(w, h, [(64, 98 + b), (88, 98 + b), (77, 112 + b)]) | poly_mask(w, h, [(64, 126 + b), (88, 126 + b), (77, 112 + b)])
-        P_ += [(hg & ~poly_mask(w, h, [(67, 100 + b), (85, 100 + b), (77, 110 + b)]) & ~poly_mask(w, h, [(67, 124 + b), (85, 124 + b), (77, 114 + b)]), "detail")]
-        P_ += [(poly_mask(w, h, [(70, 118 + b), (84, 118 + b), (84, 124 + b), (70, 124 + b)]), "glow")]
-        eyes = [(71, 72 + b), (81, 72 + b)]
-    elif kind == "forge":  # the looping smith: a furnace for a body, a hammer for an arm, an escape wheel glowing in its chest
-        P_ += [(cap((58, 140), (58, 176), 7) | cap((92, 140), (92, 176), 7), "body")]
-        P_ += [(ell_mask(w, h, 58, 152, 9, 3) | ell_mask(w, h, 92, 152, 9, 3), "detail")]
-        P_ += [(poly_mask(w, h, [(104, 50 + b), (116, 50 + b), (118, 96), (102, 96)]), "body")]  # its chimney
-        body = poly_mask(w, h, [(40, 70 + b), (110, 70 + b), (116, 140), (34, 140)])
-        P_ += [(body, "body")]
-        for k in range(4):
-            P_ += [(poly_mask(w, h, [(52, 120 + 4 * k), (98, 120 + 4 * k), (98, 121.5 + 4 * k), (52, 121.5 + 4 * k)]), "glow")]
-        P_ += [(_gear_mask(w, h, 75, 96 + b, 13, 12, -turn * 2), "glow")]
-        P_ += [(cap((112, 82 + b), (132, 112 + b), 6), "body")]
-        P_ += [(cap((132, 112 + b), (132, 140 + b), 3) | poly_mask(w, h, [(120, 138 + b), (146, 138 + b), (146, 156 + b), (120, 156 + b)]), "body")]
-        P_ += [(cap((38, 82 + b), (20, 116 + b), 6) | line_mask(w, h, [(20, 116 + b), (10, 132 + b)], 2) | line_mask(w, h, [(20, 116 + b), (24, 134 + b)], 2), "body")]
-        head = poly_mask(w, h, [(60, 44 + b), (90, 44 + b), (94, 72 + b), (56, 72 + b)])
-        P_ += [(head, "body")]
-        P_ += [(poly_mask(w, h, [(62, 56 + b), (88, 56 + b), (88, 59 + b), (62, 59 + b)]), "glow")]
-        eyes = [(68, 57 + b), (82, 57 + b)]
-    elif kind == "ruines":  # the pilgrim in reverse: a hooded robe, a halo of clock hands, a staff with its pendulum, stones that float
-        robe = poly_mask(w, h, [(50, 70 + b), (100, 70 + b), (114, 178), (36, 178)])
-        P_ += [(robe, "body")]
-        P_ += [(line_mask(w, h, [(75, 80 + b), (66, 176)], 1) | line_mask(w, h, [(75, 80 + b), (86, 176)], 1), "glow")]
-        P_ += [(cap((100, 84 + b), (118, 112 + b), 5), "body")]
-        P_ += [(line_mask(w, h, [(122, 16), (122, 176)], 3), "body")]
-        sw = math.sin(f * TAU / GUARD_FRAMES) * 6
-        P_ += [(line_mask(w, h, [(122, 20), (122 + sw, 52)], 1) | ell_mask(w, h, 122 + sw, 56, 4, 4), "detail")]
-        hood = ell_mask(w, h, 75, 56 + b, 16, 19) | poly_mask(w, h, [(58, 60 + b), (92, 60 + b), (100, 78 + b), (50, 78 + b)])
-        P_ += [(hood, "body")]
-        P_ += [(ell_mask(w, h, 75, 60 + b, 9, 11), "detail")]
-        halo = ell_mask(w, h, 75, 26 + b, 22, 7) & ~ell_mask(w, h, 75, 26 + b, 19, 5)
-        a = -f * TAU / GUARD_FRAMES
-        halo |= line_mask(w, h, [(75, 26 + b), (75 + math.cos(a) * 16, 26 + b + math.sin(a) * 5)], 1)
-        P_ += [(halo, "glow")]
-        for k, (x, y) in enumerate(((24, 120), (16, 92), (34, 70), (132, 150))):
-            y2 = y - (f + 3 * k) % GUARD_FRAMES * 0.5
-            P_ += [(poly_mask(w, h, [(x - 5, y2), (x + 4, y2 - 3), (x + 6, y2 + 4), (x - 3, y2 + 6)]), "body")]
-        eyes = [(71, 60 + b), (79, 60 + b)]
-    elif kind == "archives":  # the librarian: a tall ribbed body, a lantern clock for a head, six thin arms holding books
-        P_ += [(cap((66, 130), (60, 176), 3) | cap((84, 130), (90, 176), 3), "body")]
-        body = poly_mask(w, h, [(62, 58 + b), (88, 58 + b), (94, 136), (56, 136)])
-        P_ += [(body, "body")]
-        P_ += [(line_mask(w, h, [(x, 62 + b), (x + (x - 75) * 0.2, 134)], 1), "detail") for x in (66, 72, 78, 84)]
-        for j in range(3):
-            for side in (-1, 1):
-                y0 = 70 + 18 * j + b
-                ang = math.radians(-30 + 25 * j + 10 * math.sin((f + 4 * j) * TAU / GUARD_FRAMES)) if side > 0 else math.radians(210 - 25 * j - 10 * math.sin((f + 2 * j) * TAU / GUARD_FRAMES))
-                q = (75 + side * 12 + math.cos(ang) * 34, y0 + math.sin(ang) * 34)
-                P_ += [(cap((75 + side * 12, y0), q, 2), "body")]
-                P_ += [(poly_mask(w, h, [(q[0] - 6, q[1] - 4), (q[0] + 6, q[1] - 4), (q[0] + 6, q[1] + 4), (q[0] - 6, q[1] + 4)]), "body")]
-        head = poly_mask(w, h, [(63, 28 + b), (87, 28 + b), (87, 56 + b), (63, 56 + b)]) | poly_mask(w, h, [(60, 28 + b), (90, 28 + b), (75, 16 + b)])
-        P_ += [(head, "body")]
-        P_ += [(ell_mask(w, h, 75, 42 + b, 9, 9) & ~ell_mask(w, h, 75, 42 + b, 7.5, 7.5), "glow")]
-        eyes = [(71, 42 + b), (79, 42 + b)]
-    else:  # the sentinel of the dial: a face that is a clock, a balance wheel for wings, two hands of a clock for spears
-        wheel = ell_mask(w, h, 75, 70 + b, 52, 52) & ~ell_mask(w, h, 75, 70 + b, 48, 48)
-        for k in range(4):
-            a = k * TAU / 4 + math.sin(f * TAU / GUARD_FRAMES) * 0.5
-            wheel |= line_mask(w, h, [(75, 70 + b), (75 + math.cos(a) * 50, 70 + b + math.sin(a) * 50)], 2)
-        P_ += [(wheel, "detail")]
-        P_ += [(poly_mask(w, h, [(54, 92 + b), (96, 92 + b), (110, 178), (40, 178)]), "body")]
-        P_ += [(poly_mask(w, h, [(58, 86 + b), (92, 86 + b), (98, 132), (52, 132)]), "body")]
-        for side in (-1, 1):
-            P_ += [(line_mask(w, h, [(75 + side * 30, 176), (75 + side * 40, 20)], 3) | poly_mask(w, h, [(75 + side * 40 - 5, 26), (75 + side * 40 + 5, 26), (75 + side * 41, 10)]),
-                    "body")]
-        face = ell_mask(w, h, 75, 66 + b, 17, 17)
-        P_ += [(face, "body")]
-        marks = np.zeros((h, w), bool)
-        for k in range(12):
-            a = k * TAU / 12
-            marks |= ell_mask(w, h, 75 + math.cos(a) * 13, 66 + b + math.sin(a) * 13, 0.9, 0.9)
-        a = f * TAU / GUARD_FRAMES
-        marks |= line_mask(w, h, [(75, 66 + b), (75 + math.cos(a) * 10, 66 + b + math.sin(a) * 10)], 1)
-        P_ += [(marks, "glow")]
-        eyes = [(70, 63 + b), (80, 63 + b)]
-    return P_, eyes
+def guard_source(kind):
+    """Its resting frames cropped to their common box, its feet on the bottom of a GW3 x GH3 frame; and its height (px)."""
+    if kind not in _GUARD_CACHE:
+        frames = _idle_frames(kind)
+        occ = np.zeros(frames[0].shape[:2], bool)
+        for fr in frames:
+            occ |= fr[..., 3] > 0
+        ys, xs = np.nonzero(occ)
+        y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+        piv = frames[0].shape[1] // 2
+        half = max(piv - x0, x1 - piv)
+        out = []
+        for fr in frames:
+            cell = np.zeros((GH3, GW3, 4), np.float32)
+            crop = fr[y0:y1, max(0, piv - half):piv + half].astype(np.float32)
+            h, w = crop.shape[:2]
+            h2, w2 = min(h, GH3 - 6), min(w, GW3 - 12)
+            ox = (GW3 - w2) // 2
+            sx = (w - w2) // 2
+            cell[GH3 - 2 - h2:GH3 - 2, ox:ox + w2] = crop[h - h2:, sx:sx + w2]
+            out.append(cell)
+        _GUARD_CACHE[kind] = (out, int(min(y1 - y0, GH3 - 6)))
+    return _GUARD_CACHE[kind]
 
 
-def guardian2(kind, f):
-    """A guardian of the dial (`kind`), frame `f` of its loop: a silhouette with volume (inner shading, the contours of
-    its parts), rim-lit by its world, its seams and eyes glowing — and half there: rippling like heat over time, its
-    colours split at its edges, flickering."""
+def guard_height(kind):
+    return guard_source(kind)[1]
+
+
+def guardian3(kind, f):
+    """A guardian of the dial (`kind`), frame `f` of its loop: its gigaboss at rest, made a shadow — its colours sunk
+    toward the night of its world, only what glows still glowing, rim-lit by its world from above — breathing, and half
+    there: rippling like heat over time, its colours split at its edges, flickering (the treatment of the first cut)."""
     i = [bb[0] for bb in BIOMES].index(kind)
     lamp = C(BIOMES[i][4])
-    w, h = GW2, GH2
+    dk = C(BIOMES[i][1])
+    frames, _ = guard_source(kind)
+    src = frames[(f // 2) % len(frames)]
+    w, h = GW3, GH3
     b = int(round(math.sin(f * TAU / GUARD_FRAMES) * 1.5))
-    parts, eyes = _guard_parts(kind, w, h, b, f)
-    img = blank(w, h)
-    allm = np.zeros((h, w), bool)
-    for m, role in parts:
-        if role == "body":
-            _shade_part(img, m, bias=0.05 * (m & allm).any())
-            img[edge(m) & allm & ~np.roll(m, 1, 0)] = C(SHADE[0])  # where it overlaps: a contour
-            allm |= m
-    for m, role in parts:
-        if role == "detail":
-            img[m & ~edge(m)] = C(SHADE[3])
-            img[edge(m)] = C(SHADE[4])
-            allm |= m
-    rim_up = allm & ~np.roll(allm, 1, 0)
-    rim_side = allm & (~np.roll(allm, 1, 1) | ~np.roll(allm, -1, 1)) & ~rim_up
-    img[rim_side] = np.concatenate([np.broadcast_to(lamp[:3] * 0.6, (int(rim_side.sum()), 3)), np.full((int(rim_side.sum()), 1), 255.0)], 1)
-    img[rim_up] = np.concatenate([np.broadcast_to(lamp[:3], (int(rim_up.sum()), 3)), np.full((int(rim_up.sum()), 1), 255.0)], 1)
-    pulse = 0.55 + 0.45 * math.sin(f * TAU / GUARD_FRAMES * 2)
-    for m, role in parts:
-        if role == "glow":
-            img[m] = np.concatenate([np.broadcast_to(lamp[:3] * (0.6 + 0.4 * pulse), (int(m.sum()), 3)), np.full((int(m.sum()), 1), 255.0)], 1)
-            allm |= m
-    for ex, ey in eyes:
-        img[ell_mask(w, h, ex, ey, 1.8, 1.3)] = C("#ffffff")
-        img[ell_mask(w, h, ex, ey, 2.8, 2.0) & ~ell_mask(w, h, ex, ey, 1.8, 1.3)] = lamp
+    img = np.zeros_like(src)
+    if b >= 0:
+        img[:h - b] = src[b:]
+    else:
+        img[-b:] = src[:h + b]
+    a = img[..., 3] > 40
+    rgb = img[..., :3]
+    lum = (rgb[..., 0] * 0.3 + rgb[..., 1] * 0.59 + rgb[..., 2] * 0.11) / 255.0
+    sat = (rgb.max(axis=2) - rgb.min(axis=2)) / 255.0
+    shade = NIGHT * 0.55 + dk[:3] * 0.45
+    k = 0.6
+    out = img.copy()
+    out[..., :3] = rgb * (1 - k) + shade * k
+    glowing = (a & (lum > 0.96)) | (a & (lum > 0.72) & (sat > 0.55))
+    out[glowing, :3] = rgb[glowing] * 0.8 + lamp[:3] * 0.2
+    rim_up = a & ~np.roll(a, 1, 0)
+    rim_side = a & (~np.roll(a, 1, 1) | ~np.roll(a, -1, 1)) & ~rim_up
+    out[rim_side, :3] = out[rim_side, :3] * 0.4 + lamp[:3] * 0.6
+    out[rim_up, :3] = lamp[:3]
+    out[..., 3] = np.where(a, 255.0, 0.0)
     # half there: each row slides with a ripple of time, the colours split at the edges
-    out = np.zeros_like(img)
+    res = np.zeros_like(out)
     for y in range(h):
         dx = int(round(1.6 * math.sin(y * 0.19 + f * TAU / GUARD_FRAMES) + 0.8 * math.sin(y * 0.07 - f * TAU / GUARD_FRAMES * 2)))
-        out[y] = np.roll(img[y], dx, 0)
-    a = out[..., 3] > 0
+        res[y] = np.roll(out[y], dx, 0)
+    aa = res[..., 3] > 0
     sp = 1 + (f % 3 == 0)
-    red = np.roll(a, -sp, 1) & ~a
-    cyan = np.roll(a, sp, 1) & ~a
-    out[red] = C("#ff3a5a", 120)
-    out[cyan] = C("#3af0ff", 120)
+    red = np.roll(aa, -sp, 1) & ~aa
+    cyan = np.roll(aa, sp, 1) & ~aa
+    res[red] = C("#ff3a5a", 120)
+    res[cyan] = C("#3af0ff", 120)
     if f % 5 == 2:  # a band where it is not quite there
         y0 = 30 + (f * 37) % (h - 60)
         band = (np.arange(h)[:, None] >= y0) & (np.arange(h)[:, None] < y0 + 4)
-        out[band[:, 0], :, 3] *= 0.35
-    return u8(out)
+        res[band[:, 0], :, 3] *= 0.35
+    return u8(res)
 
 
 # =================================================================== 2.82: the clockmaker at work (both films)

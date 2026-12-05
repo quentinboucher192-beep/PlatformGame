@@ -1,0 +1,18 @@
+{
+  "texture": "sprites/enemies/colosse_givre_fx.png",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "pivot": [32, 32],
+  "clips": {
+    "eclat_forme": {"row": 0, "count": 4, "fps": 10, "loop": false},
+    "eclat": {"row": 0, "count": 4, "start": 4, "fps": 6, "loop": true},
+    "eclat_vol": {"row": 0, "count": 2, "start": 8, "fps": 12, "loop": true},
+    "flocon": {"row": 1, "count": 4, "fps": 4, "loop": true},
+    "flocon_impact": {"row": 1, "count": 5, "start": 4, "fps": 12, "loop": false},
+    "gel_forme": {"row": 1, "count": 3, "start": 9, "fps": 10, "loop": false, "next": "gel"},
+    "gel": {"row": 2, "count": 2, "durations": [0.9, 0.15], "loop": true},
+    "gel_fele": {"row": 2, "count": 3, "start": 2, "fps": 1, "loop": false},
+    "gel_brise": {"row": 2, "count": 4, "start": 5, "fps": 12, "loop": false},
+    "ralenti": {"row": 3, "count": 6, "fps": 10, "loop": false}
+  }
+}

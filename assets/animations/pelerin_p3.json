@@ -1,0 +1,27 @@
+{
+  "texture": "sprites/enemies/pelerin_p3.png",
+  "frameWidth": 320,
+  "frameHeight": 320,
+  "pivot": [160, 308],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "fps": 6, "loop": true},
+    "walk": {"row": 0, "count": 6, "start": 6, "fps": 6, "loop": true},
+    "move": {"row": 0, "count": 6, "start": 6, "fps": 6, "loop": true},
+    "frappe_tele": {"row": 1, "count": 4, "durations": [0.12, 0.14, 0.18, 0.26], "loop": false},
+    "frappe": {"row": 1, "count": 5, "start": 4, "durations": [0.06, 0.1, 0.16, 0.16, 0.2], "loop": false, "events": [{"frame": 1, "name": "impact"}]},
+    "frappe_envers": {"row": 2, "count": 5, "durations": [0.2, 0.16, 0.16, 0.1, 0.06], "loop": false, "events": [{"frame": 3, "name": "impact"}]},
+    "aiguilles_tele": {"row": 2, "count": 4, "start": 5, "durations": [0.12, 0.14, 0.18, 0.26], "loop": false},
+    "aiguilles": {"row": 3, "count": 4, "durations": [0.08, 0.12, 0.2, 0.3], "loop": false, "events": [{"frame": 0, "name": "needles"}]},
+    "retour": {"row": 3, "count": 4, "start": 4, "durations": [0.12, 0.12, 0.12, 0.2], "loop": false},
+    "colonnes_tele": {"row": 3, "count": 4, "start": 8, "durations": [0.14, 0.16, 0.2, 0.3], "loop": false},
+    "colonnes": {"row": 4, "count": 4, "fps": 8, "loop": false, "events": [{"frame": 0, "name": "columns"}]},
+    "hurt": {"row": 4, "count": 2, "start": 4, "durations": [0.08, 0.14], "loop": false},
+    "roar": {"row": 4, "count": 6, "start": 6, "durations": [0.12, 0.12, 0.14, 0.2, 0.16, 0.2], "loop": false},
+    "death": {"row": 5, "count": 10, "durations": [0.1, 0.12, 0.12, 0.14, 0.14, 0.16, 0.16, 0.18, 0.2, 0.4], "loop": false},
+    "telegraph": {"row": 1, "count": 4, "durations": [0.12, 0.14, 0.18, 0.26], "loop": false},
+    "attack": {"row": 1, "count": 5, "start": 4, "durations": [0.06, 0.1, 0.16, 0.16, 0.2], "loop": false, "events": [{"frame": 1, "name": "impact"}]},
+    "telegraph_special": {"row": 2, "count": 4, "start": 5, "durations": [0.12, 0.14, 0.18, 0.26], "loop": false},
+    "special": {"row": 3, "count": 4, "durations": [0.08, 0.12, 0.2, 0.3], "loop": false, "events": [{"frame": 0, "name": "needles"}]},
+    "summon": {"row": 4, "count": 4, "fps": 8, "loop": false, "events": [{"frame": 0, "name": "columns"}]}
+  }
+}
