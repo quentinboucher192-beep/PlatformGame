@@ -27,6 +27,8 @@
 #include "engine/core/Paths.h"
 #include "engine/physics/PhysicsWorld.h"
 #include "game/enemies/EnemyDefinition.h"
+#include "game/gameplay/Hud.h"
+#include "ui/online/RaidBotsUi.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
 #include "game/content/ContentDatabase.h"
@@ -967,4 +969,81 @@ TEST_CASE("horloger bestiary: no enemy of Asterion in the Horloger (its zones, i
     CHECK(w.ambushes().size() == 10);
     std::printf("  %zu ennemis dans l'Horloger, aucun d'Asterion (%zu) ; %d mini-boss dans les 10 embuscades de la Serre\n", horloger.size(), asterion.size(),
                 guardians);
+}
+
+TEST_CASE("raid HUD layout: the names over the players and the simulated players' bubbles never under a panel, a title or an arrow, never over one another") {
+    Rig rig;
+    GameServices& g = *rig.g;
+    for (Vec2 size : {Vec2{1280, 720}, Vec2{1920, 1080}}) {
+        rig.app.setWindowSize(static_cast<int>(size.x), static_cast<int>(size.y));
+        rig.app.renderer().refreshOutputSize();
+        rig.app.runFrames(1);
+        UIContext& ui = g.ui;
+        ui.begin(rig.app, 1.0f / 60.0f);
+        const float W = ui.screenW(), H = ui.screenH();
+        const Rect screen{0, 0, W, H};
+        // The raids' panels as they stand (the group and the clock at the left, « Ce qu'il reste à faire » at the right, the
+        // chat at the bottom), a guardian's title in the middle, arrows on the border with their counts.
+        const std::vector<Rect> panels{{W * 0.01f, H * 0.23f, W * 0.14f, H * 0.31f}, {W * 0.825f, H * 0.45f, W * 0.165f, H * 0.28f},
+                                       {W * 0.01f, H * 0.76f, W * 0.23f, H * 0.17f}};
+        const Rect title{W * 0.22f, H * 0.32f, W * 0.56f, H * 0.12f};
+        const std::vector<Rect> arrows{{W * 0.005f, H * 0.62f, W * 0.04f, H * 0.07f}, {W * 0.03f, H * 0.66f, W * 0.035f, H * 0.04f},
+                                       {W * 0.95f, H * 0.33f, W * 0.04f, H * 0.07f}};
+        std::vector<Rect> blocking = panels;
+        blocking.push_back(title);
+        // The names: wished over players standing right under, beside and around the panels and the title.
+        std::vector<Rect> taken;
+        int shown = 0, hidden = 0;
+        const float lw = W * 0.08f, lh = H * 0.022f;
+        for (float x : {W * 0.02f, W * 0.1f, W * 0.15f, W * 0.3f, W * 0.5f, W * 0.8f, W * 0.84f, W * 0.95f})
+            for (float y : {H * 0.25f, H * 0.4f, H * 0.53f, H * 0.6f, H * 0.7f}) {
+                const std::optional<Rect> r = Hud::placeWorldLabel({x - lw * 0.5f, y - lh, lw, lh}, taken, blocking, W, H, 2.0f, 2.0f);
+                if (!r) {
+                    ++hidden;
+                    continue;
+                }
+                ++shown;
+                CHECK(screen.containsRect(*r));
+                for (const Rect& p : blocking) CHECK(!r->intersects(p));
+                for (const Rect& o : taken) CHECK(!o.intersects(*r));
+                CHECK(std::fabs(r->center().x - x) <= lw * 1.01f);  // still over its player
+                taken.push_back(*r);
+            }
+        CHECK(shown > 10);
+        CHECK(hidden > 0);
+        // Without panels (solo, co-op): as before (only moved up past the others).
+        const std::optional<Rect> solo = Hud::placeWorldLabel({W * 0.02f, H * 0.3f, lw, lh}, {}, {}, W, H, 2.0f, 2.0f);
+        CHECK(solo.has_value() && solo->x == W * 0.02f);
+        // The bubbles: eight players huddled by the left panels, under the title, by the arrows.
+        std::vector<botsui::ThoughtView> in;
+        std::vector<Rect> bodies;
+        for (int i = 0; i < 8; ++i) {
+            botsui::ThoughtView v;
+            v.seat = i;
+            v.body = {W * (0.05f + 0.06f * static_cast<float>(i)), H * (0.5f + 0.02f * static_cast<float>(i % 3)), W * 0.02f, H * 0.06f};
+            v.color = Color{static_cast<uint8_t>(60 + 20 * i), 200, 255, 255};
+            v.role = i % 2 ? "Frappeur" : "Réanimateur";
+            v.intent = "embuscade : frappe Écho : Reine sporale";
+            v.move = "attend que ça passe";
+            bodies.push_back(v.body);
+            in.push_back(v);
+        }
+        std::vector<Rect> avoid = blocking;
+        avoid.insert(avoid.end(), arrows.begin(), arrows.end());
+        avoid.insert(avoid.end(), taken.begin(), taken.end());
+        const std::vector<botsui::Bubble> out = botsui::layoutThoughts(ui, in, avoid, bodies, screen);
+        int dots = 0;
+        for (size_t i = 0; i < out.size(); ++i) {
+            const Rect& b = out[i].box;
+            dots += out[i].dot ? 1 : 0;
+            CHECK(screen.containsRect(b));
+            for (const Rect& a : avoid) CHECK(!a.intersects(b));
+            for (const Rect& body : bodies) CHECK(!body.intersects(b));
+            for (size_t j = i + 1; j < out.size(); ++j) CHECK(!b.intersects(out[j].box));
+        }
+        CHECK(out.size() <= in.size());
+        CHECK(out.size() > static_cast<size_t>(dots));  // the text of some, at least
+        std::printf("  %.0f × %.0f : %d noms placés, %d masqués ; %zu bulles dont %d réduites à un point\n", W, H, shown, hidden, out.size(), dots);
+        ui.end();
+    }
 }

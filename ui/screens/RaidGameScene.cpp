@@ -543,6 +543,8 @@ public:
         }
         std::vector<Rect> avoid = hud_.teamLabelRects();
         for (const Rect& r : hudRects_) avoid.push_back(r);
+        for (const Rect& r : hud_.titleRects()) avoid.push_back(r);  // a guardian's phase, its rage
+        for (const Rect& r : arrowRects_) avoid.push_back(r);        // the arrows on the border and their counts
         botsui::drawThoughts(ui, botsui::layoutThoughts(ui, in, avoid, bodies, screen));
     }
 
@@ -1576,8 +1578,8 @@ public:
             }
             drawRaidHud(w);
             drawArmoryLabels(w, view);  // 2.77: the names of the armory's powers
+            drawArrows(w, view);  // first: the bubbles keep off them
             if (test_ && !paused_ && !ended_ && !overlay_.menu.isOpen()) drawBotThoughts(w, view);  // 2.79
-            drawArrows(w, view);
             if (bigMap_ && !paused_ && !ended_) drawBigMap(w);
             drawArenaIntro();
             if (reconnect_.active() && !paused_ && !ended_) drawReconnect();
@@ -2944,6 +2946,13 @@ public:
         hudRects_.clear();
         for (const Rect& a : {hudAreas_.vitals, hudAreas_.powers})
             if (a.w > 0.0f) hudRects_.push_back(a);
+        if (hudAreas_.vitals.w > 0.0f && hudAreas_.powers.w > 0.0f) {
+            // Raid 2: the hearts, the energy and the powers as one block (nothing written over the world slips in between).
+            const Rect& v = hudAreas_.vitals;
+            const Rect& p = hudAreas_.powers;
+            const float x0 = std::min(v.x, p.x), y0 = std::min(v.y, p.y);
+            hudRects_.push_back({x0, y0, std::max(v.right(), p.right()) - x0, std::max(v.bottom(), p.bottom()) - y0});
+        }
         if (const Enemy* b = w.activeBoss(); b && b->alive() && hudAreas_.boss.w > 0.0f) hudRects_.push_back(hudAreas_.boss);
         if (shown(E::Group)) {
             const Rect r = at(E::Group);
@@ -3534,6 +3543,7 @@ public:
         const Rect screen{0.0f, 0.0f, W, H};
         // Who is on screen is noted whatever the setting (turned on again, the arrows know them).
         const EnemyArrows::Targets away = EnemyArrows::targets(w, view, screen, metEnemies_);
+        arrowRects_.clear();
         if (!g_.settings.gameplay.raidHud.arrows || bigMap_ || arenaCam_.intro()) return;
         const EnemyArrows::Look usual = EnemyArrows::look(false), fight = EnemyArrows::look(true);
         auto tex = g_.app.resources().texture(usual.texture);
@@ -3541,6 +3551,8 @@ public:
         if (!tex || !ambushTex) return;
         EnemyArrows::Layout l = EnemyArrows::standardLayout(ui, screen, std::max<size_t>({away.usual.size(), away.ambush.size(), 8}));
         l.keepOut = hudRects_;
+        for (const Rect& r : hud_.teamLabelRects()) l.keepOut.push_back(r);  // never over a name over a player
+        for (const Rect& r : hud_.titleRects()) l.keepOut.push_back(r);      // nor over a title
         auto draw = [&](const std::vector<Rect>& targets, const Texture& arrow, Color tint) {
             if (targets.empty()) return;
             const float fs = std::max(22.0f, 13.0f / ui.s(1.0f));
@@ -3553,6 +3565,8 @@ public:
                              VAlign::Middle);
                 }
                 l.keepOut.push_back(a.area);
+                arrowRects_.push_back(a.area);
+                if (a.count > 1) arrowRects_.push_back(a.badge);
             }
         };
         const auto off = [&](const Rect& r) { return !view.toScreen(r).intersects(screen); };
@@ -3589,7 +3603,7 @@ public:
             draw({view.toScreen(w.playerAt(i).box)}, *ambushTex, seatColor(i, local_));
         }
         // The enemies: the ambush's first (violet), then those already met (amber), as in solo.
-        EnemyArrows::draw(ui, g_.app.resources(), l, away, nullptr);
+        EnemyArrows::draw(ui, g_.app.resources(), l, away, &arrowRects_);  // raid 2: the bubbles keep off them too
     }
 
     /// 2.68 (phase 3): the zone's co-op plates over the world (gold until done) and the players each
@@ -4747,6 +4761,7 @@ public:
     float raidEnd_ = 0.0f;                            // titan 13: the raid's second at which the event ends
     raid::ArenaCamera arenaCam_;   // 2.68: the camera of a gigaboss's arena (display only)
     std::vector<Rect> hudRects_;   // 2.68: what the HUD covers this frame (kept clear of the arrows)
+    std::vector<Rect> arrowRects_;  // raid 2: the arrows on the border drawn this frame and their counts (the bubbles keep off them)
     WorldView view_;
     AnimationSetPtr vents_;     // 2.68: the sheet of its vents
     std::string ventsPath_;     // 2.69: whose (each gigaboss its own: rules().fx)

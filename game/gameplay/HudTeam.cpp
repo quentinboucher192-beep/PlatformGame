@@ -206,6 +206,40 @@ void Hud::drawTeamPanel(UIContext& ui, GameWorld& w, const GameplaySettings& set
     teamPanel_ = drawn;
 }
 
+std::optional<Rect> Hud::placeWorldLabel(Rect box, const std::vector<Rect>& taken, const std::vector<Rect>& panels, float screenW, float screenH, float gap,
+                                         float top) {
+    auto up = [&] {
+        for (int guard = 0; guard < 8; ++guard) {
+            bool hit = false;
+            for (const Rect& o : taken)
+                if (o.intersects(box)) {
+                    box.y = o.y - box.h - gap;
+                    hit = true;
+                }
+            if (!hit) break;
+        }
+    };
+    up();
+    if (box.y < top || box.bottom() > screenH) return std::nullopt;  // out of the screen: not drawn
+    if (panels.empty()) return box;
+    // Off the HUD: slid beside the panel it meets (toward the side with room, by less than its own width: still over its
+    // player), never under one; else not shown.
+    for (const Rect& p : panels) {
+        if (!p.intersects(box)) continue;
+        const float toRight = p.right() + gap - box.x, toLeft = box.right() - (p.x - gap);
+        const bool right = p.right() + gap + box.w <= screenW && (toRight <= toLeft || p.x - gap - box.w < 0.0f);
+        const float shift = right ? toRight : toLeft;
+        if (shift > box.w) return std::nullopt;
+        box.x = right ? p.right() + gap : p.x - gap - box.w;
+    }
+    if (box.x < 0.0f || box.right() > screenW) return std::nullopt;
+    for (const Rect& o : panels)
+        if (o.intersects(box)) return std::nullopt;
+    for (const Rect& o : taken)
+        if (o.intersects(box)) return std::nullopt;
+    return box;
+}
+
 void Hud::drawTeamLabels(UIContext& ui, GameWorld& w, const WorldView& view) {
     using Presence = GameWorld::Presence;
     Renderer& r = ui.r();
@@ -219,16 +253,15 @@ void Hud::drawTeamLabels(UIContext& ui, GameWorld& w, const WorldView& view) {
         const float padX = framed ? ui.s(8) : ui.s(3), padY = framed ? ui.s(4) : ui.s(1);
         Rect box{anchor.x - sz.x * 0.5f - padX, anchor.y - sz.y - padY * 2.0f, sz.x + padX * 2.0f, sz.y + padY * 2.0f};
         box.x = std::clamp(box.x, ui.s(4), std::max(ui.s(4), ui.screenW() - box.w - ui.s(4)));
-        for (int guard = 0; guard < 8; ++guard) {
-            bool hit = false;
-            for (const Rect& o : taken)
-                if (o.intersects(box)) {
-                    box.y = o.y - box.h - ui.s(2);
-                    hit = true;
-                }
-            if (!hit) break;
+        // The raids' HUD: never under one of its panels nor over a title (beside it, a little, else not shown).
+        std::vector<Rect> panels;
+        if (raidView_) {
+            panels = hintAvoid_;
+            panels.insert(panels.end(), titleRects_.begin(), titleRects_.end());
         }
-        if (box.y < ui.s(2) || box.bottom() > ui.screenH()) return;  // out of the screen: not drawn
+        const std::optional<Rect> placed = placeWorldLabel(box, taken, panels, ui.screenW(), ui.screenH(), ui.s(2), ui.s(2));
+        if (!placed) return;
+        box = *placed;
         taken.push_back(box);
         if (framed) {
             r.fillRoundedRect(box, ui.s(6), {7, 11, 26, 215});

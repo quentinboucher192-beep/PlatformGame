@@ -238,6 +238,12 @@ bulle (sous leur point, ou un cran plus haut, sinon rien : le HUD dit la même c
 porteur (son nom reste lisible) ; dans les raids, un long panneau se replie sur deux lignes entre les panneaux du HUD (le
 chat). Le tableau des contributions de l'Horloger n'a pas de titan : ses tableaux seuls.
 
+Dans tous les raids, ce qui est écrit sur le monde ne passe plus jamais sous le HUD ni sur un titre : le nom au-dessus d'un
+joueur évite les panneaux du HUD et les titres (glissé à côté, de moins que sa largeur, sinon masqué :
+`Hud::placeWorldLabel`) ; les flèches au bord de l'écran évitent les noms et les titres ; les bulles des joueurs simulés se
+rangent sans se chevaucher, les plus proches du milieu de la vue d'abord, les autres réduites à un point de leur couleur, et
+évitent les panneaux, les noms, les titres et les flèches (avec leurs « ×2 »). Le titre le plus récent seul est affiché.
+
 Captures (sans fenêtre) : `--horloger-dome` (le Dôme), `--horloger-state horloger_serre=<masque>` (l'état des mondes),
 `--raid-test horloger_serre:1:<joueurs>` (un monde).
 
@@ -269,7 +275,9 @@ le Dôme les montre **fermés** avec leur raison ; le serveur refuse d'y entrer.
   1920 × 1080, en français et en anglais) ; **le monde atteint** (toutes les places de chaque mission atteintes une fois ses
   embuscades battues, monte-charge en marche ; jamais celles d'un étage avant son embuscade ; rien au-dessus de l'étage
   k + 1) ; **le raid simulé** (8 joueurs simulés : les dix embuscades, les onze missions, le portail, le vestiaire, l'arène
-  et sa porte qui reste fermée, aucun rapport) ; une mesure des joueurs simulés dans la Serre (`COSMIC_HORLOGER_BENCH=1`).
+  et sa porte qui reste fermée, aucun rapport) ; **le bestiaire** (aucun ennemi d'Asterion, chaque embuscade la sienne, avec ses
+  mini-boss) ; **le HUD des raids** (noms près des panneaux, bulles serrées : aucun rectangle sur un autre ni sur un panneau,
+  un titre ou une flèche, à 1280 × 720 et 1920 × 1080) ; une mesure des joueurs simulés dans la Serre (`COSMIC_HORLOGER_BENCH=1`).
 * `server/test/raidHorloger.test.ts` : le catalogue et ses règles pures, la publication refusée, le Dôme, l'entrée (monde
   fermé, route finale, route d'Asterion, groupes de 8), le consensus des missions (avant ses embuscades, minoritaire, une
   fois pour tous, qui y a pris part), la réparation dite une fois, le gardien (seulement réparé et dans son arène, la plus

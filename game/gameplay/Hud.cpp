@@ -1200,6 +1200,7 @@ void Hud::drawMessages(UIContext& ui, GameWorld& w) {
     // The raids' HUD: one title at a time (the newest): several guardians of an ambush may speak at once (their phases, their
     // rage), never one title over another.
     const WorldMessage* newestTitle = nullptr;
+    titleRects_.clear();
     if (raidView_)
         for (const auto& m : w.messages())
             if (w.shownHere(m) && (m.style == WorldMessage::Style::Title || m.style == WorldMessage::Style::Boss) && m.age < m.duration) newestTitle = &m;
@@ -1258,17 +1259,40 @@ void Hud::drawMessages(UIContext& ui, GameWorld& w) {
                 st.glowColor = (boss ? ui.theme().danger : ui.theme().accent).withAlphaF(0.35f * a);
                 ui.r().fillGradientH({0, y - ui.s(60), ui.screenW() * 0.5f, ui.s(150)}, {0, 0, 0, 0}, Color{4, 8, 18, 170}.withAlphaF(a));
                 ui.r().fillGradientH({ui.screenW() * 0.5f, y - ui.s(60), ui.screenW() * 0.5f, ui.s(150)}, Color{4, 8, 18, 170}.withAlphaF(a), {0, 0, 0, 0});
-                ui.text().draw(m.text, {ui.screenW() * 0.5f + slide, y}, st);
+                // The raids' HUD: the title between its panels at that height (smaller, then shortened), never under one.
+                std::string titleText = m.text;
+                float textRoom = ui.s(1100);
+                if (raidView_ && !hintAvoid_.empty()) {
+                    const float cx = ui.screenW() * 0.5f;
+                    float half = cx - ui.s(16);
+                    for (const Rect& o : hintAvoid_) {
+                        if (o.bottom() < y - ui.s(56) || o.y > y + ui.s(96)) continue;
+                        if (o.right() <= cx) half = std::min(half, cx - o.right() - ui.s(12));
+                        else if (o.x >= cx) half = std::min(half, o.x - cx - ui.s(12));
+                    }
+                    textRoom = std::max(ui.s(200), half * 2.0f - ui.s(30) - slide);
+                    const float fs = ui.fitFont(m.text, FontFace::Title, boss ? 64 : 52, textRoom, 0.45f);
+                    st.size = ui.s(fs);
+                    st.glow = ui.s(24.0f * fs / (boss ? 64.0f : 52.0f));
+                    titleText = ui.elide(m.text, FontFace::Title, fs, textRoom);
+                }
+                ui.text().draw(titleText, {ui.screenW() * 0.5f + slide, y}, st);
+                const Vec2 titleSize = ui.text().measure(titleText, FontFace::Title, st.size);
+                float titleW = titleSize.x;
                 // Below the title, one after the other: subtitle, characteristics, button.
-                float yy = y + ui.s(44);
+                float yy = y + (raidView_ && !hintAvoid_.empty() ? std::max(ui.s(30), titleSize.y * 0.5f + ui.s(10)) : ui.s(44));
                 if (!m.subtitle.empty()) {
                     TextStyle sub = style(ui, 26, ui.theme().text.withAlphaF(a), FontFace::Body, Align::Center, VAlign::Top);
-                    float maxW = ui.s(1100);
+                    float maxW = std::min(ui.s(1100), textRoom);
                     Vec2 sz = ui.text().measureWrapped(m.subtitle, FontFace::Body, sub.size, maxW);
                     sub.align = Align::Left;
                     ui.text().drawWrapped(m.subtitle, {ui.screenW() * 0.5f - sz.x * 0.5f, yy}, maxW, sub);
                     yy += sz.y + ui.s(12);
+                    titleW = std::max(titleW, sz.x);
                 }
+                // Raid 2: where it is (its text and its slide), what is written over the world keeps off it.
+                titleRects_.push_back({ui.screenW() * 0.5f - titleW * 0.5f - ui.s(24), y - titleSize.y * 0.5f - ui.s(10), titleW + ui.s(48) + slide,
+                                       yy - (y - titleSize.y * 0.5f - ui.s(10))});
                 if (!m.detail.empty()) {
                     // A power picked up: its characteristics on a band.
                     float fs = ui.fitFont(m.detail, FontFace::Bold, 22, ui.s(1100));

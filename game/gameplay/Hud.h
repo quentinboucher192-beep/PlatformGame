@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -209,11 +210,17 @@ public:
     const std::vector<Rect>& teamLabelRects() const { return teamLabels_; }
     /// Team panel's height for `players` rows (layout checks).
     static float teamPanelHeight(float unit, int players, int notices);
+    /// A label anchored in the world (a name over a player) where `box` wishes it: moved up past `taken` (the labels already
+    /// placed), then off `panels` (the HUD's panels, its titles): slid beside the one it meets by less than its own width,
+    /// else not shown (nullopt); never out of the screen (`top`: the margin over it). Without panels: as before 2.124.
+    static std::optional<Rect> placeWorldLabel(Rect box, const std::vector<Rect>& taken, const std::vector<Rect>& panels, float screenW, float screenH,
+                                               float gap, float top);
 
 private:
     TeamInfo team_;
     bool raidView_ = false;
     std::vector<Rect> hintAvoid_;  // setHintAvoid
+    std::vector<Rect> titleRects_;  // titleRects
     Rect teamPanel_;
     std::vector<Rect> teamLabels_;  // 2.79
     std::vector<size_t> teamHints_;
@@ -236,8 +243,12 @@ public:
     /// raid scene draws the group panel of 8 itself. Names over the players stay.
     void setRaidView(bool on) { raidView_ = on; }
     /// Raid 2 (the raids' HUD): its panels (the chat, the group…) a hint keeps off: narrower, then on two lines, centred
-    /// between them. Empty (solo, co-op): the hints as before.
+    /// between them; the names over the players keep off them too (beside one, a little, else not shown). Empty (solo,
+    /// co-op): the hints and the names as before.
     void setHintAvoid(const std::vector<Rect>& rects) { hintAvoid_ = rects; }
+    /// The raids' HUD: the titles drawn at the last frame (a guardian's phase, its rage: their text): what is written over the
+    /// world keeps off them.
+    const std::vector<Rect>& titleRects() const { return titleRects_; }
 };
 
 }  // namespace cosmic
