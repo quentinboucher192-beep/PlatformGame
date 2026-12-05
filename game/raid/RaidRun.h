@@ -244,6 +244,8 @@ public:
         bool ambush = false;
         /// Titan 12: of its ambushes, how many are still to beat (« Embuscades restantes : 1 sur 2 » over its plate).
         int ambushLeft = 0, ambushTotal = 0;
+        /// La Forge en Boucle (a vanne): the echoes of Nova on its plate now, and how many it needs besides its players.
+        int echoes = 0, needEchoes = 0;
     };
     CoopView coop(size_t index) const;
     /// Titan 12: an ambush gate of the zone (rules().gates): its ambushes still to beat out of all of them (0 left:

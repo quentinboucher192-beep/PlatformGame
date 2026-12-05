@@ -89,6 +89,9 @@ struct BossView {
         /// a double jump was waited under for good: a third of their time in its last phase).
         bool orbsInReach = false;
         bool holdersFire = false;    // 2.98: a player on its place strikes the creatures near it from there (Voidworm's parasites)
+        /// Raid « L'Horloger » (the Forgeron-fourneau): its body hurts nobody (no contact damage): never a danger, its players go
+        /// through it to its back (its balance wheel caught between them).
+        bool bodyHarmless = false;
     } plan;
 };
 
@@ -126,5 +129,6 @@ std::unique_ptr<BossTactic> makeGravitonTactic();
 std::unique_ptr<BossTactic> makeHeartbreakerTactic();
 std::unique_ptr<BossTactic> makeHeartTactic();
 std::unique_ptr<BossTactic> makeJardinierTactic();  // raid « L'Horloger » (docs/HORLOGER.md)
+std::unique_ptr<BossTactic> makeForgeronTactic();   // raid « L'Horloger »: la Forge en Boucle
 
 }  // namespace cosmic::raid::bots

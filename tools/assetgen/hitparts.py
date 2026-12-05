@@ -441,7 +441,11 @@ RIG_EFFECT = 255  # in a label map: a pixel of an effect drawn on its own canvas
 # their starting parts (profile « rig ») are written by their own generator with this tool's functions
 # (tools/assetgen/characters/boss_o_*.py, checked by its --check); kept here, not rebuilt, until data/enemies names
 # them (their fight coded): from then on rebuilt here like any other boss.
-AWAITING = ('colosse_givre', 'forgeron_fourneau', 'pelerin', 'bibliothecaire', 'sentinelle_cadran')
+AWAITING = ('colosse_givre', 'pelerin', 'bibliothecaire', 'sentinelle_cadran')
+# The gigaboss of the Horloger whose fight is coded (data/enemies names them, profile « rig » with the roles of their parts):
+# their parts stay those their own generator draws for each frame (boss_o_kit: each pixel keeps the part it was drawn for,
+# its --check compares them), read with their roles by the game; this tool never rebuilds them.
+DRAWN = ('forgeron_fourneau',)
 RIG_REACH = 4  # px: how far the parts reach over what the label run does not draw (outlines, effects)
 
 
@@ -687,6 +691,8 @@ def build(only=None):
     the boss the sheet is named after first, when it names one: forge_core's sheet, that Astrarque wears)."""
     plan = {}
     for eid, profile, sheets, regs in bosses(only):
+        if sheet_name(sheets[0]) in DRAWN:
+            continue  # its parts are its generator's (DRAWN)
         own = sheets[0]
         mine = sheet_name(own) == eid
         for rel in sheets:
@@ -773,7 +779,7 @@ def main():
                 open(path, 'w', encoding='utf-8', newline='\n').write(text)
     if not only:
         known = {os.path.basename(r) for r in files}
-        known |= {f'{a}{p}.json' for a in AWAITING for p in ('', '_p2', '_p3')}
+        known |= {f'{a}{p}.json' for a in AWAITING + DRAWN for p in ('', '_p2', '_p3')}
         for f in sorted(os.listdir(OUT)) if os.path.isdir(OUT) else []:
             if f.endswith('.json') and f not in known:
                 stale.append(os.path.join('assets', 'hitparts', f))

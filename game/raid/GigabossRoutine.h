@@ -59,7 +59,7 @@ struct BossMark {
                  // (progress), its two edges closing on its middle as it strikes (strong, progress: how far they closed)
         Clip,    // a clip of the effects sheet stretched over `area` (tiled every `width` px when > 0): its frame follows
                  // `progress` (0..1) unless `strong` (then it loops)
-        Dial,    // a clock face over `area`: its hands turning `width` times faster than a clock (the tempo), `strong` surging
+        Dial,    // a clock face over `area`: its hands turning `width` times faster than a clock (the tempo), `strong` surging; `flip`: they run backward (the Forgeron-fourneau rewinding)
     };
     Kind kind = Kind::Zone;
     Rect area;                       // world

@@ -148,16 +148,29 @@ void LiquidEntity::render(RenderContext& ctx) {
 
 // -------------------------------------------------------------- damage zone
 
+namespace {
+/// Raid « L'Horloger », la Forge en Boucle (docs/HORLOGER.md): the lava flow (style « coulee »): the raids' magma (announced,
+/// spreading, receding: the same rules as « magma »), but poured along the floor from its crucible (« from »: the wall it
+/// comes from, « east » or « west »), its front running out over the floor rather than a pool rising.
+bool coulee(const LevelObject& o) { return o.propStr("style", "toxic") == "coulee"; }
+void drawCoulee(RenderContext& ctx, const Rect& box, const Rect& b, float warnLeft_, float level_, bool east, const std::vector<float>& hidden_);
+}  // namespace
+
 void DamageZoneEntity::init(GameWorld&) {
     // 2.33: a zone may start off (switched on by an event: the plasma of Singularis's arena).
     active = obj_.prop<bool>("active", true);
     shown_ = active ? 1.0f : 0.0f;
     // 2.72: the raids' rising magma (docs/RAIDS.md §15).
-    magma_ = obj_.propStr("style", "toxic") == "magma";
+    magma_ = obj_.propStr("style", "toxic") == "magma" || coulee(obj_);
     level_ = magma_ && active ? 1.0f : 0.0f;
 }
 
 Rect DamageZoneEntity::magmaBody() const {
+    if (coulee(obj_)) {
+        // The Forge's lava flow: its front runs along the floor from the wall it comes from.
+        const float w = box.w * std::clamp(level_, 0.0f, 1.0f);
+        return obj_.propStr("from", "west") == "east" ? Rect{box.right() - w, box.y, w, box.h} : Rect{box.x, box.y, w, box.h};
+    }
     const float h = box.h * std::clamp(level_, 0.0f, 1.0f);
     // A pool rises from the bottom of its box; a fall (taller than wide) pours from its top.
     if (box.w >= box.h) return {box.x, box.bottom() - h, box.w, h};
@@ -295,6 +308,10 @@ void DamageZoneEntity::render(RenderContext& ctx) {
         ctx.r.fillWorldRect(box, {255, 60, 60, 40});
         ctx.r.drawWorldRect(box, {255, 60, 60, 160});
     }
+    if (magma_ && coulee(obj_)) {
+        drawCoulee(ctx, box, magmaBody(), warnLeft_, level_, obj_.propStr("from", "west") == "east", hidden_);
+        return;
+    }
     if (magma_) {
         renderMagma(ctx);
         return;
@@ -327,6 +344,107 @@ void DamageZoneEntity::render(RenderContext& ctx) {
         ctx.lights.add(box.center(), std::max(box.w, box.h) * 0.6f, {120, 200, 60, 255});
     }
 }
+
+namespace {
+void drawCoulee(RenderContext& ctx, const Rect& box, const Rect& b, float warnLeft_, float level_, bool east, const std::vector<float>& hidden_) {
+    // La Forge en Boucle: the lava flow, drawn from the generated sheet of the raids' magma only (tools/assetgen/environment/
+    // raid_visuals.py: molten rock that flows, its dark crust cracking, the waves of its surface, bubbles, embers, the floor
+    // cracking and glowing before it comes) and textured glows: nothing drawn as a flat shape. Display only.
+    const float t = ctx.time;
+    auto fx = ctx.res.animation("animations/raid_magma.json");
+    if (!fx || !fx->texture) return;
+    const AnimationClip* body = fx->clip("body");
+    const AnimationClip* crust = fx->clip("crust");
+    const AnimationClip* surf = fx->clip("surface");
+    const AnimationClip* bubble = fx->clip("bubble");
+    const AnimationClip* ember = fx->clip("ember");
+    const AnimationClip* warn = fx->clip("warn");
+    const AnimationClip* glow = fx->clip("glow");
+    if (!body || !crust) return;
+    const float fw = static_cast<float>(fx->frameWidth), fh = static_cast<float>(fx->frameHeight);
+    const Rect vis = ctx.r.view().visibleWorld().expanded(fw);
+    auto frameOf = [](const AnimationClip* c, float at, float fps) { return c ? static_cast<int>(at * fps) % std::max(1, c->frameCount()) : 0; };
+    auto strip = [&](const AnimationClip* c, const Rect& area, float fps, Color tint, BlendMode blend, int stride) {
+        // `c` tiled along `area` (its last tile cut to the area's edge), each tile its own frame.
+        if (!c) return;
+        const float x0 = area.x + std::max(0.0f, std::floor((vis.x - area.x) / fw) * fw);
+        for (float x = x0; x < std::min(area.right(), vis.right()); x += fw) {
+            const float wd = std::min(fw, area.right() - x);
+            const int col = static_cast<int>(std::floor((x - box.x) / fw));
+            Rect src = fx->frameRect(*c, (frameOf(c, t, fps) + std::abs(col) * stride) % std::max(1, c->frameCount()));
+            src.w *= wd / fw;
+            ctx.r.drawWorldTexture(*fx->texture, &src, {x, area.y, wd, area.h}, tint, blend);
+        }
+    };
+    // The telegraph: the floor cracks and glows where it will run, brighter as it comes.
+    if (warnLeft_ > 0.0f && level_ < 0.99f) {
+        const float near = 1.0f - std::clamp(warnLeft_ / 3.0f, 0.0f, 1.0f);
+        strip(warn, {box.x, box.bottom() - fh, box.w, fh}, 10.0f, Color{255, 255, 255, static_cast<uint8_t>(150 + 100 * near)}, BlendMode::Additive, 3);
+        for (float x = box.x + 24.0f; x < box.right(); x += 96.0f)
+            if (x > vis.x && x < vis.right()) ctx.r.drawWorldGlow({x, box.bottom() - 6.0f}, 40.0f + 30.0f * near, Color{255, 110, 40, 255}.withAlphaF(0.35f + 0.4f * near));
+    }
+    if (b.w <= 0.5f || b.intersection(vis).w <= 0.0f) return;
+    // Its body (opaque molten rock), its crust drifting and cracking over it: the flow runs, its tiles slide toward its front.
+    const float slide = std::fmod(t * 24.0f, fw) * (east ? -1.0f : 1.0f);
+    for (float y = b.y; y < b.bottom(); y += fh) {
+        const float hh = std::min(fh, b.bottom() - y);
+        const float x0 = b.x + std::max(0.0f, std::floor((vis.x - b.x) / fw) * fw) - fw;
+        for (float x = x0; x < std::min(b.right(), vis.right()); x += fw) {
+            const float left = std::max(x + slide, b.x), right = std::min(x + slide + fw, b.right());
+            if (right <= left) continue;
+            const int col = static_cast<int>(std::floor((x - box.x) / fw)), row = static_cast<int>(std::floor((y - box.y) / fh));
+            for (const AnimationClip* c : {body, crust}) {
+                Rect src = fx->frameRect(*c, (frameOf(c, t, c == body ? 6.0f : 2.0f) + std::abs(col) * 3 + row * 5) % std::max(1, c->frameCount()));
+                src.x += left - (x + slide);
+                src.w = right - left;
+                src.h = hh;
+                ctx.r.drawWorldTexture(*fx->texture, &src, {left, y, right - left, hh});
+            }
+        }
+    }
+    // The waves of its surface, its heat (textured glows), bubbles and embers, and the glow of its front.
+    strip(surf, {b.x, b.y - fh * 0.375f, b.w, fh}, 9.0f, Color::white(), BlendMode::Alpha, 2);
+    for (float x = b.x + 20.0f; x < b.right(); x += 64.0f)
+        if (x > vis.x && x < vis.right()) ctx.r.drawWorldGlow({x, b.y - 4.0f}, 46.0f, Color{255, 130, 50, 255}.withAlphaF(0.3f + 0.1f * dmath::sin(t * 3.0f + x)));
+    const float front = east ? b.x : b.right();
+    if (level_ < 0.999f) {
+        ctx.r.drawWorldGlow({front, b.center().y}, 60.0f, Color{255, 190, 90, 255}.withAlphaF(0.7f));
+        if (ember)
+            for (int k = 0; k < 3; ++k) {
+                const Rect src = fx->frameRect(*ember, frameOf(ember, t + 0.3f * static_cast<float>(k), 12.0f));
+                ctx.r.drawWorldTexture(*fx->texture, &src, {front - fw * 0.25f + 6.0f * static_cast<float>(k - 1), b.y - 10.0f - 12.0f * static_cast<float>(k), fw * 0.5f, fh * 0.5f},
+                                       Color::white(), BlendMode::Additive);
+            }
+    }
+    if (glow)
+        for (float x : hidden_) {
+            const Rect src = fx->frameRect(*glow, 0);
+            ctx.r.drawWorldTexture(*fx->texture, &src, {x - fw * 0.75f, b.y - fh * 0.75f, fw * 1.5f, fh * 1.5f},
+                                   Color{255, 220, 160, static_cast<uint8_t>(150 + 60 * dmath::sin(t * 6.0f + x))}, BlendMode::Additive);
+        }
+    const int slots = std::max(1, static_cast<int>(b.w / 56.0f));
+    for (int k = 0; k < slots; ++k) {
+        const float cycle = t * 0.9f + static_cast<float>(k) * 0.37f;
+        const float ph = cycle - std::floor(cycle);
+        const float seed = std::floor(cycle) * 12.9898f + static_cast<float>(k) * 78.233f;
+        const float rnd = std::fabs(std::fmod(dmath::sin(seed) * 43758.547f, 1.0f));
+        const float x = b.x + 8.0f + rnd * std::max(0.0f, b.w - 16.0f);
+        if (x < vis.x || x > vis.right()) continue;
+        if (bubble) {
+            const int n = bubble->frameCount();
+            const Rect src = fx->frameRect(*bubble, std::min(n - 1, static_cast<int>(ph * static_cast<float>(n))));
+            ctx.r.drawWorldTexture(*fx->texture, &src, {x - fw * 0.5f, b.y - fh * 0.6f, fw, fh});
+        }
+        if (ember && (k % 2) == 0) {
+            const Rect src = fx->frameRect(*ember, frameOf(ember, t + static_cast<float>(k), 12.0f));
+            const float ey = b.y - 10.0f - ph * 70.0f;
+            ctx.r.drawWorldTexture(*fx->texture, &src, {x + 6.0f * dmath::sin(t * 3.0f + static_cast<float>(k)) - fw * 0.25f, ey - fh * 0.25f, fw * 0.5f, fh * 0.5f},
+                                   Color{255, 255, 255, static_cast<uint8_t>(255 * (1.0f - ph))}, BlendMode::Additive);
+        }
+    }
+    for (float x = b.x + 40.0f; x < b.right(); x += 120.0f) ctx.lights.add({x, b.y}, 130.0f, Color{255, 120, 50, 255});
+}
+}  // namespace
 
 void DamageZoneEntity::renderMagma(RenderContext& ctx) const {
     // 2.72 (raids): molten rock drawn from the generated sheet (tools/assetgen/environment/

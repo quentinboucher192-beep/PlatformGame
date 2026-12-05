@@ -135,7 +135,7 @@ std::vector<Report> missionReports(RaidRun& run) {
 
 }  // namespace
 
-TEST_CASE("horloger (raid 2): six worlds as the hours of a dial, la Serre open (its missions weigh 100 %), the others closed with their reason") {
+TEST_CASE("horloger (raid 2): six worlds as the hours of a dial, la Serre and la Forge open (their missions weigh 100 %), the others closed with their reason") {
     const Horloger* h = Horloger::builtin();
     CHECK(h != nullptr);
     if (!h) return;
@@ -154,8 +154,9 @@ TEST_CASE("horloger (raid 2): six worlds as the hours of a dial, la Serre open (
             CHECK(Horloger::branchOf(w) == nullptr);
         }
     }
-    CHECK(open == 1);
+    CHECK(open == 2);  // la Serre d'Avant and la Forge en Boucle (tests/test_raid_forge.cpp)
     CHECK(h->world("horloger_serre") && h->world("horloger_serre")->open && h->world("horloger_serre")->bossEnemy == "jardinier");
+    CHECK(h->world("horloger_forge") && h->world("horloger_forge")->open && h->world("horloger_forge")->bossEnemy == "forgeron_fourneau");
     CHECK(!h->finalName.empty() && !h->finalSealed.empty() && !h->innommeName.empty());
 
     const Branch& b = serre();
@@ -546,7 +547,8 @@ TEST_CASE("horloger Dôme: its dial, its centre, its panel and its keys never ov
     CHECK(states[0].worlds[0].open && states[0].worlds[0].repair == 0 && states[0].worlds[0].boss == BossState::Asleep);
     CHECK(states[1].worlds[0].repair > 0 && states[1].worlds[0].repair < 100);
     CHECK(states[2].worlds[0].repair == 100 && states[2].worlds[0].boss == BossState::Fallen && states[2].fallen == 1 && !states[2].finalOpen);
-    for (size_t k = 1; k < states[0].worlds.size(); ++k) CHECK(!states[0].worlds[k].open && !states[0].worlds[k].reason.empty());
+    for (size_t k = 1; k < states[0].worlds.size(); ++k)
+        if (states[0].worlds[k].world->part != "horloger_forge") CHECK(!states[0].worlds[k].open && !states[0].worlds[k].reason.empty());
     for (Vec2 size : {Vec2{1280, 720}, Vec2{1920, 1080}})
         for (Language lang : {Language::French, Language::English}) {
             rig.app.setWindowSize(static_cast<int>(size.x), static_cast<int>(size.y));

@@ -46,6 +46,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import raid_asterion as A  # noqa: E402
 import raid_armory  # noqa: E402
 import raid_jardinier as J  # noqa: E402
+import raid_forgeron as FG  # noqa: E402
 from levelkit import Level, ROOT, T  # noqa: E402
 
 tr = A.tr
@@ -53,7 +54,12 @@ tr = A.tr
 # Raise when a world, its missions or the rules of the raid change how it plays: every game of an instance must have the
 # same (the relay's GO carries « <world revision>.<horloger revision> »).
 HORLOGER_REVISION = 1  # 1: the skeleton (the Dôme, la Serre d'Avant and its four missions, the sealed arenas and route)
-WORLD_REVISION = 2  # 2: the Serre d'Avant's arena opens on the Gardener's fight (its health shared: « world_boss »)
+# Each world its own revision (its map, its arena, its boss: the first number of the relay's GO « <world>.<horloger> »).
+WORLD_REVISIONS = {
+    "serre": 2,  # 2: the Serre d'Avant's arena opens on the Gardener's fight (its health shared: « world_boss »)
+    "forge": 1,  # 1: la Forge en Boucle (its loops, its echoes, its vannes) and the Furnace Smith's fight
+}
+WORLD_REVISION = WORLD_REVISIONS["serre"]
 RAID_DIR = os.path.join(ROOT, "data", "raids", "horloger")
 SERVER_COPY = os.path.join(ROOT, "server", "src", "raidHorloger.json")
 LOW, MID, HIGH, H = A.LOW, A.MID, A.HIGH, A.H7  # the floors of the expeditions (top rows), the world's height
@@ -110,6 +116,21 @@ SERRE_THEME = dict(planet="sylvanox", ground="root", alt="root", ledge="root_bra
 
 SERRE_BOSS_OBJECTIVE = "serre_jardinier"
 
+# ------------------------------------------------------------------ la Forge en Boucle: its look (Pyralis: iron, slag, lava)
+FORGE_THEME = dict(planet="pyralis", ground="forge_metal", alt="obsidian", ledge="chain_grate", crumble="basalt", cross="pistons",
+                   sea=None, glow="#ffb46a", style="coulee",
+                   hazard=("Coulée de lave", "Lava flow"), advice=("montez sur les grilles", "climb onto the grates"),
+                   alarm=("La lave déborde du creuset ! Restez en hauteur", "Lava spills out of the crucible! Stay up high"),
+                   small="ember_weaver", mid="cinder_bloom", flyer="drone_titan", flyer2="drone_titan", heavy="magmaroth", guardian="crucible_heart",
+                   deco_small=["slag_pile", "gear_wreck", "ash_rock_small"],
+                   deco_tall=["basalt_column", "steam_pipe"], dust="embers_rising")
+FORGE_BOSS_OBJECTIVE = "forge_forgeron"
+# The loops of the Forge (H11): every LOOP_PERIOD s the room at the arrival of each wing comes back to its start (its escapements,
+# its gear); its echo of Nova (H12) plays the turn before again. Its VANNE (a door from the slab above to the floor) opens for
+# good once a player and an echo stand on its plate (H13) together: alone, one stands on it for a turn and finds its echo there
+# the next; the group lets one of them do it, then goes on.
+LOOP_PERIOD = 8.0
+
 # The bestiary of the Horloger (the owner's wish: other monsters than Asterion's, drawn from the whole catalogue of
 # data/enemies, each world its own, to its theme). No enemy of raid 1 (data/raids/asterion and its generators) is ever in it:
 # asterion_enemies() lists them, check_world() and tests/test_raid_horloger.cpp refuse a world that uses one. Each world: its
@@ -127,7 +148,7 @@ WORLD_ENEMIES = {
     # La Forge en Boucle: Pyralis's and the Noyau's furnaces.
     "forge": dict(minibosses=["magmaroth", "echo_magmaroth", "ignivore", "echo_ignivore", "crucible_heart", "echo_crucible_heart", "pyrogyre",
                               "echo_pyrogyre", "forge_core", "echo_forge_core"],
-                  ground=["magma_gloop_small"], ledge=["cinder_bloom"], air=["drone_titan"]),
+                  ground=["ember_weaver", "magma_gloop_small"], ledge=["cinder_bloom"], air=["drone_titan"]),
     # Les Ruines d'Aethra: the catacombs' archon, the night.
     "ruines": dict(minibosses=["archon_catacombs", "echo_archon_catacombs", "nyxara", "echo_nyxara"], ground=["burrower"], ledge=["sporeflower"],
                    air=["eclat_stellaire", "photophore"]),
@@ -168,8 +189,9 @@ def asterion_enemies():
                     walk(json.load(fh))
     here = os.path.dirname(os.path.abspath(__file__))
     for f in sorted(os.listdir(here)):
-        # raid_jardinier.py draws a guardian of the Horloger (the Gardener of the Serre d'Avant), not raid 1's.
-        if f.startswith("raid_") and f.endswith(".py") and f not in (os.path.basename(__file__), "raid_jardinier.py"):
+        # raid_jardinier.py and raid_forgeron.py draw guardians of the Horloger (the Gardener of the Serre d'Avant, the Furnace
+        # Smith of the Forge en Boucle), not raid 1's.
+        if f.startswith("raid_") and f.endswith(".py") and f not in (os.path.basename(__file__), "raid_jardinier.py", "raid_forgeron.py"):
             with open(os.path.join(here, f), encoding="utf-8") as fh:
                 out.update(w for w in re.findall(r'"([a-z0-9_]+)"', fh.read()) if w in known)
     return out
@@ -423,6 +445,93 @@ SERRE_WELL_DEFEND = [[(BU, "w"), (PH, "e"), (ES, "c")],
                      [(TW, "w"), (PH, "c")],
                      [(BU, "e"), (ES, "w"), (PH, "c")]]
 
+# La Forge en Boucle (docs/HORLOGER.md « La Forge en Boucle »): the same grid, its own plan. Its mini-bosses: Pyralis's and the
+# Noyau's furnaces (Magmaroth the heavy one, the Cœur du Creuset rooted in its crucible, Ignivore, Pyrogyre and the Forgeron
+# Primordial in the air) and their echoes; its creatures: the ember weaver and the small magma gloop on the ground, the cinder
+# bloom on the ledges, the drone in the air. Each ambush its own composition and several mini-bosses: two together in its last
+# wave; from the fourth floor one more in its third wave and the heaviest ones (the Cœur du Creuset, Pyrogyre: 115 to 120
+# health), three together in the last wave of the two hardest (the fifth floor). Heavier than the Serre's, they are fewer, so
+# that the world (its loops and their vannes besides) keeps to the owner's 45 to 55 minutes.
+MG, EMG, IG, EIG, CH, ECH = "magmaroth", "echo_magmaroth", "ignivore", "echo_ignivore", "crucible_heart", "echo_crucible_heart"
+PG, EPG, FC, EFC = "pyrogyre", "echo_pyrogyre", "forge_core", "echo_forge_core"
+EW, GS, CI, DT = "ember_weaver", "magma_gloop_small", "cinder_bloom", "drone_titan"
+FORGE_PLAN = {
+    (1, "ouest"): dict(mission="hold", up="stairs", ambush=[
+        ([EW, GS], [CI], [DT]),
+        ([EW, EW], [CI], []),
+        ([GS, GS], [CI], [DT]),
+        ([EW], [CI], [DT]),
+        ([EMG, IG], [CI], [DT])]),
+    (1, "est"): dict(mission="wind", up="stairs", ambush=[
+        ([GS, GS], [CI], [DT]),
+        ([EW], [CI, CI], []),
+        ([EW, GS], [CI], [DT]),
+        ([EW, EW], [CI], []),
+        ([MG, EFC], [CI], [DT])]),
+    (2, "ouest"): dict(mission="defend", up="stairs", ambush=[
+        ([EW, GS], [CI], [DT]),
+        ([GS, GS], [CI], [DT]),
+        ([EW, EW], [CI], [DT]),
+        ([EW], [CI, CI], []),
+        ([FC, EMG], [CI], [DT])]),
+    (2, "est"): dict(mission="carry", up="lift", ambush=[
+        ([EW, EW], [CI], []),
+        ([GS], [CI], [DT, DT]),
+        ([EW, GS], [CI, CI], []),
+        ([EW], [CI], [DT]),
+        ([MG, FC], [CI], [DT])]),
+    (3, "ouest"): dict(mission="wind", up="lift", ambush=[
+        ([GS, GS], [CI, CI], []),
+        ([EW, EW], [CI], [DT]),
+        ([EW], [CI], [DT, DT]),
+        ([EW, GS], [CI], []),
+        ([FC, EIG], [CI], [DT])]),
+    (3, "est"): dict(mission="hold", up="stairs", ambush=[
+        ([EW], [CI], [DT]),
+        ([EW, GS, GS], [CI], []),
+        ([GS], [CI, CI], [DT]),
+        ([EW, EW], [CI], []),
+        ([EFC, EIG], [CI], [DT])]),
+    (4, "ouest"): dict(mission="carry", up="stairs", ambush=[
+        ([EW, GS], [CI], [DT]),
+        ([EW, EW], [CI], []),
+        ([EPG, GS], [CI], [DT]),
+        ([EW], [CI, CI], []),
+        ([CH, EIG], [CI], [DT])]),
+    (4, "est"): dict(mission="defend", up="stairs", ambush=[
+        ([EW, EW], [CI], []),
+        ([GS], [CI], [DT]),
+        ([ECH, EW], [CI], []),
+        ([EW, GS], [CI], [DT]),
+        ([PG, EMG], [CI], [DT])]),
+    (5, "ouest"): dict(mission="hold", up=None, ambush=[
+        ([EW, GS], [CI], [DT]),
+        ([EW, EW], [CI], []),
+        ([CH, GS], [CI], [DT]),
+        ([EW, GS], [CI], []),
+        ([MG, EIG, EFC], [CI], [DT])]),
+    (5, "est"): dict(mission="wind", up=None, ambush=[
+        ([GS, GS], [CI], [DT]),
+        ([EW], [CI, CI], []),
+        ([PG, EW], [CI], []),
+        ([EW, EW], [CI], [DT]),
+        ([IG, EMG, EPG], [CI], [DT])]),
+}
+FORGE_REINFORCE = {
+    "wind": [[(EIG, "entry"), (DT, "centre")], [(EW, "far"), (GS, "centre"), (DT, "centre")]],
+    "hold": [[(IG, "far"), (DT, "centre")], [(EW, "entry"), (GS, "centre"), (DT, "centre")]],
+}
+FORGE_GUARDS = {2: [(EMG, 52, 0), (DT, 60, 6)], 4: [(EFC, 52, 0), (DT, 60, 6)]}
+FORGE_STAIR_GUARDS = [[(EW, 84, 0), (DT, 80, 7)], [(CI, 84, 0), (GS, 78, 0)], [(GS, 84, 0), (DT, 80, 7)], [(CI, 84, 0), (EW, 78, 0)]]
+FORGE_DEFEND = [[(EW, "entry"), (DT, "far"), (GS, "centre")],
+                [(GS, "far"), (DT, "centre")],
+                [(EMG, "entry"), (DT, "centre")],
+                [(EW, "far"), (EW, "entry"), (DT, "centre")]]
+FORGE_WELL_DEFEND = [[(EW, "w"), (DT, "e"), (GS, "c")],
+                     [(GS, "e"), (DT, "c")],
+                     [(MG, "w"), (DT, "c")],
+                     [(EW, "e"), (GS, "w"), (DT, "c")]]
+
 
 def check_plan(plan, bestiary):
     """A world's plan: every enemy of its bestiary, its mini-bosses on the ground only, never three copies of one in a wave, each
@@ -452,6 +561,15 @@ MISSION_TEXTS = {
 }
 WELL_MISSION = ("serre_grande_roue", ("Défendre la grande roue du puits pendant sa réparation", "Defend the well's great wheel while it is repaired"))
 AMBUSH_TEXT = ("Vaincre l'embuscade du %s étage (%s, toutes ses vagues)", "Defeat the %s floor's ambush (%s, all its waves)")
+
+# Each world of the grid: its plan and what fills it (GridBuilder reads it).
+SERRE_GRID = dict(world="serre", prefix="serre", plan=SERRE_PLAN, reinforce=SERRE_REINFORCE, guards=SERRE_GUARDS, stair_guards=STAIR_GUARDS,
+                  defend=SERRE_DEFEND, well_defend=SERRE_WELL_DEFEND, hazard=SERRE_HAZARD, well_mission=WELL_MISSION, loops=False)
+FORGE_HAZARD = (1, "est")
+FORGE_WELL_MISSION = ("forge_grand_balancier", ("Défendre le grand balancier du puits pendant sa réparation",
+                                                "Defend the well's great pendulum while it is repaired"))
+FORGE_GRID = dict(world="forge", prefix="forge", plan=FORGE_PLAN, reinforce=FORGE_REINFORCE, guards=FORGE_GUARDS, stair_guards=FORGE_STAIR_GUARDS,
+                  defend=FORGE_DEFEND, well_defend=FORGE_WELL_DEFEND, hazard=FORGE_HAZARD, well_mission=FORGE_WELL_MISSION, loops=True)
 
 
 def ambush_id(prefix, f, side):
@@ -488,15 +606,17 @@ def grid_objectives(prefix, plan, well_mission):
 class GridBuilder:
     """A world of the grid (zone 1), floor by floor and wing by wing (see above)."""
 
-    def __init__(self, z, prefix, plan):
+    def __init__(self, z, cfg):
         self.z, self.L, self.th = z, z.L, z.th
         self.e = A.Expedition(z)
-        self.prefix, self.plan = prefix, plan
+        self.cfg = cfg
+        self.prefix, self.plan = cfg["prefix"], cfg["plan"]
         self.missions, self.gates, self.coops, self.checkpoints = [], [], [], []
         self.balconies = []
         self.well = None
         self.mechanism = None
         self.sectors = []  # (floor, side, x0, x1, role): the overview's labels (role: « ambush » or the mission's kind; ids only)
+        self.loops = []    # the Forge's loop rooms: {id, rect (tiles), plate, vanne, floor, side} (the overview, the checks)
 
     def ambushes_up_to(self, side, f):
         return [ambush_id(self.prefix, k, side) for k in range(1, f + 1)]
@@ -529,7 +649,7 @@ class GridBuilder:
             z.ledge(WELL[1] - 3, WELL[1], top)
             for bx in (WELL[0], WELL[1] - 3):
                 self.balconies.append([bx * T, (top - 4) * T, 3 * T, 4 * T])
-                L.light(bx + 1, top - 3, "#c8ffb0", 70, flicker=0.2)
+                L.light(bx + 1, top - 3, self.th["glow"], 70, flicker=0.2)
         self.balconies.insert(0, [(WELL[0] + 1) * T, (GRID_TOPS[0] - 4) * T, 3 * T, 4 * T])
         self.balconies.insert(1, [(WELL[1] - 4) * T, (GRID_TOPS[0] - 4) * T, 3 * T, 4 * T])
 
@@ -571,6 +691,8 @@ class GridBuilder:
         self.checkpoints.append(cp)
         z.raid["spawns"]["cp:" + cp] = [[a.x(16) * T, top * T]]
         L.orb("health_orb", a.x(20), top - 2)
+        if self.cfg["loops"]:
+            self.loop_room(f, side, a, top, ceil_)
         # The ambush's room: two ledges over the floor (its creatures on two storeys), its zone over the whole height.
         for u0, u1, dy in ((34, 48, 5), (60, 74, 5), (46, 62, 9)):
             x0, x1 = a.span(u0, u1)
@@ -615,15 +737,18 @@ class GridBuilder:
         x0, x1 = c.span(60, 76) if kind == "defend" else c.span(30, 50)  # a defended press stands under no ledge
         z.ledge(x0, x1, top - 5)
         getattr(self, "mission_" + kind)(c, top, mid, waits)
-        if (f, side) == SERRE_HAZARD and self.prefix == "serre":
+        if (f, side) == self.cfg["hazard"]:
             hx0, hx1 = c.span(2, 86)
             z.y = top
-            z.hazard(hx0, hx1, period=75.0, first=50.0)
+            dz = z.hazard(hx0, hx1, period=75.0, first=50.0)
+            if self.th["style"] == "coulee":  # la Forge: its lava flow pours from the wall of its wing
+                next(o for o in L.data["objects"] if o["id"] == dz)["props"]["from"] = "east" if side == "est" else "west"
             for u in (8, 60):
                 lx0, lx1 = c.span(u, u + 6)
                 z.ledge(lx0, lx1, top - 4)
         if kind != "carry":  # a carry's pieces have their own guards (never four together: a pack)
-            for kind_, u, dy in STAIR_GUARDS[(f + (1 if side == "est" else 0)) % len(STAIR_GUARDS)]:
+            guards = self.cfg["stair_guards"]
+            for kind_, u, dy in guards[(f + (1 if side == "est" else 0)) % len(guards)]:
                 z.enemy(kind_, c.x(u), top - dy, patrol=4, flip=c.d > 0)
         if plan["up"] == "stairs":
             self.stairs(side, f)
@@ -639,6 +764,46 @@ class GridBuilder:
                 if z.rng.random() < 0.3:
                     pool = self.th["deco_tall"] if z.rng.random() < 0.35 else self.th["deco_small"]
                     L.decor(z.rng.choice(pool), x, top, flip=z.rng.random() < 0.5, alpha=0.9)
+
+    # ---------------------------------------------------------------- la Forge: the loop room at the arrival of a wing
+    def loop_room(self, f, side, a, top, ceil_):
+        """The Forge's loop room at the arrival of a wing, before its ambush: a time loop (H11) over it — every LOOP_PERIOD s
+        what it holds comes back to its start (its escapement steps, its gear) —, its echo of Nova (H12: each player who came
+        in plays the turn before again), the plate of its VANNE (H13) and the vanne at its end: a wall from the slab above to
+        the floor and its door, open for good once a player and an echo stand on the plate together (metadata.raid.coop,
+        « echoes »: game/raid/RaidRun). Alone, one stands on it for a turn and finds its echo there the next; a group lets one
+        of them do it. The checkpoint and the way up from the floor below are in it."""
+        z, L = self.z, self.L
+        world = self.cfg["world"]
+        x0, x1 = a.tiles_span(2, 27)
+        lid, _ = L.time_loop(x0, ceil_, x1, top, period=LOOP_PERIOD, world=world, echo=True)
+        # Escapement steps (H3) up toward a gear (H1) turning under the slab, an energy orb over its crown: the loop brings them
+        # back to their start at each turn (the way up is a matter of timing, never the only way: the floor goes on).
+        sx0, _ = a.tiles_span(13, 19)
+        L.escapement_stairs(sx0, top - 2, n=3, w_tiles=2, rise=1, interval=1.0, world=world)
+        gx = a.x(18)
+        L.gear(gx, top - 7, radius_tiles=2, teeth=10, speed=45 if side == "ouest" else -45, solid=False, world=world)
+        L.orb("energy_orb", gx, top - 10)
+        L.light(gx, top - 8, self.th["glow"], 90, flicker=0.2)
+        # The vanne: its plate (4 tiles) against it, the wall and its door.
+        px0, _ = a.tiles_span(22, 26)
+        wx = a.at(27)
+        z.slab(wx, ceil_, wx + 1, top - 4)
+        door = L.door(wx, top - 4, 4)
+        L.pressure_plate(px0, top, "", w_tiles=4, world=world)
+        rect = [px0 * T, (top - 4) * T, 4 * T, 4 * T]
+        L.light(px0 + 2, top - 2, "#39f0d8", 80, flicker=0.15)
+        L.light(wx, top - 5, "#ffb46a", 80, flicker=0.1)
+        L.sign(a.x(9) if f == 1 else a.x(14), top,
+               tr("Boucle : toutes les %d s, cette salle revient à son départ et votre écho rejoue le tour d'avant. La vanne s'ouvre "
+                  "quand un joueur et un écho tiennent sa plaque ensemble : restez-y un tour, votre écho vous y rejoindra." % LOOP_PERIOD,
+                  "Loop: every %d s, this room comes back to its start and your echo plays the turn before again. The vanne opens when a "
+                  "player and an echo hold its plate together: stay on it for a turn, your echo will join you there." % LOOP_PERIOD))
+        self.coops.append({"id": "vanne_boucle_%d_%s" % (f, side), "rect": rect, "players": 1, "echoes": 1, "targets": [door], "action": "open",
+                           "ambushes": self.ambushes_up_to(side, f - 1), "label": tr("Vanne de la boucle", "Loop vanne"),
+                           "message": tr("La vanne s'ouvre : un joueur et son écho ont tenu sa plaque ensemble",
+                                         "The vanne opens: a player and their echo held its plate together")})
+        self.loops.append({"id": lid, "rect": [x0, ceil_, x1, top], "plate": rect, "vanne": wx, "floor": f, "side": side})
 
     # ---------------------------------------------------------------- the missions (in the second sector of a wing)
     def key_rect(self, kx, floor):
@@ -656,7 +821,7 @@ class GridBuilder:
         self.L.sign(c.x(6), top, tr("Remontoirs : frappez chaque clé avant que son ressort se vide. Il faut qu'elles soient toutes remontées en même temps.",
                                     "Winders: strike each key before its spring runs down. They must all be wound at the same time."))
         self.missions.append({"id": mid, "kind": "wind", "keys": rects, "seconds": WIND_SECONDS, "ambushes": list(waits),
-                              "every": REINFORCE_EVERY, "waves": self.reinforcements(c, top, SERRE_REINFORCE["wind"])})
+                              "every": REINFORCE_EVERY, "waves": self.reinforcements(c, top, self.cfg["reinforce"]["wind"])})
 
     def mission_hold(self, c, top, mid, waits):
         plates = []
@@ -668,13 +833,13 @@ class GridBuilder:
                                     "Plates: hold them all at once while another player works the lever (Interact)."))
         self.L.light(c.x(76), top - 3, "#39f0d8", 70, flicker=0.1)
         self.missions.append({"id": mid, "kind": "hold", "plates": plates, "lever": self.key_rect(c.x(76), top), "ambushes": list(waits),
-                              "every": REINFORCE_EVERY, "waves": self.reinforcements(c, top, SERRE_REINFORCE["hold"])})
+                              "every": REINFORCE_EVERY, "waves": self.reinforcements(c, top, self.cfg["reinforce"]["hold"])})
 
     def mission_carry(self, c, top, mid, waits):
         homes = [[c.x(20) * T, top * T], [c.x(44) * T, (top - 5) * T], [c.x(72) * T, top * T]]
         for h in homes:
             self.L.light(h[0] // T, h[1] // T - 2, "#ffd27a", 60, flicker=0.3)
-        for kind, u, dy in SERRE_GUARDS[self.floor]:
+        for kind, u, dy in self.cfg["guards"][self.floor]:
             self.z.enemy(kind, c.x(u), top - dy, patrol=5, flip=c.d < 0)
         self.L.sign(c.x(8), top, tr("Pièces : Interagir pour en prendre une, puis la porter au mécanisme du puits (on peut sauter dans le puits). "
                                     "En portant : ni dash ni tir ; touché, vous la lâchez.",
@@ -690,7 +855,7 @@ class GridBuilder:
                                      "Press: Interact starts its repair. Defend it to the end: too damaged, the repair goes back."))
         self.L.light(c.x(44), top - 6, "#ffd27a", 140, flicker=0.2)
         self.missions.append({"id": mid, "kind": "defend", "mechanism": mech, "seconds": DEFEND_PRESS, "hp": 100, "radius": 112, "damage": 3,
-                              "every": DEFEND_EVERY, "waves": self.reinforcements(c, top, SERRE_DEFEND), "ambushes": list(waits)})
+                              "every": DEFEND_EVERY, "waves": self.reinforcements(c, top, self.cfg["defend"]), "ambushes": list(waits)})
 
     # ---------------------------------------------------------------- the central well
     def central_well(self, well_mission):
@@ -714,56 +879,84 @@ class GridBuilder:
         L.sign(x0 + 14, top, tr("Le puits : le mécanisme brisé se répare ici, mission après mission ; chaque étage le voit de son balcon. À 100 %, le portail s'ouvre.",
                                 "The well: the broken mechanism is repaired here, mission after mission; every floor sees it from its balcony. At 100 %, the portal opens."))
         for k in range(GRID_FLOORS):
-            L.light(cx, GRID_TOPS[k] - 5, "#c8ffb0", 160, flicker=0.15)
-        L.emitter(x0 + 2, GRID_ROOF + 2, x1 - 2, top, "spores", 2.4)
+            L.light(cx, GRID_TOPS[k] - 5, self.th["glow"], 160, flicker=0.15)
+        L.emitter(x0 + 2, GRID_ROOF + 2, x1 - 2, top, self.th["dust"], 2.4)
         self.well = {"rect": px((x0, GRID_ROOF, x1, top)), "mechanism": self.mechanism, "portal": "p1_2", "balconies": self.balconies}
         spots = {"w": x0 + 2, "e": x1 - 2, "c": cx}
         wid, _ = well_mission
         ws = [[{"enemy": kind, "at": [spots[side] * T + 12 * (i % 2), (top - 10 if kind in FLYERS else top) * T]} for i, (kind, side) in enumerate(wv)]
-              for wv in SERRE_WELL_DEFEND]
+              for wv in self.cfg["well_defend"]]
         self.missions.append({"id": wid, "kind": "defend", "mechanism": self.mechanism, "seconds": DEFEND_WELL, "hp": 120, "radius": 112,
                               "damage": 3, "every": DEFEND_EVERY, "waves": ws,
                               "ambushes": [ambush_id(self.prefix, 1, s) for s in SIDES]})
         self.sectors.append((0, "well", x0, x1, "well"))
 
 
-def build_grid(spec, z, prefix, plan, well_mission):
+def build_grid(spec, z, cfg):
     """A world of the grid: the frame, then each floor's two wings, the central well."""
-    b = GridBuilder(z, prefix, plan)
+    b = GridBuilder(z, cfg)
     b.frame()
     for f in range(1, GRID_FLOORS + 1):
         for side in SIDES:
             b.build_wing(f, side)
-    b.central_well(well_mission)
+    b.central_well(cfg["well_mission"])
     z.x, z.y = GRID_W, GRID_TOPS[0]
     return b
 
 
-def serre():
-    """La Serre d'Avant: zone 1 (the world: the grid of 5 floors × 5 sectors), zone 2 (the Gardener's arena and its fight), zone
-    9 (the armory before it)."""
-    parts = WORLDS[0]
+# What each world of the grid says of itself (its index in WORLDS, its texts, its boss's arena and fight).
+SERRE_WORLD = dict(
+    index=0, grid=SERRE_GRID, theme=SERRE_THEME, boss_objective=SERRE_BOSS_OBJECTIVE, fight=J,
+    inside=("Embuscades à plusieurs mini-boss de Sylvanox (Thornwarden, Reine sporale, Mycélia et leurs échos) à chaque étage",
+            "Ambushes with several mini-bosses of Sylvanox (Thornwarden, Spore Queen, Mycelia and their echoes) on every floor"),
+    event="Poussée des ronces toutes les 75 s au premier étage, à l'ouest (jusqu'à la réparation)",
+    description=("La Serre d'Avant : un monde de racines et de lianes qui poussent trop vite, sur cinq étages autour du puits central. "
+                 "Ses missions réparent son mécanisme ; à 100 %, le portail du puits s'ouvre.",
+                 "The Greenhouse of Before: a world of roots and vines that grow too fast, on five floors around the central well. "
+                 "Its missions repair its mechanism; at 100 %, the well's portal opens."),
+    arena=("L'arène du gardien de la Serre : le Jardinier, ses cisailles, ses graines qui deviennent des lianes, ses ronces "
+           "et son heure folle.",
+           "The arena of the Greenhouse's guardian: the Gardener, its shears, its seeds that turn into vines, its brambles and "
+           "its mad hour."))
+FORGE_WORLD = dict(
+    index=2, grid=FORGE_GRID, theme=FORGE_THEME, boss_objective=FORGE_BOSS_OBJECTIVE, fight=None,  # raid_forgeron (imported below)
+    inside=("Embuscades à plusieurs mini-boss des forges (Magmaroth, Ignivore, Cœur du Creuset, Pyrogyre, Forgeron Primordial et leurs "
+            "échos) à chaque étage ; une boucle et sa vanne à l'arrivée de chaque aile",
+            "Ambushes with several mini-bosses of the forges (Magmaroth, Ignivore, Crucible Heart, Pyrogyre, Primordial Smith and their "
+            "echoes) on every floor; a loop and its vanne at the start of each wing"),
+    event="Coulée de lave toutes les 75 s au premier étage, à l'est (jusqu'à la réparation)",
+    description=("La Forge en Boucle : une fonderie où la même heure recommence sans fin, sur cinq étages autour du puits central. "
+                 "À l'arrivée de chaque aile, une boucle ramène la salle à son départ et votre écho rejoue le tour d'avant ; "
+                 "ses missions réparent son mécanisme ; à 100 %, le portail du puits s'ouvre.",
+                 "The Looping Forge: a foundry where the same hour starts over and over, on five floors around the central well. "
+                 "At the start of each wing, a loop brings the room back to its start and your echo plays the turn before again; "
+                 "its missions repair its mechanism; at 100 %, the well's portal opens."),
+    arena=("L'arène du gardien de la Forge : le Forgeron-fourneau, ses coups de marteau et leurs ondes de choc, ses PV qu'il "
+           "rembobine et les échos de ses coups de la boucle d'avant.",
+           "The arena of the Forge's guardian: the Furnace Smith, its hammer blows and their shock waves, the health it rewinds "
+           "and the echoes of its blows of the loop before."))
+
+
+def grid_world(world):
+    """A world of the grid: zone 1 (the world: 5 floors × 5 sectors), zone 2 (its boss's arena and its fight), zone 9 (the armory
+    before it). Returns (spec, levels, the builder)."""
+    cfg = world["grid"]
+    parts = WORLDS[world["index"]]
     name, name_en = parts[3]
     boss, boss_en = parts[6]
-    ambushes, missions = grid_objectives("serre", SERRE_PLAN, WELL_MISSION)
+    ambushes, missions = grid_objectives(cfg["prefix"], cfg["plan"], cfg["well_mission"])
     objectives = [(oid, 1, fr, en, False, "ambush", "", "", 0) for oid, fr, en in ambushes]
     objectives += [(oid, 1, fr, en, False, "mission", "", kind, weight) for oid, kind, fr, en, weight in missions]
-    objectives.append((SERRE_BOSS_OBJECTIVE, 2, "Vaincre %s (une seule fois pour tous)" % boss, "Defeat %s (once for everyone)" % boss_en,
+    objectives.append((world["boss_objective"], 2, "Vaincre %s (une seule fois pour tous)" % boss, "Defeat %s (once for everyone)" % boss_en,
                        False, "gigaboss", "", "", 0))
     assert len(objectives) <= 24, len(objectives)  # the bits of a world's state under the links' (raid::kLinkBit0)
-    zones = [(1, name, name_en, "le monde · 5 étages × 5 secteurs · %d missions" % len(missions), 300, 380,
-              tr("Embuscades à plusieurs mini-boss de Sylvanox (Thornwarden, Reine sporale, Mycélia et leurs échos) à chaque étage",
-                 "Ambushes with several mini-bosses of Sylvanox (Thornwarden, Spore Queen, Mycelia and their echoes) on every floor"),
-              "Poussée des ronces toutes les 75 s au premier étage, à l'ouest (jusqu'à la réparation)"),
+    zones = [(1, name, name_en, "le monde · 5 étages × 5 secteurs · %d missions" % len(missions), 300, 380, tr(*world["inside"]), world["event"]),
              (2, "Arène du %s" % boss.split(" ", 1)[1], "%s's arena" % boss_en.split(" ", 1)[1], "GIGABOSS · %s" % boss, 700, 380,
               tr("%s : sa vie partagée par tous les groupes, il ne tombe qu'une fois" % boss,
                  "%s: its health shared by every group, it falls only once" % boss_en), "")]
-    spec = WorldSpec(parts[0], parts[1], name, name_en, boss, boss_en, zones, objectives, [(1, 2, "repair", False)], SERRE_THEME)
-    z = WorldZone(spec, 1, "La Serre d'Avant : un monde de racines et de lianes qui poussent trop vite, sur cinq étages autour du puits central. "
-                           "Ses missions réparent son mécanisme ; à 100 %, le portail du puits s'ouvre.",
-                  "The Greenhouse of Before: a world of roots and vines that grow too fast, on five floors around the central well. "
-                  "Its missions repair its mechanism; at 100 %, the well's portal opens.", height=GRID_H)
-    b = build_grid(spec, z, "serre", SERRE_PLAN, WELL_MISSION)
+    spec = WorldSpec(parts[0], parts[1], name, name_en, boss, boss_en, zones, objectives, [(1, 2, "repair", False)], world["theme"])
+    z = WorldZone(spec, 1, world["description"][0], world["description"][1], height=GRID_H)
+    b = build_grid(spec, z, cfg)
     for m in b.missions:
         o = next(o for o in objectives if o[0] == m["id"])
         m["label"] = o[2]
@@ -780,25 +973,38 @@ def serre():
                       "side": 2 * SECTOR_W, "parts": [{"floor": f, "side": s, "x": [x0 * T, x1 * T], "role": role} for f, s, x0, x1, role in b.sectors]}
     z.raid["repair"] = {"law": tr(*parts[4]), "calm": tr(*parts[5])}
     z1 = z.save()
-    z2 = arena(spec, parts[7])
+    z2 = arena(spec, parts[7], world)
     z9 = lair_armory(spec)
-    return spec, {1: z1, 2: z2, LAIR_ARMORY: z9}
+    return spec, {1: z1, 2: z2, LAIR_ARMORY: z9}, b
+
+
+def serre():
+    """La Serre d'Avant: zone 1 (the world: the grid of 5 floors × 5 sectors), zone 2 (the Gardener's arena and its fight), zone
+    9 (the armory before it)."""
+    spec, levels, _ = grid_world(SERRE_WORLD)
+    return spec, levels
+
+
+def forge():
+    """La Forge en Boucle: the same grid, its loop rooms and their vannes (H11, H12, H13, with escapements H3 and gears H1), its
+    lava flow; zone 2 the Furnace Smith's arena and its fight (tools/levelgen/raid_forgeron.py), zone 9 its armory."""
+    spec, levels, _ = grid_world(FORGE_WORLD)
+    return spec, levels
 
 
 # ------------------------------------------------------------------ zone 2: the boss's arena
 ARENA_W, ARENA_FLOOR, H2 = A.ARENA_W, A.ARENA_FLOOR, A.H8
 assert (ARENA_W, ARENA_FLOOR, H2) == (J.ARENA_W, J.FLOOR, J.H8)  # the Gardener's arena is drawn for these
+assert (ARENA_W, ARENA_FLOOR, H2) == (FG.ARENA_W, FG.FLOOR, FG.H8)  # the Furnace Smith's too
 
 
-def arena(spec, boss_enemy):
-    """The boss's arena: an antechamber (the way back to the world, the arrival from the armory), then the Gardener's arena
-    and its fight, as tools/levelgen/raid_jardinier.py draws it (fight(): its storeys, its four winding keys, the boss, its
-    objective, metadata.raid.arena and .gigaboss). Its health is shared by every instance that fights it (the server: the
-    reports « world_boss »): it falls once for all."""
-    z = WorldZone(spec, 2, "L'arène du gardien de la Serre : le Jardinier, ses cisailles, ses graines qui deviennent des lianes, ses ronces "
-                           "et son heure folle.",
-                  "The arena of the Greenhouse's guardian: the Gardener, its shears, its seeds that turn into vines, its brambles and "
-                  "its mad hour.", height=H2)
+def arena(spec, boss_enemy, world=SERRE_WORLD):
+    """The boss's arena: an antechamber (the way back to the world, the arrival from the armory), then its boss's arena and its
+    fight, as its generator draws it (fight(): raid_jardinier.py for the Gardener — its storeys, its four winding keys —,
+    raid_forgeron.py for the Furnace Smith; the boss, its objective, metadata.raid.arena and .gigaboss). Its health is shared by
+    every instance that fights it (the server: the reports « world_boss »): it falls once for all."""
+    fight = world["fight"] or FG
+    z = WorldZone(spec, 2, world["arena"][0], world["arena"][1], height=H2)
     th = spec.theme
     z.y = ARENA_FLOOR
     z.rock(0, ARENA_FLOOR, 32)
@@ -808,11 +1014,11 @@ def arena(spec, boss_enemy):
     z.raid["spawns"][str(LAIR_ARMORY)] = [[10 * T, ARENA_FLOOR * T], [14 * T, ARENA_FLOOR * T]]
     z.x = 32
     x0 = z.flat(28)
-    z.L.sign(x0 + 6, ARENA_FLOOR, tr(*J.SIGN))
+    z.L.sign(x0 + 6, ARENA_FLOOR, tr(*fight.SIGN))
     z.L.decor(th["deco_tall"][0], x0 + 2, ARENA_FLOOR)
     z.L.light(x0 + 14, ARENA_FLOOR - 6, "#ffd27a", 140, flicker=0.3)
-    z.L.emitter(x0 + 14, ARENA_FLOOR - 16, x0 + 28, ARENA_FLOOR, "spores", 2.5)
-    _, boss_at = J.fight(A, z, th, SERRE_BOSS_OBJECTIVE)
+    z.L.emitter(x0 + 14, ARENA_FLOOR - 16, x0 + 28, ARENA_FLOOR, th["dust"], 2.5)
+    _, boss_at = fight.fight(A, z, th, world["boss_objective"])
     z.raid["arena"]["boss"] = boss_enemy
     z.raid["arena"]["boss_at"] = boss_at
     return z.save()
@@ -917,7 +1123,9 @@ def estimate_minutes(level):
     waves = sum(len([w for w in o["props"].get("waves", "").split(";") if w]) for o in level["objects"] if o["type"] == "combat_zone")
     t = walk + hp / A.GROUP_DPS + waves * A.WAVE_TIME
     for c in raid.get("coop", []):
-        t += A.COOP_TIME
+        # A vanne of the Forge: on the way, one player stays on its plate a whole turn, until its echo comes back there (the
+        # others go on); a goods lift: the group gathered on it.
+        t += LOOP_PERIOD + 5.0 if c.get("echoes") else A.COOP_TIME
         for o in level["objects"]:
             if o["id"] in c["targets"] and o["type"] == "moving_platform":
                 t += 2 * abs(o["props"]["dy"]) / max(1.0, o["props"]["speed"])
@@ -932,16 +1140,17 @@ def covered(lv, x, row):
                for o in lv["objects"])
 
 
-def check_world(cat, levels):
+def check_world(cat, levels, cfg=SERRE_GRID):
     """The catalog and the levels agree, and the grid is closed: each floor's slab whole but for the ways up from the floor under
     it and the well; each gate a wall (or its door) from the slab over it to the floor, waiting for every ambush of its wing up to
     its floor; each mission and lift waiting for the same; every ambush an objective; no pack outside an ambush; the weights
-    add up to 100; each edge its passages."""
+    add up to 100; each edge its passages. La Forge: each wing's loop room (its loop, its echo, its plate, its vanne: a wall to the
+    slab above, waiting for the ambushes of its wing below), nothing of an ambush in a loop (no enemy, no door would come back)."""
     lv1 = levels[1]
     raid = lv1["metadata"]["raid"]
     # The owner's wish: no monster of raid 1 here, each world its own bestiary.
     check_bestiary()
-    check_plan(SERRE_PLAN, SERRE_ENEMIES)
+    check_plan(cfg["plan"], WORLD_ENEMIES[cfg["world"]])
     ast = asterion_enemies()
     known = {os.path.splitext(f)[0] for f in os.listdir(os.path.join(ROOT, "data", "enemies")) if f.endswith(".json")}
     for zid, lv in levels.items():
@@ -974,14 +1183,35 @@ def check_world(cat, levels):
             assert covered(lv1, col, row), (g["id"], "a way past it", row)
         assert covered(lv1, col, g["rect"][1] // T - 1), (g["id"], "no slab over it")
     for m in raid["missions"]:
-        if m["id"].endswith("grande_roue"):
-            assert sorted(m["ambushes"]) == sorted(ambush_id("serre", 1, s) for s in SIDES), m["id"]
+        if m["id"] == cfg["well_mission"][0]:
+            assert sorted(m["ambushes"]) == sorted(ambush_id(cfg["prefix"], 1, s) for s in SIDES), m["id"]
             continue
         f, side = wing_of(m["id"])
         assert sorted(m["ambushes"]) == up_to(side, f), (m["id"], m["ambushes"])
     for c in raid["coop"]:
         f, side = int(c["id"].split("_")[2]), c["id"].split("_")[3]
-        assert sorted(c["ambushes"]) == up_to(side, f), (c["id"], c["ambushes"])
+        # A goods lift waits for its wing's ambushes up to its floor; a vanne (at the arrival of a wing) for those under it.
+        assert sorted(c["ambushes"]) == up_to(side, f - 1 if c.get("echoes") else f), (c["id"], c["ambushes"])
+    loops = [o for o in lv1["objects"] if o["type"] == "time_loop"]
+    vannes = [c for c in raid["coop"] if c.get("echoes")]
+    assert len(vannes) == (2 * GRID_FLOORS if cfg["loops"] else 0) == len(loops), (len(vannes), len(loops))
+    for lp in loops:
+        box = lp["rect"]
+        inside = lambda r: box[0] <= r[0] + r[2] / 2 < box[0] + box[2] and box[1] <= r[1] + r[3] / 2 < box[1] + box[3]
+        echo = [o for o in lv1["objects"] if o["type"] == "nova_echo" and o["props"]["loop"] == lp["id"]]
+        assert len(echo) == 1, (lp["id"], "its echo of Nova")
+        plate = [c for c in vannes if inside(c["rect"])]
+        assert len(plate) == 1, (lp["id"], "the plate of its vanne")
+        door = next(o for o in lv1["objects"] if o["id"] == plate[0]["targets"][0])
+        assert door["type"] == "door" and not inside(door["rect"]), (lp["id"], "its vanne outside it (a door in a loop comes back shut)")
+        col = int(door["rect"][0] // T)
+        for row in range(int(box[1] // T), int((box[1] + box[3]) // T)):
+            assert covered(lv1, col, row), (lp["id"], "a way past its vanne", row)
+        for o in lv1["objects"]:
+            assert not (o["type"] in ("enemy", "combat_zone", "door", "lever", "moving_platform") and inside(o["rect"])), (lp["id"], o["id"], o["type"])
+        assert any(o["type"] == "pressure_plate" and inside(o["rect"]) for o in lv1["objects"]), lp["id"]
+        assert any(o["type"] == "escapement" and inside(o["rect"]) for o in lv1["objects"]), lp["id"]
+        assert any(o["type"] == "gear" and inside(o["rect"]) for o in lv1["objects"]), lp["id"]
     # Titan 12's rule, floor by floor (raid_asterion.loose_packs reads one floor): no pack of four or more enemies outside an
     # ambush, each within 24 tiles of the next, on a floor.
     listed = {i for o in lv1["objects"] if o["type"] == "combat_zone" for w_ in o["props"].get("waves", "").split(";") for i in w_.split(",") if i}
@@ -1037,6 +1267,13 @@ def _gear(eid, anim, x, y, scale, clip, a0, a1, t0, t1):
 def write_film(spec, world):
     """data/raids/horloger_<dir>_reparee.json (the shots: captions, lengths, titles; English with --en) and its scenes."""
     part, folder, hour, name, law, calm, boss, enemy, colour = world
+    # Its law of time calming down (held from 2 s, the story engine's « hold »): the Serre's vines (below), the Forge's anvils
+    # that strike the same hour again and again, then stop.
+    law_calmed = None
+    if folder == "forge":
+        law_calmed = [{"id": "enclume%d" % k, "sprite": "animations/stories/horloger_enclume.json", "depth": 0.85, "hold": [2.0],
+                       "keys": [{"t": 0.0, "pos": [150.0 + 330.0 * k, 520.0], "scale": 1.6 + 0.2 * (k % 2), "clip": "frappe", "offset": 0.21 * k}]}
+                      for k in range(3)]
     shots = []
     for scene, length, (fr, en) in FILM_SHOTS:
         shot = {"scene": scene, "duration": length, "text": ""}
@@ -1047,7 +1284,7 @@ def write_film(spec, world):
         else:
             shot["titles"] = [{"t": 0.8, "to": 6.6, "text": tr("%s EST RÉPARÉE" % name[0].upper(), "%s IS REPAIRED" % name[1].upper()),
                                "subtitle": tr("Le portail du puits est ouvert", "The well's portal is open"),
-                               "pos": [0.5, 0.36], "width": 0.84, "size": 60, "color": "#c8ffb0"}]
+                               "pos": [0.5, 0.36], "width": 0.84, "size": 60, "color": spec.theme["glow"]}]
         shots.append(shot)
     film = {"format": "cosmic.film", "version": 1,
             "comment": "Written by tools/levelgen/raid_horloger.py: the film of a world of the Horloger repaired (docs/HORLOGER.md), played to "
@@ -1097,16 +1334,17 @@ def write_film(spec, world):
         "elements": [
             {"id": "monde", "layer": "stories/horloger/monde_%s.png" % folder, "depth": 0.4, "drift": [-3.0, 0.0],
              "keys": [{"t": 0.0, "pos": [-60.0, -40.0], "scale": 2.2}]},
-        ] + [
+        ] + (law_calmed if law_calmed is not None else [
             # Its vines grow too fast, then calm down: their time held from 2 s (the story engine's « hold »).
             {"id": "lianes%d" % k, "sprite": "animations/stories/horloger_lianes.json", "depth": 0.85, "hold": [2.0],
              "keys": [{"t": 0.0, "pos": [90.0 + 200.0 * k, 560.0], "scale": 1.9 + 0.2 * (k % 2), "clip": "pousse", "offset": 0.17 * k}]}
             for k in range(5)
-        ] + [
+        ]) + [
             {"id": "gardien", "sprite": "animations/stories/horloger_gardien.json", "depth": 0.6, "pulse": [0.15, 0.13],
              "keys": [{"t": 0.0, "pos": [760.0, 580.0], "scale": 1.445, "alpha": 0.0, "clip": folder}, {"t": 3.5, "alpha": 0.0, "ease": "linear"},
                       {"t": 6.5, "alpha": 0.55}]},
-            {"id": "feuilles", "particles": "dust", "color": "#8fe8a0", "area": [60.0, 100.0, 840.0, 400.0], "depth": 0.9, "keys": [{"t": 0.0, "alpha": 0.6}]},
+            {"id": "feuilles" if folder == "serre" else "braises", "particles": "dust", "color": "#8fe8a0" if folder == "serre" else "#ffb46a",
+             "area": [60.0, 100.0, 840.0, 400.0], "depth": 0.9, "keys": [{"t": 0.0, "alpha": 0.6}]},
             {"id": "vitre", "sprite": "animations/stories/horloger_verre.json", "depth": 1.2, "blend": "add",
              "keys": [{"t": 0.0, "pos": [480.0, 330.0], "scale": 4.3, "alpha": 0.35, "clip": "reflet", "offset": 0.8}]},
         ]}
@@ -1154,7 +1392,7 @@ def world_catalog(spec, minutes, missions=()):
                         "message": tr("%s est réparée : le portail du puits s'ouvre !" % spec.title,
                                       "%s is repaired: the well's portal opens!" % spec.title_en),
                         "objective": tr("réparer %s (toutes ses missions)" % spec.title, "repair %s (all its missions)" % spec.title_en)}}
-    return {"id": spec.id, "revision": WORLD_REVISION, "raid": "horloger", "branch": spec.part, "world": spec.folder,
+    return {"id": spec.id, "revision": WORLD_REVISIONS[spec.folder], "raid": "horloger", "branch": spec.part, "world": spec.folder,
             "name": spec.title.upper(), "gigaboss": spec.gigaboss, "start_zone": 1, "generators_needed": 0, "lock_texts": locks,
             "zones": zones, "edges": [{"a": a, "b": b, "lock": lock, "secret": s} for a, b, lock, s in spec.edges],
             "objectives": objectives}
@@ -1182,11 +1420,18 @@ MAP_NAMES = {"thornwarden": "T", "echo_thornwarden": "t", "spore_queen": "Q", "e
 MAP_ROLES = {"thornwarden": "Thornwarden (gardien lourd : charge, frappe le sol, ronces)", "echo_thornwarden": "Écho de Thornwarden",
              "spore_queen": "Reine sporale (enracinée : morsures, pluie de spores)", "echo_spore_queen": "Écho de la Reine sporale",
              "mycelia": "Mycélia (cages, tourbillons, spores qui suivent)", "echo_mycelia": "Écho de Mycélia"}
+FORGE_MAP_NAMES = {"magmaroth": "M", "echo_magmaroth": "m", "ignivore": "I", "echo_ignivore": "i", "crucible_heart": "C",
+                   "echo_crucible_heart": "c", "pyrogyre": "P", "echo_pyrogyre": "p", "forge_core": "F", "echo_forge_core": "f"}
+FORGE_MAP_ROLES = {"magmaroth": "Magmaroth (lourd : marteau, ruée, gerbes de magma)", "echo_magmaroth": "Écho de Magmaroth",
+                   "ignivore": "Ignivore (volant : flammes, piqués)", "echo_ignivore": "Écho d'Ignivore",
+                   "crucible_heart": "Cœur du Creuset (enraciné : coulées, gerbes)", "echo_crucible_heart": "Écho du Cœur du Creuset",
+                   "pyrogyre": "Pyrogyre (volant : anneaux de feu)", "echo_pyrogyre": "Écho de Pyrogyre",
+                   "forge_core": "Forgeron Primordial (volant : creusets, chaînes)", "echo_forge_core": "Écho du Forgeron Primordial"}
 MARGIN = 34  # the overview's left margin (the floors' numbers)
 MAP_KINDS = {"carry": "Porter des pièces", "wind": "Remonter les clés", "hold": "Tenir les plaques", "defend": "Défendre la réparation"}
 
 
-def overview(level, path, scale=3):
+def overview(level, path, scale=3, names=None, roles=None, hazard="poussée des ronces"):
     """A reduced picture of the whole world (PIL): its five floors and five sectors, the central well and its balconies, the
     gates, the ways up (stairs, lifts), the ambushes (their zone; their mini-bosses counted in their label), the missions (keys,
     plates and lever, pieces and their guards, defended mechanisms), the checkpoints, the world's law; each sector labelled
@@ -1194,6 +1439,8 @@ def overview(level, path, scale=3):
     reviews only (the game never reads it)."""
     from PIL import Image, ImageDraw, ImageFont
 
+    names = names or MAP_NAMES
+    roles = roles or MAP_ROLES
     raid = level["metadata"]["raid"]
     grid = raid["grid"]
     W, Hh = int(level["bounds"][2] // T), int(level["bounds"][3] // T)
@@ -1255,6 +1502,20 @@ def overview(level, path, scale=3):
             rect(o["rect"], fill=(200, 110, 50))
         elif t == "combat_zone":
             rect(o["rect"], outline=(170, 110, 255), width=2)
+    loops = [o for o in objs if o["type"] == "time_loop"]
+    for o in loops:
+        rect(o["rect"], fill=(40, 34, 70))
+        rect(o["rect"], outline=(150, 120, 255), width=2)
+    for o in objs:
+        if o["type"] == "escapement":
+            rect(o["rect"], fill=(255, 196, 120))
+        elif o["type"] == "gear":
+            x0_, y0_ = to(o["rect"][0] / T, o["rect"][1] / T)
+            x1_, y1_ = to((o["rect"][0] + o["rect"][2]) / T, (o["rect"][1] + o["rect"][3]) / T)
+            d.ellipse([x0_, y0_, x1_ - 1, y1_ - 1], outline=(255, 196, 120), width=2)
+        elif o["type"] == "pressure_plate":
+            r_ = o["rect"]
+            rect([r_[0], r_[1] - 16, r_[2], r_[3] + 16], fill=(57, 240, 216))
     for o in objs:
         if o["type"] == "door":
             rect(o["rect"], fill=(255, 150, 120))
@@ -1278,7 +1539,7 @@ def overview(level, path, scale=3):
             rect(r, fill=c)
         for wv in m.get("waves", []):
             for e in wv:
-                if e["enemy"] in MAP_NAMES:
+                if e["enemy"] in names:
                     ex, ey = to(e["at"][0] / T, e["at"][1] / T)
                     d.ellipse([ex - 5, ey - 10, ex + 5, ey], outline=(255, 210, 122), width=1)
     # The enemies: dots; the mini-bosses outside an ambush (guards) a letter in a ring.
@@ -1288,9 +1549,9 @@ def overview(level, path, scale=3):
             continue
         kind = o["props"]["enemy"]
         x, y = to((o["rect"][0] + o["rect"][2] / 2) / T, (o["rect"][1] + o["rect"][3]) / T)
-        if kind in MAP_NAMES and o["id"] not in listed:
+        if kind in names and o["id"] not in listed:
             d.ellipse([x - 7, y - 14, x + 7, y], outline=(90, 220, 255), width=2, fill=(30, 20, 40))
-            d.text((x - 4, y - 14), MAP_NAMES[kind], fill=(255, 210, 122), font=font(11))
+            d.text((x - 4, y - 14), names[kind], fill=(255, 210, 122), font=font(11))
         else:
             d.ellipse([x - 1, y - 3, x + 1, y - 1], fill=(220, 120, 120) if o["id"] in listed else (255, 230, 230))
     for cp in raid["checkpoints"]:
@@ -1337,9 +1598,10 @@ def overview(level, path, scale=3):
                     n += 1
                     for i in [i for i in w_.split(",") if i]:
                         k = next(x for x in objs if x["id"] == i)["props"]["enemy"]
-                        if k in MAP_NAMES:
-                            counts[MAP_NAMES[k]] = counts.get(MAP_NAMES[k], 0) + 1
-            label("%s · point de contrôle, embuscade (%d vagues), barrage" % (head, n), (x0, y + 2, x1, 0), (200, 160, 255))
+                        if k in names:
+                            counts[names[k]] = counts.get(names[k], 0) + 1
+            label("%s · %spoint de contrôle, embuscade (%d vagues), barrage" % (head, "boucle et vanne, " if loops else "", n), (x0, y + 2, x1, 0),
+                  (200, 160, 255))
             label("mini-boss : " + ", ".join("%d %s" % (cnt, k) for k, cnt in sorted(counts.items())), (x0, y + 18, x1, 0), (255, 210, 122), 11)
         else:
             way = up.get((f, side), "escalier" if f < len(tops) else "dernier étage")
@@ -1357,15 +1619,19 @@ def overview(level, path, scale=3):
            % (level["name"], W, Hh, estimate_minutes(level)), fill=(238, 240, 255), font=font(15))
     ly = top_h + Hh * scale + 10 + GRID_FLOORS * 36 + 12
     rows = [((46, 92, 56), "roche, dalles des étages"), ((120, 170, 96), "corniches, escaliers, balcons"), ((255, 90, 90), "barrage (attend les embuscades de son aile)"),
-            ((255, 150, 120), "porte"), ((170, 110, 255), "zone d'une embuscade"), ((200, 110, 50), "loi du monde : poussée des ronces"),
+            ((255, 150, 120), "porte"), ((170, 110, 255), "zone d'une embuscade"), ((200, 110, 50), "loi du monde : " + hazard),
             ((159, 216, 255), "monte-charge"), ((255, 230, 120), "point de contrôle"), ((255, 255, 255), "apparition (fond du puits)"),
             ((200, 140, 255), "portail (s'ouvre à 100 %)"), ((159, 255, 240), "balcon sur le puits (la réparation se voit)")]
+    if loops:
+        rows += [((150, 120, 255), "boucle (H11) : la salle revient à son départ toutes les %d s ; son écho de Nova (H12)" % LOOP_PERIOD),
+                 ((57, 240, 216), "plaque de la vanne (H13) : un joueur et son écho ensemble l'ouvrent"),
+                 ((255, 196, 120), "échappements (H3) et engrenage (H1), ramenés par la boucle")]
     for k, (c, t) in enumerate(rows):
         x = 14 + (k % 3) * 440
         y = ly + (k // 3) * 20
         d.rectangle([x, y + 3, x + 12, y + 13], fill=c)
-        d.text((x + 18, y), t, fill=(200, 204, 236), font=font(12))
-    y = ly + 4 * 20 + 6
+        label(t, (x + 18, y, x + 432, 0), (200, 204, 236), 12, 9)
+    y = ly + ((len(rows) + 2) // 3) * 20 + 6
     for k, (kind, c) in enumerate(colours.items()):
         x = 14 + k * 330
         d.rectangle([x, y + 3, x + 12, y + 13], fill=c)
@@ -1373,11 +1639,11 @@ def overview(level, path, scale=3):
     y += 28
     d.text((14, y), "Mini-boss : comptés dans le tableau, pour chaque embuscade (toutes ses vagues) ; anneau bleu : garde une mission ; anneau or : arrive pendant une mission.",
            fill=(255, 210, 122), font=font(12))
-    for k, kind in enumerate(MAP_NAMES):
+    for k, kind in enumerate(names):
         x = 14 + (k % 2) * 620
         yy = y + 22 + (k // 2) * 18
-        d.text((x, yy), "%s · %s" % (MAP_NAMES[kind], MAP_ROLES[kind]), fill=(200, 204, 236), font=font(12))
-    y += 22 + ((len(MAP_NAMES) + 1) // 2) * 18 + 10
+        d.text((x, yy), "%s · %s" % (names[kind], roles[kind]), fill=(200, 204, 236), font=font(12))
+    y += 22 + ((len(names) + 1) // 2) * 18 + 10
     d.text((14, y), "Étages impairs : de puits vers l'extérieur ; pairs : vers le puits. Dans chaque aile : point de contrôle, embuscade, barrage, mission, puis l'escalier ou le monte-charge.",
            fill=(185, 191, 230), font=font(12))
     img = img.crop((0, 0, img.size[0], y + 30))
@@ -1385,25 +1651,42 @@ def overview(level, path, scale=3):
     print("wrote %s" % path)
 
 
+# The worlds that have a map, in the order of the hours: their builder, the fight's minutes as measured (docs/HORLOGER.md «
+# Mesure »), their overview's mini-bosses and law.
+MAP_WORLDS = [
+    (SERRE_WORLD, serre, 6.0, MAP_NAMES, MAP_ROLES, "poussée des ronces"),
+    (FORGE_WORLD, forge, 6.0, FORGE_MAP_NAMES, FORGE_MAP_ROLES, "coulée de lave"),
+]
+
+
 def main():
-    spec, levels = serre()
-    minutes = {1: round(estimate_minutes(levels[1]), 1), 2: 6.0}  # 2: the Gardener's fight as measured (docs/HORLOGER.md « Mesure »)
-    # The owner's aim: about 40 to 55 min for 8 players on a world (the raid lasts two hours, its worlds shared by several groups).
-    assert 40.0 <= minutes[1] <= 55.0, ("la Serre d'Avant for 8 players", minutes[1])
-    print("%s : %.1f min pour 8 joueurs (modèle estimate_minutes), %d tuiles de large" % (spec.part, minutes[1], levels[1]["bounds"][2] // T))
-    cat = world_catalog(spec, minutes, levels[1]["metadata"]["raid"]["missions"])
-    check_world(cat, levels)
-    A.write_json(os.path.join(RAID_DIR, spec.folder, "branch.json"), cat)
-    write_film(spec, WORLDS[0])
-    raid = raid_catalog({spec.part})
+    cats, built = [], {}
+    for world, build, fight_minutes, names, roles, hazard in MAP_WORLDS:
+        spec, levels = build()
+        minutes = {1: round(estimate_minutes(levels[1]), 1), 2: fight_minutes}
+        # The owner's aim: about 40 to 55 min for 8 players on a world (the raid lasts two hours, its worlds shared by several
+        # groups); 45 to 55 for the Forge (its loops and their vannes included).
+        low = 45.0 if spec.folder == "forge" else 40.0
+        assert low <= minutes[1] <= 55.0, (spec.folder, "for 8 players", minutes[1])
+        print("%s : %.1f min pour 8 joueurs (modèle estimate_minutes), %d tuiles de large" % (spec.part, minutes[1], levels[1]["bounds"][2] // T))
+        cat = world_catalog(spec, minutes, levels[1]["metadata"]["raid"]["missions"])
+        check_world(cat, levels, world["grid"])
+        A.write_json(os.path.join(RAID_DIR, spec.folder, "branch.json"), cat)
+        write_film(spec, WORLDS[world["index"]])
+        cats.append(cat)
+        built[spec.folder] = (levels, names, roles, hazard)
+    raid = raid_catalog({c["id"] for c in cats})
     A.write_json(os.path.join(RAID_DIR, "horloger.json"), raid)
     server = dict(raid)
-    server["catalogs"] = [cat]
+    server["catalogs"] = cats
     A.write_json(SERVER_COPY, server)
     if "--en" in sys.argv and sys.argv.index("--en") + 1 < len(sys.argv):
         A.write_english(sys.argv[sys.argv.index("--en") + 1])
     if "--map" in sys.argv and sys.argv.index("--map") + 1 < len(sys.argv):
-        overview(levels[1], sys.argv[sys.argv.index("--map") + 1])
+        # --map FILE.png [--world forge]: the overview of a world (the Serre by default).
+        which = sys.argv[sys.argv.index("--world") + 1] if "--world" in sys.argv and sys.argv.index("--world") + 1 < len(sys.argv) else "serre"
+        levels, names, roles, hazard = built[which]
+        overview(levels[1], sys.argv[sys.argv.index("--map") + 1], names=names, roles=roles, hazard=hazard)
 
 
 if __name__ == "__main__":

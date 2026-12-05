@@ -1,6 +1,6 @@
 // Raid 2 « L'HORLOGER » (docs/HORLOGER.md, raidHorloger.ts): reserved to the administrators' tests (never published), so
-// its events are written straight in the database here. The Dôme (six worlds in the order of the hours, the Serre open,
-// the others closed with their reason, the final route sealed), entering a world (my group's own instance, the relay's level
+// its events are written straight in the database here. The Dôme (six worlds in the order of the hours, the Serre and the
+// Forge open, the others closed with their reason, the final route sealed), entering a world (my group's own instance, the relay's level
 // and hash), the reports « mission » (the instance's consensus, once for the whole event, who took part, refused before its
 // ambushes, a minority refused), the world repaired told once, its boss's shared health (only once repaired, in its arena,
 // the largest part per instance, its fall once for every group).
@@ -105,9 +105,9 @@ const SEATS3 = [1, 1, 0, 0, 0, 0, 0, 0];
 describe("raid 2: L'Horloger", () => {
     it("its catalog: six worlds in the order of the hours, the Serre's missions weigh 100, its portal and boss follow the repair", () => {
         expect(HORLOGER.worlds.map((w) => w.hour)).toEqual([2, 4, 6, 8, 10, 12]);
-        expect(HORLOGER.worlds.filter((w) => w.open).map((w) => w.id)).toEqual(["horloger_serre"]);
+        expect(HORLOGER.worlds.filter((w) => w.open).map((w) => w.id)).toEqual(["horloger_serre", "horloger_forge"]);
         for (const w of HORLOGER.worlds.filter((x) => !x.open)) expect(w.reason.length).toBeGreaterThan(10);
-        expect(WORLD_CATALOGS.map((c) => c.id)).toEqual(["horloger_serre"]);
+        expect(WORLD_CATALOGS.map((c) => c.id)).toEqual(["horloger_serre", "horloger_forge"]);
         expect(HORLOGER_PUBLIC).toBe(false);
         expect(HORLOGER_MINUTES).toBe(120);
         expect(missions.length).toBeGreaterThanOrEqual(4);
@@ -168,6 +168,7 @@ describe("raid 2: L'Horloger", () => {
         expect(serre.missions.length).toBe(missions.length);
         expect(serre.missions.every((m: { done: boolean; by: string }) => !m.done && m.by === "")).toBe(true);
         for (const w of d.worlds.slice(1)) {
+            if (w.part === "horloger_forge") continue; // la Forge en Boucle: its own test below
             expect(w.open).toBe(false);
             expect(w.reason).toBeTruthy();
         }
@@ -337,5 +338,129 @@ describe("raid 2: L'Horloger", () => {
         await env.DB.prepare("UPDATE raid_instances SET branch = 'asterion_bras_droit' WHERE id = ?1").bind(A.inst).run();
         const r = await A.send(a.players[0]!, { kind: "mission", objective: missions[0]!.id, seats: SEATS3 });
         expect(r.body.data.status).toBe("rejected");
+    });
+});
+
+// La Forge en Boucle (docs/HORLOGER.md « La Forge en Boucle »): its catalog generated with the Serre's (raidHorloger.json), the
+// Dôme, entering it, its missions, and its guardian, the Forgeron-fourneau, whose rewind never makes a part go down: the
+// server keeps the largest part each instance reported (the game reports only what no rewind can take back).
+const FORGE = worldCatalog("horloger_forge")!;
+const forgeMissions = missionsOf(FORGE);
+const forgeAmbushes = FORGE.objectives.filter((o) => o.role === "ambush");
+const forgeBoss = FORGE.objectives.find((o) => o.role === "gigaboss")!;
+const forgeArena = FORGE.zones.find((z) => z.boss)!.id;
+const forgeMask = (ids: string[]) => maskOfIds(FORGE as unknown as Catalog, ids);
+
+async function forgeInstance(ev: string, c: { players: TestPlayer[] }) {
+    const j = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_forge/join`, { token: c.players[0]!.token, body: {} });
+    expect(j.status, JSON.stringify(j.body)).toBe(200);
+    const inst = j.body.data.instance.id as string;
+    await env.DB.prepare("UPDATE raid_instances SET started_at = ?2, players = ?3 WHERE id = ?1").bind(inst, iso(-25), c.players.length).run();
+    let seat = 0;
+    for (const p of c.players)
+        await env.DB.prepare("INSERT OR REPLACE INTO raid_instance_members (instance_id, player_id, seat, active, joined_at, left_at, seat_from) VALUES (?1, ?2, ?3, 1, ?4, NULL, 0)")
+            .bind(inst, p.id, seat++, iso(-25))
+            .run();
+    const send = (p: TestPlayer, body: Record<string, unknown>) =>
+        api("POST", `${V}/raids/instances/${inst}/reports`, { token: p.token, body: { zone: 1, tick: TICK, hash: H1, ...body } });
+    return { inst, send, join: j };
+}
+
+async function acceptForge(ev: string, objective: string) {
+    await env.DB.prepare("INSERT OR IGNORE INTO raid_branch_objectives (event_id, branch, objective_id, instance_id, accepted_at) VALUES (?1, ?2, ?3, NULL, ?4)")
+        .bind(ev, FORGE.id, objective, new Date().toISOString())
+        .run();
+}
+
+describe("raid 2: L'Horloger, la Forge en Boucle", () => {
+    it("its catalog: open at 6, its eleven missions of four kinds weigh 100, each after its ambushes; its portal and its guardian follow its repair", () => {
+        const w = HORLOGER.worlds.find((x) => x.part === "horloger_forge")!;
+        expect(w).toMatchObject({ hour: 6, open: true, reason: "", boss_enemy: "forgeron_fourneau" });
+        expect(FORGE.revision).toBe(1);
+        expect(FORGE.gigaboss).toBe("Le Forgeron-fourneau");
+        expect(forgeMissions.length).toBe(11);
+        expect(new Set(forgeMissions.map((m) => m.mission))).toEqual(new Set(["carry", "wind", "hold", "defend"]));
+        expect(forgeMissions.reduce((n, m) => n + (m.weight ?? 0), 0)).toBe(100);
+        expect(forgeAmbushes.length).toBe(10);
+        for (const m of forgeMissions) {
+            expect(m.ambushes?.length ?? 0).toBeGreaterThan(0);
+            for (const a of m.ambushes!) expect(forgeAmbushes.some((x) => x.id === a)).toBe(true);
+        }
+        expect(forgeBoss.id).toBe("forge_forgeron");
+        const allMissions = forgeMask(forgeMissions.map((m) => m.id));
+        const everything = forgeMask([...forgeMissions, ...forgeAmbushes].map((o) => o.id));
+        expect(repairOf(FORGE, allMissions)).toBe(100);
+        expect(repairLockOpen(FORGE, allMissions)).toBe(false);
+        expect(repairLockOpen(FORGE, everything)).toBe(true);
+        expect(reachableIn(FORGE as unknown as Catalog, everything)[forgeArena]).toBe(true);
+        expect(bossState(FORGE, everything)).toBe("eveille");
+        expect(bossState(FORGE, everything | forgeMask([forgeBoss.id]))).toBe("tombe");
+        expect(levelHashOf(catalogById("horloger_forge")!)).toBe(`${FORGE.revision}.${HORLOGER_REVISION}`);
+        // Never the same ids as the Serre's: each world its own state.
+        for (const o of FORGE.objectives) expect(SERRE.objectives.some((x) => x.id === o.id)).toBe(false);
+    });
+
+    it("the Dôme shows it open at 0 %, its guardian asleep; entering gives my group's own instance in it", async () => {
+        const a = await clan("FORG", 2);
+        const ev = await horlogerEvent([a]);
+        const r = await api("GET", `${V}/raids/events/${ev}/horloger`, { token: a.players[1]!.token });
+        expect(r.status, JSON.stringify(r.body)).toBe(200);
+        const forge = r.body.data.worlds.find((w: { part: string }) => w.part === "horloger_forge");
+        expect(forge).toMatchObject({ open: true, repair: 0, groups: 0, mine: false });
+        expect(forge.boss).toEqual({ name: "Le Forgeron-fourneau", state: "endormi", health: BOSS_UNITS });
+        expect(forge.missions.length).toBe(forgeMissions.length);
+        const j = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_forge/join`, { token: a.players[0]!.token, body: {} });
+        expect(j.status, JSON.stringify(j.body)).toBe(200);
+        expect(j.body.data.instance).toMatchObject({ branch: "horloger_forge", level: "raid:horloger_forge", group: 1, clan_tag: "FORG" });
+        expect(j.body.data.instance.hash).toBe(`${FORGE.revision}.${HORLOGER_REVISION}.d3`);
+        // Its Serre instance is another one (a group, a world, an instance).
+        const s2 = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_serre/join`, { token: a.players[0]!.token, body: {} });
+        expect(s2.body.data.instance.id).not.toBe(j.body.data.instance.id);
+    });
+
+    it("a Forge mission by the instance's majority, never before its ambushes; never counted for the Serre", async () => {
+        const a = await clan("FMIS", 3);
+        const ev = await horlogerEvent([a]);
+        const A = await forgeInstance(ev, a);
+        const m = forgeMissions.find((x) => x.mission === "hold")!;
+        expect((await A.send(a.players[0]!, { kind: "mission", objective: m.id, seats: SEATS3 })).body.data.status).toBe("rejected");
+        for (const id of m.ambushes!) await acceptForge(ev, id);
+        expect((await A.send(a.players[0]!, { kind: "mission", objective: m.id, seats: SEATS3 })).body.data.status).toBe("pending");
+        expect((await A.send(a.players[1]!, { kind: "mission", objective: m.id, seats: SEATS3 })).body.data.status).toBe("accepted");
+        expect((await stateMaskOf(env.DB, ev, FORGE.id)) & (1 << m.index)).not.toBe(0);
+        expect(await stateMaskOf(env.DB, ev, SERRE.id)).toBe(0);
+        // A Serre mission reported in the Forge: refused.
+        expect((await A.send(a.players[0]!, { kind: "mission", objective: missions[0]!.id, seats: SEATS3 })).body.data.status).toBe("rejected");
+    });
+
+    it("its guardian: the largest part of each instance kept (a rewound smith never lowers a part), its fall once for every group", async () => {
+        const a = await clan("FBOA", 2);
+        const b = await clan("FBOB", 2);
+        const ev = await horlogerEvent([a, b]);
+        const A = await forgeInstance(ev, a);
+        const B = await forgeInstance(ev, b);
+        for (const o of [...forgeAmbushes, ...forgeMissions]) await acceptForge(ev, o.id);
+        const dome = await api("GET", `${V}/raids/events/${ev}/horloger`, { token: a.players[0]!.token });
+        expect(dome.body.data.worlds.find((w: { part: string }) => w.part === "horloger_forge").boss.state).toBe("eveille");
+        // Never by an objective report.
+        for (const p of a.players) expect((await A.send(p, { kind: "objective", objective: forgeBoss.id, zone: forgeBoss.zone })).body.data.status).toBe("rejected");
+        // A part, then a smaller one (as a client that would report its health after a rewind): the largest stays.
+        for (const p of a.players) expect((await A.send(p, { kind: "world_boss", zone: forgeArena, damage: 3000 })).status).toBe(200);
+        for (const p of a.players) await A.send(p, { kind: "world_boss", zone: forgeArena, damage: 2000, tick: TICK + 10 });
+        const kept = await env.DB.prepare("SELECT damage FROM horloger_boss_damage WHERE instance_id = ?1").bind(A.inst).first<{ damage: number }>();
+        expect(kept?.damage).toBe(3000);
+        expect((await worldBossPackFor(env.DB, ev, FORGE.id, B.inst)) & 0xffff).toBe(3000);
+        // Its health in the Dôme: what every instance took, never more than its whole.
+        const mid = await api("GET", `${V}/raids/events/${ev}/horloger`, { token: b.players[0]!.token });
+        expect(mid.body.data.worlds.find((w: { part: string }) => w.part === "horloger_forge").boss).toMatchObject({ state: "eveille", health: BOSS_UNITS - 3000 });
+        // The other group's part reaches its whole health: it falls once, for everyone; the Serre's guardian still sleeps.
+        for (const p of b.players) await B.send(p, { kind: "world_boss", zone: forgeArena, damage: 7000, hash: H2 });
+        const falls = await env.DB.prepare("SELECT instance_id, world FROM horloger_boss_falls WHERE event_id = ?1").bind(ev).all<{ instance_id: string; world: string }>();
+        expect(falls.results.map((f) => f.instance_id)).toEqual([B.inst]);
+        expect((await stateMaskOf(env.DB, ev, FORGE.id)) & (1 << forgeBoss.index)).not.toBe(0);
+        const fallen = await api("GET", `${V}/raids/events/${ev}/horloger`, { token: b.players[0]!.token });
+        expect(fallen.body.data.worlds.find((w: { part: string }) => w.part === "horloger_forge").boss).toMatchObject({ state: "tombe", health: 0 });
+        expect(fallen.body.data.worlds[0].boss.state).toBe("endormi");
+        expect(fallen.body.data.final).toMatchObject({ open: false, fallen: 1 });
     });
 });

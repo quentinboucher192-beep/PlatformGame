@@ -1,0 +1,757 @@
+{
+ "format": "cosmic.film_scenes",
+ "version": 1,
+ "comment": "Written by tools/levelgen/raid_horloger.py (write_film): the scenes of the film of a world repaired. Never edit by hand.",
+ "scenes": {
+  "rouages": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 7.0,
+   "backdrop": "#05060c",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      280.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 7.0,
+     "pos": [
+      480.0,
+      290.0
+     ],
+     "zoom": 1.12
+    }
+   ],
+   "flash": [
+    {
+     "t": 3.1,
+     "in": 0.1,
+     "out": 0.9,
+     "color": "#fff2c0",
+     "alpha": 0.35
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 0.0,
+     "volume": 0.35,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 1.0,
+     "volume": 0.35,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 2.0,
+     "volume": 0.35,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_gong.wav",
+     "t": 3.1,
+     "volume": 0.7,
+     "duck": true
+    },
+    {
+     "sound": "sounds/story_servo.wav",
+     "t": 3.5,
+     "volume": 0.45,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 4.4,
+     "volume": 0.45,
+     "pitch": 1.2
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 5.4,
+     "volume": 0.45,
+     "pitch": 1.2
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 6.4,
+     "volume": 0.45,
+     "pitch": 1.2
+    }
+   ],
+   "elements": [
+    {
+     "id": "lueur",
+     "glow": "#ffd27a",
+     "radius": 320.0,
+     "depth": 0.5,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        300.0
+       ],
+       "alpha": 0.08
+      },
+      {
+       "t": 3.0,
+       "alpha": 0.15,
+       "ease": "linear"
+      },
+      {
+       "t": 3.6,
+       "alpha": 0.45
+      }
+     ],
+     "pulse": [
+      0.2,
+      1.0
+     ]
+    },
+    {
+     "id": "grand_arret",
+     "sprite": "animations/stories/horloger_engrenage_grand.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        300.0
+       ],
+       "scale": 3.4,
+       "alpha": 1.0,
+       "clip": "arret"
+      },
+      {
+       "t": 3.0,
+       "alpha": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.4,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "grand_tourne",
+     "sprite": "animations/stories/horloger_engrenage_grand.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        300.0
+       ],
+       "scale": 3.4,
+       "alpha": 0.0,
+       "clip": "tourne"
+      },
+      {
+       "t": 3.0,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.4,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "moyen_arret",
+     "sprite": "animations/stories/horloger_engrenage_moyen.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        292.0,
+        352.0
+       ],
+       "scale": 2.5,
+       "alpha": 1.0,
+       "clip": "arret"
+      },
+      {
+       "t": 3.0,
+       "alpha": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.4,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "moyen_tourne",
+     "sprite": "animations/stories/horloger_engrenage_moyen.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        292.0,
+        352.0
+       ],
+       "scale": 2.5,
+       "alpha": 0.0,
+       "clip": "tourne"
+      },
+      {
+       "t": 3.0,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.4,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "petit_arret",
+     "sprite": "animations/stories/horloger_engrenage_petit.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        660.0,
+        368.0
+       ],
+       "scale": 2.3,
+       "alpha": 0.6,
+       "clip": "arret"
+      },
+      {
+       "t": 3.0,
+       "alpha": 0.6,
+       "ease": "linear"
+      },
+      {
+       "t": 3.4,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "petit_tourne",
+     "sprite": "animations/stories/horloger_engrenage_petit.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        660.0,
+        368.0
+       ],
+       "scale": 2.3,
+       "alpha": 0.0,
+       "clip": "tourne"
+      },
+      {
+       "t": 3.0,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.4,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "piece0",
+     "sprite": "animations/stories/horloger_laiton.json",
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        120.0
+       ],
+       "scale": 2.6,
+       "alpha": 1.0,
+       "clip": "rouage"
+      },
+      {
+       "t": 2.8,
+       "pos": [
+        430.0,
+        280.0
+       ],
+       "ease": "in"
+      },
+      {
+       "t": 3.1,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "piece1",
+     "sprite": "animations/stories/horloger_laiton.json",
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        1020.0,
+        160.0
+       ],
+       "scale": 2.6,
+       "alpha": 1.0,
+       "clip": "ressort"
+      },
+      {
+       "t": 2.8,
+       "pos": [
+        540.0,
+        300.0
+       ],
+       "ease": "in"
+      },
+      {
+       "t": 3.1,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "piece2",
+     "sprite": "animations/stories/horloger_laiton.json",
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        620.0
+       ],
+       "scale": 2.6,
+       "alpha": 1.0,
+       "clip": "rouage"
+      },
+      {
+       "t": 2.8,
+       "pos": [
+        470.0,
+        330.0
+       ],
+       "ease": "in"
+      },
+      {
+       "t": 3.1,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelles",
+     "particles": "dust",
+     "color": "#ffe6a0",
+     "area": [
+      300.0,
+      200.0,
+      360.0,
+      200.0
+     ],
+     "depth": 1.2,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.0
+      },
+      {
+       "t": 3.1,
+       "alpha": 0.0,
+       "ease": "step"
+      },
+      {
+       "t": 3.2,
+       "alpha": 0.9
+      }
+     ]
+    }
+   ]
+  },
+  "monde": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 7.0,
+   "backdrop": "#04040a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      470.0,
+      280.0
+     ],
+     "zoom": 1.04,
+     "ease": "linear"
+    },
+    {
+     "t": 7.0,
+     "pos": [
+      490.0,
+      270.0
+     ],
+     "zoom": 1.1
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_glow.wav",
+     "t": 0.6,
+     "volume": 0.35,
+     "pitch": 1.2
+    },
+    {
+     "sound": "sounds/story_freeze.wav",
+     "t": 2.0,
+     "volume": 0.4,
+     "pitch": 1.4
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 3.0,
+     "volume": 0.3,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 4.0,
+     "volume": 0.3,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 5.0,
+     "volume": 0.3,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 6.0,
+     "volume": 0.3,
+     "pitch": 1.0
+    }
+   ],
+   "elements": [
+    {
+     "id": "monde",
+     "layer": "stories/horloger/monde_forge.png",
+     "depth": 0.4,
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        -40.0
+       ],
+       "scale": 2.2
+      }
+     ]
+    },
+    {
+     "id": "enclume0",
+     "sprite": "animations/stories/horloger_enclume.json",
+     "depth": 0.85,
+     "hold": [
+      2.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        150.0,
+        520.0
+       ],
+       "scale": 1.6,
+       "clip": "frappe",
+       "offset": 0.0
+      }
+     ]
+    },
+    {
+     "id": "enclume1",
+     "sprite": "animations/stories/horloger_enclume.json",
+     "depth": 0.85,
+     "hold": [
+      2.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        520.0
+       ],
+       "scale": 1.8,
+       "clip": "frappe",
+       "offset": 0.21
+      }
+     ]
+    },
+    {
+     "id": "enclume2",
+     "sprite": "animations/stories/horloger_enclume.json",
+     "depth": 0.85,
+     "hold": [
+      2.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        810.0,
+        520.0
+       ],
+       "scale": 1.6,
+       "clip": "frappe",
+       "offset": 0.42
+      }
+     ]
+    },
+    {
+     "id": "gardien",
+     "sprite": "animations/stories/horloger_gardien.json",
+     "depth": 0.6,
+     "pulse": [
+      0.15,
+      0.13
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        760.0,
+        580.0
+       ],
+       "scale": 1.445,
+       "alpha": 0.0,
+       "clip": "forge"
+      },
+      {
+       "t": 3.5,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 6.5,
+       "alpha": 0.55
+      }
+     ]
+    },
+    {
+     "id": "braises",
+     "particles": "dust",
+     "color": "#ffb46a",
+     "area": [
+      60.0,
+      100.0,
+      840.0,
+      400.0
+     ],
+     "depth": 0.9,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.6
+      }
+     ]
+    },
+    {
+     "id": "vitre",
+     "sprite": "animations/stories/horloger_verre.json",
+     "depth": 1.2,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        330.0
+       ],
+       "scale": 4.3,
+       "alpha": 0.35,
+       "clip": "reflet",
+       "offset": 0.8
+      }
+     ]
+    }
+   ]
+  },
+  "portail": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 7.0,
+   "backdrop": "#05040c",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      270.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 7.0,
+     "pos": [
+      480.0,
+      270.0
+     ],
+     "zoom": 1.15
+    }
+   ],
+   "flash": [
+    {
+     "t": 0.5,
+     "in": 0.1,
+     "out": 0.8,
+     "color": "#c8a0ff",
+     "alpha": 0.3
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_tear.wav",
+     "t": 0.4,
+     "volume": 0.6,
+     "pitch": 1.1
+    },
+    {
+     "sound": "sounds/story_amb_space.wav",
+     "t": 0.0,
+     "volume": 0.25,
+     "fade": 0.6,
+     "loop": true
+    }
+   ],
+   "elements": [
+    {
+     "id": "lueur",
+     "sprite": "animations/stories/horloger_dechirure_lueur.json",
+     "depth": 0.9,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        300.0
+       ],
+       "scale": 2.4,
+       "alpha": 0.0,
+       "clip": "ouverture"
+      },
+      {
+       "t": 0.4,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.2,
+       "alpha": 0.8
+      }
+     ]
+    },
+    {
+     "id": "portail",
+     "sprite": "animations/stories/horloger_dechirure.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        300.0
+       ],
+       "scale": 2.4,
+       "alpha": 0.0,
+       "clip": "ouverture"
+      },
+      {
+       "t": 0.4,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.0,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "roue",
+     "sprite": "animations/stories/horloger_engrenage_grand.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        470.0
+       ],
+       "scale": 2.2,
+       "alpha": 0.0,
+       "clip": "tourne"
+      },
+      {
+       "t": 0.2,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.6,
+       "alpha": 0.9
+      }
+     ]
+    },
+    {
+     "id": "poussiere",
+     "particles": "dust",
+     "color": "#d6a8ff",
+     "area": [
+      280.0,
+      120.0,
+      400.0,
+      360.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.5
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

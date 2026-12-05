@@ -566,7 +566,9 @@ void TestBots::sense(RaidRun& run) {
             r.w += std::fabs(lead);
             return r;
         };
-        if (parts) {
+        if (view_.plan.bodyHarmless) {
+            // Raid « L'Horloger »: its body hurts nobody (the Forgeron-fourneau): no danger to keep out of.
+        } else if (parts) {
             for (const Rect& r : bodyParts_) {
                 Danger body;
                 body.kind = Danger::Kind::Area;

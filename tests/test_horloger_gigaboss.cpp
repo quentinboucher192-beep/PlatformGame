@@ -126,6 +126,7 @@ TEST_CASE("Horloger gigaboss: no unfinished boss in the game — no enemy is dra
         if (!text) continue;
         ++read;
         for (const Giga& g : gigas()) {
+            if (std::string(g.sheet) == "forgeron_fourneau") continue;  // its fight is coded (tests/test_raid_forgeron.cpp)
             const bool uses = text->find(std::string("animations/") + g.sheet) != std::string::npos;
             if (uses) std::printf("  %s utilise déjà %s (son combat n'est pas codé)\n", e.path().filename().string().c_str(), g.sheet);
             CHECK(!uses);

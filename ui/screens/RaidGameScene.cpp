@@ -3522,7 +3522,8 @@ public:
                         r.drawLine(cc + u * (rad * 0.72f), cc + u * (rad * 0.84f), Color{255, 236, 200, 220}, std::max(1.0f, (k % 3 ? 1.5f : 3.0f) * view.scale));
                     }
                     const float speed = std::max(1.0f, m.width);
-                    const float minute = clock_ * 2.4f * speed * (m.progress > 0.0f ? 2.0f : 1.0f), hour = minute / 12.0f;
+                    // `flip`: its hands run backward (the Forgeron-fourneau rewinding its hour).
+                    const float minute = clock_ * 2.4f * speed * (m.progress > 0.0f ? 2.0f : 1.0f) * (m.flip ? -1.0f : 1.0f), hour = minute / 12.0f;
                     r.drawLine(cc, cc + Vec2{std::sin(minute), -std::cos(minute)} * (rad * 0.7f), Color{c.r, c.g, c.b, 240}, std::max(1.0f, 2.5f * view.scale));
                     r.drawLine(cc, cc + Vec2{std::sin(hour), -std::cos(hour)} * (rad * 0.45f), Color{255, 210, 122, 240}, std::max(1.0f, 4.0f * view.scale));
                     r.fillCircle(cc, std::max(2.0f, 4.0f * view.scale), Color{255, 236, 200, 255});
@@ -3729,10 +3730,11 @@ public:
             const raid::RaidRun::CoopView v = run_->coop(k);
             const Rect sr = view.toScreen(run_->rules().coops[k].rect);
             const float ph = std::max(ui.s(4), std::min(sr.h * 0.25f, ui.s(10)));
-            r.fillRect({sr.x, sr.bottom() - ph, sr.w, ph}, v.done ? Color{124, 240, 168, 160} : Color{255, 210, 122, 150});
+            // La Forge: a vanne's plate is its own texture (H13), never a flat band over it.
+            if (v.needEchoes == 0) r.fillRect({sr.x, sr.bottom() - ph, sr.w, ph}, v.done ? Color{124, 240, 168, 160} : Color{255, 210, 122, 150});
             if (v.done || v.need <= 0) continue;
             // 2.81.2: an ambush before it still to beat: it says so (measured, kept on the screen) instead of its count.
-            const raidhud::Pill pl = raidhud::coopPill(ui, sr, v.on, v.need, v.ambushLeft, v.ambushTotal, ui.screenW());
+            const raidhud::Pill pl = raidhud::coopPill(ui, sr, v.on + std::min(v.echoes, v.needEchoes), v.need + v.needEchoes, v.ambushLeft, v.ambushTotal, ui.screenW());
             r.fillRoundedRect(pl.box, ui.s(10), Color{16, 22, 46, 220});
             fit(ui, pl.text, pl.box.center(), pl.font, pl.box.w - ui.s(10), v.ambush ? kViolet : v.on >= v.need ? kGreen : kGold, FontFace::Bold, Align::Center,
                 !v.ambush /* the count as it is; the sentence translated, as it was measured */);
@@ -4378,6 +4380,9 @@ public:
             const std::string& label = run_->rules().coops[k].label;
             if (v.done) lines.push_back({"OK", label, kGreen});
             else if (v.ambush) lines.push_back({"!", label + " — " + raid::Branch::ambushesLeftText({v.ambushLeft, v.ambushTotal}), kViolet});  // titan 12
+            else if (v.needEchoes > 0)  // la Forge: a vanne (its player, then its echo a turn later)
+                lines.push_back({std::to_string(std::min(v.on, std::max(0, v.need)) + std::min(v.echoes, v.needEchoes)) + " / " + std::to_string(std::max(1, v.need) + v.needEchoes),
+                                 label + " : un joueur et son écho sur la plaque", todo});
             else lines.push_back({std::to_string(std::min(v.on, std::max(0, v.need))) + " / " + std::to_string(std::max(1, v.need)), label + " : joueurs ensemble sur la plaque", todo});
         }
         // Titan 12: the ambush gates still shut.
@@ -4455,6 +4460,9 @@ public:
             const std::string& label = run_->rules().coops[k].label;
             if (v.done) lines.push_back({"OK", label + " : en marche", kGreen});
             else if (v.ambush) lines.push_back({"!", label + " — " + raid::Branch::ambushesLeftText({v.ambushLeft, v.ambushTotal}), kViolet});  // titan 12
+            else if (v.needEchoes > 0)  // la Forge: a vanne
+                lines.push_back({std::to_string(v.on + std::min(v.echoes, v.needEchoes)) + " / " + std::to_string(v.need + v.needEchoes),
+                                 label + " : un joueur et son écho sur la plaque", kGold});
             else if (v.need > 0) lines.push_back({std::to_string(v.on) + " / " + std::to_string(v.need), label + " : joueurs ensemble sur la plaque", kGold});
         }
         // 2.68: what the other branches of the titan did here (a link on in this zone).

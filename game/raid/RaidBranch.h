@@ -129,6 +129,9 @@ struct CoopPlate {
     /// d'abord »); never one only it leads to (tools/levelgen: check_mechanisms).
     std::vector<std::string> ambushes;
     std::vector<int> ambushIndex;
+    /// Raid « L'Horloger », la Forge en Boucle (docs/HORLOGER.md): the echoes of Nova (H12, Clockwork::echoes) it needs on it at
+    /// the same step besides its players — a vanne: a player and an echo together. 0: none (every plate of before).
+    int echoes = 0;
 };
 
 /// Titan 12 (docs/RAIDS.md « Aucune embuscade derrière soi »): an ambush gate (metadata.raid.gates): a wall across the
