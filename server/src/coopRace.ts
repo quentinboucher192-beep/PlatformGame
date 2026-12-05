@@ -26,7 +26,7 @@ import type { LevelVersionRow } from "./model";
 import { Validator } from "./validate";
 
 /** Version of the team rules (game/online/LevelFingerprint.h: kCoopSimulationVersion). */
-export const COOP_SIMULATION_VERSION = 5; // 2.75: the players pass through each other (version 1 attempts refused, their records kept); 3 (2.77): souls on the last safe place, revivals held (« Interagir »); 4 (2.80): a passage that closes behind the team waits for every player (the records kept); 5: a player revived comes back with every heart, a power tablet sets only its player aside (the records kept: made under harder rules)
+export const COOP_SIMULATION_VERSION = 6; // 6 (2.124): the clockwork objects of « L'Horloger » (simulation 23): an older game is refused rather than drifting apart (the records kept); 2.75: the players pass through each other (version 1 attempts refused, their records kept); 3 (2.77): souls on the last safe place, revivals held (« Interagir »); 4 (2.80): a passage that closes behind the team waits for every player (the records kept); 5: a player revived comes back with every heart, a power tablet sets only its player aside (the records kept: made under harder rules)
 export const MAX_REVIVES = 2;
 
 const ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

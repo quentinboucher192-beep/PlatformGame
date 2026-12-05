@@ -500,7 +500,7 @@ TEST_CASE("coop: same inputs, same team run; reference digests") {
     }
     CHECK(kSimulationVersion == 23);  // 23: the clockwork objects (Horlogerie)
     CHECK(mismatches == 0);
-    CHECK(kCoopSimulationVersion == 5);
+    CHECK(kCoopSimulationVersion == 6);  // 6: the clockwork objects (an older game refused)
 }
 
 TEST_CASE("coop and raid (2.84): a power picked up is celebrated on its player's computer only, never on the others'") {

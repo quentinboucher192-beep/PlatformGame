@@ -113,9 +113,11 @@ voulu.
   cœurs**, et une tablette offerte à un joueur aux emplacements pleins ne met à l'écart que lui (`GameWorld::offersSetAside`,
   `powerOfferFor`), le monde continue (les raids aussi : `TITAN_REVISION` 18). Un replay d'équipe se rejoue avec la version qu'il a
   enregistrée (`GameWorld::setCoopVersion`) : mêmes empreintes. Le serveur refuse une tentative d'une autre version
-  (`COOP_SIMULATION_VERSION`, `server/src/coopRace.ts`, 5 : la 4 et toute version inconnue refusées) ; les records Duo/Trio sont
+  (`COOP_SIMULATION_VERSION`, `server/src/coopRace.ts`, 6 : la 5 et toute version inconnue refusées) ; les records Duo/Trio sont
   gardés (ceux d'avant la 5 ont été faits avec des règles plus dures). Les empreintes de la version 5 sont celles de la 4 tant que
-  personne n'est réanimé ni ne reçoit de tablette (`tests/test_coop.cpp`).
+  personne n'est réanimé ni ne reçoit de tablette (`tests/test_coop.cpp`). **6** (2.124) : les objets d'horlogerie du raid
+  « L'Horloger » (simulation 23) peuvent être dans le monde d'une équipe ; un jeu plus ancien, qui ne les connaît pas, est refusé
+  au lieu de se désynchroniser. Rien d'autre ne change : sans horlogerie, une partie se joue comme en version 5.
 * `simulationStateHash` ajoute, **seulement quand l'équipe a plus d'un joueur**, l'état de
   chaque autre joueur (boîte, vitesse, cœurs, état, pouvoirs), l'état d'équipe de chacun
   (en jeu, à terre, en veille, parti ; âme, réanimation en cours, veille écoulée, temps hors

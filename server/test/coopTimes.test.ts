@@ -222,8 +222,8 @@ describe("2.121: Duo and Trio time boards", () => {
         // Another version of the level, other team rules.
         expect(await reasons({ replay: { levelHash: LEVEL_HASH_V2 } })).toContain("version de niveau différente");
         expect(await reasons({ replay: { coopVersion: COOP_SIMULATION_VERSION - 1 } })).toContain("version des règles de coopération");
-        // Rules of cooperation 5 (every heart revived, a tablet that sets only its player aside): an unknown later one refused too.
-        expect(COOP_SIMULATION_VERSION).toBe(5);
+        // Rules of cooperation 6 (2.124: the clockwork objects): an unknown later one refused too.
+        expect(COOP_SIMULATION_VERSION).toBe(6);
         expect(await reasons({ replay: { coopVersion: COOP_SIMULATION_VERSION + 1 } })).toContain("version des règles de coopération");
         // A player who jumps across the level without a death, a respawn or a revival.
         const teleport = (i: number, n: number) => (i % 40 === 20 ? { x: 3000, y: 300 } : along(i, n));

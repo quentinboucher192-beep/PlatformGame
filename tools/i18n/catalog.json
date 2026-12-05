@@ -10762,6 +10762,12 @@
    ]
   },
   {
+   "fr": "Boucles temporelles : tout revient à son départ à chaque tour, sauf les joueurs, et un écho de Nova rejoue vos gestes du tour précédent, par exemple pour tenir une plaque de pression à votre place.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Bouclier",
    "where": [
     "data/powers/shield.json",
@@ -37495,6 +37501,12 @@
    ]
   },
   {
+   "fr": "Horlogerie : les dix-huit mécanismes du raid « L'Horloger » se posent dans n'importe quel niveau, seul, en coopération ou en raid : engrenages, balanciers, échappements, remontoirs, champs temporels, aiguilles et horloges des heures.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Horlogerie : {0} aperçu du cycle · {1} lecture / pause · {2} / {3} : reculer / avancer (Maj : 1 s)",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -49808,6 +49820,12 @@
    ]
   },
   {
+   "fr": "Les six gigaboss de l'Horloger sont dessinés : le Jardinier, le Colosse de givre, le Forgeron-fourneau, le Pèlerin, le Bibliothécaire et la Sentinelle. Les films « Le Balancier » et « Encore un tour » montrent maintenant leurs vraies silhouettes.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les siècles rongèrent sa chair jusqu'aux os. Dans le cristal, son âme brûlait encore, d'une flamme verte.",
    "where": [
     "data/stories/liche.json"
@@ -55139,6 +55157,12 @@
    "fr": "Naturaliste",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Nature et temps : lianes éclair, bourgeons, ronces envahissantes, flocons porteurs, sabliers gelés (les tirs figés servent de marches), pierres à rebours, gravats montants et seconde suspendue avec ses pages.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -78209,6 +78233,12 @@
    "fr": "simulation",
    "where": [
     "game/online/LevelFingerprint.cpp"
+   ]
+  },
+  {
+   "fr": "Simulation 23 : les niveaux existants se jouent exactement comme avant et les records sont conservés. Coopération : règles 6, un jeu plus ancien ne peut plus rejoindre une équipe (il ne connaît pas l'horlogerie).",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -102870,6 +102900,12 @@
   },
   {
    "fr": "Éditeur de HUD › « Raids » : deux nouveaux éléments, « Vie partagée du Cœur » (ce qui reste pour tous les groupes, votre part, celle des autres, sa phase) et « Effets des branches sur le Cœur » (montré à la porte de son arène), placés, redimensionnés ou masqués comme les autres. La liste des éléments passe sur deux colonnes quand une seule ne tient pas à l'écran.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveau : catégorie « Horlogerie » et aperçu du cycle (lecture / pause, avancer / reculer au clavier, à la manette ou à la souris), liaisons colorées avec les heures écrites sur les flèches.",
    "where": [
     "data/news/changelog.json"
    ]

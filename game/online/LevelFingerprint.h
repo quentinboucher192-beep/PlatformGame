@@ -118,7 +118,10 @@ constexpr int kSimulationVersion = 23;  // 6: energy 150, time slow, magnet, air
 /// world. It changes nothing for a solo run (kSimulationVersion and its digests are the same);
 /// a team's attempts carry it, and any change of the team rules (solid players, revivals,
 /// standby, the team's frame...) bumps it with the reference digests of tests/test_coop.cpp.
-constexpr int kCoopSimulationVersion = 5;  // 2 (2.75): the players pass through each other (no
+constexpr int kCoopSimulationVersion = 6;  // 6 (2.124): the clockwork objects (simulation 23) in a team's
+                                           // world: an older game, which does not know them, is refused instead of
+                                           // drifting apart (the records kept: the rules of the levels without them
+                                           // are unchanged). 2 (2.75): the players pass through each other (no
                                            // body, no ally's head to stand on). A team replay of
                                            // version 1 plays with its solid players (GameWorld::
                                            // setCoopVersion): same digests.
