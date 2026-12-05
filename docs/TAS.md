@@ -1354,6 +1354,69 @@ longtemps sur le premier et pas longtemps sur le deuxième » donne : double sau
 (30 à 44 images), deuxième court (1 à 8 images), la zone, la section, 1 cœur · 10 min · priorité
 haute.
 
+**Un vocabulaire plus large (2.121).** L'IA reste sans modèle de langage : tout ce qui suit est une table
+de mots et quelques règles, dans `game/tas/TasAdvice.cpp`, testées phrase par phrase
+(`tests/test_tas_advice_words.cpp`).
+
+* **Fautes de frappe** : un mot connu à une lettre près (fausse, manquante, en trop ou deux lettres
+  inversées ; deux lettres pour un mot de 8 lettres ou plus) est compris, **jamais** sous 4 lettres et
+  **jamais** quand le mot tapé est aussi proche de deux mots de sens différents (« lats » : *last* ou
+  *late* ; « sait » : saut ou fait) ni d'un mot courant (« sauf » n'est pas « saut », « cours » pas
+  « court »). L'étiquette montre la correction en vert (« « glisade » → glissade ») ; un clic la refuse :
+  le mot reste tel quel (en orange s'il n'est pas compris).
+* **Formes des mots** : une petite règle de terminaisons françaises et anglaises (sautez, sautant,
+  sauté, glissez, glissées, jumped, jumping, slid, dashing, tapped…) ramène un mot à celui de la table.
+* **Nombres et durées** : les nombres en lettres (un… vingt, dix-sept, one… twenty), « 12f », « 12 f »,
+  « 100 ms », « 0,1 s », « 0.25 s » sont convertis en images (120 Hz, arrondi, borné de 1 à 120 comme
+  « N images ») ; « troisième / 3e / third » appui est compris mais dit en orange (deux appuis au plus) ;
+  « dernier / last » est le deuxième appui d'un double saut, sinon le premier.
+* **Jargon** (seulement là où le sens est sûr) : DJ, 2e saut, deuxième saut, air jump, second jump →
+  double saut ; tap, petit saut, short hop, léger, bref → appui court (et un saut) ; full, full hop, à
+  fond, max, grand saut, big jump → appui long ; en avance, tôt, early → plus tôt ; en retard, tard, au
+  dernier moment, au bord, at the edge, coyote, late → plus tard ; « dash » et les autres pouvoirs par
+  leur nom — **seulement ceux que le niveau donne** (au départ, ses stations, ses tablettes) : un autre
+  pouvoir est compris mais dit en orange (« « Triple saut » : pas dans ce niveau ») et jamais envoyé.
+
+**Des nuances qui changent vraiment la recherche (2.121).** Le fichier des conseils gagne des champs
+facultatifs (`noSlide`, `noDouble`, `noPowers`, `shift`, `keep`, `order`, `during` : un fichier plus ancien
+se lit comme avant, et l'outil refuse un conseil dont une valeur sort de ses bornes) ; `adviceVariations`
+(`tools/tas/Advice.cpp`) les applique, puis ne garde que les variations qui les respectent
+(`adviceAllows`) — c'est ce que joue l'optimiseur des trajectoires (en conseil, il ne joue rien d'autre) :
+
+* **négations** — « pas de glissade », « ne glisse pas », « sans glisser », « no slide » : aucune
+  variation ne glisse ; « jamais de double saut », « no double jump » : aucun second appui (un saut
+  « quelconque » devient un saut simple) ; « sans dash », « n'utilise pas le dash », « ne fais jamais de
+  dash », « don't use the dash », « without the energy wave » : jamais la touche de ce pouvoir ; « ne
+  saute pas », « never jump » : sans saut. Deux mots contraires (« glissade, pas de glissade ») : ni
+  l'un ni l'autre n'est envoyé, l'étiquette orange le dit ;
+* **quantités relatives**, comptées depuis **l'appui de la meilleure course à cet endroit** (lu dans ses
+  entrées : `spotManeuver`, sinon son décollage) — « un peu plus tôt / tard », « slightly », « a bit » :
+  1 à 4 images ; « beaucoup », « bien », « much », « a lot » : 5 à 20 ; « 3 images plus tôt », « plus tôt
+  de 3 images », « earlier by 3 frames », « 100 ms plus tard » : exactement ce nombre ;
+* **« garde le même saut »** (« keep the same jump ») : la manœuvre de la meilleure course à cet endroit
+  (son appui, sa tenue, son second appui, sa glissade, sa touche de pouvoir) ; seul ce que disent les
+  autres mots varie (« garde le même saut, 3 images plus tôt » : une seule variation, la même 3 images
+  plus tôt ; « …, sans dash » : la même sans le dash) ;
+* **ordre** — « glissade puis double saut », « slide before the double jump » : la glissade avant le
+  premier appui ; « dash avant le saut » / « dash puis saut » : la touche avant le premier appui ; « dash
+  après le saut » : après ; « double saut puis dash » : après le second appui ; « dash pendant le saut » :
+  en l'air, entre le premier appui et la fin de la montée (`order`, `during`). Ce que l'optimiseur ne
+  sait pas jouer est dit en orange et **n'est pas envoyé** : une glissade après un saut (elle se fait au
+  sol), deux pouvoirs à la suite (une seule touche par variation), « pendant » sans pouvoir.
+
+**L'aide sous les mots en orange.** Sous chaque mot pas compris (tant que la bulle a la place) :
+« Voulais-tu dire… » et jusqu'à trois mots compris les plus proches (un clic l'écrit à la place du mot),
+et **« Apprendre ce mot »**. Le bouton **« Mots compris »** (en bas de la bulle) ouvre le dictionnaire :
+chaque notion par catégorie (le saut, la durée d'un appui, quel appui, le moment, la glissade, les
+pouvoirs du niveau, ne pas faire, l'ordre, le raccord, les ennemis d'une arène), ses mots en français et en
+anglais et un exemple dans chaque langue ; défilant (molette, barre, focus), clavier, manette et souris,
+fermé par Échap / B / « Fermer » ; un clic sur une notion écrit son mot dans le conseil. « Apprendre ce
+mot » ouvre la même fenêtre pour choisir ce que veut dire le mot : il est gardé sur cet ordinateur
+(`<dossier utilisateur>/tas/advice_words.json`, 64 mots au plus, de 2 à 24 lettres ou chiffres, jamais un
+mot déjà connu ; relu borné et vérifié, rien de plus cru), compris dès lors par la bulle, et listé
+(« Retirer ») sous « Mots appris ». Les mots envoyés sans être compris sont comptés au même endroit
+(24 au plus, les plus fréquents d'abord) et montrés sous « À ajouter ? », chacun avec « Apprendre ».
+
 **Envoyé, il est vraiment testé.** Le jeu écrit les conseils dans un fichier à côté du fichier de
 progression (`X.progress.advice.json`, `cosmic_tas --advice`), que l'outil relit toutes les
 demi-secondes (`tools/tas/Advice.h`, chaque valeur bornée, rien de plus cru) :

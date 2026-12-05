@@ -81,8 +81,9 @@ struct TrajectoryAdvice {
     uint64_t config = 0;       // only the spots where Nova is in this configuration (Memory.h; 0: any)
     int64_t startFrame = -1;   // only the spot starting at this frame of the best run (-1: any)
     /// The variations of a spot: its direction, the frame of the best run's takeoff (or loss) from the
-    /// spot's start, the keys of the powers ready there (Action, power id).
-    std::function<std::vector<Maneuver>(int8_t dir, int event, const std::vector<std::pair<int8_t, std::string>>& keys)> variations;
+    /// spot's start, the keys of the powers ready there (Action, power id); 2.121: the best run's own
+    /// maneuver there (spotManeuver: « garde le même saut », « 3 images plus tôt » that press).
+    std::function<std::vector<Maneuver>(int8_t dir, int event, const std::vector<std::pair<int8_t, std::string>>& keys, const Maneuver& base)> variations;
     /// Each batch played (variations), each spot started (its variations), each spot done.
     std::function<void(int64_t tried)> played;
     std::function<void(int64_t variations)> spotStarted;
@@ -152,6 +153,11 @@ struct TrajectoryPlace {
 };
 /// Every place of `run` (studied: `study`, from the load in `sim`), with the options of the optimizer.
 std::vector<TrajectoryPlace> trajectoryPlaces(Sim& sim, const std::vector<InputFrame>& run, const RunStudy& study, const TrajectoryOptimizer::Options& o);
+/// 2.121: the maneuver `run` plays from its frame `start` (to `end`, excluded) in the direction `dir`, read from its inputs:
+/// its first jump press and how long it is held, the second press after it and its hold, a slide before the press (Down
+/// pressed on the ground: `grounded` after each frame from the load, empty: unknown), the first power key pressed (its
+/// frame, the direction held then, how long). What an advice that keeps « the same jump » starts from.
+Maneuver spotManeuver(const std::vector<InputFrame>& run, const std::vector<uint8_t>& grounded, size_t start, size_t end, int8_t dir);
 /// The key a spot starting at `start` has on `run` (0: none there), the way findSpots makes it.
 uint64_t trajectoryKeyAt(const std::vector<InputFrame>& run, const RunStudy& study, size_t start, const TrajectoryOptimizer::Options& o);
 

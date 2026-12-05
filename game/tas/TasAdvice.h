@@ -14,6 +14,9 @@
 //                "jump": "double", "hold1": "long", "hold2": "short", "slide": false, "when": "any",
 //                "powers": ["dash"], "minutes": 10, "text": "essaie le double saut…"}, …]}
 //
+// 2.121: and, only when said, "noSlide": true, "noDouble": true, "noPowers": ["wave"], "shift": [1, 4]
+// (with "when"), "keep": true, "order": ["slide", "jump"], "during": true (an older file reads as before).
+//
 // Nothing in it is trusted further than its bounds: the tool reads the numbers clamped, the words
 // from short lists, at most kMaxAdvice of them.
 
@@ -81,6 +84,23 @@ struct TasAdvice {
     bool slide = false;
     When when = When::Any;
     std::vector<std::string> powers;  // ids
+    // 2.121 (docs/TAS.md « Conseiller l'IA »: nuances that change the search; every one optional in the file):
+    // * negations — « pas de glissade », « jamais de double saut », « sans dash »: no variation slides, has a
+    //   second press, presses those powers' keys (« sans saut » stays Jump::None);
+    // * a relative amount — « un peu plus tôt » (1 to 4 frames), « beaucoup plus tard » (5 to 20), « 3 images
+    //   plus tôt » (exactly 3): the press `shiftLo` to `shiftHi` frames before / after the best run's own press
+    //   at the spot (`when` says which way; 0: anywhere before / after, as « plus tôt » alone);
+    // * « garde le même saut »: the best run's own maneuver at the spot kept, only what else is said varied;
+    // * an order — « glissade puis double saut », « dash pendant le saut »: the steps (« slide », « jump »,
+    //   « double », « power ») in that order, `during`: the power in the air of the jump (or of the slide)
+    //   before it; only orders the trajectory optimizer can play (tasAdviceOrderPlayable).
+    static constexpr int kBitLo = 1, kBitHi = 4, kLotLo = 5, kLotHi = 20, kMaxShift = 120;
+    bool noSlide = false, noDouble = false;
+    std::vector<std::string> noPowers;  // ids
+    int shiftLo = 0, shiftHi = 0;
+    bool keep = false;
+    std::vector<std::string> order;
+    bool during = false;
     uint64_t config = 0;              // Config, Forget, Apply: the configuration's key (Memory.h)
     int startFrame = -1;              // Apply, Retry: the spot's frame on the best run
     static constexpr int kMaxTargets = 4;
@@ -103,10 +123,66 @@ std::vector<TasAdvice> tasAdviceFileParse(const std::string& text);
 fs::path tasAdviceFileFor(const fs::path& progressFile);
 
 /// A power the words can name: its id and its names (French, English), as the content gives them.
+/// 2.121: `inLevel` false: a power the level never gives (its words understood, never sent: « pas dans ce
+/// niveau »), so that an advice never asks for a power the run cannot have.
 struct TasAdvicePower {
     std::string id;
     std::vector<std::string> names;
+    bool inLevel = true;
 };
+
+/// 2.121: whether the steps of an order (« slide », « jump », « double », « power ») can be played by the
+/// trajectory optimizer, one after the other (`during`: the power during the step before it). False with the
+/// reason (French, the dictionary translates it): a slide is on the ground, before the jump; one power key a
+/// variation; the second press after the first.
+bool tasAdviceOrderPlayable(const std::vector<std::string>& order, bool during, std::string* why = nullptr);
+
+/// 2.121: a word the administrator taught the AI (« Apprendre ce mot »): the word folded (lowercase ASCII, the
+/// accents dropped) and the notion it means (TasAdviceNotion::id, or « power:<id> »).
+struct TasLearnedWord {
+    std::string word, notion;
+    bool operator==(const TasLearnedWord&) const = default;
+};
+/// The words learned and the counter of the words not understood (« À ajouter ? »), this computer only:
+/// <user dir>/tas/advice_words.json. Bounded and validated on load (a word of 2 to 24 letters or digits, a
+/// notion of the list, at most kMaxLearned and kMaxOrange of them): nothing of it trusted further.
+struct TasAdviceWords {
+    static constexpr size_t kMaxLearned = 64, kMaxOrange = 24, kMaxWord = 24;
+    std::vector<TasLearnedWord> learned;
+    std::vector<std::pair<std::string, int>> orange;  // folded word, times sent not understood (most first)
+    /// `word` (as typed) learned as `notion`: false when it is not a word (too short, too long, other
+    /// characters), already a word of the vocabulary, or the notion is not one that can be learned.
+    bool learn(const std::string& word, const std::string& notion, std::string* why = nullptr);
+    void forget(const std::string& word);
+    /// The words of an advice sent that were not understood, counted (the rarest dropped beyond kMaxOrange).
+    void countOrange(const std::vector<std::string>& words);
+    Json toJson() const;
+    static TasAdviceWords parse(const std::string& text);
+};
+fs::path tasAdviceWordsFile();
+/// `s` folded as the parser folds it (« Glissé » → « glisse »).
+std::string tasAdviceFold(const std::string& s);
+
+/// 2.121: a notion of the vocabulary (« Mots compris »): its id, its category (an index of
+/// tasAdviceCategories), its name (French: the dictionary translates it), the words that say it in French
+/// and in English and an example in each (as written: the words of a language, never translated), whether
+/// a word can be learned as it (« Apprendre ce mot »).
+struct TasAdviceNotion {
+    std::string id;
+    int category = 0;
+    std::string label, fr, en, exampleFr, exampleEn;
+    bool learnable = false;
+};
+const std::vector<TasAdviceNotion>& tasAdviceNotions();
+/// The categories' names (French: the dictionary translates them).
+const std::vector<std::string>& tasAdviceCategories();
+/// What a learned notion is called (« Glissade », « Pouvoir : Dash »…; French).
+std::string tasAdviceNotionLabel(const std::string& notion, const std::vector<TasAdvicePower>& powers);
+
+/// 2.121: up to `max` words the parser understands closest to `word` (« Voulais-tu dire… »), folded, the
+/// closest first (never a word that only joins the others).
+std::vector<std::string> tasAdviceSuggest(const std::string& word, const std::vector<TasAdvicePower>& powers, const std::vector<TasLearnedWord>& learned = {},
+                                          size_t max = 3);
 
 /// 2.106: an enemy the words can name (the map's level: those in the frame, and those of the arenas the frame
 /// touches): its spawn object, its definition, its short name (French), the words that name it (folded:
@@ -128,28 +204,47 @@ std::string tasEnemyShortName(const std::string& kind, const std::string& nameFr
 /// makes it a Target advice, X among `enemies` (named by its kind, « de gauche » / « de droite » among
 /// several), or `clicked` (the enemy clicked on the map), or the only one in the frame; `unresolved`: a
 /// verb whose enemy could not be told (« none »: none named, « several »: which one is not said).
+/// 2.121: `fixes`: the words read with a letter wrong, missing, extra or swapped (two for a word of 8 letters
+/// or more; never under 4 letters, never between two meanings): as typed and the word understood
+/// (« glisade » → « glissade »); `notes`: what is understood but cannot be done, said in orange and not sent
+/// (French: « « Dash » : pas dans ce niveau », an order the optimizer cannot play, two words that contradict).
+struct TasAdviceFix {
+    std::string typed, word;
+    bool operator==(const TasAdviceFix&) const = default;
+};
 struct TasAdviceParse {
     TasAdvice advice;
     std::vector<std::string> unknown;
     std::string unresolved;
+    std::vector<TasAdviceFix> fixes;
+    std::vector<std::string> notes;
 };
+/// `learned`: the words taught on this computer (TasAdviceWords); `asTyped`: words never corrected (the
+/// administrator refused their correction: they stay as typed, orange when not understood).
 TasAdviceParse tasParseAdvice(const std::string& text, const std::vector<TasAdvicePower>& powers, const std::vector<TasAdviceEnemy>& enemies = {},
-                              const std::string& clicked = {});
+                              const std::string& clicked = {}, const std::vector<TasLearnedWord>& learned = {}, const std::vector<std::string>& asTyped = {});
 
 /// The labels of « Compris comme » (French: the dictionary translates them), in order; a click on
 /// one changes it (tasAdviceCycle).
 struct TasAdviceChip {
-    enum class Kind { Jump, Hold1, Hold2, Slide, When, Power, Splice, Zone, Section, Budget, Unknown, Config, Target, Goal, NoTarget };
+    enum class Kind { Jump, Hold1, Hold2, Slide, When, Power, Splice, Zone, Section, Budget, Unknown, Config, Target, Goal, NoTarget,
+                      // 2.121: the negations, the same maneuver kept, an order, a word corrected, a note (orange)
+                      NoSlide, NoDouble, NoPower, Keep, Order, Fix, Note };
     Kind kind = Kind::Jump;
     std::string label;
     int index = 0;          // a power, an unknown word
     bool warn = false;      // not understood: not sent
     bool editable = false;  // a click changes it
 };
-/// `sectionName`: « CP2 → CP3 »; `powerName`: a power's name from its id.
+/// `sectionName`: « CP2 → CP3 »; `powerName`: a power's name from its id. 2.121: `fixes` (« « glisade » →
+/// glissade », a click keeps the word as typed: the caller parses again) and `notes` (orange, a click takes
+/// one away).
 std::vector<TasAdviceChip> tasAdviceChips(const TasAdvice& a, const std::vector<std::string>& unknown, const std::string& sectionName,
-                                          const std::vector<TasAdvicePower>& powers, const std::string& unresolved = {});
-/// A click on a label: the next value (a power or a word not understood: taken away).
+                                          const std::vector<TasAdvicePower>& powers, const std::string& unresolved = {},
+                                          const std::vector<TasAdviceFix>& fixes = {}, const std::vector<std::string>& notes = {});
+/// 2.121: « Ordre : glissade → saut », « Ordre : Dash pendant le saut » (French: the dictionary translates its parts).
+std::string tasAdviceOrderLabel(const TasAdvice& a, const std::vector<TasAdvicePower>& powers);
+/// A click on a label: the next value (a power, a negation, an order or a word not understood: taken away).
 void tasAdviceCycle(TasAdvice& a, std::vector<std::string>& unknown, const TasAdviceChip& chip);
 
 }  // namespace cosmic

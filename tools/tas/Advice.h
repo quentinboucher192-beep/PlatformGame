@@ -53,8 +53,15 @@ class TrajectoryMemory;
 
 /// The variations an advice allows at a spot (Maneuver, frames from the spot's start): `dir` its
 /// direction, `event` the frame of the best run's takeoff (or loss) there, `keys` the powers ready
-/// (their key and id), `pressRange` the trajectories' reach of a first press.
-std::vector<Maneuver> adviceVariations(const TasAdvice& a, int8_t dir, int event, const std::vector<std::pair<int8_t, std::string>>& keys, int pressRange);
+/// (their key and id), `pressRange` the trajectories' reach of a first press. 2.121: `base` the best
+/// run's own maneuver there (spotManeuver; none: unknown): « garde le même saut » starts from it, a
+/// shift (« 3 images plus tôt », « un peu plus tard ») counts from its press (else from `event`). The
+/// negations take their maneuvers away (no slide, no second press, none of those powers' keys), an
+/// order keeps only the variations that play the steps in it (tasAdviceOrderPlayable).
+std::vector<Maneuver> adviceVariations(const TasAdvice& a, int8_t dir, int event, const std::vector<std::pair<int8_t, std::string>>& keys, int pressRange,
+                                       const Maneuver* base = nullptr);
+/// 2.121: whether `m` keeps to the advice's negations and order (`keys`: the power of each key).
+bool adviceAllows(const TasAdvice& a, const Maneuver& m, const std::vector<std::pair<int8_t, std::string>>& keys);
 inline constexpr size_t kMaxVariations = 1500;
 /// A Maneuver as the progress file says it (the power of its key: `power`).
 TasManeuver tasManeuverOf(const Maneuver& m, const std::string& power);

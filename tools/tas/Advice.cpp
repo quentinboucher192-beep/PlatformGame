@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <set>
 #include <thread>
 
 #include "engine/core/FileUtil.h"
@@ -33,40 +34,133 @@ void thinTo(std::vector<Maneuver>& v, size_t cap) {
 
 }  // namespace
 
-std::vector<Maneuver> adviceVariations(const TasAdvice& a, int8_t dir, int event, const std::vector<std::pair<int8_t, std::string>>& keys, int pressRange) {
+namespace {
+
+/// The frame a step of an order happens at in `m` (-1: not in it).
+int stepAt(const Maneuver& m, const std::string& s) {
+    if (s == "slide") return m.slideAt;
+    if (s == "jump") return m.pressAt;
+    if (s == "double") return m.secondAt();
+    if (s == "power") return m.key >= 0 ? m.keyAt : -1;
+    return -1;
+}
+
+/// The last frame a step lasts to (« pendant »: a power while it lasts): a jump while its presses are held and a
+/// little after (Nova still rising), a second press likewise, a slide its first 10 frames.
+int stepEnd(const Maneuver& m, const std::string& s) {
+    auto held = [](int16_t h, int cap) { return h >= Maneuver::kHeld ? cap : static_cast<int>(h); };
+    if (s == "slide") return m.slideAt + 10;
+    if (s == "double" || m.secondAt() >= 0) return m.secondAt() + held(m.hold2, 44) + 12;
+    return m.pressAt + held(m.hold, 46) + 12;
+}
+
+/// The frames a power's key may be pressed at in `m` to keep to the order (first > second: none).
+std::pair<int, int> keyWindow(const TasAdvice& a, const Maneuver& m, int reach) {
+    int lo = 0, hi = reach;
+    for (size_t k = 0; k + 1 < a.order.size(); ++k) {
+        const std::string &x = a.order[k], &y = a.order[k + 1];
+        if (y == "power") {
+            const int t = stepAt(m, x);
+            if (t < 0) return {1, 0};
+            lo = std::max(lo, t + 1);
+            if (a.during) hi = std::min(hi, stepEnd(m, x));
+        } else if (x == "power") {
+            const int t = stepAt(m, y);
+            if (t < 0) return {1, 0};
+            hi = std::min(hi, t - 1);
+        }
+    }
+    return {lo, hi};
+}
+
+}  // namespace
+
+bool adviceAllows(const TasAdvice& a, const Maneuver& m, const std::vector<std::pair<int8_t, std::string>>& keys) {
+    if (a.noSlide && m.slideAt >= 0) return false;
+    if (a.noDouble && m.secondAt() >= 0) return false;
+    if (a.jump == TasAdvice::Jump::None && m.pressAt >= 0) return false;
+    if (m.key >= 0)
+        for (const auto& [key, id] : keys)
+            if (key == m.key && std::find(a.noPowers.begin(), a.noPowers.end(), id) != a.noPowers.end()) return false;
+    for (size_t k = 0; k + 1 < a.order.size(); ++k) {
+        const std::string &x = a.order[k], &y = a.order[k + 1];
+        const int tx = stepAt(m, x), ty = stepAt(m, y);
+        if (tx < 0 || ty < 0) return false;
+        if (y == "power" && a.during) {
+            if (ty <= tx || ty > stepEnd(m, x)) return false;
+        } else if (tx >= ty) {
+            return false;
+        }
+    }
+    return true;
+}
+
+std::vector<Maneuver> adviceVariations(const TasAdvice& a, int8_t dir, int event, const std::vector<std::pair<int8_t, std::string>>& keys, int pressRange,
+                                       const Maneuver* base) {
     std::vector<Maneuver> out;
     if (a.kind != TasAdvice::Kind::Trajectory) return out;
-    // The powers asked: only those ready at the spot (none of them: nothing to try here).
+    // 2.121: « garde le même saut »: the best run's own maneuver there, varied only where the words say.
+    const bool keep = a.keep && base;
+    const bool basePress = base && base->pressAt >= 0;
+    // The powers asked (never one refused): only those ready at the spot (none of them: nothing to try here).
     std::vector<int8_t> powerKeys;
     for (const std::string& id : a.powers)
-        for (const auto& [key, pid] : keys)
-            if (pid == id) powerKeys.push_back(key);
+        if (std::find(a.noPowers.begin(), a.noPowers.end(), id) == a.noPowers.end())
+            for (const auto& [key, pid] : keys)
+                if (pid == id) powerKeys.push_back(key);
     if (!a.powers.empty() && powerKeys.empty()) return out;
-    // The first press: anywhere in reach, or before / after the best run's own takeoff there.
+    TasAdvice::Jump jump = a.jump;
+    if (jump == TasAdvice::Jump::Any && keep) jump = !basePress ? TasAdvice::Jump::None : base->secondAt() >= 0 ? TasAdvice::Jump::Double : TasAdvice::Jump::Single;
+    if (a.noDouble && jump == TasAdvice::Jump::Double) {
+        if (a.jump == TasAdvice::Jump::Double) return out;  // (a double jump said and refused: nothing; the game never sends it)
+        jump = TasAdvice::Jump::Single;
+    }
+    if (a.noDouble && jump == TasAdvice::Jump::Any) jump = TasAdvice::Jump::Single;
+    // The first press: anywhere in reach, or before / after the best run's own takeoff there; 2.121: a shift said (« 3
+    // images plus tôt », « un peu plus tard ») counts from the best run's own press there.
     std::vector<int> presses;
     const int ev = std::clamp(event, 1, std::max(1, pressRange - 1));
-    if (a.when == TasAdvice::When::Earlier)
+    const bool shift = a.when != TasAdvice::When::Any && a.shiftHi > 0;
+    const int shiftLo = std::clamp(a.shiftLo, 1, TasAdvice::kMaxShift), shiftHi = std::clamp(a.shiftHi, shiftLo, TasAdvice::kMaxShift);
+    auto shifted = [&](int ref) {
+        std::vector<int> v;
+        for (int d = shiftLo; d <= shiftHi; ++d) {
+            const int t = a.when == TasAdvice::When::Earlier ? ref - d : ref + d;
+            if (t >= 0 && t < pressRange + TasAdvice::kLotHi) v.push_back(t);
+        }
+        return v;
+    };
+    if (shift)
+        presses = shifted(basePress ? base->pressAt : event);
+    else if (a.when == TasAdvice::When::Earlier)
         for (int t = 0; t < ev; t += 2) presses.push_back(t);
     else if (a.when == TasAdvice::When::Later)
         for (int t = ev + 1; t < std::min(pressRange, ev + 30); t += 2) presses.push_back(t);
+    else if (keep && basePress)
+        presses = {base->pressAt};
     else
-        for (int t = 0; t < pressRange; t += a.jump == TasAdvice::Jump::Double || a.jump == TasAdvice::Jump::Any ? 6 : 3) presses.push_back(t);
-    const std::vector<int> h1 = holdsOf(a.hold1, a.exact1, {3, 8, 14, 22, 32, 46});
-    const std::vector<int> h2 = holdsOf(a.hold2, a.exact2, {4, 10, 18, 28, 44});
-    const std::vector<int> gaps = a.jump == TasAdvice::Jump::Double ? std::vector<int>{1, 3, 6, 10, 15, 21, 28} : std::vector<int>{1, 5, 11, 20, 32};
+        for (int t = 0; t < pressRange; t += jump == TasAdvice::Jump::Double || jump == TasAdvice::Jump::Any ? 6 : 3) presses.push_back(t);
+    const bool baseDouble = keep && base->secondAt() >= 0;
+    const std::vector<int> h1 = a.hold1 != TasAdvice::Hold::Any ? holdsOf(a.hold1, a.exact1, {})
+                                : keep && basePress              ? std::vector<int>{base->hold}
+                                                                 : std::vector<int>{3, 8, 14, 22, 32, 46};
+    const std::vector<int> h2 = a.hold2 != TasAdvice::Hold::Any ? holdsOf(a.hold2, a.exact2, {}) : baseDouble ? std::vector<int>{base->hold2} : std::vector<int>{4, 10, 18, 28, 44};
+    const std::vector<int> gaps = baseDouble                         ? std::vector<int>{base->gap}
+                                  : jump == TasAdvice::Jump::Double ? std::vector<int>{1, 3, 6, 10, 15, 21, 28}
+                                                                     : std::vector<int>{1, 5, 11, 20, 32};
     std::vector<Maneuver> jumps;
-    Maneuver base;
-    base.dir = dir;
-    if (a.jump == TasAdvice::Jump::None) {
-        jumps.push_back(base);
+    Maneuver m0;
+    m0.dir = dir;
+    if (jump == TasAdvice::Jump::None) {
+        jumps.push_back(m0);
     } else {
         for (int t : presses)
             for (int h : h1) {
-                Maneuver m = base;
+                Maneuver m = m0;
                 m.pressAt = static_cast<int16_t>(t);
                 m.hold = static_cast<int16_t>(h);
-                if (a.jump != TasAdvice::Jump::Double) jumps.push_back(m);  // single (and « any »)
-                if (a.jump == TasAdvice::Jump::Double || a.jump == TasAdvice::Jump::Any)
+                if (jump != TasAdvice::Jump::Double) jumps.push_back(m);  // single (and « any »)
+                if ((jump == TasAdvice::Jump::Double || jump == TasAdvice::Jump::Any) && m.hold < Maneuver::kHeld)
                     for (int g : gaps)
                         for (int k : h2) {
                             Maneuver d = m;
@@ -76,17 +170,26 @@ std::vector<Maneuver> adviceVariations(const TasAdvice& a, int8_t dir, int event
                         }
             }
     }
-    // A slide before the press (or, without a jump, along the way).
-    if (a.slide) {
+    // A slide before the press (or, without a jump, along the way); 2.121: never with « pas de glissade »; the best run's
+    // own slide kept with « garde le même saut ».
+    if (!a.noSlide && a.slide) {
         std::vector<Maneuver> slid;
         for (const Maneuver& m : jumps) {
             if (m.pressAt >= 0) {
-                for (int back : {3, 8, 14, 22})
-                    if (m.pressAt - back >= 0) {
+                std::vector<int> backs = {3, 8, 14, 22};
+                if (keep && basePress && base->slideAt >= 0) backs = {base->pressAt - base->slideAt};
+                for (int back : backs)
+                    if (back > 0 && m.pressAt - back >= 0) {
                         Maneuver x = m;
                         x.slideAt = static_cast<int16_t>(m.pressAt - back);
                         slid.push_back(x);
                     }
+            } else if (shift) {
+                for (int t : shifted(base && base->slideAt >= 0 ? base->slideAt : event)) {
+                    Maneuver x = m;
+                    x.slideAt = static_cast<int16_t>(t);
+                    slid.push_back(x);
+                }
             } else {
                 for (int t = 0; t < pressRange; t += 4) {
                     Maneuver x = m;
@@ -96,15 +199,32 @@ std::vector<Maneuver> adviceVariations(const TasAdvice& a, int8_t dir, int event
             }
         }
         jumps = std::move(slid);
+    } else if (!a.noSlide && keep && base->slideAt >= 0) {
+        for (Maneuver& m : jumps) {
+            if (m.pressAt >= 0 && basePress) {
+                const int t = m.pressAt - (base->pressAt - base->slideAt);
+                if (t >= 0) m.slideAt = static_cast<int16_t>(t);
+            } else if (m.pressAt < 0) {
+                m.slideAt = base->slideAt;
+            }
+        }
     }
-    // A power's key around the jumps (its frame, the direction held, how long).
+    // A power's key around the jumps (its frame, the direction held, how long); 2.121: within the order said.
+    const bool ordered = std::find(a.order.begin(), a.order.end(), "power") != a.order.end();
     if (!powerKeys.empty()) {
         thinTo(jumps, kMaxVariations / (powerKeys.size() * 12));
         for (const Maneuver& m : jumps)
             for (int8_t key : powerKeys) {
                 std::vector<int> at;
-                if (m.pressAt >= 0) {
-                    const int rel = m.pressAt + m.hold;
+                if (ordered) {
+                    const auto [lo, hi] = keyWindow(a, m, pressRange + 40);
+                    if (lo > hi) continue;
+                    for (int i = 0; i < 4; ++i) {
+                        const int t = hi - lo <= 3 ? lo + i : lo + (hi - lo) * i / 3;
+                        if (t <= hi && std::find(at.begin(), at.end(), t) == at.end()) at.push_back(t);
+                    }
+                } else if (m.pressAt >= 0) {
+                    const int rel = m.pressAt + (m.hold >= Maneuver::kHeld ? 46 : m.hold);
                     at = {m.pressAt, m.pressAt + 4, rel, rel + 4};
                 } else {
                     for (int t = 0; t < pressRange; t += 12) at.push_back(t);
@@ -120,11 +240,30 @@ std::vector<Maneuver> adviceVariations(const TasAdvice& a, int8_t dir, int event
                         out.push_back(x);
                     }
             }
+    } else if (keep && base->key >= 0) {
+        // The best run's own key there, when its power is ready and not refused (else the maneuver without it).
+        std::string id;
+        for (const auto& [key, pid] : keys)
+            if (key == base->key) id = pid;
+        const bool usable = !id.empty() && std::find(a.noPowers.begin(), a.noPowers.end(), id) == a.noPowers.end();
+        for (const Maneuver& m : jumps) {
+            Maneuver x = m;
+            if (usable) {
+                x.key = base->key, x.keyX = base->keyX, x.keyY = base->keyY, x.keyHold = base->keyHold;
+                x.keyAt = basePress && m.pressAt >= 0 ? static_cast<int16_t>(std::max(0, m.pressAt + (base->keyAt - base->pressAt))) : base->keyAt;
+            }
+            out.push_back(x);
+        }
     } else {
         out = std::move(jumps);
     }
-    thinTo(out, kMaxVariations);
-    return out;
+    // 2.121: only what keeps to the negations and the order, each once.
+    std::vector<Maneuver> kept;
+    std::set<Maneuver> seen;
+    for (const Maneuver& m : out)
+        if (adviceAllows(a, m, keys) && seen.insert(m).second) kept.push_back(m);
+    thinTo(kept, kMaxVariations);
+    return kept;
 }
 
 std::vector<Maneuver> configVariations(const Maneuver& base, int8_t dir, const std::vector<std::pair<int8_t, std::string>>& keys, int pressRange) {
@@ -748,15 +887,15 @@ void AdviceArm::run(const std::vector<Sim*>& sims, const Slice& slice) {
                 r->advice.config = spec.config;
                 r->advice.startFrame = spec.kind == TasAdvice::Kind::Apply ? spec.startFrame : -1;
                 TrajectoryMemory* mem = memory_;
-                r->advice.variations = [spec, reach, mem](int8_t dir, int, const std::vector<std::pair<int8_t, std::string>>& keys) {
+                r->advice.variations = [spec, reach, mem](int8_t dir, int, const std::vector<std::pair<int8_t, std::string>>& keys, const Maneuver&) {
                     const auto e = mem ? mem->find(spec.config) : std::nullopt;
                     if (!e) return std::vector<Maneuver>{};
                     if (spec.kind == TasAdvice::Kind::Apply) return std::vector<Maneuver>{e->maneuver};
                     return configVariations(e->maneuver, dir, keys, reach);
                 };
             } else {
-                r->advice.variations = [spec, reach](int8_t dir, int event, const std::vector<std::pair<int8_t, std::string>>& keys) {
-                    return adviceVariations(spec, dir, event, keys, reach);
+                r->advice.variations = [spec, reach](int8_t dir, int event, const std::vector<std::pair<int8_t, std::string>>& keys, const Maneuver& base) {
+                    return adviceVariations(spec, dir, event, keys, reach, &base);
                 };
             }
             const int id = a->id;

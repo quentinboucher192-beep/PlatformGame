@@ -836,7 +836,7 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
                 std::vector<std::pair<int8_t, std::string>> keys;
                 for (const auto& pw : L0.sim->world().player().powers())
                     if (pw->trigger() == PowerTrigger::SlotKey && pw->ready(L0.sim->world().player())) keys.push_back({static_cast<int8_t>(pw->key()), pw->id()});
-                const size_t m = o.advice->variations(s.dirs.front(), static_cast<int>(s.event), keys).size();
+                const size_t m = o.advice->variations(s.dirs.front(), static_cast<int>(s.event), keys, spotManeuver(best, L0.t.grounded, s.start, s.end, s.dirs.front())).size();
                 left += static_cast<int64_t>(pendingKey_ == s.key ? m - std::min(m, pendingNext_) : m);
                 ++n;
             }
@@ -882,7 +882,9 @@ TrajectoryStats TrajectoryOptimizer::run(const std::vector<Sim*>& sims, const Sl
             std::vector<std::pair<int8_t, std::string>> keys;
             for (const auto& pw : L0.sim->world().player().powers())
                 if (pw->trigger() == PowerTrigger::SlotKey && pw->ready(L0.sim->world().player())) keys.push_back({static_cast<int8_t>(pw->key()), pw->id()});
-            const std::vector<Maneuver> ms = o.advice->variations ? o.advice->variations(sp->dirs.front(), static_cast<int>(sp->event), keys) : std::vector<Maneuver>{};
+            const std::vector<Maneuver> ms = o.advice->variations
+                                                 ? o.advice->variations(sp->dirs.front(), static_cast<int>(sp->event), keys, spotManeuver(best, L0.t.grounded, sp->start, sp->end, sp->dirs.front()))
+                                                 : std::vector<Maneuver>{};
             size_t from = 0;
             if (pendingKey_ == sp->key) {
                 from = std::min(pendingNext_, ms.size());
@@ -1301,6 +1303,60 @@ uint64_t trajectoryKeyAt(const std::vector<InputFrame>& run, const RunStudy& g, 
     size_t end = 0, joinEnd = 0;
     spotReach(g, start, std::min(g.exitAt, run.size()), o, end, joinEnd);
     return spotKey(run, start, joinEnd, o);
+}
+
+Maneuver spotManeuver(const std::vector<InputFrame>& run, const std::vector<uint8_t>& grounded, size_t start, size_t end, int8_t dir) {
+    Maneuver m;
+    m.dir = dir < 0 ? int8_t{-1} : int8_t{1};
+    end = std::min(end, run.size());
+    if (start >= end) return m;
+    const uint32_t jumpBit = keyBit(Action::Jump), down = keyBit(Action::MoveDown);
+    const uint32_t powers = busyKeys() & ~(jumpBit | keyBit(Action::Attack));
+    const int n = static_cast<int>(std::min<size_t>(end - start, 2000));
+    auto at = [&](int k) -> const InputFrame& { return run[start + static_cast<size_t>(k)]; };
+    // How long a key pressed at frame k is held (kHeld: to the end of the reach).
+    auto heldFrom = [&](int k, uint32_t bit) {
+        int h = 0;
+        while (k + h < n && (at(k + h).held & bit) != 0) ++h;
+        return k + h >= n ? static_cast<int>(Maneuver::kHeld) : std::max(1, h);
+    };
+    for (int k = 0; k < n; ++k)
+        if ((at(k).pressed & jumpBit) != 0) {
+            m.pressAt = static_cast<int16_t>(k);
+            m.hold = static_cast<int16_t>(heldFrom(k, jumpBit));
+            break;
+        }
+    if (m.pressAt >= 0 && m.hold < Maneuver::kHeld)
+        for (int k = m.pressAt + m.hold; k < n; ++k)
+            if ((at(k).pressed & jumpBit) != 0) {
+                m.gap = static_cast<int16_t>(k - (m.pressAt + m.hold));
+                m.hold2 = static_cast<int16_t>(heldFrom(k, jumpBit));
+                break;
+            }
+    // A slide: Down pressed on the ground before the press (or anywhere without one).
+    const int slideEnd = m.pressAt >= 0 ? m.pressAt : n;
+    for (int k = 0; k < slideEnd; ++k) {
+        const size_t g = start + static_cast<size_t>(k);
+        if ((at(k).pressed & down) != 0 && (grounded.empty() || (g < grounded.size() && grounded[g] != 0))) {
+            m.slideAt = static_cast<int16_t>(k);
+            break;
+        }
+    }
+    // The first power key pressed: its frame, the direction held then, how long.
+    for (int k = 0; k < n; ++k) {
+        const uint32_t p = at(k).pressed & powers;
+        if (p == 0) continue;
+        int bit = 0;
+        while (((p >> bit) & 1u) == 0) ++bit;
+        const InputFrame& f = at(k);
+        m.key = static_cast<int8_t>(bit);
+        m.keyAt = static_cast<int16_t>(k);
+        m.keyX = static_cast<int8_t>((f.held & keyBit(Action::MoveRight)) ? 1 : (f.held & keyBit(Action::MoveLeft)) ? -1 : 0);
+        m.keyY = static_cast<int8_t>((f.held & keyBit(Action::MoveUp)) ? -1 : (f.held & down) ? 1 : 0);
+        m.keyHold = static_cast<int16_t>(std::min(heldFrom(k, 1u << bit), 120));
+        break;
+    }
+    return m;
 }
 
 }  // namespace cosmic::tas

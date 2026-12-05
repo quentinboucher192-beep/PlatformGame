@@ -293,6 +293,14 @@ struct AdminTasLayout {
     std::vector<Rect> aboutTopics;
     int aboutTopic = -1, aboutShapes = 0;
     float aboutFont = 0.0f;
+    // 2.121 (docs/TAS.md « Conseiller l'IA »): in the advice's bubble, the help under the words not understood
+    // (« Voulais-tu dire… »: its rows, the suggestions drawn) and « Mots compris »; the dictionary's window (its box,
+    // its list, « Fermer », the notions, words learned and words to add drawn; while it is open `texts` and `buttons`
+    // hold the window's only).
+    int adviceHelpRows = 0, adviceSuggestions = 0;
+    Rect wordsButton;
+    Rect words, wordsList, wordsClose;
+    int wordsNotions = 0, wordsLearned = 0, wordsOrange = 0, wordsCategories = 0;
 };
 
 class AdminTas {
@@ -316,6 +324,23 @@ public:
     int aboutTopic() const { return aboutTopic_; }
     void openAbout(int topic = 0);
     void closeAbout() { aboutOpen_ = false; }
+    /// 2.121: « Mots compris » (the dictionary of the advice's words, AdminTasWords.cpp), or « Apprendre ce mot » for
+    /// `learn` (the window then picks the notion it means); Échap / B / « Fermer » close it.
+    void openWords(const std::string& learn = {});
+    void closeWords();
+    bool wordsOpen() const { return wordsOpen_; }
+    const std::string& wordsLearning() const { return wordsLearn_; }
+    /// The words learned and the words not understood counted on this computer (<user dir>/tas/advice_words.json,
+    /// read once); `learnWord` / `forgetWord` write it at once (false and `why` when refused).
+    const TasAdviceWords& adviceWords();
+    bool learnWord(const std::string& word, const std::string& notion, std::string* why = nullptr);
+    void forgetWord(const std::string& word);
+    /// The draft of the advice's bubble as understood now (the tests).
+    const TasAdvice& adviceDraft() const { return advice_.draft; }
+    const std::vector<std::string>& adviceUnknown() const { return advice_.unknown; }
+    const std::vector<TasAdviceFix>& adviceFixes() const { return advice_.fixes; }
+    const std::vector<std::string>& adviceNotes() const { return advice_.notes; }
+    const std::string& adviceText() const { return advice_.text; }
     void setAboutTopic(int topic) { aboutTopic_ = std::clamp(topic, 0, kAboutTopics - 1); }
     static constexpr int kAboutTopics = 7;
     void closeAdvice() {
@@ -356,7 +381,7 @@ public:
     /// Échap / B closes the curve first (ADMINISTRATION does not leave).
     bool capturesBack() const { return !selLevel_.empty(); }
     /// 2.104: the advice's popover or the framing has the keys (text typed, Échap / B cancels it).
-    bool capturesKeys() const { return advice_.open || framing_ != Framing::None || forgetAsk_ != 0 || aboutOpen_; }
+    bool capturesKeys() const { return advice_.open || framing_ != Framing::None || forgetAsk_ != 0 || aboutOpen_ || wordsOpen_; }
     /// The curve's tabs have the keyboard / gamepad focus: LB / RB are theirs (not ADMINISTRATION's).
     bool capturesTabs() const { return !selLevel_.empty() && (tabsFocused_ || capturesKeys()); }
     /// The curve's tab (0: « TOUT », k: CPk) and its zoomed view (the tests).
@@ -575,6 +600,11 @@ private:
         bool focusText = false;
         std::string clicked;     // 2.106: the enemy clicked on the map to open it (its spawn object)
         std::string unresolved;  // « none » / « several »: the enemy of a « tue X » not told
+        // 2.121: the words corrected, what cannot be done (orange), the words whose correction was refused (kept as
+        // typed), the suggestions of each word not understood (« Voulais-tu dire… »).
+        std::vector<TasAdviceFix> fixes;
+        std::vector<std::string> notes, asTyped;
+        std::vector<std::vector<std::string>> suggest;
     } advice_;
     float pulse_ = 0.0f;
     // 2.104: « IA » › « Configurations mémorisées » (AdminTasMemory.cpp): the sub-tab, the memory's
@@ -610,6 +640,16 @@ private:
     int aboutTopic_ = 0, aboutFocus_ = 0;
     std::map<std::string, float> aboutFit_;
     void drawAbout();
+    // 2.121: « Mots compris » (AdminTasWords.cpp): open, just opened, the word being learned (empty: the dictionary),
+    // the focus still to give, the words of this computer (read once), what a learning refused said.
+    bool wordsOpen_ = false, wordsFresh_ = false, wordsLoaded_ = false;
+    std::string wordsLearn_, wordsWhy_;
+    int wordsFocus_ = 0;
+    TasAdviceWords words_;
+    void drawWords();
+    void saveWords();
+    /// The words a suggestion replaces in the advice's text (the first time `typed` is written there).
+    void replaceAdviceWord(const std::string& typed, const std::string& with);
     float drawAboutTopic(int topic, const Rect& r, float fs, bool draw);
 
     AdminTasLayout layout_;

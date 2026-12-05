@@ -845,7 +845,8 @@
   {
    "fr": "2e appui",
    "where": [
-    "game/tas/TasAdvice.cpp"
+    "game/tas/TasAdvice.cpp",
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -895,6 +896,12 @@
    "fr": "32 caractères au plus",
    "where": [
     "server/src/clans.ts"
+   ]
+  },
+  {
+   "fr": "3e appui : deux appuis au plus",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -4283,6 +4290,19 @@
    ]
   },
   {
+   "fr": "Apprendre",
+   "where": [
+    "ui/screens/AdminTasWords.cpp"
+   ]
+  },
+  {
+   "fr": "Apprendre ce mot",
+   "where": [
+    "ui/screens/AdminTasMap.cpp",
+    "ui/screens/AdminTasWords.cpp"
+   ]
+  },
+  {
    "fr": "APPRENTISSAGES",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -4310,6 +4330,18 @@
    "fr": "Apprises dans ce niveau",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "Appui court (1 à 8 images)",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Appui long (30 à 44 images)",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -4362,6 +4394,12 @@
    "fr": "Appât",
    "where": [
     "game/raid/bots/BotTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Après",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -7157,6 +7195,24 @@
    ]
   },
   {
+   "fr": "Aucun mot appris : « Apprendre ce mot », sous un mot en orange dans la bulle du conseil.",
+   "where": [
+    "ui/screens/AdminTasWords.cpp"
+   ]
+  },
+  {
+   "fr": "aucun mot proche",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun mot sans sens dans les conseils envoyés jusqu'ici.",
+   "where": [
+    "ui/screens/AdminTasWords.cpp"
+   ]
+  },
+  {
    "fr": "Aucun niveau classé pour cette planète.",
    "where": [
     "server/src/leaderboards.ts"
@@ -9808,6 +9864,12 @@
    "fr": "Bearer {0}",
    "where": [
     "game/online/OnlineService.cpp"
+   ]
+  },
+  {
+   "fr": "Beaucoup (5 à 20 images)",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -13023,6 +13085,12 @@
    ]
   },
   {
+   "fr": "Ce mot est déjà compris par l'IA.",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "Ce n'est pas la version du niveau de ce défi.",
    "where": [
     "server/src/challenges.ts"
@@ -13192,6 +13260,12 @@
    "fr": "Ce niveau n'existe pas dans votre version du jeu : mettez le jeu à jour.",
    "where": [
     "ui/screens/ChallengeUi.cpp"
+   ]
+  },
+  {
+   "fr": "Ce niveau ne donne aucun pouvoir.",
+   "where": [
+    "ui/screens/AdminTasWords.cpp"
    ]
   },
   {
@@ -14259,6 +14333,12 @@
    "fr": "Cette lanterne est un point de passage : si Nova perd toute sa vie, elle repart d'ici aussitôt, avec ses pouvoirs. Ici, rien n'est compté : ni le temps, ni les chutes.",
    "where": [
     "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
+   "fr": "Cette notion ne s'apprend pas.",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -15716,6 +15796,12 @@
    ]
   },
   {
+   "fr": "choisis ce qu'il veut dire",
+   "where": [
+    "ui/screens/AdminTasWords.cpp"
+   ]
+  },
+  {
    "fr": "Choisissez au moins une récompense et un joueur.",
    "where": [
     "ui/screens/AdminGifts.cpp"
@@ -17022,6 +17108,7 @@
     "game/online/OnlineGlobe.cpp",
     "game/online/OnlineService.cpp",
     "game/online/OnlineTypes.cpp",
+    "game/tas/TasAdvice.cpp",
     "game/tas/TasProgress.cpp",
     "saves/Settings.cpp",
     "ui/screens/AdminEnemies.cpp",
@@ -22689,6 +22776,12 @@
    ]
   },
   {
+   "fr": "De gauche, de droite, son nom",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "de jeu",
    "where": [
     "ui/screens/OnlineComputer.cpp",
@@ -23170,6 +23263,12 @@
    "fr": "Dernier",
    "where": [
     "ui/screens/TrainingSession.cpp"
+   ]
+  },
+  {
+   "fr": "Dernier appui",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -24076,6 +24175,12 @@
    ]
   },
   {
+   "fr": "Deuxième appui",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "Deuxième embuscade repoussée !",
    "where": [
     "data/raids/asterion/abdomen/zone_7.json",
@@ -24913,9 +25018,22 @@
    ]
   },
   {
+   "fr": "double saut",
+   "where": [
+    "game/tas/TasAdvice.cpp",
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "Double saut au-dessus du vide",
    "where": [
     "game/raid/nav/Intent.cpp"
+   ]
+  },
+  {
+   "fr": "Double saut et jamais de double saut : contradictoires",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -25412,6 +25530,12 @@
    "fr": "Durée et trajectoire incohérentes.",
    "where": [
     "game/ghost/Ghost.cpp"
+   ]
+  },
+  {
+   "fr": "Durée exacte (images, ms, secondes)",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -28056,6 +28180,12 @@
    "fr": "Empreinte SHA-256 incorrecte : {0}",
    "where": [
     "packaging/PackageImporter.cpp"
+   ]
+  },
+  {
+   "fr": "EN :",
+   "where": [
+    "ui/screens/AdminTasWords.cpp"
    ]
   },
   {
@@ -31139,6 +31269,12 @@
    ]
   },
   {
+   "fr": "Exemple :",
+   "where": [
+    "ui/screens/AdminTasWords.cpp"
+   ]
+  },
+  {
    "fr": "Exemple : on attaque le golem ensemble ?",
    "where": [
     "ui/screens/HudEditorScene.cpp"
@@ -31838,6 +31974,7 @@
     "ui/screens/AdminTasAbout.cpp",
     "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasCurve.cpp",
+    "ui/screens/AdminTasWords.cpp",
     "ui/screens/ClanScene.cpp",
     "ui/screens/CommunityPublishScene.cpp",
     "ui/screens/CoopBoards.cpp",
@@ -33486,6 +33623,12 @@
    ]
   },
   {
+   "fr": "FR :",
+   "where": [
+    "ui/screens/AdminTasWords.cpp"
+   ]
+  },
+  {
    "fr": "Fragment d'aurore",
    "where": [
     "data/levels/glacior_01.json"
@@ -35100,14 +35243,52 @@
   {
    "fr": "Glissade",
    "where": [
+    "game/tas/TasAdvice.cpp",
     "game/tas/TasMemoryFile.cpp",
     "ui/studio/StudioDoc.cpp"
+   ]
+  },
+  {
+   "fr": "glissade",
+   "where": [
+    "game/tas/TasAdvice.cpp",
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Glissade 1 image plus tard",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Glissade 1 image plus tôt",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
    "fr": "Glissade au mur",
    "where": [
     "ui/studio/StudioDoc.cpp"
+   ]
+  },
+  {
+   "fr": "Glissade et sans glissade : contradictoires",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Glissade plus tard",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Glissade plus tôt",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -35126,6 +35307,30 @@
    "fr": "Glissade puis saut",
    "where": [
     "game/tas/TasMemoryFile.cpp"
+   ]
+  },
+  {
+   "fr": "Glissade {0} images plus tard",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Glissade {0} images plus tôt",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Glissade {0} à {1} images plus tard",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Glissade {0} à {1} images plus tôt",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -39659,6 +39864,12 @@
    ]
   },
   {
+   "fr": "Jamais de double saut",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "Jamais entraîné",
    "where": [
     "ui/screens/AdminTasMind.cpp"
@@ -41255,15 +41466,21 @@
    ]
   },
   {
-   "fr": "L'IA du TAS n'est pas un modèle de langage : elle reconnaît le vocabulaire du TAS (saut, double saut, maintenu longtemps / pas longtemps, premier / deuxième, glissade, plus tôt / plus tard, pouvoirs, raccord ; tue / ne tue pas / évite un ennemi, en premier / plus vite, chien, volant, de gauche / de droite). Ce qu'elle ne comprend pas apparaît en orange et n'est pas envoyé.",
+   "fr": "L'IA du TAS n'est pas un modèle de langage : elle reconnaît ces mots, en français et en anglais, leurs formes (sautez, sauté, jumped, sliding…), sans les accents, et corrige une lettre fausse, manquante, en trop ou inversée (glisade → glissade ; deux dès 8 lettres, jamais sous 4 lettres ni entre deux sens). Un clic sur une notion l'écrit dans ton conseil.",
    "where": [
-    "ui/screens/AdminTasMap.cpp"
+    "ui/screens/AdminTasWords.cpp"
    ]
   },
   {
    "fr": "L'IA du TAS n'est pas un modèle de langage : elle reconnaît le vocabulaire du TAS et montre ce qu'elle a compris en étiquettes. Les mots qu'elle ne comprend pas sont en orange, et ne sont pas envoyés.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "L'IA du TAS n'est pas un modèle de langage : elle reconnaît le vocabulaire du TAS, ses formes et ses fautes de frappe (tout est dans « Mots compris »). Ce qu'elle ne comprend pas apparaît en orange et n'est pas envoyé.",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -41354,6 +41571,12 @@
    "fr": "L'orbite gauche, où l'œil du titan fixe les intrus. Une onde psychique balaie le sol ; une fente cache un ossuaire.",
    "where": [
     "data/raids/asterion/crane/zone_2.json"
+   ]
+  },
+  {
+   "fr": "L'ordre",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -42083,6 +42306,12 @@
    ]
   },
   {
+   "fr": "La durée d'un appui",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "la définition",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
@@ -42331,6 +42560,18 @@
    "fr": "La glande sud : crevez-la avec un pouvoir de tir.",
    "where": [
     "data/raids/asterion/abdomen/zone_6.json"
+   ]
+  },
+  {
+   "fr": "La glissade",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "la glissade se fait au sol, avant le saut",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -43897,6 +44138,12 @@
    "fr": "Le 1er du mois",
    "where": [
     "ui/screens/ChallengesScene.cpp"
+   ]
+  },
+  {
+   "fr": "le 2e appui suit le 1er",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -45691,6 +45938,12 @@
    ]
   },
   {
+   "fr": "Le moment de l'appui",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "Le monde à l'envers",
    "where": [
     "data/enemies/graviton.json",
@@ -45786,6 +46039,12 @@
    "fr": "le mot de passe ne doit pas contenir le pseudonyme",
    "where": [
     "server/src/auth.ts"
+   ]
+  },
+  {
+   "fr": "Le mot sera compris comme la notion choisie, sur cet ordinateur seulement (64 mots au plus ; « Mots appris », plus bas, les retire). Les notions grises ne s'apprennent pas.",
+   "where": [
+    "ui/screens/AdminTasWords.cpp"
    ]
   },
   {
@@ -46375,6 +46634,12 @@
    ]
   },
   {
+   "fr": "Le raccord",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "Le raccourci Genou – Tibia est ouvert",
    "where": [
     "data/raids/asterion/jambe_gauche/branch.json"
@@ -46704,6 +46969,12 @@
    "fr": "Le sas du cœur : bouclier, grappin, téléportation.",
    "where": [
     "data/levels/sylvanox_03.json"
+   ]
+  },
+  {
+   "fr": "Le saut",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -48125,6 +48396,12 @@
    ]
   },
   {
+   "fr": "Les ennemis d'une arène",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "Les ennemis officiels ne peuvent pas être supprimés",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp"
@@ -48659,6 +48936,12 @@
    "fr": "Les ponts d'obsidienne s'effritent : ne traînez pas !",
    "where": [
     "data/levels/pyralis_01.json"
+   ]
+  },
+  {
+   "fr": "Les pouvoirs",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -53585,6 +53868,12 @@
    ]
   },
   {
+   "fr": "Mot appris : « {0} » → {1}",
+   "where": [
+    "ui/screens/AdminTasWords.cpp"
+   ]
+  },
+  {
    "fr": "mot court en minuscules attendu",
    "where": [
     "server/src/tas.ts"
@@ -53612,6 +53901,12 @@
    "fr": "Mot de passe pour confirmer",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Mot retiré : « {0} » n'est plus compris.",
+   "where": [
+    "ui/screens/AdminTasWords.cpp"
    ]
   },
   {
@@ -53647,6 +53942,24 @@
    "fr": "motif : {0}",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Mots appris",
+   "where": [
+    "ui/screens/AdminTasWords.cpp"
+   ]
+  },
+  {
+   "fr": "Mots compris",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Mots compris par l'IA du TAS",
+   "where": [
+    "ui/screens/AdminTasWords.cpp"
    ]
   },
   {
@@ -54122,6 +54435,12 @@
    ]
   },
   {
+   "fr": "Même saut que la meilleure course",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "Même segment, mêmes réglages",
    "where": [
     "ui/screens/PauseScene.cpp"
@@ -54232,10 +54551,22 @@
    ]
   },
   {
+   "fr": "Ne pas faire",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "Ne pas indiquer de pays",
    "where": [
     "ui/screens/OnlineAccountScene.cpp",
     "ui/screens/OnlineSettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ne pas tuer",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -57972,9 +58303,21 @@
    ]
   },
   {
+   "fr": "Ordre",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "Ordre (z)",
    "where": [
     "editors/level_editor/LevelEditorPanels.cpp"
+   ]
+  },
+  {
+   "fr": "Ordre :",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -58005,6 +58348,24 @@
    "fr": "Ordre : suivez-moi",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Ordre : {0} {1}",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "ordre contradictoire",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Ordre impossible : {0}",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -59555,6 +59916,18 @@
    "fr": "pas compris",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Pas compris dans 1 conseil envoyé",
+   "where": [
+    "ui/screens/AdminTasWords.cpp"
+   ]
+  },
+  {
+   "fr": "Pas compris dans {0} conseils envoyés",
+   "where": [
+    "ui/screens/AdminTasWords.cpp"
    ]
   },
   {
@@ -61202,6 +61575,12 @@
    ]
   },
   {
+   "fr": "Pendant",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "Pendant des éons, il a avalé les planètes, et chaque monde dévoré a nourri les sept gardiens de son corps. Aujourd'hui, il approche de notre galaxie.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -61226,6 +61605,27 @@
    ]
   },
   {
+   "fr": "pendant la glissade",
+   "where": [
+    "game/tas/TasAdvice.cpp",
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "pendant le 2e appui",
+   "where": [
+    "game/tas/TasAdvice.cpp",
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "pendant le double saut",
+   "where": [
+    "game/tas/TasAdvice.cpp",
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "Pendant le défi",
    "where": [
     "ui/screens/ChallengesScene.cpp"
@@ -61235,6 +61635,13 @@
    "fr": "Pendant le raid : {0}",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
+   ]
+  },
+  {
+   "fr": "pendant le saut",
+   "where": [
+    "game/tas/TasAdvice.cpp",
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -63234,6 +63641,7 @@
   {
    "fr": "Plus tard",
    "where": [
+    "game/tas/TasAdvice.cpp",
     "ui/screens/GiftsScene.cpp",
     "ui/screens/OnlineMigration.cpp",
     "ui/screens/RewardsScene.cpp"
@@ -63250,6 +63658,12 @@
    "fr": "Plus téléchargés",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Plus tôt",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -64564,7 +64978,9 @@
   {
    "fr": "pouvoir",
    "where": [
-    "game/achievements/AchievementSuggestions.cpp"
+    "game/achievements/AchievementSuggestions.cpp",
+    "game/tas/TasAdvice.cpp",
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
@@ -64617,6 +65033,12 @@
   },
   {
    "fr": "Pouvoir : {0}",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Pouvoir du niveau (par son nom)",
    "where": [
     "game/tas/TasAdvice.cpp"
    ]
@@ -64821,6 +65243,12 @@
    "fr": "Premier ami",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Premier appui",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -66266,6 +66694,12 @@
    ]
   },
   {
+   "fr": "Puis, avant",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "Puis, du fond du silence, monta un battement. Tic. Tac. Tic… Et le battement se dérégla.",
    "where": [
     "data/raids/asterion_balancier.json"
@@ -66729,6 +67163,12 @@
    ]
   },
   {
+   "fr": "Quel appui",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "Quel ennemi ? Encadre-le, clique dessus ou nomme-le (chien, volant…)",
    "where": [
     "game/tas/TasAdvice.cpp"
@@ -66961,6 +67401,12 @@
   },
   {
    "fr": "Raccord : reprendre les images de la course de départ",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Raccord de la course de départ",
    "where": [
     "game/tas/TasAdvice.cpp"
    ]
@@ -70848,6 +71294,7 @@
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/AdminGifts.cpp",
     "ui/screens/AdminTas.cpp",
+    "ui/screens/AdminTasWords.cpp",
     "ui/screens/OnlineSettingsScene.cpp",
     "ui/screens/ProjectsScene.cpp",
     "ui/screens/SocialScene.cpp"
@@ -74389,6 +74836,12 @@
    ]
   },
   {
+   "fr": "Sans glissade",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "Sans limite",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
@@ -74437,6 +74890,12 @@
    "fr": "sans points de passage",
    "where": [
     "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Sans pouvoir : {0}",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -74525,6 +74984,7 @@
    "fr": "Saut",
    "where": [
     "engine/input/InputTypes.cpp",
+    "game/tas/TasAdvice.cpp",
     "game/tas/TasMemoryFile.cpp",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/ReplayScene.cpp",
@@ -74535,13 +74995,33 @@
   {
    "fr": "saut",
    "where": [
-    "game/achievements/AchievementSuggestions.cpp"
+    "game/achievements/AchievementSuggestions.cpp",
+    "game/tas/TasAdvice.cpp",
+    "ui/screens/AdminTasMap.cpp"
    ]
   },
   {
    "fr": "Saut + double saut + Impulsion pour gravir la falaise.",
    "where": [
     "data/levels/sylvanox_01.json"
+   ]
+  },
+  {
+   "fr": "Saut 1 image plus tard",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Saut 1 image plus tôt",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Saut : comme la meilleure course",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -74599,6 +75079,30 @@
     "data/enemies/echo_crucible_heart.json",
     "data/enemies/echo_magmaroth.json",
     "data/enemies/magmaroth.json"
+   ]
+  },
+  {
+   "fr": "Saut {0} images plus tard",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Saut {0} images plus tôt",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Saut {0} à {1} images plus tard",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Saut {0} à {1} images plus tôt",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -80464,6 +80968,12 @@
    ]
   },
   {
+   "fr": "Tant d'images plus tôt ou plus tard",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "Tant qu'une de ses {0} plaques d'armure tient (deux hautes, deux basses), rien ne le blesse. Elles repoussent si les {0} ne tombent pas dans les {1} s qui suivent la première ; chaque plaque brisée lui ôte {2} % de sa vie.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -84664,6 +85174,12 @@
    ]
   },
   {
+   "fr": "Troisième appui (jamais joué : deux appuis au plus)",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "Troisième embuscade repoussée : la garde de l'antre approche !",
    "where": [
     "data/raids/asterion/abdomen/zone_7.json",
@@ -84717,6 +85233,12 @@
    ]
   },
   {
+   "fr": "trop d'étapes",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "Trop de conseils pour cet entraînement : arrêtez-le et relancez-le.",
    "where": [
     "game/tas/TasTraining.cpp",
@@ -84752,6 +85274,12 @@
    "fr": "Trop de modifications d'un coup : elles sont gardées et renvoyées dans un instant.",
    "where": [
     "server/src/live.ts"
+   ]
+  },
+  {
+   "fr": "Trop de mots appris (64 au plus) : retires-en un dans « Mots compris ».",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -84913,6 +85441,12 @@
   },
   {
    "fr": "Tuer en premier",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Tuer en premier, plus vite",
    "where": [
     "game/tas/TasAdvice.cpp"
    ]
@@ -86204,6 +86738,12 @@
    ]
   },
   {
+   "fr": "Un mot de 2 à 24 lettres ou chiffres, sans espace ni accent étranger.",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "Un mur de cristal... Foncez dedans avec le Dash !",
    "where": [
     "data/levels/sylvanox_01.json"
@@ -86334,6 +86874,12 @@
    "fr": "Un petit de la couvée de Pyrrhax, né d'une écaille brûlante. Il crache des boules de feu.",
    "where": [
     "data/enemies/dragonnet.json"
+   ]
+  },
+  {
+   "fr": "Un peu (1 à 4 images)",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -86529,6 +87075,12 @@
    "fr": "Un seul exemple à la fois : cliquez ici, ou sélectionnez cette attaque, pour voir le sien.",
    "where": [
     "ui/widgets/BossSheetWidgets.cpp"
+   ]
+  },
+  {
+   "fr": "un seul pouvoir par essai",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -86965,6 +87517,12 @@
    "fr": "Une côte se referme sous chaque joueur · toutes les {0} s",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "une de ses étapes n'est pas envoyée",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -87716,6 +88274,12 @@
    "fr": "Une étape de cet import est en cours : réessayez dans un instant.",
    "where": [
     "server/src/backups.ts"
+   ]
+  },
+  {
+   "fr": "une étape deux fois",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -91198,6 +91762,12 @@
    ]
   },
   {
+   "fr": "Voulais-tu dire…",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
    "fr": "Vous",
    "where": [
     "editors/level_editor/LevelEditorChat.cpp",
@@ -93476,6 +94046,12 @@
    "fr": "{0} : combat de {1} à venir (antre scellée)",
    "where": [
     "server/src/raidWorld.ts"
+   ]
+  },
+  {
+   "fr": "{0} : comme la meilleure course",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -98921,6 +99497,12 @@
    ]
   },
   {
+   "fr": "« pendant » ne va qu'avec un pouvoir",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "« Plus tard » garde tout dans Collection → Vestiaire.",
    "where": [
     "ui/screens/RewardsScene.cpp"
@@ -99024,6 +99606,12 @@
    ]
   },
   {
+   "fr": "« {0} » : pas dans ce niveau",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "« {0} » : rang {1}.",
    "where": [
     "game/online/OnlineService.cpp"
@@ -99112,6 +99700,12 @@
    "where": [
     "game/enemies/EnemyPackage.cpp",
     "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "« {0} » demandé et refusé : contradictoires",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {
@@ -99383,6 +99977,12 @@
    "where": [
     "ui/screens/BossStatsScene.cpp",
     "ui/screens/RaidSheetsScene.cpp"
+   ]
+  },
+  {
+   "fr": "À ajouter ?",
+   "where": [
+    "ui/screens/AdminTasWords.cpp"
    ]
   },
   {
@@ -100938,6 +101538,12 @@
    ]
   },
   {
+   "fr": "Écriture des mots appris impossible.",
+   "where": [
+    "ui/screens/AdminTasWords.cpp"
+   ]
+  },
+  {
    "fr": "Écriture du commentaire impossible.",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
@@ -101611,6 +102217,12 @@
    ]
   },
   {
+   "fr": "étape inconnue",
+   "where": [
+    "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
    "fr": "Étapes de la campagne (comme tools/levelgen) :",
    "where": [
     "editors/level_editor/LevelEditorCampaign.cpp"
@@ -101880,6 +102492,12 @@
    "fr": "Évite le danger",
    "where": [
     "game/raid/nav/Intent.cpp"
+   ]
+  },
+  {
+   "fr": "Éviter",
+   "where": [
+    "game/tas/TasAdvice.cpp"
    ]
   },
   {

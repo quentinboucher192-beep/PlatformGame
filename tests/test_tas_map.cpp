@@ -518,7 +518,7 @@ TEST_CASE("tas map: on the shipped run, the census of the trajectories, the path
     tas::TrajectoryAdvice adv;
     adv.id = 1;
     adv.frame = {a.x0, a.y0, a.x1 - a.x0, a.y1 - a.y0};
-    adv.variations = [a](int8_t dir, int event, const std::vector<std::pair<int8_t, std::string>>& keys) { return tas::adviceVariations(a, dir, event, keys, 72); };
+    adv.variations = [a](int8_t dir, int event, const std::vector<std::pair<int8_t, std::string>>& keys, const tas::Maneuver& base) { return tas::adviceVariations(a, dir, event, keys, 72, &base); };
     int64_t played = 0, planned = -1;
     int spots = -1;
     adv.played = [&](int64_t n) { played += n; };

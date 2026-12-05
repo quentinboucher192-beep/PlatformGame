@@ -1858,10 +1858,21 @@ std::string AdminTas::enemyAt(Vec2 world, float radius) const {
 std::vector<TasAdvicePower> AdminTas::advicePowers() const {
     std::vector<TasAdvicePower> out;
     const i18n::Dictionary& en = i18n::dictionary(Language::English);
+    // 2.121: the powers the level gives (at the start, its stations and tablets): another power's name is understood but
+    // never sent (« pas dans ce niveau »). The level not read yet: every power.
+    std::vector<std::string> inLevel;
+    const bool known = levelView_ && levelView_->state == 2;
+    if (known) {
+        const LevelData& level = levelView_->level;
+        inLevel = level.startPowers;
+        for (const LevelObject& o : level.objects)
+            if (o.type == "power_unlock") inLevel.push_back(o.propStr("power"));
+    }
     for (const PowerDefinition* d : g_.content.powers()) {
         if (!d) continue;
         TasAdvicePower p;
         p.id = d->id;
+        p.inLevel = !known || std::find(inLevel.begin(), inLevel.end(), d->id) != inLevel.end();
         p.names.push_back(d->name);
         const std::string e = en.translate(d->name);
         if (!e.empty() && e != d->name) p.names.push_back(e);
@@ -1873,8 +1884,8 @@ std::vector<TasAdvicePower> AdminTas::advicePowers() const {
 
 Rect AdminTas::adviceRect(const Rect& bounds) const {
     UIContext& ui = g_.ui;
-    const float w = std::min(ui.s(470), bounds.w - ui.s(16));
-    const float h = std::min(bounds.h - ui.s(16), ui.s(430));
+    const float w = std::min(ui.s(500), bounds.w - ui.s(16));
+    const float h = std::min(bounds.h - ui.s(16), ui.s(470));
     const MapView& v = advice_.section ? secView_ : mapView_;
     const Vec2 a0 = toScreen(v, bounds, advice_.world.x, advice_.world.y), a1 = toScreen(v, bounds, advice_.world.right(), advice_.world.bottom());
     float x = a1.x + ui.s(12);
@@ -1883,6 +1894,35 @@ Rect AdminTas::adviceRect(const Rect& bounds) const {
     const float y = std::clamp(a0.y - ui.s(20), bounds.y + ui.s(8), std::max(bounds.y + ui.s(8), bounds.bottom() - ui.s(8) - h));
     return {x, y, w, h};
 }
+
+namespace {
+
+/// 2.121: « Order: slide → jump », « Order: Dash during the jump »: the order's label in English, its steps translated one
+/// by one (French: tasAdviceOrderLabel as it is).
+std::string orderEnglish(const TasAdvice& a, const std::vector<TasAdvicePower>& powers) {
+    auto step = [&](const std::string& s) -> std::string {
+        if (s == "slide") return i18n::tr("glissade");
+        if (s == "double") return i18n::tr("2e appui");
+        if (s == "power") {
+            std::string name = "pouvoir";
+            for (const TasAdvicePower& p : powers)
+                if (!a.powers.empty() && p.id == a.powers.front() && !p.names.empty()) name = p.names.front();
+            return i18n::tr(name);
+        }
+        return i18n::tr(a.jump == TasAdvice::Jump::Double ? "double saut" : "saut");
+    };
+    std::string out = i18n::tr("Ordre") + ": ";
+    const auto p = std::find(a.order.begin(), a.order.end(), "power");
+    if (a.during && p != a.order.begin() && p != a.order.end()) {
+        const std::string& in = *(p - 1);
+        return out + step("power") + " " +
+               i18n::tr(in == "slide" ? "pendant la glissade" : in == "double" ? "pendant le 2e appui" : a.jump == TasAdvice::Jump::Double ? "pendant le double saut" : "pendant le saut");
+    }
+    for (size_t k = 0; k < a.order.size(); ++k) out += (k ? " \xE2\x86\x92 " : "") + step(a.order[k]);
+    return out;
+}
+
+}  // namespace
 
 void AdminTas::drawAdvicePopover(const Row& row, const Rect& bounds) {
     UIContext& ui = g_.ui;
@@ -1916,15 +1956,21 @@ void AdminTas::drawAdvicePopover(const Row& row, const Rect& bounds) {
         const auto tabs = tabsOf(row);
         if (static_cast<size_t>(cpTab_) < tabs.size()) section = tabs[static_cast<size_t>(cpTab_)].section;
     }
-    // The words read again when they changed (a click on a label corrects them until then).
+    // The words read again when they changed (a click on a label corrects them until then); 2.121: with the words learned on
+    // this computer and those whose correction was refused.
     const std::vector<TasAdvicePower> powers = advicePowers();
+    const TasAdviceWords& learned = adviceWords();
     if (advice_.parsedFor != advice_.text) {
         advice_.parsedFor = advice_.text;
         // 2.106: the enemies of the frame (and of the arenas it touches) the words can name, the one clicked.
-        TasAdviceParse r = tasParseAdvice(advice_.text, powers, adviceEnemies(advice_.world), advice_.clicked);
+        TasAdviceParse r = tasParseAdvice(advice_.text, powers, adviceEnemies(advice_.world), advice_.clicked, learned.learned, advice_.asTyped);
         advice_.draft = r.advice;
         advice_.unknown = r.unknown;
         advice_.unresolved = r.unresolved;
+        advice_.fixes = r.fixes;
+        advice_.notes = r.notes;
+        advice_.suggest.clear();
+        for (const std::string& w : advice_.unknown) advice_.suggest.push_back(tasAdviceSuggest(w, powers, learned.learned));
     }
     advice_.draft.x0 = advice_.world.x;
     advice_.draft.y0 = advice_.world.y;
@@ -1951,45 +1997,10 @@ void AdminTas::drawAdvicePopover(const Row& row, const Rect& bounds) {
     y += field.h + ui.s(8);
     text("Compris comme (clique une étiquette pour la corriger) :", {in.x, y, in.w, ui.s(17)}, 12, th.textDim);
     y += ui.s(20);
-    // The labels, in rows (each one measured, wrapped to the popover's width).
-    const std::vector<TasAdviceChip> chips = tasAdviceChips(advice_.draft, advice_.unknown, sectionTabName(section, nCp), powers, advice_.unresolved);
-    {
-        float cx = in.x;
-        const float ch = ui.s(26), fs = 12.5f;
-        for (size_t i = 0; i < chips.size(); ++i) {
-            TasAdviceChip c = chips[i];
-            const bool typed = c.kind == TasAdviceChip::Kind::Unknown && static_cast<size_t>(c.index) < advice_.unknown.size();
-            if (typed) {
-                // The word as typed, the words around it translated (« « vite » : pas compris », "vite": not understood).
-                const std::string& word = advice_.unknown[static_cast<size_t>(c.index)];
-                c.label = i18n::language() == Language::English ? "\"" + word + "\": " + i18n::tr("pas compris") : "« " + word + " » : " + i18n::tr("pas compris");
-            }
-            i18n::Verbatim words(typed);
-            const float tw = ui.text().measure(c.label, FontFace::Body, ui.s(fs)).x;
-            const float w = std::min(in.w, tw + ui.s(20));
-            if (cx + w > in.right() && cx > in.x) cx = in.x, y += ch + ui.s(6);
-            if (y + ch > in.bottom() - ui.s(90)) break;
-            const Rect r{cx, y, w, ch};
-            bool hover = false;
-            const bool hit = ui.hotspot("chip" + std::to_string(i), r, &hover);
-            const Color border = c.warn ? Color{122, 90, 47, 255} : Color{47, 93, 122, 255};
-            R.fillRoundedRect(r, ch * 0.5f, c.warn ? Color{51, 38, 15, 255} : Color{15, 42, 61, 255});
-            R.drawRoundedRect(r, ch * 0.5f, ui.focused("chip" + std::to_string(i)) && !ui.usingPointer() ? th.text : hover && c.editable ? th.accent : border, 1.0f);
-            const float f = ui.fitFont(c.label, FontFace::Body, fs, w - ui.s(18), 0.75f);
-            ui.label(ui.elide(c.label, FontFace::Body, f, w - ui.s(18)), r.center(), f, c.warn ? Color{255, 217, 154, 255} : Color{191, 239, 255, 255}, Align::Center,
-                     FontFace::Body, VAlign::Middle);
-            layout_.buttons.push_back(r);
-            ++layout_.adviceChips;
-            if (hit && c.editable) tasAdviceCycle(advice_.draft, advice_.unknown, c);
-            cx += w + ui.s(6);
-        }
-        y += ch + ui.s(10);
-    }
-    // What the AI understands (never a language model), what it does not.
-    y += paragraph("L'IA du TAS n'est pas un modèle de langage : elle reconnaît le vocabulaire du TAS (saut, double saut, maintenu longtemps / pas longtemps, premier / deuxième, "
-                   "glissade, plus tôt / plus tard, pouvoirs, raccord ; tue / ne tue pas / évite un ennemi, en premier / plus vite, chien, volant, de gauche / de droite). "
-                   "Ce qu'elle ne comprend pas apparaît en orange et n'est pas envoyé.",
-                   in.x, y, in.w, 11.5f, th.textDim, 5);
+
+    // The bottom first (measured): what stops the sending (two lines at most), then « Mots compris », « Annuler » and
+    // « Envoyer à l'IA ». What is above fills the room left, in order: the labels, the help under the words not
+    // understood, the note on the vocabulary.
     std::string why;
     bool can = canAdvise(row, &why);
     if (can && advice_.draft.kind == TasAdvice::Kind::Target && (advice_.draft.targets.empty() || !advice_.unresolved.empty())) {
@@ -1998,19 +2009,154 @@ void AdminTas::drawAdvicePopover(const Row& row, const Rect& bounds) {
         why = "Précise l'ennemi : encadre-le, clique dessus sur la carte (E, puis un clic) ou nomme-le (chien, volant de gauche…).";
     }
     const std::string err = !advice_.error.empty() ? advice_.error : !can ? why : std::string();
-    if (!err.empty()) y += ui.s(4) + paragraph(err, in.x, y + ui.s(4), in.w, 11.5f, th.danger, 2);
-    // Annuler / Envoyer à l'IA, at the bottom.
+    const float errLineH = ui.s(11.5f + 4.0f);
+    const int errLines = err.empty() ? 0 : static_cast<int>(raidui::wrap(ui, err, FontFace::Body, 11.5f, in.w, 2).size());
     const float bh = ui.s(34);
-    const std::string cancel = "Annuler", send = "Envoyer à l'IA";
+    const float bottomH = bh + ui.s(8) + (errLines > 0 ? errLineH * static_cast<float>(errLines) + ui.s(6) : 0.0f);
+    const float limit = in.bottom() - bottomH;
+    // The labels, in rows (each one measured, wrapped to the popover's width). A word kept as typed, a word not understood:
+    // shown as typed; an order: its steps translated one by one.
+    const std::vector<TasAdviceChip> chips =
+        tasAdviceChips(advice_.draft, advice_.unknown, sectionTabName(section, nCp), powers, advice_.unresolved, advice_.fixes, advice_.notes);
+    const bool english = i18n::language() == Language::English;
+    auto quoted = [&](const std::string& w) { return english ? "\"" + w + "\"" : "« " + w + " »"; };
+    const float helpRowH = ui.s(24) + ui.s(4);
+    const float helpReserve = advice_.unknown.empty() ? 0.0f : helpRowH + ui.s(4);
+    {
+        float cx = in.x;
+        const float ch = ui.s(26), fs = 12.5f;
+        bool any = false;
+        for (size_t i = 0; i < chips.size(); ++i) {
+            TasAdviceChip c = chips[i];
+            bool verbatim = false;
+            if (c.kind == TasAdviceChip::Kind::Unknown && static_cast<size_t>(c.index) < advice_.unknown.size()) {
+                // The word as typed, the words around it translated (« « vite » : pas compris », "vite": not understood).
+                c.label = quoted(advice_.unknown[static_cast<size_t>(c.index)]) + (english ? ": " : " : ") + i18n::tr("pas compris");
+                verbatim = true;
+            } else if (c.kind == TasAdviceChip::Kind::Fix && static_cast<size_t>(c.index) < advice_.fixes.size()) {
+                const TasAdviceFix& fx = advice_.fixes[static_cast<size_t>(c.index)];
+                c.label = quoted(fx.typed) + " → " + fx.word;  // (both words as written: the second one of the vocabulary)
+                verbatim = true;
+            } else if (c.kind == TasAdviceChip::Kind::Order && english) {
+                // (its steps translated one by one, the arrows kept)
+                c.label = orderEnglish(advice_.draft, powers);
+                verbatim = true;
+            }
+            i18n::Verbatim words(verbatim);
+            const float tw = ui.text().measure(c.label, FontFace::Body, ui.s(fs)).x;
+            const float w = std::min(in.w, tw + ui.s(20));
+            bool wrapped = false;
+            if (cx + w > in.right() && cx > in.x) cx = in.x, y += ch + ui.s(6), wrapped = true;
+            if (y + ch > limit - helpReserve) {
+                if (wrapped) y -= ch + ui.s(6);  // (the row that does not fit: not started)
+                break;
+            }
+            any = true;
+            const Rect r{cx, y, w, ch};
+            bool hover = false;
+            const bool hit = ui.hotspot("chip" + std::to_string(i), r, &hover);
+            const Color border = c.warn ? Color{122, 90, 47, 255} : c.kind == TasAdviceChip::Kind::Fix ? Color{70, 110, 80, 255} : Color{47, 93, 122, 255};
+            R.fillRoundedRect(r, ch * 0.5f, c.warn ? Color{51, 38, 15, 255} : c.kind == TasAdviceChip::Kind::Fix ? Color{18, 48, 34, 255} : Color{15, 42, 61, 255});
+            R.drawRoundedRect(r, ch * 0.5f, ui.focused("chip" + std::to_string(i)) && !ui.usingPointer() ? th.text : hover && c.editable ? th.accent : border, 1.0f);
+            const float f = ui.fitFont(c.label, FontFace::Body, fs, w - ui.s(18), 0.75f);
+            ui.label(ui.elide(c.label, FontFace::Body, f, w - ui.s(18)), r.center(), f,
+                     c.warn ? Color{255, 217, 154, 255} : c.kind == TasAdviceChip::Kind::Fix ? Color{190, 245, 200, 255} : Color{191, 239, 255, 255}, Align::Center,
+                     FontFace::Body, VAlign::Middle);
+            layout_.buttons.push_back(r);
+            ++layout_.adviceChips;
+            if (hit && c.editable) {
+                if (c.kind == TasAdviceChip::Kind::Fix && static_cast<size_t>(c.index) < advice_.fixes.size()) {
+                    // 2.121: the correction refused: the word kept as typed (parsed again: orange when not understood).
+                    advice_.asTyped.push_back(advice_.fixes[static_cast<size_t>(c.index)].typed);
+                    advice_.parsedFor = "\x01";
+                } else if (c.kind == TasAdviceChip::Kind::Note && static_cast<size_t>(c.index) < advice_.notes.size()) {
+                    advice_.notes.erase(advice_.notes.begin() + c.index);
+                } else {
+                    const size_t before = advice_.unknown.size();
+                    tasAdviceCycle(advice_.draft, advice_.unknown, c);
+                    if (advice_.unknown.size() != before && static_cast<size_t>(c.index) < advice_.suggest.size())
+                        advice_.suggest.erase(advice_.suggest.begin() + c.index);
+                }
+            }
+            cx += w + ui.s(6);
+        }
+        if (any) y += ch + ui.s(10);
+    }
+    // 2.121: under each word not understood (as room allows): « Voulais-tu dire » and the closest words understood (a click
+    // writes it in place of the word), « Apprendre ce mot » (the dictionary picks what it means).
+    {
+        const float sh = ui.s(24), fs = 12.0f;
+        for (size_t k = 0; k < advice_.unknown.size() && y + sh <= limit; ++k) {
+            const std::string& word = advice_.unknown[k];
+            const std::vector<std::string> sug = k < advice_.suggest.size() ? advice_.suggest[k] : std::vector<std::string>{};
+            const std::string learn = "Apprendre ce mot";
+            const float learnW = ui.text().measure(learn, FontFace::Bold, ui.s(fs)).x + ui.s(22);
+            const std::string lead = quoted(word) + (english ? ": " : " : ") + i18n::tr(sug.empty() ? "aucun mot proche" : "Voulais-tu dire…");
+            float x = in.x;
+            {
+                i18n::Verbatim v(true);
+                const float room = std::max(0.0f, in.w - learnW - ui.s(8));
+                const float lw = std::min(room * (sug.empty() ? 1.0f : 0.45f), ui.text().measure(lead, FontFace::Body, ui.s(fs)).x + ui.s(4));
+                text(lead, {x, y, lw, sh}, fs, Color{255, 217, 154, 255}, FontFace::Body, Align::Left, true);
+                x += lw + ui.s(6);
+            }
+            // The suggestions that fit before « Apprendre ce mot », each a small button.
+            for (size_t s = 0; s < sug.size(); ++s) {
+                i18n::Verbatim v(true);
+                const float w = ui.text().measure(sug[s], FontFace::Body, ui.s(fs)).x + ui.s(18);
+                if (x + w > in.right() - learnW - ui.s(6)) break;
+                const Rect r{x, y, w, sh};
+                bool hover = false;
+                const std::string id = "sug" + std::to_string(k) + "_" + std::to_string(s);
+                const bool hit = ui.hotspot(id, r, &hover);
+                R.fillRoundedRect(r, sh * 0.5f, Color{15, 42, 61, 255});
+                R.drawRoundedRect(r, sh * 0.5f, ui.focused(id) && !ui.usingPointer() ? th.text : hover ? th.accent : Color{47, 93, 122, 255}, 1.0f);
+                ui.label(sug[s], r.center(), ui.fitFont(sug[s], FontFace::Body, fs, w - ui.s(12), 0.75f), Color{191, 239, 255, 255}, Align::Center, FontFace::Body,
+                         VAlign::Middle);
+                layout_.buttons.push_back(r);
+                ++layout_.adviceSuggestions;
+                if (hit) replaceAdviceWord(word, sug[s]);
+                x += w + ui.s(6);
+            }
+            if (button("learn" + std::to_string(k), {in.right() - learnW, y, learnW, sh}, learn, true)) openWords(word);
+            ++layout_.adviceHelpRows;
+            y += sh + ui.s(4);
+        }
+        if (!advice_.unknown.empty()) y += ui.s(4);
+    }
+    // What the AI understands (never a language model), what it does not: the whole vocabulary in « Mots compris ».
+    {
+        const float lineH = ui.s(11.5f + 4.0f);
+        const int lines = std::clamp(static_cast<int>((limit - y) / lineH), 0, 3);
+        if (lines > 0)
+            y += paragraph("L'IA du TAS n'est pas un modèle de langage : elle reconnaît le vocabulaire du TAS, ses formes et ses fautes de frappe (tout est dans « Mots compris »). "
+                           "Ce qu'elle ne comprend pas apparaît en orange et n'est pas envoyé.",
+                           in.x, y, in.w, 11.5f, th.textDim, lines);
+    }
+    float ey = limit + ui.s(2);
+    if (errLines > 0) ey += paragraph(err, in.x, ey, in.w, 11.5f, th.danger, 2) + ui.s(4);
+    // « Mots compris » / Annuler / Envoyer à l'IA, at the bottom.
+    const std::string words = "Mots compris", cancel = "Annuler", send = "Envoyer à l'IA";
     const float sendW = ui.text().measure(send, FontFace::Bold, ui.s(15)).x + ui.s(30), cancelW = ui.text().measure(cancel, FontFace::Bold, ui.s(15)).x + ui.s(30);
-    const float by = std::max(y + ui.s(6), in.bottom() - bh);
+    const float wordsW = std::min(ui.text().measure(words, FontFace::Bold, ui.s(15)).x + ui.s(30), std::max(0.0f, in.w - sendW - cancelW - ui.s(16)));
+    const float by = in.bottom() - bh;
+    if (wordsW > ui.s(40)) {
+        layout_.wordsButton = {in.x, by, wordsW, bh};
+        if (button("adv_words", layout_.wordsButton, words, true)) openWords();
+    }
     if (button("adv_cancel", {in.right() - sendW - ui.s(8) - cancelW, by, cancelW, bh}, cancel, true)) advice_ = AdviceDraft{};
     if (button("adv_send", {in.right() - sendW, by, sendW, bh}, send, can, true)) {
         TasAdvice a = advice_.draft;
         a.text = advice_.text;
         std::string bad;
+        const std::vector<std::string> unknown = advice_.unknown;
         if (g_.tasTraining.sendAdvice({row.local.levelId, row.local.category}, a, &bad)) {
             say_("Conseil envoyé à l'IA du TAS : il est testé sur un cœur en priorité.", false);
+            // 2.121: the words it did not understand counted on this computer (« À ajouter ? » in « Mots compris »).
+            if (!unknown.empty()) {
+                words_.countOrange(unknown);
+                saveWords();
+            }
             advice_ = AdviceDraft{};
         } else {
             advice_.error = bad;
