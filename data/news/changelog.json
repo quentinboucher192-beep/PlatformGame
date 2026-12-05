@@ -1,4 +1,8 @@
 {
+  "2.122.0": [
+    "TAS : les conseils à l'IA comprennent plus de mots — fautes de frappe corrigées et montrées (glisade → glissade), formes des verbes, nombres en lettres, durées en ms ou en secondes, jargon (DJ, short hop, full hop, coyote…) — et des nuances qui changent vraiment ce qu'elle essaie : « pas de glissade », « sans dash », « un peu plus tôt », « 3 images plus tôt », « garde le même saut », « glissade puis double saut », « dash pendant le saut » ; ce qu'elle ne peut pas jouer est dit en orange.",
+    "TAS : « Voulais-tu dire… » sous un mot pas compris, « Mots compris » (le dictionnaire des conseils, en français et en anglais) et « Apprendre ce mot » (gardé sur cet ordinateur)."
+  ],
   "2.121.0": [
     "Coopération sur tous les niveaux : la campagne (planète par planète, mêmes verrous qu'en solo ; en ligne et en réseau local, ceux de l'hôte) et les niveaux en ligne, sur un même PC, en réseau local et en ligne.",
     "Classements Duo et Trio au temps sur chaque niveau qui n'est pas EXTRÊME (campagne et communauté) : temps vérifié par le serveur avec le replay et confirmé par chaque joueur, visible dans CLASSEMENTS (Solo / Duo / Trio), sur la page du niveau et à la fin de la partie ; les niveaux EXTRÊME gardent leur classement à la progression.",
