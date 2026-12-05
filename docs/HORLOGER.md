@@ -172,7 +172,7 @@ le plus récent, jamais l'un sur l'autre.
 
 Aucune meute d'ennemis hors d'une embuscade (vérifié à la génération) : ce qui ressemble à une embuscade en est une.
 
-## 5. Le serveur (`server/src/raidHorloger.ts`, `raidHorlogerCatalog.ts`, migration **0279**)
+## 5. Le serveur (`server/src/raidHorloger.ts`, `raidHorlogerCatalog.ts`, migration **0280**)
 
 * **Un type d'événement « horloger »** à côté d'Asterion (`RAIDS.horloger`) : il dure **deux heures** quel que soit son
   format ; **jamais publié** (`adminPublish` répond `HORLOGER_NOT_READY`).
@@ -202,7 +202,7 @@ Aucune meute d'ennemis hors d'une embuscade (vérifié à la génération) : ce 
   `HORLOGER_FINAL_SEALED` ; la route des groupes d'Asterion refuse un événement de l'Horloger (`HORLOGER_DOME`). Le joueur
   est **toujours celui de la session**, son groupe celui des inscrits de son clan **par groupes de 8 complets** (dans l'ordre
   d'inscription, le chef de raid d'abord) : un clan de 8 joue ensemble.
-* La migration **0279** (`horloger_mission_players`, `horloger_world_repairs`, `horloger_boss_damage`,
+* La migration **0280** (`horloger_mission_players`, `horloger_world_repairs`, `horloger_boss_damage`,
   `horloger_boss_falls`) est à appliquer avant le déploiement ; **le serveur se déploie avec le jeu** (le catalogue
   `raidHorloger.json` et `HORLOGER_REVISION`).
 
