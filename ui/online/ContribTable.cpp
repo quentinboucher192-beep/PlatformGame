@@ -145,12 +145,16 @@ std::string keysLine(const Model& m, bool zones, bool parts) {
         for (const std::string& piece : pieces) s += (s.empty() ? "" : " · ") + piece;
         return i18n::keep(s);
     }
-    std::string s = m.partKey + " : onglets · flèches gauche / droite : trier · survol ou flèches haut / bas : détails";
-    if (parts) s += " · " + m.partKey + " : partie du titan";
-    s += " · molette ou barre : défiler";
-    if (zones) s += " · Entrée / A : zone suivante";
-    if (!m.extraKeys.empty()) s += " · " + m.extraKeys;
-    return s + " · Échap / B : fermer";
+    // Each piece translated on its own, the line kept as it is (a raid without a titan shows it too: L'Horloger).
+    std::vector<std::string> pieces{i18n::tr(m.partKey + " : onglets · flèches gauche / droite : trier · survol ou flèches haut / bas : détails")};
+    if (parts) pieces.push_back(i18n::tr(m.partKey + " : partie du titan"));
+    pieces.push_back(i18n::tr("molette ou barre : défiler"));
+    if (zones) pieces.push_back(i18n::tr("Entrée / A : zone suivante"));
+    if (!m.extraKeys.empty()) pieces.push_back(i18n::tr(m.extraKeys));
+    pieces.push_back(i18n::tr("Échap / B : fermer"));
+    std::string s;
+    for (const std::string& piece : pieces) s += (s.empty() ? "" : " · ") + piece;
+    return i18n::keep(s);
 }
 
 /// The words of a part's state (its pill on its callout).
@@ -586,7 +590,8 @@ Layout layout(UIContext& ui, const Rect& r, const Model& m, const View& v) {
     // The opened row: its zones under it.
     const Row* opened = v.expanded >= 0 && v.expanded < static_cast<int>(t.rows.size()) ? &t.rows[static_cast<size_t>(v.expanded)] : nullptr;
     const float lineZ = ui.s(26);
-    const float expandH = opened ? ui.s(14) + lineZ * static_cast<float>(std::clamp<size_t>(opened->zoneDamage.size(), 1, 9)) : 0.0f;
+    const float expandH =
+        opened ? ui.s(14) + lineZ * static_cast<float>(std::min<size_t>(opened->missions.size(), 8) + std::clamp<size_t>(opened->zoneDamage.size(), 1, 9)) : 0.0f;
     size_t nRows = 0, nSecs = 0;
     for (const Item& it : items) (it.row < 0 ? nSecs : nRows) += 1;
     // As high as the room lets, never lower than readable (the rows scroll past that).
@@ -1266,6 +1271,9 @@ bool drawImpl(UIContext& ui, GameServices* g, AsterionFigure* fig, const Rect& r
         for (const auto& z : row.zoneDamage) most = std::max(most, z.second);
         const float lineZ = ui.s(26), nameW = ex.w * 0.34f, valW = ui.s(110), barW = ex.w - nameW - valW - ui.s(60);
         float ly = ex.y + ui.s(7) + lineZ * 0.5f;
+        // Raid 2: the missions it took part in, one line each (eight at most), before its damage.
+        for (size_t i = 0; i < row.missions.size() && i < 8; ++i, ly += lineZ)
+            fit(ui, "Mission : " + row.missions[i], {ex.x + ui.s(16), ly}, 14, ex.w - ui.s(32), kGreen);
         if (row.zoneDamage.empty()) fit(ui, "Aucun dégât compté zone par zone pour ce joueur.", {ex.x + ui.s(16), ly}, 14, ex.w - ui.s(32), kMuted);
         for (size_t i = 0; i < row.zoneDamage.size() && i < 9; ++i, ly += lineZ) {
             const auto& z = row.zoneDamage[i];

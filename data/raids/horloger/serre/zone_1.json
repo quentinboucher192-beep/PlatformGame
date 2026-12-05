@@ -1,0 +1,12881 @@
+{
+ "format": "cosmic.level",
+ "formatVersion": 1,
+ "id": "horloger_serre_1",
+ "name": "L'Horloger · La Serre d'Avant",
+ "description": "La Serre d'Avant : un monde de racines et de lianes qui poussent trop vite, sur cinq étages autour du puits central. Ses missions réparent son mécanisme ; à 100 %, le portail du puits s'ouvre.",
+ "planet": "sylvanox",
+ "author": "Cosmic Studio",
+ "version": "1.0",
+ "difficulty": 4,
+ "music": "music/sylvanox_level.ogg",
+ "bossMusic": "music/sylvanox_boss.ogg",
+ "ambience": "music/sylvanox_ambience.ogg",
+ "bounds": [
+  0,
+  0,
+  8384,
+  1280
+ ],
+ "ambientLight": "#7480a8",
+ "backgroundColor": "#0b0f1e",
+ "background": [
+  {
+   "texture": "backgrounds/sylvanox/sky.png",
+   "factor": [
+    0.0,
+    0.0
+   ],
+   "fill": true
+  },
+  {
+   "texture": "backgrounds/sylvanox/far.png",
+   "factor": [
+    0.1,
+    0.05
+   ],
+   "offset": [
+    0,
+    -20
+   ]
+  },
+  {
+   "texture": "backgrounds/sylvanox/mid.png",
+   "factor": [
+    0.25,
+    0.12
+   ],
+   "offset": [
+    0,
+    10
+   ]
+  },
+  {
+   "texture": "backgrounds/sylvanox/abyss.png",
+   "factor": [
+    0.4,
+    0.3
+   ],
+   "offset": [
+    0,
+    210
+   ],
+   "fillBelow": "#2f7a1a"
+  },
+  {
+   "texture": "backgrounds/sylvanox/near.png",
+   "factor": [
+    0.5,
+    0.25
+   ],
+   "offset": [
+    0,
+    60
+   ]
+  },
+  {
+   "texture": "backgrounds/sylvanox/fg_vines.png",
+   "factor": [
+    1.15,
+    1.0
+   ],
+   "offset": [
+    0,
+    -330
+   ],
+   "foreground": true,
+   "tint": "#ffffffc0"
+  }
+ ],
+ "timer": {
+  "mode": "unlimited",
+  "limit": 3600,
+  "onExpire": "continue",
+  "referenceTime": 600,
+  "challengeMaxDeaths": 0
+ },
+ "medals": {
+  "bronze": {},
+  "silver": {
+   "maxTime": 3000
+  },
+  "gold": {
+   "maxTime": 2400
+  },
+  "platinum": {
+   "maxTime": 1800,
+   "maxDeaths": 0
+  }
+ },
+ "startPowers": [
+  "dash",
+  "wave",
+  "shield",
+  "impulse"
+ ],
+ "cameraZoom": 1.0,
+ "layers": [
+  {
+   "id": "bg_decor",
+   "name": "Décor arrière",
+   "order": 0,
+   "visible": true,
+   "locked": false
+  },
+  {
+   "id": "terrain",
+   "name": "Terrain",
+   "order": 10,
+   "visible": true,
+   "locked": false
+  },
+  {
+   "id": "gameplay",
+   "name": "Gameplay",
+   "order": 20,
+   "visible": true,
+   "locked": false
+  },
+  {
+   "id": "fg_decor",
+   "name": "Décor avant",
+   "order": 30,
+   "visible": true,
+   "locked": false,
+   "foreground": true
+  }
+ ],
+ "objects": [
+  {
+   "id": "o1",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    0.0,
+    0.0,
+    32.0,
+    1280.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o2",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    8352.0,
+    0.0,
+    32.0,
+    1280.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o3",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    32.0,
+    1184.0,
+    8320.0,
+    96.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o4",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    32.0,
+    64.0,
+    3840.0,
+    32.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o5",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4512.0,
+    64.0,
+    3840.0,
+    32.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o6",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    32.0,
+    960.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o7",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    224.0,
+    960.0,
+    3472.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o8",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3792.0,
+    960.0,
+    80.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o9",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    32.0,
+    976.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o10",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    224.0,
+    976.0,
+    3648.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o11",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4512.0,
+    960.0,
+    3648.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o12",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    8288.0,
+    960.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o13",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4512.0,
+    976.0,
+    3648.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o14",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    8288.0,
+    976.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o15",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3872.0,
+    960.0,
+    48.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o16",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    4464.0,
+    960.0,
+    48.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o17",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3880.0,
+    904.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 70,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o18",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    4472.0,
+    904.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 70,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o19",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    32.0,
+    736.0,
+    3648.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o20",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3808.0,
+    736.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o21",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    32.0,
+    752.0,
+    3648.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o22",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3808.0,
+    752.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o23",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4512.0,
+    736.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o24",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4704.0,
+    736.0,
+    3472.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o25",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    8272.0,
+    736.0,
+    80.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o26",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4512.0,
+    752.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o27",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4704.0,
+    752.0,
+    3648.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o28",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3872.0,
+    736.0,
+    48.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o29",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    4464.0,
+    736.0,
+    48.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o30",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3880.0,
+    680.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 70,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o31",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    4472.0,
+    680.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 70,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o32",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    32.0,
+    512.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o33",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    224.0,
+    512.0,
+    3648.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o34",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    32.0,
+    528.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o35",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    224.0,
+    528.0,
+    3648.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o36",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4512.0,
+    512.0,
+    3648.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o37",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    8288.0,
+    512.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o38",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4512.0,
+    528.0,
+    3648.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o39",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    8288.0,
+    528.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o40",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3872.0,
+    512.0,
+    48.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o41",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    4464.0,
+    512.0,
+    48.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o42",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3880.0,
+    456.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 70,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o43",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    4472.0,
+    456.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 70,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o44",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    32.0,
+    288.0,
+    3648.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o45",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3808.0,
+    288.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o46",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    32.0,
+    304.0,
+    3648.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o47",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3808.0,
+    304.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o48",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4512.0,
+    288.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o49",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4704.0,
+    288.0,
+    3648.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o50",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4512.0,
+    304.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o51",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4704.0,
+    304.0,
+    3648.0,
+    16.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o52",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3872.0,
+    288.0,
+    48.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o53",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    4464.0,
+    288.0,
+    48.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o54",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3880.0,
+    232.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 70,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o55",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    4472.0,
+    232.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 70,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o56",
+   "type": "checkpoint",
+   "layer": "gameplay",
+   "rect": [
+    3540.0,
+    1136.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "label": "Premier étage, ouest"
+   }
+  },
+  {
+   "id": "o57",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    3466.0,
+    1146.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 2
+   }
+  },
+  {
+   "id": "o58",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2944.0,
+    1104.0,
+    272.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o59",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2448.0,
+    1104.0,
+    272.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o60",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2688.0,
+    1040.0,
+    304.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o61",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3271.0,
+    1168.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o62",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3079.0,
+    1168.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o63",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3064.0,
+    1084.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o64",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3194.0,
+    1060.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o65",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2887.0,
+    1168.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o66",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2568.0,
+    1084.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o67",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2872.0,
+    1020.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o68",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2666.0,
+    1060.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o69",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2490.0,
+    1124.0,
+    44.0,
+    60.0
+   ],
+   "props": {
+    "enemy": "thornwarden",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o70",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2311.0,
+    1168.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o71",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2872.0,
+    1020.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "frost_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o72",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2154.0,
+    1060.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o73",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2119.0,
+    1168.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o74",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3271.0,
+    1168.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o75",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2568.0,
+    1084.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o76",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3064.0,
+    1084.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o77",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2922.0,
+    1060.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "frost_wisp",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o78",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3060.0,
+    1120.0,
+    56.0,
+    64.0
+   ],
+   "props": {
+    "enemy": "spore_queen",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o79",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2874.0,
+    1124.0,
+    44.0,
+    60.0
+   ],
+   "props": {
+    "enemy": "echo_thornwarden",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o80",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3064.0,
+    1084.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o81",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2394.0,
+    1060.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o82",
+   "type": "combat_zone",
+   "layer": "gameplay",
+   "rect": [
+    2016.0,
+    992.0,
+    1392.0,
+    192.0
+   ],
+   "props": {
+    "doors": "",
+    "waves": "o61,o62,o63,o64;o65,o66,o67,o68;o69,o70,o71,o72;o73,o74,o75,o76,o77;o78,o79,o80,o81",
+    "lockCamera": false,
+    "music": "",
+    "ambush": true
+   }
+  },
+  {
+   "id": "o83",
+   "type": "energy_orb",
+   "layer": "gameplay",
+   "rect": [
+    2794.0,
+    1082.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 40
+   }
+  },
+  {
+   "id": "o84",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1984.0,
+    992.0,
+    16.0,
+    128.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o85",
+   "type": "door",
+   "layer": "gameplay",
+   "rect": [
+    1984.0,
+    1120.0,
+    16.0,
+    64.0
+   ],
+   "props": {
+    "open": false
+   }
+  },
+  {
+   "id": "o86",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1976.0,
+    1096.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ff6a5a",
+    "radius": 80,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o87",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    992.0,
+    1104.0,
+    384.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o88",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1656.0,
+    1112.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 70,
+    "flicker": 0.25,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o89",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1160.0,
+    1032.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 70,
+    "flicker": 0.25,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o90",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    584.0,
+    1112.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 70,
+    "flicker": 0.25,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o91",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    1812.0,
+    1160.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Remontoirs : frappez chaque clé avant que son ressort se vide. Il faut qu'elles soient toutes remontées en même temps.",
+    "auto": true
+   }
+  },
+  {
+   "id": "magma_flow",
+   "type": "damage_zone",
+   "layer": "gameplay",
+   "rect": [
+    304.0,
+    1152.0,
+    1616.0,
+    32.0
+   ],
+   "props": {
+    "damage": 2,
+    "interval": 0.6,
+    "visible": true,
+    "active": false,
+    "bounce": true,
+    "overActors": true
+   }
+  },
+  {
+   "id": "o92",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1680.0,
+    1120.0,
+    112.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o93",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    688.0,
+    1120.0,
+    112.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o94",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    312.0,
+    1164.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o95",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    394.0,
+    1060.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o96",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    96.0,
+    1136.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o97",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    160.0,
+    1088.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o98",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    96.0,
+    1040.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o99",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    160.0,
+    992.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o100",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    52.0,
+    1160.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Escalier vers le deuxième étage",
+    "auto": true
+   }
+  },
+  {
+   "id": "o101",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2072.0,
+    1080.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o102",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2456.0,
+    1080.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o103",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2840.0,
+    1080.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o104",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3224.0,
+    1080.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o105",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3608.0,
+    1080.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o106",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2160.0,
+    1160.0,
+    32.0,
+    24.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "mushroom_cluster",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o107",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3224.0,
+    1168.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "sprite": "mushroom_small",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o108",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3396.0,
+    1160.0,
+    24.0,
+    24.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "glow_fern",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o109",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    152.0,
+    1080.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o110",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    536.0,
+    1080.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o111",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    920.0,
+    1080.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o112",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1304.0,
+    1080.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o113",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1688.0,
+    1080.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o114",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    72.0,
+    1168.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "sprite": "mushroom_small",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o115",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    776.0,
+    1168.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "sprite": "mushroom_small",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o116",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1120.0,
+    1136.0,
+    32.0,
+    48.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "crystal_big",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o117",
+   "type": "checkpoint",
+   "layer": "gameplay",
+   "rect": [
+    4804.0,
+    1136.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "label": "Premier étage, est"
+   }
+  },
+  {
+   "id": "o118",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    4890.0,
+    1146.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 2
+   }
+  },
+  {
+   "id": "o119",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    5168.0,
+    1104.0,
+    272.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o120",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    5664.0,
+    1104.0,
+    272.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o121",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    5392.0,
+    1040.0,
+    304.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o122",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5079.0,
+    1168.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o123",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5288.0,
+    1084.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o124",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5784.0,
+    1084.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "frost_bloom",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o125",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5162.0,
+    1060.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o126",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5463.0,
+    1168.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o127",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5655.0,
+    1168.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o128",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5784.0,
+    1084.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o129",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5690.0,
+    1060.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o130",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5826.0,
+    1120.0,
+    60.0,
+    64.0
+   ],
+   "props": {
+    "enemy": "mycelia",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o131",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5480.0,
+    1020.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o132",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6202.0,
+    1060.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o133",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5162.0,
+    1060.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o134",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6231.0,
+    1168.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o135",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5784.0,
+    1084.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "frost_bloom",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o136",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5288.0,
+    1084.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o137",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5434.0,
+    1060.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "frost_wisp",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o138",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5258.0,
+    1124.0,
+    44.0,
+    60.0
+   ],
+   "props": {
+    "enemy": "thornwarden",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o139",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5444.0,
+    1120.0,
+    56.0,
+    64.0
+   ],
+   "props": {
+    "enemy": "echo_spore_queen",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o140",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5288.0,
+    1084.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o141",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5962.0,
+    1060.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o142",
+   "type": "combat_zone",
+   "layer": "gameplay",
+   "rect": [
+    4976.0,
+    992.0,
+    1392.0,
+    192.0
+   ],
+   "props": {
+    "doors": "",
+    "waves": "o122,o123,o124,o125;o126,o127,o128,o129;o130,o131,o132,o133;o134,o135,o136,o137;o138,o139,o140,o141",
+    "lockCamera": false,
+    "music": "",
+    "ambush": true
+   }
+  },
+  {
+   "id": "o143",
+   "type": "energy_orb",
+   "layer": "gameplay",
+   "rect": [
+    5562.0,
+    1082.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 40
+   }
+  },
+  {
+   "id": "o144",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6384.0,
+    992.0,
+    16.0,
+    128.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o145",
+   "type": "door",
+   "layer": "gameplay",
+   "rect": [
+    6384.0,
+    1120.0,
+    16.0,
+    64.0
+   ],
+   "props": {
+    "open": false
+   }
+  },
+  {
+   "id": "o146",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6376.0,
+    1096.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ff6a5a",
+    "radius": 80,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o147",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    7008.0,
+    1104.0,
+    384.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o148",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6680.0,
+    1144.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 80,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o149",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    7176.0,
+    1064.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 80,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o150",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    7576.0,
+    1144.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 80,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o151",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    6500.0,
+    1160.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Plaques : tenez-les toutes en même temps pendant qu'un autre joueur actionne le levier (Interagir).",
+    "auto": true
+   }
+  },
+  {
+   "id": "o152",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    7880.0,
+    1128.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#39f0d8",
+    "radius": 70,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o153",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    8040.0,
+    1164.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "frost_bloom",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o154",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7962.0,
+    1060.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "frost_wisp",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o155",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    8160.0,
+    1136.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o156",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    8224.0,
+    1088.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o157",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    8160.0,
+    1040.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o158",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    8224.0,
+    992.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o159",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    8308.0,
+    1160.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Escalier vers le deuxième étage",
+    "auto": true
+   }
+  },
+  {
+   "id": "o160",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    4632.0,
+    1080.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o161",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    5016.0,
+    1080.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o162",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    5400.0,
+    1080.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o163",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    5784.0,
+    1080.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o164",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6168.0,
+    1080.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o165",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    4544.0,
+    1136.0,
+    32.0,
+    48.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "crystal_big",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o166",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    4896.0,
+    1136.0,
+    32.0,
+    48.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "crystal_big",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o167",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    5784.0,
+    1168.0,
+    16.0,
+    16.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "glow_flowers",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o168",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6132.0,
+    1160.0,
+    24.0,
+    24.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "glow_fern",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o169",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6304.0,
+    1136.0,
+    32.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "crystal_big",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o170",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6552.0,
+    1080.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o171",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6936.0,
+    1080.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o172",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    7320.0,
+    1080.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o173",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    7704.0,
+    1080.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o174",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    8088.0,
+    1080.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o175",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6644.0,
+    1160.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "glow_fern",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o176",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7872.0,
+    1160.0,
+    32.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "mushroom_cluster",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o177",
+   "type": "checkpoint",
+   "layer": "gameplay",
+   "rect": [
+    324.0,
+    912.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "label": "Deuxième étage, ouest"
+   }
+  },
+  {
+   "id": "o178",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    410.0,
+    922.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 2
+   }
+  },
+  {
+   "id": "o179",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    688.0,
+    880.0,
+    272.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o180",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1184.0,
+    880.0,
+    272.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o181",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    912.0,
+    816.0,
+    304.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o182",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    599.0,
+    944.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o183",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    791.0,
+    944.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o184",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    808.0,
+    860.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o185",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    682.0,
+    836.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o186",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    983.0,
+    944.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o187",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    1304.0,
+    860.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o188",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    1210.0,
+    836.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o189",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    1482.0,
+    836.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "frost_wisp",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o190",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    1346.0,
+    896.0,
+    60.0,
+    64.0
+   ],
+   "props": {
+    "enemy": "echo_mycelia",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o191",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    1559.0,
+    944.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o192",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    1000.0,
+    796.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "frost_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o193",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    1751.0,
+    944.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o194",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    1304.0,
+    860.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o195",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    808.0,
+    860.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o196",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    954.0,
+    836.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o197",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    772.0,
+    896.0,
+    56.0,
+    64.0
+   ],
+   "props": {
+    "enemy": "spore_queen",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o198",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    970.0,
+    900.0,
+    44.0,
+    60.0
+   ],
+   "props": {
+    "enemy": "thornwarden",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o199",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    808.0,
+    860.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "frost_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o200",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    1482.0,
+    836.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "frost_wisp",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o201",
+   "type": "combat_zone",
+   "layer": "gameplay",
+   "rect": [
+    496.0,
+    768.0,
+    1392.0,
+    192.0
+   ],
+   "props": {
+    "doors": "",
+    "waves": "o182,o183,o184,o185;o186,o187,o188,o189;o190,o191,o192;o193,o194,o195,o196;o197,o198,o199,o200",
+    "lockCamera": false,
+    "music": "",
+    "ambush": true
+   }
+  },
+  {
+   "id": "o202",
+   "type": "energy_orb",
+   "layer": "gameplay",
+   "rect": [
+    1082.0,
+    858.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 40
+   }
+  },
+  {
+   "id": "o203",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1904.0,
+    768.0,
+    16.0,
+    128.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o204",
+   "type": "door",
+   "layer": "gameplay",
+   "rect": [
+    1904.0,
+    896.0,
+    16.0,
+    64.0
+   ],
+   "props": {
+    "open": false
+   }
+  },
+  {
+   "id": "o205",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1896.0,
+    872.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ff6a5a",
+    "radius": 80,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o206",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2528.0,
+    880.0,
+    384.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o207",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2328.0,
+    920.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 60,
+    "flicker": 0.3,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o208",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2792.0,
+    840.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 60,
+    "flicker": 0.3,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o209",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3320.0,
+    920.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 60,
+    "flicker": 0.3,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o210",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2916.0,
+    896.0,
+    56.0,
+    64.0
+   ],
+   "props": {
+    "enemy": "spore_queen",
+    "faceLeft": false,
+    "patrol": 80,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o211",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3098.0,
+    852.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": false,
+    "patrol": 80,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o212",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    2100.0,
+    936.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Pièces : Interagir pour en prendre une, puis la porter au mécanisme du puits (on peut sauter dans le puits). En portant : ni dash ni tir ; touché, vous la lâchez.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o213",
+   "type": "moving_platform",
+   "layer": "gameplay",
+   "rect": [
+    3696.0,
+    960.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "dx": 0,
+    "dy": -224,
+    "speed": 60,
+    "wait": 2.0,
+    "phase": 0.0,
+    "active": false,
+    "triggered": false,
+    "oneway": false
+   }
+  },
+  {
+   "id": "o214",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    3636.0,
+    936.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Monte-charge : il démarre quand 3 joueurs sont dessus, puis fait la navette tout seul.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o215",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3736.0,
+    904.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 100,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o216",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    152.0,
+    856.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o217",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    536.0,
+    856.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o218",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    920.0,
+    856.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o219",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1304.0,
+    856.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o220",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1688.0,
+    856.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o221",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    424.0,
+    944.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "sprite": "glow_flowers",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o222",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    600.0,
+    944.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "sprite": "mushroom_small",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o223",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1656.0,
+    944.0,
+    16.0,
+    16.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "glow_flowers",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o224",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2072.0,
+    856.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o225",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2456.0,
+    856.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o226",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2840.0,
+    856.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o227",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3224.0,
+    856.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o228",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3608.0,
+    856.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o229",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1984.0,
+    912.0,
+    32.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "crystal_big",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o230",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2512.0,
+    936.0,
+    32.0,
+    24.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "mushroom_cluster",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o231",
+   "type": "checkpoint",
+   "layer": "gameplay",
+   "rect": [
+    8020.0,
+    912.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "label": "Deuxième étage, est"
+   }
+  },
+  {
+   "id": "o232",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    7946.0,
+    922.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 2
+   }
+  },
+  {
+   "id": "o233",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    7424.0,
+    880.0,
+    272.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o234",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    6928.0,
+    880.0,
+    272.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o235",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    7168.0,
+    816.0,
+    304.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o236",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7751.0,
+    944.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o237",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7544.0,
+    860.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "frost_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o238",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7048.0,
+    860.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o239",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7674.0,
+    836.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o240",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7367.0,
+    944.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o241",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7175.0,
+    944.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o242",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7048.0,
+    860.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o243",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7146.0,
+    836.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o244",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6970.0,
+    900.0,
+    44.0,
+    60.0
+   ],
+   "props": {
+    "enemy": "echo_thornwarden",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o245",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7352.0,
+    796.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o246",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6634.0,
+    836.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o247",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7674.0,
+    836.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o248",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6599.0,
+    944.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o249",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7048.0,
+    860.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o250",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7544.0,
+    860.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "frost_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o251",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7402.0,
+    836.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "frost_wisp",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o252",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7538.0,
+    896.0,
+    60.0,
+    64.0
+   ],
+   "props": {
+    "enemy": "mycelia",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o253",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7348.0,
+    896.0,
+    56.0,
+    64.0
+   ],
+   "props": {
+    "enemy": "echo_spore_queen",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o254",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7544.0,
+    860.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o255",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6874.0,
+    836.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o256",
+   "type": "combat_zone",
+   "layer": "gameplay",
+   "rect": [
+    6496.0,
+    768.0,
+    1392.0,
+    192.0
+   ],
+   "props": {
+    "doors": "",
+    "waves": "o236,o237,o238,o239;o240,o241,o242,o243;o244,o245,o246,o247;o248,o249,o250,o251;o252,o253,o254,o255",
+    "lockCamera": false,
+    "music": "",
+    "ambush": true
+   }
+  },
+  {
+   "id": "o257",
+   "type": "energy_orb",
+   "layer": "gameplay",
+   "rect": [
+    7274.0,
+    858.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 40
+   }
+  },
+  {
+   "id": "o258",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6464.0,
+    768.0,
+    16.0,
+    128.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o259",
+   "type": "door",
+   "layer": "gameplay",
+   "rect": [
+    6464.0,
+    896.0,
+    16.0,
+    64.0
+   ],
+   "props": {
+    "open": false
+   }
+  },
+  {
+   "id": "o260",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6456.0,
+    872.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ff6a5a",
+    "radius": 80,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o261",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    4976.0,
+    880.0,
+    304.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o262",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    5828.0,
+    936.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Pressoir : Interagir lance sa réparation. Défendez-le jusqu'au bout : trop abîmé, la réparation recule.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o263",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    5560.0,
+    856.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 140,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o264",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    4792.0,
+    940.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o265",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    4903.0,
+    944.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o266",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    4576.0,
+    912.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o267",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    4640.0,
+    864.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o268",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    4576.0,
+    816.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o269",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    4640.0,
+    768.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o270",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    4724.0,
+    936.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Escalier vers le troisième étage",
+    "auto": true
+   }
+  },
+  {
+   "id": "o271",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6552.0,
+    856.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o272",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6936.0,
+    856.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o273",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    7320.0,
+    856.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o274",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    7704.0,
+    856.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o275",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    8088.0,
+    856.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o276",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6468.0,
+    936.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "glow_fern",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o277",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6992.0,
+    912.0,
+    32.0,
+    48.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "mushroom_tall",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o278",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7524.0,
+    936.0,
+    24.0,
+    24.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "glow_fern",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o279",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7704.0,
+    944.0,
+    16.0,
+    16.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "mushroom_small",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o280",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7872.0,
+    936.0,
+    32.0,
+    24.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "mushroom_cluster",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o281",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    8048.0,
+    912.0,
+    32.0,
+    48.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "crystal_big",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o282",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    8232.0,
+    944.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "sprite": "glow_flowers",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o283",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    4632.0,
+    856.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o284",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    5016.0,
+    856.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o285",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    5400.0,
+    856.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o286",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    5784.0,
+    856.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o287",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6168.0,
+    856.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o288",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    4720.0,
+    912.0,
+    32.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "mushroom_tall",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o289",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    5424.0,
+    912.0,
+    32.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "mushroom_tall",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o290",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    5600.0,
+    912.0,
+    32.0,
+    48.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "crystal_big",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o291",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6136.0,
+    944.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "sprite": "mushroom_small",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o292",
+   "type": "checkpoint",
+   "layer": "gameplay",
+   "rect": [
+    3540.0,
+    688.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "label": "Troisième étage, ouest"
+   }
+  },
+  {
+   "id": "o293",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    3466.0,
+    698.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 2
+   }
+  },
+  {
+   "id": "o294",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2944.0,
+    656.0,
+    272.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o295",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2448.0,
+    656.0,
+    272.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o296",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2688.0,
+    592.0,
+    304.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o297",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3271.0,
+    720.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o298",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3079.0,
+    720.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o299",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3064.0,
+    636.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o300",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3194.0,
+    612.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "frost_wisp",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o301",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2887.0,
+    720.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o302",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2695.0,
+    720.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o303",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2568.0,
+    636.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o304",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2666.0,
+    612.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o305",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2503.0,
+    720.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o306",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2872.0,
+    572.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "frost_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o307",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2568.0,
+    636.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o308",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2154.0,
+    612.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o309",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3194.0,
+    612.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o310",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2100.0,
+    672.0,
+    56.0,
+    64.0
+   ],
+   "props": {
+    "enemy": "echo_spore_queen",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o311",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3271.0,
+    720.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o312",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2568.0,
+    636.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o313",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2922.0,
+    612.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o314",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3058.0,
+    672.0,
+    60.0,
+    64.0
+   ],
+   "props": {
+    "enemy": "echo_mycelia",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o315",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2874.0,
+    676.0,
+    44.0,
+    60.0
+   ],
+   "props": {
+    "enemy": "thornwarden",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o316",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3064.0,
+    636.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o317",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2394.0,
+    612.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o318",
+   "type": "combat_zone",
+   "layer": "gameplay",
+   "rect": [
+    2016.0,
+    544.0,
+    1392.0,
+    192.0
+   ],
+   "props": {
+    "doors": "",
+    "waves": "o297,o298,o299,o300;o301,o302,o303,o304;o305,o306,o307,o308,o309;o310,o311,o312,o313;o314,o315,o316,o317",
+    "lockCamera": false,
+    "music": "",
+    "ambush": true
+   }
+  },
+  {
+   "id": "o319",
+   "type": "energy_orb",
+   "layer": "gameplay",
+   "rect": [
+    2794.0,
+    634.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 40
+   }
+  },
+  {
+   "id": "o320",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1984.0,
+    544.0,
+    16.0,
+    128.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o321",
+   "type": "door",
+   "layer": "gameplay",
+   "rect": [
+    1984.0,
+    672.0,
+    16.0,
+    64.0
+   ],
+   "props": {
+    "open": false
+   }
+  },
+  {
+   "id": "o322",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1976.0,
+    648.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ff6a5a",
+    "radius": 80,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o323",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    992.0,
+    656.0,
+    384.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o324",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1688.0,
+    696.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 80,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o325",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1192.0,
+    616.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 80,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o326",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    792.0,
+    696.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 80,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o327",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    1844.0,
+    712.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Plaques : tenez-les toutes en même temps pendant qu'un autre joueur actionne le levier (Interagir).",
+    "auto": true
+   }
+  },
+  {
+   "id": "o328",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    472.0,
+    680.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#39f0d8",
+    "radius": 70,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o329",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    312.0,
+    716.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o330",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    423.0,
+    720.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o331",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    96.0,
+    688.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o332",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    160.0,
+    640.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o333",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    96.0,
+    592.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o334",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    160.0,
+    544.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o335",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    52.0,
+    712.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Escalier vers le quatrième étage",
+    "auto": true
+   }
+  },
+  {
+   "id": "o336",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2072.0,
+    632.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o337",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2456.0,
+    632.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o338",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2840.0,
+    632.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o339",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3224.0,
+    632.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o340",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3608.0,
+    632.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o341",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1992.0,
+    720.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "sprite": "glow_flowers",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o342",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2336.0,
+    688.0,
+    32.0,
+    48.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "mushroom_tall",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o343",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2696.0,
+    720.0,
+    16.0,
+    16.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "mushroom_small",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o344",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3576.0,
+    720.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "sprite": "glow_flowers",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o345",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    152.0,
+    632.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o346",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    536.0,
+    632.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o347",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    920.0,
+    632.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o348",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1304.0,
+    632.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o349",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1688.0,
+    632.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o350",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1304.0,
+    720.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "sprite": "mushroom_small",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o351",
+   "type": "checkpoint",
+   "layer": "gameplay",
+   "rect": [
+    4804.0,
+    688.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "label": "Troisième étage, est"
+   }
+  },
+  {
+   "id": "o352",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    4890.0,
+    698.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 2
+   }
+  },
+  {
+   "id": "o353",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    5168.0,
+    656.0,
+    272.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o354",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    5664.0,
+    656.0,
+    272.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o355",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    5392.0,
+    592.0,
+    304.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o356",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5079.0,
+    720.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o357",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5288.0,
+    636.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o358",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5784.0,
+    636.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o359",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5162.0,
+    612.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o360",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5463.0,
+    720.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o361",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5784.0,
+    636.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "frost_bloom",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o362",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5480.0,
+    572.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o363",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5690.0,
+    612.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o364",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5847.0,
+    720.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o365",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6039.0,
+    720.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o366",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5480.0,
+    572.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o367",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6202.0,
+    612.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "frost_wisp",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o368",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5162.0,
+    612.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o369",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6218.0,
+    676.0,
+    44.0,
+    60.0
+   ],
+   "props": {
+    "enemy": "echo_thornwarden",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o370",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5079.0,
+    720.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o371",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5784.0,
+    636.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o372",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5434.0,
+    612.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o373",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5250.0,
+    672.0,
+    60.0,
+    64.0
+   ],
+   "props": {
+    "enemy": "mycelia",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o374",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5444.0,
+    672.0,
+    56.0,
+    64.0
+   ],
+   "props": {
+    "enemy": "echo_spore_queen",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o375",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5288.0,
+    636.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "frost_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o376",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5962.0,
+    612.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o377",
+   "type": "combat_zone",
+   "layer": "gameplay",
+   "rect": [
+    4976.0,
+    544.0,
+    1392.0,
+    192.0
+   ],
+   "props": {
+    "doors": "",
+    "waves": "o356,o357,o358,o359;o360,o361,o362,o363;o364,o365,o366,o367,o368;o369,o370,o371,o372;o373,o374,o375,o376",
+    "lockCamera": false,
+    "music": "",
+    "ambush": true
+   }
+  },
+  {
+   "id": "o378",
+   "type": "energy_orb",
+   "layer": "gameplay",
+   "rect": [
+    5562.0,
+    634.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 40
+   }
+  },
+  {
+   "id": "o379",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6384.0,
+    544.0,
+    16.0,
+    128.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o380",
+   "type": "door",
+   "layer": "gameplay",
+   "rect": [
+    6384.0,
+    672.0,
+    16.0,
+    64.0
+   ],
+   "props": {
+    "open": false
+   }
+  },
+  {
+   "id": "o381",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6376.0,
+    648.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ff6a5a",
+    "radius": 80,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o382",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    7008.0,
+    656.0,
+    384.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o383",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6696.0,
+    664.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 70,
+    "flicker": 0.25,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o384",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    7192.0,
+    584.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 70,
+    "flicker": 0.25,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o385",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    7768.0,
+    664.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 70,
+    "flicker": 0.25,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o386",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    6532.0,
+    712.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Remontoirs : frappez chaque clé avant que son ressort se vide. Il faut qu'elles soient toutes remontées en même temps.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o387",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    8039.0,
+    720.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o388",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7962.0,
+    612.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o389",
+   "type": "moving_platform",
+   "layer": "gameplay",
+   "rect": [
+    8176.0,
+    736.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "dx": 0,
+    "dy": -224,
+    "speed": 60,
+    "wait": 2.0,
+    "phase": 0.0,
+    "active": false,
+    "triggered": false,
+    "oneway": false
+   }
+  },
+  {
+   "id": "o390",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    8116.0,
+    712.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Monte-charge : il démarre quand 3 joueurs sont dessus, puis fait la navette tout seul.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o391",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    8216.0,
+    680.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 100,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o392",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    4632.0,
+    632.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o393",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    5016.0,
+    632.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o394",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    5400.0,
+    632.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o395",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    5784.0,
+    632.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o396",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6168.0,
+    632.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o397",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    5076.0,
+    712.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "glow_fern",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o398",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    5960.0,
+    720.0,
+    16.0,
+    16.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "mushroom_small",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o399",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6312.0,
+    720.0,
+    16.0,
+    16.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "mushroom_small",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o400",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6552.0,
+    632.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o401",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6936.0,
+    632.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o402",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    7320.0,
+    632.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o403",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    7704.0,
+    632.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o404",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    8088.0,
+    632.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o405",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7000.0,
+    720.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "sprite": "glow_flowers",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o406",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    8224.0,
+    712.0,
+    32.0,
+    24.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "mushroom_cluster",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o407",
+   "type": "checkpoint",
+   "layer": "gameplay",
+   "rect": [
+    324.0,
+    464.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "label": "Quatrième étage, ouest"
+   }
+  },
+  {
+   "id": "o408",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    410.0,
+    474.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 2
+   }
+  },
+  {
+   "id": "o409",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    688.0,
+    432.0,
+    272.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o410",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1184.0,
+    432.0,
+    272.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o411",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    912.0,
+    368.0,
+    304.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o412",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    599.0,
+    496.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o413",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    791.0,
+    496.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o414",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    808.0,
+    412.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "frost_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o415",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    682.0,
+    388.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o416",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    954.0,
+    388.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o417",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    983.0,
+    496.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o418",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    1304.0,
+    412.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o419",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    1210.0,
+    388.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "frost_wisp",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o420",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    1482.0,
+    388.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o421",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    1367.0,
+    496.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o422",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    1000.0,
+    348.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o423",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    1304.0,
+    412.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "frost_bloom",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o424",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    1722.0,
+    388.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o425",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    1738.0,
+    452.0,
+    44.0,
+    60.0
+   ],
+   "props": {
+    "enemy": "thornwarden",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o426",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    599.0,
+    496.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o427",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    1304.0,
+    412.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o428",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    954.0,
+    388.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o429",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    772.0,
+    448.0,
+    56.0,
+    64.0
+   ],
+   "props": {
+    "enemy": "spore_queen",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o430",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    970.0,
+    452.0,
+    44.0,
+    60.0
+   ],
+   "props": {
+    "enemy": "echo_thornwarden",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o431",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    808.0,
+    412.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o432",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    1482.0,
+    388.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o433",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    1722.0,
+    388.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "frost_wisp",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o434",
+   "type": "combat_zone",
+   "layer": "gameplay",
+   "rect": [
+    496.0,
+    320.0,
+    1392.0,
+    192.0
+   ],
+   "props": {
+    "doors": "",
+    "waves": "o412,o413,o414,o415,o416;o417,o418,o419,o420;o421,o422,o423,o424;o425,o426,o427,o428;o429,o430,o431,o432,o433",
+    "lockCamera": false,
+    "music": "",
+    "ambush": true
+   }
+  },
+  {
+   "id": "o435",
+   "type": "energy_orb",
+   "layer": "gameplay",
+   "rect": [
+    1082.0,
+    410.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 40
+   }
+  },
+  {
+   "id": "o436",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1904.0,
+    320.0,
+    16.0,
+    128.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o437",
+   "type": "door",
+   "layer": "gameplay",
+   "rect": [
+    1904.0,
+    448.0,
+    16.0,
+    64.0
+   ],
+   "props": {
+    "open": false
+   }
+  },
+  {
+   "id": "o438",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1896.0,
+    424.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ff6a5a",
+    "radius": 80,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o439",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3104.0,
+    432.0,
+    304.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o440",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    2516.0,
+    488.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Pressoir : Interagir lance sa réparation. Défendez-le jusqu'au bout : trop abîmé, la réparation recule.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o441",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2792.0,
+    408.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 140,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o442",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3559.0,
+    496.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o443",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3482.0,
+    388.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o444",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3680.0,
+    464.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o445",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3744.0,
+    416.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o446",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3680.0,
+    368.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o447",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3744.0,
+    320.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o448",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    3828.0,
+    488.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Escalier vers le cinquième étage",
+    "auto": true
+   }
+  },
+  {
+   "id": "o449",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    152.0,
+    408.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o450",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    536.0,
+    408.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o451",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    920.0,
+    408.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o452",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1304.0,
+    408.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o453",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1688.0,
+    408.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o454",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2072.0,
+    408.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o455",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2456.0,
+    408.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o456",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2840.0,
+    408.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o457",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3224.0,
+    408.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o458",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3608.0,
+    408.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o459",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2160.0,
+    464.0,
+    32.0,
+    48.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "mushroom_tall",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o460",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3752.0,
+    496.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "sprite": "mushroom_small",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o461",
+   "type": "checkpoint",
+   "layer": "gameplay",
+   "rect": [
+    8020.0,
+    464.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "label": "Quatrième étage, est"
+   }
+  },
+  {
+   "id": "o462",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    7946.0,
+    474.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 2
+   }
+  },
+  {
+   "id": "o463",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    7424.0,
+    432.0,
+    272.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o464",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    6928.0,
+    432.0,
+    272.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o465",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    7168.0,
+    368.0,
+    304.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o466",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7751.0,
+    496.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o467",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7544.0,
+    412.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o468",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7048.0,
+    412.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o469",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7674.0,
+    388.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o470",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7367.0,
+    496.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o471",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7175.0,
+    496.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o472",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7048.0,
+    412.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "frost_bloom",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o473",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7146.0,
+    388.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o474",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6983.0,
+    496.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o475",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6791.0,
+    496.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o476",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7352.0,
+    348.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o477",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6634.0,
+    388.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "frost_wisp",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o478",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6578.0,
+    448.0,
+    60.0,
+    64.0
+   ],
+   "props": {
+    "enemy": "mycelia",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o479",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7751.0,
+    496.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o480",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7048.0,
+    412.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o481",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7402.0,
+    388.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o482",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7546.0,
+    452.0,
+    44.0,
+    60.0
+   ],
+   "props": {
+    "enemy": "thornwarden",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o483",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7346.0,
+    448.0,
+    60.0,
+    64.0
+   ],
+   "props": {
+    "enemy": "echo_mycelia",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o484",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7544.0,
+    412.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "frost_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o485",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6874.0,
+    388.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o486",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6634.0,
+    388.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o487",
+   "type": "combat_zone",
+   "layer": "gameplay",
+   "rect": [
+    6496.0,
+    320.0,
+    1392.0,
+    192.0
+   ],
+   "props": {
+    "doors": "",
+    "waves": "o466,o467,o468,o469;o470,o471,o472,o473;o474,o475,o476,o477;o478,o479,o480,o481;o482,o483,o484,o485,o486",
+    "lockCamera": false,
+    "music": "",
+    "ambush": true
+   }
+  },
+  {
+   "id": "o488",
+   "type": "energy_orb",
+   "layer": "gameplay",
+   "rect": [
+    7274.0,
+    410.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 40
+   }
+  },
+  {
+   "id": "o489",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6464.0,
+    320.0,
+    16.0,
+    128.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o490",
+   "type": "door",
+   "layer": "gameplay",
+   "rect": [
+    6464.0,
+    448.0,
+    16.0,
+    64.0
+   ],
+   "props": {
+    "open": false
+   }
+  },
+  {
+   "id": "o491",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6456.0,
+    424.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ff6a5a",
+    "radius": 80,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o492",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    5472.0,
+    432.0,
+    384.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o493",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6024.0,
+    472.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 60,
+    "flicker": 0.3,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o494",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    5560.0,
+    392.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 60,
+    "flicker": 0.3,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o495",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    5032.0,
+    472.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 60,
+    "flicker": 0.3,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o496",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5394.0,
+    448.0,
+    60.0,
+    64.0
+   ],
+   "props": {
+    "enemy": "echo_mycelia",
+    "faceLeft": true,
+    "patrol": 80,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o497",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5258.0,
+    404.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": true,
+    "patrol": 80,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o498",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    6244.0,
+    488.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Pièces : Interagir pour en prendre une, puis la porter au mécanisme du puits (on peut sauter dans le puits). En portant : ni dash ni tir ; touché, vous la lâchez.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o499",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    4576.0,
+    464.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o500",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    4640.0,
+    416.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o501",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    4576.0,
+    368.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o502",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    4640.0,
+    320.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o503",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    4724.0,
+    488.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Escalier vers le cinquième étage",
+    "auto": true
+   }
+  },
+  {
+   "id": "o504",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6552.0,
+    408.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o505",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6936.0,
+    408.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o506",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    7320.0,
+    408.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o507",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    7704.0,
+    408.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o508",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    8088.0,
+    408.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o509",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6816.0,
+    488.0,
+    32.0,
+    24.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "mushroom_cluster",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o510",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7344.0,
+    488.0,
+    32.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "mushroom_cluster",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o511",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    8224.0,
+    464.0,
+    32.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "crystal_big",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o512",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    4632.0,
+    408.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o513",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    5016.0,
+    408.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o514",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    5400.0,
+    408.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o515",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    5784.0,
+    408.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o516",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6168.0,
+    408.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o517",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    4900.0,
+    488.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "glow_fern",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o518",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    5256.0,
+    496.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "sprite": "glow_flowers",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o519",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6128.0,
+    488.0,
+    32.0,
+    24.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "mushroom_cluster",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o520",
+   "type": "checkpoint",
+   "layer": "gameplay",
+   "rect": [
+    3540.0,
+    240.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "label": "Cinquième étage, ouest"
+   }
+  },
+  {
+   "id": "o521",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    3466.0,
+    250.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 2
+   }
+  },
+  {
+   "id": "o522",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2944.0,
+    208.0,
+    272.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o523",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2448.0,
+    208.0,
+    272.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o524",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2688.0,
+    144.0,
+    304.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o525",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3271.0,
+    272.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o526",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3079.0,
+    272.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o527",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3064.0,
+    188.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o528",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2568.0,
+    188.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o529",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3194.0,
+    164.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o530",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2887.0,
+    272.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o531",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2568.0,
+    188.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "frost_bloom",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o532",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2872.0,
+    124.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o533",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2666.0,
+    164.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o534",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2394.0,
+    164.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "frost_wisp",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o535",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2484.0,
+    224.0,
+    56.0,
+    64.0
+   ],
+   "props": {
+    "enemy": "spore_queen",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o536",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2311.0,
+    272.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o537",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2872.0,
+    124.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o538",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2154.0,
+    164.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o539",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2119.0,
+    272.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o540",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2568.0,
+    188.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o541",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3064.0,
+    188.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "frost_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o542",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2922.0,
+    164.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o543",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3058.0,
+    224.0,
+    60.0,
+    64.0
+   ],
+   "props": {
+    "enemy": "mycelia",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o544",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2874.0,
+    228.0,
+    44.0,
+    60.0
+   ],
+   "props": {
+    "enemy": "thornwarden",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o545",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2676.0,
+    224.0,
+    56.0,
+    64.0
+   ],
+   "props": {
+    "enemy": "echo_spore_queen",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o546",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3064.0,
+    188.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o547",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2394.0,
+    164.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o548",
+   "type": "combat_zone",
+   "layer": "gameplay",
+   "rect": [
+    2016.0,
+    96.0,
+    1392.0,
+    192.0
+   ],
+   "props": {
+    "doors": "",
+    "waves": "o525,o526,o527,o528,o529;o530,o531,o532,o533,o534;o535,o536,o537,o538;o539,o540,o541,o542;o543,o544,o545,o546,o547",
+    "lockCamera": false,
+    "music": "",
+    "ambush": true
+   }
+  },
+  {
+   "id": "o549",
+   "type": "energy_orb",
+   "layer": "gameplay",
+   "rect": [
+    2794.0,
+    186.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 40
+   }
+  },
+  {
+   "id": "o550",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1984.0,
+    96.0,
+    16.0,
+    128.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o551",
+   "type": "door",
+   "layer": "gameplay",
+   "rect": [
+    1984.0,
+    224.0,
+    16.0,
+    64.0
+   ],
+   "props": {
+    "open": false
+   }
+  },
+  {
+   "id": "o552",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1976.0,
+    200.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ff6a5a",
+    "radius": 80,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o553",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    992.0,
+    208.0,
+    384.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o554",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1656.0,
+    216.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 70,
+    "flicker": 0.25,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o555",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1160.0,
+    136.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 70,
+    "flicker": 0.25,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o556",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    584.0,
+    216.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 70,
+    "flicker": 0.25,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o557",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    1812.0,
+    264.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Remontoirs : frappez chaque clé avant que son ressort se vide. Il faut qu'elles soient toutes remontées en même temps.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o558",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    312.0,
+    268.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o559",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    394.0,
+    164.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o560",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2072.0,
+    184.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o561",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2456.0,
+    184.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o562",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2840.0,
+    184.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o563",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3224.0,
+    184.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o564",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3608.0,
+    184.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o565",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2344.0,
+    272.0,
+    16.0,
+    16.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "glow_flowers",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o566",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2696.0,
+    272.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "sprite": "glow_flowers",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o567",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3568.0,
+    240.0,
+    32.0,
+    48.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "mushroom_tall",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o568",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    152.0,
+    184.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o569",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    536.0,
+    184.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o570",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    920.0,
+    184.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o571",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1304.0,
+    184.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o572",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1688.0,
+    184.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o573",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    416.0,
+    264.0,
+    32.0,
+    24.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "mushroom_cluster",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o574",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    592.0,
+    264.0,
+    32.0,
+    24.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "mushroom_cluster",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o575",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    944.0,
+    240.0,
+    32.0,
+    48.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "crystal_big",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o576",
+   "type": "checkpoint",
+   "layer": "gameplay",
+   "rect": [
+    4804.0,
+    240.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "label": "Cinquième étage, est"
+   }
+  },
+  {
+   "id": "o577",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    4890.0,
+    250.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 2
+   }
+  },
+  {
+   "id": "o578",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    5168.0,
+    208.0,
+    272.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o579",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    5664.0,
+    208.0,
+    272.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o580",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    5392.0,
+    144.0,
+    304.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o581",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5079.0,
+    272.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o582",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5288.0,
+    188.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "frost_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o583",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5784.0,
+    188.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o584",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5162.0,
+    164.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o585",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5434.0,
+    164.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o586",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5463.0,
+    272.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o587",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5655.0,
+    272.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o588",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5784.0,
+    188.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o589",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5690.0,
+    164.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "frost_wisp",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o590",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5962.0,
+    164.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o591",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5834.0,
+    228.0,
+    44.0,
+    60.0
+   ],
+   "props": {
+    "enemy": "thornwarden",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o592",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6039.0,
+    272.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o593",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5480.0,
+    124.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "sporeflower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o594",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6202.0,
+    164.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o595",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6231.0,
+    272.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o596",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5079.0,
+    272.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "burrower",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o597",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5784.0,
+    188.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "frost_bloom",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o598",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5434.0,
+    164.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "eclat_stellaire",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o599",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5690.0,
+    164.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "frost_wisp",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o600",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5252.0,
+    224.0,
+    56.0,
+    64.0
+   ],
+   "props": {
+    "enemy": "spore_queen",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o601",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5450.0,
+    228.0,
+    44.0,
+    60.0
+   ],
+   "props": {
+    "enemy": "echo_thornwarden",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o602",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5634.0,
+    224.0,
+    60.0,
+    64.0
+   ],
+   "props": {
+    "enemy": "echo_mycelia",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o603",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5288.0,
+    188.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "cinder_bloom",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o604",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5962.0,
+    164.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "photophore",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": true,
+    "boss": false
+   }
+  },
+  {
+   "id": "o605",
+   "type": "combat_zone",
+   "layer": "gameplay",
+   "rect": [
+    4976.0,
+    96.0,
+    1392.0,
+    192.0
+   ],
+   "props": {
+    "doors": "",
+    "waves": "o581,o582,o583,o584,o585;o586,o587,o588,o589,o590;o591,o592,o593,o594;o595,o596,o597,o598,o599;o600,o601,o602,o603,o604",
+    "lockCamera": false,
+    "music": "",
+    "ambush": true
+   }
+  },
+  {
+   "id": "o606",
+   "type": "energy_orb",
+   "layer": "gameplay",
+   "rect": [
+    5562.0,
+    186.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 40
+   }
+  },
+  {
+   "id": "o607",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6384.0,
+    96.0,
+    16.0,
+    128.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o608",
+   "type": "door",
+   "layer": "gameplay",
+   "rect": [
+    6384.0,
+    224.0,
+    16.0,
+    64.0
+   ],
+   "props": {
+    "open": false
+   }
+  },
+  {
+   "id": "o609",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6376.0,
+    200.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ff6a5a",
+    "radius": 80,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o610",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    7008.0,
+    208.0,
+    384.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o611",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6680.0,
+    248.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 80,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o612",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    7176.0,
+    168.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 80,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o613",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    7576.0,
+    248.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 80,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o614",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    6500.0,
+    264.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Plaques : tenez-les toutes en même temps pendant qu'un autre joueur actionne le levier (Interagir).",
+    "auto": true
+   }
+  },
+  {
+   "id": "o615",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    7880.0,
+    232.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#39f0d8",
+    "radius": 70,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o616",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    8040.0,
+    268.0,
+    16.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "frost_bloom",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o617",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7962.0,
+    164.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "frost_wisp",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o618",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    4632.0,
+    184.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o619",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    5016.0,
+    184.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o620",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    5400.0,
+    184.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o621",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    5784.0,
+    184.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o622",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6168.0,
+    184.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o623",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    5076.0,
+    264.0,
+    24.0,
+    24.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "glow_fern",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o624",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    5256.0,
+    272.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "sprite": "mushroom_small",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o625",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    5608.0,
+    272.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "sprite": "glow_flowers",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o626",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6312.0,
+    272.0,
+    16.0,
+    16.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "mushroom_small",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o627",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6552.0,
+    184.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o628",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6936.0,
+    184.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o629",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    7320.0,
+    184.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o630",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    7704.0,
+    184.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o631",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    8088.0,
+    184.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 110,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o632",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6824.0,
+    272.0,
+    16.0,
+    16.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "glow_flowers",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o633",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6992.0,
+    240.0,
+    32.0,
+    48.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "mushroom_tall",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o634",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7704.0,
+    272.0,
+    16.0,
+    16.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "mushroom_small",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o635",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7872.0,
+    264.0,
+    32.0,
+    24.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "mushroom_cluster",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o636",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    8228.0,
+    264.0,
+    24.0,
+    24.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "glow_fern",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o637",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3984.0,
+    1136.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o638",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    4336.0,
+    1136.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o639",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    4112.0,
+    1088.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o640",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    4244.0,
+    1064.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Portail vers : Arène du Jardinier (il s'ouvre quand le monde est réparé)",
+    "auto": true
+   }
+  },
+  {
+   "id": "o641",
+   "type": "player_start",
+   "layer": "gameplay",
+   "rect": [
+    3915.0,
+    1162.0,
+    10.0,
+    22.0
+   ]
+  },
+  {
+   "id": "o642",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    4084.0,
+    1160.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Le puits : le mécanisme brisé se répare ici, mission après mission ; chaque étage le voit de son balcon. À 100 %, le portail s'ouvre.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o643",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    4184.0,
+    1096.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 160,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o644",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    4184.0,
+    872.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 160,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o645",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    4184.0,
+    648.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 160,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o646",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    4184.0,
+    424.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 160,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o647",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    4184.0,
+    200.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c8ffb0",
+    "radius": 160,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o648",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    3904.0,
+    96.0,
+    576.0,
+    1088.0
+   ],
+   "props": {
+    "effect": "spores",
+    "rate": 2.4
+   }
+  },
+  {
+   "id": "o649",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    0.0,
+    64.0,
+    1120.0,
+    352.0
+   ],
+   "props": {
+    "effect": "spores",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o650",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    1120.0,
+    64.0,
+    1120.0,
+    352.0
+   ],
+   "props": {
+    "effect": "spores",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o651",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    2240.0,
+    64.0,
+    1120.0,
+    352.0
+   ],
+   "props": {
+    "effect": "spores",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o652",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    3360.0,
+    64.0,
+    1120.0,
+    352.0
+   ],
+   "props": {
+    "effect": "spores",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o653",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    4480.0,
+    64.0,
+    1120.0,
+    352.0
+   ],
+   "props": {
+    "effect": "spores",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o654",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    5600.0,
+    64.0,
+    1120.0,
+    352.0
+   ],
+   "props": {
+    "effect": "spores",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o655",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    6720.0,
+    64.0,
+    1120.0,
+    352.0
+   ],
+   "props": {
+    "effect": "spores",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o656",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    7840.0,
+    64.0,
+    544.0,
+    352.0
+   ],
+   "props": {
+    "effect": "spores",
+    "rate": 1.2
+   }
+  }
+ ],
+ "events": [
+  {
+   "id": "ev1",
+   "source": "o82",
+   "trigger": "cleared",
+   "once": true,
+   "actions": [
+    {
+     "type": "hint",
+     "params": {
+      "text": "L'embuscade du premier étage (ouest) est repoussée !",
+      "duration": 3.5
+     }
+    }
+   ],
+   "delay": 0.6
+  },
+  {
+   "id": "ev2",
+   "source": "o142",
+   "trigger": "cleared",
+   "once": true,
+   "actions": [
+    {
+     "type": "hint",
+     "params": {
+      "text": "L'embuscade du premier étage (est) est repoussée !",
+      "duration": 3.5
+     }
+    }
+   ],
+   "delay": 0.6
+  },
+  {
+   "id": "ev3",
+   "source": "o201",
+   "trigger": "cleared",
+   "once": true,
+   "actions": [
+    {
+     "type": "hint",
+     "params": {
+      "text": "L'embuscade du deuxième étage (ouest) est repoussée !",
+      "duration": 3.5
+     }
+    }
+   ],
+   "delay": 0.6
+  },
+  {
+   "id": "ev4",
+   "source": "o256",
+   "trigger": "cleared",
+   "once": true,
+   "actions": [
+    {
+     "type": "hint",
+     "params": {
+      "text": "L'embuscade du deuxième étage (est) est repoussée !",
+      "duration": 3.5
+     }
+    }
+   ],
+   "delay": 0.6
+  },
+  {
+   "id": "ev5",
+   "source": "o318",
+   "trigger": "cleared",
+   "once": true,
+   "actions": [
+    {
+     "type": "hint",
+     "params": {
+      "text": "L'embuscade du troisième étage (ouest) est repoussée !",
+      "duration": 3.5
+     }
+    }
+   ],
+   "delay": 0.6
+  },
+  {
+   "id": "ev6",
+   "source": "o377",
+   "trigger": "cleared",
+   "once": true,
+   "actions": [
+    {
+     "type": "hint",
+     "params": {
+      "text": "L'embuscade du troisième étage (est) est repoussée !",
+      "duration": 3.5
+     }
+    }
+   ],
+   "delay": 0.6
+  },
+  {
+   "id": "ev7",
+   "source": "o434",
+   "trigger": "cleared",
+   "once": true,
+   "actions": [
+    {
+     "type": "hint",
+     "params": {
+      "text": "L'embuscade du quatrième étage (ouest) est repoussée !",
+      "duration": 3.5
+     }
+    }
+   ],
+   "delay": 0.6
+  },
+  {
+   "id": "ev8",
+   "source": "o487",
+   "trigger": "cleared",
+   "once": true,
+   "actions": [
+    {
+     "type": "hint",
+     "params": {
+      "text": "L'embuscade du quatrième étage (est) est repoussée !",
+      "duration": 3.5
+     }
+    }
+   ],
+   "delay": 0.6
+  },
+  {
+   "id": "ev9",
+   "source": "o548",
+   "trigger": "cleared",
+   "once": true,
+   "actions": [
+    {
+     "type": "hint",
+     "params": {
+      "text": "L'embuscade du cinquième étage (ouest) est repoussée !",
+      "duration": 3.5
+     }
+    }
+   ],
+   "delay": 0.6
+  },
+  {
+   "id": "ev10",
+   "source": "o605",
+   "trigger": "cleared",
+   "once": true,
+   "actions": [
+    {
+     "type": "hint",
+     "params": {
+      "text": "L'embuscade du cinquième étage (est) est repoussée !",
+      "duration": 3.5
+     }
+    }
+   ],
+   "delay": 0.6
+  }
+ ],
+ "intro": {},
+ "outro": {},
+ "metadata": {
+  "generator": "tools/levelgen/raid_horloger.py",
+  "raid": {
+   "branch": "horloger_serre",
+   "zone": 1,
+   "spawns": {
+    "cp:o56": [
+     [
+      3552,
+      1184
+     ]
+    ],
+    "cp:o117": [
+     [
+      4816,
+      1184
+     ]
+    ],
+    "cp:o177": [
+     [
+      336,
+      960
+     ]
+    ],
+    "cp:o231": [
+     [
+      8032,
+      960
+     ]
+    ],
+    "cp:o292": [
+     [
+      3552,
+      736
+     ]
+    ],
+    "cp:o351": [
+     [
+      4816,
+      736
+     ]
+    ],
+    "cp:o407": [
+     [
+      336,
+      512
+     ]
+    ],
+    "cp:o461": [
+     [
+      8032,
+      512
+     ]
+    ],
+    "cp:o520": [
+     [
+      3552,
+      288
+     ]
+    ],
+    "cp:o576": [
+     [
+      4816,
+      288
+     ]
+    ],
+    "2": [
+     [
+      4128,
+      1088
+     ],
+     [
+      4256,
+      1088
+     ]
+    ],
+    "9": [
+     [
+      4128,
+      1088
+     ],
+     [
+      4256,
+      1088
+     ]
+    ],
+    "start": [
+     [
+      3920,
+      1184
+     ],
+     [
+      3984,
+      1184
+     ],
+     [
+      4400,
+      1184
+     ],
+     [
+      4464,
+      1184
+     ]
+    ]
+   },
+   "passages": [
+    {
+     "id": "p1_2",
+     "to": 2,
+     "rect": [
+      4160,
+      1024,
+      64,
+      64
+     ],
+     "lock": "repair",
+     "door": "",
+     "via": 9
+    }
+   ],
+   "objectives": [
+    {
+     "id": "serre_embuscade_1_ouest",
+     "source": "o82",
+     "trigger": "cleared"
+    },
+    {
+     "id": "serre_embuscade_1_est",
+     "source": "o142",
+     "trigger": "cleared"
+    },
+    {
+     "id": "serre_embuscade_2_ouest",
+     "source": "o201",
+     "trigger": "cleared"
+    },
+    {
+     "id": "serre_embuscade_2_est",
+     "source": "o256",
+     "trigger": "cleared"
+    },
+    {
+     "id": "serre_embuscade_3_ouest",
+     "source": "o318",
+     "trigger": "cleared"
+    },
+    {
+     "id": "serre_embuscade_3_est",
+     "source": "o377",
+     "trigger": "cleared"
+    },
+    {
+     "id": "serre_embuscade_4_ouest",
+     "source": "o434",
+     "trigger": "cleared"
+    },
+    {
+     "id": "serre_embuscade_4_est",
+     "source": "o487",
+     "trigger": "cleared"
+    },
+    {
+     "id": "serre_embuscade_5_ouest",
+     "source": "o548",
+     "trigger": "cleared"
+    },
+    {
+     "id": "serre_embuscade_5_est",
+     "source": "o605",
+     "trigger": "cleared"
+    }
+   ],
+   "magma": {
+    "zone": "magma_flow",
+    "period": 75.0,
+    "first": 50.0,
+    "warn": 3.0,
+    "duration": 6.0,
+    "name": "Poussée des ronces",
+    "hint": "montez sur les corniches",
+    "message": "Les ronces jaillissent du sol ! Restez en hauteur"
+   },
+   "sealed": null,
+   "missions": [
+    {
+     "id": "serre_grande_roue",
+     "kind": "defend",
+     "mechanism": [
+      4096,
+      1056,
+      192,
+      128
+     ],
+     "seconds": 50.0,
+     "hp": 120,
+     "radius": 112,
+     "damage": 3,
+     "every": 14.0,
+     "waves": [
+      [
+       {
+        "enemy": "burrower",
+        "at": [
+         3904,
+         1184
+        ]
+       },
+       {
+        "enemy": "photophore",
+        "at": [
+         4492,
+         1024
+        ]
+       },
+       {
+        "enemy": "eclat_stellaire",
+        "at": [
+         4192,
+         1024
+        ]
+       }
+      ],
+      [
+       {
+        "enemy": "burrower",
+        "at": [
+         4480,
+         1184
+        ]
+       },
+       {
+        "enemy": "frost_wisp",
+        "at": [
+         4204,
+         1024
+        ]
+       }
+      ],
+      [
+       {
+        "enemy": "thornwarden",
+        "at": [
+         3904,
+         1184
+        ]
+       },
+       {
+        "enemy": "photophore",
+        "at": [
+         4204,
+         1024
+        ]
+       }
+      ],
+      [
+       {
+        "enemy": "burrower",
+        "at": [
+         4480,
+         1184
+        ]
+       },
+       {
+        "enemy": "eclat_stellaire",
+        "at": [
+         3916,
+         1024
+        ]
+       },
+       {
+        "enemy": "photophore",
+        "at": [
+         4192,
+         1024
+        ]
+       }
+      ]
+     ],
+     "ambushes": [
+      "serre_embuscade_1_ouest",
+      "serre_embuscade_1_est"
+     ],
+     "label": "Défendre la grande roue du puits pendant sa réparation",
+     "name": "Défendre la grande roue du puits pendant sa réparation"
+    },
+    {
+     "id": "serre_remontoirs_1_ouest",
+     "kind": "wind",
+     "keys": [
+      [
+       1652,
+       1136,
+       24,
+       48
+      ],
+      [
+       1156,
+       1056,
+       24,
+       48
+      ],
+      [
+       580,
+       1136,
+       24,
+       48
+      ]
+     ],
+     "seconds": 24.0,
+     "ambushes": [
+      "serre_embuscade_1_ouest"
+     ],
+     "every": 22.0,
+     "waves": [
+      [
+       {
+        "enemy": "echo_thornwarden",
+        "at": [
+         1824,
+         1184
+        ]
+       },
+       {
+        "enemy": "photophore",
+        "at": [
+         1120,
+         1072
+        ]
+       }
+      ],
+      [
+       {
+        "enemy": "burrower",
+        "at": [
+         400,
+         1184
+        ]
+       },
+       {
+        "enemy": "eclat_stellaire",
+        "at": [
+         1120,
+         1072
+        ]
+       },
+       {
+        "enemy": "frost_wisp",
+        "at": [
+         1136,
+         1072
+        ]
+       }
+      ]
+     ],
+     "label": "Remonter les clés du premier étage (Ouest, toutes en même temps)",
+     "name": "Remonter les clés du premier étage"
+    },
+    {
+     "id": "serre_plaques_1_est",
+     "kind": "hold",
+     "plates": [
+      {
+       "rect": [
+        6592,
+        1120,
+        192,
+        64
+       ],
+       "players": 2
+      },
+      {
+       "rect": [
+        7088,
+        1040,
+        192,
+        64
+       ],
+       "players": 2
+      },
+      {
+       "rect": [
+        7504,
+        1120,
+        160,
+        64
+       ],
+       "players": 1
+      }
+     ],
+     "lever": [
+      7876,
+      1136,
+      24,
+      48
+     ],
+     "ambushes": [
+      "serre_embuscade_1_est"
+     ],
+     "every": 22.0,
+     "waves": [
+      [
+       {
+        "enemy": "thornwarden",
+        "at": [
+         7968,
+         1184
+        ]
+       },
+       {
+        "enemy": "eclat_stellaire",
+        "at": [
+         7280,
+         1072
+        ]
+       }
+      ],
+      [
+       {
+        "enemy": "burrower",
+        "at": [
+         6544,
+         1184
+        ]
+       },
+       {
+        "enemy": "photophore",
+        "at": [
+         7280,
+         1072
+        ]
+       },
+       {
+        "enemy": "eclat_stellaire",
+        "at": [
+         7296,
+         1072
+        ]
+       }
+      ]
+     ],
+     "label": "Tenir les plaques du premier étage (Est) et actionner le levier",
+     "name": "Tenir les plaques du premier étage"
+    },
+    {
+     "id": "serre_rouages_2_ouest",
+     "kind": "carry",
+     "pieces": [
+      [
+       2336,
+       960
+      ],
+      [
+       2800,
+       880
+      ],
+      [
+       3328,
+       960
+      ]
+     ],
+     "need": 3,
+     "piece": "ressort",
+     "ambushes": [
+      "serre_embuscade_1_ouest",
+      "serre_embuscade_2_ouest"
+     ],
+     "label": "Rapporter les rouages du deuxième étage (Ouest) au mécanisme du puits",
+     "name": "Rapporter les rouages du deuxième étage"
+    },
+    {
+     "id": "serre_pressoir_2_est",
+     "kind": "defend",
+     "mechanism": [
+      5472,
+      864,
+      224,
+      96
+     ],
+     "seconds": 40.0,
+     "hp": 100,
+     "radius": 112,
+     "damage": 3,
+     "every": 14.0,
+     "waves": [
+      [
+       {
+        "enemy": "burrower",
+        "at": [
+         6304,
+         960
+        ]
+       },
+       {
+        "enemy": "photophore",
+        "at": [
+         4896,
+         848
+        ]
+       },
+       {
+        "enemy": "eclat_stellaire",
+        "at": [
+         5616,
+         848
+        ]
+       }
+      ],
+      [
+       {
+        "enemy": "burrower",
+        "at": [
+         4880,
+         960
+        ]
+       },
+       {
+        "enemy": "frost_wisp",
+        "at": [
+         5600,
+         848
+        ]
+       }
+      ],
+      [
+       {
+        "enemy": "echo_thornwarden",
+        "at": [
+         6304,
+         960
+        ]
+       },
+       {
+        "enemy": "eclat_stellaire",
+        "at": [
+         5600,
+         848
+        ]
+       }
+      ],
+      [
+       {
+        "enemy": "burrower",
+        "at": [
+         4880,
+         960
+        ]
+       },
+       {
+        "enemy": "burrower",
+        "at": [
+         6320,
+         960
+        ]
+       },
+       {
+        "enemy": "photophore",
+        "at": [
+         5616,
+         848
+        ]
+       }
+      ]
+     ],
+     "ambushes": [
+      "serre_embuscade_1_est",
+      "serre_embuscade_2_est"
+     ],
+     "label": "Défendre le pressoir du deuxième étage (Est) pendant sa réparation",
+     "name": "Défendre le pressoir du deuxième étage"
+    },
+    {
+     "id": "serre_plaques_3_ouest",
+     "kind": "hold",
+     "plates": [
+      {
+       "rect": [
+        1600,
+        672,
+        192,
+        64
+       ],
+       "players": 2
+      },
+      {
+       "rect": [
+        1104,
+        592,
+        192,
+        64
+       ],
+       "players": 2
+      },
+      {
+       "rect": [
+        720,
+        672,
+        160,
+        64
+       ],
+       "players": 1
+      }
+     ],
+     "lever": [
+      468,
+      688,
+      24,
+      48
+     ],
+     "ambushes": [
+      "serre_embuscade_1_ouest",
+      "serre_embuscade_2_ouest",
+      "serre_embuscade_3_ouest"
+     ],
+     "every": 22.0,
+     "waves": [
+      [
+       {
+        "enemy": "thornwarden",
+        "at": [
+         400,
+         736
+        ]
+       },
+       {
+        "enemy": "eclat_stellaire",
+        "at": [
+         1120,
+         624
+        ]
+       }
+      ],
+      [
+       {
+        "enemy": "burrower",
+        "at": [
+         1824,
+         736
+        ]
+       },
+       {
+        "enemy": "photophore",
+        "at": [
+         1120,
+         624
+        ]
+       },
+       {
+        "enemy": "eclat_stellaire",
+        "at": [
+         1136,
+         624
+        ]
+       }
+      ]
+     ],
+     "label": "Tenir les plaques du troisième étage (Ouest) et actionner le levier",
+     "name": "Tenir les plaques du troisième étage"
+    },
+    {
+     "id": "serre_remontoirs_3_est",
+     "kind": "wind",
+     "keys": [
+      [
+       6692,
+       688,
+       24,
+       48
+      ],
+      [
+       7188,
+       608,
+       24,
+       48
+      ],
+      [
+       7764,
+       688,
+       24,
+       48
+      ]
+     ],
+     "seconds": 24.0,
+     "ambushes": [
+      "serre_embuscade_1_est",
+      "serre_embuscade_2_est",
+      "serre_embuscade_3_est"
+     ],
+     "every": 22.0,
+     "waves": [
+      [
+       {
+        "enemy": "echo_thornwarden",
+        "at": [
+         6544,
+         736
+        ]
+       },
+       {
+        "enemy": "photophore",
+        "at": [
+         7280,
+         624
+        ]
+       }
+      ],
+      [
+       {
+        "enemy": "burrower",
+        "at": [
+         7968,
+         736
+        ]
+       },
+       {
+        "enemy": "eclat_stellaire",
+        "at": [
+         7280,
+         624
+        ]
+       },
+       {
+        "enemy": "frost_wisp",
+        "at": [
+         7296,
+         624
+        ]
+       }
+      ]
+     ],
+     "label": "Remonter les clés du troisième étage (Est, toutes en même temps)",
+     "name": "Remonter les clés du troisième étage"
+    },
+    {
+     "id": "serre_pressoir_4_ouest",
+     "kind": "defend",
+     "mechanism": [
+      2688,
+      416,
+      224,
+      96
+     ],
+     "seconds": 40.0,
+     "hp": 100,
+     "radius": 112,
+     "damage": 3,
+     "every": 14.0,
+     "waves": [
+      [
+       {
+        "enemy": "burrower",
+        "at": [
+         2064,
+         512
+        ]
+       },
+       {
+        "enemy": "photophore",
+        "at": [
+         3504,
+         400
+        ]
+       },
+       {
+        "enemy": "eclat_stellaire",
+        "at": [
+         2816,
+         400
+        ]
+       }
+      ],
+      [
+       {
+        "enemy": "burrower",
+        "at": [
+         3488,
+         512
+        ]
+       },
+       {
+        "enemy": "frost_wisp",
+        "at": [
+         2800,
+         400
+        ]
+       }
+      ],
+      [
+       {
+        "enemy": "echo_thornwarden",
+        "at": [
+         2064,
+         512
+        ]
+       },
+       {
+        "enemy": "eclat_stellaire",
+        "at": [
+         2800,
+         400
+        ]
+       }
+      ],
+      [
+       {
+        "enemy": "burrower",
+        "at": [
+         3488,
+         512
+        ]
+       },
+       {
+        "enemy": "burrower",
+        "at": [
+         2080,
+         512
+        ]
+       },
+       {
+        "enemy": "photophore",
+        "at": [
+         2816,
+         400
+        ]
+       }
+      ]
+     ],
+     "ambushes": [
+      "serre_embuscade_1_ouest",
+      "serre_embuscade_2_ouest",
+      "serre_embuscade_3_ouest",
+      "serre_embuscade_4_ouest"
+     ],
+     "label": "Défendre le pressoir du quatrième étage (Ouest) pendant sa réparation",
+     "name": "Défendre le pressoir du quatrième étage"
+    },
+    {
+     "id": "serre_rouages_4_est",
+     "kind": "carry",
+     "pieces": [
+      [
+       6032,
+       512
+      ],
+      [
+       5568,
+       432
+      ],
+      [
+       5040,
+       512
+      ]
+     ],
+     "need": 3,
+     "piece": "rouage",
+     "ambushes": [
+      "serre_embuscade_1_est",
+      "serre_embuscade_2_est",
+      "serre_embuscade_3_est",
+      "serre_embuscade_4_est"
+     ],
+     "label": "Rapporter les rouages du quatrième étage (Est) au mécanisme du puits",
+     "name": "Rapporter les rouages du quatrième étage"
+    },
+    {
+     "id": "serre_remontoirs_5_ouest",
+     "kind": "wind",
+     "keys": [
+      [
+       1652,
+       240,
+       24,
+       48
+      ],
+      [
+       1156,
+       160,
+       24,
+       48
+      ],
+      [
+       580,
+       240,
+       24,
+       48
+      ]
+     ],
+     "seconds": 24.0,
+     "ambushes": [
+      "serre_embuscade_1_ouest",
+      "serre_embuscade_2_ouest",
+      "serre_embuscade_3_ouest",
+      "serre_embuscade_4_ouest",
+      "serre_embuscade_5_ouest"
+     ],
+     "every": 22.0,
+     "waves": [
+      [
+       {
+        "enemy": "echo_thornwarden",
+        "at": [
+         1824,
+         288
+        ]
+       },
+       {
+        "enemy": "photophore",
+        "at": [
+         1120,
+         176
+        ]
+       }
+      ],
+      [
+       {
+        "enemy": "burrower",
+        "at": [
+         400,
+         288
+        ]
+       },
+       {
+        "enemy": "eclat_stellaire",
+        "at": [
+         1120,
+         176
+        ]
+       },
+       {
+        "enemy": "frost_wisp",
+        "at": [
+         1136,
+         176
+        ]
+       }
+      ]
+     ],
+     "label": "Remonter les clés du cinquième étage (Ouest, toutes en même temps)",
+     "name": "Remonter les clés du cinquième étage"
+    },
+    {
+     "id": "serre_plaques_5_est",
+     "kind": "hold",
+     "plates": [
+      {
+       "rect": [
+        6592,
+        224,
+        192,
+        64
+       ],
+       "players": 2
+      },
+      {
+       "rect": [
+        7088,
+        144,
+        192,
+        64
+       ],
+       "players": 2
+      },
+      {
+       "rect": [
+        7504,
+        224,
+        160,
+        64
+       ],
+       "players": 1
+      }
+     ],
+     "lever": [
+      7876,
+      240,
+      24,
+      48
+     ],
+     "ambushes": [
+      "serre_embuscade_1_est",
+      "serre_embuscade_2_est",
+      "serre_embuscade_3_est",
+      "serre_embuscade_4_est",
+      "serre_embuscade_5_est"
+     ],
+     "every": 22.0,
+     "waves": [
+      [
+       {
+        "enemy": "thornwarden",
+        "at": [
+         7968,
+         288
+        ]
+       },
+       {
+        "enemy": "eclat_stellaire",
+        "at": [
+         7280,
+         176
+        ]
+       }
+      ],
+      [
+       {
+        "enemy": "burrower",
+        "at": [
+         6544,
+         288
+        ]
+       },
+       {
+        "enemy": "photophore",
+        "at": [
+         7280,
+         176
+        ]
+       },
+       {
+        "enemy": "eclat_stellaire",
+        "at": [
+         7296,
+         176
+        ]
+       }
+      ]
+     ],
+     "label": "Tenir les plaques du cinquième étage (Est) et actionner le levier",
+     "name": "Tenir les plaques du cinquième étage"
+    }
+   ],
+   "well": {
+    "rect": [
+     3872,
+     64,
+     640,
+     1120
+    ],
+    "mechanism": [
+     4096,
+     1056,
+     192,
+     128
+    ],
+    "portal": "p1_2",
+    "balconies": [
+     [
+      3888,
+      1120,
+      48,
+      64
+     ],
+     [
+      4448,
+      1120,
+      48,
+      64
+     ],
+     [
+      3872,
+      896,
+      48,
+      64
+     ],
+     [
+      4464,
+      896,
+      48,
+      64
+     ],
+     [
+      3872,
+      672,
+      48,
+      64
+     ],
+     [
+      4464,
+      672,
+      48,
+      64
+     ],
+     [
+      3872,
+      448,
+      48,
+      64
+     ],
+     [
+      4464,
+      448,
+      48,
+      64
+     ],
+     [
+      3872,
+      224,
+      48,
+      64
+     ],
+     [
+      4464,
+      224,
+      48,
+      64
+     ]
+    ]
+   },
+   "gates": [
+    {
+     "id": "barrage_1_ouest",
+     "rect": [
+      1984,
+      992,
+      16,
+      192
+     ],
+     "doors": [
+      "o85"
+     ],
+     "ambushes": [
+      "serre_embuscade_1_ouest"
+     ]
+    },
+    {
+     "id": "barrage_1_est",
+     "rect": [
+      6384,
+      992,
+      16,
+      192
+     ],
+     "doors": [
+      "o145"
+     ],
+     "ambushes": [
+      "serre_embuscade_1_est"
+     ]
+    },
+    {
+     "id": "barrage_2_ouest",
+     "rect": [
+      1904,
+      768,
+      16,
+      192
+     ],
+     "doors": [
+      "o204"
+     ],
+     "ambushes": [
+      "serre_embuscade_1_ouest",
+      "serre_embuscade_2_ouest"
+     ]
+    },
+    {
+     "id": "barrage_2_est",
+     "rect": [
+      6464,
+      768,
+      16,
+      192
+     ],
+     "doors": [
+      "o259"
+     ],
+     "ambushes": [
+      "serre_embuscade_1_est",
+      "serre_embuscade_2_est"
+     ]
+    },
+    {
+     "id": "barrage_3_ouest",
+     "rect": [
+      1984,
+      544,
+      16,
+      192
+     ],
+     "doors": [
+      "o321"
+     ],
+     "ambushes": [
+      "serre_embuscade_1_ouest",
+      "serre_embuscade_2_ouest",
+      "serre_embuscade_3_ouest"
+     ]
+    },
+    {
+     "id": "barrage_3_est",
+     "rect": [
+      6384,
+      544,
+      16,
+      192
+     ],
+     "doors": [
+      "o380"
+     ],
+     "ambushes": [
+      "serre_embuscade_1_est",
+      "serre_embuscade_2_est",
+      "serre_embuscade_3_est"
+     ]
+    },
+    {
+     "id": "barrage_4_ouest",
+     "rect": [
+      1904,
+      320,
+      16,
+      192
+     ],
+     "doors": [
+      "o437"
+     ],
+     "ambushes": [
+      "serre_embuscade_1_ouest",
+      "serre_embuscade_2_ouest",
+      "serre_embuscade_3_ouest",
+      "serre_embuscade_4_ouest"
+     ]
+    },
+    {
+     "id": "barrage_4_est",
+     "rect": [
+      6464,
+      320,
+      16,
+      192
+     ],
+     "doors": [
+      "o490"
+     ],
+     "ambushes": [
+      "serre_embuscade_1_est",
+      "serre_embuscade_2_est",
+      "serre_embuscade_3_est",
+      "serre_embuscade_4_est"
+     ]
+    },
+    {
+     "id": "barrage_5_ouest",
+     "rect": [
+      1984,
+      96,
+      16,
+      192
+     ],
+     "doors": [
+      "o551"
+     ],
+     "ambushes": [
+      "serre_embuscade_1_ouest",
+      "serre_embuscade_2_ouest",
+      "serre_embuscade_3_ouest",
+      "serre_embuscade_4_ouest",
+      "serre_embuscade_5_ouest"
+     ]
+    },
+    {
+     "id": "barrage_5_est",
+     "rect": [
+      6384,
+      96,
+      16,
+      192
+     ],
+     "doors": [
+      "o608"
+     ],
+     "ambushes": [
+      "serre_embuscade_1_est",
+      "serre_embuscade_2_est",
+      "serre_embuscade_3_est",
+      "serre_embuscade_4_est",
+      "serre_embuscade_5_est"
+     ]
+    }
+   ],
+   "coop": [
+    {
+     "id": "monte_charge_2_ouest",
+     "rect": [
+      3696,
+      896,
+      96,
+      64
+     ],
+     "players": 3,
+     "targets": [
+      "o213"
+     ],
+     "action": "open",
+     "ambushes": [
+      "serre_embuscade_1_ouest",
+      "serre_embuscade_2_ouest"
+     ],
+     "label": "Monte-charge",
+     "message": "Le monte-charge démarre : il fait ensuite la navette tout seul"
+    },
+    {
+     "id": "monte_charge_3_est",
+     "rect": [
+      8176,
+      672,
+      96,
+      64
+     ],
+     "players": 3,
+     "targets": [
+      "o389"
+     ],
+     "action": "open",
+     "ambushes": [
+      "serre_embuscade_1_est",
+      "serre_embuscade_2_est",
+      "serre_embuscade_3_est"
+     ],
+     "label": "Monte-charge",
+     "message": "Le monte-charge démarre : il fait ensuite la navette tout seul"
+    }
+   ],
+   "checkpoints": [
+    "o56",
+    "o117",
+    "o177",
+    "o231",
+    "o292",
+    "o351",
+    "o407",
+    "o461",
+    "o520",
+    "o576"
+   ],
+   "grid": {
+    "floors": 5,
+    "sectors": 5,
+    "tops": [
+     1184,
+     960,
+     736,
+     512,
+     288
+    ],
+    "well": [
+     3872,
+     4512
+    ],
+    "side": 240,
+    "parts": [
+     {
+      "floor": 1,
+      "side": "ouest",
+      "x": [
+       1952,
+       3872
+      ],
+      "role": "ambush"
+     },
+     {
+      "floor": 1,
+      "side": "ouest",
+      "x": [
+       32,
+       1952
+      ],
+      "role": "wind"
+     },
+     {
+      "floor": 1,
+      "side": "est",
+      "x": [
+       4512,
+       6432
+      ],
+      "role": "ambush"
+     },
+     {
+      "floor": 1,
+      "side": "est",
+      "x": [
+       6432,
+       8352
+      ],
+      "role": "hold"
+     },
+     {
+      "floor": 2,
+      "side": "ouest",
+      "x": [
+       32,
+       1952
+      ],
+      "role": "ambush"
+     },
+     {
+      "floor": 2,
+      "side": "ouest",
+      "x": [
+       1952,
+       3872
+      ],
+      "role": "carry"
+     },
+     {
+      "floor": 2,
+      "side": "est",
+      "x": [
+       6432,
+       8352
+      ],
+      "role": "ambush"
+     },
+     {
+      "floor": 2,
+      "side": "est",
+      "x": [
+       4512,
+       6432
+      ],
+      "role": "defend"
+     },
+     {
+      "floor": 3,
+      "side": "ouest",
+      "x": [
+       1952,
+       3872
+      ],
+      "role": "ambush"
+     },
+     {
+      "floor": 3,
+      "side": "ouest",
+      "x": [
+       32,
+       1952
+      ],
+      "role": "hold"
+     },
+     {
+      "floor": 3,
+      "side": "est",
+      "x": [
+       4512,
+       6432
+      ],
+      "role": "ambush"
+     },
+     {
+      "floor": 3,
+      "side": "est",
+      "x": [
+       6432,
+       8352
+      ],
+      "role": "wind"
+     },
+     {
+      "floor": 4,
+      "side": "ouest",
+      "x": [
+       32,
+       1952
+      ],
+      "role": "ambush"
+     },
+     {
+      "floor": 4,
+      "side": "ouest",
+      "x": [
+       1952,
+       3872
+      ],
+      "role": "defend"
+     },
+     {
+      "floor": 4,
+      "side": "est",
+      "x": [
+       6432,
+       8352
+      ],
+      "role": "ambush"
+     },
+     {
+      "floor": 4,
+      "side": "est",
+      "x": [
+       4512,
+       6432
+      ],
+      "role": "carry"
+     },
+     {
+      "floor": 5,
+      "side": "ouest",
+      "x": [
+       1952,
+       3872
+      ],
+      "role": "ambush"
+     },
+     {
+      "floor": 5,
+      "side": "ouest",
+      "x": [
+       32,
+       1952
+      ],
+      "role": "wind"
+     },
+     {
+      "floor": 5,
+      "side": "est",
+      "x": [
+       4512,
+       6432
+      ],
+      "role": "ambush"
+     },
+     {
+      "floor": 5,
+      "side": "est",
+      "x": [
+       6432,
+       8352
+      ],
+      "role": "hold"
+     },
+     {
+      "floor": 0,
+      "side": "well",
+      "x": [
+       3872,
+       4512
+      ],
+      "role": "well"
+     }
+    ]
+   },
+   "repair": {
+    "law": "Les lianes poussent trop vite",
+    "calm": "Les lianes poussent de nouveau à leur rythme"
+   }
+  }
+ },
+ "killY": 1264,
+ "maxPowers": 4
+}

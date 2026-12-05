@@ -1,0 +1,104 @@
+{
+ "format": "cosmic.raid_horloger",
+ "revision": 1,
+ "raid": "horloger",
+ "comment": "Written by tools/levelgen/raid_horloger.py: raid 2, the Clockmaker (docs/HORLOGER.md), its six worlds in the order of the hours of its dial (open: a world whose map exists; closed: its reason), the final route and the Nameless (sealed until the six guardians fall). Never edit by hand.",
+ "name": "L'HORLOGER",
+ "minutes": 120,
+ "worlds": [
+  {
+   "part": "horloger_serre",
+   "id": "horloger_serre",
+   "dir": "serre",
+   "hour": 2,
+   "name": "La Serre d'Avant",
+   "law": "Les lianes poussent trop vite",
+   "calm": "Les lianes poussent de nouveau à leur rythme",
+   "boss": "Le Jardinier",
+   "boss_enemy": "jardinier",
+   "color": "#3fa85a",
+   "open": true,
+   "reason": ""
+  },
+  {
+   "part": "horloger_glacier",
+   "id": "horloger_glacier",
+   "dir": "glacier",
+   "hour": 4,
+   "name": "Le Glacier de Demain",
+   "law": "La neige tombe au ralenti",
+   "calm": "La neige retombe à sa vitesse",
+   "boss": "Le Colosse de givre",
+   "boss_enemy": "colosse_givre",
+   "color": "#80c8f2",
+   "open": false,
+   "reason": "Sa carte arrive avec les mécanismes d'horlogerie de la prochaine étape."
+  },
+  {
+   "part": "horloger_forge",
+   "id": "horloger_forge",
+   "dir": "forge",
+   "hour": 6,
+   "name": "La Forge en Boucle",
+   "law": "La même heure recommence sans fin",
+   "calm": "Les heures se suivent de nouveau",
+   "boss": "Le Forgeron-fourneau",
+   "boss_enemy": "forgeron_fourneau",
+   "color": "#e0701e",
+   "open": false,
+   "reason": "Sa carte arrive avec les mécanismes d'horlogerie de la prochaine étape."
+  },
+  {
+   "part": "horloger_ruines",
+   "id": "horloger_ruines",
+   "dir": "ruines",
+   "hour": 8,
+   "name": "Les Ruines d'Aethra",
+   "law": "Les pierres tombées remontent à rebours",
+   "calm": "Les pierres restent où elles tombent",
+   "boss": "Le Pèlerin",
+   "boss_enemy": "pelerin",
+   "color": "#8a52c8",
+   "open": false,
+   "reason": "Sa carte arrive avec les mécanismes d'horlogerie de la prochaine étape."
+  },
+  {
+   "part": "horloger_archives",
+   "id": "horloger_archives",
+   "dir": "archives",
+   "hour": 10,
+   "name": "Les Archives Figées",
+   "law": "Les pages restent figées entre deux secondes",
+   "calm": "Les pages retombent enfin",
+   "boss": "Le Bibliothécaire",
+   "boss_enemy": "bibliothecaire",
+   "color": "#9aa0ae",
+   "open": false,
+   "reason": "Sa carte arrive avec les mécanismes d'horlogerie de la prochaine étape."
+  },
+  {
+   "part": "horloger_cadran",
+   "id": "horloger_cadran",
+   "dir": "cadran",
+   "hour": 12,
+   "name": "Le Cadran Central",
+   "law": "Une aiguille longue comme une rue balaie le sol",
+   "calm": "L'aiguille bat de nouveau la seconde",
+   "boss": "La Sentinelle",
+   "boss_enemy": "sentinelle",
+   "color": "#e8d49a",
+   "open": false,
+   "reason": "Sa carte arrive avec les mécanismes d'horlogerie de la prochaine étape."
+  }
+ ],
+ "final": {
+  "id": "horloger_montee",
+  "name": "La Montée vers l'atelier",
+  "description": "Un parcours sans embuscade jusqu'à l'atelier de l'Horloger, ouvert quand les six gardiens sont tombés.",
+  "sealed": "La Montée vers l'atelier — prochaine version"
+ },
+ "innomme": {
+  "name": "L'Innommé",
+  "description": "Le vrai maître : une entité hors du temps qui sort du dôme. Combattu par tous les groupes ensemble."
+ }
+}

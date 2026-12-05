@@ -32,6 +32,7 @@ import { NO_REVIEWS, reviewSummaries } from "./raidReviews";
 import { CATALOGS, PARTS } from "./raidMap";
 import { bodiesOf, rewardsOf } from "./raidRewards";
 import { requireValidMap, resultSummaries } from "./raidWorld";
+import { HORLOGER_MINUTES, HORLOGER_PUBLIC, HORLOGER_RAID } from "./raidHorlogerCatalog";
 import { RULES, rateLimit } from "./ratelimit";
 import { Validator } from "./validate";
 
@@ -45,7 +46,8 @@ export const RAID_FORMATS = {
 export type RaidFormat = keyof typeof RAID_FORMATS;
 export const FORMAT_IDS = ["court", "standard", "legendaire"] as const;
 
-/** The raids the game knows (one for now). Texts in French, shown as they are. */
+/** The raids the game knows. Texts in French, shown as they are. Raid 2, « L'Horloger » (raidHorloger.ts): reserved to the
+ * administrators' tests while it is not complete (its events are never published: adminPublish). */
 export const RAIDS = {
     asterion: {
         id: "asterion",
@@ -56,6 +58,15 @@ export const RAIDS = {
             "Un titan cosmique avale les planètes de la bordure. Les clans l'affronteront ensemble, branche par branche, sur son propre corps, jusqu'à son cœur.",
         rewards_text:
             "Pyroclast (bras droit) : badge « Main de Pyroclast » à sa chute ; Skullmaw, Dreadfang, Heartbreaker, Voidworm, Graviton, Titanus (crâne, bras gauche, torse, abdomen, jambes) : un badge chacun à leur chute ; titre « Assaillant d'Asterion » pour 5 min de combat, titres de performance (score mixte : dégâts, soutien, mécanismes, objectifs, présence).",
+    },
+    horloger: {
+        id: "horloger",
+        name: "L'Horloger",
+        display_name: "L'HORLOGER",
+        display_title: "LA MONTRE DES SIX MONDES",
+        description:
+            "Une montre grande comme une lune près de Lyse : six mondes brisés sous son dôme. Les clans réparent ensemble chaque monde, mission après mission, puis affrontent son gardien, jusqu'à l'atelier de l'Horloger.",
+        rewards_text: "Raid réservé aux tests des administrateurs tant qu'il n'est pas complet.",
     },
 } as const;
 export type RaidId = keyof typeof RAIDS;
@@ -157,9 +168,10 @@ export function parseUtc(s: string): number | null {
 
 const iso = (ms: number) => new Date(ms).toISOString();
 
-/** lock_at and ends_at of an event starting at `startMs`. */
-export function timesOf(startMs: number, lockMinutes: number, format: RaidFormat): { starts_at: string; lock_at: string; ends_at: string } {
-    return { starts_at: iso(startMs), lock_at: iso(startMs - lockMinutes * 60000), ends_at: iso(startMs + RAID_FORMATS[format].max * 60000) };
+/** lock_at and ends_at of an event starting at `startMs`. Raid 2 (« horloger »): it lasts two hours, whatever its format. */
+export function timesOf(startMs: number, lockMinutes: number, format: RaidFormat, raid = "asterion"): { starts_at: string; lock_at: string; ends_at: string } {
+    const minutes = raid === HORLOGER_RAID ? HORLOGER_MINUTES : RAID_FORMATS[format].max;
+    return { starts_at: iso(startMs), lock_at: iso(startMs - lockMinutes * 60000), ends_at: iso(startMs + minutes * 60000) };
 }
 
 /** The state of an event at `now` (ISO UTC): every time compared in UTC. */
@@ -1177,7 +1189,7 @@ export async function adminCreate(ctx: Ctx): Promise<Response> {
     const id = crypto.randomUUID();
     const now = nowIso();
     const lock = f.lock_minutes ?? 30;
-    const t = timesOf(f.start!, lock, f.format!);
+    const t = timesOf(f.start!, lock, f.format!, f.raid ?? "asterion");
     const db = ctx.env.DB;
     await db
         .prepare(
@@ -1219,7 +1231,7 @@ export async function adminUpdate(ctx: Ctx): Promise<Response> {
         throw Errors.conflict("RAID_STARTED", "L'événement a commencé : sa difficulté ne change plus.");
     const format = f.format ?? e.format;
     const lock = f.lock_minutes ?? e.lock_minutes;
-    const t = timesOf(f.start ?? Date.parse(e.starts_at), lock, format);
+    const t = timesOf(f.start ?? Date.parse(e.starts_at), lock, format, f.raid ?? e.raid);
     const open = f.registration_open === undefined ? e.registration_open : f.registration_open ? 1 : 0;
     const next = {
         raid: f.raid ?? e.raid,
@@ -1265,6 +1277,9 @@ export async function adminPublish(ctx: Ctx): Promise<Response> {
     const now = nowIso();
     // 2.69 (phase 5): never published on a titan whose map is not valid (« Valider la carte », raidWorld.ts).
     const draft = await loadEvent(db, id, "", "");
+    // Raid 2: reserved to the administrators' tests while it is not complete: none of its events is ever published.
+    if (draft && draft.raid === HORLOGER_RAID && !HORLOGER_PUBLIC)
+        throw Errors.conflict("HORLOGER_NOT_READY", "L'Horloger est réservé aux tests des administrateurs tant qu'il n'est pas complet : aucun de ses événements n'est publié.");
     if (draft && draft.kind === "world" && !draft.published_at && !draft.cancelled_at) await requireValidMap(db, draft as Parameters<typeof requireValidMap>[1], auth.player.username);
     const r = await db
         .prepare("UPDATE raid_events SET published_at = ?2, updated_at = ?2 WHERE id = ?1 AND kind = 'world' AND published_at IS NULL AND cancelled_at IS NULL AND lock_at > ?2")

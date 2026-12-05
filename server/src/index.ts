@@ -19,6 +19,7 @@ import * as badges from "./badges";
 import * as campaign from "./campaign";
 import * as clans from "./clans";
 import * as raids from "./raids";
+import * as raidHorloger from "./raidHorloger";
 import * as raidZones from "./raidZones";
 import * as raidRewards from "./raidRewards";
 import * as raidMap from "./raidMap";
@@ -316,6 +317,9 @@ route("POST", `${V}/raids/events/{eventId}/invitation`, (ctx) => raids.answerInv
 route("POST", `${V}/raids/events/{eventId}/call`, (ctx) => raids.callMembers(ctx));
 // Phase 2 (raidZones.ts, 2.65): the branch « BRAS DROIT », its instances of 8 and the consensus of their reports.
 route("GET", `${V}/raids/events/{eventId}/branch`, (ctx) => raidZones.branchView(ctx));
+// Raid 2 « L'Horloger » (raidHorloger.ts): the Dôme, and a world entered by my group.
+route("GET", `${V}/raids/events/{eventId}/horloger`, (ctx) => raidHorloger.domeView(ctx));
+route("POST", `${V}/raids/events/{eventId}/horloger/worlds/{part}/join`, (ctx) => raidHorloger.joinWorld(ctx));
 route("POST", `${V}/raids/events/{eventId}/instance`, (ctx) => raidZones.joinInstance(ctx));
 route("GET", `${V}/raids/instances/{instanceId}/socket`, (ctx) => raidZones.instanceSocket(ctx));
 route("POST", `${V}/raids/instances/{instanceId}/reports`, (ctx) => raidZones.report(ctx));

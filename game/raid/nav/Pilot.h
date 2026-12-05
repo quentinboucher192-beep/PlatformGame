@@ -177,6 +177,9 @@ public:
     /// §40: whether the graph has a way from where `seat` stands to node `goal` with what it can do (its powers, as its
     /// steering uses them); true without a graph or a place (nothing known against it).
     bool reaches(const GameWorld& w, int seat, int goal) const;
+    /// Raid 2 (docs/HORLOGER.md): the seats that cannot dash now (they carry a piece of a mission: the simulation takes the
+    /// dash off their frame); their moves never count on it.
+    void setNoDash(uint32_t seats) { noDash_ = seats; }
     Pilot& pilot(int seat) { return pilots_[static_cast<size_t>(seat)]; }
     const Pilot& pilot(int seat) const { return pilots_[static_cast<size_t>(seat)]; }
     const Cost& cost() const { return cost_; }
@@ -184,6 +187,7 @@ public:
     uint64_t hash() const;
 
 private:
+    uint32_t noDash_ = 0;  // raid 2: setNoDash
     bool search(const GameWorld& w, int seat, Pilot& p, const Body& body, const BodySim& sim, int src, int dst, uint32_t prevHeld, bool recover);
     bool dodge(const GameWorld& w, int seat, Pilot& p, const Body& body, const BodySim& sim, uint32_t prevHeld, Harm seen, float towardX);
     /// 2.90: the escape of a boss fight (SeatPlan::escape): `harmAt` the step the blow lands where it is going.

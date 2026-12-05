@@ -57,6 +57,9 @@ struct RelayedTestConfig {
     int difficulty = kDifficultyDefault;  // titan 13: « Difficulté » of the test (1 to 5)
     bool invincible = true;  // the administrator's seat
     bool botsInvincible = false;
+    /// Raid 2 (docs/HORLOGER.md): the world's state the test starts from (its missions done in the session's earlier tests:
+    /// raid::localMasks); a local test only (never relayed).
+    uint32_t state = 0;
 
     std::string mode() const { return fullRaid ? "raid" : "zone"; }
     /// The `config` object of POST /admin/raid-tests (its keys only).

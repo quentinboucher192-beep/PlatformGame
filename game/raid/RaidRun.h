@@ -67,6 +67,7 @@
 #include "game/raid/Contributions.h"
 #include "game/raid/Difficulty.h"
 #include "game/raid/Gigaboss.h"
+#include "game/raid/Missions.h"
 #include "game/raid/RaidBranch.h"
 
 namespace cosmic::raid {
@@ -84,7 +85,9 @@ struct Report {
     /// each seat: the group is out of them for good, its players spectators; they stay to be taken
     /// again). 2.78: Zones (a player changed zone: `seats` the zone of each seat, 0 for a free seat;
     /// `zone` the zone entered).
-    enum class Kind { Objective, Zone, Boss, Result, Heart, ZoneTable, Wipe, Zones } kind = Kind::Objective;
+    /// Raid 2 (« L'Horloger », docs/HORLOGER.md): Mission (a mission of a world done: `objective` its id, `seats` the seats
+    /// that took part, 1 or 0 each: the server keeps who did it).
+    enum class Kind { Objective, Zone, Boss, Result, Heart, ZoneTable, Wipe, Zones, Mission } kind = Kind::Objective;
     std::string objective;  // Kind::Objective
     int zone = 0;
     uint32_t tick = 0;
@@ -255,6 +258,26 @@ public:
     /// 2.68: the last checkpoint reached in the focused zone (its players start again there), empty when none.
     const std::string& lastCheckpoint() const;
 
+    // ------------------------------------------------------------ raid 2 (« L'Horloger », docs/HORLOGER.md)
+    /// The missions of a zone's world (null when nobody is there); of the focused zone.
+    const Missions* missionsOf(int zone) const;
+    const Missions* missions() const { return missionsOf(focusedZone()); }
+    /// The world's repair in mask() (0 to 100), whether it is whole, and whether it became whole at this very step (every
+    /// computer of the instance sees it at the same step: the world's film starts there, its law of time calms down, the
+    /// portal of its well opens). A world repaired before the instance began is not news.
+    int repair() const { return branch_.repair(mask()); }
+    bool repaired() const { return repaired_; }
+    bool repairedNow() const { return repairedNow_; }
+    /// The missions this instance did (its objective's index, the step, the seats that took part, the zone): the
+    /// contributions table says who did which mission.
+    struct MissionLog {
+        int index = -1;
+        uint32_t tick = 0;
+        uint8_t helpers = 0;
+        int zone = 0;
+    };
+    const std::vector<MissionLog>& missionLog() const { return missionLog_; }
+
     /// 2.72: what a zone keeps of what was done in it (noted when its last player leaves it or it starts
     /// again, given back when it is loaded): object id → its state (LevelEntity::keepState), the co-op
     /// plates done, its last checkpoint.
@@ -293,6 +316,8 @@ private:
         int bossReported = 0;                // 2.68: the highest phase of its gigaboss already reported
         std::vector<Event> events;           // of the step
         bool restarted = false;              // started again with every player gone (until one plays)
+        Missions missions;                   // raid 2: the world's missions
+        std::vector<MissionHit> hits;        // raid 2: the players' blows and shots of the step (the keys)
     };
     ZoneWorld* zw(int zone);
     const ZoneWorld* zw(int zone) const;
@@ -332,6 +357,8 @@ private:
     void completed(ZoneWorld& z, const std::string& source, const std::string& trigger, int who);
     /// An objective of the branch done by this instance (its alert, its contribution, its report at `tick`).
     void accomplish(ZoneWorld& z, const ObjectiveInfo& info, const std::string& trigger, int who, uint32_t tick);
+    /// Raid 2: a mission of the world done by this instance (its alert, the contributions of who took part, its report).
+    void accomplishMission(ZoneWorld& z, const MissionRules& m, uint8_t helpers);
     /// §41: the halves of pairs armed for longer than kPairWindow close again (their objects off).
     void expirePairs();
     void reportResult(int zone);
@@ -383,6 +410,8 @@ private:
     std::vector<InputFrame> scratch_;     // 2.78: the frames of a zone's world (no allocation per step)
     std::vector<int> reportedSeats_;      // 2.78: the zones of the seats last reported
     uint8_t joined_ = 0;                  // 2.78: the seats held at the last step (not vacant)
+    bool repaired_ = false, repairedNow_ = false;  // raid 2: the world repaired (repairedNow: at this step)
+    std::vector<MissionLog> missionLog_;           // raid 2
     static const Gigaboss kNoGigaboss;
 };
 

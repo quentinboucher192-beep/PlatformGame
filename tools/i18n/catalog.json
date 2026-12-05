@@ -1038,6 +1038,12 @@
    ]
   },
   {
+   "fr": "8 valeurs, 1 pour un siège qui a pris part à la mission",
+   "where": [
+    "server/src/raidZones.ts"
+   ]
+  },
+  {
    "fr": "8 zones (0 pour un siège libre)",
    "where": [
     "server/src/raidZones.ts"
@@ -2170,6 +2176,12 @@
    "fr": "Action « Faire apparaître »",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "actionne le levier : {0}",
+   "where": [
+    "game/raid/RaidBots.cpp"
    ]
   },
   {
@@ -5139,6 +5151,12 @@
    ]
   },
   {
+   "fr": "Arène du Jardinier",
+   "where": [
+    "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
    "fr": "Arène nettoyée",
    "where": [
     "game/levels/EventSystem.cpp"
@@ -6164,6 +6182,12 @@
   },
   {
    "fr": "attend",
+   "where": [
+    "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "attend au levier : {0}",
    "where": [
     "game/raid/RaidBots.cpp"
    ]
@@ -7302,6 +7326,12 @@
    ]
   },
   {
+   "fr": "aucun monde",
+   "where": [
+    "game/raid/Horloger.cpp"
+   ]
+  },
+  {
    "fr": "Aucun morceau entendu pour l'instant : jouez un niveau.",
    "where": [
     "ui/screens/CollectionScene.cpp"
@@ -8208,6 +8238,12 @@
    "fr": "aucune phase",
    "where": [
     "game/raid/RaidSheets.cpp"
+   ]
+  },
+  {
+   "fr": "aucune plaque à tenir : le levier suffit",
+   "where": [
+    "game/raid/Missions.cpp"
    ]
   },
   {
@@ -10019,6 +10055,7 @@
   {
    "fr": "Beaucoup de joueurs arrivent en même temps : réessayez.",
    "where": [
+    "server/src/raidHorloger.ts",
     "server/src/raidMap.ts"
    ]
   },
@@ -10532,6 +10569,7 @@
     "game/online/Raids.cpp",
     "game/progression/NewsCenter.cpp",
     "game/race/Race.cpp",
+    "game/raid/Horloger.cpp",
     "game/raid/RaidBranch.cpp",
     "game/raid/RaidCatalog.cpp",
     "game/tas/TasAdvice.cpp",
@@ -10711,6 +10749,12 @@
    "fr": "boss {0}/{1}",
    "where": [
     "ui/screens/ResultsScene.cpp"
+   ]
+  },
+  {
+   "fr": "BOSS · prochaine version",
+   "where": [
+    "data/raids/horloger/serre/branch.json"
    ]
   },
   {
@@ -13266,6 +13310,12 @@
    ]
   },
   {
+   "fr": "Ce monde de l'Horloger n'existe pas.",
+   "where": [
+    "server/src/raidHorloger.ts"
+   ]
+  },
+  {
    "fr": "Ce mot est déjà compris par l'IA.",
    "where": [
     "game/tas/TasAdvice.cpp"
@@ -14371,6 +14421,12 @@
    ]
   },
   {
+   "fr": "Cet événement n'est pas un raid de l'Horloger.",
+   "where": [
+    "server/src/raidHorloger.ts"
+   ]
+  },
+  {
    "fr": "Cette animation",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -15382,7 +15438,8 @@
    "where": [
     "ui/screens/LoadingScreen.cpp",
     "ui/screens/ReplayScene.cpp",
-    "ui/screens/SobMontageScene.cpp"
+    "ui/screens/SobMontageScene.cpp",
+    "ui/screens/SpectateScene.cpp"
    ]
   },
   {
@@ -16264,6 +16321,12 @@
    ]
   },
   {
+   "fr": "Choisissez votre monde dans le Dôme de l'Horloger.",
+   "where": [
+    "server/src/raidMap.ts"
+   ]
+  },
+  {
    "fr": "Choisissez « Historique » sur un niveau pour voir ses révisions et revenir à l'une d'elles.",
    "where": [
     "ui/screens/AdminCampaign.cpp"
@@ -16544,6 +16607,18 @@
    "fr": "Cimes venteuses",
    "where": [
     "data/levels/sylvanox_02.json"
+   ]
+  },
+  {
+   "fr": "Cinquième étage, est",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Cinquième étage, ouest",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
@@ -17362,6 +17437,12 @@
    "fr": "clé …{0}",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Clés : {0}",
+   "where": [
+    "ui/online/HorlogerView.cpp"
    ]
   },
   {
@@ -19375,7 +19456,8 @@
    "where": [
     "editors/level_editor/LevelEditorLive.cpp",
     "game/online/OnlineTypes.cpp",
-    "ui/screens/CoopLobbyScene.cpp"
+    "ui/screens/CoopLobbyScene.cpp",
+    "ui/screens/HorlogerDome.cpp"
    ]
   },
   {
@@ -19629,7 +19711,8 @@
    "fr": "Construction du niveau",
    "where": [
     "ui/screens/ReplayScene.cpp",
-    "ui/screens/SobMontageScene.cpp"
+    "ui/screens/SobMontageScene.cpp",
+    "ui/screens/SpectateScene.cpp"
    ]
   },
   {
@@ -23021,6 +23104,7 @@
     "game/powers/PowerDefinition.cpp",
     "game/powers/PowerDemos.cpp",
     "game/powers/Powers.cpp",
+    "game/raid/Missions.cpp",
     "game/raid/RaidBots.cpp",
     "game/raid/RaidNav.cpp",
     "game/tutorial/Tutorial.cpp",
@@ -24351,6 +24435,7 @@
     "game/online/AsterionBody.cpp",
     "game/planets/PlanetData.cpp",
     "game/powers/PowerDefinition.cpp",
+    "game/raid/Horloger.cpp",
     "game/raid/RaidCatalog.cpp",
     "packaging/PackageExporter.cpp",
     "packaging/PackageImporter.cpp",
@@ -24556,6 +24641,18 @@
    "fr": "Deuxième vague repoussée : le cœur bat plus fort !",
    "where": [
     "data/raids/asterion/coeur/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Deuxième étage, est",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Deuxième étage, ouest",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
@@ -25046,6 +25143,12 @@
    "where": [
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp"
+   ]
+  },
+  {
+   "fr": "Dix embuscades à plusieurs mini-boss de Sylvanox — Thornwarden, Reine sporale, Mycélia et leurs échos —, aucun monstre d'Asterion.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -26433,6 +26536,9 @@
     "data/raids/asterion/torse/zone_6.json",
     "data/raids/asterion/torse/zone_7.json",
     "data/raids/asterion/torse/zone_8.json",
+    "data/raids/horloger/serre/armory_lair.json",
+    "data/raids/horloger/serre/zone_1.json",
+    "data/raids/horloger/serre/zone_2.json",
     "data/tutorial/premier_envol.json",
     "game/levels/LevelData.cpp"
    ]
@@ -26539,6 +26645,9 @@
     "data/raids/asterion/torse/zone_6.json",
     "data/raids/asterion/torse/zone_7.json",
     "data/raids/asterion/torse/zone_8.json",
+    "data/raids/horloger/serre/armory_lair.json",
+    "data/raids/horloger/serre/zone_1.json",
+    "data/raids/horloger/serre/zone_2.json",
     "data/tutorial/premier_envol.json",
     "game/levels/LevelData.cpp"
    ]
@@ -26706,9 +26815,60 @@
    ]
   },
   {
+   "fr": "défend les clés",
+   "where": [
+    "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "défend les plaques",
+   "where": [
+    "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
    "fr": "défend sa place",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "défend {0}",
+   "where": [
+    "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Défendre la grande roue du puits pendant sa réparation",
+   "where": [
+    "data/raids/horloger/serre/branch.json",
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Défendre le pressoir du deuxième étage",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Défendre le pressoir du deuxième étage (Est) pendant sa réparation",
+   "where": [
+    "data/raids/horloger/serre/branch.json",
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Défendre le pressoir du quatrième étage",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Défendre le pressoir du quatrième étage (Ouest) pendant sa réparation",
+   "where": [
+    "data/raids/horloger/serre/branch.json",
+    "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
@@ -27227,6 +27387,12 @@
    "fr": "dégâts au Cœur impossibles",
    "where": [
     "server/src/raidZones.ts"
+   ]
+  },
+  {
+   "fr": "dégâts au gardien impossibles",
+   "where": [
+    "server/src/raidHorloger.ts"
    ]
   },
   {
@@ -28492,6 +28658,7 @@
   {
    "fr": "Embuscade à vaincre d'abord",
    "where": [
+    "ui/online/HorlogerView.cpp",
     "ui/online/RaidHud.h"
    ]
   },
@@ -28512,6 +28679,12 @@
    "where": [
     "game/raid/RaidBranch.cpp",
     "ui/online/RaidHud.cpp"
+   ]
+  },
+  {
+   "fr": "Embuscades à plusieurs mini-boss de Sylvanox (Thornwarden, Reine sporale, Mycélia et leurs échos) à chaque étage",
+   "where": [
+    "data/raids/horloger/serre/branch.json"
    ]
   },
   {
@@ -29355,6 +29528,12 @@
    ]
   },
   {
+   "fr": "En raid, les noms, les bulles et les titres ne passent plus jamais sous le HUD ni les uns sur les autres.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "en retard",
    "where": [
     "ui/screens/ReplayScene.cpp"
@@ -29652,6 +29831,12 @@
    "where": [
     "data/achievements/achievements.json",
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "endormi",
+   "where": [
+    "game/raid/Horloger.cpp"
    ]
   },
   {
@@ -30735,6 +30920,12 @@
    ]
   },
   {
+   "fr": "Entrer dans le monde",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
    "fr": "Entrez dans l'arène : {0} se réveille.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -31235,6 +31426,30 @@
    "fr": "Escale prolongée",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Escalier vers le cinquième étage",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Escalier vers le deuxième étage",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Escalier vers le quatrième étage",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Escalier vers le troisième étage",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
@@ -32539,9 +32754,21 @@
    ]
   },
   {
+   "fr": "Fermé : {0}",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
    "fr": "fermé tant que les sept Gigaboss ne sont pas tombés ({0} / 7)",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "fermé · prochaine étape",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
    ]
   },
   {
@@ -33720,6 +33947,12 @@
    ]
   },
   {
+   "fr": "Flèches ou stick : choisir un monde · Entrée / A : entrer · Échap / B : retour",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
    "fr": "Flèches ou stick gauche : déplacer · gâchettes ou + / − : zoom · X ou E : encadrer · Y : tout le niveau · B : annuler",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -33956,6 +34189,7 @@
     "game/powers/PowerDefinition.cpp",
     "game/progression/NewBadges.cpp",
     "game/progression/NewsCenter.cpp",
+    "game/raid/Horloger.cpp",
     "game/raid/RaidBranch.cpp",
     "game/raid/RaidCatalog.cpp",
     "game/tas/TasAdvice.cpp",
@@ -34754,6 +34988,9 @@
     "data/raids/asterion/torse/zone_6.json",
     "data/raids/asterion/torse/zone_7.json",
     "data/raids/asterion/torse/zone_8.json",
+    "data/raids/horloger/serre/armory_lair.json",
+    "data/raids/horloger/serre/zone_1.json",
+    "data/raids/horloger/serre/zone_2.json",
     "data/tutorial/premier_envol.json",
     "game/levels/LevelData.cpp",
     "game/levels/ObjectTypes.cpp"
@@ -34779,6 +35016,12 @@
    ]
   },
   {
+   "fr": "garde sa clé remontée : {0}",
+   "where": [
+    "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
    "fr": "Garde ses distances (tir)",
    "where": [
     "game/enemies/EnemyDefinition.cpp"
@@ -34786,6 +35029,12 @@
   },
   {
    "fr": "garde son énergie pour les points faibles",
+   "where": [
+    "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "garde {0}",
    "where": [
     "game/raid/RaidBots.cpp"
    ]
@@ -34839,6 +35088,30 @@
    "fr": "Gardien",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Gardien : {0} — endormi (il s'éveille à 100 %)",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "Gardien : {0} — prochaine version",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "Gardien : {0} — tombé",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "Gardien : {0} — éveillé · vie partagée {1} %",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
    ]
   },
   {
@@ -36080,6 +36353,12 @@
    ]
   },
   {
+   "fr": "Grande roue : Interagir pour lancer sa réparation",
+   "where": [
+    "ui/online/HorlogerView.cpp"
+   ]
+  },
+  {
    "fr": "Granit",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -36669,6 +36948,24 @@
    ]
   },
   {
+   "fr": "GROUPE · {0} : la réparation commence, défendez-le !",
+   "where": [
+    "game/raid/Missions.cpp"
+   ]
+  },
+  {
+   "fr": "GROUPE · {0} : le mécanisme cède, la réparation recule !",
+   "where": [
+    "game/raid/Missions.cpp"
+   ]
+  },
+  {
+   "fr": "GROUPE · {0} : pièce posée ({1} / {2})",
+   "where": [
+    "game/raid/Missions.cpp"
+   ]
+  },
+  {
    "fr": "GROUPE · Évent fermé ({0} / {1})",
    "where": [
     "game/raid/Gigaboss.cpp"
@@ -36766,6 +37063,18 @@
    "where": [
     "ui/screens/RaidGameScene.cpp",
     "ui/screens/RaidWorldScene.cpp"
+   ]
+  },
+  {
+   "fr": "Groupes dans ce monde : {0}",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "Groupes dans ce monde : {0} · le vôtre y est",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
    ]
   },
   {
@@ -37560,6 +37869,12 @@
    ]
   },
   {
+   "fr": "horloger.json illisible",
+   "where": [
+    "game/raid/Horloger.cpp"
+   ]
+  },
+  {
    "fr": "Horlogerie",
    "where": [
     "editors/level_editor/LevelEditorCycle.cpp",
@@ -38181,6 +38496,7 @@
     "game/progression/NewsCenter.cpp",
     "game/race/Race.cpp",
     "game/raid/Aftermath.cpp",
+    "game/raid/Horloger.cpp",
     "game/raid/RaidBranch.cpp",
     "game/raid/RaidCatalog.cpp",
     "game/raid/RaidSheets.cpp",
@@ -39690,6 +40006,7 @@
   {
    "fr": "Inscrivez-vous au raid pour y combattre.",
    "where": [
+    "server/src/raidHorloger.ts",
     "server/src/raidMap.ts",
     "server/src/raidWipe.ts",
     "server/src/raidZones.ts"
@@ -41740,6 +42057,12 @@
    ]
   },
   {
+   "fr": "L'arène du gardien de la Serre, derrière sa porte scellée.",
+   "where": [
+    "data/raids/horloger/serre/zone_2.json"
+   ]
+  },
+  {
    "fr": "L'arène n'est pas encore prête : réessayez dans un instant.",
    "where": [
     "ui/screens/BossTrainingScene.cpp"
@@ -41827,6 +42150,66 @@
    "fr": "L'effet de victoire se joue dès que Nova atteint la sortie, pendant la scène de fin du niveau (il commençait après elle et le passage aux résultats le cachait).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "L'embuscade du cinquième étage (est) est repoussée !",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "L'embuscade du cinquième étage (ouest) est repoussée !",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "L'embuscade du deuxième étage (est) est repoussée !",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "L'embuscade du deuxième étage (ouest) est repoussée !",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "L'embuscade du premier étage (est) est repoussée !",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "L'embuscade du premier étage (ouest) est repoussée !",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "L'embuscade du quatrième étage (est) est repoussée !",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "L'embuscade du quatrième étage (ouest) est repoussée !",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "L'embuscade du troisième étage (est) est repoussée !",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "L'embuscade du troisième étage (ouest) est repoussée !",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
@@ -42003,6 +42386,55 @@
    ]
   },
   {
+   "fr": "L'HORLOGER",
+   "where": [
+    "data/raids/horloger/horloger.json",
+    "game/raid/Horloger.cpp"
+   ]
+  },
+  {
+   "fr": "L'Horloger",
+   "where": [
+    "data/raids/horloger_body.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger est réservé aux tests des administrateurs tant qu'il n'est pas complet : aucun de ses événements n'est publié.",
+   "where": [
+    "server/src/raids.ts"
+   ]
+  },
+  {
+   "fr": "L'Horloger · Arène du Jardinier",
+   "where": [
+    "data/raids/horloger/serre/zone_2.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger · La Serre d'Avant",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger · La Serre d'Avant · Vestiaire",
+   "where": [
+    "data/raids/horloger/serre/armory_lair.json"
+   ]
+  },
+  {
+   "fr": "L'HORLOGER · LE DÔME",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "L'Horloger, la montre des six mondes",
+   "where": [
+    "data/raids/horloger_body.json"
+   ]
+  },
+  {
    "fr": "L'HYDRE DE GIVRE",
    "where": [
     "data/enemies/frost_hydra.json"
@@ -42115,6 +42547,24 @@
    "fr": "l'Impulsion",
    "where": [
     "game/levels/CampaignPipeline.cpp"
+   ]
+  },
+  {
+   "fr": "L'INNOMMÉ",
+   "where": [
+    "data/raids/horloger_body.json"
+   ]
+  },
+  {
+   "fr": "L'Innommé",
+   "where": [
+    "data/raids/horloger/horloger.json"
+   ]
+  },
+  {
+   "fr": "l'Innommé",
+   "where": [
+    "data/raids/horloger_body.json"
    ]
   },
   {
@@ -43055,6 +43505,18 @@
    ]
   },
   {
+   "fr": "LA FORGE EN BOUCLE",
+   "where": [
+    "data/raids/horloger_body.json"
+   ]
+  },
+  {
+   "fr": "La Forge en Boucle",
+   "where": [
+    "data/raids/horloger/horloger.json"
+   ]
+  },
+  {
    "fr": "La forge en fusion",
    "where": [
     "data/planets/pyralis.json"
@@ -43550,6 +44012,30 @@
    "fr": "la meilleure de cette section : {0}",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "LA MONTRE DES SIX MONDES",
+   "where": [
+    "server/src/raids.ts"
+   ]
+  },
+  {
+   "fr": "La montre des six mondes",
+   "where": [
+    "data/raids/horloger_body.json"
+   ]
+  },
+  {
+   "fr": "LA MONTÉE VERS L'ATELIER",
+   "where": [
+    "data/raids/horloger_body.json"
+   ]
+  },
+  {
+   "fr": "La Montée vers l'atelier",
+   "where": [
+    "data/raids/horloger/horloger.json"
    ]
   },
   {
@@ -44173,6 +44659,50 @@
    ]
   },
   {
+   "fr": "LA SERRE D'AVANT",
+   "where": [
+    "data/raids/horloger/serre/branch.json",
+    "data/raids/horloger_body.json"
+   ]
+  },
+  {
+   "fr": "La Serre d'Avant",
+   "where": [
+    "data/raids/horloger/horloger.json",
+    "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
+   "fr": "La Serre d'Avant : cinq étages autour d'un puits central où l'on voit le mécanisme se réparer, mission après mission ; la réparation est partagée par tous les groupes.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "La Serre d'Avant : les lianes poussent de nouveau à leur rythme.",
+   "where": [
+    "data/raids/horloger_serre_reparee.json"
+   ]
+  },
+  {
+   "fr": "La Serre d'Avant : un monde de racines et de lianes qui poussent trop vite, sur cinq étages autour du puits central. Ses missions réparent son mécanisme ; à 100 %, le portail du puits s'ouvre.",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "LA SERRE D'AVANT EST RÉPARÉE",
+   "where": [
+    "data/raids/horloger_serre_reparee.json"
+   ]
+  },
+  {
+   "fr": "La Serre d'Avant est réparée : le portail du puits s'ouvre !",
+   "where": [
+    "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
    "fr": "LA SITUATION",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
@@ -44474,6 +45004,12 @@
    "fr": "Lames (basse et haute)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "lance la réparation : {0}",
+   "where": [
+    "game/raid/RaidBots.cpp"
    ]
   },
   {
@@ -44949,6 +45485,24 @@
    ]
   },
   {
+   "fr": "LE CADRAN CENTRAL",
+   "where": [
+    "data/raids/horloger_body.json"
+   ]
+  },
+  {
+   "fr": "Le Cadran Central",
+   "where": [
+    "data/raids/horloger/horloger.json"
+   ]
+  },
+  {
+   "fr": "Le cadran pour sol, son aiguille longue comme une rue (sa carte vient à la prochaine étape).",
+   "where": [
+    "data/raids/horloger_body.json"
+   ]
+  },
+  {
    "fr": "le cadre",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -44976,6 +45530,18 @@
    "fr": "Le catalogue des succès est introuvable (data/achievements).",
    "where": [
     "ui/screens/AchievementsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Le catalogue du raid est illisible.",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "Le centre de l'Échappement : six mondes comme les heures d'un cadran",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
    ]
   },
   {
@@ -45807,6 +46373,12 @@
    ]
   },
   {
+   "fr": "Le Dôme est injoignable pour l'instant.",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
    "fr": "Le feu d'une étoile mourante n'est pas fait pour un petit dragon : ses écailles devinrent du verre noir.",
    "where": [
     "data/stories/pyrrhax.json"
@@ -45953,6 +46525,12 @@
    ]
   },
   {
+   "fr": "le gardien du monde n'est pas dans cette zone",
+   "where": [
+    "server/src/raidHorloger.ts"
+   ]
+  },
+  {
    "fr": "Le gardien du sanctuaire est vaincu : le portail s'éveille.",
    "where": [
     "data/levels/aethra_01.json",
@@ -45965,6 +46543,12 @@
    "fr": "Le gardien entre en rage !",
    "where": [
     "game/enemies/Enemy.cpp"
+   ]
+  },
+  {
+   "fr": "le gardien est tombé : sa vie partagée est figée",
+   "where": [
+    "server/src/raidZones.ts"
    ]
   },
   {
@@ -46069,6 +46653,18 @@
    "fr": "LE GLACIARQUE, SEIGNEUR DE GLACIOR",
    "where": [
     "data/enemies/glaciarch.json"
+   ]
+  },
+  {
+   "fr": "LE GLACIER DE DEMAIN",
+   "where": [
+    "data/raids/horloger_body.json"
+   ]
+  },
+  {
+   "fr": "Le Glacier de Demain",
+   "where": [
+    "data/raids/horloger/horloger.json"
    ]
   },
   {
@@ -46191,6 +46787,19 @@
    "fr": "Le jardin s'est rendormi : la porte s'ouvre.",
    "where": [
     "data/tutorial/premier_envol.json"
+   ]
+  },
+  {
+   "fr": "Le Jardinier — prochaine version",
+   "where": [
+    "data/raids/horloger/serre/branch.json",
+    "data/raids/horloger/serre/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Le Jardinier — prochaine version. La porte de l'arène restera scellée jusque-là.",
+   "where": [
+    "data/raids/horloger/serre/zone_2.json"
    ]
   },
   {
@@ -46415,6 +47024,12 @@
    ]
   },
   {
+   "fr": "Le levier résiste : il manque {0} joueur(s) sur les plaques",
+   "where": [
+    "game/raid/Missions.cpp"
+   ]
+  },
+  {
    "fr": "Le lieu d'apparition choisi n'existe plus dans l'arène : retour au point habituel.",
    "where": [
     "ui/screens/BossTrainingScene.cpp"
@@ -46571,6 +47186,54 @@
    ]
   },
   {
+   "fr": "Le monde des lianes qui poussent trop vite. Réparé, il ouvre l'arène du Jardinier.",
+   "where": [
+    "data/raids/horloger_body.json"
+   ]
+  },
+  {
+   "fr": "Le monde des pierres qui remontent à rebours (sa carte vient à la prochaine étape).",
+   "where": [
+    "data/raids/horloger_body.json"
+   ]
+  },
+  {
+   "fr": "Le monde est réparé : le portail du puits s'ouvre !",
+   "where": [
+    "game/raid/RaidBranch.cpp"
+   ]
+  },
+  {
+   "fr": "Le monde figé entre deux secondes (sa carte vient à la prochaine étape).",
+   "where": [
+    "data/raids/horloger_body.json"
+   ]
+  },
+  {
+   "fr": "le monde n'est pas réparé : son gardien dort encore",
+   "where": [
+    "server/src/raidHorloger.ts"
+   ]
+  },
+  {
+   "fr": "Le monde où la neige tombe au ralenti (sa carte vient à la prochaine étape).",
+   "where": [
+    "data/raids/horloger_body.json"
+   ]
+  },
+  {
+   "fr": "Le monde qui recommence sans fin la même heure (sa carte vient à la prochaine étape).",
+   "where": [
+    "data/raids/horloger_body.json"
+   ]
+  },
+  {
+   "fr": "le monde · 5 étages × 5 secteurs · 11 missions",
+   "where": [
+    "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
    "fr": "Le monde à l'envers",
    "where": [
     "data/enemies/graviton.json",
@@ -46647,7 +47310,8 @@
     "data/raids/asterion/crane/zone_7.json",
     "data/raids/asterion/jambe_droite/zone_7.json",
     "data/raids/asterion/jambe_gauche/zone_7.json",
-    "data/raids/asterion/torse/zone_7.json"
+    "data/raids/asterion/torse/zone_7.json",
+    "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
@@ -46888,6 +47552,12 @@
    "fr": "le paquet ne doit contenir que enemy.json, animation.json et sprite.png",
    "where": [
     "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "Le parcours final, sans embuscade, ouvert quand les six gardiens sont tombés.",
+   "where": [
+    "data/raids/horloger_body.json"
    ]
   },
   {
@@ -47139,6 +47809,18 @@
    ]
   },
   {
+   "fr": "Le portail du puits est ouvert",
+   "where": [
+    "data/raids/horloger_serre_reparee.json"
+   ]
+  },
+  {
+   "fr": "Le portail du puits s'ouvre.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Le portail est scellé...",
    "where": [
     "game/gameplay/entities/InteractiveEntities.cpp"
@@ -47148,6 +47830,18 @@
    "fr": "Le portail s'embrase et retombe en cendres, d'où renaît un phénix de lumière qui s'envole.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "le portail s'ouvre quand La Serre d'Avant est réparée (toutes ses missions et ses embuscades)",
+   "where": [
+    "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
+   "fr": "le portail s'ouvre quand le monde est réparé",
+   "where": [
+    "game/raid/RaidBranch.cpp"
    ]
   },
   {
@@ -47255,6 +47949,12 @@
    ]
   },
   {
+   "fr": "Le puits : le mécanisme brisé se répare ici, mission après mission ; chaque étage le voit de son balcon. À 100 %, le portail s'ouvre.",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
    "fr": "Le puits monte vers la Salle des Échos. Visez les ancrages au grappin (Interagir).",
    "where": [
     "data/levels/glacior_02.json"
@@ -47355,6 +48055,7 @@
   {
    "fr": "Le raid n'est pas en cours : les combats se jouent pendant l'événement.",
    "where": [
+    "server/src/raidHorloger.ts",
     "server/src/raidMap.ts",
     "server/src/raidZones.ts",
     "ui/screens/RaidBranchScene.cpp",
@@ -48109,6 +48810,12 @@
    ]
   },
   {
+   "fr": "Le vestiaire de l'arène : chacun ajuste ses pouvoirs pour Le Jardinier, puis tous les joueurs présents sur la plaque « Prêts ».",
+   "where": [
+    "data/raids/horloger/serre/armory_lair.json"
+   ]
+  },
+  {
    "fr": "Le vestiaire du raid : chacun choisit ses pouvoirs avant la route, puis tout le groupe sur la plaque « Prêts ».",
    "where": [
     "data/raids/asterion/abdomen/armory.json",
@@ -48137,6 +48844,18 @@
    "fr": "Le voile psychique",
    "where": [
     "data/enemies/skullmaw.json"
+   ]
+  },
+  {
+   "fr": "Le vrai maître : une entité hors du temps qui sort du dôme. Combattu par tous les groupes ensemble.",
+   "where": [
+    "data/raids/horloger/horloger.json"
+   ]
+  },
+  {
+   "fr": "Le vrai maître, hors du temps : le dernier combat, partagé par tous les groupes.",
+   "where": [
+    "data/raids/horloger_body.json"
    ]
   },
   {
@@ -48491,6 +49210,18 @@
     "data/enemies/voidworm.json",
     "data/raids/asterion/abdomen/zone_8.json",
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "LES ARCHIVES FIGÉES",
+   "where": [
+    "data/raids/horloger_body.json"
+   ]
+  },
+  {
+   "fr": "Les Archives Figées",
+   "where": [
+    "data/raids/horloger/horloger.json"
    ]
   },
   {
@@ -49519,6 +50250,12 @@
    ]
   },
   {
+   "fr": "Les pièces reprennent leur place. Le mécanisme repart.",
+   "where": [
+    "data/raids/horloger_serre_reparee.json"
+   ]
+  },
+  {
    "fr": "Les plaines de cristal gelé",
    "where": [
     "data/planets/glacior.json"
@@ -49736,9 +50473,27 @@
    ]
   },
   {
+   "fr": "Les ronces jaillissent du sol ! Restez en hauteur",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
    "fr": "Les ruines",
    "where": [
     "data/music/tracks.json"
+   ]
+  },
+  {
+   "fr": "LES RUINES D'AETHRA",
+   "where": [
+    "data/raids/horloger_body.json"
+   ]
+  },
+  {
+   "fr": "Les Ruines d'Aethra",
+   "where": [
+    "data/raids/horloger/horloger.json"
    ]
   },
   {
@@ -51115,6 +51870,12 @@
    "fr": "Localisation",
    "where": [
     "ui/screens/OnlineAccountScene.cpp"
+   ]
+  },
+  {
+   "fr": "Loi du temps : {0}",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
    ]
   },
   {
@@ -53443,6 +54204,7 @@
    "fr": "minutes",
    "where": [
     "game/GameServices.cpp",
+    "game/raid/Horloger.cpp",
     "game/raid/RaidCatalog.cpp",
     "game/raid/RaidSheets.cpp",
     "game/tas/TasAdvice.cpp",
@@ -53560,6 +54322,36 @@
    "where": [
     "data/enemies/titan.json",
     "game/enemies/EnemyDefinition.cpp"
+   ]
+  },
+  {
+   "fr": "Mission : {0}",
+   "where": [
+    "ui/online/ContribTable.cpp"
+   ]
+  },
+  {
+   "fr": "Mission accomplie : {0} · réparation {1} %",
+   "where": [
+    "game/raid/RaidRun.cpp"
+   ]
+  },
+  {
+   "fr": "mission avant ses embuscades : elles ne sont pas toutes vaincues",
+   "where": [
+    "server/src/raidZones.ts"
+   ]
+  },
+  {
+   "fr": "MISSION · {0} : accomplie · réparation {1} %",
+   "where": [
+    "game/raid/RaidRun.cpp"
+   ]
+  },
+  {
+   "fr": "Missions {0} / {1}",
+   "where": [
+    "ui/online/HorlogerView.cpp"
    ]
   },
   {
@@ -54157,6 +54949,12 @@
    ]
   },
   {
+   "fr": "Monde fermé",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
    "fr": "MONDE · Asterion est tombé",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -54196,6 +54994,24 @@
    "fr": "MONDE · Les sept Gigaboss sont tombés : le Cœur d'Asterion est ouvert, tous les groupes y vont !",
    "where": [
     "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
+   "fr": "MONDE · {0} est réparée",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "MONDE · {0} est réparée : {1}. Le portail du puits s'ouvre !",
+   "where": [
+    "game/raid/RaidRun.cpp"
+   ]
+  },
+  {
+   "fr": "MONDE · {0} est réparée. Le portail du puits s'ouvre !",
+   "where": [
+    "game/raid/RaidRun.cpp"
    ]
   },
   {
@@ -54275,7 +55091,14 @@
     "data/raids/asterion/crane/zone_7.json",
     "data/raids/asterion/jambe_droite/zone_7.json",
     "data/raids/asterion/jambe_gauche/zone_7.json",
-    "data/raids/asterion/torse/zone_7.json"
+    "data/raids/asterion/torse/zone_7.json",
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Monte-charge : il démarre quand 3 joueurs sont dessus, puis fait la navette tout seul.",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
@@ -54321,7 +55144,8 @@
    "where": [
     "data/raids/asterion/crane/zone_2.json",
     "data/raids/asterion/crane/zone_4.json",
-    "data/raids/asterion/crane/zone_7.json"
+    "data/raids/asterion/crane/zone_7.json",
+    "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
@@ -58433,11 +59257,24 @@
     "game/raid/GravitonRoutine.cpp",
     "game/raid/TitanusRoutine.cpp",
     "game/raid/VoidwormRoutine.cpp",
+    "ui/online/HorlogerView.cpp",
     "ui/screens/HudEditorScene.cpp",
     "ui/screens/RaidBranchScene.cpp",
     "ui/screens/RaidGameScene.cpp",
     "ui/screens/RaidTitanScene.cpp",
     "ui/studio/Studio.cpp"
+   ]
+  },
+  {
+   "fr": "OK · {0} ({1} %)",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "OK · {0} ({1} %) — {2}",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
    ]
   },
   {
@@ -59349,6 +60186,12 @@
    ]
   },
   {
+   "fr": "ouverte",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
    "fr": "Ouverte au départ",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -59517,6 +60360,12 @@
     "ui/screens/AdminAssets.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/NotificationsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ouvrir le Dôme (test local)",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
    ]
   },
   {
@@ -61363,6 +62212,12 @@
    ]
   },
   {
+   "fr": "pas un monde de l'Horloger",
+   "where": [
+    "server/src/raidZones.ts"
+   ]
+  },
+  {
    "fr": "pas un objet JSON",
    "where": [
     "game/tas/TasFile.cpp",
@@ -61403,6 +62258,12 @@
    "fr": "pas une image PNG",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "pas une mission de ce monde",
+   "where": [
+    "server/src/raidZones.ts"
    ]
   },
   {
@@ -61527,6 +62388,12 @@
    "where": [
     "data/raids/asterion/coeur/armory.json",
     "data/raids/asterion/coeur/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Passage vers : Arène du Jardinier",
+   "where": [
+    "data/raids/horloger/serre/armory_lair.json"
    ]
   },
   {
@@ -61746,6 +62613,12 @@
     "data/raids/asterion/abdomen/zone_3.json",
     "data/raids/asterion/abdomen/zone_6.json",
     "data/raids/asterion/abdomen/zone_7.json"
+   ]
+  },
+  {
+   "fr": "Passage vers : La Serre d'Avant",
+   "where": [
+    "data/raids/horloger/serre/zone_2.json"
    ]
   },
   {
@@ -63293,6 +64166,24 @@
    ]
   },
   {
+   "fr": "Pièce prise : portez-la au mécanisme du puits (ni dash ni tir)",
+   "where": [
+    "game/raid/Missions.cpp"
+   ]
+  },
+  {
+   "fr": "Pièces : Interagir pour en prendre une, puis la porter au mécanisme du puits (on peut sauter dans le puits). En portant : ni dash ni tir ; touché, vous la lâchez.",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Pièces : {0} · Interagir pour porter",
+   "where": [
+    "ui/online/HorlogerView.cpp"
+   ]
+  },
+  {
    "fr": "Piège",
    "where": [
     "game/gameplay/Damage.cpp"
@@ -63808,6 +64699,12 @@
    ]
   },
   {
+   "fr": "Plaque « Prêts » : tous les joueurs présents dessus partent ensemble vers l'arène.",
+   "where": [
+    "data/raids/horloger/serre/armory_lair.json"
+   ]
+  },
+  {
    "fr": "Plaque « Prêts » : tout le groupe dessus ouvre la porte de la route.",
    "where": [
     "data/raids/asterion/abdomen/armory.json",
@@ -63830,6 +64727,18 @@
    "fr": "plaques",
    "where": [
     "data/enemies/astrarque.json"
+   ]
+  },
+  {
+   "fr": "Plaques : tenez-les toutes en même temps pendant qu'un autre joueur actionne le levier (Interagir).",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Plaques : {0} · levier : Interagir",
+   "where": [
+    "ui/online/HorlogerView.cpp"
    ]
   },
   {
@@ -65234,6 +66143,24 @@
    ]
   },
   {
+   "fr": "Portail fermé · réparation {0} %",
+   "where": [
+    "ui/online/HorlogerView.cpp"
+   ]
+  },
+  {
+   "fr": "portail ouvert",
+   "where": [
+    "ui/online/HorlogerView.cpp"
+   ]
+  },
+  {
+   "fr": "Portail vers : Arène du Jardinier (il s'ouvre quand le monde est réparé)",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
    "fr": "Porte",
    "where": [
     "ui/online/RaidHud.cpp"
@@ -65291,6 +66218,12 @@
    "fr": "porte fermée {0} (x={1}) contournable par un détour de {2} px",
    "where": [
     "game/levels/LevelAnalyzer.cpp"
+   ]
+  },
+  {
+   "fr": "porte une pièce au mécanisme du puits",
+   "where": [
+    "game/raid/RaidBots.cpp"
    ]
   },
   {
@@ -65853,6 +66786,18 @@
    ]
   },
   {
+   "fr": "Poussée des ronces",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Poussée des ronces toutes les 75 s au premier étage, à l'ouest (jusqu'à la réparation)",
+   "where": [
+    "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
    "fr": "Pouvoir",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
@@ -66179,6 +67124,18 @@
    ]
   },
   {
+   "fr": "Premier étage, est",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Premier étage, ouest",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
    "fr": "Premiers combats",
    "where": [
     "data/achievements/achievements.json"
@@ -66275,6 +67232,18 @@
    "where": [
     "data/enemies/titan.json",
     "game/enemies/EnemyDefinition.cpp"
+   ]
+  },
+  {
+   "fr": "Pressoir : Interagir lance sa réparation. Défendez-le jusqu'au bout : trop abîmé, la réparation recule.",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Pressoir : Interagir pour lancer sa réparation",
+   "where": [
+    "ui/online/HorlogerView.cpp"
    ]
   },
   {
@@ -66393,6 +67362,12 @@
    "fr": "Prochain palier : {0}, {1} (encore {2})",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "prochaine version",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
    ]
   },
   {
@@ -66972,7 +67947,8 @@
    "fr": "Préparation de l'affichage",
    "where": [
     "ui/screens/ReplayScene.cpp",
-    "ui/screens/SobMontageScene.cpp"
+    "ui/screens/SobMontageScene.cpp",
+    "ui/screens/SpectateScene.cpp"
    ]
   },
   {
@@ -67021,7 +67997,8 @@
    "fr": "Préparation du niveau",
    "where": [
     "ui/screens/ReplayScene.cpp",
-    "ui/screens/SobMontageScene.cpp"
+    "ui/screens/SobMontageScene.cpp",
+    "ui/screens/SpectateScene.cpp"
    ]
   },
   {
@@ -67230,7 +68207,8 @@
     "data/raids/asterion/jambe_gauche/armory.json",
     "data/raids/asterion/jambe_gauche/armory_lair.json",
     "data/raids/asterion/torse/armory.json",
-    "data/raids/asterion/torse/armory_lair.json"
+    "data/raids/asterion/torse/armory_lair.json",
+    "data/raids/horloger/serre/armory_lair.json"
    ]
   },
   {
@@ -68061,9 +69039,27 @@
    ]
   },
   {
+   "fr": "Quatre missions à faire ensemble : porter des pièces sans dash ni tir, remonter toutes les clés à la fois, tenir les plaques pendant qu'un autre actionne le levier, défendre une réparation.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Quatre phases : « Le cœur qui bat », « Les artères » (tenez ses quatre artères ensemble, deux au sol aux murs et deux sur des balcons hauts, pour mettre ses trois ventricules à nu), « La couronne d'étoiles » (une marée de plasma brûle le sol : restez sur les plateformes) et une dernière phase très difficile, « Supernova » : à chaque charge, assez de joueurs doivent tenir les ancres en même temps pour la contenir, sinon toute l'arène brûle.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Quatrième étage, est",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Quatrième étage, ouest",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
@@ -68580,6 +69576,12 @@
    ]
   },
   {
+   "fr": "Raid 2 « L'Horloger » : le Dôme et ses six mondes, réservés pour l'instant aux tests des administrateurs. Le raid dure 2 h.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Raid : l'entrée « Menu du raid » quitte la pause (Tab ou L3 l'ouvrent toujours) ; la pause prend le nouveau style.",
    "where": [
     "data/news/changelog.json"
@@ -68744,6 +69746,12 @@
    "fr": "Raid requis",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Raid réservé aux tests des administrateurs tant qu'il n'est pas complet.",
+   "where": [
+    "server/src/raids.ts"
    ]
   },
   {
@@ -69289,6 +70297,32 @@
    "fr": "Rapport refusé ({0}) : [{1}]·{2}, {3}",
    "where": [
     "server/src/raidWorld.ts"
+   ]
+  },
+  {
+   "fr": "Rapporter les rouages du deuxième étage",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Rapporter les rouages du deuxième étage (Ouest) au mécanisme du puits",
+   "where": [
+    "data/raids/horloger/serre/branch.json",
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Rapporter les rouages du quatrième étage",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Rapporter les rouages du quatrième étage (Est) au mécanisme du puits",
+   "where": [
+    "data/raids/horloger/serre/branch.json",
+    "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
@@ -71167,6 +72201,51 @@
    ]
   },
   {
+   "fr": "remonte une clé : {0}",
+   "where": [
+    "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Remonter les clés du cinquième étage",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Remonter les clés du cinquième étage (Ouest, toutes en même temps)",
+   "where": [
+    "data/raids/horloger/serre/branch.json",
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Remonter les clés du premier étage",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Remonter les clés du premier étage (Ouest, toutes en même temps)",
+   "where": [
+    "data/raids/horloger/serre/branch.json",
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Remonter les clés du troisième étage",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Remonter les clés du troisième étage (Est, toutes en même temps)",
+   "where": [
+    "data/raids/horloger/serre/branch.json",
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
    "fr": "Remontez par la cheminée.",
    "where": [
     "data/levels/pyralis_03.json"
@@ -71188,6 +72267,12 @@
    "fr": "Remontoir remonté",
    "where": [
     "game/levels/EventSystem.cpp"
+   ]
+  },
+  {
+   "fr": "Remontoirs : frappez chaque clé avant que son ressort se vide. Il faut qu'elles soient toutes remontées en même temps.",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
@@ -72485,6 +73570,7 @@
     "ui/screens/ClanScene.cpp",
     "ui/screens/GameScene.cpp",
     "ui/screens/GiftsScene.cpp",
+    "ui/screens/HorlogerDome.cpp",
     "ui/screens/LevelPowerKeysScene.cpp",
     "ui/screens/LoadingScreen.cpp",
     "ui/screens/OnlineAccountScene.cpp",
@@ -72611,6 +73697,12 @@
    "fr": "Retour vers : Gosier de Voidworm",
    "where": [
     "data/raids/asterion/abdomen/armory_lair.json"
+   ]
+  },
+  {
+   "fr": "Retour vers : La Serre d'Avant",
+   "where": [
+    "data/raids/horloger/serre/armory_lair.json"
    ]
   },
   {
@@ -74477,6 +75569,42 @@
    ]
   },
   {
+   "fr": "Réparation : {0} % ({1} / {2} missions)",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "Réparation {0} %",
+   "where": [
+    "ui/online/HorlogerView.cpp"
+   ]
+  },
+  {
+   "fr": "RÉPARATION · {0}",
+   "where": [
+    "ui/online/HorlogerView.cpp"
+   ]
+  },
+  {
+   "fr": "RÉPARATION · {0} % · les missions de ce monde",
+   "where": [
+    "ui/online/HorlogerView.cpp"
+   ]
+  },
+  {
+   "fr": "réparer La Serre d'Avant (toutes ses missions)",
+   "where": [
+    "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
+   "fr": "réparer le monde (toutes ses missions)",
+   "where": [
+    "game/raid/RaidBranch.cpp"
+   ]
+  },
+  {
    "fr": "Répartir H",
    "where": [
     "editors/level_editor/LevelEditorPanels.cpp"
@@ -74534,6 +75662,12 @@
    "fr": "RÉPARTITION DU FICHIER",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "réparé à {0} % · boss {1}",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
    ]
   },
   {
@@ -74830,7 +75964,7 @@
    ]
   },
   {
-   "fr": "réservé aux rapports « heart »",
+   "fr": "réservé aux rapports « heart » et « world_boss »",
    "where": [
     "server/src/raidZones.ts"
    ]
@@ -74842,7 +75976,7 @@
    ]
   },
   {
-   "fr": "réservé aux rapports « zones » et « wipe »",
+   "fr": "réservé aux rapports « zones », « wipe » et « mission »",
    "where": [
     "server/src/raidZones.ts"
    ]
@@ -76502,6 +77636,12 @@
    "fr": "scellée · prochaine version",
    "where": [
     "ui/screens/RaidBranchScene.cpp"
+   ]
+  },
+  {
+   "fr": "scellée · {0} / {1} gardiens tombés",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
    ]
   },
   {
@@ -79879,7 +81019,8 @@
    "fr": "Standard",
    "where": [
     "data/cosmetics/cosmetics.json",
-    "data/raids/asterion.json"
+    "data/raids/asterion.json",
+    "data/raids/horloger_body.json"
    ]
   },
   {
@@ -82937,6 +84078,45 @@
    ]
   },
   {
+   "fr": "Tenir les plaques du cinquième étage",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Tenir les plaques du cinquième étage (Est) et actionner le levier",
+   "where": [
+    "data/raids/horloger/serre/branch.json",
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Tenir les plaques du premier étage",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Tenir les plaques du premier étage (Est) et actionner le levier",
+   "where": [
+    "data/raids/horloger/serre/branch.json",
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Tenir les plaques du troisième étage",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Tenir les plaques du troisième étage (Ouest) et actionner le levier",
+   "where": [
+    "data/raids/horloger/serre/branch.json",
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
    "fr": "Tenir un crochet",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -83724,6 +84904,9 @@
     "data/raids/asterion/torse/zone_6.json",
     "data/raids/asterion/torse/zone_7.json",
     "data/raids/asterion/torse/zone_8.json",
+    "data/raids/horloger/serre/armory_lair.json",
+    "data/raids/horloger/serre/zone_1.json",
+    "data/raids/horloger/serre/zone_2.json",
     "data/tutorial/premier_envol.json",
     "editors/level_editor/LevelEditorCycle.cpp",
     "game/levels/LevelData.cpp",
@@ -83881,6 +85064,12 @@
    ]
   },
   {
+   "fr": "Test des administrateurs · local, rien n'est envoyé · le raid dure {0} h",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
    "fr": "TEST EN LIGNE · non classé · {0} joueur invité",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -83926,6 +85115,12 @@
    "fr": "Test local : chiffres comptés par la simulation, rien n'est envoyé au serveur.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Test local : vous et vos joueurs simulés, rien n'est envoyé",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
    ]
   },
   {
@@ -84265,6 +85460,12 @@
   },
   {
    "fr": "tient sous son bouclier",
+   "where": [
+    "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "tient une plaque : {0}",
    "where": [
     "game/raid/RaidBots.cpp"
    ]
@@ -84759,6 +85960,7 @@
   {
    "fr": "tombé",
    "where": [
+    "game/raid/Horloger.cpp",
     "ui/screens/RaidTitanScene.cpp"
    ]
   },
@@ -85066,6 +86268,12 @@
    ]
   },
   {
+   "fr": "Touché : vous lâchez la pièce",
+   "where": [
+    "game/raid/Missions.cpp"
+   ]
+  },
+  {
    "fr": "Toujours affiché : le groupe doit le voir.",
    "where": [
     "ui/screens/HudEditorScene.cpp"
@@ -85235,6 +86443,12 @@
     "data/raids/asterion/jambe_droite/armory_lair.json",
     "data/raids/asterion/jambe_gauche/armory_lair.json",
     "data/raids/asterion/torse/armory_lair.json"
+   ]
+  },
+  {
+   "fr": "Tous les joueurs présents sont prêts : en route vers l'arène !",
+   "where": [
+    "data/raids/horloger/serre/armory_lair.json"
    ]
   },
   {
@@ -86369,6 +87583,18 @@
    "fr": "Troisième vague repoussée : la garde du cœur approche !",
    "where": [
     "data/raids/asterion/coeur/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Troisième étage, est",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Troisième étage, ouest",
+   "where": [
+    "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
@@ -88045,6 +89271,12 @@
    ]
   },
   {
+   "fr": "Un parcours sans embuscade jusqu'à l'atelier de l'Horloger, ouvert quand les six gardiens sont tombés.",
+   "where": [
+    "data/raids/horloger/horloger.json"
+   ]
+  },
+  {
    "fr": "Un passage dans la roche : la Grotte des scories !",
    "where": [
     "data/raids/asterion/bras_droit/zone_3.json"
@@ -88531,6 +89763,12 @@
    ]
   },
   {
+   "fr": "Une clé s'est déroulée : remontez-la !",
+   "where": [
+    "game/raid/Missions.cpp"
+   ]
+  },
+  {
    "fr": "Une combinaison créée se donne en récompense d'un défi ; gagnée, elle rejoint les Combinaisons du Vestiaire et se voit sur le profil, dans les classements et sur les fantômes, sans mise à jour du jeu, même hors ligne.",
    "where": [
     "data/news/changelog.json"
@@ -88932,9 +90170,22 @@
    ]
   },
   {
+   "fr": "une mission se rapporte en « mission »",
+   "where": [
+    "server/src/raidZones.ts"
+   ]
+  },
+  {
    "fr": "Une modification refusée (conflit, objet verrouillé ou supprimé) est montrée avec le choix de la réappliquer : rien n'est écrasé sans vous. Hors ligne, vos modifications attendent sur le disque.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Une montre grande comme une lune près de Lyse : six mondes brisés sous son dôme. Les clans réparent ensemble chaque monde, mission après mission, puis affrontent son gardien, jusqu'à l'atelier de l'Horloger.",
+   "where": [
+    "data/raids/horloger_body.json",
+    "server/src/raids.ts"
    ]
   },
   {
@@ -89777,6 +91028,12 @@
    ]
   },
   {
+   "fr": "va prendre une pièce : {0}",
+   "where": [
+    "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
    "fr": "va vers {0}",
    "where": [
     "game/raid/RaidBots.cpp"
@@ -90006,6 +91263,66 @@
    ]
   },
   {
+   "fr": "Vaincre l'embuscade du cinquième étage (Est, toutes ses vagues)",
+   "where": [
+    "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
+   "fr": "Vaincre l'embuscade du cinquième étage (Ouest, toutes ses vagues)",
+   "where": [
+    "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
+   "fr": "Vaincre l'embuscade du deuxième étage (Est, toutes ses vagues)",
+   "where": [
+    "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
+   "fr": "Vaincre l'embuscade du deuxième étage (Ouest, toutes ses vagues)",
+   "where": [
+    "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
+   "fr": "Vaincre l'embuscade du premier étage (Est, toutes ses vagues)",
+   "where": [
+    "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
+   "fr": "Vaincre l'embuscade du premier étage (Ouest, toutes ses vagues)",
+   "where": [
+    "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
+   "fr": "Vaincre l'embuscade du quatrième étage (Est, toutes ses vagues)",
+   "where": [
+    "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
+   "fr": "Vaincre l'embuscade du quatrième étage (Ouest, toutes ses vagues)",
+   "where": [
+    "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
+   "fr": "Vaincre l'embuscade du troisième étage (Est, toutes ses vagues)",
+   "where": [
+    "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
+   "fr": "Vaincre l'embuscade du troisième étage (Ouest, toutes ses vagues)",
+   "where": [
+    "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
    "fr": "Vaincre la deuxième embuscade (toutes ses vagues)",
    "where": [
     "data/raids/asterion/abdomen/branch.json",
@@ -90114,6 +91431,12 @@
    "fr": "Vaincre le golem gardien",
    "where": [
     "ui/screens/HudEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Vaincre Le Jardinier (une seule fois pour tous)",
+   "where": [
+    "data/raids/horloger/serre/branch.json"
    ]
   },
   {
@@ -91323,6 +92646,12 @@
    "fr": "Vestiaire de l'antre : ajustez vos pouvoirs pour Voidworm. Sautez sur une tablette ; quatre au plus.",
    "where": [
     "data/raids/asterion/abdomen/armory_lair.json"
+   ]
+  },
+  {
+   "fr": "Vestiaire de l'arène : ajustez vos pouvoirs pour Le Jardinier. Sautez sur une tablette ; quatre au plus.",
+   "where": [
+    "data/raids/horloger/serre/armory_lair.json"
    ]
   },
   {
@@ -92606,6 +93935,12 @@
    ]
   },
   {
+   "fr": "Votre groupe a déjà 8 joueurs dans ce monde.",
+   "where": [
+    "server/src/raidHorloger.ts"
+   ]
+  },
+  {
    "fr": "VOTRE GROUPE A FINI SA BRANCHE",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -92627,6 +93962,12 @@
    "fr": "Votre groupe a été éliminé : vous regardez les autres groupes.",
    "where": [
     "ui/screens/RaidTitanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Votre groupe a été éliminé dans ce monde : il ne peut plus que regarder.",
+   "where": [
+    "server/src/raidHorloger.ts"
    ]
   },
   {
@@ -92996,6 +94337,7 @@
   {
    "fr": "vous",
    "where": [
+    "game/raid/Horloger.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/CoopGameScene.cpp",
     "ui/screens/CoopLobbyScene.cpp",
@@ -93675,6 +95017,12 @@
    "fr": "Vous êtes sur la liste d'attente de votre clan (rang {0}) : seuls les {1} premiers inscrits jouent, sept groupes de huit au plus.",
    "where": [
     "server/src/raidMap.ts"
+   ]
+  },
+  {
+   "fr": "Vous êtes sur la liste d'attente de votre clan (rang {0}).",
+   "where": [
+    "server/src/raidHorloger.ts"
    ]
   },
   {
@@ -94801,6 +96149,12 @@
    ]
   },
   {
+   "fr": "{0} % réparé · santé {1} %",
+   "where": [
+    "game/raid/Missions.cpp"
+   ]
+  },
+  {
    "fr": "{0} % · Fini",
    "where": [
     "ui/screens/OnlineThreadScene.cpp"
@@ -95078,6 +96432,12 @@
    ]
   },
   {
+   "fr": "{0} / {1} clés remontées",
+   "where": [
+    "game/raid/Missions.cpp"
+   ]
+  },
+  {
    "fr": "{0} / {1} débloqués",
    "where": [
     "ui/screens/CollectionScene.cpp"
@@ -95144,6 +96504,12 @@
    ]
   },
   {
+   "fr": "{0} / {1} pièces",
+   "where": [
+    "game/raid/Missions.cpp"
+   ]
+  },
+  {
    "fr": "{0} / {1} reliques rapportées",
    "where": [
     "ui/screens/RaidRecapScene.cpp"
@@ -95159,6 +96525,12 @@
    "fr": "{0} / {1} suivis",
    "where": [
     "ui/screens/AchievementsScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} / {1} sur les plaques",
+   "where": [
+    "game/raid/Missions.cpp"
    ]
   },
   {
@@ -95381,6 +96753,12 @@
    ]
   },
   {
+   "fr": "{0} : frappe {1}",
+   "where": [
+    "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
    "fr": "{0} : illisible (archive abîmée)",
    "where": [
     "game/enemies/EnemyPackage.cpp"
@@ -95438,6 +96816,12 @@
    "fr": "{0} : la référence « {1} » n'existe pas",
    "where": [
     "editors/level_editor/LevelEditorTools.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : le Dôme et ses six mondes. Chaque monde ouvert se joue comme le test d'une zone : vous et vos joueurs simulés, ses missions, ses embuscades et ses mini-boss, son portail et son vestiaire, jusqu'à la porte scellée de son gardien. L'état de chaque monde (missions faites, réparation) reste pour la session. Réservé aux administrateurs tant que le raid n'est pas complet : le serveur n'en publie aucun événement.",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
    ]
   },
   {
@@ -97081,6 +98465,12 @@
    ]
   },
   {
+   "fr": "{0} est fermé : {1}",
+   "where": [
+    "server/src/raidHorloger.ts"
+   ]
+  },
+  {
    "fr": "{0} est gardé sur ce PC : à regarder sans connexion dans Collection › Replays.",
    "where": [
     "game/online/ReplayDownloads.cpp"
@@ -97135,9 +98525,21 @@
    ]
   },
   {
+   "fr": "{0} est réparée : son portail est ouvert, son gardien s'éveille.",
+   "where": [
+    "server/src/raidHorloger.ts"
+   ]
+  },
+  {
    "fr": "{0} est tombé : un groupe qui a fini sa zone peut la reprendre.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} est tombé : une seule fois pour tous les groupes.",
+   "where": [
+    "server/src/raidHorloger.ts"
    ]
   },
   {
@@ -98927,6 +100329,12 @@
    ]
   },
   {
+   "fr": "{0} s'ouvre quand les six gardiens sont tombés ({1} / {2}) — prochaine version.",
+   "where": [
+    "server/src/raidHorloger.ts"
+   ]
+  },
+  {
    "fr": "{0} s, dégâts × {1}",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -100143,12 +101551,6 @@
    ]
   },
   {
-   "fr": "{0} · Échap / B : fermer",
-   "where": [
-    "ui/online/ContribTable.cpp"
-   ]
-  },
-  {
    "fr": "{0} · éliminé ici",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -100459,6 +101861,12 @@
    "fr": "{0}.  {1}   {2} pts",
    "where": [
     "ui/screens/PlanetMapScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0}. Le portail du puits s'ouvre.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -101240,6 +102648,12 @@
    ]
   },
   {
+   "fr": "À 100 %, un film, le portail du puits s'ouvre, puis le vestiaire et la porte de l'arène du Jardinier (son combat arrive dans la prochaine version).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "À ajouter ?",
    "where": [
     "ui/screens/AdminTasWords.cpp"
@@ -101412,6 +102826,12 @@
    "fr": "À la main",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "à lancer : Interagir au mécanisme",
+   "where": [
+    "game/raid/Missions.cpp"
    ]
   },
   {
@@ -103732,6 +105152,12 @@
    ]
   },
   {
+   "fr": "éveillé",
+   "where": [
+    "game/raid/Horloger.cpp"
+   ]
+  },
+  {
    "fr": "Évent",
    "where": [
     "ui/online/RaidHud.cpp"
@@ -103837,6 +105263,7 @@
   {
    "fr": "Événement introuvable.",
    "where": [
+    "server/src/raidHorloger.ts",
     "server/src/raidMap.ts",
     "server/src/raidWipe.ts",
     "server/src/raidWorld.ts",
