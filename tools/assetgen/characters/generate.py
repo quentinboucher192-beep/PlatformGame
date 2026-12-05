@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(HERE))  # tools/assetgen -> `common`
 
 def main(argv):
     import boss
+    import clockwork
     import enemies
     import fx
     import icon
@@ -41,6 +42,7 @@ def main(argv):
         ("fx", fx.build),
         ("icon", icon.build),
         ("power_fx", power_fx.build),  # 2.19: boomerang blade, recall beacon
+        ("clockwork", clockwork.build),  # Horlogerie (simulation 23): the mechanisms of the Échappement
     ]
     only = set(argv)
     for name, fn in groups:

@@ -89,6 +89,7 @@ niveau, « Recommencer » et celles de « Partout » comprises.
 | Tester, liste des raccourcis | F5 (Maj : depuis la vue), F1 | **Oui (2.93)** |
 | Outil sélection, outil main | V, H | **Oui (2.93)** |
 | Rotation (Maj : sens inverse), miroir, aimanter, carte, zoom 100 % | R, F, G, M, Home | **Oui (2.93)** |
+| Aperçu du cycle (Horlogerie, simulation 23) : ouvrir / fermer, lecture / pause, reculer / avancer (Maj : 1 s) ; à la manette, ses boutons et son curseur se rejoignent comme tout bouton | T, K, J / L | **Oui** |
 | Studio : crayon, gomme, pot, pipette, ligne, rectangle, ellipse, sélection, déplacer | B, E, G, I, L, R, O, M, V | **Oui (2.93)** |
 | Studio : retourner (Maj : de haut en bas), symétrie, échanger les couleurs, jouer l'animation | H, S, X, P | **Oui (2.93)** |
 | Studio : image précédente / suivante, renommer | , / ., F2 | **Oui (2.93)** |

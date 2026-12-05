@@ -2669,11 +2669,12 @@ serveur ; ils se jouent hors ligne.
 
 **Les neuf derniers plans, communs** (46 s, identiques dans les deux films, comme l'atelier ; `--check` du générateur le
 vérifie) : d'abord les six mondes de la montre, vus à travers le verre du dôme, chacun avec sa loi du temps et la
-silhouette du boss qui le garde, encore une ombre : une créature ou une machine propre à son monde et à l'horlogerie
-(le jardinier aux ressorts et aux cisailles, le colosse de givre au sablier gelé, le forgeron-fourneau au marteau, le pèlerin
-à l'auréole d'aiguilles, le bibliothécaire aux six bras, la sentinelle au visage de cadran), en volume (ombres internes,
-liseré de lumière, coutures et yeux qui luisent), qui respire — et à moitié là : elle ondule comme l'air chaud, ses couleurs
-se dédoublent à ses bords, elle vacille ; 4 s chacun :
+silhouette du boss qui le garde, encore une ombre. Ce sont **les gigaboss du raid 2 eux-mêmes**, dessinés pour de vrai
+([HORLOGER.md « Les gigaboss de l'Horloger »](HORLOGER.md#les-gigaboss-de-lhorloger)) : le Jardinier à ses cisailles, le
+Colosse de givre au sablier gelé, le Forgeron-fourneau au marteau, le Pèlerin à l'auréole d'aiguilles, le Bibliothécaire aux
+six bras, la Sentinelle au visage de cadran — chacun au repos, lu dans sa planche, devenu une ombre (couleurs plongées dans
+la nuit de son monde, seul ce qui brille brille encore, liseré de lumière en haut), tourné vers le milieu de l'image, qui
+respire — et à moitié là : il ondule comme l'air chaud, ses couleurs se dédoublent à ses bords, il vacille ; 4 s chacun :
 
 | Plan | Durée | Ce qu'on voit | Légende ou titre |
 |---|---|---|---|
@@ -2712,8 +2713,9 @@ Chaque élément animé a ses planches en pixel art, en couches, dans `assets/st
 * le **vieil homme** (silhouette à contre-jour : de face avec ses yeux, ou de profil, voûté, long manteau, quelques
   mèches, monocle, sa main qui se tend), ses **yeux de rouages** et le **gros plan** de son regard ;
 * l'**atelier** (un mur de mille horloges arrêtées, de grandes pendules, l'établi, le plan d'Asterion en balancier), les
-  **éclats de laiton** ; les **six mondes** (leur décor, la silhouette de leur gardien, des lianes, des flocons, une
-  enclume, des pages) ; **Lyse** sans visage, une étoile morte ;
+  **éclats de laiton** ; les **six mondes** (leur décor, la silhouette de leur gardien — son gigaboss au repos, tiré de sa
+  planche par `guardian3` ; pour le Jardinier, la copie de ses images de repos `tools/assetgen/environment/horloger_gardiens/
+  jardinier.png` —, des lianes, des flocons, une enclume, des pages) ; **Lyse** sans visage, une étoile morte ;
 * le **givre** sur les éclats figés, un **cadran fantôme** et son aiguille, des **étoiles proches** et un **voile** pour la
   parallaxe, la **vague** du temps figé, le noir.
 
@@ -2779,6 +2781,14 @@ une seconde donnée. `tests/test_asterion_aftermath.cpp` : les lignes des listes
 
 Affichage seulement : `kSimulationVersion`, `kCoopSimulationVersion`, `kRankingGeneration` et les empreintes de référence
 ne changent pas ; rien côté serveur.
+
+### Les mécanismes de l'Échappement (simulation 23)
+
+Les dix-huit mécanismes des six mondes de la montre (horlogerie commune, Serre d'Avant, Glacier de Demain, Forge en
+Boucle, Ruines d'Aethra, Archives Figées, Cadran Central) existent déjà comme **objets de niveau** (catégorie
+« Horlogerie » de l'éditeur, [LEVEL_FORMAT.md](LEVEL_FORMAT.md#horlogerie-simulation-23)) : ils se jouent seul, en équipe et
+dans les zones d'un raid, et les cartes du raid 2, générées par `tools/levelgen`, les placent avec les aides de
+`levelkit.py`. Chacun prend les couleurs de son monde (les `BIOMES` de `story_horloger_art.py`).
 
 ## 35. Aucune embuscade derrière soi (titan 12)
 

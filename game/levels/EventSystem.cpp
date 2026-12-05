@@ -60,6 +60,14 @@ const std::vector<std::pair<std::string, std::string>>& EventSystem::triggerType
         {"unlocked", "Pouvoir débloqué (source = id du pouvoir)"},
         {"levelStart", "Début du niveau (source = level)"},
         {"time", "Temps écoulé (source = level, secondes)"},
+        // Horlogerie (simulation 23): the mechanisms of the Échappement.
+        {"wound", "Remontoir remonté"},
+        {"unwound", "Remontoir : ressort à plat"},
+        {"pressed", "Plaque de pression enfoncée"},
+        {"released", "Plaque de pression relâchée"},
+        {"loop", "Boucle : retour au départ"},
+        {"hour", "Horloge : nouvelle heure (paramètre hour)"},
+        {"frozen", "Sablier gelé frappé : le temps se fige"},
     };
     return v;
 }
@@ -80,6 +88,8 @@ bool EventSystem::matches(const LevelEvent& e, const Json& params) const {
     if (e.trigger == "bossPhase" && e.params.contains("phase")) {
         return jget<int>(params, "phase", 0) == jget<int>(e.params, "phase", 0);
     }
+    // Horlogerie: « hour » at one hour of the clock only (1..12), when the event names one.
+    if (e.trigger == "hour" && e.params.contains("hour")) return jget<int>(params, "hour", 0) == jget<int>(e.params, "hour", 0);
     return true;
 }
 

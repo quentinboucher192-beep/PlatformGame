@@ -259,6 +259,31 @@ bool MovingPlatformEntity::handleAction(GameWorld& /*w*/, const std::string& act
     return true;
 }
 
+bool MovingPlatformEntity::loopReset(GameWorld& w) {
+    // Horlogerie (H11): as init placed it, silently.
+    moving_ = obj_.prop<bool>("active", true);
+    if (triggered_) moving_ = false;
+    t_ = std::clamp(obj_.prop<float>("phase", 0.0f), 0.0f, 1.0f);
+    dir_ = 1.0f;
+    wait_ = 0.0f;
+    popped_ = false;
+    reborn_ = 0.0f;
+    box.x = lerpf(start_.x, end_.x, t_);
+    box.y = lerpf(start_.y, end_.y, t_);
+    if (orbit_) {
+        angle_ = t_ * 2.0f * kPi;
+        const Vec2 p = orbitPos(angle_);
+        box.x = p.x;
+        box.y = p.y;
+    }
+    prevPos_ = box.pos();
+    delta_ = {};
+    const bool oneway = obj_.prop<bool>("oneway", false) || bubble_;
+    w.physics().setEnabled(collider_, true);
+    w.physics().setDynamicBox(collider_, oneway ? Rect{box.x, box.y, box.w, 4.0f} : box, {});
+    return true;
+}
+
 std::string MovingPlatformEntity::debugInfo() const {
     if (bubble_) return popped_ ? "éclatée" : moving_ ? "en route" : "attend Nova";
     return moving_ ? "en mouvement" : "arrêtée";
@@ -283,6 +308,13 @@ void CrumblePlatformEntity::giveWay(GameWorld& w) {
     w.physics().setEnabled(collider_, false);
     w.particles().emit(ember_ ? "ash_cloud" : "crumble_debris", box.center(), std::max(1.0f, box.w / 48.0f));
     w.playSound("sounds/crumble.wav", box.center(), 0.9f);
+}
+
+bool CrumblePlatformEntity::loopReset(GameWorld& w) {
+    phase_ = Phase::Solid;
+    timer_ = 0.0f;
+    w.physics().setEnabled(collider_, true);
+    return true;
 }
 
 bool CrumblePlatformEntity::handleAction(GameWorld& w, const std::string& action, const Json&) {

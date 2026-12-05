@@ -1,0 +1,29 @@
+{
+  "texture": "sprites/enemies/colosse_givre_p2.png",
+  "frameWidth": 320,
+  "frameHeight": 320,
+  "pivot": [160, 308],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "fps": 6, "loop": true},
+    "walk": {"row": 1, "count": 8, "fps": 8, "loop": true, "events": [{"frame": 0, "name": "step"}, {"frame": 4, "name": "step"}]},
+    "move": {"row": 1, "count": 8, "fps": 8, "loop": true, "events": [{"frame": 0, "name": "step"}, {"frame": 4, "name": "step"}]},
+    "poing_tele": {"row": 1, "count": 4, "start": 8, "durations": [0.12, 0.14, 0.16, 0.24], "loop": false},
+    "poing": {"row": 2, "count": 5, "durations": [0.06, 0.1, 0.16, 0.16, 0.18], "loop": false, "events": [{"frame": 1, "name": "impact"}]},
+    "sablier_tele": {"row": 2, "count": 5, "start": 5, "durations": [0.14, 0.14, 0.16, 0.18, 0.3], "loop": false},
+    "sablier": {"row": 3, "count": 6, "durations": [0.1, 0.1, 0.12, 0.3, 0.16, 0.2], "loop": false, "events": [{"frame": 3, "name": "slow"}]},
+    "suspension_tele": {"row": 3, "count": 4, "start": 6, "durations": [0.12, 0.14, 0.16, 0.26], "loop": false},
+    "suspension": {"row": 4, "count": 4, "durations": [0.1, 0.14, 0.16, 0.2], "loop": false, "events": [{"frame": 0, "name": "shards"}]},
+    "flocons_tele": {"row": 4, "count": 4, "start": 4, "durations": [0.14, 0.16, 0.2, 0.3], "loop": false},
+    "flocons": {"row": 5, "count": 5, "durations": [0.06, 0.12, 0.16, 0.18, 0.2], "loop": false, "events": [{"frame": 1, "name": "impact"}]},
+    "gel_tele": {"row": 5, "count": 4, "start": 5, "durations": [0.12, 0.14, 0.18, 0.24], "loop": false},
+    "gel": {"row": 6, "count": 4, "fps": 10, "loop": true},
+    "hurt": {"row": 6, "count": 2, "start": 4, "durations": [0.08, 0.14], "loop": false},
+    "roar": {"row": 6, "count": 6, "start": 6, "durations": [0.12, 0.12, 0.14, 0.2, 0.16, 0.2], "loop": false},
+    "death": {"row": 7, "count": 10, "durations": [0.1, 0.12, 0.12, 0.14, 0.14, 0.16, 0.16, 0.18, 0.2, 0.4], "loop": false},
+    "telegraph": {"row": 1, "count": 4, "start": 8, "durations": [0.12, 0.14, 0.16, 0.24], "loop": false},
+    "attack": {"row": 2, "count": 5, "durations": [0.06, 0.1, 0.16, 0.16, 0.18], "loop": false, "events": [{"frame": 1, "name": "impact"}]},
+    "telegraph_special": {"row": 2, "count": 5, "start": 5, "durations": [0.14, 0.14, 0.16, 0.18, 0.3], "loop": false},
+    "special": {"row": 3, "count": 6, "durations": [0.1, 0.1, 0.12, 0.3, 0.16, 0.2], "loop": false, "events": [{"frame": 3, "name": "slow"}]},
+    "summon": {"row": 5, "count": 5, "durations": [0.06, 0.12, 0.16, 0.18, 0.2], "loop": false, "events": [{"frame": 1, "name": "impact"}]}
+  }
+}

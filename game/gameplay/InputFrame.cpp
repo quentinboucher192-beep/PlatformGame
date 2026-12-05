@@ -171,6 +171,21 @@ uint64_t simulationStateHash(const GameWorld& w) {
         uint8_t bits = static_cast<uint8_t>((e->active ? 1 : 0) | (e->removed ? 2 : 0) | (e->playerInside ? 4 : 0));
         f.bytes(&bits, 1);
     }
+    if (w.clockwork().active()) {
+        // Horlogerie (simulation 23): what the clockwork objects hold beyond their box (clocks, springs, phases), the
+        // echoes of Nova and the frozen shots; only in a level that has some (every other digest stays the same).
+        for (size_t k = 0; k < w.entities().size(); ++k) {
+            mech.clear();
+            w.entities()[k]->digest(mech);
+            if (mech.empty()) continue;
+            f.i32(static_cast<int32_t>(k));
+            f.i32(static_cast<int32_t>(mech.size()));
+            for (float x : mech) f.f32(x);
+        }
+        mech.clear();
+        w.clockwork().digest(mech);
+        for (float x : mech) f.f32(x);
+    }
     if (w.ownStreams()) {
         // 2.112 (simulation 22): the zones of the level, which woke and when (the streams are in
         // gameplayRngState: every enemy's).

@@ -81,6 +81,10 @@ constexpr ActionInfo kActions[kActionCount] = {
     {"editor_snap", "Aimanter à la grille", kScopeLevelEditor, G::LevelEditor, false},
     {"editor_minimap", "Carte du niveau", kScopeLevelEditor, G::LevelEditor, false},
     {"editor_zoom_reset", "Zoom 100 %", kScopeLevelEditor, G::LevelEditor, false},
+    {"editor_cycle", "Aperçu du cycle (Horlogerie)", kScopeLevelEditor, G::LevelEditor, false},
+    {"editor_cycle_play", "Aperçu du cycle : lecture / pause", kScopeLevelEditor, G::LevelEditor, false},
+    {"editor_cycle_back", "Aperçu du cycle : reculer (Maj : 1 s)", kScopeLevelEditor, G::LevelEditor, false},
+    {"editor_cycle_forward", "Aperçu du cycle : avancer (Maj : 1 s)", kScopeLevelEditor, G::LevelEditor, false},
     {"studio_pencil", "Crayon", kScopeStudio, G::Studio, false},
     {"studio_eraser", "Gomme", kScopeStudio, G::Studio, false},
     {"studio_fill", "Pot de peinture", kScopeStudio, G::Studio, false},
@@ -233,6 +237,10 @@ void InputBindings::resetKeyboard() {
     set(Action::EditorSnap, SDL_SCANCODE_G);
     set(Action::EditorMinimap, SDL_SCANCODE_M);
     set(Action::EditorZoomReset, SDL_SCANCODE_HOME);
+    set(Action::EditorCycle, SDL_SCANCODE_T);
+    set(Action::EditorCyclePlay, SDL_SCANCODE_K);
+    set(Action::EditorCycleBack, SDL_SCANCODE_J);
+    set(Action::EditorCycleForward, SDL_SCANCODE_L);
     set(Action::StudioPencil, SDL_SCANCODE_B);
     set(Action::StudioEraser, SDL_SCANCODE_E);
     set(Action::StudioFill, SDL_SCANCODE_G);

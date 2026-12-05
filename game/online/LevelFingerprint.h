@@ -22,7 +22,7 @@ struct LevelData;
 /// Version of the simulation rules. Bump it whenever a code change can alter how a run
 /// plays out (physics, AI, damage, timers...), with the reference digests of
 /// tests/test_determinism.cpp.
-constexpr int kSimulationVersion = 22;  // 6: energy 150, time slow, magnet, air dash, plasma bomb (special button),
+constexpr int kSimulationVersion = 23;  // 6: energy 150, time slow, magnet, air dash, plasma bomb (special button),
                                        //    arena bosses keep their wounds when the player dies
                                        // 7: crouch in place (Down on the ground)
                                        // 8: energy costs by strength (charge shot = reference),
@@ -107,11 +107,21 @@ constexpr int kSimulationVersion = 22;  // 6: energy 150, time slow, magnet, air
                                        //    two checkpoints) waits as placed until a player comes near it,
                                        //    then runs on its own clock. Replays of before: their rules.
                                        //    The rankings start again (kRankingGeneration 9).
+                                       // 23: Horlogerie (raid 2, docs/LEVEL_FORMAT.md): the eighteen clockwork
+                                       //    objects (gears, pendulums, escapements, winding keys, time fields,
+                                       //    loops and echoes of Nova, hour clocks…; game/gameplay/Clockwork.h):
+                                       //    time fields and freezes scale the time of whatever is in them, the
+                                       //    world hashes their state. Only additions: a level without any of them
+                                       //    plays exactly as before (same digests); the rankings are kept
+                                       //    (kRankingGeneration stays 9).
 /// 2.62: version of the rules of cooperation (docs/COOP.md): a team of 2 or 3 players in one
 /// world. It changes nothing for a solo run (kSimulationVersion and its digests are the same);
 /// a team's attempts carry it, and any change of the team rules (solid players, revivals,
 /// standby, the team's frame...) bumps it with the reference digests of tests/test_coop.cpp.
-constexpr int kCoopSimulationVersion = 5;  // 2 (2.75): the players pass through each other (no
+constexpr int kCoopSimulationVersion = 6;  // 6 (2.124): the clockwork objects (simulation 23) in a team's
+                                           // world: an older game, which does not know them, is refused instead of
+                                           // drifting apart (the records kept: the rules of the levels without them
+                                           // are unchanged). 2 (2.75): the players pass through each other (no
                                            // body, no ally's head to stand on). A team replay of
                                            // version 1 plays with its solid players (GameWorld::
                                            // setCoopVersion): same digests.
@@ -157,7 +167,8 @@ constexpr int kCoopSimulationVersion = 5;  // 2 (2.75): the players pass through
 ///        their own rules).
 ///   9 -> simulation 22 (2.112: each enemy draws from its own stream and each zone of a level waits for the
 ///        players: the choices of the enemies and the state of every zone met change, the earlier runs are not
-///        comparable any more: every record and ranking starts again, as the player asked).
+///        comparable any more: every record and ranking starts again, as the player asked)
+///        and 23 (Horlogerie: only new objects; no earlier level holds one, its records stay comparable).
 constexpr int kRankingGeneration = 9;
 /// The first version of the game of kRankingGeneration (bump it with it). Every fingerprint
 /// computed by an older game holds another generation: no game of this one can play or rank

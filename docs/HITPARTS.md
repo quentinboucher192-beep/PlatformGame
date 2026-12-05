@@ -122,6 +122,14 @@ Les 16 gardiens des planètes et d'Aethra, Mycélia la Câline et les 16 échos 
 En 2.76.2, les 49 boss se battent tous par parties à partir de la version de simulation 17 : Pyrrhax depuis la 16,
 les Gigaboss d'Asterion, les gigaboss de la campagne, les boss classiques et leurs échos depuis la 17.
 
+## Les gigaboss de l'Horloger, dessinés avant leur combat
+
+Le Colosse de givre, le Forgeron-fourneau, le Pèlerin, le Bibliothécaire et la Sentinelle (raid 2, `docs/HORLOGER.md`)
+ont leurs parties de départ (profil « rig ») sans être encore
+nommés par `data/enemies` : leur générateur (`tools/assetgen/characters/boss_o_*.py`) les écrit lui-même avec les fonctions
+de `hitparts.py`, qui les garde telles quelles (`AWAITING`) au lieu de les effacer. Quand leur combat sera codé, leur
+définition les nommera et `hitparts.py` les refera comme celles de tout autre boss.
+
 ## Les fiches « Où frapper »
 
 * **Boss classiques et gigaboss de la campagne** : `STATISTIQUES › boss › Où frapper` (`ui/widgets/HitPartsView`).

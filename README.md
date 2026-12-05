@@ -617,6 +617,12 @@ réutilise l'identifiant d'une entité native est ignoré (renommé à l'import)
   sélection multiple, déplacement / redimensionnement / rotation / miroir, copier-coller,
   annuler / rétablir, événements et déclencheurs, cinématiques d'intro / outro, chrono et
   médailles, test immédiat (F5) avec retour à l'éditeur, sauvegarde automatique.
+  **Horlogerie** (raid 2, « L'Horloger ») : dix-huit mécanismes de l'Échappement — engrenages, balanciers,
+  échappements, remontoirs, champs temporels, lianes éclair, bourgeons, ronces, flocons porteurs, sabliers gelés,
+  boucles et échos de Nova, plaques de pression, pierres à rebours, gravats montants, secondes suspendues,
+  aiguilles, horloges des heures — à poser dans n'importe quel niveau, avec l'**aperçu du cycle** qui montre où
+  sera chaque mécanisme à un instant donné ([format](docs/LEVEL_FORMAT.md#horlogerie-simulation-23),
+  [éditeur](docs/EDITORS.md)).
 * **Éditeur d'ennemis** (*Online → Workshop → Éditeur d'ennemis* ou `--enemy-editor`) : aperçu animé, statistiques, comportements IA,
   attaques, phases de boss, arène de test où l'on peut contrôler le joueur ; onglet *&lt;dev&gt;* : `enemy.json` et
   `animation.json` modifiés en texte (vérifiés en direct, *Appliquer*), la planche PNG (zoom, grille, remplacer,

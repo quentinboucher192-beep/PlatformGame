@@ -456,3 +456,11 @@ spread
 sweep
 vines
 mask
+amplitude
+cadran
+cycle
+forge
+glacier
+hour
+ruines
+serre

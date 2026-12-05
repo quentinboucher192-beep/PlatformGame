@@ -62,6 +62,8 @@ public:
     void predict(int steps, float dt, bool rider, std::vector<Vec2>& out) const;
     bool predictable() const;
     bool waitsForRider() const { return triggered_ && !moving_; }
+    /// Horlogerie (H11, a « Boucle »): back to where and how the level placed it.
+    bool loopReset(GameWorld& w) override;
 
 private:
     void advanceRoute(float& t, float& dir, float& wait, bool moving, float dt, float speed, float waitTime) const;
@@ -109,6 +111,7 @@ public:
     uint32_t colliderId() const { return collider_; }
     int crumblePhase() const { return static_cast<int>(phase_); }
     float crumbleTimer() const { return timer_; }
+    bool loopReset(GameWorld& w) override;  // Horlogerie (H11): firm again
 
 private:
     void giveWay(GameWorld& w);
@@ -290,6 +293,7 @@ public:
     /// too (prop « overActors », tools/levelgen/raid_asterion.py).
     bool drawnOverActors() const override { return magma_ || obj_.prop<bool>("overActors", false); }
     bool magma() const { return magma_; }
+    bool loopReset(GameWorld& w) override;  // Horlogerie (H11): on or off as placed
     /// Share of the box under the magma now (0: drained, 1: full); the part that hurts.
     float magmaLevel() const { return level_; }
     Rect magmaBody() const;
@@ -340,6 +344,7 @@ public:
     Vec2 beamFrom() const { return origin(); }
     Vec2 beamTo() const;
     const PassageClosing* closingWait() const { return closing_.waiting ? &closing_ : nullptr; }
+    bool loopReset(GameWorld& w) override;  // Horlogerie (H11): its cycle from the start
 
 private:
     Vec2 origin() const;
@@ -473,6 +478,7 @@ public:
     /// alone; in a team, once the whole team is through (it waits open).
     void close(GameWorld& w, const Json& params);
     void fixedUpdate(GameWorld& w, float dt) override;
+    bool loopReset(GameWorld& w) override;  // Horlogerie (H11): open or closed as placed
     const PassageClosing* closingWait() const { return closing_.waiting ? &closing_ : nullptr; }
 
 private:
@@ -494,6 +500,7 @@ public:
     const char* interactPrompt() const override { return "Actionner"; }
     Json keepState(GameWorld& w) const override;
     void restoreKept(GameWorld& w, const Json& state) override;
+    bool loopReset(GameWorld& w) override;  // Horlogerie (H11): not pulled yet
 
 private:
     AnimatedSprite sprite_;
@@ -515,6 +522,7 @@ public:
     bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
     Json keepState(GameWorld& w) const override;
     void restoreKept(GameWorld& w, const Json& state) override;
+    bool loopReset(GameWorld& w) override;  // Horlogerie (H11): off
 
 private:
     AnimatedSprite sprite_;
@@ -664,6 +672,8 @@ public:
     Vec2 spawnFeet() const { return obj_.rect.bottomCenter(); }
     Json keepState(GameWorld& w) const override;
     void restoreKept(GameWorld& w, const Json& state) override;
+    /// Horlogerie (H11): a « Boucle » brings its enemy back as placed (never a boss).
+    bool loopReset(GameWorld& w) override;
 
 private:
     uint32_t enemyUid_ = 0;

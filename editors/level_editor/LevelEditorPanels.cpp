@@ -128,6 +128,7 @@ void LevelEditorScene::drawProperties(const Rect& r) {
                     std::string part = list.substr(start, comma == std::string::npos ? std::string::npos : comma - start);
                     part.erase(0, part.find_first_not_of(' '));
                     if (!part.empty()) part.erase(part.find_last_not_of(' ') + 1);
+                    if (const size_t at = part.find('@'); at != std::string::npos) part = part.substr(0, at);  // Horlogerie: « porte@3-5 »
                     if (part == id) return true;
                     if (comma == std::string::npos) break;
                     start = comma + 1;

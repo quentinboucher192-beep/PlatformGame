@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 #include "engine/core/Json.h"
 #include "engine/core/Math.h"
@@ -69,6 +70,21 @@ public:
     virtual void restoreKept(GameWorld& /*w*/, const Json& /*state*/) {}
     /// 2.72: drawn over the players and the enemies (the raids' rising magma: nothing shows through it).
     virtual bool drawnOverActors() const { return false; }
+
+    // ------------------------------------------- Horlogerie (simulation 23, game/gameplay/Clockwork.h)
+    /// What of its state is not in its box (a clock, a spring, a phase): appended to the run's digest
+    /// (simulationStateHash) only when not empty, so that every object of before keeps its digests.
+    virtual void digest(std::vector<float>& /*out*/) const {}
+    /// A « Boucle » (time_loop) brings what it holds back to its state at the load (not the players): true
+    /// when this object knows how. Silent (no event, no sound).
+    virtual bool loopReset(GameWorld& /*w*/) { return false; }
+    /// Its own time is never scaled by a time field or a freeze (the fields themselves, the hourglasses, the
+    /// metronomes, the loops: what makes the time of the others).
+    virtual bool timeImmune() const { return false; }
+
+    /// Horlogerie: the share of the world's time it lives at this step (a time field 0.5, a freeze 0, a winding
+    /// key running down…): its fixedUpdate gets dt × timeScale. 1 in every level without clockwork.
+    float timeScale = 1.0f;
 
     Rect box;
     int layerOrder = 0;

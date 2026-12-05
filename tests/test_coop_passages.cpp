@@ -267,7 +267,7 @@ struct Blank : Scene {
 }  // namespace
 
 TEST_CASE("2.80 the bug (rules 3): an arena's door closed on the player left behind; rules 4: it waits") {
-    CHECK(kCoopSimulationVersion == 5);  // 5: every heart revived, a tablet sets its player aside (the passages unchanged)
+    CHECK(kCoopSimulationVersion == 6);  // 6: the clockwork objects; 5: every heart revived, a tablet sets its player aside (the passages unchanged)
     Svc s;
     const LevelData l = level(s, "noyau_01");
     const std::vector<Arena> arenas = arenasOf(l);
@@ -534,7 +534,7 @@ TEST_CASE("2.80 the same inputs give the same digests on two computers; rules 3 
                              {3, 3, "cb00600dc7e6242c", 19}, {3, 4, "7c2b0c59e67efc39", 19},
                              {2, 3, "47a43fc369280976", 22},        {2, 4, "d2ee50233b06e93d", 22},
                              {3, 3, "10b4c51feb1a40e1", 22},        {3, 4, "c60489fee416c158", 22}};
-    CHECK(kSimulationVersion == 22);
+    CHECK(kSimulationVersion == 23);  // 23: the clockwork objects (Horlogerie)
     int mismatches = 0;
     for (const int sim : {18, 19, kSimulationVersion}) {
         for (const int n : {2, 3}) {

@@ -1,0 +1,31 @@
+{
+  "texture": "sprites/enemies/bibliothecaire.png",
+  "frameWidth": 320,
+  "frameHeight": 320,
+  "pivot": [160, 308],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "fps": 6, "loop": true},
+    "walk": {"row": 0, "count": 6, "start": 6, "fps": 7, "loop": true, "events": [{"frame": 0, "name": "step"}, {"frame": 3, "name": "step"}]},
+    "move": {"row": 0, "count": 6, "start": 6, "fps": 7, "loop": true, "events": [{"frame": 0, "name": "step"}, {"frame": 3, "name": "step"}]},
+    "plume_tele": {"row": 1, "count": 4, "durations": [0.12, 0.14, 0.18, 0.24], "loop": false},
+    "plume": {"row": 1, "count": 4, "start": 4, "durations": [0.05, 0.12, 0.16, 0.2], "loop": false, "events": [{"frame": 1, "name": "impact"}]},
+    "pages_tele": {"row": 1, "count": 4, "start": 8, "durations": [0.12, 0.14, 0.18, 0.24], "loop": false},
+    "pages": {"row": 2, "count": 4, "fps": 8, "loop": false, "events": [{"frame": 0, "name": "pages"}]},
+    "tampon_tele": {"row": 2, "count": 4, "start": 4, "durations": [0.12, 0.14, 0.18, 0.26], "loop": false},
+    "tampon": {"row": 2, "count": 4, "start": 8, "durations": [0.05, 0.12, 0.18, 0.2], "loop": false, "events": [{"frame": 1, "name": "impact"}]},
+    "coupe_tele": {"row": 3, "count": 4, "durations": [0.12, 0.14, 0.18, 0.24], "loop": false},
+    "coupe": {"row": 3, "count": 4, "start": 4, "durations": [0.04, 0.06, 0.14, 0.2], "loop": false, "events": [{"frame": 1, "name": "impact"}]},
+    "rayon_tele": {"row": 3, "count": 4, "start": 8, "durations": [0.12, 0.14, 0.18, 0.24], "loop": false},
+    "rayon": {"row": 4, "count": 4, "fps": 10, "loop": true},
+    "fige_tele": {"row": 4, "count": 4, "start": 4, "durations": [0.14, 0.16, 0.2, 0.3], "loop": false},
+    "fige": {"row": 4, "count": 4, "start": 8, "durations": [0.1, 0.1, 0.2, 0.4], "loop": false, "events": [{"frame": 2, "name": "freeze"}]},
+    "hurt": {"row": 5, "count": 2, "durations": [0.08, 0.14], "loop": false},
+    "roar": {"row": 5, "count": 6, "start": 2, "durations": [0.12, 0.12, 0.14, 0.2, 0.16, 0.2], "loop": false},
+    "death": {"row": 6, "count": 10, "durations": [0.1, 0.12, 0.12, 0.14, 0.14, 0.16, 0.16, 0.18, 0.2, 0.4], "loop": false},
+    "telegraph": {"row": 1, "count": 4, "durations": [0.12, 0.14, 0.18, 0.24], "loop": false},
+    "attack": {"row": 1, "count": 4, "start": 4, "durations": [0.05, 0.12, 0.16, 0.2], "loop": false, "events": [{"frame": 1, "name": "impact"}]},
+    "telegraph_special": {"row": 4, "count": 4, "start": 4, "durations": [0.14, 0.16, 0.2, 0.3], "loop": false},
+    "special": {"row": 4, "count": 4, "start": 8, "durations": [0.1, 0.1, 0.2, 0.4], "loop": false, "events": [{"frame": 2, "name": "freeze"}]},
+    "summon": {"row": 2, "count": 4, "fps": 8, "loop": false, "events": [{"frame": 0, "name": "pages"}]}
+  }
+}

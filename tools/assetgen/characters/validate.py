@@ -314,6 +314,10 @@ STATIC = {
     "textures/fx/teleport.png": (256, 32), "textures/fx/warning.png": (16, 16),
     "ui/app_icon.png": (256, 256),
 }
+# Horlogerie (simulation 23): the sheets of the clockwork objects (a row per world) and their icons.
+import clockwork  # noqa: E402
+
+STATIC.update(clockwork.static_sizes())
 
 
 def check_anim(name, errors):

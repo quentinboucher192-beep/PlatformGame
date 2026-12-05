@@ -246,6 +246,13 @@ void DamageZoneEntity::fixedUpdate(GameWorld& w, float dt) {
     }
 }
 
+bool DamageZoneEntity::loopReset(GameWorld& /*w*/) {
+    if (magma_) return false;  // the raids' magma keeps its own rules
+    active = obj_.prop<bool>("active", true);
+    tick_ = 0.0f;
+    return true;
+}
+
 bool DamageZoneEntity::handleAction(GameWorld& w, const std::string& action, const Json& params) {
     const std::string style = obj_.propStr("style", "toxic");
     if (magma_) {
@@ -772,6 +779,15 @@ void LaserEntity::fixedUpdate(GameWorld& w, float dt) {
         }
         if (static_cast<int>(cycle_ * 30) % 3 == 0) w.particles().emit("laser_sparks", end_, 0.5f);
     }
+}
+
+bool LaserEntity::loopReset(GameWorld& /*w*/) {
+    enabled_ = obj_.prop<bool>("active", true);
+    cycle_ = obj_.prop<float>("phase", 0.0f);
+    on_ = warning_ = false;
+    hitTimer_ = 0.0f;
+    closing_.waiting = false;
+    return true;
 }
 
 bool LaserEntity::handleAction(GameWorld& w, const std::string& action, const Json& params) {

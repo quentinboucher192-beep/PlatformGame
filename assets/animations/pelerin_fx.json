@@ -1,0 +1,13 @@
+{
+  "texture": "sprites/enemies/pelerin_fx.png",
+  "frameWidth": 64,
+  "frameHeight": 96,
+  "pivot": [32, 96],
+  "clips": {
+    "aiguille": {"row": 0, "count": 4, "fps": 12, "loop": true},
+    "aiguille_retour": {"row": 0, "count": 4, "start": 4, "fps": 12, "loop": true},
+    "marque_envers": {"row": 1, "count": 6, "fps": 10, "loop": false},
+    "colonne": {"row": 2, "count": 7, "fps": 12, "loop": false},
+    "pierre": {"row": 3, "count": 6, "fps": 10, "loop": true}
+  }
+}
