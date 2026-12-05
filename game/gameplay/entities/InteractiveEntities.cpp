@@ -192,6 +192,12 @@ bool DoorEntity::handleAction(GameWorld& w, const std::string& action, const Jso
     return true;
 }
 
+bool DoorEntity::loopReset(GameWorld& w) {
+    closing_.waiting = false;
+    setOpen(w, initialOpen_, true);
+    return true;
+}
+
 // 2.72 (raids): a door that progress opened stays open (never one an ambush closed for its fight).
 Json DoorEntity::keepState(GameWorld&) const { return open_ && !initialOpen_ ? Json{{"open", true}} : Json(nullptr); }
 
@@ -231,6 +237,12 @@ void LeverEntity::interact(GameWorld& w) {
     w.playSound("sounds/lever.wav", box.center(), 0.9f);
     actOnTargets(w, obj_.propStr("targets"), "toggle");
     w.emit(id(), "activate", {{"on", on_}});
+}
+
+bool LeverEntity::loopReset(GameWorld& /*w*/) {
+    on_ = used_ = false;  // its targets come back by themselves when the loop holds them
+    sprite_.anim.play("off", true);
+    return true;
 }
 
 Json LeverEntity::keepState(GameWorld&) const { return used_ ? Json{{"on", on_}} : Json(nullptr); }
@@ -288,6 +300,13 @@ bool ReceptorEntity::handleAction(GameWorld& /*w*/, const std::string& action, c
         timer_ = 0.0f;
         sprite_.anim.play("off", true);
     }
+    return true;
+}
+
+bool ReceptorEntity::loopReset(GameWorld& /*w*/) {
+    on_ = false;
+    timer_ = 0.0f;
+    sprite_.anim.play("off", true);
     return true;
 }
 

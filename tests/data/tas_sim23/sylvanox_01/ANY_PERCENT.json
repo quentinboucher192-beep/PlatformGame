@@ -1,7 +1,7 @@
 {
  "category": "ANY_PERCENT",
  "collectibles": 19,
- "computedAt": "2026-12-04",
+ "computedAt": "2026-12-05",
  "damageTaken": 0,
  "deaths": 0,
  "explored": 268933,
@@ -1381,11 +1381,11 @@
   ],
   [
    10350.2,
-   461.3
+   480.0
   ]
  ],
  "routeIntervalMs": 250,
- "simVersion": 22,
+ "simVersion": 23,
  "splits": [
   {
    "checkpoint": "o63",
@@ -1413,6 +1413,6 @@
   }
  ],
  "timeMs": 85417,
- "tool": "cosmic_tas 1 / 2.114.0 / sim 22",
+ "tool": "cosmic_tas 1 / 2.123.0 / sim 23",
  "totalCollectibles": 75
 }

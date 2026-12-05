@@ -52,6 +52,8 @@ struct LevelZones {
     int count() const { return static_cast<int>(zones.size()); }
     /// The zone of a place (the leg of the route nearest to it); -1 without zones.
     int zoneOf(Vec2 p) const;
+    /// Horlogerie (simulation 23): whether the type is one of the clockwork mechanisms (each one zoned).
+    static bool clockwork(const std::string& type);
     /// Whether a level object of this type runs on its own time (it waits for its zone).
     static bool zoned(const std::string& type);
     /// The area an object may cover by itself (a platform's whole route, an enemy's patrol): what wakes its zone.

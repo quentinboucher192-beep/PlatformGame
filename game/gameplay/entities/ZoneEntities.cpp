@@ -419,6 +419,13 @@ void EnemySpawnEntity::respawn(GameWorld& w, bool dormant) {
     if (e && dormant) e->setDormant();
 }
 
+bool EnemySpawnEntity::loopReset(GameWorld& w) {
+    if (obj_.prop<bool>("boss", false)) return false;
+    if (Enemy* e = enemy(w); e && e->def().isBoss) return false;
+    respawn(w, obj_.prop<bool>("dormant", false));
+    return true;
+}
+
 void EnemySpawnEntity::respawnKeepingWounds(GameWorld& w, bool dormant) {
     Enemy* old = enemy(w);
     if (!old || !old->def().isBoss) {

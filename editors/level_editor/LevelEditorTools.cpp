@@ -190,9 +190,13 @@ void LevelEditorScene::runChecks() {
             if (!d) add(o.id + " : ennemi « " + o.propStr("enemy") + " » introuvable", o.id, true);
             else if (d->isBoss || o.prop<bool>("boss", false)) ++bosses;
         }
-        for (const char* key : {"targets", "doors", "waves"})
-            for (const auto& ref : splitIds(o.propStr(key)))
+        for (const char* key : {"targets", "doors", "waves", "master", "loop", "second"})  // Horlogerie: its links too
+            for (auto ref : splitIds(o.propStr(key))) {
+                if (const size_t at = ref.find('@'); at != std::string::npos) ref = ref.substr(0, at);  // an hour clock's « porte@3-5 »
                 if (!ids.count(ref)) add(o.id + " : la référence « " + ref + " » n'existe pas", o.id, true);
+            }
+        if (o.type == "nova_echo" && o.propStr("loop").empty()) add(o.id + " : écho de Nova sans boucle (il ne rejoue rien)", o.id);
+        if (o.type == "winding_key" && o.propStr("targets").empty()) add(o.id + " ne remonte aucun mécanisme", o.id);
         if ((o.type == "lever" || o.type == "receptor") && o.propStr("targets").empty()) add(o.id + " ne commande aucun objet", o.id);
         if (o.type == "moving_platform" && o.prop<float>("dx", 0.0f) == 0.0f && o.prop<float>("dy", 0.0f) == 0.0f)
             add(o.id + " : plateforme mobile immobile (déplacement nul)", o.id);

@@ -37,7 +37,8 @@ struct PropDef {
     std::string help;
 };
 
-enum class ObjCategory { Terrain, Platforms, Hazards, Gameplay, Interactive, Enemies, Zones, Decor, Lights };
+/// Clockwork (« Horlogerie », simulation 23): the mechanisms of the Échappement (game/gameplay/entities/ClockworkEntities.h).
+enum class ObjCategory { Terrain, Platforms, Hazards, Gameplay, Interactive, Enemies, Zones, Decor, Lights, Clockwork };
 const char* categoryLabel(ObjCategory c);
 
 /// Static description of an object type: shared by the runtime (defaults), the level

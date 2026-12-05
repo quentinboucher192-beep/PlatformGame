@@ -447,3 +447,11 @@ value
 whole
 research
 short
+amplitude
+cadran
+cycle
+forge
+glacier
+hour
+ruines
+serre

@@ -16,6 +16,7 @@
 #include "engine/rendering/ParticleSystem.h"
 #include "game/enemies/BossHazards.h"
 #include "game/gameplay/ChallengeRules.h"
+#include "game/gameplay/Clockwork.h"
 #include "game/gameplay/Damage.h"
 #include "game/gameplay/Entity.h"
 #include "game/gameplay/LevelZones.h"
@@ -271,6 +272,10 @@ public:
     /// walls of thorns. Part of the simulation; cleared when the player respawns.
     BossHazards& hazards() { return hazards_; }
     const BossHazards& hazards() const { return hazards_; }
+    /// Horlogerie (simulation 23, game/gameplay/Clockwork.h): the time of each thing, the bodies the clockwork carries,
+    /// the echoes of Nova. Inactive (untouched) in a level without any clockwork object.
+    Clockwork& clockwork() { return clockwork_; }
+    const Clockwork& clockwork() const { return clockwork_; }
 
 
     // ----------------------------------------------- 2.62: cooperation (docs/COOP.md)
@@ -775,6 +780,7 @@ private:
     std::vector<Projectile> pendingProjectiles_;
     std::vector<WorldMessage> messages_;
     BossHazards hazards_;
+    Clockwork clockwork_;  // Horlogerie (simulation 23)
     Random sharedRng_{0xC0FFEE};  // the rules of 21 and before only (gameplayStream)
     Random fxRng_{0xF1F1F1};
     uint64_t seed_ = 0xC0FFEE;

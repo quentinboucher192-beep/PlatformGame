@@ -3,11 +3,15 @@
 // The run of the simulation in force that the TAS tests start from (tests/data), never the run shipped in data/tas:
 // that one is shown to the players and computed again by the administrator himself, whatever the tests need.
 //
-//   tests/data/tas_sim22/sylvanox_01/ANY_PERCENT.json, .cprz — a whole record of the machine, laid out as data/tas
-//   holds one: sylvanox_01 ANY% (version 9 of the level), 1:25.417, simulation 22, 0 death, 0 damage, 19 collectibles
-//   of 75. Written by cosmic_tas 2.114 itself: `cosmic_tas sylvanox_01 ANY_PERCENT --seed-replay
+//   tests/data/tas_sim23/sylvanox_01/ANY_PERCENT.json, .cprz — a whole record of the machine, laid out as data/tas
+//   holds one: sylvanox_01 ANY% (version 9 of the level), 1:25.417, simulation 23, 0 death, 0 damage, 19 collectibles
+//   of 75. Found by cosmic_tas 2.114 itself, under the simulation 22: `cosmic_tas sylvanox_01 ANY_PERCENT --seed-replay
 //   tests/data/tas_assembly/sylvanox_01_best_85517.cprz --trajectories --budget 20 --threads 2 --no-memory --out
 //   tests/data/tas_sim22` (from the best run of a 20-minute training of 2.114, 1:25.517: 0.1 s gained in section 5).
+//   Simulation 23 (the clockwork objects, none in sylvanox_01): the same inputs play to the bit (the replay's positions,
+//   events and simulation digests unchanged), so the run was verified again and written as it is by the code with
+//   which cosmic_tas keeps a run (tas::recordAndVerify, then writeTasFile), not searched again: the numbers the tests
+//   derive from it still hold.
 //
 // When a later simulation or another version of the level leaves it behind, tasFixture() says so (« à recalculer, non
 // testé ») and the tests that need it skip loudly, as for a shipped run of another version, instead of failing
@@ -26,9 +30,9 @@
 namespace cosmic::test {
 
 /// The record's folder (<root>/<levelId>/<CATEGORY>.json, as data/tas).
-inline fs::path tasFixtureRoot() { return fs::path("tests/data/tas_sim22"); }
+inline fs::path tasFixtureRoot() { return fs::path("tests/data/tas_sim23"); }
 /// Its replay (sylvanox_01 ANY%).
-inline std::string tasFixtureReplay() { return "tests/data/tas_sim22/sylvanox_01/ANY_PERCENT.cprz"; }
+inline std::string tasFixtureReplay() { return "tests/data/tas_sim23/sylvanox_01/ANY_PERCENT.cprz"; }
 /// Its time (ms), what the tests that play it expect.
 inline constexpr int64_t kTasFixtureMs = 85417;
 

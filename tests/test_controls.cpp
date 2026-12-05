@@ -176,8 +176,9 @@ TEST_CASE("controls (2.93): conflicts are looked for on the same screens only, �
     CHECK(b.padOf(Action::Interact) == PadBinding::button(SDL_GAMEPAD_BUTTON_NORTH));
     // The application's commands are read on every screen: everyone with that key loses it.
     lost = b.bindKey(Action::Screenshot, SDL_SCANCODE_J);
-    CHECK(lost.size() == 2);  // Attack and « Lecture / pause »
+    CHECK(lost.size() == 3);  // Attack, « Lecture / pause » and the editor's cycle preview going back (simulation 23)
     CHECK(b.keyOf(Action::Attack) == SDL_SCANCODE_UNKNOWN && b.keyOf(Action::ReplayPlay) == SDL_SCANCODE_UNKNOWN);
+    CHECK(b.keyOf(Action::EditorCycleBack) == SDL_SCANCODE_UNKNOWN);
     // A keyboard-only command takes no button.
     CHECK(b.bindPad(Action::EditorTest, PadBinding::button(SDL_GAMEPAD_BUTTON_SOUTH)).empty());
     CHECK(b.padOf(Action::EditorTest).kind == PadBinding::Kind::None);
