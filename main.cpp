@@ -99,6 +99,10 @@
 //   --compare-setup <level> open « Comparer deux replays » for a level
 //   --replay-view <options> with --replay / --compare (screenshots): at=<s>,offset=<ms>,
 //                           align=<row>,cam=<0..2>,pause, ref=pb|sob, unit=dist (2.91)
+//   --watch-tas <level>[@<s>]
+//                           2.126: « Regarder le TAS » of that level (ANY%), from that moment,
+//                           over the main menu (screenshots of its loading screen)
+//   --tas-root <dir>        with --watch-tas: the TAS read from that folder (as data/tas)
 //   --analyze-levels <dir>  shortcut detector on the campaign levels (report + PPM maps)
 //   --seal-levels <dir>     add gates against the shortcuts found (tools/levelgen/seals)
 //   --plan-power-keys <dir> the keys of the powers of every campaign level, for
@@ -139,6 +143,8 @@
 #include "ui/screens/Navigation.h"
 #include "ui/widgets/HitPartsView.h"
 #include "ui/screens/ReplayCompareNav.h"
+#include "ui/screens/TasCatalog.h"
+#include "ui/screens/TasUi.h"
 #include "ui/screens/ContentSyncScene.h"
 #include "ui/screens/AsterionFilm.h"
 #include "ui/screens/HorlogerDome.h"
@@ -1089,6 +1095,15 @@ int main(int argc, char** argv) {
         ReplayCompareRequest req;
         req.levelId = cs;
         app.pushScene(makeReplayCompareSetup(game, std::move(req)));
+    } else if (std::string wt = value("--watch-tas"); !wt.empty()) {
+        // 2.126: the TAS's replay viewer as its button opens it (its loading screen first).
+        if (std::string root = value("--tas-root"); !root.empty()) tas::catalog().setRoot(Paths::fromUtf8(root));
+        const size_t atSign = wt.find('@');
+        const std::string level = wt.substr(0, atSign);
+        const double at = atSign == std::string::npos ? 0.0 : std::atof(wt.c_str() + atSign + 1);
+        app.pushScene(makeMainMenu(game));
+        const tas::TasRun* t = tas::catalog().tasFor(game, level, RunCategory::AnyPercent);
+        if (!t || !tasui::watch(game, *t, at)) Log::error("Pas de TAS de cette version pour {}", level);
     } else if (std::string rf = value("--replay"); !rf.empty()) {
         if (std::string v = value("--replay-view"); !v.empty()) game.onlineOpen = "rview:" + v;
         std::string err;

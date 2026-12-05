@@ -34,6 +34,6 @@ void compareRevision(GameServices& g, const tas::Revision& r);
 }  // namespace tasui
 
 /// The replay viewer on a revision's replay (ui/screens/ReplayScene.cpp): « TAS n°3 · 1:13,250 · 28/11 · ANY% ».
-std::unique_ptr<Scene> makeTasRevisionViewer(GameServices& g, ReplayData replay, const tas::Revision& r, double at);
+std::unique_ptr<Scene> makeTasRevisionViewer(GameServices& g, const tas::Revision& r, double at);
 
 }  // namespace cosmic

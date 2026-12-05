@@ -12,8 +12,14 @@
 // game; the friend is not told that anybody watches. When the stream stops: « La partie est
 // terminée » (the friend finished, failed or left; a new run of theirs is followed at once)
 // or « Connexion perdue » (nothing from their game, or from the server, for a while).
+//
+// 2.126 (ui/screens/LoadingScreen.h): the level is read and its world built out of sight by a
+// worker thread (the loading screen meanwhile, « Annuler » goes back); the main thread then only
+// gives the textures their pixels and bakes the terrain, then catches up with the friend a few
+// milliseconds per image.
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 
 #include "engine/core/Log.h"
@@ -25,6 +31,7 @@
 #include "game/online/Spectate.h"
 #include "ui/online/OnlineWidgets.h"
 #include "ui/screens/LevelPowerKeysScene.h"
+#include "ui/screens/LoadingScreen.h"
 #include "ui/screens/Navigation.h"
 
 namespace cosmic {
@@ -34,12 +41,24 @@ namespace {
 constexpr float kPoll = 0.5f;          // reading the server while the run is played
 constexpr float kPollIdle = 2.0f;      // no run, or the run ended: a new one is followed at once
 constexpr uint32_t kTarget = 96;       // steps kept ahead of the one shown (0.8 s: about 1 s behind live)
-constexpr int kCatchUpBudget = 3000;   // steps simulated per frame to catch up
+constexpr double kCatchUpMs = 9.0;     // 2.126: milliseconds of each image simulating to catch up
 constexpr float kLostAfter = 8.0f;     // no answer from the server for this long: « connexion perdue »
 const Color kLive{255, 77, 109, 255};
 
 /// Never below 11.5 pixels (small windows).
 float fz(const UIContext& ui, float size) { return std::max(size, 11.5f / ui.s(1.0f)); }
+
+/// 2.126: what the loading's worker reads and builds (it alone until it has ended and been joined).
+struct SpectateLoad {
+    std::string levelId, levelHash;
+    bool community = false;
+    bool keysPerSlot = true;
+    LevelData level;
+    std::unique_ptr<GameWorld> world;  // loaded and seeded out of sight
+    std::unique_ptr<GameRenderer> renderer;
+    std::string problem, problemText;  // why it cannot be shown
+    bool otherCopy = false;            // a community level of another copy (ONLINE LEVELS offered)
+};
 
 class SpectateScene : public Scene {
 public:
@@ -63,6 +82,7 @@ public:
         pollTimer_ -= dt;
         sinceAnswer_ += dt;
         if (!busy_ && !stopped_ && pollTimer_ <= 0.0f) poll();
+        updateLoading();
         if (!world_ || !sim_) return;
         advance(dt);
         // The HUD shows each power with this player's key in this level (as the replays do).
@@ -83,11 +103,28 @@ public:
             const float alpha = std::clamp(acc_ / kSimDt, 0.0f, 1.0f);
             WorldView view = world_->camera().view(r.width(), r.height(), alpha);
             opt.threats = hud_.threatProbe(*world_, g_.settings.gameplay);  // 2.60: its HUD fades over the boss's attacks
-            renderer_.render(r, g_.app.resources(), *world_, view, alpha, opt);
+            renderer_->render(r, g_.app.resources(), *world_, view, alpha, opt);
             r.setView(WorldView{});
             drawGameHud(view);
         } else {
             r.fillRect({0, 0, W, H}, Color{6, 9, 20, 255});
+        }
+        if (loading() && !problemShown() && !lost()) {
+            // 2.126: the loading screen while the level is read and built (its bar, its step, « Annuler »).
+            LoadingView v;
+            v.title = "Chargement de la partie…";
+            v.detail = name_;
+            v.detailVerbatim = true;  // a player's name, as written
+            if (finishing_) {
+                v.fraction = 0.94f + 0.06f * finish_.done();
+                v.step = "Préparation de l'affichage";
+            } else {
+                v.fraction = load_.fraction();
+                v.step = load_.step();
+            }
+            if (drawLoadingScreen(ui, v, "spectate/loading")) leave();
+            ui.end();
+            return;
         }
         drawBar();
         drawOverlay();
@@ -164,6 +201,11 @@ private:
 
     // --------------------------------------------------------------- the run
     void dropRun() {
+        // The worker stopped and the worlds dropped before the level's folder is unmounted.
+        load_.cancel();
+        loading_.reset();
+        pendingWorld_.reset();
+        finishing_ = false;
         sim_.reset();
         world_.reset();
         if (mounted_) g_.app.resources().popMount();
@@ -220,35 +262,84 @@ private:
             }
         }
         const LevelEntry* entry = g_.content.level(localId);
-        std::string err;
-        auto level = entry ? g_.content.loadLevel(localId, &err) : std::nullopt;
-        if (!level) {
+        if (!entry) {
             problem_ = "Chargement du niveau impossible.";
-            problemText_ = err;
-            return;
-        }
-        level_ = *level;
-        if (h.levelSource == "community" && fingerprintGameplay(g_.content, level_) != h.levelHash) {
-            onlineLevel_ = h.levelId;
-            problem_ = "Votre copie du niveau diffère de celle de " + name_ + ".";
-            problemText_ = "Installez-le à nouveau depuis NIVEAUX EN LIGNE pour regarder sa partie.";
             return;
         }
         ResourceManager& res = g_.app.resources();
+        // Mounted before the worker starts: it reads the level's own files.
         if (!entry->assetRoot.empty()) {
             res.pushMount(entry->assetRoot);
             mounted_ = true;
         }
-        // The same start as the friend's run (and as an exact replay): the level loaded, its
-        // seed, then the run's seed, keys of the powers and rules (ReplaySimulator).
+        // 2.126: the level read and its world built off the main thread. The same start as the friend's run (and as an
+        // exact replay): the level loaded, its seed, then the run's seed, keys of the powers and rules (ReplaySimulator,
+        // made here once the world is taken: it reads the stream, which this thread fills).
+        auto L = std::make_shared<SpectateLoad>();
+        L->levelId = localId;
+        L->levelHash = h.levelHash;
+        L->community = h.levelSource == "community";
+        L->keysPerSlot = h.keysPerSlot;
+        loading_ = L;
         WorldServices ws{res, g_.app.audio(), g_.content, nullptr, g_.settings.graphics.screenShake, 0.7f};
-        world_ = std::make_unique<GameWorld>(ws, WorldMode::Play);
-        world_->setKeysPerSlot(h.keysPerSlot);
-        world_->load(level_);
-        world_->seedGameplay(levelSeed(level_.id));
-        world_->silent = true;  // until it has caught up with the friend
+        const std::string who = name_;
+        load_.start([L, ws, who](BackgroundLoad::Progress& p) -> std::string {
+            p.step("Préparation du niveau", 0.0f, 0.35f);
+            std::string err;
+            auto level = ws.content.loadLevel(L->levelId, &err);
+            if (!level) {
+                L->problem = "Chargement du niveau impossible.";
+                L->problemText = err;
+                return L->problem;
+            }
+            L->level = std::move(*level);
+            if (L->community && fingerprintGameplay(ws.content, L->level) != L->levelHash) {
+                L->otherCopy = true;
+                L->problem = "Votre copie du niveau diffère de celle de " + who + ".";
+                L->problemText = "Installez-le à nouveau depuis NIVEAUX EN LIGNE pour regarder sa partie.";
+                return L->problem;
+            }
+            if (p.cancelled()) return "Chargement annulé.";
+            p.step("Construction du niveau", 0.35f, 0.94f);
+            L->world = std::make_unique<GameWorld>(ws, WorldMode::Play);
+            L->world->setOffstage(true);  // nothing heard, felt or shown here: shown by the main thread
+            L->world->setKeysPerSlot(L->keysPerSlot);
+            L->world->load(L->level);
+            L->world->seedGameplay(levelSeed(L->level.id));
+            p.within(0.7f);
+            L->renderer = std::make_unique<GameRenderer>();
+            L->renderer->buildProgressive(ws.res, *L->world);
+            return {};
+        });
+    }
+
+    bool loading() const { return loading_ != nullptr || finishing_; }
+
+    /// Each image while the friend's level is built: the worker's end, then the main thread's part (the textures'
+    /// pixels, the terrain baked), a few milliseconds per image, then the run.
+    void updateLoading() {
+        if (loading_ && load_.poll()) {
+            std::shared_ptr<SpectateLoad> L = std::move(loading_);
+            loading_.reset();
+            if (load_.failed()) {
+                problem_ = L->problem.empty() ? load_.error() : L->problem;
+                problemText_ = L->problemText;
+                if (L->otherCopy) onlineLevel_ = stream_.header() ? stream_.header()->levelId : std::string();
+                return;
+            }
+            level_ = std::move(L->level);
+            pendingWorld_ = std::move(L->world);
+            renderer_ = std::move(L->renderer);
+            finishing_ = true;
+            finish_.begin(g_.app.resources(), renderer_.get());
+        }
+        if (!finishing_) return;
+        if (!finish_.step(g_.app.resources(), g_.app.renderer(), renderer_.get())) return;
+        finishing_ = false;
+        world_ = std::move(pendingWorld_);
+        world_->setOffstage(false);  // its music and ambience heard
+        world_->silent = true;       // until it has caught up with the friend
         sim_ = std::make_unique<ReplaySimulator>(stream_.replay(), *world_);
-        renderer_.build(g_.app.renderer(), res, *world_);
         hud_ = Hud{};
     }
 
@@ -269,9 +360,11 @@ private:
         if (!caughtUp_ || available() > kTarget + 3 * 120) {
             world_->silent = true;
             const uint32_t goal = over ? 0 : kTarget;
-            int budget = kCatchUpBudget;
-            while (budget-- > 0 && available() > goal && sim_->step()) {
-            }
+            // 2.126: a few milliseconds of each image (the screen keeps its pace).
+            const auto t0 = std::chrono::steady_clock::now();
+            while (available() > goal && std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() < kCatchUpMs)
+                for (int k = 0; k < 30 && available() > goal; ++k)
+                    if (!sim_->step()) break;
             if (available() <= goal + 6) {
                 caughtUp_ = true;
                 playing_ = over || available() >= kTarget / 2;  // a run just begun: a little ahead first
@@ -539,7 +632,13 @@ private:
     LevelData level_;
     std::unique_ptr<GameWorld> world_;
     std::unique_ptr<ReplaySimulator> sim_;
-    GameRenderer renderer_;
+    std::unique_ptr<GameRenderer> renderer_;  // prepared by the loading's worker
+    // 2.126: the loading (ui/screens/LoadingScreen.h).
+    BackgroundLoad load_;
+    std::shared_ptr<SpectateLoad> loading_;  // the worker's until it has ended
+    std::unique_ptr<GameWorld> pendingWorld_;  // built, its textures and terrain being made by this thread
+    bool finishing_ = false;
+    LoadingFinish finish_;
     Hud hud_;
     bool mounted_ = false;
     bool playing_ = false, caughtUp_ = false;
