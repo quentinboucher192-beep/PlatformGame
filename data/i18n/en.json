@@ -18043,6 +18043,12 @@
     "Gardien : {0} — éveillé · vie partagée {1} %": "Guardian: {0} — awake · shared health {1} %",
     "Missions {0} / {1}": "Missions {0} / {1}",
     "OK · {0} ({1} %) — {2}": "OK · {0} ({1} %) — {2}",
-    "portail ouvert": "portal open"
+    "portail ouvert": "portal open",
+    "Raid 2 « L'Horloger » : le Dôme et ses six mondes, réservés pour l'instant aux tests des administrateurs. Le raid dure 2 h.": "Raid 2 « The Clockmaker »: the Dome and its six worlds, reserved for the administrators' tests for now. The raid lasts 2 hours.",
+    "La Serre d'Avant : cinq étages autour d'un puits central où l'on voit le mécanisme se réparer, mission après mission ; la réparation est partagée par tous les groupes.": "The Greenhouse of Before: five floors around a central well where you watch the mechanism being repaired, mission after mission; the repair is shared by every group.",
+    "Quatre missions à faire ensemble : porter des pièces sans dash ni tir, remonter toutes les clés à la fois, tenir les plaques pendant qu'un autre actionne le levier, défendre une réparation.": "Four missions to do together: carry pieces without dash or shot, wind every key at once, hold the plates while another player pulls the lever, defend a repair.",
+    "Dix embuscades à plusieurs mini-boss de Sylvanox — Thornwarden, Reine sporale, Mycélia et leurs échos —, aucun monstre d'Asterion.": "Ten ambushes with several mini-bosses of Sylvanox — Thornwarden, Spore Queen, Mycelia and their echoes —, no monster from Asterion.",
+    "À 100 %, un film, le portail du puits s'ouvre, puis le vestiaire et la porte de l'arène du Jardinier (son combat arrive dans la prochaine version).": "At 100 %, a film plays, the well's portal opens, then the armory and the door of the Gardener's arena (its fight comes in the next version).",
+    "En raid, les noms, les bulles et les titres ne passent plus jamais sous le HUD ni les uns sur les autres.": "In raids, names, bubbles and titles never go under the HUD nor over one another any more."
   }
 }

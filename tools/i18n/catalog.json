@@ -25090,6 +25090,12 @@
    ]
   },
   {
+   "fr": "Dix embuscades à plusieurs mini-boss de Sylvanox — Thornwarden, Reine sporale, Mycélia et leurs échos —, aucun monstre d'Asterion.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Dix niveaux de joueurs terminés.",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -29463,6 +29469,12 @@
    "fr": "En raid, le Cœur s'ouvre quand les 7 Gigaboss sont tombés.",
    "where": [
     "ui/widgets/HeartSheetView.cpp"
+   ]
+  },
+  {
+   "fr": "En raid, les noms, les bulles et les titres ne passent plus jamais sous le HUD ni les uns sur les autres.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -44590,6 +44602,12 @@
    "where": [
     "data/raids/horloger/horloger.json",
     "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
+   "fr": "La Serre d'Avant : cinq étages autour d'un puits central où l'on voit le mécanisme se réparer, mission après mission ; la réparation est partagée par tous les groupes.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -68931,6 +68949,12 @@
    ]
   },
   {
+   "fr": "Quatre missions à faire ensemble : porter des pièces sans dash ni tir, remonter toutes les clés à la fois, tenir les plaques pendant qu'un autre actionne le levier, défendre une réparation.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Quatre phases : « Le cœur qui bat », « Les artères » (tenez ses quatre artères ensemble, deux au sol aux murs et deux sur des balcons hauts, pour mettre ses trois ventricules à nu), « La couronne d'étoiles » (une marée de plasma brûle le sol : restez sur les plateformes) et une dernière phase très difficile, « Supernova » : à chaque charge, assez de joueurs doivent tenir les ancres en même temps pour la contenir, sinon toute l'arène brûle.",
    "where": [
     "data/news/changelog.json"
@@ -69459,6 +69483,12 @@
     "ui/screens/AdminRaids.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/NotificationsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Raid 2 « L'Horloger » : le Dôme et ses six mondes, réservés pour l'instant aux tests des administrateurs. Le raid dure 2 h.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -102513,6 +102543,12 @@
    "where": [
     "ui/screens/BossStatsScene.cpp",
     "ui/screens/RaidSheetsScene.cpp"
+   ]
+  },
+  {
+   "fr": "À 100 %, un film, le portail du puits s'ouvre, puis le vestiaire et la porte de l'arène du Jardinier (son combat arrive dans la prochaine version).",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
