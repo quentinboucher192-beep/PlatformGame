@@ -14,6 +14,8 @@
 
 namespace cosmic {
 
+class ResourceManager;
+
 struct AttackDef;
 struct Projectile;
 class Enemy;
@@ -35,7 +37,7 @@ struct EnemyShots {
     static bool meetPlayerShot(GameWorld& w, Projectile& shot);
     /// Display only: what a shot with rules shows over its sprite (its countdown, its blinking light, a mine's ring,
     /// a hit). `pos`: where it is drawn (interpolated); `time`: the world's time.
-    static void draw(Renderer& r, LightMap& lights, const Projectile& p, Vec2 pos, float time);
+    static void draw(Renderer& r, ResourceManager& res, LightMap& lights, const Projectile& p, Vec2 pos, float time);
     /// Display only: the angle (degrees) its sprite is drawn at, and whether mirrored; false: as any shot (along
     /// its velocity).
     static bool spriteAngle(const Projectile& p, float& degrees, bool& flip);

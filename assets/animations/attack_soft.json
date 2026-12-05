@@ -1,0 +1,30 @@
+{
+  "texture": "sprites/projectiles/attack_soft.png",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "pivot": [32, 32],
+  "clips": {
+    "puff": {"row": 0, "count": 4, "fps": 6, "loop": true},
+    "wisp": {"row": 1, "count": 4, "fps": 10, "loop": true},
+    "halo": {"row": 2, "count": 4, "fps": 1, "loop": false},
+    "mark": {"row": 3, "count": 4, "fps": 1, "loop": false},
+    "streak": {"row": 4, "count": 1, "fps": 1, "loop": false},
+    "beam": {"row": 5, "count": 4, "fps": 12, "loop": true},
+    "chevron": {"row": 6, "count": 2, "fps": 1, "loop": false},
+    "dash": {"row": 7, "count": 1, "fps": 1, "loop": false},
+    "spark": {"row": 8, "count": 4, "fps": 12, "loop": true},
+    "crack": {"row": 9, "count": 4, "fps": 1, "loop": false},
+    "reticle": {"row": 10, "count": 2, "fps": 1, "loop": false},
+    "swirl": {"row": 11, "count": 1, "fps": 1, "loop": false},
+    "glyph": {"row": 12, "count": 4, "fps": 1, "loop": false},
+    "runecircle": {"row": 13, "count": 1, "fps": 1, "loop": false},
+    "flake": {"row": 14, "count": 4, "fps": 1, "loop": false},
+    "fog": {"row": 15, "count": 1, "fps": 1, "loop": false},
+    "veil": {"row": 16, "count": 1, "fps": 1, "loop": false},
+    "trail": {"row": 17, "count": 1, "fps": 1, "loop": false},
+    "lane": {"row": 18, "count": 1, "fps": 1, "loop": false},
+    "pool": {"row": 19, "count": 2, "fps": 1, "loop": false},
+    "shield": {"row": 20, "count": 1, "fps": 1, "loop": false},
+    "arc": {"row": 21, "count": 1, "fps": 1, "loop": false}
+  }
+}

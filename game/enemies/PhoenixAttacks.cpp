@@ -15,6 +15,7 @@
 #include "engine/physics/Collision.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/enemies/Enemy.h"
+#include "game/gameplay/AttackFx.h"
 #include "game/gameplay/GameWorld.h"
 
 namespace cosmic {
@@ -34,13 +35,6 @@ constexpr float kRebirthWarn = 1.1f;      // the ring of the rebirth shown this 
 constexpr float kLaneGap = 34.0f;         // the high lane starts this far above the floor (Nova stands 22 px tall)
 constexpr float kLaneHigh = 58.0f;        // ... and is this tall
 
-void chevron(Renderer& r, Vec2 at, Vec2 dir, float size, Color c, float px) {
-    Vec2 n{-dir.y, dir.x};
-    Vec2 tip = at + dir * (size * 0.5f);
-    Vec2 back = at - dir * (size * 0.5f);
-    r.drawWorldLine(back + n * (size * 0.6f), tip, c, px, BlendMode::Additive);
-    r.drawWorldLine(back - n * (size * 0.6f), tip, c, px, BlendMode::Additive);
-}
 }  // namespace
 
 // ================================================================= choosing
@@ -427,8 +421,8 @@ void Enemy::renderAshes(RenderContext& ctx) const {
     // Its ashes glow (embers breathing in them); before its rebirth, a ring of fire on the floor
     // shows how far it will burn.
     const Color fire = lightColor();
-    const float s = ctx.r.view().scale / 3.0f;
     const float pulse = 0.5f + 0.5f * dmath::sin(ctx.time * 6.0f);
+    AttackFx afx(ctx);  // 2.128: every mark a texture (game/gameplay/AttackFx.h)
     if (ashes_ == AshStage::Ash) {
         ctx.r.drawWorldGlow(ashSpot_ + Vec2{0.0f, -8.0f}, 34.0f + 8.0f * pulse, fire.withAlpha(static_cast<uint8_t>(90 + 60 * pulse)));
         ctx.lights.add(ashSpot_ + Vec2{0.0f, -10.0f}, 110.0f, fire);
@@ -436,9 +430,11 @@ void Enemy::renderAshes(RenderContext& ctx) const {
             const float k = 1.0f - ashTimer_ / kRebirthWarn;
             const Vec2 heart = ashSpot_ + Vec2{0.0f, -30.0f};
             const Color warn{255, 90, 60, static_cast<uint8_t>(90 + 150 * k)};
-            ctx.r.drawWorldCircle(heart, kRebirthRadius, warn, (1.5f + 2.0f * k) * s);
+            // A ring of fire (a halo, thickening as it comes), the floor it will burn alight.
+            afx.halo(heart, kRebirthRadius, 3.0f + 5.0f * k, warn);
+            afx.halo(heart, kRebirthRadius * (0.92f + 0.08f * pulse), 2.0f, fire.withAlpha(static_cast<uint8_t>(40 + 80 * k)));
             ctx.r.drawWorldGlow(heart, kRebirthRadius * (0.5f + 0.5f * k), fire.withAlpha(static_cast<uint8_t>(40 + 90 * k)));
-            ctx.r.fillWorldRect(Rect::fromCenter(ashSpot_ + Vec2{0.0f, -1.0f}, {kRebirthRadius * 2.0f, 3.0f}), warn, BlendMode::Additive);
+            afx.crack(ashSpot_.x - kRebirthRadius, ashSpot_.x + kRebirthRadius, ashSpot_.y - 1.5f, 10.0f, warn, 3);
         }
     } else if (ashes_ == AshStage::Rise) {
         const float k = std::clamp(ashTimer_ / kRiseTime, 0.0f, 1.0f);
@@ -450,9 +446,9 @@ void Enemy::renderAshes(RenderContext& ctx) const {
 void Enemy::renderPhoenix(RenderContext& ctx, float prog) const {
     const AttackDef& a = *attack_;
     const bool tele = state_ == EnemyState::Telegraph;
-    const float s = ctx.r.view().scale / 3.0f;
     const float pulse = 0.5f + 0.5f * dmath::sin(ctx.time * 14.0f);
     const Color fire = lightColor();
+    AttackFx afx(ctx);  // 2.128: every mark a texture (game/gameplay/AttackFx.h)
     switch (a.type) {
         case AttackType::Sunbeam:
             if (tele)
@@ -461,9 +457,8 @@ void Enemy::renderPhoenix(RenderContext& ctx, float prog) const {
                     const Vec2 at = path_[k];
                     const float roof = k < path2_.size() ? path2_[k].y : at.y - 300.0f;
                     const float h = orDefault(a.radius, 22.0f);
-                    ctx.r.drawWorldLine({at.x, roof}, at, fire.withAlpha(static_cast<uint8_t>(20 + 60 * prog)), std::max(1.0f, s), BlendMode::Additive);
-                    ctx.r.fillWorldRect(Rect::fromCenter(at + Vec2{0.0f, -2.0f}, {h * (0.6f + 0.8f * prog) * 2.0f, 3.0f}),
-                                        fire.withAlpha(static_cast<uint8_t>(60 + 120 * prog)), BlendMode::Additive);
+                    afx.streak({at.x, roof}, at, 4.0f, fire.withAlpha(static_cast<uint8_t>(20 + 60 * prog)));
+                    afx.groundMark(AttackFx::kSigil, at + Vec2{0.0f, -2.0f}, h * (0.6f + 0.8f * prog), fire.withAlpha(static_cast<uint8_t>(60 + 120 * prog)), 0.28f);
                     ctx.r.drawWorldGlow(at, h * (0.6f + 0.6f * prog), fire.withAlpha(static_cast<uint8_t>(30 + 70 * prog)));
                 }
             break;
@@ -473,27 +468,28 @@ void Enemy::renderPhoenix(RenderContext& ctx, float prog) const {
             // running the way it will go; above a low lane, arrows up (jump), over a high one,
             // arrows down (stay down).
             const float k = tele ? prog : std::clamp(1.0f - burstTimer_ / std::max(0.1f, orDefault(a.burstInterval, 1.1f)), 0.0f, 1.0f);
-            const Color band = fire.withAlpha(static_cast<uint8_t>(26 + 40 * k + 20 * pulse));
-            ctx.r.fillWorldRect(lane_, band, BlendMode::Additive);
-            const Color edge{255, 110, 80, static_cast<uint8_t>(110 + 120 * k)};
-            ctx.r.drawWorldLine(lane_.pos(), {lane_.right(), lane_.y}, edge, 2.0f * s, BlendMode::Additive);
-            ctx.r.drawWorldLine({lane_.x, lane_.bottom()}, {lane_.right(), lane_.bottom()}, edge, 2.0f * s, BlendMode::Additive);
             const Rect arena = lane_;
             const float side = box.center().x <= arena.center().x ? -1.0f : 1.0f;
             const Vec2 dir{-side, 0.0f};
+            // 2.128: the band a lane of light (attack_soft `lane`: bright edges, a hatched
+            // inside running its way), soft edges of red light, soft chevrons.
+            afx.lane({lane_.x, lane_.center().y}, {lane_.right(), lane_.center().y}, lane_.h, fire.withAlpha(static_cast<uint8_t>(90 + 80 * k + 40 * pulse)),
+                     ctx.time * 160.0f * dir.x);
+            const Color edge{255, 110, 80, static_cast<uint8_t>(110 + 120 * k)};
+            afx.streak(lane_.pos(), {lane_.right(), lane_.y}, 8.0f, edge);
+            afx.streak({lane_.x, lane_.bottom()}, {lane_.right(), lane_.bottom()}, 8.0f, edge);
             const float gap = 70.0f;
             const float run = std::fmod(ctx.time * 160.0f, gap);
             const Color arrow{255, 230, 180, static_cast<uint8_t>(120 + 120 * k)};
             for (float x = lane_.x + run; x < lane_.right(); x += gap) {
                 const float cx = side < 0.0f ? x : lane_.right() - (x - lane_.x);
-                chevron(ctx.r, {cx, lane_.center().y}, dir, std::min(16.0f, lane_.h * 0.6f), arrow, 2.5f * s);
+                afx.chevron({cx, lane_.center().y}, dir, std::min(16.0f, lane_.h * 0.6f), arrow);
             }
             // Around her: what to do.
             const Vec2 c{playerPos_.x, laneLow_ ? lane_.y - 22.0f : lane_.bottom() + 6.0f};
             const Vec2 v = laneLow_ ? Vec2{0.0f, -1.0f} : Vec2{0.0f, 1.0f};
             for (int i = 0; i < 2; ++i)
-                chevron(ctx.r, c + v * (static_cast<float>(i) * 9.0f + 4.0f * pulse), v, 12.0f, Color{255, 240, 200, static_cast<uint8_t>(140 + 100 * k)},
-                        2.5f * s);
+                afx.chevron(c + v * (static_cast<float>(i) * 9.0f + 4.0f * pulse), v, 12.0f, Color{255, 240, 200, static_cast<uint8_t>(140 + 100 * k)}, i == 0);
             break;
         }
         default: break;

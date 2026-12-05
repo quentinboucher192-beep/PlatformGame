@@ -37,6 +37,9 @@
     "sticky_glob": {"row": 30, "count": 4, "fps": 8, "loop": true},
     "wave_orb": {"row": 31, "count": 4, "fps": 12, "loop": true},
     "comet": {"row": 32, "count": 4, "fps": 14, "loop": true},
-    "bubble": {"row": 33, "count": 4, "fps": 6, "loop": true}
+    "bubble": {"row": 33, "count": 4, "fps": 6, "loop": true},
+    "feather": {"row": 34, "count": 4, "fps": 12, "loop": true},
+    "soul": {"row": 35, "count": 4, "fps": 10, "loop": true},
+    "bone": {"row": 36, "count": 4, "fps": 12, "loop": true}
   }
 }

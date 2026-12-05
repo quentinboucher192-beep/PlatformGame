@@ -1,0 +1,10 @@
+{
+  "texture": "sprites/projectiles/quake_spike.png",
+  "frameWidth": 32,
+  "frameHeight": 64,
+  "pivot": [16, 64],
+  "clips": {
+    "spike": {"row": 0, "count": 3, "fps": 1, "loop": false},
+    "spike_vein": {"row": 1, "count": 3, "fps": 1, "loop": false}
+  }
+}
