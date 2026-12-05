@@ -441,7 +441,11 @@ RIG_EFFECT = 255  # in a label map: a pixel of an effect drawn on its own canvas
 # their starting parts (profile « rig ») are written by their own generator with this tool's functions
 # (tools/assetgen/characters/boss_o_*.py, checked by its --check); kept here, not rebuilt, until data/enemies names
 # them (their fight coded): from then on rebuilt here like any other boss.
-AWAITING = ('colosse_givre', 'forgeron_fourneau', 'pelerin', 'bibliothecaire', 'sentinelle_cadran')
+AWAITING = ('forgeron_fourneau', 'pelerin', 'bibliothecaire', 'sentinelle_cadran')
+# The gigaboss of the Horloger whose fight is coded and whose « rig » parts their own generator writes (boss_o_kit.boss_outputs,
+# with this tool's very functions: each pixel keeps the part it was drawn for; its --check keeps them): data/enemies names them
+# with the profile « rig » and the roles of their parts; this tool leaves them as their generator writes them.
+KIT_RIGS = ('colosse_givre',)
 RIG_REACH = 4  # px: how far the parts reach over what the label run does not draw (outlines, effects)
 
 
@@ -660,12 +664,15 @@ def encode(rel, a, profile, names, cells, same=None):
 
 
 def bosses(only=None):
+    """Every boss of data/enemies whose parts this tool builds (those of KIT_RIGS are their generator's)."""
     out = []
     for f in sorted(os.listdir(os.path.join(ROOT, 'data', 'enemies'))):
         if not f.endswith('.json'):
             continue
         d = json.load(open(os.path.join(ROOT, 'data', 'enemies', f), encoding='utf-8'))
         if 'boss' not in d or (only and d['id'] != only):
+            continue
+        if sheet_name(d['animation']) in KIT_RIGS:
             continue
         sheets = [d['animation']]
         for p in d['boss'].get('phases', []):
@@ -773,7 +780,8 @@ def main():
                 open(path, 'w', encoding='utf-8', newline='\n').write(text)
     if not only:
         known = {os.path.basename(r) for r in files}
-        known |= {f'{a}{p}.json' for a in AWAITING for p in ('', '_p2', '_p3')}
+        known |= {f'{a}{p}.json' for a in AWAITING + KIT_RIGS for p in ('', '_p2', '_p3')}
+
         for f in sorted(os.listdir(OUT)) if os.path.isdir(OUT) else []:
             if f.endswith('.json') and f not in known:
                 stale.append(os.path.join('assets', 'hitparts', f))

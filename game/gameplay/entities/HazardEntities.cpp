@@ -316,6 +316,10 @@ void DamageZoneEntity::render(RenderContext& ctx) {
         renderSouls(ctx);
         return;
     }
+    if (obj_.propStr("style", "toxic") == "snow") {
+        renderSnow(ctx);
+        return;
+    }
     if (obj_.prop<bool>("overActors", false) && box.w >= box.h) {
         // A raid's periodic acid (tools/levelgen/raid_asterion.py, the abdomen's reflux): a pool
         // of acid filling its basin wall to wall down to the ground, fading in when switched on.
@@ -502,7 +506,36 @@ void DamageZoneEntity::renderPlasma(RenderContext& ctx) const {
         for (float y = box.y + 60.0f; y < box.bottom(); y += 140.0f) ctx.lights.add({box.center().x, y}, 140.0f, Color{255, 110, 220, static_cast<uint8_t>(255 * a)});
 }
 
+void DamageZoneEntity::renderSnow(RenderContext& ctx) const {
+    // Raid « L'Horloger », the Glacier de Demain's law of time: a slow avalanche of snow (textures only: its crest of powder
+    // rolling over its mass, tools/assetgen/environment/horloger_glace_fx.py), fading in when switched on.
+    const float a = shown_;
+    auto fx = ctx.res.animation("animations/avalanche_lente.json");
+    const AnimationClip* surf = fx && fx->texture ? fx->clip("surface") : nullptr;
+    const AnimationClip* body = fx && fx->texture ? fx->clip("body") : nullptr;
+    if (!surf || !body) return;
+    const int frame = static_cast<int>(ctx.time * 4.0f);
+    const float fw = static_cast<float>(fx->frameWidth), fh = static_cast<float>(fx->frameHeight);
+    const Color tint{255, 255, 255, static_cast<uint8_t>(255 * a)};
+    for (float x = box.x; x < box.right(); x += fw) {
+        const float wdt = std::min(fw, box.right() - x);
+        Rect s = fx->frameRect(*surf, frame % std::max(1, surf->frameCount()));
+        s.w = s.w * (wdt / fw);
+        ctx.r.drawWorldTexture(*fx->texture, &s, {x, box.y - fh * 0.5f, wdt, fh}, tint);
+        for (float y = box.y + fh * 0.5f; y < box.bottom(); y += fh) {
+            Rect b = fx->frameRect(*body, (frame + static_cast<int>(x / fw)) % std::max(1, body->frameCount()));
+            const float hgt = std::min(fh, box.bottom() - y);
+            b.w = b.w * (wdt / fw);
+            b.h = b.h * (hgt / fh);
+            ctx.r.drawWorldTexture(*fx->texture, &b, {x, y, wdt, hgt}, tint);
+        }
+    }
+    for (float x = box.x + 40.0f; x < box.right(); x += 160.0f)
+        ctx.lights.add({x, box.y}, 120.0f, Color{191, 246, 255, static_cast<uint8_t>(200 * a)});
+}
+
 void DamageZoneEntity::renderEmbers(RenderContext& ctx) const {
+
     // The embers under the ash of the Phénix's nest (2.56): a pool (grey ash crusted over a bed
     // of embers that breathe, their glow showing through, sparks rising) or a curtain (a wall of
     // fire, its heat wavering, ash swept up in it), fading in when switched on. Display only.

@@ -1,4 +1,11 @@
 {
+  "2.128.0": [
+    "Raid « L'Horloger » : le Glacier de Demain ouvre au Dôme. Cinq étages autour d'un grand sablier à réparer, où la neige tombe au ralenti : flocons porteurs, sabliers gelés qui figent les ennemis et leurs tirs, champs où le temps ralentit, glace qui glisse et avalanche au ralenti.",
+    "Dix embuscades à plusieurs mini-boss de Glacior — Glaciarque, Hydre de givre, Cryowyrm, Aurorax, Wyrm hurlante et leurs échos —, aucun monstre d'Asterion.",
+    "Le Colosse de givre garde le Glacier : ses éclats restent suspendus puis repartent tous ensemble, son souffle gèle un joueur que ses alliés libèrent en frappant la glace, ses flocons géants écrasent le sol, et son sablier retourné ralentit tout autour de lui.",
+    "Relancez ensemble ses quatre balanciers gelés : sa carapace éclate, il tombe à genoux et son sablier est à nu. Sa vie est partagée par tous les groupes.",
+    "Champs temporels et sabliers gelés ont désormais un rendu en textures (plus de cercles dessinés)."
+  ],
   "2.127.0": [
     "« Regarder le TAS », un replay, un record en ligne, une comparaison, un montage des meilleurs segments ou la partie d'un ami s'ouvrent tout de suite sur un écran de chargement : une vraie barre de progression, l'étape en cours (« Avance jusqu'à 0:42,5 »…) et « Annuler ». Le niveau se prépare hors du fil principal : l'écran ne fige plus."
   ],
