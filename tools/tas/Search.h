@@ -238,7 +238,7 @@ struct SearchOptions {
     static inline std::atomic<bool> platformPlansByDefault{false};
     bool platformPlans = platformPlansByDefault.load();
     int platformEvery = 8;
-    /// 2.122 (tools/tas/Route.h, docs/TAS.md « Le graphe de routes »): the route graph of the section (the places where
+    /// 2.123 (tools/tas/Route.h, docs/TAS.md « Le graphe de routes »): the route graph of the section (the places where
     /// Nova can stand, joined by the moves found by simulating her physics), its fastest itinerary from the beam's state —
     /// and the fastest through other floors — to the section's end, the planner's copy aimed at each floor of it in turn:
     /// those plans played in the real world and offered to the beam as leads (source "route"), on their merit. At the
@@ -309,7 +309,7 @@ struct SearchOutcome {
     PlanStats planner;                         // what the planner did, all threads
     ArenaStats arena;                          // 2.119: what the arena planner did, all threads
     PlatformStats platform;                    // 2.120: what the boarding planner did, all threads
-    RouteStats route;                          // 2.122: what the route planner did, all threads
+    RouteStats route;                          // 2.123: what the route planner did, all threads
     /// Arrivals EARLIER than the best run at a section's end that did not re-join it (their world
     /// out of phase for its next sections): the run from the load through that section, for the
     /// phase realignment (tools/tas/Phase.h, docs/TAS.md « Le réalignement de phase »). The earliest
