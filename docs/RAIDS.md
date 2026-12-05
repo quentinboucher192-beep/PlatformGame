@@ -4550,6 +4550,14 @@ couleur (`kOtherPlayerOutlineAlpha` 235) et leur nom ; ce joueur reste opaque. L
 **cœurs du HUD du solo** (mêmes icônes) quand chacun tient sur au moins 7 px, sinon la barre de vie comme avant ; les cœurs,
 l'énergie et les pouvoirs de ce joueur sont déjà ceux du HUD du solo (§16).
 
+**2.123.1 : les noms ne passent plus sous les panneaux.** Les noms au-dessus des joueurs et de leurs âmes (`Hud`,
+`game/gameplay/HudTeam.cpp`) n'étaient placés que les uns par rapport aux autres ; l'écran du raid dessine ensuite ses panneaux
+(minimap, objectifs, alertes, chat, badge « TEST ADMIN »…) et un nom pouvait passer dessous. `RaidGameScene` donne maintenant au
+HUD les panneaux de l'image précédente (`Hud::setLabelKeepOut`, comme les marques des routines et les pensées des joueurs
+simulés) : un nom qui en rencontre un s'en écarte vers le haut, comme d'un autre nom ; sans place en haut (un panneau au bord
+haut de l'écran), il se met juste dessous s'il reste près de son joueur (deux fois sa hauteur au plus), sinon il n'est pas
+dessiné. Affichage seulement ; seul et en équipe, rien n'est écarté et rien ne change (`tests/test_raid_team_labels.cpp`).
+
 ### Revenu en jeu : sa vue et ses commandes, tout de suite
 
 * **La cause (raid simulé)** : à terre, « Regarder » un autre groupe (Pause › Menu du raid › Groupes, ou Haut / Bas) faisait

@@ -207,6 +207,10 @@ public:
     /// 2.79: where the names over the players (and their souls) were drawn last (display: what else is
     /// written over the world keeps out of them — the thoughts of a raid test's simulated players).
     const std::vector<Rect>& teamLabelRects() const { return teamLabels_; }
+    /// 2.123.1 (raids): what the screen draws over the HUD afterwards (its minimap, objectives, alerts, chat, status…,
+    /// where they were drawn the last frame): the names over the players and their souls keep out of it, moved off it
+    /// as off another name, or not drawn when no place is left. Display only; none (alone, a team): nothing changes.
+    void setLabelKeepOut(std::vector<Rect> r) { labelKeepOut_ = std::move(r); }
     /// Team panel's height for `players` rows (layout checks).
     static float teamPanelHeight(float unit, int players, int notices);
 
@@ -215,6 +219,7 @@ private:
     bool raidView_ = false;
     Rect teamPanel_;
     std::vector<Rect> teamLabels_;  // 2.79
+    std::vector<Rect> labelKeepOut_;  // 2.123.1: setLabelKeepOut
     std::vector<size_t> teamHints_;
     std::vector<float> teamAt_;  // each player's place on the route (0..1)
     void drawTeamPanel(UIContext& ui, GameWorld& w, const GameplaySettings& settings);

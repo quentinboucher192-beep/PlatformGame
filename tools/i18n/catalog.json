@@ -68124,6 +68124,12 @@
    ]
   },
   {
+   "fr": "Raids : les noms au-dessus des joueurs et de leurs âmes ne passent plus sous les panneaux de l'écran (minimap, objectifs, alertes, chat, badge « TEST ADMIN »…) : ils s'en écartent comme d'un autre nom, ou ne s'affichent pas quand il ne reste plus de place près du joueur.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Raids : les règles d'une partie changent (zones par joueur, embuscades avant l'antre, vestiaire de l'antre), donc une instance ne réunit que des joueurs en 2.78.0 ou plus récent : mettez le jeu à jour pour rejoindre votre groupe.",
    "where": [
     "data/news/changelog.json"

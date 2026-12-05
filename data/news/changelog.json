@@ -1,4 +1,7 @@
 {
+  "2.123.1": [
+    "Raids : les noms au-dessus des joueurs et de leurs âmes ne passent plus sous les panneaux de l'écran (minimap, objectifs, alertes, chat, badge « TEST ADMIN »…) : ils s'en écartent comme d'un autre nom, ou ne s'affichent pas quand il ne reste plus de place près du joueur."
+  ],
   "2.123.0": [
     "IA du TAS : le graphe de routes. Depuis la vraie physique, l'IA construit la carte des endroits où Nova peut se tenir, reliés par les sauts, doubles sauts, sauts au mur et dashs qu'elle peut réellement y faire, y cherche les itinéraires les plus rapides de chaque section et les fait réaliser image par image par les essayeurs. Mesuré (six paires d'entraînements de 20 min sur sylvanox_01 et aethra_01) : en avance en moyenne (1,15 s et 0,08 s), surtout parce que la recherche prend d'autres chemins ; ses propres plans n'ont donné qu'une course plus rapide (0,067 s). Allumé par défaut (--no-routes l'éteint)."
   ],

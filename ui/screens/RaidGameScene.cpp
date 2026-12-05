@@ -126,6 +126,8 @@ const Color kEnemy{255, 106, 106, 255};
 const Color kViolet{201, 168, 255, 255};
 const Color kDanger{255, 74, 74, 255};
 
+RaidScreenDrawn gScreenDrawn;  // 2.123.1: raidScreenDrawnLast (tests)
+
 /// Eight colours of the group (names over the players): this computer's player wears gold.
 Color seatColor(int seat, int local) {
     static const Color kSeats[8] = {{62, 230, 214, 255},  {255, 122, 184, 255}, {124, 240, 168, 255}, {159, 216, 255, 255},
@@ -1521,6 +1523,9 @@ public:
                 // places (2.72, Paramètres › HUD › « Raids »; display only).
                 GameWorld::PlayerScope me(w, std::clamp((spec_.on || (sim_ && local_ < 0)) && watchSeat_ >= 0 ? watchSeat_ : local_, 0, w.teamSize() - 1));
                 hudSettings_ = raidhud::hudSettings(g_.settings.gameplay);
+                // 2.123.1: the names over the players and their souls keep off the panels drawn over them afterwards
+                // (drawRaidHud: minimap, objectives, alerts, chat, status…; where they were the last frame).
+                hud_.setLabelKeepOut(hudRects_);
                 hud_.render(ui, w, view, nullptr, hudSettings_);
                 hudAreas_ = {};
                 auto areaOf = [&](HudElement e) {
@@ -1548,6 +1553,9 @@ public:
             if (ended_) drawEnd();
             if (guestsOpen() && !ended_) guests_->draw();  // 2.80: the invited players (over the game, which goes on)
             if (sim_) drawSimBanner();  // 2.77: « TEST LOCAL — rien n'est envoyé », over everything
+            gScreenDrawn.panels = hudRects_;  // 2.123.1 (tests): what the names over the players keep off
+            gScreenDrawn.teamLabels = hud_.teamLabelRects();
+            ++gScreenDrawn.frames;
         }
         ui.popId();
         ui.end();
@@ -4703,6 +4711,8 @@ public:
 std::unique_ptr<Scene> makeRaidGame(GameServices& g, RaidEntry entry) { return std::make_unique<RaidGameScene>(g, std::move(entry)); }
 
 std::unique_ptr<Scene> makeRaidTest(GameServices& g, RaidTestSetup setup) { return std::make_unique<RaidGameScene>(g, std::move(setup)); }
+
+const RaidScreenDrawn& raidScreenDrawnLast() { return gScreenDrawn; }
 
 std::unique_ptr<Scene> makeRaidSim(GameServices& g, RaidSimSetup setup) { return std::make_unique<RaidGameScene>(g, setup); }
 

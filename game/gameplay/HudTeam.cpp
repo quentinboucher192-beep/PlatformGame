@@ -211,7 +211,44 @@ void Hud::drawTeamLabels(UIContext& ui, GameWorld& w, const WorldView& view) {
     Renderer& r = ui.r();
     std::vector<Rect> taken;
     if (!teamPanel_.empty()) taken.push_back(teamPanel_);
-    // A label centred on `anchor` (its bottom), moved up until it covers no other one.
+    // 2.123.1 (raids): the screen's panels drawn over the HUD afterwards (Hud::setLabelKeepOut); none alone or in a team.
+    const std::vector<Rect>& keepOut = labelKeepOut_;
+    // `box` moved off what it meets — the labels placed, the panels kept out — up (`up`) or down, until it covers none:
+    // whether it found such a place on the screen. Each move passes the whole of what it met (its top above it, or its
+    // bottom under it) and never comes back on it: as many passes as there are rectangles, plus one, are enough.
+    auto settle = [&](Rect& box, bool up) {
+        const size_t passes = taken.size() + keepOut.size() + 1;
+        for (size_t pass = 0; pass < passes; ++pass) {
+            bool hit = false;
+            auto offOf = [&](const std::vector<Rect>& list) {
+                for (const Rect& o : list)
+                    if (o.intersects(box)) {
+                        box.y = up ? o.y - box.h - ui.s(2) : o.bottom() + ui.s(2);
+                        hit = true;
+                    }
+            };
+            offOf(taken);
+            offOf(keepOut);
+            if (!hit) return box.y >= ui.s(2) && box.bottom() <= ui.screenH();
+        }
+        return false;
+    };
+    // Where a label whose own place is `box` goes: moved up off what it meets (the names stack over each other); in a
+    // raid, when that leaves the screen (a panel at the top), just under what it meets while it stays by its player
+    // (its own height twice at most); else nowhere (false: not drawn).
+    auto settled = [&](Rect& box) {
+        Rect up = box;
+        if (settle(up, true)) {
+            box = up;
+            return true;
+        }
+        if (keepOut.empty()) return false;
+        Rect down = box;
+        if (!settle(down, false) || down.y - box.y > box.h * 2.0f) return false;
+        box = down;
+        return true;
+    };
+    // A label centred on `anchor` (its bottom), moved off the other ones and the panels kept out (settled).
     auto put = [&](const std::string& t, Vec2 anchor, Color c, float size, bool framed) {
         const float room = ui.s(340);
         Fitted f = fitText(ui, t, FontFace::Bold, size, room);
@@ -219,16 +256,7 @@ void Hud::drawTeamLabels(UIContext& ui, GameWorld& w, const WorldView& view) {
         const float padX = framed ? ui.s(8) : ui.s(3), padY = framed ? ui.s(4) : ui.s(1);
         Rect box{anchor.x - sz.x * 0.5f - padX, anchor.y - sz.y - padY * 2.0f, sz.x + padX * 2.0f, sz.y + padY * 2.0f};
         box.x = std::clamp(box.x, ui.s(4), std::max(ui.s(4), ui.screenW() - box.w - ui.s(4)));
-        for (int guard = 0; guard < 8; ++guard) {
-            bool hit = false;
-            for (const Rect& o : taken)
-                if (o.intersects(box)) {
-                    box.y = o.y - box.h - ui.s(2);
-                    hit = true;
-                }
-            if (!hit) break;
-        }
-        if (box.y < ui.s(2) || box.bottom() > ui.screenH()) return;  // out of the screen: not drawn
+        if (!settled(box)) return;  // no place left on the screen: not drawn
         taken.push_back(box);
         if (framed) {
             r.fillRoundedRect(box, ui.s(6), {7, 11, 26, 215});
@@ -327,16 +355,7 @@ void Hud::drawTeamLabels(UIContext& ui, GameWorld& w, const WorldView& view) {
                 const float gap = ui.s(6), total = w1 + gap + key + gap + w2;
                 Rect box{at.x - total * 0.5f - ui.s(10), at.y - h - ui.s(10), total + ui.s(20), h + ui.s(10)};
                 box.x = std::clamp(box.x, ui.s(4), std::max(ui.s(4), ui.screenW() - box.w - ui.s(4)));
-                for (int guard = 0; guard < 8; ++guard) {
-                    bool hit = false;
-                    for (const Rect& o : taken)
-                        if (o.intersects(box)) {
-                            box.y = o.y - box.h - ui.s(2);
-                            hit = true;
-                        }
-                    if (!hit) break;
-                }
-                if (box.y >= ui.s(2) && box.right() <= ui.screenW() && box.bottom() <= ui.screenH()) {
+                if (settled(box) && box.right() <= ui.screenW()) {
                     taken.push_back(box);
                     r.fillRoundedRect(box, ui.s(8), {7, 11, 26, 225});
                     r.drawRoundedRect(box, ui.s(8), Color{255, 210, 122, 220}, ui.s(1.4f));

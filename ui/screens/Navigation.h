@@ -432,6 +432,15 @@ struct RaidTestSetup {
     std::vector<RaidTestGuest> guests;
 };
 std::unique_ptr<Scene> makeRaidTest(GameServices& g, RaidTestSetup setup);
+/// 2.123.1, tests only: what the raid's screen (makeRaidGame, makeRaidTest, makeRaidSim…) drew in its last frame of
+/// play: its panels over the HUD (minimap, objectives, alerts, chat, status, the banner of a player down…, as the
+/// arrows and the names keep off them) and the names over the players and their souls (Hud::teamLabelRects). Display
+/// only.
+struct RaidScreenDrawn {
+    std::vector<Rect> panels, teamLabels;
+    uint64_t frames = 0;  // the frames of play drawn since the start
+};
+const RaidScreenDrawn& raidScreenDrawnLast();
 /// 2.77: « Simuler un raid complet » (ADMINISTRATION › Raids › Tester Asterion, docs/RAIDS.md §21): the
 /// whole clan raid played locally by simulated players (raid::RaidSimulation), the administrator free to
 /// take a place in any group or to watch one; nothing is ever sent (no network, no report, no reward).
