@@ -62,8 +62,11 @@ export interface CatalogLevel {
     order: number;
     /** The planet's last level (the « Épreuves » of each planet, the final level). */
     last: boolean;
-    /** Revision (metadata.revision): the number the server registers for the level. */
+    /** Revision (metadata.revision): the number the server registers for the level, unless an
+     *  administrator's online revision took it (then the next free one: src/levelRegistration.mjs). */
     revision: number;
+    /** The ranked fingerprint of that file (from `--online-manifest`): the revision itself. */
+    content_hash?: string;
     /** Power slots of the level (LevelData::powerSlots). */
     slots: number;
     start_powers: string[];
@@ -523,10 +526,12 @@ async function drawCandidates(ctx: Ctx): Promise<CandidateRow[]> {
          WHERE l.ranking_enabled = 1 AND v.compatibility_status = 'active' ORDER BY l.id`,
     ).all<CandidateRow>();
     // The catalogue must describe the very revision registered on the server (its medals,
-    // slots and powers), otherwise the level is left out until the catalogue is regenerated.
+    // slots and powers), otherwise the level is left out until the catalogue is regenerated:
+    // its fingerprint when the catalogue has it (a release registered under another number than
+    // its file's: src/levelRegistration.mjs), else its number.
     return rows.results.filter((l) => {
         const c = CATALOG.levels[l.id];
-        return c !== undefined && c.revision === l.current_version;
+        return c !== undefined && (c.content_hash ? c.content_hash === l.content_hash : c.revision === l.current_version);
     });
 }
 

@@ -40,7 +40,25 @@ TextStyle style(UIContext& ui, float size, Color c, FontFace f = FontFace::Bold,
 
 void Hud::update(GameWorld& w, float dt) {
     time_ += dt;
-    const Player& p = w.player();
+    // A team online: this computer's player is the one of the solo HUD (its hearts and energy eased as alone).
+    const Player& p = soloSeatIn(w) ? w.playerAt(team_.soloSeat) : w.player();
+    if (w.coop()) {
+        // Each player of the team, eased the same way (the rows of the team panel: the solo HUD's pieces).
+        const size_t n = static_cast<size_t>(w.teamSize());
+        if (teamHealth_.size() != n) {
+            teamHealth_.assign(n, 0.0f);
+            teamEnergy_.assign(n, 0.0f);
+            for (size_t i = 0; i < n; ++i) {
+                teamHealth_[i] = static_cast<float>(w.playerAt(static_cast<int>(i)).health);
+                teamEnergy_[i] = w.playerAt(static_cast<int>(i)).energy;
+            }
+        }
+        for (size_t i = 0; i < n; ++i) {
+            const Player& q = w.playerAt(static_cast<int>(i));
+            teamHealth_[i] = approach(teamHealth_[i], static_cast<float>(q.health), dt * 6.0f);
+            teamEnergy_[i] = lerpf(teamEnergy_[i], q.energy, damp(10.0f, dt));
+        }
+    }
     displayedHealth_ = approach(displayedHealth_, static_cast<float>(p.health), dt * 6.0f);
     displayedEnergy_ = lerpf(displayedEnergy_, p.energy, damp(10.0f, dt));
     if (w.stats().shards != lastShards_) {
@@ -188,16 +206,20 @@ void Hud::render(UIContext& ui, GameWorld& w, const WorldView& view, const Level
         auto at = [&](HudElement e) { return place(ui, w, settings, e); };
         auto id = [](HudElement e) { return static_cast<int>(e); };
         teamPanel_ = {};
-        if (w.coop() && !raidView_) {
-            // 2.62: the team panel (every player's hearts, energy, powers and state) in place of
-            // the vitals and the powers of one player (it fades as the vitals would).
-            drawBlock(ui, id(HudElement::Vitals), [&] { drawTeamPanel(ui, w); });
+        const bool solo = !w.coop() || raidView_ || soloSeatIn(w);
+        if (w.coop() && !raidView_ && !soloSeatIn(w)) {
+            // 2.62, one PC: the team panel (every player's hearts, energy, powers and state, with the solo HUD's own pieces)
+            // in place of the vitals and the powers of one player (it fades as the vitals would).
+            drawBlock(ui, id(HudElement::Vitals), [&] { drawTeamPanel(ui, w, settings); });
         } else if (hudVisible(settings, HudElement::Vitals)) {
+            // Alone, a raid (scoped by its scene), a team online (this computer's player): the solo vitals.
             Place p = at(HudElement::Vitals);
+            GameWorld::PlayerScope who(w, soloSeatIn(w) ? team_.soloSeat : w.currentPlayer());
             drawBlock(ui, id(HudElement::Vitals), [&] { drawVitals(ui, w, p.o, p.k); });
         }
-        if ((!w.coop() || raidView_) && hudVisible(settings, HudElement::Powers)) {
+        if (solo && hudVisible(settings, HudElement::Powers)) {
             Place p = at(HudElement::Powers);
+            GameWorld::PlayerScope who(w, soloSeatIn(w) ? team_.soloSeat : w.currentPlayer());
             drawBlock(ui, id(HudElement::Powers), [&] { drawPowers(ui, w, p.o, p.k); });
         }
         // 2.65 (raids): the raid's own HUD takes the top (minimap, objectives): no timer, shards,
@@ -206,6 +228,7 @@ void Hud::render(UIContext& ui, GameWorld& w, const WorldView& view, const Level
             Place p = at(HudElement::Timer);
             drawBlock(ui, id(HudElement::Timer), [&] { drawTimer(ui, w, record, p.o, p.k); });
         }
+        if (w.coop() && !raidView_ && soloSeatIn(w)) drawBlock(ui, kStatusBlock, [&] { drawTeamPanel(ui, w, settings); });  // the others
         if (!raidView_ && hudVisible(settings, HudElement::Collectibles)) {
             Place p = at(HudElement::Collectibles);
             drawBlock(ui, id(HudElement::Collectibles), [&] { drawCollectibles(ui, w, p.o, p.k); });
@@ -417,9 +440,27 @@ Vec2 Hud::anchorForArea(UIContext& ui, const GameWorld& w, HudElement e, const P
 
 // ------------------------------------------------------------------ elements
 
-void Hud::drawVitals(UIContext& ui, GameWorld& w, Vec2 o, float k) {
+void Hud::drawVitals(UIContext& ui, GameWorld& w, Vec2 o, float k) { drawVitalsOf(ui, w.player(), displayedHealth_, displayedEnergy_, o, k); }
+
+Vec2 Hud::vitalsSize(UIContext& ui, const Player& p, float k) {
     auto S = [&](float v) { return ui.s(v) * k; };
-    const Player& p = w.player();
+    const int hearts = p.maxHealth();
+    const float hs = S(heartSize(hearts));
+    const float heartsW = static_cast<float>(hearts) * (hs + S(4)) - S(4);
+    const float barW = S(4) + S(32) + S(260.0f * std::clamp(p.config().maxEnergy / 100.0f, 1.0f, 1.8f)) + S(2);
+    return {std::max(heartsW, barW), hs + S(12) + S(16) + S(2)};
+}
+
+Vec2 Hud::powersSize(UIContext& ui, const Player& p, float k, bool keys) {
+    auto S = [&](float v) { return ui.s(v) * k; };
+    const int n = std::max(static_cast<int>(p.powers().size()), std::max(0, p.powerSlots()));
+    if (n <= 0) return {};
+    const float textW = p.powerSlots() > 0 ? S(10) + ui.text().measure("8 / 8", FontFace::Bold, S(18)).x : 0.0f;
+    return {static_cast<float>(n) * S(72) - S(18) + textW + S(4), S(54) + S(4) + (keys ? S(36) : S(4))};
+}
+
+void Hud::drawVitalsOf(UIContext& ui, const Player& p, float shownHealth, float shownEnergy, Vec2 o, float k) {
+    auto S = [&](float v) { return ui.s(v) * k; };
     float x = o.x, y = o.y;
     // Smaller hearts when the player has many of them (10 by default + heart containers).
     int hearts = p.maxHealth();
@@ -431,7 +472,7 @@ void Hud::drawVitals(UIContext& ui, GameWorld& w, Vec2 o, float k) {
             float pulse = 1.0f + 0.12f * std::sin(time_ * 10.0f);
             r = Rect::fromCenter(r.center(), r.size() * pulse);
         }
-        if (!full && i < static_cast<int>(std::ceil(displayedHealth_))) {
+        if (!full && i < static_cast<int>(std::ceil(shownHealth))) {
             // Losing a heart: brief white flash.
             ui.icon(kHudIcons, HeartFull, 16, r, Color{255, 255, 255, 160});
         } else {
@@ -446,7 +487,7 @@ void Hud::drawVitals(UIContext& ui, GameWorld& w, Vec2 o, float k) {
     frame.x += S(32);
     Renderer& r = ui.r();
     r.fillRoundedRect(frame.expanded(S(2)), S(6), {6, 10, 22, 200});
-    float fillK = std::clamp(displayedEnergy_ / p.config().maxEnergy, 0.0f, 1.0f);
+    float fillK = std::clamp(shownEnergy / p.config().maxEnergy, 0.0f, 1.0f);
     float kReal = std::clamp(p.energy / p.config().maxEnergy, 0.0f, 1.0f);
     Rect fill{frame.x, frame.y, frame.w * fillK, frame.h};
     r.fillRoundedRectGradient(fill, S(5), {143, 255, 240, 255}, {31, 184, 176, 255});
@@ -459,9 +500,10 @@ void Hud::drawVitals(UIContext& ui, GameWorld& w, Vec2 o, float k) {
     }
 }
 
-void Hud::drawPowers(UIContext& ui, GameWorld& w, Vec2 o, float k) {
+void Hud::drawPowers(UIContext& ui, GameWorld& w, Vec2 o, float k) { drawPowersOf(ui, w.player(), o, k, true); }
+
+void Hud::drawPowersOf(UIContext& ui, const Player& p, Vec2 o, float k, bool keys) {
     auto S = [&](float v) { return ui.s(v) * k; };
-    const Player& p = w.player();
     if (p.powers().empty() && p.powerSlots() <= 0) return;
     float size = S(54);
     const float pitch = size + S(18);
@@ -498,7 +540,11 @@ void Hud::drawPowers(UIContext& ui, GameWorld& w, Vec2 o, float k) {
             ui.text().draw(secs, box.center(), style(ui, fs, {230, 200, 255, 255}, FontFace::Bold, Align::Center, VAlign::Middle));
         }
         // Below: the key of its slot, the move that uses it, or « passif » — never wider
-        // than its column (a long key name is drawn smaller).
+        // than its column (a long key name is drawn smaller). A teammate's row: none (its keys are its own).
+        if (!keys) {
+            x += pitch;
+            continue;
+        }
         const float gy = box.bottom() + S(22), room = pitch - S(6);
         float gh = S(28);
         if (trigger == PowerTrigger::Passive) {
@@ -1082,7 +1128,7 @@ void Hud::drawProgress(UIContext& ui, GameWorld& w, Vec2 o, float k, float width
             const GameWorld::TeamMember& m = w.member(i);
             if (m.presence == GameWorld::Presence::Gone) continue;
             const Vec2 c{xAt(teamAt_[static_cast<size_t>(i)]), rail.center().y};
-            const bool inPlay = m.presence == GameWorld::Presence::Playing;
+            const bool inPlay = m.presence == GameWorld::Presence::Playing || m.presence == GameWorld::Presence::Aside;
             r.fillCircle(c, S(8), Color{255, 255, 255, static_cast<uint8_t>(inPlay ? 235 : 120)});
             r.fillCircle(c, S(6), teamColor(i).withAlpha(static_cast<uint8_t>(inPlay ? 255 : 110)));
         }

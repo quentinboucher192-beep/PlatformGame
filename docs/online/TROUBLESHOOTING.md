@@ -33,7 +33,7 @@ utilisé, l'origine de l'adresse et le client HTTP :
 | Routes `/api/v1/admin/*` en 404 | `ADMIN_TOKEN` absent ou trop court (< 32 caractères) ; en local, vérifiez `.dev.vars`. |
 | 429 `RATE_LIMITED` en local | essais répétés depuis 127.0.0.1 : `RATE_LIMIT_SCALE` (dev) multiplie les limites ; sinon attendez la fenêtre indiquée par `Retry-After`. |
 | 409 `LEVEL_VERSION_MISMATCH` pour tous les records | les niveaux de cette version du jeu ne sont pas enregistrés : `--online-manifest` puis `scripts/register-levels.mjs`. |
-| 409 `REVISION_CONFLICT` à l'enregistrement | un niveau a changé sans changer `metadata.revision` : incrémentez-la. |
+| « Version du niveau différente de celle du serveur » sur des niveaux de la campagne | la révision courante du serveur n'est pas celle que joue ce jeu (révision en ligne d'une autre génération d'empreintes, version du jeu pas enregistrée) : comparez `GET /meta` au manifeste du jeu, enregistrez ses niveaux (`levels-migration.mjs` : même un numéro pris par une révision en ligne, [CAMPAIGN_REVISIONS.md § 6](CAMPAIGN_REVISIONS.md)). |
 | Erreur 1102 / dépassement CPU à l'inscription (offre gratuite) | PBKDF2 : passez à l'offre Workers Paid ou réduisez `PBKDF2_ITERATIONS` ([DEPLOYMENT.md](DEPLOYMENT.md)). |
 | Tables absentes (`no such table`) | migrations non appliquées sur cet environnement : `npm run db:migrate:staging` / `:production`. |
 | `npm install` échoue (« edgesOut ») | utilisez `npm ci` (le fichier `.npmrc` active `legacy-peer-deps`, nécessaire pour l'intégration Vitest). |

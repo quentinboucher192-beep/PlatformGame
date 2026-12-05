@@ -260,7 +260,7 @@ describe("coop: the relay", () => {
 
 describe("coop: one version of the rules of cooperation per room (2.80)", () => {
     it("the room plays its host's rules: a game of another version is refused (End « Rules »), the same one is seated", async () => {
-        expect(COOP_SIMULATION_VERSION).toBe(4);
+        expect(COOP_SIMULATION_VERSION).toBe(5);
         expect(EndReason.Rules).toBe(5);
         const nova = await registerPlayer("Nova");
         const lyra = await registerPlayer("Lyra");
@@ -346,9 +346,9 @@ describe("coop: a community EXTRÊME level (2.63.5)", () => {
         expect((await room({ source: "community", id: levelId, version: 2, hash: LH, title: "Copie" })).status).toBe(404);
         expect((await room({ source: "community", id: levelId, hash: LH, title: "Copie" })).status).toBe(400);
         expect((await room({ source: "community", id: "test_01", version: 1, hash: LH, title: "Copie" })).status).toBe(400);
-        // A community level that is not EXTRÊME: no co-op.
+        // 2.121: a community level that is not EXTRÊME plays in a team too (its Duo / Trio boards are by time).
         const plain = await publish(nova, { title: "Niveau tranquille" });
-        expect((await room({ source: "community", id: plain.id, version: plain.version, hash: LH, title: "Copie" })).status).toBe(400);
+        expect((await room({ source: "community", id: plain.id, version: plain.version, hash: LH, title: "Copie" })).status).toBe(201);
         const ok = await room({ source: "community", id: levelId, version: 1, hash: LH, title: "Titre venu du jeu" });
         expect(ok.status).toBe(201);
         expect(ok.body.data.room.level.title).toBe("Le Gouffre Final"); // the server's, never the game's

@@ -15,6 +15,7 @@
 #include "engine/core/I18n.h"
 #include "game/GameServices.h"
 #include "game/online/Clans.h"
+#include "game/online/RoomWatch.h"
 #include "ui/online/GlobeRenderer.h"
 #include "ui/online/OnlineWidgets.h"
 #include "ui/screens/MenuBackground.h"
@@ -231,13 +232,17 @@ private:
             // shows only when it can work).
             if (r.fromCache && friends_.contains("friends") && friends_["friends"].is_array())
                 for (auto& f : friends_["friends"])
-                    if (f.is_object()) f.erase("playing");
+                    if (f.is_object()) {
+                        f.erase("playing");
+                        f.erase("room");  // a raid or a coop room played now: the same
+                    }
             // Automated checks (--online-open watch:<pseudonym>): that friend's run, once playing.
             if (!watchName_.empty())
                 for (const auto& f : friends_.value("friends", Json::array()))
-                    if (jstr(f["player"], "username") == watchName_ && f.contains("playing")) {
+                    if (jstr(f["player"], "username") == watchName_ && (f.contains("playing") || f.contains("room"))) {
                         watchName_.clear();
-                        g_.app.pushScene(makeSpectate(g_, jstr(f["player"], "id"), jstr(f["player"], "username"), jstr(f["player"], "avatar", "avatar_01")));
+                        const std::string id = jstr(f["player"], "id"), name = jstr(f["player"], "username"), avatar = jstr(f["player"], "avatar", "avatar_01");
+                        g_.app.pushScene(f.contains("playing") ? makeSpectate(g_, id, name, avatar) : makeRoomSpectate(g_, id, name, avatar));
                         break;
                     }
             if (openModal_ == "newgroup") {
@@ -671,7 +676,8 @@ private:
         // trail of the « NOUVEAU » pills ends here; read for a few seconds, it is seen).
         float hintH = 0.0f;
         bool anyPlaying = false;
-        for (const auto& f : friends_.value("friends", Json::array())) anyPlaying = anyPlaying || (f.contains("playing") && f["playing"].is_object());
+        for (const auto& f : friends_.value("friends", Json::array()))
+            anyPlaying = anyPlaying || (f.contains("playing") && f["playing"].is_object()) || (f.contains("room") && f["room"].is_object());
         if (friendsLoaded_ && !anyPlaying && ui.isNew("social.watch")) {
             static const char* kHint = "« Regarder » apparaît ici quand un ami joue et vous autorise à le regarder.";
             const float pw = ui.newPillWidth(true), top = area.y + ui.s(52);
@@ -704,10 +710,10 @@ private:
                                          {"Amis", "friend", byPresence},
                                          {"Demandes envoyées", "out", friends_.value("outgoing", Json::array())}};
         const float rowH = ui.s(52), extra = ui.s(46);
-        // A friend playing a run that may be watched (2.36): a line more, « Regarder ».
+        // A friend playing a run that may be watched (2.36), or a raid or an online coop room: a line more, « Regarder ».
         const float playH = ui.s(52);
         auto playing = [](const Section& s, const Json& f) {
-            return s.kind == std::string("friend") && f.contains("playing") && f["playing"].is_object();
+            return s.kind == std::string("friend") && ((f.contains("playing") && f["playing"].is_object()) || (f.contains("room") && f["room"].is_object()));
         };
         float total = 0;
         for (auto& s : sections) {
@@ -811,19 +817,24 @@ private:
 
     /// The line of a friend playing a run they let friends watch: what they play, then
     /// « Regarder » at the right (its « NOUVEAU » pill on its top edge, clear of the row's
-    /// buttons above). The text is measured into the room the button leaves.
+    /// buttons above). The text is measured into the room the button leaves. A raid or an
+    /// online coop room (`room`, docs/online/API.md §8.7 ter): « En raid · Asterion, BRAS DROIT,
+    /// zone 3 (…) », « En coopération · <niveau> », watched in its own screen.
     void drawPlaying(const Json& f, const std::string& pid, const std::string& name, const std::string& avatar, const Rect& line) {
         UIContext& ui = g_.ui;
-        const Json& p = f["playing"];
+        const bool solo = f.contains("playing") && f["playing"].is_object();
+        const Json& p = solo ? f["playing"] : f["room"];
         const float bw = std::max(ui.s(118), ui.text().measure("Regarder", FontFace::Bold, ui.s(16)).x + ui.s(36));
         const Rect btn{line.right() - bw, line.y, bw, line.h};
         UIContext::ButtonStyle st;
         st.small = true;
         st.primary = true;
-        if (ui.button("watch" + pid, btn, "Regarder", st)) g_.app.pushScene(makeSpectate(g_, pid, name, avatar));
+        if (ui.button("watch" + pid, btn, "Regarder", st))
+            g_.app.pushScene(solo ? makeSpectate(g_, pid, name, avatar) : makeRoomSpectate(g_, pid, name, avatar));
         ui.newBadge("watch" + pid, btn, "social.watch", true, true);  // « NOUVEAU » (2.36)
-        const std::string prefix = jstr(p, "kind") == "challenge" ? "En défi · " : "En partie · ";
-        const std::string title = jstr(p, "level_title");
+        const roomwatch::Playing rp = solo ? roomwatch::Playing{} : roomwatch::playingOf(p);
+        const std::string prefix = !solo ? rp.prefix : jstr(p, "kind") == "challenge" ? "En défi · " : "En partie · ";
+        const std::string title = solo ? jstr(p, "level_title") : rp.title;
         // Never below 11.5 pixels (small windows): below, the font loses its spaces.
         const float fs = std::max(14.0f, 11.5f / ui.s(1.0f)), cy = line.center().y;
         float room = btn.x - ui.s(12) - line.x;
@@ -833,7 +844,7 @@ private:
         room -= pw;
         if (title.empty() || room < ui.s(24)) return;
         // A campaign level's name is translated; a community level's title is its author's.
-        i18n::Verbatim v(jstr(p, "level_source") == "community");
+        i18n::Verbatim v(solo ? jstr(p, "level_source") == "community" : rp.verbatim);
         ui.label(ui.elide(title, FontFace::Body, fs, room), {line.x + pw, cy}, fs, ui.theme().text, Align::Left, FontFace::Body, VAlign::Middle);
     }
 

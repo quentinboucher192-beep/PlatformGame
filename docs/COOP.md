@@ -3,6 +3,10 @@
 # Coopération à 2 ou 3 joueurs (niveaux EXTRÊME, 2.63)
 
 Ce document fixe l'architecture, les formats, les règles et la sécurité de la coopération.
+**2.121** : la coopération se joue sur **tous les niveaux** — la campagne et la communauté, EXTRÊME ou non —,
+sur un même PC, en réseau local ou en ligne (§ 12) ; les niveaux qui ne sont pas EXTRÊME ont des classements
+Duo et Trio **au temps** (§ 13) ; les salons en ligne sont publics ou privés, une invitation est unique et
+s'annule (§ 14).
 Il a été écrit **avant** le code et sert de référence aux quatre étapes :
 
 1. le cœur de la simulation (N joueurs dans `GameWorld`) et le HUD d'équipe ;
@@ -20,19 +24,19 @@ clan facultatif (`clan_tag`, toujours vide pour l'instant).
 
 | Règle | Détail |
 |---|---|
-| Équipe | 2 ou 3 joueurs, sur les niveaux EXTRÊME. Une vie chacun, mêmes règles qu'en solo (cœurs, pouvoirs, chrono, dégâts du niveau). |
+| Équipe | 2 ou 3 joueurs, sur tous les niveaux depuis 2.121 (§ 12 ; avant : les niveaux EXTRÊME seulement). Une vie chacun, mêmes règles qu'en solo (cœurs, pouvoirs, chrono, dégâts du niveau). |
 | Pas de coups entre alliés | Attaques, tirs, explosions et pouvoirs ne touchent que les ennemis (et les objets du niveau). Un tir renvoyé par le bouclier redevient un tir de joueur : il ne touche que les ennemis. |
-| Joueurs qui se traversent (2.75) | Les joueurs **se traversent** : ils ne sont plus solides les uns pour les autres, aucun ne pousse ni n'arrête un allié. Les autres joueurs sont dessinés **semi-transparents** avec un liseré de leur couleur (affichage seulement). Les tentatives enregistrées avant 2.75 (règles de coopération 1) se rejouent avec leurs joueurs solides. |
+| Joueurs qui se traversent (2.75) | Les joueurs **se traversent** : ils ne sont plus solides les uns pour les autres, aucun ne pousse ni n'arrête un allié. Les autres joueurs sont dessinés **nettement transparents** (35 % d'opacité depuis les règles 5 ; 50 % avant, trop proche du sien) avec un liseré de leur couleur et leur nom au-dessus ; le joueur de ce PC reste **opaque**, « Vous » au-dessus de lui. Sur un même PC, tous restent opaques, chacun avec le liseré de sa couleur et « J1 · nom », « J2 · nom »… au-dessus (affichage seulement). Les tentatives enregistrées avant 2.75 (règles de coopération 1) se rejouent avec leurs joueurs solides. |
 | Pas d'appui sur un allié (2.75) | On ne peut plus se poser sur un allié : on le traverse comme le reste de l'équipe. Quand un joueur tombe, **personne d'autre ne bouge** ni ne réapparaît au dernier point de passage ; lui ne revient qu'une fois réanimé, près de son âme. Les tentatives d'une autre version des règles (`kCoopSimulationVersion` 2) sont refusées par le serveur ; les records Duo/Trio existants sont gardés. |
 | Ennemis | Chaque ennemi vise **le joueur en jeu le plus proche** de son centre (distance au carré ; à égalité, le plus petit numéro). Le leurre holographique reste prioritaire. Les coups, tirs et dangers d'un ennemi touchent **tous** les joueurs qu'ils atteignent, pas seulement sa cible. |
 | À terre | Un joueur qui tombe (cœurs à zéro ou chute dans le vide) est **à terre** : après l'animation de chute, il laisse une **âme** (2.77, règles 3) qui **tombe à la verticale**, comme un objet lâché, du point de sa mort jusqu'au **premier sol ferme dessous** : tué en plein saut au-dessus du sol, il attend juste dessous. L'âme va plutôt sur son **dernier endroit sûr** quand, sous ce point, il y a le vide ou la sortie du niveau, un liquide mortel, des pics ou un autre danger, un sol à plus de 6 tuiles (96 px), un sol qui bouge, s'effrite, se brise ou s'ouvre, une porte, ou pas la place de se tenir. Le dernier endroit sûr est un sol ferme (ni plateforme mobile ni plateforme qui s'effrite, ni porte ni barrière), hors de tout liquide et de tout danger, tenu à jour pas à pas par la simulation, donc toujours atteignable à pied. Mort dans un liquide mortel (magma, acide, eau toxique, liquide qui monte), sur des pics, en l'air, dans le vide ou écrasé, il peut donc toujours être rejoint et relevé. À l'écran, l'âme **glisse** du point de la mort jusqu'à son point de repos, une **marque au sol** montre où réanimer, et une **flèche** de sa couleur au bord de l'écran la montre quand elle n'est pas visible. Si un liquide qui monte recouvre l'âme, elle remonte au sol sûr le plus proche **au-dessus** de son niveau le plus haut. L'âme n'est pas solide et ne gêne personne. Règles 1 et 2 (replays d'avant 2.77) : l'âme reste là où il est tombé (sur son dernier sol ferme après une chute dans le vide). **2.77.2** (affichage) : le joueur à terre voit en haut de l'écran « À TERRE — en attente de réanimation », ce qu'il faut (un allié maintient Interagir 2 s près de son âme), la jauge quand un allié le relève, les réanimations restantes de l'équipe et où est son âme ; un léger filtre sur l'image dit qu'il ne joue plus ([RAIDS.md §23](RAIDS.md#23-à-terre-ou-groupe-éliminé--deux-états-clairs-une-vue-qui-ne-tremble-plus-2772)). |
-| Réanimation | Un allié en jeu près de l'âme (à moins de 40 px de large et 48 px de haut) qui **maintient « Interagir »** (`Action::Interact`, dans ses entrées `InputFrame` : replays exacts) **2 s sans interruption** relève le joueur ; relâcher la touche ou s'éloigner interrompt la réanimation (le compte repart de zéro). Une jauge circulaire autour de l'âme montre la progression, et le joueur à côté voit « Maintenir [sa vraie touche Interagir, clavier ou manette] : réanimer ». Le joueur revient à un endroit libre près de l'âme (jamais dans un allié), avec la moitié de ses cœurs (arrondie au-dessus) et 2 s d'invulnérabilité. **2 réanimations par équipe et par tentative.** Sans réanimation restante, l'âme reste visible mais ne relève plus personne. Règles 1 et 2 : rester près de l'âme suffisait. |
+| Réanimation | Un allié en jeu près de l'âme (à moins de 40 px de large et 48 px de haut) qui **maintient « Interagir »** (`Action::Interact`, dans ses entrées `InputFrame` : replays exacts) **2 s sans interruption** relève le joueur ; relâcher la touche ou s'éloigner interrompt la réanimation (le compte repart de zéro). Une jauge circulaire autour de l'âme montre la progression, et le joueur à côté voit « Maintenir [sa vraie touche Interagir, clavier ou manette] : réanimer ». Le joueur revient à un endroit libre près de l'âme (jamais dans un allié), avec **tous ses cœurs** et 2 s d'invulnérabilité (règles 5 ; règles 1 à 4, leurs replays : la moitié de ses cœurs, arrondie au-dessus). **2 réanimations par équipe et par tentative.** Sans réanimation restante, l'âme reste visible mais ne relève plus personne. Règles 1 et 2 : rester près de l'âme suffisait. |
 | Tous à terre | Quand plus aucun joueur n'est en jeu (tous à terre, en veille ou partis), la tentative s'arrête : elle compte dans la course à la vérification comme une tentative solo qui tombe. |
 | Déconnexion (veille) | Un joueur déconnecté passe **en veille** : il est intouchable, n'est plus solide, ne déclenche rien, et les ennemis l'ignorent. Il a **60 s** pour revenir : son jeu rattrape la partie puis il **réapparaît près de l'équipe** (endroit libre près de l'allié en jeu le plus proche). Après 60 s, il est **parti** : l'équipe continue et la tentative est classée **incomplète**. Un joueur à terre qui se déconnecte reste à terre ; s'il est relevé pendant sa veille, il revient en veille. |
 | Caméra commune | La caméra cadre toute l'équipe (zoom jusqu'à `Camera::kMinFitZoom`). Un joueur **hors du cadre depuis 3 s** revient près de l'allié le plus proche (sur le dernier sol ferme de cet allié, à un endroit libre), avec 1 s d'invulnérabilité. |
 | Passages qui se ferment (2.80, règles 4) | Un passage qui se ferme derrière les joueurs — les portes d'une arène (boss ou embuscade), une porte, une barrière de pouvoir ou un laser qu'un événement ferme — **attend toute l'équipe** : il reste ouvert tant qu'un joueur encore là n'est pas passé, puis se ferme comme avant. Son côté intérieur est celui de ce qui l'a fermé (l'arène, le déclencheur, le levier, l'ennemi…) ; sans objet (le chrono du niveau), le côté où se trouve toute l'équipe. Comptent : les joueurs en jeu (par leur corps : dans l'embrasure, pas encore passés) et les joueurs **à terre** (par leur âme, tant qu'une réanimation peut encore les relever) ; ne comptent pas : un joueur déconnecté (en veille : à son retour il revient près d'un allié en jeu, donc du bon côté), parti, ou ailleurs (une autre zone d'un raid). Un joueur qui ne vient jamais ne piège personne : le passage reste ouvert (le combat a commencé, rien d'autre n'attend) ; un joueur resté loin revient de toute façon près de l'équipe au bout de 3 s hors du cadre (règle du cadre), et un joueur à terre sans réanimation restante ne compte plus. Le HUD dit qui il attend et à quelle distance : « Porte : en attente de MVP (12 m) », « … de Nova (à terre, 30 m) » (sous le HUD et le bandeau « À TERRE », `ui/screens/PassageWaitView`). Seul, rien ne change : le passage se ferme aussitôt. |
 | Sortie | Le premier joueur qui atteint la sortie termine le niveau pour toute l'équipe. |
-| Pouvoirs | Chaque joueur porte ses propres pouvoirs. Une tablette de pouvoir offerte à un joueur dont les emplacements sont pleins arrête le monde (comme en solo) jusqu'au choix **de ce joueur** (`InputFrame::choice` de ses propres entrées). Un joueur en veille laisse le pouvoir sur sa tablette. |
+| Pouvoirs (règles 5) | Chaque joueur porte ses propres pouvoirs. Une tablette de pouvoir offerte à un joueur dont les emplacements sont pleins **n'arrête plus le monde** : seul ce joueur est **mis à l'écart** (`Presence::Aside`) jusqu'à son choix — figé là où il est, visible (un halo de sa couleur, « nom · choisit un pouvoir » au-dessus de lui pour les autres, « choisit un pouvoir » dans le panneau d'équipe), intouchable et invulnérable, ignoré des ennemis, sans rien déclencher ; les autres continuent de jouer. Son choix arrive par ses propres entrées (`InputFrame::choice`) : replays exacts. Il compte comme encore là (la tentative ne s'arrête pas, un passage qui se ferme l'attend par son corps) ; ses indicateurs « dedans » restent : revenu en jeu sur la tablette, elle ne se propose pas de nouveau. La fenêtre est **celle du solo** (`PowerChoiceScene`, mêmes cartes, mêmes touches), sur l'écran de ce joueur seulement ; sur un même PC, à l'écran commun, pilotée par **son seul périphérique** (sa manette : ses glyphes, le clavier et les autres manettes continuent de jouer ; au clavier : le clavier et la souris, les manettes restent aux autres). Un joueur qui passe en veille ou dont la place se libère laisse le pouvoir sur sa tablette. Règles 1 à 4 (leurs replays) : le monde entier attendait ce choix. |
 | Cinématiques | Une cinématique passable est passée dès qu'un joueur la passe (drapeau `SkipCinematic` de ses entrées). |
 | Hors ligne | Le jeu sur un même PC fonctionne sans compte et sans Internet. Le réseau local n'a besoin d'aucun serveur. |
 
@@ -105,9 +109,13 @@ voulu.
   coopération qui change le déroulement la fait passer, avec les empreintes de référence de
   `tests/test_coop.cpp`. **1** (2.62) : joueurs solides ; **2** (2.75) : ils se traversent ; **3** (2.77) : âme qui tombe
   sous le point de la mort (ou sur le dernier endroit sûr), réanimation en maintenant « Interagir » ; **4** (2.80) : un passage qui se ferme
-  derrière les joueurs attend toute l'équipe (`GameWorld::teamThrough`). Un replay d'équipe se rejoue avec la version qu'il a
+  derrière les joueurs attend toute l'équipe (`GameWorld::teamThrough`) ; **5** : un joueur réanimé revient avec **tous ses
+  cœurs**, et une tablette offerte à un joueur aux emplacements pleins ne met à l'écart que lui (`GameWorld::offersSetAside`,
+  `powerOfferFor`), le monde continue (les raids aussi : `TITAN_REVISION` 18). Un replay d'équipe se rejoue avec la version qu'il a
   enregistrée (`GameWorld::setCoopVersion`) : mêmes empreintes. Le serveur refuse une tentative d'une autre version
-  (`COOP_SIMULATION_VERSION`, `server/src/coopRace.ts`) ; les records Duo/Trio sont gardés.
+  (`COOP_SIMULATION_VERSION`, `server/src/coopRace.ts`, 5 : la 4 et toute version inconnue refusées) ; les records Duo/Trio sont
+  gardés (ceux d'avant la 5 ont été faits avec des règles plus dures). Les empreintes de la version 5 sont celles de la 4 tant que
+  personne n'est réanimé ni ne reçoit de tablette (`tests/test_coop.cpp`).
 * `simulationStateHash` ajoute, **seulement quand l'équipe a plus d'un joueur**, l'état de
   chaque autre joueur (boîte, vitesse, cœurs, état, pouvoirs), l'état d'équipe de chacun
   (en jeu, à terre, en veille, parti ; âme, réanimation en cours, veille écoulée, temps hors
@@ -160,9 +168,30 @@ voulu.
 * **La pause** (2.113, la même qu'en solo : [README › Menu pause](../README.md#menu-pause)) : sur un même
   PC elle arrête toute l'équipe (*Recommencer* une nouvelle tentative, *Guide des pouvoirs*, l'éditeur du
   HUD depuis *Mode concentré*) ; en ligne et en réseau local la partie continue : bandeau rouge, voile plus
-  léger, ni *Recommencer* ni écran ouvert par-dessus le jeu. Son onglet **Groupe** : les éclats, morts,
+  léger, pas de *Recommencer*. Son onglet **Groupe** : les éclats, morts,
   ennemis et réanimations de l'équipe, chaque joueur (cœurs, « À TERRE », distance au joueur de ce PC et
   latence quand elle est mesurée, en ligne) et le parcours de l'équipe.
+* **Les touches depuis la pause** (onglet *Réglages*, comme en solo) : **« Touches de ce niveau »** (`LevelPowerKeysScene`)
+  et **« Commandes »** (Paramètres, sur l'onglet Clavier / souris ou Manette). Sur un même PC : un onglet par joueur, d'abord
+  celui du joueur qui a ouvert la pause (Échap : le joueur au clavier ; Start : celui de cette manette), chacun avec les
+  touches et les glyphes de **son** périphérique (`GameServices::localTeam` remis à jour avec les périphériques du moment).
+  En ligne et en réseau local : les touches de ce joueur ; la partie **continue** sous ces écrans (`Scene::updatesWhenCovered` :
+  ses trames partent, neutres comme pendant la pause — il peut être touché, la pause le dit). Au retour, les touches sont relues
+  (commandes du joueur au clavier, touches de chaque pouvoir, boutons de chaque manette).
+* **« Rejouer en équipe »** (fin de tentative, équipe à terre ou niveau fini) : sur un même PC, une nouvelle tentative pour toute
+  l'équipe, aussitôt (une seule, même si on clique deux fois pendant le fondu). En ligne et en réseau local, le relais de la
+  tentative est fini : le bouton ramène au **salon sur ce niveau**, dans le même mode, et une ligne dit ce qu'il faut — l'hôte crée
+  un salon et réinvite l'équipe (en ligne) ou héberge de nouveau (réseau local), les autres acceptent l'invitation ou rejoignent.
+  Avant, ce bouton était grisé hors d'un même PC. Le temps d'équipe d'un niveau fini (§ 13) part avant : le bouton ne
+  l'annule pas, et la tentative suivante a son propre identifiant. Au salon, « Revenir dans la partie » ne reste
+  proposé que pour une partie quittée ou coupée en cours, jamais pour une tentative finie (plus de relais où revenir).
+* **Le HUD de l'équipe** (affichage seulement) : en ligne et en réseau local, le joueur de ce PC a **le HUD du solo** lui-même (ses
+  cœurs, son énergie, ses pouvoirs avec leurs touches, à leurs places, réglables dans l'éditeur du HUD) et le panneau d'équipe, à
+  droite sous le chrono, donne les autres ; sur un même PC, le panneau d'équipe en haut à gauche donne chaque joueur. Chaque ligne
+  du panneau utilise **les pièces du HUD du solo** (`Hud::drawVitalsOf`, `drawPowersOf` : mêmes cœurs, même barre d'énergie avec
+  ses repères de coût, mêmes cases de pouvoir avec leur recharge, leur cadre doré pointillé, leurs emplacements libres et
+  « n / m ») à l'échelle qui tient dans la ligne, mesurée ; un joueur à terre, absent ou parti y est grisé. Rien ne se chevauche de
+  1280 × 720 à 2560 × 1440 (`tests/test_coop_hud.cpp`).
 * Rien de tout cela ne touche la simulation : les choix passent par les trames (`InputFrame`),
   les empreintes de référence ne changent pas.
 * Un joueur local n'a pas besoin de compte. Il peut se connecter à son compte dans le salon
@@ -218,12 +247,12 @@ tout drapeau autre que `SkipCinematic`/`Standby`, tout choix hors de 1 … 8 et 
 | 7 `LEAVE` | jeu → relais | — (le joueur quitte : absent tout de suite) |
 | 8 `RESULT` | jeu → relais | `u32 pas de la tentative` (en ligne : le relais note l'empreinte des entrées de ces pas) |
 | 10 `WELCOME` | relais → jeu | `u8 siège`, `u8 protocole` |
-| 11 `LOBBY` | relais → jeu | JSON (UTF-8) : sièges (nom, prêt, liaison en ms, connecté), niveau, hôte |
+| 11 `LOBBY` | relais → jeu | JSON (UTF-8) : sièges (nom, prêt, liaison en ms, connecté), niveau, hôte ; 2.121, en ligne : `visibility` (`public` / `private`) et, à l'hôte seulement, `invited` (les joueurs invités, pour « Annuler l'invitation ») |
 | 12 `GO` | relais → jeu | `u64 graine`, `u8 joueurs`, `u8 D`, chaîne `niveau`, chaîne `empreinte`, chaîne `tentative` (UUID) |
 | 13 `FRAMES` | relais → jeu | `u32 premier pas`, `u16 n`, puis pour chaque siège ses `n` entrées compactes |
 | 14 `PONG` | relais → jeu | `u32 horloge du jeu renvoyée` |
 | 15 `REJOIN` | relais → jeu | `u8 siège`, `u32 pas de retour` |
-| 16 `END` | relais → jeu | `u8 raison` (0 fin normale, 1 hôte parti, 2 trop long, 3 refusé, 4 retiré d'un test, 5 autres règles de coopération : 2.80) |
+| 16 `END` | relais → jeu | `u8 raison` (0 fin normale, 1 hôte parti, 2 trop long, 3 refusé, 4 retiré d'un test, 5 autres règles de coopération : 2.80, 6 invitation annulée par l'hôte : 2.121) |
 
 Le relais refuse (et ferme) tout message mal formé : type inconnu, longueur incohérente,
 siège invalide, entrée avec des bits hors des actions enregistrées (21 bits), drapeau autre
@@ -232,14 +261,18 @@ que `SkipCinematic`, choix hors de 1 … 8 et 255, pas déjà diffusé ou trop l
 
 ### En ligne : `CoopRoom` (Durable Object)
 
-* `GET /api/v1/coop/invitations` : les salons où l'on m'a invité depuis 2 h (encore ouverts).
+* `GET /api/v1/coop/invitations` : les salons où l'on m'a invité depuis 2 h (encore ouverts), **une ligne par
+  salon** (2.121, § 14), et les invitations d'un administrateur à un test d'Asterion (`raid_tests`).
 * `POST /api/v1/coop/rooms` (compte requis) crée un salon (un Durable Object par salon,
-  identifiant aléatoire) dont le créateur est l'hôte, pour un niveau EXTRÊME donné.
+  identifiant aléatoire) dont le créateur est l'hôte, pour un niveau donné (2.121 : tout niveau),
+  **privé** (par défaut : sur invitation) ou **public** (`visibility`, § 14).
 * `POST /api/v1/coop/rooms/{id}/invite {player_id}` : l'hôte invite un **ami accepté**
   (aucun blocage dans un sens ou l'autre) ; l'invité reçoit une notification
-  `coop_invite`. Seuls l'hôte et les invités peuvent entrer.
+  `coop_invite` (une seule par salon : réinviter la rafraîchit). L'hôte l'annule
+  (`DELETE /api/v1/coop/rooms/{id}/invitations/{joueur}`, § 14). Entrent l'hôte, les invités et, dans un
+  salon public, tout joueur connecté (jamais un joueur bloqué, § 14).
 * `GET /api/v1/coop/rooms/{id}/socket` (WebSocket, jeton d'accès dans l'en-tête
-  `Authorization`) : le Worker vérifie le compte et l'invitation, puis passe la connexion au
+  `Authorization`) : le Worker vérifie le compte et l'invitation (ou le salon public), puis passe la connexion au
   salon avec l'identifiant du joueur. Le salon garde tout **en mémoire** (salon, trames,
   historique pour les retours), borné à 2 h de pas, et l'oublie 2 min après la fin.
 * Le salon note, pour la fin de la tentative, l'empreinte SHA-256 de toutes les trames
@@ -281,6 +314,10 @@ Le lecteur de replays rejoue l'équipe et suit **un joueur au choix ou toute l'�
 
 ## 6. Classements Duo et Trio
 
+Ce paragraphe décrit les classements **à la progression** des niveaux **EXTRÊME** (la course à la vérification).
+Depuis 2.121, les autres niveaux ont des classements Duo et Trio **au temps** (§ 13), selon les mêmes principes
+(jamais mélangés, une équipe = ses joueurs exacts, chaque joueur confirme, replay vérifié).
+
 * Solo, Duo et Trio ne se mélangent **jamais** : `coop_runs.size` vaut 2 ou 3 et chaque
   tableau est lu pour une taille. Les records solo (`race_runs`) ne sont pas touchés : ils
   restent **tous** valides.
@@ -314,7 +351,7 @@ Le lecteur de replays rejoue l'équipe et suit **un joueur au choix ou toute l'�
   `coop_confirms`).
 * Sur un même PC, seul le joueur 1 a son compte dans le jeu : une partie à plusieurs sur un
   même PC n'est donc pas classée tant que les autres joueurs ne peuvent pas se connecter à leur
-  compte dans le salon (voir § 8).
+  compte dans le salon (voir § 8). Il en va de même au temps (§ 13).
 
 ## 7. Sécurité
 
@@ -340,6 +377,18 @@ Le lecteur de replays rejoue l'équipe et suit **un joueur au choix ou toute l'�
   joueur), hors de cette étape.
 * Le cadre de la règle « hors de l'écran » est celui d'un écran 16:9 ; sur un écran plus étroit,
   un joueur peut sortir de l'image affichée un peu avant que la règle ne le compte hors du cadre.
+* 2.121 — **Salons publics** : la liste lit ce que chaque salon écrit de lui-même (`coop_rooms`, mis à jour à chaque
+  changement et toutes les 30 s tant que quelqu'un y attend) ; un salon que son objet durable a perdu disparaît de
+  la liste au bout de 90 s au plus (avant, on peut le voir et ne pas y entrer : « Salon introuvable »). Les
+  blocages sont vérifiés à chaque entrée contre les joueurs présents à cet instant : deux joueurs qui se sont
+  bloqués et entrent dans la même seconde dans un salon public pourraient s'y croiser (rare : le second à entrer
+  après l'autre est refusé). Le réseau local n'a pas de salons publics : sa liste des parties (UDP) montre déjà à
+  tous les PC du réseau les parties hébergées.
+* 2.121 — **Verrous de la campagne** : en ligne et en réseau local, l'**hôte** choisit le niveau parmi ceux que sa
+  progression a ouverts (comme en solo) ; un invité joue le niveau du salon même s'il ne l'a pas encore ouvert chez
+  lui.
+* 2.121 — **Au temps**, seul un niveau **terminé** est classé ; la vérification, comme en solo, est une vérification
+  de cohérence et de vraisemblance du replay d'équipe (sans re-simulation).
 * Le relais en ligne d'une équipe de 2 ou 3 garde la partie en mémoire : si Cloudflare déplace
   l'objet durable pendant une partie (rare), la partie s'arrête pour toute l'équipe. (2.74 : celui
   d'une instance de raid la stocke et la retrouve, voir § 10.) Depuis 2.74, quand plus personne n'est
@@ -347,6 +396,9 @@ Le lecteur de replays rejoue l'équipe et suit **un joueur au choix ou toute l'�
   veille à personne jusqu'à la limite de 2 h.
 
 ## 9. Niveaux EXTRÊME de la communauté (2.63.5)
+
+2.121 : tous les niveaux de la communauté (EXTRÊME ou non) se jouent en coopération, avec les mêmes règles de
+version (§ 12) ; ce paragraphe reste vrai pour chacun.
 
 * **Le salon** propose « Campagne / Communauté ». La communauté, ce sont les niveaux installés depuis
   NIVEAUX EN LIGNE qui sont EXTRÊME, à une vie, et dont la copie est **la version publiée** (son empreinte de
@@ -394,6 +446,122 @@ passer d'une zone à l'autre.
 durable ; il garde la partie 60 s quand tous les liens tombent (sièges libérés à l'horloge quand personne ne
 joue) ; une seconde connexion du même compte reprend sa place ; le jeu se reconnecte seul pendant ces 60 s
 (`NetCoopLink::connectionLost`, `raid::Reconnect`). La coopération à 2 ou 3 ne change pas.
+
+## 11. Regarder un ami en coopération en ligne (SOCIAL › Amis › « Regarder »)
+
+« Regarder » ne suivait que la partie solo d'un ami (docs/online/API.md §8.7 bis). Un salon de coopération en ligne
+(comme une instance de raid, docs/RAIDS.md §45) se regarde désormais **sur son relais** (`server/src/spectateRooms.ts`,
+docs/online/API.md §8.7 ter) :
+
+* **SOCIAL › Amis** : « **En coopération · <niveau>** » (le titre d'un niveau de la campagne vient du serveur, jamais
+  de celui que le jeu de l'hôte a donné à son salon ; celui d'un niveau de la communauté est celui de sa version
+  publiée) et « Regarder ».
+* **Le serveur trouve le salon** depuis `coop_sessions` (la partie commencée, ses comptes par siège, depuis moins de 2 h),
+  puis le salon confirme que l'ami y joue ; il donne une clé de spectateur (15 s, renouvelée toutes les 4 s avec les
+  mêmes vérifications que la partie solo) et la socket qui regarde : `WELCOME` avec le siège `0xFE`, `GO`, l'historique,
+  chaque pas. Elle n'envoie aucune entrée, ne prend aucun des 3 sièges, n'écrit jamais `RESULT` (l'empreinte des
+  entrées pour le classement reste celle des joueurs), ne reçoit jamais le `LOBBY` (les comptes des sièges) ; son
+  `HELLO` dit ses règles de coopération : d'autres que celles du salon sont refusées (`END` 5, « mettez le jeu à jour »).
+* **Le spectateur** (`ui/screens/RoomSpectateScene.cpp`) a besoin du même niveau dans la même version (la campagne par son
+  empreinte classée, la communauté installée dans la version du salon, son empreinte de jeu vérifiée ; sinon il le dit, et
+  propose NIVEAUX EN LIGNE). Il rejoue la partie depuis son début (`GameWorld` à N joueurs, la graine du `GO`, sans son),
+  puis la suit en direct. La caméra commune de l'équipe cadre tout le monde : ici elle **suit l'ami**, adoucie ; **◀ ▶**
+  (Q / E, LB / RB) passent à ses coéquipiers qui laissent leurs amis les regarder (« Joueur N » sinon), **« Caméra
+  libre »** (flèches, stick, molette). Le panneau d'équipe et les noms au-dessus des joueurs comme dans la partie.
+  Niveau terminé, échec, salon vidé, ami parti : il le dit, puis revient à SOCIAL après 6 s.
+* **En réseau local** : pas de serveur, donc rien à regarder de cette façon (le relais d'un PC du réseau local ne connaît
+  pas les amis de Cosmic Online).
+
+**Tests.** `server/test/spectateRooms.test.ts` : la liste d'amis (le titre du serveur), la clé, la socket qui reçoit
+l'historique puis chaque pas, mêmes trames que les joueurs ; ses `INPUT`, `START`, `READY`, `CATCHUP_DONE`, `RESULT`
+sans effet (deux sièges, rien de noté) ; les joueurs ne reçoivent rien de nouveau ; refusé à un inconnu, à une clé ou un
+salon qui ne sont pas les bons, réglage décoché (la socket ouverte se ferme aussitôt), présence masquée, blocage dans un
+sens ou dans l'autre, blocage avec un coéquipier ; « Joueur 2 » pour un coéquipier qui ne se laisse pas regarder ; un
+salon pas commencé, un jeu d'autres règles ; la fin dite quand le salon se vide.
+
+## 12. Tous les niveaux en coopération (2.121)
+
+* **Le salon** (« COOPÉRATION ») propose **tous les niveaux** (`game/coop/CoopLevels`, `findCoopLevels`) :
+  * **Campagne** : chaque planète dans l'ordre où le solo les joue (`ContentDatabase::campaignPlanets`), ses niveaux
+    dans leur ordre, chacun avec son mode (« EXTRÊME · progression » ou « au temps »). Le choix d'un niveau montre
+    un titre par planète, puis ses niveaux.
+  * **Communauté** : les niveaux installés depuis NIVEAUX EN LIGNE (EXTRÊME ou non) dont la copie est **la version
+    publiée** (même règle qu'au § 9), par nom, avec leur auteur et leur version. La page d'un niveau de NIVEAUX EN
+    LIGNE a « Jouer en coop… » pour chacun.
+* **Verrous** : un niveau de la campagne est verrouillé comme en solo, par la progression de **ce PC**
+  (`coopLockReason` : planète pas encore ouverte, ou niveau précédent de la planète à terminer ;
+  « Tout débloquer : planètes et niveaux » les ouvre) ; il est montré grisé avec la raison, jamais choisi. **Décision** : en
+  ligne et en réseau local, c'est donc la progression de l'**hôte** qui compte (c'est lui qui choisit) ; un invité
+  joue le niveau du salon, qu'il l'ait ouvert ou non. Un niveau de la communauté n'est jamais verrouillé.
+* Le niveau est toujours le même pour toute l'équipe (même version, même empreinte : § 9 pour la communauté, la
+  même empreinte classée pour la campagne) ; la simulation ne change pas (`kSimulationVersion`,
+  `kCoopSimulationVersion` inchangés par ce paragraphe).
+* **Passages qui se ferment** (§ 1) : `tests/test_coop_passages.cpp` vérifie chaque arène de **chaque niveau de la
+  campagne** (plus seulement des niveaux EXTRÊME), à 2 et à 3 joueurs. L'arène du boss Thornwarden de
+  `sylvanox_01` (`o351`), qui « ne démarrait pas » sous cet audit, était une limite du test : elle commence 48 px après
+  sa porte, et le test posait le premier joueur 40 px après la porte, donc dans le couloir ; posé dans l'arène (ou en y
+  marchant, test dédié), elle démarre et sa porte attend l'équipe comme les autres.
+
+## 13. Classements Duo et Trio au temps (2.121)
+
+* Un niveau **EXTRÊME** garde ses classements **à la progression** (§ 6). **Tout autre niveau** (campagne ou
+  communauté) a un classement Duo et un classement Trio **au temps**, comme le classement solo d'un niveau, sans
+  jamais s'y mélanger ni se mélanger entre eux (`coop_time_runs.size` vaut 2 ou 3, tables à part : les records solo
+  ne changent pas).
+* **Une équipe = ses joueurs exacts** (`team_key`, comme au § 6) ; chacun de ses temps est classé une fois que
+  **chaque joueur l'a confirmé avec son propre compte** (`POST /coop/attempts/{tentative}/confirm`, depuis son jeu) ;
+  le classement garde le meilleur temps de chaque équipe.
+* **Seul un niveau terminé** est classé. Le jeu de l'hôte (le joueur 1 sur un même PC) déclare le temps
+  (`POST /coop/times`) puis envoie le replay d'équipe (`PUT /coop/times/{id}/replay`) ; **le serveur ne croit rien du
+  jeu** : il vérifie le replay comme une tentative d'équipe (trajectoire et entrées de chaque joueur, version du
+  niveau et des règles de coopération, temps égal à la durée du replay, jamais sous le minimum du niveau ni au-delà
+  de sa limite, fin du niveau atteinte ; en ligne, les entrées sont celles que le relais a données et les joueurs
+  ceux qu'il a notés) — [API.md § 8.9 octies bis](online/API.md#89-octies-bis-coopération--salons-invitations-classements-duo-et-trio-262-2121).
+* **Versions** : un classement est celui d'**une version** du niveau — un niveau de la campagne par son empreinte
+  classée (avec les révisions qu'il a gardées, « Garder les records », comme le solo), un niveau de la communauté par
+  sa version publiée (`c:<niveau>:<version>`). Les records de versions incompatibles ne se mélangent jamais ; une
+  révision retirée se lit encore, sans nouveaux temps.
+* **Où les voir** : à la fin d'une partie d'équipe (la meilleure équipe, la place de la sienne, « Classement Duo /
+  Trio » ouvre « CLASSEMENT AU TEMPS ») ; dans CLASSEMENTS, onglet NIVEAU d'un niveau qui n'est pas EXTRÊME :
+  **Solo / Duo / Trio** ; sur la page d'un niveau de la communauté (Duo et Trio, chacun ouvre son classement). Le
+  replay de chaque temps classé se regarde (▶).
+* Tables : migration `server/migrations/0271_coop_times.sql` (`coop_time_runs`, `coop_time_members` ; les
+  confirmations restent `coop_confirms`).
+
+## 14. Les salons en ligne : une invitation par salon, public ou privé (2.121)
+
+* **Une invitation par salon et par invité** (`coop_invitations`, migration `0270_coop_rooms.sql`) : réinviter un ami
+  **rafraîchit** son invitation (sa date) et sa notification (`coop_invite`, remise en non lue, jamais une
+  seconde). « Invitations reçues » lit cette table — plus les notifications — et ne montre que les salons encore
+  ouverts qui invitent encore le joueur, une ligne chacun (avec ses places : « 1/3 joueurs », ou « partie commencée :
+  revenir »).
+* **Annuler une invitation** : dans le salon, l'hôte a « Annuler l'invitation » à côté de chaque ami invité (sur la
+  place libre qui l'attend, et dans « Inviter un ami ») ; `DELETE /coop/rooms/{salon}/invitations/{joueur}`. Le salon
+  oublie l'invitation (`/uninvite` du `CoopRoom`) : l'invité ne la voit plus (ni sa notification), ne peut plus
+  entrer avec elle, et s'il était déjà dans le salon, il en sort aussitôt (`END` 6 : « L'hôte a annulé votre
+  invitation. »). Une fois la partie commencée, une invitation ne s'annule plus. Corrigé au passage : un joueur qui
+  quittait le salon avant la partie décalait les places suivantes sans que le relais le sache (leurs messages
+  étaient ignorés, puis la liaison coupée au bout de 3 s) ; chaque liaison retrouve maintenant sa place.
+* **Public ou privé** : l'hôte choisit « Privé » (par défaut : sur invitation seulement) ou « Public » en créant le
+  salon, et le change dans le salon tant que la partie n'a pas commencé (`PATCH /coop/rooms/{salon}`) ; tous les
+  joueurs du salon le voient. Un salon **public** est listé pour tout joueur connecté dans **« Salons publics »**
+  (`GET /coop/rooms/public`, relu toutes les 5 s) : le niveau, l'hôte, les places prises sur 3, son mode
+  (« EXTRÊME · progression » ou « au temps », « Communauté v3 ») ; un salon complet ou commencé n'y est plus.
+  N'importe quel joueur connecté y entre tant qu'il n'est ni complet ni commencé. Un salon d'une autre version des
+  règles de coopération, ou d'une autre version d'un niveau de la campagne, est montré grisé avec la raison (« autre
+  version… : mettez le jeu à jour »).
+* **Blocages** : deux joueurs dont l'un a bloqué l'autre ne voient jamais leurs salons respectifs (ni celui où
+  l'autre est assis) et n'y entrent jamais ; vérifié par le Worker à la liste et à chaque entrée (`enterRoom`), le
+  salon ne laissant entrer un joueur ni invité que sur la parole du Worker (`x-coop-public`, jamais un en-tête du
+  jeu). La route du salon d'une équipe ne mène jamais au relais d'un raid ou d'un test.
+* **Limites de débit** : `coop_room` (30 salons / h), `coop_invite` (60 invitations ou annulations / h), `coop_write`
+  (120 changements / h), `reads` pour les listes ([API.md § 3](online/API.md#3-limites-de-débit)).
+* **Invitations d'un administrateur** (tests d'Asterion, [RAIDS.md § 30](RAIDS.md#30-tester-avec-des-joueurs-invités-280)) :
+  elles arrivent aussi dans « Invitations reçues » (`raid_tests` de `GET /coop/invitations`), en tête, avec
+  « Accepter et rejoindre » (la même vérification d'empreinte que leur fenêtre) et « Refuser », et le temps qui
+  reste ; accepté, le test s'ouvre par-dessus le salon, qui revient à sa fin. Le message en jeu dit où répondre
+  (COOPÉRATION ou NOTIFICATIONS). La livraison a été vérifiée de bout en bout (création, notification, messages non
+  lus, liste, réponse : `server/test/coopRooms.test.ts`).
 
 ---
 

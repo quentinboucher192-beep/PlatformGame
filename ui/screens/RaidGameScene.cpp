@@ -108,6 +108,7 @@
 #include "ui/screens/DownedView.h"
 #include "ui/screens/PassageWaitView.h"
 #include "ui/screens/PauseMenu.h"
+#include "ui/screens/LevelPowerKeysScene.h"
 #include "ui/screens/Navigation.h"
 #include "ui/screens/PowerChoiceScene.h"
 #include "ui/screens/RaidSpectator.h"
@@ -207,7 +208,13 @@ public:
     // 2.75: the armory's power choice (PowerChoiceScene over the combat, which never stops).
     GameWorld* world() override { return run_ && !catching_ ? &run_->world() : nullptr; }
     const PowerKeyMap& powerKeys() const override { return powerKeys_; }
-    void answerPowerOffer(uint8_t choice) override { pendingChoice_ = choice; }
+    void answerPowerOffer(uint8_t choice) override {
+        pendingChoice_ = choice;
+        choiceSent_ = true;  // rules of cooperation 5: answered, the window stays closed until the offer goes
+    }
+    // Rules of cooperation 5: only this player waits (set aside); the game goes on under the window.
+    int offerSeat() const override { return local_ >= 0 ? local_ : 0; }
+    bool worldGoesOn() const override { return true; }
     /// 2.95: the AI plays this computer's seat (the administrator AFK or « l'IA joue pour moi », a free seat):
     /// a tablet it walks on is answered by the AI in its frame (TestBots::choice), never by a window that
     /// would hold the zone's world (an offer stops it) and the player's keys (which end the AFK).
@@ -329,6 +336,20 @@ public:
             }
         }
         if (!connecting_ && !fresh_ && reconnect_.due(clock_)) connect();
+    }
+
+    /// The raid never stops: under the keys screens its pause opens, it goes on (frames sent, the others playing).
+    bool updatesWhenCovered() const override { return keysOpen_; }
+
+    void onResume() override {
+        if (!keysOpen_) return;
+        // Back from « Touches de ce niveau » or the commands: the keys as the settings hold them now, on the row that opened it.
+        keysOpen_ = false;
+        g_.app.input().setBindings(g_.settings.input);
+        if (run_ && !catching_) powerKeys_ = levelPowerKeys(ownWorld(run_->world()).level(), g_.content, g_.settings.input, &g_.powerKeyOverrides);
+        g_.app.input().consumePlayerInput();
+        if (!pauseResume_.empty()) g_.ui.setFocus(pauseResume_);
+        pauseResume_.clear();
     }
 
     void onExit() override {
@@ -530,9 +551,10 @@ public:
         const PlayerInput in = g_.app.input().consumePlayerInput();
         // 2.72: a film over the combat holds this player only; 2.75.5: the raid's menu too (never a notification).
         InputFrame f = overlay_.frame(!scripts_.empty() && scripts_[0].active() ? scripts_[0].next() : in, paused_ || wheel_.open, g_.app.topScene() != this, false);
-        const auto& offer = run_->world().powerOffer();
-        if (offer && offer->player == 0 && (!scripts_.empty() && scripts_[0].active())) f.choice = InputFrame::kChoiceLeave;  // a capture
-        else if (offer && offer->player == 0 && pendingChoice_ != 0) {  // 2.75: the armory's choice window
+        const GameWorld& ow = run_->world();
+        const bool offer = ow.powerOfferFor(0) != nullptr;  // rules of cooperation 5: seat 0's own (it alone waits)
+        if (offer && (!scripts_.empty() && scripts_[0].active())) f.choice = InputFrame::kChoiceLeave;  // a capture
+        else if (offer && pendingChoice_ != 0) {  // 2.75: the armory's choice window
             f.choice = pendingChoice_;
             pendingChoice_ = 0;
         }
@@ -541,7 +563,7 @@ public:
         for (size_t k = 1; k < scripts_.size(); ++k)
             if (scripts_[k].active()) {
                 InputFrame sf = InputFrame::fromPlayerInput(scripts_[k].next());
-                if (offer && offer->player == static_cast<int>(k)) sf.choice = InputFrame::kChoiceLeave;
+                if (ow.powerOfferFor(static_cast<int>(k))) sf.choice = InputFrame::kChoiceLeave;
                 scripted.push_back({static_cast<int>(k), sf});
             }
         withPendingOrder(f);  // 2.79: an order of the wheel rides on this frame
@@ -796,7 +818,7 @@ public:
         if (sentUpTo_ != UINT32_MAX && target <= sentUpTo_) return;
         sentUpTo_ = target;
         InputFrame f = overlay_.frame(g_.app.input().consumePlayerInput(), paused_ || guestsOpen() || simPanel_ >= 0, g_.app.topScene() != this, run_->wiped());
-        if (const auto& offer = run_->world().powerOffer(); offer && local_ >= 0 && offer->player == local_ && pendingChoice_ != 0) {
+        if (local_ >= 0 && run_->world().powerOfferFor(local_) && pendingChoice_ != 0) {
             f.choice = pendingChoice_;
             pendingChoice_ = 0;
         }
@@ -1158,7 +1180,7 @@ public:
         InputFrame f = overlay_.frame(g_.app.input().consumePlayerInput(), paused_, g_.app.topScene() != this, run_->wiped() || finished_);
         // A power offered to this player (2.75: the armory's tablets): the answer of its choice window,
         // through the frame like every choice (the replays stay exact).
-        if (const auto& offer = run_->world().powerOffer(); offer && offer->player == local_ && pendingChoice_ != 0) {
+        if (run_->world().powerOfferFor(local_) && pendingChoice_ != 0) {
             f.choice = pendingChoice_;
             pendingChoice_ = 0;
         }
@@ -1303,10 +1325,16 @@ public:
         updateArenaCamera(w, dt);
         if (!sim_) updateSpectator(w, dt);  // 2.75 (the full raid's simulation has its own: updateSim)
         updateDowned(w);                    // 2.77.2: this player down: their soul, the others, the banner's keys
+        ownViewBack();                      // back in play by any rule: their own view, at once
         // 2.75: a power tablet of the armory with every slot taken: which power to leave (the world goes on).
-        if (const auto& offer = w.powerOffer(); !offer || offer->player != local_) pendingChoice_ = 0;  // 2.95: never kept for a later offer
-        if (const auto& offer = w.powerOffer(); offer && offer->player == local_ && pendingChoice_ == 0 && !paused_ && !ended_ && !offerAnsweredByAi() &&
-                                                g_.app.topScene() == this && !(test_ && !scripts_.empty() && scripts_[0].active()))
+        // Rules of cooperation 5: only this player waits, set aside; the window keeps the game going under it. A choice
+        // already sent waits for its step (the input delay): the window does not open again meanwhile.
+        if (!w.powerOfferFor(local_)) {
+            pendingChoice_ = 0;  // 2.95: never kept for a later offer
+            choiceSent_ = false;
+        }
+        if (w.powerOfferFor(local_) && pendingChoice_ == 0 && !choiceSent_ && !paused_ && !ended_ && !offerAnsweredByAi() &&
+            g_.app.topScene() == this && !(test_ && !scripts_.empty() && scripts_[0].active()))
             g_.app.pushScene(std::make_unique<PowerChoiceScene>(g_, *this));
         // 2.75.5: the raid's menu, opened and closed by the player (its key, the HUD's button), as the pause:
         // the game goes on, this player's inputs are neutral while it is open; Échap or B close it.
@@ -1487,7 +1515,7 @@ public:
             drawGigabossWorld(w, view);  // 2.68: its vents, its carapace (over the arena, under the HUD)
             drawSwitches(w, view);      // 2.68: the group's plates
             // 2.77.2: down or spectating: a light filter over the world (the HUD stays as readable).
-            if (downed::stateOf(w, local_, spec_.on && !sim_) != downed::State::None) downed::drawFilter(r, ui.screenW(), ui.screenH());
+            if (downed::stateOf(ownWorld(w), local_, spec_.on && !sim_) != downed::State::None) downed::drawFilter(r, ui.screenW(), ui.screenH());
             {
                 // The vitals, powers and gigaboss bar of this computer's player, at the raid layout's
                 // places (2.72, Paramètres › HUD › « Raids »; display only).
@@ -1626,7 +1654,7 @@ public:
         InputFrame f = overlay_.frame(g_.app.input().consumePlayerInput(), paused_ || wheel_.open || simPanel_ >= 0 || !sim_->seated(),
                                       g_.app.topScene() != this, false);
         if (sim_->seated()) withPendingOrder(f);  // 2.79: an order of the wheel rides on this frame (the group played)
-        if (const auto& offer = run_->world().powerOffer(); offer && offer->player == 0 && sim_->seated() && pendingChoice_ != 0) {
+        if (run_->world().powerOfferFor(0) && sim_->seated() && pendingChoice_ != 0) {
             f.choice = pendingChoice_;  // the armory's choice window, through the frame
             pendingChoice_ = 0;
         }
@@ -1643,6 +1671,13 @@ public:
     /// heart (a new instance), or this player's place changed (the group wiped, another group joined): shown
     /// again; else the notifications of the step.
     void afterSimStep() {
+        // Revived while watching another group: the simulation gave their place back (RaidSimulation::downHome): told once,
+        // the view comes back to them below (bindView, then ownViewBack).
+        if (!relay_.on) {
+            if (downHomeSeen_ >= 0 && sim_->downHome() < 0 && sim_->seated() && sim_->viewed() == downHomeSeen_)
+                note("RÉANIMÉ — de retour dans votre groupe : la vue et les commandes sont à nouveau les vôtres", kGreen);
+            downHomeSeen_ = sim_->downHome();
+        }
         const auto place = simPlace();
         if (sim_->group(place.first).session.get() != boundSession_ || place != boundPlace_) {
             if (run_->wipedNow()) groupWiped();
@@ -1884,6 +1919,7 @@ public:
         const int home = simHome();
         std::string state;
         if (home >= 0) state = sim_->group(home).name + " (le vôtre) a fini sa branche : spectateurs jusqu'à la chute des sept, un appel à l'aide ou la fin du raid";
+        else if (sim_->downHome() >= 0) state = sim_->group(sim_->downHome()).name + " (le vôtre) : vous êtes à terre, votre place est gardée ; réanimé, vous y revenez";
         else if (g.wiped) state = g.name + " est éliminé : ses joueurs regardent";
         fit(ui, state.empty() ? std::string("Vous ne jouez pas : vous regardez un groupe") : state, {box.x + pad, box.y + ui.s(46)}, 13, textW,
             home >= 0 ? kGreen : kDim);
@@ -2019,7 +2055,7 @@ public:
             // replaced a wiped one.
             if (g.spectating) state += " · SPECTATEURS (branche finie) : jusqu'à un appel à l'aide ou au Cœur";
             else if (g.waiting) state += " · branche finie : spectateurs dans quelques secondes";
-            if (sim_->home() == static_cast<int>(i)) state += " · VOTRE PLACE (gardée)";
+            if (sim_->home() == static_cast<int>(i) || sim_->downHome() == static_cast<int>(i)) state += " · VOTRE PLACE (gardée)";
             if (g.relieves > 0) state += " · a remplacé le Groupe " + std::to_string(g.relieves);
             if (here) state += shownSeated() ? " · VOUS ÊTES ICI" : " · vous regardez";
             if (relay_.on && relay_.started) {
@@ -2617,7 +2653,7 @@ public:
     /// in play (Q / E, LB / RB), back to the soul (Entrée, A), or the banner's buttons. Display only: the
     /// camera is not part of the simulation, and nothing a player down sends plays.
     void updateDowned(GameWorld& w) {
-        const bool down = downed::stateOf(w, local_, spec_.on && !sim_) == downed::State::Down;
+        const bool down = downed::stateOf(ownWorld(w), local_, spec_.on && !sim_) == downed::State::Down;
         if (down != wasDown_) {
             wasDown_ = down;
             // Revived while watching another player: their own view again (the group wiped: the spectator's; the
@@ -2652,6 +2688,31 @@ public:
                 }
             }
         watchSeatDown(next);
+    }
+
+    /// This player back in play by any rule — revived (whatever they watched while down: another player, their soul,
+    /// another zone), back from an absence, a place given back (a call for help, a relief): their own view at once, every
+    /// frame it is not (« resté bloqué en spectateur alors que j'ai ressuscité »): the camera on them, their body opaque,
+    /// nobody watched, no spectator's camera, the banner gone (it reads their own zone's world). Display only.
+    /// The world of this player's own zone (down there, revived there), whatever zone the view shows (a player watched in
+    /// another one): their state is read there — read in the zone shown, a seat away from it looked « revived ».
+    GameWorld& ownWorld(GameWorld& shown) {
+        if (!run_ || local_ < 0) return shown;
+        GameWorld* own = run_->worldOf(run_->zoneOf(local_));
+        return own && local_ < own->teamSize() ? *own : shown;
+    }
+
+    void ownViewBack() {
+        if (!run_ || local_ < 0 || spectating()) return;  // a group wiped or finished watches the others (§42): its choice
+        const GameWorld* own = run_->worldOf(run_->zoneOf(local_));
+        if (!downed::viewBack(own, local_, std::max(downWatch_, watchSeat_), run_->cameraFollow(), spec_.on)) return;
+        blend_.start(view_);
+        downWatch_ = -1;
+        watchSeat_ = -1;
+        wasDown_ = false;
+        if (spec_.on && !spectating()) spec_ = raidspec::Spectator{};  // a spectator's camera left from before: theirs again
+        run_->setCameraFollow(local_);
+        renderer_.setOpaquePlayers(local_ < 32 ? 1u << local_ : 0u);
     }
 
     void watchSeatDown(int seat) {
@@ -2693,9 +2754,9 @@ public:
         bool bigMessage = false;
         for (const WorldMessage& m : w.messages()) bigMessage = bigMessage || (m.style != WorldMessage::Style::Hint && m.age < m.duration && w.shownHere(m));
         if (paused_ || ended_ || bigMap_ || overlay_.menu.isOpen() || reconnect_.active() || bigMessage || arenaCam_.intro() || simPanel_ >= 0) return;
-        const downed::State st = downed::stateOf(w, local_, spec_.on && !sim_);
+        const downed::State st = downed::stateOf(ownWorld(w), local_, spec_.on && !sim_);
         if (st == downed::State::None) return;
-        banner_ = st != downed::State::Wiped ? downBanner(w)
+        banner_ = st != downed::State::Wiped ? downBanner(ownWorld(w))
                   : finished_                ? downed::finishedBanner(spectatorLine(), callsLine_, spec_.free, !spec_.targets.empty(), severalGroups())
                                              : downed::wipedBanner(spectatorLine(), spec_.free, !spec_.targets.empty(), severalGroups());
         bannerLayout_ = downed::placed(g_.ui, banner_, hudTaken());
@@ -3026,7 +3087,9 @@ public:
             row.vacant = mb.presence == P::Vacant;
             row.name = seatName(i);
             row.color = seatColor(i, local_);
-            row.playing = mb.presence == P::Playing;
+            row.playing = mb.presence == P::Playing || mb.presence == P::Aside;
+            row.hearts = row.vacant ? 0 : std::max(0, p.health);  // the solo HUD's hearts, when they fit
+            row.maxHearts = row.vacant ? 0 : p.maxHealth();
             row.health = row.vacant ? 0.0f : static_cast<float>(std::max(0, p.health)) / static_cast<float>(std::max(1, p.maxHealth()));
             row.stateColor = kDim;
             switch (mb.presence) {
@@ -3038,6 +3101,7 @@ public:
                     break;
                 case P::Gone: row.state = "parti"; break;
                 case P::Vacant: row.state = "place libre"; break;
+                case P::Aside: row.state = "choisit un pouvoir"; row.stateColor = kViolet; break;  // rules of cooperation 5
             }
             // 2.78: a player in another zone: its zone with its state.
             if (!row.vacant && run_ && run_->zoneOf(i) != run_->zone() && !seatZoneName(i).empty())
@@ -4356,11 +4420,29 @@ public:
             // « Réglages »: the raid HUD's switches (saved), then its keys.
             RaidHudLayout& rh = g_.settings.gameplay.raidHud;
             const bool bots = test_ || sim_;
-            pauseMenu_.reserveRows(bots ? 2 : 1);
+            const bool levelKeys = run_ && !powerKeys_.powers.empty();
+            pauseMenu_.reserveRows((bots ? 2 : 1) + 1 + (levelKeys ? 1 : 0));
             const std::string mapKey = actionKey(g_.app.input(), Action::RaidMap);
             const std::string keys = "Commandes du raid · carte agrandie : " + (mapKey.empty() ? std::string("aucune touche") : mapKey) +
-                                     " (Vue / Retour à la manette) · à changer dans Paramètres › Commandes";
+                                     " (Vue / Retour à la manette) · à changer dans « Commandes » ci-dessous";
             pauseMenu_.text(keys, 3);
+            // The keys as from the solo pause: « Touches de ce niveau » (the zone's powers) and the commands (Paramètres ›
+            // Clavier / Manette). The raid goes on under them (updatesWhenCovered): this player's frames neutral meanwhile.
+            if (levelKeys && pauseMenu_.row({"levelkeys", "Touches de ce niveau", "Chaque pouvoir garde sa touche dans ce niveau", "settings",
+                                             Color{94, 224, 255, 255}, "pause.level_keys"})) {
+                std::vector<std::string> carried;
+                GameWorld& w = ownWorld(run_->world());
+                if (local_ >= 0 && local_ < w.teamSize())
+                    for (const auto& pw : w.playerAt(local_).powers()) carried.push_back(pw->id());
+                keysOpen_ = true;
+                pauseResume_ = "raidgame/pause/levelkeys";
+                g_.app.pushScene(makeLevelPowerKeys(g_, w.level(), {}, carried));
+            }
+            if (pauseMenu_.row({"controls", "Commandes", "Clavier, souris et manette", "settings", Color{94, 224, 255, 255}})) {
+                keysOpen_ = true;
+                pauseResume_ = "raidgame/pause/controls";
+                g_.app.pushScene(makeSettingsScene(g_, true, g_.app.input().lastDevice() == InputDevice::Gamepad ? 3 : 2));
+            }
             if (pauseMenu_.switchRow({"raidarrows", "Flèches hors écran", "Ennemis, embuscade, boss, alliés", "online", Color{94, 224, 255, 255}}, rh.arrows)) {
                 rh.arrows = !rh.arrows;
                 g_.saveSettings();
@@ -4415,6 +4497,8 @@ public:
                 m.hearts = -1;
             } else if (tm.presence == GameWorld::Presence::Standby) {
                 where = join("absent");
+            } else if (tm.presence == GameWorld::Presence::Aside) {
+                where = join("choisit un pouvoir");  // rules of cooperation 5: set aside by a tablet
             } else if (s == local_) {
                 where = join("vous");
             } else if (meIn && zone == run_->zone() && tm.presence == GameWorld::Presence::Playing) {
@@ -4509,6 +4593,10 @@ public:
     int watchSeat_ = -1;         // 2.75: the seat watched in the instance shown (-1: none)
     float spectatorWait_ = 0.0f; // 2.75: a spectator waiting for a game to watch
     uint8_t pendingChoice_ = 0;  // 2.75: the armory's power choice, for this player's next frame
+    bool choiceSent_ = false;    // rules of cooperation 5: the choice given, on its way (the window stays closed)
+    bool keysOpen_ = false;      // a keys screen opened from the pause (the raid goes on under it)
+    int downHomeSeen_ = -1;      // the simulated raid: the place kept while down (its return told once)
+    std::string pauseResume_;    // the row of the pause it was opened from
     std::unique_ptr<raid::RaidRun> ownRun_;        // a real instance's run
     std::unique_ptr<raid::TestSession> session_;   // 2.72: an administrator's test (its run, its simulated players)
     raid::RaidRun* run_ = nullptr;                 // the one played

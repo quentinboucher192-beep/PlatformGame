@@ -175,7 +175,10 @@ Json buildOnlineManifest(ContentDatabase& content, std::string* error) {
         }
         levels.push_back(onlineManifestEntry(content, *level, *fp));
     }
-    return Json{{"format", "cosmic.online_manifest"}, {"version", 1}, {"game_version", COSMIC_VERSION_STRING}, {"levels", levels}};
+    // The generation of the fingerprints and its first game, so that registering the release
+    // replaces a current revision of an older generation (docs/online/CAMPAIGN_REVISIONS.md § 6).
+    return Json{{"format", "cosmic.online_manifest"}, {"version", 1}, {"game_version", COSMIC_VERSION_STRING},
+                {"ranking_generation", kRankingGeneration}, {"ranking_since", kRankingGenerationSince}, {"levels", levels}};
 }
 
 }  // namespace cosmic

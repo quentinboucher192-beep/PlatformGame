@@ -21,6 +21,8 @@ export const RULES = {
     profileWrite: { name: "profile_write", limit: 20, windowSeconds: 300 },
     friendRequest: { name: "friend_request", limit: 30, windowSeconds: 3600 },
     presence: { name: "presence", limit: 6, windowSeconds: 60 },
+    // A friend's raid or coop room watched (spectateRooms.ts): its key renewed every 4 s, a reconnection now and then.
+    spectateRoom: { name: "spectate_room", limit: 60, windowSeconds: 60 },
     // ADMINISTRATION (2.40): role changes and, later, the calendar of the challenges.
     adminWrite: { name: "admin_write", limit: 60, windowSeconds: 300 },
     // Backups (ADMINISTRATION › Sauvegardes): copies, downloads, the parts of an imported file
@@ -95,6 +97,11 @@ export const RULES = {
     // 2.80 (raidTests.ts): an administrator's tests with invited players, and the invitations sent.
     raidTestCreate: { name: "raid_test_create", limit: 30, windowSeconds: 3600 },
     raidTestInvite: { name: "raid_test_invite", limit: 40, windowSeconds: 3600 },
+    // 2.121 (coop.ts, coopRooms.ts): the rooms of the cooperation created, the invitations sent or cancelled,
+    // the changes of a room (public or private).
+    coopRoom: { name: "coop_room", limit: 30, windowSeconds: 3600 },
+    coopInvite: { name: "coop_invite", limit: 60, windowSeconds: 3600 },
+    coopWrite: { name: "coop_write", limit: 120, windowSeconds: 3600 },
 } as const satisfies Record<string, RateRule>;
 
 /** RATE_LIMIT_SCALE multiplies every limit (development only: repeated local test runs). */

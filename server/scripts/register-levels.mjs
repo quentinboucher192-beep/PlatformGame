@@ -31,11 +31,14 @@ if (manifest.format !== "cosmic.online_manifest") {
 const res = await fetch(`${server}/api/v1/admin/levels`, {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-    body: JSON.stringify({ levels: manifest.levels, game_version: manifest.game_version }),
+    body: JSON.stringify({ levels: manifest.levels, game_version: manifest.game_version, ranking_since: manifest.ranking_since }),
 });
 const body = await res.json().catch(() => null);
 if (!res.ok || !body?.ok) {
     console.error(`Échec (${res.status}) :`, JSON.stringify(body?.error ?? body));
     process.exit(1);
 }
-for (const l of body.data.levels) console.log(`${l.id.padEnd(16)} révision ${l.version} : ${l.result}`);
+// The server's number of a revision may differ from the file's (an administrator's online
+// revision took it: the next free number, src/levelRegistration.mjs).
+for (const l of body.data.levels)
+    console.log(`${l.id.padEnd(16)} révision ${l.version}${l.file_version !== undefined && l.file_version !== l.version ? ` (fichier : ${l.file_version})` : ""} : ${l.result}`);

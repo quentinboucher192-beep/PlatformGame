@@ -50,9 +50,12 @@ uint64_t mix(uint64_t h, uint64_t v) {
     return h;
 }
 
+/// In play: on its feet, or (rules of cooperation 5) set aside a step by a tablet it answers in its frame — its role, its
+/// wish and its way kept, as when the whole world waited for its choice (the same decisions).
 bool playing(const GameWorld& w, int i) {
-    return i >= 0 && i < w.teamSize() && w.member(i).presence == GameWorld::Presence::Playing && w.playerAt(i).alive() &&
-           !w.playerAt(i).respawning();
+    if (i < 0 || i >= w.teamSize()) return false;
+    const GameWorld::Presence p = w.member(i).presence;
+    return (p == GameWorld::Presence::Playing || p == GameWorld::Presence::Aside) && w.playerAt(i).alive() && !w.playerAt(i).respawning();
 }
 
 /// A deterministic number in [0, 1) for a seat at a step (the bots' precision; no random generator).
@@ -282,7 +285,7 @@ std::string TestBots::wishOf(int seat) const {
 }
 
 uint8_t TestBots::choice(const GameWorld& w, int seat) const {
-    const auto& offer = w.powerOffer();
+    const GameWorld::PowerOffer* offer = w.powerOfferFor(seat);  // rules of cooperation 5: its own (it alone waits)
     if (!offer || offer->player != seat || seat < 0 || seat >= w.teamSize()) return InputFrame::kChoiceLeave;
     if (offer->powerId != wishOf(seat)) return InputFrame::kChoiceLeave;
     // Its wish, in place of the impulse (else of the last power that is not the wave, the dash or the shield).
@@ -1672,6 +1675,9 @@ void TestBots::steer(const GameWorld& w, int seat, Bot& b, InputFrame& f, uint32
 InputFrame TestBots::drive(RaidRun& run, int seat, Bot& b) {
     InputFrame f;
     GameWorld& w = run.world();
+    // Rules of cooperation 5: set aside by a tablet (it alone waits, frozen), it drives as if in play (playing()): its frame
+    // brings its choice (below) and puts it back in play at the start of that very step, which plays its keys — as when the
+    // whole world waited for the choice (rules 1 to 4): the same way, the same decisions.
     if (!playing(w, seat)) {
         b.prevHeld = 0;
         b.jumpHold = 0;
@@ -2870,7 +2876,7 @@ InputFrame TestBots::drive(RaidRun& run, int seat, Bot& b) {
     f.pressed = held & ~b.prevHeld;
     f.released = b.prevHeld & ~held;
     b.prevHeld = held;
-    if (const auto& offer = w.powerOffer(); offer && offer->player == seat) f.choice = choice(w, seat);
+    if (w.powerOfferFor(seat)) f.choice = choice(w, seat);
     // Its thought: what it reacts to now, else its task; how it moves.
     b.thought.role = b.role;
     b.thought.intent = react.empty() ? b.intent : react;

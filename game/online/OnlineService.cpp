@@ -1455,7 +1455,7 @@ void OnlineService::noteTestInvitations(const Json& list) {
         const std::string admin = jstr(j.value("admin", Json::object()), "username");
         notify(Notification::Kind::Friend, "Invitation à un test d'Asterion",
                (admin.empty() ? std::string("Un administrateur") : admin) + " vous invite (" + jstr(j, "title", "administration") +
-                   ") : répondez dans NOTIFICATIONS, sous 3 minutes.");
+                   ") : répondez sous 3 minutes dans COOPÉRATION (Invitations reçues) ou NOTIFICATIONS.");
     }
 }
 

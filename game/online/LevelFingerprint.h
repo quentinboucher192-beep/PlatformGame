@@ -111,7 +111,7 @@ constexpr int kSimulationVersion = 22;  // 6: energy 150, time slow, magnet, air
 /// world. It changes nothing for a solo run (kSimulationVersion and its digests are the same);
 /// a team's attempts carry it, and any change of the team rules (solid players, revivals,
 /// standby, the team's frame...) bumps it with the reference digests of tests/test_coop.cpp.
-constexpr int kCoopSimulationVersion = 4;  // 2 (2.75): the players pass through each other (no
+constexpr int kCoopSimulationVersion = 5;  // 2 (2.75): the players pass through each other (no
                                            // body, no ally's head to stand on). A team replay of
                                            // version 1 plays with its solid players (GameWorld::
                                            // setCoopVersion): same digests.
@@ -125,6 +125,15 @@ constexpr int kCoopSimulationVersion = 4;  // 2 (2.75): the players pass through
                                            // waits, open, until every player still there (in play, or
                                            // down while a revival can raise them) is through it
                                            // (GameWorld::teamThrough). Replays of 1 to 3 keep theirs.
+                                           // 5: a player revived comes back with ALL their hearts
+                                           // (2 s invulnerable, as before); a power tablet offered to a
+                                           // player whose slots are full no longer stops the world: that
+                                           // player alone is set aside (Presence::Aside: frozen, visible,
+                                           // intangible, invulnerable, ignored by the enemies) until their
+                                           // own frame brings the choice (InputFrame::choice). Raids too
+                                           // (TITAN_REVISION 18). Replays of 1 to 4 keep their rules (half
+                                           // the hearts, the world waiting); the Duo / Trio records stay
+                                           // (made under the harder rules).
 /// Generation of the rankings, part of every ranked fingerprint. It follows
 /// kSimulationVersion when a change makes earlier runs incomparable (records and replays of
 /// different generations are never mixed). A change that only adds a possibility and
@@ -150,6 +159,12 @@ constexpr int kCoopSimulationVersion = 4;  // 2 (2.75): the players pass through
 ///        players: the choices of the enemies and the state of every zone met change, the earlier runs are not
 ///        comparable any more: every record and ranking starts again, as the player asked).
 constexpr int kRankingGeneration = 9;
+/// The first version of the game of kRankingGeneration (bump it with it). Every fingerprint
+/// computed by an older game holds another generation: no game of this one can play or rank
+/// that revision, even one published online by an administrator (its file prints differently
+/// here). `--online-manifest` writes it (`ranking_since`) so that the registration of a release
+/// (server/scripts/levels-migration.mjs, POST /admin/levels) replaces such a current revision.
+inline constexpr const char* kRankingGenerationSince = "2.112.0";
 
 struct LevelFingerprint {
     std::string levelId;

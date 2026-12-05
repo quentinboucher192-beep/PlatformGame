@@ -10,7 +10,7 @@ import { audit, requireAuth, type AuthInfo } from "./auth";
 import { sha256Hex } from "./crypto";
 import { ApiError, Errors, json, nowIso, readJsonObject, readLimited, type Ctx } from "./http";
 import { ensureRankingEnabled, getLevel } from "./levels";
-import { playerSummary, recordJson, type LevelVersionRow, type PlayerRow, type RecordRow } from "./model";
+import { playerSummary, recordJson, type LevelRow, type LevelVersionRow, type PlayerRow, type RecordRow } from "./model";
 import { adminReplayHeaders, adminViewing, auditAdminView, statusLock, usernameOf, type AdminLock } from "./adminView";
 import { notify } from "./notifications";
 import { RULES, rateLimit } from "./ratelimit";
@@ -267,6 +267,25 @@ export async function recheckHeld(ctx: Ctx, r: RecordRow): Promise<boolean> {
 
 // -------------------------------------------------------------------- submit
 
+/**
+ * A revision the server does not know (no row with its content hash) is a release not
+ * registered yet when no revision of the server has its file's number and that number is
+ * above the current one (as before), or when an administrator's online revision, made by an
+ * older game, holds that number (the release's levels are then registered under the next free
+ * number). Anything else (a modified file, an old copy) is refused for good.
+ */
+async function registrationPending(ctx: Ctx, level: LevelRow, fileRevision: number, gameVersion: string): Promise<boolean> {
+    const same = await ctx.env.DB.prepare(
+        `SELECT v.min_game_version,
+                EXISTS (SELECT 1 FROM campaign_level_files f WHERE f.level_id = v.level_id AND f.content_hash = v.content_hash) AS online
+         FROM level_versions v WHERE v.level_id = ?1 AND v.version = ?2`,
+    )
+        .bind(level.id, fileRevision)
+        .first<{ min_game_version: string; online: number }>();
+    if (!same) return fileRevision > level.current_version;
+    return same.online === 1 && compareVersions(gameVersion, same.min_game_version) > 0;
+}
+
 export async function submit(ctx: Ctx): Promise<Response> {
     const auth = await requireAuth(ctx);
     await rateLimit(ctx, RULES.submit, "player:" + auth.player.id);
@@ -293,19 +312,22 @@ export async function submit(ctx: Ctx): Promise<Response> {
     const hasReplay = v.bool("has_replay", { optional: true }) ?? false;
     v.done();
 
-    // Level and exact revision.
+    // Level and exact revision: the content hash is the revision (it holds the file's own
+    // revision number). The server's number of that revision may differ from the file's: a
+    // release registered after an administrator's online revisions took its number gets the
+    // next free one (scripts/levels-migration.mjs, docs/online/CAMPAIGN_REVISIONS.md § 6).
     const level = await getLevel(ctx, levelId!);
     ensureRankingEnabled(level);
-    const version = await ctx.env.DB.prepare("SELECT * FROM level_versions WHERE level_id = ?1 AND version = ?2")
-        .bind(level.id, levelVersion)
+    const version = await ctx.env.DB.prepare("SELECT * FROM level_versions WHERE level_id = ?1 AND content_hash = ?2")
+        .bind(level.id, levelHash)
         .first<LevelVersionRow>();
-    // A revision newer than every registered one: the game was updated before the server
+    // A revision the server does not have yet: the game was updated before the server
     // registered its levels. Temporary: the game keeps the run and sends it again later.
-    if (!version && levelVersion! > level.current_version)
+    if (!version && (await registrationPending(ctx, level, levelVersion!, gameVersion!)))
         throw Errors.conflict("LEVEL_VERSION_PENDING", "Cette révision du niveau n'est pas encore enregistrée sur le serveur.", {
             current_version: level.current_version,
         });
-    if (!version || version.content_hash !== levelHash)
+    if (!version)
         throw Errors.conflict("LEVEL_VERSION_MISMATCH", "Cette version du niveau n'est pas reconnue par le serveur.", {
             current_version: level.current_version,
         });

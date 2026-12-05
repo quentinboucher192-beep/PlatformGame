@@ -2,7 +2,7 @@
 // fermer la porte si tout le monde n'est pas passé ». A passage that closes behind the players (an arena's
 // doors, a door, a gate or a laser an event closes) waits, open, until every player still there is through it:
 //
-// * every level a team can play (the campaign's EXTRÊME levels, the raid zones): each arena's open door, the
+// * every level a team can play (every campaign level since 2.121, the raid zones): each arena's open door, the
 //   first player inside, the others behind — it waits; the last one through — it closes as before, nobody
 //   on the wrong side; 2 and 3 players;
 // * a player down outside (its soul) keeps it open until revived; a player disconnected (standby) does not;
@@ -142,16 +142,24 @@ std::vector<Arena> arenasOf(const LevelData& l) {
 
 DoorEntity* door(GameWorld& w, const std::string& id) { return dynamic_cast<DoorEntity*>(w.entity(id)); }
 
-/// The side of the door the arena is on (+1: right), the feet just inside / outside it.
+/// The side of the door the arena is on (+1: right), the feet just inside / outside it. `intoArena` (the audit): inside
+/// is within the arena too, for an arena that starts a few steps after its door (sylvanox_01's o351: a corridor of 48 px, then the arena,
+/// whose zone counts from 12 px inside its edge, CombatZoneEntity::overlapBox): 40 px past the door alone left the
+/// first player in that corridor, the arena not started — the harness, not the game (the test below walks it).
 struct Sides {
     int in = 1;
     Vec2 inside, outside;
 };
-Sides sidesOf(const Rect& d, const Rect& zone, int k) {
+Sides sidesOf(const Rect& d, const Rect& zone, int k, bool intoArena = false) {
     Sides s;
     s.in = zone.center().x > d.center().x ? 1 : -1;
     const float in = static_cast<float>(s.in);
-    s.inside = {d.center().x + in * (d.w * 0.5f + 40.0f + 26.0f * static_cast<float>(k)), d.bottom()};
+    float inside = d.center().x + in * (d.w * 0.5f + 40.0f);
+    if (intoArena) {
+        const float edge = s.in > 0 ? zone.x + 12.0f + 40.0f : zone.right() - 12.0f - 40.0f;  // in the arena's zone
+        inside = s.in > 0 ? std::max(inside, edge) : std::min(inside, edge);
+    }
+    s.inside = {inside + in * 26.0f * static_cast<float>(k), d.bottom()};
     s.outside = {d.center().x - in * (d.w * 0.5f + 40.0f + 26.0f * static_cast<float>(k)), d.bottom()};
     return s;
 }
@@ -174,7 +182,7 @@ int auditLevel(Svc& s, const LevelData& level, int n, bool raid, const std::stri
         if (!d || !d->isOpen()) continue;
         const Rect db = d->box;
         // The first player inside the arena, the others behind the door.
-        t.place(0, sidesOf(db, a.box, 0).inside);
+        t.place(0, sidesOf(db, a.box, 0, true).inside);
         for (int i = 1; i < n; ++i) t.place(i, sidesOf(db, a.box, i - 1).outside);
         t.idle(4);
         auto* zone = dynamic_cast<CombatZoneEntity*>(t.w->entity(a.zone));
@@ -196,7 +204,7 @@ int auditLevel(Svc& s, const LevelData& level, int n, bool raid, const std::stri
         CHECK(d->isOpen());
         // The others in, one by one: still open while one is behind, closed with the last.
         for (int i = 1; i < n; ++i) {
-            t.place(i, sidesOf(db, a.box, i).inside);
+            t.place(i, sidesOf(db, a.box, i, true).inside);
             t.idle(2);
             if (i < n - 1) CHECK(d->isOpen());
         }
@@ -259,7 +267,7 @@ struct Blank : Scene {
 }  // namespace
 
 TEST_CASE("2.80 the bug (rules 3): an arena's door closed on the player left behind; rules 4: it waits") {
-    CHECK(kCoopSimulationVersion == 4);
+    CHECK(kCoopSimulationVersion == 5);  // 5: every heart revived, a tablet sets its player aside (the passages unchanged)
     Svc s;
     const LevelData l = level(s, "noyau_01");
     const std::vector<Arena> arenas = arenasOf(l);
@@ -297,19 +305,22 @@ TEST_CASE("2.80 the bug (rules 3): an arena's door closed on the player left beh
 
 TEST_CASE("2.80 audit: every arena of every level a team plays waits for the whole team, 2 and 3 players") {
     Svc s;
-    // The campaign's EXTRÊME levels (one life: the levels of cooperation, findCoopLevels).
+    // Every campaign level a team plays (2.121: findCoopLevels gives all of them, not only the EXTRÊME ones). The
+    // arena of sylvanox_01 that did not start under this audit was the harness (now placed in the arena: intoArena).
     const std::vector<CoopLevel> coop = findCoopLevels(s.content, Json::object(), {});
     CHECK(coop.size() >= 8);
-    int passages = 0, levels = 0;
+    int passages = 0, levels = 0, extremes = 0;
     for (const CoopLevel& c : coop) {
         const LevelData l = level(s, c.id);
         const int arenas = static_cast<int>(arenasOf(l).size());
         if (arenas == 0) continue;
         ++levels;
+        if (c.extreme) ++extremes;
         for (const int n : {2, 3}) passages += auditLevel(s, l, n, false, c.id);
         std::printf("  %s : %d passage(s) qui se ferment derrière l'équipe\n", c.id.c_str(), arenas);
     }
-    CHECK(levels >= 8);
+    CHECK(extremes >= 8);
+    CHECK(levels > extremes);
     // The raid zones (2.78: each player changes zone alone; the players of the zone).
     int raidPassages = 0;
     std::vector<const raid::Branch*> branches = raid::Branch::all();
@@ -328,8 +339,63 @@ TEST_CASE("2.80 audit: every arena of every level a team plays waits for the who
             std::printf("  raid %s/%s : %d passage(s) qui se ferment derrière le groupe\n", b->part.c_str(), l->id.c_str(), arenas);
         }
     }
-    std::printf("  %d niveaux EXTRÊME (%d vérifications), %d vérifications dans les zones du raid\n", levels, passages, raidPassages);
+    std::printf("  %d niveaux (%d EXTRÊME, %d vérifications), %d vérifications dans les zones du raid\n", levels, extremes, passages, raidPassages);
     CHECK(passages > 0);
+}
+
+TEST_CASE("2.121 a boss arena a few steps after its door (sylvanox_01, o351) starts in a team: walked in, it waits for the others") {
+    // The audit placed the first player 40 px past the door: on sylvanox_01, a corridor of 48 px comes before the
+    // arena of the Thornwarden, so the arena had not started (a limit of the harness, not of the game). Walked in
+    // as a player does, it starts, its door waits for the one behind, then closes after the last.
+    Svc s;
+    const LevelData l = level(s, "sylvanox_01");
+    const Arena* a = nullptr;
+    const std::vector<Arena> arenas = arenasOf(l);
+    for (const Arena& x : arenas)
+        if (x.zone == "o351") a = &x;
+    CHECK(a != nullptr);
+    if (!a) return;
+    for (const int n : {2, 3}) {
+        Team t(s, l, n);
+        t.idle(150);
+        DoorEntity* d = door(*t.w, a->doors.front());
+        auto* zone = dynamic_cast<CombatZoneEntity*>(t.w->entity(a->zone));
+        CHECK(d && d->isOpen() && zone);
+        if (!d || !zone) return;
+        const Rect db = d->box;
+        const int in = sidesOf(db, a->box, 0).in;
+        CHECK(in == 1);
+        CHECK(a->box.x - db.right() >= 40.0f);  // the corridor between the door and the arena
+        t.place(0, {db.right() + 40.0f, db.bottom()});
+        // The others before the door, on the ledge that leads to it (o310 / o343: 64 px above the arena's floor).
+        for (int i = 1; i < n; ++i) t.place(i, {db.x - 40.0f - 26.0f * static_cast<float>(i - 1), db.bottom() - 64.0f});
+        t.idle(4);
+        for (int i = 1; i < n; ++i) CHECK(t.p(i).grounded());
+        CHECK(!zone->started());  // in the corridor: not yet in the arena
+        bool started = false;
+        for (int k = 0; k < 240 && !started; ++k) {
+            t.step({walk(in)});
+            started = zone->started();
+        }
+        CHECK(started);
+        t.idle(30);
+        CHECK(d->isOpen());
+        CHECK(d->closingWait() != nullptr);
+        // The others walk in: closed behind the last one, never on anyone.
+        std::vector<InputFrame> all(static_cast<size_t>(n), walk(in));
+        all[0] = InputFrame{};
+        bool closed = false;
+        for (int k = 0; k < 360 && !closed; ++k) {
+            t.step(all);
+            closed = !d->isOpen();
+        }
+        if (!closed)
+            for (int i = 0; i < n; ++i)
+                std::printf("  sylvanox_01 (%d joueurs) : joueur %d en x %.1f, pieds %.1f, présence %d ; porte en x %.1f, ouverte %d, attente %d\n", n, i + 1, t.p(i).box.x, t.p(i).box.bottom(),
+                            static_cast<int>(t.w->member(i).presence), db.x, d->isOpen() ? 1 : 0, d->closingWait() ? 1 : 0);
+        CHECK(closed);
+        for (int i = 0; i < n; ++i) CHECK(through(t.p(i), db, in));
+    }
 }
 
 TEST_CASE("2.80 a player down outside keeps the door open until revived; a player disconnected does not count") {

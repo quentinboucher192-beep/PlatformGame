@@ -145,6 +145,7 @@ de `wrangler.jsonc`, plafonnée à 1 000) multiplie toutes les limites.
 | `presence` | 6 | 1 min | joueur | `POST /presence` |
 | `admin_write` | 60 | 5 min | admin | `POST /admin/players/{playerId}/role` (2.40), `PUT` / `DELETE /admin/challenges/{challengeId}` (2.41, calendrier des défis : voir CHALLENGES_PERIODS.md §7), `PUT /admin/challenges/{challengeId}/rewards` et `POST /admin/titles` (2.43, §8), `POST /admin/campaign/{levelId}/revisions` et `…/revert` (2.45, [CAMPAIGN_REVISIONS.md](CAMPAIGN_REVISIONS.md)), `POST /admin/players/{playerId}/migrate` (2.50, qui compte aussi dans `backup_create` : il fait une sauvegarde complète) |
 | *(salle du joueur, en mémoire)* | 25 | 10 s | joueur | `POST /spectate/broadcast` (2.36, compté par la salle `SpectateRoom`, pas dans D1) |
+| `spectate_room` | 60 | 1 min | joueur | `POST /spectate/{playerId}/room` (regarder un ami en raid ou en coopération : la clé renouvelée toutes les 4 s, §8.7 ter) |
 | `account_delete` | 5 | 1 h | joueur | `DELETE /players/me` |
 | `social_message` | 30 | 1 min | joueur | `POST /social/conversations/{id}/messages` |
 | `social_group` | 10 | 1 h | joueur | `POST /social/groups` |
@@ -155,6 +156,10 @@ de `wrangler.jsonc`, plafonnée à 1 000) multiplie toutes les limites.
 | `clan_write` | 120 | 1 h | joueur | les autres changements d'un clan (réglages, rôles, réponses, exclusions, départ, dissolution) |
 | `raid_write` | 120 | 1 h | joueur | inscriptions aux raids (joueur, clan), réponses aux invitations, consignes, rappels |
 | `raid_call` | 6 | 1 h | joueur | `POST /raids/events/{id}/call` (« Inviter des membres… ») |
+| `coop_room` | 30 | 1 h | joueur | `POST /coop/rooms` (2.121) |
+| `coop_invite` | 60 | 1 h | joueur | `POST /coop/rooms/{roomId}/invite`, `DELETE /coop/rooms/{roomId}/invitations/{playerId}` (2.121, compteur partagé) |
+| `coop_write` | 120 | 1 h | joueur | `PATCH /coop/rooms/{roomId}` (2.121 : public ou privé) |
+| `race_submit` | 240 | 1 h | joueur | `POST /races/runs`, `PUT /races/runs/{id}/replay`, `POST /coop/runs`, `PUT /coop/runs/{id}/replay`, `POST /coop/attempts/{id}/confirm`, `POST /coop/times`, `PUT /coop/times/{id}/replay` (compteur partagé) |
 | `community_publish` | 10 | 1 h | joueur | `POST /community/levels` |
 | `community_upload` | 40 | 1 h | joueur | `PUT …/versions/{v}/package` et `…/replay` |
 | `community_download` | 120 | 1 h | joueur (ou IP) | `GET /community/levels/{id}/package` |
@@ -238,8 +243,8 @@ prévu est coupé et refusé (`413 PAYLOAD_TOO_LARGE`). Un `Content-Length` inva
 | 409 | `USERNAME_TAKEN` | Pseudonyme déjà utilisé (sans tenir compte de la casse), ou celui d'un compte fermé par une migration il y a moins de 30 jours |
 | 409 | `SAME_ACCOUNT` | (2.50) Migration d'un compte vers lui-même |
 | 409 | `LAST_ADMIN` | (2.50) Migration qui fermerait le dernier compte admin |
-| 409 | `LEVEL_VERSION_MISMATCH` | `level_version` / `level_hash` inconnus du serveur ; `details.current_version` |
-| 409 | `LEVEL_VERSION_PENDING` | révision plus récente que toutes celles du serveur (jeu mis à jour avant l'enregistrement des niveaux) : le jeu garde la performance et la renvoie plus tard |
+| 409 | `LEVEL_VERSION_MISMATCH` | `level_hash` inconnu du serveur pour ce niveau (la révision est retrouvée par son empreinte : le numéro `level_version` du fichier peut différer de celui du serveur) ; `details.current_version` |
+| 409 | `LEVEL_VERSION_PENDING` | empreinte inconnue d'une révision pas encore enregistrée (numéro du fichier plus récent que toutes les révisions du serveur, ou tenu par une révision publiée en ligne par un jeu plus ancien) : le jeu garde la performance et la renvoie plus tard |
 | 409 | `LEVEL_VERSION_RETIRED` | Révision plus classée (legacy) ; `details.current_version` |
 | 409 | `ATTEMPT_CONFLICT` | `attempt_id` déjà soumis avec d'autres `time_ms`, `deaths` ou `level_hash` |
 | 409 | `DUPLICATE_SUBMISSION` | Deux soumissions identiques simultanées |
@@ -258,7 +263,7 @@ prévu est coupé et refusé (`413 PAYLOAD_TOO_LARGE`). Un `Content-Length` inva
 | 409 | `REQUEST_ALREADY_SENT` | Demande déjà envoyée |
 | 409 | `FRIEND_LIMIT` | 200 liens sortants atteints |
 | 409 | `NOT_PENDING` | Modération d'un record qui n'est pas `PENDING` |
-| 409 | `REVISION_CONFLICT` | Révision déjà enregistrée avec un autre contenu |
+| 409 | `REVISION_CONFLICT` | Une autre révision vient d'être enregistrée en même temps (révision de la campagne, projet partagé) |
 | 413 | `PAYLOAD_TOO_LARGE` | Corps trop volumineux (§4) |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | `Content-Type` inattendu (JSON, `image/png`, `application/octet-stream`) |
 | 422 | `CATEGORY_RULES_NOT_MET` | Run hors des règles de la catégorie ; `details` = liste de phrases |
@@ -708,7 +713,9 @@ celui de la session.
 | `has_replay` | non | booléen, renvoyé tel quel dans `replay.accepted` |
 
 Contrôles dans l'ordre : niveau connu (404), classement activé (403 `RANKING_DISABLED`),
-révision exacte (409 `LEVEL_VERSION_MISMATCH`), révision encore active (409
+révision exacte, retrouvée par son empreinte `level_hash` (409 `LEVEL_VERSION_MISMATCH`, ou
+`LEVEL_VERSION_PENDING` pour une version du jeu pas encore enregistrée ; `level_version`, le
+numéro du fichier du jeu, peut différer de celui du serveur), révision encore active (409
 `LEVEL_VERSION_RETIRED`), version du jeu (426), règles de catégorie (422
 `CATEGORY_RULES_NOT_MET` : 100 % des objets pour `HUNDRED_PERCENT`, 0 mort pour `NO_DEATH`
 et `NO_DAMAGE`, 0 dégât pour `NO_DAMAGE`), cohérence des objets (422
@@ -954,6 +961,71 @@ Dans `GET /friends`, un ami accepté qui joue une partie regardable (réglage co
 montrée, présence « en ligne » ou « absent », pas de blocage, partie ni finie ni silencieuse)
 porte `playing: { level_title, kind: "campaign" | "community" | "challenge", level_source,
 started_at }` : le bouton « Regarder » n'apparaît que lorsqu'il peut servir.
+
+### 8.7 ter Regarder un ami en raid ou en coopération en ligne
+
+Avant, « Regarder » ne suivait que la partie **solo** d'un ami (sa `SpectateRoom`) : un ami dans une
+instance de raid (Asterion : raid de clan, événement mondial) ou dans un salon de coopération en ligne
+joue sur un **relais** (`CoopRoom`, docs/COOP.md §4 et §10) que rien ne permettait de regarder hors du
+raid. Désormais l'ami le regarde **sur ce relais** : une socket qui ne fait que recevoir la partie, que
+le jeu rejoue depuis l'historique du relais comme le fait le spectateur d'un raid
+(`NetCoopLink::kWatcherSeat`). Code : `server/src/spectateRooms.ts` ; migration
+`0275_spectate_rooms.sql` (un index de `raid_instance_members` par joueur, rien de nouveau n'est écrit).
+La coopération en **réseau local** n'a pas de serveur : elle ne se regarde pas.
+
+* **Les mêmes règles que la partie solo**, vérifiées au début et à **chaque renouvellement** : amis
+  acceptés, aucun blocage dans un sens ou dans l'autre, le réglage « Mes amis peuvent me regarder
+  jouer » coché et la présence montrée ; jamais soi-même. Un **blocage entre le spectateur et un
+  joueur du salon** refuse aussi (la même réponse). Un joueur du salon qui ne laisse pas ses propres
+  amis le regarder (réglage décoché, présence masquée) y apparaît en « Joueur N », sans pseudonyme, et
+  la caméra ne le suit pas.
+* **Le serveur trouve le salon** : depuis ce que les relais écrivent (`raid_instance_members` : siège
+  tenu et en jeu dans une instance d'un événement en cours, groupe non éliminé ; `coop_sessions` : un
+  salon commencé depuis moins de 2 h), puis **le salon confirme** que l'ami y tient un siège et y joue
+  maintenant. Un identifiant de salon venu du jeu n'est jamais que comparé à ceux-là. Ni test
+  d'administration, ni salon pas encore commencé.
+* **Une clé de spectateur** (aléatoire, 15 s) que le salon donne et que le jeu renouvelle toutes les
+  4 s par la même route : une clé non renouvelée (amitié finie, blocage, réglage décoché…) ferme sa
+  socket au plus 15 s plus tard ; décocher le réglage ou masquer sa présence la ferme aussitôt. Le salon
+  sait quel joueur une clé regarde, **jamais qui la tient**.
+* **La socket ne fait que regarder** : `WELCOME` sans siège (`0xFE`) ni chat, `GO`, l'état de la
+  branche, l'historique, puis chaque pas ; son `PING` reçoit un `PONG`, tout le reste (entrée, départ,
+  résultat, chat…) est ignoré. Elle ne prend **jamais de place**, ne compte ni dans les sièges ni dans
+  les 64 spectateurs d'un raid (au plus **32** spectateurs d'amis par salon, à part), ne reçoit jamais le
+  `LOBBY` (les comptes des sièges). Un salon de coopération refuse un jeu d'autres règles de coopération
+  (`END` 5). Fin du jeu du salon : `END` 0, la socket se ferme.
+* **Le joueur regardé n'apprend rien** : aucune réponse, notification, compteur, liste ni journal.
+
+#### `POST /spectate/{playerId}/room`
+Auth : requise · limite `spectate_room` (60 par minute et par joueur). Corps : `{}` ou, pour
+renouveler, `{ "room", "key" }` de la réponse précédente. **403 `SPECTATE_FORBIDDEN`** comme
+`GET /spectate/{playerId}` (ou un blocage avec un joueur du salon) ; **409 `SPECTATE_ROOM_FULL`**
+(32 spectateurs d'amis déjà) ; `{ "live": false }` quand l'ami ne joue ni en raid ni en coopération.
+```json
+{ "ok": true, "data": { "live": true, "kind": "raid", "room": "…", "key": "…", "renew_seconds": 4,
+    "players": 8, "friend_seat": 2,
+    "seats": [{ "seat": 2, "name": "Lyra", "friend": true, "playing": true },
+              { "seat": 5, "name": null, "friend": false, "playing": true }],
+    "level": { "source": "raid", "id": "raid:asterion_bras_droit", "hash": "…" },
+    "raid": { "branch": "asterion_bras_droit", "part": "bras_droit", "branch_name": "BRAS DROIT",
+              "zone_name": "Biceps de basalte", "group": 3, "zone": 2, "start_zone": 0, "event": "world" } },
+  "request_id": "…" }
+```
+Un salon de coopération : `kind: "coop"`, `level: { source: "campaign" | "community", id, hash,
+title, version? }` (le titre d'un niveau de la campagne vient du serveur, jamais du jeu de l'hôte).
+Aucun identifiant de compte dans la réponse. Renouvelée avec `room` et `key` : la même clé tant que
+l'ami joue là ; un autre salon (le Cœur d'Asterion, une nouvelle partie) : une autre clé, le jeu se
+reconnecte.
+
+#### `GET /spectate/{playerId}/room/socket?room=&key=`
+WebSocket (jeton d'accès dans l'en-tête `Authorization`). L'amitié vérifiée à nouveau, `room` un
+salon où l'ami joue (d'après le serveur), `key` une clé de ce salon : sinon 403 / 404
+`SPECTATE_ROOM_GONE`. Les messages sont ceux du relais (docs/COOP.md §4).
+
+Dans `GET /friends`, un ami regardable (mêmes conditions que `playing`) qui joue en raid ou en
+coopération en ligne porte `room` (jamais avec `playing`, qu'un jeu plus ancien ne confond pas) :
+`{ kind: "raid", branch, part, branch_name, group, zone, zone_name, event }` ou `{ kind: "coop",
+level_title, level_source }` ; « Regarder » ouvre alors le spectateur du salon.
 
 ### 8.8 Social : conversations, groupes, blocages
 
@@ -1379,6 +1451,50 @@ tracé déclaré. Le premier joueur dont la tentative finie est acceptée devien
 la notification `race_verified`. Les cartes des NIVEAUX EN LIGNE donnent `extreme`,
 `verified { player, at }` (pour la version courante) et `race_best`.
 
+### 8.9 octies bis Coopération : salons, invitations, classements Duo et Trio (2.62, 2.121)
+
+Le détail (règles, relais, replays d'équipe) est dans [COOP.md](../COOP.md) ; ici, les routes. Le joueur est
+toujours celui de la session ; un salon est toujours demandé à son objet durable (`CoopRoom`) : son hôte, ses
+places, ses invitations et sa visibilité ne viennent jamais du jeu.
+
+**Salons et invitations** ([COOP.md § 4, § 14](../COOP.md#14-les-salons-en-ligne--une-invitation-par-salon-public-ou-privé-2121)) :
+
+| Méthode | Route | Compte | Règle |
+|---|---|---|---|
+| POST | `/coop/rooms` `{ level: { source, id, hash, title, version? }, visibility? }` | oui · `coop_room` | un salon dont je suis l'hôte. 2.121 : **tout niveau** (campagne ou communauté, EXTRÊME ou non) ; un niveau de la communauté doit être publié dans cette version et `hash` son empreinte (`404 COMMUNITY_VERSION_NOT_FOUND`, `409 LEVEL_VERSION_MISMATCH`) ; `visibility` `private` (défaut : sur invitation) ou `public`. `201 { room: { id, host, level, visibility } }` |
+| PATCH | `/coop/rooms/{roomId}` `{ visibility }` | oui (l'hôte) · `coop_write` | 2.121 : public ou privé, avant le départ de la partie (`409 ROOM_STARTED`) ; un autre joueur : `404 ROOM_NOT_FOUND`. `{ room: { id, visibility } }` |
+| POST | `/coop/rooms/{roomId}/invite` `{ player_id }` | oui (l'hôte) · `coop_invite` | un **ami accepté**, aucun blocage dans un sens ou l'autre (`403 NOT_FRIENDS`), avant le départ (`409 ROOM_STARTED`). 2.121 : **une invitation par salon et par invité** (`coop_invitations`) : réinviter la rafraîchit, sa notification `coop_invite` aussi (non lue, datée de maintenant), jamais une seconde. `{ invited }` |
+| DELETE | `/coop/rooms/{roomId}/invitations/{playerId}` | oui (l'hôte) · `coop_invite` | 2.121 : annule une invitation avant le départ (`409 ROOM_STARTED`, `404 INVITATION_NOT_FOUND`) : le salon l'oublie (un joueur déjà dans le salon avec elle en sort : `END` 6), l'invité ne la voit plus (ni sa notification) et ne peut plus entrer avec elle. `{ cancelled }` |
+| GET | `/coop/invitations` | oui | les salons où je suis invité depuis 2 h, **une ligne par salon**, encore ouverts et m'invitant encore (un salon commencé : seulement si j'y ai une place, pour revenir), jamais d'un hôte bloqué dans un sens ou l'autre : `{ invitations: [{ room, title, level, host: { id, username }, started, players, max_players, at }], raid_tests: [ … ], server_time }`. 2.121 : `raid_tests` = les invitations d'un administrateur à un test d'Asterion encore à répondre ou acceptées (même forme que `GET /raid-tests/invitations`, [RAIDS.md § 30](../RAIDS.md#30-tester-avec-des-joueurs-invités-280)) |
+| GET | `/coop/rooms/public` | oui | 2.121 : les salons **publics** où je peux entrer maintenant — ni complets, ni commencés, entendus depuis moins de 90 s —, du plus récent, 30 au plus ; jamais les miens, jamais un salon où un joueur m'a bloqué ou que j'ai bloqué : `{ rooms: [{ room, host: { id, username }, level: { source, id, version, title, hash }, mode: extreme \| time, players, max_players, rules, created_at }], server_time }` (`rules` : version des règles de coopération du salon, `null` avant l'arrivée de son hôte) |
+| GET | `/coop/rooms/{roomId}/socket` | oui (WebSocket) | le relais du salon. Entrent : l'hôte, un joueur qui y a une place (retour), un invité (une invitation annulée n'y est plus) ; 2.121 : dans un salon **public**, tout joueur tant qu'il n'est ni commencé (`409 ROOM_STARTED`) ni complet (`409 ROOM_FULL`). Jamais un joueur bloqué par un joueur du salon ou qui en a bloqué un (vérifié à chaque entrée), jamais le salon d'un raid ou d'un test. Sinon `404 ROOM_NOT_FOUND` |
+
+**Classements Duo et Trio** : un niveau **EXTRÊME** se classe à la progression (course à la vérification,
+[COOP.md § 6](../COOP.md#6-classements-duo-et-trio)), **tout autre niveau au temps** (2.121,
+[COOP.md § 13](../COOP.md#13-classements-duo-et-trio-au-temps-2121)). Chaque joueur confirme la tentative avec son propre compte
+(`POST /coop/attempts/{attemptId}/confirm`, `race_submit`) : l'équipe n'est classée qu'une fois toutes les confirmations
+reçues.
+
+| Méthode | Route | Compte | Règle |
+|---|---|---|---|
+| POST | `/coop/runs` `{ kind, level_id, version? \| level_hash?, attempt_id, time_ms, finished, bosses, waves, mode, players }` | oui | une tentative d'équipe d'un niveau EXTRÊME (2.62) ; `201 { run, upload }` |
+| PUT | `/coop/runs/{runId}/replay` | oui (l'auteur) | le replay d'équipe (format 5) ; le serveur calcule le score |
+| GET | `/coop/board?kind=&level_id=&version=\|level_hash=&size=2\|3` | facultative | le classement Duo ou Trio à la progression |
+| POST | `/coop/times` `{ kind, level_id, level_hash (official) \| version (community), attempt_id, time_ms, mode, players }` | oui | 2.121 : le **temps** d'une équipe qui a **fini** un niveau qui n'est pas EXTRÊME (`409 EXTREME_LEVEL` sinon). `players` : 2 ou 3 joueurs distincts par place, moi parmi eux (`403 NOT_IN_TEAM`) ; en ligne, exactement ceux que le relais a notés, sur ce niveau (`409 SESSION_MISMATCH`). La révision exacte, encore classée (`409 LEVEL_VERSION_RETIRED`), classement activé (`403 RANKING_DISABLED`). `201 { run: { id, status: PENDING }, upload }` ; `409 RUN_EXISTS` pour une tentative déjà envoyée |
+| PUT | `/coop/times/{runId}/replay` | oui (l'auteur) | 2.121 : le replay d'équipe (format 5, `application/octet-stream`, 1 Mio compressé au plus), vérifié comme une tentative d'équipe (voir ci-dessous) : `{ run: { id, status: VERIFIED \| REJECTED, time_ms, rank, reasons } }` (`rank` : la place de l'équipe une fois chaque joueur confirmé, sinon `null`) ; `409 REPLAY_EXISTS`, `422 REPLAY_MALFORMED` |
+| GET | `/coop/times/board?kind=official\|community&level_id=&level_hash=\|version=&size=2\|3` | facultative | 2.121 : le classement Duo ou Trio **au temps** de cette version du niveau (la courante par défaut ; un niveau officiel compte aussi les révisions qu'il a gardées, « Garder les records ») : `{ board: { kind, level_id, version, level_hash, title, size, retired }, ranking: [{ rank, run_id, players: [{ id, username, avatar }], time_ms, revives, incomplete, at, has_replay, me }], me: { rank, time_ms } \| null, my_pending }` — le meilleur temps vérifié de chaque équipe (ses joueurs exacts), 100 au plus ; égalité : le plus tôt vérifié |
+| GET | `/coop/times/{runId}/replay` | facultative | 2.121 : le replay d'un temps vérifié (ses joueurs : le leur, quel que soit son statut) |
+
+Ce que le serveur vérifie pour un temps (sinon `REJECTED`, avec les raisons) : un replay d'équipe de la bonne
+taille et de la version des règles de coopération du serveur ; la version du niveau, la tentative, pas une partie
+de défi ; le temps est la durée du replay (500 ms près), jamais sous le minimum du niveau ni au-delà de sa limite ;
+les entrées de chaque joueur pour chaque pas ; la trajectoire de chaque joueur (départ au point de départ, dans les
+limites du niveau, aucun déplacement impossible hors d'une mort, d'une réapparition, d'une réanimation, d'un retour
+dans le cadre ou de veille, d'une téléportation) ; les réanimations comptées comme le dit la section d'équipe ; la
+fin du niveau (l'événement de fin du joueur 1 et un joueur dans la sortie) ; en ligne, les entrées sont celles que
+le relais a données (`coop_sessions`). Migrations : `0270_coop_rooms.sql` (`coop_invitations`, `coop_rooms`),
+`0271_coop_times.sql` (`coop_time_runs`, `coop_time_members`).
+
 ### 8.9 nonies Succès déclarés (profil)
 
 `PUT /api/v1/players/me/achievements` (authentifié, 30 fois par heure) — corps
@@ -1801,21 +1917,25 @@ Erreurs : 400, 401, 404 (`NOT_FOUND`, `RECORD_NOT_FOUND`), 409 `NOT_PENDING`, 41
 
 #### `POST /admin/levels` — enregistrer les révisions d'une version du jeu
 Corps (≤ 256 Kio) : `levels` (1 à 500 entrées produites par
-`CosmicPlatformer --online-manifest`) et `game_version` facultatif (version minimale du jeu
-des nouvelles révisions ; défaut `MIN_GAME_VERSION`). Chaque niveau : `id`, `name` (1 à 80),
+`CosmicPlatformer --online-manifest`), `game_version` facultatif (version minimale du jeu
+des nouvelles révisions ; défaut `MIN_GAME_VERSION`) et `ranking_since` facultatif (premier jeu
+de la génération d'empreintes du manifeste). Chaque niveau : `id`, `name` (1 à 80),
 `planet_id`, `planet_name` (facultatif), `order` (0 à 1 000), `version` (≥ 1),
 `content_hash`, `total_collectibles`, `total_enemies`, `time_limit_ms` (≥ 1 000),
-`min_time_ms`, `bounds` `[l, h]`, `spawn` `[x, y]`, `exit` `[x, y, l, h]`. Les erreurs de
-validation sont nommées `levels[i].champ`. Le script `server/scripts/register-levels.mjs`
+`min_time_ms`, `bounds` `[l, h]`, `spawn` `[x, y]`, `exit` `[x, y, l, h]`, `race` facultatif
+(tracé d'un niveau EXTRÊME). Les erreurs de validation sont nommées `levels[i].champ`. Mêmes
+règles que `scripts/levels-migration.mjs` (`src/levelRegistration.mjs`,
+[CAMPAIGN_REVISIONS.md § 6](CAMPAIGN_REVISIONS.md)). Le script `server/scripts/register-levels.mjs`
 fait cet appel.
 ```sh
 ADMIN_TOKEN=… node scripts/register-levels.mjs manifest.json http://127.0.0.1:8787
 ```
-`200` : `{ "levels": [{ "id": "sylvanox_01", "version": 2, "result": "current" }] }` —
-`current` (nouvelle révision courante, les précédentes deviennent `legacy`), `unchanged`
-(déjà enregistrée, idempotent), `added_as_legacy` (révision plus ancienne que la courante).
-Erreurs : 400, 401, 404, 409 `REVISION_CONFLICT` (même numéro, autre contenu ; les niveaux
-précédents de la liste sont déjà enregistrés), 413, 415.
+`200` : `{ "levels": [{ "id": "sylvanox_01", "version": 2, "file_version": 2, "result": "current" }] }` —
+`version` : le numéro du serveur (celui du fichier, `file_version`, quand il est libre et
+au-dessus des autres, sinon le numéro libre suivant : une révision publiée en ligne l'a pris) ;
+`current` (révision courante, les autres deviennent `legacy`), `unchanged` (déjà enregistrée,
+idempotent), `added_as_legacy` (un admin a publié par-dessus avec un jeu de la même génération).
+Erreurs : 400, 401, 404, 413, 415.
 
 ### 8.10 bis Créations d'un admin : combinaisons recolorées (2.45), traînées, cadres et effets de victoire (2.59)
 

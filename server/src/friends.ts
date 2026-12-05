@@ -6,6 +6,7 @@ import { Errors, json, nowIso, readJsonObject, type Ctx } from "./http";
 import { playerSummary, type PlayerRow } from "./model";
 import { RULES, rateLimit } from "./ratelimit";
 import { playingNow, spectatable } from "./spectate";
+import { roomsNow, type RoomPlaying } from "./spectateRooms";
 import { USERNAME_RE, Validator, normalizeUsername } from "./validate";
 
 const ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -46,7 +47,13 @@ export async function listFriends(ctx: Ctx): Promise<Response> {
         (r) => r.status === "accepted" && r.a === id && !blocked.has(r.id) && spectatable(r) && (presenceOf(r) === "online" || presenceOf(r) === "away"),
     );
     const playing = candidates.length ? await playingNow(ctx.env, candidates.map((r) => r.id)) : new Map<string, unknown>();
-    const withPlaying = friends.map((f) => (playing.has(f.player.id) ? { ...f, playing: playing.get(f.player.id) } : f));
+    // A raid instance or an online coop room (spectateRooms.ts): `room`, apart from `playing` (a game that only knows the
+    // solo run never offers « Regarder » for it).
+    const others = candidates.filter((r) => !playing.has(r.id)).map((r) => r.id);
+    const rooms = others.length ? await roomsNow(ctx.env, ctx.env.DB, others).catch(() => new Map<string, RoomPlaying>()) : new Map<string, RoomPlaying>();
+    const withPlaying = friends.map((f) =>
+        playing.has(f.player.id) ? { ...f, playing: playing.get(f.player.id) } : rooms.has(f.player.id) ? { ...f, room: rooms.get(f.player.id) } : f,
+    );
     return json(ctx, { friends: withPlaying, incoming, outgoing });
 }
 

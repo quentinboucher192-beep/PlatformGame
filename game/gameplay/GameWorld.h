@@ -288,7 +288,16 @@ public:
     static constexpr float kFrameHeight = Camera::kViewHeight / Camera::kMinFitZoom - 96.0f;
     /// Vacant (2.65, raids only): a seat nobody holds (yet, or again after 60 s of absence): not in
     /// play, invisible, ignored. A player who takes it joins at the zone's place (fresh vitals).
-    enum class Presence : uint8_t { Playing, Down, Standby, Gone, Vacant };
+    /// Aside (rules of cooperation 5, raids included): a power tablet waits for this player's choice
+    /// (TeamMember::offer): frozen where they stand, visible, intangible and invulnerable, ignored by the
+    /// enemies; the world goes on for the others; back in play as soon as their frame brings the choice.
+    enum class Presence : uint8_t { Playing, Down, Standby, Gone, Vacant, Aside };
+    struct PowerOffer {
+        std::string tabletId;  // entity offering the power
+        std::string powerId;
+        int conflictSlot = -1;  // >= 0: only this power can be replaced (same input)
+        int player = 0;         // 2.62: the player of the team it is offered to
+    };
     struct TeamMember {
         Player* player = nullptr;
         Presence presence = Presence::Playing;
@@ -307,6 +316,7 @@ public:
         LevelEntity* interactable = nullptr;
         uint32_t body = 0;         // collider of its body (ColliderTag::Teammate)
         int revived = 0, regrouped = 0, returned = 0;  // counters (replays, statistics)
+        std::optional<PowerOffer> offer;  // Aside: the tablet waiting for its choice (rules of cooperation 5)
     };
     /// Players of this world (1 to 3), before load(). 1, the default, is the solo game: it
     /// plays exactly as before (same digests).
@@ -335,7 +345,8 @@ public:
     /// 2.75: the rules of cooperation a team plays with (kCoopSimulationVersion; a team replay: the
     /// version it recorded, ReplayData::coopVersion). From 2 the players pass through each other (no
     /// body, nobody stands on an ally's head); 1 (the replays of 2.62 to 2.74): solid for each other.
-    /// A raid world always lets its players pass through each other.
+    /// A raid world always lets its players pass through each other. 5: a revival gives back every heart (1 to 4: half,
+    /// rounded up) and a tablet sets only its player aside (offersSetAside; 1 to 4: the whole world waits).
     void setCoopVersion(int version) { coopVersion_ = version; }
     int coopVersion() const { return coopVersion_; }
     bool solidTeammates() const { return !raidMode_ && coopVersion_ < 2; }
@@ -579,18 +590,28 @@ public:
     // ------------------------------------------------- power slots
     /// A power tablet touched while every slot is taken (or with a power on the same
     /// input): the simulation waits for the player's choice, which arrives with the next
-    /// input frame (InputFrame::choice) so replays reproduce it exactly.
-    struct PowerOffer {
-        std::string tabletId;  // entity offering the power
-        std::string powerId;
-        int conflictSlot = -1;  // >= 0: only this power can be replaced (same input)
-        int player = 0;         // 2.62: the player of the team it is offered to
-    };
+    /// input frame (InputFrame::choice) so replays reproduce it exactly. Alone (and a team of the
+    /// rules of cooperation 1 to 4): the whole world waits (powerOffer()). From the rules of cooperation
+    /// 5 (raids included): only that player waits, set aside (Presence::Aside), the world goes on for
+    /// the others (powerOfferFor()).
     const std::optional<PowerOffer>& powerOffer() const { return powerOffer_; }
+    /// The offer waiting for player `i`'s choice, whatever the rules (alone: the world's; a team of
+    /// rules 1 to 4: the world's when it is theirs; rules 5: their own), nullptr when none.
+    const PowerOffer* powerOfferFor(int i) const;
+    /// Whether any player has an offer waiting (the world's, or a player set aside).
+    bool anyPowerOffer() const;
     void offerPower(const std::string& tabletId, const std::string& powerId, int conflictSlot);
     /// Applies a choice: 1..8 replaces that slot, InputFrame::kChoiceLeave keeps the
-    /// carried powers. Returns false if no offer is pending.
+    /// carried powers. Returns false if no offer is pending. The world's offer (alone, rules 1 to 4).
     bool resolvePowerOffer(uint8_t choice);
+    /// Rules of cooperation 5: applies player `i`'s choice to their own offer; they come back
+    /// in play where they were set aside. False when they have none.
+    bool resolvePowerOffer(int i, uint8_t choice);
+    /// Rules of cooperation 5 (raids included): a tablet offered to a player whose slots are full sets
+    /// that player aside until they choose; the world goes on for the others. Rules 1 to 4: the world waits.
+    bool offersSetAside() const { return !team_.empty() && coopVersion_ >= 5; }
+    /// Whether `p` is a player of the team set aside by a power's choice (never hurt nor killed meanwhile).
+    bool setAside(const Player& p) const;
     /// Bots and tests: answers every power offer at once with this choice (0 = wait for the
     /// input frames, as in a real game).
     uint8_t autoPowerChoice = 0;
@@ -692,6 +713,8 @@ private:
     bool raidGroupRule_ = false;  // 2.78
     int cameraFollow_ = -1;
     void loadTeam();
+    /// A power's choice applied for the player it was offered to (replaced, or left on its tablet).
+    void applyPowerChoice(const PowerOffer& offer, uint8_t choice);
     void vacateMember(int i);
     void stepTeamPlayers(float dt);
     // 2.77 (rules of cooperation 3): a safe place (firm ground out of every liquid and danger), the

@@ -218,6 +218,8 @@ TEST_CASE("2.75 raid: unlimited revivals, the players pass through each other, a
         w.playerAt(0).teleportTo(w.member(1).soul + Vec2{-16.0f, 0.0f});
         for (int t = 0; t < 300; ++t) step({interact()});  // 2.77: « Interagir » held
         CHECK(w.member(1).presence == GameWorld::Presence::Playing);
+        // Rules of cooperation 5 (TITAN_REVISION 18): back with every heart (before: half of them).
+        CHECK(w.playerAt(1).health == w.playerAt(1).maxHealth());
     }
     CHECK(w.revivalsDone() == 3);
     CHECK(w.revivesLeft() == GameWorld::kTeamRevives);
@@ -275,7 +277,7 @@ TEST_CASE("2.75 raid lockstep: 2 and 8 seats, the same digest twice; reference d
         }
     }
     CHECK(mismatches == 0);
-    CHECK(kCoopSimulationVersion == 4);  // 2.77: rules 3 (souls on the last safe place, revivals held); 2.80: 4 (passages wait for the zone's players)
+    CHECK(kCoopSimulationVersion == 5);  // 2.77: rules 3 (souls on the last safe place, revivals held); 2.80: 4 (passages wait for the zone's players); 5: every heart revived, a tablet sets its player aside
 }
 
 TEST_CASE("2.75: every rising liquid of the raid fills the view's width, or its basin wall to wall") {
@@ -325,7 +327,10 @@ TEST_CASE("2.75 armory: each branch's « vestiaire » before its zones; a power 
         for (uint32_t t = 0; t < 120 * 40 && run.zone() == 0; ++t) {
             std::vector<InputFrame> held(1);
             InputFrame f = right(t % 40 < 22);  // 2.77: the tablets are up on their ledges: full jumps take them
-            if (const auto& offer = run.world().powerOffer(); offer && offer->player == 0) {
+            if (const GameWorld::PowerOffer* offer = run.world().powerOfferFor(0)) {  // rules of cooperation 5: its own (set aside)
+                // Only this player waits (set aside), never the zone's world.
+                CHECK(run.world().member(0).presence == GameWorld::Presence::Aside);
+                CHECK(!run.world().powerOffer().has_value());
                 // The first tablet's power takes the first slot (or its key's); every other one is left.
                 f = InputFrame{};
                 f.choice = chosen ? InputFrame::kChoiceLeave : static_cast<uint8_t>(1);

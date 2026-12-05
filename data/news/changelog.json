@@ -1,4 +1,23 @@
 {
+  "2.121.0": [
+    "Coopération sur tous les niveaux : la campagne (planète par planète, mêmes verrous qu'en solo ; en ligne et en réseau local, ceux de l'hôte) et les niveaux en ligne, sur un même PC, en réseau local et en ligne.",
+    "Classements Duo et Trio au temps sur chaque niveau qui n'est pas EXTRÊME (campagne et communauté) : temps vérifié par le serveur avec le replay et confirmé par chaque joueur, visible dans CLASSEMENTS (Solo / Duo / Trio), sur la page du niveau et à la fin de la partie ; les niveaux EXTRÊME gardent leur classement à la progression.",
+    "Une invitation n'apparaît plus plusieurs fois : réinviter un ami rafraîchit son invitation et sa notification.",
+    "L'hôte peut annuler une invitation (« Annuler l'invitation ») : l'ami ne la voit plus et ne peut plus entrer avec elle.",
+    "Salons publics ou privés : un salon public apparaît dans « Salons publics » pour tous les joueurs connectés jusqu'à ce qu'il soit complet ou commencé ; des joueurs qui se sont bloqués ne voient jamais leurs salons.",
+    "Les invitations d'un administrateur à un test d'Asterion s'affichent aussi dans COOPÉRATION › Invitations reçues, avec « Accepter et rejoindre » et « Refuser ».",
+    "Coopération et raids : un joueur réanimé revient avec tous ses cœurs (et toujours 2 s d'invulnérabilité).",
+    "Coopération et raids : une tablette de pouvoir n'arrête plus tout le monde : seul le joueur qui choisit est mis à l'écart (immobile et intouchable), avec la même fenêtre qu'en solo ; les autres continuent.",
+    "Pause de la coopération et des raids : « Touches de ce niveau » et « Commandes » (sur un même PC, les touches de chaque joueur).",
+    "Coopération : « Rejouer en équipe » n'est plus jamais grisé — sur un même PC une nouvelle tentative, en ligne et en réseau local retour au salon sur le même niveau, avec ce qu'il faut faire.",
+    "Coopération et raids : les coéquipiers sont nettement transparents, avec leur liseré et leur nom, « Vous » au-dessus de votre personnage ; sur un même PC, chacun opaque avec son liseré et « J1 », « J2 »…",
+    "Coopération : le HUD reprend les cœurs, l'énergie et les pouvoirs du solo (en ligne, votre propre HUD du solo, les coéquipiers à droite) ; raids : les cœurs dans le panneau du groupe.",
+    "Raid simulé : à terre, regarder un autre groupe garde votre place ; une fois réanimé, la vue et les commandes reviennent tout de suite (plus de blocage en spectateur), et le pilote automatique ne compte plus le temps passé à terre.",
+    "Raids : le panneau des contributions reste utilisable au clavier, à la manette et à la souris, même en regardant un autre groupe (vérifié par un test).",
+    "Coopération : après une tentative finie, le salon ne propose plus « Revenir dans la partie » (seulement pour une partie coupée en cours).",
+    "« Regarder » (SOCIAL › Amis) suit maintenant un ami en raid (Asterion : raid de clan ou événement mondial) ou dans un salon de coopération en ligne : la partie de son groupe rejouée depuis le relais, caméra sur l'ami, ◀ ▶ pour ses coéquipiers, caméra libre ; mêmes règles que pour la partie solo, et l'ami n'est jamais prévenu.",
+    "Classements : L'Arène des Échos, Le Cœur de l'Étoile, La Caldeira et les quatre niveaux de Pyralis retrouvent leur classement, leur course à la vérification (Solo, Duo, Trio) et l'envoi des records ; les défis du jour sont de nouveau tirés."
+  ],
   "2.120.0": [
     "IA du TAS : les plateformes mobiles et l'horloge des zones. L'IA mesure où une course perd du temps aux plateformes mobiles (à les attendre, tombée, à remonter) avec l'horloge de leur zone, et peut proposer aux essayeurs des plans d'embarquement qui les prennent au bon moment de leur cycle. Mesuré (neuf paires d'entraînements de 20 min sur sylvanox_01 et pyralis_04) : ils passent les plateformes plus tôt quand une amélioration change leur phase, mais ne gagnent pas en moyenne ; ils restent donc éteints par défaut (--platforms)."
   ],

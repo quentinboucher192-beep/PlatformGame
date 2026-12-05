@@ -17,6 +17,8 @@
 #include "ui/online/OnlineWidgets.h"
 #include "ui/online/RatingWidgets.h"
 #include "ui/screens/ChallengeRewardsUi.h"
+#include "ui/screens/CoopBoards.h"
+#include "ui/screens/CoopLobbyParts.h"
 #include "ui/screens/CosmeticFx.h"
 #include "ui/widgets/CosmicStyle.h"
 #include "ui/screens/Navigation.h"
@@ -233,6 +235,7 @@ private:
     void requestAll() {
         requestBoard(false);
         requestRace();
+        requestTeamTime();  // 2.121
         requestGlobe();
         if (!g_.online.usable()) return;
         // The players' rating of the selected level and its number of comments (2.19).
@@ -698,6 +701,21 @@ private:
         }
         float y = zoneC_.y + ui.s(60);
         float x = zoneC_.x + ui.s(12), w = zoneC_.w - ui.s(24);
+        // 2.121 (docs/COOP.md § 13): a level that is not EXTRÊME (NIVEAU tab): Solo, or the teams by time (Duo, Trio).
+        if (teamLevel()) {
+            int sz = teamSize_ - 1;
+            if (coopui::segmented(ui, "teamsize", {x, y, w, ui.s(34)}, {"Solo", "Duo", "Trio"}, sz) && sz + 1 != teamSize_) {
+                teamSize_ = sz + 1;
+                selectedRow_ = -1;
+                requestTeamTime();
+            }
+            y += ui.s(40);
+        }
+        if (showTeamTime()) {
+            drawTeamTimeZone(x, y, w);
+            ui.popId();
+            return;
+        }
         // Filters. An EXTRÊME level (NIVEAU tab) offers its race first, as one more category:
         // the race has no period, its place holds Solo / Duo / Trio (coop EXTRÊME: 2 or 3 players).
         const bool raceLvl = raceLevel(), race = showRace();
@@ -778,6 +796,156 @@ private:
             drawBoardFooter({zoneC_.x, zoneC_.bottom() - footerH, zoneC_.w, footerH});
         }
         ui.popId();
+    }
+
+    // ------------------------------------------------- 2.121: the teams' time boards of a level that is not EXTRÊME
+
+    /// The NIVEAU tab on a level that is not EXTRÊME (an installed one): Solo, Duo or Trio.
+    bool teamLevel() {
+        const RankedLevel* l = level();
+        return tab_ == TabLevel && l && l->entry && !isExtreme(*l);
+    }
+    bool showTeamTime() { return teamLevel() && teamSize_ > 1; }
+
+    /// GET /coop/times/board of this game's version of the level (its fingerprint), Duo or Trio.
+    void requestTeamTime() {
+        const RankedLevel* l = level();
+        if (!l || !showTeamTime() || !g_.online.usable()) return;
+        if (teamTime_.levelId != l->id || teamTime_.size != teamSize_) {
+            const int keep = teamTime_.generation;
+            teamTime_ = RaceBoardState{};
+            teamTime_.generation = keep;
+            teamTime_.levelId = l->id;
+            teamTime_.size = teamSize_;
+        }
+        const int gen = ++teamTime_.generation;
+        teamTime_.loading = true;
+        coopboard::Ref ref;
+        ref.kind = "official";
+        ref.levelId = l->id;
+        ref.size = teamSize_;
+        if (const LevelFingerprint* fp = g_.online.fingerprints().get(g_.content, l->id); fp && !fp->hash.empty()) ref.levelHash = fp->hash;
+        g_.online.get(coopboard::query(ref), OnlineService::guard(life_, [this, gen](const ApiResult& r) {
+            if (gen != teamTime_.generation) return;
+            teamTime_.loading = false;
+            teamTime_.loaded = true;
+            if (!r.ok) {
+                teamTime_.error = r.message;
+                return;
+            }
+            teamTime_.error.clear();
+            teamTime_.fromCache = r.fromCache;
+            teamTime_.age = r.cacheAgeSeconds;
+            teamTime_.data = r.data;
+        }));
+    }
+
+    bool teamTimeCurrent() const { return level() && teamTime_.levelId == level()->id && teamTime_.size == teamSize_; }
+
+    /// The rule, the search, the teams by time and the footer (in place of the categories, the periods and the records).
+    void drawTeamTimeZone(float x, float y, float w) {
+        UIContext& ui = g_.ui;
+        const std::string rule = teamSize_ >= 3 ? "Meilleur temps de chaque équipe de trois, niveau terminé" : "Meilleur temps de chaque équipe de deux, niveau terminé";
+        ui.label(ui.elide(rule, FontFace::Body, ui.fitFont(rule, FontFace::Body, 15, w, 0.8f), w), {x, y + ui.s(10)}, ui.fitFont(rule, FontFace::Body, 15, w, 0.8f),
+                 ui.theme().text, Align::Left, FontFace::Body, VAlign::Middle);
+        y += ui.s(24);
+        const std::string note = "Une équipe = ses joueurs exacts · jamais mélangé au solo";
+        ui.label(ui.elide(note, FontFace::Body, 14, w), {x, y + ui.s(8)}, 14, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
+        y += ui.s(24);
+        std::string before = search_;
+        ui.textField("search", {x, y, w, ui.s(34)}, search_, "Rechercher un pseudonyme…", 20);
+        if (search_ != before) searchDirty_ = 0.5f;
+        y += ui.s(40);
+        ui.label("#", {x + ui.s(14), y + ui.s(8)}, 14, ui.theme().textDim, Align::Center, FontFace::Bold, VAlign::Middle);
+        ui.label("ÉQUIPE", {x + ui.s(84), y + ui.s(8)}, 14, ui.theme().textDim, Align::Left, FontFace::Bold, VAlign::Middle);
+        ui.label("TEMPS", {x + w - ui.s(8), y + ui.s(8)}, 14, ui.theme().textDim, Align::Right, FontFace::Bold, VAlign::Middle);
+        y += ui.s(18);
+        const float footerH = ui.s(84);
+        const Rect list{x, y, w, zoneC_.bottom() - footerH - y};
+        drawTeamTimeEntries(list);
+        drawTeamTimeFooter({zoneC_.x, zoneC_.bottom() - footerH, zoneC_.w, footerH});
+    }
+
+    void drawTeamTimeEntries(const Rect& list) {
+        UIContext& ui = g_.ui;
+        if (drawUnusable(list)) return;
+        const bool current = teamTimeCurrent();
+        if (!current) requestTeamTime();
+        if (!current || (teamTime_.loading && !teamTime_.data.is_object())) {
+            drawSkeleton(list);
+            return;
+        }
+        if (!teamTime_.data.is_object()) {
+            drawEmpty(list, "Classement indisponible", teamTime_.error.empty() ? std::string("Classement indisponible.") : teamTime_.error);
+            UIContext::ButtonStyle st;
+            st.small = true;
+            if (ui.button("teamretry", {list.center().x - ui.s(90), list.center().y + ui.s(60), ui.s(180), ui.s(38)}, "Réessayer", st)) requestTeamTime();
+            return;
+        }
+        std::vector<const Json*> rows;
+        const auto rk = teamTime_.data.find("ranking");
+        const bool any = rk != teamTime_.data.end() && rk->is_array() && !rk->empty();
+        if (any)
+            for (const auto& e : *rk)
+                if (teamMatchesSearch(e)) rows.push_back(&e);
+        if (!any) {
+            drawEmpty(list, "Aucune équipe classée",
+                      teamSize_ >= 3 ? "Aucune équipe de trois n'a encore fini ce niveau : jouez-le en coopération (réseau local ou en ligne), chacun connecté à son compte."
+                                     : "Aucune équipe de deux n'a encore fini ce niveau : jouez-le en coopération (réseau local ou en ligne), chacun connecté à son compte.");
+            return;
+        }
+        if (rows.empty()) {
+            drawEmpty(list, "Aucun joueur trouvé", "Aucun joueur ne correspond à la recherche.");
+            return;
+        }
+        const float rowH = ui.s(46), gap = ui.s(5);
+        ui.beginScroll("teamtime", list, static_cast<float>(rows.size()) * (rowH + gap));
+        float y = list.y - ui.scrollOffset();
+        for (size_t i = 0; i < rows.size(); ++i) {
+            const Rect row{list.x, y, list.w - ui.s(10), rowH};
+            if (row.bottom() >= list.y - rowH && row.y <= list.bottom() + rowH) drawTeamEntry(*rows[i], row, static_cast<int>(i));
+            y += rowH + gap;
+        }
+        ui.endScroll();
+    }
+
+    void drawTeamTimeFooter(const Rect& f) {
+        UIContext& ui = g_.ui;
+        ui.separator({f.x + ui.s(12), f.y + ui.s(4)}, f.w - ui.s(24));
+        const bool current = teamTimeCurrent();
+        std::string info;
+        Color c = ui.theme().textDim;
+        if (current && teamTime_.fromCache) {
+            info = "Hors ligne · classement " + OnlineUi::ageText(teamTime_.age) + " (peut être ancien)";
+            c = ui.theme().warm;
+        } else if (current && teamTime_.data.is_object()) {
+            const Json rk = jfield(teamTime_.data, "ranking", Json::array());
+            const int n = rk.is_array() ? static_cast<int>(rk.size()) : 0;
+            info = std::to_string(n) + (n > 1 ? " équipes" : " équipe") + " · temps vérifiés avec le replay";
+        }
+        const float room = f.w - ui.s(28);
+        if (!info.empty()) {
+            const float fs = ui.fitFont(info, FontFace::Body, 15, room);
+            ui.label(ui.elide(info, FontFace::Body, fs, room), {f.x + ui.s(14), f.y + ui.s(26)}, fs, c, Align::Left, FontFace::Body, VAlign::Middle);
+        }
+        const Rect refresh{f.right() - ui.s(132), f.y + ui.s(40), ui.s(118), ui.s(32)};
+        std::string note;
+        if (!g_.online.loggedIn()) note = "Connectez-vous à Cosmic Online pour voir la place de votre équipe.";
+        else if (current && teamTime_.data.is_object()) {
+            const Json me = jfield(teamTime_.data, "me", Json());
+            const int pending = jget<int>(teamTime_.data, "my_pending", 0);
+            if (me.is_object()) note = "Votre équipe : n° " + std::to_string(jget<int>(me, "rank", 0)) + " en " + formatRunTime(jget<int64_t>(me, "time_ms", 0));
+            else if (pending > 0) note = std::to_string(pending) + (pending > 1 ? " tentatives d'équipe attendent leurs confirmations." : " tentative d'équipe attend ses confirmations.");
+        }
+        if (!raceMsg_.empty()) note = raceMsg_;  // a replay downloading, or why it cannot be watched
+        if (!note.empty()) {
+            const float nr = refresh.x - ui.s(12) - (f.x + ui.s(14));
+            const float fs = ui.fitFont(note, FontFace::Body, 15, nr);
+            ui.label(ui.elide(note, FontFace::Body, fs, nr), {f.x + ui.s(14), f.y + ui.s(56)}, fs, ui.theme().text, Align::Left, FontFace::Body, VAlign::Middle);
+        }
+        UIContext::ButtonStyle st;
+        st.small = true;
+        if (ui.button("refresh", refresh, "Actualiser", st)) requestAll();
     }
 
     // ------------------------------------------------- the race of an EXTRÊME level
@@ -943,10 +1111,12 @@ private:
         vst.enabled = raceFetching_.empty();
         if (ui.button("racerep" + std::to_string(index), vb, "", vst)) {
             raceFetching_ = runId;
-            watchRaceAttempt(g_, e, raceSize_, life_, [this](const std::string& m) {
+            auto said = [this](const std::string& m) {
                 raceMsg_ = m;
                 if (m != "Téléchargement du replay…") raceFetching_.clear();
-            });
+            };
+            if (showTeamTime()) coopboard::watchTime(g_, e, teamSize_, life_, said);  // 2.121: a team's time
+            else watchRaceAttempt(g_, e, raceSize_, life_, said);
         }
         const Vec2 c = vb.center();
         if (raceFetching_ == runId)
@@ -1031,7 +1201,8 @@ private:
         ui.r().fillRoundedRect(row, ui.s(6), me ? Color{18, 48, 74, 230} : Color{14, 22, 44, 200});
         if (accent.a > 0) ui.r().fillRoundedRect({row.x, row.y + ui.s(4), ui.s(4), row.h - ui.s(8)}, ui.s(2), accent);
         drawRankBadge(rank, row);
-        const std::string value = progressText(e);
+        const bool byTime = showTeamTime();  // 2.121: a team's time (a level that is not EXTRÊME)
+        const std::string value = byTime ? formatRunTime(jget<int64_t>(e, "time_ms", 0)) : progressText(e);
         const float rx = row.right() - ui.s(10);
         const float nx = row.x + ui.s(84);
         const float right =
@@ -1103,9 +1274,14 @@ private:
         }
         const int revives = jget<int>(e, "revives", 0);
         std::string sub = finished ? "Fini" : "";
-        sub += (sub.empty() ? "" : " · ") + std::to_string(revives) + (revives > 1 ? " réanimations" : " réanimation");
-        if (jget<bool>(e, "incomplete", false)) sub += " · équipe incomplète";
-        appendTimeAndDate(sub, e);
+        if (!byTime || revives > 0) sub += (sub.empty() ? "" : " · ") + std::to_string(revives) + (revives > 1 ? " réanimations" : " réanimation");
+        if (jget<bool>(e, "incomplete", false)) sub += (sub.empty() ? "" : " · ") + std::string("équipe incomplète");
+        if (byTime) {
+            if (const std::string at = jstr(e, "at"); at.size() >= 10)
+                sub += (sub.empty() ? "" : " · ") + at.substr(8, 2) + "/" + at.substr(5, 2) + "/" + at.substr(0, 4);
+        } else {
+            appendTimeAndDate(sub, e);
+        }
         const float sf = std::max(12.5f, 11.5f / ui.s(1.0f));
         ui.label(ui.elide(sub, FontFace::Body, sf, room), {nx, row.center().y + ui.s(10)}, sf,
                  jget<bool>(e, "incomplete", false) ? ui.theme().warm : ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
@@ -1886,6 +2062,8 @@ private:
     std::string raceFetching_, raceMsg_;  // 2.84: the attempt whose replay is downloading; what became of it
     std::map<std::string, bool> raceView_;  // the player's choice per EXTRÊME level: true = its race
     int raceSize_ = 1;                      // the race shown: 1 Solo, 2 Duo, 3 Trio
+    int teamSize_ = 1;                      // 2.121: a level that is not EXTRÊME: 1 Solo (its records), 2 Duo or 3 Trio (by time)
+    RaceBoardState teamTime_;               // 2.121: its Duo or Trio time board
 };
 
 }  // namespace

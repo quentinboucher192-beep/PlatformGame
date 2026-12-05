@@ -23,6 +23,7 @@
 #include "game/raid/RaidTestRelay.h"
 #include "ui/online/RaidWidgets.h"
 #include "ui/screens/Navigation.h"
+#include "ui/screens/RaidTestAnswer.h"
 
 namespace cosmic {
 
@@ -63,55 +64,20 @@ public:
                       false);
     }
 
-    /// What the test is, from its settings (the branch and zone named from this game's data).
-    static std::string describe(const Json& inv) {
-        const std::string mode = jstr(inv, "mode");
-        const auto c = raid::RelayedTestConfig::fromJson(mode, inv.value("config", Json::object()));
-        if (!c) return "Un test d'Asterion (réglages illisibles pour cette version du jeu : mettez-la à jour).";
-        if (c->fullRaid)
-            // §41: always seven groups, the raid's players spread over them.
-            return "Raid complet simulé : " + std::to_string(c->raidPlayers) + " joueurs en 7 groupes · vous jouez dans le Groupe " +
-                   std::to_string(jget<int>(inv, "group", 0) + 1) + " à la place d'un joueur simulé.";
-        std::string where = c->branch;
-        for (const raid::Branch* b : raid::Branch::all())
-            if (b->id == c->branch) {
-                const raid::ZoneInfo* z = b->zone(c->zone == raid::RaidRun::kArmory ? 0 : c->zone);
-                where = b->name + " · " + (c->zone == raid::RaidRun::kArmory ? std::string("Vestiaire") : z ? z->name : std::string("?"));
-            }
-        return "Une zone : " + where + " · " + std::to_string(c->players) + " places · vous jouez à la place d'un joueur simulé.";
-    }
-
+    /// 2.121: the answer is the same from the co-op lobby (RaidTestAnswer).
     void answer(const Json& inv, bool yes) {
         if (busy_) return;
         busy_ = true;
         error_.clear();
-        const std::string id = jstr(inv, "test_id");
-        if (!yes) {
-            g_.online.send("POST", "/api/v1/raid-tests/" + id + "/decline", Json::object(), OnlineService::guard(life_, [this](const ApiResult& r) {
-                               busy_ = false;
-                               if (!r.ok) error_ = r.message;
-                               load();
-                           }));
-            return;
-        }
-        g_.online.send("POST", "/api/v1/raid-tests/" + id + "/accept", {{"fingerprint", raid::testFingerprint()}},
-                       OnlineService::guard(life_, [this](const ApiResult& r) {
-                           busy_ = false;
-                           if (!r.ok) {
-                               error_ = r.message;
-                               load();
-                               return;
-                           }
-                           const Json t = r.data.value("test", Json::object());
-                           RaidTestJoin j;
-                           j.testId = jstr(t, "id");
-                           j.mode = jstr(t, "mode");
-                           j.fingerprint = jstr(t, "fingerprint");
-                           j.config = t.value("config", Json::object());
-                           j.adminName = jstr(t.value("admin", Json::object()), "username");
-                           j.group = jget<int>(r.data.value("invitation", Json::object()), "group", 0);
-                           g_.app.replaceTop(makeRaidTestJoin(g_, std::move(j)), 0.3f);
-                       }));
+        raidtest::answer(g_, life_, inv, yes, [this](const std::string& error, std::optional<RaidTestJoin> join) {
+            busy_ = false;
+            if (join) {
+                g_.app.replaceTop(makeRaidTestJoin(g_, std::move(*join)), 0.3f);
+                return;
+            }
+            error_ = error;
+            load();
+        });
     }
 
     void render(float) override {
@@ -158,17 +124,15 @@ public:
                 // The time left, at the right of the first line; who invites in what is left.
                 // An invitation accepted (its game left the test): only to come back while the test lasts.
                 const bool accepted = jstr(inv, "status") == "accepted";
-                const int64_t end = raids::parseUtc(jstr(inv, "expires_at")).value_or(now);
-                const int64_t left = accepted ? 1 : std::max<int64_t>(0, end - now);
-                char clock[24];
-                std::snprintf(clock, sizeof clock, "%d:%02d", static_cast<int>(left / 60), static_cast<int>(left % 60));
-                const std::string timeT = accepted ? std::string("acceptée") : left > 0 ? "expire dans " + std::string(clock) : std::string("expirée");
+                bool open = false;
+                const std::string timeT = raidtest::stateText(inv, now, &open);
+                const int64_t left = open ? 1 : 0;
                 const float tw = std::min(cw * 0.4f, textW(ui, timeT, 14, FontFace::Bold) + ui.s(4));
                 fit(ui, timeT, {card.right() - ui.s(16) - tw, card.y + ui.s(26)}, 14, tw, left > 0 ? kGold : kRed, FontFace::Bold);
                 const std::string admin = jstr(inv.value("admin", Json::object()), "username");
                 fit(ui, admin.empty() ? std::string("Un administrateur") : admin, {cx, card.y + ui.s(26)}, 19, cw - tw - ui.s(16), kText, FontFace::Bold,
                     Align::Left, true);
-                const auto what = wrap(ui, describe(inv), FontFace::Body, 15, cw, 2);
+                const auto what = wrap(ui, raidtest::describe(inv), FontFace::Body, 15, cw, 2);
                 drawLines(ui, what, {cx, card.y + ui.s(46)}, 15, ui.s(21), kDim);
                 const bool inv8 = jget<bool>(inv, "invincible", false);
                 fit(ui, inv8 ? "Invincible : oui (choisi par l'administrateur, qui peut le changer pendant le test)"

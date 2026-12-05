@@ -71,8 +71,13 @@ void TestSession::step(const InputFrame& adminIn, const std::vector<std::pair<in
         for (auto& [zone, b] : bots_) b.order(order);  // 2.78: the simulated players of every zone hear it
     }
     const InputFrame admin = bots::withoutOrder(adminIn);
-    // 2.77: the administrator AFK (no key held for 15 s): the AI plays their seat until they touch one.
-    if (adminSeated_) afk_ = admin.held != 0 || admin.pressed != 0 || admin.moveX != 0 || admin.moveY != 0 || admin.choice != 0 ? 0 : std::min(afk_ + 1, kAfkSteps + 1);
+    // 2.77: the administrator AFK (no key held for 15 s): the AI plays their seat until they touch one. Only counted while
+    // their player is in play: down (waiting for a revival, the keys doing nothing), set aside or away, nobody is AFK —
+    // revived after a long wait, the player had their own player back, never the AI's (« resté bloqué en spectateur »).
+    const GameWorld* own = run_.worldOf(run_.zoneOf(0));
+    const bool inPlay = own && own->teamSize() > 0 && own->member(0).presence == GameWorld::Presence::Playing;
+    if (adminSeated_ && inPlay)
+        afk_ = admin.held != 0 || admin.pressed != 0 || admin.moveX != 0 || admin.moveY != 0 || admin.choice != 0 ? 0 : std::min(afk_ + 1, kAfkSteps + 1);
     else afk_ = 0;
     uint32_t seats = 0;
     for (int s = 1; s < players_; ++s) seats |= 1u << s;
@@ -138,8 +143,9 @@ void TestSession::thinkByZone(uint32_t seats) {
         b.think(run_, frames_.data(), static_cast<int>(frames_.size()), seats & here, adminSeated_ && !autopilot() && run_.zoneOf(0) == z);
         // 2.75: a power offered to a simulated player (the armory's tablets): its answer, through its frame.
         const GameWorld& w = *run_.worldOf(z);
-        if (const auto& offer = w.powerOffer(); offer && offer->player >= 0 && offer->player < players_ && (((seats & here) >> offer->player) & 1u))
-            frames_[static_cast<size_t>(offer->player)].choice = b.choice(w, offer->player);
+        // Rules of cooperation 5: each one set aside answers its own (the others never wait).
+        for (int s = 0; s < players_ && s < w.teamSize(); ++s)
+            if (w.powerOfferFor(s) && (((seats & here) >> s) & 1u)) frames_[static_cast<size_t>(s)].choice = b.choice(w, s);
     }
     run_.focusZone(-1);
 }

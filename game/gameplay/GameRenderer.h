@@ -56,11 +56,16 @@ public:
     /// so that they never hide this computer's player. Every bit set (the default): all opaque.
     void setOpaquePlayers(uint32_t mask) { opaquePlayers_ = mask; }
     uint32_t opaquePlayers() const { return opaquePlayers_; }
-    /// The opacity of another player's body (display only; tests).
-    static constexpr float kOtherPlayerOpacity = 0.5f;
+    /// One PC with several players (display only): every player of this computer stays opaque, each with the outline of
+    /// its colour too (its « J1 » … tag over it: the HUD), so that nobody takes another for themselves.
+    void setOutlineOpaque(bool on) { outlineOpaque_ = on; }
+    bool outlineOpaque() const { return outlineOpaque_; }
+    /// The opacity of another player's body (display only; tests): clearly see-through (« je me confonds avec les
+    /// autres »: at 0.5 it was taken for this computer's own player).
+    static constexpr float kOtherPlayerOpacity = 0.35f;
     /// The opacity of the outline of its colour around it (display only; tests): only around its body
     /// (silhouetteOutline), never over it, so that its suit keeps its colours.
-    static constexpr uint8_t kOtherPlayerOutlineAlpha = 210;
+    static constexpr uint8_t kOtherPlayerOutlineAlpha = 235;
     /// 2.77, display only: where the soul of player `i` is drawn (its feet): it glides from where its
     /// player died to where it waits (GameWorld::TeamMember::soul), and again when it is moved (a liquid
     /// rising over it, a passage). `fallback` when it is not down.
@@ -85,6 +90,7 @@ private:
     const Texture* outlineOf(Renderer& r, const AnimationSet& set);
     std::vector<Color> teamColors_;
     uint32_t opaquePlayers_ = 0xFFFFFFFFu;
+    bool outlineOpaque_ = false;
     std::unordered_map<std::string, TexturePtr> outlines_;  // display: by sheet file (TexturePtr null: none)
     struct SoulGlide {
         bool seen = false;  // drawn once on its feet: its next soul glides from where it died

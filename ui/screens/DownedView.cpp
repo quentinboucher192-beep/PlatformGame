@@ -64,6 +64,13 @@ State stateOf(const GameWorld& w, int local, bool wiped) {
     return State::None;
 }
 
+bool viewBack(const GameWorld* own, int local, int watched, int follow, bool spectatorCamera) {
+    if (!own || local < 0 || local >= own->teamSize()) return false;
+    const GameWorld::Presence p = own->member(local).presence;
+    if (p != GameWorld::Presence::Playing && p != GameWorld::Presence::Aside) return false;  // still down, away: their choice
+    return watched >= 0 || follow != local || spectatorCamera;
+}
+
 Banner downBanner(const DownInfo& d) {
     Banner b;
     b.state = State::Down;

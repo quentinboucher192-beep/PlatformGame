@@ -209,6 +209,7 @@
    "ui/screens/OnlineLevelsScene.cpp": 1,
    "ui/screens/OnlineRankingScene.cpp": 2,
    "ui/screens/ProjectsScene.cpp": 1,
+   "ui/screens/RoomSpectateScene.cpp": 1,
    "ui/screens/SocialScene.cpp": 1,
    "ui/screens/SpectateScene.cpp": 1,
    "ui/screens/TutorialScenes.cpp": 1
@@ -503,7 +504,7 @@
   },
   "sounds/power_unlock.wav": {
    "game/enemies/EnemyMechanics.cpp": 1,
-   "game/gameplay/GameWorld.cpp": 1,
+   "game/gameplay/GameWorld.cpp": 2,
    "game/gameplay/entities/PickupEntities.cpp": 1,
    "ui/screens/ContentManagerScene.cpp": 1
   },
@@ -950,7 +951,7 @@
    "game/gameplay/Hud.cpp": 1,
    "game/gameplay/HudTeam.cpp": 1,
    "packaging/DependencyCollector.cpp": 1,
-   "ui/online/RaidHud.cpp": 1,
+   "ui/online/RaidHud.cpp": 2,
    "ui/screens/BossStatsScene.cpp": 1,
    "ui/screens/PauseMenu.cpp": 1,
    "ui/screens/PlanetMapScene.cpp": 2,
@@ -966,7 +967,6 @@
   "ui/icons_powers.png": {
    "editors/level_editor/LevelEditorPowerKeys.cpp": 1,
    "game/gameplay/Hud.cpp": 1,
-   "game/gameplay/HudTeam.cpp": 1,
    "game/gameplay/entities/PlatformEntities.cpp": 1,
    "packaging/DependencyCollector.cpp": 2,
    "ui/screens/BossTrainingScene.cpp": 1,

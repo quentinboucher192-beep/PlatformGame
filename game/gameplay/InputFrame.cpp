@@ -38,6 +38,16 @@ void stepTeam(GameWorld& world, const InputFrame* frames, int count, float dt) {
         if (choice == 0) return;
         world.resolvePowerOffer(choice);
     }
+    if (world.offersSetAside()) {
+        // Rules of cooperation 5 (raids included): each player set aside by a tablet answers with their own frame;
+        // an absent one (or a frame missing) leaves the power on its tablet. The others never wait.
+        for (int i = 0; i < world.teamSize(); ++i) {
+            if (!world.member(i).offer) continue;
+            uint8_t choice = i < count ? frames[i].choice : 0;
+            if (choice == 0 && (i >= count || (frames[i].flags & (InputFrame::Standby | InputFrame::Vacant)))) choice = InputFrame::kChoiceLeave;
+            if (choice != 0) world.resolvePowerOffer(i, choice);
+        }
+    }
     PlayerInput inputs[GameWorld::kMaxTeam];
     bool standby[GameWorld::kMaxTeam] = {};
     bool vacant[GameWorld::kMaxTeam] = {};
