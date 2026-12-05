@@ -45,6 +45,8 @@ joueurs de chaque instance. La phase 3 (2.68) ouvre la Main : le gigaboss **Pyro
 <p align="center"><img src="media/asterion_film.gif" width="600" alt="Film d'Asterion : le titan se lève et rugit, « Le Dévoreur de mondes »"></p>
 <p align="center"><sub>Deux moments du mini-film d'Asterion (§4).</sub></p>
 
+Le raid 2, « L'Horloger » (le Dôme, ses six mondes, la Serre d'Avant et ses quatre missions) : [docs/HORLOGER.md](HORLOGER.md).
+
 ## 1. La branche (maquette « Branche »)
 
 | Zone | Nom | Ce qu'on y fait | Passages |

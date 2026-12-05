@@ -99,6 +99,9 @@ void CombatZoneEntity::init(GameWorld& w) {
                     const EnemyDefinition* d = w.enemyDefinition(o.propStr("enemy", "glowmite"));
                     if (o.prop<bool>("boss", false) || (d && d->isBoss)) ambush_ = false;
                 }
+    // Raid 2 (docs/HORLOGER.md): an arena its level marks « ambush » stays one with guardians of the campaign in its waves (its
+    // mini-bosses): its waves and its arrows, never a boss's fight (none of them is « boss »: no title, no camera on it).
+    if (obj_.prop<bool>("ambush", false) && !waves_.empty()) ambush_ = true;
 }
 
 void CombatZoneEntity::setDoors(GameWorld& w, bool open) {

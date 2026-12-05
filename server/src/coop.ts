@@ -39,6 +39,8 @@ import { notify } from "./notifications";
 import { RULES, rateLimit } from "./ratelimit";
 import { branchMaskOf } from "./raidZones";
 import { heartPackFor, isHeart } from "./raidHeart";
+import { isHorlogerBranch } from "./raidHorlogerCatalog";
+import { worldBossPackFor } from "./raidHorloger";
 import { HASH_RE, LEVEL_ID_RE, Validator } from "./validate";
 import {
     CHAT_MAX_CHARS,
@@ -1160,6 +1162,7 @@ export class CoopRoom extends DurableObject<Bindings> {
         try {
             mask = await branchMaskOf(this.env.DB, raid.event_id, raid.branch);
             if (isHeart(raid.branch)) heart = await heartPackFor(this.env.DB, raid.event_id, raid.instance_id); // 2.74 (phase 6)
+            else if (isHorlogerBranch(raid.branch)) heart = await worldBossPackFor(this.env.DB, raid.event_id, raid.branch, raid.instance_id); // raid 2
         } catch {
             return; /* before migration 0142 */
         }

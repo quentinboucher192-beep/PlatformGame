@@ -447,3 +447,12 @@ value
 whole
 research
 short
+# Raid 2 (L'Horloger) : noms d'animations des pièces et des engrenages, rôle d'un objectif, identifiants d'interface et des joueurs simulés
+folle
+lent
+ressort
+tord
+tourne
+mission
+world{0}
+{0}lever

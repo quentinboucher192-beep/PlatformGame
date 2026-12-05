@@ -1,0 +1,56 @@
+#pragma once
+// Raid 2 « L'HORLOGER » (docs/HORLOGER.md): LE DÔME, the hub of the raid. The centre of the watch: its six worlds laid out as
+// the hours of a dial, each with its state of repair and the state of its boss (asleep, awake, fallen); a world chosen, its
+// panel (its law of time, its repair, its missions and who did them, its boss, the groups in it) and « Entrer dans le
+// monde ». A world without a map yet is closed, its reason said; the final route and l'Innommé in the dial's centre, sealed
+// until the six bosses fell. Keyboard (arrows, Entrée, Échap), gamepad (stick, A, B) and mouse; every text measured.
+//
+// Two ways in: the administrators' local test (ADMINISTRATION › Raids › « L'Horloger »: the worlds' states kept for the
+// session, the world played as « Tester le raid » plays a zone: raid::TestSession, its simulated players; nothing is sent)
+// and an event of the server (GET /raids/events/{id}/horloger; « Entrer » asks POST …/horloger/worlds/{part}/join).
+
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "engine/core/Math.h"
+#include "game/raid/Horloger.h"
+#include "ui/screens/Navigation.h"
+
+namespace cosmic {
+
+class GameServices;
+class Scene;
+class UIContext;
+
+struct HorlogerDomeSetup {
+    std::string eventId;  // "": the administrators' local test
+    RaidTestSetup test;   // the local test: its settings (the world and its zone are set by the Dôme)
+};
+std::unique_ptr<Scene> makeHorlogerDome(GameServices& g, HorlogerDomeSetup setup);
+/// The hub of a raid by its catalogue's « hub » (ADMINISTRATION › Raids opens it without naming a raid): « dome », the Dôme
+/// in the administrators' local test; null for another one.
+std::unique_ptr<Scene> makeRaidHub(GameServices& g, const std::string& hub, RaidTestSetup test);
+
+namespace horlogerdome {
+
+/// Where everything of the Dôme goes on a screen of W × H (measured: nothing overlaps, everything inside the screen).
+struct Layout {
+    Rect title, note;
+    Vec2 centre;
+    float radius = 0.0f;
+    std::vector<Rect> nodes;   // each world's picture, in the order of the hours
+    std::vector<Rect> labels;  // under or beside it: its name and its line (repair, boss)
+    Rect core;                 // the dial's centre: the final route and l'Innommé
+    Rect panel;                // the world chosen
+    std::vector<Rect> rows;    // the panel's lines as drawn
+    Rect enter, back;
+    Rect keys;
+};
+Layout layout(UIContext& ui, const raid::DomeState& d, int selected, float W, float H);
+/// The lines of the panel of world `k` (French; translated as they are drawn), for the tests.
+std::vector<std::string> panelLines(const raid::DomeState& d, int k);
+
+}  // namespace horlogerdome
+
+}  // namespace cosmic

@@ -503,7 +503,9 @@ public:
     /// Damages enemies overlapping `area`; returns how many were hit.
     int damageEnemies(const Rect& area, const DamageInfo& dmg, const void* source = nullptr);
     /// Lets power-sensitive entities react (gates, receptors).
-    bool powerHit(const std::string& power, const Rect& area);
+    /// `tag`: the attack it comes from when it is not the one in scope (a shot in flight: its own; 0 = attackTag()). It only
+    /// tells powerHitObserver whose it is: nothing of the game reads it.
+    bool powerHit(const std::string& power, const Rect& area, uint32_t tag = 0);
     bool damagePlayer(const DamageInfo& dmg);
     void onEnemyKilled(Enemy& e);
 
@@ -551,6 +553,9 @@ public:
     void emit(const std::string& source, const std::string& trigger, const Json& params = Json::object());
     /// Optional listener of every emitted event (replay recording); never changes the game.
     std::function<void(const std::string& source, const std::string& trigger)> eventObserver;
+    /// Raid 2 (docs/HORLOGER.md): optional listener of every blow and shot of the players that reaches the level (power,
+    /// area, the attack's tag): the keys of a world's missions are wound by them (game/raid/Missions). Never changes the game.
+    std::function<void(const std::string& power, const Rect& area, uint32_t tag)> powerHitObserver;
     void setCheckpoint(const std::string& id, Vec2 feet);
     Vec2 respawnPoint() const { return respawn_; }
     const std::string& checkpointId() const { return checkpointId_; }

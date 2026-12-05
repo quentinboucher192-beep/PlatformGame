@@ -1,0 +1,32 @@
+{
+  "format": "cosmic.raid_body",
+  "version": 1,
+  "raid": "horloger",
+  "comment": "Raid 2, the Clockmaker (docs/HORLOGER.md), as the game presents it (game/raid/RaidCatalog: ADMINISTRATION > Raids). Its worlds and their maps are in data/raids/horloger/ (tools/levelgen/raid_horloger.py); this file only gives its title, pitch, art (crops of an existing image), format (the raid lasts two hours), difficulty range and parts: the six worlds (each with its guardian), the final route and the Nameless (its heart: the last fight). The hub: its worlds are chosen in the Dome. Reserved to the administrators' tests while it is not complete: the server never publishes one of its events.",
+  "catalog": {
+    "order": 2,
+    "title": "L'Horloger, la montre des six mondes",
+    "name": "L'Horloger",
+    "subtitle": "La montre des six mondes",
+    "description": "Une montre grande comme une lune près de Lyse : six mondes brisés sous son dôme. Les clans réparent ensemble chaque monde, mission après mission, puis affrontent son gardien, jusqu'à l'atelier de l'Horloger.",
+    "icon": {"image": "ui/films/asterion_balancier.png", "crop": [120, 40, 80, 80]},
+    "poster": {"image": "ui/films/asterion_balancier.png", "crop": [85, 36, 150, 108]},
+    "formats": [
+      {"id": "standard", "name": "Standard", "minutes": [120, 120]}
+    ],
+    "default_format": "standard",
+    "difficulty": {"lowest": 1, "highest": 5, "default": 3},
+    "heart": {"part": "innomme", "label": "l'Innommé"},
+    "hub": "dome"
+  },
+  "parts": [
+    {"id": "horloger_serre", "name": "LA SERRE D'AVANT", "boss": "Le Jardinier", "description": "Le monde des lianes qui poussent trop vite. Réparé, il ouvre l'arène du Jardinier."},
+    {"id": "horloger_glacier", "name": "LE GLACIER DE DEMAIN", "boss": "Le Colosse de givre", "description": "Le monde où la neige tombe au ralenti (sa carte vient à la prochaine étape)."},
+    {"id": "horloger_forge", "name": "LA FORGE EN BOUCLE", "boss": "Le Forgeron-fourneau", "description": "Le monde qui recommence sans fin la même heure (sa carte vient à la prochaine étape)."},
+    {"id": "horloger_ruines", "name": "LES RUINES D'AETHRA", "boss": "Le Pèlerin", "description": "Le monde des pierres qui remontent à rebours (sa carte vient à la prochaine étape)."},
+    {"id": "horloger_archives", "name": "LES ARCHIVES FIGÉES", "boss": "Le Bibliothécaire", "description": "Le monde figé entre deux secondes (sa carte vient à la prochaine étape)."},
+    {"id": "horloger_cadran", "name": "LE CADRAN CENTRAL", "boss": "La Sentinelle", "description": "Le cadran pour sol, son aiguille longue comme une rue (sa carte vient à la prochaine étape)."},
+    {"id": "horloger_montee", "name": "LA MONTÉE VERS L'ATELIER", "description": "Le parcours final, sans embuscade, ouvert quand les six gardiens sont tombés."},
+    {"id": "innomme", "name": "L'INNOMMÉ", "description": "Le vrai maître, hors du temps : le dernier combat, partagé par tous les groupes."}
+  ]
+}

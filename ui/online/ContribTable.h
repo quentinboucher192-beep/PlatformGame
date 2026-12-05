@@ -74,6 +74,9 @@ struct Row {
     std::string tag;   // 2.79: its group (« G3 ») after its name, in a table of several groups
     /// 2.79: its damage zone by zone (tenths, every enemy), shown under its row when it is opened.
     std::vector<std::pair<std::string, int64_t>> zoneDamage;
+    /// Raid 2 (docs/HORLOGER.md): the missions of the world it took part in (their names: who did which mission), listed
+    /// first when its row is opened.
+    std::vector<std::string> missions;
 };
 
 struct Table {

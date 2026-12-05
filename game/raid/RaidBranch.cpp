@@ -18,6 +18,16 @@ Rect rectOf(const Json& a) {
 }
 }  // namespace
 
+const char* missionKindId(MissionKind k) {
+    switch (k) {
+        case MissionKind::Carry: return "carry";
+        case MissionKind::Wind: return "wind";
+        case MissionKind::Hold: return "hold";
+        case MissionKind::Defend: return "defend";
+    }
+    return "carry";
+}
+
 bool Branch::parseCatalog(const Json& j, std::string* error) {
     auto fail = [&](const std::string& e) {
         if (error) *error = e;
@@ -27,6 +37,7 @@ bool Branch::parseCatalog(const Json& j, std::string* error) {
     id = jstr(j, "id");
     name = jstr(j, "name");
     gigaboss = jstr(j, "gigaboss");
+    raid = jstr(j, "raid", "asterion");  // raid 2: « horloger »
     revision = jget<int>(j, "revision", 0);
     startZone = jget<int>(j, "start_zone", 1);
     generatorsNeeded = jget<int>(j, "generators_needed", 2);
@@ -63,6 +74,8 @@ bool Branch::parseCatalog(const Json& j, std::string* error) {
         i.optional = jget<bool>(o, "optional", false);
         i.role = jstr(o, "role");
         i.pair = jstr(o, "pair");
+        i.mission = jstr(o, "mission");  // raid 2
+        i.weight = jget<int>(o, "weight", 0);
         if (i.index != static_cast<int>(objectives.size()) || i.index >= kLinkBit0) return fail("objectifs de la branche dans le désordre");
         objectives.push_back(i);
     }
@@ -136,8 +149,22 @@ const Branch* Branch::builtin(const std::string& part) {
     if (it == loaded.end()) {
         auto b = std::make_unique<Branch>();
         const bool safe = !part.empty() && part.find_first_not_of("abcdefghijklmnopqrstuvwxyz_") == std::string::npos;
-        if (!safe || !b->load(Paths::dataDir() / "raids" / "asterion" / part)) b.reset();
-        if (b) {
+        // Raid 2 (docs/HORLOGER.md): « horloger_<dir> » is a world of the Échappement (data/raids/horloger/<dir>); its
+        // revision with the raid's (horloger.json), as a branch has the titan's.
+        const bool world = safe && part.rfind("horloger_", 0) == 0;
+        const std::filesystem::path dir = world ? Paths::dataDir() / "raids" / "horloger" / part.substr(9) : Paths::dataDir() / "raids" / "asterion" / part;
+        if (!safe || !b->load(dir)) b.reset();
+        if (b && world) {
+            b->part = part;
+            if (auto h = FileUtil::loadJson(Paths::dataDir() / "raids/horloger/horloger.json")) {
+                b->titanRevision = jget<int>(*h, "revision", 0);
+                for (const auto& wj : h->value("worlds", Json::array()))
+                    if (jstr(wj, "part") == part) {
+                        b->law = jstr(wj, "law");
+                        b->calm = jstr(wj, "calm");
+                    }
+            }
+        } else if (b) {
             b->part = part;
             if (auto titan = FileUtil::loadJson(Paths::dataDir() / "raids/asterion/titan.json")) b->attachTitan(*titan);
         }
@@ -181,6 +208,7 @@ const EffectInfo* Branch::effect(const std::string& eid) const {
 }
 
 bool Branch::hazardOff(int zid, uint32_t mask) const {
+    if (horloger() && repaired(mask)) return true;  // raid 2: the world repaired, its law of time calms down
     for (const auto& e : effects)
         if (e.kind == "hazard_off" && on(mask, e) && e.inZone(zid)) return true;
     return false;
@@ -231,6 +259,8 @@ LockText Branch::lockText(const std::string& lock) const {
         const EffectInfo* e = effect(lock.substr(5));
         return {"une autre branche du titan l'ouvre", e ? e->label : std::string(), "fermé : une autre branche du titan l'ouvre"};
     }
+    if (lock == "repair")  // raid 2 (the catalogs say it too: lock_texts)
+        return {"le portail s'ouvre quand le monde est réparé", "Le monde est réparé : le portail du puits s'ouvre !", "réparer le monde (toutes ses missions)"};
     return {};
 }
 
@@ -286,6 +316,13 @@ const std::vector<const Branch*>& Branch::all() {
     return list;
 }
 
+const Branch* Branch::byId(const std::string& bid) {
+    for (const Branch* b : all())
+        if (b->id == bid) return b;
+    if (bid.rfind("horloger_", 0) == 0) return builtin(bid);  // raid 2: a world (its id is its part)
+    return nullptr;
+}
+
 const ZoneInfo* Branch::zone(int zid) const {
     if (zid == 0) return armoryLevel ? &armoryInfo : nullptr;  // 2.75: the armory
     if (zid == kLairArmory) return lairArmoryLevel ? &lairArmoryInfo : nullptr;  // 2.78
@@ -325,8 +362,43 @@ bool Branch::shortcut(uint32_t mask) const {
     return false;
 }
 
+int Branch::repair(uint32_t mask) const {
+    int total = 0, sum = 0;
+    for (const auto& o : objectives) {
+        if (o.role != "mission") continue;
+        total += std::max(0, o.weight);
+        if (done(mask, o.index)) sum += std::max(0, o.weight);
+    }
+    return total > 0 ? std::clamp(sum * 100 / total, 0, 100) : 0;
+}
+
+bool Branch::repaired(uint32_t mask) const {
+    bool any = false;
+    for (const auto& o : objectives) {
+        if (o.role != "mission") continue;
+        any = true;
+        if (!done(mask, o.index)) return false;
+    }
+    return any;
+}
+
+std::vector<const ObjectiveInfo*> Branch::missions() const {
+    std::vector<const ObjectiveInfo*> out;
+    for (const auto& o : objectives)
+        if (o.role == "mission") out.push_back(&o);
+    return out;
+}
+
 bool Branch::lockOpen(const std::string& lock, uint32_t mask) const {
     if (lock.empty()) return true;
+    if (lock == "repair") {
+        // Raid 2: the portal of a world opens once it is repaired (every mission) and every ambush of it beaten (never one
+        // left behind: titan 9's rule); the server's raidHorloger.ts reads the same.
+        if (!repaired(mask)) return false;
+        for (const auto& o : objectives)
+            if (o.role == "ambush" && !done(mask, o.index)) return false;
+        return true;
+    }
     if (lock == "generators") return generators(mask) >= generatorsNeeded;
     if (lock == "shortcut") return shortcut(mask);
     if (lock.rfind("objective:", 0) == 0) return done(mask, objectiveIndex(lock.substr(10)));
@@ -449,6 +521,56 @@ ZoneRules parseZoneRules(const LevelData& level, const Branch& b) {
     }
     for (const auto& c : raid.value("checkpoints", Json::array()))
         if (c.is_string()) z.checkpoints.push_back(c.get<std::string>());
+    // Raid 2 (docs/HORLOGER.md): the world's well and its missions.
+    const Json well = raid.value("well", Json());
+    if (well.is_object()) {
+        z.well.present = true;
+        z.well.rect = rectOf(well.value("rect", Json()));
+        z.well.mechanism = rectOf(well.value("mechanism", Json()));
+        z.well.portal = jstr(well, "portal");
+        for (const auto& b : well.value("balconies", Json::array())) z.well.balconies.push_back(rectOf(b));
+    }
+    for (const auto& m : raid.value("missions", Json::array())) {
+        MissionRules r;
+        r.id = jstr(m, "id");
+        r.index = b.objectiveIndex(r.id);
+        if (r.index < 0) continue;
+        const std::string kind = jstr(m, "kind");
+        r.kind = kind == "wind" ? MissionKind::Wind : kind == "hold" ? MissionKind::Hold : kind == "defend" ? MissionKind::Defend : MissionKind::Carry;
+        r.label = jstr(m, "label");
+        if (const ObjectiveInfo* o = b.objective(r.id); o && r.label.empty()) r.label = o->label;
+        r.piece = jstr(m, "piece", "rouage");
+        for (const auto& a : m.value("ambushes", Json::array()))
+            if (a.is_string()) {
+                r.ambushes.push_back(a.get<std::string>());
+                r.ambushIndex.push_back(b.objectiveIndex(r.ambushes.back()));
+            }
+        r.target = z.well.mechanism;  // Carry: the central mechanism
+        if (m.contains("mechanism")) r.target = rectOf(m.value("mechanism", Json()));
+        if (m.contains("lever")) r.target = rectOf(m.value("lever", Json()));
+        for (const auto& p : m.value("pieces", Json::array()))
+            if (p.is_array() && p.size() == 2) r.pieces.push_back({p[0].get<float>(), p[1].get<float>()});
+        r.need = std::clamp(jget<int>(m, "need", static_cast<int>(r.pieces.size())), 0, static_cast<int>(r.pieces.size()));
+        for (const auto& k : m.value("keys", Json::array())) r.keys.push_back(rectOf(k));
+        r.seconds = std::clamp(jget<float>(m, "seconds", r.seconds), 3.0f, 600.0f);
+        for (const auto& p : m.value("plates", Json::array()))
+            r.plates.push_back({rectOf(p.value("rect", Json())), std::clamp(jget<int>(p, "players", 1), 1, kMaxInstancePlayers)});
+        r.hp = std::clamp(jget<int>(m, "hp", r.hp), 1, 10000);
+        r.radius = std::clamp(jget<float>(m, "radius", r.radius), 8.0f, 1000.0f);
+        r.damage = std::clamp(jget<int>(m, "damage", r.damage), 0, 1000);
+        r.every = std::clamp(jget<float>(m, "every", r.every), 2.0f, 600.0f);
+        for (const auto& wv : m.value("waves", Json::array())) {
+            std::vector<MissionSpawn> wave;
+            for (const auto& e : wv) {
+                const Json at = e.value("at", Json());
+                if (at.is_array() && at.size() == 2) wave.push_back({jstr(e, "enemy"), {at[0].get<float>(), at[1].get<float>()}});
+            }
+            if (!wave.empty()) r.waves.push_back(std::move(wave));
+        }
+        if (r.kind == MissionKind::Carry && r.pieces.empty()) continue;
+        if (r.kind == MissionKind::Wind && r.keys.empty()) continue;
+        z.missions.push_back(std::move(r));
+    }
     const Json sealed = raid.value("sealed", Json());
     if (sealed.is_object()) {
         z.sealedDoor = jstr(sealed, "door");
@@ -463,6 +585,9 @@ ZoneRules parseZoneRules(const LevelData& level, const Branch& b) {
         z.arena.door = jstr(arena, "door");
         const Json entry = arena.value("entry", Json());
         if (entry.is_array() && entry.size() == 2) z.arena.entry = {entry[0].get<float>(), entry[1].get<float>()};
+        z.arenaBoss = jstr(arena, "boss");  // raid 2: the enemy it waits for (« jardinier »)
+        const Json bossAt = arena.value("boss_at", Json());
+        if (bossAt.is_array() && bossAt.size() == 2) z.arenaBossAt = {bossAt[0].get<float>(), bossAt[1].get<float>()};
     }
     // 2.68: the gigaboss of the zone, its vents and its weak points.
     const Json giga = raid.value("gigaboss", Json());

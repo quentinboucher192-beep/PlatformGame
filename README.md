@@ -327,6 +327,17 @@ par-dessus un niveau). Sa dernière carte, « ILS ÉTAIENT LÀ », **écrit le n
 
 Tout le détail : [docs/RAIDS.md](docs/RAIDS.md) (§15 « Fiabilité, charge et anti-triche »).
 
+### Raid 2 « L'Horloger » : l'ossature (tests des administrateurs)
+
+Une montre grande comme une lune, **six mondes** sous son dôme comme les heures d'un cadran, réparés **ensemble** par les
+clans, mission après mission, avant leur gardien. Cette étape pose l'ossature de bout en bout sur **la Serre d'Avant** :
+**le Dôme** (l'état de réparation de chaque monde et de son gardien, qui a fait quelle mission), une carte de **5 étages ×
+5 secteurs** autour d'un **puits central** où l'on voit le mécanisme se réparer, des embuscades à **plusieurs mini-boss**,
+**quatre missions** jouées dans la simulation (porter des pièces sans dash ni tir, remonter les clés toutes en même temps,
+tenir les plaques pendant qu'un autre actionne le levier, défendre une réparation qui recule quand le mécanisme est trop
+abîmé), le film du monde réparé, le portail, le vestiaire et la porte **scellée** de l'arène du Jardinier. Réservé aux
+tests des administrateurs tant que le raid n'est pas complet. Détails : [docs/HORLOGER.md](docs/HORLOGER.md).
+
 ### Dans un raid : zones, carte, HUD et magma
 
 Des instances de **8 joueurs** contre le titan **Asterion**, branche par branche (Bras droit et son gigaboss

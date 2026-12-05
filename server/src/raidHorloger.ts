@@ -1,0 +1,376 @@
+// Raid 2 « L'HORLOGER » (docs/HORLOGER.md): the server's side. Its catalog and the pure rules of a world's state are in
+// raidHorlogerCatalog.ts (shared with the game); here, what reads and writes D1.
+//
+// * The Dôme — GET /raids/events/{id}/horloger: the six worlds in the order of the hours, each with its state of repair (the
+//   weight of its missions accepted for the event, for every instance of every clan: one state per world), its missions and
+//   who did them (« [TAG]·2 »), its boss (asleep, awake once the world is repaired, fallen: its shared health), the groups
+//   in it, mine; the final route (sealed until the six bosses fell) and l'Innommé.
+// * Entering a world — POST /raids/events/{id}/horloger/worlds/{part}/join: the instance of my group in that world (made
+//   once: the unique group/world of an instance), my place there, the relay made (its level « raid:<world> », its hash
+//   « <world revision>.<HORLOGER_REVISION>.d<difficulty> »). A closed world: 409 WORLD_CLOSED with its reason; the final
+//   route: 409 HORLOGER_FINAL_SEALED. The player is always the session's (never an id from the request), their group (the
+//   clan's players in play by groups of 8 in the order of registration, the raid leader first: groupOf).
+// * Missions — a report « mission » (raidZones.report: the consensus of the instance, as an objective, its key « o:<id> »,
+//   its value with the seats that took part) counts the mission once for the event (raid_branch_objectives); then its
+//   players (horloger_mission_players: who did which mission, the seats mapped to the players who held them), and the
+//   world repaired told once (horloger_world_repairs: journaled, the registered players told).
+// * A world's boss — a report « world_boss » {damage} (ten-thousandths of its health this instance took): its largest part
+//   kept per instance (horloger_boss_damage, MAX), its shared health 10000 − their sum; at 10000 its fall is written once
+//   (horloger_boss_falls, and its objective in the world's state: every relay gives it). The relay of an instance in a
+//   world's arena gives its games the part of the OTHER instances (raid::HeartShared, as the Cœur d'Asterion). The arenas
+//   stay sealed in this version: the rules are ready for the bosses to come.
+//
+// Reserved to the administrators' tests while the raid is not complete (HORLOGER_PUBLIC): its events are never published,
+// so the routes answer only for an event published by the tests (vitest).
+
+import { requireAuth } from "./auth";
+import { ApiError, Errors, json, nowIso, readJsonObject, type Ctx } from "./http";
+import { enter, doneOf, maskOfIds, putIn, INSTANCE_SIZE, type Catalog } from "./raidMap";
+import { rosterSplit, raidState, MAX_IN_PLAY } from "./raids";
+import { requireEntry, journal, insertNotifications } from "./raidWorld";
+import { packHeart } from "./raidHeart";
+import { RULES, rateLimit } from "./ratelimit";
+import { Validator } from "./validate";
+import {
+    BOSS_UNITS,
+    HORLOGER,
+    HORLOGER_RAID,
+    WORLD_CATALOGS,
+    bossObjective,
+    bossState,
+    isHorlogerBranch,
+    missionsOf,
+    repairOf,
+    repairedIn,
+    worldCatalog,
+    worldOf,
+    type WorldCatalog,
+} from "./raidHorlogerCatalog";
+
+const ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+interface EventRow {
+    id: string;
+    kind: string;
+    raid: string;
+    format: string;
+    difficulty?: number | null;
+    clan_id: string | null;
+    starts_at: string;
+    lock_at: string;
+    ends_at: string;
+    registration_open: number;
+    capacity: number;
+    published_at: string | null;
+    cancelled_at: string | null;
+}
+interface InstanceRow {
+    id: string;
+    event_id: string;
+    clan_id: string;
+    group_no: number;
+    branch: string;
+    zone: number;
+    players: number;
+    wiped_zone?: number | null;
+    start_zone?: number | null;
+    relieves?: string | null;
+}
+
+async function eventOf(db: D1Database, id: string): Promise<EventRow> {
+    if (!ID_RE.test(id)) throw Errors.notFound("RAID_NOT_FOUND", "Événement introuvable.");
+    const e = await db.prepare("SELECT * FROM raid_events WHERE id = ?1").bind(id).first<EventRow>();
+    if (!e || !e.published_at) throw Errors.notFound("RAID_NOT_FOUND", "Événement introuvable.");
+    if (e.raid !== HORLOGER_RAID) throw Errors.conflict("NOT_HORLOGER", "Cet événement n'est pas un raid de l'Horloger.");
+    return e;
+}
+
+async function registrationOf(db: D1Database, eventId: string, playerId: string) {
+    return await db
+        .prepare("SELECT r.clan_id, c.tag FROM raid_registrations r JOIN clans c ON c.id = r.clan_id WHERE r.event_id = ?1 AND r.player_id = ?2")
+        .bind(eventId, playerId)
+        .first<{ clan_id: string; tag: string }>();
+}
+
+/** The state of each world of an event (its objectives accepted, bits of its catalog). */
+export function worldMasks(done: Map<string, Set<string>>): Map<string, number> {
+    const out = new Map<string, number>();
+    for (const c of WORLD_CATALOGS) out.set(c.id, maskOfIds(c as unknown as Catalog, done.get(c.id) ?? []));
+    return out;
+}
+
+/** The shared health a world's boss has lost (ten-thousandths: the sum of the instances' largest parts, capped). */
+export async function bossTakenOf(db: D1Database, eventId: string, world: string): Promise<{ total: number; rows: { instance_id: string; damage: number }[] }> {
+    const rows = (
+        await db.prepare("SELECT instance_id, damage FROM horloger_boss_damage WHERE event_id = ?1 AND world = ?2").bind(eventId, world).all<{ instance_id: string; damage: number }>()
+    ).results;
+    return { total: Math.min(BOSS_UNITS, rows.reduce((n, r) => n + r.damage, 0)), rows };
+}
+
+/** RAID_STATE's u32 for an instance in a world's arena: the part of the OTHER instances, its phase (5: fallen). */
+export async function worldBossPackFor(db: D1Database, eventId: string, world: string, instanceId: string): Promise<number> {
+    const c = worldCatalog(world);
+    if (!c) return 0;
+    const taken = await bossTakenOf(db, eventId, world);
+    const own = taken.rows.find((r) => r.instance_id === instanceId)?.damage ?? 0;
+    const fallen = !!(await db.prepare("SELECT 1 AS x FROM horloger_boss_falls WHERE event_id = ?1 AND world = ?2").bind(eventId, world).first());
+    const phase = fallen ? 5 : taken.total >= 7500 ? 4 : taken.total >= 5000 ? 3 : taken.total >= 2500 ? 2 : 1;
+    return packHeart(Math.max(0, taken.total - own), phase, 0);
+}
+
+/** Who did each mission (« [TAG]·2 »: the group whose instance was accepted first), by mission id, for the event. */
+async function missionsBy(db: D1Database, eventId: string): Promise<Map<string, string>> {
+    const rows = (
+        await db
+            .prepare(
+                `SELECT o.branch, o.objective_id, i.group_no, c.tag FROM raid_branch_objectives o
+                 LEFT JOIN raid_instances i ON i.id = o.instance_id LEFT JOIN clans c ON c.id = i.clan_id
+                 WHERE o.event_id = ?1 AND o.branch LIKE 'horloger_%'`,
+            )
+            .bind(eventId)
+            .all<{ branch: string; objective_id: string; group_no: number | null; tag: string | null }>()
+    ).results;
+    return new Map(rows.map((r) => [`${r.branch}:${r.objective_id}`, r.tag ? `[${r.tag}]·${r.group_no}` : ""]));
+}
+
+/** The six guardians fallen: the final route opens (the next versions: its map, then l'Innommé). */
+export function fallenCount(masks: Map<string, number>): number {
+    let n = 0;
+    for (const c of WORLD_CATALOGS) if (bossState(c, masks.get(c.id) ?? 0) === "tombe") ++n;
+    return n;
+}
+
+/** GET /raids/events/{eventId}/horloger: the Dôme (see the header). A registered player, or a member of a clan taking part. */
+export async function domeView(ctx: Ctx): Promise<Response> {
+    const auth = await requireAuth(ctx);
+    const me = auth.player.id;
+    const db = ctx.env.DB;
+    const now = nowIso();
+    const e = await eventOf(db, ctx.params.eventId ?? "");
+    const reg = await registrationOf(db, e.id, me);
+    if (!reg) {
+        const member = await db
+            .prepare("SELECT 1 AS x FROM raid_clan_entries x JOIN clan_members m ON m.clan_id = x.clan_id WHERE x.event_id = ?1 AND m.player_id = ?2")
+            .bind(e.id, me)
+            .first();
+        if (!member) throw Errors.notFound("RAID_NOT_FOUND", "Événement introuvable.");
+    }
+    const done = await doneOf(db, e.id);
+    const masks = worldMasks(done);
+    const by = await missionsBy(db, e.id);
+    const placed = reg
+        ? await db
+              .prepare("SELECT p.instance_id, i.branch, i.group_no FROM raid_placements p JOIN raid_instances i ON i.id = p.instance_id WHERE p.event_id = ?1 AND p.player_id = ?2")
+              .bind(e.id, me)
+              .first<{ instance_id: string; branch: string; group_no: number }>()
+        : null;
+    const counts = (
+        await db
+            .prepare("SELECT branch, COUNT(*) AS n FROM raid_instances WHERE event_id = ?1 AND players > 0 AND wiped_zone IS NULL GROUP BY branch")
+            .bind(e.id)
+            .all<{ branch: string; n: number }>()
+    ).results;
+    const worlds = [];
+    for (const w of HORLOGER.worlds) {
+        const c = worldCatalog(w.id);
+        const mask = masks.get(w.id) ?? 0;
+        if (!c) {
+            worlds.push({ part: w.part, name: w.name, hour: w.hour, open: false, reason: w.reason, repair: 0, missions: [], boss: { name: w.boss, state: "endormi", health: BOSS_UNITS }, groups: 0, mine: false });
+            continue;
+        }
+        const taken = await bossTakenOf(db, e.id, c.id);
+        const state = bossState(c, mask);
+        worlds.push({
+            part: w.part,
+            name: w.name,
+            hour: w.hour,
+            open: true,
+            reason: "",
+            repair: repairOf(c, mask),
+            missions: missionsOf(c).map((o) => ({
+                id: o.id,
+                label: o.label,
+                kind: o.mission ?? "",
+                weight: o.weight ?? 0,
+                done: ((mask >>> o.index) & 1) === 1,
+                by: by.get(`${c.id}:${o.id}`) ?? "",
+            })),
+            boss: { name: w.boss, state, health: state === "tombe" ? 0 : BOSS_UNITS - taken.total },
+            groups: counts.find((x) => x.branch === c.id)?.n ?? 0,
+            mine: !!placed && placed.branch === c.id,
+        });
+    }
+    const fallen = fallenCount(masks);
+    return json(ctx, {
+        server_time: now,
+        event: { id: e.id, state: raidState(e, now), raid: e.raid, ends_at: e.ends_at },
+        revision: HORLOGER.revision,
+        minutes: HORLOGER.minutes,
+        worlds,
+        final: { id: HORLOGER.final.id, name: HORLOGER.final.name, open: fallen >= HORLOGER.worlds.length, fallen, total: HORLOGER.worlds.length, sealed: HORLOGER.final.sealed },
+        innomme: { name: HORLOGER.innomme.name, open: false },
+        my: { registered: !!reg, clan_tag: reg?.tag ?? null, group: placed?.group_no ?? 0, instance_id: placed?.instance_id ?? null, world: placed?.branch ?? null },
+    });
+}
+
+/**
+ * The group of a registered player (its number, 1 to 7): the clan's players in play in the order of registration, the raid
+ * leader first (as raids.ts groupsOf), by groups of 8 FULL (an instance's size): a clan of 8 plays together, not in seven
+ * groups of one as the seven branches of Asterion need.
+ */
+async function groupOf(db: D1Database, eventId: string, clanId: string, me: string): Promise<number> {
+    const [entry, roster] = await db.batch([
+        db.prepare("SELECT leader_id FROM raid_clan_entries WHERE event_id = ?1 AND clan_id = ?2").bind(eventId, clanId),
+        db
+            .prepare("SELECT p.id FROM raid_registrations r JOIN players p ON p.id = r.player_id WHERE r.event_id = ?1 AND r.clan_id = ?2 ORDER BY r.created_at, p.username LIMIT 200")
+            .bind(eventId, clanId),
+    ]);
+    const leader = (entry!.results[0] as { leader_id: string | null } | undefined)?.leader_id ?? null;
+    const list = roster!.results as { id: string }[];
+    const rank = list.findIndex((p) => p.id === me);
+    if (rank < 0) throw Errors.forbidden("RAID_NOT_REGISTERED", "Inscrivez-vous au raid pour y combattre.");
+    if (rank >= MAX_IN_PLAY)
+        throw new ApiError(403, "RAID_WAITLIST", `Vous êtes sur la liste d'attente de votre clan (rang ${rank - MAX_IN_PLAY + 1}).`, { rank: rank - MAX_IN_PLAY + 1 });
+    const ordered = rosterSplit(list).inPlay;
+    const li = leader ? ordered.findIndex((p) => p.id === leader) : -1;
+    if (li > 0) ordered.unshift(...ordered.splice(li, 1));
+    return Math.floor(Math.max(0, ordered.findIndex((p) => p.id === me)) / INSTANCE_SIZE) + 1;
+}
+
+/** POST /raids/events/{eventId}/horloger/worlds/{part}/join: my group's instance in that world (see the header). */
+export async function joinWorld(ctx: Ctx): Promise<Response> {
+    const auth = await requireAuth(ctx);
+    const me = auth.player.id;
+    const db = ctx.env.DB;
+    await rateLimit(ctx, RULES.raidWrite, "player:" + me);
+    const e = await eventOf(db, ctx.params.eventId ?? "");
+    const now = nowIso();
+    if (raidState(e, now) !== "en_cours") throw Errors.conflict("RAID_NOT_RUNNING", "Le raid n'est pas en cours : les combats se jouent pendant l'événement.");
+    new Validator(await readJsonObject(ctx), []).done();
+    const reg = await registrationOf(db, e.id, me);
+    if (!reg) throw Errors.forbidden("RAID_NOT_REGISTERED", "Inscrivez-vous au raid pour y combattre.");
+    await requireEntry(db, e, me);
+    const part = ctx.params.part ?? "";
+    if (part === HORLOGER.final.id) {
+        const fallen = fallenCount(worldMasks(await doneOf(db, e.id)));
+        throw Errors.conflict("HORLOGER_FINAL_SEALED", `${HORLOGER.final.name} s'ouvre quand les six gardiens sont tombés (${fallen} / ${HORLOGER.worlds.length}) — prochaine version.`, {
+            fallen,
+        });
+    }
+    const w = worldOf(part);
+    if (!w) throw Errors.notFound("WORLD_NOT_FOUND", "Ce monde de l'Horloger n'existe pas.");
+    const c = worldCatalog(w.id);
+    if (!c || !w.open) throw Errors.conflict("WORLD_CLOSED", `${w.name} est fermé : ${w.reason}`, { reason: w.reason });
+    const group = await groupOf(db, e.id, reg.clan_id, me);
+    await db
+        .prepare(
+            `INSERT OR IGNORE INTO raid_instances (id, event_id, clan_id, group_no, branch, zone, players, created_at, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, ?7, ?7)`,
+        )
+        .bind(crypto.randomUUID(), e.id, reg.clan_id, group, c.id, c.start_zone, now)
+        .run();
+    const inst = await db
+        .prepare("SELECT * FROM raid_instances WHERE event_id = ?1 AND clan_id = ?2 AND group_no = ?3 AND branch = ?4")
+        .bind(e.id, reg.clan_id, group, c.id)
+        .first<InstanceRow>();
+    if (!inst) throw Errors.conflict("INSTANCE_BUSY", "Beaucoup de joueurs arrivent en même temps : réessayez.");
+    if (inst.wiped_zone != null) throw Errors.conflict("INSTANCE_WIPED", "Votre groupe a été éliminé dans ce monde : il ne peut plus que regarder.");
+    if (!(await putIn(db, e.id, reg.clan_id, me, inst as never, null, "choix")))
+        throw Errors.conflict("INSTANCE_FULL", "Votre groupe a déjà 8 joueurs dans ce monde.");
+    return enter(ctx, e as never, inst as never, me);
+}
+
+/** Plausibility of a report « world_boss »: the world's arena, the world repaired, a pace a group can keep. "" when plausible. */
+export function bossReportProblem(c: WorldCatalog, zone: number, mask: number, damage: number, tick: number): string {
+    const arena = c.zones.find((z) => z.boss)?.id ?? 0;
+    if (zone !== arena) return "le gardien du monde n'est pas dans cette zone";
+    if (!repairedIn(c, mask)) return "le monde n'est pas réparé : son gardien dort encore";
+    if (damage > Math.ceil((tick * BOSS_UNITS) / (120 * 60)) + 100) return "dégâts au gardien impossibles";
+    return "";
+}
+
+/** A part accepted for an instance: its largest kept; the fall once the parts reach its whole health. True when it fell now. */
+export async function storeBossDamage(db: D1Database, e: { id: string }, c: WorldCatalog, instanceId: string, damage: number, tick: number, now: string): Promise<boolean> {
+    await db
+        .prepare(
+            `INSERT INTO horloger_boss_damage (event_id, world, instance_id, damage, tick, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+             ON CONFLICT (event_id, world, instance_id) DO UPDATE SET damage = MAX(damage, excluded.damage), tick = MAX(tick, excluded.tick),
+                 updated_at = excluded.updated_at`,
+        )
+        .bind(e.id, c.id, instanceId, damage, tick, now)
+        .run();
+    const taken = await bossTakenOf(db, e.id, c.id);
+    if (taken.total < BOSS_UNITS) return false;
+    const fell = await db
+        .prepare("INSERT OR IGNORE INTO horloger_boss_falls (event_id, world, instance_id, fallen_at) VALUES (?1, ?2, ?3, ?4)")
+        .bind(e.id, c.id, instanceId, now)
+        .run();
+    const b = bossObjective(c);
+    if (b)
+        await db
+            .prepare("INSERT OR IGNORE INTO raid_branch_objectives (event_id, branch, objective_id, instance_id, accepted_at) VALUES (?1, ?2, ?3, ?4, ?5)")
+            .bind(e.id, c.id, b.id, instanceId, now)
+            .run();
+    if (fell.meta.changes > 0) {
+        await journal(db, e.id, "info", "horloger_boss_fallen", `${c.gigaboss} est tombé : une seule fois pour tous les groupes.`, { world: c.id }, null, `boss:${c.id}`);
+        return true;
+    }
+    return false;
+}
+
+/**
+ * A mission accepted for an instance (raidZones.report, after it counted in raid_branch_objectives): who took part (the
+ * seats at 1, each mapped to the player who held it at the report's step), then the world repaired, told once.
+ */
+export async function acceptMission(
+    db: D1Database,
+    e: { id: string; raid?: string; format?: string; kind?: string; starts_at?: string },
+    c: WorldCatalog,
+    instanceId: string,
+    missionId: string,
+    seats: number[],
+    tick: number,
+    now: string,
+    holderOf: (seat: number, from: number) => string | null,
+): Promise<void> {
+    const stmts: D1PreparedStatement[] = [];
+    seats.forEach((on, seat) => {
+        if (on !== 1) return;
+        const player = holderOf(seat, tick);
+        if (!player) return;
+        stmts.push(
+            db
+                .prepare(
+                    `INSERT OR IGNORE INTO horloger_mission_players (event_id, world, mission_id, player_id, instance_id, seat, accepted_at)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`,
+                )
+                .bind(e.id, c.id, missionId, player, instanceId, seat, now),
+        );
+    });
+    if (stmts.length) await db.batch(stmts);
+    const done = await doneOf(db, e.id);
+    const mask = maskOfIds(c as unknown as Catalog, done.get(c.id) ?? []);
+    if (!repairedIn(c, mask)) return;
+    const first = await db
+        .prepare("INSERT OR IGNORE INTO horloger_world_repairs (event_id, world, instance_id, repaired_at) VALUES (?1, ?2, ?3, ?4)")
+        .bind(e.id, c.id, instanceId, now)
+        .run();
+    if (!first.meta.changes) return;
+    const w = worldOf(c.id);
+    const name = w?.name ?? c.name;
+    await journal(db, e.id, "info", "horloger_world_repaired", `${name} est réparée : son portail est ouvert, son gardien s'éveille.`, { world: c.id }, null, `repair:${c.id}`);
+    const registered = (await db.prepare("SELECT player_id FROM raid_registrations WHERE event_id = ?1").bind(e.id).all<{ player_id: string }>()).results.map((r) => r.player_id);
+    await insertNotifications(
+        db,
+        registered,
+        { event: "horloger_world_repaired", event_id: e.id, raid_name: "L'Horloger", world: c.id, world_name: name, format: e.format ?? "standard", raid_kind: e.kind ?? "world" },
+        `raid:horloger_repair:${e.id}:${c.id}`,
+    );
+}
+
+/** Whether a report's objective of a world is a mission (`mission` kind) or one of its other objectives. */
+export function isMission(c: WorldCatalog, objectiveId: string): boolean {
+    return missionsOf(c).some((o) => o.id === objectiveId);
+}
+
+export { isHorlogerBranch };

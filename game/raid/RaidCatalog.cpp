@@ -50,6 +50,7 @@ CatalogEntry parseCatalogEntry(const Json& j, bool& valid, std::string* problem)
     e.subtitle = jstr(c, "subtitle");
     e.pitch = jstr(c, "description");
     e.sheet = jstr(c, "sheet");
+    e.hub = jstr(c, "hub");  // raid 2: « dome » (its worlds chosen in the Dôme)
     e.order = jget<int>(c, "order", 0);
     e.icon = artOf(jfield(c, "icon"));
     e.poster = artOf(jfield(c, "poster"));

@@ -753,7 +753,8 @@ bool Navigator::reaches(const GameWorld& w, int seat, int goal) const {
     const Player& me = w.playerAt(seat);
     const int from = nav->locate(me.feet());
     if (from < 0) return true;
-    const Kit kit = Kit::of(me);
+    Kit kit = Kit::of(me);
+    if ((noDash_ >> seat) & 1u) kit.dashKey = -1;  // raid 2: carrying a piece
     const uint8_t can = static_cast<uint8_t>((kit.hasDash() && skill_.powers ? NeedDash : 0) | (kit.hasImpulse() && skill_.powers ? NeedImpulse : 0) |
                                              (kit.airJumps >= 2 ? NeedExtraJump : 0));
     std::vector<int> way;
@@ -784,7 +785,8 @@ Pad Navigator::steer(const GameWorld& w, int seat, SeatPlan& plan, uint32_t prev
     // and beams through an invulnerable body): a blow that lands after is still one to leave.
     if (plan.escape) body.invuln = std::max(body.invuln, plan.guardFor);
     escapeMode_ = plan.escape;
-    const Kit kit = Kit::of(me);
+    Kit kit = Kit::of(me);
+    if ((noDash_ >> seat) & 1u) kit.dashKey = -1;  // raid 2: carrying a piece (no dash: the simulation takes it off)
     // 2.84: its energy spared (a fight: its shots and its shield), a dash or an impulse only where nothing else goes.
     dashCost_ = plan.spare ? 150.0f : 9.0f;
     const BodySim sim(me.config(), kit);

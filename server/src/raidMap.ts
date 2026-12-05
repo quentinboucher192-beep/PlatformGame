@@ -30,6 +30,7 @@ import { HEART_OBJECTIVE, gigabossDownIn, heartBodyState, heartOpenIn, heartView
 import { RULES, rateLimit } from "./ratelimit";
 import { Validator } from "./validate";
 import { branchFinished, spectatorAnswer, spectatorOf, zoneFinished, zonesToRetake } from "./raidWipe";
+import { HORLOGER_RAID, HORLOGER_REVISION, isHorlogerBranch, repairLockOpen, worldCatalog, type WorldCatalog } from "./raidHorlogerCatalog";
 
 export interface CatalogZone {
     id: number;
@@ -98,16 +99,18 @@ export const INSTANCE_SIZE = 8;
 const ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const PLAYER_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
-export const catalogById = (id: string) => PLAYABLE.find((c) => c.id === id);
+/** Raid 2 (raidHorlogerCatalog.ts): a world of the Horloger is a branch of the same format (its id « horloger_<dir> »). */
+export const catalogById = (id: string): Catalog | undefined => PLAYABLE.find((c) => c.id === id) ?? (worldCatalog(id) as unknown as Catalog | undefined);
 export const catalogByPart = (part: string) => {
     if (HEART && TITAN.heart && part === TITAN.heart.part) return HEART; // 2.74 (phase 6)
     const b = TITAN.branches.find((x) => x.part === part);
     return b ? catalogById(b.id) : undefined;
 };
-export const partOf = (id: string) => TITAN.branches.find((b) => b.id === id)?.part ?? (HEART && TITAN.heart && id === HEART.id ? TITAN.heart.part : "");
+export const partOf = (id: string) =>
+    TITAN.branches.find((b) => b.id === id)?.part ?? (HEART && TITAN.heart && id === HEART.id ? TITAN.heart.part : isHorlogerBranch(id) ? id : "");
 /** The relay's level of an instance and its hash: every game must have the same branch and titan. */
 export const levelIdOf = (c: Catalog) => "raid:" + c.id;
-export const levelHashOf = (c: Catalog) => `${c.revision}.${TITAN.revision}`;
+export const levelHashOf = (c: Catalog) => `${c.revision}.${isHorlogerBranch(c.id) ? HORLOGER_REVISION : TITAN.revision}`;  // raid 2: the Horloger's revision
 /**
  * Titan 13: the level hash an instance's relay gives its games (GO): the branch's, then the event's difficulty
  * (« 3.13.d4 »: game/raid/Difficulty.h, readLevelHash). Every game of the instance plays the Gigaboss and the
@@ -151,8 +154,9 @@ export function lockOpenIn(c: Catalog, lock: string, mask: number): boolean {
         const l = linksTo(c).find((x) => x.id === lock.slice(5));
         return !!l && l.kind === "open" && isDone(mask, l.bit);
     }
+    if (lock === "repair") return repairLockOpen(c as unknown as WorldCatalog, mask);  // raid 2: a world's portal
     if (lock.startsWith("ambushes:")) {
-        // 2.78: the lair's passage: every ambush of the zone before it (its objectives of role « ambush ») beaten.
+        // 2.78: the lair's passage: every ambush of the zone before it (its objectives of role « ambush »), beaten.
         const a = ambushesIn(c, Number(lock.slice(9)), mask);
         return a.total > 0 && a.left === 0;
     }
@@ -244,6 +248,11 @@ export async function doneOf(db: D1Database, eventId: string): Promise<Map<strin
 
 /** The state of one branch of an event (what its relays give their games). */
 export async function stateMaskOf(db: D1Database, eventId: string, branch: string): Promise<number> {
+    if (isHorlogerBranch(branch)) {
+        // Raid 2: a world's state is its objectives accepted (no link of a titan).
+        const c = catalogById(branch);
+        return c ? maskOfIds(c, (await doneOf(db, eventId)).get(branch) ?? []) : 0;
+    }
     return statesOf(await doneOf(db, eventId)).get(branch) ?? 0;
 }
 
@@ -252,6 +261,7 @@ export async function stateMaskOf(db: D1Database, eventId: string, branch: strin
 interface EventRow {
     id: string;
     kind: string;
+    raid?: string; // raid 2: « horloger » (its worlds are chosen in the Dôme: raidHorloger.ts)
     difficulty?: number | null; // titan 13: the Gigaboss' and the Heart's (1 to 5)
     clan_id: string | null;
     starts_at: string;
@@ -558,7 +568,7 @@ export async function enter(ctx: Ctx, e: EventRow, inst: InstanceRow, me: string
     await ask(ctx.env, inst.id, "/create", {
         id: inst.id,
         host: me,
-        level: { source: "raid", id: levelIdOf(c), hash: levelHashFor(c, e), title: "Asterion · " + c.name },
+        level: { source: "raid", id: levelIdOf(c), hash: levelHashFor(c, e), title: (isHorlogerBranch(c.id) ? "L'Horloger · " : "Asterion · ") + c.name },
         raid: { instance_id: inst.id, event_id: e.id, branch: c.id, revision: c.revision },
     });
     const tag = await ctx.env.DB.prepare("SELECT tag FROM clans WHERE id = ?1").bind(inst.clan_id).first<{ tag: string }>();
@@ -600,6 +610,8 @@ export async function join(ctx: Ctx): Promise<Response> {
     const db = ctx.env.DB;
     await rateLimit(ctx, RULES.raidWrite, "player:" + me);
     const e = await eventOf(db, ctx.params.eventId ?? "");
+    // Raid 2: its worlds are chosen in the Dôme (raidHorloger.joinWorld: groups of 8), never the seven groups of Asterion.
+    if (e.raid === HORLOGER_RAID) throw Errors.conflict("HORLOGER_DOME", "Choisissez votre monde dans le Dôme de l'Horloger.");
     requireRunning(e, nowIso());
     const body = await readJsonObject(ctx);
     const v = new Validator(body, ["instance_id"]);

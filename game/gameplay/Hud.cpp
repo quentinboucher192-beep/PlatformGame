@@ -1197,14 +1197,49 @@ void Hud::drawPowerUse(UIContext& ui, const PowerDefinition& def, int slot, Vec2
 
 void Hud::drawMessages(UIContext& ui, GameWorld& w) {
     float hintY = ui.screenH() - ui.s(w.activeBoss() ? 210 : 150);
+    // The raids' HUD: one title at a time (the newest): several guardians of an ambush may speak at once (their phases, their
+    // rage), never one title over another.
+    const WorldMessage* newestTitle = nullptr;
+    if (raidView_)
+        for (const auto& m : w.messages())
+            if (w.shownHere(m) && (m.style == WorldMessage::Style::Title || m.style == WorldMessage::Style::Boss) && m.age < m.duration) newestTitle = &m;
     for (const auto& m : w.messages()) {
         if (!w.shownHere(m)) continue;  // 2.84: another player's (a power they picked up)
+        if (newestTitle && (m.style == WorldMessage::Style::Title || m.style == WorldMessage::Style::Boss) && &m != newestTitle) continue;
         float a = std::min({1.0f, m.age / 0.3f, (m.duration - m.age) / 0.5f});
         if (a <= 0.0f) continue;
         switch (m.style) {
             case WorldMessage::Style::Hint: {
                 TextStyle st = style(ui, 26, ui.theme().text.withAlphaF(a), FontFace::Body, Align::Center, VAlign::Middle);
                 Vec2 sz = ui.text().measure(m.text, FontFace::Body, st.size);
+                if (!hintAvoid_.empty()) {
+                    // The raids' HUD: between its panels at this height (the chat at the bottom left…), smaller, then on two lines.
+                    const float cx = ui.screenW() * 0.5f;
+                    float half = cx - ui.s(16);
+                    for (const Rect& o : hintAvoid_) {
+                        if (o.bottom() < hintY - ui.s(48) || o.y > hintY + ui.s(48)) continue;
+                        if (o.right() <= cx) half = std::min(half, cx - o.right() - ui.s(12));
+                        else if (o.x >= cx) half = std::min(half, o.x - cx - ui.s(12));
+                    }
+                    const float maxW = std::max(ui.s(240), half * 2.0f - ui.s(60));
+                    if (sz.x > maxW) {
+                        const float fs = ui.fitFont(m.text, FontFace::Body, 26, maxW, 0.8f);
+                        st.size = ui.s(fs);
+                        sz = ui.text().measure(m.text, FontFace::Body, st.size);
+                        if (sz.x > maxW) {
+                            const Vec2 wsz = ui.text().measureWrapped(m.text, FontFace::Body, st.size, maxW);
+                            Rect bg = Rect::fromCenter({cx, hintY - (wsz.y - sz.y) * 0.5f}, {wsz.x + ui.s(60), wsz.y + ui.s(22)});
+                            ui.r().fillRoundedRect(bg, ui.s(18), Color{6, 10, 24, 200}.withAlphaF(0.8f * a));
+                            ui.r().drawRoundedRect(bg, ui.s(18), ui.theme().accent.withAlphaF(0.4f * a), ui.s(1.5f));
+                            TextStyle wst = st;
+                            wst.align = Align::Left;
+                            wst.valign = VAlign::Top;
+                            ui.text().drawWrapped(m.text, {cx - wsz.x * 0.5f, bg.y + ui.s(11)}, maxW, wst);
+                            hintY = bg.y - ui.s(32);
+                            break;
+                        }
+                    }
+                }
                 Rect bg = Rect::fromCenter({ui.screenW() * 0.5f, hintY}, {sz.x + ui.s(60), sz.y + ui.s(22)});
                 ui.r().fillRoundedRect(bg, bg.h * 0.5f, Color{6, 10, 24, 200}.withAlphaF(0.8f * a));
                 ui.r().drawRoundedRect(bg, bg.h * 0.5f, ui.theme().accent.withAlphaF(0.4f * a), ui.s(1.5f));

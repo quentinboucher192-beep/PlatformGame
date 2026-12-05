@@ -213,6 +213,7 @@ public:
 private:
     TeamInfo team_;
     bool raidView_ = false;
+    std::vector<Rect> hintAvoid_;  // setHintAvoid
     Rect teamPanel_;
     std::vector<Rect> teamLabels_;  // 2.79
     std::vector<size_t> teamHints_;
@@ -234,6 +235,9 @@ public:
     /// it in a GameWorld::PlayerScope of this computer's player) in place of the team panel; the
     /// raid scene draws the group panel of 8 itself. Names over the players stay.
     void setRaidView(bool on) { raidView_ = on; }
+    /// Raid 2 (the raids' HUD): its panels (the chat, the group…) a hint keeps off: narrower, then on two lines, centred
+    /// between them. Empty (solo, co-op): the hints as before.
+    void setHintAvoid(const std::vector<Rect>& rects) { hintAvoid_ = rects; }
 };
 
 }  // namespace cosmic
