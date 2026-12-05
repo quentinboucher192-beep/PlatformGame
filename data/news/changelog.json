@@ -1,4 +1,7 @@
 {
+  "2.123.0": [
+    "IA du TAS : le graphe de routes. Depuis la vraie physique, l'IA construit la carte des endroits où Nova peut se tenir, reliés par les sauts, doubles sauts, sauts au mur et dashs qu'elle peut réellement y faire, y cherche les itinéraires les plus rapides de chaque section et les fait réaliser image par image par les essayeurs. Mesuré (six paires d'entraînements de 20 min sur sylvanox_01 et aethra_01) : en avance en moyenne (1,15 s et 0,08 s), surtout parce que la recherche prend d'autres chemins ; ses propres plans n'ont donné qu'une course plus rapide (0,067 s). Allumé par défaut (--no-routes l'éteint)."
+  ],
   "2.122.0": [
     "TAS : les conseils à l'IA comprennent plus de mots — fautes de frappe corrigées et montrées (glisade → glissade), formes des verbes, nombres en lettres, durées en ms ou en secondes, jargon (DJ, short hop, full hop, coyote…) — et des nuances qui changent vraiment ce qu'elle essaie : « pas de glissade », « sans dash », « un peu plus tôt », « 3 images plus tôt », « garde le même saut », « glissade puis double saut », « dash pendant le saut » ; ce qu'elle ne peut pas jouer est dit en orange.",
     "TAS : « Voulais-tu dire… » sous un mot pas compris, « Mots compris » (le dictionnaire des conseils, en français et en anglais) et « Apprendre ce mot » (gardé sur cet ordinateur)."

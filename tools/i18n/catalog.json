@@ -37571,6 +37571,12 @@
    ]
   },
   {
+   "fr": "IA du TAS : le graphe de routes. Depuis la vraie physique, l'IA construit la carte des endroits où Nova peut se tenir, reliés par les sauts, doubles sauts, sauts au mur et dashs qu'elle peut réellement y faire, y cherche les itinéraires les plus rapides de chaque section et les fait réaliser image par image par les essayeurs. Mesuré (six paires d'entraînements de 20 min sur sylvanox_01 et aethra_01) : en avance en moyenne (1,15 s et 0,08 s), surtout parce que la recherche prend d'autres chemins ; ses propres plans n'ont donné qu'une course plus rapide (0,067 s). Allumé par défaut (--no-routes l'éteint).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "IA du TAS : le planificateur d'arène. Dans une arène, l'IA planifie le combat (quel ennemi d'abord, où se placer, quand frapper, tirer ou esquiver), le joue dans le vrai jeu et le propose aux essayeurs, avec des coups visés (un tir vers le haut ou en diagonale sur un ennemi volant). Mesuré (trois paires d'entraînements de 20 min) : sur sylvanox_03, la meilleure course gagne 19,7 s en moyenne (l'arène de 14 ennemis vidée en 26 s au lieu de 46) ; sur confins_01, une course trouvée sur deux graines de trois contre une sans, la meilleure en 7:15.592. L'onglet IA le dit dans ses pensées.",
    "where": [
     "data/news/changelog.json"
