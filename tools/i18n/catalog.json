@@ -15068,6 +15068,12 @@
    ]
   },
   {
+   "fr": "Champs temporels et sabliers gelés ont désormais un rendu en textures (plus de cercles dessinés).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "change d'étage avant la lame",
    "where": [
     "game/raid/RaidBots.cpp"
@@ -25405,6 +25411,12 @@
    "where": [
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp"
+   ]
+  },
+  {
+   "fr": "Dix embuscades à plusieurs mini-boss de Glacior — Glaciarque, Hydre de givre, Cryowyrm, Aurorax, Wyrm hurlante et leurs échos —, aucun monstre d'Asterion.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -46442,6 +46454,12 @@
    "where": [
     "data/raids/essais/colosse/zone_1.json",
     "data/raids/horloger/glacier/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Le Colosse de givre garde le Glacier : ses éclats restent suspendus puis repartent tous ensemble, son souffle gèle un joueur que ses alliés libèrent en frappant la glace, ses flocons géants écrasent le sol, et son sablier retourné ralentit tout autour de lui.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -70909,6 +70927,12 @@
    ]
   },
   {
+   "fr": "Raid « L'Horloger » : le Glacier de Demain ouvre au Dôme. Cinq étages autour d'un grand sablier à réparer, où la neige tombe au ralenti : flocons porteurs, sabliers gelés qui figent les ennemis et leurs tirs, champs où le temps ralentit, glace qui glisse et avalanche au ralenti.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Raid « L'Horloger » : le Jardinier garde la Serre d'Avant. Ses cisailles balaient l'arène, ses graines deviennent des lianes en deux secondes, ses ronces avancent depuis les murs, puis il accélère le temps de toute la serre.",
    "where": [
     "data/news/changelog.json"
@@ -73178,6 +73202,12 @@
    "fr": "Relancer un balancier",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Relancez ensemble ses quatre balanciers gelés : sa carapace éclate, il tombe à genoux et son sablier est à nu. Sa vie est partagée par tous les groupes.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
