@@ -3894,6 +3894,7 @@
     "ui/screens/ContentManagerScene.cpp",
     "ui/screens/GhostSetupScene.cpp",
     "ui/screens/HudEditorScene.cpp",
+    "ui/screens/LoadingScreen.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/OnlineMigration.cpp",
     "ui/screens/OnlineSettingsScene.cpp",
@@ -8891,6 +8892,13 @@
    "fr": "avance gardée jusqu'au CP{0}",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Avance jusqu'à {0}",
+   "where": [
+    "ui/screens/ReplayScene.cpp",
+    "ui/screens/SobMontageScene.cpp"
    ]
   },
   {
@@ -15370,6 +15378,14 @@
    ]
   },
   {
+   "fr": "Chargement annulé.",
+   "where": [
+    "ui/screens/LoadingScreen.cpp",
+    "ui/screens/ReplayScene.cpp",
+    "ui/screens/SobMontageScene.cpp"
+   ]
+  },
+  {
    "fr": "Chargement de l'aperçu…",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
@@ -15392,6 +15408,12 @@
    "where": [
     "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Chargement de la comparaison…",
+   "where": [
+    "ui/screens/ReplayScene.cpp"
    ]
   },
   {
@@ -15468,6 +15490,12 @@
    ]
   },
   {
+   "fr": "Chargement des meilleurs segments…",
+   "where": [
+    "ui/screens/SobMontageScene.cpp"
+   ]
+  },
+  {
    "fr": "Chargement des raids…",
    "where": [
     "ui/screens/ClanRaids.cpp"
@@ -15526,6 +15554,12 @@
    ]
   },
   {
+   "fr": "Chargement du record",
+   "where": [
+    "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
    "fr": "Chargement du record…",
    "where": [
     "ui/screens/ReplayScene.cpp"
@@ -15534,7 +15568,20 @@
   {
    "fr": "Chargement du replay…",
    "where": [
-    "ui/screens/AdminTasMemory.cpp"
+    "ui/screens/AdminTasMemory.cpp",
+    "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
+   "fr": "Chargement du segment du TAS…",
+   "where": [
+    "ui/screens/SobMontageScene.cpp"
+   ]
+  },
+  {
+   "fr": "Chargement du TAS…",
+   "where": [
+    "ui/screens/ReplayScene.cpp"
    ]
   },
   {
@@ -19576,6 +19623,13 @@
    "where": [
     "data/cosmetics/cosmetics.json",
     "game/cosmetics/CreationLooks.cpp"
+   ]
+  },
+  {
+   "fr": "Construction du niveau",
+   "where": [
+    "ui/screens/ReplayScene.cpp",
+    "ui/screens/SobMontageScene.cpp"
    ]
   },
   {
@@ -31151,6 +31205,18 @@
    "fr": "Erreur interne du serveur.",
    "where": [
     "server/src/index.ts"
+   ]
+  },
+  {
+   "fr": "Erreur pendant le chargement : {0}",
+   "where": [
+    "ui/screens/LoadingScreen.cpp"
+   ]
+  },
+  {
+   "fr": "Erreur pendant le chargement.",
+   "where": [
+    "ui/screens/LoadingScreen.cpp"
    ]
   },
   {
@@ -48198,7 +48264,7 @@
    ]
   },
   {
-   "fr": "Lecture des replays…",
+   "fr": "Lecture des replays",
    "where": [
     "ui/screens/SobMontageScene.cpp"
    ]
@@ -48225,6 +48291,12 @@
    "fr": "lecture du paquet impossible",
    "where": [
     "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture du replay",
+   "where": [
+    "ui/screens/ReplayScene.cpp"
    ]
   },
   {
@@ -66897,6 +66969,13 @@
    ]
   },
   {
+   "fr": "Préparation de l'affichage",
+   "where": [
+    "ui/screens/ReplayScene.cpp",
+    "ui/screens/SobMontageScene.cpp"
+   ]
+  },
+  {
    "fr": "Préparation de l'envoi…",
    "where": [
     "ui/screens/AdminBackups.cpp"
@@ -66936,6 +67015,13 @@
    "fr": "Préparation du départ lancé…",
    "where": [
     "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Préparation du niveau",
+   "where": [
+    "ui/screens/ReplayScene.cpp",
+    "ui/screens/SobMontageScene.cpp"
    ]
   },
   {
@@ -71516,6 +71602,12 @@
    ]
   },
   {
+   "fr": "Replay du TAS illisible : {0}",
+   "where": [
+    "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
    "fr": "Replay en cours de lecture",
    "where": [
     "ui/screens/ReplayCompareSetupScene.cpp"
@@ -72394,6 +72486,7 @@
     "ui/screens/GameScene.cpp",
     "ui/screens/GiftsScene.cpp",
     "ui/screens/LevelPowerKeysScene.cpp",
+    "ui/screens/LoadingScreen.cpp",
     "ui/screens/OnlineAccountScene.cpp",
     "ui/screens/PowerGuideScene.cpp",
     "ui/screens/RaidEventScene.cpp",
@@ -86758,6 +86851,12 @@
    ]
   },
   {
+   "fr": "Téléchargement du replay",
+   "where": [
+    "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
    "fr": "Téléchargement du replay impossible",
    "where": [
     "game/online/ReplayDownloads.cpp"
@@ -86770,8 +86869,7 @@
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/RaceScene.cpp",
-    "ui/screens/ReplayDownloadUi.cpp",
-    "ui/screens/ReplayScene.cpp"
+    "ui/screens/ReplayDownloadUi.cpp"
    ]
   },
   {

@@ -415,9 +415,10 @@ bool openHistory(GameServices& g, const std::string& levelId, RunCategory c) {
 
 bool watchRevision(GameServices& g, const tas::Revision& r, double at) {
     if (!r.playable()) return false;
-    auto rep = loadTasReplay(*r.run, r.run->sourceRoot);  // exact, of this level version and simulation only
-    if (!rep) return false;
-    g.app.pushScene(makeTasRevisionViewer(g, std::move(*rep), r, at));
+    // 2.126: read (exact, of this level version and simulation only) by the viewer's loading, off the main thread.
+    std::error_code ec;
+    if (!fs::is_regular_file(tasReplayPath(*r.run, r.run->sourceRoot), ec)) return false;
+    g.app.pushScene(makeTasRevisionViewer(g, r, at));
     return true;
 }
 

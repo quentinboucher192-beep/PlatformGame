@@ -60,17 +60,32 @@ public:
     size_t textureCount() const { return textures_.size(); }
 
     /// 2.62: a simulation stepped by another thread (a team's catch-up after a reconnection,
-    /// docs/COOP.md) may ask for resources: the caches are guarded, and a texture not loaded yet
-    /// is never created off the thread that called init() (the renderer's): that thread gets it
-    /// at finishDeferred(), with the animations that were waiting for it.
-    void finishDeferred();
+    /// docs/COOP.md) may ask for resources: the caches and the mounts are guarded, and a texture
+    /// is never created off the thread that called init() (the renderer's). 2.126: a world built
+    /// by a loading's worker (ui/screens/LoadingScreen.h) asks for its textures there: each one is
+    /// made at once without its pixels (its size read from its file, the decoding done by the
+    /// worker, out of the lock), and that thread gives them their pixels here, before they are
+    /// drawn. `budgetMs`: about that many milliseconds at most (negative: all); returns how many
+    /// textures still wait.
+    size_t finishDeferred(double budgetMs = -1.0);
+    /// Textures made off the owner's thread still waiting for their pixels.
+    size_t deferredCount() const;
 
 private:
     TexturePtr missingTexture();
+    TexturePtr textureOffThread(const std::string& rel, bool pixelArt);
     bool offThread() const { return renderer_ && std::this_thread::get_id() != owner_; }
-    std::recursive_mutex mutex_;
+    mutable std::recursive_mutex mutex_;
     std::thread::id owner_;
     std::vector<AnimationSetPtr> waitingTexture_;  // animations loaded off the owner's thread
+    struct Deferred {
+        TexturePtr texture;              // handed out already, without its pixels
+        SDL_Surface* surface = nullptr;  // its pixels, decoded off the owner's thread
+        bool pixelArt = true;
+        std::string source;
+    };
+    std::vector<Deferred> deferred_;
+    bool fillDeferred(const TexturePtr& t);  // the owner's thread, under the lock
 
     Renderer* renderer_ = nullptr;
     AudioSystem* audio_ = nullptr;

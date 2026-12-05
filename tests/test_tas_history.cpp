@@ -472,7 +472,8 @@ TEST_CASE("tas history: each revision as the screens see it, and every screen of
             rig.app.runFrames(1);
             // « Regarder »: the viewer on n°3, the level's TAS (n°2 here) as its reference.
             CHECK(tasui::watchRevision(g, tas::revisions(g, kLevel, RunCategory::AnyPercent)[3]));
-            for (int i = 0; i < 40 && !g.ui.navigable("gap/tas"); ++i) {
+            // 2.126: loaded off the main thread first (its loading screen meanwhile).
+            for (int i = 0; i < 1500 && !g.ui.navigable("gap/tas"); ++i) {
                 rig.app.runFrames(1);
                 std::this_thread::sleep_for(std::chrono::milliseconds(5));
             }

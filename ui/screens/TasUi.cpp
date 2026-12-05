@@ -121,9 +121,11 @@ bool openSheet(GameServices& g, const std::string& levelId, RunCategory c, std::
 }
 
 bool watch(GameServices& g, const tas::TasRun& t, double at) {
-    auto rep = loadTasReplay(t, tas::catalog().root());  // exact, of this level version and simulation only
-    if (!rep) return false;
-    g.app.pushScene(makeTasReplayViewer(g, std::move(*rep), t, at));
+    // 2.126: read (exact, of this level version and simulation only) by the viewer's loading, off the main thread.
+    const fs::path root = tas::catalog().root();
+    std::error_code ec;
+    if (!fs::is_regular_file(tasReplayPath(t, root), ec)) return false;
+    g.app.pushScene(makeTasReplayViewer(g, t, root, at));
     return true;
 }
 

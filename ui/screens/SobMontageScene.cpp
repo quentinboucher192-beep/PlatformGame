@@ -11,6 +11,12 @@
 // and its time; the chronometer adds the best times up to the Sum of Best. A segment whose best
 // time has no replay on this computer (done before 2.60.3) is said so, never invented; its
 // time is added all the same. Display only: nothing ranked, nothing sent, nothing recorded.
+//
+// 2.126 (ui/screens/LoadingScreen.h): nothing of it blocks the main thread. The level, its
+// fingerprints and every replay are read by a worker thread; each run's world is built and
+// simulated up to its segment's start by another one (the loading screen the first time, then the
+// « Préparation du segment » box over the run before); the main thread only gives the textures
+// their pixels and bakes the terrain, a few milliseconds per image.
 
 #include <algorithm>
 #include <array>
@@ -32,6 +38,7 @@
 #include "game/online/LevelFingerprint.h"
 #include "game/online/Replay.h"
 #include "ui/screens/LevelPowerKeysScene.h"
+#include "ui/screens/LoadingScreen.h"
 #include "ui/screens/Navigation.h"
 #include "ui/screens/TasUi.h"
 
@@ -44,7 +51,7 @@ float fz(const UIContext& ui, float size) { return std::max(size, 11.5f / ui.s(1
 
 constexpr std::array<float, 3> kSpeeds{0.5f, 1.0f, 2.0f};
 const std::array<const char*, 3> kSpeedLabels{"Vitesse ×0,5", "Vitesse ×1", "Vitesse ×2"};
-constexpr int kSeekBudget = 3000;    // steps simulated per frame while reaching a segment's start
+constexpr double kSeekMs = 9.0;      // 2.126: milliseconds of each image simulating up to a segment's start
 constexpr float kBannerTime = 2.6f;  // the banner of a cut
 constexpr float kCardTime = 4.0f;    // a segment that cannot be shown: its card
 const Color kGold{255, 214, 90, 255};
@@ -61,6 +68,31 @@ struct Loaded {
     std::map<std::string, std::string> errors;                         // by file (French)
 };
 
+/// 2.126: what the opening's worker reads (it alone until it has ended): the level, its version checked, the replays.
+struct MontageOpen {
+    std::string levelId, levelHash;
+    fs::path levelFile;
+    std::vector<std::string> files;
+    LevelData level;
+    Loaded loaded;
+};
+
+/// 2.126: a run's world built and simulated up to its segment's start by a worker (it alone until it has ended).
+struct SegmentBuild {
+    std::shared_ptr<const ReplayData> replay;
+    LevelData level;
+    bool training = false;
+    SectionTrainingStart trainingStart;
+    double target = 0.0;
+    bool prepareRenderer = false;
+    std::string file;
+    std::unique_ptr<ReplayPlayback> playback;
+    std::unique_ptr<GameRenderer> renderer;
+};
+
+/// The opening's share of the loading screen's bar, then the first run's, then the main thread's.
+constexpr float kOpenShare = 0.3f, kBuildShare = 0.64f;
+
 class SobMontageScene : public Scene {
 public:
     SobMontageScene(GameServices& g, SobMontageRequest req) : g_(g), req_(std::move(req)) {}
@@ -69,44 +101,58 @@ public:
         g_.ui.setFocus("montage/play");
         const LevelEntry* entry = g_.content.level(req_.levelId);
         if (!entry) return fail("Ce niveau n'est pas installé dans votre jeu.");
-        std::string err;
-        auto level = g_.content.loadLevel(req_.levelId, &err);
-        if (!level) return fail("Chargement du niveau impossible : " + err);
-        level_ = *level;
-        // The installed level must be the version of the segments (ranked or gameplay fingerprint).
-        std::string ranked;
-        if (auto text = FileUtil::readText(entry->path)) {
-            Json j = Json::parse(*text, nullptr, false);
-            if (!j.is_discarded())
-                if (auto fp = fingerprintRankedLevel(g_.content, j)) ranked = fp->hash;
-        }
-        if (req_.levelHash.empty() || (req_.levelHash != ranked && req_.levelHash != fingerprintGameplay(g_.content, level_)))
-            return fail("Ce niveau a changé depuis ces meilleurs segments : ils ne se rejouent que sur leur version.");
+        // Mounted before the worker starts: it reads the level's own files.
         if (!entry->assetRoot.empty()) {
             g_.app.resources().pushMount(entry->assetRoot);
             mounted_ = true;
         }
-        // Every replay read and checked off the main thread (one file may hold several segments).
-        std::vector<std::string> files;
+        // 2.126: the level, its version and every replay read and checked off the main thread (one file may hold
+        // several segments).
+        auto L = std::make_shared<MontageOpen>();
+        L->levelId = req_.levelId;
+        L->levelHash = req_.levelHash;
+        L->levelFile = entry->path;
         for (const MontageSegment& s : req_.plan.segments)
-            if (s.hasReplay() && std::find(files.begin(), files.end(), s.file) == files.end()) files.push_back(s.file);
-        const std::string hash = req_.levelHash;
-        loading_ = std::async(std::launch::async, [files, hash] {
-            Loaded out;
-            for (const std::string& f : files) {
+            if (s.hasReplay() && std::find(L->files.begin(), L->files.end(), s.file) == L->files.end()) L->files.push_back(s.file);
+        opening_ = L;
+        load_.start([L, &content = g_.content](BackgroundLoad::Progress& p) -> std::string {
+            p.step("Préparation du niveau", 0.0f, kOpenShare * 0.6f);
+            std::string err;
+            auto level = content.loadLevel(L->levelId, &err);
+            if (!level) return "Chargement du niveau impossible : " + err;
+            L->level = std::move(*level);
+            p.within(0.4f);
+            // The installed level must be the version of the segments (ranked or gameplay fingerprint).
+            std::string ranked;
+            if (auto text = FileUtil::readText(L->levelFile)) {
+                Json j = Json::parse(*text, nullptr, false);
+                if (!j.is_discarded())
+                    if (auto fp = fingerprintRankedLevel(content, j)) ranked = fp->hash;
+            }
+            p.within(0.75f);
+            if (L->levelHash.empty() || (L->levelHash != ranked && L->levelHash != fingerprintGameplay(content, L->level)))
+                return "Ce niveau a changé depuis ces meilleurs segments : ils ne se rejouent que sur leur version.";
+            p.step("Lecture des replays", kOpenShare * 0.6f, kOpenShare);
+            for (size_t i = 0; i < L->files.size(); ++i) {
+                if (p.cancelled()) return "Chargement annulé.";
+                const std::string& f = L->files[i];
                 std::string why;
                 auto r = GhostStore::loadReplay(Paths::fromUtf8(f), &why);
-                if (!r) out.errors[f] = "Replay illisible : " + why;
-                else if (r->levelHash != hash) out.errors[f] = "Ce replay vient d'une autre version du niveau : il ne peut pas être rejoué ici.";
-                else if (!r->exact()) out.errors[f] = "Ce replay n'est pas rejouable à l'identique (ancien format).";
-                else out.replays[f] = std::make_shared<const ReplayData>(std::move(*r));
+                if (!r) L->loaded.errors[f] = "Replay illisible : " + why;
+                else if (r->levelHash != L->levelHash) L->loaded.errors[f] = "Ce replay vient d'une autre version du niveau : il ne peut pas être rejoué ici.";
+                else if (!r->exact()) L->loaded.errors[f] = "Ce replay n'est pas rejouable à l'identique (ancien format).";
+                else L->loaded.replays[f] = std::make_shared<const ReplayData>(std::move(*r));
+                p.within(static_cast<float>(i + 1) / static_cast<float>(L->files.size()));
             }
-            return out;
+            return {};
         });
-        status_ = "Lecture des replays…";
     }
 
     void onExit() override {
+        // The workers stopped and the worlds dropped before the level's folder is unmounted.
+        load_.cancel();
+        opening_.reset();
+        building_.reset();
         playback_.reset();
         if (mounted_) g_.app.resources().popMount();
         mounted_ = false;
@@ -114,17 +160,31 @@ public:
     }
 
     void update(float dt) override {
-        if (loading_.valid() && loading_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-            loaded_ = loading_.get();
+        if (opening_ && load_.poll()) {
+            if (load_.failed()) {
+                opening_.reset();
+                return fail(load_.error());
+            }
+            level_ = std::move(opening_->level);
+            loaded_ = std::move(opening_->loaded);
+            opening_.reset();
             ready_ = true;
             goTo(0);
         }
         if (!ready_) return;
+        if (opened_ && !finishing_) {
+            // 2.126: what a run built off this thread still lacks (its textures' pixels, its terrain), a little per image.
+            g_.app.resources().finishDeferred(2.0);
+            if (renderer_ && renderer_->terrain().pendingChunks() > 0) renderer_->bakeTerrain(g_.app.renderer(), 2.0);
+        }
         const float speed = kSpeeds[static_cast<size_t>(speedIdx_)];
         float wdt = 0.0f;
         switch (phase_) {
+            case Phase::Building:
+                updateBuild();
+                break;
             case Phase::Seeking:
-                if (playback_->advance(kSeekBudget)) arrivedAtStart();
+                if (playback_->advanceFor(kSeekMs)) arrivedAtStart();
                 break;
             case Phase::Playing:
                 if (playing_) {
@@ -149,7 +209,7 @@ public:
                 gen_ = playback_->generation();
                 hud_ = Hud{};
             }
-            if (phase_ != Phase::Seeking) {
+            if (phase_ != Phase::Seeking && phase_ != Phase::Building) {
                 playback_->world().update(phase_ == Phase::Playing ? wdt : 0.0f);
                 hud_.update(playback_->world(), phase_ == Phase::Playing ? wdt : 0.0f);
             }
@@ -165,38 +225,39 @@ public:
         Renderer& r = g_.app.renderer();
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
         r.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{6, 9, 20, 255});
-        if (!ready_) {
-            drawStatus();
+        if (!opened_) {
+            // 2.126: the loading screen until the first segment is shown (its bar, its step, « Annuler »).
+            if (drawLoadingScreen(ui, loadingView(), "montage/loading")) {
+                load_.cancel();
+                g_.app.popScene();
+            }
             ui.end();
             return;
         }
         layout();
-        if (playback_) {
+        const bool preparing = phase_ == Phase::Seeking || phase_ == Phase::Building;
+        if (playback_ && renderer_) {
             RenderOptions opt;
             opt.lighting = g_.settings.graphics.dynamicLighting;
             float alpha = phase_ == Phase::Playing && playing_ ? std::clamp(acc_ / kSimDt, 0.0f, 1.0f) : 1.0f;
             WorldView view = playback_->world().camera().view(r.width(), r.height(), alpha);
-            if (!rendererBuilt_) {
-                renderer_.build(r, g_.app.resources(), playback_->world());
-                rendererBuilt_ = true;
-            }
-            renderer_.render(r, g_.app.resources(), playback_->world(), view, alpha, opt);
+            renderer_->render(r, g_.app.resources(), playback_->world(), view, alpha, opt);
             r.setView(WorldView{});
-            if (phase_ == Phase::Seeking) r.fillRect({0, 0, ui.screenW(), stripRect_.y}, Color{4, 6, 14, 200});
+            if (preparing) r.fillRect({0, 0, ui.screenW(), stripRect_.y}, Color{4, 6, 14, 200});
             else drawGameHud(view);
         }
         drawChrono();
         if (phase_ == Phase::Card) drawCard();
         else if (phase_ == Phase::Done) drawEnd();
-        else if (phase_ == Phase::Seeking) drawSeeking();
-        if (bannerT_ > 0.0f && (phase_ == Phase::Playing || phase_ == Phase::Seeking)) drawBanner();
+        else if (preparing) drawSeeking();
+        if (bannerT_ > 0.0f && (phase_ == Phase::Playing || preparing)) drawBanner();
         drawStrip();
         handleShortcuts();
         ui.end();
     }
 
 private:
-    enum class Phase { Seeking, Playing, Card, Done };
+    enum class Phase { Building, Seeking, Playing, Card, Done };
 
     const std::vector<MontageSegment>& segs() const { return req_.plan.segments; }
     int count() const { return static_cast<int>(segs().size()); }
@@ -204,6 +265,99 @@ private:
     void fail(const std::string& m) {
         status_ = m;
         failed_ = true;
+        opened_ = false;
+    }
+
+    /// The loading screen, until the first segment is shown.
+    LoadingView loadingView() const {
+        LoadingView v;
+        v.title = req_.tas ? "Chargement du segment du TAS…" : "Chargement des meilleurs segments…";
+        v.detail = req_.levelName.empty() ? req_.levelId : req_.levelName;
+        if (failed_) {
+            v.error = status_;
+            return v;
+        }
+        if (opening_) {
+            v.fraction = load_.fraction();
+            v.step = load_.step();
+        } else if (finishing_) {
+            v.fraction = kOpenShare + kBuildShare + (1.0f - kOpenShare - kBuildShare) * finish_.done();
+            v.step = "Préparation de l'affichage";
+        } else {
+            v.fraction = kOpenShare + kBuildShare * load_.fraction();
+            v.step = load_.step();
+        }
+        return v;
+    }
+
+    /// 2.126: the run of segment `s` built and simulated up to its start by a worker; the run shown before stays
+    /// (dimmed, « Préparation du segment ») until it is there.
+    void startBuild(const MontageSegment& s, std::shared_ptr<const ReplayData> rd, double target) {
+        auto L = std::make_shared<SegmentBuild>();
+        L->replay = std::move(rd);
+        L->level = level_;
+        L->training = s.training;
+        L->trainingStart = s.trainingStart;
+        L->target = target;
+        L->prepareRenderer = !renderer_;
+        L->file = s.file;
+        building_ = L;
+        finishing_ = false;
+        fullShown_ = false;
+        phase_ = Phase::Building;
+        WorldServices ws{g_.app.resources(), g_.app.audio(), g_.content, nullptr, g_.settings.graphics.screenShake, 0.7f};
+        load_.start([L, ws](BackgroundLoad::Progress& p) -> std::string {
+            p.step("Construction du niveau", 0.0f, 0.3f);
+            ReplayPlayback::Setup setup;
+            if (L->training) setup = [start = L->trainingStart](GameWorld& w) { applySectionTraining(w, start); };
+            ReplayPlayback::Options o;
+            o.offstage = true;  // shown by the main thread (show())
+            L->playback = std::make_unique<ReplayPlayback>(ws, L->level, *L->replay, std::move(setup), o);
+            if (L->prepareRenderer) {
+                L->renderer = std::make_unique<GameRenderer>();
+                L->renderer->buildProgressive(ws.res, L->playback->world());
+            }
+            if (p.cancelled()) return "Chargement annulé.";
+            p.step("Avance jusqu'à " + loadingMoment(L->target), 0.3f, 1.0f);
+            L->playback->seekTime(L->target);
+            while (!L->playback->advance(120)) {
+                p.within(L->playback->seekProgress());
+                if (p.cancelled()) return "Chargement annulé.";
+            }
+            return {};
+        });
+    }
+
+    /// Each image while a run is being built: taken once its worker has ended, then the main thread's part (the
+    /// textures' pixels, the terrain baked) a few milliseconds per image, then shown.
+    void updateBuild() {
+        if (building_ && load_.poll()) {
+            if (load_.failed()) {
+                building_.reset();
+                return card(load_.error());
+            }
+            playback_ = std::move(building_->playback);  // the run shown before goes first, then its replay
+            replay_ = building_->replay;
+            playFile_ = building_->file;
+            playTraining_ = building_->training;
+            if (building_->renderer) renderer_ = std::move(building_->renderer);
+            building_.reset();
+            gen_ = playback_->generation();
+            hud_ = Hud{};
+            finishing_ = true;
+            finish_.begin(g_.app.resources(), renderer_.get());
+        }
+        if (!finishing_) return;
+        if (!finish_.step(g_.app.resources(), g_.app.renderer(), renderer_.get())) return;
+        // The bar full for one image, then the run.
+        if (!fullShown_) {
+            fullShown_ = true;
+            return;
+        }
+        fullShown_ = false;
+        finishing_ = false;
+        playback_->show();
+        arrivedAtStart();
     }
 
     // ------------------------------------------------------------- the montage
@@ -233,6 +387,10 @@ private:
         acc_ = 0.0f;
         bannerT_ = kBannerTime;
         if (k >= count()) {
+            load_.cancel();  // a run being built for a segment left
+            building_.reset();
+            finishing_ = false;
+            opened_ = true;
             phase_ = Phase::Done;
             playing_ = false;
             g_.ui.setFocus("montage/play");
@@ -248,31 +406,28 @@ private:
         // The same run going on (its next segment): the playback continues where it is.
         const bool reuse = playback_ && playFile_ == s.file && playTraining_ == s.training && !playback_->desynced() &&
                            static_cast<double>(playback_->runTime()) <= target + 0.0005;
-        if (!reuse) {
-            playback_.reset();  // it refers to its replay: gone first
-            replay_ = rd;
-            ReplayPlayback::Setup setup;
-            if (s.training) setup = [start = s.trainingStart](GameWorld& w) { applySectionTraining(w, start); };
-            ResourceManager& res = g_.app.resources();
-            WorldServices ws{res, g_.app.audio(), g_.content, nullptr, g_.settings.graphics.screenShake, 0.7f};
-            playback_ = std::make_unique<ReplayPlayback>(ws, level_, *replay_, std::move(setup));
-            playFile_ = s.file;
-            playTraining_ = s.training;
-            gen_ = playback_->generation();
-            hud_ = Hud{};
-        }
+        if (!reuse) return startBuild(s, rd, target);  // 2.126: off the main thread
+        load_.cancel();  // a run being built for another segment
+        building_.reset();
+        finishing_ = false;
+        playback_->show();  // (a run taken from its worker and left before it was shown)
         playback_->seekTime(target);
         phase_ = Phase::Seeking;
-        if (playback_->advance(kSeekBudget)) arrivedAtStart();
+        if (playback_->advanceFor(kSeekMs)) arrivedAtStart();
     }
 
     void card(const std::string& why) {
+        load_.cancel();  // a run being built for another segment
+        building_.reset();
+        finishing_ = false;
+        opened_ = true;
         phase_ = Phase::Card;
         cardT_ = kCardTime;
         cardWhy_ = why;
     }
 
     void arrivedAtStart() {
+        opened_ = true;
         const MontageSegment& s = segs()[static_cast<size_t>(cur_)];
         if (playback_->desynced()) return card(desyncText());
         if (static_cast<double>(playback_->runTime()) + 0.0005 < seekTarget(s))
@@ -341,18 +496,6 @@ private:
         const float stripH = ui.s(14) + px(20) * 1.5f + ui.s(12) + ui.s(10) + ui.s(14) + ui.s(50) + ui.s(14);
         stripRect_ = {0, ui.screenH() - stripH, ui.screenW(), stripH};
         hudRects_.clear();
-    }
-
-    void drawStatus() {
-        UIContext& ui = g_.ui;
-        float w = std::min(ui.screenW() - ui.s(80), ui.s(1000));
-        float f = fz(ui, 22);
-        Vec2 sz = ui.text().measureWrapped(status_, FontFace::Body, ui.s(f), w);
-        ui.labelWrapped(status_, {(ui.screenW() - std::min(w, sz.x)) * 0.5f, ui.screenH() * 0.42f - sz.y * 0.5f}, w, f,
-                        failed_ ? ui.theme().danger : ui.theme().text);
-        if (ui.button("montage/back", {ui.screenW() * 0.5f - ui.s(120), ui.screenH() * 0.42f + sz.y * 0.5f + ui.s(30), ui.s(240), ui.s(48)}, "Retour") ||
-            ui.backPressed())
-            g_.app.popScene();
     }
 
     /// The game's HUD (vitals and powers at their usual places), clear of the chronometer.
@@ -478,7 +621,9 @@ private:
     void drawSeeking() {
         UIContext& ui = g_.ui;
         if (bannerT_ > 0.0f) return;  // the banner says it already
-        std::string t = "Préparation du segment… " + std::to_string(static_cast<int>(playback_->seekProgress() * 100.0f)) + " %";
+        // 2.126: a run being built by its worker: its bar (the world, then the steps simulated up to the segment).
+        const float k = phase_ == Phase::Building ? (finishing_ ? 1.0f : load_.fraction()) : playback_->seekProgress();
+        std::string t = "Préparation du segment… " + std::to_string(static_cast<int>(k * 100.0f)) + " %";
         drawBox({{t, FontFace::Bold, fz(ui, 18), ui.theme().text}}, freeTop(), 1.0f, ui.theme().accent);
     }
 
@@ -620,7 +765,14 @@ private:
     bool mounted_ = false;
     std::string status_;
     bool failed_ = false;
-    std::future<Loaded> loading_;
+    // 2.126: the loading (ui/screens/LoadingScreen.h).
+    BackgroundLoad load_;
+    std::shared_ptr<MontageOpen> opening_;    // the level and the replays, the worker's until it has ended
+    std::shared_ptr<SegmentBuild> building_;  // a run, the worker's until it has ended
+    bool finishing_ = false;                  // the main thread's part of a run built (textures, terrain)
+    bool fullShown_ = false;                  // the bar drawn full once
+    LoadingFinish finish_;
+    bool opened_ = false;  // the first segment shown (the loading screen until then)
     Loaded loaded_;
     bool ready_ = false;
     // The replay shown now.
@@ -629,8 +781,7 @@ private:
     std::string playFile_;
     bool playTraining_ = false;
     uint32_t gen_ = 0;
-    GameRenderer renderer_;
-    bool rendererBuilt_ = false;
+    std::unique_ptr<GameRenderer> renderer_;  // prepared by the first run's worker
     Hud hud_;
     PowerKeyMap powerKeys_;
     bool powerKeysReady_ = false;

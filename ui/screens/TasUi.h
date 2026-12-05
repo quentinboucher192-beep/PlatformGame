@@ -79,7 +79,9 @@ struct SheetRequest {
 std::unique_ptr<Scene> makeSheet(GameServices& g, SheetRequest req);
 /// Opens the sheet when the level has a TAS in `c` (else in its first category); false when none.
 bool openSheet(GameServices& g, const std::string& levelId, RunCategory c, std::function<void(RunCategory)> onRace = {});
-/// The TAS's replay in the replay viewer, from `at` seconds (its gap, its references as for any run).
+/// The TAS's replay in the replay viewer, from `at` seconds (its gap, its references as for any run). 2.126: the
+/// viewer opens at once on its loading screen; the replay is read, the level built and the run simulated up to `at`
+/// off the main thread. False when its replay is not on this computer.
 bool watch(GameServices& g, const tas::TasRun& t, double at = 0.0);
 /// « Course contre des fantômes » with the TAS of `c` checked.
 void race(GameServices& g, const std::string& levelId, RunCategory c);
@@ -88,7 +90,8 @@ bool watchSegment(GameServices& g, const tas::TasRun& t, const std::string& from
 
 }  // namespace tasui
 
-/// The replay viewer on the TAS's replay (ui/screens/ReplayScene.cpp), from `at` seconds.
-std::unique_ptr<Scene> makeTasReplayViewer(GameServices& g, ReplayData replay, const tas::TasRun& t, double at);
+/// The replay viewer on the TAS's replay (ui/screens/ReplayScene.cpp), from `at` seconds. 2.126: its replay is read
+/// from `root` by the viewer's loading, off the main thread (its loading screen meanwhile).
+std::unique_ptr<Scene> makeTasReplayViewer(GameServices& g, const tas::TasRun& t, const fs::path& root, double at);
 
 }  // namespace cosmic

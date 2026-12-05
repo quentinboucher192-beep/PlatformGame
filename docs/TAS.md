@@ -3216,6 +3216,11 @@ l'actuelle marquée « actuel » ; le gain d'une révision est mesuré sur la pr
   sur ce replay) et « Comparer » (« Comparer deux replays », A : cette révision, B : l'actuelle, ou la
   précédente pour l'actuelle, sinon mon record).
 
+**Regarder le TAS** (2.126 : fiche, tracé cliqué, segments, historique) : le lecteur s'ouvre tout de suite
+sur « Chargement du TAS… » ; le replay est lu, le niveau construit et la course simulée jusqu'à l'instant
+cliqué **hors du fil principal**, la barre suivant les pas simulés (« Avance jusqu'à 0:42,5 »), « Annuler »
+(Échap, B) revient à la fiche (`docs/GHOST_RACING.md` § « Lecteur de replay avancé »).
+
 Tests : `server/test/tas.test.ts` (« the history of each pair »), `tests/test_tas_history.cpp`
 (liste lue et bornée, gardée, autre serveur, téléchargements voulus, course livrée reconnue, révision
 rejouée et refusée, états et noms, écrans dessinés en français et en anglais sans chevauchement).

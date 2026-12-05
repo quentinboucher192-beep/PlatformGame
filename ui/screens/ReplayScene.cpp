@@ -24,6 +24,15 @@
 // the checkpoints only otherwise) or another replay; the comparison draws A − B, B's offset
 // included. Everything is read from the replays' recorded trajectories and splits, off the main
 // thread (ReplayGapSources), and kept until the reference or the offset changes.
+//
+// The loading (2.126, ui/screens/LoadingScreen.h): the viewer opens at once on its loading screen;
+// a worker thread reads the replay (a file, a TAS, the bytes downloaded), reads and checks the
+// level (its fingerprints), builds its world and its renderer's terrain, and simulates up to the
+// moment asked (a TAS's route clicked), the bar following the steps simulated; « Annuler » stops
+// it. The main thread then only gives the textures their pixels and bakes the terrain, a few
+// milliseconds per image. The points de reprise are loaded by a thread of their own, and a jump
+// back that needs the level loaded again waits for it there (ReplayPlayback::Options). The run
+// shown is the same, step for step, as when everything was done on the main thread.
 
 #include <algorithm>
 #include <array>
@@ -35,6 +44,7 @@
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
+#include "engine/core/Log.h"
 #include "game/GameServices.h"
 #include "game/gameplay/GameRenderer.h"
 #include "game/gameplay/GameWorld.h"
@@ -44,11 +54,14 @@
 #include "game/ghost/GhostRace.h"
 #include "game/ghost/ReplayCompare.h"
 #include "game/ghost/ReplayGap.h"
+#include "game/ghost/ReplayLibrary.h"
 #include "game/ghost/ReplayPlayback.h"
 #include "game/online/AdminView.h"
 #include "game/online/LevelFingerprint.h"
 #include "game/online/Replay.h"
+#include "game/tas/TasFile.h"
 #include "ui/screens/LevelPowerKeysScene.h"
+#include "ui/screens/LoadingScreen.h"
 #include "ui/screens/Navigation.h"
 #include "ui/screens/ReplayCompareNav.h"
 #include "ui/screens/ReplayGapSources.h"
@@ -71,7 +84,7 @@ const Color kGold{255, 214, 90, 255};
 
 constexpr std::array<float, 5> kSpeeds{0.25f, 0.5f, 1.0f, 2.0f, 4.0f};
 const std::array<const char*, 5> kSpeedLabels{"×0,25", "×0,5", "×1", "×2", "×4"};
-constexpr int kSeekBudget = 3000;  // steps simulated per frame while jumping
+constexpr double kSeekMs = 9.0;  // 2.126: milliseconds of each image simulating a jump (the screen keeps its pace)
 
 bool isMine(const GhostMeta& m) { return m.source == "pb" || m.source == "prev" || m.source == "last"; }
 
@@ -79,6 +92,151 @@ bool isMine(const GhostMeta& m) { return m.source == "pb" || m.source == "prev" 
 std::string displayName(const GhostMeta& m) {
     if (m.source.empty() || m.source == "current") return m.label.empty() ? std::string("Replay") : m.label;
     return m.label.empty() || isMine(m) ? m.sourceLabel() : m.label;
+}
+
+/// Where A comes from when the viewer opens without it in memory: read by the loading's worker.
+struct ReplaySource {
+    enum class Kind { Memory, Tas, Bytes, LibraryFile } kind = Kind::Memory;
+    TasRecord tas;               // Kind::Tas: checked as loadTasReplay does (this level version and simulation only)
+    fs::path root;               // its folder
+    std::vector<uint8_t> bytes;  // Kind::Bytes: a record's replay downloaded
+    fs::path file;               // Kind::LibraryFile: a record kept in « Replays téléchargés »
+    std::string hash;            // its level version, as noted
+};
+
+/// What the loading's worker reads and builds (2.126). The worker alone touches it until it has ended and been
+/// joined (BackgroundLoad::poll); then the scene takes it.
+struct ReplayLoad {
+    // What it starts from.
+    bool full = true;  // the replay and the level read here; else only A's world again (the level known)
+    std::string levelId;
+    fs::path levelFile;
+    LevelData level;  // !full: the level already read
+    std::string rankedHash, gameplayHash;
+    std::shared_ptr<const ReplayData> replay;  // A (read here when null)
+    ReplaySource source;
+    bool comparing = false;    // B shown with it: another version of the level is shown as its trajectory
+    bool forceTrace = false;   // its recorded trajectory even when it could be simulated
+    double startAt = -1.0;     // the moment to start from (simulated up to it here)
+    float screenShake = 1.0f;
+    // What it built.
+    std::unique_ptr<ReplayPlayback> playback;
+    std::unique_ptr<GameWorld> traceWorld;
+    std::unique_ptr<GameRenderer> renderer;  // full: its textures asked, its terrain laid out (baked by the main thread)
+    GhostTrack track;
+    std::vector<int64_t> splits;
+    bool splitsExact = false;
+    bool seeked = false;
+};
+
+/// The bar's parts (2.126, measured on sylvanox_01: reading a replay ~1 ms, the level and its two fingerprints
+/// ~15 ms, its world and terrain ~25 ms, one step simulated ~0.04 ms): in steps simulated, so that the bar moves
+/// as the time does. The main thread's part (textures, terrain) is the last 6 %.
+constexpr double kReadCost = 30.0, kLevelCost = 400.0, kWorldCost = 700.0;
+constexpr float kWorkerShare = 0.94f;
+
+std::string runReplayLoad(ReplayLoad& L, WorldServices ws, BackgroundLoad::Progress& p) {
+    const ContentDatabase& content = ws.content;
+    // The parts of the bar, from what each step costs.
+    const bool reading = L.full && !L.replay;
+    double seekCost = 0.0;
+    if (L.startAt > 0.0) {
+        const double total = L.replay ? static_cast<double>(L.replay->inputs.size()) : static_cast<double>(L.source.tas.timeMs) * 0.12;
+        seekCost = std::max(0.0, std::min(total, L.startAt * 120.0));
+    }
+    const double sum = (reading ? kReadCost : 0.0) + (L.full ? kLevelCost : 0.0) + kWorldCost + seekCost;
+    double at = 0.0;
+    auto part = [&](const std::string& label, double cost) {
+        const float from = static_cast<float>(at / sum) * kWorkerShare;
+        at += cost;
+        p.step(label, from, static_cast<float>(at / sum) * kWorkerShare);
+    };
+    const std::string cancelled = "Chargement annulé.";
+    if (reading) {
+        part("Lecture du replay", kReadCost);
+        std::string err;
+        std::optional<ReplayData> rep;
+        switch (L.source.kind) {
+            case ReplaySource::Kind::Tas:
+                rep = loadTasReplay(L.source.tas, L.source.root, &err);
+                if (!rep) return "Replay du TAS illisible : " + err;
+                break;
+            case ReplaySource::Kind::Bytes:
+                rep = ReplayData::decode(L.source.bytes, &err);
+                if (!rep) return "Replay illisible : " + err;
+                break;
+            case ReplaySource::Kind::LibraryFile:
+                rep = ReplayLibrary::loadFile(L.source.file, L.source.hash, &err);
+                if (!rep) return err;
+                break;
+            case ReplaySource::Kind::Memory: return "Aucun replay à montrer.";
+        }
+        L.replay = std::make_shared<const ReplayData>(std::move(*rep));
+        if (L.levelId.empty()) L.levelId = L.replay->levelId;
+    }
+    if (p.cancelled()) return cancelled;
+    if (L.full) {
+        part("Préparation du niveau", kLevelCost);
+        // A record whose facts did not name its level: the replay names it (read-only lookup of the installed levels).
+        if (L.levelFile.empty())
+            if (const LevelEntry* e = content.level(L.levelId)) L.levelFile = e->path;
+        if (L.levelFile.empty()) return "Ce niveau n'est pas installé dans votre jeu.";
+        if (auto text = FileUtil::readText(L.levelFile)) {
+            Json j = Json::parse(*text, nullptr, false);
+            if (!j.is_discarded())
+                if (auto fp = fingerprintRankedLevel(content, j)) L.rankedHash = fp->hash;
+        }
+        p.within(0.4f);
+        std::string err;
+        auto level = content.loadLevel(L.levelId, &err);
+        if (!level) return "Chargement du niveau impossible : " + err;
+        L.level = std::move(*level);
+        p.within(0.7f);
+        L.gameplayHash = fingerprintGameplay(content, L.level);
+        if (p.cancelled()) return cancelled;
+    }
+    const std::string& hash = L.replay->levelHash;
+    const bool installed = !hash.empty() && (hash == L.rankedHash || hash == L.gameplayHash);
+    // Alone, a replay is shown on its own version only (the run would not be the same);
+    // in a comparison, another version is shown as its recorded trajectory.
+    if (!L.comparing && !installed) return "Ce replay a été enregistré sur une autre version du niveau ou du jeu.";
+    part("Construction du niveau", kWorldCost);
+    // Built out of sight (nothing heard, felt or shown here): the main thread shows it (ReplayPlayback::show).
+    if (L.replay->exact() && installed && !L.forceTrace) {
+        ReplayPlayback::Options o;
+        o.offstage = true;
+        o.backgroundSpares = true;
+        L.playback = std::make_unique<ReplayPlayback>(ws, L.level, *L.replay, ReplayPlayback::Setup{}, o);
+    } else {
+        L.traceWorld = std::make_unique<GameWorld>(ws, WorldMode::Play);
+        L.traceWorld->setOffstage(true);
+        L.traceWorld->load(L.level);
+        L.traceWorld->seedGameplay(levelSeed(L.level.id));
+        if (L.traceWorld->cinematic().active() && L.traceWorld->cinematic().skippable()) L.traceWorld->cinematic().skip(*L.traceWorld);
+        L.traceWorld->player().setHidden(true);
+        L.traceWorld->silent = true;
+    }
+    p.within(0.7f);
+    if (L.full) {
+        L.renderer = std::make_unique<GameRenderer>();
+        L.renderer->buildProgressive(ws.res, L.playback ? L.playback->world() : *L.traceWorld);
+    }
+    L.track.load(*L.replay);
+    L.splits = replaySplitsMs(*L.replay, &L.splitsExact);
+    if (p.cancelled()) return cancelled;
+    if (L.startAt > 0.0 && L.playback) {
+        // Up to the moment asked, the bar following the steps simulated.
+        const double end = static_cast<double>(L.replay->durationMs) / 1000.0;
+        const double s = std::clamp(L.startAt, 0.0, end);
+        part("Avance jusqu'à " + loadingMoment(s), seekCost);
+        L.playback->seekTime(s);
+        while (!L.playback->advance(120)) {
+            p.within(L.playback->seekProgress());
+            if (p.cancelled()) return cancelled;
+        }
+        L.seeked = true;
+    }
+    return {};
 }
 
 class ReplayScene : public Scene {
@@ -112,6 +270,19 @@ public:
     }
     /// 2.104: the playback starts at `at` seconds (0: at the start).
     void startAt(double at) { startAt_ = at > 0.0 ? at : -1.0; }
+    /// 2.126: a replay read by the loading's worker, never on the main thread (a TAS's file).
+    ReplayScene(GameServices& g, ReplaySource source, std::string title, std::string levelId, std::string levelHash, int64_t timeMs) : g_(g) {
+        local_ = true;
+        sourceA_ = std::move(source);
+        a_.meta.source = "current";
+        a_.meta.label = std::move(title);
+        a_.meta.levelId = levelId;
+        a_.meta.levelHash = std::move(levelHash);
+        a_.meta.timeMs = timeMs;
+        levelId_ = std::move(levelId);
+        playerName_ = a_.meta.label;
+        timeMs_ = timeMs;
+    }
     /// Two replays compared on `levelId`.
     ReplayScene(GameServices& g, std::string levelId, ReplayChoice a, ReplayChoice b)
         : g_(g), levelId_(std::move(levelId)), a_(std::move(a)), b_(std::move(b)) {
@@ -122,13 +293,21 @@ public:
 
     void onEnter() override {
         if (local_) {
-            if (!a_.valid()) return fail("Aucun replay à montrer.");
-            loadLevel();
+            if (!a_.valid() && sourceA_.kind == ReplaySource::Kind::Memory) return fail("Aucun replay à montrer.");
+            startLoading(true);
             return;
         }
         // 2.45: a record downloaded on this computer plays from its copy (no network needed).
         if (openDownloaded()) return;
-        status_ = "Chargement du record…";
+        fetchRecord();
+    }
+
+    /// The record's facts, then its replay, from Cosmic Online (the loading screen's first part).
+    void fetchRecord() {
+        stage_ = Stage::Network;
+        barOffset_ = 0.12f;
+        netStep_ = "Chargement du record";
+        netFraction_ = 0.02f;
         g_.online.get("/api/v1/records/" + recordId_, OnlineService::guard(life_, [this](const ApiResult& r) {
             if (!r.ok) return fail("Record introuvable : " + r.message);
             const Json& rec = r.data.value("record", Json::object());
@@ -158,6 +337,11 @@ public:
     }
 
     void onExit() override {
+        // The worker stopped and the copies of the level dropped before the level's folder is unmounted.
+        load_.cancel();
+        loading_.reset();
+        playback_.reset();
+        traceWorld_.reset();
         if (mounted_) g_.app.resources().popMount();
         mounted_ = false;
         g_.app.input().clearPowerSlotKeys();
@@ -165,6 +349,13 @@ public:
 
     void update(float dt) override {
         if (msgTimer_ > 0.0f) msgTimer_ -= dt;
+        if (!ready_) {
+            updateLoading();
+            return;
+        }
+        // 2.126: a copy of the level loaded off this thread (points de reprise, a jump back) may have asked for a
+        // texture first: its pixels, before it is drawn.
+        g_.app.resources().finishDeferred(2.0);
         if (routeFuture_.valid() && routeFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
             route_ = routeFuture_.get();
             routeReady_ = true;
@@ -199,17 +390,11 @@ public:
         Renderer& r = g_.app.renderer();
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
         if (!loaded()) {
-            r.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{6, 9, 20, 255});
-            float w = std::min(ui.screenW() - ui.s(80), ui.s(1100));
-            Vec2 sz = ui.text().measure(status_, FontFace::Body, ui.s(fz(ui, 24)));
-            float fs = sz.x > w ? fz(ui, 20) : fz(ui, 24);
-            if (sz.x > w) ui.labelWrapped(status_, {(ui.screenW() - w) * 0.5f, ui.screenH() * 0.40f}, w, fs, failed_ ? ui.theme().danger : ui.theme().text);
-            else
-                ui.label(status_, {ui.screenW() * 0.5f, ui.screenH() * 0.45f}, fs, failed_ ? ui.theme().danger : ui.theme().text, Align::Center,
-                         FontFace::Body, VAlign::Middle);
-            UIContext::ButtonStyle st;
-            if (ui.button("replay/back", {ui.screenW() * 0.5f - ui.s(120), ui.screenH() * 0.55f, ui.s(240), ui.s(48)}, "Retour", st) || ui.backPressed())
+            // 2.126: the loading screen (its bar, its step, « Annuler »; the error instead of the bar).
+            if (drawLoadingScreen(ui, loadingView(), "replay/loading")) {
+                load_.cancel();
                 g_.app.popScene();
+            }
             ui.end();
             return;
         }
@@ -219,7 +404,7 @@ public:
         WorldView view = makeView(r);
         float alpha = playback_ && playing_ ? std::clamp(acc_ / kSimDt, 0.0f, 1.0f) : 1.0f;
         if (playback_) opt.threats = hud_.threatProbe(world(), g_.settings.gameplay);  // 2.60: its HUD fades over the boss's attacks
-        renderer_.render(r, g_.app.resources(), world(), view, alpha, opt);
+        renderer_->render(r, g_.app.resources(), world(), view, alpha, opt);
         r.setView(view);
         if ((comparing_ && showPaths_) || !playback_) drawPaths(r, view);
         if (!playback_) drawGhost(r, view, animA_, poseA(), kColorA, 0.95f);
@@ -266,12 +451,14 @@ private:
     };
 
     // ------------------------------------------------------------- loading
-    bool loaded() const { return playback_ != nullptr || traceWorld_ != nullptr; }
+    bool loaded() const { return ready_; }
     GameWorld& world() { return playback_ ? playback_->world() : *traceWorld_; }
 
     void fail(const std::string& m) {
         status_ = m;
         failed_ = true;
+        ready_ = false;
+        stage_ = Stage::Failed;
     }
 
     void say(const std::string& m) {
@@ -291,8 +478,6 @@ private:
         const std::string id = ReplayLibrary::makeId("record", recordId_);
         const DownloadedReplay* d = g_.replayLibrary.find(id);
         if (!d) return false;
-        auto rep = g_.replayLibrary.load(id);
-        if (!rep) return false;  // damaged: downloaded again below
         playerName_ = d->player;
         timeMs_ = d->timeMs;
         categoryText_ = d->category;
@@ -302,17 +487,19 @@ private:
         a_.meta.recordId = recordId_;
         a_.meta.timeMs = timeMs_;
         a_.meta.validated = true;
-        auto shared = std::make_shared<const ReplayData>(std::move(*rep));
-        a_.replay = shared;
         a_.meta.levelId = d->levelId;
-        a_.meta.levelHash = shared->levelHash;
         levelId_ = d->levelId;
-        loadLevel();
+        // 2.126: read and checked by the loading's worker (damaged: downloaded again, updateLoading).
+        sourceA_.kind = ReplaySource::Kind::LibraryFile;
+        sourceA_.file = g_.replayLibrary.pathOf(*d);
+        sourceA_.hash = d->levelHash;
+        startLoading(true);
         return true;
     }
 
     void downloadReplay(const std::string& levelId) {
-        status_ = "Téléchargement du replay…";
+        netStep_ = "Téléchargement du replay";
+        netFraction_ = 0.05f;
         g_.online.getBinary("/api/v1/records/" + recordId_ + "/replay", [this, levelId, alive = std::weak_ptr<int>(life_)](const HttpResponse& resp) {
             if (!alive.lock()) return;
             if (resp.networkFailure()) return fail(std::string("Réseau : ") + netErrorLabel(resp.error));
@@ -325,56 +512,215 @@ private:
                 recordStatus_ = status;
                 a_.meta.validated = adminview::countsAsVerified(status);
             }
-            std::vector<uint8_t> bytes(resp.body.begin(), resp.body.end());
-            std::string err;
-            auto rep = ReplayData::decode(bytes, &err);
-            if (!rep) return fail("Replay illisible : " + err);
-            auto shared = std::make_shared<const ReplayData>(std::move(*rep));
-            a_.replay = shared;
-            a_.meta.levelId = levelId.empty() ? shared->levelId : levelId;
-            a_.meta.levelHash = shared->levelHash;
-            levelId_ = a_.meta.levelId;
-            loadLevel();
+            // 2.126: decoded by the loading's worker.
+            sourceA_ = ReplaySource{};
+            sourceA_.kind = ReplaySource::Kind::Bytes;
+            sourceA_.bytes.assign(resp.body.begin(), resp.body.end());
+            a_.meta.levelId = levelId;
+            levelId_ = levelId;
+            startLoading(true);
         });
     }
 
     /// The installed level's exact versions (ranked fingerprint and gameplay one).
     bool installedVersion(const std::string& hash) const { return !hash.empty() && (hash == rankedHash_ || hash == gameplayHash_); }
 
-    void loadLevel() {
-        const LevelEntry* entry = g_.content.level(levelId_);
-        if (!entry) return fail("Ce niveau n'est pas installé dans votre jeu.");
-        if (auto text = FileUtil::readText(entry->path)) {
-            Json j = Json::parse(*text, nullptr, false);
-            if (!j.is_discarded())
-                if (auto fp = fingerprintRankedLevel(g_.content, j)) rankedHash_ = fp->hash;
+    // 2.126 (ui/screens/LoadingScreen.h): the replay, the level and A's world prepared by a worker thread; `full`:
+    // the replay and the level read too (the viewer opening), else only A's world built again (another A, the
+    // trajectory, A and B swapped); `then`: what follows on the main thread once it is shown.
+    void startLoading(bool full, std::function<void()> then = {}) {
+        load_.cancel();
+        ready_ = false;
+        failed_ = false;
+        loadThen_ = std::move(then);
+        // The world shown goes first: its copies being loaded read its replay, which may go now.
+        playback_.reset();
+        traceWorld_.reset();
+        auto L = std::make_shared<ReplayLoad>();
+        L->full = full;
+        L->levelId = levelId_;
+        if (full) {
+            const LevelEntry* entry = levelId_.empty() ? nullptr : g_.content.level(levelId_);
+            if (!entry && !levelId_.empty()) return fail("Ce niveau n'est pas installé dans votre jeu.");
+            if (entry) {
+                L->levelFile = entry->path;
+                // Mounted before the worker starts: it reads the level's own files.
+                if (!entry->assetRoot.empty() && !mounted_) {
+                    g_.app.resources().pushMount(entry->assetRoot);
+                    mounted_ = true;
+                }
+            }
+        } else {
+            L->level = level_;
+            L->rankedHash = rankedHash_;
+            L->gameplayHash = gameplayHash_;
         }
-        std::string err;
-        auto level = g_.content.loadLevel(levelId_, &err);
-        if (!level) return fail("Chargement du niveau impossible : " + err);
-        level_ = *level;
-        gameplayHash_ = fingerprintGameplay(g_.content, level_);
-        // Alone, a replay is shown on its own version only (the run would not be the same);
-        // in a comparison, another version is shown as its recorded trajectory.
-        if (!b_.valid() && !installedVersion(a_.replay->levelHash))
-            return fail("Ce replay a été enregistré sur une autre version du niveau ou du jeu.");
-        if (!entry->assetRoot.empty()) {
-            g_.app.resources().pushMount(entry->assetRoot);
-            mounted_ = true;
+        L->replay = a_.replay;
+        if (!a_.replay) L->source = std::move(sourceA_);
+        L->comparing = b_.valid();
+        L->forceTrace = forceTrace_;
+        L->startAt = full ? startAt_ : -1.0;
+        loading_ = L;
+        stage_ = Stage::Working;
+        loadStart_ = std::chrono::steady_clock::now();
+        finishFrames_ = 0;
+        WorldServices ws{g_.app.resources(), g_.app.audio(), g_.content, nullptr, g_.settings.graphics.screenShake, 0.7f};
+        load_.start([L, ws](BackgroundLoad::Progress& p) { return runReplayLoad(*L, ws, p); });
+    }
+
+    /// Each image while not ready: the worker's end, then the main thread's own part, a little at a time.
+    void updateLoading() {
+        if (stage_ == Stage::Working && load_.poll()) {
+            if (load_.failed()) {
+                // A copy kept on this computer that cannot be read any more: downloaded again (as before 2.126).
+                if (!local_ && loading_ && loading_->source.kind == ReplaySource::Kind::LibraryFile && !a_.replay) {
+                    loading_.reset();
+                    fetchRecord();
+                    return;
+                }
+                loading_.reset();
+                return fail(load_.error());
+            }
+            takeLoaded();
         }
-        for (const LevelObject& o : level_.objects)
-            if (o.type == "checkpoint") checkpoints_.push_back({o.rect.bottomCenter(), o.propStr("label")});
-        routeFuture_ = std::async(std::launch::async, [l = level_, &content = g_.content] { return buildProgressTrack(l, content); });
-        startA();
+        if (stage_ == Stage::Finishing) finishLoading();
+    }
+
+    /// What the worker built becomes the scene's (it has ended and been joined: nothing is shared any more).
+    void takeLoaded() {
+        ReplayLoad& L = *loading_;
+        if (!a_.replay) {
+            a_.replay = L.replay;
+            a_.meta.levelHash = L.replay->levelHash;
+            if (a_.meta.levelId.empty()) a_.meta.levelId = L.levelId;
+            if (a_.meta.timeMs <= 0) a_.meta.timeMs = L.replay->durationMs;
+            if (timeMs_ <= 0) timeMs_ = L.replay->durationMs;
+        }
+        if (levelId_.empty()) levelId_ = L.levelId;
+        if (L.full) {
+            level_ = std::move(L.level);
+            rankedHash_ = L.rankedHash;
+            gameplayHash_ = L.gameplayHash;
+            checkpoints_.clear();
+            for (const LevelObject& o : level_.objects)
+                if (o.type == "checkpoint") checkpoints_.push_back({o.rect.bottomCenter(), o.propStr("label")});
+            routeFuture_ = std::async(std::launch::async, [l = level_, &content = g_.content] { return buildProgressTrack(l, content); });
+            renderer_ = std::move(L.renderer);
+            rendererBuilt_ = renderer_ != nullptr;
+        }
+        playback_ = std::move(L.playback);
+        traceWorld_ = std::move(L.traceWorld);
+        if (playback_) gen_ = playback_->generation();
+        hud_ = Hud{};
+        trackA_ = std::move(L.track);
+        if (routeReady_) trackA_.mapProgress(route_);
+        splitsA_ = std::move(L.splits);
+        splitsExactA_ = L.splitsExact;
+        animA_.setSet(world().player().anim.set());
+        animB_.setSet(world().player().anim.set());
+        animRef_.setSet(world().player().anim.set());
+        curveDirty_ = true;
+        exactTimers_.clear();  // A's measures on the simulation start again with it
+        exactPasses_.clear();
+        fedValid_ = false;
+        t_ = 0.0f;
+        extra_ = 0.0;
+        acc_ = 0.0f;
+        desyncNoticed_ = false;
+        snapCam_ = true;
+        seekedAtLoad_ = L.seeked;
+        loading_.reset();
+        // The main thread's part: what it alone may make (textures, the terrain's render targets).
+        finish_.begin(g_.app.resources(), renderer_.get());
+        stage_ = Stage::Finishing;
+    }
+
+    /// The textures asked by the worker get their pixels, the terrain is baked: a few milliseconds per image.
+    void finishLoading() {
+        ++finishFrames_;
+        if (!finish_.step(g_.app.resources(), g_.app.renderer(), renderer_.get())) return;
+        // The bar full for one image, then the run.
+        if (!fullShown_) {
+            fullShown_ = true;
+            return;
+        }
+        fullShown_ = false;
+        completeLoading();
+    }
+
+    void completeLoading() {
+        stage_ = Stage::Ready;
+        ready_ = true;
+        Log::info("Lecteur de replay : chargé en {} ms (le fil principal : {} image(s) de textures et de terrain)",
+                  std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - loadStart_).count(), finishFrames_);
+        if (playback_) {
+            playback_->show();  // seen and heard from here (its music, its ambience)
+        } else if (traceWorld_) {
+            traceWorld_->setOffstage(false);
+            traceWorld_->silent = true;  // the level around lives on, its player hidden: never heard
+        }
+        if (seekedAtLoad_ && playback_) {
+            seekAfterEnd_ = -1.0;
+            arrived();
+        }
+        if (loadThen_) {
+            std::function<void()> then = std::move(loadThen_);
+            loadThen_ = nullptr;
+            then();
+            return;
+        }
         if (b_.valid()) setupComparison();
         refreshMeasures();
         playing_ = true;
         g_.ui.setFocus("replay/play");
         applyAutomation();
         if (startAt_ >= 0.0) {
-            seekTo(std::min(startAt_, endTime()));
+            if (!seekedAtLoad_) seekTo(std::min(startAt_, endTime()));
             startAt_ = -1.0;
         }
+    }
+
+public:
+    /// Tests: the step shown and the digest of the simulation's state, once loaded and shown.
+    bool stateForTests(uint32_t& tick, uint64_t& hash) const {
+        if (!ready_ || !playback_) return false;
+        tick = playback_->tick();
+        hash = simulationStateHash(playback_->world());
+        return true;
+    }
+
+private:
+    /// What the loading screen shows now.
+    LoadingView loadingView() const {
+        LoadingView v;
+        v.title = watchingTas_ ? "Chargement du TAS…" : b_.valid() ? "Chargement de la comparaison…" : !local_ ? "Chargement du record…" : "Chargement du replay…";
+        if (b_.valid()) {
+            v.detail = displayName(a_.meta) + " / " + displayName(b_.meta);
+        } else {
+            v.detail = playerName_;
+            v.detailVerbatim = !local_;  // a record: its player's name, as written
+        }
+        if (failed_) {
+            v.error = status_;
+            return v;
+        }
+        switch (stage_) {
+            case Stage::Network:
+                v.fraction = netFraction_;
+                v.step = netStep_;
+                break;
+            case Stage::Working:
+                v.fraction = barOffset_ + (1.0f - barOffset_) * load_.fraction();
+                v.step = load_.step();
+                break;
+            case Stage::Finishing: {
+                v.fraction = barOffset_ + (1.0f - barOffset_) * (kWorkerShare + (1.0f - kWorkerShare) * finish_.done());
+                v.step = "Préparation de l'affichage";
+                break;
+            }
+            default: v.fraction = 1.0f;
+        }
+        return v;
     }
 
     /// Automated screenshots (--replay-view): "at=<s>,offset=<ms>,align=<row>,cam=<n>,pause",
@@ -403,45 +749,9 @@ private:
     }
 
     /// (Re)starts A: re-simulated when it is an exact replay of this version, else its
-    /// trajectory over a level living on its own.
-    void startA() {
-        ResourceManager& res = g_.app.resources();
-        WorldServices ws{res, g_.app.audio(), g_.content, nullptr, g_.settings.graphics.screenShake, 0.7f};
-        playback_.reset();
-        traceWorld_.reset();
-        bool canSimulate = a_.replay->exact() && installedVersion(a_.replay->levelHash);
-        if (canSimulate && !forceTrace_) {
-            playback_ = std::make_unique<ReplayPlayback>(ws, level_, *a_.replay);
-            gen_ = playback_->generation();
-        } else {
-            traceWorld_ = std::make_unique<GameWorld>(ws, WorldMode::Play);
-            traceWorld_->load(level_);
-            traceWorld_->seedGameplay(levelSeed(level_.id));
-            if (traceWorld_->cinematic().active() && traceWorld_->cinematic().skippable()) traceWorld_->cinematic().skip(*traceWorld_);
-            traceWorld_->player().setHidden(true);
-            traceWorld_->silent = true;
-        }
-        if (!rendererBuilt_) {
-            renderer_.build(g_.app.renderer(), res, world());
-            rendererBuilt_ = true;
-        }
-        hud_ = Hud{};
-        trackA_.load(*a_.replay);
-        if (routeReady_) trackA_.mapProgress(route_);
-        splitsA_ = replaySplitsMs(*a_.replay, &splitsExactA_);
-        animA_.setSet(world().player().anim.set());
-        animB_.setSet(world().player().anim.set());
-        animRef_.setSet(world().player().anim.set());
-        curveDirty_ = true;
-        exactTimers_.clear();  // A's measures on the simulation start again with it
-        exactPasses_.clear();
-        fedValid_ = false;
-        t_ = 0.0f;
-        extra_ = 0.0;
-        acc_ = 0.0f;
-        desyncNoticed_ = false;
-        snapCam_ = true;
-    }
+    /// trajectory over a level living on its own. 2.126: built by the loading's worker (its
+    /// screen meanwhile); `then` follows once it is shown.
+    void startA(std::function<void()> then) { startLoading(false, std::move(then)); }
 
     void setupComparison() {
         cmp_.set(CompareRun::fromReplay(*a_.replay, a_.meta), CompareRun::fromReplay(*b_.replay, b_.meta));
@@ -458,17 +768,26 @@ private:
     /// The choice screen chose A and B (from this viewer): a new A is loaded, B replaced.
     void applyChoice(ReplayChoice a, ReplayChoice b) {
         bool newA = a.replay != a_.replay;
+        if (newA) {
+            // Its world goes before its replay may (its copies being loaded read it).
+            playback_.reset();
+            traceWorld_.reset();
+        }
         a_ = std::move(a);
         b_ = std::move(b);
         playerName_ = displayName(a_.meta);
         timeMs_ = a_.replay->durationMs;
+        auto then = [this] {
+            setupComparison();
+            seekTo(0.0);
+            playing_ = true;
+        };
         if (newA) {
             forceTrace_ = false;
-            startA();
+            startA(then);
+            return;
         }
-        setupComparison();
-        seekTo(0.0);
-        playing_ = true;
+        then();
     }
 
     /// A becomes B and B becomes A, at the same moment (the offset changes sign).
@@ -480,10 +799,11 @@ private:
         playerName_ = displayName(a_.meta);
         timeMs_ = a_.replay->durationMs;
         forceTrace_ = false;
-        startA();
-        setupComparison();
-        cmp_.setOffsetMs(off);
-        seekTo(std::max(0.0, at));
+        startA([this, off, at] {
+            setupComparison();
+            cmp_.setOffsetMs(off);
+            seekTo(std::max(0.0, at));
+        });
     }
 
     // --------------------------------------------------------------- gap (2.91)
@@ -903,7 +1223,7 @@ private:
                 playback_->seekTime(s);
             }
             desyncNoticed_ = false;
-            if (playback_->advance(400)) arrived();
+            if (playback_->advanceFor(3.0)) arrived();
         } else {
             t_ = s;
         }
@@ -937,7 +1257,7 @@ private:
                 extra_ = std::max(0.0, extra_ - kSimDt);
             } else if (playback_->tick() > 0) {
                 playback_->seekTick(playback_->tick() - 1);
-                if (playback_->advance(kSeekBudget)) arrived();
+                if (playback_->advanceFor(kSeekMs)) arrived();
             }
         } else {
             t_ = std::clamp(t_ + dir * static_cast<double>(kSimDt), 0.0, endTime());
@@ -977,7 +1297,7 @@ private:
         float speed = kSpeeds[static_cast<size_t>(speedIdx_)];
         bool advancing = false;
         if (playback_->seeking()) {
-            if (playback_->advance(kSeekBudget)) arrived();
+            if (playback_->advanceFor(kSeekMs)) arrived();
         } else if (playing_) {
             advancing = true;
             acc_ += dt * speed;
@@ -2776,9 +3096,10 @@ private:
     void switchToTrace() {
         double at = clock();
         forceTrace_ = true;
-        startA();
-        t_ = std::clamp(at, 0.0, endTime());
-        playing_ = true;
+        startA([this, at] {
+            t_ = std::clamp(at, 0.0, endTime());
+            playing_ = true;
+        });
     }
 
     void openCompare() {
@@ -2805,6 +3126,22 @@ private:
     std::string recordId_;
     bool local_ = false;
     std::shared_ptr<int> life_ = std::make_shared<int>(0);
+    // 2.126: the loading (ui/screens/LoadingScreen.h).
+    enum class Stage { Network, Working, Finishing, Ready, Failed };
+    Stage stage_ = Stage::Working;
+    bool ready_ = false;                   // loaded and shown
+    ReplaySource sourceA_;                 // A read by the worker (not in memory yet)
+    BackgroundLoad load_;
+    std::shared_ptr<ReplayLoad> loading_;  // the worker's until it has ended
+    std::function<void()> loadThen_;
+    float barOffset_ = 0.0f;  // the bar's part taken by the network (a record)
+    std::string netStep_;
+    float netFraction_ = 0.0f;
+    LoadingFinish finish_;  // the main thread's part: textures and terrain chunks
+    bool seekedAtLoad_ = false;
+    bool fullShown_ = false;  // the bar drawn full once
+    std::chrono::steady_clock::time_point loadStart_;
+    int finishFrames_ = 0;
     std::string status_;
     std::string adminNote_;     // 2.75: « Vu en tant qu'admin (profil masqué) » (the server's x-admin-view)
     std::string recordStatus_;  // 2.75.3: an administrator's record not verified (PENDING, REJECTED); "" otherwise
@@ -2821,7 +3158,7 @@ private:
     uint32_t gen_ = 0;
     bool forceTrace_ = false;
     bool desyncNoticed_ = false;
-    GameRenderer renderer_;
+    std::unique_ptr<GameRenderer> renderer_;  // prepared by the loading's worker
     bool rendererBuilt_ = false;
     Hud hud_;
     GhostTrack trackA_;
@@ -2916,25 +3253,39 @@ private:
 
 std::unique_ptr<Scene> makeReplayViewer(GameServices& g, const std::string& recordId) { return std::make_unique<ReplayScene>(g, recordId); }
 
+bool replayViewerState(Scene& s, uint32_t& tick, uint64_t& hash) {
+    const auto* r = dynamic_cast<const ReplayScene*>(&s);
+    return r && r->stateForTests(tick, hash);
+}
+
 std::unique_ptr<Scene> makeLocalReplayViewer(GameServices& g, ReplayData replay, const std::string& title, const std::string& adminNote, double at) {
     auto s = std::make_unique<ReplayScene>(g, std::move(replay), title, adminNote);
     s->startAt(at);
     return s;
 }
 
-std::unique_ptr<Scene> makeTasReplayViewer(GameServices& g, ReplayData replay, const tas::TasRun& t, double at) {
-    auto s = std::make_unique<ReplayScene>(g, std::move(replay), "TAS · " + std::string(categoryLabel(t.category)) + " · meilleur temps trouvé par la machine");
+namespace {
+/// 2.126: the TAS's replay read by the viewer's loading worker (checked as loadTasReplay does), never here.
+std::unique_ptr<ReplayScene> tasViewer(GameServices& g, const tas::TasRun& t, const fs::path& root, std::string title, double at) {
+    ReplaySource src;
+    src.kind = ReplaySource::Kind::Tas;
+    src.tas = t;
+    src.root = root;
+    auto s = std::make_unique<ReplayScene>(g, std::move(src), std::move(title), t.levelId, t.levelHash, t.timeMs);
     s->watchTas(t, at);
     return s;
 }
+}  // namespace
 
-std::unique_ptr<Scene> makeTasRevisionViewer(GameServices& g, ReplayData replay, const tas::Revision& r, double at) {
+std::unique_ptr<Scene> makeTasReplayViewer(GameServices& g, const tas::TasRun& t, const fs::path& root, double at) {
+    return tasViewer(g, t, root, "TAS · " + std::string(categoryLabel(t.category)) + " · meilleur temps trouvé par la machine", at);
+}
+
+std::unique_ptr<Scene> makeTasRevisionViewer(GameServices& g, const tas::Revision& r, double at) {
     // « TAS n°3 · 1:13,250 · 28/11 · ANY% » (« · actuel » for the current one).
     std::string title = r.label() + " · " + std::string(categoryLabel(r.category));
     if (r.current) title += " · actuel";
-    auto s = std::make_unique<ReplayScene>(g, std::move(replay), title);
-    s->watchTas(*r.run, at);
-    return s;
+    return tasViewer(g, *r.run, r.run->sourceRoot, std::move(title), at);
 }
 
 std::unique_ptr<Scene> makeReplayCompare(GameServices& g, const std::string& levelId, ReplayChoice a, ReplayChoice b) {

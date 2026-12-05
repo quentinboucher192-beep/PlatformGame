@@ -41,6 +41,7 @@
 #include "game/online/LevelFingerprint.h"
 #include "game/player/Player.h"
 #include "ui/screens/LevelPowerKeysScene.h"
+#include "ui/screens/LoadingScreen.h"
 #include "ui/screens/Navigation.h"
 #include "ui/screens/ReplayCompareNav.h"
 #include "ui/screens/ReplayGapSources.h"
@@ -1292,10 +1293,25 @@ private:
         startIdx_ = std::clamp(startIdx_, 0, segmentCount() - 1);
         if (powersSegment_ != startIdx_) loadPowers();
         if (previewState_ == 1) loadPreview();
-        if (previewState_ == 2 && previewTerrainLeft_ > 0) {
-            // A few milliseconds per frame, the part shown first: the screen stays responsive.
+        if (previewState_ == 4 && previewLoad_.poll()) {
+            // 2.126: built by its worker (ended and joined): the scene's from here.
+            if (previewMounted_) g_.app.resources().popMount();
+            previewMounted_ = false;
+            if (previewLoad_.failed() || !previewBuild_->world) {
+                previewState_ = 3;
+            } else {
+                previewWorld_ = std::move(previewBuild_->world);
+                previewRenderer_ = std::move(previewBuild_->renderer);
+                previewState_ = 2;
+                previewTerrainLeft_ = 1;
+            }
+            previewBuild_.reset();
+        }
+        // A few milliseconds per frame, the part shown first: the screen stays responsive (2.126: the textures asked by
+        // the worker get their pixels first).
+        if (previewState_ == 2 && previewTerrainLeft_ > 0 && g_.app.resources().finishDeferred(4.0) == 0) {
             if (!previewMount_.empty()) g_.app.resources().pushMount(Paths::fromUtf8(previewMount_));
-            previewTerrainLeft_ = previewRenderer_.bakeTerrain(g_.app.renderer(), 6.0, lastWindow_.w > 0.0f ? &lastWindow_ : nullptr);
+            previewTerrainLeft_ = previewRenderer_->bakeTerrain(g_.app.renderer(), 6.0, lastWindow_.w > 0.0f ? &lastWindow_ : nullptr);
             if (!previewMount_.empty()) g_.app.resources().popMount();
         }
         auto [file, label] = pathCandidate();
@@ -1303,24 +1319,45 @@ private:
         if (seg_.segment != startIdx_ || seg_.pathKey != file || (seg_.pathLoading && (pathReady || trackFailed(file)))) rebuildSeg();
     }
 
-    /// The level drawn small (main thread: its textures), a frame after its « Chargement » line.
+    /// The level drawn small, a frame after its « Chargement » line. 2.126: its world built and its terrain laid out by
+    /// a worker thread (ui/screens/LoadingScreen.h); its textures and terrain made here a few milliseconds per image.
     void loadPreview() {
-        previewState_ = 3;
-        const auto t0 = std::chrono::steady_clock::now();
+        previewState_ = 4;
         ResourceManager& res = g_.app.resources();
         if (const LevelEntry* e = g_.content.level(levelId_)) previewMount_ = Paths::toUtf8(e->assetRoot);
-        if (!previewMount_.empty()) res.pushMount(Paths::fromUtf8(previewMount_));
+        // Mounted while the worker reads the level's own files.
+        if (!previewMount_.empty()) {
+            res.pushMount(Paths::fromUtf8(previewMount_));
+            previewMounted_ = true;
+        }
+        auto L = std::make_shared<PreviewBuild>();
+        L->level = level_;
+        previewBuild_ = L;
         WorldServices ws{res, g_.app.audio(), g_.content, nullptr, 0.0f, 1.0f};
-        previewWorld_ = std::make_unique<GameWorld>(ws, WorldMode::Editor);
-        previewWorld_->load(level_);
-        previewWorld_->player().setHidden(true);
-        // The terrain is baked over the next frames (the part shown first).
-        previewRenderer_.buildProgressive(res, *previewWorld_);
-        if (!previewMount_.empty()) res.popMount();
-        previewState_ = 2;
-        auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
-        Log::info("Entraînement : aperçu de {} chargé en {} ms", levelId_, ms);
+        previewLoad_.start([L, ws, id = levelId_](BackgroundLoad::Progress&) -> std::string {
+            const auto t0 = std::chrono::steady_clock::now();
+            L->world = std::make_unique<GameWorld>(ws, WorldMode::Editor);
+            L->world->load(L->level);
+            L->world->player().setHidden(true);
+            // The terrain is baked over the next frames (the part shown first).
+            L->renderer = std::make_unique<GameRenderer>();
+            L->renderer->buildProgressive(ws.res, *L->world);
+            auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+            Log::info("Entraînement : aperçu de {} chargé en {} ms (hors du fil principal)", id, ms);
+            return {};
+        });
     }
+
+public:
+    void onExit() override {
+        // The preview's worker stopped before the level's folder is unmounted.
+        previewLoad_.cancel();
+        previewBuild_.reset();
+        if (previewMounted_) g_.app.resources().popMount();
+        previewMounted_ = false;
+    }
+
+private:
 
     /// The first split of `t` taken near `p` after `after` (-1: none).
     static float splitNear(const GhostTrack& t, Vec2 p, float after) {
@@ -1467,7 +1504,7 @@ private:
             ResourceManager& res = g_.app.resources();
             if (!previewMount_.empty()) res.pushMount(Paths::fromUtf8(previewMount_));
             r.pushClip(dst);
-            previewRenderer_.render(r, res, *previewWorld_, v, 1.0f, opt);
+            previewRenderer_->render(r, res, *previewWorld_, v, 1.0f, opt);
             r.setView(WorldView{});
             r.popClip();
             if (!previewMount_.empty()) res.popMount();
@@ -1813,11 +1850,19 @@ private:
     std::vector<std::pair<Json, std::string>> myOnline_;  // 2.91: my verified runs to read (entry, replay path)
     MontagePlan plan_;  // 2.60.3: « Regarder »
     bool refsDirty_ = true;
-    /// The level drawn small: loaded on the main thread (textures) once the training is shown,
-    /// a frame after the « Chargement » line.
+    /// The level drawn small: built off the main thread once the training is shown (2.126), a frame after the
+    /// « Chargement » line.
     std::unique_ptr<GameWorld> previewWorld_;
-    GameRenderer previewRenderer_;
-    int previewState_ = 0;  // 0 not asked, 1 asked (drawn next frame), 2 ready, 3 failed
+    std::unique_ptr<GameRenderer> previewRenderer_;
+    int previewState_ = 0;  // 0 not asked, 1 asked (drawn next frame), 2 ready, 3 failed, 4 being built by its worker
+    struct PreviewBuild {  // what the worker builds (it alone until it has ended)
+        LevelData level;
+        std::unique_ptr<GameWorld> world;
+        std::unique_ptr<GameRenderer> renderer;
+    };
+    BackgroundLoad previewLoad_;
+    std::shared_ptr<PreviewBuild> previewBuild_;
+    bool previewMounted_ = false;  // the level's folder mounted while the worker reads it
     size_t previewTerrainLeft_ = 1;  // terrain chunks still to bake (a few per frame)
     Rect lastWindow_;                // the part of the level shown last (baked first)
     std::string previewMount_;
