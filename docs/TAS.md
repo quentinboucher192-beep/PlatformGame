@@ -130,7 +130,7 @@ cmake --build build --target cosmic_tas
 | `--arena-search <replay> [--arena-zone <objet>]` | (2.119) la recherche de la section de la première arène du replay (ou de celle-là) depuis l'image où ses portes se ferment, `--budget` minutes : la fin de la section et le temps de l'arène, puis rien d'autre (mesurer le planificateur seul) |
 | `--platforms`, `--platform-rounds`, `--no-platforms` | (2.120, **éteints par défaut** : la mesure) les plans d'embarquement dans le faisceau ; avec `--platform-rounds`, aussi le tour sur le passage aux plateformes où la meilleure course perd du temps ; `--no-platforms` les garde éteints ; voir [Les plateformes et l'horloge des zones](#les-plateformes-et-lhorloge-des-zones-2120) |
 | `--platform-report <replay> [--platform-report <replay>]… [--platform-joins] [--platform-plans]` | (2.120) les passages de chaque course aux plateformes mobiles (le temps à attendre, tombée ou à remonter, porté, sans avancer ; chaque embarquement avec l'horloge de sa zone et la phase de la plateforme) ; `--platform-joins`, avec deux courses ou plus : chaque raccord à un point de passage d'une arrivée plus tôt avec la suite d'une autre : finit-il plus tôt, sinon ce qui diffère (Nova, les horloges des zones, chaque cycle et l'écart modulo sa période) et si une pause qui remet les cycles en phase le sauve ; `--platform-plans` : depuis l'état de la course avant chaque passage où elle perd du temps, les plans du planificateur et ceux d'embarquement joués dans le vrai jeu ; puis rien d'autre |
-| `--routes`, `--no-routes` | (2.123, **éteint par défaut** en attendant la mesure) le graphe de routes : ses plans dans le faisceau et, dans un entraînement, la course plus rapide vérifiée aussitôt ou le tour sur la section où un de ses itinéraires, joué dans le vrai jeu, bat la meilleure course ; voir [Le graphe de routes](#le-graphe-de-routes-2123) |
+| `--routes`, `--no-routes` | (2.123, **allumé par défaut** : la mesure ; `--no-routes` l'éteint) le graphe de routes : ses plans dans le faisceau et, dans un entraînement, la course plus rapide vérifiée aussitôt ou le tour sur la section où un de ses itinéraires, joué dans le vrai jeu, bat la meilleure course ; voir [Le graphe de routes](#le-graphe-de-routes-2123) |
 | `--route-report <replay> [--route-report <replay>]… [--route-plans] [--route-trace <x0> <x1>]`, `--route-survey` | (2.123) chaque section de chaque course contre le graphe de routes (son itinéraire le plus rapide, les itinéraires par d'autres sols, les sols et les doubles sauts de la course) ; `--route-plans` : le planificateur le long des itinéraires, et le planificateur seul, joués dans le vrai jeu depuis l'état de la course au début de la section ; `--route-trace` : la course image par image entre deux x ; `--route-survey` : sans course, le graphe de chaque section depuis le niveau chargé ; puis rien d'autre |
 
 La course trouvée est **vérifiée** avant d'être écrite ; un fichier qui garde une course plus
@@ -2772,7 +2772,7 @@ décide) ou quand une étape n'arrive pas. 70 à 280 ms par itinéraire.
 
 ### Dans la recherche
 
-`SearchOptions::routePlans` (`--routes`) : au début de chaque section, puis toutes les 24 générations depuis le meilleur état
+`SearchOptions::routePlans` (allumé par défaut dans `cosmic_tas`, `--no-routes` l'éteint) : au début de chaque section, puis toutes les 24 générations depuis le meilleur état
 du faisceau au sol, l'itinéraire le plus rapide et le plus rapide par d'autres sols, planifiés le long et **proposés au faisceau
 comme des pistes** (source `route`, « graphe des routes ») : joués dans le vrai jeu, leurs états gardés sur leur mérite, le
 faisceau partant d'eux ; 4 appels au plus par section, aucun dans une section sans itinéraire. Le journal : « Graphe des
@@ -2789,13 +2789,66 @@ un plan qui finit la section plus tôt, la suite de la meilleure course reprise 
 section) : une course plus rapide **vérifiée aussitôt** (source `route`, pensée « route_gain ») ; quand un plan finit la section
 0,25 s plus tôt au moins, **le tour suivant cherche cette section** comme pour une attente (tous les essayeurs, les plans
 proposés au faisceau comme des pistes, l'arrivée en avance portée par une branche ; pensée « route_focus ») ; deux tours au plus
-par section. L'étude d'une meilleure course : 1,7 à 3,6 s.
+par section. L'étude d'une meilleure course : 1,4 à 6,0 s (dans les entraînements de la mesure). La fenêtre « À propos » (le
+glossaire : « Graphe des routes ») le dit.
 
 ### Mesure du graphe de routes (A/B)
 
-*(À venir : la mesure attend une machine calme ; le protocole est celui de 2.118 à 2.120 — chaque bras lancé comme le jeu le
-lance, 20 min, les deux bras d'une graine ensemble, trois graines sur `sylvanox_01` depuis la course 1:25.567 et trois sur
-`aethra_01` de rien ; A `--no-routes`, B `--routes`.)*
+Le protocole de 2.118 à 2.120 : chaque bras lancé comme le jeu le lance (`--until-stopped --round 10 --threads 2 --portfolio
+--director --advice … --memory … --save-partial …`, mémoire vide), **20 min**, les deux bras d'une graine ensemble (deux
+`cosmic_tas` à la fois, 2 fils chacun, sur 4 cœurs) ; A `--no-routes`, B `--routes`, le même binaire. **La machine n'était pas
+au repos** : un autre agent y compilait et testait (`-j2`) pendant toutes les paires, et nos propres compilations (`-j1`) et
+tests ont tourné pendant une partie des paires 501 à 503 et 511 à 512 ; les deux bras d'une paire, lancés ensemble, en ont
+pris leur part.
+
+`sylvanox_01` depuis la course 1:25.567 des tests ; `aethra_01` depuis une course faite pour la mesure : un entraînement de
+25 min, le graphe éteint (1:00.375 à 1,1 min, **48,608 s** au bout). « Graphe des routes dans B » : ses appels dans le faisceau,
+ses plans, ceux gardés par les faisceaux, arrivés au bout de leur section, les sections qu'ils ont gagnées ; et les courses
+plus rapides vérifiées aussitôt par l'étude d'une meilleure course (`planRoutes`).
+
+| Graine | A : meilleure course | B : meilleure course | B − A | CP3 (A / B) | graphe des routes dans B | essais (A / B) |
+|---|---|---|---|---|---|---|
+| `sylvanox_01` 501 | 1:21.233 | **1:19.342** | −1,891 s | 34,992 / 34,525 s | aucun appel ; **une course plus rapide** : la section 7, 1:19.442 → 1:19.375 | 905 433 / 1 043 505 |
+| `sylvanox_01` 502 | 1:20.708 | **1:19.433** | −1,275 s | 34,192 / 33,000 s | 4 appels, 6 plans, 3 gardés, 1 arrivé, 0 section | 1 188 739 / 945 908 |
+| `sylvanox_01` 503 | 1:22.092 | **1:21.800** | −0,292 s | 37,425 / 37,425 s | 2 appels, 4 plans, 4 gardés, 0 arrivé, 0 section | 955 996 / 959 499 |
+| moyenne | 1:21.344 | **1:20.192** | **−1,153 s** | | | |
+| `aethra_01` 511 | **48,175 s** | 48,333 s | +0,158 s | 21,842 / 21,883 s | 11 appels, 11 plans, 7 gardés, 0 arrivé, 0 section | 2 038 946 / 1 752 818 |
+| `aethra_01` 512 | 48,117 s | 48,117 s | 0 | 21,708 / 21,708 s | 10 appels, 10 plans, 7 gardés, 0 arrivé, 0 section | 1 471 320 / 1 515 872 |
+| `aethra_01` 513 | 48,283 s | **47,883 s** | −0,400 s | 21,742 / 21,792 s | 22 appels, 22 plans, 15 gardés, 0 arrivé, 0 section | 2 452 268 / 2 276 777 |
+| moyenne | 48,192 s | **48,111 s** | **−0,081 s** | | | |
+
+Ce qui se lit, sans l'arranger :
+
+* **B est devant en moyenne sur les deux niveaux** (−1,153 s et −0,081 s ; quatre graines gagnées, une égale, une perdue), mais
+  **presque rien ne vient des plans du graphe eux-mêmes** : sur les six paires, 53 plans dans le faisceau, 36 gardés, un seul
+  arrivé au bout de sa section, **aucune section gagnée** ; aucun tour sur une section (aucun plan ne finissait une section
+  0,25 s plus tôt dans le jeu) ; une seule course plus rapide vient directement du graphe : **−0,067 s** (501, la section 7). Le
+  reste vient de la recherche qui a pris d'autres chemins dans B — le temps du graphe (ses études, ses plans) décale celui des
+  essayeurs, et un entraînement de 20 min suit alors un autre fil :
+  * **501, décidée par le défaut de physique** : la branche de A (portée sur l'avance de 1,85 s du tour sur l'attente) trouve
+    1:16.808 puis jusqu'à **1:16.767, toutes refusées** (« Nova passe à travers un solide à 75,550 s ») : sans elles A finissait
+    2,6 s devant B ; A reste à 1:21.233. B trouve 1:21.067 puis 1:19.442 dans le tour sur l'attente, puis 1:19.375 par le graphe.
+  * **502** : le tour sur l'attente donne 1:20.708 à A ; à B, seulement 1:25.533 mais une arrivée en avance de 6,317 s, portée par
+    une branche : 1:19.500 puis 1:19.433.
+  * **503** : les deux bras suivent le même fil (le tour sur l'attente, la même branche de 1,908 s ; l'avance de 2,542 s passe à
+    travers un solide, pas de branche sur elle) ; la branche de B finit 0,292 s plus vite.
+  * **`aethra_01`** : 512, la même course dans les deux bras ; 511 et 513, le deuxième tour d'un bras sur la section 1 et de
+    l'autre sur la section 2 (le front a décidé autrement ; l'autre essayeur sur la section 5, le boss, dans les quatre) : en
+    513, B gagne 0,45 s dans la dernière section (20,708 s contre 21,158 s) ; en 511, A gagne 0,06 s dans la section 1 et
+    0,12 s dans la dernière.
+* **Les itinéraires d'`aethra_01` ne se réalisent pas dans le jeu** : l'étude de chaque meilleure course y trouve les sections 1,
+  3 et 4 plus rapides dans le graphe (−0,1 s, −0,37 s, −0,76 s, la section 3 par d'autres sols), mais aucun plan le long d'eux ne
+  finit la section dans le vrai jeu ; sur `sylvanox_01`, la section 2 au-delà de x 3 450 et les sections à plateformes
+  restent hors du graphe.
+* **Le coût** : l'étude d'une meilleure course 1,4 à 6,0 s ; les plans du faisceau 0,6 à 3,4 s par recherche ; les essais
+  comptés de B : +15 %, −20 %, +0,4 % sur `sylvanox_01`, −14 %, +3 %, −7 % sur `aethra_01`.
+* **Par défaut : allumé** (`--no-routes` l'éteint), selon la règle de la mesure (B devant en moyenne sur les deux niveaux) ; mais
+  ce que le graphe apporte lui-même est petit (une course 0,067 s plus rapide en six paires), et l'écart des moyennes est du
+  même ordre que celui de deux graines d'un même bras. Ce qui le rendrait utile : réaliser ses itinéraires dans le jeu (le
+  planificateur le long d'eux ne finit pas les sections d'`aethra_01`), et les mouvements qui lui manquent (ci-dessous).
+
+`--no-routes` éteint tout (pour comparer) ; `--route-report`, `--route-plans`, `--route-trace`, `--route-survey` restent les
+outils du diagnostic. Rien ne change la simulation : ni `kSimulationVersion`, ni les empreintes.
 
 ### Ce qui n'a pas été construit, et pourquoi
 
@@ -2805,6 +2858,8 @@ lance, 20 min, les deux bras d'une graine ensemble, trois graines sur `sylvanox_
   besoin dépend de quand Nova y arrive.
 * **Le trou de la section 2 de `sylvanox_01`** (coyote, dash à plat, double saut, glissade contre le mur d'en face) et le
   grappin, le planeur, la téléportation : à ajouter à la bibliothèque des mouvements (et à `BodySim` pour les pouvoirs).
+* **Le tour 2 de B en 501 (la section 1 de `sylvanox_01`)** : le graphe n'y a planifié aucune fois, le planificateur non plus ;
+  le faisceau ne lui demande ses plans que depuis un état au sol (pas encore regardé de plus près).
 
 ## « À propos » de l'IA (fenêtre d'explication)
 

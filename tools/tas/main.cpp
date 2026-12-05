@@ -448,9 +448,9 @@ int main(int argc, char** argv) {
     tas::SearchOptions::platformPlansByDefault = (flag("--platforms") || flag("--platform-rounds")) && !flag("--no-platforms");
     opt.platformPlans = tas::SearchOptions::platformPlansByDefault.load();
     // 2.123: the route graph (Route.h), for every search of the process (the beam's leads) and a training's round on the
-    // section where its itinerary, played in the real game, beats the best run: --routes / --no-routes (the A/B of
-    // docs/TAS.md decides the default: kRoutesByDefault).
-    constexpr bool kRoutesByDefault = false;
+    // section where its itinerary, played in the real game, beats the best run: on by default (the A/B of docs/TAS.md: B
+    // ahead on average on both levels), --no-routes turns it off.
+    constexpr bool kRoutesByDefault = true;
     tas::SearchOptions::routePlansByDefault = kRoutesByDefault ? !flag("--no-routes") : (flag("--routes") && !flag("--no-routes"));
     opt.routePlans = tas::SearchOptions::routePlansByDefault.load();
     opt.wholeRoundSections = flag("--whole-round-sections");  // 2.113: the first phase's sections may take the rest of the round (measured, off)

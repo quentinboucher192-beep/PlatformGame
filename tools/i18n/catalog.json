@@ -35671,6 +35671,12 @@
    ]
   },
   {
+   "fr": "Graphe des routes",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
    "fr": "graphe des routes",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -48508,6 +48514,12 @@
    "fr": "Les eaux noires referment l'arène !",
    "where": [
     "data/levels/confins_03.json"
+   ]
+  },
+  {
+   "fr": "Les endroits où Nova peut se tenir, reliés par les sauts et dashs de la vraie physique : ses itinéraires les plus rapides, joués dans le vrai jeu et proposés aux essayeurs.",
+   "where": [
+    "ui/screens/AdminTasAbout.cpp"
    ]
   },
   {

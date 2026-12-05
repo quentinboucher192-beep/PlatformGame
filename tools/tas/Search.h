@@ -243,7 +243,8 @@ struct SearchOptions {
     /// and the fastest through other floors — to the section's end, the planner's copy aimed at each floor of it in turn:
     /// those plans played in the real world and offered to the beam as leads (source "route"), on their merit. At the
     /// section's start, then every `routeEvery` generations from the beam's best state on the ground. Process-wide
-    /// (routePlansByDefault): --routes / --no-routes; the default is the A/B's (docs/TAS.md).
+    /// (routePlansByDefault): on in cosmic_tas (main.cpp, kRoutesByDefault: the A/B of docs/TAS.md), --no-routes turns it
+    /// off; off for a search made elsewhere (the tests) unless set.
     static inline std::atomic<bool> routePlansByDefault{false};
     bool routePlans = routePlansByDefault.load();
     int routeEvery = 24;
