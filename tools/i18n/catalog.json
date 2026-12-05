@@ -102950,6 +102950,12 @@
    ]
   },
   {
+   "fr": "« Regarder le TAS », un replay, un record en ligne, une comparaison, un montage des meilleurs segments ou la partie d'un ami s'ouvrent tout de suite sur un écran de chargement : une vraie barre de progression, l'étape en cours (« Avance jusqu'à 0:42,5 »…) et « Annuler ». Le niveau se prépare hors du fil principal : l'écran ne fige plus.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "« Regarder » (SOCIAL › Amis) suit maintenant un ami en raid (Asterion : raid de clan ou événement mondial) ou dans un salon de coopération en ligne : la partie de son groupe rejouée depuis le relais, caméra sur l'ami, ◀ ▶ pour ses coéquipiers, caméra libre ; mêmes règles que pour la partie solo, et l'ami n'est jamais prévenu.",
    "where": [
     "data/news/changelog.json"
