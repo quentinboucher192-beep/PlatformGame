@@ -368,6 +368,12 @@
    ]
   },
   {
+   "fr": "+0,1 s",
+   "where": [
+    "editors/level_editor/LevelEditorCycle.cpp"
+   ]
+  },
+  {
    "fr": "+0,58 s",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -376,6 +382,7 @@
   {
    "fr": "+1 s",
    "where": [
+    "editors/level_editor/LevelEditorCycle.cpp",
     "ui/screens/AdminTasAbout.cpp",
     "ui/screens/ReplayScene.cpp"
    ]
@@ -481,6 +488,18 @@
    "fr": "- Sécurité : sessions de connexion (jetons stockés uniquement sous forme d'empreinte), journal des opérations sensibles (connexions, modifications de compte) et limitation du nombre de requêtes. Les adresses IP ne sont jamais conservées en clair, seulement sous forme d'empreinte salée.",
    "where": [
     "data/online/terms_fr.txt"
+   ]
+  },
+  {
+   "fr": "-0,1 s",
+   "where": [
+    "editors/level_editor/LevelEditorCycle.cpp"
+   ]
+  },
+  {
+   "fr": "-1 s",
+   "where": [
+    "editors/level_editor/LevelEditorCycle.cpp"
    ]
   },
   {
@@ -1040,6 +1059,12 @@
    "fr": "8. Disponibilité",
    "where": [
     "data/online/terms_fr.txt"
+   ]
+  },
+  {
+   "fr": "888,8 s / 888,8 s",
+   "where": [
+    "editors/level_editor/LevelEditorCycle.cpp"
    ]
   },
   {
@@ -2160,6 +2185,12 @@
    ]
   },
   {
+   "fr": "Actionne les leviers",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "actionne {0}",
    "where": [
     "game/raid/RaidBots.cpp"
@@ -2185,6 +2216,9 @@
     "game/enemies/EnemyDefinition.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/gameplay/entities/AbilityEntities.cpp",
+    "game/gameplay/entities/ClockworkMachines.cpp",
+    "game/gameplay/entities/ClockworkNature.cpp",
+    "game/gameplay/entities/ClockworkTime.cpp",
     "game/gameplay/entities/HazardEntities.cpp",
     "game/gameplay/entities/InteractiveEntities.cpp",
     "game/gameplay/entities/PlatformEntities.cpp",
@@ -2244,6 +2278,12 @@
    "fr": "Activer",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Activer (pièges, plateformes)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -2942,6 +2982,12 @@
    ]
   },
   {
+   "fr": "Aiguille",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Aile de cendre",
    "where": [
     "data/enemies/ash_wing.json"
@@ -3236,6 +3282,12 @@
    ]
   },
   {
+   "fr": "Aller-retour cran par cran",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Alliés relevés en maintenant « Interagir » 2 s près de leur âme.",
    "where": [
     "ui/online/ContribTable.cpp"
@@ -3400,6 +3452,12 @@
    ]
   },
   {
+   "fr": "Amplitude (degrés)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "améliorable",
    "where": [
     "ui/screens/AdminTas.cpp",
@@ -3518,6 +3576,18 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Angle de départ (0-1 tour)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Angle de départ (degrés, 0 = midi)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -4163,6 +4233,36 @@
    ]
   },
   {
+   "fr": "Aperçu du cycle",
+   "where": [
+    "editors/level_editor/LevelEditorCycle.cpp"
+   ]
+  },
+  {
+   "fr": "Aperçu du cycle (Horlogerie)",
+   "where": [
+    "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Aperçu du cycle : avancer (Maj : 1 s)",
+   "where": [
+    "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Aperçu du cycle : lecture / pause",
+   "where": [
+    "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Aperçu du cycle : reculer (Maj : 1 s)",
+   "where": [
+    "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
    "fr": "APERÇU EN DIRECT",
    "where": [
     "ui/studio/StudioFrise.cpp"
@@ -4559,6 +4659,12 @@
    "fr": "Archives ({0})",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Archives Figées",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -6496,6 +6602,12 @@
    "fr": "Au repos",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Au retour du temps",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -8728,6 +8840,12 @@
    ]
   },
   {
+   "fr": "Aux heures choisies",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Aux points de passage seulement : pas de distance entre eux",
    "where": [
     "ui/screens/ReplayScene.cpp"
@@ -8785,6 +8903,12 @@
    "fr": "Avance de {0} s, mais la sortie diffère de la meilleure course : pas encore de rendez-vous.",
    "where": [
     "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Avance dès le départ",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -9416,6 +9540,18 @@
   },
   {
    "fr": "Balancement",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Balancement (px)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Balancier",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -10653,7 +10789,26 @@
   {
    "fr": "Boucle",
    "where": [
+    "game/levels/ObjectTypes.cpp",
     "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "Boucle (id)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Boucle : retour au départ",
+   "where": [
+    "game/levels/EventSystem.cpp"
+   ]
+  },
+  {
+   "fr": "Boucles temporelles : tout revient à son départ à chaque tour, sauf les joueurs, et un écho de Nova rejoue vos gestes du tour précédent, par exemple pour tenir une plaque de pression à votre place.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -10718,6 +10873,12 @@
    "fr": "bounds : 4 nombres attendus",
    "where": [
     "server/src/campaignRevisions.ts"
+   ]
+  },
+  {
+   "fr": "Bourgeon",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -11421,6 +11582,12 @@
    ]
   },
   {
+   "fr": "Bulle où tout va plus vite ou plus lentement : Nova, ennemis, projectiles, plateformes. À la sortie, Nova garde sa vitesse ; le Ralenti temporel s'y ajoute.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Bulle porteuse",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -11734,6 +11901,12 @@
    "fr": "Cadeaux : un administrateur peut envoyer 1 colis de N cadeaux au lieu de N cadeaux séparés ; le joueur ne voit ni son contenu ni leur nombre, et les objets sortent un par un de la même boîte (Suivant, Équiper pour chacun, puis « Le colis est vide »).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Cadran Central",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -14738,6 +14911,18 @@
    ]
   },
   {
+   "fr": "Champ temporel",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Champ temporel rapide",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Champignon rebond",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -16231,6 +16416,12 @@
    ]
   },
   {
+   "fr": "Chute (px)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Chute d'astre",
    "where": [
     "data/enemies/singularis.json"
@@ -17150,6 +17341,7 @@
   {
    "fr": "close",
    "where": [
+    "game/gameplay/entities/ClockworkMachines.cpp",
     "game/gameplay/entities/InteractiveEntities.cpp",
     "game/gameplay/entities/ZoneEntities.cpp",
     "game/levels/EventSystem.cpp",
@@ -17185,6 +17377,12 @@
    "fr": "Clé ou lien d'invitation (CPJ-…)",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Clé à frapper (attaque ou pouvoir qui touche) : elle remonte les mécanismes liés pendant la durée du ressort ; ils ralentissent puis s'arrêtent quand il est à plat. Une porte liée reste ouverte tant qu'il tourne.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -21112,6 +21310,18 @@
    ]
   },
   {
+   "fr": "Course X (px)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Course Y (px)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Course · la traînée suit Nova",
    "where": [
     "ui/studio/StudioFrise.cpp"
@@ -21324,6 +21534,12 @@
     "data/enemies/astrarque.json",
     "data/enemies/echo_ignivore.json",
     "data/enemies/ignivore.json"
+   ]
+  },
+  {
+   "fr": "Crans par tour (0 = continu)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -22077,7 +22293,8 @@
   {
    "fr": "Cycle (s)",
    "where": [
-    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -24130,6 +24347,12 @@
    ]
   },
   {
+   "fr": "Descente (px)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "descente à travers la plateforme à +{0}",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -24805,13 +25028,34 @@
   {
    "fr": "distance",
    "where": [
+    "game/gameplay/LevelZones.cpp",
+    "game/gameplay/entities/ClockworkTime.cpp",
+    "game/levels/ObjectTypes.cpp",
     "game/powers/PowerStats.cpp"
+   ]
+  },
+  {
+   "fr": "Distance (px)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
    "fr": "Distance au passage de l'antre",
    "where": [
     "saves/RaidHudLayout.cpp"
+   ]
+  },
+  {
+   "fr": "Distance d'approche (px)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Distance d'ouverture (px)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -25524,7 +25768,8 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
-    "editors/level_editor/LevelEditorDialogs.cpp"
+    "editors/level_editor/LevelEditorDialogs.cpp",
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -25553,6 +25798,18 @@
    ]
   },
   {
+   "fr": "Durée d'un cran (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Durée d'un tour (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Durée d'une colonne (s)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -25562,6 +25819,12 @@
    "fr": "Durée d'une flaque (s, 0 = 2)",
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp"
+   ]
+  },
+  {
+   "fr": "Durée d'une heure (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -25635,6 +25898,12 @@
    "fr": "Durée de vie",
    "where": [
     "ui/studio/StudioCanvas.cpp"
+   ]
+  },
+  {
+   "fr": "Durée du déplacement (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -25922,6 +26191,12 @@
    "where": [
     "game/online/Raids.cpp",
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Décalage (0-1)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -26318,7 +26593,7 @@
   {
    "fr": "Décors",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorCycle.cpp",
     "game/levels/ObjectTypes.cpp"
    ]
   },
@@ -27153,6 +27428,12 @@
    "fr": "Dégâts par 0,5 s (0 = effet seul)",
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp"
+   ]
+  },
+  {
+   "fr": "Dégâts par-dessous",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -29101,6 +29382,18 @@
    ]
   },
   {
+   "fr": "En marche (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "En marche au départ",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "En marche, l'une après l'autre",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -29152,6 +29445,12 @@
    "fr": "en pause",
    "where": [
     "ui/screens/BossAttackPreview.cpp"
+   ]
+  },
+  {
+   "fr": "En plus de ce que la zone contient",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -29534,9 +29833,21 @@
    ]
   },
   {
+   "fr": "Enfoncée tant que Nova, un coéquipier ou un écho se tient dessus : elle ouvre ses cibles comme un levier maintenu et les referme quand on la quitte.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "English",
    "where": [
     "engine/core/I18n.cpp"
+   ]
+  },
+  {
+   "fr": "Engrenage",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -29634,7 +29945,7 @@
   {
    "fr": "Ennemis",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorCycle.cpp",
     "game/content/AssetCatalog.cpp",
     "game/levels/ObjectTypes.cpp",
     "ui/online/RaidHud.cpp",
@@ -32049,6 +32360,12 @@
    ]
   },
   {
+   "fr": "Fane (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Fantôme",
    "where": [
     "game/ghost/Ghost.cpp",
@@ -32205,7 +32522,7 @@
   {
    "fr": "Favoris",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorCycle.cpp",
     "ui/screens/OnlineLevelsScene.cpp"
    ]
   },
@@ -32246,6 +32563,7 @@
     "editors/enemy_editor/EnemyEditorPublish.cpp",
     "editors/level_editor/LevelEditorCampaign.cpp",
     "editors/level_editor/LevelEditorChat.cpp",
+    "editors/level_editor/LevelEditorCycle.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
     "editors/level_editor/LevelEditorPowerKeys.cpp",
     "game/levels/EventSystem.cpp",
@@ -33044,6 +33362,12 @@
    ]
   },
   {
+   "fr": "Figé (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Film d'Asterion",
    "where": [
     "ui/screens/FilmCatalog.cpp"
@@ -33437,6 +33761,12 @@
    ]
   },
   {
+   "fr": "Fleur fermée qui s'ouvre en plateforme quand Nova approche, fane après quelques secondes puis repousse.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Fleur à spores",
    "where": [
     "data/enemies/sporeflower.json"
@@ -33465,6 +33795,12 @@
    "where": [
     "game/enemies/EnemyPackage.cpp",
     "game/gameplay/BossBadge.cpp"
+   ]
+  },
+  {
+   "fr": "Flocon porteur",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -33695,6 +34031,12 @@
    ]
   },
   {
+   "fr": "Forge en Boucle",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Forge oubliée",
    "where": [
     "data/raids/asterion/jambe_droite/branch.json"
@@ -33839,6 +34181,7 @@
   {
    "fr": "Forme",
    "where": [
+    "game/levels/ObjectTypes.cpp",
     "ui/screens/AdminCreations.cpp"
    ]
   },
@@ -34132,6 +34475,12 @@
    "fr": "Frappez son corps à tout moment de cette phase, en évitant son contact et ses coups annoncés.",
    "where": [
     "game/raid/BossHitboxes.cpp"
+   ]
+  },
+  {
+   "fr": "Frappé, il fige tout dans son rayon pendant quelques secondes : ennemis, projectiles, plateformes. Un projectile figé ne blesse plus et sert de marche ; seuls les joueurs bougent.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -35520,6 +35869,12 @@
    ]
   },
   {
+   "fr": "Glacier de Demain",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "GLACIOR",
    "where": [
     "data/levels/glacior_01.json",
@@ -36008,6 +36363,12 @@
    ]
   },
   {
+   "fr": "Gravats montants",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Gravissez le Bastion Gelé et rallumez le dernier relais.",
    "where": [
     "data/levels/glacior_03.json"
@@ -36248,6 +36609,12 @@
    "fr": "Grondement de lave",
    "where": [
     "data/music/tracks.json"
+   ]
+  },
+  {
+   "fr": "Gros flocon qui descend lentement : on s'y tient. En bas il fond, puis se reforme en haut.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -37215,9 +37582,21 @@
    ]
   },
   {
+   "fr": "Heure de départ",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "heure UTC attendue (AAAA-MM-JJTHH:MM:SSZ) : le jeu convertit l'heure locale",
    "where": [
     "server/src/raids.ts"
+   ]
+  },
+  {
+   "fr": "Heures par défaut (ex. 3-5, 9)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -37386,6 +37765,24 @@
    ]
   },
   {
+   "fr": "Horloge : nouvelle heure (paramètre hour)",
+   "where": [
+    "game/levels/EventSystem.cpp"
+   ]
+  },
+  {
+   "fr": "Horloge des heures",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Horloge visible : ses objets liés ne s'ouvrent (ou ne s'activent) qu'à certaines heures. « porte@3-5 » donne ses heures à une cible, les autres suivent les heures par défaut.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Horloger",
    "where": [
     "data/achievements/achievements.json"
@@ -37395,6 +37792,25 @@
    "fr": "horloger.json illisible",
    "where": [
     "game/raid/Horloger.cpp"
+   ]
+  },
+  {
+   "fr": "Horlogerie",
+   "where": [
+    "editors/level_editor/LevelEditorCycle.cpp",
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Horlogerie : les dix-huit mécanismes du raid « L'Horloger » se posent dans n'importe quel niveau, seul, en coopération ou en raid : engrenages, balanciers, échappements, remontoirs, champs temporels, aiguilles et horloges des heures.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Horlogerie : {0} aperçu du cycle · {1} lecture / pause · {2} / {3} : reculer / avancer (Maj : 1 s)",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
    ]
   },
   {
@@ -39800,6 +40216,12 @@
    ]
   },
   {
+   "fr": "Inversée (agit quand on la quitte)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Invincible",
    "where": [
     "ui/online/RaidTestGuests.cpp"
@@ -40479,7 +40901,7 @@
   {
    "fr": "Jeu",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorCycle.cpp",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/SettingsScene.cpp"
    ]
@@ -42078,6 +42500,12 @@
    ]
   },
   {
+   "fr": "L'inverse de la plateforme fragile : un bloc tombé remonte à sa place à l'approche (le pont se reconstruit sous les pieds) ou sur un cycle.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "L'inversion de gravité",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -42396,6 +42824,12 @@
    "fr": "la Bombe plasma",
    "where": [
     "game/levels/CampaignPipeline.cpp"
+   ]
+  },
+  {
+   "fr": "La boucle dont il rejoue les tours",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -45022,6 +45456,12 @@
    "fr": "Le centre de l'Échappement : six mondes comme les heures d'un cadran",
    "where": [
     "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "Le centre de la roue arrête Nova",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -48387,6 +48827,7 @@
    "fr": "Lecture",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp",
+    "editors/level_editor/LevelEditorCycle.cpp",
     "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/ReplayScene.cpp",
@@ -50114,6 +50555,12 @@
    ]
   },
   {
+   "fr": "Les six gigaboss de l'Horloger sont dessinés : le Jardinier, le Colosse de givre, le Forgeron-fourneau, le Pèlerin, le Bibliothécaire et la Sentinelle. Les films « Le Balancier » et « Encore un tour » montrent maintenant leurs vraies silhouettes.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les siècles rongèrent sa chair jusqu'aux os. Dans le cristal, son âme brûlait encore, d'une flamme verte.",
    "where": [
     "data/stories/liche.json"
@@ -50549,6 +50996,18 @@
    "fr": "Liaison {0} ms",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Liane qui pousse puis fane en boucle : un instant, elle forme une échelle (Haut pour grimper) ou un pont.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Liane éclair",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -51270,9 +51729,21 @@
    ]
   },
   {
+   "fr": "Lié à une Boucle : à chaque tour, un fantôme rejoue les gestes du joueur pendant le tour précédent (un par joueur en coopération). Il tient les plaques et actionne les leviers ; il ne blesse pas Nova, ne meurt pas et ne compte pas pour la sortie.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Lié à « {0} » depuis le {1}.",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Liés (id ou id@heures)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -51340,6 +51811,12 @@
    ]
   },
   {
+   "fr": "Longue barre qui tourne autour de son axe (le centre de l'objet) : on court dessus et on y saute. Trop penchée, Nova glisse puis tombe, jamais à travers.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Longue expédition sur trois étages : embuscades géantes, écluses et monte-charge à plusieurs, points de contrôle · Ennemis : la garde de la cage (arène en trois vagues)",
    "where": [
     "data/raids/asterion/torse/branch.json"
@@ -51374,6 +51851,12 @@
    "fr": "Longue expédition sur trois étages : embuscades géantes, écluses et monte-charge à plusieurs, points de contrôle · la garde du cœur",
    "where": [
     "data/raids/asterion/coeur/branch.json"
+   ]
+  },
+  {
+   "fr": "Longueur (px)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -53034,6 +53517,12 @@
    ]
   },
   {
+   "fr": "Menée par l'engrenage (id)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Mer",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -54362,6 +54851,12 @@
    ]
   },
   {
+   "fr": "Monde (couleurs)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Monde fermé",
    "where": [
     "ui/screens/HorlogerDome.cpp"
@@ -54937,6 +55432,12 @@
    ]
   },
   {
+   "fr": "Moyeu solide",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Mozambique",
    "where": [
     "data/online/countries.json",
@@ -54968,6 +55469,12 @@
    ]
   },
   {
+   "fr": "Mur d'épines qui avance quand un événement le lance (déclencheur, plaque…) et s'arrête au bout de sa course. Il blesse au contact.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Mur de cristal (Dash)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -54990,6 +55497,18 @@
    "where": [
     "data/enemies/echo_glaciarch.json",
     "data/enemies/glaciarch.json"
+   ]
+  },
+  {
+   "fr": "Mur solide (sinon plateforme traversable)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Mur à crans",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -55192,6 +55711,12 @@
    "fr": "mécanismes impossibles",
    "where": [
     "server/src/raidZones.ts"
+   ]
+  },
+  {
+   "fr": "Mécanismes remontés (ids)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -55436,6 +55961,12 @@
    "fr": "Naturaliste",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Nature et temps : lianes éclair, bourgeons, ronces envahissantes, flocons porteurs, sabliers gelés (les tirs figés servent de marches), pierres à rebours, gravats montants et seconde suspendue avec ses pages.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -56762,6 +57293,18 @@
     "server/src/coopTimes.ts",
     "server/src/race.ts",
     "server/src/replay.ts"
+   ]
+  },
+  {
+   "fr": "Nombre de crans",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Nombre de dents",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -58289,6 +58832,12 @@
    ]
   },
   {
+   "fr": "Objets liés remis à zéro (ids)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Objets lâchés",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -58666,6 +59215,12 @@
    "fr": "On peut aller plus vite ici",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "On peut s'accrocher à sa tige",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -59551,6 +60106,12 @@
    ]
   },
   {
+   "fr": "Ouvertes tant que la plaque est enfoncée",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Ouverts",
    "where": [
     "ui/screens/GiftsScene.cpp"
@@ -59627,6 +60188,12 @@
    "fr": "Ouvrir (porte, barrière, portail)",
    "where": [
     "game/levels/EventSystem.cpp"
+   ]
+  },
+  {
+   "fr": "Ouvrir (portes, passages)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -59917,6 +60484,12 @@
    "fr": "Packages trouvés (Exports, Téléchargements, Documents)",
    "where": [
     "ui/screens/ContentManagerScene.cpp"
+   ]
+  },
+  {
+   "fr": "Page suspendue",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -61620,6 +62193,18 @@
    ]
   },
   {
+   "fr": "Pas X (px)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Pas Y (px)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Passable",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -62339,6 +62924,7 @@
    "fr": "Pause",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp",
+    "editors/level_editor/LevelEditorCycle.cpp",
     "engine/input/InputTypes.cpp",
     "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasMemory.cpp",
@@ -62661,6 +63247,12 @@
    ]
   },
   {
+   "fr": "Pendule : son axe est en haut du rectangle, sa longueur est la hauteur, sa masse la largeur. On se tient sur sa masse ou on s'accroche à sa tige (Haut) ; sauter au bon moment garde son élan.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Pensées des joueurs simulés",
    "where": [
     "engine/input/InputTypes.cpp"
@@ -62683,6 +63275,12 @@
    "fr": "pensées · mémoire",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Pente avant de glisser (degrés)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -62924,6 +63522,9 @@
     "game/enemies/EnemyMechanicsJson.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/gameplay/BossTraining.cpp",
+    "game/gameplay/entities/ClockworkMachines.cpp",
+    "game/gameplay/entities/ClockworkNature.cpp",
+    "game/gameplay/entities/ClockworkTime.cpp",
     "game/gameplay/entities/HazardEntities.cpp",
     "game/gameplay/entities/PlatformEntities.cpp",
     "game/levels/EventSystem.cpp",
@@ -63354,6 +63955,24 @@
    ]
   },
   {
+   "fr": "Pierre à rebours",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Pierres",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Pierres qui montent en colonne comme un ascenseur : on s'y tient, elles blessent qui les heurte par-dessous et réapparaissent en bas.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Pile faible : manette de {0} ({1} %)",
    "where": [
     "ui/screens/CoopGameScene.cpp"
@@ -63488,7 +64107,7 @@
   {
    "fr": "Pièges",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorCycle.cpp"
    ]
   },
   {
@@ -63945,6 +64564,24 @@
    ]
   },
   {
+   "fr": "Plaque de pression",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Plaque de pression enfoncée",
+   "where": [
+    "game/levels/EventSystem.cpp"
+   ]
+  },
+  {
+   "fr": "Plaque de pression relâchée",
+   "where": [
+    "game/levels/EventSystem.cpp"
+   ]
+  },
+  {
    "fr": "Plaque faite",
    "where": [
     "ui/online/RaidHud.cpp"
@@ -64095,6 +64732,18 @@
    ]
   },
   {
+   "fr": "Plateforme ou mur qui avance par crans (tic, arrêt, tac) au lieu de glisser : par exemple un escalier qui monte d'une marche par seconde.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Plateforme pendant le temps figé de sa seconde suspendue ; au retour du temps elle tombe ou s'envole, puis revient à sa place.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Plateforme traversable",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -64103,7 +64752,7 @@
   {
    "fr": "Plateformes",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorCycle.cpp",
     "game/levels/ObjectTypes.cpp"
    ]
   },
@@ -65322,9 +65971,21 @@
    ]
   },
   {
+   "fr": "Pont (on y marche)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Pont de glace fragile sous les stalactites : petits sauts, et ne vous arrêtez pas !",
    "where": [
     "data/levels/glacior_02.json"
+   ]
+  },
+  {
+   "fr": "Pont de lianes éclair",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -65471,6 +66132,12 @@
    "fr": "porte une pièce au mécanisme du puits",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Porte, plateforme, engrenage…",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -65987,6 +66654,12 @@
    "fr": "Poursuite sous le sol (s)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Pousse (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -68158,6 +68831,12 @@
    ]
   },
   {
+   "fr": "Période (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "période invalide « {0} »",
    "where": [
     "server/src/challengeSpec.mjs"
@@ -68303,6 +68982,12 @@
    "fr": "queue",
    "where": [
     "data/enemies/phenix.json"
+   ]
+  },
+  {
+   "fr": "Queue derrière l'axe (px)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -69351,6 +70036,12 @@
    ]
   },
   {
+   "fr": "Ralentissement final (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Ralentit",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -69552,6 +70243,12 @@
     "game/powers/PowerStats.cpp",
     "ui/screens/CreatureArt.cpp",
     "ui/widgets/HitPartsView.cpp"
+   ]
+  },
+  {
+   "fr": "Rayon (px)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -69888,6 +70585,12 @@
    ]
   },
   {
+   "fr": "Recharge (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Recharge x",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
@@ -70096,6 +70799,12 @@
    "fr": "Recolorer toutes les images…",
    "where": [
     "ui/studio/StudioCanvas.cpp"
+   ]
+  },
+  {
+   "fr": "Recommence au départ",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -70702,6 +71411,12 @@
    "fr": "Reflux d'acide à sa 3e phase (racines hautes sûres)",
    "where": [
     "data/raids/asterion/abdomen/branch.json"
+   ]
+  },
+  {
+   "fr": "Reformation en haut (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -71417,6 +72132,24 @@
    ]
   },
   {
+   "fr": "Remontoir",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Remontoir : ressort à plat",
+   "where": [
+    "game/levels/EventSystem.cpp"
+   ]
+  },
+  {
+   "fr": "Remontoir remonté",
+   "where": [
+    "game/levels/EventSystem.cpp"
+   ]
+  },
+  {
    "fr": "Remontoirs : frappez chaque clé avant que son ressort se vide. Il faut qu'elles soient toutes remontées en même temps.",
    "where": [
     "data/raids/horloger/serre/zone_1.json"
@@ -71425,7 +72158,14 @@
   {
    "fr": "Remontée",
    "where": [
-    "data/levels/glacior_02.json"
+    "data/levels/glacior_02.json",
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Remontée (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -72212,6 +72952,18 @@
    ]
   },
   {
+   "fr": "Repousse (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Repousse après (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Repousse {0} s",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -72302,6 +73054,12 @@
    "fr": "Respawn",
    "where": [
     "game/player/Player.cpp"
+   ]
+  },
+  {
+   "fr": "Ressort (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -72451,6 +73209,18 @@
    "fr": "Reste en bas (s)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Reste en place (s, 0 = toujours)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Reste ouverte (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -72664,6 +73434,7 @@
     "editors/enemy_editor/EnemyEditorPublish.cpp",
     "editors/enemy_editor/EnemyEditorScene.cpp",
     "engine/input/InputTypes.cpp",
+    "game/levels/ObjectTypes.cpp",
     "ui/screens/AchievementsScene.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/BossStatsScene.cpp",
@@ -72757,6 +73528,12 @@
    "fr": "Retour aux éléments",
    "where": [
     "ui/screens/HudEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Retour d'un trait",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -73020,6 +73797,12 @@
    "fr": "Revenu au tirage du serveur : « {0} ».",
    "where": [
     "ui/screens/AdminCalendar.cpp"
+   ]
+  },
+  {
+   "fr": "Revient au départ quand Nova réapparaît",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -73392,6 +74175,12 @@
    ]
   },
   {
+   "fr": "Ronces envahissantes",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Ronces jaillissantes",
    "where": [
     "data/enemies/archon_catacombs.json",
@@ -73510,6 +74299,12 @@
    "fr": "Rouages",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Roue dentée qui tourne : on se tient sur son sommet et elle emporte Nova dans son sens. Une roue menée par une autre tourne en sens inverse, au rapport de leurs dents.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -73636,6 +74431,12 @@
    ]
   },
   {
+   "fr": "Ruines d'Aethra",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Ruines Suspendues, Cœur de la Machine, Catacombes",
    "where": [
     "data/music/tracks.json"
@@ -73651,6 +74452,7 @@
    "fr": "run",
    "where": [
     "game/enemies/Enemy.cpp",
+    "game/gameplay/entities/ClockworkTime.cpp",
     "game/ghost/Ghost.cpp",
     "game/ghost/KeptReplays.cpp",
     "game/ghost/PersonalBests.cpp",
@@ -75513,6 +76315,12 @@
    ]
   },
   {
+   "fr": "S'envole",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "s'ouvre : 2 cœurs de givre",
    "where": [
     "data/raids/asterion/bras_gauche/branch.json"
@@ -75816,6 +76624,18 @@
    "fr": "Sa voie s'ouvre avec le torse : Heartbreaker vaincu, la cage thoracique est brisée.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Sablier gelé",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Sablier gelé frappé : le temps se fige",
+   "where": [
+    "game/levels/EventSystem.cpp"
    ]
   },
   {
@@ -76994,6 +77814,18 @@
    ]
   },
   {
+   "fr": "Seconde suspendue",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Seconde suspendue (id, vide = celle qui la contient)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Secondes",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
@@ -77509,6 +78341,12 @@
    "fr": "Serpent de cristal des plaines gelées. Son souffle fige le sang.",
    "where": [
     "data/enemies/cryowyrm.json"
+   ]
+  },
+  {
+   "fr": "Serre d'Avant",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -78504,6 +79342,12 @@
    ]
   },
   {
+   "fr": "Simulation 23 : les niveaux existants se jouent exactement comme avant et les records sont conservés. Coopération : règles 6, un jeu plus ancien ne peut plus rejoindre une équipe (il ne connaît pas l'horlogerie).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Simulation : changez une partie ou une relique ; R ou « État réel » rétablit l'état du clan.",
    "where": [
     "ui/widgets/HeartSheetView.cpp"
@@ -78596,7 +79440,19 @@
    ]
   },
   {
+   "fr": "Sinon, l'action « Activer » d'un événement la lance",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Sinon, un événement l'active",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Sinon, un événement ou un remontoir la lance",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -81307,6 +82163,12 @@
    ]
   },
   {
+   "fr": "Sur un cycle",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Sur un étage balayé, sautez la lame au moment où elle passe, ou changez d'étage pendant l'annonce.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -82628,6 +83490,7 @@
   {
    "fr": "Temps",
    "where": [
+    "editors/level_editor/LevelEditorCycle.cpp",
     "ui/screens/AdminTasCurve.cpp",
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/GhostRun.cpp",
@@ -83918,7 +84781,7 @@
     "data/raids/horloger/serre/zone_1.json",
     "data/raids/horloger/serre/zone_2.json",
     "data/tutorial/premier_envol.json",
-    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorCycle.cpp",
     "game/levels/LevelData.cpp",
     "game/levels/ObjectTypes.cpp"
    ]
@@ -84457,6 +85320,12 @@
    ]
   },
   {
+   "fr": "Tient (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "tient la plaque",
    "where": [
     "game/raid/RaidBots.cpp"
@@ -84919,6 +85788,12 @@
    ]
   },
   {
+   "fr": "Tombe",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "tombe",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -85355,6 +86230,12 @@
   },
   {
    "fr": "Tourne autour de sa place ; Décalage = angle de départ",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Tourne en sens inverse de cette roue, au rapport de leurs dents",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -92040,6 +92921,12 @@
    ]
   },
   {
+   "fr": "Vitesse (degrés/s, négatif = sens inverse)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Vitesse (px/s)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
@@ -92097,6 +92984,12 @@
   },
   {
    "fr": "Vitesse de montée",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Vitesse de montée (px/s)",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -92172,6 +93065,12 @@
    "fr": "Vitesse du temps",
    "where": [
     "game/powers/PowerStats.cpp"
+   ]
+  },
+  {
+   "fr": "Vitesse du temps (x)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -94482,6 +95381,12 @@
    ]
   },
   {
+   "fr": "Zone : toutes les N secondes, ce qu'elle contient (pièges, ennemis, plateformes, objets liés) revient à son état de départ, sauf les joueurs. Son cadran annonce le retour.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Zone : x {0} → {1}",
    "where": [
     "game/tas/TasAdvice.cpp"
@@ -94563,6 +95468,12 @@
    "fr": "zone entrée absente des zones des joueurs",
    "where": [
     "server/src/raidZones.ts"
+   ]
+  },
+  {
+   "fr": "Zone et métronome qui alternent figé et en marche : pendant le figé, ennemis, projectiles et plateformes de la zone s'arrêtent et les pages suspendues deviennent des plateformes ; seuls les joueurs bougent.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -94783,6 +95694,7 @@
   {
    "fr": "Zones",
    "where": [
+    "editors/level_editor/LevelEditorCycle.cpp",
     "editors/level_editor/LevelEditorLayout.cpp"
    ]
   },
@@ -96139,6 +97051,12 @@
    "fr": "{0} : à venir",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : écho de Nova sans boucle (il ne rejoue rien)",
+   "where": [
+    "editors/level_editor/LevelEditorTools.cpp"
    ]
   },
   {
@@ -98502,6 +99420,12 @@
    ]
   },
   {
+   "fr": "{0} ne remonte aucun mécanisme",
+   "where": [
+    "editors/level_editor/LevelEditorTools.cpp"
+   ]
+  },
+  {
    "fr": "{0} niveau",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -99246,6 +100170,12 @@
    "fr": "{0} s (phase {1})",
    "where": [
     "ui/screens/BossStatsScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} s / {1} s",
+   "where": [
+    "editors/level_editor/LevelEditorCycle.cpp"
    ]
   },
   {
@@ -101115,6 +102045,12 @@
    ]
   },
   {
+   "fr": "« porte@3-5 » : ses heures à elle",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "« Regarder » (SOCIAL › Amis) suit maintenant un ami en raid (Asterion : raid de clan ou événement mondial) ou dans un salon de coopération en ligne : la partie de son groupe rejouée depuis le relais, caméra sur l'ami, ◀ ▶ pour ses coéquipiers, caméra libre ; mêmes règles que pour la partie solo, et l'ami n'est jamais prévenu.",
    "where": [
     "data/news/changelog.json"
@@ -101673,6 +102609,12 @@
    "fr": "à jour sur le serveur",
    "where": [
     "ui/studio/Studio.cpp"
+   ]
+  },
+  {
+   "fr": "À l'approche",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -102386,6 +103328,12 @@
    ]
   },
   {
+   "fr": "Échappement",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Écharpe",
    "where": [
     "ui/screens/AdminCreations.cpp",
@@ -102463,6 +103411,12 @@
    "fr": "Échelle",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Échelle (on y grimpe)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -102685,6 +103639,7 @@
   {
    "fr": "Écho de Nova",
    "where": [
+    "game/levels/ObjectTypes.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
@@ -103325,6 +104280,12 @@
   },
   {
    "fr": "Éditeur de HUD › « Raids » : deux nouveaux éléments, « Vie partagée du Cœur » (ce qui reste pour tous les groupes, votre part, celle des autres, sa phase) et « Effets des branches sur le Cœur » (montré à la porte de son arène), placés, redimensionnés ou masqués comme les autres. La liste des éléments passe sur deux colonnes quand une seule ne tient pas à l'écran.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveau : catégorie « Horlogerie » et aperçu du cycle (lecture / pause, avancer / reculer au clavier, à la manette ou à la souris), liaisons colorées avec les heures écrites sur les flèches.",
    "where": [
     "data/news/changelog.json"
    ]

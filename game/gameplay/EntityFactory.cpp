@@ -2,6 +2,7 @@
 
 #include "engine/core/ArenaHeap.h"
 
+#include "game/gameplay/entities/ClockworkEntities.h"
 #include "game/gameplay/entities/Entities.h"
 
 namespace cosmic {
@@ -53,6 +54,26 @@ std::map<std::string, EntityFactory::Creator>& EntityFactory::registry() {
         {"heart_container", make<CollectibleEntity>()},
         {"grapple_point", make<GrapplePointEntity>()},
         {"updraft", make<UpdraftEntity>()},
+        // Horlogerie (simulation 23): the mechanisms of the Échappement (ClockworkEntities.h).
+        {"gear", make<GearEntity>()},
+        {"pendulum", make<PendulumEntity>()},
+        {"escapement", make<EscapementEntity>()},
+        {"winding_key", make<WindingKeyEntity>()},
+        {"time_field", make<TimeFieldEntity>()},
+        {"flash_vine", make<FlashVineEntity>()},
+        {"bud", make<BudEntity>()},
+        {"thorn_wall", make<ThornWallEntity>()},
+        {"snowflake", make<SnowflakeEntity>()},
+        {"frozen_hourglass", make<FrozenHourglassEntity>()},
+        {"time_loop", make<TimeLoopEntity>()},
+        {"nova_echo", make<NovaEchoEntity>()},
+        {"pressure_plate", make<PressurePlateEntity>()},
+        {"rewind_stone", make<RewindStoneEntity>()},
+        {"rising_rubble", make<RisingRubbleEntity>()},
+        {"suspended_second", make<SuspendedSecondEntity>()},
+        {"suspended_page", make<SuspendedPageEntity>()},
+        {"clock_hand", make<ClockHandEntity>()},
+        {"hour_clock", make<HourClockEntity>()},
     };
     return r;
 }

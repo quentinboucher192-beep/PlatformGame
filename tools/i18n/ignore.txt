@@ -456,3 +456,11 @@ tourne
 mission
 world{0}
 {0}lever
+amplitude
+cadran
+cycle
+forge
+glacier
+hour
+ruines
+serre

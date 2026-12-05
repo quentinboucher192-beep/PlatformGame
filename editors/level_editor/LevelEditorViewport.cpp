@@ -39,7 +39,7 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
     Vec2 world = view.toWorld(mouse);
     // The minimap and the read-only banner sit over the viewport: clicks there are theirs.
     bool inside = vp.contains(mouse) && !(minimapOn_ && minimapRect_.contains(mouse)) && !(readOnly_ && bannerRect_.contains(mouse)) &&
-                  !chatRect_.contains(mouse);
+                  !chatRect_.contains(mouse) && !cycleRect_.contains(mouse);  // Horlogerie: the cycle preview's panel
     float grid = snapOn_ ? (gridIndex_ == 0 ? 8.0f : gridIndex_ == 1 ? 16.0f : 32.0f) : 1.0f;
 
     // ---- camera: wheel zoom, middle / right drag, keyboard & gamepad pan
@@ -259,6 +259,13 @@ void LevelEditorScene::handleShortcuts() {
     if (key(Action::EditorSelect)) tool_ = Tool::Select;
     if (key(Action::EditorPan)) tool_ = Tool::Pan;
     if (key(Action::EditorZoomReset)) cam_.zoom = 1.0f;
+    // Horlogerie: the cycle preview (open / close, play / pause, back, forward; Maj: a whole second).
+    if (key(Action::EditorCycle) && levelHasClockwork()) setCycleOpen(!cycleOpen_);
+    if (cycleOpen_) {
+        if (key(Action::EditorCyclePlay)) cyclePlay_ = !cyclePlay_;
+        if (key(Action::EditorCycleBack)) stepCycle(in.shift() ? -1.0f : -0.1f);
+        if (key(Action::EditorCycleForward)) stepCycle(in.shift() ? 1.0f : 0.1f);
+    }
     // Nudge with Alt + arrows
     if (in.alt()) {
         Vec2 d;
@@ -287,6 +294,7 @@ void LevelEditorScene::drawViewport(const Rect& vp, float alpha) {
     drawLiveOverlay(vp);
     r.setView(WorldView{});
     drawMinimap(vp);
+    drawCyclePanel(vp);  // Horlogerie: « Aperçu du cycle » (LevelEditorCycle.cpp)
     drawReadOnlyBanner(vp);
     r.popClip();
 }

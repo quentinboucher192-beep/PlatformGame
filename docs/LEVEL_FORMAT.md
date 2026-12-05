@@ -156,6 +156,53 @@ même pour tous, placez ses éléments dans la même zone (entre les deux mêmes
 Chaque ennemi tire ses choix de son propre hasard, semé par la graine du niveau et l'`id` de son
 objet. Détails : [Déterminisme](online/REPLAY_FORMAT.md#déterminisme).
 
+### Horlogerie (simulation 23)
+
+Les mécanismes de l'Échappement, la montre géante du raid 2 « L'Horloger » ([RAIDS.md §34](RAIDS.md)),
+sont des objets ordinaires (catégorie **Horlogerie** de l'éditeur) : ils se posent dans n'importe quel
+niveau, se jouent seul, en coopération et dans les zones d'un raid. Chacun a la propriété `world`
+(`serre`, `glacier`, `forge`, `ruines`, `archives`, `cadran`) : ses couleurs, d'après les six mondes
+de la montre (`BIOMES` de `tools/assetgen/environment/story_horloger_art.py`). Leurs images :
+`sprites/objects/clockwork/<type>.png` (une rangée par monde) et `<type>_icon.png` (la bibliothèque),
+faites par `tools/assetgen/characters/clockwork.py`. Les aides de `tools/levelgen/levelkit.py`
+(`gear`, `gear_train`, `pendulum`, `escapement`, `escapement_stairs`, `winding_key`, `time_field`,
+`flash_vine`, `bud`, `thorn_wall`, `snowflake`, `frozen_hourglass`, `time_loop`, `nova_echo`,
+`pressure_plate`, `rewind_stone`, `rewind_bridge`, `rising_rubble`, `suspended_second`,
+`suspended_page`, `clock_hand`, `hour_clock`) les placent dans les niveaux générés.
+
+**Le temps de chaque chose.** Tout mécanisme est zoné (il attend sa zone, puis vit sur **son horloge** :
+le temps écoulé depuis le réveil de sa zone, voir *Zones* ci-dessus) : une zone se joue toujours
+pareil. Un champ temporel (`time_field`) ou un gel (sablier frappé, seconde suspendue) multiplie le
+temps de ce qui s'y trouve : Nova et les joueurs (jamais gelés), ennemis, tirs, plateformes et
+pièges ; le Ralenti temporel s'y ajoute (ennemis et tirs). Un remontoir multiplie celui des mécanismes
+qu'il entraîne par la force de son ressort.
+
+| Objet | Propriétés | Rôle |
+|---|---|---|
+| `gear` (Engrenage, H1) | `teeth`, `speed` (degrés/s, signe = sens), `phase` (0-1 tour), `master` (id de la roue qui la mène), `active`, `solid` (moyeu solide) | On se tient sur sa couronne (le haut du rectangle carré, rayon = demi-côté) : elle emporte Nova dans son sens, trop pentue elle glisse puis tombe. Menée par une autre, elle tourne en sens inverse au rapport des dents. |
+| `pendulum` (Balancier, H2) | `amplitude` (degrés), `period` (s), `phase` (0-1), `grip`, `active` | Axe en haut du rectangle, longueur = sa hauteur, masse (plateforme) = sa largeur. On se tient sur la masse ou on s'accroche à la tige (Haut) ; sauter garde l'élan de la masse. |
+| `escapement` (Échappement, H3) | `dx`, `dy` (un cran), `steps`, `interval` (s par cran), `move` (durée du déplacement), `back` (`pingpong`, `rewind`, `loop`), `phase` (s), `solid`, `active` | Avance par crans (tic, arrêt, tac). Solide : un mur qui pousse (jamais dans un mur). |
+| `winding_key` (Remontoir, H4) | `targets` (ids), `duration` (s de ressort), `ramp` (s de ralentissement final) | Frappée (attaque, pouvoir qui touche) ou action `activate` : envoie `open` à ses cibles et les entraîne ; elles ralentissent puis s'arrêtent quand le ressort est à plat (`close`). Déclencheurs `wound`, `unwound`. |
+| `time_field` (Champ temporel, H5) | `factor` (0,2 à 3), `active` | Bulle (l'ellipse du rectangle) où tout va `factor` fois plus vite ; Nova en sort à sa vitesse. La `slow_zone` (qui ne ralentit que Nova) reste distincte. |
+| `flash_vine` (Liane éclair, H6) | `form` (`ladder`, `bridge`), `grow`, `hold`, `wither`, `rest`, `phase` (s) | Pousse, tient, fane, repousse en boucle : une échelle (grimpable comme `ladder`, depuis le bas) ou un pont (depuis la gauche, `flipX` : la droite). |
+| `bud` (Bourgeon, H7) | `radius` (px), `stay`, `regrow` (s) | S'ouvre en plateforme quand un joueur ou un écho approche, fane après `stay` s, repousse. |
+| `thorn_wall` (Ronces envahissantes, H8) | `dx`, `dy` (sa course), `speed`, `damage`, `active`, `resetOnRespawn` | Mur d'épines qui avance (action `activate` d'un événement : déclencheur, plaque…) jusqu'au bout de sa course ; il blesse au contact et revient au départ quand Nova réapparaît. |
+| `snowflake` (Flocon porteur, H9) | `fall` (px), `speed`, `respawn` (s), `sway` (px), `phase` (0-1) | Plateforme qui descend lentement, fond en bas, se reforme en haut. |
+| `frozen_hourglass` (Sablier gelé, H10) | `radius`, `duration`, `cooldown` | Frappé (ou `activate`) : fige ennemis, tirs et plateformes dans son rayon ; un tir figé ne blesse plus et sert de marche. Déclencheur `frozen`. |
+| `time_loop` (Boucle, H11) | `period` (s), `targets` (ids liés en plus), `phase` | Toutes les `period` s, ce que la zone contient (pièges, ennemis, plateformes, portes, leviers, mécanismes) et ses objets liés reviennent à leur état de départ — jamais les joueurs ni ce qu'on ramasse ; un cadran annonce le retour. Déclencheur `loop`. |
+| `nova_echo` (Écho de Nova, H12) | `loop` (id de la boucle), `levers` | À chaque tour, un fantôme rejoue les entrées (`InputFrame`) de chaque joueur entré dans la boucle au tour précédent, depuis l'endroit où il est entré : il tient les plaques, actionne les leviers (Interagir), frappe remontoirs et sabliers ; il ne blesse pas Nova, ne meurt pas, ne compte pas pour la sortie. |
+| `pressure_plate` (Plaque de pression, H13) | `targets`, `invert` | `open` à ses cibles tant qu'un joueur, un coéquipier ou un écho se tient dessus, `close` quand il part (`invert` : l'inverse). Déclencheurs `pressed`, `released`. |
+| `rewind_stone` (Pierre à rebours, H14) | `mode` (`approach`, `cycle`), `drop`, `rise`, `stay` (0 = toujours), `radius`, `period`, `phase` | Bloc tombé `drop` px sous sa place (le rectangle) qui y remonte à l'approche — le pont se reconstruit sous les pieds — ou sur un cycle. |
+| `rising_rubble` (Gravats montants, H15) | `count`, `speed`, `damage`, `phase` | Pierres qui montent dans la colonne (ascenseur), blessent qui les heurte par-dessous, réapparaissent en bas. |
+| `suspended_second` (Seconde suspendue, H16) | `frozen`, `running`, `phase` (s) | Zone et métronome : pendant le figé, ennemis, tirs et plateformes de la zone s'arrêtent, seuls les joueurs bougent. |
+| `suspended_page` (Page suspendue, H16) | `second` (id ; vide = celle qui la contient), `drift` (`fall`, `fly`), `distance` | Plateforme pendant le figé ; au retour du temps elle tombe ou s'envole, puis revient. |
+| `clock_hand` (Aiguille, H17) | `length`, `back`, `speed` (degrés/s), `angle` (départ, 0 = midi), `ticks` (crans par tour, 0 = continu), `maxSlope`, `active` | Barre qui tourne autour du centre de l'objet : on court dessus ; plus pentue que `maxSlope` Nova glisse, au-delà elle tombe — jamais à travers. |
+| `hour_clock` (Heures, H18) | `hour` (s par heure), `start` (1-12), `targets` (`porte@3-5, laser`), `hours` (heures par défaut, ex. `3-5, 9`), `mode` (`open` : ouvrir ; `active` : activer) | Horloge visible : ses cibles ne s'ouvrent (ou ne s'activent) qu'à leurs heures. Déclencheur `hour` (paramètre `hour` pour une heure précise). |
+
+Rotation (engrenage, aiguille) : le moteur est en rectangles ; sous chaque corps qui s'y tient, une
+plateforme traversable suit la surface (une chaîne de segments portés par le cercle ou la barre) et le
+transporte comme une plateforme mobile, sans jamais le faire entrer dans un solide.
+
 ## Événements
 
 ```json
@@ -169,7 +216,10 @@ objet. Détails : [Déterminisme](online/REPLAY_FORMAT.md#déterminisme).
 * `trigger` : `enter`, `exit`, `activate`, `cleared`, `start`, `killed`, `bossStart`,
   `bossPhase` (avec `params.phase`, 1 = la première), `bossEnrage` (2.33 : le boss entre en
   rage), `bossLastStand` (2.33 : son dernier souffle commence), `bossDefeated`, `collected`,
-  `checkpoint`, `powerUsed`, `unlocked`, `levelStart`, `time` (avec `params.seconds`).
+  `checkpoint`, `powerUsed`, `unlocked`, `levelStart`, `time` (avec `params.seconds`) ;
+  Horlogerie (simulation 23) : `wound` / `unwound` (remontoir), `pressed` / `released` (plaque
+  de pression), `loop` (boucle : retour au départ), `hour` (horloge ; `params.hour` 1-12 pour
+  une heure précise), `frozen` (sablier gelé frappé).
   Un entraînement qui commence à une phase rejoue d'un coup les `bossPhase` d'avant : l'arène
   est dans l'état où le combat l'aurait laissée (Singularis, 2.33).
 * `actions[].type` : `open`, `close`, `toggle`, `activate`, `disable`, `enable`, `spawn`,

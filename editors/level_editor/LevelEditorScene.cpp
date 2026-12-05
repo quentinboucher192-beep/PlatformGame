@@ -112,7 +112,23 @@ void LevelEditorScene::onEnter() {
         menu_ = Menu::Test;
         g_.onlineOpen.clear();
     } else if (o == "favorites") {
+        libraryCategory_ = 8;
+        g_.onlineOpen.clear();
+    } else if (o.rfind("clockwork", 0) == 0 || o.rfind("cycle:", 0) == 0) {
+        // Horlogerie (screenshots): « clockwork[:<id>] » the library on its category, that object selected;
+        // « cycle:<seconds>[:<id>] » the cycle preview open at that moment.
         libraryCategory_ = 7;
+        std::string rest = o.rfind("cycle:", 0) == 0 ? o.substr(6) : (o.size() > 10 ? o.substr(10) : std::string());
+        if (o.rfind("cycle:", 0) == 0) {
+            const size_t colon = rest.find(':');
+            cycleOpen_ = true;
+            cycleTime_ = std::max(0.0f, std::strtof(rest.substr(0, colon).c_str(), nullptr));
+            rest = colon == std::string::npos ? std::string() : rest.substr(colon + 1);
+        }
+        if (const LevelObject* ob = rest.empty() ? nullptr : level_.findObject(rest)) {
+            selection_ = {ob->id};
+            cam_.center = ob->rect.center();
+        }
         g_.onlineOpen.clear();
     }
     if (o.rfind("add:", 0) == 0 && !readOnly_) {
@@ -349,6 +365,7 @@ void LevelEditorScene::rebuildPreview() {
     world_->load(level_);
     renderer_.build(g_.app.renderer(), g_.app.resources(), *world_);
     previewDirty_ = false;
+    if (cycleOpen_) applyCyclePreview();  // Horlogerie: the preview at its moment
 }
 
 void LevelEditorScene::duplicateForEditing() {
@@ -658,6 +675,7 @@ void LevelEditorScene::update(float dt) {
         world_->fixedUpdate(PlayerInput{}, dt);
         world_->update(dt);
     }
+    updateCycle(dt);  // Horlogerie: the cycle preview
     if (dirty_ && g_.settings.gameplay.editorAutosave) {
         autosaveTimer_ += dt;
         if (autosaveTimer_ >= static_cast<float>(g_.settings.gameplay.editorAutosaveSeconds)) {
@@ -725,6 +743,7 @@ void LevelEditorScene::render(float alpha) {
                 Rect map{minimapRect_.x, minimapRect_.y - ui.s(20), minimapRect_.w, minimapRect_.h + ui.s(20)};
                 if (minimapOn_ && minimapRect_.w > 0.0f && bg.intersects(map)) bg.y = map.y - ui.s(8) - bg.h;
                 if (liveFeedRect_.w > 0.0f && bg.intersects(liveFeedRect_)) bg.y = liveFeedRect_.y - ui.s(10) - bg.h;
+                if (cycleRect_.w > 0.0f && bg.intersects(cycleRect_)) bg.y = cycleRect_.y - ui.s(10) - bg.h;  // Horlogerie
             }
             // Nor over the chat: in the part of the view on its left.
             if (chatRect_.w > 0.0f && bg.intersects(chatRect_)) bg.x = std::max(viewport_.x + ui.s(10), chatRect_.x - ui.s(10) - bg.w);

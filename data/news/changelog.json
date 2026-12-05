@@ -1,4 +1,12 @@
 {
+  "2.124.0": [
+    "Horlogerie : les dix-huit mécanismes du raid « L'Horloger » se posent dans n'importe quel niveau, seul, en coopération ou en raid : engrenages, balanciers, échappements, remontoirs, champs temporels, aiguilles et horloges des heures.",
+    "Nature et temps : lianes éclair, bourgeons, ronces envahissantes, flocons porteurs, sabliers gelés (les tirs figés servent de marches), pierres à rebours, gravats montants et seconde suspendue avec ses pages.",
+    "Boucles temporelles : tout revient à son départ à chaque tour, sauf les joueurs, et un écho de Nova rejoue vos gestes du tour précédent, par exemple pour tenir une plaque de pression à votre place.",
+    "Éditeur de niveau : catégorie « Horlogerie » et aperçu du cycle (lecture / pause, avancer / reculer au clavier, à la manette ou à la souris), liaisons colorées avec les heures écrites sur les flèches.",
+    "Les six gigaboss de l'Horloger sont dessinés : le Jardinier, le Colosse de givre, le Forgeron-fourneau, le Pèlerin, le Bibliothécaire et la Sentinelle. Les films « Le Balancier » et « Encore un tour » montrent maintenant leurs vraies silhouettes.",
+    "Simulation 23 : les niveaux existants se jouent exactement comme avant et les records sont conservés. Coopération : règles 6, un jeu plus ancien ne peut plus rejoindre une équipe (il ne connaît pas l'horlogerie)."
+  ],
   "2.123.0": [
     "IA du TAS : le graphe de routes. Depuis la vraie physique, l'IA construit la carte des endroits où Nova peut se tenir, reliés par les sauts, doubles sauts, sauts au mur et dashs qu'elle peut réellement y faire, y cherche les itinéraires les plus rapides de chaque section et les fait réaliser image par image par les essayeurs. Mesuré (six paires d'entraînements de 20 min sur sylvanox_01 et aethra_01) : en avance en moyenne (1,15 s et 0,08 s), surtout parce que la recherche prend d'autres chemins ; ses propres plans n'ont donné qu'une course plus rapide (0,067 s). Allumé par défaut (--no-routes l'éteint)."
   ],

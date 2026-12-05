@@ -188,6 +188,89 @@ TEST_CASE("determinism: golden digests are identical on every platform") {
 
 namespace {
 
+/// Horlogerie (simulation 23): a level holding every clockwork mechanism (the eighteen, the pages of the suspended
+/// second, a door and a plate they drive), built here so that no campaign level changes; `seconds` of scripted play
+/// (`seed`) from the start. Its digest every 60 steps.
+std::vector<uint64_t> clockworkRun(int seconds, uint64_t seed, const std::vector<float>& frameDts = {}) {
+    ContentDatabase content;
+    content.reload();
+    ResourceManager res;
+    AudioSystem audio;
+    res.init(nullptr, &audio);
+    LevelData level = LevelData::makeEmpty("horlogerie_golden", "Horlogerie", "sylvanox");
+    level.timerMode = TimerMode::Unlimited;
+    int n = 0;
+    auto add = [&](const std::string& type, Rect r, Json props = Json::object()) {
+        LevelObject o;
+        o.id = type + std::to_string(++n);
+        o.type = type;
+        o.layer = "gameplay";
+        o.rect = r;
+        o.props = props;
+        level.objects.push_back(o);
+        return o.id;
+    };
+    const std::string gear = add("gear", {300, 600, 64, 64}, {{"speed", 45}});
+    add("gear", {364, 616, 32, 32}, {{"teeth", 6}, {"master", gear}});
+    add("pendulum", {500, 560, 48, 160});
+    add("escapement", {600, 760, 48, 16});
+    const std::string door = add("door", {680, 736, 16, 64});
+    add("winding_key", {250, 776, 16, 24}, {{"targets", gear + ", " + door}, {"duration", 3.0}});
+    add("time_field", {700, 600, 200, 200}, {{"factor", 0.6}});
+    add("flash_vine", {920, 640, 16, 160});
+    add("bud", {960, 720, 48, 16});
+    add("thorn_wall", {1040, 700, 32, 100}, {{"active", true}, {"dx", 96}, {"speed", 30}});
+    add("snowflake", {1120, 600, 32, 16});
+    add("frozen_hourglass", {1200, 768, 24, 32});
+    const std::string loop = add("time_loop", {1240, 600, 260, 200}, {{"period", 4.0}});
+    add("nova_echo", {1250, 610, 24, 24}, {{"loop", loop}});
+    add("pressure_plate", {1300, 792, 32, 8}, {{"targets", door}});
+    add("crumble_platform", {1400, 720, 48, 16});
+    add("rewind_stone", {1520, 720, 32, 16});
+    add("rising_rubble", {1580, 500, 32, 300});
+    const std::string sec = add("suspended_second", {1640, 500, 240, 300});
+    add("suspended_page", {1680, 720, 32, 8}, {{"second", sec}});
+    add("enemy", {1800, 784, 16, 16}, {{"enemy", "glowmite"}, {"patrol", 64}});
+    add("clock_hand", {1950, 640, 16, 16}, {{"length", 120}});
+    add("hour_clock", {2050, 600, 48, 48}, {{"targets", door + "@2-4"}, {"hour", 1.0}});
+    WorldServices s{res, audio, content, nullptr, 0.0f, 1.0f};
+    GameWorld w(s, WorldMode::Play);
+    w.load(level);
+    w.seedGameplay(levelSeed(level.id));
+    const auto inputs = scriptedInputs(seed, seconds * 120);
+    std::vector<uint64_t> checks;
+    double simTime = 0.0, frameTime = 0.0;
+    size_t fi = 0;
+    for (size_t i = 0; i < inputs.size(); ++i) {
+        while (!frameDts.empty() && frameTime <= simTime) {
+            const float fdt = frameDts[fi++ % frameDts.size()];
+            w.update(fdt);
+            frameTime += fdt;
+        }
+        stepWorld(w, inputs[i], kSimDt);
+        simTime += kSimDt;
+        if ((i + 1) % 60 == 0) checks.push_back(simulationStateHash(w));
+    }
+    return checks;
+}
+
+}  // namespace
+
+// Horlogerie (simulation 23): the clockwork mechanisms have their golden digest (computed by the Linux build; the
+// Windows build must find it too), the same at any display rate.
+TEST_CASE("determinism: the clockwork mechanisms have their golden digest on every platform, at any frame rate") {
+    const auto ref = clockworkRun(40, 23);
+    CHECK(!ref.empty());
+    const auto shown = clockworkRun(40, 23, {1.0f / 37.0f, 1.0f / 144.0f, 1.0f / 60.0f, 0.05f});
+    CHECK(shown == ref);
+    const char* golden23 = "af52d784f786e4b0";  // Horlogerie (simulation 23), computed by the Linux build
+    const std::string got = ref.empty() ? std::string() : hex(ref.back());
+    if (got != golden23) std::printf("  horlogerie (règles %d) : %s (attendu %s)\n", kSimulationVersion, got.c_str(), golden23);
+    CHECK(got == golden23);
+}
+
+namespace {
+
 /// 2.76.2: a boss's fight in its level: the player at `tileX` columns of its arena and `tilesUp` rows
 /// above its bottom, the fight started at `phase`, `seconds` of scripted play (`seed`) with the rules of
 /// `rules`; display updates at the rates of `frameDts` (none: the simulation alone). Its last digest.

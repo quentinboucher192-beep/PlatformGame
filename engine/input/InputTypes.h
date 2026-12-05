@@ -95,6 +95,10 @@ enum class Action : int {
     EditorSnap,
     EditorMinimap,
     EditorZoomReset,
+    EditorCycle,         // Horlogerie (simulation 23): the level editor's « Aperçu du cycle »
+    EditorCyclePlay,
+    EditorCycleBack,
+    EditorCycleForward,
     StudioPencil,       // the Studio of the creations
     StudioEraser,
     StudioFill,

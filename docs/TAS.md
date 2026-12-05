@@ -2751,7 +2751,10 @@ vérité élague des états qui finissaient plus vite : le plancher (2.111.1) ne
   ajoute le sien.
 * **Pas dedans** : les plateformes mobiles, les ennemis, le grappin, le planeur et la téléportation (que `BodySim` ne joue
   pas), les portes qu'un mécanisme ouvre (fermées, elles bloquent ; le rapport les ouvre pour dire qu'une section est derrière
-  un mécanisme).
+  un mécanisme). Ni les mécanismes d'**horlogerie** (simulation 23, [LEVEL_FORMAT.md](LEVEL_FORMAT.md#horlogerie-simulation-23) :
+  engrenages, aiguilles, balanciers, échappements, champs temporels, boucles et échos…) : le graphe ne les modélise pas (ils
+  bougent avec leur horloge de zone, comme les plateformes mobiles). La recherche, elle, joue la vraie simulation : un niveau
+  qui en contient se joue, se vérifie et se rejoue exactement ; seules les places qu'ils portent manquent au graphe.
 
 Bâti en 50 à 400 ms par section (150 à 370 places, 450 à 1 170 mouvements, 1 700 à 8 500 simulations), une fois par section et
 par état des portes dans un processus (partagé par les fils).

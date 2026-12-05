@@ -437,6 +437,11 @@ def regions(rgba, regs):
 
 RIG_LABELS = os.path.join(ROOT, 'tools', 'assetgen', 'rig_labels')
 RIG_EFFECT = 255  # in a label map: a pixel of an effect drawn on its own canvas (left out)
+# The gigaboss of « L'Horloger » drawn before their fight is coded (docs/HORLOGER.md « Les gigaboss de l'Horloger »):
+# their starting parts (profile « rig ») are written by their own generator with this tool's functions
+# (tools/assetgen/characters/boss_o_*.py, checked by its --check); kept here, not rebuilt, until data/enemies names
+# them (their fight coded): from then on rebuilt here like any other boss.
+AWAITING = ('colosse_givre', 'forgeron_fourneau', 'pelerin', 'bibliothecaire', 'sentinelle_cadran')
 RIG_REACH = 4  # px: how far the parts reach over what the label run does not draw (outlines, effects)
 
 
@@ -768,6 +773,7 @@ def main():
                 open(path, 'w', encoding='utf-8', newline='\n').write(text)
     if not only:
         known = {os.path.basename(r) for r in files}
+        known |= {f'{a}{p}.json' for a in AWAITING for p in ('', '_p2', '_p3')}
         for f in sorted(os.listdir(OUT)) if os.path.isdir(OUT) else []:
             if f.endswith('.json') and f not in known:
                 stale.append(os.path.join('assets', 'hitparts', f))

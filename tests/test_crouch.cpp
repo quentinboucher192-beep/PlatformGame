@@ -104,7 +104,7 @@ TEST_CASE("crouch: a shot at head height passes over a crouching player") {
 }
 
 TEST_CASE("crouch: the rankings generation follows the rules (2.17: a new generation)") {
-    CHECK(kSimulationVersion == 22);  // 22: own streams and zone clocks; 21: a power stands Nova up where there is room; 20: the slide off the walls; 2.71: the attack upwards and downwards (2.62.2: ambushes kept); 2.76: parts, flight; 17: every boss by parts; 18: the guard after a dash; 19: the held start
+    CHECK(kSimulationVersion == 23);  // 23: the clockwork objects (Horlogerie); 22: own streams and zone clocks; 21: a power stands Nova up where there is room; 20: the slide off the walls; 2.71: the attack upwards and downwards (2.62.2: ambushes kept); 2.76: parts, flight; 17: every boss by parts; 18: the guard after a dash; 19: the held start
     CHECK(kRankingGeneration == 9);  // 2.112 (simulation 22): a new generation, the rankings start again
     ContentDatabase content;
     content.reload();

@@ -107,6 +107,22 @@ void mixEnemy(Mix& m, const Enemy& e, std::vector<float>& mech) {
     for (float x : mech) m.f32(x);
 }
 
+/// Horlogerie (simulation 23): what the clockwork objects hold beyond their box (clocks, springs, phases), the echoes
+/// of Nova and the frozen shots, as simulationStateHash folds them; nothing in a level without any (its keys unchanged).
+void mixClockwork(Mix& m, const GameWorld& w, std::vector<float>& mech) {
+    if (!w.clockwork().active()) return;
+    for (size_t k = 0; k < w.entities().size(); ++k) {
+        mech.clear();
+        w.entities()[k]->digest(mech);
+        if (mech.empty()) continue;
+        m.i32(static_cast<int32_t>(k));
+        for (float x : mech) m.f32(x);
+    }
+    mech.clear();
+    w.clockwork().digest(mech);
+    for (float x : mech) m.f32(x);
+}
+
 }  // namespace
 
 bool transposable(const GameWorld& w) {
@@ -133,6 +149,7 @@ uint64_t searchStateDigest(const GameWorld& w, uint32_t held) {
         m.rect(e->box);
         m.i32((e->active ? 1 : 0) | (e->removed ? 2 : 0) | (e->playerInside ? 4 : 0));
     }
+    mixClockwork(m, w, mech);
     return m.done();
 }
 
@@ -186,6 +203,7 @@ uint64_t frontierStateDigest(const GameWorld& w, uint32_t held, int zoneFrom, fl
         m.rect(e->box);
         m.i32((e->active ? 1 : 0) | (e->removed ? 2 : 0) | (e->playerInside ? 4 : 0));
     }
+    mixClockwork(m, w, mech);
     return m.done();
 }
 

@@ -229,9 +229,9 @@ def build_assets():
     for kind in ("rouage", "vis", "plaque", "ressort"):
         sh.add(kind, [P.brass_bits(kind)], fps=1, loop=True)
     save("laiton", sh)
-    sh = Sheet("", P.GW2, P.GH2, [P.GW2 // 2, P.GH2 - 1])
-    for b in P.BIOMES:
-        sh.add(b[0], [P.guardian2(b[0], f) for f in range(P.GUARD_FRAMES)], fps=10, loop=True)
+    sh = Sheet("", P.GW3, P.GH3, [P.GW3 // 2, P.GH3 - 1])
+    for b in P.BIOMES:  # each world's gigaboss at rest, still a shadow (story_horloger_art.guardian3)
+        sh.add(b[0], [P.guardian3(b[0], f) for f in range(P.GUARD_FRAMES)], fps=10, loop=True)
     save("gardien", sh)
     sh = Sheet("", P.HW2, P.HH2, [P.HW2 // 2, P.HH2 - 1])
     sh.add("travaille", [P.tinker(f) for f in range(10)], durations=[0.08, 0.12, 0.06, 0.1, 0.07, 0.15, 0.06, 0.09, 0.11, 0.07], loop=True)
@@ -1054,10 +1054,14 @@ def world(kind, D, els_mid, cam=None, flashes=None):
     i = [b[0] for b in P.BIOMES].index(kind)
     els.append(glo("distorsion", P.BIOMES[i][4], 260, Track(pos=(gx, gy - 260), alpha=0.0).to(0.6, alpha=0.0).to(2.0, alpha=0.3), depth=0.6,
                    pulse=(0.5, 0.37)))
-    guard = Track(pos=(gx, gy), scale=gs * 0.85, alpha=0.0).to(0.6, alpha=0.0).to(2.0, alpha=0.92)
+    # Its gigaboss, as tall on the screen as the first cut's shadow (176 px at gs x 0.85), facing the middle of the picture.
+    guard = Track(pos=(gx, gy), scale=round(gs * 0.85 * 176.0 / P.guard_height(kind), 3), alpha=0.0).to(0.6, alpha=0.0).to(2.0, alpha=0.92)
     for t in (2.35, 2.9, 3.45):  # it flickers, not quite there
         guard.to(t, "step", alpha=0.3).to(t + 0.07, "step", alpha=0.92)
-    els.append(spr("gardien", "gardien", guard.clip(0, kind), depth=0.6, pulse=(0.15, 0.13)))
+    g = spr("gardien", "gardien", guard.clip(0, kind), depth=0.6, pulse=(0.15, 0.13))
+    if gx > 480:
+        g["keys"][0]["flip"] = True
+    els.append(g)
     els += els_mid
     els.append(spr("vitre_nervures", "nervures", Track(pos=(480, 330), scale=4.3, alpha=0.45), depth=1.2))
     els.append(spr("vitre", "verre", Track(pos=(480, 330), scale=4.3, alpha=0.4).clip(0, "reflet", 0.8), depth=1.2, add=True))
