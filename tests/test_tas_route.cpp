@@ -1,4 +1,4 @@
-// 2.121 (tools/tas/Route.h, docs/TAS.md « Le graphe de routes »): the route graph — the places where Nova can stand,
+// 2.122 (tools/tas/Route.h, docs/TAS.md « Le graphe de routes »): the route graph — the places where Nova can stand,
 // joined by the moves found by simulating her physics — on a small level of its own (two ways over a pit: stepping stones
 // below, a bridge above): its places and floors, the moves it finds (a double jump up to the bridge), its fastest itinerary
 // and the one through other floors, the same graph every time, the route planner along an itinerary played in the real
@@ -113,7 +113,7 @@ std::string floors(const std::vector<int>& v) {
 
 }  // namespace
 
-TEST_CASE("tas route (2.121): a small level's graph — its places, its floors, the moves of the real physics, the same every time") {
+TEST_CASE("tas route (2.122): a small level's graph — its places, its floors, the moves of the real physics, the same every time") {
     Small S;
     const Player& p = S.w->player();
     CHECK(p.airJumpCount() == 1);
@@ -150,7 +150,7 @@ TEST_CASE("tas route (2.121): a small level's graph — its places, its floors, 
     CHECK(again.edgeCount() == g.edgeCount());
 }
 
-TEST_CASE("tas route (2.121): the fastest itinerary, and the ways through other floors") {
+TEST_CASE("tas route (2.122): the fastest itinerary, and the ways through other floors") {
     Small S;
     tas::RouteGraph g;
     g.build(*S.w, S.content, {});
@@ -191,7 +191,7 @@ TEST_CASE("tas route (2.121): the fastest itinerary, and the ways through other 
     CHECK(other.frames >= best.frames);
 }
 
-TEST_CASE("tas route (2.121): the route planner along an itinerary, played in the real world, reaches the exit") {
+TEST_CASE("tas route (2.122): the route planner along an itinerary, played in the real world, reaches the exit") {
     Small S;
     tas::Course course(S.level, S.content, RunCategory::AnyPercent);
     CHECK(course.sectionEnds().size() == 1);
@@ -223,7 +223,7 @@ TEST_CASE("tas route (2.121): the route planner along an itinerary, played in th
     }
 }
 
-TEST_CASE("tas route (2.121): the 1:25.567 run against the graph, section by section (never a bound)") {
+TEST_CASE("tas route (2.122): the 1:25.567 run against the graph, section by section (never a bound)") {
     Shipped S;
     if (!S.ok) return;
     tas::Course course(*S.level, S.content, RunCategory::AnyPercent);
@@ -252,7 +252,7 @@ TEST_CASE("tas route (2.121): the 1:25.567 run against the graph, section by sec
     CHECK(beaten);
 }
 
-TEST_CASE("tas route (2.121): the route planner finishes the 1:25.567 run's last section sooner") {
+TEST_CASE("tas route (2.122): the route planner finishes the 1:25.567 run's last section sooner") {
     Shipped S;
     if (!S.ok) return;
     tas::Course course(*S.level, S.content, RunCategory::AnyPercent);
@@ -296,7 +296,7 @@ TEST_CASE("tas route (2.121): the route planner finishes the 1:25.567 run's last
     CHECK(best < g.clock);
 }
 
-TEST_CASE("tas route (2.121): a search is given the route plans (off: none)") {
+TEST_CASE("tas route (2.122): a search is given the route plans (off: none)") {
     Shipped S;
     if (!S.ok) return;
     tas::Course course(*S.level, S.content, RunCategory::AnyPercent);
@@ -326,7 +326,7 @@ TEST_CASE("tas route (2.121): a search is given the route plans (off: none)") {
     CHECK(off.route.calls == 0);
 }
 
-TEST_CASE("tas route (2.121): every thought of the route graph is worded") {
+TEST_CASE("tas route (2.122): every thought of the route graph is worded") {
     struct Case {
         const char* code;
         std::vector<double> n;

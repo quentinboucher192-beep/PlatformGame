@@ -1219,7 +1219,7 @@ std::string tasThoughtText(const TasThought& t) {
                           "(%d chemins pour le faisceau).",
                           section, num(t, 0), num(t, 3), static_cast<int>(num(t, 2)));
     } else if (c == "route_seen" || c == "route_gain" || c == "route_focus") {
-        // 2.121 (docs/TAS.md « Le graphe de routes »): the route graph's fastest itinerary through a section of the best run
+        // 2.122 (docs/TAS.md « Le graphe de routes »): the route graph's fastest itinerary through a section of the best run
         // (the places where Nova can stand, joined by the moves of her real physics), played in the real game. One sentence
         // per case.
         const int section = static_cast<int>(num(t, 1));

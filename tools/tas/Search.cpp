@@ -143,7 +143,7 @@ struct Node {
     std::vector<Vec2> trail;      // 2.113: Nova's feet every kTrailStep steps of its last moves (what the screens draw)
     bool arena = false;           // 2.119: its way went through a state of an arena plan (Arena.h): its arrival's source
     bool platform = false;        // 2.120: ... of a boarding plan (Platform.h)
-    bool route = false;           // 2.121: ... of a route plan (Route.h)
+    bool route = false;           // 2.122: ... of a route plan (Route.h)
     std::vector<ArenaAim> aims;   // 2.119: the presses that hurt an enemy of the arena being fought there (Arena.h)
 };
 /// 2.119: the arena planner (Arena.h) in a section: its calls at most (each one plays one plan per policy), the frames a
@@ -153,7 +153,7 @@ constexpr int kArenaHorizon = 3000;
 /// 2.120: the boarding planner (Platform.h) in a section: its calls at most, how near the area Nova must be (px).
 constexpr int kBoardingCallsPerSection = 16;
 constexpr float kBoardingNear = 360.0f;
-/// 2.121: the route planner (Route.h) in a section: its calls at most (each one plans along the fastest itinerary and the
+/// 2.122: the route planner (Route.h) in a section: its calls at most (each one plans along the fastest itinerary and the
 /// fastest through other floors), its plans under way at most.
 constexpr int kRouteCallsPerSection = 4;
 constexpr int kRouteLive = 4;
@@ -334,7 +334,7 @@ public:
     const ArenaStats& arenaStats() const { return arenaStats_; }
     /// 2.120: what its boarding planner did.
     const PlatformStats& platformStats() const { return platformStats_; }
-    /// 2.121: what its route planner did.
+    /// 2.122: what its route planner did.
     const RouteStats& routeStats() const { return routeStats_; }
     /// The level just loaded.
     const ArenaWorld::State& origin() const { return origin_; }
@@ -627,7 +627,7 @@ private:
     ArenaStats arenaStats_;
     std::unique_ptr<BoardingPlanner> boarding_;  // 2.120: plans through a zone's moving platforms (Platform.h)
     PlatformStats platformStats_;
-    std::unique_ptr<RoutePlanner> route_;  // 2.121: plans along the route graph's itineraries (Route.h)
+    std::unique_ptr<RoutePlanner> route_;  // 2.122: plans along the route graph's itineraries (Route.h)
     RouteStats routeStats_;
     TranspositionTable table_;  // 2.111: the states of the section searched now (cleared at each section and restart)
     Clock::time_point nextLive_{};  // 2.113: sayLive's next time
@@ -969,7 +969,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
     };
     // (whether a state is near a zone's platforms: its feet only, the world read when it is)
     auto nearPlatforms = [&](const Node& n) { return boarding_ && boarding_->nearAny(world_.world(), n.p.feet, kBoardingNear); };
-    // 2.121 (Route.h, docs/TAS.md « Le graphe de routes »): from a state of the beam (null: the base), the route graph of the
+    // 2.122 (Route.h, docs/TAS.md « Le graphe de routes »): from a state of the beam (null: the base), the route graph of the
     // section (built once per process and doors), its fastest itinerary to the section's end and the fastest through other
     // floors, the planner's copy aimed at each floor of them in turn: played in the real world like the planner's plans,
     // offered as leads (source "route") — on their merit.
@@ -1091,7 +1091,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
             if (!from && nearPlatforms(beam.front())) from = &beam.front();
             if (from) addBoardingPlans(from);
         }
-        // 2.121: the route graph's itineraries from the beam's best state on the ground (none yet at the section's start: in
+        // 2.122: the route graph's itineraries from the beam's best state on the ground (none yet at the section's start: in
         // a cinematic, the base gave none), every `routeEvery` generations.
         if (route_ && !beam.empty() && gen - routeGen >= std::max(1, sh_.opt.routeEvery)) {
             const Node* from = nullptr;
@@ -1251,7 +1251,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
                 a.frames = pathOf(beam[static_cast<size_t>(c.parent)].tree, &c.frames);
                 if (beam[static_cast<size_t>(c.parent)].arena || c.aimed) a.source = "arena";  // (2.119: through an arena plan's state or an aimed press)
                 else if (beam[static_cast<size_t>(c.parent)].platform) a.source = "platform";  // (2.120: through a boarding plan's state)
-                else if (beam[static_cast<size_t>(c.parent)].route) a.source = "route";  // (2.121: through a route plan's state)
+                else if (beam[static_cast<size_t>(c.parent)].route) a.source = "route";  // (2.122: through a route plan's state)
             } else {
                 const size_t g = static_cast<size_t>(-1 - c.parent);
                 const std::vector<InputFrame> played(seqs[g].frames.begin(), seqs[g].frames.begin() + static_cast<std::ptrdiff_t>(gr[g].at));
@@ -1260,7 +1260,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
                 if (g < nGuides) a.guide = static_cast<int>(g);
                 else if (a.source == "arena") ++arenaStats_.arrivals;  // (2.119)
                 else if (a.source == "platform") ++platformStats_.arrivals;  // (2.120)
-                else if (a.source == "route") ++routeStats_.arrivals;  // (2.121)
+                else if (a.source == "route") ++routeStats_.arrivals;  // (2.122)
                 else if (planner_) ++planner_->stats.arrivals;  // a plan: ranked like the beam's own
             }
             const int maxHealth = world_.world().player().maxHealth();
@@ -1322,7 +1322,7 @@ std::vector<Arrival> Worker::section(int target, Clock::time_point deadline, int
                 seqKept[static_cast<size_t>(g)] = 1;
                 if (seqs[static_cast<size_t>(g)].source == "arena") ++arenaStats_.kept;  // (2.119)
                 else if (seqs[static_cast<size_t>(g)].source == "platform") ++platformStats_.kept;  // (2.120)
-                else if (seqs[static_cast<size_t>(g)].source == "route") ++routeStats_.kept;  // (2.121)
+                else if (seqs[static_cast<size_t>(g)].source == "route") ++routeStats_.kept;  // (2.122)
                 else if (planner_) ++planner_->stats.kept;
             }
         // Progress and stall: the beam widens and the moves lengthen while nothing gets better.
@@ -1791,7 +1791,7 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
                       static_cast<long long>(t.arrivals), static_cast<long long>(t.wins), t.ms / 1000.0, static_cast<long long>(t.steps));
         log(line);
     };
-    // 2.121: what the route planner did (all threads), in the outcome and the log (only when it planned).
+    // 2.122: what the route planner did (all threads), in the outcome and the log (only when it planned).
     auto routeReport = [&] {
         RouteStats t;
         for (auto& w : workers) t.add(w->routeStats());
@@ -1812,7 +1812,7 @@ SearchOutcome search(const ContentDatabase& content, const LevelData& level, con
         if (a.source == "planner") ++out.planner.wins;  // a section won by a plan
         if (a.source == "arena") ++out.arena.wins;      // 2.119: by the way of an arena plan
         if (a.source == "platform") ++out.platform.wins;  // 2.120: by the way of a boarding plan
-        if (a.source == "route") ++out.route.wins;        // 2.121: by the way of a route plan
+        if (a.source == "route") ++out.route.wins;        // 2.122: by the way of a route plan
         std::vector<std::thread> pool;
         for (auto& w : workers) pool.emplace_back([&w, &a] { w->advanceBase(a.frames, a.pad); });
         for (auto& t : pool) t.join();

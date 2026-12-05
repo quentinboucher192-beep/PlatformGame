@@ -204,7 +204,7 @@ float sustainedSpeed(const PlayerConfig& cfg, const Kit& kit, int64_t* steps) {
     return best;
 }
 
-/// 2.121: a climb the raid's library has not — up a single wall in front of the takeoff, as the run of the tests climbs
+/// 2.122: a climb the raid's library has not — up a single wall in front of the takeoff, as the run of the tests climbs
 /// the root o73 of sylvanox_01 (208 px, without the dash): the jump toward the wall, the double jump; falling against it
 /// she slides, and the slide gives the air jumps back (BodySim, Player: entering WallSlide); then a wall jump (the jump
 /// pressed while pushing toward the wall), the double jump after it, steered back toward the wall; and each time she slides

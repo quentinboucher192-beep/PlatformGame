@@ -447,7 +447,7 @@ int main(int argc, char** argv) {
     // --platforms turns it on (--platform-rounds too, with the round on a passage), --no-platforms keeps it off.
     tas::SearchOptions::platformPlansByDefault = (flag("--platforms") || flag("--platform-rounds")) && !flag("--no-platforms");
     opt.platformPlans = tas::SearchOptions::platformPlansByDefault.load();
-    // 2.121: the route graph (Route.h), for every search of the process (the beam's leads) and a training's round on the
+    // 2.122: the route graph (Route.h), for every search of the process (the beam's leads) and a training's round on the
     // section where its itinerary, played in the real game, beats the best run: --routes / --no-routes (the A/B of
     // docs/TAS.md decides the default: kRoutesByDefault).
     constexpr bool kRoutesByDefault = false;
@@ -891,7 +891,7 @@ int main(int argc, char** argv) {
         }
         return finish(TasPhase::Stopped, "", 0);
     }
-    // 2.121 (tools/tas/Route.h, docs/TAS.md « Le graphe de routes »): --route-report <replay>... — each section of each run
+    // 2.122 (tools/tas/Route.h, docs/TAS.md « Le graphe de routes »): --route-report <replay>... — each section of each run
     // against the route graph built from the run's world at the section's start: the fastest itinerary to its end with what
     // Nova carries, the ways through other floors, the run's own floors and moves (its double jumps); with --route-plans,
     // the route planner's plan along the fastest itinerary (and the second way), and the planner's own, played in the real
@@ -2318,7 +2318,7 @@ int main(int argc, char** argv) {
         say(line);
         return plan;
     };
-    // 2.121 (tools/tas/Route.h, docs/TAS.md « Le graphe de routes »): each section of the best run against the route graph
+    // 2.122 (tools/tas/Route.h, docs/TAS.md « Le graphe de routes »): each section of the best run against the route graph
     // (built from the run's world at the section's start: the places where Nova can stand, joined by the moves found by
     // simulating her physics), and the route planner along its fastest itineraries from the run's state there, played in
     // the real game. A plan that ends the section sooner, the best run's rest taken up after it: a faster run verified at
@@ -3381,7 +3381,7 @@ int main(int argc, char** argv) {
             // 2.120: and its moving platforms (planPlatforms), when neither a wait nor an arena asks for the round.
             if (!waitPlan && platformRounds)
                 waitPlan = planPlatforms(*rzSimsFor(1).front(), b, [&](const std::string& k) { return waitRounds[k] >= kPlatformRounds; });
-            // 2.121: and its route graph (planRoutes), when nothing before asks for the round.
+            // 2.122: and its route graph (planRoutes), when nothing before asks for the round.
             if (!waitPlan && routesOn) waitPlan = planRoutes(*rzSimsFor(1).front(), b, [&](const std::string& k) { return waitRounds[k] >= kRouteRounds; });
             drainAll();
         }
