@@ -447,6 +447,15 @@ value
 whole
 research
 short
+jardinier
+arena
+from
+from{0}
+hand
+spread
+sweep
+vines
+mask
 # Raid 2 (L'Horloger) : noms d'animations des pièces et des engrenages, rôle d'un objectif, identifiants d'interface et des joueurs simulés
 folle
 lent
@@ -464,3 +473,5 @@ glacier
 hour
 ruines
 serre
+dome
+serre_jardinier

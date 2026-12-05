@@ -22,6 +22,7 @@ std::unique_ptr<BossTactic> BossTactic::make(const std::string& routine) {
     if (routine == "graviton") return makeGravitonTactic();
     if (routine == "heartbreaker") return makeHeartbreakerTactic();
     if (routine == "coeur") return makeHeartTactic();
+    if (routine == "jardinier") return makeJardinierTactic();  // raid « L'Horloger »
     return makePyroclastTactic();
 }
 
@@ -52,14 +53,16 @@ void BossTactic::readShots(const GameWorld& w, BossView& v) {
             continue;
         }
         const float r = pr.radius + 5.0f + pr.explosionRadius * 0.6f;
-        // Where it will be over the next half second (its blast around it), one box per sixth.
+        // Where it will be over the next half second (its blast around it), one box per sixth — on the arena's time
+        // (raid « L'Horloger »: the Jardinier's mad hour speeds its shots up; × 1 everywhere else).
+        const float tempo = w.arenaTempo();
         for (int k = 0; k <= 6; ++k) {
-            const float t = 0.075f * static_cast<float>(k);
+            const float real = 0.075f * static_cast<float>(k), t = real * tempo;
             const Vec2 at{pr.pos.x + pr.vel.x * t, pr.pos.y + pr.vel.y * t + 0.5f * pr.gravity * t * t};
             Danger d;
             d.kind = Danger::Kind::Area;
             d.area = {at.x - r, at.y - r, r * 2.0f, r * 2.0f};
-            d.in = static_cast<int>(t * static_cast<float>(kSimHz));
+            d.in = static_cast<int>(real * static_cast<float>(kSimHz));
             d.last = 11;  // 2.90: until it is in the next box
             d.shot = true;
             d.to = pr.vel;  // a shot: its velocity (the way to leave its path: over it or aside)

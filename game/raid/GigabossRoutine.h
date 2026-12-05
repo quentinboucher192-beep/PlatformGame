@@ -54,6 +54,12 @@ struct BossMark {
         // 2.69 (Skullmaw, Dreadfang, Heartbreaker):
         Beam,    // a line from area's corner to `to` (a gaze: thin while it follows, bright locked, thick firing; a chain)
         Cone,    // a light from area's corner toward `to`, `width` its half-angle: the platforms it touches show
+        // Raid « L'Horloger » (the Jardinier, docs/HORLOGER.md):
+        Wedge,   // a sector from area's corner toward `to` (its reach), `width` its half-angle: tinted as it is announced
+                 // (progress), its two edges closing on its middle as it strikes (strong, progress: how far they closed)
+        Clip,    // a clip of the effects sheet stretched over `area` (tiled every `width` px when > 0): its frame follows
+                 // `progress` (0..1) unless `strong` (then it loops)
+        Dial,    // a clock face over `area`: its hands turning `width` times faster than a clock (the tempo), `strong` surging
     };
     Kind kind = Kind::Zone;
     Rect area;                       // world
@@ -65,6 +71,7 @@ struct BossMark {
     Vec2 to;                         // Beam / Cone: where it goes
     float width = 0.0f;              // Beam: its thickness (world px); Cone: its half-angle (radians)
     bool flip = false;               // the clip mirrored (a blade or a wave going west)
+    bool soft = false;               // Zone: tinted only (no outline: a whole arena's tint)
 };
 
 /// A line of the objectives panel (its mark, its text, its colour).
@@ -97,6 +104,11 @@ public:
     /// 2.69: the enemies of its mechanisms the arrows point at when they are off screen (plates,
     /// claws, a stomach), besides its weak points.
     virtual void targets(std::vector<uint32_t>& out) const { (void)out; }
+    /// Raid « L'Horloger » (docs/HORLOGER.md): a guardian of a world has one health shared by every instance that fights it:
+    /// the ten-thousandths of it this instance took (what its reports « world_boss » carry), -1 for a gigaboss of its own
+    /// instance; and how often (seconds) a part that changed is reported.
+    virtual int sharedOwn() const { return -1; }
+    virtual float sharedEvery() const { return 10.0f; }
     /// 2.69: a player it holds now (swallowed, nailed): no mark of a blow on them (Gigaboss's fists).
     virtual bool spared(int seat) const {
         (void)seat;

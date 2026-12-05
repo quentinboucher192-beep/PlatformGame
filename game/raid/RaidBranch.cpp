@@ -152,7 +152,12 @@ const Branch* Branch::builtin(const std::string& part) {
         // Raid 2 (docs/HORLOGER.md): « horloger_<dir> » is a world of the Échappement (data/raids/horloger/<dir>); its
         // revision with the raid's (horloger.json), as a branch has the titan's.
         const bool world = safe && part.rfind("horloger_", 0) == 0;
-        const std::filesystem::path dir = world ? Paths::dataDir() / "raids" / "horloger" / part.substr(9) : Paths::dataDir() / "raids" / "asterion" / part;
+        // Raid « L'Horloger »: a gigaboss's trial arena (data/raids/essais/<part>, docs/HORLOGER.md « Le Jardinier »).
+        const bool trial = safe && !world && !std::filesystem::exists(Paths::dataDir() / "raids" / "asterion" / part / "branch.json") &&
+                           std::filesystem::exists(Paths::dataDir() / "raids" / "essais" / part / "branch.json");
+        const std::filesystem::path dir = world ? Paths::dataDir() / "raids" / "horloger" / part.substr(9)
+                                          : trial ? Paths::dataDir() / "raids" / "essais" / part
+                                                  : Paths::dataDir() / "raids" / "asterion" / part;
         if (!safe || !b->load(dir)) b.reset();
         if (b && world) {
             b->part = part;
@@ -166,7 +171,8 @@ const Branch* Branch::builtin(const std::string& part) {
             }
         } else if (b) {
             b->part = part;
-            if (auto titan = FileUtil::loadJson(Paths::dataDir() / "raids/asterion/titan.json")) b->attachTitan(*titan);
+            if (!trial)
+                if (auto titan = FileUtil::loadJson(Paths::dataDir() / "raids/asterion/titan.json")) b->attachTitan(*titan);
         }
         it = loaded.emplace(part, std::move(b)).first;
     }
@@ -316,10 +322,46 @@ const std::vector<const Branch*>& Branch::all() {
     return list;
 }
 
+const std::vector<const Branch*>& Branch::trials() {
+    static std::once_flag once;
+    static std::vector<const Branch*> list;
+    std::call_once(once, [] {
+        std::vector<std::string> names;
+        std::error_code ec;
+        const std::filesystem::path dir = Paths::dataDir() / "raids" / "essais";
+        for (const auto& e : std::filesystem::directory_iterator(dir, ec))
+            if (e.is_directory(ec) && std::filesystem::exists(e.path() / "branch.json")) names.push_back(e.path().filename().string());
+        std::sort(names.begin(), names.end());  // the same order on every computer
+        for (const std::string& n : names)
+            if (const Branch* b = builtin(n)) list.push_back(b);
+    });
+    return list;
+}
+
+const std::vector<const Branch*>& Branch::testable() {
+    static std::once_flag once;
+    static std::vector<const Branch*> list;
+    std::call_once(once, [] {
+        list = all();
+        for (const Branch* b : trials()) list.push_back(b);
+    });
+    return list;
+}
+
+const Branch* Branch::testableById(const std::string& idOrPart) {
+    for (const Branch* b : testable())
+        if (b->id == idOrPart) return b;
+    for (const Branch* b : testable())
+        if (b->part == idOrPart) return b;
+    return nullptr;
+}
+
 const Branch* Branch::byId(const std::string& bid) {
     for (const Branch* b : all())
         if (b->id == bid) return b;
     if (bid.rfind("horloger_", 0) == 0) return builtin(bid);  // raid 2: a world (its id is its part)
+    for (const Branch* b : trials())  // raid « L'Horloger »: a gigaboss's trial arena (« essai_jardinier »)
+        if (b->id == bid) return b;
     return nullptr;
 }
 

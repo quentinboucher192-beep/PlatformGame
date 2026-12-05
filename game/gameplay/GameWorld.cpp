@@ -364,9 +364,13 @@ void GameWorld::fixedUpdate(const PlayerInput& in, float dt) {
     }
     {
         HurtScope traps(*this, HurtOrigin::Hazard);  // 2.54 (statistics): the level's dangers
-        for (size_t i = 0; i < entities_.size(); ++i)
-            if (zoneAwake(entities_[i]->zone))  // 2.112: its zone runs
-                entities_[i]->fixedUpdate(*this, clock ? dt * entities_[i]->timeScale : dt);
+        for (size_t i = 0; i < entities_.size(); ++i) {
+            if (!zoneAwake(entities_[i]->zone)) continue;  // 2.112: its zone runs
+            float edt = clock ? dt * entities_[i]->timeScale : dt;
+            // Raid « L'Horloger »: the moving platforms run on the arena's time too (setArenaTempo; 1: as before).
+            if (arenaTempo_ != 1.0f && dynamic_cast<MovingPlatformEntity*>(entities_[i].get()) != nullptr) edt *= arenaTempo_;
+            entities_[i]->fixedUpdate(*this, edt);
+        }
     }
     carryBodies();
     if (clock) clockwork_.carry(*this, dt);
@@ -405,11 +409,12 @@ void GameWorld::fixedUpdate(const PlayerInput& in, float dt) {
     if (clock) clockwork_.stepEchoes(*this, dt);  // H12: the echoes of Nova, after the players
 
     // Time slow power: enemies (and, in updateProjectiles, their shots) run slower.
-    updateEnemies(timeSlow_ > 0.0f ? dt * timeSlowFactor_ : dt);
+    // Raid « L'Horloger »: and on the arena's time (× 1 everywhere else: the same numbers as before).
+    updateEnemies((timeSlow_ > 0.0f ? dt * timeSlowFactor_ : dt) * arenaTempo_);
     if (!hazards_.empty()) {
         // 2.54 (statistics): the lasting effects of the bosses' attacks.
         HurtScope lasting(*this, boss_ ? HurtOrigin::BossAttack : HurtOrigin::EnemyAttack, boss_, 0, &kLastingEffects);
-        hazards_.fixedUpdate(*this, timeSlow_ > 0.0f ? dt * timeSlowFactor_ : dt);
+        hazards_.fixedUpdate(*this, (timeSlow_ > 0.0f ? dt * timeSlowFactor_ : dt) * arenaTempo_);
     }
     updateProjectiles(dt);
     if (clock) clockwork_.syncFrozenShots(*this);  // H10, H16: a frozen shot is a step
@@ -568,6 +573,8 @@ void GameWorld::updateProjectiles(float frameDt) {
         if (!p.alive) continue;
         // Enemy shots follow the time slow power; the player's never do.
         float dt = (!p.fromPlayer && timeSlow_ > 0.0f) ? frameDt * timeSlowFactor_ : frameDt;
+        // Raid « L'Horloger »: the enemies' shots on the arena's time too (setArenaTempo; × 1 elsewhere).
+        if (!p.fromPlayer && arenaTempo_ != 1.0f) dt *= arenaTempo_;
         if (clockwork_.active() && !clockwork_.regions().empty()) {
             // Horlogerie (simulation 23): a shot in a time field flies at its pace; frozen, it waits and hurts nobody.
             const float k = clockwork_.scaleAt(p.pos);

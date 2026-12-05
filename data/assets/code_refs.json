@@ -583,11 +583,13 @@
   },
   "sounds/slash.wav": {
    "game/player/PlayerActions.cpp": 1,
-   "game/raid/DreadfangRoutine.cpp": 1
+   "game/raid/DreadfangRoutine.cpp": 1,
+   "game/raid/JardinierRoutine.cpp": 3
   },
   "sounds/slash_hit.wav": {
    "game/enemies/EnemyProjectiles.cpp": 2,
-   "game/player/PlayerActions.cpp": 1
+   "game/player/PlayerActions.cpp": 1,
+   "game/raid/JardinierRoutine.cpp": 1
   },
   "sounds/slide.wav": {
    "game/player/Player.cpp": 1
@@ -615,7 +617,8 @@
   },
   "sounds/story_gong.wav": {
    "game/gameplay/entities/ClockworkMachines.cpp": 1,
-   "game/gameplay/entities/ClockworkTime.cpp": 1
+   "game/gameplay/entities/ClockworkTime.cpp": 1,
+   "game/raid/JardinierRoutine.cpp": 2
   },
   "sounds/story_heartbeat.wav": {
    "game/raid/HeartbreakerRoutine.cpp": 1
@@ -635,11 +638,13 @@
   },
   "sounds/story_tick.wav": {
    "game/gameplay/entities/ClockworkMachines.cpp": 2,
-   "game/gameplay/entities/ClockworkTime.cpp": 1
+   "game/gameplay/entities/ClockworkTime.cpp": 1,
+   "game/raid/JardinierRoutine.cpp": 1
   },
   "sounds/story_tock.wav": {
    "game/gameplay/entities/ClockworkMachines.cpp": 3,
-   "game/gameplay/entities/ClockworkTime.cpp": 2
+   "game/gameplay/entities/ClockworkTime.cpp": 2,
+   "game/raid/JardinierRoutine.cpp": 1
   },
   "sounds/summon.wav": {
    "game/enemies/Enemy.cpp": 1,
@@ -658,7 +663,8 @@
   },
   "sounds/thorn_wall.wav": {
    "game/enemies/GuardianAttacks.cpp": 1,
-   "game/gameplay/entities/ClockworkNature.cpp": 1
+   "game/gameplay/entities/ClockworkNature.cpp": 1,
+   "game/raid/JardinierRoutine.cpp": 3
   },
   "sounds/timer_tick.wav": {
    "game/enemies/BossHazards.cpp": 1,

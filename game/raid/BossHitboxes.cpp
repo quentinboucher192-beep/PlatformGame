@@ -49,6 +49,7 @@ std::string plateName(const std::string& routine, const std::string& key) {
     if (routine == "dreadfang") return "Ancres";
     if (routine == "heartbreaker") return "Côtes";
     if (routine == "coeur") return "Artères";
+    if (routine == "jardinier") return "Remontoirs";  // raid « L'Horloger »: the Jardinier's winding keys
     return "Évents";
 }
 

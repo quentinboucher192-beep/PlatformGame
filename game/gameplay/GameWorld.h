@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <functional>
 #include <map>
 #include <memory>
@@ -527,6 +528,12 @@ public:
         timeSlowFactor_ = factor;
     }
     float timeSlowRemaining() const { return timeSlow_; }
+    /// Raid « L'Horloger » (the Jardinier's « heure folle », docs/HORLOGER.md): the arena's own time runs `k` times
+    /// faster for the enemies, their shots, the lasting effects of their attacks and the moving platforms (the
+    /// players keep theirs; the time slow power still slows the rest). Set at each step by the gigaboss's routine,
+    /// whose state decides it (part of the simulation); 1 everywhere else (nothing changes then).
+    void setArenaTempo(float k) { arenaTempo_ = std::clamp(k, 0.25f, 4.0f); }
+    float arenaTempo() const { return arenaTempo_; }
     /// Decoy (power « Leurre holographique », 2.19): for `seconds`, the enemies aim at `center`
     /// instead of Nova. Part of the simulation (set from the player's inputs only).
     void setDecoy(Vec2 center, float seconds, float facing = 1.0f) {
@@ -822,6 +829,7 @@ private:
     float hitStop_ = 0.0f;
     float timeSlow_ = 0.0f;
     float timeSlowFactor_ = 1.0f;
+    float arenaTempo_ = 1.0f;  // raid « L'Horloger » (setArenaTempo)
     std::optional<PowerOffer> powerOffer_;
     std::vector<TrainingMark> marks_;  // 2.91 (noteMarks)
     bool keysPerSlot_ = false;

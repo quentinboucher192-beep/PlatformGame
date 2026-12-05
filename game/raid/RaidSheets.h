@@ -158,6 +158,8 @@ struct HeartModifier {
 
 struct GigabossSheet {
     std::string id, enemy, part, partName;
+    /// Raid « L'Horloger »: the raid it belongs to (« asterion », « horloger ») and its name (« L'Horloger »).
+    std::string raid = "asterion", raidName;
     const EnemyDefinition* def = nullptr;  // null when the content has no such enemy (yet)
     std::string name, title, description;
     int stars = 0;                          // difficulty (game/enemies/BossDifficulty), 0 without def
@@ -215,6 +217,9 @@ struct RaidSheets {
     std::vector<HeartModifier> heartModifiers;
     std::vector<std::pair<std::string, std::string>> avoid;  // attack type id → how to avoid it
     std::vector<std::string> problems;
+    /// Raid « L'Horloger » (data/raids/horloger_sheets.json, docs/HORLOGER.md): the sheets of the gigaboss of the other
+    /// raids (the Jardinier's first), after Asterion's in the lists; found by find() and ofEnemy() as the seven are.
+    std::vector<GigabossSheet> others;
 
     /// A gigaboss's sheet, or the heart's (its id).
     const GigabossSheet* find(const std::string& id) const;
@@ -230,5 +235,9 @@ RaidSheets loadRaidSheets(const ContentDatabase& content, const AchievementCatal
 /// The same from a given sheets' file (tests).
 RaidSheets buildRaidSheets(const Json& data, const ContentDatabase& content, const AchievementCatalog& achievements,
                            const CosmeticCatalog& cosmetics);
+/// Raid « L'Horloger »: the sheets of another raid's gigaboss (a file like data/raids/horloger_sheets.json: its raid, its
+/// worlds, its gigaboss and their lairs — a trial arena until the raid's own), added to `out.others`.
+void addRaidSheets(RaidSheets& out, const Json& data, const ContentDatabase& content, const AchievementCatalog& achievements,
+                   const CosmeticCatalog& cosmetics);
 
 }  // namespace cosmic::raid

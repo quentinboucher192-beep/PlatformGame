@@ -331,6 +331,120 @@ void summon(const Ctx& c, const raid::SheetSketch& k) {
     ally(c, {c.f.x + c.f.w * 0.08f, c.floorY()}, 0);
 }
 
+// ------------------------------------------------------------------ raid « L'Horloger » (the Jardinier)
+
+/// Its shears: a wedge from its hinge toward a player, tinted as it is announced; the player climbs out of it; then its
+/// two blades close on its middle.
+void wedge(const Ctx& c, const raid::SheetSketch& k) {
+    ground(c);
+    const float u = c.unit();
+    const float warn = shown(k.warn, 1.5f), snap = shown(k.time, 0.3f, 1.0f), cycle = warn + snap + 0.9f, lt = std::fmod(c.t, cycle);
+    const Rect bb{c.f.x + c.f.w * 0.04f, c.f.y + 8.0f * u, c.f.w * 0.26f, c.floorY() - c.f.y - 8.0f * u};
+    bossAt(c, bb);
+    const Vec2 hinge{bb.right() - bb.w * 0.2f, bb.y + bb.h * 0.42f};
+    const float shelf = c.floorY() - 60.0f * u;
+    c.r.fillRect({c.f.x + c.f.w * 0.62f, shelf, c.f.w * 0.3f, 4.0f * u}, Color{90, 70, 48, 255});
+    const Vec2 target{c.f.x + c.f.w * 0.76f, c.floorY() - 12.0f * u};
+    const float aim = std::atan2(target.y - hinge.y, target.x - hinge.x), half = std::clamp(k.period > 0.0f ? k.period : 0.32f, 0.1f, 0.8f);
+    const float reach = c.f.w * 0.92f;
+    const float closing = std::clamp((lt - warn) / snap, 0.0f, 1.0f);
+    const float off = lt < warn ? half : half * (1.0f - closing);
+    const uint8_t fill = static_cast<uint8_t>(lt < warn ? 20 + 60 * (lt / warn) : 110);
+    for (int s = 0; s < 8; ++s) {
+        const float a0 = aim - off + 2.0f * off * static_cast<float>(s) / 8.0f, a1 = aim - off + 2.0f * off * static_cast<float>(s + 1) / 8.0f;
+        c.r.fillTriangle(hinge, hinge + Vec2{std::cos(a0), std::sin(a0)} * reach, hinge + Vec2{std::cos(a1), std::sin(a1)} * reach,
+                         Color{255, 120, 100, fill}, BlendMode::Additive);
+    }
+    for (float side : {-1.0f, 1.0f}) {
+        const float a = aim + side * off;
+        c.r.drawLine(hinge, hinge + Vec2{std::cos(a), std::sin(a)} * reach, lt < warn ? Color{255, 140, 120, 200} : Color{255, 246, 236, 255},
+                     (lt < warn ? 2.0f : 4.0f) * u);
+    }
+    // One player climbs out of the wedge during the announce; another stays out of it.
+    const float climb = std::clamp((lt - warn * 0.35f) / (warn * 0.4f), 0.0f, 1.0f);
+    ally(c, {target.x, c.floorY() + (shelf - c.floorY()) * climb}, 0);
+    ally(c, {c.f.x + c.f.w * 0.5f, shelf - 50.0f * u}, 1);
+}
+
+/// Its seeds: a mark under each player, the seed sprouting; one stays, the vine bursts and seizes them; another breaks its
+/// knot. The vine's top is a platform.
+void vines(const Ctx& c, const raid::SheetSketch& k) {
+    ground(c);
+    const float u = c.unit();
+    const float grow = shown(k.warn, 2.0f), cycle = grow + 2.6f, lt = std::fmod(c.t, cycle);
+    bossAt(c, {c.f.x + c.f.w * 0.02f, c.f.y + 8.0f * u, c.f.w * 0.22f, c.floorY() - c.f.y - 8.0f * u}, Color{255, 255, 255, 190});
+    const float h = 90.0f * u;
+    for (int i = 0; i < 3; ++i) {
+        const float x = c.f.x + c.f.w * (0.38f + 0.2f * static_cast<float>(i));
+        const Vec2 seed{x, c.floorY()};
+        const bool stays = i == 1;
+        const float out = stays ? 0.0f : std::clamp((lt - grow * 0.4f) / (grow * 0.3f), 0.0f, 1.0f);
+        if (lt < grow) {
+            const float p = std::clamp(lt / grow, 0.0f, 1.0f);
+            c.r.drawRing(seed, 16.0f * u, 2.0f * u, Color{143, 232, 160, static_cast<uint8_t>(120 + 120 * p)});
+            c.r.drawArc(seed, 11.0f * u, 3.0f * u, -kPi * 0.5f, -kPi * 0.5f + 2.0f * kPi * p, Color{200, 255, 210, 230});
+            clip(c, "seed", clipBox(seed, h * 0.5f), 4.0f);
+        } else {
+            clip(c, lt < grow + 0.3f ? "vine_grow" : "vine", clipBox(seed, h), 10.0f);
+        }
+        const float dir = i == 0 ? -1.0f : 1.0f;
+        ally(c, {x + dir * 30.0f * u * out, c.floorY()}, i);
+        if (stays && lt >= grow) {
+            // Seized: its knot (a ring of vines), broken by an ally a moment later.
+            const bool broken = lt > grow + 1.6f;
+            if (!broken) c.r.drawRing({x, c.floorY() - 12.0f * u}, 12.0f * u, 3.0f * u, Color{143, 232, 160, 255});
+        }
+    }
+    // An ally on a vine's top (its platform).
+    if (lt >= grow + 0.5f) ally(c, {c.f.x + c.f.w * 0.78f, c.floorY() - h * 0.66f}, 3);
+}
+
+/// Its brambles: from both walls toward the middle, the players pushed together; its spring jammed, they wither back.
+void brambles(const Ctx& c, const raid::SheetSketch& k) {
+    (void)k;
+    ground(c);
+    const float u = c.unit();
+    const float cycle = 5.0f, lt = std::fmod(c.t, cycle);
+    const float reach = lt < 3.6f ? std::clamp(lt / 3.6f, 0.0f, 1.0f) : std::clamp(1.0f - (lt - 3.6f) / 1.0f, 0.0f, 1.0f);
+    const float w = c.f.w * 0.32f * reach, h = c.f.h * 0.5f;
+    bossAt(c, {c.f.center().x - c.f.w * 0.1f, c.f.y + 8.0f * u, c.f.w * 0.2f, c.floorY() - c.f.y - 8.0f * u}, Color{255, 255, 255, 170});
+    for (int side = 0; side < 2; ++side) {
+        if (w < 1.0f) continue;
+        const float x0 = side == 0 ? c.f.x : c.f.right() - w;
+        for (float x = 0.0f; x < w; x += h / 3.0f) {
+            const float tw = std::min(h / 3.0f, w - x);
+            clip(c, "bramble", {side == 0 ? x0 + x : x0 + w - x - tw, c.floorY() - h, tw, h}, 6.0f, Color::white(), side == 1);
+        }
+    }
+    const float squeeze = 0.32f * reach;
+    for (int i = 0; i < 3; ++i) ally(c, {c.f.x + c.f.w * (0.14f + squeeze + (0.36f - squeeze * 0.6f) * static_cast<float>(i)), c.floorY()}, i);
+}
+
+/// L'heure folle: its dial racing, the shots across the arena faster, then faster still in a surge; the player keeps
+/// their own pace.
+void tempo(const Ctx& c, const raid::SheetSketch& k) {
+    ground(c);
+    const float u = c.unit();
+    const float cycle = 4.0f, lt = std::fmod(c.t, cycle);
+    const bool surge = lt > 2.2f;
+    const float base = std::max(1.0f, k.hold > 0.0f ? k.hold : 1.25f), top = std::max(base, k.time > 0.0f ? k.time : 1.6f);
+    const float speed = surge ? top : base;
+    bossAt(c, {c.f.x + c.f.w * 0.04f, c.f.y + 8.0f * u, c.f.w * 0.24f, c.floorY() - c.f.y - 8.0f * u});
+    const Vec2 dial{c.f.center().x + c.f.w * 0.12f, c.f.y + c.f.h * 0.26f};
+    const float rad = c.f.h * 0.18f;
+    c.r.fillRect(c.f, Color{143, 255, 240, static_cast<uint8_t>(surge ? 26 : 12)}, BlendMode::Additive);
+    c.r.fillCircle(dial, rad, Color{14, 30, 34, 230});
+    c.r.drawRing(dial, rad, 2.0f * u, Color{255, 210, 122, 255});
+    const float minute = c.t * 2.4f * speed * (lt > 1.6f && lt <= 2.2f ? 2.0f : 1.0f);
+    c.r.drawLine(dial, dial + Vec2{std::sin(minute), -std::cos(minute)} * rad * 0.75f, Color{143, 255, 240, 255}, 2.0f * u);
+    c.r.drawLine(dial, dial + Vec2{std::sin(minute / 12.0f), -std::cos(minute / 12.0f)} * rad * 0.45f, Color{255, 210, 122, 255}, 3.0f * u);
+    for (int i = 0; i < 3; ++i) {  // its shots, faster at its tempo
+        const float x = std::fmod(c.t * 70.0f * u * speed + static_cast<float>(i) * c.f.w * 0.3f, c.f.w * 0.7f);
+        c.r.fillCircle({c.f.x + c.f.w * 0.28f + x, c.floorY() - (24.0f + 18.0f * static_cast<float>(i)) * u}, 3.5f * u, Color{255, 220, 140, 255});
+    }
+    ally(c, {c.f.x + c.f.w * 0.5f + std::sin(c.t * 1.5f) * 30.0f * u, c.floorY()}, 0);  // the player, at their own pace
+}
+
 /// A clip of the sheet in a loop (its announce, then the danger itself when `clipHeld` is set).
 void loop(const Ctx& c, const raid::SheetSketch& k) {
     ground(c);
@@ -357,6 +471,10 @@ void drawRaidSketch(GameServices& g, const Rect& frame, const raid::SheetSketch&
     else if (k.kind == "rise") tide(c, k);
     else if (k.kind == "cone") cone(c, k);
     else if (k.kind == "summon") summon(c, k);
+    else if (k.kind == "wedge") wedge(c, k);        // raid « L'Horloger »: the Jardinier
+    else if (k.kind == "vine") vines(c, k);
+    else if (k.kind == "brambles") brambles(c, k);
+    else if (k.kind == "tempo") tempo(c, k);
     else loop(c, k);
 }
 
@@ -372,6 +490,10 @@ std::string raidSketchCaption(const raid::SheetSketch& k) {
     if (kind == "rise") return "Schéma animé · annonce " + sheetNumber(k.warn, 2) + " s, montez";
     if (kind == "summon") return "Schéma animé · " + std::to_string(k.count) + " trous, ses renforts en sortent";
     if (kind == "cone") return "Schéma animé · le faisceau balaie l'arène en " + sheetNumber(k.period, 2) + " s";
+    if (kind == "wedge") return "Schéma animé · annonce " + sheetNumber(k.warn, 2) + " s, sortez du coin";
+    if (kind == "vine") return "Schéma animé · une liane en " + sheetNumber(k.warn, 2) + " s, ne restez pas sur la graine";
+    if (kind == "brambles") return std::string("Schéma animé · elles avancent des murs, reculent quand son ressort est bloqué");
+    if (kind == "tempo") return "Schéma animé · ×" + sheetNumber(k.hold, 2) + ", puis ×" + sheetNumber(k.time, 2) + " ; vous gardez votre temps";
     return std::string("Animation du combat, planche d'effets du gigaboss");
 }
 

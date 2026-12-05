@@ -104,7 +104,7 @@
  "catalogs": [
   {
    "id": "horloger_serre",
-   "revision": 1,
+   "revision": 2,
    "raid": "horloger",
    "branch": "horloger_serre",
    "world": "serre",
@@ -137,16 +137,16 @@
     {
      "id": 2,
      "name": "Arène du Jardinier",
-     "sub": "BOSS · prochaine version",
+     "sub": "GIGABOSS · Le Jardinier",
      "x": 700,
      "y": 380,
      "level": "zone_2.json",
-     "inside": "Le Jardinier — prochaine version",
+     "inside": "Le Jardinier : sa vie partagée par tous les groupes, il ne tombe qu'une fois",
      "event": "",
      "secret": false,
      "boss": true,
      "groups_required": 1,
-     "minutes": 0.0
+     "minutes": 6.0
     }
    ],
    "edges": [

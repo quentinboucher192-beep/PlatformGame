@@ -233,13 +233,22 @@ public:
     /// The catalog alone (tests, the server's copy).
     bool parseCatalog(const Json& j, std::string* error = nullptr);
     /// The branch `part` of the game (data/raids/asterion/<part>, with the titan's links), loaded
-    /// once; null when it cannot be read. Without a part: the BRAS DROIT.
+    /// once; null when it cannot be read. Without a part: the BRAS DROIT. Raid « L'Horloger »: a part that is
+    /// not Asterion's may be a gigaboss's trial arena (data/raids/essais/<part>: « jardinier », its lair alone).
+    /// It is in no list of the titan (all()): only asked by its name (the tests, `--raid-test`, its sheet).
     static const Branch* builtin(const std::string& part = "bras_droit");
     /// Every branch of the titan's catalog (data/raids/asterion/titan.json), in the order of its body,
     /// loaded once: the administrators' tests list them all, so a branch added later appears there
     /// without anything else to change.
     static const std::vector<const Branch*>& all();
-    /// A branch of the titan by its id (all()), or a world of raid 2 (« horloger_<dir> »: builtin), null when unknown.
+    /// Raid « L'Horloger »: the trial arenas of the gigaboss not yet in a raid's branches (data/raids/essais/<part>, by
+    /// name: the Jardinier's), loaded once; and every branch an administrator may test (all(), then these).
+    static const std::vector<const Branch*>& trials();
+    static const std::vector<const Branch*>& testable();
+    /// A branch of testable() by its id (« asterion_crane », « essai_jardinier ») or its part (« crane »), null when none.
+    static const Branch* testableById(const std::string& idOrPart);
+    /// A branch of the titan by its id (all()), or a world of raid 2 (« horloger_<dir> »: builtin), or a trial arena
+    /// (trials()), null when unknown.
     static const Branch* byId(const std::string& id);
     /// 2.68: the links of the titan (titan.json) that act on this branch, and its revision.
     void attachTitan(const Json& titan);

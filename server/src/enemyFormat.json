@@ -2077,6 +2077,33 @@
     "telegraph_dive",
     "telegraph_meteor"
    ],
+   "animations/jardinier.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "roar",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special"
+   ],
+   "animations/jardinier_balancier.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
+   "animations/jardinier_noeud.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
+   "animations/jardinier_ressort.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
    "animations/kraken.json": [
     "attack",
     "death",

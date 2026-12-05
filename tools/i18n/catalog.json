@@ -3832,6 +3832,7 @@
    "fr": "Annonce",
    "where": [
     "data/raids/asterion_sheets.json",
+    "data/raids/horloger_sheets.json",
     "game/enemies/BossAttackSheet.cpp"
    ]
   },
@@ -5135,6 +5136,12 @@
    "where": [
     "game/gameplay/entities/ZoneEntities.cpp",
     "ui/screens/BossTrainingScene.cpp"
+   ]
+  },
+  {
+   "fr": "Arène d'essai du Jardinier",
+   "where": [
+    "data/raids/essais/jardinier/branch.json"
    ]
   },
   {
@@ -6644,6 +6651,12 @@
    "fr": "au temps",
    "where": [
     "game/coop/CoopLevels.cpp"
+   ]
+  },
+  {
+   "fr": "Au tic-tac qui s'emballe, gardez vos distances : ses annonces durent moins longtemps.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -8246,6 +8259,12 @@
    ]
   },
   {
+   "fr": "Aucune pour l'instant : son combat d'essai ne compte pour aucun classement.",
+   "where": [
+    "ui/screens/RaidSheetsScene.cpp"
+   ]
+  },
+  {
    "fr": "Aucune progression n'attend plus d'être restaurée sur ce compte.",
    "where": [
     "ui/screens/NotificationsScene.cpp"
@@ -9557,6 +9576,18 @@
    ]
   },
   {
+   "fr": "balancier",
+   "where": [
+    "data/enemies/jardinier.json"
+   ]
+  },
+  {
+   "fr": "Balancier du Jardinier",
+   "where": [
+    "data/enemies/jardinier_balancier.json"
+   ]
+  },
+  {
    "fr": "Balayage",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -10399,6 +10430,12 @@
    ]
   },
   {
+   "fr": "Bloquez le remontoir, ou écartez-vous de sa colonne quand la sève monte.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Bloqués",
    "where": [
     "ui/screens/SocialScene.cpp"
@@ -10564,6 +10601,7 @@
     "game/raid/Horloger.cpp",
     "game/raid/RaidBranch.cpp",
     "game/raid/RaidCatalog.cpp",
+    "game/raid/RaidSheets.cpp",
     "game/tas/TasAdvice.cpp",
     "game/tutorial/Tutorial.cpp",
     "saves/HudLayout.cpp",
@@ -10744,12 +10782,6 @@
    ]
   },
   {
-   "fr": "BOSS · prochaine version",
-   "where": [
-    "data/raids/horloger/serre/branch.json"
-   ]
-  },
-  {
    "fr": "BOSS · {0}",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
@@ -10765,6 +10797,12 @@
    "fr": "boss à vaincre",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
+   ]
+  },
+  {
+   "fr": "bosse",
+   "where": [
+    "data/enemies/jardinier.json"
    ]
   },
   {
@@ -11242,6 +11280,12 @@
    ]
   },
   {
+   "fr": "brise le nœud de la liane qui le tient",
+   "where": [
+    "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
    "fr": "Brise-sorts",
    "where": [
     "data/achievements/achievements.json"
@@ -11329,6 +11373,12 @@
    "fr": "Briser le cœur de givre ouest (un pouvoir de tir)",
    "where": [
     "data/raids/asterion/bras_gauche/branch.json"
+   ]
+  },
+  {
+   "fr": "Briser le nœud d'une liane qui tient un allié compte un sauvetage ; un coup de cisailles ou une graine évités comptent en dégâts évités.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -15182,6 +15232,12 @@
    ]
   },
   {
+   "fr": "Chaque joueur sur un remontoir quand son ressort se bloque compte un mécanisme.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Chaque joueur sur une ancre quand ses chaînes le plaquent compte un mécanisme.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -15321,6 +15377,12 @@
    "fr": "Chaque relique des branches validée lui retire {0} % de sa vie (au moins {1} % gardés).",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
+   ]
+  },
+  {
+   "fr": "Chaque remontoir libre lance à son tour un jet de sève toutes les {0} s, annoncé {1} s avant : une colonne de {2} px de haut pendant {3} s.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -16596,6 +16658,18 @@
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
     "editors/level_editor/LevelEditorLayout.cpp"
+   ]
+  },
+  {
+   "fr": "CISAILLES",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "cisailles",
+   "where": [
+    "data/enemies/jardinier.json"
    ]
   },
   {
@@ -20789,6 +20863,21 @@
    ]
   },
   {
+   "fr": "Coup de cisailles",
+   "where": [
+    "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/horloger/serre/zone_2.json",
+    "data/raids/horloger_sheets.json",
+    "game/raid/JardinierRoutine.h"
+   ]
+  },
+  {
+   "fr": "Coup de cisailles : sortez du coin (au-dessus, au-dessous ou derrière une liane).",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
+   ]
+  },
+  {
    "fr": "Coup de lance",
    "where": [
     "data/enemies/bulwark.json",
@@ -21450,6 +21539,12 @@
    "fr": "court, standard ou legendaire",
    "where": [
     "server/src/raids.ts"
+   ]
+  },
+  {
+   "fr": "Couvert d'une écorce de ronces, rien ne le blesse. Un joueur {0} s sur un des {1} remontoirs le bloque ; un remontoir bloqué repart au bout de {2} s. Les {1} bloqués ensemble, son ressort se bloque : il s'effondre {3} s, prend × {4} dégâts, son balancier et ses ressorts sont à nu ; les ronces reculent et le temps de la serre reprend son cours.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -22683,9 +22778,21 @@
    ]
   },
   {
+   "fr": "DANGER · Coup de cisailles : sortez du coin qu'il ouvre (au-dessus, au-dessous ou derrière une liane) !",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
+   ]
+  },
+  {
    "fr": "DANGER · Des engeances jaillissent du Cœur !",
    "where": [
     "game/raid/AsterionHeartRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "DANGER · Double coup de cisailles : sortez des deux coins (au-dessus, au-dessous ou derrière une liane) !",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
    ]
   },
   {
@@ -22749,9 +22856,21 @@
    ]
   },
   {
+   "fr": "DANGER · Le tic-tac s'emballe : le temps de la serre va filer à ×{0} !",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
+   ]
+  },
+  {
    "fr": "DANGER · Quelques parasites sortent du ventre (le nid est détruit)",
    "where": [
     "game/raid/VoidwormRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "DANGER · Semis : une graine sous chacun, une liane dans {0} s : ne restez pas dessus !",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
    ]
   },
   {
@@ -23739,6 +23858,12 @@
    ]
   },
   {
+   "fr": "Dernier saut",
+   "where": [
+    "data/enemies/jardinier.json"
+   ]
+  },
+  {
    "fr": "Dernier souffle",
    "where": [
     "data/enemies/pyrrhax.json",
@@ -23928,6 +24053,12 @@
    "fr": "Dernière pluie de magma",
    "where": [
     "data/enemies/pyroclast.json"
+   ]
+  },
+  {
+   "fr": "Dernière pluie de pollen",
+   "where": [
+    "data/enemies/jardinier.json"
    ]
   },
   {
@@ -26480,6 +26611,7 @@
     "data/raids/asterion/torse/zone_6.json",
     "data/raids/asterion/torse/zone_7.json",
     "data/raids/asterion/torse/zone_8.json",
+    "data/raids/essais/jardinier/zone_1.json",
     "data/raids/horloger/serre/armory_lair.json",
     "data/raids/horloger/serre/zone_1.json",
     "data/raids/horloger/serre/zone_2.json",
@@ -26589,6 +26721,7 @@
     "data/raids/asterion/torse/zone_6.json",
     "data/raids/asterion/torse/zone_7.json",
     "data/raids/asterion/torse/zone_8.json",
+    "data/raids/essais/jardinier/zone_1.json",
     "data/raids/horloger/serre/armory_lair.json",
     "data/raids/horloger/serre/zone_1.json",
     "data/raids/horloger/serre/zone_2.json",
@@ -27275,6 +27408,7 @@
    "fr": "Dégâts",
    "where": [
     "data/raids/asterion_sheets.json",
+    "data/raids/horloger_sheets.json",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "game/enemies/BossAttackSheet.cpp",
     "game/levels/ObjectTypes.cpp",
@@ -27299,7 +27433,8 @@
   {
    "fr": "Dégâts : à tous les ennemis, et au gigaboss avec ses points faibles.",
    "where": [
-    "data/raids/asterion_sheets.json"
+    "data/raids/asterion_sheets.json",
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -27536,7 +27671,8 @@
   {
    "fr": "Dégâts évités : ses coups qui vous visaient et que vous avez esquivés, et ceux que votre bouclier a arrêtés.",
    "where": [
-    "data/raids/asterion_sheets.json"
+    "data/raids/asterion_sheets.json",
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -28359,6 +28495,12 @@
    "fr": "Effondrement : le sol cède",
    "where": [
     "data/levels/noyau_03.json"
+   ]
+  },
+  {
+   "fr": "Effondré",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -31545,6 +31687,12 @@
    ]
   },
   {
+   "fr": "ESSAI · SERRE D'AVANT",
+   "where": [
+    "data/raids/essais/jardinier/branch.json"
+   ]
+  },
+  {
    "fr": "Essais",
    "where": [
     "ui/screens/AdminTas.cpp",
@@ -32939,6 +33087,12 @@
    "fr": "Fiches des Gigaboss d'Asterion (CLANS › RAIDS › Fiches, onglet « Combat ») : un bloc « Statistiques » lisible. Les PV selon le groupe, de 2 à 8 joueurs, avec la vraie mise à l'échelle. Pour chaque phase : son seuil en % et en PV, et ses états (blindé, à nu…). Les dégâts du contact et de chaque coup, en cœurs. Les multiplicateurs de chaque partie (point faible × 2, blindée × 0,5), la vitesse, la taille, la limite de temps et le rythme selon le groupe. Chaque chiffre a son infobulle (souris, clavier ou manette), tout est lu dans les données du jeu.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "FICHES DES RAIDS",
+   "where": [
+    "ui/screens/RaidSheetsScene.cpp"
    ]
   },
   {
@@ -34448,6 +34602,12 @@
    ]
   },
   {
+   "fr": "Frapper le Jardinier, quitter le coin de ses cisailles",
+   "where": [
+    "game/raid/bots/TacticJardinier.cpp"
+   ]
+  },
+  {
    "fr": "Frapper le point faible : la carapace est brisée · points faibles {0} / {1}",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -34920,6 +35080,7 @@
     "data/raids/asterion/torse/zone_6.json",
     "data/raids/asterion/torse/zone_7.json",
     "data/raids/asterion/torse/zone_8.json",
+    "data/raids/essais/jardinier/zone_1.json",
     "data/raids/horloger/serre/armory_lair.json",
     "data/raids/horloger/serre/zone_1.json",
     "data/raids/horloger/serre/zone_2.json",
@@ -35483,6 +35644,12 @@
    ]
   },
   {
+   "fr": "GIGABOSS · L'heure folle : le temps de la serre s'accélère (×{0}) ; vous gardez le vôtre, et le Ralenti le freine !",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
+   ]
+  },
+  {
    "fr": "GIGABOSS · La cage se brise : le cœur bat à découvert !",
    "where": [
     "game/raid/HeartbreakerRoutine.cpp"
@@ -35522,6 +35689,31 @@
    "fr": "GIGABOSS · La supernova contenue déchire le Cœur : ses ventricules sont à nu ({0} s) !",
    "where": [
     "game/raid/AsterionHeartRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · Le Jardinier",
+   "where": [
+    "data/raids/essais/jardinier/branch.json",
+    "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · Le Jardinier se remonte : son écorce se referme, bloquez de nouveau ses remontoirs !",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · Le temps de la serre file à ×{0} : ses coups, ses tirs, ses lianes et ses ronces vont plus vite !",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · Le temps de la serre ralentit (×{0}).",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
    ]
   },
   {
@@ -35576,6 +35768,18 @@
    "fr": "GIGABOSS · Les plaques repoussent : brisez les quatre en moins de {0} s, plusieurs groupes à la fois !",
    "where": [
     "game/raid/HeartbreakerRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · Les remontoirs tiennent : son ressort se bloque, le Jardinier s'effondre ! Brisez son balancier et ses ressorts ({0} s) !",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · Les ronces envahissent la serre depuis les murs : bloquez son ressort pour les faire reculer !",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
    ]
   },
   {
@@ -35669,6 +35873,12 @@
    ]
   },
   {
+   "fr": "GIGABOSS · Son écorce tombe pour de bon : ses cisailles se déchaînent !",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
+   ]
+  },
+  {
    "fr": "GIGABOSS · SUPERNOVA : le Cœur s'effondre ! Quand il se charge, montez sur les ancres (les artères), assez de joueurs à la fois !",
    "where": [
     "game/raid/AsterionHeartRoutine.cpp"
@@ -35708,6 +35918,12 @@
    "fr": "GIGABOSS · Un joueur arrive : {0} se renforce.",
    "where": [
     "game/raid/Gigaboss.cpp"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · Un remontoir repart : bloquez-le de nouveau !",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
    ]
   },
   {
@@ -35816,6 +36032,12 @@
    "fr": "gigaboss · à affronter",
    "where": [
     "ui/screens/RaidBranchScene.cpp"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · Écorce de ronces : tenez ses {0} remontoirs ensemble ({1} s sur chacun) pour bloquer son ressort !",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
    ]
   },
   {
@@ -36788,9 +37010,21 @@
    ]
   },
   {
+   "fr": "GROUPE · La liane relâche son prisonnier.",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
+   ]
+  },
+  {
    "fr": "GROUPE · La poche crève : les avalés sont libérés !",
    "where": [
     "game/raid/VoidwormRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GROUPE · Le nœud est brisé : le joueur est libéré !",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
    ]
   },
   {
@@ -36831,6 +37065,12 @@
    ]
   },
   {
+   "fr": "GROUPE · Remontoir bloqué",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
+   ]
+  },
+  {
    "fr": "GROUPE · Supernova contenue sur {0} ancres !",
    "where": [
     "game/raid/AsterionHeartRoutine.cpp"
@@ -36864,6 +37104,12 @@
    "fr": "GROUPE · Une entrave cède : brisez l'autre, vite !",
    "where": [
     "game/raid/TitanusRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GROUPE · Une liane saisit un joueur : brisez son nœud pour le libérer !",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
    ]
   },
   {
@@ -37400,6 +37646,7 @@
   {
    "fr": "Hauteur",
    "where": [
+    "data/raids/horloger_sheets.json",
     "editors/level_editor/LevelEditorPanels.cpp"
    ]
   },
@@ -38993,6 +39240,12 @@
    "fr": "Il se battra par ses parties à partir des règles de simulation {0}.",
    "where": [
     "editors/enemy_editor/EnemyEditorParts.cpp"
+   ]
+  },
+  {
+   "fr": "Il se combat dans son arène d'essai (ADMINISTRATION › Raids › Tester le raid) : le raid « {0} » l'accueillera dans son propre monde.",
+   "where": [
+    "ui/screens/RaidSheetsScene.cpp"
    ]
   },
   {
@@ -40881,6 +41134,13 @@
    ]
   },
   {
+   "fr": "Jet de sève",
+   "where": [
+    "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/horloger/serre/zone_2.json"
+   ]
+  },
+  {
    "fr": "Jeton d'accès invalide.",
    "where": [
     "server/src/auth.ts"
@@ -40908,6 +41168,12 @@
    "fr": "Jets de plasma",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Jets de sève",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -41989,7 +42255,7 @@
    ]
   },
   {
-   "fr": "L'arène du gardien de la Serre, derrière sa porte scellée.",
+   "fr": "L'arène du gardien de la Serre : le Jardinier, ses cisailles, ses graines qui deviennent des lianes, ses ronces et son heure folle.",
    "where": [
     "data/raids/horloger/serre/zone_2.json"
    ]
@@ -42258,6 +42524,21 @@
    ]
   },
   {
+   "fr": "L'heure folle",
+   "where": [
+    "data/enemies/jardinier.json",
+    "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/horloger/serre/zone_2.json",
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "L'heure folle : tout va plus vite dans la serre, sauf vous ; le Ralenti la freine.",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
+   ]
+  },
+  {
    "fr": "L'histoire de la Liche, « Le Gardien des noms », devient elle aussi un petit dessin animé : le vieil Ossian qui allume une bougie pour chaque mort des catacombes, les pierres dont les noms s'illuminent pendant qu'il les raconte à un enfant, la nuit où l'étoile s'effondre et où les vivants s'enfuient tandis qu'il reste, son âme cachée dans le cristal de l'autel, les siècles qui éteignent les bougies et ne laissent que ses os et la flamme verte, puis la Liche qui veille sur sa crypte au milieu des noms. Décors vivants (niches, bougies, toiles d'araignée, brume, poussière), personnages animés image par image ; une pastille NOUVEAU mène à « Revoir l'histoire ».",
    "where": [
     "data/news/changelog.json"
@@ -42327,7 +42608,8 @@
   {
    "fr": "L'Horloger",
    "where": [
-    "data/raids/horloger_body.json"
+    "data/raids/horloger_body.json",
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -42358,6 +42640,12 @@
    "fr": "L'HORLOGER · LE DÔME",
    "where": [
     "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "L'Horloger · Serre d'Avant · Arène d'essai du Jardinier",
+   "where": [
+    "data/raids/essais/jardinier/zone_1.json"
    ]
   },
   {
@@ -44635,6 +44923,18 @@
    ]
   },
   {
+   "fr": "La serre du Jardinier : son combat seul, pour les tests et les joueurs simulés",
+   "where": [
+    "data/raids/essais/jardinier/branch.json"
+   ]
+  },
+  {
+   "fr": "La serre du Jardinier, assez grande pour huit joueurs : ses cisailles balaient l'arène, ses graines deviennent des lianes, ses ronces avancent depuis les murs, puis il accélère le temps de toute la serre.",
+   "where": [
+    "data/raids/essais/jardinier/zone_1.json"
+   ]
+  },
+  {
    "fr": "LA SITUATION",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
@@ -44722,6 +45022,12 @@
    "fr": "La tablette t'a donné la Ruée (le Dash) : Nova file d'un coup dans la direction choisie, même en l'air, et brise les murs de cristal. Elle prend un peu d'énergie, qui se recharge toute seule.",
    "where": [
     "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
+   "fr": "La taille",
+   "where": [
+    "data/enemies/jardinier.json"
    ]
   },
   {
@@ -45227,6 +45533,12 @@
    "fr": "LE BALANCIER",
    "where": [
     "data/raids/asterion_balancier.json"
+   ]
+  },
+  {
+   "fr": "Le balancier qui bat dans la cage de laiton du Jardinier, à nu quand son ressort se bloque. Brisé, il lui arrache une part de sa vie.",
+   "where": [
+    "data/enemies/jardinier_balancier.json"
    ]
   },
   {
@@ -46450,6 +46762,12 @@
    ]
   },
   {
+   "fr": "Le gardien de la Serre d'Avant, sous le dôme de l'Échappement : un vieux jardinier-automate voûté dans un long manteau de feuilles et de laiton, un masque de laiton au long nez sous un grand chapeau de feuilles tressées, des yeux-cadrans, une barbe de racines, une main devenue de grandes cisailles, des jambes de ressorts, à moitié là. Gigaboss d'un raid de clan, pour huit joueurs : ses cisailles balaient l'arène, ses graines deviennent des lianes en deux secondes, ses ronces avancent depuis les murs, puis il accélère le temps de toute la serre.",
+   "where": [
+    "data/enemies/jardinier.json"
+   ]
+  },
+  {
    "fr": "Le Gardien des noms",
    "where": [
     "data/stories/liche.json",
@@ -46722,15 +47040,50 @@
    ]
   },
   {
-   "fr": "Le Jardinier — prochaine version",
+   "fr": "Le Jardinier",
    "where": [
-    "data/raids/horloger/serre/branch.json",
+    "data/enemies/jardinier.json",
+    "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/horloger/serre/zone_2.json",
+    "game/raid/bots/TacticJardinier.cpp"
+   ]
+  },
+  {
+   "fr": "Le Jardinier : sa vie partagée par tous les groupes, il ne tombe qu'une fois",
+   "where": [
+    "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
+   "fr": "Le Jardinier est vaincu : la Serre d'Avant se tait.",
+   "where": [
+    "data/raids/essais/jardinier/zone_1.json",
     "data/raids/horloger/serre/zone_2.json"
    ]
   },
   {
-   "fr": "Le Jardinier — prochaine version. La porte de l'arène restera scellée jusque-là.",
+   "fr": "Le Jardinier ouvre ses cisailles : il taille tout ce qui pousse dans sa serre.",
    "where": [
+    "data/enemies/jardinier.json"
+   ]
+  },
+  {
+   "fr": "Le Jardinier vaincu",
+   "where": [
+    "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/horloger/serre/zone_2.json"
+   ]
+  },
+  {
+   "fr": "LE JARDINIER, GARDIEN DE LA SERRE D'AVANT",
+   "where": [
+    "data/enemies/jardinier.json"
+   ]
+  },
+  {
+   "fr": "Le Jardinier, gardien de la Serre d'Avant. Quittez le coin de ses cisailles ; tenez ses quatre remontoirs ensemble.",
+   "where": [
+    "data/raids/essais/jardinier/zone_1.json",
     "data/raids/horloger/serre/zone_2.json"
    ]
   },
@@ -47460,6 +47813,12 @@
    "fr": "Le Néant ! La Liche ne retient plus rien !",
    "where": [
     "data/enemies/liche.json"
+   ]
+  },
+  {
+   "fr": "Le nœud d'une liane du Jardinier, qui tient un joueur saisi au pied de la liane : brisez-le pour le libérer.",
+   "where": [
+    "data/enemies/jardinier_noeud.json"
    ]
   },
   {
@@ -48494,6 +48853,12 @@
    ]
   },
   {
+   "fr": "Le temps de la serre s'accélère : × {0}, puis × {1}",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "le temps est reçu, son replay pas encore contrôlé.",
    "where": [
     "ui/screens/ChallengesScene.cpp"
@@ -48557,6 +48922,25 @@
    "fr": "Le tibia du titan. Son générateur de gravité alimente le verrou de la cheville ; son levier ouvre le raccourci vers le genou.",
    "where": [
     "data/raids/asterion/jambe_gauche/zone_6.json"
+   ]
+  },
+  {
+   "fr": "Le tic-tac s'emballe : le Jardinier accélère le temps de toute la serre !",
+   "where": [
+    "data/enemies/jardinier.json"
+   ]
+  },
+  {
+   "fr": "Le tic-tac s'emballe : le temps de la serre s'accélère !",
+   "where": [
+    "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/horloger/serre/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Le tic-tac s'emballe : le temps de la serre va filer plus vite !",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
    ]
   },
   {
@@ -50375,6 +50759,18 @@
    ]
   },
   {
+   "fr": "Les remontoirs",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Les remontoirs libres crachent de la sève à tour de rôle",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Les Remparts gelés se protègent de face : passez-leur dans le dos, ou Frappe sismique !",
    "where": [
     "data/levels/glacior_03.json"
@@ -50396,6 +50792,40 @@
    "fr": "Les replays et records des versions précédentes restent valides et rejouables à l'identique.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les ronces",
+   "where": [
+    "data/enemies/jardinier.json",
+    "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/horloger/serre/zone_2.json",
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Les ronces avancent depuis les deux murs",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Les ronces avancent depuis les murs : bloquez son ressort pour les faire reculer.",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Les ronces envahissent la serre : tenez ses quatre remontoirs ensemble pour bloquer son ressort !",
+   "where": [
+    "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/horloger/serre/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Les ronces envahissent la serre et son écorce se referme : tenez ses quatre remontoirs ensemble !",
+   "where": [
+    "data/enemies/jardinier.json"
    ]
   },
   {
@@ -51017,6 +51447,15 @@
    ]
   },
   {
+   "fr": "Liane",
+   "where": [
+    "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/horloger/serre/zone_2.json",
+    "data/raids/horloger_sheets.json",
+    "game/raid/JardinierRoutine.h"
+   ]
+  },
+  {
    "fr": "Liane qui pousse puis fane en boucle : un instant, elle forme une échelle (Haut pour grimper) ou un pont.",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -51097,7 +51536,8 @@
   {
    "fr": "LIBÉREZ-LE",
    "where": [
-    "game/raid/DreadfangRoutine.cpp"
+    "game/raid/DreadfangRoutine.cpp",
+    "game/raid/JardinierRoutine.cpp"
    ]
   },
   {
@@ -52514,6 +52954,7 @@
   {
    "fr": "manteau",
    "where": [
+    "data/enemies/jardinier.json",
     "data/enemies/kraken.json"
    ]
   },
@@ -54875,6 +55316,12 @@
    ]
   },
   {
+   "fr": "Monde : {0}",
+   "where": [
+    "ui/screens/RaidSheetsScene.cpp"
+   ]
+  },
+  {
    "fr": "Monde fermé",
    "where": [
     "ui/screens/HorlogerDome.cpp"
@@ -54908,6 +55355,12 @@
    "fr": "MONDE · Le raid commence : {0} joueurs en 7 groupes de {1}, un par branche (le vôtre : vous et des joueurs simulés ; test local)",
    "where": [
     "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
+   "fr": "MONDE · Les autres groupes arrachent {0} % de sa vie au Jardinier !",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
    ]
   },
   {
@@ -58553,6 +59006,13 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Nœud de liane",
+   "where": [
+    "data/enemies/jardinier_noeud.json",
+    "game/raid/bots/TacticJardinier.cpp"
    ]
   },
   {
@@ -63703,6 +64163,7 @@
     "game/online/RaidRecap.cpp",
     "game/raid/DreadfangRoutine.cpp",
     "game/raid/HeartbreakerRoutine.cpp",
+    "game/raid/JardinierRoutine.cpp",
     "game/raid/SkullmawRoutine.cpp",
     "ui/screens/RaidWorldScene.cpp"
    ]
@@ -65046,6 +65507,12 @@
    ]
   },
   {
+   "fr": "Pluie de pollen",
+   "where": [
+    "data/enemies/jardinier.json"
+   ]
+  },
+  {
    "fr": "Pluie de projectiles",
    "where": [
     "game/enemies/EnemyDefinition.cpp"
@@ -66233,6 +66700,7 @@
    "fr": "Portée",
    "where": [
     "data/raids/asterion_sheets.json",
+    "data/raids/horloger_sheets.json",
     "game/enemies/BossAttackSheet.cpp",
     "game/powers/PowerStats.cpp"
    ]
@@ -67439,7 +67907,8 @@
   {
    "fr": "Progression : les mécanismes tenus, les points faibles brisés et les objectifs de la branche.",
    "where": [
-    "data/raids/asterion_sheets.json"
+    "data/raids/asterion_sheets.json",
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -67945,7 +68414,8 @@
   {
    "fr": "Présence : le temps passé en jeu, et être en jeu à la chute du gigaboss.",
    "where": [
-    "data/raids/asterion_sheets.json"
+    "data/raids/asterion_sheets.json",
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -69148,6 +69618,19 @@
    ]
   },
   {
+   "fr": "Quittez la graine avant qu'elle pousse. Un allié saisi : brisez le nœud, c'est un sauvetage pour vous. Montez sur les lianes, cachez-vous derrière elles.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Quittez le coin de ses cisailles, ne restez pas sur une graine, tenez ses 4 remontoirs ensemble pour bloquer son ressort.",
+   "where": [
+    "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/horloger/serre/zone_2.json"
+   ]
+  },
+  {
    "fr": "Quittez les fissures qui s'ouvrent sous vous et les marques des rochers.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -69312,6 +69795,12 @@
     "data/enemies/mycelia.json",
     "data/enemies/mycelia_tendre.json",
     "game/enemies/EnemyDefinition.cpp"
+   ]
+  },
+  {
+   "fr": "Racine traçante",
+   "where": [
+    "data/enemies/jardinier.json"
    ]
   },
   {
@@ -69482,7 +69971,8 @@
     "game/raid/RaidChat.cpp",
     "ui/screens/AdminRaids.cpp",
     "ui/screens/AdminScene.cpp",
-    "ui/screens/NotificationsScene.cpp"
+    "ui/screens/NotificationsScene.cpp",
+    "ui/screens/RaidSheetsScene.cpp"
    ]
   },
   {
@@ -69567,6 +70057,12 @@
   },
   {
    "fr": "Raid de clan « Asterion, le Dévoreur de mondes » (CLANS › RAIDS), en instances de 8 joueurs.",
+   "where": [
+    "ui/screens/BossStatsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Raid de clan « {0} », en instances de 8 joueurs.",
    "where": [
     "ui/screens/BossStatsScene.cpp"
    ]
@@ -69693,6 +70189,12 @@
    "fr": "RAID TERMINÉ",
    "where": [
     "game/online/RaidRecap.cpp"
+   ]
+  },
+  {
+   "fr": "RAID {0} · ses Gigaboss",
+   "where": [
+    "ui/screens/BossStatsScene.cpp"
    ]
   },
   {
@@ -72180,6 +72682,12 @@
    ]
   },
   {
+   "fr": "Remontoirs",
+   "where": [
+    "game/raid/BossHitboxes.cpp"
+   ]
+  },
+  {
    "fr": "Remontoirs : frappez chaque clé avant que son ressort se vide. Il faut qu'elles soient toutes remontées en même temps.",
    "where": [
     "data/raids/horloger/serre/zone_1.json"
@@ -73093,9 +73601,27 @@
    ]
   },
   {
+   "fr": "Ressort bloqué : son balancier et ses ressorts (× 2)",
+   "where": [
+    "game/raid/bots/TacticJardinier.cpp"
+   ]
+  },
+  {
    "fr": "Ressort cosmique",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Ressort du Jardinier",
+   "where": [
+    "data/enemies/jardinier_ressort.json"
+   ]
+  },
+  {
+   "fr": "ressorts",
+   "where": [
+    "data/enemies/jardinier.json"
    ]
   },
   {
@@ -73289,6 +73815,12 @@
     "data/raids/asterion/jambe_gauche/zone_2.json",
     "data/raids/asterion/jambe_gauche/zone_4.json",
     "data/raids/asterion/jambe_gauche/zone_7.json"
+   ]
+  },
+  {
+   "fr": "Restez vers le milieu ou en hauteur ; bloquez son ressort pour les faire reculer.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -74205,6 +74737,14 @@
    ]
   },
   {
+   "fr": "Ronces",
+   "where": [
+    "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/horloger/serre/zone_2.json",
+    "game/raid/JardinierRoutine.h"
+   ]
+  },
+  {
    "fr": "Ronces envahissantes",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -74601,6 +75141,12 @@
    "fr": "Ruée des griffes",
    "where": [
     "data/enemies/dreadfang.json"
+   ]
+  },
+  {
+   "fr": "Ruée du Jardinier",
+   "where": [
+    "data/enemies/jardinier.json"
    ]
   },
   {
@@ -75544,6 +76090,12 @@
    ]
   },
   {
+   "fr": "Répartissez-vous dès sa deuxième phase : les autres gardent les porteurs, puis frappent son balancier dès qu'il tombe.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Répartition des joueurs : 8 joueurs au plus par instance, jusqu'à 50 par clan. Choisissez une branche (ou « Rejoindre là où le clan a besoin de moi ») : le serveur vous place dans un groupe de votre clan qui a de la place, en ouvre un nouveau quand tous sont pleins et envoie les retardataires là où le clan se bat. L'écran « Répartition du clan » montre la place de chacun ; le chef, les officiers et le chef de raid y déplacent un joueur ou équilibrent les groupes d'une branche.",
    "where": [
     "data/news/changelog.json"
@@ -76447,6 +76999,12 @@
    ]
   },
   {
+   "fr": "Sa chute",
+   "where": [
+    "ui/screens/RaidSheetsScene.cpp"
+   ]
+  },
+  {
    "fr": "Sa chute et Asterion",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
@@ -76641,7 +77199,8 @@
   {
    "fr": "Sa vie grandit avec les sièges occupés : × (1 + {0} × (joueurs − 1)), soit × {1} à huit joueurs.",
    "where": [
-    "data/raids/asterion_sheets.json"
+    "data/raids/asterion_sheets.json",
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -77168,6 +77727,12 @@
    ]
   },
   {
+   "fr": "Saut du ressort",
+   "where": [
+    "data/enemies/jardinier.json"
+   ]
+  },
+  {
    "fr": "Saut mural",
    "where": [
     "game/raid/nav/Intent.cpp"
@@ -77566,6 +78131,18 @@
    ]
   },
   {
+   "fr": "Schéma animé · annonce {0} s, sortez du coin",
+   "where": [
+    "ui/screens/RaidSheetSketch.cpp"
+   ]
+  },
+  {
+   "fr": "Schéma animé · elles avancent des murs, reculent quand son ressort est bloqué",
+   "where": [
+    "ui/screens/RaidSheetSketch.cpp"
+   ]
+  },
+  {
    "fr": "Schéma animé · le faisceau balaie l'arène en {0} s",
    "where": [
     "ui/screens/RaidSheetSketch.cpp"
@@ -77584,6 +78161,12 @@
    ]
   },
   {
+   "fr": "Schéma animé · une liane en {0} s, ne restez pas sur la graine",
+   "where": [
+    "ui/screens/RaidSheetSketch.cpp"
+   ]
+  },
+  {
    "fr": "Schéma animé · {0} cibles à briser en {1} s",
    "where": [
     "ui/screens/RaidSheetSketch.cpp"
@@ -77597,6 +78180,12 @@
   },
   {
    "fr": "Schéma animé · {0} à tenir ensemble, {1} s",
+   "where": [
+    "ui/screens/RaidSheetSketch.cpp"
+   ]
+  },
+  {
+   "fr": "Schéma animé · ×{0}, puis ×{1} ; vous gardez votre temps",
    "where": [
     "ui/screens/RaidSheetSketch.cpp"
    ]
@@ -78268,6 +78857,12 @@
    ]
   },
   {
+   "fr": "Semis",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Sens",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -78371,6 +78966,12 @@
    "fr": "Serpent de cristal des plaines gelées. Son souffle fige le sang.",
    "where": [
     "data/enemies/cryowyrm.json"
+   ]
+  },
+  {
+   "fr": "SERRE D'AVANT",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -78528,6 +79129,12 @@
    ]
   },
   {
+   "fr": "Ses cisailles s'ouvrent vers un joueur, puis se referment : un coin de {0} px",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Ses côtes se referment sur le cœur. Un joueur sur chacune des {0} côtes, ensemble pendant {1} s : elles s'écartent ; une côte lâchée se referme en {2} s. Écartées, la lumière du cœur est à nu {3} s et il prend × {4} dégâts.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -78681,7 +79288,8 @@
   {
    "fr": "Ses points faibles et les cibles de ses mécanismes aussi : × (1 + {0} × (joueurs − 1)).",
    "where": [
-    "data/raids/asterion_sheets.json"
+    "data/raids/asterion_sheets.json",
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -78723,7 +79331,8 @@
   {
    "fr": "Ses temps de recharge raccourcissent avec les joueurs en jeu : ÷ (1 + {0} × (joueurs − 1)).",
    "where": [
-    "data/raids/asterion_sheets.json"
+    "data/raids/asterion_sheets.json",
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -78790,6 +79399,12 @@
    "fr": "Ses {0} plaques à briser dans les {1} s",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Ses {0} remontoirs tenus ensemble bloquent son ressort",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -79912,6 +80527,12 @@
    ]
   },
   {
+   "fr": "Son arène",
+   "where": [
+    "ui/screens/RaidSheetsScene.cpp"
+   ]
+  },
+  {
    "fr": "Son arène est introuvable dans son niveau.",
    "where": [
     "game/gameplay/BossAttackDemo.cpp"
@@ -80020,6 +80641,12 @@
    ]
   },
   {
+   "fr": "Son dernier ressort : tenez bon !",
+   "where": [
+    "data/enemies/jardinier.json"
+   ]
+  },
+  {
    "fr": "Son dernier sort : survivez !",
    "where": [
     "data/enemies/liche.json"
@@ -80086,6 +80713,18 @@
    ]
   },
   {
+   "fr": "Son monde",
+   "where": [
+    "ui/screens/RaidSheetsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Son monde : {0} · son arène d'essai : « {1} » (ADMINISTRATION › Raids › Tester le raid)",
+   "where": [
+    "ui/screens/BossStatsScene.cpp"
+   ]
+  },
+  {
    "fr": "Son mot de passe",
    "where": [
     "ui/screens/OnlineMigration.cpp"
@@ -80132,6 +80771,12 @@
    "fr": "Son regard se charge : miroirs tenus {0} / {1} · les autres, cachez-vous derrière une colonne !",
    "where": [
     "game/raid/SkullmawRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Son ressort est bloqué ({0}) : brisez son balancier et ses ressorts · points faibles {1} / {2}",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
    ]
   },
   {
@@ -80223,6 +80868,12 @@
    "fr": "Sortez de la ligne du rayon pendant l'annonce.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Sortez du coin pendant l'annonce : au-dessus, au-dessous, au-delà de sa portée, ou derrière un mur ou une liane (la liane est coupée).",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -80591,7 +81242,8 @@
   {
    "fr": "Soutien : les coups bloqués au bouclier et les alliés relevés (un sauvetage).",
    "where": [
-    "data/raids/asterion_sheets.json"
+    "data/raids/asterion_sheets.json",
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -80819,6 +81471,7 @@
     "game/enemies/GuardianAttacks.cpp",
     "game/gameplay/entities/HazardEntities.cpp",
     "game/levels/ObjectTypes.cpp",
+    "game/raid/JardinierRoutine.cpp",
     "ui/screens/CreatureArt.cpp",
     "ui/widgets/HitPartsView.cpp"
    ]
@@ -83511,6 +84164,12 @@
    ]
   },
   {
+   "fr": "Tempo",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "TEMPS",
    "where": [
     "ui/screens/OnlineRankingScene.cpp",
@@ -84023,6 +84682,12 @@
    "fr": "Tenir un crochet",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Tenir un remontoir",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -84807,6 +85472,7 @@
     "data/raids/asterion/torse/zone_6.json",
     "data/raids/asterion/torse/zone_7.json",
     "data/raids/asterion/torse/zone_8.json",
+    "data/raids/essais/jardinier/zone_1.json",
     "data/raids/horloger/serre/armory_lair.json",
     "data/raids/horloger/serre/zone_1.json",
     "data/raids/horloger/serre/zone_2.json",
@@ -85899,6 +86565,12 @@
    ]
   },
   {
+   "fr": "Tonnelle d'épines",
+   "where": [
+    "data/enemies/jardinier.json"
+   ]
+  },
+  {
    "fr": "tool invalide",
    "where": [
     "server/src/tas.ts"
@@ -86806,6 +87478,12 @@
    ]
   },
   {
+   "fr": "Toutes les {0} s (phases 1 / 2 / 3), ses cisailles s'ouvrent vers un joueur : un coin part de leur charnière, long de {1} px, annoncé {2} s ; puis ses lames se referment en {3} s sur son milieu et coupent qui s'y trouve. À partir de la phase {4}, deux coups, vers deux joueurs.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Toutes les {0} s (phases 1 / 2 / 3), son pied frappe le sol, annoncé {1} s avant (son talon levé) : deux ondes de {2} px de haut filent de ses pieds vers les deux murs, à {3} px/s. À partir de sa phase {4}, une deuxième paire les suit.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -86821,6 +87499,12 @@
    "fr": "Toutes les {0} s (phases 1 / 2 / 3), un rayon part d'un de ses yeux vers chaque joueur en jeu, au même instant : il vous suit {1} s, se fige {2} s en brillant plus fort, puis tire {3} s le long de cette ligne jusqu'au premier mur.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Toutes les {0} s (phases 1 / 2 / 3), une graine tombe sous chaque joueur en jeu ; {1} s plus tard (le temps de la serre), elle devient une liane de {2} px : qui est encore dessus est saisi à son pied, blessé toutes les {3} s, jusqu'à ce qu'un allié brise son nœud ou que la liane le lâche au bout de {4} s. La liane reste {5} s : son sommet est une plateforme, sa tige arrête ses cisailles.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -88242,6 +88926,7 @@
   {
    "fr": "tête",
    "where": [
+    "data/enemies/jardinier.json",
     "data/enemies/monolithe.json",
     "data/enemies/phenix.json",
     "data/enemies/titan.json",
@@ -88339,6 +89024,12 @@
    "fr": "Un allié est cloué au sol : brisez la griffe qui le tient ({0}).",
    "where": [
     "game/raid/DreadfangRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Un allié est saisi par une liane : brisez son nœud ({0}).",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
    ]
   },
   {
@@ -88994,6 +89685,12 @@
    ]
   },
   {
+   "fr": "Un joueur par remontoir : deux au sol, deux en hauteur près des murs. Avec peu de joueurs, un remontoir tient plus longtemps : × {0} à deux, × {1} seul.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Un joueur sans périphérique",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -89334,6 +90031,12 @@
    "fr": "Un repli de chair : la Poche oubliée !",
    "where": [
     "data/raids/asterion/abdomen/zone_3.json"
+   ]
+  },
+  {
+   "fr": "Un ressort de ses jambes, qui se détend quand ses remontoirs sont bloqués. Brisé, il lui arrache une part de sa vie.",
+   "where": [
+    "data/enemies/jardinier_ressort.json"
    ]
   },
   {
@@ -89933,6 +90636,12 @@
    "fr": "Une graine cachée sous le pont de racines !",
    "where": [
     "data/levels/sylvanox_02.json"
+   ]
+  },
+  {
+   "fr": "Une graine sous chaque joueur, une liane {0} s plus tard",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -91332,9 +92041,21 @@
    ]
   },
   {
+   "fr": "Vaincre le Jardinier",
+   "where": [
+    "data/raids/essais/jardinier/branch.json"
+   ]
+  },
+  {
    "fr": "Vaincre Le Jardinier (une seule fois pour tous)",
    "where": [
     "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
+   "fr": "Vaincre le Jardinier · {0} : quittez le coin de ses cisailles, ne restez pas sur une graine.",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
    ]
   },
   {
@@ -93458,6 +94179,12 @@
    "fr": "Volée d'ossements",
    "where": [
     "data/enemies/liche.json"
+   ]
+  },
+  {
+   "fr": "Volée d'épines",
+   "where": [
+    "data/enemies/jardinier.json"
    ]
   },
   {
@@ -99903,8 +100630,15 @@
    "fr": "{0} px",
    "where": [
     "data/raids/asterion_sheets.json",
+    "data/raids/horloger_sheets.json",
     "game/enemies/BossAttackSheet.cpp",
     "game/raid/BossHitboxes.cpp"
+   ]
+  },
+  {
+   "fr": "{0} px de haut, {1} s",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -100193,7 +100927,8 @@
   {
    "fr": "{0} s",
    "where": [
-    "data/raids/asterion_sheets.json"
+    "data/raids/asterion_sheets.json",
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -100235,7 +100970,8 @@
   {
    "fr": "{0} s, dégâts × {1}",
    "where": [
-    "data/raids/asterion_sheets.json"
+    "data/raids/asterion_sheets.json",
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -100557,7 +101293,8 @@
   {
    "fr": "{0} toutes les {1} s",
    "where": [
-    "data/raids/asterion_sheets.json"
+    "data/raids/asterion_sheets.json",
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -102503,6 +103240,12 @@
    ]
   },
   {
+   "fr": "× {0}, × {1} en emballement",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "×1 (temps réel)",
    "where": [
     "ui/screens/AdminRaids.cpp"
@@ -102773,6 +103516,18 @@
    "fr": "À ouvrir",
    "where": [
     "ui/screens/GiftsScene.cpp"
+   ]
+  },
+  {
+   "fr": "À partir de la phase {0}, des ronces avancent depuis les deux murs à {1} px/s ({5} px/s en phase 3), sur {2} px de haut (le sol et les étages bas), jusqu'à {3} px de chaque mur, tant que son écorce tient ; quand son ressort se bloque, elles reculent de {4} px/s.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "À partir de la phase {0}, le temps de la serre va × {1} plus vite : ses coups, ses tirs, ses lianes, ses ronces, ses cisailles et ses plateformes ; toutes les {2} s, un tic-tac qui s'emballe annonce {3} s à l'avance un emballement de {4} s à × {5}. Vous gardez votre temps ; le Ralenti freine la serre. Quand son ressort se bloque, le temps reprend son cours.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -104024,6 +104779,12 @@
    ]
   },
   {
+   "fr": "Écorce : tenir ses {0} remontoirs ensemble",
+   "where": [
+    "game/raid/bots/TacticJardinier.cpp"
+   ]
+  },
+  {
    "fr": "Écorce d'Asterion",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -104033,6 +104794,12 @@
    "fr": "Écorce d'Asterion argentée",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Écorce de ronces ({0}) : tenez ses {1} remontoirs ensemble (un chacun) : un remontoir bloqué repart au bout de quelques secondes.",
+   "where": [
+    "game/raid/JardinierRoutine.cpp"
    ]
   },
   {

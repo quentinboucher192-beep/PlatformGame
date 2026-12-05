@@ -184,6 +184,8 @@ std::string phasesLabel(const std::vector<int>& phases, int phaseCount) {
 const GigabossSheet* RaidSheets::find(const std::string& id) const {
     for (const GigabossSheet& s : gigaboss)
         if (s.id == id) return &s;
+    for (const GigabossSheet& s : others)  // raid « L'Horloger »
+        if (s.id == id) return &s;
     return !id.empty() && heart.id == id ? &heart : nullptr;
 }
 
@@ -195,6 +197,8 @@ const GigabossSheet* RaidSheets::ofPart(const std::string& part) const {
 
 const GigabossSheet* RaidSheets::ofEnemy(const std::string& enemy) const {
     for (const GigabossSheet& s : gigaboss)
+        if (s.enemy == enemy) return &s;
+    for (const GigabossSheet& s : others)  // raid « L'Horloger »
         if (s.enemy == enemy) return &s;
     return !enemy.empty() && !heart.id.empty() && heart.enemy == enemy ? &heart : nullptr;
 }
@@ -245,6 +249,8 @@ std::string kindOrder(const std::string& k) { return k == "badge" ? "0" : k == "
 void buildGigaboss(GigabossSheet& s, const Json& e, const ContentDatabase& content, const AchievementCatalog& achievements,
                    const CosmeticCatalog& cosmetics, const std::vector<asterion::Part>& parts, const Json& common) {
     auto problem = [&](const std::string& p) { s.problems.push_back(s.id + " : " + p); };
+    s.raid = jstr(e, "raid", s.raid);  // raid « L'Horloger » (addRaidSheets)
+    s.raidName = jstr(e, "raidName", s.raidName);
     s.id = jstr(e, "id");
     s.part = jstr(e, "part");
     s.enemy = jstr(e, "enemy");
@@ -513,7 +519,7 @@ void buildGigaboss(GigabossSheet& s, const Json& e, const ContentDatabase& conte
     const std::string badge = jstr(e, "badge");
     if (const AchievementDef* a = badge.empty() ? nullptr : achievements.find(badge); a && a->condition.type == "raid_reward")
         s.rewards.push_back(badgeReward(*a));
-    else if (!(badge.empty() && s.part == kHeartPart))
+    else if (!(badge.empty() && (s.part == kHeartPart || s.raid != "asterion")))  // raid « L'Horloger »: its rewards come with the raid
         problem("badge introuvable : " + badge);
     for (const Json& id : e.value("rewards", Json::array()))
         if (const CosmeticItem* c = id.is_string() ? cosmetics.find(id.get<std::string>()) : nullptr) s.rewards.push_back(itemReward(*c));
@@ -619,6 +625,25 @@ RaidSheets buildRaidSheets(const Json& data, const ContentDatabase& content, con
     return out;
 }
 
+void addRaidSheets(RaidSheets& out, const Json& data, const ContentDatabase& content, const AchievementCatalog& achievements,
+                   const CosmeticCatalog& cosmetics) {
+    const std::string raid = jstr(data, "raid");
+    const std::string raidName = jstr(data, "name", raid);
+    // Its worlds stand for the parts of the titan (a name, what its gigaboss's fall does).
+    std::vector<asterion::Part> worlds;
+    for (const Json& wj : data.value("worlds", Json::array())) worlds.push_back({jstr(wj, "id"), jstr(wj, "name"), jstr(wj, "boss"), jstr(wj, "effect")});
+    const Json common = data.value("common", Json::object());
+    for (const Json& e0 : data.value("gigaboss", Json::array())) {
+        Json e = e0;
+        e["raid"] = raid;
+        e["raidName"] = raidName;
+        GigabossSheet s;
+        buildGigaboss(s, e, content, achievements, cosmetics, worlds, common);
+        out.problems.insert(out.problems.end(), s.problems.begin(), s.problems.end());
+        out.others.push_back(std::move(s));
+    }
+}
+
 RaidSheets loadRaidSheets(const ContentDatabase& content, const AchievementCatalog& achievements, const CosmeticCatalog& cosmetics) {
     auto j = FileUtil::loadJson(Paths::dataDir() / "raids" / "asterion_sheets.json");
     if (!j || !j->is_object()) {
@@ -626,7 +651,11 @@ RaidSheets loadRaidSheets(const ContentDatabase& content, const AchievementCatal
         out.problems.push_back("les mots des fiches sont illisibles");
         return out;
     }
-    return buildRaidSheets(*j, content, achievements, cosmetics);
+    RaidSheets out = buildRaidSheets(*j, content, achievements, cosmetics);
+    // Raid « L'Horloger »: its gigaboss's sheets (the Jardinier's), after Asterion's.
+    if (auto h = FileUtil::loadJson(Paths::dataDir() / "raids" / "horloger_sheets.json"); h && h->is_object())
+        addRaidSheets(out, *h, content, achievements, cosmetics);
+    return out;
 }
 
 }  // namespace cosmic::raid

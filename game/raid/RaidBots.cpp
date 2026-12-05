@@ -2733,12 +2733,14 @@ InputFrame TestBots::drive(RaidRun& run, int seat, Bot& b) {
     const bool nailed = fight_ && std::find(view_.held.begin(), view_.held.end(), seat) != view_.held.end();
     if (nailed) {
         const Enemy* claw = nullptr;
+        std::string what;  // raid « L'Horloger »: what holds it (Dreadfang's claw, the Jardinier's knot of a vine)
         float cd = 90.0f * 90.0f;
         for (const bots::Target& t : view_.targets)
             if (t.priority >= 30 && t.melee)
                 if (const Enemy* e = enemyOf(w, t.uid); e && (e->center() - me.center()).lengthSq() < cd) {
                     cd = (e->center() - me.center()).lengthSq();
                     claw = e;
+                    what = t.label;
                 }
         if (claw) {
             const float dx = claw->center().x - me.center().x;
@@ -2750,7 +2752,7 @@ InputFrame TestBots::drive(RaidRun& run, int seat, Bot& b) {
                 b.attackCool = 22;
             }
             raiseShield = true;
-            react = "brise la griffe qui le cloue";
+            react = what == "Nœud de liane" ? std::string("brise le nœud de la liane qui le tient") : std::string("brise la griffe qui le cloue");
         }
     }
     // ------------------------------------------------------------ what it does once there

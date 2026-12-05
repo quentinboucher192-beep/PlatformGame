@@ -123,6 +123,7 @@ uint64_t simulationStateHash(const GameWorld& w) {
     for (const auto& pw : p.powers()) f.bytes(pw->id().data(), pw->id().size());
     f.i32(w.powerOffer() ? 1 : 0);
     f.f32(w.timeSlowRemaining());
+    if (w.arenaTempo() != 1.0f) f.f32(w.arenaTempo());  // raid « L'Horloger »: only while the arena's time runs faster
     if (w.decoyActive()) {  // 2.19 (Leurre holographique), hashed only while there is one
         f.f32(w.decoyRemaining());
         f.f32(w.decoyPos().x);

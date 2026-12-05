@@ -87,14 +87,16 @@ struct Report {
     /// `zone` the zone entered).
     /// Raid 2 (« L'Horloger », docs/HORLOGER.md): Mission (a mission of a world done: `objective` its id, `seats` the seats
     /// that took part, 1 or 0 each: the server keeps who did it).
-    enum class Kind { Objective, Zone, Boss, Result, Heart, ZoneTable, Wipe, Zones, Mission } kind = Kind::Objective;
+    /// WorldBoss (« world_boss »): the ten-thousandths of a world's guardian's shared health this instance took (`damage`,
+    /// as Heart), while it changes and at its fall: the server sums the instances' parts, it falls once for all.
+    enum class Kind { Objective, Zone, Boss, Result, Heart, ZoneTable, Wipe, Zones, Mission, WorldBoss } kind = Kind::Objective;
     std::string objective;  // Kind::Objective
     int zone = 0;
     uint32_t tick = 0;
     uint64_t hash = 0;
     int phase = 0;              // Kind::Boss
     std::vector<Contribution> records;  // Kind::Result
-    int damage = 0;                     // Kind::Heart (0..10000)
+    int damage = 0;                     // Kind::Heart and Kind::WorldBoss (0..10000)
     std::vector<ZoneContribution> zoneRecords;  // 2.75: Kind::ZoneTable
     std::vector<int> seats;                     // 2.78: Kind::Zones and Kind::Wipe (one per seat)
 };
@@ -397,6 +399,8 @@ private:
     bool heartWon_ = false, heartWonNow_ = false;
     int heartReported_ = -1;            // 2.72: the last own damage reported, and its step
     uint32_t heartReportTick_ = 0;
+    int guardianReported_ = -1;         // raid 2: the same for a world's guardian (Report::Kind::WorldBoss)
+    uint32_t guardianReportTick_ = 0;
     bool wiped_ = false, wipedNow_ = false;  // 2.75: the group wiped (spectators from then on)
     int wipedZone_ = 0;                       // 2.78
     std::vector<int> wipedZones_;             // 2.78

@@ -19,6 +19,7 @@ std::unique_ptr<GigabossRoutine> makeSkullmawRoutine();      // 2.69: the Skull
 std::unique_ptr<GigabossRoutine> makeDreadfangRoutine();     // 2.69: the Left arm
 std::unique_ptr<GigabossRoutine> makeHeartbreakerRoutine();  // 2.69: the Torso
 std::unique_ptr<GigabossRoutine> makeAsterionHeartRoutine();  // 2.74 (phase 6): the Cœur d'Asterion
+std::unique_ptr<GigabossRoutine> makeJardinierRoutine();  // raid « L'Horloger »: the Serre d'Avant (docs/HORLOGER.md)
 
 std::unique_ptr<GigabossRoutine> GigabossRoutine::make(const std::string& name) {
     if (name == "voidworm") return makeVoidwormRoutine();
@@ -28,6 +29,7 @@ std::unique_ptr<GigabossRoutine> GigabossRoutine::make(const std::string& name) 
     if (name == "dreadfang") return makeDreadfangRoutine();
     if (name == "heartbreaker") return makeHeartbreakerRoutine();
     if (name == "coeur") return makeAsterionHeartRoutine();
+    if (name == "jardinier") return makeJardinierRoutine();
     return nullptr;
 }
 

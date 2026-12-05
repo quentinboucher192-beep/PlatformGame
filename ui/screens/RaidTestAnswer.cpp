@@ -20,7 +20,7 @@ std::string describe(const Json& inv) {
         return "Raid complet simulé : " + std::to_string(c->raidPlayers) + " joueurs en 7 groupes · vous jouez dans le Groupe " +
                std::to_string(jget<int>(inv, "group", 0) + 1) + " à la place d'un joueur simulé.";
     std::string where = c->branch;
-    for (const raid::Branch* b : raid::Branch::all())
+    for (const raid::Branch* b : raid::Branch::testable())
         if (b->id == c->branch) {
             const raid::ZoneInfo* z = b->zone(c->zone == raid::RaidRun::kArmory ? 0 : c->zone);
             where = b->name + " · " + (c->zone == raid::RaidRun::kArmory ? std::string("Vestiaire") : z ? z->name : std::string("?"));

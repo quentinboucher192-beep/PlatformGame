@@ -96,7 +96,7 @@ std::optional<RelayedTestConfig> RelayedTestConfig::fromJson(const std::string& 
 }
 
 std::unique_ptr<TestSession> buildZoneTest(const WorldServices& services, const RelayedTestConfig& c) {
-    const Branch* branch = Branch::byId(c.branch);  // raid 2: a world of the Horloger too
+    const Branch* branch = Branch::byId(c.branch);  // raid 2: a world of the Horloger too; a trial arena too (Branch::trials)
     if (!branch || !branch->zone(c.zone == RaidRun::kArmory ? 0 : c.zone)) return nullptr;  // 2.75: the armory too
     RaidRun::Test t;
     t.on = true;

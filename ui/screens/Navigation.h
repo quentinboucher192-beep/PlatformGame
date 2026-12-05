@@ -428,6 +428,8 @@ struct RaidTestSetup {
     bool openContrib = false;
     /// 2.113, captures (`--pause`, `--pause-after <s>`): the pause opens once the test has played that long (0: never).
     float pauseAfter = 0.0f;
+    /// Raid « L'Horloger », captures (`--raid-bot`): seat 0 played by the AI from the start (as after 15 s without a key).
+    bool adminBot = false;
     /// 2.80: the players invited (none: the test stays local and offline).
     std::vector<RaidTestGuest> guests;
 };

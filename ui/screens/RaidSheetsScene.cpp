@@ -60,6 +60,7 @@ std::vector<std::string> sheetIds(const raid::RaidSheets& s) {
     std::vector<std::string> ids = {kTitan};
     for (const raid::GigabossSheet& g : s.gigaboss) ids.push_back(g.id);
     if (!s.heart.id.empty()) ids.push_back(s.heart.id);  // 2.77.3: the final fight, after the seven
+    for (const raid::GigabossSheet& g : s.others) ids.push_back(g.id);  // raid « L'Horloger »: the other raids' gigaboss
     return ids;
 }
 
@@ -75,7 +76,9 @@ std::string rowSub(const raid::RaidSheets& s, const std::string& id) {
     if (id == kTitan) return "Le titan · " + std::to_string(s.asterion.parts.size()) + " parties et son cœur";
     const raid::GigabossSheet* g = s.find(id);
     if (!g) return {};
-    return g->stars > 0 ? g->partName + " · difficulté " + std::to_string(g->stars) + " / 10" : g->partName;
+    // Raid « L'Horloger »: another raid's gigaboss says its raid first.
+    const std::string where = g->raid != "asterion" && !g->raidName.empty() ? g->raidName + " · " + g->partName : g->partName;
+    return g->stars > 0 ? where + " · difficulté " + std::to_string(g->stars) + " / 10" : where;
 }
 
 }  // namespace
@@ -88,7 +91,8 @@ RaidSheetsLayout layoutRaidSheets(UIContext& ui, const raid::RaidSheets& sheets,
     const float bw = ui.text().measure("‹ Retour", FontFace::Bold, ui.s(fz(ui, 17))).x + ui.s(40);
     L.back = {m, ui.s(20), bw, ui.s(44)};
     const float tx = L.back.right() + ui.s(18);
-    L.title = fitted(ui, "FICHES D'ASTERION", {tx, ui.s(20), W - m - tx, ui.s(44)}, FontFace::Title, 30, 0.6f);
+    // Raid « L'Horloger »: with another raid's gigaboss in the list, the sheets of the raids.
+    L.title = fitted(ui, sheets.others.empty() ? "FICHES D'ASTERION" : "FICHES DES RAIDS", {tx, ui.s(20), W - m - tx, ui.s(44)}, FontFace::Title, 30, 0.6f);
     // The list of the sheets.
     const float top = ui.s(80);
     L.list = {m, top, std::min(ui.s(360), W * 0.27f), H - top - ui.s(24)};
@@ -145,7 +149,7 @@ RaidSheetsLayout layoutRaidSheets(UIContext& ui, const raid::RaidSheets& sheets,
     L.name = fitted(ui, g ? g->name : id, {rx, y, rw, ui.s(42)}, FontFace::Title, 34, 0.6f);
     L.subtitle = fitted(ui, g ? g->title : std::string(), {rx, y + ui.s(44), rw, ui.s(26)}, FontFace::Body, 17, 0.75f);
     if (g) {
-        std::vector<std::string> facts = {"Partie : " + g->partName};
+        std::vector<std::string> facts = {(g->raid != "asterion" ? "Monde : " : "Partie : ") + g->partName};  // raid « L'Horloger » : son monde
         if (!g->lairName.empty()) facts.push_back("Antre : " + g->lairName);
         if (!g->rewards.empty() && g->rewards.front().kind == "badge") facts.push_back("Badge : " + g->rewards.front().name);
         chips(facts, rx, y + ui.s(78), rx + rw);
@@ -691,6 +695,28 @@ private:
             Card counts{"Ce qui compte dans vos contributions", "", kGreen, {}, {}, {}, {}};
             for (const std::string& l : g.contributions) counts.lines.push_back({l, text});
             y += card(view, y, w, counts) + ui.s(8);
+        } else if (g.raid != "asterion") {
+            // Raid « L'Horloger »: a gigaboss of another raid, fought in its trial arena until its raid welcomes it.
+            Card where{"Où il vit", "", kSky, {}, {}, {}, {}};
+            where.facts.push_back({"Raid", g.raidName});
+            where.facts.push_back({"Son monde", g.partName});
+            where.facts.push_back({"Son arène", "« " + g.lairName + " »"});
+            if (!g.objective.empty()) where.facts.push_back({"Objectif", g.objective});
+            where.lines.push_back({"Il se combat dans son arène d'essai (ADMINISTRATION › Raids › Tester le raid) : le raid « " + g.raidName +
+                                       " » l'accueillera dans son propre monde.",
+                                   kPeach});
+            y += card(view, y, w, where) + ui.s(8);
+            Card fall{"Sa chute", "", Color{255, 120, 90, 230}, {}, {}, {}, {}};
+            if (!g.fallText.empty()) fall.lines.push_back({g.fallText, kPeach, FontFace::Bold});
+            if (!g.effect.empty()) fall.lines.push_back({g.effect, text});
+            y += card(view, y, w, fall) + ui.s(8);
+            Card rewards{"Récompenses", "", kGold, {}, {}, {}, {}};
+            for (const raid::SheetReward& rw : g.rewards) {
+                rewards.lines.push_back({rw.name, kGold, FontFace::Bold});
+                rewards.lines.push_back({rw.text, text});
+            }
+            if (g.rewards.empty()) rewards.lines.push_back({"Aucune pour l'instant : son combat d'essai ne compte pour aucun classement.", kDim});
+            y += card(view, y, w, rewards) + ui.s(8);
         } else {
             Card where{"Où il vit", "", kSky, {}, {}, {}, {}};
             where.facts.push_back({"Branche", g.branchName + " · " + std::to_string(g.zones) + " zones"});

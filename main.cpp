@@ -953,6 +953,7 @@ int main(int argc, char** argv) {
         if (has("--pause") || has("--pause-after")) t.pauseAfter = std::max(0.5f, static_cast<float>(std::atof(value("--pause-after").c_str())));
         t.scripts = captureScripts(8);
         t.spawns = captureSpawns();
+        t.adminBot = has("--raid-bot");  // raid « L'Horloger »: seat 0 played by the AI from the start (captures)
         app.pushScene(makeMainMenu(game));
         app.pushScene(makeRaidTest(game, t));
     } else if (has("--horloger-dome") && cfg.headless) {

@@ -209,7 +209,7 @@ TEST_CASE("horloger (raid 2): six worlds as the hours of a dial, la Serre open (
         }
     }
     CHECK(kinds.size() == 4);
-    // The arena (zone 2): its passage shut until the repair; its boss « jardinier » placed, its door sealed.
+    // The arena (zone 2): its passage shut until the repair; its boss « jardinier » placed, its fight there.
     const Passage* portal = nullptr;
     for (const Passage& p : r.passages)
         if (p.lock == "repair") portal = &p;
@@ -615,13 +615,14 @@ int floorOf(const RaidRun& run, float feetY) {
 
 struct WorldRun {
     int took = -1;  // steps to the arena's zone (-1: not within the limit)
+    int fell = -1;  // steps to the guardian's fall (fight: -1 not within the limit)
     uint32_t state = 0;
     int doneMissions = 0, doneAmbushes = 0;
 };
 
 /// The simulated players of a test play the Serre's world from `state`, the world's state kept as the server would (what they
-/// do counts at once), until one of them is in its arena's zone, before its sealed door (or `limit` steps).
-WorldRun playWorld(Svc& s, uint32_t state, int bots, int limit, bool invincible, bool verbose) {
+/// do counts at once), until one of them is in its arena's zone (or `limit` steps); `fight`: on until its guardian falls.
+WorldRun playWorld(Svc& s, uint32_t state, int bots, int limit, bool invincible, bool verbose, bool fight = false) {
     const Branch& b = serre();
     RaidRun::Test t;
     t.on = true;
@@ -642,8 +643,10 @@ WorldRun playWorld(Svc& s, uint32_t state, int bots, int limit, bool invincible,
         out.state = session.branchState() | session.run().localDone();
         bool arrived = false;
         for (int seat = 0; seat < bots; ++seat) arrived = arrived || session.run().zoneOf(seat) == 2;
-        if (arrived) {
-            out.took = k + 1;
+        if (arrived && out.took < 0) out.took = k + 1;
+        if (arrived && !fight) break;
+        if (fight && Branch::done(out.state, b.objectiveIndex("serre_jardinier"))) {
+            out.fell = k + 1;
             break;
         }
         if (verbose && k % (envOr("COSMIC_HORLOGER_EVERY", 60) * kSimHz) == 0) {
@@ -682,6 +685,8 @@ WorldRun playWorld(Svc& s, uint32_t state, int bots, int limit, bool invincible,
     std::printf("  %d joueurs simulés%s : %s en %.1f min de jeu (%.0f s réelles), %d missions, %d embuscades, réparation %d %%, %d sauvetages du test\n", bots,
                 invincible ? " (invincibles)" : "", out.took > 0 ? "zone de l'arène atteinte" : "PAS ARRIVÉS", (out.took > 0 ? out.took : limit) / (60.0 * kSimHz), secs,
                 out.doneMissions, out.doneAmbushes, b.repair(out.state), session.rescues());
+    if (fight)
+        std::printf("  le Jardinier %s\n", out.fell > 0 ? ("tombé après " + std::to_string((out.fell - out.took) / kSimHz) + " s de combat").c_str() : "DEBOUT");
     CHECK(session.run().takeReports().empty());  // a test: never a report
     return out;
 }
@@ -852,30 +857,28 @@ TEST_CASE("horloger world: every mission reached once its ambushes are beaten; t
     }
 }
 
-TEST_CASE("horloger simulated raid: 8 simulated players do the Serre's ambushes and its 11 missions, take its portal and its armory, and stop at the sealed door") {
+TEST_CASE("horloger simulated raid: 8 simulated players do the Serre's ambushes and its 11 missions, take its portal and its armory, and defeat the Gardener in its arena") {
     Svc s;
     const Branch& b = serre();
-    const WorldRun r = playWorld(s, 0, 8, 40 * 60 * kSimHz, true, false);
+    const WorldRun r = playWorld(s, 0, 8, 55 * 60 * kSimHz, true, false, true);
     CHECK(r.took > 0);
     CHECK(r.doneMissions == static_cast<int>(b.missions().size()));
     CHECK(r.doneAmbushes == std::popcount(bitsOf(b, "ambush")));
     CHECK(b.repaired(r.state));
-    CHECK(!Branch::done(r.state, b.objectiveIndex("serre_jardinier")));  // its guardian: next version
-    // The arena's door stays shut: sealed, whoever stands before it.
+    // Its arena opens on its fight (no sealed door), its guardian falls to them: the Dôme says « tombé ».
+    CHECK(r.fell > r.took);
+    CHECK(Branch::done(r.state, b.objectiveIndex("serre_jardinier")));
+    CHECK(bossStateOf(b, r.state) == BossState::Fallen);
     RaidRun::Test t;
     t.on = true;
     t.players = 2;
     RaidRun arena(s.ws(), b, kMaxInstancePlayers);
     arena.setTest(t);
     arena.setQuiet(true);
-    CHECK(arena.begin(r.state, 2));
-    const Json& sealed = arena.world().level().metadata["raid"]["sealed"];
-    const auto* door = dynamic_cast<const DoorEntity*>(arena.world().entity(sealed.value("door", std::string())));
-    CHECK(door != nullptr);
-    if (door) {
-        stepN(arena, 2, 5 * kSimHz, r.state);
-        CHECK(!door->isOpen());
-    }
+    CHECK(arena.begin(0, 2));
+    CHECK(!arena.world().level().metadata["raid"].contains("sealed") || arena.world().level().metadata["raid"]["sealed"].is_null());
+    CHECK(arena.rules().sealedLabel.empty());
+    CHECK(arena.gigaboss().present());
 }
 
 namespace {
@@ -910,12 +913,13 @@ TEST_CASE("horloger bestiary: no enemy of Asterion in the Horloger (its zones, i
     for (const auto& f : std::filesystem::directory_iterator(data / "enemies"))
         if (f.path().extension() == ".json") known.insert(f.path().stem().string());
     std::set<std::string> asterion = enemiesUnder(data / "raids" / "asterion");
-    // Raid 1's generators (tools/levelgen/raid_*.py, the Horloger's apart): every id of data/enemies they name.
+    // Raid 1's generators (tools/levelgen/raid_*.py, the Horloger's apart: raid_horloger.py and raid_jardinier.py, its guardian
+    // of the Serre d'Avant): every id of data/enemies they name.
     const std::filesystem::path tools = Paths::installDir() / "tools" / "levelgen";
     std::error_code ec;
     for (const auto& f : std::filesystem::directory_iterator(tools, ec)) {
         const std::string name = f.path().filename().string();
-        if (name.rfind("raid_", 0) != 0 || f.path().extension() != ".py" || name == "raid_horloger.py") continue;
+        if (name.rfind("raid_", 0) != 0 || f.path().extension() != ".py" || name == "raid_horloger.py" || name == "raid_jardinier.py") continue;
         const auto text = FileUtil::readText(f.path());
         if (!text) continue;
         for (size_t a = text->find('"'); a != std::string::npos; a = text->find('"', a + 1)) {

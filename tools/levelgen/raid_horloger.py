@@ -45,6 +45,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import raid_asterion as A  # noqa: E402
 import raid_armory  # noqa: E402
+import raid_jardinier as J  # noqa: E402
 from levelkit import Level, ROOT, T  # noqa: E402
 
 tr = A.tr
@@ -52,7 +53,7 @@ tr = A.tr
 # Raise when a world, its missions or the rules of the raid change how it plays: every game of an instance must have the
 # same (the relay's GO carries « <world revision>.<horloger revision> »).
 HORLOGER_REVISION = 1  # 1: the skeleton (the Dôme, la Serre d'Avant and its four missions, the sealed arenas and route)
-WORLD_REVISION = 1
+WORLD_REVISION = 2  # 2: the Serre d'Avant's arena opens on the Gardener's fight (its health shared: « world_boss »)
 RAID_DIR = os.path.join(ROOT, "data", "raids", "horloger")
 SERVER_COPY = os.path.join(ROOT, "server", "src", "raidHorloger.json")
 LOW, MID, HIGH, H = A.LOW, A.MID, A.HIGH, A.H7  # the floors of the expeditions (top rows), the world's height
@@ -167,7 +168,8 @@ def asterion_enemies():
                     walk(json.load(fh))
     here = os.path.dirname(os.path.abspath(__file__))
     for f in sorted(os.listdir(here)):
-        if f.startswith("raid_") and f.endswith(".py") and f != os.path.basename(__file__):
+        # raid_jardinier.py draws a guardian of the Horloger (the Gardener of the Serre d'Avant), not raid 1's.
+        if f.startswith("raid_") and f.endswith(".py") and f not in (os.path.basename(__file__), "raid_jardinier.py"):
             with open(os.path.join(here, f), encoding="utf-8") as fh:
                 out.update(w for w in re.findall(r'"([a-z0-9_]+)"', fh.read()) if w in known)
     return out
@@ -738,8 +740,8 @@ def build_grid(spec, z, prefix, plan, well_mission):
 
 
 def serre():
-    """La Serre d'Avant: zone 1 (the world: the grid of 5 floors × 5 sectors), zone 2 (the Gardener's arena, sealed), zone 9
-    (the armory before it)."""
+    """La Serre d'Avant: zone 1 (the world: the grid of 5 floors × 5 sectors), zone 2 (the Gardener's arena and its fight), zone
+    9 (the armory before it)."""
     parts = WORLDS[0]
     name, name_en = parts[3]
     boss, boss_en = parts[6]
@@ -753,8 +755,9 @@ def serre():
               tr("Embuscades à plusieurs mini-boss de Sylvanox (Thornwarden, Reine sporale, Mycélia et leurs échos) à chaque étage",
                  "Ambushes with several mini-bosses of Sylvanox (Thornwarden, Spore Queen, Mycelia and their echoes) on every floor"),
               "Poussée des ronces toutes les 75 s au premier étage, à l'ouest (jusqu'à la réparation)"),
-             (2, "Arène du %s" % boss.split(" ", 1)[1], "%s's arena" % boss_en.split(" ", 1)[1], "BOSS · prochaine version", 700, 380,
-              "%s — prochaine version" % boss, "")]
+             (2, "Arène du %s" % boss.split(" ", 1)[1], "%s's arena" % boss_en.split(" ", 1)[1], "GIGABOSS · %s" % boss, 700, 380,
+              tr("%s : sa vie partagée par tous les groupes, il ne tombe qu'une fois" % boss,
+                 "%s: its health shared by every group, it falls only once" % boss_en), "")]
     spec = WorldSpec(parts[0], parts[1], name, name_en, boss, boss_en, zones, objectives, [(1, 2, "repair", False)], SERRE_THEME)
     z = WorldZone(spec, 1, "La Serre d'Avant : un monde de racines et de lianes qui poussent trop vite, sur cinq étages autour du puits central. "
                            "Ses missions réparent son mécanisme ; à 100 %, le portail du puits s'ouvre.",
@@ -782,16 +785,20 @@ def serre():
     return spec, {1: z1, 2: z2, LAIR_ARMORY: z9}
 
 
-# ------------------------------------------------------------------ zone 2: the boss's arena (sealed)
+# ------------------------------------------------------------------ zone 2: the boss's arena
 ARENA_W, ARENA_FLOOR, H2 = A.ARENA_W, A.ARENA_FLOOR, A.H8
+assert (ARENA_W, ARENA_FLOOR, H2) == (J.ARENA_W, J.FLOOR, J.H8)  # the Gardener's arena is drawn for these
 
 
 def arena(spec, boss_enemy):
-    """The boss's arena behind its sealed door (« Le Jardinier — prochaine version »): an antechamber, the door, the arena
-    (more than two screens wide, five storeys of platforms), its bounds in metadata.raid.arena (rect, floor, door, entry)
-    and the place its boss will appear (`boss`, `boss_at`): the enemy « jardinier » joins it once it exists."""
-    z = WorldZone(spec, 2, "L'arène du gardien de la Serre, derrière sa porte scellée.",
-                  "The arena of the Greenhouse's guardian, behind its sealed door.", height=H2)
+    """The boss's arena: an antechamber (the way back to the world, the arrival from the armory), then the Gardener's arena
+    and its fight, as tools/levelgen/raid_jardinier.py draws it (fight(): its storeys, its four winding keys, the boss, its
+    objective, metadata.raid.arena and .gigaboss). Its health is shared by every instance that fights it (the server: the
+    reports « world_boss »): it falls once for all."""
+    z = WorldZone(spec, 2, "L'arène du gardien de la Serre : le Jardinier, ses cisailles, ses graines qui deviennent des lianes, ses ronces "
+                           "et son heure folle.",
+                  "The arena of the Greenhouse's guardian: the Gardener, its shears, its seeds that turn into vines, its brambles and "
+                  "its mad hour.", height=H2)
     th = spec.theme
     z.y = ARENA_FLOOR
     z.rock(0, ARENA_FLOOR, 32)
@@ -801,32 +808,13 @@ def arena(spec, boss_enemy):
     z.raid["spawns"][str(LAIR_ARMORY)] = [[10 * T, ARENA_FLOOR * T], [14 * T, ARENA_FLOOR * T]]
     z.x = 32
     x0 = z.flat(28)
-    z.L.sign(x0 + 6, ARENA_FLOOR, tr("%s — prochaine version. La porte de l'arène restera scellée jusque-là." % spec.gigaboss,
-                                     "%s — next version. The arena's door stays sealed until then." % spec.gigaboss_en))
-    dx = z.x
-    door = z.L.door(dx, ARENA_FLOOR - 12, 12)
-    z.slab(dx, 6, dx + 2, ARENA_FLOOR - 12)
-    ax0, ax1 = dx + 2, dx + 2 + ARENA_W
-    z.rock(dx, ARENA_FLOOR, ax1 + 2)
-    z.slab(ax0, 4, ax1, 6)
-    z.slab(ax1, 4, ax1 + 2, ARENA_FLOOR)
-    for k, row in enumerate((ARENA_FLOOR - 6, ARENA_FLOOR - 12, ARENA_FLOOR - 18, ARENA_FLOOR - 24, ARENA_FLOOR - 30)):
-        for p in range(ax0 + 8 + (12 if k % 2 else 0), ax1 - 12, 26):
-            z.ledge(p, p + 10, row)
-    for p in (ax0 + ARENA_W // 3, ax0 + 2 * ARENA_W // 3):
-        z.slab(p, ARENA_FLOOR - 4, p + 4, ARENA_FLOOR)
-    for p in range(ax0 + 10, ax1, 30):
-        z.L.light(p, ARENA_FLOOR - 20, th["glow"], 160, flicker=0.2)
-    z.x = ax1 + 2
-    label = tr("%s — prochaine version" % spec.gigaboss, "%s — next version" % spec.gigaboss_en)
-    z.raid["sealed"] = {"door": door, "label": label}
-    z.raid["arena"] = {"rect": [ax0 * T, 6 * T, ARENA_W * T, (ARENA_FLOOR - 6) * T], "floor": ARENA_FLOOR * T, "door": door,
-                       "entry": [(ax0 + 6) * T, ARENA_FLOOR * T], "players": 8,
-                       "boss": boss_enemy, "boss_at": [(ax0 + ARENA_W // 2) * T, ARENA_FLOOR * T]}
+    z.L.sign(x0 + 6, ARENA_FLOOR, tr(*J.SIGN))
     z.L.decor(th["deco_tall"][0], x0 + 2, ARENA_FLOOR)
-    z.L.decor(th["deco_tall"][-1], dx - 3, ARENA_FLOOR, flip=True)
-    z.L.light(dx - 2, ARENA_FLOOR - 6, "#ffd27a", 160, flicker=0.3)
-    z.L.emitter(dx - 14, ARENA_FLOOR - 16, dx, ARENA_FLOOR, "spores", 2.5)
+    z.L.light(x0 + 14, ARENA_FLOOR - 6, "#ffd27a", 140, flicker=0.3)
+    z.L.emitter(x0 + 14, ARENA_FLOOR - 16, x0 + 28, ARENA_FLOOR, "spores", 2.5)
+    _, boss_at = J.fight(A, z, th, SERRE_BOSS_OBJECTIVE)
+    z.raid["arena"]["boss"] = boss_enemy
+    z.raid["arena"]["boss_at"] = boss_at
     return z.save()
 
 
@@ -1399,7 +1387,7 @@ def overview(level, path, scale=3):
 
 def main():
     spec, levels = serre()
-    minutes = {1: round(estimate_minutes(levels[1]), 1), 2: 0.0}
+    minutes = {1: round(estimate_minutes(levels[1]), 1), 2: 6.0}  # 2: the Gardener's fight as measured (docs/HORLOGER.md « Mesure »)
     # The owner's aim: about 40 to 55 min for 8 players on a world (the raid lasts two hours, its worlds shared by several groups).
     assert 40.0 <= minutes[1] <= 55.0, ("la Serre d'Avant for 8 players", minutes[1])
     print("%s : %.1f min pour 8 joueurs (modèle estimate_minutes), %d tuiles de large" % (spec.part, minutes[1], levels[1]["bounds"][2] // T))

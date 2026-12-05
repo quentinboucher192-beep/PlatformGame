@@ -681,12 +681,16 @@ void RaidRun::accomplish(ZoneWorld& z, const ObjectiveInfo& info, const std::str
     // 2.68: an action of one player (a generator hit, a relic taken) is theirs; a fight won
     // (an arena cleared, a guardian or the gigaboss down) is everyone's in play (in that zone).
     contrib_.objective(*z.world, trigger == "activate" || trigger == "collected" ? who : -1);
-    Report rep;
-    rep.kind = Report::Kind::Objective;
-    rep.objective = info.id;
-    rep.zone = z.zone;
-    rep.tick = tick;
-    reports_.push_back(std::move(rep));
+    // Raid « L'Horloger »: a world's guardian falls by its shared health (« world_boss »: the server writes its objective once
+    // the parts of every instance reach it), never by an objective's report.
+    if (!(branch_.horloger() && info.role == "gigaboss")) {
+        Report rep;
+        rep.kind = Report::Kind::Objective;
+        rep.objective = info.id;
+        rep.zone = z.zone;
+        rep.tick = tick;
+        reports_.push_back(std::move(rep));
+    }
     reportResult(z.zone);
     // 2.78: an ambush of the zone before a lair: how many are left (the passage says it too).
     if (info.role == "ambush") {
@@ -1069,6 +1073,26 @@ void RaidRun::step(const InputFrame* frames, int count, uint32_t branchMask, con
             heartReportTick_ = tick_;
         }
         if (fell && test_.on && !heartWon_) heartWon_ = heartWonNow_ = true;  // a test: its fall is its victory (never reported)
+    }
+    for (auto& zp : zones_) {
+        // Raid « L'Horloger »: a world's guardian (its health shared by every instance): this instance's part, while it
+        // changes and at its fall (the server sums the parts; it falls once for all).
+        ZoneWorld& z = *zp;
+        const GigabossRoutine* rt = z.gigaboss.routine();
+        const int own = rt && branch_.horloger() ? rt->sharedOwn() : -1;
+        if (own <= 0 || !z.gigaboss.engaged()) continue;
+        const bool fell = z.gigaboss.fellNow();
+        const uint32_t every = static_cast<uint32_t>(std::lround(rt->sharedEvery() * static_cast<float>(kSimHz)));
+        if (own != guardianReported_ && (fell || guardianReported_ < 0 || tick_ - guardianReportTick_ >= every)) {
+            Report rep;
+            rep.kind = Report::Kind::WorldBoss;
+            rep.zone = z.zone;
+            rep.tick = tick_;
+            rep.damage = own;
+            reports_.push_back(std::move(rep));
+            guardianReported_ = own;
+            guardianReportTick_ = tick_;
+        }
     }
     {
         const uint64_t h = hash();
