@@ -96,9 +96,7 @@ std::optional<RelayedTestConfig> RelayedTestConfig::fromJson(const std::string& 
 }
 
 std::unique_ptr<TestSession> buildZoneTest(const WorldServices& services, const RelayedTestConfig& c) {
-    const Branch* branch = nullptr;
-    for (const Branch* b : Branch::testable())  // raid « L'Horloger »: a trial arena too (Branch::trials)
-        if (b->id == c.branch) branch = b;
+    const Branch* branch = Branch::byId(c.branch);  // raid 2: a world of the Horloger too; a trial arena too (Branch::trials)
     if (!branch || !branch->zone(c.zone == RaidRun::kArmory ? 0 : c.zone)) return nullptr;  // 2.75: the armory too
     RaidRun::Test t;
     t.on = true;
@@ -116,6 +114,7 @@ std::unique_ptr<TestSession> buildZoneTest(const WorldServices& services, const 
             if ((c.parts >> p) & 1u && e.id == std::string("coeur_") + AsterionHeartRoutine::partId(p) && e.bit >= 0 && e.bit < 32) links |= 1u << e.bit;
     HeartShared heart;
     heart.relics = static_cast<uint8_t>(std::clamp(c.relics, 0, 7));
+    session->setBranchState(c.state);  // raid 2: the world as the session's earlier tests left it
     session->setHeart(links, heart);
     if (!session->begin(c.zone)) return nullptr;
     return session;

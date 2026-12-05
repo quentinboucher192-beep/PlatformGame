@@ -152,6 +152,21 @@
    "game/enemies/BossHazards.cpp": 1,
    "packaging/DependencyCollector.cpp": 1
   },
+  "animations/stories/horloger_engrenage_grand.json": {
+   "ui/online/HorlogerView.cpp": 1
+  },
+  "animations/stories/horloger_engrenage_moyen.json": {
+   "ui/online/HorlogerView.cpp": 2
+  },
+  "animations/stories/horloger_engrenage_petit.json": {
+   "ui/online/HorlogerView.cpp": 2
+  },
+  "animations/stories/horloger_laiton.json": {
+   "ui/online/HorlogerView.cpp": 1
+  },
+  "animations/stories/horloger_spiral.json": {
+   "ui/online/HorlogerView.cpp": 1
+  },
   "animations/thorn_wall.json": {
    "game/enemies/BossHazards.cpp": 1
   },
@@ -865,6 +880,9 @@
   },
   "stories/asterion/onde.png": {
    "ui/screens/RaidRecapScene.cpp": 1
+  },
+  "stories/horloger/cadran_fantome.png": {
+   "ui/screens/HorlogerDome.cpp": 1
   },
   "textures/fx/dust.png": {
    "packaging/DependencyCollector.cpp": 1,

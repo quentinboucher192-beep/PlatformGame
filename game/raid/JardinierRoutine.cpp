@@ -52,6 +52,7 @@ void JardinierRoutine::begin(GameWorld& w, const GigabossRules& r) {
     rules_ = &r;
     const Json& g = r.extra;
     const Json sh = g.value("shears", Json::object());
+    reportEvery_ = std::clamp(jget<float>(g, "reportEvery", reportEvery_), 5.0f, 60.0f);
     cutPeriods_ = floatsOf(sh.value("periods", Json()), {9.0f, 8.0f, 7.0f});
     for (float& p : cutPeriods_) p = std::clamp(p, 3.0f, 60.0f);
     cutOpen_ = floatsOf(sh.value("open", Json()), {0.32f, 0.38f, 0.42f});
@@ -151,10 +152,12 @@ void JardinierRoutine::step(GameWorld& w, Contributions& c, Gigaboss& g, Enemy& 
     const int ph = phase(g);
     phase_ = ph;
     const bool bare = exposed(g);
+    applyShared(w, g, b);
     stepTempo(w, g, b, ph, bare);
     stepCuts(w, c, g, b, ph);
     stepVines(w, c, g, b, ph);
     stepBrambles(w, g, b, ph, bare);
+    updateOwn(b);
     if (!b.alive()) return;
     const bool guard = !b.lastStand() && ph >= r.carapaceFrom && ph < r.carapaceUntil && !r.vents.empty();
     if (bare) {
@@ -532,8 +535,32 @@ void JardinierRoutine::stepBrambles(GameWorld& w, Gigaboss& g, Enemy& b, int pha
     }
 }
 
+// ------------------------------------------------------------------------ its shared health (a guardian of the Horloger)
+void JardinierRoutine::applyShared(GameWorld& w, Gigaboss& g, Enemy& b) {
+    // What the other instances took (validated and summed by the server, RAID_STATE): taken here at this same step on every
+    // computer of the instance. Zero in its trial arena and in a test: nothing changes.
+    const int others = std::clamp<int>(shared(g).others, 0, kUnits);
+    if (others <= applied_) return;
+    const int add = others - applied_;
+    applied_ = others;
+    if (!b.alive() || b.maxHp() <= 0.0f) return;
+    float amount = static_cast<float>(add) / static_cast<float>(kUnits) * b.maxHp();
+    if (others + own_ >= kUnits) amount = std::max(amount, b.hp());  // its whole health gone for the world: it falls here too
+    b.wound(w, amount);
+    if (add >= 100)
+        alert(g, "MONDE · Les autres groupes arrachent " + std::to_string((add + 50) / 100) + " % de sa vie au Jardinier !", Branch);
+    updateOwn(b);
+}
+
+void JardinierRoutine::updateOwn(const Enemy& b) {
+    if (b.maxHp() <= 0.0f) return;
+    const int taken = static_cast<int>(std::lround((1.0f - std::clamp(b.hp() / b.maxHp(), 0.0f, 1.0f)) * static_cast<float>(kUnits)));
+    own_ = std::clamp(taken - applied_, own_, kUnits);  // never down (its weak points' wounds included)
+}
+
 void JardinierRoutine::fell(GameWorld& w, Gigaboss& g) {
     (void)g;
+    own_ = std::clamp(kUnits - applied_, own_, kUnits);  // its fall: the rest of its health, this instance's
     for (Vine& v : vines_)
         if (!v.gone) wither(w, v, true);
     vines_.clear();
@@ -553,6 +580,7 @@ uint64_t JardinierRoutine::hash() const {
     h = mix(h, (static_cast<uint64_t>(static_cast<uint32_t>(tempoMilli_)) << 32) | static_cast<uint32_t>(tempoClock_));
     h = mix(h, (static_cast<uint64_t>(tocks_) << 32) | static_cast<uint32_t>(tickClock_));
     h = mix(h, (static_cast<uint64_t>(static_cast<uint32_t>(bramble_[0])) << 32) | static_cast<uint32_t>(bramble_[1]));
+    h = mix(h, (static_cast<uint64_t>(static_cast<uint32_t>(applied_)) << 32) | static_cast<uint32_t>(own_));
     for (const Cut& k : cuts_)
         h = mix(h, (static_cast<uint64_t>(k.seat & 0xFF) << 56) ^ (static_cast<uint64_t>(static_cast<uint32_t>(k.t)) << 16) ^ k.hit ^
                        (static_cast<uint64_t>(std::lround(k.aim * 4096.0f)) << 32) ^ static_cast<uint64_t>(std::lround(k.pivot.x * 4.0f)) ^

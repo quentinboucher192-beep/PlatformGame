@@ -108,6 +108,9 @@ private:
     void drawList(const Rect& r);
     void drawDetail(const Rect& r);
     void drawTest(const Rect& r);  // 2.68
+    /// Raid 2 (docs/HORLOGER.md): a raid whose worlds are chosen in its hub (the catalogue's « hub »): its test opens the
+    /// Dôme in local (the worlds' states of the session), each world played as a zone's test with its simulated players.
+    void drawDomeTest(const Rect& r, const std::string& title);
     // 2.83: the raid of the catalogue chosen in the form (its formats, its difficulty range), its art drawn.
     const raid::CatalogEntry* formRaid() const;
     void setRaid(int index);

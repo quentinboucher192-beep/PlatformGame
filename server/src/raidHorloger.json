@@ -1,0 +1,438 @@
+{
+ "format": "cosmic.raid_horloger",
+ "revision": 1,
+ "raid": "horloger",
+ "comment": "Written by tools/levelgen/raid_horloger.py: raid 2, the Clockmaker (docs/HORLOGER.md), its six worlds in the order of the hours of its dial (open: a world whose map exists; closed: its reason), the final route and the Nameless (sealed until the six guardians fall). Never edit by hand.",
+ "name": "L'HORLOGER",
+ "minutes": 120,
+ "worlds": [
+  {
+   "part": "horloger_serre",
+   "id": "horloger_serre",
+   "dir": "serre",
+   "hour": 2,
+   "name": "La Serre d'Avant",
+   "law": "Les lianes poussent trop vite",
+   "calm": "Les lianes poussent de nouveau à leur rythme",
+   "boss": "Le Jardinier",
+   "boss_enemy": "jardinier",
+   "color": "#3fa85a",
+   "open": true,
+   "reason": ""
+  },
+  {
+   "part": "horloger_glacier",
+   "id": "horloger_glacier",
+   "dir": "glacier",
+   "hour": 4,
+   "name": "Le Glacier de Demain",
+   "law": "La neige tombe au ralenti",
+   "calm": "La neige retombe à sa vitesse",
+   "boss": "Le Colosse de givre",
+   "boss_enemy": "colosse_givre",
+   "color": "#80c8f2",
+   "open": false,
+   "reason": "Sa carte arrive avec les mécanismes d'horlogerie de la prochaine étape."
+  },
+  {
+   "part": "horloger_forge",
+   "id": "horloger_forge",
+   "dir": "forge",
+   "hour": 6,
+   "name": "La Forge en Boucle",
+   "law": "La même heure recommence sans fin",
+   "calm": "Les heures se suivent de nouveau",
+   "boss": "Le Forgeron-fourneau",
+   "boss_enemy": "forgeron_fourneau",
+   "color": "#e0701e",
+   "open": false,
+   "reason": "Sa carte arrive avec les mécanismes d'horlogerie de la prochaine étape."
+  },
+  {
+   "part": "horloger_ruines",
+   "id": "horloger_ruines",
+   "dir": "ruines",
+   "hour": 8,
+   "name": "Les Ruines d'Aethra",
+   "law": "Les pierres tombées remontent à rebours",
+   "calm": "Les pierres restent où elles tombent",
+   "boss": "Le Pèlerin",
+   "boss_enemy": "pelerin",
+   "color": "#8a52c8",
+   "open": false,
+   "reason": "Sa carte arrive avec les mécanismes d'horlogerie de la prochaine étape."
+  },
+  {
+   "part": "horloger_archives",
+   "id": "horloger_archives",
+   "dir": "archives",
+   "hour": 10,
+   "name": "Les Archives Figées",
+   "law": "Les pages restent figées entre deux secondes",
+   "calm": "Les pages retombent enfin",
+   "boss": "Le Bibliothécaire",
+   "boss_enemy": "bibliothecaire",
+   "color": "#9aa0ae",
+   "open": false,
+   "reason": "Sa carte arrive avec les mécanismes d'horlogerie de la prochaine étape."
+  },
+  {
+   "part": "horloger_cadran",
+   "id": "horloger_cadran",
+   "dir": "cadran",
+   "hour": 12,
+   "name": "Le Cadran Central",
+   "law": "Une aiguille longue comme une rue balaie le sol",
+   "calm": "L'aiguille bat de nouveau la seconde",
+   "boss": "La Sentinelle",
+   "boss_enemy": "sentinelle",
+   "color": "#e8d49a",
+   "open": false,
+   "reason": "Sa carte arrive avec les mécanismes d'horlogerie de la prochaine étape."
+  }
+ ],
+ "final": {
+  "id": "horloger_montee",
+  "name": "La Montée vers l'atelier",
+  "description": "Un parcours sans embuscade jusqu'à l'atelier de l'Horloger, ouvert quand les six gardiens sont tombés.",
+  "sealed": "La Montée vers l'atelier — prochaine version"
+ },
+ "innomme": {
+  "name": "L'Innommé",
+  "description": "Le vrai maître : une entité hors du temps qui sort du dôme. Combattu par tous les groupes ensemble."
+ },
+ "catalogs": [
+  {
+   "id": "horloger_serre",
+   "revision": 2,
+   "raid": "horloger",
+   "branch": "horloger_serre",
+   "world": "serre",
+   "name": "LA SERRE D'AVANT",
+   "gigaboss": "Le Jardinier",
+   "start_zone": 1,
+   "generators_needed": 0,
+   "lock_texts": {
+    "repair": {
+     "hint": "le portail s'ouvre quand La Serre d'Avant est réparée (toutes ses missions et ses embuscades)",
+     "message": "La Serre d'Avant est réparée : le portail du puits s'ouvre !",
+     "objective": "réparer La Serre d'Avant (toutes ses missions)"
+    }
+   },
+   "zones": [
+    {
+     "id": 1,
+     "name": "La Serre d'Avant",
+     "sub": "le monde · 5 étages × 5 secteurs · 11 missions",
+     "x": 300,
+     "y": 380,
+     "level": "zone_1.json",
+     "inside": "Embuscades à plusieurs mini-boss de Sylvanox (Thornwarden, Reine sporale, Mycélia et leurs échos) à chaque étage",
+     "event": "Poussée des ronces toutes les 75 s au premier étage, à l'ouest (jusqu'à la réparation)",
+     "secret": false,
+     "boss": false,
+     "groups_required": 1,
+     "minutes": 52.8
+    },
+    {
+     "id": 2,
+     "name": "Arène du Jardinier",
+     "sub": "GIGABOSS · Le Jardinier",
+     "x": 700,
+     "y": 380,
+     "level": "zone_2.json",
+     "inside": "Le Jardinier : sa vie partagée par tous les groupes, il ne tombe qu'une fois",
+     "event": "",
+     "secret": false,
+     "boss": true,
+     "groups_required": 1,
+     "minutes": 6.0
+    }
+   ],
+   "edges": [
+    {
+     "a": 1,
+     "b": 2,
+     "lock": "repair",
+     "secret": false
+    }
+   ],
+   "objectives": [
+    {
+     "id": "serre_embuscade_1_ouest",
+     "index": 0,
+     "zone": 1,
+     "label": "Vaincre l'embuscade du premier étage (Ouest, toutes ses vagues)",
+     "optional": false,
+     "role": "ambush",
+     "pair": ""
+    },
+    {
+     "id": "serre_embuscade_1_est",
+     "index": 1,
+     "zone": 1,
+     "label": "Vaincre l'embuscade du premier étage (Est, toutes ses vagues)",
+     "optional": false,
+     "role": "ambush",
+     "pair": ""
+    },
+    {
+     "id": "serre_embuscade_2_ouest",
+     "index": 2,
+     "zone": 1,
+     "label": "Vaincre l'embuscade du deuxième étage (Ouest, toutes ses vagues)",
+     "optional": false,
+     "role": "ambush",
+     "pair": ""
+    },
+    {
+     "id": "serre_embuscade_2_est",
+     "index": 3,
+     "zone": 1,
+     "label": "Vaincre l'embuscade du deuxième étage (Est, toutes ses vagues)",
+     "optional": false,
+     "role": "ambush",
+     "pair": ""
+    },
+    {
+     "id": "serre_embuscade_3_ouest",
+     "index": 4,
+     "zone": 1,
+     "label": "Vaincre l'embuscade du troisième étage (Ouest, toutes ses vagues)",
+     "optional": false,
+     "role": "ambush",
+     "pair": ""
+    },
+    {
+     "id": "serre_embuscade_3_est",
+     "index": 5,
+     "zone": 1,
+     "label": "Vaincre l'embuscade du troisième étage (Est, toutes ses vagues)",
+     "optional": false,
+     "role": "ambush",
+     "pair": ""
+    },
+    {
+     "id": "serre_embuscade_4_ouest",
+     "index": 6,
+     "zone": 1,
+     "label": "Vaincre l'embuscade du quatrième étage (Ouest, toutes ses vagues)",
+     "optional": false,
+     "role": "ambush",
+     "pair": ""
+    },
+    {
+     "id": "serre_embuscade_4_est",
+     "index": 7,
+     "zone": 1,
+     "label": "Vaincre l'embuscade du quatrième étage (Est, toutes ses vagues)",
+     "optional": false,
+     "role": "ambush",
+     "pair": ""
+    },
+    {
+     "id": "serre_embuscade_5_ouest",
+     "index": 8,
+     "zone": 1,
+     "label": "Vaincre l'embuscade du cinquième étage (Ouest, toutes ses vagues)",
+     "optional": false,
+     "role": "ambush",
+     "pair": ""
+    },
+    {
+     "id": "serre_embuscade_5_est",
+     "index": 9,
+     "zone": 1,
+     "label": "Vaincre l'embuscade du cinquième étage (Est, toutes ses vagues)",
+     "optional": false,
+     "role": "ambush",
+     "pair": ""
+    },
+    {
+     "id": "serre_grande_roue",
+     "index": 10,
+     "zone": 1,
+     "label": "Défendre la grande roue du puits pendant sa réparation",
+     "optional": false,
+     "role": "mission",
+     "pair": "",
+     "mission": "defend",
+     "weight": 12,
+     "ambushes": [
+      "serre_embuscade_1_ouest",
+      "serre_embuscade_1_est"
+     ]
+    },
+    {
+     "id": "serre_remontoirs_1_ouest",
+     "index": 11,
+     "zone": 1,
+     "label": "Remonter les clés du premier étage (Ouest, toutes en même temps)",
+     "optional": false,
+     "role": "mission",
+     "pair": "",
+     "mission": "wind",
+     "weight": 9,
+     "ambushes": [
+      "serre_embuscade_1_ouest"
+     ]
+    },
+    {
+     "id": "serre_plaques_1_est",
+     "index": 12,
+     "zone": 1,
+     "label": "Tenir les plaques du premier étage (Est) et actionner le levier",
+     "optional": false,
+     "role": "mission",
+     "pair": "",
+     "mission": "hold",
+     "weight": 9,
+     "ambushes": [
+      "serre_embuscade_1_est"
+     ]
+    },
+    {
+     "id": "serre_rouages_2_ouest",
+     "index": 13,
+     "zone": 1,
+     "label": "Rapporter les rouages du deuxième étage (Ouest) au mécanisme du puits",
+     "optional": false,
+     "role": "mission",
+     "pair": "",
+     "mission": "carry",
+     "weight": 9,
+     "ambushes": [
+      "serre_embuscade_1_ouest",
+      "serre_embuscade_2_ouest"
+     ]
+    },
+    {
+     "id": "serre_pressoir_2_est",
+     "index": 14,
+     "zone": 1,
+     "label": "Défendre le pressoir du deuxième étage (Est) pendant sa réparation",
+     "optional": false,
+     "role": "mission",
+     "pair": "",
+     "mission": "defend",
+     "weight": 9,
+     "ambushes": [
+      "serre_embuscade_1_est",
+      "serre_embuscade_2_est"
+     ]
+    },
+    {
+     "id": "serre_plaques_3_ouest",
+     "index": 15,
+     "zone": 1,
+     "label": "Tenir les plaques du troisième étage (Ouest) et actionner le levier",
+     "optional": false,
+     "role": "mission",
+     "pair": "",
+     "mission": "hold",
+     "weight": 9,
+     "ambushes": [
+      "serre_embuscade_1_ouest",
+      "serre_embuscade_2_ouest",
+      "serre_embuscade_3_ouest"
+     ]
+    },
+    {
+     "id": "serre_remontoirs_3_est",
+     "index": 16,
+     "zone": 1,
+     "label": "Remonter les clés du troisième étage (Est, toutes en même temps)",
+     "optional": false,
+     "role": "mission",
+     "pair": "",
+     "mission": "wind",
+     "weight": 9,
+     "ambushes": [
+      "serre_embuscade_1_est",
+      "serre_embuscade_2_est",
+      "serre_embuscade_3_est"
+     ]
+    },
+    {
+     "id": "serre_pressoir_4_ouest",
+     "index": 17,
+     "zone": 1,
+     "label": "Défendre le pressoir du quatrième étage (Ouest) pendant sa réparation",
+     "optional": false,
+     "role": "mission",
+     "pair": "",
+     "mission": "defend",
+     "weight": 9,
+     "ambushes": [
+      "serre_embuscade_1_ouest",
+      "serre_embuscade_2_ouest",
+      "serre_embuscade_3_ouest",
+      "serre_embuscade_4_ouest"
+     ]
+    },
+    {
+     "id": "serre_rouages_4_est",
+     "index": 18,
+     "zone": 1,
+     "label": "Rapporter les rouages du quatrième étage (Est) au mécanisme du puits",
+     "optional": false,
+     "role": "mission",
+     "pair": "",
+     "mission": "carry",
+     "weight": 9,
+     "ambushes": [
+      "serre_embuscade_1_est",
+      "serre_embuscade_2_est",
+      "serre_embuscade_3_est",
+      "serre_embuscade_4_est"
+     ]
+    },
+    {
+     "id": "serre_remontoirs_5_ouest",
+     "index": 19,
+     "zone": 1,
+     "label": "Remonter les clés du cinquième étage (Ouest, toutes en même temps)",
+     "optional": false,
+     "role": "mission",
+     "pair": "",
+     "mission": "wind",
+     "weight": 8,
+     "ambushes": [
+      "serre_embuscade_1_ouest",
+      "serre_embuscade_2_ouest",
+      "serre_embuscade_3_ouest",
+      "serre_embuscade_4_ouest",
+      "serre_embuscade_5_ouest"
+     ]
+    },
+    {
+     "id": "serre_plaques_5_est",
+     "index": 20,
+     "zone": 1,
+     "label": "Tenir les plaques du cinquième étage (Est) et actionner le levier",
+     "optional": false,
+     "role": "mission",
+     "pair": "",
+     "mission": "hold",
+     "weight": 8,
+     "ambushes": [
+      "serre_embuscade_1_est",
+      "serre_embuscade_2_est",
+      "serre_embuscade_3_est",
+      "serre_embuscade_4_est",
+      "serre_embuscade_5_est"
+     ]
+    },
+    {
+     "id": "serre_jardinier",
+     "index": 21,
+     "zone": 2,
+     "label": "Vaincre Le Jardinier (une seule fois pour tous)",
+     "optional": false,
+     "role": "gigaboss",
+     "pair": ""
+    }
+   ]
+  }
+ ]
+}

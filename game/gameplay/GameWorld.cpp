@@ -652,16 +652,16 @@ void GameWorld::updateProjectiles(float frameDt) {
             particles_.emit(p.hitEffect, hit, 0.8f);
             if (!p.hitSound.empty()) playSound(p.hitSound, hit, 0.6f);
             if (p.cloudRadius > 0.0f && !p.fromPlayer) cloudFromShot(p, hit);
-            if (p.fromPlayer && p.type == DamageType::Wave) powerHit("wave", Rect::fromCenter(hit, {12, 12}));
-            if (p.fromPlayer && p.type == DamageType::ChargeShot) powerHit("charge_shot", Rect::fromCenter(hit, {16, 16}));
+            if (p.fromPlayer && p.type == DamageType::Wave) powerHit("wave", Rect::fromCenter(hit, {12, 12}), p.attackTag);
+            if (p.fromPlayer && p.type == DamageType::ChargeShot) powerHit("charge_shot", Rect::fromCenter(hit, {16, 16}), p.attackTag);
             continue;
         }
         p.pos = np;
         Rect pr = Rect::fromCenter(p.pos, {p.radius * 2, p.radius * 2});
         if (p.fromPlayer) {
             if (ruledShots && EnemyShots::meetPlayerShot(*this, p)) continue;  // spent on an enemy shot
-            if (p.type == DamageType::Wave) powerHit("wave", pr);
-            if (p.type == DamageType::ChargeShot) powerHit("charge_shot", pr);
+            if (p.type == DamageType::Wave) powerHit("wave", pr, p.attackTag);
+            if (p.type == DamageType::ChargeShot) powerHit("charge_shot", pr, p.attackTag);
             for (auto& e : enemies_) {
                 if (!e->alive() || e->dormant() || e->intangible()) continue;  // 2.109: a shot passes through
                 if (std::find(p.hitTargets.begin(), p.hitTargets.end(), e.get()) != p.hitTargets.end()) continue;
@@ -985,7 +985,8 @@ int GameWorld::damageEnemies(const Rect& area, const DamageInfo& dmg, const void
     return hits;
 }
 
-bool GameWorld::powerHit(const std::string& power, const Rect& area) {
+bool GameWorld::powerHit(const std::string& power, const Rect& area, uint32_t tag) {
+    if (powerHitObserver) powerHitObserver(power, area, tag != 0 ? tag : attackTag_);  // raid 2: never changes the game
     if (power == "melee" || power == "boomerang") EnemyShots::struck(*this, power, area);  // knocks, parries, pops
     bool any = false;
     for (size_t i = 0; i < entities_.size(); ++i)

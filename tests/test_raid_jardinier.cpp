@@ -31,6 +31,7 @@
 #include "game/enemies/Enemy.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
+#include "game/raid/Horloger.h"
 #include "game/raid/JardinierRoutine.h"
 #include "game/raid/RaidBranch.h"
 #include "game/raid/RaidRun.h"
@@ -509,6 +510,73 @@ TEST_CASE("raid Jardinier: its mad hour speeds the arena's time up (in surges, a
     CHECK(run.gigaboss().stage() == raid::Gigaboss::Stage::Exposed);
     run.step(f.data(), static_cast<int>(f.size()), 0);
     CHECK(run.world().arenaTempo() == 1.0f);
+}
+
+TEST_CASE("raid Jardinier: in the Serre d'Avant, its health shared by every instance — the others' part taken, its own reported (« world_boss »), never its objective") {
+    Services s;
+    const raid::Branch* b = raid::Branch::builtin("horloger_serre");
+    CHECK(b != nullptr);
+    if (!b) return;
+    // The world repaired (every mission and ambush): its guardian awake in its arena (zone 2), no sealed door.
+    uint32_t repaired = 0;
+    int boss = -1;
+    for (const raid::ObjectiveInfo& o : b->objectives) {
+        if (o.role == "gigaboss") boss = o.index;
+        else repaired |= 1u << o.index;
+    }
+    CHECK(boss >= 0);
+    raid::RaidRun run(s.ws(), *b, raid::kMaxInstancePlayers);
+    CHECK(run.begin(repaired, 2));
+    CHECK(run.rules().sealedLabel.empty());
+    CHECK(run.rules().gigaboss.routine == "jardinier");
+    const auto f = still(4);
+    bool engaged = false;
+    for (int t = 0; t < 900 && !engaged; ++t) {
+        if (t % 30 == 0) intoArena(run, 4);
+        run.step(f.data(), static_cast<int>(f.size()), repaired);
+        engaged = run.gigaboss().engaged();
+    }
+    CHECK(engaged);
+    const raid::JardinierRoutine* rt = routineOf(run);
+    Enemy* gardener = bossOf(run);
+    CHECK(rt != nullptr && gardener != nullptr);
+    if (!rt || !gardener) return;
+    // The other instances took 20 %: taken here at that step, never counted as this group's.
+    raid::HeartShared h;
+    h.others = 2000;
+    run.step(f.data(), static_cast<int>(f.size()), repaired, h);
+    CHECK(rt->sharedOthers() == 2000);
+    CHECK(gardener->hpRatio() <= 0.8001f);
+    CHECK(rt->sharedOwn() < 50);
+    // This group strikes it: its own part, reported at once (then every 10 s while it changes).
+    gardener->wound(run.world(), gardener->maxHp() * 0.1f);
+    std::vector<raid::Report> reports;
+    for (int t = 0; t < 30; ++t) {
+        run.step(f.data(), static_cast<int>(f.size()), repaired, h);
+        for (auto& r : run.takeReports()) reports.push_back(r);
+    }
+    int parts = 0, last = 0;
+    for (const raid::Report& r : reports)
+        if (r.kind == raid::Report::Kind::WorldBoss) {
+            ++parts;
+            last = r.damage;
+            CHECK(r.zone == 2);
+        }
+    CHECK(parts >= 1);
+    CHECK(last >= 900 && last <= 1100);  // about the 10 % it took, never the others' 20 %
+    // Its whole health gone for the world: it falls here too, the rest its last part; its objective never reported (the
+    // server writes it when the parts reach its health), the Dôme says « tombé » once the state has it.
+    h.others = static_cast<uint16_t>(10000 - last);
+    bool fell = false;
+    for (int t = 0; t < 1800 && !fell; ++t) {
+        run.step(f.data(), static_cast<int>(f.size()), repaired, h);
+        for (auto& r : run.takeReports()) reports.push_back(r);
+        fell = run.gigaboss().stage() == raid::Gigaboss::Stage::Fallen;
+    }
+    CHECK(fell);
+    for (const raid::Report& r : reports) CHECK(!(r.kind == raid::Report::Kind::Objective && r.objective == "serre_jardinier"));
+    CHECK(raid::bossStateOf(*b, repaired) == raid::BossState::Awake);
+    CHECK(raid::bossStateOf(*b, repaired | (1u << boss)) == raid::BossState::Fallen);
 }
 
 TEST_CASE("raid Jardinier: what the combat screen draws over its arena (wedges, seeds, vines, brambles, its dial)") {

@@ -104,6 +104,11 @@ public:
     /// 2.69: the enemies of its mechanisms the arrows point at when they are off screen (plates,
     /// claws, a stomach), besides its weak points.
     virtual void targets(std::vector<uint32_t>& out) const { (void)out; }
+    /// Raid « L'Horloger » (docs/HORLOGER.md): a guardian of a world has one health shared by every instance that fights it:
+    /// the ten-thousandths of it this instance took (what its reports « world_boss » carry), -1 for a gigaboss of its own
+    /// instance; and how often (seconds) a part that changed is reported.
+    virtual int sharedOwn() const { return -1; }
+    virtual float sharedEvery() const { return 10.0f; }
     /// 2.69: a player it holds now (swallowed, nailed): no mark of a blow on them (Gigaboss's fists).
     virtual bool spared(int seat) const {
         (void)seat;

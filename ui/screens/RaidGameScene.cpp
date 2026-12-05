@@ -99,7 +99,12 @@
 #include "ui/online/RaidBotsUi.h"
 #include "ui/online/RaidChatUi.h"
 #include "ui/online/RaidHud.h"
+#include "ui/online/HorlogerView.h"
 #include "ui/online/ContribTable.h"
+#include "ui/screens/BossStoryScene.h"
+#include "game/content/BossStories.h"
+#include "game/raid/Horloger.h"
+#include "engine/core/Paths.h"
 #include "ui/online/RaidMenu.h"
 #include "ui/online/RaidTestGuests.h"
 #include "ui/online/RaidWidgets.h"
@@ -354,6 +359,9 @@ public:
 
     void onExit() override {
         if (chat_.open) g_.ui.stopEditing();  // 2.95: the text input never outlives the screen
+        // Raid 2 (docs/HORLOGER.md): an administrator's local test of a world: what it did there stays for the session (the
+        // Dôme shows its repair, the next test of the world starts from it). Never sent.
+        if (test_ && run_ && branch_ && branch_->horloger()) raid::localMasks()[branch_->part] |= run_->mask();
         g_.app.input().clearPowerSlotKeys();
         g_.app.input().setBindings(g_.settings.input);
     }
@@ -411,9 +419,9 @@ public:
     /// real instance (raid::TestSession): the simulated players on seats 1 .. players − 1 (the others
     /// vacant), the branch's state kept from zone to zone as RAID_STATE gives it, never reported.
     void beginTest() {
-        branch_ = nullptr;
+        branch_ = raid::Branch::byId(testSetup_.branch);  // raid 2: a world of the Horloger too
         for (const raid::Branch* b : raid::Branch::testable())  // raid « L'Horloger »: the trial arenas too (Branch::trials)
-            if (b->id == testSetup_.branch || (testSetup_.capture && b->part == testSetup_.branch)) branch_ = b;  // 2.70: « bras_droit » too
+            if (!branch_ && (b->id == testSetup_.branch || (testSetup_.capture && b->part == testSetup_.branch))) branch_ = b;  // 2.70: « bras_droit » too
         // 2.70: a capture for the documentation (--raid-test, headless only) needs no account. 2.80: a player
         // invited to the test (an administrator or not) joins it.
         if (!g_.online.isAdmin() && !testSetup_.capture && !(relay_.on && !relay_.admin)) {
@@ -447,6 +455,7 @@ public:
             c.skill = testSetup_.skill;
             c.difficulty = testSetup_.difficulty;  // titan 13
             c.invincible = testSetup_.invincible;
+            if (branch_->horloger() && !relay_.on) c.state = raid::localMasks()[branch_->part];  // raid 2: the session's world
             relay_.config = c;
         }
         session_ = raid::buildZoneTest(ws, c);
@@ -535,8 +544,9 @@ public:
         }
         std::vector<Rect> avoid = hud_.teamLabelRects();
         for (const Rect& r : hudRects_) avoid.push_back(r);
-        for (const Rect& r : arrowRects_) avoid.push_back(r);  // the arrows on the border (drawn just before)
-        for (const Rect& r : markLabels_) avoid.push_back(r);  // the labels of the gigaboss's marks (« LIBÉREZ-LE »…)
+        for (const Rect& r : hud_.titleRects()) avoid.push_back(r);  // a guardian's phase, its rage
+        for (const Rect& r : arrowRects_) avoid.push_back(r);        // the arrows on the border and their counts
+        for (const Rect& r : markLabels_) avoid.push_back(r);        // the labels of the gigaboss's marks (« LIBÉREZ-LE »…)
         botsui::drawThoughts(ui, botsui::layoutThoughts(ui, in, avoid, bodies, screen));
     }
 
@@ -580,10 +590,12 @@ public:
             contribOpen_ = true;
             contribView_ = contrib::View{};
             contribView_.choose(ownPart());
+            if (branch_->horloger()) contribView_.expanded = 0;  // raid 2: the first row opened (the missions of its player)
         }
         if (run_->wipedNow()) groupWiped();  // 2.75.1
         if (run_->gigaboss().fellNow()) gigabossFell();  // 2.75.5: a notification (no results: a test is never reported)
         if (run_->heartWonNow()) playVictory();  // 2.74: a test's fall is its victory (never reported)
+        if (run_->repairedNow()) playRepair();   // raid 2: the world repaired (its film, its portal)
         watchBranch(true);  // 2.75.5
         if (run_->zoneSerial() != serial_) zoneReady();
     }
@@ -979,6 +991,26 @@ public:
         asterionfilm::playFall(g_, test_ ? std::string() : entry_.eventId, true, endAfter());
     }
 
+    /// Raid 2 (docs/HORLOGER.md): the world whole (its last mission, here or by another group: the same step on every computer
+    /// of the instance): its film over the raid (which keeps running), a notification. Once.
+    void playRepair() {
+        if (repairPlayed_ || !branch_ || !branch_->horloger()) return;
+        repairPlayed_ = true;
+        std::string world = branch_->name;
+        if (const raid::ZoneInfo* z = branch_->zone(branch_->startZone)) world = z->name;
+        notify("MONDE · " + world + " est réparée", (branch_->calm.empty() ? std::string() : branch_->calm + ". ") + "Le portail du puits s'ouvre.", kGreen,
+               raidmenu::Section::Remaining, nullptr);
+        // The automated runs (the tests) never stop for a film, nor a capture of the contributions table (--raid-contrib).
+        if (g_.app.headless() && (!testSetup_.capture || testSetup_.openContrib)) return;
+        std::string err;
+        const std::string dir = branch_->part.rfind("horloger_", 0) == 0 ? branch_->part.substr(9) : branch_->part;
+        if (auto f = story::loadFilm(Paths::dataDir() / "raids" / ("horloger_" + dir + "_reparee.json"), &err)) {
+            FilmPlay play;
+            play.keepBelow = true;  // over the raid's combat (which keeps running)
+            if (auto s = makeFilmPlay(g_, std::make_shared<const BossStory>(std::move(*f)), std::move(play))) g_.app.pushScene(std::move(s));
+        }
+    }
+
     /// §43: the raid is over (the server's outcome; in a test, the simulation's): its films for this player — the victory
     /// and « Le Balancier », or « Encore un tour » (Asterion survived) — then the end screen. Once, whatever told it first
     /// (the Heart's fall here, the server's word, the link ending with the event).
@@ -1162,6 +1194,7 @@ public:
             ++tick_;
             const bool inPlay = !link_->joinedLate() || tick_ >= link_->rejoinAt();  // what happened before this game came: not told
             if (run_->heartWonNow() && inPlay) playVictory();  // 2.72: the validated victory
+            if (run_->repairedNow() && inPlay) playRepair();   // raid 2: the world repaired, at this step on every computer
             if (run_->gigaboss().fellNow() && inPlay) gigabossFell();  // 2.75.5: its notification, « Résultats du raid » in the menu
             checkFinished();                                           // §42: the branch finished (validated): spectators soon
             if (const int z = run_->zoneFinishedNow(); z && inPlay) zoneDone(z);  // 2.75
@@ -1206,11 +1239,15 @@ public:
                                : r.kind == raid::Report::Kind::ZoneTable ? "zone_table"
                                : r.kind == raid::Report::Kind::Wipe      ? "wipe"  // 2.75
                                : r.kind == raid::Report::Kind::Zones     ? "zones"  // 2.78
+                               : r.kind == raid::Report::Kind::Mission   ? "mission"  // raid 2
+                               : r.kind == raid::Report::Kind::WorldBoss ? "world_boss"  // raid 2: a world's guardian, its shared health
                                                                        : "zone";
             Json body{{"kind", kind}, {"zone", r.zone}, {"tick", r.tick}, {"hash", hex16(r.hash)}};
-            if (r.kind == raid::Report::Kind::Objective) body["objective"] = r.objective;
+            if (r.kind == raid::Report::Kind::Objective || r.kind == raid::Report::Kind::Mission) body["objective"] = r.objective;
+            if (r.kind == raid::Report::Kind::Mission) body["seats"] = r.seats;  // raid 2: who took part (one per seat)
             if (r.kind == raid::Report::Kind::Boss) body["phase"] = r.phase;
-            if (r.kind == raid::Report::Kind::Heart) body["damage"] = r.damage;  // 2.72: this instance's part of the shared health
+            if (r.kind == raid::Report::Kind::Heart || r.kind == raid::Report::Kind::WorldBoss)
+                body["damage"] = r.damage;  // 2.72: this instance's part of the shared health (raid 2: a world's guardian's too)
             // 2.78: where each player is (each one changes zone alone), with the wipe too.
             if ((r.kind == raid::Report::Kind::Zones || r.kind == raid::Report::Kind::Wipe) && !r.seats.empty()) body["seats"] = r.seats;
             if (r.kind == raid::Report::Kind::Result) {
@@ -1250,7 +1287,7 @@ public:
                 body["records"] = rows;
             }
             body["difficulty"] = run_ ? run_->difficulty() : raid::kDifficultyDefault;  // titan 13: checked against the event's
-            const bool objective = r.kind == raid::Report::Kind::Objective;
+            const bool objective = r.kind == raid::Report::Kind::Objective || r.kind == raid::Report::Kind::Mission;
             const std::string label = objective && branch_->objective(r.objective) ? branch_->objective(r.objective)->label : "";
             g_.online.send("POST", "/api/v1/raids/instances/" + entry_.instanceId + "/reports", body,
                            OnlineService::guard(life_, [this, objective, label](const ApiResult& res) {
@@ -1456,6 +1493,10 @@ public:
         if (raidEndKnown_) {
             c.deadline = true;
             c.end = raidEnd_;
+        } else if (test_ && branch_ && branch_->horloger()) {
+            // Raid 2: the raid lasts two hours (horloger.json), a test as well.
+            c.deadline = true;
+            c.end = static_cast<float>(raid::Horloger::builtin() ? raid::Horloger::builtin()->minutes : 120) * 60.0f;
         } else if (test_) {
             if (const raid::CatalogEntry* re = raid::findRaid("asterion"); re && !re->formats.empty()) {
                 const raid::CatalogFormat& f = re->formats[static_cast<size_t>(std::clamp(re->defaultFormat, 0, static_cast<int>(re->formats.size()) - 1))];
@@ -1517,6 +1558,10 @@ public:
             renderer_.render(r, g_.app.resources(), w, view, shown, opt);
             drawGigabossWorld(w, view);  // 2.68: its vents, its carapace (over the arena, under the HUD)
             drawSwitches(w, view);      // 2.68: the group's plates
+            if (branch_->horloger()) {
+                horlogerview::avoid(hudRects_);  // raid 2: its pills keep off the HUD's panels (as drawn at the last frame)
+                horlogerview::drawWorld(g_.ui, g_.app.resources(), *run_, w, view, clock_);  // its missions, its well
+            }
             // 2.77.2: down or spectating: a light filter over the world (the HUD stays as readable).
             if (downed::stateOf(ownWorld(w), local_, spec_.on && !sim_) != downed::State::None) downed::drawFilter(r, ui.screenW(), ui.screenH());
             {
@@ -1524,7 +1569,7 @@ public:
                 // places (2.72, Paramètres › HUD › « Raids »; display only).
                 GameWorld::PlayerScope me(w, std::clamp((spec_.on || (sim_ && local_ < 0)) && watchSeat_ >= 0 ? watchSeat_ : local_, 0, w.teamSize() - 1));
                 hudSettings_ = raidhud::hudSettings(g_.settings.gameplay);
-                hud_.setLabelKeepOut(shownPanels());  // the raid's own panels (their places at the last frame)
+                hud_.setHintAvoid(shownPanels());  // its hints keep off the raid's panels (the chat…), as drawn at the last frame
                 hud_.render(ui, w, view, nullptr, hudSettings_);
                 hudAreas_ = {};
                 auto areaOf = [&](HudElement e) {
@@ -1537,7 +1582,7 @@ public:
             }
             drawRaidHud(w);
             drawArmoryLabels(w, view);  // 2.77: the names of the armory's powers
-            drawArrows(w, view);  // before the thoughts: they keep off its arrows
+            drawArrows(w, view);  // first: the bubbles keep off them
             if (test_ && !paused_ && !ended_ && !overlay_.menu.isOpen()) drawBotThoughts(w, view);  // 2.79
             if (bigMap_ && !paused_ && !ended_) drawBigMap(w);
             drawArenaIntro();
@@ -2914,6 +2959,13 @@ public:
         hudRects_.clear();
         for (const Rect& a : {hudAreas_.vitals, hudAreas_.powers})
             if (a.w > 0.0f) hudRects_.push_back(a);
+        if (hudAreas_.vitals.w > 0.0f && hudAreas_.powers.w > 0.0f) {
+            // Raid 2: the hearts, the energy and the powers as one block (nothing written over the world slips in between).
+            const Rect& v = hudAreas_.vitals;
+            const Rect& p = hudAreas_.powers;
+            const float x0 = std::min(v.x, p.x), y0 = std::min(v.y, p.y);
+            hudRects_.push_back({x0, y0, std::max(v.right(), p.right()) - x0, std::max(v.bottom(), p.bottom()) - y0});
+        }
         if (const Enemy* b = w.activeBoss(); b && b->alive() && hudAreas_.boss.w > 0.0f) hudRects_.push_back(hudAreas_.boss);
         if (shown(E::Group)) {
             const Rect r = at(E::Group);
@@ -2985,6 +3037,12 @@ public:
         placeBanner(w);       // 2.77.2: this player down / the group wiped (the notifications under it)
         placePassageWait(w);  // 2.80: a passage waiting for the players of this zone (under the banner)
         drawNoticesHud(w);    // 2.75.5
+        if (branch_->horloger() && shown(E::Heart)) {
+            // Raid 2: the world's repair for every group, in the place of a boss's shared health (Paramètres › HUD › « Raids »).
+            const Rect r = at(E::Heart);
+            horlogerview::drawRepairBar(ui, r, k(E::Heart), horlogerview::repairBar(*run_));
+            hudRects_.push_back(r);
+        }
         if (const raid::AsterionHeartRoutine* hr = run_->heartRoutine()) {
             if (shown(E::Heart)) {
                 const Rect r = at(E::Heart);
@@ -3494,7 +3552,7 @@ public:
                 const auto over = [&](const std::vector<Rect>& rs) {
                     return std::any_of(rs.begin(), rs.end(), [&](const Rect& o) { return o.intersects(pill); });
                 };
-                const bool covered = over(shownPanels()) || over(hud_.teamLabelRects());
+                const bool covered = over(shownPanels()) || over(hud_.teamLabelRects()) || over(hud_.titleRects());
                 if (!covered) {
                     r.fillRoundedRect(pill, ui.s(9), Color{16, 12, 30, 210});
                     fit(ui, m.label, pill.center(), 12, pill.w - ui.s(10), c, FontFace::Bold, Align::Center);
@@ -3607,7 +3665,8 @@ public:
         if (!tex || !ambushTex) return;
         EnemyArrows::Layout l = EnemyArrows::standardLayout(ui, screen, std::max<size_t>({away.usual.size(), away.ambush.size(), 8}));
         l.keepOut = hudRects_;
-        for (const Rect& t : hud_.teamLabelRects()) l.keepOut.push_back(t);  // the names over the players near the border
+        for (const Rect& r : hud_.teamLabelRects()) l.keepOut.push_back(r);  // never over a name over a player
+        for (const Rect& r : hud_.titleRects()) l.keepOut.push_back(r);      // nor over a title
         auto draw = [&](const std::vector<Rect>& targets, const Texture& arrow, Color tint) {
             if (targets.empty()) return;
             const float fs = std::max(22.0f, 13.0f / ui.s(1.0f));
@@ -3621,6 +3680,7 @@ public:
                 }
                 l.keepOut.push_back(a.area);
                 arrowRects_.push_back(a.area);
+                if (a.count > 1) arrowRects_.push_back(a.badge);
             }
         };
         const auto off = [&](const Rect& r) { return !view.toScreen(r).intersects(screen); };
@@ -3657,7 +3717,7 @@ public:
             draw({view.toScreen(w.playerAt(i).box)}, *ambushTex, seatColor(i, local_));
         }
         // The enemies: the ambush's first (violet), then those already met (amber), as in solo.
-        EnemyArrows::draw(ui, g_.app.resources(), l, away, &arrowRects_);
+        EnemyArrows::draw(ui, g_.app.resources(), l, away, &arrowRects_);  // raid 2: the bubbles keep off them too
     }
 
     /// 2.68 (phase 3): the zone's co-op plates over the world (gold until done) and the players each
@@ -4057,6 +4117,13 @@ public:
         row.revives = c.revives;
         row.revived = c.revived;
         row.v2 = c.v2;
+        // Raid 2: the missions this seat took part in (the simulation's log: the same on every computer).
+        if (!later && branch_ && branch_->horloger() && run_)
+            for (const raid::RaidRun::MissionLog& l : run_->missionLog())
+                if ((l.helpers >> c.seat) & 1u && l.index >= 0 && l.index < static_cast<int>(branch_->objectives.size())) {
+                    const std::string& label = branch_->objectives[static_cast<size_t>(l.index)].label;
+                    row.missions.push_back(label.substr(0, label.find(" (")));
+                }
         return row;
     }
 
@@ -4087,8 +4154,8 @@ public:
             m.raid.rows.back().section = 0;
         }
         // 2.79: the titan: this instance's part holds its numbers; the other groups' are only in « Résultats du raid »,
-        // once the server validated them (never shown here before).
-        m.parts = contrib::titanParts();
+        // once the server validated them (never shown here before). Raid 2 (L'Horloger) has no titan: its tables alone.
+        m.parts = branch_->horloger() ? std::vector<contrib::Part>{} : contrib::titanParts();
         bool fallen = false;
         for (const raid::ObjectiveInfo& o : branch_->objectives) fallen = fallen || (o.role == "gigaboss" && raid::Branch::done(run_->validated(), o.index));
         for (contrib::Part& p : m.parts) {
@@ -4276,10 +4343,15 @@ public:
         // 2.78: where each player of the group is (each one changes zone alone).
         if (const std::string where = groupWhere(); !where.empty()) lines.push_back({"i", where, kSky});
         if (here.finished) lines.push_back({"OK", "Zone terminée", kGreen});
+        // Raid 2: the world's missions first (their progress, what they wait for); not again among the zone's requirements.
+        std::vector<std::string> missionLabels;
+        for (const raid::MissionRules& m : run_->rules().missions) missionLabels.push_back(m.label);
+        for (raidhud::Line& l : horlogerview::missionLines(*run_, w)) lines.push_back(std::move(l));
         if (const auto fell = retake_.find(run_->zone()); fell != retake_.end() && !here.finished)
             lines.push_back({"!", "Zone à reprendre : " + fell->second + " est tombé ici, finissez-la à sa place", kDanger});
         for (const raid::Requirement& r : here.items) {
             if (r.access) continue;  // the group is in it
+            if (std::find(missionLabels.begin(), missionLabels.end(), r.text) != missionLabels.end()) continue;  // raid 2: listed above
             if (r.done) lines.push_back({r.pending ? "…" : "OK", r.text + (r.pending ? " · validation du serveur en attente" : ""), r.pending ? kGold : kGreen});
             else lines.push_back({r.progress.empty() ? (r.optional ? "◆" : "→") : r.progress, r.text, r.optional ? kViolet : todo});
         }
@@ -4684,6 +4756,7 @@ public:
     uint32_t feedSeen_ = 0;
     bool feedStarted_ = false;
     bool victoryPlayed_ = false;
+    bool repairPlayed_ = false;  // raid 2: the world's film played
     bool overPlayed_ = false;   // §43: the raid's end played (its films, then the end screen)
     bool endShown_ = false;     // §43: the end screen pushed
     std::string outcome_;       // §43: how it ended (victoire, defaite_temps, defaite_groupes)
@@ -4806,7 +4879,7 @@ public:
     float raidEnd_ = 0.0f;                            // titan 13: the raid's second at which the event ends
     raid::ArenaCamera arenaCam_;   // 2.68: the camera of a gigaboss's arena (display only)
     std::vector<Rect> hudRects_;   // 2.68: what the HUD covers this frame (kept clear of the arrows)
-    std::vector<Rect> arrowRects_;  // the arrows drawn on the border this frame (kept clear of the thoughts)
+    std::vector<Rect> arrowRects_;  // raid 2: the arrows on the border drawn this frame and their counts (the bubbles keep off them)
     std::vector<Rect> markLabels_;  // the labels of the gigaboss's marks drawn this frame (kept clear of the thoughts)
     Rect noticesArea_;              // the notifications' area at the last frame, and whether it showed any
     bool noticesShown_ = false;

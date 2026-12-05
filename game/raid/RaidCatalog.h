@@ -34,6 +34,9 @@ struct CatalogEntry {
     std::string title;  // « Asterion, le Dévoreur de mondes »
     std::string name, subtitle, pitch;
     std::string sheet;       // the sheet it opens (makeRaidSheets), empty: none
+    /// Raid 2 (docs/HORLOGER.md): « dome » for a raid whose worlds are chosen in its hub (ui/screens/HorlogerDome: its test
+    /// opens the Dôme, each world played as a zone's test); "" for a raid of branches (Asterion).
+    std::string hub;
     std::string heartLabel;  // « le Cœur », empty when it has no heart
     CatalogArt icon, poster;
     std::vector<CatalogFormat> formats;

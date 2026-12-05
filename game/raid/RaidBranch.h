@@ -27,6 +27,7 @@
 #include "engine/core/Json.h"
 #include "engine/core/Math.h"
 #include "game/levels/LevelData.h"
+#include "game/raid/MissionRules.h"
 
 namespace cosmic::raid {
 
@@ -59,6 +60,10 @@ struct ObjectiveInfo {
     bool optional = false;
     std::string role;  // "", "generator", "shortcut", "gigaboss", 2.78: "ambush" (an ambush of the zone before a lair)
     std::string pair;  // objectives of one pair are done by distinct groups
+    /// Raid 2 (« L'Horloger », docs/HORLOGER.md): a mission of a world (role « mission »): its kind (« carry », « wind »,
+    /// « hold », « defend ») and its weight in the world's repair (the weights of a world add up to 100).
+    std::string mission;
+    int weight = 0;
 };
 
 /// The raid metadata of one sub-zone (LevelData::metadata["raid"]).
@@ -212,6 +217,13 @@ struct ZoneRules {
     /// 2.78: the way through the zone before a lair (metadata.raid.route, pixels): the distance left to the
     /// lair's passage is measured along it (the raids' HUD, « Passage vers l'antre : 124 m »).
     std::vector<Vec2> route;
+    /// Raid 2 (docs/HORLOGER.md): the missions of a world (metadata.raid.missions) and its central well.
+    std::vector<MissionRules> missions;
+    WellInfo well;
+    /// Raid 2: where its boss will appear (metadata.raid.arena « boss », « boss_at »: the enemy « jardinier »…), read by
+    /// nothing yet: the arena stays sealed until its boss comes.
+    std::string arenaBoss;
+    Vec2 arenaBossAt;
 };
 
 class Branch {
@@ -235,11 +247,20 @@ public:
     static const std::vector<const Branch*>& testable();
     /// A branch of testable() by its id (« asterion_crane », « essai_jardinier ») or its part (« crane »), null when none.
     static const Branch* testableById(const std::string& idOrPart);
+    /// A branch of the titan by its id (all()), or a world of raid 2 (« horloger_<dir> »: builtin), or a trial arena
+    /// (trials()), null when unknown.
+    static const Branch* byId(const std::string& id);
     /// 2.68: the links of the titan (titan.json) that act on this branch, and its revision.
     void attachTitan(const Json& titan);
 
     std::string id, name, gigaboss;
     std::string part = "bras_droit";  // the titan's part (its data folder)
+    /// Raid 2 (« L'Horloger », docs/HORLOGER.md): « horloger » for a world of the Échappement (data/raids/horloger/<dir>,
+    /// parts « horloger_<dir> »: Branch::builtin), « asterion » otherwise. A world has missions (role « mission »), a
+    /// repair (their weights done) and the lock « repair » (its portal), its law of time stopped once repaired.
+    std::string raid = "asterion";
+    bool horloger() const { return raid == "horloger"; }
+    std::string law, calm;  // its law of time, and the same calmed (horloger.json)
     int revision = 0;
     int titanRevision = 0;
     std::map<std::string, LockText> lockTexts;
@@ -282,6 +303,11 @@ public:
 
     // --------------------------------------------------------------- rules of a state
     static bool done(uint32_t mask, int index) { return index >= 0 && index < 32 && (mask >> index) & 1u; }
+    /// Raid 2: the world's repair in `mask` (0 to 100: the weights of its missions done), whether it is whole (every
+    /// mission done), and its missions in the order of the catalog.
+    int repair(uint32_t mask) const;
+    bool repaired(uint32_t mask) const;
+    std::vector<const ObjectiveInfo*> missions() const;
     int generators(uint32_t mask) const;
     bool shortcut(uint32_t mask) const;
     bool lockOpen(const std::string& lock, uint32_t mask) const;

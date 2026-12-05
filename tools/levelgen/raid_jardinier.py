@@ -82,7 +82,12 @@ def rules(A, boss, objective, ax0, ax1, keys):
     }
 
 
-def lair(A, spec, n, low=None, objective="jardinier", music="music/mycelia_boss.ogg"):
+MUSIC = "music/mycelia_boss.ogg"
+SIGN = ("Le Jardinier, gardien de la Serre d'Avant. Quittez le coin de ses cisailles ; tenez ses quatre remontoirs ensemble.",
+        "The Gardener, keeper of the Serre d'Avant. Leave the wedge of its shears; hold its four winding keys together.")
+
+
+def lair(A, spec, n, low=None, objective="jardinier", music=MUSIC):
     """The lair zone `n` of `spec` (A: the raid's module: Zone, tr, T): the antechamber, its arena, its fight."""
     T, tr = A.T, A.tr
     F = FLOOR
@@ -94,11 +99,23 @@ def lair(A, spec, n, low=None, objective="jardinier", music="music/mycelia_boss.
     L.data["bossMusic"] = music
     z.west(low=low, y=F, start=low is None)
     x0 = z.flat(28)
-    L.sign(x0 + 6, F, tr("Le Jardinier, gardien de la Serre d'Avant. Quittez le coin de ses cisailles ; tenez ses quatre remontoirs ensemble.",
-                         "The Gardener, keeper of the Serre d'Avant. Leave the wedge of its shears; hold its four winding keys together."))
+    L.sign(x0 + 6, F, tr(*SIGN))
     L.light(x0 + 14, F - 6, "#ffd27a", 140, flicker=0.3)
     L.decor(th["deco_tall"][0], x0 + 2, F)
     L.emitter(x0 + 14, F - 16, x0 + 28, F, "fireflies", 2.5)
+    fight(A, z, th, objective, music)
+    return z.save()
+
+
+def fight(A, z, th, objective="jardinier", music=MUSIC):
+    """The Gardener's arena from z.x (its arch, its glass vault, its storeys, its four winding keys, its hidden health orbs)
+    and its fight (the boss, its combat, the objective `objective` when it falls, its phases' events, metadata.raid.arena and
+    .gigaboss): the trial arena's lair and the Serre d'Avant's arena (tools/levelgen/raid_horloger.py) alike.
+    Returns (the boss's object id, its place in pixels)."""
+    T, tr = A.T, A.tr
+    F = FLOOR
+    L = z.L
+    L.data.setdefault("bossMusic", music)
     dx = z.x
     z.slab(dx, 6, dx + 2, F - 12)  # the arch over the way in
     ax0, ax1 = dx + 2, dx + 2 + ARENA_W
@@ -129,6 +146,7 @@ def lair(A, spec, n, low=None, objective="jardinier", music="music/mycelia_boss.
         L.data["objects"][-1]["props"] = {"amount": 4, "hidden": True}
         orbs.setdefault(ph, []).append(L.data["objects"][-1]["id"])
     boss = L.enemy("jardinier", ax0 + 120, F, patrol_tiles=40, face_left=True, dormant=True, boss=True)
+    boss_at = [(ax0 + 120) * T, F * T]
     L.combat(ax0 + 1, 6, ax1, F, waves=boss, lock=False, music=music)
     L.data["objects"][-1]["props"]["announce"] = False
     z.objective(objective, boss, "killed")
@@ -152,7 +170,7 @@ def lair(A, spec, n, low=None, objective="jardinier", music="music/mycelia_boss.
     # More footholds on every storey (none over the keys' planters).
     keep = [(hw - 8, F - 34, hw + 9, F - 26), (he - 9, F - 34, he + 8, F - 26)]
     z.L.footholds(ax0 + 2, ax1 - 2, [F - k for k in STOREYS], z.th["ledge"], keep=keep)
-    return z.save()
+    return boss, boss_at
 
 
 def A_places(T, points, w=3):

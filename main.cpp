@@ -42,6 +42,9 @@
 //                           2.77, headless only: « Simuler un raid complet » (local, nothing sent)
 //   --raid-sim-menu         2.77, headless only: its settings (ADMINISTRATION › Raids › Tester Asterion)
 //   --raid-contrib          2.78, with --raid-test: the contributions table opens at the first zone finished
+//   --horloger-dome         raid 2, headless only: LE DÔME of « L'Horloger » in the administrators' local test (no account;
+//                           nothing is sent); --horloger-state <part>=<mask>[,…] gives worlds a state first (missions
+//                           done: the bits of their catalog), also to a --raid-test of a world (« horloger_serre »)
 //   --stats [<section>]     open the player's statistics (0 overview ... 5 data and saves)
 //   --stats-day <YYYY-MM-DD>
 //                           count the runs of this session on that day (automated checks of the
@@ -138,6 +141,8 @@
 #include "ui/screens/ReplayCompareNav.h"
 #include "ui/screens/ContentSyncScene.h"
 #include "ui/screens/AsterionFilm.h"
+#include "ui/screens/HorlogerDome.h"
+#include "game/raid/Horloger.h"
 #include "ui/screens/CosmeticFx.h"
 #include "ui/screens/BossStoryScene.h"
 
@@ -752,6 +757,16 @@ int main(int argc, char** argv) {
     for (const auto& a : args)
         if (a.size() > 9 && (a.rfind("cosmic://", 0) == 0 || a.rfind("COSMIC://", 0) == 0)) joinLink = a.substr(0, 200);
 
+    // Raid 2 (captures): --horloger-state <part>=<mask>[,…]: the worlds' states of the local test (missions done).
+    if (std::string hs = value("--horloger-state"); !hs.empty() && cfg.headless)
+        for (size_t a = 0, b; a < hs.size(); a = b + 1) {
+            b = hs.find(',', a);
+            if (b == std::string::npos) b = hs.size();
+            const std::string item = hs.substr(a, b - a);
+            const size_t eq = item.find('=');
+            if (eq != std::string::npos) raid::localMasks()[item.substr(0, eq)] = static_cast<uint32_t>(std::strtoul(item.c_str() + eq + 1, nullptr, 0));
+        }
+
     std::string level = value("--level");
     if (!importFile.empty() || has("--workshop")) {
         app.pushScene(makeContentManager(game, importFile));
@@ -941,6 +956,13 @@ int main(int argc, char** argv) {
         t.adminBot = has("--raid-bot");  // raid « L'Horloger »: seat 0 played by the AI from the start (captures)
         app.pushScene(makeMainMenu(game));
         app.pushScene(makeRaidTest(game, t));
+    } else if (has("--horloger-dome") && cfg.headless) {
+        // Raid 2, captures (headless only): the Dôme in the administrators' local test, nothing launched.
+        app.pushScene(makeMainMenu(game));
+        HorlogerDomeSetup s;
+        s.test.capture = true;
+        s.test.players = 8;
+        app.pushScene(makeHorlogerDome(game, s));
     } else if (has("--raid-sim-menu") && cfg.headless) {
         // 2.77, captures (headless only): the settings of « Simuler un raid complet » (nothing is launched).
         app.pushScene(makeMainMenu(game));

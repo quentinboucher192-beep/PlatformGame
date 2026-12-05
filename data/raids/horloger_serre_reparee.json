@@ -1,0 +1,44 @@
+{
+ "format": "cosmic.film",
+ "version": 1,
+ "comment": "Written by tools/levelgen/raid_horloger.py: the film of a world of the Horloger repaired (docs/HORLOGER.md), played to every player of an instance in the world at the step its repair reaches 100 %. Its scenes are in the file next to it.",
+ "boss": "horloger",
+ "kind": "film",
+ "title": "LA SERRE D'AVANT EST RÉPARÉE",
+ "color": "#3fa85a",
+ "accent": "#39f0d8",
+ "music": "music/mecanisme_balancier.ogg",
+ "scenes": "raids/horloger_serre_reparee_scenes.json",
+ "shots": [
+  {
+   "scene": "rouages",
+   "duration": 7.0,
+   "text": "Les pièces reprennent leur place. Le mécanisme repart."
+  },
+  {
+   "scene": "monde",
+   "duration": 7.0,
+   "text": "La Serre d'Avant : les lianes poussent de nouveau à leur rythme."
+  },
+  {
+   "scene": "portail",
+   "duration": 7.0,
+   "text": "",
+   "titles": [
+    {
+     "t": 0.8,
+     "to": 6.6,
+     "text": "LA SERRE D'AVANT EST RÉPARÉE",
+     "subtitle": "Le portail du puits est ouvert",
+     "pos": [
+      0.5,
+      0.36
+     ],
+     "width": 0.84,
+     "size": 60,
+     "color": "#c8ffb0"
+    }
+   ]
+  }
+ ]
+}

@@ -102,8 +102,17 @@ public:
     bool tempoWarning() const { return tempoWarn_; }
     float surgeTempo() const { return surge_; }
     bool slumped() const { return slumped_; }
+    /// Its health shared by every instance that fights it (a guardian of the Horloger, docs/HORLOGER.md): what the other
+    /// instances took (RAID_STATE, taken here at the same step on every computer) and this instance's own part, in
+    /// ten-thousandths of its health; it falls once for all.
+    int sharedOwn() const override { return own_; }
+    float sharedEvery() const override { return reportEvery_; }
+    int sharedOthers() const { return applied_; }
+    static constexpr int kUnits = 10000;
 
 private:
+    void applyShared(GameWorld& w, Gigaboss& g, Enemy& b);
+    void updateOwn(const Enemy& b);
     void stepTempo(GameWorld& w, Gigaboss& g, Enemy& b, int phase, bool bare);
     void stepCuts(GameWorld& w, Contributions& c, Gigaboss& g, Enemy& b, int phase);
     void stepVines(GameWorld& w, Contributions& c, Gigaboss& g, Enemy& b, int phase);
@@ -144,6 +153,8 @@ private:
     uint32_t tocks_ = 0;  // its ticks heard (tick, tock…)
     bool surging_ = false, tempoWarn_ = false, tempoSaid_ = false, bramblesSaid_ = false, guardSaid_ = false, slumped_ = false;
     Vec2 slumpAt_;
+    int applied_ = 0, own_ = 0;  // the shared health: the others' part taken here, this instance's own
+    float reportEvery_ = 10.0f;
 };
 
 }  // namespace cosmic::raid

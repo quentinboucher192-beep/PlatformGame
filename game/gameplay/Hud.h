@@ -1,8 +1,8 @@
 #pragma once
 
 #include <array>
+#include <optional>
 #include <string>
-#include <utility>
 #include <vector>
 
 #include "engine/rendering/Renderer.h"
@@ -210,13 +210,19 @@ public:
     const std::vector<Rect>& teamLabelRects() const { return teamLabels_; }
     /// Team panel's height for `players` rows (layout checks).
     static float teamPanelHeight(float unit, int players, int notices);
+    /// A label anchored in the world (a name over a player) where `box` wishes it: moved up past `taken` (the labels already
+    /// placed), then off `panels` (the HUD's panels, its titles): slid beside the one it meets by less than its own width,
+    /// else not shown (nullopt); never out of the screen (`top`: the margin over it). Without panels: as before 2.124.
+    static std::optional<Rect> placeWorldLabel(Rect box, const std::vector<Rect>& taken, const std::vector<Rect>& panels, float screenW, float screenH,
+                                               float gap, float top);
 
 private:
     TeamInfo team_;
     bool raidView_ = false;
+    std::vector<Rect> hintAvoid_;  // setHintAvoid
+    std::vector<Rect> titleRects_;  // titleRects
     Rect teamPanel_;
     std::vector<Rect> teamLabels_;  // 2.79
-    std::vector<Rect> labelKeepOut_;  // the screen's own panels (setLabelKeepOut)
     std::vector<size_t> teamHints_;
     std::vector<float> teamAt_;  // each player's place on the route (0..1)
     void drawTeamPanel(UIContext& ui, GameWorld& w, const GameplaySettings& settings);
@@ -236,9 +242,13 @@ public:
     /// it in a GameWorld::PlayerScope of this computer's player) in place of the team panel; the
     /// raid scene draws the group panel of 8 itself. Names over the players stay.
     void setRaidView(bool on) { raidView_ = on; }
-    /// Raid « L'Horloger »: the panels a screen draws over the world after the HUD (the raids' minimap, objectives,
-    /// chat…): the names over the players never go under them (a name they would cover is not drawn). Display only.
-    void setLabelKeepOut(std::vector<Rect> rects) { labelKeepOut_ = std::move(rects); }
+    /// Raid 2 (the raids' HUD): its panels (the chat, the group…) a hint keeps off: narrower, then on two lines, centred
+    /// between them; the names over the players keep off them too (beside one, a little, else not shown). Empty (solo,
+    /// co-op): the hints and the names as before.
+    void setHintAvoid(const std::vector<Rect>& rects) { hintAvoid_ = rects; }
+    /// The raids' HUD: the titles drawn at the last frame (a guardian's phase, its rage: their text): what is written over the
+    /// world keeps off them.
+    const std::vector<Rect>& titleRects() const { return titleRects_; }
 };
 
 }  // namespace cosmic

@@ -691,6 +691,13 @@ void AdminRaids::drawTest(const Rect& r) {
             return;  // the list open: its choice first (nothing under it to click by mistake)
         }
     }
+    // Raid 2: a raid of worlds chosen in its hub (the catalogue says so): its own test, the Dôme in local.
+    if (const raid::CatalogEntry* tested = cat.empty() ? nullptr : &cat[static_cast<size_t>(std::clamp(testRaid_, 0, static_cast<int>(cat.size()) - 1))];
+        tested && tested->hub == "dome") {
+        ui.popId();
+        drawDomeTest({r.x, top, r.w, r.bottom() - top}, tested->name);
+        return;
+    }
     {
         // 2.77: one zone of a branch, or the whole clan raid simulated (every branch, then the heart).
         std::vector<bool> on{testMode_ == 0, testMode_ == 1};
@@ -807,6 +814,53 @@ void AdminRaids::drawTest(const Rect& r) {
                        FontFace::Body, 13, w,
                        std::max(0, static_cast<int>((r.bottom() - ui.s(8) - y) / ui.s(18)))  /* 2.80: never past the panel */),
               {x, y}, 13, ui.s(18), kDim);
+    ui.popId();
+}
+
+// The hub of a raid whose worlds are chosen in it (its catalogue's « hub »), in the administrators' local test: defined with
+// that hub's screen (this screen names no raid: everything comes from the catalogue).
+std::unique_ptr<Scene> makeRaidHub(GameServices& g, const std::string& hub, RaidTestSetup test);
+
+void AdminRaids::drawDomeTest(const Rect& r, const std::string& title) {
+    UIContext& ui = g_.ui;
+    ui.pushId("dometest");
+    const float x = r.x + ui.s(14), w = r.w - ui.s(28), gap = ui.s(10), rowH = ui.s(44);
+    const float half = (w - gap) * 0.5f;
+    float y = r.y;
+    static const std::vector<std::string> kPlayers = {"0 (vous seul)", "1", "2", "3", "4", "5", "6", "7"};
+    static const std::vector<std::string> kSkills = {"Débutant", "Confirmé", "Expert"};
+    ui.cycle("players", {x, y, w, rowH}, "Joueurs simulés (sans vous)", testPlayers_, kPlayers);
+    y += rowH + gap;
+    ui.cycle("skill", {x, y, w, rowH}, "Niveau des joueurs simulés", testSkill_, kSkills);
+    y += rowH + gap;
+    y = difficultyRow({x, y, w, rowH}) + gap;  // titan 13
+    bool inv = g_.settings.gameplay.adminInvincible;
+    if (ui.toggle("invincible", {x, y, half, rowH}, "Invincible (admin) · non classé", inv)) {
+        g_.settings.gameplay.adminInvincible = inv;
+        g_.saveSettings();
+    }
+    UIContext::ButtonStyle bs;
+    bs.primary = true;
+    const std::string open = "Ouvrir le Dôme (test local)";
+    bs.fontSize = ui.fitFont(open, FontFace::Bold, 18, half - ui.s(20));
+    if (cframe::button(ui, "dome", {x + half + gap, y, half, rowH}, open, bs)) {
+        RaidTestSetup t;
+        t.players = 1 + testPlayers_;
+        t.skill = testSkill_;
+        t.difficulty = testDifficulty_ + 1;
+        t.invincible = g_.settings.gameplay.adminInvincible;
+        if (auto hub = makeRaidHub(g_, "dome", t)) g_.app.pushScene(std::move(hub));
+    }
+    y += rowH + ui.s(10);
+    const std::string text = title + " : le Dôme et ses six mondes. Chaque monde ouvert se joue comme le test d'une zone : vous et vos joueurs simulés, "
+                             "ses missions, ses embuscades et ses mini-boss, son portail et son vestiaire, jusqu'à la porte scellée de son gardien. "
+                             "L'état de chaque monde (missions faites, réparation) reste pour la session. Réservé aux administrateurs tant que le raid "
+                             "n'est pas complet : le serveur n'en publie aucun événement.";
+    const float lineH = ui.s(18);
+    const int lines = std::max(0, static_cast<int>((r.bottom() - ui.s(34) - y) / lineH));
+    y += drawLines(ui, wrap(ui, text, FontFace::Body, 13, w, lines), {x, y}, 13, lineH, kDim) + ui.s(6);
+    if (y + ui.s(22) <= r.bottom())
+        fit(ui, "TEST LOCAL — rien n'est envoyé : aucun appel réseau, aucun résultat, aucune récompense.", {x, y + ui.s(10)}, 13, w, kGold, FontFace::Bold);
     ui.popId();
 }
 
