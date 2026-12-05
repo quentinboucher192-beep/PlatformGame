@@ -3037,8 +3037,9 @@ public:
         placeBanner(w);       // 2.77.2: this player down / the group wiped (the notifications under it)
         placePassageWait(w);  // 2.80: a passage waiting for the players of this zone (under the banner)
         drawNoticesHud(w);    // 2.75.5
-        if (branch_->horloger() && shown(E::Heart)) {
-            // Raid 2: the world's repair for every group, in the place of a boss's shared health (Paramètres › HUD › « Raids »).
+        if (branch_->horloger() && !branch_->missions().empty() && shown(E::Heart)) {
+            // Raid 2: the world's repair for every group, in the place of a boss's shared health (Paramètres › HUD › « Raids »);
+            // a gigaboss's trial arena has no world to repair (no missions): no bar.
             const Rect r = at(E::Heart);
             horlogerview::drawRepairBar(ui, r, k(E::Heart), horlogerview::repairBar(*run_));
             hudRects_.push_back(r);
@@ -3313,7 +3314,9 @@ public:
                     const Rect src = vents_->frameRect(*c, f);
                     r.drawTexture(*vents_->texture, &src, dst);
                 }
-            if (fighting && !v.closed && gb.holdRatio(k) > 0.0f) {
+            // Raid « L'Horloger »: a gigaboss whose rules say « textured » draws its places itself, in textures only (the
+            // Colosse de givre: its pendulums and the frost filling round them), never this ring.
+            if (fighting && !v.closed && gb.holdRatio(k) > 0.0f && !gb.rules()->extra.value("textured", false)) {
                 const Vec2 c = view.toScreen({v.area.center().x, v.area.y - 30.0f});
                 const float rad = 14.0f * view.scale;
                 r.drawRing(c, rad, 3.0f * view.scale, Color{40, 30, 30, 200});
@@ -3484,16 +3487,23 @@ public:
                     break;
                 }
                 case K::Clip: {
-                    // Raid « L'Horloger »: a clip stretched over its area (tiled every `width` px): a vine growing, the brambles.
-                    if (!vents_ || !vents_->texture) break;
-                    const AnimationClip* cl = vents_->clip(m.clip);
+                    // Raid « L'Horloger »: a clip stretched over its area (tiled every `width` px): a vine growing, the brambles;
+                    // from a sheet of its own when it names one (the Colosse's marks of frost).
+                    AnimationSetPtr sheet = vents_;
+                    if (!m.sheet.empty()) {
+                        auto& slot = markSheets_[m.sheet];
+                        if (!slot) slot = g_.app.resources().animation(m.sheet);
+                        sheet = slot;
+                    }
+                    if (!sheet || !sheet->texture) break;
+                    const AnimationClip* cl = sheet->clip(m.clip);
                     if (!cl) break;
                     const int fc = std::max(1, cl->frameCount());
                     const int f = m.strong ? static_cast<int>(clock_ * 6.0f) % fc
                                            : std::clamp(static_cast<int>(std::lround(std::clamp(m.progress, 0.0f, 1.0f) * static_cast<float>(fc - 1))), 0, fc - 1);
-                    const Rect src = vents_->frameRect(*cl, f);
+                    const Rect src = sheet->frameRect(*cl, f);
                     if (m.width <= 0.0f) {
-                        r.drawTexture(*vents_->texture, &src, sr, Color::white(), BlendMode::Alpha, m.flip);
+                        r.drawTexture(*sheet->texture, &src, sr, Color::white(), BlendMode::Alpha, m.flip);
                         break;
                     }
                     // Tiles from the wall side, the last one cut to the area's edge.
@@ -3503,7 +3513,7 @@ public:
                         s2.w = src.w * wTile / m.width;
                         if (m.flip) s2.x = src.x + src.w - s2.w;
                         const float wx = m.flip ? m.area.right() - x - wTile : m.area.x + x;
-                        r.drawTexture(*vents_->texture, &s2, view.toScreen({wx, m.area.y, wTile, m.area.h}), Color::white(), BlendMode::Alpha, m.flip);
+                        r.drawTexture(*sheet->texture, &s2, view.toScreen({wx, m.area.y, wTile, m.area.h}), Color::white(), BlendMode::Alpha, m.flip);
                     }
                     break;
                 }
@@ -4885,6 +4895,8 @@ public:
     bool noticesShown_ = false;
     WorldView view_;
     AnimationSetPtr vents_;     // 2.68: the sheet of its vents
+    std::map<std::string, AnimationSetPtr> markSheets_;  // raid « L'Horloger »: the marks' own sheets (BossMark::sheet)
+
     std::string ventsPath_;     // 2.69: whose (each gigaboss its own: rules().fx)
     float waiting_ = 0.0f, clock_ = 0.0f;
     std::string fail_, endReason_;

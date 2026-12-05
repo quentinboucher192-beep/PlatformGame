@@ -1,0 +1,56 @@
+{
+ "texture": "sprites/enemies/colosse_givre_marques.png",
+ "frameWidth": 64,
+ "frameHeight": 64,
+ "pivot": [
+  32,
+  32
+ ],
+ "clips": {
+  "marque_sol": {
+   "row": 0,
+   "count": 8,
+   "fps": 8,
+   "loop": false
+  },
+  "cible": {
+   "row": 1,
+   "count": 8,
+   "fps": 8,
+   "loop": false
+  },
+  "trace": {
+   "row": 2,
+   "count": 4,
+   "fps": 8,
+   "loop": true
+  },
+  "balancier": {
+   "row": 3,
+   "count": 8,
+   "fps": 8,
+   "loop": true
+  },
+  "balancier_gele": {
+   "row": 4,
+   "count": 2,
+   "durations": [
+    0.9,
+    0.2
+   ],
+   "loop": true
+  },
+  "bise": {
+   "row": 5,
+   "count": 4,
+   "fps": 10,
+   "loop": true
+  },
+  "jauge": {
+   "row": 6,
+   "count": 8,
+   "fps": 8,
+   "loop": false
+  }
+ }
+}

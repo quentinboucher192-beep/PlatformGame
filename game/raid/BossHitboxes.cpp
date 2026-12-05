@@ -50,6 +50,7 @@ std::string plateName(const std::string& routine, const std::string& key) {
     if (routine == "heartbreaker") return "Côtes";
     if (routine == "coeur") return "Artères";
     if (routine == "jardinier") return "Remontoirs";  // raid « L'Horloger »: the Jardinier's winding keys
+    if (routine == "colosse") return "Balanciers gelés";  // raid « L'Horloger »: the Colosse de givre's frozen pendulums
     return "Évents";
 }
 
