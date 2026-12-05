@@ -10,6 +10,7 @@
 #include <SDL3/SDL.h>
 
 #include <algorithm>
+#include <bit>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -857,7 +858,7 @@ TEST_CASE("horloger simulated raid: 8 simulated players do the Serre's ambushes 
     const WorldRun r = playWorld(s, 0, 8, 40 * 60 * kSimHz, true, false);
     CHECK(r.took > 0);
     CHECK(r.doneMissions == static_cast<int>(b.missions().size()));
-    CHECK(r.doneAmbushes == __builtin_popcount(bitsOf(b, "ambush")));
+    CHECK(r.doneAmbushes == std::popcount(bitsOf(b, "ambush")));
     CHECK(b.repaired(r.state));
     CHECK(!Branch::done(r.state, b.objectiveIndex("serre_jardinier")));  // its guardian: next version
     // The arena's door stays shut: sealed, whoever stands before it.
