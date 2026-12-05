@@ -81229,6 +81229,12 @@
    ]
   },
   {
+   "fr": "TAS : les conseils à l'IA comprennent plus de mots — fautes de frappe corrigées et montrées (glisade → glissade), formes des verbes, nombres en lettres, durées en ms ou en secondes, jargon (DJ, short hop, full hop, coyote…) — et des nuances qui changent vraiment ce qu'elle essaie : « pas de glissade », « sans dash », « un peu plus tôt », « 3 images plus tôt », « garde le même saut », « glissade puis double saut », « dash pendant le saut » ; ce qu'elle ne peut pas jouer est dit en orange.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "TAS : les états sauvegardés de la recherche (cosmic_tas) sont vérifiés pas à pas et sans dépendre de la mémoire inutilisée, sous Windows comme sous Linux.",
    "where": [
     "data/news/changelog.json"
@@ -81266,6 +81272,12 @@
   },
   {
    "fr": "TAS : une mémoire des configurations de saut déjà résolues, pour tous les niveaux : retrouvée, une configuration est rejouée aussitôt au lieu d'être cherchée à nouveau.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "TAS : « Voulais-tu dire… » sous un mot pas compris, « Mots compris » (le dictionnaire des conseils, en français et en anglais) et « Apprendre ce mot » (gardé sur cet ordinateur).",
    "where": [
     "data/news/changelog.json"
    ]
