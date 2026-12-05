@@ -1,0 +1,13 @@
+{
+  "texture": "sprites/enemies/sentinelle_cadran_fx.png",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "pivot": [32, 32],
+  "clips": {
+    "chiffres": {"row": 0, "count": 12, "fps": 1, "loop": false},
+    "chiffre_eclat": {"row": 1, "count": 2, "durations": [0.08, 0.2], "loop": false},
+    "case_sure": {"row": 1, "count": 6, "start": 2, "fps": 8, "loop": true},
+    "case_alerte": {"row": 1, "count": 4, "start": 8, "fps": 8, "loop": true},
+    "etincelle": {"row": 2, "count": 4, "fps": 14, "loop": false}
+  }
+}

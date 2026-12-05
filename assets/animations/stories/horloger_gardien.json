@@ -1,8 +1,8 @@
 {
   "texture": "stories/horloger/gardien.png",
-  "frameWidth": 150,
-  "frameHeight": 180,
-  "pivot": [75, 179],
+  "frameWidth": 300,
+  "frameHeight": 290,
+  "pivot": [150, 289],
   "clips": {
     "serre": {"row": 0, "count": 12, "fps": 10, "loop": true},
     "glacier": {"row": 1, "count": 12, "fps": 10, "loop": true},

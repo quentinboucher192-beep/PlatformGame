@@ -1,0 +1,15 @@
+{
+  "texture": "sprites/enemies/bibliothecaire_fx.png",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "pivot": [32, 32],
+  "clips": {
+    "page": {"row": 0, "count": 6, "fps": 14, "loop": true},
+    "page_figee": {"row": 0, "count": 2, "start": 6, "fps": 2, "loop": true},
+    "sceau": {"row": 1, "count": 6, "fps": 8, "loop": false},
+    "encre": {"row": 1, "count": 4, "start": 6, "fps": 12, "loop": false},
+    "loupe": {"row": 2, "count": 4, "fps": 8, "loop": false},
+    "fige": {"row": 2, "count": 6, "start": 4, "fps": 12, "loop": false},
+    "bras_brise": {"row": 3, "count": 4, "fps": 10, "loop": false}
+  }
+}
