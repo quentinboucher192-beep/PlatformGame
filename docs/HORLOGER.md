@@ -290,9 +290,9 @@ le Dôme les montre **fermés** avec leur raison ; le serveur refuse d'y entrer.
 
 Les cinq autres mondes et leurs cartes ; les dix-huit mécanismes d'horlogerie (arrivés en 2.124 comme objets de niveau)
 placés dans les mondes ; les combats des cinq autres gardiens (dessinés en 2.124, §11 ; celui du Jardinier est au §12) ; la
-route finale et l'Innommé ; puis l'ouverture au public. Côté serveur, un rapport « objective » de l'objectif d'un gardien
-reste accepté par le consensus comme tout objectif : le jeu ne l'envoie plus, le serveur devrait le refuser (le gardien ne
-tombe que par les parts « world_boss »).
+route finale et l'Innommé ; puis l'ouverture au public. Côté serveur (2.126), un rapport « objective » de l'objectif d'un
+gardien est **refusé** (`server/src/raidZones.ts`, testé dans `raidHorloger.test.ts`) : le gardien ne tombe que par les parts
+« world_boss » de sa vie partagée, jamais parce qu'un jeu le dit.
 
 ## 11. Les gigaboss de l'Horloger dessinés (2.124)
 

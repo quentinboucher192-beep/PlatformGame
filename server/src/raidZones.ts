@@ -572,6 +572,8 @@ export async function report(ctx: Ctx): Promise<Response> {
         if (obj.zone !== zone) return reject("objectif d'une autre zone");
         // Raid 2: a mission is reported as one (with who took part), never as another objective, and the other way round.
         if (world && (kind === "mission") !== isMission(world, obj.id)) return reject(kind === "mission" ? "pas une mission de ce monde" : "une mission se rapporte en « mission »");
+        // Raid 2: a world's guardian falls by its shared health only (« world_boss »), never by an objective a game reports.
+        if (world && (obj as { role?: string }).role === "gigaboss") return reject("le gardien ne tombe que par sa vie partagée (« world_boss »)");
         if (kind === "mission" && world) {
             // Raid 2: a mission waits for the ambushes before it (its gates): accepted for the world, or by this instance itself.
             const waits = world.objectives.find((o) => o.id === obj!.id)?.ambushes ?? [];

@@ -299,6 +299,14 @@ describe("raid 2: L'Horloger", () => {
         expect(after.body.data.worlds[0].boss.state).toBe("eveille");
         // Outside its arena: refused.
         expect((await A.send(a.players[0]!, { kind: "world_boss", zone: 1, damage: 1000 })).body.data.status).toBe("rejected");
+        // Never by an objective report: a game cannot make the guardian fall without its shared health.
+        const giga = SERRE.objectives.find((o) => o.role === "gigaboss")!;
+        for (const p of a.players) {
+            const r = await A.send(p, { kind: "objective", objective: giga.id, zone: giga.zone });
+            expect(r.body.data.status).toBe("rejected");
+            expect(r.body.data.reason).toContain("vie partagée");
+        }
+        expect((await api("GET", `${V}/raids/events/${ev}/horloger`, { token: a.players[0]!.token })).body.data.worlds[0].boss.state).toBe("eveille");
         // Each instance's part by its majority, the largest kept; the relay gives the others' part.
         for (const p of a.players) expect((await A.send(p, { kind: "world_boss", zone: arena, damage: 6000 })).status).toBe(200);
         for (const p of a.players) await A.send(p, { kind: "world_boss", zone: arena, damage: 4000, tick: TICK + 10 });

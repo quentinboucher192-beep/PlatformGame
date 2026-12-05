@@ -46802,6 +46802,12 @@
    ]
   },
   {
+   "fr": "le gardien ne tombe que par sa vie partagée (« world_boss »)",
+   "where": [
+    "server/src/raidZones.ts"
+   ]
+  },
+  {
    "fr": "Le genou du titan, tenu par deux rotules à briser ensemble, à 3 s près : le groupe se partage ; des puits de gravité y écrasent tout.",
    "where": [
     "data/raids/asterion/jambe_gauche/zone_4.json"
@@ -69431,6 +69437,12 @@
    ]
   },
   {
+   "fr": "Quatre remontoirs à tenir ensemble bloquent son ressort : il prend alors bien plus de dégâts et ses points faibles sont à nu.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Quatrième étage, est",
    "where": [
     "data/raids/horloger/serre/zone_1.json"
@@ -70195,6 +70207,12 @@
    "fr": "RAID {0} · ses Gigaboss",
    "where": [
     "ui/screens/BossStatsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Raid « L'Horloger » : le Jardinier garde la Serre d'Avant. Ses cisailles balaient l'arène, ses graines deviennent des lianes en deux secondes, ses ronces avancent depuis les murs, puis il accélère le temps de toute la serre.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -77083,6 +77101,12 @@
    ]
   },
   {
+   "fr": "Sa fiche et ses statistiques : attaques dépliables, six mécanismes avec leur schéma animé, sa vie de 2 à 8 joueurs.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Sa flamme vire au bleu !",
    "where": [
     "data/enemies/pyrrhax.json"
@@ -77186,6 +77210,12 @@
   },
   {
    "fr": "Sa vie est partagée : chaque instance joue sa propre partie, mais ce qu'elle arrache au Cœur (validé par le consensus de ses joueurs) s'additionne sur le serveur à celui de toutes les autres, et chaque groupe voit la part des autres lui être retirée au même instant sur tous ses écrans. Il tombe pour tous quand sa vie partagée est éteinte : la victoire est validée par le serveur, une seule fois, même si deux groupes portent le dernier coup ensemble.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Sa vie est partagée par tous les groupes : il ne tombe qu'une fois, et le Dôme le dit alors « tombé ». Le serveur refuse toute chute qui ne vient pas de sa vie partagée.",
    "where": [
     "data/news/changelog.json"
    ]
