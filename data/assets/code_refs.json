@@ -76,6 +76,7 @@
    "editors/level_editor/LevelEditorViewport.cpp": 1,
    "game/gameplay/GameWorld.cpp": 1,
    "game/gameplay/GameWorldTeam.cpp": 1,
+   "game/gameplay/entities/ClockworkTime.cpp": 1,
    "packaging/DependencyCollector.cpp": 1,
    "ui/screens/AdminCreations.cpp": 1,
    "ui/screens/ChallengeRewardsUi.cpp": 1,
@@ -319,6 +320,7 @@
   "sounds/crumble.wav": {
    "game/enemies/EnemyMechanics.cpp": 1,
    "game/enemies/PhoenixAttacks.cpp": 1,
+   "game/gameplay/entities/ClockworkNature.cpp": 1,
    "game/gameplay/entities/PlatformEntities.cpp": 3
   },
   "sounds/dash.wav": {
@@ -382,6 +384,7 @@
    "game/player/PlayerActions.cpp": 1
   },
   "sounds/freeze.wav": {
+   "game/gameplay/entities/ClockworkTime.cpp": 1,
    "game/player/PlayerActions.cpp": 1,
    "game/powers/PowersSanctuary.cpp": 1
   },
@@ -462,6 +465,7 @@
   },
   "sounds/lever.wav": {
    "game/enemies/TitanAttacks.cpp": 2,
+   "game/gameplay/entities/ClockworkMachines.cpp": 1,
    "game/gameplay/entities/InteractiveEntities.cpp": 1
   },
   "sounds/mech_alarm.wav": {
@@ -525,7 +529,8 @@
   },
   "sounds/root_burst.wav": {
    "game/enemies/BossHazards.cpp": 2,
-   "game/enemies/GuardianAttacks.cpp": 1
+   "game/enemies/GuardianAttacks.cpp": 1,
+   "game/gameplay/entities/ClockworkNature.cpp": 1
   },
   "sounds/score_tick.wav": {
    "ui/screens/ResultsScene.cpp": 1
@@ -583,9 +588,19 @@
    "game/enemies/PhoenixAttacks.cpp": 1,
    "game/raid/SkullmawRoutine.cpp": 1
   },
+  "sounds/story_clang.wav": {
+   "game/gameplay/entities/ClockworkMachines.cpp": 1
+  },
   "sounds/story_egg_crack.wav": {
    "game/enemies/EnemyEgg.cpp": 2,
    "ui/screens/GiftsScene.cpp": 1
+  },
+  "sounds/story_glow.wav": {
+   "game/gameplay/entities/ClockworkNature.cpp": 1
+  },
+  "sounds/story_gong.wav": {
+   "game/gameplay/entities/ClockworkMachines.cpp": 1,
+   "game/gameplay/entities/ClockworkTime.cpp": 1
   },
   "sounds/story_heartbeat.wav": {
    "game/raid/HeartbreakerRoutine.cpp": 1
@@ -593,11 +608,23 @@
   "sounds/story_reveal.wav": {
    "game/enemies/EnemyMechanics.cpp": 1
   },
+  "sounds/story_servo.wav": {
+   "game/gameplay/entities/ClockworkMachines.cpp": 1
+  },
   "sounds/story_sing.wav": {
    "ui/screens/GiftsScene.cpp": 2
   },
   "sounds/story_stone.wav": {
+   "game/gameplay/entities/ClockworkNature.cpp": 1,
    "ui/screens/GiftsScene.cpp": 1
+  },
+  "sounds/story_tick.wav": {
+   "game/gameplay/entities/ClockworkMachines.cpp": 2,
+   "game/gameplay/entities/ClockworkTime.cpp": 1
+  },
+  "sounds/story_tock.wav": {
+   "game/gameplay/entities/ClockworkMachines.cpp": 3,
+   "game/gameplay/entities/ClockworkTime.cpp": 2
   },
   "sounds/summon.wav": {
    "game/enemies/Enemy.cpp": 1,
@@ -615,7 +642,8 @@
    "game/powers/PowersNew.cpp": 1
   },
   "sounds/thorn_wall.wav": {
-   "game/enemies/GuardianAttacks.cpp": 1
+   "game/enemies/GuardianAttacks.cpp": 1,
+   "game/gameplay/entities/ClockworkNature.cpp": 1
   },
   "sounds/timer_tick.wav": {
    "game/enemies/BossHazards.cpp": 1,

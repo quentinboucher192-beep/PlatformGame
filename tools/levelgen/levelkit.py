@@ -458,6 +458,153 @@ class Level:
         return self.obj("emitter", [x0 * T, y0 * T, (x1 - x0) * T, (y1 - y0) * T], layer,
                         {"effect": effect, "rate": rate})
 
+    # ------------------------------------------------------------ Horlogerie (simulation 23)
+    # The mechanisms of the Échappement (raid 2, docs/RAIDS.md §34, docs/LEVEL_FORMAT.md « Horlogerie »). Tiles as
+    # everywhere here; `world` is the world of the watch whose colours they take (serre, glacier, forge, ruines,
+    # archives, cadran). Each one returns its id; ids are what links them (keys, plates, loops, clocks).
+    def gear(self, cx, cy, radius_tiles=3, teeth=12, speed=40, phase=0.0, master="", active=True, solid=True,
+             world="cadran", oid=None):
+        """A gear centred on (cx, cy) whose crown (the top of its teeth) has this radius; `speed` in degrees per second
+        (negative: the other way); `master`: the id of the gear that drives it (it turns the other way)."""
+        r = radius_tiles * T
+        return self.obj("gear", [cx * T - r, cy * T - r, 2 * r, 2 * r], props={
+            "teeth": teeth, "speed": speed, "phase": phase, "master": master, "active": active, "solid": solid,
+            "world": world}, oid=oid)
+
+    def gear_train(self, cx, cy, radii, speed=40, teeth_per_tile=4, world="cadran"):
+        """Gears side by side from (cx, cy), each driven by the one before (their teeth by their size): their ids."""
+        ids, x, prev = [], cx, ""
+        for i, r in enumerate(radii):
+            if i:
+                x += radii[i - 1] + r - 0.4  # their teeth mesh
+            ids.append(self.gear(x, cy, r, teeth=max(6, int(r * teeth_per_tile)), speed=speed, master=prev, world=world))
+            prev = ids[-1]
+        return ids
+
+    def pendulum(self, x, y_pivot, length_tiles=8, width_tiles=2, amplitude=40, period=3.0, phase=0.0, grip=True,
+                 active=True, world="cadran"):
+        """A pendulum hung at (x, y_pivot); its weight (a platform `width_tiles` wide) at `length_tiles` below."""
+        return self.obj("pendulum", [x * T - width_tiles * T / 2, y_pivot * T, width_tiles * T, length_tiles * T + 8],
+                        props={"amplitude": amplitude, "period": period, "phase": phase, "grip": grip,
+                               "active": active, "world": world})
+
+    def escapement(self, x, y, w_tiles=3, h_tiles=1, step=(0, -1), steps=4, interval=1.0, move=0.12, back="pingpong",
+                   phase=0.0, solid=False, active=True, world="cadran"):
+        """A block that advances by notches: `step` (tiles) each `interval` seconds, `steps` times, then comes back."""
+        return self.obj("escapement", [x * T, y * T, w_tiles * T, h_tiles * T], props={
+            "dx": step[0] * T, "dy": step[1] * T, "steps": steps, "interval": interval, "move": move, "back": back,
+            "phase": phase, "solid": solid, "active": active, "world": world})
+
+    def escapement_stairs(self, x, y_ground, n=4, w_tiles=2, rise=1, interval=1.0, world="cadran"):
+        """A staircase climbing one step a second: `n` blocks side by side, each one notch later than the one before."""
+        return [self.escapement(x + k * w_tiles, y_ground - 1, w_tiles, 1, (0, -rise), steps=n, interval=interval,
+                                phase=k * interval, world=world) for k in range(n)]
+
+    def winding_key(self, x, y_ground, targets, duration=6.0, ramp=1.5, world="cadran"):
+        """A key standing on the ground at x: struck, it drives `targets` (ids, a list or « a, b ») for `duration`."""
+        if isinstance(targets, (list, tuple)):
+            targets = ", ".join(targets)
+        return self.obj("winding_key", [x * T - 8, y_ground * T - 24, 16, 24],
+                        props={"targets": targets, "duration": duration, "ramp": ramp, "world": world})
+
+    def time_field(self, x0, y0, x1, y1, factor=0.5, active=True, world="cadran"):
+        """A bubble (the ellipse in the rectangle) where time runs `factor` times as fast."""
+        return self.obj("time_field", [x0 * T, y0 * T, (x1 - x0) * T, (y1 - y0) * T],
+                        props={"factor": factor, "active": active, "world": world})
+
+    def flash_vine(self, x, y0, y1, form="ladder", grow=0.8, hold=1.6, wither=0.6, rest=1.2, phase=0.0, world="serre",
+                   flip=False):
+        """A vine growing and withering in a loop: a ladder from y1 up to y0 (x, one tile wide), or a bridge (form
+        « bridge »: from x0 = x to x1 = y1 on the row y0, rooted at its left; `flip`: at its right)."""
+        props = {"form": form, "grow": grow, "hold": hold, "wither": wither, "rest": rest, "phase": phase, "world": world}
+        if form == "bridge":
+            return self.obj("flash_vine", [x * T, y0 * T, (y1 - x) * T, T], props=props, flip=flip)
+        return self.obj("flash_vine", [x * T, y0 * T, T, (y1 - y0) * T], props=props)
+
+    def bud(self, x, y, w_tiles=3, radius=64, stay=2.5, regrow=2.0, world="serre"):
+        """A bud whose petals open into a platform (its top on row y) when someone comes within `radius` px."""
+        return self.obj("bud", [x * T, y * T, w_tiles * T, T], props={"radius": radius, "stay": stay, "regrow": regrow,
+                                                                      "world": world})
+
+    def thorn_wall(self, x, y0, y1, travel_tiles, speed=70, w_tiles=2, damage=1, active=False, reset=True,
+                   start_on="", world="serre"):
+        """A wall of thorns from row y0 to y1 that advances `travel_tiles` (negative: leftwards) once set off;
+        `start_on`: the id of a trigger (or plate) whose « enter » (« pressed ») sets it off."""
+        oid = self.obj("thorn_wall", [x * T, y0 * T, w_tiles * T, (y1 - y0) * T], props={
+            "dx": travel_tiles * T, "dy": 0, "speed": speed, "damage": damage, "active": active,
+            "resetOnRespawn": reset, "world": world})
+        if start_on:
+            self.event(start_on, "enter", [{"type": "activate", "target": oid}], once=False)
+        return oid
+
+    def snowflake(self, x, y, fall_tiles=12, w_tiles=2, speed=28, respawn=0.8, sway=6, phase=0.0, world="glacier"):
+        return self.obj("snowflake", [x * T, y * T, w_tiles * T, T], props={
+            "fall": fall_tiles * T, "speed": speed, "respawn": respawn, "sway": sway, "phase": phase, "world": world})
+
+    def frozen_hourglass(self, x, y_ground, radius=120, duration=4.0, cooldown=1.0, world="glacier"):
+        return self.obj("frozen_hourglass", [x * T - 12, y_ground * T - 32, 24, 32],
+                        props={"radius": radius, "duration": duration, "cooldown": cooldown, "world": world})
+
+    def time_loop(self, x0, y0, x1, y1, period=8.0, targets="", phase=0.0, world="forge", echo=False, levers=True):
+        """A loop over the rectangle; `echo`: with its echo of Nova (placed at its top left). Returns its id (and the
+        echo's id when `echo`)."""
+        oid = self.obj("time_loop", [x0 * T, y0 * T, (x1 - x0) * T, (y1 - y0) * T],
+                       props={"period": period, "targets": targets, "phase": phase, "world": world})
+        if not echo:
+            return oid
+        eid = self.nova_echo(x0 + 1, y0 + 1, oid, levers=levers, world=world)
+        return oid, eid
+
+    def nova_echo(self, x, y, loop, levers=True, world="forge"):
+        return self.obj("nova_echo", [x * T, y * T, 24, 24], props={"loop": loop, "levers": levers, "world": world})
+
+    def pressure_plate(self, x, y_ground, targets, w_tiles=2, invert=False, world="forge"):
+        """A plate on the ground (its top on row y_ground): open `targets` while someone stands on it."""
+        if isinstance(targets, (list, tuple)):
+            targets = ", ".join(targets)
+        return self.obj("pressure_plate", [x * T, y_ground * T - 8, w_tiles * T, 8],
+                        props={"targets": targets, "invert": invert, "world": world})
+
+    def rewind_stone(self, x, y, w_tiles=2, mode="approach", drop=96, rise=0.5, stay=0.0, radius=48, period=4.0,
+                     phase=0.0, world="ruines"):
+        """A block in its place (row y) that starts fallen `drop` px below and rises back (approach or cycle)."""
+        return self.obj("rewind_stone", [x * T, y * T, w_tiles * T, T], props={
+            "mode": mode, "drop": drop, "rise": rise, "stay": stay, "radius": radius, "period": period,
+            "phase": phase, "world": world})
+
+    def rewind_bridge(self, x0, x1, y, w_tiles=2, **kw):
+        """A bridge of rewind stones from x0 to x1 that rebuilds itself under the feet."""
+        return [self.rewind_stone(x, y, w_tiles, **kw) for x in range(x0, x1, w_tiles)]
+
+    def rising_rubble(self, x, y_top, y_bottom, w_tiles=2, count=3, speed=40, damage=1, phase=0.0, world="ruines"):
+        return self.obj("rising_rubble", [x * T, y_top * T, w_tiles * T, (y_bottom - y_top) * T], props={
+            "count": count, "speed": speed, "damage": damage, "phase": phase, "world": world})
+
+    def suspended_second(self, x0, y0, x1, y1, frozen=2.0, running=2.0, phase=0.0, world="archives"):
+        return self.obj("suspended_second", [x0 * T, y0 * T, (x1 - x0) * T, (y1 - y0) * T],
+                        props={"frozen": frozen, "running": running, "phase": phase, "world": world})
+
+    def suspended_page(self, x, y, w_tiles=2, second="", drift="fall", distance=160, world="archives"):
+        return self.obj("suspended_page", [x * T, y * T, w_tiles * T, 8],
+                        props={"second": second, "drift": drift, "distance": distance, "world": world})
+
+    def clock_hand(self, cx, cy, length_tiles=10, back_tiles=2, speed=20, angle=90, ticks=0, max_slope=40, active=True,
+                   world="cadran"):
+        """A hand turning about (cx, cy); `angle` in degrees clockwise from twelve o'clock (90: pointing right)."""
+        return self.obj("clock_hand", [cx * T - 8, cy * T - 8, 16, 16], props={
+            "length": length_tiles * T, "back": back_tiles * T, "speed": speed, "angle": angle, "ticks": ticks,
+            "maxSlope": max_slope, "active": active, "world": world})
+
+    def hour_clock(self, x, y, targets, hours="3-5", hour=2.0, start=12, mode="open", size_tiles=3, world="cadran"):
+        """A clock whose `targets` open (mode « open ») or switch on (« active ») at `hours` only; `targets` may give
+        each one its own hours: {"porte": "3-5", "laser": "6,9"} or « porte@3-5, laser »."""
+        if isinstance(targets, dict):
+            targets = ", ".join(k + ("@" + v if v else "") for k, v in targets.items())
+        elif isinstance(targets, (list, tuple)):
+            targets = ", ".join(targets)
+        return self.obj("hour_clock", [x * T, y * T, size_tiles * T, size_tiles * T], props={
+            "hour": hour, "start": start, "targets": targets, "hours": hours, "mode": mode, "world": world})
+
     def apply_seals(self):
         """Gates computed by the shortcut detector (CosmicPlatformer --seal-levels
         tools/levelgen/seals): solid columns from the top of the level that force the route

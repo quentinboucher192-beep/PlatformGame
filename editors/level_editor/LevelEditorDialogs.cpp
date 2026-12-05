@@ -718,6 +718,8 @@ void LevelEditorScene::modalHelp(const Rect& c) {
         {"Ctrl+S : enregistrer · {0} : tester depuis le départ (Maj : depuis la vue) · menu de Tester : depuis la sélection", {k(Action::EditorTest)}},
         {"Ctrl+G : grouper · Ctrl+Maj+G : dégrouper · Alt+clic : un seul objet d'un groupe · {0} : carte (clic pour s'y rendre)", {k(Action::EditorMinimap)}},
         {"Plusieurs objets sélectionnés : tableau sous la vue (calque, groupe, liens) ; aligner et répartir dans ENTITÉ", {}},
+        {"Horlogerie : {0} aperçu du cycle · {1} lecture / pause · {2} / {3} : reculer / avancer (Maj : 1 s)",
+         {k(Action::EditorCycle), k(Action::EditorCyclePlay), k(Action::EditorCycleBack), k(Action::EditorCycleForward)}},
         {"À gauche : explorateur (par calque ou par type, filtre), historique (cliquez pour revenir à une étape), vérifier", {}},
         {"À droite : bibliothèque (catégories, recherche, étoile = favori) et entité (propriétés, relations avec les autres objets)", {}},
         {"Au-dessus de la vue : taille de la grille, aimanter, zoom, « Tout le niveau », surcouches grille, liens, zones, collisions", {}},

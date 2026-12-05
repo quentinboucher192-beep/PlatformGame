@@ -13,6 +13,7 @@ const char* categoryLabel(ObjCategory c) {
         case ObjCategory::Zones: return "Zones & événements";
         case ObjCategory::Decor: return "Décors";
         case ObjCategory::Lights: return "Lumières & effets";
+        case ObjCategory::Clockwork: return "Horlogerie";
     }
     return "";
 }
@@ -106,6 +107,150 @@ const std::vector<std::string> kGatePowers = {"dash", "wave", "shield", "impulse
 const std::vector<std::string> kGatePowerLabels = {"Dash (mur de cristal)",        "Onde (barrière d'énergie)",
                                                    "Bouclier (rideau de plasma)",  "Impulsion (rocher fissuré)",
                                                    "Téléportation (barrière de phase)", "Frappe sismique (sol fissuré)"};
+
+// ------------------------------------------------------------ Horlogerie (simulation 23)
+// The eighteen mechanisms of the Échappement (raid 2, docs/RAIDS.md §34): game/gameplay/entities/ClockworkEntities.h.
+// Each one is drawn from its sheet (sprites/objects/clockwork/<type>.png, a row per world, tools/assetgen/characters/
+// clockwork.py) and shown in the library by its icon (<type>_icon.png).
+const std::vector<std::string> kClockWorldIds = {"serre", "glacier", "forge", "ruines", "archives", "cadran"};
+const std::vector<std::string> kClockWorldLabels = {"Serre d'Avant", "Glacier de Demain", "Forge en Boucle",
+                                                    "Ruines d'Aethra", "Archives Figées", "Cadran Central"};
+
+void addClockwork(std::vector<ObjectTypeInfo>& v) {
+    auto make = [&](const char* id, const char* name, Vec2 size, Color color, const char* world, std::vector<PropDef> props,
+                    const char* help, bool resizable = true) {
+        ObjectTypeInfo t;
+        t.id = id;
+        t.name = name;
+        t.category = ObjCategory::Clockwork;
+        t.defaultSize = size;
+        t.resizable = resizable;
+        t.editorColor = color;
+        props.push_back(pEnum("world", "Monde (couleurs)", world, kClockWorldIds, kClockWorldLabels));
+        t.props = std::move(props);
+        t.assets = {std::string("sprites/objects/clockwork/") + id + "_icon.png", std::string("sprites/objects/clockwork/") + id + ".png"};
+        t.help = help;
+        v.push_back(std::move(t));
+    };
+    const Color brass{226, 178, 74, 255};
+    make("gear", "Engrenage", {96, 96}, brass, "cadran",
+         {pInt("teeth", "Nombre de dents", 12, 6, 48), pFloat("speed", "Vitesse (degrés/s, négatif = sens inverse)", 40, -360, 360, 5),
+          pFloat("phase", "Angle de départ (0-1 tour)", 0, 0, 1, 0.05f),
+          pStr("master", "Menée par l'engrenage (id)", "", PropType::ObjectRef, "Tourne en sens inverse de cette roue, au rapport de leurs dents"),
+          pBool("active", "En marche au départ", true, "Sinon, un événement ou un remontoir la lance"),
+          pBool("solid", "Moyeu solide", true, "Le centre de la roue arrête Nova")},
+         "Roue dentée qui tourne : on se tient sur son sommet et elle emporte Nova dans son sens. Une roue menée par une autre "
+         "tourne en sens inverse, au rapport de leurs dents.");
+    make("pendulum", "Balancier", {32, 128}, brass, "cadran",
+         {pFloat("amplitude", "Amplitude (degrés)", 40, 5, 80, 1), pFloat("period", "Période (s)", 3, 0.8f, 12, 0.1f),
+          pFloat("phase", "Décalage (0-1)", 0, 0, 1, 0.05f), pBool("grip", "On peut s'accrocher à sa tige", true),
+          pBool("active", "En marche au départ", true)},
+         "Pendule : son axe est en haut du rectangle, sa longueur est la hauteur, sa masse la largeur. On se tient sur sa masse "
+         "ou on s'accroche à sa tige (Haut) ; sauter au bon moment garde son élan.");
+    make("escapement", "Échappement", {48, 16}, {200, 150, 70, 255}, "cadran",
+         {pFloat("dx", "Pas X (px)", 0, -512, 512, 8), pFloat("dy", "Pas Y (px)", -16, -512, 512, 8), pInt("steps", "Nombre de crans", 4, 1, 64),
+          pFloat("interval", "Durée d'un cran (s)", 1, 0.2f, 10, 0.1f), pFloat("move", "Durée du déplacement (s)", 0.12f, 0.02f, 2, 0.02f),
+          pEnum("back", "Retour", "pingpong", {"pingpong", "rewind", "loop"},
+                {"Aller-retour cran par cran", "Retour d'un trait", "Recommence au départ"}),
+          pFloat("phase", "Décalage (s)", 0, 0, 60, 0.1f), pBool("solid", "Mur solide (sinon plateforme traversable)", false),
+          pBool("active", "En marche au départ", true)},
+         "Plateforme ou mur qui avance par crans (tic, arrêt, tac) au lieu de glisser : par exemple un escalier qui monte d'une "
+         "marche par seconde.");
+    make("winding_key", "Remontoir", {16, 24}, {255, 200, 90, 255}, "cadran",
+         {pStr("targets", "Mécanismes remontés (ids)", "", PropType::ObjectRef, "Porte, plateforme, engrenage…"),
+          pFloat("duration", "Ressort (s)", 6, 0.5f, 60, 0.5f), pFloat("ramp", "Ralentissement final (s)", 1.5f, 0, 10, 0.1f)},
+         "Clé à frapper (attaque ou pouvoir qui touche) : elle remonte les mécanismes liés pendant la durée du ressort ; ils "
+         "ralentissent puis s'arrêtent quand il est à plat. Une porte liée reste ouverte tant qu'il tourne.",
+         false);
+    make("time_field", "Champ temporel", {128, 96}, {140, 220, 255, 255}, "cadran",
+         {pFloat("factor", "Vitesse du temps (x)", 0.5f, 0.2f, 3, 0.05f), pBool("active", "Actif au départ", true)},
+         "Bulle où tout va plus vite ou plus lentement : Nova, ennemis, projectiles, plateformes. À la sortie, Nova garde sa "
+         "vitesse ; le Ralenti temporel s'y ajoute.");
+    make("flash_vine", "Liane éclair", {16, 96}, {80, 200, 110, 255}, "serre",
+         {pEnum("form", "Forme", "ladder", {"ladder", "bridge"}, {"Échelle (on y grimpe)", "Pont (on y marche)"}),
+          pFloat("grow", "Pousse (s)", 0.8f, 0.1f, 10, 0.1f), pFloat("hold", "Tient (s)", 1.6f, 0.1f, 30, 0.1f),
+          pFloat("wither", "Fane (s)", 0.6f, 0.1f, 10, 0.1f), pFloat("rest", "Repousse après (s)", 1.2f, 0, 30, 0.1f),
+          pFloat("phase", "Décalage (s)", 0, 0, 60, 0.1f)},
+         "Liane qui pousse puis fane en boucle : un instant, elle forme une échelle (Haut pour grimper) ou un pont.");
+    make("bud", "Bourgeon", {48, 16}, {120, 220, 130, 255}, "serre",
+         {pFloat("radius", "Distance d'ouverture (px)", 64, 16, 400, 4), pFloat("stay", "Reste ouverte (s)", 2.5f, 0.3f, 30, 0.1f),
+          pFloat("regrow", "Repousse (s)", 2, 0.2f, 30, 0.1f)},
+         "Fleur fermée qui s'ouvre en plateforme quand Nova approche, fane après quelques secondes puis repousse.");
+    make("thorn_wall", "Ronces envahissantes", {32, 128}, {90, 170, 70, 255}, "serre",
+         {pFloat("dx", "Course X (px)", 640, -8000, 8000, 16), pFloat("dy", "Course Y (px)", 0, -8000, 8000, 16),
+          pFloat("speed", "Vitesse (px/s)", 70, 5, 600, 5), pInt("damage", "Dégâts", 1, 1, 10),
+          pBool("active", "Avance dès le départ", false, "Sinon, l'action « Activer » d'un événement la lance"),
+          pBool("resetOnRespawn", "Revient au départ quand Nova réapparaît", true)},
+         "Mur d'épines qui avance quand un événement le lance (déclencheur, plaque…) et s'arrête au bout de sa course. Il "
+         "blesse au contact.");
+    make("snowflake", "Flocon porteur", {32, 16}, {200, 235, 255, 255}, "glacier",
+         {pFloat("fall", "Descente (px)", 192, 16, 4000, 8), pFloat("speed", "Vitesse (px/s)", 28, 4, 300, 2),
+          pFloat("respawn", "Reformation en haut (s)", 0.8f, 0, 10, 0.1f), pFloat("sway", "Balancement (px)", 6, 0, 64, 1),
+          pFloat("phase", "Décalage (0-1)", 0, 0, 1, 0.05f)},
+         "Gros flocon qui descend lentement : on s'y tient. En bas il fond, puis se reforme en haut.");
+    make("frozen_hourglass", "Sablier gelé", {24, 32}, {170, 220, 255, 255}, "glacier",
+         {pFloat("radius", "Rayon (px)", 120, 16, 800, 8), pFloat("duration", "Durée (s)", 4, 0.5f, 30, 0.5f),
+          pFloat("cooldown", "Recharge (s)", 1, 0, 30, 0.5f)},
+         "Frappé, il fige tout dans son rayon pendant quelques secondes : ennemis, projectiles, plateformes. Un projectile figé "
+         "ne blesse plus et sert de marche ; seuls les joueurs bougent.",
+         false);
+    make("time_loop", "Boucle", {320, 192}, {255, 140, 60, 255}, "forge",
+         {pFloat("period", "Durée d'un tour (s)", 8, 1, 120, 0.5f),
+          pStr("targets", "Objets liés remis à zéro (ids)", "", PropType::ObjectRef, "En plus de ce que la zone contient"),
+          pFloat("phase", "Décalage (s)", 0, 0, 120, 0.5f)},
+         "Zone : toutes les N secondes, ce qu'elle contient (pièges, ennemis, plateformes, objets liés) revient à son état de "
+         "départ, sauf les joueurs. Son cadran annonce le retour.");
+    make("nova_echo", "Écho de Nova", {24, 24}, {120, 240, 255, 255}, "forge",
+         {pStr("loop", "Boucle (id)", "", PropType::ObjectRef, "La boucle dont il rejoue les tours"),
+          pBool("levers", "Actionne les leviers", true)},
+         "Lié à une Boucle : à chaque tour, un fantôme rejoue les gestes du joueur pendant le tour précédent (un par joueur en "
+         "coopération). Il tient les plaques et actionne les leviers ; il ne blesse pas Nova, ne meurt pas et ne compte pas "
+         "pour la sortie.",
+         false);
+    make("pressure_plate", "Plaque de pression", {32, 8}, {255, 170, 80, 255}, "forge",
+         {pStr("targets", "Cibles (ids)", "", PropType::ObjectRef, "Ouvertes tant que la plaque est enfoncée"),
+          pBool("invert", "Inversée (agit quand on la quitte)", false)},
+         "Enfoncée tant que Nova, un coéquipier ou un écho se tient dessus : elle ouvre ses cibles comme un levier maintenu "
+         "et les referme quand on la quitte.");
+    make("rewind_stone", "Pierre à rebours", {32, 16}, {170, 120, 220, 255}, "ruines",
+         {pEnum("mode", "Remontée", "approach", {"approach", "cycle"}, {"À l'approche", "Sur un cycle"}),
+          pFloat("drop", "Chute (px)", 96, 8, 800, 8), pFloat("rise", "Remontée (s)", 0.5f, 0.05f, 5, 0.05f),
+          pFloat("stay", "Reste en place (s, 0 = toujours)", 0, 0, 60, 0.5f), pFloat("radius", "Distance d'approche (px)", 48, 8, 400, 4),
+          pFloat("period", "Cycle (s)", 4, 0.5f, 60, 0.5f), pFloat("phase", "Décalage (s)", 0, 0, 60, 0.1f)},
+         "L'inverse de la plateforme fragile : un bloc tombé remonte à sa place à l'approche (le pont se reconstruit sous les "
+         "pieds) ou sur un cycle.");
+    make("rising_rubble", "Gravats montants", {32, 192}, {190, 150, 230, 255}, "ruines",
+         {pInt("count", "Pierres", 3, 1, 12), pFloat("speed", "Vitesse de montée (px/s)", 40, 5, 400, 5),
+          pInt("damage", "Dégâts par-dessous", 1, 0, 10), pFloat("phase", "Décalage (0-1)", 0, 0, 1, 0.05f)},
+         "Pierres qui montent en colonne comme un ascenseur : on s'y tient, elles blessent qui les heurte par-dessous et "
+         "réapparaissent en bas.");
+    make("suspended_second", "Seconde suspendue", {320, 192}, {200, 205, 220, 255}, "archives",
+         {pFloat("frozen", "Figé (s)", 2, 0.2f, 30, 0.1f), pFloat("running", "En marche (s)", 2, 0.2f, 30, 0.1f),
+          pFloat("phase", "Décalage (s)", 0, 0, 60, 0.1f)},
+         "Zone et métronome qui alternent figé et en marche : pendant le figé, ennemis, projectiles et plateformes de la zone "
+         "s'arrêtent et les pages suspendues deviennent des plateformes ; seuls les joueurs bougent.");
+    make("suspended_page", "Page suspendue", {32, 8}, {235, 238, 245, 255}, "archives",
+         {pStr("second", "Seconde suspendue (id, vide = celle qui la contient)", "", PropType::ObjectRef),
+          pEnum("drift", "Au retour du temps", "fall", {"fall", "fly"}, {"Tombe", "S'envole"}),
+          pFloat("distance", "Distance (px)", 160, 16, 2000, 8)},
+         "Plateforme pendant le temps figé de sa seconde suspendue ; au retour du temps elle tombe ou s'envole, puis revient "
+         "à sa place.");
+    make("clock_hand", "Aiguille", {16, 16}, {255, 230, 160, 255}, "cadran",
+         {pFloat("length", "Longueur (px)", 160, 32, 1200, 8), pFloat("back", "Queue derrière l'axe (px)", 32, 0, 600, 8),
+          pFloat("speed", "Vitesse (degrés/s, négatif = sens inverse)", 20, -360, 360, 1),
+          pFloat("angle", "Angle de départ (degrés, 0 = midi)", 90, 0, 360, 5), pInt("ticks", "Crans par tour (0 = continu)", 0, 0, 360),
+          pFloat("maxSlope", "Pente avant de glisser (degrés)", 40, 10, 70, 1), pBool("active", "En marche au départ", true)},
+         "Longue barre qui tourne autour de son axe (le centre de l'objet) : on court dessus et on y saute. Trop penchée, Nova "
+         "glisse puis tombe, jamais à travers.",
+         false);
+    make("hour_clock", "Horloge des heures", {48, 48}, {255, 220, 130, 255}, "cadran",
+         {pFloat("hour", "Durée d'une heure (s)", 2, 0.25f, 60, 0.25f), pInt("start", "Heure de départ", 12, 1, 12),
+          pStr("targets", "Liés (id ou id@heures)", "", PropType::ObjectRef, "« porte@3-5 » : ses heures à elle"),
+          pStr("hours", "Heures par défaut (ex. 3-5, 9)", "3-5"),
+          pEnum("mode", "Aux heures choisies", "open", {"open", "active"}, {"Ouvrir (portes, passages)", "Activer (pièges, plateformes)"})},
+         "Horloge visible : ses objets liés ne s'ouvrent (ou ne s'activent) qu'à certaines heures. « porte@3-5 » donne ses "
+         "heures à une cible, les autres suivent les heures par défaut.");
+}
 
 std::vector<ObjectTypeInfo> build() {
     std::vector<ObjectTypeInfo> v;
@@ -682,6 +827,7 @@ std::vector<ObjectTypeInfo> build() {
                    pFloat("rate", "Émissions / s", 2, 0.1f, 60, 0.1f)};
         add(t);
     }
+    addClockwork(v);
     return v;
 }
 
@@ -752,6 +898,14 @@ std::vector<PaletteEntry> buildPalette() {
     for (const char* t : {"door", "lever", "receptor", "sign", "trigger", "combat_zone", "camera_zone", "secret_area",
                           "light", "emitter"})
         add("", t);
+    // Horlogerie (simulation 23): the mechanisms of the Échappement, in the order of docs/RAIDS.md §34.
+    for (const char* t : {"gear", "pendulum", "escapement", "winding_key", "time_field", "flash_vine", "bud", "thorn_wall", "snowflake",
+                          "frozen_hourglass", "time_loop", "nova_echo", "pressure_plate", "rewind_stone", "rising_rubble",
+                          "suspended_second", "suspended_page", "clock_hand", "hour_clock"})
+        add("", t);
+    add("Pont de lianes éclair", "flash_vine", {{"form", "bridge"}}, {96, 16});
+    add("Mur à crans", "escapement", {{"solid", true}, {"dx", 16}, {"dy", 0}}, {16, 64});
+    add("Champ temporel rapide", "time_field", {{"factor", 2.0}});
     return p;
 }
 

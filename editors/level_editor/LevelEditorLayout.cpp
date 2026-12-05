@@ -11,6 +11,7 @@
 
 #include "editors/level_editor/LevelEditorScene.h"
 #include "engine/core/FileUtil.h"
+#include "engine/core/I18n.h"
 #include "engine/core/Paths.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
@@ -495,19 +496,18 @@ void LevelEditorScene::drawLayerSettings(const Rect& r) {
 
 void LevelEditorScene::drawLibrary(const Rect& r) {
     UIContext& ui = g_.ui;
-    static const char* cats[] = {"Plateformes", "Terrain", "Pièges", "Jeu", "Zones", "Ennemis", "Décors", "Favoris"};
-    // Two rows of four categories.
-    float cw = (r.w - ui.s(18)) / 4.0f, ch = ui.s(32);
-    for (int i = 0; i < 8; ++i) {
+    // Three rows of three categories (Horlogerie: the clockwork of the Échappement, simulation 23).
+    const auto& cats = libraryCategoryLabels();
+    float y = r.y;
+    const std::vector<Rect> cells = libraryCategoryRects(ui, r, &y);
+    for (int i = 0; i < static_cast<int>(cells.size()); ++i) {
         UIContext::ButtonStyle st;
         st.small = true;
         st.fontSize = 14;
         st.selected = libraryCategory_ == i;
         st.primary = libraryCategory_ == i;
-        if (ui.button(std::string("cat") + std::to_string(i), {r.x + (i % 4) * (cw + ui.s(6)), r.y + (i / 4) * (ch + ui.s(5)), cw, ch}, cats[i], st))
-            libraryCategory_ = i;
+        if (ui.button(std::string("cat") + std::to_string(i), cells[static_cast<size_t>(i)], cats[static_cast<size_t>(i)], st)) libraryCategory_ = i;
     }
-    float y = r.y + 2 * ch + ui.s(12);
     ui.textField("search", {r.x, y, r.w, ui.s(38)}, librarySearch_, "Rechercher…", 40);
     y += ui.s(44);
     Rect list{r.x, y, r.w, r.bottom() - y};
@@ -523,6 +523,7 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
             case 2: return t->category == ObjCategory::Hazards;
             case 3: return t->category == ObjCategory::Gameplay || t->category == ObjCategory::Interactive || t->category == ObjCategory::Lights;
             case 4: return t->category == ObjCategory::Zones;
+            case 7: return t->category == ObjCategory::Clockwork;
             default: return false;
         }
     };
@@ -535,7 +536,7 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
         std::string key;
     };
     std::vector<Item> items;
-    const bool fav = libraryCategory_ == 7;
+    const bool fav = libraryCategory_ == 8;
     for (int i = 0; i < static_cast<int>(pal.size()); ++i) {
         std::string key = "p:" + pal[i].type + ":" + pal[i].label;
         if ((fav ? favorites_.count(key) > 0 : inCat(pal[i], libraryCategory_)) && ok(pal[i].label + " " + pal[i].type)) items.push_back({0, i, nullptr, {}, key});
@@ -863,11 +864,31 @@ void LevelEditorScene::drawLinks(const Rect& viewport) {
                 start = comma == std::string::npos ? ids.size() : comma + 1;
                 id.erase(0, id.find_first_not_of(' '));
                 id.erase(id.find_last_not_of(' ') + 1);
+                // Horlogerie: « porte@3-5 » names the door and its hours (an hour clock's link).
+                std::string hours;
+                if (const size_t at = id.find('@'); at != std::string::npos) {
+                    hours = id.substr(at + 1);
+                    id = id.substr(0, at);
+                }
+                if (o.type == "hour_clock" && hours.empty()) hours = o.propStr("hours", "3-5");
                 const LevelObject* target = id.empty() ? nullptr : level_.findObject(id);
                 if (!target) continue;
+                // An echo names its loop: the arrow goes from the loop to the echo it feeds.
+                const bool reverse = o.type == "nova_echo" || o.type == "suspended_page";
                 Vec2 a = view.toScreen(o.rect.center()), b = view.toScreen(target->rect.center());
+                if (reverse) std::swap(a, b);
                 bool hot = selection_.count(o.id) || selection_.count(target->id);
-                Color c = hot ? Color{255, 179, 71, 255} : Color{255, 179, 71, 130};
+                Color base{255, 179, 71, 255};  // levers, receptors, arenas…
+                if (t->category == ObjCategory::Clockwork) {
+                    // Each clockwork relation its colour: key → mechanism, plate → target, loop → echo, clock → hours.
+                    base = o.type == "winding_key"      ? Color{255, 200, 90, 255}
+                           : o.type == "pressure_plate" ? Color{120, 230, 140, 255}
+                           : o.type == "nova_echo"      ? Color{120, 240, 255, 255}
+                           : o.type == "hour_clock"     ? Color{255, 230, 150, 255}
+                           : o.type == "gear"           ? Color{226, 178, 74, 255}
+                                                        : Color{214, 168, 255, 255};
+                }
+                Color c = hot ? base : base.withAlphaF(0.55f);
                 r.drawLine(a, b, c, g_.ui.s(hot ? 2.5f : 1.5f));
                 Vec2 d = b - a;
                 float len = std::sqrt(d.x * d.x + d.y * d.y);
@@ -876,6 +897,25 @@ void LevelEditorScene::drawLinks(const Rect& viewport) {
                     float s = g_.ui.s(8);
                     Vec2 tip = b - u * g_.ui.s(6);
                     r.fillTriangle(tip, tip - u * s + n * s * 0.6f, tip - u * s - n * s * 0.6f, c);
+                }
+                if (o.type == "hour_clock" && !hours.empty()) {
+                    // The hours of this link, on its middle (measured; on a dark backing).
+                    const std::string label = hours + " h";
+                    const float size = g_.ui.s(13);
+                    const Vec2 sz = g_.ui.text().measure(label, FontFace::Bold, size);
+                    const Vec2 mid = (a + b) * 0.5f;
+                    const Rect bg = Rect::fromCenter(mid, {sz.x + g_.ui.s(10), sz.y + g_.ui.s(4)});
+                    r.fillRoundedRect(bg, g_.ui.s(4), {10, 8, 4, 210});
+                    TextStyle ts;
+                    ts.size = size;
+                    ts.color = c;
+                    ts.face = FontFace::Bold;
+                    ts.align = Align::Center;
+                    ts.valign = VAlign::Middle;
+                    {
+                        i18n::Verbatim hoursAsWritten;  // the author's hours
+                        g_.ui.text().draw(label, bg.center(), ts);
+                    }
                 }
             }
         }

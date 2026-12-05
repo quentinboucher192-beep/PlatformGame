@@ -254,6 +254,9 @@ public:
     Rect box;
     Rect prevBox;
     Vec2 vel;
+    /// Horlogerie (simulation 23): the pace of its time at this step (a time field; 0: frozen in time, it waits as it is
+    /// and hurts nobody). Set by GameWorld::updateEnemies; 1 in every level without clockwork.
+    float clockScale = 1.0f;
     float facing = 1.0f;
     uint32_t summonedBy = 0;
     bool countsForStats = true;

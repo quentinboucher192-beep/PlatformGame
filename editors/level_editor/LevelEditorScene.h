@@ -151,6 +151,41 @@ private:
     void modalDeletedEnemies(const Rect& r);
     std::vector<RemovedEnemyObject> removedObjects_;
 
+    // ---- Horlogerie (simulation 23): « Aperçu du cycle » (LevelEditorCycle.cpp)
+    /// Whether the level holds a clockwork object (the preview is offered then).
+    bool levelHasClockwork() const;
+    /// The time cursor: every clockwork object of the preview as it will be `cycleTime_` seconds after its zone woke
+    /// (ClockworkEntity::preview); what a winding key drives, as if the key were struck then.
+    void applyCyclePreview();
+    void updateCycle(float dt);
+    void drawCyclePanel(const Rect& viewport);
+    void stepCycle(float seconds);
+    void setCycleOpen(bool open);
+    bool cycleOpen_ = false, cyclePlay_ = false;
+    float cycleTime_ = 0.0f, cycleSpan_ = 10.0f;
+    Rect cycleRect_;  // the panel drawn this frame (empty when none): the editor's messages stay off it
+
+public:
+    /// The cycle preview's panel in the view `vp`, clear of `avoid` (the map of the level): closed, one button
+    /// (« Aperçu du cycle »); open, its title and time on a first row, then −1 s, −0,1 s, Lecture/Pause, +0,1 s,
+    /// +1 s and the time slider. Every label measured to fit its box (tests/test_clockwork_editor.cpp).
+    struct CyclePanelLayout {
+        Rect panel, title, time, close, back1, back, play, fwd, fwd1, slider;
+        float titleSize = 16, buttonSize = 15;
+    };
+    static CyclePanelLayout cyclePanelLayout(UIContext& ui, const Rect& vp, const Rect& avoid, bool open, bool playing);
+    /// The library's categories (three rows of three) in `r`, and the top of the list under them.
+    static std::vector<Rect> libraryCategoryRects(UIContext& ui, const Rect& r, float* listTop = nullptr);
+    static const std::vector<std::string>& libraryCategoryLabels();
+    /// Tests: the cycle preview from the outside.
+    bool cycleOpen() const { return cycleOpen_; }
+    float cycleTime() const { return cycleTime_; }
+    void setCycleTime(float t) {
+        cycleTime_ = t;
+        applyCyclePreview();
+    }
+    GameWorld* previewWorld() { return world_.get(); }
+
 public:
     /// Tests: the objects removed when the level was opened (empty: none), and that notice open.
     const std::vector<RemovedEnemyObject>& removedObjects() const { return removedObjects_; }

@@ -69,6 +69,28 @@ La campagne et les records restent ainsi identiques pour tous les joueurs.
   bas), **répartir** à intervalles égaux (horizontalement, verticalement), **grouper /
   dégrouper** (un clic sur un objet groupé sélectionne tout le groupe, Alt+clic l'objet
   seul), supprimer, dupliquer.
+* **Horlogerie (simulation 23)** – la catégorie de la bibliothèque (la huitième des neuf : Plateformes,
+  Terrain, Pièges, Jeu, Zones, Ennemis, Décors, Horlogerie, Favoris) range les dix-huit mécanismes de
+  l'Échappement (engrenage, balancier, échappement, remontoir, champ temporel, liane éclair, bourgeon,
+  ronces, flocon porteur, sablier gelé, boucle, écho de Nova, plaque de pression, pierre à rebours,
+  gravats montants, seconde suspendue et ses pages, aiguille, horloge des heures ;
+  [format](LEVEL_FORMAT.md#horlogerie-simulation-23)). Chaque propriété se règle dans le panneau
+  (cycle, phase, vitesse, rayons, liens `id`, monde de la montre pour les couleurs). Les **liaisons**
+  sont dessinées (surcouche *Liens*), chacune de sa couleur : remontoir → mécanismes entraînés,
+  plaque → cibles, boucle → écho, horloge → cibles avec leurs heures écrites sur la flèche, roue
+  menée → roue qui la mène.
+* **Aperçu du cycle** – dès que le niveau contient un mécanisme d'horlogerie, un bouton *Aperçu du
+  cycle* apparaît en bas à gauche de la vue (ou T). Ouvert, son panneau montre l'instant choisi et
+  ses commandes : −1 s, −0,1 s, *Lecture* / *Pause*, +0,1 s, +1 s et un curseur de temps (souris,
+  clavier : T, K, J / L, Maj pour une seconde ; manette : chaque commande se rejoint comme tout bouton
+  de l'interface). La vue montre alors où sera chaque mécanisme à cet instant après le réveil de sa
+  zone, sans que personne n'y touche : la même arithmétique que le jeu (engrenages, balanciers,
+  crans, lianes, flocons, gravats, pages, aiguilles, heures et les portes qu'elles ouvrent…) ; ce qui
+  attend Nova (bourgeon, ronces, pierre à rebours à l'approche, remontoir, sablier) est montré
+  comme si elle le déclenchait au début, et un mécanisme entraîné par un remontoir suit son ressort.
+  Le curseur couvre le plus long cycle du niveau (deux fois, de 10 s à 2 min). *Fermer* rend la
+  vue telle que le niveau place tout. Le panneau se tient à côté de la carte (au-dessus quand la
+  place manque) ; ses textes sont mesurés (tests/test_clockwork_editor.cpp).
 * **Vignette** (*Niveau* → *Capturer la vignette*) : la vue actuelle de l'éditeur devient
   l'image du niveau (`<id>.thumb.png` à côté du fichier, point de vue gardé dans
   `metadata.thumbnailFocus`).
@@ -96,6 +118,7 @@ La campagne et les records restent ainsi identiques pour tous les joueurs.
 | Tester depuis le départ / depuis la vue | F5 / Maj+F5 |
 | Grouper / dégrouper | Ctrl+G / Ctrl+Maj+G |
 | Carte | M |
+| Aperçu du cycle (Horlogerie) : ouvrir / fermer, lecture / pause, reculer / avancer (Maj : 1 s) | T, K, J / L |
 | Aide | F1 |
 
 ### Paramètres du niveau (bouton *Niveau*)

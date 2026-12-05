@@ -2778,6 +2778,14 @@ une seconde donnée. `tests/test_asterion_aftermath.cpp` : les lignes des listes
 Affichage seulement : `kSimulationVersion`, `kCoopSimulationVersion`, `kRankingGeneration` et les empreintes de référence
 ne changent pas ; rien côté serveur.
 
+### Les mécanismes de l'Échappement (simulation 23)
+
+Les dix-huit mécanismes des six mondes de la montre (horlogerie commune, Serre d'Avant, Glacier de Demain, Forge en
+Boucle, Ruines d'Aethra, Archives Figées, Cadran Central) existent déjà comme **objets de niveau** (catégorie
+« Horlogerie » de l'éditeur, [LEVEL_FORMAT.md](LEVEL_FORMAT.md#horlogerie-simulation-23)) : ils se jouent seul, en équipe et
+dans les zones d'un raid, et les cartes du raid 2, générées par `tools/levelgen`, les placent avec les aides de
+`levelkit.py`. Chacun prend les couleurs de son monde (les `BIOMES` de `story_horloger_art.py`).
+
 ## 35. Aucune embuscade derrière soi (titan 12)
 
 *Signalé en jeu* (Voûte crânienne, trois captures de la carte) : « ici je n'ai pas validé la première embuscade et j'ai pu

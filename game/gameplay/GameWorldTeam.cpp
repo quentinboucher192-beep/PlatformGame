@@ -175,14 +175,16 @@ void GameWorld::stepTeamPlayers(float dt) {
         p.inWater = false;
         p.speedMultiplier = 1.0f;
         p.updraft = 0.0f;
+        // Horlogerie (simulation 23): each player at the pace of the time field it is in (never frozen).
+        const float pdt = clockwork_.active() ? dt * clockwork_.bodyScaleAt(p.center()) : dt;
         {
             // A player out of play is no longer inside anything: its « inside » bits go.
             HurtScope traps(*this, HurtOrigin::Hazard);
-            updatePlayerOverlaps(dt);
+            updatePlayerOverlaps(pdt);
         }
         if (m.presence != Presence::Playing) continue;
         teamBodies(static_cast<int>(i), true);  // the others' bodies where they stand now
-        p.fixedUpdate(*this, control && i < teamInputs_.size() ? teamInputs_[i] : PlayerInput{}, dt);
+        p.fixedUpdate(*this, control && i < teamInputs_.size() ? teamInputs_[i] : PlayerInput{}, pdt);
         // Its last solid ground (an ally's head is no ground to come back to). 2.77 (rules 3): a SAFE
         // place only — firm ground (no moving or crumbling platform), out of every liquid and danger.
         if (m.presence == Presence::Playing && p.grounded() && p.state() != PlayerState::Dead &&

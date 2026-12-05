@@ -107,6 +107,7 @@ bool GameWorld::load(const LevelData& level) {
     spawnCounts_.clear();
     createEntities();
     for (auto& e : entities_) e->init(*this);
+    clockwork_.load(*this);  // Horlogerie (simulation 23): nothing at all in a level without clockwork
     for (auto& e : entities_)
         if (auto* cz = dynamic_cast<CombatZoneEntity*>(e.get()); cz && cz->ambush()) ambushes_.push_back(cz);
     // An arena wakes the zones of the enemies it lists as a player comes near it (they fight when it starts,
@@ -347,12 +348,28 @@ void GameWorld::fixedUpdate(const PlayerInput& in, float dt) {
     if (ownStreams()) wakeZones();  // 2.112 (simulation 22): before anything of the level moves
     events_.fixedUpdate(*this, dt, timer_.elapsed());
 
+    const bool clock = clockwork_.active();
+    if (clock) {
+        // Horlogerie (simulation 23): the time of each thing at this step (fields, freezes, winding keys) and the
+        // players' inputs (the loops record them for their echoes), before anything moves.
+        if (team_.empty()) {
+            clockwork_.beginStep(*this, &effective, 1);
+        } else {
+            const bool control = state_ == WorldState::Playing && !cinematic_.active();
+            std::vector<PlayerInput> ins(team_.size());
+            for (size_t i = 0; i < team_.size(); ++i)
+                if (control && i < teamInputs_.size() && team_[i].presence == Presence::Playing) ins[i] = teamInputs_[i];
+            clockwork_.beginStep(*this, ins.data(), static_cast<int>(ins.size()));
+        }
+    }
     {
         HurtScope traps(*this, HurtOrigin::Hazard);  // 2.54 (statistics): the level's dangers
         for (size_t i = 0; i < entities_.size(); ++i)
-            if (zoneAwake(entities_[i]->zone)) entities_[i]->fixedUpdate(*this, dt);  // 2.112: its zone runs
+            if (zoneAwake(entities_[i]->zone))  // 2.112: its zone runs
+                entities_[i]->fixedUpdate(*this, clock ? dt * entities_[i]->timeScale : dt);
     }
     carryBodies();
+    if (clock) clockwork_.carry(*this, dt);
 
     if (coop()) {
         // 2.62: each player in turn (docs/COOP.md, order of resolution).
@@ -362,11 +379,13 @@ void GameWorld::fixedUpdate(const PlayerInput& in, float dt) {
         player_.inWater = false;
         player_.speedMultiplier = 1.0f;
         player_.updraft = 0.0f;
+        // Horlogerie: Nova lives at the pace of the time field she is in (never frozen); out of it, at hers again.
+        const float pdt = clock ? dt * clockwork_.bodyScaleAt(player_.center()) : dt;
         {
             HurtScope traps(*this, HurtOrigin::Hazard);
-            updatePlayerOverlaps(dt);
+            updatePlayerOverlaps(pdt);
         }
-        player_.fixedUpdate(*this, effective, dt);
+        player_.fixedUpdate(*this, effective, pdt);
         // 2.48: the last solid ground under Nova (practice runs of hardcore levels come back there).
         if ((practiceRespawn_ || invincible()) && player_.grounded() && player_.state() != PlayerState::Dead &&
             player_.state() != PlayerState::Respawn && player_.vel.y >= 0.0f) {
@@ -383,6 +402,8 @@ void GameWorld::fixedUpdate(const PlayerInput& in, float dt) {
         }
     }
 
+    if (clock) clockwork_.stepEchoes(*this, dt);  // H12: the echoes of Nova, after the players
+
     // Time slow power: enemies (and, in updateProjectiles, their shots) run slower.
     updateEnemies(timeSlow_ > 0.0f ? dt * timeSlowFactor_ : dt);
     if (!hazards_.empty()) {
@@ -391,6 +412,7 @@ void GameWorld::fixedUpdate(const PlayerInput& in, float dt) {
         hazards_.fixedUpdate(*this, timeSlow_ > 0.0f ? dt * timeSlowFactor_ : dt);
     }
     updateProjectiles(dt);
+    if (clock) clockwork_.syncFrozenShots(*this);  // H10, H16: a frozen shot is a step
     if (timeSlow_ > 0.0f) timeSlow_ = std::max(0.0f, timeSlow_ - dt);
     if (decoyTimer_ > 0.0f) updateDecoy();
     if (!frozenPlatforms_.empty() || !enemies_.empty()) syncFrozenPlatforms();
@@ -423,7 +445,7 @@ void GameWorld::update(float dt) {
     for (size_t i = 1; i < team_.size(); ++i)
         if (team_[i].player && team_[i].player != &player_) team_[i].player->update(*this, dt);
     for (auto& e : enemies_)
-        if (!e->frozen() && zoneAwake(e->zone)) e->update(*this, dt);  // a frozen enemy keeps its pose (2.112: one whose zone waits too)
+        if (!e->frozen() && zoneAwake(e->zone) && e->clockScale > 0.0f) e->update(*this, dt * e->clockScale);  // a frozen enemy keeps its pose (2.112: one whose zone waits too; Horlogerie: one frozen in time)
     for (auto& e : entities_) e->update(*this, dt);
     for (auto& m : messages_) m.age += dt;
     messages_.erase(std::remove_if(messages_.begin(), messages_.end(), [](const auto& m) { return m.age >= m.duration; }),
@@ -506,14 +528,24 @@ void GameWorld::updateEnemies(float dt) {
     for (size_t i = 0; i < enemies_.size(); ++i) {
         Enemy* e = enemies_[i].get();
         if (!zoneAwake(e->zone)) continue;  // 2.112 (simulation 22): it waits for its zone, as placed
+        // Horlogerie (simulation 23): its time (a field, a freeze: frozen, it waits as it is and hurts nobody).
+        float edt = dt;
+        if (clockwork_.active()) {
+            e->clockScale = clockwork_.enemyScale(*e);
+            if (e->clockScale <= 0.0f) {
+                e->prevBox = e->box;  // still: drawn where it stands
+                continue;
+            }
+            edt = dt * e->clockScale;
+        }
         HurtScope blows(*this, e->def().isBoss ? HurtOrigin::BossAttack : HurtOrigin::EnemyAttack, e);  // 2.54 (statistics)
         SpawnerScope spawning(*this, e);  // 2.112: what it brings into the world draws from its stream
         if (!team_.empty()) {
             PlayerScope target(*this, targetIndex(e->center()));  // 2.62: its nearest player
-            e->fixedUpdate(*this, dt);
+            e->fixedUpdate(*this, edt);
             continue;
         }
-        e->fixedUpdate(*this, dt);
+        e->fixedUpdate(*this, edt);
     }
     enemies_.erase(std::remove_if(enemies_.begin(), enemies_.end(),
                                   [&](const auto& e) {
@@ -535,7 +567,16 @@ void GameWorld::updateProjectiles(float frameDt) {
     for (auto& p : projectiles_) {
         if (!p.alive) continue;
         // Enemy shots follow the time slow power; the player's never do.
-        const float dt = (!p.fromPlayer && timeSlow_ > 0.0f) ? frameDt * timeSlowFactor_ : frameDt;
+        float dt = (!p.fromPlayer && timeSlow_ > 0.0f) ? frameDt * timeSlowFactor_ : frameDt;
+        if (clockwork_.active() && !clockwork_.regions().empty()) {
+            // Horlogerie (simulation 23): a shot in a time field flies at its pace; frozen, it waits and hurts nobody.
+            const float k = clockwork_.scaleAt(p.pos);
+            if (k <= 0.0f) {
+                p.prevPos = p.pos;
+                continue;
+            }
+            dt *= k;
+        }
         if (p.rules && !p.fromPlayer) {
             EnemyShots::step(*this, p, dt);  // game/enemies/EnemyProjectiles.cpp
             continue;

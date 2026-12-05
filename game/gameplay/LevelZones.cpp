@@ -24,7 +24,15 @@ float distSqToSegment(Vec2 p, Vec2 a, Vec2 b) {
 bool LevelZones::zoned(const std::string& t) {
     return t == "enemy" || t == "moving_platform" || t == "bubble" || t == "crumble_platform" || t == "laser" || t == "damage_zone" ||
            t == "slow_zone" || t == "updraft" || t == "shard" || t == "relic" || t == "health_orb" || t == "energy_orb" ||
-           t == "heart_container";
+           t == "heart_container" || clockwork(t);
+}
+
+bool LevelZones::clockwork(const std::string& t) {
+    // Horlogerie (simulation 23): every mechanism runs on the clock of its zone (a zone plays the same whenever it is reached).
+    return t == "gear" || t == "pendulum" || t == "escapement" || t == "winding_key" || t == "time_field" || t == "flash_vine" || t == "bud" ||
+           t == "thorn_wall" || t == "snowflake" || t == "frozen_hourglass" || t == "time_loop" || t == "nova_echo" || t == "pressure_plate" ||
+           t == "rewind_stone" || t == "rising_rubble" || t == "suspended_second" || t == "suspended_page" || t == "clock_hand" ||
+           t == "hour_clock";
 }
 
 Rect LevelZones::reach(const LevelObject& o) {
@@ -41,6 +49,27 @@ Rect LevelZones::reach(const LevelObject& o) {
     } else if (o.type == "enemy") {
         const float patrol = std::max(0.0f, o.prop<float>("patrol", 96.0f));
         r = {r.x - patrol, r.y, r.w + 2.0f * patrol, r.h};
+    } else if (o.type == "pendulum") {
+        // Horlogerie: as the entities read them (ClockworkEntities.cpp).
+        const float l = o.rect.h, reachX = l + o.rect.w;
+        r = {o.rect.center().x - reachX, o.rect.y, 2.0f * reachX, l + o.rect.w};
+    } else if (o.type == "escapement") {
+        const int n = std::max(1, o.prop<int>("steps", 4));
+        r = r.united(o.rect.translated({o.prop<float>("dx", 0.0f) * static_cast<float>(n), o.prop<float>("dy", -16.0f) * static_cast<float>(n)}));
+    } else if (o.type == "thorn_wall") {
+        r = r.united(o.rect.translated({o.prop<float>("dx", 640.0f), o.prop<float>("dy", 0.0f)}));
+    } else if (o.type == "snowflake") {
+        const float sway = std::abs(o.prop<float>("sway", 6.0f));
+        r = r.united(o.rect.translated({0.0f, o.prop<float>("fall", 192.0f)})).expanded(sway);
+    } else if (o.type == "rewind_stone") {
+        r = r.united(o.rect.translated({0.0f, o.prop<float>("drop", 96.0f)}));
+    } else if (o.type == "suspended_page") {
+        const float d = o.prop<float>("distance", 160.0f);
+        r = r.united(o.rect.translated({0.0f, o.propStr("drift", "fall") == "fly" ? -d : d}));
+    } else if (o.type == "clock_hand") {
+        const float l = std::max(o.prop<float>("length", 160.0f), o.prop<float>("back", 32.0f)) + 8.0f;
+        const Vec2 c = o.rect.center();
+        r = {c.x - l, c.y - l, 2.0f * l, 2.0f * l};
     }
     return r;
 }
