@@ -18,7 +18,8 @@ administrateurs** tant qu'il n'est pas complet : le serveur n'en publie aucun é
 
 1. **Le Dôme** (`ui/screens/HorlogerDome`) : les six mondes en cadran (la Serre à 2 h, le Glacier de Demain à 4 h, la Forge
    en Boucle à 6 h, les Ruines d'Aethra à 8 h, les Archives Figées à 10 h, le Cadran Central à 12 h), pour chacun son état de
-   réparation (0 à 100 %) et celui de son gardien (**endormi**, **éveillé**, **tombé**) ; au centre, la route finale et
+   réparation (0 à 100 %) et celui de son gardien (**endormi**, **éveillé**, **tombé**) — la Serre et le Glacier sont ouverts
+   (§13) — ; au centre, la route finale et
    l'Innommé, scellés jusqu'à la chute des six gardiens (« 0 / 6 gardiens tombés »). Un monde choisi ouvre son panneau : sa
    loi du temps, sa réparation (jauge), son gardien et sa vie partagée, ses missions avec **qui les a faites**
    (« [AUBE]·2 »), les groupes qui y sont, et « Entrer dans le monde ». Un monde sans carte est **fermé**, sa raison dite
@@ -252,9 +253,10 @@ Captures (sans fenêtre) : `--horloger-dome` (le Dôme), `--horloger-state horlo
 
 ## 7. Les autres mondes
 
-La grille 5 × 5 (`GridBuilder`, `build_grid`) sert par défaut aux cinq autres mondes : un monde s'y décrit par son plan
-(`SERRE_PLAN` : la mission et la montée de chaque aile, les vagues de chaque embuscade), ses renforts, ses gardes, sa loi du
-temps et son thème. Tant qu'ils n'ont pas de carte (elles viennent avec les mécanismes d'horlogerie de la prochaine étape),
+La grille 5 × 5 (`GridBuilder`, `build_grid`) sert à tous les mondes (le Glacier de Demain la reprend, §13) : un monde s'y décrit
+par sa description (`SERRE_WORLD`, `GLACIER_WORLD`, construits par `grid_world()`) : son plan
+(`SERRE_PLAN`, `GLACIER_PLAN` : la mission et la montée de chaque aile, les vagues de chaque embuscade), ses renforts, ses gardes, sa loi du
+temps et son thème. Tant qu'ils n'ont pas de carte,
 le Dôme les montre **fermés** avec leur raison ; le serveur refuse d'y entrer.
 
 ## 8. Versions
@@ -288,8 +290,9 @@ le Dôme les montre **fermés** avec leur raison ; le serveur refuse d'y entrer.
 
 ## 10. Ce qui reste
 
-Les cinq autres mondes et leurs cartes ; les dix-huit mécanismes d'horlogerie (arrivés en 2.124 comme objets de niveau)
-placés dans les mondes ; les combats des cinq autres gardiens (dessinés en 2.124, §11 ; celui du Jardinier est au §12) ; la
+Les quatre autres mondes et leurs cartes (le Glacier de Demain a la sienne, §13) ; les autres mécanismes d'horlogerie (arrivés
+en 2.124 comme objets de niveau) placés dans leurs mondes ; les combats des quatre autres gardiens (dessinés en 2.124, §11 ;
+celui du Jardinier est au §12, celui du Colosse de givre au §13) ; la
 route finale et l'Innommé ; puis l'ouverture au public. Côté serveur (2.126), un rapport « objective » de l'objectif d'un
 gardien est **refusé** (`server/src/raidZones.ts`, testé dans `raidHorloger.test.ts`) : le gardien ne tombe que par les parts
 « world_boss » de sa vie partagée, jamais parce qu'un jeu le dit.
@@ -314,7 +317,9 @@ six mondes sont disposés comme les heures d'un cadran, chacun avec sa loi du te
 L'Innommé n'est pas dessiné. Les générateurs sont dans `tools/assetgen/characters/` ; les planches dans
 `assets/sprites/enemies/`, leurs animations dans `assets/animations/`.
 
-**Dessinés avant leur combat.** Les cinq derniers n'ont pas encore de définition (`data/enemies`) : rien d'eux
+**Dessinés avant leur combat.** Le Colosse de givre a désormais son combat (§13) ; les quatre derniers n'ont pas encore de
+définition (`data/enemies`) : rien d'eux
+
 n'apparaît en jeu, aucun boss inachevé ne peut être rencontré. Leur combat viendra monde par monde ; leurs clips portent
 déjà le nom de leurs attaques, et les noms communs d'un boss (`idle`, `move`, `telegraph`, `attack`, `telegraph_special`,
 `special`, `summon`, `hurt`, `roar`, `death`) désignent les mêmes images.
@@ -612,5 +617,174 @@ saisi tenu puis libéré ; les ronces qui avancent puis reculent, les quatre rem
 (annoncée, emballée, jamais le temps des joueurs, normal quand il est à terre) ; ce que l'écran dessine ; la tactique ;
 8 joueurs simulés invincibles bloquent son ressort depuis sa phase 2 ; sa fiche (sans problème, ses mécanismes par
 phase) et ses panneaux mesurés en 1280 × 720 et 1920 × 1080, en français et en anglais.
+
+## 13. Le Glacier de Demain et son gardien, le Colosse de givre
+
+Le deuxième monde, à 4 h sur le cadran : **« la neige y tombe au ralenti »**. Il suit le chemin de la Serre à l'identique : la
+même grille, les mêmes quatre missions, la même réparation partagée, le même film, le même portail, le même vestiaire, et un
+gardien qui ne tombe qu'une fois pour tous. Le Dôme le montre désormais **ouvert** (sa réparation, ses missions et qui les a
+faites, son gardien endormi, éveillé ou tombé) ; le serveur y fait entrer les groupes.
+
+### La carte (`tools/levelgen/raid_horloger.py`, `glacier()`)
+
+`grid_world()` construit la Serre et le Glacier avec le même `GridBuilder` : un monde y est décrit par `SERRE_WORLD` ou
+`GLACIER_WORLD` (son plan, ses renforts, ses gardes, ses défenses, sa loi, sa lumière, la mission de son puits). La sortie de la
+Serre est **inchangée à l'octet**. Le Glacier : 524 × 80 tuiles, 5 étages × 5 secteurs autour du puits central, les balcons, un
+point de contrôle par aile, les barrages, deux chemins par étage (escaliers ; monte-charge à l'est du 2e au 3e étage et à
+l'ouest du 3e au 4e), **dix embuscades à plusieurs mini-boss**, **onze missions** (le grand sablier du puits à défendre ;
+plaques ×3, clés ×3, pièces ×2, défense ×2 dans les ailes ; poids total 100 %), chacune après ses embuscades. Son gardien :
+`glacier_colosse` (zone 2).
+
+**Sa loi du temps se joue dans la carte**, avec les mécanismes de l'Échappement (`docs/LEVEL_FORMAT.md`, Horlogerie), tous de
+son monde (`world: glacier`) :
+
+* **la glace qui glisse** (`glacier_ice`) à l'arrivée de chaque aile, avant son point de contrôle ;
+* **un champ temporel lent** (H5, × 0,5) avant chaque montée : la neige — et qui la traverse — y va deux fois moins vite ;
+* **un sablier gelé** (H10) dans chaque salle d'embuscade et près de chaque pressoir défendu : frappé, il fige ennemis et tirs
+  autour de lui 4 s ;
+* **des flocons porteurs** (H9) : deux dans chaque secteur de mission, et une colonne de trois qui descend le puits central ;
+* **l'avalanche au ralenti**, son danger périodique (premier étage, à l'est, toutes les 75 s, jusqu'à la réparation : montez sur
+  les corniches), dessinée en textures (style `snow` d'une zone de dégâts).
+
+**Le bestiaire** (`WORLD_ENEMIES["glacier"]`, aucun ennemi d'Asterion, vérifié) : les gardiens de Glacior et leurs échos en
+mini-boss — **Glaciarque**, **Hydre de givre**, **Cryowyrm**, **Aurorax**, **Wyrm hurlante** — et des créatures de glace (fouisseur
+de glace, gloop de glace, **tisseuse de givre** ajoutée pour les vagues, fleur de givre sur les corniches, feu follet gelé et
+bombardier cryogénique dans l'air). Ses gardiens sont plus lourds que ceux de la Serre (80 à 120 PV contre 60 à 95) : chaque
+embuscade a deux mini-boss ensemble dans sa dernière vague (un lourd et un plus léger), **trois** aux deux du cinquième étage,
+et un de plus dans une vague plus tôt à partir du quatrième étage (26 mini-boss en tout) ; jamais la même composition deux
+fois, jamais trois fois le même dans une vague. Les mini-boss sont **en gras**.
+
+| Étage, aile | Mission | Vague 1 | Vague 2 | Vague 3 | Vague 4 | Vague 5 |
+|---|---|---|---|---|---|---|
+| 1 est | clés | fouisseur de glace, fleur de givre ×2, bombardier cryogénique | fouisseur de glace, gloop de glace, tisseuse de givre, feu follet gelé | gloop de glace, tisseuse de givre, fleur de givre, bombardier cryogénique, feu follet gelé | gloop de glace, fouisseur de glace, fleur de givre, bombardier cryogénique | **Glaciarque**, **écho de l'Hydre de givre**, fleur de givre, feu follet gelé |
+| 1 ouest | plaques | fouisseur de glace, gloop de glace, fleur de givre, feu follet gelé | gloop de glace, tisseuse de givre, fleur de givre, bombardier cryogénique | fouisseur de glace ×2, fleur de givre, feu follet gelé, bombardier cryogénique | fouisseur de glace, gloop de glace, fleur de givre, tisseuse de givre, bombardier cryogénique | **Aurorax**, **écho du Cryowyrm**, fleur de givre, feu follet gelé |
+| 2 est | pièces | gloop de glace ×2, fleur de givre, bombardier cryogénique | fouisseur de glace, tisseuse de givre, fleur de givre, feu follet gelé | fouisseur de glace, gloop de glace, tisseuse de givre, bombardier cryogénique ×2 | gloop de glace, fleur de givre, tisseuse de givre, bombardier cryogénique, feu follet gelé | **écho de la Wyrm hurlante**, **Cryowyrm**, fleur de givre, feu follet gelé |
+| 2 ouest | défense | fouisseur de glace ×2, fleur de givre, feu follet gelé | gloop de glace, fleur de givre, tisseuse de givre, bombardier cryogénique | fouisseur de glace, gloop de glace, fleur de givre, feu follet gelé ×2 | fouisseur de glace, tisseuse de givre, fleur de givre, bombardier cryogénique, feu follet gelé | **écho d'Aurorax**, **Hydre de givre**, fleur de givre, bombardier cryogénique |
+| 3 est | plaques | gloop de glace, tisseuse de givre, fleur de givre, bombardier cryogénique | fouisseur de glace ×2, fleur de givre, feu follet gelé, bombardier cryogénique | gloop de glace, fouisseur de glace, fleur de givre ×2, feu follet gelé | fouisseur de glace, fleur de givre, tisseuse de givre, bombardier cryogénique | **Wyrm hurlante**, **Hydre de givre**, fleur de givre, feu follet gelé |
+| 3 ouest | pièces | fouisseur de glace, fleur de givre ×2, feu follet gelé | gloop de glace, fouisseur de glace, tisseuse de givre, bombardier cryogénique | fouisseur de glace, tisseuse de givre, fleur de givre, bombardier cryogénique, feu follet gelé | gloop de glace ×2, fleur de givre, feu follet gelé | **écho du Glaciarque**, **écho du Cryowyrm**, fleur de givre, bombardier cryogénique |
+| 4 est | défense | gloop de glace, fleur de givre, tisseuse de givre, feu follet gelé | fouisseur de glace ×2, fleur de givre, bombardier cryogénique | gloop de glace, tisseuse de givre, fleur de givre, bombardier cryogénique, feu follet gelé | **Hydre de givre**, gloop de glace, fleur de givre, feu follet gelé | **écho d'Aurorax**, **Cryowyrm**, tisseuse de givre, bombardier cryogénique |
+| 4 ouest | clés | fouisseur de glace, gloop de glace, fleur de givre, bombardier cryogénique, feu follet gelé | tisseuse de givre, fleur de givre ×2, bombardier cryogénique | fouisseur de glace, gloop de glace, tisseuse de givre, feu follet gelé | **écho du Cryowyrm**, fouisseur de glace, fleur de givre, bombardier cryogénique | **Aurorax**, **écho de l'Hydre de givre**, fleur de givre, feu follet gelé, bombardier cryogénique |
+| 5 est | clés | gloop de glace ×2, fleur de givre, feu follet gelé, bombardier cryogénique | fouisseur de glace, tisseuse de givre, fleur de givre, feu follet gelé | **Cryowyrm**, fouisseur de glace, fleur de givre, bombardier cryogénique | gloop de glace, fleur de givre, tisseuse de givre, feu follet gelé, bombardier cryogénique | **écho de la Wyrm hurlante**, **écho de l'Hydre de givre**, **écho du Cryowyrm**, fleur de givre, bombardier cryogénique |
+| 5 ouest | plaques | fouisseur de glace, gloop de glace, fleur de givre ×2, bombardier cryogénique | fouisseur de glace, tisseuse de givre, feu follet gelé, bombardier cryogénique | **écho de l'Hydre de givre**, gloop de glace, fleur de givre, feu follet gelé | fouisseur de glace, tisseuse de givre, fleur de givre, bombardier cryogénique | **Glaciarque**, **écho du Cryowyrm**, **Hydre de givre**, fleur de givre, feu follet gelé |
+
+Dans les missions : clés (renforts) — **écho du Cryowyrm** et feu follet gelé, puis fouisseur, bombardier et gloop ; plaques —
+**Hydre de givre** et bombardier, puis gloop, feu follet et tisseuse ; défenses — quatre vagues en boucle, l'**écho du Cryowyrm**
+dans la troisième ; le grand sablier — le **Glaciarque** dans sa troisième vague ; pièces — gardées par l'**Hydre de givre** (2e
+étage) et l'**écho de l'Hydre de givre** (3e étage).
+
+**Durée estimée pour 8 joueurs : 53,5 min** (`estimate_minutes`, le modèle de la Serre ; les champs lents traversés y sont comptés ;
+le script refuse un Glacier hors de 45 à 55 min). La vue d'ensemble : `python3 tools/levelgen/raid_horloger.py --map
+glacier.png glacier` (ses mécanismes y sont dessinés et légendés).
+
+### Le Colosse de givre : son combat
+
+Sa définition `data/enemies/colosse_givre.json` (le cerveau de ses attaques : coup de poing, pics de glace, grêle de givre,
+ruée sur les poings, bond ; son dernier souffle : dernier bond, dernière grêle), ses dessins validés
+(`tools/assetgen/characters/boss_o_colosse.py` : 320 × 320, échelle 2,5, sa boîte 260 × 420 px) et leurs parties de frappe
+« rig » (écrites par son générateur ; `hitparts.py` les garde : `KIT_RIGS`) : le **sablier** (point faible, × 2), les **poings**
+(blessent pendant ses attaques), la **glace** (blindée, × 0,5), la tête, le torse, les bras et les jambes. Sa routine
+`game/raid/ColosseRoutine` (dans la simulation, ses horloges en pas entiers, dans l'empreinte du gigaboss), les règles de son arène
+(`metadata.raid.gigaboss`, écrites par `tools/levelgen/raid_colosse.py`).
+
+| Phase | Seuil | Attaques (sa définition) | Mécanismes (sa routine) |
+|---|---|---|---|
+| 1 « Le temps suspendu » | 100 % | coup de poing, pics de glace, grêle de givre | éclats suspendus, souffle de givre |
+| 2 « Le givre gagne » | 66 % | + ruée sur les poings | éclats, souffle, **flocons géants**, **balanciers gelés** (sa carapace) |
+| 3 « Le sablier brisé » | 33 % | + bond du Colosse | deux éclats chacun, deux joueurs gelés à la fois, flocons, balanciers, **le sablier retourné** |
+
+* **Éclats suspendus** (toutes les phases) : des éclats de glace se forment autour de chaque joueur en jeu (un, deux en phase 3),
+  visent l'endroit où il se tient et **restent suspendus** 2,2 s (2 s, 1,8 s), une ligne de givre montrant leur trajet ; puis
+  **ils repartent tous en même temps**, en ligne droite, à 760 px/s (un mur les arrête). On quitte leur ligne pendant qu'ils
+  sont suspendus.
+* **Souffle de givre** (toutes les phases) : sa marque suit un joueur 1,6 s, se fige 0,45 s, puis **gèle** qui se trouve au bout
+  (un mur entre lui et le joueur l'en protège) : le joueur est tenu dans un **bloc de glace** (un ennemi, la glace du Colosse),
+  blessé toutes les 2,5 s, jusqu'à ce que **ses alliés brisent la glace en la frappant** (un sauvetage) ou qu'elle fonde au bout de
+  7 s. Deux joueurs à la fois en phase 3, jamais tous les joueurs (il en reste toujours un pour briser la glace).
+* **Flocons géants** (phases 2 et 3) : un flocon géant tombe **au ralenti** (3 s) au-dessus de chaque joueur, sur le sol sous lui,
+  puis écrase 72 px de chaque côté de sa marque (2 cœurs). On a le temps de quitter la marque.
+* **Le sablier retourné** (phase 3) : toutes les 20 s, il lève son sablier et le retourne : un **cercle de temps ralenti** de
+  560 px s'étend autour de lui, annoncé 2,5 s ; qui est dedans quand il le retourne est **ralenti (× 0,5) pendant 6 s**
+  (`Player::applySlow`, dans la simulation) — tout ralentit autour de lui, pas lui.
+* **Les balanciers gelés**, sa mécanique de groupe (phases 2 et 3, sa carapace de givre : rien ne le blesse) : ses **quatre
+  balanciers** (deux au sol, deux sur des corniches hautes près des murs : les « évents » des règles, comme les remontoirs du
+  Jardinier) se relancent en 2,5 s de présence (× 1,35 à deux joueurs, × 2 seul) et se figent de nouveau au bout de 20 s ; un
+  balancier encore gelé souffle une **bise** à tour de rôle (une colonne de 128 px). Les quatre relancés ensemble, **le temps
+  reprend** : sa carapace éclate, il **tombe à genoux** 16 s, prend × 2,5 dégâts, son **sablier** est à nu (un point faible qui
+  lui ôte 10 % de sa vie).
+
+Sa vie : celle de sa définition × 0,34 × (1 + 0,55 × (joueurs − 1)), × la difficulté. **Sa vie est partagée** par toutes les
+instances du Glacier exactement comme celle du Jardinier (§12) : la part des autres instances prise au même pas
+(`RAID_STATE`), la sienne rapportée (« world_boss », tous les 10 s et à sa chute), sa chute écrite une fois pour tous par le
+serveur ; le jeu ne rapporte jamais l'objectif `glacier_colosse` lui-même.
+
+**À l'écran, que des textures** (règle du propriétaire : aucun effet en formes brutes) : chaque marque de son combat est une
+image (`BossMark::Kind::Clip`, et `BossMark::sheet` pour une planche à elle ; ses règles disent `textured` : l'anneau de l'écran
+autour de ses balanciers n'est pas dessiné) :
+
+| Effet | Texture |
+|---|---|
+| éclat qui se forme, suspendu, en vol | `colosse_givre_fx` : `eclat_forme`, `eclat`, `eclat_vol` (ses dessins validés) |
+| ligne d'un éclat suspendu, ligne de son souffle | `colosse_givre_marques` : `trace` (des grains de givre en pointillé) |
+| bout de son souffle (« GEL »), joueur gelé (« LIBÉREZ-LE »), son sablier levé (« SABLIER ») | `colosse_givre_marques` : `cible` (un anneau de cristaux qui se remplit) |
+| glace qui tient un joueur | l'ennemi `colosse_givre_glace` : `colosse_givre_fx` `gel`, `gel_fele`, `gel_brise` |
+| marque d'un flocon géant, sa chute, son écrasement | `colosse_givre_marques` : `marque_sol` ; `colosse_givre_fx` : `flocon`, `flocon_impact` |
+| cercle du temps ralenti, joueur ralenti | `colosse_givre_fx` : `ralenti` |
+| balancier relancé, balancier gelé, relance en cours, bise | `colosse_givre_marques` : `balancier`, `balancier_gele`, `jauge`, `bise` |
+| son sablier à nu (point faible) | l'ennemi `colosse_givre_sablier` : `colosse_givre_fx` `ralenti`, `eclat_forme`, `gel_brise` |
+| champ temporel (H5), bulle d'un sablier gelé frappé (H10) | `sprites/objects/clockwork/temps_fx.png` : `bulle`, `gel` (teintées aux couleurs du monde ; partout où ces mécanismes servent) |
+| avalanche au ralenti | `avalanche_lente` : `surface`, `body` |
+
+Ces textures sont dessinées par `tools/assetgen/environment/horloger_glace_fx.py` (déterministe, `--check`) ; les deux petits
+ennemis du combat (`colosse_givre_sablier`, `colosse_givre_glace`) prennent leurs images dans la planche d'effets validée, sans
+nouveau dessin (leurs animations sont écrites par `boss_o_colosse.py`, ses planches inchangées à l'octet).
+
+### Son arène, sa fiche, ses joueurs simulés
+
+`tools/levelgen/raid_colosse.py` : `fight()` dessine l'arène au format des antres (200 tuiles, sol à la rangée 62, six étages
+de corniches de glace, ses quatre balanciers, ses orbes de vie cachés révélés à chaque phase) et ses règles (`rules()`) ; le
+Glacier l'appelle (`arena()`, zone 2) ; lancé seul, il écrit son **arène d'essai** `data/raids/essais/colosse`
+(`--raid-test colosse:1:8:<phase> --raid-bot` ; « Tester le raid » la propose). Dans une arène d'essai (sans monde à réparer),
+la barre « RÉPARATION » n'est plus affichée (elle l'était aussi pour celle du Jardinier).
+
+Sa fiche (`data/raids/horloger_sheets.json`, le monde « GLACIER DE DEMAIN ») : ses phases, ses attaques, ses six mécanismes
+avec leur schéma animé (en textures : les éclats suspendus, le souffle et la glace, les flocons, le cercle du temps ralenti, les
+balanciers, la bise), ses statistiques (STATISTIQUES › Boss, « RAID L'HORLOGER »).
+
+Les joueurs simulés (`game/raid/bots/TacticColosse.cpp`) lisent la ligne de chaque éclat (jusqu'à leur envol), la marque de son
+souffle, la marque de chaque flocon, son cercle de temps ralenti, ses balanciers à tenir ensemble (`readCommon`), et la glace d'un
+allié gelé comme première cible.
+
+### Mesure
+
+* **Le combat** (le banc des gigaboss, son arène d'essai, 8 joueurs simulés « Expert », sans invincibilité ni secours, 6 départs :
+  `COSMIC_GOAT_BENCH=1 COSMIC_GOAT_PARTS=colosse COSMIC_GOAT_SEEDS=6 cosmic_tests "raid GOAT bench"`) : **6 victoires sur 6**, en
+  **362 à 565 s (moyenne 456 s, 7,6 min)**, de 9 à 26 morts par partie (16 en moyenne) ; ce qui tue d'abord : les pics de
+  glace, la ruée sur les poings, la grêle.
+* **Le monde** (`horloger simulated raid … Glacier`, 8 joueurs simulés invincibles « Confirmé ») : les dix embuscades, les onze
+  missions, le portail et le vestiaire en **32,5 min** de jeu (617 sauvetages du test), puis le Colosse tombe en **375 s** ; le
+  Dôme le dit « tombé ».
+
+### Versions
+
+`kSimulationVersion` (23), `kCoopSimulationVersion` (6), `kRankingGeneration` (9), `TITAN_REVISION`, `HORLOGER_REVISION` (1) et
+les empreintes de référence ne changent pas : le Glacier et son combat sont nouveaux, la Serre est la même à l'octet, les
+textures du champ temporel et du sablier gelé ne sont que de l'affichage. Le Glacier a sa propre révision de monde
+(`WORLD_REVISIONS["glacier"]` = 1 : l'empreinte de son relais « 1.1 ») ; l'arène d'essai du Colosse `TRIAL_REVISION` 1. Aucune
+migration : le serveur garde le même schéma (0280) ; son catalogue `server/src/raidHorloger.json` (régénéré) contient le Glacier
+et **se déploie avec le jeu**. Fichiers générés à jour : `data/assets/code_refs.json`, `asset_versions.json`,
+`server/src/enemyFormat.json`, le catalogue des textes ; le compte des boss à parties de `tests/test_hitparts.cpp` passe à 51.
+
+### Tests
+
+`tests/test_raid_colosse.cpp` : son arène d'essai est la sortie de son générateur ; énorme, trois phases, sa vie de 2 à 8
+joueurs ; la même empreinte sur deux ordinateurs et par le relais, à 2 et 8 joueurs (phase 3 comprise) ; ses éclats frappent qui
+reste sur leur ligne, pas qui l'a quittée ; son souffle gèle, tient, la glace brisée libère ; ses flocons écrasent leur marque,
+pas à côté ; son sablier ralentit qui est dans son cercle, pas dehors ; ses quatre balanciers relancés ensemble : à genoux, son
+sablier à nu, sa part de vie ; sa vie partagée dans le Glacier (« world_boss », jamais son objectif) ; **l'écran ne dessine que
+des textures** ; la tactique ; 8 joueurs simulés brisent sa carapace ; sa fiche et ses panneaux mesurés (1280 × 720,
+1920 × 1080, français et anglais). `tests/test_raid_horloger.cpp` : la Serre et le Glacier ouverts dans le catalogue et le
+Dôme, chacun atteint étage par étage, le bestiaire des deux, le raid simulé du Glacier jusqu'à la chute du Colosse.
+`server/test/raidHorloger.test.ts` : le catalogue du Glacier (missions, embuscades, portail, gardien, empreinte du relais), le
+Dôme et l'entrée dans le Glacier.
 
 [← Retour à l'accueil (README)](../README.md)

@@ -31,6 +31,7 @@ void ellipseLine(RenderContext& ctx, const Rect& r, Color c, float thick, float 
 
 void TimeFieldEntity::init(GameWorld& w) {
     ClockworkEntity::init(w);
+    fx_ = w.resources().texture("sprites/objects/clockwork/temps_fx.png");
     factor_ = std::clamp(obj_.prop<float>("factor", 0.5f), 0.05f, 4.0f);
     on_ = obj_.prop<bool>("active", true);
 }
@@ -67,12 +68,20 @@ void TimeFieldEntity::render(RenderContext& ctx) {
     const Color rim = slow ? shade(2) : shade(3);
     const float a = on_ ? 1.0f : 0.25f;
     const Vec2 c = box.center();
-    // The bubble: its skin, rings drifting in (slow time) or out (fast time).
-    ellipseLine(ctx, box, rim.withAlphaF(0.75f * a), 1.5f, 0.015f, clock_);
-    for (int k = 0; k < 3; ++k) {
-        float f = wrap(clock_ * 0.25f * (slow ? -1.0f : 1.0f) + static_cast<float>(k) / 3.0f, 1.0f);
-        const Rect ring = Rect::fromCenter(c, {box.w * f, box.h * f});
-        ellipseLine(ctx, ring, rim.withAlphaF(0.35f * a * (1.0f - f)), 1.0f, 0.0f, 0.0f);
+    if (fx_) {
+        // The bubble, a texture (tools/assetgen/environment/horloger_glace_fx.py): its soft skin, its rings drifting in (slow
+        // time) or out (fast time), in the colours of its world.
+        const int n = static_cast<int>(std::floor(clock_ * 4.0f)) % 6;
+        const Rect src{static_cast<float>((slow ? n : 5 - n) * 128), 0.0f, 128.0f, 128.0f};
+        ctx.r.drawWorldTexture(*fx_, &src, box, rim.withAlphaF(0.9f * a));
+    } else {
+        // The bubble: its skin, rings drifting in (slow time) or out (fast time).
+        ellipseLine(ctx, box, rim.withAlphaF(0.75f * a), 1.5f, 0.015f, clock_);
+        for (int k = 0; k < 3; ++k) {
+            float f = wrap(clock_ * 0.25f * (slow ? -1.0f : 1.0f) + static_cast<float>(k) / 3.0f, 1.0f);
+            const Rect ring = Rect::fromCenter(c, {box.w * f, box.h * f});
+            ellipseLine(ctx, ring, rim.withAlphaF(0.35f * a * (1.0f - f)), 1.0f, 0.0f, 0.0f);
+        }
     }
     ctx.r.drawWorldGlow(c, std::min(box.w, box.h) * 0.55f, shade(1).withAlphaF(0.18f * a));
     if (sheet_) drawCell(ctx, slow ? 0 : 1, {32, 32}, Rect::fromCenter(c, {32, 32}), Color::white().withAlphaF(0.85f * a));
@@ -83,6 +92,7 @@ void TimeFieldEntity::render(RenderContext& ctx) {
 
 void FrozenHourglassEntity::init(GameWorld& w) {
     ClockworkEntity::init(w);
+    fx_ = w.resources().texture("sprites/objects/clockwork/temps_fx.png");
     radius_ = std::max(8.0f, obj_.prop<float>("radius", 120.0f));
     duration_ = std::max(0.1f, obj_.prop<float>("duration", 4.0f));
     cooldown_ = std::max(0.0f, obj_.prop<float>("cooldown", 1.0f));
@@ -154,9 +164,17 @@ void FrozenHourglassEntity::render(RenderContext& ctx) {
     if (frozen_ > 0.0f) {
         // The frozen bubble, its rim shrinking as the time comes back.
         const float k = std::clamp(frozen_ / duration_, 0.0f, 1.0f);
-        ctx.r.fillWorldCircle(c, radius_, shade(2).withAlphaF(0.10f));
-        ctx.r.drawWorldCircle(c, radius_, shade(3).withAlphaF(0.8f), 1.5f);
-        ctx.r.drawWorldCircle(c, radius_ * k, shade(1).withAlphaF(0.55f), 1.0f);
+        if (fx_) {
+            // A texture (tools/assetgen/environment/horloger_glace_fx.py): its rim of frost, its inner rim closing.
+            const int n = std::clamp(static_cast<int>((1.0f - k) * 6.0f), 0, 5);
+            const Rect src{static_cast<float>((6 + n) * 128), 0.0f, 128.0f, 128.0f};
+            ctx.r.drawWorldTexture(*fx_, &src, Rect::fromCenter(c, {radius_ * 2.0f, radius_ * 2.0f}), shade(3).withAlphaF(0.9f));
+        } else {
+            ctx.r.fillWorldCircle(c, radius_, shade(2).withAlphaF(0.10f));
+            ctx.r.drawWorldCircle(c, radius_, shade(3).withAlphaF(0.8f), 1.5f);
+            ctx.r.drawWorldCircle(c, radius_ * k, shade(1).withAlphaF(0.55f), 1.0f);
+        }
+
         ctx.lights.add(c, radius_ * 0.8f, shade(3).withAlphaF(0.5f));
     } else if (ctx.editor) {
         ctx.r.drawWorldCircle(c, radius_, shade(2).withAlphaF(0.4f), 1.0f);

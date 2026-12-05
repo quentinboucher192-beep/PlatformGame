@@ -1,5 +1,5 @@
 """LE COLOSSE DE GIVRE, le gardien du Glacier de Demain (gigaboss du raid de clan « L'Horloger », docs/HORLOGER.md
-« Les gigaboss de l'Horloger »), drawn before its fight is coded (no data/enemies yet: nothing of it shows in the game).
+« Les gigaboss de l'Horloger »), drawn before its fight was coded (its fight since: data/enemies/colosse_givre.json, docs/HORLOGER.md §13).
 
 A hunched giant of packed snow and glacier ice that walks on its knuckles: a mane of snow fur, shoulders armoured with
 clusters of ice crystals, a small head sunk between them (a brow of ice, two eyes like cold stars, two icicle tusks),
@@ -41,6 +41,8 @@ import numpy as np  # noqa: E402
 from boss_o_kit import (DESIGN_GY, TAU, ghost, Pose, Rig, bayer, boss_outputs, cluster, crystal, dilate, fringe, gear, lp, dot, dust, ease, fade, flash, glow, ik, label_frame, mat, pack,  # noqa: E402
                         polar, review, sparks, strip, trim, wave)
 from boss_a_common import C  # noqa: E402
+from sheet import dumps  # noqa: E402
+
 import boss_o_kit as K  # noqa: E402
 
 NAME = "colosse_givre"
@@ -691,8 +693,25 @@ def fx_strips():
     return [(lab, strip([f for c in clips for f in frames_of(img, meta, FW, FH, c)])) for lab, clips in names]
 
 
+def fight_animations(meta):
+    """Its fight's two small enemies, drawn with its effects sheet (no frame of their own): its hourglass bare (the ring of
+    slowed time round it, ticking; struck, it flickers; broken, it bursts) and the ice that holds a frozen player (it holds,
+    cracks under the blows of the allies, bursts). Their pivot at their feet (bottom centre)."""
+    def clip(name, **over):
+        c = {k: v for k, v in meta[name].items() if k != "next"}
+        c.update(over)
+        return c
+    tex = "sprites/enemies/%s_fx.png" % NAME
+    weak = {"texture": tex, "frameWidth": FW, "frameHeight": FH, "pivot": [FW // 2, FH - 8],
+            "clips": {"idle": clip("ralenti", fps=8, loop=True), "hurt": clip("eclat_forme", fps=16, loop=False), "death": clip("gel_brise")}}
+    ice = {"texture": tex, "frameWidth": FW, "frameHeight": FH, "pivot": [FW // 2, FH - 2],
+           "clips": {"idle": clip("gel"), "hurt": clip("gel_fele", fps=8), "death": clip("gel_brise")}}
+    return [("animations/%s_sablier.json" % NAME, (dumps(weak) + "\n").encode()), ("animations/%s_glace.json" % NAME, (dumps(ice) + "\n").encode())]
+
+
 def outputs():
-    return boss_outputs(NAME, draw, CLIPS, PARTS, ALIASES, [("%s_fx" % NAME, fx_frames(), FW, FH, [FW // 2, FH // 2])])
+    fx = fx_frames()
+    return boss_outputs(NAME, draw, CLIPS, PARTS, ALIASES, [("%s_fx" % NAME, fx, FW, FH, [FW // 2, FH // 2])]) + fight_animations(fx[1])
 
 
 PICKS = [("Repos", idle()[0]), ("Marche", move()[2]), ("Poing levé", poing_tele()[3]), ("Coup de poing", poing()[1]),

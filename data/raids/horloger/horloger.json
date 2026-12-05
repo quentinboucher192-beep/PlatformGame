@@ -31,8 +31,8 @@
    "boss": "Le Colosse de givre",
    "boss_enemy": "colosse_givre",
    "color": "#80c8f2",
-   "open": false,
-   "reason": "Sa carte arrive avec les mécanismes d'horlogerie de la prochaine étape."
+   "open": true,
+   "reason": ""
   },
   {
    "part": "horloger_forge",
