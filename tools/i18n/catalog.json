@@ -16584,6 +16584,12 @@
    ]
   },
   {
+   "fr": "Classements : L'Arène des Échos, Le Cœur de l'Étoile, La Caldeira et les quatre niveaux de Pyralis retrouvent leur classement, leur course à la vérification (Solo, Duo, Trio) et l'envoi des records ; les défis du jour sont de nouveau tirés.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Classements : la catégorie SPEEDRUN est retirée. Elle reprenait les mêmes courses qu'ANY% et doublait les notifications de rang ; ses classements, meilleurs temps et notifications disparaissent (les replays restent rattachés aux autres catégories).",
    "where": [
     "data/news/changelog.json"
@@ -16597,6 +16603,12 @@
   },
   {
    "fr": "CLASSEMENTS : les boutons de la fiche du niveau ont la même police et la même taille, sans texte coupé (« Course contre ce temps » devient « Défier ce temps »).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Classements Duo et Trio au temps sur chaque niveau qui n'est pas EXTRÊME (campagne et communauté) : temps vérifié par le serveur avec le replay et confirmé par chaque joueur, visible dans CLASSEMENTS (Solo / Duo / Trio), sur la page du niveau et à la fin de la partie ; les niveaux EXTRÊME gardent leur classement à la progression.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -19494,7 +19506,25 @@
    ]
   },
   {
+   "fr": "Coopération : après une tentative finie, le salon ne propose plus « Revenir dans la partie » (seulement pour une partie coupée en cours).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Coopération : le HUD reprend les cœurs, l'énergie et les pouvoirs du solo (en ligne, votre propre HUD du solo, les coéquipiers à droite) ; raids : les cœurs dans le panneau du groupe.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Coopération : une porte qui se ferme derrière l'équipe (arènes des boss et embuscades, portes fermées par un événement, zones des raids) attend désormais que tous les joueurs soient passés — joueurs à terre compris, pas les joueurs déconnectés ; le HUD dit qui elle attend et à quelle distance (« Porte : en attente de MVP (12 m) »). Règles de coopération 4 : un salon refuse les jeux d'une autre version.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Coopération : « Rejouer en équipe » n'est plus jamais grisé — sur un même PC une nouvelle tentative, en ligne et en réseau local retour au salon sur le même niveau, avec ce qu'il faut faire.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -19518,13 +19548,37 @@
    ]
   },
   {
+   "fr": "Coopération et raids : les coéquipiers sont nettement transparents, avec leur liseré et leur nom, « Vous » au-dessus de votre personnage ; sur un même PC, chacun opaque avec son liseré et « J1 », « J2 »…",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Coopération et raids : pour réanimer, maintenez « Interagir » 2 s près de l'âme (la touche affichée est la vôtre, clavier ou manette) ; relâcher interrompt. Les anciens replays d'équipe se rejouent avec leurs règles ; une tentative Duo ou Trio d'une version précédente est refusée, les records sont gardés.",
    "where": [
     "data/news/changelog.json"
    ]
   },
   {
+   "fr": "Coopération et raids : un joueur réanimé revient avec tous ses cœurs (et toujours 2 s d'invulnérabilité).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Coopération et raids : une tablette de pouvoir n'arrête plus tout le monde : seul le joueur qui choisit est mis à l'écart (immobile et intouchable), avec la même fenêtre qu'en solo ; les autres continuent.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Coopération sur les niveaux EXTRÊME de la communauté : le salon de COOPÉRATION propose « Campagne / Communauté » (titre, auteur, version des niveaux installés depuis NIVEAUX EN LIGNE), et la page d'un niveau EXTRÊME gagne « Jouer en coop ». Tout le monde joue la même version : un invité qui n'a pas le niveau le reçoit avant « Prêt » (téléchargé depuis Cosmic Online, ou envoyé par le PC hôte en réseau local, même sans Internet), avec sa progression ; sa taille est bornée et son empreinte vérifiée avant l'installation, et une partie ne démarre jamais avec deux versions différentes. Les classements Duo et Trio de chaque version s'affichent sur la page du niveau et à la fin de la partie (les points de clan restent ceux des niveaux officiels).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Coopération sur tous les niveaux : la campagne (planète par planète, mêmes verrous qu'en solo ; en ligne et en réseau local, ceux de l'hôte) et les niveaux en ligne, sur un même PC, en réseau local et en ligne.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -41263,6 +41317,12 @@
    ]
   },
   {
+   "fr": "L'hôte peut annuler une invitation (« Annuler l'invitation ») : l'ami ne la voit plus et ne peut plus entrer avec elle.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "L'IA DU TAS",
    "where": [
     "ui/screens/AdminTasMind.cpp"
@@ -48418,6 +48478,12 @@
    "fr": "Les inscriptions sont verrouillées ({0} min avant le début).",
    "where": [
     "server/src/raids.ts"
+   ]
+  },
+  {
+   "fr": "Les invitations d'un administrateur à un test d'Asterion s'affichent aussi dans COOPÉRATION › Invitations reçues, avec « Accepter et rejoindre » et « Refuser ».",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -61063,6 +61129,12 @@
    ]
   },
   {
+   "fr": "Pause de la coopération et des raids : « Touches de ce niveau » et « Commandes » (sur un même PC, les touches de chaque joueur).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Pause en ligne et en test : la pause n'arrête jamais le jeu, même dans le test admin d'Asterion. Seul le joueur qui la demande cesse d'agir ; les ennemis et le boss continuent et peuvent encore le toucher (le menu de pause le rappelle).",
    "where": [
     "data/news/changelog.json"
@@ -67422,6 +67494,12 @@
    ]
   },
   {
+   "fr": "Raid simulé : à terre, regarder un autre groupe garde votre place ; une fois réanimé, la vue et les commandes reviennent tout de suite (plus de blocage en spectateur), et le pilote automatique ne compte plus le temps passé à terre.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Raid standard",
    "where": [
     "game/online/Raids.cpp"
@@ -67529,6 +67607,12 @@
   },
   {
    "fr": "Raids : le monte-charge ne démarre plus avec le premier joueur monté dessus : il attend le nombre de joueurs affiché (« 1 / 4 » reste immobile), puis ouvre la porte en haut de son mur.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Raids : le panneau des contributions reste utilisable au clavier, à la manette et à la souris, même en regardant un autre groupe (vérifié par un test).",
    "where": [
     "data/news/changelog.json"
    ]
@@ -74255,6 +74339,12 @@
    "fr": "Salons publics ({0})",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Salons publics ou privés : un salon public apparaît dans « Salons publics » pour tous les joueurs connectés jusqu'à ce qu'il soit complet ou commencé ; des joueurs qui se sont bloqués ne voient jamais leurs salons.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -87161,6 +87251,12 @@
    ]
   },
   {
+   "fr": "Une invitation n'apparaît plus plusieurs fois : réinviter un ami rafraîchit son invitation et sa notification.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Une jointure des phalanges de Dreadfang, à nu quand ses trois chaînes le tiennent. Chacune brisée lui arrache une part de sa vie.",
    "where": [
     "data/enemies/dreadfang_jointure.json"
@@ -99000,6 +99096,12 @@
    "fr": "« Point",
    "where": [
     "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
+   "fr": "« Regarder » (SOCIAL › Amis) suit maintenant un ami en raid (Asterion : raid de clan ou événement mondial) ou dans un salon de coopération en ligne : la partie de son groupe rejouée depuis le relais, caméra sur l'ami, ◀ ▶ pour ses coéquipiers, caméra libre ; mêmes règles que pour la partie solo, et l'ami n'est jamais prévenu.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
