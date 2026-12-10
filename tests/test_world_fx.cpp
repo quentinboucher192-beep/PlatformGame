@@ -37,7 +37,10 @@ std::string readFile(const fs::path& p) {
     std::ifstream in(p, std::ios::binary);
     std::stringstream ss;
     ss << in.rdbuf();
-    return ss.str();
+    std::string s = ss.str();
+    // A Windows checkout has CRLF line ends; the searches below look for "\n" (as tests/test_liquid_body.cpp).
+    s.erase(std::remove(s.begin(), s.end(), '\r'), s.end());
+    return s;
 }
 
 /// The source without its comments nor the contents of its string literals (same length, blanked).
