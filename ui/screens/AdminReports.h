@@ -1,0 +1,124 @@
+#pragma once
+// ADMINISTRATION › Rapports (docs/PERFORMANCE.md): the reports of this computer (engine/core/Reports.h) —
+// performance (written on demand here), lenteur (a session that had hitches or stalls), blocage (the
+// watchdog: the game stopped answering) and plantage (a crash, or a session that ended without closing).
+// At the left their list, newest first, filtered by kind (only the visible rows are drawn); at the right
+// the one selected: for a performance report the frame times over the session, its figures, the phases of
+// the loop and the slowest actions; for a hang or a crash where the game was, its stack, its context and
+// its breadcrumbs. « Générer un rapport de performance » writes one now; « Ouvrir le dossier » opens the
+// folder; « Supprimer » removes one after a confirmation. The files are read by a worker, never by the
+// main thread. Local content: nothing is asked of the server, nothing is sent.
+
+#include <cstdint>
+#include <functional>
+#include <future>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "engine/core/Json.h"
+#include "engine/core/Math.h"
+#include "engine/core/Reports.h"
+#include "engine/rendering/Text.h"
+#include "ui/widgets/Charts.h"
+
+namespace cosmic {
+
+class GameServices;
+
+/// Where the tab drew its parts the last time (tests: nothing over anything, every text in its room).
+struct AdminReportsLayout {
+    struct Text {
+        Rect r;
+        std::string text;  // French (translated when drawn), or verbatim
+        float size = 0.0f; // unscaled
+        FontFace face = FontFace::Body;
+        bool verbatim = false;
+        int area = 0;      // 0: the toolbar, 1: the list, 2: the preview
+    };
+    Rect toolbar, list, preview, body;  // body: the preview's scrolled view
+    std::vector<Rect> buttons;          // toolbar, filters, the preview's
+    std::vector<Rect> rows;             // the list's rows drawn
+    std::vector<Rect> blocks;           // charts and bars of the preview (texts keep off them)
+    std::vector<Text> texts;
+    int listed = 0;                     // the reports the filter shows
+    bool previewShown = false;
+};
+
+class AdminReports {
+public:
+    AdminReports(GameServices& g, std::function<void(const std::string&, bool)> say);
+    ~AdminReports();
+
+    /// The tab is shown: the list is read (again with `force`).
+    void enter(bool force = false);
+    /// "reports[:<file>]": that report selected once the list is read.
+    void open(const std::string& file);
+    /// Inside the screen's panel.
+    void draw(const Rect& inner);
+    /// The confirmation of « Supprimer » takes the input.
+    bool modal() const { return !confirmDelete_.empty(); }
+    void drawModal();
+    /// The tooltip of a chart or of an action's row, over everything.
+    void drawTooltip();
+    const AdminReportsLayout& lastLayout() const { return layout_; }
+    /// Tests, screenshots: waits for the reads and writes under way.
+    void settle();
+    /// The kinds shown: -1 all, else a reports::Kind.
+    void setFilter(int kind) { filter_ = kind; }
+    const std::string& selected() const { return selected_; }
+    /// « Générer un rapport de performance »: the snapshot taken now, the report written by a worker
+    /// (then listed and selected).
+    void generate();
+
+private:
+    struct Preview;
+
+    void startListing();
+    void poll();
+    void select(const std::string& file);
+    void openFolder();
+    void drawToolbar(Rect& area);
+    void drawList(const Rect& r);
+    void drawPreview(const Rect& r);
+    void drawPerformance(const Preview& p, float x, float& y, float w);
+    void drawHang(const Preview& p, float x, float& y, float w);
+    void drawCrash(const Preview& p, float x, float& y, float w);
+    void drawPairs(const std::vector<std::pair<std::string, std::string>>& pairs, float x, float& y, float w, bool verbatimValues);
+    void drawCrumbs(const Preview& p, float x, float& y, float w);
+    float heading(const std::string& title, float x, float y, float w);
+    /// A text in `box` (fitted, then shortened), recorded in the layout when it shows.
+    void text(const std::string& t, const Rect& box, float size, Color c, Align a = Align::Left, FontFace face = FontFace::Body,
+              bool verbatim = false);
+    /// A text wrapped in `width` from `pos`; returns its height.
+    float wrapped(const std::string& t, Vec2 pos, float width, float size, Color c, bool verbatim = false);
+    std::vector<int> shown() const;
+
+    GameServices& g_;
+    std::function<void(const std::string&, bool)> say_;
+
+    std::vector<reports::Entry> entries_;
+    std::future<std::vector<reports::Entry>> listing_;
+    bool loaded_ = false;
+    int filter_ = -1;
+    std::string selected_, wanted_;
+    bool scrollToSelected_ = false;
+
+    std::future<std::optional<Json>> detailLoad_;
+    std::string detailFor_;  // the file being read (or read)
+    std::unique_ptr<Preview> preview_;
+    bool detailFailed_ = false;
+
+    std::future<std::optional<fs::path>> writing_;
+    std::string confirmDelete_;
+    int area_ = 0;
+    Rect clip_;  // the scrolled view being drawn (texts outside it are not recorded)
+    float contentH_ = 0.0f;
+    int chartCursor_ = -1, actionCursor_ = -1;
+    charts::Tip tip_;
+    AdminReportsLayout layout_;
+    int drawnRows_ = 0;
+};
+
+}  // namespace cosmic

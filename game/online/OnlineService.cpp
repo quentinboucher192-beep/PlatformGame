@@ -6,6 +6,7 @@
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
+#include "engine/core/Perf.h"
 
 namespace cosmic {
 
@@ -172,7 +173,11 @@ Json OnlineService::cosmeticsBody(const std::map<std::string, std::string>& equi
 
 void OnlineService::update(float dt) {
     if (!initialized_ || !client_) return;
-    client_->poll();
+    {
+        // The answers of the server, handled on the main thread: each must stay short.
+        PERF_SCOPE("En ligne : réponses du serveur");
+        client_->poll();
+    }
     if (!usable()) return;
     // Reconnection with exponential backoff, only when there is something to do.
     if (netState_ == OnlineState::Offline && !checking_ && (loggedIn() || unsentCount() > 0)) {

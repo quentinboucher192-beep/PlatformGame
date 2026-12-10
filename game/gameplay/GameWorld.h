@@ -577,6 +577,11 @@ public:
     int shakeActor() const { return shakeSource_.actor; }
 
     void hitStop(float seconds) { hitStop_ = std::max(hitStop_, seconds); }
+    /// The interpolation of the bodies drawn between two steps (display only, never the
+    /// simulation): a step that left them where they were (a hit-stop, a power offer waiting)
+    /// shows them at their last position instead of between it and the one before, which would
+    /// make them tremble when the screen draws many images per step.
+    float bodiesAlpha(float alpha) const { return frozenStep_ ? 1.0f : alpha; }
     /// Time slow power: enemies and their shots run at `factor` speed for `seconds`.
     void slowTime(float seconds, float factor) {
         timeSlow_ = std::max(timeSlow_, seconds);
@@ -882,6 +887,7 @@ private:
     void heldStep(float dt);
     void startClock();  // the clock of the run starts (and the level with it, 2.92)
     float hitStop_ = 0.0f;
+    bool frozenStep_ = false;  // the last step moved no body (bodiesAlpha; display only, not in the digests)
     float timeSlow_ = 0.0f;
     float timeSlowFactor_ = 1.0f;
     float arenaTempo_ = 1.0f;  // raid « L'Horloger » (setArenaTempo)

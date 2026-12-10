@@ -1436,6 +1436,8 @@
   "ui/raids/contrib.json": "2.78.0",
   "ui/raids/contrib.png": "2.78.0",
   "ui/raids/minimap.json": "2.72.0",
-  "ui/raids/minimap.png": "2.72.0"
+  "ui/raids/minimap.png": "2.72.0",
+  "ui/report_icons.json": "2.128.0",
+  "ui/report_icons.png": "2.128.0"
  }
 }

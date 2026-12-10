@@ -294,6 +294,7 @@ void GameWorld::heldStep(float dt) {
 Vec2 GameWorld::enemyAim() const { return decoyTimer_ > 0.0f ? decoyPos_ : player().center(); }
 
 void GameWorld::fixedUpdate(const PlayerInput& in, float dt) {
+    frozenStep_ = true;  // until the bodies step below (display only)
     // Waiting for the player to choose which power to keep: nothing moves (see stepWorld).
     if (powerOffer_ && mode_ != WorldMode::Editor) return;
     // 2.92 (simulation 19): a held start (startHeld) is not the simulation's time; the time shown goes
@@ -311,6 +312,7 @@ void GameWorld::fixedUpdate(const PlayerInput& in, float dt) {
         camera_.fixedUpdate(dt);
         return;
     }
+    frozenStep_ = false;
     if (decoyTimer_ > 0.0f) decoyTimer_ = std::max(0.0f, decoyTimer_ - dt);
 
     cinematic_.fixedUpdate(*this, dt);  // also animates the letterbox / fades after the end

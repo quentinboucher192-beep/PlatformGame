@@ -1,0 +1,53 @@
+{
+ "texture": "ui/report_icons.png",
+ "icon": 32,
+ "cells": {
+  "performance": [
+   0,
+   0,
+   32,
+   32
+  ],
+  "slow": [
+   32,
+   0,
+   32,
+   32
+  ],
+  "hang": [
+   64,
+   0,
+   32,
+   32
+  ],
+  "crash": [
+   96,
+   0,
+   32,
+   32
+  ]
+ },
+ "colors": {
+  "performance": [
+   90,
+   220,
+   255
+  ],
+  "slow": [
+   255,
+   180,
+   80
+  ],
+  "hang": [
+   190,
+   130,
+   255
+  ],
+  "crash": [
+   255,
+   96,
+   110
+  ]
+ },
+ "comment": "Written by tools/assetgen/environment/report_icons.py: never edit by hand."
+}

@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "engine/audio/AudioSystem.h"
+#include "engine/core/FramePacer.h"
 #include "engine/core/Scene.h"
 #include "engine/input/InputManager.h"
 #include "engine/rendering/Renderer.h"
@@ -22,6 +23,9 @@ struct AppConfig {
     int height = 900;
     bool fullscreen = false;
     bool vsync = true;
+    /// « Images par seconde » (FramePacer.h): kFpsUnlimited, kFpsVSync or a cap. kFpsVSync and
+    /// `vsync` both ask for the vertical synchronisation.
+    int fpsLimit = kFpsUnlimited;
     bool headless = false;  // automated runs: hidden window, no audio device needed
 };
 
@@ -71,6 +75,11 @@ public:
     void setFullscreen(bool on);
     bool fullscreen() const { return fullscreen_; }
     void setVSync(bool on);
+    /// « Images par seconde »: kFpsUnlimited (no synchronisation, no wait), kFpsVSync, or a cap
+    /// (FramePacer). Never touches the simulation: it stays at kFixedHz, the drawn positions
+    /// interpolated between its steps.
+    void setFrameRateLimit(int limit);
+    int frameRateLimit() const { return fpsLimit_; }
     void setWindowSize(int w, int h);
 
     // Diagnostics
@@ -143,6 +152,10 @@ private:
     float fps_ = 0.0f, frameMs_ = 0.0f;
     uint64_t frame_ = 0;
     std::string screenshotPath_;
+    int fpsLimit_ = kFpsUnlimited;
+    FramePacer pacer_;
+    /// The end of a frame: waits for the cap's deadline (sleeping, then precisely), if any.
+    void paceFrame();
 };
 
 }  // namespace cosmic

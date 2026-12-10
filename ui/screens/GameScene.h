@@ -335,6 +335,7 @@ private:
     // its segment's best, played quietly up to it (a few milliseconds per frame, « Préparation… »),
     // then Nova is the player's — the real state of that run there.
     std::unique_ptr<SobPreroll> preroll_;
+    bool worldStill_ = false;  // the last fixed step did not step the world (render: no interpolation)
     SectionTrainingStart sobSetup_;  // how that replay started: the attempt's own start
     bool sobStart_ = false;
     float attemptStart_ = 0.0f;      // the chronometer when the player took Nova (0: at the start)

@@ -1114,6 +1114,9 @@
   },
   "ui/raids/minimap.png": {
    "ui/online/RaidHud.cpp": 1
+  },
+  "ui/report_icons.png": {
+   "ui/screens/AdminReports.cpp": 1
   }
  }
 }

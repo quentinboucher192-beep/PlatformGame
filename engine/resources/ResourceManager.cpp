@@ -9,6 +9,7 @@
 #include "engine/audio/AudioSystem.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
+#include "engine/core/Perf.h"
 
 namespace cosmic {
 
@@ -158,6 +159,7 @@ TexturePtr ResourceManager::texture(const std::string& rel, bool pixelArt) {
         return it->second;
     }
     if (!renderer_ || offThread()) return nullptr;  // 2.62: created by the owner's thread only
+    PERF_SCOPE("Chargement d'une texture");
     SDL_Surface* s = IMG_Load(Paths::toUtf8(*path).c_str());
     if (!s) {
         Log::error("IMG_Load({}) failed: {}", rel, SDL_GetError());

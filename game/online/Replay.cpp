@@ -9,6 +9,7 @@
 #include <cstring>
 #include <random>
 
+#include "engine/core/Perf.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/online/LevelFingerprint.h"
 
@@ -474,6 +475,7 @@ std::vector<uint8_t> ReplayData::encode() const {
 }
 
 std::optional<ReplayData> ReplayData::decode(const std::vector<uint8_t>& data, std::string* error) {
+    PERF_SCOPE("Lecture d'un replay");
     if (data.size() < 10 || std::memcmp(data.data(), "CPRZ", 4) != 0) {
         fail(error, "en-tête CPRZ absent");
         return std::nullopt;

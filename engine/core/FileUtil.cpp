@@ -7,10 +7,12 @@
 #include <system_error>
 
 #include "engine/core/Log.h"
+#include "engine/core/Perf.h"
 
 namespace cosmic::FileUtil {
 
 std::optional<std::string> readText(const fs::path& path) {
+    PERF_SCOPE("Lecture d'un fichier");
     std::ifstream in(path, std::ios::binary);
     if (!in) return std::nullopt;
     std::ostringstream ss;
@@ -19,6 +21,7 @@ std::optional<std::string> readText(const fs::path& path) {
 }
 
 std::optional<std::vector<uint8_t>> readBinary(const fs::path& path) {
+    PERF_SCOPE("Lecture d'un fichier");
     std::ifstream in(path, std::ios::binary);
     if (!in) return std::nullopt;
     in.seekg(0, std::ios::end);
@@ -32,6 +35,7 @@ std::optional<std::vector<uint8_t>> readBinary(const fs::path& path) {
 }
 
 bool writeTextAtomic(const fs::path& path, const std::string& content) {
+    PERF_SCOPE("Écriture d'un fichier");
     std::error_code ec;
     if (path.has_parent_path()) fs::create_directories(path.parent_path(), ec);
     fs::path tmp = path;
@@ -63,6 +67,7 @@ bool writeTextAtomic(const fs::path& path, const std::string& content) {
 }
 
 bool writeBinary(const fs::path& path, const std::vector<uint8_t>& data) {
+    PERF_SCOPE("Écriture d'un fichier");
     std::error_code ec;
     if (path.has_parent_path()) fs::create_directories(path.parent_path(), ec);
     std::ofstream out(path, std::ios::binary | std::ios::trunc);

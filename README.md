@@ -616,6 +616,16 @@ niveaux importés, export / import `.cplanet`, éditeur d'ennemis). Dans ONLINE,
 joue depuis sa fiche (*Jouer ce niveau*) ; à la fin (ou en quittant), on revient à ONLINE sur
 ce niveau.
 
+### Images par seconde et rapports
+
+*Paramètres › Graphismes › « Images par seconde »* : **Illimitées** (par défaut), **Synchronisation verticale**, ou un
+plafond de 60, 120, 144, 165 ou 240 images par seconde, qui ne monopolise pas un cœur du processeur. La simulation
+avance toujours par pas fixes de 1/120 s : la vitesse de Nova, les replays, les records et les classements ne changent
+pas, et chaque image dessine les corps et la caméra entre leurs deux dernières positions. Le jeu mesure en permanence
+sa fluidité et écrit des rapports (performance sur demande, lenteur, blocage de plus de 5 s, plantage), lisibles dans
+**ADMINISTRATION › Rapports** et gardés dans `reports/` sur cet ordinateur. Rien n'est envoyé. Détails :
+[docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+
 ## Éditeurs
 
 Les **entités natives** (ennemis, boss, pouvoirs, effets et graphismes de la campagne) sont
@@ -684,6 +694,8 @@ journal (`cosmic.log`) sont stockés dans :
 * Windows : `%APPDATA%\CosmicStudio\CosmicPlatformer\`
 * Linux : `~/.local/share/CosmicStudio/CosmicPlatformer/`
 
+Les rapports de performance, de blocage et de plantage sont dans `reports/` (les 30 plus récents de
+chaque sorte, rien de personnel, rien d'envoyé : [docs/PERFORMANCE.md](docs/PERFORMANCE.md)).
 Les statistiques des boss sont dans `saves/boss_stats.json`, celles de l'écran Statistiques dans
 `saves/stats.json` (seulement dans la copie privée de la progression, pour un compte connecté).
 Les fichiers sont versionnés et migrés automatiquement ; un fichier corrompu est mis de
@@ -718,6 +730,7 @@ L'exécutable est dans `build/bin/`. Installateur Windows : `installer\build_ins
 * [docs/CONTROLES.md](docs/CONTROLES.md) – inventaire des touches et boutons : ce qui se règle dans Paramètres › Contrôles, ce qui reste fixe et pourquoi
 * [docs/GHOST_RACING.md](docs/GHOST_RACING.md) – fantômes, écarts, entraînement, succès, mode concentré (et leurs limites)
 * [docs/COOP.md](docs/COOP.md) – coopération à 2 ou 3 joueurs : même PC, réseau local, en ligne
+* [docs/PERFORMANCE.md](docs/PERFORMANCE.md) – images par seconde, moniteur de performance, rapports de lenteur, de blocage et de plantage, ADMINISTRATION › Rapports
 * [docs/TAS.md](docs/TAS.md) – courses de la machine : format des fichiers, recherche hors ligne (`cosmic_tas`), vérification, états sauvegardés, audit du déterminisme
 * [docs/RAIDS.md](docs/RAIDS.md) – raids de clan contre Asterion : branches, instances de 8 (chacun sa zone), consensus, gigaboss, récompenses, événements mondiaux, fiabilité, charge et anti-triche, tableau des contributions
 * [docs/online/](docs/online/README.md) – Cosmic Online : installation, déploiement, secrets, API, règles, confidentialité, dépannage
