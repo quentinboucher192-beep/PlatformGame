@@ -1,4 +1,24 @@
 {
+  "2.132.0": [
+    "Correctif : le jeu pouvait se fermer en entrant dans un niveau quand le calcul de son parcours (barre de progression, carte de la pause) échouait en arrière-plan ; le niveau se joue maintenant sans ce parcours et l'échec est noté dans le fil des événements des rapports.",
+    "Raid « L'Horloger » : le troisième monde, la Forge en Boucle, s'ouvre — cinq étages de cinq secteurs, deux chemins, des portes et un point de passage par étage.",
+    "Forge en Boucle : dans les salles de boucle, la vanne s'ouvre quand un joueur et son écho tiennent ensemble sa plaque ; échappements, engrenages et coulées de lave barrent la route.",
+    "Forge en Boucle : des embuscades avec mini-boss et quatre missions, dont le puits à réparer.",
+    "Nouveau gigaboss : le Forgeron-fourneau, gardien de la Forge en Boucle — ses coups de marteau lancent des ondes de choc, en trois phases.",
+    "Forgeron-fourneau : toutes les 20 s, il rembobine ses PV à ceux d'il y a 10 s, sauf si son balancier a été brisé en le prenant en tenaille des deux côtés.",
+    "Forgeron-fourneau : en phase 2, les coups de la boucle précédente reviennent en échos ; en phase 3, ces échos relancent leurs ondes de choc.",
+    "Forgeron-fourneau : sa vie est partagée entre les groupes et il ne tombe qu'une fois ; son rembobinage ne dépasse jamais sa vie réelle.",
+    "Forgeron-fourneau : sa fiche, ses statistiques et son arène d'essai dans « Tester le raid ».",
+    "Les effets de la boucle et du Forgeron-fourneau sont dessinés avec des textures, et la lave de la Forge coule avec un halo.",
+    "Les secousses du Forgeron-fourneau ne font trembler que l'écran des joueurs concernés.",
+    "Les joueurs simulés traversent la Forge en Boucle et battent le Forgeron-fourneau.",
+    "Réanimations en coopération et en raid : l'âme, son fil, sa marque au sol et le sceau qui se remplit sont dessinés en textures",
+    "Objets des niveaux en textures : bulle, perchoir de braise, autel de la Liche, tapis, presses et vannes de la fonderie, minuteur des récepteurs, alerte des lasers, courants ascendants",
+    "Pouvoirs en textures : bloc de glace, nova de givre, corde du grappin, trilame, balise du rappel, maléfice, leurre",
+    "Horlogerie (clé, horloge, boucle de temps, seconde suspendue) et minuteur des œufs en textures",
+    "Traînées et effets de victoire des cosmétiques en textures, anneaux nets à toute taille (les couleurs choisies restent appliquées)",
+    "Tutoriel : Bip, plus lisse, et les « z » des créatures endormies dessinés en textures"
+  ],
   "2.131.0": [
     "Coopération en ligne et en réseau local : la caméra suit votre joueur comme en solo, même quand l'équipe est très éloignée (plus de dézoom) ; à terre, elle reste sur votre âme.",
     "Coopération et raids : des flèches au bord de l'écran montrent les coéquipiers hors de la vue, avec leur nom et leur distance ; un coéquipier à terre a sa propre balise (Paramètres › Jeu, activé par défaut).",

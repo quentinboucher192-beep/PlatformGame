@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 
 project(CosmicPlatformer
-    VERSION 2.131.0
+    VERSION 2.132.0
     DESCRIPTION "Cosmic Platformer - 2D platformer with integrated editors"
     LANGUAGES C CXX)
 

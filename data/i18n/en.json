@@ -18645,6 +18645,24 @@
     "Parcours du niveau": "Level route",
     "Parcours de la course": "Race route",
     "Parcours du défi": "Challenge route",
-    "Échec en arrière-plan : {0} ({1})": "Background failure: {0} ({1})"
+    "Échec en arrière-plan : {0} ({1})": "Background failure: {0} ({1})",
+    "Correctif : le jeu pouvait se fermer en entrant dans un niveau quand le calcul de son parcours (barre de progression, carte de la pause) échouait en arrière-plan ; le niveau se joue maintenant sans ce parcours et l'échec est noté dans le fil des événements des rapports.": "Fix: the game could close when entering a level if the calculation of its route (progress bar, pause map) failed in the background; the level now plays without that route and the failure is noted in the reports' event log.",
+    "Raid « L'Horloger » : le troisième monde, la Forge en Boucle, s'ouvre — cinq étages de cinq secteurs, deux chemins, des portes et un point de passage par étage.": "“The Clockmaker” raid: the third world, the Looping Forge, opens — five floors of five sectors, two paths, gates and a checkpoint per floor.",
+    "Forge en Boucle : dans les salles de boucle, la vanne s'ouvre quand un joueur et son écho tiennent ensemble sa plaque ; échappements, engrenages et coulées de lave barrent la route.": "Looping Forge: in the loop rooms, the valve opens when a player and their echo hold its plate together; escapements, gears and lava flows bar the way.",
+    "Forge en Boucle : des embuscades avec mini-boss et quatre missions, dont le puits à réparer.": "Looping Forge: ambushes with mini-bosses and four missions, including the well to repair.",
+    "Nouveau gigaboss : le Forgeron-fourneau, gardien de la Forge en Boucle — ses coups de marteau lancent des ondes de choc, en trois phases.": "New gigaboss: the Furnace Smith, guardian of the Looping Forge — its hammer blows send out shock waves, across three phases.",
+    "Forgeron-fourneau : toutes les 20 s, il rembobine ses PV à ceux d'il y a 10 s, sauf si son balancier a été brisé en le prenant en tenaille des deux côtés.": "Furnace Smith: every 20 s it rewinds its HP to what it had 10 s earlier, unless its balance wheel was broken by catching it in a pincer from both sides.",
+    "Forgeron-fourneau : en phase 2, les coups de la boucle précédente reviennent en échos ; en phase 3, ces échos relancent leurs ondes de choc.": "Furnace Smith: in phase 2, the previous loop's blows come back as echoes; in phase 3, those echoes send their shock waves out again.",
+    "Forgeron-fourneau : sa vie est partagée entre les groupes et il ne tombe qu'une fois ; son rembobinage ne dépasse jamais sa vie réelle.": "Furnace Smith: its life is shared between groups and it falls only once; its rewind never goes above its real life.",
+    "Forgeron-fourneau : sa fiche, ses statistiques et son arène d'essai dans « Tester le raid ».": "Furnace Smith: its sheet, its statistics and its trial arena in “Test the raid”.",
+    "Les effets de la boucle et du Forgeron-fourneau sont dessinés avec des textures, et la lave de la Forge coule avec un halo.": "The loop's and the Furnace Smith's effects are drawn with textures, and the Forge's lava flows with a glow.",
+    "Les secousses du Forgeron-fourneau ne font trembler que l'écran des joueurs concernés.": "The Furnace Smith's quakes only shake the screens of the players they hit.",
+    "Les joueurs simulés traversent la Forge en Boucle et battent le Forgeron-fourneau.": "Simulated players get through the Looping Forge and defeat the Furnace Smith.",
+    "Réanimations en coopération et en raid : l'âme, son fil, sa marque au sol et le sceau qui se remplit sont dessinés en textures": "Co-op and raid revives: the soul, its strand, its ground mark and the filling seal are drawn as textures",
+    "Objets des niveaux en textures : bulle, perchoir de braise, autel de la Liche, tapis, presses et vannes de la fonderie, minuteur des récepteurs, alerte des lasers, courants ascendants": "Level objects as textures: bubble, ember perch, Liche altar, foundry conveyors, presses and valves, receptor timer, laser warning, updrafts",
+    "Pouvoirs en textures : bloc de glace, nova de givre, corde du grappin, trilame, balise du rappel, maléfice, leurre": "Powers as textures: ice block, frost nova, grapple rope, triblade, recall beacon, curse, decoy",
+    "Horlogerie (clé, horloge, boucle de temps, seconde suspendue) et minuteur des œufs en textures": "Clockwork (key, clock, time loop, suspended second) and egg timer as textures",
+    "Traînées et effets de victoire des cosmétiques en textures, anneaux nets à toute taille (les couleurs choisies restent appliquées)": "Cosmetic trails and victory effects as textures, rings crisp at any size (chosen colours still apply)",
+    "Tutoriel : Bip, plus lisse, et les « z » des créatures endormies dessinés en textures": "Tutorial: Bip, smoother, and the sleeping creatures' “z” drawn as textures"
   }
 }

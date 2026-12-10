@@ -20795,6 +20795,12 @@
    ]
   },
   {
+   "fr": "Correctif : le jeu pouvait se fermer en entrant dans un niveau quand le calcul de son parcours (barre de progression, carte de la pause) échouait en arrière-plan ; le niveau se joue maintenant sans ce parcours et l'échec est noté dans le fil des événements des rapports.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Correctif : plantage possible au démarrage quand des entités en ligne s'installaient pendant la lecture des nouveautés.",
    "where": [
     "data/news/changelog.json"
@@ -35029,6 +35035,18 @@
    ]
   },
   {
+   "fr": "Forge en Boucle : dans les salles de boucle, la vanne s'ouvre quand un joueur et son écho tiennent ensemble sa plaque ; échappements, engrenages et coulées de lave barrent la route.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Forge en Boucle : des embuscades avec mini-boss et quatre missions, dont le puits à réparer.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Forge oubliée",
    "where": [
     "data/raids/asterion/jambe_droite/branch.json"
@@ -35053,6 +35071,30 @@
    "fr": "Forgeron Primordial vaincu",
    "where": [
     "data/levels/pyralis_03.json"
+   ]
+  },
+  {
+   "fr": "Forgeron-fourneau : en phase 2, les coups de la boucle précédente reviennent en échos ; en phase 3, ces échos relancent leurs ondes de choc.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Forgeron-fourneau : sa fiche, ses statistiques et son arène d'essai dans « Tester le raid ».",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Forgeron-fourneau : sa vie est partagée entre les groupes et il ne tombe qu'une fois ; son rembobinage ne dépasse jamais sa vie réelle.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Forgeron-fourneau : toutes les 20 s, il rembobine ses PV à ceux d'il y a 10 s, sauf si son balancier a été brisé en le prenant en tenaille des deux côtés.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -39060,6 +39102,12 @@
    "where": [
     "editors/level_editor/LevelEditorCycle.cpp",
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Horlogerie (clé, horloge, boucle de temps, seconde suspendue) et minuteur des œufs en textures",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -51734,6 +51782,12 @@
    ]
   },
   {
+   "fr": "Les effets de la boucle et du Forgeron-fourneau sont dessinés avec des textures, et la lave de la Forge coule avec un halo.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les endroits où Nova peut se tenir, reliés par les sauts et dashs de la vraie physique : ses itinéraires les plus rapides, joués dans le vrai jeu et proposés aux essayeurs.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -52042,6 +52096,12 @@
   },
   {
    "fr": "Les joueurs simulés frappent de loin avec l'onde visée dans huit directions, comme au stick, depuis une place d'où elle atteint sa cible, hors du corps du boss qui blesse au contact ; une cible trop haute, au sommet d'un double saut. Ils gardent de l'énergie pour leur bouclier et pour les points faibles, lâchent leur tir chargé sur un point faible à nu, lèvent le bouclier quand un coup ne peut plus être évité, posent leur leurre quand ils réaniment un allié et ne réaniment que lorsque c'est sûr.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les joueurs simulés traversent la Forge en Boucle et battent le Forgeron-fourneau.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -52599,6 +52659,12 @@
    "fr": "Les sanctuaires",
    "where": [
     "data/music/tracks.json"
+   ]
+  },
+  {
+   "fr": "Les secousses du Forgeron-fourneau ne font trembler que l'écran des joueurs concernés.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -60001,6 +60067,12 @@
    ]
   },
   {
+   "fr": "Nouveau gigaboss : le Forgeron-fourneau, gardien de la Forge en Boucle — ses coups de marteau lancent des ondes de choc, en trois phases.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "NOUVEAU GROUPE",
    "where": [
     "ui/screens/SocialScene.cpp"
@@ -61054,6 +61126,12 @@
    "fr": "Objets des niveaux",
    "where": [
     "game/content/AssetCatalog.cpp"
+   ]
+  },
+  {
+   "fr": "Objets des niveaux en textures : bulle, perchoir de braise, autel de la Liche, tapis, presses et vannes de la fonderie, minuteur des récepteurs, alerte des lasers, courants ascendants",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -69366,6 +69444,12 @@
    ]
   },
   {
+   "fr": "Pouvoirs en textures : bloc de glace, nova de givre, corde du grappin, trilame, balise du rappel, maléfice, leurre",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Pouvoirs imposés",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -72210,6 +72294,12 @@
   },
   {
    "fr": "Raid « L'Horloger » : le Jardinier garde la Serre d'Avant. Ses cisailles balaient l'arène, ses graines deviennent des lianes en deux secondes, ses ronces avancent depuis les murs, puis il accélère le temps de toute la serre.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Raid « L'Horloger » : le troisième monde, la Forge en Boucle, s'ouvre — cinq étages de cinq secteurs, deux chemins, des portes et un point de passage par étage.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -77648,6 +77738,12 @@
    "fr": "Réanimations de la zone : 1 / 2",
    "where": [
     "ui/screens/HudEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Réanimations en coopération et en raid : l'âme, son fil, sa marque au sol et le sceau qui se remplit sont dessinés en textures",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -90701,6 +90797,12 @@
    ]
   },
   {
+   "fr": "Traînées et effets de victoire des cosmétiques en textures, anneaux nets à toute taille (les couleurs choisies restent appliquées)",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Tremblement",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -91150,6 +91252,12 @@
    "where": [
     "game/online/Clans.cpp",
     "saves/Settings.cpp"
+   ]
+  },
+  {
+   "fr": "Tutoriel : Bip, plus lisse, et les « z » des créatures endormies dessinés en textures",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
