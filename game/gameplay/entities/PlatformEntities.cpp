@@ -5,7 +5,9 @@
 
 #include "engine/resources/ResourceManager.h"
 #include "game/enemies/Enemy.h"
+#include "game/gameplay/AttackFx.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/WorldFx.h"
 #include "game/gameplay/entities/Entities.h"
 #include "engine/core/DetMath.h"
 
@@ -121,11 +123,19 @@ void MovingPlatformEntity::update(GameWorld& /*w*/, float dt) {
 }
 
 void MovingPlatformEntity::renderBubble(RenderContext& ctx) const {
+    // Lot D of the textures: its film, its shine and its burst are frames of object_fx (WorldFx).
+    WorldFx fx(ctx);
     const float r = box.w * 0.5f;
     if (popped_) {
-        // The burst: a ring that widens and fades.
+        // The burst: its film tearing into a ring of droplets that widens and fades (the 4 frames of `pop`).
         const float k = std::clamp(burst_ / 0.3f, 0.0f, 1.0f);
-        if (k < 1.0f) ctx.r.drawWorldCircle(burstAt_, r * (1.0f + 0.6f * k), Color{230, 250, 255, 255}.withAlphaF(1.0f - k), 2.0f);
+        if (k < 1.0f) {
+            const int f = std::min(3, static_cast<int>(k * 4.0f));
+            const float inFrame = 20.0f + 9.0f * static_cast<float>(f + 1) / 4.0f;  // its ring's radius in the 64-px frame
+            const float side = 64.0f * r * (1.0f + 0.6f * k) / inFrame;
+            fx.sprite(WorldFx::Sheet::Objects, "pop", f, burstAt_, {side, side}, Color{230, 250, 255, 255}.withAlphaF(1.0f - 0.6f * k),
+                      BlendMode::Additive);
+        }
         return;
     }
     Vec2 p = lerpv(prevPos_, box.pos(), ctx.alpha);
@@ -134,9 +144,10 @@ void MovingPlatformEntity::renderBubble(RenderContext& ctx) const {
     const float rx = r * grow * wob, ry = r * grow / wob;
     // The top of the bubble is its standing line (box.y): it hangs under it.
     Vec2 c{p.x + box.w * 0.5f, p.y + ry - 2.0f};
-    ctx.r.fillWorldCircle(c, std::max(rx, ry), Color{150, 220, 255, 60});
-    ctx.r.drawWorldCircle(c, std::max(rx, ry), Color{220, 245, 255, 190}, 1.5f);
-    ctx.r.fillWorldCircle(c + Vec2{-rx * 0.4f, -ry * 0.45f}, std::max(2.0f, r * 0.18f * grow), Color{255, 255, 255, 200});
+    // Its film (rim at 27 px of the 64-px frame), squashed as it wobbles, and its shine.
+    const Vec2 size{64.0f * rx / 27.0f, 64.0f * ry / 27.0f};
+    fx.sprite(WorldFx::Sheet::Objects, "bubble", 0, c, size, Color{170, 228, 255, 235}, BlendMode::Alpha);
+    fx.sprite(WorldFx::Sheet::Objects, "bubble_shine", 0, c, size, Color{255, 255, 255, 220}, BlendMode::Additive);
     ctx.r.drawWorldGlow(c, r * 1.2f, Color{140, 210, 255, 70});
     ctx.lights.add(c, r * 2.2f, {170, 225, 255, 255});
     if (ctx.editor) {
@@ -393,16 +404,25 @@ void CrumblePlatformEntity::renderEmber(RenderContext& ctx) const {
     // A perch of embers (2.56, the Phénix's nest): charcoal veined with fire. Under Nova it
     // catches fire (flames rising, it trembles), burns to ash; while it is gone a glowing outline
     // of ash gathers where it was, brighter as it is about to be reborn. Display only.
+    // Lot D of the textures: its tiles, seams and flames are frames of level_parts (WorldFx).
     const float t = ctx.time;
     const float respawn = obj_.prop<float>("respawn", 3.0f);
+    WorldFx fx(ctx);
+    const int seed = static_cast<int>(std::floor(box.x / 16.0f));
     if (phase_ == Phase::Fallen) {
         if (respawn <= 0.0f) return;
         const float k = 1.0f - std::clamp(timer_ / std::max(0.05f, respawn), 0.0f, 1.0f);
         const float pulse = 0.5f + 0.5f * dmath::sin(t * (4.0f + 10.0f * k));
         const Color ash{255, 140, 70, static_cast<uint8_t>((30.0f + 150.0f * k) * (0.6f + 0.4f * pulse))};
-        ctx.r.drawWorldRect(box, ash, 1.0f + 1.5f * k);
-        for (float x = box.x + 6.0f; x < box.right() - 2.0f; x += 12.0f)
-            ctx.r.fillWorldRect({x, box.y + box.h * 0.5f - 1.0f, 4.0f, 2.0f}, ash, BlendMode::Additive);
+        // Its outline of ash (soft dashes), embers glowing along its middle.
+        AttackFx afx(ctx);
+        const float w = 3.0f + 3.0f * k;
+        const Rect& b = box;
+        afx.dashed({b.x, b.y}, {b.right(), b.y}, w, ash, 7.0f, 4.0f);
+        afx.dashed({b.x, b.bottom()}, {b.right(), b.bottom()}, w, ash, 7.0f, 4.0f);
+        afx.dashed({b.x, b.y}, {b.x, b.bottom()}, w, ash, 7.0f, 4.0f);
+        afx.dashed({b.right(), b.y}, {b.right(), b.bottom()}, w, ash, 7.0f, 4.0f);
+        for (float x = box.x + 8.0f; x < box.right() - 2.0f; x += 12.0f) ctx.r.drawWorldGlow({x, box.y + box.h * 0.5f}, 3.0f + 2.0f * k, ash);
         if (k > 0.6f) ctx.lights.add(box.center(), 50.0f * k, Color{255, 150, 80, 255});
         return;
     }
@@ -412,27 +432,24 @@ void CrumblePlatformEntity::renderEmber(RenderContext& ctx) const {
         burn = 1.0f - timer_ / std::max(0.05f, obj_.prop<float>("delay", 0.45f));
         r.x += dmath::sin(t * 70.0f) * 1.0f;
     }
-    // Charcoal, a lighter top edge, fiery seams pulsing slowly.
-    ctx.r.fillWorldRect(r, Color{40, 30, 30, 255});
-    ctx.r.fillWorldRect({r.x, r.y, r.w, 3.0f}, Color{92, 70, 62, 255});
-    ctx.r.fillWorldRect({r.x, r.bottom() - 2.0f, r.w, 2.0f}, Color{22, 16, 18, 255});
+    // Charcoal, a crusty lighter top, fiery seams pulsing slowly (white frames tinted with the fire).
+    fx.row(WorldFx::Sheet::Parts, "ember_l", "ember_m", "ember_r", r, 16.0f, Color::white(), seed);
     const float glow = 0.55f + 0.25f * dmath::sin(t * 2.2f + box.x * 0.05f) + 0.45f * burn;
-    const Color seam{255, static_cast<uint8_t>(120 + 80 * burn), 50, static_cast<uint8_t>(std::clamp(150.0f * glow, 0.0f, 255.0f))};
-    for (float x = r.x + 5.0f; x < r.right() - 4.0f; x += 11.0f) {
-        const float y0 = r.y + 4.0f + std::fmod(x * 0.37f, 5.0f);
-        ctx.r.drawWorldLine({x, y0}, {x + 6.0f, std::min(r.bottom() - 2.0f, y0 + 5.0f)}, seam, std::max(1.0f, ctx.r.view().scale * 0.5f),
-                            BlendMode::Additive);
+    const Color seam{255, static_cast<uint8_t>(120 + 80 * burn), 50, static_cast<uint8_t>(std::clamp(170.0f * glow, 0.0f, 255.0f))};
+    int i = 0;
+    for (float x = r.x; x < r.right() - 0.01f; x += 16.0f, ++i) {
+        const float w = std::min(16.0f, r.right() - x);
+        const Rect part{0.0f, 0.0f, w, 16.0f};
+        fx.blit(WorldFx::Sheet::Parts, "ember_seam", seed + i, {x, r.y, w, r.h}, seam, BlendMode::Additive, &part);
+        if (burn > 0.0f) {
+            // On fire: tongues of flame along its top.
+            const float h = 10.0f + 12.0f * burn;
+            fx.blit(WorldFx::Sheet::Parts, "ember_flame", static_cast<int>(t * 12.0f) + i, {x, r.y - h + 2.0f, w, h},
+                    Color{255, 170, 60, static_cast<uint8_t>(220 * burn)}, BlendMode::Additive, &part);
+        }
     }
     ctx.lights.add(r.center(), 40.0f + 50.0f * burn, Color{255, 140, 60, static_cast<uint8_t>(150 + 100 * burn)});
-    if (burn > 0.0f) {
-        // On fire: tongues of flame along its top.
-        for (float x = r.x + 4.0f; x < r.right() - 2.0f; x += 8.0f) {
-            const float h = (6.0f + 10.0f * burn) * (0.6f + 0.4f * dmath::sin(t * 18.0f + x));
-            ctx.r.drawWorldLine({x, r.y}, {x + dmath::sin(t * 9.0f + x) * 2.0f, r.y - h}, Color{255, 170, 60, static_cast<uint8_t>(200 * burn)},
-                                std::max(1.0f, ctx.r.view().scale * 1.2f), BlendMode::Additive);
-        }
-        ctx.r.drawWorldGlow(r.center() + Vec2{0.0f, -4.0f}, r.w * 0.6f, Color{255, 120, 50, static_cast<uint8_t>(120 * burn)});
-    }
+    if (burn > 0.0f) ctx.r.drawWorldGlow(r.center() + Vec2{0.0f, -4.0f}, r.w * 0.6f, Color{255, 120, 50, static_cast<uint8_t>(120 * burn)});
 }
 
 // ------------------------------------------------------------------- altar
@@ -466,53 +483,43 @@ void AltarEntity::update(GameWorld& w, float dt) {
 void AltarEntity::render(RenderContext& ctx) {
     // A block of dark carved stone: a slab on top, a plinth, a skull carved in its front between
     // two columns of runes, two candles of soul fire on its top. Display only.
+    // Lot D of the textures: the stone, its runes, its eyes and its candles are frames of crypt_altar (48 x 40, the
+    // altar's box), the candles' flames frames of the souls (WorldFx).
+    using S = WorldFx::Sheet;
+    WorldFx fx(ctx);
     const Rect b = box;
     const float t = ctx.time;
     const float g = ctx.editor ? 0.5f : glow_;
     const Color soul = color_;
-    const float px = std::max(1.0f, ctx.r.view().scale * 0.5f);
-    ctx.r.fillWorldRect({b.x + 3.0f, b.y + 5.0f, b.w - 6.0f, b.h - 9.0f}, Color{40, 36, 48, 255});
-    ctx.r.fillWorldRect({b.x + 3.0f, b.y + 5.0f, 3.0f, b.h - 9.0f}, Color{62, 56, 72, 255});
-    ctx.r.fillWorldRect({b.right() - 6.0f, b.y + 5.0f, 3.0f, b.h - 9.0f}, Color{26, 22, 32, 255});
-    ctx.r.fillWorldRect({b.x, b.y, b.w, 6.0f}, Color{70, 64, 82, 255});           // the slab
-    ctx.r.fillWorldRect({b.x, b.y, b.w, 2.0f}, Color{104, 96, 118, 255});
-    ctx.r.fillWorldRect({b.x - 1.0f, b.bottom() - 5.0f, b.w + 2.0f, 5.0f}, Color{52, 46, 60, 255});  // the plinth
-    ctx.r.fillWorldRect({b.x - 1.0f, b.bottom() - 5.0f, b.w + 2.0f, 1.0f}, Color{84, 76, 96, 255});
-    // The skull carved in its front.
-    const Vec2 sk{b.center().x, b.y + b.h * 0.48f};
-    ctx.r.fillWorldCircle(sk, 6.5f, Color{112, 104, 122, 255});
-    ctx.r.fillWorldRect({sk.x - 4.0f, sk.y + 3.0f, 8.0f, 5.0f}, Color{112, 104, 122, 255});
+    const float sx = b.w / 48.0f, sy = b.h / 40.0f;  // frame px → world px
+    fx.blit(S::Altar, "altar", 0, b);
+    // The eyes of the skull carved in its front, lit with the Liche's phase.
     const Color eye{static_cast<uint8_t>(std::min(255.0f, soul.r * (0.4f + 0.6f * std::min(1.0f, g)))),
                     static_cast<uint8_t>(std::min(255.0f, soul.g * (0.4f + 0.6f * std::min(1.0f, g)))),
                     static_cast<uint8_t>(std::min(255.0f, soul.b * (0.4f + 0.6f * std::min(1.0f, g)))), 255};
-    ctx.r.fillWorldCircle(sk + Vec2{-2.6f, -0.5f}, 1.8f, eye);
-    ctx.r.fillWorldCircle(sk + Vec2{2.6f, -0.5f}, 1.8f, eye);
-    for (float x = -3.0f; x <= 3.0f; x += 2.0f) ctx.r.fillWorldRect({sk.x + x - 0.5f, sk.y + 5.0f, 1.0f, 3.0f}, Color{40, 36, 48, 255});
-    // Columns of runes on both sides of the skull.
+    fx.blit(S::Altar, "eyes", 0, b, eye);
+    if (g > 0.3f)
+        for (float ex : {21.9f, 27.1f})
+            ctx.r.drawWorldGlow({b.x + ex * sx, b.y + 20.0f * sy}, 3.0f, soul.withAlpha(static_cast<uint8_t>(std::min(255.0f, 90.0f * g))));
+    // Columns of runes on both sides of the skull (a frame for each place: their kinds shifted with it).
     const uint8_t ra = static_cast<uint8_t>(std::clamp(60.0f + 150.0f * g + 30.0f * dmath::sin(t * 3.0f + b.x), 0.0f, 255.0f));
-    for (float side : {-1.0f, 1.0f}) {
-        const float x = b.center().x + side * (b.w * 0.5f - 9.0f);
-        for (int k = 0; k < 3; ++k) {
-            const float y = b.y + 11.0f + static_cast<float>(k) * 7.0f;
-            const int kind = (static_cast<int>(b.x / 16.0f) + k + (side > 0 ? 1 : 0)) % 3;
-            const Color rc = soul.withAlpha(ra);
-            if (kind == 0) ctx.r.drawWorldLine({x - 2.0f, y}, {x + 2.0f, y + 4.0f}, rc, px, BlendMode::Additive);
-            else if (kind == 1) ctx.r.drawWorldCircle({x, y + 2.0f}, 2.0f, rc, px);
-            else ctx.r.drawWorldLine({x, y}, {x, y + 4.0f}, rc, px, BlendMode::Additive);
-        }
-    }
-    // Two candles of soul fire on its top.
+    fx.blit(S::Altar, "runes", ((static_cast<int>(b.x / 16.0f) % 3) + 3) % 3, b, soul.withAlpha(ra), BlendMode::Additive);
+    // Two candles of soul fire on its top: their wax (its foot on the frame's last row, at its x 24.5), their flame a soul.
     for (float side : {-1.0f, 1.0f}) {
         const float x = b.center().x + side * (b.w * 0.5f - 6.0f);
-        ctx.r.fillWorldRect({x - 1.5f, b.y - 7.0f, 3.0f, 7.0f}, Color{214, 206, 184, 255});
+        fx.blit(S::Altar, "candle", 0, {x - 24.5f * sx, b.y - 40.0f * sy, b.w, b.h});
         const float fl = 1.0f + 0.25f * dmath::sin(t * 13.0f + x);
         ctx.r.drawWorldGlow({x, b.y - 9.5f}, 3.0f * fl + 2.0f * g, soul.withAlpha(220));
-        ctx.r.fillWorldCircle({x, b.y - 9.0f}, 1.2f, Color{240, 255, 244, 255});
+        const float flame = 14.0f * fl;  // the soul's frame: its body at row 40 of 64, its tip 27 px above it
+        const Vec2 at{x, b.y - 10.0f - flame * 8.0f / 64.0f};
+        fx.sprite(S::Revive, "soul", fx.frameAt(S::Revive, "soul", 10.0f, x * 0.01f), at, {flame, flame}, soul.withAlpha(235), BlendMode::Additive);
+        fx.sprite(S::Revive, "soul_core", 0, at, {flame, flame}, Color{240, 255, 244, 230}, BlendMode::Additive);
     }
     if (g > 0.2f) ctx.r.drawWorldGlow({b.center().x, b.y + b.h * 0.4f}, b.w * 0.5f * g, soul.withAlpha(static_cast<uint8_t>(std::min(255.0f, 70.0f * g))));
     if (crystal_) {
+        // The phylactery rests here: a ring of its light over the slab.
         const float pulse = 0.5f + 0.5f * dmath::sin(t * 6.0f);
-        ctx.r.drawWorldCircle({b.center().x, b.y - 2.0f}, b.w * (0.55f + 0.15f * pulse), soul.withAlpha(static_cast<uint8_t>(120 + 100 * pulse)), px);
+        AttackFx(ctx).halo({b.center().x, b.y - 2.0f}, b.w * (0.55f + 0.15f * pulse), 2.0f, soul.withAlpha(static_cast<uint8_t>(120 + 100 * pulse)));
     }
     ctx.lights.add({b.center().x, b.y - 6.0f}, 50.0f + 50.0f * g, soul);
 }
@@ -542,23 +549,24 @@ void ConveyorEntity::update(GameWorld& w, float dt) {
 void ConveyorEntity::render(RenderContext& ctx) {
     // A belt of dark rubber over the floor (its top at the surface), steel slats running on it,
     // a roller at each end, lamps along its edge (lit and flashing before it starts).
+    // Lot D of the textures: the belt (16 x 8, tiled and slid), its rollers and lamps are frames of level_parts.
+    using S = WorldFx::Sheet;
+    WorldFx fx(ctx);
     const Rect b = box;
     const float y = b.y;
-    ctx.r.fillWorldRect({b.x, y - 1.0f, b.w, 7.0f}, Color{26, 26, 30, 255});
-    for (float x = b.x - 16.0f + scroll_; x < b.right(); x += 16.0f) {
-        const float x0 = std::max(b.x + 2.0f, x), x1 = std::min(b.right() - 2.0f, x + 9.0f);
-        if (x1 > x0) ctx.r.fillWorldRect({x0, y, x1 - x0, 3.0f}, Color{86, 92, 104, 255});
-    }
-    ctx.r.fillWorldRect({b.x, y + 3.0f, b.w, 1.0f}, Color{58, 60, 68, 255});
-    for (float rx : {b.x + 3.0f, b.right() - 3.0f}) {
-        ctx.r.fillWorldCircle({rx, y + 3.0f}, 4.0f, Color{120, 126, 138, 255});
-        ctx.r.fillWorldCircle({rx, y + 3.0f}, 1.6f, Color{200, 170, 90, 255});
-    }
+    fx.strip(S::Parts, "belt", 0, {0.0f, 0.0f, 16.0f, 8.0f}, {b.x, y - 1.0f, b.w, 8.0f}, 16.0f, scroll_);
+    const Rect roller{0.0f, 0.0f, 8.0f, 8.0f};
+    for (float rx : {b.x + 3.0f, b.right() - 3.0f})
+        fx.blit(S::Parts, "roller", 0, {rx - 4.0f, y - 1.0f, 8.0f, 8.0f}, Color::white(), BlendMode::Alpha, &roller);
     const bool on = warn_ > 0.0f ? (static_cast<int>(ctx.time * 10.0f) % 2 == 0) : std::abs(speed_) > 1.0f;
+    const Rect lamp{0.0f, 0.0f, 8.0f, 4.0f};
     for (float x = b.x + 24.0f; x < b.right() - 16.0f; x += 64.0f) {
-        const Color lamp = on ? color_ : Color{70, 60, 40, 255};
-        ctx.r.fillWorldRect({x - 2.0f, y + 4.0f, 4.0f, 2.0f}, lamp);
-        if (on) ctx.r.drawWorldGlow({x, y + 5.0f}, 6.0f, color_.withAlpha(120));
+        const Rect at{x - 4.0f, y + 3.0f, 8.0f, 4.0f};
+        fx.blit(S::Parts, "lamp", 0, at, Color::white(), BlendMode::Alpha, &lamp);
+        if (on) {
+            fx.blit(S::Parts, "lamp", 1, at, color_, BlendMode::Alpha, &lamp);  // its lens lit with the Titan's phase
+            ctx.r.drawWorldGlow({x, y + 5.0f}, 6.0f, color_.withAlpha(120));
+        }
     }
 }
 
@@ -575,31 +583,31 @@ void PressEntity::update(GameWorld& w, float dt) {
 void PressEntity::render(RenderContext& ctx) {
     // Its housing in the roof: a block of riveted steel, two hydraulic cylinders, a lamp; its head
     // at rest under it (when the Titan's press is not out).
+    // Lot D of the textures: the housing (16 x 32, three-slice), its cylinders and lamp are frames of level_parts(_tall),
+    // its head at rest the pieces of the Titan's press (AttackFx, as when it strikes).
+    using S = WorldFx::Sheet;
+    WorldFx fx(ctx);
     const Rect b = box;
-    ctx.r.fillWorldRect(b, Color{34, 36, 42, 255});
-    ctx.r.fillWorldRect({b.x + 2.0f, b.y, b.w - 4.0f, b.h - 3.0f}, Color{72, 78, 90, 255});
-    ctx.r.fillWorldRect({b.x + 2.0f, b.bottom() - 6.0f, b.w - 4.0f, 3.0f}, Color{240, 190, 40, 255});
-    for (float x = b.x + 6.0f; x < b.right() - 4.0f; x += 12.0f) ctx.r.fillWorldRect({x, b.bottom() - 6.0f, 6.0f, 3.0f}, Color{30, 30, 34, 255});
-    for (float cx : {b.x + b.w * 0.25f, b.right() - b.w * 0.25f}) {
-        ctx.r.fillWorldRect({cx - 5.0f, b.y + 3.0f, 10.0f, b.h - 10.0f}, Color{110, 118, 132, 255});
-        ctx.r.fillWorldRect({cx - 2.0f, b.y + 3.0f, 3.0f, b.h - 10.0f}, Color{200, 208, 220, 255});
-    }
-    for (float rx : {b.x + 4.0f, b.right() - 4.0f}) ctx.r.fillWorldCircle({rx, b.y + 4.0f}, 1.5f, Color{200, 170, 90, 255});
+    fx.row(S::PartsTall, "housing_l", "housing_m", "housing_r", b, 16.0f);
+    const Rect cylinder{0.0f, 0.0f, 16.0f, 22.0f};
+    for (float cx : {b.x + b.w * 0.25f, b.right() - b.w * 0.25f})
+        fx.blit(S::PartsTall, "cylinder", 0, {cx - 8.0f, b.y + 3.0f, 16.0f, b.h - 10.0f}, Color::white(), BlendMode::Alpha, &cylinder);
     const bool lit = busy_ && static_cast<int>(ctx.time * 8.0f) % 2 == 0;
     const Vec2 lamp{b.center().x, b.y + b.h * 0.45f};
-    ctx.r.fillWorldCircle(lamp, 3.0f, lit ? Color{255, 80, 50, 255} : Color{90, 50, 40, 255});
+    const Rect lampPart{0.0f, 0.0f, 8.0f, 8.0f};
+    fx.blit(S::Parts, "press_lamp", lit ? 1 : 0, Rect::fromCenter(lamp, {8.0f, 8.0f}), Color::white(), BlendMode::Alpha, &lampPart);
     if (lit) {
         ctx.r.drawWorldGlow(lamp, 12.0f, Color{255, 80, 50, 200});
         ctx.lights.add(lamp, 60.0f, Color{255, 80, 50, 255});
     }
     if (!busy_) {
         // Its head at rest.
-        const float head = 22.0f;
-        ctx.r.fillWorldRect({b.x, b.bottom(), b.w, head}, Color{40, 44, 52, 255});
-        ctx.r.fillWorldRect({b.x + 2.0f, b.bottom() + 2.0f, b.w - 4.0f, head - 4.0f}, Color{92, 100, 114, 255});
-        ctx.r.fillWorldRect({b.x + 2.0f, b.bottom() + 2.0f, b.w - 4.0f, 3.0f}, Color{150, 160, 176, 255});
-        for (float x = b.x + 4.0f; x < b.right() - 4.0f; x += 12.0f)
-            ctx.r.fillWorldRect({x, b.bottom() + head - 9.0f, std::min(6.0f, b.right() - 4.0f - x), 5.0f}, Color{240, 190, 40, 255});
+        AttackFx afx(ctx);
+        const float head = BossHazards::Press::kHead, piece = 16.0f, cy = b.bottom() + head * 0.5f;
+        afx.sprite(AttackFx::Sheet::Press, "head_l", 0, {b.x + piece * 0.5f, cy}, {piece, head});
+        for (float x = b.x + piece; x < b.right() - piece; x += piece)
+            afx.sprite(AttackFx::Sheet::Press, "head_m", 0, {x + piece * 0.5f, cy}, {piece, head});
+        afx.sprite(AttackFx::Sheet::Press, "head_r", 0, {b.right() - piece * 0.5f, cy}, {piece, head});
     }
 }
 
@@ -615,17 +623,20 @@ void ValveSpotEntity::update(GameWorld& w, float dt) {
 
 void ValveSpotEntity::render(RenderContext& ctx) {
     // A pipe coming out of the wall (or the floor of its ledge), a flange, a pressure gauge.
+    // Lot D of the textures: the pipe, its flanges and gauge are a frame of crypt_altar (the spot's 32 x 32 at (8, 8) of
+    // its 48 x 40), the gauge's needle a frame of level_parts, turned (WorldFx).
+    using S = WorldFx::Sheet;
+    WorldFx fx(ctx);
     const Rect b = box;
     const float cx = b.center().x;
-    ctx.r.fillWorldRect({cx - 5.0f, b.y + 4.0f, 10.0f, b.h - 4.0f}, Color{70, 74, 84, 255});
-    ctx.r.fillWorldRect({cx - 3.0f, b.y + 4.0f, 3.0f, b.h - 4.0f}, Color{130, 138, 150, 255});
-    ctx.r.fillWorldRect({cx - 9.0f, b.bottom() - 4.0f, 18.0f, 4.0f}, Color{150, 120, 60, 255});
-    ctx.r.fillWorldRect({cx - 8.0f, b.y + 2.0f, 16.0f, 4.0f}, Color{150, 120, 60, 255});
-    const Vec2 gauge{cx + 9.0f, b.y + b.h * 0.55f};
-    ctx.r.fillWorldCircle(gauge, 4.0f, Color{200, 170, 90, 255});
-    ctx.r.fillWorldCircle(gauge, 3.0f, Color{235, 230, 215, 255});
+    const float sx = b.w / 32.0f, sy = b.h / 32.0f;
+    fx.blit(S::Altar, "valve", 0, {b.x - 8.0f * sx, b.y - 8.0f * sy, 48.0f * sx, 40.0f * sy});
+    const Vec2 gauge{cx + 9.0f * sx, b.y + b.h * 0.55f};
     const float ang = -2.4f + 3.2f * std::min(1.0f, glow_ + 0.2f * dmath::sin(ctx.time * 9.0f) * glow_);
-    ctx.r.drawWorldLine(gauge, gauge + Vec2{dmath::cos(ang), dmath::sin(ang)} * 2.6f, Color{200, 40, 30, 255}, std::max(1.0f, ctx.r.view().scale * 0.4f));
+    const Rect needle{0.0f, 0.0f, 8.0f, 8.0f};
+    const Vec2 pivot{4.0f * sx, 3.5f * sy};  // its axis (pixel 4, row 3) on the gauge's centre
+    fx.blit(S::Parts, "needle", 0, {gauge.x - pivot.x, gauge.y - pivot.y, 8.0f * sx, 8.0f * sy}, Color{200, 40, 30, 255}, BlendMode::Alpha, &needle,
+            ang * 57.29578f, &pivot);
     if (glow_ > 0.01f) {
         const float pulse = 0.5f + 0.5f * dmath::sin(ctx.time * 6.0f);
         ctx.r.drawWorldGlow({cx, b.y + b.h * 0.3f}, 18.0f + 6.0f * pulse, color_.withAlpha(static_cast<uint8_t>(110 * glow_)));
@@ -784,7 +795,8 @@ void PowerGateEntity::render(RenderContext& ctx) {
             ctx.r.drawWorldTexture(*beam_, &src, {cx - h * 0.5f, y + h * 0.5f - 4.0f, h, std::min(box.w, 8.0f)}, c,
                                    BlendMode::Additive, false, 90.0f);
         }
-        ctx.r.fillWorldRect(box, c.withAlpha(40), BlendMode::Additive);
+        // Its haze over the whole gate: a soft column (its bright body half its width: the gate's).
+        AttackFx(ctx).column({cx - box.w, box.y, box.w * 2.0f, box.h}, c.withAlpha(46));
         ctx.lights.add(box.center(), box.h * 0.6f, c);
         iconTint = c;
     }
@@ -847,9 +859,7 @@ void LadderEntity::render(RenderContext& ctx) {
                 ctx.r.drawWorldTexture(*tex_, &sr, {cx - src.w * 0.5f, y, src.w, h});
             }
         }
-    } else {
-        ctx.r.fillWorldRect(box, {53, 181, 131, 120});
-    }
+    }  // without the decor's vine: nothing (never a plain rectangle)
     ctx.lights.add(box.center(), box.h * 0.4f, {31, 138, 106, 255});
 }
 

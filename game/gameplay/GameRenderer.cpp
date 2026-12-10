@@ -11,6 +11,7 @@
 #include "game/enemies/Enemy.h"
 #include "game/enemies/EnemyProjectiles.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/WorldFx.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/powers/PowerFx.h"
 
@@ -221,6 +222,7 @@ void GameRenderer::drawTeam(RenderContext& ctx, GameWorld& world) {
         const float e = 1.0f - (1.0f - k) * (1.0f - k) * (1.0f - k);  // eased out: it settles
         g.at = lerpv(g.from, g.to, e);
     }
+    WorldFx fx(ctx);  // lot D: the souls, their seal and strand, the halo of a player set aside (textures)
     for (int i = 0; i < world.teamSize(); ++i) {
         const GameWorld::TeamMember& m = world.member(i);
         const Player& p = world.playerAt(i);
@@ -229,9 +231,9 @@ void GameRenderer::drawTeam(RenderContext& ctx, GameWorld& world) {
         // stands, a slow halo of its colour around it (its « choisit un pouvoir » tag: the HUD).
         const bool aside = m.presence == Presence::Aside;
         if (aside && p.state() != PlayerState::Hidden) {
+            // Lot D: a ring of light and its beads turning (revive_fx `aside`), never a plain circle.
             const float pulse = 0.5f + 0.5f * std::sin(ctx.time * 3.0f + static_cast<float>(i));
-            ctx.r.drawWorldGlow(p.box.center(), 34.0f, Color{c.r, c.g, c.b, static_cast<uint8_t>(55 + 45 * pulse)});
-            ctx.r.drawWorldCircle(p.box.center(), 26.0f + 2.0f * pulse, Color{c.r, c.g, c.b, 150}, 1.5f);
+            revive::drawAside(fx, p.box.center(), c, pulse);
         }
         if (m.presence == Presence::Playing || aside) {
             const bool mine = i >= 32 || ((opaquePlayers_ >> i) & 1u);
@@ -257,38 +259,27 @@ void GameRenderer::drawTeam(RenderContext& ctx, GameWorld& world) {
             continue;
         }
         if (m.presence == Presence::Down) {
-            // Its soul: a light of its colour, bobbing; the revival fills a ring around it. 2.77: it glides
-            // to where it waits (a trail behind it), where a mark on the ground shows where to revive it.
+            // Its soul: a flame of its colour, bobbing; the revival fills a seal of runes round it. 2.77: it glides
+            // to where it waits (a wake behind it), where a mark on the ground shows where to revive it. Lot D: all of
+            // it textures (revive_fx, game/gameplay/WorldFx.h), the ally reviving it joined to it by a strand of soul.
             const SoulGlide& g = souls_[static_cast<size_t>(i)];
-            const bool canRevive = world.canRevive();
-            const uint8_t a = canRevive ? 220 : 90;
-            if (canRevive) {
-                const Vec2 f = m.soul;
-                const float pulse = 0.5f + 0.5f * std::sin(ctx.time * 4.0f + static_cast<float>(i));
-                const Color mark{c.r, c.g, c.b, static_cast<uint8_t>(150 + 90 * pulse)};
-                ctx.r.drawWorldGlow(f + Vec2{0.0f, -2.0f}, 18.0f, Color{c.r, c.g, c.b, 70});
-                ctx.r.drawWorldLine(f + Vec2{-16.0f, -1.0f}, f + Vec2{16.0f, -1.0f}, mark, 2.0f);
-                ctx.r.drawWorldLine(f + Vec2{-16.0f, -1.0f}, f + Vec2{-16.0f, -7.0f}, mark, 2.0f);
-                ctx.r.drawWorldLine(f + Vec2{16.0f, -1.0f}, f + Vec2{16.0f, -7.0f}, mark, 2.0f);
+            const bool gliding = g.t < g.duration && (g.to - g.from).lengthSq() > 1.0f;
+            if (gliding) revive::drawGlide(fx, g.from + Vec2{0.0f, -16.0f}, g.at + Vec2{0.0f, -16.0f}, c, g.duration > 0.0f ? g.t / g.duration : 1.0f);
+            const float bob = gliding || g.t < g.duration ? 0.0f : std::sin(ctx.time * 2.6f + static_cast<float>(i)) * 2.5f;
+            revive::Soul soul;
+            soul.at = g.at + Vec2{0.0f, -16.0f + bob};
+            soul.ground = m.soul;
+            soul.color = c;
+            soul.canRevive = world.canRevive();
+            soul.settled = !gliding;
+            soul.progress = soul.canRevive && m.revive > 0.0f ? std::clamp(m.revive / GameWorld::kReviveSeconds, 0.0f, 1.0f) : -1.0f;
+            soul.seed = i;
+            if (soul.progress > 0.0f && m.reviver >= 0 && m.reviver < world.teamSize() && m.reviver != i &&
+                world.member(m.reviver).presence == Presence::Playing) {
+                const Player& ally = world.playerAt(m.reviver);
+                revive::drawStrand(fx, lerpv(ally.prevBox.center(), ally.box.center(), ctx.alpha), soul.at, c, soul.progress);
             }
-            if (g.t < g.duration && (g.to - g.from).lengthSq() > 1.0f)
-                ctx.r.drawWorldLine(g.from + Vec2{0.0f, -16.0f}, g.at + Vec2{0.0f, -16.0f}, Color{c.r, c.g, c.b, 90}, 3.0f);
-            const float bob = g.t < g.duration ? 0.0f : std::sin(ctx.time * 2.6f + static_cast<float>(i)) * 2.5f;
-            const Vec2 at = g.at + Vec2{0.0f, -16.0f + bob};
-            ctx.r.drawWorldGlow(at, 16.0f, Color{c.r, c.g, c.b, static_cast<uint8_t>(a / 2)});
-            ctx.r.drawWorldGlow(at, 6.0f, Color{255, 255, 255, a});
-            ctx.lights.add(at, 60.0f, c);
-            if (canRevive) {
-                ctx.r.drawWorldCircle(at, 12.0f, Color{c.r, c.g, c.b, 90}, 1.0f);
-                const float k = std::clamp(m.revive / GameWorld::kReviveSeconds, 0.0f, 1.0f);
-                const int seg = static_cast<int>(24.0f * k);
-                for (int s = 0; s < seg; ++s) {
-                    const float a0 = -1.5707963f + 6.2831853f * static_cast<float>(s) / 24.0f;
-                    const float a1 = -1.5707963f + 6.2831853f * static_cast<float>(s + 1) / 24.0f;
-                    ctx.r.drawWorldLine(at + Vec2{std::cos(a0), std::sin(a0)} * 12.0f, at + Vec2{std::cos(a1), std::sin(a1)} * 12.0f,
-                                        Color{255, 222, 140, 255}, 2.0f);
-                }
-            }
+            revive::drawSoul(fx, soul, &ctx.lights);
             continue;
         }
         if (m.presence == Presence::Standby && p.anim.set() && p.anim.set()->texture) {

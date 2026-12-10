@@ -6,7 +6,9 @@
 #include "engine/core/DetMath.h"
 #include "engine/rendering/Renderer.h"
 #include "engine/resources/ResourceManager.h"
+#include "game/gameplay/AttackFx.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/WorldFx.h"
 #include "game/player/Player.h"
 #include "game/powers/Powers.h"
 
@@ -469,7 +471,9 @@ void Player::render(RenderContext& ctx) const {
     if (curseTimer_ > 0.0f && state_ != PlayerState::Dead) {
         // 2.57, the Liche's « Maléfice »: a ring of violet runes turns around her, a shackle of soul
         // fire weighs on her feet, and an arc shows the time the curse has left. Display only.
-        const float s = ctx.r.view().scale / 3.0f;
+        // Lot D of the textures: the runes are the soft glyphs of AttackFx, the shackle a frame of object_fx (WorldFx),
+        // the time left a ring of AttackFx in pieces.
+        AttackFx afx(ctx);
         const float fade = std::clamp(curseTimer_ / 0.4f, 0.0f, 1.0f);
         const float pulse = 0.5f + 0.5f * dmath::sin(ctx.time * 7.0f);
         const Color hex{196, 128, 255, static_cast<uint8_t>((150 + 80 * pulse) * fade)};
@@ -478,21 +482,15 @@ void Player::render(RenderContext& ctx) const {
         for (int k = 0; k < 6; ++k) {
             const float a = ctx.time * 2.4f + static_cast<float>(k) * 1.0471976f;
             const Vec2 p = mid + Vec2{dmath::cos(a) * 14.0f, dmath::sin(a) * 5.0f};
-            ctx.r.fillWorldRect(Rect::fromCenter(p, {3.0f, 3.0f}), hex, BlendMode::Additive);
+            afx.soft(AttackFx::Soft::Rune, k, p, {9.0f, 9.0f}, hex);
         }
-        ctx.r.drawWorldLine(f + Vec2{-7.0f, -1.0f}, f + Vec2{7.0f, -1.0f}, hex, std::max(1.0f, 1.6f * s), BlendMode::Additive);
-        ctx.r.drawWorldCircle(f + Vec2{-7.0f, -1.5f}, 2.0f, hex, std::max(1.0f, s));
-        ctx.r.drawWorldCircle(f + Vec2{7.0f, -1.5f}, 2.0f, hex, std::max(1.0f, s));
+        // Its two rings 7 px from her feet (at 22 px of the frame's 32): the frame 64 × 7 / 22 world px.
+        const float side = 64.0f * 7.0f / 22.0f;
+        WorldFx(ctx).sprite(WorldFx::Sheet::Objects, "shackle", 0, f + Vec2{0.0f, -1.0f}, {side, side}, hex, BlendMode::Additive);
         // The time left: an arc over her head that shrinks.
         const float left = std::clamp(curseTimer_ / 5.0f, 0.0f, 1.0f);
         const Vec2 top = f + Vec2{0.0f, -30.0f};
-        const int seg = std::max(1, static_cast<int>(16.0f * left));
-        for (int k = 0; k < seg; ++k) {
-            const float a0 = -1.5707963f - 3.1415927f * left + 6.2831853f * left * static_cast<float>(k) / static_cast<float>(seg);
-            const float a1 = -1.5707963f - 3.1415927f * left + 6.2831853f * left * static_cast<float>(k + 1) / static_cast<float>(seg);
-            ctx.r.drawWorldLine(top + Vec2{dmath::cos(a0), dmath::sin(a0)} * 4.0f, top + Vec2{dmath::cos(a1), dmath::sin(a1)} * 4.0f, hex,
-                                std::max(1.0f, 1.2f * s), BlendMode::Additive);
-        }
+        afx.arcRing(top, 4.0f, -1.5707963f - 3.1415927f * left, 6.2831853f * left, hex);
         ctx.lights.add(mid, 50.0f, Color{170, 90, 255, 255});
     }
     for (const auto& p : powers_) p->render(*this, ctx);

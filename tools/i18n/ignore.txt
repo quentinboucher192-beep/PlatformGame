@@ -492,3 +492,9 @@ heartbreaker
 skullmaw
 titanus
 voidworm
+# Lot D des textures (game/gameplay/WorldFx.cpp, ui/screens/TutorialScenes.cpp) : noms de clips des planches, jamais affichés
+bip
+eyes
+nova
+runes
+valve

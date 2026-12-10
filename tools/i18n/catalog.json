@@ -76243,6 +76243,7 @@
   {
    "fr": "Réanimations",
    "where": [
+    "game/content/AssetCatalog.cpp",
     "game/online/RaidRecap.cpp"
    ]
   },
@@ -97184,6 +97185,7 @@
    "fr": "zone",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "game/gameplay/WorldFx.cpp",
     "game/levels/EventSystem.cpp",
     "game/online/Raids.cpp",
     "game/online/RoomWatch.cpp",

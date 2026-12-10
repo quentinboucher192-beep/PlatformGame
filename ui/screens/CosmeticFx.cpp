@@ -43,6 +43,28 @@ Color rainbow(float h) {
     return Color{ch(0.0f), ch(4.0f), ch(2.0f), 255};
 }
 
+std::function<std::shared_ptr<Texture>(const std::string&)> g_cosmeticTextures;  // 2.72
+
+/// Lot D of the textures: the soft shapes of the trails and the victories are white frames of one row
+/// (sprites/fx/cosmetic_soft.png, tools/assetgen/characters/world_fx.py), tinted with the cosmetic's colours
+/// (an admin's recolour too). Frame k at x = 64 k: dot, thin ring, thick ring, line, star.
+enum SoftShape { kSoftDot, kSoftRing, kSoftRingThick, kSoftLine, kSoftStar, kSoftCount };
+constexpr float kSoftFrame = 64.0f;
+constexpr float kSoftDotR = 20.0f;   // the dot: solid to 18 px of its 32, soft to 24
+constexpr float kSoftRingR = 26.0f;  // the rings' radius
+constexpr float kSoftStarR = 26.0f;  // the star's points
+constexpr float kSoftLineEnd = 58.0f / 64.0f;  // the line fades over its 6 px at each end
+constexpr float kSoftLineFwhm = 4.7f;          // the line's core at half height (px of 64)
+
+/// The soft frame `k` and its texture (linear filtering); false: the sheet is missing (nothing is drawn).
+bool softShape(int k, std::shared_ptr<Texture>& tex, Rect& src) {
+    if (!g_cosmeticTextures) return false;
+    tex = g_cosmeticTextures("sprites/fx/cosmetic_soft.png");
+    if (!tex || tex->width() < static_cast<int>(kSoftFrame) * kSoftCount) return false;
+    src = {kSoftFrame * static_cast<float>(k), 0.0f, kSoftFrame, kSoftFrame};
+    return true;
+}
+
 /// Draws in world space or in screen pixels, with one set of calls.
 struct Canvas {
     Renderer& r;
@@ -56,17 +78,40 @@ struct Canvas {
         if (world) r.drawWorldGlow(p, radius, c, BlendMode::Additive);
         else r.drawGlow(p, radius * scale, c, BlendMode::Additive);
     }
+    /// A soft frame centred on `p`, `size` world px (screen: scaled), turned `angleDeg`.
+    void soft(int k, Vec2 p, Vec2 size, Color c, BlendMode b, float angleDeg = 0.0f) const {
+        std::shared_ptr<Texture> tex;
+        Rect src;
+        if (c.a == 0 || !softShape(k, tex, src)) return;
+        if (world) {
+            r.drawWorldTexture(*tex, &src, Rect::fromCenter(p, size), c, b, false, angleDeg);
+        } else {
+            const Vec2 s = size * scale;
+            r.drawTexture(*tex, &src, {p.x - s.x * 0.5f, p.y - s.y * 0.5f, s.x, s.y}, c, b, false, false, angleDeg);
+        }
+    }
     void dot(Vec2 p, float radius, Color c, BlendMode b = BlendMode::Alpha) const {
-        if (world) r.fillWorldCircle(p, radius, c, b);
-        else r.fillCircle(p, radius * scale, c, b);
+        const float side = 2.0f * radius * (kSoftFrame * 0.5f) / kSoftDotR;
+        soft(kSoftDot, p, {side, side}, c, b);
     }
     void ring(Vec2 p, float radius, float thickness, Color c) const {
-        if (world) r.drawWorldCircle(p, radius, c, thickness);
-        else r.drawRing(p, radius * scale, thickness * scale, c, BlendMode::Additive);
+        const float side = 2.0f * radius * (kSoftFrame * 0.5f) / kSoftRingR;
+        soft(thickness > radius * 0.18f ? kSoftRingThick : kSoftRing, p, {side, side}, c, world ? BlendMode::Alpha : BlendMode::Additive);
     }
+    /// `a` and `b` are already where they are drawn (world, or screen pixels); `thickness` world px (screen: scaled).
     void line(Vec2 a, Vec2 b, Color c, float thickness) const {
-        if (world) r.drawWorldLine(a, b, c, thickness, BlendMode::Additive);
-        else r.drawLine(a, b, c, thickness * scale, BlendMode::Additive);
+        const Vec2 d = b - a;
+        const float l = d.length();
+        if (l < 0.01f) return;
+        const float th = world ? thickness : thickness * scale;
+        const float along = l / kSoftLineEnd + th, across = th * kSoftFrame / kSoftLineFwhm;
+        const float ang = std::atan2(d.y, d.x) * 57.29578f;
+        std::shared_ptr<Texture> tex;
+        Rect src;
+        if (c.a == 0 || !softShape(kSoftLine, tex, src)) return;
+        const Rect dst = Rect::fromCenter((a + b) * 0.5f, {along, across});
+        if (world) r.drawWorldTexture(*tex, &src, dst, c, BlendMode::Additive, false, ang);
+        else r.drawTexture(*tex, &src, dst, c, BlendMode::Additive, false, false, ang);
     }
     /// An offset of `d` world pixels from `p` (scaled on screen).
     Vec2 off(Vec2 p, Vec2 d) const { return world ? p + d : p + d * scale; }
@@ -79,15 +124,13 @@ void star(const Canvas& cv, Vec2 p, float size, Color c) {
     cv.dot(p, size * 0.45f, Color{255, 255, 255, c.a}, BlendMode::Additive);
 }
 
-/// A filled five-pointed star (screen pixels).
+/// A filled five-pointed star (screen pixels): the `star` frame of the soft shapes, tinted.
 void fillStar(Renderer& r, Vec2 c, float radius, Color col) {
-    Vec2 pts[10];
-    for (int i = 0; i < 10; ++i) {
-        float a = -kFxPi * 0.5f + static_cast<float>(i) * kFxPi / 5.0f;
-        float rr = i % 2 == 0 ? radius : radius * 0.45f;
-        pts[i] = {c.x + std::cos(a) * rr, c.y + std::sin(a) * rr};
-    }
-    for (int i = 0; i < 10; ++i) r.fillTriangle(c, pts[i], pts[(i + 1) % 10], col);
+    std::shared_ptr<Texture> tex;
+    Rect src;
+    if (col.a == 0 || !softShape(kSoftStar, tex, src)) return;
+    const float side = 2.0f * radius * (kSoftFrame * 0.5f) / kSoftStarR;
+    r.drawTexture(*tex, &src, {c.x - side * 0.5f, c.y - side * 0.5f, side, side}, col);
 }
 
 // ------------------------------------------------------------------ created on Cosmic Online (2.59)
@@ -328,9 +371,6 @@ void drawCustomVictory(const Canvas& cv, const CreationLook& L, Vec2 at, float t
         cv.ring(o, 19.0f * grow, 2.0f, lighter(A, 0.7f).withAlpha(alpha(0.9f * fade)));
     }
 }
-
-
-std::function<std::shared_ptr<Texture>(const std::string&)> g_cosmeticTextures;  // 2.72
 
 /// 2.74 (phase 6): a frame of a generated sheet laid in one row (`frame` of `count`), its centre at `p`,
 /// `size` pixels on screen (or in the world), its alpha.

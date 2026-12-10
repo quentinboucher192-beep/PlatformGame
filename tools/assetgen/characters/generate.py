@@ -7,7 +7,7 @@ Run from the repository root:
 Regenerates (deterministically) everything in docs/ASSET_SPEC.md sections
 3, 4, 5, 6 and 10, plus ui/app_icon.png and installer/app.ico.
 Optional arguments restrict the run to some groups:
-    nova nova_suits enemies boss projectiles objects fx icon power_fx clockwork attack_fx
+    nova nova_suits enemies boss projectiles objects fx icon power_fx clockwork attack_fx world_fx
 """
 import os
 import sys
@@ -32,6 +32,7 @@ def main(argv):
     import power_fx
     import projectiles
     import validate
+    import world_fx
 
     groups = [
         ("nova", nova.build),
@@ -45,6 +46,7 @@ def main(argv):
         ("power_fx", power_fx.build),  # 2.19: boomerang blade, recall beacon
         ("clockwork", clockwork.build),  # Horlogerie (simulation 23): the mechanisms of the Échappement
         ("attack_fx", attack_fx.build),  # 2.128: the marks of the bosses' attacks (textures, no raw shapes)
+        ("world_fx", world_fx.build),  # lot D: revivals, objects of the levels, powers' shapes, Bip (textures, no raw shapes)
     ]
     only = set(argv)
     for name, fn in groups:

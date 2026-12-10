@@ -12,7 +12,9 @@
 #include "engine/resources/ResourceManager.h"
 #include "game/enemies/HitParts.h"
 #include "game/enemies/Enemy.h"
+#include "game/gameplay/AttackFx.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/WorldFx.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/player/Player.h"
 #include "game/powers/Powers.h"
@@ -171,11 +173,7 @@ void BoomerangPower::render(const Player& /*p*/, RenderContext& ctx) const {
     float spin = prevSpin_ + (spin_ - prevSpin_) * ctx.alpha;
     float fade = std::clamp((kBladeMaxLife - age_) / 0.3f, 0.0f, 1.0f);
     ctx.r.drawWorldGlow(c, 16.0f, def_.color.withAlphaF(0.45f * fade));
-    if (!drawFx(ctx, "boomerang", static_cast<int>(spin), c, false, Color::white().withAlphaF(fade), dir_.x < 0.0f)) {
-        // No sheet: a spinning bar of light.
-        Vec2 a{dmath::cos(spin) * 7.0f, dmath::sin(spin) * 7.0f};
-        ctx.r.drawWorldLine(c - a, c + a, Color{230, 255, 251, 255}, 2.5f);
-    }
+    drawFx(ctx, "boomerang", static_cast<int>(spin), c, false, Color::white().withAlphaF(fade), dir_.x < 0.0f);  // no sheet: its glow only
     ctx.lights.add(c, 50.0f, def_.color);
 }
 
@@ -221,9 +219,13 @@ void FrostNovaPower::render(const Player& /*p*/, RenderContext& ctx) const {
     float r = radius * (1.0f - (1.0f - t) * (1.0f - t));  // ease out to the full radius
     float a = 1.0f - t;
     Color ice{159, 232, 255, 255};
-    ctx.r.fillWorldCircle(center_, r, ice.withAlphaF(0.12f * a), BlendMode::Additive);
-    ctx.r.drawWorldCircle(center_, r, Color{223, 247, 255, 255}.withAlphaF(0.9f * a), 2.5f);
-    ctx.r.drawWorldCircle(center_, r * 0.82f, ice.withAlphaF(0.5f * a), 1.5f);
+    // Lot D of the textures: its disc of frost and its edge of ice shards are frames of object_fx (WorldFx), turning
+    // slowly as they spread.
+    WorldFx fx(ctx);
+    const float disc = 2.0f * r * 32.0f / 29.0f, edge = 2.0f * r * 32.0f / 25.0f;  // their rims at 29 and 25 px of 32
+    fx.sprite(WorldFx::Sheet::Objects, "nova", 0, center_, {disc, disc}, ice.withAlphaF(0.55f * a), BlendMode::Additive, 40.0f * t);
+    fx.sprite(WorldFx::Sheet::Objects, "frost_ring", 0, center_, {edge, edge}, Color{223, 247, 255, 255}.withAlphaF(0.95f * a), BlendMode::Additive,
+              -25.0f * t);
     ctx.lights.add(center_, radius * 1.2f, ice);
 }
 
@@ -310,30 +312,30 @@ void RecallPower::cancel(Player& /*p*/, GameWorld& /*w*/) { beacon_ = false; }
 
 void RecallPower::render(const Player& p, RenderContext& ctx) const {
     const Color violet = def_.color;
+    // Lot D of the textures: soft lines of AttackFx, the pips soft dots of WorldFx.
+    AttackFx afx(ctx);
     if (warpFx_ < 0.3f) {
         // The way back, fading.
         float a = 1.0f - warpFx_ / 0.3f;
-        ctx.r.drawWorldLine(warpFrom_, warpTo_, violet.withAlphaF(0.35f * a), 6.0f, BlendMode::Additive);
-        ctx.r.drawWorldLine(warpFrom_, warpTo_, Color{240, 230, 255, 255}.withAlphaF(0.8f * a), 1.5f);
+        afx.streak(warpFrom_, warpTo_, 14.0f, violet.withAlphaF(0.5f * a));
+        afx.streak(warpFrom_, warpTo_, 6.0f, Color{240, 230, 255, 255}.withAlphaF(0.85f * a));
     }
     if (!beacon_) return;
     float window = std::max(0.1f, def_.param("window", 5.0f));
     float blink = timer_ < 1.0f && static_cast<int>(timer_ * 10.0f) % 2 == 0 ? 0.45f : 1.0f;
     // A faint link from Nova to her beacon.
     Vec2 top = feet_ + Vec2{0.0f, -18.0f};
-    ctx.r.drawWorldLine(p.renderFeet(ctx.alpha) + Vec2{0.0f, -11.0f}, top, violet.withAlphaF(0.18f * blink), 1.0f);
+    afx.streak(p.renderFeet(ctx.alpha) + Vec2{0.0f, -11.0f}, top, 5.0f, violet.withAlphaF(0.3f * blink));
     ctx.r.drawWorldGlow(feet_ + Vec2{0.0f, -10.0f}, 16.0f, violet.withAlphaF(0.4f * blink));
-    if (!drawFx(ctx, "beacon", static_cast<int>(anim_ * 10.0f), feet_, true, Color::white().withAlphaF(blink))) {
-        ctx.r.drawWorldLine(feet_, top, violet, 2.0f);
-        ctx.r.fillWorldCircle(top, 3.0f, Color{240, 230, 255, 255});
-    }
+    drawFx(ctx, "beacon", static_cast<int>(anim_ * 10.0f), feet_, true, Color::white().withAlphaF(blink));  // no sheet: its glow only
     // What is left of the window: one pip per second above the beacon.
+    WorldFx fx(ctx);
     int pips = static_cast<int>(std::ceil(window - 0.001f));
     int lit = static_cast<int>(std::ceil(timer_ - 0.001f));
     float x0 = feet_.x - (pips - 1) * 2.5f;
     for (int i = 0; i < pips; ++i) {
         Vec2 c{x0 + i * 5.0f, feet_.y - 27.0f};
-        ctx.r.fillWorldCircle(c, 1.4f, i < lit ? Color{240, 230, 255, 255}.withAlphaF(blink) : violet.withAlphaF(0.3f));
+        fx.dot(c, 1.4f, i < lit ? Color{240, 230, 255, 255}.withAlphaF(blink) : violet.withAlphaF(0.3f));
     }
     ctx.lights.add(feet_ + Vec2{0.0f, -10.0f}, 46.0f, violet);
 }

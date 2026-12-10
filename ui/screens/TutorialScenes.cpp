@@ -80,12 +80,19 @@ struct Sprite {
     }
 };
 
-/// A small « z » drawn with lines (sleeping creatures).
-void drawZ(Renderer& r, Vec2 c, float s, Color col) {
-    const float t = std::max(1.0f, s * 0.18f);
-    r.drawLine({c.x - s * 0.5f, c.y - s * 0.5f}, {c.x + s * 0.5f, c.y - s * 0.5f}, col, t);
-    r.drawLine({c.x + s * 0.5f, c.y - s * 0.5f}, {c.x - s * 0.5f, c.y + s * 0.5f}, col, t);
-    r.drawLine({c.x - s * 0.5f, c.y + s * 0.5f}, {c.x + s * 0.5f, c.y + s * 0.5f}, col, t);
+ResourceManager* g_tutorialRes = nullptr;  // lot D of the textures (setTutorialResources)
+
+/// The first frame of `clip` in a generated sheet (`anim`, its JSON): its texture (`soft`: its white frames with linear
+/// filtering) and where. False without the resources (the tests) or the sheet.
+bool sheetFrame(const char* anim, const char* clip, bool soft, std::shared_ptr<Texture>& tex, Rect& src) {
+    if (!g_tutorialRes) return false;
+    const AnimationSetPtr set = g_tutorialRes->animation(anim);
+    const AnimationClip* c = set ? set->clip(clip) : nullptr;
+    if (!c || c->frameCount() <= 0) return false;
+    tex = soft && !set->texturePath.empty() ? g_tutorialRes->texture(set->texturePath, false) : set->texture;
+    if (!tex) return false;
+    src = set->frameRect(*c, 0);
+    return true;
 }
 
 float pingPong(float t) {
@@ -97,32 +104,31 @@ float pingPong(float t) {
 
 // ====================================================================== Bip
 
+void setTutorialResources(ResourceManager* res) { g_tutorialRes = res; }
+
 void drawBip(Renderer& r, Vec2 c, float size, float time, float alpha) {
     const float s = size * 0.5f;
     c.y += std::sin(time * 3.0f) * s * 0.12f;
     r.drawGlow({c.x, c.y + s * 1.05f}, s * 0.9f, kMint.withAlphaF(0.45f * alpha));  // its little engine
     r.drawGlow(c, s * 2.2f, kMint.withAlphaF(0.22f * alpha));
-    // Antenna and its light.
-    const Vec2 top{c.x, c.y - s * 0.85f};
-    r.drawLine(top, {top.x, top.y - s * 0.45f}, kInk.withAlphaF(alpha), std::max(1.0f, s * 0.12f));
+    // The light of its antenna (1.4 of its half body above its centre), blinking.
     const float blink = 0.6f + 0.4f * std::sin(time * 5.0f);
-    r.fillCircle({top.x, top.y - s * 0.55f}, s * 0.18f, kGold.withAlphaF(alpha));
-    r.drawGlow({top.x, top.y - s * 0.55f}, s * 0.5f, kGold.withAlphaF(0.5f * blink * alpha));
-    // Body, face screen, eyes (they blink every few seconds).
-    Rect body{c.x - s, c.y - s * 0.85f, s * 2.0f, s * 1.7f};
-    r.fillRoundedRect(body.expanded(std::max(1.0f, s * 0.12f)), s * 0.55f, kInk.withAlphaF(alpha));
-    r.fillRoundedRect(body, s * 0.48f, kMint.withAlphaF(alpha));
-    Rect face{c.x - s * 0.72f, c.y - s * 0.52f, s * 1.44f, s * 0.95f};
-    r.fillRoundedRect(face, s * 0.3f, kInk.withAlphaF(alpha));
+    r.drawGlow({c.x, c.y - s * 1.4f}, s * 0.5f, kGold.withAlphaF(0.5f * blink * alpha));
+    // Its drawing (ui/bip.png: its body 9 px of half width in its frame, centred), eyes shut every few seconds.
     const bool shut = std::fmod(time, 3.6f) > 3.45f;
-    for (float side : {-1.0f, 1.0f}) {
-        Vec2 e{c.x + side * s * 0.32f, c.y - s * 0.05f};
-        if (shut) r.drawLine({e.x - s * 0.13f, e.y}, {e.x + s * 0.13f, e.y}, kMint.withAlphaF(alpha), std::max(1.0f, s * 0.08f));
-        else r.fillRoundedRect({e.x - s * 0.1f, e.y - s * 0.17f, s * 0.2f, s * 0.34f}, s * 0.1f, kMint.withAlphaF(alpha));
-    }
-    // Cheeks.
-    r.fillCircle({c.x - s * 0.78f, c.y + s * 0.35f}, s * 0.12f, kPink.withAlphaF(0.9f * alpha));
-    r.fillCircle({c.x + s * 0.78f, c.y + s * 0.35f}, s * 0.12f, kPink.withAlphaF(0.9f * alpha));
+    std::shared_ptr<Texture> tex;
+    Rect src;
+    if (alpha <= 0.0f || !sheetFrame("animations/bip.json", shut ? "bip_blink" : "bip", false, tex, src)) return;
+    const float w = src.w * s / 9.0f, h = src.h * s / 9.0f;
+    r.drawTexture(*tex, &src, {c.x - w * 0.5f, c.y - h * 0.5f, w, h}, Color::white().withAlphaF(alpha), BlendMode::Alpha);
+}
+
+void drawSleepZ(Renderer& r, Vec2 c, float s, Color col) {
+    std::shared_ptr<Texture> tex;
+    Rect src;
+    if (col.a == 0 || s <= 0.0f || !sheetFrame("animations/object_fx.json", "sleep_z", true, tex, src)) return;
+    const float side = src.w * s / 40.0f;  // the z is 40 px of its 64-px frame
+    r.drawTexture(*tex, &src, {c.x - side * 0.5f, c.y - side * 0.5f, side, side}, col, BlendMode::Alpha);
 }
 
 // ====================================================================== card layout
@@ -355,7 +361,7 @@ void TutorialCardScene::drawPreview(const Rect& P) {
             if (ph < 0.02f) nova_.anim.play("attack", true);
             const bool hit = ph > 0.12f && ph < 0.32f;
             other_.draw(r, {P.x + P.w * 0.64f, gy}, k * 1.6f, true, hit ? Color{255, 255, 255, 140} : Color{255, 196, 230, 255});
-            drawZ(r, {P.x + P.w * 0.7f, gy - P.h * 0.45f - ui.s(6) * pingPong(t * 0.7f)}, ui.s(12), Color{255, 255, 255, 220});
+            drawSleepZ(r, {P.x + P.w * 0.7f, gy - P.h * 0.45f - ui.s(6) * pingPong(t * 0.7f)}, ui.s(12), Color{255, 255, 255, 220});
             nova_.draw(r, {P.x + P.w * 0.38f, gy}, k);
             break;
         }
@@ -364,10 +370,16 @@ void TutorialCardScene::drawPreview(const Rect& P) {
             const float f = std::clamp(cyc / 0.45f, 0.0f, 1.0f);
             const float x = P.x + P.w * (0.15f + 0.65f * applyEase(Ease::OutCubic, f));
             nova_.play(f < 1.0f ? "dash" : "idle");
-            if (f < 1.0f)
-                for (int i = 1; i <= 4; ++i)
-                    r.drawLine({x - ui.s(14) * i, gy - P.h * (0.1f + 0.06f * i)}, {x - ui.s(14) * i - ui.s(30), gy - P.h * (0.1f + 0.06f * i)},
-                               kMint.withAlphaF(0.8f - 0.15f * i), std::max(1.5f, ui.s(3)));
+            std::shared_ptr<Texture> tex;
+            Rect src;
+            // Its speed streaks: the soft capsule of the gauges (object_fx « bar »: 63 px long, 13 px thick of its frame).
+            if (f < 1.0f && sheetFrame("animations/object_fx.json", "bar", true, tex, src))
+                for (int i = 1; i <= 4; ++i) {
+                    const float len = ui.s(30) * src.w / 63.0f, thick = std::max(1.5f, ui.s(3)) * src.h / 13.0f;
+                    const Vec2 mid{x - ui.s(14) * i - ui.s(15), gy - P.h * (0.1f + 0.06f * i)};
+                    r.drawTexture(*tex, &src, {mid.x - len * 0.5f, mid.y - thick * 0.5f, len, thick}, kMint.withAlphaF(0.8f - 0.15f * i),
+                                  BlendMode::Alpha);
+                }
             nova_.draw(r, {x, gy}, k);
             break;
         }
@@ -375,9 +387,14 @@ void TutorialCardScene::drawPreview(const Rect& P) {
             const float f = std::fmod(t / 3.0f, 1.0f);
             const float bx = P.x + P.w * (0.1f + 0.8f * f), br = P.h * 0.16f;
             const Vec2 c{bx, gy - br * 0.2f};
-            r.fillCircle(c, br, Color{150, 220, 255, 90});
-            r.drawCircle(c, br, Color{230, 248, 255, 230}, std::max(1.5f, ui.s(2.5f)));
-            r.fillCircle(c + Vec2{-br * 0.4f, -br * 0.45f}, br * 0.18f, Color{255, 255, 255, 220});
+            // The bubble of the levels (object_fx: its film's rim at 27 px of its 64-px frame, its shine).
+            std::shared_ptr<Texture> tex;
+            Rect src;
+            const float side = br * 64.0f / 27.0f;
+            const Rect dst{c.x - side * 0.5f, c.y - side * 0.5f, side, side};
+            if (sheetFrame("animations/object_fx.json", "bubble", true, tex, src)) r.drawTexture(*tex, &src, dst, Color{170, 228, 255, 235}, BlendMode::Alpha);
+            if (sheetFrame("animations/object_fx.json", "bubble_shine", true, tex, src))
+                r.drawTexture(*tex, &src, dst, Color{255, 255, 255, 220}, BlendMode::Additive);
             nova_.play("idle");
             nova_.draw(r, {bx, c.y - br}, k);
             break;

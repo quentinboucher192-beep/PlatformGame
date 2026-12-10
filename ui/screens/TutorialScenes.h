@@ -17,11 +17,18 @@ namespace cosmic {
 class GameServices;
 class GameScene;
 class Renderer;
+class ResourceManager;
 class UIContext;
 struct PowerKeyMap;
 
+/// Lot D of the textures: where Bip and the « z » of the sleeping creatures find their generated sheets (ui/bip.png,
+/// sprites/objects/object_fx.png, tools/assetgen/characters/world_fx.py). Without it (the tests) only their glows show.
+void setTutorialResources(ResourceManager* res);
+
 /// Bip, centred on `c`, `size` pixels wide (its body), floating with `time` (display only).
 void drawBip(Renderer& r, Vec2 c, float size, float time, float alpha = 1.0f);
+/// The « z » of a sleeping creature, centred on `c`, `s` pixels tall, in `col` (display only).
+void drawSleepZ(Renderer& r, Vec2 c, float s, Color col);
 
 /// Where everything of an explanation card goes, measured (nothing overlaps, nothing leaves the
 /// card): the scene draws it, the tests check it at every window size and in both languages.

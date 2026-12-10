@@ -7,6 +7,7 @@
 #include "engine/rendering/Renderer.h"
 #include "game/gameplay/Entity.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/WorldFx.h"
 #include "game/player/Player.h"
 #include "game/powers/Powers.h"
 #include "engine/core/DetMath.h"
@@ -237,7 +238,7 @@ void ChargeShotPower::render(const Player& p, RenderContext& ctx) const {
     float pulse = 1.0f + 0.15f * dmath::sin(anim_ * (full_ ? 26.0f : 14.0f));
     Color c = def_.color;
     ctx.r.drawWorldGlow(hand, (10.0f + 16.0f * k) * pulse, c.withAlpha(static_cast<uint8_t>(90 + 120 * k)));
-    ctx.r.fillWorldCircle(hand, (1.5f + 3.0f * k) * pulse, full_ ? Color{230, 255, 251, 255} : c);
+    WorldFx(ctx).dot(hand, (1.5f + 3.0f * k) * pulse, full_ ? Color{230, 255, 251, 255} : c);  // lot D: a soft orb, no disc
     ctx.lights.add(hand, 30.0f + 40.0f * k, c);
 }
 
@@ -356,10 +357,14 @@ void GrapplePower::render(const Player& p, RenderContext& ctx) const {
     if (phase_ == Phase::None) return;
     Vec2 hand = p.renderFeet(ctx.alpha) + Vec2{p.facing * 6.0f, -16.0f};
     Color c = def_.color;
-    ctx.r.drawWorldLine(hand, hook_, c.withAlpha(90), 4.0f, BlendMode::Additive);
-    ctx.r.drawWorldLine(hand, hook_, Color{230, 255, 251, 255}, 1.5f);
+    // Lot D of the textures: its cord is the twisted `rope` of object_fx tiled from the hand to the hook (its glow
+    // tinted with the power), the hook a soft orb (WorldFx).
+    WorldFx fx(ctx);
+    const int f = fx.frameAt(WorldFx::Sheet::Objects, "rope", 12.0f);
+    fx.tiled(WorldFx::Sheet::Objects, "rope", f, hand, hook_, 30.0f, c.withAlpha(150), 0.0f, BlendMode::Additive, 4.0f);
+    fx.tiled(WorldFx::Sheet::Objects, "rope", f, hand, hook_, 20.0f, Color{230, 255, 251, 255}, 0.0f, BlendMode::Alpha, 2.0f);
     ctx.r.drawWorldGlow(hook_, 14.0f, c.withAlpha(160));
-    ctx.r.fillWorldCircle(hook_, 2.5f, Color{230, 255, 251, 255});
+    fx.dot(hook_, 2.5f, Color{230, 255, 251, 255});
     ctx.lights.add(hook_, 40.0f, c);
 }
 

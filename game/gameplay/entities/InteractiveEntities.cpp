@@ -5,6 +5,7 @@
 
 #include "engine/resources/ResourceManager.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/WorldFx.h"
 #include "game/gameplay/entities/Entities.h"
 #include "engine/core/DetMath.h"
 
@@ -324,8 +325,11 @@ void ReceptorEntity::render(RenderContext& ctx) {
     sprite_.draw(ctx, box.bottomCenter(), false, Color::white(), obj_.rotation);
     ctx.lights.add(box.center(), on_ ? 70.0f : 26.0f, on_ ? Color{57, 240, 216, 255} : Color{70, 100, 120, 255});
     if (on_ && obj_.prop<float>("duration", 0.0f) > 0.0f) {
+        // The time left: a gauge's bar over it, its track faint (lot D of the textures: WorldFx).
         float k = std::clamp(timer_ / obj_.prop<float>("duration", 1.0f), 0.0f, 1.0f);
-        ctx.r.drawWorldLine({box.x, box.y - 4}, {box.x + box.w * k, box.y - 4}, {57, 240, 216, 220}, 2.0f);
+        WorldFx fx(ctx);
+        fx.bar({box.x, box.y - 4}, {box.right(), box.y - 4}, 2.5f, {20, 40, 48, 140});
+        fx.bar({box.x, box.y - 4}, {box.x + box.w * k, box.y - 4}, 2.5f, {57, 240, 216, 230});
     }
 }
 

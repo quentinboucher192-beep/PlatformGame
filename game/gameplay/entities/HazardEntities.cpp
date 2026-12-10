@@ -6,6 +6,7 @@
 #include "engine/physics/Collision.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/enemies/Enemy.h"
+#include "game/gameplay/AttackFx.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/LiquidBody.h"
 #include "game/gameplay/entities/Entities.h"
@@ -864,8 +865,9 @@ void LaserEntity::render(RenderContext& ctx) {
         return;
     }
     if (warning_) {
+        // Its warning: a thin soft line flickering along the beam to come (lot D of the textures).
         float flick = 0.5f + 0.5f * dmath::sin(ctx.time * 40.0f);
-        ctx.r.drawWorldLine(o, end_, Color{255, 77, 109, static_cast<uint8_t>(60 + 80 * flick)}, 1.0f);
+        AttackFx(ctx).streak(o, end_, 5.0f, Color{255, 77, 109, static_cast<uint8_t>(80 + 110 * flick)});
     }
     if (on_ && beam_) {
         Vec2 d = end_ - o;

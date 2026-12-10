@@ -316,6 +316,27 @@ for _id, (_w, _h, _pv, _clips, _loop) in ATTACK_SHEETS.items():
     TEXTURES[_id] = "sprites/projectiles/%s.png" % _id
     LOOPING[_id] = set(_loop)
 
+# Lot D of the textures (world_fx.py): the revivals, the objects of the levels, the powers' shapes, Bip.
+WORLD_SHEETS = {
+    "revive_fx": ("sprites/fx", 64, 64, [32, 32], [("soul", 8), ("soul_core", 1), ("strand", 4), ("ring", 1), ("anchor", 4), ("mote", 4),
+                                                   ("aside", 1), ("glide", 1), ("fill", 24)], {"soul", "strand", "anchor"}),
+    "object_fx": ("sprites/objects", 64, 64, [32, 32], [("bubble", 1), ("bubble_shine", 1), ("pop", 4), ("nova", 1), ("frost_ring", 1),
+                                                        ("orb", 1), ("blade", 1), ("rope", 4), ("shackle", 1), ("bar", 1), ("star", 1),
+                                                        ("zone", 1), ("sleep_z", 1)],
+                  {"rope"}),
+    "level_parts": ("sprites/objects", 16, 16, [8, 8], [("ember_l", 1), ("ember_m", 2), ("ember_r", 1), ("ember_seam", 4), ("ember_flame", 4),
+                                                        ("belt", 1), ("roller", 1), ("lamp", 2), ("press_lamp", 2), ("needle", 1), ("ice", 1)],
+                    {"ember_seam", "ember_flame"}),
+    "level_parts_tall": ("sprites/objects", 16, 32, [8, 32], [("housing_l", 1), ("housing_m", 1), ("housing_r", 1), ("cylinder", 1)], set()),
+    "crypt_altar": ("sprites/objects", 48, 40, [24, 40], [("altar", 1), ("runes", 3), ("eyes", 1), ("candle", 1), ("valve", 1)], set()),
+    "bip": ("ui", 32, 32, [16, 16], [("bip", 1), ("bip_blink", 1)], set()),
+    "cosmetic_soft": ("sprites/fx", 64, 64, [32, 32], [("dot", 1), ("ring", 1), ("ring_thick", 1), ("line", 1), ("star", 1)], set()),
+}
+for _id, (_dir, _w, _h, _pv, _clips, _loop) in WORLD_SHEETS.items():
+    ANIMS[_id] = (_w, _h, _pv, _clips, {}, {})
+    TEXTURES[_id] = "%s/%s.png" % (_dir, _id)
+    LOOPING[_id] = set(_loop)
+
 # The pressure valves of the Titan's foundry (2.58, vanne.py): they appear when it stalls.
 ANIMS["vanne"] = (48, 48, [24, 47], [("idle", 6), ("hurt", 2), ("death", 10)], {}, {})
 TEXTURES["vanne"] = "sprites/enemies/vanne.png"

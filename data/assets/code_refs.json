@@ -18,6 +18,10 @@
    "game/enemies/EnemyPackage.cpp": 1,
    "game/gameplay/BeamRenderer.cpp": 1
   },
+  "animations/bip.json": {
+   "game/gameplay/WorldFx.cpp": 2,
+   "ui/screens/TutorialScenes.cpp": 1
+  },
   "animations/bounce_pad.json": {
    "game/gameplay/entities/PlatformEntities.cpp": 1,
    "game/levels/ObjectTypes.cpp": 1,
@@ -38,10 +42,16 @@
    "game/raid/ColosseRoutine.cpp": 1,
    "ui/screens/RaidSheetSketch.cpp": 1
   },
+  "animations/cosmetic_soft.json": {
+   "game/gameplay/WorldFx.cpp": 1
+  },
   "animations/cracked_floor.json": {
    "game/gameplay/entities/PlatformEntities.cpp": 1,
    "game/levels/ObjectTypes.cpp": 1,
    "packaging/DependencyCollector.cpp": 1
+  },
+  "animations/crypt_altar.json": {
+   "game/gameplay/WorldFx.cpp": 2
   },
   "animations/door.json": {
    "game/gameplay/entities/InteractiveEntities.cpp": 1,
@@ -85,6 +95,12 @@
   "animations/lava_flood.json": {
    "game/enemies/BossHazards.cpp": 1
   },
+  "animations/level_parts.json": {
+   "game/gameplay/WorldFx.cpp": 2
+  },
+  "animations/level_parts_tall.json": {
+   "game/gameplay/WorldFx.cpp": 2
+  },
   "animations/lever.json": {
    "game/gameplay/entities/InteractiveEntities.cpp": 1,
    "game/levels/ObjectTypes.cpp": 1
@@ -113,6 +129,10 @@
    "ui/studio/StudioFrise.cpp": 1,
    "ui/widgets/CosmicStyle.cpp": 1,
    "ui/widgets/CosmicStyle2.cpp": 1
+  },
+  "animations/object_fx.json": {
+   "game/gameplay/WorldFx.cpp": 2,
+   "ui/screens/TutorialScenes.cpp": 4
   },
   "animations/phase_wall.json": {
    "game/gameplay/entities/PlatformEntities.cpp": 1,
@@ -171,6 +191,9 @@
   "animations/relic.json": {
    "game/levels/ObjectTypes.cpp": 1,
    "ui/screens/RaidRecapScene.cpp": 1
+  },
+  "animations/revive_fx.json": {
+   "game/gameplay/WorldFx.cpp": 2
   },
   "animations/root_spike.json": {
    "game/enemies/GuardianAttacks.cpp": 1
@@ -825,6 +848,9 @@
   },
   "sprites/fx/asterion_supernova.png": {
    "ui/screens/CosmeticFx.cpp": 2
+  },
+  "sprites/fx/cosmetic_soft.png": {
+   "ui/screens/CosmeticFx.cpp": 1
   },
   "sprites/objects/bounce_pad.png": {
    "game/levels/ObjectTypes.cpp": 1
