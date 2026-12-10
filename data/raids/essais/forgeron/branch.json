@@ -1,0 +1,40 @@
+{
+ "id": "essai_forgeron",
+ "revision": 1,
+ "raid": "horloger",
+ "branch": "forgeron",
+ "name": "ESSAI · FORGE EN BOUCLE",
+ "gigaboss": "Le Forgeron-fourneau",
+ "start_zone": 1,
+ "generators_needed": 0,
+ "lock_texts": {},
+ "comment": "Written by tools/levelgen/raid_forgeron.py: the trial arena of the Furnace Smith (its lair alone), next to its arena in the Forge en Boucle. Never edit by hand.",
+ "zones": [
+  {
+   "id": 1,
+   "name": "Arène d'essai du Forgeron-fourneau",
+   "sub": "GIGABOSS · Le Forgeron-fourneau",
+   "x": 0,
+   "y": 0,
+   "level": "zone_1.json",
+   "inside": "La forge du Forgeron-fourneau : son combat seul, pour les tests et les joueurs simulés",
+   "event": "",
+   "secret": false,
+   "boss": true,
+   "groups_required": 1,
+   "minutes": 0
+  }
+ ],
+ "edges": [],
+ "objectives": [
+  {
+   "id": "forgeron",
+   "index": 0,
+   "zone": 1,
+   "label": "Vaincre le Forgeron-fourneau",
+   "optional": false,
+   "role": "gigaboss",
+   "pair": ""
+  }
+ ]
+}

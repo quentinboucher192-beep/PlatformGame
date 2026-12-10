@@ -538,6 +538,7 @@ ZoneRules parseZoneRules(const LevelData& level, const Branch& b) {
         p.action = jstr(c, "action", "open");
         p.rect = rectOf(c.value("rect", Json()));
         p.players = std::clamp(jget<int>(c, "players", 2), 1, kMaxInstancePlayers);
+        p.echoes = std::clamp(jget<int>(c, "echoes", 0), 0, kMaxInstancePlayers);  // la Forge: echoes of Nova it needs besides
         for (const auto& t : c.value("targets", Json::array()))
             if (t.is_string()) p.targets.push_back(t.get<std::string>());
         p.group = jstr(c, "group");  // 2.68 (phase 3): plates held together

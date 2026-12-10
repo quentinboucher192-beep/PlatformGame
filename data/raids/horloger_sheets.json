@@ -6,7 +6,8 @@
  "comment": "The sheets of the gigaboss of the raid « L'Horloger » (game/raid/RaidSheets: addRaidSheets; docs/HORLOGER.md), after Asterion's in CLANS › RAIDS › Fiches and STATISTIQUES › Boss. The same format as data/raids/asterion_sheets.json (its comment says how a value, a phase, an example are read), only words here: every number comes from the rules of the gigaboss's lair (metadata.raid.gigaboss). Its worlds stand for the parts of the titan; `lair.part` names its arena (a trial arena of data/raids/essais until the raid's own world welcomes it).",
  "worlds": [
   {"id": "serre", "name": "SERRE D'AVANT", "boss": "Le Jardinier", "effect": ""},
-  {"id": "glacier", "name": "GLACIER DE DEMAIN", "boss": "Le Colosse de givre", "effect": ""}
+  {"id": "glacier", "name": "GLACIER DE DEMAIN", "boss": "Le Colosse de givre", "effect": ""},
+  {"id": "forge", "name": "FORGE EN BOUCLE", "boss": "Le Forgeron-fourneau", "effect": ""}
  ],
  "common": {
   "scaling": [
@@ -219,6 +220,74 @@
    "contributions": [
     {"text": "Chaque joueur sur un balancier quand sa carapace éclate compte un mécanisme."},
     {"text": "Briser la glace qui tient un allié compte un sauvetage ; des éclats, un souffle ou un flocon évités comptent en dégâts évités."}
+   ]
+  },
+  {
+   "id": "forgeron",
+   "part": "forge",
+   "enemy": "forgeron_fourneau",
+   "lair": {"part": "forgeron", "zone": 1},
+   "mechanics": [
+    {
+     "id": "marteau",
+     "kind": "arena",
+     "name": "Coups de marteau",
+     "phases": "all",
+     "summary": {"text": "Ses coups de marteau lancent des ondes de choc le long du sol"},
+     "text": {"text": "Son marteau s'abat devant lui : deux ondes de choc partent de ses pieds et courent le long du sol jusqu'aux murs. Chaque coup reste dans la boucle : il reviendra en écho à la boucle suivante (à partir de la phase {0}).",
+              "values": ["echoes.from"]},
+     "hint": {"text": "Sautez les ondes au passage, ou restez sur les grilles ; souvenez-vous d'où il a frappé."},
+     "facts": [],
+     "example": {"kind": "clip", "clip": "onde"}
+    },
+    {
+     "id": "rembobinage",
+     "kind": "arena",
+     "name": "Rembobinage",
+     "phases": "all",
+     "summary": {"text": "Toutes les {0} s, il reprend la vie qu'il avait {1} s plus tôt", "values": ["loop.period", "loop.back"]},
+     "text": {"text": "Son combat tourne en boucles de {0} s : {1} s avant la fin d'une boucle, il retient l'heure (sa vie d'alors) ; à la fin, il rembobine sa vie jusqu'à cette heure, sauf si son balancier est brisé. Sa vie est partagée par tous les groupes : il ne reprend jamais ce que les autres groupes lui ont pris.",
+              "values": ["loop.period", "loop.back"]},
+     "hint": {"text": "Brisez son balancier à chaque boucle : sinon, ce que vous lui avez pris dans ses {0} dernières secondes revient.", "values": ["loop.back"]},
+     "facts": [
+      {"label": "Boucle", "detail": {"text": "{0} s", "values": ["loop.period"]}},
+      {"label": "Retour", "detail": {"text": "{0} s en arrière", "values": ["loop.back"]}}
+     ],
+     "example": {"kind": "clip", "clip": "rembobinage"}
+    },
+    {
+     "id": "balancier",
+     "kind": "collective",
+     "name": "Le balancier",
+     "phases": "all",
+     "summary": {"text": "Son balancier sort dans son dos {0} s avant le rembobinage : prenez-le en tenaille", "values": ["loop.warn"]},
+     "text": {"text": "{0} s avant chaque rembobinage, son balancier sort dans son dos. Il ne se brise que si le Forgeron est pris en tenaille : des joueurs de chaque côté de lui, à moins de {1} px ({2} par côté, {3} en phase 3 ; un seul à moins de six joueurs, aucun seul). Brisé, l'heure ne revient pas et il chancelle {4} s.",
+              "values": ["loop.warn", "loop.pinch", "at1:loop.sides", "at3:loop.sides", "loop.stagger"]},
+     "hint": {"text": "Une partie du groupe de chaque côté de lui, les autres sur le balancier (au tir chargé : il est haut)."},
+     "facts": [
+      {"label": "Annonce", "detail": {"text": "{0} s", "values": ["loop.warn"]}},
+      {"label": "Tenaille", "detail": {"text": "{0} px", "values": ["loop.pinch"]}}
+     ],
+     "example": {"kind": "clip", "clip": "tenaille", "clipHeld": "tenaille_tenue"}
+    },
+    {
+     "id": "echos",
+     "kind": "arena",
+     "name": "Échos de la boucle",
+     "phases": "from:echoes.from",
+     "summary": {"text": "Ses coups de la boucle d'avant reviennent en échos"},
+     "text": {"text": "À partir de la phase {0}, chaque coup de marteau de la boucle précédente revient au même moment de la boucle, là où il est tombé : annoncé {1} s par la chaleur qui monte du sol, un marteau fantôme frappe ; à partir de la phase {2}, il relance ses ondes de choc.",
+              "values": ["echoes.from", "echoes.warn", "echoes.waves"]},
+     "hint": {"text": "Quittez les marques cyan avant le coup du marteau fantôme."},
+     "facts": [
+      {"label": "Dégâts", "detail": {"text": "{0}", "values": ["echoes.damage"]}},
+      {"label": "Annonce", "detail": {"text": "{0} s", "values": ["echoes.warn"]}}
+     ],
+     "example": {"kind": "clip", "clip": "marque", "clipHeld": "echo"}
+    }
+   ],
+   "contributions": [
+    {"text": "Briser son balancier compte un point faible brisé ; un écho ou une onde évités comptent en dégâts évités."}
    ]
   }
  ]

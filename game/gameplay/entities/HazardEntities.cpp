@@ -149,16 +149,28 @@ void LiquidEntity::render(RenderContext& ctx) {
 
 // -------------------------------------------------------------- damage zone
 
+namespace {
+/// Raid « L'Horloger », la Forge en Boucle (docs/HORLOGER.md): the lava flow (style « coulee »): the raids' magma (announced,
+/// spreading, receding: the same rules as « magma »), but poured along the floor from its crucible (« from »: the wall it
+/// comes from, « east » or « west »), its front running out over the floor rather than a pool rising.
+bool coulee(const LevelObject& o) { return o.propStr("style", "toxic") == "coulee"; }
+}  // namespace
+
 void DamageZoneEntity::init(GameWorld&) {
     // 2.33: a zone may start off (switched on by an event: the plasma of Singularis's arena).
     active = obj_.prop<bool>("active", true);
     shown_ = active ? 1.0f : 0.0f;
     // 2.72: the raids' rising magma (docs/RAIDS.md §15).
-    magma_ = obj_.propStr("style", "toxic") == "magma";
+    magma_ = obj_.propStr("style", "toxic") == "magma" || coulee(obj_);
     level_ = magma_ && active ? 1.0f : 0.0f;
 }
 
 Rect DamageZoneEntity::magmaBody() const {
+    if (coulee(obj_)) {
+        // The Forge's lava flow: its front runs along the floor from the wall it comes from.
+        const float w = box.w * std::clamp(level_, 0.0f, 1.0f);
+        return obj_.propStr("from", "west") == "east" ? Rect{box.right() - w, box.y, w, box.h} : Rect{box.x, box.y, w, box.h};
+    }
     const float h = box.h * std::clamp(level_, 0.0f, 1.0f);
     // A pool rises from the bottom of its box; a fall (taller than wide) pours from its top.
     if (box.w >= box.h) return {box.x, box.bottom() - h, box.w, h};

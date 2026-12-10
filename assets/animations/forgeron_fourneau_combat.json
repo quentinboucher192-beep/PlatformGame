@@ -1,0 +1,14 @@
+{
+  "texture": "sprites/enemies/forgeron_fourneau_combat.png",
+  "frameWidth": 96,
+  "frameHeight": 64,
+  "pivot": [48, 64],
+  "clips": {
+    "onde": {"row": 0, "count": 5, "fps": 12, "loop": false},
+    "echo": {"row": 1, "count": 6, "fps": 12, "loop": false},
+    "marque": {"row": 2, "count": 8, "fps": 10, "loop": false},
+    "rembobinage": {"row": 3, "count": 8, "fps": 12, "loop": true},
+    "tenaille": {"row": 4, "count": 6, "fps": 8, "loop": true},
+    "tenaille_tenue": {"row": 5, "count": 6, "fps": 8, "loop": true}
+  }
+}

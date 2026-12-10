@@ -25,14 +25,17 @@ void DamageZoneEntity::renderMagma(RenderContext& ctx) const {
     // Drawn over the actors (GameRenderer): a glow at its surface above each body it hides.
     const float t = ctx.time;
     const LiquidLook look = liquidLook("magma", {255, 120, 50, 255});
-    const bool pool = box.w >= box.h;
+    // La Forge en Boucle (docs/HORLOGER.md): a lava flow (style « coulee ») runs along the floor from the wall it comes
+    // from: the same pool, its front (a soft edge of its sheet) running out over the floor.
+    const bool flow = obj_.propStr("style", "toxic") == "coulee";
+    const bool pool = flow || box.w >= box.h;
     if (warnLeft_ > 0.0f && level_ < 0.99f) {
         const float near = 1.0f - std::clamp(warnLeft_ / 3.0f, 0.0f, 1.0f);  // brighter as it comes
         if (pool) drawLiquidWarning(ctx, box.x, box.right(), box.bottom(), box.y, look, t, near);
         else drawLiquidWarning(ctx, box.x - 8.0f, box.right() + 8.0f, box.y + 18.0f, box.y, look, t, near);  // the roof it pours from
     }
     const Rect b = magmaBody();
-    if (b.h <= 0.5f) return;
+    if (b.h <= 0.5f || b.w <= 0.5f) return;
     if (!pool) {
         drawLiquidFall(ctx, b, look, t, 1.0f, level_ < 0.99f);
         return;
@@ -43,6 +46,11 @@ void DamageZoneEntity::renderMagma(RenderContext& ctx) const {
         m.peakY = box.y;
     } else if (active && level_ < 1.0f) {
         m.surge = dmath::sin(kHalfTurn * std::clamp(level_, 0.0f, 1.0f));  // its swell rolls in, then calms as it nears the top
+    }
+    if (flow && level_ < 0.999f) {
+        // The heat of its running front (a textured glow): where it reaches next.
+        const float front = obj_.propStr("from", "west") == "east" ? b.x : b.right();
+        ctx.r.drawWorldGlow({front, b.center().y}, 70.0f, Color{255, 190, 90, 255}.withAlphaF(0.55f + 0.15f * dmath::sin(t * 7.0f)));
     }
     // Solid to its floor, melting a little into the ground under it.
     drawLiquidBody(ctx, {b.x, b.y, b.w, b.h + 10.0f}, box.bottom() + 2.0f, look, t, 1.0f, m);

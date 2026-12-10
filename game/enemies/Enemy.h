@@ -197,6 +197,11 @@ public:
     }
     /// 2.68: health taken at once from outside its own rules (one of its weak points broken).
     void wound(GameWorld& w, float amount);
+    /// Raid « L'Horloger » (the Forgeron-fourneau's rewind, game/raid/ForgeronRoutine): health given back from outside its own
+    /// rules, up to `hp` — never above its maximum, never down, never once out of health (its last stand, its fall stay).
+    void restore(float hp) {
+        if (state_ != EnemyState::Dead && !lastStand_ && hp > hp_) hp_ = hp < maxHp_ ? hp : maxHp_;
+    }
     /// 2.68: the attack it is winding up or performing (nullptr between two).
     const AttackDef* currentAttack() const { return attack_; }
     /// Projectile / beam origin of the current attack (2.76.2: public, its drawing's when it fights by parts).

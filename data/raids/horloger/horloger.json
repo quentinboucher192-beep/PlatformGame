@@ -45,8 +45,8 @@
    "boss": "Le Forgeron-fourneau",
    "boss_enemy": "forgeron_fourneau",
    "color": "#e0701e",
-   "open": false,
-   "reason": "Sa carte arrive avec les mécanismes d'horlogerie de la prochaine étape."
+   "open": true,
+   "reason": ""
   },
   {
    "part": "horloger_ruines",

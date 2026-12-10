@@ -540,10 +540,13 @@ TEST_CASE("raid GOAT (L'Horloger): le Jardinier — 8 simulated players (Expert)
     goat("jardinier");  // its trial arena (data/raids/essais/jardinier, docs/HORLOGER.md « Le Jardinier »)
 }
 
+TEST_CASE("raid GOAT (L'Horloger): le Forgeron-fourneau — 8 simulated players (Expert), no invincibility, no rescue, within 15 min") {
+    goat("forgeron");  // its trial arena (data/raids/essais/forgeron, docs/HORLOGER.md « Le Forgeron-fourneau »)
+}
+
 TEST_CASE("raid GOAT (L'Horloger): le Colosse de givre — 8 simulated players (Expert), no invincibility, no rescue, within 15 min") {
     goat("colosse");  // its trial arena (data/raids/essais/colosse, docs/HORLOGER.md « Le Colosse de givre »)
 }
-
 
 TEST_CASE("raid GOAT (2.79): the level changes their reaction, precision and choices — the same fight at Débutant, Confirmé and Expert") {
     Svc s;

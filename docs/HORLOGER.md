@@ -18,8 +18,8 @@ administrateurs** tant qu'il n'est pas complet : le serveur n'en publie aucun é
 
 1. **Le Dôme** (`ui/screens/HorlogerDome`) : les six mondes en cadran (la Serre à 2 h, le Glacier de Demain à 4 h, la Forge
    en Boucle à 6 h, les Ruines d'Aethra à 8 h, les Archives Figées à 10 h, le Cadran Central à 12 h), pour chacun son état de
-   réparation (0 à 100 %) et celui de son gardien (**endormi**, **éveillé**, **tombé**) — la Serre et le Glacier sont ouverts
-   (§13) — ; au centre, la route finale et
+   réparation (0 à 100 %) et celui de son gardien (**endormi**, **éveillé**, **tombé**) — la Serre, le Glacier (§13) et la
+   Forge (§14) sont ouverts — ; au centre, la route finale et
    l'Innommé, scellés jusqu'à la chute des six gardiens (« 0 / 6 gardiens tombés »). Un monde choisi ouvre son panneau : sa
    loi du temps, sa réparation (jauge), son gardien et sa vie partagée, ses missions avec **qui les a faites**
    (« [AUBE]·2 »), les groupes qui y sont, et « Entrer dans le monde ». Un monde sans carte est **fermé**, sa raison dite
@@ -255,9 +255,9 @@ Captures (sans fenêtre) : `--horloger-dome` (le Dôme), `--horloger-state horlo
 
 ## 7. Les autres mondes
 
-La grille 5 × 5 (`GridBuilder`, `build_grid`) sert à tous les mondes (le Glacier de Demain la reprend, §13) : un monde s'y décrit
-par sa description (`SERRE_WORLD`, `GLACIER_WORLD`, construits par `grid_world()`) : son plan
-(`SERRE_PLAN`, `GLACIER_PLAN` : la mission et la montée de chaque aile, les vagues de chaque embuscade), ses renforts, ses gardes, sa loi du
+La grille 5 × 5 (`GridBuilder`, `build_grid`) sert à tous les mondes (le Glacier de Demain la reprend, §13, la Forge en Boucle
+aussi, §14) : un monde s'y décrit par sa description (`SERRE_WORLD`, `GLACIER_WORLD`, `FORGE_WORLD`, construits par
+`grid_world()`) : son plan (`SERRE_PLAN`, `GLACIER_PLAN`, `FORGE_PLAN` : la mission et la montée de chaque aile, les vagues de chaque embuscade), ses renforts, ses gardes, sa loi du
 temps et son thème. Tant qu'ils n'ont pas de carte,
 le Dôme les montre **fermés** avec leur raison ; le serveur refuse d'y entrer.
 
@@ -292,9 +292,9 @@ le Dôme les montre **fermés** avec leur raison ; le serveur refuse d'y entrer.
 
 ## 10. Ce qui reste
 
-Les quatre autres mondes et leurs cartes (le Glacier de Demain a la sienne, §13) ; les autres mécanismes d'horlogerie (arrivés
-en 2.124 comme objets de niveau) placés dans leurs mondes ; les combats des quatre autres gardiens (dessinés en 2.124, §11 ;
-celui du Jardinier est au §12, celui du Colosse de givre au §13) ; la
+Les trois autres mondes et leurs cartes (le Glacier de Demain a la sienne, §13, la Forge en Boucle aussi, §14) ; les autres mécanismes d'horlogerie (arrivés
+en 2.124 comme objets de niveau) placés dans leurs mondes ; les combats des trois autres gardiens (dessinés en 2.124, §11 ;
+celui du Jardinier est au §12, celui du Colosse de givre au §13, celui du Forgeron-fourneau au §14) ; la
 route finale et l'Innommé ; puis l'ouverture au public. Côté serveur (2.126), un rapport « objective » de l'objectif d'un
 gardien est **refusé** (`server/src/raidZones.ts`, testé dans `raidHorloger.test.ts`) : le gardien ne tombe que par les parts
 « world_boss » de sa vie partagée, jamais parce qu'un jeu le dit.
@@ -788,5 +788,182 @@ des textures** ; la tactique ; 8 joueurs simulés brisent sa carapace ; sa fiche
 Dôme, chacun atteint étage par étage, le bestiaire des deux, le raid simulé du Glacier jusqu'à la chute du Colosse.
 `server/test/raidHorloger.test.ts` : le catalogue du Glacier (missions, embuscades, portail, gardien, empreinte du relais), le
 Dôme et l'entrée dans le Glacier.
+
+## 14. La Forge en Boucle et son gardien, le Forgeron-fourneau
+
+Le troisième monde, à 6 h sur le cadran : **« la même heure recommence »**. Il suit le chemin de la Serre et du Glacier : la même
+grille, les mêmes quatre missions, la même réparation partagée, le même film, le même portail, le même vestiaire, et un gardien
+qui ne tombe qu'une fois pour tous. Le Dôme le montre **ouvert** ; le serveur y fait entrer les groupes.
+
+### La carte (`tools/levelgen/raid_horloger.py`, `forge()`)
+
+`grid_world()` la construit avec le même `GridBuilder`, décrite par `FORGE_WORLD` (`FORGE_PLAN`, ses renforts, ses gardes, ses
+défenses, sa loi, sa lumière, la mission de son puits). Les sorties de la Serre et du Glacier sont **inchangées à l'octet**. La
+Forge : 524 × 80 tuiles, 5 étages × 5 secteurs autour du puits central, les balcons, un point de contrôle par aile, les barrages,
+deux chemins par étage (escaliers ; monte-charge à l'est du 2e au 3e étage et à l'ouest du 3e au 4e), **dix embuscades à
+plusieurs mini-boss**, **onze missions** (le grand balancier du puits à défendre ; plaques ×3, clés ×3, pièces ×2, défense ×2
+dans les ailes ; poids total 100 %), chacune après ses embuscades. Son gardien : `forge_forgeron` (zone 2).
+
+**Sa loi du temps se joue dans la carte**, avec les mécanismes de l'Échappement (`docs/LEVEL_FORMAT.md`, Horlogerie), tous de son
+monde (`world: forge`) :
+
+* **la salle de la boucle**, à l'arrivée de chaque aile (dix en tout), avant son embuscade : une **boucle temporelle** (H11)
+  la couvre — toutes les 8 s, ce qu'elle tient revient à son départ —, avec **l'écho de Nova** (H12 : chaque joueur entré y
+  rejoue le tour d'avant), des **marches d'échappement** (H3) qui montent vers un **engrenage** (H1, un orbe d'énergie sur sa
+  couronne) que la boucle ramène au départ, et sa **vanne** : un mur et sa porte, ouverts pour de bon quand **un joueur et un
+  écho** tiennent sa **plaque** (H13) ensemble (`metadata.raid.coop`, nouveau champ `echoes` : `game/raid/RaidRun` compte les
+  échos montrés sur la plaque). Seul, on reste un tour sur la plaque et on y trouve son écho au tour suivant ; un groupe laisse
+  l'un des siens le faire. La vanne attend les embuscades des étages du dessous de son aile. Le compteur de la plaque dit
+  « joueurs + échos / besoin » ;
+* **la coulée de lave**, son danger périodique (premier étage, à l'est, toutes les 75 s, jusqu'à la réparation : montez sur les
+  grilles) : la lave **coule depuis le mur de son aile** et s'étale le long du sol (style `coulee` d'une zone de dégâts, sa
+  propriété `from`), dessinée comme un liquide (`LiquidBody`, l'aspect `magma`), un halo sur son front qui avance ;
+* **les enclumes** de la Forge (`horloger_enclume`) parmi les décors de ses secteurs, des braises qui montent.
+
+**Le bestiaire** (`WORLD_ENEMIES["forge"]`, aucun ennemi d'Asterion, vérifié) : les gardiens de Pyralis et leurs échos en
+mini-boss — **Magmaroth**, **Ignivore**, **Cœur du Creuset**, **Pyrogyre**, **Forgeron Primordial** — et des créatures de la
+forge (tisseuse ardente, petit gloop de magma, fleur de cendre sur les grilles, drone du Titan dans l'air). Chaque embuscade a
+deux mini-boss ensemble dans sa dernière vague, **trois** aux deux du cinquième étage, et un de plus dans une vague plus tôt à
+partir du quatrième étage (26 mini-boss en tout) ; jamais la même composition deux fois, jamais trois fois le même dans une
+vague. Les mini-boss sont **en gras**.
+
+| Étage, aile | Mission | Vague 1 | Vague 2 | Vague 3 | Vague 4 | Vague 5 |
+|---|---|---|---|---|---|---|
+| 1 est | clés | petit gloop de magma ×2, fleur de cendre, drone du Titan | tisseuse ardente, fleur de cendre ×2 | tisseuse ardente, petit gloop de magma, fleur de cendre, drone du Titan | tisseuse ardente ×2, fleur de cendre | **Magmaroth**, **écho du Forgeron Primordial**, fleur de cendre, drone du Titan |
+| 1 ouest | plaques | tisseuse ardente, petit gloop de magma, fleur de cendre, drone du Titan | tisseuse ardente ×2, fleur de cendre | petit gloop de magma ×2, fleur de cendre, drone du Titan | tisseuse ardente, fleur de cendre, drone du Titan | **écho de Magmaroth**, **Ignivore**, fleur de cendre, drone du Titan |
+| 2 est | pièces | tisseuse ardente ×2, fleur de cendre | petit gloop de magma, fleur de cendre, drone du Titan ×2 | tisseuse ardente, petit gloop de magma, fleur de cendre ×2 | tisseuse ardente, fleur de cendre, drone du Titan | **Magmaroth**, **Forgeron Primordial**, fleur de cendre, drone du Titan |
+| 2 ouest | défense | tisseuse ardente, petit gloop de magma, fleur de cendre, drone du Titan | petit gloop de magma ×2, fleur de cendre, drone du Titan | tisseuse ardente ×2, fleur de cendre, drone du Titan | tisseuse ardente, fleur de cendre ×2 | **Forgeron Primordial**, **écho de Magmaroth**, fleur de cendre, drone du Titan |
+| 3 est | plaques | tisseuse ardente, fleur de cendre, drone du Titan | tisseuse ardente, petit gloop de magma ×2, fleur de cendre | petit gloop de magma, fleur de cendre ×2, drone du Titan | tisseuse ardente ×2, fleur de cendre | **écho du Forgeron Primordial**, **écho d'Ignivore**, fleur de cendre, drone du Titan |
+| 3 ouest | clés | petit gloop de magma ×2, fleur de cendre ×2 | tisseuse ardente ×2, fleur de cendre, drone du Titan | tisseuse ardente, fleur de cendre, drone du Titan ×2 | tisseuse ardente, petit gloop de magma, fleur de cendre | **Forgeron Primordial**, **écho d'Ignivore**, fleur de cendre, drone du Titan |
+| 4 est | défense | tisseuse ardente ×2, fleur de cendre | petit gloop de magma, fleur de cendre, drone du Titan | **écho du Cœur du Creuset**, tisseuse ardente, fleur de cendre | tisseuse ardente, petit gloop de magma, fleur de cendre, drone du Titan | **Pyrogyre**, **écho de Magmaroth**, fleur de cendre, drone du Titan |
+| 4 ouest | pièces | tisseuse ardente, petit gloop de magma, fleur de cendre, drone du Titan | tisseuse ardente ×2, fleur de cendre | **écho de Pyrogyre**, petit gloop de magma, fleur de cendre, drone du Titan | tisseuse ardente, fleur de cendre ×2 | **Cœur du Creuset**, **écho d'Ignivore**, fleur de cendre, drone du Titan |
+| 5 est | clés | petit gloop de magma ×2, fleur de cendre, drone du Titan | tisseuse ardente, fleur de cendre ×2 | **Pyrogyre**, tisseuse ardente, fleur de cendre | tisseuse ardente ×2, fleur de cendre, drone du Titan | **Ignivore**, **écho de Magmaroth**, **écho de Pyrogyre**, fleur de cendre, drone du Titan |
+| 5 ouest | plaques | tisseuse ardente, petit gloop de magma, fleur de cendre, drone du Titan | tisseuse ardente ×2, fleur de cendre | **Cœur du Creuset**, petit gloop de magma, fleur de cendre, drone du Titan | tisseuse ardente, petit gloop de magma, fleur de cendre | **Magmaroth**, **écho d'Ignivore**, **écho du Forgeron Primordial**, fleur de cendre, drone du Titan |
+
+Dans les missions : clés (renforts) — **écho d'Ignivore** et drone, puis tisseuse, petit gloop et drone ; plaques —
+**Ignivore** et drone, puis tisseuse, petit gloop et drone ; défenses — quatre vagues en boucle, l'**écho de Magmaroth** dans la troisième ; le grand
+balancier — **Magmaroth** dans sa troisième vague ; pièces — gardées par l'**écho de Magmaroth** (2e étage) et l'**écho du
+Forgeron Primordial** (4e étage) ; les escaliers gardés par des tisseuses, des petits gloops, des fleurs de cendre et des
+drones.
+
+**Durée estimée pour 8 joueurs : 54,3 min** (`estimate_minutes`, le modèle de la Serre ; chaque vanne y compte un tour de boucle
+et l'ouverture ; le script refuse une Forge hors de 45 à 55 min). La vue d'ensemble : `python3 tools/levelgen/raid_horloger.py
+--map forge.png forge` (ses boucles, vannes, marches d'échappement, engrenages et plaques y sont dessinés et légendés).
+
+### Le Forgeron-fourneau : son combat
+
+Sa définition `data/enemies/forgeron_fourneau.json` (le cerveau de ses attaques : coup de marteau, balayage du marteau, gerbe de
+la cheminée, pluie de scories, ruée du fourneau ; son dernier souffle : deux derniers coups de marteau), ses dessins validés
+(`tools/assetgen/characters/boss_o_forgeron.py`, §11 ; échelle 2,5, sa boîte 240 × 440 px) et leurs parties de frappe « rig »
+(`KIT_RIGS` de `hitparts.py`) : le **balancier** (point faible, × 2), le **marteau** (blesse), les **bras** (blessent pendant ses
+coups de marteau et ses balayages), la **cheminée** (blindée, × 0,5), la tête, le fourneau et les jambes. Sa routine
+`game/raid/ForgeronRoutine` (dans la simulation, ses horloges en pas entiers, dans l'empreinte du gigaboss), les règles de son
+arène (`metadata.raid.gigaboss`, écrites par `tools/levelgen/raid_forgeron.py`).
+
+| Phase | Seuil | Attaques (sa définition) | Mécanismes (sa routine) |
+|---|---|---|---|
+| 1 « La première heure » | 100 % | coup de marteau, balayage, gerbe de la cheminée | le rembobinage, le balancier (un joueur de chaque côté) |
+| 2 « La surchauffe » | 66 % | + pluie de scories | rembobinage, balancier, **les échos de la boucle** |
+| 3 « La boucle folle » | 33 % | + ruée du fourneau | rembobinage, balancier (**deux** de chaque côté), échos **qui relancent leurs ondes de choc** |
+
+* **Ses coups de marteau** (toutes les phases) : le marteau s'abat devant lui et deux **ondes de choc** courent le long du sol
+  jusqu'aux murs : on les saute, ou on se tient sur les grilles de ses quatre étages.
+* **Le rembobinage** (toutes les phases) : son combat tourne en **boucles de 20 s**. 10 s avant la fin d'une boucle, il retient
+  l'heure (sa vie d'alors) ; à la fin, il **rembobine sa vie jusqu'à cette heure**, sauf si son balancier est brisé : ce qu'on lui
+  a pris dans les 10 dernières secondes revient.
+* **Le balancier**, sa mécanique de groupe : 8 s avant chaque rembobinage, son **balancier** sort dans son dos (un ennemi,
+  `forgeron_fourneau_balancier`, ses PV selon les joueurs), pendu sous celui que son bras de bronze tient dans ses planches
+  (`WHEEL` de `raid_forgeron.py` : sa tige part du disque dessiné ; pas par-dessus, car un tir qui touche une partie de son corps
+  est pour son corps, le premier ennemi atteint). Il est **gardé** (rien ne l'entame) tant que le Forgeron n'est pas
+  **pris en tenaille** : des joueurs **des deux côtés de lui**, à moins de 420 px et 320 px de haut (un par côté, **deux en
+  phase 3** ; un seul quand cinq joueurs ou moins sont en jeu ; aucun seul). Brisé, l'heure ne revient pas et il chancelle 3 s.
+  Tant que le balancier est sorti, il ne se retourne pas.
+* **Les échos de la boucle** (à partir de la phase 2) : chaque coup de marteau de la boucle précédente **revient au même moment
+  de la boucle, là où il est tombé** : la chaleur monte du sol 1,2 s, puis un **marteau fantôme** frappe sa marque (220 × 150 px,
+  un cœur) ; en phase 3, il relance ses deux ondes de choc depuis là.
+
+**Sa vie est partagée** par toutes les instances de la Forge (« world_boss », §12) : la part des autres instances prise au même
+pas, la sienne rapportée tous les 10 s et à sa chute, sa chute écrite une fois pour tous par le serveur (le jeu ne rapporte
+jamais l'objectif `forge_forgeron` lui-même). Le rembobinage **ne rend jamais ce que les autres instances ont pris** : il ne
+reprend que la part de cette instance, jusqu'à l'heure retenue, et sa vie ne dépasse jamais celle du monde. **La part rapportée
+reste vraie** : seulement ce qu'aucun rembobinage ne peut plus reprendre (la part à l'heure retenue, toute la part une fois le
+balancier brisé ou à sa chute) ; jamais plus que ce qui a été vraiment pris, jamais moins que ce qui a déjà été rapporté (le
+MAX du serveur tient).
+
+Sa vie : celle de sa définition × 0,3 × (1 + 0,55 × (joueurs − 1)), × la difficulté ; son balancier : 6 × (1 + 0,25 × (joueurs
+− 1)), × la difficulté.
+
+**À l'écran, que des textures** (règle du propriétaire : aucun effet en formes brutes) : chaque marque de son combat est une
+image (`BossMark::Kind::Clip`) de la planche de son combat (ses règles : `fx`), les secousses ne tremblent que l'écran de qui
+est près (`shakeAt`) :
+
+| Effet | Texture |
+|---|---|
+| onde de choc d'un coup (et d'un écho en phase 3) | le projectile `shockwave` ; dans sa fiche : `forgeron_fourneau_combat` `onde` |
+| marque d'un écho (la chaleur qui monte), le marteau fantôme | `forgeron_fourneau_combat` : `marque`, `echo` |
+| son cadran qui tourne à l'envers (rembobinage annoncé, en cours) | `forgeron_fourneau_combat` : `rembobinage` |
+| les deux côtés de la tenaille (en attente, tenus) | `forgeron_fourneau_combat` : `tenaille`, `tenaille_tenue` |
+| son balancier (il bat, touché, brisé) | l'ennemi `forgeron_fourneau_balancier` : planche `forgeron_fourneau_balancier` |
+| la boucle d'une salle (ses coins, le voile et le reflux quand elle revient au départ) | `sprites/objects/clockwork/boucle_fx.png` : `coin`, `voile`, `reflux` |
+| le compteur d'une vanne (joueurs + échos) | `markart::pill` (`ui/screens/RaidMarkArt`) |
+| la coulée de lave et son front | `drawLiquidBody` (aspect `magma`, `LiquidZones`) et un halo texturé |
+
+`boucle_fx.png` est dessinée par `tools/assetgen/environment/horloger_forge_fx.py` (déterministe, `--check`) ; la planche du
+combat et celle du balancier par `boss_o_forgeron.py` (§11).
+
+### Son arène, sa fiche, ses joueurs simulés
+
+`tools/levelgen/raid_forgeron.py` : `fight()` dessine l'arène au format des antres (200 tuiles, sol à la rangée 62, une fonderie
+de quatre étages de grilles en quinconce au-dessus d'un long sol où courent ses ondes, ses enclumes, ses cheminées, ses orbes de
+vie cachés révélés à chaque phase) et ses règles (`rules()`) ; la Forge l'appelle (zone 2) ; lancé seul, il écrit son **arène
+d'essai** `data/raids/essais/forgeron` (`--raid-test forgeron:1:8:<phase> --raid-bot` ; « Tester le raid » la propose).
+
+Sa fiche (`data/raids/horloger_sheets.json`, le monde « FORGE EN BOUCLE ») : ses phases, ses attaques, ses quatre mécanismes
+avec leur schéma animé (en textures : l'onde, le rembobinage, la tenaille, l'écho), ses statistiques (STATISTIQUES › Boss,
+« RAID L'HORLOGER »).
+
+Les joueurs simulés (`game/raid/bots/TacticForgeron.cpp`) lisent la marque de chaque écho jusqu'à son coup, se répartissent des
+deux côtés de lui quand son balancier sort et frappent le balancier. `Plan::bodyHarmless` (son corps ne blesse personne) : son
+corps n'est pas un danger, ils le traversent, et ils tirent sur le balancier depuis l'autre côté de lui — d'une place d'où aucun
+tir ne traverse une partie de son corps, qui arrêterait le tir (`RaidBots::chooseSpot`). Dans la Forge, ils tiennent la plaque
+d'une vanne un tour pour y trouver leur écho.
+
+### Mesure
+
+* **Le combat** (le banc des gigaboss, son arène d'essai, 8 joueurs simulés « Expert », sans invincibilité ni secours, 8 départs :
+  `COSMIC_GOAT_BENCH=1 COSMIC_GOAT_PARTS=forgeron COSMIC_GOAT_SEEDS=8 cosmic_tests "raid GOAT bench"`) : **8 victoires sur 8**, en
+  **401 à 479 s (moyenne 433 s, 7,2 min)**, de 4 à 11 morts par partie (7,5 en moyenne) ; ce qui tue d'abord : la ruée du
+  fourneau, la gerbe de la cheminée et le coup de marteau, puis le balayage et la pluie de scories.
+* **Le monde** (`horloger forge simulated raid`, 8 joueurs simulés invincibles « Confirmé ») : les dix vannes (chacune avec
+  l'écho d'un joueur), les dix embuscades, les onze missions, le portail et le vestiaire en **29,0 min** de jeu (498 sauvetages
+  du test), puis le Forgeron tombe en **442 s** ; le Dôme le dit « tombé ».
+* **Son balancier** (8 joueurs simulés « Expert » invincibles) : pris en tenaille et brisé à la quatrième boucle (trois
+  rembobinages avant) ; dans l'arène d'essai, un groupe qui le tient des deux côtés le brise dès la première.
+
+### Versions
+
+`kSimulationVersion` (23), `kCoopSimulationVersion` (6), `kRankingGeneration` (9), `TITAN_REVISION`, `HORLOGER_REVISION` (1) et
+les empreintes de référence ne changent pas : la Forge et son combat sont nouveaux, la Serre et le Glacier sont les mêmes à
+l'octet (le nouveau champ `echoes` des plaques coopératives vaut 0 ailleurs ; les textures de la boucle et le front de la coulée
+ne sont que de l'affichage). La Forge a sa propre révision de monde (`WORLD_REVISIONS["forge"]` = 1 : l'empreinte de son relais « 1.1 ») ; l'arène
+d'essai du Forgeron `TRIAL_REVISION` 1. Aucune migration : le serveur garde le même schéma ; son catalogue
+`server/src/raidHorloger.json` (régénéré) contient la Forge et **se déploie avec le jeu**. Fichiers générés à jour :
+`data/assets/code_refs.json`, `asset_versions.json`, `server/src/enemyFormat.json`, le catalogue des textes ; le compte des boss à parties de
+`tests/test_hitparts.cpp` passe à 52.
+
+### Tests
+
+`tests/test_raid_forgeron.cpp` : ses dessins et son arène d'essai sont la sortie de leurs générateurs ; énorme, trois phases, ses
+règles, sa vie de 2 à 8 joueurs ; la même empreinte sur deux ordinateurs, à 2 et 8 joueurs ; son rembobinage ne reprend que sa
+propre part de l'heure retenue, jamais ce que les autres ont pris ni au-dessus de la vie du monde, la part rapportée ne descend
+jamais ; son balancier ne se brise que pris en tenaille des deux côtés, brisé pas de rembobinage ; ses coups d'une boucle
+reviennent en échos à la suivante (phase 2), aux mêmes endroits ; **l'écran ne dessine que des textures** ; la tactique ; 8
+joueurs simulés le prennent en tenaille et brisent son balancier ; sa fiche et ses panneaux mesurés (1280 × 720, 1920 × 1080,
+français et anglais). `tests/test_raid_forge.cpp` : la Forge (5 × 5, onze missions, une boucle et sa vanne à l'arrivée de chaque
+aile, sa coulée, son arène) ; une vanne ne s'ouvre qu'avec un joueur et un écho sur sa plaque ; le raid simulé de la Forge
+jusqu'à la chute du Forgeron. `tests/test_raid_horloger.cpp` : la Serre, le Glacier et la Forge ouverts dans le catalogue et le
+Dôme, chacun atteint étage par étage (les vannes de la Forge ouvertes avec leurs embuscades), le bestiaire des trois (les
+générateurs des gardiens de l'Horloger, `raid_forgeron.py` compris, ne comptent pas comme raid 1). `server/test/raidHorloger.test.ts` : le catalogue de la Forge, le
+Dôme et l'entrée.
 
 [← Retour à l'accueil (README)](../README.md)

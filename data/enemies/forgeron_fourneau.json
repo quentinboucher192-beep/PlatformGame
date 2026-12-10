@@ -1,0 +1,68 @@
+{
+  "format": "cosmic.enemy",
+  "id": "forgeron_fourneau",
+  "name": "Le Forgeron-fourneau",
+  "description": "Le gardien de la Forge en Boucle, sous le dôme de l'Échappement : un forgeron qui est son propre fourneau, un tonneau de fonte rivetée cerclé de bronze, la porte du foyer dans le ventre, une cheminée dans le dos, un dôme de poêle pour tête et son grand marteau ; dans son dos, un bras de bronze lui tend son balancier. Gigaboss d'un raid de clan, pour huit joueurs : ses coups de marteau lancent des ondes de choc, toutes les 20 secondes il rembobine ses PV d'il y a 10 secondes si personne ne brise son balancier, et ses coups de la boucle d'avant reviennent en échos.",
+  "family": "miniboss",
+  "animation": "animations/forgeron_fourneau.json",
+  "size": [240, 440],
+  "scale": 2.5,
+  "hp": 640,
+  "contactDamage": 0,
+  "speed": 46,
+  "chaseSpeedMultiplier": 1.3,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 1000,
+  "attackRange": 1500,
+  "loseRange": 4000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 240,
+  "hopVelocity": 0,
+  "attacks": [
+    {"id": "marteau", "name": "Coup de marteau", "type": "slam", "damage": 2, "range": 1300, "telegraph": 1.0, "active": 0.35, "recover": 0.7, "cooldown": 4.2, "telegraphAnim": "frappe_tele", "attackAnim": "frappe", "projectileSpeed": 380, "knockback": 280},
+    {"id": "balayage", "name": "Balayage du marteau", "type": "melee", "damage": 2, "range": 300, "telegraph": 0.8, "active": 0.3, "recover": 0.6, "cooldown": 3.6, "telegraphAnim": "balayage_tele", "attackAnim": "balayage", "knockback": 320},
+    {"id": "gerbe", "name": "Gerbe de la cheminée", "type": "arc", "damage": 1, "range": 1100, "telegraph": 0.8, "active": 0.25, "recover": 0.5, "cooldown": 4.0, "telegraphAnim": "roar", "attackAnim": "roar", "projectile": "magma_glob", "projectileSpeed": 260, "count": 5, "spread": 22, "gravity": 420, "origin": [-40, -400], "hitEffect": "fire_burst", "lead": 0.7},
+    {"id": "scories", "name": "Pluie de scories", "type": "rain", "damage": 1, "range": 1500, "telegraph": 0.9, "active": 0.3, "recover": 0.5, "cooldown": 5.5, "telegraphAnim": "roar", "attackAnim": "roar", "projectile": "magma_glob", "projectileSpeed": 200, "count": 10, "spread": 60, "gravity": 300, "rainHeight": 420, "hitEffect": "fire_burst", "lead": 0.8, "stagger": 0.1},
+    {"id": "ruee", "name": "Ruée du fourneau", "type": "charge", "damage": 2, "range": 1200, "minRange": 140, "telegraph": 0.9, "active": 2.2, "recover": 0.9, "cooldown": 7.0, "telegraphAnim": "balayage_tele", "attackAnim": "move", "lungeSpeed": 330, "knockback": 320},
+    {"id": "dernier_marteau", "name": "Dernier coup de marteau", "type": "slam", "damage": 2, "range": 3000, "telegraph": 0.7, "active": 0.35, "recover": 0.4, "cooldown": 0.0, "telegraphAnim": "frappe_tele", "attackAnim": "frappe", "projectileSpeed": 420, "knockback": 280}
+  ],
+  "parts": {
+    "profile": "rig",
+    "roles": {
+      "balancier": {"role": "weak", "damage": 2},
+      "tête": {"role": "normal", "damage": 1},
+      "fourneau": {"role": "normal", "damage": 1},
+      "cheminée": {"role": "armour", "damage": 0.5},
+      "bras": {"role": "normal", "damage": 1, "hurtDuring": ["marteau", "balayage", "dernier_marteau"]},
+      "marteau": {"role": "hurt"},
+      "jambes": {"role": "normal", "damage": 1}
+    }
+  },
+  "partsFromVersion": 17,
+  "powers": {
+    "teleport": {"enabled": false},
+    "defend": {"enabled": false},
+    "reinforcements": {"enabled": false}
+  },
+  "damageMultipliers": {"charge_shot": 1.2, "ground_pound": 1.3, "dash": 0.5},
+  "rewards": {"score": 30000, "drops": [{"type": "health_orb", "chance": 1.0}, {"type": "energy_orb", "chance": 1.0}]},
+  "light": {"color": "#ffb46a", "radius": 260},
+  "sounds": {"hurt": "sounds/enemy_hurt.wav", "death": "sounds/story_gong.wav", "alert": "sounds/golem_slam.wav"},
+  "boss": {
+    "title": "LE FORGERON-FOURNEAU, GARDIEN DE LA FORGE EN BOUCLE",
+    "phases": [
+      {"name": "La première heure", "hpThreshold": 1.0, "attacks": ["marteau", "balayage", "gerbe"], "speedMultiplier": 1.0, "cooldownMultiplier": 1.0, "combo": 1, "telegraphMultiplier": 1.0, "enterText": "Le Forgeron-fourneau lève son marteau : la même heure va recommencer.", "animation": "animations/forgeron_fourneau.json", "lightColor": "#ffb46a"},
+      {"name": "La surchauffe", "hpThreshold": 0.66, "attacks": ["marteau", "balayage", "gerbe", "scories"], "speedMultiplier": 1.05, "cooldownMultiplier": 0.95, "combo": 2, "telegraphMultiplier": 0.9, "enterText": "Sa porte s'arrache : ses coups de la boucle d'avant reviennent en échos !", "animation": "animations/forgeron_fourneau_p2.json", "lightColor": "#ff8a3d", "enterSound": "sounds/golem_slam.wav"},
+      {"name": "La boucle folle", "hpThreshold": 0.33, "attacks": ["marteau", "ruee", "balayage", "scories", "gerbe"], "speedMultiplier": 1.1, "cooldownMultiplier": 0.9, "combo": 2, "telegraphMultiplier": 0.85, "enrageTime": 90, "enterText": "La boucle s'emballe : ses échos relancent leurs ondes de choc !", "animation": "animations/forgeron_fourneau_p3.json", "lightColor": "#8ffff0", "enterSound": "sounds/story_gong.wav"}
+    ],
+    "barIcon": "star",
+    "barColor": "#ffb46a",
+    "finalAttacks": ["dernier_marteau", "dernier_marteau"],
+    "finalText": "Son dernier coup de marteau : sautez !"
+  },
+  "raid": "horloger"
+}

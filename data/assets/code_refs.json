@@ -500,6 +500,7 @@
    "game/enemies/EnemyAttacks.cpp": 3,
    "game/enemies/GolemAttacks.cpp": 4,
    "game/enemies/TitanAttacks.cpp": 1,
+   "game/raid/ForgeronRoutine.cpp": 1,
    "game/raid/TitanusRoutine.cpp": 2
   },
   "sounds/grapple_hit.wav": {
@@ -642,6 +643,7 @@
   "sounds/shell_shatter.wav": {
    "game/enemies/Enemy.cpp": 1,
    "game/enemies/EnemyMechanics.cpp": 1,
+   "game/raid/ForgeronRoutine.cpp": 1,
    "game/raid/Gigaboss.cpp": 1,
    "game/raid/GigabossRoutine.cpp": 1,
    "game/raid/HeartbreakerRoutine.cpp": 1
@@ -707,6 +709,7 @@
    "game/gameplay/entities/ClockworkMachines.cpp": 1,
    "game/gameplay/entities/ClockworkTime.cpp": 1,
    "game/raid/ColosseRoutine.cpp": 1,
+   "game/raid/ForgeronRoutine.cpp": 1,
    "game/raid/JardinierRoutine.cpp": 2
   },
   "sounds/story_heartbeat.wav": {
@@ -733,6 +736,7 @@
   "sounds/story_tock.wav": {
    "game/gameplay/entities/ClockworkMachines.cpp": 3,
    "game/gameplay/entities/ClockworkTime.cpp": 2,
+   "game/raid/ForgeronRoutine.cpp": 1,
    "game/raid/JardinierRoutine.cpp": 1
   },
   "sounds/summon.wav": {
@@ -877,6 +881,9 @@
   },
   "sprites/objects/checkpoint.png": {
    "game/levels/ObjectTypes.cpp": 1
+  },
+  "sprites/objects/clockwork/boucle_fx.png": {
+   "game/gameplay/entities/ClockworkTime.cpp": 1
   },
   "sprites/objects/clockwork/temps_fx.png": {
    "game/gameplay/entities/ClockworkTime.cpp": 2
