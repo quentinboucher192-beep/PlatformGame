@@ -744,6 +744,8 @@ AssetCatalog AssetCatalog::build(const fs::path& assetsDir, const fs::path& data
         if (under("sprites/player/")) return {{"characters", "Personnages", 0}, {"characters/nova", "Nova", 0}};
         if (under("sprites/enemies/")) return creatureFolder(a);
         if (under("sprites/objects/")) return {{"scenery", "Décors et tuiles", 4}, {"scenery/objects", "Objets des niveaux", 2001}};
+        // 2.128: the dangers of the levels drawn as effects (the Glacier's slow avalanche), with the objects.
+        if (under("sprites/effects/")) return {{"scenery", "Décors et tuiles", 4}, {"scenery/objects", "Objets des niveaux", 2001}};
         if (under("sprites/decor/")) {
             const size_t us = stem.find('_');
             return {{"scenery", "Décors et tuiles", 4}, planetSeg("scenery", stem.substr(0, us))};
