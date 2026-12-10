@@ -2698,6 +2698,12 @@
    ]
   },
   {
+   "fr": "ADMINISTRATION › Rapports : liste des rapports avec filtres, aperçu (temps d'image, phases, actions les plus lentes, pile d'appels, fil des événements), suppression, « Ouvrir le dossier » et « Générer un rapport de performance ».",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "ADMINISTRATION › TAS : conseils sur les ennemis d'une arène (« tue le chien plus vite », « tue le volant de gauche en premier », « ne tue pas X », « évite X »), en français et en anglais ; chaque conseil dit s'il a été reçu par l'IA, où il en est et ce qu'il a vraiment fait gagner.",
    "where": [
     "data/news/changelog.json"
@@ -10623,6 +10629,12 @@
    "fr": "Blocage",
    "where": [
     "engine/core/Reports.cpp"
+   ]
+  },
+  {
+   "fr": "Blocages et plantages : un rapport est écrit quand le jeu ne répond plus pendant 5 secondes (marqué résolu s'il reprend) et après un plantage ; au lancement suivant, le jeu signale une fermeture inattendue. Rien n'est envoyé.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -20390,6 +20402,12 @@
    ]
   },
   {
+   "fr": "Coopération : une indication déjà donnée à un coéquipier (panneau, mur violet à casser au Dash, portail scellé…) ne se répète plus pour un autre joueur ; les objectifs comptent pour toute l'équipe.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Coopération : une porte qui se ferme derrière l'équipe (arènes des boss et embuscades, portes fermées par un événement, zones des raids) attend désormais que tous les joueurs soient passés — joueurs à terre compris, pas les joueurs déconnectés ; le HUD dit qui elle attend et à quelle distance (« Porte : en attente de MVP (12 m) »). Règles de coopération 4 : un salon refuse les jeux d'une autre version.",
    "where": [
     "data/news/changelog.json"
@@ -20397,6 +20415,24 @@
   },
   {
    "fr": "Coopération : « Rejouer en équipe » n'est plus jamais grisé — sur un même PC une nouvelle tentative, en ligne et en réseau local retour au salon sur le même niveau, avec ce qu'il faut faire.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Coopération en ligne et en réseau local : la caméra suit votre joueur comme en solo, même quand l'équipe est très éloignée (plus de dézoom) ; à terre, elle reste sur votre âme.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Coopération en ligne et en réseau local : « Rejouer » relance le même niveau avec la même équipe sans recréer de salon : chacun clique, la partie repart quand tout le monde est prêt (cliquer de nouveau annule) ; « Quitter le salon » quitte la salle.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Coopération et raids : des flèches au bord de l'écran montrent les coéquipiers hors de la vue, avec leur nom et leur distance ; un coéquipier à terre a sa propre balise (Paramètres › Jeu, activé par défaut).",
    "where": [
     "data/news/changelog.json"
    ]
@@ -20736,6 +20772,12 @@
   },
   {
    "fr": "Correctif : en raid et en coopération en ligne, la touche Échap ouvrait la pause puis la refermait aussitôt ; la pause reste maintenant ouverte. En ligne, elle ne met en pause que le joueur qui l'a demandée (le groupe continue) ; le test admin d'Asterion, seul sur son ordinateur, s'arrête entièrement.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Correctif : en réseau local, le relais coupait la connexion de chaque joueur à la fin d'une partie.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -48549,6 +48591,12 @@
    ]
   },
   {
+   "fr": "Le jeu mesure en permanence sa fluidité et écrit un rapport de lenteur après une session qui a eu des arrêts ou des saccades.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Le jeu ne répond plus depuis {0} s",
    "where": [
     "engine/core/PerfReport.cpp"
@@ -63173,6 +63221,12 @@
    ]
   },
   {
+   "fr": "Paramètres › Graphismes : nouveau réglage « Images par seconde » — Illimitées (par défaut), synchronisation verticale ou 60, 120, 144, 165, 240. Le jeu n'est plus limité à 60 images par seconde.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Paramètres › Jeu : nouvelle option « Barre de vie au-dessus des boss d'embuscade », activée par défaut.",
    "where": [
     "data/news/changelog.json"
@@ -63207,6 +63261,31 @@
    "fr": "Parcours (40 pts)",
    "where": [
     "ui/screens/RaceScene.cpp"
+   ]
+  },
+  {
+   "fr": "Parcours de la course",
+   "where": [
+    "ui/screens/CoopGameScene.cpp",
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Parcours du défi",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Parcours du niveau",
+   "where": [
+    "game/records/PlayStatsRecorder.cpp",
+    "ui/screens/CoopGameScene.cpp",
+    "ui/screens/GameScene.cpp",
+    "ui/screens/GhostSetupScene.cpp",
+    "ui/screens/HudEditorScene.cpp",
+    "ui/screens/ReplayScene.cpp",
+    "ui/screens/TrainingSession.cpp"
    ]
   },
   {
@@ -67444,6 +67523,12 @@
    "where": [
     "game/online/Spectate.cpp",
     "server/src/spectate.ts"
+   ]
+  },
+  {
+   "fr": "Plus d'images, mêmes règles : la simulation reste à 120 pas par seconde ; la vitesse de Nova, les replays, les records et les classements ne changent pas, et chaque image montre les personnages, les ennemis, les tirs, les plateformes et la caméra entre leurs deux dernières positions.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -72200,6 +72285,12 @@
   },
   {
    "fr": "Raids : la grande carte, « Ce qu'il reste à faire », le menu du raid et le panneau du groupe montrent qui est dans quelle zone ; en spectateur, on regarde aussi les autres zones.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Raids : la pastille « ×N » des flèches d'ennemis ne recouvre plus « Embuscade à vaincre d'abord ».",
    "where": [
     "data/news/changelog.json"
    ]
@@ -92491,6 +92582,12 @@
    ]
   },
   {
+   "fr": "Un plafond d'images ne monopolise plus un cœur du processeur.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Un PNG glissé dans la fenêtre, choisi, ou déposé dans le dossier « Images à importer » ; découpé en images avant d'être ajouté.",
    "where": [
     "ui/studio/Studio.cpp"
@@ -106981,6 +107078,18 @@
    "fr": "Échec du téléchargement (erreur {0}).",
    "where": [
     "game/online/UpdateInstaller.cpp"
+   ]
+  },
+  {
+   "fr": "Échec en arrière-plan :",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Échec en arrière-plan : {0} ({1})",
+   "where": [
+    "engine/core/WorkerResult.cpp"
    ]
   },
   {

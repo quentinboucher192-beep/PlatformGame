@@ -43,6 +43,7 @@
 #include <map>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/WorkerResult.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
 #include "game/GameServices.h"
@@ -356,8 +357,8 @@ public:
         // 2.126: a copy of the level loaded off this thread (points de reprise, a jump back) may have asked for a
         // texture first: its pixels, before it is drawn.
         g_.app.resources().finishDeferred(2.0);
-        if (routeFuture_.valid() && routeFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-            route_ = routeFuture_.get();
+        if (auto track = takeIfReady(routeFuture_, "Parcours du niveau")) {
+            route_ = std::move(*track);
             routeReady_ = true;
             trackA_.mapProgress(route_);
             hud_.setProgressTrack(route_);

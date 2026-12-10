@@ -23,6 +23,7 @@
 #include <vector>
 
 #include "engine/core/I18n.h"
+#include "engine/core/WorkerResult.h"
 #include "game/GameServices.h"
 #include "game/enemies/Enemy.h"
 #include "game/gameplay/GameRenderer.h"
@@ -95,7 +96,7 @@ public:
     void update(float dt) override {
         bg_.update(dt);
         if (statusTimer_ > 0.0f) statusTimer_ -= dt;
-        if (track_.valid() && track_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) hud_.setProgressTrack(track_.get());
+        if (auto track = takeIfReady(track_, "Parcours du niveau")) hud_.setProgressTrack(*track);
         if (world_) {
             world_->update(dt);
             world_->messages().clear();  // no boss titles over the preview

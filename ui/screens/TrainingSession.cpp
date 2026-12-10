@@ -5,6 +5,7 @@
 #include <cmath>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/WorkerResult.h"
 #include "engine/input/InputManager.h"
 #include "game/GameServices.h"
 #include "game/gameplay/GameWorld.h"
@@ -65,8 +66,9 @@ void TrainingSession::begin(GameServices& g, const LevelData& level, Setup s) {
 }
 
 void TrainingSession::collectTrack() {
-    if (!trackFuture_.valid() || trackFuture_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
-    track_ = trackFuture_.get();
+    auto track = takeIfReady(trackFuture_, "Parcours du niveau");
+    if (!track) return;
+    track_ = std::move(*track);
     if (!track_.valid() || !level_) return;
     std::vector<std::pair<float, std::string>> cps;
     for (const LevelObject& o : level_->objects)

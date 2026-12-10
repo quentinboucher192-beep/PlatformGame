@@ -16,6 +16,7 @@
 #include <thread>
 
 #include "engine/core/Log.h"
+#include "engine/core/WorkerResult.h"
 #include "engine/input/InputScript.h"
 #include "engine/input/LocalPad.h"
 #include "game/GameServices.h"
@@ -586,14 +587,12 @@ public:
         }
         world_->update(dt);
         hud_.update(*world_, dt);
-        if (trackFuture_.valid() && trackFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-            routeTrack_ = trackFuture_.get();
+        if (auto track = takeIfReady(trackFuture_, "Parcours du niveau")) {
+            routeTrack_ = std::move(*track);
             if (g_.settings.gameplay.progressBar > 0) hud_.setProgressTrack(routeTrack_);
         }
-        if (routeFuture_.valid() && routeFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-            auto route = routeFuture_.get();
-            for (auto& t : trackers_) t.setRoute(route);
-        }
+        if (auto route = takeIfReady(routeFuture_, "Parcours de la course"))
+            for (auto& t : trackers_) t.setRoute(*route);
         syncPowerKeys();
         // The team panel's network lines.
         Hud::TeamInfo info = hud_.team();

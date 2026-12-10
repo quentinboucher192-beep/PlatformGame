@@ -26,6 +26,7 @@
 #include <optional>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/WorkerResult.h"
 #include "engine/core/Log.h"
 #include "game/GameServices.h"
 #include "game/gameplay/BossTraining.h"
@@ -123,8 +124,8 @@ public:
 
     void update(float dt) override {
         t_ += dt;
-        if (route_.valid() && route_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-            routeTrack_ = route_.get();
+        if (auto track = takeIfReady(route_, "Parcours du niveau")) {
+            routeTrack_ = std::move(*track);
             const LevelProgressTrack& t = routeTrack_;
             // Checkpoints in the order of the route.
             std::vector<std::pair<float, const LevelObject*>> cps;

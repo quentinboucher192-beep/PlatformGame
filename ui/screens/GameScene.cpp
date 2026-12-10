@@ -10,6 +10,7 @@
 #include <format>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/WorkerResult.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
 #include "engine/core/Perf.h"
@@ -1833,13 +1834,13 @@ void GameScene::update(float dt) {
     // The pause map: what the camera has shown (display only, outside the simulation).
     if (explored_.cols == 0) explored_.reset(world_->level().bounds);
     explored_.mark(world_->camera().visibleArea(1920, 1080));
-    if (trackFuture_.valid() && trackFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-        routeTrack_ = trackFuture_.get();
+    // 2.132: a worker that failed never ends the game (2.131.0 crashed here): no route, then (WorkerResult.h).
+    if (auto track = takeIfReady(trackFuture_, "Parcours du niveau")) {
+        routeTrack_ = std::move(*track);
         if (g_.settings.gameplay.progressBar > 0) hud_.setProgressTrack(routeTrack_);
     }
-    if (raceRouteFuture_.valid() && raceRouteFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) race_.setRoute(raceRouteFuture_.get());
-    if (challengeRouteFuture_.valid() && challengeRouteFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
-        challengeTrack_.setRoute(challengeRouteFuture_.get());
+    if (auto route = takeIfReady(raceRouteFuture_, "Parcours de la course")) race_.setRoute(std::move(*route));
+    if (auto route = takeIfReady(challengeRouteFuture_, "Parcours du défi")) challengeTrack_.setRoute(std::move(*route));
     hud_.update(*world_, dt);
     // Collection (display only): trail, victory effect, creatures met.
     {

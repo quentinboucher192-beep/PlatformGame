@@ -5,6 +5,7 @@
 #include <cmath>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/WorkerResult.h"
 #include "engine/core/Log.h"
 #include "game/content/ContentDatabase.h"
 #include "game/enemies/Enemy.h"
@@ -102,8 +103,8 @@ void PlayStatsRecorder::step(const GameWorld& w) {
         return;
     }
     run_.playSec += kSimDt;
-    if (!trackReady_ && trackFuture_.valid() && trackFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
-        setRoute(trackFuture_.get());
+    if (!trackReady_)
+        if (auto track = takeIfReady(trackFuture_, "Parcours du niveau")) setRoute(std::move(*track));
     if (w.state() == WorldState::Playing && !attemptNoted_) {
         attemptNoted_ = true;
         attemptPending_ = classic_;

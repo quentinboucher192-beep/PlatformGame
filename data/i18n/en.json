@@ -18640,6 +18640,11 @@
     "Un plafond d'images ne monopolise plus un cœur du processeur.": "A frame cap no longer hogs a CPU core.",
     "Le jeu mesure en permanence sa fluidité et écrit un rapport de lenteur après une session qui a eu des arrêts ou des saccades.": "The game constantly measures its smoothness and writes a slowdown report after a session that had stalls or hitches.",
     "Blocages et plantages : un rapport est écrit quand le jeu ne répond plus pendant 5 secondes (marqué résolu s'il reprend) et après un plantage ; au lancement suivant, le jeu signale une fermeture inattendue. Rien n'est envoyé.": "Hangs and crashes: a report is written when the game stops responding for 5 seconds (marked resolved if it recovers) and after a crash; at the next start, the game tells you it closed unexpectedly. Nothing is sent.",
-    "ADMINISTRATION › Rapports : liste des rapports avec filtres, aperçu (temps d'image, phases, actions les plus lentes, pile d'appels, fil des événements), suppression, « Ouvrir le dossier » et « Générer un rapport de performance ».": "ADMINISTRATION › Reports: the report list with filters, a preview (frame times, phases, slowest actions, call stack, event trail), deletion, “Open the folder” and “Generate a performance report”."
+    "ADMINISTRATION › Rapports : liste des rapports avec filtres, aperçu (temps d'image, phases, actions les plus lentes, pile d'appels, fil des événements), suppression, « Ouvrir le dossier » et « Générer un rapport de performance ».": "ADMINISTRATION › Reports: the report list with filters, a preview (frame times, phases, slowest actions, call stack, event trail), deletion, “Open the folder” and “Generate a performance report”.",
+    "Échec en arrière-plan :": "Background failure:",
+    "Parcours du niveau": "Level route",
+    "Parcours de la course": "Race route",
+    "Parcours du défi": "Challenge route",
+    "Échec en arrière-plan : {0} ({1})": "Background failure: {0} ({1})"
   }
 }

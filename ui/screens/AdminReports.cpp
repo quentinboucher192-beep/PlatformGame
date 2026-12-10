@@ -474,7 +474,18 @@ void AdminReports::drawCrumbs(const Preview& p, float x, float& y, float w) {
         text(num(at, 1) + " s", {x, y, tw - ui.s(10), rowH}, fs, ui.theme().textDim, Align::Right);
         // « Écran : GameScene »: the screen's class is an identifier, shown as it is (the word before it translated).
         static constexpr std::string_view kScreen = "Écran : ";
-        const std::string line = t.rfind(kScreen, 0) == 0 ? i18n::keep(i18n::tr("Écran :") + " " + t.substr(kScreen.size())) : t;
+        // 2.132: « Échec en arrière-plan : Parcours du niveau (type : message) »: the words translated, the
+        // exception's type and message (C++ library text) shown as they are.
+        static constexpr std::string_view kWorker = "Échec en arrière-plan : ";
+        std::string line = t;
+        if (t.rfind(kScreen, 0) == 0) {
+            line = i18n::keep(i18n::tr("Écran :") + " " + t.substr(kScreen.size()));
+        } else if (t.rfind(kWorker, 0) == 0) {
+            const std::string rest = t.substr(kWorker.size());
+            const size_t open = rest.find(" (");
+            const std::string what = rest.substr(0, open);
+            line = i18n::keep(i18n::tr("Échec en arrière-plan :") + " " + i18n::tr(what) + (open == std::string::npos ? std::string() : rest.substr(open)));
+        }
         text(line, {x + tw, y, w - tw, rowH}, fs, ui.theme().text);
         y += rowH;
     }
