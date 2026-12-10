@@ -5,6 +5,7 @@
 #include <cmath>
 
 #include "engine/resources/ResourceManager.h"
+#include "game/gameplay/WorldFx.h"
 #include "game/gameplay/entities/ClockworkCommon.h"
 #include "game/gameplay/entities/Entities.h"
 
@@ -483,7 +484,8 @@ void WindingKeyEntity::render(RenderContext& ctx) {
     if (!sheet_) return;
     const int frame = spring_ > 0.0f ? static_cast<int>(turn_ * 6.0f) % 4 : 0;
     drawCell(ctx, frame, {16, 24}, box);
-    // Its spring: a ring around it, emptying as it runs down.
+    // Its spring: a ring of beads around it, emptying as it runs down (soft dots of WorldFx: lot D of the textures).
+    WorldFx fx(ctx);
     const Vec2 c = box.center();
     const float k = std::clamp(spring_ / duration_, 0.0f, 1.0f);
     const int n = 16;
@@ -491,7 +493,7 @@ void WindingKeyEntity::render(RenderContext& ctx) {
         const float a = degToRad(i * 360.0f / n);
         const Vec2 dir{dmath::sin(a), -dmath::cos(a)};
         const bool lit = static_cast<float>(i) < k * n;
-        ctx.r.fillWorldCircle(c + dir * 16.0f, 1.3f, lit ? shade(3) : shade(0).withAlphaF(0.7f));
+        fx.dot(c + dir * 16.0f, 1.3f, lit ? shade(3) : shade(0).withAlphaF(0.7f));
     }
     if (spring_ > 0.0f) ctx.lights.add(c, 40.0f, shade(3));
 }
@@ -716,11 +718,12 @@ void HourClockEntity::render(RenderContext& ctx) {
     const Rect face{box.center().x - s * 0.5f, box.center().y - s * 0.5f, s, s};
     drawPart(ctx, *sheet_, world_, 48.0f, {0, 0, 48, 48}, face);
     const Vec2 c = face.center();
-    // The hours of its default window, lit on the rim.
+    // The hours of its default window, lit on the rim (soft dots of WorldFx: lot D of the textures).
+    WorldFx fx(ctx);
     for (int h = 1; h <= 12; ++h) {
         if (!hourInWindow(hours_, h)) continue;
         const float a = degToRad(h * 30.0f);
-        ctx.r.fillWorldCircle(c + Vec2{dmath::sin(a), -dmath::cos(a)} * (s * 0.40f), std::max(1.5f, s * 0.05f), shade(3).withAlphaF(h == shown_ ? 1.0f : 0.55f));
+        fx.dot(c + Vec2{dmath::sin(a), -dmath::cos(a)} * (s * 0.40f), std::max(1.5f, s * 0.05f), shade(3).withAlphaF(h == shown_ ? 1.0f : 0.55f));
     }
     // Its hand jumps from one hour to the next (a short swing at the turn of the hour).
     const float into = clock_ - std::floor(clock_ / hour_) * hour_;

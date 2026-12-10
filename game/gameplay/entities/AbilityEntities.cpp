@@ -5,6 +5,7 @@
 #include "engine/rendering/Renderer.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/content/ContentDatabase.h"
+#include "game/gameplay/AttackFx.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/player/Player.h"
@@ -64,15 +65,15 @@ void UpdraftEntity::fixedUpdate(GameWorld& w, float dt) {
 void UpdraftEntity::render(RenderContext& ctx) {
     if (ctx.editor) ctx.r.drawWorldRect(box, {143, 255, 240, 160});
     if (on_) {
-        // Faint rising column: a vertical gradient plus slow streaks.
-        ctx.r.fillWorldRect(box, {143, 255, 240, 10}, BlendMode::Additive);
+        // Faint rising column: a soft column of light plus slow streaks (lot D of the textures: AttackFx).
+        AttackFx afx(ctx);
+        afx.column({box.center().x - box.w, box.y, box.w * 2.0f, box.h}, Color{143, 255, 240, 16});
         for (int i = 0; i < 4; ++i) {
             float x = box.x + box.w * (0.15f + 0.23f * static_cast<float>(i));
             float t = std::fmod(ctx.time * (0.6f + 0.17f * static_cast<float>(i)) + 0.31f * static_cast<float>(i), 1.0f);
             float y = box.bottom() - t * box.h;
             float len = std::min(28.0f, box.h * 0.2f);
-            ctx.r.drawWorldLine({x, y}, {x, y - len}, Color{230, 255, 251, static_cast<uint8_t>(60 * (1.0f - t))}, 1.5f,
-                                BlendMode::Additive);
+            afx.streak({x, y}, {x, y - len}, 6.0f, Color{230, 255, 251, static_cast<uint8_t>(90 * (1.0f - t))});
         }
     }
     if (vent_.set && vent_.set->texture) {

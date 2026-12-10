@@ -1,0 +1,19 @@
+{
+  "texture": "sprites/objects/level_parts.png",
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "pivot": [8, 8],
+  "clips": {
+    "ember_l": {"row": 0, "count": 1, "fps": 1, "loop": true},
+    "ember_m": {"row": 0, "count": 2, "start": 1, "fps": 1, "loop": true},
+    "ember_r": {"row": 0, "count": 1, "start": 3, "fps": 1, "loop": true},
+    "ember_seam": {"row": 0, "count": 4, "start": 4, "fps": 1, "loop": true},
+    "ember_flame": {"row": 1, "count": 4, "fps": 12, "loop": true},
+    "belt": {"row": 1, "count": 1, "start": 4, "fps": 1, "loop": true},
+    "roller": {"row": 1, "count": 1, "start": 5, "fps": 1, "loop": true},
+    "lamp": {"row": 1, "count": 2, "start": 6, "fps": 1, "loop": true},
+    "press_lamp": {"row": 2, "count": 2, "fps": 1, "loop": true},
+    "needle": {"row": 2, "count": 1, "start": 2, "fps": 1, "loop": true},
+    "ice": {"row": 2, "count": 1, "start": 3, "fps": 1, "loop": true}
+  }
+}

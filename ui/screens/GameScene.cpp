@@ -2193,11 +2193,7 @@ void GameScene::drawTutorialWorld(const WorldView& view, float /*alpha*/) {
             const float f = std::fmod(bipTime_ * 0.6f + i * 0.5f, 1.0f);
             const float s = view.scale * (4.0f + 3.0f * f);
             const Vec2 c{top.x + view.scale * (4.0f + 8.0f * f), top.y - view.scale * (6.0f + 16.0f * f)};
-            const Color col = Color{255, 255, 255, 255}.withAlphaF(0.85f * (1.0f - f));
-            const float t = std::max(1.0f, s * 0.18f);
-            r.drawLine({c.x - s * 0.5f, c.y - s * 0.5f}, {c.x + s * 0.5f, c.y - s * 0.5f}, col, t);
-            r.drawLine({c.x + s * 0.5f, c.y - s * 0.5f}, {c.x - s * 0.5f, c.y + s * 0.5f}, col, t);
-            r.drawLine({c.x - s * 0.5f, c.y + s * 0.5f}, {c.x + s * 0.5f, c.y + s * 0.5f}, col, t);
+            drawSleepZ(r, c, s, Color{255, 255, 255, 255}.withAlphaF(0.85f * (1.0f - f)));
         }
     }
     // Bip, by Nova (not while she is hidden: the intro, a respawn).

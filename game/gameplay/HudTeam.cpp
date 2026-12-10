@@ -13,6 +13,7 @@
 #include "game/gameplay/EnemyArrowsDraw.h"
 #include "game/powers/Powers.h"
 #include "saves/Settings.h"
+#include "ui/screens/RaidMarkArt.h"
 #include "ui/widgets/Glyphs.h"
 #include "ui/widgets/UIContext.h"
 
@@ -265,10 +266,8 @@ void Hud::drawTeamLabels(UIContext& ui, GameWorld& w, const WorldView& view, boo
         if (!placed) return;
         box = *placed;
         taken.push_back(box);
-        if (framed) {
-            r.fillRoundedRect(box, ui.s(6), {7, 11, 26, 215});
-            r.drawRoundedRect(box, ui.s(6), c.withAlpha(200), ui.s(1.2f));
-        }
+        // Lot D: its bubble is the capsule of the raids' labels (raid_mark_strips `pill`, `pill_rim`), never a plain shape.
+        if (framed) markart::pill(r, w.resources(), box, {7, 11, 26, 215}, c.withAlpha(200));
         ui.text().draw(f.text, {box.center().x, box.center().y}, teamStyle(ui, f.size, c, FontFace::Bold, Align::Center, VAlign::Middle));
     };
     // The nearest ally in play to `at` (who is reviving a soul).
@@ -340,8 +339,7 @@ void Hud::drawTeamLabels(UIContext& ui, GameWorld& w, const WorldView& view, boo
                 }
                 if (box.y >= ui.s(2) && box.right() <= ui.screenW() && box.bottom() <= ui.screenH()) {
                     taken.push_back(box);
-                    r.fillRoundedRect(box, ui.s(8), {7, 11, 26, 225});
-                    r.drawRoundedRect(box, ui.s(8), Color{255, 210, 122, 220}, ui.s(1.4f));
+                    markart::pill(r, w.resources(), box, {7, 11, 26, 225}, Color{255, 210, 122, 220});
                     const float cy = box.center().y;
                     float x = box.x + ui.s(10);
                     ui.text().draw(before, {x, cy}, teamStyle(ui, 15, Color{255, 210, 122, 255}, FontFace::Bold, Align::Left, VAlign::Middle));

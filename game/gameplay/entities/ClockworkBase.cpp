@@ -219,20 +219,6 @@ void actOn(GameWorld& w, const std::vector<std::string>& targets, const std::str
         if (LevelEntity* e = w.entity(clockIdOf(t))) e->handleAction(w, action, params);
 }
 
-void drawDial(RenderContext& ctx, Vec2 c, float r, Color rim, Color lit, float k, float handDeg) {
-    ctx.r.fillWorldCircle(c, r, Color{18, 14, 10, 220});
-    ctx.r.drawWorldCircle(c, r, rim, 2.0f);
-    for (int i = 0; i < 12; ++i) {
-        const float a = degToRad(i * 30.0f);
-        const Vec2 dir{dmath::sin(a), -dmath::cos(a)};
-        const bool on = static_cast<float>(i) < k * 12.0f;
-        ctx.r.drawWorldLine(c + dir * (r * 0.72f), c + dir * (r * 0.92f), on ? lit : rim.withAlphaF(0.6f), 1.0f);
-    }
-    const float a = degToRad(handDeg);
-    ctx.r.drawWorldLine(c, c + Vec2{dmath::sin(a), -dmath::cos(a)} * (r * 0.8f), lit, 2.0f);
-    ctx.r.fillWorldCircle(c, std::max(1.5f, r * 0.12f), rim);
-}
-
 }  // namespace clockwork
 
 }  // namespace cosmic

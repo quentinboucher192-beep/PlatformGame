@@ -492,6 +492,12 @@ heartbreaker
 skullmaw
 titanus
 voidworm
+# Lot D des textures (game/gameplay/WorldFx.cpp, ui/screens/TutorialScenes.cpp) : noms de clips des planches, jamais affichés
+bip
+eyes
+nova
+runes
+valve
 # Performance, rapports, plantages (engine/core/Reports.cpp, CrashGuard.cpp, PerfReport.cpp, ui/screens/AdminReports.cpp) : formats, variables d'environnement, codes et identifiants jamais traduits
 %d-%d-%dT%d:%d:%d
 %d/%m/%Y %H:%M
