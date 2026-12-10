@@ -28687,6 +28687,12 @@
    ]
   },
   {
+   "fr": "Effets des niveaux",
+   "where": [
+    "game/content/AssetCatalog.cpp"
+   ]
+  },
+  {
    "fr": "Effets des récompenses",
    "where": [
     "game/content/AssetCatalog.cpp"
