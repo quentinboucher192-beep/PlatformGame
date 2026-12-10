@@ -47981,6 +47981,12 @@
    ]
   },
   {
+   "fr": "Le magma des raids et son alerte, ses cascades, les bassins et rideaux de plasma, de braises, de l'ossuaire et des abysses, le reflux d'acide et la brume toxique utilisent ce nouveau rendu ; les rideaux deviennent des voiles qu'on voit au travers.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Le magma du creuset ancestral a pris forme et défend sa forge.",
    "where": [
     "data/enemies/crucible_heart.json"
@@ -51124,6 +51130,12 @@
    ]
   },
   {
+   "fr": "Les marées de lave, de plasma, d'eau sombre et d'acide des boss sont entièrement redessinées en textures : corps qui bouge et s'assombrit en profondeur, crête en vagues qui se propagent, croûte de lave qui se fend, écume d'acide, caustiques et reflets de l'eau, bulles qui éclatent, halos.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "LES MEILLEURS DU RAID",
    "where": [
     "ui/screens/RaidRecapScene.cpp"
@@ -51145,6 +51157,12 @@
    "fr": "Les miroirs sont au sol aux deux bouts de l'arène et sur deux corniches hautes : le groupe se sépare. Le nombre de miroirs à tenir suit les joueurs en jeu.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Les montées sont naturelles : avant, le sol se fissure ou suinte, les bulles se multiplient et la future crête miroite ; pendant, la surface gonfle en houles depuis les murs puis s'apaise ; en se retirant, la marée laisse des traces humides ou des braises qui s'éteignent.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {

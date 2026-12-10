@@ -1,4 +1,9 @@
 {
+  "2.130.0": [
+    "Les marées de lave, de plasma, d'eau sombre et d'acide des boss sont entièrement redessinées en textures : corps qui bouge et s'assombrit en profondeur, crête en vagues qui se propagent, croûte de lave qui se fend, écume d'acide, caustiques et reflets de l'eau, bulles qui éclatent, halos.",
+    "Les montées sont naturelles : avant, le sol se fissure ou suinte, les bulles se multiplient et la future crête miroite ; pendant, la surface gonfle en houles depuis les murs puis s'apaise ; en se retirant, la marée laisse des traces humides ou des braises qui s'éteignent.",
+    "Le magma des raids et son alerte, ses cascades, les bassins et rideaux de plasma, de braises, de l'ossuaire et des abysses, le reflux d'acide et la brume toxique utilisent ce nouveau rendu ; les rideaux deviennent des voiles qu'on voit au travers."
+  ],
   "2.129.0": [
     "Boss : leurs attaques, alertes et projectiles ne sont plus dessinés en formes brutes : nuages de fumée, halos, marques lumineuses au sol, fissures, colonnes de lumière, rochers, pics, os et tentacules dessinés, aux couleurs de la phase du boss.",
     "L'Onde des boss est un anneau d'éclipse dessiné, avec son halo, plus lisible pendant l'alerte.",
