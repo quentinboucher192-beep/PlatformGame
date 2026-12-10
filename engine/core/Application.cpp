@@ -3,15 +3,24 @@
 #include <SDL3_image/SDL_image.h>
 #include <SDL3_ttf/SDL_ttf.h>
 
+#include <algorithm>
+#include <optional>
+#include <typeinfo>
+
 #include "engine/core/Log.h"
 #include "engine/core/Paths.h"
+#include "engine/core/Perf.h"
 
 namespace cosmic {
 
 bool Application::init(const AppConfig& config) {
     config_ = config;
+    // « Images par seconde » (docs/PERFORMANCE.md): the vertical synchronisation only when asked for.
+    const bool vsync = config.vsync || config.fpsLimit == kFpsVSync;
+    fpsLimit_ = vsync ? kFpsVSync : (config.fpsLimit > 0 ? config.fpsLimit : kFpsUnlimited);
+    pacer_.setLimit(config.headless ? 0 : (fpsLimit_ > 0 ? fpsLimit_ : 0));
     SDL_SetAppMetadata("Cosmic Platformer", COSMIC_VERSION_STRING, "com.cosmicstudio.cosmicplatformer");
-    SDL_SetHint(SDL_HINT_RENDER_VSYNC, config.vsync ? "1" : "0");
+    SDL_SetHint(SDL_HINT_RENDER_VSYNC, vsync ? "1" : "0");
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD | SDL_INIT_EVENTS)) {
         Log::error("SDL_Init failed: {}", SDL_GetError());
         return false;
@@ -26,7 +35,7 @@ bool Application::init(const AppConfig& config) {
         return false;
     }
     SDL_SetWindowMinimumSize(window_, 960, 540);
-    if (!renderer_.init(window_, config.vsync && !config.headless)) return false;
+    if (!renderer_.init(window_, vsync && !config.headless)) return false;
     setFullscreen(config.fullscreen && !config.headless);
 
     if (!TTF_Init()) Log::error("TTF_Init failed: {}", SDL_GetError());
@@ -76,6 +85,14 @@ void Application::replaceTop(std::unique_ptr<Scene> scene, float fade) {
 void Application::applyPending() {
     // Fades delay switch / replace operations: the swap happens at full black.
     if (fadeState_ != Fade::None) return;
+    if (pending_.empty()) return;
+    PERF_SCOPE("Changement d'écran");
+    struct TopName {  // the performance context follows the scene on top (docs/PERFORMANCE.md)
+        Application& app;
+        ~TopName() {
+            if (const Scene* top = app.topScene()) perf::setScene(perf::typeName(typeid(*top)));
+        }
+    } topName{*this};
     while (!pending_.empty()) {
         PendingOp op = std::move(pending_.front());
         pending_.erase(pending_.begin());
@@ -181,6 +198,7 @@ void Application::run() {
     int fpsFrames = 0;
 
     while (running_) {
+        if (perf::onMainThread()) perf::monitor().tick(perf::nowNs());  // a frame starts (the watchdog's heartbeat)
         applyPending();
         if (scenes_.empty() && fadeState_ == Fade::None && pending_.empty()) break;
         updateCursor();
@@ -207,8 +225,11 @@ void Application::run() {
             fpsFrames = 0;
         }
 
-        processEvents();
-        input_.update(static_cast<float>(dt));
+        {
+            perf::PhaseScope phase(perf::Phase::Events);
+            processEvents();
+            input_.update(static_cast<float>(dt));
+        }
 
         // Transition fade progression
         if (fadeState_ != Fade::None) {
@@ -222,9 +243,11 @@ void Application::run() {
                     scenes_.pop_back();
                 }
                 if (fadeTarget_) {
+                    PERF_SCOPE("Changement d'écran");
                     fadeTarget_->attach(this);
                     scenes_.push_back(std::move(fadeTarget_));
                     scenes_.back()->onEnter();
+                    perf::setScene(perf::typeName(typeid(*scenes_.back())));
                 }
                 fadeState_ = Fade::In;
                 fadeT_ = 0.0f;
@@ -239,6 +262,8 @@ void Application::run() {
         // Fixed-step simulation of the top scene (and the scenes below an overlay that asks for it).
         accumulator += dt;
         int steps = 0;
+        std::optional<perf::PhaseScope> simPhase;
+        if (accumulator >= kFixedDt) simPhase.emplace(perf::Phase::Simulation);
         while (accumulator >= kFixedDt && steps < 8) {
             for (size_t i = 0; i < scenes_.size(); ++i) {
                 bool top = i + 1 == scenes_.size();
@@ -249,23 +274,51 @@ void Application::run() {
             ++steps;
         }
         if (steps == 8) accumulator = 0.0;
+        simPhase.reset();
+        // The drawn positions between the two last steps (display only: the simulation never sees it).
         float alpha = static_cast<float>(accumulator / kFixedDt);
 
-        for (size_t i = 0; i < scenes_.size(); ++i) {
-            bool top = i + 1 == scenes_.size();
-            bool belowUpdates = !top && scenes_[i + 1]->isOverlay() && scenes_[i + 1]->updatesSceneBelow();
-            if (top || belowUpdates || scenes_[i]->updatesWhenCovered()) scenes_[i]->update(static_cast<float>(dt));
+        {
+            perf::PhaseScope phase(perf::Phase::Update);
+            for (size_t i = 0; i < scenes_.size(); ++i) {
+                bool top = i + 1 == scenes_.size();
+                bool belowUpdates = !top && scenes_[i + 1]->isOverlay() && scenes_[i + 1]->updatesSceneBelow();
+                if (top || belowUpdates || scenes_[i]->updatesWhenCovered()) scenes_[i]->update(static_cast<float>(dt));
+            }
+            audio_.updateLoops();
+            if (onUpdate) onUpdate(static_cast<float>(dt));
         }
-        audio_.updateLoops();
-        if (onUpdate) onUpdate(static_cast<float>(dt));
 
         renderFrame(alpha);
         ++frame_;
         if (maxFrames > 0 && frame_ >= static_cast<uint64_t>(maxFrames)) running_ = false;
+        if (!config_.headless) paceFrame();
     }
 }
 
+void Application::paceFrame() {
+    // A minimised window draws nothing anyone sees: kFpsBackground at most (never a core spent on it).
+    int want = fpsLimit_ > 0 ? fpsLimit_ : 0;
+    if (window_ && (SDL_GetWindowFlags(window_) & SDL_WINDOW_MINIMIZED)) want = want > 0 ? std::min(want, kFpsBackground) : kFpsBackground;
+    if (want != pacer_.limit()) pacer_.setLimit(want);
+    if (!pacer_.active()) return;
+    const FramePacer::Wait w = pacer_.plan(SDL_GetTicksNS());
+    if (w.untilNs == 0) return;
+    perf::PhaseScope phase(perf::Phase::Wait);
+    if (w.sleepNs > 0) SDL_DelayNS(w.sleepNs);
+    // The last moment: the clock checked (sleeps are rounded up by the system), the core yielded meanwhile.
+    while (SDL_GetTicksNS() < w.untilNs) SDL_DelayNS(0);
+}
+
+void Application::setFrameRateLimit(int limit) {
+    limit = limit == kFpsVSync ? kFpsVSync : (limit > 0 ? limit : kFpsUnlimited);
+    fpsLimit_ = limit;
+    if (!config_.headless && renderer_.sdl()) renderer_.setVSync(limit == kFpsVSync);
+    pacer_.setLimit(config_.headless ? 0 : (limit > 0 ? limit : 0));
+}
+
 void Application::renderFrame(float alpha) {
+    std::optional<perf::PhaseScope> phase(std::in_place, perf::Phase::Render);
     renderer_.beginFrame({8, 10, 22, 255});
     // Render from the deepest non-covered scene up.
     size_t first = scenes_.empty() ? 0 : scenes_.size() - 1;
@@ -298,6 +351,7 @@ void Application::renderFrame(float alpha) {
         screenshotPath_.clear();
     }
     text_.endFrame();
+    phase.emplace(perf::Phase::Present);
     renderer_.present();
 }
 
@@ -332,7 +386,7 @@ void Application::updateCursor() {
     if (hide) SDL_HideCursor(); else SDL_ShowCursor();
 }
 
-void Application::setVSync(bool on) { renderer_.setVSync(on); }
+void Application::setVSync(bool on) { setFrameRateLimit(on ? kFpsVSync : kFpsUnlimited); }
 
 void Application::setWindowSize(int w, int h) {
     if (!fullscreen_) {

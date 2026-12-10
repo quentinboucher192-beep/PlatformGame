@@ -3,8 +3,10 @@
 #include <algorithm>
 #include <cmath>
 
+#include "engine/core/Perf.h"
 #include "game/content/ContentDatabase.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/InputFrame.h"
 #include "game/gameplay/LevelProgress.h"
 #include "game/player/Player.h"
 #include "ui/screens/TasUi.h"
@@ -97,6 +99,7 @@ Color GhostRun::colorFor(const GhostMeta& m, int sameKindBefore) const {
 
 void GhostRun::collect() {
     if (!loading_.valid() || loading_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
+    PERF_SCOPE("Fantômes : mise en place");
     Prepared p = loading_.get();
     race_.setRoute(p.route);
     int mine = 0, world = 0, friends = 0, other = 0;
@@ -184,11 +187,16 @@ void GhostRun::update(const GameWorld& w, float dt) {
     }
 }
 
-void GhostRun::drawWorld(Renderer& r, const WorldView& view, const AnimationSetPtr& set) {
+void GhostRun::drawWorld(Renderer& r, const WorldView& view, const AnimationSetPtr& set, float bodyAlpha) {
     if (!visible_ || race_.empty() || !set || !set->texture) return;
     r.setView(view);
     const float alpha = ghostOpacity(settings_.opacity);
     const float t = race_.ghostTime();
+    // The run's time moves by steps of the simulation: the ghosts are drawn at the moment the
+    // player is (between its last two steps). Once the run is over, their time flows with the
+    // images (GhostRace::update) and needs no such shift.
+    const float drawnT = race_.finished() ? t : t - (1.0f - std::clamp(bodyAlpha, 0.0f, 1.0f)) * kSimDt;
+    drawnShift_ = t - drawnT;
     // The reference ghost last: on top of the others.
     for (int k = 0; k < race_.size(); ++k) {
         int i = (k + race_.reference() + 1) % race_.size();
@@ -199,12 +207,13 @@ void GhostRun::drawWorld(Renderer& r, const WorldView& view, const AnimationSetP
             a.play("idle");
         }
         if (!g.pose.visible || static_cast<PlayerState>(g.pose.state) == PlayerState::Hidden) continue;
+        const Vec2 feet = drawnT == t ? g.pose.feet : g.track.poseAt(drawnT).feet;
         if (isTas(g.meta)) {
             // The machine's run: its outline, its scan lines, barely filled (the normal suit).
             const float fade = std::clamp(1.0f - (t - g.track.duration() - 1.5f) / 0.6f, 0.0f, 1.0f);
             if (fade <= 0.0f) continue;
             const bool flip = (g.pose.flags & ReplayFrame::FacingLeft) != 0;
-            tasui::drawGhost(r, *set->texture, a.sourceRect(), a.destRect(g.pose.feet, flip), flip, alpha * fade, view.scale, t);
+            tasui::drawGhost(r, *set->texture, a.sourceRect(), a.destRect(feet, flip), flip, alpha * fade, view.scale, t);
             continue;
         }
         // The suit of its player (2.23), still tinted with the ghost's colour below.
@@ -223,9 +232,9 @@ void GhostRun::drawWorld(Renderer& r, const WorldView& view, const AnimationSetP
         if (static_cast<size_t>(i) < trails_.size()) trails_[static_cast<size_t>(i)].draw(r, trail.second, true, 1.0f, al);
         bool flip = (g.pose.flags & ReplayFrame::FacingLeft) != 0;
         Rect src = a.sourceRect();
-        Rect dst = a.destRect(g.pose.feet, flip);
+        Rect dst = a.destRect(feet, flip);
         Color c = g.color;
-        r.drawWorldGlow({g.pose.feet.x, g.pose.feet.y - 14.0f}, 30.0f, c.withAlpha(static_cast<uint8_t>(70 * al)));
+        r.drawWorldGlow({feet.x, feet.y - 14.0f}, 30.0f, c.withAlpha(static_cast<uint8_t>(70 * al)));
         // A discreet luminous outline: the silhouette drawn around in additive colour.
         float o = 1.6f / std::max(0.25f, view.scale);
         const Vec2 offs[4] = {{-o, 0}, {o, 0}, {0, -o}, {0, o}};
@@ -238,7 +247,7 @@ void GhostRun::drawWorld(Renderer& r, const WorldView& view, const AnimationSetP
         Color body = Color::lerp(Color{255, 255, 255, 255}, c, 0.55f);
         r.drawWorldTexture(tex, &src, dst, body.withAlpha(static_cast<uint8_t>(255 * al)), BlendMode::Alpha, flip);
         if (g.pose.flags & ReplayFrame::Shield)
-            r.drawWorldCircle({g.pose.feet.x, g.pose.feet.y - 14.0f}, 24.0f, c.withAlpha(static_cast<uint8_t>(200 * al)), 2.0f);
+            r.drawWorldCircle({feet.x, feet.y - 14.0f}, 24.0f, c.withAlpha(static_cast<uint8_t>(200 * al)), 2.0f);
     }
     r.setView(WorldView{});
 }
@@ -524,8 +533,9 @@ void GhostRun::drawNames(UIContext& ui, const WorldView& view, const Rect* keepO
         if (!g.pose.visible || t > g.track.duration() + 2.1f) continue;
         const std::string& label = labels_[static_cast<size_t>(i)];
         Vec2 size = ui.text().measure(label, FontFace::Bold, ui.s(fs));
-        Vec2 head = view.toScreen({g.pose.feet.x, g.pose.feet.y - 30.0f});  // just above the head
-        Vec2 foot = view.toScreen({g.pose.feet.x, g.pose.feet.y + 6.0f});
+        const Vec2 feet = drawnShift_ > 0.0f ? g.track.poseAt(t - drawnShift_).feet : g.pose.feet;  // where it was drawn
+        Vec2 head = view.toScreen({feet.x, feet.y - 30.0f});  // just above the head
+        Vec2 foot = view.toScreen({feet.x, feet.y + 6.0f});
         Rect box{head.x - size.x * 0.5f - ui.s(6), head.y - size.y - ui.s(4), size.x + ui.s(12), size.y + ui.s(4)};
         // Off screen: no name. Near an edge: kept inside.
         if (head.x < -box.w || head.x > W + box.w || foot.y < 0 || head.y > H) continue;

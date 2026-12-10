@@ -13,6 +13,7 @@ float noise1(float t, float seed) {
 
 void Camera::reset(Vec2 center) {
     pos_ = prevPos_ = target_ = center;
+    prevZoom_ = zoom_;
     focusY_ = center.y;
     lookAhead_ = 0.0f;
     trauma_ = 0.0f;
@@ -88,6 +89,7 @@ float Camera::bandCenterY(const Rect& area, float halfH, float scale, float top,
 
 void Camera::fixedUpdate(float dt) {
     prevPos_ = pos_;
+    prevZoom_ = zoom_;
     shownTop_ = lerpf(shownTop_, marginTop_, damp(4.0f, dt));
     shownBottom_ = lerpf(shownBottom_, marginBottom_, damp(4.0f, dt));
 
@@ -150,11 +152,15 @@ float Camera::fitZoom(const Rect& area) const {
 WorldView Camera::view(int screenW, int screenH, float alpha) const {
     lastScreenW_ = screenW;
     lastScreenH_ = screenH;
-    Vec2 c = lerpv(prevPos_, pos_, std::clamp(alpha, 0.0f, 1.0f));
-    if (!scripted_) c = clampCenter(c, zoom_, screenW, screenH);
+    // Between the two last steps (display only): with more frames than steps (« Images par seconde »
+    // above 120), the view glides instead of moving by steps.
+    const float a = std::clamp(alpha, 0.0f, 1.0f);
+    Vec2 c = lerpv(prevPos_, pos_, a);
+    const float zoom = lerpf(prevZoom_, zoom_, a);
+    if (!scripted_) c = clampCenter(c, zoom, screenW, screenH);
     c += shakeOffset_;
     WorldView v;
-    v.scale = (screenH / kViewHeight) * zoom_;
+    v.scale = (screenH / kViewHeight) * zoom;
     v.screenW = screenW;
     v.screenH = screenH;
     v.topLeft = {c.x - screenW / v.scale * 0.5f, c.y - screenH / v.scale * 0.5f};

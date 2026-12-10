@@ -5,6 +5,7 @@
 #include <string>
 
 #include "engine/audio/AudioSystem.h"
+#include "engine/core/FramePacer.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Paths.h"
 #include "engine/core/Json.h"
@@ -16,7 +17,11 @@ namespace cosmic {
 
 struct GraphicsSettings {
     bool fullscreen = false;
-    bool vsync = true;
+    /// « Images par seconde » (docs/PERFORMANCE.md): kFpsUnlimited (the default: the game draws as fast as it can),
+    /// kFpsVSync, or a cap (one of kFpsChoices). Display only: the simulation stays at 120 Hz. Before it, a
+    /// « vsync » switch (on by default, 60 images per second on most screens): every saved settings file
+    /// becomes « Illimitées », as the owner asked (Settings::fromJson).
+    int fpsLimit = kFpsUnlimited;
     int windowWidth = 1600;
     int windowHeight = 900;
     bool dynamicLighting = true;

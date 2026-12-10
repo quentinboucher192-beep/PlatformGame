@@ -6,6 +6,7 @@
 #include <format>
 #include <system_error>
 
+#include "engine/core/Perf.h"
 #include "game/GameServices.h"
 #include "game/ghost/GhostRace.h"
 #include "game/ghost/ReplayCompare.h"
@@ -75,6 +76,7 @@ const TasRun* TasCatalog::tasFor(const std::string& levelId, RunCategory c, cons
     auto found = levels_.find(levelId);
     if (found == levels_.end() || found->second.hash != levelHash) {
         // Read once per version of the level (the rule of the hidden TAS is game/tas/TasFile.h's tasFor).
+        PERF_SCOPE("TAS : lecture des records du niveau");
         Level l;
         l.hash = levelHash;
         for (size_t i = 0; i < kAllCategories.size(); ++i)

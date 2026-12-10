@@ -8,6 +8,7 @@
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
+#include "engine/core/Perf.h"
 #include "game/GameServices.h"
 #include "engine/core/FileUtil.h"
 #include "packaging/Sha256.h"
@@ -212,6 +213,7 @@ void LevelEditorScene::flash(const std::string& msg, bool error) {
 // ================================================================== document
 
 void LevelEditorScene::openLevel(const std::string& id) {
+    PERF_SCOPE("Éditeur : ouverture du niveau");
     // Another level opened from the campaign editing: it is edited as usual (a copy).
     if (campaignMode_ && id != requestedId_) {
         campaignMode_ = false;
@@ -296,6 +298,7 @@ void LevelEditorScene::loadDocument(const LevelData& level, bool builtinSource) 
 }
 
 bool LevelEditorScene::save() {
+    PERF_SCOPE("Éditeur : enregistrement du niveau");
     if (level_.id.empty()) return false;
     if (campaignMode_) {
         // A campaign revision is published online (never written as a player level); the draft

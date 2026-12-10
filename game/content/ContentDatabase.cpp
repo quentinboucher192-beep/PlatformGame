@@ -5,6 +5,7 @@
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
+#include "engine/core/Perf.h"
 
 namespace cosmic {
 
@@ -31,6 +32,7 @@ std::vector<fs::path> jsonFiles(const fs::path& dir) {
 }  // namespace
 
 void ContentDatabase::reload() {
+    PERF_SCOPE("Lecture du contenu du jeu");
     if (beforeChange) beforeChange();
     planets_.clear();
     levels_.clear();

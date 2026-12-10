@@ -198,7 +198,17 @@ private:
             g_.app.setFullscreen(working_.graphics.fullscreen);
         }
         next();
-        if (ui.toggle("vsync", r, "Synchronisation verticale", working_.graphics.vsync)) g_.app.setVSync(working_.graphics.vsync);
+        // « Images par seconde » (docs/PERFORMANCE.md): as fast as the computer draws, the screen's rate, or a cap.
+        // The game's speed never changes (its simulation stays at 120 Hz): only how smooth it looks.
+        {
+            std::vector<std::string> rates = {"Illimitées", "Synchronisation verticale"};
+            for (int i = 2; i < kFpsChoiceCount; ++i) rates.push_back(std::to_string(kFpsChoices[i]));
+            int at = fpsChoiceIndex(working_.graphics.fpsLimit);
+            if (ui.cycle("fpslimit", r, "Images par seconde", at, rates)) {
+                working_.graphics.fpsLimit = kFpsChoices[std::clamp(at, 0, kFpsChoiceCount - 1)];
+                g_.app.setFrameRateLimit(working_.graphics.fpsLimit);
+            }
+        }
         next();
         std::vector<std::string> res;
         int cur = 1;

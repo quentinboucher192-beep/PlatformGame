@@ -55,6 +55,10 @@ target_compile_definitions(cosmic_engine PUBLIC
     COSMIC_VERSION_PATCH=${PROJECT_VERSION_PATCH}
     COSMIC_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 cosmic_set_warnings(cosmic_engine)
+if(WIN32)
+    # Crash reports: the stack's names and the minidump (engine/core/CrashGuard.cpp, Windows only).
+    target_link_libraries(cosmic_engine PUBLIC dbghelp)
+endif()
 
 # ------------------------------------------------------------------------------- game
 # Gameplay, UI, editors, packaging and saves.
