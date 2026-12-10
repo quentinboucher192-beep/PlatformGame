@@ -3,6 +3,7 @@
 #include <array>
 #include <optional>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "engine/rendering/Renderer.h"
@@ -13,6 +14,7 @@
 namespace cosmic {
 
 class GameWorld;
+class Enemy;
 class Player;
 class UIContext;
 struct PowerDefinition;
@@ -252,6 +254,49 @@ public:
     const std::vector<Rect>& titleRects() const { return titleRects_; }
     /// 2.129: the hints' bubbles drawn by the last render (always under the titles): what is drawn after the HUD keeps off them.
     const std::vector<Rect>& hintRects() const { return hintRects_; }
+
+    // ------------------------------------------- 2.129: the floating bars of the bosses (docs/COOP.md, docs/RAIDS.md)
+    /// Whether `e` has a floating bar: a boss (an enemy with a `boss` definition: a campaign boss, a guardian, their echoes)
+    /// that fights — alive, awake, engaged or hurt — without being the level's boss fight, whose bar is the HUD's big one
+    /// (GameWorld::activeBoss, or the enemy the level places as its boss). Display only.
+    static bool floatingBar(const GameWorld& w, const Enemy& e);
+    /// A floating bar drawn this frame: the whole of it (its name, its state's icons, its bar) and its bar alone.
+    struct BossTag {
+        uint32_t uid = 0;
+        Rect box;
+        Rect bar;
+    };
+    /// The floating bars drawn this frame (each over its boss, on screen, off the HUD's panels, the names and each other).
+    const std::vector<BossTag>& bossTags() const { return bossTags_; }
+    /// Panels a scene draws over the world after the HUD (its banners, its training panels…), as drawn at the last frame:
+    /// the floating bars keep off them (beside one, a little, else not shown), as off the HUD's own blocks. The hints keep
+    /// their place (setHintAvoid moves them, this does not).
+    void setWorldLabelAvoid(std::vector<Rect> rects) { labelAvoid_ = std::move(rects); }
+    /// The size of a floating bar's frame, the window its gauge fills (assets/ui/boss_tag.png, tools/assetgen/boss_tag.py).
+    static constexpr float kTagFrameW = 480.0f, kTagFrameH = 72.0f;
+    static constexpr float kTagGaugeX = 44.0f, kTagGaugeY = 26.0f, kTagGaugeW = 392.0f, kTagGaugeH = 20.0f;
+
+private:
+    /// What each boss's bar shows besides its health now (display only): the loss fading, the swell of a blow, where its
+    /// head is (eased: its frames' visible tops vary), whether the level places it as its boss (read once).
+    struct TagState {
+        float delayed = 1.0f;  // the loss: eased toward the health after a short hold
+        float hold = 0.0f;
+        float last = -1.0f;    // the health at the last frame
+        float pulse = 0.0f;    // 1 just hit, eased to 0
+        float head = 0.0f;     // the sprite's visible top over its box (screen pixels per world pixel, eased)
+        bool headSet = false;
+        int levelBoss = -1;    // -1 not read yet, 0 no, 1 the level's boss
+        float shown = 0.0f;    // fades in when it appears
+        bool alive = false;    // seen this frame (update)
+    };
+    std::unordered_map<uint32_t, TagState> tags_;
+    std::vector<BossTag> bossTags_;
+    std::vector<Rect> labelAvoid_;  // setWorldLabelAvoid
+    Rect promptRect_;               // the interaction prompt drawn this frame
+    std::array<Rect, kFadeBlocks> lastDrawn_{};  // drawn_ at the last frame (the blocks a scene draws after render: Splits)
+    void updateBossTags(GameWorld& w, float dt);
+    void drawBossTags(UIContext& ui, GameWorld& w, const WorldView& view);
 };
 
 }  // namespace cosmic

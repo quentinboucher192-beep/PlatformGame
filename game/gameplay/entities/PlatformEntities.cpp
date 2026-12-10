@@ -683,7 +683,7 @@ void PowerGateEntity::destroy(GameWorld& w) {
                                                                         : "barrier_dissolve";
     w.particles().emit(fx, box.center(), std::max(1.0f, box.h / 48.0f));
     w.playSound(power_ == "wave" ? "sounds/door_open.wav" : "sounds/explosion.wav", box.center(), 0.8f);
-    w.shake(0.3f);
+    w.shake(0.3f);  // 2.129: whoever broke it (its blow: its view only), else the world's there
     w.hitStop(0.05f);
     w.emit(id(), "activate");
 }

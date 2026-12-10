@@ -1482,6 +1482,7 @@ void GameScene::drawPowerNames(const WorldView& view) {
     // training's references and banners, the challenge's line and the frame counter (bottom left).
     std::vector<Rect> keepOut;
     for (int k = 0; k < Hud::kFadeBlocks; ++k) keepOut.push_back(hud_.drawn(k));
+    for (const Hud::BossTag& t : hud_.bossTags()) keepOut.push_back(t.box);  // 2.129: the bosses' floating bars
     keepOut.push_back(bossArrowRect_);
     keepOut.insert(keepOut.end(), enemyArrowAreas_.begin(), enemyArrowAreas_.end());
     if (ghostRun_.active()) keepOut.push_back(ghostRun_.hudRect());
@@ -2080,6 +2081,18 @@ void GameScene::render(float alpha) {
     session_.drawWorld(r, view, world_->player().anim.set());  // 2.91: the StartPos, the measure gates
     trail_.draw(r, trailLook_, true);
     if (victoryT_ >= 0.0f) drawVictoryFx(r, victoryLook_, victoryAt_, victoryT_, true);
+    {
+        // 2.129: what this scene draws over the world after the HUD (where it was at the last frame): the floating bars of
+        // the bosses keep off it as off the HUD's blocks.
+        UIContext& ui = g_.ui;
+        std::vector<Rect> avoid{bossArrowRect_, trainingRefsRect_, trainingTagRect_};
+        avoid.insert(avoid.end(), enemyArrowAreas_.begin(), enemyArrowAreas_.end());
+        avoid.insert(avoid.end(), session_.drawn().begin(), session_.drawn().end());
+        if (ghostRun_.active()) avoid.push_back(ghostRun_.hudRect());
+        if (bannerShown()) avoid.push_back(trainingBannerRect_);
+        if (opt_.challenge || g_.settings.graphics.showFps) avoid.push_back({0.0f, ui.screenH() - ui.s(48), ui.screenW() * 0.5f + ui.s(30), ui.s(48)});
+        hud_.setWorldLabelAvoid(std::move(avoid));
+    }
     // A challenge has its own rules: the level's record is no reference for it.
     hud_.render(g_.ui, *world_, view, opt_.challenge ? nullptr : g_.records.get(levelId_), g_.settings.gameplay);
     // The ghosts' HUD: not under the results screen (nor under its notifications).
@@ -2098,6 +2111,7 @@ void GameScene::render(float alpha) {
             if (bannerShown()) keepOut.push_back(trainingBannerRect_);
         }
         keepOut.insert(keepOut.end(), session_.drawn().begin(), session_.drawn().end());  // 2.91: training's panels
+        for (const Hud::BossTag& t : hud_.bossTags()) keepOut.push_back(t.box);          // 2.129: the bosses' floating bars
         // Nor under the arrows towards the enemies out of view (2.52, their places of the previous frame).
         keepOut.insert(keepOut.end(), enemyArrowAreas_.begin(), enemyArrowAreas_.end());
         Hud::Place sp = hud_.place(g_.ui, *world_, gs, HudElement::Splits);

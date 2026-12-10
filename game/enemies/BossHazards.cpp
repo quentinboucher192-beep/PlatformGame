@@ -439,18 +439,18 @@ void BossHazards::fixedUpdate(GameWorld& w, float dt) {
                 w.particles().emit("eruption_fire", c.at, 1.1f, {}, &c.color);
                 w.particles().emit("embers_rising", c.at + Vec2{0.0f, -8.0f}, 1.0f, {}, &c.color);
                 w.playSound("sounds/laser_fire.wav", c.at, 0.45f, 1.3f);
-                w.shake(0.08f);
+                w.shakeAt(c.at, 0.08f);  // 2.129: the world's, where it strikes
             } else if (c.rock) {
                 w.particles().emit("rock_shatter", c.at + Vec2{0.0f, -c.half}, 0.9f);
                 w.particles().emit("slam_dust", c.at, 0.8f);
                 w.playSound("sounds/golem_slam.wav", c.at, 0.5f, 1.5f);
-                w.shake(0.12f);
+                w.shakeAt(c.at, 0.12f);  // 2.129: the world's, where it lands
             } else {
                 w.particles().emit("quake_rocks", c.at, 1.0f);
                 w.particles().emit("rune_glow", c.at + Vec2{0.0f, -6.0f}, 2.0f, {}, &c.color);
                 w.particles().emit("slam_dust", c.at, 0.9f);
                 w.playSound("sounds/root_burst.wav", c.at, 0.7f, 0.7f);
-                w.shake(0.18f);
+                w.shakeAt(c.at, 0.18f);  // 2.129: the world's, where it bursts
             }
         }
         if (c.hit || c.damage <= 0.0f) continue;
@@ -487,7 +487,7 @@ void BossHazards::fixedUpdate(GameWorld& w, float dt) {
                 w.particles().emit("eruption_fire", r.at, 1.0f, {}, &r.color);
                 w.particles().emit("rune_glow", r.at + Vec2{0.0f, -10.0f}, 2.0f, {}, &r.color);
                 w.playSound("sounds/root_burst.wav", r.at, 0.55f, 1.35f);
-                w.shake(0.08f);
+                w.shakeAt(r.at, 0.08f);  // 2.129: the world's, where it bursts
             }
         }
         if (r.hit || r.damage <= 0.0f || !r.bursting() || r.burstAge > Rune::kBurst) continue;
@@ -511,7 +511,7 @@ void BossHazards::fixedUpdate(GameWorld& w, float dt) {
             w.particles().emit("slam_dust", {pr.x, pr.floor}, 1.6f);
             w.particles().emit("steam_burst", {pr.x, pr.top + 10.0f}, 0.6f);
             w.playSound("sounds/golem_slam.wav", {pr.x, pr.floor}, 0.75f, 1.25f);
-            w.shake(0.18f);
+            w.shakeAt(Vec2{pr.x, pr.floor}, 0.18f);  // 2.129: the world's, where it falls
         }
         if (pr.hit || pr.damage <= 0.0f || !pr.crushing()) continue;
         w.forEachPlayer([&](Player& p) {
@@ -546,7 +546,7 @@ void BossHazards::fixedUpdate(GameWorld& w, float dt) {
         if (!(wasFlying && m.landed())) continue;
         w.particles().emit("explosion", m.at, std::max(0.8f, m.radius / 30.0f));
         w.playSound("sounds/bomb_explode.wav", m.at, 0.7f, 1.1f);
-        w.shake(0.2f);
+        w.shakeAt(m.at, 0.2f);  // 2.129: the world's, where it lands
         w.forEachPlayer([&](Player& p) {
             if (!exposed() || m.damage <= 0.0f || !Collision::circleIntersectsRect(m.at, m.radius, p.box)) return;
             DamageInfo dmg;

@@ -99,6 +99,9 @@ struct Projectile {
     uint32_t owner = 0;         // an enemy's shot: the enemy that fired it (Enemy::uid), 0 unknown
     uint8_t origin = 0;         // an enemy's shot: HurtOrigin of what fired it
     std::string attackName;     // an enemy's shot: the attack it belongs to (its name)
+    // 2.129, display only (never read by the simulation): the player of a team whose step fired it (GameWorld::shakeActor),
+    // -1 otherwise: its blast and its blows shake that player's view only (docs/COOP.md « Secousses »).
+    int seat = -1;
 };
 
 }  // namespace cosmic

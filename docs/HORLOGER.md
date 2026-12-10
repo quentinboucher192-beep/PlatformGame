@@ -170,7 +170,9 @@ Dans les missions :
 Les gardiens sont des boss de la campagne : une embuscade de la Serre le reste pourtant (l'arène est marquée `ambush` dans
 son niveau, `CombatZoneEntity` la garde comme embuscade : ses vagues, ses flèches violettes), sans combat de boss (ni titre
 ni caméra) ; quand plusieurs gardiens parlent à la fois (leurs phases, leur rage), le HUD des raids n'affiche que le titre
-le plus récent, jamais l'un sur l'autre.
+le plus récent, jamais l'un sur l'autre. **2.129** : chaque gardien d'une embuscade a sa **barre de vie flottante** au-dessus
+de lui (nom, état, phases ; deux gardiens proches empilent leurs barres, jamais sous un panneau du HUD :
+[RAIDS.md §48](RAIDS.md#48-barre-flottante-des-boss-dembuscade--un-écran-qui-ne-tremble-que-pour-soi-2129)).
 
 Aucune meute d'ennemis hors d'une embuscade (vérifié à la génération) : ce qui ressemble à une embuscade en est une.
 

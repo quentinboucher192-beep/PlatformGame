@@ -216,7 +216,7 @@ void DreadfangRoutine::stepPins(GameWorld& w, Contributions& c, Gigaboss& g, Ene
             if (p.t < warnS) continue;
             // The claw comes down on the mark: still there, the player is nailed.
             w.particles().emit("ice_burst", p.at, 1.4f);
-            w.shake(0.3f);
+            w.shakeAt(p.at, 0.3f, &b);  // 2.129: the world's, where the claw comes down
             const Vec2 f = here(p.seat) ? w.playerAt(p.seat).feet() : Vec2{1e9f, 1e9f};
             if (std::abs(f.x - p.at.x) <= pinReach_ && std::abs(f.y - p.at.y) <= 40.0f) {
                 if (Enemy* e = w.spawnEnemy(pinEnemy_, p.at, b.facing < 0.0f)) {

@@ -997,6 +997,9 @@
   "ui/boss_arrow.png": {
    "ui/screens/GameScene.cpp": 1
   },
+  "ui/boss_tag.png": {
+   "game/gameplay/HudBossTags.cpp": 1
+  },
   "ui/enemy_arrow.png": {
    "game/gameplay/EnemyArrows.cpp": 1
   },
