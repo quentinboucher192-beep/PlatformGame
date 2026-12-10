@@ -129,6 +129,7 @@ describe("comments of the official levels", () => {
     });
 
     it("reports hide a comment until moderation, the rate limit is shared with the community", async () => {
+        const window0 = Math.floor(Date.now() / 600_000);  // the rate limit's fixed 10-minute window
         const nova = await registerPlayer("Nova");
         const c = (await api("POST", `${V}/levels/test_01/comments`, { token: nova.token, body: { body: "Spam spam" } })).body.data.comment;
         expect((await api("POST", `${V}/community/comments/${c.id}/report`, { token: nova.token, body: { reason: "spam" } })).status).toBe(403);
@@ -147,6 +148,9 @@ describe("comments of the official levels", () => {
         // 8 comments per 10 minutes in every thread (the first one counted).
         let last = 0;
         for (let i = 0; i < 8; ++i) last = (await api("POST", `${V}/levels/test_02/comments`, { token: nova.token, body: { body: "Message " + i } })).status;
+        // 2.131: a new window began during the test (the count starts again): 8 more, then refused.
+        if (last !== 429 && Math.floor(Date.now() / 600_000) !== window0)
+            for (let i = 0; i < 9 && last !== 429; ++i) last = (await api("POST", `${V}/levels/test_02/comments`, { token: nova.token, body: { body: "Encore " + i } })).status;
         expect(last).toBe(429);
     });
 });
