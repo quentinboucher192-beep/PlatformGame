@@ -181,6 +181,7 @@ public:
                 m.color = Color{124, 240, 168, 255};
                 m.progress = static_cast<float>(left) / win;
                 m.label = "BRISÉE";
+                m.look = "chain";
                 m.strong = true;
                 out.push_back(m);
             }

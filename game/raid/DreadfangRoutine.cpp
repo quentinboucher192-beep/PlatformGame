@@ -311,6 +311,7 @@ void DreadfangRoutine::marks(const GameWorld& w, const Gigaboss& g, std::vector<
                 m.area = {spanX0_, y - sweepHeight_, spanX1_ - spanX0_, sweepHeight_};
                 m.progress = std::clamp(static_cast<float>(s.t) / static_cast<float>(std::max(1, steps(sweepWarn_))), 0.0f, 1.0f);
                 m.color = kRed;
+                m.flip = s.dir < 0;  // 2.128: its wind blowing the way the blade goes
                 if (first) m.label = s.dir > 0 ? "BALAYAGE →" : "← BALAYAGE";
             } else {
                 m.kind = BossMark::Kind::Wave;
@@ -334,6 +335,7 @@ void DreadfangRoutine::marks(const GameWorld& w, const Gigaboss& g, std::vector<
                               : std::clamp(static_cast<float>(p.t) / static_cast<float>(std::max(1, steps(pinWarn_))), 0.0f, 1.0f);
         m.strong = p.nailed;
         m.label = p.nailed ? "LIBÉREZ-LE" : "GRIFFE";
+        m.look = p.nailed ? "chain" : "claw";
         out.push_back(m);
     }
     // Its chains, taut to its arm once held.
@@ -347,6 +349,7 @@ void DreadfangRoutine::marks(const GameWorld& w, const Gigaboss& g, std::vector<
                 m.width = 5.0f;
                 m.progress = 0.9f;
                 m.color = Color{170, 220, 240, 255};
+                m.look = "chain";
                 out.push_back(m);
             }
 }

@@ -33,6 +33,32 @@ Pill ambushPill(UIContext& ui, const Rect& over, int left, int total, float scre
     return p;
 }
 
+std::optional<Rect> arenaIntroBox(float screenW, float screenH, float bw, float bh, float gap, const std::vector<Rect>& titles,
+                                  const std::vector<Rect>& panels) {
+    const auto free = [&](const Rect& b) {
+        if (b.y < gap || b.bottom() > screenH - gap) return false;
+        for (const Rect& t : titles)
+            if (t.intersects(b.expanded(gap))) return false;
+        for (const Rect& p : panels)
+            if (p.intersects(b)) return false;
+        return true;
+    };
+    float top = screenH, bottom = 0.0f;  // the titles' block
+    for (const Rect& t : titles) {
+        top = std::min(top, t.y);
+        bottom = std::max(bottom, t.bottom());
+    }
+    const float x = (screenW - bw) * 0.5f;
+    std::vector<Rect> wished{{x, screenH * 0.3f, bw, bh}};
+    if (!titles.empty()) {
+        wished.push_back({x, top - gap * 2.0f - bh, bw, bh});  // over the title
+        wished.push_back({x, bottom + gap * 2.0f, bw, bh});    // under its description
+    }
+    for (const Rect& b : wished)
+        if (free(b)) return b;
+    return std::nullopt;
+}
+
 Pill coopPill(UIContext& ui, const Rect& plate, int on, int need, int ambushLeft, int ambushTotal, float screenW) {
     // 2.81.2: an ambush before it still to beat: titan 12, how many of its own (« Embuscades restantes : 1 sur 2 »).
     if (ambushLeft > 0) return ambushPill(ui, plate, ambushLeft, std::max(ambushLeft, ambushTotal), screenW);

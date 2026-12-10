@@ -530,6 +530,13 @@ de l'heure folle) ; les lianes sont des collisionneurs dynamiques « mobiles » 
 compte pas). Sa vie : celle de sa définition × `hpScale` × (1 + 0,55 × (joueurs − 1)), × la difficulté
 ([RAIDS.md §37](RAIDS.md#37-titan-13--des-décomptes-plus-de-plateformes-des-onglets-qui-ne-défilent-plus-des-gigaboss-à-leur-mesure)).
 
+Ses marques sont des textures ([RAIDS.md §47](RAIDS.md#47-les-marques-des-gigaboss-en-textures)) : le coin de ses
+cisailles en lumière de sève, ses deux lames d'acier qui se ferment avec leur traînée de coupe, la couture qui se remplit
+avant le coup ; ses graines en sceaux qui se remplissent ; l'heure folle en brume dorée où dérivent des engrenages, sous un
+cadran de laiton et de verre dont les aiguilles tournent au tempo de la serre. Les mécanismes de la Serre aussi : portail
+de réparation en tourbillon, plaques lumineuses et levier de la mission « Tenir », clés, socles, barres et panneau de la
+réparation.
+
 ### Son arène (`tools/levelgen/raid_jardinier.py`)
 
 `fight(A, z, th, objective)` dessine, à partir de `z.x` d'une zone, l'arène au format des antres (`metadata.raid.arena` :

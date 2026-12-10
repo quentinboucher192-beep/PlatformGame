@@ -579,7 +579,9 @@ export async function performMigration(ctx: Ctx, plan: MigrationPlan): Promise<M
         }
     };
     if (previousRestoreKey && previousRestoreKey !== restore?.file_key && (restore || replace))
-        await after("previous_restore", () => ctx.env.STORAGE.delete(previousRestoreKey!));
+        await after("previous_restore", async () => {
+            if (!(await copyNames(ctx, previousRestoreKey!))) await ctx.env.STORAGE.delete(previousRestoreKey!);
+        });
     let files = { removed: 0, kept: retired.length };
     await after("files", async () => {
         files = await retireFiles(ctx.env, plan.backupId, retired);
@@ -773,6 +775,11 @@ export async function getRestore(ctx: Ctx): Promise<Response> {
     return json(ctx, { restore: r ? restoreJson(r) : null });
 }
 
+/** True when a progression copy (devices.ts) still names this file: then it is the copy's, not the restore's. */
+async function copyNames(ctx: Ctx, fileKey: string): Promise<boolean> {
+    return !!(await ctx.env.DB.prepare("SELECT 1 AS x FROM progress_copies WHERE file_key = ?1 LIMIT 1").bind(fileKey).first());
+}
+
 /** GET /players/me/progress-restore/file: the copy exactly as the old computer sent it (its `files`). */
 export async function getRestoreFile(ctx: Ctx): Promise<Response> {
     const auth = await requireAuth(ctx);
@@ -809,7 +816,8 @@ export async function answerRestore(ctx: Ctx): Promise<Response> {
     }
     const res = await ctx.env.DB.prepare("DELETE FROM progress_restores WHERE player_id = ?1 AND migration_id = ?2").bind(me, r.migration_id).run();
     if (res.meta.changes) {
-        await ctx.env.STORAGE.delete(r.file_key);
+        // 2.129 (0285): a restore may name the account's own progression copy: that file stays with its copy.
+        if (!(await copyNames(ctx, r.file_key))) await ctx.env.STORAGE.delete(r.file_key);
         await audit(ctx, me, "progress_restored", { migration_id: r.migration_id, from_username: r.from_username });
     }
     return json(ctx, { restore: null });

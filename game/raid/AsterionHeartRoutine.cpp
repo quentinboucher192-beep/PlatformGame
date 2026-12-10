@@ -607,6 +607,7 @@ void AsterionHeartRoutine::marks(const GameWorld& w, const Gigaboss& g, std::vec
         m.color = l.track > 0 ? kViolet : kGold;
         m.strong = l.left <= 0 && l.track <= 0;
         if (l.track <= 0 && l.left <= steps(0.35f)) m.clip = "lance";
+        m.look = "star";
         out.push_back(m);
     }
     for (const Band& v : bands_) {
@@ -618,6 +619,8 @@ void AsterionHeartRoutine::marks(const GameWorld& w, const Gigaboss& g, std::vec
             m.color = v.comet ? kViolet : kOrange;
             m.progress = 1.0f - static_cast<float>(v.warn) / static_cast<float>(std::max(1, steps(v.comet ? chargeWarn_ : sweepWarn_)));
             m.label = v.comet ? chargeName_ : sweepName_;
+            m.look = v.comet ? "plasma" : "heat";
+            m.flip = v.dir < 0;
             out.push_back(m);
             continue;
         }
@@ -638,6 +641,7 @@ void AsterionHeartRoutine::marks(const GameWorld& w, const Gigaboss& g, std::vec
         m.progress = std::clamp(1.0f - static_cast<float>(d.left) / static_cast<float>(std::max(1, steps(rainWarn_))), 0.0f, 1.0f);
         m.color = kOrange;
         m.clip = d.left <= steps(0.35f) ? "rain" : "";
+        m.look = "fist";
         m.strong = d.left <= 0;
         out.push_back(m);
     }
@@ -648,6 +652,7 @@ void AsterionHeartRoutine::marks(const GameWorld& w, const Gigaboss& g, std::vec
         m.progress = 1.0f - static_cast<float>(q.left) / static_cast<float>(std::max(1, steps(wellWarn_)));
         m.color = kViolet;
         m.clip = "well";
+        m.look = "spiral";
         out.push_back(m);
     }
     if (tideWarn_ > 0) {
@@ -657,6 +662,7 @@ void AsterionHeartRoutine::marks(const GameWorld& w, const Gigaboss& g, std::vec
         m.progress = 1.0f - static_cast<float>(tideWarn_) / static_cast<float>(std::max(1, steps(tideWarnS_)));
         m.color = kOrange;
         m.label = tideName_ + " · " + secs(tideWarn_);
+        m.look = "tide";
         out.push_back(m);
     }
     // The anchors of its supernova (phase 4): lit while it charges, the ring of its charge around it.

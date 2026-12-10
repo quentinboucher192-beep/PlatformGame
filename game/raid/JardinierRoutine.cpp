@@ -643,6 +643,7 @@ void JardinierRoutine::marks(const GameWorld& w, const Gigaboss& g, std::vector<
             m.progress = std::clamp(static_cast<float>(v.t) / static_cast<float>(std::max(1, milli(grow_))), 0.0f, 1.0f);
             m.strong = m.progress > 0.7f;
             m.clip = "seed";
+            m.look = "seed";
             m.color = kLeaf;
             out.push_back(m);
             continue;

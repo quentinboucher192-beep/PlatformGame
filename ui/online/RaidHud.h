@@ -16,6 +16,7 @@
 // Display only: nothing here takes part in the simulation.
 
 #include <algorithm>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -92,6 +93,11 @@ Pill coopPill(UIContext& ui, const Rect& plate, int on, int need, int ambushLeft
 /// Titan 12: the pill over a shut ambush gate's door (`over`: its rectangle on the screen): « Embuscades restantes : 1 sur
 /// 2 », measured, above it, inside [0, screenW].
 Pill ambushPill(UIContext& ui, const Rect& over, int left, int total, float screenW);
+/// 2.129: the card of a gigaboss's arena while its whole is shown (bw x bh), never over the gigaboss's title waking at the
+/// same time (`titles`: its name and its description, as the HUD measured them) nor a panel of the HUD: at 30 % of the
+/// screen's height, else just over the titles, else just under them; nullopt when no place is free (the title says it).
+std::optional<Rect> arenaIntroBox(float screenW, float screenH, float bw, float bh, float gap, const std::vector<Rect>& titles,
+                                  const std::vector<Rect>& panels);
 /// The objectives: each line wrapped (3 lines at most), what does not fit counted in a last line.
 void drawObjectives(UIContext& ui, const Rect& r, float k, const std::string& title, const std::vector<Line>& lines);
 /// The alerts from the top of `r` (2 lines each); the boxes drawn (for the arrows to keep clear).

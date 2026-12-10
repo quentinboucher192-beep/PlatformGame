@@ -169,6 +169,7 @@ public:
             m.strong = q.track <= 0;
             m.clip = m.strong ? "gulp" : "";
             m.label = m.strong ? "GUEULE" : "";
+            m.look = "maw";
             out.push_back(m);
         }
         if (!held_.empty()) {
@@ -178,6 +179,7 @@ public:
             m.kind = BossMark::Kind::Zone;
             m.area = stomach_;
             m.color = kViolet;
+            m.look = "stomach";
             m.strong = true;
             m.progress = 1.0f - static_cast<float>(left) / static_cast<float>(std::max(1, steps(digest_)));
             m.label = "AVALÉ · " + std::to_string(static_cast<int>(std::ceil(static_cast<float>(left) / static_cast<float>(kSimHz)))) + " s";

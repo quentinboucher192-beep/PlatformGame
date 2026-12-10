@@ -73,6 +73,11 @@ struct BossMark {
     bool flip = false;               // the clip mirrored (a blade or a wave going west)
     bool soft = false;               // Zone: tinted only (no outline: a whole arena's tint)
     std::string sheet;               // Clip: an animation of its own (its path), "" the gigaboss's effects sheet (rules().fx)
+    // 2.129, display only (docs/RAIDS.md « Les marques des gigaboss en textures »): its texture, when not its boss's own:
+    // a Zone's nappe (wind, field, cracks, acid, stomach, heat, plasma, time; « tide »: heat and the crest of a tide), a
+    // Target's glyph (claw, heart, eye, chain, maw, spiral, seed, knot, star, fist, rib, gear; "" none), a Beam's strip
+    // (gaze, aim, chain). Zone: `flip` the way it sweeps (west).
+    std::string look;
 };
 
 /// A line of the objectives panel (its mark, its text, its colour).

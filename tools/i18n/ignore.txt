@@ -485,3 +485,10 @@ ralenti
 by
 edit
 frost
+dial
+dreadfang
+graviton
+heartbreaker
+skullmaw
+titanus
+voidworm
