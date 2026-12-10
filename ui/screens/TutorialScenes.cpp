@@ -114,12 +114,12 @@ void drawBip(Renderer& r, Vec2 c, float size, float time, float alpha) {
     // The light of its antenna (1.4 of its half body above its centre), blinking.
     const float blink = 0.6f + 0.4f * std::sin(time * 5.0f);
     r.drawGlow({c.x, c.y - s * 1.4f}, s * 0.5f, kGold.withAlphaF(0.5f * blink * alpha));
-    // Its drawing (ui/bip.png: its body 9 px of half width in its frame, centred), eyes shut every few seconds.
+    // Its drawing (ui/bip.png, smooth: its body 27 px of half width in its 96-px frame, centred), eyes shut every few seconds.
     const bool shut = std::fmod(time, 3.6f) > 3.45f;
     std::shared_ptr<Texture> tex;
     Rect src;
-    if (alpha <= 0.0f || !sheetFrame("animations/bip.json", shut ? "bip_blink" : "bip", false, tex, src)) return;
-    const float w = src.w * s / 9.0f, h = src.h * s / 9.0f;
+    if (alpha <= 0.0f || !sheetFrame("animations/bip.json", shut ? "bip_blink" : "bip", true, tex, src)) return;
+    const float w = src.w * s / 27.0f, h = src.h * s / 27.0f;
     r.drawTexture(*tex, &src, {c.x - w * 0.5f, c.y - h * 0.5f, w, h}, Color::white().withAlphaF(alpha), BlendMode::Alpha);
 }
 

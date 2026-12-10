@@ -284,22 +284,25 @@ TEST_CASE("world fx: the sheets hold every clip the game draws, they are their g
         CHECK(j.has_value());
         if (j) CHECK(AnimationSet::fromJson(*j, "revive_fx")->clip("fill")->frameCount() == 24);
     }
-    // The cosmetics read the soft shape k at x = 64 k of one row (ui/screens/CosmeticFx.cpp, SoftShape).
-    {
-        const auto j = FileUtil::loadJson(Paths::assetsDir() / "animations" / "cosmetic_soft.json");
+    // The cosmetics read the soft shape k at x = 64 k of one row, and the ring k at x = 128 k of another
+    // (ui/screens/CosmeticFx.cpp, SoftShape and kRingRatios).
+    const auto rowOrder = [](const char* sheet, const std::vector<std::string>& order, float frame) {
+        const auto j = FileUtil::loadJson(Paths::assetsDir() / "animations" / sheet);
         CHECK(j.has_value());
-        const auto set = j ? AnimationSet::fromJson(*j, "cosmetic_soft") : nullptr;
+        const auto set = j ? AnimationSet::fromJson(*j, sheet) : nullptr;
         CHECK(set != nullptr);
-        const char* const order[] = {"dot", "ring", "ring_thick", "line", "star"};
-        for (int k = 0; set && k < 5; ++k) {
+        for (size_t k = 0; set && k < order.size(); ++k) {
             const AnimationClip* c = set->clip(order[k]);
             CHECK(c != nullptr);
             if (!c) continue;
             const Rect r = set->frameRect(*c, 0);
-            CHECK(r.x == 64.0f * static_cast<float>(k));
+            CHECK(r.x == frame * static_cast<float>(k));
             CHECK(r.y == 0.0f);
+            CHECK(r.w == frame);
         }
-    }
+    };
+    rowOrder("cosmetic_soft.json", {"dot", "line", "star"}, 64.0f);
+    rowOrder("cosmetic_rings_soft.json", {"ring_0", "ring_1", "ring_2", "ring_3", "ring_4", "ring_5"}, 128.0f);
     if (!fs::exists(Paths::installDir() / "tools" / "assetgen" / "characters" / "world_fx.py")) return;
     if (std::system("python3 -c \"import numpy, PIL\" > " COSMIC_WF_NULL " 2>&1") != 0) {
         std::printf("  (python3 + numpy + Pillow absents : vérification du générateur du lot D sautée)\n");

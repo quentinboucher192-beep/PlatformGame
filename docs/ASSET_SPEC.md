@@ -536,7 +536,7 @@ What the world still drew with raw shapes besides the bosses (§ 17) and the rai
 sizes, pivots and clips) through `game/gameplay/WorldFx.h`: the revivals (cooperation and raids: the soul, its strand
 toward the helper, its mark on the ground, the seal that fills), the objects of the levels (bubble, ember perch, crypt
 altar, conveyor, press, valve, receptor timer, power gate beam, laser warning, updraft), the powers (ice block, frost
-nova, grapple rope, triblade, recall beacon, maléfice, decoy, scan), the clockwork (winding key, hour clock, time loop,
+nova, grapple rope, triblade, recall beacon, maléfice, decoy and its scan lines), the clockwork (winding key, hour clock, time loop,
 suspended second), the egg timer, the cosmetics' trails and victories (`ui/screens/CosmeticFx.cpp`: the colours chosen
 in the administration tint the white shapes), Bip and the « z » of the sleeping creatures of the tutorial.
 `tests/test_world_fx.cpp` reads every source of `game/` and the converted functions of the interface (comments and
@@ -550,8 +550,9 @@ debug view, the full-screen background and flash, the liquids and the arrows of 
 | `sprites/objects/level_parts` | 16x16 | [8,8] | pixel art: `ember_l`, `ember_m` 2, `ember_r`, `ember_seam` 4, `ember_flame` 4, `belt` (16x8, scrolled), `roller` (8x8), `lamp` 2 (housing, lens tinted by the game), `press_lamp` 2, `needle` (pivot 4,3.5), `ice` (nine-slice, border 6) |
 | `sprites/objects/level_parts_tall` | 16x32 | [8,32] | `housing_l`, `housing_m`, `housing_r`, `cylinder` (10x22 at the top) |
 | `sprites/objects/crypt_altar` | 48x40 | [24,40] | `altar`, `runes` 3, `eyes`, `candle`, `valve` |
-| `ui/bip` | 32x32 | [16,16] | `bip`, `bip_blink` (its body 9 px of half width, centred) |
-| `sprites/fx/cosmetic_soft` | 64x64 | [32,32] | one row, read at x = 64 k: `dot`, `ring`, `ring_thick` (radius 26), `line`, `star` |
+| `ui/bip` | 96x96 | [48,48] | smooth, linear filtering: `bip`, `bip_blink` (its body 27 px of half width, centred) |
+| `sprites/fx/cosmetic_soft` | 64x64 | [32,32] | one row, read at x = 64 k: `dot`, `line`, `star` |
+| `sprites/fx/cosmetic_rings_soft` | 128x128 | [64,64] | one row, read at x = 128 k: `ring_0` to `ring_5` (radius 58, a band of 0.0125, 0.025, 0.05, 0.1, 0.2, 0.4 of it: the game picks the nearest thickness, so that a ring keeps it at any size) |
 
 ---
 

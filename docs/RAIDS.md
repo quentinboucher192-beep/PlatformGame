@@ -4708,6 +4708,28 @@ la liste des sources : [COOP.md, « Secousses de l'écran »](COOP.md#secousses-
 Affichage seulement : `kSimulationVersion`, `kCoopSimulationVersion`, `kRankingGeneration`, `TITAN_REVISION` et les
 empreintes ne changent pas.
 
+## 49. Les réanimations et le reste du monde en textures (lot D)
+
+Après les attaques des boss et les marques des gigaboss (§ 47), le reste du monde ne dessine plus de forme brute
+(rectangle, ligne, cercle, triangle, arc) : des **textures** générées par `tools/assetgen/characters/world_fx.py`
+(déterministe, `--check` ; planches `revive_fx`, `object_fx`, `level_parts`, `level_parts_tall`, `crypt_altar`, `bip`,
+`cosmetic_soft`, `cosmetic_rings_soft`, [ASSET_SPEC.md §18](ASSET_SPEC.md#18-2128-the-worlds-other-drawings-as-textures-lot-d)), dessinées par
+`game/gameplay/WorldFx.h` et `AttackFx`, avec des lueurs douces.
+
+| Quoi | Avant | Maintenant |
+|---|---|---|
+| Réanimation (coopération et raids) | cercles, arc de progression, trait vers l'aidant | âme qui ondule (`soul`), fil d'âme vers celui qui relève (`strand`), ancre au sol, **sceau** qui se remplit en 24 pas depuis le haut (`fill`), bulles « à terre » / « relève » en capsules (`markart::pill`) |
+| Objets des niveaux | rectangles, traits, cercles | bulle et son éclatement, perchoir de braise (tuiles, fissures, flammes), autel de la Liche (runes, yeux, bougies), tapis et rouleaux, bâti et vérin des presses, vanne et son aiguille, minuteur du récepteur, rayon des barrières de pouvoir, alerte des lasers, courants ascendants |
+| Pouvoirs | rectangles, cercles, triangles | bloc de glace en neuf parties, nova de givre, corde du grappin, trilame (trois lames), balise du rappel, maléfice (runes, entrave), leurre (socle, lignes de balayage, temps restant) |
+| Horlogerie, œufs | points, traits, cercles | perles de la clé, heures de l'horloge, coins de la boucle de temps, seconde suspendue (zone douce), minuteur d'un œuf |
+| Cosmétiques | cercles, traits, étoiles | traînées et effets de victoire en formes douces (`cosmetic_soft`, anneaux de l'épaisseur voulue à toute taille : `cosmetic_rings_soft`), teintées par les couleurs choisies (aussi celles de l'administration) |
+| Tutoriel | rectangles arrondis, traits | Bip (`ui/bip.png`, ses yeux qui clignent), les « z » des créatures endormies, la bulle et les traînées de vitesse des cartes |
+
+`tests/test_world_fx.cpp` relit **toutes** les sources de `game/` et les fonctions converties de l'interface
+(commentaires et contours de l'éditeur ôtés) et échoue sur une forme brute hors de sa liste explicite, chacune avec sa
+raison : le HUD et les cadres d'avatar (interface), la vue de débogage, le fond et l'éclair qui remplissent l'écran, les
+liquides et les flèches (d'autres travaux). Affichage seulement : aucune empreinte, aucune version de simulation ne change.
+
 ---
 
 [← Retour à l'accueil (README)](../README.md)

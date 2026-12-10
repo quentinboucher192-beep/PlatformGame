@@ -330,8 +330,9 @@ def sheets():
             ("level_parts", 16, 16, [8, 8], "sprites/objects", P.level_parts_clips(), 8),
             ("level_parts_tall", 16, 32, [8, 32], "sprites/objects", P.tall_clips(), 4),
             ("crypt_altar", 48, 40, [24, 40], "sprites/objects", P.altar_clips(), 4),
-            ("bip", 32, 32, [16, 16], "ui", P.bip_clips(), 2),
-            ("cosmetic_soft", S, S, [32, 32], "sprites/fx", P.cosmetic_clips(), 5)]
+            ("bip", 96, 96, [48, 48], "ui", P.bip_clips(), 2),
+            ("cosmetic_soft", S, S, [32, 32], "sprites/fx", P.cosmetic_clips(), 3),
+            ("cosmetic_rings_soft", P.RING_FRAME, P.RING_FRAME, [64, 64], "sprites/fx", P.cosmetic_ring_clips(), 6)]
 
 
 _CACHE = {}
@@ -360,8 +361,9 @@ TITLES = {"revive_fx": "Réanimations : âme, cœur, fil d'âme, sceau, ancre au
           "level_parts": "Perchoir de braise, tapis, rouleau, lampes, aiguille, glace (16x16)",
           "level_parts_tall": "Bâti de la presse et vérin (16x32)",
           "crypt_altar": "Autel de la Liche, runes, yeux, bougie ; vanne de la fonderie (48x40)",
-          "bip": "Bip (32x32)",
-          "cosmetic_soft": "Cosmétiques : point, anneau fin, anneau épais, trait, étoile (64x64, une rangée)"}
+          "bip": "Bip (96x96, lisse)",
+          "cosmetic_soft": "Cosmétiques : point, trait, étoile (64x64, une rangée)",
+          "cosmetic_rings_soft": "Cosmétiques : anneaux, du plus fin au plus épais (128x128, une rangée)"}
 
 
 def review(path):

@@ -13,7 +13,7 @@
   (runes 3: white, tinted with the light of the Liche's phase), its eyes (eyes: white, tinted), a candle of soul fire
   (candle, wax only: its flame is a light), the pipe of a valve of the foundry (valve: 32x32 inside the frame) and its
   gauge's face.
-* bip (ui/bip.png, 32x32 pixel art, pivot [16, 16]): Bip, the helper of the tutorial (bip: eyes open, bip_blink),
+* bip (ui/bip.png, 96x96, smooth: linear filtering, pivot [48, 48]): Bip, the helper of the tutorial (bip: eyes open, bip_blink),
   drawn in the world and on the tutorial's cards.
 """
 import math
@@ -200,11 +200,25 @@ def sleep_z():
     return [W.white(np.clip(a, 0.0, 1.0) * W.window(x, y, 2.0))]
 
 
-def cosmetic_ring(sigma):
-    x, y = W.grid()
-    rr = np.hypot(x - C0, y - C0)
-    a = W.gauss(rr - 26.0, sigma) + W.gauss(rr - 26.0, sigma * 2.6) * 0.2
-    return W.white(np.clip(a, 0.0, 1.0) * W.window(x, y, 1.5))
+RING_FRAME = 128   # the rings of the cosmetics: their frame,
+RING_R = 58.0      # their radius,
+RING_RATIOS = (0.0125, 0.025, 0.05, 0.1, 0.2, 0.4)  # and their bands' thicknesses, of the radius (the game picks the nearest)
+
+
+def cosmetic_ring(ratio):
+    """A ring of radius 58 in a 128-px frame, its band `ratio` of the radius thick (solid, antialiased), a faint glow:
+    drawn at any size, a ring keeps its thickness through the frame of the nearest ratio."""
+    x, y = W.grid(RING_FRAME, RING_FRAME)
+    c = RING_FRAME / 2.0
+    d = np.abs(np.hypot(x - c, y - c) - RING_R)
+    half = RING_R * ratio / 2.0
+    a = W.sstep(half + 0.7, half - 0.7, d) + W.gauss(d, max(1.2, half * 1.6)) * 0.16
+    return W.white(np.clip(a, 0.0, 1.0) * W.window(x, y, 2.0, RING_FRAME, RING_FRAME))
+
+
+def cosmetic_ring_clips():
+    """One row, frame k at x = 128 k: ring_0 (the thinnest) to ring_5."""
+    return [("ring_%d" % k, [cosmetic_ring(r)], {"fps": 1}) for k, r in enumerate(RING_RATIOS)]
 
 
 def cosmetic_line():
@@ -231,9 +245,8 @@ def cosmetic_star():
 
 def cosmetic_clips():
     """The soft shapes of the cosmetics (trails, victories) in ONE row, in this order (the game reads frame k at
-    x = 64 k): 0 dot, 1 thin ring, 2 thick ring, 3 line, 4 star."""
-    return [("dot", orb(), {"fps": 1}), ("ring", [cosmetic_ring(1.0)], {"fps": 1}), ("ring_thick", [cosmetic_ring(2.6)], {"fps": 1}),
-            ("line", [cosmetic_line()], {"fps": 1}), ("star", [cosmetic_star()], {"fps": 1})]
+    x = 64 k): 0 dot, 1 line, 2 star. Their rings: cosmetic_ring_clips."""
+    return [("dot", orb(), {"fps": 1}), ("line", [cosmetic_line()], {"fps": 1}), ("star", [cosmetic_star()], {"fps": 1})]
 
 
 def object_fx_clips():
@@ -646,53 +659,69 @@ def altar_clips():
             ("candle", candle(), {"fps": 1}), ("valve", valve(), {"fps": 1})]
 
 
-# ============================================================================ Bip (32 x 32)
-MINT = (143, 243, 234, 255)
-MINT_D = (96, 204, 196, 255)
-INK = (42, 33, 80, 255)
-PINK = (255, 179, 217, 255)
-GOLD = (255, 210, 122, 255)
+# ============================================================================ Bip (96 x 96, smooth)
+MINT = (143, 243, 234)
+INK = (42, 33, 80)
+PINK = (255, 179, 217)
+GOLD = (255, 210, 122)
+BIP = 96          # its frame
+BIP_HALF = 27.0   # half the width of its body (the game: ui/screens/TutorialScenes.cpp, kBipHalf)
 
 
-def rounded(img, x0, y0, x1, y1, r, c):
-    h, w = img.shape[:2]
-    ys, xs = np.mgrid[0:h, 0:w]
-    px, py = xs + 0.5, ys + 0.5
-    dx = np.maximum(np.maximum(x0 + r - px, px - (x1 - r)), 0.0)
-    dy = np.maximum(np.maximum(y0 + r - py, py - (y1 - r)), 0.0)
-    m = (dx * dx + dy * dy <= r * r) & (px >= x0) & (px <= x1) & (py >= y0) & (py <= y1)
-    img[m] = c
+def box_sd(x, y, cx, cy, hw, hh, r):
+    """Signed distance to a rounded rectangle (negative inside)."""
+    qx = np.abs(x - cx) - (hw - r)
+    qy = np.abs(y - cy) - (hh - r)
+    return np.hypot(np.maximum(qx, 0.0), np.maximum(qy, 0.0)) + np.minimum(np.maximum(qx, qy), 0.0) - r
+
+
+def cover(sd):
+    """Antialiased coverage of a shape from its signed distance (one pixel of edge)."""
+    return np.clip(0.5 - sd, 0.0, 1.0)
 
 
 def bip(blink):
-    """Bip as drawn before with shapes, in pixels: its antenna and its light, its round body, its screen of a face, two
-    eyes (a line when it blinks), pink cheeks. The frame's centre is its body's centre."""
-    img = blank(32, 32)
-    s = 9.0  # half its body
-    c = 16.0
-    # Antenna.
-    fill(img, 15, 3, 17, 9, INK)
-    disc(img, 16.0, 3.5, 2.2, INK)
-    disc(img, 16.0, 3.5, 1.5, GOLD)
-    put(img, 15, 2, (255, 240, 200, 255))
-    # Body: an ink edge, mint, a darker belly line.
-    rounded(img, c - s - 1, c - s * 0.85 - 1, c + s + 1, c + s * 0.85 + 1, s * 0.6, INK)
-    rounded(img, c - s, c - s * 0.85, c + s, c + s * 0.85, s * 0.5, MINT)
-    fill(img, int(c - s + 2), int(c + s * 0.85 - 2), int(c + s - 2), int(c + s * 0.85 - 1), MINT_D)
-    put(img, int(c - s + 2), int(c - s * 0.85 + 2), (220, 255, 250, 255))
+    """Bip as the tutorial drew it with shapes, smooth (drawn with linear filtering): its antenna and its light, its
+    rounded body edged with ink, its screen of a face, two eyes (a line when it blinks), pink cheeks. Its body's centre is
+    the frame's centre; its body is 2 x 27 px wide."""
+    y, x = np.mgrid[0:BIP, 0:BIP].astype(np.float64) + 0.5
+    s, c = BIP_HALF, BIP / 2.0
+    rgb = np.zeros((BIP, BIP, 3))
+    alpha = np.zeros((BIP, BIP))
+
+    def over(cov, col, a=1.0):
+        k = np.clip(cov, 0.0, 1.0) * a
+        rgb[...] = rgb * (1.0 - k[..., None]) + np.array(col, np.float64)[None, None, :] * k[..., None]
+        alpha[...] = alpha + k * (1.0 - alpha)
+
+    top = c - s * 0.85
+    # Antenna: its stalk, its light (a gold bulb with a pale glint).
+    over(cover(box_sd(x, y, c, top - s * 0.25, max(1.0, s * 0.06), s * 0.25, 0.0)), INK)
+    bulb = np.hypot(x - c, y - (c - s * 1.4))
+    over(cover(bulb - s * 0.18 - 1.0), INK)
+    over(cover(bulb - s * 0.18), GOLD)
+    over(cover(np.hypot(x - (c - 1.4), y - (c - s * 1.4 - 1.4)) - 1.3), (255, 246, 220), 0.9)
+    # Body: an ink edge, mint, a soft light on its top left.
+    edge = s * 0.12
+    over(cover(box_sd(x, y, c, c, s + edge, s * 0.85 + edge, s * 0.55)), INK)
+    over(cover(box_sd(x, y, c, c, s, s * 0.85, s * 0.48)), MINT)
+    over(cover(box_sd(x, y, c - s * 0.55, top + s * 0.22, s * 0.22, s * 0.07, s * 0.07)), (225, 255, 250), 0.8)
     # Face screen.
-    rounded(img, c - s * 0.72, c - s * 0.52, c + s * 0.72, c + s * 0.43, s * 0.3, INK)
+    over(cover(box_sd(x, y, c, c - s * 0.045, s * 0.72, s * 0.475, s * 0.3)), INK)
     for side in (-1.0, 1.0):
-        ex = c + side * s * 0.32
-        ey = c - s * 0.05
+        ex, ey = c + side * s * 0.32, c - s * 0.05
         if blink:
-            fill(img, int(ex - 1.5), int(ey), int(ex + 1.5), int(ey + 1), MINT)
+            over(cover(box_sd(x, y, ex, ey, s * 0.13, max(0.75, s * 0.04), max(0.75, s * 0.04))), MINT)
         else:
-            rounded(img, ex - 1.0, ey - 1.6, ex + 1.0, ey + 1.6, 0.9, MINT)
+            over(cover(box_sd(x, y, ex, ey, s * 0.1, s * 0.17, s * 0.1)), MINT)
     # Cheeks.
     for side in (-1.0, 1.0):
-        disc(img, c + side * s * 0.78, c + s * 0.35, 1.2, PINK)
-    return img
+        over(cover(np.hypot(x - (c + side * s * 0.78), y - (c + s * 0.35)) - s * 0.12), PINK, 0.9)
+    out = np.zeros((BIP, BIP, 4), np.uint8)
+    out[..., :3] = np.round(np.clip(rgb, 0.0, 255.0)).astype(np.uint8)
+    out[..., 3] = np.round(np.clip(alpha, 0.0, 1.0) * 255.0).astype(np.uint8)
+    out[out[..., 3] == 0] = 0
+    return out
 
 
 def bip_clips():

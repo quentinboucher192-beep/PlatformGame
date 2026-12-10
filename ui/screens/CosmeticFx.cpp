@@ -47,14 +47,19 @@ std::function<std::shared_ptr<Texture>(const std::string&)> g_cosmeticTextures; 
 
 /// Lot D of the textures: the soft shapes of the trails and the victories are white frames of one row
 /// (sprites/fx/cosmetic_soft.png, tools/assetgen/characters/world_fx.py), tinted with the cosmetic's colours
-/// (an admin's recolour too). Frame k at x = 64 k: dot, thin ring, thick ring, line, star.
-enum SoftShape { kSoftDot, kSoftRing, kSoftRingThick, kSoftLine, kSoftStar, kSoftCount };
+/// (an admin's recolour too). Frame k at x = 64 k: dot, line, star.
+enum SoftShape { kSoftDot, kSoftLine, kSoftStar, kSoftCount };
 constexpr float kSoftFrame = 64.0f;
 constexpr float kSoftDotR = 20.0f;   // the dot: solid to 18 px of its 32, soft to 24
-constexpr float kSoftRingR = 26.0f;  // the rings' radius
 constexpr float kSoftStarR = 26.0f;  // the star's points
 constexpr float kSoftLineEnd = 58.0f / 64.0f;  // the line fades over its 6 px at each end
 constexpr float kSoftLineFwhm = 4.7f;          // the line's core at half height (px of 64)
+/// Their rings (sprites/fx/cosmetic_rings_soft.png): radius 58 of a 128-px frame, a band of each of these thicknesses
+/// (of the radius) so that a ring keeps its thickness at any size; frame k at x = 128 k.
+constexpr float kRingFrame = 128.0f;
+constexpr float kRingR = 58.0f;
+constexpr float kRingRatios[] = {0.0125f, 0.025f, 0.05f, 0.1f, 0.2f, 0.4f};
+constexpr int kRingCount = static_cast<int>(sizeof(kRingRatios) / sizeof(kRingRatios[0]));
 
 /// The soft frame `k` and its texture (linear filtering); false: the sheet is missing (nothing is drawn).
 bool softShape(int k, std::shared_ptr<Texture>& tex, Rect& src) {
@@ -62,6 +67,21 @@ bool softShape(int k, std::shared_ptr<Texture>& tex, Rect& src) {
     tex = g_cosmeticTextures("sprites/fx/cosmetic_soft.png");
     if (!tex || tex->width() < static_cast<int>(kSoftFrame) * kSoftCount) return false;
     src = {kSoftFrame * static_cast<float>(k), 0.0f, kSoftFrame, kSoftFrame};
+    return true;
+}
+
+/// The ring frame whose band is nearest `thickness / radius` (in ratio), and its texture.
+bool ringShape(float ratio, std::shared_ptr<Texture>& tex, Rect& src) {
+    if (!g_cosmeticTextures) return false;
+    tex = g_cosmeticTextures("sprites/fx/cosmetic_rings_soft.png");
+    if (!tex || tex->width() < static_cast<int>(kRingFrame) * kRingCount) return false;
+    int best = 0;
+    float bestD = 1e9f;
+    for (int k = 0; k < kRingCount; ++k) {
+        const float d = std::fabs(std::log(std::max(ratio, 1e-4f) / kRingRatios[k]));
+        if (d < bestD) bestD = d, best = k;
+    }
+    src = {kRingFrame * static_cast<float>(best), 0.0f, kRingFrame, kRingFrame};
     return true;
 }
 
@@ -94,9 +114,19 @@ struct Canvas {
         const float side = 2.0f * radius * (kSoftFrame * 0.5f) / kSoftDotR;
         soft(kSoftDot, p, {side, side}, c, b);
     }
+    /// A ring of `radius` and `thickness` world px (screen: scaled): the ring frame of the nearest thickness.
     void ring(Vec2 p, float radius, float thickness, Color c) const {
-        const float side = 2.0f * radius * (kSoftFrame * 0.5f) / kSoftRingR;
-        soft(thickness > radius * 0.18f ? kSoftRingThick : kSoftRing, p, {side, side}, c, world ? BlendMode::Alpha : BlendMode::Additive);
+        std::shared_ptr<Texture> tex;
+        Rect src;
+        if (c.a == 0 || radius <= 0.0f || !ringShape(thickness / radius, tex, src)) return;
+        const float side = 2.0f * radius * (kRingFrame * 0.5f) / kRingR;
+        const BlendMode b = world ? BlendMode::Alpha : BlendMode::Additive;
+        if (world) {
+            r.drawWorldTexture(*tex, &src, Rect::fromCenter(p, {side, side}), c, b);
+        } else {
+            const float s = side * scale;
+            r.drawTexture(*tex, &src, {p.x - s * 0.5f, p.y - s * 0.5f, s, s}, c, b);
+        }
     }
     /// `a` and `b` are already where they are drawn (world, or screen pixels); `thickness` world px (screen: scaled).
     void line(Vec2 a, Vec2 b, Color c, float thickness) const {

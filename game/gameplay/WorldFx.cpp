@@ -20,7 +20,7 @@ struct SheetInfo {
 };
 constexpr SheetInfo kSheets[] = {
     {"animations/revive_fx.json", true},  {"animations/object_fx.json", true}, {"animations/level_parts.json", false},
-    {"animations/level_parts_tall.json", false}, {"animations/crypt_altar.json", false}, {"animations/bip.json", false},
+    {"animations/level_parts_tall.json", false}, {"animations/crypt_altar.json", false}, {"animations/bip.json", true},
 };
 static_assert(sizeof(kSheets) / sizeof(kSheets[0]) == static_cast<size_t>(WorldFx::Sheet::Count));
 
@@ -331,7 +331,8 @@ const std::vector<std::pair<std::string, std::vector<std::pair<std::string, int>
         {"animations/crypt_altar.json", {{"altar", 1}, {"runes", 3}, {"eyes", 1}, {"candle", 1}, {"valve", 1}}},
         {"animations/bip.json", {{"bip", 1}, {"bip_blink", 1}}},
         // The cosmetics (ui/screens/CosmeticFx.cpp) read frame k of this row at x = 64 k: their order is checked too.
-        {"animations/cosmetic_soft.json", {{"dot", 1}, {"ring", 1}, {"ring_thick", 1}, {"line", 1}, {"star", 1}}},
+        {"animations/cosmetic_soft.json", {{"dot", 1}, {"line", 1}, {"star", 1}}},
+        {"animations/cosmetic_rings_soft.json", {{"ring_0", 1}, {"ring_1", 1}, {"ring_2", 1}, {"ring_3", 1}, {"ring_4", 1}, {"ring_5", 1}}},
     };
     return v;
 }

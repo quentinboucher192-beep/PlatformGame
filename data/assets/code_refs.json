@@ -42,6 +42,9 @@
    "game/raid/ColosseRoutine.cpp": 1,
    "ui/screens/RaidSheetSketch.cpp": 1
   },
+  "animations/cosmetic_rings_soft.json": {
+   "game/gameplay/WorldFx.cpp": 1
+  },
   "animations/cosmetic_soft.json": {
    "game/gameplay/WorldFx.cpp": 1
   },
@@ -859,6 +862,9 @@
   },
   "sprites/fx/asterion_supernova.png": {
    "ui/screens/CosmeticFx.cpp": 2
+  },
+  "sprites/fx/cosmetic_rings_soft.png": {
+   "ui/screens/CosmeticFx.cpp": 1
   },
   "sprites/fx/cosmetic_soft.png": {
    "ui/screens/CosmeticFx.cpp": 1

@@ -329,8 +329,9 @@ WORLD_SHEETS = {
                     {"ember_seam", "ember_flame"}),
     "level_parts_tall": ("sprites/objects", 16, 32, [8, 32], [("housing_l", 1), ("housing_m", 1), ("housing_r", 1), ("cylinder", 1)], set()),
     "crypt_altar": ("sprites/objects", 48, 40, [24, 40], [("altar", 1), ("runes", 3), ("eyes", 1), ("candle", 1), ("valve", 1)], set()),
-    "bip": ("ui", 32, 32, [16, 16], [("bip", 1), ("bip_blink", 1)], set()),
-    "cosmetic_soft": ("sprites/fx", 64, 64, [32, 32], [("dot", 1), ("ring", 1), ("ring_thick", 1), ("line", 1), ("star", 1)], set()),
+    "bip": ("ui", 96, 96, [48, 48], [("bip", 1), ("bip_blink", 1)], set()),
+    "cosmetic_soft": ("sprites/fx", 64, 64, [32, 32], [("dot", 1), ("line", 1), ("star", 1)], set()),
+    "cosmetic_rings_soft": ("sprites/fx", 128, 128, [64, 64], [("ring_%d" % _k, 1) for _k in range(6)], set()),
 }
 for _id, (_dir, _w, _h, _pv, _clips, _loop) in WORLD_SHEETS.items():
     ANIMS[_id] = (_w, _h, _pv, _clips, {}, {})
