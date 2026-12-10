@@ -257,14 +257,18 @@ def heat_acid(k):
 
 
 def heat_embers(k):
-    """A bed of embers under the ash: coals breathing one by one, dark gaps between them."""
+    """A bed of embers under the ash: dark lumps of ash, the fire glowing in the seams between
+    them, a few coals breathing one by one."""
     f1, f2, ids = worley(5, 9501, k, wobble=0.6)
     rng = np.random.default_rng(9511)
     ph = rng.random(25)[ids]
+    hot = (rng.random(25) > 0.72)[ids]
     breath = 0.5 + 0.5 * np.sin(TAU * (k / N + ph))
-    coal = np.clip((f2 - f1) / 5.0, 0, 1)
+    seam = np.clip(1 - (f2 - f1) / 1.6, 0, 1) ** 1.5
+    coal = np.clip((f2 - f1) / 5.0, 0, 1) * hot
     grain = fbm(F, [16, 8, 4], 9521)
-    return np.clip(coal * (0.25 + 0.55 * breath) * (0.7 + 0.5 * grain) + 0.08 * grain, 0, 1)
+    t = 0.05 + seam * (0.3 + 0.35 * breath) + coal * (0.2 + 0.45 * breath) * (0.7 + 0.5 * grain) + 0.06 * grain
+    return np.clip(t, 0, 1)
 
 
 BONES = None
@@ -344,11 +348,13 @@ def surface(look, k):
     heat = HEAT[look](k)
     if look == "souls":
         heat = np.roll(heat, 8, axis=0)
+    elif look == "embers":
+        heat = np.roll(heat, 8, axis=0) * 0.9  # the ash bed goes on under its crest, as dark
     else:
         # Calmer than its body (which is drawn in two layers under it): the light near its surface.
         calm = swirl(fbm(F, [32, 16], 9001 + LOOKS.index(look)), k, 2.0, fbm(F, [32], 9003) * 2.0)
         heat = 0.45 * heat + 0.55 * (0.3 + 0.4 * calm)
-    t = np.clip(heat + 0.22 * np.clip(1 - d / 22.0, 0, 1), 0, 1)
+    t = np.clip(heat + (0.06 if look == "embers" else 0.22) * np.clip(1 - d / 22.0, 0, 1), 0, 1)
     rgb = look_rgb(look, dith(t, 12))
     a = strip_alpha(d)
     lipw = np.clip(1 - np.abs(d - 2.4) / 1.6, 0, 1)
@@ -499,11 +505,16 @@ def fall(look, k):
         t = 0.25 + 0.4 * s + 0.35 * bright
     rgb = look_rgb(look, dith(np.clip(t, 0, 1), 10))
     alpha = np.ones((F, F), np.float32)
+    # The curtains are veils one sees the arena through; only the lava of the cascades is solid.
     if look == "souls":
         rgb = rgb * 0.5 + np.array([120, 200, 190], np.float32) * 0.5
-        alpha = np.clip(0.55 + 0.4 * s, 0, 1)
+        alpha = np.clip(0.4 + 0.4 * s, 0, 1)
     if look == "plasma":
-        alpha = np.clip(0.75 + 0.25 * s, 0, 1)
+        alpha = np.clip(0.45 + 0.45 * s, 0, 1)
+    if look in ("tide", "acid"):
+        alpha = np.clip(0.5 + 0.4 * s, 0, 1)
+    if look == "embers":
+        alpha = np.clip(0.15 + 0.85 * tongue, 0, 1)
     return rgba(rgb, alpha)
 
 

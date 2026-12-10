@@ -60,11 +60,11 @@ Color tinted(Color c, float k) { return c.withAlpha(a8(static_cast<float>(c.a) *
 
 /// `src` (a frame) repeated over `area`, a tile's corner on (ox, oy), only what is on screen.
 void tile(RenderContext& ctx, const Texture& tex, const Rect& src, const Rect& area, float ox, float oy, Color tint,
-          BlendMode blend = BlendMode::Alpha, bool flipX = false, bool flipY = false) {
+          BlendMode blend = BlendMode::Alpha, bool flipX = false, bool flipY = false, float scale = 1.0f) {
     if (tint.a == 0) return;
     const Rect a = area.intersection(ctx.r.view().visibleWorld().expanded(4.0f));
     if (a.w <= 0.01f || a.h <= 0.01f) return;
-    const float fw = src.w, fh = src.h;
+    const float fw = src.w * scale, fh = src.h * scale;
     const float tx0 = ox + std::floor((a.x - ox) / fw) * fw, ty0 = oy + std::floor((a.y - oy) / fh) * fh;
     for (float ty = ty0; ty < a.bottom(); ty += fh) {
         const float top = std::max(ty, a.y), bot = std::min(ty + fh, a.bottom());
@@ -72,7 +72,8 @@ void tile(RenderContext& ctx, const Texture& tex, const Rect& src, const Rect& a
         for (float tx = tx0; tx < a.right(); tx += fw) {
             const float l = std::max(tx, a.x), r = std::min(tx + fw, a.right());
             if (r <= l) continue;
-            Rect s{src.x + (flipX ? tx + fw - r : l - tx), src.y + (flipY ? ty + fh - bot : top - ty), r - l, bot - top};
+            Rect s{src.x + (flipX ? tx + fw - r : l - tx) / scale, src.y + (flipY ? ty + fh - bot : top - ty) / scale, (r - l) / scale,
+                   (bot - top) / scale};
             ctx.r.drawWorldTexture(tex, &s, {l, top, r - l, bot - top}, tint, blend, flipX, 0.0f, nullptr, flipY);
         }
     }
@@ -470,8 +471,13 @@ void drawLiquidFall(RenderContext& ctx, const Rect& r, const LiquidLook& look, f
     // It flows: its tiles scroll along it (a curtain of fire or of souls rises, water falls).
     const float oy = r.y + std::fmod(look.fallSpeed * t, kFrame);
     const float front = pouring ? r.bottom() - 16.0f : r.bottom();
-    if (const AnimationClip* fc = sh.clip("fall"))
-        tile(ctx, tex, sh.frame(*fc, t, 12.0f), {r.x, r.y, r.w, front - r.y}, r.x, oy, white(bodyA * a));
+    if (const AnimationClip* fc = sh.clip("fall")) {
+        // Two sheets of it, the second wider, slower and mirrored, so that no column repeats along it.
+        const Rect area{r.x, r.y, r.w, front - r.y};
+        tile(ctx, tex, sh.frame(*fc, t, 12.0f), area, r.x, oy, white(bodyA * a * (look.opaque ? 1.0f : 0.7f)));
+        const float oy2 = r.y + std::fmod(look.fallSpeed * 0.65f * t, kFrame * 1.5f);
+        tile(ctx, tex, sh.frame(*fc, t, 9.0f, 6), area, r.x + 23.0f, oy2, white(bodyA * a * 0.5f), BlendMode::Alpha, true, false, 1.5f);
+    }
     // Its edges, soft and wavering, flowing with it.
     if (const AnimationClip* ec = sh.clip("edge")) {
         Rect src = sh.frame(*ec, t, 10.0f);
