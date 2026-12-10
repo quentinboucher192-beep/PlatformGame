@@ -8,6 +8,7 @@
 #include "game/enemies/Enemy.h"
 #include "game/enemies/EnemyMechanics.h"
 #include "game/enemies/EnemyProjectiles.h"
+#include "game/gameplay/AttackFx.h"
 #include "game/gameplay/BeamRenderer.h"
 #include "game/gameplay/GameWorld.h"
 #include "engine/core/DetMath.h"
@@ -928,7 +929,12 @@ void Enemy::renderTelegraph(RenderContext& ctx) const {
             }
             Vec2 end = origin + Vec2::fromAngle(ang) * attack_->laserLength;
             if (state_ == EnemyState::Telegraph) {
-                ctx.r.drawWorldLine(origin, end, bc.withAlpha(warnCol.a), 1.0f + 2.0f * prog);
+                // 2.128: its aim, a soft thread of light thickening as it charges, a glint at its mouth.
+                AttackFx afx(ctx);
+                const float px = 1.0f / std::max(0.05f, ctx.r.view().scale);
+                afx.streak(origin, end, (6.0f + 12.0f * prog) * px * 1.8f, bc.withAlpha(warnCol.a));
+                afx.soft(AttackFx::Soft::Spark, afx.frameAt(AttackFx::Soft::Spark, 14.0f), origin, {10.0f + 14.0f * prog, 10.0f + 14.0f * prog},
+                         bc.withAlpha(warnCol.a));
             } else if (BeamRenderer::draw(ctx.r, ctx.res, attack_->beamTexture, origin, ang, attack_->laserLength,
                                           attack_->beamWidth, ctx.time)) {
                 // Textured beam (flame, frost...): a glow at the mouth and its light.
@@ -937,9 +943,10 @@ void Enemy::renderTelegraph(RenderContext& ctx) const {
                 ctx.r.drawWorldGlow(end, attack_->beamWidth, sc.withAlpha(110));
                 ctx.lights.add((origin + end) * 0.5f, attack_->laserLength * 0.6f, sc);
             } else {
-                float s = ctx.r.view().scale / 3.0f;
-                ctx.r.drawWorldLine(origin, end, bc.withAlpha(230), 6.0f * s, BlendMode::Additive);
-                ctx.r.drawWorldLine(origin, end, {255, 240, 240, 255}, 2.0f * s, BlendMode::Additive);
+                // The drawn line of old (no style): a soft beam of its colour, a white core.
+                AttackFx afx(ctx);
+                afx.streak(origin, end, 14.0f, bc.withAlpha(230));
+                afx.streak(origin, end, 5.0f, {255, 240, 240, 255});
                 ctx.r.drawWorldGlow(origin, 16.0f, bc.withAlpha(160));
                 ctx.lights.add((origin + end) * 0.5f, attack_->laserLength * 0.6f, bc);
             }
@@ -947,16 +954,24 @@ void Enemy::renderTelegraph(RenderContext& ctx) const {
         }
         case AttackType::Slam:
             if (state_ == EnemyState::Telegraph) {
-                Rect zone = Rect::fromCenter(box.bottomCenter() + Vec2{0, -3}, {attack_->range * 2.0f * prog + box.w, 6});
-                ctx.r.fillWorldRect(zone, Color{255, 77, 109, static_cast<uint8_t>(60 + 80 * prog)}, BlendMode::Additive);
+                // 2.128: cracks of light running out from its feet over the reach of the blow.
+                AttackFx afx(ctx);
+                const float half = (attack_->range * 2.0f * prog + box.w) * 0.5f;
+                const Vec2 at = box.bottomCenter();
+                const Color c{255, 77, 109, static_cast<uint8_t>(60 + 80 * prog)};
+                afx.streak({at.x - half, at.y - 3.0f}, {at.x + half, at.y - 3.0f}, 20.0f, c);
+                afx.crack(at.x - half, at.x + half, at.y - 2.0f, 14.0f, c.withAlpha(static_cast<uint8_t>(std::min(255, 2 * c.a))), static_cast<int>(uid_ % 4));
+                ctx.r.drawWorldGlow(at + Vec2{0.0f, -3.0f}, box.w * 0.6f + 10.0f * prog, c.withAlpha(static_cast<uint8_t>(30 + 50 * prog)));
             }
             break;
         case AttackType::Rain:
         case AttackType::Eruption:
             if (state_ == EnemyState::Telegraph) {
+                // 2.128: a target circle of light on the ground where each one falls (or bursts).
+                AttackFx afx(ctx);
                 for (const Vec2& t : targets_) {
                     float r = 6.0f + 10.0f * prog;
-                    ctx.r.fillWorldRect(Rect::fromCenter(t + Vec2{0, -1}, {r * 2.0f, 3.0f}), warnCol, BlendMode::Additive);
+                    afx.groundMark(AttackFx::kTarget, t + Vec2{0, -1.5f}, r * 1.15f, warnCol, 0.32f);
                     ctx.r.drawWorldGlow(t, r * 1.4f, warnCol.withAlpha(static_cast<uint8_t>(40 + 60 * prog)));
                 }
             }
@@ -964,18 +979,27 @@ void Enemy::renderTelegraph(RenderContext& ctx) const {
         case AttackType::Leap:
             if (state_ == EnemyState::Telegraph) {
                 // Where it is going to land: under the player.
+                // 2.128: its shadow growing there, a sigil of light round it.
+                AttackFx afx(ctx);
                 Vec2 c = playerPos_ + Vec2{0.0f, 12.0f};
                 float r = 10.0f + 18.0f * prog;
-                ctx.r.fillWorldRect(Rect::fromCenter(c, {r * 2.0f, 3.0f}), warnCol, BlendMode::Additive);
+                afx.groundMark(AttackFx::kShadow, c, r * 0.9f, Color{20, 6, 12, static_cast<uint8_t>(60 + 100 * prog)}, 0.28f, BlendMode::Alpha);
+                afx.groundMark(AttackFx::kSigil, c + Vec2{0.0f, -0.5f}, r * 1.1f, warnCol, 0.3f);
                 ctx.r.drawWorldGlow(c, r * 1.3f, warnCol.withAlpha(static_cast<uint8_t>(50 + 70 * prog)));
             }
             break;
         case AttackType::Charge:
         case AttackType::Lunge:
             if (state_ == EnemyState::Telegraph) {
+                // 2.128: a streak out of its front and arrows the way it will rush.
+                AttackFx afx(ctx);
                 Vec2 c = box.center();
                 Vec2 tip = c + Vec2{facing * (box.w * 0.5f + 18.0f + 10.0f * prog), 0};
-                ctx.r.drawWorldLine(c + Vec2{facing * box.w * 0.5f, 0}, tip, warnCol, 3.0f);
+                afx.streak(c + Vec2{facing * box.w * 0.5f, 0}, tip, 14.0f, warnCol);
+                const Color arrow = warnCol.withAlpha(static_cast<uint8_t>(std::min(255, warnCol.a + 40)));
+                for (int i = 0; i < 3; ++i)
+                    afx.chevron(tip + Vec2{facing * (5.0f + 10.0f * static_cast<float>(i) + std::fmod(ctx.time * 30.0f, 10.0f)), 0.0f}, {facing, 0.0f}, 11.0f,
+                                arrow.withAlpha(static_cast<uint8_t>(arrow.a * (1.0f - 0.25f * static_cast<float>(i)))), i == 0);
             }
             break;
         default: break;

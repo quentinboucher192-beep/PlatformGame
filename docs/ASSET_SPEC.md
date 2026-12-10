@@ -494,6 +494,27 @@ Generators: `tools/assetgen/characters/boss_d_singularis.py` (entry `bosses_d.py
 `star_roar` (its voice), `shell_shatter` (phase 5), `supernova` (phase 8, its death) and the
 loop `singularis_boss` (72.7 s, -13 LUFS). The music budget of the validator is 26 MB.
 
+## 17. 2.128: the marks of the bosses' attacks as textures
+
+The attacks, alerts, hazards and shots of the campaign bosses and the guardians draw no raw shape any more
+(rectangle, line, circle, triangle): `game/gameplay/AttackFx.h` draws them with these sheets
+(`tools/assetgen/characters/attack_fx.py`, `--check` compares them with the files on disk;
+`tests/test_attack_fx.cpp` checks that no raw shape is left in those files).
+
+| sheet | frame | pivot | clips |
+|---|---|---|---|
+| `projectiles/attack_soft` | 64x64 | [32,32] | white, tinted by the game, drawn with linear filtering: `puff` 4, `wisp` 4, `halo` 4 (thin to thick, radius 22), `mark` 4 (target, shadow, scorch, sigil: drawn squashed on the ground), `streak` 1 (caps of 16 px, the middle stretched), `beam` 4 (tiled along y), `chevron` 2 (stroke, solid), `dash` 1, `spark` 4, `crack` 4 (chained along x), `reticle` 2 (following, locked), `swirl` 1, `glyph` 4 (runes), `runecircle` 1, `flake` 4, `fog` 1, `veil` 1, `trail` 1, `lane` 1 (tiled along x), `pool` 2, `shield` 1 (36°), `arc` 1 (15°) |
+| `projectiles/attack_fx` | 16x16 | [8,8] | `stripes` 1 (rows 0-5, tiled along x), `digits` 11 (0-9 and +, white with a dark outline: columns 5-9, rows 4-10), `plate` 1, `chip` 3, `dent` 2, `bone` 2, `skull` 1, `rib` 1, `tentacle` 2 (a section of the tube tiled along it, a sucker), `tentacle_tip` 1 |
+| `projectiles/attack_fx32` | 32x32 | [16,16] | `rock` 4 and `rock_rune` 4 (white, tinted), `missile` 4 loop (nose at +x, its flame flickering), `pebble` 4 |
+| `projectiles/titan_press` | 16x22 | [8,22] | `head_l`, `head_m` (tiled), `head_r`, `rod` (tiled down from the housing) |
+| `projectiles/quake_spike` | 32x64 | [16,64] (ground) | `spike` 3, `spike_vein` 3 (white, tinted) |
+
+`animations/projectiles.json` rows 34-36 (`boss_projectiles.py`): `feather` and `soul` (pale: tinted with the light
+of the phase), `bone` (turned by the game). The clips of 2.19 left unused are drawn at last: the bump `travel` of
+`root_spike`, `rise` and `wither` of `thorn_wall` and `star_wall`, `open` and `close` of `void_well`, `appear` and
+`strike` of `shadow_mark`, `form` and `melt` of `frost_floor`; the ring with one opening (« Onde ») is made of the
+tiles of `eclipse_ring`.
+
 ---
 
 [← Retour à l'accueil (README)](../README.md)

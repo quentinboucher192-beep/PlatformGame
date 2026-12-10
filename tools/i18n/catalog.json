@@ -17562,6 +17562,7 @@
   {
    "fr": "close",
    "where": [
+    "game/enemies/BossHazards.cpp",
     "game/gameplay/entities/ClockworkMachines.cpp",
     "game/gameplay/entities/InteractiveEntities.cpp",
     "game/gameplay/entities/ZoneEntities.cpp",
@@ -23341,6 +23342,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp",
     "engine/input/InputTypes.cpp",
+    "game/gameplay/AttackFx.cpp",
     "game/gameplay/Damage.cpp",
     "game/ghost/Ghost.cpp",
     "game/levels/CampaignPipeline.cpp",
@@ -37992,7 +37994,8 @@
   {
    "fr": "halo",
    "where": [
-    "data/enemies/singularis.json"
+    "data/enemies/singularis.json",
+    "game/gameplay/AttackFx.cpp"
    ]
   },
   {
@@ -79595,6 +79598,7 @@
   {
    "fr": "segment",
    "where": [
+    "game/enemies/GuardianAttacks.cpp",
     "game/ghost/StartPosStore.cpp",
     "ui/screens/PauseScene.cpp",
     "ui/screens/SegmentsScene.cpp",

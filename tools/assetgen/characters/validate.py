@@ -291,6 +291,31 @@ for _k in range(8):
     TEXTURES[_id] = f"sprites/enemies/{_id}.png"
     LOOPING[_id] = {"idle", "walk", "move", "special"}
 
+# The shots with behaviours (shot_projectiles.py), then 2.128: the Phénix's and the Liche's shots
+# (boss_projectiles.py), appended to the projectile sheet in this order.
+import boss_projectiles  # noqa: E402
+import shot_projectiles  # noqa: E402
+
+ANIMS["projectiles"][3].extend((n, 4) for n in shot_projectiles.NAMES + boss_projectiles.NAMES)
+LOOPING["projectiles"] |= set(shot_projectiles.NAMES + boss_projectiles.NAMES)
+
+# 2.128: the marks of the bosses' attacks (attack_fx.py).
+ATTACK_SHEETS = {
+    "attack_soft": (64, 64, [32, 32], [("puff", 4), ("wisp", 4), ("halo", 4), ("mark", 4), ("streak", 1), ("beam", 4), ("chevron", 2),
+                                       ("dash", 1), ("spark", 4), ("crack", 4), ("reticle", 2), ("swirl", 1), ("glyph", 4),
+                                       ("runecircle", 1), ("flake", 4), ("fog", 1), ("veil", 1), ("trail", 1), ("lane", 1), ("pool", 2),
+                                       ("shield", 1), ("arc", 1)], {"puff", "wisp", "beam", "spark"}),
+    "attack_fx": (16, 16, [8, 8], [("stripes", 1), ("digits", 11), ("plate", 1), ("chip", 3), ("dent", 2), ("bone", 2), ("skull", 1),
+                                   ("rib", 1), ("tentacle", 2), ("tentacle_tip", 1)], set()),
+    "attack_fx32": (32, 32, [16, 16], [("rock", 4), ("rock_rune", 4), ("missile", 4), ("pebble", 4)], {"missile"}),
+    "titan_press": (16, 22, [8, 22], [("head_l", 1), ("head_m", 1), ("head_r", 1), ("rod", 1)], set()),
+    "quake_spike": (32, 64, [16, 64], [("spike", 3), ("spike_vein", 3)], set()),
+}
+for _id, (_w, _h, _pv, _clips, _loop) in ATTACK_SHEETS.items():
+    ANIMS[_id] = (_w, _h, _pv, _clips, {}, {})
+    TEXTURES[_id] = "sprites/projectiles/%s.png" % _id
+    LOOPING[_id] = set(_loop)
+
 # The pressure valves of the Titan's foundry (2.58, vanne.py): they appear when it stalls.
 ANIMS["vanne"] = (48, 48, [24, 47], [("idle", 6), ("hurt", 2), ("death", 10)], {}, {})
 TEXTURES["vanne"] = "sprites/enemies/vanne.png"

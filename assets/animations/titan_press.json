@@ -1,0 +1,12 @@
+{
+  "texture": "sprites/projectiles/titan_press.png",
+  "frameWidth": 16,
+  "frameHeight": 22,
+  "pivot": [8, 22],
+  "clips": {
+    "head_l": {"row": 0, "count": 1, "fps": 1, "loop": false},
+    "head_m": {"row": 1, "count": 1, "fps": 1, "loop": false},
+    "head_r": {"row": 2, "count": 1, "fps": 1, "loop": false},
+    "rod": {"row": 3, "count": 1, "fps": 1, "loop": false}
+  }
+}
