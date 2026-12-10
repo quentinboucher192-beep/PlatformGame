@@ -72,6 +72,7 @@ public:
         scripts_.assign(setup_.seats.size(), InputScript{});
         for (size_t i = 0; i < c.scripts.size() && i < scripts_.size(); ++i) scripts_[i].parse(c.scripts[i]);
         spawns_ = c.spawns;
+        viewSeat_ = c.view;
     }
     bool scripted(int seat) const { return seat >= 0 && seat < static_cast<int>(scripts_.size()) && scripts_[static_cast<size_t>(seat)].active(); }
 
@@ -166,12 +167,19 @@ public:
             info.names.push_back(setup_.seats[static_cast<size_t>(i)].name);
         }
         info.colors = colors;
-        info.promptPlayer = setup_.localSeat >= 0 ? setup_.localSeat : 0;
         // Online and on the local network: this computer's player has the solo HUD (vitals, powers, at their places), the
-        // others a row each; one PC: every player a row, tagged « J1 » … « J3 » over them.
-        info.soloSeat = setup_.mode != CoopSetup::Mode::SamePc ? setup_.localSeat : -1;
-        info.seatTags = setup_.mode == CoopSetup::Mode::SamePc;
+        // others a row each; one PC: every player a row, tagged « J1 » … « J3 » over them. 2.131: a capture may show one
+        // seat's screen as online (--coop-view).
+        const int own = setup_.mode != CoopSetup::Mode::SamePc ? setup_.localSeat : viewSeat_;
+        info.promptPlayer = own >= 0 ? own : setup_.localSeat >= 0 ? setup_.localSeat : 0;
+        info.soloSeat = own;
+        info.seatTags = own < 0;
         hud_.setTeam(info);
+        // 2.131 (display only): online and on the local network, the camera follows this computer's player alone, as in a
+        // level played alone (its zoom, its look-ahead, the boss arenas), the others pointed at by their arrows; one PC
+        // keeps the frame of the whole team (everybody must see their player: it zooms out as the team spreads, down to
+        // the team frame of the rules, docs/COOP.md).
+        world_->setCameraFollow(own);
         // 2.70, a capture: where each seat appears (a free spot near the place given).
         for (size_t i = 0; i < spawns_.size() && static_cast<int>(i) < n; ++i)
             if (spawns_[i]) world_->restoreMember(static_cast<int>(i), world_->carryOf(static_cast<int>(i)), *spawns_[i]);
@@ -933,6 +941,7 @@ public:
     std::vector<Rect> hudTaken() const {
         std::vector<Rect> taken;
         if (!hud_.teamPanelRect().empty()) taken.push_back(hud_.teamPanelRect());
+        taken.insert(taken.end(), hud_.teamArrowRects().begin(), hud_.teamArrowRects().end());  // 2.131
         for (int k = 0; k < Hud::kFadeBlocks; ++k)
             if (!hud_.drawn(k).empty()) taken.push_back(hud_.drawn(k));
         return taken;
@@ -1328,6 +1337,7 @@ public:
     std::vector<std::unique_ptr<LocalPad>> pads_;
     std::vector<InputScript> scripts_;  // 2.70: a capture's seats (docs/BUILDING.md)
     std::vector<std::optional<Vec2>> spawns_;
+    int viewSeat_ = -1;  // 2.131, a capture (--coop-view): the seat whose online screen is shown
     // 2.65, one PC: each player's device, whether the team goes on without it, the pause of a
     // device missing, the free pads (A takes a place), each player's power keys.
     std::vector<LocalDevice> devices_;

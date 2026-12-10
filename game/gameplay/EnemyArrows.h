@@ -26,6 +26,9 @@ struct Layout {
     float packGap = 120.0f;
     float packSpan = 360.0f;
     std::vector<Rect> keepOut;     // HUD elements, the boss arrow…: never under an arrow nor a count
+    /// 2.131: the badge beside a single target's arrow too (TeamArrows writes a teammate's name and distance there,
+    /// `badgeSize` measured for it).
+    bool badgeAlways = false;
 };
 
 struct Arrow {
@@ -34,7 +37,7 @@ struct Arrow {
     int count = 0;       // enemies of the pack
     Vec2 target;         // centre of the pack (barycentre of its enemies), screen pixels
     Rect box;            // the arrow's square
-    Rect badge;          // where its count is written (empty for a single enemy)
+    Rect badge;          // where its count is written (empty for a single enemy, unless Layout::badgeAlways)
     Rect area;           // all it covers (arrow, count and the gap around them)
 };
 

@@ -18348,6 +18348,17 @@
     "Le Colosse de givre garde le Glacier : ses éclats restent suspendus puis repartent tous ensemble, son souffle gèle un joueur que ses alliés libèrent en frappant la glace, ses flocons géants écrasent le sol, et son sablier retourné ralentit tout autour de lui.": "The Frost Colossus guards the Glacier: its shards hang in the air then fly all together, its breath freezes a player whom allies free by striking the ice, its giant snowflakes crush the ground, and its turned hourglass slows everything around it.",
     "Relancez ensemble ses quatre balanciers gelés : sa carapace éclate, il tombe à genoux et son sablier est à nu. Sa vie est partagée par tous les groupes.": "Restart its four frozen pendulums together: its shell bursts, it falls to its knees and its hourglass is exposed. Its health is shared by every group.",
     "Champs temporels et sabliers gelés ont désormais un rendu en textures (plus de cercles dessinés).": "Time fields and frozen hourglasses are now drawn with textures (no more drawn circles).",
-    "Barre de vie au-dessus des boss d'embuscade": "Health bar above ambush bosses"
+    "Barre de vie au-dessus des boss d'embuscade": "Health bar above ambush bosses",
+    "Flèches vers les coéquipiers hors écran": "Arrows to off-screen teammates",
+    "{0} à terre": "{0} down",
+    "Prêt à rejouer": "Ready to play again",
+    "a quitté le salon": "left the lobby",
+    "En attente… ({0}/{1})": "Waiting… ({0}/{1})",
+    "cliquer pour annuler": "click to cancel",
+    "Le salon est fermé : l'équipe ne peut plus rejouer ensemble.": "The lobby is closed: the team can no longer play again together.",
+    "{0} a quitté le salon : l'équipe ne peut plus rejouer ensemble.": "{0} left the lobby: the team can no longer play again together.",
+    "Des joueurs ont quitté le salon : l'équipe ne peut plus rejouer ensemble.": "Players left the lobby: the team can no longer play again together.",
+    "En attente des autres joueurs : la partie repart dès que toute l'équipe a cliqué « Rejouer ».": "Waiting for the other players: the game restarts as soon as the whole team has clicked \"Replay\".",
+    "Rejouer : le même niveau repart avec la même équipe dès que chacun a cliqué « Rejouer ».": "Replay: the same level restarts with the same team as soon as everyone has clicked \"Replay\"."
   }
 }

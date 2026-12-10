@@ -50,6 +50,9 @@ struct GameplaySettings {
     /// 2.52: arrows on the screen's border towards the enemies already met that are out of
     /// view (one per pack, with their number). Display only.
     bool enemyArrows = true;
+    /// 2.131: arrows on the screen's border towards the teammates out of view (a team on one PC, online, on the local
+    /// network; the raids), their name and distance beside them (TeamArrows). Display only.
+    bool teamArrows = true;
     /// 2.60: « Effacer le HUD quand il cache l'action »: a block of the HUD fades (to about
     /// 28 %) while the boss, Nova or an attack of the boss is under it. Display only.
     bool fadeHud = true;

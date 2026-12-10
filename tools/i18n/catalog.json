@@ -1530,6 +1530,12 @@
    ]
   },
   {
+   "fr": "a quitté le salon",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
    "fr": "a regardé un replay de {0}",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -17530,6 +17536,12 @@
    ]
   },
   {
+   "fr": "cliquer pour annuler",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Cliquez dans l'arène pour piloter Nova et tester l'ennemi",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp"
@@ -24462,6 +24474,12 @@
    ]
   },
   {
+   "fr": "Des joueurs ont quitté le salon : l'équipe ne peut plus rejouer ensemble.",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Des joueurs ont un résultat sur ce défi : ses récompenses ne changent plus. Elles seront accordées à sa fin.",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -29215,6 +29233,12 @@
    ]
   },
   {
+   "fr": "En attente des autres joueurs : la partie repart dès que toute l'équipe a cliqué « Rejouer ».",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
    "fr": "En attente du replay.",
    "where": [
     "server/src/records.ts"
@@ -29237,6 +29261,12 @@
    "fr": "en attente · {0}",
    "where": [
     "ui/online/RaidTestGuests.cpp"
+   ]
+  },
+  {
+   "fr": "En attente… ({0}/{1})",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
    ]
   },
   {
@@ -34337,6 +34367,12 @@
    "fr": "Flèches ou stick gauche : déplacer · gâchettes ou + / − : zoom · X ou E : encadrer · Y : tout le niveau · B : annuler",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Flèches vers les coéquipiers hors écran",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
    ]
   },
   {
@@ -41936,6 +41972,7 @@
    "fr": "Joueur {0}",
    "where": [
     "game/gameplay/HudTeam.cpp",
+    "game/gameplay/TeamArrows.cpp",
     "game/online/RoomWatch.cpp",
     "game/raid/RaidBots.cpp",
     "ui/screens/CoopGameScene.cpp",
@@ -49212,6 +49249,12 @@
    "fr": "Le sablier retourné",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Le salon est fermé : l'équipe ne peut plus rejouer ensemble.",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
    ]
   },
   {
@@ -69285,6 +69328,12 @@
    ]
   },
   {
+   "fr": "Prêt à rejouer",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
    "fr": "prête",
    "where": [
     "ui/screens/AdminBackups.cpp"
@@ -70320,6 +70369,7 @@
   {
    "fr": "Quitter le salon",
    "where": [
+    "ui/screens/CoopGameScene.cpp",
     "ui/screens/CoopLobbyScene.cpp"
    ]
   },
@@ -73137,7 +73187,14 @@
    "fr": "Rejouer",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp",
+    "ui/screens/CoopGameScene.cpp",
     "ui/studio/StudioFrise.cpp"
+   ]
+  },
+  {
+   "fr": "Rejouer : le même niveau repart avec la même équipe dès que chacun a cliqué « Rejouer ».",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
    ]
   },
   {
@@ -99025,6 +99082,12 @@
    ]
   },
   {
+   "fr": "{0} a quitté le salon : l'équipe ne peut plus rejouer ensemble.",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} a quitté le test : un joueur simulé reprend sa place.",
    "where": [
     "ui/online/RaidTestGuests.cpp"
@@ -103354,6 +103417,12 @@
    ]
   },
   {
+   "fr": "{0} à terre",
+   "where": [
+    "game/gameplay/TeamArrows.cpp"
+   ]
+  },
+  {
    "fr": "{0} à terre : maintenez Interagir 2 s près de son âme",
    "where": [
     "game/gameplay/HudTeam.cpp"
@@ -104892,12 +104961,6 @@
    "fr": "À équiper",
    "where": [
     "ui/screens/RewardsScene.cpp"
-   ]
-  },
-  {
-   "fr": "Âme de {0}",
-   "where": [
-    "game/gameplay/HudTeam.cpp"
    ]
   },
   {

@@ -778,7 +778,11 @@ En raid, les flèches des niveaux reviennent pour la vue du joueur de cet ordina
 (`game/gameplay/EnemyArrowsDraw`, partagé avec `GameScene`) : les ennemis **déjà vus** hors de l'écran (orange, une
 flèche par groupe avec « ×N »), ceux de l'**embuscade en cours** (violet, vus ou non), plus les flèches du raid vers
 le gigaboss (ses points faibles à nu) et les alliés (leurs couleurs). Elles évitent le HUD mesuré ; l'éditeur de HUD
-› « Raids » les coupe (`RaidHudLayout::arrows`). Affichage seulement.
+› « Raids » les coupe (`RaidHudLayout::arrows`). Affichage seulement. 2.131 : les alliés ont les flèches texturées de la
+coopération (`game/gameplay/TeamArrows`, nom et distance, une balise à part pour un allié à terre,
+[COOP.md](COOP.md#la-caméra-de-chaque-joueur-et-les-flèches-vers-les-coéquipiers-2131-affichage)), coupées par
+Paramètres › Jeu › « Flèches vers les coéquipiers hors écran » ; la pastille « ×N » d'une flèche d'ennemis ne recouvre
+plus les pastilles des portes d'embuscade (« Embuscade à vaincre d'abord ») ni le cadran du Horloger.
 
 ### Une zone garde ce qui y a été fait (`raid::RaidRun`, dans la simulation)
 

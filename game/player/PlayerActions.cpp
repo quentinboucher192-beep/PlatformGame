@@ -166,7 +166,7 @@ void Player::handlePowers(GameWorld& w, const PlayerInput& in, float dt) {
         if (!p->ready(*this)) {
             if (energy < p->activationCost(*this)) {
                 w.playSound("sounds/energy_low.wav", 0.5f);
-                w.hint("Énergie insuffisante", 1.2f);
+                w.hint("Énergie insuffisante", 1.2f, w.ownNotice());  // 2.131: its screen only (a team)
             }
             continue;
         }

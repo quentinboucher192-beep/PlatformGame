@@ -9,6 +9,8 @@
 
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/Hud.h"
+#include "game/gameplay/TeamArrows.h"
+#include "game/gameplay/EnemyArrowsDraw.h"
 #include "game/powers/Powers.h"
 #include "saves/Settings.h"
 #include "ui/widgets/Glyphs.h"
@@ -240,7 +242,7 @@ std::optional<Rect> Hud::placeWorldLabel(Rect box, const std::vector<Rect>& take
     return box;
 }
 
-void Hud::drawTeamLabels(UIContext& ui, GameWorld& w, const WorldView& view) {
+void Hud::drawTeamLabels(UIContext& ui, GameWorld& w, const WorldView& view, bool arrows) {
     using Presence = GameWorld::Presence;
     Renderer& r = ui.r();
     std::vector<Rect> taken;
@@ -305,43 +307,10 @@ void Hud::drawTeamLabels(UIContext& ui, GameWorld& w, const WorldView& view) {
             put(tag, head, me ? Color{255, 255, 255, 255} : c, 14, team_.seatTags || me);
         } else if (m.presence == Presence::Down) {
             const Vec2 at = view.toScreen(m.soul + Vec2{0.0f, -34.0f});
-            // 2.77: its soul out of view: an arrow of its colour on the border toward it, its name beside.
-            const Vec2 s = view.toScreen(m.soul + Vec2{0.0f, -14.0f});
-            const float inset = ui.s(34);
-            if (!raidView_ && (s.x < 0.0f || s.y < 0.0f || s.x > ui.screenW() || s.y > ui.screenH())) {
-                const Vec2 mid{ui.screenW() * 0.5f, ui.screenH() * 0.5f};
-                const Vec2 d = s - mid;
-                const float kx = std::abs(d.x) > 0.01f ? (mid.x - inset) / std::abs(d.x) : 1e9f;
-                const float ky = std::abs(d.y) > 0.01f ? (mid.y - inset) / std::abs(d.y) : 1e9f;
-                Vec2 tip = mid + d * std::min(kx, ky);
-                const Vec2 dir = d.normalized(), side{-dir.y, dir.x};
-                const float len = ui.s(22), half = ui.s(12);
-                // Never over the team panel nor another label: slid along its border past what it meets.
-                for (int guard = 0; guard < 6; ++guard) {
-                    bool hit = false;
-                    for (const Rect& o : taken)
-                        if (o.intersects({tip.x - len, tip.y - len, len * 2.0f, len * 2.0f})) {
-                            if (std::abs(dir.y) > std::abs(dir.x)) tip.x = o.right() + len + ui.s(4);
-                            else tip.y = o.bottom() + len + ui.s(4);
-                            hit = true;
-                        }
-                    if (!hit) break;
-                }
-                tip.x = std::clamp(tip.x, inset, std::max(inset, ui.screenW() - inset));
-                tip.y = std::clamp(tip.y, inset, std::max(inset, ui.screenH() - inset));
-                const Vec2 a = tip + dir * (len * 0.5f), b = tip - dir * (len * 0.5f) + side * half, c2 = tip - dir * (len * 0.5f) - side * half;
-                const float pulse = 0.5f + 0.5f * std::sin(time_ * 5.0f);
-                r.fillTriangle(a, b, c2, Color{c.r, c.g, c.b, static_cast<uint8_t>(170 + 85 * pulse)});
-                r.drawLine(a, b, Color{7, 11, 26, 230}, ui.s(1.5f));
-                r.drawLine(b, c2, Color{7, 11, 26, 230}, ui.s(1.5f));
-                r.drawLine(c2, a, Color{7, 11, 26, 230}, ui.s(1.5f));
-                taken.push_back({tip.x - len, tip.y - len, len * 2.0f, len * 2.0f});
-                // Its name inside the screen, below or above the arrow (moved off any other label).
-                const Vec2 label = tip - dir * (len + ui.s(6)) + Vec2{0.0f, dir.y > 0.5f ? 0.0f : ui.s(30)};
-                const std::string soulName = "Âme de " + teamName(i);
-                put(soulName, label, c, 13, true);
-                continue;
-            }
+            // 2.77: its soul out of view: an arrow toward it on the border (2.131: textured, TeamArrows, drawn below
+            // with the others' once every label is placed).
+            const Rect soul = view.toScreen(Rect{m.soul.x - 8.0f, m.soul.y - 28.0f, 16.0f, 28.0f});
+            if (!raidView_ && !soul.intersects({0.0f, 0.0f, ui.screenW(), ui.screenH()})) continue;
             const bool held = w.coopVersion() >= 3;  // 2.77: a revival is held (« Interagir »)
             const int me = team_.promptPlayer;
             const bool near = held && me >= 0 && me < w.teamSize() && me != i && w.member(me).presence == Presence::Playing &&
@@ -393,7 +362,26 @@ void Hud::drawTeamLabels(UIContext& ui, GameWorld& w, const WorldView& view) {
             put(teamName(i) + " en veille", view.toScreen({p.center().x, p.box.y - 4.0f}), Color{201, 179, 255, 255}, 14, true);
         }
     }
+    teamArrows_.clear();
+    if (!raidView_ && arrows) {
+        // 2.131: the teammates out of view (a team online: this computer's player is followed alone; one PC: a soul, a
+        // player leaving the frame), an arrow each on the border, kept off the HUD drawn this frame, the team panel,
+        // the names and the level's messages.
+        const Rect screen{0.0f, 0.0f, ui.screenW(), ui.screenH()};
+        const std::vector<TeamArrows::Mate> mates =
+            TeamArrows::gather(w, view, screen, soloSeatIn(w) ? team_.soloSeat : -1, team_.names, team_.colors);
+        if (!mates.empty()) {
+            EnemyArrows::Layout l = EnemyArrows::standardLayout(ui, screen, 1);
+            l.keepOut = taken;
+            for (const Rect& d : drawn_) l.keepOut.push_back(d);
+            l.keepOut.insert(l.keepOut.end(), hintRects_.begin(), hintRects_.end());    // the last frame's
+            l.keepOut.insert(l.keepOut.end(), titleRects_.begin(), titleRects_.end());
+            l.keepOut.insert(l.keepOut.end(), hintAvoid_.begin(), hintAvoid_.end());
+            TeamArrows::draw(ui, w.resources(), std::move(l), mates, time_, &teamArrows_);
+        }
+    }
     teamLabels_ = taken;  // 2.79: what is written over the world keeps out of them
+    teamLabels_.insert(teamLabels_.end(), teamArrows_.begin(), teamArrows_.end());
 }
 
 }  // namespace cosmic

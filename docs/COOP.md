@@ -33,7 +33,7 @@ clan facultatif (`clan_tag`, toujours vide pour l'instant).
 | Réanimation | Un allié en jeu près de l'âme (à moins de 40 px de large et 48 px de haut) qui **maintient « Interagir »** (`Action::Interact`, dans ses entrées `InputFrame` : replays exacts) **2 s sans interruption** relève le joueur ; relâcher la touche ou s'éloigner interrompt la réanimation (le compte repart de zéro). Une jauge circulaire autour de l'âme montre la progression, et le joueur à côté voit « Maintenir [sa vraie touche Interagir, clavier ou manette] : réanimer ». Le joueur revient à un endroit libre près de l'âme (jamais dans un allié), avec **tous ses cœurs** et 2 s d'invulnérabilité (règles 5 ; règles 1 à 4, leurs replays : la moitié de ses cœurs, arrondie au-dessus). **2 réanimations par équipe et par tentative.** Sans réanimation restante, l'âme reste visible mais ne relève plus personne. Règles 1 et 2 : rester près de l'âme suffisait. |
 | Tous à terre | Quand plus aucun joueur n'est en jeu (tous à terre, en veille ou partis), la tentative s'arrête : elle compte dans la course à la vérification comme une tentative solo qui tombe. |
 | Déconnexion (veille) | Un joueur déconnecté passe **en veille** : il est intouchable, n'est plus solide, ne déclenche rien, et les ennemis l'ignorent. Il a **60 s** pour revenir : son jeu rattrape la partie puis il **réapparaît près de l'équipe** (endroit libre près de l'allié en jeu le plus proche). Après 60 s, il est **parti** : l'équipe continue et la tentative est classée **incomplète**. Un joueur à terre qui se déconnecte reste à terre ; s'il est relevé pendant sa veille, il revient en veille. |
-| Caméra commune | La caméra cadre toute l'équipe (zoom jusqu'à `Camera::kMinFitZoom`). Un joueur **hors du cadre depuis 3 s** revient près de l'allié le plus proche (sur le dernier sol ferme de cet allié, à un endroit libre), avec 1 s d'invulnérabilité. |
+| Caméra | Sur un même PC, la caméra commune cadre toute l'équipe (zoom jusqu'à `Camera::kMinFitZoom`). En ligne et en réseau local (2.131, affichage), chaque PC **suit son joueur** comme en solo, des **flèches** au bord de l'écran montrant les coéquipiers hors de la vue ([plus bas](#la-caméra-de-chaque-joueur-et-les-flèches-vers-les-coéquipiers-2131-affichage)). Un joueur **hors du cadre de la règle depuis 3 s** revient près de l'allié le plus proche (sur le dernier sol ferme de cet allié, à un endroit libre), avec 1 s d'invulnérabilité. |
 | Passages qui se ferment (2.80, règles 4) | Un passage qui se ferme derrière les joueurs — les portes d'une arène (boss ou embuscade), une porte, une barrière de pouvoir ou un laser qu'un événement ferme — **attend toute l'équipe** : il reste ouvert tant qu'un joueur encore là n'est pas passé, puis se ferme comme avant. Son côté intérieur est celui de ce qui l'a fermé (l'arène, le déclencheur, le levier, l'ennemi…) ; sans objet (le chrono du niveau), le côté où se trouve toute l'équipe. Comptent : les joueurs en jeu (par leur corps : dans l'embrasure, pas encore passés) et les joueurs **à terre** (par leur âme, tant qu'une réanimation peut encore les relever) ; ne comptent pas : un joueur déconnecté (en veille : à son retour il revient près d'un allié en jeu, donc du bon côté), parti, ou ailleurs (une autre zone d'un raid). Un joueur qui ne vient jamais ne piège personne : le passage reste ouvert (le combat a commencé, rien d'autre n'attend) ; un joueur resté loin revient de toute façon près de l'équipe au bout de 3 s hors du cadre (règle du cadre), et un joueur à terre sans réanimation restante ne compte plus. Le HUD dit qui il attend et à quelle distance : « Porte : en attente de MVP (12 m) », « … de Nova (à terre, 30 m) » (sous le HUD et le bandeau « À TERRE », `ui/screens/PassageWaitView`). Seul, rien ne change : le passage se ferme aussitôt. |
 | Sortie | Le premier joueur qui atteint la sortie termine le niveau pour toute l'équipe. |
 | Pouvoirs (règles 5) | Chaque joueur porte ses propres pouvoirs. Une tablette de pouvoir offerte à un joueur dont les emplacements sont pleins **n'arrête plus le monde** : seul ce joueur est **mis à l'écart** (`Presence::Aside`) jusqu'à son choix — figé là où il est, visible (un halo de sa couleur, « nom · choisit un pouvoir » au-dessus de lui pour les autres, « choisit un pouvoir » dans le panneau d'équipe), intouchable et invulnérable, ignoré des ennemis, sans rien déclencher ; les autres continuent de jouer. Son choix arrive par ses propres entrées (`InputFrame::choice`) : replays exacts. Il compte comme encore là (la tentative ne s'arrête pas, un passage qui se ferme l'attend par son corps) ; ses indicateurs « dedans » restent : revenu en jeu sur la tablette, elle ne se propose pas de nouveau. La fenêtre est **celle du solo** (`PowerChoiceScene`, mêmes cartes, mêmes touches), sur l'écran de ce joueur seulement ; sur un même PC, à l'écran commun, pilotée par **son seul périphérique** (sa manette : ses glyphes, le clavier et les autres manettes continuent de jouer ; au clavier : le clavier et la souris, les manettes restent aux autres). Un joueur qui passe en veille ou dont la place se libère laisse le pouvoir sur sa tablette. Règles 1 à 4 (leurs replays) : le monde entier attendait ce choix. |
@@ -48,9 +48,49 @@ fixe** : la vue la plus large de la caméra, `Camera::kViewWidth / kMinFitZoom` 
 `Camera::kViewHeight / kMinFitZoom` (≈ 1143 × 643 px du monde), moins une marge de 64 px en
 largeur et 96 px en hauteur. Chaque pas, parmi les joueurs en jeu, la simulation garde **le
 plus grand groupe** qui tient dans ce cadre (à égalité, celui qui contient le plus petit
-numéro de joueur). Les autres sont « hors du cadre » ; au bout de 3 s, ils reviennent. La
-caméra affichée cadre ce même groupe : ce que la règle appelle « hors de l'écran » est
-toujours hors de l'écran.
+numéro de joueur). Les autres sont « hors du cadre » ; au bout de 3 s, ils reviennent. Sur un
+même PC, la caméra affichée cadre ce même groupe : ce que la règle appelle « hors de l'écran »
+est toujours hors de l'écran. En ligne et en réseau local (2.131), la caméra suit son joueur :
+le cadre de la règle ne change pas (il ne dépend d'aucun écran), un coéquipier peut donc être hors
+de la vue sans être hors du cadre — les flèches le montrent.
+
+### La caméra de chaque joueur et les flèches vers les coéquipiers (2.131, affichage)
+
+Avant 2.131, la caméra cadrait toute l'équipe sur chaque PC : deux joueurs éloignés faisaient dézoomer jusqu'à
+`Camera::kMinFitZoom` (0,42), et chacun voyait son personnage minuscule. Désormais :
+
+* **En ligne et en réseau local** (et dans un raid, comme avant), la caméra de chaque PC **suit son joueur** avec les
+  règles du solo (`GameWorld::followCamera`) : le zoom du niveau, l'avance dans le sens de la course, les zones de caméra
+  et l'arène géante qui contiennent ce joueur. À terre, elle suit son âme ; le spectateur d'un ami suit l'ami.
+* **Sur un même PC**, il n'y a qu'un écran pour tous : la caméra commune **garde** le cadre de l'équipe (sans lui, un
+  joueur sortirait de l'écran de tous), avec un zoom borné par le cadre de la règle — personne n'est jamais hors de
+  l'écran plus de 3 s. Les flèches servent alors pour un joueur à terre dont l'âme n'est plus dans la vue.
+* **Les flèches** (`game/gameplay/TeamArrows`, texture générée `assets/ui/teammate_arrow.png` par
+  `tools/assetgen/teammate_arrow.py` — jamais des formes brutes) : pour chaque coéquipier hors de la vue, une balise de sa
+  couleur au bord de l'écran, pointée vers lui, avec une étiquette mesurée « nom · 42 m » (distance à son propre joueur,
+  16 px par mètre). Un coéquipier **à terre** a une balise à part (un fantôme qui pulse, une croix de réanimation) et
+  « nom à terre · 42 m » ; elle montre son âme, à réanimer. Les flèches sont placées comme celles des ennemis
+  (`EnemyArrows::layout`, l'étiquette comprise) : jamais sous le HUD mesuré, les panneaux, les titres, les bandeaux, ni
+  les unes sous les autres. Elles remplacent l'ancienne flèche triangulaire « Âme de … » des alliés à terre (une seule
+  flèche par coéquipier). Paramètres › Jeu › « Flèches vers les coéquipiers hors écran » (activé par défaut).
+* Dans un raid, les mêmes flèches montrent les alliés ; la pastille « ×N » d'une flèche d'ennemis évite désormais les
+  pastilles des portes d'embuscade (« Embuscade à vaincre d'abord ») et le cadran du Horloger, qu'elle recouvrait.
+
+Affichage seulement : la caméra n'est pas dans la simulation ; les mêmes trames donnent les mêmes empreintes quel que
+soit le joueur suivi (`tests/test_team_arrows.cpp`). Pour une capture d'un écran en ligne :
+`--coop-test … --coop-view 1` (docs/BUILDING.md).
+
+### Une indication pour toute l'équipe (2.131, affichage)
+
+En coopération (et en raid), une indication **déjà donnée à un joueur** n'est plus répétée à un autre qui repasse au même
+endroit : le panneau qui s'affiche tout seul, l'indice d'une barrière de pouvoir (« Il faut le Dash… »), la sortie
+scellée, le texte d'un événement de niveau (`hint`, `showText`, `dialogue` d'un déclencheur qui se répète) apparaissent
+une fois pour l'équipe (`GameWorld::teamNotice`). Un objectif validé l'est pour tous : un mur violet cassé au Dash par un
+joueur est cassé pour l'équipe, un secret trouvé compte une fois, et sa notification ne revient pas à un joueur resté loin
+qui passe ensuite. Les actions d'un événement qui changent la partie (temps ajouté, portes, apparitions…) restent celles de
+la simulation, inchangées. Ce qui ne concerne **qu'un joueur** (« Énergie insuffisante », le panneau qu'il lit lui-même avec
+Interagir, une balise bloquée) ne s'affiche que sur l'écran de ce joueur. Seul, rien ne change. Les messages ne sont pas
+dans l'empreinte : aucune version ne bouge (`tests/test_coop_notices.cpp`).
 
 ### Secousses de l'écran : seulement pour soi (2.129, affichage)
 
