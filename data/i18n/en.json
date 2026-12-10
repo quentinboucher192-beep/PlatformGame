@@ -14001,6 +14001,7 @@
     "Joueur suivant": "Next player",
     "L'équipe n'a plus de réanimation : vous restez à terre jusqu'à la fin de la tentative": "The team has no revivals left: you stay down until the end of the attempt",
     "La caméra suit l'équipe en jeu": "The camera follows the team in play",
+    "La caméra reste sur votre âme": "The camera stays on your soul",
     "Revenir sur mon âme": "Back to my soul",
     "Réanimations restantes de l'équipe : {0} sur {1}": "Team revivals left: {0} of {1}",
     "Tout le groupe à terre en même temps : la zone n'est pas validée et attend un groupe de renfort, vous regardez jusqu'à la fin de l'événement. {0} : joueur précédent / suivant de la branche ; {1} : caméra libre (flèches, stick, molette).": "The whole group down at once: the zone is not completed and waits for a reinforcement group, you watch until the end of the event. {0}: the branch's previous / next player; {1}: free camera (arrows, stick, wheel).",
@@ -18511,6 +18512,17 @@
     "EXCEPTION_CPP": "EXCEPTION_CPP",
     "STATUS_STACK_BUFFER_OVERRUN": "STATUS_STACK_BUFFER_OVERRUN",
     "STATUS_HEAP_CORRUPTION": "STATUS_HEAP_CORRUPTION",
-    "std::terminate": "std::terminate"
+    "std::terminate": "std::terminate",
+    "Flèches vers les coéquipiers hors écran": "Arrows to off-screen teammates",
+    "{0} à terre": "{0} down",
+    "Prêt à rejouer": "Ready to play again",
+    "a quitté le salon": "left the lobby",
+    "En attente… ({0}/{1})": "Waiting… ({0}/{1})",
+    "cliquer pour annuler": "click to cancel",
+    "Le salon est fermé : l'équipe ne peut plus rejouer ensemble.": "The lobby is closed: the team can no longer play again together.",
+    "{0} a quitté le salon : l'équipe ne peut plus rejouer ensemble.": "{0} left the lobby: the team can no longer play again together.",
+    "Des joueurs ont quitté le salon : l'équipe ne peut plus rejouer ensemble.": "Players left the lobby: the team can no longer play again together.",
+    "En attente des autres joueurs : la partie repart dès que toute l'équipe a cliqué « Rejouer ».": "Waiting for the other players: the game restarts as soon as the whole team has clicked \"Replay\".",
+    "Rejouer : le même niveau repart avec la même équipe dès que chacun a cliqué « Rejouer ».": "Replay: the same level restarts with the same team as soon as everyone has clicked \"Replay\"."
   }
 }

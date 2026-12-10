@@ -93,6 +93,7 @@
 #include "game/raid/Reconnect.h"
 #include "game/gameplay/EnemyArrows.h"
 #include "game/gameplay/EnemyArrowsDraw.h"
+#include "game/gameplay/TeamArrows.h"
 #include "game/gameplay/entities/Entities.h"
 #include "engine/resources/ResourceManager.h"
 #include "saves/Settings.h"
@@ -3814,6 +3815,10 @@ public:
         l.keepOut = hudRects_;
         for (const Rect& r : hud_.teamLabelRects()) l.keepOut.push_back(r);  // never over a name over a player
         for (const Rect& r : hud_.titleRects()) l.keepOut.push_back(r);      // nor over a title
+        // 2.131: nor over a pill written over the world (« Embuscade à vaincre d'abord », a plate's count, a door's ambushes,
+        // raid 2's missions): a pack's « ×2 » covered the start of the ambush's.
+        l.keepOut.insert(l.keepOut.end(), switchPills_.begin(), switchPills_.end());
+        if (branch_->horloger()) l.keepOut.insert(l.keepOut.end(), horlogerview::drawn().begin(), horlogerview::drawn().end());
         auto draw = [&](const std::vector<Rect>& targets, const Texture& arrow, Color tint) {
             if (targets.empty()) return;
             const float fs = std::max(22.0f, 13.0f / ui.s(1.0f));
@@ -3848,20 +3853,14 @@ public:
         if (!any)
             if (const Enemy* b = gb.boss(w); b && b->alive() && off(b->box)) bossT.push_back(view.toScreen(b->box));
         draw(bossT, *tex, kGold);
-        // The allies, each in their colour; 2.77: the soul of an ally down, where to revive them (pulsing).
-        for (int i = 0; i < w.teamSize(); ++i) {
-            const GameWorld::TeamMember& m = w.member(i);
-            if (i == local_ && m.presence != GameWorld::Presence::Down) continue;  // 2.77.2: this player down: their own soul too
-            if (m.presence == GameWorld::Presence::Down) {
-                const Rect soul{m.soul.x - 8.0f, m.soul.y - 28.0f, 16.0f, 28.0f};
-                if (!off(soul)) continue;
-                const Color c = seatColor(i, local_);
-                const float pulse = 0.5f + 0.5f * std::sin(w.time() * 5.0f);
-                draw({view.toScreen(soul)}, *ambushTex, Color{c.r, c.g, c.b, static_cast<uint8_t>(150 + 105 * pulse)});
-                continue;
-            }
-            if (m.presence != GameWorld::Presence::Playing || !off(w.playerAt(i).box)) continue;
-            draw({view.toScreen(w.playerAt(i).box)}, *ambushTex, seatColor(i, local_));
+        // The allies, each in their colour; 2.77: the soul of an ally down, where to revive them (pulsing); 2.77.2: this
+        // player down, their own soul too. 2.131: the teammates' own arrows (TeamArrows: textured, their name and distance
+        // beside them, the ghostly one with the revival's cross toward a soul), as in a co-op level.
+        if (g_.settings.gameplay.teamArrows) {
+            const int self = (spec_.on || (sim_ && local_ < 0)) && watchSeat_ >= 0 ? watchSeat_ : local_;
+            const Hud::TeamInfo& team = hud_.team();
+            TeamArrows::draw(ui, g_.app.resources(), l, TeamArrows::gather(w, view, screen, self, team.names, team.colors), w.time(), &arrowRects_);
+            for (size_t k = 0; k < arrowRects_.size(); ++k) l.keepOut.push_back(arrowRects_[k]);
         }
         // The enemies: the ambush's first (violet), then those already met (amber), as in solo.
         EnemyArrows::draw(ui, g_.app.resources(), l, away, &arrowRects_);  // raid 2: the bubbles keep off them too
@@ -3874,6 +3873,7 @@ public:
         UIContext& ui = g_.ui;
         Renderer& r = ui.r();
         ResourceManager& res = g_.app.resources();
+        switchPills_.clear();
         for (size_t k = 0; k < run_->rules().coops.size(); ++k) {
             const raid::RaidRun::CoopView v = run_->coop(k);
             const Rect sr = view.toScreen(run_->rules().coops[k].rect);
@@ -3886,6 +3886,7 @@ public:
             markart::pill(r, res, pl.box, Color{16, 22, 46, 220}, ink.withAlpha(140));
             fit(ui, pl.text, pl.box.center(), pl.font, pl.box.w - ui.s(10), ink, FontFace::Bold, Align::Center,
                 !v.ambush /* the count as it is; the sentence translated, as it was measured */);
+            switchPills_.push_back(pl.box);  // 2.131: the arrows keep off it
         }
         // Titan 12: a shut ambush gate says, over each of its doors, how many ambushes before it are still to beat (red: locked).
         for (size_t k = 0; k < run_->rules().gates.size(); ++k) {
@@ -3899,6 +3900,7 @@ public:
                 const raidhud::Pill pl = raidhud::ambushPill(ui, sr, c.left, c.total, ui.screenW());
                 markart::pill(r, res, pl.box, Color{46, 14, 20, 225}, kDanger.withAlpha(140));
                 fit(ui, pl.text, pl.box.center(), pl.font, pl.box.w - ui.s(10), kDanger, FontFace::Bold, Align::Center, false);
+                switchPills_.push_back(pl.box);
             }
         }
     }
@@ -5030,6 +5032,7 @@ public:
     raid::ArenaCamera arenaCam_;   // 2.68: the camera of a gigaboss's arena (display only)
     std::vector<Rect> hudRects_;   // 2.68: what the HUD covers this frame (kept clear of the arrows)
     std::vector<Rect> arrowRects_;  // raid 2: the arrows on the border drawn this frame and their counts (the bubbles keep off them)
+    std::vector<Rect> switchPills_;  // 2.131: the pills drawSwitches wrote over the world this frame (the arrows keep off them)
     std::vector<Rect> markLabels_;  // the labels of the gigaboss's marks drawn this frame (kept clear of the thoughts)
     Rect noticesArea_;              // the notifications' area at the last frame, and whether it showed any
     bool noticesShown_ = false;

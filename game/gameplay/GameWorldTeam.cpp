@@ -685,23 +685,21 @@ void GameWorld::updateTeamCamera(float dt) {
         ++n;
     };
     // 2.65 (raids, display only): this computer's player alone, while in play; 2.77.2: down, its soul (where
-    // it waits to be revived; « Revenir sur mon âme »), never the whole group's frame.
-    const bool follow = raidMode_ && cameraFollow_ >= 0 && cameraFollow_ < static_cast<int>(team_.size()) &&
+    // it waits to be revived; « Revenir sur mon âme »), never the whole group's frame. 2.131: a team online or on
+    // the local network too, framed exactly as a player alone (the level's zoom, the look-ahead toward where it
+    // faces, a boss arena whole, a giant arena leaning toward its boss): the others out of view have their arrows.
+    const bool follow = cameraFollow_ >= 0 && cameraFollow_ < static_cast<int>(team_.size()) &&
                         (team_[static_cast<size_t>(cameraFollow_)].presence == Presence::Playing ||
                          team_[static_cast<size_t>(cameraFollow_)].presence == Presence::Aside ||
                          team_[static_cast<size_t>(cameraFollow_)].presence == Presence::Down);
     if (follow) {
         const TeamMember& f = team_[static_cast<size_t>(cameraFollow_)];
-        if (f.presence == Presence::Down) {
-            bb = {f.soul.x - 8.0f, f.soul.y - 28.0f, 16.0f, 28.0f};
-            any = true;
-            n = 1;
-        } else {
-            add(*f.player);
-        }
+        if (f.presence == Presence::Down) followCamera(dt, {f.soul.x, f.soul.y - 14.0f}, {}, 0.0f, true);
+        else followCamera(dt, f.player->center(), f.player->vel, f.player->facing, f.player->grounded());
+        return;
     }
     for (const TeamMember& m : team_)
-        if (!follow && m.presence == Presence::Playing && m.inFrame && m.player->state() != PlayerState::Hidden) add(*m.player);
+        if (m.presence == Presence::Playing && m.inFrame && m.player->state() != PlayerState::Hidden) add(*m.player);
     if (!any)
         for (const TeamMember& m : team_)
             if (m.presence != Presence::Gone && m.presence != Presence::Vacant) add(*m.player);

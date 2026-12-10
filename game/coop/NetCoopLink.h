@@ -97,6 +97,12 @@ public:
     /// The lines the relay gave since the last call (main thread).
     std::vector<coopnet::ChatLineMsg> takeChat();
 
+    /// 2.131 (docs/COOP.md « Rejouer ensemble »): AGAIN, when the relay's WELCOME said it starts a team's level again.
+    bool againSupported() const override { return againSupported_ && !watcher_; }
+    void askAgain(bool on) override;
+    CoopAgain again() const override { return again_; }
+    bool takeRestart(CoopRestart& out) override;
+
 private:
     void run();
     void post(std::vector<uint8_t> msg);
@@ -141,6 +147,9 @@ private:
     std::vector<std::pair<uint32_t, coopnet::TestSeats>> testSeats_;  // 2.80: (step, places), in order (framesMutex_)
     int endCode_ = -1;                                       // 2.80
     bool chatSupported_ = false;                             // 2.95
+    bool againSupported_ = false;                            // 2.131
+    CoopAgain again_;                                        // 2.131: what the relay said of « Rejouer »
+    bool restart_ = false;                                   // 2.131: a new attempt started (GO again), not taken yet
     std::vector<coopnet::ChatLineMsg> chat_;                 // 2.95: lines not taken yet (main thread)
     std::vector<std::pair<uint32_t, uint32_t>> testOrders_;  // 2.80: (step, order), in order (framesMutex_)
 };

@@ -664,13 +664,14 @@ void PowerGateEntity::fixedUpdate(GameWorld& w, float dt) {
             d.source = box.center();
             w.damagePlayer(d);
             if (hintCooldown_ <= 0.0f) {
-                w.hint("Un rideau de plasma : activez le Bouclier pour le traverser.", 3.0f);
+                // 2.131: a team is told once per gate (shown to all), whoever touches it first.
+                if (w.teamNotice("gate:" + id())) w.hint("Un rideau de plasma : activez le Bouclier pour le traverser.", 3.0f);
                 hintCooldown_ = 6.0f;
             }
         });
     if (power_ == "teleport" && hintCooldown_ <= 0.0f &&
         w.anyPlayerWhere([&](const Player& p) { return box.expanded(4).intersects(p.box) && !p.hasPower("teleport"); })) {
-        w.hint("Cette barrière de phase semble traversable... par téléportation.", 3.0f);
+        if (w.teamNotice("gate:" + id())) w.hint("Cette barrière de phase semble traversable... par téléportation.", 3.0f);
         hintCooldown_ = 8.0f;
     }
 }
@@ -702,10 +703,11 @@ bool PowerGateEntity::onPowerHit(GameWorld& w, const std::string& power, const R
         crack_ = 1.0f;
         w.particles().emit("block_sparks", area.center(), 0.7f);
         w.playSound("sounds/shield_block.wav", area.center(), 0.6f);
-        w.hint(power_ == "dash"     ? "Ce cristal est trop solide... un Dash pourrait le briser."
-               : power_ == "impulse" ? "Cette roche fissurée cédera sous une Impulsion."
-                                     : "Ce sol fissuré cédera sous une Frappe sismique (Bas + Attaque en l'air).",
-               3.0f);
+        if (w.teamNotice("gate:" + id()))
+            w.hint(power_ == "dash"     ? "Ce cristal est trop solide... un Dash pourrait le briser."
+                   : power_ == "impulse" ? "Cette roche fissurée cédera sous une Impulsion."
+                                         : "Ce sol fissuré cédera sous une Frappe sismique (Bas + Attaque en l'air).",
+                   3.0f);
         hintCooldown_ = 5.0f;
     }
     return false;

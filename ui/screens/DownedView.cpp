@@ -103,7 +103,8 @@ Banner downBanner(const DownInfo& d) {
         b.commands.push_back({"Revenir sur mon âme", Action::MenuConfirm, !d.watching.empty()});
         b.commands.push_back({"Joueur suivant", Action::MenuTabNext, d.others});
     } else {
-        b.lines.push_back("La caméra suit l'équipe en jeu");
+        // 2.131: online and on the local network the camera is this player's own (solo rules), on the soul while down.
+        b.lines.push_back(d.soulCamera ? "La caméra reste sur votre âme" : "La caméra suit l'équipe en jeu");
     }
     return b;
 }

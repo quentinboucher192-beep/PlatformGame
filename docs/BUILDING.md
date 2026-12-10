@@ -132,7 +132,8 @@ CosmicPlatformer --headless --coop-test confins_02:3 --spawns "1320,618;1380,618
   contributions, événements du monde, carte du titan, et depuis le §42 ce qu'il reste à faire, groupe, journal). `--raid-sim-menu` : ses réglages, tels que « Tester le raid »
   les montre (rien n'est lancé).
 * `--coop-test <niveau>[:<joueurs>]` : une équipe de 2 ou 3 sur un même PC, sur un niveau EXTRÊME
-  (hors classement, comme toute partie sur un même PC).
+  (hors classement, comme toute partie sur un même PC). 2.131 : `--coop-view <k>` montre l'écran du joueur k tel
+  qu'une partie en ligne le montre (sa caméra le suit seul, son HUD de joueur seul, les flèches vers les autres).
 * Chaque siège joue son script : `--input` pour le joueur 1, `--input2` … `--input8` pour les
   suivants (même format que `--input`) ; un siège sans script reste libre dans un raid. `--spawns
   "x,y;x,y;;x,y"` place chaque joueur (pieds, pixels du monde ; une place vide garde celle du niveau).

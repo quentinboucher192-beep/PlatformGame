@@ -472,6 +472,9 @@ struct CoopCapture {
     int players = 2;
     std::vector<std::string> scripts;
     std::vector<std::optional<Vec2>> spawns;
+    /// 2.131 (--coop-view <seat>): the screen of that seat as a team online shows it (its camera follows it alone, its
+    /// solo HUD, the others' arrows); -1: one PC's shared screen.
+    int view = -1;
 };
 std::unique_ptr<Scene> makeCoopCapture(GameServices& g, CoopCapture capture);
 /// The sheet of the clan whose tag is `tag` (2.63.6: a « [TAG] » clicked before a name in a

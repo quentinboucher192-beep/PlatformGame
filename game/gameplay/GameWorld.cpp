@@ -62,6 +62,7 @@ bool GameWorld::load(const LevelData& level) {
     pendingEnemies_.clear();
     projectiles_.clear();
     messages_.clear();
+    teamNotices_.clear();
     stats_ = RunStats{};
     boss_ = nullptr;
     interactable_ = nullptr;
@@ -823,9 +824,13 @@ void GameWorld::checkKillPlane() {
 
 void GameWorld::updateCamera(float dt) {
     if (!team_.empty()) {
-        updateTeamCamera(dt);  // 2.62: the whole team in view
+        updateTeamCamera(dt);  // 2.62: the whole team in view; 2.131: or this computer's player, as alone
         return;
     }
+    followCamera(dt, player_.center(), player_.vel, player_.facing, player_.grounded());
+}
+
+void GameWorld::followCamera(float dt, Vec2 at, Vec2 vel, float facing, bool grounded) {
     activeZone_ = nullptr;
     if (const CameraZone* bz = bossCameraZone()) {
         activeZone_ = bz;  // a boss fight: the whole arena in view
@@ -834,25 +839,26 @@ void GameWorld::updateCamera(float dt) {
     } else {
         for (auto& e : entities_) {
             auto* cz = dynamic_cast<CameraZoneEntity*>(e.get());
-            if (cz && cz->active && cz->box.contains(player_.center())) {
+            if (cz && cz->active && cz->box.contains(at)) {
                 activeZone_ = &cz->zone();
                 break;
             }
         }
     }
     camera_.setZone(activeZone_);
+    camera_.setTeamArea(nullptr);  // 2.131: a team's followed player is framed alone
     // A giant arena (2.33: Singularis): it cannot be seen whole even at the widest, so the
     // camera follows Nova at its widest, leaning toward the boss (Nova always well inside the
     // view; the boss arrow shows it when it is out of sight). Other arenas fit: no lean.
     Vec2 lean;
     if (const CameraZone* bz = bossCameraZone(); bz && bz == activeZone_ && boss_ && boss_->alive() &&
                                                   camera_.fitZoom(bz->area) < Camera::kMinFitZoom - 0.001f) {
-        Vec2 d = boss_->center() - player_.center();
+        Vec2 d = boss_->center() - at;
         const float hw = Camera::kViewWidth / Camera::kMinFitZoom * 0.5f, hh = Camera::kViewHeight / Camera::kMinFitZoom * 0.5f;
         lean = {std::clamp(d.x * 0.4f, -hw * 0.45f, hw * 0.45f), std::clamp(d.y * 0.25f, -hh * 0.3f, hh * 0.3f)};
     }
     camera_.setLean(lean);
-    camera_.setTarget(player_.center(), player_.vel, player_.facing, player_.grounded());
+    camera_.setTarget(at, vel, facing, grounded);
     camera_.fixedUpdate(dt);
 }
 
@@ -1281,6 +1287,11 @@ void GameWorld::hint(const std::string& text, float duration, int player) {
     m.duration = duration;
     m.player = player;
     messages_.push_back(m);
+}
+
+bool GameWorld::teamNotice(const std::string& key) {
+    if (team_.empty()) return true;  // alone: as before
+    return teamNotices_.insert(key).second;
 }
 
 // ================================================================== logic

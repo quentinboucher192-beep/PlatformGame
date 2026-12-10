@@ -84,7 +84,7 @@ public:
         if (d.lengthSq() < 1.0f) d = a.pos - f_.r.center();
         a.angle = std::atan2(d.y, d.x);
         a.area = a.box;
-        if (count > 1) {
+        if (count > 1 || l_.badgeAlways) {
             // On the inner side of the arrow (below it on the top border, left of it on the
             // right one…), always whole on the screen.
             const Vec2 bs = l_.badgeSize;
@@ -107,7 +107,7 @@ public:
 
     bool fits(const Arrow& a) const {
         if (!l_.screen.containsRect(a.box)) return false;
-        if (a.count > 1 && !l_.screen.containsRect(a.badge)) return false;
+        if ((a.count > 1 || l_.badgeAlways) && !l_.screen.containsRect(a.badge)) return false;
         for (const Rect& k : l_.keepOut)
             if (!k.empty() && a.area.intersects(k)) return false;
         return true;
