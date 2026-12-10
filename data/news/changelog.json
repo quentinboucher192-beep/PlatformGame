@@ -1,4 +1,18 @@
 {
+  "2.131.0": [
+    "Coopération en ligne et en réseau local : la caméra suit votre joueur comme en solo, même quand l'équipe est très éloignée (plus de dézoom) ; à terre, elle reste sur votre âme.",
+    "Coopération et raids : des flèches au bord de l'écran montrent les coéquipiers hors de la vue, avec leur nom et leur distance ; un coéquipier à terre a sa propre balise (Paramètres › Jeu, activé par défaut).",
+    "Raids : la pastille « ×N » des flèches d'ennemis ne recouvre plus « Embuscade à vaincre d'abord ».",
+    "Coopération : une indication déjà donnée à un coéquipier (panneau, mur violet à casser au Dash, portail scellé…) ne se répète plus pour un autre joueur ; les objectifs comptent pour toute l'équipe.",
+    "Coopération en ligne et en réseau local : « Rejouer » relance le même niveau avec la même équipe sans recréer de salon : chacun clique, la partie repart quand tout le monde est prêt (cliquer de nouveau annule) ; « Quitter le salon » quitte la salle.",
+    "Correctif : en réseau local, le relais coupait la connexion de chaque joueur à la fin d'une partie.",
+    "Paramètres › Graphismes : nouveau réglage « Images par seconde » — Illimitées (par défaut), synchronisation verticale ou 60, 120, 144, 165, 240. Le jeu n'est plus limité à 60 images par seconde.",
+    "Plus d'images, mêmes règles : la simulation reste à 120 pas par seconde ; la vitesse de Nova, les replays, les records et les classements ne changent pas, et chaque image montre les personnages, les ennemis, les tirs, les plateformes et la caméra entre leurs deux dernières positions.",
+    "Un plafond d'images ne monopolise plus un cœur du processeur.",
+    "Le jeu mesure en permanence sa fluidité et écrit un rapport de lenteur après une session qui a eu des arrêts ou des saccades.",
+    "Blocages et plantages : un rapport est écrit quand le jeu ne répond plus pendant 5 secondes (marqué résolu s'il reprend) et après un plantage ; au lancement suivant, le jeu signale une fermeture inattendue. Rien n'est envoyé.",
+    "ADMINISTRATION › Rapports : liste des rapports avec filtres, aperçu (temps d'image, phases, actions les plus lentes, pile d'appels, fil des événements), suppression, « Ouvrir le dossier » et « Générer un rapport de performance »."
+  ],
   "2.130.0": [
     "Les marées de lave, de plasma, d'eau sombre et d'acide des boss sont entièrement redessinées en textures : corps qui bouge et s'assombrit en profondeur, crête en vagues qui se propagent, croûte de lave qui se fend, écume d'acide, caustiques et reflets de l'eau, bulles qui éclatent, halos.",
     "Les montées sont naturelles : avant, le sol se fissure ou suinte, les bulles se multiplient et la future crête miroite ; pendant, la surface gonfle en houles depuis les murs puis s'apaise ; en se retirant, la marée laisse des traces humides ou des braises qui s'éteignent.",
