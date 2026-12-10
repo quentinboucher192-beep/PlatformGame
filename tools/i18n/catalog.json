@@ -3178,6 +3178,12 @@
    ]
   },
   {
+   "fr": "Alertes communes des boss : traînées et chevrons pour les charges, fissure pour la Frappe, cible au sol pour la Pluie et l'Éruption, ombre et sceau pour le Bond.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Alertes de sécurité",
    "where": [
     "ui/screens/OnlineComputer.cpp"
@@ -10700,6 +10706,12 @@
    "fr": "Boss : entre en rage",
    "where": [
     "game/levels/EventSystem.cpp"
+   ]
+  },
+  {
+   "fr": "Boss : leurs attaques, alertes et projectiles ne sont plus dessinés en formes brutes : nuages de fumée, halos, marques lumineuses au sol, fissures, colonnes de lumière, rochers, pics, os et tentacules dessinés, aux couleurs de la phase du boss.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -20145,6 +20157,12 @@
   },
   {
    "fr": "Coopération et raids : l'âme d'un joueur à terre tombe à la verticale jusqu'au sol sous le point de sa mort : tué en plein saut, il attend juste dessous. Au-dessus du vide, d'un liquide mortel, de pics, d'un sol trop bas ou d'une porte, elle va sur son dernier endroit sûr (sol ferme, hors liquide et hors danger, toujours atteignable à pied) : mort dans le magma, l'acide, sur des pics, en l'air ou dans le vide, il peut toujours être relevé. L'âme glisse jusqu'à sa place, une marque au sol montre où réanimer, et une flèche la montre quand elle est hors de l'écran. Si un liquide monte sur l'âme, elle remonte au-dessus. Dans un raid, une âme n'attend jamais dans un passage ni une porte (elle va sur le dernier endroit sûr du joueur, ou sur le sol sûr le plus proche) : réanimer un joueur ne fait jamais changer le groupe de zone.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Coopération et raids : l'écran ne tremble plus que pour ce que fait ou subit votre joueur ; les secousses des boss et du niveau restent faibles et seulement quand vous êtes concerné.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -35635,6 +35653,12 @@
    ]
   },
   {
+   "fr": "Gardiens : pièges, cages, puits et murs animés (ils poussent, s'ouvrent, fondent).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Gardiens de Glacior",
    "where": [
     "data/music/tracks.json"
@@ -43095,6 +43119,12 @@
    ]
   },
   {
+   "fr": "L'Horloger : portail de réparation, plaques et levier de « Tenir », clés, socles, barres et panneau de la réparation dessinés en textures.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "L'Horloger est réservé aux tests des administrateurs tant qu'il n'est pas complet : aucun de ses événements n'est publié.",
    "where": [
     "server/src/raids.ts"
@@ -43333,6 +43363,12 @@
    "fr": "l'Onde",
    "where": [
     "game/levels/CampaignPipeline.cpp"
+   ]
+  },
+  {
+   "fr": "L'Onde des boss est un anneau d'éclipse dessiné, avec son halo, plus lisible pendant l'alerte.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -47982,6 +48018,12 @@
    ]
   },
   {
+   "fr": "Le magma des raids et son alerte, ses cascades, les bassins et rideaux de plasma, de braises, de l'ossuaire et des abysses, le reflux d'acide et la brume toxique utilisent ce nouveau rendu ; les rideaux deviennent des voiles qu'on voit au travers.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Le magma du creuset ancestral a pris forme et défend sa forge.",
    "where": [
     "data/enemies/crucible_heart.json"
@@ -50304,6 +50346,12 @@
    ]
   },
   {
+   "fr": "Les boss d'une embuscade ont une barre de vie au-dessus d'eux : nom, état, phases, perte récente.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les boss gardent leurs blessures quand vous mourez dans leur arène : plus besoin de tout recommencer.",
    "where": [
     "data/news/changelog.json"
@@ -51125,6 +51173,12 @@
    ]
   },
   {
+   "fr": "Les marées de lave, de plasma, d'eau sombre et d'acide des boss sont entièrement redessinées en textures : corps qui bouge et s'assombrit en profondeur, crête en vagues qui se propagent, croûte de lave qui se fend, écume d'acide, caustiques et reflets de l'eau, bulles qui éclatent, halos.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "LES MEILLEURS DU RAID",
    "where": [
     "ui/screens/RaidRecapScene.cpp"
@@ -51146,6 +51200,12 @@
    "fr": "Les miroirs sont au sol aux deux bouts de l'arène et sur deux corniches hautes : le groupe se sépare. Le nombre de miroirs à tenir suit les joueurs en jeu.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Les montées sont naturelles : avant, le sol se fissure ou suinte, les bulles se multiplient et la future crête miroite ; pendant, la surface gonfle en houles depuis les murs puis s'apaise ; en se retirant, la marée laisse des traces humides ou des braises qui s'éteignent.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -56871,6 +56931,12 @@
    ]
   },
   {
+   "fr": "Mécaniques des ennemis : chiffres, garde, armure, rayons, aimant, mines et flaques dessinés.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "mécanisme sans nom ou sans texte : {0}",
    "where": [
     "game/raid/RaidSheets.cpp"
@@ -62173,6 +62239,12 @@
    ]
   },
   {
+   "fr": "Paramètres › Jeu : nouvelle option « Barre de vie au-dessus des boss d'embuscade », activée par défaut.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Paramètres › Jeu : nouvelle option « Effacer le HUD quand il cache l'action », activée par défaut.",
    "where": [
     "data/news/changelog.json"
@@ -65901,6 +65973,7 @@
    "where": [
     "game/enemies/EnemyPackage.cpp",
     "game/gameplay/BeamRenderer.cpp",
+    "game/gameplay/entities/LiquidZones.cpp",
     "game/levels/ObjectTypes.cpp",
     "game/raid/AsterionHeartRoutine.cpp",
     "ui/screens/RaidGameScene.cpp",
@@ -71030,6 +71103,12 @@
    ]
   },
   {
+   "fr": "Raids : au réveil d'un gigaboss, la carte de son arène ne recouvre plus son grand titre ni sa description, et les bulles d'aide restent dessous.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Raids : avant chaque antre, et avant le Cœur d'Asterion, il faut vaincre toutes les vagues de toutes les embuscades de la zone : le passage reste fermé tant qu'il en reste une, et le dit (« Embuscades restantes : 2 sur 4 », sur le passage et dans « Ce qu'il reste à faire »).",
    "where": [
     "data/news/changelog.json"
@@ -71121,6 +71200,12 @@
   },
   {
    "fr": "Raids : les joueurs simulés contre Pyroclast tirent au-dessus de sa marée de magma, évitent la fosse de l'antichambre et ferment ses évents à tour de rôle quand ils sont peu nombreux.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Raids : les marques des gigaboss ne sont plus des rectangles ni des traits : zones en nappes animées (vent, gravité, sol fissuré, acide, chaleur, plasma, brume dorée), cibles en sceaux de runes qui se remplissent, regards et chaînes texturés, lumière de l'œil de Skullmaw, cisailles d'acier et cadran de laiton du Jardinier, flèche de Graviton.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -87279,6 +87364,12 @@
    "where": [
     "data/achievements/achievements.json",
     "ui/online/RaidMenu.cpp"
+   ]
+  },
+  {
+   "fr": "Titan : presses, tapis et missiles dessinés (tiges, têtes, réticules, fumée). Phénix : colonnes de lumière, plumes et voile de cendre texturés. Liche : runes, murs d'os, âmes et os dessinés.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {

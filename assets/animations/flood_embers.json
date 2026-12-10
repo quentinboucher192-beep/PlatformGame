@@ -1,0 +1,84 @@
+{
+  "texture": "sprites/objects/flood_embers.png",
+  "frameWidth": 68,
+  "frameHeight": 68,
+  "pivot": [
+    0,
+    0
+  ],
+  "gutter": 2,
+  "clips": {
+    "body": {
+      "row": 0,
+      "count": 12,
+      "fps": 8,
+      "loop": true
+    },
+    "surface": {
+      "row": 1,
+      "count": 12,
+      "fps": 10,
+      "loop": true
+    },
+    "crest": {
+      "row": 2,
+      "count": 12,
+      "fps": 10,
+      "loop": true
+    },
+    "glow": {
+      "row": 3,
+      "count": 12,
+      "fps": 8,
+      "loop": true
+    },
+    "fall": {
+      "row": 4,
+      "count": 12,
+      "fps": 12,
+      "loop": true
+    },
+    "edge": {
+      "row": 5,
+      "count": 12,
+      "fps": 10,
+      "loop": true
+    },
+    "bubble": {
+      "row": 6,
+      "count": 12,
+      "fps": 14,
+      "loop": true
+    },
+    "mote": {
+      "row": 7,
+      "count": 12,
+      "fps": 12,
+      "loop": true
+    },
+    "seep": {
+      "row": 8,
+      "count": 12,
+      "fps": 10,
+      "loop": true
+    },
+    "trace": {
+      "row": 9,
+      "count": 12,
+      "fps": 6,
+      "loop": true
+    },
+    "mist": {
+      "row": 10,
+      "count": 12,
+      "fps": 6,
+      "loop": true
+    },
+    "depth": {
+      "row": 11,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    }
+  }
+}

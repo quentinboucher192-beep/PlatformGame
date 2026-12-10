@@ -821,29 +821,11 @@ void BossHazards::render(RenderContext& ctx) const {
 
     // Lava tide (or star plasma 2.33, the dark water of the abyss 2.53, Voidworm's acid): a body of
     // liquid filling its span wall to wall, from its swell down into the ground under its floor
-    // (game/gameplay/LiquidBody.h); the lava and the plasma keep their sheet's surface over it.
-    AnimationSetPtr lavaSheet = sheetOf("lava_flood");
-    AnimationSetPtr plasmaFx = sheetOf("plasma_flood");
-    for (const Flood& f : floods_) {
-        if (f.level() < 0.5f) continue;
-        const Rect body = f.bodyRect();
-        drawLiquidBody(ctx, body, f.floorY + Flood::kSolidBelow, liquidLook(f.look, f.color), t);
-        if (f.look == "tide" || f.look == "acid") continue;
-        const bool plasma = f.look == "plasma";
-        const AnimationSetPtr& lavaFx = plasma && clipIn(plasmaFx, "surface") ? plasmaFx : lavaSheet;
-        const AnimationClip* lava = clipIn(lavaFx, "surface");
-        if (!lava) continue;
-        const int frame = static_cast<int>(t * 10.0f) % std::max(1, lava->frameCount());
-        const Rect src = lavaFx->frameRect(*lava, frame);
-        const float fw = static_cast<float>(lavaFx->frameWidth), fh = static_cast<float>(lavaFx->frameHeight);
-        const Rect vis = ctx.r.view().visibleWorld().expanded(fw);
-        for (float x = f.left + std::max(0.0f, std::floor((vis.x - f.left) / fw) * fw); x < std::min(f.right, vis.right()); x += fw) {
-            const float wdt = std::min(fw, f.right - x);
-            Rect s = src;
-            s.w = src.w * (wdt / fw);
-            ctx.r.drawWorldTexture(*lavaFx->texture, &s, {x, body.y - fh * 0.5f, wdt, fh});
-        }
-    }
+    // (game/gameplay/LiquidBody.h, 2.128: textured, its swells rolling in as it rises, settling,
+    // its traces fading as it drains). Display only: its level is the rule.
+    for (const Flood& f : floods_)
+        drawLiquidBody(ctx, f.bodyRect(), f.floorY + Flood::kSolidBelow, liquidLook(f.look, f.color), t, std::clamp(f.level() * 0.5f, 0.0f, 1.0f),
+                       liquidMotion(f.age, f.rise, f.hold, f.fall, f.floorY - f.height));
 
     // Walls of thorns (or of starlight, 2.33), rising out of the ground. 2.128: they rise and
     // wither with their own clips (`rise`, `wither`).
