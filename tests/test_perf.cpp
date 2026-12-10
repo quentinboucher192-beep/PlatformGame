@@ -740,50 +740,61 @@ TEST_CASE("ADMINISTRATION > Rapports: the list and each kind of report fit at 12
                     page.settle();
                     frame(false);
                     const bool en = lang == Language::English;
-                    const Rect inner = frame(en);
                     const char* where = en ? "en" : "fr";
-                    if (en) {
-                        for (const auto& fnd : i18n::auditFindings()) {
-                            std::printf("  [en %.0f %s] %s : « %s » (%s)\n", size.x, e.file.c_str(), fnd.reason.c_str(), fnd.text.c_str(), fnd.part.c_str());
-                            CHECK(false);
+                    // The preview page after page (its whole content: every section is drawn once and checked).
+                    float offset = 0.0f;
+                    for (int pageNo = 0; pageNo < 40; ++pageNo) {
+                        page.scrollPreview(offset);
+                        const Rect inner = frame(en);
+                        if (en) {
+                            for (const auto& fnd : i18n::auditFindings()) {
+                                std::printf("  [en %.0f %s] %s : « %s » (%s)\n", size.x, e.file.c_str(), fnd.reason.c_str(), fnd.text.c_str(), fnd.part.c_str());
+                                CHECK(false);
+                            }
+                            i18n::stopAudit();
                         }
-                        i18n::stopAudit();
-                    }
-                    const AdminReportsLayout& L = page.lastLayout();
-                    CHECK(page.selected() == e.file);
-                    CHECK(L.previewShown);
-                    CHECK(L.listed == static_cast<int>(all.size()));
-                    CHECK(!L.rows.empty());
-                    // The parts: in the panel, the toolbar above the list and the preview, side by side.
-                    CHECK(inside(L.toolbar, inner) && inside(L.list, inner) && inside(L.preview, inner));
-                    CHECK(L.toolbar.bottom() <= L.list.y && L.toolbar.bottom() <= L.preview.y);
-                    CHECK(!overlaps(L.list, L.preview));
-                    for (size_t a = 0; a < L.buttons.size(); ++a) {
-                        CHECK(inside(L.buttons[a], inner));
-                        for (size_t b = a + 1; b < L.buttons.size(); ++b) CHECK(!overlaps(L.buttons[a], L.buttons[b]));
-                    }
-                    for (const Rect& row : L.rows) CHECK(inside(row, L.list));
-                    // Every text: in its part, in its room (fitted, shortened), over no other text, no button, no chart.
-                    for (size_t a = 0; a < L.texts.size(); ++a) {
-                        const AdminReportsLayout::Text& t = L.texts[a];
-                        const Rect& part = t.area == 1 ? L.list : t.area == 2 ? L.preview : L.toolbar;
-                        if (!inside(t.r, part)) std::printf("  [%s %.0f %s] hors de sa zone : « %s »\n", where, size.x, e.file.c_str(), t.text.c_str());
-                        CHECK(inside(t.r, part));
-                        float w = 0.0f;
-                        {
-                            std::optional<i18n::Verbatim> raw;
-                            if (t.verbatim) raw.emplace();
-                            w = ui.text().measure(t.text, t.face, ui.s(t.size)).x;
+                        const AdminReportsLayout& L = page.lastLayout();
+                        CHECK(page.selected() == e.file);
+                        CHECK(L.previewShown);
+                        CHECK(L.listed == static_cast<int>(all.size()));
+                        CHECK(!L.rows.empty());
+                        // The parts: in the panel, the toolbar above the list and the preview, side by side.
+                        CHECK(inside(L.toolbar, inner) && inside(L.list, inner) && inside(L.preview, inner));
+                        CHECK(L.toolbar.bottom() <= L.list.y && L.toolbar.bottom() <= L.preview.y);
+                        CHECK(!overlaps(L.list, L.preview));
+                        for (size_t a = 0; a < L.buttons.size(); ++a) {
+                            CHECK(inside(L.buttons[a], inner));
+                            for (size_t b = a + 1; b < L.buttons.size(); ++b) CHECK(!overlaps(L.buttons[a], L.buttons[b]));
                         }
-                        if (w > t.r.w + 1.0f) std::printf("  [%s %.0f] « %s » : %.1f > %.1f\n", where, size.x, t.text.c_str(), w, t.r.w);
-                        CHECK(w <= t.r.w + 1.0f || t.r.h > ui.s(t.size) * 1.5f);  // a wrapped text: its lines inside
-                        for (size_t b = a + 1; b < L.texts.size(); ++b) {
-                            if (overlaps(t.r, L.texts[b].r))
-                                std::printf("  [%s %.0f] « %s » sur « %s »\n", where, size.x, t.text.c_str(), L.texts[b].text.c_str());
-                            CHECK(!overlaps(t.r, L.texts[b].r));
+                        for (const Rect& row : L.rows) CHECK(inside(row, L.list));
+                        // Every text: in its part, in its room (fitted, shortened), over no other text, no button, no chart.
+                        for (size_t a = 0; a < L.texts.size(); ++a) {
+                            const AdminReportsLayout::Text& t = L.texts[a];
+                            const Rect& part = t.area == 1 ? L.list : t.area == 2 ? L.preview : L.toolbar;
+                            if (!inside(t.r, part)) std::printf("  [%s %.0f %s] hors de sa zone : « %s »\n", where, size.x, e.file.c_str(), t.text.c_str());
+                            CHECK(inside(t.r, part));
+                            float w = 0.0f;
+                            {
+                                std::optional<i18n::Verbatim> raw;
+                                if (t.verbatim) raw.emplace();
+                                w = ui.text().measure(t.text, t.face, ui.s(t.size)).x;
+                            }
+                            if (w > t.r.w + 1.0f) std::printf("  [%s %.0f] « %s » : %.1f > %.1f\n", where, size.x, t.text.c_str(), w, t.r.w);
+                            CHECK(w <= t.r.w + 1.0f || t.r.h > ui.s(t.size) * 1.5f);  // a wrapped text: its lines inside
+                            for (size_t b = a + 1; b < L.texts.size(); ++b) {
+                                if (overlaps(t.r, L.texts[b].r))
+                                    std::printf("  [%s %.0f] « %s » sur « %s »\n", where, size.x, t.text.c_str(), L.texts[b].text.c_str());
+                                CHECK(!overlaps(t.r, L.texts[b].r));
+                            }
+                            for (const Rect& bt : L.buttons) CHECK(!overlaps(t.r, bt));
+                            for (const Rect& bl : L.blocks) {
+                                if (overlaps(t.r, bl)) std::printf("  [%s %.0f] « %s » sur un graphique\n", where, size.x, t.text.c_str());
+                                CHECK(!overlaps(t.r, bl));
+                            }
                         }
-                        for (const Rect& bt : L.buttons) CHECK(!overlaps(t.r, bt));
-                        for (const Rect& bl : L.blocks) CHECK(!overlaps(t.r, bl));
+                        CHECK(L.previewContent > 0.0f);
+                        if (offset + L.body.h >= L.previewContent) break;
+                        offset += L.body.h * 0.75f;
                     }
                 }
         // « Générer un rapport de performance »: the monitor's snapshot written by a worker, then listed and selected.

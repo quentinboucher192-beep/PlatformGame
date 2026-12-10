@@ -32497,6 +32497,12 @@
    ]
   },
   {
+   "fr": "EXCEPTION",
+   "where": [
+    "engine/core/CrashGuard.cpp"
+   ]
+  },
+  {
    "fr": "exception non rattrapée",
    "where": [
     "engine/core/CrashGuard.cpp"
@@ -81531,6 +81537,36 @@
    ]
   },
   {
+   "fr": "SIGABRT",
+   "where": [
+    "engine/core/CrashGuard.cpp"
+   ]
+  },
+  {
+   "fr": "SIGBUS",
+   "where": [
+    "engine/core/CrashGuard.cpp"
+   ]
+  },
+  {
+   "fr": "SIGFPE",
+   "where": [
+    "engine/core/CrashGuard.cpp"
+   ]
+  },
+  {
+   "fr": "SIGILL",
+   "where": [
+    "engine/core/CrashGuard.cpp"
+   ]
+  },
+  {
+   "fr": "SIGNAL",
+   "where": [
+    "engine/core/CrashGuard.cpp"
+   ]
+  },
+  {
    "fr": "Signal",
    "where": [
     "game/raid/RaidBots.cpp",
@@ -81612,6 +81648,12 @@
    "where": [
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp"
+   ]
+  },
+  {
+   "fr": "SIGSEGV",
+   "where": [
+    "engine/core/CrashGuard.cpp"
    ]
   },
   {
@@ -106814,6 +106856,12 @@
   },
   {
    "fr": "écran",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Écran :",
    "where": [
     "ui/screens/AdminReports.cpp"
    ]

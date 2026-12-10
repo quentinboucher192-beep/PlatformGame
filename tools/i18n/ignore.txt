@@ -496,15 +496,8 @@ voidworm
 %d-%d-%dT%d:%d:%d
 %d/%m/%Y %H:%M
 /Users/
-EXCEPTION
 HOME
 RtlGetVersion
-SIGABRT
-SIGBUS
-SIGFPE
-SIGILL
-SIGNAL
-SIGSEGV
 USERPROFILE
 Unix
 Windows

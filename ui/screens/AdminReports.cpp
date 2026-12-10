@@ -188,6 +188,10 @@ void AdminReports::enter(bool force) {
 }
 
 void AdminReports::open(const std::string& file) {
+    if (file == "generate") {
+        generateSoon_ = true;
+        return;
+    }
     wanted_ = file;
     scrollToSelected_ = true;
 }
@@ -414,6 +418,17 @@ float AdminReports::wrapped(const std::string& t, Vec2 pos, float width, float s
     return used.y;
 }
 
+void AdminReports::block(const Rect& r) {
+    Rect v = r;
+    if (clip_.w > 0.0f) {
+        const float top = std::max(r.y, clip_.y), bottom = std::min(r.bottom(), clip_.bottom());
+        if (bottom <= top) return;  // scrolled out
+        v.y = top;
+        v.h = bottom - top;
+    }
+    layout_.blocks.push_back(v);
+}
+
 float AdminReports::heading(const std::string& title, float x, float y, float w) {
     UIContext& ui = g_.ui;
     // A stop of the keyboard and the gamepad: the scroll follows it down the report.
@@ -457,7 +472,10 @@ void AdminReports::drawCrumbs(const Preview& p, float x, float& y, float w) {
     for (size_t k = 0; k < n; ++k) {
         const auto& [at, t] = p.crumbs[p.crumbs.size() - 1 - k];
         text(num(at, 1) + " s", {x, y, tw - ui.s(10), rowH}, fs, ui.theme().textDim, Align::Right);
-        text(t, {x + tw, y, w - tw, rowH}, fs, ui.theme().text);
+        // « Écran : GameScene »: the screen's class is an identifier, shown as it is (the word before it translated).
+        static constexpr std::string_view kScreen = "Écran : ";
+        const std::string line = t.rfind(kScreen, 0) == 0 ? i18n::keep(i18n::tr("Écran :") + " " + t.substr(kScreen.size())) : t;
+        text(line, {x + tw, y, w - tw, rowH}, fs, ui.theme().text);
         y += rowH;
     }
     y += ui.s(12);
@@ -468,6 +486,10 @@ void AdminReports::drawCrumbs(const Preview& p, float x, float& y, float w) {
 void AdminReports::draw(const Rect& inner) {
     UIContext& ui = g_.ui;
     poll();
+    if (generateSoon_ && !writing_.valid() && perf::monitor().frameCount() >= 240) {
+        generateSoon_ = false;
+        generate();
+    }
     layout_ = {};
     clip_ = {};
     tip_ = {};
@@ -674,6 +696,10 @@ void AdminReports::drawPreview(const Rect& r) {
     const Rect view{in.x, in.y + headH, in.w, in.bottom() - in.y - headH};
     layout_.body = view;
     const float lane = ui.s(14);
+    if (pendingScroll_ >= 0.0f) {
+        ui.setScroll("preview" + p.file, pendingScroll_);
+        pendingScroll_ = -1.0f;
+    }
     ui.beginScroll("preview" + p.file, view, contentH_);
     clip_ = view;
     const float off = ui.scrollOffset();
@@ -696,6 +722,7 @@ void AdminReports::drawPreview(const Rect& r) {
         drawPairs(file, x, y, w, false);
     }
     contentH_ = y - y0 + ui.s(8);
+    layout_.previewContent = contentH_;
     ui.endScroll();
     clip_ = {};
 }
@@ -746,7 +773,7 @@ void AdminReports::drawPerformance(const Preview& p, float x, float& y, float w)
         };
         const Rect cr{x, y, w, ui.s(230)};
         charts::lineChart(ui, "frames", cr, spec, chartCursor_, tip_);
-        layout_.blocks.push_back(cr);
+        block(cr);
         y += cr.h + ui.s(16);
     }
     // The phases of the loop: where a frame's time goes, on average.
@@ -767,7 +794,7 @@ void AdminReports::drawPerformance(const Preview& p, float x, float& y, float w)
         }
         const Rect br{x, y, w, charts::hBarsHeight(ui, bars.size())};
         charts::hBars(ui, "phases", br, bars, std::max(maxV, 0.01f), actionCursor_, tip_);
-        layout_.blocks.push_back(br);
+        block(br);
         y += br.h + ui.s(16);
     }
     // The slowest actions: what blocked the main thread, how often, how long.
@@ -833,7 +860,11 @@ void AdminReports::drawPerformance(const Preview& p, float x, float& y, float w)
             const float ax = x + tw + mw, aw = x + w - ax;
             std::string where = h.scene;
             if (!h.level.empty()) where += (where.empty() ? "" : " · ") + h.level;
-            const float ww = where.empty() ? 0.0f : std::min(aw * 0.4f, ui.text().measure(where, FontFace::Body, ui.s(fs)).x);
+            float ww = 0.0f;
+            if (!where.empty()) {
+                i18n::Verbatim raw;  // identifiers (a screen's class, a level's id), drawn as they are
+                ww = std::min(aw * 0.4f, ui.text().measure(where, FontFace::Body, ui.s(fs)).x);
+            }
             const std::string what = h.action.empty() ? std::string("aucune action mesurée") : h.action + " : " + msText(h.actionMs);
             text(what, {ax, y, aw - ww - (ww > 0.0f ? ui.s(12) : 0.0f), rowH}, fs, h.action.empty() ? ui.theme().textDim : ui.theme().text);
             if (ww > 0.0f) text(where, {x + w - ww, y, ww, rowH}, fs, ui.theme().textDim, Align::Right, FontFace::Body, true);
@@ -886,7 +917,7 @@ void AdminReports::drawHang(const Preview& p, float x, float& y, float w) {
         };
         const Rect cr{x, y, w, ui.s(200)};
         charts::lineChart(ui, "hangframes", cr, spec, chartCursor_, tip_);
-        layout_.blocks.push_back(cr);
+        block(cr);
         y += cr.h + ui.s(16);
     }
     drawCrumbs(p, x, y, w);

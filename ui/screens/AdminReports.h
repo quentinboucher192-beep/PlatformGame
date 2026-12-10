@@ -44,6 +44,7 @@ struct AdminReportsLayout {
     std::vector<Text> texts;
     int listed = 0;                     // the reports the filter shows
     bool previewShown = false;
+    float previewContent = 0.0f;        // the height of the preview's scrolled content
 };
 
 class AdminReports {
@@ -53,7 +54,8 @@ public:
 
     /// The tab is shown: the list is read (again with `force`).
     void enter(bool force = false);
-    /// "reports[:<file>]": that report selected once the list is read.
+    /// "reports[:<file>]": that report selected once the list is read; "generate": « Générer un rapport de
+    /// performance » as soon as enough frames are measured (screenshots).
     void open(const std::string& file);
     /// Inside the screen's panel.
     void draw(const Rect& inner);
@@ -71,6 +73,8 @@ public:
     /// « Générer un rapport de performance »: the snapshot taken now, the report written by a worker
     /// (then listed and selected).
     void generate();
+    /// Tests, screenshots: the preview scrolled to `offset` (pixels) at the next draw.
+    void scrollPreview(float offset) { pendingScroll_ = offset; }
 
 private:
     struct Preview;
@@ -88,6 +92,8 @@ private:
     void drawPairs(const std::vector<std::pair<std::string, std::string>>& pairs, float x, float& y, float w, bool verbatimValues);
     void drawCrumbs(const Preview& p, float x, float& y, float w);
     float heading(const std::string& title, float x, float y, float w);
+    /// A chart drawn at `r`: its part in view (the scrolled body clips it) kept for the layout.
+    void block(const Rect& r);
     /// A text in `box` (fitted, then shortened), recorded in the layout when it shows.
     void text(const std::string& t, const Rect& box, float size, Color c, Align a = Align::Left, FontFace face = FontFace::Body,
               bool verbatim = false);
@@ -104,6 +110,7 @@ private:
     int filter_ = -1;
     std::string selected_, wanted_;
     bool scrollToSelected_ = false;
+    bool generateSoon_ = false;  // "reports:generate" (screenshots): once two seconds of frames are measured
 
     std::future<std::optional<Json>> detailLoad_;
     std::string detailFor_;  // the file being read (or read)
@@ -115,6 +122,7 @@ private:
     int area_ = 0;
     Rect clip_;  // the scrolled view being drawn (texts outside it are not recorded)
     float contentH_ = 0.0f;
+    float pendingScroll_ = -1.0f;
     int chartCursor_ = -1, actionCursor_ = -1;
     charts::Tip tip_;
     AdminReportsLayout layout_;

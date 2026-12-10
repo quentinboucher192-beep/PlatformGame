@@ -18490,6 +18490,27 @@
     "Paramètres › Jeu : nouvelle option « Barre de vie au-dessus des boss d'embuscade », activée par défaut.": "Settings › Gameplay: new option “Health bar above ambush bosses”, on by default.",
     "Les marées de lave, de plasma, d'eau sombre et d'acide des boss sont entièrement redessinées en textures : corps qui bouge et s'assombrit en profondeur, crête en vagues qui se propagent, croûte de lave qui se fend, écume d'acide, caustiques et reflets de l'eau, bulles qui éclatent, halos.": "The bosses' lava, plasma, dark-water and acid tides are fully redrawn with textures: a moving body that darkens with depth, a crest of travelling waves, lava crust that splits, acid foam, the water's caustics and glints, bubbles that pop, glows.",
     "Les montées sont naturelles : avant, le sol se fissure ou suinte, les bulles se multiplient et la future crête miroite ; pendant, la surface gonfle en houles depuis les murs puis s'apaise ; en se retirant, la marée laisse des traces humides ou des braises qui s'éteignent.": "Rises look natural: beforehand the floor cracks or seeps, bubbles multiply and the future crest shimmers; while rising, swells roll in from the walls and then settle; as it recedes, the tide leaves wet streaks or dying embers.",
-    "Le magma des raids et son alerte, ses cascades, les bassins et rideaux de plasma, de braises, de l'ossuaire et des abysses, le reflux d'acide et la brume toxique utilisent ce nouveau rendu ; les rideaux deviennent des voiles qu'on voit au travers.": "The raids' magma and its warning, its cascades, the plasma, ember, ossuary and abyss pools and curtains, the acid reflux and the toxic mist all use the new rendering; curtains become veils you can see through."
+    "Le magma des raids et son alerte, ses cascades, les bassins et rideaux de plasma, de braises, de l'ossuaire et des abysses, le reflux d'acide et la brume toxique utilisent ce nouveau rendu ; les rideaux deviennent des voiles qu'on voit au travers.": "The raids' magma and its warning, its cascades, the plasma, ember, ossuary and abyss pools and curtains, the acid reflux and the toxic mist all use the new rendering; curtains become veils you can see through.",
+    "{0} saccades": "{0} hitches",
+    "{0} arrêts": "{0} stalls",
+    "Écran :": "Screen:",
+    "SIGSEGV": "SIGSEGV",
+    "SIGFPE": "SIGFPE",
+    "SIGILL": "SIGILL",
+    "SIGABRT": "SIGABRT",
+    "SIGBUS": "SIGBUS",
+    "SIGNAL": "SIGNAL",
+    "EXCEPTION": "EXCEPTION",
+    "EXCEPTION_ACCESS_VIOLATION": "EXCEPTION_ACCESS_VIOLATION",
+    "EXCEPTION_STACK_OVERFLOW": "EXCEPTION_STACK_OVERFLOW",
+    "EXCEPTION_ILLEGAL_INSTRUCTION": "EXCEPTION_ILLEGAL_INSTRUCTION",
+    "EXCEPTION_INT_DIVIDE_BY_ZERO": "EXCEPTION_INT_DIVIDE_BY_ZERO",
+    "EXCEPTION_ARRAY_BOUNDS_EXCEEDED": "EXCEPTION_ARRAY_BOUNDS_EXCEEDED",
+    "EXCEPTION_IN_PAGE_ERROR": "EXCEPTION_IN_PAGE_ERROR",
+    "EXCEPTION_PRIV_INSTRUCTION": "EXCEPTION_PRIV_INSTRUCTION",
+    "EXCEPTION_CPP": "EXCEPTION_CPP",
+    "STATUS_STACK_BUFFER_OVERRUN": "STATUS_STACK_BUFFER_OVERRUN",
+    "STATUS_HEAP_CORRUPTION": "STATUS_HEAP_CORRUPTION",
+    "std::terminate": "std::terminate"
   }
 }

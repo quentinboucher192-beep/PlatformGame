@@ -37,7 +37,9 @@
 //                           editor, its tab « Objectif et paliers »; campaign: that level's history;
 //                           creations: a kind's list (suit, trail, frame, victory), a new one, one
 //                           creation by its id; 2.61 creations:studio[:new:<kind>|:import[:<file>]|
-//                           :<draft>]: the Studio, a new creation, the import of a PNG, a draft)
+//                           :<draft>]: the Studio, a new creation, the import of a PNG, a draft;
+//                           reports[:<file>|:generate]: ADMINISTRATION › Rapports, that report selected, or a
+//                           performance report generated once 2 s of frames are measured)
 //   --raid-sim <players>[:<speed>[:<panel>]]
 //                           2.77, headless only: « Simuler un raid complet » (local, nothing sent)
 //   --raid-sim-menu         2.77, headless only: its settings (ADMINISTRATION › Raids › Tester Asterion)
