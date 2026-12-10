@@ -65912,6 +65912,7 @@
    "where": [
     "game/enemies/EnemyPackage.cpp",
     "game/gameplay/BeamRenderer.cpp",
+    "game/gameplay/entities/LiquidZones.cpp",
     "game/levels/ObjectTypes.cpp",
     "game/raid/AsterionHeartRoutine.cpp",
     "ui/screens/RaidGameScene.cpp",

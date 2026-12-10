@@ -1005,6 +1005,13 @@ Le jeu et le serveur n'acceptent que ces valeurs (les libellés sont ceux de l'�
 | `ash` | Cendre (CloudShot) |
 | `bone` | Os (Cage) |
 
+Les marées (`flood`) se dessinent toutes de la même façon (2.128, `game/gameplay/LiquidBody.h`) à partir de la
+planche de leur liquide, `animations/flood_<liquide>.json` (lave sans `look`, `plasma`, `tide`, et l'acide de
+Voidworm) : corps texturé plus sombre en profondeur, crête en vagues qui se propagent, houles qui arrivent des murs
+pendant la montée puis s'apaisent, traces humides ou braises qui s'éteignent pendant le reflux ; leur alerte est le
+sol qui se fissure ou suinte, des bulles de plus en plus nombreuses, une brume jusqu'au niveau qu'elles atteindront
+et leur future crête qui y miroite. Seul l'affichage en dépend : hauteur, durées et dégâts sont ceux de l'attaque.
+
 ### 6.1 Projectiles (`attacks[].projectile`)
 
 Les clips de `animations/projectiles.json`, ceux que le jeu dessine lui-même (`feather`, `soul`, `bone`,
