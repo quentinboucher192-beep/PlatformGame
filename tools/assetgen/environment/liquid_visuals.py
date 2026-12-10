@@ -45,6 +45,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 from raid_visuals import ASSETS, bayer4, fbm, noise, rgba  # noqa: E402  (the noise of the raids' magma)
+from png_close import same_pixels  # noqa: E402  (2.131: a check that holds on every processor)
 
 F = 64          # a frame (its picture: the sheet's cells are F + 2 * GUT)
 GUT = 2         # the gutter around each frame (LiquidBody.cpp: kGutter)
@@ -812,8 +813,8 @@ def check():
         with open(jp, "rb") as f:
             if f.read() != a[1]:
                 errs.append(f"{js}: not the generator's output (regenerate)")
-        disk = np.array(Image.open(pp).convert("RGBA"))
-        if disk.shape != sheet.shape or (disk != sheet).any():
+        # 2.131: up to the last bit of a few pixels (numpy's vector code changes with the processor).
+        if not same_pixels(pp, sheet):
             errs.append(f"{png}: not the generator's output (regenerate)")
     return errs
 

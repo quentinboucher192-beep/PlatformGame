@@ -38,6 +38,7 @@ sys.path.insert(0, HERE)
 import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 
+from png_close import same_pixels  # noqa: E402  (2.131: a check that holds on every processor)
 import story_asterion as A  # noqa: E402
 from story_stage import K, amb, particles, sfx  # noqa: E402
 
@@ -378,8 +379,10 @@ def check():
             errs.append(f"{rel}: missing (python3 tools/assetgen/environment/story_asterion_victoire.py)")
             continue
         with open(p, "rb") as f:
-            if f.read() != data:
-                errs.append(f"{rel}: not the generator's output (regenerate)")
+            disk = f.read()
+        # 2.131: an image up to the last bit of a few pixels (numpy's vector code changes with the processor).
+        if disk != data and not (rel.endswith(".png") and same_pixels(disk, data)):
+            errs.append(f"{rel}: not the generator's output (regenerate)")
     return errs
 
 
