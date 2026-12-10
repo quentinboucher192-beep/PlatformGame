@@ -1,0 +1,18 @@
+{
+  "texture": "sprites/projectiles/attack_fx.png",
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "pivot": [8, 8],
+  "clips": {
+    "stripes": {"row": 0, "count": 1, "fps": 1, "loop": false},
+    "digits": {"row": 1, "count": 11, "fps": 1, "loop": false},
+    "plate": {"row": 2, "count": 1, "fps": 1, "loop": false},
+    "chip": {"row": 3, "count": 3, "fps": 1, "loop": false},
+    "dent": {"row": 4, "count": 2, "fps": 1, "loop": false},
+    "bone": {"row": 5, "count": 2, "fps": 1, "loop": false},
+    "skull": {"row": 6, "count": 1, "fps": 1, "loop": false},
+    "rib": {"row": 7, "count": 1, "fps": 1, "loop": false},
+    "tentacle": {"row": 8, "count": 2, "fps": 1, "loop": false},
+    "tentacle_tip": {"row": 9, "count": 1, "fps": 1, "loop": false}
+  }
+}

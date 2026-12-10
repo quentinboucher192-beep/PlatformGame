@@ -169,6 +169,7 @@ public:
             m.strong = q.track <= 0;
             m.clip = m.strong ? "gulp" : "";
             m.label = m.strong ? "GUEULE" : "";
+            m.look = "maw";
             out.push_back(m);
         }
         if (!held_.empty()) {
@@ -178,6 +179,7 @@ public:
             m.kind = BossMark::Kind::Zone;
             m.area = stomach_;
             m.color = kViolet;
+            m.look = "stomach";
             m.strong = true;
             m.progress = 1.0f - static_cast<float>(left) / static_cast<float>(std::max(1, steps(digest_)));
             m.label = "AVALÉ · " + std::to_string(static_cast<int>(std::ceil(static_cast<float>(left) / static_cast<float>(kSimHz)))) + " s";
@@ -292,7 +294,7 @@ private:
         held_.push_back({seat, steps(digest_)});
         w.particles().emit("acid_burst", p.center(), 2.0f);
         w.playSound("sounds/burrow.wav", b.box.center(), 1.0f, 0.7f);
-        w.shake(0.35f);
+        w.shakeBy(p, 0.35f);  // 2.129: what happens to the player swallowed (its view only, in a team)
         if (poche_ == 0 || !w.findEnemy(poche_)) {
             const Vec2 spot{b.box.center().x + pocheSpot_.x * b.facing, b.box.bottom() + pocheSpot_.y};
             if (Enemy* e = w.spawnEnemy(pocheId_, spot, b.facing < 0.0f)) {
@@ -369,7 +371,7 @@ private:
             }
             const Rect snap{q.at.x - gulpW_ * 0.5f, q.at.y - gulpH_, gulpW_, gulpH_ + 8.0f};
             w.particles().emit("acid_burst", {q.at.x, q.at.y - 20.0f}, 1.6f);
-            w.shake(0.3f);
+            w.shakeAt(Vec2{q.at.x, q.at.y - 20.0f}, 0.3f, &b);  // 2.129: the world's, where it snaps
             const size_t most = static_cast<int>(play.size()) >= tunables::kGulpTwoFrom ? tunables::kGulpMany + 1 : tunables::kGulpMany;
             for (int seat : playing(w)) {
                 if (isHeld(seat) || !snap.intersects(w.playerAt(seat).box) || held_.size() >= most) continue;

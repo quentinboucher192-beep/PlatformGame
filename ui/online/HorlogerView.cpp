@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "engine/core/Application.h"
 #include "engine/core/I18n.h"
 #include "engine/rendering/Renderer.h"
 #include "engine/resources/ResourceManager.h"
@@ -11,6 +12,7 @@
 #include "game/raid/Horloger.h"
 #include "game/raid/RaidRun.h"
 #include "ui/online/RaidWidgets.h"
+#include "ui/screens/RaidMarkArt.h"
 #include "ui/widgets/UIContext.h"
 
 namespace cosmic::horlogerview {
@@ -20,7 +22,6 @@ using namespace raidui;
 namespace {
 const Color kViolet{180, 108, 255, 255};
 const Color kRed{255, 96, 96, 255};
-constexpr float kTau = 6.2831853f;
 
 bool onScreen(const UIContext& ui, const Rect& r) { return r.right() > 0.0f && r.x < ui.screenW() && r.bottom() > 0.0f && r.y < ui.screenH(); }
 
@@ -38,18 +39,15 @@ void clip(ResourceManager& res, Renderer& r, const std::string& anim, const std:
 
 std::string shortLabel(const std::string& label) { return label.substr(0, label.find(" (")); }
 
-/// Two bars over a mechanism (its repair, its health), measured to its width.
+/// Two bars over a mechanism (its repair, its health), measured to its width; 2.129: textured (ui/screens/RaidMarkArt.h).
 void bars(UIContext& ui, const Rect& sr, float repair, float health, bool damaged) {
     Renderer& r = ui.r();
+    ResourceManager& res = ui.app().resources();
     const float w = std::clamp(sr.w, ui.s(40), ui.s(200)), h = ui.s(6);  // over the mechanism, never across the screen
     const Rect a{sr.center().x - w * 0.5f, sr.y - ui.s(16), w, h};
     const Rect b{a.x, a.bottom() + ui.s(3), w, h};
-    r.fillRoundedRect(a, h * 0.5f, Color{14, 16, 30, 220});
-    r.fillRoundedRect({a.x, a.y, a.w * std::clamp(repair, 0.0f, 1.0f), a.h}, h * 0.5f, repair >= 1.0f ? kGreen : kGold);
-    if (health >= 0.0f) {
-        r.fillRoundedRect(b, h * 0.5f, Color{14, 16, 30, 220});
-        r.fillRoundedRect({b.x, b.y, b.w * std::clamp(health, 0.0f, 1.0f), b.h}, h * 0.5f, damaged ? kRed : kGreen);
-    }
+    markart::bar(r, res, a, 0.0f, repair, repair >= 1.0f ? kGreen : kGold);
+    if (health >= 0.0f) markart::bar(r, res, b, 0.0f, health, damaged ? kRed : kGreen);
 }
 }  // namespace
 
@@ -59,6 +57,7 @@ std::vector<Rect> gDrawn;  // the pills drawn this frame: never one over another
 }  // namespace
 
 void avoid(const std::vector<Rect>& hud) { gAvoid = hud; }
+const std::vector<Rect>& drawn() { return gDrawn; }
 
 Rect pillOver(UIContext& ui, const Rect& over, const std::string& text, Color fill, Color ink) {
     if (text.empty()) return {};
@@ -85,7 +84,7 @@ Rect pillOver(UIContext& ui, const Rect& over, const std::string& text, Color fi
     }
     if (!placed) return {};
     gDrawn.push_back(box);
-    ui.r().fillRoundedRect(box, ui.s(9), fill);
+    markart::pill(ui.r(), ui.app().resources(), box, fill, ink.withAlpha(140));  // 2.129: a textured capsule
     ui.label(shown, box.center(), size, ink, Align::Center, FontFace::Bold, VAlign::Middle);
     return box;
 }
@@ -101,8 +100,9 @@ void drawWorld(UIContext& ui, ResourceManager& res, const raid::RaidRun& run, co
     if (rules.well.present) {
         const Rect mech = view.toScreen(rules.well.mechanism);
         if (onScreen(ui, mech)) {
-            // The broken base, then its gears back in place one after the other with the repair, turning once it is whole.
-            r.fillRoundedRect({mech.x, mech.bottom() - mech.h * 0.25f, mech.w, mech.h * 0.25f}, ui.s(4), Color{60, 46, 30, 230});
+            // The broken base (2.129: of brass, textured), then its gears back in place one after the other with the repair,
+            // turning once it is whole.
+            markart::socle(r, res, {mech.x, mech.bottom() - mech.h * 0.25f, mech.w, mech.h * 0.25f});
             const char* turn = run.repaired() ? "tourne" : repair > 0.0f ? "lent" : "arret";
             const float g = std::min(mech.w, mech.h);
             clip(res, r, "animations/stories/horloger_engrenage_grand.json", turn, {mech.center().x - g * 0.5f, mech.y, g, g}, clock, 8.0f,
@@ -131,14 +131,15 @@ void drawWorld(UIContext& ui, ResourceManager& res, const raid::RaidRun& run, co
         const bool open = run.passageOpen(p);
         const Vec2 c = sr.center();
         const float rad = std::max(sr.w, sr.h) * 0.6f;
+        // 2.129: the portal of the sheet raid_mark_seals: a vortex turning once open, a ring of dim runes while shut.
+        const float side = rad * 2.0f * 48.0f / 46.0f;
+        const Rect disc{c.x - side * 0.5f, c.y - side * 0.5f, side, side};
         if (open) {
-            r.fillCircle(c, rad, Color{200, 140, 255, 90}, BlendMode::Additive);
-            for (int k = 0; k < 3; ++k) {
-                const float a0 = clock * (1.5f + 0.4f * static_cast<float>(k)) + static_cast<float>(k) * 2.1f;
-                r.drawArc(c, rad * (0.55f + 0.18f * static_cast<float>(k)), ui.s(3), a0, a0 + 2.2f, Color{230, 200, 255, 220});
-            }
+            r.drawGlow(c, rad * 1.1f, Color{200, 140, 255, 110});
+            markart::sprite(r, res, "raid_mark_seals", "portal", disc, clock, 10.0f, Color{214, 170, 255, 230}, BlendMode::Alpha, std::fmod(clock * 40.0f, 360.0f));
+            markart::sprite(r, res, "raid_mark_seals", "portal", disc, clock, 10.0f, Color{200, 140, 255, 90}, BlendMode::Additive, std::fmod(clock * 40.0f, 360.0f));
         } else {
-            r.drawRing(c, rad, ui.s(2), Color{150, 120, 200, 140});
+            markart::sprite(r, res, "raid_mark_seals", "portal_shut", disc, clock, 1.0f, Color{255, 255, 255, 200});
             pillOver(ui, sr, "Portail fermé · réparation " + std::to_string(run.repair()) + " %", Color{24, 16, 40, 225}, kViolet);
         }
     }
@@ -164,7 +165,7 @@ void drawWorld(UIContext& ui, ResourceManager& res, const raid::RaidRun& run, co
                     }
                     const Rect sr = view.toScreen(box);
                     if (!onScreen(ui, sr)) continue;
-                    r.fillCircle(sr.center(), sr.w * 0.7f, Color{255, 210, 122, 50}, BlendMode::Additive);
+                    r.drawGlow(sr.center(), sr.w * 0.8f, Color{255, 210, 122, 60});
                     clip(res, r, "animations/stories/horloger_laiton.json", m.piece == "ressort" ? "ressort" : "rouage", sr, clock, 6.0f,
                          avail ? Color::white() : Color{160, 160, 180, 255});
                 }
@@ -189,10 +190,14 @@ void drawWorld(UIContext& ui, ResourceManager& res, const raid::RaidRun& run, co
                     const int left = key < s.wind.size() ? s.wind[key] : 0;
                     clip(res, r, "animations/stories/horloger_spiral.json", "tord", sr, left > 0 && !v.done ? clock : 0.0f, 10.0f,
                          left > 0 || v.done ? Color::white() : Color{150, 150, 170, 255});
-                    const Vec2 c{sr.center().x, sr.y - ui.s(8)};
-                    r.drawRing(c, ui.s(7), ui.s(3), Color{30, 26, 40, 220});
-                    const float f = v.done ? 1.0f : std::clamp(static_cast<float>(left) / static_cast<float>(spring), 0.0f, 1.0f);
-                    if (f > 0.0f) r.drawArc(c, ui.s(7), ui.s(3), -kTau * 0.25f, -kTau * 0.25f + kTau * f, v.done ? kGreen : kGold);
+                    // 2.129: its spring, a seal filling over the key (no ring of lines).
+                    markart::Seal seal;
+                    seal.center = {sr.center().x, sr.y - ui.s(8)};
+                    seal.radius = ui.s(8);
+                    seal.tint = v.done ? kGreen : kGold;
+                    seal.progress = v.done ? 1.0f : std::clamp(static_cast<float>(left) / static_cast<float>(spring), 0.0f, 1.0f);
+                    seal.light = 0.6f;
+                    markart::seal(r, res, seal, clock);
                 }
                 if (!m.keys.empty() && !v.done) {
                     const Rect sr = view.toScreen(m.keys.front());
@@ -206,14 +211,17 @@ void drawWorld(UIContext& ui, ResourceManager& res, const raid::RaidRun& run, co
                 for (const raid::MissionPlate& pl : m.plates) {
                     const Rect sr = view.toScreen(pl.rect);
                     if (!onScreen(ui, sr)) continue;
+                    // 2.129: a pressure plate glowing along its floor (raid_mark_strips « plate »), no flat band.
                     const float ph = std::max(ui.s(4), std::min(sr.h * 0.25f, ui.s(10)));
-                    r.fillRect({sr.x, sr.bottom() - ph, sr.w, ph}, v.done ? Color{124, 240, 168, 160} : Color{255, 170, 60, 160});
+                    markart::plate(r, res, {sr.x, sr.bottom() - ph * 2.0f, sr.w, ph * 2.0f}, v.done ? Color{124, 240, 168, 220} : Color{255, 170, 60, 220},
+                                   clock);
                 }
                 const Rect lever = view.toScreen(m.target);
                 if (onScreen(ui, lever)) {
-                    r.fillRect({lever.center().x - ui.s(2), lever.y + lever.h * 0.3f, ui.s(4), lever.h * 0.7f}, Color{90, 80, 70, 255});
-                    const Vec2 a{lever.center().x, lever.y + lever.h * 0.35f};
-                    r.drawLine(a, a + Vec2{v.done ? lever.w * 0.4f : -lever.w * 0.4f, -lever.h * 0.3f}, v.done ? kGreen : kGold, ui.s(3));
+                    // 2.129: its lever, a sprite (thrown to the right once done).
+                    const float g = std::max(lever.w, lever.h);
+                    markart::sprite(r, res, "raid_mark_seals", v.done ? "lever_on" : "lever_off", {lever.center().x - g * 0.5f, lever.bottom() - g, g, g},
+                                    clock, 1.0f);
                     if (!v.done)
                         pillOver(ui, {lever.x, lever.y - ui.s(4), lever.w, lever.h},
                                  avail ? "Plaques : " + v.count + " · levier : Interagir" : std::string("Embuscade à vaincre d'abord"), Color{16, 22, 46, 225}, ink);
@@ -236,7 +244,7 @@ void drawWorld(UIContext& ui, ResourceManager& res, const raid::RaidRun& run, co
                 if (!onScreen(ui, sr)) break;
                 const char* turn = v.done ? "tourne" : v.started ? (v.damaged ? "folle" : "lent") : "arret";
                 const float g = std::min(sr.w, sr.h);
-                r.fillRoundedRect({sr.x, sr.bottom() - sr.h * 0.2f, sr.w, sr.h * 0.2f}, ui.s(3), Color{60, 46, 30, 230});
+                markart::socle(r, res, {sr.x, sr.bottom() - sr.h * 0.2f, sr.w, sr.h * 0.2f});
                 clip(res, r, "animations/stories/horloger_engrenage_moyen.json", turn, {sr.center().x - g * 0.5f, sr.y, g, g}, clock, 8.0f);
                 if (v.done) break;
                 if (v.started) bars(ui, sr, v.progress, static_cast<float>(v.hpPercent) / 100.0f, v.damaged);
@@ -273,18 +281,17 @@ RepairBar repairBar(const raid::RaidRun& run) {
 
 void drawRepairBar(UIContext& ui, const Rect& r, float k, const RepairBar& b) {
     Renderer& rr = ui.r();
-    rr.fillRoundedRect(r, ui.s(8) * k, Color{11, 10, 20, 214});
+    ResourceManager& res = ui.app().resources();
+    markart::panel(rr, res, r, ui.s(8) * k);  // 2.129: a textured panel (raid_mark_seals « panel »)
     const float pad = ui.s(10) * k, x = r.x + pad, w = r.w - pad * 2;
     const float rw = std::min(textW(ui, b.value, 13 * k, FontFace::Bold), w * 0.3f);
     const float top = r.y + pad + ui.s(5) * k;
     fit(ui, b.value, {r.right() - pad, top}, 13 * k, rw, b.whole ? kGreen : kGold, FontFace::Bold, Align::Right);
     fit(ui, b.title, {x, top}, 13 * k, std::max(0.0f, w - rw - ui.s(10) * k), kText, FontFace::Bold);
     const Rect bar{x, r.y + pad + ui.s(14) * k, w, ui.s(9) * k};
-    const float rad = bar.h * 0.5f;
-    rr.fillRoundedRect(bar, rad, Color{50, 36, 60, 255});
     const float all = std::clamp(b.repair, 0.0f, 1.0f), own = std::clamp(b.own, 0.0f, all);
-    if (all - own > 0.0f) rr.fillRoundedRect({bar.x, bar.y, bar.w * (all - own), bar.h}, rad, kGold);
-    if (own > 0.0f) rr.fillRect({bar.x + bar.w * (all - own), bar.y, bar.w * own, bar.h}, Color{124, 240, 168, 220});
+    markart::bar(rr, res, bar, 0.0f, all - own, kGold);  // the others' share, then this group's (textured bars)
+    if (own > 0.0f) markart::bar(rr, res, bar, all - own, all, Color{124, 240, 168, 230}, false);
     const float lineY = (bar.bottom() + r.bottom()) * 0.5f;
     fit(ui, b.sub, {x, lineY}, 12 * k, w, kDim);
 }

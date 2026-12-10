@@ -1,0 +1,15 @@
+{
+  "texture": "sprites/fx/raid_mark_motes.png",
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "pivot": [8, 8],
+  "clips": {
+    "ember": {"row": 0, "count": 4, "fps": 8, "loop": true},
+    "bubble": {"row": 0, "count": 4, "start": 4, "fps": 8, "loop": true},
+    "shard": {"row": 0, "count": 4, "start": 8, "fps": 8, "loop": true},
+    "mote": {"row": 0, "count": 4, "start": 12, "fps": 8, "loop": true},
+    "leaf": {"row": 1, "count": 4, "fps": 8, "loop": true},
+    "gear": {"row": 1, "count": 4, "start": 4, "fps": 8, "loop": true},
+    "streak": {"row": 1, "count": 4, "start": 8, "fps": 8, "loop": true}
+  }
+}

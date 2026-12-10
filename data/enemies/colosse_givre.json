@@ -1,0 +1,303 @@
+{
+  "format": "cosmic.enemy",
+  "id": "colosse_givre",
+  "name": "Le Colosse de givre",
+  "description": "Le gardien du Glacier de Demain, sous le dôme de l'Échappement : un géant de neige tassée et de glace de glacier qui marche sur ses poings, une crinière de neige, une petite tête sous une arcade de glace, des poings comme des rochers cerclés de laiton givré et, sanglé sur son dos, son sablier gelé dont le sable est figé en plein vol. Gigaboss d'un raid de clan, pour huit joueurs : ses éclats restent suspendus puis repartent tous ensemble, son souffle gèle un joueur que ses alliés libèrent en le frappant, ses flocons géants écrasent le sol, puis il retourne son sablier et tout ralentit autour de lui.",
+  "family": "miniboss",
+  "animation": "animations/colosse_givre.json",
+  "size": [
+    260,
+    420
+  ],
+  "scale": 2.5,
+  "hp": 640,
+  "contactDamage": 2,
+  "speed": 46,
+  "chaseSpeedMultiplier": 1.3,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 1000,
+  "attackRange": 1700,
+  "loseRange": 4000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 300,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "poing",
+      "name": "Coup de poing",
+      "type": "slam",
+      "damage": 2,
+      "range": 300,
+      "telegraph": 0.8,
+      "active": 0.35,
+      "recover": 0.7,
+      "cooldown": 3.5,
+      "telegraphAnim": "poing_tele",
+      "attackAnim": "poing",
+      "projectileSpeed": 260,
+      "knockback": 300,
+      "slow": 0.6,
+      "slowDuration": 1.0
+    },
+    {
+      "id": "pics",
+      "name": "Pics de glace",
+      "type": "eruption",
+      "damage": 2,
+      "range": 1400,
+      "telegraph": 0.9,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 5.0,
+      "telegraphAnim": "poing_tele",
+      "attackAnim": "poing",
+      "projectile": "ice_shard",
+      "projectileSpeed": 420,
+      "count": 5,
+      "spread": 70,
+      "gravity": 700,
+      "warningEffect": "eruption_warning_ice",
+      "eruptionEffect": "eruption_ice",
+      "hitEffect": "ice_burst",
+      "lead": 0.7
+    },
+    {
+      "id": "grele",
+      "name": "Grêle de givre",
+      "type": "rain",
+      "damage": 1,
+      "range": 1600,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 4.5,
+      "telegraphAnim": "flocons_tele",
+      "attackAnim": "flocons",
+      "projectile": "ice_shard",
+      "projectileSpeed": 200,
+      "count": 10,
+      "spread": 60,
+      "gravity": 300,
+      "rainHeight": 420,
+      "hitEffect": "ice_burst",
+      "lead": 0.8,
+      "stagger": 0.1
+    },
+    {
+      "id": "ruee",
+      "name": "Ruée sur les poings",
+      "type": "charge",
+      "damage": 2,
+      "range": 1300,
+      "minRange": 120,
+      "telegraph": 0.9,
+      "active": 2.4,
+      "recover": 0.9,
+      "cooldown": 7.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "move",
+      "lungeSpeed": 330,
+      "knockback": 320
+    },
+    {
+      "id": "bond",
+      "name": "Bond du Colosse",
+      "type": "leap",
+      "damage": 2,
+      "range": 1400,
+      "minRange": 160,
+      "telegraph": 0.8,
+      "active": 1.6,
+      "recover": 0.7,
+      "cooldown": 7.0,
+      "telegraphAnim": "flocons_tele",
+      "attackAnim": "flocons",
+      "projectileSpeed": 260,
+      "knockback": 300,
+      "leapTime": 0.9,
+      "lead": 0.9
+    },
+    {
+      "id": "dernier_bond",
+      "name": "Dernier bond",
+      "type": "leap",
+      "damage": 2,
+      "range": 3000,
+      "minRange": 0,
+      "telegraph": 0.5,
+      "active": 1.4,
+      "recover": 0.3,
+      "cooldown": 0.0,
+      "telegraphAnim": "flocons_tele",
+      "attackAnim": "flocons",
+      "projectileSpeed": 280,
+      "knockback": 280,
+      "leapTime": 0.8,
+      "lead": 0.9
+    },
+    {
+      "id": "derniere_grele",
+      "name": "Dernière grêle",
+      "type": "rain",
+      "damage": 1,
+      "range": 3000,
+      "telegraph": 0.6,
+      "active": 0.3,
+      "recover": 0.3,
+      "cooldown": 0.0,
+      "telegraphAnim": "flocons_tele",
+      "attackAnim": "flocons",
+      "projectile": "ice_shard",
+      "projectileSpeed": 220,
+      "count": 20,
+      "spread": 55,
+      "gravity": 300,
+      "rainHeight": 420,
+      "hitEffect": "ice_burst",
+      "lead": 0.8
+    }
+  ],
+  "parts": {
+    "profile": "rig",
+    "roles": {
+      "sablier": {
+        "role": "weak",
+        "damage": 2
+      },
+      "poings": {
+        "role": "hurt"
+      },
+      "glace": {
+        "role": "armour",
+        "damage": 0.5
+      },
+      "tête": {
+        "role": "normal",
+        "damage": 1
+      },
+      "torse": {
+        "role": "normal",
+        "damage": 1
+      },
+      "bras": {
+        "role": "normal",
+        "damage": 1
+      },
+      "jambes": {
+        "role": "normal",
+        "damage": 1
+      }
+    }
+  },
+  "partsFromVersion": 17,
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2,
+    "ground_pound": 1.3,
+    "dash": 0.5
+  },
+  "rewards": {
+    "score": 30000,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#9ff6ff",
+    "radius": 240
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar_ice.wav",
+    "alert": "sounds/boss_roar_ice.wav"
+  },
+  "boss": {
+    "title": "LE COLOSSE DE GIVRE, GARDIEN DU GLACIER DE DEMAIN",
+    "phases": [
+      {
+        "name": "Le temps suspendu",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "poing",
+          "pics",
+          "grele"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 2,
+        "telegraphMultiplier": 0.9,
+        "enterText": "Le Colosse de givre se lève : ses éclats restent suspendus dans le temps.",
+        "animation": "animations/colosse_givre.json",
+        "lightColor": "#9ff6ff"
+      },
+      {
+        "name": "Le givre gagne",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "poing",
+          "pics",
+          "grele",
+          "ruee"
+        ],
+        "speedMultiplier": 1.05,
+        "cooldownMultiplier": 0.95,
+        "combo": 2,
+        "telegraphMultiplier": 0.85,
+        "enterText": "Le givre gagne et sa carapace se referme : relancez ses quatre balanciers ensemble !",
+        "animation": "animations/colosse_givre_p2.json",
+        "lightColor": "#bff6ff",
+        "enterSound": "sounds/frost_nova.wav"
+      },
+      {
+        "name": "Le sablier brisé",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "ruee",
+          "poing",
+          "pics",
+          "grele",
+          "bond"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 2,
+        "telegraphMultiplier": 0.8,
+        "enrageTime": 90,
+        "enterText": "Son sablier se brise : le Colosse le retourne et tout ralentit autour de lui !",
+        "animation": "animations/colosse_givre_p3.json",
+        "lightColor": "#e6fffb",
+        "enterSound": "sounds/ice_shatter.wav"
+      }
+    ],
+    "barIcon": "star",
+    "barColor": "#9ff6ff",
+    "finalAttacks": [
+      "dernier_bond",
+      "derniere_grele",
+      "dernier_bond"
+    ],
+    "finalText": "Son dernier grain de sable : tenez bon !"
+  },
+  "raid": "horloger"
+}

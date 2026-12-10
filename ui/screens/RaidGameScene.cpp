@@ -112,6 +112,7 @@
 #include "ui/widgets/Glyphs.h"
 #include "ui/screens/DownedView.h"
 #include "ui/screens/PassageWaitView.h"
+#include "ui/screens/RaidMarkArt.h"
 #include "ui/screens/PauseMenu.h"
 #include "ui/screens/LevelPowerKeysScene.h"
 #include "ui/screens/Navigation.h"
@@ -1570,6 +1571,8 @@ public:
                 GameWorld::PlayerScope me(w, std::clamp((spec_.on || (sim_ && local_ < 0)) && watchSeat_ >= 0 ? watchSeat_ : local_, 0, w.teamSize() - 1));
                 hudSettings_ = raidhud::hudSettings(g_.settings.gameplay);
                 hud_.setHintAvoid(shownPanels());  // its hints keep off the raid's panels (the chat…), as drawn at the last frame
+                // 2.129: the bosses' floating bars keep off the world's mission pills (raid 2, drawn just before).
+                hud_.setWorldLabelAvoid(branch_->horloger() ? horlogerview::drawn() : std::vector<Rect>{});
                 hud_.render(ui, w, view, nullptr, hudSettings_);
                 hudAreas_ = {};
                 auto areaOf = [&](HudElement e) {
@@ -3037,8 +3040,9 @@ public:
         placeBanner(w);       // 2.77.2: this player down / the group wiped (the notifications under it)
         placePassageWait(w);  // 2.80: a passage waiting for the players of this zone (under the banner)
         drawNoticesHud(w);    // 2.75.5
-        if (branch_->horloger() && shown(E::Heart)) {
-            // Raid 2: the world's repair for every group, in the place of a boss's shared health (Paramètres › HUD › « Raids »).
+        if (branch_->horloger() && !branch_->missions().empty() && shown(E::Heart)) {
+            // Raid 2: the world's repair for every group, in the place of a boss's shared health (Paramètres › HUD › « Raids »);
+            // a gigaboss's trial arena has no world to repair (no missions): no bar.
             const Rect r = at(E::Heart);
             horlogerview::drawRepairBar(ui, r, k(E::Heart), horlogerview::repairBar(*run_));
             hudRects_.push_back(r);
@@ -3289,17 +3293,47 @@ public:
 
     // ------------------------------------------------------------- 2.68: the gigaboss
 
+    /// 2.129 (docs/RAIDS.md « Les marques des gigaboss en textures »): the look of a gigaboss's marks, from its effects
+    /// sheet (rules().fx): its zones' nappe (unless a mark names its own: BossMark::look) and the glyph of the marks of its
+    /// fists (Pyroclast's magma, Dreadfang's claws, Heartbreaker's ribs…).
+    struct MarkLook {
+        const char* zone = "heat";
+        const char* fist = "fist";
+    };
+    static MarkLook markLook(const std::string& fx) {
+        const auto has = [&](const char* s) { return fx.find(s) != std::string::npos; };
+        if (has("dreadfang")) return {"wind", "claw"};
+        if (has("heartbreaker")) return {"heat", "rib"};
+        if (has("skullmaw")) return {"plasma", "eye"};
+        if (has("graviton")) return {"field", "spiral"};
+        if (has("titanus")) return {"cracks", "fist"};
+        if (has("voidworm")) return {"acid", "maw"};
+        if (has("coeur")) return {"heat", "star"};
+        if (has("jardinier")) return {"time", "seed"};
+        return {};
+    }
+    /// The particles drifting in a nappe of this theme.
+    static const char* moteOf(const std::string& theme) {
+        if (theme == "wind") return "streak";
+        if (theme == "field" || theme == "plasma") return "mote";
+        if (theme == "acid" || theme == "stomach") return "bubble";
+        if (theme == "time") return "gear";
+        return "ember";
+    }
+
     /// The vents over the arena (the generated sheet: closed, open, announced, throwing magma),
-    /// the hold of each (a ring), the carapace around the gigaboss while it protects it.
+    /// the hold of each (a seal filling), the carapace around the gigaboss while it protects it.
     void drawGigabossWorld(GameWorld& w, const WorldView& view) {
         markLabels_.clear();
         const raid::Gigaboss& gb = run_->gigaboss();
         if (!gb.present()) return;
         Renderer& r = g_.ui.r();
+        ResourceManager& res = g_.app.resources();
         if (!vents_ || ventsPath_ != gb.rules()->fx) {  // 2.69: each gigaboss its own sheet (rules().fx)
             ventsPath_ = gb.rules()->fx;
-            vents_ = g_.app.resources().animation(ventsPath_);
+            vents_ = res.animation(ventsPath_);
         }
+        const MarkLook look = markLook(ventsPath_);
         const bool fighting = gb.stage() == raid::Gigaboss::Stage::Carapace || gb.stage() == raid::Gigaboss::Stage::Exposed;
         for (int k = 0; k < static_cast<int>(gb.vents().size()); ++k) {
             const raid::Gigaboss::Vent& v = gb.vents()[static_cast<size_t>(k)];
@@ -3313,22 +3347,32 @@ public:
                     const Rect src = vents_->frameRect(*c, f);
                     r.drawTexture(*vents_->texture, &src, dst);
                 }
-            if (fighting && !v.closed && gb.holdRatio(k) > 0.0f) {
-                const Vec2 c = view.toScreen({v.area.center().x, v.area.y - 30.0f});
-                const float rad = 14.0f * view.scale;
-                r.drawRing(c, rad, 3.0f * view.scale, Color{40, 30, 30, 200});
-                r.drawArc(c, rad, 3.0f * view.scale, -1.5708f, -1.5708f + 6.2832f * gb.holdRatio(k), kGold);
+            // Raid « L'Horloger »: a gigaboss whose rules say « textured » draws its places itself, in textures only (the
+            // Colosse de givre: its pendulums and the frost filling round them), never this seal.
+            if (fighting && !v.closed && gb.holdRatio(k) > 0.0f && !gb.rules()->extra.value("textured", false)) {
+                markart::Seal s;  // 2.129: its hold, a seal filling over it
+                s.center = view.toScreen({v.area.center().x, v.area.y - 30.0f});
+                s.radius = 14.0f * view.scale;
+                s.tint = kGold;
+                s.progress = gb.holdRatio(k);
+                markart::seal(r, res, s, clock_);
             }
         }
         // « Poings de magma »: a mark under each player marked, then the fist falling on it.
         const AnimationClip* fistClip = vents_ ? vents_->clip("fist") : nullptr;
         const float warnSteps = gb.fistWarnSeconds() * static_cast<float>(kSimHz);
         for (const auto& f : gb.fists()) {
-            const Vec2 c = view.toScreen({f.at.x, f.at.y - 2.0f});
             const float k = std::clamp(1.0f - static_cast<float>(f.left) / std::max(1.0f, warnSteps), 0.0f, 1.0f);
-            const float rad = gb.rules()->fistWidth * 0.5f * view.scale;
-            r.drawRing(c, rad, 2.0f * view.scale, Color{255, 90, 40, static_cast<uint8_t>(120 + 120 * k)});
-            r.drawArc(c, rad * 0.7f, 3.0f * view.scale, -1.5708f, -1.5708f + 6.2832f * k, Color{255, 200, 120, 230});
+            // 2.129: a seal lying on the ground where it falls (its glyph: magma, a claw, a rib), filling as it comes.
+            markart::Seal s;
+            s.center = view.toScreen({f.at.x, f.at.y - 2.0f});
+            s.radius = gb.rules()->fistWidth * 0.5f * view.scale;
+            s.squash = 0.5f;
+            s.tint = Color{255, 90, 40, static_cast<uint8_t>(150 + 105 * k)};
+            s.progress = k;
+            s.glyph = look.fist;
+            s.strong = f.left <= static_cast<int>(0.5f * static_cast<float>(kSimHz));
+            markart::seal(r, res, s, clock_);
             if (fistClip && vents_->texture && f.left <= static_cast<int>(0.5f * static_cast<float>(kSimHz))) {
                 // The last half second: the fist falls from the sky onto the mark.
                 const float fall = std::clamp(static_cast<float>(f.left) / (0.5f * static_cast<float>(kSimHz)), 0.0f, 1.0f);
@@ -3340,72 +3384,133 @@ public:
         }
         if (gb.stage() == raid::Gigaboss::Stage::Carapace)
             if (const Enemy* b = gb.boss(w); b && b->alive()) {
+                // 2.129: its carapace, a shell of light around it (raid_mark_seals « carapace »).
                 const Rect sb = view.toScreen(b->box);
                 const float pulse = 0.5f + 0.5f * std::sin(clock_ * 4.0f);
-                r.drawRing(sb.center(), std::max(sb.w, sb.h) * 0.62f, 3.0f * view.scale, Color{255, 210, 122, static_cast<uint8_t>(110 + 80 * pulse)});
+                const float rad = std::max(sb.w, sb.h) * 0.62f, side = rad * 2.0f * 48.0f / 44.0f;
+                r.drawGlow(sb.center(), rad * 1.05f, Color{255, 210, 122, static_cast<uint8_t>(26 + 30 * pulse)});
+                markart::sprite(r, res, "raid_mark_seals", "carapace", {sb.center().x - side * 0.5f, sb.center().y - side * 0.5f, side, side}, clock_, 6.0f,
+                                Color{255, 210, 122, static_cast<uint8_t>(120 + 80 * pulse)});
             }
         drawRoutineMarks(w, view);
     }
 
     /// 2.69 (phase 4B): what the routine of Voidworm, Graviton or Titanus shows over the arena: its
     /// zones (a sector turning over, the acid coming, the stomach), its plates (a clip of its sheet and
-    /// the ring of their hold), the marks of its blows, its shockwaves; their short labels measured.
+    /// the seal of their hold), the marks of its blows, its shockwaves; their short labels measured.
+    /// 2.129: every one a texture (ui/screens/RaidMarkArt.h), never a plain shape: a nappe for a zone, a seal for a target,
+    /// a textured beam or chain, a cone of light, the shears' blades, a dial, an arrow.
     void drawRoutineMarks(GameWorld& w, const WorldView& view) {
         const raid::Gigaboss& gb = run_->gigaboss();
         const raid::GigabossRoutine* rt = gb.routine();
         if (!rt) return;
         UIContext& ui = g_.ui;
         Renderer& r = ui.r();
+        ResourceManager& res = g_.app.resources();
         std::vector<raid::BossMark> marks;
         rt->marks(w, gb, marks);
         const float pulse = 0.5f + 0.5f * std::sin(clock_ * 6.0f);
+        const MarkLook look = markLook(ventsPath_);
+        const auto alpha = [](float a) { return static_cast<uint8_t>(std::clamp(a, 0.0f, 255.0f)); };
         struct Label {
             const raid::BossMark* mark;
             Rect at;
             Color color;
         };
         std::vector<Label> labels;
-        auto clipAt = [&](const std::string& name, const Rect& worldRect, float fps, bool flip = false) {
+        auto clipAt = [&](const std::string& name, const Rect& worldRect, float fps, bool flip = false, Color tint = Color::white()) {
             if (name.empty() || !vents_ || !vents_->texture) return;
             const AnimationClip* c = vents_->clip(name);
             if (!c) return;
             const Rect src = vents_->frameRect(*c, static_cast<int>(clock_ * fps) % std::max(1, c->frameCount()));
-            r.drawTexture(*vents_->texture, &src, view.toScreen(worldRect), Color::white(), BlendMode::Alpha, flip);
+            r.drawTexture(*vents_->texture, &src, view.toScreen(worldRect), tint, BlendMode::Alpha, flip);
         };
+        int seed = 0;
         for (const raid::BossMark& m : marks) {
+            ++seed;
             const Rect sr = view.toScreen(m.area);
             const Color c = m.color;
+            const float p = std::clamp(m.progress, 0.0f, 1.0f);
             using K = raid::BossMark::Kind;
             switch (m.kind) {
                 case K::Zone: {
+                    // A nappe in its boss's theme (wind, a gravity field, the ground cracking, acid, a stomach, heat,
+                    // plasma, time): soft edges, its pattern alive, its particles; stronger as the blow comes.
+                    const bool tide = m.look == "tide";
+                    markart::Zone z;
+                    z.area = sr;
+                    z.theme = tide ? std::string("heat") : !m.look.empty() ? m.look : std::string(look.zone);
+                    z.seed = seed;
+                    z.vertical = sr.h > sr.w;  // a column (a sector of Graviton): along its height
+                    z.maxTexel = 3.0f * view.scale;  // a thick zone: its edges kept fine, its inside repeated
+                    const float speed = 70.0f * view.scale;
                     if (m.soft) {
-                        // Raid « L'Horloger »: a whole arena's tint (the Jardinier's mad hour), no outline.
-                        const uint8_t a = static_cast<uint8_t>(m.strong ? 26 + 18 * pulse : 10 + 22 * m.progress);
-                        r.fillRect(sr, Color{c.r, c.g, c.b, a}, BlendMode::Additive);
+                        // Raid « L'Horloger »: the Jardinier's mad hour, the whole greenhouse in a golden haze, its gears
+                        // of dust drifting (the dial over it says the rest).
+                        z.tint = Color{c.r, c.g, c.b, alpha(m.strong ? 58 + 40 * pulse : 22 + 50 * p)};
+                        z.glow = 0.8f;
+                        z.flow = 0.2f * speed;
+                        markart::zone(r, res, z, clock_);
+                        markart::motes(r, res, sr, "gear", Color{c.r, c.g, c.b, alpha(80 + 100 * p)}, 22, Vec2{0.15f, -0.2f} * speed,
+                                       std::max(ui.s(10), 16.0f * view.scale), clock_, seed);
                         break;
                     }
-                    const uint8_t a = static_cast<uint8_t>(m.strong ? 60 + 40 * pulse : 25 + 50 * m.progress);
-                    r.fillRect(sr, Color{c.r, c.g, c.b, a});
-                    r.drawRect(sr, Color{c.r, c.g, c.b, static_cast<uint8_t>(m.strong ? 230 : 150)}, std::max(1.0f, 2.0f * view.scale));
-                    if (!m.strong && m.progress > 0.0f)  // the warning fills up from the floor
-                        r.fillRect({sr.x, sr.bottom() - sr.h * m.progress, sr.w, std::max(1.0f, ui.s(3))}, Color{c.r, c.g, c.b, 220});
+                    z.tint = Color{c.r, c.g, c.b, alpha(m.strong ? 195 + 50 * pulse : 135 + 110 * p)};
+                    const float dir = m.flip ? -1.0f : 1.0f;
+                    if (z.theme == "wind") z.flow = 2.4f * dir * speed;                    // toward where the blade goes
+                    else if (z.theme == "plasma") z.flow = 1.5f * dir * speed;
+                    else if (z.theme == "field") z.flow = -(m.strong ? 2.2f : 0.8f) * speed;  // a column: up, the gravity turning over
+                    else z.flow = 0.15f * speed;
+                    markart::zone(r, res, z, clock_);
+                    Vec2 drift{0.0f, -0.6f * speed};  // rising (heat, embers, bubbles)
+                    if (z.theme == "wind" || z.theme == "plasma") drift = {z.flow * 1.5f, 0.0f};
+                    else if (z.theme == "field") drift = {0.0f, z.flow * 1.4f};
+                    const int count = std::clamp(static_cast<int>(sr.w * sr.h / (ui.s(64) * ui.s(64))), 4, 30);
+                    markart::motes(r, res, sr, moteOf(z.theme), Color{c.r, c.g, c.b, alpha(m.strong ? 230 : 120 + 110 * p)}, count, drift,
+                                   std::max(ui.s(8), 13.0f * view.scale), clock_, seed);
+                    if (tide && vents_ && vents_->texture)
+                        // The heart's tide: its crest rising along the floor as it comes (its sheet's « tide »).
+                        for (float x = m.area.x; x < m.area.right() - 1.0f; x += 48.0f) {
+                            const float hgt = 144.0f * (0.3f + 0.7f * p);
+                            clipAt("tide", {x, m.area.bottom() - hgt, std::min(48.0f, m.area.right() - x), hgt}, 8.0f, false,
+                                   Color{255, 255, 255, alpha(90 + 120 * p)});
+                        }
+                    if (!m.strong && m.progress > 0.0f) {
+                        // The warning filling up from the floor: a glowing front rising across it.
+                        const float y = sr.bottom() - sr.h * p;
+                        const float inset = std::min(sr.w * 0.06f, ui.s(18));
+                        const float th = std::clamp(sr.h * 0.3f, ui.s(10), ui.s(26));
+                        markart::strip(r, res, "front", {sr.x + inset, y}, {sr.right() - inset, y}, th, Color{c.r, c.g, c.b, 225}, clock_, 10.0f);
+                        markart::strip(r, res, "front", {sr.x + inset, y}, {sr.right() - inset, y}, th * 0.6f, Color{255, 255, 255, 110}, clock_, 10.0f,
+                                       BlendMode::Additive);
+                    }
                     break;
                 }
                 case K::Plate: {
                     clipAt(m.clip, {m.area.center().x - 24.0f, m.area.bottom() - 144.0f, 48.0f, 144.0f}, 8.0f);
                     if (m.progress > 0.0f) {
-                        const Vec2 cc = view.toScreen({m.area.center().x, m.area.y - 34.0f});
-                        const float rad = 14.0f * view.scale;
-                        r.drawRing(cc, rad, 3.0f * view.scale, Color{40, 30, 30, 200});
-                        r.drawArc(cc, rad, 3.0f * view.scale, -1.5708f, -1.5708f + 6.2832f * std::clamp(m.progress, 0.0f, 1.0f), c);
+                        markart::Seal s;  // its hold: a seal filling over it
+                        s.center = view.toScreen({m.area.center().x, m.area.y - 34.0f});
+                        s.radius = 14.0f * view.scale;
+                        s.tint = c;
+                        s.progress = p;
+                        markart::seal(r, res, s, clock_);
                     }
                     break;
                 }
                 case K::Target: {
-                    const Vec2 cc = sr.center();
-                    const float rad = std::max(sr.w, sr.h) * 0.5f;
-                    r.drawRing(cc, rad, 2.0f * view.scale, Color{c.r, c.g, c.b, static_cast<uint8_t>(m.strong ? 160 + 90 * pulse : 140)});
-                    r.drawArc(cc, rad * 0.72f, 3.0f * view.scale, -1.5708f, -1.5708f + 6.2832f * std::clamp(m.progress, 0.0f, 1.0f), c);
+                    // A seal closing as the blow comes: runes turning, its fill from the top, the glyph of its blow; lying
+                    // on the ground for a maw coming out of the floor (Voidworm) — a well pulls all around: a full seal.
+                    const bool ground = m.look == "maw" && m.area.h < m.area.w * 0.5f;
+                    markart::Seal s;
+                    s.center = sr.center();
+                    s.radius = ground ? sr.w * 0.5f : std::max(sr.w, sr.h) * 0.5f;
+                    s.squash = ground ? 0.4f : 1.0f;
+                    s.tint = Color{c.r, c.g, c.b, alpha(m.strong ? 195 + 60 * pulse : 215)};
+                    s.progress = p;
+                    s.glyph = m.look;
+                    s.strong = m.strong;
+                    markart::seal(r, res, s, clock_);
                     if (!m.clip.empty()) clipAt(m.clip, {m.area.center().x - 24.0f, m.area.bottom() - 144.0f, 48.0f, 144.0f}, 8.0f);
                     break;
                 }
@@ -3413,87 +3518,128 @@ public:
                     clipAt(m.clip, {m.area.center().x - 24.0f, m.area.bottom() - 144.0f, 48.0f, 144.0f}, 12.0f, m.flip);
                     break;
                 case K::Beam: {
-                    // 2.69: a gaze (thin while it follows, bright once frozen, thick when it fires) or a chain.
+                    // 2.69: a gaze (thin while it follows, bright once frozen, thick when it fires) or a chain; 2.129: their
+                    // textures (raid_mark_strips: « aim », « gaze », « chain »).
                     const Vec2 a = view.toScreen(m.area.pos()), e = view.toScreen(m.to);
                     const float thick = std::max(1.0f, m.width * view.scale);
-                    const uint8_t alpha = static_cast<uint8_t>(m.strong ? 230 : 90 + 120 * std::clamp(m.progress, 0.0f, 1.0f));
-                    r.drawLine(a, e, Color{c.r, c.g, c.b, alpha}, thick, BlendMode::Additive);
+                    const Color tint{c.r, c.g, c.b, alpha(m.strong ? 230 : 90 + 120 * p)};
+                    const std::string kind = !m.look.empty() ? m.look : (m.strong || m.width > 2.5f) ? "gaze" : "aim";
+                    if (kind == "chain") {
+                        markart::strip(r, res, "chain", a, e, std::max(ui.s(8), thick * 2.6f), tint, clock_, 4.0f);
+                    } else if (kind == "aim") {
+                        markart::strip(r, res, "aim", a, e, std::max(ui.s(6), thick * 4.0f), tint, clock_, 10.0f, BlendMode::Additive);
+                    } else {
+                        markart::strip(r, res, "gaze", a, e, thick * 3.2f, tint, clock_, 12.0f, BlendMode::Additive);
+                        if (m.strong) markart::strip(r, res, "gaze", a, e, thick * 1.3f, Color{255, 246, 255, 230}, clock_, 12.0f, BlendMode::Additive);
+                    }
                     if (m.strong) {
-                        r.drawLine(a, e, Color{255, 246, 255, 230}, thick * 0.35f, BlendMode::Additive);
-                        r.fillCircle(e, thick * 0.9f, Color{c.r, c.g, c.b, 200}, BlendMode::Additive);
-                    } else if (m.progress > 0.0f) {
-                        r.drawRing(e, (22.0f - 10.0f * std::clamp(m.progress, 0.0f, 1.0f)) * view.scale, 2.0f * view.scale, Color{c.r, c.g, c.b, 200});
+                        r.drawGlow(e, thick * 2.4f, Color{c.r, c.g, c.b, 210});
+                    } else if (m.progress > 0.0f && kind != "chain") {
+                        markart::Seal s;  // where it will strike, closing
+                        s.center = e;
+                        s.radius = (22.0f - 10.0f * p) * view.scale;
+                        s.tint = Color{c.r, c.g, c.b, 200};
+                        s.light = 0.5f;
+                        markart::seal(r, res, s, clock_);
                     }
                     break;
                 }
                 case K::Cone: {
-                    // 2.69: Skullmaw's eye-light in its darkness: a cone, and the edges of the platforms it touches.
+                    // 2.69: Skullmaw's eye-light in its darkness: a cone, and the edges of the platforms it touches;
+                    // 2.129: a light of dust and rays (raid_mark_cones « cone »), the edges lit (« edge »).
                     const Vec2 apex = m.area.pos();
                     const Vec2 d = m.to - apex;
                     const float len = std::max(1.0f, d.length()), ang = std::atan2(d.y, d.x), half = m.width;
+                    markart::cone(r, res, "cone", view.toScreen(apex), ang, half, len * view.scale, Color{c.r, c.g, c.b, 175}, clock_);
+                    r.drawGlow(view.toScreen(apex), 36.0f * view.scale, Color{c.r, c.g, c.b, 150});
                     const Vec2 l{apex.x + std::cos(ang - half) * len, apex.y + std::sin(ang - half) * len};
                     const Vec2 rr{apex.x + std::cos(ang + half) * len, apex.y + std::sin(ang + half) * len};
-                    r.fillTriangle(view.toScreen(apex), view.toScreen(l), view.toScreen(rr), Color{c.r, c.g, c.b, 46}, BlendMode::Additive);
                     const Rect seen{std::min({apex.x, l.x, rr.x}) - 32.0f, std::min({apex.y, l.y, rr.y}) - 32.0f,
                                     std::max({apex.x, l.x, rr.x}) - std::min({apex.x, l.x, rr.x}) + 64.0f,
                                     std::max({apex.y, l.y, rr.y}) - std::min({apex.y, l.y, rr.y}) + 64.0f};
+                    const float edgeThick = std::max(ui.s(6), 12.0f * view.scale);
                     w.physics().forEachIn(seen, [&](const Collider& col) {
                         if (!col.enabled) return;
                         const float y = col.box.y;
+                        float runA = -1.0f, runB = -1.0f, best = 0.0f;
+                        auto flush = [&] {
+                            if (runA >= 0.0f && runB > runA)
+                                markart::strip(r, res, "edge", view.toScreen({runA, y}), view.toScreen({runB, y}), edgeThick,
+                                               Color{236, 220, 255, alpha(90 + 150 * best)}, clock_, 8.0f, BlendMode::Additive);
+                            runA = runB = -1.0f;
+                            best = 0.0f;
+                        };
                         for (float x = std::max(col.box.x, seen.x); x < std::min(col.box.right(), seen.right()); x += 16.0f) {
                             const float dx = x + 8.0f - apex.x, dy = y - apex.y, dist = std::sqrt(dx * dx + dy * dy);
-                            if (dist > len || dist < 1.0f) continue;
                             float diff = std::atan2(dy, dx) - ang;
                             while (diff > 3.14159f) diff -= 6.28318f;
                             while (diff < -3.14159f) diff += 6.28318f;
-                            if (std::abs(diff) > half) continue;
-                            const float k = 1.0f - std::abs(diff) / std::max(0.01f, half);
-                            r.drawLine(view.toScreen({x, y}), view.toScreen({std::min(x + 16.0f, col.box.right()), y}),
-                                       Color{236, 220, 255, static_cast<uint8_t>(90 + 150 * k)}, 3.0f * view.scale, BlendMode::Additive);
+                            if (dist > len || dist < 1.0f || std::abs(diff) > half) {
+                                flush();
+                                continue;
+                            }
+                            if (runA < 0.0f) runA = x;
+                            runB = std::min(x + 16.0f, col.box.right());
+                            best = std::max(best, 1.0f - std::abs(diff) / std::max(0.01f, half));
                         }
+                        flush();
                     });
                     break;
                 }
                 case K::Wedge: {
-                    // Raid « L'Horloger »: the Jardinier's shears — a wedge tinted as it is announced, then its two blades
-                    // closing on its middle (`width`: their angle from it now).
-                    const Vec2 apex = m.area.pos();
-                    const Vec2 d = m.to - apex;
-                    const float len = std::max(1.0f, d.length()), ang = std::atan2(d.y, d.x), half = std::max(0.0f, m.width);
-                    const int n = 10;
-                    const uint8_t fill = static_cast<uint8_t>(m.strong ? 70 + 50 * pulse : 18 + 52 * std::clamp(m.progress, 0.0f, 1.0f));
-                    for (int k = 0; k < n; ++k) {
-                        const float a0 = ang - half + 2.0f * half * static_cast<float>(k) / n, a1 = ang - half + 2.0f * half * static_cast<float>(k + 1) / n;
-                        r.fillTriangle(view.toScreen(apex), view.toScreen(apex + Vec2{std::cos(a0), std::sin(a0)} * len),
-                                       view.toScreen(apex + Vec2{std::cos(a1), std::sin(a1)} * len), Color{c.r, c.g, c.b, fill}, BlendMode::Additive);
+                    // Raid « L'Horloger »: the Jardinier's shears — a corner tinted as it is announced, its seam filling,
+                    // then its two blades closing on its middle (`width`: their angle from it now); 2.129: the corner a
+                    // sap-light (raid_mark_cones « wedge »), its two sides lit to its reach (« edge »), the shears' two
+                    // steel blades at its pivot (« blade », their cutting edges toward the middle), their trail as they cut.
+                    const Vec2 apex = view.toScreen(m.area.pos());
+                    const Vec2 d = m.to - m.area.pos();
+                    const float len = std::max(1.0f, d.length()) * view.scale, ang = std::atan2(d.y, d.x), half = std::max(0.0f, m.width);
+                    const float fill = m.strong ? 70.0f + 50.0f * pulse : 18.0f + 52.0f * p;
+                    if (half > 0.002f) {
+                        markart::cone(r, res, "wedge", apex, ang, half, len, Color{c.r, c.g, c.b, alpha(fill * 1.6f)}, clock_, BlendMode::Alpha);
+                        markart::cone(r, res, "wedge", apex, ang, half, len, Color{c.r, c.g, c.b, alpha(fill * 3.2f)}, clock_);
                     }
-                    const float thick = std::max(1.0f, (m.strong ? 7.0f : 2.0f + 2.0f * m.progress) * view.scale);
+                    const float edgeThick = std::max(ui.s(8), (m.strong ? 20.0f : 12.0f + 6.0f * p) * view.scale);
+                    // The shears themselves at the pivot: half open while it is announced, long and closing as they cut.
+                    const float bladeLen = std::min(len, (m.strong ? 420.0f : 220.0f) * view.scale), bladeThick = std::max(ui.s(12), 30.0f * view.scale);
                     for (float side : {-1.0f, 1.0f}) {
                         const float a = ang + side * half;
-                        const Vec2 tip = apex + Vec2{std::cos(a), std::sin(a)} * len;
-                        r.drawLine(view.toScreen(apex), view.toScreen(tip), Color{c.r, c.g, c.b, static_cast<uint8_t>(m.strong ? 240 : 170)}, thick,
-                                   BlendMode::Additive);
-                        if (m.strong) r.drawLine(view.toScreen(apex), view.toScreen(tip), Color{255, 255, 255, 220}, thick * 0.35f, BlendMode::Additive);
+                        const Vec2 u{std::cos(a), std::sin(a)};
+                        const bool flipY = side > 0.0f;  // the cutting edge toward the middle
+                        if (m.strong) {  // the trail of the blade closing, behind it, and its edge shining to its reach
+                            markart::cone(r, res, "swipe", apex, a + side * 0.12f, 0.12f, len, Color{255, 255, 255, alpha(150 + 90 * pulse)}, clock_,
+                                          BlendMode::Additive, flipY);
+                            markart::strip(r, res, "edge", apex + u * bladeLen * 0.9f, apex + u * len, edgeThick * 0.5f, Color{255, 255, 255, 220}, clock_, 8.0f,
+                                           BlendMode::Additive);
+                        }
+                        markart::strip(r, res, "edge", apex, apex + u * len, edgeThick, Color{c.r, c.g, c.b, alpha(m.strong ? 245 : 170 + 70 * p)}, clock_,
+                                       8.0f, BlendMode::Additive);
+                        markart::strip(r, res, "blade", apex, apex + u * bladeLen, bladeThick, Color{255, 255, 255, alpha(m.strong ? 255 : 200 + 55 * p)},
+                                       clock_, 1.0f, BlendMode::Alpha, flipY);
                     }
-                    if (!m.strong) {
-                        // Its edge filling up as the snap comes.
-                        const float k = std::clamp(m.progress, 0.0f, 1.0f);
-                        r.drawLine(view.toScreen(apex), view.toScreen(apex + Vec2{std::cos(ang), std::sin(ang)} * len * k),
-                                   Color{c.r, c.g, c.b, 200}, std::max(1.0f, 2.0f * view.scale), BlendMode::Additive);
-                    }
+                    if (!m.strong && p > 0.01f)  // its seam filling up as the snap comes
+                        markart::strip(r, res, "edge", apex, apex + Vec2{std::cos(ang), std::sin(ang)} * len * p, std::max(ui.s(6), 10.0f * view.scale),
+                                       Color{c.r, c.g, c.b, 220}, clock_, 8.0f, BlendMode::Additive);
                     break;
                 }
                 case K::Clip: {
-                    // Raid « L'Horloger »: a clip stretched over its area (tiled every `width` px): a vine growing, the brambles.
-                    if (!vents_ || !vents_->texture) break;
-                    const AnimationClip* cl = vents_->clip(m.clip);
+                    // Raid « L'Horloger »: a clip stretched over its area (tiled every `width` px): a vine growing, the brambles;
+                    // from a sheet of its own when it names one (the Colosse's marks of frost).
+                    AnimationSetPtr sheet = vents_;
+                    if (!m.sheet.empty()) {
+                        auto& slot = markSheets_[m.sheet];
+                        if (!slot) slot = g_.app.resources().animation(m.sheet);
+                        sheet = slot;
+                    }
+                    if (!sheet || !sheet->texture) break;
+                    const AnimationClip* cl = sheet->clip(m.clip);
                     if (!cl) break;
                     const int fc = std::max(1, cl->frameCount());
                     const int f = m.strong ? static_cast<int>(clock_ * 6.0f) % fc
                                            : std::clamp(static_cast<int>(std::lround(std::clamp(m.progress, 0.0f, 1.0f) * static_cast<float>(fc - 1))), 0, fc - 1);
-                    const Rect src = vents_->frameRect(*cl, f);
+                    const Rect src = sheet->frameRect(*cl, f);
                     if (m.width <= 0.0f) {
-                        r.drawTexture(*vents_->texture, &src, sr, Color::white(), BlendMode::Alpha, m.flip);
+                        r.drawTexture(*sheet->texture, &src, sr, Color::white(), BlendMode::Alpha, m.flip);
                         break;
                     }
                     // Tiles from the wall side, the last one cut to the area's edge.
@@ -3503,63 +3649,57 @@ public:
                         s2.w = src.w * wTile / m.width;
                         if (m.flip) s2.x = src.x + src.w - s2.w;
                         const float wx = m.flip ? m.area.right() - x - wTile : m.area.x + x;
-                        r.drawTexture(*vents_->texture, &s2, view.toScreen({wx, m.area.y, wTile, m.area.h}), Color::white(), BlendMode::Alpha, m.flip);
+                        r.drawTexture(*sheet->texture, &s2, view.toScreen({wx, m.area.y, wTile, m.area.h}), Color::white(), BlendMode::Alpha, m.flip);
                     }
                     break;
                 }
                 case K::Dial: {
-                    // Raid « L'Horloger »: the Jardinier's dial over it, its hands turning at the greenhouse's tempo.
-                    const Vec2 cc = sr.center();
-                    const float rad = std::min(sr.w, sr.h) * 0.5f;
+                    // Raid « L'Horloger »: the Jardinier's dial over it, its hands turning at the greenhouse's tempo; 2.129: a
+                    // clock of brass and glass (raid_mark_seals « dial », « hand_m », « hand_h »).
                     const float glow = m.strong ? 0.6f + 0.4f * pulse : m.progress > 0.0f ? 0.5f + 0.5f * pulse : 0.45f;
-                    r.fillCircle(cc, rad, Color{14, 30, 34, static_cast<uint8_t>(150 + 60 * glow)});
-                    r.drawRing(cc, rad, std::max(1.0f, 3.0f * view.scale), Color{255, 210, 122, 230});
-                    r.drawRing(cc, rad * 0.86f, std::max(1.0f, 1.5f * view.scale), Color{c.r, c.g, c.b, static_cast<uint8_t>(120 + 120 * glow)},
-                               BlendMode::Additive);
-                    for (int k = 0; k < 12; ++k) {
-                        const float a = 6.2831853f * static_cast<float>(k) / 12.0f;
-                        const Vec2 u{std::cos(a), std::sin(a)};
-                        r.drawLine(cc + u * (rad * 0.72f), cc + u * (rad * 0.84f), Color{255, 236, 200, 220}, std::max(1.0f, (k % 3 ? 1.5f : 3.0f) * view.scale));
-                    }
                     const float speed = std::max(1.0f, m.width);
                     // `flip`: its hands run backward (the Forgeron-fourneau rewinding its hour).
                     const float minute = clock_ * 2.4f * speed * (m.progress > 0.0f ? 2.0f : 1.0f) * (m.flip ? -1.0f : 1.0f), hour = minute / 12.0f;
-                    r.drawLine(cc, cc + Vec2{std::sin(minute), -std::cos(minute)} * (rad * 0.7f), Color{c.r, c.g, c.b, 240}, std::max(1.0f, 2.5f * view.scale));
-                    r.drawLine(cc, cc + Vec2{std::sin(hour), -std::cos(hour)} * (rad * 0.45f), Color{255, 210, 122, 240}, std::max(1.0f, 4.0f * view.scale));
-                    r.fillCircle(cc, std::max(2.0f, 4.0f * view.scale), Color{255, 236, 200, 255});
+                    markart::dial(r, res, sr, minute, hour, c, glow);
                     break;
                 }
                 case K::Arrow: {
+                    // Graviton's sectors turning over: its arrow (a sprite, tools/assetgen/boss_arrow.py) rising, twice.
                     const float aw = sr.w, ah = sr.h;
                     const float lift = (m.strong ? std::fmod(clock_ * 1.6f, 1.0f) : pulse * 0.3f) * ah * 0.4f;
-                    const Color ac{c.r, c.g, c.b, static_cast<uint8_t>(m.strong ? 230 : 150)};
-                    r.fillTriangle({sr.x, sr.y + aw * 0.7f - lift}, {sr.right(), sr.y + aw * 0.7f - lift}, {sr.center().x, sr.y - lift}, ac);
-                    r.fillRect({sr.center().x - aw * 0.18f, sr.y + aw * 0.7f - lift, aw * 0.36f, ah * 0.5f}, ac);
+                    const float a0 = m.strong ? 235.0f : 160.0f;
+                    const float size = aw * 1.5f;
+                    const Vec2 head{sr.center().x, sr.y + aw * 0.45f - lift};
+                    r.drawGlow(head, aw * 0.9f, Color{c.r, c.g, c.b, alpha(a0 * 0.35f)});
+                    markart::arrow(r, res, head, size, -1.5707963f, Color{255, 255, 255, alpha(a0)});
+                    markart::arrow(r, res, head + Vec2{0.0f, size * 0.55f}, size * 0.8f, -1.5707963f, Color{255, 255, 255, alpha(a0 * 0.55f)});
                     break;
                 }
             }
             if (!m.label.empty()) labels.push_back({&m, sr, c});
         }
-        // Their labels, over every mark (a vine drawn after a knot never hides its « LIBÉREZ-LE »).
+        // Their labels, over every mark (a vine drawn after a knot never hides its « LIBÉREZ-LE »), measured (never wider than
+        // the mark, nor the screen), placed one after the other (Hud::placeWorldLabel): moved up past another label or a name
+        // over a player, slid off the HUD's panels and its titles; left out when no place is free (the HUD says the same).
+        std::vector<Rect> wished;
         for (const auto& [mp, sr, c] : labels) {
-            const raid::BossMark& m = *mp;
-            {
-                // Its label over it, measured (never wider than the mark, nor the screen). The HUD is drawn over the
-                // world: a label its panels or the names over the players would cover is left out (their places at the
-                // last frame), never half hidden.
-                const float room = std::clamp(std::max(sr.w, ui.s(90)), ui.s(60), ui.screenW() * 0.4f);
-                const float lw = std::min(textW(ui, m.label, 12, FontFace::Bold) + ui.s(14), room);
-                const Rect pill{sr.center().x - lw * 0.5f, sr.y - ui.s(26), lw, ui.s(22)};
-                const auto over = [&](const std::vector<Rect>& rs) {
-                    return std::any_of(rs.begin(), rs.end(), [&](const Rect& o) { return o.intersects(pill); });
-                };
-                const bool covered = over(shownPanels()) || over(hud_.teamLabelRects()) || over(hud_.titleRects());
-                if (!covered) {
-                    r.fillRoundedRect(pill, ui.s(9), Color{16, 12, 30, 210});
-                    fit(ui, m.label, pill.center(), 12, pill.w - ui.s(10), c, FontFace::Bold, Align::Center);
-                    markLabels_.push_back(pill);  // the thoughts of a test's simulated players keep off it
-                }
-            }
+            const float room = std::clamp(std::max(sr.w, ui.s(90)), ui.s(60), ui.screenW() * 0.4f);
+            const float lw = std::min(textW(ui, mp->label, 12, FontFace::Bold) + ui.s(14), room);
+            Rect pill{sr.center().x - lw * 0.5f, sr.y - ui.s(26), lw, ui.s(22)};
+            pill.x = std::clamp(pill.x, ui.s(4), std::max(ui.s(4), ui.screenW() - lw - ui.s(4)));
+            pill.y = std::max(pill.y, ui.s(4));
+            wished.push_back(pill);
+        }
+        std::vector<Rect> panels = shownPanels();
+        panels.insert(panels.end(), hud_.titleRects().begin(), hud_.titleRects().end());
+        const std::vector<std::optional<Rect>> placed = markart::placeLabels(wished, hud_.teamLabelRects(), panels, ui.screenW(), ui.screenH(), ui.s(2));
+        for (size_t i = 0; i < labels.size() && i < placed.size(); ++i) {
+            if (!placed[i]) continue;
+            const Rect& pill = *placed[i];
+            const Color c = labels[i].color;
+            markart::pill(r, res, pill, Color{16, 12, 30, 215}, Color{c.r, c.g, c.b, 150});
+            fit(ui, labels[i].mark->label, pill.center(), 12, pill.w - ui.s(10), c, FontFace::Bold, Align::Center);
+            markLabels_.push_back(pill);  // the thoughts of a test's simulated players keep off it
         }
     }
 
@@ -3596,7 +3736,14 @@ public:
         UIContext& ui = g_.ui;
         const float W = ui.screenW(), H = ui.screenH();
         const float bw = std::min(ui.s(640), W * 0.5f), bh = ui.s(96);
-        const Rect box{(W - bw) * 0.5f, H * 0.3f, bw, bh};
+        // 2.129: never over the gigaboss's title waking at the same time (its name and its description, measured by the HUD
+        // this frame), nor under a panel or a hint's bubble: where it was, else over the title, else under it, else not shown
+        // (the title says it).
+        std::vector<Rect> keepOff = shownPanels();
+        keepOff.insert(keepOff.end(), hud_.hintRects().begin(), hud_.hintRects().end());
+        const std::optional<Rect> at = raidhud::arenaIntroBox(W, H, bw, bh, ui.s(8), hud_.titleRects(), keepOff);
+        if (!at) return;
+        const Rect box = *at;
         const float t = arenaCam_.introProgress();
         const float alpha = std::clamp(std::min(t * 4.0f, (1.0f - t) * 4.0f), 0.0f, 1.0f);
         ui.r().fillRoundedRect(box, ui.s(14), Color{20, 8, 6, static_cast<uint8_t>(200 * alpha)});
@@ -3722,21 +3869,25 @@ public:
     }
 
     /// 2.68 (phase 3): the zone's co-op plates over the world (gold until done) and the players each
-    /// needs (metadata.raid.coop, the same plates as the objectives).
+    /// needs (metadata.raid.coop, the same plates as the objectives); 2.129: a plate glowing along its floor and a
+    /// textured capsule (ui/screens/RaidMarkArt.h), no flat band.
     void drawSwitches(GameWorld& w, const WorldView& view) {
         UIContext& ui = g_.ui;
         Renderer& r = ui.r();
+        ResourceManager& res = g_.app.resources();
         for (size_t k = 0; k < run_->rules().coops.size(); ++k) {
             const raid::RaidRun::CoopView v = run_->coop(k);
             const Rect sr = view.toScreen(run_->rules().coops[k].rect);
             const float ph = std::max(ui.s(4), std::min(sr.h * 0.25f, ui.s(10)));
-            // La Forge: a vanne's plate is its own texture (H13), never a flat band over it.
-            if (v.needEchoes == 0) r.fillRect({sr.x, sr.bottom() - ph, sr.w, ph}, v.done ? Color{124, 240, 168, 160} : Color{255, 210, 122, 150});
+            // La Forge: a vanne's plate is its own texture (H13, the pressure plate under it): no second plate over it.
+            if (v.needEchoes == 0)
+                markart::plate(r, res, {sr.x, sr.bottom() - ph * 2.0f, sr.w, ph * 2.0f}, v.done ? Color{124, 240, 168, 220} : Color{255, 210, 122, 210}, clock_);
             if (v.done || v.need <= 0) continue;
             // 2.81.2: an ambush before it still to beat: it says so (measured, kept on the screen) instead of its count.
             const raidhud::Pill pl = raidhud::coopPill(ui, sr, v.on + std::min(v.echoes, v.needEchoes), v.need + v.needEchoes, v.ambushLeft, v.ambushTotal, ui.screenW());
-            r.fillRoundedRect(pl.box, ui.s(10), Color{16, 22, 46, 220});
-            fit(ui, pl.text, pl.box.center(), pl.font, pl.box.w - ui.s(10), v.ambush ? kViolet : v.on >= v.need ? kGreen : kGold, FontFace::Bold, Align::Center,
+            const Color ink = v.ambush ? kViolet : v.on >= v.need && v.echoes >= v.needEchoes ? kGreen : kGold;
+            markart::pill(r, res, pl.box, Color{16, 22, 46, 220}, ink.withAlpha(140));
+            fit(ui, pl.text, pl.box.center(), pl.font, pl.box.w - ui.s(10), ink, FontFace::Bold, Align::Center,
                 !v.ambush /* the count as it is; the sentence translated, as it was measured */);
         }
         // Titan 12: a shut ambush gate says, over each of its doors, how many ambushes before it are still to beat (red: locked).
@@ -3749,7 +3900,7 @@ public:
                 const Rect sr = view.toScreen(d->box);
                 if (sr.right() < 0.0f || sr.x > ui.screenW() || sr.bottom() < 0.0f || sr.y > ui.screenH()) continue;
                 const raidhud::Pill pl = raidhud::ambushPill(ui, sr, c.left, c.total, ui.screenW());
-                r.fillRoundedRect(pl.box, ui.s(10), Color{46, 14, 20, 225});
+                markart::pill(r, res, pl.box, Color{46, 14, 20, 225}, kDanger.withAlpha(140));
                 fit(ui, pl.text, pl.box.center(), pl.font, pl.box.w - ui.s(10), kDanger, FontFace::Bold, Align::Center, false);
             }
         }
@@ -4893,6 +5044,8 @@ public:
     bool noticesShown_ = false;
     WorldView view_;
     AnimationSetPtr vents_;     // 2.68: the sheet of its vents
+    std::map<std::string, AnimationSetPtr> markSheets_;  // raid « L'Horloger »: the marks' own sheets (BossMark::sheet)
+
     std::string ventsPath_;     // 2.69: whose (each gigaboss its own: rules().fx)
     float waiting_ = 0.0f, clock_ = 0.0f;
     std::string fail_, endReason_;

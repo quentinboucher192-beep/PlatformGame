@@ -1034,7 +1034,7 @@ void AdminTas::drawClip(const TasMemoryRecord& e, const Rect& r) {
         ReplayPlayback& p = *c.playback;
         float wdt = 0.0f;
         if (p.seeking()) {
-            p.advance(1500);
+            p.advanceFor(8.0);  // 2.126: a few milliseconds per image (the screen keeps its pace)
         } else if (c.playing) {
             wdt = std::clamp(ui.dt(), 0.0f, 0.1f) * kSpeeds[c.speed];
             c.acc += wdt;

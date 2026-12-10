@@ -32,7 +32,9 @@
 # des clans de 100 joueurs et la liste d'attente au-delà de 56 (§44) ;
 # regarder un ami en raid depuis SOCIAL (§45) ;
 # règles de coopération 5 : réanimé avec tous ses cœurs, une tablette qui ne bloque plus le groupe, les touches depuis la pause,
-# sa propre vue au retour en jeu, le tableau des contributions du raid simulé vérifié (titan 18, §46)
+# sa propre vue au retour en jeu, le tableau des contributions du raid simulé vérifié (titan 18, §46) ;
+# les marques des gigaboss en textures : zones, sceaux, rayons, cône, cisailles, cadran, flèche, plaques (§47) ;
+# la barre de vie flottante des boss d'embuscade, un écran qui ne tremble que pour soi (2.129, §48)
 
 # phase 5 : les événements mondiaux (2.69, §14) ; les raids tels qu'on les teste et qu'on les joue (2.72, §16)
 
@@ -816,11 +818,17 @@ combat, `Gigaboss`). Le tout est dans l'empreinte de `RaidRun` : le même pas su
 ### Le magma montant (style « magma » de `damage_zone`)
 
 * **Rendu** : dessiné **après les joueurs et les ennemis** (`LevelEntity::drawnOverActors`, `GameRenderer`) : son corps est
-  opaque, rien ne se voit au travers ; une lueur à sa surface au-dessus de chaque corps qu'il cache. Planche animée
-  `animations/raid_magma.json` (`sprites/objects/raid_magma.png`) générée par `tools/assetgen/environment/raid_visuals.py` :
-  corps en fusion qui coule, croûte sombre qui dérive (fissures lumineuses), vagues de surface, bulles qui éclatent,
-  braises, lueur, et l'**alerte** avant chaque montée (son futur niveau en pointillés, la zone qui rougeoie, le sol qui se
-  fissure, la chaleur) ; `--check` (mêmes octets, testé), `--review` (planche contact en français).
+  opaque, rien ne se voit au travers ; une lueur à sa surface au-dessus de chaque corps qu'il cache (clip `glow` de
+  `animations/raid_magma.json`, `tools/assetgen/environment/raid_visuals.py`). **2.128** : il est dessiné comme toutes les
+  marées par `game/gameplay/LiquidBody.h` (`game/gameplay/entities/LiquidZones.cpp`), avec la planche de la lave
+  `animations/flood_lava.json` (`tools/assetgen/environment/liquid_visuals.py`) et rien de dessiné à la main : corps en
+  fusion qui tourne sur lui-même, croûte sombre qui se fend, crête en vagues de plusieurs longueurs (jamais des colonnes,
+  jamais à plus de 9 px de son niveau), bord doux contre les murs, bulles qui éclatent, braises ; en montant, des houles
+  arrivent des murs puis s'apaisent en haut ; en redescendant, il laisse des braises qui s'éteignent sur les parois ; la
+  **cascade** coule depuis son sommet, son front ondulant. L'**alerte** avant chaque montée : le sol qui se fissure et
+  rougeoie, des bulles de plus en plus nombreuses, une brume de chaleur jusqu'au niveau qu'il atteindra et sa future
+  crête qui miroite à cette hauteur. Tout cela n'est que de l'affichage : son niveau, ses dégâts et leurs moments restent
+  ceux de la simulation.
 * **Règles** (dans la simulation) : allumé, il **monte** depuis le bas de sa boîte en `rise` s, éteint il **redescend**
   en `fall` s ; seule la partie sous sa surface touche. **Choix** : il blesse les joueurs comme avant (2 cœurs toutes les
   0,6 s, il les relance vers le haut) et **brûle de la même façon tout ennemi pris dedans** (ni les boss, ni ceux qui
@@ -4610,6 +4618,95 @@ l'écart, jamais la zone), `tests/test_coop_hud.cpp` (le HUD ; la fenêtre du so
 touches depuis la pause en coopération et en raid, la partie continuant dessous en ligne ; « Rejouer en équipe » ;
 `downed::viewBack` ; le raid simulé : à terre, regarder un autre groupe, réanimé, de retour à sa place),
 `tests/test_raid_sim_panel.cpp` ; serveur : `server/test/coopRace.test.ts`, `server/test/coop.test.ts`.
+
+## 47. Les marques des gigaboss en textures
+
+Les marques que les gigaboss dessinent sur leur arène ne sont plus des formes brutes (rectangle teinté et son contour,
+anneau qui se ferme, trait, triangle, cadran de traits, flèche en triangle et rectangle) : ce sont des **textures**,
+générées par `tools/assetgen/characters/raid_marks.py` (déterministe, `--check`) et dessinées par
+`ui/screens/RaidMarkArt` (`markart::zone`, `seal`, `strip`, `cone`, `dial`, `arrow`, `pill`, `bar`, `panel`, `plate`,
+`socle`). Seules restent les textures et les lueurs douces (`drawGlow`). Affichage seulement : `BossMark::look` (la
+texture d'une marque quand ce n'est pas celle de son boss) et `flip` sur une zone (le sens d'un balayage) ne servent qu'au
+dessin ; aucune empreinte, aucune version de simulation ne change.
+
+| Marque | Avant | Maintenant |
+|---|---|---|
+| Zone (`Zone`) | rectangle plein et contour | **nappe** du thème de son boss (`raid_mark_zones`) : vent de Dreadfang qui souffle dans le sens du balayage, champ de gravité de Graviton qui monte (plus vite une fois la gravité inversée), sol fissuré et lumineux de Titanus, acide et estomac de Voidworm, chaleur et plasma du Cœur d'Asterion (sa marée : la crête `tide` qui monte), poussière dorée de l'heure folle du Jardinier ; bords doux et animés, particules (`raid_mark_motes`), intensité qui monte avant le coup, un front lumineux (`front`) qui monte depuis le sol comme l'ancien trait |
+| Cible (`Target`) | anneau et arc | **sceau** (`raid_mark_seals`) : runes qui tournent, remplissage en 24 pas depuis le haut, glyphe du coup (griffe, chaîne, gueule, spirale, graine, étoile, impact…), couché au sol pour une marque du sol (gueule, puits, pluie) |
+| Rayon (`Beam`) | lignes additives | regard de Skullmaw (`gaze`), visée (`aim`), chaînes de Dreadfang (`chain`) |
+| Cône (`Cone`) | triangle de 1 500 px | lumière de poussière et de rayons (`cone`), bords des plateformes éclairés (`edge`) |
+| Cisailles (`Wedge`) | 10 triangles et des traits | coin de sève (`wedge`), deux lames d'acier (`blade`, tranchant vers le milieu), traînée de coupe (`swipe`), couture qui se remplit (`front`) |
+| Cadran (`Dial`) | disques et traits | cadran de laiton et de verre, aiguilles en sprites (`dial`, `hand_m`, `hand_h`) |
+| Flèche (`Arrow`) | triangle et rectangle | flèche de `tools/assetgen/boss_arrow.py` (`assets/ui/gravity_arrow.png`), deux fois, qui monte |
+| Maintien des évents et des plaques, poings, carapace | anneaux | sceau qui se remplit, sceau au sol avec le glyphe du boss, coque `carapace` |
+| Plaques coopératives, étiquettes | bande pleine, rectangles arrondis | plaque lumineuse (`plate`), capsule texturée (`pill`, `pill_rim`) |
+
+Les étiquettes (« BALAYAGE », « GRIFFE »…) restent, mesurées ; elles sont placées l'une après l'autre par
+`Hud::placeWorldLabel` (`markart::placeLabels`) : jamais l'une sur l'autre, ni sur un nom au-dessus d'un joueur, ni sous un
+panneau du HUD ou un titre, ni hors de l'écran (sinon pas dessinées : le HUD dit la même chose).
+
+L'Horloger (`ui/online/HorlogerView.cpp`, [HORLOGER.md](HORLOGER.md)) suit la même règle : portail de réparation (tourbillon
+`portal`, anneau éteint `portal_shut`), plaques et levier de la mission « Tenir » (`plate`, `lever_off` / `lever_on`), clés
+(sceau qui se remplit), socle des mécanismes (`socle`), barres (`bar`, `bar_fill`) et panneau de la réparation (`panel`).
+
+### Réveil d'un gigaboss : carte de l'arène, titre et bulles
+
+Au réveil, trois choses s'affichent ensemble : la carte de l'arène (« Skullmaw / Gigaboss · l'arène entière… »), le grand
+titre du gigaboss et sa description, et les bulles d'aide. Elles se placent l'une après l'autre, mesurées :
+`Hud::drawMessages` dessine d'abord les titres (`Hud::titleRects`), puis les bulles, qui montent depuis le bas et s'arrêtent
+sous le dernier titre mesuré (une bulle qui le toucherait n'est pas montrée tant qu'il est là ; `Hud::hintRects`). La carte
+(`raidhud::arenaIntroBox`) prend sa place habituelle (30 % de la hauteur) si elle est libre, sinon juste au-dessus du titre,
+sinon juste sous la description, jamais sur une bulle ni sous un panneau ; sans place, elle n'est pas dessinée (le titre
+dit le même nom). Vrai pour les sept gigaboss, le Cœur d'Asterion et le Jardinier.
+
+### Tests
+
+`tests/test_raid_marks.cpp` : plus aucune primitive brute dans `drawGigabossWorld`, `drawRoutineMarks`, `drawSwitches`,
+`HorlogerView.cpp` et `RaidMarkArt.cpp` (le code est relu, commentaires ôtés) ; chaque clip dessiné existe dans sa
+planche ; les planches sont la sortie de leur générateur ; les étiquettes ne se chevauchent jamais ; la carte de l'arène
+ne touche ni le titre, ni une bulle, ni un panneau.
+
+## 48. Barre flottante des boss d'embuscade ; un écran qui ne tremble que pour soi (2.129)
+
+### Barre flottante des boss d'embuscade (`Hud::drawBossTags`, `game/gameplay/HudBossTags.cpp`)
+
+Un boss de la campagne ou un gardien (un ennemi qui a une définition `boss`, ses échos compris) qui combat **sans être le
+boss du niveau** — les gardiens des embuscades d'Asterion et de l'Horloger, ceux des embuscades des niveaux, un boss qui en
+accompagne un autre — a une **barre de vie compacte qui flotte au-dessus de lui** et le suit : son nom en petit, les icônes
+de son état (bouclier : garde de face, sceau, intangible, cendres ; carapace : plaques, carapace d'un raid, roulé en boule ;
+rage), sa vie dans un cadre ouvragé, la **perte récente** qui s'efface doucement, les **crans de ses phases** ; touchée, elle
+**grandit un peu** et brille. Le boss du niveau (`GameWorld::activeBoss`, ou l'ennemi que le niveau place comme boss) garde
+la grande barre du HUD, sans double barre.
+
+* **Aspect** : textures seulement (`assets/ui/boss_tag.png`, généré par `tools/assetgen/boss_tag.py`, déterministe) :
+  plaque et rainure, cadre cramoisi à filigrane d'or et gemmes, jauge en dégradé texturé (rainures obliques, reflet),
+  jauge de rage, perte, cran de phase, icônes, halo ; le cadre change avec l'état (feu, lumière, pierre).
+* **Place** : au-dessus de la tête visible du boss (le haut de son image, adouci), centrée sur lui, à une taille d'interface
+  lisible à toutes les tailles de vue (190 à 460 px de large, texte de 12 px au moins). Elle passe par
+  `Hud::placeWorldLabel` comme les noms des joueurs des raids : montée au-dessus des noms, de l'invite d'interaction et des
+  autres barres (deux boss proches **empilent** leurs barres, la plus basse d'abord), jamais sous un bloc du HUD, un panneau
+  des raids (`setHintAvoid`), un titre, une indication, ni un panneau d'une scène (`Hud::setWorldLabelAvoid` : bandeaux
+  « à terre », passages qui attendent, flèches hors écran, panneaux de l'entraînement, boîte des fantômes) — glissée à côté
+  d'un peu moins que sa largeur, sinon pas dessinée. Un panneau au-dessus de sa tête (la barre de progression) : juste sous
+  ce panneau, sur le haut de son corps (jamais plus bas que sa moitié) ; sinon (le haut de l'écran), sous ses pieds.
+  Hors de l'écran, pas de barre (sa flèche le montre). Ce qui s'écrit ensuite sur le monde (noms des pouvoirs, pensées des
+  joueurs simulés, noms des fantômes) l'évite (`Hud::teamLabelRects`, `Hud::bossTags`).
+* **Option** : Paramètres › Jeu › « Barre de vie au-dessus des boss d'embuscade », activée par défaut.
+* **Tests** (`tests/test_boss_tags.cpp`) : deux gardiens d'une embuscade, chacun sa barre au-dessus de lui, en 1280 × 720,
+  1920 × 1080 et 2560 × 1440, en français et en anglais, jamais sur un bloc du HUD ni l'une sur l'autre ; deux gardiens
+  côte à côte empilées ; un panneau d'une scène ou des raids jamais sur une barre ; aucune barre pour le boss du niveau (la
+  grande barre seule), hors de l'écran, ni l'option coupée.
+
+### Un écran qui ne tremble que pour soi
+
+Dans un raid comme en coopération, l'écran ne tremble que pour ce que fait ou subit **son** joueur ; les secousses du monde
+(Gigaboss, gardiens, mécanismes, magma, événements) restent faibles et seulement là où son joueur est concerné. La règle et
+la liste des sources : [COOP.md, « Secousses de l'écran »](COOP.md#secousses-de-lécran--seulement-pour-soi-2129-affichage).
+
+### Versions
+
+Affichage seulement : `kSimulationVersion`, `kCoopSimulationVersion`, `kRankingGeneration`, `TITAN_REVISION` et les
+empreintes ne changent pas.
 
 ---
 

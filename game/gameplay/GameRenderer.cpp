@@ -7,6 +7,7 @@
 #include <cstring>
 
 #include "engine/resources/ResourceManager.h"
+#include "game/gameplay/AttackFx.h"
 #include "game/enemies/Enemy.h"
 #include "game/enemies/EnemyProjectiles.h"
 #include "game/gameplay/GameWorld.h"
@@ -314,30 +315,32 @@ void GameRenderer::drawAshVeil(Renderer& r, GameWorld& world, const WorldView& v
     const Vec2 o = view.origin;
     const Player& p = world.player();
     const Vec2 nova = o + view.toScreen(lerpv(p.prevBox.center(), p.box.center(), alpha));
-    // The veil: a grid whose corners are clear near Nova and grey-brown far from her.
-    const float clear = 95.0f * view.scale, thick = 330.0f * view.scale;
-    constexpr int kCols = 24, kRows = 14;
-    std::vector<SDL_Vertex> verts;
-    std::vector<int> idx;
-    verts.reserve((kCols + 1) * (kRows + 1));
-    for (int j = 0; j <= kRows; ++j)
-        for (int i = 0; i <= kCols; ++i) {
-            const float x = o.x + W * static_cast<float>(i) / kCols, y = o.y + H * static_cast<float>(j) / kRows;
-            const float d = std::sqrt((x - nova.x) * (x - nova.x) + (y - nova.y) * (y - nova.y));
-            float a = std::clamp((d - clear) / std::max(1.0f, thick - clear), 0.0f, 1.0f);
-            a = a * a * (3.0f - 2.0f * a);
-            SDL_Vertex v{};
-            v.position = {x, y};
-            v.color = {0.30f, 0.27f, 0.25f, 0.62f * a * k};
-            verts.push_back(v);
-        }
-    for (int j = 0; j < kRows; ++j)
-        for (int i = 0; i < kCols; ++i) {
-            const int a = j * (kCols + 1) + i, b = a + 1, c = a + kCols + 1, d = c + 1;
-            idx.insert(idx.end(), {a, b, c, b, d, c});
-        }
-    r.drawGeometry(nullptr, verts, idx, BlendMode::Alpha);
-    // The ash falling slantwise (screen space, wrapping), a few embers still glowing in it.
+    // 2.128: the veil drawn with textures (animations/attack_soft.json): around Nova a veil clear in
+    // its middle (`veil`: clear within 95 px, thick from 330 px), beyond it drifting fog (`fog`).
+    AttackFx afx(r, world.resources(), now);
+    const Texture* tex = nullptr;
+    Rect src;
+    const float thick = 330.0f * view.scale;
+    const Color veil{77, 69, 64, static_cast<uint8_t>(158 * k)};
+    const Rect hole = Rect::fromCenter(nova, {thick * 2.0f, thick * 2.0f});
+    r.pushClip({o.x, o.y, W, H});
+    // (each source a texel inside its frame: the linear filtering never reaches its neighbours).
+    auto inset = [](Rect q, float k) { return Rect{q.x + k, q.y + k, q.w - 2.0f * k, q.h - 2.0f * k}; };
+    if (afx.softFrame(AttackFx::Soft::Veil, 0, tex, src)) {
+        const Rect in = inset(src, 1.0f);
+        r.drawTexture(*tex, &in, hole, veil);
+    }
+    if (afx.softFrame(AttackFx::Soft::Fog, 0, tex, src)) {
+        // Beyond the veil's square, the fog: even, as the veil's own edge (four bands round the square).
+        const Rect fog = inset(src, 8.0f);
+        const float x0 = o.x, x1 = o.x + W, y0 = o.y, y1 = o.y + H;
+        const float hx0 = std::clamp(hole.x, x0, x1), hx1 = std::clamp(hole.right(), x0, x1);
+        const float hy0 = std::clamp(hole.y, y0, y1), hy1 = std::clamp(hole.bottom(), y0, y1);
+        const Rect bands[4] = {{x0, y0, W, hy0 - y0}, {x0, hy1, W, y1 - hy1}, {x0, hy0, hx0 - x0, hy1 - hy0}, {hx1, hy0, x1 - hx1, hy1 - hy0}};
+        for (const Rect& b : bands)
+            if (b.w >= 0.5f && b.h >= 0.5f) r.drawTexture(*tex, &fog, b, veil);
+    }
+    // The ash falling slantwise (screen space, wrapping): flakes, a few embers still glowing in it.
     const float t = now;
     for (int n = 0; n < 140; ++n) {
         const float fx = std::fmod(static_cast<float>(n) * 0.6180339f, 1.0f), fy = std::fmod(static_cast<float>(n) * 0.4142135f, 1.0f);
@@ -347,10 +350,16 @@ void GameRenderer::drawAshVeil(Renderer& r, GameWorld& world, const WorldView& v
         if (x < 0.0f) x += W;
         const float size = (1.2f + 1.6f * std::fmod(static_cast<float>(n) * 0.3819660f, 1.0f)) * std::max(1.0f, view.scale * 0.5f);
         const bool ember = n % 9 == 0;
-        const Color c = ember ? Color{255, 150, 80, static_cast<uint8_t>(200 * k)} : Color{170, 160, 152, static_cast<uint8_t>(170 * k)};
-        if (ember) r.drawGlow(o + Vec2{x, y}, size * 3.0f, c.withAlpha(static_cast<uint8_t>(90 * k)));
-        r.fillRect({o.x + x, o.y + y, size, size}, c);
+        const Color c = ember ? Color{255, 150, 80, static_cast<uint8_t>(220 * k)} : Color{170, 160, 152, static_cast<uint8_t>(200 * k)};
+        const Vec2 at = o + Vec2{x + size * 0.5f, y + size * 0.5f};
+        if (ember) {
+            r.drawGlow(at, size * 3.0f, c.withAlpha(static_cast<uint8_t>(90 * k)));
+            if (afx.softFrame(AttackFx::Soft::Spark, n, tex, src)) r.drawTexture(*tex, &src, Rect::fromCenter(at, {size * 4.0f, size * 4.0f}), c, BlendMode::Additive);
+        } else if (afx.softFrame(AttackFx::Soft::Flake, n, tex, src)) {
+            r.drawTexture(*tex, &src, Rect::fromCenter(at, {size * 2.6f, size * 2.6f}), c, BlendMode::Alpha, false, false, t * 40.0f + static_cast<float>(n) * 37.0f);
+        }
     }
+    r.popClip();
 }
 
 void GameRenderer::drawProjectiles(Renderer& r, GameWorld& world, float alpha, LightMap& lights, CoverageProbe* threats) {
@@ -363,58 +372,28 @@ void GameRenderer::drawProjectiles(Renderer& r, GameWorld& world, float alpha, L
         r.setListener(p.fromPlayer ? nullptr : threats);
         Vec2 pos = lerpv(p.prevPos, p.pos, alpha);
         lights.add(pos, p.lightRadius, p.light);
-        if (p.clip == "feather") {
-            // 2.56, the Phénix's feathers of light: a quill along its flight, two vanes of its
-            // colour, a white-hot tip.
+        if (p.clip == "feather" || p.clip == "soul" || p.clip == "bone") {
+            // 2.56, the Phénix's feathers of light; 2.57, the Liche's souls in torment and its bones.
+            // 2.128: drawn from their sheet (animations/projectiles.json, boss_projectiles.py): the
+            // feather and the soul pale, tinted with the light of the phase and along their flight;
+            // the bone ivory, spinning.
+            const AnimationClip* c = projectiles_ && projectiles_->texture ? projectiles_->clip(p.clip) : nullptr;
+            if (!c) continue;
+            const bool bone = p.clip == "bone";
             const float sp = p.vel.length();
             const Vec2 d = sp > 1.0f ? p.vel / sp : Vec2{1.0f, 0.0f};
-            const Vec2 n{-d.y, d.x};
-            const float len = std::max(12.0f, p.radius * 3.2f), wid = std::max(3.0f, p.radius * 0.9f);
-            const Vec2 tip = pos + d * (len * 0.5f), tail = pos - d * (len * 0.5f);
-            const auto& v = r.view();
-            const Vec2 st = v.toScreen(tip), sb = v.toScreen(tail), sl = v.toScreen(pos + n * wid - d * (len * 0.1f)),
-                       sr = v.toScreen(pos - n * wid - d * (len * 0.1f));
-            r.drawWorldGlow(pos, len * 0.9f, p.light.withAlpha(90));
-            r.fillTriangle(st, sl, sb, p.light.withAlpha(235));
-            r.fillTriangle(st, sr, sb, Color{p.light.r, p.light.g, p.light.b, 200});
-            r.drawWorldLine(tail - d * 3.0f, tip, Color{255, 250, 236, 255}, std::max(1.0f, v.scale * 0.6f));
-            r.drawWorldGlow(tip, wid * 1.6f, Color{255, 255, 255, 200});
-            continue;
-        }
-        if (p.clip == "soul") {
-            // 2.57, the Liche's souls in torment: a pale head of soul fire, two hollow eyes, a
-            // wavering tail of its colour streaming behind it.
-            const float sp = p.vel.length();
-            const Vec2 d = sp > 1.0f ? p.vel / sp : Vec2{1.0f, 0.0f};
-            const Vec2 n{-d.y, d.x};
+            const int n = std::max(1, c->frameCount());
+            const int frame = bone ? 0 : static_cast<int>(p.age * 14.0f) % n;  // the bone turned by the game
+            const Rect src = projectiles_->frameRect(*c, frame);
             const float rad = std::max(4.0f, p.radius);
-            const float wob = std::sin(p.age * 18.0f + p.pos.x * 0.05f);
-            for (int i = 4; i >= 1; --i) {
-                const float k = static_cast<float>(i) / 4.0f;
-                const Vec2 q = pos - d * (rad * 1.3f * static_cast<float>(i)) + n * (wob * rad * 0.35f * k);
-                r.drawWorldGlow(q, rad * (1.25f - 0.2f * k), p.light.withAlpha(static_cast<uint8_t>(150 * (1.0f - k * 0.7f))));
-            }
-            r.drawWorldGlow(pos, rad * 2.4f, p.light.withAlpha(110));
-            r.fillWorldCircle(pos, rad, Color{p.light.r, p.light.g, p.light.b, 230});
-            r.fillWorldCircle(pos + d * (rad * 0.15f), rad * 0.62f, Color{240, 255, 244, 240});
-            r.fillWorldCircle(pos + d * (rad * 0.35f) + n * (rad * 0.3f), std::max(0.8f, rad * 0.18f), Color{20, 24, 40, 230});
-            r.fillWorldCircle(pos + d * (rad * 0.35f) - n * (rad * 0.3f), std::max(0.8f, rad * 0.18f), Color{20, 24, 40, 230});
-            continue;
-        }
-        if (p.clip == "bone") {
-            // 2.57, the Liche's bones: an ivory shaft with its two knobs, spinning, a glow of soul fire.
-            const float rad = std::max(4.0f, p.radius);
-            const float a = p.age * 11.0f + p.pos.y * 0.01f;
-            const Vec2 d{std::cos(a), std::sin(a)};
-            const Vec2 n{-d.y, d.x};
-            const Vec2 e0 = pos - d * (rad * 1.3f), e1 = pos + d * (rad * 1.3f);
-            r.drawWorldGlow(pos, rad * 2.0f, p.light.withAlpha(90));
-            r.drawWorldLine(e0, e1, Color{90, 80, 62, 255}, std::max(2.0f, rad * 0.9f * r.view().scale));
-            r.drawWorldLine(e0, e1, Color{236, 226, 198, 255}, std::max(1.0f, rad * 0.55f * r.view().scale));
-            for (const Vec2& e : {e0, e1}) {
-                r.fillWorldCircle(e + n * (rad * 0.35f), rad * 0.42f, Color{226, 214, 184, 255});
-                r.fillWorldCircle(e - n * (rad * 0.35f), rad * 0.42f, Color{200, 188, 158, 255});
-            }
+            const float size = bone ? rad * 4.2f : (p.clip == "feather" ? std::max(12.0f, p.radius * 3.2f) * 1.15f : rad * 4.4f);
+            const float ang = bone ? radToDeg(p.age * 11.0f + p.pos.y * 0.01f) : radToDeg(std::atan2(d.y, d.x));
+            r.drawWorldGlow(pos, bone ? rad * 2.0f : size * 0.8f, p.light.withAlpha(bone ? 90 : 110));
+            const Color tint = bone ? Color::white()
+                                    : Color{static_cast<uint8_t>(p.light.r * 0.6f + 102), static_cast<uint8_t>(p.light.g * 0.6f + 102),
+                                            static_cast<uint8_t>(p.light.b * 0.6f + 102), 255};
+            r.drawWorldTexture(*projectiles_->texture, &src, Rect::fromCenter(pos, {size, size}), tint, BlendMode::Alpha, false, ang);
+            if (!bone) r.drawWorldGlow(pos + d * (size * 0.35f), size * 0.25f, Color{255, 255, 255, 170});
             continue;
         }
         if (p.clip == "shockwave") {
@@ -443,12 +422,14 @@ void GameRenderer::drawProjectiles(Renderer& r, GameWorld& world, float alpha, L
                                                   static_cast<float>(projectiles_->frameHeight)});
                 r.drawWorldTexture(*projectiles_->texture, &src, dst, Color::white(), BlendMode::Alpha, flip, ang);
                 r.drawWorldGlow(pos, p.radius * 2.2f, p.light.withAlpha(110));
-                if (p.rules) EnemyShots::draw(r, lights, p, pos, world.shownTime());  // its countdown, its ring…
+                if (p.rules) EnemyShots::draw(r, world.resources(), lights, p, pos, world.shownTime());  // its countdown, its ring…
                 continue;
             }
         }
-        r.fillWorldCircle(pos, p.radius, p.light);
-        if (p.rules) EnemyShots::draw(r, lights, p, pos, world.shownTime());
+        // No sprite for it: a glowing orb of its light (2.128: never a raw disc).
+        r.drawWorldGlow(pos, p.radius * 2.4f, p.light.withAlpha(200));
+        r.drawWorldGlow(pos, p.radius * 1.2f, Color{255, 255, 255, 200});
+        if (p.rules) EnemyShots::draw(r, world.resources(), lights, p, pos, world.shownTime());
     }
 }
 

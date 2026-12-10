@@ -306,7 +306,7 @@ void JardinierRoutine::stepCuts(GameWorld& w, Contributions& c, Gigaboss& g, Ene
         if (before < warnM_) {
             w.playSound("sounds/slash.wav", k.pivot, 1.0f, 0.8f);
             w.particles().emit("slash_sparks", k.pivot + Vec2{std::cos(k.aim), std::sin(k.aim)} * 120.0f, 1.2f);
-            w.shake(0.25f);
+            w.shakeAt(k.pivot, 0.25f, &b);  // 2.129: the world's, where the shears snap
         }
         const float off = bladeOffset(k);
         for (int i : play) {
@@ -643,6 +643,7 @@ void JardinierRoutine::marks(const GameWorld& w, const Gigaboss& g, std::vector<
             m.progress = std::clamp(static_cast<float>(v.t) / static_cast<float>(std::max(1, milli(grow_))), 0.0f, 1.0f);
             m.strong = m.progress > 0.7f;
             m.clip = "seed";
+            m.look = "seed";
             m.color = kLeaf;
             out.push_back(m);
             continue;

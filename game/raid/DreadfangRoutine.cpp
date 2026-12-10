@@ -216,7 +216,7 @@ void DreadfangRoutine::stepPins(GameWorld& w, Contributions& c, Gigaboss& g, Ene
             if (p.t < warnS) continue;
             // The claw comes down on the mark: still there, the player is nailed.
             w.particles().emit("ice_burst", p.at, 1.4f);
-            w.shake(0.3f);
+            w.shakeAt(p.at, 0.3f, &b);  // 2.129: the world's, where the claw comes down
             const Vec2 f = here(p.seat) ? w.playerAt(p.seat).feet() : Vec2{1e9f, 1e9f};
             if (std::abs(f.x - p.at.x) <= pinReach_ && std::abs(f.y - p.at.y) <= 40.0f) {
                 if (Enemy* e = w.spawnEnemy(pinEnemy_, p.at, b.facing < 0.0f)) {
@@ -311,6 +311,7 @@ void DreadfangRoutine::marks(const GameWorld& w, const Gigaboss& g, std::vector<
                 m.area = {spanX0_, y - sweepHeight_, spanX1_ - spanX0_, sweepHeight_};
                 m.progress = std::clamp(static_cast<float>(s.t) / static_cast<float>(std::max(1, steps(sweepWarn_))), 0.0f, 1.0f);
                 m.color = kRed;
+                m.flip = s.dir < 0;  // 2.128: its wind blowing the way the blade goes
                 if (first) m.label = s.dir > 0 ? "BALAYAGE →" : "← BALAYAGE";
             } else {
                 m.kind = BossMark::Kind::Wave;
@@ -334,6 +335,7 @@ void DreadfangRoutine::marks(const GameWorld& w, const Gigaboss& g, std::vector<
                               : std::clamp(static_cast<float>(p.t) / static_cast<float>(std::max(1, steps(pinWarn_))), 0.0f, 1.0f);
         m.strong = p.nailed;
         m.label = p.nailed ? "LIBÉREZ-LE" : "GRIFFE";
+        m.look = p.nailed ? "chain" : "claw";
         out.push_back(m);
     }
     // Its chains, taut to its arm once held.
@@ -347,6 +349,7 @@ void DreadfangRoutine::marks(const GameWorld& w, const Gigaboss& g, std::vector<
                 m.width = 5.0f;
                 m.progress = 0.9f;
                 m.color = Color{170, 220, 240, 255};
+                m.look = "chain";
                 out.push_back(m);
             }
 }

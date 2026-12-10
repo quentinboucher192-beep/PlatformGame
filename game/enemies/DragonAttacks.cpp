@@ -14,6 +14,7 @@
 #include "engine/resources/ResourceManager.h"
 #include "game/enemies/Enemy.h"
 #include "game/enemies/HitParts.h"
+#include "game/gameplay/AttackFx.h"
 #include "game/gameplay/GameWorld.h"
 
 namespace cosmic {
@@ -35,22 +36,6 @@ constexpr float kHoverAbove = 190.0f; // its hunting height above the target
 /// How fast it comes down onto its landing mark.
 float descentSpeed(const AttackDef& a, float phaseSpeed) { return std::max(240.0f, orDefault(a.lungeSpeed, 620.0f) * phaseSpeed); }
 
-void dashedLine(Renderer& r, Vec2 a, Vec2 b, Color c, float thicknessPx, float dash = 10.0f, float gap = 7.0f) {
-    Vec2 d = b - a;
-    float len = d.length();
-    if (len < 0.5f) return;
-    Vec2 u = d / len;
-    for (float s = 0.0f; s < len; s += dash + gap) r.drawWorldLine(a + u * s, a + u * std::min(len, s + dash), c, thicknessPx, BlendMode::Additive);
-}
-
-/// An arrowhead at `at` pointing along `dir`.
-void chevron(Renderer& r, Vec2 at, Vec2 dir, float size, Color c, float px) {
-    Vec2 n{-dir.y, dir.x};
-    Vec2 tip = at + dir * (size * 0.5f);
-    Vec2 back = at - dir * (size * 0.5f);
-    r.drawWorldLine(back + n * (size * 0.6f), tip, c, px, BlendMode::Additive);
-    r.drawWorldLine(back - n * (size * 0.6f), tip, c, px, BlendMode::Additive);
-}
 }  // namespace
 
 // ================================================================= choosing
@@ -659,10 +644,10 @@ void Enemy::dragonEnd(GameWorld& w, bool cut) {
 void Enemy::renderDragon(RenderContext& ctx, float prog) const {
     const AttackDef& a = *attack_;
     const bool tele = state_ == EnemyState::Telegraph;
-    const float s = ctx.r.view().scale / 3.0f;  // screen thickness of world strokes
     const float pulse = 0.5f + 0.5f * dmath::sin(ctx.time * 14.0f);
     const Vec2 c = lerpv(prevBox.center(), box.center(), ctx.alpha);
     const Color fire = lightColor();
+    AttackFx afx(ctx);  // 2.128: every mark a texture (game/gameplay/AttackFx.h)
     switch (a.type) {
         case AttackType::Dive: {
             const bool aiming = tele || stage_ == Stage::Aim;
@@ -671,10 +656,11 @@ void Enemy::renderDragon(RenderContext& ctx, float prog) const {
                 std::vector<Vec2> way = path_;
                 way[0] = c;
                 if (!diveLocked_) {
-                    // Following its prey: a thin dotted line and a ring on it.
+                    // Following its prey: a thin dotted line and a reticle on it.
                     for (size_t k = 1; k < way.size(); ++k)
-                        dashedLine(ctx.r, way[k - 1], way[k], Color{255, 190, 120, static_cast<uint8_t>(80 + 80 * prog)}, 1.5f * s, 8.0f, 8.0f);
-                    ctx.r.drawWorldCircle(markPos_, 14.0f, Color{255, 170, 90, static_cast<uint8_t>(90 + 80 * prog)}, 1.5f * s);
+                        afx.dashed(way[k - 1], way[k], 6.0f, Color{255, 190, 120, static_cast<uint8_t>(80 + 80 * prog)}, 8.0f, 8.0f, ctx.time * 40.0f);
+                    afx.soft(AttackFx::Soft::Reticle, 0, markPos_, {14.0f * 2.0f * 32.0f / 22.0f, 14.0f * 2.0f * 32.0f / 22.0f},
+                             Color{255, 170, 90, static_cast<uint8_t>(90 + 80 * prog)}, BlendMode::Additive, ctx.time * 90.0f);
                     break;
                 }
                 // Locked: the lane its body will sweep (its own height), a bright line, arrows
@@ -691,24 +677,25 @@ void Enemy::renderDragon(RenderContext& ctx, float prog) const {
                     // the dive, rules of 17; before, its box's height).
                     const Vec2 lane = diveLane(dir);
                     const Vec2 shift = Vec2{-dir.y, dir.x} * ((lane.x + lane.y) * 0.5f);
-                    ctx.r.drawWorldLine(a0 + shift, a1 + shift, Color{255, 50, 40, static_cast<uint8_t>(36 + 40 * pulse)},
-                                        (lane.y - lane.x) * ctx.r.view().scale, BlendMode::Additive);
-                    ctx.r.drawWorldLine(a0, a1, Color{255, 110, 70, 220}, 2.5f * s, BlendMode::Additive);
+                    // 2.128: the lane a band of light with bright edges (attack_soft `lane`), the line a
+                    // soft streak, the arrows soft chevrons.
+                    afx.lane(a0 + shift, a1 + shift, lane.y - lane.x, Color{255, 50, 40, static_cast<uint8_t>(110 + 80 * pulse)}, ctx.time * 140.0f);
+                    afx.streak(a0, a1, 10.0f, Color{255, 110, 70, 220});
                     for (; run < len - 8.0f; run += gap)
-                        if (run > 0.0f) chevron(ctx.r, a0 + dir * run, dir, 14.0f, Color{255, 220, 160, 230}, 2.5f * s);
+                        if (run > 0.0f) afx.chevron(a0 + dir * run, dir, 14.0f, Color{255, 220, 160, 230});
                     run -= len;
                 }
                 const float r = 16.0f + 4.0f * pulse;
-                ctx.r.drawWorldCircle(markPos_, r, Color{255, 70, 60, 240}, 2.5f * s);
-                ctx.r.drawWorldLine(markPos_ + Vec2{-r - 6.0f, 0.0f}, markPos_ + Vec2{r + 6.0f, 0.0f}, Color{255, 70, 60, 220}, 2.0f * s);
-                ctx.r.drawWorldLine(markPos_ + Vec2{0.0f, -r - 6.0f}, markPos_ + Vec2{0.0f, r + 6.0f}, Color{255, 70, 60, 220}, 2.0f * s);
+                afx.soft(AttackFx::Soft::Reticle, 1, markPos_, {r * 2.0f * 32.0f / 22.0f, r * 2.0f * 32.0f / 22.0f}, Color{255, 70, 60, 240});
                 ctx.r.drawWorldGlow(markPos_, 30.0f, Color{255, 60, 40, static_cast<uint8_t>(60 + 60 * pulse)});
             } else if (stage_ == Stage::Dash) {
                 // Its wake of fire (2.53: never wider than a dragon's, the Kraken's body is twice as
                 // tall: a streak, not a block of light).
                 Vec2 mv = vel.lengthSq() > 1.0f ? vel.normalized() : diveDir_;
                 Vec2 tail = c - mv * std::min(diveTravel_ + 20.0f, 170.0f);
-                ctx.r.drawWorldLine(tail, c, fire.withAlpha(150), std::min(box.h * 0.6f, 46.0f) * ctx.r.view().scale, BlendMode::Additive);
+                afx.trail(tail, c, std::min(box.h * 0.6f, 46.0f) * 2.2f, fire.withAlpha(190));
+                afx.soft(AttackFx::Soft::Wisp, static_cast<int>(ctx.time * 12.0f), (tail + c) * 0.5f, {(c - tail).length() * 1.1f, std::min(box.h * 0.6f, 46.0f)},
+                         Color{255, 240, 210, 120}, BlendMode::Additive, radToDeg(dmath::atan2(mv.y, mv.x)));
                 ctx.r.drawWorldGlow(c, box.w * 0.8f, fire.withAlpha(120));
                 ctx.lights.add(c, 170.0f, fire);
             }
@@ -719,15 +706,16 @@ void Enemy::renderDragon(RenderContext& ctx, float prog) const {
                 // Where it will land: its shadow on the ground, arrows down onto it.
                 const float k = tele ? prog : 1.0f;
                 const Color warn{255, 77, 109, static_cast<uint8_t>(80 + 140 * k)};
-                ctx.r.fillWorldRect(Rect::fromCenter(markPos_ + Vec2{0.0f, -3.0f}, {box.w * (0.5f + 0.5f * k), 6.0f}),
-                                    Color{24, 6, 10, static_cast<uint8_t>(120 + 100 * k)});
-                ctx.r.fillWorldRect(Rect::fromCenter(markPos_ + Vec2{0.0f, -1.0f}, {box.w + 40.0f, 3.0f}), warn, BlendMode::Additive);
+                afx.groundMark(AttackFx::kShadow, markPos_ + Vec2{0.0f, -2.0f}, box.w * (0.25f + 0.25f * k) + 4.0f, Color{24, 6, 10, static_cast<uint8_t>(120 + 100 * k)},
+                               0.22f, BlendMode::Alpha);
+                afx.groundMark(AttackFx::kSigil, markPos_ + Vec2{0.0f, -1.0f}, box.w * 0.5f + 20.0f, warn, 0.2f);
                 ctx.r.drawWorldGlow(markPos_, box.w * 0.6f, warn.withAlpha(static_cast<uint8_t>(50 + 70 * k)));
                 for (int i = 0; i < 3; ++i) {
                     float y = markPos_.y - 24.0f - static_cast<float>(i) * 18.0f + std::fmod(ctx.time * 36.0f, 18.0f);
-                    chevron(ctx.r, {markPos_.x, y}, {0.0f, 1.0f}, 14.0f, warn, 2.5f * s);
+                    afx.chevron({markPos_.x, y}, {0.0f, 1.0f}, 14.0f, warn);
                 }
-                if (tele) dashedLine(ctx.r, c, markPos_ + Vec2{0.0f, -box.h * 0.5f}, Color{255, 150, 90, static_cast<uint8_t>(60 + 100 * k)}, 1.5f * s, 8.0f, 8.0f);
+                if (tele)
+                    afx.dashed(c, markPos_ + Vec2{0.0f, -box.h * 0.5f}, 6.0f, Color{255, 150, 90, static_cast<uint8_t>(60 + 100 * k)}, 8.0f, 8.0f, ctx.time * 40.0f);
             }
             if (perched_) {
                 // Landed: its chest glows gold (a window to strike it harder).
@@ -742,8 +730,9 @@ void Enemy::renderDragon(RenderContext& ctx, float prog) const {
                 for (const Vec2& t : path_) {
                     // Where the fireballs will burst (their cloud will stay there).
                     float r = 10.0f + 22.0f * prog;
-                    ctx.r.fillWorldRect(Rect::fromCenter(t + Vec2{0.0f, -1.0f}, {r * 2.0f, 3.0f}),
-                                        Color{fire.r, fire.g, fire.b, static_cast<uint8_t>(90 + 140 * prog)}, BlendMode::Additive);
+                    afx.groundMark(AttackFx::kTarget, t + Vec2{0.0f, -1.5f}, r * 1.1f, Color{fire.r, fire.g, fire.b, static_cast<uint8_t>(90 + 140 * prog)}, 0.3f);
+                    afx.puff(t + Vec2{0.0f, -r * 0.5f}, r * 0.6f * prog, static_cast<int>(t.x) & 3, fire.withAlpha(static_cast<uint8_t>(50 * prog)),
+                             BlendMode::Additive, ctx.time * 40.0f);
                     ctx.r.drawWorldGlow(t, r * 1.4f, fire.withAlpha(static_cast<uint8_t>(40 + 80 * prog)));
                 }
             break;
@@ -753,7 +742,7 @@ void Enemy::renderDragon(RenderContext& ctx, float prog) const {
                 for (float side : {-1.0f, 1.0f})
                     for (int i = 0; i < 3; ++i) {
                         float x = c.x + side * (box.w * 0.5f + 16.0f + static_cast<float>(i) * 18.0f + std::fmod(ctx.time * 30.0f, 18.0f));
-                        chevron(ctx.r, {x, c.y + 10.0f}, {side, 0.0f}, 14.0f, Color{230, 215, 200, static_cast<uint8_t>(70 + 150 * prog)}, 2.5f * s);
+                        afx.chevron({x, c.y + 10.0f}, {side, 0.0f}, 14.0f, Color{230, 215, 200, static_cast<uint8_t>(70 + 150 * prog)});
                     }
             }
             break;

@@ -243,7 +243,7 @@ void Player::handleAttack(GameWorld& w, const PlayerInput& in, float dt) {
             if (hits > 0) {
                 w.playSound("sounds/slash_hit.wav", hit.center(), 0.9f);
                 w.hitStop(0.045f);
-                w.shake(0.12f);
+                w.shakeBy(*this, 0.12f);  // 2.129: its own blow that lands (its view only, in a team)
                 w.rumble(0.3f, 0.5f, 90);
                 // A strike aimed downwards in the air bounces off the enemies it hits (pogo), as
                 // always (2.71: with the aim the attack started with).
@@ -316,7 +316,7 @@ bool Player::hurt(GameWorld& w, const DamageInfo& dmg) {
     w.stats().damageTaken += amount;
     hurtFlash_ = 0.25f;
     w.flash({255, 60, 90, 255}, 0.18f);
-    w.shake(0.35f);
+    w.shakeBy(*this, 0.35f);  // 2.129: what happens to it (its view only, in a team)
     w.hitStop(0.06f);
     w.rumble(0.7f, 0.9f, 220);
     w.particles().emit("player_hit", center(), 1.0f);
@@ -353,7 +353,7 @@ void Player::kill(GameWorld& w) {
     anim.play("death", true);
     w.playSound("sounds/player_death.wav", center(), 1.0f);
     w.particles().emit("player_death", center(), 1.0f);
-    w.shake(0.5f);
+    w.shakeBy(*this, 0.5f);  // 2.129: its own death (its view only, in a team)
     w.rumble(1.0f, 1.0f, 400);
     w.stats().deaths++;
 }

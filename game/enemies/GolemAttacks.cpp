@@ -30,6 +30,7 @@
 #include "engine/physics/Collision.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/enemies/Enemy.h"
+#include "game/gameplay/AttackFx.h"
 #include "game/gameplay/GameWorld.h"
 
 namespace cosmic {
@@ -52,23 +53,6 @@ constexpr float kFallAccel = 2800.0f;
 constexpr float kFallMax = 1500.0f;
 constexpr float kSkid = 0.3f;         // the shell slows down to a halt
 constexpr float kUncurl = 0.3f;       // it unfolds before it reels
-
-void dashedLine(Renderer& r, Vec2 a, Vec2 b, Color c, float thicknessPx, float dash = 10.0f, float gap = 7.0f) {
-    Vec2 d = b - a;
-    float len = d.length();
-    if (len < 0.5f) return;
-    Vec2 u = d / len;
-    for (float s = 0.0f; s < len; s += dash + gap) r.drawWorldLine(a + u * s, a + u * std::min(len, s + dash), c, thicknessPx, BlendMode::Additive);
-}
-
-/// An arrowhead at `at` pointing along `dir`.
-void chevron(Renderer& r, Vec2 at, Vec2 dir, float size, Color c, float px) {
-    Vec2 n{-dir.y, dir.x};
-    Vec2 tip = at + dir * (size * 0.5f);
-    Vec2 back = at - dir * (size * 0.5f);
-    r.drawWorldLine(back + n * (size * 0.6f), tip, c, px, BlendMode::Additive);
-    r.drawWorldLine(back - n * (size * 0.6f), tip, c, px, BlendMode::Additive);
-}
 
 /// The speed of its roll: faster in the later phases, never too fast to be jumped over.
 float rollSpeed(const AttackDef& a, float phaseSpeed) { return std::max(160.0f, orDefault(a.lungeSpeed, 380.0f) * std::min(phaseSpeed, 1.2f)); }
@@ -662,10 +646,10 @@ void Enemy::golemEnd(GameWorld& w, bool cut) {
 void Enemy::renderGolem(RenderContext& ctx, float prog) const {
     const AttackDef& a = *attack_;
     const bool tele = state_ == EnemyState::Telegraph;
-    const float s = ctx.r.view().scale / 3.0f;  // screen thickness of world strokes
     const float pulse = 0.5f + 0.5f * dmath::sin(ctx.time * 14.0f);
     const Vec2 c = lerpv(prevBox.center(), box.center(), ctx.alpha);
     const Color rune = lightColor();
+    AttackFx afx(ctx);  // 2.128: every mark a texture (game/gameplay/AttackFx.h)
     switch (a.type) {
         case AttackType::Shell: {
             if (tele && path_.size() >= 2) {
@@ -679,13 +663,13 @@ void Enemy::renderGolem(RenderContext& ctx, float prog) const {
                     float dir = signf(a1.x - a0.x);
                     const uint8_t al = static_cast<uint8_t>((k == 1 ? 1.0f : 0.5f) * (60 + 140 * prog));
                     float y = a0.y - kShell.y * 0.5f;
-                    ctx.r.fillWorldRect({std::min(a0.x, a1.x), a0.y - kShell.y, len, kShell.y},
-                                        Color{rune.r, rune.g, rune.b, static_cast<uint8_t>(al / 5)}, BlendMode::Additive);
-                    ctx.r.fillWorldRect({std::min(a0.x, a1.x), a0.y - 3.0f, len, 3.0f}, Color{255, 90, 70, al}, BlendMode::Additive);
+                    // 2.128: a lane of rune light (attack_soft `lane`), a crack of red light along
+                    // the floor, soft chevrons.
+                    afx.lane({a0.x, y}, {a1.x, y}, kShell.y, Color{rune.r, rune.g, rune.b, static_cast<uint8_t>(al * 0.55f)}, ctx.time * 160.0f);
+                    afx.crack(std::min(a0.x, a1.x), std::max(a0.x, a1.x), a0.y - 1.5f, 10.0f, Color{255, 90, 70, al}, static_cast<int>(k));
                     float run = 20.0f + std::fmod(ctx.time * 160.0f, gapArrows);
                     for (; run < len - 8.0f; run += gapArrows)
-                        chevron(ctx.r, {a0.x + dir * run, y + (k == 1 ? 0.0f : 12.0f)}, {dir, 0.0f}, 16.0f,
-                                Color{255, 220, 170, al}, 2.5f * s);
+                        afx.chevron({a0.x + dir * run, y + (k == 1 ? 0.0f : 12.0f)}, {dir, 0.0f}, 16.0f, Color{255, 220, 170, al});
                     if (k + 1 < path_.size()) ctx.r.drawWorldGlow({a1.x + dir * kShell.x * 0.5f, y}, 28.0f, Color{255, 120, 80, al});
                 }
             }
@@ -710,7 +694,7 @@ void Enemy::renderGolem(RenderContext& ctx, float prog) const {
                 for (int k = 0; k < 4; ++k) {
                     float ang = ctx.time * 4.0f + static_cast<float>(k) * kPi * 0.5f;
                     Vec2 pp = head + Vec2{dmath::cos(ang) * 28.0f, dmath::sin(ang) * 8.0f};
-                    ctx.r.fillWorldCircle(pp, 3.0f, Color{142, 130, 112, 255});
+                    afx.sprite(AttackFx::Sheet::Fx32, "pebble", k, pp, {9.0f, 9.0f}, Color::white(), radToDeg(ang));
                     ctx.r.drawWorldGlow(pp, 7.0f, rune.withAlpha(150));
                 }
                 Vec2 chest = c + Vec2{facing * box.w * 0.1f, -box.h * 0.08f};
@@ -727,11 +711,11 @@ void Enemy::renderGolem(RenderContext& ctx, float prog) const {
                 if (dir == 0.0f) dir = facing;
                 float reach = (box.w * 0.5f + 40.0f) + 160.0f * prog;
                 Vec2 tip = base + Vec2{dir * reach, 0.0f};
-                for (int k = 0; k < 3; ++k) {
-                    float off = static_cast<float>(k - 1) * 2.0f;
-                    ctx.r.drawWorldLine(base + Vec2{0.0f, off - 2.0f}, tip + Vec2{0.0f, off - 2.0f},
-                                        rune.withAlpha(static_cast<uint8_t>(60 + 120 * prog)), 1.5f * s, BlendMode::Additive);
-                }
+                // 2.128: cracks of rune light splitting the floor (attack_soft `crack`).
+                const float x0 = std::min(base.x, tip.x), x1 = std::max(base.x, tip.x);
+                afx.crack(x0, x1, base.y - 2.0f, 12.0f, Color{20, 12, 10, static_cast<uint8_t>(120 + 100 * prog)}, 1, BlendMode::Alpha);
+                afx.crack(x0, x1, base.y - 2.0f, 10.0f, rune.withAlpha(static_cast<uint8_t>(80 + 150 * prog)), 1);
+                afx.crack(x0, x1, base.y - 4.0f, 7.0f, rune.withAlpha(static_cast<uint8_t>(40 + 90 * prog)), 2);
                 ctx.r.drawWorldGlow(tip, 18.0f, rune.withAlpha(static_cast<uint8_t>(60 + 100 * prog)));
             }
             break;
@@ -745,29 +729,33 @@ void Enemy::renderGolem(RenderContext& ctx, float prog) const {
             else if (golem_ == GolemStage::Fall) k = 0.8f + 0.2f * std::clamp(1.0f - (floorY_ - box.bottom()) / 600.0f, 0.0f, 1.0f);
             const Vec2 at = shadow_;
             const float wdt = standSize_.x * (0.5f + 0.7f * k);
-            ctx.r.fillWorldRect(Rect::fromCenter(at + Vec2{0.0f, -3.0f}, {wdt, 6.0f}), Color{16, 10, 8, static_cast<uint8_t>(90 + 140 * k)});
-            ctx.r.fillWorldRect(Rect::fromCenter(at + Vec2{0.0f, -2.0f}, {wdt * 0.7f, 4.0f}), Color{8, 4, 4, static_cast<uint8_t>(110 + 140 * k)});
+            // 2.128: its shadow a soft dark mark (darker at its heart), its warnings textures.
+            afx.groundMark(AttackFx::kShadow, at + Vec2{0.0f, -2.5f}, wdt * 0.5f, Color{16, 10, 8, static_cast<uint8_t>(90 + 140 * k)}, 0.2f, BlendMode::Alpha);
+            afx.groundMark(AttackFx::kShadow, at + Vec2{0.0f, -2.0f}, wdt * 0.35f, Color{8, 4, 4, static_cast<uint8_t>(110 + 140 * k)}, 0.18f, BlendMode::Alpha);
             if (shadowLocked_ || golem_ == GolemStage::Fall) {
                 const Color warn{255, 70, 60, static_cast<uint8_t>(160 + 80 * pulse)};
-                ctx.r.fillWorldRect(Rect::fromCenter(at + Vec2{0.0f, -1.0f}, {standSize_.x + 52.0f, 3.0f}), warn, BlendMode::Additive);
+                afx.groundMark(AttackFx::kSigil, at + Vec2{0.0f, -1.0f}, standSize_.x * 0.5f + 26.0f, warn, 0.18f);
                 ctx.r.drawWorldGlow(at, standSize_.x * 0.7f, warn.withAlpha(static_cast<uint8_t>(70 + 60 * pulse)));
                 for (int i = 0; i < 3; ++i) {
                     float y = at.y - 30.0f - static_cast<float>(i) * 20.0f + std::fmod(ctx.time * 60.0f, 20.0f);
-                    chevron(ctx.r, {at.x, y}, {0.0f, 1.0f}, 16.0f, warn, 2.5f * s);
+                    afx.chevron({at.x, y}, {0.0f, 1.0f}, 16.0f, warn);
                 }
-                // Where its shockwaves will run.
-                for (float side : {-1.0f, 1.0f})
-                    dashedLine(ctx.r, at + Vec2{side * (standSize_.x * 0.5f + 8.0f), -6.0f}, at + Vec2{side * (standSize_.x * 0.5f + 150.0f), -6.0f},
-                               Color{255, 180, 110, static_cast<uint8_t>(80 + 60 * pulse)}, 2.0f * s, 10.0f, 8.0f);
+                // Where its shockwaves will run: dashes and arrows running out.
+                for (float side : {-1.0f, 1.0f}) {
+                    const Vec2 from = at + Vec2{side * (standSize_.x * 0.5f + 8.0f), -6.0f}, to = at + Vec2{side * (standSize_.x * 0.5f + 150.0f), -6.0f};
+                    const Color wave{255, 180, 110, static_cast<uint8_t>(80 + 60 * pulse)};
+                    afx.dashed(from, to, 7.0f, wave, 10.0f, 8.0f, -ctx.time * 60.0f);
+                    afx.chevron(to + Vec2{side * 6.0f, 0.0f}, {side, 0.0f}, 9.0f, wave);
+                }
             } else if (golem_ != GolemStage::Crouch || prog > 0.2f) {
-                dashedLine(ctx.r, at + Vec2{-wdt * 0.6f, -1.0f}, at + Vec2{wdt * 0.6f, -1.0f},
-                           Color{255, 150, 90, static_cast<uint8_t>(80 + 80 * k)}, 2.0f * s, 8.0f, 6.0f);
+                afx.dashed(at + Vec2{-wdt * 0.6f, -1.0f}, at + Vec2{wdt * 0.6f, -1.0f}, 7.0f, Color{255, 150, 90, static_cast<uint8_t>(80 + 80 * k)}, 8.0f, 6.0f,
+                           ctx.time * 30.0f);
             }
             if (golem_ == GolemStage::Fall) {
                 // The wind of its fall above it.
                 for (float dx : {-0.35f, 0.0f, 0.35f})
-                    ctx.r.drawWorldLine(c + Vec2{dx * box.w, -box.h * 0.5f}, c + Vec2{dx * box.w, -box.h * 0.5f - 60.0f},
-                                        Color{230, 220, 200, 90}, 2.0f * s, BlendMode::Additive);
+                    afx.soft(AttackFx::Soft::Wisp, static_cast<int>(ctx.time * 12.0f) + static_cast<int>(dx * 10.0f),
+                             c + Vec2{dx * box.w, -box.h * 0.5f - 30.0f}, {70.0f, 18.0f}, Color{230, 220, 200, 120}, BlendMode::Additive, 90.0f);
             }
             break;
         }

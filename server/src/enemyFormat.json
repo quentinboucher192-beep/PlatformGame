@@ -1773,6 +1773,39 @@
     "idle",
     "telegraph"
    ],
+   "animations/colosse_givre.json": [
+    "attack",
+    "death",
+    "flocons",
+    "flocons_tele",
+    "gel",
+    "gel_tele",
+    "hurt",
+    "idle",
+    "move",
+    "poing",
+    "poing_tele",
+    "roar",
+    "sablier",
+    "sablier_tele",
+    "special",
+    "summon",
+    "suspension",
+    "suspension_tele",
+    "telegraph",
+    "telegraph_special",
+    "walk"
+   ],
+   "animations/colosse_givre_glace.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
+   "animations/colosse_givre_sablier.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
    "animations/cryo_bomber.json": [
     "attack",
     "death",

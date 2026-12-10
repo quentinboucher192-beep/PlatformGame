@@ -27,18 +27,25 @@ void ResourceManager::shutdown() {
     missing_.reset();
 }
 
-void ResourceManager::pushMount(const fs::path& root) { mounts_.push_back(root); }
+// 2.126: a loading's worker resolves its level's files while the main thread may mount another folder.
+void ResourceManager::pushMount(const fs::path& root) {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    mounts_.push_back(root);
+}
 
 void ResourceManager::popMount() {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (mounts_.size() > kBaseMounts) mounts_.pop_back();
 }
 
 void ResourceManager::invalidateAnimation(const std::string& rel) {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (auto p = resolve(rel)) animations_.erase(Paths::toUtf8(*p));
 }
 
 std::optional<fs::path> ResourceManager::resolve(const std::string& rel) const {
     if (rel.empty() || !Paths::isSafeRelative(rel)) return std::nullopt;
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
     fs::path r = Paths::fromUtf8(Paths::normalizeSlashes(rel));
     std::error_code ec;
     // Native assets cannot be replaced: the installation folder is searched first, then the
@@ -56,6 +63,7 @@ std::optional<fs::path> ResourceManager::resolve(const std::string& rel) const {
 }
 
 TexturePtr ResourceManager::missingTexture() {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (missing_ || !renderer_) return missing_;
     SDL_Surface* s = SDL_CreateSurface(16, 16, SDL_PIXELFORMAT_RGBA32);
     if (!s) return nullptr;
@@ -68,12 +76,67 @@ TexturePtr ResourceManager::missingTexture() {
             p[2] = on ? 255 : 30;
             p[3] = 255;
         }
+    if (offThread()) {
+        // 2.126: its pixels given by the owner's thread (finishDeferred).
+        missing_ = std::make_shared<Texture>(nullptr, s->w, s->h, "<missing>");
+        deferred_.push_back({missing_, s, true, "<missing>"});
+        return missing_;
+    }
     missing_ = renderer_->textureFromSurface(s, "<missing>", true);
     SDL_DestroySurface(s);
     return missing_;
 }
 
+bool ResourceManager::fillDeferred(const TexturePtr& t) {
+    for (auto it = deferred_.begin(); it != deferred_.end(); ++it) {
+        if (it->texture != t) continue;
+        Deferred d = std::move(*it);
+        deferred_.erase(it);
+        if (TexturePtr made = renderer_->textureFromSurface(d.surface, d.source, d.pixelArt)) d.texture->adopt(*made);
+        SDL_DestroySurface(d.surface);
+        return true;
+    }
+    return false;
+}
+
+TexturePtr ResourceManager::textureOffThread(const std::string& rel, bool pixelArt) {
+    // 2.126: asked for by a loading's worker. The file is decoded here, out of the lock (the main thread never waits
+    // for it); the texture is handed out at once without its pixels, its size known; the owner's thread gives it its
+    // pixels (finishDeferred) before it is drawn.
+    std::optional<fs::path> path;
+    std::string key;
+    {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        path = resolve(rel);
+        if (!path) return texture(rel, pixelArt);  // missing: the usual warning and checkerboard
+        key = Paths::toUtf8(*path) + (pixelArt ? "|p" : "|l");
+        if (auto it = textures_.find(key); it != textures_.end()) return it->second;
+    }
+    SDL_Surface* s = IMG_Load(Paths::toUtf8(*path).c_str());
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    if (auto it = textures_.find(key); it != textures_.end()) {  // made meanwhile by another thread
+        if (s) SDL_DestroySurface(s);
+        return it->second;
+    }
+    if (!s) {
+        Log::error("IMG_Load({}) failed: {}", rel, SDL_GetError());
+        return missingTexture();
+    }
+    TexturePtr t = std::make_shared<Texture>(nullptr, s->w, s->h, rel);
+    deferred_.push_back({t, s, pixelArt, rel});
+    textures_[key] = t;
+    return t;
+}
+
 TexturePtr ResourceManager::texture(const std::string& rel, bool pixelArt) {
+    if (offThread()) {
+        bool known = false;
+        {
+            std::lock_guard<std::recursive_mutex> lock(mutex_);
+            known = resolve(rel).has_value();
+        }
+        if (known) return textureOffThread(rel, pixelArt);
+    }
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     auto path = resolve(rel);
     if (!path) {
@@ -89,7 +152,11 @@ TexturePtr ResourceManager::texture(const std::string& rel, bool pixelArt) {
     }
     std::string key = Paths::toUtf8(*path) + (pixelArt ? "|p" : "|l");
     auto it = textures_.find(key);
-    if (it != textures_.end()) return it->second;
+    if (it != textures_.end()) {
+        // Made off this thread and not given its pixels yet: given them now, before it is drawn.
+        if (!deferred_.empty() && !offThread()) fillDeferred(it->second);
+        return it->second;
+    }
     if (!renderer_ || offThread()) return nullptr;  // 2.62: created by the owner's thread only
     SDL_Surface* s = IMG_Load(Paths::toUtf8(*path).c_str());
     if (!s) {
@@ -104,31 +171,49 @@ TexturePtr ResourceManager::texture(const std::string& rel, bool pixelArt) {
 }
 
 AnimationSetPtr ResourceManager::animation(const std::string& rel) {
-    std::lock_guard<std::recursive_mutex> lock(mutex_);
-    auto path = resolve(rel);
-    if (!path) {
-        Log::error("Animation not found: {}", rel);
-        return nullptr;
+    std::optional<fs::path> path;
+    std::string key;
+    {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        path = resolve(rel);
+        if (!path) {
+            Log::error("Animation not found: {}", rel);
+            return nullptr;
+        }
+        key = Paths::toUtf8(*path);
+        auto it = animations_.find(key);
+        if (it != animations_.end()) return it->second;
     }
-    std::string key = Paths::toUtf8(*path);
-    auto it = animations_.find(key);
-    if (it != animations_.end()) return it->second;
+    // 2.126: read and its sheet decoded out of the lock (a loading's worker never makes the main thread wait).
     auto j = FileUtil::loadJson(*path);
     if (!j) return nullptr;
     auto set = AnimationSet::fromJson(*j, rel);
     set->texture = texture(set->texturePath);
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    if (auto it = animations_.find(key); it != animations_.end()) return it->second;  // made meanwhile by another thread
     if (!set->texture && offThread()) waitingTexture_.push_back(set);  // 2.62: finishDeferred()
     if (auto file = resolve(set->texturePath)) set->textureFile = Paths::toUtf8(*file);
     animations_[key] = set;
     return set;
 }
 
-void ResourceManager::finishDeferred() {
+size_t ResourceManager::finishDeferred(double budgetMs) {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
-    if (offThread()) return;
+    if (offThread()) return deferred_.size();
     for (auto& set : waitingTexture_)
         if (set && !set->texture) set->texture = texture(set->texturePath);
     waitingTexture_.clear();
+    const uint64_t t0 = SDL_GetPerformanceCounter(), freq = std::max<uint64_t>(1, SDL_GetPerformanceFrequency());
+    while (!deferred_.empty()) {
+        if (budgetMs >= 0.0 && static_cast<double>(SDL_GetPerformanceCounter() - t0) * 1000.0 >= budgetMs * static_cast<double>(freq)) break;
+        fillDeferred(deferred_.back().texture);
+    }
+    return deferred_.size();
+}
+
+size_t ResourceManager::deferredCount() const {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    return deferred_.size();
 }
 
 Rect ResourceManager::visibleBox(const AnimationSet& set, const Rect& src) {
@@ -178,8 +263,7 @@ Rect ResourceManager::visibleBox(const AnimationSet& set, const Rect& src) {
 }
 
 std::optional<Json> ResourceManager::json(const std::string& rel) {
-    std::lock_guard<std::recursive_mutex> lock(mutex_);
-    auto path = resolve(rel);
+    auto path = resolve(rel);  // guarded; the file read out of the lock
     if (!path) return std::nullopt;
     return FileUtil::loadJson(*path);
 }
@@ -221,6 +305,9 @@ void ResourceManager::sustainLoop(const std::string& key, const std::string& rel
 }
 
 void ResourceManager::clearCaches() {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    for (Deferred& d : deferred_) SDL_DestroySurface(d.surface);
+    deferred_.clear();
     textures_.clear();
     animations_.clear();
     soundPaths_.clear();

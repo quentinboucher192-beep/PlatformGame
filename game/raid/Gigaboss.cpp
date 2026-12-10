@@ -102,6 +102,7 @@ void Gigaboss::after(GameWorld& w, Contributions& c) {
         alert("GIGABOSS · " + rules_->name + " est vaincu ! " + rules_->fallText, AlertKind::Branch);
         return;
     }
+    GameWorld::ShakeScope shakes(w, b->box, b);  // 2.129 (display only): its rules' shakes (and its routine's) are the world's
     if (!engaged_) {
         if (!b->engaged() || b->dormant()) return;
         engaged_ = true;
@@ -251,7 +252,7 @@ void Gigaboss::expose(GameWorld& w, Contributions& c, Enemy& b) {
     weakTotal_ = static_cast<int>(weak_.size());
     c.setWeak(weak_);
     gluWeak(w, b);
-    w.shake(0.8f);
+    w.shake(0.8f);  // 2.129: the world's (ShakeScope in after(): the boss, weak in a team)
     w.flash({255, 210, 140, 255}, 0.25f);
     w.particles().emit("fire_burst", b.box.center(), 3.0f);
     w.playSound("sounds/shell_shatter.wav", b.box.center(), 1.0f);
@@ -338,7 +339,7 @@ void Gigaboss::stepFists(GameWorld& w, Enemy& b) {
         w.hurtPlayersByBoss(column, d, &b, &rules_->fistName);
         if (f.left == 0) {
             w.particles().emit("fire_burst", {f.at.x, f.at.y - 6.0f}, 1.4f);
-            w.shake(0.25f);
+            w.shakeAt(Vec2{f.at.x, f.at.y}, 0.25f, &b);  // 2.129: the world's, where it strikes
         }
     }
     std::erase_if(fists_, [&](const Fist& f) { return f.left <= -strike; });

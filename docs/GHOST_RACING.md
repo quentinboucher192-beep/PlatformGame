@@ -487,6 +487,20 @@ niveaux, F3, F11 et F12 par le jeu) ; toutes se changent dans *Paramètres › C
 *Voir le replay*, *Revoir la partie*, `CosmicPlatformer --replay fichier.cprz` : un replay exact
 (format 2, même version du niveau) est **re-simulé** (voir `docs/online/REPLAY_FORMAT.md`).
 
+* **Chargement (2.126)** : le lecteur s'ouvre tout de suite sur son **écran de chargement**
+  (« Chargement du TAS… », « Chargement du record… », « Chargement de la comparaison… »,
+  « Chargement des meilleurs segments… ») : une barre qui suit le travail réellement fait (les
+  étapes, puis les pas simulés), l'étape en cours (« Téléchargement du replay », « Lecture du
+  replay », « Préparation du niveau », « Construction du niveau », « Avance jusqu'à 1:05,0 »,
+  « Préparation de l'affichage ») et « Annuler » (Échap, B, clic) qui arrête le travail et revient
+  à l'écran précédent ; un chargement qui échoue affiche son erreur à la place de la barre. Tout
+  ce qui peut l'être se fait **hors du fil principal** (`ui/screens/LoadingScreen.h`) : lecture
+  et décodage du replay, lecture du niveau et ses deux empreintes, construction du monde et du
+  décor, simulation jusqu'à l'instant demandé (le tracé du TAS cliqué) ; le fil principal ne fait
+  ensuite que donner leurs pixels aux textures et cuire le terrain, quelques millisecondes par
+  image. Même chose pour chaque « Regarder » (TAS, révision du TAS, segment, montage des
+  meilleurs segments, records en ligne, replays téléchargés, comparaison). La course montrée est
+  la même, pas pour pas (test `loading: « Regarder le TAS » from 1:05…`).
 * **Lecture / pause**, **image par image** en avant et en arrière (une image = un pas de
   simulation, 1/120 s), **vitesses** ×0,25, ×0,5, ×1, ×2, ×4.
 * **Barre de temps** : un clic ou un glissement va à n'importe quel instant (le replay saute
@@ -498,10 +512,11 @@ niveaux, F3, F11 et F12 par le jeu) ; toutes se changent dans *Paramètres › C
 * **Aller en arrière sans jamais fausser l'image** : la simulation ne sait qu'avancer et un
   monde ne se copie pas. Le lecteur garde donc des **points de reprise** : trois autres
   copies du niveau rejouées avec les mêmes entrées, à environ 0,75 s, 3 s et 12 s derrière
-  l'instant montré (entretenues pendant la lecture). Un retour en arrière repart de la plus
-  proche (quelques dizaines de pas à simuler : immédiat) ; sans point de reprise, le niveau
-  est rechargé et rejoué depuis le début (« Recherche de l'instant… », quelques milliers de
-  pas par image). Dans tous les cas, l'état montré est celui de la simulation à ce pas :
+  l'instant montré (entretenues pendant la lecture ; depuis 2.126, chaque copie est chargée par
+  un fil à part). Un retour en arrière repart de la plus proche (quelques dizaines de pas à
+  simuler : immédiat) ; sans point de reprise, le niveau est rechargé par un fil à part (l'image
+  montrée reste en attendant) et rejoué depuis le début (« Recherche de l'instant… », quelques
+  millisecondes de simulation par image). Dans tous les cas, l'état montré est celui de la simulation à ce pas :
   le même qu'en lecture continue (test `replay: a jump in time gives the same state as
   playing continuously`). Un saut vers un temps va au premier pas où le chronomètre
   l'atteint (le chronomètre s'arrête pendant l'intro et les arrêts sur image).

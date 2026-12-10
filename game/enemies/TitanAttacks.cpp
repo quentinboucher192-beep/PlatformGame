@@ -35,6 +35,7 @@
 #include "engine/physics/Collision.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/enemies/Enemy.h"
+#include "game/gameplay/AttackFx.h"
 #include "game/gameplay/GameWorld.h"
 
 namespace cosmic {
@@ -53,21 +54,6 @@ constexpr float kPressGap = 1.6f;          // between two rounds of presses (eve
 constexpr float kMarchGap = 0.75f;         // between two presses of a march
 constexpr float kBeltSpeed = 90.0f;        // its belts (Nova runs at 150 px/s)
 
-/// Hazard stripes (yellow and black) along a strip on the ground, `a` their opacity.
-void stripes(Renderer& r, float x0, float x1, float y, Color hot, uint8_t a) {
-    const float h = 5.0f;
-    r.fillWorldRect({x0, y - h, x1 - x0, h}, Color{20, 18, 16, static_cast<uint8_t>(a * 0.8f)});
-    for (float x = x0; x < x1; x += 10.0f) {
-        const float w = std::min(5.0f, x1 - x);
-        r.fillWorldRect({x, y - h, w, h}, hot.withAlpha(a));
-    }
-}
-
-/// A chevron (an arrow head) at `at`, pointing to `dir` (+1 right, -1 left).
-void chevron(Renderer& r, Vec2 at, float dir, float size, Color c, float px) {
-    r.drawWorldLine(at + Vec2{-dir * size * 0.5f, -size * 0.5f}, at + Vec2{dir * size * 0.5f, 0.0f}, c, px, BlendMode::Additive);
-    r.drawWorldLine(at + Vec2{-dir * size * 0.5f, size * 0.5f}, at + Vec2{dir * size * 0.5f, 0.0f}, c, px, BlendMode::Additive);
-}
 }  // namespace
 
 // ================================================================== its arena
@@ -545,28 +531,23 @@ void Enemy::renderTitanFx(RenderContext& ctx) const {
     // Display only: its reactor glows with its heat; venting, its core blazes; stalled, a ring
     // shows the time before it restarts and threads of steam run from its valves to it.
     if (!alive()) return;
-    const float s = ctx.r.view().scale / 3.0f;
     const Vec2 c = lerpv(prevBox.center(), box.center(), ctx.alpha);
+    AttackFx afx(ctx);  // 2.128: every mark a texture (game/gameplay/AttackFx.h)
     const Vec2 core = c + Vec2{facing * box.w * 0.18f, -box.h * 0.2f};
     const Color hot = lightColor();
     const float pulse = 0.5f + 0.5f * dmath::sin(ctx.time * (venting() ? 12.0f : 4.0f + 6.0f * heat_));
     if (stalled()) {
         const float k = std::clamp(1.0f - titanTimer_ / kStallTime, 0.0f, 1.0f);
-        const int seg = 32;
-        const int shown = std::max(1, static_cast<int>(seg * k));
-        for (int i = 0; i < shown; ++i) {
-            const float a0 = -1.5707963f + 6.2831853f * static_cast<float>(i) / seg;
-            const float a1 = -1.5707963f + 6.2831853f * static_cast<float>(i + 1) / seg;
-            ctx.r.drawWorldLine(core + Vec2{dmath::cos(a0), dmath::sin(a0)} * 26.0f, core + Vec2{dmath::cos(a1), dmath::sin(a1)} * 26.0f,
-                                Color{255, 90, 60, static_cast<uint8_t>(140 + 100 * pulse)}, std::max(1.0f, 2.0f * s), BlendMode::Additive);
-        }
+        // The ring of the time before it restarts: pieces of light filling up.
+        afx.halo(core, 26.0f, 2.0f, Color{120, 40, 30, 90});
+        afx.arcRing(core, 26.0f, -1.5707963f, std::max(0.27f, 6.2831853f * k), Color{255, 90, 60, static_cast<uint8_t>(140 + 100 * pulse)});
         ctx.r.drawWorldGlow(core, 10.0f, Color{120, 60, 40, 120});
         return;
     }
     if (venting()) {
         ctx.r.drawWorldGlow(core, 26.0f + 8.0f * pulse, hot.withAlpha(static_cast<uint8_t>(150 + 90 * pulse)));
         ctx.r.drawWorldGlow(core, 10.0f + 4.0f * pulse, Color{255, 255, 255, 230});
-        ctx.r.drawWorldCircle(core, 18.0f + 6.0f * pulse, hot.withAlpha(200), std::max(1.0f, 1.5f * s));
+        afx.halo(core, 18.0f + 6.0f * pulse, 3.0f, hot.withAlpha(200));
         ctx.lights.add(core, 140.0f, hot);
         return;
     }
@@ -579,8 +560,8 @@ void Enemy::renderTitanFx(RenderContext& ctx) const {
 void Enemy::renderTitan(RenderContext& ctx, float prog) const {
     const AttackDef& a = *attack_;
     const bool tele = state_ == EnemyState::Telegraph;
-    const float s = ctx.r.view().scale / 3.0f;
     const Color hot = lightColor();
+    AttackFx afx(ctx);  // 2.128: every mark a texture (game/gameplay/AttackFx.h)
     switch (a.type) {
         case AttackType::Press:
             // The first presses to fall: their stripes fade in on the ground during the wind-up.
@@ -589,7 +570,7 @@ void Enemy::renderTitan(RenderContext& ctx, float prog) const {
                 float half = kPressHalf;
                 for (const PressSpot& sp : pressSpots_)
                     if (std::abs(sp.x - p.x) < 1.0f) half = orDefault(a.radius, sp.half);
-                stripes(ctx.r, p.x - half + 4.0f, p.x + half - 4.0f, p.y, Color{255, 200, 40, 255}, static_cast<uint8_t>(40 + 120 * prog));
+                afx.stripes(p.x - half + 4.0f, p.x + half - 4.0f, p.y, 5.0f, Color{255, 255, 255, static_cast<uint8_t>(40 + 120 * prog)});
             }
             break;
         case AttackType::Missile:
@@ -597,9 +578,10 @@ void Enemy::renderTitan(RenderContext& ctx, float prog) const {
             // Its targeting laser sweeps toward her from its back pod.
             {
                 const Vec2 pod = box.center() + Vec2{-facing * box.w * 0.35f, -box.h * 0.5f};
-                ctx.r.drawWorldLine(pod, lerpv(pod, playerPos_, prog), Color{255, 60, 60, static_cast<uint8_t>(60 + 120 * prog)},
-                                    std::max(1.0f, s), BlendMode::Additive);
-                ctx.r.drawWorldCircle(playerPos_, 40.0f - 20.0f * prog, Color{255, 80, 60, static_cast<uint8_t>(80 + 120 * prog)}, std::max(1.0f, 1.5f * s));
+                afx.streak(pod, lerpv(pod, playerPos_, prog), 5.0f, Color{255, 60, 60, static_cast<uint8_t>(60 + 120 * prog)});
+                const float rr = 40.0f - 20.0f * prog;
+                afx.soft(AttackFx::Soft::Reticle, 0, playerPos_, {rr * 2.0f * 32.0f / 22.0f, rr * 2.0f * 32.0f / 22.0f},
+                         Color{255, 80, 60, static_cast<uint8_t>(80 + 120 * prog)}, BlendMode::Additive, ctx.time * 200.0f);
             }
             break;
         case AttackType::Belt:
@@ -610,7 +592,7 @@ void Enemy::renderTitan(RenderContext& ctx, float prog) const {
                 if (toward == 0.0f) toward = facing;
                 const float dir = a.arms == 1 ? -toward : toward;
                 for (float x = st.x + 24.0f; x < st.right() - 12.0f; x += 64.0f)
-                    chevron(ctx.r, {x, st.y - 10.0f}, dir, 10.0f, hot.withAlpha(static_cast<uint8_t>(60 + 140 * prog)), std::max(1.0f, 2.0f * s));
+                    afx.chevron({x, st.y - 10.0f}, {dir, 0.0f}, 10.0f, hot.withAlpha(static_cast<uint8_t>(60 + 140 * prog)));
             }
             break;
         default: break;

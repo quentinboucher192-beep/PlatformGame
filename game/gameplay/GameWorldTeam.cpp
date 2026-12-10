@@ -171,6 +171,7 @@ void GameWorld::stepTeamPlayers(float dt) {
         // tablet does not offer itself again when it comes back), touching nothing, until its choice.
         if (m.presence == Presence::Aside) continue;
         PlayerScope scope(*this, static_cast<int>(i));
+        ShakeScope own(*this, static_cast<int>(i));  // 2.129 (display only): what it does and sets off shakes its view only
         p.onLadder = false;
         p.inWater = false;
         p.speedMultiplier = 1.0f;

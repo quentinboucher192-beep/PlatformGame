@@ -11,6 +11,7 @@ import numpy as np
 import effects as FX
 import boss_c_projectiles
 import boss_d_projectiles
+import boss_projectiles
 import player_projectiles
 import shot_projectiles
 from common.palette import AMBER, CYAN, DANGER, MOSS, VIOLET, hex_rgba
@@ -171,4 +172,5 @@ def build():
     boss_c_projectiles.add_rows(s)  # 2.19 rows 19-23 (sanctuary guardians)
     boss_d_projectiles.add_rows(s)  # 2.33 rows 24-25 (Singularis)
     shot_projectiles.add_rows(s)  # rows 26-33: projectiles à comportement (grenade, mine, shard_small…)
+    boss_projectiles.add_rows(s)  # 2.128 rows 34-36: feather, soul, bone (the Phénix, the Liche)
     s.save("animations/projectiles.json")

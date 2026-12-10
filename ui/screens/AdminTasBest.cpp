@@ -422,7 +422,7 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
         if (!B.mount.empty()) res.pushMount(Paths::fromUtf8(B.mount));
         float wdt = 0.0f;
         if (pb->seeking()) {
-            pb->advance(1500);
+            pb->advanceFor(8.0);  // 2.126: a few milliseconds per image (the screen keeps its pace)
         } else if (B.playing) {
             wdt = std::clamp(ui.dt(), 0.0f, 0.1f) * kSpeeds[B.speed];
             B.acc += wdt;

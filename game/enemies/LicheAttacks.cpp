@@ -18,6 +18,7 @@
 #include "engine/physics/Collision.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/enemies/Enemy.h"
+#include "game/gameplay/AttackFx.h"
 #include "game/gameplay/GameWorld.h"
 
 namespace cosmic {
@@ -387,14 +388,13 @@ void Enemy::renderAltarFx(RenderContext& ctx) const {
     // appear over (its runes flaring, a shade gathering), the thread binding it to its phylactery.
     if (!alive() || altars_.empty()) return;
     const Color soul = lightColor();
-    const float s = ctx.r.view().scale / 3.0f;
     const float pulse = 0.5f + 0.5f * dmath::sin(ctx.time * 4.0f);
+    AttackFx afx(ctx);  // 2.128: every mark a texture (game/gameplay/AttackFx.h)
     if (altar_ >= 0 && state_ != EnemyState::TeleportOut) {
         const Vec2 a = altars_[static_cast<size_t>(altar_)];
         const Vec2 feet = lerpv(prevBox.bottomCenter(), box.bottomCenter(), ctx.alpha);
         if (distance(feet, a) < kHover * 3.0f) {
-            ctx.r.fillWorldRect({a.x - 10.0f, feet.y, 20.0f, std::max(0.0f, a.y - feet.y)}, soul.withAlpha(static_cast<uint8_t>(30 + 30 * pulse)),
-                                BlendMode::Additive);
+            afx.column({a.x - 16.0f, feet.y, 32.0f, std::max(0.0f, a.y - feet.y)}, soul.withAlpha(static_cast<uint8_t>(60 + 50 * pulse)), -50.0f);
             ctx.r.drawWorldGlow(a + Vec2{0.0f, -4.0f}, 22.0f + 6.0f * pulse, soul.withAlpha(static_cast<uint8_t>(80 + 60 * pulse)));
         }
     }
@@ -402,19 +402,21 @@ void Enemy::renderAltarFx(RenderContext& ctx) const {
         const float k = 1.0f - std::clamp(stateTimer_ / kFadeOut, 0.0f, 1.0f);
         const Vec2 a = altars_[static_cast<size_t>(altarNext_)];
         const Vec2 c = a - Vec2{0.0f, kHover + box.h * 0.5f};
-        ctx.r.fillWorldRect({a.x - 14.0f * (0.5f + k), c.y - box.h * 0.5f, 28.0f * (0.5f + k), a.y - (c.y - box.h * 0.5f)},
-                            soul.withAlpha(static_cast<uint8_t>(30 + 90 * k)), BlendMode::Additive);
+        afx.column({a.x - 22.0f * (0.5f + k), c.y - box.h * 0.5f, 44.0f * (0.5f + k), a.y - (c.y - box.h * 0.5f)},
+                   soul.withAlpha(static_cast<uint8_t>(60 + 150 * k)), -120.0f);
         ctx.r.drawWorldGlow(c, box.w * (0.6f + 0.6f * k), soul.withAlpha(static_cast<uint8_t>(60 + 120 * k)));
-        ctx.r.drawWorldCircle(a + Vec2{0.0f, -6.0f}, 18.0f + 30.0f * (1.0f - k), soul.withAlpha(static_cast<uint8_t>(120 + 120 * k)),
-                              std::max(1.0f, 2.0f * s));
+        // A circle of runes closing on the altar (seen slantwise).
+        const float rr = 18.0f + 30.0f * (1.0f - k);
+        afx.soft(AttackFx::Soft::RuneCircle, 0, a + Vec2{0.0f, -6.0f}, {rr * 2.0f * 32.0f / 28.0f, rr * 0.7f * 32.0f / 28.0f},
+                 soul.withAlpha(static_cast<uint8_t>(120 + 120 * k)));
         ctx.lights.add(c, 120.0f * k + 40.0f, soul);
     }
     if (warded_ && phylacteryAltar_ >= 0) {
         // A thread of its soul from it to the crystal, beads of light running along it.
         const Vec2 from = lerpv(prevBox.center(), box.center(), ctx.alpha);
         const Vec2 to = altars_[static_cast<size_t>(phylacteryAltar_)] + Vec2{0.0f, -26.0f};
-        const Color thread{170, 240, 255, static_cast<uint8_t>(70 + 50 * pulse)};
-        ctx.r.drawWorldLine(from, to, thread, std::max(1.0f, 1.5f * s), BlendMode::Additive);
+        const Color thread{170, 240, 255, static_cast<uint8_t>(90 + 60 * pulse)};
+        afx.streak(from, to, 6.0f, thread);
         for (int i = 0; i < 5; ++i) {
             const float ph = std::fmod(ctx.time * 0.6f + static_cast<float>(i) * 0.2f, 1.0f);
             ctx.r.drawWorldGlow(lerpv(from, to, ph), 4.0f, Color{220, 250, 255, static_cast<uint8_t>(200 * (1.0f - ph))});
@@ -425,8 +427,8 @@ void Enemy::renderAltarFx(RenderContext& ctx) const {
 void Enemy::renderLiche(RenderContext& ctx, float prog) const {
     const AttackDef& a = *attack_;
     const bool tele = state_ == EnemyState::Telegraph;
-    const float s = ctx.r.view().scale / 3.0f;
     const Color soul = lightColor();
+    AttackFx afx(ctx);  // 2.128: every mark a texture (game/gameplay/AttackFx.h)
     switch (a.type) {
         case AttackType::Glyph:
             if (!tele) break;
@@ -440,9 +442,12 @@ void Enemy::renderLiche(RenderContext& ctx, float prog) const {
                 const int shown = std::max(1, static_cast<int>(static_cast<float>(seg) * prog));
                 const Color c = soul.withAlpha(static_cast<uint8_t>(60 + 110 * prog));
                 for (int i = 0; i < shown; ++i) {
+                    // Traced with soft strokes of soul fire.
                     const float a0 = 6.2831853f * static_cast<float>(i) / seg, a1 = 6.2831853f * static_cast<float>(i + 1) / seg;
-                    ctx.r.drawWorldLine(o + Vec2{dmath::cos(a0) * h, dmath::sin(a0) * ry}, o + Vec2{dmath::cos(a1) * h, dmath::sin(a1) * ry}, c,
-                                        std::max(1.0f, 1.5f * s), BlendMode::Additive);
+                    const Vec2 p0 = o + Vec2{dmath::cos(a0) * h, dmath::sin(a0) * ry}, p1 = o + Vec2{dmath::cos(a1) * h, dmath::sin(a1) * ry};
+                    const Vec2 d = p1 - p0;
+                    afx.soft(AttackFx::Soft::Dash, 0, (p0 + p1) * 0.5f, {d.length() * 64.0f / 36.0f + 1.0f, 5.0f}, c, BlendMode::Additive,
+                             radToDeg(dmath::atan2(d.y, d.x)));
                 }
                 ctx.r.drawWorldGlow(o, h * (0.5f + 0.5f * prog), soul.withAlpha(static_cast<uint8_t>(20 + 60 * prog)));
             }
@@ -453,18 +458,18 @@ void Enemy::renderLiche(RenderContext& ctx, float prog) const {
             const float closing = tele ? 0.0f : std::clamp(attackClock_ / std::max(0.05f, a.active), 0.0f, 1.0f);
             const float r = ringRadius_;
             const Color hex{200, 130, 255, static_cast<uint8_t>(110 + 120 * std::max(prog * 0.7f, closing))};
-            ctx.r.drawWorldCircle(markPos_, r, hex, std::max(1.0f, (1.5f + 1.5f * closing) * s));
+            // 2.128: rings of light, runes of soul fire turning on it, chains of soft links.
+            afx.halo(markPos_, r, 2.0f + 2.0f * closing, hex);
             ctx.r.drawWorldGlow(markPos_, r * 0.9f, Color{140, 70, 220, static_cast<uint8_t>(30 + 50 * prog + 60 * closing)});
             const float outer = r * (1.6f - 0.6f * (tele ? prog : 1.0f)) * (1.0f - 0.25f * closing);
-            ctx.r.drawWorldCircle(markPos_, outer, soul.withAlpha(static_cast<uint8_t>(60 + 100 * prog)), std::max(1.0f, s));
+            afx.halo(markPos_, outer, 1.5f, soul.withAlpha(static_cast<uint8_t>(60 + 100 * prog)));
             for (int k = 0; k < 8; ++k) {
                 const float ang = ctx.time * 1.4f + static_cast<float>(k) * 0.7853982f;
                 const Vec2 p = markPos_ + Vec2{dmath::cos(ang), dmath::sin(ang)} * r;
-                ctx.r.fillWorldRect(Rect::fromCenter(p, {4.0f, 4.0f}), Color{235, 200, 255, hex.a}, BlendMode::Additive);
+                afx.soft(AttackFx::Soft::Rune, k, p, {11.0f, 11.0f}, Color{235, 200, 255, hex.a}, BlendMode::Additive, radToDeg(ang) + 90.0f);
                 if (closing > 0.0f) {
                     const Vec2 in = lerpv(p, markPos_, 0.85f * closing);
-                    ctx.r.drawWorldLine(p, in, Color{210, 150, 255, static_cast<uint8_t>(200 * closing)}, std::max(1.0f, 1.5f * s),
-                                        BlendMode::Additive);
+                    afx.dashed(p, in, 6.0f, Color{210, 150, 255, static_cast<uint8_t>(200 * closing)}, 4.0f, 2.0f, ctx.time * 20.0f);
                 }
             }
             ctx.lights.add(markPos_, r * 1.2f, Color{170, 90, 255, 255});

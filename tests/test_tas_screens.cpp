@@ -313,7 +313,8 @@ TEST_CASE("tas screens: every screen of the TAS drawn at 1280 x 720 and 1920 x 1
                 CHECK(mine.has_value());
                 g.onlineOpen = "rview:pause,at=20";
                 rig.app.pushScene(makeLocalReplayViewer(g, std::move(*mine), "Mon meilleur temps"));
-                for (int i = 0; i < 40 && !g.ui.navigable("gap/tas"); ++i) {
+                // 2.126: loaded off the main thread first (its loading screen meanwhile).
+                for (int i = 0; i < 1500 && !g.ui.navigable("gap/tas"); ++i) {
                     rig.app.runFrames(1);
                     std::this_thread::sleep_for(std::chrono::milliseconds(5));
                 }

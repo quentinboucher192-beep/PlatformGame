@@ -89,6 +89,7 @@ void Hud::update(GameWorld& w, float dt) {
     }
     if (Enemy* b = w.activeBoss()) bossBarDelayed_ = approach(bossBarDelayed_, b->hpRatio(), dt * 0.35f);
     else bossBarDelayed_ = 1.0f;
+    updateBossTags(w, dt);  // 2.129: the floating bars (their loss, their swell)
     // 2.60: each block toward its opacity (faded while something important is under it).
     for (size_t i = 0; i < fade_.size(); ++i) fade_[i] = HudFade::step(fade_[i], covered_[i], dt);
 
@@ -136,9 +137,11 @@ void Hud::warmUp(GameWorld& w) {
     };
     read(w.player().anim.set());
     for (const auto& o : w.level().objects) {
-        if (o.type != "enemy" || !o.prop<bool>("boss", false)) continue;
+        if (o.type != "enemy") continue;
         const EnemyDefinition* def = w.enemyDefinition(o.propStr("enemy"));
-        if (!def) continue;
+        // The level's boss, and (2.129) every boss of a fight that is not the level's (an ambush's guardians: their
+        // floating bars sit on their heads).
+        if (!def || (!o.prop<bool>("boss", false) && !def->isBoss)) continue;
         if (!def->assetRoot.empty()) res.pushMount(def->assetRoot);
         read(res.animation(def->animation));
         if (!def->assetRoot.empty()) res.popMount();
@@ -191,8 +194,11 @@ void Hud::render(UIContext& ui, GameWorld& w, const WorldView& view, const Level
             covered_[static_cast<size_t>(i)] = fading && hidden;
         }
         probeArmed_ = false;
+        lastDrawn_ = drawn_;  // 2.129: a block drawn by the scene after render (the ghosts' box) keeps its last place
         drawn_.fill(Rect{});
     }
+    promptRect_ = {};
+    bossTags_.clear();
     if (float slow = w.timeSlowRemaining(); slow > 0.0f && !cinematic) {
         // Time slow: violet veil on the edges, and the seconds left under the energy bar.
         float k = std::min(1.0f, slow / 0.4f);
@@ -256,8 +262,16 @@ void Hud::render(UIContext& ui, GameWorld& w, const WorldView& view, const Level
             drawBlock(ui, kStatusBlock, [&] { drawStatus(ui, w, settings); });
             if (settings.showInputHints) drawInteractPrompt(ui, w, view);
         }
+        // 2.129: over each boss fighting without being the level's boss (an ambush's guardians), its floating bar: after
+        // the blocks, the names and the prompt (it keeps off them), before the level's messages (off last frame's).
+        if (settings.bossTags) drawBossTags(ui, w, view);
     }
-    if (messagesVisible(settings)) drawMessages(ui, w);
+    if (messagesVisible(settings)) {
+        drawMessages(ui, w);
+    } else {
+        hintRects_.clear();
+        titleRects_.clear();
+    }
     drawCinematic(ui, w);
 }
 
@@ -1175,7 +1189,9 @@ void Hud::drawInteractPrompt(UIContext& ui, GameWorld& w, const WorldView& view)
     float total = h + ui.s(10) + tw;
     float bob = std::sin(time_ * 4.0f) * ui.s(3);
     Vec2 pos{sp.x - total * 0.5f, sp.y - h + bob};
-    ui.r().fillRoundedRect({pos.x - ui.s(10), pos.y - h * 0.5f - ui.s(6), total + ui.s(20), h + ui.s(12)}, ui.s(10), {6, 10, 22, 190});
+    const Rect plate{pos.x - ui.s(10), pos.y - h * 0.5f - ui.s(6), total + ui.s(20), h + ui.s(12)};
+    promptRect_ = plate.expanded(ui.s(3));  // 2.129: the floating bars keep off it (its bob included)
+    ui.r().fillRoundedRect(plate, ui.s(10), {6, 10, 22, 190});
     Glyphs::drawHint(ui, Action::Interact, prompt, pos, h);
 }
 
@@ -1201,12 +1217,21 @@ void Hud::drawMessages(UIContext& ui, GameWorld& w) {
     // rage), never one title over another.
     const WorldMessage* newestTitle = nullptr;
     titleRects_.clear();
+    hintRects_.clear();  // the hints of this frame (2.128: the floating bars keep off them at the next; 2.129: under the titles)
     if (raidView_)
         for (const auto& m : w.messages())
             if (w.shownHere(m) && (m.style == WorldMessage::Style::Title || m.style == WorldMessage::Style::Boss) && m.age < m.duration) newestTitle = &m;
+    // 2.129: the titles first (where they are, measured: titleRects_), then the rest: a hint never goes over a title and
+    // its subtitle (a gigaboss waking: its name, its description), it stays under them or is not shown while they are.
+    const auto overTitle = [&](const Rect& box) {
+        return std::any_of(titleRects_.begin(), titleRects_.end(), [&](const Rect& t) { return t.intersects(box.expanded(ui.s(4))); });
+    };
+    for (int pass = 0; pass < 2; ++pass)
     for (const auto& m : w.messages()) {
         if (!w.shownHere(m)) continue;  // 2.84: another player's (a power they picked up)
-        if (newestTitle && (m.style == WorldMessage::Style::Title || m.style == WorldMessage::Style::Boss) && &m != newestTitle) continue;
+        const bool title = m.style == WorldMessage::Style::Title || m.style == WorldMessage::Style::Boss;
+        if (title != (pass == 0)) continue;
+        if (newestTitle && title && &m != newestTitle) continue;
         float a = std::min({1.0f, m.age / 0.3f, (m.duration - m.age) / 0.5f});
         if (a <= 0.0f) continue;
         switch (m.style) {
@@ -1230,6 +1255,8 @@ void Hud::drawMessages(UIContext& ui, GameWorld& w) {
                         if (sz.x > maxW) {
                             const Vec2 wsz = ui.text().measureWrapped(m.text, FontFace::Body, st.size, maxW);
                             Rect bg = Rect::fromCenter({cx, hintY - (wsz.y - sz.y) * 0.5f}, {wsz.x + ui.s(60), wsz.y + ui.s(22)});
+                            if (overTitle(bg)) break;  // 2.129: under the title, or not shown while it is
+                            hintRects_.push_back(bg);
                             ui.r().fillRoundedRect(bg, ui.s(18), Color{6, 10, 24, 200}.withAlphaF(0.8f * a));
                             ui.r().drawRoundedRect(bg, ui.s(18), ui.theme().accent.withAlphaF(0.4f * a), ui.s(1.5f));
                             TextStyle wst = st;
@@ -1242,6 +1269,8 @@ void Hud::drawMessages(UIContext& ui, GameWorld& w) {
                     }
                 }
                 Rect bg = Rect::fromCenter({ui.screenW() * 0.5f, hintY}, {sz.x + ui.s(60), sz.y + ui.s(22)});
+                if (overTitle(bg)) break;  // 2.129: under the title, or not shown while it is
+                hintRects_.push_back(bg);
                 ui.r().fillRoundedRect(bg, bg.h * 0.5f, Color{6, 10, 24, 200}.withAlphaF(0.8f * a));
                 ui.r().drawRoundedRect(bg, bg.h * 0.5f, ui.theme().accent.withAlphaF(0.4f * a), ui.s(1.5f));
                 ui.text().draw(m.text, {ui.screenW() * 0.5f, hintY}, st);

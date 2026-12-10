@@ -40,6 +40,8 @@ const ambushes = SERRE.objectives.filter((o) => o.role === "ambush");
 const boss = SERRE.objectives.find((o) => o.role === "gigaboss")!;
 const arena = SERRE.zones.find((z) => z.boss)!.id;
 const maskOf = (ids: string[]) => maskOfIds(SERRE as unknown as Catalog, ids);
+const GLACIER = worldCatalog("horloger_glacier")!;
+const glacierMask = (ids: string[]) => maskOfIds(GLACIER as unknown as Catalog, ids);
 
 async function clan(tag: string, n: number) {
     const chief = await registerPlayer(`${tag}Chef`);
@@ -105,9 +107,9 @@ const SEATS3 = [1, 1, 0, 0, 0, 0, 0, 0];
 describe("raid 2: L'Horloger", () => {
     it("its catalog: six worlds in the order of the hours, the Serre's missions weigh 100, its portal and boss follow the repair", () => {
         expect(HORLOGER.worlds.map((w) => w.hour)).toEqual([2, 4, 6, 8, 10, 12]);
-        expect(HORLOGER.worlds.filter((w) => w.open).map((w) => w.id)).toEqual(["horloger_serre", "horloger_forge"]);
+        expect(HORLOGER.worlds.filter((w) => w.open).map((w) => w.id)).toEqual(["horloger_serre", "horloger_glacier", "horloger_forge"]);
         for (const w of HORLOGER.worlds.filter((x) => !x.open)) expect(w.reason.length).toBeGreaterThan(10);
-        expect(WORLD_CATALOGS.map((c) => c.id)).toEqual(["horloger_serre", "horloger_forge"]);
+        expect(WORLD_CATALOGS.map((c) => c.id)).toEqual(["horloger_serre", "horloger_glacier", "horloger_forge"]);
         expect(HORLOGER_PUBLIC).toBe(false);
         expect(HORLOGER_MINUTES).toBe(120);
         expect(missions.length).toBeGreaterThanOrEqual(4);
@@ -141,6 +143,49 @@ describe("raid 2: L'Horloger", () => {
         expect(t.ends_at).toBe("2027-01-01T22:00:00.000Z");
     });
 
+    it("le Glacier de Demain: its catalog of the same format — four kinds of missions weighing 100, each after its ambushes, its portal and its guardian (the Frost Colossus) following the repair", () => {
+        expect(GLACIER.id).toBe("horloger_glacier");
+        expect(GLACIER.gigaboss).toBe("Le Colosse de givre");
+        const gm = missionsOf(GLACIER);
+        const ga = GLACIER.objectives.filter((o) => o.role === "ambush");
+        const gb = GLACIER.objectives.find((o) => o.role === "gigaboss")!;
+        expect(gb.id).toBe("glacier_colosse");
+        expect(gm.length).toBe(11);
+        expect(ga.length).toBe(10);
+        expect(new Set(gm.map((m) => m.mission))).toEqual(new Set(["carry", "wind", "hold", "defend"]));
+        expect(gm.reduce((n, m) => n + (m.weight ?? 0), 0)).toBe(100);
+        for (const m of gm) {
+            expect(m.ambushes?.length ?? 0).toBeGreaterThan(0);
+            for (const a of m.ambushes!) expect(ga.some((x) => x.id === a)).toBe(true);
+        }
+        const allMissions = glacierMask(gm.map((m) => m.id));
+        const everything = glacierMask([...gm, ...ga].map((o) => o.id));
+        expect(repairOf(GLACIER, allMissions)).toBe(100);
+        expect(repairLockOpen(GLACIER, allMissions)).toBe(false);
+        expect(repairLockOpen(GLACIER, everything)).toBe(true);
+        expect(bossState(GLACIER, allMissions)).toBe("endormi");
+        expect(bossState(GLACIER, everything)).toBe("eveille");
+        expect(bossState(GLACIER, everything | glacierMask([gb.id]))).toBe("tombe");
+        // Its own relay's hash: its world's revision with the Horloger's (an instance never mixes two maps).
+        expect(levelHashOf(catalogById("horloger_glacier")!)).toBe(`${GLACIER.revision}.${HORLOGER_REVISION}`);
+        // No mission or objective id shared with the Serre (one state per world, its bits its own).
+        const serreIds = new Set(SERRE.objectives.map((o) => o.id));
+        for (const o of GLACIER.objectives) expect(serreIds.has(o.id)).toBe(false);
+    });
+
+    it("le Glacier de Demain: entering gives my group's own instance of the Glacier, its guardian asleep until it is repaired", async () => {
+        const a = await clan("GLAC", 3);
+        const ev = await horlogerEvent([a]);
+        const j = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_glacier/join`, { token: a.players[0]!.token, body: {} });
+        expect(j.status, JSON.stringify(j.body)).toBe(200);
+        expect(j.body.data.instance).toMatchObject({ branch: "horloger_glacier", level: "raid:horloger_glacier", group: 1, clan_tag: "GLAC" });
+        const dome = await api("GET", `${V}/raids/events/${ev}/horloger`, { token: a.players[0]!.token });
+        expect(dome.status).toBe(200);
+        expect(dome.body.data.my).toMatchObject({ world: "horloger_glacier", group: 1 });
+        const glacier = dome.body.data.worlds.find((w: { part: string }) => w.part === "horloger_glacier");
+        expect(glacier.boss.state).toBe("endormi");
+    });
+
     it("never published: the administrators' publication refuses it", async () => {
         const a = await clan("PUBL", 1);
         await env.DB.prepare("UPDATE players SET role = 'admin' WHERE id = ?1").bind(a.players[0]!.id).run();
@@ -167,7 +212,13 @@ describe("raid 2: L'Horloger", () => {
         expect(serre.boss).toEqual({ name: "Le Jardinier", state: "endormi", health: BOSS_UNITS });
         expect(serre.missions.length).toBe(missions.length);
         expect(serre.missions.every((m: { done: boolean; by: string }) => !m.done && m.by === "")).toBe(true);
-        for (const w of d.worlds.slice(1)) {
+        // Le Glacier de Demain, open too (its map and its guardian, the Frost Colossus); la Forge en Boucle (its own test
+        // below); the three others closed.
+        const glacier = d.worlds[1];
+        expect(glacier).toMatchObject({ part: "horloger_glacier", open: true, repair: 0, groups: 0, mine: false });
+        expect(glacier.boss).toEqual({ name: "Le Colosse de givre", state: "endormi", health: BOSS_UNITS });
+        expect(glacier.missions.length).toBe(missionsOf(GLACIER).length);
+        for (const w of d.worlds.slice(2)) {
             if (w.part === "horloger_forge") continue; // la Forge en Boucle: its own test below
             expect(w.open).toBe(false);
             expect(w.reason).toBeTruthy();
@@ -184,7 +235,7 @@ describe("raid 2: L'Horloger", () => {
         const a = await clan("ENTR", 3);
         const ev = await horlogerEvent([a]);
         const tok = a.players[0]!.token;
-        const closed = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_glacier/join`, { token: tok, body: {} });
+        const closed = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_forge/join`, { token: tok, body: {} });
         expect(closed.status).toBe(409);
         expect(closed.body.error.code).toBe("WORLD_CLOSED");
         const final = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_montee/join`, { token: tok, body: {} });

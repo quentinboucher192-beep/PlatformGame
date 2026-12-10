@@ -736,7 +736,7 @@ void Player::onLanded(GameWorld& w, float impactSpeed) {
         float k = std::clamp(impactSpeed / cfg_.maxFallSpeed, 0.3f, 1.2f);
         w.particles().emit("dust_land", box.bottomCenter(), k);
         w.playSound("sounds/land.wav", box.center(), 0.4f + 0.4f * k, w.fxRng().range(0.92f, 1.05f));
-        if (impactSpeed > cfg_.maxFallSpeed * 0.95f) w.shake(0.12f);
+        if (impactSpeed > cfg_.maxFallSpeed * 0.95f) w.shakeBy(*this, 0.12f);  // 2.129: its own heavy landing
     }
 }
 

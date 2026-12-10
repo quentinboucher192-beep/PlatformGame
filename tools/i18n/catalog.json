@@ -3172,6 +3172,12 @@
    ]
   },
   {
+   "fr": "Alertes communes des boss : traînées et chevrons pour les charges, fissure pour la Frappe, cible au sol pour la Pluie et l'Éruption, ombre et sceau pour le Bond.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Alertes de sécurité",
    "where": [
     "ui/screens/OnlineComputer.cpp"
@@ -3907,6 +3913,7 @@
     "ui/screens/ContentManagerScene.cpp",
     "ui/screens/GhostSetupScene.cpp",
     "ui/screens/HudEditorScene.cpp",
+    "ui/screens/LoadingScreen.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/OnlineMigration.cpp",
     "ui/screens/OnlineSettingsScene.cpp",
@@ -5139,6 +5146,12 @@
    ]
   },
   {
+   "fr": "Arène d'essai du Colosse de givre",
+   "where": [
+    "data/raids/essais/colosse/branch.json"
+   ]
+  },
+  {
    "fr": "Arène d'essai du Jardinier",
    "where": [
     "data/raids/essais/jardinier/branch.json"
@@ -5154,6 +5167,12 @@
    "fr": "Arène de test",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Arène du Colosse de givre",
+   "where": [
+    "data/raids/horloger/glacier/branch.json"
    ]
   },
   {
@@ -8871,6 +8890,18 @@
    ]
   },
   {
+   "fr": "Avalanche au ralenti",
+   "where": [
+    "data/raids/horloger/glacier/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Avalanche au ralenti toutes les 75 s au premier étage, à l'est (jusqu'à la réparation)",
+   "where": [
+    "data/raids/horloger/glacier/branch.json"
+   ]
+  },
+  {
    "fr": "Avalé",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -8946,6 +8977,13 @@
    "fr": "avance gardée jusqu'au CP{0}",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Avance jusqu'à {0}",
+   "where": [
+    "ui/screens/ReplayScene.cpp",
+    "ui/screens/SobMontageScene.cpp"
    ]
   },
   {
@@ -9578,13 +9616,20 @@
   {
    "fr": "balancier",
    "where": [
-    "data/enemies/jardinier.json"
+    "data/enemies/jardinier.json",
+    "game/raid/ColosseRoutine.cpp"
    ]
   },
   {
    "fr": "Balancier du Jardinier",
    "where": [
     "data/enemies/jardinier_balancier.json"
+   ]
+  },
+  {
+   "fr": "Balanciers gelés",
+   "where": [
+    "game/raid/BossHitboxes.cpp"
    ]
   },
   {
@@ -9769,6 +9814,12 @@
    "fr": "Barre de progression sans encadré.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Barre de vie au-dessus des boss d'embuscade",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
    ]
   },
   {
@@ -10251,6 +10302,14 @@
    ]
   },
   {
+   "fr": "Bise du balancier",
+   "where": [
+    "data/raids/essais/colosse/zone_1.json",
+    "data/raids/horloger/glacier/zone_2.json",
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Biélorussie",
    "where": [
     "data/online/countries.json",
@@ -10489,6 +10548,12 @@
    ]
   },
   {
+   "fr": "Bond du Colosse",
+   "where": [
+    "data/enemies/colosse_givre.json"
+   ]
+  },
+  {
    "fr": "Bond du colosse",
    "where": [
     "data/enemies/titanus.json"
@@ -10590,6 +10655,7 @@
     "game/content/BossStories.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/gameplay/Hud.cpp",
+    "game/gameplay/HudBossTags.cpp",
     "game/gameplay/entities/ZoneEntities.cpp",
     "game/levels/DifficultyRating.cpp",
     "game/levels/ObjectTypes.cpp",
@@ -10634,6 +10700,12 @@
    "fr": "Boss : entre en rage",
    "where": [
     "game/levels/EventSystem.cpp"
+   ]
+  },
+  {
+   "fr": "Boss : leurs attaques, alertes et projectiles ne sont plus dessinés en formes brutes : nuages de fumée, halos, marques lumineuses au sol, fissures, colonnes de lumière, rochers, pics, os et tentacules dessinés, aux couleurs de la phase du boss.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -11307,6 +11379,12 @@
    "fr": "Briser la garde de la mâchoire : vaincre l'arène",
    "where": [
     "data/raids/asterion/crane/branch.json"
+   ]
+  },
+  {
+   "fr": "Briser la glace qui tient un allié compte un sauvetage ; des éclats, un souffle ou un flocon évités comptent en dégâts évités.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -12640,7 +12718,15 @@
   {
    "fr": "carapace",
    "where": [
-    "data/enemies/monolithe.json"
+    "data/enemies/monolithe.json",
+    "ui/screens/RaidGameScene.cpp",
+    "ui/screens/RaidMarkArt.cpp"
+   ]
+  },
+  {
+   "fr": "Carapace : relancer ses {0} balanciers ensemble",
+   "where": [
+    "game/raid/bots/TacticColosse.cpp"
    ]
   },
   {
@@ -12665,6 +12751,12 @@
    "fr": "Carapace de basalte",
    "where": [
     "data/enemies/pyroclast.json"
+   ]
+  },
+  {
+   "fr": "Carapace de givre ({0}) : relancez ses {1} balanciers ensemble (un chacun) : un balancier relancé se fige de nouveau au bout de quelques secondes.",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
    ]
   },
   {
@@ -14243,6 +14335,12 @@
    ]
   },
   {
+   "fr": "Cercle",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Cercle de runes",
    "where": [
     "data/enemies/liche.json",
@@ -14991,6 +15089,12 @@
    ]
   },
   {
+   "fr": "Champs temporels et sabliers gelés ont désormais un rendu en textures (plus de cercles dessinés).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "change d'étage avant la lame",
    "where": [
     "game/raid/RaidBots.cpp"
@@ -15118,6 +15222,12 @@
    ]
   },
   {
+   "fr": "Chaque balancier encore gelé souffle à son tour une bise glacée toutes les {0} s, annoncée {1} s avant : une colonne de {2} px de haut pendant {3} s.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Chaque configuration se rejoue pour de vrai, sur la vraie carte, avec le replay de la course où elle a été apprise.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -15217,6 +15327,12 @@
    "fr": "Chaque joueur qui brise une entrave quand elles cèdent ensemble compte un mécanisme.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Chaque joueur sur un balancier quand sa carapace éclate compte un mécanisme.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -15488,6 +15604,15 @@
    ]
   },
   {
+   "fr": "Chargement annulé.",
+   "where": [
+    "ui/screens/LoadingScreen.cpp",
+    "ui/screens/ReplayScene.cpp",
+    "ui/screens/SobMontageScene.cpp",
+    "ui/screens/SpectateScene.cpp"
+   ]
+  },
+  {
    "fr": "Chargement de l'aperçu…",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
@@ -15510,6 +15635,12 @@
    "where": [
     "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Chargement de la comparaison…",
+   "where": [
+    "ui/screens/ReplayScene.cpp"
    ]
   },
   {
@@ -15586,6 +15717,12 @@
    ]
   },
   {
+   "fr": "Chargement des meilleurs segments…",
+   "where": [
+    "ui/screens/SobMontageScene.cpp"
+   ]
+  },
+  {
    "fr": "Chargement des raids…",
    "where": [
     "ui/screens/ClanRaids.cpp"
@@ -15644,6 +15781,12 @@
    ]
   },
   {
+   "fr": "Chargement du record",
+   "where": [
+    "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
    "fr": "Chargement du record…",
    "where": [
     "ui/screens/ReplayScene.cpp"
@@ -15652,7 +15795,20 @@
   {
    "fr": "Chargement du replay…",
    "where": [
-    "ui/screens/AdminTasMemory.cpp"
+    "ui/screens/AdminTasMemory.cpp",
+    "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
+   "fr": "Chargement du segment du TAS…",
+   "where": [
+    "ui/screens/SobMontageScene.cpp"
+   ]
+  },
+  {
+   "fr": "Chargement du TAS…",
+   "where": [
+    "ui/screens/ReplayScene.cpp"
    ]
   },
   {
@@ -16467,6 +16623,7 @@
   {
    "fr": "Chute",
    "where": [
+    "data/raids/horloger_sheets.json",
     "ui/studio/StudioDoc.cpp",
     "ui/widgets/HitPartsView.cpp"
    ]
@@ -16626,12 +16783,14 @@
   {
    "fr": "Cinquième étage, est",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
    "fr": "Cinquième étage, ouest",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -17415,6 +17574,7 @@
   {
    "fr": "close",
    "where": [
+    "game/enemies/BossHazards.cpp",
     "game/gameplay/entities/ClockworkMachines.cpp",
     "game/gameplay/entities/InteractiveEntities.cpp",
     "game/gameplay/entities/ZoneEntities.cpp",
@@ -19734,6 +19894,14 @@
    ]
   },
   {
+   "fr": "Construction du niveau",
+   "where": [
+    "ui/screens/ReplayScene.cpp",
+    "ui/screens/SobMontageScene.cpp",
+    "ui/screens/SpectateScene.cpp"
+   ]
+  },
+  {
    "fr": "Contact",
    "where": [
     "game/enemies/EnemyDefinition.cpp",
@@ -19977,6 +20145,12 @@
   },
   {
    "fr": "Coopération et raids : l'âme d'un joueur à terre tombe à la verticale jusqu'au sol sous le point de sa mort : tué en plein saut, il attend juste dessous. Au-dessus du vide, d'un liquide mortel, de pics, d'un sol trop bas ou d'une porte, elle va sur son dernier endroit sûr (sol ferme, hors liquide et hors danger, toujours atteignable à pied) : mort dans le magma, l'acide, sur des pics, en l'air ou dans le vide, il peut toujours être relevé. L'âme glisse jusqu'à sa place, une marque au sol montre où réanimer, et une flèche la montre quand elle est hors de l'écran. Si un liquide monte sur l'âme, elle remonte au-dessus. Dans un raid, une âme n'attend jamais dans un passage ni une porte (elle va sur le dernier endroit sûr du joueur, ou sur le sol sûr le plus proche) : réanimer un joueur ne fait jamais changer le groupe de zone.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Coopération et raids : l'écran ne tremble plus que pour ce que fait ou subit votre joueur ; les secousses des boss et du niveau restent faibles et seulement quand vous êtes concerné.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -20888,6 +21062,7 @@
   {
    "fr": "Coup de poing",
    "where": [
+    "data/enemies/colosse_givre.json",
     "data/enemies/pyroclast.json"
    ]
   },
@@ -21539,6 +21714,12 @@
    "fr": "court, standard ou legendaire",
    "where": [
     "server/src/raids.ts"
+   ]
+  },
+  {
+   "fr": "Couvert d'une carapace de givre, rien ne le blesse. Un joueur {0} s sur un des {1} balanciers gelés le relance ; un balancier relancé se fige de nouveau au bout de {2} s. Les {1} relancés ensemble, le temps reprend : sa carapace éclate, il tombe à genoux {3} s, prend × {4} dégâts et son sablier est à nu.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -22814,6 +22995,12 @@
    ]
   },
   {
+   "fr": "DANGER · Il retourne son sablier : sortez du cercle du temps ralenti avant qu'il tombe !",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
+   ]
+  },
+  {
    "fr": "DANGER · L'acide monte dans {0} s : grimpez sur les racines hautes !",
    "where": [
     "game/raid/VoidwormRoutine.cpp"
@@ -22877,6 +23064,18 @@
    "fr": "DANGER · Son regard se charge : {0} miroirs tenus le renvoient, les autres derrière une colonne !",
    "where": [
     "game/raid/SkullmawRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "DANGER · Souffle de givre : sa marque vous suit, se fige, puis gèle ; quittez-la à temps !",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "DANGER · Souffle de givre sur deux joueurs : quittez sa marque dès qu'elle se fige !",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
    ]
   },
   {
@@ -22979,6 +23178,12 @@
    "fr": "DANGER · {0} sur {1} étages : sautez la lame ou changez d'étage !",
    "where": [
     "game/raid/AsterionHeartRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "DANGER · Éclats suspendus : ils visent où vous êtes et partiront tous ensemble, quittez leur ligne !",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
    ]
   },
   {
@@ -23155,6 +23360,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp",
     "engine/input/InputTypes.cpp",
+    "game/gameplay/AttackFx.cpp",
     "game/gameplay/Damage.cpp",
     "game/ghost/Ghost.cpp",
     "game/levels/CampaignPipeline.cpp",
@@ -23780,6 +23986,12 @@
    ]
   },
   {
+   "fr": "Dernier bond",
+   "where": [
+    "data/enemies/colosse_givre.json"
+   ]
+  },
+  {
    "fr": "Dernier effondrement",
    "where": [
     "data/enemies/graviton.json"
@@ -24004,6 +24216,7 @@
   {
    "fr": "Dernière grêle",
    "where": [
+    "data/enemies/colosse_givre.json",
     "data/enemies/dreadfang.json"
    ]
   },
@@ -24442,6 +24655,12 @@
    ]
   },
   {
+   "fr": "Des éclats suspendus autour de chacun, qui partent tous ensemble",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Des étincelles cyan quand Nova court ou fait un dash.",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -24721,12 +24940,14 @@
   {
    "fr": "Deuxième étage, est",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
    "fr": "Deuxième étage, ouest",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -25162,7 +25383,8 @@
     "game/gameplay/LevelZones.cpp",
     "game/gameplay/entities/ClockworkTime.cpp",
     "game/levels/ObjectTypes.cpp",
-    "game/powers/PowerStats.cpp"
+    "game/powers/PowerStats.cpp",
+    "game/raid/ColosseRoutine.cpp"
    ]
   },
   {
@@ -25218,6 +25440,12 @@
    "where": [
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp"
+   ]
+  },
+  {
+   "fr": "Dix embuscades à plusieurs mini-boss de Glacior — Glaciarque, Hydre de givre, Cryowyrm, Aurorax, Wyrm hurlante et leurs échos —, aucun monstre d'Asterion.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -26611,7 +26839,11 @@
     "data/raids/asterion/torse/zone_6.json",
     "data/raids/asterion/torse/zone_7.json",
     "data/raids/asterion/torse/zone_8.json",
+    "data/raids/essais/colosse/zone_1.json",
     "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/horloger/glacier/armory_lair.json",
+    "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/glacier/zone_2.json",
     "data/raids/horloger/serre/armory_lair.json",
     "data/raids/horloger/serre/zone_1.json",
     "data/raids/horloger/serre/zone_2.json",
@@ -26721,7 +26953,11 @@
     "data/raids/asterion/torse/zone_6.json",
     "data/raids/asterion/torse/zone_7.json",
     "data/raids/asterion/torse/zone_8.json",
+    "data/raids/essais/colosse/zone_1.json",
     "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/horloger/glacier/armory_lair.json",
+    "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/glacier/zone_2.json",
     "data/raids/horloger/serre/armory_lair.json",
     "data/raids/horloger/serre/zone_1.json",
     "data/raids/horloger/serre/zone_2.json",
@@ -26923,8 +27159,16 @@
    ]
   },
   {
+   "fr": "Défendre le grand sablier du puits pendant sa réparation",
+   "where": [
+    "data/raids/horloger/glacier/branch.json",
+    "data/raids/horloger/glacier/zone_1.json"
+   ]
+  },
+  {
    "fr": "Défendre le pressoir du deuxième étage",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -26936,9 +27180,24 @@
    ]
   },
   {
+   "fr": "Défendre le pressoir du deuxième étage (Ouest) pendant sa réparation",
+   "where": [
+    "data/raids/horloger/glacier/branch.json",
+    "data/raids/horloger/glacier/zone_1.json"
+   ]
+  },
+  {
    "fr": "Défendre le pressoir du quatrième étage",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Défendre le pressoir du quatrième étage (Est) pendant sa réparation",
+   "where": [
+    "data/raids/horloger/glacier/branch.json",
+    "data/raids/horloger/glacier/zone_1.json"
    ]
   },
   {
@@ -28455,6 +28714,12 @@
    ]
   },
   {
+   "fr": "Effets des niveaux",
+   "where": [
+    "game/content/AssetCatalog.cpp"
+   ]
+  },
+  {
    "fr": "Effets des récompenses",
    "where": [
     "game/content/AssetCatalog.cpp"
@@ -28765,6 +29030,12 @@
    "where": [
     "game/raid/RaidBranch.cpp",
     "ui/online/RaidHud.cpp"
+   ]
+  },
+  {
+   "fr": "Embuscades à plusieurs mini-boss de Glacior (Glaciarque, Hydre de givre, Cryowyrm, Aurorax, Wyrm hurlante et leurs échos) à chaque étage",
+   "where": [
+    "data/raids/horloger/glacier/branch.json"
    ]
   },
   {
@@ -31485,6 +31756,18 @@
    ]
   },
   {
+   "fr": "Erreur pendant le chargement : {0}",
+   "where": [
+    "ui/screens/LoadingScreen.cpp"
+   ]
+  },
+  {
+   "fr": "Erreur pendant le chargement.",
+   "where": [
+    "ui/screens/LoadingScreen.cpp"
+   ]
+  },
+  {
    "fr": "erreur réseau",
    "where": [
     "game/online/HttpTransport.cpp"
@@ -31505,24 +31788,28 @@
   {
    "fr": "Escalier vers le cinquième étage",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
    "fr": "Escalier vers le deuxième étage",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
    "fr": "Escalier vers le quatrième étage",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
    "fr": "Escalier vers le troisième étage",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -31684,6 +31971,12 @@
    "fr": "Essai refusé par le serveur.",
    "where": [
     "game/online/DailyChallenges.cpp"
+   ]
+  },
+  {
+   "fr": "ESSAI · GLACIER DE DEMAIN",
+   "where": [
+    "data/raids/essais/colosse/branch.json"
    ]
   },
   {
@@ -33964,9 +34257,29 @@
    ]
   },
   {
+   "fr": "Flocon géant",
+   "where": [
+    "data/raids/essais/colosse/zone_1.json",
+    "data/raids/horloger/glacier/zone_2.json",
+    "game/raid/ColosseRoutine.h"
+   ]
+  },
+  {
    "fr": "Flocon porteur",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Flocons géants",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Flocons géants : quittez leur marque avant qu'ils tombent.",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
    ]
   },
   {
@@ -34590,6 +34903,12 @@
    ]
   },
   {
+   "fr": "Frapper le Colosse, quitter la ligne de ses éclats",
+   "where": [
+    "game/raid/bots/TacticColosse.cpp"
+   ]
+  },
+  {
    "fr": "Frapper le crâne, quitter ses regards",
    "where": [
     "game/raid/bots/TacticSkullmaw.cpp"
@@ -35080,7 +35399,11 @@
     "data/raids/asterion/torse/zone_6.json",
     "data/raids/asterion/torse/zone_7.json",
     "data/raids/asterion/torse/zone_8.json",
+    "data/raids/essais/colosse/zone_1.json",
     "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/horloger/glacier/armory_lair.json",
+    "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/glacier/zone_2.json",
     "data/raids/horloger/serre/armory_lair.json",
     "data/raids/horloger/serre/zone_1.json",
     "data/raids/horloger/serre/zone_2.json",
@@ -35294,6 +35617,12 @@
    ]
   },
   {
+   "fr": "Gardiens : pièges, cages, puits et murs animés (ils poussent, s'ouvrent, fondent).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Gardiens de Glacior",
    "where": [
     "data/music/tracks.json"
@@ -35346,6 +35675,18 @@
    "where": [
     "editors/level_editor/LevelEditorPanels.cpp",
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "GEL",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Gelé",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -35602,6 +35943,12 @@
    ]
   },
   {
+   "fr": "GIGABOSS · Carapace de givre : relancez ses {0} balanciers gelés ensemble ({1} s sur chacun) !",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
+   ]
+  },
+  {
    "fr": "GIGABOSS · Dreadfang brise ses chaînes : tenez-les de nouveau ensemble !",
    "where": [
     "game/raid/DreadfangRoutine.cpp"
@@ -35692,6 +36039,25 @@
    ]
   },
   {
+   "fr": "GIGABOSS · Le Colosse de givre",
+   "where": [
+    "data/raids/essais/colosse/branch.json",
+    "data/raids/horloger/glacier/branch.json"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · Le givre gagne : des flocons géants tombent au ralenti sur chacun, quittez leur marque !",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · Le givre regagne le Colosse : sa carapace se referme, relancez de nouveau ses balanciers !",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
+   ]
+  },
+  {
    "fr": "GIGABOSS · Le Jardinier",
    "where": [
     "data/raids/essais/jardinier/branch.json",
@@ -35705,6 +36071,12 @@
    ]
   },
   {
+   "fr": "GIGABOSS · Le sablier brisé : le Colosse le retourne, et tout ralentit autour de lui !",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
+   ]
+  },
+  {
    "fr": "GIGABOSS · Le temps de la serre file à ×{0} : ses coups, ses tirs, ses lianes et ses ronces vont plus vite !",
    "where": [
     "game/raid/JardinierRoutine.cpp"
@@ -35714,6 +36086,12 @@
    "fr": "GIGABOSS · Le temps de la serre ralentit (×{0}).",
    "where": [
     "game/raid/JardinierRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · Le temps ralentit dans son cercle : {0} joueur(s) ralenti(s) ×{1} !",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
    ]
   },
   {
@@ -35732,6 +36110,12 @@
    "fr": "GIGABOSS · Les artères sont tenues : ses ventricules sont à nu ({0} s) ! Brisez-les !",
    "where": [
     "game/raid/AsterionHeartRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · Les balanciers battent ensemble : sa carapace de givre éclate, le Colosse tombe à genoux ! Brisez son sablier ({0} s) !",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
    ]
   },
   {
@@ -35816,6 +36200,12 @@
    "fr": "GIGABOSS · Quatre plaques d'armure gardent le cœur : brisez-les ensemble, elles repoussent {0} s après la première !",
    "where": [
     "game/raid/HeartbreakerRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · Sa carapace de givre tombe pour de bon : le Colosse se déchaîne !",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
    ]
   },
   {
@@ -35912,6 +36302,12 @@
    "fr": "GIGABOSS · Un anneau s'arrache à son crochet : épinglez-le de nouveau !",
    "where": [
     "game/raid/VoidwormRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · Un balancier se fige de nouveau : relancez-le !",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
    ]
   },
   {
@@ -36075,6 +36471,13 @@
    ]
   },
   {
+   "fr": "Glace du Colosse",
+   "where": [
+    "data/enemies/colosse_givre_glace.json",
+    "game/raid/bots/TacticColosse.cpp"
+   ]
+  },
+  {
    "fr": "Glace vive ! Elle glisse : relâchez la direction tôt pour vous arrêter.",
    "where": [
     "data/levels/glacior_01.json"
@@ -36100,6 +36503,12 @@
    "fr": "Glaciarque vaincu",
    "where": [
     "data/levels/glacior_03.json"
+   ]
+  },
+  {
+   "fr": "GLACIER DE DEMAIN",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -36974,6 +37383,12 @@
    ]
   },
   {
+   "fr": "GROUPE · Balancier relancé",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
+   ]
+  },
+  {
    "fr": "GROUPE · Chaîne tenue",
    "where": [
     "game/raid/DreadfangRoutine.cpp"
@@ -36989,6 +37404,18 @@
    "fr": "GROUPE · L'embuscade est vaincue : le barrage s'ouvre",
    "where": [
     "game/raid/RaidRun.cpp"
+   ]
+  },
+  {
+   "fr": "GROUPE · La glace fond : le joueur gelé est libre.",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GROUPE · La glace éclate : le joueur est libéré !",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
    ]
   },
   {
@@ -37098,6 +37525,12 @@
    "fr": "GROUPE · Un joueur est cloué au sol : brisez la griffe pour le libérer !",
    "where": [
     "game/raid/DreadfangRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GROUPE · Un joueur est gelé : frappez sa glace pour le libérer !",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
    ]
   },
   {
@@ -37317,6 +37750,7 @@
   {
    "fr": "Grêle de givre",
    "where": [
+    "data/enemies/colosse_givre.json",
     "data/enemies/dreadfang.json"
    ]
   },
@@ -37584,7 +38018,8 @@
   {
    "fr": "halo",
    "where": [
-    "data/enemies/singularis.json"
+    "data/enemies/singularis.json",
+    "game/gameplay/AttackFx.cpp"
    ]
   },
   {
@@ -39216,6 +39651,18 @@
    "fr": "Il retombe sur un joueur : écrase tout à {0} de son corps (rouge)",
    "where": [
     "game/raid/BossHitboxes.cpp"
+   ]
+  },
+  {
+   "fr": "Il retourne son sablier : sortez du cercle, tout va ralentir dedans.",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Il retourne son sablier : tout ralentit dans son cercle (× {0})",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -42261,6 +42708,12 @@
    ]
   },
   {
+   "fr": "L'arène du gardien du Glacier : le Colosse de givre, ses éclats suspendus, ses flocons géants, son souffle qui gèle et son sablier retourné.",
+   "where": [
+    "data/raids/horloger/glacier/zone_2.json"
+   ]
+  },
+  {
    "fr": "L'arène n'est pas encore prête : réessayez dans un instant.",
    "where": [
     "ui/screens/BossTrainingScene.cpp"
@@ -42315,6 +42768,12 @@
    ]
   },
   {
+   "fr": "L'avalanche dévale au ralenti ! Montez sur les corniches",
+   "where": [
+    "data/raids/horloger/glacier/zone_1.json"
+   ]
+  },
+  {
    "fr": "L'avant-bras de givre. Son cœur de givre alimente le verrou du poignet ; son levier ouvre le raccourci vers le tendon.",
    "where": [
     "data/raids/asterion/bras_gauche/zone_6.json"
@@ -42353,60 +42812,70 @@
   {
    "fr": "L'embuscade du cinquième étage (est) est repoussée !",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
    "fr": "L'embuscade du cinquième étage (ouest) est repoussée !",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
    "fr": "L'embuscade du deuxième étage (est) est repoussée !",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
    "fr": "L'embuscade du deuxième étage (ouest) est repoussée !",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
    "fr": "L'embuscade du premier étage (est) est repoussée !",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
    "fr": "L'embuscade du premier étage (ouest) est repoussée !",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
    "fr": "L'embuscade du quatrième étage (est) est repoussée !",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
    "fr": "L'embuscade du quatrième étage (ouest) est repoussée !",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
    "fr": "L'embuscade du troisième étage (est) est repoussée !",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
    "fr": "L'embuscade du troisième étage (ouest) est repoussée !",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -42613,15 +43082,33 @@
    ]
   },
   {
+   "fr": "L'Horloger : portail de réparation, plaques et levier de « Tenir », clés, socles, barres et panneau de la réparation dessinés en textures.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "L'Horloger est réservé aux tests des administrateurs tant qu'il n'est pas complet : aucun de ses événements n'est publié.",
    "where": [
     "server/src/raids.ts"
    ]
   },
   {
+   "fr": "L'Horloger · Arène du Colosse de givre",
+   "where": [
+    "data/raids/horloger/glacier/zone_2.json"
+   ]
+  },
+  {
    "fr": "L'Horloger · Arène du Jardinier",
    "where": [
     "data/raids/horloger/serre/zone_2.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger · Glacier de Demain · Arène d'essai du Colosse de givre",
+   "where": [
+    "data/raids/essais/colosse/zone_1.json"
    ]
   },
   {
@@ -42640,6 +43127,18 @@
    "fr": "L'HORLOGER · LE DÔME",
    "where": [
     "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "L'Horloger · Le Glacier de Demain",
+   "where": [
+    "data/raids/horloger/glacier/zone_1.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger · Le Glacier de Demain · Vestiaire",
+   "where": [
+    "data/raids/horloger/glacier/armory_lair.json"
    ]
   },
   {
@@ -42827,6 +43326,12 @@
    "fr": "l'Onde",
    "where": [
     "game/levels/CampaignPipeline.cpp"
+   ]
+  },
+  {
+   "fr": "L'Onde des boss est un anneau d'éclipse dessiné, avec son halo, plus lisible pendant l'alerte.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -43837,6 +44342,12 @@
    ]
   },
   {
+   "fr": "La glace du souffle du Colosse de givre, qui tient un joueur gelé : ses alliés la brisent en la frappant pour le libérer.",
+   "where": [
+    "data/enemies/colosse_givre_glace.json"
+   ]
+  },
+  {
    "fr": "La glace ne retient personne : le vent décide.",
    "where": [
     "data/levels/glacior_04.json"
@@ -44816,6 +45327,18 @@
    "fr": "La révision {0} revient avec ses propres classements, tels qu'ils étaient. Ceux de la révision {1} restent archivés avec elle, jamais mélangés.",
    "where": [
     "ui/screens/AdminCampaign.cpp"
+   ]
+  },
+  {
+   "fr": "La salle de glace du Colosse : son combat seul, pour les tests et les joueurs simulés",
+   "where": [
+    "data/raids/essais/colosse/branch.json"
+   ]
+  },
+  {
+   "fr": "La salle de glace du Colosse, assez grande pour huit joueurs : ses éclats restent suspendus puis repartent ensemble, ses flocons géants écrasent le sol, son souffle gèle un joueur, puis il retourne son sablier et tout ralentit.",
+   "where": [
+    "data/raids/essais/colosse/zone_1.json"
    ]
   },
   {
@@ -45966,6 +46489,66 @@
    ]
   },
   {
+   "fr": "Le Colosse de givre",
+   "where": [
+    "data/enemies/colosse_givre.json",
+    "data/raids/essais/colosse/zone_1.json",
+    "data/raids/horloger/glacier/zone_2.json",
+    "game/raid/bots/TacticColosse.cpp"
+   ]
+  },
+  {
+   "fr": "Le Colosse de givre : sa vie partagée par tous les groupes, il ne tombe qu'une fois",
+   "where": [
+    "data/raids/horloger/glacier/branch.json"
+   ]
+  },
+  {
+   "fr": "Le Colosse de givre est vaincu : le Glacier de Demain se tait.",
+   "where": [
+    "data/raids/essais/colosse/zone_1.json",
+    "data/raids/horloger/glacier/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Le Colosse de givre garde le Glacier : ses éclats restent suspendus puis repartent tous ensemble, son souffle gèle un joueur que ses alliés libèrent en frappant la glace, ses flocons géants écrasent le sol, et son sablier retourné ralentit tout autour de lui.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Le Colosse de givre se lève : ses éclats restent suspendus dans le temps.",
+   "where": [
+    "data/enemies/colosse_givre.json"
+   ]
+  },
+  {
+   "fr": "LE COLOSSE DE GIVRE, GARDIEN DU GLACIER DE DEMAIN",
+   "where": [
+    "data/enemies/colosse_givre.json"
+   ]
+  },
+  {
+   "fr": "Le Colosse de givre, gardien du Glacier de Demain. Quittez la ligne de ses éclats ; relancez ses quatre balanciers ensemble.",
+   "where": [
+    "data/raids/essais/colosse/zone_1.json",
+    "data/raids/horloger/glacier/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Le Colosse est à genoux ({0}) : brisez son sablier · points faibles {1} / {2}",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Le Colosse vaincu",
+   "where": [
+    "data/raids/essais/colosse/zone_1.json",
+    "data/raids/horloger/glacier/zone_2.json"
+   ]
+  },
+  {
    "fr": "Le combat de l'exemple s'est arrêté avant l'attaque.",
    "where": [
     "game/gameplay/BossAttackDemo.cpp"
@@ -46775,6 +47358,12 @@
    ]
   },
   {
+   "fr": "Le gardien du Glacier de Demain, sous le dôme de l'Échappement : un géant de neige tassée et de glace de glacier qui marche sur ses poings, une crinière de neige, une petite tête sous une arcade de glace, des poings comme des rochers cerclés de laiton givré et, sanglé sur son dos, son sablier gelé dont le sable est figé en plein vol. Gigaboss d'un raid de clan, pour huit joueurs : ses éclats restent suspendus puis repartent tous ensemble, son souffle gèle un joueur que ses alliés libèrent en le frappant, ses flocons géants écrasent le sol, puis il retourne son sablier et tout ralentit autour de lui.",
+   "where": [
+    "data/enemies/colosse_givre.json"
+   ]
+  },
+  {
    "fr": "le gardien du monde n'est pas dans cette zone",
    "where": [
     "server/src/raidHorloger.ts"
@@ -46886,6 +47475,27 @@
    ]
   },
   {
+   "fr": "Le givre gagne",
+   "where": [
+    "data/enemies/colosse_givre.json",
+    "data/raids/essais/colosse/zone_1.json",
+    "data/raids/horloger/glacier/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Le givre gagne : relancez ses quatre balanciers ensemble pour briser sa carapace !",
+   "where": [
+    "data/raids/essais/colosse/zone_1.json",
+    "data/raids/horloger/glacier/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Le givre gagne et sa carapace se referme : relancez ses quatre balanciers ensemble !",
+   "where": [
+    "data/enemies/colosse_givre.json"
+   ]
+  },
+  {
    "fr": "Le Glaciarque appelle sa garde !",
    "where": [
     "data/enemies/echo_glaciarch.json",
@@ -46914,13 +47524,39 @@
   {
    "fr": "LE GLACIER DE DEMAIN",
    "where": [
+    "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger_body.json"
    ]
   },
   {
    "fr": "Le Glacier de Demain",
    "where": [
+    "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/horloger.json"
+   ]
+  },
+  {
+   "fr": "Le Glacier de Demain : la neige retombe à sa vitesse.",
+   "where": [
+    "data/raids/horloger_glacier_reparee.json"
+   ]
+  },
+  {
+   "fr": "Le Glacier de Demain : un monde de glace où la neige tombe au ralenti, sur cinq étages autour du puits central : des flocons qui portent, des sabliers gelés, des champs où le temps ralentit et de la glace qui glisse. Ses missions réparent son mécanisme ; à 100 %, le portail du puits s'ouvre.",
+   "where": [
+    "data/raids/horloger/glacier/zone_1.json"
+   ]
+  },
+  {
+   "fr": "LE GLACIER DE DEMAIN EST RÉPARÉ",
+   "where": [
+    "data/raids/horloger_glacier_reparee.json"
+   ]
+  },
+  {
+   "fr": "Le Glacier de Demain est réparé : le portail du puits s'ouvre !",
+   "where": [
+    "data/raids/horloger/glacier/branch.json"
    ]
   },
   {
@@ -47345,6 +47981,12 @@
    ]
   },
   {
+   "fr": "Le magma des raids et son alerte, ses cascades, les bassins et rideaux de plasma, de braises, de l'ossuaire et des abysses, le reflux d'acide et la brume toxique utilisent ce nouveau rendu ; les rideaux deviennent des voiles qu'on voit au travers.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Le magma du creuset ancestral a pris forme et défend sa forge.",
    "where": [
     "data/enemies/crucible_heart.json"
@@ -47521,6 +48163,7 @@
   {
    "fr": "le monde · 5 étages × 5 secteurs · 11 missions",
    "where": [
+    "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
    ]
   },
@@ -47602,6 +48245,7 @@
     "data/raids/asterion/jambe_droite/zone_7.json",
     "data/raids/asterion/jambe_gauche/zone_7.json",
     "data/raids/asterion/torse/zone_7.json",
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -48108,6 +48752,7 @@
   {
    "fr": "Le portail du puits est ouvert",
    "where": [
+    "data/raids/horloger_glacier_reparee.json",
     "data/raids/horloger_serre_reparee.json"
    ]
   },
@@ -48133,6 +48778,12 @@
    "fr": "le portail s'ouvre quand La Serre d'Avant est réparée (toutes ses missions et ses embuscades)",
    "where": [
     "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
+   "fr": "le portail s'ouvre quand Le Glacier de Demain est réparé (toutes ses missions et ses embuscades)",
+   "where": [
+    "data/raids/horloger/glacier/branch.json"
    ]
   },
   {
@@ -48248,6 +48899,7 @@
   {
    "fr": "Le puits : le mécanisme brisé se répare ici, mission après mission ; chaque étage le voit de son balcon. À 100 %, le portail s'ouvre.",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -48585,6 +49237,26 @@
    ]
   },
   {
+   "fr": "Le sablier brisé",
+   "where": [
+    "data/enemies/colosse_givre.json",
+    "data/raids/essais/colosse/zone_1.json",
+    "data/raids/horloger/glacier/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Le sablier gelé sanglé sur le dos du Colosse de givre, à nu quand ses quatre balanciers relancent le temps : son point faible.",
+   "where": [
+    "data/enemies/colosse_givre_sablier.json"
+   ]
+  },
+  {
+   "fr": "Le sablier retourné",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Le sanctuaire des poids, suspendu dans la jambe. Une relique y défie la gravité.",
    "where": [
     "data/raids/asterion/jambe_gauche/zone_5.json"
@@ -48877,6 +49549,12 @@
    ]
   },
   {
+   "fr": "Le temps suspendu",
+   "where": [
+    "data/enemies/colosse_givre.json"
+   ]
+  },
+  {
    "fr": "Le tendon glacé grimpe vers le coude. Des tourelles le surveillent, les griffes balaient le bas ; un cœur de givre bat en haut.",
    "where": [
     "data/raids/asterion/bras_gauche/zone_3.json"
@@ -49132,6 +49810,12 @@
    ]
   },
   {
+   "fr": "Le vestiaire de l'arène : chacun ajuste ses pouvoirs pour Le Colosse de givre, puis tous les joueurs présents sur la plaque « Prêts ».",
+   "where": [
+    "data/raids/horloger/glacier/armory_lair.json"
+   ]
+  },
+  {
    "fr": "Le vestiaire de l'arène : chacun ajuste ses pouvoirs pour Le Jardinier, puis tous les joueurs présents sur la plaque « Prêts ».",
    "where": [
     "data/raids/horloger/serre/armory_lair.json"
@@ -49305,7 +49989,7 @@
    ]
   },
   {
-   "fr": "Lecture des replays…",
+   "fr": "Lecture des replays",
    "where": [
     "ui/screens/SobMontageScene.cpp"
    ]
@@ -49332,6 +50016,12 @@
    "fr": "lecture du paquet impossible",
    "where": [
     "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture du replay",
+   "where": [
+    "ui/screens/ReplayScene.cpp"
    ]
   },
   {
@@ -49595,9 +50285,27 @@
    ]
   },
   {
+   "fr": "Les balanciers gelés",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Les balanciers gelés soufflent une bise à tour de rôle",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Les boss : chaque gardien, ses échos, l'Astrarque et Singularis.",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Les boss d'une embuscade ont une barre de vie au-dessus d'eux : nom, état, phases, perte récente.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -50422,6 +51130,12 @@
    ]
   },
   {
+   "fr": "Les marées de lave, de plasma, d'eau sombre et d'acide des boss sont entièrement redessinées en textures : corps qui bouge et s'assombrit en profondeur, crête en vagues qui se propagent, croûte de lave qui se fend, écume d'acide, caustiques et reflets de l'eau, bulles qui éclatent, halos.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "LES MEILLEURS DU RAID",
    "where": [
     "ui/screens/RaidRecapScene.cpp"
@@ -50443,6 +51157,12 @@
    "fr": "Les miroirs sont au sol aux deux bouts de l'arène et sur deux corniches hautes : le groupe se sépare. Le nombre de miroirs à tenir suit les joueurs en jeu.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Les montées sont naturelles : avant, le sol se fissure ou suinte, les bulles se multiplient et la future crête miroite ; pendant, la surface gonfle en houles depuis les murs puis s'apaise ; en se retirant, la marée laisse des traces humides ou des braises qui s'éteignent.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -50568,6 +51288,7 @@
   {
    "fr": "Les pièces reprennent leur place. Le mécanisme repart.",
    "where": [
+    "data/raids/horloger_glacier_reparee.json",
     "data/raids/horloger_serre_reparee.json"
    ]
   },
@@ -51542,6 +52263,7 @@
   {
    "fr": "LIBÉREZ-LE",
    "where": [
+    "game/raid/ColosseRoutine.cpp",
     "game/raid/DreadfangRoutine.cpp",
     "game/raid/JardinierRoutine.cpp"
    ]
@@ -55364,6 +56086,12 @@
    ]
   },
   {
+   "fr": "MONDE · Les autres groupes arrachent {0} % de sa vie au Colosse de givre !",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
+   ]
+  },
+  {
    "fr": "MONDE · Les autres groupes arrachent {0} % de sa vie au Jardinier !",
    "where": [
     "game/raid/JardinierRoutine.cpp"
@@ -55477,12 +56205,14 @@
     "data/raids/asterion/jambe_droite/zone_7.json",
     "data/raids/asterion/jambe_gauche/zone_7.json",
     "data/raids/asterion/torse/zone_7.json",
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
    "fr": "Monte-charge : il démarre quand 3 joueurs sont dessus, puis fait la navette tout seul.",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -55530,6 +56260,7 @@
     "data/raids/asterion/crane/zone_2.json",
     "data/raids/asterion/crane/zone_4.json",
     "data/raids/asterion/crane/zone_7.json",
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -56154,6 +56885,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Mécaniques des ennemis : chiffres, garde, armure, rayons, aimant, mines et flaques dessinés.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -61459,6 +62196,12 @@
    ]
   },
   {
+   "fr": "Paramètres › Jeu : nouvelle option « Barre de vie au-dessus des boss d'embuscade », activée par défaut.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Paramètres › Jeu : nouvelle option « Effacer le HUD quand il cache l'action », activée par défaut.",
    "where": [
     "data/news/changelog.json"
@@ -62783,6 +63526,12 @@
    ]
   },
   {
+   "fr": "Passage vers : Arène du Colosse de givre",
+   "where": [
+    "data/raids/horloger/glacier/armory_lair.json"
+   ]
+  },
+  {
    "fr": "Passage vers : Arène du Jardinier",
    "where": [
     "data/raids/horloger/serre/armory_lair.json"
@@ -63018,6 +63767,12 @@
    "where": [
     "data/raids/asterion/coeur/armory_lair.json",
     "data/raids/asterion/coeur/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Passage vers : Le Glacier de Demain",
+   "where": [
+    "data/raids/horloger/glacier/zone_2.json"
    ]
   },
   {
@@ -64167,6 +64922,7 @@
    "fr": "phase {0} / 3",
    "where": [
     "game/online/RaidRecap.cpp",
+    "game/raid/ColosseRoutine.cpp",
     "game/raid/DreadfangRoutine.cpp",
     "game/raid/HeartbreakerRoutine.cpp",
     "game/raid/JardinierRoutine.cpp",
@@ -64394,6 +65150,7 @@
   {
    "fr": "Pics de glace",
    "where": [
+    "data/enemies/colosse_givre.json",
     "data/enemies/echo_frost_hydra.json",
     "data/enemies/echo_howling_wyrm.json",
     "data/enemies/frost_hydra.json",
@@ -64567,6 +65324,7 @@
   {
    "fr": "Pièces : Interagir pour en prendre une, puis la porter au mécanisme du puits (on peut sauter dans le puits). En portant : ni dash ni tir ; touché, vous la lâchez.",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -65094,6 +65852,7 @@
   {
    "fr": "Plaque « Prêts » : tous les joueurs présents dessus partent ensemble vers l'arène.",
    "where": [
+    "data/raids/horloger/glacier/armory_lair.json",
     "data/raids/horloger/serre/armory_lair.json"
    ]
   },
@@ -65125,6 +65884,7 @@
   {
    "fr": "Plaques : tenez-les toutes en même temps pendant qu'un autre joueur actionne le levier (Interagir).",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -65170,8 +65930,11 @@
    "where": [
     "game/enemies/EnemyPackage.cpp",
     "game/gameplay/BeamRenderer.cpp",
+    "game/gameplay/entities/LiquidZones.cpp",
     "game/levels/ObjectTypes.cpp",
-    "game/raid/AsterionHeartRoutine.cpp"
+    "game/raid/AsterionHeartRoutine.cpp",
+    "ui/screens/RaidGameScene.cpp",
+    "ui/screens/RaidMarkArt.cpp"
    ]
   },
   {
@@ -66554,6 +67317,12 @@
    ]
   },
   {
+   "fr": "Portail vers : Arène du Colosse de givre (il s'ouvre quand le monde est réparé)",
+   "where": [
+    "data/raids/horloger/glacier/zone_1.json"
+   ]
+  },
+  {
    "fr": "Portail vers : Arène du Jardinier (il s'ouvre quand le monde est réparé)",
    "where": [
     "data/raids/horloger/serre/zone_1.json"
@@ -67526,12 +68295,14 @@
   {
    "fr": "Premier étage, est",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
    "fr": "Premier étage, ouest",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -67637,6 +68408,7 @@
   {
    "fr": "Pressoir : Interagir lance sa réparation. Défendez-le jusqu'au bout : trop abîmé, la réparation recule.",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -68345,6 +69117,14 @@
    ]
   },
   {
+   "fr": "Préparation de l'affichage",
+   "where": [
+    "ui/screens/ReplayScene.cpp",
+    "ui/screens/SobMontageScene.cpp",
+    "ui/screens/SpectateScene.cpp"
+   ]
+  },
+  {
    "fr": "Préparation de l'envoi…",
    "where": [
     "ui/screens/AdminBackups.cpp"
@@ -68384,6 +69164,14 @@
    "fr": "Préparation du départ lancé…",
    "where": [
     "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Préparation du niveau",
+   "where": [
+    "ui/screens/ReplayScene.cpp",
+    "ui/screens/SobMontageScene.cpp",
+    "ui/screens/SpectateScene.cpp"
    ]
   },
   {
@@ -68594,6 +69382,7 @@
     "data/raids/asterion/jambe_gauche/armory_lair.json",
     "data/raids/asterion/torse/armory.json",
     "data/raids/asterion/torse/armory_lair.json",
+    "data/raids/horloger/glacier/armory_lair.json",
     "data/raids/horloger/serre/armory_lair.json"
    ]
   },
@@ -69445,12 +70234,14 @@
   {
    "fr": "Quatrième étage, est",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
    "fr": "Quatrième étage, ouest",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -69631,6 +70422,25 @@
   },
   {
    "fr": "Quittez la graine avant qu'elle pousse. Un allié saisi : brisez le nœud, c'est un sauvetage pour vous. Montez sur les lianes, cachez-vous derrière elles.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Quittez la ligne de ses éclats, libérez qui il gèle, relancez ses 4 balanciers ensemble pour briser sa carapace.",
+   "where": [
+    "data/raids/essais/colosse/zone_1.json",
+    "data/raids/horloger/glacier/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Quittez la ligne de vos éclats pendant qu'ils sont suspendus : ils partent là où vous étiez.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Quittez la marque avant qu'il touche le sol : il tombe lentement, vous avez le temps.",
    "where": [
     "data/raids/horloger_sheets.json"
    ]
@@ -70210,6 +71020,12 @@
    ]
   },
   {
+   "fr": "Raid « L'Horloger » : le Glacier de Demain ouvre au Dôme. Cinq étages autour d'un grand sablier à réparer, où la neige tombe au ralenti : flocons porteurs, sabliers gelés qui figent les ennemis et leurs tirs, champs où le temps ralentit, glace qui glisse et avalanche au ralenti.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Raid « L'Horloger » : le Jardinier garde la Serre d'Avant. Ses cisailles balaient l'arène, ses graines deviennent des lianes en deux secondes, ses ronces avancent depuis les murs, puis il accélère le temps de toute la serre.",
    "where": [
     "data/news/changelog.json"
@@ -70232,6 +71048,12 @@
   },
   {
    "fr": "Raids (tests) : plans de combat des joueurs simulés par Gigaboss ; ils gardent ceux qui tiennent les places d'une carapace, se tiennent au-dessus de l'acide de Voidworm et des ondes de Heartbreaker, attendent loin d'un Gigaboss blindé, ne réaniment plus sous l'acide, prennent d'un saut les orbes de vie suspendus, s'écartent des rayons sans quitter leur plaque, gardent chacun leur miroir, changent d'étage avant les balayages de Dreadfang ; leurs choix ne dépendent plus que de la partie (même combat sur chaque ordinateur) ; Voidworm et Heartbreaker tombent maintenant sous les joueurs simulés seuls.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Raids : au réveil d'un gigaboss, la carte de son arène ne recouvre plus son grand titre ni sa description, et les bulles d'aide restent dessous.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -70328,6 +71150,12 @@
   },
   {
    "fr": "Raids : les joueurs simulés contre Pyroclast tirent au-dessus de sa marée de magma, évitent la fosse de l'antichambre et ferment ses évents à tour de rôle quand ils sont peu nombreux.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Raids : les marques des gigaboss ne sont plus des rectangles ni des traits : zones en nappes animées (vent, gravité, sol fissuré, acide, chaleur, plasma, brume dorée), cibles en sceaux de runes qui se remplissent, regards et chaînes texturés, lumière de l'œil de Skullmaw, cisailles d'acier et cadran de laiton du Jardinier, flèche de Graviton.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -70573,6 +71401,12 @@
    ]
   },
   {
+   "fr": "Ralenti",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Ralenti temporel",
    "where": [
     "data/powers/time_slow.json",
@@ -70732,7 +71566,15 @@
   {
    "fr": "Rapporter les rouages du deuxième étage",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Rapporter les rouages du deuxième étage (Est) au mécanisme du puits",
+   "where": [
+    "data/raids/horloger/glacier/branch.json",
+    "data/raids/horloger/glacier/zone_1.json"
    ]
   },
   {
@@ -70753,6 +71595,19 @@
    "where": [
     "data/raids/horloger/serre/branch.json",
     "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Rapporter les rouages du troisième étage",
+   "where": [
+    "data/raids/horloger/glacier/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Rapporter les rouages du troisième étage (Ouest) au mécanisme du puits",
+   "where": [
+    "data/raids/horloger/glacier/branch.json",
+    "data/raids/horloger/glacier/zone_1.json"
    ]
   },
   {
@@ -72449,6 +73304,24 @@
    ]
   },
   {
+   "fr": "Relancer un balancier",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Relancez ensemble ses quatre balanciers gelés : sa carapace éclate, il tombe à genoux et son sablier est à nu. Sa vie est partagée par tous les groupes.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Relancez le balancier, ou écartez-vous de sa colonne quand sa glace se fêle.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Relations",
    "where": [
     "editors/level_editor/LevelEditorPanels.cpp"
@@ -72639,7 +73512,15 @@
   {
    "fr": "Remonter les clés du cinquième étage",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Remonter les clés du cinquième étage (Est, toutes en même temps)",
+   "where": [
+    "data/raids/horloger/glacier/branch.json",
+    "data/raids/horloger/glacier/zone_1.json"
    ]
   },
   {
@@ -72652,7 +73533,15 @@
   {
    "fr": "Remonter les clés du premier étage",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Remonter les clés du premier étage (Est, toutes en même temps)",
+   "where": [
+    "data/raids/horloger/glacier/branch.json",
+    "data/raids/horloger/glacier/zone_1.json"
    ]
   },
   {
@@ -72660,6 +73549,19 @@
    "where": [
     "data/raids/horloger/serre/branch.json",
     "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Remonter les clés du quatrième étage",
+   "where": [
+    "data/raids/horloger/glacier/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Remonter les clés du quatrième étage (Ouest, toutes en même temps)",
+   "where": [
+    "data/raids/horloger/glacier/branch.json",
+    "data/raids/horloger/glacier/zone_1.json"
    ]
   },
   {
@@ -72708,6 +73610,7 @@
   {
    "fr": "Remontoirs : frappez chaque clé avant que son ressort se vide. Il faut qu'elles soient toutes remontées en même temps.",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -73120,6 +74023,12 @@
    "fr": "replay différent de celui du serveur",
    "where": [
     "game/tas/TasOnline.cpp"
+   ]
+  },
+  {
+   "fr": "Replay du TAS illisible : {0}",
+   "where": [
+    "ui/screens/ReplayScene.cpp"
    ]
   },
   {
@@ -74026,6 +74935,7 @@
     "ui/screens/GiftsScene.cpp",
     "ui/screens/HorlogerDome.cpp",
     "ui/screens/LevelPowerKeysScene.cpp",
+    "ui/screens/LoadingScreen.cpp",
     "ui/screens/OnlineAccountScene.cpp",
     "ui/screens/PowerGuideScene.cpp",
     "ui/screens/RaidEventScene.cpp",
@@ -74156,6 +75066,12 @@
    "fr": "Retour vers : La Serre d'Avant",
    "where": [
     "data/raids/horloger/serre/armory_lair.json"
+   ]
+  },
+  {
+   "fr": "Retour vers : Le Glacier de Demain",
+   "where": [
+    "data/raids/horloger/glacier/armory_lair.json"
    ]
   },
   {
@@ -75180,6 +76096,12 @@
    ]
   },
   {
+   "fr": "Ruée sur les poings",
+   "where": [
+    "data/enemies/colosse_givre.json"
+   ]
+  },
+  {
    "fr": "Ruée vers l'or",
    "where": [
     "data/achievements/achievements.json"
@@ -76066,6 +76988,12 @@
    ]
   },
   {
+   "fr": "réparer Le Glacier de Demain (toutes ses missions)",
+   "where": [
+    "data/raids/horloger/glacier/branch.json"
+   ]
+  },
+  {
    "fr": "réparer le monde (toutes ses missions)",
    "where": [
     "game/raid/RaidBranch.cpp"
@@ -76109,6 +77037,12 @@
   },
   {
    "fr": "Répartissez-vous dès sa deuxième phase : les autres gardent les porteurs, puis frappent son balancier dès qu'il tombe.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Répartissez-vous dès sa deuxième phase : les autres libèrent les gelés, puis tous frappent son sablier dès qu'il tombe à genoux.",
    "where": [
     "data/raids/horloger_sheets.json"
    ]
@@ -77246,6 +78180,18 @@
    ]
   },
   {
+   "fr": "SABLIER",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Sablier du Colosse",
+   "where": [
+    "data/enemies/colosse_givre_sablier.json"
+   ]
+  },
+  {
    "fr": "Sablier gelé",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -77255,6 +78201,14 @@
    "fr": "Sablier gelé frappé : le temps se fige",
    "where": [
     "game/levels/EventSystem.cpp"
+   ]
+  },
+  {
+   "fr": "Sablier retourné",
+   "where": [
+    "data/raids/essais/colosse/zone_1.json",
+    "data/raids/horloger/glacier/zone_2.json",
+    "game/raid/ColosseRoutine.h"
    ]
   },
   {
@@ -78155,6 +79109,12 @@
    ]
   },
   {
+   "fr": "Schéma animé · annonce {0} s, puis ×{1} dans le cercle",
+   "where": [
+    "ui/screens/RaidSheetSketch.cpp"
+   ]
+  },
+  {
    "fr": "Schéma animé · annonce {0} s, quittez la marque",
    "where": [
     "ui/screens/RaidSheetSketch.cpp"
@@ -78173,6 +79133,18 @@
    ]
   },
   {
+   "fr": "Schéma animé · il suit {0} s, gèle ; frappez la glace",
+   "where": [
+    "ui/screens/RaidSheetSketch.cpp"
+   ]
+  },
+  {
+   "fr": "Schéma animé · il tombe en {0} s : quittez sa marque",
+   "where": [
+    "ui/screens/RaidSheetSketch.cpp"
+   ]
+  },
+  {
    "fr": "Schéma animé · le faisceau balaie l'arène en {0} s",
    "where": [
     "ui/screens/RaidSheetSketch.cpp"
@@ -78186,6 +79158,12 @@
   },
   {
    "fr": "Schéma animé · suit {0} s, se fige {1} s, tire",
+   "where": [
+    "ui/screens/RaidSheetSketch.cpp"
+   ]
+  },
+  {
+   "fr": "Schéma animé · suspendus {0} s, puis tous ensemble : quittez leur ligne",
    "where": [
     "ui/screens/RaidSheetSketch.cpp"
    ]
@@ -78705,6 +79683,7 @@
   {
    "fr": "segment",
    "where": [
+    "game/enemies/GuardianAttacks.cpp",
     "game/ghost/StartPosStore.cpp",
     "ui/screens/PauseScene.cpp",
     "ui/screens/SegmentsScene.cpp",
@@ -79393,6 +80372,12 @@
    "fr": "Ses yeux s'allumèrent et se mirent à tourner, comme des rouages.",
    "where": [
     "data/raids/asterion_balancier.json"
+   ]
+  },
+  {
+   "fr": "Ses {0} balanciers relancés ensemble brisent sa carapace",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -80659,6 +81644,12 @@
    ]
   },
   {
+   "fr": "Son dernier grain de sable : tenez bon !",
+   "where": [
+    "data/enemies/colosse_givre.json"
+   ]
+  },
+  {
    "fr": "Son dernier reflux : tenez bon !",
    "where": [
     "data/enemies/voidworm.json"
@@ -80810,6 +81801,25 @@
    ]
   },
   {
+   "fr": "Son sablier se brise : il le retourne et tout ralentit autour de lui !",
+   "where": [
+    "data/raids/essais/colosse/zone_1.json",
+    "data/raids/horloger/glacier/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Son sablier se brise : le Colosse le retourne et tout ralentit autour de lui !",
+   "where": [
+    "data/enemies/colosse_givre.json"
+   ]
+  },
+  {
+   "fr": "Son souffle gèle un joueur, que ses alliés libèrent en frappant sa glace",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Son talon fend le sol : la forge s'ouvre sous l'arène, ses entraves se verrouillent !",
    "where": [
     "data/raids/asterion/jambe_droite/zone_8.json"
@@ -80898,6 +81908,12 @@
    "fr": "Sortez de la ligne du rayon pendant l'annonce.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Sortez du cercle pendant qu'il lève son sablier ; ralenti, gardez vos distances et votre bouclier.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -81019,6 +82035,21 @@
     "data/enemies/echo_crucible_heart.json",
     "data/enemies/echo_magmaroth.json",
     "data/enemies/magmaroth.json"
+   ]
+  },
+  {
+   "fr": "Souffle de givre",
+   "where": [
+    "data/raids/essais/colosse/zone_1.json",
+    "data/raids/horloger/glacier/zone_2.json",
+    "data/raids/horloger_sheets.json",
+    "game/raid/ColosseRoutine.h"
+   ]
+  },
+  {
+   "fr": "Souffle de givre : quittez sa marque dès qu'elle se fige.",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
    ]
   },
   {
@@ -83080,6 +84111,12 @@
    ]
   },
   {
+   "fr": "Suspendus",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Suspension",
    "where": [
     "game/powers/PowerStats.cpp"
@@ -84672,6 +85709,7 @@
   {
    "fr": "Tenir les plaques du cinquième étage",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -84683,8 +85721,16 @@
    ]
   },
   {
+   "fr": "Tenir les plaques du cinquième étage (Ouest) et actionner le levier",
+   "where": [
+    "data/raids/horloger/glacier/branch.json",
+    "data/raids/horloger/glacier/zone_1.json"
+   ]
+  },
+  {
    "fr": "Tenir les plaques du premier étage",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -84696,9 +85742,24 @@
    ]
   },
   {
+   "fr": "Tenir les plaques du premier étage (Ouest) et actionner le levier",
+   "where": [
+    "data/raids/horloger/glacier/branch.json",
+    "data/raids/horloger/glacier/zone_1.json"
+   ]
+  },
+  {
    "fr": "Tenir les plaques du troisième étage",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Tenir les plaques du troisième étage (Est) et actionner le levier",
+   "where": [
+    "data/raids/horloger/glacier/branch.json",
+    "data/raids/horloger/glacier/zone_1.json"
    ]
   },
   {
@@ -85502,7 +86563,11 @@
     "data/raids/asterion/torse/zone_6.json",
     "data/raids/asterion/torse/zone_7.json",
     "data/raids/asterion/torse/zone_8.json",
+    "data/raids/essais/colosse/zone_1.json",
     "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/horloger/glacier/armory_lair.json",
+    "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/glacier/zone_2.json",
     "data/raids/horloger/serre/armory_lair.json",
     "data/raids/horloger/serre/zone_1.json",
     "data/raids/horloger/serre/zone_2.json",
@@ -86242,6 +87307,12 @@
    "where": [
     "data/achievements/achievements.json",
     "ui/online/RaidMenu.cpp"
+   ]
+  },
+  {
+   "fr": "Titan : presses, tapis et missiles dessinés (tiges, têtes, réticules, fumée). Phénix : colonnes de lumière, plumes et voile de cendre texturés. Liche : runes, murs d'os, âmes et os dessinés.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -87053,6 +88124,7 @@
   {
    "fr": "Tous les joueurs présents sont prêts : en route vers l'arène !",
    "where": [
+    "data/raids/horloger/glacier/armory_lair.json",
     "data/raids/horloger/serre/armory_lair.json"
    ]
   },
@@ -87508,6 +88580,12 @@
    ]
   },
   {
+   "fr": "Toutes les {0} s (phases 1 / 2 / 3), des éclats de glace se forment autour de chaque joueur en jeu ({1} chacun, phases 1 / 2 / 3), visent l'endroit où il se tient et restent suspendus {2} s ; puis ils partent tous en même temps, en ligne droite, à {3} px/s : un mur les arrête.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Toutes les {0} s (phases 1 / 2 / 3), ses cisailles s'ouvrent vers un joueur : un coin part de leur charnière, long de {1} px, annoncé {2} s ; puis ses lames se referment en {3} s sur son milieu et coupent qui s'y trouve. À partir de la phase {4}, deux coups, vers deux joueurs.",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -87517,6 +88595,12 @@
    "fr": "Toutes les {0} s (phases 1 / 2 / 3), son pied frappe le sol, annoncé {1} s avant (son talon levé) : deux ondes de {2} px de haut filent de ses pieds vers les deux murs, à {3} px/s. À partir de sa phase {4}, une deuxième paire les suit.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Toutes les {0} s (phases 1 / 2 / 3), son souffle suit un joueur pendant {1} s, se fige {2} s, puis gèle qui se trouve au bout (un mur entre lui et le joueur l'en protège) : le joueur gelé est tenu dans un bloc de glace et blessé toutes les {3} s, jusqu'à ce que ses alliés brisent la glace en la frappant ou qu'elle fonde au bout de {4} s. Deux joueurs à la fois en phase 3 ; jamais tous les joueurs.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -88205,12 +89289,14 @@
   {
    "fr": "Troisième étage, est",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
    "fr": "Troisième étage, ouest",
    "where": [
+    "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -88694,6 +89780,12 @@
    ]
   },
   {
+   "fr": "Téléchargement du replay",
+   "where": [
+    "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
    "fr": "Téléchargement du replay impossible",
    "where": [
     "game/online/ReplayDownloads.cpp"
@@ -88706,8 +89798,7 @@
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/RaceScene.cpp",
-    "ui/screens/ReplayDownloadUi.cpp",
-    "ui/screens/ReplayScene.cpp"
+    "ui/screens/ReplayDownloadUi.cpp"
    ]
   },
   {
@@ -89054,6 +90145,12 @@
    "fr": "Un allié est cloué au sol : brisez la griffe qui le tient ({0}).",
    "where": [
     "game/raid/DreadfangRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Un allié est gelé : frappez sa glace pour le libérer ({0}).",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
    ]
   },
   {
@@ -89574,6 +90671,12 @@
    ]
   },
   {
+   "fr": "Un flocon géant tombe au ralenti sur chacun, puis écrase le sol",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Un gain ne compte que s'il tient jusqu'à l'arrivée",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -89712,6 +90815,12 @@
    "fr": "Un joueur par ancre, au même moment : deux au sol, une en hauteur. Avec peu de joueurs, une chaîne tient plus longtemps : × {0} à deux, × {1} seul.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Un joueur par balancier : deux au sol, deux en hauteur près des murs. Avec peu de joueurs, un balancier tient plus longtemps : × {0} à deux, × {1} seul.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -91902,60 +93011,70 @@
   {
    "fr": "Vaincre l'embuscade du cinquième étage (Est, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
    ]
   },
   {
    "fr": "Vaincre l'embuscade du cinquième étage (Ouest, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
    ]
   },
   {
    "fr": "Vaincre l'embuscade du deuxième étage (Est, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
    ]
   },
   {
    "fr": "Vaincre l'embuscade du deuxième étage (Ouest, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
    ]
   },
   {
    "fr": "Vaincre l'embuscade du premier étage (Est, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
    ]
   },
   {
    "fr": "Vaincre l'embuscade du premier étage (Ouest, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
    ]
   },
   {
    "fr": "Vaincre l'embuscade du quatrième étage (Est, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
    ]
   },
   {
    "fr": "Vaincre l'embuscade du quatrième étage (Ouest, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
    ]
   },
   {
    "fr": "Vaincre l'embuscade du troisième étage (Est, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
    ]
   },
   {
    "fr": "Vaincre l'embuscade du troisième étage (Ouest, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
    ]
   },
@@ -92008,6 +93127,24 @@
     "data/raids/asterion/jambe_droite/branch.json",
     "data/raids/asterion/jambe_gauche/branch.json",
     "data/raids/asterion/torse/branch.json"
+   ]
+  },
+  {
+   "fr": "Vaincre le Colosse de givre",
+   "where": [
+    "data/raids/essais/colosse/branch.json"
+   ]
+  },
+  {
+   "fr": "Vaincre Le Colosse de givre (une seule fois pour tous)",
+   "where": [
+    "data/raids/horloger/glacier/branch.json"
+   ]
+  },
+  {
+   "fr": "Vaincre le Colosse de givre · {0} : quittez la ligne de ses éclats, libérez qui il gèle.",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
    ]
   },
   {
@@ -93298,6 +94435,12 @@
    ]
   },
   {
+   "fr": "Vestiaire de l'arène : ajustez vos pouvoirs pour Le Colosse de givre. Sautez sur une tablette ; quatre au plus.",
+   "where": [
+    "data/raids/horloger/glacier/armory_lair.json"
+   ]
+  },
+  {
    "fr": "Vestiaire de l'arène : ajustez vos pouvoirs pour Le Jardinier. Sautez sur une tablette ; quatre au plus.",
    "where": [
     "data/raids/horloger/serre/armory_lair.json"
@@ -93662,6 +94805,12 @@
    "fr": "Visiteur",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Visé, quittez sa marque dès qu'elle se fige, ou mettez un mur entre son souffle et vous. Un allié gelé : frappez sa glace, c'est un sauvetage pour vous.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -100974,6 +102123,12 @@
    ]
   },
   {
+   "fr": "{0} s au plus",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "{0} s'est désinscrit de {1}",
    "where": [
     "server/src/notifications.ts"
@@ -102848,6 +104003,12 @@
    ]
   },
   {
+   "fr": "« Regarder le TAS », un replay, un record en ligne, une comparaison, un montage des meilleurs segments ou la partie d'un ami s'ouvrent tout de suite sur un écran de chargement : une vraie barre de progression, l'étape en cours (« Avance jusqu'à 0:42,5 »…) et « Annuler ». Le niveau se prépare hors du fil principal : l'écran ne fige plus.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "« Regarder » (SOCIAL › Amis) suit maintenant un ami en raid (Asterion : raid de clan ou événement mondial) ou dans un salon de coopération en ligne : la partie de son groupe rejouée depuis le relais, caméra sur l'ami, ◀ ▶ pour ses coéquipiers, caméra libre ; mêmes règles que pour la partie solo, et l'ami n'est jamais prévenu.",
    "where": [
     "data/news/changelog.json"
@@ -103270,6 +104431,12 @@
    ]
   },
   {
+   "fr": "× {0}, {1} s",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "× {0}, × {1} en emballement",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -103400,6 +104567,18 @@
    "fr": "À genou : sa rotule et ses coutures (× 2)",
    "where": [
     "game/raid/bots/TacticTitanus.cpp"
+   ]
+  },
+  {
+   "fr": "À genoux",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "À genoux : son sablier (× 2)",
+   "where": [
+    "game/raid/bots/TacticColosse.cpp"
    ]
   },
   {
@@ -103556,6 +104735,18 @@
   },
   {
    "fr": "À partir de la phase {0}, le temps de la serre va × {1} plus vite : ses coups, ses tirs, ses lianes, ses ronces, ses cisailles et ses plateformes ; toutes les {2} s, un tic-tac qui s'emballe annonce {3} s à l'avance un emballement de {4} s à × {5}. Vous gardez votre temps ; le Ralenti freine la serre. Quand son ressort se bloque, le temps reprend son cours.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "À partir de la phase {0}, toutes les {1} s (phases 1 / 2 / 3), un flocon géant tombe au ralenti au-dessus de chaque joueur en jeu, sur le sol sous lui : il met {2} s à tomber, puis écrase {3} px de chaque côté de sa marque.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "À partir de la phase {0}, toutes les {1} s, il lève son sablier et le retourne : un cercle de temps ralenti de {2} px s'étend autour de lui, annoncé {3} s ; qui est dedans quand il le retourne est ralenti (× {4}) pendant {5} s.",
    "where": [
     "data/raids/horloger_sheets.json"
    ]
@@ -104738,6 +105929,21 @@
    "where": [
     "saves/HudLayout.cpp",
     "ui/screens/TasSheetScene.cpp"
+   ]
+  },
+  {
+   "fr": "Éclats suspendus",
+   "where": [
+    "data/raids/essais/colosse/zone_1.json",
+    "data/raids/horloger/glacier/zone_2.json",
+    "data/raids/horloger_sheets.json",
+    "game/raid/ColosseRoutine.h"
+   ]
+  },
+  {
+   "fr": "Éclats suspendus : ils partiront tous ensemble, quittez leur ligne.",
+   "where": [
+    "game/raid/ColosseRoutine.cpp"
    ]
   },
   {

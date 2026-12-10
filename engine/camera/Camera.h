@@ -55,6 +55,8 @@ public:
     bool scriptBusy() const;
 
     void addTrauma(float amount);
+    /// The shake to come (0 to 1, eased away in fixedUpdate); display only.
+    float trauma() const { return trauma_; }
     void setShakeEnabled(float scale) { shakeScale_ = scale; }
     void setZoom(float z) { zoom_ = baseZoom_ = z; }
     float zoom() const { return zoom_; }
@@ -66,6 +68,8 @@ public:
     /// Interpolated view for rendering.
     WorldView view(int screenW, int screenH, float alpha) const;
     Rect visibleArea(int screenW, int screenH) const;
+    /// What the last view drawn showed (the screen size of the last view(); 1920 × 1080 before any).
+    Rect lastVisibleArea() const { return visibleArea(lastScreenW_, lastScreenH_); }
     /// Zoom showing the whole of `area` on the current screen shape.
     float fitZoom(const Rect& area) const;
 

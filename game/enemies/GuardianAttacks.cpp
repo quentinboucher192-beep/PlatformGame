@@ -12,8 +12,10 @@
 #include "engine/physics/Collision.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/enemies/Enemy.h"
+#include "game/gameplay/AttackFx.h"
 #include "game/gameplay/BeamRenderer.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/LiquidBody.h"
 
 namespace cosmic {
 
@@ -44,12 +46,9 @@ float angleDiff(float a, float b) {
     return d;
 }
 
+/// The dotted lines of old, drawn as soft dashes (game/gameplay/AttackFx.h).
 void dashedLine(Renderer& r, Vec2 a, Vec2 b, Color c, float thicknessPx, float dash = 10.0f, float gap = 7.0f) {
-    Vec2 d = b - a;
-    float len = d.length();
-    if (len < 0.5f) return;
-    Vec2 u = d / len;
-    for (float s = 0.0f; s < len; s += dash + gap) r.drawWorldLine(a + u * s, a + u * std::min(len, s + dash), c, thicknessPx, BlendMode::Additive);
+    dashedGlow(r, a, b, c, thicknessPx, dash, gap);
 }
 
 const AnimationClip* fxClip(const AnimationSetPtr& fx, const char* name) { return fx && fx->texture ? fx->clip(name) : nullptr; }
@@ -61,6 +60,54 @@ void drawClip(RenderContext& ctx, const AnimationSetPtr& fx, const AnimationClip
     float k = size / static_cast<float>(std::max(fx->frameWidth, fx->frameHeight));
     Rect dst = Rect::fromCenter(center, {fx->frameWidth * k, fx->frameHeight * k});
     ctx.r.drawWorldTexture(*fx->texture, &src, dst, tint, BlendMode::Alpha, false, angleDeg);
+}
+
+/// A frame of a clip at its own size times `scale`, its top left at `topLeft` (2.128).
+void drawClipAt(RenderContext& ctx, const AnimationSetPtr& fx, const AnimationClip* c, int frame, Vec2 topLeft, Color tint = Color::white(),
+                bool flip = false, float scale = 1.0f) {
+    const int n = std::max(1, c->frameCount());
+    Rect src = fx->frameRect(*c, ((frame % n) + n) % n);
+    ctx.r.drawWorldTexture(*fx->texture, &src, {topLeft.x, topLeft.y, fx->frameWidth * scale, fx->frameHeight * scale}, tint, BlendMode::Alpha,
+                           flip);
+}
+
+/// The ring with one opening (« Onde », 13 bosses): its own tiles (animations/eclipse_ring.json,
+/// made for it in 2.19), `segment` laid along the circle, each turned to its tangent (the top of
+/// the tile outside), `edge` closing the band at both lips of the opening; a soft violet halo
+/// under it. Thin and faint while it is announced. 2.128 (before: up to 288 lines).
+void drawEclipseRing(RenderContext& ctx, AttackFx& afx, Vec2 c, float r, float angle, float gapHalf, bool tele, float prog) {
+    if (r < 2.0f) return;
+    const float thick = kRingThickness * (tele ? 0.55f : 1.0f);
+    afx.halo(c, r, thick * 2.2f, tele ? Color{150, 90, 230, static_cast<uint8_t>(70 + 110 * prog)} : Color{170, 100, 255, 150});
+    auto ring = ctx.res.animation("animations/eclipse_ring.json");
+    const AnimationClip* seg = fxClip(ring, "segment");
+    const AnimationClip* edge = fxClip(ring, "edge");
+    if (!seg) return;
+    const float k = thick / 10.0f;  // the band is 10 px of its 16 px tile
+    const float tile = 16.0f * k;
+    const float half = std::min(tile * 0.5f / r, gapHalf);  // the half of an edge tile, in radians
+    const float start = angle + gapHalf + half, span = 2.0f * kPi - 2.0f * gapHalf - 2.0f * half;
+    const Color tint{255, 255, 255, static_cast<uint8_t>(tele ? 120 + 135 * prog : 255)};
+    const int base = static_cast<int>(ctx.time * 12.0f);
+    if (span > 0.0f) {
+        const int n = std::max(1, static_cast<int>(std::ceil(span * r / tile)));
+        const float step = span / static_cast<float>(n);
+        const float len = step * r + 0.6f;  // a hair of overlap: no seam
+        for (int i = 0; i < n; ++i) {
+            const float th = start + step * (static_cast<float>(i) + 0.5f);
+            const Rect src = ring->frameRect(*seg, (base + i) % std::max(1, seg->frameCount()));
+            ctx.r.drawWorldTexture(*ring->texture, &src, Rect::fromCenter(c + Vec2::fromAngle(th) * r, {len, tile}), tint, BlendMode::Alpha, false,
+                                   radToDeg(th) + 90.0f);
+        }
+    }
+    if (!edge) return;
+    // The lips: the band ends with its cap facing the opening (mirrored at the start).
+    for (int side = 0; side < 2; ++side) {
+        const float th = side == 0 ? angle + gapHalf : angle - gapHalf + 2.0f * kPi;
+        const Rect src = ring->frameRect(*edge, base % std::max(1, edge->frameCount()));
+        ctx.r.drawWorldTexture(*ring->texture, &src, Rect::fromCenter(c + Vec2::fromAngle(th) * r, {tile, tile}), tint, BlendMode::Alpha, side == 0,
+                               radToDeg(th) + 90.0f);
+    }
 }
 }  // namespace
 
@@ -643,6 +690,7 @@ void Enemy::renderGuardian(RenderContext& ctx, float prog) const {
     const Color warn{255, 77, 109, static_cast<uint8_t>(80 + 140 * prog)};
     auto fx = ctx.res.animation("animations/projectiles.json");
     const float t = attackClock_;
+    AttackFx afx(ctx);  // 2.128: every mark a texture
     switch (a.type) {
         case AttackType::Tracker: {
             if (tele) {
@@ -650,66 +698,95 @@ void Enemy::renderGuardian(RenderContext& ctx, float prog) const {
                 break;
             }
             const float travel = travelOf(a);
+            auto rootFx = ctx.res.animation("animations/root_spike.json");  // art 2.19: its own sheet
             if (!burst_) {
-                // The bump in the ground; it shakes and glows red just before bursting.
+                // The bump running under the ground (its `travel` clip); it shakes and glows red
+                // just before bursting.
                 bool warning = t >= travel;
                 float shake = warning ? dmath::sin(ctx.time * 60.0f) * 1.5f : 0.0f;
                 Vec2 c = markPos_ + Vec2{shake, 0.0f};
-                ctx.r.fillWorldCircle(c + Vec2{0, 1.0f}, 9.0f, Color{92, 60, 38, 255});
-                ctx.r.fillWorldCircle(c + Vec2{0, -1.0f}, 5.0f, Color{140, 95, 60, 255});
+                if (const AnimationClip* bump = fxClip(rootFx, "travel"))
+                    drawClipAt(ctx, rootFx, bump, static_cast<int>(ctx.time * 10.0f), {c.x - rootFx->pivot.x, c.y - rootFx->pivot.y + 2.0f},
+                               Color::white(), facing < 0.0f);
                 if (warning) ctx.r.drawWorldGlow(c, 26.0f, warn);
             } else if (t < travel + kTrackerWarn + kTrackerBurst) {
-                float half = orDefault(a.radius, 16.0f), h = orDefault(a.height, 44.0f);
+                float h = orDefault(a.height, 44.0f);
                 float k = std::min(1.0f, (t - travel - kTrackerWarn) / 0.08f);
-                auto rootFx = ctx.res.animation("animations/root_spike.json");  // art 2.19: its own sheet
-                if (const AnimationClip* c = fxClip(rootFx, "erupt")) {
-                    drawClip(ctx, rootFx, c, markPos_ + Vec2{0, -h * k * 0.5f}, h * k);
-                } else {
-                    // A root spike: stacked slabs narrowing to a point, a violet glow at its tip.
-                    const int n = 8;
-                    for (int i = 0; i < n; ++i) {
-                        float y0 = markPos_.y - h * k * static_cast<float>(i + 1) / n;
-                        float hw = half * (1.0f - static_cast<float>(i) / n);
-                        ctx.r.fillWorldRect({markPos_.x - hw, y0, hw * 2.0f, h * k / n + 0.5f}, Color{120, 80, 48, 255});
-                    }
-                    ctx.r.drawWorldGlow(markPos_ + Vec2{0, -h * k}, 10.0f, Color{176, 140, 255, 200});
-                }
+                if (const AnimationClip* c = fxClip(rootFx, "erupt")) drawClip(ctx, rootFx, c, markPos_ + Vec2{0, -h * k * 0.5f}, h * k);
+                ctx.r.drawWorldGlow(markPos_ + Vec2{0, -h * k}, 10.0f, Color{176, 140, 255, 160});
                 ctx.lights.add(markPos_ + Vec2{0, -h * 0.5f}, 60.0f, Color{180, 140, 255, 255});
             }
             break;
         }
         case AttackType::Cage:
             if (tele) {
+                // Where each wall will rise: a sigil on the ground, a dotted thread up its height,
+                // the bramble showing through (its `rise` clip, faint).
                 float h = orDefault(a.height, 136.0f);
+                auto thornFx = ctx.res.animation("animations/thorn_wall.json");
+                const AnimationClip* rise = fxClip(thornFx, "rise");
                 for (const Vec2& b : path_) {
-                    ctx.r.fillWorldRect({b.x - 8.0f, b.y - 3.0f, 16.0f, 3.0f}, warn, BlendMode::Additive);
-                    dashedLine(ctx.r, b, b + Vec2{0, -h * prog}, warn, 2.0f * s);
+                    afx.groundMark(AttackFx::kSigil, b + Vec2{0.0f, -2.0f}, 12.0f + 4.0f * prog, warn);
+                    afx.dashed(b, b + Vec2{0, -h * prog}, 7.0f, warn, 10.0f, 7.0f, -ctx.time * 30.0f);
+                    if (rise) {
+                        const int f = std::min(rise->frameCount() - 1, static_cast<int>(prog * static_cast<float>(rise->frameCount())));
+                        drawClipAt(ctx, thornFx, rise, f, {b.x - thornFx->pivot.x * 0.6f, b.y - thornFx->pivot.y * 0.6f},
+                                   Color{255, 255, 255, static_cast<uint8_t>(40 + 80 * prog)}, false, 0.6f);
+                    }
                     ctx.r.drawWorldGlow(b, 18.0f, warn.withAlpha(static_cast<uint8_t>(50 + 80 * prog)));
                 }
             }
             break;
         case AttackType::Vortex:
             if (tele) {
+                // The air rushing in: rings of light closing on it, a swirl turning round it.
                 for (int k = 0; k < 6; ++k) {
-                    float r = 120.0f * (1.0f - std::fmod(ctx.time * 1.5f + k / 6.0f, 1.0f)) + 20.0f;
-                    ctx.r.drawWorldCircle(box.center(), r, Color{200, 160, 255, static_cast<uint8_t>(40 + 50 * prog)}, 1.5f * s);
+                    float ph = std::fmod(ctx.time * 1.5f + k / 6.0f, 1.0f);
+                    float r = 120.0f * (1.0f - ph) + 20.0f;
+                    afx.halo(box.center(), r, 3.0f, Color{200, 160, 255, static_cast<uint8_t>((40 + 60 * prog) * std::min(1.0f, ph * 4.0f))});
                 }
+                const float sw = 150.0f + 30.0f * prog;
+                afx.soft(AttackFx::Soft::Swirl, 0, box.center(), {sw, sw}, Color{200, 160, 255, static_cast<uint8_t>(30 + 70 * prog)},
+                         BlendMode::Additive, -ctx.time * 220.0f);
             }
             break;
         case AttackType::Mirror:
             if (tele) {
                 for (const Vec2& p : path_) {
                     ctx.r.drawWorldGlow(p + Vec2{0, -box.h * 0.5f}, box.h * 0.8f, Color{160, 230, 255, static_cast<uint8_t>(60 + 120 * prog)});
-                    dashedLine(ctx.r, box.center(), p + Vec2{0, -box.h * 0.5f}, Color{190, 240, 255, static_cast<uint8_t>(60 + 100 * prog)}, 1.5f * s, 6.0f, 6.0f);
+                    afx.dashed(box.center(), p + Vec2{0, -box.h * 0.5f}, 6.0f, Color{190, 240, 255, static_cast<uint8_t>(60 + 100 * prog)}, 6.0f, 6.0f,
+                               ctx.time * 24.0f);
+                    afx.soft(AttackFx::Soft::Spark, afx.frameAt(AttackFx::Soft::Spark, 10.0f), p + Vec2{0, -box.h * 0.5f}, {box.h * 0.9f, box.h * 0.9f},
+                             Color{220, 248, 255, static_cast<uint8_t>(60 + 140 * prog)});
                 }
             }
             break;
         case AttackType::FrostFloor:
             if (tele) {
-                // Frost creeps out from its feet across the floor.
+                // Frost creeps out from its feet across the floor: the veil forming (its `form` clip).
                 float reach = 40.0f + 520.0f * prog;
-                ctx.r.fillWorldRect({box.center().x - reach, box.bottom() - 2.0f, reach * 2.0f, 4.0f},
-                                    Color{190, 240, 255, static_cast<uint8_t>(60 + 120 * prog)}, BlendMode::Additive);
+                auto frost = ctx.res.animation("animations/frost_floor.json");
+                if (const AnimationClip* form = fxClip(frost, "form")) {
+                    const int f = std::min(form->frameCount() - 1, static_cast<int>(prog * static_cast<float>(form->frameCount())));
+                    const Rect src = frost->frameRect(*form, f);
+                    const float fw = static_cast<float>(frost->frameWidth), fh = static_cast<float>(frost->frameHeight);
+                    const float x0 = box.center().x - reach, x1 = box.center().x + reach;
+                    const Rect vis = ctx.r.view().visibleWorld();
+                    for (float x = x0; x < x1; x += fw) {
+                        if (x + fw < vis.x || x > vis.right()) continue;
+                        const float wdt = std::min(fw, x1 - x);
+                        Rect sr = src;
+                        sr.w = src.w * (wdt / fw);
+                        // Fainter toward the front it reaches.
+                        const float edge = std::clamp(std::min(x + wdt - x0, x1 - x) / 60.0f, 0.2f, 1.0f);
+                        ctx.r.drawWorldTexture(*frost->texture, &sr, {x, box.bottom() - frost->pivot.y, wdt, fh},
+                                               Color{255, 255, 255, static_cast<uint8_t>((90 + 140 * prog) * edge)});
+                    }
+                }
+                afx.soft(AttackFx::Soft::Spark, afx.frameAt(AttackFx::Soft::Spark, 12.0f), {box.center().x - reach, box.bottom() - 2.0f}, {18.0f, 18.0f},
+                         Color{220, 250, 255, 200});
+                afx.soft(AttackFx::Soft::Spark, afx.frameAt(AttackFx::Soft::Spark, 12.0f, 0.1f), {box.center().x + reach, box.bottom() - 2.0f}, {18.0f, 18.0f},
+                         Color{220, 250, 255, 200});
             }
             break;
         case AttackType::Prism: {
@@ -717,8 +794,8 @@ void Enemy::renderGuardian(RenderContext& ctx, float prog) const {
             if (tele) {
                 for (const std::vector<Vec2>* beam : {&path_, &path2_})
                     for (size_t k = 1; k < beam->size(); ++k)
-                        dashedLine(ctx.r, (*beam)[k - 1], (*beam)[k], Color{220, 250, 255, static_cast<uint8_t>(110 + 140 * prog)}, 3.0f * s,
-                                   12.0f, 7.0f);
+                        afx.dashed((*beam)[k - 1], (*beam)[k], 9.0f, Color{220, 250, 255, static_cast<uint8_t>(110 + 140 * prog)}, 12.0f, 7.0f,
+                                   ctx.time * 40.0f);
                 break;
             }
             Color bc = a.beamColor;
@@ -730,8 +807,8 @@ void Enemy::renderGuardian(RenderContext& ctx, float prog) const {
                 float len = dd.length();
                 float ang = dmath::atan2(dd.y, dd.x);
                 if (!BeamRenderer::draw(ctx.r, ctx.res, a.beamTexture, p0, ang, len, a.beamWidth, ctx.time)) {
-                    ctx.r.drawWorldLine(p0, p1, bc.withAlpha(220), 10.0f * s, BlendMode::Additive);
-                    ctx.r.drawWorldLine(p0, p1, {245, 255, 255, 255}, 3.5f * s, BlendMode::Additive);
+                    afx.streak(p0, p1, 18.0f, bc.withAlpha(220));
+                    afx.streak(p0, p1, 7.0f, {245, 255, 255, 255});
                 }
                 ctx.r.drawWorldGlow(p1, 16.0f, bc.withAlpha(160));
                 ctx.lights.add((p0 + p1) * 0.5f, std::min(260.0f, len * 0.5f), bc);
@@ -747,21 +824,19 @@ void Enemy::renderGuardian(RenderContext& ctx, float prog) const {
             const int n = std::max(1, a.count);
             const float fr = a.projectileRadius > 0 ? a.projectileRadius : 8.0f;
             const AnimationClip* flame = fxClip(fx, a.projectile.c_str());
-            // 2.57: the Liche's round of souls burns with the soul fire of its phase.
+            // 2.57: the Liche's round of souls burns with the soul fire of its phase. 2.128: the
+            // pale shots (feathers, souls) take the light of the phase.
             const Color hot = hasLiche_ ? lightColor() : Color{255, 150, 60, 255};
-            if (!tele) ctx.r.drawWorldCircle(box.center(), r, hasLiche_ ? hot.withAlpha(60) : Color{255, 177, 59, 60}, 1.0f * s);
+            const bool pale = a.projectile == "feather" || a.projectile == "soul";
+            const Color shade = pale ? lightColor() : Color::white();
+            if (!tele) afx.halo(box.center(), r, 2.0f, hasLiche_ ? hot.withAlpha(60) : Color{255, 177, 59, 60});
             for (int k = 0; k < n; ++k) {
                 float ang = angle_ + (tele ? 0.0f : spin_ * omega * t) + static_cast<float>(k) * 2.0f * kPi / static_cast<float>(n);
                 Vec2 fp = box.center() + Vec2{dmath::cos(ang), dmath::sin(ang)} * r;
                 uint8_t al = static_cast<uint8_t>(tele ? 80 + 150 * prog : 255);
-                if (flame) drawClip(ctx, fx, flame, fp, fr * 3.0f, Color{255, 255, 255, al});
-                else if (hasLiche_) {
-                    ctx.r.fillWorldCircle(fp, fr, hot.withAlpha(al));
-                    ctx.r.fillWorldCircle(fp, fr * 0.55f, Color{240, 255, 240, al});
-                } else {
-                    ctx.r.fillWorldCircle(fp, fr, Color{255, 122, 42, al});
-                    ctx.r.fillWorldCircle(fp, fr * 0.5f, Color{255, 230, 150, al});
-                }
+                if (flame) drawClip(ctx, fx, flame, fp, fr * 3.0f, shade.withAlpha(al), pale ? radToDeg(ang) + 90.0f * spin_ : 0.0f);
+                else afx.soft(AttackFx::Soft::Spark, afx.frameAt(AttackFx::Soft::Spark, 12.0f, static_cast<float>(k) * 0.1f), fp, {fr * 4.0f, fr * 4.0f},
+                              hot.withAlpha(al));
                 ctx.r.drawWorldGlow(fp, fr * 2.5f, hot.withAlpha(static_cast<uint8_t>(al / 2)));
                 if (!tele) ctx.lights.add(fp, 40.0f, hot);
             }
@@ -772,75 +847,68 @@ void Enemy::renderGuardian(RenderContext& ctx, float prog) const {
                 int arms = a.arms > 0 ? a.arms : 2;
                 for (int k = 0; k < arms; ++k) {
                     Vec2 dir = Vec2::fromAngle(angle_ + static_cast<float>(k) * 2.0f * kPi / static_cast<float>(arms));
-                    dashedLine(ctx.r, box.center(), box.center() + dir * (40.0f + 40.0f * prog), warn, 2.0f * s, 6.0f, 5.0f);
+                    afx.dashed(box.center(), box.center() + dir * (40.0f + 40.0f * prog), 7.0f, warn, 6.0f, 5.0f, ctx.time * 30.0f);
+                    afx.chevron(box.center() + dir * (46.0f + 40.0f * prog), dir, 9.0f, warn);
                 }
             }
             break;
         case AttackType::Flood:
-            if (tele && path_.size() == 2) {
-                // The line the lava will reach, and the floor already bubbling.
-                float y = markPos_.y;
-                dashedLine(ctx.r, {path_[0].x, y}, {path_[1].x, y}, Color{255, 140, 60, static_cast<uint8_t>(90 + 150 * prog)}, 2.5f * s, 14.0f, 9.0f);
-                for (float x = path_[0].x + 30.0f; x < path_[1].x; x += 90.0f) {
-                    float bob = dmath::sin(ctx.time * 6.0f + x) * 3.0f;
-                    ctx.r.drawWorldLine({x, path_[0].y - 6.0f + bob}, {x, path_[0].y - 6.0f - 10.0f * prog + bob},
-                                        Color{255, 180, 80, static_cast<uint8_t>(80 + 140 * prog)}, 2.0f * s, BlendMode::Additive);
-                }
-                ctx.r.fillWorldRect({path_[0].x, path_[0].y - 4.0f, path_[1].x - path_[0].x, 4.0f},
-                                    Color{255, 90, 30, static_cast<uint8_t>(60 + 120 * prog)}, BlendMode::Additive);
-            }
+            // 2.128: the floor giving way (cracks glowing, puddles welling up), bubbles multiplying,
+            // a haze rising to where it will reach, its future crest shimmering there
+            // (game/gameplay/LiquidBody.h): no line drawn by hand.
+            if (tele && path_.size() == 2)
+                drawLiquidWarning(ctx, path_[0].x, path_[1].x, path_[0].y, markPos_.y, liquidLook(a.look, lightColor()), ctx.time, prog);
             break;
         case AttackType::Well:
             if (tele) {
-                float r = orDefault(a.radius, 22.0f) * prog;
+                // The hole opening (its `open` clip), a ring of light round where it will pull.
+                const float rad = orDefault(a.radius, 22.0f);
                 ctx.r.drawWorldGlow(markPos_, 30.0f + 40.0f * prog, Color{140, 80, 220, static_cast<uint8_t>(60 + 120 * prog)});
-                ctx.r.fillWorldCircle(markPos_, std::max(2.0f, r), Color{6, 0, 14, static_cast<uint8_t>(120 + 120 * prog)});
-                ctx.r.drawWorldCircle(markPos_, orDefault(a.radius, 22.0f) + 3.0f, Color{255, 118, 150, static_cast<uint8_t>(80 + 140 * prog)}, 1.5f * s);
+                auto holeFx = ctx.res.animation("animations/void_well.json");
+                if (const AnimationClip* open = fxClip(holeFx, "open")) {
+                    const int f = std::min(open->frameCount() - 1, static_cast<int>(prog * static_cast<float>(open->frameCount())));
+                    drawClipAt(ctx, holeFx, open, f, markPos_ - Vec2{1.0f, 1.0f} * (rad * 1.6f * (0.4f + 0.6f * prog)),
+                               Color{255, 255, 255, static_cast<uint8_t>(120 + 135 * prog)}, false, rad * 3.2f * (0.4f + 0.6f * prog) / 64.0f);
+                }
+                afx.halo(markPos_, rad + 3.0f, 3.0f, Color{255, 118, 150, static_cast<uint8_t>(80 + 140 * prog)});
             }
             break;
-        case AttackType::Blink:
+        case AttackType::Blink: {
+            auto markFx = ctx.res.animation("animations/shadow_mark.json");  // art 2.19: its own sheet
             if (tele) {
+                // The mark it will step to: it appears (its `appear` clip), then throbs.
                 Vec2 c = markPos_ + Vec2{0, -14.0f};
-                auto markFx = ctx.res.animation("animations/shadow_mark.json");  // art 2.19: its own sheet
-                if (const AnimationClip* m = fxClip(markFx, "idle")) drawClip(ctx, markFx, m, c, 36.0f, Color{255, 255, 255, static_cast<uint8_t>(120 + 135 * prog)});
-                else {
-                    ctx.r.drawWorldCircle(c, 16.0f, Color{255, 118, 150, static_cast<uint8_t>(110 + 140 * prog)}, 2.0f * s);
-                    ctx.r.drawWorldLine(c + Vec2{-8, -8}, c + Vec2{8, 8}, Color{255, 118, 150, 230}, 2.0f * s);
-                    ctx.r.drawWorldLine(c + Vec2{8, -8}, c + Vec2{-8, 8}, Color{255, 118, 150, 230}, 2.0f * s);
-                }
+                const AnimationClip* appear = fxClip(markFx, "appear");
+                const AnimationClip* idle = fxClip(markFx, "idle");
+                const Color tint{255, 255, 255, static_cast<uint8_t>(120 + 135 * prog)};
+                if (appear && prog < 0.3f)
+                    drawClipAt(ctx, markFx, appear, static_cast<int>(prog / 0.3f * static_cast<float>(appear->frameCount())), c - Vec2{18.0f, 18.0f},
+                               tint, false, 36.0f / 32.0f);
+                else if (idle) drawClip(ctx, markFx, idle, c, 36.0f, tint);
                 ctx.r.drawWorldGlow(c, 24.0f + 10.0f * prog, Color{255, 118, 150, static_cast<uint8_t>(60 + 100 * prog)});
             } else if (t < 0.25f) {
-                ctx.r.drawWorldCircle(box.center(), orDefault(a.radius, 46.0f), Color{255, 118, 150, static_cast<uint8_t>(220 * (1.0f - t / 0.25f))}, 3.0f * s);
+                // It steps out of the shadow: the mark strikes (its `strike` clip), a ring bursting.
+                const float k = t / 0.25f;
+                const float rad = orDefault(a.radius, 46.0f);
+                if (const AnimationClip* strike = fxClip(markFx, "strike"))
+                    drawClipAt(ctx, markFx, strike, static_cast<int>(k * static_cast<float>(strike->frameCount())), box.center() - Vec2{rad, rad},
+                               Color{255, 255, 255, static_cast<uint8_t>(255 * (1.0f - k))}, false, rad * 2.0f / 32.0f);
+                afx.halo(box.center(), rad, 4.0f, Color{255, 118, 150, static_cast<uint8_t>(220 * (1.0f - k))});
             }
             break;
+        }
         case AttackType::Ring: {
             const float gapHalf = degToRad(orDefault(a.spread, 50.0f)) * 0.5f;
             Vec2 c = tele ? box.center() : markPos_;
             float r = tele ? ringRadius_ + 6.0f * prog : ringRadius_;
             if (tele) {
-                // Where the opening will be.
+                // Where the opening will be: soft dashes out through it, an arrow beyond.
                 Vec2 dir = Vec2::fromAngle(angle_);
-                dashedLine(ctx.r, c + dir * r, c + dir * (r + 40.0f + 30.0f * prog), Color{180, 255, 200, static_cast<uint8_t>(100 + 150 * prog)}, 2.5f * s, 6.0f, 4.0f);
+                const Color lip{180, 255, 200, static_cast<uint8_t>(100 + 150 * prog)};
+                afx.dashed(c + dir * r, c + dir * (r + 40.0f + 30.0f * prog), 8.0f, lip, 6.0f, 4.0f, -ctx.time * 30.0f);
+                afx.chevron(c + dir * (r + 48.0f + 30.0f * prog), dir, 10.0f, lip, true);
             }
-            const int steps = 72;
-            float start = angle_ + gapHalf, span = 2.0f * kPi - 2.0f * gapHalf;
-            // A dark band in a violet glow, bright rims; the opening's lips glow green.
-            const float thick = kRingThickness * ctx.r.view().scale * (tele ? 0.4f : 1.0f);
-            Color glow = tele ? Color{150, 90, 230, static_cast<uint8_t>(40 + 80 * prog)} : Color{170, 100, 255, 170};
-            Color dark = tele ? Color{60, 24, 100, static_cast<uint8_t>(60 + 100 * prog)} : Color{34, 8, 58, 240};
-            Color edge = tele ? Color{200, 160, 255, static_cast<uint8_t>(60 + 120 * prog)} : Color{235, 205, 255, 255};
-            const float rim = kRingThickness * 0.5f;
-            for (int k = 0; k < steps; ++k) {
-                float a0 = start + span * static_cast<float>(k) / steps, a1 = start + span * static_cast<float>(k + 1) / steps;
-                Vec2 d0 = Vec2::fromAngle(a0), d1 = Vec2::fromAngle(a1);
-                Vec2 p0 = c + d0 * r, p1 = c + d1 * r;
-                ctx.r.drawWorldLine(p0, p1, glow, thick * 2.0f, BlendMode::Additive);
-                ctx.r.drawWorldLine(p0, p1, dark, thick);
-                if (!tele) {
-                    ctx.r.drawWorldLine(c + d0 * (r - rim), c + d1 * (r - rim), edge, 1.5f * s, BlendMode::Additive);
-                    ctx.r.drawWorldLine(c + d0 * (r + rim), c + d1 * (r + rim), edge, 1.5f * s, BlendMode::Additive);
-                }
-            }
+            drawEclipseRing(ctx, afx, c, r, angle_, gapHalf, tele, prog);
             for (float lip : {angle_ - gapHalf, angle_ + gapHalf})
                 ctx.r.drawWorldGlow(c + Vec2::fromAngle(lip) * r, kRingThickness * (tele ? 0.8f : 1.4f),
                                     Color{150, 255, 190, static_cast<uint8_t>(tele ? 60 + 120 * prog : 220)});

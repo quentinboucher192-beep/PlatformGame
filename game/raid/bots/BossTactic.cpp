@@ -24,6 +24,7 @@ std::unique_ptr<BossTactic> BossTactic::make(const std::string& routine) {
     if (routine == "coeur") return makeHeartTactic();
     if (routine == "jardinier") return makeJardinierTactic();  // raid « L'Horloger »
     if (routine == "forgeron") return makeForgeronTactic();    // raid « L'Horloger »: la Forge en Boucle
+    if (routine == "colosse") return makeColosseTactic();      // raid « L'Horloger »
     return makePyroclastTactic();
 }
 

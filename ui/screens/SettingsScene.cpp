@@ -538,8 +538,9 @@ private:
 
     void gameplay(const Rect& c) {
         UIContext& ui = g_.ui;
-        // Twelve rows, then where the saves are: they scroll when the window is too short for them.
-        const float total = row() * 12.0f + ui.s(20) + ui.s(28) + ui.s(28);
+        // Fourteen rows (2.129: the bosses' floating bars), then where the saves are (its title, its path): they scroll when the
+        // window is too short for them.
+        const float total = row() * 14.0f + ui.s(10) + ui.s(28) + ui.s(28);
         const bool scrolls = total > c.h;
         ui.beginScroll("gamescroll", c, total);
         Rect r{c.x, c.y - ui.scrollOffset(), std::min(c.w - (scrolls ? ui.s(16) : 0.0f), ui.s(900)), ui.s(54)};
@@ -583,6 +584,9 @@ private:
         // 2.60: a block of the HUD fades while the boss, Nova or an attack of the boss is under it.
         ui.toggle("hudfade", r, "Effacer le HUD quand il cache l'action", working_.gameplay.fadeHud);
         ui.newBadge("hudfade", r, "settings.game.hud_fade", true, true);
+        r.y += row();
+        // 2.129: a compact bar over each boss fighting without being the level's boss (an ambush's guardians).
+        ui.toggle("bosstags", r, "Barre de vie au-dessus des boss d'embuscade", working_.gameplay.bossTags);
         r.y += row();
         ui.toggle("debug", r, "Mode debug (" + actionKeyName(working_.input, Action::DebugOverlay) + " en jeu)", working_.gameplay.debugMode);
         r.y += row();

@@ -305,6 +305,7 @@ private:
     void renderAbyss(RenderContext& ctx) const;  // 2.53: the dark water of the Kraken's arena
     void renderEmbers(RenderContext& ctx) const;  // 2.56: the embers under the ash of the Phénix's nest
     void renderSouls(RenderContext& ctx) const;   // 2.57: the ossuary of the Liche's crypt, its souls
+    void renderSnow(RenderContext& ctx) const;    // raid « L'Horloger »: the Glacier's slow avalanche (textures)
     float tick_ = 0.0f;
     float fxTimer_ = 0.0f;
     float shown_ = 0.0f;  // display: fades in when enabled (2.33)

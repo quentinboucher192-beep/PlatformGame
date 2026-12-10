@@ -12,6 +12,7 @@
 #include "engine/rendering/Renderer.h"
 #include "game/enemies/Enemy.h"
 #include "game/enemies/ShotRules.h"
+#include "game/gameplay/AttackFx.h"
 #include "game/gameplay/GameWorld.h"
 
 namespace cosmic {
@@ -62,23 +63,6 @@ std::optional<std::pair<Vec2, Vec2>> sceneryHit(GameWorld& w, Vec2 from, Vec2 to
         });
     }
     return best;
-}
-
-/// A digit of 3 × 5 cells (bit 14 = top left), drawn in world space: the countdown of a fuse.
-constexpr uint16_t kDigits[10] = {0x7B6F, 0x2C97, 0x73E7, 0x73CF, 0x5BC9, 0x79CF, 0x79EF, 0x7292, 0x7BEF, 0x7BCF};
-
-void drawNumber(Renderer& r, int n, Vec2 center, float cell, Color c) {
-    const std::string digits = std::to_string(std::max(0, n));
-    const float w = static_cast<float>(digits.size()) * cell * 4.0f - cell;
-    const float h = cell * 5.0f;
-    const Vec2 o{center.x - w * 0.5f, center.y - h * 0.5f};
-    r.fillWorldRect({o.x - cell, o.y - cell, w + cell * 2.0f, h + cell * 2.0f}, Color{10, 8, 20, 200});
-    for (size_t k = 0; k < digits.size(); ++k) {
-        const uint16_t bits = kDigits[digits[k] - '0'];
-        for (int i = 0; i < 15; ++i)
-            if (bits & (1u << (14 - i)))
-                r.fillWorldRect({o.x + (static_cast<float>(k) * 4.0f + static_cast<float>(i % 3)) * cell, o.y + static_cast<float>(i / 3) * cell, cell, cell}, c);
-    }
 }
 
 }  // namespace
@@ -672,9 +656,9 @@ bool EnemyShots::spriteAngle(const Projectile& p, float& degrees, bool& flip) {
     return false;
 }
 
-void EnemyShots::draw(Renderer& r, LightMap& lights, const Projectile& p, Vec2 pos, float time) {
-    (void)time;
+void EnemyShots::draw(Renderer& r, ResourceManager& res, LightMap& lights, const Projectile& p, Vec2 pos, float time) {
     if (!p.rules) return;
+    AttackFx afx(r, res, time);  // 2.128: digits, rings, drops: textures
     const ShotRules& rules = *p.rules;
     const ShotState& s = p.st;
     if (rules.fuse > 0.0f) {
@@ -687,21 +671,22 @@ void EnemyShots::draw(Renderer& r, LightMap& lights, const Projectile& p, Vec2 p
             r.drawWorldGlow(pos, std::max(6.0f, p.radius * 2.6f), c.withAlpha(200));
             lights.add(pos, 34.0f, c);
         }
-        r.fillWorldCircle(pos + Vec2{0.0f, -p.radius * 0.6f}, 1.3f, on ? Color{255, 255, 255, 255} : c.withAlpha(150));
-        drawNumber(r, static_cast<int>(std::ceil(s.fuse)), pos + Vec2{0.0f, -p.radius - 9.0f}, 1.2f, last ? c : Color{255, 244, 214, 255});
+        afx.soft(AttackFx::Soft::Spark, on ? 0 : 2, pos + Vec2{0.0f, -p.radius * 0.6f}, {7.0f, 7.0f}, on ? Color{255, 255, 255, 255} : c.withAlpha(150));
+        afx.number(std::to_string(std::max(0, static_cast<int>(std::ceil(s.fuse)))), pos + Vec2{0.0f, -p.radius - 9.0f}, 1.2f,
+                   last ? c : Color{255, 244, 214, 255});
     }
     if (rules.mine && s.resting) {
         // Its ring: faint while it arms (it fills up), then red, breathing; set off, it flashes.
         const float ring = rules.triggerRadius;
         if (s.arm > 0.0f) {
             const float k = rules.armSeconds > 0.0f ? 1.0f - s.arm / rules.armSeconds : 1.0f;
-            r.drawWorldCircle(pos, ring * k, Color{200, 210, 230, 110}, 1.0f);
+            afx.halo(pos, ring * k, 1.5f, Color{200, 210, 230, 130});
         } else {
             const bool set = s.trigger >= 0.0f;
             const float pulse = 0.5f + 0.5f * std::sin(p.age * (set ? 40.0f : 4.0f));
             const Color red{255, 70, 70, static_cast<uint8_t>(set ? 230 : 90 + 80 * pulse)};
-            r.drawWorldCircle(pos, ring, red, set ? 2.0f : 1.2f);
-            r.fillWorldCircle(pos, ring, Color{255, 60, 60, static_cast<uint8_t>(set ? 50 : 14)}, BlendMode::Additive);
+            afx.halo(pos, ring, set ? 3.0f : 2.0f, red);
+            afx.soft(AttackFx::Soft::Mark, AttackFx::kShadow, pos, {ring * 2.1f, ring * 2.1f}, Color{255, 60, 60, static_cast<uint8_t>(set ? 80 : 26)});
             if (set || pulse > 0.6f) {
                 r.drawWorldGlow(pos + Vec2{0.0f, -1.0f}, 6.0f, Color{255, 80, 80, 200});
                 lights.add(pos, set ? 40.0f : 22.0f, Color{255, 70, 70, 255});
@@ -726,13 +711,14 @@ void EnemyShots::draw(Renderer& r, LightMap& lights, const Projectile& p, Vec2 p
     if (s.stuck >= 0.0f && rules.fuse <= 0.0f && s.stuck < 0.6f) {
         // About to drop: a drop of it stretching away from its surface.
         const float k = 1.0f - s.stuck / 0.6f;
-        r.fillWorldCircle(pos + s.normal * (p.radius + 2.0f + 4.0f * k), 1.0f + 1.2f * k, p.light.withAlpha(200));
+        afx.soft(AttackFx::Soft::Pool, 1, pos + s.normal * (p.radius + 2.0f + 4.0f * k), {(1.0f + 1.2f * k) * 2.6f, (1.0f + 1.2f * k) * 2.6f},
+                 p.light.withAlpha(220), BlendMode::Alpha);
     }
     if (rules.shotHp > 1 && s.hp > 0) {
         // The hits it still takes: small pips over it.
         for (int k = 0; k < s.hp; ++k) {
             const float x = (static_cast<float>(k) - static_cast<float>(s.hp - 1) * 0.5f) * 3.0f;
-            r.fillWorldCircle(pos + Vec2{x, -p.radius - 4.0f}, 1.0f, Color{255, 255, 255, 220});
+            afx.soft(AttackFx::Soft::Spark, k, pos + Vec2{x, -p.radius - 4.0f}, {5.0f, 5.0f}, Color{255, 255, 255, 230});
         }
     }
     if (s.flash > 0.0f) r.drawWorldGlow(pos, p.radius * 3.0f, Color{255, 255, 255, static_cast<uint8_t>(std::min(1.0f, s.flash / 0.15f) * 200.0f)});

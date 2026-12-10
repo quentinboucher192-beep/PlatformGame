@@ -1,0 +1,20 @@
+{
+  "texture": "sprites/fx/raid_mark_strips.png",
+  "frameWidth": 64,
+  "frameHeight": 16,
+  "pivot": [0, 8],
+  "clips": {
+    "gaze": {"row": 0, "count": 4, "fps": 12, "loop": true},
+    "aim": {"row": 0, "count": 4, "start": 4, "fps": 12, "loop": true},
+    "chain": {"row": 1, "count": 2, "fps": 12, "loop": true},
+    "edge": {"row": 1, "count": 4, "start": 2, "fps": 12, "loop": true},
+    "front": {"row": 2, "count": 4, "fps": 12, "loop": true},
+    "blade": {"row": 2, "count": 1, "start": 4, "fps": 12, "loop": true},
+    "plate": {"row": 3, "count": 4, "fps": 12, "loop": true},
+    "pill": {"row": 3, "count": 1, "start": 4, "fps": 12, "loop": true},
+    "pill_rim": {"row": 3, "count": 1, "start": 5, "fps": 12, "loop": true},
+    "bar": {"row": 3, "count": 1, "start": 6, "fps": 12, "loop": true},
+    "bar_fill": {"row": 3, "count": 1, "start": 7, "fps": 12, "loop": true},
+    "socle": {"row": 4, "count": 1, "fps": 12, "loop": true}
+  }
+}
