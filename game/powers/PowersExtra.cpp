@@ -184,7 +184,7 @@ void ChargeShotPower::handleInput(Player& p, GameWorld& w, const PlayerInput& in
                 w.emit(id(), "powerUsed", {{"x", p.center().x}, {"y", p.center().y}});
             } else if (p.energy < def_.energyCost) {
                 w.playSound("sounds/energy_low.wav", 0.5f);
-                w.hint("Énergie insuffisante", 1.2f);
+                w.hint("Énergie insuffisante", 1.2f, w.ownNotice());  // 2.131: its screen only (a team)
             }
         }
         hold_ = 0.0f;

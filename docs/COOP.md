@@ -33,7 +33,7 @@ clan facultatif (`clan_tag`, toujours vide pour l'instant).
 | Réanimation | Un allié en jeu près de l'âme (à moins de 40 px de large et 48 px de haut) qui **maintient « Interagir »** (`Action::Interact`, dans ses entrées `InputFrame` : replays exacts) **2 s sans interruption** relève le joueur ; relâcher la touche ou s'éloigner interrompt la réanimation (le compte repart de zéro). Une jauge circulaire autour de l'âme montre la progression (2.128 : l'âme, le fil vers celui qui la relève, sa marque et ce sceau qui se remplit sont des textures, [ASSET_SPEC.md §18](ASSET_SPEC.md#18-2128-the-worlds-other-drawings-as-textures-lot-d)), et le joueur à côté voit « Maintenir [sa vraie touche Interagir, clavier ou manette] : réanimer ». Le joueur revient à un endroit libre près de l'âme (jamais dans un allié), avec **tous ses cœurs** et 2 s d'invulnérabilité (règles 5 ; règles 1 à 4, leurs replays : la moitié de ses cœurs, arrondie au-dessus). **2 réanimations par équipe et par tentative.** Sans réanimation restante, l'âme reste visible mais ne relève plus personne. Règles 1 et 2 : rester près de l'âme suffisait. |
 | Tous à terre | Quand plus aucun joueur n'est en jeu (tous à terre, en veille ou partis), la tentative s'arrête : elle compte dans la course à la vérification comme une tentative solo qui tombe. |
 | Déconnexion (veille) | Un joueur déconnecté passe **en veille** : il est intouchable, n'est plus solide, ne déclenche rien, et les ennemis l'ignorent. Il a **60 s** pour revenir : son jeu rattrape la partie puis il **réapparaît près de l'équipe** (endroit libre près de l'allié en jeu le plus proche). Après 60 s, il est **parti** : l'équipe continue et la tentative est classée **incomplète**. Un joueur à terre qui se déconnecte reste à terre ; s'il est relevé pendant sa veille, il revient en veille. |
-| Caméra commune | La caméra cadre toute l'équipe (zoom jusqu'à `Camera::kMinFitZoom`). Un joueur **hors du cadre depuis 3 s** revient près de l'allié le plus proche (sur le dernier sol ferme de cet allié, à un endroit libre), avec 1 s d'invulnérabilité. |
+| Caméra | Sur un même PC, la caméra commune cadre toute l'équipe (zoom jusqu'à `Camera::kMinFitZoom`). En ligne et en réseau local (2.131, affichage), chaque PC **suit son joueur** comme en solo, des **flèches** au bord de l'écran montrant les coéquipiers hors de la vue ([plus bas](#la-caméra-de-chaque-joueur-et-les-flèches-vers-les-coéquipiers-2131-affichage)). Un joueur **hors du cadre de la règle depuis 3 s** revient près de l'allié le plus proche (sur le dernier sol ferme de cet allié, à un endroit libre), avec 1 s d'invulnérabilité. |
 | Passages qui se ferment (2.80, règles 4) | Un passage qui se ferme derrière les joueurs — les portes d'une arène (boss ou embuscade), une porte, une barrière de pouvoir ou un laser qu'un événement ferme — **attend toute l'équipe** : il reste ouvert tant qu'un joueur encore là n'est pas passé, puis se ferme comme avant. Son côté intérieur est celui de ce qui l'a fermé (l'arène, le déclencheur, le levier, l'ennemi…) ; sans objet (le chrono du niveau), le côté où se trouve toute l'équipe. Comptent : les joueurs en jeu (par leur corps : dans l'embrasure, pas encore passés) et les joueurs **à terre** (par leur âme, tant qu'une réanimation peut encore les relever) ; ne comptent pas : un joueur déconnecté (en veille : à son retour il revient près d'un allié en jeu, donc du bon côté), parti, ou ailleurs (une autre zone d'un raid). Un joueur qui ne vient jamais ne piège personne : le passage reste ouvert (le combat a commencé, rien d'autre n'attend) ; un joueur resté loin revient de toute façon près de l'équipe au bout de 3 s hors du cadre (règle du cadre), et un joueur à terre sans réanimation restante ne compte plus. Le HUD dit qui il attend et à quelle distance : « Porte : en attente de MVP (12 m) », « … de Nova (à terre, 30 m) » (sous le HUD et le bandeau « À TERRE », `ui/screens/PassageWaitView`). Seul, rien ne change : le passage se ferme aussitôt. |
 | Sortie | Le premier joueur qui atteint la sortie termine le niveau pour toute l'équipe. |
 | Pouvoirs (règles 5) | Chaque joueur porte ses propres pouvoirs. Une tablette de pouvoir offerte à un joueur dont les emplacements sont pleins **n'arrête plus le monde** : seul ce joueur est **mis à l'écart** (`Presence::Aside`) jusqu'à son choix — figé là où il est, visible (un halo de sa couleur, « nom · choisit un pouvoir » au-dessus de lui pour les autres, « choisit un pouvoir » dans le panneau d'équipe), intouchable et invulnérable, ignoré des ennemis, sans rien déclencher ; les autres continuent de jouer. Son choix arrive par ses propres entrées (`InputFrame::choice`) : replays exacts. Il compte comme encore là (la tentative ne s'arrête pas, un passage qui se ferme l'attend par son corps) ; ses indicateurs « dedans » restent : revenu en jeu sur la tablette, elle ne se propose pas de nouveau. La fenêtre est **celle du solo** (`PowerChoiceScene`, mêmes cartes, mêmes touches), sur l'écran de ce joueur seulement ; sur un même PC, à l'écran commun, pilotée par **son seul périphérique** (sa manette : ses glyphes, le clavier et les autres manettes continuent de jouer ; au clavier : le clavier et la souris, les manettes restent aux autres). Un joueur qui passe en veille ou dont la place se libère laisse le pouvoir sur sa tablette. Règles 1 à 4 (leurs replays) : le monde entier attendait ce choix. |
@@ -48,9 +48,50 @@ fixe** : la vue la plus large de la caméra, `Camera::kViewWidth / kMinFitZoom` 
 `Camera::kViewHeight / kMinFitZoom` (≈ 1143 × 643 px du monde), moins une marge de 64 px en
 largeur et 96 px en hauteur. Chaque pas, parmi les joueurs en jeu, la simulation garde **le
 plus grand groupe** qui tient dans ce cadre (à égalité, celui qui contient le plus petit
-numéro de joueur). Les autres sont « hors du cadre » ; au bout de 3 s, ils reviennent. La
-caméra affichée cadre ce même groupe : ce que la règle appelle « hors de l'écran » est
-toujours hors de l'écran.
+numéro de joueur). Les autres sont « hors du cadre » ; au bout de 3 s, ils reviennent. Sur un
+même PC, la caméra affichée cadre ce même groupe : ce que la règle appelle « hors de l'écran »
+est toujours hors de l'écran. En ligne et en réseau local (2.131), la caméra suit son joueur :
+le cadre de la règle ne change pas (il ne dépend d'aucun écran), un coéquipier peut donc être hors
+de la vue sans être hors du cadre — les flèches le montrent.
+
+### La caméra de chaque joueur et les flèches vers les coéquipiers (2.131, affichage)
+
+Avant 2.131, la caméra cadrait toute l'équipe sur chaque PC : deux joueurs éloignés faisaient dézoomer jusqu'à
+`Camera::kMinFitZoom` (0,42), et chacun voyait son personnage minuscule. Désormais :
+
+* **En ligne et en réseau local** (et dans un raid, comme avant), la caméra de chaque PC **suit son joueur** avec les
+  règles du solo (`GameWorld::followCamera`) : le zoom du niveau, l'avance dans le sens de la course, les zones de caméra
+  et l'arène géante qui contiennent ce joueur. À terre, elle suit son âme (le bandeau le dit : « La caméra reste sur
+  votre âme ») ; le spectateur d'un ami suit l'ami.
+* **Sur un même PC**, il n'y a qu'un écran pour tous : la caméra commune **garde** le cadre de l'équipe (sans lui, un
+  joueur sortirait de l'écran de tous), avec un zoom borné par le cadre de la règle — personne n'est jamais hors de
+  l'écran plus de 3 s. Les flèches servent alors pour un joueur à terre dont l'âme n'est plus dans la vue.
+* **Les flèches** (`game/gameplay/TeamArrows`, texture générée `assets/ui/teammate_arrow.png` par
+  `tools/assetgen/teammate_arrow.py` — jamais des formes brutes) : pour chaque coéquipier hors de la vue, une balise de sa
+  couleur au bord de l'écran, pointée vers lui, avec une étiquette mesurée « nom · 42 m » (distance à son propre joueur,
+  16 px par mètre). Un coéquipier **à terre** a une balise à part (un fantôme qui pulse, une croix de réanimation) et
+  « nom à terre · 42 m » ; elle montre son âme, à réanimer. Les flèches sont placées comme celles des ennemis
+  (`EnemyArrows::layout`, l'étiquette comprise) : jamais sous le HUD mesuré, les panneaux, les titres, les bandeaux, ni
+  les unes sous les autres. Elles remplacent l'ancienne flèche triangulaire « Âme de … » des alliés à terre (une seule
+  flèche par coéquipier). Paramètres › Jeu › « Flèches vers les coéquipiers hors écran » (activé par défaut).
+* Dans un raid, les mêmes flèches montrent les alliés ; la pastille « ×N » d'une flèche d'ennemis évite désormais les
+  pastilles des portes d'embuscade (« Embuscade à vaincre d'abord ») et le cadran du Horloger, qu'elle recouvrait.
+
+Affichage seulement : la caméra n'est pas dans la simulation ; les mêmes trames donnent les mêmes empreintes quel que
+soit le joueur suivi (`tests/test_team_arrows.cpp`). Pour une capture d'un écran en ligne :
+`--coop-test … --coop-view 1` (docs/BUILDING.md).
+
+### Une indication pour toute l'équipe (2.131, affichage)
+
+En coopération (et en raid), une indication **déjà donnée à un joueur** n'est plus répétée à un autre qui repasse au même
+endroit : le panneau qui s'affiche tout seul, l'indice d'une barrière de pouvoir (« Il faut le Dash… »), la sortie
+scellée, le texte d'un événement de niveau (`hint`, `showText`, `dialogue` d'un déclencheur qui se répète) apparaissent
+une fois pour l'équipe (`GameWorld::teamNotice`). Un objectif validé l'est pour tous : un mur violet cassé au Dash par un
+joueur est cassé pour l'équipe, un secret trouvé compte une fois, et sa notification ne revient pas à un joueur resté loin
+qui passe ensuite. Les actions d'un événement qui changent la partie (temps ajouté, portes, apparitions…) restent celles de
+la simulation, inchangées. Ce qui ne concerne **qu'un joueur** (« Énergie insuffisante », le panneau qu'il lit lui-même avec
+Interagir, une balise bloquée) ne s'affiche que sur l'écran de ce joueur. Seul, rien ne change. Les messages ne sont pas
+dans l'empreinte : aucune version ne bouge (`tests/test_coop_notices.cpp`).
 
 ### Secousses de l'écran : seulement pour soi (2.129, affichage)
 
@@ -206,11 +247,12 @@ voulu.
   ses trames partent, neutres comme pendant la pause — il peut être touché, la pause le dit). Au retour, les touches sont relues
   (commandes du joueur au clavier, touches de chaque pouvoir, boutons de chaque manette).
 * **« Rejouer en équipe »** (fin de tentative, équipe à terre ou niveau fini) : sur un même PC, une nouvelle tentative pour toute
-  l'équipe, aussitôt (une seule, même si on clique deux fois pendant le fondu). En ligne et en réseau local, le relais de la
-  tentative est fini : le bouton ramène au **salon sur ce niveau**, dans le même mode, et une ligne dit ce qu'il faut — l'hôte crée
-  un salon et réinvite l'équipe (en ligne) ou héberge de nouveau (réseau local), les autres acceptent l'invitation ou rejoignent.
-  Avant, ce bouton était grisé hors d'un même PC. Le temps d'équipe d'un niveau fini (§ 13) part avant : le bouton ne
-  l'annule pas, et la tentative suivante a son propre identifiant. Au salon, « Revenir dans la partie » ne reste
+  l'équipe, aussitôt (une seule, même si on clique deux fois pendant le fondu). En ligne et en réseau local, depuis 2.131,
+  **« Rejouer »** relance le même niveau avec la même équipe **dans le même salon**, sans repasser par le salon ni le menu
+  ([§ 4 « Rejouer ensemble »](#rejouer-ensemble-2131)) ; **« Quitter le salon »** ramène au salon sur ce niveau (hors de la
+  salle). Avec un relais d'avant 2.131, « Rejouer en équipe » ramène au salon comme avant, une ligne disant ce qu'il faut
+  (l'hôte crée un salon et réinvite l'équipe, ou héberge de nouveau). Le temps d'équipe d'un niveau fini (§ 13) part avant :
+  le bouton ne l'annule pas, et la tentative suivante a son propre identifiant. Au salon, « Revenir dans la partie » ne reste
   proposé que pour une partie quittée ou coupée en cours, jamais pour une tentative finie (plus de relais où revenir).
 * **Le HUD de l'équipe** (affichage seulement) : en ligne et en réseau local, le joueur de ce PC a **le HUD du solo** lui-même (ses
   cœurs, son énergie, ses pouvoirs avec leurs touches, à leurs places, réglables dans l'éditeur du HUD) et le panneau d'équipe, à
@@ -272,14 +314,16 @@ tout drapeau autre que `SkipCinematic`/`Standby`, tout choix hors de 1 … 8 et 
 | 5 `START` | jeu → relais | (hôte seulement, salon) `u8 nombre de joueurs` |
 | 6 `CATCHUP_DONE` | jeu → relais | `u32 dernier pas simulé` |
 | 7 `LEAVE` | jeu → relais | — (le joueur quitte : absent tout de suite) |
-| 8 `RESULT` | jeu → relais | `u32 pas de la tentative` (en ligne : le relais note l'empreinte des entrées de ces pas) |
-| 10 `WELCOME` | relais → jeu | `u8 siège`, `u8 protocole` |
+| 8 `RESULT` | jeu → relais | `u32 pas de la tentative` (en ligne : le relais note l'empreinte des entrées de ces pas ; 2.131 : le siège peut demander « Rejouer ». Avant 2.131, le relais du réseau local prenait ce message pour une erreur et coupait la connexion à la fin de chaque partie) |
+| 10 `WELCOME` | relais → jeu | `u8 siège`, `u8 protocole`, puis (2.95) `u8 fonctions` facultatif : 1 la discussion d'un raid, 2 « Rejouer » (2.131, un salon d'équipe) |
 | 11 `LOBBY` | relais → jeu | JSON (UTF-8) : sièges (nom, prêt, liaison en ms, connecté), niveau, hôte ; 2.121, en ligne : `visibility` (`public` / `private`) et, à l'hôte seulement, `invited` (les joueurs invités, pour « Annuler l'invitation ») |
 | 12 `GO` | relais → jeu | `u64 graine`, `u8 joueurs`, `u8 D`, chaîne `niveau`, chaîne `empreinte`, chaîne `tentative` (UUID) |
 | 13 `FRAMES` | relais → jeu | `u32 premier pas`, `u16 n`, puis pour chaque siège ses `n` entrées compactes |
 | 14 `PONG` | relais → jeu | `u32 horloge du jeu renvoyée` |
 | 15 `REJOIN` | relais → jeu | `u8 siège`, `u32 pas de retour` |
 | 16 `END` | relais → jeu | `u8 raison` (0 fin normale, 1 hôte parti, 2 trop long, 3 refusé, 4 retiré d'un test, 5 autres règles de coopération : 2.80, 6 invitation annulée par l'hôte : 2.121) |
+| 23 `AGAIN` | jeu → relais | (2.131) `u8 (1 : rejouer, 0 : annulé)`, après son `RESULT` (avant : ignoré) ; jamais dans un raid ni au salon |
+| 23 `AGAIN` | relais → jeu | (2.131) `u8 joueurs`, `u8 demandé` (un bit par siège), `u8 parti` (un bit par siège qui n'est plus connecté) |
 
 Le relais refuse (et ferme) tout message mal formé : type inconnu, longueur incohérente,
 siège invalide, entrée avec des bits hors des actions enregistrées (21 bits), drapeau autre
@@ -315,7 +359,34 @@ que `SkipCinematic`, choix hors de 1 … 8 et 255, pas déjà diffusé ou trop l
 * Les autres PC cherchent les parties (diffusion UDP sur le réseau local) ou entrent
   l'adresse de l'hôte. Aucun serveur, aucun compte n'est nécessaire.
 * Le relais du PC hôte (`game/coop/LanHost`) vit tant que la connexion de son propre jeu
-  (`NetCoopLink::keepAlive`) : du salon jusqu'à la fin de la partie.
+  (`NetCoopLink::keepAlive`) : du salon jusqu'à la fin de la partie — et des parties relancées par
+  « Rejouer » ; quand l'hôte quitte le salon, les autres le voient (« Le salon est fermé »).
+
+### Rejouer ensemble (2.131)
+
+À la fin d'une tentative (niveau fini ou toute l'équipe à terre), en ligne et en réseau local, le bouton **« Rejouer »**
+est un **interrupteur** : cliqué, le joueur est en attente — le bouton dit « En attente… (1/2) » et « cliquer pour
+annuler » — et un nouveau clic annule. Chaque joueur voit qui est prêt (une coche et « Prêt à rejouer » à côté de son
+nom, mesurés : le nom garde la place qui reste) et qui est parti (« a quitté le salon »). Dès que **tous** les joueurs ont
+cliqué, le **relais** relance lui-même le même niveau pour les mêmes sièges : un nouveau `GO` (une nouvelle tentative, sa
+graine, son délai d'entrée mesuré de nouveau), les pas depuis le premier ; chaque jeu passe directement dans la nouvelle
+partie avec la même connexion (`NetCoopLink` vide ses trames, `CoopLink::takeRestart`), sans salon ni nouvelle salle.
+Clavier, manette et souris : le bouton a le focus à la fin de la tentative.
+
+* **« Quitter le salon »** (le troisième bouton) quitte la salle : la connexion se ferme, les autres le voient aussitôt
+  (« Lyra a quitté le salon : l'équipe ne peut plus rejouer ensemble. ») et leur « Rejouer » est grisé (le focus passe
+  sur « Quitter le salon »). Un joueur qui se déconnecte compte de même ; son éventuelle demande disparaît avec lui. En
+  réseau local, si l'hôte quitte, son relais s'arrête : « Le salon est fermé ».
+* **Ne jamais croire le jeu** : le relais n'accepte `AGAIN` que d'un siège de la salle, partie commencée, salon
+  d'équipe (jamais un raid ni un test) et **après le `RESULT` de ce siège** (avant : ignoré) ; un message mal formé ferme
+  la connexion. La nouvelle tentative a son propre identifiant et sa propre ligne `coop_sessions` (mêmes comptes) : son
+  temps et ses records sont valables comme ceux d'un nouveau salon (§ 6, § 13). Les spectateurs d'un ami (§ 11) de la
+  tentative finie sont prévenus qu'elle est finie.
+* **Versions** : un relais d'avant 2.131 n'annonce pas la fonction (`WELCOME`) : le bouton garde l'ancien comportement
+  (retour au salon). Un jeu d'avant 2.131 ignore `AGAIN` ; son joueur qui clique « Rejouer en équipe » retourne au salon,
+  ce que les autres voient comme un départ. Sur un même PC, rien ne change : la nouvelle tentative part aussitôt.
+* Affichage et réseau seulement : aucune règle du jeu ne change, les replays restent exacts (`tests/test_coop_again.cpp`,
+  `server/test/coop.test.ts`).
 
 ## 5. Replays d'équipe (format CPRP 5)
 

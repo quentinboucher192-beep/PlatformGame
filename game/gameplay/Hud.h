@@ -210,6 +210,9 @@ public:
     /// 2.79: where the names over the players (and their souls) were drawn last (display: what else is
     /// written over the world keeps out of them — the thoughts of a raid test's simulated players).
     const std::vector<Rect>& teamLabelRects() const { return teamLabels_; }
+    /// 2.131: where the arrows toward the teammates out of view were drawn last, with their labels (also among
+    /// teamLabelRects()). Empty in a raid (its scene draws them).
+    const std::vector<Rect>& teamArrowRects() const { return teamArrows_; }
     /// Team panel's height for `players` rows (layout checks).
     static float teamPanelHeight(float unit, int players, int notices);
     /// A label anchored in the world (a name over a player) where `box` wishes it: moved up past `taken` (the labels already
@@ -226,12 +229,14 @@ private:
     std::vector<Rect> hintRects_;   // hintRects
     Rect teamPanel_;
     std::vector<Rect> teamLabels_;  // 2.79
+    std::vector<Rect> teamArrows_;  // 2.131
     std::vector<size_t> teamHints_;
     std::vector<float> teamAt_;  // each player's place on the route (0..1)
     void drawTeamPanel(UIContext& ui, GameWorld& w, const GameplaySettings& settings);
     /// Whether this computer's player has the solo HUD (TeamInfo::soloSeat) in `w`.
     bool soloSeatIn(const GameWorld& w) const;
-    void drawTeamLabels(UIContext& ui, GameWorld& w, const WorldView& view);
+    /// `arrows` (2.131, GameplaySettings::teamArrows): the teammates out of view pointed at (TeamArrows), but in a raid.
+    void drawTeamLabels(UIContext& ui, GameWorld& w, const WorldView& view, bool arrows);
     std::string teamName(int i) const;
     Color teamColor(int i) const;
 

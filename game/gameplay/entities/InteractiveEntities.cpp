@@ -102,7 +102,8 @@ void ExitEntity::update(GameWorld& w, float dt) {
 
 void ExitEntity::onPlayerEnter(GameWorld& w) {
     if (locked_) {
-        w.hint("Le portail est scellé...", 2.0f);
+        // 2.131: a team is told once (a teammate reaching it later is not told again).
+        if (w.teamNotice("sealed:" + id())) w.hint("Le portail est scellé...", 2.0f);
         return;
     }
     w.particles().emit("portal_burst", box.center(), 1.5f);
@@ -341,7 +342,8 @@ void SignEntity::init(GameWorld& w) {
 }
 
 void SignEntity::onPlayerEnter(GameWorld& w) {
-    if (auto_) w.hint(obj_.propStr("text"), 4.5f);
+    // 2.131: a team reads it once, whoever passes first (shown to all); a teammate passing later is not told again.
+    if (auto_ && w.teamNotice("sign:" + id())) w.hint(obj_.propStr("text"), 4.5f);
 }
 
 void SignEntity::interact(GameWorld& w) {
@@ -350,6 +352,7 @@ void SignEntity::interact(GameWorld& w) {
     m.speaker = "Tablette ancienne";
     m.text = obj_.propStr("text");
     m.duration = 5.0f;
+    m.player = w.ownNotice();  // 2.131: read on purpose: on the reader's screen only (a team)
     w.message(m);
 }
 

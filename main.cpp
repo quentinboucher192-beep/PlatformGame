@@ -1037,13 +1037,15 @@ int main(int argc, char** argv) {
         else app.pushScene(makeRaidEvent(game, id));
     } else if (std::string ct = value("--coop-test"); !ct.empty() && cfg.headless) {
         // 2.70, captures for the documentation (headless only): --coop-test <level>[:<players>] — a
-        // team on one PC, seat k played by --input / --input<k+1>, appearing where --spawns says.
+        // team on one PC, seat k played by --input / --input<k+1>, appearing where --spawns says;
+        // 2.131, --coop-view <k>: seat k's screen as a team online shows it (its camera alone).
         CoopCapture c;
         const size_t colon = ct.find(':');
         c.levelId = ct.substr(0, colon);
         c.players = colon == std::string::npos ? 3 : std::clamp(std::atoi(ct.c_str() + colon + 1), 2, 3);
         c.scripts = captureScripts(3);
         c.spawns = captureSpawns();
+        if (std::string v = value("--coop-view"); !v.empty()) c.view = std::clamp(std::atoi(v.c_str()) - 1, 0, c.players - 1);
         app.pushScene(makeMainMenu(game));
         app.pushScene(makeCoopCapture(game, c));
     } else if (has("--boss-stats")) {

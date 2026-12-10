@@ -262,6 +262,7 @@ White or near-white so they can be tinted at runtime unless noted.
 | `app_icon.png` | 256x256 | game icon: Nova's helmet with cyan visor on dark round badge |
 | `report_icons.png` (+ `.json`) | 128x32 | 4 icons 32x32, one per kind of report of ADMINISTRATION › Rapports (`tools/assetgen/environment/report_icons.py`, `--check`), in `reports::Kind` order: performance (cyan gauge), slow (orange hourglass), hang (violet ring with pause bars), crash (red warning triangle) |
 | `boss_tag.png` | 512x512 | 2.129, the floating bar of a boss fighting without being the level's boss (`tools/assetgen/boss_tag.py`, cells listed there): plate, wrought rim (and its rage, shield, carapace variants), gauge, rage gauge, loss, phase mark, state icons, glow |
+| `teammate_arrow.png` | 384x128 | 2.131, the arrows toward the teammates out of view (`tools/assetgen/teammate_arrow.py`, `--check`): 3 cells 128x128 — a beacon pointing right in light grey (tinted in the teammate's colour by the game), the same beacon ghostly with an empty well (a teammate down), the revival's cross drawn upright over that well |
 
 Also `installer/app.ico` (16, 32, 48, 256) built from `app_icon.png`.
 

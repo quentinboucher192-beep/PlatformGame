@@ -113,6 +113,7 @@ struct DownInfo {
     bool others = true;        // another player in play to watch
     std::string who;           // several players on this computer: whose banner ("" : this player's)
     int elsewhere = 0;         // 2.78 (raids): allies in play in other zones of the branch (one who comes back can revive)
+    bool soulCamera = false;   // 2.131 (cooperation online / local network, no view keys): the camera stays on the soul
 };
 Banner downBanner(const DownInfo& d);
 

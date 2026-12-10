@@ -46,13 +46,14 @@ void CoopRelay::disconnected(int conn, uint32_t /*nowMs*/) {
     if (s < 0) return;
     if (started_) {
         markAbsent(s);
+        sendAgain();  // 2.131: the others see that this player left (their « Rejouer » cannot be answered)
         return;
     }
     // In the lobby: the place is free again, the next ones move up (seats 0 .. n-1 filled).
     for (int k = s; k + 1 < kSeats; ++k) seats_[k] = seats_[k + 1];
     seats_[kSeats - 1] = Seat{};
     for (int k = s; k < kSeats; ++k)
-        if (seats_[k].conn >= 0) send_(seats_[k].conn, welcome(static_cast<uint8_t>(k)));
+        if (seats_[k].conn >= 0) send_(seats_[k].conn, welcome(static_cast<uint8_t>(k), features()));
     broadcastLobby();
 }
 
@@ -95,6 +96,8 @@ void CoopRelay::markAbsent(int seat) {
     s.pending.clear();
     s.have.clear();
     s.conn = -1;
+    s.done = false;  // 2.131: a player who left asks nothing (coming back, it ends the attempt again)
+    s.again = false;
 }
 
 void CoopRelay::received(int conn, const uint8_t* data, size_t size, uint32_t nowMs) {
@@ -177,11 +180,61 @@ void CoopRelay::received(int conn, const uint8_t* data, size_t size, uint32_t no
             send_(conn, packagePart(static_cast<uint32_t>(size), offset, packageSha_, package_->data() + offset, n));
             break;
         }
+        case Msg::Result: {
+            // The attempt ended after `ticks` steps on this game (never more than the steps given). Before 2.131 this
+            // relay took it for a protocol error and closed the connection at the end of every game.
+            const uint32_t ticks = r.u32();
+            if (!r.done() || !started_ || ticks == 0 || ticks > next_) return drop(conn);
+            s.done = true;
+            sendAgain();
+            break;
+        }
+        case Msg::Again: {
+            // 2.131: « Rejouer » (a team only, never a raid): counts once this game ended the attempt (RESULT); a game
+            // that did not is not believed (ignored). Every seat asking: a new attempt, the same seats.
+            const uint8_t on = r.u8();
+            if (!r.done() || on > 1 || raid_ || !started_) return drop(conn);
+            if (!s.done) break;
+            s.again = on != 0;
+            sendAgain();
+            rematch();
+            break;
+        }
         case Msg::Leave:
             return drop(conn);
         default:
             return drop(conn);
     }
+}
+
+void CoopRelay::sendAgain() {
+    if (raid_ || !started_) return;
+    uint8_t asked = 0, gone = 0;
+    for (int k = 0; k < players_ && k < 8; ++k) {
+        if (seats_[k].again) asked = static_cast<uint8_t>(asked | (1u << k));
+        if (seats_[k].conn < 0) gone = static_cast<uint8_t>(gone | (1u << k));
+    }
+    sendAll(againState(static_cast<uint8_t>(players_), asked, gone));
+}
+
+void CoopRelay::rematch() {
+    if (raid_ || !started_ || players_ < 2) return;
+    for (int k = 0; k < players_; ++k)
+        if (seats_[k].conn < 0 || !seats_[k].done || !seats_[k].again) return;
+    // Every player of the team asked: the same level again, the same seats, a new attempt (its own place in the
+    // ranking), the steps from the first.
+    for (int k = 0; k < players_; ++k) {
+        Seat& s = seats_[k];
+        s.done = false;
+        s.again = false;
+        s.absent = false;
+        s.absentFrom = 0;
+        s.rejoinAt = 0;
+        s.pending.clear();
+        s.have.clear();
+    }
+    raidStates_.clear();
+    launch(players_);
 }
 
 void CoopRelay::hello(int conn, Reader& r, uint32_t now) {
@@ -226,7 +279,7 @@ void CoopRelay::hello(int conn, Reader& r, uint32_t now) {
     s.name = name;
     s.account = account;
     s.lastSeen = now;
-    send_(conn, welcome(static_cast<uint8_t>(seat)));
+    send_(conn, welcome(static_cast<uint8_t>(seat), features()));
     if (started_) {
         GoInfo g{seed_, static_cast<uint8_t>(players_), static_cast<uint8_t>(delay_), level_, hash_, attempt_};
         send_(conn, go(g));
@@ -276,12 +329,8 @@ void CoopRelay::input(int seat, Reader& r) {
 
 void CoopRelay::startGame() {
     int n = 0;
-    int worst = 0;
     for (int k = 0; k < kSeats; ++k)
-        if (seats_[k].conn >= 0) {
-            ++n;
-            worst = std::max(worst, seats_[k].rttMs);
-        }
+        if (seats_[k].conn >= 0) ++n;
     if (n < (raid_ ? 1 : 2) || level_.empty()) return;
     if (!raid_)
         for (int k = 0; k < n; ++k)
@@ -294,13 +343,20 @@ void CoopRelay::startGame() {
         seats_[k].absent = true;
         seats_[k].vacant = true;
     }
+    launch(n);
+}
+
+void CoopRelay::launch(int held) {
+    int worst = 0;
+    for (int k = 0; k < players_; ++k)
+        if (seats_[k].conn >= 0) worst = std::max(worst, seats_[k].rttMs);
     delay_ = inputDelayFor(worst);
     seed_ = levelSeed(level_);
     attempt_ = makeUuidV4();
     // The first `delay` steps are empty for everybody (no input can reach them in time).
     history_.assign(static_cast<size_t>(delay_ * players_), InputFrame{});
     for (int t = 0; t < delay_; ++t)
-        for (int k = n; k < players_; ++k) history_[static_cast<size_t>(t * players_ + k)].flags = InputFrame::Vacant;
+        for (int k = held; k < players_; ++k) history_[static_cast<size_t>(t * players_ + k)].flags = InputFrame::Vacant;
     next_ = static_cast<uint32_t>(delay_);
     flushed_ = 0;
     GoInfo g{seed_, static_cast<uint8_t>(players_), static_cast<uint8_t>(delay_), level_, hash_, attempt_};
