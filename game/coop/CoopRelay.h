@@ -55,6 +55,8 @@ public:
     int players() const { return players_; }
     int seatOf(int conn) const;
     bool absent(int seat) const { return seat >= 0 && seat < kSeats && seats_[seat].absent; }
+    /// 2.131: the attempt this relay plays (a new one at each « Rejouer » of the whole team).
+    const std::string& attempt() const { return attempt_; }
     bool vacant(int seat) const { return seat >= 0 && seat < kSeats && seats_[seat].vacant; }
     /// The lobby as JSON (also what LOBBY carries).
     std::string lobbyJson() const;
@@ -73,6 +75,8 @@ private:
         uint32_t absentFrom = 0;
         uint32_t rejoinAt = 0;  // 0: not rejoining
         bool vacant = false;    // 2.65 (raids): nobody holds it (Vacant frames)
+        bool done = false;      // 2.131: its game ended the attempt (RESULT)
+        bool again = false;     // 2.131: it asks for the same level again (AGAIN)
         std::deque<InputFrame> pending;  // inputs for steps next_, next_ + 1...
         std::deque<bool> have;
     };
@@ -82,6 +86,12 @@ private:
     void markAbsent(int seat);
     void broadcastLobby();
     void startGame();
+    /// 2.131: a new attempt for the seats held (the delay, the attempt, the first empty steps, GO).
+    void launch(int held);
+    /// 2.131: what AGAIN tells every seat, and the new attempt once every seat asked.
+    void sendAgain();
+    void rematch();
+    uint8_t features() const { return raid_ ? 0 : coopnet::kFeatureAgain; }
     void sendHistory(int conn);
     void flush();
     void drop(int conn);

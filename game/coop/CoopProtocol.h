@@ -47,8 +47,10 @@ enum class Msg : uint8_t {
     Start = 5,        // game → relay (host, lobby): u8 players
     CatchupDone = 6,  // game → relay: u32 last step simulated
     Leave = 7,        // game → relay
+    Result = 8,       // game → relay: u32 steps of the attempt (its end: the online relay notes the inputs played).
+                      // 2.131: a seat whose game ended (RESULT) may ask for the same level again (AGAIN)
     PackageAsk = 9,   // game → relay (lobby, 2.63.5): u32 offset in the level's package
-    Welcome = 10,     // relay → game: u8 seat, u8 protocol, [u8 features (2.95): kFeatureChat]
+    Welcome = 10,     // relay → game: u8 seat, u8 protocol, [u8 features (2.95): kFeatureChat, kFeatureAgain (2.131)]
     Lobby = 11,       // relay → game: JSON text
     Go = 12,          // relay → game: u64 seed, u8 players, u8 delay, str level, str hash, str attempt
     Frames = 13,      // relay → game: u32 first tick, u16 n, n × players frames
@@ -66,11 +68,18 @@ enum class Msg : uint8_t {
                       // u16 n, n bytes of UTF-8 (kChatMaxBytes at most). Never a step: nothing of the simulation.
     ChatLine = 22,    // 2.95, relay → game: u8 channel, u8 flags (kChatNotice, kChatHistory), u32 Unix seconds, str account,
                       // str name, str label (« [AUBE]·2 »), u16 n + the text. The relay decides who wrote it (the session).
+    Again = 23,       // 2.131, « Rejouer » at the end of a team's attempt (docs/COOP.md « Rejouer ensemble »): game → relay:
+                      // u8 on (1: this player wants the same level again with the same team, 0: cancelled), after its RESULT;
+                      // relay → game: u8 players, u8 asked (a bit per seat), u8 gone (a bit per seat no longer connected).
+                      // Every seat asking: the relay starts a new attempt itself (GO again: a new attempt, the same seats).
 };
 
 /// 2.95: WELCOME's features (a relay before 2.95 sends none: its games never send a chat message, which it
 /// would take for a protocol error).
 constexpr uint8_t kFeatureChat = 1;
+/// 2.131: the relay starts the same level again for the same team (AGAIN); a relay before 2.131 sends none (its games
+/// go back to the lobby, as before).
+constexpr uint8_t kFeatureAgain = 2;
 /// 2.95: a chat message's bytes on the wire at most (200 characters), and CHAT_LINE's flags.
 constexpr size_t kChatMaxBytes = 1024;
 constexpr uint8_t kChatNotice = 1;   // the relay's own words to this player (a message refused: why)
@@ -186,7 +195,13 @@ std::vector<uint8_t> ready(bool on);
 std::vector<uint8_t> start(uint8_t players);
 std::vector<uint8_t> catchupDone(uint32_t tick);
 std::vector<uint8_t> leave();
-std::vector<uint8_t> welcome(uint8_t seat);
+std::vector<uint8_t> welcome(uint8_t seat, uint8_t features = 0);
+/// RESULT: the attempt ended after `ticks` steps.
+std::vector<uint8_t> result(uint32_t ticks);
+/// 2.131, AGAIN: this player asks for the same level again (`on`) or cancels; againState is what the relay tells
+/// every seat (`asked` and `gone`: a bit per seat).
+std::vector<uint8_t> again(bool on);
+std::vector<uint8_t> againState(uint8_t players, uint8_t asked, uint8_t gone);
 std::vector<uint8_t> lobby(const std::string& json);
 struct GoInfo {
     uint64_t seed = 0;

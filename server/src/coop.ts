@@ -30,6 +30,11 @@
 // 2.95 (raidChat.ts, docs/RAIDS.md §39): the raid's chat. A raid instance's room (and a test's) carries its
 // « Groupe » channel itself and gives its « Raid » channel to the event's room (RaidChatRoom), which gives each
 // line back to every instance's room of the event; never a step of the game (CHAT_SEND / CHAT_LINE).
+//
+// 2.131 (docs/COOP.md « Rejouer ensemble »): « Rejouer » at the end of a team room's attempt (AGAIN). A seat whose
+// game reported the end (RESULT) asks for the same level again or cancels; every seat of the team connected and
+// asking, the room starts a new attempt itself (a new attempt id, its own session row, GO again): no lobby, no new
+// room. Never a raid's nor a test's; a seat that leaves asks nothing any more (the others are told: AGAIN).
 
 import { DurableObject } from "cloudflare:workers";
 import { requireAuth } from "./auth";
@@ -85,6 +90,9 @@ export const MAX_MESSAGE_BYTES = 16 * 1024;
 /** An invitation is valid this long. */
 export const INVITE_TTL_MS = 2 * 3600 * 1000;
 
+/** 2.131: WELCOME's feature of a team room: it starts the same level again for the same team (AGAIN). */
+export const FEATURE_AGAIN = 2;
+
 export const Msg = {
     Hello: 1,
     Input: 2,
@@ -105,6 +113,8 @@ export const Msg = {
     TestSeats: 19,
     TestOrder: 20,
     ChatSend: CHAT_SEND, // 2.95 (raidChat.ts)
+    /** 2.131: game → room: u8 on (after its RESULT); room → games: u8 players, u8 asked (a bit per seat), u8 gone. */
+    Again: 23,
 } as const;
 /** 2.80 (2.79's orders to the simulated players): the kinds of an order (raid::bots::OrderKind, Follow .. Mark). */
 export const ORDER_KINDS = 6;
@@ -279,6 +289,9 @@ interface Seat {
     budget: { start: number; count: number };
     /** 2.65 (raids): nobody holds this seat (Vacant frames). */
     vacant: boolean;
+    /** 2.131: its game reported the end of the attempt (RESULT), and asks for the same level again (AGAIN). */
+    done: boolean;
+    again: boolean;
 }
 
 /** 2.65: what makes a room a raid instance (raidZones.ts). */
@@ -819,7 +832,8 @@ export class CoopRoom extends DurableObject<Bindings> {
         o.u8(Msg.Welcome);
         o.u8(seat);
         o.u8(PROTOCOL);
-        if (this.chatPeers.has(ws)) o.u8(FEATURE_CHAT); // 2.95: a raid's room (or a test's) carries the chat
+        const features = this.features(ws); // 2.95: a raid's room (or a test's) carries the chat; 2.131: a team room AGAIN
+        if (features) o.u8(features);
         this.send(ws, o.done());
         this.chatWelcome(ws);
         if (this.started) {
@@ -830,6 +844,7 @@ export class CoopRoom extends DurableObject<Bindings> {
             for (const b of this.testOrders) this.send(ws, b); // 2.80: and its orders
             for (let t = 0; t < this.next; t += MAX_BATCH) this.send(ws, this.framesMessage(t, Math.min(MAX_BATCH, this.next - t)));
             if (this.info!.test) this.lobby(); // 2.80: the names of the seats (after GO and the history)
+            this.sendAgain(); // 2.131: who asks for the same level again (a game that comes back after the end)
         } else {
             this.welcomeAll();
             this.lobby();
@@ -852,8 +867,18 @@ export class CoopRoom extends DurableObject<Bindings> {
             pending: [],
             budget: { start: Date.now(), count: 0 },
             vacant: false,
+            done: false,
+            again: false,
         });
         return this.seats.length - 1;
+    }
+
+    /** WELCOME's features: 2.95 the chat (a raid's room, a test's), 2.131 AGAIN (a team room). */
+    private features(ws: WebSocket | null): number {
+        let f = 0;
+        if (ws && this.chatPeers.has(ws)) f |= FEATURE_CHAT;
+        if (this.info && !this.info.raid && !this.info.test) f |= FEATURE_AGAIN;
+        return f;
     }
 
     private welcomeAll() {
@@ -862,7 +887,8 @@ export class CoopRoom extends DurableObject<Bindings> {
             o.u8(Msg.Welcome);
             o.u8(i);
             o.u8(PROTOCOL);
-            if (s.ws && this.chatPeers.has(s.ws)) o.u8(FEATURE_CHAT); // 2.95
+            const features = this.features(s.ws); // 2.95, 2.131
+            if (features) o.u8(features);
             this.send(s.ws, o.done());
         });
     }
@@ -941,6 +967,19 @@ export class CoopRoom extends DurableObject<Bindings> {
                 const ticks = r.u32();
                 if (!r.end() || !this.started || ticks === 0 || ticks > this.next) return this.drop(ws, seat);
                 void this.writeResult(ticks);
+                s.done = true; // 2.131: this game ended the attempt: it may ask for the same level again
+                this.sendAgain();
+                return;
+            }
+            case Msg.Again: {
+                // 2.131: « Rejouer » (a team room only, its game started): counts once this seat's game reported the end
+                // of the attempt (RESULT); before, it is not believed (ignored). Every seat asking: a new attempt.
+                const on = r.u8();
+                if (!r.end() || on > 1 || !this.started || this.info?.raid || this.info?.test) return this.drop(ws, seat);
+                if (!s.done) return;
+                s.again = on === 1;
+                this.sendAgain();
+                this.rematch();
                 return;
             }
             case Msg.TestOrder: {
@@ -1005,6 +1044,16 @@ export class CoopRoom extends DurableObject<Bindings> {
         if (raid || test) while (this.seats.length < MAX_RAID_PLAYERS) this.seats[this.addSeat("", "")]!.vacant = true;
         for (const s of this.seats) if (s.vacant) s.absent = true;
         this.players = this.seats.length;
+        this.launch(held);
+    }
+
+    /**
+     * A new attempt for the seats (`held` of them held, the others vacant): its input delay (the worst link), its id
+     * (its own session row), the first empty steps, GO to everyone. 2.131: also the same level again (rematch).
+     */
+    private launch(held: number) {
+        const raid = !!this.info?.raid;
+        const test = !!this.info?.test;
         const worst = Math.max(0, ...this.seats.map((s) => s.rtt));
         this.delay = Math.min(15, Math.max(3, Math.ceil((worst + 16) / (1000 / 120))));
         this.attempt = crypto.randomUUID();
@@ -1014,6 +1063,7 @@ export class CoopRoom extends DurableObject<Bindings> {
         this.flushed = 0;
         this.savedChunks = 0;
         this.storedSteps = 0;
+        this.resultWritten = false; // 2.131: each attempt its own result
         this.sendAll(this.goMessage());
         if (raid) {
             this.raidStates = [[0, this.raidMask, this.raidHeart]];
@@ -1031,6 +1081,49 @@ export class CoopRoom extends DurableObject<Bindings> {
         if (raid) void this.persist();
         if (!raid && !test) void this.writeSession();
         if (!raid && !test) this.syncRoom(true); // 2.121: a started room leaves the list of the public rooms
+    }
+
+    // ------------------------------------------------------------------ 2.131: « Rejouer » (AGAIN)
+
+    /** Who asks for the same level again and who is gone, to every seat (a team room's game, started). */
+    private sendAgain() {
+        if (!this.started || !this.info || this.info.raid || this.info.test) return;
+        let asked = 0;
+        let gone = 0;
+        this.seats.forEach((s, i) => {
+            if (i >= 8) return;
+            if (s.again) asked |= 1 << i;
+            if (!s.ws) gone |= 1 << i;
+        });
+        const o = new Out();
+        o.u8(Msg.Again);
+        o.u8(this.players);
+        o.u8(asked);
+        o.u8(gone);
+        const msg = o.done();
+        for (const s of this.seats) this.send(s.ws, msg); // the seats only: never a spectator
+    }
+
+    /**
+     * Every seat of the team connected, its game ended the attempt and asks again: the same level, the same seats, a
+     * new attempt (its own id and session row: its times and records count as a fresh room's). Nothing of the last
+     * attempt stays (history, absences); the friends' spectators of the last one are told it is over.
+     */
+    private rematch() {
+        if (!this.started || !this.info || this.info.raid || this.info.test) return;
+        if (this.seats.length < 2 || !this.seats.every((s) => s.ws && s.done && s.again)) return;
+        this.dropFriendWatchers({});
+        for (const s of this.seats) {
+            s.done = false;
+            s.again = false;
+            s.absent = false;
+            s.absentFrom = 0;
+            s.absentAt = 0;
+            s.rejoinAt = 0;
+            s.pending = [];
+        }
+        this.players = this.seats.length;
+        this.launch(this.seats.length);
     }
 
     // ------------------------------------------------------------------ 2.80: an administrator's test
@@ -1337,6 +1430,8 @@ export class CoopRoom extends DurableObject<Bindings> {
         s.rejoinAt = 0;
         s.pending = [];
         s.ws = null;
+        s.done = false; // 2.131: a player who left asks nothing (coming back, its game ends the attempt again)
+        s.again = false;
     }
 
     private disconnected(seat: number) {
@@ -1353,6 +1448,7 @@ export class CoopRoom extends DurableObject<Bindings> {
         // The room empties: a team room forgets everything. 2.74: a raid instance keeps its game (its
         // players come back within 60 s; its alarm frees their seats, then ends it, and stores it meanwhile).
         if (this.seats.every((x) => !x.ws) && !this.info?.raid && !this.info?.test) this.forget();
+        else this.sendAgain(); // 2.131: the others see this player left (their « Rejouer » cannot be answered)
     }
 
     poll(now: number) {
@@ -1494,6 +1590,8 @@ export class CoopRoom extends DurableObject<Bindings> {
                 pending: [],
                 budget: { start: now, count: 0 },
                 vacant: s.vacant,
+                done: false,
+                again: false,
             }));
             this.started = true;
             this.restores++;
@@ -1852,10 +1950,11 @@ export class CoopRoom extends DurableObject<Bindings> {
     private async writeResult(ticks: number) {
         if (this.resultWritten) return;
         this.resultWritten = true;
+        const attempt = this.attempt; // 2.131: this attempt's, even if the team starts the next one meanwhile
         const digest = await crypto.subtle.digest("SHA-256", canonical(this.history.slice(0, ticks * this.players)));
         try {
             await this.env.DB.prepare("UPDATE coop_sessions SET ticks = ?2, inputs_hash = ?3 WHERE attempt_id = ?1 AND ticks IS NULL")
-                .bind(this.attempt, ticks, toHex(new Uint8Array(digest)))
+                .bind(attempt, ticks, toHex(new Uint8Array(digest)))
                 .run();
         } catch {
             /* not ranked */

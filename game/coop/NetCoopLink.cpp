@@ -102,8 +102,10 @@ void NetCoopLink::handle(const std::vector<uint8_t>& msg) {
         case Msg::Welcome: {
             const uint8_t seat = r.u8();
             r.u8();
-            // 2.95: the relay's features (none before 2.95).
-            chatSupported_ = r.ok && r.p != r.end && (r.u8() & kFeatureChat) != 0;
+            // 2.95: the relay's features (none before 2.95). 2.131: AGAIN.
+            const uint8_t features = r.ok && r.p != r.end ? r.u8() : 0;
+            chatSupported_ = (features & kFeatureChat) != 0;
+            againSupported_ = (features & kFeatureAgain) != 0;
             if (r.ok && seat == kWatcherSeat) {  // 2.75: a spectator's socket (no seat, no input)
                 seat_ = -1;
                 watcher_ = true;
@@ -131,6 +133,28 @@ void NetCoopLink::handle(const std::vector<uint8_t>& msg) {
             g.attempt = r.str(64);
             if (!r.ok || g.players < 2 || g.players > kMaxPlayers || g.delay > 30) return;
             if (g.seed == 0) g.seed = levelSeed(g.level);
+            if (go_ && againSupported_ && g.attempt != go_->attempt) {
+                // 2.131: every player asked « Rejouer »: the relay starts a new attempt of the same level for the same
+                // team (never another level nor other seats). Its steps from the first: nothing of the last one stays.
+                if (g.players != go_->players || g.level != go_->level || g.hash != go_->hash) return;
+                {
+                    std::lock_guard<std::mutex> lock(framesMutex_);
+                    frames_.clear();
+                    ticks_ = 0;
+                    raidStates_.clear();
+                    raidHearts_.clear();
+                    testSeats_.clear();
+                    testOrders_.clear();
+                }
+                pending_.clear();
+                pendingFrom_ = 0;
+                rejoinAt_ = 0;
+                joinedLate_ = false;
+                again_ = CoopAgain{};
+                go_ = g;
+                restart_ = true;
+                break;
+            }
             // A game that comes once the game started: it has frames to play again first.
             // (A game in the lobby always had its LOBBY first; one coming back gets GO at once.)
             joinedLate_ = !go_.has_value() && !sawLobby_;
@@ -197,6 +221,16 @@ void NetCoopLink::handle(const std::vector<uint8_t>& msg) {
             if (chat_.size() < 400) chat_.push_back(std::move(m));
             break;
         }
+        case Msg::Again: {
+            // 2.131: who asked for the same level again, who left (never trusted: the seats of this game only).
+            const uint8_t players = r.u8();
+            const uint8_t asked = r.u8();
+            const uint8_t gone = r.u8();
+            if (!r.done() || !go_ || players != go_->players) return;
+            const uint32_t mask = players >= 8 ? 0xFFu : ((1u << players) - 1u);
+            again_ = CoopAgain{true, players, asked & mask, gone & mask};
+            break;
+        }
         case Msg::Pong: {
             const uint32_t clock = r.u32();
             if (r.ok) rttMs_ = static_cast<int>(static_cast<uint32_t>(SDL_GetTicks()) - clock);
@@ -257,10 +291,19 @@ void NetCoopLink::catchupDone(uint32_t tick) {
     if (!watcher_) post(coopnet::catchupDone(tick));  // 2.75: a spectator never comes back into play
 }
 
-void NetCoopLink::result(uint32_t ticks) {
-    std::vector<uint8_t> m{8};  // RESULT: u32 steps of the attempt
-    Writer{m}.u32(ticks);
-    post(std::move(m));
+void NetCoopLink::result(uint32_t ticks) { post(coopnet::result(ticks)); }
+
+void NetCoopLink::askAgain(bool on) {
+    if (againSupported() && connected_ && go_ && endReason_.empty()) post(coopnet::again(on));
+}
+
+bool NetCoopLink::takeRestart(CoopRestart& out) {
+    if (!restart_ || !go_) return false;
+    restart_ = false;
+    out.seed = go_->seed;
+    out.inputDelay = go_->delay;
+    out.attemptId = go_->attempt;
+    return true;
 }
 
 void NetCoopLink::pushLocal(uint32_t tick, const std::vector<std::pair<int, InputFrame>>& frames) {

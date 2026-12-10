@@ -96,7 +96,9 @@ public:
     }
     /// Online and on the local network the game never stops (lockstep: the others play on, this computer's frames are
     /// due): it goes on under the keys screens its pause opens (this player's frames neutral meanwhile, as in the pause).
-    bool updatesWhenCovered() const override { return keysOpen_ && setup_.mode != CoopSetup::Mode::SamePc; }
+    /// 2.131: the end screen too (a board opened over it): the link keeps its seat in the room (its pings) and the new
+    /// attempt every player asked for starts even then.
+    bool updatesWhenCovered() const override { return (keysOpen_ || ended_) && setup_.mode != CoopSetup::Mode::SamePc; }
 
     // ------------------------------------------------- the power's choice (PowerChoiceScene, the solo window)
     /// Rules of cooperation 5: only the player offered waits, set aside; the others play on. The world shown, none
@@ -445,7 +447,8 @@ public:
         if (completed) recorder_.finish(*world_, endTime_);
         else recorder_.finishAttempt(*world_, endTime_);
         replay_ = std::make_shared<ReplayData>(recorder_.take());
-        link_->result(tick_);  // online: the relay notes the inputs of the attempt (ranking)
+        link_->result(tick_);  // online: the relay notes the inputs of the attempt (ranking); 2.131: « Rejouer » counts from it
+        refreshRematch();
         submitRanking(completed, p);
         loadBoard();
         g_.ui.setFocus("coopend/again");
@@ -564,8 +567,15 @@ public:
     }
 
     void update(float dt) override {
-        if (!world_) return;
+        if (!world_ || !link_) return;  // 2.131: the link went to the new attempt (this scene fades out)
         link_->update(dt);
+        // 2.131 (docs/COOP.md « Rejouer ensemble »): every player asked « Rejouer »: the relay started the same level
+        // again for the same team, in the same room.
+        if (CoopRestart next; ended_ && link_->takeRestart(next)) {
+            playNewAttempt(next);
+            return;
+        }
+        if (ended_) refreshRematch();
         if (catching_) return;  // the catch-up thread has the world
         for (size_t i = 0; i < pads_.size(); ++i)
             if (pads_[i]) pads_[i]->update(g_.settings.playerInput(static_cast<int>(i)), dt);
@@ -1202,9 +1212,19 @@ public:
         UIContext& ui = g_.ui;
         ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 190});
         const int n = world_->teamSize();
-        // Online and on the local network a new attempt starts from the lobby (the relay of this one is over): what « Rejouer
-        // en équipe » does is said under the result, on its own line (one PC: a new attempt at once).
-        const std::string again = againNote();
+        // 2.131: online and on the local network, « Rejouer » asks the relay for the same level again with the same team
+        // (a toggle: every player asking starts it); who asked and who left is shown beside each player, and the line
+        // under the result says where the team is. A relay before 2.131: the lobby, as its line says (one PC: at once).
+        const bool rematch = rematch_.offered;
+        const CoopAgain ag = rematch_.again;
+        const bool possible = rematch && rematchPossible(ag);
+        if (rematch && !possible && !rematchLost_) {
+            rematchLost_ = true;  // the button cannot be used any more: the focus goes to « Quitter le salon »
+            g_.ui.setFocus("coopend/lobby");
+        }
+        int askedCount = 0;
+        for (int i = 0; i < n; ++i) askedCount += asked(ag, i) ? 1 : 0;
+        const std::string again = rematch ? rematchNote(ag, possible) : againNote();
         Rect box = centred(ui.s(760), ui.s(364) + n * ui.s(46) + (again.empty() ? 0.0f : ui.s(34)));
         ui.panel(box, true, 16);
         std::string title = !aborted_.empty() ? "Partie interrompue" : completed_ ? "Niveau terminé !" : "Toute l'équipe est à terre";
@@ -1234,13 +1254,40 @@ public:
                      std::to_string(GameWorld::kTeamRevives) + (world_->teamIncomplete() ? " · équipe incomplète" : ""),
                  ui.theme().textDim);
         }
-        // Each player: its colour, its name, how far it went.
+        // Each player: its colour, its name, how far it went; 2.131, at the right: ready to play again (a check mark) or
+        // gone from the room — measured first, the name keeps the room left (never under it).
         for (int i = 0; i < n; ++i) {
             const float route = trackers_.size() > static_cast<size_t>(i) ? trackers_[static_cast<size_t>(i)].progress().route : 0.0f;
             const std::string t = setup_.seats[static_cast<size_t>(i)].name + " · itinéraire " + std::to_string(static_cast<int>(std::floor(route * 100.0f))) + " %";
             ui.r().fillCircle({box.x + ui.s(60), y}, ui.s(7), setup_.seats[static_cast<size_t>(i)].color);
-            const float fs = ui.fitFont(t, FontFace::Bold, 19, box.w - ui.s(140));
-            ui.label(t, {box.x + ui.s(80), y}, fs, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
+            float room = box.w - ui.s(140);
+            if (rematch) {
+                std::string status;
+                Color sc = ui.theme().textDim;
+                const bool ready = asked(ag, i);
+                if (ag.goneSeat(i) && i != setup_.localSeat) {
+                    status = "a quitté le salon";
+                    sc = ui.theme().warm;
+                } else if (ready) {
+                    status = "Prêt à rejouer";
+                    sc = ui.theme().success;
+                }
+                if (!status.empty()) {
+                    const float right = box.right() - ui.s(40), most = ui.s(230);
+                    const float sfs = ui.fitFont(status, FontFace::Bold, 17, most, 0.7f);
+                    const std::string shown = ui.elide(status, FontFace::Bold, sfs, most);
+                    float used = ui.text().measure(shown, FontFace::Bold, ui.s(sfs)).x;
+                    ui.label(shown, {right, y}, sfs, sc, Align::Right, FontFace::Bold, VAlign::Middle);
+                    if (ready) {
+                        const float is = ui.s(20);
+                        ui.icon("ui/icons_hud.png", 10, 16, {right - used - ui.s(6) - is, y - is * 0.5f, is, is});  // the check mark
+                        used += ui.s(6) + is;
+                    }
+                    room = right - used - ui.s(18) - (box.x + ui.s(80));
+                }
+            }
+            const float fs = ui.fitFont(t, FontFace::Bold, 19, room);
+            ui.label(ui.elide(t, FontFace::Bold, fs, room), {box.x + ui.s(80), y}, fs, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
             y += ui.s(46);
         }
         const std::string note = !rankNote_.empty() ? rankNote_
@@ -1266,15 +1313,34 @@ public:
         const float bw = (box.w - ui.s(80) - gap * 2.0f) / 3.0f;
         const float by = box.bottom() - bh - ui.s(28);
         const std::string boardLabel = n >= 3 ? "Classement Trio" : "Classement Duo";
+        const std::string againLabel = rematch ? "Rejouer" : "Rejouer en équipe";
+        const std::string leaveLabel = rematch ? "Quitter le salon" : "Retour au salon";
         float fs = 20.0f;
-        for (const char* t : {"Rejouer en équipe", "Retour au salon"}) fs = std::min(fs, ui.fitFont(t, FontFace::Bold, 20.0f, bw - ui.s(24), 0.55f));
-        fs = std::min(fs, ui.fitFont(boardLabel, FontFace::Bold, 20.0f, bw - ui.s(24), 0.55f));
+        for (const std::string& t : {againLabel, leaveLabel, boardLabel}) fs = std::min(fs, ui.fitFont(t, FontFace::Bold, 20.0f, bw - ui.s(24), 0.55f));
         UIContext::ButtonStyle bs;
         bs.primary = true;
         bs.fontSize = fs;
-        // Never a dead button: one PC, a new attempt at once; online and on the local network, the lobby on this level (the
-        // relay of this attempt is over: the host starts the next one there, the others join it, as the line above says).
-        if (ui.button("again", {box.x + ui.s(40), by, bw, bh}, "Rejouer en équipe", bs)) playAgain();
+        // Never a dead button: one PC, a new attempt at once; online and on the local network (2.131), a toggle — this
+        // player waits for the others, clicking again cancels —, unusable once a player left the room (the line above
+        // says so); a relay before 2.131, the lobby on this level (as its line says).
+        const Rect againBox{box.x + ui.s(40), by, bw, bh};
+        if (rematch && wantAgain_ && possible) {
+            bs.selected = true;
+            if (ui.button("again", againBox, "", bs)) playAgain();
+            // Two lines inside the button, each fitted to its width: how many are ready, and how to cancel.
+            const std::string head = "En attente… (" + std::to_string(askedCount) + "/" + std::to_string(n) + ")";
+            const std::string sub = "cliquer pour annuler";
+            const float room = againBox.w - ui.s(20);
+            const float f1 = ui.fitFont(head, FontFace::Bold, std::min(fs, 19.0f), room, 0.6f);
+            ui.label(ui.elide(head, FontFace::Bold, f1, room), {againBox.center().x, againBox.y + againBox.h * 0.33f}, f1, ui.theme().text, Align::Center,
+                     FontFace::Bold, VAlign::Middle);
+            const float f2 = ui.fitFont(sub, FontFace::Body, 14.0f, room, 0.6f);
+            ui.label(ui.elide(sub, FontFace::Body, f2, room), {againBox.center().x, againBox.y + againBox.h * 0.72f}, f2, ui.theme().textDim, Align::Center,
+                     FontFace::Body, VAlign::Middle);
+        } else {
+            bs.enabled = !rematch || possible;
+            if (ui.button("again", againBox, againLabel, bs)) playAgain();
+        }
         UIContext::ButtonStyle rs;
         rs.fontSize = fs;
         rs.enabled = g_.online.usable() && (!setup_.communityId.empty() || g_.online.fingerprints().get(g_.content, setup_.levelId));
@@ -1286,8 +1352,40 @@ public:
         }
         UIContext::ButtonStyle ls;
         ls.fontSize = fs;
-        if (ui.button("lobby", {box.x + ui.s(40) + (bw + gap) * 2.0f, by, bw, bh}, "Retour au salon", ls)) backToLobby();
+        if (ui.button("lobby", {box.x + ui.s(40) + (bw + gap) * 2.0f, by, bw, bh}, leaveLabel, ls)) backToLobby();
         ui.popId();
+    }
+
+    /// 2.131: what the end screen shows of « Rejouer », read from the link while this scene has it (kept as it was
+    /// during the fade once the link went to the new attempt): online and on the local network, the relay's WELCOME
+    /// said it starts the same level again, for an attempt that ended rather than one cut short.
+    void refreshRematch() {
+        if (!link_) return;
+        rematch_.offered = setup_.mode != CoopSetup::Mode::SamePc && aborted_.empty() && link_->againSupported();
+        rematch_.closed = !link_->endReason().empty();
+        rematch_.again = link_->again();
+    }
+    /// Every player is still in the room and the room still answers: the new attempt can still start.
+    bool rematchPossible(const CoopAgain& ag) const {
+        if (rematch_.closed) return false;
+        for (int i = 0; i < static_cast<int>(setup_.seats.size()); ++i)
+            if (i != setup_.localSeat && ag.goneSeat(i)) return false;
+        return true;
+    }
+    /// Whether a player asked for the same level again (this computer's player: as it chose here, at once).
+    bool asked(const CoopAgain& ag, int seat) const { return seat == setup_.localSeat ? wantAgain_ : ag.askedBy(seat); }
+    /// The line under the result: where the team is in « Rejouer ».
+    std::string rematchNote(const CoopAgain& ag, bool possible) const {
+        if (rematch_.closed) return "Le salon est fermé : l'équipe ne peut plus rejouer ensemble.";
+        if (!possible) {
+            std::vector<std::string> gone;
+            for (int i = 0; i < static_cast<int>(setup_.seats.size()); ++i)
+                if (i != setup_.localSeat && ag.goneSeat(i)) gone.push_back(setup_.seats[static_cast<size_t>(i)].name);
+            if (gone.size() == 1) return gone.front() + " a quitté le salon : l'équipe ne peut plus rejouer ensemble.";
+            return "Des joueurs ont quitté le salon : l'équipe ne peut plus rejouer ensemble.";
+        }
+        return wantAgain_ ? "En attente des autres joueurs : la partie repart dès que toute l'équipe a cliqué « Rejouer »."
+                          : "Rejouer : le même niveau repart avec la même équipe dès que chacun a cliqué « Rejouer ».";
     }
 
     /// What « Rejouer en équipe » does online and on the local network (the host or the others), "" on one PC.
@@ -1305,9 +1403,30 @@ public:
     /// this level, in the same mode (the relay of this attempt is over; the next one starts there for everyone).
     void playAgain() {
         if (againAsked_) return;  // once (the fade): never two new attempts
+        refreshRematch();
+        if (rematch_.offered) {
+            // 2.131: a toggle — this player waits for the others (clicking again cancels); the relay starts the new
+            // attempt once every player asked (update(): takeRestart).
+            if (!link_ || !rematchPossible(rematch_.again)) return;
+            wantAgain_ = !wantAgain_;
+            link_->askAgain(wantAgain_);
+            return;
+        }
         againAsked_ = true;
         if (setup_.mode == CoopSetup::Mode::SamePc) restart();
         else backToLobby();
+    }
+
+    /// 2.131: the new attempt the relay started for the whole team (every player asked « Rejouer »): the same level, the
+    /// same seats, the same room and link; its own attempt (a new place in the ranking), seed and input delay.
+    void playNewAttempt(const CoopRestart& next) {
+        if (againAsked_) return;
+        againAsked_ = true;
+        CoopSetup again = setup_;
+        again.seed = next.seed;
+        again.attemptId = next.attemptId;
+        again.inputDelay = next.inputDelay;
+        g_.app.switchScene(makeCoopGame(g_, std::move(again), std::move(link_)), 0.3f);
     }
 
     void restart() {
@@ -1381,6 +1500,13 @@ public:
     bool keysOpen_ = false;  // a keys screen opened from the pause (online: the game goes on under it)
     int pauseSeat_ = 0;      // one PC: the player who opened the pause (their keys first)
     bool againAsked_ = false;  // « Rejouer en équipe » chosen (once)
+    bool wantAgain_ = false;    // 2.131: online / local network, this player asked « Rejouer » (the toggle)
+    bool rematchLost_ = false;  // 2.131: « Rejouer » became unusable (a player left): the focus moved once
+    struct Rematch {
+        bool offered = false;  // the toggle (else one PC's at once, or a relay before 2.131's lobby)
+        bool closed = false;   // the room no longer answers (its relay closed)
+        CoopAgain again;
+    } rematch_;  // 2.131: refreshRematch()
     bool ended_ = false, completed_ = false;
     WorldView view_;  // 2.77.2: the view drawn this frame (where the soul of a player down is)
     Rect lastBanner_, lastWaitPanel_;  // 2.129: where they were drawn at the last frame (the bosses' floating bars keep off)

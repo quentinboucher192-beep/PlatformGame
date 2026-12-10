@@ -258,6 +258,149 @@ describe("coop: the relay", () => {
     });
 });
 
+// ------------------------------------------------------------------ 2.131: « Rejouer » (AGAIN)
+
+const result = (ticks: number) => new Bytes().u8(Msg.Result).u32(ticks).done();
+const again = (on: number) => new Bytes().u8(Msg.Again).u8(on).done();
+/** GO's attempt id (u8 type, u64 seed, u8 players, u8 delay, then three strings: level, hash, attempt). */
+function attemptOf(go: Uint8Array): string {
+    let at = 11;
+    for (let k = 0; k < 2; ++k) at += 1 + go[at]!;
+    return new TextDecoder().decode(go.subarray(at + 1, at + 1 + go[at]!));
+}
+/** The last AGAIN a game received: [players, asked bits, gone bits]. */
+const againState = (g: Game) => Array.from(g.of(Msg.Again).at(-1)?.subarray(1) ?? []);
+
+/** Two players of a room, their game started (both ready), the first steps played. */
+async function startedPair() {
+    const nova = await registerPlayer("Nova");
+    const lyra = await registerPlayer("Lyra");
+    await befriend(nova, lyra);
+    const room = await roomOf(nova);
+    await api("POST", `${V}/coop/rooms/${room}/invite`, { token: nova.token, body: { player_id: lyra.id } });
+    const a = await connect(nova, room);
+    const b = await connect(lyra, room);
+    a.send(hello());
+    await settle();
+    b.send(hello());
+    await settle();
+    b.send(ready());
+    await settle();
+    a.send(start());
+    await settle();
+    const go = a.of(Msg.Go)[0]!;
+    const delay = go[10]!;
+    a.send(input(delay, [RIGHT, RIGHT]));
+    b.send(input(delay, [emptyFrame(), emptyFrame()]));
+    await settle();
+    return { nova, lyra, room, a, b, delay, ticks: delay + 2 };
+}
+
+describe("coop: « Rejouer » — the same level again for the same team, in the same room (2.131)", () => {
+    it("a team room says it can (WELCOME); every player asking after the end starts a new attempt: no lobby, a new session", async () => {
+        const { nova, lyra, room, a, b, ticks } = await startedPair();
+        expect(a.of(Msg.Welcome)[0]![3]! & 2).toBe(2); // FEATURE_AGAIN
+        const first = attemptOf(a.of(Msg.Go)[0]!);
+        // Before its game reported the end (RESULT), a « Rejouer » is not believed: nothing changes, the socket stays.
+        b.send(again(1));
+        await settle();
+        expect(b.closed).toBe(false);
+        expect(a.of(Msg.Again)).toHaveLength(0);
+        a.send(result(ticks));
+        b.send(result(ticks));
+        await settle();
+        expect(againState(a)).toEqual([2, 0, 0]);
+        // Nova asks: both games see who waits; Lyra cancels nothing yet, asks too: the room starts the same level again.
+        a.send(again(1));
+        await settle();
+        expect(againState(b)).toEqual([2, 1, 0]);
+        expect(a.of(Msg.Go)).toHaveLength(1);
+        b.send(again(1));
+        await settle();
+        expect(a.of(Msg.Go)).toHaveLength(2);
+        expect(b.of(Msg.Go)).toHaveLength(2);
+        const go2 = a.of(Msg.Go)[1]!;
+        expect(go2[9]).toBe(2); // the same seats
+        expect(attemptOf(go2)).not.toBe(first);
+        expect(attemptOf(b.of(Msg.Go)[1]!)).toBe(attemptOf(go2));
+        // Its steps from the first: the empty ones, then the inputs of the new attempt only.
+        const delay2 = go2[10]!;
+        const at = a.got.indexOf(go2);
+        const fresh = a.got.slice(at).filter((m) => m[0] === Msg.Frames);
+        expect(new DataView(fresh[0]!.buffer, fresh[0]!.byteOffset).getUint32(1, true)).toBe(0);
+        a.send(input(delay2, [emptyFrame()]));
+        b.send(input(delay2, [RIGHT]));
+        await settle();
+        const since = Object.assign(Object.create(Game.prototype) as Game, { got: a.got.slice(at) });
+        const frames = since.frames(2);
+        expect(frames.length).toBe(delay2 + 1);
+        expect(frames[delay2]![1]).toEqual(RIGHT);
+        // Each attempt its own session (the same accounts): the first one's result written, the new one waiting for its own.
+        const rows = await env.DB.prepare("SELECT attempt_id, players, ticks FROM coop_sessions WHERE room_id = ?1 ORDER BY created_at, rowid").bind(room).all<{ attempt_id: string; players: string; ticks: number | null }>();
+        expect(rows.results.map((r) => r.attempt_id)).toEqual([first, attemptOf(go2)]);
+        expect(rows.results.every((r) => JSON.parse(r.players).join() === [nova.id, lyra.id].join())).toBe(true);
+        expect(rows.results[0]!.ticks).toBe(ticks);
+        expect(rows.results[1]!.ticks).toBeNull();
+        // The new attempt's end: its own result, and « Rejouer » again from there.
+        b.send(result(delay2 + 1));
+        await settle();
+        const row = await env.DB.prepare("SELECT ticks FROM coop_sessions WHERE attempt_id = ?1").bind(attemptOf(go2)).first<{ ticks: number }>();
+        expect(row?.ticks).toBe(delay2 + 1);
+    });
+
+    it("a toggle: cancelled, it waits no more; a player who leaves is shown gone to the others and the team cannot start", async () => {
+        const { a, b, ticks } = await startedPair();
+        a.send(result(ticks));
+        b.send(result(ticks));
+        await settle();
+        a.send(again(1));
+        await settle();
+        a.send(again(0)); // cancelled
+        await settle();
+        expect(againState(b)).toEqual([2, 0, 0]);
+        b.send(again(1));
+        await settle();
+        expect(a.of(Msg.Go)).toHaveLength(1); // Nova cancelled: no new attempt
+        a.send(again(1));
+        await settle();
+        expect(a.of(Msg.Go)).toHaveLength(2); // both asking: started
+        // The new attempt ends; Lyra asks, then leaves the room (« Quitter le salon »): Nova sees her gone, no start.
+        const delay2 = a.of(Msg.Go)[1]![10]!;
+        a.send(input(delay2, [emptyFrame()]));
+        b.send(input(delay2, [emptyFrame()]));
+        await settle();
+        a.send(result(delay2 + 1));
+        b.send(result(delay2 + 1));
+        await settle();
+        b.send(again(1));
+        await settle();
+        expect(againState(a)).toEqual([2, 2, 0]);
+        b.send(new Bytes().u8(Msg.Leave).done());
+        await settle();
+        expect(againState(a)).toEqual([2, 0, 2]); // her request gone with her
+        a.send(again(1));
+        await settle();
+        expect(a.of(Msg.Go)).toHaveLength(2);
+        expect(a.closed).toBe(false);
+    });
+
+    it("never trusted: in the lobby or malformed, AGAIN closes the socket", async () => {
+        const { b, ticks } = await startedPair();
+        b.send(result(ticks));
+        await settle();
+        b.send(new Bytes().u8(Msg.Again).u8(2).done()); // neither on nor off
+        await settle();
+        expect(b.closed).toBe(true);
+        const vega = await registerPlayer("Vega");
+        const c = await connect(vega, await roomOf(vega));
+        c.send(hello());
+        await settle();
+        c.send(again(1)); // its game has not started
+        await settle();
+        expect(c.closed).toBe(true);
+    });
+});
+
 describe("coop: one version of the rules of cooperation per room (2.80)", () => {
     it("the room plays its host's rules: a game of another version is refused (End « Rules »), the same one is seated", async () => {
         expect(COOP_SIMULATION_VERSION).toBe(6);

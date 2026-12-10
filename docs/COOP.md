@@ -246,11 +246,12 @@ voulu.
   ses trames partent, neutres comme pendant la pause — il peut être touché, la pause le dit). Au retour, les touches sont relues
   (commandes du joueur au clavier, touches de chaque pouvoir, boutons de chaque manette).
 * **« Rejouer en équipe »** (fin de tentative, équipe à terre ou niveau fini) : sur un même PC, une nouvelle tentative pour toute
-  l'équipe, aussitôt (une seule, même si on clique deux fois pendant le fondu). En ligne et en réseau local, le relais de la
-  tentative est fini : le bouton ramène au **salon sur ce niveau**, dans le même mode, et une ligne dit ce qu'il faut — l'hôte crée
-  un salon et réinvite l'équipe (en ligne) ou héberge de nouveau (réseau local), les autres acceptent l'invitation ou rejoignent.
-  Avant, ce bouton était grisé hors d'un même PC. Le temps d'équipe d'un niveau fini (§ 13) part avant : le bouton ne
-  l'annule pas, et la tentative suivante a son propre identifiant. Au salon, « Revenir dans la partie » ne reste
+  l'équipe, aussitôt (une seule, même si on clique deux fois pendant le fondu). En ligne et en réseau local, depuis 2.131,
+  **« Rejouer »** relance le même niveau avec la même équipe **dans le même salon**, sans repasser par le salon ni le menu
+  ([§ 4 « Rejouer ensemble »](#rejouer-ensemble-2131)) ; **« Quitter le salon »** ramène au salon sur ce niveau (hors de la
+  salle). Avec un relais d'avant 2.131, « Rejouer en équipe » ramène au salon comme avant, une ligne disant ce qu'il faut
+  (l'hôte crée un salon et réinvite l'équipe, ou héberge de nouveau). Le temps d'équipe d'un niveau fini (§ 13) part avant :
+  le bouton ne l'annule pas, et la tentative suivante a son propre identifiant. Au salon, « Revenir dans la partie » ne reste
   proposé que pour une partie quittée ou coupée en cours, jamais pour une tentative finie (plus de relais où revenir).
 * **Le HUD de l'équipe** (affichage seulement) : en ligne et en réseau local, le joueur de ce PC a **le HUD du solo** lui-même (ses
   cœurs, son énergie, ses pouvoirs avec leurs touches, à leurs places, réglables dans l'éditeur du HUD) et le panneau d'équipe, à
@@ -312,14 +313,16 @@ tout drapeau autre que `SkipCinematic`/`Standby`, tout choix hors de 1 … 8 et 
 | 5 `START` | jeu → relais | (hôte seulement, salon) `u8 nombre de joueurs` |
 | 6 `CATCHUP_DONE` | jeu → relais | `u32 dernier pas simulé` |
 | 7 `LEAVE` | jeu → relais | — (le joueur quitte : absent tout de suite) |
-| 8 `RESULT` | jeu → relais | `u32 pas de la tentative` (en ligne : le relais note l'empreinte des entrées de ces pas) |
-| 10 `WELCOME` | relais → jeu | `u8 siège`, `u8 protocole` |
+| 8 `RESULT` | jeu → relais | `u32 pas de la tentative` (en ligne : le relais note l'empreinte des entrées de ces pas ; 2.131 : le siège peut demander « Rejouer ». Avant 2.131, le relais du réseau local prenait ce message pour une erreur et coupait la connexion à la fin de chaque partie) |
+| 10 `WELCOME` | relais → jeu | `u8 siège`, `u8 protocole`, puis (2.95) `u8 fonctions` facultatif : 1 la discussion d'un raid, 2 « Rejouer » (2.131, un salon d'équipe) |
 | 11 `LOBBY` | relais → jeu | JSON (UTF-8) : sièges (nom, prêt, liaison en ms, connecté), niveau, hôte ; 2.121, en ligne : `visibility` (`public` / `private`) et, à l'hôte seulement, `invited` (les joueurs invités, pour « Annuler l'invitation ») |
 | 12 `GO` | relais → jeu | `u64 graine`, `u8 joueurs`, `u8 D`, chaîne `niveau`, chaîne `empreinte`, chaîne `tentative` (UUID) |
 | 13 `FRAMES` | relais → jeu | `u32 premier pas`, `u16 n`, puis pour chaque siège ses `n` entrées compactes |
 | 14 `PONG` | relais → jeu | `u32 horloge du jeu renvoyée` |
 | 15 `REJOIN` | relais → jeu | `u8 siège`, `u32 pas de retour` |
 | 16 `END` | relais → jeu | `u8 raison` (0 fin normale, 1 hôte parti, 2 trop long, 3 refusé, 4 retiré d'un test, 5 autres règles de coopération : 2.80, 6 invitation annulée par l'hôte : 2.121) |
+| 23 `AGAIN` | jeu → relais | (2.131) `u8 (1 : rejouer, 0 : annulé)`, après son `RESULT` (avant : ignoré) ; jamais dans un raid ni au salon |
+| 23 `AGAIN` | relais → jeu | (2.131) `u8 joueurs`, `u8 demandé` (un bit par siège), `u8 parti` (un bit par siège qui n'est plus connecté) |
 
 Le relais refuse (et ferme) tout message mal formé : type inconnu, longueur incohérente,
 siège invalide, entrée avec des bits hors des actions enregistrées (21 bits), drapeau autre
@@ -355,7 +358,34 @@ que `SkipCinematic`, choix hors de 1 … 8 et 255, pas déjà diffusé ou trop l
 * Les autres PC cherchent les parties (diffusion UDP sur le réseau local) ou entrent
   l'adresse de l'hôte. Aucun serveur, aucun compte n'est nécessaire.
 * Le relais du PC hôte (`game/coop/LanHost`) vit tant que la connexion de son propre jeu
-  (`NetCoopLink::keepAlive`) : du salon jusqu'à la fin de la partie.
+  (`NetCoopLink::keepAlive`) : du salon jusqu'à la fin de la partie — et des parties relancées par
+  « Rejouer » ; quand l'hôte quitte le salon, les autres le voient (« Le salon est fermé »).
+
+### Rejouer ensemble (2.131)
+
+À la fin d'une tentative (niveau fini ou toute l'équipe à terre), en ligne et en réseau local, le bouton **« Rejouer »**
+est un **interrupteur** : cliqué, le joueur est en attente — le bouton dit « En attente… (1/2) » et « cliquer pour
+annuler » — et un nouveau clic annule. Chaque joueur voit qui est prêt (une coche et « Prêt à rejouer » à côté de son
+nom, mesurés : le nom garde la place qui reste) et qui est parti (« a quitté le salon »). Dès que **tous** les joueurs ont
+cliqué, le **relais** relance lui-même le même niveau pour les mêmes sièges : un nouveau `GO` (une nouvelle tentative, sa
+graine, son délai d'entrée mesuré de nouveau), les pas depuis le premier ; chaque jeu passe directement dans la nouvelle
+partie avec la même connexion (`NetCoopLink` vide ses trames, `CoopLink::takeRestart`), sans salon ni nouvelle salle.
+Clavier, manette et souris : le bouton a le focus à la fin de la tentative.
+
+* **« Quitter le salon »** (le troisième bouton) quitte la salle : la connexion se ferme, les autres le voient aussitôt
+  (« Lyra a quitté le salon : l'équipe ne peut plus rejouer ensemble. ») et leur « Rejouer » est grisé (le focus passe
+  sur « Quitter le salon »). Un joueur qui se déconnecte compte de même ; son éventuelle demande disparaît avec lui. En
+  réseau local, si l'hôte quitte, son relais s'arrête : « Le salon est fermé ».
+* **Ne jamais croire le jeu** : le relais n'accepte `AGAIN` que d'un siège de la salle, partie commencée, salon
+  d'équipe (jamais un raid ni un test) et **après le `RESULT` de ce siège** (avant : ignoré) ; un message mal formé ferme
+  la connexion. La nouvelle tentative a son propre identifiant et sa propre ligne `coop_sessions` (mêmes comptes) : son
+  temps et ses records sont valables comme ceux d'un nouveau salon (§ 6, § 13). Les spectateurs d'un ami (§ 11) de la
+  tentative finie sont prévenus qu'elle est finie.
+* **Versions** : un relais d'avant 2.131 n'annonce pas la fonction (`WELCOME`) : le bouton garde l'ancien comportement
+  (retour au salon). Un jeu d'avant 2.131 ignore `AGAIN` ; son joueur qui clique « Rejouer en équipe » retourne au salon,
+  ce que les autres voient comme un départ. Sur un même PC, rien ne change : la nouvelle tentative part aussitôt.
+* Affichage et réseau seulement : aucune règle du jeu ne change, les replays restent exacts (`tests/test_coop_again.cpp`,
+  `server/test/coop.test.ts`).
 
 ## 5. Replays d'équipe (format CPRP 5)
 

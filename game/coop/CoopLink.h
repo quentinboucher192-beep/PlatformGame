@@ -50,6 +50,22 @@ struct CoopSetup {
 /// The colours of the players (1 cyan, 2 pink, 3 gold), as the lobby and the HUD show them.
 Color coopColor(int seat);
 
+/// 2.131 (docs/COOP.md « Rejouer ensemble »): who asked for the same level again at the end of an attempt, as the
+/// relay says it (a bit per seat), and who is no longer connected (that request cannot be answered any more).
+struct CoopAgain {
+    bool known = false;  // the relay said it at least once
+    int players = 0;
+    uint32_t asked = 0, gone = 0;
+    bool askedBy(int seat) const { return seat >= 0 && seat < 32 && ((asked >> seat) & 1u) != 0; }
+    bool goneSeat(int seat) const { return seat >= 0 && seat < 32 && ((gone >> seat) & 1u) != 0; }
+};
+/// 2.131: the new attempt the relay started for the same team (its GO): what it plays.
+struct CoopRestart {
+    uint64_t seed = 0;
+    int inputDelay = 0;
+    std::string attemptId;
+};
+
 class CoopLink {
 public:
     virtual ~CoopLink() = default;
@@ -81,6 +97,15 @@ public:
     /// 2.74 (phase 6): the shared state of the Cœur d'Asterion given for step `tick` (raid::HeartShared
     /// packed; 0 outside the heart's instances).
     virtual uint32_t raidHeartAt(uint32_t /*tick*/) const { return 0; }
+    /// 2.131: the relay starts the same level again for the same team once every player asked (its WELCOME said
+    /// so; a relay before 2.131 does not: « Rejouer » then goes back to the lobby, as before).
+    virtual bool againSupported() const { return false; }
+    /// This player asks for the same level again (`on`) or cancels (after the end of the attempt: RESULT sent).
+    virtual void askAgain(bool /*on*/) {}
+    virtual CoopAgain again() const { return {}; }
+    /// True once when the relay started the new attempt (every player asked): what it plays. The link is then the
+    /// new attempt's (its steps from the first).
+    virtual bool takeRestart(CoopRestart& /*out*/) { return false; }
 };
 
 /// Every player on this computer: a step's frame is the inputs just given.
