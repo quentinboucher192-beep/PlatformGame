@@ -5,6 +5,7 @@
 // warnings) is drawn from generated sheets, never a shape by hand; its surface moves in waves, never
 // far from its level; its rise, its standing and its draining show (display only: the rules stay).
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -168,7 +169,10 @@ std::string readSource(const fs::path& p) {
     std::ifstream in(p, std::ios::binary);
     std::stringstream ss;
     ss << in.rdbuf();
-    return ss.str();
+    std::string s = ss.str();
+    // 2.130: the Windows checkout has CRLF line ends; the searches below look for "\n".
+    s.erase(std::remove(s.begin(), s.end(), '\r'), s.end());
+    return s;
 }
 
 /// The shapes drawn by hand: what the liquids must never be made of (only drawWorldTexture and
