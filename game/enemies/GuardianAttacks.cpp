@@ -15,6 +15,7 @@
 #include "game/gameplay/AttackFx.h"
 #include "game/gameplay/BeamRenderer.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/LiquidBody.h"
 
 namespace cosmic {
 
@@ -852,18 +853,11 @@ void Enemy::renderGuardian(RenderContext& ctx, float prog) const {
             }
             break;
         case AttackType::Flood:
-            if (tele && path_.size() == 2) {
-                // The line the lava will reach, and the floor already bubbling.
-                float y = markPos_.y;
-                dashedLine(ctx.r, {path_[0].x, y}, {path_[1].x, y}, Color{255, 140, 60, static_cast<uint8_t>(90 + 150 * prog)}, 2.5f * s, 14.0f, 9.0f);
-                for (float x = path_[0].x + 30.0f; x < path_[1].x; x += 90.0f) {
-                    float bob = dmath::sin(ctx.time * 6.0f + x) * 3.0f;
-                    ctx.r.drawWorldLine({x, path_[0].y - 6.0f + bob}, {x, path_[0].y - 6.0f - 10.0f * prog + bob},
-                                        Color{255, 180, 80, static_cast<uint8_t>(80 + 140 * prog)}, 2.0f * s, BlendMode::Additive);
-                }
-                ctx.r.fillWorldRect({path_[0].x, path_[0].y - 4.0f, path_[1].x - path_[0].x, 4.0f},
-                                    Color{255, 90, 30, static_cast<uint8_t>(60 + 120 * prog)}, BlendMode::Additive);
-            }
+            // 2.128: the floor giving way (cracks glowing, puddles welling up), bubbles multiplying,
+            // a haze rising to where it will reach, its future crest shimmering there
+            // (game/gameplay/LiquidBody.h): no line drawn by hand.
+            if (tele && path_.size() == 2)
+                drawLiquidWarning(ctx, path_[0].x, path_[1].x, path_[0].y, markPos_.y, liquidLook(a.look, lightColor()), ctx.time, prog);
             break;
         case AttackType::Well:
             if (tele) {
