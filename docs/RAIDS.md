@@ -32,7 +32,8 @@
 # des clans de 100 joueurs et la liste d'attente au-delà de 56 (§44) ;
 # regarder un ami en raid depuis SOCIAL (§45) ;
 # règles de coopération 5 : réanimé avec tous ses cœurs, une tablette qui ne bloque plus le groupe, les touches depuis la pause,
-# sa propre vue au retour en jeu, le tableau des contributions du raid simulé vérifié (titan 18, §46)
+# sa propre vue au retour en jeu, le tableau des contributions du raid simulé vérifié (titan 18, §46) ;
+# la barre de vie flottante des boss d'embuscade, un écran qui ne tremble que pour soi (2.128, §47)
 
 # phase 5 : les événements mondiaux (2.69, §14) ; les raids tels qu'on les teste et qu'on les joue (2.72, §16)
 
@@ -4610,6 +4611,48 @@ l'écart, jamais la zone), `tests/test_coop_hud.cpp` (le HUD ; la fenêtre du so
 touches depuis la pause en coopération et en raid, la partie continuant dessous en ligne ; « Rejouer en équipe » ;
 `downed::viewBack` ; le raid simulé : à terre, regarder un autre groupe, réanimé, de retour à sa place),
 `tests/test_raid_sim_panel.cpp` ; serveur : `server/test/coopRace.test.ts`, `server/test/coop.test.ts`.
+
+## 47. Barre flottante des boss d'embuscade ; un écran qui ne tremble que pour soi (2.128)
+
+### Barre flottante des boss d'embuscade (`Hud::drawBossTags`, `game/gameplay/HudBossTags.cpp`)
+
+Un boss de la campagne ou un gardien (un ennemi qui a une définition `boss`, ses échos compris) qui combat **sans être le
+boss du niveau** — les gardiens des embuscades d'Asterion et de l'Horloger, ceux des embuscades des niveaux, un boss qui en
+accompagne un autre — a une **barre de vie compacte qui flotte au-dessus de lui** et le suit : son nom en petit, les icônes
+de son état (bouclier : garde de face, sceau, intangible, cendres ; carapace : plaques, carapace d'un raid, roulé en boule ;
+rage), sa vie dans un cadre ouvragé, la **perte récente** qui s'efface doucement, les **crans de ses phases** ; touchée, elle
+**grandit un peu** et brille. Le boss du niveau (`GameWorld::activeBoss`, ou l'ennemi que le niveau place comme boss) garde
+la grande barre du HUD, sans double barre.
+
+* **Aspect** : textures seulement (`assets/ui/boss_tag.png`, généré par `tools/assetgen/boss_tag.py`, déterministe) :
+  plaque et rainure, cadre cramoisi à filigrane d'or et gemmes, jauge en dégradé texturé (rainures obliques, reflet),
+  jauge de rage, perte, cran de phase, icônes, halo ; le cadre change avec l'état (feu, lumière, pierre).
+* **Place** : au-dessus de la tête visible du boss (le haut de son image, adouci), centrée sur lui, à une taille d'interface
+  lisible à toutes les tailles de vue (190 à 460 px de large, texte de 12 px au moins). Elle passe par
+  `Hud::placeWorldLabel` comme les noms des joueurs des raids : montée au-dessus des noms, de l'invite d'interaction et des
+  autres barres (deux boss proches **empilent** leurs barres, la plus basse d'abord), jamais sous un bloc du HUD, un panneau
+  des raids (`setHintAvoid`), un titre, une indication, ni un panneau d'une scène (`Hud::setWorldLabelAvoid` : bandeaux
+  « à terre », passages qui attendent, flèches hors écran, panneaux de l'entraînement, boîte des fantômes) — glissée à côté
+  d'un peu moins que sa largeur, sinon pas dessinée. Un panneau au-dessus de sa tête (la barre de progression) : juste sous
+  ce panneau, sur le haut de son corps (jamais plus bas que sa moitié) ; sinon (le haut de l'écran), sous ses pieds.
+  Hors de l'écran, pas de barre (sa flèche le montre). Ce qui s'écrit ensuite sur le monde (noms des pouvoirs, pensées des
+  joueurs simulés, noms des fantômes) l'évite (`Hud::teamLabelRects`, `Hud::bossTags`).
+* **Option** : Paramètres › Jeu › « Barre de vie au-dessus des boss d'embuscade », activée par défaut.
+* **Tests** (`tests/test_boss_tags.cpp`) : deux gardiens d'une embuscade, chacun sa barre au-dessus de lui, en 1280 × 720,
+  1920 × 1080 et 2560 × 1440, en français et en anglais, jamais sur un bloc du HUD ni l'une sur l'autre ; deux gardiens
+  côte à côte empilées ; un panneau d'une scène ou des raids jamais sur une barre ; aucune barre pour le boss du niveau (la
+  grande barre seule), hors de l'écran, ni l'option coupée.
+
+### Un écran qui ne tremble que pour soi
+
+Dans un raid comme en coopération, l'écran ne tremble que pour ce que fait ou subit **son** joueur ; les secousses du monde
+(Gigaboss, gardiens, mécanismes, magma, événements) restent faibles et seulement là où son joueur est concerné. La règle et
+la liste des sources : [COOP.md, « Secousses de l'écran »](COOP.md#secousses-de-lécran--seulement-pour-soi-2128-affichage).
+
+### Versions
+
+Affichage seulement : `kSimulationVersion`, `kCoopSimulationVersion`, `kRankingGeneration`, `TITAN_REVISION` et les
+empreintes ne changent pas.
 
 ---
 

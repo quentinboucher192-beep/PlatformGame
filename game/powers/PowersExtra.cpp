@@ -130,7 +130,7 @@ void GroundPoundPower::impact(Player& p, GameWorld& w) {
     w.particles().emit("pound_impact", feet, 1.0f);
     w.particles().emit("slam_dust", feet, 1.2f);
     w.playSound("sounds/pound_impact.wav", feet, 1.0f);
-    w.shake(0.45f);
+    w.shakeBy(p, 0.45f);  // 2.128: its player's own
     w.hitStop(0.05f);
     w.rumble(0.8f, 0.6f, 220);
     p.forceAnimation("pound_land", timer_ + 0.1f);
@@ -216,7 +216,7 @@ void ChargeShotPower::onActivate(Player& p, GameWorld& w) {
     p.forceAnimation("shoot", 0.24f);
     if (!p.grounded()) p.vel.x -= dir.x * def_.param("recoil", 70.0f);
     w.particles().emit("charge_muzzle", pr.pos, 1.0f, dir);
-    w.shake(0.18f);
+    w.shakeBy(p, 0.18f);  // 2.128: its player's own
     w.rumble(0.3f, 0.6f, 120);
 }
 

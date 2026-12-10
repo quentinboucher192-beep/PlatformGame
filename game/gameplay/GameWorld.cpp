@@ -369,6 +369,7 @@ void GameWorld::fixedUpdate(const PlayerInput& in, float dt) {
             float edt = clock ? dt * entities_[i]->timeScale : dt;
             // Raid « L'Horloger »: the moving platforms run on the arena's time too (setArenaTempo; 1: as before).
             if (arenaTempo_ != 1.0f && dynamic_cast<MovingPlatformEntity*>(entities_[i].get()) != nullptr) edt *= arenaTempo_;
+            ShakeScope shakes(*this, entities_[i]->box);  // 2.128 (display only): a mechanism's shake is the world's, there
             entities_[i]->fixedUpdate(*this, edt);
         }
     }
@@ -450,7 +451,10 @@ void GameWorld::update(float dt) {
     for (size_t i = 1; i < team_.size(); ++i)
         if (team_[i].player && team_[i].player != &player_) team_[i].player->update(*this, dt);
     for (auto& e : enemies_)
-        if (!e->frozen() && zoneAwake(e->zone) && e->clockScale > 0.0f) e->update(*this, dt * e->clockScale);  // a frozen enemy keeps its pose (2.112: one whose zone waits too; Horlogerie: one frozen in time)
+        if (!e->frozen() && zoneAwake(e->zone) && e->clockScale > 0.0f) {
+            ShakeScope shakes(*this, e->box, e.get());  // 2.128: its steps that shake (its animation's events), where it is
+            e->update(*this, dt * e->clockScale);  // a frozen enemy keeps its pose (2.112: one whose zone waits too; Horlogerie: one frozen in time)
+        }
     for (auto& e : entities_) e->update(*this, dt);
     for (auto& m : messages_) m.age += dt;
     messages_.erase(std::remove_if(messages_.begin(), messages_.end(), [](const auto& m) { return m.age >= m.duration; }),
@@ -545,6 +549,7 @@ void GameWorld::updateEnemies(float dt) {
         }
         HurtScope blows(*this, e->def().isBoss ? HurtOrigin::BossAttack : HurtOrigin::EnemyAttack, e);  // 2.54 (statistics)
         SpawnerScope spawning(*this, e);  // 2.112: what it brings into the world draws from its stream
+        ShakeScope shakes(*this, e->box, e);  // 2.128 (display only): its shakes are the world's, where it is
         if (!team_.empty()) {
             PlayerScope target(*this, targetIndex(e->center()));  // 2.62: its nearest player
             e->fixedUpdate(*this, edt);
@@ -571,6 +576,8 @@ void GameWorld::updateProjectiles(float frameDt) {
     const bool ruledShots = std::any_of(projectiles_.begin(), projectiles_.end(), [](const Projectile& q) { return q.rules && !q.fromPlayer; });
     for (auto& p : projectiles_) {
         if (!p.alive) continue;
+        // 2.128 (display only): what this shot shakes is its player's (a team's shot), else the world's where it flies.
+        ShakeScope shotShakes(*this, p.fromPlayer ? p.seat : -1, Rect::fromCenter(p.pos, {p.radius * 2.0f, p.radius * 2.0f}), nullptr);
         // Enemy shots follow the time slow power; the player's never do.
         float dt = (!p.fromPlayer && timeSlow_ > 0.0f) ? frameDt * timeSlowFactor_ : frameDt;
         // Raid « L'Horloger »: the enemies' shots on the arena's time too (setArenaTempo; × 1 elsewhere).
@@ -699,6 +706,7 @@ void GameWorld::updateProjectiles(float frameDt) {
                 p.vel = -p.vel * 1.25f;
                 p.fromPlayer = true;
                 p.reflected = true;
+                if (!team_.empty()) p.seat = playerIndex(*hitP);  // 2.128, display only: now the shield bearer's shot
                 p.type = DamageType::Wave;
                 p.damage *= 2.0f;
                 p.life = 2.0f;
@@ -769,7 +777,9 @@ void GameWorld::explodeProjectile(const Projectile& p, Vec2 at) {
     float r = p.explosionRadius;
     particles_.emit("explosion", at, std::max(0.8f, r / 32.0f));
     playSound("sounds/bomb_explode.wav", at, 0.9f);
-    shake(0.3f);
+    // 2.128: a player's bomb shakes its player's view; an enemy's, the world's (weak in a team, where it is seen).
+    if (p.fromPlayer && p.seat >= 0) shakeMember(p.seat, 0.3f);
+    else shakeAt(at, 0.3f, findEnemy(p.owner));
     rumble(0.4f, 0.6f, 160);
     DamageInfo d;
     d.amount = p.damage;
@@ -932,6 +942,7 @@ void GameWorld::spawnProjectile(const Projectile& p) {
     q.uid = ++shotSerial_;
     if (q.fromPlayer) {
         q.attackTag = attackTag_;
+        q.seat = shakeSource_.actor;  // 2.128, display only: whose shot it is (its shakes)
     } else {
         // An enemy's shot (EnemyAttack: a shot), a boss's, a turret's (Hazard); else an enemy shot.
         HurtOrigin o = hurtOrigin_ == HurtOrigin::BossAttack || hurtOrigin_ == HurtOrigin::Hazard ? hurtOrigin_ : HurtOrigin::EnemyShot;
@@ -1132,7 +1143,104 @@ void GameWorld::sustainSound(const std::string& key, const std::string& rel, flo
     services_.res.sustainLoop(key, rel, volume);
 }
 
-void GameWorld::shake(float trauma) { camera_.addTrauma(trauma); }
+// ------------------------------------------ 2.128: who the screen shakes for (display only, docs/COOP.md « Secousses »)
+
+namespace {
+constexpr float kShakeViewMargin = 24.0f;  // world pixels around the last view drawn: « in view »
+}  // namespace
+
+bool GameWorld::shakesFor(int member) const {
+    if (team_.empty() || member < 0) return true;
+    // A raid's spectator (every bit set: no seat of its own here): the player its camera follows.
+    if (viewers == ~0ull && raidMode_ && cameraFollow_ >= 0) return member == cameraFollow_;
+    return viewing(member);
+}
+
+void GameWorld::shake(float trauma) {
+    if (team_.empty()) {
+        camera_.addTrauma(trauma);  // alone: as always
+        return;
+    }
+    const ShakeScope::Source& s = shakeSource_;
+    if (s.actor >= 0) shakeMember(s.actor, trauma);
+    else worldShake(s.placed ? &s.area : nullptr, s.from, trauma);
+}
+
+void GameWorld::shakeBy(const Player& p, float trauma) {
+    if (team_.empty()) {
+        camera_.addTrauma(trauma);
+        return;
+    }
+    for (size_t i = 0; i < team_.size(); ++i)
+        if (team_[i].player == &p) {
+            shakeMember(static_cast<int>(i), trauma);
+            return;
+        }
+    worldShake(&p.box, nullptr, trauma);  // no player of the team (never seen): the world's, there
+}
+
+void GameWorld::shakeMember(int member, float trauma) {
+    if (team_.empty()) {
+        camera_.addTrauma(trauma);
+        return;
+    }
+    if (member < 0) {
+        worldShake(nullptr, nullptr, trauma);
+        return;
+    }
+    if (shakesFor(member)) camera_.addTrauma(trauma);  // this computer's player: all of it; another's: nothing
+}
+
+void GameWorld::shakeAt(const Rect& area, float trauma, const Enemy* from) {
+    if (team_.empty()) {
+        camera_.addTrauma(trauma);
+        return;
+    }
+    worldShake(&area, from, trauma);
+}
+
+void GameWorld::shakeLevel(float trauma) {
+    if (team_.empty()) {
+        camera_.addTrauma(trauma);
+        return;
+    }
+    worldShake(nullptr, nullptr, trauma);
+}
+
+void GameWorld::shakeWitnesses(const Rect& area, float trauma, const Enemy* from) {
+    const int actor = shakeSource_.actor;
+    if (team_.empty() || actor < 0 || shakesFor(actor)) return;  // the blow's own view shook with it (shake())
+    worldShake(&area, from, trauma);
+}
+
+void GameWorld::worldShake(const Rect* area, const Enemy* from, float trauma) {
+    if (trauma <= 0.0f || !shakeConcerns(area, from)) return;
+    // Weak: a share of its strength, and never past kWorldShakeMax however many come at once (a boss's quakes, a rain
+    // of rocks): only a player's own shakes go beyond.
+    const float room = kWorldShakeMax - camera_.trauma();
+    if (room > 0.0f) camera_.addTrauma(std::min(trauma * kWorldShakeShare, room));
+}
+
+bool GameWorld::shakeConcerns(const Rect* area, const Enemy* from) const {
+    if (area) {
+        // Its place in this computer's view (as last drawn).
+        const Rect a = area->w > 0.0f || area->h > 0.0f ? *area : Rect{area->x - 1.0f, area->y - 1.0f, 2.0f, 2.0f};
+        if (camera_.lastVisibleArea().expanded(kShakeViewMargin).intersects(a)) return true;
+    }
+    // Else a player of this computer in the fight there (the arena of the enemy it comes from) or, for the level's own
+    // shakes, still in this world (in play, set aside or down).
+    std::optional<Rect> arena;
+    if (area && from) arena = from == boss_ && bossZone_ ? std::optional<Rect>(bossZone_->area) : arenaOf(*from);
+    if (area && !arena) return false;
+    for (size_t i = 0; i < team_.size(); ++i) {
+        const TeamMember& m = team_[i];
+        if (!shakesFor(static_cast<int>(i))) continue;
+        if (m.presence != Presence::Playing && m.presence != Presence::Aside && m.presence != Presence::Down) continue;
+        if (!area) return true;
+        if (arena->contains(m.presence == Presence::Down ? m.soul : m.player->center())) return true;
+    }
+    return false;
+}
 
 void GameWorld::flash(Color c, float duration) {
     flash_ = c;
@@ -1536,7 +1644,7 @@ void GameWorld::startBoss(Enemy& boss) {
     m.subtitle = boss.def().description;
     m.duration = 3.2f;
     message(m);
-    shake(0.5f);
+    shakeAt(boss.box, 0.5f, &boss);  // 2.128: the fight starts for everyone (the world's, weak in a team)
     if (!boss.objectId().empty()) emit(boss.objectId(), "bossStart");
 }
 

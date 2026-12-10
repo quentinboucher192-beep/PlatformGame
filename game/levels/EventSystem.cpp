@@ -219,7 +219,9 @@ void EventSystem::runAction(GameWorld& w, const EventAction& a, const std::strin
     } else if (t == "unlockCamera") {
         w.lockCameraZone(nullptr);
     } else if (t == "shake") {
-        w.shake(jget<float>(p, "amount", 0.5f));
+        // 2.128: the level's shake for everyone: in a team, weak, where its target (if any) is seen or for a player still here.
+        if (LevelEntity* e = a.target.empty() ? nullptr : w.entity(a.target)) w.shakeAt(e->box, jget<float>(p, "amount", 0.5f));
+        else w.shakeLevel(jget<float>(p, "amount", 0.5f));
     } else if (t == "flash") {
         w.flash(colorFromJson(p.value("color", Json()), Color::white()), jget<float>(p, "duration", 0.3f));
     } else if (t == "playMusic") {

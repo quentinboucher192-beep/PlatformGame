@@ -18345,6 +18345,7 @@
     "Dix embuscades à plusieurs mini-boss de Glacior — Glaciarque, Hydre de givre, Cryowyrm, Aurorax, Wyrm hurlante et leurs échos —, aucun monstre d'Asterion.": "Ten ambushes with several mini-bosses of Glacior — Glaciarch, Frost Hydra, Cryowyrm, Aurorax, Howling Wyrm and their echoes —, no monster from Asterion.",
     "Le Colosse de givre garde le Glacier : ses éclats restent suspendus puis repartent tous ensemble, son souffle gèle un joueur que ses alliés libèrent en frappant la glace, ses flocons géants écrasent le sol, et son sablier retourné ralentit tout autour de lui.": "The Frost Colossus guards the Glacier: its shards hang in the air then fly all together, its breath freezes a player whom allies free by striking the ice, its giant snowflakes crush the ground, and its turned hourglass slows everything around it.",
     "Relancez ensemble ses quatre balanciers gelés : sa carapace éclate, il tombe à genoux et son sablier est à nu. Sa vie est partagée par tous les groupes.": "Restart its four frozen pendulums together: its shell bursts, it falls to its knees and its hourglass is exposed. Its health is shared by every group.",
-    "Champs temporels et sabliers gelés ont désormais un rendu en textures (plus de cercles dessinés).": "Time fields and frozen hourglasses are now drawn with textures (no more drawn circles)."
+    "Champs temporels et sabliers gelés ont désormais un rendu en textures (plus de cercles dessinés).": "Time fields and frozen hourglasses are now drawn with textures (no more drawn circles).",
+    "Barre de vie au-dessus des boss d'embuscade": "Health bar above ambush bosses"
   }
 }

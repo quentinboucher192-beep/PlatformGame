@@ -59,6 +59,7 @@ std::vector<Rect> gDrawn;  // the pills drawn this frame: never one over another
 }  // namespace
 
 void avoid(const std::vector<Rect>& hud) { gAvoid = hud; }
+const std::vector<Rect>& drawn() { return gDrawn; }
 
 Rect pillOver(UIContext& ui, const Rect& over, const std::string& text, Color fill, Color ink) {
     if (text.empty()) return {};

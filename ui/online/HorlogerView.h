@@ -44,6 +44,8 @@ std::vector<raidhud::Line> missionLines(const raid::RaidRun& run, const GameWorl
 Rect pillOver(UIContext& ui, const Rect& over, const std::string& text, Color fill, Color ink);
 /// The HUD's panels the pills keep off (the scene's, as drawn at its last frame).
 void avoid(const std::vector<Rect>& hud);
+/// 2.128: the pills drawn this frame (by drawWorld): the bosses' floating bars keep off them.
+const std::vector<Rect>& drawn();
 
 }  // namespace horlogerview
 }  // namespace cosmic

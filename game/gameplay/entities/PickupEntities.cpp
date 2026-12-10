@@ -248,7 +248,7 @@ void PowerUnlockEntity::celebrate(GameWorld& w, const PowerDefinition& def, Vec2
     w.particles().emit("power_unlock", at, 1.5f);
     if (here) {
         w.flash(def.color, 0.35f);
-        w.shake(0.25f);
+        w.shakeMember(who, 0.25f);  // 2.128: the player who picked it up (alone: as always)
     }
     w.hitStop(0.12f);
     WorldMessage m;

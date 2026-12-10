@@ -338,7 +338,7 @@ void Enemy::fixedUpdate(GameWorld& w, float dt) {
             w.message(m);
             w.playSound("sounds/boss_roar.wav", box.center(), 1.0f);
             w.flash({255, 60, 40, 255}, 0.2f);
-            w.shake(0.5f);
+            w.shakeAt(box, 0.5f, this);  // 2.128: its rage, for everyone (weak in a team)
             w.particles().emit("boss_phase", box.center(), 1.5f);
             // The level may answer (2.33: the arena of Singularis closes in).
             if (!objectId_.empty()) w.emit(objectId_, "bossEnrage");
@@ -740,7 +740,7 @@ void Enemy::enterPhase(GameWorld& w, int next) {
     playClip("roar", true);
     w.playSound("sounds/boss_roar.wav", box.center(), 1.0f);
     w.playSound("sounds/boss_phase.wav", 0.9f);
-    w.shake(0.7f);
+    w.shakeAt(box, 0.7f, this);  // 2.128: its new phase, for everyone (weak in a team, where it is seen or in its arena)
     w.flash({255, 77, 109, 255}, 0.25f);
     w.particles().emit("boss_phase", box.center(), 2.0f);
     if (!ph.enterText.empty()) {
@@ -996,7 +996,8 @@ void Enemy::kill(GameWorld& w) {
     playClip(anim_.has("death") ? "death" : "hurt", true);
     w.playSound(def_.deathSound, box.center(), 1.0f);
     w.particles().emit(def_.isBoss ? "boss_death" : "enemy_death", box.center(), def_.isBoss ? 2.5f : 1.0f);
-    w.shake(def_.isBoss ? 1.0f : 0.2f);
+    w.shake(def_.isBoss ? 1.0f : 0.2f);  // 2.128: the blow that felled it shakes its player's view (else the world's, here)
+    if (def_.isBoss) w.shakeWitnesses(box, 1.0f, this);  // a boss's fall: the others feel the world's weak part
     EnemyMechanics::onKilled(*this, w);  // 2.109: its blast, its pack, a stolen power given back, its twin
     w.onEnemyKilled(*this);
 }
@@ -1087,7 +1088,7 @@ void Enemy::beginLastStand(GameWorld& w) {
     playClip("roar", true);
     w.playSound("sounds/boss_phase.wav", 1.0f);
     w.playSound(def_.alertSound, box.center(), 1.0f);
-    w.shake(0.9f);
+    w.shakeAt(box, 0.9f, this);  // 2.128: its last stand, for everyone (weak in a team)
     w.flash({255, 255, 255, 255}, 0.35f);
     w.particles().emit("boss_phase", box.center(), 2.5f);
     if (!def_.finalText.empty()) {

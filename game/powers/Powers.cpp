@@ -29,7 +29,7 @@ void DashPower::onActivate(Player& p, GameWorld& w) {
     dashing_ = true;
     hitTimer_ = 0.0f;
     w.particles().emit("dash_burst", p.center(), 1.0f, -dir);
-    w.shake(0.12f);
+    w.shakeBy(p, 0.12f);  // 2.128: its player's own (its view only, in a team)
     w.rumble(0.2f, 0.4f, 80);
 }
 
@@ -178,7 +178,7 @@ void ImpulsePower::onActivate(Player& p, GameWorld& w) {
     w.damageEnemies(area, d, this);
     w.powerHit("impulse", area);
     w.particles().emit("impulse_ring", c, 1.0f);
-    w.shake(0.25f);
+    w.shakeBy(p, 0.25f);  // 2.128: its player's own
     w.rumble(0.5f, 0.3f, 140);
     p.setCastPose(0.15f);
 }

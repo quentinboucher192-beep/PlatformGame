@@ -1570,6 +1570,8 @@ public:
                 GameWorld::PlayerScope me(w, std::clamp((spec_.on || (sim_ && local_ < 0)) && watchSeat_ >= 0 ? watchSeat_ : local_, 0, w.teamSize() - 1));
                 hudSettings_ = raidhud::hudSettings(g_.settings.gameplay);
                 hud_.setHintAvoid(shownPanels());  // its hints keep off the raid's panels (the chat…), as drawn at the last frame
+                // 2.128: the bosses' floating bars keep off the world's mission pills (raid 2, drawn just before).
+                hud_.setWorldLabelAvoid(branch_->horloger() ? horlogerview::drawn() : std::vector<Rect>{});
                 hud_.render(ui, w, view, nullptr, hudSettings_);
                 hudAreas_ = {};
                 auto areaOf = [&](HudElement e) {

@@ -150,6 +150,7 @@ public:
         world_->setKeysPerSlot(true);
         world_->load(level_);
         world_->seedGameplay(setup_.seed != 0 ? setup_.seed : levelSeed(setup_.levelId));
+        Hud::warmUp(*world_);  // 2.128: where its bosses show (their floating bars sit on their heads), read while it loads
         // Looks (display only): player 1 on this computer wears its suit, the others theirs.
         for (int i = 0; i < n; ++i) {
             TexturePtr t;
@@ -860,15 +861,19 @@ public:
         // 2.77.2: no player of this computer still plays (one of them down, waiting): a light filter.
         const int down = downSeat();
         if (down >= 0 && !ended_ && !playingHere()) downed::drawFilter(r, ui.screenW(), ui.screenH());
+        hud_.setWorldLabelAvoid({lastBanner_, lastWaitPanel_});  // 2.128: the bosses' floating bars keep off them (last frame)
         hud_.render(ui, *world_, view, nullptr, g_.settings.gameplay);
         Rect banner, waitPanel;
         if (down >= 0 && !ended_ && !paused_ && !choiceOpen_ && !unplug_.paused()) banner = drawDowned(down);
         if (!ended_ && !paused_ && !choiceOpen_ && !unplug_.paused()) waitPanel = drawPassageWait(banner);
+        lastBanner_ = banner;
+        lastWaitPanel_ = waitPanel;
         // 2.81.2: the names of the powers over their tablets and stations, never over the HUD nor the banners.
         if (!ended_ && !paused_ && !choiceOpen_ && !unplug_.paused() && !world_->cinematic().active() && world_->state() != WorldState::Intro) {
             std::vector<Rect> keepOut = hudTaken();
             keepOut.push_back(banner);
             keepOut.push_back(waitPanel);
+            for (const Hud::BossTag& t : hud_.bossTags()) keepOut.push_back(t.box);  // 2.128: the bosses' floating bars
             if (powerLabelsAllowed(ui, *world_, keepOut)) drawPowerLabels(ui, powerLabels(ui, *world_, view, false), keepOut);
         }
         if (unplug_.paused() && !ended_) {
@@ -1368,6 +1373,7 @@ public:
     bool againAsked_ = false;  // « Rejouer en équipe » chosen (once)
     bool ended_ = false, completed_ = false;
     WorldView view_;  // 2.77.2: the view drawn this frame (where the soul of a player down is)
+    Rect lastBanner_, lastWaitPanel_;  // 2.128: where they were drawn at the last frame (the bosses' floating bars keep off)
     float endTime_ = 0.0f, endScore_ = 0.0f;
     std::string aborted_;
     std::string rankNote_;

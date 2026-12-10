@@ -68,7 +68,7 @@ void CinematicPlayer::beginStep(GameWorld& w, const CinematicStep& s) {
     } else if (t == "playerWalk") {
         w.forEachTeammate([&](Player& pl) { pl.setCinematicWalk(jget<float>(p, "speed", 60.0f)); });
     } else if (t == "shake") {
-        w.shake(jget<float>(p, "amount", 0.5f));
+        w.shakeLevel(jget<float>(p, "amount", 0.5f));  // 2.128: the level's (weak in a team)
     } else if (t == "flash") {
         w.flash(colorFromJson(p.value("color", Json()), Color::white()), s.duration);
     } else if (t == "fade") {

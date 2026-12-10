@@ -9811,6 +9811,12 @@
    ]
   },
   {
+   "fr": "Barre de vie au-dessus des boss d'embuscade",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
    "fr": "Barre du gigaboss",
    "where": [
     "saves/RaidHudLayout.cpp"
@@ -10643,6 +10649,7 @@
     "game/content/BossStories.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/gameplay/Hud.cpp",
+    "game/gameplay/HudBossTags.cpp",
     "game/gameplay/entities/ZoneEntities.cpp",
     "game/levels/DifficultyRating.cpp",
     "game/levels/ObjectTypes.cpp",

@@ -203,7 +203,7 @@ void FrostNovaPower::onActivate(Player& p, GameWorld& w) {
     w.particles().emit("frost_nova", center_, 1.0f);
     w.particles().emit("frost_nova_shards", center_, 1.0f);
     w.flash({159, 232, 255, 255}, 0.12f);
-    w.shake(0.2f);
+    w.shakeBy(p, 0.2f);  // 2.128: its player's own
     w.rumble(0.3f, 0.5f, 140);
     p.setCastPose(0.22f);
 }

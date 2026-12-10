@@ -52,6 +52,31 @@ numéro de joueur). Les autres sont « hors du cadre » ; au bout de 3 s, ils re
 caméra affichée cadre ce même groupe : ce que la règle appelle « hors de l'écran » est
 toujours hors de l'écran.
 
+### Secousses de l'écran : seulement pour soi (2.128, affichage)
+
+En coopération (même PC, réseau local, en ligne) et en raid, l'écran d'un PC ne tremble que pour **ses** joueurs
+(`GameWorld::viewers`, les places jouées sur ce PC) :
+
+* **ce que fait son joueur** — son pouvoir (Dash, Impulsion, Frappe sismique, Tir chargé, Nova de givre…), son coup qui
+  touche, son Onde ou sa Bombe plasma qui touche ou explose, son atterrissage lourd, ce qu'il déclenche ou casse pendant son
+  pas (une barrière brisée, un ennemi ou un boss abattu par son coup) ;
+* **ce qui lui arrive** — touché, tué, avalé par Voidworm.
+
+Ce que font ou subissent **les autres joueurs** ne secoue jamais sa caméra. Les secousses **du monde** — un boss qui rugit,
+change de phase, entre en rage, atterrit, frappe le sol ; une onde, un poing de magma, une presse, une explosion ennemie ;
+un mécanisme (un magma qui monte) ; l'action `shake` d'un événement du niveau, d'une cinématique ; le début d'un combat de
+boss — restent, mais **faibles** (la moitié de leur force, jamais au-delà de `GameWorld::kWorldShakeMax`, 0,35, même
+quand plusieurs arrivent à la fois) et **seulement si son joueur est concerné** : leur lieu dans sa vue, ou son joueur dans
+l'arène de l'ennemi qui secoue ; celles du niveau, sans lieu, tant que son joueur est dans ce monde. La chute d'un boss secoue
+pleinement le joueur qui l'abat et faiblement les autres qui la voient. Le spectateur d'un raid (aucune place sur ce PC)
+ressent les secousses du joueur qu'il suit. Sur un même PC, il n'y a qu'une vue (la caméra commune de l'équipe) : elle est
+celle de tous les joueurs du PC et tremble pour chacun d'eux, avec la même règle pour le monde. **Seul**, rien ne change.
+
+Affichage seulement : la caméra ne fait pas partie de la simulation (`GameWorld::ShakeScope` dit qui fait le pas en cours,
+le tir d'un joueur garde sa place, `Projectile::seat`) ; aucune empreinte, aucun replay, aucune version ne bouge
+(`tests/test_shake_view.cpp` : mon joueur secoue ma vue, un allié non, en coopération et en raid simulé ; les mêmes trames
+donnent les mêmes empreintes quel que soit le PC qui regarde).
+
 ### Ordre de résolution (déterminisme)
 
 Tout ce qui concerne plusieurs joueurs se résout **dans l'ordre des numéros de joueur**

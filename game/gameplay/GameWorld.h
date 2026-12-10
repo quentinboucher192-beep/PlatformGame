@@ -520,7 +520,62 @@ public:
     void playSound(const std::string& rel, float volume = 1.0f, float pitch = 1.0f);
     /// Keeps a looping sound playing while called every step (stops shortly after).
     void sustainSound(const std::string& key, const std::string& rel, float volume = 1.0f);
+
+    // ------------- 2.128: who the screen shakes for (display only, never the simulation; docs/COOP.md « Secousses »)
+    /// Alone, every shake below shakes the camera exactly as it always did. In a team (co-op on one PC, on the local
+    /// network or online, a raid), this computer's view shakes only for its own players (viewers): what one of them does
+    /// (its power, its blow that lands, its heavy landing, what it sets off) and what happens to it (hit, killed). What
+    /// another player does or suffers never shakes it. The world's shakes (an enemy's or a boss's, a mechanism's, the
+    /// level's) stay, weak (kWorldShakeShare of their strength, kWorldShakeMax at most), and only where this computer's
+    /// player is concerned: their place in view, or its player in the fight there (the arena of the enemy).
+    /// A shake caused by what steps now (ShakeScope): during a player's own step, that player's; elsewhere, the world's
+    /// at the place of what steps (an enemy, an object, a shot); else the level's.
     void shake(float trauma);
+    /// A player's own shake (what it does, what happens to it).
+    void shakeBy(const Player& p, float trauma);
+    /// Player `member`'s own shake (-1, or alone: the camera's, as shake()).
+    void shakeMember(int member, float trauma);
+    /// The world's shake at `area` (an enemy's or a boss's roar, its landing, a blast, a mechanism); `from`: the enemy whose
+    /// fight it is (its arena counts as « concerned »).
+    void shakeAt(const Rect& area, float trauma, const Enemy* from = nullptr);
+    void shakeAt(Vec2 at, float trauma, const Enemy* from = nullptr) { shakeAt(Rect{at.x, at.y, 0.0f, 0.0f}, trauma, from); }
+    /// The level's shake, everywhere at once (an event's « shake », a cinematic's): weak, for a player still in this world.
+    void shakeLevel(float trauma);
+    /// The world's share of a shake a player's step caused (a boss felled by its blow): every view but that player's
+    /// (which shake() already shook) gets the world's weak part. Alone, or outside a player's step: nothing.
+    void shakeWitnesses(const Rect& area, float trauma, const Enemy* from = nullptr);
+    /// Whether this computer's view shakes for player `member`'s own shakes: one of its players (viewers); a spectator of a
+    /// raid (every bit set): the player its camera follows. Alone: always.
+    bool shakesFor(int member) const;
+    static constexpr float kWorldShakeShare = 0.5f;
+    static constexpr float kWorldShakeMax = 0.35f;
+    /// What steps now, for shake(): a player's own step (`actor` >= 0), else a thing of the world covering `area` (an
+    /// enemy: `from`). Display only: nothing of it is read by the simulation. Restored when it ends.
+    class ShakeScope {
+    public:
+        ShakeScope(GameWorld& w, int actor) : ShakeScope(w, actor, Rect{}, nullptr) {}
+        ShakeScope(GameWorld& w, const Rect& area, const Enemy* from = nullptr) : ShakeScope(w, -1, area, from) {}
+        /// `actor` >= 0: that player's step; else the world's at `area`.
+        ShakeScope(GameWorld& w, int actor, const Rect& area, const Enemy* from) : w_(w), prev_(w.shakeSource_) {
+            w.shakeSource_ = {actor, actor < 0, area, actor < 0 ? from : nullptr};
+        }
+        ~ShakeScope() { w_.shakeSource_ = prev_; }
+        ShakeScope(const ShakeScope&) = delete;
+        ShakeScope& operator=(const ShakeScope&) = delete;
+
+    private:
+        GameWorld& w_;
+        struct Source {
+            int actor = -1;
+            bool placed = false;
+            Rect area;
+            const Enemy* from = nullptr;
+        } prev_;
+        friend class GameWorld;
+    };
+    /// The player whose own step runs now (ShakeScope), -1 elsewhere. Display only.
+    int shakeActor() const { return shakeSource_.actor; }
+
     void hitStop(float seconds) { hitStop_ = std::max(hitStop_, seconds); }
     /// Time slow power: enemies and their shots run at `factor` speed for `seconds`.
     void slowTime(float seconds, float factor) {
@@ -878,6 +933,11 @@ private:
     uint32_t attackTag_ = 0;
     uint32_t attackSerial_ = 0;
     uint32_t shotSerial_ = 0;
+    // 2.128, display only (ShakeScope): what steps now, for the screen's shakes.
+    ShakeScope::Source shakeSource_;
+    /// The world's weak shake when this computer's player is concerned (`area`: null for the level's).
+    void worldShake(const Rect* area, const Enemy* from, float trauma);
+    bool shakeConcerns(const Rect* area, const Enemy* from) const;
 
     friend class GameRenderer;
 };

@@ -265,7 +265,7 @@ bool DamageZoneEntity::handleAction(GameWorld& w, const std::string& action, con
         if (action == "enable" || action == "activate" || (action == "toggle" && (!active || draining_))) {
             if (!active || draining_) {
                 w.playSound("sounds/lava_rise.wav", box.center(), 0.9f);
-                w.shake(0.3f);
+                w.shakeAt(box, 0.3f);  // 2.128: the world's (weak in a team, where it is seen)
             }
             active = true;
             draining_ = false;
@@ -281,7 +281,7 @@ bool DamageZoneEntity::handleAction(GameWorld& w, const std::string& action, con
     if ((action == "enable" || action == "activate") && !active &&
         (style == "plasma" || style == "abyss" || style == "embers" || style == "souls")) {
         w.playSound("sounds/lava_rise.wav", box.center(), 0.9f);
-        w.shake(0.3f);
+        w.shakeAt(box, 0.3f);  // 2.128: the world's
     }
     if (action == "enable" || action == "activate") active = true;
     else if (action == "disable") active = false;

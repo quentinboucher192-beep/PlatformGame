@@ -427,7 +427,7 @@ void ColosseRoutine::stepFlakes(GameWorld& w, Contributions& c, Gigaboss& g, Ene
         strike(w, b, area, flakeDamage_, 260.0f, flakeName_);
         w.particles().emit("ice_burst", {f.at.x, f.at.y - 20.0f}, 1.6f);
         w.playSound("sounds/ice_shatter.wav", f.at, 0.7f, 0.7f);
-        w.shake(0.2f);
+        w.shakeAt(area, 0.2f, &b);  // 2.128: the world's, where the flake falls (weak in a team)
         if (!hurt && f.seat >= 0) c.dodged(f.seat, flakeDamage_);
     }
     std::erase_if(flakes_, [&](const Flake& f) { return f.t >= fallS_ + steps(0.35f); });

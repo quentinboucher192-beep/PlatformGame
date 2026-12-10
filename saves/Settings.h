@@ -53,6 +53,9 @@ struct GameplaySettings {
     /// 2.60: « Effacer le HUD quand il cache l'action »: a block of the HUD fades (to about
     /// 28 %) while the boss, Nova or an attack of the boss is under it. Display only.
     bool fadeHud = true;
+    /// 2.128: « Barre de vie au-dessus des boss d'une embuscade »: a boss that fights without being the level's boss (the
+    /// guardians of an ambush, raids included) has a compact bar floating over it (Hud::drawBossTags). Display only.
+    bool bossTags = true;
     bool debugMode = false;  // debug overlay available in game (F3)
     bool editorAutosave = true;
     int editorAutosaveSeconds = 60;
