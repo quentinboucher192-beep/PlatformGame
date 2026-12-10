@@ -206,6 +206,7 @@ public:
 private:
     float factor_ = 0.5f;
     bool on_ = true;
+    TexturePtr fx_;  // its bubble (sprites/objects/clockwork/temps_fx.png)
 };
 
 // ---------------------------------------------------------------- H6 Liane éclair
@@ -329,6 +330,7 @@ public:
 private:
     float radius_ = 120.0f, duration_ = 4.0f, cooldown_ = 1.0f;
     float frozen_ = 0.0f, recharge_ = 0.0f;
+    TexturePtr fx_;  // its frozen bubble (sprites/objects/clockwork/temps_fx.png)
 };
 
 // ---------------------------------------------------------------- H11 Boucle

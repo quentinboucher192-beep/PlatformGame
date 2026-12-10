@@ -445,6 +445,119 @@ void tempo(const Ctx& c, const raid::SheetSketch& k) {
     ally(c, {c.f.x + c.f.w * 0.5f + std::sin(c.t * 1.5f) * 30.0f * u, c.floorY()}, 0);  // the player, at their own pace
 }
 
+// ------------------------------------------------------------------ raid « L'Horloger » (the Colosse de givre)
+// Textures only (the owner's rule): its effects sheet and the sheet of its marks of frost
+// (tools/assetgen/environment/horloger_glace_fx.py).
+
+/// A square box of `s` centred on `c` (the effects of its sheets are drawn about their centre).
+Rect around(Vec2 c, float s) { return {c.x - s * 0.5f, c.y - s * 0.5f, s, s}; }
+
+/// A clip of its marks of frost in `dst`: looping at `fps`, or its frame at `progress` (0..1) when `progress` >= 0.
+bool frost(const Ctx& c, const std::string& name, const Rect& dst, float fps, float progress = -1.0f) {
+    const AnimationSetPtr fx = c.g.app.resources().animation("animations/colosse_givre_marques.json");
+    if (!fx || !fx->texture) return false;
+    const AnimationClip* cl = fx->clip(name);
+    if (!cl || cl->frameCount() == 0) return false;
+    const int n = cl->frameCount();
+    const int f = progress >= 0.0f ? std::clamp(static_cast<int>(progress * static_cast<float>(n - 1) + 0.5f), 0, n - 1)
+                                   : static_cast<int>(c.t * fps) % n;
+    const Rect src = fx->frameRect(*cl, f);
+    c.r.drawTexture(*fx->texture, &src, dst, Color::white(), BlendMode::Alpha);
+    return true;
+}
+
+/// Motes of frost from `a` to `b` (a line drawn in textures).
+void motes(const Ctx& c, Vec2 a, Vec2 b, int n, float s) {
+    for (int i = 1; i <= n; ++i) frost(c, "trace", around(a + (b - a) * (static_cast<float>(i) / static_cast<float>(n)), s), 8.0f);
+}
+
+/// Its hanging shards: they form round two players, hang aimed at where they stood (their lines of frost), then fly all at
+/// once; one player stepped out of its line, the other did not.
+void shards(const Ctx& c, const raid::SheetSketch& k) {
+    ground(c);
+    const float u = c.unit();
+    const float hang = shown(k.warn, 2.0f), cycle = 0.5f + hang + 1.0f, lt = std::fmod(c.t, cycle);
+    bossAt(c, {c.f.x + c.f.w * 0.02f, c.f.y + 8.0f * u, c.f.w * 0.24f, c.floorY() - c.f.y - 8.0f * u}, Color{255, 255, 255, 190});
+    for (int i = 0; i < 2; ++i) {
+        const Vec2 stood{c.f.x + c.f.w * (0.48f + 0.3f * static_cast<float>(i)), c.floorY() - 10.0f * u};
+        const Vec2 from{stood.x + (i == 0 ? -1.0f : 1.0f) * c.f.w * 0.12f, c.f.y + c.f.h * 0.2f};
+        const Vec2 d = stood - from;
+        const float len = std::max(1.0f, d.length());
+        const Vec2 dir{d.x / len, d.y / len};
+        const bool flying = lt >= 0.5f + hang;
+        const Vec2 at = from + dir * (flying ? (lt - 0.5f - hang) * c.f.h * 1.6f : 0.0f);
+        if (!flying && lt >= 0.5f) motes(c, from, from + dir * len * 1.2f, 5, 10.0f * u);
+        clip(c, lt < 0.5f ? "eclat_forme" : flying ? "eclat_vol" : "eclat", around(at, 30.0f * u), 8.0f, Color::white(), dir.x < 0.0f);
+        // The first one steps out of its line while it hangs; the second one stays.
+        const float out = i == 0 ? std::clamp((lt - 0.5f) / (hang * 0.6f), 0.0f, 1.0f) : 0.0f;
+        ally(c, {stood.x + 34.0f * u * out, c.floorY()}, i);
+    }
+}
+
+/// Its breath: motes of frost from it to a player that follow them, hold still, then freeze them in ice; an ally breaks it.
+void freeze(const Ctx& c, const raid::SheetSketch& k) {
+    ground(c);
+    const float u = c.unit();
+    const float warn = shown(k.warn, 1.6f), cycle = warn + 2.8f, lt = std::fmod(c.t, cycle);
+    const Rect bb{c.f.x + c.f.w * 0.02f, c.f.y + 8.0f * u, c.f.w * 0.24f, c.floorY() - c.f.y - 8.0f * u};
+    bossAt(c, bb);
+    const Vec2 mouth{bb.right() - bb.w * 0.15f, bb.y + bb.h * 0.45f};
+    const float walk = std::clamp(lt / warn, 0.0f, 1.0f);
+    const Vec2 feet{c.f.x + c.f.w * (0.5f + 0.16f * walk), c.floorY()};
+    if (lt < warn) {
+        motes(c, mouth, {feet.x, feet.y - 10.0f * u}, 6, (8.0f + 6.0f * walk) * u);
+        frost(c, "cible", around({feet.x, feet.y - 10.0f * u}, 40.0f * u), 8.0f, walk);
+        ally(c, feet, 0);
+    } else {
+        const float since = lt - warn;
+        ally(c, feet, 0);
+        const Rect ice{feet.x - 20.0f * u, feet.y - 40.0f * u, 40.0f * u, 40.0f * u};
+        if (since <= 1.6f) clip(c, since < 0.3f ? "gel_forme" : since > 1.0f ? "gel_fele" : "gel", ice, 8.0f);
+        else if (since < 2.0f) clip(c, "gel_brise", ice, 12.0f);
+        ally(c, {feet.x + 26.0f * u, c.floorY()}, 1);  // an ally comes and strikes the ice
+    }
+}
+
+/// Its giant snowflakes: one falls slowly over each player onto its frost on the ground; they leave it before it crushes.
+void flakes(const Ctx& c, const raid::SheetSketch& k) {
+    ground(c);
+    const float u = c.unit();
+    const float fall = shown(k.warn, 3.0f), cycle = fall + 0.8f, lt = std::fmod(c.t, cycle);
+    bossAt(c, {c.f.x + c.f.w * 0.02f, c.f.y + 8.0f * u, c.f.w * 0.22f, c.floorY() - c.f.y - 8.0f * u}, Color{255, 255, 255, 190});
+    for (int i = 0; i < 2; ++i) {
+        const float x = c.f.x + c.f.w * (0.5f + 0.28f * static_cast<float>(i));
+        const float p = std::clamp(lt / fall, 0.0f, 1.0f);
+        const float s = 36.0f * u;
+        if (lt < fall) {
+            frost(c, "marque_sol", {x - 28.0f * u, c.floorY() - 14.0f * u, 56.0f * u, 24.0f * u}, 8.0f, p);
+            clip(c, "flocon", around({x, c.f.y + 6.0f * u + (c.floorY() - c.f.y - s) * p + s * 0.5f}, s), 4.0f);
+        } else {
+            clip(c, "flocon_impact", {x - s * 0.5f, c.floorY() - s, s, s}, 10.0f);
+        }
+        const float out = std::clamp((lt - fall * 0.3f) / (fall * 0.4f), 0.0f, 1.0f);
+        ally(c, {x + (i == 0 ? -1.0f : 1.0f) * 34.0f * u * out, c.floorY()}, i);
+    }
+}
+
+/// Its hourglass turned over: its ring of slowed time spreads round it; one player runs out of it, the one caught inside
+/// moves slowly (its own ring of slowed time round them).
+void slowRing(const Ctx& c, const raid::SheetSketch& k) {
+    ground(c);
+    const float u = c.unit();
+    const float warn = shown(k.warn, 2.5f), cycle = warn + 2.2f, lt = std::fmod(c.t, cycle);
+    const Rect bb{c.f.center().x - c.f.w * 0.11f, c.f.y + 8.0f * u, c.f.w * 0.22f, c.floorY() - c.f.y - 8.0f * u};
+    bossAt(c, bb);
+    const Vec2 cc = bb.center();
+    const float rad = c.f.w * 0.3f;
+    const float p = std::clamp(lt / warn, 0.0f, 1.0f);
+    if (lt < warn) clip(c, "ralenti", {cc.x - rad * p, cc.y - rad * 0.62f * p, 2.0f * rad * p, 1.24f * rad * p}, 10.0f);
+    const float slow = std::clamp(k.hold > 0.0f ? k.hold : 0.5f, 0.2f, 1.0f);
+    ally(c, {cc.x + rad * 0.5f + rad * 0.7f * std::clamp((lt - warn * 0.2f) / (warn * 0.6f), 0.0f, 1.0f), c.floorY()}, 0);
+    const float crawl = lt < warn ? std::sin(lt * 3.0f) * 18.0f * u : std::sin(lt * 3.0f * slow) * 18.0f * u * slow;
+    ally(c, {cc.x - rad * 0.45f + crawl, c.floorY()}, 1);
+    if (lt >= warn) clip(c, "ralenti", {cc.x - rad * 0.45f + crawl - 22.0f * u, c.floorY() - 18.0f * u, 44.0f * u, 26.0f * u}, 10.0f);
+}
+
 /// A clip of the sheet in a loop (its announce, then the danger itself when `clipHeld` is set).
 void loop(const Ctx& c, const raid::SheetSketch& k) {
     ground(c);
@@ -475,6 +588,10 @@ void drawRaidSketch(GameServices& g, const Rect& frame, const raid::SheetSketch&
     else if (k.kind == "vine") vines(c, k);
     else if (k.kind == "brambles") brambles(c, k);
     else if (k.kind == "tempo") tempo(c, k);
+    else if (k.kind == "shards") shards(c, k);      // raid « L'Horloger »: the Colosse de givre
+    else if (k.kind == "freeze") freeze(c, k);
+    else if (k.kind == "flakes") flakes(c, k);
+    else if (k.kind == "slow") slowRing(c, k);
     else loop(c, k);
 }
 
@@ -494,6 +611,11 @@ std::string raidSketchCaption(const raid::SheetSketch& k) {
     if (kind == "vine") return "Schéma animé · une liane en " + sheetNumber(k.warn, 2) + " s, ne restez pas sur la graine";
     if (kind == "brambles") return std::string("Schéma animé · elles avancent des murs, reculent quand son ressort est bloqué");
     if (kind == "tempo") return "Schéma animé · ×" + sheetNumber(k.hold, 2) + ", puis ×" + sheetNumber(k.time, 2) + " ; vous gardez votre temps";
+    if (kind == "shards") return "Schéma animé · suspendus " + sheetNumber(k.warn, 2) + " s, puis tous ensemble : quittez leur ligne";
+    if (kind == "freeze") return "Schéma animé · il suit " + sheetNumber(k.warn, 2) + " s, gèle ; frappez la glace";
+    if (kind == "flakes") return "Schéma animé · il tombe en " + sheetNumber(k.warn, 2) + " s : quittez sa marque";
+    if (kind == "slow") return "Schéma animé · annonce " + sheetNumber(k.warn, 2) + " s, puis ×" + sheetNumber(k.hold, 2) + " dans le cercle";
+
     return std::string("Animation du combat, planche d'effets du gigaboss");
 }
 

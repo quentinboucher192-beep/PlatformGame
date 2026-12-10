@@ -1,0 +1,55 @@
+{
+  "format": "cosmic.enemy",
+  "id": "colosse_givre_glace",
+  "name": "Glace du Colosse",
+  "description": "La glace du souffle du Colosse de givre, qui tient un joueur gelé : ses alliés la brisent en la frappant pour le libérer.",
+  "family": "turret",
+  "animation": "animations/colosse_givre_glace.json",
+  "size": [
+    56,
+    72
+  ],
+  "scale": 1.5,
+  "hp": 7,
+  "contactDamage": 0,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 2000,
+  "attackRange": 0,
+  "loseRange": 4000,
+  "needsLineOfSight": false,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 0,
+  "hopVelocity": 0,
+  "attacks": [],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 600,
+    "drops": []
+  },
+  "light": {
+    "color": "#9ff6ff",
+    "radius": 60
+  },
+  "sounds": {
+    "hurt": "sounds/shield_block.wav",
+    "death": "sounds/ice_shatter.wav",
+    "alert": ""
+  },
+  "raid": "horloger"
+}

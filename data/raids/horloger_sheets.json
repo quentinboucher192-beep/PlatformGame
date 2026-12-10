@@ -5,7 +5,8 @@
  "name": "L'Horloger",
  "comment": "The sheets of the gigaboss of the raid « L'Horloger » (game/raid/RaidSheets: addRaidSheets; docs/HORLOGER.md), after Asterion's in CLANS › RAIDS › Fiches and STATISTIQUES › Boss. The same format as data/raids/asterion_sheets.json (its comment says how a value, a phase, an example are read), only words here: every number comes from the rules of the gigaboss's lair (metadata.raid.gigaboss). Its worlds stand for the parts of the titan; `lair.part` names its arena (a trial arena of data/raids/essais until the raid's own world welcomes it).",
  "worlds": [
-  {"id": "serre", "name": "SERRE D'AVANT", "boss": "Le Jardinier", "effect": ""}
+  {"id": "serre", "name": "SERRE D'AVANT", "boss": "Le Jardinier", "effect": ""},
+  {"id": "glacier", "name": "GLACIER DE DEMAIN", "boss": "Le Colosse de givre", "effect": ""}
  ],
  "common": {
   "scaling": [
@@ -119,6 +120,105 @@
    "contributions": [
     {"text": "Chaque joueur sur un remontoir quand son ressort se bloque compte un mécanisme."},
     {"text": "Briser le nœud d'une liane qui tient un allié compte un sauvetage ; un coup de cisailles ou une graine évités comptent en dégâts évités."}
+   ]
+  },
+  {
+   "id": "colosse_givre",
+   "part": "glacier",
+   "enemy": "colosse_givre",
+   "lair": {"part": "colosse", "zone": 1},
+   "mechanics": [
+    {
+     "id": "eclats",
+     "kind": "each",
+     "name": "Éclats suspendus",
+     "phases": "all",
+     "summary": {"text": "Des éclats suspendus autour de chacun, qui partent tous ensemble"},
+     "text": {"text": "Toutes les {0} s (phases 1 / 2 / 3), des éclats de glace se forment autour de chaque joueur en jeu ({1} chacun, phases 1 / 2 / 3), visent l'endroit où il se tient et restent suspendus {2} s ; puis ils partent tous en même temps, en ligne droite, à {3} px/s : un mur les arrête.",
+              "values": ["shards.periods", "shards.count", "shards.hang", "shards.speed"]},
+     "hint": {"text": "Quittez la ligne de vos éclats pendant qu'ils sont suspendus : ils partent là où vous étiez."},
+     "facts": [
+      {"label": "Dégâts", "detail": {"text": "{0}", "values": ["shards.damage"]}},
+      {"label": "Suspendus", "detail": {"text": "{0} s", "values": ["at1:shards.hang"]}}
+     ],
+     "example": {"kind": "shards", "warn": "at1:shards.hang"}
+    },
+    {
+     "id": "gel",
+     "kind": "each",
+     "name": "Souffle de givre",
+     "phases": "all",
+     "summary": {"text": "Son souffle gèle un joueur, que ses alliés libèrent en frappant sa glace"},
+     "text": {"text": "Toutes les {0} s (phases 1 / 2 / 3), son souffle suit un joueur pendant {1} s, se fige {2} s, puis gèle qui se trouve au bout (un mur entre lui et le joueur l'en protège) : le joueur gelé est tenu dans un bloc de glace et blessé toutes les {3} s, jusqu'à ce que ses alliés brisent la glace en la frappant ou qu'elle fonde au bout de {4} s. Deux joueurs à la fois en phase 3 ; jamais tous les joueurs.",
+              "values": ["breath.periods", "breath.warn", "breath.lock", "breath.every", "breath.hold"]},
+     "hint": {"text": "Visé, quittez sa marque dès qu'elle se fige, ou mettez un mur entre son souffle et vous. Un allié gelé : frappez sa glace, c'est un sauvetage pour vous."},
+     "facts": [
+      {"label": "Dégâts", "detail": {"text": "{0} toutes les {1} s", "values": ["breath.damage", "breath.every"]}},
+      {"label": "Gelé", "detail": {"text": "{0} s au plus", "values": ["breath.hold"]}}
+     ],
+     "example": {"kind": "freeze", "warn": "breath.warn", "hold": "breath.hold"}
+    },
+    {
+     "id": "flocons",
+     "kind": "each",
+     "name": "Flocons géants",
+     "phases": "from:flakes.from",
+     "summary": {"text": "Un flocon géant tombe au ralenti sur chacun, puis écrase le sol"},
+     "text": {"text": "À partir de la phase {0}, toutes les {1} s (phases 1 / 2 / 3), un flocon géant tombe au ralenti au-dessus de chaque joueur en jeu, sur le sol sous lui : il met {2} s à tomber, puis écrase {3} px de chaque côté de sa marque.",
+              "values": ["flakes.from", "flakes.periods", "flakes.fall", "flakes.radius"]},
+     "hint": {"text": "Quittez la marque avant qu'il touche le sol : il tombe lentement, vous avez le temps."},
+     "facts": [
+      {"label": "Dégâts", "detail": {"text": "{0}", "values": ["flakes.damage"]}},
+      {"label": "Chute", "detail": {"text": "{0} s", "values": ["flakes.fall"]}}
+     ],
+     "example": {"kind": "flakes", "warn": "flakes.fall"}
+    },
+    {
+     "id": "sablier",
+     "kind": "arena",
+     "name": "Le sablier retourné",
+     "phases": "from:hourglass.from",
+     "summary": {"text": "Il retourne son sablier : tout ralentit dans son cercle (× {0})", "values": ["hourglass.slow"]},
+     "text": {"text": "À partir de la phase {0}, toutes les {1} s, il lève son sablier et le retourne : un cercle de temps ralenti de {2} px s'étend autour de lui, annoncé {3} s ; qui est dedans quand il le retourne est ralenti (× {4}) pendant {5} s.",
+              "values": ["hourglass.from", "hourglass.period", "hourglass.radius", "hourglass.warn", "hourglass.slow", "hourglass.time"]},
+     "hint": {"text": "Sortez du cercle pendant qu'il lève son sablier ; ralenti, gardez vos distances et votre bouclier."},
+     "facts": [
+      {"label": "Ralenti", "detail": {"text": "× {0}, {1} s", "values": ["hourglass.slow", "hourglass.time"]}},
+      {"label": "Cercle", "detail": {"text": "{0} px", "values": ["hourglass.radius"]}}
+     ],
+     "example": {"kind": "slow", "warn": "hourglass.warn", "hold": "hourglass.slow", "time": "hourglass.time"}
+    },
+    {
+     "id": "balanciers",
+     "kind": "collective",
+     "name": "Les balanciers gelés",
+     "phases": "range:carapace",
+     "summary": {"text": "Ses {0} balanciers relancés ensemble brisent sa carapace", "values": ["count:vents"]},
+     "text": {"text": "Couvert d'une carapace de givre, rien ne le blesse. Un joueur {0} s sur un des {1} balanciers gelés le relance ; un balancier relancé se fige de nouveau au bout de {2} s. Les {1} relancés ensemble, le temps reprend : sa carapace éclate, il tombe à genoux {3} s, prend × {4} dégâts et son sablier est à nu.",
+              "values": ["hold", "count:vents", "reopen", "exposed", "exposedMult"]},
+     "message": {"text": "Un joueur par balancier : deux au sol, deux en hauteur près des murs. Avec peu de joueurs, un balancier tient plus longtemps : × {0} à deux, × {1} seul.", "values": ["slack:2", "slack:1"]},
+     "hint": {"text": "Répartissez-vous dès sa deuxième phase : les autres libèrent les gelés, puis tous frappent son sablier dès qu'il tombe à genoux."},
+     "facts": [
+      {"label": "Relancer un balancier", "detail": {"text": "{0} s", "values": ["hold"]}},
+      {"label": "À genoux", "detail": {"text": "{0} s, dégâts × {1}", "values": ["exposed", "exposedMult"]}}
+     ],
+     "example": {"kind": "plates", "count": "count:vents", "hold": "hold", "clip": "gel", "clipHeld": "ralenti"}
+    },
+    {
+     "id": "bise",
+     "kind": "arena",
+     "name": "Bise du balancier",
+     "phases": "range:carapace",
+     "summary": {"text": "Les balanciers gelés soufflent une bise à tour de rôle"},
+     "text": {"text": "Chaque balancier encore gelé souffle à son tour une bise glacée toutes les {0} s, annoncée {1} s avant : une colonne de {2} px de haut pendant {3} s.",
+              "values": ["jet.period", "jet.warn", "jet.height", "jet.duration"]},
+     "hint": {"text": "Relancez le balancier, ou écartez-vous de sa colonne quand sa glace se fêle."},
+     "example": {"kind": "clip", "clip": "gel_fele", "clipHeld": "gel_brise"}
+    }
+   ],
+   "contributions": [
+    {"text": "Chaque joueur sur un balancier quand sa carapace éclate compte un mécanisme."},
+    {"text": "Briser la glace qui tient un allié compte un sauvetage ; des éclats, un souffle ou un flocon évités comptent en dégâts évités."}
    ]
   }
  ]
