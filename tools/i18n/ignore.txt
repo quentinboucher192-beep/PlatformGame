@@ -492,3 +492,22 @@ heartbreaker
 skullmaw
 titanus
 voidworm
+# Performance, rapports, plantages (engine/core/Reports.cpp, CrashGuard.cpp, PerfReport.cpp, ui/screens/AdminReports.cpp) : formats, variables d'environnement, codes et identifiants jamais traduits
+%d-%d-%dT%d:%d:%d
+%d/%m/%Y %H:%M
+/Users/
+HOME
+RtlGetVersion
+USERPROFILE
+Unix
+Windows
+Windows {0}.{1} (build {2})
+\Users\
+\users\
+cosmic-session 1
+exception
+os
+performance
+signal
+{:.{0}f}
+Écran : %.*s

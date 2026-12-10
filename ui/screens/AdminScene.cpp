@@ -19,6 +19,9 @@
 //                three films, the trailer, the tutorial), each with its thumbnail, its length and where players see
 //                it, played whatever its lock; « Rejouer le didacticiel » replays it without touching anything.
 //                Local content: nothing is asked of the server.
+//   « Rapports » (AdminReports.cpp, docs/PERFORMANCE.md): the performance, slowness, hang and crash reports of this
+//                computer, previewed (frame times, slowest actions, stacks); a performance report written on demand.
+//                Local content: nothing is asked of the server, nothing is sent.
 // The country, the last activity and the presence of a player appear only as they share them; 2.75: for moderation,
 // the presence and last activity with their real state when the player hides them (marked « masquée »), and a profile
 // that is not public (« profil masqué »): the server sends them to administrators only.
@@ -45,6 +48,7 @@
 #include "ui/screens/AdminCampaign.h"
 #include "ui/screens/AdminClans.h"
 #include "ui/screens/AdminRaids.h"
+#include "ui/screens/AdminReports.h"
 #include "game/online/Raids.h"
 #include "ui/online/RaidWidgets.h"
 #include "ui/screens/AdminCalendar.h"
@@ -119,9 +123,9 @@ const char* kKinds[] = {"all", "role", "challenge", "campaign", "creation", "ene
 
 /// The tabs: Joueurs, Calendrier des défis (2.41), Journal, Sauvegardes, Campagne (2.44), Créations (2.45), Ennemis (2.46),
 /// Clans (2.66), Assets (2.63), Raids (the world events of the clan raids, phase 1), Films (2.81), Cadeaux (rewards given to players),
-/// TAS (the machine's runs improved on this computer, AdminTas.cpp).
+/// TAS (the machine's runs improved on this computer, AdminTas.cpp), Rapports (the reports of this computer, AdminReports.cpp).
 constexpr int kTabPlayers = 0, kTabCalendar = 1, kTabLog = 2, kTabBackups = 3, kTabCampaign = 4, kTabCreations = 5, kTabEnemies = 6,
-              kTabClans = 7, kTabAssets = 8, kTabRaids = 9, kTabFilms = 10, kTabGifts = 11, kTabTas = 12;
+              kTabClans = 7, kTabAssets = 8, kTabRaids = 9, kTabFilms = 10, kTabGifts = 11, kTabTas = 12, kTabReports = 13;
 
 /// "20/11" of "2026-11-20".
 std::string shortDate(const std::string& date) { return date.size() >= 10 ? date.substr(8, 2) + "/" + date.substr(5, 2) : date; }
@@ -150,8 +154,14 @@ public:
           raids_(g, [this](const std::string& m, bool e) { say(m, e); }, [this](const ApiResult& r) { return lostRole(r); }),
           films_(g, false),
           gifts_(g, [this](const std::string& m, bool e) { say(m, e); }, [this](const ApiResult& r) { return lostRole(r); }),
-          tas_(g, [this](const std::string& m, bool e) { say(m, e); }, [this](const ApiResult& r) { return lostRole(r); }) {
+          tas_(g, [this](const std::string& m, bool e) { say(m, e); }, [this](const ApiResult& r) { return lostRole(r); }),
+          reports_(g, [this](const std::string& m, bool e) { say(m, e); }) {
         if (open.rfind("tas", 0) == 0) tab_ = kTabTas;
+        // "reports[:<file>]": that report selected.
+        if (open.rfind("reports", 0) == 0) {
+            tab_ = kTabReports;
+            if (open.size() > 8) reports_.open(open.substr(8));
+        }
         if (open.rfind("gifts", 0) == 0) tab_ = kTabGifts;
         if (open.rfind("raids", 0) == 0) tab_ = kTabRaids;
         if (open.rfind("films", 0) == 0) tab_ = kTabFilms;  // 2.81 (the way back from the tutorial's replay)
@@ -234,7 +244,7 @@ public:
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
         bg_.render(g_, 0.6f);
         const bool modal = !confirmId_.empty() || devicePlayer_.is_object() || calendar_.modal() || backups_.modal() || campaign_.modal() ||
-                           clans_.modal() || creations_.modal() || raids_.modal() || enemies_.modal();
+                           clans_.modal() || creations_.modal() || raids_.modal() || enemies_.modal() || reports_.modal();
         const bool top = g_.app.topScene() == this;
         ui.inputEnabled = top && !modal;
         // 2.41: wider (the calendar's eight columns and its editor side by side).
@@ -252,7 +262,7 @@ public:
         // The tabs after the title when they fit, else on the line below. Equal tabs, each as
         // wide as its longest label needs (« Calendrier des défis »).
         static const std::vector<std::string> kTabs = {"Joueurs", "Calendrier des défis", "Journal", "Sauvegardes", "Campagne", "Créations", "Ennemis",
-                                                       "Clans", "Assets", "Raids", "Films", "Cadeaux", "TAS"};
+                                                       "Clans", "Assets", "Raids", "Films", "Cadeaux", "TAS", "Rapports"};
         float tabW = 0.0f;
         for (const std::string& t : kTabs) tabW = std::max(tabW, ui.text().measure(t, FontFace::Bold, ui.s(20)).x + ui.s(44));
         float tabsW = tabW * static_cast<float>(kTabs.size()), tabsX = x0_ + titleW + ui.s(28);
@@ -327,6 +337,7 @@ public:
             if (tab_ == kTabFilms && ui.featureSeen && ui.isNew("admin.tab.films")) ui.featureSeen("admin.tab.films");
             if (tab_ == kTabGifts) gifts_.enter();
             if (tab_ == kTabTas) tas_.enter();
+            if (tab_ == kTabReports) reports_.enter();
         }
         Rect body{x0_, bodyY, W_, ui.screenH() - bodyY - ui.s(64)};
         if (tab_ == kTabCalendar) {
@@ -346,6 +357,7 @@ public:
             else if (tab_ == kTabFilms) films_.draw(inner);  // 2.81
             else if (tab_ == kTabGifts) gifts_.draw(inner);
             else if (tab_ == kTabTas) tas_.draw(inner);
+            else if (tab_ == kTabReports) reports_.draw(inner);
             else drawLog(inner);
         }
         drawStatus();
@@ -360,11 +372,13 @@ public:
         else if (raids_.modal()) raids_.drawModal();
         else if (creations_.modal()) creations_.drawModal();  // 2.61: the Studio's windows
         else if (enemies_.modal()) enemies_.drawModal();      // ADMINISTRATION › Ennemis: create, import, export
+        else if (reports_.modal()) reports_.drawModal();      // « Supprimer ce rapport ? »
         // 2.60: the tooltip of an exclusive item (the rewards of a challenge, the creations), over everything.
         if (confirmId_.empty() && !devicePlayer_.is_object() && !creations_.modal()) {
             if (tab_ == kTabCalendar) calendar_.drawTooltip();
             else if (tab_ == kTabCreations) creations_.drawTooltip();
             else if (tab_ == kTabTas) tas_.drawTooltip();  // the training curve's point or window
+            else if (tab_ == kTabReports && !reports_.modal()) reports_.drawTooltip();  // a chart's point, an action's row
             else if (tab_ == kTabEnemies && !enemies_.modal()) enemies_.drawTooltip();  // why « Supprimer… » is greyed
         }
         ui.end();
@@ -408,6 +422,7 @@ private:
         if (tab_ == kTabRaids) raids_.enter(true);
         if (tab_ == kTabGifts) gifts_.enter(true);
         if (tab_ == kTabTas) tas_.enter(true);
+        if (tab_ == kTabReports) reports_.enter(true);
     }
 
     /// ADMINISTRATION › Assets › « Fiche » of a native enemy: its page in « Ennemis ».
@@ -1586,6 +1601,7 @@ private:
     FilmList films_;  // 2.81: ADMINISTRATION › Films
     AdminGifts gifts_;  // « Cadeaux »: rewards given to players
     AdminTas tas_;      // « TAS »: the machine's runs improved on this computer
+    AdminReports reports_;  // « Rapports »: the performance, hang and crash reports of this computer
     cframe::Backdrop bg_;
     std::shared_ptr<int> life_ = std::make_shared<int>(0);
     float W_ = 0.0f, x0_ = 0.0f;

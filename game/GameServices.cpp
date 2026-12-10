@@ -9,6 +9,8 @@
 
 #include <SDL3/SDL_timer.h>
 
+#include "engine/core/Diagnostics.h"
+#include "engine/core/Perf.h"
 #include "engine/core/I18n.h"
 
 #include "engine/core/FileUtil.h"
@@ -18,6 +20,7 @@
 namespace cosmic {
 
 void GameServices::loadAll() {
+    PERF_SCOPE("Démarrage du jeu");
     // The news' reading of the content (its own thread, started below) is waited for before any change of it.
     content.beforeChange = [this] { news.finishScan(); };
     settings = SettingsStore::load();
@@ -650,7 +653,10 @@ void GameServices::applySettings() {
     app.audio().setVolumes(settings.audio);
     if (!app.headless()) {
         if (app.fullscreen() != settings.graphics.fullscreen) app.setFullscreen(settings.graphics.fullscreen);
-        app.setVSync(settings.graphics.vsync);
+        if (app.frameRateLimit() != settings.graphics.fpsLimit) {
+            app.setFrameRateLimit(settings.graphics.fpsLimit);
+            diag::setFpsLimit(settings.graphics.fpsLimit);  // what the reports tell
+        }
     }
     app.debugOverlay = app.debugOverlay && settings.gameplay.debugMode;
     progression.unlockAll = settings.gameplay.unlockAll;

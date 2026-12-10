@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "engine/core/Log.h"
+#include "engine/core/Perf.h"
 
 namespace cosmic {
 
@@ -68,6 +69,7 @@ MIX_Audio* AudioSystem::load(const std::string& path, bool predecode) {
     if (!mixer_ || path.empty()) return nullptr;
     auto it = cache_.find(path);
     if (it != cache_.end()) return it->second;
+    PERF_SCOPE("Chargement d'un son");
     MIX_Audio* a = MIX_LoadAudio(mixer_, path.c_str(), predecode);
     if (!a) Log::warn("Cannot load audio {}: {}", path, SDL_GetError());
     cache_[path] = a;

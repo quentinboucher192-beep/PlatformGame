@@ -43,7 +43,8 @@ void GameRenderer::render(Renderer& r, ResourceManager& res, GameWorld& world, c
     const LevelData& lvl = world.level();
     r.setView(view);
     lights_.clear();
-    RenderContext ctx{r, res, lights_, alpha, world.shownTime(), opt.editor};  // 2.92: the time shown (a held start included)
+    // The bodies between their last two steps, at their last position after a step that froze them.
+    RenderContext ctx{r, res, lights_, world.bodiesAlpha(alpha), world.shownTime(), opt.editor};  // 2.92: the time shown (a held start included)
 
     // Background colour + parallax
     Color bg = lvl.backgroundColor;
@@ -92,7 +93,7 @@ void GameRenderer::render(Renderer& r, ResourceManager& res, GameWorld& world, c
             drawTeam(ctx, world);  // 2.62: every player of the team, souls and ghosts
         else
             world.player().render(ctx);
-        drawProjectiles(r, world, alpha, lights_, opt.threats);
+        drawProjectiles(r, world, ctx.alpha, lights_, opt.threats);
         world.particles().render(r, true, view.visibleWorld());
         // 2.72: what covers the actors (the raids' rising magma): nothing shows through it.
         if (!opt.editor)
@@ -131,7 +132,7 @@ void GameRenderer::render(Renderer& r, ResourceManager& res, GameWorld& world, c
     }
 
     // The Phénix's ashes (2.56): over the lit world, under the flash and the HUD.
-    if (!opt.mapView && !opt.editor) drawAshVeil(r, world, view, alpha);
+    if (!opt.mapView && !opt.editor) drawAshVeil(r, world, view, ctx.alpha);
 
     // Screen flash
     Color f = opt.mapView ? Color{0, 0, 0, 0} : world.flashColor();

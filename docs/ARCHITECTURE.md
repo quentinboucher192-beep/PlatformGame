@@ -25,6 +25,7 @@ server/                     Cosmic Online : API Cloudflare Workers + D1 + R2 (Ty
 | Module | Rôle |
 |---|---|
 | `core/Application` | Fenêtre, pile de scènes avec fondus, boucle **à pas fixe 120 Hz** + interpolation de rendu, F3 / F11 / F12, mode headless (tests, captures automatiques). |
+| `core/FramePacer`, `Perf`, `PerfReport`, `Reports`, `Watchdog`, `CrashGuard`, `Diagnostics` | « Images par seconde » (plafond sans cœur monopolisé), moniteur de performance (`PERF_SCOPE`), rapports JSON de `reports/`, surveillance des blocages, marqueur de session et gestionnaires de plantage ; voir [PERFORMANCE.md](PERFORMANCE.md). |
 | `core/Paths`, `FileUtil`, `Json`, `Log`, `Random`, `Math`, `Easing` | Dossiers d'installation et utilisateur, écritures atomiques, validation de chemins relatifs, utilitaires. |
 | `rendering/` | `Renderer` (caméra monde → écran, primitives, textures), `Text` (cache de glyphes TTF), `ParticleSystem` (préréglages JSON), `Parallax` (couches de fond) et `LightMap` (éclairage dynamique par cible de rendu en mode multiplicatif). |
 | `animation/` | Feuilles de sprites JSON : clips, durées par image, boucles, enchaînements, **événements** (pas, impacts, sons, VFX). |
@@ -122,17 +123,24 @@ niveau, sans modifier les records locaux existants (`RecordsManager`). La logiqu
 ## Boucle de jeu
 
 ```
+perf::monitor().tick()             (début de l'image : battement de cœur de la surveillance)
 événements SDL → InputManager
 tant que accumulateur ≥ 1/120 s :
     scène.fixedUpdate(1/120)       (physique, IA, pouvoirs, événements, chrono)
 scène.update(dt)                   (UI, audio, transitions)
 onUpdate(dt)                       (Cosmic Online : réponses réseau, synchronisation)
-scène.render(alpha)                (interpolation entre deux pas fixes)
+scène.render(alpha)                (interpolation entre deux pas fixes, alpha = accumulateur / pas)
 onOverlay()                        (notifications en jeu)
+attente du plafond                 (« Images par seconde » : sommeil, puis attente précise)
 ```
 
 Le chrono et toute la simulation utilisent le pas fixe : les résultats sont identiques
-quelle que soit la fréquence d'affichage.
+quelle que soit la fréquence d'affichage. Le nombre d'images n'est plus limité à 60 : sans plafond,
+il y a souvent plusieurs images entre deux pas, et `alpha` place chaque corps (joueurs, ennemis,
+projectiles, plateformes, fantômes) et la caméra (position et zoom) entre ses deux dernières positions.
+Un pas qui ne déplace pas les corps (arrêt sur image après un coup, choix d'un pouvoir) les montre à
+leur dernière position (`GameWorld::bodiesAlpha`). Chaque phase est mesurée par le moniteur de
+performance ([PERFORMANCE.md](PERFORMANCE.md)).
 
 ---
 

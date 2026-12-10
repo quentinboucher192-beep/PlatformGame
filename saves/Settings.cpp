@@ -26,7 +26,8 @@ Json Settings::toJson() const {
     Json j;
     j["language"] = {{"code", language}, {"installer", installerLanguage}};
     j["graphics"] = {{"fullscreen", graphics.fullscreen},
-                     {"vsync", graphics.vsync},
+                     {"fpsLimit", graphics.fpsLimit},
+                     {"vsync", graphics.fpsLimit == kFpsVSync},  // read by the versions before « Images par seconde »
                      {"windowWidth", graphics.windowWidth},
                      {"windowHeight", graphics.windowHeight},
                      {"dynamicLighting", graphics.dynamicLighting},
@@ -86,7 +87,8 @@ Settings Settings::fromJson(const Json& j) {
     if (j.contains("graphics")) {
         const Json& g = j["graphics"];
         s.graphics.fullscreen = jget<bool>(g, "fullscreen", false);
-        s.graphics.vsync = jget<bool>(g, "vsync", true);
+        // « Images par seconde »: a file written before it (« vsync » alone, on or off) plays without a cap.
+        s.graphics.fpsLimit = sanitizeFpsLimit(jget<int>(g, "fpsLimit", kFpsUnlimited));
         s.graphics.windowWidth = std::clamp(jget<int>(g, "windowWidth", 1600), 960, 7680);
         s.graphics.windowHeight = std::clamp(jget<int>(g, "windowHeight", 900), 540, 4320);
         s.graphics.dynamicLighting = jget<bool>(g, "dynamicLighting", true);
