@@ -108,7 +108,7 @@ private:
     // Its rules (metadata.raid.gigaboss).
     int periodS_ = 2400, backS_ = 1200, warnS_ = 840, firstS_ = 2400;
     std::string wheelEnemy_ = "forgeron_fourneau_balancier", loopName_ = "Rembobinage";
-    Vec2 spot_{-200.0f, -200.0f};
+    Vec2 spot_{-231.0f, -195.0f};
     float pinch_ = 420.0f, pinchH_ = 320.0f, stagger_ = 3.0f;
     std::vector<int> sides_{1, 1, 2};
     int echoFrom_ = 2, echoWaves_ = 3, echoWarnS_ = 144;

@@ -1,5 +1,5 @@
 // Raid 2 « L'HORLOGER » (docs/HORLOGER.md, raidHorloger.ts): reserved to the administrators' tests (never published), so
-// its events are written straight in the database here. The Dôme (six worlds in the order of the hours, the Serre and the
+// its events are written straight in the database here. The Dôme (six worlds in the order of the hours, the Serre, the Glacier and the
 // Forge open, the others closed with their reason, the final route sealed), entering a world (my group's own instance, the relay's level
 // and hash), the reports « mission » (the instance's consensus, once for the whole event, who took part, refused before its
 // ambushes, a minority refused), the world repaired told once, its boss's shared health (only once repaired, in its arena,
@@ -235,7 +235,7 @@ describe("raid 2: L'Horloger", () => {
         const a = await clan("ENTR", 3);
         const ev = await horlogerEvent([a]);
         const tok = a.players[0]!.token;
-        const closed = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_forge/join`, { token: tok, body: {} });
+        const closed = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_ruines/join`, { token: tok, body: {} });
         expect(closed.status).toBe(409);
         expect(closed.body.error.code).toBe("WORLD_CLOSED");
         const final = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_montee/join`, { token: tok, body: {} });

@@ -171,7 +171,8 @@ WORLD_ENEMIES = {
 }
 SERRE_ENEMIES = WORLD_ENEMIES["serre"]
 MINIBOSSES = tuple(SERRE_ENEMIES["minibosses"])
-FLYERS = ("photophore", "eclat_stellaire", "frost_wisp", "cryo_bomber", "drone_titan", "cryowyrm", "echo_cryowyrm", "howling_wyrm", "echo_howling_wyrm")
+FLYERS = ("photophore", "eclat_stellaire", "frost_wisp", "cryo_bomber", "drone_titan", "cryowyrm", "echo_cryowyrm", "howling_wyrm", "echo_howling_wyrm",
+          "ignivore", "echo_ignivore", "pyrogyre", "echo_pyrogyre", "forge_core", "echo_forge_core")
 
 
 def asterion_enemies():
@@ -937,12 +938,12 @@ class GridBuilder:
         L.sign(a.x(9) if f == 1 else a.x(14), top,
                tr("Boucle : toutes les %d s, cette salle revient à son départ et votre écho rejoue le tour d'avant. La vanne s'ouvre "
                   "quand un joueur et un écho tiennent sa plaque ensemble : restez-y un tour, votre écho vous y rejoindra." % LOOP_PERIOD,
-                  "Loop: every %d s, this room comes back to its start and your echo plays the turn before again. The vanne opens when a "
+                  "Loop: every %d s, this room comes back to its start and your echo plays the turn before again. The valve opens when a "
                   "player and an echo hold its plate together: stay on it for a turn, your echo will join you there." % LOOP_PERIOD))
         self.coops.append({"id": "vanne_boucle_%d_%s" % (f, side), "rect": rect, "players": 1, "echoes": 1, "targets": [door], "action": "open",
-                           "ambushes": self.ambushes_up_to(side, f - 1), "label": tr("Vanne de la boucle", "Loop vanne"),
+                           "ambushes": self.ambushes_up_to(side, f - 1), "label": tr("Vanne de la boucle", "Loop valve"),
                            "message": tr("La vanne s'ouvre : un joueur et son écho ont tenu sa plaque ensemble",
-                                         "The vanne opens: a player and their echo held its plate together")})
+                                         "The valve opens: a player and their echo held its plate together")})
         self.loops.append({"id": lid, "rect": [x0, ceil_, x1, top], "plate": rect, "vanne": wx, "floor": f, "side": side})
 
     # ---------------------------------------------------------------- the missions (in the second sector of a wing)
@@ -1119,7 +1120,7 @@ def forge():
                       ("Embuscades à plusieurs mini-boss des forges (Magmaroth, Ignivore, Cœur du Creuset, Pyrogyre, Forgeron Primordial et leurs "
                        "échos) à chaque étage ; une boucle et sa vanne à l'arrivée de chaque aile",
                        "Ambushes with several mini-bosses of the forges (Magmaroth, Ignivore, Crucible Heart, Pyrogyre, Primordial Smith and their "
-                       "echoes) on every floor; a loop and its vanne at the start of each wing"),
+                       "echoes) on every floor; a loop and its valve at the start of each wing"),
                       "Coulée de lave toutes les 75 s au premier étage, à l'est (jusqu'à la réparation)",
                       ("La Forge en Boucle : une fonderie où la même heure recommence sans fin, sur cinq étages autour du puits central. "
                        "À l'arrivée de chaque aile, une boucle ramène la salle à son départ et votre écho rejoue le tour d'avant ; "

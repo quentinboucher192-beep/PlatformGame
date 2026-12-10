@@ -1924,6 +1924,29 @@
     "move",
     "telegraph"
    ],
+   "animations/forgeron_fourneau.json": [
+    "attack",
+    "balayage",
+    "balayage_tele",
+    "death",
+    "frappe",
+    "frappe_tele",
+    "hurt",
+    "idle",
+    "move",
+    "rembobine",
+    "rembobine_tele",
+    "roar",
+    "special",
+    "telegraph",
+    "telegraph_special",
+    "walk"
+   ],
+   "animations/forgeron_fourneau_balancier.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
    "animations/frost_bloom.json": [
     "attack",
     "death",

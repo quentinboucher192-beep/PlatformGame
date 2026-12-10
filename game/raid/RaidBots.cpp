@@ -739,6 +739,11 @@ bool TestBots::chooseSpot(const GameWorld& w, int seat, Bot& b, const Rect& targ
                                ? view_.plan.pullX - body->center().x
                                : 0.0f;
     if (pullSide != 0.0f && (me.center().x - body->center().x) * pullSide < 0.0f) farSide = true;
+    // Raid « L'Horloger » (Plan::bodyHarmless, the Forgeron-fourneau): its body hurts nobody but stops the shots: a target of its
+    // mechanism beyond it (its balance wheel on its back) is fired at from where no shot crosses its body — its far side, the
+    // way there through it.
+    const bool throughBody = body && view_.plan.bodyHarmless && b.target != bossUid_;
+    if (throughBody) farSide = true;
     for (int pass = 0; pass < 2; ++pass) {
         auto ok = [&](int i) {
             const NavGraph::Node& nd = nav->node(i);
@@ -762,7 +767,7 @@ bool TestBots::chooseSpot(const GameWorld& w, int seat, Bot& b, const Rect& targ
                 if (pullSide != 0.0f && (nd.feet.x - body->center().x) * pullSide < 0.0f) return false;  // 2.98: Plan::pullX
                 // 2.84: the others a good way off its body (most of its blows are near it), at the far end of a wave's
                 // reach; only a weak point bare is worth coming close.
-                if (body && b.role != Role::Lure && !(view_.exposed && b.target != bossUid_)) {
+                if (body && b.role != Role::Lure && !(view_.exposed && b.target != bossUid_) && !throughBody) {
                     const float ex = std::max({0.0f, bossBox.x - c.x, c.x - bossBox.right()});
                     const float ey = std::max({0.0f, bossBox.y - c.y, c.y - bossBox.bottom()});
                     const float keep = view_.plan.keepOff >= 0.0f ? view_.plan.keepOff : kKeepOff;
@@ -776,7 +781,8 @@ bool TestBots::chooseSpot(const GameWorld& w, int seat, Bot& b, const Rect& targ
             }
             // 2.84: a weak point bare is struck from as close as its parts allow (the space under a skull, between two
             // legs); otherwise the box around them all is kept out of.
-            const bool close = (view_.exposed || !siblings.empty()) && b.target != bossUid_;  // 2.87: a group finished together too
+            // 2.87: a group finished together too; and a target beyond a body that hurts nobody (Plan::bodyHarmless).
+            const bool close = ((view_.exposed || !siblings.empty()) && b.target != bossUid_) || throughBody;
             // 2.84 (fight plan): bare, all in front of it (it turns toward the players: on both sides, its weak points
             // swap sides under their shots every second).
             if (close && view_.plan.frontOnly && body && (nd.feet.x - body->center().x) * body->facing < 0.0f) return false;
@@ -799,6 +805,9 @@ bool TestBots::chooseSpot(const GameWorld& w, int seat, Bot& b, const Rect& targ
                     const Vec2 m = from + v * 10.0f + Vec2{0.0f, -2.0f};
                     bool crosses = false;
                     for (const Rect& r : siblings) crosses = crosses || Collision::segmentIntersectsRect(m, m + v * kWaveRange, r);
+                    float th = 0.0f;  // Plan::bodyHarmless: no part of its body before its target (they stop the shots)
+                    if (throughBody && !crosses && Collision::segmentIntersectsRect(m, m + v * kWaveRange, target.expanded(5.0f), &th))
+                        for (const Rect& r : bodyParts_) crosses = crosses || Collision::segmentIntersectsRect(m, m + v * (kWaveRange * th), r.expanded(-4.0f));
                     if (!crosses && Collision::segmentIntersectsRect(m, m + v * kWaveRange, target.expanded(5.0f)) && shotReaches(w, from, k, target)) {
                         d = k;
                         high = lift != 0;

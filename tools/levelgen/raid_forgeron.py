@@ -33,6 +33,12 @@ ARENA_W, FLOOR, H8 = 200, 62, 72
 STOREYS = (6, 12, 18, 24)
 TRIAL_DIR = os.path.join("data", "raids", "essais", "forgeron")
 TRIAL_REVISION = 1
+# Where its balance wheel comes out (px from the middle of its feet, x toward its back): hung under the bob its bronze arm
+# holds in its sheets (forgeron_fourneau*.png: frame px 54..81 × 152..179, × 2.5 from the pivot 160, 308: x -231, bottom
+# -323), the top of the wheel's rod (forgeron_fourneau_balancier: 128 px over the foot of its box) at that bob — not over it:
+# a shot that touches a part of its body is the body's (GameWorld: the first enemy reached), so the wheel hangs below its
+# pendulum, its back edge out of its arm (x < -235), reached from behind.
+WHEEL = (-231.0, -195.0)
 FORGE = dict(planet="pyralis", ground="forge_metal", alt="obsidian", ledge="chain_grate", crumble="basalt", cross="pistons", sea=None,
              glow="#ffb46a", style="embers", hazard=("Coulée de lave", "Lava flow"), advice=("montez", "climb"),
              alarm=("La lave déborde !", "The lava spills over!"),
@@ -54,9 +60,10 @@ def rules(A, boss, objective, ax0, ax1):
         # « Rembobinage » (every phase): every `period` s it takes back the health it had `back` s before (never above the
         # world's: what the other groups took stays taken), unless its balance wheel is broken; the wheel comes out on its back
         # `warn` s before and breaks only while it is caught between players on both sides (`sides`: players a side, by phase,
-        # within `pinch` px of it; fewer in play: one, then none alone). Broken, it staggers `stagger` s.
+        # within `pinch` px of it; fewer in play: one, then none alone). Broken, it staggers `stagger` s. Its `spot` (WHEEL):
+        # the wheel's bob over the one its bronze arm holds on its back in its sheets.
         "loop": {"name": tr("Rembobinage", "Rewind"), "period": 20.0, "back": 10.0, "warn": 8.0, "first": 20.0,
-                 "enemy": "forgeron_fourneau_balancier", "spot": [-200.0, -200.0], "pinch": 420.0, "height": 320.0,
+                 "enemy": "forgeron_fourneau_balancier", "spot": list(WHEEL), "pinch": 420.0, "height": 320.0,
                  "sides": [1, 1, 2], "stagger": 3.0},
         # « Échos de la boucle » (from phase `from`): its hammer blows of the loop before come back at the same moment, where they fell:
         # announced `warn` s, then a ghost hammer strikes the spot (and, from phase `waves`, sends its shock waves again).
@@ -64,7 +71,7 @@ def rules(A, boss, objective, ax0, ax1):
                    "damage": 1.0, "wave": {"speed": 360.0, "range": 1100.0, "damage": 1.0}},
         "hammer": "marteau",  # the attack of its definition whose blows are recorded (its shock waves: a « slam »)
         # Its weak point for the sheets (« Où frapper »): its balance wheel, on its back (the loop's `spot`), never bared by an exposure.
-        "weakEnemy": "forgeron_fourneau_balancier", "weakSpots": [[-200.0, -200.0, "forgeron_fourneau_balancier"]], "weakShare": 0.0,
+        "weakEnemy": "forgeron_fourneau_balancier", "weakSpots": [[*WHEEL, "forgeron_fourneau_balancier"]], "weakShare": 0.0,
         "left": left, "right": right, "floor": floor, "reportEvery": 10.0,
         "storeys": [floor - k * T for k in (0,) + STOREYS],
         "fx": "animations/forgeron_fourneau_combat.json",  # its fight's textures (boss_o_forgeron.py: never a flat shape)

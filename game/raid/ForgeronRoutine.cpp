@@ -115,7 +115,7 @@ void ForgeronRoutine::strikeEcho(GameWorld& w, Enemy& b, const Echo& e) {
     strike(w, b, echoArea(e), echoDamage_, 240.0f, echoName_);
     w.particles().emit("slam_dust", {e.x, e.y}, 1.4f);
     w.playSound("sounds/golem_slam.wav", {e.x, e.y}, 0.7f, 1.35f);
-    w.shake(0.3f);
+    w.shakeAt(Vec2{e.x, e.y}, 0.3f, &b);  // the world's, where the ghost hammer falls (display only)
     if (phase_ < echoWaves_) return;
     // La boucle folle: its shock waves run again from where the ghost hammer fell.
     for (float dir : {-1.0f, 1.0f}) {
@@ -213,7 +213,7 @@ void ForgeronRoutine::stepLoop(GameWorld& w, Contributions& c, Gigaboss& g, Enem
             if (stagger_ > 0.0f) b.freeze(stagger_);
             w.particles().emit("hit_weak", wheelSpot(b), 2.0f);
             w.playSound("sounds/shell_shatter.wav", wheelSpot(b), 1.0f, 0.8f);
-            w.shake(0.5f);
+            w.shakeAt(wheelSpot(b), 0.5f, &b);  // the world's, where its balancier breaks (display only)
             alert(g, "GROUPE · Son balancier est brisé : la même heure ne recommencera pas cette fois !", Group);
         }
     }

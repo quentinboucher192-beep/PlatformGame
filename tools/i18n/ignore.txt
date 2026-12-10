@@ -480,6 +480,12 @@ cible
 colosse
 flocon
 glacier_colosse
+forge_forgeron
+forgeron
+marque
+marteau
+rembobinage
+tenaille
 jauge
 ralenti
 by

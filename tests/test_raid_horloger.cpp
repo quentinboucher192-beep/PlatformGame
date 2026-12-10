@@ -812,6 +812,12 @@ Reach reachIn(Svc& s, uint32_t state, const Branch* world = nullptr) {
         bool ready = true;
         for (int a : c.ambushIndex) ready = ready && (a < 0 || Branch::done(state, a));
         for (const std::string& id : c.targets) {
+            // The Forge's vannes: a door, open for good once a player and an echo held its plate (always possible: alone, one
+            // stays a turn on it and its echo joins it).
+            if (auto* door = dynamic_cast<DoorEntity*>(w.entity(id))) {
+                if (ready) door->setOpen(w, true, true);
+                continue;
+            }
             auto* mp = dynamic_cast<MovingPlatformEntity*>(w.entity(id));
             if (!mp) continue;
             if (ready) mp->handleAction(w, c.action, Json::object());
@@ -963,14 +969,14 @@ TEST_CASE("horloger bestiary: no enemy of Asterion in the Horloger (its zones, i
     for (const auto& f : std::filesystem::directory_iterator(data / "enemies"))
         if (f.path().extension() == ".json") known.insert(f.path().stem().string());
     std::set<std::string> asterion = enemiesUnder(data / "raids" / "asterion");
-    // Raid 1's generators (tools/levelgen/raid_*.py, the Horloger's apart: raid_horloger.py and raid_jardinier.py, its guardian
-    // of the Serre d'Avant): every id of data/enemies they name.
+    // Raid 1's generators (tools/levelgen/raid_*.py, the Horloger's apart: raid_horloger.py and its guardians' arenas,
+    // raid_jardinier.py, raid_colosse.py and raid_forgeron.py): every id of data/enemies they name.
     const std::filesystem::path tools = Paths::installDir() / "tools" / "levelgen";
     std::error_code ec;
     for (const auto& f : std::filesystem::directory_iterator(tools, ec)) {
         const std::string name = f.path().filename().string();
         if (name.rfind("raid_", 0) != 0 || f.path().extension() != ".py" || name == "raid_horloger.py" || name == "raid_jardinier.py" ||
-            name == "raid_colosse.py")
+            name == "raid_colosse.py" || name == "raid_forgeron.py")
             continue;
         const auto text = FileUtil::readText(f.path());
         if (!text) continue;
@@ -991,8 +997,8 @@ TEST_CASE("horloger bestiary: no enemy of Asterion in the Horloger (its zones, i
         CHECK(asterion.count(e) == 0);
         CHECK(known.count(e) == 1);
     }
-    // Its mini-bosses: guardians of the campaign; every ambush of the Serre and of the Glacier has some (several), and stays an
-    // ambush (its waves, its arrows).
+    // Its mini-bosses: guardians of the campaign; every ambush of the Serre, of the Glacier and of the Forge has some (several),
+    // and stays an ambush (its waves, its arrows).
     Svc s;
     for (const Branch* world : {&serre(), &glacier(), &forge()}) {
     RaidRun::Test t;

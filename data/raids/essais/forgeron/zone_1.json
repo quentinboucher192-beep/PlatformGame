@@ -1335,8 +1335,8 @@
      "first": 20.0,
      "enemy": "forgeron_fourneau_balancier",
      "spot": [
-      -200.0,
-      -200.0
+      -231.0,
+      -195.0
      ],
      "pinch": 420.0,
      "height": 320.0,
@@ -1365,8 +1365,8 @@
     "weakEnemy": "forgeron_fourneau_balancier",
     "weakSpots": [
      [
-      -200.0,
-      -200.0,
+      -231.0,
+      -195.0,
       "forgeron_fourneau_balancier"
      ]
     ],

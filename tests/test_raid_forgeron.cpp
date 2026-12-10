@@ -455,19 +455,6 @@ TEST_CASE("raid Forgeron: 8 simulated players (Expert, invincible) catch it betw
     for (int k = 0; k < 120 * 150 && !(rt && rt->breaks() > 0); ++k) {
         session.step(InputFrame{});
         rt = dynamic_cast<const raid::ForgeronRoutine*>(session.run().gigaboss().routine());
-        if (std::getenv("COSMIC_FF_TRACE") && rt && rt->balancier() && k % 60 == 0) {
-            const GameWorld& w = session.run().world();
-            const Enemy* wh = w.findEnemy(rt->balancier());
-            const Enemy* bo = session.run().gigaboss().boss(w);
-            std::printf("t=%d pinch %d (%d/%d) need %d wheel hp %.1f at (%.0f,%.0f) guarded %d boss (%.0f,%.0f) face %.0f · %s\n", k / 120, rt->pinched(), rt->west(), rt->east(),
-                        rt->sidesNeeded(), wh ? wh->hp() : -1.0f, wh ? wh->center().x : 0.0f, wh ? wh->center().y : 0.0f, wh ? wh->raidGuarded() : -1,
-                        bo ? bo->center().x : 0.0f, bo ? bo->box.bottom() : 0.0f, bo ? bo->facing : 0.0f, session.bots().plan().c_str());
-            for (int seat = 0; seat < 8; ++seat) {
-                const auto& bb = session.bots().bots()[static_cast<size_t>(seat)];
-                std::printf("   %d (%.0f,%.0f) task %d %s\n", seat, w.playerAt(seat).feet().x, w.playerAt(seat).feet().y, static_cast<int>(bb.task),
-                            session.bots().thought(seat).intent.c_str());
-            }
-        }
     }
     std::printf("  le Forgeron-fourneau (joueurs simulés invincibles) : balancier brisé %d fois, %d rembobinages\n", rt ? rt->breaks() : 0,
                 rt ? rt->rewinds() : 0);
