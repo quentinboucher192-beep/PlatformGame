@@ -43743,6 +43743,12 @@
    ]
   },
   {
+   "fr": "La caméra reste sur votre âme",
+   "where": [
+    "ui/screens/DownedView.cpp"
+   ]
+  },
+  {
    "fr": "La caméra suit l'équipe en jeu",
    "where": [
     "ui/screens/DownedView.cpp"

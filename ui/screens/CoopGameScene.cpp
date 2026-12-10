@@ -920,8 +920,9 @@ public:
     }
 
     /// The banner of a player of this computer down: what has to happen, the revival under way, the team's
-    /// revivals left, where the soul is. The camera is the team's (it frames the players in play): no
-    /// view keys. Under the HUD at the top, never over one of its blocks; not over a big message.
+    /// revivals left, where the soul is. The camera is the team's on one PC (it frames the players in play), this
+    /// player's own online (2.131: on its soul): no view keys. Under the HUD at the top, never over one of its blocks;
+    /// not over a big message.
     Rect drawDowned(int seat) {
         UIContext& ui = g_.ui;
         for (const WorldMessage& m : world_->messages())
@@ -937,6 +938,7 @@ public:
         d.revivesMax = GameWorld::kTeamRevives;
         d.soulInView = view_.toScreen(Rect{m.soul.x - 8.0f, m.soul.y - 28.0f, 16.0f, 28.0f}).intersects({0.0f, 0.0f, ui.screenW(), ui.screenH()});
         d.viewKeys = false;
+        d.soulCamera = w.cameraFollow() == seat;  // 2.131: online / local network, the camera of this player (on its soul)
         int here = 0;
         for (int i = 0; i < w.teamSize(); ++i) here += setup_.local(i) ? 1 : 0;
         if (here > 1) d.who = setup_.seats[static_cast<size_t>(seat)].name;

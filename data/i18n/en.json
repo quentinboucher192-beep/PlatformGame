@@ -14001,6 +14001,7 @@
     "Joueur suivant": "Next player",
     "L'équipe n'a plus de réanimation : vous restez à terre jusqu'à la fin de la tentative": "The team has no revivals left: you stay down until the end of the attempt",
     "La caméra suit l'équipe en jeu": "The camera follows the team in play",
+    "La caméra reste sur votre âme": "The camera stays on your soul",
     "Revenir sur mon âme": "Back to my soul",
     "Réanimations restantes de l'équipe : {0} sur {1}": "Team revivals left: {0} of {1}",
     "Tout le groupe à terre en même temps : la zone n'est pas validée et attend un groupe de renfort, vous regardez jusqu'à la fin de l'événement. {0} : joueur précédent / suivant de la branche ; {1} : caméra libre (flèches, stick, molette).": "The whole group down at once: the zone is not completed and waits for a reinforcement group, you watch until the end of the event. {0}: the branch's previous / next player; {1}: free camera (arrows, stick, wheel).",

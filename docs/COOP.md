@@ -61,7 +61,8 @@ Avant 2.131, la caméra cadrait toute l'équipe sur chaque PC : deux joueurs él
 
 * **En ligne et en réseau local** (et dans un raid, comme avant), la caméra de chaque PC **suit son joueur** avec les
   règles du solo (`GameWorld::followCamera`) : le zoom du niveau, l'avance dans le sens de la course, les zones de caméra
-  et l'arène géante qui contiennent ce joueur. À terre, elle suit son âme ; le spectateur d'un ami suit l'ami.
+  et l'arène géante qui contiennent ce joueur. À terre, elle suit son âme (le bandeau le dit : « La caméra reste sur
+  votre âme ») ; le spectateur d'un ami suit l'ami.
 * **Sur un même PC**, il n'y a qu'un écran pour tous : la caméra commune **garde** le cadre de l'équipe (sans lui, un
   joueur sortirait de l'écran de tous), avec un zoom borné par le cadre de la règle — personne n'est jamais hors de
   l'écran plus de 3 s. Les flèches servent alors pour un joueur à terre dont l'âme n'est plus dans la vue.

@@ -236,7 +236,9 @@ TEST_CASE("2.77.2 à terre: the camera rests on the soul; another player watched
         blend.start(last);
         run.setCameraFollow(seat);
         std::vector<WorldView> shown;
-        for (int k = 0; k < 150; ++k) {  // 60 images per second, two steps each
+        // 60 images per second, two steps each; 2.131: 4 s, the camera follows a player as alone (its look-ahead toward
+        // where it faces eases in at its own pace, then holds still).
+        for (int k = 0; k < 240; ++k) {
             step();
             step();
             shown.push_back(blend.apply(shownView(w, true, 1.0f), 1.0f / 60.0f));
@@ -407,6 +409,10 @@ TEST_CASE("2.77.2 cooperation: a player down sees « À TERRE », the team's rev
     }
     CHECK(revives);
     CHECK(camera);
+    // 2.131: online / on the local network, the camera is this player's own and stays on its soul: said so.
+    d.soulCamera = true;
+    CHECK(downed::downBanner(d).lines.back() == "La caméra reste sur votre âme");
+    d.soulCamera = false;
     // Two players on one PC: whose soul.
     d.who = "Joueur 2";
     CHECK(downed::downBanner(d).lines[0] == "Un allié doit maintenir Interagir 2 s près de l'âme de Joueur 2");

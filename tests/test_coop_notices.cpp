@@ -75,11 +75,13 @@ struct World {
         w->load(notices());
         w->seedGameplay(levelSeed("test_coop"));
     }
+    /// Steps, each followed by the display's update (as the game's frames: the messages age and go there).
     void idle(int ticks) {
         std::vector<InputFrame> f(static_cast<size_t>(n));
         for (int i = 0; i < ticks; ++i) {
             if (n > 1) stepTeam(*w, f.data(), n, kSimDt);
             else stepWorld(*w, f[0], kSimDt);
+            w->update(kSimDt);
         }
     }
     Player& p(int i) { return n > 1 ? w->playerAt(i) : w->player(); }
@@ -127,6 +129,7 @@ TEST_CASE("coop notices (2.131): alone, a sign still speaks at each passing (as 
     t.idle(3);
     CHECK(t.shown(kSign) == 1);
     t.idle(700);
+    CHECK(t.shown(kSign) == 0);  // gone: the one below is said again
     t.place(0, {200.0f, 800.0f});
     t.idle(3);
     t.place(0, {712.0f, 800.0f});

@@ -87,12 +87,12 @@ TEST_CASE("coop again: the local network's relay starts the same level again onc
     w.send(2, result(delay + 6));
     CHECK(w.closed.empty());
     CHECK(w.relay.seatOf(1) == 0);
-    CHECK(w.againState(2) == std::vector<uint8_t>{2, 0, 0});
+    CHECK((w.againState(2) == std::vector<uint8_t>{2, 0, 0}));
     // Nova asks, cancels, asks again: Lyra sees each; nothing starts while she has not asked.
     w.send(1, again(true));
-    CHECK(w.againState(2) == std::vector<uint8_t>{2, 1, 0});
+    CHECK((w.againState(2) == std::vector<uint8_t>{2, 1, 0}));
     w.send(1, again(false));
-    CHECK(w.againState(2) == std::vector<uint8_t>{2, 0, 0});
+    CHECK((w.againState(2) == std::vector<uint8_t>{2, 0, 0}));
     w.send(2, again(true));
     CHECK(w.of(1, Msg::Go).size() == 1);
     w.send(1, again(true));
@@ -117,9 +117,9 @@ TEST_CASE("coop again: the local network's relay starts the same level again onc
     w.send(1, result(delay2 + 2));
     w.send(2, result(delay2 + 2));
     w.send(2, again(true));
-    CHECK(w.againState(1) == std::vector<uint8_t>{2, 2, 0});
+    CHECK((w.againState(1) == std::vector<uint8_t>{2, 2, 0}));
     w.send(2, leave());
-    CHECK(w.againState(1) == std::vector<uint8_t>{2, 0, 2});
+    CHECK((w.againState(1) == std::vector<uint8_t>{2, 0, 2}));
     w.send(1, again(true));
     CHECK(w.of(1, Msg::Go).size() == 2);
 }
@@ -154,7 +154,7 @@ TEST_CASE("coop again: never trusted — a malformed AGAIN, one in the lobby or 
         w.relay.setLevel("raid_branch", std::string(64, 'b'), "Raid");
         w.relay.connected(1, 0);
         w.send(1, hello(255, "Nova"));
-        CHECK(w.of(1, Msg::Welcome).back().size() == 2);  // a raid's relay: no « Rejouer »
+        CHECK(w.of(1, Msg::Welcome).back().size() == 3);  // a raid's relay: no features byte (no « Rejouer »)
         w.send(1, start(1));
         CHECK(w.relay.started());
         const uint8_t delay = w.of(1, Msg::Go).at(0)[10];
