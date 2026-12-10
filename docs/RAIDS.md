@@ -4728,7 +4728,7 @@ Après les attaques des boss et les marques des gigaboss (§ 47), le reste du mo
 `tests/test_world_fx.cpp` relit **toutes** les sources de `game/` et les fonctions converties de l'interface
 (commentaires et contours de l'éditeur ôtés) et échoue sur une forme brute hors de sa liste explicite, chacune avec sa
 raison : le HUD et les cadres d'avatar (interface), la vue de débogage, le fond et l'éclair qui remplissent l'écran, les
-liquides et les flèches (d'autres travaux). Affichage seulement : aucune empreinte, aucune version de simulation ne change.
+flèches (un autre travail) ; depuis la 2.130, les liquides sont vérifiés eux aussi. Affichage seulement : aucune empreinte, aucune version de simulation ne change.
 
 ---
 

@@ -184,11 +184,8 @@ const Part kKept[] = {
     {"game/gameplay/HudTeam.cpp", "void Hud::drawTeamLabels(", "// 2.77: its soul out of view", "taken.push_back({tip.x",
      "la flèche vers une âme hors de l'écran (travail des flèches, EnemyArrows)"},
     {"game/gameplay/EnemyArrowsDraw.cpp", nullptr, nullptr, nullptr, "les flèches vers les ennemis (un autre travail)"},
-    {"game/gameplay/LiquidBody.cpp", nullptr, nullptr, nullptr, "les liquides (un autre travail)"},
-    {"game/gameplay/entities/HazardEntities.cpp", "void DamageZoneEntity::render", nullptr, nullptr,
-     "les zones de liquide et leurs variantes magma, plasma, neige, braises, âmes (un autre travail)"},
-    {"game/enemies/GuardianAttacks.cpp", "void Enemy::renderGuardian(", "case AttackType::Flood:", "case AttackType::Well:",
-     "la marée de lave d'un gardien (les marées : un autre travail)"},
+    // 2.130: the liquids (LiquidBody, the damage zones and their variants, a guardian's tide of lava) are drawn
+    // with textures too: nothing of theirs is set aside any more, they are checked like the rest of game/.
     {"game/gameplay/GameRenderer.cpp", "void GameRenderer::drawDebug(", nullptr, nullptr, "la vue de débogage (F3)"},
     {"game/gameplay/GameRenderer.cpp", "void GameRenderer::render(", "// Background colour + parallax", "parallax_.update",
      "la couleur de fond qui remplit l'écran"},

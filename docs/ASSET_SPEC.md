@@ -541,7 +541,7 @@ suspended second), the egg timer, the cosmetics' trails and victories (`ui/scree
 in the administration tint the white shapes), Bip and the « z » of the sleeping creatures of the tutorial.
 `tests/test_world_fx.cpp` reads every source of `game/` and the converted functions of the interface (comments and
 the editor's outlines left out) and fails on a raw shape outside its explicit list (the HUD, the avatar frames, the
-debug view, the full-screen background and flash, the liquids and the arrows of other works).
+debug view, the full-screen background and flash, the arrows of another work; since 2.130 the liquids are checked too).
 
 | sheet | frame | pivot | clips |
 |---|---|---|---|
