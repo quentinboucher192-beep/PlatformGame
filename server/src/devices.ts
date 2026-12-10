@@ -250,7 +250,14 @@ export async function putProgressCopy(ctx: Ctx): Promise<Response> {
         .bind(auth.player.id, PROGRESS_COPIES_KEPT)
         .all<{ id: number; file_key: string }>();
     if (old.results.length) {
-        await ctx.env.STORAGE.delete(old.results.map((o) => o.file_key));
+        // 2.129 (0285): a copy a restore still names keeps its file (the restore deletes it once done).
+        const named = new Set(
+            (await ctx.env.DB.prepare("SELECT file_key FROM progress_restores WHERE player_id = ?1").bind(auth.player.id).all<{ file_key: string }>()).results.map(
+                (r) => r.file_key,
+            ),
+        );
+        const gone = old.results.map((o) => o.file_key).filter((k) => !named.has(k));
+        if (gone.length) await ctx.env.STORAGE.delete(gone);
         await ctx.env.DB.prepare(`DELETE FROM progress_copies WHERE id IN (${old.results.map(() => "?").join(",")})`)
             .bind(...old.results.map((o) => o.id))
             .run();
