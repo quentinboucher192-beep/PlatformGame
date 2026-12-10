@@ -3453,7 +3453,7 @@ public:
                                        std::max(ui.s(10), 16.0f * view.scale), clock_, seed);
                         break;
                     }
-                    z.tint = Color{c.r, c.g, c.b, alpha(m.strong ? 190 + 50 * pulse : 105 + 115 * p)};
+                    z.tint = Color{c.r, c.g, c.b, alpha(m.strong ? 195 + 50 * pulse : 135 + 110 * p)};
                     const float dir = m.flip ? -1.0f : 1.0f;
                     if (z.theme == "wind") z.flow = 2.4f * dir * speed;                    // toward where the blade goes
                     else if (z.theme == "plasma") z.flow = 1.5f * dir * speed;
@@ -3548,7 +3548,7 @@ public:
                     const Vec2 apex = m.area.pos();
                     const Vec2 d = m.to - apex;
                     const float len = std::max(1.0f, d.length()), ang = std::atan2(d.y, d.x), half = m.width;
-                    markart::cone(r, res, "cone", view.toScreen(apex), ang, half, len * view.scale, Color{c.r, c.g, c.b, 120}, clock_);
+                    markart::cone(r, res, "cone", view.toScreen(apex), ang, half, len * view.scale, Color{c.r, c.g, c.b, 175}, clock_);
                     r.drawGlow(view.toScreen(apex), 36.0f * view.scale, Color{c.r, c.g, c.b, 150});
                     const Vec2 l{apex.x + std::cos(ang - half) * len, apex.y + std::sin(ang - half) * len};
                     const Vec2 rr{apex.x + std::cos(ang + half) * len, apex.y + std::sin(ang + half) * len};
@@ -3733,7 +3733,14 @@ public:
         UIContext& ui = g_.ui;
         const float W = ui.screenW(), H = ui.screenH();
         const float bw = std::min(ui.s(640), W * 0.5f), bh = ui.s(96);
-        const Rect box{(W - bw) * 0.5f, H * 0.3f, bw, bh};
+        // 2.129: never over the gigaboss's title waking at the same time (its name and its description, measured by the HUD
+        // this frame), nor under a panel or a hint's bubble: where it was, else over the title, else under it, else not shown
+        // (the title says it).
+        std::vector<Rect> keepOff = shownPanels();
+        keepOff.insert(keepOff.end(), hud_.hintRects().begin(), hud_.hintRects().end());
+        const std::optional<Rect> at = raidhud::arenaIntroBox(W, H, bw, bh, ui.s(8), hud_.titleRects(), keepOff);
+        if (!at) return;
+        const Rect box = *at;
         const float t = arenaCam_.introProgress();
         const float alpha = std::clamp(std::min(t * 4.0f, (1.0f - t) * 4.0f), 0.0f, 1.0f);
         ui.r().fillRoundedRect(box, ui.s(14), Color{20, 8, 6, static_cast<uint8_t>(200 * alpha)});

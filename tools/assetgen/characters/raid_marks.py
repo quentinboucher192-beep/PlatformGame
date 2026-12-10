@@ -824,7 +824,7 @@ def cone_frames(kind):
         t = f / float(count)
         if kind == "cone":
             lateral = 0.55 + 0.45 * np.cos(np.clip(s, -1, 1) * math.pi / 2) ** 2
-            radial = (1.0 - 0.6 * along) * sstep(0.0, 0.05, along)
+            radial = (1.0 - 0.45 * along) * sstep(0.0, 0.05, along)
             rays = 0.72 + 0.28 * Noise(9, 2, 141)((s + 1) * 4.5 + 0.35 * math.sin(TAU * t), along * 2)
             m = inside * lateral * radial * rays
             rng = np.random.default_rng(142)

@@ -35,12 +35,13 @@ const char* pathOf(const char* sheet) {
     return nullptr;
 }
 
-Sheet load(ResourceManager& res, const char* name) {
+/// `crisp`: its texture in pixel art (a sprite drawn many times its size: its pixels, never a blur).
+Sheet load(ResourceManager& res, const char* name, bool crisp = false) {
     Sheet s;
     const char* path = pathOf(name);
     if (!path) return s;
     s.set = res.animation(path);
-    if (s.set && !s.set->texturePath.empty()) s.tex = res.texture(s.set->texturePath, false);
+    if (s.set && !s.set->texturePath.empty()) s.tex = res.texture(s.set->texturePath, crisp);
     return s;
 }
 
@@ -106,7 +107,7 @@ void zone(Renderer& r, ResourceManager& res, const Zone& z, float clock) {
     std::vector<float> cuts{s0, s1};
     for (float t = -phase; t < s1; t += L)
         if (t > s0) cuts.push_back(t);
-    constexpr int kSlices = 6;
+    constexpr int kSlices = 12;  // its ends fading in steps too fine to see
     for (int i = 1; i < kSlices; ++i) {
         cuts.push_back(s0 + 2.0f * e * static_cast<float>(i) / kSlices);
         cuts.push_back(s1 - 2.0f * e * static_cast<float>(i) / kSlices);
@@ -161,9 +162,10 @@ void motes(Renderer& r, ResourceManager& res, const Rect& area, const std::strin
 
 // ---------------------------------------------------------------------------------------------- strips
 
-void strip(Renderer& r, ResourceManager& res, const std::string& clip, Vec2 a, Vec2 b, float thick, Color tint, float clock, float fps, BlendMode blend,
-           bool flipY, float scroll) {
-    const Sheet s = load(res, "raid_mark_strips");
+namespace {
+
+void stripOf(Renderer& r, const Sheet& s, const std::string& clip, Vec2 a, Vec2 b, float thick, Color tint, float clock, float fps, BlendMode blend,
+             bool flipY, float scroll) {
     if (!s || tint.a == 0) return;
     const AnimationClip* c = s.set->clip(clip);
     if (!c) return;
@@ -195,6 +197,13 @@ void strip(Renderer& r, ResourceManager& res, const std::string& clip, Vec2 a, V
         off = 0.0f;
     }
     piece(end, capR, f.w - capR / sy, capR / sy);
+}
+
+}  // namespace
+
+void strip(Renderer& r, ResourceManager& res, const std::string& clip, Vec2 a, Vec2 b, float thick, Color tint, float clock, float fps, BlendMode blend,
+           bool flipY, float scroll) {
+    stripOf(r, load(res, "raid_mark_strips"), clip, a, b, thick, tint, clock, fps, blend, flipY, scroll);
 }
 
 // ---------------------------------------------------------------------------------------------- seals
@@ -306,7 +315,9 @@ void plate(Renderer& r, ResourceManager& res, const Rect& band, Color tint, floa
 
 void socle(Renderer& r, ResourceManager& res, const Rect& box) {
     const float cy = box.center().y;
-    strip(r, res, "socle", {box.x, cy}, {box.right(), cy}, box.h, Color::white(), 0.0f, 1.0f);
+    // Drawn several times its size: its pixels kept (its brass and bolts), never a blur.
+    stripOf(r, load(res, "raid_mark_strips", true), "socle", {box.x, cy}, {box.right(), cy}, box.h, Color::white(), 0.0f, 1.0f, BlendMode::Alpha, false,
+            0.0f);
 }
 
 // ---------------------------------------------------------------------------------------------- labels

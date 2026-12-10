@@ -4642,11 +4642,22 @@ L'Horloger (`ui/online/HorlogerView.cpp`, [HORLOGER.md](HORLOGER.md)) suit la m�
 `portal`, anneau éteint `portal_shut`), plaques et levier de la mission « Tenir » (`plate`, `lever_off` / `lever_on`), clés
 (sceau qui se remplit), socle des mécanismes (`socle`), barres (`bar`, `bar_fill`) et panneau de la réparation (`panel`).
 
+### Réveil d'un gigaboss : carte de l'arène, titre et bulles
+
+Au réveil, trois choses s'affichent ensemble : la carte de l'arène (« Skullmaw / Gigaboss · l'arène entière… »), le grand
+titre du gigaboss et sa description, et les bulles d'aide. Elles se placent l'une après l'autre, mesurées :
+`Hud::drawMessages` dessine d'abord les titres (`Hud::titleRects`), puis les bulles, qui montent depuis le bas et s'arrêtent
+sous le dernier titre mesuré (une bulle qui le toucherait n'est pas montrée tant qu'il est là ; `Hud::hintRects`). La carte
+(`raidhud::arenaIntroBox`) prend sa place habituelle (30 % de la hauteur) si elle est libre, sinon juste au-dessus du titre,
+sinon juste sous la description, jamais sur une bulle ni sous un panneau ; sans place, elle n'est pas dessinée (le titre
+dit le même nom). Vrai pour les sept gigaboss, le Cœur d'Asterion et le Jardinier.
+
 ### Tests
 
 `tests/test_raid_marks.cpp` : plus aucune primitive brute dans `drawGigabossWorld`, `drawRoutineMarks`, `drawSwitches`,
 `HorlogerView.cpp` et `RaidMarkArt.cpp` (le code est relu, commentaires ôtés) ; chaque clip dessiné existe dans sa
-planche ; les planches sont la sortie de leur générateur ; les étiquettes ne se chevauchent jamais.
+planche ; les planches sont la sortie de leur générateur ; les étiquettes ne se chevauchent jamais ; la carte de l'arène
+ne touche ni le titre, ni une bulle, ni un panneau.
 
 ---
 

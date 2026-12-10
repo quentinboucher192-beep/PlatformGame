@@ -221,6 +221,7 @@ private:
     bool raidView_ = false;
     std::vector<Rect> hintAvoid_;  // setHintAvoid
     std::vector<Rect> titleRects_;  // titleRects
+    std::vector<Rect> hintRects_;   // hintRects
     Rect teamPanel_;
     std::vector<Rect> teamLabels_;  // 2.79
     std::vector<size_t> teamHints_;
@@ -249,6 +250,8 @@ public:
     /// The raids' HUD: the titles drawn at the last frame (a guardian's phase, its rage: their text): what is written over the
     /// world keeps off them.
     const std::vector<Rect>& titleRects() const { return titleRects_; }
+    /// 2.129: the hints' bubbles drawn by the last render (always under the titles): what is drawn after the HUD keeps off them.
+    const std::vector<Rect>& hintRects() const { return hintRects_; }
 };
 
 }  // namespace cosmic

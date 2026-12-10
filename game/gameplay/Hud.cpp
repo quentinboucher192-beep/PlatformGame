@@ -1201,12 +1201,21 @@ void Hud::drawMessages(UIContext& ui, GameWorld& w) {
     // rage), never one title over another.
     const WorldMessage* newestTitle = nullptr;
     titleRects_.clear();
+    hintRects_.clear();
     if (raidView_)
         for (const auto& m : w.messages())
             if (w.shownHere(m) && (m.style == WorldMessage::Style::Title || m.style == WorldMessage::Style::Boss) && m.age < m.duration) newestTitle = &m;
+    // 2.129: the titles first (where they are, measured: titleRects_), then the rest: a hint never goes over a title and
+    // its subtitle (a gigaboss waking: its name, its description), it stays under them or is not shown while they are.
+    const auto overTitle = [&](const Rect& box) {
+        return std::any_of(titleRects_.begin(), titleRects_.end(), [&](const Rect& t) { return t.intersects(box.expanded(ui.s(4))); });
+    };
+    for (int pass = 0; pass < 2; ++pass)
     for (const auto& m : w.messages()) {
         if (!w.shownHere(m)) continue;  // 2.84: another player's (a power they picked up)
-        if (newestTitle && (m.style == WorldMessage::Style::Title || m.style == WorldMessage::Style::Boss) && &m != newestTitle) continue;
+        const bool title = m.style == WorldMessage::Style::Title || m.style == WorldMessage::Style::Boss;
+        if (title != (pass == 0)) continue;
+        if (newestTitle && title && &m != newestTitle) continue;
         float a = std::min({1.0f, m.age / 0.3f, (m.duration - m.age) / 0.5f});
         if (a <= 0.0f) continue;
         switch (m.style) {
@@ -1230,6 +1239,8 @@ void Hud::drawMessages(UIContext& ui, GameWorld& w) {
                         if (sz.x > maxW) {
                             const Vec2 wsz = ui.text().measureWrapped(m.text, FontFace::Body, st.size, maxW);
                             Rect bg = Rect::fromCenter({cx, hintY - (wsz.y - sz.y) * 0.5f}, {wsz.x + ui.s(60), wsz.y + ui.s(22)});
+                            if (overTitle(bg)) break;  // 2.129: under the title, or not shown while it is
+                            hintRects_.push_back(bg);
                             ui.r().fillRoundedRect(bg, ui.s(18), Color{6, 10, 24, 200}.withAlphaF(0.8f * a));
                             ui.r().drawRoundedRect(bg, ui.s(18), ui.theme().accent.withAlphaF(0.4f * a), ui.s(1.5f));
                             TextStyle wst = st;
@@ -1242,6 +1253,8 @@ void Hud::drawMessages(UIContext& ui, GameWorld& w) {
                     }
                 }
                 Rect bg = Rect::fromCenter({ui.screenW() * 0.5f, hintY}, {sz.x + ui.s(60), sz.y + ui.s(22)});
+                if (overTitle(bg)) break;  // 2.129: under the title, or not shown while it is
+                hintRects_.push_back(bg);
                 ui.r().fillRoundedRect(bg, bg.h * 0.5f, Color{6, 10, 24, 200}.withAlphaF(0.8f * a));
                 ui.r().drawRoundedRect(bg, bg.h * 0.5f, ui.theme().accent.withAlphaF(0.4f * a), ui.s(1.5f));
                 ui.text().draw(m.text, {ui.screenW() * 0.5f, hintY}, st);

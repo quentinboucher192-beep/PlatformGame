@@ -2,7 +2,8 @@
 // zones, the seals of their targets, their gazes and chains, Skullmaw's eye-light, the Jardinier's shears and dial,
 // Graviton's arrow, the carapace, the co-op plates) and the Horloger's mechanisms (its portal, its plates and lever, its
 // keys, its bars) are textures, never plain shapes: no raw primitive left in the functions that draw them, every clip they
-// draw exists in its sheet, the sheets are their generator's output, and the labels over the marks never overlap.
+// draw exists in its sheet, the sheets are their generator's output, and the labels over the marks never overlap; the card
+// of a gigaboss's arena never covers its title waking at the same time.
 
 #include <algorithm>
 #include <cstdio>
@@ -18,6 +19,7 @@
 #include "engine/core/FileUtil.h"
 #include "engine/core/Paths.h"
 #include "tests/TestFramework.h"
+#include "ui/online/RaidHud.h"
 #include "ui/screens/RaidMarkArt.h"
 
 using namespace cosmic;
@@ -171,4 +173,36 @@ TEST_CASE("raid marks: their labels are placed one after the other, never one ov
     CHECK(placed[1]->bottom() <= placed[0]->y);
     // The one wished off the top of the screen is left out (nothing drawn half out of it).
     CHECK(!placed[6].has_value());
+}
+
+TEST_CASE("raid HUD: the card of a gigaboss's arena never covers its title waking at the same time, nor a panel") {
+    const float W = 1600.0f, H = 900.0f, bw = 640.0f, bh = 96.0f;
+    // No title: where it always was (30 % of the screen's height).
+    const std::optional<Rect> alone = raidhud::arenaIntroBox(W, H, bw, bh, 8.0f, {}, {});
+    CHECK(alone.has_value());
+    CHECK_NEAR(alone->y, H * 0.3f, 0.01);
+    // A gigaboss's title and its description (Hud::titleRects: « SKULLMAW, LE CRÂNE QUI VOIT TOUT » and its paragraph).
+    const std::vector<Rect> titles = {{180.0f, 280.0f, 1240.0f, 240.0f}};
+    const std::vector<Rect> panels = {{10.0f, 200.0f, 230.0f, 300.0f}, {575.0f, 10.0f, 565.0f, 100.0f}};
+    const std::optional<Rect> over = raidhud::arenaIntroBox(W, H, bw, bh, 8.0f, titles, panels);
+    CHECK(over.has_value());
+    CHECK(!over->intersects(titles[0]));
+    for (const Rect& p : panels) CHECK(!over->intersects(p));
+    CHECK(over->y >= 0.0f && over->bottom() <= H);
+    CHECK(over->bottom() <= titles[0].y);  // over the title: room there
+    // No room over it: under its description.
+    const std::vector<Rect> high = {{180.0f, 100.0f, 1240.0f, 300.0f}};
+    const std::optional<Rect> under = raidhud::arenaIntroBox(W, H, bw, bh, 8.0f, high, {});
+    CHECK(under.has_value());
+    CHECK(under->y >= high[0].bottom());
+    // The hints' bubbles under the description (Hud::hintRects, passed with the panels): the card keeps off them too.
+    const std::vector<Rect> bubbles = {{560.0f, 408.0f, 800.0f, 56.0f}};
+    CHECK(!raidhud::arenaIntroBox(W, H, bw, bh, 8.0f, high, bubbles).has_value());  // the only free place was where they are
+    const std::vector<Rect> lower = {{560.0f, 700.0f, 800.0f, 56.0f}};
+    const std::optional<Rect> clear = raidhud::arenaIntroBox(W, H, bw, bh, 8.0f, high, lower);
+    CHECK(clear.has_value());
+    if (clear) CHECK(!clear->intersects(lower[0]));
+    // No room at all: not drawn (the title says the same).
+    const std::vector<Rect> all = {{0.0f, 0.0f, W, H}};
+    CHECK(!raidhud::arenaIntroBox(W, H, bw, bh, 8.0f, all, {}).has_value());
 }
