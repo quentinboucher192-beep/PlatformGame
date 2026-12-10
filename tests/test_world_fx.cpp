@@ -184,9 +184,10 @@ const Part kKept[] = {
     {"game/gameplay/Hud.cpp", nullptr, nullptr, nullptr, "le HUD : panneaux, jauges et icônes de l'interface"},
     {"game/gameplay/BossBadge.cpp", nullptr, nullptr, nullptr, "le badge des boss dans le HUD (interface)"},
     {"game/gameplay/HudTeam.cpp", "void Hud::drawTeamPanel(", nullptr, nullptr, "le panneau de l'équipe (interface)"},
-    {"game/gameplay/HudTeam.cpp", "void Hud::drawTeamLabels(", "// 2.77: its soul out of view", "taken.push_back({tip.x",
-     "la flèche vers une âme hors de l'écran (travail des flèches, EnemyArrows)"},
+    // 2.131: the arrow toward a soul out of view is textured (TeamArrows); only its name's pill keeps its shapes.
     {"game/gameplay/EnemyArrowsDraw.cpp", nullptr, nullptr, nullptr, "les flèches vers les ennemis (un autre travail)"},
+    {"game/gameplay/TeamArrows.cpp", "void draw(", nullptr, nullptr,
+     "la pastille du nom d'un coéquipier hors de l'écran (interface, travail des flèches)"},
     // 2.130: the liquids (LiquidBody, the damage zones and their variants, a guardian's tide of lava) are drawn
     // with textures too: nothing of theirs is set aside any more, they are checked like the rest of game/.
     {"game/gameplay/GameRenderer.cpp", "void GameRenderer::drawDebug(", nullptr, nullptr, "la vue de débogage (F3)"},
