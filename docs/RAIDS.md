@@ -816,11 +816,17 @@ combat, `Gigaboss`). Le tout est dans l'empreinte de `RaidRun` : le même pas su
 ### Le magma montant (style « magma » de `damage_zone`)
 
 * **Rendu** : dessiné **après les joueurs et les ennemis** (`LevelEntity::drawnOverActors`, `GameRenderer`) : son corps est
-  opaque, rien ne se voit au travers ; une lueur à sa surface au-dessus de chaque corps qu'il cache. Planche animée
-  `animations/raid_magma.json` (`sprites/objects/raid_magma.png`) générée par `tools/assetgen/environment/raid_visuals.py` :
-  corps en fusion qui coule, croûte sombre qui dérive (fissures lumineuses), vagues de surface, bulles qui éclatent,
-  braises, lueur, et l'**alerte** avant chaque montée (son futur niveau en pointillés, la zone qui rougeoie, le sol qui se
-  fissure, la chaleur) ; `--check` (mêmes octets, testé), `--review` (planche contact en français).
+  opaque, rien ne se voit au travers ; une lueur à sa surface au-dessus de chaque corps qu'il cache (clip `glow` de
+  `animations/raid_magma.json`, `tools/assetgen/environment/raid_visuals.py`). **2.128** : il est dessiné comme toutes les
+  marées par `game/gameplay/LiquidBody.h` (`game/gameplay/entities/LiquidZones.cpp`), avec la planche de la lave
+  `animations/flood_lava.json` (`tools/assetgen/environment/liquid_visuals.py`) et rien de dessiné à la main : corps en
+  fusion qui tourne sur lui-même, croûte sombre qui se fend, crête en vagues de plusieurs longueurs (jamais des colonnes,
+  jamais à plus de 9 px de son niveau), bord doux contre les murs, bulles qui éclatent, braises ; en montant, des houles
+  arrivent des murs puis s'apaisent en haut ; en redescendant, il laisse des braises qui s'éteignent sur les parois ; la
+  **cascade** coule depuis son sommet, son front ondulant. L'**alerte** avant chaque montée : le sol qui se fissure et
+  rougeoie, des bulles de plus en plus nombreuses, une brume de chaleur jusqu'au niveau qu'il atteindra et sa future
+  crête qui miroite à cette hauteur. Tout cela n'est que de l'affichage : son niveau, ses dégâts et leurs moments restent
+  ceux de la simulation.
 * **Règles** (dans la simulation) : allumé, il **monte** depuis le bas de sa boîte en `rise` s, éteint il **redescend**
   en `fall` s ; seule la partie sous sa surface touche. **Choix** : il blesse les joueurs comme avant (2 cœurs toutes les
   0,6 s, il les relance vers le haut) et **brûle de la même façon tout ennemi pris dedans** (ni les boss, ni ceux qui

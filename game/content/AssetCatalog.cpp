@@ -20,6 +20,7 @@
 #include "game/content/BossStories.h"
 #include "game/content/ContentDatabase.h"
 #include "game/cosmetics/Collection.h"
+#include "game/gameplay/LiquidBody.h"
 #include "game/levels/ObjectTypes.h"
 #include "game/levels/TerrainRenderer.h"
 #include "game/raid/RaidCatalog.h"
@@ -324,8 +325,8 @@ Counts enemyFiles(const EnemyDefinition& d) {
     for (const AttackDef& a : d.attacks) {
         add(a.sound);
         add(a.telegraphSound);
-        // As the packager collects them (2.33): the look of its lasting effects.
-        if (a.look == "plasma") add("animations/plasma_flood.json");
+        // As the packager collects them (2.33): the look of its lasting effects; 2.128: a flood, its liquid's sheet.
+        if (a.type == AttackType::Flood) add(liquidLook(a.look, {}).sheet);
         if (a.look == "star") add("animations/star_wall.json");
         if (!a.beamTexture.empty()) add("animations/beams.json");
     }
@@ -482,6 +483,10 @@ AssetCatalog AssetCatalog::build(const fs::path& assetsDir, const fs::path& data
                 add(st == "ruins" ? std::string("sprites/objects/crumble_platform.png") : "sprites/objects/crumble_platform_" + st + ".png");
             } else if (o.type == "liquid") {
                 add("sprites/objects/liquid_" + o.propStr("kind", "acid") + ".png");
+            } else if (o.type == "damage_zone") {
+                const std::string st = o.propStr("style", "toxic");
+                add(liquidLook(liquidOfZone(st), {}).sheet);
+                if (st == "magma") add("animations/raid_magma.json");
             } else if (o.type == "enemy") {
                 ++placed[o.propStr("enemy")];
             } else if (o.type == "power_unlock") {
