@@ -107,26 +107,8 @@ TEST_CASE("attack fx: no raw shape left in the bosses' attacks, alerts and shots
     for (const char* f : whole) {
         const std::string code = codeOnly(readFile(root / f));
         CHECK(!code.empty());
-        size_t skipFrom = std::string::npos, skipTo = std::string::npos;
-        if (std::string(f) == "game/enemies/GuardianAttacks.cpp") {
-            // The alert of the lava's tide (« Marée de lave ») belongs to the liquids' work: if it still
-            // draws its line of old, it is not counted here.
-            const size_t a = code.find("case AttackType::Flood:\n            if (tele && path_.size() == 2)");
-            if (a != std::string::npos) {
-                skipFrom = a;
-                skipTo = code.find("case AttackType::Well:", a);
-            }
-        }
-        for (const std::string& s : rawShapes(f, code)) {
-            const int line = std::stoi(s.substr(s.find(':') + 1));
-            const size_t pos = [&] {
-                size_t p = 0;
-                for (int l = 1; l < line && p != std::string::npos; ++l) p = code.find('\n', p) + 1;
-                return p;
-            }();
-            if (skipFrom != std::string::npos && pos >= skipFrom && pos < skipTo) continue;
-            found.push_back(s);
-        }
+        // 2.130: the alert of the lava's tide is the liquids' (LiquidBody), drawn with textures too: nothing is set aside.
+        for (const std::string& s : rawShapes(f, code)) found.push_back(s);
     }
     // GameRenderer: its veil of ash and the shots it draws (the rest of the file is another matter).
     const std::string gr = codeOnly(readFile(root / "game" / "gameplay" / "GameRenderer.cpp"));
