@@ -252,7 +252,7 @@ void Hud::render(UIContext& ui, GameWorld& w, const WorldView& view, const Level
             drawBlock(ui, id(HudElement::Ambush), [&] { drawAmbush(ui, w, at(HudElement::Ambush)); });
         teamLabels_.clear();
         if (w.coop()) {
-            drawTeamLabels(ui, w, view);  // names over the players, souls and their revival
+            drawTeamLabels(ui, w, view, settings.teamArrows);  // names over the players, souls and their revival
             if (settings.showInputHints && team_.promptPlayer >= 0 && team_.promptPlayer < w.teamSize() &&
                 w.member(team_.promptPlayer).presence == GameWorld::Presence::Playing) {
                 GameWorld::PlayerScope local(w, team_.promptPlayer);

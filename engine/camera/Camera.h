@@ -58,7 +58,7 @@ public:
     /// The shake to come (0 to 1, eased away in fixedUpdate); display only.
     float trauma() const { return trauma_; }
     void setShakeEnabled(float scale) { shakeScale_ = scale; }
-    void setZoom(float z) { zoom_ = baseZoom_ = z; }
+    void setZoom(float z) { zoom_ = prevZoom_ = baseZoom_ = z; }
     float zoom() const { return zoom_; }
 
     void fixedUpdate(float dt);
@@ -109,6 +109,7 @@ private:
     float scriptT_ = 0.0f, scriptDur_ = 0.0f;
     Ease scriptEase_ = Ease::InOutCubic;
     float zoom_ = 1.0f, baseZoom_ = 1.0f;
+    float prevZoom_ = 1.0f;  // the zoom of the step before (the view interpolates it, as the position)
     float zoomFrom_ = 1.0f, zoomTo_ = 1.0f, zoomT_ = 0.0f, zoomDur_ = 0.0f;
     Ease zoomEase_ = Ease::InOutCubic;
 

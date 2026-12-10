@@ -26,7 +26,8 @@ Json Settings::toJson() const {
     Json j;
     j["language"] = {{"code", language}, {"installer", installerLanguage}};
     j["graphics"] = {{"fullscreen", graphics.fullscreen},
-                     {"vsync", graphics.vsync},
+                     {"fpsLimit", graphics.fpsLimit},
+                     {"vsync", graphics.fpsLimit == kFpsVSync},  // read by the versions before « Images par seconde »
                      {"windowWidth", graphics.windowWidth},
                      {"windowHeight", graphics.windowHeight},
                      {"dynamicLighting", graphics.dynamicLighting},
@@ -45,6 +46,7 @@ Json Settings::toJson() const {
                      {"showMessages", gameplay.showMessages},
                      {"focusMessages", gameplay.focusMessages},
                      {"enemyArrows", gameplay.enemyArrows},
+                     {"teamArrows", gameplay.teamArrows},
                      {"fadeHud", gameplay.fadeHud},
                      {"bossTags", gameplay.bossTags},
                      {"debugMode", gameplay.debugMode},
@@ -86,7 +88,8 @@ Settings Settings::fromJson(const Json& j) {
     if (j.contains("graphics")) {
         const Json& g = j["graphics"];
         s.graphics.fullscreen = jget<bool>(g, "fullscreen", false);
-        s.graphics.vsync = jget<bool>(g, "vsync", true);
+        // « Images par seconde »: a file written before it (« vsync » alone, on or off) plays without a cap.
+        s.graphics.fpsLimit = sanitizeFpsLimit(jget<int>(g, "fpsLimit", kFpsUnlimited));
         s.graphics.windowWidth = std::clamp(jget<int>(g, "windowWidth", 1600), 960, 7680);
         s.graphics.windowHeight = std::clamp(jget<int>(g, "windowHeight", 900), 540, 4320);
         s.graphics.dynamicLighting = jget<bool>(g, "dynamicLighting", true);
@@ -115,6 +118,7 @@ Settings Settings::fromJson(const Json& j) {
         s.gameplay.showMessages = jget<bool>(g, "showMessages", true);
         s.gameplay.focusMessages = jget<bool>(g, "focusMessages", false);
         s.gameplay.enemyArrows = jget<bool>(g, "enemyArrows", true);
+        s.gameplay.teamArrows = jget<bool>(g, "teamArrows", true);  // 2.131
         s.gameplay.fadeHud = jget<bool>(g, "fadeHud", true);
         s.gameplay.bossTags = jget<bool>(g, "bossTags", true);  // 2.129
         if (s.gameplay.progressBar == 3 && !s.gameplay.hud[HudElement::Progress].custom) s.gameplay.progressBar = 1;

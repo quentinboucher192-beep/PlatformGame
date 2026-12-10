@@ -8,6 +8,7 @@
 #include <string>
 #include <unordered_map>
 #include <utility>
+#include <unordered_set>
 #include <vector>
 
 #include "engine/camera/Camera.h"
@@ -477,8 +478,11 @@ public:
     /// nobody is left in play in it (its players down wait there for an ally from another zone).
     void setRaidGroupRule(bool on) { raidGroupRule_ = on; }
     bool raidGroupRule() const { return raidGroupRule_; }
-    /// Display only: the player the camera follows in a raid (this computer's player).
+    /// Display only: the player the camera follows (this computer's player: a raid; 2.131, a team online or on the
+    /// local network), framed as a player alone is (the level's zoom, the look-ahead, the boss arenas); its soul while
+    /// it is down. -1 (one PC): the camera frames the team. Nothing of it is read by the simulation.
     void setCameraFollow(int index) { cameraFollow_ = index; }
+    int cameraFollow() const { return cameraFollow_; }
     /// What a player carries from a zone to the next (vitals, powers, presence).
     struct MemberCarry {
         int health = 0;
@@ -577,6 +581,11 @@ public:
     int shakeActor() const { return shakeSource_.actor; }
 
     void hitStop(float seconds) { hitStop_ = std::max(hitStop_, seconds); }
+    /// The interpolation of the bodies drawn between two steps (display only, never the
+    /// simulation): a step that left them where they were (a hit-stop, a power offer waiting)
+    /// shows them at their last position instead of between it and the one before, which would
+    /// make them tremble when the screen draws many images per step.
+    float bodiesAlpha(float alpha) const { return frozenStep_ ? 1.0f : alpha; }
     /// Time slow power: enemies and their shots run at `factor` speed for `seconds`.
     void slowTime(float seconds, float factor) {
         timeSlow_ = std::max(timeSlow_, seconds);
@@ -613,6 +622,14 @@ public:
     void rumble(float low, float high, int ms);
     void message(WorldMessage msg);
     void hint(const std::string& text, float duration = 3.5f, int player = -1);
+    /// 2.131 (display only, docs/COOP.md « Une indication pour toute l'équipe »): whether a notice of the level that a
+    /// player's passing gives — a sign's hint, a gate's, the sealed portal's, an event's message on a player's entry —
+    /// is shown now. Alone: always (as before). A team: the first time only: whoever triggered it, it counts for the
+    /// whole team (shown to all as before), never again to a teammate passing there later. Forgotten at the load.
+    bool teamNotice(const std::string& key);
+    /// The player a notice about one player's own action is for (« Énergie insuffisante »): -1 alone (everybody), the
+    /// current player in a team (its screen only).
+    int ownNotice() const { return team_.empty() ? -1 : curIndex_; }
     Color flashColor() const;
 
     // ----------------------------------------------------- level logic
@@ -763,6 +780,9 @@ private:
     void cloudFromShot(const Projectile& p, Vec2 at);
     void updateEnemies(float dt);
     void updateCamera(float dt);
+    /// The solo camera (2.131: also a team's followed player): its zone, a giant arena's lean toward the boss, the
+    /// look-ahead, framing `at`.
+    void followCamera(float dt, Vec2 at, Vec2 vel, float facing, bool grounded);
     void carryBodies();
     void checkKillPlane();
     void computeEnvironment();
@@ -784,6 +804,7 @@ private:
     float hurtScale_ = 1.0f;  // titan 13: setHurtScale
     bool raidGroupRule_ = false;  // 2.78
     int cameraFollow_ = -1;
+    std::unordered_set<std::string> teamNotices_;  // 2.131: teamNotice
     void loadTeam();
     /// A power's choice applied for the player it was offered to (replaced, or left on its tablet).
     void applyPowerChoice(const PowerOffer& offer, uint8_t choice);
@@ -882,6 +903,7 @@ private:
     void heldStep(float dt);
     void startClock();  // the clock of the run starts (and the level with it, 2.92)
     float hitStop_ = 0.0f;
+    bool frozenStep_ = false;  // the last step moved no body (bodiesAlpha; display only, not in the digests)
     float timeSlow_ = 0.0f;
     float timeSlowFactor_ = 1.0f;
     float arenaTempo_ = 1.0f;  // raid « L'Horloger » (setArenaTempo)

@@ -232,10 +232,11 @@ bool codeView(UIContext& ui, const std::string& name, const Rect& r, std::string
             }
         } else if (st.dragging && in.mouseDown(SDL_BUTTON_LEFT)) {
             st.caret = cps[std::min(cpAtMouse(), cps.size() - 1)];
-            // Dragged above or below: it scrolls.
             const float my = in.mousePos().y;
-            if (my < L.text.y) st.scroll -= L.lineH * 0.5f;
-            if (my > L.text.bottom()) st.scroll += L.lineH * 0.5f;
+            // Dragged above or below: it scrolls, 30 lines a second whatever the frame rate.
+            const float by = L.lineH * 30.0f * std::min(ui.dt(), 0.1f);
+            if (my < L.text.y) st.scroll -= by;
+            if (my > L.text.bottom()) st.scroll += by;
         } else if (!in.mouseDown(SDL_BUTTON_LEFT)) {
             st.dragging = false;
         }

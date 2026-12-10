@@ -73,7 +73,10 @@ public:
         trailLook_ = std::move(f);
         trailLooks_.clear();
     }
-    void drawWorld(Renderer& r, const WorldView& view, const AnimationSetPtr& set);
+    /// The ghosts in the world. `bodyAlpha`: where the image falls between the last two steps of
+    /// the run (GameWorld::bodiesAlpha), the ghosts drawn at that same moment as the player
+    /// (smooth at any frame rate; 1: at the last step).
+    void drawWorld(Renderer& r, const WorldView& view, const AnimationSetPtr& set, float bodyAlpha = 1.0f);
     /// The gap and the segments panel inside `area` (the HUD place « Fantômes », size factor
     /// `k`; `boxShown` false: hidden in the HUD settings), then the names above the ghosts,
     /// kept clear of the HUD (`keepOut`: its elements' areas) and of each other. 2.60: the box
@@ -124,6 +127,7 @@ private:
     GhostSettings settings_;
     std::future<Prepared> loading_;
     std::vector<Animator> anims_;
+    float drawnShift_ = 0.0f;  // how far behind the run's time the ghosts were drawn (drawWorld; the names follow)
     SuitSheet suitSheet_;
     std::vector<std::pair<bool, TexturePtr>> sheets_;  // per ghost: asked yet, its suit's sheet
     TrailLook trailLook_;

@@ -37,7 +37,9 @@
 //                           editor, its tab « Objectif et paliers »; campaign: that level's history;
 //                           creations: a kind's list (suit, trail, frame, victory), a new one, one
 //                           creation by its id; 2.61 creations:studio[:new:<kind>|:import[:<file>]|
-//                           :<draft>]: the Studio, a new creation, the import of a PNG, a draft)
+//                           :<draft>]: the Studio, a new creation, the import of a PNG, a draft;
+//                           reports[:<file>|:generate]: ADMINISTRATION › Rapports, that report selected, or a
+//                           performance report generated once 2 s of frames are measured)
 //   --raid-sim <players>[:<speed>[:<panel>]]
 //                           2.77, headless only: « Simuler un raid complet » (local, nothing sent)
 //   --raid-sim-menu         2.77, headless only: its settings (ADMINISTRATION › Raids › Tester Asterion)
@@ -126,6 +128,7 @@
 #include <vector>
 
 #include "engine/core/Application.h"
+#include "engine/core/Diagnostics.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "game/levels/DifficultyRating.h"
@@ -554,6 +557,13 @@ int main(int argc, char** argv) {
         return rc;
     }
 
+    // docs/PERFORMANCE.md: the performance monitor on this thread, the crash reports of the sessions
+    // that ended badly, this session's marker and crash handlers, the watchdog (a real window only:
+    // the automated checks may hold a frame on purpose).
+    diag::Options diagOptions;
+    diagOptions.watchdog = !has("--headless");
+    const std::vector<fs::path> crashReports = diag::start(diagOptions);
+
     Settings initial = SettingsStore::load();
     applyInstallerLanguage(initial, Paths::installDir() / "language.ini");  // saved by loadAll
     i18n::setLanguage(settingsLanguage(initial));
@@ -573,14 +583,26 @@ int main(int argc, char** argv) {
     cfg.width = cfg.headless ? sizeArg("--width", 1600) : initial.graphics.windowWidth;
     cfg.height = cfg.headless ? sizeArg("--height", 900) : initial.graphics.windowHeight;
     cfg.fullscreen = !has("--windowed") && (initial.graphics.fullscreen || has("--fullscreen"));
-    cfg.vsync = initial.graphics.vsync;
+    cfg.vsync = initial.graphics.fpsLimit == kFpsVSync;
+    cfg.fpsLimit = initial.graphics.fpsLimit;  // « Images par seconde » (docs/PERFORMANCE.md)
 
     Application app;
     if (!app.init(cfg)) {
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Cosmic Platformer",
                                  i18n::tr("Impossible d'initialiser le jeu. Consultez cosmic.log dans le dossier utilisateur.").c_str(),
                                  nullptr);
+        diag::finish(false);  // said by the message and the log: not a crash
         return 1;
+    }
+    {
+        // What the reports say of this computer (nothing personal).
+        reports::SystemInfo sys;
+        if (const char* name = SDL_GetRendererName(app.renderer().sdl())) sys.renderer = name;
+        sys.display = std::to_string(app.renderer().width()) + " × " + std::to_string(app.renderer().height());
+        sys.cores = SDL_GetNumLogicalCPUCores();
+        sys.ramMb = SDL_GetSystemRAM();
+        sys.fpsLimit = cfg.fpsLimit;
+        diag::describeSystem(sys);
     }
     GameServices game(app);
     game.loadAll();
@@ -629,6 +651,10 @@ int main(int argc, char** argv) {
     if (!has("--headless") || has("--realtime")) game.challenges.refresh();
     OnlineToasts toasts;
     game.checkForUpdate();
+    if (!crashReports.empty() && !cfg.headless)
+        game.online.notify(OnlineService::Notification::Kind::Warning, "Fermeture inattendue",
+                           "Le jeu s'est fermé de façon inattendue la dernière fois. Un rapport a été enregistré sur cet ordinateur "
+                           "(rien n'est envoyé).");
     // Scripted mouse clicks (automated checks): moved, pressed, released two frames later.
     struct Click {
         int frame;
@@ -1006,13 +1032,15 @@ int main(int argc, char** argv) {
         else app.pushScene(makeRaidEvent(game, id));
     } else if (std::string ct = value("--coop-test"); !ct.empty() && cfg.headless) {
         // 2.70, captures for the documentation (headless only): --coop-test <level>[:<players>] — a
-        // team on one PC, seat k played by --input / --input<k+1>, appearing where --spawns says.
+        // team on one PC, seat k played by --input / --input<k+1>, appearing where --spawns says;
+        // 2.131, --coop-view <k>: seat k's screen as a team online shows it (its camera alone).
         CoopCapture c;
         const size_t colon = ct.find(':');
         c.levelId = ct.substr(0, colon);
         c.players = colon == std::string::npos ? 3 : std::clamp(std::atoi(ct.c_str() + colon + 1), 2, 3);
         c.scripts = captureScripts(3);
         c.spawns = captureSpawns();
+        if (std::string v = value("--coop-view"); !v.empty()) c.view = std::clamp(std::atoi(v.c_str()) - 1, 0, c.players - 1);
         app.pushScene(makeMainMenu(game));
         app.pushScene(makeCoopCapture(game, c));
     } else if (has("--boss-stats")) {
@@ -1130,6 +1158,9 @@ int main(int argc, char** argv) {
     // ADMINISTRATION › TAS: every training stopped, every lease given back (others see the pairs free at once).
     game.tasTraining.shutdown();
     game.online.shutdown();
+    // The watchdog stopped, a « lenteur » report when the session had stalls (a real window only),
+    // this session's marker removed: a clean end.
+    diag::finish(!cfg.headless);
     app.shutdown();
     if (i18n::auditing()) Log::info("Vérification des langues : {} texte(s) relevé(s)", i18n::auditFindings().size());
     Log::info("Bye");

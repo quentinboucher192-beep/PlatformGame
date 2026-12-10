@@ -105,10 +105,19 @@ void EventSystem::signal(GameWorld& w, const std::string& source, const std::str
             if (!zone || !zone->box.contains(at)) continue;
         }
         fired_[i] = true;
+        // 2.131 (display only, docs/COOP.md): an event that fires again at each player's passing (not « once »): a team
+        // reads its messages once, at the first passing (shown to all); the others' passings run its other actions only.
+        const bool passing = trigger == "enter" || trigger == "exit" || trigger == "unlocked" || trigger == "powerUsed";
+        const bool told = !e.once && passing && !w.teamNotice("event:" + std::to_string(i));
+        std::vector<EventAction> quiet;
+        if (told)
+            for (const EventAction& a : e.actions)
+                if (a.type != "hint" && a.type != "showText" && a.type != "dialogue") quiet.push_back(a);
+        const std::vector<EventAction>& actions = told ? quiet : e.actions;
         if (e.delay > 0.0f) {
-            pending_.push_back({e.delay, e.actions, e.source});
+            pending_.push_back({e.delay, actions, e.source});
         } else {
-            for (const auto& a : e.actions) runAction(w, a, e.source);  // 2.80: its object (« from »)
+            for (const auto& a : actions) runAction(w, a, e.source);  // 2.80: its object (« from »)
         }
     }
 }

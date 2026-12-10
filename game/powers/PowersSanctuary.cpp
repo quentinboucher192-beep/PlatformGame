@@ -262,7 +262,7 @@ bool RecallPower::canActivate(const Player& p, const GameWorld& w) const { retur
 
 void RecallPower::handleInput(Player& p, GameWorld& w, const PlayerInput& in, float /*dt*/) {
     if (beacon_ && keyPressed(in) && ready(p) && blocked(p, w))
-        w.hint("La balise est bloquée : impossible d'y revenir.", 1.6f);
+        w.hint("La balise est bloquée : impossible d'y revenir.", 1.6f, w.ownNotice());  // 2.131: its screen only (a team)
 }
 
 void RecallPower::onActivate(Player& p, GameWorld& w) {

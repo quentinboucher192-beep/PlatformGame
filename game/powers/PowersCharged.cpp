@@ -102,7 +102,7 @@ void BoomerangChargePower::handleInput(Player& p, GameWorld& w, const PlayerInpu
     if (!ready(p)) {
         if (p.energy + 0.001f < activationCost(p)) {
             w.playSound("sounds/energy_low.wav", 0.5f);
-            w.hint("Énergie insuffisante", 1.2f);
+            w.hint("Énergie insuffisante", 1.2f, w.ownNotice());  // 2.131: its screen only (a team)
         }
         return;
     }

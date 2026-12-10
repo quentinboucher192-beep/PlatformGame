@@ -126,11 +126,33 @@ std::vector<uint8_t> catchupDone(uint32_t tick) {
 
 std::vector<uint8_t> leave() { return msg(Msg::Leave); }
 
-std::vector<uint8_t> welcome(uint8_t seat) {
+std::vector<uint8_t> welcome(uint8_t seat, uint8_t features) {
     auto o = msg(Msg::Welcome);
     Writer w{o};
     w.u8(seat);
     w.u8(kProtocol);
+    if (features != 0) w.u8(features);  // 2.95: none before (a game before 2.95 reads two bytes only)
+    return o;
+}
+
+std::vector<uint8_t> result(uint32_t ticks) {
+    auto o = msg(Msg::Result);
+    Writer{o}.u32(ticks);
+    return o;
+}
+
+std::vector<uint8_t> again(bool on) {
+    auto o = msg(Msg::Again);
+    Writer{o}.u8(on ? 1 : 0);
+    return o;
+}
+
+std::vector<uint8_t> againState(uint8_t players, uint8_t asked, uint8_t gone) {
+    auto o = msg(Msg::Again);
+    Writer w{o};
+    w.u8(players);
+    w.u8(asked);
+    w.u8(gone);
     return o;
 }
 

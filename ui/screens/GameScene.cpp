@@ -12,6 +12,7 @@
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
+#include "engine/core/Perf.h"
 #include "game/GameServices.h"
 #include "game/enemies/Enemy.h"
 #include "game/gameplay/BossTraining.h"
@@ -68,6 +69,7 @@ GameScene::~GameScene() {
 }
 
 void GameScene::onEnter() {
+    PERF_SCOPE("Chargement du niveau");
     ResourceManager& res = g_.app.resources();
     // 2.45: a challenge keeps the revision of the campaign level it was drawn on: played from
     // the file of that revision kept on this computer (bundled or downloaded) when another
@@ -93,6 +95,7 @@ void GameScene::onEnter() {
         Log::error("Cannot load level {}: {}", levelId_, loadError_);
         return;
     }
+    perf::setLevel(levelId_);  // the reports tell where an action was slow
     workshop_ = !opt_.editorTest && g_.content.campaignPlanetOf(levelId_).empty();
     std::string root = opt_.assetRoot;
     if (root.empty())
@@ -143,7 +146,10 @@ void GameScene::onEnter() {
         world_->setReferenceSplits(rec->bestSplits);
         recordSplits_ = rec->bestSplits;
     }
-    renderer_.build(g_.app.renderer(), res, *world_);
+    {
+        PERF_SCOPE("Préparation du rendu du niveau");
+        renderer_.build(g_.app.renderer(), res, *world_);
+    }
     Hud::warmUp(*world_);  // 2.60: where Nova and the bosses show (the HUD fades over them)
     // The route: the progress bar's (when shown) and, 2.113, the pause's « Parcours » (always).
     trackFuture_ = std::async(std::launch::async, [level = level_, &content = g_.content] { return buildProgressTrack(level, content); });
@@ -1029,6 +1035,7 @@ void GameScene::restartFrom(int startPosId) {
 }
 
 void GameScene::onExit() {
+    perf::setLevel({});
     // 2.91: an attempt left or restarted: what it crossed whole joins the personal Sum of Best.
     if (!loadFailed_ && world_ && !session_.committed()) {
         const std::vector<uint8_t> replay = attemptReplay();
@@ -1322,6 +1329,7 @@ std::string GameScene::nextLevelId() const {
 }
 
 void GameScene::fixedUpdate(float dt) {
+    worldStill_ = true;  // until the world steps below
     if (!world_ || preroll_) return;  // 2.95: a StartPos being prepared (update() plays it)
     // The story of a giga boss is due: the run waits for it (no step, no input recorded).
     if (!storyBoss_.empty()) return;
@@ -1371,6 +1379,7 @@ void GameScene::fixedUpdate(float dt) {
     }
     if (!ended_) recorder_.recordInput(frame);
     if (!ended_ && spectateToken_) g_.spectate.input(spectateToken_, frame);  // the same step, for the friends watching
+    worldStill_ = false;
     stepWorld(*world_, frame, kSimDt);
     if (launch_) {
         launch_->afterStep(*world_);
@@ -2070,6 +2079,9 @@ void GameScene::render(float alpha) {
         drawPreroll();  // 2.95: « Préparation de la startpos… »
         return;
     }
+    // A world that waits (a card, a story, a choice) is shown where it stopped: no interpolation
+    // between its last two steps, which would make it tremble at a high frame rate.
+    if (worldStill_) alpha = 1.0f;
     WorldView view = world_->camera().view(r.width(), r.height(), alpha);
     RenderOptions opt;
     opt.lighting = g_.settings.graphics.dynamicLighting;
@@ -2077,7 +2089,7 @@ void GameScene::render(float alpha) {
     opt.threats = hud_.threatProbe(*world_, g_.settings.gameplay);  // 2.60: the HUD fades over the boss's attacks
     renderer_.render(r, g_.app.resources(), *world_, view, alpha, opt);
     if (opt_.tutorial) drawTutorialWorld(view, alpha);  // 2.64: Bip, the sleeping creatures' « z »
-    if (ghostRun_.active()) ghostRun_.drawWorld(r, view, world_->player().anim.set());
+    if (ghostRun_.active()) ghostRun_.drawWorld(r, view, world_->player().anim.set(), world_->bodiesAlpha(alpha));
     session_.drawWorld(r, view, world_->player().anim.set());  // 2.91: the StartPos, the measure gates
     trail_.draw(r, trailLook_, true);
     if (victoryT_ >= 0.0f) drawVictoryFx(r, victoryLook_, victoryAt_, victoryT_, true);
