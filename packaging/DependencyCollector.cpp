@@ -5,6 +5,7 @@
 #include "engine/core/FileUtil.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/content/ContentDatabase.h"
+#include "game/gameplay/LiquidBody.h"
 #include "game/levels/DecorAtlas.h"
 #include "game/levels/ObjectTypes.h"
 #include "packaging/Package.h"
@@ -101,8 +102,8 @@ void DependencyCollector::enemy(const std::string& id) {
         sound(a.sound);
         sound(a.telegraphSound);
         if (a.type == AttackType::Summon) enemy(a.summonId);
-        // 2.33: the look of its lasting effects (a tide of plasma, walls of starlight).
-        if (a.look == "plasma") animation("animations/plasma_flood.json");
+        // 2.33: the look of its lasting effects (walls of starlight); 2.128: a flood, its liquid's sheet.
+        if (a.type == AttackType::Flood) animation(liquidLook(a.look, {}).sheet);
         if (a.look == "star") animation("animations/star_wall.json");
     }
     // 2.33: the sheets and sounds of its phases (a boss that changes look).
@@ -170,6 +171,11 @@ DependencySet DependencyCollector::collect(const LevelData& level) {
                                 : "sprites/objects/crumble_platform_" + st + ".png");
         } else if (o.type == "liquid") {
             asset("sprites/objects/liquid_" + o.propStr("kind", "acid") + ".png");
+        } else if (o.type == "damage_zone") {
+            // 2.128: drawn as its liquid (game/gameplay/LiquidBody.h); the magma's glow over what it hides.
+            const std::string st = o.propStr("style", "toxic");
+            animation(liquidLook(liquidOfZone(st), {}).sheet);
+            if (st == "magma") animation("animations/raid_magma.json");
         } else if (o.type == "enemy") {
             enemy(o.propStr("enemy"));
         } else if (o.type == "power_unlock") {

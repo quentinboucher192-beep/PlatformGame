@@ -57,6 +57,24 @@
    "game/gameplay/entities/InteractiveEntities.cpp": 1,
    "game/levels/ObjectTypes.cpp": 1
   },
+  "animations/flood_acid.json": {
+   "game/gameplay/LiquidBody.cpp": 1
+  },
+  "animations/flood_embers.json": {
+   "game/gameplay/LiquidBody.cpp": 1
+  },
+  "animations/flood_lava.json": {
+   "game/gameplay/LiquidBody.h": 1
+  },
+  "animations/flood_plasma.json": {
+   "game/gameplay/LiquidBody.cpp": 1
+  },
+  "animations/flood_souls.json": {
+   "game/gameplay/LiquidBody.cpp": 1
+  },
+  "animations/flood_tide.json": {
+   "game/gameplay/LiquidBody.cpp": 1
+  },
   "animations/frost_floor.json": {
    "game/enemies/BossHazards.cpp": 1,
    "game/enemies/GuardianAttacks.cpp": 1
@@ -81,9 +99,6 @@
   "animations/laser_emitter.json": {
    "game/gameplay/entities/HazardEntities.cpp": 1,
    "game/levels/ObjectTypes.cpp": 1
-  },
-  "animations/lava_flood.json": {
-   "game/enemies/BossHazards.cpp": 1
   },
   "animations/lever.json": {
    "game/gameplay/entities/InteractiveEntities.cpp": 1,
@@ -119,11 +134,6 @@
    "game/levels/ObjectTypes.cpp": 1,
    "packaging/DependencyCollector.cpp": 1
   },
-  "animations/plasma_flood.json": {
-   "game/enemies/BossHazards.cpp": 1,
-   "game/gameplay/entities/HazardEntities.cpp": 1,
-   "packaging/DependencyCollector.cpp": 1
-  },
   "animations/power_fx.json": {
    "game/powers/PowersSanctuary.cpp": 1
   },
@@ -147,7 +157,8 @@
    "game/gameplay/AttackFx.cpp": 1
   },
   "animations/raid_magma.json": {
-   "game/gameplay/entities/HazardEntities.cpp": 1
+   "game/gameplay/entities/LiquidZones.cpp": 1,
+   "packaging/DependencyCollector.cpp": 1
   },
   "animations/raid_mark_cones.json": {
    "ui/screens/RaidMarkArt.cpp": 1

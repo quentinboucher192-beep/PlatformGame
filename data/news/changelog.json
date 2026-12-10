@@ -1,4 +1,23 @@
 {
+  "2.130.0": [
+    "Les marées de lave, de plasma, d'eau sombre et d'acide des boss sont entièrement redessinées en textures : corps qui bouge et s'assombrit en profondeur, crête en vagues qui se propagent, croûte de lave qui se fend, écume d'acide, caustiques et reflets de l'eau, bulles qui éclatent, halos.",
+    "Les montées sont naturelles : avant, le sol se fissure ou suinte, les bulles se multiplient et la future crête miroite ; pendant, la surface gonfle en houles depuis les murs puis s'apaise ; en se retirant, la marée laisse des traces humides ou des braises qui s'éteignent.",
+    "Le magma des raids et son alerte, ses cascades, les bassins et rideaux de plasma, de braises, de l'ossuaire et des abysses, le reflux d'acide et la brume toxique utilisent ce nouveau rendu ; les rideaux deviennent des voiles qu'on voit au travers."
+  ],
+  "2.129.0": [
+    "Boss : leurs attaques, alertes et projectiles ne sont plus dessinés en formes brutes : nuages de fumée, halos, marques lumineuses au sol, fissures, colonnes de lumière, rochers, pics, os et tentacules dessinés, aux couleurs de la phase du boss.",
+    "L'Onde des boss est un anneau d'éclipse dessiné, avec son halo, plus lisible pendant l'alerte.",
+    "Alertes communes des boss : traînées et chevrons pour les charges, fissure pour la Frappe, cible au sol pour la Pluie et l'Éruption, ombre et sceau pour le Bond.",
+    "Titan : presses, tapis et missiles dessinés (tiges, têtes, réticules, fumée). Phénix : colonnes de lumière, plumes et voile de cendre texturés. Liche : runes, murs d'os, âmes et os dessinés.",
+    "Gardiens : pièges, cages, puits et murs animés (ils poussent, s'ouvrent, fondent).",
+    "Mécaniques des ennemis : chiffres, garde, armure, rayons, aimant, mines et flaques dessinés.",
+    "Raids : les marques des gigaboss ne sont plus des rectangles ni des traits : zones en nappes animées (vent, gravité, sol fissuré, acide, chaleur, plasma, brume dorée), cibles en sceaux de runes qui se remplissent, regards et chaînes texturés, lumière de l'œil de Skullmaw, cisailles d'acier et cadran de laiton du Jardinier, flèche de Graviton.",
+    "L'Horloger : portail de réparation, plaques et levier de « Tenir », clés, socles, barres et panneau de la réparation dessinés en textures.",
+    "Raids : au réveil d'un gigaboss, la carte de son arène ne recouvre plus son grand titre ni sa description, et les bulles d'aide restent dessous.",
+    "Coopération et raids : l'écran ne tremble plus que pour ce que fait ou subit votre joueur ; les secousses des boss et du niveau restent faibles et seulement quand vous êtes concerné.",
+    "Les boss d'une embuscade ont une barre de vie au-dessus d'eux : nom, état, phases, perte récente.",
+    "Paramètres › Jeu : nouvelle option « Barre de vie au-dessus des boss d'embuscade », activée par défaut."
+  ],
   "2.128.0": [
     "Raid « L'Horloger » : le Glacier de Demain ouvre au Dôme. Cinq étages autour d'un grand sablier à réparer, où la neige tombe au ralenti : flocons porteurs, sabliers gelés qui figent les ennemis et leurs tirs, champs où le temps ralentit, glace qui glisse et avalanche au ralenti.",
     "Dix embuscades à plusieurs mini-boss de Glacior — Glaciarque, Hydre de givre, Cryowyrm, Aurorax, Wyrm hurlante et leurs échos —, aucun monstre d'Asterion.",
