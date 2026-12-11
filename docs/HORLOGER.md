@@ -1942,7 +1942,7 @@ Le combat y dure de 371 à 462 s. Ce qui les retenait, dans l'ordre (leurs trace
 Il en reste un : au départ 4, l'**écho d'Aurorax** de la troisième vague du pressoir du 4e étage (ouest) s'en prend au
 pressoir ; les huit joueurs simulés, tous envoyés contre lui, le cherchent depuis la corniche de la salle du 3e étage, juste
 sous la dalle du 4e, sans jamais monter à son étage, et le pressoir n'est jamais réparé (57 % en 80 min). C'est une faiblesse
-de leur placement au combat (code commun : un ennemi à l'étage au-dessus), pas de la carte, et elle n'est pas encore corrigée.
+de leur placement au combat (code commun : un ennemi à l'étage au-dessus), pas de la carte : elle est corrigée au §21.
 Les cinq autres départs finissent les Archives en **29 à 46 min**,
 Bibliothécaire compris (avant : 47 à 70 min, et un départ sur quatre jamais).
 
@@ -1993,5 +1993,111 @@ de là) et `COSMIC_HORLOGER_FINE=<minute>` (le joueur 0 pas à pas, 6 s). `tests
 défenses couvrent leur réparation.
 `tests/test_raid_goat.cpp` : le Bibliothécaire par 8 joueurs simulés « Expert ». `server/test/raidHorloger.test.ts` :
 le catalogue des Archives, le Dôme et l'entrée, un registre accepté à la majorité et jamais avant ses embuscades, sa vie partagée ; avec elles, les six mondes ont leur carte et le test « six gardiens tombés » (la route finale ouverte, l'ordre de réparation) passe au lieu d'être sauté.
+
+## 21. Les joueurs simulés et l'ennemi d'un autre étage
+
+Au départ 4 des Archives (§20), 8 joueurs simulés « Confirmé » qui peuvent tomber s'arrêtaient à 57 % : au pressoir du
+4e étage (ouest), l'**écho d'Aurorax** de sa troisième vague, sur la dalle du 4e étage, et les huit, tous envoyés contre lui,
+sur la corniche traversable de la salle du 3e étage, juste sous cette dalle, jusqu'à la fin des 80 min. Un ennemi ne vise et
+ne blesse que les joueurs de son étage (§17) : il ne les voyait pas, eux ne l'atteignaient pas, le pressoir n'était jamais
+réparé. Code commun des joueurs simulés (`game/raid/RaidBots.cpp`), pas de la carte.
+
+### La cause
+
+* **Le tir du haut d'un saut, sous une dalle.** La place d'où frapper (`chooseSpot`) acceptait la corniche : du haut d'un double
+  saut (96 px plus haut), une vague l'aurait atteint, au-dessus de la dalle ; mais la dalle arrête le saut.
+* **La place de secours, à l'étage du joueur.** Sans place qui le voie, le joueur simulé allait près de lui à la plus basse des
+  deux hauteurs (la sienne ou celle de l'ennemi) : la sienne, sous la dalle.
+* **L'ennemi le plus proche, à travers les dalles.** Les ennemis d'une mission, d'une embuscade, étaient donnés au plus proche
+  à vol d'oiseau, de n'importe quel étage.
+
+### Le correctif (dans un monde à étages seulement : `GameWorld::floored()`, le raid 2 hors des arènes)
+
+* **Un ennemi se combat depuis son étage** : chaque place d'où le frapper (la place qui le voit, celle sous lui, celle du
+  corps à corps, celle de secours) est à son étage — ses étages, du haut au bas de son corps : une créature qui flotte à la
+  hauteur d'une dalle en a deux. Le chemin pour y monter ou descendre, c'est la navigation.
+* **Jamais un tir du haut d'un saut qu'un plafond arrête** (la place choisie, la recherche d'une place contre un ennemi en
+  l'air, le saut pour tirer sur place).
+* **Les ennemis d'une mission** : ceux de son étage d'abord, le plus proche ; un d'un autre étage seulement si le graphe de
+  navigation l'y mène (`Navigator::reaches`), sinon il est laissé (il ne le voit ni ne le blesse). Celui d'un autre étage frappé
+  au plan précédent passe avant les autres d'autres étages (sans quoi, au premier essai, un éclat stellaire à la hauteur d'une
+  dalle des Ruines était donné puis repris d'un plan à l'autre : le départ 1 restait à 30 %), jamais avant un de son étage (au
+  deuxième essai, gardé avant tout, un éclat sous la dalle laissait debout l'écho de la Sentinelle qui tirait sur eux au
+  pressoir du 3e étage du Cadran : le raid simulé invincible restait à 48 %). **Les embuscades** : un ennemi de son étage
+  d'abord. **Les gardes d'une défense** : à l'étage de son mécanisme, jamais sur la corniche sous sa dalle.
+* **Qui tient une plaque la défend** : sur sa plaque, il tire sur les créatures de son étage à moins de 240 px qu'une vague
+  atteint (« défend sa plaque »), sans en descendre. Sans tir à travers les dalles, les renforts des plaques du 5e étage
+  prenaient leurs porteurs l'un après l'autre (au premier essai, les départs 2 et 5 des Archives : 65,9 et 69,4 min).
+* **Inchangé** : après 4 s sans un pas vers sa cible (`Bot::shootFor`), il la frappe d'où une vague l'atteint, comme avant ;
+  les combats de gardien (arènes sans étages) et les mondes d'Asterion ne changent pas.
+
+### Le vestiaire (code commun : `game/raid/nav/Pilot.cpp`, `game/raid/RaidBots.cpp`)
+
+Mesurés à nouveau, les départs 1 et 2 des Ruines finissaient la réparation, puis restaient au vestiaire jusqu'à la fin des
+80 min (« Sortie vers Arène du Pèlerin » ; le départ 1 déjà avant ce correctif). Un joueur simulé, passé seul au vestiaire avant
+les autres, y tenait seul la plaque « Prêts » (tous les joueurs présents : lui) et partait seul dans l'arène ; les autres,
+arrivés ensuite, allaient vers le passage, sa porte ouverte, sans jamais l'atteindre :
+
+* la navigation garde ses joueurs hors de la plaque d'un passage de groupe (2.78, `docs/RAIDS.md`), et cette plaque est le
+  seul chemin vers la porte. **Une plaque déjà tenue redevient un sol** : ils la traversent ;
+* ils se regroupaient ensuite près du passage, chacun à sa place, et la place d'un joueur pouvait être de l'autre côté : il
+  sautait par-dessus le passage et restait là, sans élan pour revenir, et les autres l'attendaient. **Une plaque déjà tenue,
+  personne ne se regroupe** : chacun entre dans le passage (il les prend un à un) et rejoint l'arène.
+
+Rien d'autre ne change : sans plaque tenue avant leur arrivée, les parties sont les mêmes au pas près (la Forge et la Serre,
+rejouées avec et sans ces deux changements : les mêmes minutes).
+
+### Le balcon du puits (code commun : `game/raid/nav/Pilot.cpp`)
+
+Mesuré à nouveau, le départ 3 des Archives finissait la réparation en 33 min, puis les 8 joueurs simulés allaient et venaient
+au 4e étage jusqu'à la fin (« Sortie vers Arène du Bibliothécaire », 47 min). Le plus court chemin vers le portail passe par la
+descente du balcon du puits que le jeu garde au sol (§20 : sortie de sa trace avant de quitter le sol, elle est mise de côté
+3 s) ; 3 s plus tard, à mi-chemin du long chemin par les escaliers, c'était de nouveau le plus court, et ils y retournaient,
+par la même descente ou celle d'à côté (le chemin part du nœud où il se tient, à 16 px près). **Une descente ratée de nouveau
+au même endroit dans les 3 min** (un nœud du même sol à moins de 64 px) **met de côté toutes les descentes de cet endroit pour
+3 min** : le long chemin a le temps de les descendre.
+
+### Mesure
+
+8 joueurs simulés « Confirmé » qui peuvent tomber et se relèvent entre eux (`COSMIC_HORLOGER_MORTAL=1`, 80 min de jeu au plus) :
+le temps jusqu'à la chute du gardien (arène atteinte + combat) ; « — » : pas fini en 80 min.
+
+| Monde (départ des joueurs simulés) | Avant | Après | Après : arène atteinte / combat |
+|---|---|---|---|
+| Archives 0 | 46,1 min | 45,9 min | 39,5 min / 386 s |
+| Archives 1 | 46,4 min | 40,2 min | 33,7 min / 387 s |
+| Archives 2 | 44,2 min | 52,1 min | 45,7 min / 382 s |
+| Archives 3 | 34,8 min | 36,8 min | 29,9 min / 414 s |
+| Archives 4 | — (57 %, le pressoir du 4e étage) | **40,3 min** | 33,9 min / 383 s |
+| Archives 5 | 29,0 min | 44,7 min | 38,2 min / 390 s |
+| Ruines 0 | 49,5 min | 43,2 min | 38,3 min / 295 s |
+| Ruines 1 | — (réparées en 36 min, le vestiaire) | **43,6 min** | 39,1 min / 267 s |
+| Ruines 2 | 58,4 min | 45,0 min | 40,9 min / 249 s |
+| Cadran 0 | 43,8 min | 46,2 min | 41,2 min / 297 s |
+| Serre 0 | 41,1 min | 37,8 min | 29,8 min / 477 s |
+| Glacier 0 | 67,1 min | 58,1 min | 50,4 min / 463 s |
+| Forge 0 | 45,1 min | 41,6 min | 34,2 min / 444 s |
+
+Avant : 11 parties finies sur 13 (de 29,0 à 67,1 min, 46,0 en moyenne). Après : les 13, gardien compris, de 36,8 à 58,1 min
+(44,3 en moyenne). Deux départs sont plus longs (Archives 2 : + 7,9 min ; Archives 5 : + 15,7 min) : un ennemi d'un autre
+étage se combat désormais depuis son étage, au prix du chemin pour y monter (non tracé en détail). Le raid simulé invincible
+du Cadran (« horloger cadran simulated raid », graine 2026) atteint l'arène en 32,5 min (avant : 32,9 min), la Sentinelle
+tombée en 299 s.
+
+### Versions
+
+Les joueurs simulés ne sont que des entrées (`InputFrame`) : `kSimulationVersion` (23), `kCoopSimulationVersion` (6),
+`kRankingGeneration` (9), `TITAN_REVISION`, `HORLOGER_REVISION` (2) et les empreintes de référence ne changent pas ; aucune
+carte n'est régénérée (`tools/levelgen` inchangé).
+
+### Tests
+
+`tests/test_raid_horloger.cpp`, « horloger bots (§21) » : le pressoir du 4e étage des Archives démarré, son écho d'Aurorax sur
+la dalle du 4e étage et les 8 joueurs simulés posés sur la corniche de la salle du 3e : qui le vise depuis un autre étage n'y
+reste jamais 10 s (avant le correctif : 151 s). Les raids simulés de la Serre et du Glacier prennent aussi
+`COSMIC_HORLOGER_MORTAL`, `COSMIC_HORLOGER_MINUTES` et `COSMIC_HORLOGER_VERBOSE` (invincibles par défaut) ; la trace des Ruines
+(`COSMIC_HORLOGER_TRACE=1`, à partir de `COSMIC_HORLOGER_FROM`) suit chaque joueur dans sa zone (le monde, le vestiaire,
+l'arène), dit sa cible et son étage, les portes de chaque zone et les plaques ; celles des Archives et du Cadran commencent
+aussi à `COSMIC_HORLOGER_FROM` (minutes), et `COSMIC_HORLOGER_FINE=<minute>` suit pas à pas le siège 0 des Archives pendant 6 s.
 
 [← Retour à l'accueil (README)](../README.md)

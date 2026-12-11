@@ -132,10 +132,13 @@ void Navigator::update(const RaidRun& run, uint32_t tick, const std::vector<Rect
     for (const Passage& pa : run.rules().passages) {
         passages.push_back(pa.rect);
         // 2.78: a passage of the group is taken by standing on its plate (the armory's « Prêts »): that plate is
-        // kept out of too, but by the players sent to hold it (SeatPlan::mayLeave).
+        // kept out of too, but by the players sent to hold it (SeatPlan::mayLeave). Once it has been held (its door
+        // open, the passage taken by walking into it), it is floor again: one player, alone in the armory, took it ahead of the
+        // others, and the plate, the only way to the open door, kept the 7 who came after it out of the arena for good
+        // (docs/HORLOGER.md §21, les Ruines).
         if (!pa.plate.empty())
-            for (const CoopPlate& c : run.rules().coops)
-                if (c.id == pa.plate) passages.push_back(c.rect);
+            for (size_t k = 0; k < run.rules().coops.size(); ++k)
+                if (run.rules().coops[k].id == pa.plate && !run.coop(k).done) passages.push_back(run.rules().coops[k].rect);
     }
     update(run.world(), run.zoneSerial(), tick, blows, passages, &run);
 }
@@ -162,6 +165,7 @@ void Navigator::update(const GameWorld& w, int zoneSerial, uint32_t tick, const 
             p.active_ = false;
             p.airborne_ = false;
             p.failed_.clear();
+            p.offDrops_.clear();
         }
         changed_ = true;
     }
@@ -187,6 +191,7 @@ void Navigator::update(const GameWorld& w, int zoneSerial, uint32_t tick, const 
             p.active_ = false;
             p.airborne_ = false;
             p.failed_.clear();
+            p.offDrops_.clear();
         }
         changed_ = true;
     }
@@ -896,9 +901,31 @@ Pad Navigator::steer(const GameWorld& w, int seat, SeatPlan& plan, uint32_t prev
             // 2.134: a drop that left its track before it left the ground (through a one-way platform beside a solid floor:
             // the simulation lets it through, the game keeps it on the floor) is left for a while, as a drop no search finds;
             // planned again at once, it was the same drop again and again (the Archives' well balcony, docs/HORLOGER.md § 20).
+            // §21: a drop off the same place again within 3 min (a node of the same floor within 64 px: from where it stands,
+            // the path starts at a node or its neighbour) leaves every drop from that place for 3 min: 3 s later it was the
+            // shortest way again, and the 8 players, halfway along the long way down, turned back to it, for 47 min.
             if (footed && !p.dodge_ && nav && p.pathIndex_ >= 1 && p.pathIndex_ < static_cast<int>(path.size())) {
                 const int a = path[static_cast<size_t>(p.pathIndex_ - 1)], b = path[static_cast<size_t>(p.pathIndex_)];
-                if (nav->moveBetween(a, b) == NavGraph::Move::Drop) p.failed_.push_back({a, b, tick_ + 3u * kSimHz});
+                if (nav->moveBetween(a, b) == NavGraph::Move::Drop) {
+                    const auto samePlace = [&](int n) {
+                        const Vec2 d = nav->node(n).feet - nav->node(a).feet;
+                        return nav->node(n).mover < 0 && std::fabs(d.x) <= 64.0f && std::fabs(d.y) < 2.0f && nav->segment(n) == nav->segment(a);
+                    };
+                    p.offDrops_.erase(std::remove_if(p.offDrops_.begin(), p.offDrops_.end(), [&](const Pilot::Failed& f) { return f.until <= tick_; }),
+                                      p.offDrops_.end());
+                    const bool again = std::any_of(p.offDrops_.begin(), p.offDrops_.end(), [&](const Pilot::Failed& f) {
+                        return f.a < nav->size() && samePlace(f.a);
+                    });
+                    if (!again) {
+                        p.failed_.push_back({a, b, tick_ + 3u * kSimHz});
+                        p.offDrops_.push_back({a, b, tick_ + 180u * kSimHz});
+                    } else {
+                        for (int n = 0; n < nav->size(); ++n)
+                            if (samePlace(n))
+                                for (const NavGraph::Edge& e : nav->edges(n))
+                                    if (e.move == NavGraph::Move::Drop) p.failed_.push_back({n, e.to, tick_ + 180u * kSimHz});
+                    }
+                }
             }
             if (footed) path.clear();
         } else {

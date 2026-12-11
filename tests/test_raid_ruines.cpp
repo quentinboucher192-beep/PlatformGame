@@ -26,8 +26,10 @@
 #include "game/gameplay/entities/Entities.h"
 #include "game/raid/Horloger.h"
 #include "game/raid/RaidBranch.h"
+#include "game/raid/RaidNav.h"
 #include "game/raid/RaidRun.h"
 #include "game/raid/RaidTest.h"
+#include "game/raid/nav/Intent.h"
 #include "tests/TestFramework.h"
 
 using namespace cosmic;
@@ -235,22 +237,57 @@ WorldRun playRuines(Svc& s, int bots, int limit, bool invincible, bool verbose) 
             std::printf("  t=%3d min · zone %d · réparation %3d %% · embuscades %d · morts %d · %s\n", k / (60 * kSimHz), session.run().zone(), b.repair(out.state), amb,
                         session.botDeaths(), session.bots().plan().c_str());
             // COSMIC_HORLOGER_TRACE: each seat (where, its health or its soul, its task and thought) and the foes left near them.
-            if (std::getenv("COSMIC_HORLOGER_TRACE") && session.run().zone() == 1) {
-                const GameWorld& w = session.run().world();
-                for (int seat = 0; seat < w.teamSize(); ++seat) {
+            if (std::getenv("COSMIC_HORLOGER_TRACE")) {
+                for (int seat = 0; seat < session.run().world().teamSize(); ++seat) {
+                    // Each one in the world of its zone (the armory, the world, the arena).
+                    const GameWorld* ws = session.run().worldOf(session.run().zoneOf(seat));
+                    if (!ws) continue;
+                    const GameWorld& w = *ws;
                     const auto& th = session.bots().thought(seat);
                     const auto& m = w.member(seat);
                     const auto& bb = session.bots().bots()[static_cast<size_t>(seat)];
-                    std::printf("     siège %d (%.0f, %.0f) %s pv %d tâche %d but (%.0f, %.0f) immobile %d : %s · %s\n", seat, w.playerAt(seat).feet().x,
-                                w.playerAt(seat).feet().y, m.presence == GameWorld::Presence::Down ? "À TERRE" : "", w.playerAt(seat).health,
+                    std::printf("     siège %d zone %d (%.0f, %.0f) %s pv %d tâche %d but (%.0f, %.0f) immobile %d : %s · %s\n", seat, session.run().zoneOf(seat),
+                                w.playerAt(seat).feet().x, w.playerAt(seat).feet().y, m.presence == GameWorld::Presence::Down ? "À TERRE" : "", w.playerAt(seat).health,
                                 static_cast<int>(bb.task), bb.goal.x, bb.goal.y, bb.still, th.intent.c_str(), th.move.c_str());
+                    // Its target (docs/HORLOGER.md §21: an enemy of another floor is fought from its floor).
+                    if (bb.target != 0)
+                        if (const Enemy* e = w.findEnemy(bb.target))
+                            std::printf("        cible %s (%.0f, %.0f) étage %d (le sien %d)\n", e->def().id.c_str(), e->center().x, e->center().y, w.floorAt(e->center()),
+                                        w.floorAt(w.playerAt(seat).center()));
                     const Rect near = w.playerAt(seat).box.expanded(40.0f);
+                    if (seat == 0) {
+                        std::printf("        pilote : %s · chemin %zu/%zu noeud %d · vel (%.0f, %.0f) %s\n", raid::nav::intentText(session.bots().moveThought(0).intent), bb.at,
+                                    bb.path.size(), bb.goalNode, w.playerAt(0).vel.x, w.playerAt(0).vel.y, w.playerAt(0).grounded() ? "au sol" : "en l'air");
+                        if (const NavGraph* g = session.bots().nav())
+                            for (size_t k2 = bb.at; k2 < bb.path.size() && k2 < bb.at + 4; ++k2)
+                                std::printf("        noeud %d (%.0f, %.0f) %d\n", bb.path[k2], g->node(bb.path[k2]).feet.x, g->node(bb.path[k2]).feet.y,
+                                            k2 > 0 ? static_cast<int>(g->moveBetween(bb.path[k2 - 1], bb.path[k2])) : -1);
+                    }
+                    if (seat == 0)
+                        for (const auto& e : w.enemies())
+                            if (e->alive() && (e->center() - w.playerAt(seat).center()).lengthSq() < 160.0f * 160.0f)
+                                std::printf("        ennemi %s (%.0f, %.0f, %.0f x %.0f)%s\n", e->def().id.c_str(), e->box.x, e->box.y, e->box.w, e->box.h, e->dormant() ? " endormi" : "");
+                    if (seat == 0)
+                        for (const auto& d : session.bots().dangersNow())
+                            if (d.area.intersects(w.playerAt(seat).box.expanded(60.0f)) && d.in <= 100)
+                                std::printf("        danger du pas %d (%.0f, %.0f, %.0f, %.0f) dans %d\n", static_cast<int>(d.kind), d.area.x, d.area.y, d.area.w, d.area.h, d.in);
                     for (const auto& d : session.bots().view().dangers)
                         if (d.area.intersects(near) && d.in <= 100)
                             std::printf("        danger %d (%.0f, %.0f, %.0f, %.0f) dans %d tir %d corps %d\n", static_cast<int>(d.kind), d.area.x, d.area.y, d.area.w,
                                         d.area.h, d.in, d.shot ? 1 : 0, d.body ? 1 : 0);
                 }
-                for (const auto& e : w.enemies())
+                // The doors of each zone loaded and the co-op plates of the one the simulated players think in.
+                for (int z : session.run().zonesLoaded())
+                    if (const GameWorld* zw = session.run().worldOf(z)) {
+                        std::string doors;
+                        for (const auto& e : zw->entities())
+                            if (const auto* d = dynamic_cast<const DoorEntity*>(e.get())) doors += " " + e->id() + (d->isOpen() ? " ouverte" : " fermée");
+                        std::printf("     zone %d, portes :%s\n", z, doors.c_str());
+                    }
+                for (size_t k = 0; k < session.run().rules().coops.size(); ++k)
+                    std::printf("     plaque %s %d / %d%s\n", session.run().rules().coops[k].id.c_str(), session.run().coop(k).on, session.run().coop(k).need,
+                                session.run().coop(k).done ? " faite" : "");
+                for (const auto& e : session.run().world().enemies())
                     if (e->alive() && e->def().isBoss)
                         std::printf("     %s (%.0f, %.0f) %.0f %%\n", e->def().id.c_str(), e->center().x, e->center().y, 100.0f * e->hpRatio());
             }

@@ -28412,6 +28412,12 @@
    ]
   },
   {
+   "fr": "défend sa plaque",
+   "where": [
+    "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
    "fr": "défend {0}",
    "where": [
     "game/raid/RaidBots.cpp"
@@ -41721,6 +41727,12 @@
    ]
   },
   {
+   "fr": "Il garde son monde dans le raid « {0} » : réparé à 100 %, le monde ouvre le portail de son arène. Il se combat aussi dans son arène d'essai (ADMINISTRATION › Raids › Tester le raid).",
+   "where": [
+    "ui/screens/RaidSheetsScene.cpp"
+   ]
+  },
+  {
    "fr": "Il n'a pas d'attaque.",
    "where": [
     "editors/enemy_editor/EnemyEditorParts.cpp"
@@ -41868,12 +41880,6 @@
    "fr": "Il se battra par ses parties à partir des règles de simulation {0}.",
    "where": [
     "editors/enemy_editor/EnemyEditorParts.cpp"
-   ]
-  },
-  {
-   "fr": "Il se combat dans son arène d'essai (ADMINISTRATION › Raids › Tester le raid) : le raid « {0} » l'accueillera dans son propre monde.",
-   "where": [
-    "ui/screens/RaidSheetsScene.cpp"
    ]
   },
   {

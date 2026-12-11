@@ -698,14 +698,16 @@ private:
             for (const std::string& l : g.contributions) counts.lines.push_back({l, text});
             y += card(view, y, w, counts) + ui.s(8);
         } else if (g.raid != "asterion") {
-            // Raid « L'Horloger »: a gigaboss of another raid, fought in its trial arena until its raid welcomes it.
+            // Raid « L'Horloger »: a gigaboss of another raid, the guardian of its world (its arena opens once the world is
+            // repaired), also fought in its trial arena.
             Card where{"Où il vit", "", kSky, {}, {}, {}, {}};
             where.facts.push_back({"Raid", g.raidName});
             where.facts.push_back({"Son monde", g.partName});
             where.facts.push_back({"Son arène", "« " + g.lairName + " »"});
             if (!g.objective.empty()) where.facts.push_back({"Objectif", g.objective});
-            where.lines.push_back({"Il se combat dans son arène d'essai (ADMINISTRATION › Raids › Tester le raid) : le raid « " + g.raidName +
-                                       " » l'accueillera dans son propre monde.",
+            where.lines.push_back({"Il garde son monde dans le raid « " + g.raidName +
+                                       " » : réparé à 100 %, le monde ouvre le portail de son arène. Il se combat aussi dans son arène d'essai "
+                                       "(ADMINISTRATION › Raids › Tester le raid).",
                                    kPeach});
             y += card(view, y, w, where) + ui.s(8);
             Card fall{"Sa chute", "", Color{255, 120, 90, 230}, {}, {}, {}, {}};

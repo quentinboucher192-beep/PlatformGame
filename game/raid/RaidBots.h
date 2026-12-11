@@ -188,6 +188,8 @@ public:
     uint32_t seats() const { return seats_; }
     /// What its tactic reads now (display, tests): the boss's view of the last step.
     const bots::BossView& view() const { return view_; }
+    /// What is coming this step, as the seats read it (the tactic's dangers, else the world's): the traces of the tests.
+    const std::vector<bots::Danger>& dangersNow() const { return dangers_; }
     const bots::BossTactic* tactic() const { return tactic_.get(); }
     /// The names of the seats in the thoughts (« Joueur simulé 3 », « Vous »): given by the session.
     void setNames(std::vector<std::string> names) { names_ = std::move(names); }
