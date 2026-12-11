@@ -46,8 +46,8 @@ export const RAID_FORMATS = {
 export type RaidFormat = keyof typeof RAID_FORMATS;
 export const FORMAT_IDS = ["court", "standard", "legendaire"] as const;
 
-/** The raids the game knows. Texts in French, shown as they are. Raid 2, « L'Horloger » (raidHorloger.ts): reserved to the
- * administrators' tests while it is not complete (its events are never published: adminPublish). */
+/** The raids the game knows. Texts in French, shown as they are. Raid 2, « L'Horloger » (raidHorloger.ts): published by an
+ * administrator since it is complete (HORLOGER_PUBLIC, 2.135); it grants no reward yet (its text says so, never a made-up one). */
 export const RAIDS = {
     asterion: {
         id: "asterion",
@@ -66,7 +66,7 @@ export const RAIDS = {
         display_title: "LA MONTRE DES SIX MONDES",
         description:
             "Une montre grande comme une lune près de Lyse : six mondes brisés sous son dôme. Les clans réparent ensemble chaque monde, mission après mission, puis affrontent son gardien, jusqu'à l'atelier de l'Horloger.",
-        rewards_text: "Raid réservé aux tests des administrateurs tant qu'il n'est pas complet.",
+        rewards_text: "Pas encore de récompense pour ce raid.",
     },
 } as const;
 export type RaidId = keyof typeof RAIDS;
@@ -1277,7 +1277,7 @@ export async function adminPublish(ctx: Ctx): Promise<Response> {
     const now = nowIso();
     // 2.69 (phase 5): never published on a titan whose map is not valid (« Valider la carte », raidWorld.ts).
     const draft = await loadEvent(db, id, "", "");
-    // Raid 2: reserved to the administrators' tests while it is not complete: none of its events is ever published.
+    // Raid 2: published only once complete (HORLOGER_PUBLIC, true since 2.135; before, reserved to the administrators' tests).
     if (draft && draft.raid === HORLOGER_RAID && !HORLOGER_PUBLIC)
         throw Errors.conflict("HORLOGER_NOT_READY", "L'Horloger est réservé aux tests des administrateurs tant qu'il n'est pas complet : aucun de ses événements n'est publié.");
     if (draft && draft.kind === "world" && !draft.published_at && !draft.cancelled_at) await requireValidMap(db, draft as Parameters<typeof requireValidMap>[1], auth.player.username);

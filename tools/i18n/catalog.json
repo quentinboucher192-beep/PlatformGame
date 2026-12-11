@@ -68002,6 +68002,12 @@
    ]
   },
   {
+   "fr": "Pas encore de récompense pour ce raid.",
+   "where": [
+    "server/src/raids.ts"
+   ]
+  },
+  {
    "fr": "Pas encore de segment chronométré.",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
@@ -76345,12 +76351,6 @@
    "fr": "Raid requis",
    "where": [
     "ui/screens/CollectionScene.cpp"
-   ]
-  },
-  {
-   "fr": "Raid réservé aux tests des administrateurs tant qu'il n'est pas complet.",
-   "where": [
-    "server/src/raids.ts"
    ]
   },
   {

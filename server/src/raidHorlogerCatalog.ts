@@ -85,10 +85,11 @@ export const HORLOGER_REVISION = HORLOGER.revision;
 /** The raid lasts two hours (the owner's decision): lost at its end if l'Innommé still stands. */
 export const HORLOGER_MINUTES = HORLOGER.minutes;
 /**
- * Reserved to the administrators' tests while the raid is not complete (its bosses, its final route and l'Innommé come in
- * the next versions): an event of the Horloger is never published (adminPublish refuses it), so no player ever sees one.
+ * The raid is complete (2.134: its six guardians, its final route and l'Innommé): an administrator may publish one of its
+ * world events (adminPublish). Until then it was reserved to the administrators' tests (an event never published, so no
+ * player ever saw one); its guardians' sheets show to players only while a published event of it is scheduled or running.
  */
-export const HORLOGER_PUBLIC = false;
+export const HORLOGER_PUBLIC = true;
 /** The worlds that have a map (their catalogs), the others closed. */
 export const WORLD_CATALOGS: WorldCatalog[] = HORLOGER.catalogs;
 /**

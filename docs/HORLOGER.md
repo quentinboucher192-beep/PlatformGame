@@ -11,8 +11,9 @@ l'Horloger, et le dernier combat, **l'Innommé**, le vrai maître, se livre à t
 
 Cette étape pose **l'ossature complète, de bout en bout**, sur un premier monde, **la Serre d'Avant** : le Dôme, l'entrée
 dans un monde, les quatre missions jouées dans la simulation, la réparation partagée, le film du monde réparé, le portail,
-le vestiaire et l'arène de son gardien, **le Jardinier**, qui ne tombe qu'une fois pour tous (§12). Le raid est **réservé aux tests des
-administrateurs** tant qu'il n'est pas complet : le serveur n'en publie aucun événement (`HORLOGER_PUBLIC = false`).
+le vestiaire et l'arène de son gardien, **le Jardinier**, qui ne tombe qu'une fois pour tous (§12). Le raid a été **réservé aux tests des
+administrateurs** tant qu'il n'était pas complet ; depuis la 2.135, un administrateur peut publier un de ses événements
+(`HORLOGER_PUBLIC = true`).
 
 ## 1. Le déroulement
 
@@ -182,7 +183,8 @@ Aucune meute d'ennemis hors d'une embuscade (vérifié à la génération) : ce 
 ## 5. Le serveur (`server/src/raidHorloger.ts`, `raidHorlogerCatalog.ts`, migration **0280**)
 
 * **Un type d'événement « horloger »** à côté d'Asterion (`RAIDS.horloger`) : il dure **deux heures** quel que soit son
-  format ; **jamais publié** (`adminPublish` répond `HORLOGER_NOT_READY`).
+  format ; publié par un administrateur depuis la 2.135 (avant : `adminPublish` répondait `HORLOGER_NOT_READY`). Il ne
+  donne encore aucune récompense (« Pas encore de récompense pour ce raid. »).
 * **Un état par monde** pour tout l'événement : un monde est une branche du format d'Asterion (`horloger_<monde>` : zones,
   liens, objectifs — ses embuscades, ses missions avec leur poids, son gardien), son état est l'ensemble de ses objectifs
   acceptés (`raid_branch_objectives`, branche = le monde), **le même pour toutes les instances de tous les clans** : une
@@ -2180,10 +2182,9 @@ phases (une par monde réparé, puis la dernière seconde), ses neuf mécanismes
 la loi de chacun des six mondes, « La dernière seconde »), son cœur (« Où frapper »), ses statistiques, son portrait (sa
 définition `data/enemies/innomme.json`).
 
-**Le serveur aujourd'hui** : un événement de l'Horloger peut être créé en brouillon, mais sa publication est refusée
-(`HORLOGER_NOT_READY`, `server/src/raids.ts`) tant que `HORLOGER_PUBLIC` vaut `false`
-(`server/src/raidHorlogerCatalog.ts`) : les joueurs ne verront donc ces fiches qu'une fois ce drapeau passé à `true` et le
-serveur déployé.
+**Le serveur** : depuis la 2.135, `HORLOGER_PUBLIC` vaut `true` (`server/src/raidHorlogerCatalog.ts`) : un administrateur
+publie un événement de l'Horloger comme ceux d'Asterion, et les joueurs voient ces fiches tant qu'il est programmé, imminent
+ou en cours.
 
 ### Versions
 

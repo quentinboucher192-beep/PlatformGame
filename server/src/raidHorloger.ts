@@ -25,8 +25,8 @@
 //   the final route's workshop, is one more « world_boss » (its part kept the same way, pushed back once for all: its
 //   objective then ends the raid in victory, raidMap.outcomeOf), reported only once the six guardians fell.
 //
-// Reserved to the administrators' tests while the raid is not complete (HORLOGER_PUBLIC): its events are never published,
-// so the routes answer only for an event published by the tests (vitest).
+// Published by an administrator since the raid is complete (HORLOGER_PUBLIC, 2.135); before, reserved to the
+// administrators' tests: the routes answered only for an event published by the tests (vitest).
 
 import { requireAuth } from "./auth";
 import { ApiError, Errors, json, nowIso, readJsonObject, type Ctx } from "./http";

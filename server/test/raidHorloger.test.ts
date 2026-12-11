@@ -110,7 +110,7 @@ describe("raid 2: L'Horloger", () => {
         expect(HORLOGER.worlds.filter((w) => w.open).map((w) => w.id)).toEqual(["horloger_serre", "horloger_glacier", "horloger_forge", "horloger_ruines", "horloger_archives", "horloger_cadran"]);
         for (const w of HORLOGER.worlds.filter((x) => !x.open)) expect(w.reason.length).toBeGreaterThan(10);
         expect(WORLD_CATALOGS.map((c) => c.id)).toEqual(["horloger_serre", "horloger_glacier", "horloger_forge", "horloger_ruines", "horloger_archives", "horloger_cadran"]);
-        expect(HORLOGER_PUBLIC).toBe(false);
+        expect(HORLOGER_PUBLIC).toBe(true);
         expect(HORLOGER_MINUTES).toBe(120);
         expect(missions.length).toBeGreaterThanOrEqual(4);
         expect(new Set(missions.map((m) => m.mission))).toEqual(new Set(["carry", "wind", "hold", "defend"]));
@@ -186,17 +186,16 @@ describe("raid 2: L'Horloger", () => {
         expect(glacier.boss.state).toBe("endormi");
     });
 
-    it("never published: the administrators' publication refuses it", async () => {
+    it("complete (2.135): the administrators' publication publishes it, its Dôme then answers its players", async () => {
         const a = await clan("PUBL", 1);
         await env.DB.prepare("UPDATE players SET role = 'admin' WHERE id = ?1").bind(a.players[0]!.id).run();
         const ev = await horlogerEvent([a], false);
         await env.DB.prepare("UPDATE raid_events SET starts_at = ?2, lock_at = ?3, ends_at = ?4 WHERE id = ?1").bind(ev, iso(600), iso(570), iso(720)).run();
         const r = await api("POST", `${V}/admin/raids/${ev}/publish`, { token: a.players[0]!.token, body: {} });
-        expect(r.status, JSON.stringify(r.body)).toBe(409);
-        expect(r.body.error.code).toBe("HORLOGER_NOT_READY");
-        expect((await env.DB.prepare("SELECT published_at FROM raid_events WHERE id = ?1").bind(ev).first<{ published_at: string | null }>())?.published_at).toBeNull();
-        // Unpublished: its Dôme is no one's.
-        expect((await api("GET", `${V}/raids/events/${ev}/horloger`, { token: a.players[0]!.token })).status).toBe(404);
+        expect(r.status, JSON.stringify(r.body)).toBe(200);
+        expect((await env.DB.prepare("SELECT published_at FROM raid_events WHERE id = ?1").bind(ev).first<{ published_at: string | null }>())?.published_at).not.toBeNull();
+        // Published: its Dôme answers its registered players.
+        expect((await api("GET", `${V}/raids/events/${ev}/horloger`, { token: a.players[0]!.token })).status).toBe(200);
     });
 
     it("the Dôme: six worlds, the Serre open at 0 %, the others closed with their reason, the final route sealed", async () => {
