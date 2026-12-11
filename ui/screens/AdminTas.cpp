@@ -737,7 +737,10 @@ void AdminTas::draw(const Rect& in) {
         ~InputGuard() { ui.inputEnabled = was; }
     } guard{ui, ui.inputEnabled};
     if (aboutOpen_ || wordsOpen_) ui.inputEnabled = false;
-    if (scan_.valid() && scan_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) setLocal(scan_.get());
+    if (scan_.valid() && scan_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+        if (auto local = task::take(scan_, "Lecture des courses de ce PC")) setLocal(std::move(*local));
+        else scanned_ = true;  // failed (out of memory, told): what was read before stays
+    }
     // A training that verified (and wrote) a faster run: this computer's runs read again, so that
     // « Publier » is there within seconds while the training goes on.
     for (const auto& j : g_.tasTraining.jobs())

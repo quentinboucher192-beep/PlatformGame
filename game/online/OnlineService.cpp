@@ -769,16 +769,27 @@ void OnlineService::submitRaceAttempt(RaceAttempt a, std::vector<uint8_t> replay
 
 void OnlineService::getBinary(const std::string& path, std::function<void(const HttpResponse&)> cb, size_t maxBytes,
                               std::shared_ptr<std::atomic<size_t>> received) {
+    fetchBinary(path, {}, std::move(cb), maxBytes, std::move(received));
+}
+
+void OnlineService::getFile(const std::string& path, const std::filesystem::path& to, std::function<void(const HttpResponse&)> cb,
+                            size_t maxBytes, std::shared_ptr<std::atomic<size_t>> received) {
+    fetchBinary(path, to, std::move(cb), maxBytes, std::move(received));
+}
+
+void OnlineService::fetchBinary(const std::string& path, std::filesystem::path to, std::function<void(const HttpResponse&)> cb, size_t maxBytes,
+                                std::shared_ptr<std::atomic<size_t>> received) {
     if (!usable()) {
         HttpResponse r;
         r.error = NetError::Unsupported;
         cb(r);
         return;
     }
-    auto go = [this, path, cb, maxBytes, received](bool withSession) {
+    auto go = [this, path, to, cb, maxBytes, received](bool withSession) {
         HttpRequest rq;
         rq.url = config_.serverUrl + path;
         rq.received = received;
+        rq.downloadTo = to;
         if (withSession && loggedIn() && !tokens_.accessToken.empty()) rq.headers.push_back({"Authorization", "Bearer " + tokens_.accessToken});
         // 2.63.8: an installer (~100 MB) on a slow line takes minutes: 30 min in all for the big
         // files (a stalled transfer still stops after 60 s without data).
@@ -796,8 +807,8 @@ void OnlineService::getBinary(const std::string& path, std::function<void(const 
 }
 
 void OnlineService::postForBinary(const std::string& path, const Json& body, std::function<void(const HttpResponse&)> cb, size_t maxBytes,
-                                  int timeoutMs) {
-    auto go = [this, path, body, cb, maxBytes, timeoutMs]() {
+                                  int timeoutMs, std::filesystem::path downloadTo) {
+    auto go = [this, path, body, cb, maxBytes, timeoutMs, downloadTo]() {
         HttpRequest rq;
         rq.method = "POST";
         rq.url = config_.serverUrl + path;
@@ -806,6 +817,7 @@ void OnlineService::postForBinary(const std::string& path, const Json& body, std
         rq.body = body.dump();
         rq.timeoutMs = timeoutMs;
         rq.maxResponseBytes = maxBytes;
+        rq.downloadTo = downloadTo;
         client_->send(std::move(rq), [cb](const HttpResponse& r) { cb(r); });
     };
     if (!usable()) {

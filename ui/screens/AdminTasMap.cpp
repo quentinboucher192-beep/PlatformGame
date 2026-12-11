@@ -728,7 +728,7 @@ AdminTas::LevelView* AdminTas::levelFor(const std::string& levelId) {
     if (L.state == 1 && L.reading.valid() && L.reading.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return nullptr;
     if (L.state == 1) {
         L.state = 3;
-        if (auto lvl = L.reading.get()) {
+        if (auto lvl = task::take(L.reading, "Lecture d'un niveau pour la carte du TAS").value_or(std::nullopt)) {
             ResourceManager& res = g_.app.resources();
             if (const LevelEntry* e = g_.content.level(levelId)) L.mount = Paths::toUtf8(e->assetRoot);
             if (!L.mount.empty()) res.pushMount(Paths::fromUtf8(L.mount));

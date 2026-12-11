@@ -1662,7 +1662,7 @@ bool attractAllowed(GameServices& g) {
     if (tutorial::due(g.progression)) return false;  // nor before the tutorial is done
     if (const NewsCenter::Item* it = g.updates.offer()) {  // nor while an update downloads
         const UpdateInstaller::State st = g.updates.state(it->target);
-        if (st == UpdateInstaller::State::Downloading || st == UpdateInstaller::State::Checking) return false;
+        if (st == UpdateInstaller::State::Downloading || st == UpdateInstaller::State::Checking || st == UpdateInstaller::State::Launching) return false;
     }
     return true;
 }

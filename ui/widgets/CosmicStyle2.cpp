@@ -306,7 +306,8 @@ void PlanetScenery::update(UIContext& ui, float dt, const Motion& m) {
         if ((mo.x -= mo.v * dt) < -10.0f) mo.x += 1300.0f;
     ResourceManager& res = ui.app().resources();
     if (loading_.valid() && loading_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-        auto layers = loading_.get();
+        // Failed (out of memory, told): each planet's own folder, as for a planet without a level file.
+        auto layers = task::take(loading_, "Décors des planètes").value_or(std::vector<Layers>{});
         for (size_t i = 0; i < planets_.size(); ++i) {
             if (i < layers.size()) planets_[i].second = std::move(layers[i]);
             if (planets_[i].second.empty())

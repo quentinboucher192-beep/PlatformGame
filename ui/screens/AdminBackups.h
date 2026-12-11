@@ -58,13 +58,12 @@ private:
     bool loaded_ = false, busy_ = false, creating_ = false;
     float lastPoll_ = -100.0f;  // a copy running: the list is read again every 2 s (progress bar)
 
-    // Download: 1 = passphrase dialog, 2 = choosing the file, 3 = downloading, 4 = writing.
+    // Download: 1 = passphrase dialog, 2 = choosing the file, 3 = downloading (written straight into the file).
     std::string downloadId_, downloadDate_;
     int downloadStep_ = 0;
     std::string pass1_, pass2_;
     int saveDialog_ = -1;
     std::string savePath_;
-    std::future<bool> writing_;
 
     // Import: 1 = choosing, 2 = fingerprint, 3 = sending, 4 = ready to check, 5 = checked,
     // 6 = applying, 7 = done.

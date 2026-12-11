@@ -290,6 +290,8 @@ AdminEnemies::Dialog AdminEnemies::dialog(UIContext& ui, float w, const std::str
 
 void AdminEnemies::draw(const Rect& in) {
     UIContext& ui = g_.ui;
+    if (std::optional<bool> opened = folderOpener_.poll())
+        say_(*opened ? "Dossier de l'entité ouvert." : "Le dossier ne s'ouvre pas sur cet ordinateur.", !*opened);
     ui.pushId("enemies");
     tooltip_.clear();
     // Files dropped on the window (this frame's, the import window open or not): « Importer… » takes them, a

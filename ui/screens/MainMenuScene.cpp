@@ -129,8 +129,9 @@ public:
         } else if (idle_ >= kAttractDelay - 10.0f) {
             preloadTrailer();
         }
-        // The installer asked from the alert is downloaded and checked: run it, close the game.
-        if (std::string v; g_.updates.takeLaunch(&v) && g_.updates.launch(v)) g_.app.quit();
+        // The installer asked from the alert is downloaded and checked: run it (off the main thread: Windows asks the
+        // player's permission meanwhile); the main loop closes the game once it started.
+        if (std::string v; g_.updates.takeLaunch(&v)) g_.updates.launch(v);
     }
     void render(float) override {
         UIContext& ui = g_.ui;
@@ -640,6 +641,7 @@ private:
                 line = g_.updates.error(version);
                 if (line.empty()) line = "Prêt : cliquez pour lancer l'installation (le jeu se ferme).";
                 break;
+            case UpdateInstaller::State::Launching: line = UpdateInstaller::launchingText(); break;
             case UpdateInstaller::State::Failed: line = g_.updates.error(version) + " Cliquez pour réessayer."; break;
             default:
                 line = usable ? "Cliquez pour télécharger" + size + " et installer : le jeu se ferme."
@@ -647,7 +649,7 @@ private:
         }
         UIContext::ButtonStyle bs;
         bs.primary = true;
-        bool busy = st == UpdateInstaller::State::Downloading || st == UpdateInstaller::State::Checking;
+        bool busy = st == UpdateInstaller::State::Downloading || st == UpdateInstaller::State::Checking || st == UpdateInstaller::State::Launching;
         bs.enabled = !busy && (usable || st == UpdateInstaller::State::Ready);
         bool clicked = ui.button("update", r, "", bs);
         // A warm mark at the left, then the two lines, each fitted to the room left (never cut).
@@ -674,7 +676,7 @@ private:
         }
         if (clicked) {
             if (st == UpdateInstaller::State::Ready) {
-                if (g_.updates.launch(version)) g_.app.quit();
+                g_.updates.launch(version);  // the game closes once it started (main loop)
             } else {
                 g_.updates.download(*it, true);
             }

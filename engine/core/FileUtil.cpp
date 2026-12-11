@@ -90,6 +90,12 @@ std::optional<Json> loadJson(const fs::path& path) {
     }
 }
 
+std::optional<Json> loadJsonIfExists(const fs::path& path) {
+    std::error_code ec;
+    if (!fs::exists(path, ec)) return std::nullopt;  // normal for an optional file: nothing in the log
+    return loadJson(path);
+}
+
 bool saveJson(const fs::path& path, const Json& j, int indent) {
     return writeTextAtomic(path, j.dump(indent) + "\n");
 }

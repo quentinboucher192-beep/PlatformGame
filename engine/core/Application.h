@@ -159,6 +159,11 @@ private:
     /// 2.132: once a second, what the reports tell of the game's resources and memory (DiagState.h).
     void publishDiagnostics();
     uint64_t diagAtNs_ = 0, memoryNotedNs_ = 0;
+    /// The release of unused textures (ResourceManager::releaseUnused): its clock (the app's time) and next pass.
+    double resourceClock_ = 0.0, resourceReleaseAt_ = 0.0;
+    uint64_t textureBytes_ = 0;  // what the textures weighed at the last publishDiagnostics()
+    static constexpr double kTextureGrace = 60.0, kShortTextureGrace = 10.0;
+    static constexpr uint64_t kHeavyTextureBytes = 512ull << 20;
 };
 
 }  // namespace cosmic

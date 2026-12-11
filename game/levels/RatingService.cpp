@@ -4,6 +4,7 @@
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
 #include "game/content/ContentDatabase.h"
 
 namespace cosmic {
@@ -41,7 +42,7 @@ void RatingService::init(const ContentDatabase&) {
 
 void RatingService::start() {
     if (thread_.joinable()) return;
-    thread_ = std::thread([this] { run(); });
+    thread_ = std::thread(COSMIC_THREAD_BODY([this] { run(); }));
 }
 
 void RatingService::run() {
@@ -58,22 +59,35 @@ void RatingService::run() {
             reload = reload_;
             reload_ = false;
         }
-        if (!content || reload) {
-            content = std::make_unique<ContentDatabase>();
-            content->reload();
-        }
         Done d;
         d.key = job.key;
         d.generation = job.generation;
-        if (job.draft) {
-            d.rating = rateDifficulty(*job.draft, *content);
-        } else if (auto level = content->loadLevel(job.levelId)) {
-            d.rating = rateDifficulty(*level, *content);
-        } else {
+        try {
+            if (!content || reload) {
+                content.reset();
+                content = std::make_unique<ContentDatabase>();
+                content->reload();
+            }
+            if (job.draft) {
+                d.rating = rateDifficulty(*job.draft, *content);
+            } else if (auto level = content->loadLevel(job.levelId)) {
+                d.rating = rateDifficulty(*level, *content);
+            } else {
+                d.rating.reachable = false;
+            }
+        } catch (const std::exception& e) {
+            // Out of memory, a damaged file: this level left without a rating, the service keeps rating the others
+            // (the content read again for the next one).
+            content.reset();
+            d.rating = DifficultyRating{};
             d.rating.reachable = false;
+            Log::warn("Note de difficulté impossible ({}) : {}", job.draft ? std::string("brouillon") : job.levelId, e.what());
         }
         std::lock_guard<std::mutex> lock(m_);
-        done_.push_back(std::move(d));
+        try {
+            done_.push_back(std::move(d));
+        } catch (...) {  // out of memory even for that: this rating lost (the level shown without one), the rest goes on
+        }
     }
 }
 

@@ -11,16 +11,23 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
 #include <mutex>
 #include <thread>
 
 #include "engine/audio/AudioSystem.h"
 #include "engine/core/FileUtil.h"
+#include "engine/core/UrlOpener.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/content/ContentDatabase.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/online/LevelFingerprint.h"
+#include "game/online/OnlineClient.h"
 #include "game/online/OnlineService.h"
+#include "game/online/UpdateInstaller.h"
+#include "game/progression/NewsCenter.h"
+#include "packaging/Sha256.h"
 #include "tests/TestFramework.h"
 
 #if defined(_WIN32)
@@ -49,7 +56,7 @@ namespace {
 /// One-thread TCP server on 127.0.0.1 with a scripted behaviour per connection.
 class LocalServer {
 public:
-    enum class Mode { Respond, Silent, CutBody, Garbage, Huge };
+    enum class Mode { Respond, Silent, CutBody, Garbage, Huge, Stall };
 
     explicit LocalServer(Mode mode, std::string response = {}) : mode_(mode), response_(std::move(response)) {
 #if defined(_WIN32)
@@ -117,6 +124,13 @@ private:
                     break;
                 case Mode::CutBody: sendAll("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 1000\r\n\r\n{\"ok\":true,"); break;
                 case Mode::Garbage: sendAll("THIS IS NOT HTTP AT ALL\r\n\r\n"); break;
+                case Mode::Stall: {
+                    // A large download that stops coming: its headers and 64 KiB, then nothing for 3 s.
+                    sendAll("HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: 1000000\r\n\r\n");
+                    sendAll(std::string(64 * 1024, 's'));
+                    for (int i = 0; i < 300 && !stopped_; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                    break;
+                }
                 case Mode::Huge: {
                     std::string body(3 * 1024 * 1024, 'x');
                     sendAll("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: " + std::to_string(body.size()) + "\r\n\r\n");
@@ -144,6 +158,19 @@ std::string httpOk(const std::string& json) {
 }
 
 bool hasNetworkClient() { return std::string(makePlatformTransport()->name()) != "aucun"; }
+
+std::string httpBinary(int status, const std::string& body) {
+    return "HTTP/1.1 " + std::to_string(status) + (status == 200 ? " OK" : " Not Found") +
+           "\r\nContent-Type: application/octet-stream\r\nContent-Length: " + std::to_string(body.size()) + "\r\nConnection: close\r\n\r\n" + body;
+}
+
+std::string readFile(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+}
+
+/// Neither the file nor its partial file (HttpRequest::downloadTo after a failure).
+bool nothingWritten(const fs::path& target) { return !fs::exists(target) && !fs::exists(DownloadFile::partPath(target)); }
 
 }  // namespace
 
@@ -242,6 +269,222 @@ TEST_CASE("online net: a running transfer can be cancelled") {
     }
     CHECK(done);
     CHECK(err == NetError::Cancelled);
+}
+
+TEST_CASE("online net: a large download goes straight to a file, complete or not at all") {
+    if (!hasNetworkClient()) return;
+    auto t = makePlatformTransport();
+    const fs::path dir = fs::temp_directory_path() / ("cosmic_download_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    // 2.140: a 216 MB installer read into memory ended the game (std::bad_alloc on the network thread). Written to
+    // disk chunk by chunk, under a partial name until complete; the progress counted as before.
+    std::string body(300 * 1024 + 17, '\0');
+    for (size_t i = 0; i < body.size(); ++i) body[i] = static_cast<char>((i * 131 + 7) & 0xff);
+    {
+        LocalServer srv(LocalServer::Mode::Respond, httpBinary(200, body));
+        HttpRequest rq;
+        rq.url = srv.url("/telechargements/setup.exe");
+        rq.downloadTo = dir / "sub" / "setup.exe";
+        rq.received = std::make_shared<std::atomic<size_t>>(0);
+        HttpResponse r = t->perform(rq);
+        CHECK(!r.networkFailure());
+        CHECK(r.status == 200);
+        CHECK(r.body.empty());
+        CHECK(r.file == rq.downloadTo);
+        CHECK(r.fileBytes == body.size());
+        CHECK(readFile(rq.downloadTo) == body);
+        CHECK(!fs::exists(DownloadFile::partPath(rq.downloadTo)));
+        CHECK(*rq.received == body.size());
+    }
+    // A newer file replaces the older one.
+    {
+        LocalServer srv(LocalServer::Mode::Respond, httpBinary(200, "court"));
+        HttpRequest rq;
+        rq.url = srv.url("/telechargements/setup.exe");
+        rq.downloadTo = dir / "sub" / "setup.exe";
+        HttpResponse r = t->perform(rq);
+        CHECK(r.status == 200 && r.fileBytes == 5);
+        CHECK(readFile(rq.downloadTo) == "court");
+    }
+    // An empty answer is an empty file.
+    {
+        LocalServer srv(LocalServer::Mode::Respond, httpBinary(200, ""));
+        HttpRequest rq;
+        rq.url = srv.url("/vide");
+        rq.downloadTo = dir / "vide.bin";
+        HttpResponse r = t->perform(rq);
+        CHECK(r.status == 200);
+        CHECK(fs::exists(rq.downloadTo) && fs::file_size(rq.downloadTo) == 0);
+    }
+    // The server's error stays in memory (its message read as usual), no file.
+    {
+        LocalServer srv(LocalServer::Mode::Respond, httpBinary(404, "{\"ok\":false,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"absent\"}}"));
+        HttpRequest rq;
+        rq.url = srv.url("/absent");
+        rq.downloadTo = dir / "absent.bin";
+        HttpResponse r = t->perform(rq);
+        CHECK(r.status == 404);
+        CHECK(r.file.empty());
+        CHECK(r.body.find("NOT_FOUND") != std::string::npos);
+        CHECK(nothingWritten(rq.downloadTo));
+    }
+    // A body cut in the middle: no file at all (never half an installer under its name).
+    {
+        LocalServer srv(LocalServer::Mode::CutBody);
+        HttpRequest rq;
+        rq.url = srv.url("/coupe");
+        rq.downloadTo = dir / "coupe.bin";
+        rq.timeoutMs = 3000;
+        HttpResponse r = t->perform(rq);
+        CHECK(r.networkFailure());
+        CHECK(r.file.empty());
+        CHECK(nothingWritten(rq.downloadTo));
+    }
+    // Larger than allowed: stopped, nothing kept.
+    {
+        LocalServer srv(LocalServer::Mode::Huge);
+        HttpRequest rq;
+        rq.url = srv.url("/enorme");
+        rq.downloadTo = dir / "enorme.bin";
+        rq.maxResponseBytes = 1024 * 1024;
+        HttpResponse r = t->perform(rq);
+        CHECK(r.error == NetError::TooLarge);
+        CHECK(nothingWritten(rq.downloadTo));
+    }
+    // The deadline passed while it came: nothing kept.
+    {
+        LocalServer srv(LocalServer::Mode::Stall);
+        HttpRequest rq;
+        rq.url = srv.url("/lent");
+        rq.downloadTo = dir / "lent.bin";
+        rq.timeoutMs = 600;
+        HttpResponse r = t->perform(rq);
+        CHECK(r.error == NetError::Timeout);
+        CHECK(nothingWritten(rq.downloadTo));
+    }
+    // Cancelled once part of it was written (« Annuler »): the partial file removed.
+    {
+        LocalServer srv(LocalServer::Mode::Stall);
+        OnlineClient client(makePlatformTransport());
+        HttpRequest rq;
+        rq.url = srv.url("/annule");
+        rq.downloadTo = dir / "annule.bin";
+        rq.timeoutMs = 5000;
+        rq.received = std::make_shared<std::atomic<size_t>>(0);
+        auto received = rq.received;
+        std::atomic<bool> done{false};
+        HttpResponse got;
+        auto id = client.send(rq, [&](const HttpResponse& r) {
+            got = r;
+            done = true;
+        });
+        const auto t0 = std::chrono::steady_clock::now();
+        while (*received == 0 && std::chrono::steady_clock::now() - t0 < std::chrono::seconds(3)) std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        CHECK(*received > 0);
+        CHECK(fs::exists(DownloadFile::partPath(rq.downloadTo)));
+        client.cancel(id);
+        while (!done && std::chrono::steady_clock::now() - t0 < std::chrono::seconds(6)) {
+            client.poll();
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        CHECK(done);
+        CHECK(got.error == NetError::Cancelled);
+        CHECK(nothingWritten(rq.downloadTo));
+    }
+    fs::remove_all(dir, ec);
+}
+
+TEST_CASE("online net: an installer is written to disk, checked off the main thread, started off it too") {
+    if (!hasNetworkClient()) return;
+    std::string body(200 * 1024 + 3, '\0');
+    for (size_t i = 0; i < body.size(); ++i) body[i] = static_cast<char>((i * 7 + 3) & 0xff);
+    const std::string sha = Sha256::hex(body);
+    LocalServer srv(LocalServer::Mode::Respond, httpBinary(200, body));
+    const fs::path dir = fs::temp_directory_path() / ("cosmic_installer_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    OnlineService svc;
+    svc.init(OnlineSettings{}, "http://127.0.0.1:" + std::to_string(srv.port()), nullptr, dir);
+    NewsCenter news;
+    UpdateInstaller up;
+    up.init(svc, news, "1.0.0");
+    auto item = [&](const std::string& version, const std::string& digest) {
+        NewsCenter::Item it;
+        it.id = "update:" + version;
+        it.kind = "update";
+        it.target = version;
+        it.download = "/telechargements/setup.exe";
+        it.sha256 = digest;
+        it.size = static_cast<int64_t>(body.size());
+        return it;
+    };
+    auto settle = [&](const std::string& version) {
+        const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(20);
+        while (std::chrono::steady_clock::now() < end) {
+            svc.update(0.016f);
+            up.update();
+            const UpdateInstaller::State st = up.state(version);
+            if (st != UpdateInstaller::State::Downloading && st != UpdateInstaller::State::Checking) return st;
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        return up.state(version);
+    };
+    auto downloaded = [&](const std::string& version) {
+        fs::path p = up.file(version);
+        p += ".download";
+        return p;
+    };
+    // Downloaded straight to disk, its SHA-256 checked from the file, then renamed: nothing else left behind.
+    up.download(item("9.9.9", sha), false);
+    CHECK(up.state("9.9.9") == UpdateInstaller::State::Downloading);
+    CHECK(settle("9.9.9") == UpdateInstaller::State::Ready);
+    CHECK(readFile(up.file("9.9.9")) == body);
+    CHECK(nothingWritten(downloaded("9.9.9")));
+    // Another digest: refused, and no file of it at all (never an unchecked installer to launch).
+    up.download(item("9.9.8", std::string(64, '0')), false);
+    CHECK(settle("9.9.8") == UpdateInstaller::State::Failed);
+    CHECK(up.error("9.9.8").find("SHA-256") != std::string::npos);
+    CHECK(nothingWritten(up.file("9.9.8")));
+    CHECK(nothingWritten(downloaded("9.9.8")));
+    // Launched off the main thread: « Autorisez l'installation… » while Windows asks, the game closes only once it
+    // started (takeLaunched); a launch the system refuses keeps the game open and says where the file is.
+    std::atomic<bool> release{false}, answer{true};
+    std::atomic<int> finished{0};
+    UrlOpener::setBackend([&](const std::string&, std::string* error) {
+        while (!release) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        const bool ok = answer.load();
+        if (!ok) *error = "refusé";
+        ++finished;  // the last use of this test's variables
+        return ok;
+    });
+    CHECK(up.launch("9.9.9"));
+    CHECK(up.state("9.9.9") == UpdateInstaller::State::Launching);
+    CHECK(!up.launch("9.9.9"));  // once at a time
+    up.update();
+    CHECK(!up.takeLaunched());
+    release = true;
+    bool launched = false;
+    for (int i = 0; i < 2000 && !launched; ++i) {
+        up.update();
+        launched = up.takeLaunched();
+        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+    }
+    CHECK(launched);
+    CHECK(up.state("9.9.9") == UpdateInstaller::State::Ready);
+    answer = false;
+    CHECK(up.launch("9.9.9"));
+    for (int i = 0; i < 2000 && up.state("9.9.9") == UpdateInstaller::State::Launching; ++i) {
+        up.update();
+        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+    }
+    CHECK(up.state("9.9.9") == UpdateInstaller::State::Ready);
+    CHECK(!up.takeLaunched());
+    CHECK(up.error("9.9.9").find("telechargements") != std::string::npos);
+    for (int i = 0; i < 2000 && finished < 2; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    UrlOpener::setBackend({});
+    svc.shutdown();
+    std::error_code ec;
+    fs::remove(up.file("9.9.9"), ec);
+    fs::remove_all(dir, ec);
 }
 
 // ------------------------------------------------------------- live server

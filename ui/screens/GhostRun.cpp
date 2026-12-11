@@ -101,7 +101,7 @@ Color GhostRun::colorFor(const GhostMeta& m, int sameKindBefore) const {
 void GhostRun::collect() {
     if (!loading_.valid() || loading_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
     PERF_SCOPE("Fantômes : mise en place");
-    Prepared p = loading_.get();
+    Prepared p = task::take(loading_, "Préparation des fantômes").value_or(Prepared{});  // failed (told): a race without them
     race_.setRoute(p.route);
     int mine = 0, world = 0, friends = 0, other = 0;
     for (Loaded& l : p.ghosts) {

@@ -6,6 +6,7 @@
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
 #include "game/content/ContentDatabase.h"
 #include "game/levels/LevelData.h"
 #include "game/online/LevelFingerprint.h"
@@ -86,7 +87,15 @@ void TasVerifier::submit(Job job) {
     {
         std::lock_guard<std::mutex> l(m_);
         jobs_.push_back(std::move(job));
-        if (!thread_.joinable()) thread_ = std::thread([this] { run(); });
+        if (!thread_.joinable()) {
+            try {
+                thread_ = std::thread(COSMIC_THREAD_BODY([this] { run(); }));
+            } catch (const std::exception& e) {  // no thread to be had: these runs checked at the next launch
+                jobs_.clear();
+                Log::warn("Vérification des courses de la machine remise à plus tard : {}", e.what());
+                return;
+            }
+        }
     }
     cv_.notify_one();
 }
@@ -114,29 +123,40 @@ void TasVerifier::run() {
             jobs_.pop_front();
             ++running_;
         }
-        Result res;
-        res.entry = job.entry;
-        res.record = job.record;
-        // Its own content, as this computer plays the level (the online revisions downloaded):
-        // nothing shared with the main thread.
-        ContentDatabase content;
-        content.reload();
-        applyOnlineRevisions(content, job.userDir, job.server);
-        std::string err;
-        auto level = content.loadLevel(job.record.levelId, &err);
-        LevelFingerprints fps;
-        const LevelFingerprint* fp = level ? fps.get(content, job.record.levelId) : nullptr;
-        if (!level) res.check.why = "niveau introuvable dans ce jeu";
-        else if (!fp || fp->hash != job.record.levelHash) res.check.why = "course d'une autre version du niveau";
-        else if (auto replay = ReplayData::decode(std::vector<uint8_t>(job.replayBytes.begin(), job.replayBytes.end()), &err); !replay)
-            res.check.why = "replay illisible : " + err;
-        else
-            res.check = verifyTasReplay(content, *level, job.record, *replay, &cancel_);
-        res.recordText = std::move(job.recordText);
-        res.replayBytes = std::move(job.replayBytes);
-        std::lock_guard<std::mutex> l(m_);
-        done_.push_back(std::move(res));
-        --running_;
+        try {
+            Result res;
+            res.entry = job.entry;
+            res.record = job.record;
+            // Its own content, as this computer plays the level (the online revisions downloaded):
+            // nothing shared with the main thread.
+            ContentDatabase content;
+            content.reload();
+            applyOnlineRevisions(content, job.userDir, job.server);
+            std::string err;
+            auto level = content.loadLevel(job.record.levelId, &err);
+            LevelFingerprints fps;
+            const LevelFingerprint* fp = level ? fps.get(content, job.record.levelId) : nullptr;
+            if (!level) res.check.why = "niveau introuvable dans ce jeu";
+            else if (!fp || fp->hash != job.record.levelHash) res.check.why = "course d'une autre version du niveau";
+            else if (auto replay = ReplayData::decode(std::vector<uint8_t>(job.replayBytes.begin(), job.replayBytes.end()), &err); !replay)
+                res.check.why = "replay illisible : " + err;
+            else
+                res.check = verifyTasReplay(content, *level, job.record, *replay, &cancel_);
+            res.recordText = std::move(job.recordText);
+            res.replayBytes = std::move(job.replayBytes);
+            std::lock_guard<std::mutex> l(m_);
+            done_.push_back(std::move(res));
+            --running_;
+        } catch (const std::exception& e) {
+            // Out of memory during the check: no verdict (a refusal would be remembered for good), the run is
+            // checked again at the next launch; the other runs go on.
+            try {
+                Log::warn("Course de la machine {} non vérifiée : {}", job.entry.key(), e.what());
+            } catch (...) {
+            }
+            std::lock_guard<std::mutex> l(m_);
+            --running_;
+        }
     }
 }
 

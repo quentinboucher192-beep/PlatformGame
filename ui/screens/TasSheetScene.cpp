@@ -170,7 +170,7 @@ private:
     void collectReads() {
         auto ready = [](auto& f) { return f.valid() && f.wait_for(std::chrono::seconds(0)) == std::future_status::ready; };
         if (ready(mineJob_)) {
-            mineReplay_ = mineJob_.get();
+            mineReplay_ = task::take(mineJob_, "Lecture de ma course").value_or(nullptr);  // failed (told): none
             if (mineReplay_) {
                 GhostTrack tr;
                 tr.load(*mineReplay_);
@@ -178,7 +178,7 @@ private:
             }
         }
         if (ready(tasJob_)) {
-            tasReplay_ = tasJob_.get();
+            tasReplay_ = task::take(tasJob_, "Lecture de la course de la machine").value_or(nullptr);
             EngineCheck& c = checks_[req_.category];
             const tas::TasRun* t = run();
             if (!tasReplay_ || !t || tasReplay_->levelHash != t->levelHash) {

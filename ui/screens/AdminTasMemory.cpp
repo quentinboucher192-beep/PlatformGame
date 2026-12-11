@@ -220,18 +220,29 @@ std::map<std::string, std::vector<Improvable>> scanImprovable(const std::vector<
 void AdminTas::pollMemory() {
     UIContext& ui = g_.ui;
     auto ready = [](auto& f) { return f.valid() && f.wait_for(std::chrono::seconds(0)) == std::future_status::ready; };
+    // A reading that failed (out of memory, told): what was read before stays (never written back as empty), read again
+    // half a minute later.
     if (ready(memoryRead_)) {
-        memory_ = memoryRead_.get();
-        memoryLoaded_ = true;
-        improvableStale_ = true;
+        if (auto m = task::take(memoryRead_, "Lecture de la mémoire du TAS")) {
+            memory_ = std::move(*m);
+            memoryLoaded_ = true;
+            improvableStale_ = true;
+        } else {
+            memoryT_ = ui.time() + 30.0f;
+        }
     }
     if (ready(commentsRead_)) {
-        comments_ = commentsRead_.get();
-        commentsLoaded_ = true;
+        if (auto c = task::take(commentsRead_, "Lecture des commentaires de la mémoire du TAS")) {
+            comments_ = std::move(*c);
+            commentsLoaded_ = true;
+        } else {
+            commentsRetryT_ = ui.time() + 30.0f;
+        }
     }
-    if (ready(improvableRead_)) improvable_ = improvableRead_.get();
+    if (ready(improvableRead_))
+        if (auto i = task::take(improvableRead_, "Courses améliorables de la mémoire du TAS")) improvable_ = std::move(*i);
     if (ready(memoryWrite_)) {
-        memoryWrite_.get();
+        task::take(memoryWrite_, "Écriture de la mémoire du TAS");
         memoryT_ = -100.0f;  // read again at once
     }
     // The file's time and size every 2 s (a stat): read again on a thread when they changed.
@@ -256,7 +267,7 @@ void AdminTas::pollMemory() {
             });
         }
     }
-    if (!commentsLoaded_ && !commentsRead_.valid())
+    if (!commentsLoaded_ && !commentsRead_.valid() && ui.time() >= commentsRetryT_)
         commentsRead_ = COSMIC_ASYNC([file = Paths::userDir() / "tas" / "memory_comments.json"] {
             const auto text = FileUtil::readText(file);
             return text ? tasMemoryCommentsParse(*text) : TasMemoryComments{};
@@ -993,7 +1004,12 @@ void AdminTas::drawClip(const TasMemoryRecord& e, const Rect& r) {
     // (2.106: the level's version on this computer is known once the pairs are scanned: judged only then — before,
     // a replay of the very version was refused as « le niveau a changé »)
     if (c.state == 1 && (scanned_ || !local_.empty()) && c.reading.valid() && c.reading.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-        ClipView::Loaded L = c.reading.get();
+        std::optional<ClipView::Loaded> got = task::take(c.reading, "Lecture du replay d'une configuration");
+        if (!got) {  // failed (told): said as an unreadable replay
+            got.emplace();
+            got->error = "mémoire insuffisante";
+        }
+        ClipView::Loaded L = std::move(*got);
         c.state = 3;
         std::string installed;
         for (const Local& l : local_)

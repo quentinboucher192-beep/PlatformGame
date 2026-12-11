@@ -218,10 +218,13 @@ std::string RaidSheets::avoidOf(const std::string& type) const {
 
 namespace {
 
-/// The minutes the catalogue of a branch estimates for each zone (branch.json, « minutes »).
+/// The minutes the catalogue of a branch estimates for each zone (branch.json, « minutes »), read where the branch
+/// itself is read (Asterion's folder, a world of L'Horloger, a trial arena: Branch::builtinDir).
 std::map<int, float> zoneMinutes(const std::string& part) {
     std::map<int, float> out;
-    if (auto j = FileUtil::loadJson(Paths::dataDir() / "raids" / "asterion" / part / "branch.json"))
+    const std::filesystem::path dir = Branch::builtinDir(part);
+    if (dir.empty()) return out;
+    if (auto j = FileUtil::loadJson(dir / "branch.json"))
         for (const Json& z : j->value("zones", Json::array()))
             if (z.is_object()) out[jget<int>(z, "id", 0)] = jget<float>(z, "minutes", 0.0f);
     return out;

@@ -31,6 +31,7 @@
 #include <vector>
 
 #include "engine/core/Math.h"
+#include "engine/core/WorkerResult.h"
 #include "game/raid/nav/Maneuver.h"
 
 namespace cosmic {
@@ -73,8 +74,9 @@ public:
         uint64_t key = 0;
         int delay = 0;
         bool valid() const { return future.valid(); }
-        /// The graph (waits for the build if it is not finished: only at the step it is due).
-        std::shared_ptr<const NavGraph> get() const { return future.valid() ? future.get() : nullptr; }
+        /// The graph (waits for the build if it is not finished: only at the step it is due). A build that failed (out
+        /// of memory) gives none, told (WorkerResult.h): the simulated players stand still instead of the game ending.
+        std::shared_ptr<const NavGraph> get() const { return takeWaiting(future, "Graphe de navigation d'une zone").value_or(nullptr); }
         /// Finished (never used for a decision: only to measure the waits).
         bool finished() const;
     };

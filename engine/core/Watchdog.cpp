@@ -2,6 +2,10 @@
 
 #include <algorithm>
 #include <chrono>
+#include <exception>
+
+#include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
 
 namespace cosmic {
 
@@ -37,7 +41,11 @@ void Watchdog::start(const Options& o, Beat beat, Clock clock) {
         std::lock_guard lock(mutex_);
         stopping_ = false;
     }
-    thread_ = std::thread([this] { loop(); });
+    try {
+        thread_ = std::thread(COSMIC_THREAD_BODY([this] { loop(); }));
+    } catch (const std::exception& e) {  // no thread to be had: the game runs without its hang watch
+        Log::warn("Surveillance des blocages indisponible : {}", e.what());
+    }
 }
 
 void Watchdog::stop() {
@@ -62,13 +70,17 @@ void Watchdog::loop() {
         const Event e = check(s, now, beat, options_);
         if (e == Event::None) continue;
         lock.unlock();  // the callbacks write files: never under the lock stop() takes
-        if (e == Event::Hang) {
-            ++hangs_;
-            hangBeat = beat;
-            if (onHang) onHang(beat, now);
-        } else if (onRecover) {
-            const uint64_t back = beat_();
-            onRecover(back > hangBeat ? back - hangBeat : now - hangBeat);
+        try {
+            if (e == Event::Hang) {
+                ++hangs_;
+                hangBeat = beat;
+                if (onHang) onHang(beat, now);
+            } else if (onRecover) {
+                const uint64_t back = beat_();
+                onRecover(back > hangBeat ? back - hangBeat : now - hangBeat);
+            }
+        } catch (...) {  // a report that could not be written (out of memory, disk full): the watch goes on
+            task::noteFailureQuietly(__FILE__, __LINE__);
         }
         lock.lock();
     }

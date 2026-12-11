@@ -1,7 +1,6 @@
 #include "ui/screens/AdminReports.h"
 
 #include <SDL3/SDL_clipboard.h>
-#include <SDL3/SDL_misc.h>
 
 #include <algorithm>
 #include <chrono>
@@ -341,8 +340,10 @@ void AdminReports::startListing() {
 }
 
 void AdminReports::poll() {
+    if (std::optional<bool> opened = folderOpener_.poll())
+        say_(*opened ? "Dossier des rapports ouvert." : "Le dossier ne s'ouvre pas sur cet ordinateur.", !*opened);
     if (listing_.valid() && listing_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-        entries_ = listing_.get();
+        entries_ = task::take(listing_, "Liste des rapports").value_or(std::vector<reports::Entry>{});  // failed: none listed
         loaded_ = true;
         if (!wanted_.empty()) {
             for (const reports::Entry& e : entries_)
@@ -364,7 +365,7 @@ void AdminReports::poll() {
         }
     }
     if (detailLoad_.valid() && detailLoad_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-        std::optional<Json> j = detailLoad_.get();
+        std::optional<Json> j = task::take(detailLoad_, "Lecture d'un rapport").value_or(std::nullopt);  // failed: unreadable
         if (detailFor_ != selected_) {
             if (!selected_.empty()) select(selected_);  // chosen meanwhile: read now
         } else if (!j) {
@@ -477,7 +478,7 @@ void AdminReports::poll() {
             say_("L'export ne s'écrit pas (dossier des rapports en lecture seule ?).", true);
     }
     if (writing_.valid() && writing_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-        std::optional<fs::path> f = writing_.get();
+        std::optional<fs::path> f = task::take(writing_, "Écriture d'un rapport de performance").value_or(std::nullopt);
         if (f) {
             say_("Rapport de performance écrit.", false);
             filter_ = -1;
@@ -535,11 +536,14 @@ void AdminReports::openFolder() {
     const fs::path dir = reports::directory();
     std::error_code ec;
     fs::create_directories(dir, ec);
-    std::string path = Paths::toUtf8(dir);
-    std::replace(path.begin(), path.end(), '\\', '/');
-    const std::string url = (path.rfind('/', 0) == 0 ? "file://" : "file:///") + path;
-    if (SDL_OpenURL(url.c_str())) say_("Dossier des rapports ouvert.", false);
-    else say_("Le dossier ne s'ouvre pas sur cet ordinateur.", true);
+    // Off the main thread: the file manager may take seconds to answer (ShellExecute), the game drawing meanwhile;
+    // poll() says how it went.
+    if (folderOpener_.open(UrlOpener::fileUrl(dir))) {
+        say_("Ouverture du dossier…", false);
+    } else {
+        folderOpener_.poll();
+        say_("Le dossier ne s'ouvre pas sur cet ordinateur.", true);
+    }
 }
 
 // ------------------------------------------------------------------ drawing helpers
@@ -687,7 +691,7 @@ void AdminReports::drawToolbar(Rect& area) {
     for (const reports::Entry& e : entries_) ++counts[static_cast<int>(e.kind)];
     std::vector<Item> items;
     items.push_back({"gen", writing_.valid() ? "Écriture du rapport…" : "Générer un rapport de performance", 10, true, false, !writing_.valid()});
-    items.push_back({"folder", "Ouvrir le dossier", 11});
+    items.push_back({"folder", "Ouvrir le dossier", 11, false, false, !folderOpener_.pending()});
     items.push_back({"refresh", "Actualiser", 12, false, false, !listing_.valid()});
     items.push_back({"fall", "Tous · " + std::to_string(entries_.size()), 0, false, filter_ < 0});
     for (int k = 0; k < reports::kKindCount; ++k)

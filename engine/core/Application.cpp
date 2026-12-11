@@ -294,6 +294,16 @@ void Application::run() {
         }
 
         renderFrame(alpha);
+        // Between two frames (no draw under way), about once a second: the textures and animations of the screens
+        // closed a while ago, that nothing holds any more, released (sooner when they weigh a lot: a PC short of
+        // memory failed to decode the next one). The app's time, not the wall clock: the same in a headless run.
+        resourceClock_ += dt;
+        if (resourceClock_ >= resourceReleaseAt_) {
+            resourceReleaseAt_ = resourceClock_ + 1.0;
+            const double grace = textureBytes_ > kHeavyTextureBytes ? kShortTextureGrace : kTextureGrace;
+            if (size_t n = resources_.releaseUnused(resourceClock_, grace))
+                Log::info("Ressources libérées : {} (inutilisées depuis {} s)", n, static_cast<int>(grace));
+        }
         if (const uint64_t t = SDL_GetTicksNS(); t - diagAtNs_ >= 1'000'000'000ull) {
             diagAtNs_ = t;
             publishDiagnostics();
@@ -308,6 +318,7 @@ void Application::publishDiagnostics() {
     // What the reports tell of the game's budgets (docs/PERFORMANCE.md « Ce qu'un rapport contient »): kept in the
     // context's fixed slots, read by a crash handler, the watchdog or a report without asking this thread.
     const ResourceManager::Budget b = resources_.budget(4);
+    textureBytes_ = b.textureBytes;
     diag::setContext("textures", static_cast<int64_t>(b.textures));
     diag::setContext("texture_mb", static_cast<int64_t>(b.textureBytes >> 20));
     diag::setContext("animations", static_cast<int64_t>(b.animations));

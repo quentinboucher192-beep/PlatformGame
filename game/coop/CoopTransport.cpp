@@ -6,6 +6,7 @@
 #include <random>
 #include <thread>
 
+#include "engine/core/Tasks.h"
 #include "game/coop/NetSocket.h"
 #include "game/online/HttpTransport.h"
 
@@ -198,7 +199,21 @@ public:
         WinHttpCloseHandle(req);
         if (!socket_) return fail(error);
         open_ = true;
-        reader_ = std::thread([this] { readLoop(); });
+        try {
+            // A failure of the reader (out of memory) closes the link, which the game tells as lost.
+            reader_ = std::thread(COSMIC_THREAD_BODY([this] {
+                try {
+                    readLoop();
+                } catch (...) {
+                    open_ = false;
+                    throw;  // told by the guard (the log, the report's context)
+                }
+            }));
+        } catch (const std::exception&) {  // no thread to be had
+            open_ = false;
+            error = "Connexion au salon impossible (mémoire insuffisante).";
+            return false;
+        }
         return true;
     }
     bool send(const std::vector<uint8_t>& msg) override {

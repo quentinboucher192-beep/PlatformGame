@@ -35,7 +35,8 @@ public:
         if (autoPublish_) g_.onlineOpen.clear();
     }
     void update(float) override {
-        if (raceFuture_.valid() && raceFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) race_ = raceFuture_.get();
+        if (raceFuture_.valid() && raceFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
+            if (auto r = task::take(raceFuture_, "Parcours du niveau à publier")) race_ = std::move(*r);
         if (autoPublish_ && !busy_ && !done_ && level_ && g_.online.loggedIn() && hasStart_ && hasExit_ && proofOk() &&
             g_.online.state() == OnlineState::Online && entry_ && g_.ratings.get(*entry_)) {
             autoPublish_ = false;

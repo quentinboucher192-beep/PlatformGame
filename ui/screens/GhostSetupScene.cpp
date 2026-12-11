@@ -1121,7 +1121,7 @@ private:
             return nullptr;
         }
         if (t.job.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-            t.track = t.job.get();
+            t.track = task::take(t.job, "Trajet d'un fantôme").value_or(std::nullopt);  // failed (told): no path shown
             t.failed = !t.track;
         }
         return t.track ? &*t.track : nullptr;

@@ -13,8 +13,12 @@
 #include <algorithm>
 #include <chrono>
 #include <condition_variable>
+#include <exception>
 #include <mutex>
+#include <new>
+#include <optional>
 #include <thread>
+#include <vector>
 
 namespace cosmic {
 
@@ -69,7 +73,13 @@ class Watchdog {
 public:
     Watchdog(HINTERNET request, int deadlineMs, std::shared_ptr<std::atomic<bool>> cancel)
         : request_(request), cancel_(std::move(cancel)), deadline_(std::chrono::steady_clock::now() + std::chrono::milliseconds(deadlineMs)) {
-        thread_ = std::thread([this] { run(); });
+        thread_ = std::thread([this] {
+            try {
+                run();
+            } catch (...) {
+                // Never out of this thread (std::terminate): the transfer then only keeps WinHTTP's own timeouts.
+            }
+        });
     }
     ~Watchdog() { stop(); }
     /// Stops watching; after this the handle is never touched by the watchdog.
@@ -180,22 +190,82 @@ public:
         for (const auto& [k, v] : rq.headers) headers += widen(k + ": " + v + "\r\n");
         if (rq.cancel && rq.cancel->load()) return fail(NetError::Cancelled, "annulée");
         HINTERNET raw = request.h;
-        Watchdog dog(raw, rq.timeoutMs + 500, rq.cancel);
-        HttpResponse out = exchange(raw, rq, headers, res, lastError);
-        dog.stop();
-        if (dog.fired()) {
-            request.h = nullptr;  // already closed by the watchdog
+        // The file of a download written to disk (HttpRequest::downloadTo): opened by exchange() once a 2xx status
+        // arrived, renamed to its target only here, once the watchdog can no longer stop the transfer. Destroyed
+        // without that (any failure, an exception), its partial file is removed.
+        std::optional<DownloadFile> file;
+        HttpResponse out;
+        // Nothing may leave while the watchdog runs and the handle's fate is unknown: an exception (std::bad_alloc while
+        // the body grows) only notes what happened here; it becomes this transfer's error once the watchdog stopped.
+        enum class Caught { None, Memory, Other } caught = Caught::None;
+        std::string caughtWhat;
+        bool fired = false;
+        NetError firedReason = NetError::None;
+        {
+            Watchdog dog(raw, rq.timeoutMs + 500, rq.cancel);
+            try {
+                out = exchange(raw, rq, headers, res, lastError, file);
+            } catch (const std::bad_alloc&) {
+                caught = Caught::Memory;
+            } catch (const std::exception& e) {
+                caught = Caught::Other;
+                try {
+                    caughtWhat = e.what();
+                } catch (...) {
+                    caught = Caught::Memory;
+                }
+            } catch (...) {
+                caught = Caught::Other;
+            }
+            dog.stop();
+            fired = dog.fired();
+            firedReason = dog.reason();
+        }
+        if (fired) request.h = nullptr;  // already closed by the watchdog
+        if (caught != Caught::None) {
+            out = HttpResponse{};
+            out.error = NetError::Other;
+            out.errorMessage = caught == Caught::Memory ? std::string(kOutOfMemoryMessage)
+                               : caughtWhat.empty()    ? std::string("exception inconnue")
+                                                       : caughtWhat;
+        }
+        if (fired) {
             out.status = 0;
             out.body.clear();
             out.headers.clear();
-            out.error = dog.reason();
-            out.errorMessage = dog.reason() == NetError::Timeout ? "délai dépassé" : "annulée";
+            out.error = firedReason;
+            out.errorMessage = firedReason == NetError::Timeout ? "délai dépassé" : "annulée";
+        }
+        if (out.networkFailure()) {
+            out.status = 0;
+            out.body.clear();
+            file.reset();  // the partial file removed
+            return out;
+        }
+        if (!rq.downloadTo.empty() && out.status >= 200 && out.status < 300) {
+            std::string err;
+            if (!file) {  // a 2xx answer without a body: an empty file all the same
+                file.emplace(rq.downloadTo);
+                if (!file->open(&err)) file.reset();
+            }
+            const uint64_t bytes = file ? file->size() : 0;
+            if (!file || !file->commit(&err)) {
+                file.reset();
+                out.status = 0;
+                out.body.clear();
+                out.error = NetError::Disk;
+                out.errorMessage = err.empty() ? std::string(netErrorLabel(NetError::Disk)) : err;
+                return out;
+            }
+            out.file = rq.downloadTo;
+            out.fileBytes = bytes;
         }
         return out;
     }
 
 private:
-    HttpResponse exchange(HINTERNET req, const HttpRequest& rq, const std::wstring& headers, HttpResponse res, DWORD& lastError) {
+    HttpResponse exchange(HINTERNET req, const HttpRequest& rq, const std::wstring& headers, HttpResponse res, DWORD& lastError,
+                          std::optional<DownloadFile>& file) {
         auto fail = [&](NetError e, const std::string& msg) {
             res.status = 0;
             res.body.clear();
@@ -231,18 +301,43 @@ private:
                                     WINHTTP_NO_HEADER_INDEX))
                 parseHeaderLines(narrow(raw.data(), hdrBytes / sizeof(wchar_t)), res.headers);
         }
+        // Where the body goes: a file for a 2xx answer to a download written to disk (read through a fixed buffer,
+        // never held whole), else memory (an error answer to such a download: kErrorBodyBytes at most).
+        const bool toFile = !rq.downloadTo.empty() && status >= 200 && status < 300;
+        const size_t limit = toFile || rq.downloadTo.empty() ? rq.maxResponseBytes : std::min(rq.maxResponseBytes, HttpRequest::kErrorBodyBytes);
+        std::vector<char> chunk;
+        if (toFile) {
+            std::string err;
+            file.emplace(rq.downloadTo);
+            if (!file->open(&err)) {
+                file.reset();
+                return fail(NetError::Disk, err);
+            }
+            chunk.resize(64 * 1024);
+        } else if (const int64_t announced = contentLength(res.headers); announced > 0 && static_cast<uint64_t>(announced) <= limit) {
+            res.body.reserve(static_cast<size_t>(announced));  // its size known: room made once, no copy at each doubling
+        }
+        uint64_t total = 0;
         for (;;) {
             if (rq.cancel && rq.cancel->load()) return fail(NetError::Cancelled, "annulée");
             DWORD avail = 0;
             if (!WinHttpQueryDataAvailable(request.h, &avail)) return failLast("lecture impossible");
             if (avail == 0) break;
-            if (res.body.size() + avail > rq.maxResponseBytes) return fail(NetError::TooLarge, "réponse trop volumineuse");
-            size_t at = res.body.size();
-            res.body.resize(at + avail);
+            if (total + avail > limit) return fail(NetError::TooLarge, "réponse trop volumineuse");
             DWORD read = 0;
-            if (!WinHttpReadData(request.h, res.body.data() + at, avail, &read)) return failLast("lecture impossible");
-            res.body.resize(at + read);
-            if (rq.received) rq.received->store(res.body.size());
+            if (toFile) {
+                const DWORD want = std::min<DWORD>(avail, static_cast<DWORD>(chunk.size()));
+                if (!WinHttpReadData(request.h, chunk.data(), want, &read)) return failLast("lecture impossible");
+                if (read > 0 && !file->write(chunk.data(), read)) return fail(NetError::Disk, "écriture du fichier impossible (disque plein ?)");
+            } else {
+                const size_t at = res.body.size();
+                res.body.resize(at + avail);
+                if (!WinHttpReadData(request.h, res.body.data() + at, avail, &read)) return failLast("lecture impossible");
+                res.body.resize(at + read);
+            }
+            if (read == 0) break;  // the end of the answer
+            total += read;
+            if (rq.received) rq.received->store(static_cast<size_t>(total));
         }
         res.status = static_cast<int>(status);
         return res;

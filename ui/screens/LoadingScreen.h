@@ -82,6 +82,7 @@ private:
     std::shared_ptr<Progress::State> state_;
     std::thread thread_;
     bool ended_ = false;
+    bool notStarted_ = false;  // no thread to be had: poll() tells the failure once
 };
 
 /// The main thread's part of a loading, once its worker has ended: the textures the worker asked for get their pixels

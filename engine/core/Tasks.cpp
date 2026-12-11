@@ -135,6 +135,14 @@ void noteFailure(const char* file, int line) {
     ++g_total;
 }
 
+void noteFailureQuietly(const char* file, int line) noexcept {
+    try {
+        noteFailure(file, line);
+    } catch (...) {
+        // No memory left even to record it: the thread ends all the same, the game goes on.
+    }
+}
+
 std::vector<Failure> failures() {
     std::lock_guard lock(g_mutex);
     return g_failures;

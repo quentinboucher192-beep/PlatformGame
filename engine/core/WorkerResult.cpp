@@ -10,7 +10,9 @@
 
 namespace cosmic {
 
-void noteWorkerFailure(const char* what, const char* type, const char* message) {
+namespace {
+
+void tellWorkerFailure(const char* what, const char* type, const char* message) {
     const std::string name = what ? what : "?";
     // Inside the catch (takeIfReady, task::take): the exception being handled gives its readable type
     // (« std::bad_alloc », not typeid's « St9bad_alloc ») and its message, whatever it is (an int thrown too).
@@ -30,6 +32,16 @@ void noteWorkerFailure(const char* what, const char* type, const char* message) 
     // 2.132 (Tasks.h): the report of the error avoided, in ADMINISTRATION › Rapports — the task that failed, the
     // type, the message and the stack of the throw (recorded on the worker by COSMIC_ASYNC), the memory, the context.
     if (std::current_exception()) task::reportCaught(what);
+}
+
+}  // namespace
+
+void noteWorkerFailure(const char* what, const char* type, const char* message) noexcept {
+    try {
+        tellWorkerFailure(what, type, message);
+    } catch (...) {
+        // Out of memory while telling it (the log, the report): the game goes on without them.
+    }
 }
 
 }  // namespace cosmic

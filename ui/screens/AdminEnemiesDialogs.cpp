@@ -437,16 +437,6 @@ AdminEnemies::ExportLayout AdminEnemies::exportLayout(UIContext& ui, const std::
     return L;
 }
 
-namespace {
-/// A folder in the system's file manager.
-bool openFolder(const std::string& folder) {
-    std::string path = folder;
-    std::replace(path.begin(), path.end(), '\\', '/');
-    const std::string url = (path.rfind('/', 0) == 0 ? "file://" : "file:///") + path;
-    return SDL_OpenURL(url.c_str());
-}
-}  // namespace
-
 void AdminEnemies::drawExport() {
     UIContext& ui = g_.ui;
     Export& e = *export_;
@@ -497,9 +487,16 @@ void AdminEnemies::drawExport() {
     if (!e.folder.empty()) {
         UIContext::ButtonStyle st;
         st.small = true;
+        st.enabled = !folderOpener_.pending();  // one opening at a time
         if (cframe::button(ui, "open", L.d.buttons[b++], "Ouvrir le dossier", st)) {
-            if (openFolder(e.folder)) say_("Dossier de l'entité ouvert.", false);
-            else say_("Le dossier ne s'ouvre pas sur cet ordinateur.", true);
+            // In the system's file manager, started off the main thread (it may take seconds to answer); draw() says
+            // how it went.
+            if (folderOpener_.open(UrlOpener::fileUrl(Paths::fromUtf8(e.folder)))) {
+                say_("Ouverture du dossier…", false);
+            } else {
+                folderOpener_.poll();
+                say_("Le dossier ne s'ouvre pas sur cet ordinateur.", true);
+            }
         }
     }
     UIContext::ButtonStyle st;

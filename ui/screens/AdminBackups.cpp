@@ -11,6 +11,7 @@
 #include "engine/core/FileUtil.h"
 #include "engine/core/Paths.h"
 #include "engine/core/Tasks.h"
+#include "engine/core/WorkerResult.h"
 #include "game/GameServices.h"
 #include "game/online/OnlineSession.h"
 #include "packaging/Sha256.h"
@@ -64,6 +65,8 @@ std::string statusText(const std::string& s) {
 
 /// The French message of an error answered as JSON by the server (download), else a generic one.
 std::string errorOf(const HttpResponse& r) {
+    if (r.error == NetError::Disk) return "Impossible d'écrire le fichier : vérifiez le dossier choisi et la place libre.";
+    if (r.error == NetError::Other && r.errorMessage == kOutOfMemoryMessage) return "Téléchargement interrompu : mémoire insuffisante.";
     if (r.networkFailure()) return "Serveur injoignable : réessayez plus tard.";
     try {
         Json j = Json::parse(r.body);
@@ -79,7 +82,6 @@ AdminBackups::AdminBackups(GameServices& g, std::function<void(const std::string
     : g_(g), say_(std::move(say)), lostRole_(std::move(lostRole)) {}
 
 AdminBackups::~AdminBackups() {
-    if (writing_.valid()) writing_.wait();
     if (hashing_.valid()) hashing_.wait();
 }
 
@@ -130,22 +132,17 @@ void AdminBackups::startDownload() {
     pass1_.clear();
     pass2_.clear();
     std::string path = savePath_;
-    g_.online.postForBinary("/api/v1/admin/backups/" + downloadId_ + "/download", body,
-                            [this, life = std::weak_ptr<int>(life_), path](const HttpResponse& r) {
-                                if (life.expired()) return;
-                                if (r.status != 200) {
-                                    downloadStep_ = 0;
-                                    return say_(errorOf(r), true);
-                                }
-                                downloadStep_ = 4;
-                                auto data = std::make_shared<std::string>(r.body);
-                                writing_ = COSMIC_ASYNC([path, data] {
-                                    std::ofstream f(Paths::fromUtf8(path), std::ios::binary | std::ios::trunc);
-                                    f.write(data->data(), static_cast<std::streamsize>(data->size()));
-                                    return static_cast<bool>(f);
-                                });
-                            },
-                            static_cast<size_t>(1) << 30);
+    // Written straight into the chosen file by the network thread (up to 1 GiB: never held in memory), under a
+    // temporary name until it is complete; nothing is left there when it fails.
+    g_.online.postForBinary(
+        "/api/v1/admin/backups/" + downloadId_ + "/download", body,
+        [this, life = std::weak_ptr<int>(life_), path](const HttpResponse& r) {
+            if (life.expired()) return;
+            downloadStep_ = 0;
+            if (r.status != 200 || r.file.empty()) return say_(errorOf(r), true);
+            say_("Sauvegarde enregistrée : " + path + ". Gardez la phrase secrète à part : sans elle, le fichier est illisible.", false);
+        },
+        static_cast<size_t>(1) << 30, 600000, Paths::fromUtf8(path));
 }
 
 // ------------------------------------------------------------------ import
@@ -300,15 +297,9 @@ void AdminBackups::pollDialogs() {
             if (r->empty()) importStep_ = 0;
             else startImport(*r);
         }
-    if (writing_.valid() && writing_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-        bool ok = writing_.get();
-        downloadStep_ = 0;
-        say_(ok ? "Sauvegarde enregistrée : " + savePath_ + ". Gardez la phrase secrète à part : sans elle, le fichier est illisible."
-                : "Impossible d'écrire le fichier " + savePath_ + ".",
-             !ok);
-    }
     if (hashing_.valid() && hashing_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-        auto [size, sha] = hashing_.get();
+        // A file that cannot be read (the worker threw: no memory, a disk error): told like an unreadable file.
+        auto [size, sha] = takeIfReady(hashing_, "Empreinte d'une sauvegarde à importer").value_or(std::pair<int64_t, std::string>{-1, {}});
         if (size <= 0) {
             importStep_ = 0;
             return say_("Fichier illisible ou vide.", true);

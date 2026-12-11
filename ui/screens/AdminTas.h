@@ -622,6 +622,7 @@ private:
     TasMemoryComments comments_;
     bool commentsLoaded_ = false;
     std::future<TasMemoryComments> commentsRead_;
+    float commentsRetryT_ = 0.0f;  // a reading that failed: tried again from then (ui.time())
     std::map<std::string, std::vector<tasadmin::Improvable>> improvable_;
     std::future<std::map<std::string, std::vector<tasadmin::Improvable>>> improvableRead_;
     bool improvableStale_ = false;

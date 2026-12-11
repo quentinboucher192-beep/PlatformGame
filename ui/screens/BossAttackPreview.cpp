@@ -135,7 +135,7 @@ void BossAttackPreview::update(float dt) {
         }
         case Status::Loading:
             if (!reading_.valid() || reading_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
-            cachedLevel_ = reading_.get();
+            cachedLevel_ = task::take(reading_, "Lecture du niveau d'un aperçu d'attaque").value_or(std::nullopt);  // failed: unreadable
             cachedLevelId_ = cachedLevel_ ? levelId_ : std::string{};
             if (!cachedLevel_) {
                 unavailable("Son niveau ne peut pas être lu.");

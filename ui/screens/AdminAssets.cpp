@@ -165,6 +165,8 @@ void AdminAssets::select(int index, bool reveal) {
 
 void AdminAssets::draw(const Rect& in) {
     UIContext& ui = g_.ui;
+    if (std::optional<bool> opened = folderOpener_.poll())
+        say_(*opened ? "Dossier de l'asset ouvert." : "Le dossier ne s'ouvre pas sur cet ordinateur.", !*opened);
     preview_.images().pump(g_.app.renderer());
     if (!cat_) cat_ = sharedAssetCatalog(g_.content);
     ui.pushId("assets");
@@ -657,6 +659,7 @@ void AdminAssets::drawDetail(const Rect& r) {
     UIContext::ButtonStyle bs;
     bs.small = true;
     bs.fontSize = 16;
+    bs.enabled = !folderOpener_.pending();  // one opening at a time
     const std::string openT = "Ouvrir le dossier";
     const float bw = std::min(in.w, ui.text().measure(openT, FontFace::Bold, ui.s(16)).x + ui.s(40));
     if (cframe::button(ui, "folder", {in.x, in.bottom() - buttonH, bw, buttonH}, openT, bs)) openFolder(*e);
@@ -782,12 +785,14 @@ void AdminAssets::openSheet(const AssetUse& u) {
 }
 
 void AdminAssets::openFolder(const AssetEntry& e) {
-    // The folder holding the file, in the system's file manager.
-    std::string path = Paths::toUtf8(cat_->absolutePath(e).parent_path());
-    std::replace(path.begin(), path.end(), '\\', '/');
-    const std::string url = (path.rfind('/', 0) == 0 ? "file://" : "file:///") + path;
-    if (SDL_OpenURL(url.c_str())) say_("Dossier de l'asset ouvert.", false);
-    else say_("Le dossier ne s'ouvre pas sur cet ordinateur.", true);
+    // The folder holding the file, in the system's file manager: started off the main thread (it may take seconds to
+    // answer); draw() says how it went.
+    if (folderOpener_.open(UrlOpener::fileUrl(cat_->absolutePath(e).parent_path()))) {
+        say_("Ouverture du dossier…", false);
+    } else {
+        folderOpener_.poll();
+        say_("Le dossier ne s'ouvre pas sur cet ordinateur.", true);
+    }
 }
 
 }  // namespace cosmic

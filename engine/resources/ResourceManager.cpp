@@ -42,7 +42,10 @@ void ResourceManager::popMount() {
 
 void ResourceManager::invalidateAnimation(const std::string& rel) {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
-    if (auto p = resolve(rel)) animations_.erase(Paths::toUtf8(*p));
+    if (auto p = resolve(rel)) {
+        animations_.erase(Paths::toUtf8(*p));
+        animationUsed_.erase(Paths::toUtf8(*p));
+    }
 }
 
 std::optional<fs::path> ResourceManager::resolve(const std::string& rel) const {
@@ -112,21 +115,28 @@ TexturePtr ResourceManager::textureOffThread(const std::string& rel, bool pixelA
         path = resolve(rel);
         if (!path) return texture(rel, pixelArt);  // missing: the usual warning and checkerboard
         key = Paths::toUtf8(*path) + (pixelArt ? "|p" : "|l");
-        if (auto it = textures_.find(key); it != textures_.end()) return it->second;
+        if (auto it = textures_.find(key); it != textures_.end()) {
+            textureUsed_[key] = clock_;
+            return it->second;
+        }
+        if (recentlyFailed(key)) return missingTexture();
     }
     SDL_Surface* s = IMG_Load(Paths::toUtf8(*path).c_str());
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (auto it = textures_.find(key); it != textures_.end()) {  // made meanwhile by another thread
         if (s) SDL_DestroySurface(s);
+        textureUsed_[key] = clock_;
         return it->second;
     }
     if (!s) {
-        Log::error("IMG_Load({}) failed: {}", rel, SDL_GetError());
+        noteFailedLoad(key, rel);
         return missingTexture();
     }
+    failedLoads_.erase(key);
     TexturePtr t = std::make_shared<Texture>(nullptr, s->w, s->h, rel);
     deferred_.push_back({t, s, pixelArt, rel});
     textures_[key] = t;
+    textureUsed_[key] = clock_;
     return t;
 }
 
@@ -155,22 +165,43 @@ TexturePtr ResourceManager::texture(const std::string& rel, bool pixelArt) {
     std::string key = Paths::toUtf8(*path) + (pixelArt ? "|p" : "|l");
     auto it = textures_.find(key);
     if (it != textures_.end()) {
+        textureUsed_[key] = clock_;
         // Made off this thread and not given its pixels yet: given them now, before it is drawn.
         if (!deferred_.empty() && !offThread()) fillDeferred(it->second);
         return it->second;
     }
     if (!renderer_ || offThread()) return nullptr;  // 2.62: created by the owner's thread only
+    // A file that could not be decoded a moment ago (out of memory): not read again at every frame meanwhile.
+    if (recentlyFailed(key)) return missingTexture();
     PERF_SCOPE("Chargement d'une texture");
     SDL_Surface* s = IMG_Load(Paths::toUtf8(*path).c_str());
     if (!s) {
-        Log::error("IMG_Load({}) failed: {}", rel, SDL_GetError());
+        noteFailedLoad(key, rel);
         return missingTexture();
     }
     TexturePtr t = renderer_->textureFromSurface(s, rel, pixelArt);
     SDL_DestroySurface(s);
-    if (!t) return missingTexture();
+    if (!t) {
+        noteFailedLoad(key, rel);
+        return missingTexture();
+    }
+    failedLoads_.erase(key);
     textures_[key] = t;
+    textureUsed_[key] = clock_;
     return t;
+}
+
+bool ResourceManager::recentlyFailed(const std::string& key) {
+    auto it = failedLoads_.find(key);
+    if (it == failedLoads_.end()) return false;
+    // Tried again a few seconds later (memory may have been freed meanwhile): the clock moves once a second.
+    return clock_ - it->second < kRetryFailedSeconds;
+}
+
+void ResourceManager::noteFailedLoad(const std::string& key, const std::string& rel) {
+    // Told once (not at each new try while memory stays short); the next success forgets it.
+    if (!failedLoads_.count(key)) Log::error("IMG_Load({}) failed: {}", rel, SDL_GetError());
+    failedLoads_[key] = clock_;
 }
 
 AnimationSetPtr ResourceManager::animation(const std::string& rel) {
@@ -185,7 +216,10 @@ AnimationSetPtr ResourceManager::animation(const std::string& rel) {
         }
         key = Paths::toUtf8(*path);
         auto it = animations_.find(key);
-        if (it != animations_.end()) return it->second;
+        if (it != animations_.end()) {
+            animationUsed_[key] = clock_;
+            return it->second;
+        }
     }
     // 2.126: read and its sheet decoded out of the lock (a loading's worker never makes the main thread wait).
     auto j = FileUtil::loadJson(*path);
@@ -193,6 +227,7 @@ AnimationSetPtr ResourceManager::animation(const std::string& rel) {
     auto set = AnimationSet::fromJson(*j, rel);
     set->texture = texture(set->texturePath);
     std::lock_guard<std::recursive_mutex> lock(mutex_);
+    animationUsed_[key] = clock_;
     if (auto it = animations_.find(key); it != animations_.end()) return it->second;  // made meanwhile by another thread
     if (!set->texture && offThread()) waitingTexture_.push_back(set);  // 2.62: finishDeferred()
     if (auto file = resolve(set->texturePath)) set->textureFile = Paths::toUtf8(*file);
@@ -328,12 +363,58 @@ ResourceManager::Budget ResourceManager::budget(size_t top) const {
     return b;
 }
 
+size_t ResourceManager::releaseUnused(double nowSeconds, double graceSeconds) {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    clock_ = nowSeconds;
+    if (offThread()) return 0;  // the owner's thread only (no draw under way there between two frames)
+    size_t released = 0;
+    // A cached entry nobody else holds (use_count 1: only this map) and nobody asked for during the grace: released.
+    // Held anywhere else (a world, a scene, a sheet's texture, an animation of the cache, a texture waiting for its
+    // pixels in deferred_ or an animation in waitingTexture_), it only has its time refreshed. Every holder of a
+    // texture or an animation beyond the call that asked for it keeps a TexturePtr / AnimationSetPtr (the raw
+    // pointers kept between frames, a player's skin, a particle's texture, are taken from such a holder).
+    // The animations first: one released lets its sheet's texture go in the same pass.
+    for (auto it = animations_.begin(); it != animations_.end();) {
+        double& used = animationUsed_[it->first];
+        if (it->second.use_count() > 1) {
+            used = nowSeconds;
+        } else if (nowSeconds - used >= graceSeconds) {
+            animationUsed_.erase(it->first);
+            it = animations_.erase(it);
+            ++released;
+            continue;
+        }
+        ++it;
+    }
+    for (auto it = textures_.begin(); it != textures_.end();) {
+        double& used = textureUsed_[it->first];
+        if (it->second.use_count() > 1) {
+            used = nowSeconds;
+        } else if (nowSeconds - used >= graceSeconds) {
+            textureUsed_.erase(it->first);
+            it = textures_.erase(it);
+            ++released;
+            continue;
+        }
+        ++it;
+    }
+    // The times of entries gone some other way (clearCaches, invalidateAnimation): forgotten.
+    if (textureUsed_.size() > textures_.size())
+        for (auto it = textureUsed_.begin(); it != textureUsed_.end();) it = textures_.count(it->first) ? std::next(it) : textureUsed_.erase(it);
+    if (animationUsed_.size() > animations_.size())
+        for (auto it = animationUsed_.begin(); it != animationUsed_.end();) it = animations_.count(it->first) ? std::next(it) : animationUsed_.erase(it);
+    return released;
+}
+
 void ResourceManager::clearCaches() {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     for (Deferred& d : deferred_) SDL_DestroySurface(d.surface);
     deferred_.clear();
     textures_.clear();
     animations_.clear();
+    textureUsed_.clear();
+    animationUsed_.clear();
+    failedLoads_.clear();
     soundPaths_.clear();
     visibleCells_.clear();
 }

@@ -21,7 +21,8 @@ namespace cosmic {
 /// with an exception of type `type` and message `message`: the log, and a breadcrumb on the main thread. Called
 /// inside the catch, it also writes the report of the error avoided (task::reportCaught, Tasks.h): the type and
 /// the message read from the exception itself, the task and the stack of the throw when COSMIC_ASYNC started it.
-void noteWorkerFailure(const char* what, const char* type, const char* message);
+/// Never throws (a std::bad_alloc while telling it is swallowed: the game goes on).
+void noteWorkerFailure(const char* what, const char* type, const char* message) noexcept;
 
 /// `f`'s result once its worker is done (nullopt while it runs, when `f` holds nothing, or when the
 /// worker threw: told by noteWorkerFailure, and `f` is then empty, never taken again).
@@ -44,6 +45,36 @@ std::optional<T> takeWaiting(std::future<T>& f, const char* what) {
     if (!f.valid()) return std::nullopt;
     f.wait();
     return takeIfReady(f, what);
+}
+
+/// A shared result (several readers): a copy of it once its worker is done, nullopt while it runs, when `f` holds
+/// nothing, or when the worker threw (told by noteWorkerFailure each time it is asked; `f` stays as it is).
+template <class T>
+std::optional<T> takeIfReady(const std::shared_future<T>& f, const char* what) {
+    if (!f.valid() || f.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return std::nullopt;
+    try {
+        return f.get();
+    } catch (const std::exception& e) {
+        noteWorkerFailure(what, typeid(e).name(), e.what());
+    } catch (...) {
+        noteWorkerFailure(what, "?", "");
+    }
+    return std::nullopt;
+}
+
+template <class T>
+std::optional<T> takeWaiting(const std::shared_future<T>& f, const char* what) {
+    if (!f.valid()) return std::nullopt;
+    f.wait();
+    return takeIfReady(f, what);
+}
+
+/// A finished worker's result taken when the worker is known to be done (`f` ready): its value, or `fallback` when the
+/// worker threw (told by noteWorkerFailure). For a result that has a natural "nothing" (an empty list, false).
+template <class T>
+T takeOr(std::future<T>& f, const char* what, T fallback) {
+    if (auto v = takeWaiting(f, what)) return std::move(*v);
+    return fallback;
 }
 
 }  // namespace cosmic

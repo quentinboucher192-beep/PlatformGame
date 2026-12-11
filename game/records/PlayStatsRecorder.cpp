@@ -595,8 +595,15 @@ void PlayStatsStore::saveAsync() {
     if (readOnly_ || file_.empty()) return;
     {
         std::lock_guard<std::mutex> lock(mutex_);
-        pending_ = data_;  // a copy: the worker serialises and writes it
-        if (!thread_.joinable()) thread_ = std::thread([this] { worker(); });
+        try {
+            pending_ = data_;  // a copy: the worker serialises and writes it
+            if (!thread_.joinable()) thread_ = std::thread(COSMIC_THREAD_BODY([this] { worker(); }));
+        } catch (const std::exception& e) {
+            // Out of memory, no thread to be had: this save skipped (the next one writes everything), never a wait
+            // in flush() for a worker that does not exist.
+            if (!thread_.joinable()) pending_.reset();
+            Log::warn("Statistiques : enregistrement remis à plus tard ({})", e.what());
+        }
     }
     cv_.notify_all();
 }
@@ -610,8 +617,15 @@ void PlayStatsStore::worker() {
         pending_.reset();
         writing_ = true;
         lock.unlock();
-        const std::string text = serialize(snap);
-        if (!FileUtil::writeTextAtomic(file_, text)) Log::error("Statistiques : écriture impossible ({})", Paths::toUtf8(file_));
+        try {
+            const std::string text = serialize(snap);
+            if (!FileUtil::writeTextAtomic(file_, text)) Log::error("Statistiques : écriture impossible ({})", Paths::toUtf8(file_));
+        } catch (const std::exception& e) {  // out of memory: this save lost, the next one writes everything
+            try {
+                Log::error("Statistiques : écriture impossible ({})", e.what());
+            } catch (...) {
+            }
+        }
         lock.lock();
         writing_ = false;
         cv_.notify_all();

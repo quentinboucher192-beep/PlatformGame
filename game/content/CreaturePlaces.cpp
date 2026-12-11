@@ -7,6 +7,7 @@
 #include <set>
 
 #include "engine/core/Tasks.h"
+#include "engine/core/WorkerResult.h"
 #include "game/content/ContentDatabase.h"
 #include "game/gameplay/LevelProgress.h"
 #include "game/progression/Progression.h"
@@ -174,8 +175,10 @@ std::shared_ptr<const CreatureAtlas> officialCreatureAtlas(const ContentDatabase
     using Result = std::shared_ptr<const CreatureAtlas>;
     static std::mutex mutex;
     static std::shared_future<Result> job;
+    static std::chrono::steady_clock::time_point retryAt{};
     std::lock_guard<std::mutex> lock(mutex);
     if (!job.valid()) {
+        if (std::chrono::steady_clock::now() < retryAt) return nullptr;  // failed a moment ago: built again later
         // The worker reads its own copy: the content may be reloaded meanwhile, the screen
         // that asked may be gone.
         auto copy = std::make_shared<const ContentDatabase>(content);
@@ -187,7 +190,11 @@ std::shared_ptr<const CreatureAtlas> officialCreatureAtlas(const ContentDatabase
               }).share();
     }
     if (job.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return nullptr;
-    return job.get();
+    if (auto r = takeIfReady(job, "Atlas des créatures")) return *r;
+    // Failed (out of memory: told once by takeIfReady): nothing for now, built again a minute later.
+    job = {};
+    retryAt = std::chrono::steady_clock::now() + std::chrono::minutes(1);
+    return nullptr;
 }
 
 bool levelPlanetOpen(const LevelEntry& level, const ContentDatabase& content, const Progression& progression) {

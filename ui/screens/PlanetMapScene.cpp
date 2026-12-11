@@ -332,7 +332,7 @@ public:
         dt_ = dt;
         scenery_.update(g_.ui, dt, motion());
         if (cardsLoading_.valid() && cardsLoading_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-            cards_ = cardsLoading_.get();
+            if (auto c = task::take(cardsLoading_, "Cartes des niveaux de la planète")) cards_ = std::move(*c);  // failed (told): none
             for (CardInfo& c : cards_) {  // the bosses among the enemies placed, each once
                 for (const std::string& id : c.enemies) {
                     const EnemyDefinition* def = g_.content.enemy(id);

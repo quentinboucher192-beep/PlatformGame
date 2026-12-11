@@ -6,6 +6,8 @@
 #include <exception>
 
 #include "engine/core/I18n.h"
+#include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
 #include "engine/rendering/Renderer.h"
 #include "engine/rendering/Text.h"
 #include "engine/resources/ResourceManager.h"
@@ -20,6 +22,7 @@ struct BackgroundLoad::Progress::State {
     std::atomic<float> fraction{0.0f};
     std::atomic<bool> cancel{false};
     std::atomic<bool> done{false};
+    std::atomic<bool> outOfMemory{false};  // even the error's text could not be made
     mutable std::mutex m;  // step, error
     std::string step, error;
     float from = 0.0f, to = 1.0f;  // the worker's only
@@ -53,29 +56,51 @@ void BackgroundLoad::start(Work work) {
     cancel();
     state_ = std::make_shared<Progress::State>();
     ended_ = false;
-    thread_ = std::thread([s = state_, work = std::move(work)] {
-        Progress p(*s);
+    notStarted_ = false;
+    auto body = [s = state_, work = std::move(work)]() noexcept {
         std::string err;
+        // Every failure, even out of memory while its text is made, ends as an error: never an exception that
+        // leaves the thread (the whole game ended), never a loading that looks done.
         try {
-            err = work(p);
-        } catch (const std::exception& e) {
-            err = std::string("Erreur pendant le chargement : ") + e.what();
+            Progress p(*s);
+            try {
+                err = work(p);
+            } catch (const std::exception& e) {
+                err = std::string("Erreur pendant le chargement : ") + e.what();
+            } catch (...) {
+                err = "Erreur pendant le chargement.";
+            }
+            if (err.empty() && s->cancel.load()) err = "Chargement annulé.";
         } catch (...) {
-            err = "Erreur pendant le chargement.";
+            err.clear();
+            s->outOfMemory.store(true);
+            task::noteFailureQuietly(__FILE__, __LINE__);
         }
-        if (err.empty() && s->cancel.load()) err = "Chargement annulé.";
-        if (err.empty()) s->fraction.store(std::max(s->fraction.load(), s->to));
+        if (err.empty() && !s->outOfMemory.load()) s->fraction.store(std::max(s->fraction.load(), s->to));
         {
             std::lock_guard<std::mutex> lock(s->m);
             s->error = std::move(err);
         }
         s->done.store(true);
-    });
+    };
+    try {
+        thread_ = std::thread(std::move(body));
+    } catch (const std::exception& e) {  // no thread to be had: the loading fails, told as such
+        Log::warn("Chargement impossible : {}", e.what());
+        state_->outOfMemory.store(true);
+        state_->done.store(true);
+        notStarted_ = true;
+    }
 }
 
 bool BackgroundLoad::running() const { return thread_.joinable() && !ended_; }
 
 bool BackgroundLoad::poll() {
+    if (notStarted_) {
+        notStarted_ = false;
+        ended_ = true;
+        return true;
+    }
     if (!thread_.joinable() || !state_ || !state_->done.load()) return false;
     thread_.join();  // what the worker built is the main thread's from here on
     ended_ = true;
@@ -87,6 +112,7 @@ bool BackgroundLoad::failed() const { return ended_ && !error().empty(); }
 std::string BackgroundLoad::error() const {
     if (!state_) return {};
     std::lock_guard<std::mutex> lock(state_->m);
+    if (state_->error.empty() && state_->outOfMemory.load()) return "Erreur pendant le chargement : mémoire insuffisante.";
     return state_->error;
 }
 

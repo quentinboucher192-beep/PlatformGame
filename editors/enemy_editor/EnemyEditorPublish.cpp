@@ -156,7 +156,10 @@ void EnemyEditorScene::openPublish() {
 void EnemyEditorScene::updatePublish() {
     if (!publish_ || publish_->step != 1 || !publish_->preparing.valid()) return;
     if (publish_->preparing.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
-    EnemyPublicationPlan plan = publish_->preparing.get();
+    // A failed preparation (out of memory): said as an error of the publication, never the editor closed.
+    std::optional<EnemyPublicationPlan> prepared = task::take(publish_->preparing, "Préparation de la publication d'un ennemi");
+    EnemyPublicationPlan plan = prepared ? std::move(*prepared) : EnemyPublicationPlan{};
+    if (!prepared) plan.error = "La préparation de la publication a échoué.";
     if (!plan.error.empty()) {
         publish_->step = 6;
         publish_->error = plan.error;

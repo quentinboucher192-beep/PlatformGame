@@ -68,6 +68,8 @@
 
 #include "engine/core/DiagState.h"
 #include "engine/core/I18n.h"
+#include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
 #include "engine/input/InputScript.h"
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
@@ -428,7 +430,7 @@ public:
             // A late join or a return: the steps given so far, off the main thread, quiet.
             catching_ = true;
             run_->setQuiet(true);
-            worker_ = std::thread([this] { catchUp(); });
+            startWorker([this] { catchUp(); });
         } else {
             zoneReady();
         }
@@ -750,7 +752,7 @@ public:
             stopWorker_ = false;
             workerDone_ = false;
             progress_ = 0;
-            worker_ = std::thread([this] { relayCatchUp(); });
+            startWorker([this] { relayCatchUp(); });
         } else if (sim_) {
             bindView();
         } else {
@@ -779,6 +781,45 @@ public:
         else raid::stepRelayed(*session_, frames, seats, order);
     }
 
+    /// The catch-up's worker. A failure while the steps are played again (out of memory), or no thread to be had: this
+    /// game cannot follow any more, told as such (catchUpFailed), never the whole game ended.
+    template <class F>
+    void startWorker(F work) {
+        catchUpFailed_ = false;
+        try {
+            worker_ = std::thread(COSMIC_THREAD_BODY([this, work] {
+                try {
+                    work();
+                } catch (...) {
+                    catchUpFailed_ = true;
+                    workerDone_ = true;
+                    throw;  // told by the guard (the log, the report's context)
+                }
+            }));
+        } catch (const std::exception& e) {
+            Log::warn("Rattrapage de la partie impossible : {}", e.what());
+            catchUpFailed_ = true;
+            workerDone_ = true;
+        }
+    }
+
+    /// The catch-up failed: said on the waiting card (a test) or as the game's end (a raid); nothing more is stepped.
+    bool catchUpFailed() {
+        if (!catchUpFailed_) return false;
+        catching_ = false;
+        rejoining_ = false;
+        const std::string why = "La partie n'a pas pu être rattrapée sur cet ordinateur.";
+        if (relay_.on) {
+            relay_.started = false;
+            fail_ = why;
+        } else {
+            ended_ = true;
+            endReason_ = why;
+            g_.ui.setFocus("raidgame/end/map");
+        }
+        return true;
+    }
+
     void relayCatchUp() {
         std::vector<InputFrame> team;
         while (!stopWorker_) {
@@ -796,8 +837,9 @@ public:
 
     void finishRelayCatchUp() {
         if (worker_.joinable()) worker_.join();
-        catching_ = false;
         g_.app.resources().finishDeferred();
+        if (catchUpFailed()) return;
+        catching_ = false;
         link_->catchupDone(tick_);
         tableSeen_ = link_->testSeatsAt(tick_ > 0 ? tick_ - 1 : 0);  // who was already there is no news
         if (sim_) {
@@ -1153,10 +1195,11 @@ public:
 
     void finishCatchUp() {
         if (worker_.joinable()) worker_.join();
+        g_.app.resources().finishDeferred();
+        if (catchUpFailed()) return;
         catching_ = false;
         rejoining_ = false;
         run_->setQuiet(false);
-        g_.app.resources().finishDeferred();
         run_->takeReports();  // what happened before this game came: the others reported it
         link_->catchupDone(tick_);
         zoneReady();
@@ -5185,7 +5228,7 @@ public:
     std::vector<InputFrame> frame_;
     std::vector<std::pair<int, InputFrame>> frames_;
     std::thread worker_;
-    std::atomic<bool> stopWorker_{false}, workerDone_{false};
+    std::atomic<bool> stopWorker_{false}, workerDone_{false}, catchUpFailed_{false};
     std::atomic<uint32_t> progress_{0};
     bool catching_ = false, connecting_ = false, paused_ = false, ended_ = false;
     raid::Reconnect reconnect_;  // 2.74: the automatic reconnection after a lost link
