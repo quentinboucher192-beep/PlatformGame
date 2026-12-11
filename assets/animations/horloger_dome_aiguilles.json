@@ -1,0 +1,10 @@
+{
+  "texture": "ui/raids/dome/horloger_dome_aiguilles.png",
+  "frameWidth": 400,
+  "frameHeight": 48,
+  "pivot": [72, 24],
+  "clips": {
+    "heures": {"row": 0, "count": 1, "fps": 1, "loop": true},
+    "minutes": {"row": 0, "count": 1, "start": 1, "fps": 1, "loop": true}
+  }
+}

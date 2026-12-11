@@ -120,6 +120,24 @@
   "animations/heart_container.json": {
    "game/levels/ObjectTypes.cpp": 1
   },
+  "animations/horloger_dome_aiguilles.json": {
+   "ui/screens/DomeArt.cpp": 1
+  },
+  "animations/horloger_dome_anneaux.json": {
+   "ui/screens/DomeArt.cpp": 1
+  },
+  "animations/horloger_dome_faille.json": {
+   "ui/screens/DomeArt.cpp": 1
+  },
+  "animations/horloger_dome_jante.json": {
+   "ui/screens/DomeArt.cpp": 1
+  },
+  "animations/horloger_dome_jauge.json": {
+   "ui/screens/DomeArt.cpp": 1
+  },
+  "animations/horloger_dome_pieces.json": {
+   "ui/screens/DomeArt.cpp": 1
+  },
   "animations/jardinier_fx.json": {
    "game/raid/InnommeRoutine.cpp": 1,
    "game/raid/SentinelleRoutine.cpp": 1
@@ -251,20 +269,35 @@
    "game/enemies/BossHazards.cpp": 1,
    "packaging/DependencyCollector.cpp": 1
   },
+  "animations/stories/horloger_couronne.json": {
+   "ui/screens/DomeArt.cpp": 1
+  },
+  "animations/stories/horloger_echappement.json": {
+   "ui/screens/DomeArt.cpp": 1
+  },
   "animations/stories/horloger_engrenage_grand.json": {
-   "ui/online/HorlogerView.cpp": 1
+   "ui/online/HorlogerView.cpp": 1,
+   "ui/screens/DomeArt.cpp": 1
   },
   "animations/stories/horloger_engrenage_moyen.json": {
-   "ui/online/HorlogerView.cpp": 2
+   "ui/online/HorlogerView.cpp": 2,
+   "ui/screens/DomeArt.cpp": 1
   },
   "animations/stories/horloger_engrenage_petit.json": {
-   "ui/online/HorlogerView.cpp": 2
+   "ui/online/HorlogerView.cpp": 2,
+   "ui/screens/DomeArt.cpp": 1
+  },
+  "animations/stories/horloger_flocon.json": {
+   "ui/screens/DomeArt.cpp": 1
   },
   "animations/stories/horloger_laiton.json": {
    "ui/online/HorlogerView.cpp": 1
   },
   "animations/stories/horloger_manipule.json": {
    "game/raid/InnommeRoutine.cpp": 1
+  },
+  "animations/stories/horloger_page.json": {
+   "ui/screens/DomeArt.cpp": 1
   },
   "animations/stories/horloger_spiral.json": {
    "ui/online/HorlogerView.cpp": 1
@@ -1032,8 +1065,11 @@
   "stories/asterion/onde.png": {
    "ui/screens/RaidRecapScene.cpp": 1
   },
-  "stories/horloger/cadran_fantome.png": {
-   "ui/screens/HorlogerDome.cpp": 1
+  "stories/horloger/etoiles.png": {
+   "ui/screens/DomeArt.cpp": 2
+  },
+  "stories/horloger/filantes.png": {
+   "ui/screens/DomeArt.cpp": 2
   },
   "textures/fx/dust.png": {
    "packaging/DependencyCollector.cpp": 1,
@@ -1217,6 +1253,18 @@
   "ui/raids/contrib.png": {
    "ui/online/ContribTable.cpp": 1,
    "ui/online/RaidHud.cpp": 1
+  },
+  "ui/raids/dome/cadran.png": {
+   "ui/screens/DomeArt.cpp": 2
+  },
+  "ui/raids/dome/ciel.png": {
+   "ui/screens/DomeArt.cpp": 2
+  },
+  "ui/raids/dome/rayons.png": {
+   "ui/screens/DomeArt.cpp": 2
+  },
+  "ui/raids/dome/vignette.png": {
+   "ui/screens/DomeArt.cpp": 2
   },
   "ui/raids/minimap.json": {
    "ui/online/RaidHud.cpp": 1

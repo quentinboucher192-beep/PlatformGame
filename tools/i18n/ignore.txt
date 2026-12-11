@@ -610,3 +610,11 @@ tend
 travaille
 # Nom de la vue du Titan (ui/screens/RaidTitanScene.cpp) : « rien de secret n'y figure » des notes de la 2.133 fait passer « figure » pour un mot français
 figure
+# Raid 2 (L'Horloger), le Dôme (§22) : noms des images de ses feuilles d'animation (tools/assetgen/characters/horloger_dome.py)
+alerte
+bord
+boule
+faille
+heures
+ombre
+pastille

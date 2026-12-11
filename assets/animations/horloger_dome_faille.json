@@ -1,0 +1,9 @@
+{
+  "texture": "ui/raids/dome/horloger_dome_faille.png",
+  "frameWidth": 96,
+  "frameHeight": 64,
+  "pivot": [48, 32],
+  "clips": {
+    "faille": {"row": 0, "count": 48, "fps": 8, "loop": true}
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "texture": "ui/raids/dome/horloger_dome_jauge.png",
+  "frameWidth": 160,
+  "frameHeight": 160,
+  "pivot": [80, 80],
+  "clips": {
+    "jauge": {"row": 0, "count": 40, "fps": 1, "loop": false}
+  }
+}

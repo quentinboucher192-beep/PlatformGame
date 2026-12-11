@@ -19435,6 +19435,14 @@
     "Joueurs simulés du raid « L'Horloger » : un ennemi d'un autre étage se combat depuis son étage — ils y montent au lieu de l'attendre sous la dalle (Archives : le pressoir du 4e étage ne bloque plus).": "Simulated players in the “The Clockmaker” raid: an enemy on another floor is fought from its own floor — they climb to it instead of waiting under the slab (Archives: the 4th-floor press no longer stalls).",
     "Joueurs simulés : au vestiaire, ceux qui arrivent après une plaque « Prêts » déjà tenue rejoignent l'arène ; une descente ratée au balcon du puits n'est plus retentée en boucle.": "Simulated players: in the armory, those arriving after a “Ready” plate was already held now reach the arena; a failed drop at the well balcony is no longer retried in a loop.",
     "Fiches des gardiens de L'Horloger : « Où il vit » dit que le gardien garde son monde et que son arène s'ouvre une fois le monde réparé à 100 %.": "Clockmaker guardian sheets: “Where it lives” now says the guardian guards its world and its arena opens once the world is repaired to 100%.",
-    "Archives : le croquis du registre (sa page, sa porte) et les numéros des leviers sont dessinés en textures.": "Archives: the register's sketch (its page, its door) and the levers' numbers are drawn with textures."
+    "Archives : le croquis du registre (sa page, sa porte) et les numéros des leviers sont dessinés en textures.": "Archives: the register's sketch (its page, its door) and the levers' numbers are drawn with textures.",
+    "gardien tombé": "guardian fallen",
+    "gardien éveillé": "guardian awake",
+    "gardien éveillé · {0} %": "guardian awake · {0} %",
+    "ouverte · l'Innommé attend": "open · the Nameless waits",
+    "ouverte · l'Innommé repoussé": "open · the Nameless pushed back",
+    "réparé · gardien tombé": "repaired · guardian fallen",
+    "réparé à {0} %": "{0} % repaired",
+    "scellée · {0} / {1}": "sealed · {0} / {1}"
   }
 }
