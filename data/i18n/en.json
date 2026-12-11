@@ -19559,7 +19559,8 @@
     "ouverte · l'Innommé attend": "open · the Nameless waits",
     "ouverte · l'Innommé repoussé": "open · the Nameless pushed back",
     "réparé · gardien tombé": "repaired · guardian fallen",
-    "réparé à {0} %": "{0} % repaired",
-    "scellée · {0} / {1}": "sealed · {0} / {1}"
+    "scellée · {0} / {1}": "sealed · {0} / {1}",
+    "L'Horloger : le Dôme devient un mécanisme vivant — nuit étoilée, rouages, balancier, cadran de laiton dont les aiguilles suivent la réparation, six portails animés où chaque gardien dort, s'éveille ou tombe, les particules de chaque monde selon sa loi du temps, la Montée et son sceau qui s'allument à chaque gardien tombé.": "The Clockmaker: the Dome becomes a living mechanism — starry night, gears, pendulum, a brass dial whose hands follow the repair, six animated portals where each guardian sleeps, wakes or falls, each world's particles following its law of time, the Ascent and its seal lighting up with each fallen guardian.",
+    "Le Dôme : pointer un portail le choisit ; Entrée ou A choisit puis passe sur « Entrer ». Tout ce qu'il montre vient de l'état réel du raid.": "The Dome: pointing at a portal selects it; Enter or A selects it then moves to “Enter”. Everything it shows comes from the raid's real state."
   }
 }

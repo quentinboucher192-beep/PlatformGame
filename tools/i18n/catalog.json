@@ -45697,6 +45697,12 @@
    ]
   },
   {
+   "fr": "L'Horloger : le Dôme devient un mécanisme vivant — nuit étoilée, rouages, balancier, cadran de laiton dont les aiguilles suivent la réparation, six portails animés où chaque gardien dort, s'éveille ou tombe, les particules de chaque monde selon sa loi du temps, la Montée et son sceau qui s'allument à chaque gardien tombé.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "L'Horloger : le Dôme se teste depuis la liste des branches (« Le Dôme »).",
    "where": [
     "data/news/changelog.json"
@@ -50750,6 +50756,12 @@
    "fr": "Le Dôme",
    "where": [
     "data/raids/horloger_body.json"
+   ]
+  },
+  {
+   "fr": "Le Dôme : pointer un portail le choisit ; Entrée ou A choisit puis passe sur « Entrer ». Tout ce qu'il montre vient de l'état réel du raid.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
