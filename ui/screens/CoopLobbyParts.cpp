@@ -160,6 +160,17 @@ std::vector<std::string> waitingInvites(const Json& lobby) {
     return out;
 }
 
+bool mayChangeRoomLevel(bool online, bool connected, const Json& lobby, int seat, bool admin) {
+    if (!online || !connected || !lobby.is_object() || jget<bool>(lobby, "started", false)) return false;
+    return seat == 0 || (seat > 0 && admin);
+}
+
+Json roomLevelPatch(const coopnet::RoomLevel& l) {
+    Json level = {{"source", l.community() ? "community" : "campaign"}, {"id", l.id}, {"hash", l.hash}, {"title", l.title}};
+    if (l.community()) level["version"] = l.version;
+    return Json{{"level", level}};
+}
+
 // ------------------------------------------------------------------ an administrator's invitation to a test
 
 TestCardLayout layoutTestCard(UIContext& ui, const Rect& card, const TestCard& c) {
@@ -186,9 +197,9 @@ TestAnswer drawTestCard(UIContext& ui, const std::string& name, const Rect& card
     r.fillRoundedRect(card, ui.s(10), Color{22, 28, 60, 255});
     r.drawRoundedRect(card, ui.s(10), raidui::kGold.withAlpha(160), std::max(1.0f, ui.s(1.0f)));
     const TestCardLayout L = layoutTestCard(ui, card, c);
-    // « Test d'Asterion · <administrator> » (the name never translated), the time left at the right.
+    // « Test d'Asterion · <administrator> » (0305: or « Test de L'Horloger »; the name never translated), the time left at the right.
     {
-        const std::string head = "Test d'Asterion";
+        const std::string& head = c.head;
         const float hw = std::min(width(ui, head, FontFace::Bold, 17, false), L.title.w);
         line(ui, head, {L.title.x, L.title.center().y}, 17, hw, raidui::kGold, FontFace::Bold, false);
         const float sep = width(ui, " · ", FontFace::Bold, 17, false);

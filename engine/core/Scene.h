@@ -2,6 +2,10 @@
 
 #include <SDL3/SDL.h>
 
+#include <vector>
+
+#include "engine/core/Math.h"
+
 namespace cosmic {
 
 class Application;
@@ -35,6 +39,10 @@ public:
     virtual bool updatesWhenCovered() const { return false; }
     /// While this scene is on top, non-essential popups (online notifications) wait.
     virtual bool holdsNotifications() const { return false; }
+    /// 0305: while this scene holds the notifications, where an invitation's banner may not go (screen pixels: the parts of
+    /// its HUD drawn at the last frame, its panels). `out` gets them; return false to keep every banner away for now (a
+    /// menu of the scene covers the screen: its pause shows « Invitation reçue » itself).
+    virtual bool notificationAvoid(std::vector<Rect>& /*out*/) const { return true; }
     /// While this scene is on top, the mouse pointer is hidden (a level being played); it comes
     /// back as soon as a menu (pause, results...) is on top or the scene shows its own menu.
     virtual bool hidesCursor() const { return false; }

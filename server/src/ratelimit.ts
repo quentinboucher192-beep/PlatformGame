@@ -102,6 +102,10 @@ export const RULES = {
     coopRoom: { name: "coop_room", limit: 30, windowSeconds: 3600 },
     coopInvite: { name: "coop_invite", limit: 60, windowSeconds: 3600 },
     coopWrite: { name: "coop_write", limit: 120, windowSeconds: 3600 },
+    // 0305 (invitationPulse.ts): GET /invitations/pulse, every 4 s while the game is active (15 s idle). Counted in the
+    // isolate's memory (memoryLimit), never in D1: the pulse costs the session's read alone.
+    pulsePlayer: { name: "pulse_player", limit: 40, windowSeconds: 60 },
+    pulseIp: { name: "pulse_ip", limit: 300, windowSeconds: 60 },
 } as const satisfies Record<string, RateRule>;
 
 /** RATE_LIMIT_SCALE multiplies every limit (development only: repeated local test runs). */
@@ -160,4 +164,26 @@ export async function assertUnderLimit(ctx: Ctx, rule: RateRule, key: string): P
 /** One failure of `key` for a rule checked with assertUnderLimit. */
 export async function countFailure(ctx: Ctx, rule: RateRule, key: string): Promise<void> {
     await bump(ctx, rule, key, windowOf(rule).windowStart);
+}
+
+/** The windows counted in this isolate's memory (memoryLimit): bucket → [window start, count]. */
+const memoryWindows = new Map<string, [number, number]>();
+const MEMORY_BUCKETS = 20000;
+
+/**
+ * A fixed window counted in the memory of this isolate, never in D1: for a route polled every few
+ * seconds whose whole point is to cost no write (invitationPulse.ts). Weaker than rateLimit (each isolate
+ * counts apart, a new isolate starts from zero): only for a route that reads nothing but the session.
+ */
+export function memoryLimit(ctx: Ctx, rule: RateRule, key: string): void {
+    const { now, windowStart } = windowOf(rule);
+    const bucket = `${rule.name}:${key}`;
+    const cur = memoryWindows.get(bucket);
+    const count = cur && cur[0] === windowStart ? cur[1] + 1 : 1;
+    if (!cur && memoryWindows.size >= MEMORY_BUCKETS) {
+        for (const [k, [start]] of memoryWindows) if (start + 3600 < now) memoryWindows.delete(k);
+        if (memoryWindows.size >= MEMORY_BUCKETS) memoryWindows.clear();
+    }
+    memoryWindows.set(bucket, [windowStart, count]);
+    if (count > rule.limit * scale(ctx)) throw limited(rule, now, windowStart);
 }

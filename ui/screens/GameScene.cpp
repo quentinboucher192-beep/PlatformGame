@@ -1287,6 +1287,13 @@ void GameScene::restartPractice() {
     g_.app.replaceTop(makeGameScene(g_, levelId_, o), 0.3f);
 }
 
+void GameScene::leaveFor(std::unique_ptr<Scene> next) {
+    endSpectate("quit");
+    abandonRaceAttempt();
+    if (!ended_) takeChallengeAttempt(false);  // « Plus loin »: leaving ends the attempt
+    g_.app.switchScene(std::move(next), 0.4f);
+}
+
 void GameScene::quitToMenu() {
     if (opt_.tutorial) {
         leaveTutorial();
@@ -2090,6 +2097,7 @@ void GameScene::noteCreaturesMet() {
 void GameScene::render(float alpha) {
     Renderer& r = g_.app.renderer();
     g_.ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+    bannerOk_ = false;  // set again at the end of a frame of play
     if (loadFailed_ || !world_) {
         r.fillRect({0, 0, static_cast<float>(r.width()), static_cast<float>(r.height())}, {8, 10, 20, 255});
         g_.ui.label("Impossible de charger le niveau", {g_.ui.screenW() * 0.5f, g_.ui.screenH() * 0.42f}, 40,
@@ -2204,7 +2212,30 @@ void GameScene::render(float alpha) {
         if (!fps_.rect().empty()) keep.push_back(fps_.rect());  // 2.132
         if (!world_->cinematic().active() && world_->state() != WorldState::Intro) session_.drawHud(g_.ui, *world_, view, std::move(keep));
     }
+    // The banner of an online invitation (OnlineToasts, drawn after this scene): where this frame put what matters,
+    // and Nova and the boss; none over a cinematic, a story, a tutorial card or the end of the run.
+    bannerAvoid_.clear();
+    bannerOk_ = !world_->cinematic().active() && world_->state() != WorldState::Intro && storyBoss_.empty() && !tutorialCardOpen_ &&
+                (!ended_ || opt_.training);
+    if (bannerOk_) {
+        hud_.occupied(bannerAvoid_);
+        for (const Rect& t : fpsTaken())
+            if (t.w > 0.0f && t.h > 0.0f) bannerAvoid_.push_back(t);
+        bannerAvoid_.push_back(bossArrowRect_);
+        bannerAvoid_.insert(bannerAvoid_.end(), enemyArrowAreas_.begin(), enemyArrowAreas_.end());
+        bannerAvoid_.insert(bannerAvoid_.end(), session_.drawn().begin(), session_.drawn().end());
+        if (bannerShown()) bannerAvoid_.push_back(trainingBannerRect_);
+        bannerAvoid_.push_back(Hud::novaOnScreen(*world_, view));
+        bannerAvoid_.push_back(Hud::bossOnScreen(*world_, view));
+    }
     fps_.draw(g_.ui);  // 2.132: last, over everything
+}
+
+bool GameScene::notificationAvoid(std::vector<Rect>& out) const {
+    if (!bannerOk_) return false;
+    for (const Rect& r : bannerAvoid_)
+        if (r.w > 0.0f && r.h > 0.0f) out.push_back(r);
+    return true;
 }
 
 std::vector<Rect> GameScene::fpsTaken() {

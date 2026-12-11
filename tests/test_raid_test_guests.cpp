@@ -70,6 +70,19 @@ TEST_CASE("raid test guests (2.80): the invited players' window measured — 128
             guests.push_back(x);
         }
         guests[2].connected = false;
+        {
+            // 0305: a pending invitation its player's game has read (the server's seen_at): said so, with its time left.
+            RaidTestGuests::Guest x;
+            x.name = "Capitaine_Nebuleuse";
+            x.status = "pending";
+            x.expires = 1000 + 179;
+            x.seen = true;
+            x.playing = true;
+            guests.push_back(x);
+            CHECK(RaidTestGuests::stateText(x, 1000) == "reçue par son jeu · 2:59");
+            x.seen = false;
+            CHECK(RaidTestGuests::stateText(x, 1000) == "en attente · 2:59");
+        }
         for (const Language lang : {Language::French, Language::English}) {
             i18n::setLanguage(lang);
             for (const Vec2 size : {Vec2{1280, 720}, Vec2{1920, 1080}}) {

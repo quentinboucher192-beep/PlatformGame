@@ -17,6 +17,8 @@ export interface PlayerRow {
     presence_state?: string | null;
     presence_at?: string | null;
     presence_visible?: number;
+    /** 0305: the last time someone invited this player (GET /invitations/pulse gives it back). */
+    invited_at?: string | null;
     /** « Mes amis peuvent me regarder jouer » (2.36): 1 by default. */
     spectate_allowed?: number;
     /** « admin »: the ADMINISTRATION screen (2.40), checked by the server on every request. */

@@ -844,6 +844,7 @@ void GameServices::updatePresence(float dt) {
     }
     uint64_t now = SDL_GetTicks(), last = app.input().lastActivityMs();
     const std::string state = last > 0 && now - last < 5u * 60u * 1000u ? "active" : "idle";
+    online.setPlayerIdle(state == "idle");  // 0305: the invitations' pulse slows down while nobody plays
     presenceTimer_ -= dt;
     if (state == presenceSent_ && presenceTimer_ > 0.0f) return;
     presenceTimer_ = 60.0f;

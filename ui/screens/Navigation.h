@@ -489,6 +489,14 @@ struct RaidTestJoin {
 std::unique_ptr<Scene> makeRaidTestJoin(GameServices& g, RaidTestJoin join);
 /// 2.80: the invitations to an administrator's test still to answer (accept, decline), over the current screen.
 std::unique_ptr<Scene> makeRaidTestInvites(GameServices& g);
+/// 0305 (the pause's « Invitation reçue »): every invitation still to answer — the administrators' tests, the friends'
+/// rooms, the clans' raids — over the run. `leave`: how the run is left for the screen an invitation leads to (the test,
+/// the room's lobby, the raid's sheet: « Quitter la partie et rejoindre »); empty: joining waits for the end of the run
+/// (an editor's test, the tutorial), only answering a test or dismissing stays possible.
+std::unique_ptr<Scene> makeInvitationsReceived(GameServices& g, std::function<void(std::unique_ptr<Scene>)> leave);
+/// The pause's row for them: its label (« Invitation reçue », « Invitations reçues (3) ») and its second line (the first
+/// one: what and who, already displayed text); false when none waits.
+bool invitationRow(GameServices& g, std::string& label, std::string& sub);
 /// 2.77, captures for the documentation (headless only): the settings of « Simuler un raid complet ».
 std::unique_ptr<Scene> makeRaidSimMenu(GameServices& g);
 /// 2.70, captures for the documentation only (`--coop-test`, never without --headless): a team

@@ -168,6 +168,17 @@ void PauseScene::render(float /*alpha*/) {
             game_.quitToMenu();
         }
     }
+    {
+        // 0305: an invitation waiting (a raid's test, a friend's room, a clan's raid): answered from here, the run left only
+        // when joining (never from an editor's test nor the tutorial: joining waits for their end).
+        std::string label, sub;
+        if (invitationRow(g_, label, sub) && menu_.invitation(label, sub)) {
+            resumeFocus_ = "pause/invitation";
+            std::function<void(std::unique_ptr<Scene>)> leave;
+            if (!game_.editorTest() && !game_.tutorial()) leave = [&game = game_](std::unique_ptr<Scene> next) { game.leaveFor(std::move(next)); };
+            g_.app.pushScene(makeInvitationsReceived(g_, std::move(leave)));
+        }
+    }
     // The tab.
     const std::string tab = spec.tabs[static_cast<size_t>(std::clamp(menu_.tab(), 0, static_cast<int>(spec.tabs.size()) - 1))];
     if (tab == "Segment") drawSegmentTab();

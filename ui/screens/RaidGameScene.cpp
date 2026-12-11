@@ -223,6 +223,14 @@ public:
     }
 
     bool holdsNotifications() const override { return true; }
+    /// 0305: an online invitation shows meanwhile as a small banner clear of the raid's HUD and panels, this player and the
+    /// boss, as the last frame drew them (none over the pause, a menu, the map, the end or a simulation watched).
+    bool notificationAvoid(std::vector<Rect>& out) const override {
+        if (!bannerOk_) return false;
+        for (const Rect& r : bannerAvoid_)
+            if (!r.empty()) out.push_back(r);
+        return true;
+    }
     // 2.75: the armory's power choice (PowerChoiceScene over the combat, which never stops).
     GameWorld* world() override { return run_ && !catching_ ? &run_->world() : nullptr; }
     const PowerKeyMap& powerKeys() const override { return powerKeys_; }
@@ -1659,6 +1667,7 @@ public:
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);  // first: it gives ui.r() (2.70: also as the first screen)
         Renderer& r = ui.r();
         ui.pushId("raidgame");
+        bannerOk_ = false;  // 0305: set again at the end of a frame of play
         if (!run_ || catching_ || (relay_.on && !relay_.started)) {  // 2.80: a relayed test before its first step
             r.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{11, 10, 28, 255});
             drawWaiting();
@@ -1710,6 +1719,8 @@ public:
                 if (!fps_.rect().empty()) labelAvoid.push_back(fps_.rect());  // 2.132: the FPS (last frame)
                 hud_.setWorldLabelAvoid(std::move(labelAvoid));
                 hud_.render(ui, w, view, nullptr, hudSettings_);
+                bannerMe_ = Hud::novaOnScreen(w, view);  // 0305: what an invitation's banner keeps off (this player, the boss)
+                bannerBoss_ = Hud::bossOnScreen(w, view);
                 hudAreas_ = {};
                 auto areaOf = [&](HudElement e) {
                     if (!hudVisible(hudSettings_, e)) return Rect{};
@@ -1738,6 +1749,20 @@ public:
             if (ended_) drawEnd();
             if (guestsOpen() && !ended_) guests_->draw();  // 2.80: the invited players (over the game, which goes on)
             if (sim_) drawSimBanner();  // 2.77: « TEST LOCAL — rien n'est envoyé », over everything
+            // 0305: where an invitation's banner may go (OnlineToasts, drawn after this scene): off what this frame drew.
+            bannerOk_ = !paused_ && !ended_ && !bigMap_ && !overlay_.menu.isOpen() && !wheel_.open && simPanel_ < 0 && !guestsOpen() &&
+                        !reconnect_.active() && !arenaCam_.intro() && !w.cinematic().active() && !(sim_ && local_ < 0);
+            bannerAvoid_.clear();
+            if (bannerOk_) {
+                bannerAvoid_ = hudTaken();
+                hud_.occupied(bannerAvoid_);
+                if (branch_->horloger()) {
+                    const std::vector<Rect>& pills = horlogerview::drawn();
+                    bannerAvoid_.insert(bannerAvoid_.end(), pills.begin(), pills.end());
+                }
+                for (const Rect& o : {bannerLayout_.panel, passageLayout_.panel, fps_.rect(), statusRect_, bannerMe_, bannerBoss_})
+                    if (!o.empty()) bannerAvoid_.push_back(o);
+            }
         }
         ui.popId();
         ui.end();
@@ -3158,6 +3183,18 @@ public:
         }
         if ((!catching_ || relay_.on) && (ui.button("leave", {lobby ? x + bw + gap : x, by, bw, bh}, test_ ? "Quitter le test" : "Retour à la carte") || ui.backPressed()))
             leave();
+    }
+
+    /// 0305 (the pause's « Invitation reçue »): the raid left as QUITTER leaves it (an administrator's relayed test ends for
+    /// everyone, the link closes), for `next` in place of every screen.
+    void leaveFor(std::unique_ptr<Scene> next) {
+        if (relay_.on) {
+            if (relay_.admin && !relay_.testId.empty())
+                g_.online.send("POST", "/api/v1/admin/raid-tests/" + relay_.testId + "/end", Json::object(), [](const ApiResult&) {});
+            stopCatchUp();
+        }
+        if (link_) link_->close();
+        g_.app.switchScene(std::move(next), 0.3f);
     }
 
     void leave() {
@@ -5096,6 +5133,9 @@ public:
                                  : test_      ? "Retour à l'administration"
                                               : "Retour à la carte";
         const bool leaveNow = pauseMenu_.quit(quit, "", then);
+        // 0305: an invitation waiting (another test, a friend's room, a clan's raid): answered from here.
+        std::string invLabel, invSub;
+        const bool invitation = invitationRow(g_, invLabel, invSub) && pauseMenu_.invitation(invLabel, invSub);
         bool raidMenu = false, guests = false;
         if (pauseMenu_.tab() == 0) {
             // « Groupe »: its players (their hearts, « À TERRE », their zone, how far in this one), then its two rows.
@@ -5182,6 +5222,11 @@ public:
             openGuests();
         } else if (leaveNow) {
             leave();
+        } else if (invitation) {
+            // Over the raid, which goes on under it (updatesWhenCovered); joining one leaves the raid as QUITTER does.
+            keysOpen_ = true;
+            pauseResume_ = "raidgame/pause/invitation";
+            g_.app.pushScene(makeInvitationsReceived(g_, [this](std::unique_ptr<Scene> next) { leaveFor(std::move(next)); }));
         }
     }
 
@@ -5313,6 +5358,9 @@ public:
     uint8_t pendingChoice_ = 0;  // 2.75: the armory's power choice, for this player's next frame
     bool choiceSent_ = false;    // rules of cooperation 5: the choice given, on its way (the window stays closed)
     bool keysOpen_ = false;      // a keys screen opened from the pause (the raid goes on under it)
+    bool bannerOk_ = false;           // 0305: notificationAvoid(): an invitation's banner may show (last frame)
+    std::vector<Rect> bannerAvoid_;   // what it keeps off
+    Rect bannerMe_, bannerBoss_;      // this player and the boss on screen (last frame)
     int downHomeSeen_ = -1;      // the simulated raid: the place kept while down (its return told once)
     std::string pauseResume_;    // the row of the pause it was opened from
     std::unique_ptr<raid::RaidRun> ownRun_;        // a real instance's run

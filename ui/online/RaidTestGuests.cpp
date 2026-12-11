@@ -208,6 +208,7 @@ void RaidTestGuests::merge(const Json& data) {
         it->invincible = jget<bool>(j, "invincible", it->invincible);
         it->status = jstr(j, "status", it->status);
         it->expires = raids::parseUtc(jstr(j, "expires_at")).value_or(0);
+        it->seen = !jstr(j, "seen_at").empty();  // 0305: its game read it (a server before: never said)
         const Json playing = j.value("playing", Json());
         it->playing = playing.is_object();
         it->connected = it->playing && jget<bool>(playing, "connected", false);
@@ -228,6 +229,7 @@ void RaidTestGuests::send(Guest& x) {
                            return;
                        }
                        it->status = "pending";
+                       it->seen = false;  // sent again: not read yet
                        const Json inv = r.data.value("invitation", Json::object());
                        it->expires = raids::parseUtc(jstr(inv, "expires_at")).value_or(nowUtc(skew_) + 180);
                        say("Invitation envoyée à " + it->name + " : réponse attendue sous 3 minutes.", false);
@@ -359,7 +361,8 @@ std::string RaidTestGuests::stateText(const Guest& x, int64_t now) {
         const int64_t left = x.expires - now;
         char b[16];
         std::snprintf(b, sizeof b, "%d:%02d", static_cast<int>(left / 60), static_cast<int>(left % 60));
-        return std::string("en attente · ") + b;
+        // 0305: whether the invited player's game has read it yet (they are told at once, even in a run).
+        return std::string(x.seen ? "reçue par son jeu · " : "en attente · ") + b;
     }
     if (x.status == "accepted") return x.playing ? (x.connected ? "acceptée · en jeu" : "acceptée · absent") : "acceptée · arrive";
     if (x.status == "declined") return "refusée";

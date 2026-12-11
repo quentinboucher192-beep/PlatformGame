@@ -268,6 +268,10 @@ public:
     const std::vector<Rect>& titleRects() const { return titleRects_; }
     /// 2.129: the hints' bubbles drawn by the last render (always under the titles): what is drawn after the HUD keeps off them.
     const std::vector<Rect>& hintRects() const { return hintRects_; }
+    /// 0305: everything of the HUD drawn at the last frame — its blocks, the team panel, the titles, the hints, the floating
+    /// bars of the bosses, the panels a scene gave it (setHintAvoid, setWorldLabelAvoid) —, appended to `out`: what an
+    /// invitation's banner keeps off (OnlineToasts, Scene::notificationAvoid).
+    void occupied(std::vector<Rect>& out) const;
 
     // ------------------------------------------- 2.129: the floating bars of the bosses (docs/COOP.md, docs/RAIDS.md)
     /// Whether `e` has a floating bar: a boss (an enemy with a `boss` definition: a campaign boss, a guardian, their echoes)

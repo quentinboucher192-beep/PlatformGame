@@ -96,6 +96,19 @@ public:
     }
 
     bool holdsNotifications() const override { return true; }
+    /// 0305: an online invitation shows meanwhile as a small banner clear of the HUD, the banners and this player (none
+    /// over the pause, a choice, the end or a cinematic: the pause's « Invitation reçue » answers it).
+    bool notificationAvoid(std::vector<Rect>& out) const override {
+        if (loadFailed_ || !world_ || catching_ || paused_ || ended_ || choiceOpen_ || unplug_.paused() || world_->cinematic().active() ||
+            world_->state() == WorldState::Intro)
+            return false;
+        hud_.occupied(out);
+        const std::vector<Rect> taken = hudTaken();
+        out.insert(out.end(), taken.begin(), taken.end());
+        for (const Rect& r : {lastBanner_, lastWaitPanel_, Hud::novaOnScreen(*world_, view_), Hud::bossOnScreen(*world_, view_)})
+            if (!r.empty()) out.push_back(r);
+        return true;
+    }
     bool hidesCursor() const override {
         return mounted_ && !loadFailed_ && world_ && !catching_ && !paused_ && !choiceOpen_ && !ended_ && !unplugShown_;
     }
@@ -1094,6 +1107,9 @@ public:
         const bool again = !network && pauseMenu_.restart("Une nouvelle tentative pour toute l'équipe", {}, none);
         const bool leave = pauseMenu_.quit(network ? "Quitter la partie" : "Retour au salon", "",
                                            network ? "Vous revenez au salon" : "La tentative s'arrête pour toute l'équipe");
+        // 0305: an invitation waiting (a raid's test, a friend's room, a clan's raid): answered from here.
+        std::string invLabel, invSub;
+        const bool invitation = invitationRow(g_, invLabel, invSub) && pauseMenu_.invitation(invLabel, invSub);
         if (pauseMenu_.tab() == 0) drawPauseGroup(network);
         else drawPauseSettings(network);
         const bool resume = pauseMenu_.end();
@@ -1101,6 +1117,15 @@ public:
         if (resume) paused_ = false;
         if (again) restart();
         else if (leave) backToLobby();
+        else if (invitation) openInvitations();
+    }
+
+    /// 0305: the invitations still to answer, over the game (online it goes on under them, this player's frames neutral);
+    /// joining one leaves the game for it.
+    void openInvitations() {
+        keysOpen_ = true;  // onResume: back on this row, the keys as they are
+        pauseResumeFocus_ = "coop/pause/invitation";
+        g_.app.pushScene(makeInvitationsReceived(g_, [this](std::unique_ptr<Scene> next) { g_.app.switchScene(std::move(next), 0.3f); }));
     }
 
     /// « Groupe »: the team's numbers, each player (their hearts, « À TERRE », how far from this computer's player

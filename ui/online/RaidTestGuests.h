@@ -42,6 +42,7 @@ public:
         /// "" chosen, sent with the launch; "pending", "accepted", "declined", "expired", "cancelled".
         std::string status;
         int64_t expires = 0;  // a pending invitation: its end (UTC seconds)
+        bool seen = false;    // 0305: the invited player's game has read it (its server's `seen_at`)
         bool playing = false, connected = false;
         bool busy = false;    // a request about it is under way
     };

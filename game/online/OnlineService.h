@@ -39,6 +39,20 @@ public:
         Kind kind = Kind::Info;
         std::string title;
         std::string text;
+        /// 0305: an invitation waiting for an answer (an administrator's test of a raid, a friend's team room, a clan's
+        /// raid): shown during a run too, as a compact banner kept off the HUD (OnlineToasts), and answered from the
+        /// pause (« Invitation reçue »).
+        bool invitation = false;
+    };
+    /// 0305: an invitation still to answer, for the pause's « Invitation reçue » (docs/RAIDS.md §30, docs/COOP.md § 14).
+    struct PendingInvitation {
+        enum class Kind { RaidTest, CoopRoom, ClanRaid };
+        Kind kind = Kind::RaidTest;
+        std::string title;   // French: « Test de L'Horloger », « Salon de Nova », « Raid de clan »
+        std::string from;    // who invites (a player's name, never translated; "" none)
+        std::string detail;  // French: what (the server's sentence), or a level's title (`detailVerbatim`)
+        bool detailVerbatim = false;
+        std::string key;  // the test's id, the room and when it invited, the notification's id (dismissInvitation)
     };
     /// A verified record moved the player on a leaderboard (rank animation, globe glow).
     struct RankChange {
@@ -144,6 +158,29 @@ public:
     /// told once by a toast. Entries as the server writes them (raidTests.ts pendingJson).
     const Json& testInvitations() const { return testInvites_; }
     void noteTestInvitations(const Json& list);
+    /// 0305: the invitations still to answer now, newest kind first (the tests, the rooms, the clans' raids), from what
+    /// was last read: the tests whose 3 minutes are not over by the server's clock, the rooms not started, the clans'
+    /// raids (« invite », « call ») still unread.
+    std::vector<PendingInvitation> pendingInvitations() const;
+    /// 0305: the friends' rooms that invite this player (GET /coop/invitations: its `invitations`), as last read.
+    const Json& coopInvitations() const { return coopInvites_; }
+    /// A screen that read GET /coop/invitations shares the whole answer (the rooms, the tests): each new room is told once.
+    void noteCoopInvitations(const Json& data);
+    /// Reads GET /coop/invitations now (the rooms and the tests). Also read when the invitations' pulse changes.
+    void refreshInvitations(ApiCallback cb = {});
+    /// The unread notifications of a clan's raid that invite (« invite »: a raid in common; « call »: to register), as last read.
+    const Json& clanRaidInvitations() const { return raidInviteNotes_; }
+    /// A notification read on screen (its id): out of clanRaidInvitations() at once.
+    void noteNotificationRead(const std::string& id);
+    /// « Plus tard » on a room's invitation (PendingInvitation::key): no longer offered by the pause until it invites again.
+    void dismissInvitation(const std::string& key) { dismissedInvites_.insert(key); }
+    bool invitationDismissed(const std::string& key) const { return dismissedInvites_.count(key) > 0; }
+    /// Seconds UTC by the server's clock (the skew of its last answer that gave its time).
+    int64_t serverNow() const;
+    /// 0305: the player's activity (GameServices::updatePresence): the invitations' pulse every 4 s while active, 15 s idle.
+    void setPlayerIdle(bool idle) { playerIdle_ = idle; }
+    /// Whether the server answers the invitations' pulse (false: an older server, the slower reads remain).
+    bool pulseAvailable() const { return !pulseOff_; }
 
     // ---------------------------------------------------------- clans (2.66)
     /// The player's clan as last read (GET /clans/me: {clan, invitations, applications}), from the
@@ -318,8 +355,12 @@ public:
 
     // ------------------------------------------------------------ interface
     std::vector<Notification> takeNotifications();
+    /// 0305: only the invitations waiting (Notification::invitation), the others kept for later (a run holds them).
+    std::vector<Notification> takeInvitationNotifications();
     std::vector<RankChange> takeRankChanges();
     void notify(Notification::Kind kind, std::string title, std::string text);
+    /// 0305: an invitation waiting for an answer (Notification::invitation): shown during a run too.
+    void notifyInvitation(std::string title, std::string text);
     /// Something the achievements count happened online ("race_verified"), set by the game.
     std::function<void(const std::string&)> onAchievementEvent;
 
@@ -407,7 +448,19 @@ private:
     std::map<std::string, int> unreadByConversation_;
     std::set<std::string> unreadGroupIds_;  // which of them are groups
     Json testInvites_ = Json::array();       // 2.80
-    std::set<std::string> testInvitesTold_;  // 2.80: the tests whose invitation was told (once each)
+    std::set<std::string> testInvitesTold_;  // 2.80: the invitations told (once each: the test and when it was sent)
+    // 0305: the invitations' pulse (GET /invitations/pulse), the rooms that invite, the clans' raids that invite.
+    float pulseTimer_ = 2.0f;
+    bool pulseBusy_ = false, pulseOff_ = false, playerIdle_ = false, invitesBusy_ = false;
+    std::string invitedAt_;  // the pulse's last `invited_at` ("" none yet)
+    bool pulseKnown_ = false;
+    void pulse();
+    Json coopInvites_ = Json::array();
+    std::set<std::string> coopInvitesTold_;  // the room and when it invited (once each)
+    std::set<std::string> dismissedInvites_;  // dismissInvitation()
+    Json raidInviteNotes_ = Json::array();
+    int64_t skew_ = 0;  // the server's clock minus this computer's (seconds)
+    void noteServerTime(const Json& data);
     std::string openConversation_;
 
     Json myClan_;  // 2.66: GET /clans/me

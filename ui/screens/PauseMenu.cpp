@@ -18,6 +18,7 @@ namespace {
 constexpr Color kCyan{94, 224, 255, 255};
 constexpr Color kGold{255, 205, 110, 255};
 constexpr Color kRed{255, 106, 106, 255};
+constexpr Color kViolet{190, 150, 255, 255};  // 0305: « Invitation reçue »
 constexpr Color kGreen{110, 225, 150, 255};
 constexpr Color kAmber{255, 180, 74, 255};
 constexpr Color kInk{226, 236, 245, 255};
@@ -144,6 +145,7 @@ void PauseMenu::begin(UIContext& ui, InputManager& in, const Spec& spec, float t
     ui_ = &ui;
     in_ = &in;
     gDrawnLast = this;
+    quitTop_ = 0.0f;
     textFrom_ = ui.text().drawCount();
     t_ = t;
     dt_ = dt;
@@ -628,6 +630,7 @@ bool PauseMenu::quit(const std::string& label, const std::string& armedLabel, co
     // Apart from the others: a line over it.
     const float u = L_.unit;
     ui.r().fillRect({r.x, r.y - L_.gap, L_.actions.w - 24.0f * u, std::max(1.0f, u)}, kLine);
+    quitTop_ = r.y - L_.gap;
     const bool act = plate("quit", s, r);
     if (!act) return false;
     if (armedLabel.empty() || armed_) {
@@ -637,6 +640,23 @@ bool PauseMenu::quit(const std::string& label, const std::string& armedLabel, co
     armed_ = true;
     ui.app().resources().playSound("sounds/ui_confirm.wav", 0.4f);
     return false;
+}
+
+bool PauseMenu::invitation(const std::string& label, const std::string& sub) {
+    PlateSpec s;
+    s.label = label;
+    s.sub = sub;
+    s.icon = "coop";
+    s.accent = kViolet;
+    s.subColor = Color{214, 196, 255, 255};
+    const float h = plateHeight(label, sub, false);
+    // After the other actions, above QUITTER's line (measured: none when the column has no room left).
+    if (quitTop_ <= 0.0f || actionsY_ + h > quitTop_ - L_.gap * 0.5f) return false;
+    const auto quit = std::find_if(stops_.begin(), stops_.end(), [](const Stop& st) { return st.id == "quit"; });
+    stops_.insert(quit, Stop{"invitation", true});
+    const Rect r{L_.actions.x, actionsY_, plateWidth(), h};
+    actionsY_ = r.bottom() + L_.gap;
+    return plate("invitation", s, r);
 }
 
 // ------------------------------------------------------------------ the tab

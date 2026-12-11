@@ -117,6 +117,19 @@ Rect spriteOnScreen(ResourceManager& res, const Animator& a, Vec2 feet, bool fli
 }
 }  // namespace
 
+void Hud::occupied(std::vector<Rect>& out) const {
+    auto add = [&out](const Rect& r) {
+        if (!r.empty()) out.push_back(r);
+    };
+    for (const Rect& r : drawn_) add(r);
+    add(teamPanel_);
+    for (const Rect& r : titleRects_) add(r);
+    for (const Rect& r : hintRects_) add(r);
+    for (const Rect& r : hintAvoid_) add(r);
+    for (const Rect& r : labelAvoid_) add(r);
+    for (const BossTag& t : bossTags_) add(t.box);
+}
+
 Rect Hud::novaOnScreen(GameWorld& w, const WorldView& view) {
     const Player& p = w.player();
     if (p.state() == PlayerState::Hidden) return {};

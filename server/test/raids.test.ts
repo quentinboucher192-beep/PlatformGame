@@ -212,6 +212,9 @@ describe("raids: the clan, then each member registers", () => {
         // The raid leader may call the members not registered yet, once while unread.
         const call = await api("POST", `${V}/raids/events/${id}/call`, { token: m[1]!.token });
         expect(call.body.data.notified).toBe(4); // the chief, two officers, the third member
+        // 0305: exactly those told are stamped (their game's pulse shows the call within seconds, even during a run).
+        expect(await countWhere("SELECT COUNT(*) AS n FROM players WHERE invited_at IS NOT NULL AND id IN (SELECT player_id FROM clan_members WHERE clan_id = ?1)", aube.id)).toBe(4);
+        expect(await countWhere("SELECT COUNT(*) AS n FROM players WHERE invited_at IS NOT NULL AND id = ?1", m[1]!.id)).toBe(0);
         expect((await api("POST", `${V}/raids/events/${id}/call`, { token: m[1]!.token })).body.data.notified).toBe(0);
         expect((await api("POST", `${V}/raids/events/${id}/call`, { token: m[2]!.token })).status).toBe(403);
         // A member who leaves the clan loses their registrations to come.
@@ -363,6 +366,9 @@ describe("raids: clan raids", () => {
         expect((await api("POST", `${V}/raids/events/${id}/invites`, { token: aube.mem[0]!.token, body: { tag: "NEBU" } })).status).toBe(403);
         expect((await api("POST", `${V}/raids/events/${id}/invites`, { token: aube.off[0]!.token, body: { tag: "ZZZZ" } })).status).toBe(404);
         expect((await api("POST", `${V}/raids/events/${id}/invites`, { token: aube.off[0]!.token, body: { tag: "nebu" } })).status).toBe(201);
+        // 0305: the invited clan's chief and officers are stamped (their game's pulse), never its plain members.
+        expect(await countWhere("SELECT COUNT(*) AS n FROM players WHERE invited_at IS NOT NULL AND id = ?1", nebu.chief.id)).toBe(1);
+        expect(await countWhere("SELECT COUNT(*) AS n FROM players WHERE invited_at IS NOT NULL AND id = ?1", nebu.mem[0]!.id)).toBe(0);
         expect((await api("POST", `${V}/raids/events/${id}/invites`, { token: aube.off[0]!.token, body: { tag: "NEBU" } })).body.error.code).toBe("ALREADY_INVITED");
         const inv = await api("GET", `${V}/raids`, { token: nebu.chief.token });
         expect(inv.body.data.invitations).toHaveLength(1);

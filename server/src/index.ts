@@ -8,6 +8,7 @@ import * as migration from "./accountMigration";
 import * as backups from "./backups";
 import { login, logout, me, optionalAuth, refresh, register, releaseClosedUsernames, usernameAvailable, type AuthInfo } from "./auth";
 import * as friends from "./friends";
+import * as invitationPulse from "./invitationPulse";
 import * as gifts from "./gifts";
 import * as globe from "./globe";
 import { ApiError, errorResponse, json, log, type Bindings, type Ctx } from "./http";
@@ -231,6 +232,8 @@ route("GET", `${V}/globe/records/{countryCode}`, globe.globeCountryRecords, { vi
 // Friends
 route("GET", `${V}/friends`, (ctx) => friends.listFriends(ctx));
 route("POST", `${V}/presence`, (ctx) => friends.postPresence(ctx));
+// 0305 (invitationPulse.ts): when I was last invited (a test, a coop room, a clan raid), asked every few seconds.
+route("GET", `${V}/invitations/pulse`, (ctx) => invitationPulse.pulse(ctx));
 route("POST", `${V}/friends/request`, (ctx) => friends.requestFriend(ctx));
 route("POST", `${V}/friends/accept`, (ctx) => friends.acceptFriend(ctx));
 route("DELETE", `${V}/friends/{playerId}`, (ctx) => friends.deleteFriend(ctx));
@@ -607,8 +610,11 @@ async function handle(request: Request, env: Bindings, exec: ExecutionContext, r
     }
     // While an import replaces the data, the writes of the players answer 503 (reads go on).
     await backups.assertWritable(ctx);
-    // The health check must work even when D1 (which stores the counters) is down.
-    if (request.method === "GET" && m.route.template !== `${V}/health`) await rateLimit(ctx, RULES.reads, ctx.ip);
+    // The health check must work even when D1 (which stores the counters) is down. The invitations' pulse,
+    // asked every few seconds, is bounded in memory instead (invitationPulse.ts): one D1 write per pulse
+    // would cost a thousand times its read.
+    if (request.method === "GET" && m.route.template !== `${V}/health` && m.route.template !== `${V}/invitations/pulse`)
+        await rateLimit(ctx, RULES.reads, ctx.ip);
     const viewer = m.route.viewer ? await optionalAuth(ctx) : null;
     const response = await m.route.handler(ctx, viewer);
     if (cache && response.status === 200) {

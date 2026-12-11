@@ -80,6 +80,9 @@ public:
     void renderDebug() override;
     /// A run in progress is never disturbed by online notifications (they show afterwards).
     bool holdsNotifications() const override { return true; }
+    /// An online invitation shows meanwhile as a small banner clear of the HUD, Nova and the boss (none over a
+    /// cinematic, a story, a tutorial card or the end of the run).
+    bool notificationAvoid(std::vector<Rect>& out) const override;
     // Pause, results, power choice... are scenes pushed on top: the pointer comes back with them.
     bool hidesCursor() const override { return true; }
 
@@ -98,6 +101,8 @@ public:
     /// 2.48: the same level again as a practice run (hardcore levels).
     void restartPractice();
     void quitToMenu();
+    /// 0305 (the pause's « Invitation reçue »): the run left as QUITTER leaves it (its attempt, its spectators), for `next`.
+    void leaveFor(std::unique_ptr<Scene> next);
     bool editorTest() const { return opt_.editorTest; }
     /// 2.113, the pause's chip and its QUITTER: what kind of run this is.
     bool bossTraining() const { return opt_.bossTraining.has_value(); }
@@ -200,6 +205,8 @@ private:
     std::unique_ptr<GameWorld> world_;
     GameRenderer renderer_;
     Hud hud_;
+    std::vector<Rect> bannerAvoid_;  // notificationAvoid(): what the last frame drew that a banner keeps off
+    bool bannerOk_ = false;
     FpsPill fps_;  // 2.132: « Afficher les FPS »
     std::shared_ptr<ReplayData> lastReplay_;  // exact replay of the finished run (results screen)
     bool mounted_ = false;

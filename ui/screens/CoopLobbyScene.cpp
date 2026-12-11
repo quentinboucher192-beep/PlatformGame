@@ -11,7 +11,7 @@
 // 2.121 (docs/COOP.md § 12, § 14): every level — the campaign planet by planet (locked as in solo, by this
 // PC's progression: in a room, the host's), the community's —; a room public or private (« Salons
 // publics »); the host cancels an invitation; « Invitations reçues » shows each invitation once, and an
-// administrator's invitations to a test of Asterion (« Accepter et rejoindre », « Refuser »).
+// administrator's invitations to a test of a raid (« Accepter et rejoindre », « Refuser »).
 
 #include <algorithm>
 #include <atomic>
@@ -119,7 +119,16 @@ public:
         anim_.setSet(nova_);
         anim_.play("idle", true);
         g_.ui.setFocus("coop/play");
+        if (!joinRoom_.empty()) {
+            // 0305: the pause's « Invitation reçue »: the run left for this room, joined at once (online).
+            mode_ = 2;
+            connectRoom(joinRoom_, 255);
+            joinRoom_.clear();
+        }
     }
+
+    /// 0305 (makeCoopRoomJoin): the online room to join as soon as the lobby opens.
+    void joinOnEnter(std::string room) { joinRoom_ = std::move(room); }
 
     void onExit() override { g_.app.input().setReservedPads({}); }
 
@@ -249,7 +258,8 @@ public:
             return;
         }
         if (!onlineId(l.id) || l.version <= 0 || l.hash.size() != 64) return failRoom("Le niveau de ce salon est illisible.");
-        if (link_->seat() == 0) return failRoom("Ce niveau n'est plus sur ce PC dans cette version.");
+        // 0305: online, the room's level may have been changed by an administrator in the room: the host downloads it too.
+        if (link_->seat() == 0 && mode_ != 2) return failRoom("Ce niveau n'est plus sur ce PC dans cette version.");
         // Missing here (or another version): the host sends it on the local network, Cosmic
         // Online otherwise.
         if (mode_ == 1) {
@@ -463,6 +473,24 @@ public:
                        }));
     }
 
+    /// 0305 (docs/COOP.md « Changer le niveau d'un salon »): an online room not started yet — its host, or an administrator
+    /// seated in it, changes its level (the server checks it as at the room's creation; every player's « Prêt » is reset).
+    bool mayChangeRoomLevel() const {
+        return link_ && coopui::mayChangeRoomLevel(mode_ == 2 && !roomId_.empty(), link_->connected(), link_->lobby(), link_->seat(), g_.online.isAdmin());
+    }
+
+    void changeRoomLevel(const CoopLevel& l) {
+        if (roomId_.empty() || levelBusy_) return;
+        const coopnet::RoomLevel rl = roomLevelOf(l);
+        if (rl == roomLevel_) return;
+        levelBusy_ = true;
+        netError_.clear();
+        g_.online.send("PATCH", "/api/v1/coop/rooms/" + roomId_, coopui::roomLevelPatch(rl), OnlineService::guard(life_, [this](const ApiResult& r) {
+                           levelBusy_ = false;
+                           if (!r.ok) netError_ = r.message.empty() ? "Changement de niveau impossible." : r.message;
+                       }));
+    }
+
     /// 2.121: the players the room invites now (the relay's word; their names from the friends' list).
     std::vector<std::string> roomInvited() const {
         std::vector<std::string> out;
@@ -482,7 +510,7 @@ public:
         return "Un ami";
     }
 
-    /// 2.121: an administrator's invitation to a test of Asterion answered from « Invitations reçues ».
+    /// 2.121: an administrator's invitation to a test of a raid answered from « Invitations reçues ».
     void answerTest(const Json& inv, bool yes) {
         if (answering_) return;
         answering_ = true;
@@ -516,11 +544,11 @@ public:
                 g_.online.get("/api/v1/coop/invitations", OnlineService::guard(life_, [this](const ApiResult& r) {
                     if (!r.ok) return;
                     invitations_ = r.data.value("invitations", Json::array());
-                    // 2.121: an administrator's invitations to a test of Asterion come with them.
+                    // 2.121: an administrator's invitations to a test of a raid come with them.
                     if (const auto it = r.data.find("raid_tests"); it != r.data.end() && it->is_array()) {
                         raidTests_ = *it;
-                        g_.online.noteTestInvitations(raidTests_);
                     }
+                    g_.online.noteCoopInvitations(r.data);  // 0305: the rooms and the tests, for the pause's « Invitation reçue » too
                     if (const int64_t sk = raidui::skewOf(r.data); sk != 0) skew_ = sk;
                 }), false);
             }
@@ -827,8 +855,9 @@ public:
         return y + ui.text().measure(t, FontFace::Bold, ui.s(14)).y + ui.s(10);
     }
 
-    /// A guest of a network room: the room's level (the host chooses it), and how it comes.
-    bool showsRoomLevel() const { return link_ && link_->connected() && link_->seat() > 0 && !roomLevel_.id.empty(); }
+    /// A guest of a network room: the room's level (the host chooses it), and how it comes. 0305: online, everyone's (its
+    /// host's too: an administrator in the room may have changed it).
+    bool showsRoomLevel() const { return link_ && link_->connected() && (link_->seat() > 0 || mode_ == 2) && !roomLevel_.id.empty(); }
 
     void drawLevel(const Rect& box) {
         UIContext& ui = g_.ui;
@@ -837,13 +866,31 @@ public:
         const float in = ui.s(16), x = box.x + in, w = box.w - in * 2.0f;
         float y = heading("NIVEAU", x, box.y + in);
         const bool guest = showsRoomLevel();
-        if (!guest) {
-            // 2.63.5: the campaign's EXTRÊME levels or the community's installed ones (fixed in a room).
+        const bool changer = guest && mayChangeRoomLevel();  // 0305: the host or an administrator in the online room
+        // « Changer de niveau… » at the bottom: in a room, the list's pick goes to the server (changeRoomLevel).
+        auto changeButton = [&] {
+            UIContext::ButtonStyle bs;
+            if (changer) bs.enabled = !levelBusy_ && countOfSource(source_) > 0;
+            // In an online room, the level is the room's; on the local network it follows the host.
+            else bs.enabled = countOfSource(source_) > 1 && !(link_ && mode_ == 2);
+            const std::string t = levelBusy_ ? "Changement du niveau…" : "Changer de niveau…";  // fitted by the button
+            if (cframe::button(ui, "level", {x, box.bottom() - in - ui.s(44), w, ui.s(44)}, t, bs)) {
+                choosingLevel_ = true;
+                int focus = level_;
+                if (changer)
+                    for (size_t i = 0; i < levels_.size(); ++i)
+                        if (levels_[i].id == roomLocal_) focus = static_cast<int>(i);
+                ui.setFocus("coop/levels/" + std::to_string(focus));
+            }
+        };
+        if (!guest || changer) {
+            // 2.63.5: the campaign's EXTRÊME levels or the community's installed ones (fixed in a room; 0305: its list, for
+            // whoever may change the online room's level).
             const Rect tabs{x, y, w, ui.s(40)};
             int src = source_;
-            if (cframe::tabs(ui, "source", tabs, {"Campagne", "Communauté"}, src) && src != source_ && !link_) {
+            if (cframe::tabs(ui, "source", tabs, {"Campagne", "Communauté"}, src) && src != source_ && (!link_ || changer)) {
                 source_ = src;
-                level_ = firstOfSource(source_);
+                if (!link_) level_ = firstOfSource(source_);
             }
             ui.newBadge("source", tabs, "coop.community");  // « NOUVEAU » (2.63.5)
             y = tabs.bottom() + ui.s(12);
@@ -857,6 +904,7 @@ public:
         if (!shown) {
             if (guest) {
                 drawRoomLevelState(x, y, w);
+                if (changer) changeButton();
                 return;
             }
             const std::string m = !levelsLoaded_ ? "Recherche des niveaux…"
@@ -912,14 +960,8 @@ public:
             ui.labelWrapped(rank, {x + ui.s(12), y + ui.s(10)}, w - ui.s(24), 15, Color{201, 179, 255, 255});
             y = rb.bottom() + ui.s(12);
         }
-        if (guest) return;  // the host chooses
-        UIContext::ButtonStyle bs;
-        // In an online room, the level is the room's; on the local network it follows the host.
-        bs.enabled = countOfSource(source_) > 1 && !(link_ && mode_ == 2);
-        if (cframe::button(ui, "level", {x, box.bottom() - in - ui.s(44), w, ui.s(44)}, "Changer de niveau…", bs)) {
-            choosingLevel_ = true;
-            ui.setFocus("coop/levels/" + std::to_string(level_));
-        }
+        if (guest && !changer) return;  // the host chooses
+        changeButton();
     }
 
     /// The room's level not (yet) here: its title, how it comes (with its progress), or why not.
@@ -1399,7 +1441,7 @@ public:
         else drawInvitations(area);
     }
 
-    /// 2.121: « Invitations reçues »: an administrator's invitations to a test of Asterion first (« Accepter et
+    /// 2.121: « Invitations reçues »: an administrator's invitations to a test of a raid first (« Accepter et
     /// rejoindre », « Refuser »), then the rooms of friends (one line each, whatever the times invited).
     void drawInvitations(const Rect& area) {
         UIContext& ui = g_.ui;
@@ -1425,6 +1467,7 @@ public:
         for (size_t i = 0; i < nTests; ++i) {
             const Json& inv = raidTests_[i];
             coopui::TestCard c;
+            c.head = raidtest::testTitle(inv);
             c.admin = jstr(inv.value("admin", Json::object()), "username");
             c.what = raidtest::describe(inv);
             c.state = raidtest::stateText(inv, now, &c.open);
@@ -1524,8 +1567,12 @@ public:
         UIContext::ButtonStyle ps;
         ps.primary = true;
         if (host) {
-            ps.enabled = seats.size() >= 2 && ready >= static_cast<int>(seats.size());
-            const std::string t = "Lancer · " + std::to_string(ready) + " / " + std::to_string(seats.size()) + " prêts";
+            // 0305: online, the room's level here too (an administrator in the room may have changed it).
+            const bool levelHere = mode_ != 2 || room_ == Room::Ready;
+            ps.enabled = seats.size() >= 2 && ready >= static_cast<int>(seats.size()) && levelHere;
+            std::string t = "Lancer · " + std::to_string(ready) + " / " + std::to_string(seats.size()) + " prêts";
+            if (!levelHere)
+                t = room_ == Room::Fetching ? "Niveau en route…" : room_ == Room::Installing ? "Installation…" : room_ == Room::Failed ? "Niveau manquant" : "Vérification…";
             if (cframe::button(ui, "start", {box.right() - bw, rowY, bw, rowH}, t, ps)) link_->startGame(static_cast<int>(seats.size()));
         } else {
             // 2.63.5: « Prêt » only once the room's level is here, in its version.
@@ -1719,6 +1766,7 @@ public:
         Renderer& r = ui.r();
         r.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 200});
         const auto rows = coopPickRows(levels_, source_ == 1, [this](const CoopLevel& l) { return lockOf(l); });
+        const bool roomPick = showsRoomLevel() && mayChangeRoomLevel();  // 0305: a pick changes the online room's level
         const float rowH = ui.s(64), headH = ui.s(40), gap = ui.s(8);
         float contentH = 0.0f;
         for (const CoopPickRow& row : rows) contentH += (row.heading ? headH : rowH) + gap;
@@ -1740,9 +1788,10 @@ public:
                 continue;
             }
             const CoopLevel& l = levels_[static_cast<size_t>(row.level)];
-            if (coopui::drawLevelRow(ui, std::to_string(row.level), {view.x, y, view.w - ui.s(14), rowH}, row, row.level == level_, l.community) &&
-                !row.locked) {
-                level_ = row.level;
+            const bool current = roomPick ? l.id == roomLocal_ : row.level == level_;
+            if (coopui::drawLevelRow(ui, std::to_string(row.level), {view.x, y, view.w - ui.s(14), rowH}, row, current, l.community) && !row.locked) {
+                if (roomPick) changeRoomLevel(l);  // 0305: the online room's level, for every player (the server checks it)
+                else level_ = row.level;
                 choosingLevel_ = false;
                 ui.setFocus("coop/level");
             }
@@ -1802,6 +1851,8 @@ public:
     // 1: the public rooms); the public rooms and an administrator's invitations to a test, as last read.
     std::set<std::string> sending_;
     bool createPublic_ = false, visBusy_ = false, answering_ = false;
+    bool levelBusy_ = false;  // 0305: a change of the room's level on its way
+    std::string joinRoom_;    // 0305: makeCoopRoomJoin
     int onlineList_ = 0;
     Json publicRooms_ = Json::array(), raidTests_ = Json::array();
     std::string answerError_;
@@ -1818,6 +1869,12 @@ std::unique_ptr<Scene> makeCoopLobby(GameServices& g, std::optional<CoopSetup> p
     std::string wanted = level;
     if (wanted.empty() && previous) wanted = previous->levelId;
     return std::make_unique<CoopLobbyScene>(g, std::move(previous), std::move(wanted));
+}
+
+std::unique_ptr<Scene> makeCoopRoomJoin(GameServices& g, const std::string& roomId) {
+    auto lobby = std::make_unique<CoopLobbyScene>(g, std::nullopt, std::string());
+    lobby->joinOnEnter(roomId);
+    return lobby;
 }
 
 }  // namespace cosmic

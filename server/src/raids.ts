@@ -36,6 +36,7 @@ import { bodiesOf, grantTop, rewardsOf } from "./raidRewards";
 import { RESULTS_GRACE_MS, finalizeEvent, requireValidMap, resultSummaries } from "./raidWorld";
 import { HORLOGER_MINUTES, HORLOGER_PUBLIC, HORLOGER_RAID } from "./raidHorlogerCatalog";
 import { RULES, rateLimit } from "./ratelimit";
+import { stampInvited } from "./invitationPulse";
 import { Validator } from "./validate";
 
 export const RAID_FORMATS = {
@@ -766,7 +767,9 @@ export async function inviteClan(ctx: Ctx): Promise<Response> {
         if (cur) throw Errors.conflict("ALREADY_INVITED", cur.status === "accepted" ? `[${target.tag}] participe déjà à ce raid.` : `[${target.tag}] est déjà invité.`);
         throw Errors.conflict("TOO_MANY_INVITATIONS", `${MAX_INVITATIONS} clans invités au plus par raid.`);
     }
-    await notifyPlayers(ctx, await managersOf(db, target.id), me, notifData(e, "invite", { tag: target.tag, from_tag: clan.tag }));
+    const managers = await managersOf(db, target.id);
+    await notifyPlayers(ctx, managers, me, notifData(e, "invite", { tag: target.tag, from_tag: clan.tag }));
+    await stampInvited(ctx, managers, now); // 0305: their games tell it within seconds, even during a run
     return json(ctx, { invited: { id: target.id, tag: target.tag, name: target.name } }, { status: 201 });
 }
 
@@ -1041,6 +1044,19 @@ export async function callMembers(ctx: Ctx): Promise<Response> {
         )
         .bind(clan.id, me, JSON.stringify(notifData(e, "call", { tag: clan.tag })), `raid:call:${id}`, now, id)
         .run();
+    // 0305: the members just told know within seconds (their game's pulse), even during a run.
+    if (r.meta.changes)
+        try {
+            await db
+                .prepare(
+                    `UPDATE players SET invited_at = ?3 WHERE id IN (SELECT n.player_id FROM notifications n
+                       WHERE n.player_id IN (SELECT player_id FROM clan_members WHERE clan_id = ?1) AND n.group_key = ?2 AND n.created_at = ?3)`,
+                )
+                .bind(clan.id, `raid:call:${id}`, now)
+                .run();
+        } catch (e) {
+            log("error", "invited_stamp_failed", { error: e instanceof Error ? e.message : String(e) });
+        }
     return json(ctx, { notified: r.meta.changes });
 }
 

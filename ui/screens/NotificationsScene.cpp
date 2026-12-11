@@ -23,6 +23,7 @@
 #include "ui/widgets/CosmicFrame.h"
 #include "ui/online/OnlineWidgets.h"
 #include "ui/screens/MenuBackground.h"
+#include "game/online/Raids.h"
 #include "ui/screens/AsterionFilm.h"
 #include "ui/screens/Navigation.h"
 #include "ui/screens/OnlineMigration.h"
@@ -104,7 +105,7 @@ public:
     void onEnter() override {
         g_.ui.setFocus("news/back");
         if (g_.online.usable()) g_.checkForUpdate();
-        // 2.80: an administrator's invitations to a test of Asterion, read now (the strip at the top answers them).
+        // 2.80: an administrator's invitations to a test of a raid, read now (the strip at the top answers them).
         if (g_.online.loggedIn())
             g_.online.get("/api/v1/raid-tests/invitations", OnlineService::guard(life_, [this](const ApiResult& r) {
                               if (r.ok && !r.fromCache) g_.online.noteTestInvitations(r.data.value("invitations", Json::array()));
@@ -156,12 +157,18 @@ public:
         }
         y += ui.s(72);
         if (const Json& tests = g_.online.testInvitations(); g_.online.loggedIn() && tests.is_array() && !tests.empty()) {
-            // 2.80: an administrator invites this player to a test of Asterion (3 minutes to answer): the window that answers.
+            // 2.80: an administrator invites this player to a test of a raid (3 minutes to answer): the window that answers.
+            // 0305: the raid named (Asterion or L'Horloger), as the server says it.
             int n = 0;
-            for (const Json& x : tests) n += jstr(x, "status") != "accepted";
-            const std::string t = n > 1    ? std::to_string(n) + " invitations à un test d'Asterion : répondre"
-                                  : n == 1 ? std::string("Un administrateur vous invite à un test d'Asterion : répondre")
-                                           : std::string("Revenir dans le test d'Asterion que vous avez accepté");
+            bool horloger = false;
+            for (const Json& x : tests)
+                if (jstr(x, "status") != "accepted" && ++n == 1) horloger = raids::horlogerTest(x);
+            if (n == 0) horloger = raids::horlogerTest(tests.front());
+            const std::string t = n > 1    ? std::to_string(n) + " invitations à un test de raid : répondre"
+                                  : n == 1 ? std::string(horloger ? "Un administrateur vous invite à un test de L'Horloger : répondre"
+                                                                  : "Un administrateur vous invite à un test d'Asterion : répondre")
+                                           : std::string(horloger ? "Revenir dans le test de L'Horloger que vous avez accepté"
+                                                                  : "Revenir dans le test d'Asterion que vous avez accepté");
             UIContext::ButtonStyle is;
             is.primary = true;
             is.fontSize = ui.fitFont(t, FontFace::Bold, 22, std::min(W, ui.s(900)) - ui.s(24));

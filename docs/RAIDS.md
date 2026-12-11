@@ -2500,12 +2500,44 @@ simulé pour inviter.
 
 ### Recevoir une invitation (`ui/screens/RaidTestInviteScene.cpp`)
 
-L'invité est prévenu par une **notification** (NOTIFICATIONS, catégorie Raid) et, en jeu, par un **message** (lu avec les
-messages non lus, toutes les 30 s ; tenu pendant une partie et montré après, comme les autres). En haut de NOTIFICATIONS,
-**« Un administrateur vous invite à un test d'Asterion : répondre »** (et la notification, « Répondre à l'invitation »)
-ouvre la fenêtre qui dit qui invite, quel test (la branche et la zone, ou les groupes du raid complet et le sien), s'il
-sera invincible et le temps qui reste : **« Accepter et rejoindre »** ou **« Refuser »**. Une invitation dure
-**3 minutes**, ou jusqu'à la fin du test ; l'administrateur voit chaque réponse.
+L'invité est prévenu par une **notification** (NOTIFICATIONS, catégorie Raid) et, en jeu, par un **message**, **tout de
+suite, même en pleine partie** (0305, ci-dessous). En haut de NOTIFICATIONS, **« Un administrateur vous invite à un test
+d'Asterion : répondre »** — ou **« … à un test de L'Horloger : répondre »** : chaque texte nomme **le raid du test**,
+en français comme en anglais — (et la notification, « Répondre à l'invitation ») ouvre la fenêtre qui dit qui invite,
+quel test (le raid, la branche et la zone, ou les groupes du raid complet et le sien), s'il sera invincible et le temps
+qui reste : **« Accepter et rejoindre »** ou **« Refuser »**. Une invitation dure **3 minutes**, ou jusqu'à la fin du
+test ; l'administrateur voit chaque réponse.
+
+Le raid d'un test (`raidOfTest` côté serveur, `raids::horlogerTest` côté jeu) : le champ `raid` de l'invitation s'il
+est là ; sinon le raid choisi dans les réglages d'un raid complet simulé ; sinon la branche de la zone (une branche
+`asterion_…` est Asterion, une autre L'Horloger).
+
+### Prévenu tout de suite, même en pleine partie (0305)
+
+Avant la 0305, l'invitation n'arrivait qu'avec les messages non lus (toutes les 30 s) et restait **tenue jusqu'à la fin
+de la partie** : un joueur en raid ne la voyait qu'après ses 3 minutes. Désormais :
+
+* **Un pouls léger** (`GET /invitations/pulse`, `server/src/invitationPulse.ts`) : le jeu connecté le demande toutes les
+  **4 s** (15 s quand le joueur est inactif). Il ne rend que l'heure de la dernière invitation reçue
+  (`players.invited_at`, lue avec la session, sans autre lecture) et l'heure du serveur ; le jeu ne relit ses
+  invitations que si cette heure a changé. Le serveur la marque à chaque invitation à un test, à un salon coop, à un raid
+  de clan ou à un appel de clan. Limité en mémoire (40 par minute et par joueur, 300 par adresse), sans écriture ; un
+  serveur plus ancien (404) l'éteint, un 429 le fait attendre 30 s.
+* **Un bandeau compact pendant la partie** (`ui/online/OnlineToasts`) : une invitation est montrée **pendant le jeu**
+  (solo, coop, raid), une seule à la fois, placée **là où elle ne couvre rien d'important** — le jeu donne la place de
+  son interface (`Scene::notificationAvoid` : les jauges, les flèches, le joueur, le boss, les bandeaux du raid…) et le
+  bandeau se met dans un coin libre, mesuré ; sans place libre (pause, cinématique, menu du raid, fin…), il attend. Il
+  dit qui invite, à quoi, et « Mettez le jeu en pause pour répondre (« Invitation reçue ») ».
+* **Répondre sans finir la partie** : la pause du jeu solo, de la coop et du raid a une ligne **« Invitation reçue »**
+  (ou « Invitations reçues (n) ») qui ouvre **INVITATIONS REÇUES** : les tests de raid (« Quitter la partie et
+  rejoindre » / « Refuser »), les salons coop (« Quitter la partie et rejoindre » / « Plus tard ») et les raids de clan
+  (« Quitter la partie et voir le raid » / « Ignorer »). Refuser ou attendre laisse la partie continuer ; rejoindre la
+  quitte proprement (un test relayé de l'administrateur se termine pour ses invités).
+* **Couper les notifications « Raid » ne fait plus perdre un test** : l'invitation à un test est toujours marquée et
+  montrée (c'est l'administrateur qui l'attend), seule la notification rangée suit le réglage.
+* **L'administrateur voit si l'invitation est arrivée** : dès que le jeu de l'invité a lu l'invitation
+  (`raid_test_invitations.seen_at`, remis à zéro quand il est réinvité), son état passe de « en attente · 2:31 » à
+  **« reçue par son jeu · 2:31 »**.
 
 **Version** : le test a une **empreinte** (`raid::testFingerprint` : la version du jeu, `kSimulationVersion`,
 `kCoopSimulationVersion` et le titan de chaque branche). Un jeu qui n'a pas la même ne peut pas accepter (« Ce test se
@@ -2566,14 +2598,15 @@ une instance, et **tout rapport qui nomme un test est refusé** (`RAID_TEST_REPO
 | `DELETE …/invitations/{joueur}` | son administrateur | annule, retire du test |
 | `POST /admin/raid-tests/{id}/seat` | son administrateur | sa propre place dans le raid complet |
 | `POST /admin/raid-tests/{id}/end` | son administrateur | termine le test |
-| `GET /raid-tests/invitations` | joueur | ses invitations à répondre (aussi dans `GET /social/unread`) |
+| `GET /raid-tests/invitations` | joueur | ses invitations à répondre (aussi dans `GET /social/unread`) ; marque `seen_at` |
+| `GET /invitations/pulse` | joueur | l'heure de sa dernière invitation reçue (0305) ; limité en mémoire, sans écriture |
 | `POST /raid-tests/{id}/accept`, `…/decline` | l'invité | répond (accepter : la même empreinte) |
 | `GET /raid-tests/{id}/socket` | l'administrateur, un invité qui a accepté | le relais du test |
 
 ### Limites
 
 * Une liaison perdue en cours de test n'est pas reprise automatiquement. L'invité revient par NOTIFICATIONS (« Revenir
-  dans le test d'Asterion que vous avez accepté », tant que le test dure) : il rattrape la partie et retrouve sa place s'il
+  dans le test d'Asterion (ou de L'Horloger) que vous avez accepté », tant que le test dure) : il rattrape la partie et retrouve sa place s'il
   revient dans les 60 s, sinon une place d'un joueur simulé de son groupe. L'administrateur qui perd la sienne plus de
   60 s termine le test pour tous ; il le relance.
 * Rejoindre tard un long raid complet demande de rejouer tous ses pas (la barre du rattrapage le dit).
@@ -2591,6 +2624,11 @@ une instance, et **tout rapport qui nomme un test est refusé** (`RAID_TEST_REPO
   l'administrateur qui change de groupe puis regarde) ; la place de l'invité est bien la sienne.
 * `tests/test_raid_test_guests.cpp` : la fenêtre des invités mesurée en 1280 × 720 et 1920 × 1080, en français et en
   anglais (chaque partie dans la fenêtre, rien ne se chevauche, chaque libellé de bouton ou de case à sa taille).
+* 0305 : `server/test/invitationPulse.test.ts` (le pouls marqué à chaque invitation, même notifications coupées ;
+  `seen_at` ; le raid nommé ; la limite) ; `tests/test_invitations.cpp` (le pouls côté jeu, un serveur ancien, le nom du
+  raid, le bandeau placé hors des zones à éviter et mesuré en français et en anglais, la fenêtre INVITATIONS REÇUES
+  mesurée en quatre tailles, en français et en anglais, au clavier) ; `tests/test_pause_menu.cpp` (la
+  ligne « Invitation reçue » entre « Recommencer » et « Quitter », au clavier, mesurée).
 
 ### Versions
 

@@ -223,9 +223,14 @@ function raidSentence(d: Record<string, unknown>, who: string, count: number): s
             return `${tag} a refusé votre raid commun : ${raid}`;
         case "leader":
             return `Vous êtes le chef de raid de ${tag} pour ${raid}`;
-        // 2.80 (raidTests.ts): an administrator invites me to a test of Asterion (answered in the game).
-        case "test_invite":
-            return `${who} vous invite à un test d'Asterion (${s("title") || "administration"}) : répondez dans les 3 minutes`;
+        // 2.80 (raidTests.ts): an administrator invites me to a test of a raid (answered in the game). 0305: the raid
+        // named (`raid`: Asterion or L'Horloger), the test's kind by `mode` (an older notification: its `title`).
+        case "test_invite": {
+            const kind = d.mode === "zone" ? "une zone" : d.mode === "raid" ? "raid complet simulé" : s("title") || "administration";
+            return d.raid === "horloger"
+                ? `${who} vous invite à un test de L'Horloger (${kind}) : répondez dans les 3 minutes`
+                : `${who} vous invite à un test d'Asterion (${kind}) : répondez dans les 3 minutes`;
+        }
         case "call":
             return `${who} vous invite à vous inscrire : ${raid}`;
         // §52 (docs/RAIDS.md): the event deleted before its start (raids.ts deleteEvent); each game adds its date, at its own time

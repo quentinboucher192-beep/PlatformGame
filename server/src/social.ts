@@ -203,8 +203,10 @@ export async function unread(ctx: Ctx): Promise<Response> {
         groups,
         conversations: perConversation.results,
         latest: latest.results,
-        // 2.80 (raidTests.ts): an administrator's invitations to a test of Asterion, to answer now.
+        // 2.80 (raidTests.ts): an administrator's invitations to a test of a raid, to answer now; 0305: the server's time,
+        // so that the game counts their 3 minutes by its clock.
         raid_test_invitations: await pendingSummary(ctx.env.DB, me),
+        server_time: nowIso(),
     });
 }
 

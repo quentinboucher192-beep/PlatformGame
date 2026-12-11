@@ -12,6 +12,8 @@
 // * Measured at 1280 × 720 and 1920 × 1080, in French and in English: a room's line, an administrator's
 //   invitation to a test of Asterion, a friend's line with « Annuler l'invitation » — each part inside its line
 //   and apart from the others; then the lobby drawn on this PC and online (signed out): no crash.
+// * 0305 (§ 15): who may change an online room's level before its start (its host, an administrator seated in it),
+//   and the body of PATCH /coop/rooms/{id} that does it.
 
 #include <SDL3/SDL.h>
 
@@ -209,6 +211,38 @@ TEST_CASE("coop lobby (2.121): an invitation's line, a public room's, the friend
                         {"invited", Json::array({kB, kC, "not-an-id", kD, kC})}};
     CHECK((coopui::waitingInvites(lobby) == std::vector<std::string>{kC, kD}));
     CHECK(coopui::waitingInvites(Json()).empty());
+}
+
+TEST_CASE("coop lobby (0305): an online room's level changed before its start — its host or an administrator seated in it") {
+    // docs/COOP.md § 15: « Changer de niveau… » shows for the host (place 0) and an administrator seated in the room,
+    // online only, until the relay says the game started; never for a guest, a watcher, the local network or a room
+    // whose relay is not reached. The server checks it all again.
+    const Json open = {{"started", false}, {"level", "sylvanox_01"}};
+    const Json started = {{"started", true}, {"level", "sylvanox_01"}};
+    CHECK(coopui::mayChangeRoomLevel(true, true, open, 0, false));    // the host
+    CHECK(coopui::mayChangeRoomLevel(true, true, open, 2, true));     // an administrator in the room
+    CHECK(!coopui::mayChangeRoomLevel(true, true, open, 1, false));   // a guest
+    CHECK(!coopui::mayChangeRoomLevel(true, true, open, -1, true));   // an administrator watching, not seated
+    CHECK(!coopui::mayChangeRoomLevel(true, true, started, 0, true)); // the game started
+    CHECK(!coopui::mayChangeRoomLevel(false, true, open, 0, true));   // the local network (the host's list, as before)
+    CHECK(!coopui::mayChangeRoomLevel(true, false, open, 0, true));   // the relay not reached
+    CHECK(!coopui::mayChangeRoomLevel(true, true, Json(), 0, true));  // no lobby yet
+    // The body sent: a campaign level by its id and fingerprint, a community level with its published version.
+    coopnet::RoomLevel campaign;
+    campaign.id = "sylvanox_01";
+    campaign.hash = std::string(64, 'a');
+    campaign.title = "Les Ruines";
+    Json body = coopui::roomLevelPatch(campaign);
+    CHECK(body.size() == 1 && body["level"]["source"] == "campaign" && body["level"]["id"] == "sylvanox_01");
+    CHECK(body["level"]["hash"] == std::string(64, 'a') && body["level"]["title"] == "Les Ruines" && !body["level"].contains("version"));
+    coopnet::RoomLevel community;
+    community.source = "community";
+    community.id = kA;
+    community.hash = std::string(64, 'c');
+    community.title = "Le Gouffre";
+    community.version = 3;
+    body = coopui::roomLevelPatch(community);
+    CHECK(body["level"]["source"] == "community" && body["level"]["id"] == kA && body["level"]["version"] == 3);
 }
 
 TEST_CASE("coop lobby (2.121): its lines measured — 1280 × 720, 1920 × 1080, French and English; the lobby drawn") {

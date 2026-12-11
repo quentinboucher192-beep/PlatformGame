@@ -119,7 +119,7 @@ std::string presenceText(const std::string& p) {
 }
 
 const char* kFilters[] = {"all", "admins", "online"};
-const char* kKinds[] = {"all", "role", "challenge", "campaign", "creation", "enemy", "clan", "raid", "gift", "refused"};
+const char* kKinds[] = {"all", "role", "challenge", "campaign", "creation", "enemy", "clan", "coop", "raid", "gift", "refused"};
 
 /// The tabs: Joueurs, Calendrier des défis (2.41), Journal, Sauvegardes, Campagne (2.44), Créations (2.45), Ennemis (2.46),
 /// Clans (2.66), Assets (2.63), Raids (the world events of the clan raids, phase 1), Films (2.81), Cadeaux (rewards given to players),
@@ -1209,6 +1209,14 @@ private:
                     "a publié la course de la machine de " + (level && !level->name.empty() ? level->name : levelId) + " (" + catText + ") : " +
                         formatRunTime(jget<int64_t>(tas, "time_ms", 0)) + (prev > 0 ? " (avant : " + formatRunTime(prev) + ")" : std::string())};
         }
+        // 0305 (coopRooms.ts): an administrator seated in someone else's online room changed its level before the game.
+        if (const Json coop = jfield(e, "coop", Json()); coop.is_object() && action == "admin_coop_level_changed") {
+            auto title = [](const Json& l) { return l.is_object() ? "« " + jstr(l, "title", jstr(l, "id", "?")) + " »" : std::string("« ? »"); };
+            const std::string from = title(jfield(coop, "from", Json())), to = title(jfield(coop, "to", Json()));
+            return {"Coop", ui.theme().warm,
+                    target.empty() ? "a changé le niveau du salon d'un joueur : " + from + " → " + to
+                                   : "a changé le niveau du salon de " + target + " : " + from + " → " + to};
+        }
         // ADMINISTRATION › Raids: a world event created, edited, published, deleted (§52; cancelled before it).
         if (const Json raid = jfield(e, "raid", Json()); raid.is_object()) {
             std::string what = "l'événement mondial " + jstr(raid, "name", "Asterion");
@@ -1493,7 +1501,7 @@ private:
         ui.pushId("log");
         float y = in.y, fh = ui.s(46);
         int kind = kind_;
-        float kr = chips("kind", in.x, y, fh, {"Toutes les actions", "Rôles", "Défis", "Campagne", "Créations", "Ennemis", "Clans", "Raids", "Cadeaux", "Refus"}, kind, in.right());
+        float kr = chips("kind", in.x, y, fh, {"Toutes les actions", "Rôles", "Défis", "Campagne", "Créations", "Ennemis", "Clans", "Coop", "Raids", "Cadeaux", "Refus"}, kind, in.right());
         std::vector<std::string> who{"Tous"};
         for (const auto& a : admins_) who.push_back(jstr(a, "username"));
         int actor = std::min(actor_, static_cast<int>(who.size()) - 1);

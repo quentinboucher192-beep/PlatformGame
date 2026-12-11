@@ -3,10 +3,12 @@
 #include <algorithm>
 #include <cctype>
 #include <chrono>
+#include <cstdlib>
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
 #include "engine/core/Perf.h"
+#include "game/online/Raids.h"
 
 namespace cosmic {
 
@@ -17,6 +19,9 @@ constexpr float kFriendsPollSeconds = 60.0f;
 constexpr float kSocialPollSeconds = 30.0f;
 constexpr float kNotificationsPollSeconds = 60.0f;
 constexpr float kPlaytimeSendSeconds = 120.0f;
+/// 0305: the invitations' pulse (GET /invitations/pulse: on the server, the session's read and nothing else).
+constexpr float kPulseActiveSeconds = 4.0f;
+constexpr float kPulseIdleSeconds = 15.0f;
 
 ApiResult localError(const std::string& code, const std::string& message) {
     ApiResult r;
@@ -198,6 +203,15 @@ void OnlineService::update(float dt) {
         if (friendsTimer_ <= 0.0f) {
             friendsTimer_ = kFriendsPollSeconds;
             refreshFriends();
+        }
+    }
+    // 0305: the invitations' pulse, every 4 s while the player is active (15 s idle): when someone invited this player since
+    // the last one, the invitations are read at once (shown during a run too: OnlineToasts).
+    if (netState_ == OnlineState::Online && loggedIn() && !pulseBusy_ && !pulseOff_) {
+        pulseTimer_ -= dt;
+        if (pulseTimer_ <= 0.0f) {
+            pulseTimer_ = playerIdle_ ? kPulseIdleSeconds : kPulseActiveSeconds;
+            pulse();
         }
     }
     // Unread messages: read on connection, then every 30 seconds.
@@ -1106,6 +1120,15 @@ void OnlineService::resetFriends() {
     giftsOwner_.clear();
     giftsRead_ = false;
     giftsTimer_ = 3.0f;
+    // 0305: another account (or none): its own invitations, from its first pulse.
+    pulseTimer_ = 2.0f;
+    pulseKnown_ = false;
+    pulseOff_ = false;
+    invitedAt_.clear();
+    testInvites_ = Json::array();
+    coopInvites_ = Json::array();
+    raidInviteNotes_ = Json::array();
+    dismissedInvites_.clear();
 }
 
 // ------------------------------------------------------------------- gifts
@@ -1200,18 +1223,38 @@ void OnlineService::noteNotifications(const Json& data) {
             if (jstr(n, "kind") != "raid" || !d.is_object() || jstr(d, "event") != "heart_film" || jstr(d, "event_id").empty()) continue;
             if (filmNoticesSeen_.insert(jstr(n, "id")).second) filmNotices_.push_back(jstr(d, "event_id"));
         }
+    // 0305: a clan's raid that invites (« invite »: a raid in common; « call »: to register), unread: answered from the pause
+    // too (« Invitation reçue »), told even during a run.
+    std::vector<std::string> invites;
+    Json clanInvites = Json::array();
+    bool coopInvite = false;
     if (auto it = data.find("notifications"); it != data.end() && it->is_array())
         for (const auto& n : *it) {
+            const Json d = n.is_object() ? n.value("data", Json::object()) : Json::object();
+            const std::string kind = jstr(n, "kind"), event = d.is_object() ? jstr(d, "event") : std::string();
+            const bool clanInvite = kind == "raid" && (event == "invite" || event == "call") && !jget<bool>(n, "read", false);
+            if (clanInvite) clanInvites.push_back(n);
             std::string at = jstr(n, "created_at");
             if (at.empty() || at <= seen) continue;
-            if (jstr(n, "kind") == "gift") giftsTimer_ = std::min(giftsTimer_, 0.5f);  // a gift arrived: the list follows
+            if (kind == "gift") giftsTimer_ = std::min(giftsTimer_, 0.5f);  // a gift arrived: the list follows
             newest = std::max(newest, at);
-            fresh.push_back(jstr(n, "text"));
+            // The invitations to a test or a room are told by their own reads (their window answers them): never twice.
+            if (kind == "raid" && event == "test_invite") continue;
+            if (kind == "coop_invite") {
+                coopInvite = true;
+                continue;
+            }
+            if (clanInvite) invites.push_back(jstr(n, "text"));
+            else fresh.push_back(jstr(n, "text"));
         }
+    raidInviteNotes_ = std::move(clanInvites);
+    // A room invites (a server without the pulse, or between two pulses): its window's list, told from there.
+    if (coopInvite && !invitesBusy_) refreshInvitations();
     if (newest == seen && !first) return;
     friendNotices_[key] = newest;
     saveFriendNotices();
     if (first) return;  // first reading on this computer: what is there is not "new"
+    for (const std::string& t : invites) notifyInvitation("Raid de clan", t);
     if (fresh.size() == 1) notify(Notification::Kind::Workshop, "Cosmic Online", fresh.front());
     else if (!fresh.empty())
         notify(Notification::Kind::Workshop, std::to_string(unreadNotifications_) + " notifications non lues", fresh.front() + " (et d'autres : NOTIFICATIONS).");
@@ -1467,13 +1510,139 @@ void OnlineService::noteTestInvitations(const Json& list) {
         if (j.is_object() && !jstr(j, "test_id").empty()) kept.push_back(j);
     testInvites_ = std::move(kept);
     for (const Json& j : testInvites_) {
-        const std::string id = jstr(j, "test_id");
+        // Each invitation once (the test and when it was sent: invited again after a refusal, it is told again).
+        const std::string id = jstr(j, "test_id") + "|" + jstr(j, "created_at");
         if (jstr(j, "status") == "accepted" || !testInvitesTold_.insert(id).second) continue;  // accepted: only to come back
         const std::string admin = jstr(j.value("admin", Json::object()), "username");
-        notify(Notification::Kind::Friend, "Invitation à un test d'Asterion",
-               (admin.empty() ? std::string("Un administrateur") : admin) + " vous invite (" + jstr(j, "title", "administration") +
-                   ") : répondez sous 3 minutes dans COOPÉRATION (Invitations reçues) ou NOTIFICATIONS.");
+        const std::string mode = jstr(j, "mode");
+        // 0305: the raid named (Asterion or L'Horloger), the kind of test from its mode (the server's title names the raid too).
+        const std::string what = mode == "zone" ? "une zone" : mode == "raid" ? "raid complet simulé" : jstr(j, "title", "administration");
+        notifyInvitation(raids::horlogerTest(j) ? "Invitation à un test de L'Horloger" : "Invitation à un test d'Asterion",
+                         (admin.empty() ? std::string("Un administrateur") : admin) + " vous invite (" + what +
+                             ") : répondez sous 3 minutes dans COOPÉRATION (Invitations reçues) ou NOTIFICATIONS.");
     }
+}
+
+// ------------------------------------------------------------------ 0305: the invitations
+
+void OnlineService::noteServerTime(const Json& data) {
+    const auto t = raids::parseUtc(jstr(data, "server_time"));
+    if (!t) return;
+    const int64_t local = static_cast<int64_t>(std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count());
+    const int64_t d = *t - local;
+    // A few seconds are the trip itself; beyond a day the clock is not trusted either way.
+    skew_ = std::llabs(d) < 3 || std::llabs(d) > 86400 ? 0 : d;
+}
+
+int64_t OnlineService::serverNow() const {
+    return static_cast<int64_t>(std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count()) + skew_;
+}
+
+void OnlineService::pulse() {
+    pulseBusy_ = true;
+    const std::string owner = tokens_.playerId;
+    call("GET", "/api/v1/invitations/pulse", {}, {}, true, [this, owner](const ApiResult& r) {
+        pulseBusy_ = false;
+        if (owner != tokens_.playerId) return;
+        if (!r.ok) {
+            if (r.status == 404) pulseOff_ = true;  // a server before 0305: the slower reads (30 s, 60 s) remain
+            else if (r.status == 429) pulseTimer_ = 30.0f;
+            return;
+        }
+        noteServerTime(r.data);
+        const std::string at = jstr(r.data, "invited_at");
+        const bool first = !pulseKnown_;
+        if (!first && at == invitedAt_) return;
+        pulseKnown_ = true;
+        invitedAt_ = at;
+        if (first && at.empty()) return;  // never invited
+        // Invited since the last pulse (or before the first one): the rooms and the tests, the clans' raids at once.
+        if (!invitesBusy_) refreshInvitations();
+        if (!notificationsBusy_) refreshNotifications();
+    });
+}
+
+void OnlineService::refreshInvitations(ApiCallback cb) {
+    if (!loggedIn() || !usable()) {
+        if (cb) cb(localError("NOT_LOGGED_IN", "Non connecté."));
+        return;
+    }
+    invitesBusy_ = true;
+    const std::string owner = tokens_.playerId;
+    call("GET", "/api/v1/coop/invitations", {}, {}, true, [this, owner, cb](const ApiResult& r) {
+        invitesBusy_ = false;
+        if (r.ok && owner == tokens_.playerId) noteCoopInvitations(r.data);
+        if (cb) cb(r);
+    });
+}
+
+void OnlineService::noteCoopInvitations(const Json& data) {
+    if (!data.is_object()) return;
+    noteServerTime(data);
+    if (auto it = data.find("raid_tests"); it != data.end() && it->is_array()) noteTestInvitations(*it);
+    const auto it = data.find("invitations");
+    if (it == data.end() || !it->is_array()) return;
+    Json kept = Json::array();
+    for (const Json& j : *it)
+        if (j.is_object() && !jstr(j, "room").empty()) kept.push_back(j);
+    coopInvites_ = std::move(kept);
+    const int64_t now = serverNow();
+    for (const Json& j : coopInvites_) {
+        if (jget<bool>(j, "started", false)) continue;
+        if (!coopInvitesTold_.insert(jstr(j, "room") + "|" + jstr(j, "at")).second) continue;
+        // Told when it is new: sent in the last ten minutes (the game just started, or it came during this session).
+        const auto at = raids::parseUtc(jstr(j, "at"));
+        if (at && now - *at > 600) continue;
+        const std::string host = jstr(j.value("host", Json::object()), "username");
+        notifyInvitation("Invitation à jouer en équipe",
+                         (host.empty() ? std::string("Un ami") : host) + " vous invite dans son salon : " + jstr(j, "title") + ".");
+    }
+}
+
+void OnlineService::noteNotificationRead(const std::string& id) {
+    Json kept = Json::array();
+    for (const Json& n : raidInviteNotes_)
+        if (jstr(n, "id") != id) kept.push_back(n);
+    raidInviteNotes_ = std::move(kept);
+}
+
+std::vector<OnlineService::PendingInvitation> OnlineService::pendingInvitations() const {
+    std::vector<PendingInvitation> out;
+    if (!loggedIn()) return out;
+    const int64_t now = serverNow();
+    for (const Json& j : testInvites_) {
+        if (jstr(j, "status") != "pending") continue;
+        const auto end = raids::parseUtc(jstr(j, "expires_at"));
+        if (end && *end <= now) continue;
+        PendingInvitation p;
+        p.kind = PendingInvitation::Kind::RaidTest;
+        p.key = jstr(j, "test_id");
+        p.title = raids::horlogerTest(j) ? "Test de L'Horloger" : "Test d'Asterion";
+        p.from = jstr(j.value("admin", Json::object()), "username");
+        p.detail = jstr(j, "mode") == "zone" ? "une zone" : "raid complet simulé";
+        out.push_back(std::move(p));
+    }
+    for (const Json& j : coopInvites_) {
+        if (jget<bool>(j, "started", false)) continue;
+        PendingInvitation p;
+        p.key = jstr(j, "room") + "|" + jstr(j, "at");
+        if (dismissedInvites_.count(p.key)) continue;
+        p.kind = PendingInvitation::Kind::CoopRoom;
+        p.title = "Salon en équipe";
+        p.from = jstr(j.value("host", Json::object()), "username");
+        p.detail = jstr(j, "title");
+        p.detailVerbatim = true;
+        out.push_back(std::move(p));
+    }
+    for (const Json& n : raidInviteNotes_) {
+        PendingInvitation p;
+        p.kind = PendingInvitation::Kind::ClanRaid;
+        p.key = jstr(n, "id");
+        p.title = "Raid de clan";
+        p.detail = jstr(n, "text");
+        out.push_back(std::move(p));
+    }
+    return out;
 }
 
 // ---------------------------------------------------------------- interface
@@ -1506,13 +1675,34 @@ void OnlineService::observeBoard(const std::string& boardKey, int myRank, int to
 
 void OnlineService::notify(Notification::Kind kind, std::string title, std::string text) {
     notifications_.push_back({kind, std::move(title), std::move(text)});
-    // Notifications wait during a run: keep enough of them.
-    while (notifications_.size() > 30) notifications_.pop_front();
+    // Notifications wait during a run: keep enough of them (the oldest that is not an invitation goes first).
+    while (notifications_.size() > 30) {
+        auto it = std::find_if(notifications_.begin(), notifications_.end(), [](const Notification& n) { return !n.invitation; });
+        notifications_.erase(it == notifications_.end() ? notifications_.begin() : it);
+    }
+}
+
+void OnlineService::notifyInvitation(std::string title, std::string text) {
+    notify(Notification::Kind::Friend, std::move(title), std::move(text));
+    notifications_.back().invitation = true;
 }
 
 std::vector<OnlineService::Notification> OnlineService::takeNotifications() {
     std::vector<Notification> out(notifications_.begin(), notifications_.end());
     notifications_.clear();
+    return out;
+}
+
+std::vector<OnlineService::Notification> OnlineService::takeInvitationNotifications() {
+    std::vector<Notification> out;
+    for (auto it = notifications_.begin(); it != notifications_.end();) {
+        if (it->invitation) {
+            out.push_back(std::move(*it));
+            it = notifications_.erase(it);
+        } else {
+            ++it;
+        }
+    }
     return out;
 }
 

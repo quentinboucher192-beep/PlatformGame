@@ -11,15 +11,19 @@
 //   room is listed for every connected player (GET /coop/rooms/public) until it is full or its game
 //   starts; anyone may enter it then (coop.ts enterRoom) — never a player blocked by one of its players,
 //   or who blocked one of them, who neither sees it nor enters it.
-// * The invitations of an administrator to a test of Asterion (raidTests.ts) come with the coop's own
+// * The invitations of an administrator to a test of a raid (raidTests.ts) come with the coop's own
 //   (`raid_tests`), so that « Invitations reçues » shows them too.
+// * 0305: the level of a room changes in its lobby (PATCH /coop/rooms/{room} {level}), before its game starts:
+//   by its host, or by an active administrator seated in it (the session's role; the journal of the
+//   administration keeps it when the room is someone else's). Checked like a new room's (coop.ts
+//   readRoomLevel); every seat says « prêt » again, its invitations and their notifications name the new level.
 //
 // The player is always the session's; a room is always asked to its object (its host, its seats, its
 // invitations, its visibility): nothing the game sends about a room is believed.
 
-import { requireAuth } from "./auth";
-import { INVITE_TTL_MS, MAX_PLAYERS, ask, type RoomStatus } from "./coop";
-import { Errors, json, nowIso, readJsonObject, type Ctx } from "./http";
+import { audit, requireAuth } from "./auth";
+import { INVITE_TTL_MS, MAX_PLAYERS, ask, readRoomLevel, type RoomLevel, type RoomStatus } from "./coop";
+import { Errors, json, log, nowIso, readJsonObject, type Ctx } from "./http";
 import { RULES, rateLimit } from "./ratelimit";
 import { pendingSummary } from "./raidTests";
 import { Validator } from "./validate";
@@ -74,8 +78,8 @@ export async function invitations(ctx: Ctx): Promise<Response> {
         if (st.started && !seated.includes(me)) continue;
         out.push({
             room: r.room_id,
-            title: r.title,
-            level: r.level_id,
+            title: st.level?.title ?? r.title, // 0305: the room's level now (its lobby may have changed it)
+            level: st.level?.id ?? r.level_id,
             host: { id: r.host_id, username: r.host },
             started: st.started,
             players: seated.length,
@@ -125,13 +129,75 @@ export async function updateRoom(ctx: Ctx): Promise<Response> {
     const me = auth.player.id;
     await rateLimit(ctx, RULES.coopWrite, "player:" + me);
     const body = await readJsonObject(ctx);
-    const v = new Validator(body, ["visibility"]);
-    const visibility = v.oneOf("visibility", ["public", "private"] as const)!;
+    const v = new Validator(body, ["visibility", "level"]);
+    const visibility = v.oneOf("visibility", ["public", "private"] as const, { optional: true });
+    const level = body.level;
+    if (level !== undefined && (!level || typeof level !== "object" || Array.isArray(level))) v.fail("level", "niveau attendu");
+    if (visibility === undefined && level === undefined) v.fail("visibility", "visibilité ou niveau attendu");
     v.done();
+    if (level !== undefined) return await changeLevel(ctx, auth.player, level as Record<string, unknown>, visibility);
     const { roomId } = await myOpenRoom(ctx, me);
     const st = await ask<RoomStatus & { error?: string }>(ctx.env, roomId, "/visibility", { visibility });
     if (st.error === "started") throw Errors.conflict("ROOM_STARTED", "La partie a déjà commencé.");
     return json(ctx, { room: { id: roomId, visibility: st.visibility ?? visibility } });
+}
+
+/**
+ * 0305: PATCH /coop/rooms/{roomId} {level, visibility?}: another level for the room, before its game starts. Its
+ * host, or an active administrator seated in it (the session's role, never the game's word); anyone else gets
+ * nothing of the room (an outsider: 404; a guest seated in it: 403). The level is checked like a new room's.
+ */
+async function changeLevel(
+    ctx: Ctx,
+    player: { id: string; username: string; role?: string; account_status: string },
+    raw: Record<string, unknown>,
+    visibility: "public" | "private" | undefined,
+): Promise<Response> {
+    const me = player.id;
+    const roomId = ctx.params.roomId ?? "";
+    if (!ID_RE.test(roomId)) throw Errors.notFound("ROOM_NOT_FOUND", "Salon introuvable.");
+    const st = await ask<RoomStatus>(ctx.env, roomId, "/status");
+    if (!st.exists || st.raid || st.test) throw Errors.notFound("ROOM_NOT_FOUND", "Salon introuvable.");
+    const host = st.host === me;
+    const seated = st.seats.some((x) => x.player_id === me && !x.vacant);
+    const admin = player.role === "admin" && player.account_status === "active";
+    if (!host && !seated) throw Errors.notFound("ROOM_NOT_FOUND", "Salon introuvable.");
+    if (!host && !admin) throw Errors.forbidden("NOT_ROOM_HOST", "Seul l'hôte du salon, ou un administrateur présent dans le salon, change le niveau.");
+    if (visibility !== undefined && !host) throw Errors.forbidden("NOT_ROOM_HOST", "Seul l'hôte du salon le rend public ou privé.");
+    if (st.started) throw Errors.conflict("ROOM_STARTED", "La partie a déjà commencé : le niveau ne change plus.");
+    const { info, extreme } = await readRoomLevel(ctx, raw);
+    const res = await ask<RoomStatus & { error?: string; previous?: RoomLevel }>(ctx.env, roomId, "/level", { level: info, extreme });
+    if (res.error === "started") throw Errors.conflict("ROOM_STARTED", "La partie a déjà commencé : le niveau ne change plus.");
+    if (res.error) throw Errors.notFound("ROOM_NOT_FOUND", "Salon introuvable.");
+    let vis = res.visibility ?? "private";
+    if (visibility !== undefined) {
+        const v2 = await ask<RoomStatus & { error?: string }>(ctx.env, roomId, "/visibility", { visibility });
+        vis = v2.visibility ?? visibility;
+    }
+    // Its invitations name the new level (« Invitations reçues », their notifications), never a cancelled one again.
+    try {
+        await ctx.env.DB.batch([
+            ctx.env.DB.prepare("UPDATE coop_invitations SET level_id = ?2, title = ?3 WHERE room_id = ?1 AND status = 'pending'").bind(roomId, info.id, info.title),
+            ctx.env.DB.prepare(
+                `UPDATE notifications SET data = json_set(data, '$.title', ?3, '$.level', ?4)
+                 WHERE player_id IN (SELECT value FROM json_each(?1)) AND group_key = ?2 AND json_valid(data)`,
+            ).bind(JSON.stringify(st.invited ?? []), "coop_invite:" + roomId, info.title, info.id),
+        ]);
+    } catch (e) {
+        log("warn", "coop_level_invitations_failed", { error: e instanceof Error ? e.message : String(e) }); // before migration 0270
+    }
+    if (!host) {
+        // An administrator changed someone else's room: the journal of the administration keeps it.
+        const hostName = await ctx.env.DB.prepare("SELECT username FROM players WHERE id = ?1").bind(st.host).first<{ username: string }>();
+        const brief = (l: RoomLevel | null | undefined) => (l ? { source: l.source, id: l.id, title: l.title, version: l.version ?? null } : null);
+        await audit(ctx, me, "admin_coop_level_changed", {
+            target: st.host,
+            target_username: hostName?.username ?? null,
+            by_username: player.username,
+            coop: { room: roomId, from: brief(res.previous ?? st.level), to: brief(info) },
+        });
+    }
+    return json(ctx, { room: { id: roomId, level: info, extreme, visibility: vis } });
 }
 
 interface PublicRow {

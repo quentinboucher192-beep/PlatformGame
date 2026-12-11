@@ -11,21 +11,36 @@
 
 namespace cosmic::raidtest {
 
+std::string testTitle(const Json& inv) { return raids::horlogerTest(inv) ? "Test de L'Horloger" : "Test d'Asterion"; }
+
 std::string describe(const Json& inv) {
     const std::string mode = jstr(inv, "mode");
+    const bool horloger = raids::horlogerTest(inv);
     const auto c = raid::RelayedTestConfig::fromJson(mode, inv.value("config", Json::object()));
-    if (!c) return "Un test d'Asterion (réglages illisibles pour cette version du jeu : mettez-la à jour).";
-    if (c->fullRaid)
-        // §41: always seven groups, the raid's players spread over them.
-        return "Raid complet simulé : " + std::to_string(c->raidPlayers) + " joueurs en 7 groupes · vous jouez dans le Groupe " +
-               std::to_string(jget<int>(inv, "group", 0) + 1) + " à la place d'un joueur simulé.";
+    if (!c)
+        return horloger ? "Un test de L'Horloger (réglages illisibles pour cette version du jeu : mettez-la à jour)."
+                        : "Un test d'Asterion (réglages illisibles pour cette version du jeu : mettez-la à jour).";
+    const std::string group = std::to_string(jget<int>(inv, "group", 0) + 1);
+    if (c->fullRaid) {
+        // §41: Asterion's players over seven groups; L'Horloger's in groups of 8 (as the test builds them).
+        const int groups = c->groupCount();
+        const std::string players = std::to_string(c->raidPlayers);
+        if (horloger)
+            return groups == 1 ? "L'Horloger, raid complet simulé : " + players + " joueurs en 1 groupe · vous jouez dans le Groupe " + group +
+                                     " à la place d'un joueur simulé."
+                               : "L'Horloger, raid complet simulé : " + players + " joueurs en " + std::to_string(groups) +
+                                     " groupes · vous jouez dans le Groupe " + group + " à la place d'un joueur simulé.";
+        return "Asterion, raid complet simulé : " + players + " joueurs en " + std::to_string(groups) + " groupes · vous jouez dans le Groupe " +
+               group + " à la place d'un joueur simulé.";
+    }
     std::string where = c->branch;
     for (const raid::Branch* b : raid::Branch::testable())
         if (b->id == c->branch) {
             const raid::ZoneInfo* z = b->zone(c->zone == raid::RaidRun::kArmory ? 0 : c->zone);
             where = b->name + " · " + (c->zone == raid::RaidRun::kArmory ? std::string("Vestiaire") : z ? z->name : std::string("?"));
         }
-    return "Une zone : " + where + " · " + std::to_string(c->players) + " places · vous jouez à la place d'un joueur simulé.";
+    return (horloger ? "L'Horloger, une zone : " : "Asterion, une zone : ") + where + " · " + std::to_string(c->players) +
+           " places · vous jouez à la place d'un joueur simulé.";
 }
 
 std::string stateText(const Json& inv, int64_t now, bool* open) {

@@ -45,6 +45,7 @@ import { RULES, rateLimit } from "./ratelimit";
 import { branchMaskOf } from "./raidZones";
 import { heartPackFor, isHeart } from "./raidHeart";
 import { isHorlogerBranch } from "./raidHorlogerCatalog";
+import { stampInvited } from "./invitationPulse";
 import { worldBossPackFor } from "./raidHorloger";
 import { HASH_RE, LEVEL_ID_RE, Validator } from "./validate";
 import {
@@ -357,6 +358,9 @@ interface RoomInfo {
     extreme?: boolean;
 }
 
+/** A team room's level (0305: changed in its lobby too, coopRooms.ts updateRoom). */
+export type RoomLevel = RoomInfo["level"];
+
 /** 2.121: a public room's line of coop_rooms is written again at least this often while somebody is connected. */
 export const ROOM_BEAT_MS = 30_000;
 
@@ -543,6 +547,21 @@ export class CoopRoom extends DurableObject<Bindings> {
                 this.info.visibility = body.visibility === "public" ? "public" : "private";
                 this.lobby();
                 return Response.json(this.status());
+            }
+            case "/level": {
+                // 0305 (coopRooms.ts, the Worker checked the level and who asks: the host, or an administrator seated
+                // here): another level before the game starts. Every seat must say « prêt » again (its game downloads
+                // the level when it is missing); the game, its ranking (writeSession) and the room's line play it.
+                const body = (await request.json()) as { level: RoomInfo["level"]; extreme: boolean };
+                if (!this.info || this.info.raid || this.info.test) return Response.json({ error: "gone" }, { status: 404 });
+                if (this.started) return Response.json({ error: "started" }, { status: 409 });
+                const before = this.info.level;
+                this.info.level = body.level;
+                this.info.extreme = body.extreme === true;
+                for (const seat of this.seats) seat.ready = false;
+                this.syncRoom(true);
+                this.lobby();
+                return Response.json({ ...this.status(), previous: before });
             }
             case "/status":
                 return Response.json(this.status());
@@ -1766,7 +1785,7 @@ export class CoopRoom extends DurableObject<Bindings> {
         const info = this.info;
         if (!info || info.raid || info.test) return;
         const members = this.seats.filter((s) => !s.vacant && s.playerId).map((s) => s.playerId);
-        const key = JSON.stringify([info.visibility ?? "private", members, this.started, this.rules]);
+        const key = JSON.stringify([info.visibility ?? "private", members, this.started, this.rules, info.level.id, info.level.hash]);
         const now = Date.now();
         if (!force && key === this.roomSync.key && now - this.roomSync.at < ROOM_BEAT_MS) return;
         this.roomSync = { key, at: now };
@@ -1777,7 +1796,8 @@ export class CoopRoom extends DurableObject<Bindings> {
                 .prepare(
                     `INSERT INTO coop_rooms (id, host_id, visibility, source, level_id, version, title, extreme, members, players, max_players, started, created_at, seen_at, level_hash, rules)
                      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)
-                     ON CONFLICT (id) DO UPDATE SET visibility = ?3, members = ?9, players = ?10, started = ?12, seen_at = ?14, rules = ?16`,
+                     ON CONFLICT (id) DO UPDATE SET visibility = ?3, source = ?4, level_id = ?5, version = ?6, title = ?7, extreme = ?8, members = ?9, players = ?10,
+                       started = ?12, seen_at = ?14, level_hash = ?15, rules = ?16`,
                 )
                 .bind(info.id, info.host, info.visibility ?? "private", l.source === "community" ? "community" : "campaign", l.id, l.version ?? null, l.title,
                     info.extreme ? 1 : 0, JSON.stringify(members), members.length, MAX_PLAYERS, this.started ? 1 : 0, new Date(info.created).toISOString(),
@@ -1986,10 +2006,23 @@ export async function createRoom(ctx: Ctx): Promise<Response> {
     const body = await readJsonObject(ctx);
     const v = new Validator(body, ["level", "visibility"]);
     const level = body.level as Record<string, unknown> | undefined;
-    if (!level || typeof level !== "object") v.fail("level", "niveau attendu");
+    if (!level || typeof level !== "object" || Array.isArray(level)) v.fail("level", "niveau attendu");
     const visibility = v.oneOf("visibility", ["public", "private"] as const, { optional: true }) ?? "private";
     v.done();
-    const lv = new Validator(level!, ["source", "id", "hash", "title", "version"]);
+    const { info, extreme } = await readRoomLevel(ctx, level!);
+    const roomId = crypto.randomUUID();
+    await ask(ctx.env, roomId, "/create", { id: roomId, host: auth.player.id, host_name: auth.player.username, level: info, visibility, extreme });
+    return json(ctx, { room: { id: roomId, host: auth.player.id, level: info, visibility } }, { status: 201 });
+}
+
+/**
+ * The level of a team room as the game sends it ({source, id, hash, title, version?}), checked the same way
+ * for a new room (createRoom) and a level changed in its lobby (coopRooms.ts updateRoom): a campaign level
+ * by its id and fingerprint (EXTRÊME when that revision has a race), a community level published in that
+ * version with that fingerprint (its title and package size from here, never from the game).
+ */
+export async function readRoomLevel(ctx: Ctx, level: Record<string, unknown>): Promise<{ info: RoomLevel; extreme: boolean }> {
+    const lv = new Validator(level, ["source", "id", "hash", "title", "version"]);
     const source = lv.oneOf("source", ["campaign", "community"] as const)!;
     const id = lv.str("id", { min: 1, max: 64, pattern: source === "community" ? ID_RE : LEVEL_ID_RE })!;
     const hash = lv.str("hash", { min: 64, max: 64, pattern: HASH_RE })!;
@@ -2020,9 +2053,7 @@ export async function createRoom(ctx: Ctx): Promise<Response> {
             .first<{ extreme: number }>();
         extreme = !!rev?.extreme;
     }
-    const roomId = crypto.randomUUID();
-    await ask(ctx.env, roomId, "/create", { id: roomId, host: auth.player.id, host_name: auth.player.username, level: info, visibility, extreme });
-    return json(ctx, { room: { id: roomId, host: auth.player.id, level: info, visibility } }, { status: 201 });
+    return { info, extreme };
 }
 
 /**
@@ -2073,6 +2104,7 @@ export async function invite(ctx: Ctx): Promise<Response> {
         .bind(friend, key, now, auth.player.id, JSON.stringify(data))
         .run();
     if (!again.meta.changes) await notify(ctx, friend, "coop_invite", { actor: auth.player.id, data, groupKey: key });
+    await stampInvited(ctx, [friend], now); // 0305: its game knows within seconds, even during a run
     return json(ctx, { invited: friend });
 }
 

@@ -103,6 +103,15 @@ Civil civilAt(int64_t utcSeconds, int offsetMinutes) {
 
 int64_t wallSeconds(const Civil& c) { return daysFromCivil(c.year, c.month, c.day) * 86400 + c.hour * 3600 + c.minute * 60 + c.second; }
 
+bool horlogerTest(const Json& inv) {
+    const std::string raid = jstr(inv, "raid");
+    if (!raid.empty()) return raid == "horloger";
+    const Json c = inv.value("config", Json::object());
+    if (jstr(inv, "mode") == "raid") return jstr(c, "raid") == "horloger";
+    const std::string branch = jstr(c, "branch");
+    return !branch.empty() && branch.rfind("asterion_", 0) != 0;
+}
+
 std::optional<int64_t> parseUtc(const std::string& s) {
     // YYYY-MM-DDTHH:MM[:SS[.fff]]Z
     if (s.size() < 17 || s.back() != 'Z') return std::nullopt;

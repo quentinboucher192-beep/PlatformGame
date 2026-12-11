@@ -7,6 +7,7 @@
 
 #include <SDL3/SDL.h>
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
@@ -337,6 +338,9 @@ public:
         menu_.resume("Le chrono repart où il s'est arrêté");
         menu_.restart("", {"Segment", "Startpos"}, choice_);
         menu_.quit("Passer le didacticiel", "Confirmer : passer le didacticiel", "Il ne sera plus proposé");
+        // 0305: an invitation waiting (its second line: what, then who — a player's name).
+        if (invitation && menu_.invitation("Invitations reçues (2)", i18n::keep(i18n::tr("Test de L'Horloger") + " · Capitaine_Nebuleuse")))
+            invitationChosen = true;
         if (menu_.tab() == 0) {
             menu_.reserveRows(2, menu_.sectionHeight() + menu_.layout().blockGap);
             menu_.chips({{3, Color::white(), "28/30", "éclats"}, {5, Color::white(), "12", "morts"}, {7, Color::white(), "140", "ennemis vaincus"},
@@ -358,6 +362,8 @@ public:
         ui.popId();
         ui.end();
     }
+
+    bool invitation = false, invitationChosen = false;  // 0305: « Invitation reçue »
 
 private:
     GameServices& g_;
@@ -399,6 +405,46 @@ TEST_CASE("pause menu (2.113): everything at once — the gap, the choice, every
             if (lang == Language::English) {
                 checkEnglish(rig, english);
                 auditEnglish(english, "everything");
+                i18n::stopAudit();
+            }
+        }
+}
+
+TEST_CASE("pause menu (0305): « Invitation reçue » — above QUITTER after the other actions, reached with ↓, nothing over anything") {
+    for (auto [w, h] : {std::pair{1280, 720}, std::pair{1920, 1080}, std::pair{1024, 768}, std::pair{1280, 600}})
+        for (Language lang : {Language::French, Language::English}) {
+            Rig rig(w, h, lang);
+            if (lang == Language::English) i18n::startAudit();
+            auto scene = std::make_unique<FullPause>(*rig.g);
+            FullPause* pause = scene.get();
+            pause->invitation = true;
+            rig.app.pushScene(std::move(scene));
+            rig.app.runFrames(12);
+            std::set<std::string> english;
+            checkPause(rig, "full", "invitation");
+            if (lang == Language::English) checkEnglish(rig, english);
+            // Its place: after REPRENDRE and RECOMMENCER (its choice), before QUITTER (apart, at the bottom of the column).
+            const PauseMenu* m = PauseMenu::drawnLast();
+            CHECK(m != nullptr);
+            if (!m) continue;
+            const std::vector<std::string> stops = m->stopIds();
+            auto at = [&](const std::string& id) { return std::find(stops.begin(), stops.end(), id) - stops.begin(); };
+            CHECK(at("invitation") < static_cast<long>(stops.size()));
+            CHECK(at("restart") < at("invitation") && at("invitation") < at("quit"));
+            Rect inv, quit, restart;
+            CHECK(rig.g->ui.navigableRect("full/invitation", inv) && rig.g->ui.navigableRect("full/quit", quit) &&
+                  rig.g->ui.navigableRect("full/restart", restart));
+            CHECK(inv.y >= restart.bottom() - 0.5f && inv.bottom() <= quit.y + 0.5f);
+            CHECK(within(inv, m->layout().actions));
+            // ↓ from RECOMMENCER reaches it, Entrée chooses it.
+            rig.g->ui.setFocus("full/restart");
+            rig.app.runFrames(2);
+            rig.press(SDL_SCANCODE_DOWN, SDLK_DOWN, 3);
+            CHECK(rig.g->ui.focused("full/invitation"));
+            rig.press(SDL_SCANCODE_RETURN, SDLK_RETURN, 3);
+            CHECK(pause->invitationChosen);
+            if (lang == Language::English) {
+                auditEnglish(english, "invitation", {"Capitaine_Nebuleuse"});
                 i18n::stopAudit();
             }
         }

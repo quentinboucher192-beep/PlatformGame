@@ -3,7 +3,7 @@
 // 2.121: the parts of the co-op lobby (« COOPÉRATION », docs/COOP.md § 12, § 14) that the tests measure:
 // a choice of two (« Privé » / « Public », « Invitations reçues » / « Salons publics ») made of buttons — never
 // a tab bar (the lobby's tab bars already answer the gamepad's shoulders) —, a room's line (an invitation,
-// a public room), an administrator's invitation to a test of Asterion with « Accepter et rejoindre » /
+// a public room), an administrator's invitation to a test of a raid with « Accepter et rejoindre » /
 // « Refuser », a friend's line of « Inviter un ami » with « Annuler l'invitation », and the lines of the
 // level picker (a planet's heading, a level, locked or not). Every text is measured, fitted or shortened,
 // and placed one after the other: nothing overlaps.
@@ -14,6 +14,7 @@
 #include "engine/core/Json.h"
 #include "engine/core/Math.h"
 #include "game/coop/CoopLevels.h"
+#include "game/coop/CoopProtocol.h"
 
 namespace cosmic {
 
@@ -63,8 +64,17 @@ RoomLine publicRoomLine(const Json& room, int rules, HashOf campaignHash);
 /// cancels each one's invitation from a free place of the lobby.
 std::vector<std::string> waitingInvites(const Json& lobby);
 
-/// An administrator's invitation to a test of Asterion in « Invitations reçues ».
+/// 0305 (docs/COOP.md § 15): « Changer de niveau… » in an online room (`online`: a room of Cosmic Online, `connected`
+/// to its relay) as long as its lobby (the relay's LOBBY) does not say it started — for its host (place 0) or an
+/// administrator seated in it. Only what the button shows: the server checks it again (the session's role, the room's
+/// host and places, never this game's word).
+bool mayChangeRoomLevel(bool online, bool connected, const Json& lobby, int seat, bool admin);
+/// The body of PATCH /coop/rooms/{id} that gives the room `level` (a community level with its published version).
+Json roomLevelPatch(const coopnet::RoomLevel& level);
+
+/// An administrator's invitation to a test of a raid in « Invitations reçues ».
 struct TestCard {
+    std::string head = "Test d'Asterion";  // 0305: raidtest::testTitle (« Test de L'Horloger »), French
     std::string admin;  // the administrator's name (never translated)
     std::string what;   // raidtest::describe
     std::string state;  // raidtest::stateText

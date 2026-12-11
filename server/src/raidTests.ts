@@ -31,6 +31,7 @@ import { notify } from "./notifications";
 import { RULES, rateLimit } from "./ratelimit";
 import { Validator, likePrefix, normalizeUsername, paging, queryString } from "./validate";
 import { HORLOGER_RAID } from "./raidHorlogerCatalog";
+import { stampInvited } from "./invitationPulse";
 
 /** An invitation is valid this long (or until the test ends). */
 export const INVITE_TTL_MS = 3 * 60 * 1000;
@@ -73,6 +74,8 @@ interface InvitationRow {
     created_at: string;
     expires_at: string;
     answered_at: string | null;
+    /** 0305: when the invited player's game first received the invitation. */
+    seen_at?: string | null;
     username: string | null;
     role: string | null;
 }
@@ -91,6 +94,8 @@ function invitationJson(r: InvitationRow, now: string) {
         created_at: r.created_at,
         expires_at: r.expires_at,
         answered_at: r.answered_at,
+        // 0305: the invited player's game has it (its banner, its window): « reçue par son jeu ».
+        seen_at: r.seen_at ?? null,
     };
 }
 
@@ -108,9 +113,29 @@ function testJson(t: TestRow) {
     };
 }
 
-/** « une zone » / « raid complet simulé »: what the invitation says of the test (never a text of the game). */
-function summary(mode: Mode): string {
-    return mode === "zone" ? "une zone" : "raid complet simulé";
+type RaidId = "asterion" | typeof HORLOGER_RAID;
+
+/**
+ * The raid a test plays: the whole raid's simulation names it (`raid`, absent: Asterion); a zone, by its
+ * branch (Asterion's are « asterion_* »; the Horloger's worlds « horloger_* » and its trial arenas « essai_* »).
+ */
+export function raidOfTest(mode: Mode, config: Record<string, unknown>): RaidId {
+    if (mode === "raid") return config.raid === HORLOGER_RAID ? HORLOGER_RAID : "asterion";
+    const branch = typeof config.branch === "string" ? config.branch : "";
+    return branch.startsWith("asterion_") || branch === "" ? "asterion" : HORLOGER_RAID;
+}
+
+/** « Asterion », « L'Horloger »: the raid's name as the game shows it. */
+function raidName(raid: RaidId): string {
+    return raid === HORLOGER_RAID ? "L'Horloger" : "Asterion";
+}
+
+/**
+ * « Asterion · une zone », « L'Horloger · raid complet simulé »: what the invitation says of the test (never a
+ * text of the game; a game before 0305 shows it as it is, a newer one reads `raid` and `mode`).
+ */
+function summary(mode: Mode, raid: RaidId): string {
+    return `${raidName(raid)} · ${mode === "zone" ? "une zone" : "raid complet simulé"}`;
 }
 
 /**
@@ -254,7 +279,7 @@ export async function create(ctx: Ctx): Promise<Response> {
         id,
         host: me,
         host_name: auth.player.username,
-        level: { source: "raid_test", id: "raid_test", hash: fingerprint, title: config.raid === HORLOGER_RAID ? "Test de L'Horloger" : "Test d'Asterion" },
+        level: { source: "raid_test", id: "raid_test", hash: fingerprint, title: raidOfTest(mode!, config) === HORLOGER_RAID ? "Test de L'Horloger" : "Test d'Asterion" },
         test: { test_id: id, groups, seats, invincible: config.invincible === true },
     });
     const row = (await testOf(ctx, id))!;
@@ -381,7 +406,7 @@ export async function invite(ctx: Ctx): Promise<Response> {
         .prepare(
             `INSERT INTO raid_test_invitations (test_id, player_id, group_no, invincible, status, created_at, expires_at)
              VALUES (?1, ?2, ?3, ?4, 'pending', ?5, ?6)
-             ON CONFLICT (test_id, player_id) DO UPDATE SET group_no = ?3, invincible = ?4, status = 'pending', created_at = ?5, expires_at = ?6, answered_at = NULL
+             ON CONFLICT (test_id, player_id) DO UPDATE SET group_no = ?3, invincible = ?4, status = 'pending', created_at = ?5, expires_at = ?6, answered_at = NULL, seen_at = NULL
              WHERE raid_test_invitations.status IN ('declined', 'expired', 'cancelled')
                 OR (raid_test_invitations.status = 'pending' AND raid_test_invitations.expires_at < ?5)`,
         )
@@ -389,7 +414,11 @@ export async function invite(ctx: Ctx): Promise<Response> {
         .run();
     if (!res.meta.changes) throw Errors.conflict("RAID_TEST_ALREADY_INVITED", "Ce joueur est déjà invité à ce test.");
     await ask(ctx.env, t.id, "/test-place", { player_id: target, group, invincible });
-    await notify(ctx, target, "raid", { actor: me, data: { event: "test_invite", test_id: t.id, mode: t.mode, title: summary(t.mode) } });
+    // Told within seconds (its game's pulse), even when it muted the notifications of the raids: the invitation is
+    // answered from the game (its banner, its pause menu, COOPÉRATION), the notification is only its trace in the list.
+    await stampInvited(ctx, [target], now);
+    const raid = raidOfTest(t.mode, JSON.parse(t.config) as Record<string, unknown>);
+    await notify(ctx, target, "raid", { actor: me, data: { event: "test_invite", test_id: t.id, mode: t.mode, raid, title: summary(t.mode, raid) } });
     const row = (await invitationsOf(ctx, t.id)).find((r) => r.player_id === target)!;
     return json(ctx, { invitation: invitationJson(row, now) }, { status: 201 });
 }
@@ -486,6 +515,7 @@ interface PendingRow {
     admin_id: string;
     admin_name: string | null;
     status: "pending" | "accepted";
+    seen_at: string | null;
 }
 
 /**
@@ -493,28 +523,53 @@ interface PendingRow {
  * open (a game that lost its link, or was closed, comes back to it from the same window).
  */
 export async function pendingFor(db: D1Database, me: string, limit = 5): Promise<PendingRow[]> {
+    let rows: PendingRow[];
+    const now = nowIso();
     try {
-        const rows = await db
-            .prepare(
-                `SELECT i.test_id, t.mode, t.config, t.fingerprint, i.group_no, i.invincible, i.created_at, i.expires_at, i.status, t.admin_id, p.username AS admin_name
-                 FROM raid_test_invitations i JOIN raid_tests t ON t.id = i.test_id LEFT JOIN players p ON p.id = t.admin_id
-                 WHERE i.player_id = ?1 AND ((i.status = 'pending' AND i.expires_at >= ?2) OR i.status = 'accepted') AND t.status = 'open'
-                 ORDER BY i.created_at DESC LIMIT ?3`,
-            )
-            .bind(me, nowIso(), limit)
-            .all<PendingRow>();
-        return rows.results;
+        rows = (
+            await db
+                .prepare(
+                    `SELECT i.test_id, t.mode, t.config, t.fingerprint, i.group_no, i.invincible, i.created_at, i.expires_at, i.status, i.seen_at, t.admin_id,
+                            p.username AS admin_name
+                     FROM raid_test_invitations i JOIN raid_tests t ON t.id = i.test_id LEFT JOIN players p ON p.id = t.admin_id
+                     WHERE i.player_id = ?1 AND ((i.status = 'pending' AND i.expires_at >= ?2) OR i.status = 'accepted') AND t.status = 'open'
+                     ORDER BY i.created_at DESC LIMIT ?3`,
+                )
+                .bind(me, now, limit)
+                .all<PendingRow>()
+        ).results;
     } catch {
-        return []; // before migration 0195
+        return []; // before migrations 0195 / 0305
     }
+    // 0305: my game has them now (only ever my own game asks for my invitations): the administrator sees
+    // « reçue par son jeu ». Written once per invitation.
+    const unseen = rows.filter((r) => r.status === "pending" && !r.seen_at).map((r) => r.test_id);
+    if (unseen.length) {
+        try {
+            await db
+                .prepare(
+                    `UPDATE raid_test_invitations SET seen_at = ?3 WHERE player_id = ?1 AND test_id IN (SELECT value FROM json_each(?2))
+                       AND status = 'pending' AND seen_at IS NULL`,
+                )
+                .bind(me, JSON.stringify(unseen), now)
+                .run();
+            for (const r of rows) if (unseen.includes(r.test_id)) r.seen_at = now;
+        } catch {
+            // the invitations are given all the same
+        }
+    }
+    return rows;
 }
 
 function pendingJson(r: PendingRow) {
+    const config = JSON.parse(r.config) as Record<string, unknown>;
+    const raid = raidOfTest(r.mode, config);
     return {
         test_id: r.test_id,
         mode: r.mode,
-        title: summary(r.mode),
-        config: JSON.parse(r.config) as Record<string, unknown>,
+        raid,
+        title: summary(r.mode, raid),
+        config,
         fingerprint: r.fingerprint,
         group: r.group_no,
         invincible: r.invincible === 1,

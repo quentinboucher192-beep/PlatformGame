@@ -79,6 +79,10 @@ public:
     /// QUITTER at the bottom of the column. `armedLabel` empty: at once; else a first press arms it (its label
     /// becomes `armedLabel`), a second one confirms. `consequence`: the line under it. True when it must happen now.
     bool quit(const std::string& label, const std::string& armedLabel, const std::string& consequence);
+    /// 0305, after quit(): « Invitation reçue » (an invitation waiting for an answer: a test, a room, a clan's raid) above
+    /// QUITTER, after the other actions; `sub` its second line, as given (already displayed text: i18n::keep). Not drawn,
+    /// and not a stop, when the column has no room left for it. True when chosen.
+    bool invitation(const std::string& label, const std::string& sub);
     bool armed() const { return armed_; }
 
     // ------------------------------------------------------------ the tab
@@ -229,6 +233,7 @@ private:
     bool opening_ = false, firstFrame_ = false;  // open() called / this frame is its first
     std::string pendingFocus_;  // given at the next frame, before the widgets (a tab changed under a row)
     float actionsY_ = 0.0f;     // the left column's cursor
+    float quitTop_ = 0.0f;      // the line over QUITTER (0305: invitation() stays above it)
     Rect titleBox_, chipBox_;
     uint64_t textFrom_ = 0, textTo_ = 0;
     std::vector<Rect> tabBoxes_;

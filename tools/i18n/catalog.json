@@ -1387,6 +1387,18 @@
    ]
   },
   {
+   "fr": "a changé le niveau du salon d'un joueur : {0} → {1}",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a changé le niveau du salon de {0} : {1} → {2}",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "a choisi le défi {0} : {1}",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -6360,9 +6372,27 @@
    ]
   },
   {
+   "fr": "Asterion, raid complet simulé : {0} joueurs en {1} groupes · vous jouez dans le Groupe {2} à la place d'un joueur simulé.",
+   "where": [
+    "ui/screens/RaidTestAnswer.cpp"
+   ]
+  },
+  {
    "fr": "Asterion, torse. Ses quatre plaques brisées ouvrent la cage du cœur ; il faut plusieurs groupes.",
    "where": [
     "data/raids/asterion/torse/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Asterion, une zone :",
+   "where": [
+    "ui/screens/RaidTestAnswer.cpp"
+   ]
+  },
+  {
+   "fr": "Asterion, une zone : {0} · {1} places · vous jouez à la place d'un joueur simulé.",
+   "where": [
+    "ui/screens/RaidTestAnswer.cpp"
    ]
   },
   {
@@ -8704,7 +8734,8 @@
   {
    "fr": "Aucune invitation en attente.",
    "where": [
-    "ui/screens/ProjectsScene.cpp"
+    "ui/screens/ProjectsScene.cpp",
+    "ui/screens/RaidTestInviteScene.cpp"
    ]
   },
   {
@@ -16043,6 +16074,18 @@
    ]
   },
   {
+   "fr": "Changement de niveau impossible.",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Changement du niveau…",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "Changement impossible.",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -21288,6 +21331,12 @@
    "fr": "Conversation privée",
    "where": [
     "ui/screens/SocialScene.cpp"
+   ]
+  },
+  {
+   "fr": "Coop",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -31083,6 +31132,7 @@
     "game/gameplay/entities/HazardEntities.cpp",
     "game/gameplay/entities/ZoneEntities.cpp",
     "game/online/AdminView.cpp",
+    "ui/online/RaidTestGuests.cpp",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/RaidEventScene.cpp",
     "ui/screens/RaidResultsScene.cpp",
@@ -31164,12 +31214,6 @@
    "fr": "En attente du serveur.",
    "where": [
     "ui/screens/RaidContribScene.cpp"
-   ]
-  },
-  {
-   "fr": "en attente · {0}",
-   "where": [
-    "ui/online/RaidTestGuests.cpp"
    ]
   },
   {
@@ -42040,6 +42084,7 @@
     "ui/screens/CollectionScene.cpp",
     "ui/screens/CommunityPublishScene.cpp",
     "ui/screens/ContentManagerScene.cpp",
+    "ui/screens/CoopLobbyParts.cpp",
     "ui/screens/CoopLobbyParts.h",
     "ui/screens/CoopLobbyScene.cpp",
     "ui/screens/GameScene.cpp",
@@ -42060,6 +42105,7 @@
     "ui/screens/RaidResultsScene.cpp",
     "ui/screens/RaidRosterScene.cpp",
     "ui/screens/RaidTestAnswer.cpp",
+    "ui/screens/RaidTestInviteScene.cpp",
     "ui/screens/ReplayCompareSetupScene.cpp",
     "ui/screens/ReplayScene.cpp",
     "ui/screens/ResultsScene.cpp",
@@ -42302,6 +42348,12 @@
    "fr": "IGNIVORE, LE SERPENT DE FEU",
    "where": [
     "data/enemies/ignivore.json"
+   ]
+  },
+  {
+   "fr": "Ignorer",
+   "where": [
+    "ui/screens/RaidTestInviteScene.cpp"
    ]
   },
   {
@@ -44150,13 +44202,20 @@
   {
    "fr": "Invitation reçue",
    "where": [
-    "ui/screens/ClanScene.cpp"
+    "ui/screens/ClanScene.cpp",
+    "ui/screens/RaidTestInviteScene.cpp"
    ]
   },
   {
    "fr": "Invitation révoquée.",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Invitation à jouer en équipe",
+   "where": [
+    "game/online/OnlineService.cpp"
    ]
   },
   {
@@ -44173,6 +44232,18 @@
   },
   {
    "fr": "Invitation à un test d'Asterion",
+   "where": [
+    "game/online/OnlineService.cpp"
+   ]
+  },
+  {
+   "fr": "INVITATION À UN TEST DE L'HORLOGER",
+   "where": [
+    "ui/screens/RaidTestInviteScene.cpp"
+   ]
+  },
+  {
+   "fr": "Invitation à un test de L'Horloger",
    "where": [
     "game/online/OnlineService.cpp"
    ]
@@ -44214,9 +44285,22 @@
    ]
   },
   {
+   "fr": "INVITATIONS REÇUES",
+   "where": [
+    "ui/screens/RaidTestInviteScene.cpp"
+   ]
+  },
+  {
    "fr": "Invitations reçues ({0})",
    "where": [
-    "ui/screens/CoopLobbyScene.cpp"
+    "ui/screens/CoopLobbyScene.cpp",
+    "ui/screens/RaidTestInviteScene.cpp"
+   ]
+  },
+  {
+   "fr": "INVITATIONS À UN TEST DE RAID",
+   "where": [
+    "ui/screens/RaidTestInviteScene.cpp"
    ]
   },
   {
@@ -46660,6 +46744,30 @@
    ]
   },
   {
+   "fr": "L'Horloger, raid complet simulé : {0} joueurs en 1 groupe · vous jouez dans le Groupe {1} à la place d'un joueur simulé.",
+   "where": [
+    "ui/screens/RaidTestAnswer.cpp"
+   ]
+  },
+  {
+   "fr": "L'Horloger, raid complet simulé : {0} joueurs en {1} groupes · vous jouez dans le Groupe {2} à la place d'un joueur simulé.",
+   "where": [
+    "ui/screens/RaidTestAnswer.cpp"
+   ]
+  },
+  {
+   "fr": "L'Horloger, une zone :",
+   "where": [
+    "ui/screens/RaidTestAnswer.cpp"
+   ]
+  },
+  {
+   "fr": "L'Horloger, une zone : {0} · {1} places · vous jouez à la place d'un joueur simulé.",
+   "where": [
+    "ui/screens/RaidTestAnswer.cpp"
+   ]
+  },
+  {
    "fr": "L'HYDRE DE GIVRE",
    "where": [
     "data/enemies/frost_hydra.json"
@@ -48901,6 +49009,12 @@
    "fr": "La partie a atteint sa durée maximale (2 h).",
    "where": [
     "game/coop/NetCoopLink.cpp"
+   ]
+  },
+  {
+   "fr": "La partie a déjà commencé : le niveau ne change plus.",
+   "where": [
+    "server/src/coopRooms.ts"
    ]
   },
   {
@@ -60480,6 +60594,12 @@
    ]
   },
   {
+   "fr": "Mettez le jeu en pause pour répondre (« Invitation reçue »).",
+   "where": [
+    "ui/online/OnlineToasts.h"
+   ]
+  },
+  {
    "fr": "Mettez le jeu à jour : un compte est maintenant lié à un seul ordinateur (version 2.47).",
    "where": [
     "server/src/devices.ts"
@@ -60953,6 +61073,8 @@
     "game/levels/ObjectTypes.cpp",
     "game/online/OnlineCoop.cpp",
     "game/online/OnlineRecord.cpp",
+    "game/online/OnlineService.cpp",
+    "game/online/Raids.cpp",
     "ui/screens/AdminRaids.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/AdminScene.cpp",
@@ -63317,7 +63439,8 @@
   {
    "fr": "niveau attendu",
    "where": [
-    "server/src/coop.ts"
+    "server/src/coop.ts",
+    "server/src/coopRooms.ts"
    ]
   },
   {
@@ -63432,7 +63555,8 @@
   {
    "fr": "Niveau du salon",
    "where": [
-    "ui/screens/CoopLobbyScene.cpp"
+    "ui/screens/CoopLobbyScene.cpp",
+    "ui/screens/RaidTestInviteScene.cpp"
    ]
   },
   {
@@ -73048,6 +73172,7 @@
     "game/tas/TasAdvice.cpp",
     "ui/screens/GiftsScene.cpp",
     "ui/screens/OnlineMigration.cpp",
+    "ui/screens/RaidTestInviteScene.cpp",
     "ui/screens/RewardsScene.cpp"
    ]
   },
@@ -77027,6 +77152,24 @@
    ]
   },
   {
+   "fr": "Quitter la partie et rejoindre",
+   "where": [
+    "ui/screens/RaidTestInviteScene.cpp"
+   ]
+  },
+  {
+   "fr": "Quitter la partie et revenir dans le test",
+   "where": [
+    "ui/screens/RaidTestInviteScene.cpp"
+   ]
+  },
+  {
+   "fr": "Quitter la partie et voir le raid",
+   "where": [
+    "ui/screens/RaidTestInviteScene.cpp"
+   ]
+  },
+  {
    "fr": "Quitter le clan ? Le rôle de chef passera à {0}.",
    "where": [
     "ui/screens/ClanScene.cpp"
@@ -77623,13 +77766,8 @@
   {
    "fr": "raid complet simulé",
    "where": [
-    "server/src/raidTests.ts"
-   ]
-  },
-  {
-   "fr": "Raid complet simulé : {0} joueurs en 7 groupes · vous jouez dans le Groupe {1} à la place d'un joueur simulé.",
-   "where": [
-    "ui/screens/RaidTestAnswer.cpp"
+    "game/online/OnlineService.cpp",
+    "server/src/notifications.ts"
    ]
   },
   {
@@ -77658,6 +77796,12 @@
    ]
   },
   {
+   "fr": "Raid de clan",
+   "where": [
+    "game/online/OnlineService.cpp"
+   ]
+  },
+  {
    "fr": "Raid de clan Asterion",
    "where": [
     "ui/screens/ChallengeRewardsUi.cpp",
@@ -77680,6 +77824,18 @@
    "fr": "Raid de clan « {0} », en instances de 8 joueurs.",
    "where": [
     "ui/screens/BossStatsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Raid de clan · inscription",
+   "where": [
+    "ui/screens/RaidTestInviteScene.cpp"
+   ]
+  },
+  {
+   "fr": "Raid de clan · invitation",
+   "where": [
+    "ui/screens/RaidTestInviteScene.cpp"
    ]
   },
   {
@@ -80221,6 +80377,12 @@
    ]
   },
   {
+   "fr": "Rejoindre le salon",
+   "where": [
+    "ui/screens/RaidTestInviteScene.cpp"
+   ]
+  },
+  {
    "fr": "Rejoindre mon groupe",
    "where": [
     "ui/screens/RaidTitanScene.cpp"
@@ -80230,6 +80392,12 @@
    "fr": "Rejoindre mon groupe · {0}",
    "where": [
     "ui/screens/RaidTitanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Rejoindre sera possible après cette partie (COOPÉRATION, NOTIFICATIONS) : vous pouvez déjà refuser un test ou remettre une invitation à plus tard.",
+   "where": [
+    "ui/screens/RaidTestInviteScene.cpp"
    ]
   },
   {
@@ -82516,6 +82684,12 @@
    ]
   },
   {
+   "fr": "Revenir dans le test de L'Horloger que vous avez accepté",
+   "where": [
+    "ui/screens/NotificationsScene.cpp"
+   ]
+  },
+  {
    "fr": "Revenir sur mon âme",
    "where": [
     "ui/screens/DownedView.cpp"
@@ -82636,6 +82810,12 @@
    "fr": "reçue le {0}",
    "where": [
     "ui/screens/ClanScene.cpp"
+   ]
+  },
+  {
+   "fr": "reçue par son jeu",
+   "where": [
+    "ui/online/RaidTestGuests.cpp"
    ]
   },
   {
@@ -84516,6 +84696,12 @@
    ]
   },
   {
+   "fr": "Répondez sans attendre la fin de la partie : rejoindre quitte la partie en cours, refuser ou attendre la laisse continuer.",
+   "where": [
+    "ui/screens/RaidTestInviteScene.cpp"
+   ]
+  },
+  {
    "fr": "Répondre",
    "where": [
     "editors/level_editor/LevelEditorChat.cpp",
@@ -85862,6 +86048,18 @@
    "fr": "Salle instable : son cadran change sa règle toutes les 12 s (accélération, ralenti, figé, heure juste). La prochaine règle s'affiche avant de s'appliquer.",
    "where": [
     "data/raids/horloger/cadran/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Salon en équipe",
+   "where": [
+    "game/online/OnlineService.cpp"
+   ]
+  },
+  {
+   "fr": "Salon en équipe en ligne · la partie n'a pas commencé",
+   "where": [
+    "ui/screens/RaidTestInviteScene.cpp"
    ]
   },
   {
@@ -88399,6 +88597,18 @@
    "fr": "Seul l'auteur peut publier une nouvelle version.",
    "where": [
     "server/src/community.ts"
+   ]
+  },
+  {
+   "fr": "Seul l'hôte du salon le rend public ou privé.",
+   "where": [
+    "server/src/coopRooms.ts"
+   ]
+  },
+  {
+   "fr": "Seul l'hôte du salon, ou un administrateur présent dans le salon, change le niveau.",
+   "where": [
+    "server/src/coopRooms.ts"
    ]
   },
   {
@@ -94917,13 +95127,17 @@
   {
    "fr": "Test d'Asterion",
    "where": [
-    "ui/screens/CoopLobbyParts.cpp"
+    "game/online/OnlineService.cpp",
+    "ui/screens/CoopLobbyParts.h",
+    "ui/screens/RaidTestAnswer.cpp"
    ]
   },
   {
    "fr": "Test de L'Horloger",
    "where": [
-    "server/src/raidTests.ts"
+    "game/online/OnlineService.cpp",
+    "server/src/raidTests.ts",
+    "ui/screens/RaidTestAnswer.cpp"
    ]
   },
   {
@@ -98563,7 +98777,7 @@
    ]
   },
   {
-   "fr": "Un administrateur teste le raid et vous invite à y jouer. Un test ne compte jamais : ni record, ni contribution, ni récompense, ni progression du raid.",
+   "fr": "Un administrateur teste un raid et vous invite à y jouer. Un test ne compte jamais : ni record, ni contribution, ni récompense, ni progression du raid.",
    "where": [
     "ui/screens/RaidTestInviteScene.cpp"
    ]
@@ -98576,6 +98790,12 @@
   },
   {
    "fr": "Un administrateur vous invite à un test d'Asterion : répondre",
+   "where": [
+    "ui/screens/NotificationsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Un administrateur vous invite à un test de L'Horloger : répondre",
    "where": [
     "ui/screens/NotificationsScene.cpp"
    ]
@@ -98619,7 +98839,14 @@
   {
    "fr": "Un ami",
    "where": [
-    "ui/screens/CoopLobbyScene.cpp"
+    "ui/screens/CoopLobbyScene.cpp",
+    "ui/screens/RaidTestInviteScene.cpp"
+   ]
+  },
+  {
+   "fr": "Un ami vous invite dans son salon : {0}.",
+   "where": [
+    "game/online/OnlineService.cpp"
    ]
   },
   {
@@ -99766,6 +99993,12 @@
   },
   {
    "fr": "Un test d'Asterion (réglages illisibles pour cette version du jeu : mettez-la à jour).",
+   "where": [
+    "ui/screens/RaidTestAnswer.cpp"
+   ]
+  },
+  {
+   "fr": "Un test de L'Horloger (réglages illisibles pour cette version du jeu : mettez-la à jour).",
    "where": [
     "ui/screens/RaidTestAnswer.cpp"
    ]
@@ -100985,13 +101218,8 @@
   {
    "fr": "une zone",
    "where": [
-    "server/src/raidTests.ts"
-   ]
-  },
-  {
-   "fr": "Une zone : {0} · {1} places · vous jouez à la place d'un joueur simulé.",
-   "where": [
-    "ui/screens/RaidTestAnswer.cpp"
+    "game/online/OnlineService.cpp",
+    "server/src/notifications.ts"
    ]
   },
   {
@@ -103562,6 +103790,12 @@
    ]
   },
   {
+   "fr": "visibilité ou niveau attendu",
+   "where": [
+    "server/src/coopRooms.ts"
+   ]
+  },
+  {
    "fr": "Visible",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp"
@@ -104048,6 +104282,12 @@
    "fr": "Voir le projet",
    "where": [
     "ui/screens/NotificationsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Voir le raid",
+   "where": [
+    "ui/screens/RaidTestInviteScene.cpp"
    ]
   },
   {
@@ -107228,6 +107468,12 @@
    ]
   },
   {
+   "fr": "{0} / {1} joueurs",
+   "where": [
+    "ui/screens/RaidTestInviteScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} / {1} joueurs simulés en jeu",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -109769,7 +110015,7 @@
    ]
   },
   {
-   "fr": "{0} invitations à un test d'Asterion : répondre",
+   "fr": "{0} invitations à un test de raid : répondre",
    "where": [
     "ui/screens/NotificationsScene.cpp"
    ]
@@ -111750,6 +111996,12 @@
    ]
   },
   {
+   "fr": "{0} vous invite dans son salon : {1}.",
+   "where": [
+    "game/online/OnlineService.cpp"
+   ]
+  },
+  {
    "fr": "{0} vous invite à jouer en équipe : {1}",
    "where": [
     "server/src/notifications.ts"
@@ -111757,6 +112009,12 @@
   },
   {
    "fr": "{0} vous invite à un test d'Asterion ({1}) : répondez dans les 3 minutes",
+   "where": [
+    "server/src/notifications.ts"
+   ]
+  },
+  {
+   "fr": "{0} vous invite à un test de L'Horloger ({1}) : répondez dans les 3 minutes",
    "where": [
     "server/src/notifications.ts"
    ]

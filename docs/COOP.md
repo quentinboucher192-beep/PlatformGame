@@ -6,7 +6,8 @@ Ce document fixe l'architecture, les formats, les règles et la sécurité de la
 **2.121** : la coopération se joue sur **tous les niveaux** — la campagne et la communauté, EXTRÊME ou non —,
 sur un même PC, en réseau local ou en ligne (§ 12) ; les niveaux qui ne sont pas EXTRÊME ont des classements
 Duo et Trio **au temps** (§ 13) ; les salons en ligne sont publics ou privés, une invitation est unique et
-s'annule (§ 14).
+s'annule (§ 14). **0305** : une invitation est montrée tout de suite, même en pleine partie (§ 14), et le niveau
+d'un salon en ligne se change avant la partie par son hôte ou un administrateur présent (§ 15).
 Il a été écrit **avant** le code et sert de référence aux quatre étapes :
 
 1. le cœur de la simulation (N joueurs dans `GameWorld`) et le HUD d'équipe ;
@@ -654,12 +655,54 @@ salon pas commencé, un jeu d'autres règles ; la fin dite quand le salon se vid
   jeu). La route du salon d'une équipe ne mène jamais au relais d'un raid ou d'un test.
 * **Limites de débit** : `coop_room` (30 salons / h), `coop_invite` (60 invitations ou annulations / h), `coop_write`
   (120 changements / h), `reads` pour les listes ([API.md § 3](online/API.md#3-limites-de-débit)).
-* **Invitations d'un administrateur** (tests d'Asterion, [RAIDS.md § 30](RAIDS.md#30-tester-avec-des-joueurs-invités-280)) :
+* **Invitations d'un administrateur** (tests d'Asterion ou de L'Horloger, [RAIDS.md § 30](RAIDS.md#30-tester-avec-des-joueurs-invités-280)) :
   elles arrivent aussi dans « Invitations reçues » (`raid_tests` de `GET /coop/invitations`), en tête, avec
   « Accepter et rejoindre » (la même vérification d'empreinte que leur fenêtre) et « Refuser », et le temps qui
-  reste ; accepté, le test s'ouvre par-dessus le salon, qui revient à sa fin. Le message en jeu dit où répondre
-  (COOPÉRATION ou NOTIFICATIONS). La livraison a été vérifiée de bout en bout (création, notification, messages non
-  lus, liste, réponse : `server/test/coopRooms.test.ts`).
+  reste ; accepté, le test s'ouvre par-dessus le salon, qui revient à sa fin. Chaque carte nomme son raid
+  (« Test d'Asterion », « Test de L'Horloger »). Le message en jeu dit où répondre (COOPÉRATION ou NOTIFICATIONS).
+  La livraison a été vérifiée de bout en bout (création, notification, messages non lus, liste, réponse :
+  `server/test/coopRooms.test.ts`).
+* **Prévenu tout de suite, même en pleine partie (0305)** : inviter un ami dans un salon (comme un test d'un
+  administrateur ou un raid de clan) note l'heure de l'invitation sur son compte (`players.invited_at`, migration
+  `0305_invitation_pulse.sql`). Son jeu la demande toutes les 4 s tant qu'il joue (15 s quand il est absent) par
+  `GET /invitations/pulse` — une seule lecture de D1, celle de la session, sans écriture ni limiteur en base (limite
+  en mémoire : 40 / min par joueur, 300 / min par adresse) — et ne relit les invitations (`GET /coop/invitations`)
+  que quand elle a changé. Pendant une partie (seul, en équipe ou en raid), l'invitation s'affiche dans un
+  **bandeau compact** en haut de l'écran, à la première place libre du HUD mesuré de la scène (jamais sur un bloc du
+  HUD, Nova ou le boss ; aucun pendant une cinématique, une histoire, une carte du didacticiel, la pause ou la fin :
+  il attend, son temps ne compte pas). Il dit comment répondre : la pause a alors une ligne **« Invitation reçue »**
+  (« Invitations reçues (n) ») au-dessus de QUITTER, qui ouvre « INVITATIONS REÇUES » : les tests (« Quitter la
+  partie et rejoindre », « Refuser »), les salons d'amis (« Quitter la partie et rejoindre », « Plus tard ») et les
+  raids de clan (« Quitter la partie et voir le raid », « Ignorer »). Rejoindre quitte la partie comme QUITTER ; un
+  test de l'éditeur et le didacticiel ne se quittent pas ainsi (refuser et « Plus tard » y restent possibles). Un
+  serveur sans cette route (404) garde les lectures plus lentes (30 et 60 s). Vérifié par
+  `server/test/invitationPulse.test.ts` et `tests/test_invitations.cpp`.
+
+## 15. Changer le niveau d'un salon en ligne (0305)
+
+Dans un salon **en ligne** dont la partie n'a pas commencé, l'hôte **et tout administrateur du jeu assis dans le
+salon** ont « Changer de niveau… » (avec les onglets Campagne et Communauté) : la liste des niveaux s'ouvre, et le
+niveau choisi devient celui du salon pour tous ses joueurs. En réseau local rien ne change (le niveau suit l'hôte).
+
+* **Côté serveur** : `PATCH /coop/rooms/{salon}` avec `{level}` (le même objet qu'à la création : `source`, `id`,
+  `hash`, `title`, `version` pour un niveau de la communauté), vérifié comme à la création (`readRoomLevel` : un
+  niveau de la communauté doit exister, publié, dans cette version et avec cette empreinte ; son titre, sa taille et
+  « EXTRÊME » viennent du serveur ; jamais un raid ni un test). Refusé à un joueur qui n'est pas dans le salon (404),
+  à un invité qui n'est ni l'hôte ni administrateur (403 `NOT_ROOM_HOST`), une fois la partie commencée (409
+  `ROOM_STARTED` : « La partie a déjà commencé : le niveau ne change plus. »). Seul l'hôte change la visibilité.
+* **Le salon** (`CoopRoom`, route `/level`) remplace son niveau, **remet « Prêt » à zéro** pour chaque place et
+  l'annonce à tous (`LOBBY` : niveau, empreinte, titre, source, version, taille) ; la ligne du salon en base suit
+  (titre, niveau, empreinte : liste des salons publics, « Invitations reçues » et leurs notifications). La partie,
+  ses `GO`, ses tentatives et ses classements Duo / Trio (EXTRÊME ou au temps) sont ceux du nouveau niveau.
+* **Dans le jeu**, chaque joueur voit le niveau du salon — l'hôte aussi — et le télécharge s'il lui manque (Cosmic
+  Online) ; « Je suis prêt » attend qu'il soit là, et « Lancer » de l'hôte aussi.
+* **Journal de l'administration** : un administrateur qui change le niveau du salon d'un autre joueur y laisse une
+  ligne (`admin_coop_level_changed`, filtre « Coop » de ADMINISTRATION › Journal : « a changé le niveau du salon de
+  … : « ancien » → « nouveau » »). L'hôte qui change son propre salon n'y est pas.
+* Vérifié par `server/test/coopRoomLevel.test.ts` (l'hôte, l'administrateur assis, l'invité refusé, l'étranger,
+  la validation, après le lancement, le journal, la liste publique) et `tests/test_coop_lobby.cpp` (qui voit le bouton :
+  l'hôte, un administrateur assis — jamais un invité, un spectateur, le réseau local, un salon commencé — ; le corps
+  envoyé, campagne ou communauté avec sa version).
 
 ---
 

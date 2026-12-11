@@ -58,6 +58,9 @@ int64_t wallSeconds(const Civil& c);
 std::optional<int64_t> parseUtc(const std::string& iso);
 /// "2026-11-21T20:00:00Z"
 std::string isoUtc(int64_t utcSeconds);
+/// 0305: an administrator's test invitation (its `raid`, `mode` and `config` as the server lists them) plays L'Horloger
+/// (else Asterion): the server says it; an older one by its settings (a whole raid's `raid`, a zone's branch).
+bool horlogerTest(const Json& invitation);
 
 /// A daylight saving time change: the `week`-th (1 to 4, 5 = the last) `weekday` of `month`, at
 /// `minute` after midnight of the local time in force before the change.
