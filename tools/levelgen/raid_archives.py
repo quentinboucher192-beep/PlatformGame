@@ -39,7 +39,9 @@ THEME = dict(planet="noyau", ground="ancient_metal", alt="crystal", ledge="tech_
 # (Aurorax and its echo), Nyxara the night that hunts in the air; its creatures: the sleeping gloops and the book-worms on the
 # ground, the frost flowers on the ledges, the stellar shards, the frozen wisps and the abyssal lights in the air. As in the
 # other worlds: mini-bosses from the third wave, two together in the last, three in the two hardest (the fifth floor), one more
-# in an earlier wave from the fourth floor; never three of one in a wave; each ambush its own composition.
+# in an earlier wave from the fourth floor; never three of one in a wave; each ambush its own composition. Measured with
+# simulated players who can fall, the plan is eased below (TOP_FLOORS_TWO_MINIBOSSES): two mini-bosses in the last wave only
+# from the fourth floor.
 ENEMIES = dict(minibosses=["astrarque", "aurorax", "echo_aurorax", "nyxara"], ground=["gloop_dormeur", "burrower"],
                ledge=["frost_bloom"], air=["eclat_stellaire", "frost_wisp", "photophore"])
 AS, AU, EAU, NY = "astrarque", "aurorax", "echo_aurorax", "nyxara"
@@ -107,7 +109,7 @@ PLAN = {
         ([BU, BU], [FB], [PH]),
         ([AS, AU, EAU], [FB], [FW])]),
 }
-# Measured with simulated players who can fall (HORLOGER_REVISION 2, docs/HORLOGER.md § 18): the flyers of the first four waves
+# Measured with simulated players who can fall (HORLOGER_REVISION 2, docs/HORLOGER.md § 19): the flyers of the first four waves
 # kept the ones who came to raise a fallen player under their fire for minutes; an ambush keeps its flyers in its last wave only
 # (with its mini-bosses).
 FIRST_WAVES_FLYERS = False
@@ -115,6 +117,24 @@ if not FIRST_WAVES_FLYERS:
     for _wing in PLAN.values():
         _last = len(_wing["ambush"]) - 1
         _wing["ambush"] = [(g, l, a if k == _last else []) for k, (g, l, a) in enumerate(_wing["ambush"])]
+# Measured the same way: from the fourth floor, the group split between the two wings' ambushes (four players on each) fell
+# again and again before three or four mini-bosses; there, an ambush keeps two mini-bosses, in its last wave (an earlier
+# one's becomes a book-worm, the third of the fifth floor's last wave goes).
+TOP_FLOORS_TWO_MINIBOSSES = True
+if TOP_FLOORS_TWO_MINIBOSSES:
+    _MB = set(ENEMIES["minibosses"])
+    for (_floor, _side), _wing in PLAN.items():
+        if _floor < 4:
+            continue
+        _last = len(_wing["ambush"]) - 1
+        _waves = []
+        for k, (g, l, a) in enumerate(_wing["ambush"]):
+            if k < _last:
+                g = [BU if e in _MB else e for e in g]
+            else:
+                g = [e for e in g if e in _MB][:2] + [e for e in g if e not in _MB]
+            _waves.append((g, l, a))
+        _wing["ambush"] = _waves
 # Their reinforcements (creatures only: the mini-bosses are in the ambushes and by the pieces), the guards of the pieces (the carries: floors 2 and 3), of the ways up, the waves of the defences.
 REINFORCE = {
     "wind": [[(BU, "entry"), (FW, "centre"), (ES, "far")], [(BU, "far"), (GD, "centre"), (ES, "centre")]],

@@ -1527,8 +1527,12 @@ monde (`world: archives`) :
 **Le bestiaire** (`WORLD_ENEMIES["archives"]`, aucun ennemi d'Asterion, vérifié) : les étoiles arrêtées des Confins en mini-boss —
 **Astrarque** (la plus lourde, au 5e étage seulement), **Aurorax** et son **écho**, **Nyxara** — et des créatures des archives
 (gloop dormeur, fouisseur, fleur de givre sur les corniches, éclat stellaire, feu follet gelé et photophore abyssal dans l'air).
-Deux mini-boss ensemble dans la dernière vague de chaque embuscade, **trois** aux deux du cinquième étage, un de plus dans une
-vague plus tôt à partir du quatrième ; jamais la même composition deux fois, jamais trois fois le même dans une vague. Les créatures volantes ne viennent qu'avec la dernière vague (réglage mesuré avec des joueurs simulés qui tombent, « Mesure » plus bas : dans les quatre premières, elles tenaient sous leur feu ceux qui venaient relever un joueur à terre).
+Deux mini-boss ensemble dans la dernière vague de chaque embuscade ; jamais la même composition deux fois, jamais trois fois
+le même dans une vague. Deux réglages mesurés avec des joueurs simulés qui tombent (« Mesure » plus bas) : les créatures
+volantes ne viennent qu'avec la dernière vague (dans les quatre premières, elles tenaient sous leur feu ceux qui venaient
+relever un joueur à terre) ; et du plan d'origine — **trois** mini-boss aux deux du cinquième étage, un de plus dans une vague
+plus tôt à partir du quatrième — il ne reste que les deux de la dernière vague (`TOP_FLOORS_TWO_MINIBOSSES` : le groupe, partagé
+entre les embuscades des deux ailes, y tombait encore et encore).
 
 | Étage, aile | Mission | Vague 1 | Vague 2 | Vague 3 | Vague 4 | Vague 5 |
 |---|---|---|---|---|---|---|
@@ -1538,10 +1542,10 @@ vague plus tôt à partir du quatrième ; jamais la même composition deux fois,
 | 2 est | défense | fouisseur ×2, fleur de givre | gloop dormeur, fleur de givre | fouisseur, gloop dormeur, fleur de givre ×2 | fouisseur, fleur de givre | **Aurorax**, **écho d'Aurorax**, fleur de givre, feu follet gelé |
 | 3 ouest | plaques | gloop dormeur ×2, fleur de givre ×2 | fouisseur ×2, fleur de givre | fouisseur, fleur de givre | fouisseur, gloop dormeur, fleur de givre | **Aurorax**, **écho d'Aurorax**, fleur de givre, photophore abyssal |
 | 3 est | pièces | fouisseur, fleur de givre | fouisseur, gloop dormeur ×2, fleur de givre | gloop dormeur, fleur de givre ×2 | fouisseur ×2, fleur de givre | **Nyxara**, **Aurorax**, fleur de givre, éclat stellaire |
-| 4 ouest | défense | fouisseur, gloop dormeur, fleur de givre | fouisseur ×2, fleur de givre | **écho d'Aurorax**, gloop dormeur, fleur de givre | fouisseur, fleur de givre ×2 | **écho d'Aurorax**, **Aurorax**, fleur de givre, photophore abyssal |
-| 4 est | clés ; **registre** | fouisseur ×2, fleur de givre | gloop dormeur, fleur de givre | **Aurorax**, fouisseur, fleur de givre | fouisseur, gloop dormeur, fleur de givre | **Nyxara**, **écho d'Aurorax**, fleur de givre, feu follet gelé |
-| 5 ouest | clés | fouisseur, gloop dormeur, fleur de givre | fouisseur ×2, fleur de givre | **Aurorax**, gloop dormeur, fleur de givre | fouisseur, gloop dormeur, fleur de givre | **Nyxara**, **Aurorax**, **écho d'Aurorax**, fleur de givre, photophore abyssal |
-| 5 est | plaques | gloop dormeur ×2, fleur de givre | fouisseur, fleur de givre ×2 | **écho d'Aurorax**, fouisseur, fleur de givre | fouisseur ×2, fleur de givre | **Astrarque**, **Aurorax**, **écho d'Aurorax**, fleur de givre, feu follet gelé |
+| 4 ouest | défense | fouisseur, gloop dormeur, fleur de givre | fouisseur ×2, fleur de givre | fouisseur, gloop dormeur, fleur de givre | fouisseur, fleur de givre ×2 | **écho d'Aurorax**, **Aurorax**, fleur de givre, photophore abyssal |
+| 4 est | clés ; **registre** | fouisseur ×2, fleur de givre | gloop dormeur, fleur de givre | fouisseur ×2, fleur de givre | fouisseur, gloop dormeur, fleur de givre | **Nyxara**, **écho d'Aurorax**, fleur de givre, feu follet gelé |
+| 5 ouest | clés | fouisseur, gloop dormeur, fleur de givre | fouisseur ×2, fleur de givre | fouisseur, gloop dormeur, fleur de givre | fouisseur, gloop dormeur, fleur de givre | **Nyxara**, **Aurorax**, fleur de givre, photophore abyssal |
+| 5 est | plaques | gloop dormeur ×2, fleur de givre | fouisseur, fleur de givre ×2 | fouisseur ×2, fleur de givre | fouisseur ×2, fleur de givre | **Astrarque**, **Aurorax**, fleur de givre, feu follet gelé |
 
 Dans les missions : renforts de créatures (fouisseur, gloop, éclat, feu follet) ; pièces gardées par l'**écho d'Aurorax**
 (2e étage) et **Aurorax** (3e étage) ; défenses — quatre vagues en boucle, l'**écho d'Aurorax** dans la troisième ; le grand
@@ -1674,11 +1678,46 @@ parent 400 à 700 sous leur bouclier : pour des joueurs simulés « Expert », i
 8 % de sa vie (à 4,5 %, ses bras tombaient trop vite : 389 s en moyenne, presque aucun coup reçu), sa vie × 0,27 (× 0,3 : 410 s
 en moyenne), le tampon dès la phase 1 et la loupe dès la phase 2, ses bras qui blessent au contact pendant leur attaque.
 
-**Le monde** (`horloger simulated raid: 8 simulated players do the Archives`, 8 joueurs simulés « Confirmé » invincibles) : les
-dix embuscades, les onze missions, les deux registres (chaque livre lu, ses trois mécanismes à leur heure), le portail et le
-vestiaire en **27,0 min** de jeu (426 sauvetages du test), puis le Bibliothécaire tombe en **349 s** ; 33 min en tout. Le modèle
-du générateur (`estimate_minutes`) compte **54 min** pour 8 joueurs : des joueurs qui découvrent la carte, ses livres et le
-combat.
+**Le monde, invincibles** (`horloger simulated raid: 8 simulated players do the Archives`, 8 joueurs simulés « Confirmé »
+invincibles) : les dix embuscades, les onze missions, les deux registres (chaque livre lu, ses trois mécanismes à leur heure), le
+portail et le vestiaire en **23,4 min** de jeu (458 sauvetages du test), puis le Bibliothécaire tombe en **438 s** ; 31 min en
+tout (avant les réglages ci-dessous : 26,2 min, puis 366 s). Le modèle du générateur (`estimate_minutes`) compte **50,8 min**
+pour 8 joueurs (53,5 avant les réglages) : des joueurs qui découvrent la carte, ses livres et le combat.
+
+**Le monde, qui peuvent tomber** (le même test, `COSMIC_HORLOGER_MORTAL=1 COSMIC_HORLOGER_MINUTES=80`, le départ
+`COSMIC_HORLOGER_SEED`) : 8 joueurs simulés « Confirmé » qui tombent et se relèvent entre eux, 80 min de jeu au plus. Le temps
+jusqu'à la chute du Bibliothécaire (arène atteinte + combat), les correctifs ajoutés un à un ; « — » : pas fini en 80 min.
+
+| Départ | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| avant (§17) | 47,4 min | 62,7 min | — (100 % à 34 min, puis le balcon) | 69,9 min | non mesuré | non mesuré |
+| + volantes à la dernière vague, balcon, registre appelé de loin | 44,2 min | — (arène à 73,5 min) | 65,9 min | 42,7 min | 54,2 min | — (57 %, le levier) |
+| + deux mini-boss en haut | — (66 %, le levier) | 46,3 min | 46,2 min | 51,8 min | 56,5 min | 41,8 min |
+| + les joueurs simulés du §18 (**final**) | **46,1 min** | **46,4 min** | **44,2 min** | **34,8 min** | — (57 %, le pressoir) | **29,0 min** |
+
+Le combat y dure de 371 à 462 s. Ce qui les retenait, dans l'ordre (leurs traces : `COSMIC_HORLOGER_TRACE=1`, « Tests ») :
+
+* **Les volantes des premières vagues** (éclats stellaires, feux follets, photophores) tenaient sous leur feu, des minutes
+  durant, ceux qui venaient relever un joueur à terre (« attend que ça passe ») : elles ne viennent plus qu'avec la dernière
+  vague (`FIRST_WAVES_FLYERS`).
+* **Le balcon du puits** (`game/raid/nav/Pilot.cpp`, code commun) : une plateforme traversable à côté d'un sol plein, la même
+  dans chaque monde ; la simulation du pilote y laissait passer une descente que le jeu garde au sol, et la même descente était
+  planifiée à nouveau à chaque pas (le départ 2 : 46 min sur place, la réparation finie). Une descente sortie de sa trace avant
+  de quitter le sol est mise de côté 3 s, comme une descente qu'aucune recherche ne trouve.
+* **Le registre de l'est** (`game/raid/RaidBots.cpp`) : un registre n'appelait le groupe que de près (900 px) ; monté par l'ouest
+  jusqu'au 5e étage, le groupe attendait pour toujours celui de l'est, derrière lequel restaient les dernières embuscades et
+  missions de l'aile (le départ 3 : 50 min immobiles). Un registre l'appelle désormais de loin quand il n'a plus rien d'autre à
+  faire.
+* **Le haut des Archives** : partagé entre les embuscades des deux ailes (quatre joueurs de chaque côté), le groupe tombait
+  encore et encore devant trois ou quatre mini-boss au 4e et au 5e étage, et les échos d'Aurorax suivaient les âmes jusqu'au
+  1er : deux mini-boss, dans la dernière vague (`TOP_FLOORS_TWO_MINIBOSSES`).
+* **Le levier des plaques** (pressé à côté) **et les embuscades échangées** : réglés par les joueurs simulés du §18.
+
+Il en reste un : au départ 4, l'**écho d'Aurorax** de la troisième vague du pressoir du 4e étage (ouest) se tient au-dessus
+du pressoir, hors de portée des coups des joueurs simulés, qui frappent en dessous de lui ; le pressoir n'est jamais réparé
+(57 % en 80 min). C'est une faiblesse des joueurs simulés, pas encore corrigée : ils restent sous un ennemi qu'ils ne savent
+pas rejoindre au-dessus d'eux. Les cinq autres départs finissent les Archives en **29 à 46 min**,
+Bibliothécaire compris (avant : 47 à 70 min, et un départ sur quatre jamais).
 
 ### Versions
 
@@ -1701,6 +1740,12 @@ désormais l'adhérence d'origine ; la surface reste gelée tant qu'un gel la ti
 dans n'importe quel ordre (`tests/test_guardians.cpp`). Seules les parties où deux gels se recouvrent changent — aucun niveau de
 la campagne (un seul ennemi qui gèle par niveau), aucune partie de référence : `kSimulationVersion` et les empreintes restent.
 
+**Les joueurs simulés et les embuscades réglées** (`game/raid/nav/Pilot.cpp` et `game/raid/RaidBots.cpp`, code commun ;
+`tools/levelgen/raid_archives.py`, « Mesure » plus haut) : les joueurs simulés ne sont que des entrées (`InputFrame`), comme au
+§18 ; les embuscades réglées ne changent que les Archives (les autres mondes et `horloger.json` sont les mêmes à l'octet).
+`kSimulationVersion`, `HORLOGER_REVISION` et les empreintes restent ; les Archives, pas encore livrées, gardent
+`WORLD_REVISIONS["archives"]` = 1 ; `server/src/raidHorloger.json` est régénéré (leur durée estimée : 50,8 min).
+
 ### Tests
 
 `tests/test_raid_bibliothecaire.cpp` : ses dessins et son arène d'essai sont la sortie de leurs générateurs ; énorme, trois
@@ -1713,7 +1758,12 @@ l'ordre et les heures tirés de l'instance (les six ordres, la même graine la m
 leur heure et dans l'ordre, bloqués par un mauvais, muets avant leurs embuscades, transcrits pour un autre groupe.
 `tests/test_raid_horloger.cpp` : les Archives ouvertes dans le catalogue, atteintes étage par étage (chaque livre et chaque
 mécanisme atteints avec leurs embuscades ; sans leurs registres, jamais le 5e étage), leur bestiaire ; le raid simulé des Archives (registres compris) jusqu'à la chute du
-Bibliothécaire. `tests/test_horloger_floors.cpp` : les vagues de ses défenses couvrent leur réparation.
+Bibliothécaire ; sa variante qui peut tomber, `COSMIC_HORLOGER_MORTAL=1` (au choix `COSMIC_HORLOGER_SEED`,
+`COSMIC_HORLOGER_MINUTES`), avec ses traces (`COSMIC_HORLOGER_VERBOSE=1` : chaque minute ; `COSMIC_HORLOGER_TRACE=1` et
+`COSMIC_HORLOGER_EVERY` : chaque joueur, sa tâche, son but, les ennemis et les tirs près de lui, l'état du monde — le masque de
+ses objectifs) et, pour une enquête, `COSMIC_HORLOGER_STATE` (les objectifs déjà faits), `COSMIC_HORLOGER_AT=x,y` (tous partent
+de là) et `COSMIC_HORLOGER_FINE=<minute>` (le joueur 0 pas à pas, 6 s). `tests/test_horloger_floors.cpp` : les vagues de ses
+défenses couvrent leur réparation.
 `tests/test_raid_goat.cpp` : le Bibliothécaire par 8 joueurs simulés « Expert ». `server/test/raidHorloger.test.ts` :
 le catalogue des Archives, le Dôme et l'entrée, un registre accepté à la majorité et jamais avant ses embuscades, sa vie partagée.
 
