@@ -366,6 +366,7 @@ private:
     std::vector<std::string> echoes_;  // the nova_echo objects it feeds
     bool levers_ = true;
     std::vector<Track> tracks_;
+    TexturePtr fx_;  // its corners, its veil and the wave of its turn (sprites/objects/clockwork/boucle_fx.png)
 };
 
 // ---------------------------------------------------------------- H12 Écho de Nova

@@ -1,0 +1,14 @@
+{
+  "texture": "sprites/fx/cosmetic_rings_soft.png",
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "pivot": [64, 64],
+  "clips": {
+    "ring_0": {"row": 0, "count": 1, "fps": 1, "loop": true},
+    "ring_1": {"row": 0, "count": 1, "start": 1, "fps": 1, "loop": true},
+    "ring_2": {"row": 0, "count": 1, "start": 2, "fps": 1, "loop": true},
+    "ring_3": {"row": 0, "count": 1, "start": 3, "fps": 1, "loop": true},
+    "ring_4": {"row": 0, "count": 1, "start": 4, "fps": 1, "loop": true},
+    "ring_5": {"row": 0, "count": 1, "start": 5, "fps": 1, "loop": true}
+  }
+}

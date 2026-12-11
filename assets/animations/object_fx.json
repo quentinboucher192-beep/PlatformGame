@@ -1,0 +1,21 @@
+{
+  "texture": "sprites/objects/object_fx.png",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "pivot": [32, 32],
+  "clips": {
+    "bubble": {"row": 0, "count": 1, "fps": 1, "loop": true},
+    "bubble_shine": {"row": 0, "count": 1, "start": 1, "fps": 1, "loop": true},
+    "pop": {"row": 0, "count": 4, "start": 2, "fps": 12, "loop": false},
+    "nova": {"row": 0, "count": 1, "start": 6, "fps": 1, "loop": true},
+    "frost_ring": {"row": 0, "count": 1, "start": 7, "fps": 1, "loop": true},
+    "orb": {"row": 1, "count": 1, "fps": 1, "loop": true},
+    "blade": {"row": 1, "count": 1, "start": 1, "fps": 1, "loop": true},
+    "rope": {"row": 1, "count": 4, "start": 2, "fps": 12, "loop": true},
+    "shackle": {"row": 1, "count": 1, "start": 6, "fps": 1, "loop": true},
+    "bar": {"row": 1, "count": 1, "start": 7, "fps": 1, "loop": true},
+    "star": {"row": 2, "count": 1, "fps": 1, "loop": true},
+    "zone": {"row": 2, "count": 1, "start": 1, "fps": 1, "loop": true},
+    "sleep_z": {"row": 2, "count": 1, "start": 2, "fps": 1, "loop": true}
+  }
+}

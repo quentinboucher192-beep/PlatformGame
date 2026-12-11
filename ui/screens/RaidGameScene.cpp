@@ -1006,7 +1006,11 @@ public:
         repairPlayed_ = true;
         std::string world = branch_->name;
         if (const raid::ZoneInfo* z = branch_->zone(branch_->startZone)) world = z->name;
-        notify("MONDE · " + world + " est réparée", (branch_->calm.empty() ? std::string() : branch_->calm + ". ") + "Le portail du puits s'ouvre.", kGreen,
+        // Its name's grammar: « Les Ruines d'Aethra sont réparées », « Le Glacier de Demain est réparé », « La Serre … réparée ».
+        const std::string title = world.rfind("Les ", 0) == 0 ? "MONDE · " + world + " sont réparées"
+                                  : world.rfind("Le ", 0) == 0 ? "MONDE · " + world + " est réparé"
+                                                               : "MONDE · " + world + " est réparée";
+        notify(title, (branch_->calm.empty() ? std::string() : branch_->calm + ". ") + "Le portail du puits s'ouvre.", kGreen,
                raidmenu::Section::Remaining, nullptr);
         // The automated runs (the tests) never stop for a film, nor a capture of the contributions table (--raid-contrib).
         if (g_.app.headless() && (!testSetup_.capture || testSetup_.openContrib)) return;
@@ -3695,7 +3699,8 @@ public:
                     // clock of brass and glass (raid_mark_seals « dial », « hand_m », « hand_h »).
                     const float glow = m.strong ? 0.6f + 0.4f * pulse : m.progress > 0.0f ? 0.5f + 0.5f * pulse : 0.45f;
                     const float speed = std::max(1.0f, m.width);
-                    const float minute = clock_ * 2.4f * speed * (m.progress > 0.0f ? 2.0f : 1.0f), hour = minute / 12.0f;
+                    // `flip`: its hands run backward (the Forgeron-fourneau rewinding its hour).
+                    const float minute = clock_ * 2.4f * speed * (m.progress > 0.0f ? 2.0f : 1.0f) * (m.flip ? -1.0f : 1.0f), hour = minute / 12.0f;
                     markart::dial(r, res, sr, minute, hour, c, glow);
                     break;
                 }
@@ -3914,11 +3919,13 @@ public:
             const raid::RaidRun::CoopView v = run_->coop(k);
             const Rect sr = view.toScreen(run_->rules().coops[k].rect);
             const float ph = std::max(ui.s(4), std::min(sr.h * 0.25f, ui.s(10)));
-            markart::plate(r, res, {sr.x, sr.bottom() - ph * 2.0f, sr.w, ph * 2.0f}, v.done ? Color{124, 240, 168, 220} : Color{255, 210, 122, 210}, clock_);
+            // La Forge: a vanne's plate is its own texture (H13, the pressure plate under it): no second plate over it.
+            if (v.needEchoes == 0)
+                markart::plate(r, res, {sr.x, sr.bottom() - ph * 2.0f, sr.w, ph * 2.0f}, v.done ? Color{124, 240, 168, 220} : Color{255, 210, 122, 210}, clock_);
             if (v.done || v.need <= 0) continue;
             // 2.81.2: an ambush before it still to beat: it says so (measured, kept on the screen) instead of its count.
-            const raidhud::Pill pl = raidhud::coopPill(ui, sr, v.on, v.need, v.ambushLeft, v.ambushTotal, ui.screenW());
-            const Color ink = v.ambush ? kViolet : v.on >= v.need ? kGreen : kGold;
+            const raidhud::Pill pl = raidhud::coopPill(ui, sr, v.on + std::min(v.echoes, v.needEchoes), v.need + v.needEchoes, v.ambushLeft, v.ambushTotal, ui.screenW());
+            const Color ink = v.ambush ? kViolet : v.on >= v.need && v.echoes >= v.needEchoes ? kGreen : kGold;
             markart::pill(r, res, pl.box, Color{16, 22, 46, 220}, ink.withAlpha(140));
             fit(ui, pl.text, pl.box.center(), pl.font, pl.box.w - ui.s(10), ink, FontFace::Bold, Align::Center,
                 !v.ambush /* the count as it is; the sentence translated, as it was measured */);
@@ -4566,6 +4573,9 @@ public:
             const std::string& label = run_->rules().coops[k].label;
             if (v.done) lines.push_back({"OK", label, kGreen});
             else if (v.ambush) lines.push_back({"!", label + " — " + raid::Branch::ambushesLeftText({v.ambushLeft, v.ambushTotal}), kViolet});  // titan 12
+            else if (v.needEchoes > 0)  // la Forge: a vanne (its player, then its echo a turn later)
+                lines.push_back({std::to_string(std::min(v.on, std::max(0, v.need)) + std::min(v.echoes, v.needEchoes)) + " / " + std::to_string(std::max(1, v.need) + v.needEchoes),
+                                 label + " : un joueur et son écho sur la plaque", todo});
             else lines.push_back({std::to_string(std::min(v.on, std::max(0, v.need))) + " / " + std::to_string(std::max(1, v.need)), label + " : joueurs ensemble sur la plaque", todo});
         }
         // Titan 12: the ambush gates still shut.
@@ -4643,6 +4653,9 @@ public:
             const std::string& label = run_->rules().coops[k].label;
             if (v.done) lines.push_back({"OK", label + " : en marche", kGreen});
             else if (v.ambush) lines.push_back({"!", label + " — " + raid::Branch::ambushesLeftText({v.ambushLeft, v.ambushTotal}), kViolet});  // titan 12
+            else if (v.needEchoes > 0)  // la Forge: a vanne
+                lines.push_back({std::to_string(v.on + std::min(v.echoes, v.needEchoes)) + " / " + std::to_string(v.need + v.needEchoes),
+                                 label + " : un joueur et son écho sur la plaque", kGold});
             else if (v.need > 0) lines.push_back({std::to_string(v.on) + " / " + std::to_string(v.need), label + " : joueurs ensemble sur la plaque", kGold});
         }
         // 2.68: what the other branches of the titan did here (a link on in this zone).

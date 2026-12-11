@@ -1,0 +1,17 @@
+{
+  "texture": "sprites/fx/revive_fx.png",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "pivot": [32, 32],
+  "clips": {
+    "soul": {"row": 0, "count": 8, "fps": 10, "loop": true},
+    "soul_core": {"row": 0, "count": 1, "start": 8, "fps": 1, "loop": true},
+    "strand": {"row": 0, "count": 4, "start": 9, "fps": 8, "loop": true},
+    "ring": {"row": 0, "count": 1, "start": 13, "fps": 1, "loop": true},
+    "anchor": {"row": 0, "count": 4, "start": 14, "fps": 6, "loop": true},
+    "mote": {"row": 0, "count": 4, "start": 18, "fps": 1, "loop": false},
+    "aside": {"row": 0, "count": 1, "start": 22, "fps": 1, "loop": true},
+    "glide": {"row": 0, "count": 1, "start": 23, "fps": 1, "loop": true},
+    "fill": {"row": 1, "count": 24, "fps": 1, "loop": false}
+  }
+}

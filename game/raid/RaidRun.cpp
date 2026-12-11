@@ -517,6 +517,13 @@ RaidRun::CoopView RaidRun::coopOf(const ZoneWorld& z, size_t index) const {
         if (pl.alive() && !pl.respawning() && c.rect.intersects(pl.box)) ++v.on;
     }
     v.need = std::clamp(c.players, 1, std::max(1, playing));
+    if (c.echoes > 0) {
+        // La Forge en Boucle (docs/HORLOGER.md): a vanne also needs echoes of Nova on its plate (they replay the turn before:
+        // alone, one stands on it a turn and finds its own echo there the next).
+        v.needEchoes = c.echoes;
+        for (const EchoBody& e : w.clockwork().echoes())
+            if (e.shown() && c.rect.intersects(e.box)) ++v.echoes;
+    }
     if (!c.group.empty()) {
         // 2.68 (phase 3): plates held together (« group »): the players in play shared between
         // them; a plate beyond the players in play is not needed (alone: the first one is enough).
@@ -566,6 +573,7 @@ void RaidRun::updateCoops(ZoneWorld& z, std::vector<std::pair<int, int>>& moves)
         for (size_t g : group) {
             const CoopView v = coopOf(z, g);
             if (v.on < v.need || v.ambush) on = false;  // 2.81.2: and the ambushes before it beaten
+            if (v.echoes < v.needEchoes) on = false;    // la Forge: a vanne, its echo with its player
         }
         if (!on) continue;
         for (size_t g : group) {
@@ -1037,8 +1045,16 @@ void RaidRun::step(const InputFrame* frames, int count, uint32_t branchMask, con
         }
         std::string world = branch_.name;
         if (const ZoneInfo* zi = branch_.zone(branch_.startZone)) world = zi->name;
-        alert("MONDE · " + world + " est réparée" + (branch_.calm.empty() ? std::string() : " : " + branch_.calm) + ". Le portail du puits s'ouvre !",
-              Alert::Kind::Branch);
+        // Its name's grammar: « Les Ruines d'Aethra sont réparées », « Le Glacier de Demain est réparé », « La Serre … réparée ».
+        if (world.rfind("Les ", 0) == 0)
+            alert("MONDE · " + world + " sont réparées" + (branch_.calm.empty() ? std::string() : " : " + branch_.calm) + ". Le portail du puits s'ouvre !",
+                  Alert::Kind::Branch);
+        else if (world.rfind("Le ", 0) == 0)
+            alert("MONDE · " + world + " est réparé" + (branch_.calm.empty() ? std::string() : " : " + branch_.calm) + ". Le portail du puits s'ouvre !",
+                  Alert::Kind::Branch);
+        else
+            alert("MONDE · " + world + " est réparée" + (branch_.calm.empty() ? std::string() : " : " + branch_.calm) + ". Le portail du puits s'ouvre !",
+                  Alert::Kind::Branch);
     }
     checkFinished(false);  // 2.75: a zone finished (by this group, or another's validated objective)
     for (auto& zp : zones_) {

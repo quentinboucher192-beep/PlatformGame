@@ -756,6 +756,8 @@ AssetCatalog AssetCatalog::build(const fs::path& assetsDir, const fs::path& data
         if (under("textures/tiles/")) return {{"scenery", "Décors et tuiles", 4}, {"scenery/tiles", "Tuiles et matériaux", 2000}};
         if (under("textures/fx/")) return {{"effects", "Effets et particules", 6}, {"effects/particles", "Particules", 0}};
         if (under("sprites/projectiles/")) return {{"effects", "Effets et particules", 6}, {"effects/attacks", "Projectiles et attaques", 1}};
+        // Lot D of the textures: the revivals' sheet (soul, strand of soul, seal) has its own folder.
+        if (stem == "revive_fx") return {{"effects", "Effets et particules", 6}, {"effects/revive", "Réanimations", 4}};
         // 2.72: the generated sheets of the cosmetic effects (« Supernova d'Asterion »).
         if (under("sprites/fx/")) return {{"effects", "Effets et particules", 6}, {"effects/rewards", "Effets des récompenses", 2}};
         // 2.129: the effects of the levels and their mechanisms (« avalanche lente » of the Glacier de Demain).

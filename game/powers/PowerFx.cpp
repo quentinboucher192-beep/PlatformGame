@@ -6,7 +6,9 @@
 #include "engine/core/DetMath.h"
 #include "engine/rendering/Renderer.h"
 #include "game/enemies/Enemy.h"
+#include "game/gameplay/AttackFx.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/WorldFx.h"
 
 namespace cosmic {
 
@@ -22,17 +24,11 @@ void renderFrozenEnemy(RenderContext& ctx, const Enemy& e) {
         }
         return;
     }
-    // A block of ice around the enemy: tinted body, bright top (where Nova can stand),
-    // crisp outline and two glints.
+    // A block of ice around the enemy: translucent body, bright top (where Nova can stand), light
+    // edge and glints — the nine-slice `ice` of level_parts (lot D of the textures: WorldFx).
     Rect block{b.x - 2.0f, b.y - 3.0f, b.w + 4.0f, b.h + 3.0f};
     ctx.r.drawWorldGlow(block.center(), std::max(block.w, block.h) * 0.85f, ice.withAlphaF(0.35f));
-    ctx.r.fillWorldRect(block, Color{140, 215, 255, 120});
-    ctx.r.fillWorldRect(block, Color{60, 140, 220, 40}, BlendMode::Additive);
-    ctx.r.fillWorldRect({block.x, block.y, block.w, 2.0f}, Color{235, 250, 255, 230});
-    ctx.r.drawWorldRect(block, Color{205, 242, 255, 230}, 1.0f);
-    float gx = block.x + std::min(4.0f, block.w * 0.25f);
-    ctx.r.drawWorldLine({gx, block.bottom() - 3.0f}, {gx + 4.0f, block.y + 5.0f}, Color{255, 255, 255, 170}, 1.0f);
-    ctx.r.drawWorldLine({gx + 3.0f, block.bottom() - 2.0f}, {gx + 5.0f, block.bottom() - 7.0f}, Color{255, 255, 255, 120}, 1.0f);
+    WorldFx(ctx).nineSlice(WorldFx::Sheet::Parts, "ice", 0, block, 6.0f, 1.0f);
     ctx.lights.add(block.center(), 40.0f, ice);
 }
 
@@ -48,9 +44,10 @@ void renderDecoy(RenderContext& ctx, const GameWorld& w) {
     const Color holo{120, 255, 240, 255};
     Rect body = w.decoyBox();
     Vec2 feet = body.bottomCenter();
-    // Projector pad under its feet.
+    // Projector pad under its feet (lot D of the textures: soft lines of AttackFx, a gauge's bar of WorldFx).
+    AttackFx afx(ctx);
     ctx.r.drawWorldGlow(feet + Vec2{0.0f, -1.0f}, 13.0f, holo.withAlphaF(0.35f * a));
-    ctx.r.fillWorldRect({feet.x - 8.0f, feet.y - 1.0f, 16.0f, 1.0f}, holo.withAlphaF(0.8f * a), BlendMode::Additive);
+    afx.streak({feet.x - 8.0f, feet.y - 0.5f}, {feet.x + 8.0f, feet.y - 0.5f}, 5.0f, holo.withAlphaF(0.9f * a));
     const auto& set = p.anim.set();
     const AnimationClip* clip = set && set->texture ? set->clip("idle") : nullptr;
     if (clip && clip->frameCount() > 0) {
@@ -62,19 +59,18 @@ void renderDecoy(RenderContext& ctx, const GameWorld& w) {
         Rect dst{feet.x - px, feet.y - set->pivot.y * (h / set->frameHeight), static_cast<float>(set->frameWidth), h};
         ctx.r.drawWorldTexture(*set->texture, &src, dst, Color{150, 255, 245, static_cast<uint8_t>(150 * a)}, BlendMode::Alpha, flip);
         ctx.r.drawWorldTexture(*set->texture, &src, dst, Color{57, 240, 216, static_cast<uint8_t>(130 * a)}, BlendMode::Additive, flip);
-    } else {
-        ctx.r.fillWorldRect(body, holo.withAlphaF(0.4f * a), BlendMode::Additive);
-    }
+    }  // without Nova's sheet: its pad, scan lines and time only (never a plain rectangle)
     // Scan lines running up the body.
     for (int i = 0; i < 3; ++i) {
         float y = body.bottom() - std::fmod(ctx.time * 24.0f + i * body.h / 3.0f, body.h);
-        ctx.r.fillWorldRect({body.x - 3.0f, y, body.w + 6.0f, 1.0f}, holo.withAlphaF(0.4f * a), BlendMode::Additive);
+        afx.streak({body.x - 3.0f, y}, {body.right() + 3.0f, y}, 4.0f, holo.withAlphaF(0.5f * a));
     }
     // What is left of its time, above the head.
     float k = std::clamp(left / total, 0.0f, 1.0f);
-    Rect bar{body.center().x - 8.0f, body.y - 6.0f, 16.0f, 1.5f};
-    ctx.r.fillWorldRect(bar, Color{10, 30, 40, static_cast<uint8_t>(140 * appear * fade)});
-    ctx.r.fillWorldRect({bar.x, bar.y, bar.w * k, bar.h}, holo.withAlphaF(0.9f * appear * fade));
+    WorldFx fx(ctx);
+    const Vec2 bar{body.center().x - 8.0f, body.y - 5.25f};
+    fx.bar(bar, bar + Vec2{16.0f, 0.0f}, 2.0f, Color{10, 30, 40, static_cast<uint8_t>(160 * appear * fade)});
+    fx.bar(bar, bar + Vec2{16.0f * k, 0.0f}, 2.0f, holo.withAlphaF(0.9f * appear * fade));
     ctx.lights.add(body.center(), 56.0f, holo);
 }
 

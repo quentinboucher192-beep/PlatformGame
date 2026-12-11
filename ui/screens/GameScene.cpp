@@ -10,6 +10,7 @@
 #include <format>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/WorkerResult.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
 #include "engine/core/DiagState.h"
@@ -1855,18 +1856,13 @@ void GameScene::update(float dt) {
     // The pause map: what the camera has shown (display only, outside the simulation).
     if (explored_.cols == 0) explored_.reset(world_->level().bounds);
     explored_.mark(world_->camera().visibleArea(1920, 1080));
-    // 2.132: a task that failed (2.131: its exception reached this thread and closed the game) is reported, the run
-    // goes on without what it made (no progress bar, no race line).
-    if (trackFuture_.valid() && trackFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-        if (auto t = task::take(trackFuture_, "le tracé de la progression du niveau")) {
-            routeTrack_ = std::move(*t);
-            if (g_.settings.gameplay.progressBar > 0) hud_.setProgressTrack(routeTrack_);
-        }
+    // 2.132: a worker that failed never ends the game (2.131.0 crashed here): no route, then (WorkerResult.h).
+    if (auto track = takeIfReady(trackFuture_, "Parcours du niveau")) {
+        routeTrack_ = std::move(*track);
+        if (g_.settings.gameplay.progressBar > 0) hud_.setProgressTrack(routeTrack_);
     }
-    if (raceRouteFuture_.valid() && raceRouteFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
-        if (auto r = task::take(raceRouteFuture_, "le parcours de la course")) race_.setRoute(std::move(*r));
-    if (challengeRouteFuture_.valid() && challengeRouteFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
-        if (auto r = task::take(challengeRouteFuture_, "le parcours du défi")) challengeTrack_.setRoute(std::move(*r));
+    if (auto route = takeIfReady(raceRouteFuture_, "Parcours de la course")) race_.setRoute(std::move(*route));
+    if (auto route = takeIfReady(challengeRouteFuture_, "Parcours du défi")) challengeTrack_.setRoute(std::move(*route));
     hud_.update(*world_, dt);
     // Collection (display only): trail, victory effect, creatures met.
     {
@@ -2246,11 +2242,7 @@ void GameScene::drawTutorialWorld(const WorldView& view, float /*alpha*/) {
             const float f = std::fmod(bipTime_ * 0.6f + i * 0.5f, 1.0f);
             const float s = view.scale * (4.0f + 3.0f * f);
             const Vec2 c{top.x + view.scale * (4.0f + 8.0f * f), top.y - view.scale * (6.0f + 16.0f * f)};
-            const Color col = Color{255, 255, 255, 255}.withAlphaF(0.85f * (1.0f - f));
-            const float t = std::max(1.0f, s * 0.18f);
-            r.drawLine({c.x - s * 0.5f, c.y - s * 0.5f}, {c.x + s * 0.5f, c.y - s * 0.5f}, col, t);
-            r.drawLine({c.x + s * 0.5f, c.y - s * 0.5f}, {c.x - s * 0.5f, c.y + s * 0.5f}, col, t);
-            r.drawLine({c.x - s * 0.5f, c.y + s * 0.5f}, {c.x + s * 0.5f, c.y + s * 0.5f}, col, t);
+            drawSleepZ(r, c, s, Color{255, 255, 255, 255}.withAlphaF(0.85f * (1.0f - f)));
         }
     }
     // Bip, by Nova (not while she is hidden: the intro, a respawn).

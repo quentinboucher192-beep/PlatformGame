@@ -172,13 +172,18 @@ void installThrowStacks() {
     });
 }
 
+namespace {
+std::atomic<int> g_reportsWritten{0};
+}
+
+void resetReportCount() { g_reportsWritten = 0; }
+
 std::string reportCaught(const char* what) {
     std::string type, message;
     describeCurrent(type, message);
     const std::string goesOn = what ? what : "";
-    Log::error("Tâche de fond en échec ({}) : {} — {} ; le jeu continue sans elle", goesOn, type, message);
-    static std::atomic<int> written{0};
-    if (written.fetch_add(1) >= 5) return {};  // a task failing again and again: its first reports are enough
+    // Told in the log by noteWorkerFailure (WorkerResult.cpp), which calls this.
+    if (g_reportsWritten.fetch_add(1) >= 5) return {};  // a task failing again and again: its first reports are enough
     // Its record (run() noted it on the worker): the last failure of this type.
     std::optional<Failure> f;
     for (const Failure& x : failures())

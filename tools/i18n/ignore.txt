@@ -480,6 +480,17 @@ cible
 colosse
 flocon
 glacier_colosse
+forge_forgeron
+forgeron
+marque
+marteau
+rembobinage
+tenaille
+aiguille
+colonne
+pierre
+pelerin
+ruines_pelerin
 jauge
 ralenti
 by
@@ -492,6 +503,12 @@ heartbreaker
 skullmaw
 titanus
 voidworm
+# Lot D des textures (game/gameplay/WorldFx.cpp, ui/screens/TutorialScenes.cpp) : noms de clips des planches, jamais affichés
+bip
+eyes
+nova
+runes
+valve
 # Performance, rapports, plantages (engine/core/Reports.cpp, CrashGuard.cpp, PerfReport.cpp, ui/screens/AdminReports.cpp) : formats, variables d'environnement, codes et identifiants jamais traduits
 %d-%d-%dT%d:%d:%d
 %d/%m/%Y %H:%M
@@ -555,3 +572,5 @@ pdb
 solo
 textures
 {0}\n## JSON\n\n```json\n{1}\n```
+# Noms d'images d'une planche (game/gameplay/WorldFx.cpp) : « addr2line » du rapport lisible fait passer « line » pour un mot français
+line

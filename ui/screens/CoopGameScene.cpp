@@ -18,6 +18,7 @@
 #include "engine/core/DiagState.h"
 #include "engine/core/Log.h"
 #include "engine/core/Tasks.h"
+#include "engine/core/WorkerResult.h"
 #include "engine/input/InputScript.h"
 #include "engine/input/LocalPad.h"
 #include "game/GameServices.h"
@@ -599,17 +600,12 @@ public:
         }
         world_->update(dt);
         hud_.update(*world_, dt);
-        if (trackFuture_.valid() && trackFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-            // 2.132: a failed task reported, the run goes on without its progress bar.
-            if (auto t = task::take(trackFuture_, "le tracé de la progression du niveau")) {
-                routeTrack_ = std::move(*t);
-                if (g_.settings.gameplay.progressBar > 0) hud_.setProgressTrack(routeTrack_);
-            }
+        if (auto track = takeIfReady(trackFuture_, "Parcours du niveau")) {
+            routeTrack_ = std::move(*track);
+            if (g_.settings.gameplay.progressBar > 0) hud_.setProgressTrack(routeTrack_);
         }
-        if (routeFuture_.valid() && routeFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-            if (auto route = task::take(routeFuture_, "le parcours de la course"))
-                for (auto& t : trackers_) t.setRoute(*route);
-        }
+        if (auto route = takeIfReady(routeFuture_, "Parcours de la course"))
+            for (auto& t : trackers_) t.setRoute(*route);
         syncPowerKeys();
         // The team panel's network lines.
         Hud::TeamInfo info = hud_.team();

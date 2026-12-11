@@ -1,0 +1,10 @@
+{
+  "texture": "ui/bip.png",
+  "frameWidth": 96,
+  "frameHeight": 96,
+  "pivot": [48, 48],
+  "clips": {
+    "bip": {"row": 0, "count": 1, "fps": 1, "loop": true},
+    "bip_blink": {"row": 0, "count": 1, "start": 1, "fps": 1, "loop": true}
+  }
+}

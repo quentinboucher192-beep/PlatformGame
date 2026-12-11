@@ -647,8 +647,64 @@ def fx_strips():
     return [(lab, strip([f for c in clips for f in frames_of(img, meta, FW, FH, c)])) for lab, clips in names]
 
 
+def balancier_frames():
+    """Its balance wheel as an enemy of its fight (forgeron_fourneau_balancier, data/enemies: it comes out on its back before a
+    rewind; broken, the hour stops rewinding): idle (it swings), hurt, death (broken) — the same drawings as its effects."""
+    clips = [("idle", [pendulum("swing", swing(i / 8)) for i in range(8)], dict(fps=8, loop=True)),
+             ("hurt", [pendulum("hit", 0.2), pendulum("swing", 0.25)], dict(durations=[0.06, 0.1], loop=False)),
+             ("death", [pendulum("broken", 0.3, seed=s) for s in range(4)], dict(fps=10, loop=False))]
+    return pack(clips, FW, FH, columns=8)
+
+
+def heat_mark(k, tint, seed=0, embers=10, rise=1.0):
+    """A mark on the ground made of heat (no flat shape): a soft glow spread along the floor (an ellipse whose light falls off
+    smoothly to nothing at its edge, its heat rippling: rows shifted by a sine), dithered at its rim, embers rising from it.
+    `k` (0..1): how strong (an alert filling up), `tint`: its colour ramp from the core to the edge."""
+    img = np.zeros((FH, FW, 4), np.uint8)
+    yy, xx = np.mgrid[0:FH, 0:FW].astype(np.float32)
+    ripple = 2.0 * np.sin(yy * 0.55 + seed * 0.9 + k * 6.0)
+    dx = (xx + ripple - FW / 2) / (FW * 0.46)
+    dy = (yy - (FH - 4)) / (10.0 + 10.0 * k)
+    r = np.sqrt(dx * dx + dy * dy)
+    light = np.clip(1.0 - r, 0.0, 1.0) ** 1.6 * (0.35 + 0.65 * k)
+    light *= (yy <= FH - 2)
+    th = bayer(FH, FW)
+    on = light > th * 0.35 + 0.04
+    ramp = [np.array(C(h)[:3], np.float32) for h in tint]
+    idx = np.clip((1.0 - light) * (len(ramp) - 1), 0, len(ramp) - 1)
+    lo = np.floor(idx).astype(int)
+    hi = np.minimum(lo + 1, len(ramp) - 1)
+    f = (idx - lo)[..., None]
+    rgb = np.stack(ramp)[lo] * (1 - f) + np.stack(ramp)[hi] * f
+    img[on, :3] = rgb[on].astype(np.uint8)
+    img[on, 3] = np.clip(60 + 190 * light[on], 0, 255).astype(np.uint8)
+    rng = np.random.RandomState(SEED + 700 + seed)
+    for i in range(int(embers * (0.4 + 0.6 * k))):
+        x = FW / 2 + rng.uniform(-0.42, 0.42) * FW
+        y = FH - 4 - rng.uniform(0, 1) * (8 + 34 * k * rise)
+        dot(img, x, y, int(rng.randint(0, 2)), C(tint[i % 2], 230))
+    return img
+
+
+def combat_frames():
+    """The sheet of its fight (its rules' « fx », drawn by the combat screen with textures only): the shock wave of a blow, the echo of a blow (its
+    ghost hammer) and the heat that marks its spot as it comes, the rewind (its dial of cyan hands running backward), and
+    the two sides of the pinch around it (bronze heat while a side waits for its players, cyan once held)."""
+    clips = [("onde", [shock(k, seed=i) for i, k in enumerate((0.0, 0.25, 0.5, 0.75, 1.0))], dict(fps=12, loop=False)),
+             ("echo", [echo(k, seed=i) for i, k in enumerate((0.0, 0.3, 0.55, 0.75, 0.9, 1.0))], dict(fps=12, loop=False)),
+             ("marque", [heat_mark(i / 7, ["#ffffff", "#9ff6ff", "#39d8f0", "#1fa8a8"], seed=i) for i in range(8)], dict(fps=10, loop=False)),
+             ("rembobinage", [rewind_fx(i / 8, seed=i) for i in range(8)], dict(fps=12, loop=True)),
+             ("tenaille", [heat_mark(0.55 + 0.2 * swing(i / 6), ["#fff2c0", "#ffd070", "#e8a84e", "#b46c2c"], seed=10 + i, embers=8, rise=0.6)
+                           for i in range(6)], dict(fps=8, loop=True)),
+             ("tenaille_tenue", [heat_mark(0.8 + 0.2 * swing(i / 6), ["#ffffff", "#e8ffff", "#9ff6ff", "#39d8f0"], seed=20 + i, embers=12, rise=0.8)
+                                 for i in range(6)], dict(fps=8, loop=True))]
+    return pack(clips, FW, FH, columns=8)
+
+
 def outputs():
-    return boss_outputs(NAME, draw, CLIPS, PARTS, ALIASES, [("%s_fx" % NAME, fx_frames(), FW, FH, [FW // 2, FH])])
+    return boss_outputs(NAME, draw, CLIPS, PARTS, ALIASES, [("%s_fx" % NAME, fx_frames(), FW, FH, [FW // 2, FH]),
+                                                          ("%s_balancier" % NAME, balancier_frames(), FW, FH, [FW // 2, FH]),
+                                                          ("%s_combat" % NAME, combat_frames(), FW, FH, [FW // 2, FH])])
 
 
 PICKS = [("Repos", idle()[0]), ("Marche", move()[2]), ("Marteau levé", frappe_tele()[3]), ("Coup de marteau : l'onde", frappe()[1]),

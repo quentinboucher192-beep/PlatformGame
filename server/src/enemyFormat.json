@@ -1924,6 +1924,29 @@
     "move",
     "telegraph"
    ],
+   "animations/forgeron_fourneau.json": [
+    "attack",
+    "balayage",
+    "balayage_tele",
+    "death",
+    "frappe",
+    "frappe_tele",
+    "hurt",
+    "idle",
+    "move",
+    "rembobine",
+    "rembobine_tele",
+    "roar",
+    "special",
+    "telegraph",
+    "telegraph_special",
+    "walk"
+   ],
+   "animations/forgeron_fourneau_balancier.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
    "animations/frost_bloom.json": [
     "attack",
     "death",
@@ -2274,6 +2297,32 @@
     "teleport_in",
     "teleport_out",
     "walk"
+   ],
+   "animations/pelerin.json": [
+    "aiguilles",
+    "aiguilles_tele",
+    "attack",
+    "colonnes",
+    "colonnes_tele",
+    "death",
+    "frappe",
+    "frappe_envers",
+    "frappe_tele",
+    "hurt",
+    "idle",
+    "move",
+    "retour",
+    "roar",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special",
+    "walk"
+   ],
+   "animations/pelerin_aiguille.json": [
+    "death",
+    "hurt",
+    "idle"
    ],
    "animations/phenix.json": [
     "attack",

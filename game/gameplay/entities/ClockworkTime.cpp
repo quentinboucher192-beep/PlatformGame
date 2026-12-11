@@ -5,27 +5,14 @@
 #include <cmath>
 
 #include "engine/resources/ResourceManager.h"
+#include "game/gameplay/AttackFx.h"
+#include "game/gameplay/WorldFx.h"
 #include "game/gameplay/entities/ClockworkCommon.h"
 #include "game/gameplay/entities/Entities.h"
 
 namespace cosmic {
 
 using namespace clockwork;
-
-namespace {
-void ellipseLine(RenderContext& ctx, const Rect& r, Color c, float thick, float wobble, float t) {
-    const Vec2 cc = r.center();
-    const int n = 40;
-    Vec2 last{};
-    for (int k = 0; k <= n; ++k) {
-        const float a = 2.0f * kPi * static_cast<float>(k) / static_cast<float>(n);
-        const float wob = 1.0f + wobble * dmath::sin(a * 5.0f + t * 2.0f);
-        const Vec2 p{cc.x + dmath::cos(a) * r.w * 0.5f * wob, cc.y + dmath::sin(a) * r.h * 0.5f * wob};
-        if (k > 0) ctx.r.drawWorldLine(last, p, c, thick);
-        last = p;
-    }
-}
-}  // namespace
 
 // =============================================================== H5 Champ temporel
 
@@ -74,15 +61,7 @@ void TimeFieldEntity::render(RenderContext& ctx) {
         const int n = static_cast<int>(std::floor(clock_ * 4.0f)) % 6;
         const Rect src{static_cast<float>((slow ? n : 5 - n) * 128), 0.0f, 128.0f, 128.0f};
         ctx.r.drawWorldTexture(*fx_, &src, box, rim.withAlphaF(0.9f * a));
-    } else {
-        // The bubble: its skin, rings drifting in (slow time) or out (fast time).
-        ellipseLine(ctx, box, rim.withAlphaF(0.75f * a), 1.5f, 0.015f, clock_);
-        for (int k = 0; k < 3; ++k) {
-            float f = wrap(clock_ * 0.25f * (slow ? -1.0f : 1.0f) + static_cast<float>(k) / 3.0f, 1.0f);
-            const Rect ring = Rect::fromCenter(c, {box.w * f, box.h * f});
-            ellipseLine(ctx, ring, rim.withAlphaF(0.35f * a * (1.0f - f)), 1.0f, 0.0f, 0.0f);
-        }
-    }
+    }  // without its texture: its glow and its dial only (never plain lines)
     ctx.r.drawWorldGlow(c, std::min(box.w, box.h) * 0.55f, shade(1).withAlphaF(0.18f * a));
     if (sheet_) drawCell(ctx, slow ? 0 : 1, {32, 32}, Rect::fromCenter(c, {32, 32}), Color::white().withAlphaF(0.85f * a));
     ctx.lights.add(c, std::min(box.w, box.h) * 0.6f, rim.withAlphaF(0.5f * a));
@@ -169,11 +148,7 @@ void FrozenHourglassEntity::render(RenderContext& ctx) {
             const int n = std::clamp(static_cast<int>((1.0f - k) * 6.0f), 0, 5);
             const Rect src{static_cast<float>((6 + n) * 128), 0.0f, 128.0f, 128.0f};
             ctx.r.drawWorldTexture(*fx_, &src, Rect::fromCenter(c, {radius_ * 2.0f, radius_ * 2.0f}), shade(3).withAlphaF(0.9f));
-        } else {
-            ctx.r.fillWorldCircle(c, radius_, shade(2).withAlphaF(0.10f));
-            ctx.r.drawWorldCircle(c, radius_, shade(3).withAlphaF(0.8f), 1.5f);
-            ctx.r.drawWorldCircle(c, radius_ * k, shade(1).withAlphaF(0.55f), 1.0f);
-        }
+        }  // without its texture: its light only (never plain circles)
 
         ctx.lights.add(c, radius_ * 0.8f, shade(3).withAlphaF(0.5f));
     } else if (ctx.editor) {
@@ -189,6 +164,7 @@ void FrozenHourglassEntity::render(RenderContext& ctx) {
 
 void TimeLoopEntity::init(GameWorld& w) {
     ClockworkEntity::init(w);
+    fx_ = w.resources().texture("sprites/objects/clockwork/boucle_fx.png");
     period_ = std::max(0.5f, obj_.prop<float>("period", 8.0f));
     phase_ = std::max(0.0f, obj_.prop<float>("phase", 0.0f));
     linked_ = clockIds(obj_.propStr("targets"));
@@ -281,15 +257,40 @@ void TimeLoopEntity::render(RenderContext& ctx) {
     const bool warn = left < std::min(1.5f, period_ * 0.3f);
     // The zone: its corners, glowing as the turn comes.
     const Color edge = (warn ? shade(3) : shade(1)).withAlphaF(ctx.editor ? 0.9f : 0.55f);
-    const float l = std::min(24.0f, std::min(box.w, box.h) * 0.25f);
-    for (int k = 0; k < 4; ++k) {
-        const Vec2 p{k % 2 ? box.right() : box.x, k / 2 ? box.bottom() : box.y};
-        const float sx = k % 2 ? -1.0f : 1.0f, sy = k / 2 ? -1.0f : 1.0f;
-        ctx.r.drawWorldLine(p, p + Vec2{sx * l, 0.0f}, edge, 2.0f);
-        ctx.r.drawWorldLine(p, p + Vec2{0.0f, sy * l}, edge, 2.0f);
+    if (fx_) {
+        // Textures only (tools/assetgen/environment/horloger_forge_fx.py), in the colours of its world: a bracket of light at
+        // each corner (« coin », mirrored), brighter as the turn comes; when it turns, its veil (« voile ») over the room and
+        // the wave (« reflux ») sweeping it back to its start, from east to west.
+        const float side = std::min(64.0f, std::min(box.w, box.h) * 0.45f);
+        const Rect coin{0.0f, 0.0f, 128.0f, 128.0f};
+        const Color lit = edge.withAlphaF(warn ? 0.95f : 0.6f);
+        for (int k = 0; k < 4; ++k) {
+            const bool fx = k % 2 != 0, fy = k / 2 != 0;
+            const Rect dst{fx ? box.right() - side : box.x, fy ? box.bottom() - side : box.y, side, side};
+            ctx.r.drawWorldTexture(*fx_, &coin, dst, lit, BlendMode::Additive, fx, 0.0f, nullptr, fy);
+        }
+        if (into < 0.35f && clock_ > 0.1f) {
+            const float k = into / 0.35f;
+            const Rect veil{128.0f, 0.0f, 128.0f, 128.0f};
+            ctx.r.drawWorldTexture(*fx_, &veil, box, shade(3).withAlphaF(0.45f * (1.0f - k)), BlendMode::Additive);
+            const Rect wave{static_cast<float>(256 + 128 * (static_cast<int>(clock_ * 12.0f) % 4)), 0.0f, 128.0f, 128.0f};
+            const float ww = std::min(192.0f, box.w * 0.5f);
+            const float x = box.right() - ww * 0.5f - (box.w) * k;
+            ctx.r.drawWorldTexture(*fx_, &wave, {x - ww * 0.5f, box.y, ww, box.h}, shade(3).withAlphaF(0.8f * (1.0f - k * 0.6f)), BlendMode::Additive);
+        }
+    } else {
+        const float l = std::min(24.0f, std::min(box.w, box.h) * 0.25f);
+        // Without its sheet (lot D of the textures): its corners are soft lines of AttackFx, the flash of its turn a soft zone of WorldFx.
+        AttackFx afx(ctx);
+        for (int k = 0; k < 4; ++k) {
+            const Vec2 p{k % 2 ? box.right() : box.x, k / 2 ? box.bottom() : box.y};
+            const float sx = k % 2 ? -1.0f : 1.0f, sy = k / 2 ? -1.0f : 1.0f;
+            afx.streak(p, p + Vec2{sx * l, 0.0f}, 7.0f, edge);
+            afx.streak(p, p + Vec2{0.0f, sy * l}, 7.0f, edge);
+        }
+        if (into < 0.35f && clock_ > 0.1f) WorldFx(ctx).zone(box, shade(3).withAlphaF(0.5f * (1.0f - into / 0.35f)));
     }
     if (ctx.editor) ctx.r.drawWorldRect(box, shade(1).withAlphaF(0.4f), 1.0f);
-    if (into < 0.35f && clock_ > 0.1f) ctx.r.fillWorldRect(box, shade(3).withAlphaF(0.18f * (1.0f - into / 0.35f)));
     // Its dial announces the turn: the hand goes round once per turn, red at the end.
     const Vec2 c{box.center().x, box.y + 22.0f};
     if (sheet_) {
@@ -375,8 +376,7 @@ void SuspendedSecondEntity::digest(std::vector<float>& out) const { out.push_bac
 void SuspendedSecondEntity::render(RenderContext& ctx) {
     const bool fz = frozenNow();
     if (fz) {
-        ctx.r.fillWorldRect(box, shade(2).withAlphaF(0.10f));
-        ctx.r.drawWorldRect(box, shade(3).withAlphaF(0.6f), 1.0f);
+        WorldFx(ctx).zone(box, shade(3).withAlphaF(0.6f));  // the second held: a soft zone (lot D of the textures)
     } else if (ctx.editor) {
         ctx.r.drawWorldRect(box, shade(1).withAlphaF(0.5f), 1.0f);
     }

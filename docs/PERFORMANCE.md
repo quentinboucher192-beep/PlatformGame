@@ -179,10 +179,13 @@ pile au moment du `throw` : sous Windows par un gestionnaire d'exceptions vector
 lancement elle-même). Elle va dans le fil des événements, le journal et le marqueur de la session : un plantage qui
 suit nomme la tâche, pas seulement le fil principal qui a appelé `get()`.
 
-Là où le jeu peut s'en passer, `task::take(future, "le tracé de la progression du niveau")` rend le résultat, ou
-rien : l'erreur est écrite dans un **rapport de plantage « rattrapé »** (« Erreur rattrapée dans une tâche de fond ·
-std::bad_alloc : bad allocation · tâche GameScene.cpp:156 ») et **le jeu continue** sans ce résultat (au plus 5 de
-ces rapports par session).
+Là où le jeu peut s'en passer, le résultat se prend par `takeIfReady(future, "Parcours du niveau")` (chaque image,
+sans attendre) ou `takeWaiting` (`engine/core/WorkerResult.h`, 2.132), ou par `task::take(future, …)` qui attend :
+une exception ne remonte jamais au fil principal. Elle est notée (`noteWorkerFailure` : le journal, « Échec en
+arrière-plan : Parcours du niveau (bad allocation) » dans le fil des événements) et écrite dans un **rapport de
+plantage « rattrapé »** (« Erreur rattrapée dans une tâche de fond · std::bad_alloc : bad allocation · tâche
+GameScene.cpp:156 », avec la pile du `throw` quand `COSMIC_ASYNC` l'a lancée) ; **le jeu continue** sans ce
+résultat (au plus 5 de ces rapports par session).
 
 ## Blocages
 
@@ -274,7 +277,8 @@ curseur ; A / Entrée sur un bouton ; la molette fait défiler. Les textes sont 
   littérale en français, jamais construite à l'exécution, et reçoit sa traduction dans `data/i18n/en.json`
   (`python3 tools/i18n/extract.py --check`).
 * Lancer une tâche de fond : `COSMIC_ASYNC([…] { … })` (jamais `std::async` directement), et lire son résultat par
-  `task::take(future, "ce que la tâche prépare")` là où le jeu peut s'en passer.
+  `takeIfReady(future, "Ce que la tâche prépare")` (`WorkerResult.h`) ou `task::take` là où le jeu peut s'en passer ;
+  le libellé, littéral et en français, reçoit sa traduction.
 * Tenir le contexte des rapports : `diag::setContext("clé", valeur)` (fil principal, clé littérale) ; les entrées
   d'une partie par `noteInputForReports` (`game/gameplay/InputReport.h`), au moment où la simulation les prend.
 * Le code : `engine/core/FramePacer.h` (plafond), `Perf.h` (moniteur), `FrameHistory.h` (historique des images),

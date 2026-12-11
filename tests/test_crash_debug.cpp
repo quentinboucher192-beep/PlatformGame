@@ -126,6 +126,7 @@ TEST_CASE("crash debug: a task's exception is recorded where it was thrown, repo
     TempDir dir("task");
     ReportsIn in(dir.path);
     task::installThrowStacks();
+    task::resetReportCount();  // other tests' failing tasks (worker result) wrote theirs
     const size_t before = task::failureCount();
     auto f = COSMIC_ASYNC([]() -> int {
         if (crashtest::g_sink.load() >= 0) crashtest::throwFromNamedFunction(7);

@@ -1,0 +1,12 @@
+{
+  "texture": "sprites/objects/level_parts_tall.png",
+  "frameWidth": 16,
+  "frameHeight": 32,
+  "pivot": [8, 32],
+  "clips": {
+    "housing_l": {"row": 0, "count": 1, "fps": 1, "loop": true},
+    "housing_m": {"row": 0, "count": 1, "start": 1, "fps": 1, "loop": true},
+    "housing_r": {"row": 0, "count": 1, "start": 2, "fps": 1, "loop": true},
+    "cylinder": {"row": 0, "count": 1, "start": 3, "fps": 1, "loop": true}
+  }
+}

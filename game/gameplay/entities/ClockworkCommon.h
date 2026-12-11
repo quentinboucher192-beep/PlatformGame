@@ -66,7 +66,4 @@ inline Vec2 turned(Vec2 p, Vec2 c, float deg) {
 /// Sends `action` to every target of a list (« a, b@3-5 »), from `source` (a passage it closes waits on its side).
 void actOn(GameWorld& w, const std::vector<std::string>& targets, const std::string& action, const std::string& source);
 
-/// A small dial (the loop's, the metronome's): a ring and its ticks, `k` of it lit (0..1).
-void drawDial(RenderContext& ctx, Vec2 c, float r, Color rim, Color lit, float k, float handDeg);
-
 }  // namespace cosmic::clockwork

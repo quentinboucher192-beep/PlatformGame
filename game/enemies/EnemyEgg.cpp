@@ -20,6 +20,7 @@
 #include "engine/core/DetMath.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/enemies/Enemy.h"
+#include "game/gameplay/AttackFx.h"
 #include "game/gameplay/GameWorld.h"
 
 namespace cosmic {
@@ -198,16 +199,16 @@ void Enemy::renderEgg(RenderContext& ctx, const Texture& tex, Rect src, Vec2 fee
 
 void Enemy::renderEggTimer(RenderContext& ctx) const {
     // How long it has left: a ring over it that empties clockwise from the top, red for its last third.
+    // Lot D of the textures: its track a soft ring, its time the pieces of a ring of AttackFx.
     const Vec2 feet = lerpv(prevBox.bottomCenter(), box.bottomCenter(), ctx.alpha);
-    const WorldView& v = ctx.r.view();
-    const Vec2 c = v.toScreen(feet + Vec2{0.0f, -box.h * def_.scale - 9.0f});
-    const float rr = 5.0f * v.scale, th = std::max(1.5f, 1.7f * v.scale);
+    const Vec2 c = feet + Vec2{0.0f, -box.h * def_.scale - 9.0f};
+    const float rr = 5.0f, th = 1.7f;
     const float left = eggTotal_ > 0.0f ? std::clamp(eggTimer_ / eggTotal_, 0.0f, 1.0f) : 0.0f;
     const bool late = left < 0.34f;
     const float blink = late ? 0.5f + 0.5f * dmath::sin(ctx.time * 18.0f) : 1.0f;
-    ctx.r.drawRing(c, rr, th + 2.0f, Color{16, 10, 22, 190});
-    ctx.r.drawArc(c, rr, th, -kPi * 0.5f, -kPi * 0.5f + 2.0f * kPi * left,
-                  late ? Color{255, 84, 64, static_cast<uint8_t>(150 + 100 * blink)} : Color{255, 236, 196, 235});
+    AttackFx afx(ctx);
+    afx.halo(c, rr, th + 1.5f, Color{16, 10, 22, 190}, 1.0f, BlendMode::Alpha);
+    afx.arcRing(c, rr, -kPi * 0.5f, 2.0f * kPi * left, late ? Color{255, 84, 64, static_cast<uint8_t>(150 + 100 * blink)} : Color{255, 236, 196, 235});
 }
 
 }  // namespace cosmic

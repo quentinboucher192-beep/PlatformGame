@@ -10,7 +10,9 @@
 #include "engine/rendering/Renderer.h"
 #include "game/enemies/HitParts.h"
 #include "game/enemies/Enemy.h"
+#include "game/gameplay/AttackFx.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/WorldFx.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/player/Player.h"
 #include "game/powers/Powers.h"
@@ -349,8 +351,11 @@ void BoomerangChargePower::cancel(Player& /*p*/, GameWorld& /*w*/) {
 // --------------------------------------------------------------- display
 
 void BoomerangChargePower::render(const Player& p, RenderContext& ctx) const {
+    // Lot D of the textures: the gauge is a ring of AttackFx (its track, its fill in pieces, its notches soft lines), the
+    // blades and the core frames of object_fx (WorldFx).
     Renderer& r = ctx.r;
-    const WorldView& v = r.view();
+    AttackFx afx(ctx);
+    WorldFx fx(ctx);
     if (charging_) {
         // The gauge: a ring around Nova filling clockwise from the top, notches at 1/3, 2/3 and
         // full; grey while the energy is short (nothing would be thrown).
@@ -358,16 +363,15 @@ void BoomerangChargePower::render(const Player& p, RenderContext& ctx) const {
         const float k = chargeRatio();
         const bool enough = p.energy + 0.001f >= activationCost(p);
         const Color fill = enough ? def_.color : kGrey;
-        const Vec2 sc = v.toScreen(c);
-        const float R = 17.0f * v.scale, th = std::max(1.5f, 2.4f * v.scale);
-        r.drawRing(sc, R, th, Color{8, 12, 26, 150});
-        if (k > 0.0f) r.drawArc(sc, R, th, -kPi * 0.5f, -kPi * 0.5f + 2.0f * kPi * k, fill);
+        const float R = 17.0f, th = 2.4f;
+        afx.halo(c, R, th + 1.0f, Color{8, 12, 26, 150}, 1.0f, BlendMode::Alpha);
+        if (k > 0.0f) afx.arcRing(c, R, -kPi * 0.5f, 2.0f * kPi * k, fill);
         for (int i = 1; i <= 3; ++i) {
             const float a = -kPi * 0.5f + 2.0f * kPi * static_cast<float>(i) / 3.0f;
             const Vec2 u{std::cos(a), std::sin(a)};
             const bool reached = notch_ >= i;
             const Color nc = reached ? (enough ? kCore : Color{200, 206, 216, 255}) : Color{70, 82, 104, 230};
-            r.drawLine(sc + u * (R - th * 1.6f), sc + u * (R + th * 1.6f), nc, std::max(1.0f, 1.3f * v.scale));
+            afx.streak(c + u * (R - th * 1.6f), c + u * (R + th * 1.6f), 5.0f, nc);
         }
         if (enough) {
             float pulse = notch_ >= 3 ? 1.0f + 0.15f * std::sin(anim_ * 22.0f) : 1.0f;
@@ -379,7 +383,7 @@ void BoomerangChargePower::render(const Player& p, RenderContext& ctx) const {
         // A blow on the target: a bright burst.
         const float t = flash_ / kFlash;
         r.drawWorldGlow(flashPos_, 14.0f + 10.0f * (1.0f - t), kCore.withAlphaF(0.7f * t));
-        r.drawWorldCircle(flashPos_, 5.0f + 9.0f * (1.0f - t), kCore.withAlphaF(t), std::max(1.0f, 1.5f * v.scale));
+        afx.halo(flashPos_, 5.0f + 9.0f * (1.0f - t), 1.5f, kCore.withAlphaF(t));
     }
     if (phase_ == Phase::None) return;
     // The tri-blade: three swept blades of light around a bright core.
@@ -387,15 +391,15 @@ void BoomerangChargePower::render(const Player& p, RenderContext& ctx) const {
     const float spin = prevAngle_ + (angle_ - prevAngle_) * ctx.alpha;
     const float fade = phase_ == Phase::Spin ? 1.0f : std::clamp((kFlightMaxLife - flight_) / 0.3f, 0.0f, 1.0f);
     r.drawWorldGlow(c, phase_ == Phase::Spin ? 22.0f : 17.0f, def_.color.withAlphaF(0.45f * fade));
-    if (phase_ == Phase::Spin) r.drawWorldCircle(c, 11.0f, def_.color.withAlphaF(0.35f), std::max(1.0f, 1.2f * v.scale));
+    if (phase_ == Phase::Spin) afx.halo(c, 11.0f, 1.2f, def_.color.withAlphaF(0.35f));
+    // A blade's frame runs from the core toward +x, its tip 29 px out and 8 px aside (of 64): 9.5 world px out.
+    const float side = 64.0f * 9.5f / 29.0f;
     for (int i = 0; i < 3; ++i) {
         const float a = spin + 2.0f * kPi * static_cast<float>(i) / 3.0f;
-        const Vec2 u{std::cos(a), std::sin(a)}, n{-u.y, u.x};
-        const Vec2 tip = c + u * 9.5f + n * 2.6f, front = c + n * 2.4f, back = c - n * 1.4f + u * 1.2f;
-        r.fillTriangle(v.toScreen(front), v.toScreen(tip), v.toScreen(back), def_.color.withAlphaF(fade));
-        r.drawLine(v.toScreen(c + u * 2.0f + n * 1.2f), v.toScreen(tip), kCore.withAlphaF(fade), std::max(1.0f, 0.9f * v.scale));
+        fx.sprite(WorldFx::Sheet::Objects, "blade", 0, c, {side, side}, def_.color.withAlphaF(fade), BlendMode::Alpha, a * 57.29578f);
+        fx.sprite(WorldFx::Sheet::Objects, "blade", 0, c, {side, side}, kCore.withAlphaF(0.45f * fade), BlendMode::Additive, a * 57.29578f);
     }
-    r.fillWorldCircle(c, 2.6f, kCore.withAlphaF(fade));
+    fx.dot(c, 2.6f, kCore.withAlphaF(fade));
     ctx.lights.add(c, 50.0f, def_.color);
 }
 
