@@ -878,6 +878,11 @@ Reach reachIn(Svc& s, uint32_t state, const Branch* world = nullptr) {
             else stopped.insert(mp->colliderId());
         }
     }
+    // The Archives: a register replayed by this group opens its door (another group's only shows its sequence: RaidRun keeps
+    // its door as this group left it), here as if its three mechanisms were worked in their order.
+    for (const SequenceRules& q : rules.sequences)
+        if (q.index >= 0 && Branch::done(state, q.index))
+            if (auto* door = dynamic_cast<DoorEntity*>(w.entity(q.door))) door->setOpen(w, true, true);
     r.g.build(w, rules.magma.present ? rules.magma.zone : std::string());
     std::vector<int> from;
     for (const auto& [key, pts] : rules.spawns)
@@ -1031,7 +1036,9 @@ TEST_CASE("horloger simulated raid: 8 simulated players do the Archives' ambushe
     // COSMIC_HORLOGER_STATE (an investigation): the world's state to start from.
     const char* from = std::getenv("COSMIC_HORLOGER_STATE");
     const uint32_t state = static_cast<uint32_t>(std::strtoul(from ? from : "0", nullptr, 0));
-    const WorldRun r = playWorld(s, state, 8, 65 * 60 * kSimHz, true, std::getenv("COSMIC_HORLOGER_VERBOSE") != nullptr, true, &b, "archives_bibliothecaire");
+    // A measure: COSMIC_HORLOGER_MORTAL=1 (they can fall, and are raised), _MINUTES (65), _SEED.
+    const WorldRun r = playWorld(s, state, 8, envOr("COSMIC_HORLOGER_MINUTES", 65) * 60 * kSimHz, envOr("COSMIC_HORLOGER_MORTAL", 0) == 0,
+                                 std::getenv("COSMIC_HORLOGER_VERBOSE") != nullptr, true, &b, "archives_bibliothecaire");
     int registers = 0;
     for (const ObjectiveInfo& o : b.objectives) registers += o.role == "archive" && Branch::done(r.state, o.index) ? 1 : 0;
     std::printf("  les Archives : %d registres ouverts sur 2\n", registers);

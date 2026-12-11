@@ -1584,8 +1584,9 @@ combat.
 
 ### Versions
 
-`kSimulationVersion` (23), `kCoopSimulationVersion` (6), `kRankingGeneration` (9), `TITAN_REVISION`, `HORLOGER_REVISION` (1) et
-les empreintes de référence ne changent pas : les Archives et leur combat sont nouveaux, les autres mondes sont les mêmes à
+`kSimulationVersion` (23), `kCoopSimulationVersion` (6), `kRankingGeneration` (9), `TITAN_REVISION`, `HORLOGER_REVISION` (2 :
+celle des étages comptés, §17, que les Archives suivent ; elles ne la font pas passer) et les empreintes de référence ne changent
+pas : les Archives et leur combat sont nouveaux, les autres mondes sont les mêmes à
 l'octet (les crochets ajoutés aux ennemis — `watchParts`, `banAttacks`, `easeInvulnerability` — ne servent qu'au Bibliothécaire ;
 l'empreinte d'une instance ne prend sa graine que si elle en a une). Les Archives ont leur révision de monde
 (`WORLD_REVISIONS["archives"]` = 1) ; l'arène d'essai du Bibliothécaire `TRIAL_REVISION` 1. Aucune migration : le serveur garde le
@@ -1613,8 +1614,9 @@ textures** ; la tactique ; sa fiche et ses panneaux mesurés (1280 × 720, 1920 
 l'ordre et les heures tirés de l'instance (les six ordres, la même graine la même empreinte), ouverts par les trois mécanismes à
 leur heure et dans l'ordre, bloqués par un mauvais, muets avant leurs embuscades, transcrits pour un autre groupe.
 `tests/test_raid_horloger.cpp` : les Archives ouvertes dans le catalogue, atteintes étage par étage (chaque livre et chaque
-mécanisme atteints avec leurs embuscades), leur bestiaire ; le raid simulé des Archives (registres compris) jusqu'à la chute du
-Bibliothécaire. `tests/test_raid_goat.cpp` : le Bibliothécaire par 8 joueurs simulés « Expert ». `server/test/raidHorloger.test.ts` :
+mécanisme atteints avec leurs embuscades ; sans leurs registres, jamais le 5e étage), leur bestiaire ; le raid simulé des Archives (registres compris) jusqu'à la chute du
+Bibliothécaire. `tests/test_horloger_floors.cpp` : les vagues de ses défenses couvrent leur réparation.
+`tests/test_raid_goat.cpp` : le Bibliothécaire par 8 joueurs simulés « Expert ». `server/test/raidHorloger.test.ts` :
 le catalogue des Archives, le Dôme et l'entrée, un registre accepté à la majorité et jamais avant ses embuscades, sa vie partagée.
 
 [← Retour à l'accueil (README)](../README.md)
