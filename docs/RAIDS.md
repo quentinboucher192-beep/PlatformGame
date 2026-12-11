@@ -576,7 +576,7 @@ plaque…) est atteignable d'un saut simple d'étage en étage, et qu'aucune sur
   avant : dessinés comme `ruin_stone`) ; les niveaux qui les employaient déjà (Aethra, Noyau, les ruines de l'Horloger)
   changent d'aspect, pas de forme. L'éditeur les nomme « Pierre du sanctuaire » et « Roche de nébuleuse ».
 * **Tout en textures** : tuiles du jeu, sprites des atlas de décor (chaînes, stalactites, flèches d'obsidienne, braseros,
-  cristaux, os…), lumières et particules du jeu ; aucune forme brute (`raid marks: no raw shape left`). 2.140 : les
+  cristaux, os…), lumières et particules du jeu ; aucune forme brute (`raid marks: no raw shape left`). 2.141 : les
   accessoires propres à la maquette ont leur atlas, `asterion_decor` (26 sprites,
   `tools/assetgen/environment/decor_asterion.py`, [ASSET_SPEC.md](ASSET_SPEC.md) §21), posés par les générateurs des
   antres (`props()`, après tout le reste : les identifiants d'avant ne bougent pas, sauf les émetteurs et la mer qu'ajoute
@@ -599,10 +599,10 @@ plaque…) est atteignable d'un saut simple d'étage en étage, et qu'aucune sur
   * Cœur : un cœur géant, pâle, qui bat autour de l'étoile captive ; son vestiaire : trois étoiles filantes vers la
     porte.
 
-  L'iris des portes (et les portes à thème) vient avec le travail des portes. Restent à la maquette seule : les chevrons
+  L'iris des portes et les portes à thème sont ceux du §51 (titan 20). Restent à la maquette seule : les chevrons
   de gravité de Graviton, les traînées du ver et la fumée des volcans (déjà des particules du jeu). Ces décors entrent
   dans l'empreinte en lockstep de leur zone (`simulationStateHash` compte chaque entité et sa boîte) sans rien changer
-  au déroulement : ils sortent avec la révision suivante du titan, pour que le relais n'assemble jamais une instance
+  au déroulement : ils sortent avec la révision 21 du titan (`TITAN_REVISION`), pour que le relais n'assemble jamais une instance
   dont les jeux n'ont pas le même décor ; les empreintes des fichiers de zones (`test_raid_titan.cpp`, `test_raid.cpp`)
   suivent.
 * **Les vestiaires de l'antre** (`tools/levelgen/raid_vestiaires.py`, appliqué par `raid_asterion.write_json` à chaque
