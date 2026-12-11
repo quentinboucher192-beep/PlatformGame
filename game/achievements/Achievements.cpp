@@ -50,6 +50,7 @@ bool AchievementCatalog::load(const fs::path& file, std::string* error) {
                 k.boss = jstr(c, "boss");
                 k.power = jstr(c, "power");
                 k.variant = jstr(c, "variant");
+                k.raid = jstr(c, "raid");
                 k.planets = jget<std::vector<std::string>>(c, "planets", {});
                 k.count = std::max<int64_t>(1, jget<int64_t>(c, "count", 1));
                 k.medal = std::clamp(jget<int>(c, "medal", 0), 0, 4);

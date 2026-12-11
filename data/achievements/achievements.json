@@ -3799,6 +3799,111 @@
    ]
   },
   {
+   "id": "communaute_jardinier",
+   "category": "communaute",
+   "name": "Cisailles du Jardinier",
+   "description": "Être présent à la chute du Jardinier, gardien de la Serre d'Avant, dans le raid de clan de l'Horloger (récompense récupérée dans CLANS › RAIDS).",
+   "stars": 3,
+   "condition": {
+    "type": "raid_reward",
+    "key": "jardinier_badge",
+    "raid": "horloger"
+   },
+   "requires": [
+    "communaute_account"
+   ]
+  },
+  {
+   "id": "communaute_colosse",
+   "category": "communaute",
+   "name": "Sablier de givre",
+   "description": "Être présent à la chute du Colosse de givre, gardien du Glacier de Demain, dans le raid de clan de l'Horloger (récompense récupérée dans CLANS › RAIDS).",
+   "stars": 3,
+   "condition": {
+    "type": "raid_reward",
+    "key": "colosse_badge",
+    "raid": "horloger"
+   },
+   "requires": [
+    "communaute_account"
+   ]
+  },
+  {
+   "id": "communaute_forgeron",
+   "category": "communaute",
+   "name": "Marteau du Forgeron",
+   "description": "Être présent à la chute du Forgeron-fourneau, gardien de la Forge en Boucle, dans le raid de clan de l'Horloger (récompense récupérée dans CLANS › RAIDS).",
+   "stars": 3,
+   "condition": {
+    "type": "raid_reward",
+    "key": "forgeron_badge",
+    "raid": "horloger"
+   },
+   "requires": [
+    "communaute_account"
+   ]
+  },
+  {
+   "id": "communaute_pelerin",
+   "category": "communaute",
+   "name": "Auréole du Pèlerin",
+   "description": "Être présent à la chute du Pèlerin, gardien des Ruines d'Aethra, dans le raid de clan de l'Horloger (récompense récupérée dans CLANS › RAIDS).",
+   "stars": 3,
+   "condition": {
+    "type": "raid_reward",
+    "key": "pelerin_badge",
+    "raid": "horloger"
+   },
+   "requires": [
+    "communaute_account"
+   ]
+  },
+  {
+   "id": "communaute_bibliothecaire",
+   "category": "communaute",
+   "name": "Lanterne du Bibliothécaire",
+   "description": "Être présent à la chute du Bibliothécaire, gardien des Archives Figées, dans le raid de clan de l'Horloger (récompense récupérée dans CLANS › RAIDS).",
+   "stars": 3,
+   "condition": {
+    "type": "raid_reward",
+    "key": "bibliothecaire_badge",
+    "raid": "horloger"
+   },
+   "requires": [
+    "communaute_account"
+   ]
+  },
+  {
+   "id": "communaute_sentinelle",
+   "category": "communaute",
+   "name": "Aiguilles de la Sentinelle",
+   "description": "Être présent à la chute de la Sentinelle, gardienne du Cadran Central, dans le raid de clan de l'Horloger (récompense récupérée dans CLANS › RAIDS).",
+   "stars": 3,
+   "condition": {
+    "type": "raid_reward",
+    "key": "sentinelle_badge",
+    "raid": "horloger"
+   },
+   "requires": [
+    "communaute_account"
+   ]
+  },
+  {
+   "id": "communaute_innomme",
+   "category": "communaute",
+   "name": "La Septième Aiguille",
+   "description": "Être présent quand l'Innommé est repoussé derrière la montre, le combat final du raid de l'Horloger (récompense récupérée dans CLANS › RAIDS).",
+   "stars": 5,
+   "condition": {
+    "type": "raid_reward",
+    "key": "innomme_badge",
+    "raid": "horloger"
+   },
+   "requires": [
+    "communaute_account"
+   ]
+  },
+  {
    "id": "collection_equip",
    "category": "collection",
    "name": "Essayage",

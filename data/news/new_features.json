@@ -2689,6 +2689,127 @@
    "parents": [
     "collection.tab.gallery"
    ]
+  },
+  {
+   "id": "ach.communaute_jardinier",
+   "version": "2.142.0",
+   "parents": [
+    "achievements.cat.communaute"
+   ]
+  },
+  {
+   "id": "ach.communaute_colosse",
+   "version": "2.142.0",
+   "parents": [
+    "achievements.cat.communaute"
+   ]
+  },
+  {
+   "id": "ach.communaute_forgeron",
+   "version": "2.142.0",
+   "parents": [
+    "achievements.cat.communaute"
+   ]
+  },
+  {
+   "id": "ach.communaute_pelerin",
+   "version": "2.142.0",
+   "parents": [
+    "achievements.cat.communaute"
+   ]
+  },
+  {
+   "id": "ach.communaute_bibliothecaire",
+   "version": "2.142.0",
+   "parents": [
+    "achievements.cat.communaute"
+   ]
+  },
+  {
+   "id": "ach.communaute_sentinelle",
+   "version": "2.142.0",
+   "parents": [
+    "achievements.cat.communaute"
+   ]
+  },
+  {
+   "id": "ach.communaute_innomme",
+   "version": "2.142.0",
+   "parents": [
+    "achievements.cat.communaute"
+   ]
+  },
+  {
+   "id": "cos.suit_laiton_echappement",
+   "version": "2.142.0",
+   "parents": [
+    "collection.cat.suit",
+    "collection.tab.route"
+   ]
+  },
+  {
+   "id": "cos.suit_laiton_argent",
+   "version": "2.142.0",
+   "parents": [
+    "collection.cat.suit",
+    "collection.tab.route"
+   ]
+  },
+  {
+   "id": "cos.frame_cadran_horloger",
+   "version": "2.142.0",
+   "parents": [
+    "collection.cat.frame",
+    "collection.tab.route"
+   ]
+  },
+  {
+   "id": "cos.title_rhabilleur_six_mondes",
+   "version": "2.142.0",
+   "parents": [
+    "collection.cat.title",
+    "collection.tab.route"
+   ]
+  },
+  {
+   "id": "cos.title_maitre_rouages",
+   "version": "2.142.0",
+   "parents": [
+    "collection.cat.title",
+    "collection.tab.route"
+   ]
+  },
+  {
+   "id": "cos.title_fleau_gardiens",
+   "version": "2.142.0",
+   "parents": [
+    "collection.cat.title",
+    "collection.tab.route"
+   ]
+  },
+  {
+   "id": "cos.title_veilleurs_heure_juste",
+   "version": "2.142.0",
+   "parents": [
+    "collection.cat.title",
+    "collection.tab.route"
+   ]
+  },
+  {
+   "id": "cos.title_remonteurs_montre",
+   "version": "2.142.0",
+   "parents": [
+    "collection.cat.title",
+    "collection.tab.route"
+   ]
+  },
+  {
+   "id": "cos.victory_carillon_horloger",
+   "version": "2.142.0",
+   "parents": [
+    "collection.cat.victory",
+    "collection.tab.route"
+   ]
   }
  ]
 }

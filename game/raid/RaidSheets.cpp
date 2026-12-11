@@ -241,8 +241,8 @@ std::vector<std::string> linksFrom(const std::string& branchId) {
 }
 
 /// A badge and the other rewards of a sheet, from the catalogues.
-SheetReward badgeReward(const AchievementDef& a) { return {"badge", a.name, a.description, a.stars}; }
-SheetReward itemReward(const CosmeticItem& c) { return {c.category, c.name, c.description, 0}; }
+SheetReward badgeReward(const AchievementDef& a) { return {"badge", a.name, a.description, a.stars, a.id}; }
+SheetReward itemReward(const CosmeticItem& c) { return {c.category, c.name, c.description, 0, c.id}; }
 
 std::string kindOrder(const std::string& k) { return k == "badge" ? "0" : k == "title" ? "1" : "2"; }
 
@@ -642,9 +642,9 @@ RaidSheets buildRaidSheets(const Json& data, const ContentDatabase& content, con
         first = false;
     }
     if (a.branches == 0) out.problems.push_back("aucune branche du titan");
-    // Its rewards: the badges of its gigaboss, then the titles and suits of the raid.
+    // Its rewards: the badges of its gigaboss, then the titles and suits of the raid (never another raid's: « L'Horloger »).
     for (const AchievementDef& d : achievements.achievements())
-        if (d.condition.type == "raid_reward") a.rewards.push_back(badgeReward(d));
+        if (d.condition.type == "raid_reward" && (d.condition.raid.empty() || d.condition.raid == "asterion")) a.rewards.push_back(badgeReward(d));
     for (const CosmeticItem& c : cosmetics.items())
         if (c.raid == "asterion") a.rewards.push_back(itemReward(c));
     std::stable_sort(a.rewards.begin(), a.rewards.end(), [](const SheetReward& x, const SheetReward& y) { return kindOrder(x.kind) < kindOrder(y.kind); });
@@ -668,11 +668,23 @@ void addRaidSheets(RaidSheets& out, const Json& data, const ContentDatabase& con
         out.problems.insert(out.problems.end(), s.problems.begin(), s.problems.end());
         out.others.push_back(std::move(s));
     }
+    // The raid's own rewards (its titles, suits, clan titles): its items not on one of its gigaboss's sheets.
+    std::set<std::string> onSheets;
+    for (const GigabossSheet& g : out.others)
+        if (g.raid == raid)
+            for (const SheetReward& r : g.rewards) onSheets.insert(r.id);
+    std::vector<SheetReward>& mine = out.raidRewards[raid];
+    mine.clear();
+    for (const CosmeticItem& c : cosmetics.items())
+        if (!raid.empty() && c.raid == raid && !onSheets.count(c.id)) mine.push_back(itemReward(c));
+    std::stable_sort(mine.begin(), mine.end(), [](const SheetReward& x, const SheetReward& y) { return kindOrder(x.kind) < kindOrder(y.kind); });
 }
 
 void keepRaids(RaidSheets& sheets, const std::set<std::string>& shown) {
     sheets.others.erase(std::remove_if(sheets.others.begin(), sheets.others.end(), [&](const GigabossSheet& g) { return !shown.count(g.raid); }),
                         sheets.others.end());
+    for (auto it = sheets.raidRewards.begin(); it != sheets.raidRewards.end();)
+        it = shown.count(it->first) ? std::next(it) : sheets.raidRewards.erase(it);
 }
 
 RaidSheets loadRaidSheets(const ContentDatabase& content, const AchievementCatalog& achievements, const CosmeticCatalog& cosmetics) {

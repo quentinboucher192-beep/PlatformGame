@@ -39,6 +39,7 @@ import { isTest } from "./raidTests";
 import { arrivalTick, entryFilmOf, entryHoldProblem } from "./raidEntryFilms";
 import { acceptMission, bossReportProblem, finalOpenIn, isMission, storeBossDamage, worldMasks } from "./raidHorloger";
 import { BOSS_UNITS, isFinal, isHorlogerBranch, worldCatalog } from "./raidHorlogerCatalog";
+import { grantBossFall, grantInnomme } from "./raidHorlogerGrants";
 
 export interface BranchZone {
     id: number;
@@ -749,6 +750,7 @@ export async function report(ctx: Ctx): Promise<Response> {
         } else if (kind === "world_boss" && world) {
             // Raid 2: this instance's part of the world's boss (the largest kept), its fall once the parts reach its health.
             if (await storeBossDamage(db, e, world, id, damage!, tick, now)) {
+                await grantBossFall(db, e, world, now); // its rewards (docs/HORLOGER.md « Les récompenses de l'Horloger »)
                 const rooms = await db.prepare("SELECT id FROM raid_instances WHERE event_id = ?1 AND players > 0").bind(e.id).all<{ id: string }>();
                 ctx.exec.waitUntil(Promise.allSettled(rooms.results.map((r) => ask(ctx.env, r.id, "/raid-state"))));
             }
@@ -783,6 +785,7 @@ export async function report(ctx: Ctx): Promise<Response> {
         } else if (kind === "result") {
             await storeResult(db, e.id, id, tick, records, now);
             if (isHeart(inst.branch)) await grantHeart(db, e.id, now); // 2.72: its rewards follow the tables after its fall
+            else if (isFinal(inst.branch)) await grantInnomme(db, e.id, now); // raid 2: l'Innommé pushed back, the same
         } else {
             // 2.74: the newest step wins (two zone reports accepted in the other order — their requests
             // crossed on the network — never move the group back on the map).

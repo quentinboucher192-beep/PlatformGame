@@ -522,7 +522,7 @@ private:
         if (!it.souvenir.empty()) return "Souvenir du didacticiel";
         if (!it.achievement.empty()) return unlocked ? "Succès obtenu" : "« " + achievementName(it.achievement) + " »";
         if (it.challengeReward()) return unlocked ? "Défis : obtenu" : "Défis : " + challengeConditionShort(it);
-        if (!it.raid.empty()) return "Raid de clan Asterion";  // 2.68
+        if (!it.raid.empty()) return it.raid == "horloger" ? "Raid de clan L'Horloger" : "Raid de clan Asterion";  // 2.68; raid 2
         if (it.isDefault) return "Dès le départ";
         return starsText(cosmeticThreshold(it, progress_.totalStars));
     }

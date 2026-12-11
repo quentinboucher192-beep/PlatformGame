@@ -50,6 +50,10 @@ SUITS = {
     # the silver version of its catch-up sessions
     "ecorce": ((92, 58, 66), (255, 122, 52), (170, 92, 255)),
     "ecorce_argent": ((196, 200, 214), (120, 225, 255), (236, 232, 246)),
+    # 2.142: the Horloger's world event (polished brass, an amber dial visor, a steel-blue mainspring scarf) and
+    # the silver version of its catch-up sessions (silvered brass, a frost visor, a blue scarf)
+    "laiton": ((196, 150, 72), (255, 214, 120), (84, 128, 196)),
+    "laiton_argent": ((222, 214, 192), (176, 236, 255), (104, 146, 222)),
 }
 
 

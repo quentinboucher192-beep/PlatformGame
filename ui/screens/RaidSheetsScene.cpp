@@ -722,13 +722,28 @@ private:
             if (!g.fallText.empty()) fall.lines.push_back({g.fallText, kPeach, FontFace::Bold});
             if (!g.effect.empty()) fall.lines.push_back({g.effect, text});
             y += card(view, y, w, fall) + ui.s(8);
+            // Its badge (present at its validated fall) and its own rewards, then the raid's (docs/HORLOGER.md « Les récompenses
+            // de l'Horloger »), as Asterion's sheet shows its own.
             Card rewards{"Récompenses", "", kGold, {}, {}, {}, {}};
             for (const raid::SheetReward& rw : g.rewards) {
-                rewards.lines.push_back({rw.name, kGold, FontFace::Bold});
+                if (rw.kind == "badge") rewards.lines.push_back({"Badge « " + rw.name + " »", kGold, FontFace::Bold});
+                else rewards.lines.push_back({rw.name, kGold, FontFace::Bold});
                 rewards.lines.push_back({rw.text, text});
             }
             if (g.rewards.empty()) rewards.lines.push_back({"Aucune pour l'instant : son combat d'essai ne compte pour aucun classement.", kDim});
+            else
+                rewards.lines.push_back({"Accordées par le serveur d'après les résultats validés d'un événement du raid (jamais son combat d'essai), "
+                                         "à récupérer dans CLANS › RAIDS.",
+                                         kDim});
             y += card(view, y, w, rewards) + ui.s(8);
+            if (auto it = sheets_.raidRewards.find(g.raid); it != sheets_.raidRewards.end() && !it->second.empty()) {
+                Card common{"Récompenses de tout le raid", g.raidName, kSky, {}, {}, {}, {}};
+                for (const raid::SheetReward& rw : it->second) {
+                    common.lines.push_back({rw.name, kGold, FontFace::Bold});
+                    common.lines.push_back({rw.text, text});
+                }
+                y += card(view, y, w, common) + ui.s(8);
+            }
         } else {
             Card where{"Où il vit", "", kSky, {}, {}, {}, {}};
             where.facts.push_back({"Branche", g.branchName + " · " + std::to_string(g.zones) + " zones"});
