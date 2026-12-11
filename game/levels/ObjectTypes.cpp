@@ -87,11 +87,11 @@ PropDef pEnum(const char* key, const char* label, const char* def, std::vector<s
 
 const std::vector<std::string> kMaterials = {"ruin_stone", "ancient_metal", "crystal",     "root",
                                              "basalt",     "obsidian",      "forge_metal", "glacier_ice",
-                                             "snow_rock",  "frost_metal"};
+                                             "snow_rock",  "frost_metal", "sanctum_stone", "nebula_rock"};
 const std::vector<std::string> kMaterialLabels = {"Pierre des ruines", "Métal ancien", "Cristal",
                                                   "Racines",           "Basalte",      "Obsidienne",
                                                   "Métal de forge",    "Glace (glissante)", "Roche enneigée",
-                                                  "Métal givré"};
+                                                  "Métal givré",       "Pierre du sanctuaire", "Roche de nébuleuse"};
 const std::vector<std::string> kPowers = {"dash",         "wave",        "shield",  "impulse", "teleport",
                                           "glide",        "ground_pound", "charge_shot", "grapple", "triple_jump",
                                           "time_slow",    "magnet",      "air_dash", "plasma_bomb",

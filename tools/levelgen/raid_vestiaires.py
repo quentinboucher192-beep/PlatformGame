@@ -1,0 +1,165 @@
+"""Titan 19 (docs/RAIDS.md §13ter): the lair's armory (« Vestiaire de l'antre », zone 9) of each part of Asterion,
+dressed in its arena's theme after the validated mockup.
+
+raid_armory.py builds the room and everything it does (the tablets up on their ledges, the « Prêts » plate that
+wants every player present, its door, the way back: docs/RAIDS.md §20); raid_asterion.write_json hands each
+armory_lair.json of Asterion here before writing it. Only its look changes, never a place one stands on or
+touches: its planet and sky, the materials of its floor and walls, its vault (the arena's: arches of the skull,
+icicles of the crevasse, crenels of the bridgehead… all over row 8, far over the labels of the tablets), a wall
+behind the passage, its decor (sprites of the game's atlases, behind the players), its lights and particles.
+
+Never run alone: python3 tools/levelgen/raid_armory.py regenerates the armories.
+"""
+
+import math
+
+import raid_arena_shapes as R
+from levelkit import Level, T
+
+FLOOR, HEIGHT = 24, 30  # raid_armory.F, raid_armory.H
+
+
+def vaults(x0, x1, n, y, rise, top):
+    """A ceiling of arches between x0 and x1 (their feet at y, their apex at y - rise), as the mockup's vaults()."""
+    pts = [(x0, top), (x1, top), (x1, y)]
+    w = (x1 - x0) / float(n)
+    for i in range(n - 1, -1, -1):
+        for j in range(8, -1, -1):
+            u = j / 8.0
+            pts.append((x0 + w * i + w * u, y - rise * math.sin(u * math.pi)))
+    pts.append((x0, y))
+    return pts
+
+
+def jag(x0, x1, y, top, amp, step):
+    """A jagged ceiling (icicles, rock teeth), as the mockup's jag()."""
+    pts = [(x0, top), (x1, top), (x1, y)]
+    x, i = x1, 0
+    while x >= x0:
+        pts.append((x, y + (amp * (0.6 + 0.4 * abs(math.sin(x * 1.7))) if i % 2 else 0)))
+        i += 1
+        x -= step / 2.0
+    pts.append((x0, y))
+    return pts
+
+
+def wave(x0, x1, y, top, amp, per):
+    """A soft ceiling (flesh, roots), as the mockup's wave()."""
+    pts = [(x0, top), (x1, top)]
+    x = x1
+    while x >= x0:
+        pts.append((x, y + amp * math.sin(x / per * 2 * math.pi)))
+        x -= 0.8
+    return pts
+
+
+def crenels(x0, x1, y, top):
+    """The bridgehead's crenellated lintel (the mockup's jambe_droite)."""
+    pts = [(x0, top), (x1, top), (x1, y)]
+    x = x1
+    while x >= x0:
+        pts.append((x, y))
+        pts.append((x - 0.01, y + 1.2 if (int(x // 2) % 2) else y))
+        x -= 2
+    pts.append((x0, y))
+    return pts
+
+
+W = 136
+# Per part: the mockup's planet, sky, tint, floor and walls, its vault, its colour, its decor (sprite, x, y, scale, alpha,
+# tint), what hangs from its vault (sprite, x, scale, tint) and its particles (effect, rate).
+SPECS = {
+    "crane": dict(planet="pyralis", sky=("#1a0b24", "#07030c"), tint="#46145a", alpha=0.40, floor="obsidian", wall="sanctum_stone",
+                  ceil=vaults(0, W + 4, 14, 6.5, 3, -8), col="#ff4fa0",
+                  decor=[("bones_ancient", x, FLOOR, 1.6, 0.55, "#e8dcc8") for x in range(13, W - 20, 20)]
+                  + [("statue_head", x, FLOOR, 1.4, 0.5, "#c9a6ff") for x in (33, 73, 113)],
+                  hang=[("hanging_chain", x, 1.0, "#e8dcc8") for x in range(10, W, 10)],
+                  fx=[("embers_rising", 1.5), ("abyss_motes", 1.2)]),
+    "bras_gauche": dict(planet="glacior", sky=("#0b1e3a", "#050b18"), tint="#1e508c", alpha=0.22, floor="snow_rock", wall="glacier_ice",
+                        ceil=jag(0, W + 4, 5.2, -8, 2.2, 2.4), col="#7ad8ff",
+                        decor=[("ice_crystal_big", x, FLOOR, 1.5, 0.55, "#bfe6ff") for x in range(18, W - 20, 26)]
+                        + [("frozen_statue", x, FLOOR, 1.2, 0.45, "#ffffff") for x in (44, 96)],
+                        hang=[("icicles_long", x, 1.0, "#ffffff") for x in range(8, W, 12)],
+                        fx=[("snowfall", 2.0), ("aurora_motes", 1.0)]),
+    "bras_droit": dict(planet="pyralis", sky=("#2a0a06", "#0a0302"), tint="#781e00", alpha=0.26, floor="basalt", wall="obsidian",
+                       ceil=jag(0, W + 4, 5, -8, 1.6, 3.2), col="#ff7a2a",
+                       decor=[("obsidian_spire", x, FLOOR, 1.5, 0.5, "#ffffff") for x in range(35, W - 20, 26)],
+                       hang=[("lava_fall", x, 2.0, "#ffffff") for x in (22, 48, 88, 114)],
+                       fx=[("embers_rising", 2.0), ("ash_fall", 1.0)]),
+    "torse": dict(planet="noyau", sky=("#2a0612", "#0c0206"), tint="#780a28", alpha=0.38, floor="ancient_metal", wall="root",
+                  ceil=wave(0, W + 4, 5.4, -8, 0.8, 9), col="#ff4a6a",
+                  decor=[("bones_ancient", x, FLOOR, 1.8, 0.6, "#d9c9b0") for x in range(12, W - 16, 14)],
+                  hang=[("hanging_vine_long", x, 1.2, "#ff8aa0") for x in range(16, W, 14)],
+                  fx=[("spores", 1.5)]),
+    "abdomen": dict(planet="sylvanox", sky=("#0b2210", "#030a05"), tint="#285a1e", alpha=0.34, floor="ruin_stone", wall="root",
+                    ceil=wave(0, W + 4, 5.8, -8, 1.3, 6.5), col="#9dff6a",
+                    decor=[("ruin_arch", x, FLOOR, 1.6, 0.45, "#c08a90") for x in range(20, W - 20, 32)]
+                    + [("mushroom_tall", x, FLOOR, 1.2, 0.55, "#ffffff") for x in (36, 84)],
+                    hang=[("hanging_vine_short", x, 1.2, "#c8ff8a") for x in range(7, W, 11)],
+                    fx=[("acid_bubbles", 1.2), ("spores", 1.0)]),
+    "jambe_gauche": dict(planet="aethra", sky=("#0b1430", "#04070f"), tint="#283c8c", alpha=0.30, floor="ancient_metal", wall="frost_metal",
+                         ceil=R.box(-2, -6, W + 6, 11.4), col="#6ab0ff",
+                         decor=[("tech_panel", x, 21, 1.8, 0.6, "#bfd6ff") for x in range(14, W - 16, 12)]
+                         + [("aurora_lamp", x, FLOOR, 1.0, 0.8, "#ffffff") for x in range(20, W - 20, 24)],
+                         hang=[("hanging_chain", x, 1.0, "#bfd6ff") for x in range(8, W, 16)],
+                         fx=[("aurora_motes", 1.4)]),
+    "jambe_droite": dict(planet="pyralis", sky=("#24100a", "#080302"), tint="#501e0a", alpha=0.30, floor="obsidian", wall="forge_metal",
+                         ceil=crenels(0, W + 4, 5, -8), col="#ffb14a",
+                         decor=[("burnt_banner", x, FLOOR, 1.3, 0.6, "#ffffff") for x in range(10, W - 16, 13)]
+                         + [("forge_brazier", x, FLOOR, 1.0, 0.85, "#ffffff") for x in (28, 58, 94)],
+                         hang=[("hanging_chain_long", x, 1.0, "#ffffff") for x in range(16, W, 26)],
+                         fx=[("embers_rising", 1.8)]),
+    "coeur": dict(planet="noyau", sky=("#160620", "#050109"), tint="#5a1450", alpha=0.32, floor="nebula_rock", wall="crystal",
+                  ceil=jag(0, W + 4, 5, -8, 1.8, 4.2), col="#ff7ad2",
+                  decor=[("crystal_big", x, FLOOR, 1.4, 0.55, "#c8a6ff") for x in range(15, W - 16, 18)],
+                  hang=[("icicles", x, 1.2, "#ff9ae0") for x in range(12, W, 16)],
+                  fx=[("aurora_motes", 2.0), ("rune_glow", 0.8)]),
+}
+
+
+class _Room(Level):
+    """raid_armory's level, as a levelkit.Level to add to (its objects kept, new ids after theirs)."""
+
+    def __init__(self, d):
+        self.data = d
+        ids = [int(o["id"][1:]) for o in d["objects"] if o["id"][:1] == "o" and o["id"][1:].isdigit()]
+        self._next = max(ids + [0]) + 1
+        self._ev = 1
+        self.crumble_style = "ruins"
+
+
+def dress(part, d):
+    """Dresses the lair's armory of `part` (a dict, raid_armory.build's) in its arena's theme. Nothing one stands on,
+    touches or walks through moves: the floor stays at its row, the tablets, their ledges, the plate, the door and the
+    passages stay where they are; the vault stays over row 8."""
+    sp = SPECS.get(part)
+    if sp is None:
+        return d
+    L = _Room(d)
+    keep_bg = (d.get("music"), d.get("bossMusic"), d.get("ambience"))
+    L.planet(sp["planet"])
+    d["music"], d["bossMusic"], d["ambience"] = keep_bg
+    R.tint_background(L, sp["sky"], sp["tint"], sp["alpha"])
+    # The room: raid_armory's three solids (floor, left wall, ceiling) drawn again in the theme.
+    solids = [o for o in d["objects"] if o["type"] == "solid"]
+    assert len(solids) == 3 and solids[0]["rect"][1] == FLOOR * T, part
+    d["objects"] = [o for o in d["objects"] if o["type"] != "solid"]
+    b = R.Board(L, W, HEIGHT, 0, FLOOR, 1, 1)
+    b.poly(sp["ceil"], sp["wall"])
+    b.rect(0, 0, 2, FLOOR, sp["wall"])
+    b.rect(W - 2, 0, W, FLOOR, sp["wall"])  # behind the passage, as in the mockup
+    b.rect(0, FLOOR, W, HEIGHT, sp["floor"])
+    low = max(y for y in range(FLOOR) for x in range(W) if b.solid_at(x, y) and 2 <= x < W - 2)
+    assert low <= 8, (part, low)  # the vault far over the labels of the tablets (upper ones at row 17)
+    b.build()
+    for name, x, y, scale, alpha, tint in sp["decor"]:
+        L.decor(name, x, y, scale=scale, alpha=alpha, tint=tint)
+    for name, x, scale, tint in sp["hang"]:  # from the underside of the vault over x
+        L.decor(name, x, b.ceiling(x, FLOOR - 1), scale=scale, alpha=0.85, tint=tint)
+    for x in range(10, W - 8, 18):
+        L.light(x, 9, sp["col"], 120, flicker=0.25)
+    for effect, rate in sp["fx"]:
+        L.emitter(4, 8, W - 4, FLOOR, effect, rate)
+    ids = [o["id"] for o in d["objects"]]
+    assert len(ids) == len(set(ids)), part
+    return d

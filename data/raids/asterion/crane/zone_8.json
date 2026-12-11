@@ -3,8 +3,8 @@
  "formatVersion": 1,
  "id": "raid_cr_8",
  "name": "Asterion · Crâne · Antre de Skullmaw",
- "description": "L'antre de Skullmaw, au cœur du crâne, assez grand pour huit joueurs : son regard traque chacun, son flash aveugle ceux qu'aucune colonne ne cache, ses miroirs se tiennent ensemble.",
- "planet": "confins",
+ "description": "L'antre de Skullmaw, la voûte du crâne, assez grande pour huit joueurs : son regard traque chacun, son flash aveugle ceux qu'aucune colonne ne cache, ses miroirs se tiennent ensemble.",
+ "planet": "pyralis",
  "author": "Cosmic Studio",
  "version": "1.0",
  "difficulty": 4,
@@ -14,11 +14,11 @@
  "bounds": [
   0,
   0,
-  3968,
-  1152
+  2688,
+  1376
  ],
- "ambientLight": "#8a6a8e",
- "backgroundColor": "#0c0610",
+ "ambientLight": "#9a6a5a",
+ "backgroundColor": "#07030c",
  "background": [
   {
    "texture": "backgrounds/pyralis/sky.png",
@@ -27,7 +27,7 @@
     0.0
    ],
    "fill": true,
-   "tint": "#9a7ab0"
+   "tint": "#b5a1bd"
   },
   {
    "texture": "backgrounds/pyralis/far.png",
@@ -39,7 +39,7 @@
     0,
     -20
    ],
-   "tint": "#7a5a8a"
+   "tint": "#b5a1bd"
   },
   {
    "texture": "backgrounds/pyralis/mid.png",
@@ -51,7 +51,7 @@
     0,
     10
    ],
-   "tint": "#6a4a70"
+   "tint": "#b5a1bd"
   },
   {
    "texture": "backgrounds/pyralis/abyss.png",
@@ -63,8 +63,8 @@
     0,
     210
    ],
-   "fillBelow": "#b04a6a",
-   "tint": "#c07a9a"
+   "fillBelow": "#ff8a3d",
+   "tint": "#b5a1bd"
   },
   {
    "texture": "backgrounds/pyralis/near.png",
@@ -76,7 +76,7 @@
     0,
     60
    ],
-   "tint": "#584058"
+   "tint": "#b5a1bd"
   },
   {
    "texture": "backgrounds/pyralis/fg_embers.png",
@@ -89,7 +89,7 @@
     -330
    ],
    "foreground": true,
-   "tint": "#ff9ad0c0"
+   "tint": "#ffffffc0"
   }
  ],
  "timer": {
@@ -157,150 +157,138 @@
    "layer": "terrain",
    "rect": [
     0.0,
-    992.0,
-    256.0,
-    160.0
+    0.0,
+    1104.0,
+    32.0
+   ],
+   "props": {
+    "material": "obsidian"
+   }
+  },
+  {
+   "id": "o2",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1104.0,
+    0.0,
+    480.0,
+    32.0
    ],
    "props": {
     "material": "sanctum_stone"
    }
   },
   {
-   "id": "o2",
-   "type": "sign",
-   "layer": "gameplay",
-   "rect": [
-    36.0,
-    968.0,
-    24.0,
-    24.0
-   ],
-   "props": {
-    "text": "Passage vers : Voûte crânienne",
-    "auto": true
-   }
-  },
-  {
    "id": "o3",
-   "type": "light",
-   "layer": "gameplay",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    40.0,
-    952.0,
-    16.0,
-    16.0
+    1584.0,
+    0.0,
+    1104.0,
+    32.0
    ],
    "props": {
-    "color": "#9fd8ff",
-    "radius": 70,
-    "flicker": 0.05,
-    "bloom": true
+    "material": "obsidian"
    }
   },
   {
    "id": "o4",
-   "type": "emitter",
-   "layer": "gameplay",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    16.0,
+    0.0,
+    32.0,
     928.0,
-    64.0,
-    64.0
+    32.0
    ],
    "props": {
-    "effect": "fireflies",
-    "rate": 1.2
+    "material": "obsidian"
    }
   },
   {
    "id": "o5",
-   "type": "player_start",
-   "layer": "gameplay",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    139.0,
-    970.0,
-    10.0,
-    22.0
-   ]
+    928.0,
+    32.0,
+    832.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
   },
   {
    "id": "o6",
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    256.0,
-    992.0,
-    448.0,
-    160.0
+    1760.0,
+    32.0,
+    928.0,
+    32.0
+   ],
+   "props": {
+    "material": "obsidian"
+   }
+  },
+  {
+   "id": "o7",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    0.0,
+    64.0,
+    816.0,
+    32.0
+   ],
+   "props": {
+    "material": "obsidian"
+   }
+  },
+  {
+   "id": "o8",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    816.0,
+    64.0,
+    1056.0,
+    32.0
    ],
    "props": {
     "material": "sanctum_stone"
    }
   },
   {
-   "id": "o7",
-   "type": "sign",
-   "layer": "gameplay",
-   "rect": [
-    340.0,
-    968.0,
-    24.0,
-    24.0
-   ],
-   "props": {
-    "text": "Skullmaw, le crâne qui voit tout. Quand son regard se charge : tenez les miroirs, ou cachez-vous derrière une colonne.",
-    "auto": true
-   }
-  },
-  {
-   "id": "o8",
-   "type": "light",
-   "layer": "gameplay",
-   "rect": [
-    472.0,
-    888.0,
-    16.0,
-    16.0
-   ],
-   "props": {
-    "color": "#ffd27a",
-    "radius": 140,
-    "flicker": 0.3,
-    "bloom": true
-   }
-  },
-  {
    "id": "o9",
-   "type": "decor",
-   "layer": "bg_decor",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    276.0,
-    944.0,
-    24.0,
-    48.0
+    1872.0,
+    64.0,
+    816.0,
+    32.0
    ],
    "props": {
-    "sprite": "obsidian_spire",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
+    "material": "obsidian"
    }
   },
   {
    "id": "o10",
-   "type": "emitter",
-   "layer": "gameplay",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    480.0,
-    736.0,
-    224.0,
-    256.0
+    0.0,
+    96.0,
+    720.0,
+    32.0
    ],
    "props": {
-    "effect": "fireflies",
-    "rate": 2.5
+    "material": "obsidian"
    }
   },
   {
@@ -308,13 +296,13 @@
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    704.0,
+    720.0,
     96.0,
-    32.0,
-    704.0
+    1248.0,
+    32.0
    ],
    "props": {
-    "material": "obsidian"
+    "material": "sanctum_stone"
    }
   },
   {
@@ -322,13 +310,13 @@
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    704.0,
-    992.0,
-    3264.0,
-    160.0
+    1968.0,
+    96.0,
+    720.0,
+    32.0
    ],
    "props": {
-    "material": "sanctum_stone"
+    "material": "obsidian"
    }
   },
   {
@@ -336,9 +324,9 @@
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    736.0,
-    64.0,
-    3200.0,
+    0.0,
+    128.0,
+    640.0,
     32.0
    ],
    "props": {
@@ -350,132 +338,111 @@
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    3936.0,
-    64.0,
-    32.0,
-    928.0
+    640.0,
+    128.0,
+    1408.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o15",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2048.0,
+    128.0,
+    640.0,
+    32.0
    ],
    "props": {
     "material": "obsidian"
    }
   },
   {
-   "id": "o15",
-   "type": "light",
-   "layer": "gameplay",
-   "rect": [
-    888.0,
-    664.0,
-    16.0,
-    16.0
-   ],
-   "props": {
-    "color": "#c9a8ff",
-    "radius": 160,
-    "flicker": 0.2,
-    "bloom": true
-   }
-  },
-  {
    "id": "o16",
-   "type": "light",
-   "layer": "gameplay",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    1368.0,
-    664.0,
-    16.0,
-    16.0
+    0.0,
+    160.0,
+    576.0,
+    32.0
    ],
    "props": {
-    "color": "#c9a8ff",
-    "radius": 160,
-    "flicker": 0.2,
-    "bloom": true
+    "material": "obsidian"
    }
   },
   {
    "id": "o17",
-   "type": "light",
-   "layer": "gameplay",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    1848.0,
-    664.0,
-    16.0,
-    16.0
+    576.0,
+    160.0,
+    544.0,
+    32.0
    ],
    "props": {
-    "color": "#c9a8ff",
-    "radius": 160,
-    "flicker": 0.2,
-    "bloom": true
+    "material": "sanctum_stone"
    }
   },
   {
    "id": "o18",
-   "type": "light",
-   "layer": "gameplay",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    2328.0,
-    664.0,
-    16.0,
-    16.0
+    1568.0,
+    160.0,
+    544.0,
+    32.0
    ],
    "props": {
-    "color": "#c9a8ff",
-    "radius": 160,
-    "flicker": 0.2,
-    "bloom": true
+    "material": "sanctum_stone"
    }
   },
   {
    "id": "o19",
-   "type": "light",
-   "layer": "gameplay",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    2808.0,
-    664.0,
-    16.0,
-    16.0
+    2112.0,
+    160.0,
+    576.0,
+    32.0
    ],
    "props": {
-    "color": "#c9a8ff",
-    "radius": 160,
-    "flicker": 0.2,
-    "bloom": true
+    "material": "obsidian"
    }
   },
   {
    "id": "o20",
-   "type": "light",
-   "layer": "gameplay",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    3288.0,
-    664.0,
-    16.0,
-    16.0
+    0.0,
+    192.0,
+    512.0,
+    32.0
    ],
    "props": {
-    "color": "#c9a8ff",
-    "radius": 160,
-    "flicker": 0.2,
-    "bloom": true
+    "material": "obsidian"
    }
   },
   {
    "id": "o21",
-   "type": "light",
-   "layer": "gameplay",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    3768.0,
-    664.0,
-    16.0,
-    16.0
+    512.0,
+    192.0,
+    432.0,
+    32.0
    ],
    "props": {
-    "color": "#c9a8ff",
-    "radius": 160,
-    "flicker": 0.2,
-    "bloom": true
+    "material": "sanctum_stone"
    }
   },
   {
@@ -483,30 +450,27 @@
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    1280.0,
-    800.0,
-    48.0,
-    192.0
+    1744.0,
+    192.0,
+    432.0,
+    32.0
    ],
    "props": {
-    "material": "obsidian"
+    "material": "sanctum_stone"
    }
   },
   {
    "id": "o23",
-   "type": "light",
-   "layer": "gameplay",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    1288.0,
-    776.0,
-    16.0,
-    16.0
+    2176.0,
+    192.0,
+    512.0,
+    32.0
    ],
    "props": {
-    "color": "#c9a8ff",
-    "radius": 70,
-    "flicker": 0.15,
-    "bloom": true
+    "material": "obsidian"
    }
   },
   {
@@ -514,10 +478,10 @@
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    1952.0,
-    800.0,
-    48.0,
-    192.0
+    0.0,
+    224.0,
+    464.0,
+    32.0
    ],
    "props": {
     "material": "obsidian"
@@ -525,19 +489,16 @@
   },
   {
    "id": "o25",
-   "type": "light",
-   "layer": "gameplay",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    1960.0,
-    776.0,
-    16.0,
-    16.0
+    464.0,
+    224.0,
+    368.0,
+    32.0
    ],
    "props": {
-    "color": "#c9a8ff",
-    "radius": 70,
-    "flicker": 0.15,
-    "bloom": true
+    "material": "sanctum_stone"
    }
   },
   {
@@ -545,30 +506,27 @@
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    2688.0,
-    800.0,
-    48.0,
-    192.0
+    1856.0,
+    224.0,
+    368.0,
+    32.0
    ],
    "props": {
-    "material": "obsidian"
+    "material": "sanctum_stone"
    }
   },
   {
    "id": "o27",
-   "type": "light",
-   "layer": "gameplay",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    2696.0,
-    776.0,
-    16.0,
-    16.0
+    2224.0,
+    224.0,
+    464.0,
+    32.0
    ],
    "props": {
-    "color": "#c9a8ff",
-    "radius": 70,
-    "flicker": 0.15,
-    "bloom": true
+    "material": "obsidian"
    }
   },
   {
@@ -576,10 +534,10 @@
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    3360.0,
-    800.0,
-    48.0,
-    192.0
+    0.0,
+    256.0,
+    400.0,
+    32.0
    ],
    "props": {
     "material": "obsidian"
@@ -587,350 +545,1263 @@
   },
   {
    "id": "o29",
-   "type": "light",
-   "layer": "gameplay",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    3368.0,
-    776.0,
-    16.0,
-    16.0
+    400.0,
+    256.0,
+    352.0,
+    32.0
    ],
    "props": {
-    "color": "#c9a8ff",
-    "radius": 70,
-    "flicker": 0.15,
-    "bloom": true
+    "material": "sanctum_stone"
    }
   },
   {
    "id": "o30",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    896.0,
-    416.0,
-    160.0,
-    16.0
+    1936.0,
+    256.0,
+    352.0,
+    32.0
    ],
    "props": {
-    "style": "sanctum_ledge"
+    "material": "sanctum_stone"
    }
   },
   {
    "id": "o31",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    1472.0,
-    416.0,
-    160.0,
-    16.0
+    2288.0,
+    256.0,
+    400.0,
+    32.0
    ],
    "props": {
-    "style": "sanctum_ledge"
+    "material": "obsidian"
    }
   },
   {
    "id": "o32",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    2208.0,
-    416.0,
-    160.0,
-    16.0
+    0.0,
+    288.0,
+    368.0,
+    32.0
    ],
    "props": {
-    "style": "sanctum_ledge"
+    "material": "obsidian"
    }
   },
   {
    "id": "o33",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    2944.0,
-    416.0,
-    160.0,
-    16.0
+    368.0,
+    288.0,
+    304.0,
+    32.0
    ],
    "props": {
-    "style": "sanctum_ledge"
+    "material": "sanctum_stone"
    }
   },
   {
    "id": "o34",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    3552.0,
-    416.0,
-    160.0,
-    16.0
+    2016.0,
+    288.0,
+    304.0,
+    32.0
    ],
    "props": {
-    "style": "sanctum_ledge"
+    "material": "sanctum_stone"
    }
   },
   {
    "id": "o35",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    1056.0,
-    512.0,
-    160.0,
-    16.0
+    2320.0,
+    288.0,
+    368.0,
+    32.0
    ],
    "props": {
-    "style": "sanctum_ledge"
+    "material": "obsidian"
    }
   },
   {
    "id": "o36",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    1856.0,
-    512.0,
-    160.0,
-    16.0
+    0.0,
+    320.0,
+    320.0,
+    32.0
    ],
    "props": {
-    "style": "sanctum_ledge"
+    "material": "obsidian"
    }
   },
   {
    "id": "o37",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    2656.0,
-    512.0,
-    160.0,
-    16.0
+    320.0,
+    320.0,
+    288.0,
+    32.0
    ],
    "props": {
-    "style": "sanctum_ledge"
+    "material": "sanctum_stone"
    }
   },
   {
    "id": "o38",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    3456.0,
-    512.0,
-    160.0,
-    16.0
+    2080.0,
+    320.0,
+    288.0,
+    32.0
    ],
    "props": {
-    "style": "sanctum_ledge"
+    "material": "sanctum_stone"
    }
   },
   {
    "id": "o39",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    832.0,
-    704.0,
-    160.0,
-    16.0
+    2368.0,
+    320.0,
+    320.0,
+    32.0
    ],
    "props": {
-    "style": "sanctum_ledge"
+    "material": "obsidian"
    }
   },
   {
    "id": "o40",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    1568.0,
-    704.0,
-    160.0,
-    16.0
+    0.0,
+    352.0,
+    272.0,
+    32.0
    ],
    "props": {
-    "style": "sanctum_ledge"
+    "material": "obsidian"
    }
   },
   {
    "id": "o41",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    2208.0,
-    704.0,
-    160.0,
-    16.0
+    272.0,
+    352.0,
+    288.0,
+    32.0
    ],
    "props": {
-    "style": "sanctum_ledge"
+    "material": "sanctum_stone"
    }
   },
   {
    "id": "o42",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    2976.0,
-    704.0,
-    160.0,
-    16.0
+    2128.0,
+    352.0,
+    288.0,
+    32.0
    ],
    "props": {
-    "style": "sanctum_ledge"
+    "material": "sanctum_stone"
    }
   },
   {
    "id": "o43",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    3680.0,
-    704.0,
-    160.0,
-    16.0
+    2416.0,
+    352.0,
+    272.0,
+    32.0
    ],
    "props": {
-    "style": "sanctum_ledge"
+    "material": "obsidian"
    }
   },
   {
    "id": "o44",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    1024.0,
-    800.0,
-    128.0,
-    16.0
+    0.0,
+    384.0,
+    240.0,
+    32.0
    ],
    "props": {
-    "style": "sanctum_ledge"
+    "material": "obsidian"
    }
   },
   {
    "id": "o45",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    1664.0,
-    800.0,
-    128.0,
-    16.0
+    240.0,
+    384.0,
+    256.0,
+    32.0
    ],
    "props": {
-    "style": "sanctum_ledge"
+    "material": "sanctum_stone"
    }
   },
   {
    "id": "o46",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    2400.0,
-    800.0,
-    128.0,
-    16.0
+    2192.0,
+    384.0,
+    256.0,
+    32.0
    ],
    "props": {
-    "style": "sanctum_ledge"
+    "material": "sanctum_stone"
    }
   },
   {
    "id": "o47",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    3072.0,
-    800.0,
-    128.0,
-    16.0
+    2448.0,
+    384.0,
+    240.0,
+    32.0
    ],
    "props": {
-    "style": "sanctum_ledge"
+    "material": "obsidian"
    }
   },
   {
    "id": "o48",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    3616.0,
-    800.0,
-    128.0,
-    16.0
+    0.0,
+    416.0,
+    208.0,
+    32.0
    ],
    "props": {
-    "style": "sanctum_ledge"
+    "material": "obsidian"
    }
   },
   {
    "id": "o49",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    896.0,
-    896.0,
-    160.0,
-    16.0
+    208.0,
+    416.0,
+    240.0,
+    32.0
    ],
    "props": {
-    "style": "sanctum_ledge"
+    "material": "sanctum_stone"
    }
   },
   {
    "id": "o50",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    1536.0,
-    896.0,
-    160.0,
-    16.0
+    2240.0,
+    416.0,
+    240.0,
+    32.0
    ],
    "props": {
-    "style": "sanctum_ledge"
+    "material": "sanctum_stone"
    }
   },
   {
    "id": "o51",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    2208.0,
-    896.0,
-    160.0,
-    16.0
+    2480.0,
+    416.0,
+    208.0,
+    32.0
    ],
    "props": {
-    "style": "sanctum_ledge"
+    "material": "obsidian"
    }
   },
   {
    "id": "o52",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    2944.0,
-    896.0,
-    160.0,
-    16.0
+    0.0,
+    448.0,
+    176.0,
+    32.0
    ],
    "props": {
-    "style": "sanctum_ledge"
+    "material": "obsidian"
    }
   },
   {
    "id": "o53",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    176.0,
+    448.0,
+    240.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o54",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2272.0,
+    448.0,
+    240.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o55",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2512.0,
+    448.0,
+    176.0,
+    32.0
+   ],
+   "props": {
+    "material": "obsidian"
+   }
+  },
+  {
+   "id": "o56",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    0.0,
+    480.0,
+    144.0,
+    32.0
+   ],
+   "props": {
+    "material": "obsidian"
+   }
+  },
+  {
+   "id": "o57",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    144.0,
+    480.0,
+    224.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o58",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2320.0,
+    480.0,
+    224.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o59",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2544.0,
+    480.0,
+    144.0,
+    32.0
+   ],
+   "props": {
+    "material": "obsidian"
+   }
+  },
+  {
+   "id": "o60",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    0.0,
+    512.0,
+    112.0,
+    32.0
+   ],
+   "props": {
+    "material": "obsidian"
+   }
+  },
+  {
+   "id": "o61",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    112.0,
+    512.0,
+    224.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o62",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2352.0,
+    512.0,
+    224.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o63",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2576.0,
+    512.0,
+    112.0,
+    32.0
+   ],
+   "props": {
+    "material": "obsidian"
+   }
+  },
+  {
+   "id": "o64",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    0.0,
+    544.0,
+    96.0,
+    32.0
+   ],
+   "props": {
+    "material": "obsidian"
+   }
+  },
+  {
+   "id": "o65",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    96.0,
+    544.0,
+    208.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o66",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2384.0,
+    544.0,
+    208.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o67",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2592.0,
+    544.0,
+    96.0,
+    32.0
+   ],
+   "props": {
+    "material": "obsidian"
+   }
+  },
+  {
+   "id": "o68",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    0.0,
+    576.0,
+    64.0,
+    32.0
+   ],
+   "props": {
+    "material": "obsidian"
+   }
+  },
+  {
+   "id": "o69",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    64.0,
+    576.0,
+    208.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o70",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2416.0,
+    576.0,
+    208.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o71",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2624.0,
+    576.0,
+    64.0,
+    32.0
+   ],
+   "props": {
+    "material": "obsidian"
+   }
+  },
+  {
+   "id": "o72",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    0.0,
+    608.0,
+    48.0,
+    32.0
+   ],
+   "props": {
+    "material": "obsidian"
+   }
+  },
+  {
+   "id": "o73",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    48.0,
+    608.0,
+    192.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o74",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2448.0,
+    608.0,
+    192.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o75",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2640.0,
+    608.0,
+    48.0,
+    32.0
+   ],
+   "props": {
+    "material": "obsidian"
+   }
+  },
+  {
+   "id": "o76",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    32.0,
+    640.0,
+    192.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o77",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2464.0,
+    640.0,
+    192.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o78",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    32.0,
+    672.0,
+    160.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o79",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2496.0,
+    672.0,
+    160.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o80",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    32.0,
+    704.0,
+    144.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o81",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2512.0,
+    704.0,
+    144.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o82",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    32.0,
+    736.0,
+    112.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o83",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2544.0,
+    736.0,
+    112.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o84",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    32.0,
+    768.0,
+    96.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o85",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2560.0,
+    768.0,
+    96.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o86",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    528.0,
+    800.0,
+    112.0,
+    16.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o87",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    944.0,
+    800.0,
+    112.0,
+    16.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o88",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1648.0,
+    800.0,
+    112.0,
+    16.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o89",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2064.0,
+    800.0,
+    112.0,
+    16.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o90",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    32.0,
+    800.0,
+    80.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o91",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2576.0,
+    800.0,
+    80.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o92",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    32.0,
+    832.0,
+    64.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o93",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2592.0,
+    832.0,
+    64.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o94",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    32.0,
+    864.0,
+    48.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o95",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2608.0,
+    864.0,
+    48.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o96",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    32.0,
+    896.0,
+    32.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o97",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2624.0,
+    896.0,
+    32.0,
+    32.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o98",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    32.0,
+    928.0,
+    16.0,
+    64.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o99",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2640.0,
+    928.0,
+    16.0,
+    64.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o100",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    544.0,
+    816.0,
+    80.0,
+    368.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o101",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    960.0,
+    816.0,
+    80.0,
+    368.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o102",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1664.0,
+    816.0,
+    80.0,
+    368.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o103",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2080.0,
+    816.0,
+    80.0,
+    368.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o104",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    0.0,
+    640.0,
+    32.0,
+    736.0
+   ],
+   "props": {
+    "material": "obsidian"
+   }
+  },
+  {
+   "id": "o105",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2656.0,
+    640.0,
+    32.0,
+    736.0
+   ],
+   "props": {
+    "material": "obsidian"
+   }
+  },
+  {
+   "id": "o106",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    32.0,
+    1184.0,
+    2624.0,
+    192.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o107",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    68.0,
+    1160.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Passage vers : Voûte crânienne",
+    "auto": true
+   }
+  },
+  {
+   "id": "o108",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    72.0,
+    1144.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#9fd8ff",
+    "radius": 70,
+    "flicker": 0.05,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o109",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    48.0,
+    1120.0,
+    64.0,
+    64.0
+   ],
+   "props": {
+    "effect": "fireflies",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o110",
+   "type": "player_start",
+   "layer": "gameplay",
+   "rect": [
+    155.0,
+    1162.0,
+    10.0,
+    22.0
+   ]
+  },
+  {
+   "id": "o111",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    196.0,
+    1160.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Skullmaw, le crâne qui voit tout. Quand son regard se charge : tenez les miroirs, ou cachez-vous derrière une colonne.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o112",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    168.0,
+    1096.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 120,
+    "flicker": 0.3,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o113",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    3584.0,
+    96.0,
     896.0,
+    192.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o114",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2400.0,
+    896.0,
+    192.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o115",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    672.0,
+    608.0,
+    224.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o116",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1792.0,
+    608.0,
+    224.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o117",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1184.0,
+    416.0,
+    320.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o118",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    288.0,
+    1088.0,
     160.0,
     16.0
    ],
@@ -939,13 +1810,13 @@
    }
   },
   {
-   "id": "o54",
+   "id": "o119",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1376.0,
-    608.0,
-    240.0,
+    2240.0,
+    1088.0,
+    160.0,
     16.0
    ],
    "props": {
@@ -953,26 +1824,12 @@
    }
   },
   {
-   "id": "o55",
+   "id": "o120",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    3056.0,
-    608.0,
-    240.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o56",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2208.0,
-    608.0,
+    1216.0,
+    992.0,
     256.0,
     16.0
    ],
@@ -981,12 +1838,80 @@
    }
   },
   {
-   "id": "o57",
+   "id": "o121",
    "type": "light",
    "layer": "gameplay",
    "rect": [
+    568.0,
+    760.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c9a8ff",
+    "radius": 70,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o122",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    984.0,
+    760.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c9a8ff",
+    "radius": 70,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o123",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1688.0,
+    760.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c9a8ff",
+    "radius": 70,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o124",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2104.0,
+    760.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c9a8ff",
+    "radius": 70,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o125",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    168.0,
     856.0,
-    952.0,
     16.0,
     16.0
    ],
@@ -998,12 +1923,12 @@
    }
   },
   {
-   "id": "o58",
+   "id": "o126",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
+    160.0,
     848.0,
-    944.0,
     32.0,
     32.0
    ],
@@ -1013,11 +1938,11 @@
    }
   },
   {
-   "id": "o59",
+   "id": "o127",
    "type": "light",
    "layer": "gameplay",
    "rect": [
-    1480.0,
+    776.0,
     568.0,
     16.0,
     16.0
@@ -1030,11 +1955,11 @@
    }
   },
   {
-   "id": "o60",
+   "id": "o128",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
-    1472.0,
+    768.0,
     560.0,
     32.0,
     32.0
@@ -1045,11 +1970,11 @@
    }
   },
   {
-   "id": "o61",
+   "id": "o129",
    "type": "light",
    "layer": "gameplay",
    "rect": [
-    3176.0,
+    1896.0,
     568.0,
     16.0,
     16.0
@@ -1062,11 +1987,11 @@
    }
   },
   {
-   "id": "o62",
+   "id": "o130",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
-    3168.0,
+    1888.0,
     560.0,
     32.0,
     32.0
@@ -1077,12 +2002,12 @@
    }
   },
   {
-   "id": "o63",
+   "id": "o131",
    "type": "light",
    "layer": "gameplay",
    "rect": [
-    3800.0,
-    952.0,
+    2504.0,
+    856.0,
     16.0,
     16.0
    ],
@@ -1094,12 +2019,12 @@
    }
   },
   {
-   "id": "o64",
+   "id": "o132",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
-    3792.0,
-    944.0,
+    2496.0,
+    848.0,
     32.0,
     32.0
    ],
@@ -1109,11 +2034,11 @@
    }
   },
   {
-   "id": "o65",
+   "id": "o133",
    "type": "health_orb",
    "layer": "gameplay",
    "rect": [
-    1482.0,
+    778.0,
     570.0,
     12.0,
     12.0
@@ -1124,11 +2049,11 @@
    }
   },
   {
-   "id": "o66",
+   "id": "o134",
    "type": "health_orb",
    "layer": "gameplay",
    "rect": [
-    3178.0,
+    1898.0,
     570.0,
     12.0,
     12.0
@@ -1139,12 +2064,12 @@
    }
   },
   {
-   "id": "o67",
+   "id": "o135",
    "type": "health_orb",
    "layer": "gameplay",
    "rect": [
-    2330.0,
-    570.0,
+    1338.0,
+    378.0,
     12.0,
     12.0
    ],
@@ -1154,11 +2079,11 @@
    }
   },
   {
-   "id": "o68",
+   "id": "o136",
    "type": "health_orb",
    "layer": "gameplay",
    "rect": [
-    1050.0,
+    170.0,
     858.0,
     12.0,
     12.0
@@ -1169,11 +2094,11 @@
    }
   },
   {
-   "id": "o69",
+   "id": "o137",
    "type": "health_orb",
    "layer": "gameplay",
    "rect": [
-    3610.0,
+    2506.0,
     858.0,
     12.0,
     12.0
@@ -1184,12 +2109,12 @@
    }
   },
   {
-   "id": "o70",
+   "id": "o138",
    "type": "health_orb",
    "layer": "gameplay",
    "rect": [
-    2298.0,
-    634.0,
+    1338.0,
+    954.0,
     12.0,
     12.0
    ],
@@ -1199,12 +2124,12 @@
    }
   },
   {
-   "id": "o71",
+   "id": "o139",
    "type": "health_orb",
    "layer": "gameplay",
    "rect": [
-    1690.0,
-    730.0,
+    698.0,
+    1146.0,
     12.0,
     12.0
    ],
@@ -1214,12 +2139,12 @@
    }
   },
   {
-   "id": "o72",
+   "id": "o140",
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    2186.0,
-    340.0,
+    1194.0,
+    532.0,
     300.0,
     300.0
    ],
@@ -1232,32 +2157,81 @@
    }
   },
   {
-   "id": "o73",
+   "id": "o141",
    "type": "combat_zone",
    "layer": "gameplay",
    "rect": [
-    736.0,
-    96.0,
-    3200.0,
-    896.0
+    224.0,
+    32.0,
+    2432.0,
+    1152.0
    ],
    "props": {
     "doors": "",
-    "waves": "o72",
+    "waves": "o140",
     "lockCamera": false,
     "music": "music/liche_boss.ogg",
     "announce": false
    }
   },
   {
-   "id": "o74",
+   "id": "o142",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    888.0,
+    568.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ff4fa0",
+    "radius": 220,
+    "flicker": 0.35,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o143",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1784.0,
+    568.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ff4fa0",
+    "radius": 220,
+    "flicker": 0.35,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o144",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
-    1056.0,
-    160.0,
-    2560.0,
-    832.0
+    96.0,
+    128.0,
+    2496.0,
+    1056.0
+   ],
+   "props": {
+    "effect": "embers_rising",
+    "rate": 1.6
+   }
+  },
+  {
+   "id": "o145",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    96.0,
+    128.0,
+    2496.0,
+    1056.0
    ],
    "props": {
     "effect": "abyss_motes",
@@ -1265,11 +2239,95 @@
    }
   },
   {
-   "id": "o75",
+   "id": "o146",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1808.0,
+    256.0,
+    992.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o147",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    272.0,
+    800.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o148",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    304.0,
+    704.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o149",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    336.0,
+    608.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o150",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    736.0,
+    1088.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o151",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    736.0,
+    992.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o152",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    736.0,
     896.0,
     96.0,
     16.0
@@ -1279,11 +2337,95 @@
    }
   },
   {
-   "id": "o76",
+   "id": "o153",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    2496.0,
+    736.0,
+    800.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o154",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    736.0,
+    704.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o155",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    736.0,
+    512.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o156",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    736.0,
+    416.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o157",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1184.0,
+    1088.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o158",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1424.0,
+    1088.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o159",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1184.0,
     896.0,
     96.0,
     16.0
@@ -1293,11 +2435,25 @@
    }
   },
   {
-   "id": "o77",
+   "id": "o160",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1440.0,
+    1424.0,
+    896.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o161",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1184.0,
     800.0,
     96.0,
     16.0
@@ -1307,11 +2463,11 @@
    }
   },
   {
-   "id": "o78",
+   "id": "o162",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    2144.0,
+    1424.0,
     800.0,
     96.0,
     16.0
@@ -1321,11 +2477,137 @@
    }
   },
   {
-   "id": "o79",
+   "id": "o163",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    2848.0,
+    1184.0,
+    704.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o164",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1424.0,
+    704.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o165",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1184.0,
+    608.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o166",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1424.0,
+    608.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o167",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1184.0,
+    512.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o168",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1424.0,
+    512.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o169",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1856.0,
+    1088.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o170",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1856.0,
+    992.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o171",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1856.0,
+    896.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "sanctum_ledge"
+   }
+  },
+  {
+   "id": "o172",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1856.0,
     800.0,
     96.0,
     16.0
@@ -1335,11 +2617,11 @@
    }
   },
   {
-   "id": "o80",
+   "id": "o173",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1120.0,
+    1856.0,
     704.0,
     96.0,
     16.0
@@ -1349,207 +2631,11 @@
    }
   },
   {
-   "id": "o81",
+   "id": "o174",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1344.0,
-    704.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o82",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    1920.0,
-    704.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o83",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2512.0,
-    704.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o84",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2736.0,
-    704.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o85",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    3248.0,
-    704.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o86",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    3472.0,
-    704.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o87",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    912.0,
-    608.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o88",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    1136.0,
-    608.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o89",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    1744.0,
-    608.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o90",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    1984.0,
-    608.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o91",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2592.0,
-    608.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o92",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2832.0,
-    608.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o93",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    3440.0,
-    608.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o94",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    3664.0,
-    608.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o95",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    864.0,
+    1856.0,
     512.0,
     96.0,
     16.0
@@ -1559,109 +2645,11 @@
    }
   },
   {
-   "id": "o96",
+   "id": "o175",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1360.0,
-    512.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o97",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    1616.0,
-    512.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o98",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2160.0,
-    512.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o99",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2416.0,
-    512.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o100",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2960.0,
-    512.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o101",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    3216.0,
-    512.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o102",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    3712.0,
-    512.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o103",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    1216.0,
+    1856.0,
     416.0,
     96.0,
     16.0
@@ -1671,12 +2659,12 @@
    }
   },
   {
-   "id": "o104",
+   "id": "o176",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1760.0,
-    416.0,
+    2352.0,
+    992.0,
     96.0,
     16.0
    ],
@@ -1685,12 +2673,12 @@
    }
   },
   {
-   "id": "o105",
+   "id": "o177",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1984.0,
-    416.0,
+    2336.0,
+    800.0,
     96.0,
     16.0
    ],
@@ -1699,12 +2687,12 @@
    }
   },
   {
-   "id": "o106",
+   "id": "o178",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    2496.0,
-    416.0,
+    2304.0,
+    704.0,
     96.0,
     16.0
    ],
@@ -1713,35 +2701,7 @@
    }
   },
   {
-   "id": "o107",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2720.0,
-    416.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o108",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    3280.0,
-    416.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "sanctum_ledge"
-   }
-  },
-  {
-   "id": "o109",
+   "id": "o179",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -1756,7 +2716,7 @@
    }
   },
   {
-   "id": "o110",
+   "id": "o180",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -1771,28 +2731,13 @@
    }
   },
   {
-   "id": "o111",
+   "id": "o181",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
     2240.0,
     64.0,
-    1120.0,
-    352.0
-   ],
-   "props": {
-    "effect": "abyss_motes",
-    "rate": 1.2
-   }
-  },
-  {
-   "id": "o112",
-   "type": "emitter",
-   "layer": "gameplay",
-   "rect": [
-    3360.0,
-    64.0,
-    608.0,
+    448.0,
     352.0
    ],
    "props": {
@@ -1804,13 +2749,13 @@
  "events": [
   {
    "id": "ev1",
-   "source": "o72",
+   "source": "o140",
    "trigger": "bossPhase",
    "once": true,
    "actions": [
     {
      "type": "spawn",
-     "target": "o65,o66,o67"
+     "target": "o133,o134,o135"
     },
     {
      "type": "shake",
@@ -1833,13 +2778,13 @@
   },
   {
    "id": "ev2",
-   "source": "o72",
+   "source": "o140",
    "trigger": "bossPhase",
    "once": true,
    "actions": [
     {
      "type": "spawn",
-     "target": "o68,o69,o70,o71"
+     "target": "o136,o137,o138,o139"
     },
     {
      "type": "shake",
@@ -1862,7 +2807,7 @@
   },
   {
    "id": "ev3",
-   "source": "o72",
+   "source": "o140",
    "trigger": "bossDefeated",
    "once": true,
    "actions": [
@@ -1894,18 +2839,18 @@
    "spawns": {
     "7": [
      [
-      144,
-      992
+      160,
+      1184
      ]
     ],
     "start": [
      [
-      144,
-      992
+      160,
+      1184
      ],
      [
       192,
-      992
+      1184
      ]
     ]
    },
@@ -1914,8 +2859,8 @@
      "id": "p8_7",
      "to": 7,
      "rect": [
-      16,
-      928,
+      48,
+      1120,
       64,
       64
      ],
@@ -1926,7 +2871,7 @@
    "objectives": [
     {
      "id": "crane_skullmaw",
-     "source": "o72",
+     "source": "o140",
      "trigger": "killed"
     }
    ],
@@ -1934,16 +2879,16 @@
    "sealed": null,
    "arena": {
     "rect": [
-     736,
-     96,
-     3200,
-     896
+     32,
+     0,
+     2624,
+     1184
     ],
-    "floor": 992,
+    "floor": 1184,
     "door": "",
     "entry": [
-     832,
-     992
+     160,
+     1184
     ],
     "players": 8
    },
@@ -1952,7 +2897,7 @@
     "weakHpPerPlayer": 0.25,
     "pressurePerPlayer": 0.06,
     "hpScale": 0.25,
-    "boss": "o72",
+    "boss": "o140",
     "name": "Skullmaw",
     "objective": "crane_skullmaw",
     "routine": "skullmaw",
@@ -1987,8 +2932,8 @@
      {
       "id": "miroir_ouest",
       "rect": [
-       840.0,
-       976,
+       152.0,
+       880,
        48,
        16
       ]
@@ -1996,7 +2941,7 @@
      {
       "id": "miroir_haut_ouest",
       "rect": [
-       1464.0,
+       760.0,
        592,
        48,
        16
@@ -2005,7 +2950,7 @@
      {
       "id": "miroir_haut_est",
       "rect": [
-       3160.0,
+       1880.0,
        592,
        48,
        16
@@ -2014,8 +2959,8 @@
      {
       "id": "miroir_est",
       "rect": [
-       3784.0,
-       976,
+       2488.0,
+       880,
        48,
        16
       ]
@@ -2071,6 +3016,6 @@
    }
   }
  },
- "killY": 1136,
+ "killY": 1360,
  "maxPowers": 4
 }

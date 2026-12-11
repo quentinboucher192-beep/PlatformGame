@@ -19,9 +19,10 @@ and every relay gives the others' part to its games at a step, RAID_STATE). The 
 act on the fight through the titan's links of kind « modifier » (raid_asterion.LINKS → coeur).
 """
 
+import raid_arena_shapes as R
 import raid_skullmaw as K
 
-FLOOR, H2, ARENA_W = 76, 84, 260
+W, H2, TOP = 252, 86, -1.5
 THEME = dict(planet="noyau", ground="ancient_metal", alt="crystal", ledge="tech_ledge", crumble="ruins", cross="ribs", sea=None,
              glow="#ffd27a", style="plasma",
              hazard=("Pulsation cosmique", "Cosmic pulse"), advice=("montez sur les passerelles", "climb onto the walkways"),
@@ -122,59 +123,65 @@ def aorta(A, s):
 
 
 def arena(A, s):
-    """Zone 2: the antechamber, then the heart's gigantic arena and its fight."""
+    """Zone 2: the heart's chamber and its fight. Titan 19 (docs/RAIDS.md §13ter): « La chambre stellaire », drawn after
+    the validated mockup (raid_arena_shapes.py), three game tiles per board tile across (it stays gigantic: more
+    than eight screens wide), two up: a sphere of nebula rock lined with crystal, its floor of ancient metal; its
+    four arteries from the walls to the heart (their plates: two at the walls, two on high balconies), six
+    platforms in orbit around it, its two wells, the plasma tide over its floor."""
     tr, T = A.tr, A.T
-    F = FLOOR
-    z = A.Zone(s, 2, "Le Cœur d'Asterion, une étoile captive au milieu d'une arène immense : tous les groupes le combattent en même temps.",
-               "Asterion's Heart, a captive star in the middle of an immense arena: every group fights it at the same time.", height=H2)
+    z, b = R.open_lair(A, s, W, H2, TOP, 33.5,
+                       "Le Cœur d'Asterion, une étoile captive au milieu d'une chambre stellaire immense : tous les groupes le combattent "
+                       "en même temps.",
+                       "Asterion's Heart, a captive star in the middle of an immense stellar chamber: every group fights it at the same time.",
+                       "music/singularis_boss.ogg", ("#160620", "#050109"), "#5a1450", 0.28, n=2, sx=3)
     L = z.L
-    L.data["bossMusic"] = "music/singularis_boss.ogg"
-    z.west(low=1, y=F)
-    x0 = z.flat(30)
-    L.sign(x0 + 5, F, tr("Le Cœur d'Asterion. Sa vie est partagée par toutes les instances : chaque coup compte pour tous les clans.",
-                         "Asterion's Heart. Its health is shared by every instance: every blow counts for every clan."))
-    L.light(x0 + 14, F - 6, "#ffd27a", 160, flicker=0.3)
-    L.decor(THEME["deco_tall"][0], x0 + 2, F)
-    L.decor(THEME["deco_tall"][1], x0 + 26, F, flip=True)
-    L.emitter(x0 + 10, F - 16, x0 + 28, F, "aurora_motes", 2.5)
-    dx = z.x
-    z.slab(dx, 6, dx + 2, F - 14)  # the arch over the way in
-    ax0, ax1 = dx + 2, dx + 2 + ARENA_W
-    mid = ax0 + ARENA_W // 2
-    z.rock(dx, F, ax1 + 2)
-    z.slab(ax0, 4, ax1, 6)          # the vault
-    z.slab(ax1, 4, ax1 + 2, F)      # the far wall
-    # Seven storeys of ledges, staggered; none in the heart's room (its box floats over the middle).
-    heart_x0, heart_x1, heart_top, heart_bottom = mid - 16, mid + 16, F - 42, F - 12
-    rows = (F - 6, F - 12, F - 18, F - 24, F - 30, F - 36, F - 48)
-    for k, row in enumerate(rows):
-        for px in range(ax0 + 6 + (11 if k % 2 else 0), ax1 - 12, 24):
-            if heart_top - 1 <= row <= heart_bottom + 1 and px + 10 > heart_x0 and px < heart_x1:
-                continue
-            z.ledge(px, px + 10, row)
-    # The balconies of the two high artery plates (wide, under the shuttles' stops).
-    z.ledge(ax0 + 56, ax0 + 74, F - 30)
-    z.ledge(ax1 - 74, ax1 - 56, F - 30)
-    # « Les artères »: vertical shuttles from the floor to the high storeys, ferries over the heart, and
-    # two lifts beside it that carry melee fighters to its lower ventricles.
-    for k, px in enumerate((ax0 + 40, ax0 + 90, ax1 - 96, ax1 - 46)):
-        L.moving(px, F - 2, 6, 0, -36, speed=70, wait=1.2, phase=0.25 * k)
-        L.light(px + 3, F - 4, "#ffd27a", 70, flicker=0.2)
-    L.moving(mid - 34, F - 52, 8, 26, 0, speed=60, wait=1.0, phase=0.0)
-    L.moving(mid + 8, F - 52, 8, 26, 0, speed=60, wait=1.0, phase=0.5)
-    L.moving(mid - 22, F - 3, 5, 0, -18, speed=55, wait=1.4, phase=0.0)
-    L.moving(mid + 17, F - 3, 5, 0, -18, speed=55, wait=1.4, phase=0.5)
-    plates = K.places(A, [("artere_ouest", ax0 + 12, F), ("artere_haute_ouest", ax0 + 65, F - 30),
-                          ("artere_haute_est", ax1 - 65, F - 30), ("artere_est", ax1 - 12, F)], w=4)
+    F = b.F  # row 70: the floor (the chord of its metal lens, board y 33)
+    b.poly([(-8, 20), (-8, -8), (92, -8), (92, 20)] + R.arc(42, 20, 42, 21.5, 360, 180, 48), "nebula_rock")
+    b.poly([(92, 20), (92, 48), (-8, 48), (-8, 20)] + R.arc(42, 20, 42, 21.5, 180, 0, 48), "nebula_rock")
+    b.poly(R.ring(42, 20, 42, 21.5, 2.5, 0, 360, 80), "crystal")
+    b.poly(R.arc(42, 20, 39.5, 19, 43.2, 136.8, 24), "ancient_metal")
+    top = b.gy(1.5)  # row 6: under the sphere's crown
+    # The way in: a gallery through the rock at the left of the floor, from the door of the aorta.
+    b.rect(2, F - 6, b.gx(14), F, None)
+    x_in = R.arrival(A, z, b, 2, F, "ancient_metal",
+                     "Le Cœur d'Asterion. Sa vie est partagée par toutes les instances : chaque coup compte pour tous les clans.",
+                     "Asterion's Heart. Its health is shared by every instance: every blow counts for every clan.")
+    b.build()
+    R.place_arrival(A, z, back=1)
+    style = THEME["ledge"]
+    mid = W // 2
+    # The four arteries, from the walls to the heart: their plates at the walls (low: storey F-12, high: F-30),
+    # on balconies of the sphere's side.
+    def balcony(left, row):
+        x0, x1 = (0, b.gx(16)) if left else (W - b.gx(16), W)
+        got = b.ledge(x0, x1, row, style, snap=False)
+        assert got, ("coeur", left, row)
+        _, a, c, r = got
+        return (c - 5, r) if left else (a + 5, r)  # the plate at its inner end, the artery running along it to the wall
+    low_w, high_w, high_e, low_e = balcony(True, F - 12), balcony(True, F - 30), balcony(False, F - 30), balcony(False, F - 12)
+    plates = K.places(A, [("artere_ouest",) + low_w, ("artere_haute_ouest",) + high_w, ("artere_haute_est",) + high_e,
+                          ("artere_est",) + low_e], w=4)
     for p in plates:
         cx, cy = (p["rect"][0] + p["rect"][2] / 2) / T, p["rect"][1] / T
         L.light(cx, cy - 1, "#ff9a5a", 90, flicker=0.25)
         L.emitter(cx - 2, cy - 3, cx + 2, cy, "embers_rising", 1.5)
-    orbs = K.hidden_orbs(z, {2: [(ax0 + 65, F - 32), (ax1 - 65, F - 32), (mid - 40, F - 8), (mid + 40, F - 8)],
-                             3: [(ax0 + 20, F - 8), (ax1 - 20, F - 8), (mid, F - 54), (ax0 + 100, F - 26), (ax1 - 100, F - 26)],
-                             4: [(ax0 + 30, F - 38), (ax1 - 30, F - 38), (mid - 60, F - 20), (mid + 60, F - 20), (mid, F - 54)]})
+    b.board_ledge(4.5, 23, 6, style)
+    b.board_ledge(73.5, 23, 6, style)
+    oy = b.gy(20)  # the heart's middle
+    # As before (2.72): two ferries over the heart (its crown's ventricle) and two lifts beside it (its lower ones).
+    L.moving(mid - 34, F - 52, 8, 26, 0, speed=60, wait=1.0, phase=0.0)
+    L.moving(mid + 8, F - 52, 8, 26, 0, speed=60, wait=1.0, phase=0.5)
+    L.moving(mid - 22, F - 3, 5, 0, -18, speed=55, wait=1.4, phase=0.0)
+    L.moving(mid + 17, F - 3, 5, 0, -18, speed=55, wait=1.4, phase=0.5)
+    # And a shuttle from the floor to each high balcony, beside its inner end (2.72 had four: the runners of its arteries).
+    for k, sx in enumerate((high_w[0] + 6, high_e[0] - 12)):
+        L.moving(sx, F - 2, 6, 0, -(F - 2 - (high_w[1] - 2)), speed=70, wait=1.2, phase=0.5 * k)
+        L.light(sx + 3, F - 4, "#ffd27a", 70, flicker=0.2)
+    orbs = K.hidden_orbs(z, {2: [(high_w[0], high_w[1] - 2), (high_e[0], high_e[1] - 2), (mid - 40, F - 8), (mid + 40, F - 8)],
+                             3: [(low_w[0], low_w[1] - 2), (low_e[0], low_e[1] - 2), (mid, top + 4), (mid - 70, F - 26), (mid + 70, F - 26)],
+                             4: [(b.gx(9), F - 38), (W - b.gx(9), F - 38), (mid - 60, F - 20), (mid + 60, F - 20), (mid, top + 4)]})
     boss = L.enemy("asterion_coeur", mid, F - 14, patrol_tiles=0, face_left=True, dormant=True, boss=True)
-    L.combat(ax0, 6, ax1, F, waves=boss, lock=False, music="music/singularis_boss.ogg")
+    L.combat(x_in, top, W - 4, F, waves=boss, lock=False, music="music/singularis_boss.ogg")
     L.data["objects"][-1]["props"]["announce"] = False
     z.objective("coeur_asterion", boss, "killed")
     texts = {2: ("Les artères du cœur se gonflent : tenez les quatre artères ensemble !", "The heart's arteries swell: hold the four arteries together!"),
@@ -190,9 +197,9 @@ def arena(A, s):
     L.event(boss, "bossDefeated", [{"type": "hint", "params": {"text": tr("Le Cœur d'Asterion cède : le titan s'effondre !",
                                                                           "Asterion's Heart gives way: the titan collapses!"), "duration": 4}},
                                    {"type": "shake", "params": {"amount": 1.0}}], delay=1.5, name=tr("Cœur vaincu", "Heart defeated"))
-    span = [ax0 * T, ax1 * T]
-    z.raid["arena"] = {"rect": [ax0 * T, 6 * T, ARENA_W * T, (F - 6) * T], "floor": F * T, "door": "",
-                       "entry": [(ax0 + 6) * T, F * T], "players": 8}
+    # Its blades, comets, rain and tide over the floor (the lens's chord, from wall to wall of the sphere at that height).
+    span = [b.gx(13.5) * T, (W - b.gx(13.5)) * T]
+    R.lair_metadata(A, z, b, 4, top, W - 4, F, F, b.gx(14) + 4, F)
     z.raid["gigaboss"] = dict(K.SCALING, **{
         # Titan 13 (the nerf, docs/RAIDS.md §37): its definition's health × hpScale in the raid (3 / 5).
         "hpScale": 0.18,
@@ -244,16 +251,27 @@ def arena(A, s):
                       "Health shared by every instance. Hold the 4 arteries together to bare its ventricles; in phase 4, contain the "
                       "supernova on the anchors."),
     })
-    for px in range(ax0 + 10, ax1, 26):
+    for px in range(16, W - 8, 26):
         L.light(px, F - 22, "#ffd27a" if (px // 26) % 2 else "#b46cff", 170, flicker=0.25)
-    L.light(mid, F - 27, "#ffffff", 320, flicker=0.35)
-    L.emitter(ax0 + 20, 10, ax1 - 20, F, "aurora_motes", 3.0)
+    L.light(mid, oy, "#ff5ab4", 340, flicker=0.35)                 # the captive star
+    L.emitter(16, top + 2, W - 16, F, "aurora_motes", 3.0)
     L.emitter(mid - 30, F - 50, mid + 30, F - 6, "embers_rising", 3.0)
-    # Titan 13: more footholds: a storey between the 6th and the top one (a plain double jump from both), another
-    # over the top one; none in the heart's room nor on the ways of the shuttles, ferries and lifts.
-    L.footholds(ax0 + 2, ax1 - 2, [F - 42, F - 54], THEME["ledge"], sub_gap=12,
+    for wx in (b.gx(14), W - b.gx(14)):                             # its two gravity wells
+        L.light(wx, b.gy(28), "#b46cff", 100, flicker=0.4)
+        L.emitter(wx - 3, b.gy(28) - 3, wx + 3, b.gy(28) + 3, "abyss_motes", 2.0)
+    for nx in (20, 32, 52, 64):                                     # the four hearths of its supernova on the floor
+        L.light(b.gx(nx), F - 1, "#ff5ab4", 70, flicker=0.3)
+        L.emitter(b.gx(nx) - 2, F - 3, b.gx(nx) + 2, F, "rune_glow", 1.0)
+    # Titan 13: footholds on every storey; none in the heart's room.
+    heart_x0, heart_x1, heart_top, heart_bottom = mid - 16, mid + 16, F - 42, F - 12
+    L.footholds(4, W - 4, [F - 6 * k for k in range(1, 11)], style, sub_gap=12,
                 keep=[(heart_x0 - 3, heart_top - 3, heart_x1 + 3, heart_bottom + 2)])
-    z.x = ax1 + 2
+    R.check_reach(L, b, (12, F), [(x, r) for x, r in (low_w, high_w, high_e, low_e)] + [(W - b.gx(14), F)], name="Cœur")
+    # « Les artères »: six platforms in orbit around the heart (one-way, a slow turn; the simulated players leave them,
+    # RaidNav). After the footholds: Level.footholds reads a platform's dx, dy as a way, not as an orbit's radii.
+    for k in range(6):
+        L.moving(mid - 3, oy, 6, 26 * 3, 11 * 2, speed=55, wait=0.0, phase=k / 6.0, oneway=True)
+        L.data["objects"][-1]["props"]["orbit"] = True
     return z.save()
 
 

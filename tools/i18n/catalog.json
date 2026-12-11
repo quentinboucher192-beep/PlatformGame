@@ -45072,19 +45072,19 @@
    ]
   },
   {
-   "fr": "L'antre de Heartbreaker, contre le cœur du titan, assez grand pour huit joueurs : quatre plaques à briser ensemble, des battements en rythme, des côtes à écarter des deux côtés à la fois.",
+   "fr": "L'antre de Heartbreaker, une cage thoracique contre le cœur du titan, assez grande pour huit joueurs : quatre plaques à briser ensemble, des battements en rythme, des côtes à écarter des deux côtés à la fois.",
    "where": [
     "data/raids/asterion/torse/zone_8.json"
    ]
   },
   {
-   "fr": "L'antre de Skullmaw, au cœur du crâne, assez grand pour huit joueurs : son regard traque chacun, son flash aveugle ceux qu'aucune colonne ne cache, ses miroirs se tiennent ensemble.",
+   "fr": "L'antre de Skullmaw, la voûte du crâne, assez grande pour huit joueurs : son regard traque chacun, son flash aveugle ceux qu'aucune colonne ne cache, ses miroirs se tiennent ensemble.",
    "where": [
     "data/raids/asterion/crane/zone_8.json"
    ]
   },
   {
-   "fr": "L'antre de Voidworm, au fond de l'abdomen : le ver du vide surgit de son gouffre. Trois phases : il fouit sous chacun, avale ceux qu'il vise, puis l'acide monte ; dans sa chitine, ses trois crochets doivent être tenus ensemble.",
+   "fr": "L'antre de Voidworm, les entrailles de l'abdomen : le ver du vide surgit du sol. Trois phases : il fouit sous chacun, avale ceux qu'il vise, puis l'acide monte ; dans sa chitine, ses trois anneaux doivent être tenus ensemble.",
    "where": [
     "data/raids/asterion/abdomen/zone_8.json"
    ]
@@ -47824,7 +47824,7 @@
    ]
   },
   {
-   "fr": "La main du titan, où veille le gigaboss Pyroclast, assez grand pour huit joueurs. Trois phases : son poing de magma, sa carapace de basalte (ses trois évents à fermer ensemble), son cœur à nu.",
+   "fr": "La main du titan, une caldeira où veille le gigaboss Pyroclast, assez grande pour huit joueurs. Trois phases : son poing de magma, sa carapace de basalte (ses trois évents à fermer ensemble), son cœur à nu.",
    "where": [
     "data/raids/asterion/bras_droit/zone_8.json"
    ]
@@ -47842,7 +47842,7 @@
    ]
   },
   {
-   "fr": "La main frappe le sol : le basalte cède au magma sous les tours !",
+   "fr": "La main frappe le sol : le basalte cède au magma sous les pentes !",
    "where": [
     "data/raids/asterion/bras_droit/zone_8.json"
    ]
@@ -50446,7 +50446,7 @@
    ]
   },
   {
-   "fr": "Le Cœur d'Asterion, une étoile captive au milieu d'une arène immense : tous les groupes le combattent en même temps.",
+   "fr": "Le Cœur d'Asterion, une étoile captive au milieu d'une chambre stellaire immense : tous les groupes le combattent en même temps.",
    "where": [
     "data/raids/asterion/coeur/zone_2.json"
    ]
@@ -51764,7 +51764,7 @@
    ]
   },
   {
-   "fr": "Le magma se referme sur l'arène : restez au centre !",
+   "fr": "Le magma se referme sur la caldeira : restez au centre !",
    "where": [
     "data/raids/asterion/bras_droit/zone_8.json"
    ]
@@ -52372,7 +52372,7 @@
    ]
   },
   {
-   "fr": "Le pied de Graviton, au bout de la jambe gauche : la jambe flotte dans ses générateurs de gravité. Trois phases : elle plie l'espace par secteurs, ouvre un puits sous chacun, puis retourne la moitié de l'arène ; ses générateurs se coupent tous ensemble.",
+   "fr": "Le pied de Graviton, un observatoire en capsule au bout de la jambe gauche : la jambe flotte dans ses générateurs de gravité. Trois phases : elle plie l'espace par secteurs, ouvre un puits sous chacun, puis retourne la moitié de l'arène ; ses générateurs se coupent tous ensemble.",
    "where": [
     "data/raids/asterion/jambe_gauche/zone_8.json"
    ]
@@ -53462,7 +53462,7 @@
    ]
   },
   {
-   "fr": "Le talon de Titanus, au bout de la jambe droite : un colosse de forge qui écrase tout. Trois phases : ses ondes de choc, son talon sur chacun, puis la forge à nu ; ses deux entraves se brisent ensemble pour le mettre à genou.",
+   "fr": "Le talon de Titanus, un pont suspendu au-dessus de la forge au bout de la jambe droite : un colosse de forge qui écrase tout. Trois phases : ses ondes de choc, son talon sur chacun, puis la forge à nu ; ses deux entraves se brisent ensemble pour le mettre à genou.",
    "where": [
     "data/raids/asterion/jambe_droite/zone_8.json"
    ]
@@ -55110,7 +55110,7 @@
    ]
   },
   {
-   "fr": "Les griffes de Dreadfang, au bout du bras gauche, assez grandes pour huit joueurs : elles balaient des étages entiers, clouent un joueur au sol, et ses trois chaînes se tiennent ensemble.",
+   "fr": "Les griffes de Dreadfang, au fond d'une crevasse gelée, assez grande pour huit joueurs : elles balaient des étages entiers, clouent un joueur au sol, et ses trois chaînes se tiennent ensemble.",
    "where": [
     "data/raids/asterion/bras_gauche/zone_8.json"
    ]
@@ -70349,6 +70349,12 @@
    ]
   },
   {
+   "fr": "Pierre du sanctuaire",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Pierre en orbite",
    "where": [
     "data/raids/essais/pelerin/zone_1.json",
@@ -81542,6 +81548,12 @@
    ]
   },
   {
+   "fr": "Roche de nébuleuse",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Roche enneigée",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -86395,7 +86407,7 @@
    ]
   },
   {
-   "fr": "Ses griffes déchaînées tranchent les plateformes : changez d'étage !",
+   "fr": "Ses griffes déchaînées tranchent le pont de glace : changez d'étage !",
    "where": [
     "data/raids/asterion/bras_gauche/zone_8.json"
    ]
@@ -88240,7 +88252,7 @@
    ]
   },
   {
-   "fr": "Son talon fend le sol : la forge s'ouvre sous l'arène, ses entraves se verrouillent !",
+   "fr": "Son talon fend le tablier : la forge s'ouvre sous le pont, ses entraves se verrouillent !",
    "where": [
     "data/raids/asterion/jambe_droite/zone_8.json"
    ]
@@ -102239,7 +102251,7 @@
    ]
   },
   {
-   "fr": "Voidworm, le ver du vide. Tenez ses trois crochets ensemble pour l'épingler ; crevez sa poche pour libérer un avalé.",
+   "fr": "Voidworm, le ver du vide. Tenez ses trois anneaux ensemble pour l'épingler ; crevez sa poche pour libérer un avalé.",
    "where": [
     "data/raids/asterion/abdomen/zone_8.json"
    ]
