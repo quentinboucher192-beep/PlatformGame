@@ -26,6 +26,8 @@ administrateurs** tant qu'il n'était pas complet ; depuis la 2.135, un administ
    (« [AUBE]·2 »), les groupes qui y sont, et « Entrer dans le monde ». Un monde sans carte est **fermé**, sa raison dite
    (« Sa carte arrive avec les mécanismes d'horlogerie de la prochaine étape ») : jamais une carte vide.
    Clavier (flèches, Entrée, Échap), manette (stick, A, B) et souris ; chaque texte est mesuré (`fit`, `elide`).
+   Depuis le §23, le Dôme est un **mécanisme vivant** dessiné en textures et animations (rouages, balancier, aiguilles,
+   six portails animés, la Montée au centre) et la liste des mondes se tient à côté de lui.
 2. **Entrer dans un monde** : chaque groupe a **sa propre copie** du monde (son instance de 8) ; plusieurs groupes peuvent
    partager un monde, son état de réparation est **commun** à tous.
 3. **Le monde** : une immense carte de **5 étages × 5 secteurs** (§2), ses embuscades de mini-boss, ses barrages, ses
@@ -2202,5 +2204,95 @@ réglages, les mêmes réglages aux mêmes places pour chaque raid), et les stat
 `tests/test_raid_innomme.cpp` (« innomme sheet ») : sa fiche, et les fiches montrées seulement avec un événement publié.
 `server/test/raidTests.test.ts` : un test relayé de son raid complet (8 à 56 joueurs, groupes de 8, un raid inconnu refusé).
 Mesure : `COSMIC_RAID_SIM_BENCH=1 COSMIC_RAID_SIM_RAID=horloger` (le banc du §41 de [RAIDS.md](RAIDS.md)).
+
+## 23. Le Dôme, un mécanisme vivant
+
+Le Dôme n'était que des formes (des cartes plates posées sur un cercle de traits : rien ne bougeait, l'avancement ne se
+lisait qu'en petit texte, l'Innommé n'était qu'un mot dans un cadre). Il est désormais dessiné comme la maquette validée :
+**uniquement des textures, des animations et des lumières douces**, aucune forme brute (rectangle, ligne, anneau…).
+Affichage seulement : la simulation, le serveur et les règles du raid ne changent pas.
+
+### Ce qu'il montre (`ui/screens/DomeArt.h`, `DomeStage`)
+
+La scène tient dans une fenêtre aux proportions de la maquette (888 × 740 unités, `horlogerdome::Layout::stage` et `unit`),
+à gauche de l'écran ; tout s'y place en unités de la maquette, puis à l'échelle de l'écran.
+
+* **Le fond** : une nuit (`ui/raids/dome/ciel.png`), les étoiles des films (`stories/horloger/etoiles.png`, un second voile
+  qui dérive et scintille), les étoiles filantes (`filantes.png`) qui traversent, un halo de la couleur de chaque monde,
+  six **rouages** des films (`horloger_engrenage_*`) qui tournent dans les coins, chacun à sa vitesse et dans son sens.
+* **Le balancier** et son **échappement** (`horloger_echappement`, clip `regle`) en haut à droite : la tige et la boule se
+  balancent (± 0,12 rad, une seconde par aller), une lueur sous la boule.
+* **Le cadran** de laiton (`cadran.png` : lunette, guillochage, 60 traits, chiffres romains), ses **rayons** qui tournent
+  lentement, et sur sa jante **l'arc de chaque monde** à son heure, rempli de sa couleur selon sa réparation
+  (`horloger_dome_jante`, 24 pas).
+* **Les aiguilles** : celle des heures suit **la réparation des six mondes** (sa moyenne : 0 % à midi, 100 % un tour), elle
+  respire à peine ; celle des minutes avance d'un cran chaque seconde (un pas adouci).
+* **Six portails** à leurs heures : derrière leur verre, l'image du monde (celle des films, `monde_<dossier>.png`) qui
+  dérive, trois remous de sa couleur qui tournent, et **son gardien** tiré de sa propre feuille (clip `idle`) : endormi
+  (assombri, il respire lentement), **éveillé** (en pleine lumière, plus vite, une lueur rouge sous lui et un anneau
+  d'alerte qui bat), **tombé** (gris, immobile). Autour : la lunette, la piste et **la jauge de réparation** (du haut, dans
+  le sens des aiguilles, 40 pas) ; à 100 % un halo doré qui pulse, avant une étincelle à la tête de la jauge. Le monde choisi
+  est un peu plus grand, entouré d'un anneau pointillé doré qui tourne. Un monde **fermé** a son iris clos, son image
+  éteinte, et rien n'en sort.
+* **Les particules de sa loi du temps** (au plus 14 par monde, jamais d'un monde fermé) : feuilles de la Serre (projetées
+  tant que les lianes poussent trop vite), neige du Glacier (au ralenti), braises de la Forge, pierres des Ruines (qui
+  remontent, puis retombent une fois la loi calmée), pages des Archives (figées entre deux secondes), petits rouages du
+  Cadran (dans un sens puis l'autre). Une loi calmée (réparé à 100 %) change le mouvement.
+* **La Montée** au centre : la couronne des films, une colonne de lumière, **14 marches** en spirale qui tournent, allumées
+  **une par part de gardien tombé** (arrondi de tombés / 6 × 14), toutes quand la route est ouverte. Au sommet : scellée,
+  l'Innommé dans l'ombre derrière **le sceau des six** (six segments, chacun de la couleur de son monde quand son gardien
+  est tombé, gris sinon) ; les six tombés, la **faille** s'ouvre, l'Innommé y attend (sa feuille, en couleurs) et une
+  colonne de lumière descend du dôme ; repoussé, la faille se referme sur une lumière calme.
+* **Les étiquettes** : à côté de chaque portail (à leurs places de la maquette), le nom du monde et son état (« réparé à
+  40 % », « gardien éveillé · 53 % », « réparé · gardien tombé », « fermé · prochaine étape ») ; au pied de la Montée,
+  « scellée · 2 / 6 gardiens tombés », « ouverte · l'Innommé attend » ou « ouverte · l'Innommé repoussé ». Chacune est
+  mesurée dans la langue affichée, jamais plus large que sa place (`fit` : réduite jusqu'aux trois quarts, puis « … »).
+* Une poussière dorée qui monte, une **vignette** qui assombrit les bords, le cadre de la fenêtre.
+
+À droite, **la liste** des six mondes et de la Montée (sa pastille, son nom, son état court : « réparé à 40 % »,
+« gardien éveillé », « gardien tombé », « fermé » ; « scellée · 2 / 6 », « ouverte », « repoussé »), puis **la carte** du
+monde choisi : sa loi du temps (sur deux lignes si besoin), sa réparation et sa jauge, son gardien, ses missions et qui les a
+faites, et ses boutons (« Retour », « Entrer dans le monde » ; au centre « Gravir la Montée » et, dans le test local,
+« Marquer les six gardiens tombés (test) »).
+
+**Tout vient de l'état du Dôme** (`raid::DomeState` : celui du serveur, ou celui du test local) : réparation, gardien,
+monde ouvert ou fermé, gardiens tombés, route ouverte (`finalOpen`, jamais déduite), Innommé scellé, ouvert ou repoussé.
+Rien n'est inventé ; les particules et la poussière ont leurs propres tirages (jamais ceux du jeu) et ne touchent à rien.
+
+**Clavier, manette, souris** : pointer un portail ou le centre le choisit ; Entrée / A sur un portail, le centre ou une ligne
+de la liste le choisit **et passe sur « Entrer »** (un second appui entre) ; les lignes de la liste se choisissent au clavier,
+à la manette ou d'un clic (pas en les survolant, pour qu'aller vers « Entrer » ne change pas le monde choisi) ; Échap / B :
+retour.
+
+**Performance** : le cadran, ses rayons, la vignette et le ciel sont des images toutes faites ; les portails découpent
+l'image du monde et le gardien en bandes au cercle du verre (pas de forme, pas de cible de rendu) ; environ 800 dessins par
+image, quelques textes mis en cache.
+
+### Les images (`tools/assetgen/characters/horloger_dome.py`)
+
+Générées (numpy, déterministe ; `--check` compare au dépôt, `--review fichier.png` une planche) :
+`animations/horloger_dome_pieces` (moyeu, boule, pastille, point, feuille, braise, pierre, marches allumée et éteinte, segment
+et cœur du sceau, colonne, tige, et les neuf-tranches `fond`, `bord`, `bord_fort`, `cadre`), `horloger_dome_anneaux`
+(lunette, ombre, remous, piste, halo, alerte, sélection, iris), `horloger_dome_jauge` (40 pas), `horloger_dome_jante` (piste
+et 24 pas, pivot au centre du cadran), `horloger_dome_aiguilles`, `horloger_dome_faille` (48 images) ; et les images fixes
+`ui/raids/dome/cadran.png`, `rayons.png`, `vignette.png`, `ciel.png`. Le reste vient des films (`stories/horloger/`) et des
+feuilles des gardiens.
+
+### Versions
+
+Affichage seulement : `kSimulationVersion`, `kRankingGeneration`, `HORLOGER_REVISION`, les empreintes et le serveur ne
+changent pas ; aucune carte n'est régénérée.
+
+### Tests
+
+`tests/test_horloger_dome.cpp` : aucune forme brute dans `HorlogerDome.cpp` ni `DomeArt.cpp` ; chaque feuille, clip et image
+dessinés existent (les gardiens avec leur `idle`, six sortes de particules), les feuilles sont la sortie de leur générateur ;
+ce qui est dessiné suit l'état (marches allumées, sceau, route ouverte seulement quand les six sont tombés : cinq ne suffisent
+pas) ; étiquettes, liste et carte sans chevauchement, dans la scène et le panneau, à 1280 × 720 et 1920 × 1080, en français et
+en anglais (chaque étiquette garde ses deux lignes entières) ; les particules restent bornées, aucune d'un monde fermé ; la
+scène dessine le test local scellé puis les six tombés. Les tests du §1 (`horloger Dôme`, `innomme Dôme`) passent toujours.
+
+Captures (sans fenêtre) : `--horloger-dome --horloger-state six` (les six tombés), `--horloger-state horloger_serre=0xffffffff`
+(la Serre réparée, son gardien tombé), avec `--width`, `--height` et `--lang en`.
 
 [← Retour à l'accueil (README)](../README.md)

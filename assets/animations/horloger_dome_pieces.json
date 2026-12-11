@@ -1,0 +1,25 @@
+{
+  "texture": "ui/raids/dome/horloger_dome_pieces.png",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "pivot": [32, 32],
+  "clips": {
+    "moyeu": {"row": 0, "count": 1, "fps": 1, "loop": true},
+    "boule": {"row": 0, "count": 1, "start": 1, "fps": 1, "loop": true},
+    "pastille": {"row": 0, "count": 1, "start": 2, "fps": 1, "loop": true},
+    "point": {"row": 0, "count": 1, "start": 3, "fps": 1, "loop": true},
+    "feuille": {"row": 0, "count": 1, "start": 4, "fps": 1, "loop": true},
+    "braise": {"row": 0, "count": 1, "start": 5, "fps": 1, "loop": true},
+    "pierre": {"row": 0, "count": 1, "start": 6, "fps": 1, "loop": true},
+    "marche_on": {"row": 0, "count": 1, "start": 7, "fps": 1, "loop": true},
+    "marche_off": {"row": 0, "count": 1, "start": 8, "fps": 1, "loop": true},
+    "sceau_seg": {"row": 0, "count": 1, "start": 9, "fps": 1, "loop": true},
+    "sceau_coeur": {"row": 0, "count": 1, "start": 10, "fps": 1, "loop": true},
+    "colonne": {"row": 0, "count": 1, "start": 11, "fps": 1, "loop": true},
+    "tige": {"row": 0, "count": 1, "start": 12, "fps": 1, "loop": true},
+    "fond": {"row": 0, "count": 1, "start": 13, "fps": 1, "loop": true},
+    "bord": {"row": 0, "count": 1, "start": 14, "fps": 1, "loop": true},
+    "bord_fort": {"row": 0, "count": 1, "start": 15, "fps": 1, "loop": true},
+    "cadre": {"row": 0, "count": 1, "start": 16, "fps": 1, "loop": true}
+  }
+}

@@ -1,6 +1,7 @@
 #pragma once
 // Raid 2 « L'HORLOGER » (docs/HORLOGER.md): LE DÔME, the hub of the raid. The centre of the watch: its six worlds laid out as
-// the hours of a dial, each with its state of repair and the state of its boss (asleep, awake, fallen); a world chosen, its
+// the hours of a dial, each with its state of repair and the state of its boss (asleep, awake, fallen) — since §23 a living
+// mechanism drawn with textures and animations (ui/screens/DomeArt.h), the list of the worlds beside it; a world chosen, its
 // panel (its law of time, its repair, its missions and who did them, its boss, the groups in it) and « Entrer dans le
 // monde ». A world without a map yet is closed, its reason said; the final route and l'Innommé in the dial's centre, sealed
 // until the six bosses fell (then « Gravir la Montée »; l'Innommé « scellé », « ouvert » or « repoussé », its phases in the
@@ -41,20 +42,32 @@ struct Layout {
     Rect title, note;
     Vec2 centre;
     float radius = 0.0f;
-    std::vector<Rect> nodes;   // each world's picture, in the order of the hours
-    std::vector<Rect> labels;  // under or beside it: its name and its line (repair, boss)
-    Rect core;                 // the dial's centre: the final route and l'Innommé
-    Rect panel;                // the world chosen
-    std::vector<Rect> rows;    // the panel's lines as drawn
+    std::vector<Rect> nodes;   // each world's portal (its box: pointed at, chosen), in the order of the hours
+    std::vector<Rect> labels;  // beside it: its name and its line (repair, boss)
+    Rect core;                 // the dial's centre: the final route and l'Innommé (la Montée, its box)
+    Rect panel;                // the list of the worlds, then the card of the one chosen
+    std::vector<Rect> rows;    // the card's lines as drawn
     Rect enter, back;
     Rect admin;                // the centre in the local test: « Marquer les six gardiens tombés (test) » (empty otherwise)
     Rect keys;
+    // §23: the living mechanism (ui/screens/DomeArt.h). The stage, its unit (pixels a unit of the maquette's 888 × 740), the
+    // label of the centre (inside `core`), the list of the six worlds and la Montée (the panel's top), the card of the one
+    // chosen (its lines `rows`, its buttons), the labels' font sizes (unscaled, as UIContext::label takes them).
+    Rect stage;
+    float unit = 1.0f;
+    Rect coreLabel;
+    std::vector<Rect> items;  // the worlds, then la Montée
+    Rect detail;
+    float plateTitle = 12.5f, plateSub = 11.5f;
 };
 /// The centre (the final route and l'Innommé) is chosen as the index after the worlds.
 inline int coreIndex(const raid::DomeState& d) { return static_cast<int>(d.worlds.size()); }
 Layout layout(UIContext& ui, const raid::DomeState& d, int selected, float W, float H);
 /// The lines of the panel of world `k` (French; translated as they are drawn), for the tests; k == coreIndex: the centre's.
 std::vector<std::string> panelLines(const raid::DomeState& d, int k);
+/// The short state of the list's line `k` (« réparé à 40 % », « gardien éveillé », « gardien tombé », « fermé »; the
+/// centre: « scellée · 2 / 6 », « ouverte », « repoussé »).
+std::string itemStatus(const raid::DomeState& d, int k);
 
 }  // namespace horlogerdome
 

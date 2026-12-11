@@ -12695,6 +12695,7 @@
    "fr": "cadre",
    "where": [
     "ui/screens/CollectionScene.cpp",
+    "ui/screens/DomeArt.cpp",
     "ui/studio/StudioDoc.cpp"
    ]
   },
@@ -34798,6 +34799,7 @@
   {
    "fr": "fermé",
    "where": [
+    "ui/screens/HorlogerDome.cpp",
     "ui/screens/RaidGameScene.cpp"
    ]
   },
@@ -34822,7 +34824,7 @@
   {
    "fr": "fermé · prochaine étape",
    "where": [
-    "ui/screens/HorlogerDome.cpp"
+    "ui/screens/DomeArt.cpp"
    ]
   },
   {
@@ -36158,6 +36160,7 @@
   {
    "fr": "fond",
    "where": [
+    "ui/screens/DomeArt.cpp",
     "ui/screens/ProjectsScene.cpp"
    ]
   },
@@ -37456,6 +37459,12 @@
    ]
   },
   {
+   "fr": "gardien tombé",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
    "fr": "Gardien vaincu",
    "where": [
     "data/levels/sylvanox_01.json"
@@ -37477,6 +37486,18 @@
    "fr": "gardien à terre · part aider un autre monde",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "gardien éveillé",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "gardien éveillé · {0} %",
+   "where": [
+    "ui/screens/DomeArt.cpp"
    ]
   },
   {
@@ -40215,7 +40236,8 @@
    "fr": "halo",
    "where": [
     "data/enemies/singularis.json",
-    "game/gameplay/AttackFx.cpp"
+    "game/gameplay/AttackFx.cpp",
+    "ui/screens/DomeArt.cpp"
    ]
   },
   {
@@ -59668,6 +59690,7 @@
     "game/raid/RaidCatalog.cpp",
     "game/raid/RaidSheets.cpp",
     "game/tas/TasAdvice.cpp",
+    "ui/screens/DomeArt.cpp",
     "ui/screens/OnlineComputer.cpp",
     "ui/screens/RaidBranchScene.cpp"
    ]
@@ -66124,6 +66147,18 @@
    ]
   },
   {
+   "fr": "ouverte · l'Innommé attend",
+   "where": [
+    "ui/screens/DomeArt.cpp"
+   ]
+  },
+  {
+   "fr": "ouverte · l'Innommé repoussé",
+   "where": [
+    "ui/screens/DomeArt.cpp"
+   ]
+  },
+  {
    "fr": "Ouvertes tant que la plaque est enfoncée",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -72003,6 +72038,7 @@
   {
    "fr": "point",
    "where": [
+    "ui/screens/DomeArt.cpp",
     "ui/screens/ReplayScene.cpp"
    ]
   },
@@ -80198,7 +80234,8 @@
   {
    "fr": "repoussé",
    "where": [
-    "game/raid/Horloger.cpp"
+    "game/raid/Horloger.cpp",
+    "ui/screens/HorlogerDome.cpp"
    ]
   },
   {
@@ -82964,15 +83001,17 @@
    ]
   },
   {
-   "fr": "réparé à {0} %",
+   "fr": "réparé · gardien tombé",
    "where": [
-    "ui/screens/RaidGameScene.cpp"
+    "ui/screens/DomeArt.cpp"
    ]
   },
   {
-   "fr": "réparé à {0} % · boss {1}",
+   "fr": "réparé à {0} %",
    "where": [
-    "ui/screens/HorlogerDome.cpp"
+    "ui/screens/DomeArt.cpp",
+    "ui/screens/HorlogerDome.cpp",
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -85137,9 +85176,15 @@
    ]
   },
   {
-   "fr": "scellée · {0} / {1} gardiens tombés",
+   "fr": "scellée · {0} / {1}",
    "where": [
     "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "scellée · {0} / {1} gardiens tombés",
+   "where": [
+    "ui/screens/DomeArt.cpp"
    ]
   },
   {
@@ -93729,7 +93774,8 @@
   {
    "fr": "tige",
    "where": [
-    "data/enemies/skullmaw.json"
+    "data/enemies/skullmaw.json",
+    "ui/screens/DomeArt.cpp"
    ]
   },
   {

@@ -612,3 +612,11 @@ travaille
 figure
 # Identifiant d'un interrupteur de « Tester le raid » (ui/screens/AdminRaids.cpp, testToggle) : jamais affiché
 part{0}
+# Raid 2 (L'Horloger), le Dôme (§23) : noms des images de ses feuilles d'animation (tools/assetgen/characters/horloger_dome.py)
+alerte
+bord
+boule
+faille
+heures
+ombre
+pastille

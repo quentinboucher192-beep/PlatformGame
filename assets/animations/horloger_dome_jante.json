@@ -1,0 +1,10 @@
+{
+  "texture": "ui/raids/dome/horloger_dome_jante.png",
+  "frameWidth": 252,
+  "frameHeight": 32,
+  "pivot": [126, 586],
+  "clips": {
+    "piste": {"row": 0, "count": 1, "fps": 1, "loop": true},
+    "jauge": {"row": 0, "count": 24, "start": 1, "fps": 1, "loop": false}
+  }
+}
