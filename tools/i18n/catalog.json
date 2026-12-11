@@ -21398,6 +21398,12 @@
    ]
   },
   {
+   "fr": "Correction : deux sols gelés au même endroit (Aurorax et son écho) ne laissent plus le sol gelé pour toujours.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Correction : la carte « ZONE TERMINÉE » réagissait au saut (Espace, A) et aux déplacements, et celle de la chute d'un gigaboss pouvait ouvrir les résultats par-dessus le combat et figer le personnage ; les deux sont remplacées par les notifications et le menu. Aucune règle de jeu ne change : records et replays gardés.",
    "where": [
     "data/news/changelog.json"
@@ -27648,6 +27654,12 @@
    "fr": "Dès que son regard se charge, les porteurs de miroirs montent sur les leurs ; tous les autres se cachent derrière une colonne.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Dès sa deuxième phase, la Sentinelle vous observe (immobiles, près d'elle, en hauteur, groupés) et choisit la loi qui vous contre.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -44327,6 +44339,12 @@
    ]
   },
   {
+   "fr": "Joueurs simulés : un registre rappelle de loin le groupe désœuvré, et un saut vers le bas manqué au bord d'un balcon n'est plus retenté en boucle.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Joueurs simulés : une branche entière jusqu'à l'antre sans aide, la relique d'abord (prise d'un saut), puis la zone des embuscades ; les créatures en l'air ou hors d'atteinte visées à l'onde ; un joueur bloqué ne retient plus le groupe.",
    "where": [
     "data/news/changelog.json"
@@ -47539,6 +47557,12 @@
    ]
   },
   {
+   "fr": "La légende des parties des gardiens du raid 2 est entièrement traduite en anglais.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "La machine se tait. Le signal, lui, part vers les étoiles... vers Pyralis.",
    "where": [
     "data/levels/sylvanox_03.json"
@@ -48442,6 +48466,12 @@
    "fr": "La Sentinelle : sa vie partagée par tous les groupes, elle ne tombe qu'une fois",
    "where": [
     "data/raids/horloger/cadran/branch.json"
+   ]
+  },
+  {
+   "fr": "La Sentinelle a sa vie partagée par tous les groupes (elle ne tombe qu'une fois), sa fiche et ses statistiques.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -54003,6 +54033,18 @@
    ]
   },
   {
+   "fr": "Les Archives : deux registres à rejouer — leur livre montre trois mécanismes à actionner chacun à son heure ; rejoué par un groupe, le registre est transcrit pour les autres.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les Archives : les volants ne viennent plus qu'à la dernière vague d'une embuscade, et à partir du quatrième étage une embuscade n'a plus que deux mini-boss — le monde se termine en 45 minutes environ.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "LES ARCHIVES FIGÉES",
    "where": [
     "data/raids/horloger/archives/branch.json",
@@ -54971,6 +55013,12 @@
    ]
   },
   {
+   "fr": "Les joueurs simulés traversent les salles instables, se répartissent sur les cases de midi et battent la Sentinelle.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les lames de Dreadfang sont brisées : les spectres en renfort du Crâne se dissipent",
    "where": [
     "data/raids/asterion/titan.json"
@@ -55151,6 +55199,12 @@
    "fr": "Les parties s'envoient en application/octet-stream.",
    "where": [
     "server/src/backups.ts"
+   ]
+  },
+  {
+   "fr": "Les pastilles du raid 2 ne passent plus sous la zone des notifications vide.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -63361,6 +63415,12 @@
    ]
   },
   {
+   "fr": "Nouveau gardien : le Bibliothécaire — trois phases, le temps qui se fige et repart, ses pages-lames en marches jusqu'à sa tête, six bras et six règles qui se retournent contre lui ; sa vie est partagée par toutes les instances.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Nouveau gardien : le Pèlerin. Ses retours en arrière sont toujours annoncés, jamais tirés au hasard ; ses aiguilles reviennent à leur point de départ : frappez-les quand elles sont suspendues pour les lui renvoyer et le désaccorder.",
    "where": [
     "data/news/changelog.json"
@@ -63673,6 +63733,12 @@
   },
   {
    "fr": "Nouvelle fiche du Cœur d'Asterion, en trois colonnes. « Ce que le clan a accompli » : le titan avec ses parties tombées et ses reliques ; pendant un raid, c'est l'état réel du clan, lu sur la carte du titan ; sinon, une simulation (clic ou A sur une partie, R pour revenir à l'état réel). « Statistiques » : la vie de l'instance de 2 à 8 joueurs, moins 3 % par relique, la vie partagée par tout le clan, les phases partagées et le contact. « Ses attaques selon les parties tombées » : les sept effets de la chute des parties du titan.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Nouvelle gardienne, la Sentinelle : chaque heure, annoncée par son chiffre, joue la loi d'un monde ; ses aiguilles géantes balaient l'arène, en trois phases.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -75812,7 +75878,19 @@
    ]
   },
   {
+   "fr": "Raid 2 « L'Horloger » : le Cadran Central ouvre à 12 h — cinq étages de rouages autour du puits, onze missions et dix embuscades à plusieurs mini-boss.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Raid 2 « L'Horloger » : le Dôme et ses six mondes, réservés pour l'instant aux tests des administrateurs. Le raid dure 2 h.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Raid 2 « L'Horloger » au complet : les six mondes du Dôme (Serre, Glacier, Forge, Ruines, Archives, Cadran), leurs six gardiens, la Montée et l'Innommé sont jouables, aussi en test local avec les joueurs simulés (ADMINISTRATION › Raids › L'Horloger).",
    "where": [
     "data/news/changelog.json"
    ]
@@ -76040,6 +76118,12 @@
    ]
   },
   {
+   "fr": "Raid « L'Horloger » : le cinquième monde, les Archives Figées, s'ouvre — dix embuscades à plusieurs mini-boss, onze missions, la seconde suspendue qui fige le temps et ses pages-marches, la marée d'encre.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Raid « L'Horloger » : le Glacier de Demain ouvre au Dôme. Cinq étages autour d'un grand sablier à réparer, où la neige tombe au ralenti : flocons porteurs, sabliers gelés qui figent les ennemis et leurs tirs, champs où le temps ralentit, glace qui glisse et avalanche au ralenti.",
    "where": [
     "data/news/changelog.json"
@@ -76053,6 +76137,12 @@
   },
   {
    "fr": "Raid « L'Horloger » : le troisième monde, la Forge en Boucle, s'ouvre — cinq étages de cinq secteurs, deux chemins, des portes et un point de passage par étage.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Raid « L'Horloger » : les joueurs simulés gardent chacun leur embuscade et l'âme qu'ils vont relever, touchent vraiment les leviers, finissent la mission de groupe commencée et attendent ceux qui relèvent un allié : ils finissent maintenant chaque monde même quand ils peuvent tomber.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -81347,6 +81437,12 @@
    ]
   },
   {
+   "fr": "Ruines d'Aethra : qui tombe dans une brèche est remonté par ses pierres et peut y être relevé depuis le pont ; l'orbe de vie est sur la terrasse d'arrivée ; le gardien des pièces du 2e étage est désormais l'Archonte des Catacombes, au sol.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Ruines Suspendues, Cœur de la Machine, Catacombes",
    "where": [
     "data/music/tracks.json"
@@ -83495,6 +83591,12 @@
    "fr": "Sa fiche",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Sa fiche (STATISTIQUES › Boss) et son arène d'essai (« Tester le raid »).",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -85967,6 +86069,12 @@
    "fr": "Ses réglages se modifient ici. Ses planches d'animation et la durée de leurs images restent celles du jeu (lecture seule). « Publier… » met la définition en ligne.",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Ses salles instables changent de règle toutes les 12 s (accélération, ralenti, figé, heure juste) : un cadran annonce la suivante, et leur ordre est tiré de la graine de l'instance.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -111288,6 +111396,12 @@
    "fr": "À mains nues",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "À midi, ses deux aiguilles se rejoignent : les cases sûres s'affichent 10 s avant ; tenues toutes, elle est remise à l'heure et prend plus de dégâts.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
