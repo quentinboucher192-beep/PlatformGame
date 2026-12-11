@@ -48304,6 +48304,12 @@
    ]
   },
   {
+   "fr": "La pierre du sanctuaire et la roche de nébuleuse ont leurs propres tuiles : Aethra, le Noyau et les ruines de l'Horloger changent d'aspect, pas de forme.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "la planche",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
@@ -76315,6 +76321,24 @@
    "fr": "Raid annulé : {0}",
    "where": [
     "server/src/notifications.ts"
+   ]
+  },
+  {
+   "fr": "Raid Asterion : les 8 arènes refaites d'après la maquette validée — la voûte du Crâne, la crevasse gelée, la caldeira, la cage thoracique, les entrailles, l'observatoire en capsule, le pont suspendu et la chambre stellaire du Cœur ; chacune sa forme, ses matériaux et ses mécanismes à leur place.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Raid Asterion : les 8 vestiaires dans le thème de leur arène ; tablettes, plaque « Prêts », porte et passages inchangés.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Raid Asterion : révision 19 du raid ; les joueurs simulés ont été re-mesurés dans les nouvelles arènes.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
