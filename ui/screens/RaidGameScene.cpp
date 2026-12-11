@@ -2428,6 +2428,8 @@ public:
             const raid::RaidRun& run = g.session->run();
             const raid::ZoneInfo* here = br.zone(run.zone());
             c.state = g.wiped ? "éliminé · ses joueurs regardent"
+                      : g.waiting && sim_->moves() ? std::string("gardien à terre · part aider un autre monde")  // raid 2
+                      : c.fallen && sim_->moves() && !heart ? std::string("gardien à terre")
                       : g.waiting ? br.gigaboss + " tombé · spectateurs"  // §42: its players watch the others
                       : c.fallen ? (heart ? std::string("le Cœur est tombé") : br.gigaboss + " tombé")
                                  : "en combat · " + (run.zone() == 0 ? std::string("Vestiaire") : here ? here->name : std::string("?"));
@@ -2560,7 +2562,8 @@ public:
                 c = sim_->heartFallen() ? kGreen : sim_->heartOpen() ? kOrange : kDim;
             } else {
                 const raid::BossState bs = raid::bossStateOf(br, m);
-                title = br.name + " · " + br.gigaboss + " · " + (bs == raid::BossState::Fallen ? "tombé" : bs == raid::BossState::Awake ? "éveillé" : "endormi");
+                // Worded for every guardian (« La Sentinelle » as « Le Jardinier »).
+                title = br.name + " · " + br.gigaboss + " · " + (bs == raid::BossState::Fallen ? "à terre" : bs == raid::BossState::Awake ? "en éveil" : "en sommeil");
                 sub = "réparé à " + std::to_string(br.repair(m)) + " %";
                 if (const int taken = sim_->sharedTaken(b); taken >= 0 && bs != raid::BossState::Fallen)
                     sub += " · " + std::to_string(taken / 100) + " % de sa vie partagée ôtés";

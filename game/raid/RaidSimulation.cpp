@@ -655,7 +655,8 @@ void RaidSimulation::aggregate() {
         finished_[static_cast<size_t>(b)] |= 1u << 31;  // told once
         const Branch& br = *branches_[static_cast<size_t>(b)];
         if (raid_.move)
-            event("MONDE · " + br.gigaboss + " est tombé — " + partName(br) + " terminé (" + std::to_string(gigabossesDown()) + " / " +
+            // Raid 2: worded for every guardian (« La Sentinelle » as « Le Jardinier ») and every world.
+            event("MONDE · " + partName(br) + " : son gardien, " + br.gigaboss + ", est à terre (" + std::to_string(gigabossesDown()) + " / " +
                       std::to_string(partCount()) + " gardiens)",
                   WorldEvent::Kind::World);
         else
@@ -805,7 +806,7 @@ void RaidSimulation::dispatchMoves() {
         if (best < 0) return;  // every world done: the final route opens (aggregate)
         const Branch& from = *branches_[static_cast<size_t>(g.branch)];
         const Branch& to = *branches_[static_cast<size_t>(best)];
-        event("EN ROUTE · " + g.name + " a fini " + partName(from) + " (" + from.gigaboss + " tombé) : il rejoint " + partName(to) +
+        event("EN ROUTE · " + g.name + " a fini " + partName(from) + ", son gardien à terre : il rejoint " + partName(to) +
                   (groupsPlaying(best) > 0 ? " pour aider les groupes qui y jouent" : ", où plus aucun groupe ne joue"),
               WorldEvent::Kind::Group);
         moveGroup(g, best, startZone(best));

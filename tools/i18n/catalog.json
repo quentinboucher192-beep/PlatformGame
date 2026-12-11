@@ -31416,13 +31416,13 @@
    ]
   },
   {
-   "fr": "EN ROUTE · {0} a fini {1} ({2} tombé) : il rejoint {3} pour aider les groupes qui y jouent",
+   "fr": "EN ROUTE · {0} a fini {1}, son gardien à terre : il rejoint {2} pour aider les groupes qui y jouent",
    "where": [
     "game/raid/RaidSimulation.cpp"
    ]
   },
   {
-   "fr": "EN ROUTE · {0} a fini {1} ({2} tombé) : il rejoint {3}, où plus aucun groupe ne joue",
+   "fr": "EN ROUTE · {0} a fini {1}, son gardien à terre : il rejoint {2}, où plus aucun groupe ne joue",
    "where": [
     "game/raid/RaidSimulation.cpp"
    ]
@@ -37453,6 +37453,18 @@
    "fr": "Gardien · {0}",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "gardien à terre",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "gardien à terre · part aider un autre monde",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -60544,6 +60556,12 @@
    ]
   },
   {
+   "fr": "MONDE · {0} : son gardien, {1}, est à terre ({2} / {3} gardiens)",
+   "where": [
+    "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
    "fr": "MONDE · {0} est réparé",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -60581,12 +60599,6 @@
   },
   {
    "fr": "MONDE · {0} est tombé — {1} détruit ({2} / 7 Gigaboss)",
-   "where": [
-    "game/raid/RaidSimulation.cpp"
-   ]
-  },
-  {
-   "fr": "MONDE · {0} est tombé — {1} terminé ({2} / {3} gardiens)",
    "where": [
     "game/raid/RaidSimulation.cpp"
    ]
@@ -110530,7 +110542,13 @@
    ]
   },
   {
-   "fr": "{0} · {1} · endormi",
+   "fr": "{0} · {1} · en sommeil",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · {1} · en éveil",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -110566,12 +110584,6 @@
    ]
   },
   {
-   "fr": "{0} · {1} · tombé",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
-   ]
-  },
-  {
    "fr": "{0} · {1} · tour {2}",
    "where": [
     "ui/screens/AdminTasBest.cpp"
@@ -110597,7 +110609,7 @@
    ]
   },
   {
-   "fr": "{0} · {1} · éveillé",
+   "fr": "{0} · {1} · à terre",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]

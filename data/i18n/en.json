@@ -19446,8 +19446,6 @@
     "Des ronces sous les joueurs toutes les {0} s ; briser {1} nœuds ouvre la fenêtre": "Brambles under the players every {0} s; breaking {1} knots opens the window",
     "DÉFAITE · Temps écoulé : {0} min, {1} / {2} gardiens tombés : le raid est perdu": "DEFEAT · Time's up: {0} min, {1} / {2} guardians down: the raid is lost",
     "DÉFAITE · Temps écoulé : {0} min, {1} debout : le raid est perdu": "DEFEAT · Time's up: {0} min, {1} still standing: the raid is lost",
-    "EN ROUTE · {0} a fini {1} ({2} tombé) : il rejoint {3} pour aider les groupes qui y jouent": "ON THE WAY · {0} finished {1} ({2} down): it joins {3} to help the groups playing there",
-    "EN ROUTE · {0} a fini {1} ({2} tombé) : il rejoint {3}, où plus aucun groupe ne joue": "ON THE WAY · {0} finished {1} ({2} down): it joins {3}, where no group plays any more",
     "En local et seul : aucun rapport, ni consensus, ni état de branche, ni classement, ni contribution, ni récompense. Les joueurs simulés jouent la zone eux-mêmes ({0}) ; après 15 s sans commande, votre joueur passe en pilote automatique.": "Local and alone: no report, consensus, branch state, ranking, contribution or reward. The simulated players play the zone themselves ({0}); after 15 s without input, your player switches to autopilot.",
     "Ensemble": "Together",
     "GROUPE ÉLIMINÉ · {0} dans {1} : ses joueurs regardent, les autres groupes finiront sans lui": "GROUP WIPED · {0} in {1}: its players spectate, the other groups will finish without it",
@@ -19477,7 +19475,6 @@
     "MONDE · Le raid commence : {0} joueurs en {1} groupes de {2} au plus, répartis sur les {3} mondes (le vôtre : vous et des joueurs simulés ; test local)": "WORLD · The raid begins: {0} players in {1} groups of {2} at most, spread over the {3} worlds (yours: you and simulated players; local test)",
     "MONDE · Les {0} gardiens sont tombés : {1} s'ouvre, tous les groupes y vont !": "WORLD · The {0} guardians are down: {1} opens, every group goes there!",
     "MONDE · VICTOIRE : {0} est vaincu par tous les groupes !": "WORLD · VICTORY: {0} is defeated by every group!",
-    "MONDE · {0} est tombé — {1} terminé ({2} / {3} gardiens)": "WORLD · {0} has fallen — {1} finished ({2} / {3} guardians)",
     "MONDE · {0} min pour vaincre {1} : passé ce temps, le raid est perdu": "WORLD · {0} min to defeat {1}: past that time, the raid is lost",
     "Ne revenez pas sur vos pas ; deux joueurs se placent de part et d'autre de lui.": "Do not go back over your steps; two players stand on either side of it.",
     "Nœuds": "Knots",
@@ -19539,11 +19536,16 @@
     "{0} · {1} groupes le combattent, chacun dans son instance : une seule vie pour tous, leurs dégâts additionnés": "{0} · {1} groups fight it, each in its own instance: one health for all, their damage added up",
     "{0} · {1} min de raid": "{0} · {1} min of raid",
     "{0} · {1} · coût d'un pas du raid : {2}": "{0} · {1} · cost of a raid step: {2}",
-    "{0} · {1} · endormi": "{0} · {1} · asleep",
     "{0} · {1} · ouverte": "{0} · {1} · open",
     "{0} · {1} · scellée": "{0} · {1} · sealed",
-    "{0} · {1} · tombé": "{0} · {1} · down",
-    "{0} · {1} · éveillé": "{0} · {1} · awake",
-    "{0},{1} ms": "{0}.{1} ms"
+    "{0},{1} ms": "{0}.{1} ms",
+    "EN ROUTE · {0} a fini {1}, son gardien à terre : il rejoint {2} pour aider les groupes qui y jouent": "ON THE WAY · {0} finished {1}, its guardian down: it joins {2} to help the groups playing there",
+    "EN ROUTE · {0} a fini {1}, son gardien à terre : il rejoint {2}, où plus aucun groupe ne joue": "ON THE WAY · {0} finished {1}, its guardian down: it joins {2}, where no group plays any more",
+    "MONDE · {0} : son gardien, {1}, est à terre ({2} / {3} gardiens)": "WORLD · {0}: its guardian, {1}, is down ({2} / {3} guardians)",
+    "gardien à terre": "guardian down",
+    "gardien à terre · part aider un autre monde": "guardian down · leaving to help another world",
+    "{0} · {1} · en sommeil": "{0} · {1} · asleep",
+    "{0} · {1} · en éveil": "{0} · {1} · awake",
+    "{0} · {1} · à terre": "{0} · {1} · down"
   }
 }

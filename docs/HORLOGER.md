@@ -2139,9 +2139,10 @@ Pour l'Horloger, `raid::RaidSimulation` (la même que pour Asterion) joue **tout
   réparent leur monde (missions, embuscades, réparation : les règles du monde, chaque groupe dans son instance) puis
   affrontent son gardien ; la **vie d'un gardien est partagée** par les groupes qui le combattent (la part de chaque
   instance, `GigabossRoutine::sharedOwn`, donnée aux autres comme le ferait le serveur) ;
-* un monde réparé et son gardien tombé : événement « Monde réparé (n / 6) », puis « {gardien} est tombé — {monde} terminé
-  (n / 6 gardiens) » ; quelques secondes plus tard, le groupe **va aider** le monde pas encore fini où jouent le moins de
-  groupes (« EN ROUTE · … ») : une nouvelle instance de ce monde, son état partagé (réparation, missions faites) ;
+* un monde réparé : « Monde réparé (n / 6) : {gardien} s'éveille » ; son gardien à terre : « {monde} : son gardien,
+  {gardien}, est à terre (n / 6 gardiens) » (des textes justes pour chaque gardien, la Sentinelle comme le Jardinier) ;
+  quelques secondes plus tard, le groupe **va aider** le monde pas encore fini où jouent le moins de groupes
+  (« EN ROUTE · … ») : une nouvelle instance de ce monde, son état partagé (réparation, missions faites) ;
 * les six gardiens tombés, **tous les groupes gravissent la Montée**, puis l'atelier et **l'Innommé**, ses six premières
   phases dans l'ordre où les mondes ont été réparés (`RaidRun::setWorldOrder`) ; sa vie est **une seule pour tous** (les parts
   de toutes les instances additionnées) ; sa chute est la victoire ; **120 min** (le format du catalogue) écoulées avant, la
@@ -2151,6 +2152,18 @@ Pour l'Horloger, `raid::RaidSimulation` (la même que pour Asterion) joue **tout
   tombé, sa vie partagée, ses groupes) et la route finale (scellée, ouverte, vaincue) ;
 * comme pour Asterion : rien n'est envoyé, aucun résultat, aucune récompense ; même commandes, même raid (l'empreinte
   d'Asterion ne change pas : ce qui est propre au raid 2 n'y entre qu'en mode « move »).
+
+### Mesure
+
+`COSMIC_RAID_SIM_BENCH=1 COSMIC_RAID_SIM_RAID=horloger COSMIC_RAID_SIM_PLAYERS=48 COSMIC_RAID_SIM_SKILL=2
+COSMIC_RAID_SIM_INVINCIBLE=1` (48 joueurs simulés « Expert » **invincibles**, 6 groupes de 8, Release, sans affichage) : tout
+le raid joué de bout en bout, **victoire en 44:14 de jeu** (19 min 24 s de calcul). Mondes réparés de 22:31 (Archives) à
+32:11 (Forge) ; gardiens à terre de 29:33 (Jardinier) à 40:04 (Forgeron-fourneau) ; 8 trajets « EN ROUTE » (le Glacier et
+la Forge, les plus longs, aidés par les groupes finis) ; la Montée ouverte à 40:04, les six groupes dans l'atelier vers 41:10,
+l'Innommé à 25 / 50 / 75 % à 42:30 / 43:04 / 43:34, vaincu à 44:14 ; 135 sauvetages du test (un joueur simulé coincé remis
+sur son chemin). Avec 16 joueurs (2 groupes, la Serre et le Glacier), la Serre est réparée en 23:27 et son groupe entre dans
+l'arène du Jardinier à 24:07. Des joueurs simulés **qui peuvent tomber** n'ont pas été mesurés sur le raid entier (le §21
+mesure chaque monde seul).
 
 ### Les fiches, seulement pendant un événement mondial
 
