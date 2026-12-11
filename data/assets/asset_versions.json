@@ -803,6 +803,8 @@
   "sounds/web_hit.wav": "2.0.0",
   "sounds/wisp_teleport.wav": "2.0.0",
   "sounds/wyrm_roar.wav": "2.0.0",
+  "sprites/decor/asterion_decor.json": "2.140.0",
+  "sprites/decor/asterion_decor.png": "2.140.0",
   "sprites/decor/confins_decor.json": "2.137.0",
   "sprites/decor/confins_decor.png": "2.137.0",
   "sprites/decor/glacior_decor.json": "2.0.0",

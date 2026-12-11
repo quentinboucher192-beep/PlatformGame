@@ -65,9 +65,13 @@ DECOR_ATLASES = {
 import decor_horloger as _DH  # noqa: E402
 DECOR_ATLASES["horloger"] = (list(_DH.SPRITES), {n: v[1] for n, v in _DH.SPRITES.items() if v[1] > 1},
                              [n for n, v in _DH.SPRITES.items() if v[3] == "top"])
+# 2.140: the props of Asterion's arenas and vestiaires (decor_asterion.py), the same way
+import decor_asterion as _DA  # noqa: E402
+DECOR_ATLASES["asterion"] = (list(_DA.SPRITES), dict(_DA.FRAMES), list(_DA.TOP_PIVOT))
 DECOR_GLOW = {"pyralis": ["lava_vent", "forge_brazier", "lava_fall", "fire_plant", "ember_crystal"],
               "glacior": ["ice_crystal", "ice_crystal_big", "aurora_lamp", "frost_flower"],
-              "confins": ["black_sun", "crypt_niche", "foundry_furnace", "collapsed_heart"]}
+              "confins": ["black_sun", "crypt_niche", "foundry_furnace", "collapsed_heart"],
+              "asterion": ["asterion_orbite", "asterion_coeur", "asterion_volcan", "asterion_planetarium"]}
 SIZES = {
     "textures/tiles/platforms.png": (48, 16 * len(PLATFORM_STYLES)),
     "ui/icons_medals.png": (160, 32),

@@ -342,7 +342,8 @@ Counts enemyFiles(const EnemyDefinition& d) {
 /// Name → atlas JSON of every decor sprite of the game (sprites/decor/*.json).
 std::map<std::string, std::string> decorSprites(const fs::path& assetsDir) {
     std::map<std::string, std::string> out;
-    // 2.135: confins_decor (the giga arenas of the campaign), horloger_decor (raid 2's arenas): DecorAtlas::builtinAtlases().
+    // 2.135: confins_decor (the giga arenas of the campaign), horloger_decor (raid 2's arenas), asterion_decor (2.140,
+    // Asterion's arenas): DecorAtlas::builtinAtlases().
     for (const std::string& atlas : DecorAtlas::builtinAtlases()) {
         auto j = FileUtil::loadJson(assetsDir / Paths::fromUtf8(atlas));
         if (!j || !j->contains("sprites") || !(*j)["sprites"].is_object()) continue;
@@ -764,6 +765,7 @@ AssetCatalog AssetCatalog::build(const fs::path& assetsDir, const fs::path& data
         if (under("sprites/decor/")) {
             const size_t us = stem.find('_');
             if (stem.substr(0, us) == "horloger") return {{"scenery", "Décors et tuiles", 4}, {"scenery/horloger", "L'Horloger", 900}};  // raid 2's arenas
+            if (stem.substr(0, us) == "asterion") return {{"scenery", "Décors et tuiles", 4}, {"scenery/asterion", "Asterion", 899}};  // 2.140: Asterion's arenas
             return {{"scenery", "Décors et tuiles", 4}, planetSeg("scenery", stem.substr(0, us))};
         }
         if (under("backgrounds/")) {

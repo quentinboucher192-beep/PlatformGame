@@ -67,7 +67,8 @@ const std::vector<std::string>& DecorAtlas::builtinAtlases() {
     // 2.135: confins_decor, the scenery of the giga arenas of the campaign.
     static const std::vector<std::string> a = {"sprites/decor/sylvanox_decor.json", "sprites/decor/pyralis_decor.json",
                                                "sprites/decor/glacior_decor.json", "sprites/decor/confins_decor.json",
-                                               "sprites/decor/horloger_decor.json"};  // confins: the campaign's giga arenas; horloger: raid 2's arenas (HORLOGER_REVISION 3)
+                                               "sprites/decor/horloger_decor.json",   // raid 2's arenas (HORLOGER_REVISION 3)
+                                               "sprites/decor/asterion_decor.json"};  // 2.140: the props of Asterion's arenas
     return a;
 }
 

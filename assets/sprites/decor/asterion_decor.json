@@ -1,0 +1,399 @@
+{
+  "texture": "sprites/decor/asterion_decor.png",
+  "sprites": {
+    "asterion_croc": {
+      "rect": [
+        222,
+        1582,
+        30,
+        52
+      ],
+      "pivot": [
+        15,
+        0
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "asterion_crocs": {
+      "rect": [
+        292,
+        1582,
+        40,
+        20
+      ],
+      "pivot": [
+        20,
+        0
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "asterion_orbite": {
+      "rect": [
+        0,
+        1158,
+        168,
+        128
+      ],
+      "pivot": [
+        84,
+        64
+      ],
+      "frames": 6,
+      "fps": 2,
+      "glow": "#ff4fa0",
+      "glowRadius": 52,
+      "glowOffset": [
+        0,
+        0
+      ]
+    },
+    "asterion_fosse_nasale": {
+      "rect": [
+        172,
+        1582,
+        48,
+        52
+      ],
+      "pivot": [
+        24,
+        26
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "asterion_colonne": {
+      "rect": [
+        844,
+        0,
+        28,
+        272
+      ],
+      "pivot": [
+        14,
+        272
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "asterion_aurore": {
+      "rect": [
+        0,
+        1418,
+        160,
+        96
+      ],
+      "pivot": [
+        80,
+        48
+      ],
+      "frames": 6,
+      "fps": 2
+    },
+    "asterion_volcan": {
+      "rect": [
+        0,
+        1016,
+        512,
+        140
+      ],
+      "pivot": [
+        256,
+        140
+      ],
+      "frames": 1,
+      "fps": 0,
+      "glow": "#ff6a2a",
+      "glowRadius": 36,
+      "glowOffset": [
+        8,
+        -128
+      ]
+    },
+    "asterion_coulee": {
+      "rect": [
+        536,
+        0,
+        48,
+        288
+      ],
+      "pivot": [
+        24,
+        0
+      ],
+      "frames": 4,
+      "fps": 5,
+      "glow": "#ff5a1a",
+      "glowRadius": 24,
+      "glowOffset": [
+        0,
+        144
+      ]
+    },
+    "asterion_vertebre": {
+      "rect": [
+        254,
+        1582,
+        36,
+        30
+      ],
+      "pivot": [
+        18,
+        15
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "asterion_cote_1": {
+      "rect": [
+        0,
+        868,
+        586,
+        146
+      ],
+      "pivot": [
+        293,
+        73
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "asterion_cote_2": {
+      "rect": [
+        542,
+        460,
+        458,
+        250
+      ],
+      "pivot": [
+        229,
+        125
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "asterion_cote_3": {
+      "rect": [
+        204,
+        0,
+        330,
+        354
+      ],
+      "pivot": [
+        165,
+        177
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "asterion_cote_4": {
+      "rect": [
+        0,
+        0,
+        202,
+        458
+      ],
+      "pivot": [
+        101,
+        229
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "asterion_cote_debout": {
+      "rect": [
+        730,
+        0,
+        112,
+        288
+      ],
+      "pivot": [
+        56,
+        288
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "asterion_coeur": {
+      "rect": [
+        0,
+        712,
+        168,
+        154
+      ],
+      "pivot": [
+        84,
+        77
+      ],
+      "frames": 6,
+      "fps": 5,
+      "glow": "#ff2a55",
+      "glowRadius": 90,
+      "glowOffset": [
+        0,
+        0
+      ]
+    },
+    "asterion_veine": {
+      "rect": [
+        228,
+        1288,
+        16,
+        128
+      ],
+      "pivot": [
+        8,
+        0
+      ],
+      "frames": 4,
+      "fps": 4
+    },
+    "asterion_villosite": {
+      "rect": [
+        294,
+        1288,
+        24,
+        112
+      ],
+      "pivot": [
+        12,
+        0
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "asterion_arche_chair": {
+      "rect": [
+        146,
+        1288,
+        80,
+        128
+      ],
+      "pivot": [
+        40,
+        128
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "asterion_goutte": {
+      "rect": [
+        0,
+        1288,
+        12,
+        128
+      ],
+      "pivot": [
+        6,
+        0
+      ],
+      "frames": 12,
+      "fps": 8
+    },
+    "asterion_planetarium": {
+      "rect": [
+        0,
+        1516,
+        168,
+        64
+      ],
+      "pivot": [
+        84,
+        32
+      ],
+      "frames": 6,
+      "fps": 1,
+      "glow": "#9ab8ff",
+      "glowRadius": 48,
+      "glowOffset": [
+        0,
+        0
+      ]
+    },
+    "asterion_casier": {
+      "rect": [
+        320,
+        1288,
+        42,
+        104
+      ],
+      "pivot": [
+        21,
+        104
+      ],
+      "frames": 4,
+      "fps": 1.5
+    },
+    "asterion_cables": {
+      "rect": [
+        0,
+        460,
+        540,
+        250
+      ],
+      "pivot": [
+        270,
+        0
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "asterion_hauban": {
+      "rect": [
+        490,
+        1288,
+        270,
+        103
+      ],
+      "pivot": [
+        135,
+        0
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "asterion_treillis": {
+      "rect": [
+        26,
+        1582,
+        144,
+        52
+      ],
+      "pivot": [
+        72,
+        0
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "asterion_banniere": {
+      "rect": [
+        0,
+        1582,
+        24,
+        56
+      ],
+      "pivot": [
+        12,
+        0
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "asterion_traine": {
+      "rect": [
+        0,
+        1640,
+        128,
+        12
+      ],
+      "pivot": [
+        64,
+        6
+      ],
+      "frames": 8,
+      "fps": 6
+    }
+  }
+}
