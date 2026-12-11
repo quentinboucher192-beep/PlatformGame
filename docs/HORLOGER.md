@@ -1430,20 +1430,20 @@ monde (`world: archives`) :
 **Astrarque** (la plus lourde, au 5e étage seulement), **Aurorax** et son **écho**, **Nyxara** — et des créatures des archives
 (gloop dormeur, fouisseur, fleur de givre sur les corniches, éclat stellaire, feu follet gelé et photophore abyssal dans l'air).
 Deux mini-boss ensemble dans la dernière vague de chaque embuscade, **trois** aux deux du cinquième étage, un de plus dans une
-vague plus tôt à partir du quatrième ; jamais la même composition deux fois, jamais trois fois le même dans une vague.
+vague plus tôt à partir du quatrième ; jamais la même composition deux fois, jamais trois fois le même dans une vague. Les créatures volantes ne viennent qu'avec la dernière vague (réglage mesuré avec des joueurs simulés qui tombent, « Mesure » plus bas : dans les quatre premières, elles tenaient sous leur feu ceux qui venaient relever un joueur à terre).
 
 | Étage, aile | Mission | Vague 1 | Vague 2 | Vague 3 | Vague 4 | Vague 5 |
 |---|---|---|---|---|---|---|
-| 1 ouest | clés | gloop dormeur, fouisseur, fleur de givre, éclat stellaire | fouisseur ×2, fleur de givre | gloop dormeur ×2, fleur de givre, feu follet gelé | fouisseur, fleur de givre, éclat stellaire | **Aurorax**, **écho d'Aurorax**, fleur de givre, feu follet gelé |
-| 1 est | plaques | gloop dormeur ×2, fleur de givre, feu follet gelé | fouisseur, fleur de givre ×2 | gloop dormeur, fouisseur, fleur de givre, éclat stellaire | fouisseur ×2, fleur de givre | **Nyxara**, **écho d'Aurorax**, fleur de givre, éclat stellaire |
-| 2 ouest | pièces ; **registre** | fouisseur, gloop dormeur, fleur de givre, feu follet gelé | gloop dormeur ×2, fleur de givre, photophore abyssal | fouisseur ×2, fleur de givre, éclat stellaire | fouisseur, fleur de givre ×2 | **écho d'Aurorax**, **Aurorax**, fleur de givre, éclat stellaire |
-| 2 est | défense | fouisseur ×2, fleur de givre | gloop dormeur, fleur de givre, éclat stellaire, feu follet gelé | fouisseur, gloop dormeur, fleur de givre ×2 | fouisseur, fleur de givre, photophore abyssal | **Aurorax**, **écho d'Aurorax**, fleur de givre, feu follet gelé |
-| 3 ouest | plaques | gloop dormeur ×2, fleur de givre ×2 | fouisseur ×2, fleur de givre, feu follet gelé | fouisseur, fleur de givre, éclat stellaire, photophore abyssal | fouisseur, gloop dormeur, fleur de givre | **Aurorax**, **écho d'Aurorax**, fleur de givre, photophore abyssal |
-| 3 est | pièces | fouisseur, fleur de givre, photophore abyssal | fouisseur, gloop dormeur ×2, fleur de givre | gloop dormeur, fleur de givre ×2, feu follet gelé | fouisseur ×2, fleur de givre | **Nyxara**, **Aurorax**, fleur de givre, éclat stellaire |
-| 4 ouest | défense | fouisseur, gloop dormeur, fleur de givre, éclat stellaire | fouisseur ×2, fleur de givre | **écho d'Aurorax**, gloop dormeur, fleur de givre, feu follet gelé | fouisseur, fleur de givre ×2 | **écho d'Aurorax**, **Aurorax**, fleur de givre, photophore abyssal |
-| 4 est | clés ; **registre** | fouisseur ×2, fleur de givre | gloop dormeur, fleur de givre, photophore abyssal | **Aurorax**, fouisseur, fleur de givre | fouisseur, gloop dormeur, fleur de givre, éclat stellaire | **Nyxara**, **écho d'Aurorax**, fleur de givre, feu follet gelé |
-| 5 ouest | clés | fouisseur, gloop dormeur, fleur de givre, feu follet gelé | fouisseur ×2, fleur de givre | **Aurorax**, gloop dormeur, fleur de givre, éclat stellaire | fouisseur, gloop dormeur, fleur de givre | **Nyxara**, **Aurorax**, **écho d'Aurorax**, fleur de givre, photophore abyssal |
-| 5 est | plaques | gloop dormeur ×2, fleur de givre, éclat stellaire | fouisseur, fleur de givre ×2 | **écho d'Aurorax**, fouisseur, fleur de givre | fouisseur ×2, fleur de givre, photophore abyssal | **Astrarque**, **Aurorax**, **écho d'Aurorax**, fleur de givre, feu follet gelé |
+| 1 ouest | clés | gloop dormeur, fouisseur, fleur de givre | fouisseur ×2, fleur de givre | gloop dormeur ×2, fleur de givre | fouisseur, fleur de givre | **Aurorax**, **écho d'Aurorax**, fleur de givre, feu follet gelé |
+| 1 est | plaques | gloop dormeur ×2, fleur de givre | fouisseur, fleur de givre ×2 | gloop dormeur, fouisseur, fleur de givre | fouisseur ×2, fleur de givre | **Nyxara**, **écho d'Aurorax**, fleur de givre, éclat stellaire |
+| 2 ouest | pièces ; **registre** | fouisseur, gloop dormeur, fleur de givre | gloop dormeur ×2, fleur de givre | fouisseur ×2, fleur de givre | fouisseur, fleur de givre ×2 | **écho d'Aurorax**, **Aurorax**, fleur de givre, éclat stellaire |
+| 2 est | défense | fouisseur ×2, fleur de givre | gloop dormeur, fleur de givre | fouisseur, gloop dormeur, fleur de givre ×2 | fouisseur, fleur de givre | **Aurorax**, **écho d'Aurorax**, fleur de givre, feu follet gelé |
+| 3 ouest | plaques | gloop dormeur ×2, fleur de givre ×2 | fouisseur ×2, fleur de givre | fouisseur, fleur de givre | fouisseur, gloop dormeur, fleur de givre | **Aurorax**, **écho d'Aurorax**, fleur de givre, photophore abyssal |
+| 3 est | pièces | fouisseur, fleur de givre | fouisseur, gloop dormeur ×2, fleur de givre | gloop dormeur, fleur de givre ×2 | fouisseur ×2, fleur de givre | **Nyxara**, **Aurorax**, fleur de givre, éclat stellaire |
+| 4 ouest | défense | fouisseur, gloop dormeur, fleur de givre | fouisseur ×2, fleur de givre | **écho d'Aurorax**, gloop dormeur, fleur de givre | fouisseur, fleur de givre ×2 | **écho d'Aurorax**, **Aurorax**, fleur de givre, photophore abyssal |
+| 4 est | clés ; **registre** | fouisseur ×2, fleur de givre | gloop dormeur, fleur de givre | **Aurorax**, fouisseur, fleur de givre | fouisseur, gloop dormeur, fleur de givre | **Nyxara**, **écho d'Aurorax**, fleur de givre, feu follet gelé |
+| 5 ouest | clés | fouisseur, gloop dormeur, fleur de givre | fouisseur ×2, fleur de givre | **Aurorax**, gloop dormeur, fleur de givre | fouisseur, gloop dormeur, fleur de givre | **Nyxara**, **Aurorax**, **écho d'Aurorax**, fleur de givre, photophore abyssal |
+| 5 est | plaques | gloop dormeur ×2, fleur de givre | fouisseur, fleur de givre ×2 | **écho d'Aurorax**, fouisseur, fleur de givre | fouisseur ×2, fleur de givre | **Astrarque**, **Aurorax**, **écho d'Aurorax**, fleur de givre, feu follet gelé |
 
 Dans les missions : renforts de créatures (fouisseur, gloop, éclat, feu follet) ; pièces gardées par l'**écho d'Aurorax**
 (2e étage) et **Aurorax** (3e étage) ; défenses — quatre vagues en boucle, l'**écho d'Aurorax** dans la troisième ; le grand
@@ -1593,7 +1593,7 @@ l'empreinte d'une instance ne prend sa graine que si elle en a une). Les Archive
 même schéma (il accepte l'objectif d'un registre après ses embuscades, comme une mission) ; son catalogue
 `server/src/raidHorloger.json` (régénéré) contient les Archives et **se déploie avec le jeu**. Fichiers générés à jour :
 `data/assets/code_refs.json`, `asset_versions.json`, `server/src/enemyFormat.json`, le catalogue des textes ; le compte des boss à
-parties de `tests/test_hitparts.cpp` passe à 54 (avec le Pèlerin).
+parties de `tests/test_hitparts.cpp` passe à 55 (avec le Pèlerin et l'Innommé).
 
 **Le givre de deux gardiens** (`game/enemies/BossHazards.cpp`, code commun) : deux sols gelés de deux ennemis sur une même surface
 (Aurorax et son écho dans une même vague, au Glacier comme aux Archives) la laissaient **gelée pour toujours** : le second gel

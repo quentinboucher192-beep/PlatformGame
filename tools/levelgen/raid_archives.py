@@ -107,6 +107,14 @@ PLAN = {
         ([BU, BU], [FB], [PH]),
         ([AS, AU, EAU], [FB], [FW])]),
 }
+# Measured with simulated players who can fall (HORLOGER_REVISION 2, docs/HORLOGER.md § 18): the flyers of the first four waves
+# kept the ones who came to raise a fallen player under their fire for minutes; an ambush keeps its flyers in its last wave only
+# (with its mini-bosses).
+FIRST_WAVES_FLYERS = False
+if not FIRST_WAVES_FLYERS:
+    for _wing in PLAN.values():
+        _last = len(_wing["ambush"]) - 1
+        _wing["ambush"] = [(g, l, a if k == _last else []) for k, (g, l, a) in enumerate(_wing["ambush"])]
 # Their reinforcements (creatures only: the mini-bosses are in the ambushes and by the pieces), the guards of the pieces (the carries: floors 2 and 3), of the ways up, the waves of the defences.
 REINFORCE = {
     "wind": [[(BU, "entry"), (FW, "centre"), (ES, "far")], [(BU, "far"), (GD, "centre"), (ES, "centre")]],

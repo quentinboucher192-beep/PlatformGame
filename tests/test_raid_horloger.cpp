@@ -725,6 +725,7 @@ WorldRun playWorld(Svc& s, uint32_t state, int bots, int limit, bool invincible,
             for (const ObjectiveInfo& o : b.objectives) amb += o.role == "ambush" && Branch::done(out.state, o.index) ? 1 : 0;
             std::printf("  t=%3d min · zone %d · réparation %3d %% · embuscades %d · étages [%d %d %d %d %d] · %s\n", k / (60 * kSimHz), r.zone(), b.repair(out.state), amb,
                         floors[1], floors[2], floors[3], floors[4], floors[5], session.bots().plan().c_str());
+            if (std::getenv("COSMIC_HORLOGER_TRACE")) std::printf("     état 0x%llx\n", static_cast<unsigned long long>(out.state));
             if (std::getenv("COSMIC_HORLOGER_TRACE") && r.zone() == 1) {
                 const Missions* ms = r.missions();
                 for (size_t m = 0; ms && m < r.rules().missions.size(); ++m) {
@@ -748,6 +749,14 @@ WorldRun playWorld(Svc& s, uint32_t state, int bots, int limit, bool invincible,
                     if (seat != 0) continue;
                     // Its way (the next nodes and how it goes there) and the dangers it reads near it.
                     std::printf("       pilote : %s\n", raid::nav::intentText(session.bots().moveThought(seat).intent));
+                    {
+                        // The grip of the ground under its feet (a frost that never melted: BossHazards).
+                        float grip = -1.0f;
+                        w.physics().forEachIn(Rect{pl.feet().x - 6.0f, pl.feet().y - 2.0f, 12.0f, 8.0f}, [&](const Collider& c) {
+                            grip = grip < 0.0f ? c.friction : std::min(grip, c.friction);
+                        });
+                        std::printf("       adhérence sous ses pieds %.2f · glaces %zu\n", grip, w.hazards().ice().size());
+                    }
                     if (const NavGraph* g = session.bots().nav())
                         for (size_t k = bb.at; k < bb.path.size() && k < bb.at + 5; ++k) {
                             const int n = bb.path[k];

@@ -1544,9 +1544,13 @@ void TestBots::plan(RaidRun& run, uint32_t seats, bool adminActive) {
                 const int node = standNode(r);
                 return node < 0 || r.intersects(w.playerAt(s).box) || navi_.reaches(w, s, node);
             };
+            // 2.134: called from afar once the group has nothing else to do (the last step said nothing, or only this): the east
+            // register behind which its wing's last ambushes wait, the group up the west wing, waited for ever (measured with
+            // simulated players who can fall, docs/HORLOGER.md § 18).
+            const bool idle = plan_.empty() || plan_ == "Registre";
             bool near = false;
             for (int s : drivers)
-                near = near || (!busy[static_cast<size_t>(s)] && (w.playerAt(s).center() - sq.room.center()).lengthSq() < 900.0f * 900.0f && reach(s, sq.room));
+                near = near || (!busy[static_cast<size_t>(s)] && (idle || (w.playerAt(s).center() - sq.room.center()).lengthSq() < 900.0f * 900.0f) && reach(s, sq.room));
             if (!near) continue;
             const std::string thing = "seq:" + std::to_string(k) + ":";
             if (!v.shared) {
