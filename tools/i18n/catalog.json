@@ -45727,7 +45727,25 @@
    ]
   },
   {
+   "fr": "L'Horloger : les 7 arènes refaites d'après la maquette validée — le toit de verre de la Serre, le sablier du Glacier, l'amphithéâtre de la Forge, la colonnade à ciel ouvert des Ruines, la nef et la rosace des Archives, l'octogone et le grand cadran de la Sentinelle, l'établi et la montre ouverte de l'atelier de l'Innommé.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger : les 7 vestiaires dans le thème de leur arène (sol, murs, voûte, décor) ; leur fonction ne change pas.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "L'Horloger : portail de réparation, plaques et levier de « Tenir », clés, socles, barres et panneau de la réparation dessinés en textures.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger : révision 3 du raid ; les joueurs simulés finissent les six mondes et les sept combats dans les nouvelles arènes.",
    "where": [
     "data/news/changelog.json"
    ]
