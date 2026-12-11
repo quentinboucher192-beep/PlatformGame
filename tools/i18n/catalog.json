@@ -2826,7 +2826,19 @@
    ]
   },
   {
+   "fr": "ADMINISTRATION › Raids › « Tester le raid » : l'Innommé (l'arène d'essai de l'atelier) se lance depuis n'importe laquelle de ses sept phases, seul ou avec des joueurs invités.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "ADMINISTRATION › Rapports : liste des rapports avec filtres, aperçu (temps d'image, phases, actions les plus lentes, pile d'appels, fil des événements), suppression, « Ouvrir le dossier » et « Générer un rapport de performance ».",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "ADMINISTRATION › Rapports : nouvelle « Courbe en direct » des images de toute la session depuis le lancement, à faire défiler et zoomer à la souris, au clavier et à la manette, avec les saccades et les arrêts marqués et toutes les valeurs au survol.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -16041,6 +16053,12 @@
    ]
   },
   {
+   "fr": "Chaque rapport donne aussi la mémoire du jeu et de l'ordinateur (et son historique depuis le lancement), les budgets (textures, sons, appels de dessin), le contexte de la partie (mode, pas de la simulation, objets, connexion), les dernières lignes du journal, les dernières entrées et les modules chargés.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Chaque relique des branches validée lui retire {0} % de sa vie (au moins {1} % gardés).",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
@@ -21236,6 +21254,12 @@
    ]
   },
   {
+   "fr": "Correction : le minidump d'un plantage n'est plus vide ; le processeur et la mémoire de l'ordinateur ne sont plus à 0 dans un rapport de plantage.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Correction : un profil ouvert depuis un classement ne se recharge plus quand on clique sur ses onglets.",
    "where": [
     "data/news/changelog.json"
@@ -24126,6 +24150,12 @@
    "where": [
     "data/raids/asterion_balancier.json",
     "data/raids/asterion_tour.json"
+   ]
+  },
+  {
+   "fr": "Dans les Ruines, le temps se rembobine : les ponts brisés se reconstruisent quand on s'approche, les gravats tombent vers le haut, les échappements reviennent d'un coup au départ et des aiguilles géantes tournent par crans.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -44256,6 +44286,12 @@
    ]
   },
   {
+   "fr": "L'alerte et la notification de réparation s'accordent au nom du monde (« Les Ruines d'Aethra sont réparées »).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "L'ancien compte",
    "where": [
     "ui/screens/OnlineMigration.cpp"
@@ -44504,6 +44540,12 @@
    "fr": "L'atelier de l'Horloger",
    "where": [
     "data/raids/horloger/montee/branch.json"
+   ]
+  },
+  {
+   "fr": "L'atelier de l'Horloger : ses horloges arrêtées, l'Horloger qui se retourne et parle, puis ouvre une fenêtre sur la silhouette derrière les six mondes ; la porte de l'arène ne s'ouvre qu'après lui.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -45298,6 +45340,12 @@
    "fr": "L'Innommé sort du dôme : il prend la loi du premier monde réparé.",
    "where": [
     "data/enemies/innomme.json"
+   ]
+  },
+  {
+   "fr": "L'Innommé, le combat final : sa vie est partagée par tous les groupes ; une phase par monde, dans l'ordre où vous les avez réparés, avec la loi de ce monde et un objectif de groupe qui ouvre ses fenêtres ; puis la dernière seconde, où il efface les secondes pendant que l'Horloger retient la montre de ses quatre bras.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -47005,6 +47053,12 @@
    ]
   },
   {
+   "fr": "La Montée vers l'atelier : le parcours final du raid « L'Horloger », sans embuscade, mêle les six lois du temps des mondes réparés ; elle s'ouvre pour tous les groupes quand les six gardiens sont tombés (vérifié par le serveur).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "La Montée vers l'atelier : les six lois du temps des mondes réparés, une par palier. Aucune embuscade ; les mécanismes ouvrent des raccourcis et des orbes cachées.",
    "where": [
     "data/raids/horloger/montee/zone_1.json"
@@ -47957,6 +48011,12 @@
    "fr": "La victoire est validée quand le serveur a reçu de tous les groupes de quoi éteindre sa vie partagée : patientez.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "La victoire repousse l'Innommé derrière la montre, une seule fois pour tous ; la défaite à 120 minutes est la même fin que celle des raids d'Asterion. Le Dôme montre la route finale et l'Innommé « scellé », « ouvert » ou « repoussé ».",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -51469,6 +51529,12 @@
    ]
   },
   {
+   "fr": "Le Pèlerin a son arène d'essai et sa fiche, et les joueurs simulés savent renvoyer ses aiguilles.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Le Pèlerin est désaccordé ({0}) : frappez-le, ses dégâts subis sont doublés.",
    "where": [
     "game/raid/PelerinRoutine.cpp"
@@ -54281,6 +54347,12 @@
    "fr": "Les rapports apparaissent ici : à la demande (« Générer un rapport de performance »), après une session qui a eu des saccades, quand le jeu ne répond plus pendant quelques secondes, ou après un plantage. Ils restent sur cet ordinateur : rien n'est envoyé.",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Les rapports de plantage et de blocage contiennent désormais tout ce qu'il faut pour corriger : piles d'appels avec les noms des fonctions (le PDB est installé avec le jeu), pile du fil principal pendant un blocage, piles de tous les fils, type et message de l'exception, accès mémoire en cause, registres, message d'une assertion, minidump complet.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -62144,6 +62216,12 @@
    ]
   },
   {
+   "fr": "Nouveau gardien : le Pèlerin. Ses retours en arrière sont toujours annoncés, jamais tirés au hasard ; ses aiguilles reviennent à leur point de départ : frappez-les quand elles sont suspendues pour les lui renvoyer et le désaccorder.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Nouveau gardien : Singularis, le Cœur Effondré — une étoile morte devenue conscience, huit phases (Éveil, Pluie d'étoiles, Gravité, Miroirs, Effondrement, Cage stellaire, Escorte, Supernova) et une « Dernière lumière » à survivre.",
    "where": [
     "data/news/changelog.json"
@@ -65466,6 +65544,12 @@
   },
   {
    "fr": "Paramètres › Graphismes : nouveau réglage « Images par seconde » — Illimitées (par défaut), synchronisation verticale ou 60, 120, 144, 165, 240. Le jeu n'est plus limité à 60 images par seconde.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Paramètres › Graphismes › « Afficher les FPS » montre enfin les images par seconde partout où une partie se joue ou se regarde (seul, coop, raid, replay, spectateur…) : images par seconde de l'instant, temps d'une image et « 1 % bas », dans un coin libre de l'écran, sans jamais recouvrir un texte.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -73844,6 +73928,12 @@
    ]
   },
   {
+   "fr": "Quatre films pour la fin du raid 2 (la révélation, l'apparition, la victoire et la scène après le générique), en français et en anglais, à revoir dans la galerie et dans ADMINISTRATION › Films.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Quatre missions à faire ensemble : porter des pièces sans dash ni tir, remonter toutes les clés à la fois, tenir les plaques pendant qu'un autre actionne le levier, défendre une réparation.",
    "where": [
     "data/news/changelog.json"
@@ -74457,6 +74547,12 @@
    ]
   },
   {
+   "fr": "Raid 2, l'Horloger : les Ruines d'Aethra s'ouvrent, quatrième monde du Dôme (8 h) : cinq étages de temples flottants autour d'un puits, deux chemins par étage, dix embuscades à plusieurs mini-boss et onze missions.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Raid : l'entrée « Menu du raid » quitte la pause (Tab ou L3 l'ouvrent toujours) ; la pause prend le nouveau style.",
    "where": [
     "data/news/changelog.json"
@@ -74691,9 +74787,21 @@
    ]
   },
   {
+   "fr": "Raid « L'Horloger » : plus de monstres sans fin — chaque mission envoie ses vagues une seule fois (adaptées au nombre de joueurs), un ennemi tué ne revient plus (boucles, embuscades, invocateurs).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Raid « L'Horloger » : quand l'Innommé est repoussé, pour tous les groupes",
    "where": [
     "ui/screens/FilmCatalog.cpp"
+   ]
+  },
+  {
+   "fr": "Raid « L'Horloger » : un ennemi, mini-boss compris, ne prend pour cible que les joueurs de son étage et ne les attaque plus à travers les étages ; ses tirs s'arrêtent à la limite de son étage.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -74887,6 +74995,12 @@
   },
   {
    "fr": "Raids : sur la carte du titan (Contributions), la partie où vous êtes porte « Vous ».",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Raids : sur la minimap et la grande carte, un coéquipier à terre apparaît à l'endroit de son âme (cœur clignotant à sa couleur, flèche au bord de la carte s'il est hors de vue) pour aller le relever.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -75364,6 +75478,12 @@
    "fr": "Rapports",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Rapports : « Copier le rapport » (presse-papiers) et « Exporter » (un .zip avec le rapport, sa version lisible et son minidump), au clavier, à la manette et à la souris ; rien de secret n'y figure (jetons, mots de passe, adresses retirés).",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -91086,6 +91206,12 @@
    ]
   },
   {
+   "fr": "Test local du Dôme : « Marquer les six gardiens tombés (test) » (jamais en ligne) ouvre la Montée ; « Gravir la Montée » lance les joueurs simulés, qui la gravissent puis affrontent l'Innommé avec vous jusqu'à la fin ; « Regravir la Montée (test) » recommence.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "TEST LOCAL — rien n'est envoyé",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -96157,6 +96283,12 @@
    "fr": "Une entrave de cheville rivée sur Titanus : les deux, brisées en même temps, le font tomber à genou ; seule, elle se reforge.",
    "where": [
     "data/enemies/titanus_entrave.json"
+   ]
+  },
+  {
+   "fr": "Une erreur dans une tâche de fond (tracé de la progression d'un niveau, parcours d'une course…) écrit maintenant un rapport complet dans ADMINISTRATION › Rapports : la tâche, le type et le message de l'erreur, l'endroit exact où elle s'est produite et la mémoire.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -108449,6 +108581,12 @@
   },
   {
    "fr": "« Après Asterion » : quand Asterion tombe, un second mini-film suit celui de la victoire. Huit plans animés, environ 80 secondes, racontent ce que la victoire change dans la galaxie : les mondes qu'il avait dévorés se rallument, le ciel de Sylvanox, Pyralis, Glacior, Aethra et des Confins s'éclaircit, les peuples partis vers les étoiles reviennent, le Phénix s'endort enfin, l'étoile morte du centre frémit. Un plan écrit le nom des clans présents à la chute, le vôtre en évidence.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "« Ce qu'il reste à faire » ne compte plus l'arène d'un gigaboss comme une « Embuscade » : seules les vraies embuscades y figurent.",
    "where": [
     "data/news/changelog.json"
    ]
