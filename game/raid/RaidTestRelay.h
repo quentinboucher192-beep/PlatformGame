@@ -63,6 +63,9 @@ struct RelayedTestConfig {
     /// Le Cadran Central: the seed that deals the rules of its rooms (RaidRun::setRuleSeed); a local test only (never relayed:
     /// a relayed test keeps the generator's order on every computer).
     uint32_t ruleSeed = 0;
+    /// Raid « L'Horloger », the final route: the worlds in the order the session repaired them (l'Innommé's phases:
+    /// raid::localOrder); a local test only (never relayed).
+    std::vector<int> order;
 
     std::string mode() const { return fullRaid ? "raid" : "zone"; }
     /// The `config` object of POST /admin/raid-tests (its keys only).

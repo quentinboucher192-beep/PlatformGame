@@ -29,7 +29,9 @@ const Gigaboss RaidRun::kNoGigaboss{};
 RaidRun::RaidRun(WorldServices services, const Branch& branch, int players)
     : services_(services), branch_(branch), players_(std::clamp(players, 1, kMaxInstancePlayers)) {
     // 2.74 (phase 6): the heart's branch (its gigaboss's objective: the shared victory, validated).
-    if (branch_.part == kHeartPart)
+    // Raid « L'Horloger »: l'Innommé's fall (its objective written by the server once its shared health is gone) is the raid's
+    // victory, as the Heart's is Asterion's.
+    if (branch_.part == kHeartPart || branch_.part == kInnommePart)
         for (const ObjectiveInfo& o : branch_.objectives)
             if (o.role == "gigaboss") heartObjective_ = o.index;
 }
@@ -300,6 +302,7 @@ RaidRun::ZoneWorld* RaidRun::loadZone(int zid, const std::string& from, bool eve
         const DifficultyScale d = difficultyScale(difficulty_);  // titan 13: the event's difficulty
         z->gigaboss.setDifficulty(d.health, d.damage);
     }
+    z->gigaboss.setWorldOrder(worldOrder_);  // raid « L'Horloger »: l'Innommé's phases
     contrib_.focus(world);
     z->gigaboss.begin(world, rules->gigaboss, fallen >= 0 && Branch::done(mask(), fallen), contrib_);
     z->gigaboss.setBranchMask(mask());  // 2.69 (phase 4B): the objectives its routine reads
@@ -473,6 +476,13 @@ void RaidRun::setDifficulty(int level) {
     difficulty_ = std::clamp(level, kDifficultyMin, kDifficultyMax);
     const DifficultyScale d = difficultyScale(difficulty_);
     for (auto& z : zones_) z->gigaboss.setDifficulty(d.health, d.damage);
+}
+
+void RaidRun::setWorldOrder(const std::vector<int>& order) {
+    worldOrder_.clear();
+    for (int k : order)
+        if (k >= 0 && k < 6 && std::find(worldOrder_.begin(), worldOrder_.end(), k) == worldOrder_.end()) worldOrder_.push_back(k);
+    for (auto& z : zones_) z->gigaboss.setWorldOrder(worldOrder_);
 }
 
 void RaidRun::setTest(const Test& t) {
@@ -1048,7 +1058,9 @@ void RaidRun::step(const InputFrame* frames, int count, uint32_t branchMask, con
         // 2.74 (phase 6): the server validated the heart's fall (the shared health gone): every computer
         // of the instance learns it at this step.
         heartWon_ = heartWonNow_ = true;
-        alert("MONDE · Asterion est tombé : le Cœur a cédé sous les coups de tous les groupes !", Alert::Kind::Branch);
+        alert(branch_.part == kInnommePart ? "MONDE · L'Innommé est repoussé derrière la montre : tous les groupes l'ont fait reculer !"
+                                           : "MONDE · Asterion est tombé : le Cœur a cédé sous les coups de tous les groupes !",
+              Alert::Kind::Branch);
     }
     heart_ = heart;
     const uint32_t maskBefore = mask();
@@ -1205,6 +1217,7 @@ void RaidRun::step(const InputFrame* frames, int count, uint32_t branchMask, con
             guardianReported_ = own;
             guardianReportTick_ = tick_;
         }
+        if (fell && test_.on && heartObjective_ >= 0 && !heartWon_) heartWon_ = heartWonNow_ = true;  // a test: l'Innommé pushed back
     }
     {
         const uint64_t h = hash();

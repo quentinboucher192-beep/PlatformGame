@@ -46,9 +46,10 @@
 //   --raid-contrib          2.78, with --raid-test: the contributions table opens at the first zone finished
 //   --horloger-dome         raid 2, headless only: LE DÔME of « L'Horloger » in the administrators' local test (no account;
 //                           nothing is sent); --horloger-state <part>=<mask>[,…] gives worlds a state first (missions
-//                           done: the bits of their catalog), also to a --raid-test of a world (« horloger_serre »)
+//                           done: the bits of their catalog), also to a --raid-test of a world (« horloger_serre »);
+//                           « six » marks the six guardians fallen (the test state: the final route open, « horloger_montee »)
 //   --rule-seed <n>         with --raid-test of « horloger_cadran »: the seed that deals the rules of its unstable rooms
-//                           (0 or none: the generator's order; docs/HORLOGER.md §16)
+//                           (0 or none: the generator's order; docs/HORLOGER.md §17)
 //   --stats [<section>]     open the player's statistics (0 overview ... 5 data and saves)
 //   --stats-day <YYYY-MM-DD>
 //                           count the runs of this session on that day (automated checks of the
@@ -153,6 +154,7 @@
 #include "ui/screens/ContentSyncScene.h"
 #include "ui/screens/AsterionFilm.h"
 #include "ui/screens/HorlogerDome.h"
+#include "ui/screens/HorlogerFilm.h"
 #include "game/raid/Horloger.h"
 #include "ui/screens/CosmeticFx.h"
 #include "ui/screens/TutorialScenes.h"
@@ -804,6 +806,8 @@ int main(int argc, char** argv) {
             const std::string item = hs.substr(a, b - a);
             const size_t eq = item.find('=');
             if (eq != std::string::npos) raid::localMasks()[item.substr(0, eq)] = static_cast<uint32_t>(std::strtoul(item.c_str() + eq + 1, nullptr, 0));
+            else if (item == "six")
+                if (const raid::Horloger* h = raid::Horloger::builtin()) raid::markSixFallen(*h);  // the final route open (a test state)
         }
 
     std::string level = value("--level");
@@ -943,6 +947,16 @@ int main(int argc, char** argv) {
                                                  at.empty() ? -1.0f : std::max(0.0f, static_cast<float>(std::atof(at.c_str())))))
             app.pushScene(std::move(film));
         else Log::error("Film de transition illisible");
+    } else if (std::string hf = value("--horloger-film"); !hf.empty()) {
+        // 2.134, --horloger-film <revelation|apparition|victoire|generique>[:<seconds>] (screenshots): a film of raid 2's end
+        // (ui/screens/HorlogerFilm) over the main menu.
+        const size_t colon = hf.find(':');
+        app.pushScene(makeMainMenu(game));
+        FilmPlay play;
+        play.startAt = colon == std::string::npos ? -1.0f : std::max(0.0f, static_cast<float>(std::atof(hf.substr(colon + 1).c_str())));
+        auto film = horlogerfilm::film("horloger_innomme_" + hf.substr(0, colon));
+        if (auto s = film ? makeFilmPlay(game, film, std::move(play)) : nullptr) app.pushScene(std::move(s));
+        else Log::error("Film de l'Horloger illisible : {}", hf);
     } else if (has("--raid-sheets")) {
         // --raid-sheets [<sheet>[:<tab>][:frapper=<n>[:pose=<attack>]][:attaque=<id>]] (screenshots): the raid sheets over the menu.
         const std::string v = value("--raid-sheets");
@@ -984,7 +998,8 @@ int main(int argc, char** argv) {
         t.zone = f.size() > 1 ? std::max(1, std::atoi(f[1].c_str())) : 8;
         if (f.size() > 1 && f[1] == "vestiaire") t.zone = -1;  // 2.76.2: the branch's armory (raid::RaidRun::kArmory)
         t.players = f.size() > 2 ? std::clamp(std::atoi(f[2].c_str()), 2, 8) : 2;
-        t.startPhase = f.size() > 3 ? std::clamp(std::atoi(f[3].c_str()), 1, 3) : 1;
+        // (2.134: up to 7, the seven phases of the Innommé; the others stop at their last phase.)
+        t.startPhase = f.size() > 3 ? std::clamp(std::atoi(f[3].c_str()), 1, 7) : 1;
         t.invincible = f.size() <= 4 || f[4] != "0";
         t.capture = true;
         t.openContrib = has("--raid-contrib");  // 2.78: the contributions table at the first zone finished

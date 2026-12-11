@@ -3422,6 +3422,12 @@
    ]
   },
   {
+   "fr": "Allumez les sceaux dans l'ordre : {0} / {1}.",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
    "fr": "Alors elle se replia sur elle-même… et s'éveilla affamée. Plus rien ne s'éloignerait jamais d'elle.",
    "where": [
     "data/stories/singularis.json"
@@ -3443,6 +3449,14 @@
    "fr": "Alors une main immense surgit de l'ombre et se referma sur lui. Une main de laiton, de rouages et de verre.",
    "where": [
     "data/raids/asterion_tour.json"
+   ]
+  },
+  {
+   "fr": "Alors vous ne comprenez toujours pas ce que vous avez libéré.",
+   "where": [
+    "data/raids/essais/innomme/zone_1.json",
+    "data/raids/horloger/montee/zone_2.json",
+    "data/raids/horloger_innomme_revelation.json"
    ]
   },
   {
@@ -4657,6 +4671,12 @@
    ]
   },
   {
+   "fr": "APRÈS LE GÉNÉRIQUE",
+   "where": [
+    "data/raids/horloger_innomme_generique.json"
+   ]
+  },
+  {
    "fr": "Après le point de contrôle « {0} »",
    "where": [
     "ui/screens/BossStatsScene.cpp"
@@ -5271,6 +5291,12 @@
    "where": [
     "game/gameplay/entities/ZoneEntities.cpp",
     "ui/screens/BossTrainingScene.cpp"
+   ]
+  },
+  {
+   "fr": "Arène d'essai de l'Innommé",
+   "where": [
+    "data/raids/essais/innomme/branch.json"
    ]
   },
   {
@@ -9835,7 +9861,8 @@
    "fr": "Balancier",
    "where": [
     "game/levels/ObjectTypes.cpp",
-    "game/raid/bots/TacticForgeron.cpp"
+    "game/raid/bots/TacticForgeron.cpp",
+    "game/raid/bots/TacticInnomme.cpp"
    ]
   },
   {
@@ -11838,9 +11865,33 @@
    ]
   },
   {
+   "fr": "Brisez les autres sabliers : {0} !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
    "fr": "Brisez ses 4 plaques ensemble (plusieurs groupes), puis écartez ses côtes des deux côtés à la fois pour frapper son cœur.",
    "where": [
     "data/raids/asterion/torse/zone_8.json"
+   ]
+  },
+  {
+   "fr": "Brisez ses mains d'ombre et tenez-vous sur les mécanismes : un cycle sans mécanisme effacé ouvre sa fenêtre.",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Brisez ses nœuds de ronces ({0} restants).",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Brisez ses sabliers ensemble (moins de {0} d'écart).",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -11853,6 +11904,12 @@
    "fr": "Brisez son balancier à chaque boucle : sinon, ce que vous lui avez pris dans ses {0} dernières secondes revient.",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Brisez son balancier.",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -15786,6 +15843,13 @@
    ]
   },
   {
+   "fr": "Chaque phase prend la loi d'un monde : remplissez son objectif pour ouvrir une fenêtre, puis frappez. À la fin, il efface les secondes : protégez les quatre mécanismes que l'Horloger retient.",
+   "where": [
+    "data/raids/essais/innomme/zone_1.json",
+    "data/raids/horloger/montee/zone_2.json"
+   ]
+  },
+  {
    "fr": "Chaque plaque d'armure brisée compte un point faible pour qui la brise.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -17021,6 +17085,7 @@
    "fr": "Chute d'étoiles",
    "where": [
     "data/enemies/echo_nyxara.json",
+    "data/enemies/innomme.json",
     "data/enemies/nyxara.json"
    ]
   },
@@ -18260,6 +18325,13 @@
    ]
   },
   {
+   "fr": "Colonne",
+   "where": [
+    "game/raid/InnommeRoutine.cpp",
+    "game/raid/bots/TacticInnomme.cpp"
+   ]
+  },
+  {
    "fr": "Colonne du retour",
    "where": [
     "data/raids/essais/pelerin/zone_1.json",
@@ -18271,6 +18343,13 @@
    "fr": "Colonne du retour : quittez sa marque, montez dessus une fois relevée.",
    "where": [
     "game/raid/PelerinRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Colonne à rebours",
+   "where": [
+    "data/raids/essais/innomme/zone_1.json",
+    "data/raids/horloger/montee/zone_2.json"
    ]
   },
   {
@@ -18453,6 +18532,12 @@
    "fr": "Combat final : vie partagée par tous les groupes",
    "where": [
     "ui/screens/RaidTitanScene.cpp"
+   ]
+  },
+  {
+   "fr": "COMBAT FINAL · L'Innommé",
+   "where": [
+    "data/raids/horloger/montee/branch.json"
    ]
   },
   {
@@ -23457,6 +23542,12 @@
    ]
   },
   {
+   "fr": "DANGER · Dans {0}, le temps se venge sur ceux qui n'ont pas rempli l'objectif !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
    "fr": "DANGER · Des engeances jaillissent du Cœur !",
    "where": [
     "game/raid/AsterionHeartRoutine.cpp"
@@ -23505,6 +23596,24 @@
    ]
   },
   {
+   "fr": "DANGER · L'instabilité !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "DANGER · L'instabilité : l'aiguille saute, la loi change — {0} ({1}) !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "DANGER · La boucle : ses coups tombent là où vous étiez il y a quelques secondes !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
    "fr": "DANGER · La gravité s'inverse : abritez-vous sous une dalle !",
    "where": [
     "game/raid/GravitonRoutine.cpp"
@@ -23535,15 +23644,39 @@
    ]
   },
   {
+   "fr": "DANGER · Le figé : des pages suspendues au-dessus de vous tomberont quand la seconde reprendra !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "DANGER · Le givre du ralenti se forme : sortez-en avant qu'il vous fige !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
    "fr": "DANGER · Le reflux d'acide submerge l'arène !",
    "where": [
     "game/raid/VoidwormRoutine.cpp"
    ]
   },
   {
+   "fr": "DANGER · Le retour arrière : la marque vient avant le coup, une colonne va jaillir !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
    "fr": "DANGER · Le tic-tac s'emballe : le temps de la serre va filer à ×{0} !",
    "where": [
     "game/raid/JardinierRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "DANGER · Les ronces de la croissance poussent sous vos pieds : quittez leurs marques !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -23562,6 +23695,12 @@
    "fr": "DANGER · Semis : une graine sous chacun, une liane dans {0} s : ne restez pas dessus !",
    "where": [
     "game/raid/JardinierRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "DANGER · Ses mains d'ombre sortent sur {0} mécanisme(s) : brisez-les avant qu'elles les effacent !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -23622,6 +23761,12 @@
    "fr": "DANGER · Un écho de la boucle d'avant : un marteau fantôme va frapper là où il a frappé !",
    "where": [
     "game/raid/ForgeronRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "DANGER · Une seconde va être effacée : quittez la bande marquée !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -24921,6 +25066,12 @@
    "fr": "Derrière le verre, un vieil homme contemplait les éclats immobiles.",
    "where": [
     "data/raids/asterion_balancier.json"
+   ]
+  },
+  {
+   "fr": "Derrière les six mondes, sous le dôme de la montre, quelque chose ouvre les yeux.",
+   "where": [
+    "data/raids/horloger_innomme_apparition.json"
    ]
   },
   {
@@ -27433,6 +27584,7 @@
     "data/raids/asterion/torse/zone_8.json",
     "data/raids/essais/colosse/zone_1.json",
     "data/raids/essais/forgeron/zone_1.json",
+    "data/raids/essais/innomme/zone_1.json",
     "data/raids/essais/jardinier/zone_1.json",
     "data/raids/essais/pelerin/zone_1.json",
     "data/raids/essais/sentinelle/zone_1.json",
@@ -27445,6 +27597,9 @@
     "data/raids/horloger/glacier/armory_lair.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/glacier/zone_2.json",
+    "data/raids/horloger/montee/armory_lair.json",
+    "data/raids/horloger/montee/zone_1.json",
+    "data/raids/horloger/montee/zone_2.json",
     "data/raids/horloger/ruines/armory_lair.json",
     "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/ruines/zone_2.json",
@@ -27559,6 +27714,7 @@
     "data/raids/asterion/torse/zone_8.json",
     "data/raids/essais/colosse/zone_1.json",
     "data/raids/essais/forgeron/zone_1.json",
+    "data/raids/essais/innomme/zone_1.json",
     "data/raids/essais/jardinier/zone_1.json",
     "data/raids/essais/pelerin/zone_1.json",
     "data/raids/essais/sentinelle/zone_1.json",
@@ -27571,6 +27727,9 @@
     "data/raids/horloger/glacier/armory_lair.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/glacier/zone_2.json",
+    "data/raids/horloger/montee/armory_lair.json",
+    "data/raids/horloger/montee/zone_1.json",
+    "data/raids/horloger/montee/zone_2.json",
     "data/raids/horloger/ruines/armory_lair.json",
     "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/ruines/zone_2.json",
@@ -29431,6 +29590,12 @@
    "fr": "EFFETS SUR ASTERION",
    "where": [
     "ui/screens/RaidTitanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Effleurement de l'ombre",
+   "where": [
+    "data/enemies/innomme.json"
    ]
   },
   {
@@ -32717,6 +32882,12 @@
    ]
   },
   {
+   "fr": "Esquiver ses coups, attendre l'objectif de sa loi",
+   "where": [
+    "game/raid/bots/TacticInnomme.cpp"
+   ]
+  },
+  {
    "fr": "essai",
    "where": [
     "game/achievements/AchievementSuggestions.cpp",
@@ -32751,6 +32922,12 @@
    "fr": "Essai refusé par le serveur.",
    "where": [
     "game/online/DailyChallenges.cpp"
+   ]
+  },
+  {
+   "fr": "ESSAI · ATELIER DE L'HORLOGER",
+   "where": [
+    "data/raids/essais/innomme/branch.json"
    ]
   },
   {
@@ -33833,6 +34010,18 @@
    ]
   },
   {
+   "fr": "Fenêtre ouverte : frapper l'Innommé",
+   "where": [
+    "game/raid/bots/TacticInnomme.cpp"
+   ]
+  },
+  {
+   "fr": "Fenêtre ouverte : frappez-le maintenant !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
    "fr": "Fermer",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp",
@@ -34674,6 +34863,12 @@
    ]
   },
   {
+   "fr": "Film de l'Horloger",
+   "where": [
+    "ui/screens/FilmCatalog.cpp"
+   ]
+  },
+  {
    "fr": "Films",
    "where": [
     "ui/screens/AdminScene.cpp",
@@ -35187,7 +35382,7 @@
    ]
   },
   {
-   "fr": "Flèches ou stick : choisir un monde · Entrée / A : entrer · Échap / B : retour",
+   "fr": "Flèches ou stick : choisir un monde ou le centre · Entrée / A : entrer · Échap / B : retour",
    "where": [
     "ui/screens/HorlogerDome.cpp"
    ]
@@ -36334,6 +36529,7 @@
     "data/raids/asterion/torse/zone_8.json",
     "data/raids/essais/colosse/zone_1.json",
     "data/raids/essais/forgeron/zone_1.json",
+    "data/raids/essais/innomme/zone_1.json",
     "data/raids/essais/jardinier/zone_1.json",
     "data/raids/essais/pelerin/zone_1.json",
     "data/raids/essais/sentinelle/zone_1.json",
@@ -36346,6 +36542,9 @@
     "data/raids/horloger/glacier/armory_lair.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/glacier/zone_2.json",
+    "data/raids/horloger/montee/armory_lair.json",
+    "data/raids/horloger/montee/zone_1.json",
+    "data/raids/horloger/montee/zone_2.json",
     "data/raids/horloger/ruines/armory_lair.json",
     "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/ruines/zone_2.json",
@@ -36966,6 +37165,18 @@
    ]
   },
   {
+   "fr": "GIGABOSS · L'Innommé",
+   "where": [
+    "data/raids/essais/innomme/branch.json"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · L'Innommé prend la loi de {0} : {1} !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
    "fr": "GIGABOSS · L'instabilité : le temps de l'arène passe à ×{0} pour une heure !",
    "where": [
     "game/raid/SentinelleRoutine.cpp"
@@ -37005,6 +37216,12 @@
    "fr": "GIGABOSS · La cuirasse tombe : Heartbreaker est vulnérable, frappez-le !",
    "where": [
     "game/raid/HeartbreakerRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · La dernière seconde : l'Innommé efface les secondes ! L'Horloger retient la montre de ses quatre bras : protégez les mécanismes.",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -37112,6 +37329,12 @@
    "fr": "GIGABOSS · Le temps ralentit dans son cercle : {0} joueur(s) ralenti(s) ×{1} !",
    "where": [
     "game/raid/ColosseRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · Le temps se venge : l'objectif de la loi n'a pas été rempli à temps. Il recommence !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -37331,6 +37554,12 @@
    ]
   },
   {
+   "fr": "GIGABOSS · Trop lent : ses sabliers se retournent, entiers. Brisez-les ensemble !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
    "fr": "GIGABOSS · Un anneau s'arrache à son crochet : épinglez-le de nouveau !",
    "where": [
     "game/raid/VoidwormRoutine.cpp"
@@ -37346,6 +37575,12 @@
    "fr": "GIGABOSS · Un joueur arrive : {0} se renforce.",
    "where": [
     "game/raid/Gigaboss.cpp"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · Un mécanisme est effacé : une seconde de la montre disparaît pour tout le monde !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -37480,6 +37715,13 @@
     "data/cosmetics/cosmetics.json",
     "game/gameplay/BeamRenderer.cpp",
     "game/online/Gifts.cpp"
+   ]
+  },
+  {
+   "fr": "Givre du ralenti",
+   "where": [
+    "data/raids/essais/innomme/zone_1.json",
+    "data/raids/horloger/montee/zone_2.json"
    ]
   },
   {
@@ -38068,6 +38310,12 @@
    ]
   },
   {
+   "fr": "Gravir la Montée",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
    "fr": "Gravissez le Bastion Gelé et rallumez le dernier relais.",
    "where": [
     "data/levels/glacior_03.json"
@@ -38475,6 +38723,24 @@
    ]
   },
   {
+   "fr": "GROUPE · L'Horloger retient la montre : l'Innommé est pris dans le temps, frappez-le !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GROUPE · La boucle : son balancier sort dans son dos ; prenez-le en tenaille et brisez-le !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GROUPE · La croissance : brisez ses {0} nœuds de ronces pour ouvrir une fenêtre !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
    "fr": "GROUPE · La glace fond : le joueur gelé est libre.",
    "where": [
     "game/raid/ColosseRoutine.cpp"
@@ -38517,9 +38783,27 @@
    ]
   },
   {
+   "fr": "GROUPE · Le figé : allumez ses {0} sceaux dans l'ordre montré (1, 2, 3) !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
    "fr": "GROUPE · Le nœud est brisé : le joueur est libéré !",
    "where": [
     "game/raid/JardinierRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GROUPE · Le ralenti : brisez ses {0} sabliers ensemble (moins de {1} entre le premier et le dernier) !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GROUPE · Le retour arrière : tenez {0} colonnes ensemble pour les relever !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -38563,6 +38847,12 @@
    "fr": "GROUPE · Remontoir bloqué",
    "where": [
     "game/raid/JardinierRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GROUPE · Sceau {0} / {1} allumé : le suivant !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -38660,6 +38950,12 @@
    "fr": "GROUPE · {0} : pièce posée ({1} / {2})",
    "where": [
     "game/raid/Missions.cpp"
+   ]
+  },
+  {
+   "fr": "GROUPE · {0} retournée contre lui : l'Innommé est pris dans le temps, frappez-le !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -38790,6 +39086,18 @@
    "fr": "Groupes présents · {0} groupes requis",
    "where": [
     "ui/screens/RaidBranchScene.cpp"
+   ]
+  },
+  {
+   "fr": "Groupes sur la Montée : {0}",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "Groupes sur la Montée : {0} · le vôtre y est",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
    ]
   },
   {
@@ -40578,6 +40886,12 @@
    ]
   },
   {
+   "fr": "Il efface les secondes : l'Horloger retient la montre de ses quatre bras, protégez les mécanismes !",
+   "where": [
+    "data/enemies/innomme.json"
+   ]
+  },
+  {
    "fr": "il est archivé",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -40723,6 +41037,24 @@
    ]
   },
   {
+   "fr": "Il prend la loi du deuxième monde réparé.",
+   "where": [
+    "data/enemies/innomme.json"
+   ]
+  },
+  {
+   "fr": "Il prend la loi du quatrième monde réparé.",
+   "where": [
+    "data/enemies/innomme.json"
+   ]
+  },
+  {
+   "fr": "Il prend la loi du sixième monde réparé.",
+   "where": [
+    "data/enemies/innomme.json"
+   ]
+  },
+  {
    "fr": "Il prendra l'emplacement {0} sur {1}.",
    "where": [
     "ui/screens/CollectionScene.cpp"
@@ -40777,6 +41109,12 @@
    ]
   },
   {
+   "fr": "Il retient sa dernière seconde : tenez bon !",
+   "where": [
+    "data/enemies/innomme.json"
+   ]
+  },
+  {
    "fr": "Il retombe sur un joueur : écrase tout à {0} de son corps (rouge)",
    "where": [
     "game/raid/BossHitboxes.cpp"
@@ -40822,6 +41160,12 @@
    "fr": "Il se combat dans son arène d'essai (ADMINISTRATION › Raids › Tester le raid) : le raid « {0} » l'accueillera dans son propre monde.",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Il se révèle hors du temps : il prend la loi du cinquième monde réparé.",
+   "where": [
+    "data/enemies/innomme.json"
    ]
   },
   {
@@ -43983,6 +44327,56 @@
    ]
   },
   {
+   "fr": "L'atelier aux horloges arrêtées, puis le combat de tous les groupes contre l'Innommé",
+   "where": [
+    "data/raids/horloger/montee/branch.json"
+   ]
+  },
+  {
+   "fr": "L'atelier de l'Horloger",
+   "where": [
+    "data/raids/horloger/montee/branch.json"
+   ]
+  },
+  {
+   "fr": "L'atelier de l'Horloger : toutes ses horloges sont arrêtées.",
+   "where": [
+    "data/raids/essais/innomme/zone_1.json",
+    "data/raids/horloger/montee/zone_2.json"
+   ]
+  },
+  {
+   "fr": "L'atelier de l'Horloger est au bout du palier.",
+   "where": [
+    "data/raids/horloger/montee/zone_1.json"
+   ]
+  },
+  {
+   "fr": "L'atelier de l'Horloger et l'arène de l'Innommé : son combat seul, pour les tests et les joueurs simulés",
+   "where": [
+    "data/raids/essais/innomme/branch.json"
+   ]
+  },
+  {
+   "fr": "L'atelier de l'Horloger et l'arène de l'Innommé, assez grande pour huit joueurs.",
+   "where": [
+    "data/raids/essais/innomme/zone_1.json"
+   ]
+  },
+  {
+   "fr": "L'atelier de l'Horloger, plein d'horloges arrêtées, puis l'arène de l'Innommé, assez grande pour huit joueurs.",
+   "where": [
+    "data/raids/horloger/montee/zone_2.json"
+   ]
+  },
+  {
+   "fr": "L'atelier s'ouvre sur l'arène",
+   "where": [
+    "data/raids/essais/innomme/zone_1.json",
+    "data/raids/horloger/montee/zone_2.json"
+   ]
+  },
+  {
    "fr": "l'attend déjà : {0}",
    "where": [
     "ui/screens/AdminGifts.cpp"
@@ -44346,8 +44740,11 @@
   {
    "fr": "L'Horloger",
    "where": [
+    "data/raids/essais/innomme/zone_1.json",
+    "data/raids/horloger/montee/zone_2.json",
     "data/raids/horloger_body.json",
-    "data/raids/horloger_sheets.json"
+    "data/raids/horloger_sheets.json",
+    "game/content/AssetCatalog.cpp"
    ]
   },
   {
@@ -44360,6 +44757,38 @@
    "fr": "L'Horloger est réservé aux tests des administrateurs tant qu'il n'est pas complet : aucun de ses événements n'est publié.",
    "where": [
     "server/src/raids.ts"
+   ]
+  },
+  {
+   "fr": "L'Horloger ouvre une fenêtre dans le cadran : derrière les six mondes, une silhouette attend. Elle sort du dôme.",
+   "where": [
+    "data/raids/essais/innomme/zone_1.json",
+    "data/raids/horloger/montee/zone_2.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger parle",
+   "where": [
+    "data/raids/essais/innomme/zone_1.json",
+    "data/raids/horloger/montee/zone_2.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger referme la fenêtre de ses quatre bras. Derrière la montre, l'ombre attend.",
+   "where": [
+    "data/raids/horloger_innomme_victoire.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger retient la montre",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "L'HORLOGER SE RETOURNE",
+   "where": [
+    "data/raids/horloger_innomme_revelation.json"
    ]
   },
   {
@@ -44393,6 +44822,12 @@
    ]
   },
   {
+   "fr": "L'Horloger · Atelier · Arène d'essai de l'Innommé",
+   "where": [
+    "data/raids/essais/innomme/zone_1.json"
+   ]
+  },
+  {
    "fr": "L'Horloger · Cadran Central · Arène d'essai de la Sentinelle",
    "where": [
     "data/raids/essais/sentinelle/zone_1.json"
@@ -44411,6 +44846,12 @@
    ]
   },
   {
+   "fr": "L'Horloger · L'atelier de l'Horloger",
+   "where": [
+    "data/raids/horloger/montee/zone_2.json"
+   ]
+  },
+  {
    "fr": "L'Horloger · La Forge en Boucle",
    "where": [
     "data/raids/horloger/forge/zone_1.json"
@@ -44420,6 +44861,18 @@
    "fr": "L'Horloger · La Forge en Boucle · Vestiaire",
    "where": [
     "data/raids/horloger/forge/armory_lair.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger · La Montée vers l'atelier",
+   "where": [
+    "data/raids/horloger/montee/zone_1.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger · La Montée vers l'atelier · Vestiaire",
+   "where": [
+    "data/raids/horloger/montee/armory_lair.json"
    ]
   },
   {
@@ -44612,13 +45065,19 @@
   {
    "fr": "L'INNOMMÉ",
    "where": [
-    "data/raids/horloger_body.json"
+    "data/raids/horloger_body.json",
+    "data/raids/horloger_innomme_apparition.json"
    ]
   },
   {
    "fr": "L'Innommé",
    "where": [
-    "data/raids/horloger/horloger.json"
+    "data/enemies/innomme.json",
+    "data/raids/essais/innomme/zone_1.json",
+    "data/raids/horloger/horloger.json",
+    "data/raids/horloger/montee/zone_2.json",
+    "game/raid/InnommeRoutine.cpp",
+    "game/raid/bots/TacticInnomme.cpp"
    ]
   },
   {
@@ -44628,11 +45087,121 @@
    ]
   },
   {
+   "fr": "L'Innommé : ouvert · vie partagée {0} %",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "L'Innommé : repoussé derrière la montre",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "L'Innommé : scellé",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "L'Innommé : une phase par monde, dans l'ordre où vous les avez réparés, puis il efface les secondes. Ses fenêtres s'ouvrent quand le groupe remplit l'objectif de la loi : frappez-le alors.",
+   "where": [
+    "data/raids/horloger/montee/zone_2.json"
+   ]
+  },
+  {
+   "fr": "L'Innommé est déjà repoussé derrière la montre.",
+   "where": [
+    "server/src/raidHorloger.ts"
+   ]
+  },
+  {
+   "fr": "L'Innommé est encore debout à la fin du raid.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "L'Innommé est repoussé",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "L'Innommé est repoussé derrière la montre",
+   "where": [
+    "data/raids/horloger_innomme_victoire.json"
+   ]
+  },
+  {
+   "fr": "L'Innommé est repoussé derrière la montre : une seule fois pour tous les groupes.",
+   "where": [
+    "server/src/raidHorloger.ts"
+   ]
+  },
+  {
+   "fr": "L'Innommé est repoussé derrière la montre. L'Horloger referme le cadran.",
+   "where": [
+    "data/raids/essais/innomme/zone_1.json",
+    "data/raids/horloger/montee/zone_2.json"
+   ]
+  },
+  {
+   "fr": "l'Innommé n'est pas dans cette zone",
+   "where": [
+    "server/src/raidHorloger.ts"
+   ]
+  },
+  {
+   "fr": "L'INNOMMÉ REPOUSSÉ",
+   "where": [
+    "data/raids/horloger_innomme_victoire.json"
+   ]
+  },
+  {
+   "fr": "L'Innommé repoussé",
+   "where": [
+    "data/raids/essais/innomme/zone_1.json",
+    "data/raids/horloger/montee/zone_2.json"
+   ]
+  },
+  {
+   "fr": "L'Innommé sort du dôme : il prend la loi du premier monde réparé.",
+   "where": [
+    "data/enemies/innomme.json"
+   ]
+  },
+  {
+   "fr": "L'INNOMMÉ, LE VRAI MAÎTRE DE L'ÉCHAPPEMENT",
+   "where": [
+    "data/enemies/innomme.json"
+   ]
+  },
+  {
    "fr": "L'instabilité",
    "where": [
     "data/raids/essais/sentinelle/zone_1.json",
     "data/raids/horloger/cadran/zone_2.json",
     "game/raid/SentinelleRoutine.h"
+   ]
+  },
+  {
+   "fr": "l'instabilité",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "L'instabilité : l'aiguille du Cadran tourne sans régularité. Montez dessus quand elle passe.",
+   "where": [
+    "data/raids/horloger/montee/zone_1.json"
+   ]
+  },
+  {
+   "fr": "L'instabilité : la loi change à chaque cycle (maintenant : {0}).",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -44669,6 +45238,12 @@
    "fr": "L'invité reçoit une notification et un message : en haut de NOTIFICATIONS, « Répondre » ouvre l'invitation (qui invite, quel test, son groupe, s'il sera invincible, le temps qui reste) pour l'accepter ou la refuser dans les 3 minutes. L'administrateur voit chaque réponse et peut annuler une invitation ou retirer un joueur du test. Un jeu d'une autre version ne peut pas rejoindre (message clair).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "L'objectif de la loi arrive : {0}.",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -44738,6 +45313,12 @@
    "where": [
     "data/raids/essais/pelerin/zone_1.json",
     "data/raids/horloger/ruines/zone_2.json"
+   ]
+  },
+  {
+   "fr": "l'Échappement",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -45002,9 +45583,27 @@
    ]
   },
   {
+   "fr": "la boucle",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
    "fr": "La boucle : il reprendra la vie qu'il avait {0} plus tôt, sauf si son balancier est brisé.",
    "where": [
     "game/raid/ForgeronRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "La boucle : l'échappement de la Forge recommence la même marche. L'escalier monte d'un cran à chaque seconde.",
+   "where": [
+    "data/raids/horloger/montee/zone_1.json"
+   ]
+  },
+  {
+   "fr": "La boucle : le prendre en tenaille, briser son balancier",
+   "where": [
+    "game/raid/bots/TacticInnomme.cpp"
    ]
   },
   {
@@ -45253,6 +45852,12 @@
    ]
   },
   {
+   "fr": "La cinquième loi",
+   "where": [
+    "data/enemies/innomme.json"
+   ]
+  },
+  {
    "fr": "La clavicule du titan, porte du torse. Trois points d'apparition, une garde à disperser, puis deux chemins.",
    "where": [
     "data/raids/asterion/torse/zone_1.json"
@@ -45439,6 +46044,24 @@
    ]
   },
   {
+   "fr": "la croissance",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "La croissance : briser ses nœuds",
+   "where": [
+    "game/raid/bots/TacticInnomme.cpp"
+   ]
+  },
+  {
+   "fr": "La croissance : les lianes de la Serre d'Avant ont grimpé jusqu'ici. Elles poussent et fanent ; les bourgeons s'ouvrent sous vos pieds.",
+   "where": [
+    "data/raids/horloger/montee/zone_1.json"
+   ]
+  },
+  {
    "fr": "LA CRYPTE DES NOMS",
    "where": [
     "data/levels/confins_05.json"
@@ -45479,6 +46102,30 @@
    "fr": "la côte",
    "where": [
     "game/raid/bots/BossTactic.cpp"
+   ]
+  },
+  {
+   "fr": "La dernière seconde",
+   "where": [
+    "data/enemies/innomme.json"
+   ]
+  },
+  {
+   "fr": "la dernière seconde",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "La dernière seconde : briser ses mains, tenir les mécanismes",
+   "where": [
+    "game/raid/bots/TacticInnomme.cpp"
+   ]
+  },
+  {
+   "fr": "La deuxième loi",
+   "where": [
+    "data/enemies/innomme.json"
    ]
   },
   {
@@ -45551,6 +46198,13 @@
    "fr": "La Dévoreuse d'étoiles",
    "where": [
     "data/music/tracks.json"
+   ]
+  },
+  {
+   "fr": "La fenêtre de l'Horloger",
+   "where": [
+    "data/raids/essais/innomme/zone_1.json",
+    "data/raids/horloger/montee/zone_2.json"
    ]
   },
   {
@@ -45656,6 +46310,12 @@
    "where": [
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/horloger.json"
+   ]
+  },
+  {
+   "fr": "la Forge en Boucle",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -46217,15 +46877,41 @@
    ]
   },
   {
+   "fr": "La Montée : ouverte",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "La Montée : scellée · {0} / {1} gardiens tombés",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
    "fr": "LA MONTÉE VERS L'ATELIER",
    "where": [
+    "data/raids/horloger/montee/branch.json",
     "data/raids/horloger_body.json"
    ]
   },
   {
    "fr": "La Montée vers l'atelier",
    "where": [
-    "data/raids/horloger/horloger.json"
+    "data/raids/horloger/horloger.json",
+    "data/raids/horloger/montee/branch.json"
+   ]
+  },
+  {
+   "fr": "La Montée vers l'atelier : les six lois du temps des mondes réparés, une par palier. Aucune embuscade ; les mécanismes ouvrent des raccourcis et des orbes cachées.",
+   "where": [
+    "data/raids/horloger/montee/zone_1.json"
+   ]
+  },
+  {
+   "fr": "La Montée vers l'atelier : six paliers dans le mouvement de la montre, chacun avec la loi d'un monde, sans embuscade, jusqu'à l'atelier de l'Horloger.",
+   "where": [
+    "data/raids/horloger/montee/zone_1.json"
    ]
   },
   {
@@ -46600,6 +47286,12 @@
    ]
   },
   {
+   "fr": "La première loi",
+   "where": [
+    "data/enemies/innomme.json"
+   ]
+  },
+  {
    "fr": "La presse",
    "where": [
     "data/levels/pyralis_03.json"
@@ -46651,6 +47343,12 @@
    "fr": "La Pépinière d'étoiles : herbes rondes, champignons rebondissants et bulles qui portent Nova. Bip, un petit robot, y présente chaque nouveauté avant l'aventure.",
    "where": [
     "data/tutorial/premier_envol.json"
+   ]
+  },
+  {
+   "fr": "La quatrième loi",
+   "where": [
+    "data/enemies/innomme.json"
    ]
   },
   {
@@ -46940,6 +47638,12 @@
    ]
   },
   {
+   "fr": "la Serre d'Avant",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
    "fr": "La Serre d'Avant : cinq étages autour d'un puits central où l'on voit le mécanisme se réparer, mission après mission ; la réparation est partagée par tous les groupes.",
    "where": [
     "data/news/changelog.json"
@@ -46985,6 +47689,12 @@
    "fr": "LA SITUATION",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "La sixième loi",
+   "where": [
+    "data/enemies/innomme.json"
    ]
   },
   {
@@ -47138,6 +47848,12 @@
    "fr": "la traînée",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "La troisième loi",
+   "where": [
+    "data/enemies/innomme.json"
    ]
   },
   {
@@ -47826,6 +48542,12 @@
    "where": [
     "data/raids/horloger/cadran/branch.json",
     "data/raids/horloger/horloger.json"
+   ]
+  },
+  {
+   "fr": "le Cadran Central",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -48916,6 +49638,24 @@
    ]
   },
   {
+   "fr": "le figé",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Le figé : les sceaux dans l'ordre",
+   "where": [
+    "game/raid/bots/TacticInnomme.cpp"
+   ]
+  },
+  {
+   "fr": "Le figé : une seconde des Archives reste suspendue. Pendant qu'elle dure, les pages tiennent en l'air.",
+   "where": [
+    "data/raids/horloger/montee/zone_1.json"
+   ]
+  },
+  {
    "fr": "Le film commence dans {0}",
    "where": [
     "ui/screens/BossStoryScene.cpp"
@@ -49245,6 +49985,12 @@
    "where": [
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/horloger.json"
+   ]
+  },
+  {
+   "fr": "le Glacier de Demain",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -50862,6 +51608,24 @@
    ]
   },
   {
+   "fr": "le ralenti",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Le ralenti : briser ses sabliers ensemble",
+   "where": [
+    "game/raid/bots/TacticInnomme.cpp"
+   ]
+  },
+  {
+   "fr": "Le ralenti : le froid du Glacier de Demain retient le temps. Les flocons tombent assez lentement pour qu'on marche dessus.",
+   "where": [
+    "data/raids/horloger/montee/zone_1.json"
+   ]
+  },
+  {
    "fr": "Le rapport ne s'efface pas (fichier en lecture seule ?).",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -51036,6 +51800,24 @@
    "fr": "Le retour",
    "where": [
     "data/enemies/pelerin.json"
+   ]
+  },
+  {
+   "fr": "le retour arrière",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Le retour arrière : les pierres des Ruines d'Aethra remontent à leur place. Le pont se reconstruit sous vos pas.",
+   "where": [
+    "data/raids/horloger/montee/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Le retour arrière : tenir les colonnes ensemble",
+   "where": [
+    "game/raid/bots/TacticInnomme.cpp"
    ]
   },
   {
@@ -51429,6 +52211,18 @@
    ]
   },
   {
+   "fr": "Le temps se venge",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Le temps se venge : {0}",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
    "fr": "Le temps suspendu",
    "where": [
     "data/enemies/colosse_givre.json"
@@ -51690,6 +52484,12 @@
    ]
   },
   {
+   "fr": "Le vestiaire de l'arène : chacun ajuste ses pouvoirs pour L'Innommé, puis tous les joueurs présents sur la plaque « Prêts ».",
+   "where": [
+    "data/raids/horloger/montee/armory_lair.json"
+   ]
+  },
+  {
    "fr": "Le vestiaire de l'arène : chacun ajuste ses pouvoirs pour La Sentinelle, puis tous les joueurs présents sur la plaque « Prêts ».",
    "where": [
     "data/raids/horloger/cadran/armory_lair.json"
@@ -51754,6 +52554,18 @@
    "fr": "Le vrai maître : une entité hors du temps qui sort du dôme. Combattu par tous les groupes ensemble.",
    "where": [
     "data/raids/horloger/horloger.json"
+   ]
+  },
+  {
+   "fr": "Le vrai maître de l'Échappement",
+   "where": [
+    "data/raids/horloger_innomme_apparition.json"
+   ]
+  },
+  {
+   "fr": "Le vrai maître de l'Échappement : une entité hors du temps, une silhouette d'ombre étoilée où flottent des fragments des six mondes, qui déforme ce qui l'entoure. Combat final du raid « L'Horloger », sa vie partagée par tous les groupes : une phase par monde, dans l'ordre où ils ont été réparés (chacune avec la loi de son monde et son objectif), puis il efface les secondes. On ne le tue pas : on le repousse derrière la montre.",
+   "where": [
+    "data/enemies/innomme.json"
    ]
   },
   {
@@ -52180,6 +52992,12 @@
    "fr": "Les Archives Figées",
    "where": [
     "data/raids/horloger/horloger.json"
+   ]
+  },
+  {
+   "fr": "les Archives Figées",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -53220,6 +54038,13 @@
    ]
   },
   {
+   "fr": "Les orbes de l'atelier",
+   "where": [
+    "data/raids/essais/innomme/zone_1.json",
+    "data/raids/horloger/montee/zone_2.json"
+   ]
+  },
+  {
    "fr": "Les ordres aux joueurs simulés : une roue (touche C, clic du stick droit, souris) avec Suivez-moi, Attendez ici, Tous sur l'objectif, Réanimez-le, Libres et Marquer un endroit (un signal posé au stick, aux flèches ou à la souris). Les ordres passent par les entrées du test : rejoué avec les mêmes entrées, le test se déroule à l'identique.",
    "where": [
     "data/news/changelog.json"
@@ -53582,6 +54407,12 @@
    ]
   },
   {
+   "fr": "les Ruines d'Aethra",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
    "fr": "Les Ruines d'Aethra : des temples suspendus où les pierres tombées remontent à rebours, sur cinq étages autour du puits central : des ponts qui se reconstruisent sous vos pieds, des gravats qui montent, des échappements qui rembobinent et des aiguilles géantes. Ses missions réparent son mécanisme ; à 100 %, le portail du puits s'ouvre.",
    "where": [
     "data/raids/horloger/ruines/zone_1.json"
@@ -53759,6 +54590,12 @@
    "fr": "Les sessions de connexion (player_sessions) ne sont pas sauvegardées : après une restauration, chaque joueur se reconnecte.",
    "where": [
     "server/src/backups.ts"
+   ]
+  },
+  {
+   "fr": "les six gardiens ne sont pas tombés : l'Innommé est scellé",
+   "where": [
+    "server/src/raidHorloger.ts"
    ]
   },
   {
@@ -55417,6 +56254,13 @@
    ]
   },
   {
+   "fr": "Main d'ombre",
+   "where": [
+    "data/enemies/innomme_main.json",
+    "game/raid/bots/TacticInnomme.cpp"
+   ]
+  },
+  {
    "fr": "Main de Pyroclast",
    "where": [
     "data/achievements/achievements.json",
@@ -55811,6 +56655,12 @@
    "fr": "Marquer comme lue",
    "where": [
     "ui/screens/NotificationsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Marquer les six gardiens tombés (test)",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
    ]
   },
   {
@@ -58170,6 +59020,18 @@
    ]
   },
   {
+   "fr": "MONDE · L'Innommé est repoussé",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "MONDE · L'Innommé est repoussé derrière la montre : tous les groupes l'ont fait reculer !",
+   "where": [
+    "game/raid/RaidRun.cpp"
+   ]
+  },
+  {
    "fr": "MONDE · Le raid commence : 7 groupes de {0} places, un par branche, joués par des joueurs simulés (test local)",
    "where": [
     "game/raid/RaidSimulation.cpp"
@@ -58215,6 +59077,12 @@
    "fr": "MONDE · Les autres groupes arrachent {0} de sa vie au Cœur !",
    "where": [
     "game/raid/AsterionHeartRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "MONDE · Les autres groupes repoussent l'Innommé de {0} % !",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -59075,6 +59943,12 @@
    ]
   },
   {
+   "fr": "Mécanisme",
+   "where": [
+    "game/raid/bots/TacticInnomme.cpp"
+   ]
+  },
+  {
    "fr": "mécanisme sans nom ou sans texte : {0}",
    "where": [
     "game/raid/RaidSheets.cpp"
@@ -59085,6 +59959,12 @@
    "where": [
     "data/enemies/archon_catacombs.json",
     "data/enemies/echo_archon_catacombs.json"
+   ]
+  },
+  {
+   "fr": "Mécanisme {0} %",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -61970,6 +62850,12 @@
    ]
   },
   {
+   "fr": "Nœud de ronces",
+   "where": [
+    "game/raid/bots/TacticInnomme.cpp"
+   ]
+  },
+  {
    "fr": "Objectif",
    "where": [
     "ui/online/RaidHud.cpp",
@@ -63494,6 +64380,7 @@
   {
    "fr": "ouvert",
    "where": [
+    "game/raid/Horloger.cpp",
     "ui/screens/RaidGameScene.cpp"
    ]
   },
@@ -63955,6 +64842,13 @@
    ]
   },
   {
+   "fr": "Pages figées",
+   "where": [
+    "data/raids/essais/innomme/zone_1.json",
+    "data/raids/horloger/montee/zone_2.json"
+   ]
+  },
+  {
    "fr": "Pakistan",
    "where": [
     "data/online/countries.json",
@@ -64004,6 +64898,42 @@
    "where": [
     "ui/studio/Studio.cpp",
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "Palier 1 · La croissance",
+   "where": [
+    "data/raids/horloger/montee/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Palier 2 · Le ralenti",
+   "where": [
+    "data/raids/horloger/montee/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Palier 3 · La boucle",
+   "where": [
+    "data/raids/horloger/montee/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Palier 4 · Le retour arrière",
+   "where": [
+    "data/raids/horloger/montee/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Palier 5 · Le figé",
+   "where": [
+    "data/raids/horloger/montee/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Palier 6 · L'instabilité",
+   "where": [
+    "data/raids/horloger/montee/zone_1.json"
    ]
   },
   {
@@ -64488,6 +65418,12 @@
     "ui/screens/HudEditorScene.cpp",
     "ui/screens/ReplayScene.cpp",
     "ui/screens/TrainingSession.cpp"
+   ]
+  },
+  {
+   "fr": "PARCOURS FINAL · sans embuscade",
+   "where": [
+    "data/raids/horloger/montee/branch.json"
    ]
   },
   {
@@ -66045,9 +66981,22 @@
    ]
   },
   {
+   "fr": "Passage vers : L'atelier de l'Horloger",
+   "where": [
+    "data/raids/horloger/montee/armory_lair.json",
+    "data/raids/horloger/montee/zone_1.json"
+   ]
+  },
+  {
    "fr": "Passage vers : La Forge en Boucle",
    "where": [
     "data/raids/horloger/forge/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Passage vers : La Montée vers l'atelier",
+   "where": [
+    "data/raids/horloger/montee/zone_2.json"
    ]
   },
   {
@@ -67172,6 +68121,12 @@
    ]
   },
   {
+   "fr": "Phase 7 : la dernière seconde (l'Horloger retient la montre)",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
    "fr": "Phase atteinte",
    "where": [
     "ui/screens/BossTrainingScene.cpp"
@@ -67294,6 +68249,12 @@
    "where": [
     "ui/screens/BossTrainingScene.cpp",
     "ui/screens/StatisticsBoss.cpp"
+   ]
+  },
+  {
+   "fr": "Phase {0} : {1} ({2})",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
    ]
   },
   {
@@ -68261,6 +69222,7 @@
     "data/raids/horloger/cadran/armory_lair.json",
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/glacier/armory_lair.json",
+    "data/raids/horloger/montee/armory_lair.json",
     "data/raids/horloger/ruines/armory_lair.json",
     "data/raids/horloger/serre/armory_lair.json"
    ]
@@ -70853,6 +71815,12 @@
    ]
   },
   {
+   "fr": "Prenez-le en tenaille ({0} / 1 à l'ouest, {1} / 1 à l'est) et brisez son balancier.",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
    "fr": "Presse du Titan",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -70903,6 +71871,12 @@
    "fr": "Priorité : {0}",
    "where": [
     "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Pris dans le temps par tous les groupes à la fois, l'Innommé recule.",
+   "where": [
+    "data/raids/horloger_innomme_victoire.json"
    ]
   },
   {
@@ -71015,12 +71989,6 @@
    "fr": "Prochaine heure : {0}.",
    "where": [
     "game/raid/SentinelleRoutine.cpp"
-   ]
-  },
-  {
-   "fr": "prochaine version",
-   "where": [
-    "ui/screens/HorlogerDome.cpp"
    ]
   },
   {
@@ -71878,6 +72846,7 @@
     "data/raids/horloger/cadran/armory_lair.json",
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/glacier/armory_lair.json",
+    "data/raids/horloger/montee/armory_lair.json",
     "data/raids/horloger/ruines/armory_lair.json",
     "data/raids/horloger/serre/armory_lair.json"
    ]
@@ -72968,6 +73937,12 @@
    ]
   },
   {
+   "fr": "Quittez les bandes marquées : il efface les secondes.",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
    "fr": "Quittez les fissures qui s'ouvrent sous vous et les marques des rochers.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -73556,6 +74531,18 @@
    "fr": "Raid « L'Horloger » : le troisième monde, la Forge en Boucle, s'ouvre — cinq étages de cinq secteurs, deux chemins, des portes et un point de passage par étage.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Raid « L'Horloger » : quand l'Innommé est repoussé, pour tous les groupes",
+   "where": [
+    "ui/screens/FilmCatalog.cpp"
+   ]
+  },
+  {
+   "fr": "Raid « L'Horloger » : à la première entrée dans l'atelier, en haut de la Montée",
+   "where": [
+    "ui/screens/FilmCatalog.cpp"
    ]
   },
   {
@@ -75693,6 +76680,12 @@
    ]
   },
   {
+   "fr": "Regravir la Montée (test)",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
    "fr": "Regroupons-nous !",
    "where": [
     "game/raid/RaidChat.cpp"
@@ -77142,6 +78135,25 @@
    ]
   },
   {
+   "fr": "Repousser l'Innommé",
+   "where": [
+    "data/raids/essais/innomme/branch.json",
+    "data/raids/horloger/montee/branch.json"
+   ]
+  },
+  {
+   "fr": "Repousser l'Innommé · phase {0} / 7",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "repoussé",
+   "where": [
+    "game/raid/Horloger.cpp"
+   ]
+  },
+  {
    "fr": "Reprendre",
    "where": [
     "ui/screens/DeviceLostUi.cpp",
@@ -77777,6 +78789,12 @@
    ]
   },
   {
+   "fr": "Retour vers : La Montée vers l'atelier",
+   "where": [
+    "data/raids/horloger/montee/armory_lair.json"
+   ]
+  },
+  {
    "fr": "Retour vers : La Serre d'Avant",
    "where": [
     "data/raids/horloger/serre/armory_lair.json"
@@ -78402,6 +79420,13 @@
     "data/raids/essais/jardinier/zone_1.json",
     "data/raids/horloger/serre/zone_2.json",
     "game/raid/JardinierRoutine.h"
+   ]
+  },
+  {
+   "fr": "Ronces de la croissance",
+   "where": [
+    "data/raids/essais/innomme/zone_1.json",
+    "data/raids/horloger/montee/zone_2.json"
    ]
   },
   {
@@ -80997,6 +82022,12 @@
    ]
   },
   {
+   "fr": "Sablier",
+   "where": [
+    "game/raid/bots/TacticInnomme.cpp"
+   ]
+  },
+  {
    "fr": "Sablier du Colosse",
    "where": [
     "data/enemies/colosse_givre_sablier.json"
@@ -81896,6 +82927,12 @@
    ]
   },
   {
+   "fr": "Sceau {0}",
+   "where": [
+    "game/raid/bots/TacticInnomme.cpp"
+   ]
+  },
+  {
    "fr": "Sceaux : aucun raccourci ne contourne un checkpoint",
    "where": [
     "editors/level_editor/LevelEditorCampaign.cpp"
@@ -81923,7 +82960,14 @@
    "fr": "scellé",
    "where": [
     "game/online/RaidRecap.cpp",
+    "game/raid/Horloger.cpp",
     "ui/screens/RaidTitanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Scellée",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
    ]
   },
   {
@@ -82169,7 +83213,19 @@
    ]
   },
   {
+   "fr": "Se débloque quand l'Innommé est repoussé.",
+   "where": [
+    "ui/screens/FilmCatalog.cpp"
+   ]
+  },
+  {
    "fr": "Se débloque à sa première projection (CLANS › RAIDS).",
+   "where": [
+    "ui/screens/FilmCatalog.cpp"
+   ]
+  },
+  {
+   "fr": "Se débloque à sa première projection, en haut de la Montée vers l'atelier.",
    "where": [
     "ui/screens/FilmCatalog.cpp"
    ]
@@ -82280,6 +83336,14 @@
    "fr": "Secondaire",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Seconde effacée",
+   "where": [
+    "data/raids/essais/innomme/zone_1.json",
+    "data/raids/horloger/montee/zone_2.json",
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -84064,6 +85128,18 @@
    ]
   },
   {
+   "fr": "Six gardiens tombés (test)",
+   "where": [
+    "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "Six mondes remis en marche… Il ne reste plus que la mienne.",
+   "where": [
+    "data/raids/horloger_innomme_generique.json"
+   ]
+  },
+  {
    "fr": "Six récompenses au plus par défi.",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -84712,6 +85788,12 @@
    "fr": "Son import serait refusé :",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Son manteau s'ouvre sur des fragments de mondes : il prend la loi du troisième monde réparé.",
+   "where": [
+    "data/enemies/innomme.json"
    ]
   },
   {
@@ -88730,13 +89812,15 @@
   {
    "fr": "Tenaille est",
    "where": [
-    "game/raid/bots/TacticForgeron.cpp"
+    "game/raid/bots/TacticForgeron.cpp",
+    "game/raid/bots/TacticInnomme.cpp"
    ]
   },
   {
    "fr": "Tenaille ouest",
    "where": [
-    "game/raid/bots/TacticForgeron.cpp"
+    "game/raid/bots/TacticForgeron.cpp",
+    "game/raid/bots/TacticInnomme.cpp"
    ]
   },
   {
@@ -88761,6 +89845,12 @@
    "fr": "tenez les cases sûres du cadran",
    "where": [
     "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Tenez {0} colonnes ensemble pour les relever.",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -89665,6 +90755,7 @@
     "data/raids/asterion/torse/zone_8.json",
     "data/raids/essais/colosse/zone_1.json",
     "data/raids/essais/forgeron/zone_1.json",
+    "data/raids/essais/innomme/zone_1.json",
     "data/raids/essais/jardinier/zone_1.json",
     "data/raids/essais/pelerin/zone_1.json",
     "data/raids/essais/sentinelle/zone_1.json",
@@ -89677,6 +90768,9 @@
     "data/raids/horloger/glacier/armory_lair.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/glacier/zone_2.json",
+    "data/raids/horloger/montee/armory_lair.json",
+    "data/raids/horloger/montee/zone_1.json",
+    "data/raids/horloger/montee/zone_2.json",
     "data/raids/horloger/ruines/armory_lair.json",
     "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/ruines/zone_2.json",
@@ -90213,6 +91307,12 @@
    "fr": "Tibia",
    "where": [
     "data/raids/asterion/jambe_gauche/branch.json"
+   ]
+  },
+  {
+   "fr": "Tic. Tac.",
+   "where": [
+    "data/raids/horloger_innomme_generique.json"
    ]
   },
   {
@@ -91216,6 +92316,12 @@
    ]
   },
   {
+   "fr": "Tous les groupes l'ont fait reculer derrière la montre. L'Horloger referme la fenêtre.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Tous les joueurs ({0})",
    "where": [
     "ui/screens/AdminGifts.cpp"
@@ -91240,6 +92346,7 @@
     "data/raids/horloger/cadran/armory_lair.json",
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/glacier/armory_lair.json",
+    "data/raids/horloger/montee/armory_lair.json",
     "data/raids/horloger/ruines/armory_lair.json",
     "data/raids/horloger/serre/armory_lair.json"
    ]
@@ -95100,6 +96207,12 @@
    ]
   },
   {
+   "fr": "Une main de l'Innommé qui sort de l'ombre pour effacer un mécanisme de la montre : brisez-la avant qu'elle l'efface.",
+   "where": [
+    "data/enemies/innomme_main.json"
+   ]
+  },
+  {
    "fr": "Une manœuvre mémorisée avec la situation où elle marche, réutilisable dans tous les niveaux.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -95146,6 +96259,12 @@
    "where": [
     "data/raids/horloger_body.json",
     "server/src/raids.ts"
+   ]
+  },
+  {
+   "fr": "Une montée dans le mouvement de la montre : les six lois du temps, sans embuscade",
+   "where": [
+    "data/raids/horloger/montee/branch.json"
    ]
   },
   {
@@ -97747,6 +98866,12 @@
    ]
   },
   {
+   "fr": "Vestiaire de l'arène : ajustez vos pouvoirs pour L'Innommé. Sautez sur une tablette ; quatre au plus.",
+   "where": [
+    "data/raids/horloger/montee/armory_lair.json"
+   ]
+  },
+  {
    "fr": "Vestiaire de l'arène : ajustez vos pouvoirs pour La Sentinelle. Sautez sur une tablette ; quatre au plus.",
    "where": [
     "data/raids/horloger/cadran/armory_lair.json"
@@ -97797,6 +98922,7 @@
   {
    "fr": "VICTOIRE",
    "where": [
+    "data/raids/horloger_innomme_victoire.json",
     "ui/screens/RaidEndScene.cpp"
    ]
   },
@@ -97820,6 +98946,12 @@
    "fr": "Victoire : Asterion est tombé",
    "where": [
     "game/online/Raids.cpp",
+    "server/src/raidMap.ts"
+   ]
+  },
+  {
+   "fr": "Victoire : l'Innommé est repoussé",
+   "where": [
     "server/src/raidMap.ts"
    ]
   },
@@ -99515,6 +100647,14 @@
    ]
   },
   {
+   "fr": "Vous avez donc réussi à remonter jusqu'ici…",
+   "where": [
+    "data/raids/essais/innomme/zone_1.json",
+    "data/raids/horloger/montee/zone_2.json",
+    "data/raids/horloger_innomme_revelation.json"
+   ]
+  },
+  {
    "fr": "Vous avez déjà publié ce commentaire.",
    "where": [
     "server/src/workshop.ts"
@@ -99530,6 +100670,14 @@
    "fr": "Vous avez déjà {0} candidatures en attente : retirez-en une d'abord.",
    "where": [
     "server/src/clans.ts"
+   ]
+  },
+  {
+   "fr": "Vous avez détruit mes six Gardiens.",
+   "where": [
+    "data/raids/essais/innomme/zone_1.json",
+    "data/raids/horloger/montee/zone_2.json",
+    "data/raids/horloger_innomme_revelation.json"
    ]
   },
   {
@@ -102000,6 +103148,12 @@
    "fr": "{0} : l'empreinte doit changer avec ses objets.",
    "where": [
     "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
+   "fr": "{0} : la dernière seconde.",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -105575,7 +106729,7 @@
    ]
   },
   {
-   "fr": "{0} s'ouvre quand les six gardiens sont tombés ({1} / {2}) — prochaine version.",
+   "fr": "{0} s'ouvre quand les six gardiens sont tombés ({1} / {2}).",
    "where": [
     "server/src/raidHorloger.ts"
    ]
@@ -108333,6 +109487,12 @@
    ]
   },
   {
+   "fr": "À SUIVRE.",
+   "where": [
+    "data/raids/horloger_innomme_generique.json"
+   ]
+  },
+  {
    "fr": "À terre",
    "where": [
     "ui/screens/PauseMenu.cpp"
@@ -109165,6 +110325,13 @@
    ]
   },
   {
+   "fr": "Écho de la boucle",
+   "where": [
+    "data/raids/essais/innomme/zone_1.json",
+    "data/raids/horloger/montee/zone_2.json"
+   ]
+  },
+  {
    "fr": "Écho de Nova",
    "where": [
     "game/levels/ObjectTypes.cpp",
@@ -109426,6 +110593,12 @@
     "data/enemies/howling_wyrm.json",
     "data/raids/asterion/bras_gauche/zone_8.json",
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Éclats de mondes",
+   "where": [
+    "data/enemies/innomme.json"
    ]
   },
   {
@@ -110555,6 +111728,7 @@
    "fr": "Étoiles chercheuses",
    "where": [
     "data/enemies/echo_nyxara.json",
+    "data/enemies/innomme.json",
     "data/enemies/nyxara.json"
    ]
   },

@@ -83,6 +83,7 @@
 #include "game/raid/RaidRun.h"
 #include "game/raid/AsterionHeartRoutine.h"
 #include "ui/screens/AsterionFilm.h"
+#include "ui/screens/HorlogerFilm.h"
 #include "game/raid/RaidTest.h"
 #include "game/raid/RaidSimulation.h"
 #include "game/raid/RaidTestRelay.h"
@@ -363,7 +364,10 @@ public:
         if (chat_.open) g_.ui.stopEditing();  // 2.95: the text input never outlives the screen
         // Raid 2 (docs/HORLOGER.md): an administrator's local test of a world: what it did there stays for the session (the
         // Dôme shows its repair, the next test of the world starts from it). Never sent.
-        if (test_ && run_ && branch_ && branch_->horloger()) raid::localMasks()[branch_->part] |= run_->mask();
+        if (test_ && run_ && branch_ && branch_->horloger()) {
+            raid::localMasks()[branch_->part] |= run_->mask();
+            raid::noteLocalRepair(branch_->part, branch_->repaired(raid::localMasks()[branch_->part]));  // l'Innommé's order
+        }
         g_.app.input().clearPowerSlotKeys();
         g_.app.input().setBindings(g_.settings.input);
     }
@@ -397,6 +401,7 @@ public:
         ownRun_ = std::make_unique<raid::RaidRun>(ws, *branch_, go.players);
         ownRun_->setDifficulty(difficulty);  // titan 13: the same on every computer of the instance
         ownRun_->setRuleSeed(raid::RaidRun::ruleSeedOf(go.seed));  // le Cadran: its rooms' rules, the same for the whole instance
+        ownRun_->setWorldOrder(entry_.order);  // raid « L'Horloger »: l'Innommé's phases (the server's order of repair)
         run_ = ownRun_.get();
         watchedRun_ = nullptr;  // 2.75.5: a new run: what it holds once caught up is no news
         run_->setCameraFollow(watchSeat_ >= 0 ? watchSeat_ : local_);  // 2.75: a spectator follows the player watched
@@ -460,6 +465,8 @@ public:
             c.invincible = testSetup_.invincible;
             if (branch_->horloger() && !relay_.on) c.state = raid::localMasks()[branch_->part];  // raid 2: the session's world
             if (!relay_.on) c.ruleSeed = testSetup_.ruleSeed;  // le Cadran: its rooms' rules, dealt for this attempt
+            if (branch_->horloger() && !relay_.on)
+                if (const raid::Horloger* h = raid::Horloger::builtin()) c.order = raid::localOrder(*h);  // l'Innommé's phases
             relay_.config = c;
         }
         session_ = raid::buildZoneTest(ws, c);
@@ -988,6 +995,14 @@ public:
         victoryPlayed_ = true;
         overPlayed_ = true;  // §43: the raid is over
         outcome_ = "victoire";
+        if (branch_ && branch_->horloger()) {
+            // Raid « L'Horloger »: l'Innommé pushed back behind the watch (never destroyed), written once for everyone; its film
+            // (and the scene after the credits), then the end screen.
+            notify("MONDE · L'Innommé est repoussé", "Tous les groupes l'ont fait reculer derrière la montre. L'Horloger referme la fenêtre.", kGold,
+                   raidmenu::Section::Titan, nullptr);
+            horlogerfilm::playVictory(g_, true, endAfter());
+            return;
+        }
         // 2.75.5: the world's event in the journal (the film, the end of the raid, stays as it was).
         notify("MONDE · Asterion est tombé", "Le Cœur a cédé sous les coups de tous les groupes.", kGold, raidmenu::Section::Titan, nullptr);
         // §43: then « Le Balancier » with the clans of the fall at the server's time (a test: from its start), then the end
@@ -1030,8 +1045,10 @@ public:
         }
         overPlayed_ = true;
         outcome_ = outcome;
+        const bool horloger = branch_ && branch_->horloger();
         notify(outcome == "defaite_temps" ? "DÉFAITE · Temps écoulé" : "DÉFAITE · Tous les groupes sont éliminés",
-               outcome == "defaite_temps" ? "Le Cœur d'Asterion est encore debout à la fin du raid." : "Plus aucun groupe en jeu pour reprendre les zones.",
+               outcome == "defaite_temps" ? (horloger ? std::string("L'Innommé est encore debout à la fin du raid.") : std::string("Le Cœur d'Asterion est encore debout à la fin du raid."))
+                                          : std::string("Plus aucun groupe en jeu pour reprendre les zones."),
                Color{255, 120, 120, 255}, raidmenu::Section::Titan, "sounds/player_death.wav");
         asterionfilm::playDefeat(g_, true, endAfter());
     }
@@ -1359,6 +1376,13 @@ public:
 
     void updateGame(float dt) {
         if (!run_ || catching_) return;
+        // 2.134: raid 2's end: the Horloger's revelation, then the Innommé's apparition, at this player's first entry into
+        // the workshop (zone 2 of the Montée), once (HorlogerFilm::playArrival). Online the raid goes on under them; a
+        // local test waits.
+        if (!arrivalChecked_ && !sim_ && branch_ && branch_->part == raid::kInnommePart && run_->zone() == 2 && g_.app.topScene() == this) {
+            arrivalChecked_ = true;
+            if (horlogerfilm::playArrival(g_, !test_)) return;
+        }
         GameWorld& w = run_->world();
         w.update(dt);
         hud_.update(w, dt);
@@ -4552,7 +4576,7 @@ public:
         // The zone's ambushes that are not an objective themselves (in the level's order), its plates.
         std::vector<const CombatZoneEntity*> fights;
         for (const auto& e : w.entities())
-            if (auto* c = dynamic_cast<const CombatZoneEntity*>(e.get())) {
+            if (auto* c = dynamic_cast<const CombatZoneEntity*>(e.get()); c && c->ambush()) {  // 2.134: a boss's arena is no « Embuscade »
                 bool objective = false;  // 2.78: the ambushes of the zone before a lair are objectives, and listed here too
                 for (const raid::ZoneObjective& zo : run_->rules().objectives) {
                     const raid::ObjectiveInfo* o = branch_->objective(zo.id);
@@ -5072,6 +5096,7 @@ public:
     }
     const raid::RaidRun* watchedRun_ = nullptr;  // 2.75.5: the run whose branch is watched (its zones, its links)
     uint32_t seenZones_ = 0, seenLinks_ = 0;
+    bool arrivalChecked_ = false;  // 2.134: the Montée's arrival films considered (HorlogerFilm::playArrival)
     bool branchRead_ = false;    // 2.75.5: the branch's map read once (what was so then is no news)
     std::map<int, std::string> retake_;  // 2.75: zones to take back (a group fell there): zone → that group
     float branchAt_ = 0.0f;              // 2.75: when the branch's map is read again

@@ -1,0 +1,44 @@
+{
+ "format": "cosmic.film",
+ "version": 1,
+ "comment": "Written by tools/levelgen/raid_montee.py (write_films): a film of the end of raid 2 (docs/HORLOGER.md): the victory, written once for every group: the Nameless pushed back behind the watch (never destroyed). Its scenes are in horloger_innomme_scenes.json. Never edit by hand.",
+ "boss": "horloger",
+ "kind": "film",
+ "title": "L'INNOMMÉ REPOUSSÉ",
+ "color": "#ffd27a",
+ "accent": "#c8a0ff",
+ "music": "music/mecanisme_balancier.ogg",
+ "scenes": "raids/horloger_innomme_scenes.json",
+ "shots": [
+  {
+   "scene": "recul",
+   "duration": 7.0,
+   "text": "Pris dans le temps par tous les groupes à la fois, l'Innommé recule."
+  },
+  {
+   "scene": "manipulations",
+   "duration": 8.0,
+   "text": "L'Horloger referme la fenêtre de ses quatre bras. Derrière la montre, l'ombre attend."
+  },
+  {
+   "scene": "victoire",
+   "duration": 7.0,
+   "text": "",
+   "titles": [
+    {
+     "t": 0.6,
+     "to": 6.8,
+     "text": "VICTOIRE",
+     "pos": [
+      0.5,
+      0.36
+     ],
+     "width": 0.84,
+     "size": 60,
+     "color": "#ffd27a",
+     "subtitle": "L'Innommé est repoussé derrière la montre"
+    }
+   ]
+  }
+ ]
+}

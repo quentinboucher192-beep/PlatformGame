@@ -93,9 +93,11 @@
  ],
  "final": {
   "id": "horloger_montee",
+  "dir": "montee",
+  "open": true,
   "name": "La Montée vers l'atelier",
   "description": "Un parcours sans embuscade jusqu'à l'atelier de l'Horloger, ouvert quand les six gardiens sont tombés.",
-  "sealed": "La Montée vers l'atelier — prochaine version"
+  "sealed": "La Montée vers l'atelier — scellée jusqu'à la chute des six gardiens"
  },
  "innomme": {
   "name": "L'Innommé",
@@ -1762,5 +1764,66 @@
     }
    ]
   }
- ]
+ ],
+ "final_catalog": {
+  "id": "horloger_montee",
+  "revision": 1,
+  "raid": "horloger",
+  "branch": "horloger_montee",
+  "world": "montee",
+  "name": "LA MONTÉE VERS L'ATELIER",
+  "gigaboss": "L'Innommé",
+  "start_zone": 1,
+  "generators_needed": 0,
+  "lock_texts": {},
+  "zones": [
+   {
+    "id": 1,
+    "name": "La Montée vers l'atelier",
+    "sub": "PARCOURS FINAL · sans embuscade",
+    "x": 0,
+    "y": 0,
+    "level": "zone_1.json",
+    "inside": "Une montée dans le mouvement de la montre : les six lois du temps, sans embuscade",
+    "event": "",
+    "secret": false,
+    "boss": false,
+    "groups_required": 1,
+    "minutes": 6
+   },
+   {
+    "id": 2,
+    "name": "L'atelier de l'Horloger",
+    "sub": "COMBAT FINAL · L'Innommé",
+    "x": 1,
+    "y": 0,
+    "level": "zone_2.json",
+    "inside": "L'atelier aux horloges arrêtées, puis le combat de tous les groupes contre l'Innommé",
+    "event": "",
+    "secret": false,
+    "boss": true,
+    "groups_required": 1,
+    "minutes": 12
+   }
+  ],
+  "edges": [
+   {
+    "a": 1,
+    "b": 2,
+    "lock": "",
+    "secret": false
+   }
+  ],
+  "objectives": [
+   {
+    "id": "montee_innomme",
+    "index": 0,
+    "zone": 2,
+    "label": "Repousser l'Innommé",
+    "optional": false,
+    "role": "gigaboss",
+    "pair": ""
+   }
+  ]
+ }
 }

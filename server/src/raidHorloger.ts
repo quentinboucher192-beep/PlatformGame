@@ -4,12 +4,16 @@
 // * The Dôme — GET /raids/events/{id}/horloger: the six worlds in the order of the hours, each with its state of repair (the
 //   weight of its missions accepted for the event, for every instance of every clan: one state per world), its missions and
 //   who did them (« [TAG]·2 »), its boss (asleep, awake once the world is repaired, fallen: its shared health), the groups
-//   in it, mine; the final route (sealed until the six bosses fell) and l'Innommé.
+//   in it, mine; the final route (sealed until the six bosses fell) and l'Innommé (« scelle », « ouvert », « repousse », its
+//   shared health), the order the worlds were repaired (horloger_world_repairs: l'Innommé's phases, one per world).
 // * Entering a world — POST /raids/events/{id}/horloger/worlds/{part}/join: the instance of my group in that world (made
 //   once: the unique group/world of an instance), my place there, the relay made (its level « raid:<world> », its hash
-//   « <world revision>.<HORLOGER_REVISION>.d<difficulty> »). A closed world: 409 WORLD_CLOSED with its reason; the final
-//   route: 409 HORLOGER_FINAL_SEALED. The player is always the session's (never an id from the request), their group (the
-//   clan's players in play by groups of 8 in the order of registration, the raid leader first: groupOf).
+//   « <world revision>.<HORLOGER_REVISION>.d<difficulty> »). A closed world: 409 WORLD_CLOSED with its reason. The final
+//   route (part « horloger_montee »): 409 HORLOGER_FINAL_SEALED until the six guardians fell (counted here, never taken from
+//   the client); then its instance, the answer's `instance.order` the worlds in the order they were repaired (their index in
+//   the order of the hours: l'Innommé's phases, the same on every computer). The player is always the session's (never an id
+//   from the request), their group (the clan's players in play by groups of 8 in the order of registration, the raid leader
+//   first: groupOf).
 // * Missions — a report « mission » (raidZones.report: the consensus of the instance, as an objective, its key « o:<id> »,
 //   its value with the seats that took part) counts the mission once for the event (raid_branch_objectives); then its
 //   players (horloger_mission_players: who did which mission, the seats mapped to the players who held them), and the
@@ -17,8 +21,9 @@
 // * A world's boss — a report « world_boss » {damage} (ten-thousandths of its health this instance took): its largest part
 //   kept per instance (horloger_boss_damage, MAX), its shared health 10000 − their sum; at 10000 its fall is written once
 //   (horloger_boss_falls, and its objective in the world's state: every relay gives it). The relay of an instance in a
-//   world's arena gives its games the part of the OTHER instances (raid::HeartShared, as the Cœur d'Asterion). The arenas
-//   stay sealed in this version: the rules are ready for the bosses to come.
+//   world's arena gives its games the part of the OTHER instances (raid::HeartShared, as the Cœur d'Asterion). L'Innommé, in
+//   the final route's workshop, is one more « world_boss » (its part kept the same way, pushed back once for all: its
+//   objective then ends the raid in victory, raidMap.outcomeOf), reported only once the six guardians fell.
 //
 // Reserved to the administrators' tests while the raid is not complete (HORLOGER_PUBLIC): its events are never published,
 // so the routes answer only for an event published by the tests (vitest).
@@ -36,8 +41,10 @@ import {
     HORLOGER,
     HORLOGER_RAID,
     WORLD_CATALOGS,
+    FINAL_CATALOG,
     bossObjective,
     bossState,
+    isFinal,
     isHorlogerBranch,
     missionsOf,
     repairOf,
@@ -133,11 +140,36 @@ async function missionsBy(db: D1Database, eventId: string): Promise<Map<string, 
     return new Map(rows.map((r) => [`${r.branch}:${r.objective_id}`, r.tag ? `[${r.tag}]·${r.group_no}` : ""]));
 }
 
-/** The six guardians fallen: the final route opens (the next versions: its map, then l'Innommé). */
+/** The guardians fallen (the six worlds only, never the final route): at six, the final route opens. */
 export function fallenCount(masks: Map<string, number>): number {
     let n = 0;
     for (const c of WORLD_CATALOGS) if (bossState(c, masks.get(c.id) ?? 0) === "tombe") ++n;
     return n;
+}
+
+/** The final route open: its map exists and the six guardians fell (the six worlds of the dial, each with its catalog). */
+export function finalOpenIn(masks: Map<string, number>): boolean {
+    return !!FINAL_CATALOG && WORLD_CATALOGS.length >= HORLOGER.worlds.length && fallenCount(masks) >= HORLOGER.worlds.length;
+}
+
+/** L'Innommé: « scelle » until the final route opens, « ouvert » then, « repousse » once its fall is written (once for all). */
+export function innommeState(masks: Map<string, number>, finalMask: number): "scelle" | "ouvert" | "repousse" {
+    const b = FINAL_CATALOG ? bossObjective(FINAL_CATALOG) : undefined;
+    if (b && ((finalMask >>> b.index) & 1) === 1) return "repousse";
+    return finalOpenIn(masks) ? "ouvert" : "scelle";
+}
+
+/** The worlds in the order they were repaired (their index in the order of the hours), the first repair first. */
+export async function repairOrderOf(db: D1Database, eventId: string): Promise<number[]> {
+    const rows = (
+        await db.prepare("SELECT world FROM horloger_world_repairs WHERE event_id = ?1 ORDER BY repaired_at, world").bind(eventId).all<{ world: string }>()
+    ).results;
+    const out: number[] = [];
+    for (const r of rows) {
+        const k = HORLOGER.worlds.findIndex((w) => w.id === r.world);
+        if (k >= 0 && !out.includes(k)) out.push(k);
+    }
+    return out;
 }
 
 /** GET /raids/events/{eventId}/horloger: the Dôme (see the header). A registered player, or a member of a clan taking part. */
@@ -201,14 +233,29 @@ export async function domeView(ctx: Ctx): Promise<Response> {
         });
     }
     const fallen = fallenCount(masks);
+    const finalMask = FINAL_CATALOG ? maskOfIds(FINAL_CATALOG as unknown as Catalog, done.get(FINAL_CATALOG.id) ?? []) : 0;
+    const innomme = innommeState(masks, finalMask);
+    const innommeTaken = FINAL_CATALOG && innomme === "ouvert" ? (await bossTakenOf(db, e.id, FINAL_CATALOG.id)).total : 0;
+    const order = await repairOrderOf(db, e.id);
     return json(ctx, {
         server_time: now,
         event: { id: e.id, state: raidState(e, now), raid: e.raid, ends_at: e.ends_at },
         revision: HORLOGER.revision,
         minutes: HORLOGER.minutes,
         worlds,
-        final: { id: HORLOGER.final.id, name: HORLOGER.final.name, open: fallen >= HORLOGER.worlds.length, fallen, total: HORLOGER.worlds.length, sealed: HORLOGER.final.sealed },
-        innomme: { name: HORLOGER.innomme.name, open: false },
+        final: {
+            id: HORLOGER.final.id,
+            name: HORLOGER.final.name,
+            open: finalOpenIn(masks),
+            fallen,
+            total: HORLOGER.worlds.length,
+            sealed: HORLOGER.final.sealed,
+            groups: counts.find((x) => x.branch === HORLOGER.final.id)?.n ?? 0,
+            mine: !!placed && placed.branch === HORLOGER.final.id,
+        },
+        innomme: { name: HORLOGER.innomme.name, open: innomme === "ouvert", state: innomme, health: innomme === "repousse" ? 0 : BOSS_UNITS - innommeTaken },
+        // L'Innommé's phases: one per world, in the order they were repaired (their parts).
+        order: order.map((k) => HORLOGER.worlds[k]!.part),
         my: { registered: !!reg, clan_tag: reg?.tag ?? null, group: placed?.group_no ?? 0, instance_id: placed?.instance_id ?? null, world: placed?.branch ?? null },
     });
 }
@@ -251,16 +298,28 @@ export async function joinWorld(ctx: Ctx): Promise<Response> {
     if (!reg) throw Errors.forbidden("RAID_NOT_REGISTERED", "Inscrivez-vous au raid pour y combattre.");
     await requireEntry(db, e, me);
     const part = ctx.params.part ?? "";
+    let c: WorldCatalog | undefined;
+    let extra: Record<string, unknown> = {};
     if (part === HORLOGER.final.id) {
-        const fallen = fallenCount(worldMasks(await doneOf(db, e.id)));
-        throw Errors.conflict("HORLOGER_FINAL_SEALED", `${HORLOGER.final.name} s'ouvre quand les six gardiens sont tombés (${fallen} / ${HORLOGER.worlds.length}) — prochaine version.`, {
-            fallen,
-        });
+        // The final route: open once the six guardians fell (counted here from the event's state, never from the client).
+        const done = await doneOf(db, e.id);
+        const masks = worldMasks(done);
+        const fallen = fallenCount(masks);
+        if (!finalOpenIn(masks))
+            throw Errors.conflict("HORLOGER_FINAL_SEALED", `${HORLOGER.final.name} s'ouvre quand les six gardiens sont tombés (${fallen} / ${HORLOGER.worlds.length}).`, {
+                fallen,
+            });
+        const finalMask = maskOfIds(FINAL_CATALOG as unknown as Catalog, done.get(FINAL_CATALOG!.id) ?? []);
+        if (innommeState(masks, finalMask) === "repousse") throw Errors.conflict("HORLOGER_INNOMME_PUSHED", "L'Innommé est déjà repoussé derrière la montre.");
+        c = FINAL_CATALOG!;
+        // L'Innommé's phases, the same on every computer of the instance: the worlds in the order they were repaired.
+        extra = { order: await repairOrderOf(db, e.id) };
+    } else {
+        const w = worldOf(part);
+        if (!w) throw Errors.notFound("WORLD_NOT_FOUND", "Ce monde de l'Horloger n'existe pas.");
+        c = worldCatalog(w.id);
+        if (!c || !w.open) throw Errors.conflict("WORLD_CLOSED", `${w.name} est fermé : ${w.reason}`, { reason: w.reason });
     }
-    const w = worldOf(part);
-    if (!w) throw Errors.notFound("WORLD_NOT_FOUND", "Ce monde de l'Horloger n'existe pas.");
-    const c = worldCatalog(w.id);
-    if (!c || !w.open) throw Errors.conflict("WORLD_CLOSED", `${w.name} est fermé : ${w.reason}`, { reason: w.reason });
     const group = await groupOf(db, e.id, reg.clan_id, me);
     await db
         .prepare(
@@ -277,14 +336,19 @@ export async function joinWorld(ctx: Ctx): Promise<Response> {
     if (inst.wiped_zone != null) throw Errors.conflict("INSTANCE_WIPED", "Votre groupe a été éliminé dans ce monde : il ne peut plus que regarder.");
     if (!(await putIn(db, e.id, reg.clan_id, me, inst as never, null, "choix")))
         throw Errors.conflict("INSTANCE_FULL", "Votre groupe a déjà 8 joueurs dans ce monde.");
-    return enter(ctx, e as never, inst as never, me);
+    return enter(ctx, e as never, inst as never, me, false, false, extra);
 }
 
-/** Plausibility of a report « world_boss »: the world's arena, the world repaired, a pace a group can keep. "" when plausible. */
-export function bossReportProblem(c: WorldCatalog, zone: number, mask: number, damage: number, tick: number): string {
+/**
+ * Plausibility of a report « world_boss »: the world's arena, the world repaired (the final route: the six guardians fallen,
+ * `finalOpen`), a pace a group can keep. "" when plausible.
+ */
+export function bossReportProblem(c: WorldCatalog, zone: number, mask: number, damage: number, tick: number, finalOpen = false): string {
     const arena = c.zones.find((z) => z.boss)?.id ?? 0;
-    if (zone !== arena) return "le gardien du monde n'est pas dans cette zone";
-    if (!repairedIn(c, mask)) return "le monde n'est pas réparé : son gardien dort encore";
+    if (zone !== arena) return isFinal(c.id) ? "l'Innommé n'est pas dans cette zone" : "le gardien du monde n'est pas dans cette zone";
+    if (isFinal(c.id)) {
+        if (!finalOpen) return "les six gardiens ne sont pas tombés : l'Innommé est scellé";
+    } else if (!repairedIn(c, mask)) return "le monde n'est pas réparé : son gardien dort encore";
     if (damage > Math.ceil((tick * BOSS_UNITS) / (120 * 60)) + 100) return "dégâts au gardien impossibles";
     return "";
 }
@@ -312,7 +376,9 @@ export async function storeBossDamage(db: D1Database, e: { id: string }, c: Worl
             .bind(e.id, c.id, b.id, instanceId, now)
             .run();
     if (fell.meta.changes > 0) {
-        await journal(db, e.id, "info", "horloger_boss_fallen", `${c.gigaboss} est tombé : une seule fois pour tous les groupes.`, { world: c.id }, null, `boss:${c.id}`);
+        if (isFinal(c.id))
+            await journal(db, e.id, "info", "horloger_innomme_pushed", "L'Innommé est repoussé derrière la montre : une seule fois pour tous les groupes.", { world: c.id }, null, `boss:${c.id}`);
+        else await journal(db, e.id, "info", "horloger_boss_fallen", `${c.gigaboss} est tombé : une seule fois pour tous les groupes.`, { world: c.id }, null, `boss:${c.id}`);
         return true;
     }
     return false;

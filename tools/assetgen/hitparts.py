@@ -445,7 +445,7 @@ AWAITING = ('bibliothecaire',)
 # The gigaboss of the Horloger whose fight is coded and whose « rig » parts their own generator writes (boss_o_kit.boss_outputs,
 # with this tool's very functions: each pixel keeps the part it was drawn for; its --check keeps them): data/enemies names them
 # with the profile « rig » and the roles of their parts; this tool leaves them as their generator writes them.
-KIT_RIGS = ('colosse_givre', 'forgeron_fourneau', 'pelerin', 'sentinelle_cadran')
+KIT_RIGS = ('colosse_givre', 'forgeron_fourneau', 'pelerin', 'sentinelle_cadran', 'innomme')  # innomme: tools/assetgen/characters/boss_o_innomme.py
 RIG_REACH = 4  # px: how far the parts reach over what the label run does not draw (outlines, effects)
 
 

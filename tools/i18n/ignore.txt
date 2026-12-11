@@ -537,3 +537,12 @@ heure
 minute
 rebours
 ronces
+innomme
+montee_innomme
+lois
+colonne
+immobile
+page
+sceau
+tend
+travaille

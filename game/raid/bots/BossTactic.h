@@ -132,6 +132,7 @@ std::unique_ptr<BossTactic> makeJardinierTactic();  // raid « L'Horloger » (do
 std::unique_ptr<BossTactic> makeForgeronTactic();   // raid « L'Horloger »: la Forge en Boucle
 std::unique_ptr<BossTactic> makeSentinelleTactic(); // raid « L'Horloger »: le Cadran Central
 std::unique_ptr<BossTactic> makeColosseTactic();    // raid « L'Horloger » (docs/HORLOGER.md)
+std::unique_ptr<BossTactic> makeInnommeTactic();    // raid « L'Horloger »: l'Innommé, the last fight
 std::unique_ptr<BossTactic> makePelerinTactic();    // raid « L'Horloger »: les Ruines d'Aethra
 
 }  // namespace cosmic::raid::bots

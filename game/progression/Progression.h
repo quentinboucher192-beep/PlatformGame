@@ -68,6 +68,10 @@ public:
     /// migration keeps both sides' (ProgressMerge).
     std::vector<std::string> asterionIntroEvents;
     static constexpr size_t kIntroEventsKept = 32;
+    /// 2.134: the films of raid 2's end (ui/screens/HorlogerFilm), one bit each in the order of horlogerfilm::ids()
+    /// (1 the revelation, 2 the apparition, 4 the victory, 8 after the credits): shown once to this player, then in the
+    /// Collection. Never lost by a copy or a migration (ProgressMerge: either side's).
+    int horlogerFilms = 0;
     bool unlockAll = false;  // from the settings: every level is playable (testing)
 
     Json toJson() const;

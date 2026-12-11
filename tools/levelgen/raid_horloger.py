@@ -111,7 +111,7 @@ CLOSED_REASON = ("Sa carte arrive avec les mécanismes d'horlogerie de la procha
 FINAL = ("horloger_montee", ("La Montée vers l'atelier", "The Climb to the Workshop"),
          ("Un parcours sans embuscade jusqu'à l'atelier de l'Horloger, ouvert quand les six gardiens sont tombés.",
           "A route without ambushes up to the Clockmaker's workshop, open once the six guardians have fallen."),
-         ("La Montée vers l'atelier — prochaine version", "The Climb to the Workshop — next version"))
+         ("La Montée vers l'atelier — scellée jusqu'à la chute des six gardiens", "The Climb to the Workshop — sealed until the six guardians fall"))
 INNOMME = (("L'Innommé", "The Nameless"),
            ("Le vrai maître : une entité hors du temps qui sort du dôme. Combattu par tous les groupes ensemble.",
             "The true master: an entity out of time that comes out of the dome. Fought by every group together."))
@@ -2089,7 +2089,7 @@ def world_catalog(spec, minutes, missions=()):
             "objectives": objectives}
 
 
-def raid_catalog(open_parts):
+def raid_catalog(open_parts, final_open=False):
     worlds = []
     for part, folder, hour, name, law, calm, boss, enemy, colour in WORLDS:
         opened = part in open_parts
@@ -2102,7 +2102,8 @@ def raid_catalog(open_parts):
                        "order of the hours of its dial (open: a world whose map exists; closed: its reason), the final route and "
                        "the Nameless (sealed until the six guardians fall). Never edit by hand.",
             "name": "L'HORLOGER", "minutes": RAID_MINUTES, "worlds": worlds,
-            "final": {"id": fid, "name": tr(*fname), "description": tr(*fdesc), "sealed": tr(*flabel)},
+            # The final route's map (tools/levelgen/raid_montee.py: data/raids/horloger/montee): open once the six guardians fell.
+            "final": {"id": fid, "dir": "montee", "open": final_open, "name": tr(*fname), "description": tr(*fdesc), "sealed": tr(*flabel)},
             "innomme": {"name": tr(*INNOMME[0]), "description": tr(*INNOMME[1])}}
 
 
@@ -2483,10 +2484,15 @@ def main():
         write_film(spec, next(w for w in WORLDS if w[0] == spec.part))
         cats.append(cat)
         built.append((spec, levels))
-    raid = raid_catalog({c["branch"] for c in cats})
+    # The final route and l'Innommé (docs/HORLOGER.md « La Montée, l'Horloger et l'Innommé »): its own generator, its catalog
+    # apart from the six worlds' (the server counts the guardians fallen on `catalogs` only).
+    import raid_montee  # noqa: E402
+    final_cat, _ = raid_montee.build()
+    raid = raid_catalog({c["branch"] for c in cats}, True)
     A.write_json(os.path.join(RAID_DIR, "horloger.json"), raid)
     server = dict(raid)
     server["catalogs"] = cats
+    server["final_catalog"] = final_cat
     A.write_json(SERVER_COPY, server)
     if "--en" in sys.argv and sys.argv.index("--en") + 1 < len(sys.argv):
         A.write_english(sys.argv[sys.argv.index("--en") + 1])
