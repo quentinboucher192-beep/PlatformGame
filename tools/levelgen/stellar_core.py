@@ -9,7 +9,9 @@ centre of the system, opened once Sylvanox, Glacior and Pyralis are completed:
                                                        5 ambushes, 4 bosses, the Astrarque last
   data/levels/noyau_03.json  "Le Cœur d'une Étoile Mourante" (2.33, EXTRÊME): very hard
                                                        platforming, one life, no checkpoint, then
-                                                       the giant arena of Singularis (8 phases)
+                                                       the giant arena of Singularis (8 phases);
+                                                       2.135: under the broken shell of the dead star
+                                                       (giga_vaults.py, docs/CAMPAIGN_ARENAS.md)
 
 The rooms are the calibrated rooms of the trials (challenge.py), built with the materials and
 the enemies of the planet each zone echoes. Run from the repository root after
@@ -20,6 +22,9 @@ import os
 
 from challenge import Builder, H, HEADROOM, THEMES
 from levelkit import Level, ROOT, T, giga_powers
+from shapes import cells, rects
+import giga_vaults as GV
+from giga_vaults import Dresser
 from aethra import LEVELS as AETHRA_LEVELS, STONE as AETHRA_STONE, tile
 
 # Aethra (2.19) in the star's light: the void island's theme, on the islands' rock.
@@ -41,12 +46,53 @@ def enemy_def(eid):
 class Star(Builder):
     """A Builder whose level is on the Stellar Core and whose theme changes per zone."""
 
-    def __init__(self, level_id, name, first_theme="sylvanox", seed=7001):
+    def __init__(self, level_id, name, first_theme="sylvanox", seed=7001, height=H):
         super().__init__(first_theme)
-        self.L = Level(level_id, name, 1000, H)
+        # 2.135: the giga arenas of the campaign are taller (their vault rises above the fight).
+        self.H = height
+        self.L = Level(level_id, name, 1000, height)
         self.L.planet("noyau")
         self.rng.seed(seed)
         self.use(first_theme)
+        self.ceiling = None  # 2.135: the shape of the roof of the rooms (plan coordinates), else flat
+
+    def ground(self, x0, x1, top):
+        self.L.solid(x0, top, x1, self.H, self.th["floor"])
+
+    # ------------------------------------------------------------ 2.135: shapes of the plans
+    # The plans of the giga arenas (docs/CAMPAIGN_ARENAS.md) are drawn with the floor at 40: a point
+    # (x, y) of a plan is the tile (x + ox, y + f - 40) of the level.
+    def shape(self, poly, ox, material, collision=True, cover=0.5, cols=None, deco=False):
+        """Fills the tiles the polygon `poly` (plan coordinates, x shifted by `ox`) covers; `cols`
+        (first, last + 1) in plan columns limits it; above the level's top, nothing."""
+        dy = self.f - 40
+        tiles = cells(poly, cover, cols, (-dy, self.H - dy))
+        for (x0, y0, x1, y1) in rects(tiles):
+            self.L.solid(x0 + ox, y0 + dy, x1 + ox, y1 + dy, material, deco=deco, collision=collision)
+
+    def vault_shell(self, x0, v, door_h=8):
+        """2.135: the shell of a giga arena drawn from its plan `v` (giga_vaults): its vault (plan columns 1 to 96),
+        its two walls from the level's top down to their doors, the pieces hanging from the vault (`extras`:
+        polygon, material, collision; never over the vault itself)."""
+        L, f, W = self.L, self.f, self.GIANT_W
+        dy = f - 40
+        rows = (-dy, self.H - dy)
+        roof = cells(v["roof"], 0.5, (1, W + 1), rows)
+        for (a, b, c, d) in rects(roof):
+            L.solid(a + x0, b + dy, c + x0, d + dy, v["roof_m"], deco=False)
+        L.solid(x0, 0, x0 + 1, f - door_h, v["wall_m"], deco=False)
+        L.solid(x0 + W + 1, 0, x0 + W + 2, f - door_h, v["wall_m"], deco=False)
+        for (poly, material, collide) in v["extras"]:
+            tiles = cells(poly, 0.4, (1, W + 1), rows) - roof
+            for (a, b, c, d) in rects(tiles):
+                L.solid(a + x0, b + dy, c + x0, d + dy, material, deco=False, collision=collide)
+
+    def roof(self, x0, x1, bottom):
+        if self.ceiling is None:
+            return super().roof(x0, x1, bottom)
+        # The rooms' roof follows the plan's ceiling (its bottom at 26 = f - HEADROOM, flat elsewhere).
+        poly, material = self.ceiling
+        self.shape(poly, 0, material, cols=(x0, x1))
 
     CP_NAMES = []
 
@@ -160,7 +206,8 @@ class Star(Builder):
     GIANT_ORBIT = (48, 12, 10, 6)  # centre x, h, radii (tiles)
     GIANT_ORBS = [(3, 18, 10), (5, 48, 23), (7, 78, 10)]  # phase, x, h of the ledge it rests on
 
-    def giant_arena(self, boss, music=""):
+    def giant_arena(self, boss, music="", vault=None):
+        """2.135: `vault` (giga_vaults): the arena's own vault and scenery instead of the flat roof."""
         L, f = self.L, self.f
         x0 = self.x
         X = x0 + 1                      # first inside column
@@ -169,9 +216,12 @@ class Star(Builder):
         ledge = "sanctum_ledge"
         b0, b1 = self.GIANT_BASIN
         # Shell of the arena: roof, walls with their doors, the side floors that stay, the basin.
-        self.roof(x0, X + W + 1, f - Hh)
-        L.solid(x0, f - Hh, x0 + 1, f - door_h, self.th["accent"], deco=False)
-        L.solid(X + W, f - Hh, X + W + 1, f - door_h, self.th["accent"], deco=False)
+        if vault:
+            self.vault_shell(x0, vault, door_h)
+        else:
+            self.roof(x0, X + W + 1, f - Hh)
+            L.solid(x0, f - Hh, x0 + 1, f - door_h, self.th["accent"], deco=False)
+            L.solid(X + W, f - Hh, X + W + 1, f - door_h, self.th["accent"], deco=False)
         left = L.door(x0, f - door_h, door_h, open_=True)
         right = L.door(X + W, f - door_h, door_h, open_=False)
         self.ground(x0, X + b0, f)
@@ -215,6 +265,9 @@ class Star(Builder):
         L.combat(X, f - Hh, X + W, f + 4, doors=left + "," + right, waves=bid, lock=False,
                  music=music or L.data.get("bossMusic", ""))
         L.data["objects"][-1]["props"]["announce"] = False
+        if vault:
+            # The camera of the fight sees the vault, up to the level's top (display only).
+            L.data["objects"][-1]["props"]["viewAbove"] = (f - Hh) * T - 24
         for (lx, lh, col) in ((10, 26, "#ffd98a"), (48, 30, "#fff1c9"), (86, 26, "#ffd98a"), (30, 8, "#ff7ad2"),
                               (66, 8, "#ff7ad2")):
             L.light(X + lx, f - lh, col, 160, flicker=0.08)
@@ -239,6 +292,8 @@ class Star(Builder):
                                       {"type": "hint", "params": {"text": "L'étoile morte s'éteint. La sortie est ouverte.",
                                                                  "duration": 4}}],
                 delay=1.5, name="Singularis vaincu")
+        if vault:
+            vault["arena"](Dresser(self, x0))
         self.x = X + W + 1
         return bid
 
@@ -263,10 +318,10 @@ class Star(Builder):
         L.sign(self.x + 4, self.f, exit_text)
         L.exit(self.x + 10, self.f)
         self.light(self.x + 10, self.f - 5)
-        L.solid(self.x + 16, 0, self.x + 17, H, self.th["floor"])
+        L.solid(self.x + 16, 0, self.x + 17, self.H, self.th["floor"])
         width = self.x + 17
-        L.data["bounds"] = [0, 0, width * T, H * T]
-        L.data["killY"] = (H - 1) * T
+        L.data["bounds"] = [0, 0, width * T, self.H * T]
+        L.data["killY"] = (self.H - 1) * T
         return width
 
     def opening(self, text):
@@ -274,7 +329,7 @@ class Star(Builder):
         self.start_floor = self.f
         self.ground(0, 14, self.f)
         self.roof(0, 14, self.f - HEADROOM)
-        L.solid(0, 0, 1, H, self.th["floor"])
+        L.solid(0, 0, 1, self.H, self.th["floor"])
         L.start(4, self.f)
         L.sign(9, self.f, text)
         L.light(6, self.f - 5, "#ffd98a", 90, flicker=0.1)
@@ -410,19 +465,28 @@ def final_level():
 
 
 # ---------------------------------------------------------------- the dying star (2.33)
+# 2.135: the light of the dying star, red and ember through the broken shell (display only).
+SHELL_TINTS = {"sky.png": "#d08a6a", "far.png": "#b07058", "mid.png": "#905848", "abyss.png": "#e09060",
+               "near.png": "#6a3a30", "fg_motes.png": "#ffc890c0"}
+
+
 def dying_star():
     # 2.34.1: only the fight, as L'Arène des Échos with this one guardian: the choice of the
     # powers, then the giant arena (no platforming before it).
-    b = Star("noyau_03", "Le Cœur d'une Étoile Mourante", "pyralis", seed=7301)
+    b = Star("noyau_03", "Le Cœur d'une Étoile Mourante", "pyralis", seed=7301, height=GV.HEIGHT)
     L, d = b.L, b.L.data
     d["description"] = ("Au fond de l'étoile, un cœur mort s'est éveillé : Singularis et ses huit phases, "
                         "dans une arène géante. Une seule vie, aucun checkpoint.")
     d["difficulty"] = 5
     # EXTRÊME: one life (the challenge mode below allows no death) and a race online.
     d["extreme"] = True
-    b.f = 40
+    # 2.135: the shell of the dead star (giga_vaults.singularis): broken, its collapsed heart seen through it.
+    b.f = GV.FLOOR
+    v = GV.singularis()
+    GV.backdrop(d, "noyau", SHELL_TINTS, "#a04a28", "#b090a0", "#060104")
     b.use("aethra")
-    b.th.update(floor="obsidian", roof="obsidian", accent="obsidian")  # the dead star's crust
+    b.th.update(floor=v["floor_m"], roof=v["ceil_m"], accent=v["wall_m"])  # the dead star's crust
+    b.ceiling = (v["ceiling"], v["ceil_m"])
     b.opening("Le Cœur d'une Étoile Mourante : Singularis seul, une seule vie, aucun checkpoint. "
               "Choisissez vos quatre pouvoirs.")
     # The powers of the fight (four carried; what is left stays here; dash, grapple, glide and
@@ -430,8 +494,9 @@ def dying_star():
     # 2.50: every power of the game (giga boss arenas), the records of revision 9 kept.
     b.tablets(giga_powers("noyau_03"))
     b.zone_sign("Singularis, le Cœur Effondré.")
+    v["room"](Dresser(b, 0))
     b.rooms.append({"type": "boss", "x": b.x, "floor": b.f, "boss": "singularis"})
-    b.giant_arena("singularis", music="music/singularis_boss.ogg")
+    b.giant_arena("singularis", music="music/singularis_boss.ogg", vault=v)
     width = b.finish("L'étoile morte s'est éteinte. Le système respire.")
     # Reference: about six minutes of fight.
     ref = 360
@@ -442,7 +507,8 @@ def dying_star():
                  "L'ÉTOILE S'ÉTEINT")
     # 2.34.1: the fight alone (a new version of the level: its rankings start again). 2.50:
     # every power (revision 10), the records of revision 9 kept (data/levels/kept_records.json).
-    d["metadata"] = {"generator": "tools/levelgen/stellar_core.py", "revision": 10, "rooms": b.rooms, "noHealing": True}
+    # 2.135: the arena in its own shape (revision 11): its rankings start again.
+    d["metadata"] = {"generator": "tools/levelgen/stellar_core.py", "revision": 11, "rooms": b.rooms, "noHealing": True}
     L.save(os.path.join(ROOT, "data/levels/noyau_03.json"))
     return width
 

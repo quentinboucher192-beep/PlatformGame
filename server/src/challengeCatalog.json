@@ -121,7 +121,7 @@
    "planet": "confins",
    "order": 1,
    "last": false,
-   "revision": 11,
+   "revision": 12,
    "slots": 4,
    "start_powers": [
     "dash",
@@ -153,14 +153,14 @@
    "silver_ms": 432000,
    "gold_ms": 360000,
    "auto": false,
-   "content_hash": "c0ca1da0c91a84570d918fd916ffe92aa62882e83d3b0c07199e4a3efe2079ad"
+   "content_hash": "43e71c9fe9320cfb1a41534469b7ea9948156881e53dbd062ac63095599388be"
   },
   "confins_02": {
    "name": "Le Cœur de Pierre",
    "planet": "confins",
    "order": 2,
    "last": false,
-   "revision": 11,
+   "revision": 12,
    "slots": 4,
    "start_powers": [
     "dash",
@@ -192,14 +192,14 @@
    "silver_ms": 432000,
    "gold_ms": 360000,
    "auto": false,
-   "content_hash": "21d1162d2c71ddde95cca8403e8e43098f30ab30c8bff8e5e3080635cb756109"
+   "content_hash": "2fdf8c18d254295c1a2297e5e74f355ab86871e9323dd68021abc728a0bfe754"
   },
   "confins_03": {
    "name": "La Fosse des Abysses",
    "planet": "confins",
    "order": 3,
    "last": false,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
     "dash",
@@ -231,14 +231,14 @@
    "silver_ms": 432000,
    "gold_ms": 360000,
    "auto": false,
-   "content_hash": "fff5fd7d9829817c1af82d81bf3efa80cca95333c40b654d37bc19d9b383aeda"
+   "content_hash": "e664d5d06ef2383bb127a2e7675ccd8a97ed07955876bc97cf2aed1ea0d113dd"
   },
   "confins_04": {
    "name": "Le Nid de Cendres",
    "planet": "confins",
    "order": 4,
    "last": false,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
     "dash",
@@ -270,14 +270,14 @@
    "silver_ms": 432000,
    "gold_ms": 360000,
    "auto": false,
-   "content_hash": "a6bb22218b9949c22df6b1d591e840cb99c73bf02f765fb99c28622147c60feb"
+   "content_hash": "ea1cfe635c96279ae751f05a9b3dacc9ae2d97cec503aa9a976891cd0b576f3b"
   },
   "confins_05": {
    "name": "La Crypte des Noms",
    "planet": "confins",
    "order": 5,
    "last": false,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
     "dash",
@@ -309,14 +309,14 @@
    "silver_ms": 432000,
    "gold_ms": 360000,
    "auto": false,
-   "content_hash": "5753501ca419b3c143d1a2470e424bb911f0222b6f4a3e02ea867cabc6dfd133"
+   "content_hash": "55fb981af5f5dbf77452e22d6e5880b80291578e7cc8fa7846197ddfa86955c5"
   },
   "confins_06": {
    "name": "La Fonderie Engloutie",
    "planet": "confins",
    "order": 6,
    "last": false,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
     "dash",
@@ -348,7 +348,7 @@
    "silver_ms": 432000,
    "gold_ms": 360000,
    "auto": false,
-   "content_hash": "f310b3be6bba797ec74a207e72d9d15d45d94e390f4721f06b1f6f80a61b9923"
+   "content_hash": "8bd958c98f48b04677300b0d8ace733cbaf9f8d2d3b867f0c9fc3b43d9bd3d32"
   },
   "glacior_01": {
    "name": "Les Plaines de Givre",
@@ -524,7 +524,7 @@
    "planet": "noyau",
    "order": 3,
    "last": false,
-   "revision": 11,
+   "revision": 12,
    "slots": 4,
    "start_powers": [
     "dash",
@@ -556,7 +556,7 @@
    "silver_ms": 432000,
    "gold_ms": 360000,
    "auto": false,
-   "content_hash": "244a0902f7d074d70379658e13db986a3922516d1a3e43c2d2adaecfaab53a72"
+   "content_hash": "df470b5c4decc1c6d08298c71a62ec1ee474ae9cf7efd9745dd8b7c346e0a9dc"
   },
   "pyralis_01": {
    "name": "Les Forges Englouties",

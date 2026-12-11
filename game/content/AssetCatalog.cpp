@@ -341,8 +341,9 @@ Counts enemyFiles(const EnemyDefinition& d) {
 /// Name → atlas JSON of every decor sprite of the game (sprites/decor/*.json).
 std::map<std::string, std::string> decorSprites(const fs::path& assetsDir) {
     std::map<std::string, std::string> out;
+    // 2.135: confins_decor (the giga arenas of the campaign), in the order of DecorAtlas::builtinAtlases().
     for (const std::string& atlas : {std::string("sprites/decor/sylvanox_decor.json"), std::string("sprites/decor/pyralis_decor.json"),
-                                     std::string("sprites/decor/glacior_decor.json")}) {
+                                     std::string("sprites/decor/glacior_decor.json"), std::string("sprites/decor/confins_decor.json")}) {
         auto j = FileUtil::loadJson(assetsDir / Paths::fromUtf8(atlas));
         if (!j || !j->contains("sprites") || !(*j)["sprites"].is_object()) continue;
         for (auto it = (*j)["sprites"].begin(); it != (*j)["sprites"].end(); ++it) out.emplace(it.key(), atlas);  // first atlas wins, as DecorAtlas::shared()

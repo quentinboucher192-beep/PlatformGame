@@ -754,7 +754,8 @@ std::vector<ObjectTypeInfo> build() {
                    pBool("announce", "Annoncer le combat (titres)", true),
                    pBool("bossKeepsDamage", "Le boss garde ses blessures si le joueur meurt", true),
                    pStr("music", "Musique pendant le combat", "", PropType::SoundRef),
-                   pStr("skullColor", "Aspect : couleur de la tête de mort (vide = couleur de la planète)", "", PropType::Color)};
+                   pStr("skullColor", "Aspect : couleur de la tête de mort (vide = couleur de la planète)", "", PropType::Color),
+                   pFloat("viewAbove", "Caméra du boss : voûte visible au-dessus (px)", 0, 0, 640, 8)};
         t.help = "Embuscade : en entrant, les portes se ferment et les vagues arrivent ; elles se rouvrent une fois "
                  "l'arène nettoyée. La barre de progression la montre par une tête de mort, de la couleur choisie dans Aspect.";
         add(t);

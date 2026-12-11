@@ -802,6 +802,12 @@ void Enemy::render(RenderContext& ctx) const {
         renderEgg(ctx, tex, src, feet, flip);
         return;
     }
+    // 2.135: the golem's titanic leap above its arena stays out of sight where the camera shows the vault over the
+    // fight (combat_zone « viewAbove », the giga arenas of the campaign), as under the flat roof of before: it fades
+    // above its arena's roof and back as it falls in (display only).
+    float seen = 1.0f;
+    if (skyborne()) seen = std::clamp((feet.y - climbSpot_.y) / 120.0f, 0.0f, 1.0f);
+    if (seen <= 0.0f) return;
     Rect dst = anim_.destRect(feet, flip, def_.scale);
     Color tint = def_.tint;
     if (state_ == EnemyState::Dormant) tint.a = 110;
@@ -821,6 +827,7 @@ void Enemy::render(RenderContext& ctx) const {
         tint.b = static_cast<uint8_t>(tint.b * 0.68f);
     }
     tint = EnemyMechanics::tint(*this, ctx, tint);  // 2.109: out of phase, a shadow, its rage
+    tint.a = static_cast<uint8_t>(tint.a * seen);
     ctx.r.drawWorldTexture(tex, &src, dst, tint, BlendMode::Alpha, flip);
     EnemyMechanics::renderOver(*this, ctx, tex, src, dst, feet, flip);  // 2.109: its shield, plates, stun, rage
     if (hasTitan_) renderTitanFx(ctx);  // 2.58: its reactor's heat, its bare core, its restart
@@ -870,7 +877,7 @@ void Enemy::render(RenderContext& ctx) const {
     }
     if (state_ != EnemyState::Dead && state_ != EnemyState::Dormant) {
         Vec2 eye = feet + Vec2{facing * box.w * 0.2f, -box.h * 0.6f};
-        ctx.lights.add(eye, def_.lightRadius, lightColor());
+        ctx.lights.add(eye, def_.lightRadius * seen, lightColor());
     }
     if (inAshes()) renderAshes(ctx);  // 2.56: the Phénix in its ashes, its rebirth
 }

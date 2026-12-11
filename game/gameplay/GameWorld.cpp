@@ -1672,6 +1672,16 @@ void GameWorld::startBoss(Enemy& boss) {
                         zones_.wake(static_cast<int>(k), time_);
                         break;
                     }
+        // 2.135: an arena whose vault rises above its fight (the giga bosses' arenas of the campaign, combat_zone
+        // « viewAbove ») lets the camera show it: display only (the zones woken above and the boss's arena keep the
+        // arena itself).
+        for (const auto& ent : entities_)
+            if (const auto* cz = dynamic_cast<const CombatZoneEntity*>(ent.get()); cz && cz->box == *arena) {
+                const float above = std::max(0.0f, cz->object().prop<float>("viewAbove", 0.0f));
+                bossZone_->area.y -= above;
+                bossZone_->area.h += above;
+                break;
+            }
     }
     if (boss.dormant()) boss.wake(*this);
     boss.alert(*this);

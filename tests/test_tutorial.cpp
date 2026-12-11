@@ -471,25 +471,27 @@ TEST_CASE("tutorial: the levels of the campaign are untouched (no tutorial rule,
     // Their ranked fingerprints are those Cosmic Online holds (server/migrations/0113_levels_2_58_0.sql,
     // the last time the levels changed): records, replays and ghosts stay valid. 2.112 (simulation 22, ranking
     // generation 9): a new revision of every level (tools/levelgen), every ranking starts again: the fingerprints of
-    // the levels' migration of 2.112 (CosmicPlatformer --online-manifest).
+    // the levels' migration of 2.112 (CosmicPlatformer --online-manifest). 2.135: the seven arenas of the giga bosses of
+    // the campaign under their own vaults (confins_01 to confins_06, noyau_03: docs/CAMPAIGN_ARENAS.md), a new revision
+    // of each and their rankings start again: the fingerprints of the levels' migration of 2.135.
     static const std::map<std::string, std::string> ranked = {
         {"aethra_01", "8cec7fc1d88e16823e0045f8e00e96160b3a759db18999048ed51b4f89bc644e"},
         {"aethra_02", "b5296d88cf753ed6239cf6f9f31ec3a497fbe70c107303ebae8217e035c8b46d"},
         {"aethra_03", "a57b516056fc280b3c98961669208cb57d66ca9e52c728c4e060dcf246994b6a"},
         {"aethra_04", "495f448a626193acacc25153910a93f9d5e98adbc5cc02c04a5239603d443fbb"},
-        {"confins_01", "c0ca1da0c91a84570d918fd916ffe92aa62882e83d3b0c07199e4a3efe2079ad"},
-        {"confins_02", "21d1162d2c71ddde95cca8403e8e43098f30ab30c8bff8e5e3080635cb756109"},
-        {"confins_03", "fff5fd7d9829817c1af82d81bf3efa80cca95333c40b654d37bc19d9b383aeda"},
-        {"confins_04", "a6bb22218b9949c22df6b1d591e840cb99c73bf02f765fb99c28622147c60feb"},
-        {"confins_05", "5753501ca419b3c143d1a2470e424bb911f0222b6f4a3e02ea867cabc6dfd133"},
-        {"confins_06", "f310b3be6bba797ec74a207e72d9d15d45d94e390f4721f06b1f6f80a61b9923"},
+        {"confins_01", "43e71c9fe9320cfb1a41534469b7ea9948156881e53dbd062ac63095599388be"},
+        {"confins_02", "2fdf8c18d254295c1a2297e5e74f355ab86871e9323dd68021abc728a0bfe754"},
+        {"confins_03", "e664d5d06ef2383bb127a2e7675ccd8a97ed07955876bc97cf2aed1ea0d113dd"},
+        {"confins_04", "ea1cfe635c96279ae751f05a9b3dacc9ae2d97cec503aa9a976891cd0b576f3b"},
+        {"confins_05", "55fb981af5f5dbf77452e22d6e5880b80291578e7cc8fa7846197ddfa86955c5"},
+        {"confins_06", "8bd958c98f48b04677300b0d8ace733cbaf9f8d2d3b867f0c9fc3b43d9bd3d32"},
         {"glacior_01", "6f0e03f2dc71cd0a7d95a653bdd6c334336d34c776aecd9b3ac22056ec98ef8d"},
         {"glacior_02", "14f71e2cba530482ea8f3e327816a94892ed3fe1adde4ada475042ffcc215c05"},
         {"glacior_03", "692c5cbcc27f3ce7b784c39864089eb690432ee23f7f3e2622f77095edb8ac2a"},
         {"glacior_04", "26ce0ef004e7d00aace65ac118527a9dc7ecaaa3edf01d24edd39ca400d9658a"},
         {"noyau_01", "c85ef3463967d9352b0ede01517f0f85eddd3e90773718adbfae95d384b63f59"},
         {"noyau_02", "58455b51f5d87d7390c18b6fdbe963e73bf36e80a7aa3397184aedb64e4a51f1"},
-        {"noyau_03", "244a0902f7d074d70379658e13db986a3922516d1a3e43c2d2adaecfaab53a72"},
+        {"noyau_03", "df470b5c4decc1c6d08298c71a62ec1ee474ae9cf7efd9745dd8b7c346e0a9dc"},
         {"pyralis_01", "26be39300b7f912a72d837040bb16c6c74b1252a3d5f1af7e73d3d3854ebf18a"},
         {"pyralis_02", "4fbb15147374200c7a100e8deee1579312cb930439f7222424751027953f9110"},
         {"pyralis_03", "0765555e9c25fe87d05ebba8b04764673ce275676261d4dc711622b7cd8a32c4"},

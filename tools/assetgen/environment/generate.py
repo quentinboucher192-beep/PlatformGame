@@ -3,7 +3,7 @@
 
 Run from the repository root:  python3 tools/assetgen/environment/generate.py
 Optional args: names of steps to run (tiles platforms backgrounds bg_pyralis bg_glacior decor
-decor_pyralis decor_glacior ui glyphs planets banners bg_aethra aethra_planet confins_planet stories raids),
+decor_pyralis decor_glacior decor_confins ui glyphs planets banners bg_aethra aethra_planet confins_planet stories raids),
 --review to also write upscaled review sheets to /tmp/claude-0/assetreview/environment/,
 --no-validate to skip the contract checker.
 
@@ -15,6 +15,7 @@ Produces (paths relative to assets/):
   backgrounds/pyralis/{sky,far,mid,near,abyss,fg_embers}.png                  (bg_pyralis)
   backgrounds/glacior/{sky,far,mid,near,abyss,fg_icicles}.png                 (bg_glacior)
   sprites/decor/{sylvanox,pyralis,glacior}_decor.png/.json                    (decor*)
+  sprites/decor/confins_decor.png/.json (the giga arenas of the campaign, 2.135) (decor_confins)
   ui/icons_powers.png (10 icons), ui/icons_medals.png, ui/icons_hud.png       (ui)
   ui/glyphs/{xbox,playstation,generic}.png                                    (glyphs)
   ui/planets/{sylvanox,pyralis,glacior,sun,sylvanox_banner}.png, ui/map_background.png
@@ -46,6 +47,7 @@ MODULES = {
     "decor": ("decor", "generate"),
     "decor_pyralis": ("decor_pyralis", "generate"),
     "decor_glacior": ("decor_glacior", "generate"),
+    "decor_confins": ("decor_confins", "generate"),  # 2.135: the giga arenas of the campaign
     "ui": ("ui_icons", "generate"),
     "glyphs": ("glyphs", "generate"),
     "planets": ("planets", "generate"),
@@ -66,7 +68,7 @@ def load_step(name):
 
 
 ORDER = ["tiles", "platforms", "backgrounds", "bg_pyralis", "bg_glacior", "decor", "decor_pyralis",
-         "decor_glacior", "ui", "glyphs", "planets", "banners", "bg_aethra", "aethra_planet",
+         "decor_glacior", "decor_confins", "ui", "glyphs", "planets", "banners", "bg_aethra", "aethra_planet",
          "confins_planet", "stories", "raids", "raid_film"]
 
 

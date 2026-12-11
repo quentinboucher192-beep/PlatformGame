@@ -367,13 +367,17 @@ TEST_CASE("boss training: the places to appear in an arena are on firm ground, o
         if (!lv.level) return;
         for (int phase : {-1, 2, 4, 7}) CHECK(badSpots(lv, phase) == 0);
         // Positions from the arena's start (metadata.rooms, boss room: 47 tiles before 2.50, when
-        // the tablets of every power made the way to it longer).
-        float dx = 0.0f;
+        // the tablets of every power made the way to it longer) and from its floor (40 tiles before 2.135,
+        // when its vault made the level 14 tiles taller).
+        float dx = 0.0f, dy = 0.0f;
         for (const auto& r : lv.level->metadata.value("rooms", Json::array()))
-            if (r.value("type", std::string()) == "boss") dx = (r.value("x", 47.0f) - 47.0f) * 16.0f;  // 16 px tiles
-        auto onCollapsingFloor = [dx](const TrainingArena& a) {
+            if (r.value("type", std::string()) == "boss") {
+                dx = (r.value("x", 47.0f) - 47.0f) * 16.0f;  // 16 px tiles
+                dy = (r.value("floor", 40.0f) - 40.0f) * 16.0f;
+            }
+        auto onCollapsingFloor = [dx, dy](const TrainingArena& a) {
             return std::any_of(a.spots.begin(), a.spots.end(),
-                               [dx](const TrainingSpot& s) { return s.feet.x > 1120.0f + dx && s.feet.x < 1952.0f + dx && s.feet.y >= 639.0f; });
+                               [dx, dy](const TrainingSpot& s) { return s.feet.x > 1120.0f + dx && s.feet.x < 1952.0f + dx && s.feet.y >= 639.0f + dy; });
         };
         auto inSides = [dx](const TrainingArena& a) {
             return std::any_of(a.spots.begin(), a.spots.end(),

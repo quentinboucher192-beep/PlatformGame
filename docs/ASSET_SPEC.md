@@ -571,6 +571,28 @@ from their scenes by `tools/levelgen/raid_montee.py` (`--check`).
 | `hitparts/innomme*.json` | — | — | its body's parts per frame (`hitparts.py`) |
 | `ui/films/horloger_innomme_*.png` | 320x180 | — | the thumbnails of the four films (`revelation`, `apparition`, `victoire`, `generique`) in ADMINISTRATION › Films and Collection › Galerie › Films |
 
+## 20. 2.135: the arenas of the campaign's giga bosses
+
+The scenery of the seven arenas of the giga bosses of the campaign and of their rooms of tablets
+([CAMPAIGN_ARENAS.md](CAMPAIGN_ARENAS.md)), placed by `tools/levelgen/giga_vaults.py`. One decor atlas (§9 format, names
+unique across atlases, 1024 px wide), drawn by `tools/assetgen/environment/decor_confins.py`
+(`python3 generate.py decor_confins`; `validate.py` checks its names, frames, top pivots and glows), loaded after the
+three others (`DecorAtlas::builtinAtlases`, `AssetCatalog`, `tools/levelgen/levelkit.py`).
+
+* `confins_decor`:
+  * Pyrrhax: black_sun (anim 4, glow), obsidian_needle;
+  * Monolithe: geode_bands, rune_menhir (anim 6, glow), rune_glyph (anim 6, glow), geode_crystal (pivot top, glow);
+  * Kraken: porthole (glow), light_shaft (pivot top), kelp (swaying), jellyfish (anim 6, glow), wreck_mast, wreck_rib
+    (pivot top), plank_band (pivot top);
+  * Phénix: dawn_sun (anim 4, glow), nest_weave, eggshell_half (glow), nest_twig (pivot top);
+  * Liche: crypt_niche (anim 4, glow: a candle in a niche);
+  * Titan: skylight (pivot top), light_ray (pivot top), foundry_furnace (anim 6, glow), foundry_gear (anim 8),
+    foundry_ladle (pivot top, glow), molten_pour (anim 4, pivot top, glow), lattice_tower, catwalk_rail, hazard_band
+    (pivot top), catwalk_deck (pivot top);
+  * Singularis: collapsed_heart (anim 4, glow), star_prominence (anim 4, glow), shell_seam (anim 4, glow).
+* Particles (`data/effects/effects.json`, display only): `embers_rose`, `bubbles_rising`, `golden_feathers`,
+  `geode_dust`, `soul_motes`, `star_motes`.
+
 ---
 
 [← Retour à l'accueil (README)](../README.md)
