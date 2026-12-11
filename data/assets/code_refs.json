@@ -710,7 +710,8 @@
    "game/gameplay/entities/ClockworkTime.cpp": 1,
    "game/raid/ColosseRoutine.cpp": 1,
    "game/raid/ForgeronRoutine.cpp": 1,
-   "game/raid/JardinierRoutine.cpp": 2
+   "game/raid/JardinierRoutine.cpp": 2,
+   "game/raid/PelerinRoutine.cpp": 1
   },
   "sounds/story_heartbeat.wav": {
    "game/raid/HeartbreakerRoutine.cpp": 1
@@ -726,18 +727,21 @@
   },
   "sounds/story_stone.wav": {
    "game/gameplay/entities/ClockworkNature.cpp": 1,
+   "game/raid/PelerinRoutine.cpp": 3,
    "ui/screens/GiftsScene.cpp": 1
   },
   "sounds/story_tick.wav": {
    "game/gameplay/entities/ClockworkMachines.cpp": 2,
    "game/gameplay/entities/ClockworkTime.cpp": 1,
-   "game/raid/JardinierRoutine.cpp": 1
+   "game/raid/JardinierRoutine.cpp": 1,
+   "game/raid/PelerinRoutine.cpp": 2
   },
   "sounds/story_tock.wav": {
    "game/gameplay/entities/ClockworkMachines.cpp": 3,
    "game/gameplay/entities/ClockworkTime.cpp": 2,
    "game/raid/ForgeronRoutine.cpp": 1,
-   "game/raid/JardinierRoutine.cpp": 1
+   "game/raid/JardinierRoutine.cpp": 1,
+   "game/raid/PelerinRoutine.cpp": 2
   },
   "sounds/summon.wav": {
    "game/enemies/Enemy.cpp": 1,
