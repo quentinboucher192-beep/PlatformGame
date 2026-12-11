@@ -320,6 +320,18 @@ Json LevelData::toJson() const {
     return j;
 }
 
+bool LevelData::extremeOneLifeIn(const Json& j) {
+    // The same fields and the same reading as fromJson (tests/test_screen_loading.cpp compares them on every level of the game).
+    if (!j.is_object() || !jget<bool>(j, "extreme", false)) return false;
+    LevelData d;
+    if (auto t = j.find("timer"); t != j.end()) {
+        d.timerMode = timerModeFromId(jstr(*t, "mode", "limited"));
+        d.challengeMaxDeaths = std::max(0, jget<int>(*t, "challengeMaxDeaths", 0));
+    }
+    d.lives = std::clamp(jget<int>(j, "lives", 0), 0, 99);
+    return d.oneLife();
+}
+
 std::optional<LevelData> LevelData::fromJson(const Json& j, std::string* error) {
     auto fail = [&](const std::string& msg) -> std::optional<LevelData> {
         if (error) *error = msg;

@@ -187,6 +187,34 @@ plantage « rattrapé »** (« Erreur rattrapée dans une tâche de fond · std:
 GameScene.cpp:156 », avec la pile du `throw` quand `COSMIC_ASYNC` l'a lancée) ; **le jeu continue** sans ce
 résultat (au plus 5 de ces rapports par session).
 
+## Écrans sans à-coup
+
+Depuis la 2.143, les écrans de menu ne figent plus une image pour lire ou préparer ce qu'ils montrent (mesuré par les
+rapports sur un PC à carte graphique intégrée et peu de mémoire) :
+
+* **Textes** (`engine/rendering/Text.cpp`) : `measureWrapped` ne fabrique plus la texture d'un texte pour le mesurer.
+  Il prend la taille que SDL_ttf calcule avec le même découpage en lignes que le dessin (`TTF_GetStringSizeWrapped`),
+  exactement celle de la texture que `drawWrapped` fabriquera, et la garde. Une longue liste (**NOTIFICATIONS**)
+  mesure toutes ses cartes à chaque image pour le prix d'une recherche ; seules les cartes visibles sont dessinées.
+  Les textures des textes restent **60 s** après leur dernier dessin, quel que soit le nombre d'images par seconde
+  (180 images, l'ancienne règle, ne faisaient que 0,7 s à 250 images par seconde), et pèsent **48 Mo** au plus : au-delà,
+  les moins récemment dessinées partent les premières.
+* **CLASSEMENTS** : les deux images de la Terre sont décodées par une tâche de fond (le globe montre une sphère unie le
+  temps de quelques images), comme les décors des planètes derrière lui et au menu principal. L'aperçu d'un niveau
+  (`LevelThumbnails`, `ui/screens/Thumbnail.h`) est lu par une tâche de fond, dessiné au plus un par image, puis
+  gardé dans `<dossier utilisateur>/cache/thumbnails` (nommé d'après le contenu du niveau et la version du jeu) : la fois
+  suivante, il est seulement relu. Le badge **EXTRÊME** vient du catalogue du contenu (`LevelEntry::extreme`), sans
+  relire tout le niveau.
+* **Coopération** : le salon lit à l'avance, par une tâche de fond, le niveau choisi (`game/levels/LevelPreload.h`) ;
+  la partie le reprend s'il est toujours le contenu de son fichier (même fichier, même taille, même date
+  d'écriture), sinon elle lit le fichier comme avant. Le même fichier donne le même niveau : la simulation ne change
+  pas, et le départ d'une partie en ligne se synchronise comme avant.
+* **Raids** : les branches des raids sont lues par une tâche de fond quelques secondes après le démarrage
+  (`raid::Branch::warmUp`) ; **ADMINISTRATION** et l'invitation à un test de raid les trouvent prêtes. Un écran qui
+  les demande pendant la lecture attend qu'elle finisse : jamais de liste à moitié lue.
+
+Les tests : `build/bin/cosmic_tests "screen loading"` (`tests/test_screen_loading.cpp`).
+
 ## Blocages
 
 Un fil de surveillance regarde, quatre fois par seconde, quand le fil principal a commencé sa dernière image. Après

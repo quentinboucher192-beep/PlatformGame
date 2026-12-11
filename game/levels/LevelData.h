@@ -195,6 +195,9 @@ struct LevelData {
 
     Json toJson() const;
     static std::optional<LevelData> fromJson(const Json& j, std::string* error = nullptr);
+    /// 2.143: `extreme && oneLife()` of the level fromJson would read from `j`, without reading the rest (the content's
+    /// catalogue keeps it: LevelEntry::extreme). False for what is not a level's object.
+    static bool extremeOneLifeIn(const Json& j);
     static LevelData makeEmpty(const std::string& id, const std::string& name, const std::string& planet);
 };
 

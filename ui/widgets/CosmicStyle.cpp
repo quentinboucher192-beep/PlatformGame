@@ -476,8 +476,10 @@ void TitleLogo::draw(UIContext& ui, float cx, float top, float u, float t, const
 
 // ------------------------------------------------------------ planet backdrop
 
-void PlanetBackdrop::start(const ContentDatabase& content) {
+void PlanetBackdrop::start(const ContentDatabase& content, ResourceManager* res) {
     planets_.clear();
+    res_ = res;
+    preload_ = 0;
     std::vector<fs::path> files;
     for (const PlanetData* p : content.campaignPlanets()) {
         if (p->teaser) continue;
@@ -487,7 +489,7 @@ void PlanetBackdrop::start(const ContentDatabase& content) {
         files.push_back(levels.front()->path);
     }
     // Each planet's look is its first level's: the sky, far, mid and near layers with their tints.
-    loading_ = COSMIC_ASYNC([files] {
+    loading_ = COSMIC_ASYNC([files, res] {
         std::vector<std::vector<std::pair<std::string, Color>>> out;
         for (const auto& f : files) {
             std::vector<std::pair<std::string, Color>> layers;
@@ -502,6 +504,9 @@ void PlanetBackdrop::start(const ContentDatabase& content) {
             }
             out.push_back(std::move(layers));
         }
+        // 2.143: the first planet's images decoded here (made off the main thread: given to the graphics card when drawn).
+        if (res && !out.empty())
+            for (const auto& l : out.front()) res->texture(l.first, true);
         return out;
     });
 }
@@ -557,11 +562,24 @@ void PlanetBackdrop::update(UIContext& ui, float dt, const Motion& m) {
         mo.x -= mo.v * speed_ * dt;
         if (mo.x < -10.0f) mo.x += 1300.0f;
     }
-    // The next planet's layers, one per frame, before its jump (no pause at the warp).
+    // The next planet's layers before its jump (no pause at the warp): 2.143, decoded by a worker when the backdrop has the
+    // resources (start), else one per frame here.
     if (planets_.size() > 1 && clock_ > 2.0f) {
         const Planet& next = planets_[(current_ + 1) % planets_.size()];
-        if (preload_ < next.layers.size()) ui.app().resources().texture(next.layers[preload_++].first, true);
+        if (res_ && preload_ == 0 && !next.layers.empty() && !warming_.valid()) {
+            std::vector<std::string> files;
+            for (const auto& l : next.layers) files.push_back(l.first);
+            preload_ = next.layers.size();
+            warming_ = COSMIC_ASYNC([res = res_, files] {
+                for (const std::string& f : files) res->texture(f, true);
+                return true;
+            });
+        } else if (!res_ && preload_ < next.layers.size()) {
+            ui.app().resources().texture(next.layers[preload_++].first, true);
+        }
     }
+    if (warming_.valid() && warming_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
+        (void)takeIfReady(warming_, "Décors des planètes");
 }
 
 void PlanetBackdrop::render(UIContext& ui, Vec2 warpCenter, float veilRight, float u, const Motion& m) {

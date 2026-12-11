@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <filesystem>
+#include <future>
 #include <map>
 #include <optional>
 #include <string>
@@ -275,6 +276,12 @@ public:
     /// name: the Jardinier's), loaded once; and every branch an administrator may test (all(), then these).
     static const std::vector<const Branch*>& trials();
     static const std::vector<const Branch*>& testable();
+    /// 2.143 (docs/PERFORMANCE.md « Écrans sans à-coup »): testable() read on a worker, once, a few seconds after the
+    /// game started, so that ADMINISTRATION or a raid test's invitation finds every branch ready instead of reading them
+    /// all in one frame. Nothing reads them half-built: builtin()'s lock and the lists' std::call_once make any other
+    /// reader wait for a list still being built. The caller keeps the future until the game ends (its destruction
+    /// waits for a reading still under way). Its value: how many branches it holds.
+    static std::future<size_t> warmUp();
     /// The branches of a raid's parts (raid::CatalogEntry::partIds, in their order): each part's (builtin), those that cannot
     /// be read left out. Asterion's: all() (its seven branches, then its heart); raid 2's: its six worlds, the final route
     /// and l'Innommé's trial arena (the catalogue's « innomme »). ADMINISTRATION › Raids › « Tester le raid » lists these.

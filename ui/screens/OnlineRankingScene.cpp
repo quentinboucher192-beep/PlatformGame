@@ -11,6 +11,7 @@
 #include "engine/core/Easing.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
+#include "engine/core/Tasks.h"
 #include "game/GameServices.h"
 #include "ui/widgets/ExtremeFrame.h"
 #include "ui/online/GlobeRenderer.h"
@@ -79,9 +80,15 @@ public:
     OnlineRankingScene(GameServices& g, std::string levelId) : g_(g), ui_(g), levelRating_(g), wantedLevel_(std::move(levelId)) {}
 
     void onEnter() override {
-        backdrop_.start(g_.content);
+        backdrop_.start(g_.content, &g_.app.resources());
         g_.playMusic("music/menu_theme.ogg");
-        globe_.init(g_.app.resources());
+        // 2.143 (docs/PERFORMANCE.md « Écrans sans à-coup »): the Earth's two images (2048 × 1024) decoded by a worker (the
+        // resources' textures made off the main thread); the globe takes them once they are there (update), a plain ocean
+        // sphere meanwhile.
+        globeImages_ = COSMIC_ASYNC([res = &g_.app.resources()] {
+            GlobeRenderer::decodeImages(*res);
+            return true;
+        });
         for (const PlanetData* p : g_.content.planets())
             for (const auto& id : p->levels)
                 if (const LevelEntry* e = g_.content.level(id); e && e->source == ContentSource::Builtin)
@@ -136,6 +143,11 @@ public:
     }
 
     void render(float) override {
+        // 2.143: the Earth's images decoded (onEnter): given to the graphics card here, once (also under a screen above).
+        if (globeImages_.valid() && globeImages_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+            (void)takeIfReady(globeImages_, "Images de la Terre");
+            globe_.init(g_.app.resources());
+        }
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
         layout();
@@ -1674,28 +1686,12 @@ private:
     }
 
     // ---------------------------------------------------------------- level
-    TexturePtr thumbnail(const RankedLevel& l) {
-        auto it = thumbs_.find(l.id);
-        if (it != thumbs_.end()) return it->second;
-        TexturePtr t;
-        if (l.entry)
-            if (auto data = g_.content.loadLevel(l.id)) {
-                auto png = renderLevelThumbnail(g_, *data, Paths::toUtf8(l.entry->assetRoot));
-                if (!png.empty()) t = textureFromPng(g_, png);
-            }
-        thumbs_[l.id] = t;
-        return t;
-    }
+    /// 2.143: the level's preview, read and made without a hitch (LevelThumbnails: nullptr while it comes).
+    TexturePtr thumbnail(const RankedLevel& l) { return l.entry ? thumbs_.get(l.id) : nullptr; }
 
-    bool isExtreme(const RankedLevel& l) {
-        auto it = extreme_.find(l.id);
-        if (it != extreme_.end()) return it->second;
-        bool e = false;
-        if (l.entry)
-            if (auto data = g_.content.loadLevel(l.id)) e = data->extreme && data->oneLife();
-        extreme_[l.id] = e;
-        return e;
-    }
+    /// EXTRÊME levels (one life) have a race. 2.143: the content's catalogue says it (LevelEntry::extreme), never the
+    /// level's whole file read again.
+    bool isExtreme(const RankedLevel& l) const { return l.entry && l.entry->extreme; }
 
     void drawLevelZone() {
         UIContext& ui = g_.ui;
@@ -1710,8 +1706,11 @@ private:
             ui.r().drawTexture(*t, nullptr, th);
         } else {
             ui.r().fillRect(th, Color{20, 30, 56, 255});
-            ui.label(l->entry ? "Aperçu indisponible" : "Niveau non installé", th.center(), 16, ui.theme().textDim, Align::Center, FontFace::Body,
-                     VAlign::Middle);
+            // 2.143: nothing written while the preview comes (a few frames); a level without one says so.
+            const bool coming = l->entry && thumbs_.state(l->id) != LevelThumbnails::State::Missing;
+            if (!coming)
+                ui.label(l->entry ? "Aperçu indisponible" : "Niveau non installé", th.center(), 16, ui.theme().textDim, Align::Center,
+                         FontFace::Body, VAlign::Middle);
         }
         ui.r().drawRect(th, ui.theme().border, ui.s(1));
         UIContext::ButtonStyle arrow;
@@ -2055,8 +2054,8 @@ private:
     float rankAnimT_ = 10.0f;
     std::string shockCountry_;
     float shockT_ = 2.0f;
-    std::map<std::string, TexturePtr> thumbs_;
-    std::map<std::string, bool> extreme_;  // EXTRÊME levels (one life): they have a race
+    LevelThumbnails thumbs_{g_, LevelThumbnails::defaultDir()};  // 2.143: the levels' previews
+    std::future<bool> globeImages_;  // 2.143: the Earth's images decoded by a worker (onEnter)
     RaceBoardState race_;                   // the race of the selected EXTRÊME level (NIVEAU tab)
     std::set<std::string> verifiedLevels_;  // levels seen with a verified record or a verifier
     std::string raceFetching_, raceMsg_;  // 2.84: the attempt whose replay is downloading; what became of it

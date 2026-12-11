@@ -16,6 +16,8 @@
 
 namespace cosmic {
 
+struct PreloadedLevel;
+
 /// A player of a team, as the lobby set it up.
 struct CoopSeat {
     std::string name;             // shown in the game (an account's name, else « Joueur N »)
@@ -44,6 +46,9 @@ struct CoopSetup {
     std::string roomId;           // online: the room of the relay
     std::string address;          // local network: the PC that hosts (its relay)
     int inputDelay = 0;           // steps between an input and its step (network)
+    /// 2.143: the level read ahead by the lobby (game/levels/LevelPreload.h), taken by the game when it is still its
+    /// file's content (else the game reads the file); null: none. Display and loading only: the same file, the same level.
+    std::shared_ptr<const PreloadedLevel> preloaded;
     bool local(int seat) const { return mode == Mode::SamePc || seat == localSeat; }
 };
 

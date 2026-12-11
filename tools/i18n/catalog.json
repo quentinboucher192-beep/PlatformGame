@@ -4555,6 +4555,18 @@
    ]
   },
   {
+   "fr": "Aperçu d'un niveau",
+   "where": [
+    "ui/screens/Thumbnail.cpp"
+   ]
+  },
+  {
+   "fr": "Aperçu d'un niveau gardé sur le disque",
+   "where": [
+    "ui/screens/Thumbnail.cpp"
+   ]
+  },
+  {
    "fr": "Aperçu de l'asset choisi : image sur damier, animation qui défile (clip, images par seconde), son et musique à l'écoute (la musique du menu attend, puis reprend), police et texte ; taille, dimensions, images et clips, durée.",
    "where": [
     "data/news/changelog.json"
@@ -43081,6 +43093,12 @@
    ]
   },
   {
+   "fr": "Images de la Terre",
+   "where": [
+    "ui/screens/OnlineRankingScene.cpp"
+   ]
+  },
+  {
    "fr": "IMAGES DÉTECTÉES",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -55196,6 +55214,12 @@
    "fr": "Lecture du fichier impossible.",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture du niveau choisi",
+   "where": [
+    "game/levels/LevelPreload.cpp"
    ]
   },
   {

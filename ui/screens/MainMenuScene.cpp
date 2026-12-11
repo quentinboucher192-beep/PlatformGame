@@ -102,7 +102,7 @@ public:
     explicit MainMenuScene(GameServices& g) : g_(g) {}
     void onEnter() override {
         g_.playMusic(g_.menuMusic());
-        backdrop_.start(g_.content);
+        backdrop_.start(g_.content, &g_.app.resources());
         sel_ = canContinue() ? "continue" : "campaign";
         g_.ui.setFocus("main/" + sel_);
         activity_ = g_.app.input().activityCount();

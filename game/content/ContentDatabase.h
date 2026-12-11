@@ -28,6 +28,9 @@ struct LevelEntry {
     std::string planet;
     std::string author;
     int difficulty = 1;
+    /// 2.143: an EXTRÊME level with one life (LevelData: `extreme && oneLife()`), read with the rest of the catalogue: the
+    /// screens that list levels never read a level's whole file for its frame or its badge.
+    bool extreme = false;
     fs::path path;
     ContentSource source = ContentSource::Builtin;
     std::string packageId;

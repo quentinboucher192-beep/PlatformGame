@@ -19985,6 +19985,10 @@
     "Couper les notifications de raid ne fait plus manquer une invitation à un test de raid.": "Muting raid notifications no longer makes you miss a raid test invitation.",
     "Les invitations à un test nomment le bon raid : Asterion ou L'Horloger.": "Raid test invitations now name the right raid: Asterion or the Clockmaker.",
     "L'administrateur qui invite voit si l'invitation est arrivée (« reçue par son jeu »).": "The inviting admin can see whether the invitation reached the player (“received by their game”).",
-    "Coop en ligne : l'hôte, ou un administrateur présent dans le salon, peut changer de niveau après avoir créé ou rejoint le salon, tant que la partie n'a pas commencé ; « Prêt » est remis à zéro pour tous.": "Online co-op: the host, or an admin in the room, can change the level after creating or joining the room, until the game starts; everyone's “Ready” is reset."
+    "Coop en ligne : l'hôte, ou un administrateur présent dans le salon, peut changer de niveau après avoir créé ou rejoint le salon, tant que la partie n'a pas commencé ; « Prêt » est remis à zéro pour tous.": "Online co-op: the host, or an admin in the room, can change the level after creating or joining the room, until the game starts; everyone's “Ready” is reset.",
+    "Aperçu d'un niveau": "Level preview",
+    "Aperçu d'un niveau gardé sur le disque": "Level preview kept on disk",
+    "Images de la Terre": "Earth images",
+    "Lecture du niveau choisi": "Reading the chosen level"
   }
 }

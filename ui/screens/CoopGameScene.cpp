@@ -28,6 +28,7 @@
 #include "game/gameplay/Hud.h"
 #include "game/gameplay/InputReport.h"
 #include "game/levels/LevelAnalyzer.h"
+#include "game/levels/LevelPreload.h"
 #include "game/online/LevelFingerprint.h"
 #include "game/online/Replay.h"
 #include "game/powers/PowerKeys.h"
@@ -156,13 +157,14 @@ public:
         diag::setContext("players", static_cast<int64_t>(setup_.seats.size()));
         diag::setContext("sim_step", int64_t{0});
         ResourceManager& res = g_.app.resources();
-        auto lvl = g_.content.loadLevel(setup_.levelId, &loadError_);
+        // 2.143: the level the lobby read ahead (off the main thread) when it is still its file's content, else read here.
+        auto lvl = loadLevelPreloaded(g_.content, setup_.levelId, setup_.preloaded.get(), &loadError_);
         if (!lvl || setup_.seats.size() < 2) {
             loadFailed_ = true;
             if (loadError_.empty()) loadError_ = "Équipe incomplète";
             return;
         }
-        level_ = *lvl;
+        level_ = std::move(*lvl);
         if (const LevelEntry* e = g_.content.level(setup_.levelId); e && !e->assetRoot.empty()) {
             res.pushMount(e->assetRoot);
             mounted_ = true;
