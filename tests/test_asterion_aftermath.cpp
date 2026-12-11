@@ -28,6 +28,7 @@
 #include "game/gameplay/entities/Entities.h"
 #include "game/progression/Progression.h"
 #include "game/raid/Aftermath.h"
+#include "game/raid/EntryFilms.h"
 #include "game/tutorial/Tutorial.h"
 #include "tests/TestFramework.h"
 #include "ui/screens/AsterionFilm.h"
@@ -340,7 +341,13 @@ TEST_CASE("films list: every film of the game found and played; nothing overlaps
     for (const char* id : {"asterion_film", "asterion_victoire", "asterion_balancier", "asterion_tour", "trailer", "tutorial"})
         CHECK(ids.count(id) == 1);
     CHECK(ids.count("asterion_apres") == 0);  // §43: removed
-    CHECK(all.size() == r.g->stories.all().size() + 10);  // 2.82: the two transition films; 2.134: the four of raid 2's end
+    // 2.82: the two transition films; 2.134: the four of raid 2's end; titan 20 / Horloger 4: the arenas' entry films.
+    size_t asterionEntries = 0;
+    for (const raid::EntryFilm& f : raid::entryFilms()) {
+        CHECK(ids.count(f.film) == 1);
+        asterionEntries += std::string(f.raid) == "asterion" ? 1 : 0;
+    }
+    CHECK(all.size() == r.g->stories.all().size() + 10 + raid::entryFilms().size());
     for (const FilmEntry& e : all) {
         CHECK(!e.title.empty() && !e.kind.empty() && !e.where.empty());
         CHECK(e.tutorial || e.seconds > 4.0f);
@@ -359,7 +366,8 @@ TEST_CASE("films list: every film of the game found and played; nothing overlaps
     CHECK(list.shown().size() == 1);
     list.search.clear();
     list.filter = 2;
-    CHECK(list.shown().size() == 4);  // 2.82: with « Le Balancier » and « Encore un tour »; §43: without « Après Asterion »
+    // 2.82: with « Le Balancier » and « Encore un tour »; §43: without « Après Asterion »; titan 20: the titan's entry films.
+    CHECK(list.shown().size() == 4 + asterionEntries);
     list.filter = 0;
     // Each row measured: inside, nothing overlapping, every text in its place.
     for (Vec2 size : {Vec2{1280, 720}, Vec2{1920, 1080}}) {

@@ -1282,10 +1282,13 @@ void Hud::drawMessages(UIContext& ui, GameWorld& w) {
                 bool boss = m.style == WorldMessage::Style::Boss;
                 float y = ui.screenH() * (boss ? 0.36f : 0.26f);
                 float slide = (1.0f - std::min(1.0f, m.age / 0.4f)) * ui.s(30);
-                TextStyle st = style(ui, boss ? 64 : 52, (boss ? Color{255, 120, 140, 255} : Color::white()).withAlphaF(a),
-                                     FontFace::Title, Align::Center, VAlign::Middle);
+                // Titan 20 / Horloger 4: a giga-boss's in the colours of its arena (setBossTitleColors).
+                const Color bossText = bossTint_ ? bossTitle_ : Color{255, 120, 140, 255};
+                const Color bossGlow = bossTint_ ? bossGlow_ : ui.theme().danger;
+                TextStyle st = style(ui, boss ? 64 : 52, (boss ? bossText : Color::white()).withAlphaF(a), FontFace::Title, Align::Center,
+                                     VAlign::Middle);
                 st.glow = ui.s(24);
-                st.glowColor = (boss ? ui.theme().danger : ui.theme().accent).withAlphaF(0.35f * a);
+                st.glowColor = (boss ? bossGlow : ui.theme().accent).withAlphaF(0.35f * a);
                 ui.r().fillGradientH({0, y - ui.s(60), ui.screenW() * 0.5f, ui.s(150)}, {0, 0, 0, 0}, Color{4, 8, 18, 170}.withAlphaF(a));
                 ui.r().fillGradientH({ui.screenW() * 0.5f, y - ui.s(60), ui.screenW() * 0.5f, ui.s(150)}, Color{4, 8, 18, 170}.withAlphaF(a), {0, 0, 0, 0});
                 // The raids' HUD: the title between its panels at that height (smaller, then shortened), never under one.

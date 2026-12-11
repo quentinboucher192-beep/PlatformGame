@@ -1,0 +1,10 @@
+{
+  "texture": "sprites/fx/arena_entry_voidworm.png",
+  "frameWidth": 320,
+  "frameHeight": 180,
+  "pivot": [160, 90],
+  "clips": {
+    "close": {"row": 0, "count": 8, "fps": 20.0, "loop": false},
+    "open": {"row": 1, "count": 12, "fps": 17.143, "loop": false}
+  }
+}

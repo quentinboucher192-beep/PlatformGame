@@ -6849,6 +6849,24 @@
    ]
   },
   {
+   "fr": "Au bout du bras droit, la main de magma se referme.",
+   "where": [
+    "data/raids/entree_pyroclast.json"
+   ]
+  },
+  {
+   "fr": "Au Cadran Central, une aiguille d'or balaie le cadran.",
+   "where": [
+    "data/raids/entree_sentinelle_cadran.json"
+   ]
+  },
+  {
+   "fr": "Au centre d'Asterion, une étoile captive bat dans sa cage de chair.",
+   "where": [
+    "data/raids/entree_asterion_coeur.json"
+   ]
+  },
+  {
    "fr": "Au centre du système, l'étoile s'ouvre. Ses couloirs rejouent les trois planètes avant son cœur, où l'Astrarque porte les échos de tous les gardiens.",
    "where": [
     "data/levels/noyau_02.json"
@@ -7006,6 +7024,12 @@
    ]
   },
   {
+   "fr": "Au pied du titan, les générateurs plient la gravité.",
+   "where": [
+    "data/raids/entree_graviton.json"
+   ]
+  },
+  {
    "fr": "Au plus un an à l'avance.",
    "where": [
     "ui/screens/AdminRaids.cpp"
@@ -7075,6 +7099,12 @@
    "fr": "Au sommet des Confins, un nid de braises sous un ciel d'aube : le Phénix Stellaire et ses huit phases, dans une arène géante. Une seule vie, aucun checkpoint.",
    "where": [
     "data/levels/confins_04.json"
+   ]
+  },
+  {
+   "fr": "Au sommet du titan, le crâne d'Asterion ouvre un œil.",
+   "where": [
+    "data/raids/entree_skullmaw.json"
    ]
   },
   {
@@ -9325,6 +9355,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Aux Archives Figées, une lanterne tourne les pages du temps.",
+   "where": [
+    "data/raids/entree_bibliothecaire.json"
    ]
   },
   {
@@ -18344,6 +18380,7 @@
     "game/gameplay/entities/InteractiveEntities.cpp",
     "game/gameplay/entities/ZoneEntities.cpp",
     "game/levels/EventSystem.cpp",
+    "ui/screens/ArenaTransition.cpp",
     "ui/screens/OnlineMigration.cpp",
     "ui/screens/ReplayScene.cpp"
    ]
@@ -18741,6 +18778,12 @@
    "fr": "combat : {0}",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "combat avant la fin du film d'entrée de l'arène",
+   "where": [
+    "server/src/raidEntryFilms.ts"
    ]
   },
   {
@@ -24302,6 +24345,12 @@
    ]
   },
   {
+   "fr": "Dans la Forge en Boucle, chaque coup de marteau revient.",
+   "where": [
+    "data/raids/entree_forgeron_fourneau.json"
+   ]
+  },
+  {
    "fr": "Dans la zone",
    "where": [
     "ui/screens/RaidBranchScene.cpp"
@@ -24311,6 +24360,18 @@
    "fr": "Dans la zone (id, optionnel)",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Dans le bras gauche, des griffes-lames crissent sous le givre.",
+   "where": [
+    "data/raids/entree_dreadfang.json"
+   ]
+  },
+  {
+   "fr": "Dans le gouffre de l'abdomen, les anneaux se déroulent.",
+   "where": [
+    "data/raids/entree_voidworm.json"
    ]
   },
   {
@@ -24354,6 +24415,12 @@
    "where": [
     "data/raids/asterion_balancier.json",
     "data/raids/asterion_tour.json"
+   ]
+  },
+  {
+   "fr": "Dans les Ruines d'Aethra, les pierres remontent le temps.",
+   "where": [
+    "data/raids/entree_pelerin.json"
    ]
   },
   {
@@ -27052,7 +27119,8 @@
   {
    "fr": "DREADFANG",
    "where": [
-    "data/raids/asterion_film.json"
+    "data/raids/asterion_film.json",
+    "data/raids/entree_dreadfang.json"
    ]
   },
   {
@@ -31064,6 +31132,12 @@
    "fr": "En haut de l'écran",
    "where": [
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "En haut de la Montée, derrière la montre, une ombre ouvre les yeux.",
+   "where": [
+    "data/raids/entree_innomme.json"
    ]
   },
   {
@@ -35496,6 +35570,12 @@
    ]
   },
   {
+   "fr": "Film d'arène",
+   "where": [
+    "ui/screens/FilmCatalog.cpp"
+   ]
+  },
+  {
    "fr": "Film d'Asterion",
    "where": [
     "ui/screens/FilmCatalog.cpp"
@@ -37350,6 +37430,18 @@
    ]
   },
   {
+   "fr": "Gardien de la Forge en Boucle",
+   "where": [
+    "data/raids/entree_forgeron_fourneau.json"
+   ]
+  },
+  {
+   "fr": "Gardien de la Serre d'Avant",
+   "where": [
+    "data/raids/entree_jardinier.json"
+   ]
+  },
+  {
    "fr": "Gardien de pierre lent mais redoutable. Bloque les attaques frontales avec son bras-bouclier ; l'Impulsion brise sa garde.",
    "where": [
     "data/enemies/golem.json"
@@ -37381,6 +37473,12 @@
    ]
   },
   {
+   "fr": "Gardien des Archives Figées",
+   "where": [
+    "data/raids/entree_bibliothecaire.json"
+   ]
+  },
+  {
    "fr": "Gardien des noms",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -37390,6 +37488,18 @@
    "fr": "Gardien des reliques",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Gardien des Ruines d'Aethra",
+   "where": [
+    "data/raids/entree_pelerin.json"
+   ]
+  },
+  {
+   "fr": "Gardien du Glacier de Demain",
+   "where": [
+    "data/raids/entree_colosse_givre.json"
    ]
   },
   {
@@ -37408,6 +37518,12 @@
    "fr": "Gardien · {0}",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Gardienne du Cadran Central",
+   "where": [
+    "data/raids/entree_sentinelle_cadran.json"
    ]
   },
   {
@@ -38988,7 +39104,8 @@
   {
    "fr": "GRAVITON",
    "where": [
-    "data/raids/asterion_film.json"
+    "data/raids/asterion_film.json",
+    "data/raids/entree_graviton.json"
    ]
   },
   {
@@ -40325,7 +40442,8 @@
   {
    "fr": "HEARTBREAKER",
    "where": [
-    "data/raids/asterion_film.json"
+    "data/raids/asterion_film.json",
+    "data/raids/entree_heartbreaker.json"
    ]
   },
   {
@@ -45925,6 +46043,7 @@
   {
    "fr": "L'INNOMMÉ",
    "where": [
+    "data/raids/entree_innomme.json",
     "data/raids/horloger_body.json",
     "data/raids/horloger_innomme_apparition.json"
    ]
@@ -46526,7 +46645,8 @@
   {
    "fr": "La cage qui garde le cœur",
    "where": [
-    "data/raids/asterion_film.json"
+    "data/raids/asterion_film.json",
+    "data/raids/entree_heartbreaker.json"
    ]
   },
   {
@@ -47599,6 +47719,12 @@
    ]
   },
   {
+   "fr": "La main de magma",
+   "where": [
+    "data/raids/entree_pyroclast.json"
+   ]
+  },
+  {
    "fr": "La main de magma du bras droit d'Asterion, gigaboss d'un raid de clan, assez grande pour huit joueurs : elle marche sur ses doigts, tombe du ciel, abat un poing de magma sur chacun ; dans sa carapace de basalte, ses trois évents doivent être fermés ensemble pour mettre son cœur à nu.",
    "where": [
     "data/enemies/pyroclast.json"
@@ -48484,6 +48610,12 @@
    ]
   },
   {
+   "fr": "LA SENTINELLE",
+   "where": [
+    "data/raids/entree_sentinelle_cadran.json"
+   ]
+  },
+  {
    "fr": "La Sentinelle",
    "where": [
     "data/enemies/sentinelle_cadran.json",
@@ -49294,6 +49426,12 @@
    ]
   },
   {
+   "fr": "LE BIBLIOTHÉCAIRE",
+   "where": [
+    "data/raids/entree_bibliothecaire.json"
+   ]
+  },
+  {
    "fr": "Le Bibliothécaire",
    "where": [
     "data/enemies/bibliothecaire.json",
@@ -49804,6 +49942,12 @@
    ]
   },
   {
+   "fr": "LE COLOSSE DE GIVRE",
+   "where": [
+    "data/raids/entree_colosse_givre.json"
+   ]
+  },
+  {
    "fr": "Le Colosse de givre",
    "where": [
     "data/enemies/colosse_givre.json",
@@ -50055,7 +50199,8 @@
   {
    "fr": "Le crâne qui voit tout",
    "where": [
-    "data/raids/asterion_film.json"
+    "data/raids/asterion_film.json",
+    "data/raids/entree_skullmaw.json"
    ]
   },
   {
@@ -50104,6 +50249,12 @@
    "fr": "Le cœur cosmique d'Asterion, le Dévoreur de mondes : une étoile captive dans une cage de chair et de cristal, aussi grande qu'un écran, qui flotte au milieu de son arène et frappe tous les joueurs à la fois. Le dernier combat du raid : tous les groupes le combattent en même temps et sa vie est partagée par toutes les instances. Ce que les sept branches ont détruit l'affaiblit.",
    "where": [
     "data/enemies/asterion_coeur.json"
+   ]
+  },
+  {
+   "fr": "LE CŒUR D'ASTERION",
+   "where": [
+    "data/raids/entree_asterion_coeur.json"
    ]
   },
   {
@@ -50548,6 +50699,7 @@
    "fr": "Le Dévoreur de mondes",
    "where": [
     "data/raids/asterion.json",
+    "data/raids/entree_asterion_coeur.json",
     "ui/screens/RaidSheetsScene.cpp"
    ]
   },
@@ -50718,6 +50870,12 @@
    "fr": "Le Forgeron Primordial s'éteint. La fonderie se tait enfin.",
    "where": [
     "data/levels/pyralis_03.json"
+   ]
+  },
+  {
+   "fr": "LE FORGERON-FOURNEAU",
+   "where": [
+    "data/raids/entree_forgeron_fourneau.json"
    ]
   },
   {
@@ -51147,6 +51305,12 @@
    "fr": "Le jardin s'est rendormi : la porte s'ouvre.",
    "where": [
     "data/tutorial/premier_envol.json"
+   ]
+  },
+  {
+   "fr": "LE JARDINIER",
+   "where": [
+    "data/raids/entree_jardinier.json"
    ]
   },
   {
@@ -52123,6 +52287,12 @@
    ]
   },
   {
+   "fr": "Le pied qui plie l'espace",
+   "where": [
+    "data/raids/entree_graviton.json"
+   ]
+  },
+  {
    "fr": "Le plafond s'effondre !",
    "where": [
     "data/enemies/echo_prime_sentinel.json",
@@ -52469,6 +52639,12 @@
    "fr": "Le puits monte vers la Salle des Échos. Visez les ancrages au grappin (Interagir).",
    "where": [
     "data/levels/glacior_02.json"
+   ]
+  },
+  {
+   "fr": "LE PÈLERIN",
+   "where": [
+    "data/raids/entree_pelerin.json"
    ]
   },
   {
@@ -53195,6 +53371,12 @@
    ]
   },
   {
+   "fr": "Le talon de forge",
+   "where": [
+    "data/raids/entree_titanus.json"
+   ]
+  },
+  {
    "fr": "Le talon de Titanus, au bout de la jambe droite : un colosse de forge qui écrase tout. Trois phases : ses ondes de choc, son talon sur chacun, puis la forge à nu ; ses deux entraves se brisent ensemble pour le mettre à genou.",
    "where": [
     "data/raids/asterion/jambe_droite/zone_8.json"
@@ -53533,6 +53715,12 @@
    ]
   },
   {
+   "fr": "Le ver du vide",
+   "where": [
+    "data/raids/entree_voidworm.json"
+   ]
+  },
+  {
    "fr": "Le ver du vide lové dans l'abdomen d'Asterion, gigaboss d'un raid de clan, assez grand pour huit joueurs : il surgit du gouffre, fouit sous chaque joueur, avale un allié que les autres doivent libérer, lâche ses parasites ; dans sa chitine, ses trois anneaux doivent être épinglés ensemble pour ouvrir sa gueule.",
    "where": [
     "data/enemies/voidworm.json"
@@ -53639,6 +53827,7 @@
   {
    "fr": "Le vrai maître de l'Échappement",
    "where": [
+    "data/raids/entree_innomme.json",
     "data/raids/horloger_innomme_apparition.json"
    ]
   },
@@ -54845,6 +55034,12 @@
    "fr": "Les griffes de Dreadfang, au bout du bras gauche, assez grandes pour huit joueurs : elles balaient des étages entiers, clouent un joueur au sol, et ses trois chaînes se tiennent ensemble.",
    "where": [
     "data/raids/asterion/bras_gauche/zone_8.json"
+   ]
+  },
+  {
+   "fr": "Les griffes du bras gauche",
+   "where": [
+    "data/raids/entree_dreadfang.json"
    ]
   },
   {
@@ -75024,7 +75219,8 @@
   {
    "fr": "PYROCLAST",
    "where": [
-    "data/raids/asterion_film.json"
+    "data/raids/asterion_film.json",
+    "data/raids/entree_pyroclast.json"
    ]
   },
   {
@@ -75950,6 +76146,12 @@
    ]
   },
   {
+   "fr": "Raid Asterion : à la première arrivée du groupe dans l'antre de ce gigaboss, pour tout le groupe",
+   "where": [
+    "ui/screens/FilmCatalog.cpp"
+   ]
+  },
+  {
    "fr": "RAID ASTERION · ses Gigaboss et son Cœur",
    "where": [
     "ui/screens/BossStatsScene.cpp"
@@ -76193,6 +76395,18 @@
    "fr": "Raid « L'Horloger » : un ennemi, mini-boss compris, ne prend pour cible que les joueurs de son étage et ne les attaque plus à travers les étages ; ses tirs s'arrêtent à la limite de son étage.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Raid « L'Horloger » : à la première arrivée du groupe dans l'arène de ce gardien, pour tout le groupe",
+   "where": [
+    "ui/screens/FilmCatalog.cpp"
+   ]
+  },
+  {
+   "fr": "Raid « L'Horloger » : à la première arrivée du groupe dans l'atelier de l'Horloger, pour tout le groupe",
+   "where": [
+    "ui/screens/FilmCatalog.cpp"
    ]
   },
   {
@@ -85051,6 +85265,12 @@
    ]
   },
   {
+   "fr": "Se débloque à sa première projection, à l'entrée de son arène.",
+   "where": [
+    "ui/screens/FilmCatalog.cpp"
+   ]
+  },
+  {
    "fr": "Se déconnecter",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
@@ -87011,7 +87231,8 @@
   {
    "fr": "SKULLMAW",
    "where": [
-    "data/raids/asterion_film.json"
+    "data/raids/asterion_film.json",
+    "data/raids/entree_skullmaw.json"
    ]
   },
   {
@@ -88151,10 +88372,22 @@
    ]
   },
   {
+   "fr": "Sous le dôme de la Serre, le vieux jardinier taille le temps.",
+   "where": [
+    "data/raids/entree_jardinier.json"
+   ]
+  },
+  {
    "fr": "Sous le dôme de verre, six mondes s'allumèrent comme les heures d'un cadran. Et les aiguilles se remirent en marche.",
    "where": [
     "data/raids/asterion_balancier.json",
     "data/raids/asterion_tour.json"
+   ]
+  },
+  {
+   "fr": "Sous le talon de la jambe droite, la forge gronde.",
+   "where": [
+    "data/raids/entree_titanus.json"
    ]
   },
   {
@@ -88185,6 +88418,12 @@
    "fr": "Sous les Confins, une fonderie engloutie où les feux n'ont jamais été éteints : le Titan Mécanique et ses huit phases, dans une arène géante. Une seule vie, aucun checkpoint.",
    "where": [
     "data/levels/confins_06.json"
+   ]
+  },
+  {
+   "fr": "Sous les côtes du torse, quelque chose bat.",
+   "where": [
+    "data/raids/entree_heartbreaker.json"
    ]
   },
   {
@@ -89813,6 +90052,12 @@
    "fr": "Sur la période choisie · touchent / lancées",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Sur le Glacier de Demain, le sable du sablier reste figé.",
+   "where": [
+    "data/raids/entree_colosse_givre.json"
    ]
   },
   {
@@ -93530,7 +93775,8 @@
   {
    "fr": "TITANUS",
    "where": [
-    "data/raids/asterion_film.json"
+    "data/raids/asterion_film.json",
+    "data/raids/entree_titanus.json"
    ]
   },
   {
@@ -101617,7 +101863,8 @@
   {
    "fr": "VOIDWORM",
    "where": [
-    "data/raids/asterion_film.json"
+    "data/raids/asterion_film.json",
+    "data/raids/entree_voidworm.json"
    ]
   },
   {

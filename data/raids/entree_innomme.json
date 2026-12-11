@@ -1,0 +1,39 @@
+{
+ "format": "cosmic.film",
+ "version": 1,
+ "comment": "Written by tools/levelgen/entry_films.py: the entry film of innomme (docs/RAIDS.md §50), played to the whole group at its first arrival in its arena in an instance of the raid of l'Horloger, while its zone is held (game/raid/EntryFilms.h); its scenes are in entree_scenes.json. Never edit by hand.",
+ "boss": "innomme",
+ "kind": "film",
+ "title": "L'INNOMMÉ",
+ "color": "#c8a0ff",
+ "accent": "#8a60ff",
+ "music": "music/mecanisme_tour.ogg",
+ "scenes": "raids/entree_scenes.json",
+ "shots": [
+  {
+   "scene": "innomme_sommeil",
+   "duration": 5.0,
+   "text": "En haut de la Montée, derrière la montre, une ombre ouvre les yeux."
+  },
+  {
+   "scene": "innomme_reveil",
+   "duration": 7.0,
+   "text": "",
+   "titles": [
+    {
+     "t": 1.9,
+     "to": 6.75,
+     "text": "L'INNOMMÉ",
+     "subtitle": "Le vrai maître de l'Échappement",
+     "pos": [
+      0.5,
+      0.16
+     ],
+     "width": 0.84,
+     "size": 62,
+     "color": "#c8a0ff"
+    }
+   ]
+  }
+ ]
+}

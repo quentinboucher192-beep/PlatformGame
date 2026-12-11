@@ -127,6 +127,11 @@ public:
     /// state when Nova could move, whether the intro was watched or skipped. Never after the start
     /// (a death's respawn is not held); a replay recorded before plays with the rules of its time.
     bool startHeld() const { return startHeld_ && simVersion_ >= kHeldStartSimulation; }
+    /// Titan 20 / Horloger 4 (game/raid/EntryFilms.h): a step of a raid's zone held for its gigaboss's entry film, in
+    /// place of its step: nothing of the level moves (no event, enemy, danger, shot, nor the simulation's time()), the
+    /// players only appear (Player::heldStep) and the frames are not read; the time shown goes on. The raid's run
+    /// decides when (the same steps on every computer of the instance).
+    void raidHoldStep(float dt);
 
     // ------------------------------------------------------------ access
     const LevelData& level() const { return level_; }

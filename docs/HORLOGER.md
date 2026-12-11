@@ -2100,4 +2100,19 @@ reste jamais 10 s (avant le correctif : 151 s). Les raids simulés de la Serre e
 l'arène), dit sa cible et son étage, les portes de chaque zone et les plaques ; celles des Archives et du Cadran commencent
 aussi à `COSMIC_HORLOGER_FROM` (minutes), et `COSMIC_HORLOGER_FINE=<minute>` suit pas à pas le siège 0 des Archives pendant 6 s.
 
+## 25. Les films d'entrée des gardiens (HORLOGER_REVISION 4)
+
+Chaque gardien a son **mini-film d'entrée** (10 s ; 12 s pour l'Innommé), joué à la première arrivée du groupe dans son
+arène par la plaque « Prêts » du vestiaire : la Serre (le Jardinier), le Glacier (le Colosse de givre), la Forge (le
+Forgeron-fourneau), les Ruines (le Pèlerin), les Archives (le Bibliothécaire), le Cadran (la Sentinelle), la Montée
+(l'Innommé, dans l'atelier). La zone est tenue par la simulation le temps de la transition, du film et de son fondu
+(1 440 pas, 1 680 pour l'Innommé) : le gardien dort, les joueurs sont figés, les joueurs simulés attendent ; le serveur
+refuse un rapport « world_boss » avant la fin. La transition prend le motif de l'arène (lianes, sable du sablier, grille du
+fourneau, voile violet, page, aiguille du cadran, couvercle de montre) et la porte du vestiaire le style du gardien. Pour
+l'Innommé, la révélation et l'apparition (§ « La Montée ») viennent après le film d'entrée.
+
+Tout est décrit dans [RAIDS.md § 50](RAIDS.md#50-entrer-dans-larène-dun-gigaboss--son-film-sa-transition-ses-portes-titan-20-horloger-4).
+`HORLOGER_REVISION` passe à 3 (`data/raids/horloger/horloger.json`, `server/src/raidHorloger.json`) ; `kSimulationVersion`,
+`kCoopSimulationVersion` et `kRankingGeneration` ne changent pas.
+
 [← Retour à l'accueil (README)](../README.md)

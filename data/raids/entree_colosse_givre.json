@@ -1,0 +1,39 @@
+{
+ "format": "cosmic.film",
+ "version": 1,
+ "comment": "Written by tools/levelgen/entry_films.py: the entry film of colosse_givre (docs/RAIDS.md §50), played to the whole group at its first arrival in its arena in an instance of the raid of l'Horloger, while its zone is held (game/raid/EntryFilms.h); its scenes are in entree_scenes.json. Never edit by hand.",
+ "boss": "colosse_givre",
+ "kind": "film",
+ "title": "LE COLOSSE DE GIVRE",
+ "color": "#9ff6ff",
+ "accent": "#5ad8ff",
+ "music": "music/glacior_boss.ogg",
+ "scenes": "raids/entree_scenes.json",
+ "shots": [
+  {
+   "scene": "colosse_givre_sommeil",
+   "duration": 4.0,
+   "text": "Sur le Glacier de Demain, le sable du sablier reste figé."
+  },
+  {
+   "scene": "colosse_givre_reveil",
+   "duration": 6.0,
+   "text": "",
+   "titles": [
+    {
+     "t": 1.9,
+     "to": 5.75,
+     "text": "LE COLOSSE DE GIVRE",
+     "subtitle": "Gardien du Glacier de Demain",
+     "pos": [
+      0.5,
+      0.16
+     ],
+     "width": 0.84,
+     "size": 62,
+     "color": "#9ff6ff"
+    }
+   ]
+  }
+ ]
+}

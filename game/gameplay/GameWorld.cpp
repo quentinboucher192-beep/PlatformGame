@@ -14,6 +14,7 @@
 #include "game/enemies/EnemyMechanics.h"
 #include "game/enemies/EnemyProjectiles.h"
 #include "game/enemies/HitParts.h"
+#include "game/gameplay/ArenaStyles.h"
 #include "game/gameplay/EntityFactory.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/gameplay/entities/Entities.h"
@@ -108,6 +109,7 @@ bool GameWorld::load(const LevelData& level) {
     spawnCounts_.clear();
     createEntities();
     for (auto& e : entities_) e->init(*this);
+    styleArenaDoors(*this);  // titan 20 / Horloger 4, display only: an arena's doors in its giga-boss's style
     clockwork_.load(*this);  // Horlogerie (simulation 23): nothing at all in a level without clockwork
     for (auto& e : entities_)
         if (auto* cz = dynamic_cast<CombatZoneEntity*>(e.get()); cz && cz->ambush()) ambushes_.push_back(cz);
@@ -288,6 +290,13 @@ void GameWorld::heldStep(float dt) {
     for (auto& e : pendingEnemies_) enemies_.push_back(std::move(e));
     pendingEnemies_.clear();
     updateCamera(dt);
+}
+
+void GameWorld::raidHoldStep(float dt) {
+    // Titan 20 / Horloger 4: the zone waits for its gigaboss's entry film (game/raid/EntryFilms.h), as a held start.
+    frozenStep_ = true;  // nothing moved (display only)
+    shownTime_ += dt;
+    heldStep(dt);
 }
 
 // ================================================================== update

@@ -75,7 +75,8 @@ void TestSession::step(const InputFrame& adminIn, const std::vector<std::pair<in
     // their player is in play: down (waiting for a revival, the keys doing nothing), set aside or away, nobody is AFK —
     // revived after a long wait, the player had their own player back, never the AI's (« resté bloqué en spectateur »).
     const GameWorld* own = run_.worldOf(run_.zoneOf(0));
-    const bool inPlay = own && own->teamSize() > 0 && own->member(0).presence == GameWorld::Presence::Playing;
+    // Titan 20 / Horloger 4: nor while their zone is held for an entry film (nobody plays then).
+    const bool inPlay = own && own->teamSize() > 0 && own->member(0).presence == GameWorld::Presence::Playing && !run_.entryHold(run_.zoneOf(0));
     if (adminSeated_ && inPlay)
         afk_ = admin.held != 0 || admin.pressed != 0 || admin.moveX != 0 || admin.moveY != 0 || admin.choice != 0 ? 0 : std::min(afk_ + 1, kAfkSteps + 1);
     else afk_ = 0;
@@ -139,6 +140,9 @@ void TestSession::thinkByZone(uint32_t seats) {
                 lastZone_[s] = z;
             }
         if (!(seats & here)) continue;
+        // Titan 20 / Horloger 4: a zone held for its gigaboss's entry film waits (its frames are not read): its simulated
+        // players wait with it, without counting it as being stuck (neutral frames, as given).
+        if (run_.entryHold(z)) continue;
         run_.focusZone(z);
         b.think(run_, frames_.data(), static_cast<int>(frames_.size()), seats & here, adminSeated_ && !autopilot() && run_.zoneOf(0) == z);
         // 2.75: a power offered to a simulated player (the armory's tablets): its answer, through its frame.
@@ -163,6 +167,7 @@ void TestSession::rescue() {
         if (s == 0 && !seatZeroBot()) continue;  // the administrator plays their seat (or it is free)
         if ((humans_ >> s) & 1u) continue;       // 2.80: a real player plays it
         if (w.member(s).presence != GameWorld::Presence::Playing || !w.playerAt(s).alive() || w.playerAt(s).respawning()) continue;
+        if (run_.entryHold(run_.zoneOf(s))) continue;  // titan 20 / Horloger 4: waiting for the entry film, not stuck
         if (b.task == TestBots::Task::Mechanism && b.mechanismSteps > kMechanismSteps) {
             b.mechanismSteps = 0;
             b.path.clear();

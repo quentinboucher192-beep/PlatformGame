@@ -207,6 +207,7 @@ void TerrainRenderer::bake(Renderer& r, const std::string& layerId, const Layer&
     const int texSize = chunkPx + 2 * kMargin;
     TexturePtr tex = r.createTarget(texSize, texSize, false);
     if (!tex) return;
+    SDL_Texture* below = SDL_GetRenderTarget(r.sdl());  // titan 20: given back (the window, or a target being drawn)
     r.setTarget(tex);
     SDL_SetRenderDrawColor(r.sdl(), 0, 0, 0, 0);
     SDL_SetRenderDrawBlendMode(r.sdl(), SDL_BLENDMODE_NONE);
@@ -273,7 +274,7 @@ void TerrainRenderer::bake(Renderer& r, const std::string& layerId, const Layer&
             }
         }
     }
-    r.setTarget(nullptr);
+    SDL_SetRenderTarget(r.sdl(), below);
     // Kept in the order build() bakes them (layer, then chunk), whatever the baking order.
     std::vector<Chunk>& list = chunks_[layerId];
     auto at = std::lower_bound(list.begin(), list.end(), std::make_pair(cx, cy),

@@ -102,6 +102,11 @@ struct FilmPlay {
     bool keepBelow = false;  // over a raid's combat (which keeps running)
     /// Once it is closed (its scene gone): whether it played to its end. A next film is pushed from here.
     std::function<void(bool ended)> onClose;
+    /// Titan 20 / Horloger 4 (game/raid/EntryFilms.h): nothing skips it or leaves it (as a first viewing), and its time is
+    /// the simulation's (`clock`: the film's seconds now, from the steps of the zone held for it; not finite: the hold
+    /// is over, it fades to the screen below), never its own: every computer of the instance shows the same image.
+    bool locked = false;
+    std::function<float()> clock;
 };
 /// A late joiner is offered « Depuis le début » when the film is already this far (seconds).
 constexpr float kFilmLateJoin = 2.0f;

@@ -1,6 +1,6 @@
 {
  "format": "cosmic.raid_horloger",
- "revision": 2,
+ "revision": 4,
  "raid": "horloger",
  "comment": "Written by tools/levelgen/raid_horloger.py: raid 2, the Clockmaker (docs/HORLOGER.md), its six worlds in the order of the hours of its dial (open: a world whose map exists; closed: its reason), the final route and the Nameless (sealed until the six guardians fall). Never edit by hand.",
  "name": "L'HORLOGER",

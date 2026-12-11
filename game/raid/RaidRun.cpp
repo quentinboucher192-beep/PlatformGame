@@ -5,6 +5,7 @@
 #include <cstring>
 
 #include "game/enemies/Enemy.h"
+#include "game/gameplay/ArenaStyles.h"
 #include "game/raid/AsterionHeartRoutine.h"
 #include "game/raid/ZoneGoals.h"
 #include "game/gameplay/entities/ClockworkEntities.h"
@@ -179,11 +180,14 @@ bool RaidRun::begin(uint32_t branchMask, int zone) {
     heartWon_ = heartObjective_ >= 0 && Branch::done(branchMask_, heartObjective_);  // 2.72: already validated
     repaired_ = branch_.horloger() && branch_.repaired(branchMask_);                 // raid 2: already repaired (no film)
     zones_.clear();
+    entrySeen_ = 0;
     const int first = zone > 0 ? zone : zone == kArmory && branch_.hasArmory() ? 0 : branch_.startZone;
     for (int i = 0; i < kMaxInstancePlayers; ++i) seatZone_[i] = first;
     // Every seat starts there (the free ones are vacant from the first step, as the relay says).
     ZoneWorld* z = loadZone(first, "start", true);
     if (!z) return false;
+    // Titan 20 / Horloger 4: a group that begins in a gigaboss's arena (a zone taken again, a test there) has no entry film.
+    if (entryFilmIn(*z) && first >= 0 && first < 64) entrySeen_ |= 1ull << first;
     checkFinished(true);  // 2.75: the zones already finished are not news
     return z->rules != nullptr;
 }
@@ -198,6 +202,17 @@ RaidRun::ZoneWorld* RaidRun::loadZone(int zid, const std::string& from, bool eve
     w->setRaidGroupRule(true);  // 2.78: the run judges the group's fall across its zones
     w->setKeysPerSlot(true);
     if (!w->load(*level)) return nullptr;
+    // Titan 20 / Horloger 4 (docs/RAIDS.md §50), display only: the door of a group's passage (the vestiaire's « Prêts ») drawn
+    // in the style of the gigaboss it leads to; it opens and closes by its state, as before.
+    for (const Passage& p : rules->passages) {
+        if (p.plate.empty()) continue;
+        const LevelData* to = branch_.level(p.arrival());
+        const ZoneRules* toRules = branch_.zoneRules(p.arrival());
+        if (!to || !toRules || !toRules->gigaboss.present) continue;
+        const int style = arenaStyleOfObject(*to, toRules->gigaboss.boss);
+        for (const CoopPlate& c : rules->coops)
+            if (c.id == p.plate) styleDoors(*w, c.targets, style);
+    }
     if (branch_.horloger()) {
         // HORLOGER_REVISION 2 (docs/HORLOGER.md §17): its enemies only aim at and hit a player of their floor, and none
         // comes back once slain (no wave, loop or summoner without end).
@@ -1189,6 +1204,13 @@ void RaidRun::step(const InputFrame* frames, int count, uint32_t branchMask, con
         ZoneWorld& z = *zp;
         GameWorld& w = *z.world;
         w.setQuiet(quiet_ || z.zone != shown);  // display only: the zone shown is heard, the others are silent
+        z.heldNow = z.holdLeft > 0;
+        if (z.heldNow) {
+            // Titan 20 / Horloger 4: held for its gigaboss's entry film (startEntryHold): nothing of the zone steps, its
+            // players' frames are not read, its rules wait (danger, gigaboss, missions, plates, passages).
+            w.raidHoldStep(kSimDt);
+            continue;
+        }
         contrib_.focus(w);
         z.gigaboss.setShared(heart_);  // 2.72: the shared state of the Cœur d'Asterion
         updateMagma(z);
@@ -1237,7 +1259,13 @@ void RaidRun::step(const InputFrame* frames, int count, uint32_t branchMask, con
         contrib_.seats(tick_, views, kMaxInstancePlayers);
     }
     ++tick_;
-    for (auto& z : zones_) ++z->zoneTicks;
+    for (auto& z : zones_) {
+        if (z->heldNow) {  // titan 20 / Horloger 4: a zone held keeps its own clock
+            if (--z->holdLeft == 0) z->entry = nullptr;
+            continue;
+        }
+        ++z->zoneTicks;
+    }
     for (auto& zp : zones_) {
         ZoneWorld& z = *zp;
         for (const Event& e : z.events) {
@@ -1251,6 +1279,7 @@ void RaidRun::step(const InputFrame* frames, int count, uint32_t branchMask, con
     std::vector<std::pair<int, int>> groupMoves;  // (seat, passage) per zone, in order
     std::vector<std::pair<int, std::pair<int, int>>> moves;  // zone → (seat, passage)
     for (auto& zp : zones_) {
+        if (zp->heldNow) continue;  // titan 20 / Horloger 4: held at this step
         groupMoves.clear();
         updateCoops(*zp, groupMoves);
         for (const auto& mv : groupMoves) moves.push_back({zp->zone, mv});
@@ -1416,6 +1445,7 @@ void RaidRun::step(const InputFrame* frames, int count, uint32_t branchMask, con
         // 2.78: the players who walked into a passage, then those a plate of the group takes: each one
         // changes zone alone (the lowest zone, then the lowest seat first).
         for (auto& zp : zones_) {
+            if (zp->heldNow) continue;  // titan 20 / Horloger 4: held at this step (nobody moved there)
             groupMoves.clear();
             checkPassages(*zp, groupMoves);
             for (const auto& mv : groupMoves) moves.push_back({zp->zone, mv});
@@ -1442,6 +1472,7 @@ void RaidRun::step(const InputFrame* frames, int count, uint32_t branchMask, con
                 continue;
             }
             placeSeat(*target, seat, std::to_string(fromZone), carry);
+            startEntryHold(*target);  // titan 20 / Horloger 4: the group's first arrival in a gigaboss's arena
             const ZoneInfo* info = branch_.zone(to);
             alert("Entre dans la zone : " + (info ? info->name : std::to_string(to)), Alert::Kind::Group, to, seat);
         }
@@ -1472,6 +1503,40 @@ void RaidRun::step(const InputFrame* frames, int count, uint32_t branchMask, con
     if (test_.on) reports_.clear();  // 2.68: an administrator's test never reports anything
 }
 
+// ------------------------------------------------------------------------------- titan 20 / Horloger 4: the entry films
+
+const EntryFilm* RaidRun::entryFilmIn(const ZoneWorld& z) const {
+    if (!z.rules || !z.rules->gigaboss.present || !z.world) return nullptr;
+    const int fallen = branch_.objectiveIndex(z.rules->gigaboss.objective);
+    if (fallen >= 0 && Branch::done(mask(), fallen)) return nullptr;  // it already fell: nobody to meet
+    const LevelObject* o = z.world->level().findObject(z.rules->gigaboss.boss);
+    return o ? entryFilmOf(o->propStr("enemy")) : nullptr;
+}
+
+void RaidRun::startEntryHold(ZoneWorld& z) {
+    if (z.zone < 0 || z.zone >= 64 || ((entrySeen_ >> z.zone) & 1u) || z.holdLeft > 0) return;
+    const EntryFilm* f = entryFilmIn(z);
+    if (!f || z.gigaboss.engaged() || z.gigaboss.stage() != Gigaboss::Stage::Waiting) return;
+    entrySeen_ |= 1ull << z.zone;
+    z.entry = f;
+    z.holdLeft = z.holdTotal = entryHoldTicks(*f);
+}
+
+const EntryFilm* RaidRun::entryHold(int zone) const {
+    const ZoneWorld* z = zw(zone);
+    return z && z->holdLeft > 0 ? z->entry : nullptr;
+}
+
+uint32_t RaidRun::entryHoldElapsed(int zone) const {
+    const ZoneWorld* z = zw(zone);
+    return z && z->holdLeft > 0 ? z->holdTotal - z->holdLeft : 0;
+}
+
+uint32_t RaidRun::entryHoldTotal(int zone) const {
+    const ZoneWorld* z = zw(zone);
+    return z && z->holdLeft > 0 ? z->holdTotal : 0;
+}
+
 // ------------------------------------------------------------------------------- the digest and memory
 
 uint64_t RaidRun::hash() const {
@@ -1489,7 +1554,9 @@ uint64_t RaidRun::hash() const {
         if (!z.missions.empty()) h = mix(h, z.missions.hash());  // raid 2 (a zone without missions: the digest of before)
         for (size_t k = 0; k < z.seqStep.size(); ++k)  // Archives: the registers' mechanisms (none elsewhere)
             h = mix(h, 0x5345510000000000ULL | (static_cast<uint64_t>(k) << 32) | (static_cast<uint64_t>(z.seqStep[k]) << 24) | (z.seqWrong[k] & 0xFFFFFFu));
+        if (z.holdLeft > 0) h = mix(h, 0x484F4C4400000000ULL | z.holdLeft);  // titan 20 / Horloger 4: held for its entry film
     }
+    if (entrySeen_ != 0) h = mix(h, 0x454E545259000000ULL ^ entrySeen_);  // titan 20 / Horloger 4: the entry films played
     for (const MissionLog& l : missionLog_)  // raid 2: who did which mission
         h = mix(h, 0x4D4C4F4700000000ULL | (static_cast<uint64_t>(l.index & 0xFF) << 24) | (static_cast<uint64_t>(l.helpers) << 16) | (l.tick & 0xFFFFu));
     for (int i = 0; i < kMaxInstancePlayers; ++i) h = mix(h, static_cast<uint64_t>(seatZone_[i] + 1));

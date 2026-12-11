@@ -1,0 +1,39 @@
+{
+ "format": "cosmic.film",
+ "version": 1,
+ "comment": "Written by tools/levelgen/entry_films.py: the entry film of titanus (docs/RAIDS.md §50), played to the whole group at its first arrival in its arena in an instance of the raid of Asterion, while its zone is held (game/raid/EntryFilms.h); its scenes are in entree_scenes.json. Never edit by hand.",
+ "boss": "titanus",
+ "kind": "film",
+ "title": "TITANUS",
+ "color": "#ffb050",
+ "accent": "#ff8a20",
+ "music": "music/titan_boss.ogg",
+ "scenes": "raids/entree_scenes.json",
+ "shots": [
+  {
+   "scene": "titanus_sommeil",
+   "duration": 4.0,
+   "text": "Sous le talon de la jambe droite, la forge gronde."
+  },
+  {
+   "scene": "titanus_reveil",
+   "duration": 6.0,
+   "text": "",
+   "titles": [
+    {
+     "t": 1.9,
+     "to": 5.75,
+     "text": "TITANUS",
+     "subtitle": "Le talon de forge",
+     "pos": [
+      0.5,
+      0.16
+     ],
+     "width": 0.84,
+     "size": 62,
+     "color": "#ffb050"
+    }
+   ]
+  }
+ ]
+}

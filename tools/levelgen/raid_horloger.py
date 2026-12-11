@@ -63,9 +63,11 @@ tr = A.tr
 
 # Raise when a world, its missions or the rules of the raid change how it plays: every game of an instance must have the
 # same (the relay's GO carries « <world revision>.<horloger revision> »).
-HORLOGER_REVISION = 2  # 1: the skeleton (the Dôme, la Serre d'Avant and its four missions, the sealed arenas and route)
+HORLOGER_REVISION = 4  # 1: the skeleton (the Dôme, la Serre d'Avant and its four missions, the sealed arenas and route)
 # 2: the floors and the finite foes (docs/HORLOGER.md §17): an enemy only aims at and hits a player of its floor; a mission's
 # waves come once (sized for the players in play), a slain enemy never comes back (loops, ambushes, summoners)
+# 4: the guardians' entry films (docs/HORLOGER.md §25, docs/RAIDS.md §50): the group's first arrival in a guardian's arena (or
+# l'Innommé's) holds its zone for the transition, the film and its fade (game/raid/EntryFilms.h); no world changes
 WORLD_REVISION = 2  # 2: the Serre d'Avant's arena opens on the Gardener's fight (its health shared: « world_boss »)
 # Each world's own revision (its map and its guardian's arena: « <world revision>.<HORLOGER_REVISION> » in the relay's GO).
 WORLD_REVISIONS = {"serre": WORLD_REVISION, "glacier": 1, "forge": 1, "ruines": 1, "archives": 1, "cadran": 1}  # glacier 1: its map and the

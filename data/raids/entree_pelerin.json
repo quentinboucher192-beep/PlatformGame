@@ -1,0 +1,39 @@
+{
+ "format": "cosmic.film",
+ "version": 1,
+ "comment": "Written by tools/levelgen/entry_films.py: the entry film of pelerin (docs/RAIDS.md §50), played to the whole group at its first arrival in its arena in an instance of the raid of l'Horloger, while its zone is held (game/raid/EntryFilms.h); its scenes are in entree_scenes.json. Never edit by hand.",
+ "boss": "pelerin",
+ "kind": "film",
+ "title": "LE PÈLERIN",
+ "color": "#d6a8ff",
+ "accent": "#9a60ff",
+ "music": "music/mecanisme_tour.ogg",
+ "scenes": "raids/entree_scenes.json",
+ "shots": [
+  {
+   "scene": "pelerin_sommeil",
+   "duration": 4.0,
+   "text": "Dans les Ruines d'Aethra, les pierres remontent le temps."
+  },
+  {
+   "scene": "pelerin_reveil",
+   "duration": 6.0,
+   "text": "",
+   "titles": [
+    {
+     "t": 1.9,
+     "to": 5.75,
+     "text": "LE PÈLERIN",
+     "subtitle": "Gardien des Ruines d'Aethra",
+     "pos": [
+      0.5,
+      0.16
+     ],
+     "width": 0.84,
+     "size": 62,
+     "color": "#d6a8ff"
+    }
+   ]
+  }
+ ]
+}

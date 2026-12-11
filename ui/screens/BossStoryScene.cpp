@@ -148,6 +148,7 @@ public:
         : keep_(std::move(film)), g_(g), story_(*keep_), film_(true), play_(std::move(play)) {
         keepBelow_ = play_.keepBelow;
         synced_ = play_.synced;
+        locked_ = play_.locked;  // titan 20 / Horloger 4: an arena's entry film
     }
 
     /// 2.81: in step with the others (a synced start, never moved since by « Passer » or « Depuis le début »).
@@ -278,7 +279,17 @@ public:
             }
             activity_ = act;
         }
-        t_ += dt;
+        if (play_.clock) {
+            // Titan 20 / Horloger 4: the simulation's time (the zone held for it), the same image on every computer.
+            const float c = play_.clock();
+            if (!std::isfinite(c)) {
+                closing_ = true;
+                return;
+            }
+            t_ = std::max(t_, std::min(c, total_));
+        } else {
+            t_ += dt;
+        }
         if (film_ && !musicStarted_ && t_ >= 0.0f) startFilmMusic();  // 2.81: the countdown is over
         if (attract_ && t_ >= total_) {  // attract mode: it starts again, through black
             t_ = 0.0f;
@@ -367,7 +378,8 @@ public:
         if (onTarget) {
             r.setTarget(nullptr);
             // 2.68: a film rises from black (the screen below shows only as it fades out at its end).
-            if (film_ && !closing_) r.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{0, 0, 0, 255});
+            // Titan 20 / Horloger 4: an arena's entry film rises over the arena itself (shown by its transition just before).
+            if (film_ && !closing_ && !play_.clock) r.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{0, 0, 0, 255});
             r.drawTexture(*target_, nullptr, {0, 0, ui.screenW(), ui.screenH()}, Color::white().withAlphaF(alpha));
         }
     }

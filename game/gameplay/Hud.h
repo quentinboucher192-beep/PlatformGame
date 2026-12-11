@@ -224,6 +224,8 @@ public:
 private:
     TeamInfo team_;
     bool raidView_ = false;
+    bool bossTint_ = false;  // setBossTitleColors
+    Color bossTitle_{255, 120, 140, 255}, bossGlow_{255, 70, 90, 255};
     std::vector<Rect> hintAvoid_;  // setHintAvoid
     std::vector<Rect> titleRects_;  // titleRects
     std::vector<Rect> hintRects_;   // hintRects
@@ -250,6 +252,13 @@ public:
     /// it in a GameWorld::PlayerScope of this computer's player) in place of the team panel; the
     /// raid scene draws the group panel of 8 itself. Names over the players stay.
     void setRaidView(bool on) { raidView_ = on; }
+    /// Titan 20 / Horloger 4 (game/gameplay/ArenaStyles.h): a giga-boss's title (its fight's start) in the colours of its arena,
+    /// its text and its glow; `on` false: the usual ones.
+    void setBossTitleColors(bool on, Color title = Color::white(), Color glow = Color::white()) {
+        bossTint_ = on;
+        bossTitle_ = title;
+        bossGlow_ = glow;
+    }
     /// Raid 2 (the raids' HUD): its panels (the chat, the group…) a hint keeps off: narrower, then on two lines, centred
     /// between them; the names over the players keep off them too (beside one, a little, else not shown). Empty (solo,
     /// co-op): the hints and the names as before.

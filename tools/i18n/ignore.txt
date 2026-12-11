@@ -610,3 +610,11 @@ tend
 travaille
 # Nom de la vue du Titan (ui/screens/RaidTitanScene.cpp) : « rien de secret n'y figure » des notes de la 2.133 fait passer « figure » pour un mot français
 figure
+# Titan 20 / Horloger 4 (game/gameplay/ArenaStyles.cpp, DoorEntity::setStyle) : identifiants des giga-boss de la campagne et noms de clips des portes, jamais affichés
+kraken
+liche
+monolithe
+pyroclast
+pyrrhax
+singularis
+{0}open

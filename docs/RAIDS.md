@@ -2613,7 +2613,8 @@ du relais (`RAID_STATE`) et les empreintes de référence ne changent pas. L'heu
 Un onglet **Films** (`ui/screens/FilmCatalog`, aussi la liste de Collection › Galerie › Films) liste tout ce que le jeu
 montre comme un film : **les histoires des giga-boss** (`data/stories`, chacune trouvée dans les données : une nouvelle
 histoire y entre d'elle-même), **le film d'Asterion**, **la chute d'Asterion**, **« Après Asterion »**, **la bande-annonce**
-et **le didacticiel** (« Le premier envol de Nova »). Chaque ligne : sa vignette, son titre, son genre et sa durée, où les
+et **le didacticiel** (« Le premier envol de Nova ») ; depuis titan 20, **les films d'entrée des quinze gigaboss** des
+raids (§ 50). Chaque ligne : sa vignette, son titre, son genre et sa durée, où les
 joueurs le voient ; un bouton le lance, **verrouillé ou non** pour l'administrateur, avec ses commandes habituelles
 (« Passer », « Quitter »). Une recherche et des filtres (« Histoires de giga-boss », « Films d'Asterion », « Autres ») ;
 clavier, manette et souris. Les films qui ont besoin du serveur se jouent avec leur texte générique.
@@ -4746,6 +4747,116 @@ Après les attaques des boss et les marques des gigaboss (§ 47), le reste du mo
 (commentaires et contours de l'éditeur ôtés) et échoue sur une forme brute hors de sa liste explicite, chacune avec sa
 raison : le HUD et les cadres d'avatar (interface), la vue de débogage, le fond et l'éclair qui remplissent l'écran, les
 flèches (un autre travail) ; depuis la 2.130, les liquides sont vérifiés eux aussi. Affichage seulement : aucune empreinte, aucune version de simulation ne change.
+
+## 50. Entrer dans l'arène d'un gigaboss : son film, sa transition, ses portes (titan 20, Horloger 4)
+
+D'après la maquette des arènes (« Du vestiaire à l'arène »). Quinze **mini-films d'entrée**, un par gigaboss des raids
+(`game/raid/EntryFilms.h`), joués quand le groupe arrive dans son arène ; une **transition** au motif de l'arène entre le
+vestiaire et l'arène ; les **portes** du vestiaire et des arènes de la campagne au style de leur giga-boss. L'ordre :
+la plaque « Prêts » → la porte du vestiaire s'ouvre et la transition → l'arrivée → le mini-film (le gigaboss dort, les
+joueurs figés) → le titre actuel du combat (aux couleurs de l'arène) → le combat.
+
+### Les quinze films
+
+Écrits par `tools/levelgen/entry_films.py` (ne pas les éditer à la main ; `--check`, `--en FICHIER` pour l'anglais) :
+`data/raids/entree_<gigaboss>.json` (un film `cosmic.film`), leurs scènes `data/raids/entree_scenes.json` (deux par film :
+`<gigaboss>_sommeil`, le gigaboss endormi dans sa teinte, ses yeux, ses particules, son ambiance ; `<gigaboss>_reveil`, il se
+réveille : appel, rugissement, éclair, secousse, son titre), leurs vignettes `assets/ui/films/entree_<gigaboss>.png`. Chacun
+avec le vrai sprite du gigaboss et ses animations, le décor de son arène, sa musique, une ligne de narration et son titre
+(français et anglais).
+
+| Gigaboss | Branche (catalogue) | Durée | Ligne | Titre |
+|---|---|---|---|---|
+| Skullmaw | `asterion_crane` | 10 s | « Au sommet du titan, le crâne d'Asterion ouvre un œil. » | SKULLMAW — Le crâne qui voit tout |
+| Dreadfang | `asterion_bras_gauche` | 10 s | « Dans le bras gauche, des griffes-lames crissent sous le givre. » | DREADFANG — Les griffes du bras gauche |
+| Pyroclast | `asterion_bras_droit` | 10 s | « Au bout du bras droit, la main de magma se referme. » | PYROCLAST — La main de magma |
+| Heartbreaker | `asterion_torse` | 10 s | « Sous les côtes du torse, quelque chose bat. » | HEARTBREAKER — La cage qui garde le cœur |
+| Voidworm | `asterion_abdomen` | 10 s | « Dans le gouffre de l'abdomen, les anneaux se déroulent. » | VOIDWORM — Le ver du vide |
+| Graviton | `asterion_jambe_gauche` | 10 s | « Au pied du titan, les générateurs plient la gravité. » | GRAVITON — Le pied qui plie l'espace |
+| Titanus | `asterion_jambe_droite` | 10 s | « Sous le talon de la jambe droite, la forge gronde. » | TITANUS — Le talon de forge |
+| Le Cœur d'Asterion | `asterion_coeur` | 12 s | « Au centre d'Asterion, une étoile captive bat dans sa cage de chair. » | LE CŒUR D'ASTERION — Le Dévoreur de mondes |
+| Le Jardinier | `horloger_serre` | 10 s | « Sous le dôme de la Serre, le vieux jardinier taille le temps. » | LE JARDINIER — Gardien de la Serre d'Avant |
+| Le Colosse de givre | `horloger_glacier` | 10 s | « Sur le Glacier de Demain, le sable du sablier reste figé. » | LE COLOSSE DE GIVRE — Gardien du Glacier de Demain |
+| Le Forgeron-fourneau | `horloger_forge` | 10 s | « Dans la Forge en Boucle, chaque coup de marteau revient. » | LE FORGERON-FOURNEAU — Gardien de la Forge en Boucle |
+| Le Pèlerin | `horloger_ruines` | 10 s | « Dans les Ruines d'Aethra, les pierres remontent le temps. » | LE PÈLERIN — Gardien des Ruines d'Aethra |
+| Le Bibliothécaire | `horloger_archives` | 10 s | « Aux Archives Figées, une lanterne tourne les pages du temps. » | LE BIBLIOTHÉCAIRE — Gardien des Archives Figées |
+| La Sentinelle | `horloger_cadran` | 10 s | « Au Cadran Central, une aiguille d'or balaie le cadran. » | LA SENTINELLE — Gardienne du Cadran Central |
+| L'Innommé | `horloger_montee` | 12 s | « En haut de la Montée, derrière la montre, une ombre ouvre les yeux. » | L'INNOMMÉ — Le vrai maître de l'Échappement |
+
+### L'attente dans la simulation (`raid::RaidRun`)
+
+Le film n'est pas un écran posé sur la partie : **la simulation déterministe** tient l'arène. Au pas où un joueur de
+l'instance arrive **par un passage** dans la zone d'un gigaboss qui n'est pas tombé (`RaidRun::startEntryHold`, juste après
+`placeSeat`), et seulement la **première fois de l'instance** (`entrySeen_`, un bit par zone), la zone est tenue
+`entryHoldTicks` pas : 0,4 s + 0,7 s de transition (`kEntryLead`), la durée du film, 0,9 s de fondu (`kEntryFade`), soit
+**1 440 pas (12 s)** pour un film de 10 s et **1 680 pas (14 s)** pour ceux de 12 s. Pendant ce temps la zone ne fait que
+`GameWorld::raidHoldStep` (l'apparence des joueurs, la caméra) : ni ennemi, ni gigaboss, ni magma, ni mission, ni plaque,
+ni passage ; les entrées y sont sans effet ; les autres zones de l'instance continuent. Un joueur qui arrive pendant
+l'attente attend la fin, comme les autres. L'empreinte (`RaidRun::hash`) compte les pas qui restent et les zones déjà vues :
+les replays et toutes les machines de l'instance sont d'accord, au pas près. Les joueurs simulés (`RaidTest`) attendent aussi :
+ils ne pensent pas dans une zone tenue, le sauvetage d'un joueur coincé et le départ d'un joueur inactif l'ignorent.
+
+**Jamais deux fois** : un retour dans l'arène (le vestiaire puis la plaque), une zone rejouée, un groupe éliminé qui
+recommence (une nouvelle instance **commencée dans l'arène**, `begin(…, zone)` marque sa zone vue) ne rejouent pas le film.
+Un gigaboss déjà tombé n'a pas de film. Les essais et les tests qui commencent dans l'arène n'en ont pas non plus.
+
+Ce n'est qu'une attente : aucune règle de combat ne change, `kSimulationVersion`, `kCoopSimulationVersion` et
+`kRankingGeneration` restent ; `TITAN_REVISION` passe à **20** et `HORLOGER_REVISION` à **4** (`tools/levelgen`,
+`data/raids/asterion/titan.json`, `data/raids/horloger/horloger.json` et leurs copies du serveur) : une partie titan 18 ou
+Horloger 2 ne retrouve pas la même partie que la nouvelle, le relais les sépare par l'empreinte de niveau.
+
+### Ce que le serveur vérifie (`server/src/raidEntryFilms.ts`)
+
+`server/src/raidEntryFilms.json` (écrit par le même générateur) donne les pas de chaque catalogue. Un rapport du combat
+(« boss », « heart », « world_boss ») dans l'arène dont le pas vient avant la fin de l'attente est refusé (« combat avant la
+fin du film d'entrée de l'arène ») ; l'arrivée est le premier rapport « zones » de l'instance (de n'importe lequel de ses
+joueurs) qui place un siège dans la zone du gigaboss. Une instance commencée dans l'arène (`start_zone`, une reprise après
+élimination) n'a pas d'attente. Sans aucun rapport d'arrivée, rien n'est refusé à ce titre : chaque rapport reste soumis à
+la majorité des joueurs de l'instance. Aucune migration.
+
+### À l'écran (`ui/screens/ArenaEntry`, `ui/screens/ArenaTransition`)
+
+* **La transition** (affichage seul) : quand le joueur suivi (le sien, ou celui qu'un spectateur regarde) passe du vestiaire
+  de l'antre à l'arène d'un gigaboss, au pas même du changement de zone (un replay : celui enregistré), l'écran se ferme en
+  0,4 s sur la **dernière image du vestiaire** (le monde du vestiaire est dessiné dans une texture tant qu'on y est ; les
+  lumières rendent la cible où l'on dessine, `LightMap::apply`), puis se rouvre en 0,7 s sur l'arène. Le motif vient du
+  gigaboss de l'arrivée : Skullmaw deux rangées de crocs ; Dreadfang le givre depuis les bords, puis il fond ; Pyroclast la
+  lave monte puis redescend ; Heartbreaker un cœur rouge qui bat et s'élargit ; Voidworm un anneau de chair qui se resserre
+  puis se dilate ; Graviton les volets d'un sas en croix ; Titanus une herse qui tombe puis remonte ; le Cœur l'iris de huit
+  lames ; le Jardinier des lianes qui poussent puis s'écartent ; le Colosse le sable d'un sablier ; le Forgeron une grille qui
+  tombe dans une gerbe d'étincelles ; le Pèlerin un voile violet ; le Bibliothécaire une page qui tourne ; la Sentinelle une
+  aiguille qui balaie le cadran ; l'Innommé le couvercle d'une montre. Des textures seulement
+  (`tools/assetgen/characters/arena_art.py`, planches `arena_entry_<gigaboss>` de 320 × 180 : « close » 8 images, « open »
+  12), jamais de forme brute. Rien n'attend la transition : elle tient dans l'attente du film.
+* **Le film** se pose sur le raid une fois la transition finie (`FilmPlay::locked` : rien ne le passe ni ne le quitte ;
+  `FilmPlay::clock` : son temps est celui des pas de l'attente, la même image sur chaque machine ; il monte sur l'arène, pas
+  sur du noir), puis se fond pendant les 0,9 s finales. Pas dans une partie automatisée ni pendant un rattrapage ; un joueur
+  qui arrive tard le voit là où il en est. La caméra d'arène (l'arène entière puis la vue de combat) attend la fin, comme les
+  films de l'atelier de l'Horloger (révélation, apparition), qui suivent.
+* **Le titre** du combat est l'annonce actuelle (3,2 s), aux couleurs de l'arène (`Hud::setBossTitleColors`,
+  `game/gameplay/ArenaStyles.h`).
+* **Les portes** (affichage seul, `DoorEntity::setStyle`, planche `arena_doors` de 24 × 64, quatre clips par style) : la
+  porte de la plaque « Prêts » du vestiaire au style du gigaboss où elle mène (`RaidRun::loadZone`) ; les portes des arènes
+  des sept giga-boss de la campagne (`styleArenaDoors` au chargement d'un monde : une « combat_zone » dont les vagues nomment
+  le giga-boss) à son style. Elles s'animent par leur état dans la partie, comme avant : l'animation ne retarde jamais
+  l'ouverture, leur collision ne change pas. Clé : l'identifiant du gigaboss, aucun nouveau champ de niveau. La campagne
+  n'a pas de transition (le même niveau) : la porte se ferme au début du combat, comme avant.
+
+### Collection et administration
+
+Les quinze films sont dans **Collection › Galerie › Films** (« Film d'arène », débloqué à sa première projection :
+`Progression::entryFilms`, un bit par film, fusionné entre appareils comme les autres) et dans **ADMINISTRATION › Films**
+(tous, pour l'administrateur), dans le filtre « Films d'Asterion » ou « Autres » selon leur raid.
+
+### Tests
+
+`tests/test_entry_films.cpp` : la table du jeu et celle du serveur sont les mêmes ; chaque film se lit et dure ce qu'il dit ;
+les feuilles de transition et les portes existent ; les portes des arènes de la campagne prennent leur style ; aucune forme
+brute dans la transition ; les générateurs (`arena_art.py --check`, `entry_films.py --check`) ; l'arrivée dans l'antre de
+Pyroclast tient la zone 1 440 pas (le joueur ne bouge pas, le gigaboss attend, aucun rapport de combat), puis le combat
+commence (son premier rapport jamais avant la fin) ; jamais une deuxième fois ; aucune attente dans une instance commencée
+dans l'arène ; deux simulations identiques gardent la même empreinte. `server/test/raidEntryFilms.test.ts` : le refus avant
+la fin, l'accord après, la reprise dans l'arène.
 
 ---
 

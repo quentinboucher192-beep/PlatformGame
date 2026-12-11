@@ -84,6 +84,8 @@
 #include "game/raid/RaidChat.h"
 #include "game/raid/RaidRun.h"
 #include "game/raid/AsterionHeartRoutine.h"
+#include "game/gameplay/ArenaStyles.h"
+#include "ui/screens/ArenaEntry.h"
 #include "ui/screens/AsterionFilm.h"
 #include "ui/screens/HorlogerFilm.h"
 #include "game/raid/RaidTest.h"
@@ -1156,6 +1158,24 @@ public:
     void zoneReady() {
         GameWorld& w = run_->world();
         serial_ = run_->zoneSerial();
+        // Titan 20 / Horloger 4 (docs/RAIDS.md §50, display only): the player followed went from the vestiaire into an arena: its
+        // transition; the title of its gigaboss's fight in its arena's colours.
+        {
+            const int zone = run_->focusedZone();
+            const int follow = run_->cameraFollow();
+            if (arenaRun_ != run_) {
+                arena_.reset();
+                arenaRun_ = run_;
+            } else if (shownZone_ >= 0 && zone != shownZone_ && follow == shownFollow_) {
+                arena_.zoneChanged(*run_, shownZone_, zone);
+            }
+            shownZone_ = zone;
+            shownFollow_ = follow;
+            const raid::ZoneRules* zr = run_->rulesOf(zone);
+            const int style = zr && zr->gigaboss.present ? arenaStyleOfObject(w.level(), zr->gigaboss.boss) : -1;
+            const ArenaColors ac = arenaColors(style);
+            hud_.setBossTitleColors(style >= 0, ac.title, ac.glow);
+        }
         arenaCam_.reset();  // 2.68: the arena's intro plays again in a new world
         blend_.stop();      // 2.77.2: a new world: no move from the last one
         minimap_.invalidate();  // 2.72: its terrain baked again
@@ -1387,10 +1407,15 @@ public:
 
     void updateGame(float dt) {
         if (!run_ || catching_) return;
+        // Titan 20 / Horloger 4 (docs/RAIDS.md §50): the arena's entry film once its transition is over, over the raid (its zone
+        // held by the simulation, the same steps on every computer), its time read from them.
+        arena_.update(g_, *run_, life_, [this]() -> const raid::RaidRun* { return run_; },
+                      !g_.app.headless() && g_.app.topScene() == this, dt);
         // 2.134: raid 2's end: the Horloger's revelation, then the Innommé's apparition, at this player's first entry into
         // the workshop (zone 2 of the Montée), once (HorlogerFilm::playArrival). Online the raid goes on under them; a
-        // local test waits.
-        if (!arrivalChecked_ && !sim_ && branch_ && branch_->part == raid::kInnommePart && run_->zone() == 2 && g_.app.topScene() == this) {
+        // local test waits. Titan 20 / Horloger 4: after the Innommé's entry film (its hold).
+        if (!arrivalChecked_ && !sim_ && branch_ && branch_->part == raid::kInnommePart && run_->zone() == 2 && g_.app.topScene() == this &&
+            !arena_.holding()) {
             arrivalChecked_ = true;
             if (horlogerfilm::playArrival(g_, !test_)) return;
         }
@@ -1598,15 +1623,25 @@ public:
             RenderOptions opt;
             opt.lighting = g_.settings.graphics.dynamicLighting;
             opt.debug = g_.app.debugOverlay;
-            renderer_.render(r, g_.app.resources(), w, view, shown, opt);
-            drawGigabossWorld(w, view);  // 2.68: its vents, its carapace (over the arena, under the HUD)
-            drawSwitches(w, view);      // 2.68: the group's plates
-            if (branch_->horloger()) {
-                // Raid 2: its pills keep off the HUD's panels as drawn at the last frame — the notifications' area only while it
-                // shows some (else a room's rule under it, the band below the minimap, found no place).
-                horlogerview::avoid(shownPanels());
-                horlogerview::drawWorld(g_.ui, g_.app.resources(), *run_, w, view, clock_);  // its missions, its well
+            // Titan 20 / Horloger 4 (docs/RAIDS.md §50): the vestiaire's world kept as drawn (its last image: the transition
+            // closes over it), then the arena under the transition's motif.
+            ArenaTransition& tr = arena_.transition();
+            tr.beginCapture(r, run_->focusedZone() == raid::kLairArmory && !g_.app.headless());
+            if (tr.frozen()) {
+                tr.drawFrozen(r);
+            } else {
+                renderer_.render(r, g_.app.resources(), w, view, shown, opt);
+                drawGigabossWorld(w, view);  // 2.68: its vents, its carapace (over the arena, under the HUD)
+                drawSwitches(w, view);      // 2.68: the group's plates
+                if (branch_->horloger()) {
+                    // Raid 2: its pills keep off the HUD's panels as drawn at the last frame — the notifications' area only while
+                    // it shows some (else a room's rule under it, the band below the minimap, found no place).
+                    horlogerview::avoid(shownPanels());
+                    horlogerview::drawWorld(g_.ui, g_.app.resources(), *run_, w, view, clock_);  // its missions, its well
+                }
             }
+            tr.endCapture(r);
+            tr.draw(r, g_.app.resources());
             // 2.77.2: down or spectating: a light filter over the world (the HUD stays as readable).
             if (downed::stateOf(ownWorld(w), local_, spec_.on && !sim_) != downed::State::None) downed::drawFilter(r, ui.screenW(), ui.screenH());
             {
@@ -3817,7 +3852,9 @@ public:
             f.level = w.level().bounds;
             f.me = down && focus == local_ ? w.member(local_).soul + Vec2{0.0f, -14.0f} : me.center();
             f.meInArena = w.member(local_).presence != GameWorld::Presence::Vacant && f.arena.contains(f.me) &&
-                          !(gb.present() && gb.stage() == raid::Gigaboss::Stage::Absent);
+                          !(gb.present() && gb.stage() == raid::Gigaboss::Stage::Absent) &&
+                          !arena_.holding();  // titan 20 / Horloger 4: its intro after the entry film
+
             if (const Enemy* b = gb.boss(w); b && b->alive()) f.boss = b->box;
             for (const auto& fist : gb.fists()) f.threats.push_back(fist.at);
             if (gb.routine()) gb.routine()->threats(gb, f.threats);  // 2.69 (phase 4B)
@@ -5133,6 +5170,9 @@ public:
     const raid::RaidRun* watchedRun_ = nullptr;  // 2.75.5: the run whose branch is watched (its zones, its links)
     uint32_t seenZones_ = 0, seenLinks_ = 0;
     bool arrivalChecked_ = false;  // 2.134: the Montée's arrival films considered (HorlogerFilm::playArrival)
+    arenaentry::Director arena_;   // titan 20 / Horloger 4: the arenas' transitions and entry films (display only)
+    const raid::RaidRun* arenaRun_ = nullptr;  // the run arena_ follows
+    int shownZone_ = -1, shownFollow_ = -1;   // the zone shown and the seat followed at the last zoneReady
     bool branchRead_ = false;    // 2.75.5: the branch's map read once (what was so then is no news)
     std::map<int, std::string> retake_;  // 2.75: zones to take back (a group fell there): zone → that group
     float branchAt_ = 0.0f;              // 2.75: when the branch's map is read again
