@@ -1,4 +1,9 @@
 {
+  "2.137.0": [
+    "Campagne : les arènes des 7 giga-boss refaites d'après la maquette validée, chacune sous sa propre voûte — la gueule du dragon de Pyrrhax, la géode des runes du Monolithe, la coque retournée du Kraken, le nid de cendres du Phénix, la crypte des noms de la Liche, la halle aux dents de scie du Titan, le cœur d'étoile mourante de Singularis.",
+    "Campagne : la salle des tablettes de chaque giga-boss prend le thème de son arène (les 15 tablettes gardent leur place) ; pendant le combat, la caméra monte jusqu'à la voûte.",
+    "Records : ces 7 niveaux changent de forme, leurs classements repartent à zéro (les anciens restent consultables, jamais mélangés). Les règles du jeu et les autres niveaux ne changent pas."
+  ],
   "2.136.0": [
     "L'Horloger : le Dôme devient un mécanisme vivant — nuit étoilée, rouages, balancier, cadran de laiton dont les aiguilles suivent la réparation, six portails animés où chaque gardien dort, s'éveille ou tombe, les particules de chaque monde selon sa loi du temps, la Montée et son sceau qui s'allument à chaque gardien tombé.",
     "Le Dôme : pointer un portail le choisit ; Entrée ou A choisit puis passe sur « Entrer ». Tout ce qu'il montre vient de l'état réel du raid."
