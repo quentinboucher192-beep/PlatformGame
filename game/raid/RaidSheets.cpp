@@ -670,6 +670,11 @@ void addRaidSheets(RaidSheets& out, const Json& data, const ContentDatabase& con
     }
 }
 
+void keepRaids(RaidSheets& sheets, const std::set<std::string>& shown) {
+    sheets.others.erase(std::remove_if(sheets.others.begin(), sheets.others.end(), [&](const GigabossSheet& g) { return !shown.count(g.raid); }),
+                        sheets.others.end());
+}
+
 RaidSheets loadRaidSheets(const ContentDatabase& content, const AchievementCatalog& achievements, const CosmeticCatalog& cosmetics) {
     auto j = FileUtil::loadJson(Paths::dataDir() / "raids" / "asterion_sheets.json");
     if (!j || !j->is_object()) {

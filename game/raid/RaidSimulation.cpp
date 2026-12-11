@@ -5,6 +5,8 @@
 
 #include "game/enemies/Enemy.h"
 #include "game/raid/AsterionHeartRoutine.h"
+#include "game/raid/GigabossRoutine.h"
+#include "game/raid/RaidCatalog.h"
 #include "game/raid/ZoneGoals.h"
 
 namespace cosmic::raid {
@@ -38,25 +40,118 @@ std::string partName(const Branch& b) { return b.name; }
 /// The server's shared phase of the heart (raidHeart.ts phaseOf).
 int phaseOf(int taken) { return taken >= 7500 ? 4 : taken >= 5000 ? 3 : taken >= 2500 ? 2 : 1; }
 
+/// Raid 2: this instance's part of its lair's gigaboss whose health is shared (a guardian of the Horloger, l'Innommé: its
+/// routine's sharedOwn), -1 when it has none (Asterion's gigaboss and heart).
+int sharedOwnOf(const TestSession& s) {
+    const GigabossRoutine* rt = s.run().lairGigaboss().routine();
+    return rt ? rt->sharedOwn() : -1;
+}
+
 }  // namespace
 
+std::vector<int> simGroupSizes(int players, int parts, int groupSize) {
+    players = std::max(1, players);
+    std::vector<int> out;
+    if (groupSize <= 0) {
+        // §41: one group per part, the players spread as evenly as possible (sizes differ by one at most).
+        const int n = std::max(1, parts);
+        for (int k = 0; k < n; ++k) out.push_back(players / n + (k < players % n ? 1 : 0));
+        return out;
+    }
+    // Raid 2 (docs/HORLOGER.md §5): groups of `groupSize` complete, the last the rest.
+    for (int left = players; left > 0; left -= groupSize) out.push_back(std::min(groupSize, left));
+    return out;
+}
+
+std::vector<int> SimRaid::groups(int players) const {
+    return simGroupSizes(std::clamp(players, minPlayers, maxPlayers), static_cast<int>(parts.size()), groupSize);
+}
+
+SimRaid simRaidOf(const std::string& raid) {
+    SimRaid r;
+    const CatalogEntry* e = findRaid(raid);
+    if (!e) e = findRaid("asterion");
+    std::vector<const Branch*> list = e ? Branch::ofParts(e->partIds) : std::vector<const Branch*>{};
+    if (list.empty()) list = Branch::all();  // no catalogue: the titan
+    for (const Branch* b : list) {
+        if (b->trial()) continue;  // a gigaboss's trial arena (l'Innommé's): not a part played in the raid
+        if (b->isFinal()) {
+            if (!r.final) r.final = b;
+            continue;
+        }
+        r.parts.push_back(b);
+    }
+    if (!r.final && (!e || e->id == "asterion"))
+        for (const Branch* b : Branch::all())
+            if (b->part == kHeartPart) r.final = b;
+    if (e) {
+        r.minPlayers = e->simulation.minPlayers;
+        r.maxPlayers = e->simulation.maxPlayers;
+        r.defaultPlayers = e->simulation.defaultPlayers;
+        r.groupSize = e->simulation.groupSize;
+        r.move = e->simulation.move;
+        r.minutes = e->defaultMinutes();
+        r.heartLabel = e->heartLabel;
+    }
+    return r;
+}
+
 RaidSimulation::RaidSimulation(WorldServices services, const SimSetup& setup) : services_(services), setup_(setup) {
-    setup_.players = std::clamp(setup_.players, SimSetup::kMinPlayers, SimSetup::kMaxPlayers);  // §41: 7 groups of 2 to 8
+    raid_ = simRaidOf(setup_.raid);
+    // §41: Asterion's 14 to 56 players in 7 groups of 2 to 8; raid 2's 8 to 56 in groups of 8 (the catalogue's bounds).
+    setup_.players = std::clamp(setup_.players, raid_.minPlayers, raid_.maxPlayers);
     setup_.background = setup_.background >= 4 ? 4 : setup_.background >= 2 ? 2 : 1;
     setup_.startPhase = std::max(1, setup_.startPhase);
-    for (const Branch* b : Branch::all()) {
-        if (b->part == kHeartPart) continue;
-        branches_.push_back(b);
+    branches_ = raid_.parts;
+    if (raid_.final) {
+        heart_ = static_cast<int>(branches_.size());
+        branches_.push_back(raid_.final);
     }
-    for (const Branch* b : Branch::all())
-        if (b->part == kHeartPart) {
-            heart_ = static_cast<int>(branches_.size());
-            branches_.push_back(b);
-        }
     done_.assign(branches_.size(), 0);
     finished_.assign(branches_.size(), 0);
     links_.assign(branches_.size(), 0);
     visited_.assign(branches_.size(), 0);
+    repaired_.assign(branches_.size(), 0);
+}
+
+bool RaidSimulation::asterionHeart() const {
+    return heart_ >= 0 && branches_[static_cast<size_t>(heart_)]->part == kHeartPart;
+}
+
+int RaidSimulation::sharedTaken(int branch) const {
+    int sum = -1;
+    for (const auto& [key, part] : shared_)
+        if (key.first == branch) sum = std::max(sum, 0) + part;
+    return sum < 0 ? -1 : std::min(sum, kHeartUnits);
+}
+
+int RaidSimulation::sharedOthers(const Group& g) const {
+    int sum = 0;
+    for (const auto& [key, part] : shared_)
+        if (key.first == g.branch && key.second != g.stint) sum += part;
+    return std::clamp(sum, 0, kHeartUnits);
+}
+
+void RaidSimulation::readShared() {
+    // What each instance took from its gigaboss whose health is shared (its largest part: the server keeps it so), for the
+    // others' instances at this step (raidHorloger.ts: RAID_STATE). Asterion's: none (their routines share nothing).
+    for (const auto& gp : groups_) {
+        const Group& g = *gp;
+        if (!g.session) continue;
+        const int own = sharedOwnOf(*g.session);
+        if (own <= 0) continue;
+        int& part = shared_[{g.branch, g.stint}];
+        part = std::max(part, std::min(own, kHeartUnits));
+    }
+}
+
+std::vector<int> RaidSimulation::worldOrder() const {
+    std::vector<int> out;
+    for (int b : order_)
+        if (b >= 0 && b < 6) out.push_back(b);
+    for (int b = 0; b < partCount() && b < 6; ++b)
+        if (std::find(out.begin(), out.end(), b) == out.end()) out.push_back(b);
+    return out;
 }
 
 int RaidSimulation::startZone(int branch) const {
@@ -180,6 +275,7 @@ RaidSimulation::Group& RaidSimulation::form(int branch, int zone, const std::str
     g->name = name;
     g->branch = branch;
     g->formed = tick_;
+    g->stint = ++stints_;
     RaidRun::Test t;
     t.on = true;
     t.invincible = setup_.invincible;
@@ -198,6 +294,7 @@ RaidSimulation::Group& RaidSimulation::form(int branch, int zone, const std::str
     g->session->setFreeSeatPlayed(setup_.fullGroups);  // 2.77.3
     g->session->setAdminSeated(false);
     g->session->setBranchState(mask(branch) | extraMask);
+    if (branch == heart_ && raid_.move) g->session->run().setWorldOrder(worldOrder());  // raid 2: l'Innommé's phases
     g->session->begin(zone);
     g->session->run().setQuiet(true);
     visited_[static_cast<size_t>(branch)] = 1;
@@ -228,6 +325,9 @@ void RaidSimulation::moveGroup(Group& g, int branch, int zone) {
     g.session->setFreeSeatPlayed(setup_.fullGroups);  // 2.77.3
     g.session->setAdminSeated(seatedHere);
     g.session->setBranchState(mask(branch));
+    // Raid 2: l'Innommé's phases in the order the worlds were repaired (the server's order, here the simulation's).
+    if (branch == heart_ && raid_.move) g.session->run().setWorldOrder(worldOrder());
+    g.stint = ++stints_;  // a new instance: its own part of a shared health
     g.session->begin(zone);
     if (homeHere) {
         if (viewed_ != idx) group(viewed_).session->run().setQuiet(true);
@@ -259,6 +359,13 @@ bool RaidSimulation::begin() {
         for (const ZoneInfo& z : branches_[static_cast<size_t>(b)]->zones)
             if (zoneFinished(*branches_[static_cast<size_t>(b)], z.id, mask(b)) && z.id < 32) finished_[static_cast<size_t>(b)] |= 1u << z.id;
     for (int b = 0; b < static_cast<int>(branches_.size()); ++b) links_[static_cast<size_t>(b)] = mask(b) & ~kObjectiveBits;
+    // Raid 2: the worlds given as repaired (tests) take their places in the order of l'Innommé's phases, in their order.
+    for (int b = 0; b < seven; ++b)
+        if (branches_[static_cast<size_t>(b)]->horloger() && branches_[static_cast<size_t>(b)]->repaired(done_[static_cast<size_t>(b)])) {
+            repaired_[static_cast<size_t>(b)] = 1;
+            order_.push_back(b);
+        }
+    if (raid_.move) return beginMoving(seven);
     // §41 (titan 16): always seven groups, group k in branch k, the players spread as evenly as possible (2 to 8 each).
     for (int k = 0; k < SimSetup::kGroups && k < seven; ++k)
         form(k, startZone(k), "Groupe " + std::to_string(k + 1), 0, SimSetup::groupSize(setup_.players, k));
@@ -277,6 +384,35 @@ bool RaidSimulation::begin() {
     if (deadline() > 0)
         event("MONDE · " + std::to_string(setup_.minutes) + " min pour abattre le Cœur d'Asterion : passé ce temps, le raid est perdu", WorldEvent::Kind::World);
     return !groups_.empty();
+}
+
+bool RaidSimulation::beginMoving(int parts) {
+    // Raid 2 (docs/HORLOGER.md §22): groups of 8 complete (the last the rest), spread over the worlds in the order of the
+    // hours (group k in world k modulo six: two groups share a world from the seventh on).
+    const std::vector<int> sizes = raid_.groups(setup_.players);
+    for (size_t k = 0; k < sizes.size() && parts > 0; ++k) {
+        const int b = startBranch(static_cast<int>(k));
+        form(b, startZone(b), "Groupe " + std::to_string(k + 1), 0, sizes[k]);
+    }
+    if (groups_.empty()) return false;
+    viewed_ = 0;
+    seated_ = true;
+    group(0).session->setAdminSeated(true);
+    group(0).session->run().setQuiet(false);
+    const int large = sizes.front(), n = static_cast<int>(sizes.size());
+    if (setup_.fullGroups)
+        event("MONDE · Le raid commence : " + std::to_string(setup_.players) + " joueurs en " + std::to_string(n) + " groupes de " +
+                  std::to_string(large) + " au plus, répartis sur les " + std::to_string(parts) +
+                  " mondes (le vôtre : vous et des joueurs simulés ; test local)",
+              WorldEvent::Kind::World);
+    else
+        event("MONDE · Le raid commence : " + std::to_string(n) + " groupes de " + std::to_string(large) + " places au plus, répartis sur les " +
+                  std::to_string(parts) + " mondes, joués par des joueurs simulés (test local)",
+              WorldEvent::Kind::World);
+    if (deadline() > 0 && !raid_.heartLabel.empty())
+        event("MONDE · " + std::to_string(setup_.minutes) + " min pour vaincre " + raid_.heartLabel + " : passé ce temps, le raid est perdu",
+              WorldEvent::Kind::World);
+    return true;
 }
 
 bool RaidSimulation::join(int g) {
@@ -379,15 +515,18 @@ void RaidSimulation::step(const InputFrame& admin, const std::vector<Human>& hum
             if (const AsterionHeartRoutine* hr = groups_[i]->session->run().heartRoutine()) own[i] = realPart(*groups_[i], hr->own());
     int raw = 0;
     for (int o : own) raw += o;
+    readShared();  // raid 2: each instance's part of a guardian's (of l'Innommé's) shared health
     for (size_t i = 0; i < groups_.size(); ++i) {
         Group& g = *groups_[i];
         if (g.wiped || g.spectating) continue;  // its players spectate (§42: a finished group too): nothing more is played there
         const int times = static_cast<int>(i) == viewed_ ? 1 : setup_.background;
         HeartShared hs;
-        if (g.branch == heart_) {
+        if (g.branch == heart_ && asterionHeart()) {
             hs.others = static_cast<uint16_t>(std::clamp(raw - own[i], 0, kHeartUnits));
             hs.phase = static_cast<uint8_t>(heartPhase());
             hs.relics = static_cast<uint8_t>(relics());
+        } else {
+            hs.others = static_cast<uint16_t>(sharedOthers(g));  // raid 2: the other instances' parts (0: alone, Asterion)
         }
         // 2.80: the invited players of this group (their seats and frames), its invincible seats.
         std::vector<std::pair<int, InputFrame>> own;
@@ -433,8 +572,39 @@ void RaidSimulation::aggregate() {
                 event(partName(br) + " · " + label + " (" + g.name + ")", WorldEvent::Kind::Branch);
             }
     }
+    // Raid 2: a world whole (every mission done) calms its law and wakes its guardian: its place in l'Innommé's phases.
+    for (int b = 0; b < partCount(); ++b) {
+        const Branch& br = *branches_[static_cast<size_t>(b)];
+        if (repaired_[static_cast<size_t>(b)] || !br.horloger() || !br.repaired(done_[static_cast<size_t>(b)])) continue;
+        repaired_[static_cast<size_t>(b)] = 1;
+        order_.push_back(b);
+        event(partName(br) + " · Monde réparé (" + std::to_string(order_.size()) + " / " + std::to_string(partCount()) + ") : " + br.gigaboss +
+                  " s'éveille",
+              WorldEvent::Kind::World);
+    }
+    // Raid 2: the final gigaboss (l'Innommé): its health shared by every instance (the sum of each one's part), its fall.
+    if (heart_ >= 0 && !asterionHeart()) {
+        const Branch& hb = *branches_[static_cast<size_t>(heart_)];
+        const int before = heartTaken_ / 2500;
+        heartTaken_ = std::min(kHeartUnits, std::max(heartTaken_, sharedTaken(heart_)));
+        if (!heartFallen_ && heartTaken_ / 2500 > before && heartTaken_ < kHeartUnits)
+            event(hb.gigaboss + " · " + std::to_string(heartTaken_ / 100) + " % de sa vie ôtés par tous les groupes", WorldEvent::Kind::World);
+        bool fell = false;
+        for (const auto& g : groups_) fell = fell || (g->branch == heart_ && g->session->run().heartWon());
+        if (!heartFallen_ && (heartTaken_ >= kHeartUnits || fell)) {
+            heartFallen_ = true;
+            heartTaken_ = kHeartUnits;
+            const int gi = gigabossIndex(hb);
+            if (gi >= 0) done_[static_cast<size_t>(heart_)] |= 1u << gi;
+            event("MONDE · VICTOIRE : " + hb.gigaboss + " est vaincu par tous les groupes !", WorldEvent::Kind::World);
+            if (outcome_ == Outcome::Running) {
+                outcome_ = Outcome::Victory;
+                endedAt_ = tick_;
+            }
+        }
+    }
     // The heart's shared health (the sum of each instance's part, raidHeart.ts), and its fall.
-    if (heart_ >= 0) {
+    if (heart_ >= 0 && asterionHeart()) {
         int raw = 0;
         for (const auto& g : groups_)
             if (g->branch == heart_)
@@ -484,8 +654,14 @@ void RaidSimulation::aggregate() {
         if (b == heart_ || !gigabossDown(b) || ((finished_[static_cast<size_t>(b)] >> 31) & 1u)) continue;
         finished_[static_cast<size_t>(b)] |= 1u << 31;  // told once
         const Branch& br = *branches_[static_cast<size_t>(b)];
-        event("MONDE · " + br.gigaboss + " est tombé — " + partName(br) + " détruit (" + std::to_string(gigabossesDown()) + " / 7 Gigaboss)",
-              WorldEvent::Kind::World);
+        if (raid_.move)
+            // Raid 2: worded for every guardian (« La Sentinelle » as « Le Jardinier ») and every world.
+            event("MONDE · " + partName(br) + " : son gardien, " + br.gigaboss + ", est à terre (" + std::to_string(gigabossesDown()) + " / " +
+                      std::to_string(partCount()) + " gardiens)",
+                  WorldEvent::Kind::World);
+        else
+            event("MONDE · " + br.gigaboss + " est tombé — " + partName(br) + " détruit (" + std::to_string(gigabossesDown()) + " / 7 Gigaboss)",
+                  WorldEvent::Kind::World);
     }
     // A group wiped: its players spectate; its zone waits for a waiting group to replace it (§40: never new players
     // from nowhere). At the heart nobody waits: its part of the heart's health stays counted.
@@ -502,8 +678,19 @@ void RaidSimulation::aggregate() {
             seated_ = false;  // the administrator spectates with the group
             g.session->setAdminSeated(false);
         }
+        if (g.branch == heart_ && !asterionHeart()) {
+            event("GROUPE ÉLIMINÉ · " + g.name + " dans " + where + " : ses joueurs regardent, sa part de la vie de " + br.gigaboss + " reste comptée",
+                  WorldEvent::Kind::Danger);
+            continue;
+        }
         if (g.branch == heart_) {
             event("GROUPE ÉLIMINÉ · " + g.name + " dans " + where + " : ses joueurs regardent, sa part du Cœur reste comptée", WorldEvent::Kind::Danger);
+            continue;
+        }
+        if (raid_.move) {
+            // Raid 2: nobody replaces it (a group that finished its world goes to the world with the fewest groups).
+            event("GROUPE ÉLIMINÉ · " + g.name + " dans " + where + " : ses joueurs regardent, les autres groupes finiront sans lui",
+                  WorldEvent::Kind::Danger);
             continue;
         }
         retake_[{g.branch, zone}] = g.name;
@@ -519,13 +706,14 @@ void RaidSimulation::aggregate() {
         g.waitingSince = tick_;
         const Branch& br = *branches_[static_cast<size_t>(g.branch)];
         if (heart_ >= 0 && gigabossesDown() >= heart_) continue;  // the seventh: everyone goes to the heart at once
+        if (raid_.move) continue;  // raid 2: it goes to another world (dispatchMoves)
         event("SPECTATEURS · " + g.name + " a fini la branche " + partName(br) + " (" + br.gigaboss +
                   " tombé) : ses joueurs regardent les autres groupes jusqu'à la chute des sept, un appel à l'aide ou la fin du raid",
               WorldEvent::Kind::Group);
     }
     // §42: kSpectateAfter after the fall (seen by its players), the group's instance stops: they watch the others. The
     // administrator who played in it keeps their place there (home_) and watches another group meanwhile.
-    for (size_t i = 0; i < groups_.size(); ++i) {
+    for (size_t i = 0; i < groups_.size() && !raid_.move; ++i) {
         Group& g = *groups_[i];
         if (!g.waiting || g.spectating || g.wiped || tick_ < g.waitingSince + kSpectateAfter) continue;
         if (heart_ >= 0 && gigabossesDown() >= heart_) continue;  // the seventh: the heart opens below
@@ -547,6 +735,17 @@ void RaidSimulation::aggregate() {
             event("DÉFAITE · Tous les groupes sont éliminés : le raid est perdu", WorldEvent::Kind::Danger);
             return;
         }
+        if (deadline() > 0 && tick_ >= deadline() && !heartFallen_ && raid_.move) {
+            outcome_ = Outcome::DefeatTime;
+            endedAt_ = tick_;
+            const std::string standing = heart_ >= 0 ? branches_[static_cast<size_t>(heart_)]->gigaboss : std::string("?");
+            event("DÉFAITE · Temps écoulé : " + std::to_string(setup_.minutes) + " min, " +
+                      (gigabossesDown() < partCount() ? std::to_string(gigabossesDown()) + " / " + std::to_string(partCount()) + " gardiens tombés"
+                                                      : standing + " debout") +
+                      " : le raid est perdu",
+                  WorldEvent::Kind::Danger);
+            return;
+        }
         if (deadline() > 0 && tick_ >= deadline() && !heartFallen_) {
             outcome_ = Outcome::DefeatTime;
             endedAt_ = tick_;
@@ -564,7 +763,11 @@ void RaidSimulation::aggregate() {
         if (setup_.lairs)
             for (const ObjectiveInfo& o : hb.objectives)
                 if (o.role != "gigaboss" && !o.optional) done_[static_cast<size_t>(heart_)] |= 1u << o.index;
-        event("MONDE · Les sept Gigaboss sont tombés : le Cœur d'Asterion est ouvert, tous les groupes y vont !", WorldEvent::Kind::World);
+        if (raid_.move)
+            event("MONDE · Les " + std::to_string(partCount()) + " gardiens sont tombés : " + partName(hb) + " s'ouvre, tous les groupes y vont !",
+                  WorldEvent::Kind::World);
+        else
+            event("MONDE · Les sept Gigaboss sont tombés : le Cœur d'Asterion est ouvert, tous les groupes y vont !", WorldEvent::Kind::World);
         vacancies_.clear();  // the branches are all fallen: nothing left to take back
         int fighters = 0;
         for (auto& g : groups_)
@@ -572,13 +775,42 @@ void RaidSimulation::aggregate() {
                 moveGroup(*g, heart_, startZone(heart_));
                 ++fighters;
             }
-        if (fighters > 1)
+        if (fighters > 1 && raid_.move)
+            event(hb.gigaboss + " · " + std::to_string(fighters) + " groupes le combattent, chacun dans son instance : une seule vie pour tous, leurs dégâts additionnés",
+                  WorldEvent::Kind::World);
+        else if (fighters > 1)
             event("CŒUR · " + std::to_string(fighters) + " groupes le combattent, chacun dans son instance : une seule vie pour tous, leurs dégâts additionnés",
                   WorldEvent::Kind::World);
         return;
     }
-    // §40: the waiting groups where the rules send them (twice a second).
-    if (tick_ % 60 == 0) dispatch();
+    // §40: the waiting groups where the rules send them (twice a second); raid 2: to the world that needs them most.
+    if (tick_ % 60 == 0) {
+        if (raid_.move)
+            dispatchMoves();
+        else
+            dispatch();
+    }
+}
+
+void RaidSimulation::dispatchMoves() {
+    if (heartOpen_) return;
+    // Raid 2 (docs/HORLOGER.md §22): kSpectateAfter after its guardian's fall (its players saw it), a group goes to the world
+    // not done yet that has the fewest groups playing (ties: the first in the order of the hours). The worlds are chosen in
+    // the Dôme: never a group idle while a world waits.
+    for (auto& gp : groups_) {
+        Group& g = *gp;
+        if (!g.waiting || g.wiped || g.branch == heart_ || tick_ < g.waitingSince + kSpectateAfter) continue;
+        int best = -1;
+        for (int b = 0; b < partCount(); ++b)
+            if (!gigabossDown(b) && (best < 0 || groupsPlaying(b) < groupsPlaying(best))) best = b;
+        if (best < 0) return;  // every world done: the final route opens (aggregate)
+        const Branch& from = *branches_[static_cast<size_t>(g.branch)];
+        const Branch& to = *branches_[static_cast<size_t>(best)];
+        event("EN ROUTE · " + g.name + " a fini " + partName(from) + ", son gardien à terre : il rejoint " + partName(to) +
+                  (groupsPlaying(best) > 0 ? " pour aider les groupes qui y jouent" : ", où plus aucun groupe ne joue"),
+              WorldEvent::Kind::Group);
+        moveGroup(g, best, startZone(best));
+    }
 }
 
 RaidSimulation::Group* RaidSimulation::longestWaiting() {
@@ -633,6 +865,10 @@ uint64_t RaidSimulation::hash() const {
     for (uint32_t d : done_) h = mix(h, d);
     h = mix(h, static_cast<uint64_t>(heartTaken_));
     h = mix(h, static_cast<uint64_t>(outcome_));  // §41: the raid's end
+    if (raid_.move) {  // raid 2 (Asterion's hash unchanged): the shared health of its guardians, the order of the repairs
+        for (const auto& [key, part] : shared_) h = mix(h, (static_cast<uint64_t>(key.first) << 48) ^ (static_cast<uint64_t>(key.second) << 24) ^ static_cast<uint64_t>(part));
+        for (int b : order_) h = mix(h, static_cast<uint64_t>(b));
+    }
     return mix(h, tick_);
 }
 

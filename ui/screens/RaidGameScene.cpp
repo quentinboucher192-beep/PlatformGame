@@ -192,6 +192,8 @@ public:
         testSetup_.difficulty = c.difficulty;  // titan 13
         simSetup_.difficulty = c.difficulty;
         testSetup_.invincible = false;  // the administrator's, not this player's
+        testSetup_.botsInvincible = c.botsInvincible;
+        simSetup_.raid = c.raid;              // raid 2
         simSetup_.players = c.raidPlayers;    // §41: over seven groups
         simSetup_.fullGroups = c.fullGroups;  // 2.77.3
         simSetup_.skill = c.skill;
@@ -470,6 +472,7 @@ public:
             c.skill = testSetup_.skill;
             c.difficulty = testSetup_.difficulty;  // titan 13
             c.invincible = testSetup_.invincible;
+            c.botsInvincible = testSetup_.botsInvincible;  // « Joueurs simulés invincibles » (a test only)
             if (branch_->horloger() && !relay_.on) c.state = raid::localMasks()[branch_->part];  // raid 2: the session's world
             if (!relay_.on) c.ruleSeed = testSetup_.ruleSeed;  // le Cadran: its rooms' rules, dealt for this attempt
             if (branch_->horloger() && !relay_.on)
@@ -1092,6 +1095,11 @@ public:
     /// §43: what the end screen says beyond the outcome (from the simulation in a test, else the server's word).
     std::vector<std::string> endLines() const {
         std::vector<std::string> out;
+        if (sim_ && sim_->moves()) {  // raid 2: its guardians, its final gigaboss
+            out.push_back(simFinalLine(true) + " · " + std::to_string(sim_->tick() / (60u * static_cast<uint32_t>(kSimHz))) + " min de raid");
+            out.push_back("Test : rien n'est compté ni envoyé.");
+            return out;
+        }
         if (sim_) {
             out.push_back("Gigaboss tombés : " + std::to_string(sim_->gigabossesDown()) + " / 7 · Cœur : " +
                           (sim_->heartFallen() ? std::string("tombé") : sim_->heartOpen() ? std::string("debout") : std::string("fermé")) + " · " +
@@ -1674,6 +1682,7 @@ public:
         if (!(relay_.on && !relay_.admin)) {
             raid::RelayedTestConfig c;
             c.fullRaid = true;
+            c.raid = simSetup_.raid;              // raid 2: its worlds, its groups of 8, its final route
             c.raidPlayers = simSetup_.players;    // §41: over seven groups
             c.fullGroups = simSetup_.fullGroups;  // 2.77.3: « Joueurs par groupe »
             c.skill = simSetup_.skill;
@@ -1818,6 +1827,27 @@ public:
                    kGold, raidmenu::Section::Group, "sounds/portal.wav");
         }
         homeSeen_ = home;
+        // Raid 2: this computer's group goes to another world (its guardian fell), or to the final route (the six fell).
+        if (sim_->moves() && place.second >= 0) {
+            const raid::RaidSimulation::Group& g = sim_->group(place.first);
+            if (place.first == partSeen_.first && g.branch != partSeen_.second && partSeen_.second >= 0) {
+                const std::string where = g.session->run().branch().name;
+                notify(g.branch == sim_->heartIndex() ? std::string("LA ROUTE FINALE EST OUVERTE") : std::string("VOTRE GROUPE CHANGE DE MONDE"),
+                       g.name + " rejoint " + where + ", dans sa propre instance.", kGold, raidmenu::Section::Group, "sounds/portal.wav");
+            }
+            partSeen_ = {place.first, g.branch};
+        }
+    }
+
+    /// Raid 2: its guardians fallen and its final gigaboss (« Gardiens tombés : 2 / 6 · L'Innommé : scellé »); `brief` without the
+    /// health taken.
+    std::string simFinalLine(bool brief) const {
+        const int heart = sim_->heartIndex();
+        const std::string boss = heart >= 0 ? sim_->branches()[static_cast<size_t>(heart)]->gigaboss : std::string("?");
+        const std::string state = sim_->heartFallen() ? std::string("vaincu")
+                                  : sim_->heartOpen() ? (brief ? std::string("debout") : "combattu, " + std::to_string(sim_->heartTaken() / 100) + " % de sa vie ôtés")
+                                                      : std::string("scellé");
+        return "Gardiens tombés : " + std::to_string(sim_->gigabossesDown()) + " / " + std::to_string(sim_->partCount()) + " · " + boss + " : " + state;
     }
 
     /// §42: the group shown spectates (its Gigaboss fell before the seven: its instance no longer steps): the view goes to a
@@ -2065,7 +2095,7 @@ public:
         // 2.79: « · » is not in the titles' font (Orbitron): dashes and a comma, as in the rest of the line.
         fit(ui, relay_.on ? "RAID COMPLET — TEST EN LIGNE, rien n'est compté" : "RAID COMPLET — TEST LOCAL, rien n'est envoyé", {x, box.y + ui.s(36)}, 20,
             w - closeW - ui.s(16), kGold, FontFace::Title);
-        const std::vector<std::string> tabs = {"Groupes", "Contributions", "Événements du monde", "Carte du titan",
+        const std::vector<std::string> tabs = {"Groupes", "Contributions", "Événements du monde", sim_->moves() ? "Les mondes" : "Carte du titan",
                                                raidmenu::sectionLabel(raidmenu::Section::Remaining), raidmenu::sectionLabel(raidmenu::Section::Group),
                                                raidmenu::sectionLabel(raidmenu::Section::Journal)};
         // 2.81.2: one width for every tab (the widest name): choosing one never moves the others (a second row when needed).
@@ -2076,6 +2106,7 @@ public:
         if (simPanel_ == 0) drawSimGroups(body);
         else if (simPanel_ == 1) drawSimContributions(body);
         else if (simPanel_ == 2) drawSimFeed(body);
+        else if (simPanel_ == 3 && sim_->moves()) drawSimWorlds(body);
         else if (simPanel_ == 3) drawSimTitan(body);
         else drawSimSection(body);
         ui.popId();
@@ -2120,11 +2151,12 @@ public:
     void drawSimGroups(const Rect& body) {
         UIContext& ui = g_.ui;
         const std::string outcome = simOutcome();
-        const std::string head = (outcome.empty() ? std::string() : outcome + " · ") + "Gigaboss tombés : " + std::to_string(sim_->gigabossesDown()) + " / 7 · Cœur : " +
-                                 (sim_->heartFallen() ? std::string("tombé") : sim_->heartOpen() ? "ouvert, " + std::to_string(sim_->heartTaken() / 100) + " % ôtés" : std::string("fermé")) +
-                                 " · Reliques : " + std::to_string(sim_->relics()) + " / 7 · coût d'un pas du raid : " +
-                                 std::to_string(static_cast<int>(sim_->avgStepMs() * 100.0 + 0.5) / 100) + "," +
+        const std::string cost = std::to_string(static_cast<int>(sim_->avgStepMs() * 100.0 + 0.5) / 100) + "," +
                                  std::to_string(static_cast<int>(sim_->avgStepMs() * 100.0 + 0.5) % 100 / 10) + " ms";
+        const std::string head = sim_->moves() ? (outcome.empty() ? std::string() : outcome + " · ") + simFinalLine(false) + " · coût d'un pas du raid : " + cost
+                                               : (outcome.empty() ? std::string() : outcome + " · ") + "Gigaboss tombés : " + std::to_string(sim_->gigabossesDown()) + " / 7 · Cœur : " +
+                                 (sim_->heartFallen() ? std::string("tombé") : sim_->heartOpen() ? "ouvert, " + std::to_string(sim_->heartTaken() / 100) + " % ôtés" : std::string("fermé")) +
+                                 " · Reliques : " + std::to_string(sim_->relics()) + " / 7 · coût d'un pas du raid : " + cost;
         const bool lost = sim_->outcome() == raid::RaidSimulation::Outcome::DefeatTime || sim_->outcome() == raid::RaidSimulation::Outcome::DefeatWiped;
         fit(ui, head, {body.x, body.y + ui.s(10)}, 14, body.w, lost ? Color{255, 120, 120, 255} : kText, FontFace::Bold);
         const Rect list{body.x, body.y + ui.s(30), body.w, body.h - ui.s(30)};
@@ -2154,6 +2186,7 @@ public:
             // §40, §42: its gigaboss fell before the seven: its players spectate until a call for help or the Cœur; a group that
             // replaced a wiped one.
             if (g.spectating) state += " · SPECTATEURS (branche finie) : jusqu'à un appel à l'aide ou au Cœur";
+            else if (g.waiting && sim_->moves()) state += " · monde fini : il part en aider un autre dans quelques secondes";
             else if (g.waiting) state += " · branche finie : spectateurs dans quelques secondes";
             if (sim_->home() == static_cast<int>(i) || sim_->downHome() == static_cast<int>(i)) state += " · VOTRE PLACE (gardée)";
             if (g.relieves > 0) state += " · a remplacé le Groupe " + std::to_string(g.relieves);
@@ -2264,14 +2297,15 @@ public:
         const auto& groups = sim_->groups();
         const auto& branches = sim_->branches();
         auto tagOf = [](const raid::RaidSimulation::Group& g) { return "G" + std::to_string(g.id); };
-        m.parts = contrib::titanParts();
+        if (!sim_->moves()) m.parts = contrib::titanParts();  // raid 2: no titan (its tables, its cards per group)
         std::vector<int> partOf(branches.size(), -1);
         for (size_t b = 0; b < branches.size(); ++b)
             for (size_t pi = 0; pi < m.parts.size(); ++pi)
                 if (m.parts[pi].id == branches[b]->part) partOf[b] = static_cast<int>(pi);
         // « Raid entier »: every player, their group's tag after their name, every branch it played added up.
         m.raid.title = "Raid entier · " + std::to_string(groups.size()) + (groups.size() > 1 ? " groupes" : " groupe");
-        m.raid.sub = std::to_string(sim_->gigabossesDown()) + " / 7 Gigaboss tombés · un groupe (sa carte) ou une partie du titan pour ses zones";
+        m.raid.sub = sim_->moves() ? simFinalLine(true) + " · un groupe (sa carte) pour ses zones"
+                                   : std::to_string(sim_->gigabossesDown()) + " / 7 Gigaboss tombés · un groupe (sa carte) ou une partie du titan pour ses zones";
         using P = raid::RaidSimulation::PartState;
         for (contrib::Part& part : m.parts) {
             int b = -1;
@@ -2394,6 +2428,8 @@ public:
             const raid::RaidRun& run = g.session->run();
             const raid::ZoneInfo* here = br.zone(run.zone());
             c.state = g.wiped ? "éliminé · ses joueurs regardent"
+                      : g.waiting && sim_->moves() ? std::string("gardien à terre · part aider un autre monde")  // raid 2
+                      : c.fallen && sim_->moves() && !heart ? std::string("gardien à terre")
                       : g.waiting ? br.gigaboss + " tombé · spectateurs"  // §42: its players watch the others
                       : c.fallen ? (heart ? std::string("le Cœur est tombé") : br.gigaboss + " tombé")
                                  : "en combat · " + (run.zone() == 0 ? std::string("Vestiaire") : here ? here->name : std::string("?"));
@@ -2498,6 +2534,46 @@ public:
             y += lineH;
         }
         titanFigure_.drawTooltip(g_);
+    }
+
+    /// Raid 2 (« Les mondes »): each world of the simulation (its repair, its guardian and its shared health, its groups), then
+    /// the final route; measured lines in a scrolled list (never over the panel's edge).
+    void drawSimWorlds(const Rect& body) {
+        UIContext& ui = g_.ui;
+        const float lineH = ui.s(48);
+        const int n = static_cast<int>(sim_->branches().size());
+        ui.beginScroll("worlds", body, static_cast<float>(n) * lineH + ui.s(8));
+        float y = body.y + ui.s(4) - ui.scrollOffset();
+        const float x = body.x, w = body.w - ui.s(16);
+        for (int b = 0; b < n; ++b, y += lineH) {
+            if (y + lineH < body.y || y > body.bottom()) continue;
+            const raid::Branch& br = *sim_->branches()[static_cast<size_t>(b)];
+            const uint32_t m = sim_->mask(b);
+            int groups = 0;
+            for (const auto& g : sim_->groups()) groups += g->branch == b && !g->wiped;
+            const std::string here = std::to_string(groups) + (groups > 1 ? " groupes" : " groupe") + " sur place";
+            std::string title, sub;
+            Color c = kText;
+            if (b == sim_->heartIndex()) {
+                title = br.name + " · " + br.gigaboss + " · " + (sim_->heartFallen() ? "vaincu" : sim_->heartOpen() ? "ouverte" : "scellée");
+                sub = sim_->heartOpen() ? std::to_string(sim_->heartTaken() / 100) + " % de sa vie partagée ôtés · " + here
+                                        : "scellée tant que les " + std::to_string(sim_->partCount()) + " gardiens ne sont pas tombés (" +
+                                              std::to_string(sim_->gigabossesDown()) + " / " + std::to_string(sim_->partCount()) + ")";
+                c = sim_->heartFallen() ? kGreen : sim_->heartOpen() ? kOrange : kDim;
+            } else {
+                const raid::BossState bs = raid::bossStateOf(br, m);
+                // Worded for every guardian (« La Sentinelle » as « Le Jardinier »).
+                title = br.name + " · " + br.gigaboss + " · " + (bs == raid::BossState::Fallen ? "à terre" : bs == raid::BossState::Awake ? "en éveil" : "en sommeil");
+                sub = "réparé à " + std::to_string(br.repair(m)) + " %";
+                if (const int taken = sim_->sharedTaken(b); taken >= 0 && bs != raid::BossState::Fallen)
+                    sub += " · " + std::to_string(taken / 100) + " % de sa vie partagée ôtés";
+                sub += " · " + here;
+                c = bs == raid::BossState::Fallen ? kGreen : groups > 0 ? kOrange : kText;
+            }
+            fit(ui, title, {x, y + ui.s(14)}, 15, w, c, FontFace::Bold);
+            fit(ui, sub, {x, y + ui.s(34)}, 13, w, kDim);
+        }
+        ui.endScroll();
     }
 
     /// 2.77: in an armory, the name of each power over its tablet (its icon and cost when there is room;
@@ -3352,7 +3428,7 @@ public:
         const std::string key = actionKey(in, Action::RaidMap);
         std::string hint = (key.empty() ? std::string("La touche de la carte") : key) +
                            " (ou Vue à la manette) : fermer la carte · le groupe continue à jouer · glisser à la souris : déplacer";
-        if (sim_) hint += " · tout le raid et la carte du titan : pause › Menu du raid";  // 2.77
+        if (sim_) hint += sim_->moves() ? " · tout le raid et ses mondes : pause › Menu du raid" : " · tout le raid et la carte du titan : pause › Menu du raid";  // 2.77
         if (!framed) hint = "Glisser, molette ou ← → pour faire défiler · le groupe continue à jouer";
         const Vec2 focus = local_ >= 0 && local_ < w.teamSize() ? w.playerAt(local_).center() : b.center();
         minimap_.drawLarge(ui, g_.app.resources(), w, r, "CARTE · " + std::string(branch_->name) + " · " + std::string(z ? z->name : "?"),
@@ -5021,6 +5097,7 @@ public:
     std::string outcome_;       // §43: how it ended (victoire, defaite_temps, defaite_groupes)
     float outcomeAt_ = 5.0f;    // §43: when the server's outcome is read again
     int homeSeen_ = -1;         // §42: the spectating group of this computer's place, as last told
+    std::pair<int, int> partSeen_{-1, -1};  // raid 2: the group of this computer's place and its world, as last told
     int simPanel_ = -1;  // the tab of the raid's panel open, -1 closed
     bool panelJustClosed_ = false;
     AsterionFigure titanFigure_;

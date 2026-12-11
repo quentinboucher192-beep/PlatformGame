@@ -6,6 +6,7 @@
 #include "game/online/LevelFingerprint.h"
 #include "game/raid/AsterionHeartRoutine.h"
 #include "game/raid/RaidBranch.h"
+#include "game/raid/RaidCatalog.h"
 #include "game/raid/RaidSimulation.h"
 #include "game/raid/RaidTest.h"
 #include "game/raid/bots/BotTypes.h"
@@ -45,8 +46,10 @@ Json RelayedTestConfig::toJson() const {
     Json c = {{"skill", std::clamp(skill, 0, 2)}, {"invincible", invincible}, {"bots_invincible", botsInvincible},
               {"difficulty", std::clamp(difficulty, kDifficultyMin, kDifficultyMax)}};
     if (fullRaid) {
-        c["players"] = std::clamp(raidPlayers, SimSetup::kMinPlayers, SimSetup::kMaxPlayers);  // §41
+        const SimRaid r = simRaidOf(raid);
+        c["players"] = std::clamp(raidPlayers, r.minPlayers, r.maxPlayers);  // §41; raid 2: 8 to 56
         c["full_groups"] = fullGroups;
+        if (raid != "asterion") c["raid"] = raid;  // raid 2 (server/src/raidTests.ts readConfig)
     } else {
         c["branch"] = branch;
         c["zone"] = zone;
@@ -74,8 +77,12 @@ std::optional<RelayedTestConfig> RelayedTestConfig::fromJson(const std::string& 
     if (!difficulty) return std::nullopt;
     c.difficulty = *difficulty;
     if (c.fullRaid) {
-        // §41 (titan 16): the raid's players over seven groups (before: groups and bots per group, refused now).
-        const auto players = intIn(j, "players", SimSetup::kMinPlayers, SimSetup::kMaxPlayers);
+        // §41 (titan 16): the raid's players over seven groups (before: groups and bots per group, refused now). Raid 2: its
+        // id (absent: Asterion), its bounds (the catalogue's: 8 to 56).
+        c.raid = jstr(j, "raid", "asterion");
+        if (c.raid.empty() || c.raid.size() > 40 || !findRaid(c.raid)) return std::nullopt;
+        const SimRaid r = simRaidOf(c.raid);
+        const auto players = intIn(j, "players", r.minPlayers, r.maxPlayers);
         const auto full = boolOf(j, "full_groups", false);
         if (!players || !full) return std::nullopt;
         c.raidPlayers = *players;
@@ -122,8 +129,21 @@ std::unique_ptr<TestSession> buildZoneTest(const WorldServices& services, const 
     return session;
 }
 
+int RelayedTestConfig::groupCount() const {
+    if (!fullRaid) return 1;
+    return static_cast<int>(simRaidOf(raid).groups(raidPlayers).size());
+}
+
+int RelayedTestConfig::seatsPerGroup() const {
+    if (!fullRaid) return players;
+    const std::vector<int> sizes = simRaidOf(raid).groups(raidPlayers);
+    return sizes.empty() ? 1 : *std::min_element(sizes.begin(), sizes.end());
+}
+
 std::unique_ptr<RaidSimulation> buildRaidSimulation(const WorldServices& services, const RelayedTestConfig& c, int background) {
     SimSetup s;
+    s.raid = c.raid;  // raid 2
+    s.minutes = simRaidOf(c.raid).minutes;  // its default format's (Asterion 60, raid 2 120)
     s.players = c.raidPlayers;    // §41
     s.fullGroups = c.fullGroups;  // 2.77.3
     s.invincible = c.invincible;

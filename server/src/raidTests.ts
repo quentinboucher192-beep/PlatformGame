@@ -30,6 +30,7 @@ import { ApiError, Errors, json, nowIso, readJsonObject, type Ctx } from "./http
 import { notify } from "./notifications";
 import { RULES, rateLimit } from "./ratelimit";
 import { Validator, likePrefix, normalizeUsername, paging, queryString } from "./validate";
+import { HORLOGER_RAID } from "./raidHorlogerCatalog";
 
 /** An invitation is valid this long (or until the test ends). */
 export const INVITE_TTL_MS = 3 * 60 * 1000;
@@ -39,6 +40,10 @@ export const MAX_GUESTS = MAX_RAID_PLAYERS - 1;
 export const SIM_GROUPS = 7;
 export const SIM_MIN_PLAYERS = 14;
 export const SIM_MAX_PLAYERS = 56;
+/** Raid 2 « L'Horloger » (docs/HORLOGER.md §22): its simulation, 8 to 56 players in groups of 8 complete (the last the rest),
+ *  as the game's catalogue says (data/raids/horloger_body.json « simulation »). */
+export const HORLOGER_SIM_GROUP = 8;
+export const HORLOGER_SIM_MIN_PLAYERS = 8;
 
 const ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const FINGERPRINT_RE = /^[A-Za-z0-9._:|+-]{8,64}$/;
@@ -116,7 +121,7 @@ function readConfig(mode: Mode, raw: unknown, fail: (m: string) => never): { con
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) fail("objet attendu");
     const c = raw as Record<string, unknown>;
     const common = ["skill", "invincible", "bots_invincible", "difficulty"];
-    const keys = mode === "zone" ? [...common, "branch", "zone", "players", "start_phase", "parts", "relics"] : [...common, "players", "full_groups"];
+    const keys = mode === "zone" ? [...common, "branch", "zone", "players", "start_phase", "parts", "relics"] : [...common, "players", "full_groups", "raid"];
     const v = new Validator(c, keys);
     const out: Record<string, unknown> = {};
     out.skill = v.int("skill", { min: 0, max: 2 });
@@ -134,12 +139,24 @@ function readConfig(mode: Mode, raw: unknown, fail: (m: string) => never): { con
         out.relics = v.int("relics", { min: 0, max: 7 });
         seats = (out.players as number | undefined) ?? 1;
     } else {
-        // §41: the raid's players (14 to 56, the administrator's place counted) spread over seven groups (2 to 8 each).
-        out.players = v.int("players", { min: SIM_MIN_PLAYERS, max: SIM_MAX_PLAYERS });
+        // Raid 2: the raid simulated (absent: Asterion, as every game before it writes it).
+        const raid = v.str("raid", { min: 1, max: 40, pattern: BRANCH_RE, optional: true }) ?? "asterion";
+        if (raid !== "asterion" && raid !== HORLOGER_RAID) v.fail("raid", "raid inconnu");
+        const horloger = raid === HORLOGER_RAID;
+        if (horloger) out.raid = raid;
+        // §41: the raid's players (14 to 56, the administrator's place counted) spread over seven groups (2 to 8 each);
+        // raid 2: 8 to 56 in groups of 8 complete, the last the rest.
+        out.players = v.int("players", { min: horloger ? HORLOGER_SIM_MIN_PLAYERS : SIM_MIN_PLAYERS, max: SIM_MAX_PLAYERS });
         // 2.77.3 (« Joueurs par groupe »): the administrator's place of the other groups played by a simulated player too.
         out.full_groups = v.bool("full_groups", { optional: true }) ?? false;
-        groups = SIM_GROUPS;
-        seats = Math.min(MAX_RAID_PLAYERS, Math.floor(((out.players as number | undefined) ?? SIM_MIN_PLAYERS) / SIM_GROUPS)); // the smallest group's places
+        const players = (out.players as number | undefined) ?? SIM_MIN_PLAYERS;
+        if (horloger) {
+            groups = Math.max(1, Math.ceil(players / HORLOGER_SIM_GROUP));
+            seats = Math.min(MAX_RAID_PLAYERS, players - HORLOGER_SIM_GROUP * (groups - 1)); // the last group's places (the smallest)
+        } else {
+            groups = SIM_GROUPS;
+            seats = Math.min(MAX_RAID_PLAYERS, Math.floor(players / SIM_GROUPS)); // the smallest group's places
+        }
     }
     if (v.errors.length) fail(v.errors.map((e) => `${e.field} : ${e.message}`).join(", "));
     return { config: out, groups, seats };
@@ -237,7 +254,7 @@ export async function create(ctx: Ctx): Promise<Response> {
         id,
         host: me,
         host_name: auth.player.username,
-        level: { source: "raid_test", id: "raid_test", hash: fingerprint, title: "Test d'Asterion" },
+        level: { source: "raid_test", id: "raid_test", hash: fingerprint, title: config.raid === HORLOGER_RAID ? "Test de L'Horloger" : "Test d'Asterion" },
         test: { test_id: id, groups, seats, invincible: config.invincible === true },
     });
     const row = (await testOf(ctx, id))!;

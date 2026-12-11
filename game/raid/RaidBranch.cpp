@@ -348,6 +348,20 @@ const std::vector<const Branch*>& Branch::testable() {
     return list;
 }
 
+std::vector<const Branch*> Branch::ofParts(const std::vector<std::string>& parts) {
+    std::vector<const Branch*> out;
+    for (const std::string& p : parts)
+        if (const Branch* b = builtin(p); b && std::find(out.begin(), out.end(), b) == out.end()) out.push_back(b);
+    return out;
+}
+
+bool Branch::isFinal() const { return part == kHeartPart || part == kInnommePart; }
+
+bool Branch::trial() const {
+    const auto& t = trials();
+    return std::find(t.begin(), t.end(), this) != t.end();
+}
+
 const Branch* Branch::testableById(const std::string& idOrPart) {
     for (const Branch* b : testable())
         if (b->id == idOrPart) return b;

@@ -80,6 +80,26 @@ struct AdminRaidsLayout {
     float labelW = 0.0f;  // §44: the room of the form's labels (« Joueurs par clan (1 à 100) » measured into it)
 };
 
+/// « Tester le raid » as drawn last: its panel, the region of its settings (it scrolls when they are taller), each control
+/// where it was drawn (scrolled) with its label, the line of the groups (« Simuler un raid complet ») and the description,
+/// wrapped to its width; « Une zone »: the parts and zones offered.
+struct AdminTestLayout {
+    Rect panel, area;
+    float content = 0.0f;
+    std::vector<Rect> controls;
+    std::vector<std::string> labels;  // each control's caption as drawn (shortened when even its row is too narrow)
+    /// Each control's kind (kCycle, kToggle, kButton, kRow: the difficulty, the invited players) and a cycle's values as drawn.
+    enum Kind { kCycle, kToggle, kButton, kRow };
+    std::vector<int> kinds;
+    std::vector<std::vector<std::string>> values;
+    Rect shape;
+    std::string shapeText;
+    Rect text;
+    std::vector<std::string> lines;
+    std::vector<std::string> branches, zones;
+    int mode = 0;
+};
+
 class AdminRaids {
 public:
     AdminRaids(GameServices& g, std::function<void(const std::string&, bool)> say, std::function<bool(const ApiResult&)> lostRole);
@@ -93,6 +113,13 @@ public:
     void drawModal();
     /// 2.77: the settings of « Simuler un raid complet » in `r` (also the capture of the documentation).
     void drawSim(const Rect& r, bool capture = false);
+    /// 2.68: « Tester le raid » in `r`: the raid tested, « Une zone » or « Simuler un raid complet », the SAME settings in the
+    /// same places for every raid of the catalogue (its parts, its hub, its simulation); drawn by draw() in its tab.
+    void drawTest(const Rect& r);
+    /// The raid tested (an index in the catalogue) and its mode (0 « Une zone », 1 « Simuler un raid complet »): the tests.
+    void setTestRaid(int index, int mode);
+    /// « Tester le raid » as drawn last (tests/test_gigaboss_stats.cpp: nothing overlaps nor leaves the panel).
+    const AdminTestLayout& lastTestLayout() const { return testLayout_; }
     /// 2.83: where the form's top was drawn last (the raid's list, its poster, its formats).
     const AdminRaidsLayout& lastLayout() const { return layout_; }
 
@@ -107,10 +134,17 @@ private:
     void drawForm(const Rect& r);
     void drawList(const Rect& r);
     void drawDetail(const Rect& r);
-    void drawTest(const Rect& r);  // 2.68
-    /// Raid 2 (docs/HORLOGER.md): a raid whose worlds are chosen in its hub (the catalogue's « hub »): its test opens the
-    /// Dôme in local (the worlds' states of the session), each world played as a zone's test with its simulated players.
-    void drawDomeTest(const Rect& r, const std::string& title);
+    /// « Une zone »: a part of the raid tested (raid::Branch::ofParts of its catalogue's parts, then its hub when it has one:
+    /// raid 2's local test, each part opened in it a zone's test with these settings), one of its zones (its armories
+    /// included), its simulated players, the phase, the level, the difficulty, the invited players, « Invincible (admin) »,
+    /// « Joueurs simulés invincibles » and « Lancer le test », in a region that scrolls when the panel is too short.
+    void drawZoneTest(const Rect& r, const raid::CatalogEntry* tested);
+    /// « Tester le raid » (both menus): a cycle or a toggle of its settings, its caption and values measured as UIContext draws
+    /// them and shortened (« … ») only when even this width is too narrow; noted in testLayout_ with what it shows.
+    bool testCycle(const std::string& id, const Rect& rc, const std::string& caption, int& index, const std::vector<std::string>& values);
+    bool testToggle(const std::string& id, const Rect& rc, const std::string& caption, bool& value);
+    void noteTest(const Rect& rc, const std::string& label, int kind, std::vector<std::string> values = {});
+    const raid::CatalogEntry* testedRaid() const;
     // 2.83: the raid of the catalogue chosen in the form (its formats, its difficulty range), its art drawn.
     const raid::CatalogEntry* formRaid() const;
     void setRaid(int index);
@@ -166,19 +200,23 @@ private:
     int testRelics_ = 0;
     // 2.77: « Une zone » or « Simuler un raid complet » (docs/RAIDS.md §21); the level of the simulated
     // players (both); the raid's groups, simulated players per group, speed of the groups not watched.
-    int testMode_ = 0, testSkill_ = 1, simPlayers_ = 21, simSpeed_ = 0;  // §41: simPlayers_ + 14 players (35: 5 per group)
+    int testMode_ = 0, testSkill_ = 1, simPlayers_ = -1, simSpeed_ = 0;  // §41: the raid's players (-1: its catalogue's default)
     int testDifficulty_ = 2;  // titan 13: « Difficulté » of the test (index: 1 to 5 / 5)
     /// Titan 13: the « Difficulté » row of a test (1 to 5) and what it changes under it; returns the y under them.
     float difficultyRow(const Rect& row);
     // 2.81.2: « Raid à tester » (2.83: an index in the raid catalogue) and whether its list is open.
     int testRaid_ = 0;
     bool testRaidOpen_ = false;
-    bool simBotsInvincible_ = false;
+    std::string testRaidId_;   // the raid whose settings are shown (another one chosen: its own parts and players)
+    bool simBotsInvincible_ = false;  // « Joueurs simulés invincibles », in both menus (a test's setting only)
+    float testContent_ = 0.0f, simContent_ = 0.0f;  // the height of each menu's settings (drawn last: their region scrolls)
+    AdminTestLayout testLayout_;
     // 2.77.4: « Avis » (the players' reviews of the selected event, administrators' view).
     RaidReviewsPanel reviews_;
     // 2.80: the players invited to the next test (its window), and the row that opens it.
     std::unique_ptr<RaidTestGuests> guests_;
-    void guestsRow(const Rect& r, bool fullRaid);
+    /// `enabled` false: nobody can be invited there (a hub's local test), said on the row. Returns the row's text.
+    std::string guestsRow(const Rect& r, bool fullRaid, bool enabled = true);
 };
 
 }  // namespace cosmic

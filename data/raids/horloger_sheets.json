@@ -10,7 +10,8 @@
   {"id": "forge", "name": "FORGE EN BOUCLE", "boss": "Le Forgeron-fourneau", "effect": ""},
   {"id": "ruines", "name": "RUINES D'AETHRA", "boss": "Le Pèlerin", "effect": ""},
   {"id": "archives", "name": "ARCHIVES FIGÉES", "boss": "Le Bibliothécaire", "effect": ""},
-  {"id": "cadran", "name": "CADRAN CENTRAL", "boss": "La Sentinelle", "effect": ""}
+  {"id": "cadran", "name": "CADRAN CENTRAL", "boss": "La Sentinelle", "effect": ""},
+  {"id": "innomme", "name": "ATELIER DE L'HORLOGER", "boss": "L'Innommé", "effect": ""}
  ],
  "common": {
   "scaling": [
@@ -514,6 +515,93 @@
    ],
    "contributions": [
     {"text": "Une marque ou une aiguille évitées comptent en dégâts évités ; les coups portés pendant qu'elle est à nu comptent en dégâts."}
+   ]
+  },
+  {
+   "id": "innomme",
+   "part": "innomme",
+   "enemy": "innomme",
+   "lair": {"part": "innomme", "zone": 1},
+   "mechanics": [
+    {
+     "id": "fenetres", "kind": "collective", "name": "Hors du temps", "phases": [1, 2, 3, 4, 5, 6],
+     "summary": {"text": "Rien ne le blesse hors de ses fenêtres : l'objectif de la loi tenue en ouvre une de {0} s", "values": ["exposed"]},
+     "text": {"text": "Hors de ses fenêtres, rien ne le blesse. Chaque cycle de {0} s, l'objectif collectif de la loi qu'il tient arrive {1} s après son début : le remplir ouvre une fenêtre de {2} s où il est à nu (dégâts × {3}). Un cycle sans son objectif finit par « Le temps se venge » : {4} dégâts sur tous les joueurs en jeu, annoncés {5} s avant.", "values": ["law.cycle", "law.first", "exposed", "exposedMult", "law.punish", "law.announce"]},
+     "hint": {"text": "Remplissez l'objectif de la loi tenue avant la fin du cycle, puis frappez tous ensemble pendant la fenêtre."},
+     "facts": [{"label": "Cycle", "detail": {"text": "{0} s", "values": ["law.cycle"]}}, {"label": "Fenêtre", "detail": {"text": "{0} s", "values": ["exposed"]}}, {"label": "Le temps se venge", "detail": {"text": "{0}", "values": ["law.punish"]}}],
+     "example": {"kind": "clip", "clip": "fenetre", "clipHeld": "lois"}
+    },
+    {
+     "id": "lois", "kind": "arena", "name": "Une loi par monde réparé", "phases": [1, 2, 3, 4, 5, 6],
+     "summary": {"text": "Ses six premières phases prennent la loi des mondes, dans l'ordre où ils ont été réparés"},
+     "text": {"text": "Chacune de ses six premières phases tient la loi d'un monde, dans l'ordre où les mondes ont été réparés (ceux qui ne l'ont pas été : dans l'ordre des heures). Son cadran montre la loi tenue, le HUD son objectif du moment ; ses dangers sont toujours annoncés avant de frapper."},
+     "hint": {"text": "Regardez son cadran au début de chaque phase : il dit la loi, donc l'objectif à remplir."},
+     "facts": [],
+     "example": {"kind": "clip", "clip": "lois"}
+    },
+    {
+     "id": "croissance", "kind": "arena", "name": "La croissance (Serre d'Avant)", "phases": [1, 2, 3, 4, 5, 6],
+     "summary": {"text": "Des ronces sous les joueurs toutes les {0} s ; briser {1} nœuds ouvre la fenêtre", "values": ["serre.bramble.every", "serre.knots"]},
+     "text": {"text": "Sous la loi de la Serre, des ronces sortent sous les joueurs toutes les {0} s, annoncées {1} s avant ({2} dégâts), et s'élargissent à chaque coup. Son objectif : briser ses {3} nœuds de ronces.", "values": ["serre.bramble.every", "serre.bramble.warn", "serre.bramble.damage", "serre.knots"]},
+     "hint": {"text": "Quittez l'annonce avant que les ronces sortent ; partagez-vous les nœuds."},
+     "facts": [{"label": "Nœuds", "detail": {"text": "{0}", "values": ["serre.knots"]}}],
+     "example": {"kind": "clip", "clip": "marque"}
+    },
+    {
+     "id": "ralenti", "kind": "collective", "name": "Le ralenti (Glacier de Demain)", "phases": [1, 2, 3, 4, 5, 6],
+     "summary": {"text": "Des cercles de givre toutes les {0} s ; briser {1} sabliers ensemble ouvre la fenêtre", "values": ["glacier.frost.every", "glacier.hourglasses"]},
+     "text": {"text": "Sous la loi du Glacier, des cercles de givre tombent toutes les {0} s, annoncés {1} s avant : ils blessent ({2} dégâts) et ralentissent (vitesse × {3}). Son objectif : briser ses {4} sabliers ensemble, tous en moins de {5} s.", "values": ["glacier.frost.every", "glacier.frost.warn", "glacier.frost.damage", "glacier.frost.slow", "glacier.hourglasses", "glacier.sync"]},
+     "hint": {"text": "Un joueur par sablier : frappez-les au même signal."},
+     "facts": [{"label": "Sabliers", "detail": {"text": "{0}", "values": ["glacier.hourglasses"]}}, {"label": "Ensemble", "detail": {"text": "{0} s", "values": ["glacier.sync"]}}],
+     "example": {"kind": "clip", "clip": "marque"}
+    },
+    {
+     "id": "boucle", "kind": "collective", "name": "La boucle (Forge en Boucle)", "phases": [1, 2, 3, 4, 5, 6],
+     "summary": {"text": "Ses coups reviennent où vous étiez {0} s plus tôt ; le balancier pris en tenaille ouvre la fenêtre", "values": ["forge.echo.back"]},
+     "text": {"text": "Sous la loi de la Forge, ses coups reviennent là où les joueurs étaient {0} s plus tôt (toutes les {1} s, annoncés {2} s avant, {3} dégâts). Son objectif : briser le balancier de son dos, pris en tenaille, un joueur de chaque côté de lui.", "values": ["forge.echo.back", "forge.echo.every", "forge.echo.warn", "forge.echo.damage"]},
+     "hint": {"text": "Ne revenez pas sur vos pas ; deux joueurs se placent de part et d'autre de lui."},
+     "facts": [{"label": "Retour", "detail": {"text": "{0} s", "values": ["forge.echo.back"]}}],
+     "example": {"kind": "clip", "clip": "marque"}
+    },
+    {
+     "id": "rebours", "kind": "collective", "name": "Le retour arrière (Ruines d'Aethra)", "phases": [1, 2, 3, 4, 5, 6],
+     "summary": {"text": "La marque vient avant le coup ; tenir {0} colonnes ensemble ouvre la fenêtre", "values": ["count:plates.colonnes"]},
+     "text": {"text": "Sous la loi des Ruines, la marque vient avant le coup : une colonne monte toutes les {0} s, annoncée {1} s avant ({2} dégâts). Son objectif : tenir ses {3} colonnes en même temps pendant {4} s.", "values": ["ruines.column.every", "ruines.column.warn", "ruines.column.damage", "count:plates.colonnes", "ruines.hold"]},
+     "hint": {"text": "Un joueur sur chaque colonne, en même temps, sans en descendre."},
+     "facts": [{"label": "Colonnes", "detail": {"text": "{0}", "values": ["count:plates.colonnes"]}}, {"label": "Tenir", "detail": {"text": "{0} s", "values": ["ruines.hold"]}}],
+     "example": {"kind": "clip", "clip": "marque"}
+    },
+    {
+     "id": "fige", "kind": "collective", "name": "Le figé (Archives Figées)", "phases": [1, 2, 3, 4, 5, 6],
+     "summary": {"text": "Des pages figées tombent sur les joueurs ; allumer {0} sceaux dans l'ordre ouvre la fenêtre", "values": ["archives.length"]},
+     "text": {"text": "Sous la loi des Archives, {0} pages figées apparaissent au-dessus des joueurs toutes les {1} s et tombent {2} s plus tard ({3} dégâts). Son objectif : allumer {4} sceaux dans l'ordre affiché.", "values": ["archives.pages.count", "archives.pages.every", "archives.pages.frozen", "archives.pages.damage", "archives.length"]},
+     "hint": {"text": "Sortez de sous une page avant qu'elle tombe ; un joueur lit l'ordre, les autres allument."},
+     "facts": [{"label": "Sceaux", "detail": {"text": "{0}", "values": ["archives.length"]}}],
+     "example": {"kind": "clip", "clip": "marque"}
+    },
+    {
+     "id": "instabilite", "kind": "arena", "name": "L'instabilité (Cadran Central)", "phases": [1, 2, 3, 4, 5, 6],
+     "summary": {"text": "La loi change à chaque cycle, parmi les cinq autres"},
+     "text": {"text": "Sous la loi du Cadran, la loi change à chaque cycle, parmi celles des cinq autres mondes : ses dangers et son objectif sont ceux de la loi du cycle."},
+     "hint": {"text": "Lisez son cadran à chaque cycle : l'objectif change avec la loi."},
+     "facts": [],
+     "example": {"kind": "clip", "clip": "lois"}
+    },
+    {
+     "id": "derniere_seconde", "kind": "collective", "name": "La dernière seconde", "phases": [7],
+     "summary": {"text": "Il efface des secondes ; ses {0} mains rongent les mécanismes que l'Horloger retient", "values": ["final.hands"]},
+     "text": {"text": "Sa dernière phase : il efface des bandes de l'arène toutes les {0} s, annoncées {1} s avant ({2} dégâts), pendant que l'Horloger retient la montre. Ses {3} mains d'ombre sortent toutes les {4} s sur les {5} mécanismes et les rongent : brisez-les et tenez-vous sur les mécanismes pour les réparer. Un mécanisme rongé jusqu'au bout efface une seconde ({6} dégâts sur tous) ; un cycle sans seconde effacée ouvre sa fenêtre.", "values": ["final.erase.every", "final.erase.warn", "final.erase.damage", "final.hands", "final.every", "count:plates.mecanismes", "law.punish"]},
+     "hint": {"text": "Brisez les mains dès qu'elles sortent et gardez un joueur sur chaque mécanisme rongé."},
+     "facts": [{"label": "Mécanismes", "detail": {"text": "{0}", "values": ["count:plates.mecanismes"]}}, {"label": "Mains", "detail": {"text": "{0}", "values": ["final.hands"]}}],
+     "example": {"kind": "clip", "clip": "mecanisme", "clipHeld": "mecanisme_efface"}
+    }
+   ],
+   "weakParts": [
+    {"name": "Son cœur", "text": {"text": "Son cœur, au milieu de son manteau d'étoiles : touché seulement pendant une fenêtre ({0} s), comme tout son corps.", "values": ["exposed"]}}
+   ],
+   "contributions": [
+    {"text": "Vos coups pendant ses fenêtres comptent en dégâts ; la vie qu'il perd ici compte pour tous les groupes."},
+    {"text": "Un objectif de loi rempli, une main brisée, un mécanisme réparé comptent pour votre groupe."}
    ]
   }
  ]

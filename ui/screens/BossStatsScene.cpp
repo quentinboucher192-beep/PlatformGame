@@ -126,8 +126,10 @@ public:
         for (const raid::GigabossSheet& s : sheets_.gigaboss)
             if (s.def) bosses_.push_back(s.def);
         if (sheets_.heart.def) bosses_.push_back(sheets_.heart.def);
-        // Raid « L'Horloger »: then the gigaboss of the other raids (the Jardinier), their own category.
+        // Raid « L'Horloger »: then the gigaboss of the other raids (the Jardinier), their own category — only while the server
+        // publishes one of their world events, scheduled or running (the last state known: offline, the cached one).
         firstOther_ = static_cast<int>(bosses_.size());
+        if (g_.onlineOpen.rfind("boss:", 0) != 0) raid::keepRaids(sheets_, raidSheetsShown(g_));  // captures (« boss:<id> »): every raid's
         for (const raid::GigabossSheet& s : sheets_.others)
             if (s.def) bosses_.push_back(s.def);
         // Automated screenshots: "boss:<id>[:<clip>][:fiche][:attaques][:attaque=<attack id>|:tout]"

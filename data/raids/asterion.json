@@ -20,7 +20,8 @@
     "default_format": "standard",
     "difficulty": {"lowest": 1, "highest": 5, "default": 3},
     "heart": {"part": "coeur", "label": "le Cœur"},
-    "sheet": "asterion"
+    "sheet": "asterion",
+    "simulation": {"comment": "The administrators' whole raid simulated (docs/RAIDS.md §21, §41): 14 to 56 players, always one group per part (the players spread as evenly as possible); a group whose gigaboss fell waits there (§41, §42).", "players": [14, 56], "default": 35, "group_size": 0, "finished": "wait"}
   },
   "parts": [
     {"id": "crane", "name": "CRÂNE", "boss": "Skullmaw", "description": "Détruire le crâne aveugle Asterion : ses attaques perdent en précision."},

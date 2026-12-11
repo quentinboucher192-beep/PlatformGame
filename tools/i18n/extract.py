@@ -590,7 +590,9 @@ DATA_KEYS = {"name", "text", "description", "label", "message", "subtitle", "tit
              "detail", "prompt", "caption", "tooltip", "summary", "question", "answer", "unlockText", "objective",
              "where",
              # 2.76.2: the zones of a raid branch (RaidBranchScene) and a boss's last words (its final phase)
-             "sub", "inside", "event", "finalText"}
+             "sub", "inside", "event", "finalText",
+             # raid 2: the name of a raid's hub in its catalogue (« Tester le raid › Une zone », data/raids/*.json)
+             "hub_name"}
 DATA_SKIP_FILES = {"data/online/config.json", "data/online/flags.json", "data/levels/ratings.json", "data/news/new_features.json"}
 
 

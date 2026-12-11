@@ -34,6 +34,16 @@
 // * world events: the titan's feed (objectives, zones finished, links, gigaboss fallen, wipes,
 //   waiting groups, replacements, the heart); the titan's map (each part's state), the contributions of every group.
 //
+// Raid 2 « L'Horloger » (docs/HORLOGER.md §22): the same simulation for every raid of the catalogue (SimSetup::raid,
+// raid::CatalogEntry::Simulation): its parts with a gigaboss in parallel (the six worlds), then its final branch (the final
+// route, la Montée, and l'Innommé). Its groups are of 8 complete (the last the rest), spread over the worlds in the order of
+// the hours; a world is shared (what a group does there counts for every group in it, its guardian's health is ONE for every
+// instance that fights it: each instance's largest part kept, the others' given to each, as « world_boss »); a group whose
+// world's guardian fell goes, kSpectateAfter later, to the world not done yet that has the fewest groups (the worlds are
+// chosen in the Dôme: never a group idle while a world waits); the six guardians fallen, every group still playing climbs
+// the final route, each in its own instance, l'Innommé's phases in the order the worlds were repaired, its health shared;
+// its fall is the victory, 120 min the raid's length (the catalogue's format).
+//
 // NOTHING is sent anywhere: no network, no report (every RaidRun is a test), no reward. Deterministic:
 // the same administrator's frames (and the same choices of group, at the same steps) give the same raid.
 // The groups the administrator does not watch are simulated without being drawn; « accéléré » steps them
@@ -51,8 +61,11 @@
 namespace cosmic::raid {
 
 struct SimSetup {
+    /// Raid 2: the raid simulated (its catalogue's id, raid::CatalogEntry): its parts, its groups and what a group does once
+    /// its part fell (CatalogEntry::Simulation). Asterion by default (and when the catalogue does not know it).
+    std::string raid = "asterion";
     /// §41 (titan 16): the raid's players (14 to 56, the administrator's place counted), spread over ALWAYS seven groups
-    /// (one per branch, 2 to 8 each, as even as possible).
+    /// (one per branch, 2 to 8 each, as even as possible). Raid 2: 8 to 56, in groups of 8 (the catalogue's bounds).
     int players = 35;
     /// 2.77.3 (« Joueurs par groupe »): the administrator's seat of a group they are not in is played by a
     /// simulated player too. Off: that seat stays free.
@@ -84,6 +97,24 @@ struct SimSetup {
     static int groupSize(int players, int k) { return players / kGroups + (k < players % kGroups ? 1 : 0); }
 };
 
+/// The places of each group of a simulated raid of `players` (the administrator's counted): `groupSize` 0, one group per part
+/// (`parts` groups, as even as possible: §41); N, groups of N complete, the last the rest (raid 2: groups of 8).
+std::vector<int> simGroupSizes(int players, int parts, int groupSize);
+/// What « Simuler un raid complet » plays for a raid of the catalogue (Asterion's when unknown): its parts with a gigaboss
+/// (in parallel), its final branch, the bounds of its players, its groups and its length.
+struct SimRaid {
+    std::vector<const Branch*> parts;  // in their order (Asterion: the seven branches; raid 2: the six worlds)
+    const Branch* final = nullptr;     // the heart, the final route
+    int minPlayers = SimSetup::kMinPlayers, maxPlayers = SimSetup::kMaxPlayers, defaultPlayers = 35;
+    int groupSize = 0;   // 0: one group per part
+    bool move = false;   // a group whose part fell goes to a part not done yet
+    int minutes = 60;    // its default format's
+    std::string heartLabel;  // « le Cœur », « l'Innommé »
+    /// The places of each group for `players` (clamped to its bounds).
+    std::vector<int> groups(int players) const;
+};
+SimRaid simRaidOf(const std::string& raid);
+
 class RaidSimulation {
 public:
     struct Group {
@@ -104,6 +135,7 @@ public:
         int moves = 0;            // branches it went to after the first
         int heartBase = -1;       // tests started at a later phase: its part of the heart's health at that start (no damage)
         uint32_t formed = 0;      // the raid's step it was formed at
+        int stint = 0;            // raid 2: its instance (a new one at each move): the key of its part of a shared health
         /// 2.79 (display only, never in the hash): what the group did in each branch it left (moveGroup): its
         /// players' contributions there and its zones' tables (the contributions table shows each part's groups).
         struct Stint {
@@ -166,8 +198,17 @@ public:
         uint32_t tick = 0;
     };
     const std::vector<Vacancy>& vacancies() const { return vacancies_; }
-    /// The branch where group k (0-based) starts (§41: branch k).
-    int startBranch(int k) const { return k; }
+    /// The branch where group k (0-based) starts (§41: branch k; raid 2: the worlds in turn).
+    int startBranch(int k) const { return heart_ > 0 ? k % heart_ : k; }
+    /// Raid 2: what the simulation plays (its parts, its final branch), whether its groups move once their part fell, and how
+    /// many parts have a gigaboss (7 for Asterion, the six worlds).
+    const SimRaid& raid() const { return raid_; }
+    bool moves() const { return raid_.move; }
+    int partCount() const { return heart_ >= 0 ? heart_ : static_cast<int>(branches_.size()); }
+    /// Raid 2: the worlds in the order they were repaired (their index in branches()), and a part's shared gigaboss (its
+    /// guardian: one health for every instance) taken so far, in ten-thousandths (-1: not shared, as Asterion's seven).
+    const std::vector<int>& repairOrder() const { return order_; }
+    int sharedTaken(int branch) const;
     /// §41: how the raid ends (the heart's fall, the time over, every group wiped), and the step it did.
     enum class Outcome : uint8_t { Running, Victory, DefeatTime, DefeatWiped };
     Outcome outcome() const { return outcome_; }
@@ -223,9 +264,25 @@ private:
     int groupsPlaying(int branch) const;  // §42: neither wiped nor waiting (finished)
     int realPart(Group& g, int own) const;
     void event(std::string text, WorldEvent::Kind kind);
+    /// The heart of Asterion (its own shared state, raidHeart.ts), not a gigaboss whose health is shared (raid 2).
+    bool asterionHeart() const;
+    /// Raid 2: each instance's part of a shared gigaboss (its largest, as the server keeps it), the others' given to each.
+    void readShared();
+    int sharedOthers(const Group& g) const;
+    /// Raid 2: its groups formed (`moves`: groups of 8 over its `parts` worlds) and the raid's first lines.
+    bool beginMoving(int parts);
+    /// Raid 2 (`moves`): the groups whose part fell go to the part not done yet with the fewest groups.
+    void dispatchMoves();
+    /// Raid 2: the order of l'Innommé's phases (the worlds repaired, then the others in their order).
+    std::vector<int> worldOrder() const;
 
     WorldServices services_;
     SimSetup setup_;
+    SimRaid raid_;
+    std::map<std::pair<int, int>, int> shared_;  // raid 2: (branch, stint) → that instance's part of its gigaboss's health
+    std::vector<int> order_;                     // raid 2: the worlds in the order they were repaired
+    std::vector<uint8_t> repaired_;
+    int stints_ = 0;
     std::vector<const Branch*> branches_;  // the seven, then the heart
     int heart_ = -1;
     std::vector<std::unique_ptr<Group>> groups_;

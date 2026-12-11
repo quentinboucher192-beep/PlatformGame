@@ -54,7 +54,53 @@ const Json& at(const Json& j, const char* key) {
 
 std::string plural(int n, const std::string& one, const std::string& many) { return std::to_string(n) + " " + (n > 1 ? many : one); }
 
+// « Tester le raid » (both menus): what a cycle and a toggle draw, measured as UIContext draws them — a cycle's caption left of
+// its arrows (fitted down to 55 % of its size), its value between them (down to half of it); a toggle's caption left of its
+// switch (down to 60 %).
+constexpr float kCaptionMin = 22.0f * 0.55f, kValueMin = 22.0f * 0.5f, kToggleMin = 22.0f * 0.6f;
+float cycleCaptionRoom(UIContext& ui, float w) { return w * 0.45f - ui.s(28); }
+float cycleValueRoom(UIContext& ui, float w) { return w * 0.55f - ui.s(88); }
+float toggleCaptionRoom(UIContext& ui, float w) { return w - ui.s(116); }
+
+/// A cycle `w` wide shows its caption and every value whole.
+bool cycleFits(UIContext& ui, float w, const std::string& caption, const std::vector<std::string>& values) {
+    if (ui.text().measure(caption, FontFace::Body, ui.s(kCaptionMin)).x > cycleCaptionRoom(ui, w)) return false;
+    for (const std::string& v : values)
+        if (ui.text().measure(v, FontFace::Bold, ui.s(kValueMin)).x > cycleValueRoom(ui, w)) return false;
+    return true;
+}
+
+bool toggleFits(UIContext& ui, float w, const std::string& caption) {
+    return ui.text().measure(caption, FontFace::Body, ui.s(kToggleMin)).x <= toggleCaptionRoom(ui, w);
+}
+
 }  // namespace
+
+void AdminRaids::noteTest(const Rect& rc, const std::string& label, int kind, std::vector<std::string> values) {
+    testLayout_.controls.push_back(rc);
+    testLayout_.labels.push_back(label);
+    testLayout_.kinds.push_back(kind);
+    testLayout_.values.push_back(std::move(values));
+}
+
+bool AdminRaids::testCycle(const std::string& id, const Rect& rc, const std::string& caption, int& index, const std::vector<std::string>& values) {
+    UIContext& ui = g_.ui;
+    const std::string shown = ui.elide(caption, FontFace::Body, kCaptionMin, cycleCaptionRoom(ui, rc.w));
+    std::vector<std::string> v;
+    v.reserve(values.size());
+    for (const std::string& t : values) v.push_back(ui.elide(t, FontFace::Bold, kValueMin, cycleValueRoom(ui, rc.w)));
+    const bool changed = ui.cycle(id, rc, shown, index, v);
+    noteTest(rc, shown, AdminTestLayout::kCycle, std::move(v));
+    return changed;
+}
+
+bool AdminRaids::testToggle(const std::string& id, const Rect& rc, const std::string& caption, bool& value) {
+    UIContext& ui = g_.ui;
+    const std::string shown = ui.elide(caption, FontFace::Body, kToggleMin, toggleCaptionRoom(ui, rc.w));
+    const bool changed = ui.toggle(id, rc, shown, value);
+    noteTest(rc, shown, AdminTestLayout::kToggle);
+    return changed;
+}
 
 AdminRaids::AdminRaids(GameServices& g, std::function<void(const std::string&, bool)> say, std::function<bool(const ApiResult&)> lostRole)
     : g_(g), say_(std::move(say)), lostRole_(std::move(lostRole)), reviews_(g, RaidReviewsPanel::Mode::Admin), guests_(std::make_unique<RaidTestGuests>(g)) {
@@ -232,7 +278,7 @@ void AdminRaids::drawPoster(const RaidPosterLayout& L, const raid::CatalogEntry&
     if (L.link.r.w > 0.0f) {
         // A focus stop like a button (keyboard, gamepad, mouse): the raid's sheet over this screen.
         bool hover = false;
-        if (ui.hotspot("sheet", L.link.r, &hover) && !e.sheet.empty()) g_.app.pushScene(makeRaidSheets(g_, e.sheet));
+        if (ui.hotspot("sheet", L.link.r, &hover) && !e.sheet.empty()) g_.app.pushScene(makeRaidSheets(g_, e.sheet, 0, true));  // the administrators: every raid's
         const bool lit = hover || ui.focused("sheet");
         draw(L.link, lit ? kGold : kSky);
         ui.r().fillRect({L.link.r.x, L.link.r.bottom() - ui.s(3), L.link.r.w, ui.s(lit ? 2.0f : 1.0f)}, lit ? kGold : kSky);
@@ -241,21 +287,31 @@ void AdminRaids::drawPoster(const RaidPosterLayout& L, const raid::CatalogEntry&
 
 bool AdminRaids::modal() const { return confirm_ || guests_->isOpen(); }
 
-void AdminRaids::guestsRow(const Rect& r, bool fullRaid) {
+std::string AdminRaids::guestsRow(const Rect& r, bool fullRaid, bool enabled) {
     // 2.80: who is invited to the next test (chosen now, invited at the launch), and the window that chooses them.
     UIContext& ui = g_.ui;
     std::vector<std::string> groups;
-    if (fullRaid)
-        for (int k = 0; k < raid::SimSetup::kGroups; ++k) groups.push_back("Groupe " + std::to_string(k + 1));  // §41: always seven
-    // §41: the places of the smallest group (every group has them: 2 to 8 each).
-    guests_->setShape(groups, fullRaid ? raid::SimSetup::groupSize(raid::SimSetup::kMinPlayers + simPlayers_, raid::SimSetup::kGroups - 1) : testPlayers_ + 1);
+    int seats = testPlayers_ + 1;
+    if (fullRaid) {
+        // §41: the raid's groups (seven, one per part; raid 2: one per 8 players), the places of the smallest one.
+        const raid::CatalogEntry* tested = testedRaid();
+        const std::vector<int> sizes = raid::simRaidOf(tested ? tested->id : std::string()).groups(simPlayers_);
+        for (size_t k = 0; k < sizes.size(); ++k) groups.push_back("Groupe " + std::to_string(k + 1));
+        seats = sizes.empty() ? 1 : *std::min_element(sizes.begin(), sizes.end());
+    }
+    guests_->setShape(groups, seats);
     guests_->setDefaultGroup(0);
+    if (!enabled) guests_->setChosen({});  // nobody invited to what cannot take them
     const std::string n = guests_->summary();
-    const std::string label = n.empty() ? std::string("Inviter des joueurs connectés… (le test passe alors par le serveur)") : "Joueurs invités · " + n;
+    const std::string label = !enabled  ? std::string("Inviter des joueurs : choisissez d'abord une partie dans « Branche »")
+                              : n.empty() ? std::string("Inviter des joueurs connectés… (le test passe alors par le serveur)")
+                                          : "Joueurs invités · " + n;
     UIContext::ButtonStyle bs;
+    bs.enabled = enabled;
     bs.selected = !n.empty();
     bs.fontSize = ui.fitFont(label, FontFace::Bold, 18, r.w - ui.s(24));
     if (cframe::button(ui, "guests", r, label, bs)) guests_->open();
+    return label;
 }
 
 void AdminRaids::enter(bool force) {
@@ -670,17 +726,29 @@ void AdminRaids::drawLive(const Rect& r) {
     ui.popId();
 }
 
+void AdminRaids::setTestRaid(int index, int mode) {
+    testRaid_ = index;
+    testMode_ = std::clamp(mode, 0, 1);
+    testRaidOpen_ = false;
+}
+
+const raid::CatalogEntry* AdminRaids::testedRaid() const {
+    const auto& cat = raid::catalog();
+    return cat.empty() ? nullptr : &cat[static_cast<size_t>(std::clamp(testRaid_, 0, static_cast<int>(cat.size()) - 1))];
+}
+
 void AdminRaids::drawTest(const Rect& r) {
-    // 2.68: a branch of the catalog (raid::Branch::all: a branch added later appears by itself), one
-    // of its zones, then « Lancer le test »: solo, local, never reported.
+    // 2.68: a branch of the raid tested, one of its zones, then « Lancer le test »: solo, local, never reported. The SAME two
+    // menus for every raid of the catalogue (its parts, its hub, its simulation: nothing here names one).
     UIContext& ui = g_.ui;
     ui.pushId("test");
     // 2.81.2: « Raid à tester », above the setup it drives: the raids that can be tested (2.83: the raids of the
-    // catalogue, each with its icon; every branch of the branch catalog is one of its parts). Open, its list pushes
-    // the setup down.
+    // catalogue, each with its icon). Open, its list pushes the setup down.
     const auto& cat = raid::catalog();
     std::vector<std::string> raidNames;
     for (const raid::CatalogEntry& e : cat) raidNames.push_back(e.title);
+    testLayout_ = {};
+    testLayout_.panel = r;
     float top = section(ui, r, "TESTER LE RAID · ADMINISTRATEURS", kGold);
     {
         top = dropdown(ui, "raid", {r.x + ui.s(14), top, r.w - ui.s(28), ui.s(44)}, "Raid à tester", raidNames, testRaid_, testRaidOpen_,
@@ -691,74 +759,128 @@ void AdminRaids::drawTest(const Rect& r) {
             return;  // the list open: its choice first (nothing under it to click by mistake)
         }
     }
-    // Raid 2: a raid of worlds chosen in its hub (the catalogue says so): its own test, the Dôme in local.
-    if (const raid::CatalogEntry* tested = cat.empty() ? nullptr : &cat[static_cast<size_t>(std::clamp(testRaid_, 0, static_cast<int>(cat.size()) - 1))];
-        tested && tested->hub == "dome") {
-        ui.popId();
-        drawDomeTest({r.x, top, r.w, r.bottom() - top}, tested->name);
-        return;
+    // Another raid chosen: its own parts, zones and players (nothing kept from the other one).
+    const raid::CatalogEntry* tested = testedRaid();
+    if (const std::string id = tested ? tested->id : std::string(); id != testRaidId_) {
+        testRaidId_ = id;
+        testBranch_ = 0;
+        testZone_ = -1;
+        testPhase_ = 0;
+        simPlayers_ = -1;
     }
     {
-        // 2.77: one zone of a branch, or the whole clan raid simulated (every branch, then the heart).
+        // 2.77: one zone of a part, or the whole clan raid simulated (every part, then its heart).
         std::vector<bool> on{testMode_ == 0, testMode_ == 1};
         float bottom = top;
         const int m = chips(ui, "mode", r.x + ui.s(14), top, r.right() - ui.s(14), {"Une zone", "Simuler un raid complet"}, on, bottom);
         if (m >= 0) testMode_ = m;
         top = bottom + ui.s(10);
     }
+    testLayout_.mode = testMode_;
     if (testMode_ == 1) {
         ui.popId();
         drawSim({r.x, top, r.w, r.bottom() - top});
         return;
     }
-    // Raid « L'Horloger »: then the trial arenas of the gigaboss not yet in a raid's branches (the Jardinier's).
-    const auto& branches = raid::Branch::testable();
-    testBranch_ = std::clamp(testBranch_, 0, static_cast<int>(branches.size()) - 1);
-    const raid::Branch& b = *branches[static_cast<size_t>(testBranch_)];
+    drawZoneTest({r.x, top, r.w, r.bottom() - top}, tested);
+    ui.popId();
+}
+
+// The hub of a raid whose parts are chosen in it (its catalogue's « hub »), in the administrators' local test: defined with
+// that hub's screen (this screen names no raid: everything comes from the catalogue).
+std::unique_ptr<Scene> makeRaidHub(GameServices& g, const std::string& hub, RaidTestSetup test);
+
+void AdminRaids::drawZoneTest(const Rect& r, const raid::CatalogEntry* tested) {
+    UIContext& ui = g_.ui;
+    // The parts of the raid tested, in their order (raid::Branch::ofParts: its branches, its worlds, its final route, its last
+    // gigaboss's arena), then its hub when it has one (its local test: the parts chosen in it). Only this raid's.
+    std::vector<const raid::Branch*> branches = tested ? raid::Branch::ofParts(tested->partIds) : std::vector<const raid::Branch*>{};
+    if (branches.empty()) branches = raid::Branch::all();
+    const bool hasHub = tested && !tested->hub.empty();
     std::vector<std::string> branchNames;
-    for (const raid::Branch* x : branches) branchNames.push_back(x->name);
-    std::vector<std::string> zoneNames;
-    int bossZone = 0;
-    for (const raid::ZoneInfo& z : b.zones) {
-        zoneNames.push_back(std::to_string(z.id) + " · " + z.name + (z.boss ? " (" + b.gigaboss + ")" : ""));
-        if (z.boss && bossZone == 0) bossZone = static_cast<int>(zoneNames.size()) - 1;
+    for (const raid::Branch* x : branches) {
+        const std::string n = tested ? tested->partName(x->part) : std::string();
+        branchNames.push_back(n.empty() ? x->name : n);
     }
-    // 2.75: the armory (« vestiaire ») before the branch's zones, last in the list.
-    const bool armory = b.hasArmory();
-    if (armory) zoneNames.push_back("Vestiaire (choix des pouvoirs)");
+    if (hasHub) branchNames.push_back(tested->hubName.empty() ? tested->hub : tested->hubName);
+    testBranch_ = std::clamp(testBranch_, 0, static_cast<int>(branchNames.size()) - 1);
+    const bool atHub = hasHub && testBranch_ == static_cast<int>(branches.size());
+    const raid::Branch* b = atHub ? nullptr : branches[static_cast<size_t>(testBranch_)];
+    // Its zones, then its armories (2.75: before its zones; 2.78: before its lair), last in the list (their ids kept).
+    std::vector<std::string> zoneNames;
+    std::vector<int> zoneIds;
+    int bossZone = 0;
+    if (b) {
+        for (const raid::ZoneInfo& z : b->zones) {
+            zoneNames.push_back(std::to_string(z.id) + " · " + z.name + (z.boss ? " (" + b->gigaboss + ")" : ""));
+            zoneIds.push_back(z.id);
+            if (z.boss && bossZone == 0) bossZone = static_cast<int>(zoneNames.size()) - 1;
+        }
+        if (b->hasArmory()) {
+            zoneNames.push_back("Vestiaire (choix des pouvoirs)");
+            zoneIds.push_back(raid::RaidRun::kArmory);
+        }
+        if (b->hasLairArmory()) {
+            zoneNames.push_back("Vestiaire de l'antre (choix des pouvoirs)");
+            zoneIds.push_back(raid::kLairArmory);
+        }
+    } else {
+        zoneNames.push_back("Le choix d'une partie (test local)");
+        zoneIds.push_back(0);
+    }
     if (testZone_ < 0 || testZone_ >= static_cast<int>(zoneNames.size())) testZone_ = bossZone;  // the gigaboss's fight by default
-    const bool atArmory = armory && testZone_ == static_cast<int>(b.zones.size());
-    const raid::ZoneRules* rules = atArmory ? b.zoneRules(0) : b.zoneRules(b.zones[static_cast<size_t>(testZone_)].id);
+    const int zoneId = zoneIds[static_cast<size_t>(testZone_)];
+    const bool armoryZone = zoneId == raid::RaidRun::kArmory || zoneId == raid::kLairArmory;
+    const raid::ZoneRules* rules = b && !armoryZone ? b->zoneRules(zoneId) : nullptr;
     const bool giga = rules && rules->gigaboss.present;
-    const float x = r.x + ui.s(14), w = r.w - ui.s(28), gap = ui.s(10), rowH = ui.s(44);
+    // Each setting on its row, one under the other, in a region that scrolls when the panel is too short (its focus followed);
+    // two side by side only when both captions and values fit at half the width (measured), else each on the whole width.
+    const float x = r.x + ui.s(14), w = r.w - ui.s(28) - ui.s(14), gap = ui.s(10), rowH = ui.s(44);  // the lane of the scroll bar kept
     const float half = (w - gap) * 0.5f;
-    float y = top;
+    const Rect area{r.x, r.y, r.w - ui.s(14), r.h};
+    testLayout_.area = area;
+    testLayout_.branches = branchNames;
+    testLayout_.zones = zoneNames;
+    ui.beginScroll("zonescroll", area, testContent_);
+    const float y0 = r.y - ui.scrollOffset();
+    float y = y0;
+    // The two rects of a pair of settings: side by side, else one under the other (y moved under them).
+    auto pair = [&](bool sideBySide, Rect& a, Rect& b) {
+        a = {x, y, sideBySide ? half : w, rowH};
+        if (!sideBySide) y += rowH + gap;
+        b = {sideBySide ? x + half + gap : x, y, sideBySide ? half : w, rowH};
+        y += rowH + gap;
+    };
+    // The part and its zone: each on the whole width (their names are long).
     const int prevBranch = testBranch_;
-    ui.cycle("branch", {x, y, half, rowH}, "Branche", testBranch_, branchNames);
+    testCycle("branch", {x, y, w, rowH}, "Branche", testBranch_, branchNames);
+    y += rowH + gap;
     if (testBranch_ != prevBranch) testZone_ = -1;
-    ui.cycle("zone", {x + half + gap, y, half, rowH}, "Zone", testZone_, zoneNames);
+    testCycle("zone", {x, y, w, rowH}, "Zone", testZone_, zoneNames);
     y += rowH + gap;
     // 2.75: the simulated players only (the administrator is not counted): 0 (alone) to 7; seats = 1 + them.
     static const std::vector<std::string> kPlayers = {"0 (vous seul)", "1", "2", "3", "4", "5", "6", "7"};
-    // 2.74 (phase 6): the Cœur d'Asterion has four phases; the seven gigaboss three.
-    const bool heart = b.part == raid::kHeartPart;
+    // 2.74 (phase 6): a heart of four phases; the gigaboss three; 2.134: a last gigaboss of seven (its routine says so).
+    const bool heart = b && b->part == raid::kHeartPart;
     static const std::vector<std::string> kPhases = {"1", "2", "3"};
     static const std::vector<std::string> kHeartPhases = {"1", "2", "3", "4"};
-    // 2.134: l'Innommé (the end of raid 2) has seven phases, one per world and the last second.
-    static const std::vector<std::string> kInnommePhases = {"1", "2", "3", "4", "5", "6", "7"};
-    const bool innomme = giga && rules->gigaboss.routine == "innomme";
-    const std::vector<std::string>& phases = heart ? kHeartPhases : innomme ? kInnommePhases : kPhases;
+    static const std::vector<std::string> kSevenPhases = {"1", "2", "3", "4", "5", "6", "7"};
+    const bool seven = giga && rules->gigaboss.routine == "innomme";
+    const std::vector<std::string>& phases = heart ? kHeartPhases : seven ? kSevenPhases : kPhases;
     testPhase_ = std::min(testPhase_, static_cast<int>(phases.size()) - 1);
-    ui.cycle("players", {x, y, half, rowH}, "Joueurs simulés (sans vous)", testPlayers_, kPlayers);  // 2.77.3: said whom it counts
-    const bool ro = ui.readOnly;
-    ui.readOnly = !giga;
-    ui.cycle("phase", {x + half + gap, y, half, rowH}, giga ? "Phase de départ" : "Phase (sans gigaboss)", testPhase_, phases);
-    ui.readOnly = ro;
-    y += rowH + gap;
+    {
+        const std::string playersCap = "Joueurs simulés (sans vous)", phaseCap = giga ? "Phase de départ" : "Phase (sans gigaboss)";
+        Rect pr, ph;
+        pair(cycleFits(ui, half, playersCap, kPlayers) && cycleFits(ui, half, phaseCap, phases), pr, ph);
+        testCycle("players", pr, playersCap, testPlayers_, kPlayers);  // 2.77.3: said whom it counts
+        const bool ro = ui.readOnly;
+        ui.readOnly = !giga;
+        testCycle("phase", ph, phaseCap, testPhase_, phases);
+        ui.readOnly = ro;
+    }
     if (heart) {
-        // The parts of the titan simulated as fallen (their effects on the heart), and the relics. 2.83: its parts with
-        // a gigaboss and its heart as the raid catalogue names them (bit p: the p-th of them).
-        const raid::CatalogEntry* tested = cat.empty() ? nullptr : &cat[static_cast<size_t>(std::clamp(testRaid_, 0, static_cast<int>(cat.size()) - 1))];
+        // The parts simulated as fallen (their effects on the heart), and the relics. 2.83: its parts with a gigaboss and its
+        // heart as the raid catalogue names them (bit p: the p-th of them).
         const std::vector<std::string> noParts;
         const std::vector<std::string>& parts = tested ? tested->gigabossParts : noParts;
         const int partCount = std::min(static_cast<int>(parts.size()), 31);
@@ -771,100 +893,194 @@ void AdminRaids::drawTest(const Rect& r) {
         for (int p = 0; p < partCount; ++p) {
             bool on = (testParts_ >> p) & 1u;
             const float px = x + static_cast<float>(p % perRow) * (tw + tgap), py = y + static_cast<float>(p / perRow) * (th + tgap);
-            if (ui.toggle("part" + std::to_string(p), {px, py, tw, th}, parts[static_cast<size_t>(p)], on)) testParts_ = on ? (testParts_ | (1u << p)) : (testParts_ & ~(1u << p));
+            if (testToggle("part" + std::to_string(p), {px, py, tw, th}, parts[static_cast<size_t>(p)], on))
+                testParts_ = on ? (testParts_ | (1u << p)) : (testParts_ & ~(1u << p));
         }
         y += static_cast<float>((partCount + perRow - 1) / perRow) * (th + tgap) + gap - tgap;
         static const std::vector<std::string> kRelics = {"0", "1", "2", "3", "4", "5", "6", "7"};
-        ui.cycle("relics", {x, y, half, rowH}, "Reliques validées", testRelics_, kRelics);
+        testCycle("relics", {x, y, w, rowH}, "Reliques validées", testRelics_, kRelics);
         y += rowH + gap;
     }
     {
         // 2.77: the simulated players' level (their reaction time and precision), the whole width.
         static const std::vector<std::string> kSkills = {"Débutant", "Confirmé", "Expert"};
-        ui.cycle("skill", {x, y, w, rowH}, "Niveau des joueurs simulés", testSkill_, kSkills);
+        testCycle("skill", {x, y, w, rowH}, "Niveau des joueurs simulés", testSkill_, kSkills);
         y += rowH + gap;
     }
+    noteTest({x, y, w, rowH}, "Difficulté", AdminTestLayout::kRow);
     y = difficultyRow({x, y, w, rowH}) + gap;  // titan 13
-    guestsRow({x, y, w, rowH}, false);  // 2.80
+    // 2.80: invited players (the test then goes through the server); a hub's local test invites nobody (its parts are each
+    // launched from it, alone): a part chosen in « Branche » does.
+    noteTest({x, y, w, rowH}, guestsRow({x, y, w, rowH}, false, !atHub), AdminTestLayout::kButton);
     y += rowH + gap;
-    bool inv = g_.settings.gameplay.adminInvincible;
-    if (ui.toggle("invincible", {x, y, half, rowH}, "Invincible (admin) · non classé", inv)) {
-        g_.settings.gameplay.adminInvincible = inv;
-        g_.saveSettings();
+    {
+        // « Joueurs simulés invincibles »: a test's setting only (never in a real raid), as in « Simuler un raid complet ».
+        const std::string invCap = "Invincible (admin) · non classé", botsCap = "Joueurs simulés invincibles";
+        Rect a, c;
+        pair(toggleFits(ui, half, invCap) && toggleFits(ui, half, botsCap), a, c);
+        bool inv = g_.settings.gameplay.adminInvincible;
+        if (testToggle("invincible", a, invCap, inv)) {
+            g_.settings.gameplay.adminInvincible = inv;
+            g_.saveSettings();
+        }
+        testToggle("botsinvincible", c, botsCap, simBotsInvincible_);
     }
     UIContext::ButtonStyle bs;
     bs.primary = true;
-    if (cframe::button(ui, "launch", {x + half + gap, y, half, rowH}, "Lancer le test", bs)) {
+    const std::string launch = "Lancer le test";
+    bs.fontSize = ui.fitFont(launch, FontFace::Bold, 18, w - ui.s(24));
+    noteTest({x, y, w, rowH}, launch, AdminTestLayout::kButton);
+    if (cframe::button(ui, "launch", {x, y, w, rowH}, launch, bs)) {
         RaidTestSetup t;
-        t.branch = b.id;
-        t.zone = atArmory ? raid::RaidRun::kArmory : b.zones[static_cast<size_t>(testZone_)].id;
         t.players = 1 + testPlayers_;  // 2.75: the administrator + the simulated players chosen
-        t.startPhase = giga ? testPhase_ + 1 : 1;
         t.invincible = g_.settings.gameplay.adminInvincible;
-        t.parts = testParts_;  // 2.74 (phase 6): the heart's test only
-        t.relics = testRelics_;
+        t.botsInvincible = simBotsInvincible_;
         t.skill = testSkill_;  // 2.77
         t.difficulty = testDifficulty_ + 1;  // titan 13
-        t.guests = guests_->chosen();  // 2.80: invited with the launch (the test then goes through the server)
-        guests_->setChosen({});
-        g_.app.pushScene(makeRaidTest(g_, t));
+        if (atHub) {
+            // Raid 2: its hub in local (each part opened there is a zone's test with these settings).
+            if (auto hub = makeRaidHub(g_, tested->hub, t)) g_.app.pushScene(std::move(hub));
+        } else {
+            t.branch = b->id;
+            t.zone = zoneId;
+            t.startPhase = giga ? testPhase_ + 1 : 1;
+            t.parts = testParts_;  // 2.74 (phase 6): the heart's test only
+            t.relics = testRelics_;
+            t.guests = guests_->chosen();  // 2.80: invited with the launch (the test then goes through the server)
+            guests_->setChosen({});
+            g_.app.pushScene(makeRaidTest(g_, t));
+        }
     }
     y += rowH + ui.s(6);
-    drawLines(ui, wrap(ui, std::string(guests_->active() > 0 ? "Avec des joueurs invités, par le serveur et sans rien compter : aucun rapport, ni classement, ni contribution, ni récompense. "
-                                                            : "En local et seul : aucun rapport, ni consensus, ni état de branche, ni classement, ni contribution, ni récompense. ") +
-                                   "Les joueurs simulés jouent la zone eux-mêmes (" +
-                               (testSkill_ == 0 ? "réaction 0,3 s, 60 % de précision" : testSkill_ == 2 ? "réaction 0,05 s, toujours précis" : "réaction 0,15 s, 85 % de précision") +
-                               ") ; après 15 s sans commande, votre joueur passe en pilote automatique.",
-                       FontFace::Body, 13, w,
-                       std::max(0, static_cast<int>((r.bottom() - ui.s(8) - y) / ui.s(18)))  /* 2.80: never past the panel */),
-              {x, y}, 13, ui.s(18), kDim);
-    ui.popId();
+    const std::string skill = testSkill_ == 0 ? "réaction 0,3 s, 60 % de précision" : testSkill_ == 2 ? "réaction 0,05 s, toujours précis" : "réaction 0,15 s, 85 % de précision";
+    const std::string text =
+        atHub ? branchNames.back() + " en test local : chaque partie ouverte s'y joue comme le test d'une zone, vous et vos joueurs simulés (" + skill +
+                    "), ses missions, ses embuscades et ses mini-boss, son portail et son vestiaire, jusqu'à son gardien. L'état de chaque partie "
+                    "(missions faites, réparation) reste pour la session. Aucun rapport, ni classement, ni contribution, ni récompense."
+              : std::string(guests_->active() > 0 ? "Avec des joueurs invités, par le serveur et sans rien compter : aucun rapport, ni classement, ni contribution, ni récompense. "
+                                                  : "En local et seul : aucun rapport, ni consensus, ni état de branche, ni classement, ni contribution, ni récompense. ") +
+                    "Les joueurs simulés jouent la zone eux-mêmes (" + skill + ") ; après 15 s sans commande, votre joueur passe en pilote automatique.";
+    const float lineH = ui.s(18);
+    testLayout_.lines = wrap(ui, text, FontFace::Body, 13, w, 40);
+    testLayout_.text = {x, y, w, static_cast<float>(testLayout_.lines.size()) * lineH};
+    y += drawLines(ui, testLayout_.lines, {x, y}, 13, lineH, kDim) + ui.s(10);
+    ui.endScroll();
+    testContent_ = y - y0;
+    testLayout_.content = testContent_;
 }
 
-// The hub of a raid whose worlds are chosen in it (its catalogue's « hub »), in the administrators' local test: defined with
-// that hub's screen (this screen names no raid: everything comes from the catalogue).
-std::unique_ptr<Scene> makeRaidHub(GameServices& g, const std::string& hub, RaidTestSetup test);
-
-void AdminRaids::drawDomeTest(const Rect& r, const std::string& title) {
+void AdminRaids::drawSim(const Rect& r, bool capture) {
+    // 2.77: « Simuler un raid complet » — the whole clan raid in local: its parts (each one's armory first), their zones, then
+    // its heart with every group. Nothing is ever sent. §41 (titan 16): its players spread over its groups as in a real raid
+    // (the catalogue's « simulation »: one group per part, or groups of N complete spread over its parts).
     UIContext& ui = g_.ui;
-    ui.pushId("dometest");
-    const float x = r.x + ui.s(14), w = r.w - ui.s(28), gap = ui.s(10), rowH = ui.s(44);
+    ui.pushId("sim");
+    const raid::CatalogEntry* tested = testedRaid();
+    const raid::SimRaid sr = raid::simRaidOf(tested ? tested->id : std::string());
+    if (simPlayers_ < sr.minPlayers || simPlayers_ > sr.maxPlayers) simPlayers_ = sr.defaultPlayers;
+    const float x = r.x + ui.s(14), w = r.w - ui.s(28) - ui.s(14), gap = ui.s(10), rowH = ui.s(44);  // the lane of the scroll bar kept
     const float half = (w - gap) * 0.5f;
-    float y = r.y;
-    static const std::vector<std::string> kPlayers = {"0 (vous seul)", "1", "2", "3", "4", "5", "6", "7"};
+    const Rect area{r.x, r.y, r.w - ui.s(14), r.h};
+    testLayout_.area = area;
+    std::vector<std::string> counts;
+    for (int n = sr.minPlayers; n <= sr.maxPlayers; ++n) counts.push_back(std::to_string(n));
     static const std::vector<std::string> kSkills = {"Débutant", "Confirmé", "Expert"};
-    ui.cycle("players", {x, y, w, rowH}, "Joueurs simulés (sans vous)", testPlayers_, kPlayers);
+    static const std::vector<std::string> kSpeeds = {"×1 (temps réel)", "×2 (accéléré)", "×4 (accéléré)"};
+    ui.beginScroll("simscroll", area, simContent_);
+    const float y0 = r.y - ui.scrollOffset();
+    float y = y0;
+    // Each setting on the whole width (its caption has room).
+    int pi = simPlayers_ - sr.minPlayers;
+    testCycle("players", {x, y, w, rowH}, "Joueurs du raid (vous compris)", pi, counts);
+    simPlayers_ = sr.minPlayers + std::clamp(pi, 0, static_cast<int>(counts.size()) - 1);
+    y += rowH + ui.s(4);
+    const std::vector<int> sizes = sr.groups(simPlayers_);
+    const int large = sizes.empty() ? 1 : *std::max_element(sizes.begin(), sizes.end());
+    const int small = sizes.empty() ? 1 : *std::min_element(sizes.begin(), sizes.end());
+    const int groups = static_cast<int>(sizes.size()), parts = static_cast<int>(sr.parts.size());
+    const std::string you = std::to_string(large - 1), all = std::to_string(groups);
+    std::string shape;
+    if (sr.groupSize <= 0) {
+        const std::string each = small == large ? std::to_string(large) : std::to_string(small) + " ou " + std::to_string(large);
+        shape = all + " groupes de " + each + " joueurs, un par branche · le vôtre : vous + " + you + (large - 1 > 1 ? " joueurs simulés" : " joueur simulé");
+    } else if (small != large) {
+        shape = all + " groupes de " + std::to_string(large) + " joueurs (le dernier : " + std::to_string(small) + "), répartis sur ses " + std::to_string(parts) +
+                " parties · le vôtre : vous + " + you + " joueurs simulés";
+    } else {
+        shape = all + (groups > 1 ? " groupes de " : " groupe de ") + std::to_string(large) + " joueurs, répartis sur ses " + std::to_string(parts) +
+                " parties · le vôtre : vous + " + you + " joueurs simulés";
+    }
+    fit(ui, shape, {x, y + ui.s(10)}, 14, w, kGold, FontFace::Bold);
+    testLayout_.shape = {x, y, w, ui.s(20)};
+    testLayout_.shapeText = shape;
+    y += ui.s(20) + gap;
+    testCycle("skill", {x, y, w, rowH}, "Niveau des joueurs simulés", testSkill_, kSkills);
     y += rowH + gap;
-    ui.cycle("skill", {x, y, w, rowH}, "Niveau des joueurs simulés", testSkill_, kSkills);
-    y += rowH + gap;
+    noteTest({x, y, w, rowH}, "Difficulté", AdminTestLayout::kRow);
     y = difficultyRow({x, y, w, rowH}) + gap;  // titan 13
-    bool inv = g_.settings.gameplay.adminInvincible;
-    if (ui.toggle("invincible", {x, y, half, rowH}, "Invincible (admin) · non classé", inv)) {
-        g_.settings.gameplay.adminInvincible = inv;
-        g_.saveSettings();
+    testCycle("speed", {x, y, w, rowH}, "Vitesse des groupes non regardés", simSpeed_, kSpeeds);
+    y += rowH + gap;
+    {
+        // Side by side when both captions fit at half the width (measured), else one under the other.
+        const std::string invCap = "Invincible (admin) · non classé", botsCap = "Joueurs simulés invincibles";
+        const bool sideBySide = toggleFits(ui, half, invCap) && toggleFits(ui, half, botsCap);
+        bool inv = g_.settings.gameplay.adminInvincible;
+        if (testToggle("invincible", {x, y, sideBySide ? half : w, rowH}, invCap, inv)) {
+            g_.settings.gameplay.adminInvincible = inv;
+            if (!capture) g_.saveSettings();
+        }
+        if (!sideBySide) y += rowH + gap;
+        testToggle("botsinvincible", {sideBySide ? x + half + gap : x, y, sideBySide ? half : w, rowH}, botsCap, simBotsInvincible_);
+        y += rowH + gap;
+    }
+    if (!capture) {
+        noteTest({x, y, w, rowH}, guestsRow({x, y, w, rowH}, true), AdminTestLayout::kButton);  // 2.80
+        y += rowH + gap;
     }
     UIContext::ButtonStyle bs;
     bs.primary = true;
-    const std::string open = "Ouvrir le Dôme (test local)";
-    bs.fontSize = ui.fitFont(open, FontFace::Bold, 18, half - ui.s(20));
-    if (cframe::button(ui, "dome", {x + half + gap, y, half, rowH}, open, bs)) {
-        RaidTestSetup t;
-        t.players = 1 + testPlayers_;
-        t.skill = testSkill_;
-        t.difficulty = testDifficulty_ + 1;
-        t.invincible = g_.settings.gameplay.adminInvincible;
-        if (auto hub = makeRaidHub(g_, "dome", t)) g_.app.pushScene(std::move(hub));
+    bs.fontSize = std::max(ui.fitFont("Lancer la simulation", FontFace::Bold, 17, w - ui.s(20), 0.7f), 12.0f / ui.s(1.0f));
+    noteTest({x, y, w, rowH}, "Lancer la simulation", AdminTestLayout::kButton);
+    if (cframe::button(ui, "launch", {x, y, w, rowH}, "Lancer la simulation", bs) && !capture) {
+        RaidSimSetup s;
+        s.raid = tested ? tested->id : s.raid;
+        s.players = simPlayers_;  // §41: the administrator's place counted
+        s.fullGroups = true;
+        s.skill = testSkill_;
+        s.difficulty = testDifficulty_ + 1;  // titan 13
+        s.background = simSpeed_ == 2 ? 4 : simSpeed_ == 1 ? 2 : 1;
+        s.invincible = g_.settings.gameplay.adminInvincible;
+        s.botsInvincible = simBotsInvincible_;
+        s.guests = guests_->chosen();  // 2.80: invited with the launch, each in their group (the raid then ×1, by the server)
+        guests_->setChosen({});
+        g_.app.pushScene(makeRaidSim(g_, s));
     }
     y += rowH + ui.s(10);
-    const std::string text = title + " : le Dôme et ses six mondes. Chaque monde ouvert se joue comme le test d'une zone : vous et vos joueurs simulés, "
-                             "ses missions, ses embuscades et ses mini-boss, son portail et son vestiaire, jusqu'à la porte scellée de son gardien. "
-                             "L'état de chaque monde (missions faites, réparation) reste pour la session. Réservé aux administrateurs tant que le raid "
-                             "n'est pas complet : le serveur n'en publie aucun événement.";
+    // What it is (its parts counted, its heart named by the raid catalogue), wrapped to the panel's width.
+    const std::string heart = tested ? tested->heartLabel : std::string();
+    const std::string text =
+        sr.move ? "Ses " + std::to_string(parts) + " parties et toutes leurs zones, puis " + heart + " avec tous les groupes : " + std::to_string(simPlayers_) +
+                      " joueurs en " + std::to_string(groups) + (groups > 1 ? " groupes, " : " groupe, ") + std::to_string(sr.minutes) +
+                      " min pour vaincre. Un groupe dont la partie est finie va aider celle qui a le moins de groupes ; la vie de chaque gardien "
+                      "est partagée par tous les groupes qui le combattent. Événements mondiaux, parties, zones terminées, contributions et défaite "
+                      "comme dans un vrai raid. Rejoignez un autre groupe depuis la pause (vous y remplacez un joueur simulé : il garde sa taille) "
+                      "ou regardez-le."
+                : "Les " + std::to_string(parts) + " branches et toutes leurs zones (vestiaire compris), puis " + heart + " avec tous les groupes : " +
+                      std::to_string(simPlayers_) + " joueurs en 7 groupes, un par branche, 60 min pour vaincre. "
+                      "Événements mondiaux, carte du titan, zones terminées, contributions, groupes en attente, remplacements et défaite comme "
+                      "dans un vrai raid. Rejoignez un autre groupe depuis la pause (vous y remplacez un joueur simulé : il garde sa taille) "
+                      "ou regardez-le.";
     const float lineH = ui.s(18);
-    const int lines = std::max(0, static_cast<int>((r.bottom() - ui.s(34) - y) / lineH));
-    y += drawLines(ui, wrap(ui, text, FontFace::Body, 13, w, lines), {x, y}, 13, lineH, kDim) + ui.s(6);
-    if (y + ui.s(22) <= r.bottom())
-        fit(ui, "TEST LOCAL — rien n'est envoyé : aucun appel réseau, aucun résultat, aucune récompense.", {x, y + ui.s(10)}, 13, w, kGold, FontFace::Bold);
+    testLayout_.lines = wrap(ui, text, FontFace::Body, 13, w, 40);
+    testLayout_.text = {x, y, w, static_cast<float>(testLayout_.lines.size()) * lineH};
+    y += drawLines(ui, testLayout_.lines, {x, y}, 13, lineH, kDim) + ui.s(6);
+    const std::string banner = !capture && guests_->active() > 0 ? "TEST EN LIGNE — avec les joueurs invités, par le serveur : aucun résultat, aucune récompense."
+                                                                 : "TEST LOCAL — rien n'est envoyé : aucun appel réseau, aucun résultat, aucune récompense.";
+    fit(ui, banner, {x, y + ui.s(10)}, 13, w, kGold, FontFace::Bold);
+    y += ui.s(26);
+    ui.endScroll();
+    simContent_ = y - y0;
+    testLayout_.content = simContent_;
     ui.popId();
 }
 
@@ -877,84 +1093,6 @@ float AdminRaids::difficultyRow(const Rect& row) {
     const float y = row.bottom() + ui.s(4);
     fit(ui, raids::difficultyEffects(testDifficulty_ + 1), {row.x, y + ui.s(9)}, 13, row.w, kDim);
     return y + ui.s(18);
-}
-
-void AdminRaids::drawSim(const Rect& r, bool capture) {
-    // 2.77: « Simuler un raid complet » — the whole clan raid in local: the seven branches (each one's
-    // armory first), their zones, then the Cœur d'Asterion with every group. Nothing is ever sent.
-    // §41 (titan 16): as a real raid, always seven groups (one per branch); the raid's players (14 to 56) spread over them.
-    UIContext& ui = g_.ui;
-    ui.pushId("sim");
-    const float x = r.x + ui.s(14), w = r.w - ui.s(28), gap = ui.s(10), rowH = ui.s(44);
-    const float half = (w - gap) * 0.5f;
-    float y = r.y;
-    static const std::vector<std::string> kPlayerCounts = [] {
-        std::vector<std::string> v;
-        for (int n = raid::SimSetup::kMinPlayers; n <= raid::SimSetup::kMaxPlayers; ++n) v.push_back(std::to_string(n));
-        return v;
-    }();
-    static const std::vector<std::string> kSkills = {"Débutant", "Confirmé", "Expert"};
-    static const std::vector<std::string> kSpeeds = {"×1 (temps réel)", "×2 (accéléré)", "×4 (accéléré)"};
-    // Each setting on the whole width (its caption has room).
-    ui.cycle("players", {x, y, w, rowH}, "Joueurs du raid (vous compris)", simPlayers_, kPlayerCounts);
-    y += rowH + ui.s(4);
-    const int players = raid::SimSetup::kMinPlayers + simPlayers_;
-    const int small = raid::SimSetup::groupSize(players, raid::SimSetup::kGroups - 1), large = raid::SimSetup::groupSize(players, 0);
-    const std::string sizes = small == large ? std::to_string(large) : std::to_string(small) + " ou " + std::to_string(large);
-    fit(ui, "7 groupes de " + sizes + " joueurs, un par branche · le vôtre : vous + " + std::to_string(large - 1) +
-                (large - 1 > 1 ? " joueurs simulés" : " joueur simulé"),
-        {x, y + ui.s(10)}, 14, w, kGold, FontFace::Bold);
-    y += ui.s(20) + gap;
-    ui.cycle("skill", {x, y, w, rowH}, "Niveau des joueurs simulés", testSkill_, kSkills);
-    y += rowH + gap;
-    y = difficultyRow({x, y, w, rowH}) + gap;  // titan 13
-    ui.cycle("speed", {x, y, w, rowH}, "Vitesse des groupes non regardés", simSpeed_, kSpeeds);
-    y += rowH + gap;
-    bool inv = g_.settings.gameplay.adminInvincible;
-    if (ui.toggle("invincible", {x, y, half, rowH}, "Invincible (admin) · non classé", inv)) {
-        g_.settings.gameplay.adminInvincible = inv;
-        if (!capture) g_.saveSettings();
-    }
-    ui.toggle("botsinvincible", {x + half + gap, y, half, rowH}, "Joueurs simulés invincibles", simBotsInvincible_);
-    y += rowH + gap;
-    if (!capture) {
-        guestsRow({x, y, w, rowH}, true);  // 2.80
-        y += rowH + gap;
-    }
-    UIContext::ButtonStyle bs;
-    bs.primary = true;
-    bs.fontSize = std::max(ui.fitFont("Lancer la simulation", FontFace::Bold, 17, w - ui.s(20), 0.7f), 12.0f / ui.s(1.0f));
-    if (cframe::button(ui, "launch", {x, y, w, rowH}, "Lancer la simulation", bs) && !capture) {
-        RaidSimSetup s;
-        s.players = players;  // §41: over seven groups, the administrator's place counted
-        s.fullGroups = true;
-        s.skill = testSkill_;
-        s.difficulty = testDifficulty_ + 1;  // titan 13
-        s.background = simSpeed_ == 2 ? 4 : simSpeed_ == 1 ? 2 : 1;
-        s.invincible = g_.settings.gameplay.adminInvincible;
-        s.botsInvincible = simBotsInvincible_;
-        s.guests = guests_->chosen();  // 2.80: invited with the launch, each in their group (the raid then ×1, by the server)
-        guests_->setChosen({});
-        g_.app.pushScene(makeRaidSim(g_, s));
-    }
-    y += rowH + ui.s(10);
-    // What it is, measured into what is left of the panel.
-    // 2.83: its branches counted, its heart named by the raid catalogue.
-    const auto& cat = raid::catalog();
-    const std::string heart = cat.empty() ? std::string() : cat[static_cast<size_t>(std::clamp(testRaid_, 0, static_cast<int>(cat.size()) - 1))].heartLabel;
-    const std::string text = "Les " + std::to_string(raid::Branch::all().size()) + " branches et toutes leurs zones (vestiaire compris), puis " + heart +
-                             " avec tous les groupes : " + std::to_string(players) + " joueurs en 7 groupes, un par branche, 60 min pour vaincre. "
-                             "Événements mondiaux, carte du titan, zones terminées, contributions, groupes en attente, remplacements et défaite comme "
-                             "dans un vrai raid. Rejoignez un autre groupe depuis la pause (vous y remplacez un joueur simulé : il garde sa taille) "
-                             "ou regardez-le.";
-    const float lineH = ui.s(18);
-    const int lines = std::max(0, static_cast<int>((r.bottom() - ui.s(34) - y) / lineH));  // 2.80: never past the panel
-    y += drawLines(ui, wrap(ui, text, FontFace::Body, 13, w, lines), {x, y}, 13, lineH, kDim) + ui.s(6);
-    if (y + ui.s(22) <= r.bottom())
-        fit(ui, !capture && guests_->active() > 0 ? "TEST EN LIGNE — avec les joueurs invités, par le serveur : aucun résultat, aucune récompense."
-                                                  : "TEST LOCAL — rien n'est envoyé : aucun appel réseau, aucun résultat, aucune récompense.",
-            {x, y + ui.s(10)}, 13, w, kGold, FontFace::Bold);
-    ui.popId();
 }
 
 void AdminRaids::drawForm(const Rect& r) {

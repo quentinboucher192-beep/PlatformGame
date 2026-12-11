@@ -166,11 +166,19 @@ namespace {
 
 class RaidSheetsScene : public Scene {
 public:
-    RaidSheetsScene(GameServices& g, std::string sheet, int tab) : g_(g), wanted_(std::move(sheet)), wantedTab_(tab), attacks_(g) {}
+    RaidSheetsScene(GameServices& g, std::string sheet, int tab, bool preview)
+        : g_(g), wanted_(std::move(sheet)), wantedTab_(tab), preview_(preview), attacks_(g) {}
 
     void onEnter() override {
         bg_.init(g_);
         sheets_ = raid::loadRaidSheets(g_.content, g_.achievementCatalog, g_.cosmetics);
+        if (!preview_) {
+            // Raid 2: another raid's sheets only while the server publishes one of its world events (the last state known),
+            // then that state asked again (its answer may show them, or hide them).
+            shown_ = raidSheetsShown(g_);
+            raid::keepRaids(sheets_, shown_);
+            askShown();
+        }
         ids_ = sheetIds(sheets_);
         for (size_t i = 0; i < ids_.size(); ++i)
             if (ids_[i] == wanted_) selected_ = static_cast<int>(i);
@@ -1127,9 +1135,38 @@ private:
         return out;
     }
 
+    /// Raid 2: the world events asked again (GET /raids, signed in only): another raid's sheets shown or hidden by its answer,
+    /// the sheet open kept when it still is.
+    void askShown() {
+        if (!g_.online.loggedIn()) return;
+        g_.online.get("/api/v1/raids", OnlineService::guard(life_, [this](const ApiResult& r) {
+                          if (!r.ok) return;
+                          const std::set<std::string> now = raids::raidsWithWorldEvent(r.data, nowUtc(r.fromCache ? 0 : skewOf(r.data)));
+                          if (now == shown_) return;
+                          shown_ = now;
+                          const std::string open = ids_.empty() ? wanted_ : ids_[static_cast<size_t>(std::clamp(selected_, 0, static_cast<int>(ids_.size()) - 1))];
+                          sheets_ = raid::loadRaidSheets(g_.content, g_.achievementCatalog, g_.cosmetics);
+                          raid::keepRaids(sheets_, shown_);
+                          ids_ = sheetIds(sheets_);
+                          selected_ = 0;
+                          for (size_t i = 0; i < ids_.size(); ++i)
+                              if (ids_[i] == open) selected_ = static_cast<int>(i);
+                          if (ids_.empty() || ids_[static_cast<size_t>(selected_)] != open) {
+                              // The sheet open is gone (its event over): the first one, its examples and phases from the start.
+                              attacks_.stop();
+                              phaseShown_ = 0;
+                              phaseT_ = 0.0f;
+                          }
+                          g_.ui.setFocus("sheets/row" + std::to_string(selected_));
+                      }));
+    }
+
     GameServices& g_;
     std::string wanted_;
     int wantedTab_ = 0;
+    bool preview_ = false;          // ADMINISTRATION › Raids, captures: every raid's sheets
+    std::set<std::string> shown_;   // raid 2: the raids whose sheets are shown (a world event published, not over)
+    std::shared_ptr<int> life_ = std::make_shared<int>(0);
     MenuBackground bg_;
     raid::RaidSheets sheets_;
     std::vector<std::string> ids_;
@@ -1166,6 +1203,14 @@ RaidSheetsView raidSheetsView(const Scene* s) {
     return r ? r->view() : RaidSheetsView{};
 }
 
-std::unique_ptr<Scene> makeRaidSheets(GameServices& g, const std::string& sheet, int tab) { return std::make_unique<RaidSheetsScene>(g, sheet, tab); }
+std::unique_ptr<Scene> makeRaidSheets(GameServices& g, const std::string& sheet, int tab, bool preview) {
+    return std::make_unique<RaidSheetsScene>(g, sheet, tab, preview);
+}
+
+std::set<std::string> raidSheetsShown(GameServices& g) {
+    // The last GET /raids known (this session's, else the cache's: offline too); the local clock (a cached copy's skew is stale).
+    const auto c = g.online.cached("/api/v1/raids");
+    return c ? raids::raidsWithWorldEvent(c->data, nowUtc(0)) : std::set<std::string>{};
+}
 
 }  // namespace cosmic

@@ -34,6 +34,18 @@ std::string CatalogEntry::formatName(const std::string& formatId) const {
     return i < 0 ? formatId : formats[static_cast<size_t>(i)].name;
 }
 
+int CatalogEntry::defaultMinutes() const {
+    if (defaultFormat < 0 || defaultFormat >= static_cast<int>(formats.size())) return 60;
+    const CatalogFormat& f = formats[static_cast<size_t>(defaultFormat)];
+    return f.maxMinutes > 0 ? f.maxMinutes : 60;
+}
+
+std::string CatalogEntry::partName(const std::string& partId) const {
+    for (size_t i = 0; i < partIds.size() && i < partNames.size(); ++i)
+        if (partIds[i] == partId) return partNames[i];
+    return {};
+}
+
 CatalogEntry parseCatalogEntry(const Json& j, bool& valid, std::string* problem) {
     CatalogEntry e;
     valid = false;
@@ -51,6 +63,19 @@ CatalogEntry parseCatalogEntry(const Json& j, bool& valid, std::string* problem)
     e.pitch = jstr(c, "description");
     e.sheet = jstr(c, "sheet");
     e.hub = jstr(c, "hub");  // raid 2: « dome » (its worlds chosen in the Dôme)
+    e.hubName = jstr(c, "hub_name");
+    // « Simuler un raid complet »: its players, its groups, what a group does once its part fell (Asterion's by default).
+    if (const Json sim = jfield(c, "simulation"); sim.is_object()) {
+        CatalogEntry::Simulation& s = e.simulation;
+        const Json pl = jfield(sim, "players");
+        if (pl.is_array() && pl.size() == 2 && pl[0].is_number_integer() && pl[1].is_number_integer()) {
+            s.minPlayers = std::clamp(pl[0].get<int>(), 1, 64);
+            s.maxPlayers = std::clamp(pl[1].get<int>(), s.minPlayers, 64);
+        }
+        s.groupSize = std::clamp(jget<int>(sim, "group_size", 0), 0, 8);
+        s.move = jstr(sim, "finished") == "move";
+        s.defaultPlayers = std::clamp(jget<int>(sim, "default", s.defaultPlayers), s.minPlayers, s.maxPlayers);
+    }
     e.order = jget<int>(c, "order", 0);
     e.icon = artOf(jfield(c, "icon"));
     e.poster = artOf(jfield(c, "poster"));
@@ -75,6 +100,8 @@ CatalogEntry parseCatalogEntry(const Json& j, bool& valid, std::string* problem)
     for (const Json& p : jfield(j, "parts", Json::array())) {
         if (jstr(p, "id").empty()) continue;
         ++e.parts;
+        e.partIds.push_back(jstr(p, "id"));
+        e.partNames.push_back(jstr(p, "name", jstr(p, "id")));
         if (!jstr(p, "boss").empty()) {
             ++e.gigaboss;
             e.gigabossParts.push_back(jstr(p, "name", jstr(p, "id")));

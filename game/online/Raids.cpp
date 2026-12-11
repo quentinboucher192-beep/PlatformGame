@@ -379,6 +379,19 @@ State stateAt(const Event& e, int64_t now) {
     return e.registrationOpen && !full ? State::Open : State::Scheduled;
 }
 
+std::set<std::string> raidsWithWorldEvent(const Json& overview, int64_t now) {
+    std::set<std::string> out;
+    const Json world = overview.is_object() ? overview.value("world", Json::array()) : Json::array();
+    if (!world.is_array()) return out;
+    for (const Json& j : world) {
+        const Event e = parseEvent(j);
+        if (!e.valid || e.kind != "world" || e.raid.empty() || e.raid.size() > 40) continue;
+        const State st = stateAt(e, now);
+        if (st == State::Open || st == State::Scheduled || st == State::Imminent || st == State::Running) out.insert(e.raid);
+    }
+    return out;
+}
+
 std::string stateLabel(State s) {
     switch (s) {
         case State::Draft: return "Brouillon";

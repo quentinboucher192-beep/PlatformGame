@@ -380,7 +380,7 @@ TEST_CASE("raid sheets: the fixed panels hold their texts at 1280 x 720 and 1920
             }
             // The screen itself at this size: every sheet and tab drawn.
             for (const std::string& id : ids) {
-                r.app.pushScene(makeRaidSheets(g, id, 0));
+                r.app.pushScene(makeRaidSheets(g, id, 0, true));  // raid 2: the preview (no world event in a test)
                 r.app.runFrames(2);
                 CHECK(raidSheetsView(r.app.topScene()).blocks > 0);
                 r.app.popScene();

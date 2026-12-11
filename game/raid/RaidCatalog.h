@@ -38,6 +38,21 @@ struct CatalogEntry {
     /// opens the Dôme, each world played as a zone's test); "" for a raid of branches (Asterion).
     std::string hub;
     std::string heartLabel;  // « le Cœur », empty when it has no heart
+    /// The ids of its parts, in their order (« crane »…; « horloger_serre »…, « horloger_montee », « innomme »), and their
+    /// names (« CRÂNE »…): each part's branch (raid::Branch::ofParts) is what « Tester le raid » lists for it.
+    std::vector<std::string> partIds, partNames;
+    /// Raid 2: the name of its hub (« Le Dôme »): its local test, offered after its branches in « Une zone ».
+    std::string hubName;
+    /// « Simuler un raid complet » (raid::SimSetup, docs/RAIDS.md §21, docs/HORLOGER.md « Simuler le raid complet »): the
+    /// raid's players (the administrator's place counted) and how its groups are formed and move — `groupSize` 0: always
+    /// one group per part, the players spread as evenly as possible (Asterion, §41); N: groups of N complete (the last
+    /// the rest), spread over the parts in their order (raid 2: groups of 8). `move`: a group whose part's gigaboss fell
+    /// goes to a part not done yet (raid 2: the worlds are shared, chosen in the Dôme); else it waits there (§41, §42).
+    struct Simulation {
+        int minPlayers = 14, maxPlayers = 56, defaultPlayers = 35;
+        int groupSize = 0;
+        bool move = false;
+    } simulation;
     CatalogArt icon, poster;
     std::vector<CatalogFormat> formats;
     int defaultFormat = 0;
@@ -51,6 +66,10 @@ struct CatalogEntry {
     int formatIndex(const std::string& formatId) const;
     /// Its format's name (« Légendaire »), else the id itself.
     std::string formatName(const std::string& formatId) const;
+    /// The minutes of its default format (its longest): how long « Simuler un raid complet » lasts (Asterion 60, raid 2 120).
+    int defaultMinutes() const;
+    /// The name of a part (the catalogue's), "" when it has none of that id.
+    std::string partName(const std::string& partId) const;
 };
 
 /// One raid file of data/raids; `valid` false (and `problem`: the missing field) when it is not a raid of the catalogue.

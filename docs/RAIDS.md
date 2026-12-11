@@ -4747,6 +4747,33 @@ Après les attaques des boss et les marques des gigaboss (§ 47), le reste du mo
 raison : le HUD et les cadres d'avatar (interface), la vue de débogage, le fond et l'éclair qui remplissent l'écran, les
 flèches (un autre travail) ; depuis la 2.130, les liquides sont vérifiés eux aussi. Affichage seulement : aucune empreinte, aucune version de simulation ne change.
 
+## 50. « Tester le raid » : les mêmes deux menus pour chaque raid
+
+ADMINISTRATION › Raids › « Tester le raid » : quel que soit le raid choisi dans « Raid à tester », **« Une zone »** et
+**« Simuler un raid complet »** ont les mêmes réglages aux mêmes places ; tout ce qui change vient du catalogue du raid
+(`data/raids/*.json` : ses parties, son `hub_name`, son bloc `simulation`). Le raid 2 : [HORLOGER.md §22](HORLOGER.md#22--tester-le-raid---les-mêmes-menus-quasterion-et--simuler-un-raid-complet-).
+
+* **« Une zone »** : Branche (les parties du raid choisi seulement, `raid::Branch::ofParts` : plus d'arène d'essai de l'Horloger
+  dans la liste d'Asterion ; puis le hub du raid quand il en a un), Zone (ses zones, son vestiaire, celui de son antre), Joueurs
+  simulés (sans vous) 0 à 7, Phase de départ (1 à 3, le Cœur 1 à 4, l'Innommé 1 à 7), Niveau, Difficulté, Inviter des joueurs
+  connectés…, Invincible (admin) et **« Joueurs simulés invincibles »** (nouveau ici : avant, dans le raid complet seulement ;
+  `RaidTestSetup::botsInvincible`, relayé avec les invités par `RelayedTestConfig`), Lancer le test.
+* **« Simuler un raid complet »** : Joueurs du raid (vous compris, les bornes du catalogue : Asterion 14 à 56, l'Horloger 8 à 56)
+  et la ligne de ses groupes, Niveau, Difficulté, Vitesse des groupes non regardés, Invincible (admin), Joueurs simulés
+  invincibles, Inviter…, Lancer la simulation, puis son texte. Asterion n'a pas changé (sept groupes, un par branche, son
+  empreinte de référence la même) ; le relais d'un test avec invités porte le raid (`"raid"`, écrit seulement quand ce n'est
+  pas Asterion ; le serveur n'accepte qu'« asterion » ou « horloger », `server/src/raidTests.ts`).
+* **Rien ne se chevauche** : chaque réglage est mesuré comme `UIContext` le dessine (le libellé d'un cycle à gauche de ses
+  flèches, sa valeur entre elles, le libellé d'un interrupteur à gauche de son curseur) ; deux réglages côte à côte seulement
+  s'ils tiennent tous deux à la moitié de la largeur, sinon l'un sous l'autre ; une valeur trop longue même sur toute la largeur
+  est raccourcie (« … ») ; les réglages défilent dans leur région (`beginScroll`) quand le panneau est trop court.
+  `tests/test_gigaboss_stats.cpp` le vérifie pour chaque raid et chaque menu, en 1280 × 720 et 1920 × 1080, en français et en
+  anglais.
+* **Fiches des autres raids** : côté joueurs, seulement pendant un événement mondial de leur raid (programmé ou en cours, vu
+  dans `GET /api/v1/raids` ou, hors ligne, dans sa dernière copie) ; l'aperçu des administrateurs (l'affiche du raid › « Fiche
+  du raid › ») les montre toujours.
+* Le banc du §41 prend `COSMIC_RAID_SIM_RAID=<id>` (un raid du catalogue).
+
 ---
 
 [← Retour à l'accueil (README)](../README.md)

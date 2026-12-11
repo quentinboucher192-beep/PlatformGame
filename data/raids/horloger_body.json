@@ -17,7 +17,10 @@
     "default_format": "standard",
     "difficulty": {"lowest": 1, "highest": 5, "default": 3},
     "heart": {"part": "innomme", "label": "l'Innommé"},
-    "hub": "dome"
+    "hub": "dome",
+    "hub_name": "Le Dôme",
+    "sheet": "jardinier",
+    "simulation": {"comment": "The administrators' whole raid simulated (docs/HORLOGER.md §22): 8 to 56 players in groups of 8 complete (the last the rest), spread over the six worlds in the order of the hours; a group whose world's guardian fell goes to a world not done yet (the worlds are shared), then every group climbs the final route to its last gigaboss.", "players": [8, 56], "default": 48, "group_size": 8, "finished": "move"}
   },
   "parts": [
     {"id": "horloger_serre", "name": "LA SERRE D'AVANT", "boss": "Le Jardinier", "description": "Le monde des lianes qui poussent trop vite. Réparé, il ouvre l'arène du Jardinier."},

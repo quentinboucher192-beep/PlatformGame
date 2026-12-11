@@ -1111,18 +1111,6 @@
    ]
   },
   {
-   "fr": "7 groupes de {0} joueurs, un par branche · le vôtre : vous + {1} joueur simulé",
-   "where": [
-    "ui/screens/AdminRaids.cpp"
-   ]
-  },
-  {
-   "fr": "7 groupes de {0} joueurs, un par branche · le vôtre : vous + {1} joueurs simulés",
-   "where": [
-    "ui/screens/AdminRaids.cpp"
-   ]
-  },
-  {
    "fr": "7 HISTOIRES ANIMÉES",
    "where": [
     "data/trailer/trailer.json"
@@ -6392,6 +6380,12 @@
    ]
   },
   {
+   "fr": "ATELIER DE L'HORLOGER",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Attack",
    "where": [
     "game/enemies/Enemy.cpp"
@@ -9674,19 +9668,7 @@
    ]
   },
   {
-   "fr": "Avec des joueurs invités, par le serveur et sans rien compter : aucun rapport, ni classement, ni contribution, ni récompense. Les joueurs simulés jouent la zone eux-mêmes (réaction 0,05 s, toujours précis) ; après 15 s sans commande, votre joueur passe en pilote automatique.",
-   "where": [
-    "ui/screens/AdminRaids.cpp"
-   ]
-  },
-  {
-   "fr": "Avec des joueurs invités, par le serveur et sans rien compter : aucun rapport, ni classement, ni contribution, ni récompense. Les joueurs simulés jouent la zone eux-mêmes (réaction 0,15 s, 85 % de précision) ; après 15 s sans commande, votre joueur passe en pilote automatique.",
-   "where": [
-    "ui/screens/AdminRaids.cpp"
-   ]
-  },
-  {
-   "fr": "Avec des joueurs invités, par le serveur et sans rien compter : aucun rapport, ni classement, ni contribution, ni récompense. Les joueurs simulés jouent la zone eux-mêmes (réaction 0,3 s, 60 % de précision) ; après 15 s sans commande, votre joueur passe en pilote automatique.",
+   "fr": "Avec des joueurs invités, par le serveur et sans rien compter : aucun rapport, ni classement, ni contribution, ni récompense. Les joueurs simulés jouent la zone eux-mêmes ({0}) ; après 15 s sans commande, votre joueur passe en pilote automatique.",
    "where": [
     "ui/screens/AdminRaids.cpp"
    ]
@@ -12141,6 +12123,12 @@
    "fr": "Brisez les autres sabliers : {0} !",
    "where": [
     "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Brisez les mains dès qu'elles sortent et gardez un joueur sur chaque mécanisme rongé.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -15690,6 +15678,12 @@
    ]
   },
   {
+   "fr": "Chacune de ses six premières phases tient la loi d'un monde, dans l'ordre où les mondes ont été réparés (ceux qui ne l'ont pas été : dans l'ordre des heures). Son cadran montre la loi tenue, le HUD son objectif du moment ; ses dangers sont toujours annoncés avant de frapper.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Chacune est facultative : cochée, elle s'ajoute à sa définition avec ses réglages par défaut.",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
@@ -18674,6 +18668,7 @@
   {
    "fr": "Colonnes",
    "where": [
+    "data/raids/horloger_sheets.json",
     "game/enemies/BossAttackSheet.cpp"
    ]
   },
@@ -18935,6 +18930,12 @@
    "fr": "Combattre ensemble : tant que sa carapace le protège, rien ne le blesse. Ses trois évents crachent des jets de magma à tour de rôle ; un joueur debout 3 s sur un évent le ferme, mais un évent fermé se rallume au bout de 15 s : il faut les tenir ensemble. Les trois fermés, la carapace éclate : son cœur est à nu (dégâts doublés) et ses trois points faibles se brisent chacun pour une part de sa vie. Sa vie et la cadence de ses attaques suivent le nombre de joueurs de l'instance (2 à 8). Relever un allié à terre compte comme un sauvetage.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "combattu, {0} % de sa vie ôtés",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -23532,6 +23533,12 @@
    ]
   },
   {
+   "fr": "Cycle",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Cycle (s)",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
@@ -24755,7 +24762,8 @@
   {
    "fr": "debout",
    "where": [
-    "game/online/RaidRecap.cpp"
+    "game/online/RaidRecap.cpp",
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -25598,6 +25606,12 @@
    ]
   },
   {
+   "fr": "Des cercles de givre toutes les {0} s ; briser {1} sabliers ensemble ouvre la fenêtre",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Des colonnes de lumière tombent de la voûte sur des marques, l'une après l'autre.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -25706,6 +25720,12 @@
    ]
   },
   {
+   "fr": "Des pages figées tombent sur les joueurs ; allumer {0} sceaux dans l'ordre ouvre la fenêtre",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Des parasites sortent de ses trous · toutes les {0} s",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -25763,6 +25783,12 @@
    "fr": "Des rochers tombent sur toute l'arène",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Des ronces sous les joueurs toutes les {0} s ; briser {1} nœuds ouvre la fenêtre",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -28370,6 +28396,18 @@
   },
   {
    "fr": "DÉFAITE · Temps écoulé : {0} min, {1} / 7 Gigaboss tombés : le raid est perdu",
+   "where": [
+    "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
+   "fr": "DÉFAITE · Temps écoulé : {0} min, {1} / {2} gardiens tombés : le raid est perdu",
+   "where": [
+    "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
+   "fr": "DÉFAITE · Temps écoulé : {0} min, {1} debout : le raid est perdu",
    "where": [
     "game/raid/RaidSimulation.cpp"
    ]
@@ -31222,19 +31260,7 @@
    ]
   },
   {
-   "fr": "En local et seul : aucun rapport, ni consensus, ni état de branche, ni classement, ni contribution, ni récompense. Les joueurs simulés jouent la zone eux-mêmes (réaction 0,05 s, toujours précis) ; après 15 s sans commande, votre joueur passe en pilote automatique.",
-   "where": [
-    "ui/screens/AdminRaids.cpp"
-   ]
-  },
-  {
-   "fr": "En local et seul : aucun rapport, ni consensus, ni état de branche, ni classement, ni contribution, ni récompense. Les joueurs simulés jouent la zone eux-mêmes (réaction 0,15 s, 85 % de précision) ; après 15 s sans commande, votre joueur passe en pilote automatique.",
-   "where": [
-    "ui/screens/AdminRaids.cpp"
-   ]
-  },
-  {
-   "fr": "En local et seul : aucun rapport, ni consensus, ni état de branche, ni classement, ni contribution, ni récompense. Les joueurs simulés jouent la zone eux-mêmes (réaction 0,3 s, 60 % de précision) ; après 15 s sans commande, votre joueur passe en pilote automatique.",
+   "fr": "En local et seul : aucun rapport, ni consensus, ni état de branche, ni classement, ni contribution, ni récompense. Les joueurs simulés jouent la zone eux-mêmes ({0}) ; après 15 s sans commande, votre joueur passe en pilote automatique.",
    "where": [
     "ui/screens/AdminRaids.cpp"
    ]
@@ -31387,6 +31413,18 @@
    "fr": "en route",
    "where": [
     "game/gameplay/entities/PlatformEntities.cpp"
+   ]
+  },
+  {
+   "fr": "EN ROUTE · {0} a fini {1}, son gardien à terre : il rejoint {2} pour aider les groupes qui y jouent",
+   "where": [
+    "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
+   "fr": "EN ROUTE · {0} a fini {1}, son gardien à terre : il rejoint {2}, où plus aucun groupe ne joue",
+   "where": [
+    "game/raid/RaidSimulation.cpp"
    ]
   },
   {
@@ -32319,6 +32357,12 @@
    "fr": "Enregistrée : {0}",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ensemble",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -34607,6 +34651,7 @@
    "fr": "Fenêtre",
    "where": [
     "data/raids/asterion_sheets.json",
+    "data/raids/horloger_sheets.json",
     "ui/screens/AdminTasCurve.cpp"
    ]
   },
@@ -37411,6 +37456,18 @@
    ]
   },
   {
+   "fr": "gardien à terre",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "gardien à terre · part aider un autre monde",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Gardiens",
    "where": [
     "data/achievements/achievements.json",
@@ -37439,6 +37496,12 @@
    "fr": "Gardiens de Sylvanox",
    "where": [
     "data/music/tracks.json"
+   ]
+  },
+  {
+   "fr": "Gardiens tombés : {0} / {1} · {2} : {3}",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -37676,7 +37739,7 @@
    ]
   },
   {
-   "fr": "Gigaboss tombés : {0} / 7 · Cœur : fermé · Reliques : {1} / 7 · coût d'un pas du raid : {2},{3} ms",
+   "fr": "Gigaboss tombés : {0} / 7 · Cœur : fermé · Reliques : {1} / 7 · coût d'un pas du raid : {2}",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -37688,13 +37751,13 @@
    ]
   },
   {
-   "fr": "Gigaboss tombés : {0} / 7 · Cœur : ouvert, {1} % ôtés · Reliques : {2} / 7 · coût d'un pas du raid : {3},{4} ms",
+   "fr": "Gigaboss tombés : {0} / 7 · Cœur : ouvert, {1} % ôtés · Reliques : {2} / 7 · coût d'un pas du raid : {3}",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
-   "fr": "Gigaboss tombés : {0} / 7 · Cœur : tombé · Reliques : {1} / 7 · coût d'un pas du raid : {2},{3} ms",
+   "fr": "Gigaboss tombés : {0} / 7 · Cœur : tombé · Reliques : {1} / 7 · coût d'un pas du raid : {2}",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -39717,6 +39780,18 @@
    ]
   },
   {
+   "fr": "GROUPE ÉLIMINÉ · {0} dans {1} : ses joueurs regardent, les autres groupes finiront sans lui",
+   "where": [
+    "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
+   "fr": "GROUPE ÉLIMINÉ · {0} dans {1} : ses joueurs regardent, sa part de la vie de {2} reste comptée",
+   "where": [
+    "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
    "fr": "GROUPE ÉLIMINÉ · {0} dans {1} : ses joueurs regardent, sa part du Cœur reste comptée",
    "where": [
     "game/raid/RaidSimulation.cpp"
@@ -40748,9 +40823,21 @@
    ]
   },
   {
+   "fr": "Hors de ses fenêtres, rien ne le blesse. Chaque cycle de {0} s, l'objectif collectif de la loi qu'il tient arrive {1} s après son début : le remplir ouvre une fenêtre de {2} s où il est à nu (dégâts × {3}). Un cycle sans son objectif finit par « Le temps se venge » : {4} dégâts sur tous les joueurs en jeu, annoncés {5} s avant.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Hors de vue (s)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Hors du temps",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -41609,6 +41696,12 @@
    "fr": "Il doit toujours rester au moins un admin.",
    "where": [
     "server/src/adminRoles.ts"
+   ]
+  },
+  {
+   "fr": "Il efface des secondes ; ses {0} mains rongent les mécanismes que l'Horloger retient",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -43189,6 +43282,7 @@
    "where": [
     "game/raid/RaidTestRelay.cpp",
     "ui/online/RaidTestGuests.cpp",
+    "ui/screens/AdminRaids.cpp",
     "ui/screens/PauseScene.cpp",
     "ui/screens/RaidTestInviteScene.cpp"
    ]
@@ -43422,6 +43516,12 @@
    "fr": "Inviter des joueurs",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Inviter des joueurs : choisissez d'abord une partie dans « Branche »",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
    ]
   },
   {
@@ -46059,6 +46159,12 @@
    ]
   },
   {
+   "fr": "L'instabilité (Cadran Central)",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "L'instabilité : l'aiguille du Cadran tourne sans régularité. Montez dessus quand elle passe.",
    "where": [
     "data/raids/horloger/montee/zone_1.json"
@@ -46458,6 +46564,12 @@
    "fr": "la boucle",
    "where": [
     "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "La boucle (Forge en Boucle)",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -46922,6 +47034,12 @@
    ]
   },
   {
+   "fr": "La croissance (Serre d'Avant)",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "La croissance : briser ses nœuds",
    "where": [
     "game/raid/bots/TacticInnomme.cpp"
@@ -46979,7 +47097,8 @@
   {
    "fr": "La dernière seconde",
    "where": [
-    "data/enemies/innomme.json"
+    "data/enemies/innomme.json",
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -47575,6 +47694,12 @@
    ]
   },
   {
+   "fr": "La loi change à chaque cycle, parmi les cinq autres",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "La lumière de la supernova s'éteignait. Les éclats d'Asterion filaient encore à travers la nuit.",
    "where": [
     "data/raids/asterion_balancier.json"
@@ -47656,6 +47781,12 @@
    "fr": "La manette vibre une fois quand on lui attribue cette place.",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "La marque vient avant le coup ; tenir {0} colonnes ensemble ouvre la fenêtre",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -48288,6 +48419,12 @@
    "fr": "La rouille rongea ses plaques, ses pistons s'usèrent, sa chaudière surchauffa. Jamais il ne s'arrêta.",
    "where": [
     "data/stories/titan.json"
+   ]
+  },
+  {
+   "fr": "LA ROUTE FINALE EST OUVERTE",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -49700,6 +49837,12 @@
    ]
   },
   {
+   "fr": "Le choix d'une partie (test local)",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
    "fr": "Le chrono repart de zéro, au début du niveau",
    "where": [
     "ui/screens/PauseScene.cpp"
@@ -50552,6 +50695,12 @@
    ]
   },
   {
+   "fr": "Le Dôme",
+   "where": [
+    "data/raids/horloger_body.json"
+   ]
+  },
+  {
    "fr": "Le Dôme est injoignable pour l'instant.",
    "where": [
     "ui/screens/HorlogerDome.cpp"
@@ -50633,6 +50782,12 @@
    "fr": "le figé",
    "where": [
     "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Le figé (Archives Figées)",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -52658,6 +52813,12 @@
    ]
   },
   {
+   "fr": "Le ralenti (Glacier de Demain)",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Le ralenti : briser ses sabliers ensemble",
    "where": [
     "game/raid/bots/TacticInnomme.cpp"
@@ -52856,6 +53017,12 @@
    "fr": "le retour arrière",
    "where": [
     "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Le retour arrière (Ruines d'Aethra)",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -53281,6 +53448,7 @@
   {
    "fr": "Le temps se venge",
    "where": [
+    "data/raids/horloger_sheets.json",
     "game/raid/InnommeRoutine.cpp"
    ]
   },
@@ -55111,6 +55279,12 @@
    ]
   },
   {
+   "fr": "Les mondes",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Les montées sont naturelles : avant, le sol se fissure ou suinte, les bulles se multiplient et la future crête miroite ; pendant, la surface gonfle en houles depuis les murs puis s'apaise ; en se retirant, la marée laisse des traces humides ou des braises qui s'éteignent.",
    "where": [
     "data/news/changelog.json"
@@ -56680,6 +56854,12 @@
    ]
   },
   {
+   "fr": "Lisez son cadran à chaque cycle : l'objectif change avec la loi.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Lisière gelée",
    "where": [
     "data/levels/glacior_01.json"
@@ -57454,6 +57634,12 @@
    "where": [
     "data/achievements/achievements.json",
     "data/raids/asterion/bras_droit/branch.json"
+   ]
+  },
+  {
+   "fr": "Mains",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -60244,6 +60430,12 @@
    ]
   },
   {
+   "fr": "monde fini : il part en aider un autre dans quelques secondes",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "MONDE · Asterion est tombé",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -60280,7 +60472,19 @@
    ]
   },
   {
+   "fr": "MONDE · Le raid commence : {0} groupes de {1} places au plus, répartis sur les {2} mondes, joués par des joueurs simulés (test local)",
+   "where": [
+    "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
    "fr": "MONDE · Le raid commence : {0} joueurs en 7 groupes de {1}, un par branche (le vôtre : vous et des joueurs simulés ; test local)",
+   "where": [
+    "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
+   "fr": "MONDE · Le raid commence : {0} joueurs en {1} groupes de {2} au plus, répartis sur les {3} mondes (le vôtre : vous et des joueurs simulés ; test local)",
    "where": [
     "game/raid/RaidSimulation.cpp"
    ]
@@ -60340,6 +60544,24 @@
    ]
   },
   {
+   "fr": "MONDE · Les {0} gardiens sont tombés : {1} s'ouvre, tous les groupes y vont !",
+   "where": [
+    "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
+   "fr": "MONDE · VICTOIRE : {0} est vaincu par tous les groupes !",
+   "where": [
+    "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
+   "fr": "MONDE · {0} : son gardien, {1}, est à terre ({2} / {3} gardiens)",
+   "where": [
+    "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
    "fr": "MONDE · {0} est réparé",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -60383,6 +60605,12 @@
   },
   {
    "fr": "MONDE · {0} min pour abattre le Cœur d'Asterion : passé ce temps, le raid est perdu",
+   "where": [
+    "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
+   "fr": "MONDE · {0} min pour vaincre {1} : passé ce temps, le raid est perdu",
    "where": [
     "game/raid/RaidSimulation.cpp"
    ]
@@ -61245,6 +61473,7 @@
   {
    "fr": "Mécanismes",
    "where": [
+    "data/raids/horloger_sheets.json",
     "game/online/RaidRecap.cpp",
     "ui/online/ContribTable.cpp",
     "ui/online/RaidHud.cpp",
@@ -61698,6 +61927,12 @@
    "fr": "Ne plus suivre",
    "where": [
     "ui/screens/AchievementsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ne revenez pas sur vos pas ; deux joueurs se placent de part et d'autre de lui.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -64255,6 +64490,12 @@
    ]
   },
   {
+   "fr": "Nœuds",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Objectif",
    "where": [
     "ui/online/RaidHud.cpp",
@@ -66016,12 +66257,6 @@
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/NotificationsScene.cpp"
-   ]
-  },
-  {
-   "fr": "Ouvrir le Dôme (test local)",
-   "where": [
-    "ui/screens/AdminRaids.cpp"
    ]
   },
   {
@@ -69534,6 +69769,7 @@
     "game/online/Raids.cpp",
     "game/planets/PlanetData.cpp",
     "game/tas/TasProgress.cpp",
+    "ui/screens/AdminRaids.cpp",
     "ui/screens/RaidTitanScene.cpp"
    ]
   },
@@ -75507,6 +75743,12 @@
    ]
   },
   {
+   "fr": "Quittez l'annonce avant que les ronces sortent ; partagez-vous les nœuds.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Quittez la graine avant qu'elle pousse. Un allié saisi : brisez le nœud, c'est un sauvetage pour vous. Montez sur les lianes, cachez-vous derrière elles.",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -76068,6 +76310,7 @@
   {
    "fr": "raid inconnu",
    "where": [
+    "server/src/raidTests.ts",
     "server/src/raids.ts"
    ]
   },
@@ -78360,6 +78603,12 @@
    ]
   },
   {
+   "fr": "Regardez son cadran au début de chaque phase : il dit la loi, donc l'objectif à remplir.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Regards lasers sur chaque joueur, flash toutes les 13 à 16 s en phases 2 et 3",
    "where": [
     "data/raids/asterion/crane/branch.json"
@@ -79165,6 +79414,12 @@
    "fr": "Remplacer toutes les données",
    "where": [
     "ui/screens/AdminBackups.cpp"
+   ]
+  },
+  {
+   "fr": "Remplissez l'objectif de la loi tenue avant la fin du cycle, puis frappez tous ensemble pendant la fenêtre.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -81051,6 +81306,12 @@
    ]
   },
   {
+   "fr": "Rien ne le blesse hors de ses fenêtres : l'objectif de la loi tenue en ouvre une de {0} s",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Rien ne le blesse tant que ses {0} entraves de cheville tiennent. Brisées à moins de {1} s d'écart, elles le font tomber à genou {2} s : il prend × {3} dégâts et sa rotule et ses coutures de cheville sont à nu. Une entrave brisée seule se reforge.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -81788,6 +82049,24 @@
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/NotificationsScene.cpp"
+   ]
+  },
+  {
+   "fr": "réaction 0,05 s, toujours précis",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "réaction 0,15 s, 85 % de précision",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "réaction 0,3 s, 60 % de précision",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
    ]
   },
   {
@@ -82652,6 +82931,12 @@
    "fr": "RÉPARTITION DU FICHIER",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "réparé à {0} %",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -83594,6 +83879,12 @@
    ]
   },
   {
+   "fr": "Sa dernière phase : il efface des bandes de l'arène toutes les {0} s, annoncées {1} s avant ({2} dégâts), pendant que l'Horloger retient la montre. Ses {3} mains d'ombre sortent toutes les {4} s sur les {5} mécanismes et les rongent : brisez-les et tenez-vous sur les mécanismes pour les réparer. Un mécanisme rongé jusqu'au bout efface une seconde ({6} dégâts sur tous) ; un cycle sans seconde effacée ouvre sa fenêtre.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Sa dernière salve : survivez !",
    "where": [
     "data/enemies/titan.json"
@@ -83864,6 +84155,12 @@
     "data/raids/essais/colosse/zone_1.json",
     "data/raids/horloger/glacier/zone_2.json",
     "game/raid/ColosseRoutine.h"
+   ]
+  },
+  {
+   "fr": "Sabliers",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -84753,6 +85050,12 @@
    ]
   },
   {
+   "fr": "Sceaux",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Sceaux : aucun raccourci ne contourne un checkpoint",
    "where": [
     "editors/level_editor/LevelEditorCampaign.cpp"
@@ -84781,6 +85084,7 @@
    "where": [
     "game/online/RaidRecap.cpp",
     "game/raid/Horloger.cpp",
+    "ui/screens/RaidGameScene.cpp",
     "ui/screens/RaidTitanScene.cpp"
    ]
   },
@@ -84788,6 +85092,12 @@
    "fr": "Scellée",
    "where": [
     "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "scellée tant que les {0} gardiens ne sont pas tombés ({1} / {2})",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -85920,6 +86230,12 @@
    ]
   },
   {
+   "fr": "Ses coups reviennent où vous étiez {0} s plus tôt ; le balancier pris en tenaille ouvre la fenêtre",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Ses côtes se referment sur le cœur. Un joueur sur chacune des {0} côtes, ensemble pendant {1} s : elles s'écartent ; une côte lâchée se referme en {2} s. Écartées, la lumière du cœur est à nu {3} s et il prend × {4} dégâts.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -86114,6 +86430,12 @@
    ]
   },
   {
+   "fr": "Ses six premières phases prennent la loi des mondes, dans l'ordre où ils ont été réparés",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Ses sorts arrachent la roche : les blocs tournoient !",
    "where": [
     "data/levels/confins_05.json"
@@ -86196,6 +86518,18 @@
    "fr": "Ses {0} générateurs coupés au même instant la font tomber",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Ses {0} parties et toutes leurs zones, puis {1} avec tous les groupes : {2} joueurs en {3} groupe, {4} min pour vaincre. Un groupe dont la partie est finie va aider celle qui a le moins de groupes ; la vie de chaque gardien est partagée par tous les groupes qui le combattent. Événements mondiaux, parties, zones terminées, contributions et défaite comme dans un vrai raid. Rejoignez un autre groupe depuis la pause (vous y remplacez un joueur simulé : il garde sa taille) ou regardez-le.",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "Ses {0} parties et toutes leurs zones, puis {1} avec tous les groupes : {2} joueurs en {3} groupes, {4} min pour vaincre. Un groupe dont la partie est finie va aider celle qui a le moins de groupes ; la vie de chaque gardien est partagée par tous les groupes qui le combattent. Événements mondiaux, parties, zones terminées, contributions et défaite comme dans un vrai raid. Rejoignez un autre groupe depuis la pause (vous y remplacez un joueur simulé : il garde sa taille) ou regardez-le.",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
    ]
   },
   {
@@ -86846,7 +87180,8 @@
   {
    "fr": "simulation",
    "where": [
-    "game/online/LevelFingerprint.cpp"
+    "game/online/LevelFingerprint.cpp",
+    "game/raid/RaidCatalog.cpp"
    ]
   },
   {
@@ -87510,6 +87845,12 @@
    ]
   },
   {
+   "fr": "Son cœur",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Son cœur de cristal vous attire !",
    "where": [
     "data/enemies/monolithe.json"
@@ -87519,6 +87860,12 @@
    "fr": "Son cœur de plasma s'emballe !",
    "where": [
     "data/enemies/titan.json"
+   ]
+  },
+  {
+   "fr": "Son cœur, au milieu de son manteau d'étoiles : touché seulement pendant une fenêtre ({0} s), comme tout son corps.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -87873,6 +88220,12 @@
    ]
   },
   {
+   "fr": "Sortez de sous une page avant qu'elle tombe ; un joueur lit l'ordre, les autres allument.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Sortez du cercle pendant qu'il lève son sablier ; ralenti, gardez vos distances et votre bouclier.",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -88142,6 +88495,42 @@
    "fr": "Sous la glace, la lumière du cristal ne s'éteint jamais.",
    "where": [
     "data/levels/glacior_02.json"
+   ]
+  },
+  {
+   "fr": "Sous la loi de la Forge, ses coups reviennent là où les joueurs étaient {0} s plus tôt (toutes les {1} s, annoncés {2} s avant, {3} dégâts). Son objectif : briser le balancier de son dos, pris en tenaille, un joueur de chaque côté de lui.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Sous la loi de la Serre, des ronces sortent sous les joueurs toutes les {0} s, annoncées {1} s avant ({2} dégâts), et s'élargissent à chaque coup. Son objectif : briser ses {3} nœuds de ronces.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Sous la loi des Archives, {0} pages figées apparaissent au-dessus des joueurs toutes les {1} s et tombent {2} s plus tard ({3} dégâts). Son objectif : allumer {4} sceaux dans l'ordre affiché.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Sous la loi des Ruines, la marque vient avant le coup : une colonne monte toutes les {0} s, annoncée {1} s avant ({2} dégâts). Son objectif : tenir ses {3} colonnes en même temps pendant {4} s.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Sous la loi du Cadran, la loi change à chaque cycle, parmi celles des cinq autres mondes : ses dangers et son objectif sont ceux de la loi du cycle.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Sous la loi du Glacier, des cercles de givre tombent toutes les {0} s, annoncés {1} s avant : ils blessent ({2} dégâts) et ralentissent (vitesse × {3}). Son objectif : briser ses {4} sabliers ensemble, tous en moins de {5} s.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -91772,6 +92161,12 @@
    ]
   },
   {
+   "fr": "Tenir",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Tenir ensemble",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -92850,6 +93245,12 @@
    "fr": "Test d'Asterion",
    "where": [
     "ui/screens/CoopLobbyParts.cpp"
+   ]
+  },
+  {
+   "fr": "Test de L'Horloger",
+   "where": [
+    "server/src/raidTests.ts"
    ]
   },
   {
@@ -94524,6 +94925,12 @@
   },
   {
    "fr": "tout le raid et la carte du titan : pause › Menu du raid",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "tout le raid et ses mondes : pause › Menu du raid",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -97114,6 +97521,12 @@
    ]
   },
   {
+   "fr": "Un joueur par sablier : frappez-les au même signal.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Un joueur sans périphérique",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -97123,6 +97536,12 @@
    "fr": "Un joueur simulé reprend votre place",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Un joueur sur chaque colonne, en même temps, sans en descendre.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -97219,6 +97638,12 @@
    "fr": "Un nouvel appui sur Saut replie les ailes (double saut), maintenez-le ensuite pour replaner.",
    "where": [
     "data/levels/sylvanox_02.json"
+   ]
+  },
+  {
+   "fr": "Un objectif de loi rempli, une main brisée, un mécanisme réparé comptent pour votre groupe.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -98185,6 +98610,12 @@
    "fr": "Une liste déplacée à la molette ou à la barre reste où on l'a laissée : elle ne revient plus d'elle-même sur l'élément sélectionné (elle le suit encore quand on change de sélection au clavier ou à la manette).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Une loi par monde réparé",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -99974,6 +100405,7 @@
   {
    "fr": "vaincu",
    "where": [
+    "ui/screens/RaidGameScene.cpp",
     "ui/screens/RaidTitanScene.cpp",
     "ui/screens/RaidWorldScene.cpp",
     "ui/screens/StatisticsBoss.cpp"
@@ -100858,6 +101290,12 @@
    "fr": "Vestiaire de l'antre",
    "where": [
     "game/raid/RaidBranch.cpp"
+   ]
+  },
+  {
+   "fr": "Vestiaire de l'antre (choix des pouvoirs)",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
    ]
   },
   {
@@ -101937,6 +102375,12 @@
    ]
   },
   {
+   "fr": "Vos coups pendant ses fenêtres comptent en dégâts ; la vie qu'il perd ici compte pour tous les groupes.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Vos coups à ses bras comme à sa tête comptent en dégâts ; la vie qu'il perd ici compte pour tous les groupes.",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -102328,6 +102772,12 @@
    "fr": "Votre groupe attend dans sa branche (son Gigaboss est tombé) : il n'en part que pour remplacer un groupe éliminé.",
    "where": [
     "ui/screens/RaidTitanScene.cpp"
+   ]
+  },
+  {
+   "fr": "VOTRE GROUPE CHANGE DE MONDE",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -103886,6 +104336,7 @@
     "game/raid/RaidSheets.cpp",
     "game/raid/RaidTestRelay.cpp",
     "game/raid/RaidTestRelay.h",
+    "ui/screens/AdminRaids.cpp",
     "ui/screens/RaidBranchScene.cpp",
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -104551,7 +105002,19 @@
    ]
   },
   {
+   "fr": "{0} % de sa vie partagée ôtés",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} % de sa vie partagée ôtés · phase {1} · {2} groupes",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} % de sa vie partagée ôtés · {1}",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -105242,12 +105705,6 @@
    "fr": "{0} : la référence « {1} » n'existe pas",
    "where": [
     "editors/level_editor/LevelEditorTools.cpp"
-   ]
-  },
-  {
-   "fr": "{0} : le Dôme et ses six mondes. Chaque monde ouvert se joue comme le test d'une zone : vous et vos joueurs simulés, ses missions, ses embuscades et ses mini-boss, son portail et son vestiaire, jusqu'à la porte scellée de son gardien. L'état de chaque monde (missions faites, réparation) reste pour la session. Réservé aux administrateurs tant que le raid n'est pas complet : le serveur n'en publie aucun événement.",
-   "where": [
-    "ui/screens/AdminRaids.cpp"
    ]
   },
   {
@@ -106762,6 +107219,12 @@
    ]
   },
   {
+   "fr": "{0} en test local : chaque partie ouverte s'y joue comme le test d'une zone, vous et vos joueurs simulés ({1}), ses missions, ses embuscades et ses mini-boss, son portail et son vestiaire, jusqu'à son gardien. L'état de chaque partie (missions faites, réparation) reste pour la session. Aucun rapport, ni classement, ni contribution, ni récompense.",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
    "fr": "{0} ennemis sur le parcours",
    "where": [
     "game/levels/DifficultyRating.cpp"
@@ -107154,6 +107617,18 @@
    ]
   },
   {
+   "fr": "{0} groupe de {1} joueurs, répartis sur ses {2} parties · le vôtre : vous + {3} joueurs simulés",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "{0} groupe sur place",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} groupes",
    "where": [
     "game/online/RaidRecap.cpp",
@@ -107162,9 +107637,39 @@
    ]
   },
   {
+   "fr": "{0} groupes de {1} joueurs (le dernier : {2}), répartis sur ses {3} parties · le vôtre : vous + {4} joueurs simulés",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "{0} groupes de {1} joueurs, répartis sur ses {2} parties · le vôtre : vous + {3} joueurs simulés",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "{0} groupes de {1} joueurs, un par branche · le vôtre : vous + {2} joueur simulé",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "{0} groupes de {1} joueurs, un par branche · le vôtre : vous + {2} joueurs simulés",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
    "fr": "{0} groupes requis",
    "where": [
     "ui/screens/RaidBranchScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} groupes sur place",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -108529,6 +109034,12 @@
    ]
   },
   {
+   "fr": "{0} rejoint {1}, dans sa propre instance.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} relève {1} : {2}",
    "where": [
     "game/gameplay/HudTeam.cpp"
@@ -109454,6 +109965,12 @@
    ]
   },
   {
+   "fr": "{0} · coût d'un pas du raid : {1}",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} · Ctrl+N",
    "where": [
     "ui/studio/Studio.cpp"
@@ -109508,19 +110025,19 @@
    ]
   },
   {
-   "fr": "{0} · Gigaboss tombés : {1} / 7 · Cœur : fermé · Reliques : {2} / 7 · coût d'un pas du raid : {3},{4} ms",
+   "fr": "{0} · Gigaboss tombés : {1} / 7 · Cœur : fermé · Reliques : {2} / 7 · coût d'un pas du raid : {3}",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
-   "fr": "{0} · Gigaboss tombés : {1} / 7 · Cœur : ouvert, {2} % ôtés · Reliques : {3} / 7 · coût d'un pas du raid : {4},{5} ms",
+   "fr": "{0} · Gigaboss tombés : {1} / 7 · Cœur : ouvert, {2} % ôtés · Reliques : {3} / 7 · coût d'un pas du raid : {4}",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
-   "fr": "{0} · Gigaboss tombés : {1} / 7 · Cœur : tombé · Reliques : {2} / 7 · coût d'un pas du raid : {3},{4} ms",
+   "fr": "{0} · Gigaboss tombés : {1} / 7 · Cœur : tombé · Reliques : {2} / 7 · coût d'un pas du raid : {3}",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -109589,6 +110106,12 @@
    "fr": "{0} · modifiable : « Modifier le code »",
    "where": [
     "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · Monde réparé ({1} / {2}) : {3} s'éveille",
+   "where": [
+    "game/raid/RaidSimulation.cpp"
    ]
   },
   {
@@ -109826,6 +110349,12 @@
    ]
   },
   {
+   "fr": "{0} · un groupe (sa carte) pour ses zones",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} · vaincu",
    "where": [
     "game/online/Raids.cpp"
@@ -109893,6 +110422,12 @@
    ]
   },
   {
+   "fr": "{0} · {1} % de sa vie ôtés par tous les groupes",
+   "where": [
+    "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
    "fr": "{0} · {1} (votre heure)",
    "where": [
     "ui/screens/ClanRaids.cpp"
@@ -109935,9 +110470,21 @@
    ]
   },
   {
+   "fr": "{0} · {1} groupes le combattent, chacun dans son instance : une seule vie pour tous, leurs dégâts additionnés",
+   "where": [
+    "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
    "fr": "{0} · {1} min",
    "where": [
     "game/online/Raids.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · {1} min de raid",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -109983,15 +110530,39 @@
    ]
   },
   {
+   "fr": "{0} · {1} · coût d'un pas du raid : {2}",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} · {1} · dégâts {2} · portée {3}",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
   {
+   "fr": "{0} · {1} · en sommeil",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · {1} · en éveil",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} · {1} · inscrit au Journal",
    "where": [
     "ui/screens/AdminGifts.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · {1} · ouverte",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -110007,6 +110578,12 @@
    ]
   },
   {
+   "fr": "{0} · {1} · scellée",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} · {1} · tour {2}",
    "where": [
     "ui/screens/AdminTasBest.cpp"
@@ -110015,7 +110592,8 @@
   {
    "fr": "{0} · {1} · vaincu",
    "where": [
-    "game/online/Raids.cpp"
+    "game/online/Raids.cpp",
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -110028,6 +110606,12 @@
    "fr": "{0} · {1} · {2} action(s)",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · {1} · à terre",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -110349,6 +110933,12 @@
    "where": [
     "ui/screens/DownloadedReplaysUi.cpp",
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "{0},{1} ms",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
