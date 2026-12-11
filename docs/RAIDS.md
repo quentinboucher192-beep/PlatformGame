@@ -550,8 +550,8 @@ géométrie, ses matériaux et son décor, ses mécanismes à la place que la ma
 (`shell()` est retiré). Toujours générées, jamais à la main : `python3 tools/levelgen/raid_bras_droit.py`,
 `python3 tools/levelgen/raid_asterion.py` (les six autres et le Cœur), puis `python3 tools/levelgen/raid_armory.py` (les
 vestiaires). `TITAN_REVISION` passe à **19** (le relais n'assemble que des jeux de la même révision ; le serveur la lit
-dans `raidTitan.json`, sans migration) ; la même révision couvre le court film d'entrée qui retient le groupe à la
-première entrée de chaque arène (le travail des films).
+dans `raidTitan.json`, sans migration) ; le court film d'entrée qui retient le groupe à la première entrée de chaque
+arène vient avec la révision suivante (20).
 
 **Le kit** (`tools/levelgen/raid_arena_shapes.py`) : une case de la maquette fait 2 tuiles du jeu (84 × 43 cases : 168 ×
 86 tuiles ; le pont de Titanus 2,25 en largeur, 198 tuiles, pour la place de ses charges ; la chambre du Cœur 3 en largeur,
