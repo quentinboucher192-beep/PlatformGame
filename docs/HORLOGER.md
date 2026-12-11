@@ -1185,14 +1185,16 @@ Le propriétaire : « les boss ne doivent pas prendre un focus s'ils ne sont pas
 travers les étages » ; « les monstres ne doivent pas réapparaître à l'infini ». Ces deux règles ne valent que dans les mondes
 de l'Horloger (`RaidRun::loadZone` les donne à leurs zones : `GameWorld::setFloors`, `GameWorld::setFiniteFoes`) : le solo,
 la coopération, la campagne (son Horlogerie comprise) et Asterion n'ont ni étages ni ennemis comptés, leurs empreintes ne
-changent pas.
+changent pas. Les quatre mondes les ont : la Serre, le Glacier, la Forge et les Ruines d'Aethra (§15), et chaque monde à
+venir les aura sans rien de plus (sa grille suffit).
 
 ### Un ennemi ne voit que son étage
 
 * **Les étages** sont ceux de la grille du monde (`metadata.raid.grid.tops`, lus dans `ZoneRules::floorLimits`). Un étage
   tient sa salle **et la dalle qui la porte** (2 tuiles sous son sol) : la limite entre deux étages est le bas de la dalle.
   L'étage d'un corps est celui de son **centre**, à sa hauteur, **partout**. Les arènes des gardiens n'ont pas de grille :
-  un seul étage, rien n'y change.
+  un seul étage, rien n'y change (le Pèlerin vise et frappe dans son arène comme avant ; ses aiguilles qui pendent sont
+  son attaque, pas des renforts : elles tombent à son désaccord et à sa chute).
 * **Sa cible** : un ennemi — créature, garde d'une montée ou d'une pièce, renfort, mini-boss, écho — ne prend pour cible que
   **le joueur le plus proche de son étage** (`GameWorld::aimIndex`). Personne sur son étage : il **ne vise personne**
   (`GameWorld::enemyBlind`), lâche le combat aussitôt et garde son poste ou sa ronde ; un joueur de son étage arrive, il le
@@ -1219,11 +1221,11 @@ Les sources trouvées, et ce qui est fait (`GameWorld::finiteFoes`) :
 | Renforts des clés et des plaques (`Missions::waves`) | une vague toutes les 22 s, **leur liste en boucle** (`vague % taille`) tant qu'une clé est remontée ou une plaque tenue : sans fin | les vagues de sa liste, **une fois chacune** (2 vagues), puis plus rien |
 | Vagues d'une défense | une toutes les 14 s, en boucle pendant toute la réparation et ses reculs | ses **4 vagues une fois** (4 × 14 s = 56 s : elles couvrent les 40 s d'un pressoir et les 50 s de la grande roue, le générateur le vérifie) ; ses ennemis tombés, plus rien ne le mord, sa réparation va au bout |
 | Taille d'une vague | toujours sa liste entière | ajustée aux joueurs en jeu (`Missions::waveSize`) : toute dès 4 joueurs ; 1 joueur un quart, 2 la moitié, 3 les trois quarts (arrondi au-dessus, jamais zéro : ses premiers ennemis, le mini-boss en tête) |
-| Boucles (H11, `time_loop`) | un tour **relevait les ennemis morts** dans sa boîte (`EnemySpawnEntity::loopReset`) | un tour remet les vivants à leur place (tels qu'ils sont) et ses mécanismes ; **les morts restent morts** (aucun ennemi n'est aujourd'hui dans une boucle de la Forge : la règle est sûre pour la suite) |
+| Boucles (H11, `time_loop`) | un tour **relevait les ennemis morts** dans sa boîte (`EnemySpawnEntity::loopReset`) | un tour remet les vivants à leur place (tels qu'ils sont) et ses mécanismes ; **les morts restent morts** (aucun ennemi n'est aujourd'hui dans une boucle de la Forge, les Ruines n'ont pas de boucle : la règle est sûre pour la suite ; les pierres du retour, les échappements qui rembobinent et les éboulis montants des Ruines ne touchent pas aux ennemis) |
 | Embuscades | `CombatZoneEntity::startWave` relevait l'ennemi d'une vague déjà tué (une zone rechargée) | un ennemi tué ne revient pas (`EnemySpawnEntity::slain`) ; une embuscade battue le reste (la mémoire des zones, comme avant) |
 | Une arène qui n'est pas une embuscade, quand un joueur réapparaît | remise à zéro (ses morts relevés) | suspendue telle qu'elle est, comme une embuscade |
 | Action « spawn / activate / wake / enable » d'un événement | relevait un ennemi mort | sans effet sur un ennemi tué |
-| Invocateurs (Thornwarden, Reine sporale, Mycélia, Glaciarque, Hydre de givre, Cryowyrm, Wyrm hurlant, Magmaroth, Cœur du creuset, Ignivore, Noyau de forge, leurs échos, le feu follet gelé) | jusqu'à `maxSummoned` créatures **en vie à la fois**, sans fin dans le temps | `maxSummoned` créatures **dans toute sa vie** (`Enemy::summonSpent`) |
+| Invocateurs (Thornwarden, Reine sporale, Mycélia, Glaciarque, Hydre de givre, Cryowyrm, Wyrm hurlant, Magmaroth, Cœur du creuset, Ignivore, Noyau de forge, Archonte des Catacombes, Sentinelle Prime, Nyxara, Astrarque, leurs échos, le feu follet gelé) | jusqu'à `maxSummoned` créatures **en vie à la fois**, sans fin dans le temps | `maxSummoned` créatures **dans toute sa vie** (`Enemy::summonSpent`) |
 
 Déjà finis, gardés tels quels : les gardes des montées et des pièces (posés une fois), les ennemis d'une zone tués avant son
 rechargement (« partis » dans sa mémoire), les embuscades battues (« vaincues »), les créatures d'une entrée de phase (une
@@ -1248,6 +1250,13 @@ ils mettent un peu plus longtemps : les ennemis d'un autre étage ne viennent pl
 étage (une embuscade attend que tous les siens soient tombés). Le Glacier (26,8 min, invincibles) et la Forge (28,6 min,
 invincibles, le Forgeron tombé) restent faits de bout en bout par les tests des raids simulés.
 
+Les Ruines d'Aethra (le même test, `horloger ruines simulated raid`), avant et après : invincibles, l'arène en **26,6 min**
+puis en **32,4 min** de jeu (11 / 11 missions, 10 / 10 embuscades, le Pèlerin tombé après 257 puis 264 s de combat) ; qui
+peuvent tomber, les joueurs simulés ne les finissent **ni avant ni après** en 70 min (avant : 48 %, 5 missions,
+6 embuscades ; après : 39 %, 4 missions, 4 embuscades, retenus à l'embuscade du troisième étage par l'écho de Nyxara, ses
+joueurs à terre pas toujours relevés) : une difficulté des Ruines pour des joueurs simulés mortels, antérieure à ces règles
+(le test, lui, les joue invincibles).
+
 ### Versions
 
 `HORLOGER_REVISION` **2** (`horloger.json`, `server/src/raidHorloger.json` régénérés : l'empreinte du relais d'un monde passe
@@ -1263,7 +1272,7 @@ cartes ».
 visent aussitôt celui de leur étage ; un tir ennemi meurt en quittant son étage par un trou (sans étages, il vole) ; un tour
 de boucle remet un vivant à sa place, ne relève pas un mort (ni l'action « spawn ») — la campagne relève comme avant ; un
 invocateur n'invoque pas plus que son budget dans sa vie ; les plaques de la Serre tenues quatre minutes : ses renforts, sa
-liste une fois, à la taille de deux joueurs, puis plus rien ; les défenses des trois mondes couvertes par leurs vagues ; les
+liste une fois, à la taille de deux joueurs, puis plus rien ; les défenses des quatre mondes couvertes par leurs vagues ; les
 alliés à terre sur les cartes (leur marque à leur âme, la flèche au bord, les légendes mesurées à 1280 × 720 et
 1920 × 1080, en français et en anglais).
 

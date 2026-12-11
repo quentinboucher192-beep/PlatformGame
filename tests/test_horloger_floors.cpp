@@ -330,7 +330,7 @@ TEST_CASE("horloger missions: a mission's waves are those of its list, each once
     res.init(nullptr, &audio);
     const WorldServices ws{res, audio, content, nullptr, 0.0f, 1.0f};
     // Every defence's waves cover its repair (one every `every` seconds), in each world.
-    for (const char* id : {"horloger_serre", "horloger_glacier", "horloger_forge"}) {
+    for (const char* id : {"horloger_serre", "horloger_glacier", "horloger_forge", "horloger_ruines"}) {
         const Branch* br = Branch::byId(id);
         CHECK(br != nullptr);
         if (!br) continue;
