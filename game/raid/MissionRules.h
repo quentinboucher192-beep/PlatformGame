@@ -28,6 +28,8 @@ namespace cosmic::raid {
 /// Reinforcements (the owner's wish: mini-bosses of the campaign in the missions too): a Wind or Hold mission may have
 /// `waves` as well: they come while it is under way (a key wound, a player on a plate), one every `every` seconds; a Carry
 /// mission's pieces are guarded by enemies of the level itself. The waves of a mission done withdraw (gone).
+/// HORLOGER_REVISION 2 (docs/HORLOGER.md §17): the waves of a mission are those of its list, each once, never again in a
+/// loop (sized for the players in play: Missions::waveSize); a defence's list covers its repair (the generator checks it).
 enum class MissionKind : uint8_t { Carry, Wind, Hold, Defend };
 const char* missionKindId(MissionKind k);
 

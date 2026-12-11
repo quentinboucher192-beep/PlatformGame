@@ -100,6 +100,12 @@ public:
     static constexpr float kPickupReach = 14.0f;
     /// The share of its health under which a defended mechanism's repair goes back.
     static constexpr int kDamagedPercent = 35;
+    /// Docs/HORLOGER.md §17 (« aucune réapparition infinie »): a mission's waves are those of its list, each once. The
+    /// enemies of a wave of `listed` with `playing` players in play: all of them from four players, else a share (its first
+    /// ones, never none: 1 player a quarter, 2 a half, 3 three quarters, rounded up).
+    static size_t waveSize(size_t listed, int playing);
+    /// The waves of its list still to come.
+    static int wavesLeft(const MissionRules& m, const MissionState& s);
     /// The seat carrying a piece of a mission (-1 none), and which (mission, piece).
     int carrierPiece(int seat, int* mission = nullptr) const;
     /// What a mission shows (its line in « Ce qu'il reste à faire », the pill over it): its progress (0 to 1) and a short
@@ -118,8 +124,9 @@ private:
     void fall(const GameWorld& w, MissionPiece& p) const;
     void clearFoes(GameWorld& w, MissionState& s);
     /// Its foes still alive kept (the dead forgotten); while `engaged`, a wave every `every` seconds (the first at once),
-    /// never more than `cap` of its foes at once.
-    void waves(GameWorld& w, const MissionRules& m, MissionState& s, bool engaged, size_t cap);
+    /// never more than `cap` of its foes at once; the waves of its list each once (HORLOGER_REVISION 2: never in a loop),
+    /// each one's size for the `playing` players in play (waveSize).
+    void waves(GameWorld& w, const MissionRules& m, MissionState& s, bool engaged, size_t cap, int playing);
     std::vector<MissionState> states_;
     int health_[kMaxInstancePlayers] = {};
 };

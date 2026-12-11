@@ -558,6 +558,21 @@ AssetCatalog AssetCatalog::build(const fs::path& assetsDir, const fs::path& data
             }
     }
 
+    // 2.134: the films of raid 2's end (data/raids/horloger_innomme_*.json, ui/screens/HorlogerFilm): their scenes' files,
+    // their sounds, their music (their thumbnails are named by ui/screens/FilmCatalog).
+    for (const char* id : {"horloger_innomme_revelation", "horloger_innomme_apparition", "horloger_innomme_victoire", "horloger_innomme_generique"}) {
+        auto film = story::loadFilm(dataDir / "raids" / (std::string(id) + ".json"), nullptr);
+        if (!film) continue;
+        uses.add(film->music, AssetUseKind::Story, "horloger", "L'Horloger", false);
+        for (const StoryShot& shot : film->shots)
+            if (shot.stage) {
+                for (const StoryElement& el : shot.stage->elements)
+                    if (el.kind == StoryElementKind::Layer || el.kind == StoryElementKind::Sprite)
+                        uses.add(el.source, AssetUseKind::Story, "horloger", "L'Horloger", false);
+                for (const StorySfx& fx : shot.stage->sounds) uses.add(fx.sound, AssetUseKind::Story, "horloger", "L'Horloger", false);
+            }
+    }
+
     // 2.83: the raid catalogue (data/raids, game/raid/RaidCatalog): each raid's icon and poster (ADMINISTRATION › Raids).
     for (const raid::CatalogEntry& e : raid::loadCatalog(dataDir / "raids"))
         for (const raid::CatalogArt* a : {&e.icon, &e.poster})

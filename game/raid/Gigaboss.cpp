@@ -31,7 +31,9 @@ float Gigaboss::healthFactor(const GigabossRules& r, int players) {
 void Gigaboss::begin(GameWorld& w, const GigabossRules& rules, bool fallen, Contributions& c) {
     const int testPlayers = testPlayers_, testPhase = testPhase_;  // kept from one zone to the next
     const float healthScale = healthScale_, damageScale = damageScale_;
+    std::vector<int> order = std::move(worldOrder_);
     *this = Gigaboss{};
+    worldOrder_ = std::move(order);
     testPlayers_ = testPlayers;
     testPhase_ = testPhase;
     healthScale_ = healthScale;

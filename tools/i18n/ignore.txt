@@ -574,3 +574,12 @@ textures
 {0}\n## JSON\n\n```json\n{1}\n```
 # Noms d'images d'une planche (game/gameplay/WorldFx.cpp) : « addr2line » du rapport lisible fait passer « line » pour un mot français
 line
+innomme
+montee_innomme
+lois
+colonne
+immobile
+page
+sceau
+tend
+travaille

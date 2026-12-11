@@ -1,0 +1,55 @@
+{
+  "format": "cosmic.enemy",
+  "id": "innomme_main",
+  "name": "Main d'ombre",
+  "description": "Une main de l'Innommé qui sort de l'ombre pour effacer un mécanisme de la montre : brisez-la avant qu'elle l'efface.",
+  "family": "turret",
+  "animation": "animations/innomme_main.json",
+  "size": [
+    56,
+    72
+  ],
+  "scale": 1.6,
+  "hp": 10,
+  "contactDamage": 0,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 2000,
+  "attackRange": 0,
+  "loseRange": 4000,
+  "needsLineOfSight": false,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 0,
+  "hopVelocity": 0,
+  "attacks": [],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 800,
+    "drops": []
+  },
+  "light": {
+    "color": "#b8c8ff",
+    "radius": 70
+  },
+  "sounds": {
+    "hurt": "sounds/shield_block.wav",
+    "death": "sounds/shell_shatter.wav",
+    "alert": ""
+  },
+  "raid": "horloger"
+}

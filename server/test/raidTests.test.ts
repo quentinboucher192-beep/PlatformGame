@@ -167,6 +167,17 @@ describe("2.80: the administrator's test with invited players — rights", () =>
         expect(got.body.data.invitations[0]).toMatchObject({ player: { id: p.id, username: "Joueuse", role: "player" }, invincible: true, status: "pending" });
     });
 
+    it("a test starts its gigaboss up to l'Innommé's seventh phase (2.134), never beyond", async () => {
+        const a = await admin("TestAdmin");
+        const at = (phase: number) =>
+            api("POST", `${V}/admin/raid-tests`, { token: a.token, body: { mode: "zone", fingerprint: FP, config: { ...ZONE, branch: "essai_innomme", zone: 1, start_phase: phase } } });
+        const seven = await at(7);
+        expect(seven.status, JSON.stringify(seven.body)).toBe(201);
+        expect(seven.body.data.test.config.start_phase).toBe(7);
+        expect((await at(8)).status).toBe(400);
+        expect((await at(0)).status).toBe(400);
+    });
+
     it("invites only players connected now, never twice, never more than the simulated players to replace", async () => {
         const a = await admin("TestAdmin");
         const [p, q, off, hidden, other] = await Promise.all(["Alpha", "Bravo", "Absent", "Cache", "AdminB"].map((n) => registerPlayer(n)));

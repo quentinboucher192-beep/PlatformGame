@@ -150,9 +150,23 @@ void Enemy::alert(GameWorld& w) {
     face(w.nearestPlayer(box.center()).center().x - box.center().x);  // 2.62: its nearest player
 }
 
+bool Enemy::summonSpent(const GameWorld& w, const AttackDef& a) const { return w.finiteFoes() && summoned_ >= a.maxSummoned; }
+
+void Enemy::returnTo(Vec2 feet) {
+    box = Rect::fromBottomCenter(feet, box.size());
+    prevBox = box;
+    vel = {};
+}
+
 // ======================================================================= AI
 
 void Enemy::sense(GameWorld& w) {
+    if (w.enemyBlind()) {
+        // Raid « L'Horloger » (GameWorld::setFloors): nobody of its floor in play: it sees nobody, aims at nobody (its last
+        // sight of a player of its floor kept), and keeps its post or its round (stepEngaged lets go at once).
+        playerVisible_ = false;
+        return;
+    }
     const Player& p = w.player();
     playerPos_ = w.enemyAim();  // Nova, or the decoy while there is one (2.19)
     playerDist_ = distance(box.center(), playerPos_);
@@ -504,7 +518,7 @@ void Enemy::stepIdle(GameWorld& w, float dt) {
 void Enemy::stepEngaged(GameWorld& w, float dt) {
     if (!playerVisible_) {
         lostTimer_ += dt;
-        if (lostTimer_ > 2.5f) {
+        if (lostTimer_ > 2.5f || w.enemyBlind()) {  // raid « L'Horloger »: nobody of its floor: back to its post at once
             engaged_ = false;
             lostTimer_ = 0.0f;
             state_ = def_.movement == MovementType::Patrol || def_.movement == MovementType::Fly ? EnemyState::Patrol

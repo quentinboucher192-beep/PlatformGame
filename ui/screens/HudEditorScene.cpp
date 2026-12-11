@@ -957,7 +957,9 @@ private:
             const Vec2 me = world_->player().center();
             for (const auto& e : world_->enemies())
                 if (e->alive()) marks.push_back({e->def().isBoss ? Icon::Boss : Icon::Enemy, e->center()});
-            for (int i = 1; i < 8; ++i) marks.push_back({Icon::Ally, me + Vec2{static_cast<float>(i) * 26.0f - 90.0f, 0.0f}, kSeat[i]});
+            // Allies down (docs/RAIDS.md): the ally « à terre » of the group's example (row 5) at its soul, blinking in its colour.
+            for (int i = 1; i < 8; ++i)
+                marks.push_back({i == 5 ? Icon::AllyDown : Icon::Ally, me + Vec2{static_cast<float>(i) * 26.0f - 90.0f, 0.0f}, kSeat[i]});
             marks.push_back({Icon::Objective, me + Vec2{420.0f, -60.0f}});
             marks.push_back({Icon::Exit, {world_->level().bounds.right() - 120.0f, me.y}});
             marks.push_back({Icon::Me, me});

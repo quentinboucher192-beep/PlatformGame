@@ -116,6 +116,11 @@ public:
         healthScale_ = health;
         damageScale_ = damage;
     }
+    /// Raid « L'Horloger » (l'Innommé): the order its six worlds were repaired in (their places on the dial, 0..5: la Serre to
+    /// le Cadran), the same on every computer of the instance (the server's, in the join answer; a test: the session's). Kept
+    /// from one zone to the next, like the test's players. Empty: the order of the hours.
+    void setWorldOrder(std::vector<int> order) { worldOrder_ = std::move(order); }
+    const std::vector<int>& worldOrder() const { return worldOrder_; }
     float healthScale() const { return healthScale_; }
     float damageScale() const { return damageScale_; }
     /// 2.69 (phase 4B): the routine of the gigaboss (Voidworm, Graviton, Titanus), null for
@@ -155,6 +160,7 @@ private:
     std::vector<std::pair<std::string, AlertKind>> alerts_;
     int testPlayers_ = 0, testPhase_ = 1;  // 2.68: an administrator's test only
     float healthScale_ = 1.0f, damageScale_ = 1.0f;  // titan 13: setDifficulty
+    std::vector<int> worldOrder_;                    // raid « L'Horloger »: setWorldOrder
     bool seen_ = false, fallen_ = false;   // the boss found in the world; it already fell (branch state)
     std::vector<Fist> fists_;
     int fistClock_ = 0;

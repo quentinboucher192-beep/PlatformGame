@@ -10,6 +10,7 @@
 #include "engine/core/Scene.h"
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
+#include "game/raid/InnommeRoutine.h"
 #include "game/raid/RaidBranch.h"
 #include "ui/online/RaidWidgets.h"
 #include "ui/screens/MenuBackground.h"
@@ -35,8 +36,37 @@ int missionsDone(const raid::DomeWorld& w) {
 }
 }  // namespace
 
+namespace {
+/// The centre's panel: the final route, l'Innommé, its phases in the order the worlds were repaired.
+std::vector<std::string> coreLines(const raid::DomeState& d) {
+    std::vector<std::string> out;
+    const raid::Horloger* h = raid::Horloger::builtin();
+    if (!h) return out;
+    out.push_back(h->finalDescription);
+    const std::string total = std::to_string(d.worlds.size());
+    out.push_back(d.finalOpen ? std::string("La Montée : ouverte") : "La Montée : scellée · " + std::to_string(d.fallen) + " / " + total + " gardiens tombés");
+    out.push_back(d.innomme == raid::InnommeState::Pushed ? std::string("L'Innommé : repoussé derrière la montre")
+                  : d.innomme == raid::InnommeState::Open ? "L'Innommé : ouvert · vie partagée " + std::to_string(d.innommeHealth / 100) + " %"
+                                                          : std::string("L'Innommé : scellé"));
+    // Its phases: one per world in the order they were repaired (the worlds not repaired yet in the order of the hours).
+    std::vector<int> order = d.order;
+    for (int k = 0; k < static_cast<int>(d.worlds.size()); ++k)
+        if (std::find(order.begin(), order.end(), k) == order.end()) order.push_back(k);
+    for (size_t n = 0; n < order.size() && n < 6; ++n) {
+        const int k = order[n];
+        if (k < 0 || k >= static_cast<int>(d.worlds.size()) || !d.worlds[static_cast<size_t>(k)].world) continue;
+        out.push_back("Phase " + std::to_string(n + 1) + " : " + raid::InnommeRoutine::lawName(k) + " (" + d.worlds[static_cast<size_t>(k)].world->name + ")");
+    }
+    out.push_back("Phase 7 : la dernière seconde (l'Horloger retient la montre)");
+    if (d.local) out.push_back("Test local : vous et vos joueurs simulés, rien n'est envoyé");
+    else out.push_back("Groupes sur la Montée : " + std::to_string(d.finalGroups) + (d.finalMine ? " · le vôtre y est" : ""));
+    return out;
+}
+}  // namespace
+
 std::vector<std::string> panelLines(const raid::DomeState& d, int k) {
     std::vector<std::string> out;
+    if (k == coreIndex(d)) return coreLines(d);
     if (k < 0 || k >= static_cast<int>(d.worlds.size()) || !d.worlds[static_cast<size_t>(k)].world) return out;
     const raid::DomeWorld& w = d.worlds[static_cast<size_t>(k)];
     const raid::HorlogerWorld& hw = *w.world;
@@ -95,13 +125,16 @@ Layout layout(UIContext& ui, const raid::DomeState& d, int selected, float W, fl
     const float bh = ui.s(48), gap = ui.s(10), ip = ui.s(16);
     l.back = {l.panel.x + ip, l.panel.bottom() - ip - bh, (l.panel.w - ip * 2 - gap) * 0.35f, bh};
     l.enter = {l.back.right() + gap, l.back.y, l.panel.right() - ip - (l.back.right() + gap), bh};
+    // The centre in the local test: the administrators' button over the two others.
+    if (selected == coreIndex(d) && d.local) l.admin = {l.panel.x + ip, l.back.y - gap - bh, l.panel.w - ip * 2, bh};
+    const float bottom = l.admin.w > 0.0f ? l.admin.y : l.back.y;
     float y = l.panel.y + ip + ui.s(40);  // under its title
     const std::vector<std::string> lines = panelLines(d, selected);
     const float rowH = ui.s(24);
     for (size_t i = 0; i < lines.size(); ++i) {
         // The repair's line has its gauge under it.
         const float h = i == 1 && selected >= 0 && selected < static_cast<int>(d.worlds.size()) && d.worlds[static_cast<size_t>(selected)].open ? rowH + ui.s(14) : rowH;
-        if (y + h > l.back.y - ui.s(8)) break;
+        if (y + h > bottom - ui.s(8)) break;
         l.rows.push_back({l.panel.x + ip, y, l.panel.w - ip * 2, h});
         y += h + ui.s(4);
     }
@@ -121,7 +154,8 @@ public:
     void onEnter() override {
         bg_.init(g_);
         refresh();
-        g_.ui.setFocus("dome/world0");
+        // 2.134: once the six guardians fell, the Dôme opens on its centre (the final route to climb).
+        g_.ui.setFocus(state_.finalOpen && state_.innomme == raid::InnommeState::Open ? "dome/core" : "dome/world0");
     }
     void onResume() override { refresh(); }
 
@@ -141,13 +175,14 @@ public:
         ui.inputEnabled = g_.app.topScene() == this && !leaving_;
         ui.pushId("dome");
         if (local_) state_ = raid::localDome(*horloger_, raid::localMasks());
-        selected_ = std::clamp(selected_, 0, std::max(0, static_cast<int>(state_.worlds.size()) - 1));
+        selected_ = std::clamp(selected_, 0, horlogerdome::coreIndex(state_));  // the worlds, then the centre
         const horlogerdome::Layout l = horlogerdome::layout(ui, state_, selected_, W, H);
         fit(ui, "L'HORLOGER · LE DÔME", {l.title.x, l.title.center().y}, 28, l.title.w, kGold, FontFace::Bold);
         fit(ui, note(), {l.note.x, l.note.center().y}, 14, l.note.w, kDim);
         drawDial(l);
         drawPanel(l);
-        fit(ui, "Flèches ou stick : choisir un monde · Entrée / A : entrer · Échap / B : retour", l.keys.center(), 14, l.keys.w, kDim, FontFace::Body, Align::Center);
+        fit(ui, "Flèches ou stick : choisir un monde ou le centre · Entrée / A : entrer · Échap / B : retour", l.keys.center(), 14, l.keys.w, kDim, FontFace::Body,
+            Align::Center);
         ui.popId();
         ui.end();
         if (ui.inputEnabled && ui.backPressed()) leave();
@@ -194,9 +229,15 @@ private:
             const Vec2 o{std::cos(a), std::sin(a)};
             r.drawLine(l.centre + o * (l.radius * 0.92f), l.centre + o * (l.radius * 1.0f), Color{255, 210, 122, 150}, std::max(1.0f, ui.s(2)));
         }
-        // The centre: the final route and l'Innommé, sealed until the six guardians fell.
+        // The centre: the final route and l'Innommé, sealed until the six guardians fell (chosen as a world is).
+        {
+            bool hover = false;
+            if (ui.hotspot("core", l.core.expanded(ui.s(4)), &hover)) selected_ = horlogerdome::coreIndex(state_);
+            if (hover || ui.focused("core")) selected_ = horlogerdome::coreIndex(state_);
+        }
+        const bool coreSel = selected_ == horlogerdome::coreIndex(state_);
         r.fillRoundedRect(l.core, ui.s(12), Color{14, 18, 40, 230});
-        r.drawRoundedRect(l.core, ui.s(12), state_.finalOpen ? kGreen : Color{150, 120, 255, 200}, std::max(1.0f, ui.s(1.5f)));
+        r.drawRoundedRect(l.core, ui.s(12), coreSel ? kGold : state_.finalOpen ? kGreen : Color{150, 120, 255, 200}, std::max(1.0f, ui.s(coreSel ? 3.0f : 1.5f)));
         {
             const float iw = l.core.w - ui.s(16);
             const float lh = l.core.h / 4.0f;
@@ -208,7 +249,8 @@ private:
             y += lh;
             fit(ui, horloger_->innommeName, {l.core.center().x, y}, 15, iw, Color{200, 160, 255, 255}, FontFace::Bold, Align::Center);
             y += lh;
-            fit(ui, "prochaine version", {l.core.center().x, y}, 13, iw, kDim, FontFace::Body, Align::Center);
+            fit(ui, raid::innommeStateText(state_.innomme), {l.core.center().x, y}, 13, iw,
+                state_.innomme == raid::InnommeState::Pushed ? kGreen : state_.innomme == raid::InnommeState::Open ? kOrange : kDim, FontFace::Body, Align::Center);
         }
         for (size_t k = 0; k < state_.worlds.size() && k < l.nodes.size(); ++k) {
             const raid::DomeWorld& w = state_.worlds[k];
@@ -246,6 +288,10 @@ private:
             fit(ui, "Le catalogue du raid est illisible.", l.panel.center(), 16, l.panel.w - ui.s(32), kDim, FontFace::Body, Align::Center);
             return;
         }
+        if (selected_ == horlogerdome::coreIndex(state_)) {
+            drawCore(l);
+            return;
+        }
         const raid::DomeWorld& w = state_.worlds[static_cast<size_t>(selected_)];
         const float ip = ui.s(16);
         fit(ui, w.world ? w.world->name : std::string(), {l.panel.x + ip, l.panel.y + ip + ui.s(16)}, 24, l.panel.w - ip * 2,
@@ -275,6 +321,73 @@ private:
         const std::string label = w.open ? (joining_ ? std::string("Connexion…") : std::string("Entrer dans le monde")) : std::string("Monde fermé");
         es.fontSize = ui.fitFont(label, FontFace::Bold, 18, l.enter.w - ui.s(16));
         if (ui.button("enter", l.enter, label, es) && w.open) enter(w);
+    }
+
+    /// The centre's panel: the final route, l'Innommé and its phases; « Gravir la Montée » once the six guardians fell.
+    void drawCore(const horlogerdome::Layout& l) {
+        UIContext& ui = g_.ui;
+        const float ip = ui.s(16);
+        fit(ui, horloger_->finalName, {l.panel.x + ip, l.panel.y + ip + ui.s(16)}, 24, l.panel.w - ip * 2, kGold, FontFace::Bold);
+        const std::vector<std::string> lines = horlogerdome::panelLines(state_, horlogerdome::coreIndex(state_));
+        for (size_t i = 0; i < l.rows.size() && i < lines.size(); ++i) {
+            const Rect& row = l.rows[i];
+            const Color c = i == 0 ? kSky
+                            : i == 1 ? (state_.finalOpen ? kGreen : kDim)
+                            : i == 2 ? (state_.innomme == raid::InnommeState::Pushed ? kGreen : state_.innomme == raid::InnommeState::Open ? kOrange : kDim)
+                                     : kText;
+            fit(ui, lines[i], {row.x, row.y + ui.s(11)}, i >= 3 ? 14 : 15, row.w, c, i == 1 || i == 2 ? FontFace::Bold : FontFace::Body);
+        }
+        if (l.admin.w > 0.0f) {
+            // The administrators' test state (never online): the six guardians fallen, the final route open in the test.
+            UIContext::ButtonStyle as;
+            as.enabled = !raid::localSixFallen();
+            const std::string label = as.enabled ? std::string("Marquer les six gardiens tombés (test)") : std::string("Six gardiens tombés (test)");
+            as.fontSize = ui.fitFont(label, FontFace::Bold, 16, l.admin.w - ui.s(16));
+            if (ui.button("six", l.admin, label, as) && as.enabled) {
+                raid::markSixFallen(*horloger_);
+                state_ = raid::localDome(*horloger_, raid::localMasks());
+            }
+        }
+        UIContext::ButtonStyle bs;
+        bs.fontSize = ui.fitFont("Retour", FontFace::Bold, 18, l.back.w - ui.s(16));
+        if (ui.button("back", l.back, "Retour", bs)) leave();
+        UIContext::ButtonStyle es;
+        es.primary = true;
+        const bool pushed = state_.innomme == raid::InnommeState::Pushed;
+        // The local test may climb again once it is pushed back (online: once for the raid).
+        es.enabled = state_.finalOpen && (!pushed || local_) && !joining_;
+        const std::string label = pushed && local_ ? std::string("Regravir la Montée (test)")
+                                  : pushed           ? std::string("L'Innommé est repoussé")
+                                  : !state_.finalOpen ? std::string("Scellée")
+                                  : joining_          ? std::string("Connexion…")
+                                                      : std::string("Gravir la Montée");
+        es.fontSize = ui.fitFont(label, FontFace::Bold, 18, l.enter.w - ui.s(16));
+        if (ui.button("enter", l.enter, label, es) && es.enabled) enterFinal();
+    }
+
+    void enterFinal() {
+        if (local_) {
+            raid::localMasks().erase(raid::kInnommePart);  // climbed again: l'Innommé stands anew in the test
+            RaidTestSetup t = setup_.test;
+            t.branch = raid::kInnommePart;
+            t.zone = 1;
+            g_.app.pushScene(makeRaidTest(g_, t));
+            return;
+        }
+        joining_ = true;
+        g_.online.send("POST", "/api/v1/raids/events/" + setup_.eventId + "/horloger/worlds/" + std::string(raid::kInnommePart) + "/join", Json::object(),
+                       OnlineService::guard(life_, [this](const ApiResult& r) {
+                           joining_ = false;
+                           if (!r.ok) {
+                               error_ = r.message;
+                               return;
+                           }
+                           RaidEntry e;
+                           e.eventId = setup_.eventId;
+                           readRaidEntry(e, r.data);
+                           leaving_ = true;
+                           g_.app.switchScene(makeRaidGame(g_, e), 0.3f);
+                       }));
     }
 
     void enter(const raid::DomeWorld& w) {

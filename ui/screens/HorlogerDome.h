@@ -3,7 +3,9 @@
 // the hours of a dial, each with its state of repair and the state of its boss (asleep, awake, fallen); a world chosen, its
 // panel (its law of time, its repair, its missions and who did them, its boss, the groups in it) and « Entrer dans le
 // monde ». A world without a map yet is closed, its reason said; the final route and l'Innommé in the dial's centre, sealed
-// until the six bosses fell. Keyboard (arrows, Entrée, Échap), gamepad (stick, A, B) and mouse; every text measured.
+// until the six bosses fell (then « Gravir la Montée »; l'Innommé « scellé », « ouvert » or « repoussé », its phases in the
+// order the worlds were repaired). Keyboard (arrows, Entrée, Échap), gamepad (stick, A, B) and mouse; every text measured.
+// The local test has « Marquer les six gardiens tombés (test) » on the centre's panel (a test state only, never online).
 //
 // Two ways in: the administrators' local test (ADMINISTRATION › Raids › « L'Horloger »: the worlds' states kept for the
 // session, the world played as « Tester le raid » plays a zone: raid::TestSession, its simulated players; nothing is sent)
@@ -45,10 +47,13 @@ struct Layout {
     Rect panel;                // the world chosen
     std::vector<Rect> rows;    // the panel's lines as drawn
     Rect enter, back;
+    Rect admin;                // the centre in the local test: « Marquer les six gardiens tombés (test) » (empty otherwise)
     Rect keys;
 };
+/// The centre (the final route and l'Innommé) is chosen as the index after the worlds.
+inline int coreIndex(const raid::DomeState& d) { return static_cast<int>(d.worlds.size()); }
 Layout layout(UIContext& ui, const raid::DomeState& d, int selected, float W, float H);
-/// The lines of the panel of world `k` (French; translated as they are drawn), for the tests.
+/// The lines of the panel of world `k` (French; translated as they are drawn), for the tests; k == coreIndex: the centre's.
 std::vector<std::string> panelLines(const raid::DomeState& d, int k);
 
 }  // namespace horlogerdome

@@ -223,6 +223,10 @@ struct ZoneRules {
     /// Raid 2 (docs/HORLOGER.md): the missions of a world (metadata.raid.missions) and its central well.
     std::vector<MissionRules> missions;
     WellInfo well;
+    /// Raid 2, HORLOGER_REVISION 2 (docs/HORLOGER.md §17): the heights (pixels, downwards) separating the floors of its
+    /// grid (metadata.raid.grid « tops »: under each floor above the first, its slab), empty without a grid (the
+    /// guardians' arenas: a single floor). Its enemies only aim at and only hit a player of their floor.
+    std::vector<float> floorLimits;
     /// Raid 2: where its boss will appear (metadata.raid.arena « boss », « boss_at »: the enemy « jardinier »…), read by
     /// nothing yet: the arena stays sealed until its boss comes.
     std::string arenaBoss;
@@ -379,6 +383,8 @@ struct HeartShared {
 };
 constexpr int kHeartUnits = 10000;
 constexpr const char* kHeartPart = "coeur";
+/// Raid « L'Horloger »: the final route (« La Montée vers l'atelier ») and its last fight, l'Innommé (docs/HORLOGER.md).
+constexpr const char* kInnommePart = "horloger_montee";
 
 /// The metadata of a level read as raid rules (objective indices resolved in `b`).
 ZoneRules parseZoneRules(const LevelData& level, const Branch& b);

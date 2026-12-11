@@ -30,7 +30,7 @@ import { HEART_OBJECTIVE, gigabossDownIn, heartBodyState, heartOpenIn, heartView
 import { RULES, rateLimit } from "./ratelimit";
 import { Validator } from "./validate";
 import { branchFinished, spectatorAnswer, spectatorOf, zoneFinished, zonesToRetake } from "./raidWipe";
-import { HORLOGER_RAID, HORLOGER_REVISION, isHorlogerBranch, repairLockOpen, worldCatalog, type WorldCatalog } from "./raidHorlogerCatalog";
+import { FINAL_CATALOG, HORLOGER_RAID, HORLOGER_REVISION, isHorlogerBranch, repairLockOpen, worldCatalog, type WorldCatalog } from "./raidHorlogerCatalog";
 
 export interface CatalogZone {
     id: number;
@@ -562,7 +562,7 @@ export async function groupPlace(db: D1Database, e: { id: string }, clanId: stri
 }
 
 /** The answer of a join: the instance, its branch and the relay's level (made once). */
-export async function enter(ctx: Ctx, e: EventRow, inst: InstanceRow, me: string, spectator = false, finished = false) {
+export async function enter(ctx: Ctx, e: EventRow, inst: InstanceRow, me: string, spectator = false, finished = false, extra: Record<string, unknown> = {}) {
     const c = catalogById(inst.branch);
     if (!c) throw Errors.notFound("INSTANCE_NOT_FOUND", "Ce groupe n'est plus en jeu.");
     await ask(ctx.env, inst.id, "/create", {
@@ -592,6 +592,7 @@ export async function enter(ctx: Ctx, e: EventRow, inst: InstanceRow, me: string
             level: levelIdOf(c),
             hash: levelHashFor(c, e),
             difficulty: difficultyOf(e), // titan 13
+            ...extra, // raid « L'Horloger », the final route: `order` (l'Innommé's phases)
         },
     });
 }
@@ -991,6 +992,9 @@ export type RaidOutcome = "victoire" | "defaite_temps" | "defaite_groupes" | "en
  */
 export function outcomeOf(e: { ends_at: string }, now: string, done: Map<string, Set<string>>, rows: InstanceRow[] | null): { id: RaidOutcome; text: string } {
     if (HEART && done.get(HEART.id)?.has(HEART_OBJECTIVE)) return { id: "victoire", text: "Victoire : Asterion est tombé" };
+    // Raid « L'Horloger »: l'Innommé pushed back behind the watch (its objective written once its shared health is gone).
+    const innomme = FINAL_CATALOG?.objectives.find((o) => o.role === "gigaboss");
+    if (FINAL_CATALOG && innomme && done.get(FINAL_CATALOG.id)?.has(innomme.id)) return { id: "victoire", text: "Victoire : l'Innommé est repoussé" };
     if (rows && rows.length && groupsInPlay(rows).length === 0) return { id: "defaite_groupes", text: "Défaite : tous les groupes éliminés" };
     if (now >= e.ends_at) return { id: "defaite_temps", text: "Défaite : temps écoulé" };
     return { id: "en_cours", text: "En cours" };
