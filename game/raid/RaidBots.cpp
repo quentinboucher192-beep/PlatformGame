@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <functional>
 
 #include "engine/physics/Collision.h"
@@ -984,11 +985,17 @@ void TestBots::plan(RaidRun& run, uint32_t seats, bool adminActive) {
     const int n = std::min(kMaxInstancePlayers, w.teamSize());
     std::vector<int> drivers;
     std::vector<Rect> wasPlate(static_cast<size_t>(kMaxInstancePlayers));  // the place each one was sent to hold
+    // Raid 2 (« L'Horloger », its worlds): the ambush each one was sent to clear and the soul it was sent to revive at the
+    // last plan — kept (below) rather than given again to the nearest one as the crow flies.
+    std::vector<std::string> wasThing(static_cast<size_t>(kMaxInstancePlayers));
+    std::vector<uint32_t> wasRevivee(static_cast<size_t>(kMaxInstancePlayers), 0);
     for (int s = 0; s < n; ++s)
         if ((seats >> s) & 1u) {
             Bot& b = bots_[static_cast<size_t>(s)];
             const Task was = b.task;
             if (was == Task::Mechanism) wasPlate[static_cast<size_t>(s)] = b.mechanism;
+            if (was == Task::Objective || was == Task::Fight) wasThing[static_cast<size_t>(s)] = b.thing;
+            if (was == Task::Revive) wasRevivee[static_cast<size_t>(s)] = b.revivee;
             const uint32_t wasTarget = b.target;
             b.task = Task::Follow;
             b.target = 0;
@@ -1114,7 +1121,17 @@ void TestBots::plan(RaidRun& run, uint32_t seats, bool adminActive) {
                 static_cast<float>(tick_ - lastFlood_) > view_.plan.reviveWindow * static_cast<float>(kSimHz) && ord != bots::OrderKind::Revive)
                 continue;
             // The reviver first; else (a small group, or more souls than revivers) the nearest free player.
-            int s = nearestFree(soul, [&](int seat) { return bots_[static_cast<size_t>(seat)].role == Role::Reviver; });
+            int s = -1;
+            // Raid 2 (its worlds, never a guardian's fight): the one already on its way to this soul keeps it. Given each plan to
+            // the nearest one as the crow flies, two souls on two floors were swapped between two players again and again: both
+            // went back and forth, and neither was revived (les Ruines d'Aethra, players who can fall).
+            if (run.branch().horloger() && !fight_ && ord != bots::OrderKind::Revive)
+                for (int c : drivers)
+                    if (!busy[static_cast<size_t>(c)] && wasRevivee[static_cast<size_t>(c)] == static_cast<uint32_t>(d + 1)) {
+                        s = c;
+                        break;
+                    }
+            if (s < 0) s = nearestFree(soul, [&](int seat) { return bots_[static_cast<size_t>(seat)].role == Role::Reviver; });
             if (s < 0 && (!fight_ || drivers.size() <= 2 || ord == bots::OrderKind::Revive || freeCount() > 2)) s = nearestFree(soul);
             if (s < 0) break;
             give(s, Task::Revive, soul, Stand);
@@ -1577,6 +1594,33 @@ void TestBots::plan(RaidRun& run, uint32_t seats, bool adminActive) {
                 return st.started || wound;
             };
             std::stable_sort(order.begin(), order.end(), [&](size_t a, size_t b) { return underWay(a) && !underWay(b); });
+            // Raid 2 (its worlds): the group mission the group was on at the last plan goes first, and a mission of plates it
+            // was on waits for those reviving and those down (they come back) rather than give way. Else, its keys let run
+            // down by a reinforcement or a player down at its plates, the group left the keys of the fifth floor for the
+            // plates of the third and back again, across the whole map, for a quarter of an hour (les Ruines d'Aethra,
+            // players who can fall).
+            int wasGroup = -1;
+            int back = 0;
+            if (run.branch().horloger()) {
+                for (int s = 0; s < n && wasGroup < 0; ++s) {
+                    const std::string& t = wasThing[static_cast<size_t>(s)];
+                    if (t.rfind("mission:", 0) == 0) {
+                        const size_t k = static_cast<size_t>(std::strtoul(t.c_str() + 8, nullptr, 10));
+                        if (k < zr.missions.size() && zr.missions[k].kind != MissionKind::Carry) wasGroup = static_cast<int>(k);
+                    } else if (wasPlate[static_cast<size_t>(s)].w > 0.0f) {
+                        for (size_t k = 0; k < zr.missions.size() && wasGroup < 0; ++k)
+                            for (const auto& pl : zr.missions[k].plates)
+                                if (pl.rect == wasPlate[static_cast<size_t>(s)]) wasGroup = static_cast<int>(k);
+                    }
+                }
+                if (wasGroup >= 0)
+                    std::stable_partition(order.begin(), order.end(), [&](size_t k) { return static_cast<int>(k) == wasGroup; });
+                for (int s = 0; s < n; ++s) {
+                    if (!((seats >> s) & 1u)) continue;
+                    const bool reviving = busy[static_cast<size_t>(s)] && bots_[static_cast<size_t>(s)].task == Task::Revive;
+                    back += w.member(s).presence == GameWorld::Presence::Down || reviving ? 1 : 0;
+                }
+            }
             bool engaged = false;
             for (size_t k : order) {
                 const MissionRules& m = zr.missions[k];
@@ -1592,7 +1636,7 @@ void TestBots::plan(RaidRun& run, uint32_t seats, bool adminActive) {
                     if (m.kind == MissionKind::Hold) {
                         int want = 1;
                         for (int x : Missions::plateNeeds(m, playingN)) want += x;
-                        if (can < want) continue;
+                        if (can < want && !(static_cast<int>(k) == wasGroup && can + back >= want)) continue;
                     }
                     engaged = true;
                 }
@@ -1817,6 +1861,23 @@ void TestBots::plan(RaidRun& run, uint32_t seats, bool adminActive) {
                                        return !any;
                                    }),
                     heavy.end());
+    // Raid 2 (its worlds): who was sent to an ambush keeps it while it can still reach it. Two ambushes at opposite ends (one
+    // up the west wing, one across the well), each given each plan to the nearest one as the crow flies: the group swapped
+    // them again and again and walked back and forth on its floor for minutes (les Ruines d'Aethra).
+    if (run.branch().horloger() && nav && !fight_)
+        for (const Job& j : heavy) {
+            const int node = j.act == Strike ? nav->locate(j.at, 120.0f) : standNode(j.area.expanded(-16.0f));
+            bool kept = false;
+            for (int s : drivers) {
+                if (busy[static_cast<size_t>(s)] || wasThing[static_cast<size_t>(s)] != j.thing || (node >= 0 && !navi_.reaches(w, s, node))) continue;
+                give(s, j.act == Strike ? Task::Fight : Task::Objective, j.at, j.act, j.target, j.thing);
+                Bot& b = bots_[static_cast<size_t>(s)];
+                b.goalNode = node;
+                think(b, j.act == Strike ? "combat : " + j.label : "nettoie : " + j.label);
+                kept = true;
+            }
+            if (kept) said.push_back(shortLabel(j.label));
+        }
     for (size_t k = 0; !heavy.empty() && freeCount() > 0; ++k) {
         const Job& j = heavy[k % heavy.size()];
         const int s = run.branch().horloger() && nav
@@ -1830,7 +1891,8 @@ void TestBots::plan(RaidRun& run, uint32_t seats, bool adminActive) {
         Bot& b = bots_[static_cast<size_t>(s)];
         b.goalNode = nav ? (j.act == Strike ? nav->locate(j.at, 120.0f) : standNode(j.area.expanded(-16.0f))) : -1;
         think(b, j.act == Strike ? "combat : " + j.label : "nettoie : " + j.label);
-        if (k < heavy.size()) said.push_back(shortLabel(j.label));
+        if (k < heavy.size() && (!run.branch().horloger() || std::find(said.begin(), said.end(), shortLabel(j.label)) == said.end()))
+            said.push_back(shortLabel(j.label));
     }
     // ------------------------------------------------------------------ the way out
     // 2.78 (each player changes zone alone): only once every one of them here is free, and together — they
@@ -2979,9 +3041,12 @@ InputFrame TestBots::drive(RaidRun& run, int seat, Bot& b) {
             dir = 0;
             if (!(b.prevHeld & (1u << kInteract))) held |= 1u << kInteract;
         }
-        // Raid 2: a mission's piece, lever or mechanism within reach (a piece: Missions::kPickupReach).
+        // Raid 2: a mission's piece, lever or mechanism within reach (a piece: Missions::kPickupReach). A lever only works
+        // touched (Missions: its rect over the player's box): its player goes on until it stands on it — stopped short of it at
+        // the reach of a piece, it pressed in vain for minutes beside it (les Ruines d'Aethra, the plates of the first floor).
         Rect mb;
-        if (missionThing(run, w, b.thing, mb) && mb.expanded(Missions::kPickupReach - 2.0f).intersects(me.box)) {
+        const bool lever = b.thing.size() >= 5 && b.thing.compare(b.thing.size() - 5, 5, "lever") == 0;
+        if (missionThing(run, w, b.thing, mb) && mb.expanded(lever ? -2.0f : Missions::kPickupReach - 2.0f).intersects(me.box)) {
             dir = 0;
             if (!(b.prevHeld & (1u << kInteract))) held |= 1u << kInteract;
         }
