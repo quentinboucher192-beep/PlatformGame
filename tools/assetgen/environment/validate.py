@@ -49,9 +49,21 @@ DECOR_ATLASES = {
                  "snow_rock_big", "ice_floating"],
                 {"aurora_lamp": 6, "frost_flower": 4},
                 ["icicles", "icicles_long"]),
+    # 2.135: the scenery of the giga arenas of the campaign (decor_confins.py)
+    "confins": (["black_sun", "obsidian_needle", "geode_bands", "rune_menhir", "rune_glyph", "geode_crystal", "porthole",
+                 "light_shaft", "kelp", "jellyfish", "wreck_mast", "wreck_rib", "plank_band", "dawn_sun", "nest_weave",
+                 "eggshell_half", "nest_twig", "crypt_niche", "skylight", "light_ray", "foundry_furnace", "foundry_gear",
+                 "foundry_ladle", "molten_pour", "lattice_tower", "catwalk_rail", "hazard_band", "catwalk_deck",
+                 "collapsed_heart", "star_prominence", "shell_seam"],
+                {"black_sun": 4, "rune_menhir": 6, "rune_glyph": 6, "jellyfish": 6, "dawn_sun": 4, "crypt_niche": 4,
+                 "foundry_furnace": 6, "foundry_gear": 8, "molten_pour": 4, "collapsed_heart": 4, "star_prominence": 4,
+                 "shell_seam": 4},
+                ["geode_crystal", "light_shaft", "wreck_rib", "plank_band", "nest_twig", "skylight", "light_ray",
+                 "foundry_ladle", "molten_pour", "hazard_band", "catwalk_deck"]),
 }
 DECOR_GLOW = {"pyralis": ["lava_vent", "forge_brazier", "lava_fall", "fire_plant", "ember_crystal"],
-              "glacior": ["ice_crystal", "ice_crystal_big", "aurora_lamp", "frost_flower"]}
+              "glacior": ["ice_crystal", "ice_crystal_big", "aurora_lamp", "frost_flower"],
+              "confins": ["black_sun", "crypt_niche", "foundry_furnace", "collapsed_heart"]}
 SIZES = {
     "textures/tiles/platforms.png": (48, 16 * len(PLATFORM_STYLES)),
     "ui/icons_medals.png": (160, 32),

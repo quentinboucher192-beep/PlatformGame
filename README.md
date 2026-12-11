@@ -73,7 +73,10 @@ téméraires.
 
 Aux Confins vivent les **giga-boss** : Pyrrhax le dragon d'obsidienne, le Monolithe, le Kraken des
 Abysses, le Phénix stellaire, la Liche des Catacombes et le Titan mécanique — huit phases chacun, dans des
-arènes géantes, sans checkpoint ; au cœur de l'étoile, **Singularis**. Les boss lisent le combat, visent
+arènes géantes, sans checkpoint ; au cœur de l'étoile, **Singularis**. Chaque arène a sa voûte et sa salle des
+tablettes à son image : la gueule du dragon, une géode de runes, la coque d'un galion chaviré, un nid ouvert sur
+l'aube, une crypte aux niches de bougies, une fonderie aux toits en dents de scie, la coquille brisée d'une étoile morte
+([détails](docs/CAMPAIGN_ARENAS.md)). Les boss lisent le combat, visent
 là où vous allez atterrir, enchaînent des combos et entrent en rage si le combat s'éternise ; leurs
 attaques sont annoncées avant de frapper.
 
@@ -722,6 +725,7 @@ L'exécutable est dans `build/bin/`. Installateur Windows : `installer\build_ins
 * [docs/COLLECTION.md](docs/COLLECTION.md) – récompenses de la collection, juke-box et galerie (2.19)
 * [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) – modules, boucle de jeu, flux de données
 * [docs/LEVEL_FORMAT.md](docs/LEVEL_FORMAT.md) – format JSON des niveaux, objets, événements
+* [docs/CAMPAIGN_ARENAS.md](docs/CAMPAIGN_ARENAS.md) – les arènes des sept giga-boss de la campagne : voûtes, salles des tablettes, décors, révisions (2.135)
 * [docs/PACKAGE_FORMAT.md](docs/PACKAGE_FORMAT.md) – format `.cplanet` et vérifications à l'import
 * [docs/EDITORS.md](docs/EDITORS.md) – guide des éditeurs
 * [docs/BUILDING.md](docs/BUILDING.md) – compilation, tests, installateur

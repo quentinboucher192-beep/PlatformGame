@@ -42,14 +42,14 @@ SPRITES = {
 }
 
 
-def pack(items):
+def pack(items, atlas_w=ATLAS_W):
     """Shelf packing. items: list of (name, w, h). Returns {name: (x, y)} and atlas height."""
     order = sorted(items, key=lambda it: (-it[2], -it[1], it[0]))
     pos = {}
     x = y = 0
     shelf_h = 0
     for name, w, h in order:
-        if x + w > ATLAS_W:
+        if x + w > atlas_w:
             x = 0
             y += shelf_h + GAP
             shelf_h = 0
@@ -60,17 +60,17 @@ def pack(items):
     return pos, int(np.ceil(total / 16.0) * 16)
 
 
-def build_atlas(sprites, texture):
+def build_atlas(sprites, texture, atlas_w=ATLAS_W):
     """Draw, shelf-pack and describe a decor atlas. sprites: {name: (painter, frames, fps,
     pivot, glow)} with pivot in ("bottom", "top", "center") and glow = (colour, radius,
-    (ox, oy)) or None."""
+    (ox, oy)) or None. `atlas_w`: its width (2.135: wider for the giga arenas' frames)."""
     imgs = {}
     for name, (fn, frames, fps, piv, glow) in sprites.items():
         img = fn()
         assert img.shape[1] % frames == 0, name
         imgs[name] = img
-    pos, H = pack([(n, im.shape[1], im.shape[0]) for n, im in imgs.items()])
-    atlas = new(ATLAS_W, H)
+    pos, H = pack([(n, im.shape[1], im.shape[0]) for n, im in imgs.items()], atlas_w)
+    atlas = new(atlas_w, H)
     meta = {"texture": texture, "sprites": {}}
     for name, (fn, frames, fps, piv, glow) in sprites.items():
         im = imgs[name]

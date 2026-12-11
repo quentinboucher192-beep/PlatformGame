@@ -673,8 +673,16 @@ TEST_CASE("boss stories: the run waits while the story is told (headless game lo
         GameServices g(app);
         g.loadAll();
         CHECK(!g.bossStats.storySeen("pyrrhax"));
+        // Les Confins 1, its start (no intro), and Pyrrhax's object, read from the level (2.135: its arena under its own
+        // vault, the level 14 tiles taller, its objects numbered again).
         PlayOptions opt;
-        opt.spawn = Vec2{64.0f, 640.0f};  // Les Confins 1, its start (no intro)
+        std::string pyrrhax;
+        if (auto level = g.content.loadLevel("confins_01"))
+            for (const LevelObject& o : level->objects) {
+                if (o.type == "player_start") opt.spawn = o.rect.bottomCenter();
+                if (o.type == "enemy" && o.propStr("enemy") == "pyrrhax") pyrrhax = o.id;
+            }
+        CHECK(opt.spawn && !pyrrhax.empty());
         std::unique_ptr<Scene> scene = makeGameScene(g, "confins_01", opt);
         GameScene* game = static_cast<GameScene*>(scene.get());
         app.pushScene(std::move(scene));
@@ -686,7 +694,7 @@ TEST_CASE("boss stories: the run waits while the story is told (headless game lo
             CHECK(t0 > 0.0f);
             CHECK(game->storyBoss().empty());
             // The arena wakes Pyrrhax (its object in the level).
-            LevelEntity* spawn = w->entity("o86");
+            LevelEntity* spawn = w->entity(pyrrhax);
             CHECK(spawn != nullptr);
             if (spawn) spawn->handleAction(*w, "activate", Json::object());
             app.runFrames(3);

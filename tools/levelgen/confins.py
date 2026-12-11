@@ -26,6 +26,8 @@ start (data/planets/confins.json):
                                 two sides, under towers of catwalks)
 
 2.49: each level of Les Confins is its giga boss's fight alone (no platforming before it).
+2.135: each arena under a vault of its own and its room of tablets in the same theme (giga_vaults.py,
+docs/CAMPAIGN_ARENAS.md): the levels are 14 tiles taller, the fight keeps its place above the floor.
 
 The rooms are the calibrated rooms of the trials (challenge.py), with Pyralis' materials and the
 obsidian of the dead star; the arena is the giant arena of Singularis (stellar_core.Star) answering
@@ -34,7 +36,8 @@ the dragon's phases. Run from the repository root after tools/contentgen/pyrrhax
 """
 import os
 
-from challenge import HEADROOM
+import giga_vaults as GV
+from challenge import H, HEADROOM
 from levelkit import ROOT, T, giga_powers
 from stellar_core import Star
 
@@ -42,9 +45,14 @@ from stellar_core import Star
 class Edge(Star):
     """The builder of Star on the planet of Les Confins."""
 
-    def __init__(self, level_id, name, first_theme="pyralis", seed=8101):
-        super().__init__(level_id, name, first_theme, seed)
+    def __init__(self, level_id, name, first_theme="pyralis", seed=8101, height=H):
+        super().__init__(level_id, name, first_theme, seed, height)
         self.L.planet("confins")
+
+    def themed(self, v):
+        """2.135: the materials of the arena's plan `v` (giga_vaults) for the whole level, the ceiling of its rooms."""
+        self.th.update(floor=v["floor_m"], roof=v["ceil_m"], accent=v["wall_m"])
+        self.ceiling = (v["ceiling"], v["ceil_m"])
 
     DRAGON_TEXTS = {
         3: ("Ses ailes arrachent la roche : les blocs tournoient !", "Tempête d'ailes : les blocs en orbite"),
@@ -54,14 +62,15 @@ class Edge(Star):
         "won": ("Le dragon retourne à la pierre. La sortie est ouverte.", "Pyrrhax vaincu"),
     }
 
-    def dragon_arena(self, boss, music=""):
+    def dragon_arena(self, boss, music="", vault=None):
         """The giant arena of Pyrrhax: the crust over the middle gives way at the 5th phase."""
-        return self.giga_arena(boss, music, pits=[self.GIANT_BASIN], flying=True, texts=self.DRAGON_TEXTS)
+        return self.giga_arena(boss, music, pits=[self.GIANT_BASIN], flying=True, texts=self.DRAGON_TEXTS, vault=vault)
 
     FIRE_LIGHTS = ((10, 26, "#ff7a2e"), (48, 30, "#ffc49a"), (86, 26, "#ff7a2e"), (30, 8, "#ff5ad2"), (66, 8, "#ff5ad2"))
 
     def giga_arena(self, boss, music, pits, flying, texts, style="plasma", lights=FIRE_LIGHTS, flicker=0.12,
-                   perches=(), altars=(), spawn=None, ledges=None, orbit=True, orbs=None, presses=(), belts=(), valves=()):
+                   perches=(), altars=(), spawn=None, ledges=None, orbit=True, orbs=None, presses=(), belts=(), valves=(),
+                   vault=None):
         """The giant arena (Star.GIANT_*) of a giga boss: the crust over each pit gives way at
         the 5th phase (magma below), debris orbit from the 3rd, fire closes in at the 8th and at
         the boss's rage. `pits`: (first, last) inside columns of each crust; `flying`: where the
@@ -75,16 +84,20 @@ class Edge(Star):
         2.58 (the Titan's foundry): `ledges` replaces Star.GIANT_LEDGES and `orbs` Star.GIANT_ORBS;
         without `orbit`, no debris in orbit (the 3rd phase only brings its orb); `presses` (x, w):
         the housings of its presses in the roof; `belts` (x, w): its conveyor belts on the floor;
-        `valves` (x, h): its valve spots (2 tiles, on the floor or a ledge at the height h)."""
+        `valves` (x, h): its valve spots (2 tiles, on the floor or a ledge at the height h). 2.135: `vault`
+        (giga_vaults): the arena's own vault, walls and scenery (the fight, its floor and its combat zone unchanged)."""
         L, f = self.L, self.f
         x0 = self.x
         X = x0 + 1
         W, Hh = self.GIANT_W, self.GIANT_H
         door_h = 8
         ledge = "sanctum_ledge"
-        self.roof(x0, X + W + 1, f - Hh)
-        L.solid(x0, f - Hh, x0 + 1, f - door_h, self.th["accent"], deco=False)
-        L.solid(X + W, f - Hh, X + W + 1, f - door_h, self.th["accent"], deco=False)
+        if vault:
+            self.vault_shell(x0, vault, door_h)
+        else:
+            self.roof(x0, X + W + 1, f - Hh)
+            L.solid(x0, f - Hh, x0 + 1, f - door_h, self.th["accent"], deco=False)
+            L.solid(X + W, f - Hh, X + W + 1, f - door_h, self.th["accent"], deco=False)
         left = L.door(x0, f - door_h, door_h, open_=True)
         right = L.door(X + W, f - door_h, door_h, open_=False)
         # The floor between the pits, the pits 4 tiles deep.
@@ -143,6 +156,9 @@ class Edge(Star):
         L.combat(X, f - Hh, X + W, f + 4, doors=left + "," + right, waves=bid, lock=False,
                  music=music or L.data.get("bossMusic", ""))
         L.data["objects"][-1]["props"]["announce"] = False
+        if vault:
+            # The camera of the fight sees the vault, up to the level's top (display only).
+            L.data["objects"][-1]["props"]["viewAbove"] = (f - Hh) * T - 24
         for (lx, lh, col) in lights:
             L.light(X + lx, f - lh, col, 160, flicker=flicker)
         fire = magma + curtain1 + curtain2
@@ -164,6 +180,8 @@ class Edge(Star):
         L.event(bid, "bossDefeated", [{"type": "disable", "target": ",".join(fire)},
                                       {"type": "hint", "params": {"text": texts["won"][0], "duration": 4}}],
                 delay=1.5, name=texts["won"][1])
+        if vault:
+            vault["arena"](GV.Dresser(self, x0))
         self.x = X + W + 1
         return bid
 
@@ -177,23 +195,27 @@ class Edge(Star):
 
 # ---------------------------------------------------------------- the dragon's maw (2.48)
 def dragon_maw():
-    b = Edge("confins_01", "La Gueule du Dragon", "pyralis", seed=8101)
+    b = Edge("confins_01", "La Gueule du Dragon", "pyralis", seed=8101, height=GV.HEIGHT)
     L, d = b.L, b.L.data
     d["description"] = ("Aux Confins du système, une croûte d'obsidienne sur un feu vivant : Pyrrhax et ses huit phases, "
                         "dans une arène géante. Une seule vie, aucun checkpoint.")
     d["difficulty"] = 5
     # EXTRÊME: one life (the challenge mode below allows no death) and a race online.
     d["extreme"] = True
-    b.f = 40
+    # 2.135: the dragon's maw (giga_vaults.pyrrhax): its palate of obsidian fangs, a breach on a black sun.
+    b.f = GV.FLOOR
+    v = GV.pyrrhax()
+    GV.backdrop(d, "confins", {})
     # 2.49: only the fight, as Singularis' level: the choice of the powers, then the giant arena
     # (no platforming before it; dash, grapple, glide and the charged shot are carried from the
     # start: levelkit.START_POWERS; four carried, what is left stays here).
-    b.th.update(floor="obsidian", roof="obsidian", accent="obsidian")
+    b.themed(v)
     b.opening("La Gueule du Dragon : Pyrrhax seul, une seule vie, aucun checkpoint. Choisissez vos quatre pouvoirs.")
     b.tablets(giga_powers("confins_01"))  # 2.50: every power of the game
     b.zone_sign("Pyrrhax, le Dragon d'Obsidienne.")
+    v["room"](GV.Dresser(b, 0))
     b.rooms.append({"type": "boss", "x": b.x, "floor": b.f, "boss": "pyrrhax"})
-    b.dragon_arena("pyrrhax", music="music/pyrrhax_boss.ogg")
+    b.dragon_arena("pyrrhax", music="music/pyrrhax_boss.ogg", vault=v)
     width = b.finish("Le dragon s'est tu. Les Confins s'éteignent.")
     # Reference: about six minutes of fight.
     ref = 360
@@ -203,8 +225,9 @@ def dragon_maw():
     b.cinematics("LA GUEULE DU DRAGON", "Les Confins", "Une seule vie. Un dragon d'obsidienne. Huit phases.",
                  "LE DRAGON S'ÉTEINT")
     # 2.49: the fight alone (a new version of the level: its rankings start again). 2.50: every
-    # power (revision 10), the records of revision 9 kept (data/levels/kept_records.json).
-    d["metadata"] = {"generator": "tools/levelgen/confins.py", "revision": 10, "rooms": b.rooms, "noHealing": True}
+    # power (revision 10), the records of revision 9 kept (data/levels/kept_records.json). 2.135:
+    # the arena in its own shape (revision 11): its rankings start again.
+    d["metadata"] = {"generator": "tools/levelgen/confins.py", "revision": 11, "rooms": b.rooms, "noHealing": True}
     L.save(os.path.join(ROOT, "data/levels/confins_01.json"))
     return width
 
@@ -219,24 +242,34 @@ GOLEM_TEXTS = {
 }
 
 
+# 2.135: the light of the dying star seen through the geode, cold blue (display only).
+GEODE_TINTS = {"sky.png": "#2a4478", "far.png": "#2e4a80", "mid.png": "#26406e", "abyss.png": "#3a5a90",
+               "near.png": "#1a2846", "fg_motes.png": "#8ad8ffc0"}
+
+
 def stone_heart():
-    b = Edge("confins_02", "Le Cœur de Pierre", "pyralis", seed=8201)
+    b = Edge("confins_02", "Le Cœur de Pierre", "pyralis", seed=8201, height=GV.HEIGHT)
     L, d = b.L, b.L.data
-    d["description"] = ("Sous la croûte des Confins, une caverne de granit gravé de runes : le Monolithe et ses huit "
-                        "phases, dans une arène géante. Une seule vie, aucun checkpoint.")
+    d["description"] = ("Sous la croûte des Confins, une géode gravée de runes : le Monolithe et ses huit phases, dans "
+                        "une arène géante. Une seule vie, aucun checkpoint.")
     d["difficulty"] = 5
     d["extreme"] = True
     # 2.52: its own music when its fight starts (the theme of Les Confins gives Pyrrhax's).
     d["bossMusic"] = "music/monolithe_boss.ogg"
-    b.f = 40
+    # 2.135: the geode of runes (giga_vaults.monolithe): agate bands, a domed vault, hanging crystals.
+    b.f = GV.FLOOR
+    v = GV.monolithe()
+    GV.backdrop(d, "noyau", GEODE_TINTS, "#1a2a4a", "#7084b0", "#03050c")
     # Only the fight, as Pyrrhax' level: the choice of the powers, then the giant arena.
-    b.th.update(floor="obsidian", roof="obsidian", accent="obsidian")
+    b.themed(v)
     b.opening("Le Cœur de Pierre : le Monolithe seul, une seule vie, aucun checkpoint. Choisissez vos quatre pouvoirs.")
     b.tablets(giga_powers("confins_02"))  # 2.50: every power of the game
     b.zone_sign("Le Monolithe, le Golem Primordial.")
+    v["room"](GV.Dresser(b, 0))
     b.rooms.append({"type": "boss", "x": b.x, "floor": b.f, "boss": "monolithe"})
     # A walker: the crust gives way on the two sides only (the golem fights in the middle).
-    b.giga_arena("monolithe", "music/monolithe_boss.ogg", pits=[(4, 16), (80, 92)], flying=False, texts=GOLEM_TEXTS)
+    b.giga_arena("monolithe", "music/monolithe_boss.ogg", pits=[(4, 16), (80, 92)], flying=False, texts=GOLEM_TEXTS,
+                 vault=v)
     width = b.finish("Le Monolithe s'est tu. Le cœur des Confins se refroidit.")
     ref = 360  # about six minutes of fight
     d["timer"] = {"mode": "challenge", "limit": 3600, "onExpire": "gameover", "referenceTime": ref, "challengeMaxDeaths": 0}
@@ -246,8 +279,9 @@ def stone_heart():
                  "LE GOLEM S'EFFONDRE")
     # 2.50: every power (revision 9), the records of revision 8 kept (data/levels/kept_records.json).
     # 2.52: the Monolithe reworked (its brain, its shell, its quake, its titanic leap): revision 10,
-    # the records of revisions 8 and 9 kept.
-    d["metadata"] = {"generator": "tools/levelgen/confins.py", "revision": 10, "rooms": b.rooms, "noHealing": True}
+    # the records of revisions 8 and 9 kept. 2.135: the arena in its own shape (revision 11): its
+    # rankings start again.
+    d["metadata"] = {"generator": "tools/levelgen/confins.py", "revision": 11, "rooms": b.rooms, "noHealing": True}
     L.save(os.path.join(ROOT, "data/levels/confins_02.json"))
     return width
 
@@ -262,38 +296,34 @@ KRAKEN_TEXTS = {
 }
 # The lights of the abyss: cyan photophores, indigo glimmers low over the pits.
 KRAKEN_LIGHTS = ((10, 26, "#7ae6ff"), (48, 30, "#b8f2ff"), (86, 26, "#7ae6ff"), (30, 8, "#6a58f0"), (66, 8, "#6a58f0"))
-# The sky of the Confins seen through dark water (display only).
-ABYSS_TINTS = {"sky.png": "#5a6ab0", "far.png": "#465886", "mid.png": "#38466c", "abyss.png": "#4a6aa0",
-               "near.png": "#303c58", "fg_embers.png": "#8ad8ffc0"}
+# 2.135: the sky of Aethra seen through dark water, from inside the wreck (display only).
+ABYSS_TINTS = {"sky.png": "#3a7ab0", "far.png": "#2a5a88", "mid.png": "#224a70", "abyss.png": "#3a6aa0",
+               "near.png": "#1a3450", "fg_petals.png": "#8ae6ffa0"}
 
 
 def abyss_trench():
-    b = Edge("confins_03", "La Fosse des Abysses", "pyralis", seed=8301)
+    b = Edge("confins_03", "La Fosse des Abysses", "pyralis", seed=8301, height=GV.HEIGHT)
     L, d = b.L, b.L.data
-    d["description"] = ("Sous la croûte des Confins, une mer noire sans fond : le Kraken des Abysses et ses huit "
-                        "phases, dans une arène géante. Une seule vie, aucun checkpoint.")
+    d["description"] = ("Sous la croûte des Confins, l'épave d'un galion chaviré dans une mer noire sans fond : le Kraken "
+                        "des Abysses et ses huit phases, dans une arène géante. Une seule vie, aucun checkpoint.")
     d["difficulty"] = 5
     d["extreme"] = True
     d["bossMusic"] = "music/kraken_boss.ogg"
-    d["ambientLight"] = "#6a7ab4"
-    d["backgroundColor"] = "#040a1c"
-    for layer in d["background"]:
-        name = layer["texture"].rsplit("/", 1)[-1]
-        if name in ABYSS_TINTS:
-            layer["tint"] = ABYSS_TINTS[name]
-        if "fillBelow" in layer:
-            layer["fillBelow"] = "#1a3a6a"
-    b.f = 40
+    # 2.135: the capsized hull (giga_vaults.kraken): its keel at the top, its ribs, a breach on the surface.
+    b.f = GV.FLOOR
+    v = GV.kraken()
+    GV.backdrop(d, "aethra", ABYSS_TINTS, "#0a2a4a", "#6a7ab4", "#01060e")
     # Only the fight, as the other giga bosses' levels: the choice of the powers, then the arena.
-    b.th.update(floor="obsidian", roof="obsidian", accent="obsidian")
+    b.themed(v)
     b.opening("La Fosse des Abysses : le Kraken seul, une seule vie, aucun checkpoint. Choisissez vos quatre pouvoirs.")
     b.tablets(giga_powers("confins_03"))  # every power of the game
     b.zone_sign("Le Kraken des Abysses.")
+    v["room"](GV.Dresser(b, 0))
     b.rooms.append({"type": "boss", "x": b.x, "floor": b.f, "boss": "kraken"})
     # It swims (it waits in the air): the crust gives way over two trenches of dark water, the
     # middle of the arena stays (and its two ends).
     b.giga_arena("kraken", "music/kraken_boss.ogg", pits=[(10, 38), (58, 86)], flying=True, texts=KRAKEN_TEXTS,
-                 style="abyss", lights=KRAKEN_LIGHTS, flicker=0.08)
+                 style="abyss", lights=KRAKEN_LIGHTS, flicker=0.08, vault=v)
     width = b.finish("Le Kraken a sombré. Les abysses se taisent.")
     ref = 360  # about six minutes of fight
     d["timer"] = {"mode": "challenge", "limit": 3600, "onExpire": "gameover", "referenceTime": ref, "challengeMaxDeaths": 0}
@@ -301,7 +331,8 @@ def abyss_trench():
                    "platinum": {"maxTime": ref, "maxDeaths": 0}}
     b.cinematics("LA FOSSE DES ABYSSES", "Les Confins", "Une seule vie. Un kraken venu des mers enfouies. Huit phases.",
                  "LE KRAKEN SOMBRE")
-    d["metadata"] = {"generator": "tools/levelgen/confins.py", "revision": 1, "rooms": b.rooms, "noHealing": True}
+    # 2.135: the arena in its own shape (revision 9 here, 10 once saved): its rankings start again.
+    d["metadata"] = {"generator": "tools/levelgen/confins.py", "revision": 9, "rooms": b.rooms, "noHealing": True}
     L.save(os.path.join(ROOT, "data/levels/confins_03.json"))
     return width
 
@@ -322,33 +353,29 @@ DAWN_TINTS = {"sky.png": "#ffc89a", "far.png": "#d8a088", "mid.png": "#b07a6a", 
 
 
 def phoenix_nest():
-    b = Edge("confins_04", "Le Nid de Cendres", "pyralis", seed=8401)
+    b = Edge("confins_04", "Le Nid de Cendres", "pyralis", seed=8401, height=GV.HEIGHT)
     L, d = b.L, b.L.data
     d["description"] = ("Au sommet des Confins, un nid de braises sous un ciel d'aube : le Phénix Stellaire et ses huit "
                         "phases, dans une arène géante. Une seule vie, aucun checkpoint.")
     d["difficulty"] = 5
     d["extreme"] = True
     d["bossMusic"] = "music/phenix_boss.ogg"
-    d["ambientLight"] = "#b49a8a"
-    d["backgroundColor"] = "#1c0e10"
-    for layer in d["background"]:
-        name = layer["texture"].rsplit("/", 1)[-1]
-        if name in DAWN_TINTS:
-            layer["tint"] = DAWN_TINTS[name]
-        if "fillBelow" in layer:
-            layer["fillBelow"] = "#2a1210"
-    b.f = 40
+    # 2.135: the nest of dawn (giga_vaults.phenix): woven branches open on a rising sun.
+    b.f = GV.FLOOR
+    v = GV.phenix()
+    GV.backdrop(d, "confins", DAWN_TINTS, "#2a1210", "#b49a8a", "#1c0e10")
     # Only the fight, as the other giga bosses' levels: the choice of the powers, then the arena.
-    b.th.update(floor="obsidian", roof="obsidian", accent="obsidian")
+    b.themed(v)
     b.opening("Le Nid de Cendres : le Phénix seul, une seule vie, aucun checkpoint. Choisissez vos quatre pouvoirs.")
     b.tablets(giga_powers("confins_04"))  # every power of the game
     b.zone_sign("Le Phénix Stellaire.")
+    v["room"](GV.Dresser(b, 0))
     b.rooms.append({"type": "boss", "x": b.x, "floor": b.f, "boss": "phenix"})
     # It flies (it waits in the air): the crust gives way over two beds of embers at the ends, the
     # nest in the middle stays (where it burns to ashes and is reborn); the ledges at 10 and 15
     # tiles are perches of embers.
     b.giga_arena("phenix", "music/phenix_boss.ogg", pits=[(6, 22), (74, 90)], flying=True, texts=PHENIX_TEXTS,
-                 style="embers", lights=PHENIX_LIGHTS, flicker=0.14, perches=(10, 15))
+                 style="embers", lights=PHENIX_LIGHTS, flicker=0.14, perches=(10, 15), vault=v)
     width = b.finish("Le Phénix s'est endormi dans ses cendres. Une aube se lève sur les Confins.")
     ref = 360  # about six minutes of fight
     d["timer"] = {"mode": "challenge", "limit": 3600, "onExpire": "gameover", "referenceTime": ref, "challengeMaxDeaths": 0}
@@ -356,7 +383,8 @@ def phoenix_nest():
                    "platinum": {"maxTime": ref, "maxDeaths": 0}}
     b.cinematics("LE NID DE CENDRES", "Les Confins", "Une seule vie. Un oiseau d'étoiles qui renaît de ses cendres. Huit phases.",
                  "LE PHÉNIX S'APAISE")
-    d["metadata"] = {"generator": "tools/levelgen/confins.py", "revision": 1, "rooms": b.rooms, "noHealing": True}
+    # 2.135: the arena in its own shape (revision 9 here, 10 once saved): its rankings start again.
+    d["metadata"] = {"generator": "tools/levelgen/confins.py", "revision": 9, "rooms": b.rooms, "noHealing": True}
     L.save(os.path.join(ROOT, "data/levels/confins_04.json"))
     return width
 
@@ -371,9 +399,9 @@ LICHE_TEXTS = {
 }
 # The lights of the crypt: soul fire, green high up, violet low over the ossuaries.
 LICHE_LIGHTS = ((10, 26, "#b4f566"), (48, 30, "#d8d0ff"), (86, 26, "#b4f566"), (30, 8, "#9a52f0"), (66, 8, "#9a52f0"))
-# The sky of the Confins seen from the catacombs, grey-violet and cold (display only).
-CRYPT_TINTS = {"sky.png": "#7a6e9a", "far.png": "#5a527a", "mid.png": "#443e60", "near.png": "#2e2a42",
-               "fg_embers.png": "#b4f566a0"}
+# 2.135: the sky of Aethra seen from the catacombs, grey-violet and cold (display only).
+CRYPT_TINTS = {"sky.png": "#4a3e6a", "far.png": "#3a3258", "mid.png": "#2e2848", "abyss.png": "#3a3060",
+               "near.png": "#1e1a2e", "fg_petals.png": "#7affb090"}
 # The altars of the crypt (x, height above the floor): two on the ledges at 5 tiles over the
 # ossuaries, two on the floor between the ledges (where its phylactery is set). Low enough that
 # the Liche floating over them stays in view under the HUD.
@@ -381,33 +409,29 @@ LICHE_ALTARS = ((10, 5), (37, 0), (59, 0), (86, 5))
 
 
 def crypt_of_names():
-    b = Edge("confins_05", "La Crypte des Noms", "pyralis", seed=8501)
+    b = Edge("confins_05", "La Crypte des Noms", "pyralis", seed=8501, height=GV.HEIGHT)
     L, d = b.L, b.L.data
     d["description"] = ("Sous les Confins, des catacombes de verre noir où brûlent des bougies d'âme : la Liche des "
                         "Catacombes et ses huit phases, dans une arène géante. Une seule vie, aucun checkpoint.")
     d["difficulty"] = 5
     d["extreme"] = True
     d["bossMusic"] = "music/liche_boss.ogg"
-    d["ambientLight"] = "#8a84a8"
-    d["backgroundColor"] = "#0a0812"
-    for layer in d["background"]:
-        name = layer["texture"].rsplit("/", 1)[-1]
-        if name in CRYPT_TINTS:
-            layer["tint"] = CRYPT_TINTS[name]
-        if "fillBelow" in layer:
-            layer["fillBelow"] = "#14101e"
-    b.f = 40
+    # 2.135: the crypt of names (giga_vaults.liche): three pointed vaults, a wall of niches with candles.
+    b.f = GV.FLOOR
+    v = GV.liche()
+    GV.backdrop(d, "aethra", CRYPT_TINTS, "#14101e", "#8a84a8", "#0a0812")
     # Only the fight, as the other giga bosses' levels: the choice of the powers, then the arena.
-    b.th.update(floor="obsidian", roof="obsidian", accent="obsidian")
+    b.themed(v)
     b.opening("La Crypte des Noms : la Liche seule, une seule vie, aucun checkpoint. Choisissez vos quatre pouvoirs.")
     b.tablets(giga_powers("confins_05"))  # every power of the game
     b.zone_sign("La Liche des Catacombes.")
+    v["room"](GV.Dresser(b, 0))
     b.rooms.append({"type": "boss", "x": b.x, "floor": b.f, "boss": "liche"})
     # It floats (it waits in the air): the crust gives way over two ossuaries at the ends, the
     # floor between its two floor altars stays; its altars, two on the floor, two on the low ledges;
     # it waits floating over the floor altar on the right.
     b.giga_arena("liche", "music/liche_boss.ogg", pits=[(6, 22), (74, 90)], flying=True, texts=LICHE_TEXTS,
-                 style="souls", lights=LICHE_LIGHTS, flicker=0.1, altars=LICHE_ALTARS, spawn=(59, 5))
+                 style="souls", lights=LICHE_LIGHTS, flicker=0.1, altars=LICHE_ALTARS, spawn=(59, 5), vault=v)
     width = b.finish("La Liche s'est tue. Dans la crypte, les bougies brûlent encore, pour chaque nom.")
     ref = 360  # about six minutes of fight
     d["timer"] = {"mode": "challenge", "limit": 3600, "onExpire": "gameover", "referenceTime": ref, "challengeMaxDeaths": 0}
@@ -415,7 +439,8 @@ def crypt_of_names():
                    "platinum": {"maxTime": ref, "maxDeaths": 0}}
     b.cinematics("LA CRYPTE DES NOMS", "Les Confins", "Une seule vie. Une liche qui n'a oublié aucun nom. Huit phases.",
                  "LA LICHE S'APAISE")
-    d["metadata"] = {"generator": "tools/levelgen/confins.py", "revision": 1, "rooms": b.rooms, "noHealing": True}
+    # 2.135: the arena in its own shape (revision 9 here, 10 once saved): its rankings start again.
+    d["metadata"] = {"generator": "tools/levelgen/confins.py", "revision": 9, "rooms": b.rooms, "noHealing": True}
     L.save(os.path.join(ROOT, "data/levels/confins_05.json"))
     return width
 
@@ -445,33 +470,29 @@ TITAN_VALVES = ((11, 5), (48, 0), (85, 5))
 
 
 def drowned_foundry():
-    b = Edge("confins_06", "La Fonderie Engloutie", "pyralis", seed=8601)
+    b = Edge("confins_06", "La Fonderie Engloutie", "pyralis", seed=8601, height=GV.HEIGHT)
     L, d = b.L, b.L.data
     d["description"] = ("Sous les Confins, une fonderie engloutie où les feux n'ont jamais été éteints : le Titan "
                         "Mécanique et ses huit phases, dans une arène géante. Une seule vie, aucun checkpoint.")
     d["difficulty"] = 5
     d["extreme"] = True
     d["bossMusic"] = "music/titan_boss.ogg"
-    d["ambientLight"] = "#a09080"
-    d["backgroundColor"] = "#140e0a"
-    for layer in d["background"]:
-        name = layer["texture"].rsplit("/", 1)[-1]
-        if name in FOUNDRY_TINTS:
-            layer["tint"] = FOUNDRY_TINTS[name]
-        if "fillBelow" in layer:
-            layer["fillBelow"] = "#24140c"
-    b.f = 40
+    # 2.135: the saw-tooth hall (giga_vaults.titan): its glazed roof, its crane girder carrying the presses.
+    b.f = GV.FLOOR
+    v = GV.titan(GV.ledges_of(TITAN_LEDGES))
+    GV.backdrop(d, "confins", FOUNDRY_TINTS, "#24140c", "#a09080", "#140e0a")
     # Only the fight, as the other giga bosses' levels: the choice of the powers, then the arena.
-    b.th.update(floor="obsidian", roof="obsidian", accent="obsidian")
+    b.themed(v)
     b.opening("La Fonderie Engloutie : le Titan seul, une seule vie, aucun checkpoint. Choisissez vos quatre pouvoirs.")
     b.tablets(giga_powers("confins_06"))  # every power of the game
     b.zone_sign("Le Titan Mécanique.")
+    v["room"](GV.Dresser(b, 0))
     b.rooms.append({"type": "boss", "x": b.x, "floor": b.f, "boss": "titan"})
     # A walker: the crust gives way on the two sides only (the Titan fights in the middle, under its
     # presses, on its belts).
     b.giga_arena("titan", "music/titan_boss.ogg", pits=[(4, 16), (80, 92)], flying=False, texts=TITAN_TEXTS,
                  style="embers", lights=TITAN_LIGHTS, flicker=0.1, ledges=TITAN_LEDGES, orbit=False, orbs=TITAN_ORBS,
-                 presses=TITAN_PRESSES, belts=TITAN_BELTS, valves=TITAN_VALVES)
+                 presses=TITAN_PRESSES, belts=TITAN_BELTS, valves=TITAN_VALVES, vault=v)
     width = b.finish("Le Titan s'est arrêté. Dans la fonderie, les feux s'éteignent enfin.")
     ref = 360  # about six minutes of fight
     d["timer"] = {"mode": "challenge", "limit": 3600, "onExpire": "gameover", "referenceTime": ref, "challengeMaxDeaths": 0}
@@ -479,7 +500,8 @@ def drowned_foundry():
                    "platinum": {"maxTime": ref, "maxDeaths": 0}}
     b.cinematics("LA FONDERIE ENGLOUTIE", "Les Confins", "Une seule vie. Une machine qui n'a jamais cessé de travailler. Huit phases.",
                  "LE TITAN S'ARRÊTE")
-    d["metadata"] = {"generator": "tools/levelgen/confins.py", "revision": 1, "rooms": b.rooms, "noHealing": True}
+    # 2.135: the arena in its own shape (revision 9 here, 10 once saved): its rankings start again.
+    d["metadata"] = {"generator": "tools/levelgen/confins.py", "revision": 9, "rooms": b.rooms, "noHealing": True}
     L.save(os.path.join(ROOT, "data/levels/confins_06.json"))
     return width
 

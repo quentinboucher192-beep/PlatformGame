@@ -302,17 +302,18 @@ std::string bossFight(const char* level, const char* enemy, int phase, float til
 // collapsed into the plasma, tides of plasma, rings, cages...): 30 s of scripted play from its
 // fifth phase in « Le Cœur d'une Étoile Mourante ». Computed by the Linux build. 2.76.2: Singularis
 // fights by its hit parts (kSimulationVersion 17); with the rules of 16 and of 15 (a replay of
-// before) the run is the one of 2.76.0 to the bit (its box).
+// before) the run is the one of 2.76.0 to the bit (its box). 2.135: its arena under its own vault (the level
+// lowered by 14 tiles, docs/CAMPAIGN_ARENAS.md), same rules: every digest computed again on the new level.
 TEST_CASE("determinism: the giga boss's fight has its golden digest on every platform") {
     const std::string latest = bossFight("noyau_03", "singularis", 4, 18.0f, 14.0f, 11, kSimulationVersion);
     const std::string now = bossFight("noyau_03", "singularis", 4, 18.0f, 14.0f, 11, 21);
     const std::string parts = bossFight("noyau_03", "singularis", 4, 18.0f, 14.0f, 11, 17);
     const std::string before = bossFight("noyau_03", "singularis", 4, 18.0f, 14.0f, 11, 16);
     const std::string older = bossFight("noyau_03", "singularis", 4, 18.0f, 14.0f, 11, 15);
-    const char* golden16 = "c96ae243962c105a";  // 2.50: the tablets of every power before it (the arena moved); its box
-    const char* golden17 = "84a948a263c9f92f";  // 2.76.2: by its parts, its whole body hurting on contact
-    const char* golden18 = "22930c2cd1ab204e";  // 2.90: the blows miss Nova 0.31 s after a dash (0.21 s before)
-    const char* golden22 = "c3d95a7ec8f56690";      // 2.112: its own stream (simulation 22)
+    const char* golden16 = "c0427c183726bd99";  // 2.50: the tablets of every power before it (the arena moved); its box
+    const char* golden17 = "3c5458241fe87e97";  // 2.76.2: by its parts, its whole body hurting on contact
+    const char* golden18 = "d159c5fb4d07f380";  // 2.90: the blows miss Nova 0.31 s after a dash (0.21 s before)
+    const char* golden22 = "67a0e5468bb81b8f";      // 2.112: its own stream (simulation 22)
     if (before != golden16) std::printf("  noyau_03 (Singularis, phase 5, règles 16) : %s (attendu %s)\n", before.c_str(), golden16);
     if (older != golden16) std::printf("  noyau_03 (Singularis, phase 5, règles 15) : %s (attendu %s)\n", older.c_str(), golden16);
     if (parts != golden17) std::printf("  noyau_03 (Singularis, phase 5, règles 17) : %s (attendu %s)\n", parts.c_str(), golden17);
@@ -328,7 +329,8 @@ TEST_CASE("determinism: the giga boss's fight has its golden digest on every pla
 // 2.76.2: every gigaboss of the campaign fights by its hit parts (kSimulationVersion 17): 30 s of
 // scripted play in its lair, from a phase drawn with its own sheet. With the rules of 16 and of 15
 // (the replays of before) each run is the one of 2.76.0 to the bit: the digests computed by the
-// 2.76.0 build (its box).
+// 2.76.0 build (its box). 2.135: the arenas of Les Confins under their own vaults (the levels lowered by
+// 14 tiles, docs/CAMPAIGN_ARENAS.md), same rules: their digests computed again on the new levels.
 TEST_CASE("determinism: the gigaboss of the campaign by their parts (17), their digests of before with the rules of 16 and 15") {
     struct Fight {
         const char* level;
@@ -342,11 +344,11 @@ TEST_CASE("determinism: the gigaboss of the campaign by their parts (17), their 
         const char* golden22;  // 2.112: its own stream (simulation 22)
     };
     const Fight fights[] = {
-        {"confins_02", "monolithe", 4, 48.0f, 4.0f, "3f7efa1e0052ed3f", "3f7efa1e0052ed3f", "46022345e3c6642e", "46022345e3c6642e", "32d1bae9c1959ddc"},
-        {"confins_03", "kraken", 4, 48.0f, 4.0f, "ac7dcbd5112d08c7", "ac7dcbd5112d08c7", "3c2498c7c4bc8721", "3c2498c7c4bc8721", "8384475747f2c76b"},
-        {"confins_04", "phenix", 4, 48.0f, 4.0f, "fca498addc59720e", "fca498addc59720e", "ac7b53bf0c7a7c6d", "ea43a03262d3b028", "7bdc268ef4b14442"},
-        {"confins_05", "liche", 4, 48.0f, 4.0f, "c528c34b39256053", "c528c34b39256053", "c528c34b39256053", "c528c34b39256053", "14918a2486e05a30"},
-        {"confins_06", "titan", 4, 48.0f, 4.0f, "ac4f8ae0adb40d94", "ac4f8ae0adb40d94", "ac4f8ae0adb40d94", "ac4f8ae0adb40d94", "46b578ecef14d7b5"},
+        {"confins_02", "monolithe", 4, 48.0f, 4.0f, "66a2ada7252fd977", "66a2ada7252fd977", "1a6b428772feb38a", "1a6b428772feb38a", "8bab06a857827d38"},
+        {"confins_03", "kraken", 4, 48.0f, 4.0f, "e41d5b24ab6b7d3b", "e41d5b24ab6b7d3b", "68b1f2cd5ef494f5", "68b1f2cd5ef494f5", "d474c26b79ee6e87"},
+        {"confins_04", "phenix", 4, 48.0f, 4.0f, "e0495e20050dd515", "e0495e20050dd515", "0fbeadbfe7f8a3c0", "5a8ce0eb3ede7ae1", "42d88061904c150f"},
+        {"confins_05", "liche", 4, 48.0f, 4.0f, "5515067d3790e32d", "5515067d3790e32d", "5515067d3790e32d", "5515067d3790e32d", "55555d21eb776f81"},
+        {"confins_06", "titan", 4, 48.0f, 4.0f, "cd6ccc37de707d71", "cd6ccc37de707d71", "cd6ccc37de707d71", "cd6ccc37de707d71", "d0a5f6079510adb7"},
         {"noyau_02", "astrarque", 1, 20.0f, 0.0f, "f6c54221fbf1c96d", "f6c54221fbf1c96d", "53cd5be0bf654880", "a76bce7a5f505d09", "d185e4879c7f7f40"},  // 17: the rig of forge_core (2.76.2, step e)
     };
     int mismatches = 0;
@@ -472,7 +474,9 @@ TEST_CASE("determinism: replay files reject inconsistent input sections") {
 
 // 2.76.0: Pyrrhax fights by its hit parts (kSimulationVersion 16): 30 s of scripted play from its
 // second phase in « La Gueule de Pyrralis » (confins_01). With the rules of version 15 (a replay of
-// before) the run is the one of 2.75 to the bit: the digest computed by the 2.75.2 build.
+// before) the run is the one of 2.75 to the bit: the digest computed by the 2.75.2 build. 2.135: « La
+// Gueule du Dragon » under its own vault (the level lowered by 14 tiles, docs/CAMPAIGN_ARENAS.md), same
+// rules: every digest computed again on the new level.
 TEST_CASE("determinism: Pyrrhax's fight by parts has its golden digest, and its digest of before with the rules of 15") {
     auto play = [](int rules) {
         Sim s("confins_01");
@@ -495,11 +499,11 @@ TEST_CASE("determinism: Pyrrhax's fight by parts has its golden digest, and its 
         return checks.empty() ? std::string() : hex(checks.back());
     };
     const std::string before = play(15), now = play(16), latest = play(21), own = play(kSimulationVersion);
-    const char* golden15 = "e22ee37a63ecc0fe";  // the 2.75.2 build (its box)
-    const char* golden16 = "c410f3197ff713d1";  // 2.76.0: by its parts
+    const char* golden15 = "caa4f5d8eb400f80";  // the 2.75.2 build (its box)
+    const char* golden16 = "05bd89cd21e2ba13";  // 2.76.0: by its parts
     // 2.76.2 (17): its whole body hurts on contact, its red parts strike during their attacks, it dives wings folded.
-    const char* golden17 = "a014cba12fa14d2c";
-    const char* golden22 = "feb039de7820df4b";  // 2.112: its own stream (simulation 22)
+    const char* golden17 = "f9f4abe06c390a14";
+    const char* golden22 = "e8350c6d25a11155";  // 2.112: its own stream (simulation 22)
     if (before != golden15) std::printf("  confins_01 (Pyrrhax, règles 15) : %s (attendu %s)\n", before.c_str(), golden15);
     if (now != golden16) std::printf("  confins_01 (Pyrrhax, règles 16) : %s (attendu %s)\n", now.c_str(), golden16);
     if (latest != golden17) std::printf("  confins_01 (Pyrrhax, règles 21) : %s (attendu %s)\n", latest.c_str(), golden17);

@@ -13143,6 +13143,12 @@
    ]
   },
   {
+   "fr": "Caméra du boss : voûte visible au-dessus (px)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Caméra du joueur",
    "where": [
     "ui/screens/RoomSpectateScene.cpp"
@@ -88567,15 +88573,15 @@
    ]
   },
   {
-   "fr": "Sous la croûte des Confins, une caverne de granit gravé de runes : le Monolithe et ses huit phases, dans une arène géante. Une seule vie, aucun checkpoint.",
+   "fr": "Sous la croûte des Confins, l'épave d'un galion chaviré dans une mer noire sans fond : le Kraken des Abysses et ses huit phases, dans une arène géante. Une seule vie, aucun checkpoint.",
    "where": [
-    "data/levels/confins_02.json"
+    "data/levels/confins_03.json"
    ]
   },
   {
-   "fr": "Sous la croûte des Confins, une mer noire sans fond : le Kraken des Abysses et ses huit phases, dans une arène géante. Une seule vie, aucun checkpoint.",
+   "fr": "Sous la croûte des Confins, une géode gravée de runes : le Monolithe et ses huit phases, dans une arène géante. Une seule vie, aucun checkpoint.",
    "where": [
-    "data/levels/confins_03.json"
+    "data/levels/confins_02.json"
    ]
   },
   {

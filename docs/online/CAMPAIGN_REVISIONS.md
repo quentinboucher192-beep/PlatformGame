@@ -183,6 +183,12 @@ de celle du serveur », records refusés, pas de course à la vérification pour
 génération, une révision en ligne n'est plus jouée : pour garder une modification d'admin, la
 republier depuis le nouveau jeu (ou l'intégrer à `tools/levelgen`, à `data/enemies`).
 
+**2.135** : les sept arènes des giga-boss de la campagne (`confins_01` à `confins_06`, `noyau_03`) prennent
+chacune sa voûte ([CAMPAIGN_ARENAS.md](../CAMPAIGN_ARENAS.md)) : nouvelle révision de chaque fichier (12 ;
+10 pour `confins_03` à `confins_06`), nouvelle empreinte, classements remis à zéro (`kept_records.json` vide),
+même génération d'empreintes. `0295_campaign_arenas.sql` les enregistre (les sept entrées du manifeste,
+`min_game_version` celle du jeu qui les livre) et `challengeCatalog.json` porte leurs nouvelles empreintes.
+
 ---
 
 [← Retour : Cosmic Online](README.md) · [Accueil (README)](../../README.md)

@@ -1,0 +1,529 @@
+{
+  "texture": "sprites/decor/confins_decor.png",
+  "sprites": {
+    "black_sun": {
+      "rect": [
+        0,
+        454,
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        48
+      ],
+      "frames": 4,
+      "fps": 3,
+      "glow": "#ff5ad2",
+      "glowRadius": 70,
+      "glowOffset": [
+        0,
+        0
+      ]
+    },
+    "obsidian_needle": {
+      "rect": [
+        580,
+        226,
+        48,
+        112
+      ],
+      "pivot": [
+        24,
+        112
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "geode_bands": {
+      "rect": [
+        0,
+        0,
+        480,
+        224
+      ],
+      "pivot": [
+        240,
+        224
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "rune_menhir": {
+      "rect": [
+        644,
+        454,
+        32,
+        96
+      ],
+      "pivot": [
+        16,
+        96
+      ],
+      "frames": 6,
+      "fps": 4,
+      "glow": "#5ac8ff",
+      "glowRadius": 20,
+      "glowOffset": [
+        0,
+        -48
+      ]
+    },
+    "rune_glyph": {
+      "rect": [
+        0,
+        700,
+        16,
+        16
+      ],
+      "pivot": [
+        8,
+        8
+      ],
+      "frames": 6,
+      "fps": 3,
+      "glow": "#5ac8ff",
+      "glowRadius": 12,
+      "glowOffset": [
+        0,
+        0
+      ]
+    },
+    "geode_crystal": {
+      "rect": [
+        934,
+        634,
+        16,
+        32
+      ],
+      "pivot": [
+        8,
+        0
+      ],
+      "frames": 1,
+      "fps": 0,
+      "glow": "#9ae0ff",
+      "glowRadius": 14,
+      "glowOffset": [
+        0,
+        26
+      ]
+    },
+    "porthole": {
+      "rect": [
+        952,
+        634,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "fps": 0,
+      "glow": "#9ae8ff",
+      "glowRadius": 22,
+      "glowOffset": [
+        0,
+        0
+      ]
+    },
+    "light_shaft": {
+      "rect": [
+        874,
+        0,
+        48,
+        160
+      ],
+      "pivot": [
+        24,
+        0
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "kelp": {
+      "rect": [
+        338,
+        634,
+        16,
+        64
+      ],
+      "pivot": [
+        8,
+        64
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "jellyfish": {
+      "rect": [
+        370,
+        634,
+        32,
+        48
+      ],
+      "pivot": [
+        16,
+        24
+      ],
+      "frames": 6,
+      "fps": 5,
+      "glow": "#b49aff",
+      "glowRadius": 26,
+      "glowOffset": [
+        0,
+        -6
+      ]
+    },
+    "wreck_mast": {
+      "rect": [
+        482,
+        0,
+        128,
+        192
+      ],
+      "pivot": [
+        64,
+        192
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "wreck_rib": {
+      "rect": [
+        630,
+        226,
+        40,
+        112
+      ],
+      "pivot": [
+        20,
+        0
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "plank_band": {
+      "rect": [
+        98,
+        700,
+        64,
+        16
+      ],
+      "pivot": [
+        32,
+        0
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "dawn_sun": {
+      "rect": [
+        0,
+        226,
+        128,
+        128
+      ],
+      "pivot": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "fps": 2,
+      "glow": "#ffd27a",
+      "glowRadius": 70,
+      "glowOffset": [
+        0,
+        0
+      ]
+    },
+    "nest_weave": {
+      "rect": [
+        710,
+        0,
+        96,
+        192
+      ],
+      "pivot": [
+        48,
+        192
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "eggshell_half": {
+      "rect": [
+        564,
+        634,
+        64,
+        48
+      ],
+      "pivot": [
+        32,
+        48
+      ],
+      "frames": 1,
+      "fps": 0,
+      "glow": "#ffb14a",
+      "glowRadius": 22,
+      "glowOffset": [
+        0,
+        -14
+      ]
+    },
+    "nest_twig": {
+      "rect": [
+        892,
+        634,
+        40,
+        36
+      ],
+      "pivot": [
+        20,
+        0
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "crypt_niche": {
+      "rect": [
+        696,
+        634,
+        32,
+        40
+      ],
+      "pivot": [
+        16,
+        40
+      ],
+      "frames": 4,
+      "fps": 6,
+      "glow": "#ffd27a",
+      "glowRadius": 14,
+      "glowOffset": [
+        0,
+        -14
+      ]
+    },
+    "skylight": {
+      "rect": [
+        356,
+        634,
+        12,
+        64
+      ],
+      "pivot": [
+        6,
+        0
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "light_ray": {
+      "rect": [
+        612,
+        0,
+        96,
+        192
+      ],
+      "pivot": [
+        48,
+        0
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "foundry_furnace": {
+      "rect": [
+        0,
+        634,
+        56,
+        64
+      ],
+      "pivot": [
+        28,
+        64
+      ],
+      "frames": 6,
+      "fps": 8,
+      "glow": "#ff7a2a",
+      "glowRadius": 34,
+      "glowOffset": [
+        0,
+        -18
+      ]
+    },
+    "foundry_gear": {
+      "rect": [
+        0,
+        356,
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        48
+      ],
+      "frames": 8,
+      "fps": 6
+    },
+    "foundry_ladle": {
+      "rect": [
+        826,
+        634,
+        64,
+        40
+      ],
+      "pivot": [
+        32,
+        0
+      ],
+      "frames": 1,
+      "fps": 0,
+      "glow": "#ffb14a",
+      "glowRadius": 18,
+      "glowOffset": [
+        0,
+        17
+      ]
+    },
+    "molten_pour": {
+      "rect": [
+        514,
+        226,
+        16,
+        128
+      ],
+      "pivot": [
+        8,
+        0
+      ],
+      "frames": 4,
+      "fps": 8,
+      "glow": "#ffb14a",
+      "glowRadius": 16,
+      "glowOffset": [
+        0,
+        60
+      ]
+    },
+    "lattice_tower": {
+      "rect": [
+        808,
+        0,
+        64,
+        160
+      ],
+      "pivot": [
+        32,
+        160
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "catwalk_rail": {
+      "rect": [
+        164,
+        700,
+        32,
+        16
+      ],
+      "pivot": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "hazard_band": {
+      "rect": [
+        232,
+        700,
+        32,
+        8
+      ],
+      "pivot": [
+        16,
+        0
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "catwalk_deck": {
+      "rect": [
+        198,
+        700,
+        32,
+        12
+      ],
+      "pivot": [
+        16,
+        0
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "collapsed_heart": {
+      "rect": [
+        0,
+        552,
+        192,
+        80
+      ],
+      "pivot": [
+        96,
+        40
+      ],
+      "frames": 4,
+      "fps": 3,
+      "glow": "#ff7a3a",
+      "glowRadius": 60,
+      "glowOffset": [
+        0,
+        0
+      ]
+    },
+    "star_prominence": {
+      "rect": [
+        386,
+        454,
+        64,
+        96
+      ],
+      "pivot": [
+        32,
+        96
+      ],
+      "frames": 4,
+      "fps": 3,
+      "glow": "#ff8c3c",
+      "glowRadius": 26,
+      "glowOffset": [
+        0,
+        -40
+      ]
+    },
+    "shell_seam": {
+      "rect": [
+        630,
+        634,
+        16,
+        48
+      ],
+      "pivot": [
+        8,
+        48
+      ],
+      "frames": 4,
+      "fps": 4,
+      "glow": "#ffb04a",
+      "glowRadius": 10,
+      "glowOffset": [
+        0,
+        -24
+      ]
+    }
+  }
+}
