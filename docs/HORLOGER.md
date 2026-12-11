@@ -1316,29 +1316,34 @@ Sa fiche (`data/raids/horloger_sheets.json`, le monde « CADRAN CENTRAL ») : se
 statistiques (STATISTIQUES › Boss, « RAID L'HORLOGER »).
 
 Les joueurs simulés (`game/raid/bots/TacticSentinelle.cpp`) lisent chaque marque annoncée comme un danger jusqu'à son coup ; à
-midi, ils se répartissent une **place par case sûre** (et tiennent les autres cases pour un danger qu'on ne bloque pas), puis
-frappent la Sentinelle découverte. Dans le Cadran, ils traversent les salles instables sous toutes les règles.
+midi, ils se répartissent une **place par case sûre** (et tiennent les autres cases pour un danger qu'on ne bloque pas) : d'abord
+un joueur par case, la case la plus loin du groupe en premier, puis les autres ; l'heure d'avant midi, un joueur se place dans
+chaque groupe de cases (une case sûre y sera tirée) ; puis ils frappent la Sentinelle découverte. Dans le Cadran, ils
+traversent les salles instables sous toutes les règles.
 
 ### Mesure
 
 * **Le combat** (le banc des gigaboss, son arène d'essai, 8 joueurs simulés « Expert », sans invincibilité ni secours, 8 départs :
   `COSMIC_GOAT_BENCH=1 COSMIC_GOAT_PARTS=sentinelle COSMIC_GOAT_SEEDS=8 cosmic_tests "raid GOAT bench"`) : **8 victoires sur 8**,
-  en **287 à 403 s (moyenne 340 s, 5,7 min)**, de 15 à 28 morts par partie (21,8 en moyenne) ; ce qui tue d'abord : l'estoc de
+  en **279 à 357 s (moyenne 313 s, 5,2 min)**, de 15 à 28 morts par partie (20,9 en moyenne) ; ce qui tue d'abord : l'estoc de
   la grande aiguille, puis le balayage des aiguilles et le balayage à rebours. Avant le réglage de l'estoc (annoncé 1 s au lieu
-  de 0,8, recharge 4 s au lieu de 3,4, 1 point au lieu de 2), le même banc gagnait aussi 8 fois sur 8, mais avec 21 à 38 morts.
+  de 0,8, recharge 4 s au lieu de 3,4, 1 point au lieu de 2), le même banc gagnait aussi 8 fois sur 8, mais avec 21 à 38 morts ;
+  avant que les joueurs simulés se placent pour midi (ci-dessous), en 287 à 403 s (moyenne 340 s).
 * **Le monde** (`horloger cadran simulated raid`, 8 joueurs simulés invincibles « Confirmé », trois graines d'instance) : les
   dix salles instables sous toutes leurs règles, les dix embuscades, les onze missions (réparation 100 %), le portail et le
   vestiaire, puis la Sentinelle tombe ; le Dôme la dit « tombée ».
 
   | Graine (`COSMIC_CADRAN_SEED`) | Arène atteinte | Sauvetages du test | La Sentinelle tombe après |
   |---|---|---|---|
-  | 2026 | 31,7 min de jeu | 544 | 311 s |
-  | 7 | 33,3 min | 664 | 315 s |
-  | 1234567 | 26,8 min | 430 | 275 s |
+  | 2026 | 31,7 min de jeu | 546 | 311 s |
+  | 7 | 33,3 min | 660 | 281 s |
+  | 1234567 | 26,8 min | 426 | 271 s |
 
-* **Midi** (8 joueurs simulés « Expert » invincibles, son arène d'essai) : **midi tenu 4 fois sur 4**, chaque fois remise à
-  l'heure ; elle tombe en 280 s. Annoncé 6 s, midi n'était jamais tenu (un joueur à 150 px/s ne traversait pas un groupe de
-  cases à temps) : d'où ses **10 s**.
+* **Midi** (8 joueurs simulés « Expert » invincibles, son arène d'essai, `raid Sentinelle: 8 simulated players`) : **midi tenu
+  3 fois sur 4**, chaque fois remise à l'heure ; elle tombe en 272 s. Annoncé 6 s, midi n'était jamais tenu (un joueur à
+  150 px/s ne traversait pas un groupe de cases à temps) : d'où ses **10 s**. Ensuite, les joueurs simulés envoyés case par
+  case dans l'ordre du cadran ne le tenaient qu'une fois sur 5 (les plus proches partaient tous vers les cases proches, la
+  plus loin restait vide) : d'où la case la plus loin d'abord et un joueur dans chaque groupe de cases l'heure d'avant.
 
 ### Versions
 

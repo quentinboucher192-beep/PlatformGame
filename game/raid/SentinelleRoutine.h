@@ -95,6 +95,8 @@ public:
     Rect cellRect(int k) const;   // the cell's column on the floor (its whole height over the floor up to the vault)
     Rect cellFloor(int k) const;  // the floor of the cell (where a player holds it)
     const std::vector<int>& safeCells() const { return safe_; }
+    /// The safe cells of a noon in this phase: one in each group of cellCount() / safeCount() cells.
+    int safeCount() const { return safeFor(); }
     /// The safe cells held now and those needed (fewer players: as many as players).
     int cellsHeld() const { return heldNow_; }
     int cellsNeeded() const { return needNow_; }

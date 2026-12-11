@@ -5,8 +5,11 @@
 //   her lance (readCommon);
 // * the hour announced by its numeral: its places (the brambles under each player, the frost on the pack, the memory where
 //   they stood, the same hour again) left before it strikes;
-// * noon: every cell of the dial but the safe ones a blow no shield stops; a place on each safe cell (on its floor), as
-//   many players a cell as the group has; once she is put back on time, everyone on her.
+// * noon: every cell of the dial but the safe ones a blow no shield stops; a place on each safe cell (on its floor), the
+//   cell farthest from the group first (its nearest player sent there before any other), then as many players a cell as the
+//   group has; once she is put back on time, everyone on her;
+// * the hour before noon: one player in each group of cells (a safe cell is drawn in each), never the whole group at one
+//   end of the dial when the cells light up.
 //
 // A tactic never acts: the simulated players answer with their frames.
 
@@ -65,21 +68,39 @@ public:
             int players = 0;
             for (int i = 0; i < w.teamSize(); ++i)
                 players += w.member(i).presence == GameWorld::Presence::Playing && w.playerAt(i).alive() ? 1 : 0;
-            // Every player a place (as many a cell as the group has, rounded up): only a safe cell is spared.
+            // Every player a place (as many a cell as the group has, rounded up): only a safe cell is spared. Every cell
+            // held is what puts her back on time: first one player a cell, the cell whose nearest player is farthest first
+            // (the nearest ones otherwise all go to the nearest cells), then the others.
             const int cells = std::max(1, static_cast<int>(safe.size()));
             const int per = std::max(1, (players + cells - 1) / cells);
+            const auto farFromAll = [&](int c) {
+                const Vec2 at = rt->cellFloor(c).bottomCenter();
+                float best = 1e30f;
+                for (int i = 0; i < w.teamSize(); ++i)
+                    if (w.member(i).presence == GameWorld::Presence::Playing && w.playerAt(i).alive())
+                        best = std::min(best, (w.playerAt(i).feet() - at).length());
+                return best;
+            };
+            std::vector<int> order(safe.begin(), safe.end());
+            std::stable_sort(order.begin(), order.end(), [&](int a, int c) { return farFromAll(a) > farFromAll(c); });
             for (int c = 0; c < rt->cellCount(); ++c) {
                 const bool isSafe = std::find(safe.begin(), safe.end(), c) != safe.end();
                 if (isSafe) {
                     const Rect f = rt->cellFloor(c);
+                    const int rank = static_cast<int>(std::find(order.begin(), order.end(), c) - order.begin());
                     Station st;
                     st.plate = {f.x + 48.0f, f.bottom() - 64.0f, f.w - 96.0f, 64.0f};
-                    st.need = per;
-                    st.priority = 60;
+                    st.need = 1;
+                    st.priority = 80 - rank;
                     st.always = false;
                     st.now = true;
                     st.label = "Case sûre";
                     v.stations.push_back(st);
+                    if (per > 1) {
+                        st.need = per - 1;
+                        st.priority = 60;
+                        v.stations.push_back(st);
+                    }
                     continue;
                 }
                 Danger d;
@@ -93,6 +114,23 @@ public:
             v.phase = "Midi : tenir les cases sûres du cadran (" + std::to_string(rt->cellsHeld()) + " / " + std::to_string(rt->cellsNeeded()) + ")";
         } else if (v.exposed || gb.exposedLeft() > 0.0f) {
             v.phase = "Remise à l'heure : tous sur la Sentinelle";
+        } else if (rt->hoursToNoon() <= 1) {
+            // Noon is the next hour: one player in each group of cells (its whole floor: whoever stands in it keeps it).
+            const int groups = std::max(1, rt->safeCount());
+            const int group = std::max(1, rt->cellCount() / groups);
+            for (int k = 0; k < groups; ++k) {
+                const int first = group * k, last = k == groups - 1 ? rt->cellCount() - 1 : group * (k + 1) - 1;
+                const Rect a = rt->cellFloor(first), b2 = rt->cellFloor(last);
+                Station st;
+                st.plate = {a.x + 48.0f, a.bottom() - 64.0f, b2.right() - a.x - 96.0f, 64.0f};
+                st.need = 1;
+                st.priority = 20;
+                st.always = false;
+                st.now = true;
+                st.label = "Avant midi";
+                v.stations.push_back(st);
+            }
+            v.phase = "Avant midi : un joueur dans chaque groupe de cases";
         } else {
             v.phase = rt->nextHour() ? std::string("L'heure ") + SentinelleRoutine::numeral(rt->nextHour()) + " : quitter ses marques"
                                      : "Frapper la Sentinelle, passer derrière ses aiguilles";

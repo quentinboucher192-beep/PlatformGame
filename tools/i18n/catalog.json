@@ -9296,6 +9296,18 @@
    ]
   },
   {
+   "fr": "Avant midi",
+   "where": [
+    "game/raid/bots/TacticSentinelle.cpp"
+   ]
+  },
+  {
+   "fr": "Avant midi : un joueur dans chaque groupe de cases",
+   "where": [
+    "game/raid/bots/TacticSentinelle.cpp"
+   ]
+  },
+  {
    "fr": "Avant publication, sceaux, stations de pouvoirs et note de difficulté sont recalculés comme pour les niveaux générés.",
    "where": [
     "data/news/changelog.json"
