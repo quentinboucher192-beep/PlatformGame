@@ -1,0 +1,55 @@
+{
+  "format": "cosmic.enemy",
+  "id": "pelerin_aiguille",
+  "name": "Aiguille du Pèlerin",
+  "description": "Une aiguille de l'auréole du Pèlerin, suspendue au bout de sa course avant de revenir vers lui par le même chemin. Frappée pendant qu'elle est suspendue, elle lui est renvoyée : elle le blesse au lieu de blesser les joueurs, et assez d'aiguilles renvoyées d'une même volée le désaccordent.",
+  "family": "turret",
+  "animation": "animations/pelerin_aiguille.json",
+  "size": [
+    40,
+    40
+  ],
+  "scale": 1.5,
+  "hp": 1.4,
+  "contactDamage": 0,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 2000,
+  "attackRange": 0,
+  "loseRange": 4000,
+  "needsLineOfSight": false,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 0,
+  "hopVelocity": 0,
+  "attacks": [],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": []
+  },
+  "light": {
+    "color": "#f0c8ff",
+    "radius": 60
+  },
+  "sounds": {
+    "hurt": "sounds/shield_block.wav",
+    "death": "sounds/story_tick.wav",
+    "alert": ""
+  },
+  "raid": "horloger"
+}

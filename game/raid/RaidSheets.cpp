@@ -333,6 +333,20 @@ void buildGigaboss(GigabossSheet& s, const Json& e, const ContentDatabase& conte
             }
             s.weak.push_back(std::move(w));
         }
+        // Weak points that are not stuck to it (no spot: the Pèlerin's hanging hands, struck far from it): the rules'
+        // weakEnemy, named without a count.
+        if (s.weak.empty() && !rules->weakEnemy.empty()) {
+            SheetWeakPoint w;
+            w.enemy = rules->weakEnemy;
+            if (const EnemyDefinition* d = content.enemy(w.enemy)) {
+                w.name = d->name;
+                w.description = d->description;
+            } else {
+                problem("point faible introuvable : " + w.enemy);
+                w.name = w.enemy;
+            }
+            s.weak.push_back(std::move(w));
+        }
         // A guardian bared whole (la Sentinelle: no weak point comes out of her) says how in its rules (« bare »).
         if (const auto it = r.find("bare"); it != r.end() && it->is_string()) s.bare = it->get<std::string>();
         if (s.weak.empty() && s.bare.empty()) problem("aucun point faible");

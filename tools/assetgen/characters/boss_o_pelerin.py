@@ -588,8 +588,22 @@ def fx_strips():
     return [(lab, strip([f for c in clips for f in frames_of(img, meta, FW, FH, c)])) for lab, clips in names]
 
 
+def fight_animations(meta):
+    """Its fight's small enemy, drawn with its effects sheet (no frame of its own): a hand of its halo hanging at the end of
+    its flight (data/enemies/pelerin_aiguille.json: struck, it is sent back to him). Its pivot in its middle."""
+    def clip(name, **over):
+        c = {k: v for k, v in meta[name].items() if k != "next"}
+        c.update(over)
+        return c
+    needle_ = {"texture": "sprites/enemies/%s_fx.png" % NAME, "frameWidth": FW, "frameHeight": FH, "pivot": [FW // 2, FH // 2 + 20],
+               "clips": {"idle": clip("aiguille", fps=8, loop=True), "hurt": clip("aiguille_retour", fps=16, loop=False),
+                         "death": clip("marque_envers", fps=14, loop=False)}}
+    return [("animations/%s_aiguille.json" % NAME, (K.dumps(needle_) + "\n").encode())]
+
+
 def outputs():
-    return boss_outputs(NAME, draw, CLIPS, PARTS, ALIASES, [("%s_fx" % NAME, fx_frames(), FW, FH, [FW // 2, FH])])
+    fx = fx_frames()
+    return boss_outputs(NAME, draw, CLIPS, PARTS, ALIASES, [("%s_fx" % NAME, fx, FW, FH, [FW // 2, FH])]) + fight_animations(fx[1])
 
 
 PICKS = [("Repos", idle()[0]), ("Il glisse", move()[2]), ("Bâton levé", frappe_tele()[3]), ("Coup de bâton", frappe()[1]),

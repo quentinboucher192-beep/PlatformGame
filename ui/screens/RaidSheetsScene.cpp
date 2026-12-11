@@ -683,7 +683,8 @@ private:
             }
             Card weak{"Points faibles", "À nu " + num(g.exposed) + " s · dégâts × " + num(g.exposedMult, 2), Color{255, 120, 150, 230}, {}, {}, {}, {}};
             for (const raid::SheetWeakPoint& p : g.weak) {
-                weak.lines.push_back({std::to_string(p.count) + " × " + p.name, kPeach, FontFace::Bold});
+                // Not stuck to it (no count: the Pèlerin's hanging hands): its name alone.
+                weak.lines.push_back({p.count > 0 ? std::to_string(p.count) + " × " + p.name : p.name, kPeach, FontFace::Bold});
                 if (!p.description.empty()) weak.lines.push_back({p.description, text});
             }
             if (g.weak.empty() && !g.bare.empty()) weak.lines.push_back({g.bare, text});  // L'Horloger: bared whole (la Sentinelle)
