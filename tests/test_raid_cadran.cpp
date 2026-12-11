@@ -20,6 +20,7 @@
 #include "engine/audio/AudioSystem.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/content/ContentDatabase.h"
+#include "game/enemies/Enemy.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/gameplay/entities/ClockworkEntities.h"
@@ -224,6 +225,46 @@ TEST_CASE("horloger cadran: its rooms change rule as their dial says — each ru
     const std::vector<int> a = rulesOver(s, 11, 30), a2 = rulesOver(s, 11, 30), c = rulesOver(s, 12, 30);
     CHECK(a == a2);
     CHECK(a != c);
+}
+
+TEST_CASE("horloger cadran: its unstable rooms never bring a slain enemy back — a minute of rule changes (fast, slow, frozen, the right hour) and they stay slain") {
+    // HORLOGER_REVISION 2 (docs/HORLOGER.md §17): the Horloger's foes are finite; a room's dial (H18) switches its fields and
+    // its hourglass, never its ambush. Every enemy of the ten rooms brought in and slain, then five rule changes a room.
+    Svc s;
+    const Branch& b = cadran();
+    RaidRun run(s.ws(), b, kMaxInstancePlayers);
+    run.setQuiet(true);
+    run.setRuleSeed(7);
+    CHECK(run.begin(0, 1));
+    GameWorld& w = run.world();
+    CHECK(w.finiteFoes());
+    std::vector<EnemySpawnEntity*> slain;
+    for (const auto& ent : w.entities()) {
+        auto* es = dynamic_cast<EnemySpawnEntity*>(ent.get());
+        if (!es) continue;
+        bool inRoom = false;
+        for (const RuleRoom& room : run.rules().instability) inRoom = inRoom || room.rect.contains(es->spawnFeet() - Vec2{0.0f, 1.0f});
+        if (!inRoom) continue;
+        if (!es->enemy(w)) es->respawn(w, false);
+        if (Enemy* e = es->enemy(w)) {
+            e->kill(w);
+            slain.push_back(es);
+        }
+    }
+    CHECK(slain.size() >= 30);  // ten ambushes of several waves
+    const auto f = seats(1);
+    std::vector<RaidRun::RuleView> before = run.ruleRooms();
+    int changes = 0;
+    for (int k = 0; k < 60 * kSimHz; ++k) {
+        run.step(f.data(), static_cast<int>(f.size()), 0);
+        const std::vector<RaidRun::RuleView> now = run.ruleRooms();
+        for (size_t r = 0; r < now.size() && r < before.size(); ++r) changes += now[r].now != before[r].now ? 1 : 0;
+        before = now;
+    }
+    CHECK(changes >= 30);
+    int back = 0;
+    for (EnemySpawnEntity* es : slain) back += es->enemyAlive(w) || !es->slain(w) ? 1 : 0;
+    CHECK(back == 0);
 }
 
 TEST_CASE("horloger cadran: repaired, every room is back at the right hour — at once for the rooms loaded, from the start when it was already") {

@@ -1468,7 +1468,8 @@ partir du troisième étage, trois au cinquième (30 mini-boss en tout) ; jamais
 
 Dans les missions : clés (renforts) — **écho de la Sentinelle Prime** et drone, puis fouisseur, éclat stellaire et
 bombardier ; plaques — **écho du Forgeron Primordial** et éclat stellaire, puis fouisseur, drone et bombardier ; défenses —
-quatre vagues en boucle, l'**écho de la Sentinelle Prime** dans la troisième ; le grand cadran — la **Sentinelle Prime** dans
+quatre vagues, chacune une fois (4 × 14 s couvrent les 40 s d'un pressoir et les 50 s du grand cadran, §17), l'**écho de la
+Sentinelle Prime** dans la troisième ; le grand cadran — la **Sentinelle Prime** dans
 sa troisième vague ; pièces — gardées par la **Sentinelle Prime** (2e étage) et l'**écho du Forgeron Primordial** (3e étage) ;
 les escaliers gardés par des fouisseurs, des fleurs de cendre, des drones, des éclats et des bombardiers.
 
@@ -1555,16 +1556,29 @@ traversent les salles instables sous toutes les règles.
   en **279 à 357 s (moyenne 313 s, 5,2 min)**, de 15 à 28 morts par partie (20,9 en moyenne) ; ce qui tue d'abord : l'estoc de
   la grande aiguille, puis le balayage des aiguilles et le balayage à rebours. Avant le réglage de l'estoc (annoncé 1 s au lieu
   de 0,8, recharge 4 s au lieu de 3,4, 1 point au lieu de 2), le même banc gagnait aussi 8 fois sur 8, mais avec 21 à 38 morts ;
-  avant que les joueurs simulés se placent pour midi (ci-dessous), en 287 à 403 s (moyenne 340 s).
-* **Le monde** (`horloger cadran simulated raid`, 8 joueurs simulés invincibles « Confirmé », trois graines d'instance) : les
-  dix salles instables sous toutes leurs règles, les dix embuscades, les onze missions (réparation 100 %), le portail et le
-  vestiaire, puis la Sentinelle tombe ; le Dôme la dit « tombée ».
+  avant que les joueurs simulés se placent pour midi (ci-dessous), en 287 à 403 s (moyenne 340 s). Les mêmes chiffres après les
+  étages et les ennemis comptés (§17) : son arène n'a qu'un étage, et elle n'appelle aucun renfort.
+* **Le monde** (`horloger cadran simulated raid`, 8 joueurs simulés « Confirmé », trois graines d'instance) : les dix salles
+  instables sous toutes leurs règles, les dix embuscades, les onze missions (réparation 100 %), le portail et le vestiaire, puis
+  la Sentinelle tombe ; le Dôme la dit « tombée ». **Qui peuvent tomber** (`COSMIC_HORLOGER_BENCH=1 COSMIC_HORLOGER_MORTAL=1`,
+  relevés par les leurs), avant et après les étages et les ennemis comptés (§17) :
 
-  | Graine (`COSMIC_CADRAN_SEED`) | Arène atteinte | Sauvetages du test | La Sentinelle tombe après |
-  |---|---|---|---|
-  | 2026 | 31,7 min de jeu | 546 | 311 s |
-  | 7 | 33,3 min | 660 | 281 s |
-  | 1234567 | 26,8 min | 426 | 271 s |
+  | Graine (`COSMIC_CADRAN_SEED`) | Règles | Arène atteinte | La Sentinelle tombe après | Le monde en tout | Sauvetages du test |
+  |---|---|---|---|---|---|
+  | 2026 | avant (`HORLOGER_REVISION` 1) | 41,0 min de jeu | 284 s | 45,7 min | 726 |
+  | 2026 | après (`HORLOGER_REVISION` 2) | 43,8 min | 302 s | **48,8 min** | 708 |
+  | 7 | avant | 45,8 min | 286 s | 50,6 min | 835 |
+  | 7 | après | 48,2 min | 334 s | **53,8 min** | 1100 |
+  | 1234567 | avant | 62,1 min | 272 s | 66,6 min | 894 |
+  | 1234567 | après | 46,1 min | 290 s | **50,9 min** | 783 |
+
+  Après, les trois graines finissent le monde, la Sentinelle comprise, entre 48,8 et 53,8 min : dans la cible (45 à 60 min),
+  sans réglage du générateur. Les ennemis comptés resserrent les écarts (la graine 1234567 perdait un quart d'heure aux
+  renforts sans fin des clés et des plaques) ; ne viser que son étage rallonge un peu les autres (il faut aller chercher chaque
+  ennemi à son étage). **Invincibles**, la graine 2026 : avant, l'arène en 31,7 min (546 sauvetages, la Sentinelle tombée
+  après 311 s) ; après, en 30,8 min (509 sauvetages, 281 s). Avant ces règles, invincibles, les graines 7 et 1234567 :
+  33,3 min (660, 281 s) et 26,8 min (426, 271 s). Les salles instables ne relèvent aucun ennemi (leur cadran change leurs
+  champs et leur sablier, jamais leur embuscade : `horloger cadran: its unstable rooms never bring a slain enemy back`).
 
 * **Midi** (8 joueurs simulés « Expert » invincibles, son arène d'essai, `raid Sentinelle: 8 simulated players`) : **midi tenu
   3 fois sur 4**, chaque fois remise à l'heure ; elle tombe en 272 s. Annoncé 6 s, midi n'était jamais tenu (un joueur à
@@ -1574,14 +1588,14 @@ traversent les salles instables sous toutes les règles.
 
 ### Versions
 
-`kSimulationVersion` (23), `kCoopSimulationVersion` (6), `kRankingGeneration` (9), `TITAN_REVISION`, `HORLOGER_REVISION` (1) et
-les empreintes de référence ne changent pas : le Cadran et son combat sont nouveaux, les autres mondes sont les mêmes à l'octet
+`kSimulationVersion` (23), `kCoopSimulationVersion` (6), `kRankingGeneration` (9), `TITAN_REVISION`, `HORLOGER_REVISION` (2 depuis
+les étages et les ennemis comptés, §17 : le Cadran ne la change pas) et les empreintes de référence ne changent pas : le Cadran et son combat sont nouveaux, les autres mondes sont les mêmes à l'octet
 (le nouveau champ `instability` n'existe que dans le Cadran ; le cadran H18 gagne `setEntries`, appelé seulement pour ses
 salles ; la pastille des règles n'est que de l'affichage). Le Cadran a sa propre révision de monde
 (`WORLD_REVISIONS["cadran"]` = 1) ; l'arène d'essai de la Sentinelle `TRIAL_REVISION` 1. Aucune migration : le serveur garde le
 même schéma ; son catalogue `server/src/raidHorloger.json` (régénéré) contient le Cadran et **se déploie avec le jeu**. Fichiers
 générés à jour : `data/assets/code_refs.json`, `server/src/enemyFormat.json`, le catalogue des textes ; le compte des boss à
-parties de `tests/test_hitparts.cpp` passe à 54 (avec le Pèlerin).
+parties de `tests/test_hitparts.cpp` passe à 55 (avec le Pèlerin et l'Innommé).
 
 ### Tests
 
@@ -1593,10 +1607,11 @@ tactique ; 8 joueurs simulés la battent en tenant midi ; sa fiche et ses pannea
 anglais). `tests/test_raid_cadran.cpp` : le Cadran (onze missions pesant 100 %, dix embuscades, dix salles instables et leurs
 mécanismes, sa grande aiguille, son arène) ; l'ordre des règles est une permutation, le même pour la même graine ; ce que dit
 la pastille est ce que font les mécanismes (graines 0, 7 et 1234567, deux parties la même empreinte, deux graines différentes
-non) ; à la réparation, l'heure juste partout ; le raid simulé du Cadran jusqu'à la chute de la Sentinelle
+non) ; une minute de changements de règle ne relève aucun ennemi tué de ses salles ; à la réparation, l'heure juste partout ;
+le raid simulé du Cadran jusqu'à la chute de la Sentinelle
 (`COSMIC_CADRAN_SEED`). `tests/test_raid_horloger.cpp` : la Serre, le Glacier, la Forge, les Ruines et le Cadran ouverts dans
-le catalogue et le Dôme, le Cadran atteint étage par étage, le bestiaire des cinq (`raid_sentinelle.py` ne compte pas comme
-raid 1).
+le catalogue et le Dôme, le Cadran atteint étage par étage, le bestiaire des cinq (`raid_sentinelle.py` et `raid_montee.py` ne
+comptent pas comme raid 1). `tests/test_horloger_floors.cpp` : les défenses du Cadran couvertes par leurs vagues, ses cinq étages.
 `tests/test_raid_goat.cpp` : la Sentinelle au banc des gigaboss. `server/test/raidHorloger.test.ts` : le
 catalogue du Cadran, le Dôme et l'entrée, la majorité des missions, la chute de la gardienne une fois pour tous ; réparé et sa
 gardienne tombée, le Cadran compte parmi les six gardiens de la route finale et dans l'ordre de réparation des phases de
