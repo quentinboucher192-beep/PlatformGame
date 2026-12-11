@@ -21,8 +21,8 @@ import {
     repairedIn,
     worldCatalog,
 } from "../src/raidHorlogerCatalog";
-import { worldBossPackFor } from "../src/raidHorloger";
-import { catalogById, levelHashOf, lockOpenIn, maskOfIds, reachableIn, stateMaskOf, type Catalog } from "../src/raidMap";
+import { bossReportProblem, fallenCount, innommeState, worldBossPackFor, worldMasks } from "../src/raidHorloger";
+import { catalogById, doneOf, levelHashOf, lockOpenIn, maskOfIds, outcomeOf, reachableIn, stateMaskOf, type Catalog } from "../src/raidMap";
 import { timesOf } from "../src/raids";
 import { api, registerPlayer, seedAll, type TestPlayer } from "./helpers";
 
@@ -513,5 +513,122 @@ describe("raid 2: L'Horloger, la Forge en Boucle", () => {
         expect(fallen.body.data.worlds.find((w: { part: string }) => w.part === "horloger_forge").boss).toMatchObject({ state: "tombe", health: 0 });
         expect(fallen.body.data.worlds[0].boss.state).toBe("endormi");
         expect(fallen.body.data.final).toMatchObject({ open: false, fallen: 1 });
+    });
+});
+
+describe("raid 2: L'Horloger, la Montée vers l'atelier et l'Innommé", () => {
+    const FINAL = worldCatalog("horloger_montee")!;
+    const finalArena = FINAL.zones.find((z) => z.boss)!.id;
+    const innomme = FINAL.objectives.find((o) => o.role === "gigaboss")!;
+    const sixMapped = WORLD_CATALOGS.length >= HORLOGER.worlds.length;
+
+    /** Every objective of a world accepted (repaired, its guardian fallen) and its repair at `minute` (the order of repair). */
+    async function fallenWorld(ev: string, c: (typeof WORLD_CATALOGS)[number], minute: number) {
+        for (const o of c.objectives)
+            await env.DB.prepare("INSERT OR IGNORE INTO raid_branch_objectives (event_id, branch, objective_id, instance_id, accepted_at) VALUES (?1, ?2, ?3, NULL, ?4)")
+                .bind(ev, c.id, o.id, iso(minute))
+                .run();
+        await env.DB.prepare("INSERT OR IGNORE INTO horloger_world_repairs (event_id, world, instance_id, repaired_at) VALUES (?1, ?2, NULL, ?3)").bind(ev, c.id, iso(minute)).run();
+    }
+
+    /** A clan's group on the final route: joined through the Dôme's route, its players seated and active. */
+    async function finalInstance(ev: string, c: { players: TestPlayer[] }) {
+        const j = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_montee/join`, { token: c.players[0]!.token, body: {} });
+        expect(j.status, JSON.stringify(j.body)).toBe(200);
+        const inst = j.body.data.instance.id as string;
+        await env.DB.prepare("UPDATE raid_instances SET started_at = ?2, players = ?3 WHERE id = ?1").bind(inst, iso(-25), c.players.length).run();
+        let seat = 0;
+        for (const p of c.players)
+            await env.DB.prepare("INSERT OR REPLACE INTO raid_instance_members (instance_id, player_id, seat, active, joined_at, left_at, seat_from) VALUES (?1, ?2, ?3, 1, ?4, NULL, 0)")
+                .bind(inst, p.id, seat++, iso(-25))
+                .run();
+        const send = (p: TestPlayer, body: Record<string, unknown>) =>
+            api("POST", `${V}/raids/instances/${inst}/reports`, { token: p.token, body: { zone: finalArena, tick: TICK, hash: H1, ...body } });
+        return { inst, send, join: j };
+    }
+
+    it("its catalog: apart from the six worlds (never a guardian counted), two zones — the climb without ambush, the workshop's arena — and l'Innommé's objective", () => {
+        expect(HORLOGER.final).toMatchObject({ id: "horloger_montee", dir: "montee", open: true });
+        expect(WORLD_CATALOGS.some((c) => c.id === FINAL.id)).toBe(false);
+        expect(catalogById(FINAL.id)?.id).toBe(FINAL.id);
+        expect(FINAL.zones.map((z) => z.id)).toEqual([1, 2]);
+        expect(FINAL.objectives.filter((o) => o.role === "ambush")).toEqual([]);
+        expect(FINAL.objectives.filter((o) => o.role === "mission")).toEqual([]);
+        expect(innomme).toMatchObject({ zone: finalArena, role: "gigaboss" });
+        // Its objective done never counts as a guardian fallen.
+        const masks = worldMasks(new Map([[FINAL.id, new Set([innomme.id])]]));
+        expect(fallenCount(masks)).toBe(0);
+        expect(innommeState(masks, 1 << innomme.index)).toBe("repousse");
+        expect(innommeState(masks, 0)).toBe("scelle");
+        // Its reports: in its arena, only once the six guardians fell, at a pace a group keeps.
+        expect(bossReportProblem(FINAL, finalArena, 0, 1000, TICK, false)).toContain("scellé");
+        expect(bossReportProblem(FINAL, 1, 0, 1000, TICK, true)).toContain("pas dans cette zone");
+        expect(bossReportProblem(FINAL, finalArena, 0, 1000, TICK, true)).toBe("");
+        expect(bossReportProblem(FINAL, finalArena, 0, BOSS_UNITS, 120, true)).toContain("impossibles");
+        // Its fall is the raid's victory (written once for everyone), as the Cœur's for Asterion.
+        expect(outcomeOf({ ends_at: iso(60) }, new Date().toISOString(), new Map([[FINAL.id, new Set([innomme.id])]]), null).id).toBe("victoire");
+        expect(outcomeOf({ ends_at: iso(-1) }, new Date().toISOString(), new Map(), null).id).toBe("defaite_temps");
+    });
+
+    it("sealed until the six guardians fell: the Dôme says so, entering is refused, the order of repair follows the server's repairs", async () => {
+        const a = await clan("SCEL", 2);
+        const ev = await horlogerEvent([a]);
+        // Two worlds repaired, the Glacier first: the order of l'Innommé's phases.
+        await fallenWorld(ev, GLACIER, -20);
+        await fallenWorld(ev, SERRE, -10);
+        const d = (await api("GET", `${V}/raids/events/${ev}/horloger`, { token: a.players[0]!.token })).body.data;
+        expect(d.order).toEqual(["horloger_glacier", "horloger_serre"]);
+        expect(d.final).toMatchObject({ id: "horloger_montee", open: false, fallen: 2, total: 6, groups: 0, mine: false });
+        expect(d.innomme).toMatchObject({ open: false, state: "scelle", health: BOSS_UNITS });
+        const j = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_montee/join`, { token: a.players[0]!.token, body: {} });
+        expect(j.status).toBe(409);
+        expect(j.body.error.code).toBe("HORLOGER_FINAL_SEALED");
+        expect(j.body.error.message).toContain("2 / 6");
+        expect(j.body.error.message).not.toContain("prochaine version");
+        expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM raid_instances WHERE event_id = ?1").bind(ev).first<{ n: number }>())?.n).toBe(0);
+    });
+
+    // Once the six worlds have their maps (the next steps of the raid), the whole end: open, entered, fought by every group.
+    it.skipIf(!sixMapped)("the six guardians fallen: the route opens, each group's own instance with the order of repair; l'Innommé's health shared, pushed back once for everyone", async () => {
+        const a = await clan("FINA", 2);
+        const b = await clan("FINB", 2);
+        const ev = await horlogerEvent([a, b]);
+        // Repaired in the reverse order of the hours (le Cadran first).
+        const ordered = [...WORLD_CATALOGS].reverse();
+        for (let k = 0; k < ordered.length; ++k) await fallenWorld(ev, ordered[k]!, -30 + k);
+        const order = ordered.map((c) => HORLOGER.worlds.findIndex((w) => w.id === c.id));
+        const d = (await api("GET", `${V}/raids/events/${ev}/horloger`, { token: a.players[0]!.token })).body.data;
+        expect(d.final).toMatchObject({ open: true, fallen: 6 });
+        expect(d.innomme).toMatchObject({ open: true, state: "ouvert", health: BOSS_UNITS });
+        expect(d.order).toEqual(ordered.map((c) => c.id));
+        const A = await finalInstance(ev, a);
+        const B = await finalInstance(ev, b);
+        expect(A.join.body.data.instance).toMatchObject({ branch: "horloger_montee", level: "raid:horloger_montee", group: 1, order });
+        expect(B.inst).not.toBe(A.inst);
+        // Its shared health: the largest part of each instance kept, the others' part given by the relay.
+        for (const p of a.players) expect((await A.send(p, { kind: "world_boss", damage: 6000 })).status).toBe(200);
+        for (const p of a.players) await A.send(p, { kind: "world_boss", damage: 3000, tick: TICK + 10 });
+        expect((await env.DB.prepare("SELECT damage FROM horloger_boss_damage WHERE instance_id = ?1").bind(A.inst).first<{ damage: number }>())?.damage).toBe(6000);
+        expect((await worldBossPackFor(env.DB, ev, FINAL.id, B.inst)) & 0xffff).toBe(6000);
+        const mid = (await api("GET", `${V}/raids/events/${ev}/horloger`, { token: b.players[0]!.token })).body.data;
+        expect(mid.innomme).toMatchObject({ state: "ouvert", health: BOSS_UNITS - 6000 });
+        expect(mid.final).toMatchObject({ groups: 2, mine: true });
+        // Never by an objective report.
+        for (const p of a.players) expect((await A.send(p, { kind: "objective", objective: innomme.id })).body.data.status).toBe("rejected");
+        // The other group's part reaches its whole health: pushed back once, for everyone; the raid won.
+        for (const p of b.players) await B.send(p, { kind: "world_boss", damage: 4500, hash: H2 });
+        const falls = await env.DB.prepare("SELECT instance_id FROM horloger_boss_falls WHERE event_id = ?1 AND world = ?2").bind(ev, FINAL.id).all<{ instance_id: string }>();
+        expect(falls.results).toEqual([{ instance_id: B.inst }]);
+        expect((await stateMaskOf(env.DB, ev, FINAL.id)) & (1 << innomme.index)).not.toBe(0);
+        const told = await env.DB.prepare("SELECT COUNT(*) AS n FROM raid_world_journal WHERE event_id = ?1 AND code = 'horloger_innomme_pushed'").bind(ev).first<{ n: number }>();
+        expect(told?.n).toBe(1);
+        const after = (await api("GET", `${V}/raids/events/${ev}/horloger`, { token: a.players[0]!.token })).body.data;
+        expect(after.innomme).toMatchObject({ state: "repousse", health: 0 });
+        expect(outcomeOf({ ends_at: iso(60) }, new Date().toISOString(), await doneOf(env.DB, ev), null).id).toBe("victoire");
+        // Frozen once pushed back; nobody enters any more.
+        expect((await A.send(a.players[0]!, { kind: "world_boss", damage: 9000, tick: TICK + 20 })).body.data.status).toBe("frozen");
+        const late = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_montee/join`, { token: a.players[1]!.token, body: {} });
+        expect(late.status).toBe(409);
+        expect(late.body.error.code).toBe("HORLOGER_INNOMME_PUSHED");
     });
 });

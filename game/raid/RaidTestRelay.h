@@ -60,6 +60,9 @@ struct RelayedTestConfig {
     /// Raid 2 (docs/HORLOGER.md): the world's state the test starts from (its missions done in the session's earlier tests:
     /// raid::localMasks); a local test only (never relayed).
     uint32_t state = 0;
+    /// Raid « L'Horloger », the final route: the worlds in the order the session repaired them (l'Innommé's phases:
+    /// raid::localOrder); a local test only (never relayed).
+    std::vector<int> order;
 
     std::string mode() const { return fullRaid ? "raid" : "zone"; }
     /// The `config` object of POST /admin/raid-tests (its keys only).

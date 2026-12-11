@@ -376,6 +376,9 @@ struct RaidEntry {
     int startZone = 0;
     bool spectator = false;
     bool finished = false;  // §42: their group finished its branch before the seven: they watch the other groups
+    /// Raid « L'Horloger », the final route: the worlds in the order they were repaired (the server's, its join answer's
+    /// `instance.order`: their index in the order of the hours), l'Innommé's phases on every computer of the instance.
+    std::vector<int> order;
 };
 /// 2.75: the instance a join answered (POST …/join, …/retake): its fields, as RaidEntry keeps them.
 inline void readRaidEntry(RaidEntry& e, const Json& data) {
@@ -387,6 +390,9 @@ inline void readRaidEntry(RaidEntry& e, const Json& data) {
     e.startZone = jget<int>(i, "start_zone", 0);
     e.spectator = jget<bool>(data, "spectator", false);
     e.finished = jget<bool>(data, "finished", false);  // §42
+    e.order.clear();
+    for (const auto& k : i.value("order", Json::array()))
+        if (k.is_number_integer() && k.get<int>() >= 0 && k.get<int>() < 6) e.order.push_back(k.get<int>());
 }
 /// The combat of a raid instance (up to 8 players in lockstep), in place of the current screen.
 std::unique_ptr<Scene> makeRaidGame(GameServices& g, RaidEntry entry);

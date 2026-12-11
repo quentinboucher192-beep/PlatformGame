@@ -1,0 +1,40 @@
+{
+ "id": "essai_innomme",
+ "revision": 1,
+ "raid": "horloger",
+ "branch": "innomme",
+ "name": "ESSAI · ATELIER DE L'HORLOGER",
+ "gigaboss": "L'Innommé",
+ "start_zone": 1,
+ "generators_needed": 0,
+ "lock_texts": {},
+ "comment": "Written by tools/levelgen/raid_montee.py: the trial arena of the Nameless (the workshop and its arena), next to the final route's. Never edit by hand.",
+ "zones": [
+  {
+   "id": 1,
+   "name": "Arène d'essai de l'Innommé",
+   "sub": "GIGABOSS · L'Innommé",
+   "x": 0,
+   "y": 0,
+   "level": "zone_1.json",
+   "inside": "L'atelier de l'Horloger et l'arène de l'Innommé : son combat seul, pour les tests et les joueurs simulés",
+   "event": "",
+   "secret": false,
+   "boss": true,
+   "groups_required": 1,
+   "minutes": 0
+  }
+ ],
+ "edges": [],
+ "objectives": [
+  {
+   "id": "innomme",
+   "index": 0,
+   "zone": 1,
+   "label": "Repousser l'Innommé",
+   "optional": false,
+   "role": "gigaboss",
+   "pair": ""
+  }
+ ]
+}

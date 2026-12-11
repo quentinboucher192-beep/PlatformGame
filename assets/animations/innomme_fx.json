@@ -1,0 +1,14 @@
+{
+  "texture": "sprites/enemies/innomme_fx.png",
+  "frameWidth": 96,
+  "frameHeight": 64,
+  "pivot": [48, 64],
+  "clips": {
+    "effacement": {"row": 0, "count": 6, "fps": 10, "loop": false},
+    "mecanisme": {"row": 0, "count": 4, "start": 6, "fps": 8, "loop": true},
+    "mecanisme_efface": {"row": 1, "count": 4, "fps": 8, "loop": true},
+    "lois": {"row": 1, "count": 6, "start": 4, "fps": 1, "loop": false},
+    "fenetre": {"row": 2, "count": 6, "fps": 8, "loop": false},
+    "marque": {"row": 2, "count": 5, "start": 6, "fps": 10, "loop": false}
+  }
+}

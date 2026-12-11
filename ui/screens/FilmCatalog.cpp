@@ -5,6 +5,7 @@
 #include <cctype>
 #include <cmath>
 #include <filesystem>
+#include <map>
 #include <tuple>
 
 #include "engine/core/I18n.h"
@@ -18,6 +19,7 @@
 #include "game/tutorial/Tutorial.h"
 #include "ui/screens/AsterionFilm.h"
 #include "ui/screens/BossStoryScene.h"
+#include "ui/screens/HorlogerFilm.h"
 #include "ui/screens/Navigation.h"
 #include "ui/screens/TutorialScenes.h"
 
@@ -27,6 +29,7 @@ namespace {
 
 constexpr const char* kKindStory = "Histoire de giga-boss";
 constexpr const char* kKindAsterion = "Film d'Asterion";
+constexpr const char* kKindHorloger = "Film de l'Horloger";
 
 std::string lower(std::string s) {
     for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
@@ -109,6 +112,28 @@ std::vector<FilmEntry> filmCatalog(GameServices& g, bool forPlayer) {
         e.thumb = thumb;
         out.push_back(std::move(e));
     }
+    // 2.134: the films of raid 2's end (ui/screens/HorlogerFilm), each in the Collection once this player saw it in the raid.
+    static const std::map<std::string, const char*> kThumbs{{"horloger_innomme_revelation", "ui/films/horloger_innomme_revelation.png"},
+                                                            {"horloger_innomme_apparition", "ui/films/horloger_innomme_apparition.png"},
+                                                            {"horloger_innomme_victoire", "ui/films/horloger_innomme_victoire.png"},
+                                                            {"horloger_innomme_generique", "ui/films/horloger_innomme_generique.png"}};
+    for (const std::string& id : horlogerfilm::ids()) {
+        auto film = horlogerfilm::film(id);
+        if (!film) continue;
+        const bool arrival = id == "horloger_innomme_revelation" || id == "horloger_innomme_apparition";
+        FilmEntry e;
+        e.id = id;
+        e.title = film->title;
+        e.kind = kKindHorloger;
+        e.where = arrival ? "Raid « L'Horloger » : à la première entrée dans l'atelier, en haut de la Montée"
+                          : "Raid « L'Horloger » : quand l'Innommé est repoussé, pour tous les groupes";
+        e.seconds = story::duration(*film);
+        if (const auto t = kThumbs.find(id); t != kThumbs.end()) e.thumb = t->second;  // tools/levelgen/raid_montee.py (thumbs)
+        e.unlocked = !forPlayer || (g.progression.horlogerFilms & horlogerfilm::bit(id)) != 0;
+        e.lock = arrival ? "Se débloque à sa première projection, en haut de la Montée vers l'atelier."
+                         : "Se débloque quand l'Innommé est repoussé.";
+        out.push_back(std::move(e));
+    }
     if (g.trailer && !g.trailer->shots.empty()) {
         FilmEntry e;
         e.id = "trailer";
@@ -144,6 +169,7 @@ std::unique_ptr<Scene> makeFilmScene(GameServices& g, const FilmEntry& e) {
     if (e.id == "asterion_victoire") return asterionfilm::makeVictory(g, false);
     if (e.id == "asterion_balancier") return asterionfilm::makeTeaser(g, asterionfilm::Teaser::Balancier);  // 2.82
     if (e.id == "asterion_tour") return asterionfilm::makeTeaser(g, asterionfilm::Teaser::Tour);
+    if (e.id.rfind("horloger_innomme_", 0) == 0) return horlogerfilm::make(g, e.id);  // 2.134: a replay, nothing written
     if (e.id == "trailer") return makeTrailer(g, false);
     if (e.id == "tutorial") return makeTutorialReplay(g);  // nothing of it is kept (PlayOptions::tutorialReplay)
     return nullptr;

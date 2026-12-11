@@ -2133,6 +2133,30 @@
     "telegraph_dive",
     "telegraph_meteor"
    ],
+   "animations/innomme.json": [
+    "attack",
+    "balayage",
+    "balayage_tele",
+    "death",
+    "eclats",
+    "eclats_tele",
+    "efface",
+    "efface_tele",
+    "hurt",
+    "idle",
+    "move",
+    "roar",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special",
+    "walk"
+   ],
+   "animations/innomme_main.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
    "animations/jardinier.json": [
     "attack",
     "death",

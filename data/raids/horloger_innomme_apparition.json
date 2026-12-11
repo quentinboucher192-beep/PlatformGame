@@ -1,0 +1,39 @@
+{
+ "format": "cosmic.film",
+ "version": 1,
+ "comment": "Written by tools/levelgen/raid_montee.py (write_films): a film of the end of raid 2 (docs/HORLOGER.md): the entity out of time comes out of the dome. Its scenes are in horloger_innomme_scenes.json. Never edit by hand.",
+ "boss": "horloger",
+ "kind": "film",
+ "title": "L'INNOMMÉ",
+ "color": "#ffd27a",
+ "accent": "#c8a0ff",
+ "music": "music/noyau_boss.ogg",
+ "scenes": "raids/horloger_innomme_scenes.json",
+ "shots": [
+  {
+   "scene": "dome",
+   "duration": 7.0,
+   "text": "Derrière les six mondes, sous le dôme de la montre, quelque chose ouvre les yeux."
+  },
+  {
+   "scene": "sortie",
+   "duration": 8.0,
+   "text": "",
+   "titles": [
+    {
+     "t": 2.2,
+     "to": 7.8,
+     "text": "L'INNOMMÉ",
+     "pos": [
+      0.5,
+      0.36
+     ],
+     "width": 0.84,
+     "size": 72,
+     "color": "#c8a0ff",
+     "subtitle": "Le vrai maître de l'Échappement"
+    }
+   ]
+  }
+ ]
+}

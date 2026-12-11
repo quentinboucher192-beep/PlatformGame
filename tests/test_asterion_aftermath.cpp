@@ -340,7 +340,7 @@ TEST_CASE("films list: every film of the game found and played; nothing overlaps
     for (const char* id : {"asterion_film", "asterion_victoire", "asterion_balancier", "asterion_tour", "trailer", "tutorial"})
         CHECK(ids.count(id) == 1);
     CHECK(ids.count("asterion_apres") == 0);  // §43: removed
-    CHECK(all.size() == r.g->stories.all().size() + 6);  // 2.82: the two transition films
+    CHECK(all.size() == r.g->stories.all().size() + 10);  // 2.82: the two transition films; 2.134: the four of raid 2's end
     for (const FilmEntry& e : all) {
         CHECK(!e.title.empty() && !e.kind.empty() && !e.where.empty());
         CHECK(e.tutorial || e.seconds > 4.0f);

@@ -379,6 +379,8 @@ struct HeartShared {
 };
 constexpr int kHeartUnits = 10000;
 constexpr const char* kHeartPart = "coeur";
+/// Raid « L'Horloger »: the final route (« La Montée vers l'atelier ») and its last fight, l'Innommé (docs/HORLOGER.md).
+constexpr const char* kInnommePart = "horloger_montee";
 
 /// The metadata of a level read as raid rules (objective indices resolved in `b`).
 ZoneRules parseZoneRules(const LevelData& level, const Branch& b);

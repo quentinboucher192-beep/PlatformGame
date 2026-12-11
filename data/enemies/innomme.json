@@ -1,0 +1,338 @@
+{
+  "format": "cosmic.enemy",
+  "id": "innomme",
+  "name": "L'Innommé",
+  "description": "Le vrai maître de l'Échappement : une entité hors du temps, une silhouette d'ombre étoilée où flottent des fragments des six mondes, qui déforme ce qui l'entoure. Combat final du raid « L'Horloger », sa vie partagée par tous les groupes : une phase par monde, dans l'ordre où ils ont été réparés (chacune avec la loi de son monde et son objectif), puis il efface les secondes. On ne le tue pas : on le repousse derrière la montre.",
+  "family": "miniboss",
+  "animation": "animations/innomme.json",
+  "size": [
+    220,
+    460
+  ],
+  "scale": 2.5,
+  "hp": 900,
+  "contactDamage": 0,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 1000,
+  "attackRange": 1500,
+  "loseRange": 4000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 280,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "effleurement",
+      "name": "Effleurement de l'ombre",
+      "type": "melee",
+      "damage": 1,
+      "range": 280,
+      "telegraph": 1.1,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 5.0,
+      "telegraphAnim": "balayage_tele",
+      "attackAnim": "balayage",
+      "knockback": 300
+    },
+    {
+      "id": "eclats",
+      "name": "Éclats de mondes",
+      "type": "arc",
+      "damage": 1,
+      "range": 1100,
+      "telegraph": 0.9,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 4.6,
+      "telegraphAnim": "eclats_tele",
+      "attackAnim": "eclats",
+      "projectile": "star_shard",
+      "projectileSpeed": 260,
+      "count": 4,
+      "spread": 24,
+      "gravity": 380,
+      "origin": [
+        0,
+        -380
+      ],
+      "hitEffect": "projectile_burst",
+      "lead": 0.6
+    },
+    {
+      "id": "etoiles",
+      "name": "Étoiles chercheuses",
+      "type": "projectile",
+      "damage": 1,
+      "range": 1200,
+      "telegraph": 0.8,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 5.2,
+      "telegraphAnim": "eclats_tele",
+      "attackAnim": "eclats",
+      "projectile": "void_star",
+      "projectileSpeed": 150,
+      "count": 3,
+      "spread": 30,
+      "homing": 1.6,
+      "homingTime": 1.4,
+      "origin": [
+        0,
+        -360
+      ],
+      "hitEffect": "projectile_burst"
+    },
+    {
+      "id": "chute",
+      "name": "Chute d'étoiles",
+      "type": "rain",
+      "damage": 1,
+      "range": 1500,
+      "telegraph": 1.0,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 6.0,
+      "telegraphAnim": "roar",
+      "attackAnim": "roar",
+      "projectile": "void_star",
+      "projectileSpeed": 170,
+      "count": 8,
+      "spread": 60,
+      "gravity": 220,
+      "rainHeight": 420,
+      "hitEffect": "projectile_burst",
+      "lead": 0.7,
+      "stagger": 0.1
+    },
+    {
+      "id": "derniere_seconde",
+      "name": "La dernière seconde",
+      "type": "rain",
+      "damage": 1,
+      "range": 3000,
+      "telegraph": 1.0,
+      "active": 0.3,
+      "recover": 0.4,
+      "cooldown": 0.0,
+      "telegraphAnim": "roar",
+      "attackAnim": "roar",
+      "projectile": "void_star",
+      "projectileSpeed": 180,
+      "count": 10,
+      "spread": 80,
+      "gravity": 220,
+      "rainHeight": 420,
+      "hitEffect": "projectile_burst",
+      "lead": 0.6,
+      "stagger": 0.08
+    }
+  ],
+  "parts": {
+    "profile": "rig",
+    "roles": {
+      "cœur": {
+        "role": "weak",
+        "damage": 1.5
+      },
+      "tête": {
+        "role": "normal",
+        "damage": 1
+      },
+      "manteau": {
+        "role": "normal",
+        "damage": 1
+      },
+      "bras": {
+        "role": "normal",
+        "damage": 1,
+        "hurtDuring": [
+          "effleurement"
+        ]
+      },
+      "fragments": {
+        "role": "armour",
+        "damage": 0.5
+      },
+      "traîne": {
+        "role": "normal",
+        "damage": 1
+      }
+    }
+  },
+  "partsFromVersion": 17,
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2,
+    "ground_pound": 1.2,
+    "dash": 0.5
+  },
+  "rewards": {
+    "score": 60000,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#b8c8ff",
+    "radius": 300
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/story_gong.wav",
+    "alert": "sounds/story_tock.wav"
+  },
+  "boss": {
+    "title": "L'INNOMMÉ, LE VRAI MAÎTRE DE L'ÉCHAPPEMENT",
+    "phases": [
+      {
+        "name": "La première loi",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "effleurement",
+          "eclats"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "L'Innommé sort du dôme : il prend la loi du premier monde réparé.",
+        "animation": "animations/innomme.json",
+        "lightColor": "#b8c8ff"
+      },
+      {
+        "name": "La deuxième loi",
+        "hpThreshold": 0.86,
+        "attacks": [
+          "effleurement",
+          "eclats"
+        ],
+        "speedMultiplier": 1.02,
+        "cooldownMultiplier": 0.98,
+        "combo": 1,
+        "telegraphMultiplier": 0.98,
+        "enterText": "Il prend la loi du deuxième monde réparé.",
+        "animation": "animations/innomme.json",
+        "lightColor": "#b8c8ff",
+        "enterSound": "sounds/story_gong.wav"
+      },
+      {
+        "name": "La troisième loi",
+        "hpThreshold": 0.72,
+        "attacks": [
+          "effleurement",
+          "eclats",
+          "etoiles"
+        ],
+        "speedMultiplier": 1.04,
+        "cooldownMultiplier": 0.96,
+        "combo": 1,
+        "telegraphMultiplier": 0.96,
+        "enterText": "Son manteau s'ouvre sur des fragments de mondes : il prend la loi du troisième monde réparé.",
+        "animation": "animations/innomme_p2.json",
+        "lightColor": "#d6c2ff",
+        "enterSound": "sounds/story_gong.wav"
+      },
+      {
+        "name": "La quatrième loi",
+        "hpThreshold": 0.58,
+        "attacks": [
+          "effleurement",
+          "eclats",
+          "etoiles"
+        ],
+        "speedMultiplier": 1.06,
+        "cooldownMultiplier": 0.94,
+        "combo": 1,
+        "telegraphMultiplier": 0.94,
+        "enterText": "Il prend la loi du quatrième monde réparé.",
+        "animation": "animations/innomme_p2.json",
+        "lightColor": "#d6c2ff",
+        "enterSound": "sounds/story_gong.wav"
+      },
+      {
+        "name": "La cinquième loi",
+        "hpThreshold": 0.44,
+        "attacks": [
+          "effleurement",
+          "eclats",
+          "etoiles",
+          "chute"
+        ],
+        "speedMultiplier": 1.08,
+        "cooldownMultiplier": 0.92,
+        "combo": 2,
+        "telegraphMultiplier": 0.92,
+        "enterText": "Il se révèle hors du temps : il prend la loi du cinquième monde réparé.",
+        "animation": "animations/innomme_p3.json",
+        "lightColor": "#f0e6ff",
+        "enterSound": "sounds/story_gong.wav"
+      },
+      {
+        "name": "La sixième loi",
+        "hpThreshold": 0.3,
+        "attacks": [
+          "effleurement",
+          "eclats",
+          "etoiles",
+          "chute"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 2,
+        "telegraphMultiplier": 0.9,
+        "enterText": "Il prend la loi du sixième monde réparé.",
+        "animation": "animations/innomme_p3.json",
+        "lightColor": "#f0e6ff",
+        "enterSound": "sounds/story_gong.wav"
+      },
+      {
+        "name": "La dernière seconde",
+        "hpThreshold": 0.16,
+        "attacks": [
+          "effleurement",
+          "etoiles",
+          "chute"
+        ],
+        "speedMultiplier": 1.12,
+        "cooldownMultiplier": 0.88,
+        "combo": 2,
+        "telegraphMultiplier": 0.88,
+        "enterText": "Il efface les secondes : l'Horloger retient la montre de ses quatre bras, protégez les mécanismes !",
+        "animation": "animations/innomme_p3.json",
+        "lightColor": "#ffffff",
+        "enterSound": "sounds/story_gong.wav"
+      }
+    ],
+    "barIcon": "star",
+    "barColor": "#b8c8ff",
+    "finalAttacks": [
+      "derniere_seconde",
+      "derniere_seconde"
+    ],
+    "finalText": "Il retient sa dernière seconde : tenez bon !"
+  },
+  "raid": "horloger"
+}
