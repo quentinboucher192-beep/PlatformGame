@@ -2850,6 +2850,12 @@
    ]
   },
   {
+   "fr": "ADMINISTRATION › Raids : « Annuler l'événement » devient « Supprimer l'événement » — un brouillon est supprimé aussitôt ; un événement à venir l'est avec ses inscriptions, et les inscrits comme les chefs des clans inscrits reçoivent « Événement annulé » avec sa date ; un événement terminé disparaît des listes et de l'historique, les récompenses accordées restent ; impossible pendant qu'il se joue. Annuler un raid de clan le supprime aussi.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Administration › Raids : « Tester Asterion » (administrateurs) lance seul et en local n'importe quelle zone d'une branche du raid, combat de Pyroclast compris, en mode « Invincible (admin) · non classé », avec un nombre de joueurs simulés (2 à 8) pour sa vie et une phase de départ. Un test ne compte jamais : aucun rapport, ni consensus, ni classement, ni récompense ; le serveur refuse tout rapport marqué comme test.",
    "where": [
     "data/news/changelog.json"
@@ -17979,6 +17985,12 @@
    ]
   },
   {
+   "fr": "CLANS › Raids : la carte d'un événement de L'Horloger est la sienne — « Fiches de L'Horloger », son Dôme à la place du titan (un clic l'ouvre pendant l'événement), « Revoir la cinématique » joue « Le Balancier » ; sa fiche, son classement mondial et ses résultats ne parlent plus d'Asterion.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "CLANS › RAIDS › RAIDS TERMINÉS",
    "where": [
     "ui/screens/RaidRecapScene.cpp"
@@ -21703,6 +21715,12 @@
    ]
   },
   {
+   "fr": "Correctif : la chute d'un gardien de l'Horloger ne donne plus le badge de Pyroclast ni les titres d'Asterion.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Correctif : la fiche d'Asterion comptait le Cœur comme une huitième branche (8 branches, 57 zones) ; elle affiche de nouveau les sept branches, leurs 56 zones et leurs 7 antres, le Cœur restant présenté à part.",
    "where": [
     "data/news/changelog.json"
@@ -24918,6 +24936,12 @@
    "fr": "date ISO attendue",
    "where": [
     "server/src/social.ts"
+   ]
+  },
+  {
+   "fr": "Dates des raids en anglais : jours et mois correctement abrégés.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -35604,6 +35628,12 @@
    ]
   },
   {
+   "fr": "Fiches des raids : seulement les boss du raid de l'événement ouvert ; sans événement, un onglet par raid.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Fiches « Où frapper » et éditeur : chaque partie a un contour épais et un motif propre à son rôle (point faible quadrillé, partie normale rayée en long, partie blindée rayée en travers, partie qui blesse à grosses rayures obliques). Elle reste lisible sur un sprite de n'importe quelle couleur, comme la cuisse grise de Titanus. Les légendes gardent les mêmes couleurs et montrent le motif.",
    "where": [
     "data/news/changelog.json"
@@ -43658,6 +43688,12 @@
    ]
   },
   {
+   "fr": "Installateur : attend la fermeture du jeu avant de remplacer ses fichiers, sinon propose de le fermer (plus d'erreur « Accès refusé », code 5).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Installation du niveau d'un salon",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -51583,6 +51619,12 @@
    ]
   },
   {
+   "fr": "Le Dôme de l'Horloger a un bouton « Contributions » : la réparation des six mondes, les missions de chaque joueur, chaque gardien et l'Innommé.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Le Dôme est injoignable pour l'instant.",
    "where": [
     "ui/screens/HorlogerDome.cpp"
@@ -54604,6 +54646,12 @@
    ]
   },
   {
+   "fr": "Le téléchargement de l'installateur s'écrit directement sur le disque : plus de plantage faute de mémoire.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Le ventre affamé",
    "where": [
     "data/enemies/voidworm.json"
@@ -57064,6 +57112,12 @@
    "fr": "Les tentatives ne se commentent que sur les niveaux de la campagne.",
    "where": [
     "server/src/workshop.ts"
+   ]
+  },
+  {
+   "fr": "Les textures inutilisées depuis une minute sont libérées, et une erreur en arrière-plan ne ferme plus le jeu.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -67434,6 +67488,12 @@
    ]
   },
   {
+   "fr": "Ouvrir un dossier ou lancer l'installateur ne fige plus le jeu ; « Autorisez l'installation dans la fenêtre de Windows… » s'affiche pendant l'attente.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Ouvrir un niveau",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -77687,6 +77747,12 @@
    ]
   },
   {
+   "fr": "Raid L'Horloger : ses récompenses — un badge par gardien, l'Innommé repoussé (badge « La Septième Aiguille », effet « Carillon des six mondes », cadre du top 10, titre de clan), trois titres et la combinaison « Laiton de l'Échappement ».",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Raid légendaire",
    "where": [
     "game/online/Raids.cpp"
@@ -77879,6 +77945,12 @@
   },
   {
    "fr": "Raids : dans toute zone d'Asterion qui a une embuscade (la garde de l'entrée de chaque branche, le Nid des parasites de l'Abdomen), les passages vers la suite restent fermés tant qu'elle n'est pas vaincue (porte, « Embuscades restantes »), le retour reste ouvert ; une embuscade vaincue par un autre groupe l'est aussi chez vous.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Raids : l'onglet « Contributions » revient dans la pause, boss par boss — chaque Gigaboss, le Cœur, le Dôme, les gardiens et l'Innommé avec leur sprite animé et leur vie, les chiffres de chaque joueur, « Raid entier », chaque groupe et « Mon groupe ».",
    "where": [
     "data/news/changelog.json"
    ]

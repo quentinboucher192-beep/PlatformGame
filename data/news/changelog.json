@@ -1,4 +1,18 @@
 {
+  "2.142.0": [
+    "Raid L'Horloger : ses récompenses — un badge par gardien, l'Innommé repoussé (badge « La Septième Aiguille », effet « Carillon des six mondes », cadre du top 10, titre de clan), trois titres et la combinaison « Laiton de l'Échappement ».",
+    "Correctif : la chute d'un gardien de l'Horloger ne donne plus le badge de Pyroclast ni les titres d'Asterion.",
+    "CLANS › Raids : la carte d'un événement de L'Horloger est la sienne — « Fiches de L'Horloger », son Dôme à la place du titan (un clic l'ouvre pendant l'événement), « Revoir la cinématique » joue « Le Balancier » ; sa fiche, son classement mondial et ses résultats ne parlent plus d'Asterion.",
+    "Fiches des raids : seulement les boss du raid de l'événement ouvert ; sans événement, un onglet par raid.",
+    "Raids : l'onglet « Contributions » revient dans la pause, boss par boss — chaque Gigaboss, le Cœur, le Dôme, les gardiens et l'Innommé avec leur sprite animé et leur vie, les chiffres de chaque joueur, « Raid entier », chaque groupe et « Mon groupe ».",
+    "Le Dôme de l'Horloger a un bouton « Contributions » : la réparation des six mondes, les missions de chaque joueur, chaque gardien et l'Innommé.",
+    "ADMINISTRATION › Raids : « Annuler l'événement » devient « Supprimer l'événement » — un brouillon est supprimé aussitôt ; un événement à venir l'est avec ses inscriptions, et les inscrits comme les chefs des clans inscrits reçoivent « Événement annulé » avec sa date ; un événement terminé disparaît des listes et de l'historique, les récompenses accordées restent ; impossible pendant qu'il se joue. Annuler un raid de clan le supprime aussi.",
+    "Dates des raids en anglais : jours et mois correctement abrégés.",
+    "Installateur : attend la fermeture du jeu avant de remplacer ses fichiers, sinon propose de le fermer (plus d'erreur « Accès refusé », code 5).",
+    "Le téléchargement de l'installateur s'écrit directement sur le disque : plus de plantage faute de mémoire.",
+    "Ouvrir un dossier ou lancer l'installateur ne fige plus le jeu ; « Autorisez l'installation dans la fenêtre de Windows… » s'affiche pendant l'attente.",
+    "Les textures inutilisées depuis une minute sont libérées, et une erreur en arrière-plan ne ferme plus le jeu."
+  ],
   "2.141.0": [
     "Raid Asterion : les accessoires de la maquette dans les 8 arènes et leurs vestiaires — crocs et orbites du Crâne, aurore de la crevasse, volcans de la caldeira, côtes, vertèbres et cœur battant du Torse, villosités de l'Abdomen, planétarium de l'observatoire, câbles et treillis du pont, cœur géant de la chambre stellaire.",
     "Raid Asterion : révision 21 (le décor compte dans l'empreinte des zones en ligne) ; rien ne change au déroulement des combats."
