@@ -277,7 +277,8 @@ le Dôme les montre **fermés** avec leur raison ; le serveur refuse d'y entrer.
 
 * `HORLOGER_REVISION` **1** (nouveau ; `horloger.json` et `server/src/raidHorloger.json`) et la révision de la Serre **1** :
   l'empreinte d'un monde `<révision du monde>.<HORLOGER_REVISION>`. `HORLOGER_REVISION` **2** : les étages et les ennemis
-  comptés (§17).
+  comptés (§17). `HORLOGER_REVISION` **3** : les sept arènes et les sept vestiaires de la maquette, et le court film d'entrée
+  qui retient le groupe à la première entrée de chaque arène (§24).
 * `kSimulationVersion`, `kRankingGeneration`, `kCoopSimulationVersion` et `TITAN_REVISION` **ne changent pas** : rien ne
   change pour le solo, la coopération ni Asterion (les missions ne tournent que dans une zone qui en a ; l'empreinte d'une
   zone d'Asterion est celle d'avant).
@@ -522,10 +523,10 @@ Son dernier ressort (dernier souffle) : dernier saut, dernière pluie de pollen.
   10 s : son sommet est une **plateforme** (un collisionneur à sens unique du monde), sa tige un **abri** contre les
   cisailles.
 * **Les ronces** (phases 2 et 3) : elles avancent depuis **les deux murs** (12 puis 15 px/s, jusqu'à 620 px de chaque
-  mur, sur 216 px de haut : le sol et les deux premiers étages) tant que son écorce tient ; elles blessent (aucun bouclier
+  mur, sur 64 px de haut : le sol seul depuis `HORLOGER_REVISION` 3, §24 ; 216 px avant) tant que son écorce tient ; elles blessent (aucun bouclier
   n'arrête les épines où l'on se tient) et rejettent vers le milieu. Quand son ressort se bloque, elles reculent (160 px/s) : la pression de placement se relâche.
-* **Les remontoirs** (phases 2 et 3, son écorce : rien ne le blesse) : ses **quatre remontoirs** (deux au sol, à 58 tuiles
-  des murs ; deux sur des corniches hautes, à 44 tuiles des murs : tous hors de portée des ronces), le cadre des
+* **Les remontoirs** (phases 2 et 3, son écorce : rien ne le blesse) : ses **quatre remontoirs** (§24 : deux sur les jardinières basses
+  du 1er étage, à 18 tuiles des murs ; deux sur celles du 4e étage, à 68 tuiles des murs : tous au-dessus des ronces), le cadre des
   évents de Pyroclast : 2,5 s sur un remontoir le bloque 20 s (× 1,35 à deux joueurs, × 2 seul) ; un remontoir libre
   crache un jet de sève à tour de rôle. Les quatre bloqués ensemble : **son ressort se bloque**, il s'effondre au sol
   16 s, prend × 2,5 dégâts, son **balancier** et ses deux **ressorts** sont à nu (chacun brisé lui ôte 5 % de sa vie).
@@ -897,7 +898,7 @@ arène (`metadata.raid.gigaboss`, écrites par `tools/levelgen/raid_forgeron.py`
   `forgeron_fourneau_balancier`, ses PV selon les joueurs), pendu sous celui que son bras de bronze tient dans ses planches
   (`WHEEL` de `raid_forgeron.py` : sa tige part du disque dessiné ; pas par-dessus, car un tir qui touche une partie de son corps
   est pour son corps, le premier ennemi atteint). Il est **gardé** (rien ne l'entame) tant que le Forgeron n'est pas
-  **pris en tenaille** : des joueurs **des deux côtés de lui**, à moins de 420 px et 320 px de haut (un par côté, **deux en
+  **pris en tenaille** : des joueurs **des deux côtés de lui**, à moins de 760 px (420 px avant les gradins de §24) et 320 px de haut (un par côté, **deux en
   phase 3** ; un seul quand cinq joueurs ou moins sont en jeu ; aucun seul). Brisé, l'heure ne revient pas et il chancelle 3 s.
   Tant que le balancier est sorti, il ne se retourne pas.
 * **Les échos de la boucle** (à partir de la phase 2) : chaque coup de marteau de la boucle précédente **revient au même moment
@@ -1596,8 +1597,8 @@ l'empreinte du gigaboss), les règles de son arène (`metadata.raid.gigaboss`, �
 | 2 « Le contretemps » | 66 % | + balayage à rebours | les heures (7 s), **elle vous observe**, midi toutes les 8 heures (3 cases sûres) |
 | 3 « Midi » | 33 % | les mêmes, en combo | les heures (6 s), elle vous observe, midi toutes les **6** heures (3 cases sûres) |
 
-* **L'arène est un cadran** : son sol est coupé en **douze cases** (16 tuiles chacune), un grand cadran dans sa voûte dit son
-  heure, quatre étages de passerelles dorées au-dessus du sol ; **ses aiguilles géantes** balaient l'arène à chacun de ses
+* **L'arène est un cadran** : son sol est coupé en **douze cases** (12 tuiles chacune à partir de 28 tuiles de son mur ouest
+  depuis §24 ; 16 tuiles avant), un grand cadran derrière le combat dit son heure, quatre étages de passerelles dorées ; **ses aiguilles géantes** balaient l'arène à chacun de ses
   balayages (dessinées depuis son bras à travers l'arène ; à rebours, l'aiguille des heures).
 * **Les heures** : toutes les 8, 7 puis 6 s, son heure avance, **annoncée 1,6 s avant par son chiffre** au-dessus de sa tête
   (« L'HEURE · III — La même heure : … ») et ses marques au sol. Chaque heure joue **la loi d'un monde**, les six concepts :
@@ -2294,5 +2295,110 @@ scène dessine le test local scellé puis les six tombés. Les tests du §1 (`ho
 
 Captures (sans fenêtre) : `--horloger-dome --horloger-state six` (les six tombés), `--horloger-state horloger_serre=0xffffffff`
 (la Serre réparée, son gardien tombé), avec `--width`, `--height` et `--lang en`.
+
+## 24. Les arènes et les vestiaires de la maquette (`HORLOGER_REVISION` 3)
+
+La maquette validée par le propriétaire (« Arènes de l'Horloger ») redessine **les sept arènes des gardiens** et **leurs sept
+vestiaires**. Tout passe par `tools/levelgen` (jamais un JSON à la main) ; le format des arènes ne change pas : 200 tuiles de
+large depuis `ax0`, le sol à la rangée 62, leurs étages aux mêmes rangées (6, 12, 18, 24 tuiles au-dessus du sol), un seul
+étage au sens du §17 (une arène n'a pas de grille). `tools/levelgen/horloger_arenas.py` porte ce que les sept partagent : une
+rangée y de la maquette (tuiles de 32 px) est la rangée 2·y du jeu ; un x de la maquette est **étiré** entre ses murs et ceux
+de l'arène (`stretch`) ; une forme courbe est un escalier de rectangles (`bands`), la voûte en ogive (`ogive`). Aucune règle de
+combat ne change hors ce qui est dit ci-dessous ; ce qui ne fait que se voir est du décor (textures et sprites, jamais une
+forme brute).
+
+### Les arènes
+
+| Gardien (monde) | La forme de la maquette | Ce qui change pour le combat |
+|---|---|---|
+| Jardinier (Serre) | une grande serre sous un toit de verre en ogive (métal ancien) ; ses étages sont onze **jardinières** de racines aux rangées des étages, lianes dessous ; vitres, rais de lumière, rouages de son ressort dans le faîte | ses remontoirs : deux sur les jardinières basses (1er étage, à 18 tuiles des murs), deux sur celles du 4e (à 68 tuiles) ; **ses ronces n'ont plus que 64 px de haut** (le sol : à 216 px, elles couvraient les jardinières des remontoirs) ; il part de 111 tuiles de son mur ouest |
+| Colosse de givre (Glacier) | un **sablier de glace** : deux bulbes en marches de glace sous leur neige, joints par **un col au-dessus de sa tête** (rangées 26 à 31, à 71 tuiles des murs ; le bas des épaules à 560 px, sa tête à 572 px) ; corniches de glace le long du bulbe bas ; piliers dorés aux lèvres du col, sabliers dont le sable d'or coule | ses balanciers : les bas à 22 tuiles des murs (1er étage), les hauts à 41 tuiles, 36 tuiles au-dessus du sol ; les orbes de sa phase 3 à 40 tuiles des murs, 38 tuiles plus haut |
+| Forgeron-fourneau (Forge) | un **amphithéâtre de basalte** : quatre gradins de chaque côté (24, 18, 12 et 6 tuiles) jusqu'à la fosse du fourneau, l'entrée sous les gradins ouest ; la gueule du fourneau, son balancier derrière lui, marteaux-pilons, tapis | les gradins sont ses étages (ni corniches ni appuis) ; **la tenaille compte jusqu'à 760 px** (420 avant) : on le prend entre les deux gradins les plus bas ; ses orbes sur les gradins |
+| Pèlerin (Ruines) | une **colonnade brisée à ciel ouvert** : colonnes et arche coupée de pierre du sanctuaire, derrière le combat (sans collision), des corniches sur leurs sommets ; deux îlots flottants ; une grande aiguille du ciel qui tourne à rebours (on peut la monter, H17) ; un cadran solaire dont l'ombre recule | il part de 130 tuiles de son mur ouest ; ses étages aux mêmes rangées. Au premier essai, colonnes pleines : 3 victoires sur 3 mais 387 s et 16 à 24 morts (il restait coincé entre une colonne et une souche, l'appât ne l'en tirait plus) : les colonnes passent derrière |
+| Bibliothécaire (Archives) | une **nef haute** de pierre du sanctuaire : des mezzanines le long des rayonnages (1er et 2e étage), des échelles roulantes, la rosace qui tourne au-dessus de lui, des vitraux, des pages figées en vol, de l'encre au sol | son milieu reste ouvert (ses pages figées sont le chemin vers sa tête) : des appuis près des mezzanines seulement |
+| Sentinelle (Cadran) | un **octogone** de métal ancien aux angles coupés ; des passerelles dorées en zigzag le long des murs ; horloges murales, rouages du mouvement | **ses douze cases** : 12 tuiles chacune à partir de 28 tuiles de son mur ouest (16 tuiles depuis 4 avant) ; son grand cadran derrière le combat (centre 32 tuiles au-dessus du sol, rayon 24) ; elle part du milieu. Au premier essai, sans appuis au milieu : 2 victoires sur 3 (419 s), ses balayages prenaient ceux du milieu : les appuis de chaque étage y sont rendus |
+| Innommé (atelier de l'Horloger) | **l'établi de l'Horloger** : murs et voûte d'obsidienne, une planche de métal de forge pour sol, les corniches des niches et des mécanismes ; derrière lui, la **montre géante ouverte**, arrêtée sur sa dernière seconde (l'aiguille rouge tremble sans passer), son couvercle, des fils d'or ; **les six niches des mondes** sur leurs corniches | ses plaques : les colonnes et les sceaux au sol, les quatre mécanismes aux places de la maquette (deux au sol, deux sur les corniches à 18 tuiles) ; leurs mains là |
+
+Les niches de l'atelier s'allument l'une après l'autre (un cycle à elles, 24 s) : les accorder à la loi de la phase en cours
+demanderait à l'écran de combat (`ui/screens/RaidGameScene.cpp`) de les piloter.
+
+### Les vestiaires (`VESTIAIRES`, `vestiaire_shell()` et `vestiaire_decor()` de `raid_horloger.py`)
+
+Leur fonction ne change pas : les 19 tablettes sur leurs corniches à 3 et 6 tuiles (`raid_armory.check_reach`), la plaque
+« Prêts » (tous les joueurs présents), la porte, les passages. Changent, d'après la maquette : le sol, les murs (l'est
+au-dessus du passage) et le plafond, le style des corniches, la couleur de la lumière de la plaque, les effets dans l'air et le
+décor (à leurs places de la maquette au bout de la salle ; ses motifs le long de toute la salle).
+
+| Monde | Sol | Murs et plafond | Corniches | Plafond | Décor |
+|---|---|---|---|---|---|
+| Serre | racines | métal givré | glace | 5 voûtes par 70 tuiles (rangée 6, + 2,6) | vitres sous les voûtes, lianes, rais de lumière ; feuilles et spores |
+| Glacier | glace (glissante) | roche enneigée | pont de neige | dents (rangée 5,2, 1,4 plus bas toutes les 1,4 tuile) | deux grands sabliers (x 92 et 118), deux petits, stalactites ; neige lente et poussière d'or |
+| Forge | pierre du sanctuaire | métal de forge | pont des ruines | 6 voûtes (rangée 6, + 2,2) | deux enclumes, deux fourneaux qui rougeoient (x 102 et 120), chaînes, braseros ; braises et cendre |
+| Ruines | pierre des ruines | pierre du sanctuaire | corniche technique | dents (4,8 ; 1,2 ; toutes les 3 tuiles) | colonnes brisées sans collision (dont x 88, 98, 108, 119), lueur mauve ; spores |
+| Archives | pierre du sanctuaire | pierre des ruines | corniche technique | 5 voûtes (6,4 ; + 3) | rayonnages tout du long, vitraux en ogive, pages figées en vol ; poussière d'or |
+| Cadran | métal ancien | pierre du sanctuaire | branche | 7 voûtes (6 ; + 2) | horloges murales (dont x 94 et 116), rouages ; poussière d'or |
+| Montée | roche de nébuleuse | métal de forge | grille à chaînes | plat (rangée 5) | grands rouages (x 92, 100 et 118), un balancier (x 109) ; motes mauves |
+
+La porte du vestiaire garde son objet (`door`) ; son allure propre à chaque monde (la serre, le sablier, le fourneau…) et le
+court film d'entrée de chaque arène viennent du travail des transitions et des films, sous la même révision.
+
+### L'atlas de décor `horloger_decor`
+
+`tools/assetgen/environment/decor_horloger.py` (`generate.py decor_horloger`) écrit `assets/sprites/decor/horloger_decor.png`
+et `.json` (le format des atlas des planètes, 1024 px de large), le laiton des films de l'Échappement
+(`story_horloger_art.py`) : trois rouages qui tournent, la vitre et le rai de lumière de la serre, le sablier et le pilier doré
+du glacier, la gueule du fourneau, son balancier, le marteau-pilon et le tapis de la forge, le cadran solaire des ruines, le
+rayonnage, la rosace, le vitrail, la page et l'encre des archives, l'horloge murale du cadran, la montre ouverte, son couvercle,
+le fil d'or et les six niches de l'atelier. Il est chargé avec les autres (`DecorAtlas::builtinAtlases()`, que
+`AssetCatalog` relit ; `DECOR` de `levelkit.py`) et vérifié par `validate.py` ; `tools/assets/code_refs.py` et
+`asset_versions.py` sont à jour.
+
+### Mesure
+
+Le banc des gardiens (`COSMIC_GOAT_BENCH=1 COSMIC_GOAT_PARTS=<gardien> COSMIC_GOAT_SEEDS=<n> cosmic_tests "raid GOAT bench"`,
+leur arène d'essai, 8 joueurs simulés « Expert », sans invincibilité) :
+
+| Gardien | Avant (sections précédentes) | Après |
+|---|---|---|
+| Jardinier | 7 / 8, moyenne 363 s | **3 / 3**, 308 à 343 s (moyenne 322 s), 8 à 9 morts |
+| Colosse de givre | 6 / 6, moyenne 456 s, 9 à 26 morts | **5 / 5**, moyenne 604 s, 11 à 35 morts (le premier sablier, son col plus bas : 2 / 5) |
+| Forgeron-fourneau | 8 / 8, moyenne 433 s, 4 à 11 morts | **3 / 3**, moyenne 402 s, 6 à 11 morts |
+| Pèlerin | 8 / 8, moyenne 281 s, 4 à 9 morts | **4 / 4**, 266 à 301 s (moyenne 278 s), 5 à 7 morts |
+| Bibliothécaire | 6 / 6, moyenne 370 s | **3 / 3**, 364 à 527 s (moyenne 451 s), 0 à 2 morts |
+| Sentinelle | 8 / 8, moyenne 313 s, 15 à 28 morts | **4 / 4**, 273 à 314 s (moyenne 294 s), 8 à 15 morts |
+| Innommé | 6 / 6, moyenne 705 s, 0 à 9 morts | **3 / 3**, 570 à 582 s (moyenne 576 s), 5 à 13 morts |
+
+Les raids simulés des six mondes (« horloger simulated raid », « horloger forge / ruines / cadran simulated raid » : 8 joueurs
+simulés, le monde, son portail, **son vestiaire refait** et son arène) finissent tous, leur gardien tombé. Avec des joueurs
+simulés « Confirmé » qui peuvent tomber (`COSMIC_HORLOGER_MORTAL=1 COSMIC_HORLOGER_MINUTES=80`, le départ 0 de chaque monde ;
+« avant » : le tableau du §21) :
+
+| Monde | Avant : arène atteinte / combat (total) | Après : arène atteinte / combat (total) |
+|---|---|---|
+| Serre | 29,8 min / 477 s (37,8 min) | 29,8 min / 371 s (**36,0 min**) |
+| Glacier | 50,4 min / 463 s (58,1 min) | 50,4 min / 546 s (**59,5 min**) |
+| Forge | 34,2 min / 444 s (41,6 min) | 34,2 min / 377 s (**40,5 min**) |
+| Ruines | 38,3 min / 295 s (43,2 min) | 38,3 min / 291 s (**43,2 min**) |
+| Archives | 39,5 min / 386 s (45,9 min) | 39,5 min / 462 s (**47,2 min**) |
+| Cadran (graine 2026) | 41,2 min / 297 s (46,2 min) | 41,2 min / 325 s (**46,6 min**) |
+
+L'arène est atteinte à la même minute qu'avant : le vestiaire refait ne retient personne (le sol de glace du Glacier
+compris) ; les six gardiens tombent, de 36,0 à 59,5 min en tout.
+
+### Versions
+
+`HORLOGER_REVISION` **3** (`raid_horloger.py`, `horloger.json`, `server/src/raidHorloger.json`) ; la révision de chaque monde
+passe d'un cran (Serre 3, Glacier, Forge, Ruines, Archives et Cadran 2 ; `MONTEE_REVISION` 2 ; chaque arène d'essai 2) :
+l'empreinte `<révision du monde>.<HORLOGER_REVISION>` change, une instance ne mêle jamais deux cartes. Seule la géométrie
+change (et la hauteur des ronces, la portée de la tenaille, les cases de la Sentinelle, des données des arènes) :
+`kSimulationVersion` (23), `kCoopSimulationVersion` (6) et `kRankingGeneration` (9) ne changent pas ; aucune migration du
+serveur.
+
+### Tests
+
+Les tests de chaque gardien (« raid Jardinier », « raid Colosse », « raid Forgeron », « raid Pèlerin », « raid
+Bibliothécaire », « raid Sentinelle », « innomme ») relisent leurs arènes régénérées (leurs places, leurs plaques, leurs
+cases) ; « raid GOAT (L'Horloger) » les fait gagner sans invincibilité ; « raid marks » (aucune forme brute) ; le catalogue
+des assets et leurs versions ; `server/test/raidHorloger.test.ts` (les révisions des mondes).
 
 [← Retour à l'accueil (README)](../README.md)

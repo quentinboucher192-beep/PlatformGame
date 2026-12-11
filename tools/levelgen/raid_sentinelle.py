@@ -6,8 +6,9 @@ docs/HORLOGER.md « Le Cadran Central et sa gardienne, la Sentinelle »). A giga
 `fight(A, z, th, objective)` draws, from z.x of a zone of the raid module `A` (its Zone, tr and T), the arena of the format
 of the raid's lairs (metadata.raid.arena: 200 tiles wide, its floor at row 62) and the fight (metadata.raid.gigaboss):
 
-* the arena is a dial: its floor cut into twelve cells (`cells`, 16 tiles each between two margins of 4), a great dial in
-  its vault telling her hour, four storeys of gilded walkways over the floor;
+* the arena is a dial (the owner's validated board, HORLOGER_REVISION 3: an octagon of ancient metal): its floor's middle
+  cut into twelve cells (`cells`, 12 tiles each from 28 tiles past its walls), a great dial behind the fight telling her
+  hour, four storeys of gilded walkways in a zigzag along its sides (to pass over her hands), its middle open;
 * her hours (`hours`): every `period` s (by phase) the hour turns, announced `warn` s before by its numeral over her head;
   each hour plays the law of a world (`concepts`: I and VII the brambles of the Serre, II and VIII the frost of the Glacier,
   III and IX the loop of the Forge, IV and X the backward sweep of the Ruines, V and XI the memory of the Archives, VI the
@@ -31,15 +32,20 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import horloger_arenas as HA  # noqa: E402
+
 ARENA_W, FLOOR, H8 = 200, 62, 72
 # Rows of its storeys (tiles over the floor): the gilded walkways of the dial.
 STOREYS = (6, 12, 18, 24)
-# The twelve cells of the dial on its floor: from 4 tiles past its west wall, 16 tiles each.
-CELL_X0, CELL_W, CELLS = 4, 16, 12
-# The great dial in its vault (tiles from the arena's west wall, rows over the floor) and its radius in tiles.
-DIAL = (100, 40, 13)
+# The twelve cells of the dial on its floor (HORLOGER_REVISION 3, the owner's board « le cadran géant »: its middle, from 28
+# tiles past its west wall, 12 tiles each).
+CELL_X0, CELL_W, CELLS = 28, 12, 12
+# The great dial behind the fight (tiles from the arena's west wall, rows over the floor) and its radius in tiles.
+DIAL = (100, 32, 24)
+# Its walkways on its sides (the board's, its tiles from the west wall; mirrored on the east): x0, x1, storey.
+SIDES = [(2, 10, 6), (11, 18, 12), (2, 10, 18), (11, 18, 24)]
 TRIAL_DIR = os.path.join("data", "raids", "essais", "sentinelle")
-TRIAL_REVISION = 1
+TRIAL_REVISION = 2  # 2: its arena of the owner's board (HORLOGER_REVISION 3)
 # The Cadran Central (the Noyau's ancient metal, white porcelain and gold): its creatures are the Horloger's own
 # (raid_horloger.WORLD_ENEMIES["cadran"]).
 CADRAN = dict(planet="noyau", ground="ancient_metal", alt="crystal", ledge="tech_ledge", crumble="ruins", cross="ribs", sea=None,
@@ -137,30 +143,35 @@ def fight(A, z, th, objective="sentinelle", music=MUSIC):
     L = z.L
     L.data.setdefault("bossMusic", music)
     dx = z.x
-    z.slab(dx, 6, dx + 2, F - 12)  # the arch over the way in
     ax0, ax1 = dx + 2, dx + 2 + ARENA_W
-    z.rock(dx, F, ax1 + 2)
-    z.slab(ax0, 4, ax1, 6)          # the vault
-    z.slab(ax1, 4, ax1 + 2, F)      # the far wall
+    bx = HA.stretch(ax0, 2, 78)  # the board's octagon: its walls at x 2 and 78
+    # An octagon of ancient metal (the board's): its walls, its vault, its chamfered corners, a floor of the sanctuary's stone.
+    z.slab(dx, 0, dx + 2, F - 12, "ancient_metal")  # its wall over the way in
+    z.rock(dx, F, ax1 + 2, "sanctum_stone")
+    z.slab(ax1, 0, ax1 + 2, F, "ancient_metal")      # the far wall
+    z.slab(ax0, 0, ax1, 4, "ancient_metal")          # its vault
+    cw = bx(11) - ax0  # its chamfers: from row 18 at its walls to its vault 24 tiles in
+    HA.bands(L, ax0, ax0 + cw, lambda xc: (4, int(round(18 - 14.0 * (xc - ax0) / cw))), "ancient_metal")
+    HA.bands(L, ax1 - cw, ax1, lambda xc: (4, int(round(18 - 14.0 * (ax1 - xc) / cw))), "ancient_metal")
     for px in range(ax0 + 10, ax1, 30):
         L.light(px, F - 20, th["glow"], 160, flicker=0.15)
-    # The great dial's glow in the vault (the routine draws its face and hands there).
+    # The great dial behind the fight (the routine draws its face and hands there).
     L.light(ax0 + DIAL[0], F - DIAL[1], "#fff2c0", 300, flicker=0.05)
-    # Its storeys: gilded walkways, staggered (footholds below fill the gaps), never over a whole cell of the dial.
-    for k, up in enumerate(STOREYS):
-        for px in range(ax0 + 8 + (13 if k % 2 else 0), ax1 - 12, 26):
-            z.ledge(px, px + 10, F - up)
+    # Its storeys on its sides only, to pass over her hands (the board's): a zigzag of gilded walkways by each wall.
+    for b0, b1, up in SIDES:
+        L.oneway(bx(b0), bx(b1), F - up, "sanctum_ledge")
+        L.oneway(ax1 - (bx(b1) - ax0), ax1 - (bx(b0) - ax0), F - up, "sanctum_ledge")
     # The twelve cells of the dial: a lamp at the boundary of each (its numeral is drawn there at noon).
     for c in range(CELLS + 1):
         L.light(ax0 + CELL_X0 + c * CELL_W, F - 2, "#ffe08a", 70, flicker=0.1)
     orbs = {}
-    for ph, ox, oy in ((2, ax0 + 50, F - 14), (2, ax1 - 50, F - 14), (2, ax0 + 100, F - 20), (3, ax0 + 30, F - 20), (3, ax1 - 30, F - 20),
-                       (3, ax0 + 74, F - 14), (3, ax1 - 74, F - 14)):
+    for ph, ox, oy in ((2, ax0 + 50, F - 14), (2, ax1 - 50, F - 14), (2, ax0 + 33, F - 28), (3, ax0 + 30, F - 20), (3, ax1 - 30, F - 20),
+                       (3, ax0 + 10, F - 9), (3, ax1 - 10, F - 9)):
         L.orb("health_orb", ox, oy)
         L.data["objects"][-1]["props"] = {"amount": 4, "hidden": True}
         orbs.setdefault(ph, []).append(L.data["objects"][-1]["id"])
-    boss = L.enemy("sentinelle_cadran", ax0 + 120, F, patrol_tiles=40, face_left=True, dormant=True, boss=True)
-    boss_at = [(ax0 + 120) * T, F * T]
+    boss = L.enemy("sentinelle_cadran", bx(40), F, patrol_tiles=40, face_left=True, dormant=True, boss=True)
+    boss_at = [bx(40) * T, F * T]
     L.combat(ax0 + 1, 6, ax1, F, waves=boss, lock=False, music=music)
     L.data["objects"][-1]["props"]["announce"] = False
     z.objective(objective, boss, "killed")
@@ -182,8 +193,18 @@ def fight(A, z, th, objective="sentinelle", music=MUSIC):
     for px in range(ax0 + 20, ax1 - 10, 36):
         L.decor(th["deco_small"][(px // 36) % len(th["deco_small"])], px, F, alpha=0.9)
     L.emitter(ax0 + 20, 10, ax1 - 20, F, th["dust"], 2.0)
+    # The board's octagon (atlas horloger_decor): wall clocks over its walkways, the great gears of the dial's movement in
+    # its upper corners, outside the dial's face.
+    for px, py in ((7, F - 32), (16, F - 40), (8, F - 46), (20, F - 22)):
+        L.decor("cadran_horloge", ax0 + px, py, scale=1.5, alpha=0.95)
+        L.decor("cadran_horloge", ax1 - px, py, scale=1.5, alpha=0.95, flip=True)
+    for px, py, name, sc in ((40, 11, "horloger_rouage_grand", 1.6), (52, 8, "horloger_rouage_moyen", 1.6), (60, 13, "horloger_rouage_petit", 1.6)):
+        L.decor(name, ax0 + px, py, scale=sc, alpha=0.9)
+        L.decor(name, ax1 - px, py, scale=sc, alpha=0.9, flip=True)
     z.x = ax1 + 2
-    z.L.footholds(ax0 + 2, ax1 - 2, [F - k for k in STOREYS], z.th["ledge"])
+    # Footholds on every storey, its middle too: the way up over her sweeping hands (without them in the middle, measured: 2
+    # wins in 3, 419 s on average, against 8 in 8, 313 s, before the board).
+    z.L.footholds(ax0 + 2, ax1 - 2, [F - k for k in STOREYS], "sanctum_ledge")
     return boss, boss_at
 
 

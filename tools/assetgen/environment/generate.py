@@ -58,6 +58,7 @@ MODULES = {
     "stories": ("stories", "generate"),
     "raids": ("raid_asterion", "generate"),
     "raid_film": ("story_asterion", "generate"),  # 2.68: Asterion's film (after the titan's sprite)
+    "decor_horloger": ("decor_horloger", "generate"),  # raid 2's arenas and vestiaires (HORLOGER_REVISION 3)
 }
 
 
@@ -69,7 +70,7 @@ def load_step(name):
 
 ORDER = ["tiles", "platforms", "backgrounds", "bg_pyralis", "bg_glacior", "decor", "decor_pyralis",
          "decor_glacior", "decor_confins", "ui", "glyphs", "planets", "banners", "bg_aethra", "aethra_planet",
-         "confins_planet", "stories", "raids", "raid_film"]
+         "confins_planet", "stories", "raids", "raid_film", "decor_horloger"]
 
 
 def main(argv):

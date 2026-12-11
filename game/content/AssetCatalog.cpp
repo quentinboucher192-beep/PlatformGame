@@ -22,6 +22,7 @@
 #include "game/content/ContentDatabase.h"
 #include "game/cosmetics/Collection.h"
 #include "game/gameplay/LiquidBody.h"
+#include "game/levels/DecorAtlas.h"
 #include "game/levels/ObjectTypes.h"
 #include "game/levels/TerrainRenderer.h"
 #include "game/raid/RaidCatalog.h"
@@ -341,9 +342,8 @@ Counts enemyFiles(const EnemyDefinition& d) {
 /// Name → atlas JSON of every decor sprite of the game (sprites/decor/*.json).
 std::map<std::string, std::string> decorSprites(const fs::path& assetsDir) {
     std::map<std::string, std::string> out;
-    // 2.135: confins_decor (the giga arenas of the campaign), in the order of DecorAtlas::builtinAtlases().
-    for (const std::string& atlas : {std::string("sprites/decor/sylvanox_decor.json"), std::string("sprites/decor/pyralis_decor.json"),
-                                     std::string("sprites/decor/glacior_decor.json"), std::string("sprites/decor/confins_decor.json")}) {
+    // 2.135: confins_decor (the giga arenas of the campaign), horloger_decor (raid 2's arenas): DecorAtlas::builtinAtlases().
+    for (const std::string& atlas : DecorAtlas::builtinAtlases()) {
         auto j = FileUtil::loadJson(assetsDir / Paths::fromUtf8(atlas));
         if (!j || !j->contains("sprites") || !(*j)["sprites"].is_object()) continue;
         for (auto it = (*j)["sprites"].begin(); it != (*j)["sprites"].end(); ++it) out.emplace(it.key(), atlas);  // first atlas wins, as DecorAtlas::shared()
@@ -763,6 +763,7 @@ AssetCatalog AssetCatalog::build(const fs::path& assetsDir, const fs::path& data
         if (under("sprites/objects/")) return {{"scenery", "Décors et tuiles", 4}, {"scenery/objects", "Objets des niveaux", 2001}};
         if (under("sprites/decor/")) {
             const size_t us = stem.find('_');
+            if (stem.substr(0, us) == "horloger") return {{"scenery", "Décors et tuiles", 4}, {"scenery/horloger", "L'Horloger", 900}};  // raid 2's arenas
             return {{"scenery", "Décors et tuiles", 4}, planetSeg("scenery", stem.substr(0, us))};
         }
         if (under("backgrounds/")) {

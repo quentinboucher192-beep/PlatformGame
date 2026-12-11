@@ -7,10 +7,12 @@ docs/HORLOGER.md « Le Colosse de givre »). A gigaboss for eight players, its r
 T: raid_asterion.py's machinery, as raid_jardinier.lair does), the antechamber then the arena of the format of the raid's
 lairs (metadata.raid.arena: 200 tiles wide, its floor at row 62) and the fight (metadata.raid.gigaboss):
 
-* a hall of ice of six storeys of ledges over a long floor (its giant snowflakes fall on it, its shards hang over it);
-* its four frozen pendulums (« balanciers gelés », the rules' vents), the group split in four: two on the floor 58 tiles
-  from the walls, two on high ledges 44 tiles from the walls; held together they start the time again: its frost armour
-  bursts, it kneels, its hourglass bare;
+* a giant hourglass of ice (the owner's validated board, HORLOGER_REVISION 3): two bulbs joined by a neck, the Colossus
+  in the lower one, its six storeys at their rows (ledges climbing the lower bulb to a bridge of snow in the neck, the upper
+  bulb's steps of ice), its giant snowflakes falling on them, its shards hanging under the vault;
+* its four frozen pendulums (« balanciers gelés », the rules' vents), two down and two up: two on the low ledges near the
+  walls, two on the upper bulb's steps (one goes through the neck to join them); held together they start the time again:
+  its frost armour bursts, it kneels, its hourglass bare;
 * its shards (`shards`), its breath that freezes a player (`breath`), its giant snowflakes (`flakes`), its hourglass turned
   over (`hourglass`): the numbers its routine reads, nowhere else.
 
@@ -27,11 +29,22 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import horloger_arenas as HA  # noqa: E402
+
 ARENA_W, FLOOR, H8 = 200, 62, 72
 # Rows of its storeys (tiles over the floor): the ledges of the hall of ice.
 STOREYS = (6, 12, 18, 24, 30, 36)
+# Its hourglass of ice (HORLOGER_REVISION 3, the owner's board): the bulbs' columns from the west wall (mirrored on the east),
+# (x0, x1, its snow cap's row, the ice's top row, its bottom row). The neck (rows 26-31, 71 tiles from each wall: 58 tiles
+# open) hangs over the Colossus's head (its top 572 px, the shoulders' bottom 560): the lower bulb is its own, the whole
+# floor; the upper bulb widens in steps of a storey up to its walls, its floor the neck's top (the sixth storey).
+GLASS = [(0, 4, 8, 9, 56), (4, 6, 14, 15, 56), (6, 10, 14, 15, 50), (10, 12, 14, 15, 44), (12, 14, 20, 21, 44), (14, 30, 20, 21, 35),
+         (30, 56, 26, 27, 35), (56, 71, 26, 27, 32)]
+# Its storeys along the lower bulb up to the neck (x0, x1 from the west wall, storey, style), mirrored: the board's, the
+# third and fourth beside the neck, the fifth in the neck itself (the two ends of a broken bridge of snow).
+LEDGES = [(10, 33, 6, "ice_ledge"), (35, 54, 12, "ice_ledge"), (56, 72, 18, "ice_ledge"), (60, 78, 24, "snow_bridge"), (71, 80, 30, "ice_ledge")]
 TRIAL_DIR = os.path.join("data", "raids", "essais", "colosse")
-TRIAL_REVISION = 1
+TRIAL_REVISION = 2  # 2: its arena of the owner's board (HORLOGER_REVISION 3)
 # The Glacier de Demain (snow, glacier ice, frosted brass): its creatures are the Horloger's own (raid_horloger.WORLD_ENEMIES).
 GLACIER = dict(planet="glacior", ground="snow_rock", alt="frost_metal", ledge="ice_ledge", crumble="ice", cross="ice", sea=None,
                glow="#9ff6ff", style="snow", hazard=("Avalanche au ralenti", "Slow-motion avalanche"),
@@ -123,35 +136,43 @@ def fight(A, z, th, objective="colosse", music=MUSIC):
     L = z.L
     L.data.setdefault("bossMusic", music)
     dx = z.x
-    z.slab(dx, 6, dx + 2, F - 12)  # the arch over the way in
     ax0, ax1 = dx + 2, dx + 2 + ARENA_W
-    z.rock(dx, F, ax1 + 2)
-    z.slab(ax0, 4, ax1, 6)          # the vault of ice
-    z.slab(ax1, 4, ax1 + 2, F)      # the far wall
+    # The board's hourglass of ice (its walls at x 3 and 77): two bulbs joined by a neck where the snow runs slowly.
+    bx = HA.stretch(ax0, 3, 77)
+    z.slab(dx, 0, dx + 2, F - 12, "frost_metal")  # its frosted brass over the way in
+    z.rock(dx, F, ax1 + 2, "frost_metal")
+    z.slab(ax1, 0, ax1 + 2, F, "frost_metal")      # the far wall
+    z.slab(ax0, 0, ax1, 4, "frost_metal")          # its frosted brass vault
+    # Its bulbs, in steps of a storey (a staircase of rectangles keeps a storey of room over every ledge under them):
+    # (x from its wall, its snow cap's row or None, the ice's top row, its bottom row), mirrored on the east.
+    for x0, x1, cap, top, bottom in GLASS:
+        for a0, a1 in ((ax0 + x0, ax0 + x1), (ax1 - x1, ax1 - x0)):
+            if cap is not None:
+                L.solid(a0, cap, a1, cap + 1, "snow_rock")
+            L.solid(a0, top, a1, bottom, "glacier_ice")
+    # Its storeys, the board's ledges along the lower bulb up to the neck (the two ends of a broken bridge of snow in it, over
+    # the Colossus's head); the upper bulb's storeys are its steps of ice under their snow.
+    for x0, x1, up, style in LEDGES:
+        L.oneway(ax0 + x0, ax0 + x1, F - up, style)
+        L.oneway(ax1 - x1, ax1 - x0, F - up, style)
     for px in range(ax0 + 10, ax1, 30):
         L.light(px, F - 20, th["glow"], 160, flicker=0.2)
-    # Its storeys: rows of ledges, staggered (footholds below fill the gaps).
-    for k, up in enumerate(STOREYS):
-        for px in range(ax0 + 8 + (13 if k % 2 else 0), ax1 - 12, 26):
-            z.ledge(px, px + 10, F - up)
-    # Its frozen pendulums: two on the floor, two high near the walls; a ledge under each high one.
-    hw, he = ax0 + 44, ax1 - 44
-    z.ledge(hw - 6, hw + 7, F - 30)
-    z.ledge(he - 7, he + 6, F - 30)
-    keys = places(T, [("balancier_ouest", ax0 + 58, F), ("balancier_haut_ouest", hw, F - 30),
-                      ("balancier_haut_est", he, F - 30), ("balancier_est", ax1 - 58, F)])
+    # Its four frozen pendulums, two down and two up (the board's): two on the low ledges near the walls, two on the
+    # upper bulb's steps; to join them, one goes through the neck.
+    keys = places(T, [("balancier_ouest", bx(11), F - 6), ("balancier_haut_ouest", bx(18), F - 36),
+                      ("balancier_haut_est", bx(62), F - 36), ("balancier_est", bx(69), F - 6)])
     for m in keys:
         cx, cy = (m["rect"][0] + m["rect"][2] / 2) / T, m["rect"][1] / T
         L.light(cx, cy - 1, "#bff6ff", 80, flicker=0.2)
         L.emitter(cx - 1, cy - 2, cx + 1, cy, "snowfall", 1.0)
     orbs = {}
-    for ph, ox, oy in ((2, ax0 + 50, F - 14), (2, ax1 - 50, F - 14), (2, ax0 + 100, F - 26), (3, ax0 + 30, F - 26), (3, ax1 - 30, F - 26),
+    for ph, ox, oy in ((2, ax0 + 50, F - 14), (2, ax1 - 50, F - 14), (2, ax0 + 100, F - 26), (3, ax0 + 40, F - 38), (3, ax1 - 40, F - 38),
                        (3, ax0 + 74, F - 20), (3, ax1 - 74, F - 20)):
         L.orb("health_orb", ox, oy)
         L.data["objects"][-1]["props"] = {"amount": 4, "hidden": True}
         orbs.setdefault(ph, []).append(L.data["objects"][-1]["id"])
-    boss = L.enemy("colosse_givre", ax0 + 120, F, patrol_tiles=40, face_left=True, dormant=True, boss=True)
-    boss_at = [(ax0 + 120) * T, F * T]
+    boss = L.enemy("colosse_givre", bx(40), F, patrol_tiles=40, face_left=True, dormant=True, boss=True)
+    boss_at = [bx(40) * T, F * T]
     L.combat(ax0 + 1, 6, ax1, F, waves=boss, lock=False, music=music)
     L.data["objects"][-1]["props"]["announce"] = False
     z.objective(objective, boss, "killed")
@@ -167,14 +188,33 @@ def fight(A, z, th, objective="colosse", music=MUSIC):
                                    {"type": "shake", "params": {"amount": 0.6}}], delay=1.5, name=tr("Le Colosse vaincu", "The Colossus defeated"))
     z.raid["arena"] = {"rect": [ax0 * T, 6 * T, ARENA_W * T, (F - 6) * T], "floor": F * T, "door": "", "entry": [(ax0 + 6) * T, F * T], "players": 8}
     z.raid["gigaboss"] = rules(A, boss, objective, ax0, ax1, keys)
-    # The hall of ice: crystals and its lights along the floor, snow in the air (falling slowly).
+    # The hourglass: snow heaped on its floor under the neck, crystals, snow falling slowly in both bulbs and through the neck.
     for px in range(ax0 + 20, ax1 - 10, 36):
         L.decor(th["deco_small"][(px // 36) % len(th["deco_small"])], px, F, alpha=0.9)
+    for px in (bx(34), bx(40), bx(46)):
+        L.decor("snow_drift", px, F, alpha=0.95)
+    for x0, x1, cap, top, bottom in GLASS:
+        if bottom < F - 6:  # icicles under the overhangs
+            for px in range(x0 + 2, x1 - 1, 6):
+                L.decor("icicles", ax0 + px, bottom, alpha=0.9)
+                L.decor("icicles", ax1 - px, bottom, alpha=0.9)
     L.emitter(ax0 + 20, 10, ax1 - 20, F, th["dust"], 2.0)
+    L.emitter(bx(38.6), 4, bx(41.4), F, "snowfall", 1.5)
+    # The board's gilded pillars at the neck's lips and its hourglasses (their gold sand running), the brass of the watch
+    # under the ice (atlas horloger_decor).
+    x0, x1, cap = GLASS[-1][0], GLASS[-1][1], GLASS[-1][2]
+    for px in (x0 + 2, x1 - 1):
+        L.decor("glacier_pilier", ax0 + px, cap, alpha=0.95)
+        L.decor("glacier_pilier", ax1 - px, cap, alpha=0.95)
+    for px, py, sc in ((8, F, 1.5), (40, GLASS[5][2], 1.0)):
+        L.decor("glacier_sablier", ax0 + px, py, scale=sc, alpha=0.95)
+        L.decor("glacier_sablier", ax1 - px, py, scale=sc, alpha=0.95, flip=True)
     z.x = ax1 + 2
-    # More footholds on every storey (none over the pendulums' ledges).
-    keep = [(hw - 8, F - 34, hw + 9, F - 26), (he - 9, F - 34, he + 8, F - 26)]
-    z.L.footholds(ax0 + 2, ax1 - 2, [F - k for k in STOREYS], z.th["ledge"], keep=keep)
+    # More footholds on every storey, never under the bulbs' overhangs (a storey of room over each).
+    keep = []
+    for x0, x1, cap, top, bottom in GLASS:
+        keep += [(ax0 + x0 - 1, bottom, ax0 + x1 + 1, bottom + 4), (ax1 - x1 - 1, bottom, ax1 - x0 + 1, bottom + 4)]
+    z.L.footholds(ax0 + 2, ax1 - 2, [F - k for k in STOREYS], "ice_ledge", keep=keep)
     return boss, boss_at
 
 

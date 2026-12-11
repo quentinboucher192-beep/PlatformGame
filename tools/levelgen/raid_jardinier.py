@@ -8,10 +8,12 @@ Zone, tr and T: raid_asterion.py's machinery, as raid_skullmaw.lair does for Ast
 (its passage back to zone `low` when given), then the arena of the format of the raid's lairs
 (metadata.raid.arena: 200 tiles wide, its floor at row 62) and the fight (metadata.raid.gigaboss):
 
-* a greenhouse of six storeys of ledges over a long floor (its shears sweep it, its seeds fall on it);
-* its four winding keys (« remontoirs », the rules' vents), the group split in four: two on the floor 58 tiles from the
-  walls, two on high ledges 44 tiles from the walls (all out of the brambles' reach: their way up stays clear of them);
-* its brambles' reach (`brambles`: from both walls, along the floor and the two lowest storeys), its seeds' vines
+* a glass greenhouse under a pointed brass roof (the owner's validated board, HORLOGER_REVISION 3: horloger_arenas.py),
+  its six storeys at their rows become planters (footholds between them), over a long floor of roots (its shears sweep
+  it, its seeds fall on it);
+* its four winding keys (« remontoirs », the rules' vents) on two storeys left and right, two teams: two on the low
+  planters near the walls, two on the planters of the fourth storey (all out of the brambles' reach);
+* its brambles' reach (`brambles`: from both walls, along the floor alone, under the low planters), its seeds' vines
   (`seeds`), its shears (`shears`), its tempo (`tempo`): the numbers its routine reads, nowhere else.
 
 Run alone, it writes the trial arena of the Jardinier (data/raids/essais/jardinier: branch.json and zone_1.json,
@@ -28,11 +30,13 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import horloger_arenas as HA  # noqa: E402
+
 ARENA_W, FLOOR, H8 = 200, 62, 72
 # Rows of its storeys (tiles over the floor): the ledges of the greenhouse.
 STOREYS = (6, 12, 18, 24, 30, 36)
 TRIAL_DIR = os.path.join("data", "raids", "essais", "jardinier")
-TRIAL_REVISION = 1
+TRIAL_REVISION = 2  # 2: its arena of the owner's board (HORLOGER_REVISION 3)
 SERRE = dict(planet="sylvanox", ground="root", alt="ancient_metal", ledge="root_branch", crumble="ruins", cross="vertebrae", sea=None,
              glow="#8fe8a0", style="toxic", hazard=("Ronces", "Brambles"), advice=("montez", "climb"),
              alarm=("Les ronces avancent !", "The brambles are spreading!"),
@@ -66,9 +70,10 @@ def rules(A, boss, objective, ax0, ax1, keys):
         # until the others break its knot (a rescue) or `hold` s.
         "seeds": {"name": tr("Liane", "Vine"), "periods": [12.0, 10.5, 9.0], "grow": 2.0, "reach": 30.0, "height": 96.0, "width": 48.0,
                   "life": 10.0, "hold": 6.0, "every": 2.5, "damage": 1.0, "enemy": "jardinier_noeud", "first": 7.0},
-        # « Les ronces » (phases 2 and 3): from both walls, along the floor and the two lowest storeys; they advance while
-        # its bark holds, wither back to the walls while its spring is jammed.
-        "brambles": {"name": tr("Ronces", "Brambles"), "from": 2, "speed": [0.0, 12.0, 15.0], "max": 620.0, "height": 216.0,
+        # « Les ronces » (phases 2 and 3): its seeds sprout on the floor, from both walls (HORLOGER_REVISION 3: the floor
+        # alone, under its low planters, where two of its keys are); they advance while its bark holds, wither back to the
+        # walls while its spring is jammed.
+        "brambles": {"name": tr("Ronces", "Brambles"), "from": 2, "speed": [0.0, 12.0, 15.0], "max": 620.0, "height": 64.0,
                      "retreat": 160.0, "damage": 1.0, "left": left, "right": right, "floor": floor},
         # « L'heure folle » (phase 3): the greenhouse's time runs faster (its blows, its shots, its vines, its brambles, its
         # platforms), in surges announced by its ticking; normal again while its spring is jammed. The players keep theirs.
@@ -117,24 +122,28 @@ def fight(A, z, th, objective="jardinier", music=MUSIC):
     L = z.L
     L.data.setdefault("bossMusic", music)
     dx = z.x
-    z.slab(dx, 6, dx + 2, F - 12)  # the arch over the way in
     ax0, ax1 = dx + 2, dx + 2 + ARENA_W
-    z.rock(dx, F, ax1 + 2)
-    z.slab(ax0, 4, ax1, 6)          # the glass vault
-    z.slab(ax1, 4, ax1 + 2, F)      # the far wall
+    bx = HA.stretch(ax0, 2, 78)  # the board's greenhouse: its walls at x 2 and 78
+    z.slab(dx, 0, dx + 2, F - 12, "ancient_metal")  # its brass wall over the way in
+    z.rock(dx, F, ax1 + 2, "root")
+    z.slab(ax1, 0, ax1 + 2, F, "ancient_metal")      # the far wall
+    # Its glass roof, a pointed vault of brass (rows 20 at the walls to 4 at its ridge): a staircase of bands.
+    HA.bands(L, ax0, ax1, lambda xc: (0, int(round(HA.ogive(min(xc - ax0, ax1 - xc), ARENA_W / 2.0, 20, 4)))), "ancient_metal")
+    # Its storeys keep their rows but become planters (the board's, in its order: floor to ridge), roots under them.
+    planters = [(5, 28, 10), (65, 28, 10), (24, 25, 8), (48, 25, 8), (8, 22, 9), (63, 22, 9), (25, 19, 8), (47, 19, 8),
+                (10, 16, 8), (62, 16, 8), (33, 13, 14)]
+    for b, by, bw in planters:
+        x0, x1, y = bx(b), bx(b + bw), HA.row(by)
+        L.oneway(x0, x1, y, "root_branch")
+        for k, px in enumerate(range(x0 + 2, x1 - 1, 5)):
+            L.decor(("hanging_vine_short", "hanging_vine_long")[k % 2], px, y + 1, sway=0.6, alpha=0.9)
+        L.decor(("glow_flowers", "grass_tuft", "glow_fern")[(x0 // 7) % 3], (x0 + x1) / 2.0, y, alpha=0.95)
     for px in range(ax0 + 10, ax1, 30):
         L.light(px, F - 20, th["glow"], 160, flicker=0.2)
-    # Its storeys: rows of ledges, staggered (footholds below fill the gaps).
-    for k, up in enumerate(STOREYS):
-        for px in range(ax0 + 8 + (13 if k % 2 else 0), ax1 - 12, 26):
-            z.ledge(px, px + 10, F - up)
-    # Its winding keys: two on the floor out of the brambles' reach, two high near the walls over them; a planter of
-    # ledges under each high one.
-    hw, he = ax0 + 44, ax1 - 44
-    z.ledge(hw - 6, hw + 7, F - 30)
-    z.ledge(he - 7, he + 6, F - 30)
-    keys = A_places(T, [("remontoir_ouest", ax0 + 58, F), ("remontoir_haut_ouest", hw, F - 30),
-                        ("remontoir_haut_est", he, F - 30), ("remontoir_est", ax1 - 58, F)])
+    # Its four winding keys, on two storeys left and right (the board's): two on the low planters near the walls, two on
+    # the planters of the fourth storey; two teams, each its side.
+    keys = A_places(T, [("remontoir_ouest", bx(9), F - 6), ("remontoir_haut_ouest", bx(28), F - 24),
+                        ("remontoir_haut_est", bx(52), F - 24), ("remontoir_est", bx(71), F - 6)])
     for m in keys:
         cx, cy = (m["rect"][0] + m["rect"][2] / 2) / T, m["rect"][1] / T
         L.light(cx, cy - 1, "#ffd27a", 80, flicker=0.2)
@@ -145,8 +154,8 @@ def fight(A, z, th, objective="jardinier", music=MUSIC):
         L.orb("health_orb", ox, oy)
         L.data["objects"][-1]["props"] = {"amount": 4, "hidden": True}
         orbs.setdefault(ph, []).append(L.data["objects"][-1]["id"])
-    boss = L.enemy("jardinier", ax0 + 120, F, patrol_tiles=40, face_left=True, dormant=True, boss=True)
-    boss_at = [(ax0 + 120) * T, F * T]
+    boss = L.enemy("jardinier", bx(44), F, patrol_tiles=40, face_left=True, dormant=True, boss=True)
+    boss_at = [bx(44) * T, F * T]
     L.combat(ax0 + 1, 6, ax1, F, waves=boss, lock=False, music=music)
     L.data["objects"][-1]["props"]["announce"] = False
     z.objective(objective, boss, "killed")
@@ -162,14 +171,25 @@ def fight(A, z, th, objective="jardinier", music=MUSIC):
                                    {"type": "shake", "params": {"amount": 0.6}}], delay=1.5, name=tr("Le Jardinier vaincu", "The Gardener defeated"))
     z.raid["arena"] = {"rect": [ax0 * T, 6 * T, ARENA_W * T, (F - 6) * T], "floor": F * T, "door": "", "entry": [(ax0 + 6) * T, F * T], "players": 8}
     z.raid["gigaboss"] = rules(A, boss, objective, ax0, ax1, keys)
-    # The greenhouse: planters and its lights along the floor, spores in the air.
+    # The greenhouse: sprouts on the floor where its seeds fell, leaves and spores in the air.
+    for b in (18, 30, 58, 66):
+        L.decor(("glow_fern", "mushroom_cluster", "glow_fern", "mushroom_small")[b % 4], bx(b), F, alpha=0.95)
     for px in range(ax0 + 20, ax1 - 10, 36):
         L.decor(th["deco_small"][(px // 36) % len(th["deco_small"])], px, F, alpha=0.9)
     L.emitter(ax0 + 20, 10, ax1 - 20, F, th["dust"], 2.0)
+    L.emitter(ax0 + 30, 8, ax1 - 30, F - 30, "falling_leaves", 1.2)
+    # Its glass roof (the board's): panes under the brass ribs, shafts of light falling through them, the gears of
+    # its spring turning in the ridge (decor of the atlas horloger_decor, tools/assetgen/environment/decor_horloger.py).
+    roof = lambda xc: int(round(HA.ogive(min(xc - ax0, ax1 - xc), ARENA_W / 2.0, 20, 4)))
+    for xc in range(ax0 + 4, ax1 - 2, 6):
+        L.decor("serre_vitre", xc, roof(xc) + 6, alpha=0.7)
+    for k, xc in enumerate(range(ax0 + 22, ax1 - 20, 26)):
+        L.decor("serre_rai", xc, roof(xc), alpha=0.85, flip=k % 2 == 1)
+    for cx, name in ((ax0 + 92, "horloger_rouage_grand"), (ax0 + 104, "horloger_rouage_moyen"), (ax0 + 112, "horloger_rouage_petit")):
+        L.decor(name, cx, roof(cx) + 3, alpha=0.9)
     z.x = ax1 + 2
-    # More footholds on every storey (none over the keys' planters).
-    keep = [(hw - 8, F - 34, hw + 9, F - 26), (he - 9, F - 34, he + 8, F - 26)]
-    z.L.footholds(ax0 + 2, ax1 - 2, [F - k for k in STOREYS], z.th["ledge"], keep=keep)
+    # More footholds on every storey, between its planters (the roof keeps its own: none in a solid).
+    z.L.footholds(ax0 + 2, ax1 - 2, [F - k for k in STOREYS], "root_branch")
     return boss, boss_at
 
 
