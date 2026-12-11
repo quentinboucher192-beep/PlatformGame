@@ -109,7 +109,7 @@ PLAN = {
         ([BU, BU], [FB], [PH]),
         ([AS, AU, EAU], [FB], [FW])]),
 }
-# Measured with simulated players who can fall (HORLOGER_REVISION 2, docs/HORLOGER.md § 19): the flyers of the first four waves
+# Measured with simulated players who can fall (HORLOGER_REVISION 2, docs/HORLOGER.md § 20): the flyers of the first four waves
 # kept the ones who came to raise a fallen player under their fire for minutes; an ambush keeps its flyers in its last wave only
 # (with its mini-bosses).
 FIRST_WAVES_FLYERS = False

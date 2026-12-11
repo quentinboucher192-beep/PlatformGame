@@ -82,13 +82,13 @@
    "dir": "cadran",
    "hour": 12,
    "name": "Le Cadran Central",
-   "law": "Une aiguille longue comme une rue balaie le sol",
-   "calm": "L'aiguille bat de nouveau la seconde",
+   "law": "Les lois des autres mondes changent d'heure en heure",
+   "calm": "Chaque salle retrouve l'heure juste",
    "boss": "La Sentinelle",
-   "boss_enemy": "sentinelle",
+   "boss_enemy": "sentinelle_cadran",
    "color": "#e8d49a",
-   "open": false,
-   "reason": "Sa carte arrive avec les mécanismes d'horlogerie de la prochaine étape."
+   "open": true,
+   "reason": ""
   }
  ],
  "final": {

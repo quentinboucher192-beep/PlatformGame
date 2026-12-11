@@ -60,6 +60,10 @@ struct BossMark {
         Clip,    // a clip of the effects sheet stretched over `area` (tiled every `width` px when > 0): its frame follows
                  // `progress` (0..1) unless `strong` (then it loops)
         Dial,    // a clock face over `area`: its hands turning `width` times faster than a clock (the tempo), `strong` surging; `flip`: they run backward (the Forgeron-fourneau rewinding)
+        // The Sentinelle (docs/HORLOGER.md « Le Cadran Central et sa gardienne, la Sentinelle »):
+        Clock,   // a clock face over `area` telling an hour: its minute hand at `width`, its hour hand at `to.x` (radians,
+                 // clockwise from noon), `strong` lit, `progress` its glow as an hour comes
+        Hand,    // a giant hand of a sheet (`sheet`, its `clip`) from area's corner (its axis) to `to` (its tip), `width` thick
     };
     Kind kind = Kind::Zone;
     Rect area;                       // world

@@ -407,6 +407,7 @@ public:
         ownRun_ = std::make_unique<raid::RaidRun>(ws, *branch_, go.players);
         ownRun_->setDifficulty(difficulty);  // titan 13: the same on every computer of the instance
         ownRun_->setSeed(static_cast<uint32_t>(go.seed ^ (go.seed >> 32)));  // Archives: the registers' sequences (the GO's)
+        ownRun_->setRuleSeed(raid::RaidRun::ruleSeedOf(go.seed));  // le Cadran: its rooms' rules, the same for the whole instance
         ownRun_->setWorldOrder(entry_.order);  // raid « L'Horloger »: l'Innommé's phases (the server's order of repair)
         run_ = ownRun_.get();
         watchedRun_ = nullptr;  // 2.75.5: a new run: what it holds once caught up is no news
@@ -470,6 +471,7 @@ public:
             c.difficulty = testSetup_.difficulty;  // titan 13
             c.invincible = testSetup_.invincible;
             if (branch_->horloger() && !relay_.on) c.state = raid::localMasks()[branch_->part];  // raid 2: the session's world
+            if (!relay_.on) c.ruleSeed = testSetup_.ruleSeed;  // le Cadran: its rooms' rules, dealt for this attempt
             if (branch_->horloger() && !relay_.on)
                 if (const raid::Horloger* h = raid::Horloger::builtin()) c.order = raid::localOrder(*h);  // l'Innommé's phases
             relay_.config = c;
@@ -1600,7 +1602,9 @@ public:
             drawGigabossWorld(w, view);  // 2.68: its vents, its carapace (over the arena, under the HUD)
             drawSwitches(w, view);      // 2.68: the group's plates
             if (branch_->horloger()) {
-                horlogerview::avoid(hudRects_);  // raid 2: its pills keep off the HUD's panels (as drawn at the last frame)
+                // Raid 2: its pills keep off the HUD's panels as drawn at the last frame — the notifications' area only while it
+                // shows some (else a room's rule under it, the band below the minimap, found no place).
+                horlogerview::avoid(shownPanels());
                 horlogerview::drawWorld(g_.ui, g_.app.resources(), *run_, w, view, clock_);  // its missions, its well
             }
             // 2.77.2: down or spectating: a light filter over the world (the HUD stays as readable).
@@ -3725,6 +3729,37 @@ public:
                     // `flip`: its hands run backward (the Forgeron-fourneau rewinding its hour).
                     const float minute = clock_ * 2.4f * speed * (m.progress > 0.0f ? 2.0f : 1.0f) * (m.flip ? -1.0f : 1.0f), hour = minute / 12.0f;
                     markart::dial(r, res, sr, minute, hour, c, glow);
+                    break;
+                }
+                case K::Clock: {
+                    // Raid « L'Horloger »: the Sentinelle's great dial in her vault, telling her hour (its hands where the
+                    // routine says: the minute going round the hour, the hour hand on her numeral).
+                    const float glow = m.strong ? 0.6f + 0.4f * pulse : 0.4f + 0.5f * p;
+                    markart::dial(r, res, sr, m.width, m.to.x, c, glow);
+                    break;
+                }
+                case K::Hand: {
+                    // Raid « L'Horloger »: a giant hand of the Sentinelle (her sheet of hands, its axis at the sprite's pivot)
+                    // from its axis to its tip, `width` thick: her sweeps across the arena, her two hands joined at noon.
+                    if (m.sheet.empty()) break;
+                    auto& slot = markSheets_[m.sheet];
+                    if (!slot) slot = g_.app.resources().animation(m.sheet);
+                    if (!slot || !slot->texture) break;
+                    const AnimationClip* cl = slot->clip(m.clip);
+                    if (!cl) break;
+                    const int fc = std::max(1, cl->frameCount());
+                    const Rect src = slot->frameRect(*cl, static_cast<int>(clock_ * 8.0f) % fc);
+                    const Vec2 a = view.toScreen(m.area.pos()), e = view.toScreen(m.to);
+                    const Vec2 d = e - a;
+                    const float len = std::max(1.0f, d.length());
+                    const float px = std::clamp(slot->pivot.x, 0.0f, src.w - 1.0f), py = std::clamp(slot->pivot.y, 0.0f, src.h);
+                    const float kx = len / std::max(1.0f, src.w - px), th = std::max(ui.s(6), m.width * view.scale), ky = th / std::max(1.0f, src.h);
+                    const Rect dst{a.x - px * kx, a.y - py * ky, src.w * kx, src.h * ky};
+                    const Vec2 piv{px * kx, py * ky};
+                    const float deg = std::atan2(d.y, d.x) * 57.2957795f;
+                    r.drawGlow(e, th * (m.strong ? 1.6f : 0.9f + 0.6f * p), Color{c.r, c.g, c.b, alpha(m.strong ? 170 : 70 + 90 * p)});
+                    r.drawTexture(*slot->texture, &src, dst, Color{255, 255, 255, alpha(m.strong ? 255 : 190 + 65 * p)}, BlendMode::Alpha, false, false,
+                                  deg, &piv);
                     break;
                 }
                 case K::Arrow: {

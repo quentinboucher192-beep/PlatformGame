@@ -276,6 +276,24 @@ public:
     int repair() const { return branch_.repair(mask()); }
     bool repaired() const { return repaired_; }
     bool repairedNow() const { return repairedNow_; }
+    /// Le Cadran Central (docs/HORLOGER.md): the seed that deals the rules of its rooms that change rule (RuleRoom), the same
+    /// on every computer of the instance and at each replay (its relay's GO; a local test's attempt); 0: the generator's
+    /// order. Set before begin().
+    void setRuleSeed(uint32_t seed) { ruleSeed_ = seed; }
+    uint32_t ruleSeed() const { return ruleSeed_; }
+    /// The order of a room's `count` rules dealt by `seed` (rule index at each place of its dial; 0: as written).
+    static std::vector<int> ruleOrder(uint32_t seed, const std::string& room, int count);
+    /// The seed of an instance from its relay's GO seed (never 0).
+    static uint32_t ruleSeedOf(uint64_t goSeed);
+    /// The rooms of the focused zone that change rule as its players see them: the rule now (empty: none, the right hour),
+    /// the next one and in how many seconds, the dial's hour. None once its world is repaired (every room at the right hour).
+    struct RuleView {
+        std::string id, now, next;
+        Rect rect;
+        float nextIn = 0.0f;
+        int hour = 12;
+    };
+    std::vector<RuleView> ruleRooms() const;
     /// The missions this instance did (its objective's index, the step, the seats that took part, the zone): the
     /// contributions table says who did which mission.
     struct MissionLog {
@@ -352,6 +370,7 @@ private:
         std::vector<MissionHit> hits;        // raid 2: the players' blows and shots of the step (the keys)
         std::vector<uint8_t> seqStep;        // Archives: per register, the mechanisms pulled in order (3: open)
         std::vector<uint32_t> seqWrong;      // Archives: per register, the step of its last wrong pull (UINT32_MAX: none)
+        std::vector<std::vector<int>> ruleOrder;  // le Cadran: per room that changes rule, its rules' order (empty: calm)
     };
     ZoneWorld* zw(int zone);
     const ZoneWorld* zw(int zone) const;
@@ -363,6 +382,10 @@ private:
     void placeSeat(ZoneWorld& z, int seat, const std::string& from, const GameWorld::MemberCarry& carry);
     /// 2.78: a seat leaves its world (vacant there from now on).
     void leaveWorld(ZoneWorld& z, int seat);
+    /// Le Cadran Central: deals the rules of a zone's rooms on their dials (ruleSeed_), before its first step; none once its
+    /// world is repaired (calmRules: every room at the right hour, its fields off).
+    void dealRules(ZoneWorld& z);
+    void calmRules(ZoneWorld& z);
     /// 2.78: the zones nobody is in any more are noted (what they keep) and unloaded.
     void unloadEmpty();
     /// 2.72: notes what a zone keeps (before it is left or started again).
@@ -454,6 +477,7 @@ private:
     bool repaired_ = false, repairedNow_ = false;  // raid 2: the world repaired (repairedNow: at this step)
     std::vector<MissionLog> missionLog_;           // raid 2
     uint32_t seed_ = 0;                            // Archives: setSeed
+    uint32_t ruleSeed_ = 0;                        // le Cadran: setRuleSeed
     static const Gigaboss kNoGigaboss;
 };
 

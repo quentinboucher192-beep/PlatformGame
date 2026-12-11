@@ -639,6 +639,24 @@ ZoneRules parseZoneRules(const LevelData& level, const Branch& b) {
         if (r.index < 0 || r.levers.size() != 3 || r.door.empty()) continue;
         z.sequences.push_back(std::move(r));
     }
+    for (const auto& r : raid.value("instability", Json::array())) {  // le Cadran Central: its rooms that change rule
+        RuleRoom room;
+        room.id = jstr(r, "id");
+        room.clock = jstr(r, "clock");
+        room.rect = rectOf(r.value("rect", Json()));
+        room.hour = std::clamp(jget<float>(r, "hour", 4.0f), 0.5f, 60.0f);
+        for (const auto& x : r.value("rules", Json::array())) {
+            RuleRoom::Rule rule;
+            rule.name = jstr(x, "name");
+            rule.factor = std::clamp(jget<float>(x, "factor", 1.0f), 0.05f, 4.0f);
+            for (const auto& t : x.value("targets", Json::array()))
+                if (t.is_string()) rule.targets.push_back(t.get<std::string>());
+            room.rules.push_back(std::move(rule));
+        }
+        if (room.rules.empty() || room.rules.size() > 12 || room.clock.empty()) continue;
+        room.span = std::clamp(jget<int>(r, "span", 12 / static_cast<int>(room.rules.size())), 1, 12 / static_cast<int>(room.rules.size()));
+        z.instability.push_back(std::move(room));
+    }
     const Json sealed = raid.value("sealed", Json());
     if (sealed.is_object()) {
         z.sealedDoor = jstr(sealed, "door");

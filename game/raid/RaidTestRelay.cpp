@@ -115,6 +115,7 @@ std::unique_ptr<TestSession> buildZoneTest(const WorldServices& services, const 
     HeartShared heart;
     heart.relics = static_cast<uint8_t>(std::clamp(c.relics, 0, 7));
     session->setBranchState(c.state);  // raid 2: the world as the session's earlier tests left it
+    session->run().setRuleSeed(c.ruleSeed);  // le Cadran: the rules of its rooms, dealt (before the first zone loads)
     session->setHeart(links, heart);
     session->run().setWorldOrder(c.order);  // raid « L'Horloger »: l'Innommé's phases in the session's order of repair
     if (!session->begin(c.zone)) return nullptr;

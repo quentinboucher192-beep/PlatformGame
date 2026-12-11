@@ -2468,6 +2468,27 @@
     "move",
     "telegraph"
    ],
+   "animations/sentinelle_cadran.json": [
+    "attack",
+    "balayage",
+    "balayage_tele",
+    "death",
+    "estoc",
+    "estoc_tele",
+    "heure",
+    "heure_tele",
+    "hurt",
+    "idle",
+    "midi",
+    "midi_tele",
+    "move",
+    "roar",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special",
+    "walk"
+   ],
    "animations/singularis.json": [
     "attack",
     "death",

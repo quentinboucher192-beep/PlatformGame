@@ -130,6 +130,7 @@ TEST_CASE("Horloger gigaboss: no unfinished boss in the game — no enemy is dra
             if (std::string(g.sheet) == "forgeron_fourneau") continue;  // its fight is coded (tests/test_raid_forgeron.cpp)
             if (std::string(g.sheet) == "bibliothecaire") continue;     // its fight is coded (tests/test_raid_bibliothecaire.cpp)
             if (std::string(g.sheet) == "pelerin") continue;            // its fight is coded (tests/test_raid_pelerin.cpp)
+            if (std::string(g.sheet) == "sentinelle_cadran") continue;  // hers too (tests/test_raid_sentinelle.cpp)
             const bool uses = text->find(std::string("animations/") + g.sheet) != std::string::npos;
             if (g.fought) {  // the Colosse de givre (its fight: game/raid/ColosseRoutine): its definition and its two small enemies
                 fought += uses ? 1 : 0;

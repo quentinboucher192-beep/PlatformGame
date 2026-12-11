@@ -205,6 +205,23 @@ struct GigabossRules {
     std::map<std::string, int> titanLinks;
 };
 
+/// Le Cadran Central (docs/HORLOGER.md « Le Cadran Central et sa gardienne, la Sentinelle »): a room whose rule changes
+/// (metadata.raid.instability). Its dial (`clock`: an hour clock in mode « active », `hour` seconds an hour) gives each of its
+/// rules `span` hours of its twelve, in the order RaidRun deals from the instance's seed (the generator's when none); a rule
+/// switches its `targets` on (a time field × `factor`, a frozen hourglass struck), « Heure juste » none.
+struct RuleRoom {
+    struct Rule {
+        std::string name;
+        std::vector<std::string> targets;
+        float factor = 1.0f;
+    };
+    std::string id, clock;
+    Rect rect;
+    float hour = 4.0f;
+    int span = 3;
+    std::vector<Rule> rules;
+};
+
 struct ZoneRules {
     int zone = 0;
     std::map<std::string, std::vector<Vec2>> spawns;  // "start", the zone one comes from, "cp:<checkpoint>"
@@ -232,6 +249,8 @@ struct ZoneRules {
     /// nothing yet: the arena stays sealed until its boss comes.
     std::string arenaBoss;
     Vec2 arenaBossAt;
+    /// Le Cadran Central: its rooms that change rule (RuleRoom).
+    std::vector<RuleRoom> instability;
 };
 
 class Branch {

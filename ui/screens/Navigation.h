@@ -436,6 +436,9 @@ struct RaidTestSetup {
     float pauseAfter = 0.0f;
     /// Raid « L'Horloger », captures (`--raid-bot`): seat 0 played by the AI from the start (as after 15 s without a key).
     bool adminBot = false;
+    /// Le Cadran Central: the seed that deals the rules of its rooms (raid::RaidRun::setRuleSeed): each entry of the Dôme's
+    /// local test its own (`--rule-seed` for the captures); 0: the generator's order.
+    uint32_t ruleSeed = 0;
     /// 2.80: the players invited (none: the test stays local and offline).
     std::vector<RaidTestGuest> guests;
 };

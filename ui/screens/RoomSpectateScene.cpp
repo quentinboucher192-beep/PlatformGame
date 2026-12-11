@@ -279,6 +279,7 @@ private:
             raid_ = std::make_unique<raid::RaidRun>(ws, *b, go.players);
             raid_->setDifficulty(difficulty);
             raid_->setSeed(static_cast<uint32_t>(go.seed ^ (go.seed >> 32)));  // Archives: as its players' games
+            raid_->setRuleSeed(raid::RaidRun::ruleSeedOf(go.seed));  // le Cadran: its rooms' rules, as its players had them
             raid_->setCameraFollow(follow_);
             raid_->setQuiet(true);
             if (!raid_->begin(link_->raidStateAt(0), room_->startZone > 0 ? room_->startZone : raid::RaidRun::kArmory)) {

@@ -654,6 +654,11 @@ void HourClockEntity::init(GameWorld& w) {
     shown_ = hourAt(0.0f);
 }
 
+void HourClockEntity::setEntries(std::vector<std::string> entries) {
+    entries_ = std::move(entries);
+    state_.assign(entries_.size(), -1);
+}
+
 int HourClockEntity::hourAt(float t) const {
     const int h = start_ + static_cast<int>(std::floor(std::max(0.0f, t) / hour_));
     return (h - 1) % 12 + 1;

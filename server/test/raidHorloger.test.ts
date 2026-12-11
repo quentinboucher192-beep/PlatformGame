@@ -107,9 +107,9 @@ const SEATS3 = [1, 1, 0, 0, 0, 0, 0, 0];
 describe("raid 2: L'Horloger", () => {
     it("its catalog: six worlds in the order of the hours, the Serre's missions weigh 100, its portal and boss follow the repair", () => {
         expect(HORLOGER.worlds.map((w) => w.hour)).toEqual([2, 4, 6, 8, 10, 12]);
-        expect(HORLOGER.worlds.filter((w) => w.open).map((w) => w.id)).toEqual(["horloger_serre", "horloger_glacier", "horloger_forge", "horloger_ruines", "horloger_archives"]);
+        expect(HORLOGER.worlds.filter((w) => w.open).map((w) => w.id)).toEqual(["horloger_serre", "horloger_glacier", "horloger_forge", "horloger_ruines", "horloger_archives", "horloger_cadran"]);
         for (const w of HORLOGER.worlds.filter((x) => !x.open)) expect(w.reason.length).toBeGreaterThan(10);
-        expect(WORLD_CATALOGS.map((c) => c.id)).toEqual(["horloger_serre", "horloger_glacier", "horloger_forge", "horloger_ruines", "horloger_archives"]);
+        expect(WORLD_CATALOGS.map((c) => c.id)).toEqual(["horloger_serre", "horloger_glacier", "horloger_forge", "horloger_ruines", "horloger_archives", "horloger_cadran"]);
         expect(HORLOGER_PUBLIC).toBe(false);
         expect(HORLOGER_MINUTES).toBe(120);
         expect(missions.length).toBeGreaterThanOrEqual(4);
@@ -213,13 +213,13 @@ describe("raid 2: L'Horloger", () => {
         expect(serre.missions.length).toBe(missions.length);
         expect(serre.missions.every((m: { done: boolean; by: string }) => !m.done && m.by === "")).toBe(true);
         // Le Glacier de Demain, open too (its map and its guardian, the Frost Colossus); la Forge en Boucle, les Ruines
-        // d'Aethra and les Archives Figées (their own tests below); the last one closed.
+        // d'Aethra, les Archives Figées and le Cadran Central (their own tests below).
         const glacier = d.worlds[1];
         expect(glacier).toMatchObject({ part: "horloger_glacier", open: true, repair: 0, groups: 0, mine: false });
         expect(glacier.boss).toEqual({ name: "Le Colosse de givre", state: "endormi", health: BOSS_UNITS });
         expect(glacier.missions.length).toBe(missionsOf(GLACIER).length);
         for (const w of d.worlds.slice(2)) {
-            if (w.part === "horloger_forge" || w.part === "horloger_ruines" || w.part === "horloger_archives") continue; // their own tests below
+            if (w.part === "horloger_forge" || w.part === "horloger_ruines" || w.part === "horloger_archives" || w.part === "horloger_cadran") continue; // their own tests below
             expect(w.open).toBe(false);
             expect(w.reason).toBeTruthy();
         }
@@ -761,6 +761,152 @@ describe("raid 2: L'Horloger, les Ruines d'Aethra", () => {
         expect(worlds.find((w) => w.part === "horloger_ruines")!.boss).toMatchObject({ state: "tombe", health: 0 });
         for (const w of worlds.filter((x) => x.part !== "horloger_ruines")) expect(w.boss.state).toBe("endormi");
         expect(fallen.body.data.final).toMatchObject({ open: false, fallen: 1 });
+    });
+});
+
+// Le Cadran Central (docs/HORLOGER.md « Le Cadran Central et sa gardienne, la Sentinelle »): its catalog generated with the
+// others (raidHorloger.json), the Dôme, entering it, its missions, and its guardian, la Sentinelle, whose health falls once for
+// every group. Its rooms that change rule are the game's only (dealt by the instance's seed): nothing the server keeps.
+const CADRAN = worldCatalog("horloger_cadran")!;
+const cadranMissions = missionsOf(CADRAN);
+const cadranAmbushes = CADRAN.objectives.filter((o) => o.role === "ambush");
+const cadranBoss = CADRAN.objectives.find((o) => o.role === "gigaboss")!;
+const cadranArena = CADRAN.zones.find((z) => z.boss)!.id;
+const cadranMask = (ids: string[]) => maskOfIds(CADRAN as unknown as Catalog, ids);
+
+async function cadranInstance(ev: string, c: { players: TestPlayer[] }) {
+    const j = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_cadran/join`, { token: c.players[0]!.token, body: {} });
+    expect(j.status, JSON.stringify(j.body)).toBe(200);
+    const inst = j.body.data.instance.id as string;
+    await env.DB.prepare("UPDATE raid_instances SET started_at = ?2, players = ?3 WHERE id = ?1").bind(inst, iso(-25), c.players.length).run();
+    let seat = 0;
+    for (const p of c.players)
+        await env.DB.prepare("INSERT OR REPLACE INTO raid_instance_members (instance_id, player_id, seat, active, joined_at, left_at, seat_from) VALUES (?1, ?2, ?3, 1, ?4, NULL, 0)")
+            .bind(inst, p.id, seat++, iso(-25))
+            .run();
+    const send = (p: TestPlayer, body: Record<string, unknown>) =>
+        api("POST", `${V}/raids/instances/${inst}/reports`, { token: p.token, body: { zone: 1, tick: TICK, hash: H1, ...body } });
+    return { inst, send, join: j };
+}
+
+async function acceptCadran(ev: string, objective: string) {
+    await env.DB.prepare("INSERT OR IGNORE INTO raid_branch_objectives (event_id, branch, objective_id, instance_id, accepted_at) VALUES (?1, ?2, ?3, NULL, ?4)")
+        .bind(ev, CADRAN.id, objective, new Date().toISOString())
+        .run();
+}
+
+describe("raid 2: L'Horloger, le Cadran Central", () => {
+    it("its catalog: open at 12, its eleven missions of four kinds weigh 100, each after its ambushes; its portal and its guardian follow its repair", () => {
+        const w = HORLOGER.worlds.find((x) => x.part === "horloger_cadran")!;
+        expect(w).toMatchObject({ hour: 12, open: true, reason: "", boss: "La Sentinelle", boss_enemy: "sentinelle_cadran" });
+        expect(CADRAN.revision).toBe(1);
+        expect(CADRAN.gigaboss).toBe("La Sentinelle");
+        expect(cadranMissions.length).toBe(11);
+        expect(new Set(cadranMissions.map((m) => m.mission))).toEqual(new Set(["carry", "wind", "hold", "defend"]));
+        expect(cadranMissions.reduce((n, m) => n + (m.weight ?? 0), 0)).toBe(100);
+        expect(cadranAmbushes.length).toBe(10);
+        for (const m of cadranMissions) {
+            expect(m.ambushes?.length ?? 0).toBeGreaterThan(0);
+            for (const a of m.ambushes!) expect(cadranAmbushes.some((x) => x.id === a)).toBe(true);
+        }
+        expect(cadranBoss.id).toBe("cadran_sentinelle");
+        const allMissions = cadranMask(cadranMissions.map((m) => m.id));
+        const everything = cadranMask([...cadranMissions, ...cadranAmbushes].map((o) => o.id));
+        expect(repairOf(CADRAN, allMissions)).toBe(100);
+        expect(repairLockOpen(CADRAN, allMissions)).toBe(false);
+        expect(repairLockOpen(CADRAN, everything)).toBe(true);
+        expect(reachableIn(CADRAN as unknown as Catalog, allMissions)[cadranArena]).toBeFalsy();
+        expect(reachableIn(CADRAN as unknown as Catalog, everything)[cadranArena]).toBe(true);
+        expect(bossState(CADRAN, allMissions)).toBe("endormi");
+        expect(bossState(CADRAN, everything)).toBe("eveille");
+        expect(bossState(CADRAN, everything | cadranMask([cadranBoss.id]))).toBe("tombe");
+        expect(levelHashOf(catalogById("horloger_cadran")!)).toBe(`${CADRAN.revision}.${HORLOGER_REVISION}`);
+        // Never the same ids as another world's: each world its own state.
+        for (const o of CADRAN.objectives) {
+            expect(SERRE.objectives.some((x) => x.id === o.id)).toBe(false);
+            expect(FORGE.objectives.some((x) => x.id === o.id)).toBe(false);
+        }
+    });
+
+    it("the Dôme shows it open at 0 %, its guardian asleep; entering gives my group's own instance in it", async () => {
+        const a = await clan("CADR", 2);
+        const ev = await horlogerEvent([a]);
+        const r = await api("GET", `${V}/raids/events/${ev}/horloger`, { token: a.players[1]!.token });
+        expect(r.status, JSON.stringify(r.body)).toBe(200);
+        const cadran = r.body.data.worlds.find((w: { part: string }) => w.part === "horloger_cadran");
+        expect(cadran).toMatchObject({ open: true, repair: 0, groups: 0, mine: false });
+        expect(cadran.boss).toEqual({ name: "La Sentinelle", state: "endormi", health: BOSS_UNITS });
+        expect(cadran.missions.length).toBe(cadranMissions.length);
+        const j = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_cadran/join`, { token: a.players[0]!.token, body: {} });
+        expect(j.status, JSON.stringify(j.body)).toBe(200);
+        expect(j.body.data.instance).toMatchObject({ branch: "horloger_cadran", level: "raid:horloger_cadran", group: 1, clan_tag: "CADR" });
+        expect(j.body.data.instance.hash).toBe(`${CADRAN.revision}.${HORLOGER_REVISION}.d3`);
+        // Its Forge instance is another one (a group, a world, an instance).
+        const f2 = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_forge/join`, { token: a.players[0]!.token, body: {} });
+        expect(f2.body.data.instance.id).not.toBe(j.body.data.instance.id);
+    });
+
+    it("a Cadran mission by the instance's majority, never before its ambushes; never counted for another world", async () => {
+        const a = await clan("CMIS", 3);
+        const ev = await horlogerEvent([a]);
+        const A = await cadranInstance(ev, a);
+        const m = cadranMissions.find((x) => x.mission === "wind")!;
+        expect((await A.send(a.players[0]!, { kind: "mission", objective: m.id, seats: SEATS3 })).body.data.status).toBe("rejected");
+        for (const id of m.ambushes!) await acceptCadran(ev, id);
+        expect((await A.send(a.players[0]!, { kind: "mission", objective: m.id, seats: SEATS3 })).body.data.status).toBe("pending");
+        expect((await A.send(a.players[1]!, { kind: "mission", objective: m.id, seats: SEATS3 })).body.data.status).toBe("accepted");
+        expect((await stateMaskOf(env.DB, ev, CADRAN.id)) & (1 << m.index)).not.toBe(0);
+        expect(await stateMaskOf(env.DB, ev, FORGE.id)).toBe(0);
+        // A Forge mission reported in the Cadran: refused.
+        expect((await A.send(a.players[0]!, { kind: "mission", objective: forgeMissions[0]!.id, seats: SEATS3 })).body.data.status).toBe("rejected");
+    });
+
+    it("its guardian, la Sentinelle: each instance's part kept, never by an objective report; her fall once for every group", async () => {
+        const a = await clan("CBOA", 2);
+        const b = await clan("CBOB", 2);
+        const ev = await horlogerEvent([a, b]);
+        const A = await cadranInstance(ev, a);
+        const B = await cadranInstance(ev, b);
+        const asleep = await api("GET", `${V}/raids/events/${ev}/horloger`, { token: a.players[0]!.token });
+        expect(asleep.body.data.worlds.find((w: { part: string }) => w.part === "horloger_cadran").boss.state).toBe("endormi");
+        for (const o of [...cadranAmbushes, ...cadranMissions]) await acceptCadran(ev, o.id);
+        const dome = await api("GET", `${V}/raids/events/${ev}/horloger`, { token: a.players[0]!.token });
+        expect(dome.body.data.worlds.find((w: { part: string }) => w.part === "horloger_cadran").boss.state).toBe("eveille");
+        for (const p of a.players) expect((await A.send(p, { kind: "objective", objective: cadranBoss.id, zone: cadranBoss.zone })).body.data.status).toBe("rejected");
+        for (const p of a.players) expect((await A.send(p, { kind: "world_boss", zone: cadranArena, damage: 4000 })).status).toBe(200);
+        const kept = await env.DB.prepare("SELECT damage FROM horloger_boss_damage WHERE instance_id = ?1").bind(A.inst).first<{ damage: number }>();
+        expect(kept?.damage).toBe(4000);
+        expect((await worldBossPackFor(env.DB, ev, CADRAN.id, B.inst)) & 0xffff).toBe(4000);
+        const mid = await api("GET", `${V}/raids/events/${ev}/horloger`, { token: b.players[0]!.token });
+        expect(mid.body.data.worlds.find((w: { part: string }) => w.part === "horloger_cadran").boss).toMatchObject({ state: "eveille", health: BOSS_UNITS - 4000 });
+        for (const p of b.players) await B.send(p, { kind: "world_boss", zone: cadranArena, damage: 6000, hash: H2 });
+        const falls = await env.DB.prepare("SELECT instance_id, world FROM horloger_boss_falls WHERE event_id = ?1").bind(ev).all<{ instance_id: string; world: string }>();
+        expect(falls.results.map((f) => f.instance_id)).toEqual([B.inst]);
+        expect((await stateMaskOf(env.DB, ev, CADRAN.id)) & (1 << cadranBoss.index)).not.toBe(0);
+        const fallen = await api("GET", `${V}/raids/events/${ev}/horloger`, { token: b.players[0]!.token });
+        expect(fallen.body.data.worlds.find((w: { part: string }) => w.part === "horloger_cadran").boss).toMatchObject({ state: "tombe", health: 0 });
+        expect(fallen.body.data.worlds.find((w: { part: string }) => w.part === "horloger_forge").boss.state).toBe("endormi");
+        expect(fallen.body.data.final).toMatchObject({ open: false, fallen: 1 });
+    });
+
+    it("repaired with its guardian fallen, le Cadran counts among the six for the final route and in l'Innommé's order of repair", async () => {
+        const a = await clan("CFIN", 2);
+        const ev = await horlogerEvent([a]);
+        // The Forge repaired first, then le Cadran: the order of l'Innommé's phases (its instability among them).
+        for (const [c, minute] of [[FORGE, -20], [CADRAN, -10]] as const) {
+            for (const o of c.objectives)
+                await env.DB.prepare("INSERT OR IGNORE INTO raid_branch_objectives (event_id, branch, objective_id, instance_id, accepted_at) VALUES (?1, ?2, ?3, NULL, ?4)")
+                    .bind(ev, c.id, o.id, iso(minute))
+                    .run();
+            await env.DB.prepare("INSERT OR IGNORE INTO horloger_world_repairs (event_id, world, instance_id, repaired_at) VALUES (?1, ?2, NULL, ?3)").bind(ev, c.id, iso(minute)).run();
+        }
+        const d = (await api("GET", `${V}/raids/events/${ev}/horloger`, { token: a.players[0]!.token })).body.data;
+        expect(d.order).toEqual(["horloger_forge", "horloger_cadran"]);
+        expect(d.final).toMatchObject({ open: false, fallen: 2, total: 6 });
+        expect(d.worlds.find((w: { part: string }) => w.part === "horloger_cadran").boss.state).toBe("tombe");
+        const j = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_montee/join`, { token: a.players[0]!.token, body: {} });
+        expect(j.status).toBe(409);
+        expect(j.body.error.message).toContain("2 / 6");
     });
 });
 

@@ -1563,7 +1563,7 @@ void TestBots::plan(RaidRun& run, uint32_t seats, bool adminActive) {
             };
             // 2.134: called from afar once the group has nothing else to do (the last step said nothing, or only this): the east
             // register behind which its wing's last ambushes wait, the group up the west wing, waited for ever (measured with
-            // simulated players who can fall, docs/HORLOGER.md § 19).
+            // simulated players who can fall, docs/HORLOGER.md § 20).
             const bool idle = plan_.empty() || plan_ == "Registre";
             bool near = false;
             for (int s : drivers)

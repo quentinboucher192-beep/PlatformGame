@@ -40,6 +40,7 @@ Never edit the JSON by hand: run
 from the repository root (the output is stable: the same bytes at each run).
 """
 import json
+import math
 import os
 import random
 import re
@@ -55,6 +56,7 @@ import raid_colosse as CO  # noqa: E402
 import raid_forgeron as FG  # noqa: E402
 import raid_jardinier as J  # noqa: E402
 import raid_pelerin as PL  # noqa: E402
+import raid_sentinelle as SE  # noqa: E402
 from levelkit import Level, ROOT, T  # noqa: E402
 
 tr = A.tr
@@ -66,10 +68,11 @@ HORLOGER_REVISION = 2  # 1: the skeleton (the Dôme, la Serre d'Avant and its fo
 # waves come once (sized for the players in play), a slain enemy never comes back (loops, ambushes, summoners)
 WORLD_REVISION = 2  # 2: the Serre d'Avant's arena opens on the Gardener's fight (its health shared: « world_boss »)
 # Each world's own revision (its map and its guardian's arena: « <world revision>.<HORLOGER_REVISION> » in the relay's GO).
-WORLD_REVISIONS = {"serre": WORLD_REVISION, "glacier": 1, "forge": 1, "ruines": 1, "archives": 1}  # glacier 1: its map and the Colosse de givre's fight;
-# forge 1: its map (its loops, their echoes and vannes) and the Forgeron-fourneau's fight; ruines 1: its map (its bridges of
-# rewind stones, its rising rubble, its escapements that rewind, its clock hands) and the Pèlerin's fight; archives 1: its map,
-# its registers and the Bibliothécaire's fight
+WORLD_REVISIONS = {"serre": WORLD_REVISION, "glacier": 1, "forge": 1, "ruines": 1, "archives": 1, "cadran": 1}  # glacier 1: its map and the
+# Colosse de givre's fight; forge 1: its map (its loops, their echoes and vannes) and the Forgeron-fourneau's fight; ruines 1: its
+# map (its bridges of rewind stones, its rising rubble, its escapements that rewind, its clock hands) and the Pèlerin's fight;
+# archives 1: its map, its registers and the Bibliothécaire's fight; cadran 1: its map (its rooms that change rule, their dials)
+# and the Sentinelle's fight
 # A world's name is feminine (« la Serre … réparée ») or masculine (« le Glacier … réparé »).
 FEMININE = {"serre": True, "glacier": False, "forge": True, "ruines": True, "archives": True, "cadran": False}
 PLURAL = {"ruines", "archives"}  # « les Ruines … sont réparées », « les Archives Figées … sont réparées »
@@ -104,9 +107,9 @@ WORLDS = [
      ("Les pages retombent enfin", "The pages finally fall"),
      ("Le Bibliothécaire", "The Librarian"), "bibliothecaire", "#9aa0ae"),
     ("horloger_cadran", "cadran", 12, ("Le Cadran Central", "The Central Dial"),
-     ("Une aiguille longue comme une rue balaie le sol", "A hand as long as a street sweeps the floor"),
-     ("L'aiguille bat de nouveau la seconde", "The hand beats the second again"),
-     ("La Sentinelle", "The Sentinel"), "sentinelle", "#e8d49a"),
+     ("Les lois des autres mondes changent d'heure en heure", "The laws of the other worlds change from hour to hour"),
+     ("Chaque salle retrouve l'heure juste", "Every room finds the right hour again"),
+     ("La Sentinelle", "The Sentinel"), "sentinelle_cadran", "#e8d49a"),
 ]
 CLOSED_REASON = ("Sa carte arrive avec les mécanismes d'horlogerie de la prochaine étape.",
                  "Its map comes with the clockwork mechanisms of the next step.")
@@ -180,7 +183,7 @@ WORLD_ENEMIES = {
     "archives": ARC.ENEMIES,
     # Le Cadran Central: the sentinels and drones of the dial.
     "cadran": dict(minibosses=["prime_sentinel", "echo_prime_sentinel", "forge_core", "echo_forge_core", "astrarque"], ground=["burrower"],
-                   ledge=["cinder_bloom"], air=["drone_titan", "eclat_stellaire"]),
+                   ledge=["cinder_bloom"], air=["drone_titan", "eclat_stellaire", "cryo_bomber"]),
 }
 SERRE_ENEMIES = WORLD_ENEMIES["serre"]
 MINIBOSSES = tuple(SERRE_ENEMIES["minibosses"])
@@ -214,12 +217,12 @@ def asterion_enemies():
                     walk(json.load(fh))
     here = os.path.dirname(os.path.abspath(__file__))
     for f in sorted(os.listdir(here)):
-        # raid_jardinier.py, raid_colosse.py, raid_forgeron.py and raid_pelerin.py draw guardians of the Horloger (the Gardener of
-        # the Serre d'Avant, the Frost Colossus of the Glacier de Demain, the Furnace Smith of the Forge en Boucle, the Pilgrim of
-        # the Ruines d'Aethra), not raid 1's.
+        # raid_jardinier.py, raid_colosse.py, raid_forgeron.py, raid_pelerin.py and raid_sentinelle.py draw guardians of the
+        # Horloger (the Gardener of the Serre d'Avant, the Frost Colossus of the Glacier de Demain, the Furnace Smith of the Forge
+        # en Boucle, the Pilgrim of the Ruines d'Aethra, the Sentinel of the Cadran Central), not raid 1's.
         if f.startswith("raid_") and f.endswith(".py") and f not in (os.path.basename(__file__), "raid_jardinier.py", "raid_colosse.py",
                                                                       "raid_forgeron.py", "raid_bibliothecaire.py", "raid_archives.py",
-                                                                      "raid_pelerin.py"):
+                                                                      "raid_pelerin.py", "raid_sentinelle.py"):
             with open(os.path.join(here, f), encoding="utf-8") as fh:
                 out.update(w for w in re.findall(r'"([a-z0-9_]+)"', fh.read()) if w in known)
     return out
@@ -785,6 +788,109 @@ BRECHE = (20, 22, 30, 33)   # the first sector (tiles from its entry): the near 
 BRECHE_UP = 2
 RUBBLE_AT = (64, 66)        # the ambush room (tiles): the column of rising rubble under its high bridge, up to it
 RUINS_AT = {"wind": (51, 61), "hold": (26, 21), "carry": (25, 64), "defend": (54, 16)}  # the mission's sector (u): escapement, clock hand
+# Le Cadran Central (docs/HORLOGER.md « Le Cadran Central et sa gardienne, la Sentinelle »): the same grid, its own plan. Its
+# mini-bosses: the sentinels and machines of the dial (the Sentinelle Prime and its echo, the Forgeron Primordial and its echo,
+# all flying; the Astrarque, the heaviest at 190 health, only in the hardest wave), its creatures: the worm on the ground,
+# the cinder bloom on the ledges, the drone, the star shard and the cryo bomber in the air. Each ambush its own composition:
+# a mini-boss from its third wave and in its last, two together there from the third floor, three on the fifth. Its
+# rooms change rule (below, RULES): its ambushes are fought fast, slow or frozen as its dials say.
+# PS, EPS, AS: the Ruines' (above).
+CDT, CES, CCY = "drone_titan", "eclat_stellaire", "cryo_bomber"
+CADRAN_PLAN = {
+    (1, "ouest"): dict(mission="hold", up="stairs", ambush=[
+        ([BU, BU], [CI], [CDT]),
+        ([BU], [CI], [CES, CDT]),
+        ([EPS, BU], [CI], []),
+        ([BU, BU], [CI], [CES]),
+        ([PS, BU], [CI], [CDT])]),
+    (1, "est"): dict(mission="wind", up="stairs", ambush=[
+        ([BU], [CI, CI], [CES]),
+        ([BU, BU], [CI], [CDT]),
+        ([EFC], [CI], [CCY]),
+        ([BU], [CI], [CDT, CES]),
+        ([FC, BU], [CI], [CES])]),
+    (2, "ouest"): dict(mission="carry", up="lift", ambush=[
+        ([BU, BU], [CI], [CCY]),
+        ([BU], [CI, CI], [CDT]),
+        ([PS, BU], [CI], [CES]),
+        ([BU], [CI], [CCY, CDT]),
+        ([EPS, BU], [CI], [CDT])]),
+    (2, "est"): dict(mission="defend", up="stairs", ambush=[
+        ([BU], [CI], [CDT, CCY]),
+        ([BU, BU], [CI, CI], []),
+        ([EFC, BU], [CI], [CDT]),
+        ([BU], [CI], [CES, CCY]),
+        ([FC, BU], [CI], [CES])]),
+    (3, "ouest"): dict(mission="defend", up="stairs", ambush=[
+        ([BU, BU], [CI], [CES]),
+        ([BU], [CI], [CDT, CCY]),
+        ([EPS], [CI, CI], [CDT]),
+        ([BU, BU], [CI], [CCY]),
+        ([PS, EFC], [CI], [CES, CDT])]),
+    (3, "est"): dict(mission="carry", up="lift", ambush=[
+        ([BU], [CI], [CCY, CES]),
+        ([BU, BU], [CI], [CDT]),
+        ([FC, BU], [CI], []),
+        ([BU], [CI, CI], [CES]),
+        ([EPS, FC], [CI], [CCY])]),
+    (4, "ouest"): dict(mission="wind", up="stairs", ambush=[
+        ([BU, BU], [CI], [CDT, CES]),
+        ([BU], [CI], [CCY]),
+        ([PS, EFC], [CI], [CDT]),
+        ([BU], [CI, CI], [CES]),
+        ([PS, EPS], [CI], [CDT])]),
+    (4, "est"): dict(mission="hold", up="stairs", ambush=[
+        ([BU], [CI, CI], [CDT]),
+        ([BU, BU], [CI], [CCY, CES]),
+        ([EPS, FC], [CI], []),
+        ([BU], [CI], [CDT]),
+        ([EFC, PS], [CI], [CES])]),
+    (5, "ouest"): dict(mission="wind", up=None, ambush=[
+        ([BU, BU], [CI, CI], [CES]),
+        ([BU], [CI], [CDT, CCY]),
+        ([FC, BU], [CI], [CES]),
+        ([BU], [CI], [CDT]),
+        ([AS, EPS, EFC], [CI], [CDT])]),
+    (5, "est"): dict(mission="hold", up=None, ambush=[
+        ([BU], [CI], [CES, CDT]),
+        ([BU, BU], [CI], [CCY]),
+        ([PS, BU], [CI, CI], []),
+        ([BU], [CI], [CES, CCY]),
+        ([FC, PS, EPS], [CI], [CDT])]),
+}
+CADRAN_REINFORCE = {
+    "wind": [[(EPS, "entry"), (CDT, "centre")], [(BU, "far"), (CES, "centre"), (CCY, "centre")]],
+    "hold": [[(EFC, "far"), (CES, "centre")], [(BU, "entry"), (CDT, "centre"), (CCY, "centre")]],
+}
+CADRAN_GUARDS = {2: [(PS, 52, 0), (CDT, 60, 6)], 3: [(EFC, 52, 0), (CES, 60, 6)]}
+CADRAN_STAIR_GUARDS = [[(BU, 84, 0), (CDT, 80, 7)], [(CI, 84, 0), (CES, 80, 7)], [(BU, 84, 0), (CCY, 80, 7)], [(CI, 84, 0), (BU, 78, 0)]]
+CADRAN_DEFEND = [[(BU, "entry"), (CDT, "far"), (CES, "centre")],
+                 [(BU, "far"), (CCY, "centre")],
+                 [(EPS, "entry"), (CDT, "centre")],
+                 [(BU, "far"), (BU, "entry"), (CES, "centre")]]
+CADRAN_WELL_DEFEND = [[(BU, "w"), (CDT, "e"), (CES, "c")],
+                      [(BU, "e"), (CCY, "c")],
+                      [(PS, "w"), (CDT, "c")],
+                      [(BU, "e"), (CES, "w"), (CDT, "c")]]
+CADRAN_WELL_MISSION = ("cadran_grand_cadran", ("Défendre le grand cadran du puits pendant sa réparation",
+                                               "Defend the well's great dial while it is repaired"))
+CADRAN_THEME = dict(SE.CADRAN)
+CADRAN_BOSS_OBJECTIVE = "cadran_sentinelle"
+# « Les zones changent de règle » (the instability, the Cadran's law): the ambush room of each wing is ruled by a dial (H18,
+# its mode « active »): every RULE_HOUR s its hand turns an hour, and each rule holds three hours of its twelve — the laws of
+# the other worlds: the time runs fast (the Serre's: a field H5 × RULE_FAST over the room), slow (the Glacier's: a field
+# × RULE_SLOW), it freezes (the Archives': a frozen hourglass H10 stops the enemies and their shots RULE_FROZEN s), or it is
+# the right hour (nothing). The order of the rules in each room is the generator's (its default) — in a game, the instance's
+# seed (its event) deals them again room by room (game/raid/RaidRun: the same for everyone of the instance, known as soon as
+# its event is, the same at each replay). The rule to come is shown on the room's dial and over the room before it applies.
+RULE_HOUR = 4.0
+RULE_FAST, RULE_SLOW, RULE_FROZEN = 1.5, 0.6, 11.5  # frozen: nearly its whole three hours (the rule shown is the rule felt)
+RULE_SPAN = (24, 96)  # the ambush room (u): its rules' fields
+RULES = [("Accélération", "Acceleration", "fast"), ("Ralenti", "Slow motion", "slow"), ("Figé", "Frozen", "frozen"),
+         ("Heure juste", "Right hour", "")]
+# The other mechanisms of the Échappement in its mission sectors (u), off the way: a clock hand (H17) turning over the floor,
+# a gear (H1) and an energy orb on its crown, escapement steps (H3) up to it.
+CADRAN_HAND_AT = {"wind": 52, "hold": 22, "carry": 56, "defend": 14}
 
 # What GridBuilder needs of a world: its plan and creatures, where its law is felt, its light and dust, its well's mission;
 # `clockwork`: its mechanisms of the Échappement placed in the map (the Glacier: carrying snowflakes H9, frozen hourglasses
@@ -804,6 +910,10 @@ FORGE_WORLD = dict(prefix="forge", plan=FORGE_PLAN, reinforce=FORGE_REINFORCE, g
 RUINES_WORLD = dict(prefix="ruines", plan=RUINES_PLAN, reinforce=RUINES_REINFORCE, guards=RUINES_GUARDS, stairs=RUINES_STAIR_GUARDS,
                     defend=RUINES_DEFEND, well_defend=RUINES_WELL_DEFEND, hazard=(1, "est"), light=RUINES_THEME["glow"], dust=RUINES_THEME["dust"],
                     well_mission=RUINES_WELL_MISSION, enemies=WORLD_ENEMIES["ruines"], clockwork=False, loops=False, ruins=True)
+# `instability`: the Cadran's rooms that change rule (its ambush rooms, their dials) and its other mechanisms (RULES above).
+CADRAN_WORLD = dict(prefix="cadran", plan=CADRAN_PLAN, reinforce=CADRAN_REINFORCE, guards=CADRAN_GUARDS, stairs=CADRAN_STAIR_GUARDS,
+                    defend=CADRAN_DEFEND, well_defend=CADRAN_WELL_DEFEND, hazard=(1, "est"), light=CADRAN_THEME["glow"], dust=CADRAN_THEME["dust"],
+                    well_mission=CADRAN_WELL_MISSION, enemies=WORLD_ENEMIES["cadran"], clockwork=False, loops=False, instability=True)
 # The Glacier's mechanisms (tiles, a share u of a sector: see Along): the slippery ice at the arrival of each wing, a slow
 # field before each way up, a frozen hourglass in each ambush room (and by each defended press), two carrying snowflakes in
 # each mission's sector, and a column of them down the central well.
@@ -869,6 +979,7 @@ class GridBuilder:
         self.sectors = []  # (floor, side, x0, x1, role): the overview's labels (role: « ambush » or the mission's kind; ids only)
         self.loops = []    # the Forge's loop rooms: {id, rect (tiles), plate, vanne, floor, side} (the overview, the checks)
         self.sequences = []  # the Archives' registers (raid_archives.arrival): metadata.raid.sequences
+        self.rules = []    # the Cadran's rooms that change rule: metadata.raid.instability (game/raid/RaidRun deals their rules)
         # The Ruines' mechanisms (ids): its bridges of rewind stones (one list a wing), its rising rubble, escapements, clock hands.
         self.ruins = {"bridges": [], "rubble": [], "escapement": [], "hand": []}
 
@@ -1008,6 +1119,8 @@ class GridBuilder:
                                                                           "The %s floor's ambush (%s) is driven back!" % (en, SIDE_EN[side].lower())),
                                                                       "duration": 3.5}}], delay=0.6)
         L.orb("energy_orb", a.x(55), top - 6)
+        if self.W.get("instability"):
+            self.rule_room(f, side, a, top, ceil_)
         # The gate at its exit: a wall from the slab above to the floor, its door opened by every ambush of the wing so far.
         wx = a.at(SECTOR_W - 3)
         z.slab(wx, ceil_, wx + 1, top - 4)
@@ -1023,6 +1136,8 @@ class GridBuilder:
         x0, x1 = c.span(60, 76) if kind == "defend" else c.span(30, 50)  # a defended press stands under no ledge
         z.ledge(x0, x1, top - 5)
         getattr(self, "mission_" + kind)(c, top, mid, waits)
+        if self.W.get("instability"):
+            self.dial_works(f, side, c, top, kind)
         if self.W.get("ruins"):
             self.ruins_mission(c, top, kind)
         if (f, side) == self.W["hazard"]:
@@ -1131,6 +1246,55 @@ class GridBuilder:
                                                max_slope=40, world=self.prefix))
         L.orb("energy_orb", hx, top - 11)
         L.light(hx, top - 7, "#ffd27a", 80, flicker=0.1)
+    # ---------------------------------------------------------------- le Cadran: the rooms that change rule
+    def rule_room(self, f, side, a, top, ceil_):
+        """The Cadran's instability in a wing's ambush room: its dial (H18, mode « active ») and the mechanisms of its rules —
+        a field where time runs fast (H5, × RULE_FAST), one where it runs slow (× RULE_SLOW), a frozen hourglass (H10) under
+        the slab that stops the enemies and their shots RULE_FROZEN s, and the right hour (nothing) —, each rule three hours of
+        its twelve (RULE_HOUR s each). Their order here is the generator's; a game deals it again (metadata.raid.instability,
+        the instance's seed: game/raid/RaidRun). The dial and the screen show the rule to come before it applies."""
+        L, world = self.L, self.prefix
+        x0, x1 = a.span(*RULE_SPAN)
+        x0, x1 = min(x0, x1), max(x0, x1)
+        fast = L.time_field(x0, ceil_ - 2, x1, top + 2, factor=RULE_FAST, active=False, world=world)
+        slow = L.time_field(x0, ceil_ - 2, x1, top + 2, factor=RULE_SLOW, active=False, world=world)
+        hx = (x0 + x1) // 2
+        hg = L.frozen_hourglass(hx, ceil_ + 1, radius=(x1 - x0) * T // 2, duration=RULE_FROZEN, cooldown=RULE_HOUR * 3, world=world)
+        targets = {"fast": [fast], "slow": [slow], "frozen": [hg], "": []}
+        windows = ["12-2", "3-5", "6-8", "9-11"]
+        default = []
+        for k, (_, _, what) in enumerate(RULES):
+            default += ["%s@%s" % (t, windows[k]) for t in targets[what]]
+        cx = a.x(18)  # out of its fields and of its hourglass's reach: its hours never run fast, slow or frozen
+        clock = L.hour_clock(cx - 1, ceil_ + 1, ", ".join(default), hours="12-2", hour=RULE_HOUR, start=12, mode="active", size_tiles=3, world=world)
+        L.light(cx, ceil_ + 2, self.W["light"], 90, flicker=0.1)
+        L.sign(a.x(22), top, tr("Salle instable : son cadran change sa règle toutes les %d s (accélération, ralenti, figé, heure juste). "
+                                "La prochaine règle s'affiche avant de s'appliquer." % int(RULE_HOUR * 3),
+                                "Unstable room: its dial changes its rule every %d s (acceleration, slow motion, frozen, right hour). "
+                                "The next rule is shown before it applies." % int(RULE_HOUR * 3)))
+        rules = []
+        for k, (fr, en, what) in enumerate(RULES):
+            r = {"name": tr(fr, en), "targets": targets[what]}
+            if what == "fast":
+                r["factor"] = RULE_FAST
+            elif what == "slow":
+                r["factor"] = RULE_SLOW
+            rules.append(r)
+        self.rules.append({"id": "regle_%d_%s" % (f, side), "clock": clock, "rect": px((x0, ceil_, x1, top)), "hour": RULE_HOUR, "span": 3,
+                           "rules": rules, "floor": f, "side": side})
+
+    def dial_works(self, f, side, c, top, kind):
+        """The Cadran's other mechanisms in a wing's mission sector, off its way and its places: a clock hand (H17) turning over
+        the floor (a platform to ride), a gear (H1) under the slab, an energy orb over its crown."""
+        L, world = self.L, self.prefix
+        u = CADRAN_HAND_AT[kind]
+        hx = c.x(u)
+        L.clock_hand(hx, top - 8, length_tiles=6, back_tiles=1, speed=24 if side == "ouest" else -24, angle=90 * ((f + (side == "est")) % 4),
+                     ticks=0, max_slope=40, world=world)
+        gx = c.x(u + 8)
+        L.gear(gx, top - 11, radius_tiles=2, teeth=10, speed=40 if side == "est" else -40, solid=False, world=world)
+        L.orb("energy_orb", gx, top - 14)
+        L.light(hx, top - 8, self.W["light"], 90, flicker=0.15)
 
     # ---------------------------------------------------------------- the missions (in the second sector of a wing)
     def key_rect(self, kx, floor):
@@ -1342,6 +1506,27 @@ def ruines():
                            "ses colonnes et son cadran qui ramène chacun où il était.",
                            "The arena of the Ruins' guardian: the Pilgrim, its blows played backward, its hands that come back to it, its "
                            "columns and its dial that takes everyone back to where they were."))
+def cadran():
+    """Le Cadran Central: zone 1 (the world: the same grid, its rooms that change rule — their dials H18 dealing the laws of the
+    other worlds, fields H5 fast and slow, frozen hourglasses H10 — and its clock hands H17, gears H1; its great hand sweeping
+    its floor), zone 2 (the Sentinel's arena and her fight, tools/levelgen/raid_sentinelle.py), zone 9 (the armory before it)."""
+    return grid_world(5, CADRAN_WORLD, CADRAN_THEME, CADRAN_BOSS_OBJECTIVE,
+                      ("Embuscades à plusieurs mini-boss du cadran (Sentinelle Prime, Forgeron Primordial, Astrarque et leurs échos) à chaque "
+                       "étage ; des salles qui changent de règle",
+                       "Ambushes with several mini-bosses of the dial (Prime Sentinel, Primordial Smith, Astrarch and their echoes) on every "
+                       "floor; rooms that change rule"),
+                      "Grande aiguille toutes les 75 s au premier étage, à l'est (jusqu'à la réparation)",
+                      ("Le Cadran Central : un monde de rouages, de cadrans et d'aiguilles démesurées où les lois des autres mondes changent "
+                       "d'heure en heure, sur cinq étages autour du puits central. Dans chaque salle d'embuscade, un cadran annonce la règle "
+                       "à venir : le temps accélère, ralentit, se fige ou reprend l'heure juste. Ses missions réparent son mécanisme ; "
+                       "à 100 %, le portail du puits s'ouvre.",
+                       "The Central Dial: a world of gears, dials and giant hands where the laws of the other worlds change from hour to "
+                       "hour, on five floors around the central well. In each ambush room, a dial announces the rule to come: time speeds up, "
+                       "slows down, freezes or returns to the right hour. Its missions repair its mechanism; at 100 %, the well's portal opens."),
+                      SE, ("L'arène de la gardienne du Cadran : la Sentinelle, ses heures qui jouent la loi de chaque monde, ses aiguilles "
+                           "géantes qui balaient l'arène et midi, où seules quelques cases sont sûres.",
+                           "The arena of the Dial's guardian: the Sentinel, her hours that play the law of each world, her giant hands "
+                           "sweeping the arena, and noon, when only a few cells are safe."))
 
 
 # Les Archives Figées (raid_archives.py): the same grid, its suspended seconds (H16) in its ambush rooms, its two registers (a sequence
@@ -1366,6 +1551,7 @@ def grid_world(index, world, theme, boss_objective, inside, event, description, 
     name, name_en = parts[3]
     boss, boss_en = parts[6]
     prefix = world["prefix"]
+    feminine = boss.startswith("La ")  # la Sentinelle: « Arène de la Sentinelle », « elle ne tombe qu'une fois »
     check_plan(world["plan"], world["enemies"])
     ambushes, missions = grid_objectives(prefix, world["plan"], world["well_mission"])
     objectives = [(oid, 1, fr, en, False, "ambush", "", "", 0) for oid, fr, en in ambushes]
@@ -1376,9 +1562,11 @@ def grid_world(index, world, theme, boss_objective, inside, event, description, 
                        False, "gigaboss", "", "", 0))
     assert len(objectives) <= 24, len(objectives)  # the bits of a world's state under the links' (raid::kLinkBit0)
     zones = [(1, name, name_en, "le monde · 5 étages × 5 secteurs · %d missions" % len(missions), 300, 380, tr(*inside), event),
-             (2, "Arène du %s" % boss.split(" ", 1)[1], "%s's arena" % boss_en.split(" ", 1)[1], "GIGABOSS · %s" % boss, 700, 380,
-              tr("%s : sa vie partagée par tous les groupes, il ne tombe qu'une fois" % boss,
-                 "%s: its health shared by every group, it falls only once" % boss_en), "")]
+             (2, ("Arène de la %s" if feminine else "Arène du %s") % boss.split(" ", 1)[1], "%s's arena" % boss_en.split(" ", 1)[1],
+              "GIGABOSS · %s" % boss, 700, 380,
+              tr("%s : sa vie partagée par tous les groupes, %s ne tombe qu'une fois" % (boss, "elle" if feminine else "il"),
+                 "%s: %s health shared by every group, %s falls only once" % (boss_en, "her" if feminine else "its", "she" if feminine else "it")),
+              "")]
     spec = WorldSpec(parts[0], parts[1], name, name_en, boss, boss_en, zones, objectives, [(1, 2, "repair", False)], theme)
     spec.world = world
     z = WorldZone(spec, 1, description[0], description[1], height=GRID_H)
@@ -1397,6 +1585,8 @@ def grid_world(index, world, theme, boss_objective, inside, event, description, 
     if b.sequences:
         z.raid["sequences"] = b.sequences
     z.raid["checkpoints"] = b.checkpoints
+    if b.rules:
+        z.raid["instability"] = b.rules
     z.raid["grid"] = {"floors": GRID_FLOORS, "sectors": 5, "tops": [t * T for t in GRID_TOPS], "well": [WELL[0] * T, WELL[1] * T],
                       "side": 2 * SECTOR_W, "parts": [{"floor": f, "side": s, "x": [x0 * T, x1 * T], "role": role} for f, s, x0, x1, role in b.sectors]}
     z.raid["repair"] = {"law": tr(*parts[4]), "calm": tr(*parts[5])}
@@ -1413,6 +1603,7 @@ assert (ARENA_W, ARENA_FLOOR, H2) == (CO.ARENA_W, CO.FLOOR, CO.H8)  # and the Fr
 assert (ARENA_W, ARENA_FLOOR, H2) == (FG.ARENA_W, FG.FLOOR, FG.H8)  # and the Furnace Smith's
 assert (ARENA_W, ARENA_FLOOR, H2) == (PL.ARENA_W, PL.FLOOR, PL.H8)  # and the Pilgrim's
 assert (ARENA_W, ARENA_FLOOR, H2) == (BI.ARENA_W, BI.FLOOR, BI.H8)  # and the Librarian's
+assert (ARENA_W, ARENA_FLOOR, H2) == (SE.ARENA_W, SE.FLOOR, SE.H8)  # and the Sentinel's
 
 
 def arena(spec, boss_enemy, fight_mod, objective, description):
@@ -1541,7 +1732,9 @@ def estimate_minutes(level):
     t = walk + hp / A.GROUP_DPS + waves * A.WAVE_TIME
     # The slow time fields (H5) crossed on the way, at their pace (the group split in two: each half crosses its wing's).
     t += sum(o["rect"][2] / T / A.GROUP_SPEED * (1.0 / o["props"]["factor"] - 1.0) for o in level["objects"]
-             if o["type"] == "time_field" and 0.0 < o["props"]["factor"] < 1.0) / 2.0
+             if o["type"] == "time_field" and o["props"].get("active", True) and 0.0 < o["props"]["factor"] < 1.0) / 2.0
+    # The Cadran's rooms that change rule (their fields off until their dial switches them on): a quarter of the time fast, a
+    # quarter slow, a quarter frozen (its enemies stopped), a quarter the right hour — their ambushes at about the same pace.
 
     # A register of the Archives: its book watched one turn of its clock, then its three mechanisms worked at their hours.
     t += sum(12 * ARC.HOUR_SECONDS + 10.0 for _ in raid.get("sequences", []))
@@ -1684,6 +1877,44 @@ def check_world(cat, levels, world=None):
             if o["type"] == "time_field":
                 r = o["rect"]
                 assert r[0] + r[2] <= mech[0] or mech[0] + mech[2] <= r[0] or r[1] + r[3] <= mech[1], (o["id"], "over the well's mechanism")
+    rooms = raid.get("instability", [])
+    if world.get("instability"):
+        # Le Cadran: each wing's ambush room changes rule. Its dial (an hour clock in mode « active », out of a wall) holds the
+        # four rules, three hours each of its twelve; each rule's mechanisms exist, are of the world, off at the start (the
+        # dial switches them), inside the room and nowhere else on the dial; the room holds its wing's ambush.
+        assert len(rooms) == 2 * GRID_FLOORS, len(rooms)
+        by_id = {o["id"]: o for o in lv1["objects"]}
+        zones = [o for o in lv1["objects"] if o["type"] == "combat_zone"]
+        for room in rooms:
+            clock = by_id[room["clock"]]
+            assert clock["type"] == "hour_clock" and clock["props"]["mode"] == "active", room["id"]
+            assert room["span"] * len(room["rules"]) == 12 and len(room["rules"]) == len(RULES), room["id"]
+            r = clock["rect"]
+            assert not covered(lv1, (r[0] + r[2] // 2) // T, (r[1] + r[3] // 2) // T), (room["id"], "its dial in a wall")
+            box = room["rect"]
+            inside = lambda q: box[0] <= q[0] + q[2] / 2 <= box[0] + box[2] and box[1] <= q[1] + q[3] / 2 <= box[1] + box[3] + T
+            listed_ = [t for rule in room["rules"] for t in rule["targets"]]
+            assert len(listed_) == len(set(listed_)) == 3, (room["id"], listed_)
+            entries = [e.strip() for e in clock["props"]["targets"].split(",") if e.strip()]
+            assert sorted(e.split("@")[0] for e in entries) == sorted(listed_), (room["id"], entries)
+            for t in listed_:
+                o = by_id[t]
+                assert o["type"] in ("time_field", "frozen_hourglass") and o["props"].get("world") == world["prefix"], (room["id"], t)
+                assert inside(o["rect"]), (room["id"], t, "outside its room")
+                if o["type"] == "time_field":
+                    assert not o["props"]["active"], (room["id"], t, "on at the start")
+                # Its dial out of each of its mechanisms' reach (a field's ellipse, an hourglass's ring): its hours keep the
+                # world's time, whatever rule the room is at.
+                cx, cy = r[0] + r[2] / 2, r[1] + r[3] / 2
+                q = o["rect"]
+                if o["type"] == "time_field":
+                    ex, ey = (cx - q[0] - q[2] / 2) / (q[2] / 2), (cy - q[1] - q[3] / 2) / (q[3] / 2)
+                    assert ex * ex + ey * ey > 1.0, (room["id"], t, "its dial in the field")
+                else:
+                    assert math.hypot(cx - q[0] - q[2] / 2, cy - q[1] - q[3] / 2) > o["props"]["radius"], (room["id"], t, "its dial frozen")
+            assert any(inside(z["rect"]) for z in zones), (room["id"], "no ambush in it")
+    else:
+        assert not rooms, "rooms that change rule outside the Cadran"
     if world.get("ruins"):
         # Its mechanisms, of its world, in every wing: a bridge of rewind stones (each one's place free, the floor under where it
         # lies fallen, the terraces at its ends), rising rubble, an escapement that rewinds, a clock hand (never in a wall,
@@ -1764,6 +1995,11 @@ def world_elements(folder):
                  "keys": [{"t": 0.0, "pos": [80.0 + 115.0 * k, 600.0 - 25.0 * (k % 3)], "scale": 2.4 + 0.4 * (k % 3), "clip": "roche"},
                           {"t": 7.0, "pos": [92.0 + 115.0 * k, 180.0 + 40.0 * (k % 4)], "ease": "linear"}]}
                 for k in range(8)]
+    if folder == "cadran":
+        # Its hands run mad (the laws of the worlds changing from hour to hour), then hold the right hour.
+        return [{"id": "aiguille%d" % k, "sprite": "animations/stories/horloger_aiguille_%s.json" % ("m" if k % 2 == 0 else "h"), "depth": 0.85,
+                 "hold": [2.0], "keys": [{"t": 0.0, "pos": [200.0 + 280.0 * k, 470.0], "scale": 1.5 + 0.2 * (k % 2), "clip": "folle", "offset": 0.19 * k}]}
+                for k in range(3)]
     if folder == "forge":
         # Its anvils strike the same hour again and again, then stop.
         return [{"id": "enclume%d" % k, "sprite": "animations/stories/horloger_enclume.json", "depth": 0.85, "hold": [2.0],
@@ -1777,8 +2013,8 @@ def world_elements(folder):
     ]
 
 
-FILM_DUST = {"serre": "#8fe8a0", "glacier": "#e6fbff", "forge": "#ffb46a", "ruines": "#d6a8ff", "archives": ARC.DUST}
-TITLE_COLOUR = {"serre": "#c8ffb0", "glacier": "#bff6ff", "forge": "#ffb46a", "ruines": "#e0c8ff", "archives": ARC.TITLE}
+FILM_DUST = {"serre": "#8fe8a0", "glacier": "#e6fbff", "forge": "#ffb46a", "ruines": "#d6a8ff", "archives": ARC.DUST, "cadran": "#ffe08a"}
+TITLE_COLOUR = {"serre": "#c8ffb0", "glacier": "#bff6ff", "forge": "#ffb46a", "ruines": "#e0c8ff", "archives": ARC.TITLE, "cadran": "#ffe08a"}
 
 
 def repaired(folder, upper=False):
@@ -1965,11 +2201,17 @@ RUINES_MAP_ROLES = {"archon_catacombs": "Archonte des Catacombes (lourd, au sol 
                     "nyxara": "Nyxara (volante : pas de l'ombre, étoiles, puits gravitationnel)", "echo_nyxara": "Écho de Nyxara",
                     "prime_sentinel": "Sentinelle Prime (volante : disques, rayon de l'œil, plongée)", "echo_prime_sentinel": "Écho de la Sentinelle Prime",
                     "astrarque": "Astrarque (volant, le plus lourd : rayon de fusion, grêle, piqué)"}
+# The Cadran's mini-bosses (the sentinels and machines of the dial).
+CADRAN_MAP_NAMES = {"prime_sentinel": "S", "echo_prime_sentinel": "s", "forge_core": "F", "echo_forge_core": "f", "astrarque": "A"}
+CADRAN_MAP_ROLES = {"prime_sentinel": "Sentinelle Prime (volante : rayons, drones)", "echo_prime_sentinel": "Écho de la Sentinelle Prime",
+                    "forge_core": "Forgeron Primordial (volant : creusets, chaînes)", "echo_forge_core": "Écho du Forgeron Primordial",
+                    "astrarque": "Astrarque (volant, lourd : étoiles, comètes)"}
 MAP_OF = {"serre": (MAP_NAMES, MAP_ROLES), "glacier": (GLACIER_MAP_NAMES, GLACIER_MAP_ROLES), "forge": (FORGE_MAP_NAMES, FORGE_MAP_ROLES),
-          "ruines": (RUINES_MAP_NAMES, RUINES_MAP_ROLES), "archives": (ARC.MAP_NAMES, ARC.MAP_ROLES)}
+          "ruines": (RUINES_MAP_NAMES, RUINES_MAP_ROLES), "archives": (ARC.MAP_NAMES, ARC.MAP_ROLES),
+          "cadran": (CADRAN_MAP_NAMES, CADRAN_MAP_ROLES)}
 # The colours of a world's overview: its rock, its ledges.
 MAP_COLOURS = {"serre": ((46, 92, 56), (120, 170, 96)), "glacier": ((58, 84, 128), (176, 214, 240)), "forge": ((86, 58, 50), (196, 150, 96)),
-               "ruines": ((70, 56, 96), (186, 160, 214)), "archives": ARC.MAP_COLOURS}
+               "ruines": ((70, 56, 96), (186, 160, 214)), "archives": ARC.MAP_COLOURS, "cadran": ((92, 84, 60), (232, 212, 154))}
 MARGIN = 34  # the overview's left margin (the floors' numbers)
 MAP_KINDS = {"carry": "Porter des pièces", "wind": "Remonter les clés", "hold": "Tenir les plaques", "defend": "Défendre la réparation"}
 
@@ -2060,6 +2302,14 @@ def overview(level, path, scale=3, folder="serre"):
         elif o["type"] == "pressure_plate":
             r_ = o["rect"]
             rect([r_[0], r_[1] - 16, r_[2], r_[3] + 16], fill=(57, 240, 216))
+        elif o["type"] == "clock_hand" and raid.get("instability"):
+            # (the Cadran's: its circle: where it sweeps; a line: its hand at the start)
+            r_, pr = o["rect"], o["props"]
+            cx, cy = to((r_[0] + r_[2] / 2) / T, (r_[1] + r_[3] / 2) / T)
+            rr = pr["length"] / T * scale
+            d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], outline=(120, 100, 60), width=1)
+            a_ = math.radians(pr["angle"])
+            d.line([cx, cy, cx + rr * math.sin(a_), cy - rr * math.cos(a_)], fill=(255, 196, 120), width=2)
     # The Archives (H16, H18): a suspended second (its room, outlined), its pages (steps while frozen), a register's room (its three
     # mechanisms, its clock of the hours, its book).
     seqs = raid.get("sequences", [])
@@ -2098,7 +2348,7 @@ def overview(level, path, scale=3, folder="serre"):
             d.rectangle([x0_, y0_, x1_ - 1, y1_ - 1], outline=(190, 150, 230))
             for yy in range(int(y0_) + 3, int(y1_) - 1, 7):
                 d.rectangle([x0_ + 2, yy, x1_ - 3, yy + 2], fill=(190, 150, 230))
-        elif o["type"] == "clock_hand":
+        elif o["type"] == "clock_hand" and not raid.get("instability"):
             ruins.add("clock_hand")
             cx_, cy_ = to((r[0] + r[2] / 2) / T, (r[1] + r[3] / 2) / T)
             rr = o["props"]["length"] / T * scale
@@ -2110,8 +2360,31 @@ def overview(level, path, scale=3, folder="serre"):
     # The mechanisms of the Échappement: a slow time field (its bubble), a carrying snowflake (where it starts, its fall), a
     # frozen hourglass (its hourglass and the ring it freezes).
     clock = set()
+    # Le Cadran: the rooms that change rule (their box, their dial: hour clocks H18, its hand on its first hour); their
+    # mechanisms (a fast field, a slow one, a frozen hourglass) are theirs, drawn with them.
+    rooms = raid.get("instability", [])
+    ruled = {t for room in rooms for rule in room["rules"] for t in rule["targets"]}
+    for room in rooms:
+        rect(room["rect"], outline=(255, 224, 138), width=2)
+        c_ = next(x for x in objs if x["id"] == room["clock"])["rect"]
+        cx, cy = to((c_[0] + c_[2] / 2) / T, (c_[1] + c_[3] / 2) / T)
+        d.ellipse([cx - 7, cy - 7, cx + 7, cy + 7], outline=(255, 224, 138), width=2, fill=(40, 34, 20))
+        d.line([cx, cy, cx, cy - 6], fill=(255, 224, 138), width=2)
+        d.line([cx, cy, cx + 4, cy], fill=(255, 224, 138), width=1)
     for o in objs:
         r = o["rect"]
+        if o["id"] in ruled:
+            if o["type"] == "time_field":
+                x0, y0 = to(r[0] / T, r[1] / T)
+                x1, y1 = to((r[0] + r[2]) / T, (r[1] + r[3]) / T)
+                fast = o["props"]["factor"] > 1.0
+                inset = 0 if fast else 4
+                d.ellipse([x0 + inset, y0 + inset, x1 - inset, y1 - inset], outline=(255, 140, 90) if fast else (120, 200, 255), width=1)
+            else:
+                cx, by = to((r[0] + r[2] / 2) / T, (r[1] + r[3]) / T)
+                d.polygon([(cx - 4, by - 12), (cx + 4, by - 12), (cx, by - 6)], fill=(200, 240, 255))
+                d.polygon([(cx - 4, by), (cx + 4, by), (cx, by - 6)], fill=(200, 240, 255))
+            continue
         if o["type"] == "time_field":
             clock.add("time_field")
             x0, y0 = to(r[0] / T, r[1] / T)
@@ -2214,7 +2487,8 @@ def overview(level, path, scale=3, folder="serre"):
             extra = "boucle et vanne, " if loops else "pont à rebours, " if ruins else ""
             if any(sq["floor"] == f and sq["side"] == side for sq in seqs):
                 extra = "registre, "
-            label("%s · %spoint de contrôle, embuscade (%d vagues), barrage" % (head, extra, n), (x0, y + 2, x1, 0), (200, 160, 255))
+            label("%s · %spoint de contrôle, %s (%d vagues), barrage" % (head, extra, "embuscade en salle instable" if rooms else "embuscade", n),
+                  (x0, y + 2, x1, 0), (200, 160, 255))
             label("mini-boss : " + ", ".join("%d %s" % (cnt, k) for k, cnt in sorted(counts.items())), (x0, y + 18, x1, 0), (255, 210, 122), 11)
         else:
             way = up.get((f, side), "escalier" if f < len(tops) else "dernier étage")
@@ -2236,7 +2510,13 @@ def overview(level, path, scale=3, folder="serre"):
             ((255, 150, 120), "porte"), ((170, 110, 255), "zone d'une embuscade"), ((200, 110, 50), "loi du monde : %s" % law[0].lower() + law[1:]),
             ((159, 216, 255), "monte-charge"), ((255, 230, 120), "point de contrôle"), ((255, 255, 255), "apparition (fond du puits)"),
             ((200, 140, 255), "portail (s'ouvre à 100 %)"), ((159, 255, 240), "balcon sur le puits (la réparation se voit)")]
-    if clock:
+    if rooms:
+        rows += [((255, 224, 138), "salle instable et son cadran (H18) : sa règle change toutes les %d s, annoncée avant" % int(RULE_HOUR * 3)),
+                 ((255, 140, 90), "accélération (H5 : un champ où tout va %s fois plus vite)" % ("%g" % RULE_FAST).replace(".", ",")),
+                 ((120, 200, 255), "ralenti (H5 : un champ où tout va %s fois moins vite)" % ("%.2g" % (1 / RULE_SLOW)).replace(".", ",")),
+                 ((200, 240, 255), "figé (H10 : un sablier fige ennemis et tirs %d s)" % int(RULE_FROZEN)),
+                 ((255, 196, 120), "aiguille (H17) à chevaucher, engrenage (H1) et orbe d'énergie")]
+    if clock and not rooms:
         rows += [((150, 226, 255), "glace qui glisse"), ((120, 200, 255), "champ temporel lent (H5 : tout y va deux fois moins vite)"),
                  ((230, 245, 255), "flocon porteur (H9 : il descend lentement, pointillés : sa chute)"),
                  ((255, 214, 120), "sablier gelé (H10 : frappé, il fige ennemis et tirs autour de lui)")]
@@ -2284,7 +2564,7 @@ def overview(level, path, scale=3, folder="serre"):
 # Each world with a map: its builder, the minutes of its guardian's fight as measured (docs/HORLOGER.md « Mesure »), the owner's
 # aim for the world with 8 players (the raid lasts two hours, its worlds shared by several groups).
 MAPPED = [(serre, 6.0, (40.0, 55.0)), (glacier, 6.0, (45.0, 55.0)), (forge, 6.0, (45.0, 55.0)), (ruines, 6.0, (45.0, 55.0)),
-          (archives, 6.0, (45.0, 55.0))]
+          (archives, 6.0, (45.0, 55.0)), (cadran, 6.0, (45.0, 55.0))]
 
 
 def main():

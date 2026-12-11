@@ -544,6 +544,15 @@ performance
 signal
 {:.{0}f}
 Écran : %.*s
+balayage
+boucle
+cadran_sentinelle
+chiffres
+gel
+heure
+minute
+rebours
+ronces
 # Rapports de débogage (engine/core/StackTrace.cpp, SystemStats.cpp, Tasks.cpp, ReportExtras.cpp, Application.cpp) : fonctions Windows, clés de /proc, compilateurs, réglages et marques des secrets retirés, jamais traduits
 .?AVexception@std@@
 ? signed_in

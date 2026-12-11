@@ -687,6 +687,7 @@ private:
                 weak.lines.push_back({p.count > 0 ? std::to_string(p.count) + " × " + p.name : p.name, kPeach, FontFace::Bold});
                 if (!p.description.empty()) weak.lines.push_back({p.description, text});
             }
+            if (g.weak.empty() && !g.bare.empty()) weak.lines.push_back({g.bare, text});  // L'Horloger: bared whole (la Sentinelle)
             if (g.weakShare > 0.0f)
                 weak.lines.push_back({"Chacun brisé lui ôte " + num(g.weakShare * 100.0f) + " % de sa vie, et compte pour qui le brise.", kGold});
             y += card(view, y, w, weak) + ui.s(8);

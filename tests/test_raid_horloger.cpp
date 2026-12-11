@@ -96,6 +96,12 @@ const Branch& ruines() {
     return *b;
 }
 
+const Branch& cadran() {
+    static const Branch* b = Branch::byId("horloger_cadran");
+    CHECK(b != nullptr);
+    return *b;
+}
+
 uint32_t bitsOf(const Branch& b, const std::string& role) {
     uint32_t m = 0;
     for (const ObjectiveInfo& o : b.objectives)
@@ -159,7 +165,7 @@ std::vector<Report> missionReports(RaidRun& run) {
 
 }  // namespace
 
-TEST_CASE("horloger (raid 2): six worlds as the hours of a dial, la Serre, le Glacier, la Forge and les Ruines open (their missions weigh 100 %), the others closed with their reason") {
+TEST_CASE("horloger (raid 2): six worlds as the hours of a dial, la Serre, le Glacier, la Forge, les Ruines and le Cadran open (their missions weigh 100 %), the others closed with their reason") {
     const Horloger* h = Horloger::builtin();
     CHECK(h != nullptr);
     if (!h) return;
@@ -178,15 +184,22 @@ TEST_CASE("horloger (raid 2): six worlds as the hours of a dial, la Serre, le Gl
             CHECK(Horloger::branchOf(w) == nullptr);
         }
     }
-    CHECK(open == 5);  // la Serre d'Avant, le Glacier de Demain, la Forge en Boucle (tests/test_raid_forge.cpp), les Ruines d'Aethra (tests/test_raid_ruines.cpp), les Archives Figées
+    CHECK(open == 6);  // la Serre d'Avant, le Glacier de Demain, la Forge en Boucle (tests/test_raid_forge.cpp), les Ruines d'Aethra (tests/test_raid_ruines.cpp), les Archives Figées and le Cadran Central (tests/test_raid_cadran.cpp)
     CHECK(h->world("horloger_archives") && h->world("horloger_archives")->open && h->world("horloger_archives")->bossEnemy == "bibliothecaire");
     CHECK(h->world("horloger_serre") && h->world("horloger_serre")->open && h->world("horloger_serre")->bossEnemy == "jardinier");
     CHECK(h->world("horloger_glacier") && h->world("horloger_glacier")->open && h->world("horloger_glacier")->bossEnemy == "colosse_givre");
     CHECK(h->world("horloger_forge") && h->world("horloger_forge")->open && h->world("horloger_forge")->bossEnemy == "forgeron_fourneau");
     CHECK(h->world("horloger_ruines") && h->world("horloger_ruines")->open && h->world("horloger_ruines")->bossEnemy == "pelerin");
+    CHECK(h->world("horloger_cadran") && h->world("horloger_cadran")->open && h->world("horloger_cadran")->bossEnemy == "sentinelle_cadran");
     CHECK(!h->finalName.empty() && !h->finalSealed.empty() && !h->innommeName.empty());
-    for (const auto& [part, guardian] : std::vector<std::pair<std::string, std::string>>{{"horloger_serre", "jardinier"}, {"horloger_glacier", "colosse_givre"}, {"horloger_forge", "forgeron_fourneau"}, {"horloger_ruines", "pelerin"}}) {
-    const Branch& b = part == "horloger_serre" ? serre() : part == "horloger_glacier" ? glacier() : part == "horloger_forge" ? forge() : ruines();
+    for (const auto& [part, guardian] : std::vector<std::pair<std::string, std::string>>{{"horloger_serre", "jardinier"}, {"horloger_glacier", "colosse_givre"},
+                                                                                         {"horloger_forge", "forgeron_fourneau"}, {"horloger_ruines", "pelerin"},
+                                                                                         {"horloger_cadran", "sentinelle_cadran"}}) {
+    const Branch& b = part == "horloger_serre"     ? serre()
+                      : part == "horloger_glacier" ? glacier()
+                      : part == "horloger_forge"   ? forge()
+                      : part == "horloger_ruines"  ? ruines()
+                                                   : cadran();
     CHECK(b.horloger());
     CHECK(b.part == part);
     std::set<MissionKind> kinds;
@@ -597,7 +610,10 @@ TEST_CASE("horloger Dôme: its dial, its centre, its panel and its keys never ov
     // Les Archives Figées (10 h): open, nothing repaired yet.
     CHECK(states[0].worlds[4].world->part == "horloger_archives");
     CHECK(states[0].worlds[4].open && states[0].worlds[4].reason.empty() && states[0].worlds[4].repair == 0 && states[0].worlds[4].boss == BossState::Asleep);
-    for (size_t k = 5; k < states[0].worlds.size(); ++k) CHECK(!states[0].worlds[k].open && !states[0].worlds[k].reason.empty());
+    // Le Cadran Central (12 h, the last of the dial): open too (tests/test_raid_cadran.cpp).
+    CHECK(states[0].worlds[5].world->part == "horloger_cadran");
+    CHECK(states[0].worlds[5].open && states[0].worlds[5].reason.empty() && states[0].worlds[5].repair == 0 && states[0].worlds[5].boss == BossState::Asleep);
+    for (size_t k = 6; k < states[0].worlds.size(); ++k) CHECK(!states[0].worlds[k].open && !states[0].worlds[k].reason.empty());
 
     for (Vec2 size : {Vec2{1280, 720}, Vec2{1920, 1080}})
         for (Language lang : {Language::French, Language::English}) {
@@ -928,7 +944,7 @@ uint32_t registersIn(const Branch& b, uint32_t state) {
 
 TEST_CASE("horloger world: every mission reached once its ambushes are beaten; the floors open only with them (the well goes down, never up)") {
     Svc s;
-    for (const Branch* world : {&serre(), &glacier(), &forge(), &archives()}) {
+    for (const Branch* world : {&serre(), &glacier(), &forge(), &archives(), &cadran()}) {
     const Branch& b = *world;
     std::printf("  %s\n", b.part.c_str());
     const uint32_t amb = bitsOf(b, "ambush");
@@ -1094,15 +1110,16 @@ TEST_CASE("horloger bestiary: no enemy of Asterion in the Horloger (its zones, i
         if (f.path().extension() == ".json") known.insert(f.path().stem().string());
     std::set<std::string> asterion = enemiesUnder(data / "raids" / "asterion");
     // Raid 1's generators (tools/levelgen/raid_*.py, the Horloger's apart: raid_horloger.py and its guardians' arenas,
-    // raid_jardinier.py, raid_colosse.py, raid_forgeron.py, raid_pelerin.py, raid_archives.py, raid_bibliothecaire.py, and its end,
-    // raid_montee.py, whose Innommé names the guardians' parts, the Colossus' hourglass among them): every id of data/enemies they name.
+    // raid_jardinier.py, raid_colosse.py, raid_forgeron.py, raid_pelerin.py, raid_archives.py, raid_bibliothecaire.py and
+    // raid_sentinelle.py, and its end, raid_montee.py, whose Innommé names the guardians' parts, the Colossus' hourglass among
+    // them): every id of data/enemies they name.
     const std::filesystem::path tools = Paths::installDir() / "tools" / "levelgen";
     std::error_code ec;
     for (const auto& f : std::filesystem::directory_iterator(tools, ec)) {
         const std::string name = f.path().filename().string();
         if (name.rfind("raid_", 0) != 0 || f.path().extension() != ".py" || name == "raid_horloger.py" || name == "raid_jardinier.py" ||
             name == "raid_colosse.py" || name == "raid_forgeron.py" || name == "raid_pelerin.py" || name == "raid_archives.py" ||
-            name == "raid_bibliothecaire.py" || name == "raid_montee.py")
+            name == "raid_bibliothecaire.py" || name == "raid_sentinelle.py" || name == "raid_montee.py")
             continue;
         const auto text = FileUtil::readText(f.path());
         if (!text) continue;
@@ -1124,9 +1141,9 @@ TEST_CASE("horloger bestiary: no enemy of Asterion in the Horloger (its zones, i
         CHECK(known.count(e) == 1);
     }
     // Its mini-bosses: guardians of the campaign; every ambush of the Serre, of the Glacier, of the Forge, of the Ruines and of the
-    // Archives has some (several), and stays an ambush (its waves, its arrows).
+    // Archives and of the Cadran has some (several), and stays an ambush (its waves, its arrows).
     Svc s;
-    for (const Branch* world : {&serre(), &glacier(), &forge(), &ruines(), &archives()}) {
+    for (const Branch* world : {&serre(), &glacier(), &forge(), &ruines(), &archives(), &cadran()}) {
     RaidRun::Test t;
     t.on = true;
     t.players = 2;

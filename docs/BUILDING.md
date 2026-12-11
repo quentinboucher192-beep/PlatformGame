@@ -123,8 +123,9 @@ CosmicPlatformer --headless --coop-test confins_02:3 --spawns "1320,618;1380,618
   branche (2.76.2). 2.78 : `--raid-contrib` ouvre le « Tableau des contributions » par-dessus le menu du raid (celui
   de la pause depuis le §42 de RAIDS.md) à la première zone terminée (les vrais chiffres du test, rien n'est envoyé ; [RAIDS.md §26](RAIDS.md#26-chacun-sa-zone-toutes-les-embuscades-avant-lantre-le-vestiaire-de-lantre-et-le-tableau-des-contributions-278)).
   `<branche>` peut aussi être l'arène d'essai d'un gigaboss (`jardinier:1` : le Jardinier, `colosse:1` : le Colosse de givre,
-  `forgeron:1` : le Forgeron-fourneau, `pelerin:1` : le Pèlerin du raid « L'Horloger », [HORLOGER.md](HORLOGER.md)) ; `--raid-bot` fait jouer le siège 1 par un joueur simulé dès le début
-  (sinon il passe en pilote automatique au bout de 15 s sans touche).
+  `forgeron:1` : le Forgeron-fourneau, `pelerin:1` : le Pèlerin, `sentinelle:1` : la Sentinelle du raid « L'Horloger », [HORLOGER.md](HORLOGER.md)) ; `--raid-bot` fait jouer le siège 1 par un joueur simulé dès le début
+  (sinon il passe en pilote automatique au bout de 15 s sans touche). `--rule-seed <n>` (le Cadran Central,
+  `horloger_cadran:1`) : la graine qui tire les règles de ses salles instables (0 : l'ordre du générateur ; HORLOGER.md §19).
 * `--i18n-audit <fichier>` (2.76.2) : chaque texte dessiné resté dans l'autre langue, une ligne JSON
   par texte (avec `--lang en` : ce qui reste en français ; voir [I18N.md](I18N.md)).
 * `--raid-sim <joueurs 14-56>[:<vitesse 1|2|4>[:<onglet 0-6>]]` (2.77 ; §41 de RAIDS.md : toujours sept groupes) : « Simuler un raid complet »

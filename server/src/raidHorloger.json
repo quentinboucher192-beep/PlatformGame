@@ -82,13 +82,13 @@
    "dir": "cadran",
    "hour": 12,
    "name": "Le Cadran Central",
-   "law": "Une aiguille longue comme une rue balaie le sol",
-   "calm": "L'aiguille bat de nouveau la seconde",
+   "law": "Les lois des autres mondes changent d'heure en heure",
+   "calm": "Chaque salle retrouve l'heure juste",
    "boss": "La Sentinelle",
-   "boss_enemy": "sentinelle",
+   "boss_enemy": "sentinelle_cadran",
    "color": "#e8d49a",
-   "open": false,
-   "reason": "Sa carte arrive avec les mécanismes d'horlogerie de la prochaine étape."
+   "open": true,
+   "reason": ""
   }
  ],
  "final": {
@@ -1784,6 +1784,338 @@
      "index": 23,
      "zone": 2,
      "label": "Vaincre Le Bibliothécaire (une seule fois pour tous)",
+     "optional": false,
+     "role": "gigaboss",
+     "pair": ""
+    }
+   ]
+  },
+  {
+   "id": "horloger_cadran",
+   "revision": 1,
+   "raid": "horloger",
+   "branch": "horloger_cadran",
+   "world": "cadran",
+   "name": "LE CADRAN CENTRAL",
+   "gigaboss": "La Sentinelle",
+   "start_zone": 1,
+   "generators_needed": 0,
+   "lock_texts": {
+    "repair": {
+     "hint": "le portail s'ouvre quand Le Cadran Central est réparé (toutes ses missions et ses embuscades)",
+     "message": "Le Cadran Central est réparé : le portail du puits s'ouvre !",
+     "objective": "réparer Le Cadran Central (toutes ses missions)"
+    }
+   },
+   "zones": [
+    {
+     "id": 1,
+     "name": "Le Cadran Central",
+     "sub": "le monde · 5 étages × 5 secteurs · 11 missions",
+     "x": 300,
+     "y": 380,
+     "level": "zone_1.json",
+     "inside": "Embuscades à plusieurs mini-boss du cadran (Sentinelle Prime, Forgeron Primordial, Astrarque et leurs échos) à chaque étage ; des salles qui changent de règle",
+     "event": "Grande aiguille toutes les 75 s au premier étage, à l'est (jusqu'à la réparation)",
+     "secret": false,
+     "boss": false,
+     "groups_required": 1,
+     "minutes": 53.6
+    },
+    {
+     "id": 2,
+     "name": "Arène de la Sentinelle",
+     "sub": "GIGABOSS · La Sentinelle",
+     "x": 700,
+     "y": 380,
+     "level": "zone_2.json",
+     "inside": "La Sentinelle : sa vie partagée par tous les groupes, elle ne tombe qu'une fois",
+     "event": "",
+     "secret": false,
+     "boss": true,
+     "groups_required": 1,
+     "minutes": 6.0
+    }
+   ],
+   "edges": [
+    {
+     "a": 1,
+     "b": 2,
+     "lock": "repair",
+     "secret": false
+    }
+   ],
+   "objectives": [
+    {
+     "id": "cadran_embuscade_1_ouest",
+     "index": 0,
+     "zone": 1,
+     "label": "Vaincre l'embuscade du premier étage (Ouest, toutes ses vagues)",
+     "optional": false,
+     "role": "ambush",
+     "pair": ""
+    },
+    {
+     "id": "cadran_embuscade_1_est",
+     "index": 1,
+     "zone": 1,
+     "label": "Vaincre l'embuscade du premier étage (Est, toutes ses vagues)",
+     "optional": false,
+     "role": "ambush",
+     "pair": ""
+    },
+    {
+     "id": "cadran_embuscade_2_ouest",
+     "index": 2,
+     "zone": 1,
+     "label": "Vaincre l'embuscade du deuxième étage (Ouest, toutes ses vagues)",
+     "optional": false,
+     "role": "ambush",
+     "pair": ""
+    },
+    {
+     "id": "cadran_embuscade_2_est",
+     "index": 3,
+     "zone": 1,
+     "label": "Vaincre l'embuscade du deuxième étage (Est, toutes ses vagues)",
+     "optional": false,
+     "role": "ambush",
+     "pair": ""
+    },
+    {
+     "id": "cadran_embuscade_3_ouest",
+     "index": 4,
+     "zone": 1,
+     "label": "Vaincre l'embuscade du troisième étage (Ouest, toutes ses vagues)",
+     "optional": false,
+     "role": "ambush",
+     "pair": ""
+    },
+    {
+     "id": "cadran_embuscade_3_est",
+     "index": 5,
+     "zone": 1,
+     "label": "Vaincre l'embuscade du troisième étage (Est, toutes ses vagues)",
+     "optional": false,
+     "role": "ambush",
+     "pair": ""
+    },
+    {
+     "id": "cadran_embuscade_4_ouest",
+     "index": 6,
+     "zone": 1,
+     "label": "Vaincre l'embuscade du quatrième étage (Ouest, toutes ses vagues)",
+     "optional": false,
+     "role": "ambush",
+     "pair": ""
+    },
+    {
+     "id": "cadran_embuscade_4_est",
+     "index": 7,
+     "zone": 1,
+     "label": "Vaincre l'embuscade du quatrième étage (Est, toutes ses vagues)",
+     "optional": false,
+     "role": "ambush",
+     "pair": ""
+    },
+    {
+     "id": "cadran_embuscade_5_ouest",
+     "index": 8,
+     "zone": 1,
+     "label": "Vaincre l'embuscade du cinquième étage (Ouest, toutes ses vagues)",
+     "optional": false,
+     "role": "ambush",
+     "pair": ""
+    },
+    {
+     "id": "cadran_embuscade_5_est",
+     "index": 9,
+     "zone": 1,
+     "label": "Vaincre l'embuscade du cinquième étage (Est, toutes ses vagues)",
+     "optional": false,
+     "role": "ambush",
+     "pair": ""
+    },
+    {
+     "id": "cadran_grand_cadran",
+     "index": 10,
+     "zone": 1,
+     "label": "Défendre le grand cadran du puits pendant sa réparation",
+     "optional": false,
+     "role": "mission",
+     "pair": "",
+     "mission": "defend",
+     "weight": 12,
+     "ambushes": [
+      "cadran_embuscade_1_ouest",
+      "cadran_embuscade_1_est"
+     ]
+    },
+    {
+     "id": "cadran_plaques_1_ouest",
+     "index": 11,
+     "zone": 1,
+     "label": "Tenir les plaques du premier étage (Ouest) et actionner le levier",
+     "optional": false,
+     "role": "mission",
+     "pair": "",
+     "mission": "hold",
+     "weight": 9,
+     "ambushes": [
+      "cadran_embuscade_1_ouest"
+     ]
+    },
+    {
+     "id": "cadran_remontoirs_1_est",
+     "index": 12,
+     "zone": 1,
+     "label": "Remonter les clés du premier étage (Est, toutes en même temps)",
+     "optional": false,
+     "role": "mission",
+     "pair": "",
+     "mission": "wind",
+     "weight": 9,
+     "ambushes": [
+      "cadran_embuscade_1_est"
+     ]
+    },
+    {
+     "id": "cadran_rouages_2_ouest",
+     "index": 13,
+     "zone": 1,
+     "label": "Rapporter les rouages du deuxième étage (Ouest) au mécanisme du puits",
+     "optional": false,
+     "role": "mission",
+     "pair": "",
+     "mission": "carry",
+     "weight": 9,
+     "ambushes": [
+      "cadran_embuscade_1_ouest",
+      "cadran_embuscade_2_ouest"
+     ]
+    },
+    {
+     "id": "cadran_pressoir_2_est",
+     "index": 14,
+     "zone": 1,
+     "label": "Défendre le pressoir du deuxième étage (Est) pendant sa réparation",
+     "optional": false,
+     "role": "mission",
+     "pair": "",
+     "mission": "defend",
+     "weight": 9,
+     "ambushes": [
+      "cadran_embuscade_1_est",
+      "cadran_embuscade_2_est"
+     ]
+    },
+    {
+     "id": "cadran_pressoir_3_ouest",
+     "index": 15,
+     "zone": 1,
+     "label": "Défendre le pressoir du troisième étage (Ouest) pendant sa réparation",
+     "optional": false,
+     "role": "mission",
+     "pair": "",
+     "mission": "defend",
+     "weight": 9,
+     "ambushes": [
+      "cadran_embuscade_1_ouest",
+      "cadran_embuscade_2_ouest",
+      "cadran_embuscade_3_ouest"
+     ]
+    },
+    {
+     "id": "cadran_rouages_3_est",
+     "index": 16,
+     "zone": 1,
+     "label": "Rapporter les rouages du troisième étage (Est) au mécanisme du puits",
+     "optional": false,
+     "role": "mission",
+     "pair": "",
+     "mission": "carry",
+     "weight": 9,
+     "ambushes": [
+      "cadran_embuscade_1_est",
+      "cadran_embuscade_2_est",
+      "cadran_embuscade_3_est"
+     ]
+    },
+    {
+     "id": "cadran_remontoirs_4_ouest",
+     "index": 17,
+     "zone": 1,
+     "label": "Remonter les clés du quatrième étage (Ouest, toutes en même temps)",
+     "optional": false,
+     "role": "mission",
+     "pair": "",
+     "mission": "wind",
+     "weight": 9,
+     "ambushes": [
+      "cadran_embuscade_1_ouest",
+      "cadran_embuscade_2_ouest",
+      "cadran_embuscade_3_ouest",
+      "cadran_embuscade_4_ouest"
+     ]
+    },
+    {
+     "id": "cadran_plaques_4_est",
+     "index": 18,
+     "zone": 1,
+     "label": "Tenir les plaques du quatrième étage (Est) et actionner le levier",
+     "optional": false,
+     "role": "mission",
+     "pair": "",
+     "mission": "hold",
+     "weight": 9,
+     "ambushes": [
+      "cadran_embuscade_1_est",
+      "cadran_embuscade_2_est",
+      "cadran_embuscade_3_est",
+      "cadran_embuscade_4_est"
+     ]
+    },
+    {
+     "id": "cadran_remontoirs_5_ouest",
+     "index": 19,
+     "zone": 1,
+     "label": "Remonter les clés du cinquième étage (Ouest, toutes en même temps)",
+     "optional": false,
+     "role": "mission",
+     "pair": "",
+     "mission": "wind",
+     "weight": 8,
+     "ambushes": [
+      "cadran_embuscade_1_ouest",
+      "cadran_embuscade_2_ouest",
+      "cadran_embuscade_3_ouest",
+      "cadran_embuscade_4_ouest",
+      "cadran_embuscade_5_ouest"
+     ]
+    },
+    {
+     "id": "cadran_plaques_5_est",
+     "index": 20,
+     "zone": 1,
+     "label": "Tenir les plaques du cinquième étage (Est) et actionner le levier",
+     "optional": false,
+     "role": "mission",
+     "pair": "",
+     "mission": "hold",
+     "weight": 8,
+     "ambushes": [
+      "cadran_embuscade_1_est",
+      "cadran_embuscade_2_est",
+      "cadran_embuscade_3_est",
+      "cadran_embuscade_4_est",
+      "cadran_embuscade_5_est"
+     ]
+    },
+    {
+     "id": "cadran_sentinelle",
+     "index": 21,
+     "zone": 2,
+     "label": "Vaincre La Sentinelle (une seule fois pour tous)",
      "optional": false,
      "role": "gigaboss",
      "pair": ""

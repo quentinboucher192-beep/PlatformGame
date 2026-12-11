@@ -237,6 +237,7 @@ RaidRun::ZoneWorld* RaidRun::loadZone(int zid, const std::string& from, bool eve
         }
     }
     restoreZone(*z);  // 2.72: as the group left it (before the players are placed: its doors)
+    dealRules(*z);    // le Cadran: the rules of its rooms, dealt by the instance's seed (before its first step)
     // 2.68: the players' contributions listen to this world; an event knows whose attack caused it.
     {
         // 2.75: the zone's table counts its boss and mini-bosses (the enemies whose fall is an objective).
@@ -318,6 +319,99 @@ RaidRun::ZoneWorld* RaidRun::loadZone(int zid, const std::string& from, bool eve
     // Stepped in a fixed order: by zone id.
     auto at = std::lower_bound(zones_.begin(), zones_.end(), zid, [](const std::unique_ptr<ZoneWorld>& a, int id) { return a->zone < id; });
     return zones_.insert(at, std::move(z))->get();
+}
+
+// ------------------------------------------------------------------------------- le Cadran: the rooms that change rule
+
+std::vector<int> RaidRun::ruleOrder(uint32_t seed, const std::string& room, int count) {
+    std::vector<int> order(static_cast<size_t>(std::max(0, count)));
+    for (int i = 0; i < count; ++i) order[static_cast<size_t>(i)] = i;
+    if (seed == 0 || count < 2) return order;
+    uint64_t h = 1469598103934665603ULL ^ seed;
+    for (const char c : room) {
+        h ^= static_cast<uint8_t>(c);
+        h *= 1099511628211ULL;
+    }
+    for (int i = count - 1; i > 0; --i) {  // Fisher–Yates, its draws from a mix of the seed and the room
+        h += 0x9E3779B97F4A7C15ULL;
+        uint64_t x = h;
+        x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ULL;
+        x = (x ^ (x >> 27)) * 0x94D049BB133111EBULL;
+        x ^= x >> 31;
+        std::swap(order[static_cast<size_t>(i)], order[static_cast<size_t>(x % static_cast<uint64_t>(i + 1))]);
+    }
+    return order;
+}
+
+uint32_t RaidRun::ruleSeedOf(uint64_t goSeed) {
+    const uint32_t s = static_cast<uint32_t>(goSeed ^ (goSeed >> 32));
+    return s ? s : 1u;
+}
+
+void RaidRun::dealRules(ZoneWorld& z) {
+    z.ruleOrder.clear();
+    for (const RuleRoom& room : z.rules->instability) {
+        std::vector<int> order = repaired_ ? std::vector<int>{} : ruleOrder(ruleSeed_, room.id, static_cast<int>(room.rules.size()));
+        // Place k of the dial: the hours 12 + k × span to its span's last (« 12-2 », « 3-5 »…), each target of its rule there.
+        std::vector<std::string> entries;
+        for (size_t k = 0; k < order.size(); ++k) {
+            const int h0 = (11 + static_cast<int>(k) * room.span) % 12 + 1;
+            const int h1 = (h0 + room.span - 2) % 12 + 1;
+            for (const std::string& t : room.rules[static_cast<size_t>(order[k])].targets)
+                entries.push_back(t + "@" + std::to_string(h0) + "-" + std::to_string(h1));
+        }
+        if (auto* clock = dynamic_cast<HourClockEntity*>(z.world->entity(room.clock))) clock->setEntries(std::move(entries));
+        // Its dial and the mechanisms of its rules run from the zone's start, whoever is near (no zone of the level: never
+        // asleep): a room's rule at a time is its seed's and that time's alone, the same seen from anywhere — never its
+        // hourglass struck while its own zone sleeps (held frozen as placed) nor a dial and its targets on two clocks.
+        if (LevelEntity* clock = z.world->entity(room.clock)) clock->zone = -1;
+        for (const RuleRoom::Rule& rule : room.rules)
+            for (const std::string& t : rule.targets)
+                if (LevelEntity* e = z.world->entity(t)) e->zone = -1;
+        z.ruleOrder.push_back(std::move(order));
+    }
+}
+
+void RaidRun::calmRules(ZoneWorld& z) {
+    for (size_t r = 0; r < z.rules->instability.size(); ++r) {
+        const RuleRoom& room = z.rules->instability[r];
+        if (auto* clock = dynamic_cast<HourClockEntity*>(z.world->entity(room.clock))) clock->setEntries({});
+        for (const RuleRoom::Rule& rule : room.rules)
+            for (const std::string& t : rule.targets)
+                if (auto* f = dynamic_cast<TimeFieldEntity*>(z.world->entity(t))) f->handleAction(*z.world, "disable", Json::object());
+        if (r < z.ruleOrder.size()) z.ruleOrder[r].clear();
+    }
+}
+
+std::vector<RaidRun::RuleView> RaidRun::ruleRooms() const {
+    std::vector<RuleView> out;
+    const ZoneWorld* z = focused();
+    if (!z) return out;
+    for (size_t r = 0; r < z->rules->instability.size() && r < z->ruleOrder.size(); ++r) {
+        const RuleRoom& room = z->rules->instability[r];
+        const std::vector<int>& order = z->ruleOrder[r];
+        const auto* clock = dynamic_cast<const HourClockEntity*>(z->world->entity(room.clock));
+        if (!clock || order.empty()) continue;
+        // The place of the dial an hour falls in (12 the first), its rule (none past the last).
+        const auto placeOf = [&](int hour) { return (hour % 12) / room.span; };
+        const auto nameAt = [&](int place) {
+            return place < static_cast<int>(order.size()) ? room.rules[static_cast<size_t>(order[static_cast<size_t>(place)])].name : std::string();
+        };
+        RuleView v;
+        v.id = room.id;
+        v.rect = room.rect;
+        v.hour = clock->hour();
+        const int place = placeOf(v.hour);
+        v.now = nameAt(place);
+        int hours = 1;
+        while (hours < 12 && placeOf((v.hour + hours - 1) % 12 + 1) == place) ++hours;
+        const int nextHour = (v.hour + hours - 1) % 12 + 1;
+        v.next = nameAt(placeOf(nextHour));
+        const float len = clock->hourLength();
+        v.nextIn = static_cast<float>(hours - 1) * len + (len - std::fmod(std::max(0.0f, clock->clock()), len));
+        out.push_back(std::move(v));
+    }
+    return out;
 }
 
 void RaidRun::placeSeat(ZoneWorld& z, int seat, const std::string& from, const GameWorld::MemberCarry& carry) {
@@ -1174,6 +1268,7 @@ void RaidRun::step(const InputFrame* frames, int count, uint32_t branchMask, con
             z.magmaOn = false;
             if (LevelEntity* x = z.world->entity(z.rules->magma.zone)) x->handleAction(*z.world, "disable", Json::object());
         }
+        for (auto& zp : zones_) calmRules(*zp);  // le Cadran: every room at the right hour
         std::string world = branch_.name;
         if (const ZoneInfo* zi = branch_.zone(branch_.startZone)) world = zi->name;
         // Its name's grammar: « Les Ruines d'Aethra sont réparées », « Le Glacier de Demain est réparé », « La Serre … réparée ».
