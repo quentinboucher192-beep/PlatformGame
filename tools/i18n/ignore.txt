@@ -486,6 +486,11 @@ marque
 marteau
 rembobinage
 tenaille
+aiguille
+colonne
+pierre
+pelerin
+ruines_pelerin
 jauge
 ralenti
 by

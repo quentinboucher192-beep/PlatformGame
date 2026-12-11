@@ -223,7 +223,7 @@ struct ZoneRules {
     /// Raid 2 (docs/HORLOGER.md): the missions of a world (metadata.raid.missions) and its central well.
     std::vector<MissionRules> missions;
     WellInfo well;
-    /// Raid 2, HORLOGER_REVISION 2 (docs/HORLOGER.md §15): the heights (pixels, downwards) separating the floors of its
+    /// Raid 2, HORLOGER_REVISION 2 (docs/HORLOGER.md §16): the heights (pixels, downwards) separating the floors of its
     /// grid (metadata.raid.grid « tops »: under each floor above the first, its slab), empty without a grid (the
     /// guardians' arenas: a single floor). Its enemies only aim at and only hit a player of their floor.
     std::vector<float> floorLimits;

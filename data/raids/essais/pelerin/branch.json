@@ -1,0 +1,40 @@
+{
+ "id": "essai_pelerin",
+ "revision": 1,
+ "raid": "horloger",
+ "branch": "pelerin",
+ "name": "ESSAI · RUINES D'AETHRA",
+ "gigaboss": "Le Pèlerin",
+ "start_zone": 1,
+ "generators_needed": 0,
+ "lock_texts": {},
+ "comment": "Written by tools/levelgen/raid_pelerin.py: the trial arena of the Pilgrim (its lair alone), next to its arena in the Ruines d'Aethra. Never edit by hand.",
+ "zones": [
+  {
+   "id": 1,
+   "name": "Arène d'essai du Pèlerin",
+   "sub": "GIGABOSS · Le Pèlerin",
+   "x": 0,
+   "y": 0,
+   "level": "zone_1.json",
+   "inside": "Le temple du Pèlerin : son combat seul, pour les tests et les joueurs simulés",
+   "event": "",
+   "secret": false,
+   "boss": true,
+   "groups_required": 1,
+   "minutes": 0
+  }
+ ],
+ "edges": [],
+ "objectives": [
+  {
+   "id": "pelerin",
+   "index": 0,
+   "zone": 1,
+   "label": "Vaincre le Pèlerin",
+   "optional": false,
+   "role": "gigaboss",
+   "pair": ""
+  }
+ ]
+}

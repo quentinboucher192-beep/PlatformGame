@@ -196,7 +196,7 @@ RaidRun::ZoneWorld* RaidRun::loadZone(int zid, const std::string& from, bool eve
     w->setKeysPerSlot(true);
     if (!w->load(*level)) return nullptr;
     if (branch_.horloger()) {
-        // HORLOGER_REVISION 2 (docs/HORLOGER.md §15): its enemies only aim at and hit a player of their floor, and none
+        // HORLOGER_REVISION 2 (docs/HORLOGER.md §16): its enemies only aim at and hit a player of their floor, and none
         // comes back once slain (no wave, loop or summoner without end).
         w->setFloors(rules->floorLimits);
         w->setFiniteFoes(true);
@@ -1051,8 +1051,16 @@ void RaidRun::step(const InputFrame* frames, int count, uint32_t branchMask, con
         }
         std::string world = branch_.name;
         if (const ZoneInfo* zi = branch_.zone(branch_.startZone)) world = zi->name;
-        alert("MONDE · " + world + " est réparée" + (branch_.calm.empty() ? std::string() : " : " + branch_.calm) + ". Le portail du puits s'ouvre !",
-              Alert::Kind::Branch);
+        // Its name's grammar: « Les Ruines d'Aethra sont réparées », « Le Glacier de Demain est réparé », « La Serre … réparée ».
+        if (world.rfind("Les ", 0) == 0)
+            alert("MONDE · " + world + " sont réparées" + (branch_.calm.empty() ? std::string() : " : " + branch_.calm) + ". Le portail du puits s'ouvre !",
+                  Alert::Kind::Branch);
+        else if (world.rfind("Le ", 0) == 0)
+            alert("MONDE · " + world + " est réparé" + (branch_.calm.empty() ? std::string() : " : " + branch_.calm) + ". Le portail du puits s'ouvre !",
+                  Alert::Kind::Branch);
+        else
+            alert("MONDE · " + world + " est réparée" + (branch_.calm.empty() ? std::string() : " : " + branch_.calm) + ". Le portail du puits s'ouvre !",
+                  Alert::Kind::Branch);
     }
     checkFinished(false);  // 2.75: a zone finished (by this group, or another's validated objective)
     for (auto& zp : zones_) {

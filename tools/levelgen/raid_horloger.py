@@ -52,6 +52,7 @@ import raid_armory  # noqa: E402
 import raid_colosse as CO  # noqa: E402
 import raid_forgeron as FG  # noqa: E402
 import raid_jardinier as J  # noqa: E402
+import raid_pelerin as PL  # noqa: E402
 from levelkit import Level, ROOT, T  # noqa: E402
 
 tr = A.tr
@@ -59,14 +60,16 @@ tr = A.tr
 # Raise when a world, its missions or the rules of the raid change how it plays: every game of an instance must have the
 # same (the relay's GO carries « <world revision>.<horloger revision> »).
 HORLOGER_REVISION = 2  # 1: the skeleton (the Dôme, la Serre d'Avant and its four missions, the sealed arenas and route)
-# 2: the floors and the finite foes (docs/HORLOGER.md §15): an enemy only aims at and hits a player of its floor; a mission's
+# 2: the floors and the finite foes (docs/HORLOGER.md §16): an enemy only aims at and hits a player of its floor; a mission's
 # waves come once (sized for the players in play), a slain enemy never comes back (loops, ambushes, summoners)
 WORLD_REVISION = 2  # 2: the Serre d'Avant's arena opens on the Gardener's fight (its health shared: « world_boss »)
 # Each world's own revision (its map and its guardian's arena: « <world revision>.<HORLOGER_REVISION> » in the relay's GO).
-WORLD_REVISIONS = {"serre": WORLD_REVISION, "glacier": 1, "forge": 1}  # glacier 1: its map and the Colosse de givre's fight;
-# forge 1: its map (its loops, their echoes and vannes) and the Forgeron-fourneau's fight
+WORLD_REVISIONS = {"serre": WORLD_REVISION, "glacier": 1, "forge": 1, "ruines": 1}  # glacier 1: its map and the Colosse de givre's fight;
+# forge 1: its map (its loops, their echoes and vannes) and the Forgeron-fourneau's fight; ruines 1: its map (its bridges of
+# rewind stones, its rising rubble, its escapements that rewind, its clock hands) and the Pèlerin's fight
 # A world's name is feminine (« la Serre … réparée ») or masculine (« le Glacier … réparé »).
 FEMININE = {"serre": True, "glacier": False, "forge": True, "ruines": True, "archives": True, "cadran": False}
+PLURAL = {"ruines"}  # « les Ruines … sont réparées »
 RAID_DIR = os.path.join(ROOT, "data", "raids", "horloger")
 SERVER_COPY = os.path.join(ROOT, "server", "src", "raidHorloger.json")
 LOW, MID, HIGH, H = A.LOW, A.MID, A.HIGH, A.H7  # the floors of the expeditions (top rows), the world's height
@@ -137,6 +140,11 @@ FORGE_THEME = dict(planet="pyralis", ground="forge_metal", alt="obsidian", ledge
                    deco_small=["slag_pile", "gear_wreck", "ash_rock_small"],
                    deco_tall=["basalt_column", "steam_pipe"], dust="embers_rising")
 FORGE_BOSS_OBJECTIVE = "forge_forgeron"
+# ------------------------------------------------------------------ les Ruines d'Aethra: its look (Aethra: floating temples, broken bridges)
+RUINES_THEME = dict(PL.RUINS)
+RUINES_THEME.update(advice=("montez sur les ponts", "climb onto the bridges"),
+                    alarm=("Les gravats remontent du sol ! Restez en hauteur", "The rubble rises from the floor! Stay up high"))
+RUINES_BOSS_OBJECTIVE = "ruines_pelerin"
 # The loops of the Forge (H11): every LOOP_PERIOD s the room at the arrival of each wing comes back to its start (its escapements,
 # its gear); its echo of Nova (H12) plays the turn before again. Its VANNE (a door from the slab above to the floor) opens for
 # good once a player and an echo stand on its plate (H13) together: alone, one stands on it for a turn and finds its echo there
@@ -161,9 +169,10 @@ WORLD_ENEMIES = {
     "forge": dict(minibosses=["magmaroth", "echo_magmaroth", "ignivore", "echo_ignivore", "crucible_heart", "echo_crucible_heart", "pyrogyre",
                               "echo_pyrogyre", "forge_core", "echo_forge_core"],
                   ground=["ember_weaver", "magma_gloop_small"], ledge=["cinder_bloom"], air=["drone_titan"]),
-    # Les Ruines d'Aethra: the catacombs' archon, the night.
-    "ruines": dict(minibosses=["archon_catacombs", "echo_archon_catacombs", "nyxara", "echo_nyxara"], ground=["burrower"], ledge=["sporeflower"],
-                   air=["eclat_stellaire", "photophore"]),
+    # Les Ruines d'Aethra: the catacombs' archon, the night (Nyxara, the Astrarque), the stone sentinels of its temples.
+    "ruines": dict(minibosses=["archon_catacombs", "echo_archon_catacombs", "nyxara", "echo_nyxara", "prime_sentinel", "echo_prime_sentinel",
+                               "astrarque"],
+                   ground=["burrower", "gloop_dormeur"], ledge=["sporeflower", "cinder_bloom"], air=["eclat_stellaire", "photophore", "frost_wisp"]),
     # Les Archives Figées: the stars that stopped (the Confins).
     "archives": dict(minibosses=["astrarque", "aurorax", "echo_aurorax", "nyxara"], ground=["gloop_dormeur"], ledge=["frost_bloom"],
                      air=["eclat_stellaire", "frost_wisp"]),
@@ -174,7 +183,8 @@ WORLD_ENEMIES = {
 SERRE_ENEMIES = WORLD_ENEMIES["serre"]
 MINIBOSSES = tuple(SERRE_ENEMIES["minibosses"])
 FLYERS = ("photophore", "eclat_stellaire", "frost_wisp", "cryo_bomber", "drone_titan", "cryowyrm", "echo_cryowyrm", "howling_wyrm", "echo_howling_wyrm",
-          "ignivore", "echo_ignivore", "pyrogyre", "echo_pyrogyre", "forge_core", "echo_forge_core")
+          "ignivore", "echo_ignivore", "pyrogyre", "echo_pyrogyre", "forge_core", "echo_forge_core", "nyxara", "echo_nyxara", "prime_sentinel",
+          "echo_prime_sentinel", "astrarque")
 
 
 def asterion_enemies():
@@ -202,10 +212,11 @@ def asterion_enemies():
                     walk(json.load(fh))
     here = os.path.dirname(os.path.abspath(__file__))
     for f in sorted(os.listdir(here)):
-        # raid_jardinier.py, raid_colosse.py and raid_forgeron.py draw guardians of the Horloger (the Gardener of the Serre
-        # d'Avant, the Frost Colossus of the Glacier de Demain, the Furnace Smith of the Forge en Boucle), not raid 1's.
+        # raid_jardinier.py, raid_colosse.py, raid_forgeron.py and raid_pelerin.py draw guardians of the Horloger (the Gardener of
+        # the Serre d'Avant, the Frost Colossus of the Glacier de Demain, the Furnace Smith of the Forge en Boucle, the Pilgrim of
+        # the Ruines d'Aethra), not raid 1's.
         if f.startswith("raid_") and f.endswith(".py") and f not in (os.path.basename(__file__), "raid_jardinier.py", "raid_colosse.py",
-                                                                      "raid_forgeron.py"):
+                                                                      "raid_forgeron.py", "raid_pelerin.py"):
             with open(os.path.join(here, f), encoding="utf-8") as fh:
                 out.update(w for w in re.findall(r'"([a-z0-9_]+)"', fh.read()) if w in known)
     return out
@@ -667,10 +678,111 @@ FORGE_WELL_DEFEND = [[(EW, "w"), (DT, "e"), (GS, "c")],
 FORGE_WELL_MISSION = ("forge_grand_balancier", ("Défendre le grand balancier du puits pendant sa réparation",
                                                 "Defend the well's great pendulum while it is repaired"))
 
+# ------------------------------------------------------------------ les Ruines d'Aethra: its plan (« les pierres tombées remontent à rebours »)
+# The catacombs' archon (heavy, on the ground), Nyxara and the Astrarque (the night, in the air: the heaviest, 140 and 190
+# health), the Sentinelle Prime (the temples' stone sentinel, in the air) and their echoes on the ground of its ambushes; its
+# creatures: the burrower that surfaces under the players and the sleeping gloop on the ground, the spore flower and the
+# cinder bloom on the ledges (turrets), the stellar shard, the abyssal photophore and the frozen wisp in the air. Each ambush
+# its own composition and several mini-bosses: two together in its last wave; from the fourth floor one more in its third
+# wave; three together in the last wave of the two hardest (the fifth floor), the Astrarque only there.
+AC, EAC, NX, ENX = "archon_catacombs", "echo_archon_catacombs", "nyxara", "echo_nyxara"
+PS, EPS, AS = "prime_sentinel", "echo_prime_sentinel", "astrarque"
+GD = "gloop_dormeur"
+RUINES_PLAN = {
+    (1, "ouest"): dict(mission="wind", up="stairs", ambush=[
+        ([BU, GD], [SF], [PH]),
+        ([BU, BU], [CB], []),
+        ([GD, GD], [SF], [ES]),
+        ([BU], [CB], [FW]),
+        ([AC, PS], [SF], [PH])]),
+    (1, "est"): dict(mission="hold", up="stairs", ambush=[
+        ([GD, GD], [CB], [ES]),
+        ([BU], [SF, CB], []),
+        ([BU, GD], [SF], [PH]),
+        ([BU, BU], [CB], []),
+        ([EAC, EPS], [SF], [FW])]),
+    (2, "ouest"): dict(mission="carry", up="stairs", ambush=[
+        ([BU, GD], [CB], [PH]),
+        ([GD, GD], [SF], [ES]),
+        ([BU, BU], [CB], [FW]),
+        ([BU], [SF, CB], []),
+        ([NX, EAC], [SF], [ES])]),
+    (2, "est"): dict(mission="defend", up="lift", ambush=[
+        ([BU, BU], [SF], []),
+        ([GD], [CB], [PH, ES]),
+        ([BU, GD], [SF, CB], []),
+        ([BU], [CB], [FW]),
+        ([AC, EPS], [SF], [PH])]),
+    (3, "ouest"): dict(mission="hold", up="lift", ambush=[
+        ([GD, GD], [SF, CB], []),
+        ([BU, BU], [CB], [ES]),
+        ([BU], [SF], [PH, FW]),
+        ([BU, GD], [CB], []),
+        ([ENX, PS], [SF], [ES])]),
+    (3, "est"): dict(mission="wind", up="stairs", ambush=[
+        ([BU], [SF], [PH]),
+        ([BU, GD, GD], [CB], []),
+        ([GD], [SF, CB], [ES]),
+        ([BU, BU], [SF], []),
+        ([EAC, PS], [CB], [FW])]),
+    (4, "ouest"): dict(mission="defend", up="stairs", ambush=[
+        ([BU, GD], [CB], [PH]),
+        ([BU, BU], [SF], []),
+        ([EPS, GD], [CB], [ES]),
+        ([BU], [SF, CB], []),
+        ([NX, AC], [SF], [PH])]),
+    (4, "est"): dict(mission="carry", up="stairs", ambush=[
+        ([BU, BU], [SF], []),
+        ([GD], [CB], [FW]),
+        ([EAC, BU], [SF], []),
+        ([BU, GD], [CB], [ES]),
+        ([ENX, PS], [SF], [PH])]),
+    (5, "ouest"): dict(mission="hold", up=None, ambush=[
+        ([BU, GD], [SF], [PH]),
+        ([BU, BU], [CB], []),
+        ([ENX, GD], [SF], [ES]),
+        ([BU, GD], [CB], []),
+        ([AC, EPS, EAC], [SF], [FW])]),
+    (5, "est"): dict(mission="wind", up=None, ambush=[
+        ([GD, GD], [CB], [ES]),
+        ([BU], [SF, CB], []),
+        ([PS, BU], [SF], []),
+        ([BU, BU], [CB], [PH]),
+        ([AS, EAC, EPS], [SF], [ES])]),
+}
+RUINES_REINFORCE = {
+    "wind": [[(EAC, "entry"), (PH, "centre")], [(BU, "far"), (ES, "centre"), (GD, "centre")]],
+    "hold": [[(EPS, "far"), (ES, "centre")], [(GD, "entry"), (PH, "centre"), (FW, "centre")]],
+}
+RUINES_GUARDS = {2: [(ENX, 52, 0), (PH, 60, 6)], 4: [(EAC, 52, 0), (ES, 60, 6)]}
+RUINES_STAIR_GUARDS = [[(BU, 84, 0), (PH, 80, 7)], [(SF, 84, 0), (GD, 78, 0)], [(GD, 84, 0), (ES, 80, 7)], [(CB, 84, 0), (BU, 78, 0)]]
+RUINES_DEFEND = [[(BU, "entry"), (PH, "far"), (GD, "centre")],
+                 [(GD, "far"), (ES, "centre")],
+                 [(EAC, "entry"), (PH, "centre")],
+                 [(BU, "far"), (GD, "entry"), (ES, "centre")]]
+RUINES_WELL_DEFEND = [[(BU, "w"), (PH, "e"), (GD, "c")],
+                      [(GD, "e"), (ES, "c")],
+                      [(AC, "w"), (PH, "c")],
+                      [(BU, "e"), (FW, "w"), (ES, "c")]]
+RUINES_WELL_MISSION = ("ruines_grand_cadran", ("Défendre le grand cadran du puits pendant sa réparation",
+                                               "Defend the well's great dial while it is repaired"))
+# The Ruines' law of time in its map (docs/LEVEL_FORMAT.md « Horlogerie »), in each wing: at its arrival « la brèche », a
+# bridge of rewind stones (H14: fallen in the breach between two stone terraces, they rise back into their places as one
+# comes, and fall again a few seconds after: one crosses while it holds); in its ambush room a column of rising rubble (H15:
+# a lift of stones falling upward to its high bridge); in its mission's sector an escapement that climbs notch by notch then
+# rewinds in one stroke (H3 « rewind ») beside the mission's high bridge, and a giant clock hand turning by notches (H17: one
+# rides it up to an energy orb).
+BRECHE = (20, 22, 30, 33)   # the first sector (tiles from its entry): the near terrace, the breach (its bridge), the far terrace
+BRECHE_UP = 3               # rows: the terraces' height (the bridge's row), its fallen stones lying on the floor
+RUBBLE_AT = (64, 66)        # the ambush room (tiles): the column of rising rubble under its high bridge, up to it
+RUINS_AT = {"wind": (51, 61), "hold": (26, 21), "carry": (25, 64), "defend": (54, 16)}  # the mission's sector (u): escapement, clock hand
+
 # What GridBuilder needs of a world: its plan and creatures, where its law is felt, its light and dust, its well's mission;
 # `clockwork`: its mechanisms of the Échappement placed in the map (the Glacier: carrying snowflakes H9, frozen hourglasses
 # H10, slow time fields H5, slippery glacier ice); `loops`: the Forge's loop room at the arrival of each wing (a time loop H11,
-# its echo of Nova H12, the plate H13 of its vanne, escapement steps H3 and a gear H1 that the loop brings back).
+# its echo of Nova H12, the plate H13 of its vanne, escapement steps H3 and a gear H1 that the loop brings back); `ruins`: the
+# Ruines' bridge of rewind stones at the arrival of each wing (H14), its rising rubble (H15), its escapements that rewind (H3)
+# and its clock hands (H17).
 SERRE_WORLD = dict(prefix="serre", plan=SERRE_PLAN, reinforce=SERRE_REINFORCE, guards=SERRE_GUARDS, stairs=STAIR_GUARDS, defend=SERRE_DEFEND,
                    well_defend=SERRE_WELL_DEFEND, hazard=SERRE_HAZARD, light="#c8ffb0", dust="spores", well_mission=WELL_MISSION,
                    enemies=SERRE_ENEMIES, clockwork=False, loops=False)
@@ -680,6 +792,9 @@ GLACIER_WORLD = dict(prefix="glacier", plan=GLACIER_PLAN, reinforce=GLACIER_REIN
 FORGE_WORLD = dict(prefix="forge", plan=FORGE_PLAN, reinforce=FORGE_REINFORCE, guards=FORGE_GUARDS, stairs=FORGE_STAIR_GUARDS, defend=FORGE_DEFEND,
                    well_defend=FORGE_WELL_DEFEND, hazard=(1, "est"), light=FORGE_THEME["glow"], dust=FORGE_THEME["dust"],
                    well_mission=FORGE_WELL_MISSION, enemies=WORLD_ENEMIES["forge"], clockwork=False, loops=True)
+RUINES_WORLD = dict(prefix="ruines", plan=RUINES_PLAN, reinforce=RUINES_REINFORCE, guards=RUINES_GUARDS, stairs=RUINES_STAIR_GUARDS,
+                    defend=RUINES_DEFEND, well_defend=RUINES_WELL_DEFEND, hazard=(1, "est"), light=RUINES_THEME["glow"], dust=RUINES_THEME["dust"],
+                    well_mission=RUINES_WELL_MISSION, enemies=WORLD_ENEMIES["ruines"], clockwork=False, loops=False, ruins=True)
 # The Glacier's mechanisms (tiles, a share u of a sector: see Along): the slippery ice at the arrival of each wing, a slow
 # field before each way up, a frozen hourglass in each ambush room (and by each defended press), two carrying snowflakes in
 # each mission's sector, and a column of them down the central well.
@@ -744,6 +859,8 @@ class GridBuilder:
         self.mechanism = None
         self.sectors = []  # (floor, side, x0, x1, role): the overview's labels (role: « ambush » or the mission's kind; ids only)
         self.loops = []    # the Forge's loop rooms: {id, rect (tiles), plate, vanne, floor, side} (the overview, the checks)
+        # The Ruines' mechanisms (ids): its bridges of rewind stones (one list a wing), its rising rubble, escapements, clock hands.
+        self.ruins = {"bridges": [], "rubble": [], "escapement": [], "hand": []}
 
     def ambushes_up_to(self, side, f):
         return [ambush_id(self.prefix, k, side) for k in range(1, f + 1)]
@@ -836,10 +953,19 @@ class GridBuilder:
         L.orb("health_orb", a.x(20), top - 2)
         if self.W["loops"]:
             self.loop_room(f, side, a, top, ceil_)
+        if self.W.get("ruins"):
+            self.breche(f, side, a, top)
         # The ambush's room: two ledges over the floor (its creatures on two storeys), its zone over the whole height.
         for u0, u1, dy in ((34, 48, 5), (60, 74, 5), (46, 62, 9)):
             x0, x1 = a.span(u0, u1)
             z.ledge(x0, x1, top - dy)
+        if self.W.get("ruins"):
+            # The rising rubble (H15): a lift of stones falling upward under its high bridge, up to it (harmless here: a way up
+            # in the middle of a fight).
+            rx0, _ = a.tiles_span(*RUBBLE_AT)
+            self.ruins["rubble"].append(L.rising_rubble(rx0, top - 10, top, w_tiles=2, count=3, speed=34, damage=0, phase=0.25 * (f % 4),
+                                                        world=self.prefix))
+            L.light(rx0 + 1, top - 5, self.W["light"], 80, flicker=0.2)
         spots = {"ground": [a.x(u) for u in (30, 40, 50, 60, 70, 80, 90)], "ledge": [a.x(u) for u in (38, 44, 64, 70, 50, 56)],
                  "air": [a.x(u) for u in (34, 48, 62, 76, 88)]}
         heights = {"ground": 0, "ledge": 5, "air": 7}
@@ -880,6 +1006,8 @@ class GridBuilder:
         x0, x1 = c.span(60, 76) if kind == "defend" else c.span(30, 50)  # a defended press stands under no ledge
         z.ledge(x0, x1, top - 5)
         getattr(self, "mission_" + kind)(c, top, mid, waits)
+        if self.W.get("ruins"):
+            self.ruins_mission(c, top, kind)
         if (f, side) == self.W["hazard"]:
             hx0, hx1 = c.span(2, 86)
             z.y = top
@@ -947,6 +1075,44 @@ class GridBuilder:
                            "message": tr("La vanne s'ouvre : un joueur et son écho ont tenu sa plaque ensemble",
                                          "The valve opens: a player and their echo held its plate together")})
         self.loops.append({"id": lid, "rect": [x0, ceil_, x1, top], "plate": rect, "vanne": wx, "floor": f, "side": side})
+
+    # ---------------------------------------------------------------- les Ruines: the breach, its bridge of rewind stones
+    def breche(self, f, side, a, top):
+        """The breach at the arrival of a wing of the Ruines, after its checkpoint, before its ambush: two terraces of temple
+        stone (BRECHE_UP rows), between them its bridge of rewind stones (H14) — fallen on the floor of the breach, they rise
+        back into their places as one comes and fall again `stay` s after (never under a body): one crosses while it holds. Who
+        falls walks out of the breach (it is shallow: a jump), an energy orb over the middle of the bridge."""
+        z, L = self.z, self.L
+        t0, t1, t2, t3 = BRECHE
+        row = top - BRECHE_UP
+        for u0, u1 in ((t0, t1), (t2, t3)):
+            x0, x1 = a.tiles_span(u0, u1)
+            z.slab(x0, row, x1, top)
+        bx0, bx1 = a.tiles_span(t1, t2)
+        stones = L.rewind_bridge(bx0, bx1, row, w_tiles=2, mode="approach", drop=(BRECHE_UP - 1) * T, rise=0.3, stay=3.0, radius=56,
+                                 world=self.prefix)
+        self.ruins["bridges"].append(stones)
+        mid = (bx0 + bx1) // 2
+        L.orb("energy_orb", mid, row - 3)
+        L.light(mid, row - 2, self.W["light"], 90, flicker=0.2)
+        sx0, _ = a.tiles_span(t0 - 4, t0 - 3)
+        L.sign(sx0, top, tr("Pont à rebours : ses pierres tombées remontent à votre approche, puis retombent quelques secondes après. Traversez pendant qu'il tient.",
+                            "Rewind bridge: its fallen stones rise as you come, then fall again a few seconds later. Cross while it holds."))
+
+    def ruins_mission(self, c, top, kind):
+        """The mission's sector of a wing of the Ruines: an escapement that climbs notch by notch beside the mission's high
+        bridge, then rewinds in one stroke (H3 « rewind »), and a giant clock hand turning by notches (H17) up to an energy
+        orb, both clear of the mission's places."""
+        L = self.L
+        ue, uh = RUINS_AT[kind]
+        ex0, _ = c.span(ue, ue + 3)
+        self.ruins["escapement"].append(L.escapement(ex0, top - 1, w_tiles=3, h_tiles=1, step=(0, -1), steps=5, interval=0.8, move=0.15,
+                                                     back="rewind", world=self.prefix))
+        hx = c.x(uh)
+        self.ruins["hand"].append(L.clock_hand(hx, top - 7, length_tiles=4, back_tiles=1, speed=24, angle=90 if c.d > 0 else 270, ticks=12,
+                                               max_slope=40, world=self.prefix))
+        L.orb("energy_orb", hx, top - 11)
+        L.light(hx, top - 7, "#ffd27a", 80, flicker=0.1)
 
     # ---------------------------------------------------------------- the missions (in the second sector of a wing)
     def key_rect(self, kx, floor):
@@ -1136,6 +1302,28 @@ def forge():
                            "and the echoes of its blows of the loop before."))
 
 
+def ruines():
+    """Les Ruines d'Aethra: zone 1 (the world: the same grid, at the arrival of each wing a bridge of rewind stones H14, rising
+    rubble H15 in each ambush room, an escapement that rewinds H3 and a clock hand H17 in each mission's sector; its rising
+    rubble), zone 2 (the Pilgrim's arena and its fight, tools/levelgen/raid_pelerin.py), zone 9 (the armory before it)."""
+    return grid_world(3, RUINES_WORLD, RUINES_THEME, RUINES_BOSS_OBJECTIVE,
+                      ("Embuscades à plusieurs mini-boss d'Aethra (Archonte des Catacombes, Nyxara, Sentinelle Prime, Astrarque et leurs "
+                       "échos) à chaque étage ; un pont à rebours à l'arrivée de chaque aile",
+                       "Ambushes with several mini-bosses of Aethra (Archon of the Catacombs, Nyxara, Prime Sentinel, Astrarque and their "
+                       "echoes) on every floor; a rewind bridge at the start of each wing"),
+                      "Remontée des gravats toutes les 75 s au premier étage, à l'est (jusqu'à la réparation)",
+                      ("Les Ruines d'Aethra : des temples suspendus où les pierres tombées remontent à rebours, sur cinq étages autour du "
+                       "puits central : des ponts qui se reconstruisent sous vos pieds, des gravats qui montent, des échappements qui "
+                       "rembobinent et des aiguilles géantes. Ses missions réparent son mécanisme ; à 100 %, le portail du puits s'ouvre.",
+                       "The Ruins of Aethra: hanging temples where the fallen stones rise backwards, on five floors around the central "
+                       "well: bridges that rebuild under your feet, rubble that rises, escapements that rewind and giant clock hands. Its "
+                       "missions repair its mechanism; at 100 %, the well's portal opens."),
+                      PL, ("L'arène du gardien des Ruines : le Pèlerin, ses coups joués à l'envers, ses aiguilles qui reviennent vers lui, "
+                           "ses colonnes et son cadran qui ramène chacun où il était.",
+                           "The arena of the Ruins' guardian: the Pilgrim, its blows played backward, its hands that come back to it, its "
+                           "columns and its dial that takes everyone back to where they were."))
+
+
 def grid_world(index, world, theme, boss_objective, inside, event, description, fight_mod, arena_description):
     """A world of the grid (WORLDS[index]): zone 1 (the world), zone 2 (its guardian's arena, `fight_mod`.fight()), zone 9 (the
     armory before it). Returns (spec, {zone: level}, builder)."""
@@ -1184,6 +1372,7 @@ ARENA_W, ARENA_FLOOR, H2 = A.ARENA_W, A.ARENA_FLOOR, A.H8
 assert (ARENA_W, ARENA_FLOOR, H2) == (J.ARENA_W, J.FLOOR, J.H8)  # the Gardener's arena is drawn for these
 assert (ARENA_W, ARENA_FLOOR, H2) == (CO.ARENA_W, CO.FLOOR, CO.H8)  # and the Frost Colossus's
 assert (ARENA_W, ARENA_FLOOR, H2) == (FG.ARENA_W, FG.FLOOR, FG.H8)  # and the Furnace Smith's
+assert (ARENA_W, ARENA_FLOOR, H2) == (PL.ARENA_W, PL.FLOOR, PL.H8)  # and the Pilgrim's
 
 
 def arena(spec, boss_enemy, fight_mod, objective, description):
@@ -1451,6 +1640,35 @@ def check_world(cat, levels, world=None):
             if o["type"] == "time_field":
                 r = o["rect"]
                 assert r[0] + r[2] <= mech[0] or mech[0] + mech[2] <= r[0] or r[1] + r[3] <= mech[1], (o["id"], "over the well's mechanism")
+    if world.get("ruins"):
+        # Its mechanisms, of its world, in every wing: a bridge of rewind stones (each one's place free, the floor under where it
+        # lies fallen, the terraces at its ends), rising rubble, an escapement that rewinds, a clock hand (never in a wall,
+        # nothing of an ambush on its bridge), and none in the well (nothing climbs the well).
+        mine = [o for o in lv1["objects"] if o.get("props", {}).get("world") == world["prefix"]]
+        count = lambda t: len([o for o in mine if o["type"] == t])  # noqa: E731
+        wings = 2 * GRID_FLOORS
+        assert count("rising_rubble") == wings and count("escapement") == wings and count("clock_hand") == wings, \
+            (count("rising_rubble"), count("escapement"), count("clock_hand"))
+        stones = [o for o in mine if o["type"] == "rewind_stone"]
+        assert len(stones) == wings * (BRECHE[2] - BRECHE[1]) // 2, len(stones)
+        for o in mine:
+            r = o["rect"]
+            assert not (WELL[0] * T <= r[0] + r[2] / 2 < WELL[1] * T), (o["id"], "in the well")
+            cx, cy = (r[0] + r[2] // 2) // T, (r[1] + r[3] // 2) // T
+            assert not covered(lv1, cx, cy), (o["id"], o["type"], "in a wall")
+        for s in stones:
+            r = s["rect"]
+            row, col = r[1] // T, r[0] // T
+            assert covered(lv1, col, (r[1] + s["props"]["drop"]) // T + 1), (s["id"], "its fallen place over nothing")
+            assert not any(o["type"] in ("enemy", "door") and o["rect"][0] < r[0] + r[2] and r[0] < o["rect"][0] + o["rect"][2]
+                           and o["rect"][1] < r[1] + r[3] and r[1] < o["rect"][1] + o["rect"][3] for o in lv1["objects"]), s["id"]
+        for f in range(1, GRID_FLOORS + 1):
+            for side in SIDES:
+                (first, _), d = wing(side, f)
+                a = Along(first, d)
+                for u0, u1 in ((BRECHE[0], BRECHE[1]), (BRECHE[2], BRECHE[3])):
+                    x0, x1 = a.tiles_span(u0, u1)
+                    assert all(covered(lv1, x, GRID_TOPS[f - 1] - BRECHE_UP) for x in range(x0, x1)), (f, side, "a terrace of its breach")
 
 
 # ------------------------------------------------------------------ the film of a world repaired
@@ -1483,6 +1701,12 @@ def world_elements(folder):
                                  {"t": 2.0, "pos": [x + 6.0, 20.0 + 30.0 * (k % 4)], "ease": "linear"},
                                  {"t": 7.0, "pos": [x + 24.0, 600.0]}]})
         return out
+    if folder == "ruines":
+        # Its fallen stones rise backwards, then stop where they are (their time held from 2 s).
+        return [{"id": "pierre%d" % k, "sprite": "animations/stories/horloger_debris.json", "depth": 0.85 + 0.01 * (k % 3), "hold": [2.0],
+                 "keys": [{"t": 0.0, "pos": [80.0 + 115.0 * k, 600.0 - 25.0 * (k % 3)], "scale": 2.4 + 0.4 * (k % 3), "clip": "roche"},
+                          {"t": 7.0, "pos": [92.0 + 115.0 * k, 180.0 + 40.0 * (k % 4)], "ease": "linear"}]}
+                for k in range(8)]
     if folder == "forge":
         # Its anvils strike the same hour again and again, then stop.
         return [{"id": "enclume%d" % k, "sprite": "animations/stories/horloger_enclume.json", "depth": 0.85, "hold": [2.0],
@@ -1496,13 +1720,13 @@ def world_elements(folder):
     ]
 
 
-FILM_DUST = {"serre": "#8fe8a0", "glacier": "#e6fbff", "forge": "#ffb46a"}
-TITLE_COLOUR = {"serre": "#c8ffb0", "glacier": "#bff6ff", "forge": "#ffb46a"}
+FILM_DUST = {"serre": "#8fe8a0", "glacier": "#e6fbff", "forge": "#ffb46a", "ruines": "#d6a8ff"}
+TITLE_COLOUR = {"serre": "#c8ffb0", "glacier": "#bff6ff", "forge": "#ffb46a", "ruines": "#e0c8ff"}
 
 
 def repaired(folder, upper=False):
-    """« réparée » (a feminine world) or « réparé »."""
-    word = "réparée" if FEMININE.get(folder, True) else "réparé"
+    """« est réparée » (a feminine world), « est réparé », or « sont réparées » (les Ruines)."""
+    word = "sont réparées" if folder in PLURAL else "est réparée" if FEMININE.get(folder, True) else "est réparé"
     return word.upper() if upper else word
 
 
@@ -1517,14 +1741,14 @@ def write_film(spec, world):
         elif scene == "monde":
             shot["text"] = tr(fr % (name[0], calm[0][0].lower() + calm[0][1:]), en % (name[1], calm[1][0].lower() + calm[1][1:]))
         else:
-            shot["titles"] = [{"t": 0.8, "to": 6.6, "text": tr("%s EST %s" % (name[0].upper(), repaired(folder, True)), "%s IS REPAIRED" % name[1].upper()),
+            shot["titles"] = [{"t": 0.8, "to": 6.6, "text": tr("%s %s" % (name[0].upper(), repaired(folder, True)), "%s %s REPAIRED" % (name[1].upper(), "ARE" if folder in PLURAL else "IS")),
                                "subtitle": tr("Le portail du puits est ouvert", "The well's portal is open"),
                                "pos": [0.5, 0.36], "width": 0.84, "size": 60, "color": TITLE_COLOUR.get(folder, "#c8ffb0")}]
         shots.append(shot)
     film = {"format": "cosmic.film", "version": 1,
             "comment": "Written by tools/levelgen/raid_horloger.py: the film of a world of the Horloger repaired (docs/HORLOGER.md), played to "
                        "every player of an instance in the world at the step its repair reaches 100 %. Its scenes are in the file next to it.",
-            "boss": "horloger", "kind": "film", "title": tr("%s EST %s" % (name[0].upper(), repaired(folder, True)), "%s IS REPAIRED" % name[1].upper()),
+            "boss": "horloger", "kind": "film", "title": tr("%s %s" % (name[0].upper(), repaired(folder, True)), "%s %s REPAIRED" % (name[1].upper(), "ARE" if folder in PLURAL else "IS")),
             "color": colour, "accent": "#39f0d8", "music": "music/mecanisme_balancier.ogg",
             "scenes": "raids/horloger_%s_reparee_scenes.json" % folder, "shots": shots}
     tick = [{"sound": "sounds/story_tick.wav" if k % 2 == 0 else "sounds/story_tock.wav", "t": float(k), "volume": 0.35, "pitch": 1.0} for k in range(3)]
@@ -1618,10 +1842,11 @@ def world_catalog(spec, minutes, missions=()):
             o["ambushes"] = next((list(m["ambushes"]) for m in missions if m["id"] == oid), [])
         objectives.append(o)
     done = repaired(spec.folder)
-    locks = {"repair": {"hint": tr("le portail s'ouvre quand %s est %s (toutes ses missions et ses embuscades)" % (spec.title, done),
-                                   "the portal opens once %s is repaired (all its missions and ambushes)" % spec.title_en),
-                        "message": tr("%s est %s : le portail du puits s'ouvre !" % (spec.title, done),
-                                      "%s is repaired: the well's portal opens!" % spec.title_en),
+    is_en = "are" if spec.folder in PLURAL else "is"
+    locks = {"repair": {"hint": tr("le portail s'ouvre quand %s %s (toutes ses missions et ses embuscades)" % (spec.title, done),
+                                   "the portal opens once %s %s repaired (all its missions and ambushes)" % (spec.title_en, is_en)),
+                        "message": tr("%s %s : le portail du puits s'ouvre !" % (spec.title, done),
+                                      "%s %s repaired: the well's portal opens!" % (spec.title_en, is_en)),
                         "objective": tr("réparer %s (toutes ses missions)" % spec.title, "repair %s (all its missions)" % spec.title_en)}}
     return {"id": spec.id, "revision": WORLD_REVISIONS[spec.folder], "raid": "horloger", "branch": spec.part, "world": spec.folder,
 
@@ -1667,9 +1892,18 @@ FORGE_MAP_ROLES = {"magmaroth": "Magmaroth (lourd : marteau, ruée, gerbes de ma
                    "crucible_heart": "Cœur du Creuset (enraciné : coulées, gerbes)", "echo_crucible_heart": "Écho du Cœur du Creuset",
                    "pyrogyre": "Pyrogyre (volant : anneaux de feu)", "echo_pyrogyre": "Écho de Pyrogyre",
                    "forge_core": "Forgeron Primordial (volant : creusets, chaînes)", "echo_forge_core": "Écho du Forgeron Primordial"}
-MAP_OF = {"serre": (MAP_NAMES, MAP_ROLES), "glacier": (GLACIER_MAP_NAMES, GLACIER_MAP_ROLES), "forge": (FORGE_MAP_NAMES, FORGE_MAP_ROLES)}
+RUINES_MAP_NAMES = {"archon_catacombs": "A", "echo_archon_catacombs": "a", "nyxara": "N", "echo_nyxara": "n", "prime_sentinel": "S",
+                    "echo_prime_sentinel": "s", "astrarque": "R"}
+RUINES_MAP_ROLES = {"archon_catacombs": "Archonte des Catacombes (lourd, au sol : charge, ronces, rayon du cœur)",
+                    "echo_archon_catacombs": "Écho de l'Archonte des Catacombes",
+                    "nyxara": "Nyxara (volante : pas de l'ombre, étoiles, puits gravitationnel)", "echo_nyxara": "Écho de Nyxara",
+                    "prime_sentinel": "Sentinelle Prime (volante : disques, rayon de l'œil, plongée)", "echo_prime_sentinel": "Écho de la Sentinelle Prime",
+                    "astrarque": "Astrarque (volant, le plus lourd : rayon de fusion, grêle, piqué)"}
+MAP_OF = {"serre": (MAP_NAMES, MAP_ROLES), "glacier": (GLACIER_MAP_NAMES, GLACIER_MAP_ROLES), "forge": (FORGE_MAP_NAMES, FORGE_MAP_ROLES),
+          "ruines": (RUINES_MAP_NAMES, RUINES_MAP_ROLES)}
 # The colours of a world's overview: its rock, its ledges.
-MAP_COLOURS = {"serre": ((46, 92, 56), (120, 170, 96)), "glacier": ((58, 84, 128), (176, 214, 240)), "forge": ((86, 58, 50), (196, 150, 96))}
+MAP_COLOURS = {"serre": ((46, 92, 56), (120, 170, 96)), "glacier": ((58, 84, 128), (176, 214, 240)), "forge": ((86, 58, 50), (196, 150, 96)),
+               "ruines": ((70, 56, 96), (186, 160, 214))}
 MARGIN = 34  # the overview's left margin (the floors' numbers)
 MAP_KINDS = {"carry": "Porter des pièces", "wind": "Remonter les clés", "hold": "Tenir les plaques", "defend": "Défendre la réparation"}
 
@@ -1760,6 +1994,31 @@ def overview(level, path, scale=3, folder="serre"):
         elif o["type"] == "pressure_plate":
             r_ = o["rect"]
             rect([r_[0], r_[1] - 16, r_[2], r_[3] + 16], fill=(57, 240, 216))
+    # The Ruines: a bridge of rewind stones (H14: each stone in its place, a line down to where it lies fallen), rising rubble
+    # (H15: its column, dots rising), a clock hand (H17: the circle it sweeps).
+    ruins = set()
+    for o in objs:
+        r = o["rect"]
+        if o["type"] == "rewind_stone":
+            ruins.add("rewind_stone")
+            rect(r, fill=(214, 168, 255))
+            x0_, y0_ = to((r[0] + r[2] / 2) / T, (r[1] + r[3]) / T)
+            _, y1_ = to(0, (r[1] + r[3] + o["props"]["drop"]) / T)
+            for yy in range(int(y0_) + 2, int(y1_), 3):
+                d.point((x0_, yy), fill=(214, 168, 255))
+        elif o["type"] == "rising_rubble":
+            ruins.add("rising_rubble")
+            x0_, y0_ = to(r[0] / T, r[1] / T)
+            x1_, y1_ = to((r[0] + r[2]) / T, (r[1] + r[3]) / T)
+            d.rectangle([x0_, y0_, x1_ - 1, y1_ - 1], outline=(190, 150, 230))
+            for yy in range(int(y0_) + 3, int(y1_) - 1, 7):
+                d.rectangle([x0_ + 2, yy, x1_ - 3, yy + 2], fill=(190, 150, 230))
+        elif o["type"] == "clock_hand":
+            ruins.add("clock_hand")
+            cx_, cy_ = to((r[0] + r[2] / 2) / T, (r[1] + r[3] / 2) / T)
+            rr = o["props"]["length"] / T * scale
+            d.ellipse([cx_ - rr, cy_ - rr, cx_ + rr, cy_ + rr], outline=(255, 210, 122), width=1)
+            d.line([cx_, cy_, cx_ + rr, cy_], fill=(255, 210, 122), width=2)
     for o in objs:
         if o["type"] == "door":
             rect(o["rect"], fill=(255, 150, 120))
@@ -1867,8 +2126,8 @@ def overview(level, path, scale=3, folder="serre"):
                         k = next(x for x in objs if x["id"] == i)["props"]["enemy"]
                         if k in names:
                             counts[names[k]] = counts.get(names[k], 0) + 1
-            label("%s · %spoint de contrôle, embuscade (%d vagues), barrage" % (head, "boucle et vanne, " if loops else "", n), (x0, y + 2, x1, 0),
-                  (200, 160, 255))
+            extra = "boucle et vanne, " if loops else "pont à rebours, " if ruins else ""
+            label("%s · %spoint de contrôle, embuscade (%d vagues), barrage" % (head, extra, n), (x0, y + 2, x1, 0), (200, 160, 255))
             label("mini-boss : " + ", ".join("%d %s" % (cnt, k) for k, cnt in sorted(counts.items())), (x0, y + 18, x1, 0), (255, 210, 122), 11)
         else:
             way = up.get((f, side), "escalier" if f < len(tops) else "dernier étage")
@@ -1898,6 +2157,11 @@ def overview(level, path, scale=3, folder="serre"):
         rows += [((150, 120, 255), "boucle (H11) : la salle revient à son départ toutes les %d s ; son écho de Nova (H12)" % LOOP_PERIOD),
                  ((57, 240, 216), "plaque de la vanne (H13) : un joueur et son écho ensemble l'ouvrent"),
                  ((255, 196, 120), "échappements (H3) et engrenage (H1), ramenés par la boucle")]
+    if ruins:
+        rows += [((214, 168, 255), "pont à rebours (H14) : ses pierres tombées remontent à l'approche"),
+                 ((190, 150, 230), "gravats montants (H15) : un ascenseur de pierres vers le pont haut"),
+                 ((255, 196, 120), "échappement qui rembobine (H3) : il monte cran par cran, puis redescend d'un coup"),
+                 ((255, 210, 122), "aiguille géante (H17) : elle tourne par crans, on monte dessus")]
     for k, (c, t) in enumerate(rows):
         x = 14 + (k % 3) * 520
         y = ly + (k // 3) * 20
@@ -1925,7 +2189,7 @@ def overview(level, path, scale=3, folder="serre"):
 
 # Each world with a map: its builder, the minutes of its guardian's fight as measured (docs/HORLOGER.md « Mesure »), the owner's
 # aim for the world with 8 players (the raid lasts two hours, its worlds shared by several groups).
-MAPPED = [(serre, 6.0, (40.0, 55.0)), (glacier, 6.0, (45.0, 55.0)), (forge, 6.0, (45.0, 55.0))]
+MAPPED = [(serre, 6.0, (40.0, 55.0)), (glacier, 6.0, (45.0, 55.0)), (forge, 6.0, (45.0, 55.0)), (ruines, 6.0, (45.0, 55.0))]
 
 
 def main():

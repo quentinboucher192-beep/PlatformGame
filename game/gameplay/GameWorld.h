@@ -419,7 +419,7 @@ public:
     Player& nearestPlayer(Vec2 from) { return playerAt(targetIndex(from)); }
     int targetIndex(Vec2 from) const;
 
-    // ------------------------------------------- raid « L'Horloger »: the focus by floor (docs/HORLOGER.md §15)
+    // ------------------------------------------- raid « L'Horloger »: the focus by floor (docs/HORLOGER.md §16)
     /// A world of floors (the 5 × 5 grid of the Horloger's worlds, metadata.raid.grid, set by raid::RaidRun before the first
     /// step): `limits[k]` is the height (world y) under which — at or above which on screen — a point is on floor k + 1 or
     /// higher (the bottom of the slab of floor k + 1: the slab belongs to the floor it carries). Empty: a world without floors,
@@ -463,7 +463,7 @@ public:
     /// The floor of the enemy `uid` (-1: no floors, or no such enemy).
     int enemyFloor(uint32_t uid) const;
 
-    // ------------------------------------------- raid « L'Horloger »: no endless foes (docs/HORLOGER.md §15)
+    // ------------------------------------------- raid « L'Horloger »: no endless foes (docs/HORLOGER.md §16)
     /// A world whose foes are finite (raid::RaidRun, every zone of the Horloger): an enemy killed never comes back — a time loop
     /// (H11) puts the living back in their place, never the dead; an ambush's wave never brings back one of its enemies slain
     /// before (a zone left and found again); an action « spawn » never raises a slain one; a summoner calls at most

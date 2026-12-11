@@ -1,4 +1,4 @@
-// Raid « L'HORLOGER », HORLOGER_REVISION 2 (docs/HORLOGER.md §15, docs/RAIDS.md « Les alliés à terre sur les cartes »):
+// Raid « L'HORLOGER », HORLOGER_REVISION 2 (docs/HORLOGER.md §16, docs/RAIDS.md « Les alliés à terre sur les cartes »):
 //
 // * The floors: in a world with floors (GameWorld::setFloors, its grid's), an enemy — a mini-boss too — only takes a
 //   player of its floor as its target and only hurts one; nobody of its floor: it aims at nobody (it keeps its post); its
