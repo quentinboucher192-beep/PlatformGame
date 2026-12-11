@@ -17677,7 +17677,7 @@
     "GROUPE · Le nœud est brisé : le joueur est libéré !": "GROUP · The knot is broken: the player is free!",
     "GROUPE · Remontoir bloqué": "GROUP · Winding key jammed",
     "GROUPE · Une liane saisit un joueur : brisez son nœud pour le libérer !": "GROUP · A vine seizes a player: break its knot to free them!",
-    "Il se combat dans son arène d'essai (ADMINISTRATION › Raids › Tester le raid) : le raid « {0} » l'accueillera dans son propre monde.": "It is fought in its trial arena (ADMINISTRATION › Raids › Test the raid): the raid \"{0}\" will welcome it in its own world.",
+    "Il garde son monde dans le raid « {0} » : réparé à 100 %, le monde ouvre le portail de son arène. Il se combat aussi dans son arène d'essai (ADMINISTRATION › Raids › Tester le raid).": "It guards its world in the raid \"{0}\": repaired to 100%, the world opens the portal to its arena. It is also fought in its trial arena (ADMINISTRATION › Raids › Test the raid).",
     "Jet de sève": "Sap jet",
     "Jets de sève": "Sap Jets",
     "L'Horloger": "The Clockmaker",
