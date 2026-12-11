@@ -120,7 +120,7 @@ void drawSketch(UIContext& ui, ResourceManager& res, const raid::RaidRun::Sequen
     ui.label(ui.elide(title, FontFace::Bold, tf, box.w - pad * 2.0f), {box.center().x, box.y + pad + ui.s(7)}, tf, kGold, Align::Center, FontFace::Bold,
              VAlign::Middle);
     const Rect page{box.x + pad, box.y + pad + ui.s(18), box.w - pad * 2.0f, box.h - pad * 2.0f - ui.s(18)};
-    r.fillRect(page, Color{244, 232, 200, 40});
+    clip(res, r, "animations/bibliothecaire_fx.json", "page_figee", page, 0.0f, 6.0f, Color{244, 232, 200, 70});  // the page: a frozen one
     // The room's levers where they stand (x across the page, the ledge higher), the door at the page's right edge.
     const Rect& room = s.room;
     auto at = [&](const Rect& wr) {
@@ -134,7 +134,10 @@ void drawSketch(UIContext& ui, ResourceManager& res, const raid::RaidRun::Sequen
         const Vec2 d = at(v.door);
         const bool onLeft = v.door.center().x < room.center().x;
         const Rect dr{onLeft ? page.x + ui.s(4) : page.right() - ui.s(12), std::max(page.y + ui.s(2), d.y - ui.s(30)), ui.s(8), ui.s(30)};
-        r.fillRect(shut ? dr : Rect{dr.x, dr.y, dr.w, ui.s(6)}, shut ? Color{150, 120, 90, 230} : Color{124, 240, 168, 230});
+        // Its leaf (a bar of raid_mark_strips standing upright): whole while shut, only its lintel once open.
+        const float dh = shut ? dr.h : ui.s(6);
+        markart::strip(r, res, "bar_fill", {dr.center().x, dr.y}, {dr.center().x, dr.y + dh}, dr.w,
+                       shut ? Color{150, 120, 90, 230} : Color{124, 240, 168, 230}, 0.0f, 1.0f);
     }
     const float g = ui.s(24);
     for (int i = 0; i < 3; ++i) {
@@ -149,8 +152,7 @@ void drawSketch(UIContext& ui, ResourceManager& res, const raid::RaidRun::Sequen
                       now ? 1.0f : 0.2f);
         // Its rank, in a disk beside its dial.
         const Vec2 c{p.x + g * 0.62f + ui.s(4), p.y - g * 0.8f - g * 0.5f - ui.s(2)};
-        r.fillCircle(c, ui.s(8), now ? Color{120, 84, 20, 240} : Color{30, 34, 60, 240});
-        r.drawCircle(c, ui.s(8), tint, 1.5f);
+        markart::pill(r, res, {c.x - ui.s(8), c.y - ui.s(8), ui.s(16), ui.s(16)}, now ? Color{120, 84, 20, 240} : Color{30, 34, 60, 240}, tint);
         ui.label(std::to_string(i + 1), c, 12, tint, Align::Center, FontFace::Bold, VAlign::Middle);
     }
 }
@@ -195,8 +197,7 @@ void drawRegisters(UIContext& ui, ResourceManager& res, const raid::RaidRun& run
             const Color tint = done ? kGreen : now ? kGold : Color{200, 210, 240, 255};
             markart::dial(r, res, dial, 0.0f, static_cast<float>(v.hours[i]) / 12.0f * 6.2831853f, tint, now ? 1.0f : 0.25f);
             const Vec2 c{dial.right() + ui.s(9), dial.center().y};
-            r.fillCircle(c, ui.s(8), Color{30, 34, 60, 235});
-            r.drawCircle(c, ui.s(8), tint, 1.5f);
+            markart::pill(r, res, {c.x - ui.s(8), c.y - ui.s(8), ui.s(16), ui.s(16)}, Color{30, 34, 60, 235}, tint);
             ui.label(std::to_string(i + 1), c, 12, tint, Align::Center, FontFace::Bold, VAlign::Middle);
         }
         if (v.reading) drawSketch(ui, res, v, view.toScreen(s.book), clock);
