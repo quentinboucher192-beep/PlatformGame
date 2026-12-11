@@ -7,6 +7,7 @@
 #include "game/enemies/Enemy.h"
 #include "game/raid/AsterionHeartRoutine.h"
 #include "game/raid/ZoneGoals.h"
+#include "game/gameplay/entities/ClockworkEntities.h"
 #include "game/gameplay/entities/Entities.h"
 
 namespace cosmic::raid {
@@ -281,6 +282,7 @@ RaidRun::ZoneWorld* RaidRun::loadZone(int zid, const std::string& from, bool eve
                 }
         }
     }
+    loadSequences(*z);  // Archives: its registers as their doors say
     if (everyone) {
         // The passages the players stand in now never take them (they must walk into one).
         for (size_t k = 0; k < rules->passages.size(); ++k)
@@ -683,6 +685,116 @@ void RaidRun::completed(ZoneWorld& z, const std::string& source, const std::stri
     }
 }
 
+void RaidRun::sequenceOf(uint32_t seed, int objective, int order[3], int hours[3]) {
+    uint32_t h = seed * 0x9E3779B1u ^ (static_cast<uint32_t>(objective + 1) * 0x85EBCA77u) ^ 0xA5C3u;
+    h ^= h >> 16;
+    h *= 0x7FEB352Du;
+    h ^= h >> 15;
+    h *= 0x846CA68Bu;
+    h ^= h >> 16;
+    static constexpr int kPerms[6][3] = {{0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}};
+    const int* p = kPerms[h % 6u];
+    for (int i = 0; i < 3; ++i) order[i] = p[i];
+    // Three rising hours, three or four apart (time to walk to the next mechanism): 1..4, then up to 12.
+    hours[0] = 1 + static_cast<int>((h >> 8) % 4u);
+    hours[1] = hours[0] + 3 + static_cast<int>((h >> 12) % 2u);
+    hours[2] = hours[1] + 3 + static_cast<int>((h >> 16) % 2u);
+}
+
+RaidRun::SequenceView RaidRun::sequence(size_t index) const {
+    SequenceView v;
+    const ZoneWorld* z = focused();
+    if (!z || index >= z->rules->sequences.size()) return v;
+    const SequenceRules& s = z->rules->sequences[index];
+    v.rules = &s;
+    sequenceOf(seed_, s.index, v.order, v.hours);
+    v.step = index < z->seqStep.size() ? z->seqStep[index] : 0;
+    v.open = v.step >= 3;
+    v.shared = s.index >= 0 && Branch::done(mask(), s.index);
+    if (const auto* clock = dynamic_cast<const HourClockEntity*>(z->world->entity(s.clock))) {
+        v.hour = clock->hour();
+        const float len = std::max(0.01f, clock->cycleLength() / 12.0f);
+        v.hourLeft = static_cast<int>(std::lround((len - std::fmod(std::max(0.0f, clock->clock()), len)) * static_cast<float>(kSimHz)));
+    }
+    for (const std::string& a : s.ambushes) {
+        const int i = branch_.objectiveIndex(a);
+        if (i >= 0 && !Branch::done(mask(), i)) v.available = false;
+    }
+    for (size_t i = 0; i < s.levers.size() && i < 3; ++i)
+        if (const LevelEntity* e = z->world->entity(s.levers[i])) v.levers[i] = e->box;
+    if (const LevelEntity* e = z->world->entity(s.door)) v.door = e->box;
+    if (index < z->seqWrong.size() && z->seqWrong[index] != UINT32_MAX) v.sinceWrong = tick_ - z->seqWrong[index];
+    const uint8_t inPlay = seatsInPlay(*z);
+    for (int i = 0; i < z->world->teamSize() && i < 8; ++i)
+        if (((inPlay >> i) & 1u) && z->world->playerAt(i).box.intersects(s.book.expanded(12.0f))) v.reading |= static_cast<uint8_t>(1u << i);
+    return v;
+}
+
+void RaidRun::loadSequences(ZoneWorld& z) {
+    const size_t n = z.rules->sequences.size();
+    z.seqStep.assign(n, 0);
+    z.seqWrong.assign(n, UINT32_MAX);
+    GameWorld& w = *z.world;
+    for (size_t k = 0; k < n; ++k) {
+        const SequenceRules& s = z.rules->sequences[k];
+        const auto* door = dynamic_cast<const DoorEntity*>(w.entity(s.door));
+        if (door && door->isOpen()) {
+            z.seqStep[k] = 3;  // opened by this group before it left: kept by its door
+            continue;
+        }
+        for (const std::string& id : s.levers)  // a sequence half done is not kept: every lever up again
+            if (LevelEntity* l = w.entity(id)) l->loopReset(w);
+    }
+}
+
+void RaidRun::pullSequence(ZoneWorld& z, const std::string& source, int who) {
+    GameWorld& w = *z.world;
+    for (size_t k = 0; k < z.rules->sequences.size() && k < z.seqStep.size(); ++k) {
+        const SequenceRules& s = z.rules->sequences[k];
+        int lever = -1;
+        for (size_t i = 0; i < s.levers.size(); ++i)
+            if (s.levers[i] == source) lever = static_cast<int>(i);
+        if (lever < 0) continue;
+        auto* door = dynamic_cast<DoorEntity*>(w.entity(s.door));
+        if (!door || z.seqStep[k] >= 3) return;  // open: its levers are only levers now
+        int order[3], hours[3];
+        sequenceOf(seed_, s.index, order, hours);
+        const auto* clock = dynamic_cast<const HourClockEntity*>(w.entity(s.clock));
+        const int step = z.seqStep[k];
+        const int hour = clock ? clock->hour() : 0;
+        // Its ambushes first (as a mission's): until then its mechanisms do not answer.
+        for (const std::string& a : s.ambushes) {
+            const int i = branch_.objectiveIndex(a);
+            if (i < 0 || Branch::done(mask(), i)) continue;
+            for (const std::string& id : s.levers)
+                if (LevelEntity* l = w.entity(id)) l->loopReset(w);
+            z.seqStep[k] = 0;
+            w.hint("Embuscade à vaincre d'abord : le registre ne répond pas encore", 3.0f);
+            return;
+        }
+        // Its hour, or the one it just left (a tenth of a second late still counts).
+        const bool onTime = hour == hours[step] || (clock && clock->hourAt(clock->clock() - 0.1f) == hours[step]);
+        if (order[step] == lever && onTime) {
+            z.seqStep[k] = static_cast<uint8_t>(step + 1);
+            if (step + 1 < 3) {
+                w.hint("Mécanisme " + std::to_string(step + 1) + " sur 3 : le suivant à son heure", 2.5f);
+                return;
+            }
+            door->setOpen(w, true);
+            w.hint("Les trois mécanismes à leur heure : le registre s'ouvre", 3.5f);
+            completed(z, s.door, "sequence", who);
+            return;
+        }
+        // The wrong mechanism, or the right one at the wrong hour (or one pulled again): it jams, every lever up again.
+        z.seqStep[k] = 0;
+        z.seqWrong[k] = tick_;
+        for (const std::string& id : s.levers)
+            if (LevelEntity* l = w.entity(id)) l->loopReset(w);
+        w.hint("Le mécanisme se bloque : ce n'était pas le sien ou pas son heure, la séquence recommence", 3.0f);
+        return;
+    }
+}
+
 void RaidRun::accomplish(ZoneWorld& z, const ObjectiveInfo& info, const std::string& trigger, int who, uint32_t tick) {
     local_ |= 1u << info.index;
     alert("GROUPE · Objectif accompli : " + info.label, Alert::Kind::Group, z.zone);
@@ -1018,6 +1130,7 @@ void RaidRun::step(const InputFrame* frames, int count, uint32_t branchMask, con
         ZoneWorld& z = *zp;
         for (const Event& e : z.events) {
             if (e.trigger == "checkpoint") reachedCheckpoint(z, e.source);
+            if (e.trigger == "activate" && !z.rules->sequences.empty()) pullSequence(z, e.source, e.who);  // Archives
             completed(z, e.source, e.trigger, e.who);
         }
         z.events.clear();
@@ -1252,6 +1365,8 @@ uint64_t RaidRun::hash() const {
         for (size_t k = 0; k < z.coopDone.size(); ++k)
             if (z.coopDone[k]) h = mix(h, 0x100u + k);
         if (!z.missions.empty()) h = mix(h, z.missions.hash());  // raid 2 (a zone without missions: the digest of before)
+        for (size_t k = 0; k < z.seqStep.size(); ++k)  // Archives: the registers' mechanisms (none elsewhere)
+            h = mix(h, 0x5345510000000000ULL | (static_cast<uint64_t>(k) << 32) | (static_cast<uint64_t>(z.seqStep[k]) << 24) | (z.seqWrong[k] & 0xFFFFFFu));
     }
     for (const MissionLog& l : missionLog_)  // raid 2: who did which mission
         h = mix(h, 0x4D4C4F4700000000ULL | (static_cast<uint64_t>(l.index & 0xFF) << 24) | (static_cast<uint64_t>(l.helpers) << 16) | (l.tick & 0xFFFFu));
@@ -1262,6 +1377,7 @@ uint64_t RaidRun::hash() const {
     for (int k = 0; k < 32; ++k)
         if ((armed_ >> k) & 1u) h = mix(h, 0x5041495200000000ULL | (static_cast<uint64_t>(k) << 24) | (armedTick_[k] & 0xFFFFFFu));
     h = mix(h, contrib_.hash());  // 2.68 (phase 3)
+    if (seed_ != 0) h = mix(h, 0x5345454400000000ULL | seed_);  // Archives: the registers' seed (0: the digest of before)
     if (heart_.pack() != 0) h = mix(h, 0x4845415254000000ULL | heart_.pack());  // 2.72: the heart's shared state (zero elsewhere)
     if (wiped_) h = mix(h, 0x5749504500000000ULL | wipedTick_);                  // 2.75: the group wiped
     // 2.72: what the zones left keep.

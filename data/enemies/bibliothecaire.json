@@ -1,0 +1,341 @@
+{
+  "format": "cosmic.enemy",
+  "id": "bibliothecaire",
+  "name": "Le Bibliothécaire",
+  "description": "Le gardien des Archives Figées, sous le dôme de l'Échappement : un archiviste immense aux six bras, une plume, un livre ouvert, un coupe-papier, un tampon, une loupe et une montre, des pages volantes autour de lui et une lanterne pour tête. Gigaboss d'un raid de clan, pour huit joueurs : le temps de sa salle se fige et repart tour à tour ; figé, ses pages-lames restent suspendues en marches jusqu'à sa tête, son point faible ; chacun de ses bras porte sa règle (gravité, vitesse, plateformes, projectiles, ennemis, mémoire) et se brise un par un, sa règle se retournant alors contre lui.",
+  "family": "miniboss",
+  "animation": "animations/bibliothecaire.json",
+  "size": [
+    200,
+    520
+  ],
+  "scale": 2.5,
+  "hp": 640,
+  "contactDamage": 0,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.25,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 1000,
+  "attackRange": 1500,
+  "loseRange": 4000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 260,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "plume",
+      "name": "Trait de plume",
+      "type": "arc",
+      "damage": 1,
+      "range": 1100,
+      "telegraph": 0.8,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 3.8,
+      "telegraphAnim": "plume_tele",
+      "attackAnim": "plume",
+      "projectile": "void_star",
+      "projectileSpeed": 300,
+      "count": 4,
+      "spread": 18,
+      "gravity": 380,
+      "hitEffect": "hit_spark",
+      "lead": 0.6
+    },
+    {
+      "id": "pages",
+      "name": "Volée de pages",
+      "type": "spread",
+      "damage": 1,
+      "range": 1200,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 4.0,
+      "telegraphAnim": "pages_tele",
+      "attackAnim": "pages",
+      "projectile": "blade_boomerang",
+      "projectileSpeed": 340,
+      "count": 5,
+      "spread": 40,
+      "hitEffect": "hit_spark"
+    },
+    {
+      "id": "tampon",
+      "name": "Coup de tampon",
+      "type": "slam",
+      "damage": 2,
+      "range": 1300,
+      "telegraph": 1.0,
+      "active": 0.35,
+      "recover": 0.7,
+      "cooldown": 4.6,
+      "telegraphAnim": "tampon_tele",
+      "attackAnim": "tampon",
+      "projectileSpeed": 360,
+      "knockback": 260
+    },
+    {
+      "id": "coupe",
+      "name": "Coup de coupe-papier",
+      "type": "melee",
+      "damage": 2,
+      "range": 320,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 3.4,
+      "telegraphAnim": "coupe_tele",
+      "attackAnim": "coupe",
+      "knockback": 300
+    },
+    {
+      "id": "rayon",
+      "name": "Rayon de la loupe",
+      "type": "laser",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 0.9,
+      "active": 1.4,
+      "recover": 0.6,
+      "cooldown": 5.0,
+      "telegraphAnim": "rayon_tele",
+      "attackAnim": "rayon",
+      "laserLength": 900,
+      "sweepDegrees": 80,
+      "color": "#f4e8c8",
+      "beamTexture": "star",
+      "beamWidth": 18
+    },
+    {
+      "id": "etoiles",
+      "name": "Pluie d'étoiles arrêtées",
+      "type": "rain",
+      "damage": 1,
+      "range": 1500,
+      "telegraph": 0.9,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 5.5,
+      "telegraphAnim": "fige_tele",
+      "attackAnim": "fige",
+      "projectile": "star_shard",
+      "projectileSpeed": 210,
+      "count": 9,
+      "spread": 60,
+      "gravity": 300,
+      "rainHeight": 420,
+      "hitEffect": "hit_spark",
+      "lead": 0.8,
+      "stagger": 0.1
+    },
+    {
+      "id": "derniere_page",
+      "name": "Dernière page",
+      "type": "slam",
+      "damage": 2,
+      "range": 3000,
+      "telegraph": 0.7,
+      "active": 0.35,
+      "recover": 0.4,
+      "cooldown": 0.0,
+      "telegraphAnim": "tampon_tele",
+      "attackAnim": "tampon",
+      "projectileSpeed": 420,
+      "knockback": 280
+    }
+  ],
+  "parts": {
+    "profile": "rig",
+    "roles": {
+      "tête": {
+        "role": "weak",
+        "damage": 1
+      },
+      "torse": {
+        "role": "armour",
+        "damage": 0.5
+      },
+      "jambes": {
+        "role": "armour",
+        "damage": 0.5
+      },
+      "pages": {
+        "role": "armour",
+        "damage": 0.5
+      },
+      "bras plume": {
+        "role": "normal",
+        "damage": 1,
+        "hurtDuring": [
+          "plume"
+        ]
+      },
+      "bras livre": {
+        "role": "normal",
+        "damage": 1,
+        "hurtDuring": [
+          "pages"
+        ]
+      },
+      "bras coupe-papier": {
+        "role": "normal",
+        "damage": 1,
+        "hurtDuring": [
+          "coupe"
+        ]
+      },
+      "bras tampon": {
+        "role": "normal",
+        "damage": 1,
+        "hurtDuring": [
+          "tampon",
+          "derniere_page"
+        ]
+      },
+      "bras loupe": {
+        "role": "normal",
+        "damage": 1,
+        "hurtDuring": [
+          "rayon"
+        ]
+      },
+      "bras montre": {
+        "role": "normal",
+        "damage": 1,
+        "hurtDuring": [
+          "etoiles"
+        ]
+      }
+    },
+    "origins": {
+      "plume": [
+        42,
+        -120
+      ],
+      "pages": [
+        -52,
+        -105
+      ],
+      "rayon": [
+        48,
+        -190
+      ]
+    }
+  },
+  "partsFromVersion": 17,
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2,
+    "ground_pound": 1.3,
+    "dash": 0.5
+  },
+  "rewards": {
+    "score": 30000,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#f4e8c8",
+    "radius": 260
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/story_gong.wav",
+    "alert": "sounds/story_tock.wav"
+  },
+  "boss": {
+    "title": "LE BIBLIOTHÉCAIRE, GARDIEN DES ARCHIVES FIGÉES",
+    "phases": [
+      {
+        "name": "Le catalogue",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "plume",
+          "pages",
+          "etoiles",
+          "coupe",
+          "tampon"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Bibliothécaire ouvre son catalogue : le temps va se figer entre deux secondes.",
+        "animation": "animations/bibliothecaire.json",
+        "lightColor": "#f4e8c8"
+      },
+      {
+        "name": "Les feuillets",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "plume",
+          "pages",
+          "etoiles",
+          "coupe",
+          "tampon",
+          "rayon"
+        ],
+        "speedMultiplier": 1.05,
+        "cooldownMultiplier": 0.95,
+        "combo": 2,
+        "telegraphMultiplier": 0.9,
+        "enterText": "Ses feuillets s'envolent : son tampon et son coupe-papier imposent leurs règles !",
+        "animation": "animations/bibliothecaire_p2.json",
+        "lightColor": "#c9d4ff",
+        "enterSound": "sounds/story_tock.wav"
+      },
+      {
+        "name": "L'index",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "plume",
+          "pages",
+          "tampon",
+          "rayon",
+          "etoiles",
+          "coupe"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 2,
+        "telegraphMultiplier": 0.85,
+        "enrageTime": 90,
+        "enterText": "L'index s'ouvre : sa loupe entre en jeu, ses six règles tour à tour !",
+        "animation": "animations/bibliothecaire_p3.json",
+        "lightColor": "#8fb4ff",
+        "enterSound": "sounds/story_gong.wav"
+      }
+    ],
+    "barIcon": "star",
+    "barColor": "#c9d4ff",
+    "finalAttacks": [
+      "derniere_page",
+      "derniere_page"
+    ],
+    "finalText": "Sa dernière page tombe : sautez !"
+  },
+  "raid": "horloger"
+}

@@ -1,0 +1,40 @@
+{
+ "id": "essai_bibliothecaire",
+ "revision": 1,
+ "raid": "horloger",
+ "branch": "bibliothecaire",
+ "name": "ESSAI · ARCHIVES FIGÉES",
+ "gigaboss": "Le Bibliothécaire",
+ "start_zone": 1,
+ "generators_needed": 0,
+ "lock_texts": {},
+ "comment": "Written by tools/levelgen/raid_bibliothecaire.py: the trial arena of the Librarian (its lair alone), next to its arena in the Archives Figées. Never edit by hand.",
+ "zones": [
+  {
+   "id": 1,
+   "name": "Arène d'essai du Bibliothécaire",
+   "sub": "GIGABOSS · Le Bibliothécaire",
+   "x": 0,
+   "y": 0,
+   "level": "zone_1.json",
+   "inside": "La salle de lecture du Bibliothécaire : son combat seul, pour les tests et les joueurs simulés",
+   "event": "",
+   "secret": false,
+   "boss": true,
+   "groups_required": 1,
+   "minutes": 0
+  }
+ ],
+ "edges": [],
+ "objectives": [
+  {
+   "id": "bibliothecaire",
+   "index": 0,
+   "zone": 1,
+   "label": "Vaincre le Bibliothécaire",
+   "optional": false,
+   "role": "gigaboss",
+   "pair": ""
+  }
+ ]
+}

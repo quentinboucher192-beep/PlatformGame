@@ -574,6 +574,33 @@ TEST_CASE("guardians: their effects end with them or when Nova respawns") {
     CHECK(r2.w->hazards().empty());
 }
 
+TEST_CASE("guardians: two frosts on one floor give it back its grip once both are gone, whatever the order (2.134)") {
+    // Aurorax and its echo in one wave (the Horloger's raids): the second frost saved the first one's ice as the floor's own grip
+    // and, gone after it, left the floor frozen for ever (the simulated players slid on it without end).
+    for (const bool firstGoesFirst : {true, false}) {
+        Room r;
+        r.placePlayer(1000.0f);
+        Enemy* a = r.spawn("aurorax", "frozen_lake", {1300.0f, kFloor});
+        Enemy* b = r.spawn("aurorax", "frozen_lake", {1500.0f, kFloor});
+        for (Enemy* e : {a, b}) {
+            e->forceAttack(*r.w, "frozen_lake");
+            while (e->state() == EnemyState::Telegraph) r.step();
+            r.step();
+        }
+        CHECK(r.w->hazards().ice().size() == 2);
+        Enemy* first = firstGoesFirst ? a : b;
+        Enemy* second = firstGoesFirst ? b : a;
+        first->kill(*r.w);
+        // The other one still holds it: still frozen.
+        float least = 1.0f;
+        for (const Collider& c : r.w->physics().colliders()) least = std::min(least, c.friction);
+        CHECK(least < 1.0f);
+        second->kill(*r.w);
+        CHECK(r.w->hazards().ice().empty());
+        for (const Collider& c : r.w->physics().colliders()) CHECK(c.friction == 1.0f);
+    }
+}
+
 // ==================================================================== Aethra
 
 TEST_CASE("aethra: a fifth planet of four levels, opened by the three planets") {

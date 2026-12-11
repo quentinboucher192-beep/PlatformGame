@@ -7,7 +7,8 @@
  "worlds": [
   {"id": "serre", "name": "SERRE D'AVANT", "boss": "Le Jardinier", "effect": ""},
   {"id": "glacier", "name": "GLACIER DE DEMAIN", "boss": "Le Colosse de givre", "effect": ""},
-  {"id": "forge", "name": "FORGE EN BOUCLE", "boss": "Le Forgeron-fourneau", "effect": ""}
+  {"id": "forge", "name": "FORGE EN BOUCLE", "boss": "Le Forgeron-fourneau", "effect": ""},
+  {"id": "archives", "name": "ARCHIVES FIGÉES", "boss": "Le Bibliothécaire", "effect": ""}
  ],
  "common": {
   "scaling": [
@@ -288,6 +289,79 @@
    ],
    "contributions": [
     {"text": "Briser son balancier compte un point faible brisé ; un écho ou une onde évités comptent en dégâts évités."}
+   ]
+  },
+  {
+   "id": "bibliothecaire",
+   "part": "archives",
+   "enemy": "bibliothecaire",
+   "lair": {"part": "bibliothecaire", "zone": 1},
+   "mechanics": [
+    {
+     "id": "temps_fige",
+     "kind": "arena",
+     "name": "Le temps figé",
+     "phases": "all",
+     "summary": {"text": "Le temps se fige {0} s, puis court {1} s : figé, sa tête est à nu", "values": ["time.frozen", "time.running"]},
+     "text": {"text": "La seconde suspendue de sa salle fige le temps {0} s puis le laisse courir {1} s, annoncé {2} s avant. Figé, il ne bouge plus et sa tête est à nu : vos coups y font × {3} (× {4} quand le temps court).",
+              "values": ["time.frozen", "time.running", "warn", "head.frozen", "head.running"]},
+     "hint": {"text": "Gardez vos coups pour sa tête pendant le temps figé ; tant que le temps court, visez ses bras."},
+     "facts": [
+      {"label": "Figé", "detail": {"text": "{0} s", "values": ["time.frozen"]}},
+      {"label": "Tête figée", "detail": {"text": "× {0}", "values": ["head.frozen"]}}
+     ],
+     "example": {"kind": "clip", "clip": "fige"}
+    },
+    {
+     "id": "pages",
+     "kind": "collective",
+     "name": "Pages-lames",
+     "phases": "all",
+     "summary": {"text": "{0} pages-lames de chaque côté, en marches jusqu'à sa tête", "values": ["pages.steps"]},
+     "text": {"text": "{0} s avant chaque gel, son livre lance {1} pages-lames de chaque côté : elles coupent en vol, puis restent suspendues en escalier jusqu'à sa tête quand le temps se fige. À la reprise, elles repartent.",
+              "values": ["pages.lead", "pages.steps"]},
+     "hint": {"text": "Écartez-vous de leur trajet quand il les lance, puis montez-les marche à marche ; quittez-les avant la reprise."},
+     "facts": [
+      {"label": "Marches", "detail": {"text": "{0} + {0}", "values": ["pages.steps"]}},
+      {"label": "Dégâts", "detail": {"text": "{0}", "values": ["pages.damage"]}}
+     ],
+     "example": {"kind": "clip", "clip": "page", "clipHeld": "page_figee"}
+    },
+    {
+     "id": "bras",
+     "kind": "collective",
+     "name": "Six bras, six règles",
+     "phases": "all",
+     "summary": {"text": "Chaque bras brisé retourne sa règle contre lui"},
+     "text": {"text": "Chaque bras porte une attaque et commande une règle : Vitesse, Plateformes et Mémoire dès la phase 1, Gravité et Ennemis en phase 2, Projectiles en phase 3. Un bras se brise quand il a pris {0} % de sa vie depuis sa phase : son attaque disparaît et sa règle se retourne contre lui.",
+              "values": ["pct:arms.share"]},
+     "hint": {"text": "Brisez ses bras un à un pendant que le temps court : la règle annoncée au gel vous dira lequel compte."},
+     "facts": [
+      {"label": "Un bras", "detail": {"text": "{0} %", "values": ["pct:arms.share"]}}
+     ],
+     "example": {"kind": "clip", "clip": "bras_brise"}
+    },
+    {
+     "id": "regles",
+     "kind": "arena",
+     "name": "Les règles de la reprise",
+     "phases": "all",
+     "summary": {"text": "À chaque reprise, la règle annoncée au gel s'applique"},
+     "text": {"text": "À chaque reprise, ses pages repartent (livre brisé : elles reviennent le blesser) et la règle annoncée au gel s'applique : Vitesse, ses coups × {0} pendant {1} s (brisée : × {2}) ; Mémoire, l'encre tombe où vous étiez au gel (brisée : sur lui) ; Gravité, son tampon écrase les sceaux du sol (brisée : une colonne vous soulève vers sa tête) ; Ennemis, {3} éclats d'étoile (brisée : découpés) ; Projectiles, un éclat suspendu au-dessus de chacun tombe (brisée : vos coups × {4}).",
+              "values": ["tempo.fast", "tempo.seconds", "tempo.slow", "at1:minions.count", "shots.double"]},
+     "hint": {"text": "Lisez la règle annoncée au gel : quittez l'encre et les sceaux, écartez-vous des éclats avant la reprise."},
+     "facts": [
+      {"label": "Encre", "detail": {"text": "{0}", "values": ["ink.damage"]}},
+      {"label": "Tampon", "detail": {"text": "{0}", "values": ["stamp.damage"]}}
+     ],
+     "example": {"kind": "clip", "clip": "encre", "clipHeld": "sceau"}
+    }
+   ],
+   "weakParts": [
+    {"name": "Sa tête", "text": {"text": "Sa tête, au sommet de ses pages : cuirassée tant que le temps court (× {0}), à nu quand il est figé (× {1}).", "values": ["head.running", "head.frozen"]}}
+   ],
+   "contributions": [
+    {"text": "Vos coups à ses bras comme à sa tête comptent en dégâts ; la vie qu'il perd ici compte pour tous les groupes."}
    ]
   }
  ]

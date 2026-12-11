@@ -18,6 +18,9 @@
    "game/enemies/EnemyPackage.cpp": 1,
    "game/gameplay/BeamRenderer.cpp": 1
   },
+  "animations/bibliothecaire_fx.json": {
+   "ui/online/HorlogerView.cpp": 2
+  },
   "animations/bip.json": {
    "game/gameplay/WorldFx.cpp": 2,
    "ui/screens/TutorialScenes.cpp": 1
@@ -643,6 +646,7 @@
   "sounds/shell_shatter.wav": {
    "game/enemies/Enemy.cpp": 1,
    "game/enemies/EnemyMechanics.cpp": 1,
+   "game/raid/BibliothecaireRoutine.cpp": 1,
    "game/raid/ForgeronRoutine.cpp": 1,
    "game/raid/Gigaboss.cpp": 1,
    "game/raid/GigabossRoutine.cpp": 1,
@@ -731,6 +735,7 @@
   "sounds/story_tick.wav": {
    "game/gameplay/entities/ClockworkMachines.cpp": 2,
    "game/gameplay/entities/ClockworkTime.cpp": 1,
+   "game/raid/BibliothecaireRoutine.cpp": 1,
    "game/raid/JardinierRoutine.cpp": 1
   },
   "sounds/story_tock.wav": {

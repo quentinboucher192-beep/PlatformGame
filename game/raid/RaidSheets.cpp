@@ -333,6 +333,16 @@ void buildGigaboss(GigabossSheet& s, const Json& e, const ContentDatabase& conte
             }
             s.weak.push_back(std::move(w));
         }
+        // A weak point that is one of its own parts (the Librarian's head): « weakParts » of its sheet, its text from its rules.
+        for (const Json& wp : e.value("weakParts", Json::array())) {
+            SheetWeakPoint w;
+            w.enemy = s.enemy;
+            w.count = 1;
+            w.name = jstr(wp, "name");
+            w.description = sheetText(wp.value("text", Json()), r, probs);
+            if (w.name.empty()) problem("point faible sans nom");
+            else s.weak.push_back(std::move(w));
+        }
         if (s.weak.empty()) problem("aucun point faible");
     }
     const int phaseCount = s.def ? std::max<int>(1, static_cast<int>(s.def->phases.size())) : 3;

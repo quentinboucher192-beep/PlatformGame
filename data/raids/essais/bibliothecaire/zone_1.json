@@ -1,0 +1,1301 @@
+{
+ "format": "cosmic.level",
+ "formatVersion": 1,
+ "id": "raid_bibliothecaire_1",
+ "name": "L'Horloger · Archives Figées · Arène d'essai du Bibliothécaire",
+ "description": "La salle de lecture du Bibliothécaire, assez grande pour huit joueurs : le temps s'y fige et repart, ses pages-lames restent suspendues en marches, ses six bras portent chacun sa règle.",
+ "planet": "noyau",
+ "author": "Cosmic Studio",
+ "version": "1.0",
+ "difficulty": 4,
+ "music": "music/sylvanox_depths.ogg",
+ "bossMusic": "music/liche_boss.ogg",
+ "ambience": "music/pyralis_ambience.ogg",
+ "bounds": [
+  0,
+  0,
+  3968,
+  1152
+ ],
+ "ambientLight": "#a890c8",
+ "backgroundColor": "#0a0716",
+ "background": [
+  {
+   "texture": "backgrounds/noyau/sky.png",
+   "factor": [
+    0.0,
+    0.0
+   ],
+   "fill": true
+  },
+  {
+   "texture": "backgrounds/noyau/far.png",
+   "factor": [
+    0.1,
+    0.05
+   ],
+   "offset": [
+    0,
+    -20
+   ]
+  },
+  {
+   "texture": "backgrounds/noyau/mid.png",
+   "factor": [
+    0.25,
+    0.12
+   ],
+   "offset": [
+    0,
+    10
+   ]
+  },
+  {
+   "texture": "backgrounds/noyau/abyss.png",
+   "factor": [
+    0.4,
+    0.3
+   ],
+   "offset": [
+    0,
+    210
+   ],
+   "fillBelow": "#ffd98a"
+  },
+  {
+   "texture": "backgrounds/noyau/near.png",
+   "factor": [
+    0.5,
+    0.25
+   ],
+   "offset": [
+    0,
+    60
+   ]
+  },
+  {
+   "texture": "backgrounds/noyau/fg_motes.png",
+   "factor": [
+    1.15,
+    1.0
+   ],
+   "offset": [
+    0,
+    -330
+   ],
+   "foreground": true,
+   "tint": "#ffffffc0"
+  }
+ ],
+ "timer": {
+  "mode": "unlimited",
+  "limit": 3600,
+  "onExpire": "continue",
+  "referenceTime": 600,
+  "challengeMaxDeaths": 0
+ },
+ "medals": {
+  "bronze": {},
+  "silver": {
+   "maxTime": 3000
+  },
+  "gold": {
+   "maxTime": 2400
+  },
+  "platinum": {
+   "maxTime": 1800,
+   "maxDeaths": 0
+  }
+ },
+ "startPowers": [
+  "dash",
+  "wave",
+  "shield",
+  "impulse"
+ ],
+ "cameraZoom": 1.0,
+ "layers": [
+  {
+   "id": "bg_decor",
+   "name": "Décor arrière",
+   "order": 0,
+   "visible": true,
+   "locked": false
+  },
+  {
+   "id": "terrain",
+   "name": "Terrain",
+   "order": 10,
+   "visible": true,
+   "locked": false
+  },
+  {
+   "id": "gameplay",
+   "name": "Gameplay",
+   "order": 20,
+   "visible": true,
+   "locked": false
+  },
+  {
+   "id": "fg_decor",
+   "name": "Décor avant",
+   "order": 30,
+   "visible": true,
+   "locked": false,
+   "foreground": true
+  }
+ ],
+ "objects": [
+  {
+   "id": "o1",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    0.0,
+    992.0,
+    256.0,
+    160.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o2",
+   "type": "player_start",
+   "layer": "gameplay",
+   "rect": [
+    139.0,
+    970.0,
+    10.0,
+    22.0
+   ]
+  },
+  {
+   "id": "o3",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    256.0,
+    992.0,
+    448.0,
+    160.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o4",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    340.0,
+    968.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Le Bibliothécaire, gardien des Archives Figées. Quand le temps se fige, montez sur ses pages jusqu'à sa tête ; brisez ses bras.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o5",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    472.0,
+    888.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#f4e8c8",
+    "radius": 140,
+    "flicker": 0.3,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o6",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    276.0,
+    968.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "tech_panel",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o7",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    480.0,
+    736.0,
+    224.0,
+    256.0
+   ],
+   "props": {
+    "effect": "abyss_motes",
+    "rate": 2.5
+   }
+  },
+  {
+   "id": "o8",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    704.0,
+    96.0,
+    32.0,
+    704.0
+   ],
+   "props": {
+    "material": "crystal"
+   }
+  },
+  {
+   "id": "o9",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    704.0,
+    992.0,
+    3264.0,
+    160.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o10",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    736.0,
+    64.0,
+    3200.0,
+    32.0
+   ],
+   "props": {
+    "material": "crystal"
+   }
+  },
+  {
+   "id": "o11",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3936.0,
+    64.0,
+    32.0,
+    928.0
+   ],
+   "props": {
+    "material": "crystal"
+   }
+  },
+  {
+   "id": "o12",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    888.0,
+    600.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c9d4ff",
+    "radius": 160,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o13",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1368.0,
+    600.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c9d4ff",
+    "radius": 160,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o14",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1848.0,
+    600.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c9d4ff",
+    "radius": 160,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o15",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2328.0,
+    600.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c9d4ff",
+    "radius": 160,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o16",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2808.0,
+    600.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c9d4ff",
+    "radius": 160,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o17",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3288.0,
+    600.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c9d4ff",
+    "radius": 160,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o18",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3768.0,
+    600.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c9d4ff",
+    "radius": 160,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o19",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    864.0,
+    912.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o20",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1280.0,
+    912.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o21",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1696.0,
+    912.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o22",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2112.0,
+    912.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o23",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2528.0,
+    912.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o24",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2944.0,
+    912.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o25",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3360.0,
+    912.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o26",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1072.0,
+    832.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o27",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1488.0,
+    832.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o28",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1904.0,
+    832.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o29",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2320.0,
+    832.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o30",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2736.0,
+    832.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o31",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3152.0,
+    832.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o32",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3568.0,
+    832.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o33",
+   "type": "suspended_second",
+   "layer": "gameplay",
+   "rect": [
+    736.0,
+    96.0,
+    3200.0,
+    896.0
+   ],
+   "props": {
+    "frozen": 5.0,
+    "running": 11.0,
+    "phase": 0.0,
+    "world": "archives"
+   }
+  },
+  {
+   "id": "o34",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    1530.0,
+    762.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 4,
+    "hidden": true
+   }
+  },
+  {
+   "id": "o35",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    3130.0,
+    762.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 4,
+    "hidden": true
+   }
+  },
+  {
+   "id": "o36",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    2330.0,
+    698.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 4,
+    "hidden": true
+   }
+  },
+  {
+   "id": "o37",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    1210.0,
+    698.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 4,
+    "hidden": true
+   }
+  },
+  {
+   "id": "o38",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    3450.0,
+    698.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 4,
+    "hidden": true
+   }
+  },
+  {
+   "id": "o39",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    1914.0,
+    762.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 4,
+    "hidden": true
+   }
+  },
+  {
+   "id": "o40",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    2746.0,
+    762.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 4,
+    "hidden": true
+   }
+  },
+  {
+   "id": "o41",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2556.0,
+    472.0,
+    200.0,
+    520.0
+   ],
+   "props": {
+    "enemy": "bibliothecaire",
+    "faceLeft": true,
+    "patrol": 640,
+    "dormant": true,
+    "boss": true
+   }
+  },
+  {
+   "id": "o42",
+   "type": "combat_zone",
+   "layer": "gameplay",
+   "rect": [
+    752.0,
+    96.0,
+    3184.0,
+    896.0
+   ],
+   "props": {
+    "doors": "",
+    "waves": "o41",
+    "lockCamera": false,
+    "music": "music/liche_boss.ogg",
+    "announce": false
+   }
+  },
+  {
+   "id": "o43",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1044.0,
+    960.0,
+    24.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "holo_glyph",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o44",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1608.0,
+    968.0,
+    48.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "pipe_broken",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o45",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2196.0,
+    968.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "crystal_cluster",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o46",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2772.0,
+    960.0,
+    24.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "holo_glyph",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o47",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3336.0,
+    968.0,
+    48.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "pipe_broken",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o48",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1332.0,
+    928.0,
+    24.0,
+    64.0
+   ],
+   "props": {
+    "sprite": "ruin_pillar",
+    "alpha": 0.6,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o49",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2188.0,
+    952.0,
+    40.0,
+    40.0
+   ],
+   "props": {
+    "sprite": "statue_head",
+    "alpha": 0.6,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o50",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3060.0,
+    968.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "tech_panel",
+    "alpha": 0.6,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o51",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    1056.0,
+    160.0,
+    2560.0,
+    832.0
+   ],
+   "props": {
+    "effect": "abyss_motes",
+    "rate": 2.0
+   }
+  },
+  {
+   "id": "o52",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3664.0,
+    912.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o53",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    864.0,
+    832.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o54",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    0.0,
+    64.0,
+    1120.0,
+    352.0
+   ],
+   "props": {
+    "effect": "abyss_motes",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o55",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    1120.0,
+    64.0,
+    1120.0,
+    352.0
+   ],
+   "props": {
+    "effect": "abyss_motes",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o56",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    2240.0,
+    64.0,
+    1120.0,
+    352.0
+   ],
+   "props": {
+    "effect": "abyss_motes",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o57",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    3360.0,
+    64.0,
+    608.0,
+    352.0
+   ],
+   "props": {
+    "effect": "abyss_motes",
+    "rate": 1.2
+   }
+  }
+ ],
+ "events": [
+  {
+   "id": "ev1",
+   "source": "o41",
+   "trigger": "bossPhase",
+   "once": true,
+   "actions": [
+    {
+     "type": "spawn",
+     "target": "o34,o35,o36"
+    },
+    {
+     "type": "shake",
+     "params": {
+      "amount": 0.8
+     }
+    },
+    {
+     "type": "hint",
+     "params": {
+      "text": "Les feuillets : son tampon et son coupe-papier entrent en jeu !",
+      "duration": 3.5
+     }
+    }
+   ],
+   "params": {
+    "phase": 2
+   },
+   "name": "Les feuillets"
+  },
+  {
+   "id": "ev2",
+   "source": "o41",
+   "trigger": "bossPhase",
+   "once": true,
+   "actions": [
+    {
+     "type": "spawn",
+     "target": "o37,o38,o39,o40"
+    },
+    {
+     "type": "shake",
+     "params": {
+      "amount": 1.0
+     }
+    },
+    {
+     "type": "hint",
+     "params": {
+      "text": "L'index : sa loupe entre en jeu, ses six règles tour à tour !",
+      "duration": 3.5
+     }
+    }
+   ],
+   "params": {
+    "phase": 3
+   },
+   "name": "L'index"
+  },
+  {
+   "id": "ev3",
+   "source": "o41",
+   "trigger": "bossDefeated",
+   "once": true,
+   "actions": [
+    {
+     "type": "hint",
+     "params": {
+      "text": "Le Bibliothécaire est vaincu : les Archives Figées se remettent à tourner leurs pages.",
+      "duration": 4
+     }
+    },
+    {
+     "type": "shake",
+     "params": {
+      "amount": 0.6
+     }
+    }
+   ],
+   "delay": 1.5,
+   "name": "Le Bibliothécaire vaincu"
+  }
+ ],
+ "intro": {},
+ "outro": {},
+ "metadata": {
+  "generator": "tools/levelgen/raid_bibliothecaire.py",
+  "raid": {
+   "branch": "essai_bibliothecaire",
+   "zone": 1,
+   "spawns": {
+    "start": [
+     [
+      144,
+      992
+     ],
+     [
+      192,
+      992
+     ]
+    ]
+   },
+   "passages": [],
+   "objectives": [
+    {
+     "id": "bibliothecaire",
+     "source": "o41",
+     "trigger": "killed"
+    }
+   ],
+   "magma": null,
+   "sealed": null,
+   "arena": {
+    "rect": [
+     736,
+     96,
+     3200,
+     896
+    ],
+    "floor": 992,
+    "door": "",
+    "entry": [
+     832,
+     992
+    ],
+    "players": 8
+   },
+   "gigaboss": {
+    "hpScale": 0.27,
+    "boss": "o41",
+    "name": "Le Bibliothécaire",
+    "objective": "bibliothecaire",
+    "routine": "bibliothecaire",
+    "hpPerPlayer": 0.55,
+    "weakHpPerPlayer": 0.25,
+    "pressurePerPlayer": 0.06,
+    "carapace": [
+     9,
+     9
+    ],
+    "vents": [],
+    "exposed": 5.0,
+    "exposedMult": 3.0,
+    "second": "o33",
+    "warn": 3.0,
+    "time": {
+     "frozen": 5.0,
+     "running": 11.0
+    },
+    "pages": {
+     "name": "Pages-lames",
+     "lead": 1.2,
+     "steps": 8,
+     "first": 70.0,
+     "rise": 56.0,
+     "run": 40.0,
+     "near": 96.0,
+     "radius": 12.0,
+     "damage": 1.0
+    },
+    "head": {
+     "part": "tête",
+     "running": 0.25,
+     "frozen": 3.0
+    },
+    "arms": {
+     "share": 0.08,
+     "list": [
+      {
+       "part": "bras montre",
+       "rule": "vitesse",
+       "from": 1,
+       "name": "Vitesse"
+      },
+      {
+       "part": "bras livre",
+       "rule": "plateformes",
+       "from": 1,
+       "name": "Plateformes"
+      },
+      {
+       "part": "bras plume",
+       "rule": "memoire",
+       "from": 1,
+       "name": "Mémoire"
+      },
+      {
+       "part": "bras tampon",
+       "rule": "gravite",
+       "from": 2,
+       "name": "Gravité"
+      },
+      {
+       "part": "bras coupe-papier",
+       "rule": "ennemis",
+       "from": 2,
+       "name": "Ennemis"
+      },
+      {
+       "part": "bras loupe",
+       "rule": "projectiles",
+       "from": 3,
+       "name": "Projectiles"
+      }
+     ]
+    },
+    "tempo": {
+     "fast": 1.35,
+     "slow": 0.6,
+     "seconds": 4.0
+    },
+    "ink": {
+     "width": 110.0,
+     "height": 96.0,
+     "damage": 1.0,
+     "back": 0.006
+    },
+    "stamp": {
+     "warn": 1.5,
+     "width": 120.0,
+     "height": 110.0,
+     "damage": 1.5
+    },
+    "lift": {
+     "width": 84.0,
+     "speed": 150.0,
+     "near": 150.0
+    },
+    "minions": {
+     "enemy": "eclat_stellaire",
+     "count": [
+      2,
+      2,
+      3
+     ],
+     "max": 4
+    },
+    "shots": {
+     "double": 2.0,
+     "over": 150.0,
+     "speed": 300.0,
+     "radius": 9.0,
+     "damage": 1.0
+    },
+    "left": 736,
+    "right": 3936,
+    "floor": 992,
+    "reportEvery": 10.0,
+    "storeys": [
+     992,
+     912,
+     832
+    ],
+    "fx": "animations/bibliothecaire_fx.json",
+    "fallText": "Les Archives Figées se remettent à tourner leurs pages.",
+    "goneText": "Les registres sont refermés",
+    "summary": "Pendant le temps figé, montez sur ses pages jusqu'à sa tête ; brisez ses bras un à un pour retourner leurs règles contre lui."
+   }
+  }
+ },
+ "killY": 1136,
+ "maxPowers": 4
+}

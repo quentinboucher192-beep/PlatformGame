@@ -1,0 +1,358 @@
+{
+ "id": "horloger_archives",
+ "revision": 1,
+ "raid": "horloger",
+ "branch": "horloger_archives",
+ "world": "archives",
+ "name": "LES ARCHIVES FIGÉES",
+ "gigaboss": "Le Bibliothécaire",
+ "start_zone": 1,
+ "generators_needed": 0,
+ "lock_texts": {
+  "repair": {
+   "hint": "le portail s'ouvre quand Les Archives Figées sont réparées (toutes ses missions et ses embuscades)",
+   "message": "Les Archives Figées sont réparées : le portail du puits s'ouvre !",
+   "objective": "réparer Les Archives Figées (toutes ses missions)"
+  }
+ },
+ "zones": [
+  {
+   "id": 1,
+   "name": "Les Archives Figées",
+   "sub": "le monde · 5 étages × 5 secteurs · 11 missions",
+   "x": 300,
+   "y": 380,
+   "level": "zone_1.json",
+   "inside": "Embuscades à plusieurs mini-boss des étoiles arrêtées (Astrarque, Aurorax et son écho, Nyxara) à chaque étage ; une seconde suspendue dans chaque salle d'embuscade ; deux registres à rejouer",
+   "event": "Marée d'encre toutes les 75 s au premier étage, à l'est (jusqu'à la réparation)",
+   "secret": false,
+   "boss": false,
+   "groups_required": 1,
+   "minutes": 54.1
+  },
+  {
+   "id": 2,
+   "name": "Arène du Bibliothécaire",
+   "sub": "GIGABOSS · Le Bibliothécaire",
+   "x": 700,
+   "y": 380,
+   "level": "zone_2.json",
+   "inside": "Le Bibliothécaire : sa vie partagée par tous les groupes, il ne tombe qu'une fois",
+   "event": "",
+   "secret": false,
+   "boss": true,
+   "groups_required": 1,
+   "minutes": 6.0
+  }
+ ],
+ "edges": [
+  {
+   "a": 1,
+   "b": 2,
+   "lock": "repair",
+   "secret": false
+  }
+ ],
+ "objectives": [
+  {
+   "id": "archives_embuscade_1_ouest",
+   "index": 0,
+   "zone": 1,
+   "label": "Vaincre l'embuscade du premier étage (Ouest, toutes ses vagues)",
+   "optional": false,
+   "role": "ambush",
+   "pair": ""
+  },
+  {
+   "id": "archives_embuscade_1_est",
+   "index": 1,
+   "zone": 1,
+   "label": "Vaincre l'embuscade du premier étage (Est, toutes ses vagues)",
+   "optional": false,
+   "role": "ambush",
+   "pair": ""
+  },
+  {
+   "id": "archives_embuscade_2_ouest",
+   "index": 2,
+   "zone": 1,
+   "label": "Vaincre l'embuscade du deuxième étage (Ouest, toutes ses vagues)",
+   "optional": false,
+   "role": "ambush",
+   "pair": ""
+  },
+  {
+   "id": "archives_embuscade_2_est",
+   "index": 3,
+   "zone": 1,
+   "label": "Vaincre l'embuscade du deuxième étage (Est, toutes ses vagues)",
+   "optional": false,
+   "role": "ambush",
+   "pair": ""
+  },
+  {
+   "id": "archives_embuscade_3_ouest",
+   "index": 4,
+   "zone": 1,
+   "label": "Vaincre l'embuscade du troisième étage (Ouest, toutes ses vagues)",
+   "optional": false,
+   "role": "ambush",
+   "pair": ""
+  },
+  {
+   "id": "archives_embuscade_3_est",
+   "index": 5,
+   "zone": 1,
+   "label": "Vaincre l'embuscade du troisième étage (Est, toutes ses vagues)",
+   "optional": false,
+   "role": "ambush",
+   "pair": ""
+  },
+  {
+   "id": "archives_embuscade_4_ouest",
+   "index": 6,
+   "zone": 1,
+   "label": "Vaincre l'embuscade du quatrième étage (Ouest, toutes ses vagues)",
+   "optional": false,
+   "role": "ambush",
+   "pair": ""
+  },
+  {
+   "id": "archives_embuscade_4_est",
+   "index": 7,
+   "zone": 1,
+   "label": "Vaincre l'embuscade du quatrième étage (Est, toutes ses vagues)",
+   "optional": false,
+   "role": "ambush",
+   "pair": ""
+  },
+  {
+   "id": "archives_embuscade_5_ouest",
+   "index": 8,
+   "zone": 1,
+   "label": "Vaincre l'embuscade du cinquième étage (Ouest, toutes ses vagues)",
+   "optional": false,
+   "role": "ambush",
+   "pair": ""
+  },
+  {
+   "id": "archives_embuscade_5_est",
+   "index": 9,
+   "zone": 1,
+   "label": "Vaincre l'embuscade du cinquième étage (Est, toutes ses vagues)",
+   "optional": false,
+   "role": "ambush",
+   "pair": ""
+  },
+  {
+   "id": "archives_grand_registre",
+   "index": 10,
+   "zone": 1,
+   "label": "Défendre le grand registre du puits pendant sa réparation",
+   "optional": false,
+   "role": "mission",
+   "pair": "",
+   "mission": "defend",
+   "weight": 12,
+   "ambushes": [
+    "archives_embuscade_1_ouest",
+    "archives_embuscade_1_est"
+   ]
+  },
+  {
+   "id": "archives_remontoirs_1_ouest",
+   "index": 11,
+   "zone": 1,
+   "label": "Remonter les clés du premier étage (Ouest, toutes en même temps)",
+   "optional": false,
+   "role": "mission",
+   "pair": "",
+   "mission": "wind",
+   "weight": 9,
+   "ambushes": [
+    "archives_embuscade_1_ouest"
+   ]
+  },
+  {
+   "id": "archives_plaques_1_est",
+   "index": 12,
+   "zone": 1,
+   "label": "Tenir les plaques du premier étage (Est) et actionner le levier",
+   "optional": false,
+   "role": "mission",
+   "pair": "",
+   "mission": "hold",
+   "weight": 9,
+   "ambushes": [
+    "archives_embuscade_1_est"
+   ]
+  },
+  {
+   "id": "archives_rouages_2_ouest",
+   "index": 13,
+   "zone": 1,
+   "label": "Rapporter les rouages du deuxième étage (Ouest) au mécanisme du puits",
+   "optional": false,
+   "role": "mission",
+   "pair": "",
+   "mission": "carry",
+   "weight": 9,
+   "ambushes": [
+    "archives_embuscade_1_ouest",
+    "archives_embuscade_2_ouest"
+   ]
+  },
+  {
+   "id": "archives_pressoir_2_est",
+   "index": 14,
+   "zone": 1,
+   "label": "Défendre le pressoir du deuxième étage (Est) pendant sa réparation",
+   "optional": false,
+   "role": "mission",
+   "pair": "",
+   "mission": "defend",
+   "weight": 9,
+   "ambushes": [
+    "archives_embuscade_1_est",
+    "archives_embuscade_2_est"
+   ]
+  },
+  {
+   "id": "archives_plaques_3_ouest",
+   "index": 15,
+   "zone": 1,
+   "label": "Tenir les plaques du troisième étage (Ouest) et actionner le levier",
+   "optional": false,
+   "role": "mission",
+   "pair": "",
+   "mission": "hold",
+   "weight": 9,
+   "ambushes": [
+    "archives_embuscade_1_ouest",
+    "archives_embuscade_2_ouest",
+    "archives_embuscade_3_ouest"
+   ]
+  },
+  {
+   "id": "archives_rouages_3_est",
+   "index": 16,
+   "zone": 1,
+   "label": "Rapporter les rouages du troisième étage (Est) au mécanisme du puits",
+   "optional": false,
+   "role": "mission",
+   "pair": "",
+   "mission": "carry",
+   "weight": 9,
+   "ambushes": [
+    "archives_embuscade_1_est",
+    "archives_embuscade_2_est",
+    "archives_embuscade_3_est"
+   ]
+  },
+  {
+   "id": "archives_pressoir_4_ouest",
+   "index": 17,
+   "zone": 1,
+   "label": "Défendre le pressoir du quatrième étage (Ouest) pendant sa réparation",
+   "optional": false,
+   "role": "mission",
+   "pair": "",
+   "mission": "defend",
+   "weight": 9,
+   "ambushes": [
+    "archives_embuscade_1_ouest",
+    "archives_embuscade_2_ouest",
+    "archives_embuscade_3_ouest",
+    "archives_embuscade_4_ouest"
+   ]
+  },
+  {
+   "id": "archives_remontoirs_4_est",
+   "index": 18,
+   "zone": 1,
+   "label": "Remonter les clés du quatrième étage (Est, toutes en même temps)",
+   "optional": false,
+   "role": "mission",
+   "pair": "",
+   "mission": "wind",
+   "weight": 9,
+   "ambushes": [
+    "archives_embuscade_1_est",
+    "archives_embuscade_2_est",
+    "archives_embuscade_3_est",
+    "archives_embuscade_4_est"
+   ]
+  },
+  {
+   "id": "archives_remontoirs_5_ouest",
+   "index": 19,
+   "zone": 1,
+   "label": "Remonter les clés du cinquième étage (Ouest, toutes en même temps)",
+   "optional": false,
+   "role": "mission",
+   "pair": "",
+   "mission": "wind",
+   "weight": 8,
+   "ambushes": [
+    "archives_embuscade_1_ouest",
+    "archives_embuscade_2_ouest",
+    "archives_embuscade_3_ouest",
+    "archives_embuscade_4_ouest",
+    "archives_embuscade_5_ouest"
+   ]
+  },
+  {
+   "id": "archives_plaques_5_est",
+   "index": 20,
+   "zone": 1,
+   "label": "Tenir les plaques du cinquième étage (Est) et actionner le levier",
+   "optional": false,
+   "role": "mission",
+   "pair": "",
+   "mission": "hold",
+   "weight": 8,
+   "ambushes": [
+    "archives_embuscade_1_est",
+    "archives_embuscade_2_est",
+    "archives_embuscade_3_est",
+    "archives_embuscade_4_est",
+    "archives_embuscade_5_est"
+   ]
+  },
+  {
+   "id": "archives_registre_2_ouest",
+   "index": 21,
+   "zone": 1,
+   "label": "Rejouer la séquence du registre du deuxième étage (Ouest)",
+   "optional": false,
+   "role": "archive",
+   "pair": "",
+   "ambushes": [
+    "archives_embuscade_1_ouest"
+   ]
+  },
+  {
+   "id": "archives_registre_4_est",
+   "index": 22,
+   "zone": 1,
+   "label": "Rejouer la séquence du registre du quatrième étage (Est)",
+   "optional": false,
+   "role": "archive",
+   "pair": "",
+   "ambushes": [
+    "archives_embuscade_1_est",
+    "archives_embuscade_2_est",
+    "archives_embuscade_3_est"
+   ]
+  },
+  {
+   "id": "archives_bibliothecaire",
+   "index": 23,
+   "zone": 2,
+   "label": "Vaincre Le Bibliothécaire (une seule fois pour tous)",
+   "optional": false,
+   "role": "gigaboss",
+   "pair": ""
+  }
+ ]
+}

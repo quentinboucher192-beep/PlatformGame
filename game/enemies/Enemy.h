@@ -187,6 +187,35 @@ public:
     }
     bool raidGuarded() const { return raidGuard_; }
     float raidMultiplier() const { return raidMult_; }
+    /// Raid « L'Horloger » (the Bibliothécaire, game/raid/BibliothecaireRoutine): its routine weighs some of its parts and
+    /// counts what each one took. `names`: the parts watched (none: nothing changes, as for every other enemy); each one's
+    /// multiplier (× its rule's) and the health it took since, read by the routine.
+    void watchParts(std::vector<std::string> names) {
+        ledgerNames_ = std::move(names);
+        ledgerScale_.assign(ledgerNames_.size(), 1.0f);
+        ledgerTaken_.assign(ledgerNames_.size(), 0.0f);
+        lastPart_ = -1;
+    }
+    int watchedPart(const std::string& name) const {
+        for (size_t i = 0; i < ledgerNames_.size(); ++i)
+            if (ledgerNames_[i] == name) return static_cast<int>(i);
+        return -1;
+    }
+    void setPartScale(int i, float k) {
+        if (i >= 0 && i < static_cast<int>(ledgerScale_.size())) ledgerScale_[static_cast<size_t>(i)] = k;
+    }
+    float partTaken(int i) const { return i >= 0 && i < static_cast<int>(ledgerTaken_.size()) ? ledgerTaken_[static_cast<size_t>(i)] : 0.0f; }
+    /// By HitParts' reaches(): the part a blow is about to touch (its multiplier for a watched part, 1 otherwise).
+    float notePart(const std::string& name) const {
+        lastPart_ = ledgerNames_.empty() ? -1 : watchedPart(name);
+        return lastPart_ >= 0 ? ledgerScale_[static_cast<size_t>(lastPart_)] : 1.0f;
+    }
+    void forgetPart() const { lastPart_ = -1; }
+    /// Its attacks by index (data/enemies: their order) it may not choose (bit i: attack i), 0: none (as before).
+    void banAttacks(uint32_t mask) { attackBan_ = mask; }
+    uint32_t bannedAttacks() const { return attackBan_; }
+    /// While time is frozen around it (it does not step), the blows still wear its short invulnerability off.
+    void easeInvulnerability(float dt) { invuln_ = invuln_ > dt ? invuln_ - dt : 0.0f; }
     /// 2.68: its cooldowns are divided by `p` (more players in the raid, more pressure).
     void setPressure(float p) { pressure_ = p > 0.0f ? p : 1.0f; }
     float pressure() const { return pressure_; }
@@ -649,6 +678,11 @@ private:
     bool raidGuard_ = false;
     float raidMult_ = 1.0f;
     float pressure_ = 1.0f;
+    // Raid « L'Horloger » (watchParts, banAttacks): empty / 0 for every other enemy.
+    std::vector<std::string> ledgerNames_;
+    std::vector<float> ledgerScale_, ledgerTaken_;
+    mutable int lastPart_ = -1;
+    uint32_t attackBan_ = 0;
 };
 
 }  // namespace cosmic

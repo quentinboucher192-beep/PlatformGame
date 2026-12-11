@@ -54,6 +54,7 @@ public:
         Rect area;
         float time = 5.0f;
         float age = 0.0f;
+        float grip = 0.15f;                             // 2.134: the grip it gives its surfaces
         std::vector<std::pair<uint32_t, float>> saved;  // collider id, its own grip
         std::vector<Rect> tops;                         // frozen surfaces (drawn)
     };

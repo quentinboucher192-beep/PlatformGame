@@ -4741,6 +4741,12 @@
    ]
   },
   {
+   "fr": "ARCHIVES FIGÉES",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Archives Figées",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -5235,6 +5241,12 @@
    ]
   },
   {
+   "fr": "Arène d'essai du Bibliothécaire",
+   "where": [
+    "data/raids/essais/bibliothecaire/branch.json"
+   ]
+  },
+  {
    "fr": "Arène d'essai du Colosse de givre",
    "where": [
     "data/raids/essais/colosse/branch.json"
@@ -5262,6 +5274,12 @@
    "fr": "Arène de test",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Arène du Bibliothécaire",
+   "where": [
+    "data/raids/horloger/archives/branch.json"
    ]
   },
   {
@@ -11479,6 +11497,18 @@
    ]
   },
   {
+   "fr": "Bras brisés : chacun retourne sa règle contre lui",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "bras coupe-papier",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
    "fr": "Bras de la spirale",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -11536,6 +11566,36 @@
    "fr": "Bras gauche tombé : plus de balayages des artères",
    "where": [
     "game/raid/AsterionHeartRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "bras livre",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "bras loupe",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "bras montre",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "bras plume",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "bras tampon",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
    ]
   },
   {
@@ -11754,6 +11814,12 @@
    "fr": "Brisez ses 4 plaques ensemble (plusieurs groupes), puis écartez ses côtes des deux côtés à la fois pour frapper son cœur.",
    "where": [
     "data/raids/asterion/torse/zone_8.json"
+   ]
+  },
+  {
+   "fr": "Brisez ses bras un à un pendant que le temps court : la règle annoncée au gel vous dira lequel compte.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -15463,6 +15529,18 @@
    ]
   },
   {
+   "fr": "Chaque bras brisé retourne sa règle contre lui",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Chaque bras porte une attaque et commande une règle : Vitesse, Plateformes et Mémoire dès la phase 1, Gravité et Ennemis en phase 2, Projectiles en phase 3. Un bras se brise quand il a pris {0} % de sa vie depuis sa phase : son attaque disparaît et sa règle se retourne contre lui.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Chaque configuration se rejoue pour de vrai, sur la vraie carte, avec le replay de la course où elle a été apprise.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -17042,6 +17120,7 @@
   {
    "fr": "Cinquième étage, est",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -17050,6 +17129,7 @@
   {
    "fr": "Cinquième étage, ouest",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -18141,6 +18221,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Colonne",
+   "where": [
+    "game/raid/bots/TacticBibliothecaire.cpp"
    ]
   },
   {
@@ -21365,6 +21451,12 @@
    ]
   },
   {
+   "fr": "Coup de coupe-papier",
+   "where": [
+    "data/enemies/bibliothecaire.json"
+   ]
+  },
+  {
    "fr": "Coup de lance",
    "where": [
     "data/enemies/bulwark.json",
@@ -21395,6 +21487,12 @@
    "fr": "Coup de ses règles de raid (son antre) : {0} de dégâts, soit {1}.",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
+   ]
+  },
+  {
+   "fr": "Coup de tampon",
+   "where": [
+    "data/enemies/bibliothecaire.json"
    ]
   },
   {
@@ -23368,6 +23466,12 @@
    ]
   },
   {
+   "fr": "DANGER · Le temps se fige dans {0} : ses pages-lames resteront en marches jusqu'à sa tête",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
    "fr": "DANGER · Le tic-tac s'emballe : le temps de la serre va filer à ×{0} !",
    "where": [
     "game/raid/JardinierRoutine.cpp"
@@ -23377,6 +23481,12 @@
    "fr": "DANGER · Quelques parasites sortent du ventre (le nid est détruit)",
    "where": [
     "game/raid/VoidwormRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "DANGER · Sa montre accélère tout ce qui est à lui !",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
    ]
   },
   {
@@ -23398,9 +23508,21 @@
    ]
   },
   {
+   "fr": "DANGER · Son coupe-papier découpe des éclats d'étoile !",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
    "fr": "DANGER · Son regard se charge : {0} miroirs tenus le renvoient, les autres derrière une colonne !",
    "where": [
     "game/raid/SkullmawRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "DANGER · Son tampon marque le sol : il écrase à la reprise, quittez les sceaux !",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
    ]
   },
   {
@@ -24607,6 +24729,12 @@
    ]
   },
   {
+   "fr": "Dernière page",
+   "where": [
+    "data/enemies/bibliothecaire.json"
+   ]
+  },
+  {
    "fr": "dernière partie {0}",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
@@ -25011,6 +25139,12 @@
    ]
   },
   {
+   "fr": "des éclats d'étoile arrivent",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
    "fr": "Des éclats de pierre gravés de runes rebondissent derrière Nova.",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -25310,6 +25444,7 @@
   {
    "fr": "Deuxième étage, est",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -25318,6 +25453,7 @@
   {
    "fr": "Deuxième étage, ouest",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -27230,9 +27366,13 @@
     "data/raids/asterion/torse/zone_6.json",
     "data/raids/asterion/torse/zone_7.json",
     "data/raids/asterion/torse/zone_8.json",
+    "data/raids/essais/bibliothecaire/zone_1.json",
     "data/raids/essais/colosse/zone_1.json",
     "data/raids/essais/forgeron/zone_1.json",
     "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/horloger/archives/armory_lair.json",
+    "data/raids/horloger/archives/zone_1.json",
+    "data/raids/horloger/archives/zone_2.json",
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/forge/zone_2.json",
@@ -27348,9 +27488,13 @@
     "data/raids/asterion/torse/zone_6.json",
     "data/raids/asterion/torse/zone_7.json",
     "data/raids/asterion/torse/zone_8.json",
+    "data/raids/essais/bibliothecaire/zone_1.json",
     "data/raids/essais/colosse/zone_1.json",
     "data/raids/essais/forgeron/zone_1.json",
     "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/horloger/archives/armory_lair.json",
+    "data/raids/horloger/archives/zone_1.json",
+    "data/raids/horloger/archives/zone_2.json",
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/forge/zone_2.json",
@@ -27565,6 +27709,13 @@
    ]
   },
   {
+   "fr": "Défendre le grand registre du puits pendant sa réparation",
+   "where": [
+    "data/raids/horloger/archives/branch.json",
+    "data/raids/horloger/archives/zone_1.json"
+   ]
+  },
+  {
    "fr": "Défendre le grand sablier du puits pendant sa réparation",
    "where": [
     "data/raids/horloger/glacier/branch.json",
@@ -27574,6 +27725,7 @@
   {
    "fr": "Défendre le pressoir du deuxième étage",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -27582,6 +27734,8 @@
   {
    "fr": "Défendre le pressoir du deuxième étage (Est) pendant sa réparation",
    "where": [
+    "data/raids/horloger/archives/branch.json",
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/serre/branch.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
@@ -27598,6 +27752,7 @@
   {
    "fr": "Défendre le pressoir du quatrième étage",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -27615,6 +27770,8 @@
   {
    "fr": "Défendre le pressoir du quatrième étage (Ouest) pendant sa réparation",
    "where": [
+    "data/raids/horloger/archives/branch.json",
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/serre/branch.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
@@ -29438,6 +29595,12 @@
    ]
   },
   {
+   "fr": "Embuscade à vaincre d'abord : le registre ne répond pas encore",
+   "where": [
+    "game/raid/RaidRun.cpp"
+   ]
+  },
+  {
    "fr": "Embuscades (vagues battues)",
    "where": [
     "ui/screens/RaceScene.cpp"
@@ -29472,6 +29635,12 @@
    "fr": "Embuscades à plusieurs mini-boss des forges (Magmaroth, Ignivore, Cœur du Creuset, Pyrogyre, Forgeron Primordial et leurs échos) à chaque étage ; une boucle et sa vanne à l'arrivée de chaque aile",
    "where": [
     "data/raids/horloger/forge/branch.json"
+   ]
+  },
+  {
+   "fr": "Embuscades à plusieurs mini-boss des étoiles arrêtées (Astrarque, Aurorax et son écho, Nyxara) à chaque étage ; une seconde suspendue dans chaque salle d'embuscade ; deux registres à rejouer",
+   "where": [
+    "data/raids/horloger/archives/branch.json"
    ]
   },
   {
@@ -30610,7 +30779,9 @@
   {
    "fr": "Encre",
    "where": [
-    "data/enemies/kraken.json"
+    "data/enemies/kraken.json",
+    "data/raids/horloger_sheets.json",
+    "game/raid/BibliothecaireRoutine.cpp"
    ]
   },
   {
@@ -30818,9 +30989,12 @@
   {
    "fr": "Ennemis",
    "where": [
+    "data/raids/essais/bibliothecaire/zone_1.json",
+    "data/raids/horloger/archives/zone_2.json",
     "editors/level_editor/LevelEditorCycle.cpp",
     "game/content/AssetCatalog.cpp",
     "game/levels/ObjectTypes.cpp",
+    "game/raid/BibliothecaireRoutine.cpp",
     "ui/online/RaidHud.cpp",
     "ui/screens/AdminScene.cpp"
    ]
@@ -32254,6 +32428,7 @@
   {
    "fr": "Escalier vers le cinquième étage",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -32262,6 +32437,7 @@
   {
    "fr": "Escalier vers le deuxième étage",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -32270,6 +32446,7 @@
   {
    "fr": "Escalier vers le quatrième étage",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -32278,6 +32455,7 @@
   {
    "fr": "Escalier vers le troisième étage",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -32441,6 +32619,12 @@
    "fr": "Essai refusé par le serveur.",
    "where": [
     "game/online/DailyChallenges.cpp"
+   ]
+  },
+  {
+   "fr": "ESSAI · ARCHIVES FIGÉES",
+   "where": [
+    "data/raids/essais/bibliothecaire/branch.json"
    ]
   },
   {
@@ -34322,6 +34506,12 @@
    ]
   },
   {
+   "fr": "Figé",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Figé (s)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -35967,9 +36157,13 @@
     "data/raids/asterion/torse/zone_6.json",
     "data/raids/asterion/torse/zone_7.json",
     "data/raids/asterion/torse/zone_8.json",
+    "data/raids/essais/bibliothecaire/zone_1.json",
     "data/raids/essais/colosse/zone_1.json",
     "data/raids/essais/forgeron/zone_1.json",
     "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/horloger/archives/armory_lair.json",
+    "data/raids/horloger/archives/zone_1.json",
+    "data/raids/horloger/archives/zone_2.json",
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/forge/zone_2.json",
@@ -36070,6 +36264,12 @@
    "fr": "Garder une mort, ou une course qui ne finit pas la catégorie.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Gardez vos coups pour sa tête pendant le temps figé ; tant que le temps court, visez ses bras.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -36614,6 +36814,13 @@
    "fr": "GIGABOSS · La supernova contenue déchire le Cœur : ses ventricules sont à nu ({0} s) !",
    "where": [
     "game/raid/AsterionHeartRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · Le Bibliothécaire",
+   "where": [
+    "data/raids/essais/bibliothecaire/branch.json",
+    "data/raids/horloger/archives/branch.json"
    ]
   },
   {
@@ -37674,7 +37881,10 @@
    "fr": "Gravité",
    "where": [
     "data/enemies/singularis.json",
+    "data/raids/essais/bibliothecaire/zone_1.json",
+    "data/raids/horloger/archives/zone_2.json",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
+    "game/raid/BibliothecaireRoutine.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
   },
@@ -38004,6 +38214,12 @@
    ]
   },
   {
+   "fr": "GROUPE · L'encre notée retombe sur lui !",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
    "fr": "GROUPE · La glace fond : le joueur gelé est libre.",
    "where": [
     "game/raid/ColosseRoutine.cpp"
@@ -38095,9 +38311,39 @@
    ]
   },
   {
+   "fr": "GROUPE · Sa loupe brisée grossit vos coups : dégâts doublés {0} !",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GROUPE · Sa montre brisée le ralentit : frappez !",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GROUPE · Ses pages reviennent le blesser ({0}) !",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
    "fr": "GROUPE · Son balancier est brisé : la même heure ne recommencera pas cette fois !",
    "where": [
     "game/raid/ForgeronRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GROUPE · Son bras « {0} » est brisé : sa règle se retourne contre lui !",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GROUPE · Son coupe-papier brisé découpe ses propres éclats !",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
    ]
   },
   {
@@ -40212,6 +40458,12 @@
    "fr": "Il prendra l'emplacement {0} sur {1}.",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "il ralentit",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
    ]
   },
   {
@@ -43364,6 +43616,12 @@
    ]
   },
   {
+   "fr": "L'arène du gardien des Archives : le Bibliothécaire, ses six bras et leurs six règles, le temps qui se fige et repart, ses pages-lames suspendues en marches jusqu'à sa tête.",
+   "where": [
+    "data/raids/horloger/archives/zone_2.json"
+   ]
+  },
+  {
    "fr": "L'arène du gardien du Glacier : le Colosse de givre, ses éclats suspendus, ses flocons géants, son souffle qui gèle et son sablier retourné.",
    "where": [
     "data/raids/horloger/glacier/zone_2.json"
@@ -43468,6 +43726,7 @@
   {
    "fr": "L'embuscade du cinquième étage (est) est repoussée !",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -43476,6 +43735,7 @@
   {
    "fr": "L'embuscade du cinquième étage (ouest) est repoussée !",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -43484,6 +43744,7 @@
   {
    "fr": "L'embuscade du deuxième étage (est) est repoussée !",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -43492,6 +43753,7 @@
   {
    "fr": "L'embuscade du deuxième étage (ouest) est repoussée !",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -43500,6 +43762,7 @@
   {
    "fr": "L'embuscade du premier étage (est) est repoussée !",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -43508,6 +43771,7 @@
   {
    "fr": "L'embuscade du premier étage (ouest) est repoussée !",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -43516,6 +43780,7 @@
   {
    "fr": "L'embuscade du quatrième étage (est) est repoussée !",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -43524,6 +43789,7 @@
   {
    "fr": "L'embuscade du quatrième étage (ouest) est repoussée !",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -43532,6 +43798,7 @@
   {
    "fr": "L'embuscade du troisième étage (est) est repoussée !",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -43540,6 +43807,7 @@
   {
    "fr": "L'embuscade du troisième étage (ouest) est repoussée !",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -43567,6 +43835,24 @@
    "fr": "L'embuscade reprend",
    "where": [
     "game/gameplay/entities/ZoneEntities.cpp"
+   ]
+  },
+  {
+   "fr": "L'encre des registres déborde ! Restez en hauteur",
+   "where": [
+    "data/raids/horloger/archives/zone_1.json"
+   ]
+  },
+  {
+   "fr": "l'encre retombe sur lui",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "l'encre tombe où vous étiez quand le temps s'est figé",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
    ]
   },
   {
@@ -43760,6 +44046,18 @@
    ]
   },
   {
+   "fr": "L'Horloger · Archives Figées · Arène d'essai du Bibliothécaire",
+   "where": [
+    "data/raids/essais/bibliothecaire/zone_1.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger · Arène du Bibliothécaire",
+   "where": [
+    "data/raids/horloger/archives/zone_2.json"
+   ]
+  },
+  {
    "fr": "L'Horloger · Arène du Colosse de givre",
    "where": [
     "data/raids/horloger/glacier/zone_2.json"
@@ -43829,6 +44127,18 @@
    "fr": "L'Horloger · Le Glacier de Demain · Vestiaire",
    "where": [
     "data/raids/horloger/glacier/armory_lair.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger · Les Archives Figées",
+   "where": [
+    "data/raids/horloger/archives/zone_1.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger · Les Archives Figées · Vestiaire",
+   "where": [
+    "data/raids/horloger/archives/armory_lair.json"
    ]
   },
   {
@@ -43959,6 +44269,27 @@
    ]
   },
   {
+   "fr": "L'index",
+   "where": [
+    "data/enemies/bibliothecaire.json",
+    "data/raids/essais/bibliothecaire/zone_1.json",
+    "data/raids/horloger/archives/zone_2.json"
+   ]
+  },
+  {
+   "fr": "L'index : sa loupe entre en jeu, ses six règles tour à tour !",
+   "where": [
+    "data/raids/essais/bibliothecaire/zone_1.json",
+    "data/raids/horloger/archives/zone_2.json"
+   ]
+  },
+  {
+   "fr": "L'index s'ouvre : sa loupe entre en jeu, ses six règles tour à tour !",
+   "where": [
+    "data/enemies/bibliothecaire.json"
+   ]
+  },
+  {
    "fr": "L'INNOMMÉ",
    "where": [
     "data/raids/horloger_body.json"
@@ -44058,6 +44389,12 @@
    "fr": "L'outil cosmic_tas s'est arrêté de façon inattendue ({0})",
    "where": [
     "game/tas/TasTraining.cpp"
+   ]
+  },
+  {
+   "fr": "l'éclat au-dessus de chacun tombe",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
    ]
   },
   {
@@ -46115,6 +46452,18 @@
    ]
   },
   {
+   "fr": "La salle de lecture du Bibliothécaire : son combat seul, pour les tests et les joueurs simulés",
+   "where": [
+    "data/raids/essais/bibliothecaire/branch.json"
+   ]
+  },
+  {
+   "fr": "La salle de lecture du Bibliothécaire, assez grande pour huit joueurs : le temps s'y fige et repart, ses pages-lames restent suspendues en marches, ses six bras portent chacun sa règle.",
+   "where": [
+    "data/raids/essais/bibliothecaire/zone_1.json"
+   ]
+  },
+  {
    "fr": "La salle des enclumes se tait. En avant !",
    "where": [
     "data/levels/pyralis_01.json"
@@ -46154,6 +46503,12 @@
    "fr": "La sauvegarde vient d'un serveur plus récent (schéma {0}) que celui-ci (schéma {1}) : mettez d'abord ce serveur à jour.",
    "where": [
     "server/src/backups.ts"
+   ]
+  },
+  {
+   "fr": "La seconde suspendue de sa salle fige le temps {0} s puis le laisse courir {1} s, annoncé {2} s avant. Figé, il ne bouge plus et sa tête est à nu : vos coups y font × {3} (× {4} quand le temps court).",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -46889,6 +47244,54 @@
    ]
   },
   {
+   "fr": "Le Bibliothécaire",
+   "where": [
+    "data/enemies/bibliothecaire.json",
+    "data/raids/essais/bibliothecaire/zone_1.json",
+    "data/raids/horloger/archives/zone_2.json",
+    "game/raid/bots/TacticBibliothecaire.cpp"
+   ]
+  },
+  {
+   "fr": "Le Bibliothécaire : sa vie partagée par tous les groupes, il ne tombe qu'une fois",
+   "where": [
+    "data/raids/horloger/archives/branch.json"
+   ]
+  },
+  {
+   "fr": "Le Bibliothécaire est vaincu : les Archives Figées se remettent à tourner leurs pages.",
+   "where": [
+    "data/raids/essais/bibliothecaire/zone_1.json",
+    "data/raids/horloger/archives/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Le Bibliothécaire ouvre son catalogue : le temps va se figer entre deux secondes.",
+   "where": [
+    "data/enemies/bibliothecaire.json"
+   ]
+  },
+  {
+   "fr": "Le Bibliothécaire vaincu",
+   "where": [
+    "data/raids/essais/bibliothecaire/zone_1.json",
+    "data/raids/horloger/archives/zone_2.json"
+   ]
+  },
+  {
+   "fr": "LE BIBLIOTHÉCAIRE, GARDIEN DES ARCHIVES FIGÉES",
+   "where": [
+    "data/enemies/bibliothecaire.json"
+   ]
+  },
+  {
+   "fr": "Le Bibliothécaire, gardien des Archives Figées. Quand le temps se fige, montez sur ses pages jusqu'à sa tête ; brisez ses bras.",
+   "where": [
+    "data/raids/essais/bibliothecaire/zone_1.json",
+    "data/raids/horloger/archives/zone_2.json"
+   ]
+  },
+  {
    "fr": "Le biceps de givre : sa glace se brise sous les pas. Un golem de glace garde le muscle.",
    "where": [
     "data/raids/asterion/bras_gauche/zone_2.json"
@@ -47103,6 +47506,12 @@
    "fr": "Le canal Raid n'est pas disponible pour l'instant.",
    "where": [
     "server/src/raidChat.ts"
+   ]
+  },
+  {
+   "fr": "Le catalogue",
+   "where": [
+    "data/enemies/bibliothecaire.json"
    ]
   },
   {
@@ -48224,6 +48633,12 @@
    ]
   },
   {
+   "fr": "Le gardien des Archives Figées, sous le dôme de l'Échappement : un archiviste immense aux six bras, une plume, un livre ouvert, un coupe-papier, un tampon, une loupe et une montre, des pages volantes autour de lui et une lanterne pour tête. Gigaboss d'un raid de clan, pour huit joueurs : le temps de sa salle se fige et repart tour à tour ; figé, ses pages-lames restent suspendues en marches jusqu'à sa tête, son point faible ; chacun de ses bras porte sa règle (gravité, vitesse, plateformes, projectiles, ennemis, mémoire) et se brise un par un, sa règle se retournant alors contre lui.",
+   "where": [
+    "data/enemies/bibliothecaire.json"
+   ]
+  },
+  {
    "fr": "Le Gardien des noms",
    "where": [
     "data/stories/liche.json",
@@ -49066,6 +49481,7 @@
   {
    "fr": "le monde · 5 étages × 5 secteurs · 11 missions",
    "where": [
+    "data/raids/horloger/archives/branch.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
@@ -49149,6 +49565,7 @@
     "data/raids/asterion/jambe_droite/zone_7.json",
     "data/raids/asterion/jambe_gauche/zone_7.json",
     "data/raids/asterion/torse/zone_7.json",
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -49188,6 +49605,12 @@
    "fr": "Le mécanisme des Anciens bat encore : suivez son rythme.",
    "where": [
     "data/levels/sylvanox_04.json"
+   ]
+  },
+  {
+   "fr": "Le mécanisme se bloque : ce n'était pas le sien ou pas son heure, la séquence recommence",
+   "where": [
+    "game/raid/RaidRun.cpp"
    ]
   },
   {
@@ -49663,6 +50086,7 @@
   {
    "fr": "Le portail du puits est ouvert",
    "where": [
+    "data/raids/horloger_archives_reparee.json",
     "data/raids/horloger_forge_reparee.json",
     "data/raids/horloger_glacier_reparee.json",
     "data/raids/horloger_serre_reparee.json"
@@ -49708,6 +50132,12 @@
    "fr": "le portail s'ouvre quand le monde est réparé",
    "where": [
     "game/raid/RaidBranch.cpp"
+   ]
+  },
+  {
+   "fr": "le portail s'ouvre quand Les Archives Figées sont réparées (toutes ses missions et ses embuscades)",
+   "where": [
+    "data/raids/horloger/archives/branch.json"
    ]
   },
   {
@@ -49817,6 +50247,7 @@
   {
    "fr": "Le puits : le mécanisme brisé se répare ici, mission après mission ; chaque étage le voit de son balcon. À 100 %, le portail s'ouvre.",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -49977,6 +50408,12 @@
    "fr": "Le regard qui traque",
    "where": [
     "data/enemies/skullmaw.json"
+   ]
+  },
+  {
+   "fr": "Le registre se souvient",
+   "where": [
+    "ui/online/HorlogerView.cpp"
    ]
   },
   {
@@ -50456,6 +50893,12 @@
    ]
   },
   {
+   "fr": "Le temps court : briser ses bras",
+   "where": [
+    "game/raid/bots/TacticBibliothecaire.cpp"
+   ]
+  },
+  {
    "fr": "le temps de l'Or doit être inférieur ou égal à celui de l'Argent",
    "where": [
     "server/src/challengeSpec.mjs"
@@ -50480,15 +50923,33 @@
    ]
   },
   {
+   "fr": "Le temps figé",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Le temps part à {0}",
    "where": [
     "ui/screens/GameScene.cpp"
    ]
   },
   {
+   "fr": "Le temps se fige {0} s, puis court {1} s : figé, sa tête est à nu",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Le temps suspendu",
    "where": [
     "data/enemies/colosse_givre.json"
+   ]
+  },
+  {
+   "fr": "Le temps va se figer : laisser passer ses pages-lames",
+   "where": [
+    "game/raid/bots/TacticBibliothecaire.cpp"
    ]
   },
   {
@@ -50744,6 +51205,12 @@
     "data/raids/asterion/jambe_droite/armory_lair.json",
     "data/raids/asterion/jambe_gauche/armory_lair.json",
     "data/raids/asterion/torse/armory_lair.json"
+   ]
+  },
+  {
+   "fr": "Le vestiaire de l'arène : chacun ajuste ses pouvoirs pour Le Bibliothécaire, puis tous les joueurs présents sur la plaque « Prêts ».",
+   "where": [
+    "data/raids/horloger/archives/armory_lair.json"
    ]
   },
   {
@@ -51206,13 +51673,39 @@
   {
    "fr": "LES ARCHIVES FIGÉES",
    "where": [
+    "data/raids/horloger/archives/branch.json",
     "data/raids/horloger_body.json"
    ]
   },
   {
    "fr": "Les Archives Figées",
    "where": [
+    "data/raids/horloger/archives/branch.json",
     "data/raids/horloger/horloger.json"
+   ]
+  },
+  {
+   "fr": "Les Archives Figées : des rayonnages où tout reste figé entre deux secondes, sur cinq étages autour du puits central. Dans chaque salle d'embuscade, une seconde suspendue arrête ennemis, tirs et pages ; deux registres gardent la mémoire d'une porte ouverte à une heure précise. Ses missions réparent son mécanisme ; à 100 %, le portail du puits s'ouvre.",
+   "where": [
+    "data/raids/horloger/archives/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Les Archives Figées : les pages retombent enfin.",
+   "where": [
+    "data/raids/horloger_archives_reparee.json"
+   ]
+  },
+  {
+   "fr": "LES ARCHIVES FIGÉES SONT RÉPARÉES",
+   "where": [
+    "data/raids/horloger_archives_reparee.json"
+   ]
+  },
+  {
+   "fr": "Les Archives Figées sont réparées : le portail du puits s'ouvre !",
+   "where": [
+    "data/raids/horloger/archives/branch.json"
    ]
   },
   {
@@ -51417,6 +51910,12 @@
    "fr": "Les colonnes viennent des deux murs.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "les colonnes vous soulèvent vers sa tête",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
    ]
   },
   {
@@ -51841,6 +52340,21 @@
    "fr": "Les fantômes portent la combinaison de leur joueur, toujours teintés de leur couleur : la vôtre pour vos propres fantômes, celle du joueur pour un fantôme lancé depuis un classement.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les feuillets",
+   "where": [
+    "data/enemies/bibliothecaire.json",
+    "data/raids/essais/bibliothecaire/zone_1.json",
+    "data/raids/horloger/archives/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Les feuillets : son tampon et son coupe-papier entrent en jeu !",
+   "where": [
+    "data/raids/essais/bibliothecaire/zone_1.json",
+    "data/raids/horloger/archives/zone_2.json"
    ]
   },
   {
@@ -52291,6 +52805,7 @@
   {
    "fr": "Les pièces reprennent leur place. Le mécanisme repart.",
    "where": [
+    "data/raids/horloger_archives_reparee.json",
     "data/raids/horloger_forge_reparee.json",
     "data/raids/horloger_glacier_reparee.json",
     "data/raids/horloger_serre_reparee.json"
@@ -52608,6 +53123,12 @@
    ]
   },
   {
+   "fr": "Les règles de la reprise",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Les réacteurs de la Jambe droite sont coupés : plus de coulée de magma dans le Bras droit",
    "where": [
     "data/raids/asterion/titan.json"
@@ -52864,6 +53385,12 @@
    "fr": "Les trois mondes, une dernière fois.",
    "where": [
     "data/levels/noyau_02.json"
+   ]
+  },
+  {
+   "fr": "Les trois mécanismes à leur heure : le registre s'ouvre",
+   "where": [
+    "game/raid/RaidRun.cpp"
    ]
   },
   {
@@ -53631,6 +54158,12 @@
    ]
   },
   {
+   "fr": "Lisez la règle annoncée au gel : quittez l'encre et les sceaux, écartez-vous des éclats avant la reprise.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Lisière gelée",
    "where": [
     "data/levels/glacior_01.json"
@@ -53891,6 +54424,12 @@
    "fr": "Listé dans « Salons publics » : tout joueur connecté peut entrer.",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "lit le livre du registre",
+   "where": [
+    "game/raid/RaidBots.cpp"
    ]
   },
   {
@@ -54758,6 +55297,12 @@
    ]
   },
   {
+   "fr": "Marches",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Mardi",
    "where": [
     "ui/screens/AdminCalendar.cpp",
@@ -54841,6 +55386,18 @@
    "fr": "Marée",
    "where": [
     "data/enemies/kraken.json"
+   ]
+  },
+  {
+   "fr": "Marée d'encre",
+   "where": [
+    "data/raids/horloger/archives/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Marée d'encre toutes les 75 s au premier étage, à l'est (jusqu'à la réparation)",
+   "where": [
+    "data/raids/horloger/archives/branch.json"
    ]
   },
   {
@@ -57118,6 +57675,12 @@
    ]
   },
   {
+   "fr": "MONDE · Les autres groupes arrachent {0} % de sa vie au Bibliothécaire !",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
    "fr": "MONDE · Les autres groupes arrachent {0} % de sa vie au Colosse de givre !",
    "where": [
     "game/raid/ColosseRoutine.cpp"
@@ -57243,6 +57806,7 @@
     "data/raids/asterion/jambe_droite/zone_7.json",
     "data/raids/asterion/jambe_gauche/zone_7.json",
     "data/raids/asterion/torse/zone_7.json",
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -57251,6 +57815,7 @@
   {
    "fr": "Monte-charge : il démarre quand 3 joueurs sont dessus, puis fait la navette tout seul.",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -57300,6 +57865,7 @@
     "data/raids/asterion/crane/zone_2.json",
     "data/raids/asterion/crane/zone_4.json",
     "data/raids/asterion/crane/zone_7.json",
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
@@ -57965,6 +58531,24 @@
    ]
   },
   {
+   "fr": "mécanisme {0} du registre, à {1} h",
+   "where": [
+    "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Mécanisme {0} sur 3 : chaque levier à son heure",
+   "where": [
+    "ui/online/HorlogerView.cpp"
+   ]
+  },
+  {
+   "fr": "Mécanisme {0} sur 3 : le suivant à son heure",
+   "where": [
+    "game/raid/RaidRun.cpp"
+   ]
+  },
+  {
    "fr": "Mécanismes",
    "where": [
     "game/online/RaidRecap.cpp",
@@ -58086,6 +58670,9 @@
   {
    "fr": "Mémoire",
    "where": [
+    "data/raids/essais/bibliothecaire/zone_1.json",
+    "data/raids/horloger/archives/zone_2.json",
+    "game/raid/BibliothecaireRoutine.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/AdminTasMind.cpp"
    ]
@@ -60862,6 +61449,12 @@
    ]
   },
   {
+   "fr": "objectif avant ses embuscades : elles ne sont pas toutes vaincues",
+   "where": [
+    "server/src/raidZones.ts"
+   ]
+  },
+  {
    "fr": "objectif d'une autre zone",
    "where": [
     "server/src/raidZones.ts"
@@ -62831,6 +63424,15 @@
    ]
   },
   {
+   "fr": "Pages-lames",
+   "where": [
+    "data/raids/essais/bibliothecaire/zone_1.json",
+    "data/raids/horloger/archives/zone_2.json",
+    "data/raids/horloger_sheets.json",
+    "game/raid/BibliothecaireRoutine.h"
+   ]
+  },
+  {
    "fr": "Pakistan",
    "where": [
     "data/online/countries.json",
@@ -64666,6 +65268,12 @@
    ]
   },
   {
+   "fr": "Passage vers : Arène du Bibliothécaire",
+   "where": [
+    "data/raids/horloger/archives/armory_lair.json"
+   ]
+  },
+  {
    "fr": "Passage vers : Arène du Colosse de givre",
    "where": [
     "data/raids/horloger/glacier/armory_lair.json"
@@ -64925,6 +65533,12 @@
    "fr": "Passage vers : Le Glacier de Demain",
    "where": [
     "data/raids/horloger/glacier/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Passage vers : Les Archives Figées",
+   "where": [
+    "data/raids/horloger/archives/zone_2.json"
    ]
   },
   {
@@ -65620,6 +66234,13 @@
    ]
   },
   {
+   "fr": "Pendant le temps figé, montez sur ses pages jusqu'à sa tête ; brisez ses bras un à un pour retourner leurs règles contre lui.",
+   "where": [
+    "data/raids/essais/bibliothecaire/zone_1.json",
+    "data/raids/horloger/archives/zone_2.json"
+   ]
+  },
+  {
    "fr": "Pendant une course contre les fantômes.",
    "where": [
     "ui/screens/SettingsScene.cpp"
@@ -66080,6 +66701,7 @@
    "fr": "phase {0} / 3",
    "where": [
     "game/online/RaidRecap.cpp",
+    "game/raid/BibliothecaireRoutine.cpp",
     "game/raid/ColosseRoutine.cpp",
     "game/raid/DreadfangRoutine.cpp",
     "game/raid/ForgeronRoutine.cpp",
@@ -66521,6 +67143,7 @@
   {
    "fr": "Pièces : Interagir pour en prendre une, puis la porter au mécanisme du puits (on peut sauter dans le puits). En portant : ni dash ni tir ; touché, vous la lâchez.",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -67062,6 +67685,7 @@
   {
    "fr": "Plaque « Prêts » : tous les joueurs présents dessus partent ensemble vers l'arène.",
    "where": [
+    "data/raids/horloger/archives/armory_lair.json",
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/glacier/armory_lair.json",
     "data/raids/horloger/serre/armory_lair.json"
@@ -67095,6 +67719,7 @@
   {
    "fr": "Plaques : tenez-les toutes en même temps pendant qu'un autre joueur actionne le levier (Interagir).",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -67212,8 +67837,11 @@
   {
    "fr": "Plateformes",
    "where": [
+    "data/raids/essais/bibliothecaire/zone_1.json",
+    "data/raids/horloger/archives/zone_2.json",
     "editors/level_editor/LevelEditorCycle.cpp",
-    "game/levels/ObjectTypes.cpp"
+    "game/levels/ObjectTypes.cpp",
+    "game/raid/BibliothecaireRoutine.cpp"
    ]
   },
   {
@@ -67420,6 +68048,12 @@
     "data/cosmetics/cosmetics.json",
     "data/enemies/singularis.json",
     "game/cosmetics/CreationLooks.cpp"
+   ]
+  },
+  {
+   "fr": "Pluie d'étoiles arrêtées",
+   "where": [
+    "data/enemies/bibliothecaire.json"
    ]
   },
   {
@@ -68197,6 +68831,12 @@
    ]
   },
   {
+   "fr": "point faible sans nom",
+   "where": [
+    "game/raid/RaidSheets.cpp"
+   ]
+  },
+  {
    "fr": "Point faible {0}",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
@@ -68541,6 +69181,12 @@
    ]
   },
   {
+   "fr": "Portail vers : Arène du Bibliothécaire (il s'ouvre quand le monde est réparé)",
+   "where": [
+    "data/raids/horloger/archives/zone_1.json"
+   ]
+  },
+  {
    "fr": "Portail vers : Arène du Colosse de givre (il s'ouvre quand le monde est réparé)",
    "where": [
     "data/raids/horloger/glacier/zone_1.json"
@@ -68610,6 +69256,12 @@
    "fr": "Porte du lac",
    "where": [
     "data/levels/aethra_02.json"
+   ]
+  },
+  {
+   "fr": "Porte du registre : lisez le livre du pupitre",
+   "where": [
+    "ui/online/HorlogerView.cpp"
    ]
   },
   {
@@ -69531,6 +70183,7 @@
   {
    "fr": "Premier étage, est",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -69539,6 +70192,7 @@
   {
    "fr": "Premier étage, ouest",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -69646,6 +70300,7 @@
   {
    "fr": "Pressoir : Interagir lance sa réparation. Défendez-le jusqu'au bout : trop abîmé, la réparation recule.",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -70072,7 +70727,10 @@
   {
    "fr": "Projectiles",
    "where": [
-    "game/enemies/BossAttackSheet.cpp"
+    "data/raids/essais/bibliothecaire/zone_1.json",
+    "data/raids/horloger/archives/zone_2.json",
+    "game/enemies/BossAttackSheet.cpp",
+    "game/raid/BibliothecaireRoutine.cpp"
    ]
   },
   {
@@ -70639,6 +71297,7 @@
     "data/raids/asterion/jambe_gauche/armory_lair.json",
     "data/raids/asterion/torse/armory.json",
     "data/raids/asterion/torse/armory_lair.json",
+    "data/raids/horloger/archives/armory_lair.json",
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/glacier/armory_lair.json",
     "data/raids/horloger/serre/armory_lair.json"
@@ -71492,6 +72151,7 @@
   {
    "fr": "Quatrième étage, est",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -71500,6 +72160,7 @@
   {
    "fr": "Quatrième étage, ouest",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -72888,6 +73549,7 @@
   {
    "fr": "Rapporter les rouages du deuxième étage",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -72905,6 +73567,8 @@
   {
    "fr": "Rapporter les rouages du deuxième étage (Ouest) au mécanisme du puits",
    "where": [
+    "data/raids/horloger/archives/branch.json",
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/serre/branch.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
@@ -72933,7 +73597,15 @@
   {
    "fr": "Rapporter les rouages du troisième étage",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Rapporter les rouages du troisième étage (Est) au mécanisme du puits",
+   "where": [
+    "data/raids/horloger/archives/branch.json",
+    "data/raids/horloger/archives/zone_1.json"
    ]
   },
   {
@@ -73069,6 +73741,12 @@
    "fr": "Rayon de la frappe",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Rayon de la loupe",
+   "where": [
+    "data/enemies/bibliothecaire.json"
    ]
   },
   {
@@ -74420,6 +75098,36 @@
    ]
   },
   {
+   "fr": "Registre",
+   "where": [
+    "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Registre : approchez-vous du livre, il rejoue le jour où cette porte s'est ouverte. Actionnez les trois mécanismes dans le même ordre, chacun à son heure (l'horloge au-dessus).",
+   "where": [
+    "data/raids/horloger/archives/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Registre : lire son livre, puis chaque levier à son heure",
+   "where": [
+    "ui/online/HorlogerView.cpp"
+   ]
+  },
+  {
+   "fr": "Registre : transcrit par un autre groupe, chaque levier à son heure",
+   "where": [
+    "ui/online/HorlogerView.cpp"
+   ]
+  },
+  {
+   "fr": "Registre ouvert",
+   "where": [
+    "ui/online/HorlogerView.cpp"
+   ]
+  },
+  {
    "fr": "Regroupons-nous !",
    "where": [
     "game/raid/RaidChat.cpp"
@@ -74599,6 +75307,18 @@
    "fr": "Rejouer en équipe",
    "where": [
     "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Rejouer la séquence du registre du deuxième étage (Ouest)",
+   "where": [
+    "data/raids/horloger/archives/branch.json"
+   ]
+  },
+  {
+   "fr": "Rejouer la séquence du registre du quatrième étage (Est)",
+   "where": [
+    "data/raids/horloger/archives/branch.json"
    ]
   },
   {
@@ -74867,6 +75587,7 @@
   {
    "fr": "Remonter les clés du cinquième étage",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -74884,6 +75605,8 @@
   {
    "fr": "Remonter les clés du cinquième étage (Ouest, toutes en même temps)",
    "where": [
+    "data/raids/horloger/archives/branch.json",
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/serre/branch.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
@@ -74891,6 +75614,7 @@
   {
    "fr": "Remonter les clés du premier étage",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -74908,6 +75632,8 @@
   {
    "fr": "Remonter les clés du premier étage (Ouest, toutes en même temps)",
    "where": [
+    "data/raids/horloger/archives/branch.json",
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/serre/branch.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
@@ -74915,7 +75641,15 @@
   {
    "fr": "Remonter les clés du quatrième étage",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Remonter les clés du quatrième étage (Est, toutes en même temps)",
+   "where": [
+    "data/raids/horloger/archives/branch.json",
+    "data/raids/horloger/archives/zone_1.json"
    ]
   },
   {
@@ -74979,6 +75713,7 @@
   {
    "fr": "Remontoirs : frappez chaque clé avant que son ressort se vide. Il faut qu'elles soient toutes remontées en même temps.",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -76459,6 +77194,12 @@
    ]
   },
   {
+   "fr": "Retour vers : Les Archives Figées",
+   "where": [
+    "data/raids/horloger/archives/armory_lair.json"
+   ]
+  },
+  {
    "fr": "Retour vers : Poignet de glace",
    "where": [
     "data/raids/asterion/bras_gauche/armory_lair.json"
@@ -77346,6 +78087,7 @@
     "game/ghost/PersonalBests.cpp",
     "game/online/DailyChallenges.cpp",
     "game/player/PlayerActions.cpp",
+    "game/raid/BibliothecaireRoutine.cpp",
     "game/tas/TasMemoryFile.cpp",
     "ui/screens/AdminCreations.cpp",
     "ui/screens/CollectionScene.cpp",
@@ -78403,6 +79145,12 @@
    ]
   },
   {
+   "fr": "réparer Les Archives Figées (toutes ses missions)",
+   "where": [
+    "data/raids/horloger/archives/branch.json"
+   ]
+  },
+  {
    "fr": "Répartir H",
    "where": [
     "editors/level_editor/LevelEditorPanels.cpp"
@@ -79408,6 +80156,12 @@
    ]
   },
   {
+   "fr": "Sa dernière page tombe : sautez !",
+   "where": [
+    "data/enemies/bibliothecaire.json"
+   ]
+  },
+  {
    "fr": "Sa dernière salve : survivez !",
    "where": [
     "data/enemies/titan.json"
@@ -79561,6 +80315,24 @@
    "fr": "sa touche dans ce niveau, quel que soit son emplacement",
    "where": [
     "ui/screens/PowerChoiceScene.cpp"
+   ]
+  },
+  {
+   "fr": "Sa tête",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Sa tête (temps figé)",
+   "where": [
+    "game/raid/bots/TacticBibliothecaire.cpp"
+   ]
+  },
+  {
+   "fr": "Sa tête, au sommet de ses pages : cuirassée tant que le temps court (× {0}), à nu quand il est figé (× {1}).",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -81566,6 +82338,12 @@
    ]
   },
   {
+   "fr": "Ses bras",
+   "where": [
+    "game/raid/bots/TacticBibliothecaire.cpp"
+   ]
+  },
+  {
    "fr": "Ses charges ralentissent : Asterion chancelle.",
    "where": [
     "server/src/raidRewards.ts"
@@ -81587,6 +82365,12 @@
    "fr": "Ses cisailles s'ouvrent vers un joueur, puis se referment : un coin de {0} px",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "ses coups accélèrent",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
    ]
   },
   {
@@ -81629,6 +82413,12 @@
    "fr": "ses engeances viennent en renfort",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ses feuillets s'envolent : son tampon et son coupe-papier imposent leurs règles !",
+   "where": [
+    "data/enemies/bibliothecaire.json"
    ]
   },
   {
@@ -81902,6 +82692,12 @@
    "fr": "Ses écailles éclatent : le sol cède !",
    "where": [
     "data/enemies/pyrrhax.json"
+   ]
+  },
+  {
+   "fr": "ses éclats sont découpés",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
    ]
   },
   {
@@ -82655,6 +83451,12 @@
    ]
   },
   {
+   "fr": "Six bras, six règles",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Six récompenses au plus par défi.",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -83389,6 +84191,12 @@
    "fr": "Son talon tombe sur chaque joueur · toutes les {0} s",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "son tampon écrase les sceaux au sol",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
    ]
   },
   {
@@ -86450,6 +87258,13 @@
    ]
   },
   {
+   "fr": "Tampon",
+   "where": [
+    "data/raids/horloger_sheets.json",
+    "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
    "fr": "Tant d'images plus tôt ou plus tard",
    "where": [
     "game/tas/TasAdvice.cpp"
@@ -87044,6 +87859,18 @@
    ]
   },
   {
+   "fr": "Temps figé : monter sur ses pages-lames, frapper sa tête",
+   "where": [
+    "game/raid/bots/TacticBibliothecaire.cpp"
+   ]
+  },
+  {
+   "fr": "Temps figé : montez sur ses pages-lames et frappez sa tête (dégâts × {0})",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
    "fr": "Temps gagnable",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
@@ -87315,6 +88142,7 @@
   {
    "fr": "Tenir les plaques du cinquième étage",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -87323,6 +88151,8 @@
   {
    "fr": "Tenir les plaques du cinquième étage (Est) et actionner le levier",
    "where": [
+    "data/raids/horloger/archives/branch.json",
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/serre/branch.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
@@ -87339,6 +88169,7 @@
   {
    "fr": "Tenir les plaques du premier étage",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -87347,6 +88178,8 @@
   {
    "fr": "Tenir les plaques du premier étage (Est) et actionner le levier",
    "where": [
+    "data/raids/horloger/archives/branch.json",
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/serre/branch.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
@@ -87363,6 +88196,7 @@
   {
    "fr": "Tenir les plaques du troisième étage",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -87380,6 +88214,8 @@
   {
    "fr": "Tenir les plaques du troisième étage (Ouest) et actionner le levier",
    "where": [
+    "data/raids/horloger/archives/branch.json",
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/serre/branch.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
@@ -88178,9 +89014,13 @@
     "data/raids/asterion/torse/zone_6.json",
     "data/raids/asterion/torse/zone_7.json",
     "data/raids/asterion/torse/zone_8.json",
+    "data/raids/essais/bibliothecaire/zone_1.json",
     "data/raids/essais/colosse/zone_1.json",
     "data/raids/essais/forgeron/zone_1.json",
     "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/horloger/archives/armory_lair.json",
+    "data/raids/horloger/archives/zone_1.json",
+    "data/raids/horloger/archives/zone_2.json",
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/forge/zone_2.json",
@@ -89744,6 +90584,7 @@
   {
    "fr": "Tous les joueurs présents sont prêts : en route vers l'arène !",
    "where": [
+    "data/raids/horloger/archives/armory_lair.json",
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/glacier/armory_lair.json",
     "data/raids/horloger/serre/armory_lair.json"
@@ -90404,6 +91245,12 @@
    ]
   },
   {
+   "fr": "Trait de plume",
+   "where": [
+    "data/enemies/bibliothecaire.json"
+   ]
+  },
+  {
    "fr": "Trait lumineux",
    "where": [
     "game/gameplay/BeamRenderer.cpp"
@@ -90559,6 +91406,12 @@
    "fr": "Trancher le nerf gauche (en même temps que le droit)",
    "where": [
     "data/raids/asterion/crane/branch.json"
+   ]
+  },
+  {
+   "fr": "Transcrit par un autre groupe : chaque levier à son heure",
+   "where": [
+    "ui/online/HorlogerView.cpp"
    ]
   },
   {
@@ -90928,6 +91781,7 @@
   {
    "fr": "Troisième étage, est",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -90936,6 +91790,7 @@
   {
    "fr": "Troisième étage, ouest",
    "where": [
+    "data/raids/horloger/archives/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -91706,7 +92561,9 @@
     "data/enemies/monolithe.json",
     "data/enemies/phenix.json",
     "data/enemies/titan.json",
-    "data/enemies/voidworm.json"
+    "data/enemies/voidworm.json",
+    "game/raid/BibliothecaireRoutine.cpp",
+    "game/raid/BibliothecaireRoutine.h"
    ]
   },
   {
@@ -91719,6 +92576,12 @@
    "fr": "Tête de mort",
    "where": [
     "game/gameplay/BossBadge.cpp"
+   ]
+  },
+  {
+   "fr": "Tête figée",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -91939,6 +92802,12 @@
    "fr": "Un bouton « Par défaut » sur chaque ligne remet cette commande seule à sa touche d'origine ; « Réinitialiser » remet toutes les touches.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Un bras",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -94678,6 +95547,7 @@
   {
    "fr": "Vaincre l'embuscade du cinquième étage (Est, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/archives/branch.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
@@ -94686,6 +95556,7 @@
   {
    "fr": "Vaincre l'embuscade du cinquième étage (Ouest, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/archives/branch.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
@@ -94694,6 +95565,7 @@
   {
    "fr": "Vaincre l'embuscade du deuxième étage (Est, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/archives/branch.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
@@ -94702,6 +95574,7 @@
   {
    "fr": "Vaincre l'embuscade du deuxième étage (Ouest, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/archives/branch.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
@@ -94710,6 +95583,7 @@
   {
    "fr": "Vaincre l'embuscade du premier étage (Est, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/archives/branch.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
@@ -94718,6 +95592,7 @@
   {
    "fr": "Vaincre l'embuscade du premier étage (Ouest, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/archives/branch.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
@@ -94726,6 +95601,7 @@
   {
    "fr": "Vaincre l'embuscade du quatrième étage (Est, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/archives/branch.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
@@ -94734,6 +95610,7 @@
   {
    "fr": "Vaincre l'embuscade du quatrième étage (Ouest, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/archives/branch.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
@@ -94742,6 +95619,7 @@
   {
    "fr": "Vaincre l'embuscade du troisième étage (Est, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/archives/branch.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
@@ -94750,6 +95628,7 @@
   {
    "fr": "Vaincre l'embuscade du troisième étage (Ouest, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/archives/branch.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
@@ -94804,6 +95683,24 @@
     "data/raids/asterion/jambe_droite/branch.json",
     "data/raids/asterion/jambe_gauche/branch.json",
     "data/raids/asterion/torse/branch.json"
+   ]
+  },
+  {
+   "fr": "Vaincre le Bibliothécaire",
+   "where": [
+    "data/raids/essais/bibliothecaire/branch.json"
+   ]
+  },
+  {
+   "fr": "Vaincre Le Bibliothécaire (une seule fois pour tous)",
+   "where": [
+    "data/raids/horloger/archives/branch.json"
+   ]
+  },
+  {
+   "fr": "Vaincre le Bibliothécaire · {0} : brisez ses bras tant que le temps court, le temps se fige bientôt",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
    ]
   },
   {
@@ -96137,6 +97034,12 @@
    ]
   },
   {
+   "fr": "Vestiaire de l'arène : ajustez vos pouvoirs pour Le Bibliothécaire. Sautez sur une tablette ; quatre au plus.",
+   "where": [
+    "data/raids/horloger/archives/armory_lair.json"
+   ]
+  },
+  {
    "fr": "Vestiaire de l'arène : ajustez vos pouvoirs pour Le Colosse de givre. Sautez sur une tablette ; quatre au plus.",
    "where": [
     "data/raids/horloger/glacier/armory_lair.json"
@@ -96542,9 +97445,12 @@
   {
    "fr": "Vitesse",
    "where": [
+    "data/raids/essais/bibliothecaire/zone_1.json",
+    "data/raids/horloger/archives/zone_2.json",
     "editors/enemy_editor/EnemyEditorScene.cpp",
     "game/enemies/BossAttackSheet.cpp",
     "game/powers/PowerStats.cpp",
+    "game/raid/BibliothecaireRoutine.cpp",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/BossStatsScene.cpp",
@@ -97075,6 +97981,12 @@
    ]
   },
   {
+   "fr": "Volée de pages",
+   "where": [
+    "data/enemies/bibliothecaire.json"
+   ]
+  },
+  {
    "fr": "Vortex",
    "where": [
     "data/cosmetics/cosmetics.json",
@@ -97098,6 +98010,18 @@
    "fr": "Vos amis n'ont pas encore publié de niveau.",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "vos coups doublés",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Vos coups à ses bras comme à sa tête comptent en dégâts ; la vie qu'il perd ici compte pour tous les groupes.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -103390,6 +104314,12 @@
    ]
   },
   {
+   "fr": "{0} pages-lames de chaque côté, en marches jusqu'à sa tête",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "{0} participe au raid commun {1} : inscrivez-vous",
    "where": [
     "server/src/notifications.ts"
@@ -103863,6 +104793,12 @@
   },
   {
    "fr": "{0} s au plus",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "{0} s avant chaque gel, son livre lance {1} pages-lames de chaque côté : elles coupent en vol, puis restent suspendues en escalier jusqu'à sa tête quand le temps se fige. À la reprise, elles repartent.",
    "where": [
     "data/raids/horloger_sheets.json"
    ]
@@ -106285,6 +107221,18 @@
    ]
   },
   {
+   "fr": "À chaque reprise, la règle annoncée au gel s'applique",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "À chaque reprise, ses pages repartent (livre brisé : elles reviennent le blesser) et la règle annoncée au gel s'applique : Vitesse, ses coups × {0} pendant {1} s (brisée : × {2}) ; Mémoire, l'encre tombe où vous étiez au gel (brisée : sur lui) ; Gravité, son tampon écrase les sceaux du sol (brisée : une colonne vous soulève vers sa tête) ; Ennemis, {3} éclats d'étoile (brisée : découpés) ; Projectiles, un éclat suspendu au-dessus de chacun tombe (brisée : vos coups × {4}).",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "À choisir dans la liste",
    "where": [
     "ui/screens/ReplayCompareSetupScene.cpp"
@@ -106451,6 +107399,24 @@
    "fr": "À la main",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "À la reprise : {0}",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "à la reprise, sa règle « {0} »",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "à la reprise, sa règle « {0} » se retourne contre lui",
+   "where": [
+    "game/raid/BibliothecaireRoutine.cpp"
    ]
   },
   {
@@ -107057,6 +108023,12 @@
    "fr": "Écartez-vous de l'ombre qui vous suit, puis sautez l'onde de choc à l'impact.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Écartez-vous de leur trajet quand il les lance, puis montez-les marche à marche ; quittez-les avant la reprise.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {

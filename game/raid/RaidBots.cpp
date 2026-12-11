@@ -1530,6 +1530,45 @@ void TestBots::plan(RaidRun& run, uint32_t seats, bool adminActive) {
             said.push_back(shortLabel(c.label) + " : " + std::to_string(sent));
             break;  // the first plate of the zone not done (the order of the route)
         }
+    // ------------------------------------------------------------------ Les Archives Figées: their registers (docs/HORLOGER.md)
+    // A register whose door is still shut, its ambushes beaten, the group near it: one free player reads its book (stands at
+    // it: the room shows each mechanism's rank and hour), then one at each of its three levers pulls it at its hour, in its
+    // order (RaidRun::sequence; the pull itself waits for its hour, below). Transcribed by another group: no reader needed.
+    if (!fight_)
+        for (size_t k = 0; k < run.rules().sequences.size(); ++k) {
+            const RaidRun::SequenceView v = run.sequence(k);
+            if (!v.rules || v.open || !v.available) continue;
+            const SequenceRules& sq = *v.rules;
+            auto reach = [&](int s, const Rect& r) {
+                if (!nav) return true;
+                const int node = standNode(r);
+                return node < 0 || r.intersects(w.playerAt(s).box) || navi_.reaches(w, s, node);
+            };
+            bool near = false;
+            for (int s : drivers)
+                near = near || (!busy[static_cast<size_t>(s)] && (w.playerAt(s).center() - sq.room.center()).lengthSq() < 900.0f * 900.0f && reach(s, sq.room));
+            if (!near) continue;
+            const std::string thing = "seq:" + std::to_string(k) + ":";
+            if (!v.shared) {
+                const int s = nearestFree(sq.book.bottomCenter(), [&](int seat) { return reach(seat, sq.book); });
+                if (s >= 0) {
+                    give(s, Task::Objective, sq.book.bottomCenter(), Stand, 0, thing + "book");
+                    bots_[static_cast<size_t>(s)].goalNode = standNode(sq.book.expanded(4.0f));
+                    think(bots_[static_cast<size_t>(s)], "lit le livre du registre");
+                }
+            }
+            if (v.reading != 0 || v.shared)
+                for (int i = 0; i < 3; ++i) {
+                    const Rect r = v.levers[v.order[i]];
+                    if (r.w <= 0.0f) continue;
+                    const int s = nearestFree(r.bottomCenter(), [&](int seat) { return reach(seat, r); });
+                    if (s < 0) continue;
+                    give(s, Task::Objective, r.bottomCenter(), Interact, 0, thing + std::to_string(i));
+                    bots_[static_cast<size_t>(s)].goalNode = standNode(r.expanded(4.0f));
+                    think(bots_[static_cast<size_t>(s)], "mécanisme " + std::to_string(i + 1) + " du registre, à " + std::to_string(v.hours[i]) + " h");
+                }
+            said.push_back("Registre");
+        }
     // ------------------------------------------------------------------ raid 2: the world's missions (docs/HORLOGER.md)
     // Each mission available (its ambushes beaten) that a free player can reach: the pieces carried to the mechanism (one player
     // per piece; a carrier goes there), the keys shot again before their spring runs down (one player per key), the plates held
@@ -2984,6 +3023,20 @@ InputFrame TestBots::drive(RaidRun& run, int seat, Bot& b) {
         if (missionThing(run, w, b.thing, mb) && mb.expanded(Missions::kPickupReach - 2.0f).intersects(me.box)) {
             dir = 0;
             if (!(b.prevHeld & (1u << kInteract))) held |= 1u << kInteract;
+        }
+        // Les Archives Figées: a register's mechanism, pulled only at its turn and its hour (not in its last steps).
+        if (b.thing.rfind("seq:", 0) == 0) {
+            const size_t c = b.thing.find(':', 4);
+            const int k = std::atoi(b.thing.c_str() + 4);
+            const int i = c == std::string::npos ? -1 : std::atoi(b.thing.c_str() + c + 1);
+            const RaidRun::SequenceView v = k >= 0 ? run.sequence(static_cast<size_t>(k)) : RaidRun::SequenceView{};
+            if (v.rules && !v.open && i >= 0 && i < 3) {
+                const Rect r = v.levers[v.order[i]];
+                if (r.expanded(8.0f).intersects(me.box)) {
+                    dir = 0;
+                    if (v.step == i && v.hour == v.hours[i] && v.hourLeft > 10 && !(b.prevHeld & (1u << kInteract))) held |= 1u << kInteract;
+                }
+            }
         }
     }
     if (b.task == Task::Revive && !fleeing && std::fabs(b.goal.x - feet.x) <= GameWorld::kReviveReachX - 6.0f &&

@@ -106,6 +106,7 @@ bool Enemy::chooseBossAttack(GameWorld& w, const std::vector<const AttackDef*>& 
         if (a->type == AttackType::Contact) continue;
         size_t idx = static_cast<size_t>(a - def_.attacks.data());
         if (idx >= attackCooldowns_.size()) continue;
+        if (attackBan_ != 0 && idx < 32 && ((attackBan_ >> idx) & 1u)) continue;  // raid « L'Horloger »: an arm broken (banAttacks)
         // In a combo the next blow ignores cooldowns (but never repeats the last ones).
         if (attackCooldowns_[idx] > 0.0f && !(inCombo && static_cast<int>(idx) != lastAttack_ && static_cast<int>(idx) != prevAttack_)) continue;
         bool inRange = playerDist_ <= reach(a) && playerDist_ >= a->minRange;

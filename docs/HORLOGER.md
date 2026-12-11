@@ -966,4 +966,221 @@ Dôme, chacun atteint étage par étage (les vannes de la Forge ouvertes avec le
 générateurs des gardiens de l'Horloger, `raid_forgeron.py` compris, ne comptent pas comme raid 1). `server/test/raidHorloger.test.ts` : le catalogue de la Forge, le
 Dôme et l'entrée.
 
+## 15. Les Archives Figées et leur gardien, le Bibliothécaire
+
+Le cinquième monde, à 10 h sur le cadran : **« tout est figé entre deux secondes »**. Il suit le chemin des autres : la même
+grille, les mêmes quatre missions, la même réparation partagée, le même film, le même portail, le même vestiaire, et un gardien
+qui ne tombe qu'une fois pour tous. Le Dôme le montre **ouvert** ; le serveur y fait entrer les groupes.
+
+### La carte (`tools/levelgen/raid_archives.py`, appelé par `raid_horloger.py`)
+
+`grid_world()` la construit avec le même `GridBuilder` ; `raid_archives.py` donne ce qui est à elle (son thème, son bestiaire, son
+plan, ses registres, sa loi, ses vérifications). Les sorties des autres mondes sont **inchangées à l'octet**. Les Archives :
+5 étages × 5 secteurs autour du puits central, les balcons, un point de contrôle par aile, les barrages, deux chemins par étage
+(escaliers ; monte-charge à l'ouest du 2e au 3e étage et à l'est du 3e au 4e), **dix embuscades à plusieurs mini-boss**, **onze
+missions** (le grand registre du puits à défendre ; plaques ×3, clés ×3, pièces ×2, défense ×2 dans les ailes ; poids total
+100 %), chacune après ses embuscades, et **deux registres** (rôle `archive`). Son gardien : `archives_bibliothecaire` (zone 2).
+Un monde a 24 objectifs au plus : 10 embuscades, 11 missions, 2 registres et son gardien.
+
+**Sa loi du temps se joue dans la carte**, avec les mécanismes de l'Échappement (`docs/LEVEL_FORMAT.md`, Horlogerie), tous de son
+monde (`world: archives`) :
+
+* **la seconde suspendue** (H16) de chaque salle d'embuscade : toutes les 7,5 s, elle **fige 2,5 s** ses ennemis, leurs tirs, les
+  tirs des joueurs et ses pages (seuls les joueurs bougent ; un tir figé est une marche), chaque aile à son propre rythme ; trois
+  **pages suspendues** (H16) par salle, des plateformes tant que le temps est figé, qui tombent quand il repart — jamais dans
+  le sol : tant qu'elle porte encore, une page s'arrête au moins 8 px au-dessus de ce qui est sous elle (sa chute est
+  raccourcie, de 48 à 160 px, et le générateur le vérifie), sinon elle emporterait dans le sol ceux qui sont dessus ;
+* **sa mémoire : les deux registres** (H18, H11, H12), au 2e étage à l'ouest et au 4e à l'est, à l'arrivée de l'aile, avant son
+  embuscade (voir plus bas) ;
+* **la marée d'encre**, son danger périodique (premier étage, à l'est, toutes les 75 s, jusqu'à la réparation : montez sur les
+  corniches).
+
+**Le bestiaire** (`WORLD_ENEMIES["archives"]`, aucun ennemi d'Asterion, vérifié) : les étoiles arrêtées des Confins en mini-boss —
+**Astrarque** (la plus lourde, au 5e étage seulement), **Aurorax** et son **écho**, **Nyxara** — et des créatures des archives
+(gloop dormeur, fouisseur, fleur de givre sur les corniches, éclat stellaire, feu follet gelé et photophore abyssal dans l'air).
+Deux mini-boss ensemble dans la dernière vague de chaque embuscade, **trois** aux deux du cinquième étage, un de plus dans une
+vague plus tôt à partir du quatrième ; jamais la même composition deux fois, jamais trois fois le même dans une vague.
+
+| Étage, aile | Mission | Vague 1 | Vague 2 | Vague 3 | Vague 4 | Vague 5 |
+|---|---|---|---|---|---|---|
+| 1 ouest | clés | gloop dormeur, fouisseur, fleur de givre, éclat stellaire | fouisseur ×2, fleur de givre | gloop dormeur ×2, fleur de givre, feu follet gelé | fouisseur, fleur de givre, éclat stellaire | **Aurorax**, **écho d'Aurorax**, fleur de givre, feu follet gelé |
+| 1 est | plaques | gloop dormeur ×2, fleur de givre, feu follet gelé | fouisseur, fleur de givre ×2 | gloop dormeur, fouisseur, fleur de givre, éclat stellaire | fouisseur ×2, fleur de givre | **Nyxara**, **écho d'Aurorax**, fleur de givre, éclat stellaire |
+| 2 ouest | pièces ; **registre** | fouisseur, gloop dormeur, fleur de givre, feu follet gelé | gloop dormeur ×2, fleur de givre, photophore abyssal | fouisseur ×2, fleur de givre, éclat stellaire | fouisseur, fleur de givre ×2 | **écho d'Aurorax**, **Aurorax**, fleur de givre, éclat stellaire |
+| 2 est | défense | fouisseur ×2, fleur de givre | gloop dormeur, fleur de givre, éclat stellaire, feu follet gelé | fouisseur, gloop dormeur, fleur de givre ×2 | fouisseur, fleur de givre, photophore abyssal | **Aurorax**, **écho d'Aurorax**, fleur de givre, feu follet gelé |
+| 3 ouest | plaques | gloop dormeur ×2, fleur de givre ×2 | fouisseur ×2, fleur de givre, feu follet gelé | fouisseur, fleur de givre, éclat stellaire, photophore abyssal | fouisseur, gloop dormeur, fleur de givre | **Aurorax**, **écho d'Aurorax**, fleur de givre, photophore abyssal |
+| 3 est | pièces | fouisseur, fleur de givre, photophore abyssal | fouisseur, gloop dormeur ×2, fleur de givre | gloop dormeur, fleur de givre ×2, feu follet gelé | fouisseur ×2, fleur de givre | **Nyxara**, **Aurorax**, fleur de givre, éclat stellaire |
+| 4 ouest | défense | fouisseur, gloop dormeur, fleur de givre, éclat stellaire | fouisseur ×2, fleur de givre | **écho d'Aurorax**, gloop dormeur, fleur de givre, feu follet gelé | fouisseur, fleur de givre ×2 | **écho d'Aurorax**, **Aurorax**, fleur de givre, photophore abyssal |
+| 4 est | clés ; **registre** | fouisseur ×2, fleur de givre | gloop dormeur, fleur de givre, photophore abyssal | **Aurorax**, fouisseur, fleur de givre | fouisseur, gloop dormeur, fleur de givre, éclat stellaire | **Nyxara**, **écho d'Aurorax**, fleur de givre, feu follet gelé |
+| 5 ouest | clés | fouisseur, gloop dormeur, fleur de givre, feu follet gelé | fouisseur ×2, fleur de givre | **Aurorax**, gloop dormeur, fleur de givre, éclat stellaire | fouisseur, gloop dormeur, fleur de givre | **Nyxara**, **Aurorax**, **écho d'Aurorax**, fleur de givre, photophore abyssal |
+| 5 est | plaques | gloop dormeur ×2, fleur de givre, éclat stellaire | fouisseur, fleur de givre ×2 | **écho d'Aurorax**, fouisseur, fleur de givre | fouisseur ×2, fleur de givre, photophore abyssal | **Astrarque**, **Aurorax**, **écho d'Aurorax**, fleur de givre, feu follet gelé |
+
+Dans les missions : renforts de créatures (fouisseur, gloop, éclat, feu follet) ; pièces gardées par l'**écho d'Aurorax**
+(2e étage) et **Aurorax** (3e étage) ; défenses — quatre vagues en boucle, l'**écho d'Aurorax** dans la troisième ; le grand
+registre du puits — **Aurorax** dans sa troisième vague ; les escaliers gardés par des fouisseurs, des gloops, des fleurs de
+givre, des éclats et des feux follets.
+
+**Durée estimée pour 8 joueurs : 54,1 min** (`estimate_minutes`, le modèle de la Serre ; chaque registre y compte une ronde de son
+horloge pour lire le livre, puis ses trois mécanismes ; le script refuse des Archives hors de 45 à 55 min). La vue d'ensemble : `python3
+tools/levelgen/raid_horloger.py --map archives.png archives` (ses secondes suspendues, ses pages et ses registres y sont dessinés
+et légendés).
+
+### Les registres : le livre obligatoire
+
+Chaque registre est une salle à l'arrivée de son aile, **fermée par sa porte** (un mur de la dalle du dessus jusqu'au sol : on ne
+passe pas sans elle). Son **livre** est ouvert sur un pupitre ; au-dessus, **l'horloge des heures** (H18, une heure toutes les
+1,5 s, un tour en 18 s) ; trois **mécanismes** (des leviers : au sol, sur une corniche, près de la porte).
+
+* **Le livre montre** le jour où la porte s'est ouverte : trois mécanismes actionnés l'un après l'autre, **chacun à son heure**.
+  Qui se tient au pupitre le voit, **dessiné et animé, jamais un questionnaire** : au-dessus de chaque levier, un cadran dont
+  l'aiguille montre son heure et son rang (1, 2, 3) ; le levier dont c'est l'heure à l'horloge s'illumine ; un panneau « Le
+  registre se souvient » redessine la salle (les leviers à leur place, leur cadran et leur rang, la porte qui s'ouvre après la
+  troisième heure), placé à côté du livre sans chevaucher l'interface. Un joueur seul le lit, le retient, puis va actionner.
+* **On le rejoue** : les trois mécanismes dans le même ordre, chacun pendant son heure (un dixième de seconde de retard compte
+  encore). La porte s'ouvre, l'objectif du registre est accompli. **Un mauvais** (un autre levier, une autre heure, un levier
+  repris) **les bloque** : tous les leviers remontent, la séquence recommence (les leviers clignotent en rouge). Avant les
+  embuscades de son aile sous lui, ses mécanismes ne répondent pas.
+* **Déterministe** : l'ordre (une des six permutations) et les trois heures (montantes, 3 ou 4 heures d'écart, le temps d'aller au
+  levier suivant) sont tirés de la **graine de l'instance** (celle du « GO », `RaidRun::sequenceOf`), les mêmes sur tous ses
+  ordinateurs, dans l'empreinte ; le pas de chaque séquence et son dernier blocage aussi. Les tirages, l'horloge et les
+  leviers sont dans la simulation (le levier passe par l'interaction, donc par les entrées) ; ce qui est dessiné n'est que de
+  l'affichage.
+* **Il aide vraiment les autres groupes** : rejoué, le registre est un objectif du monde, rapporté au serveur comme une mission
+  (à la majorité de l'instance, **jamais avant ses embuscades**, refusé comme mission, compté une fois). Pour les autres groupes,
+  le registre est alors **transcrit** : chaque cadran et chaque rang brillent sur leurs propres leviers en permanence, sans lire
+  le livre (« Transcrit par un autre groupe : chaque levier à son heure ») — leur porte reste à ouvrir, mais en une ronde.
+* Le panneau des objectifs le dit : « Registre : lire son livre, puis chaque levier à son heure » (ou « transcrit par un autre
+  groupe »), « {pas} / 3 », « Registre ouvert ».
+
+Les joueurs simulés le font : un lit le livre au pupitre (sauf transcription), trois autres vont chacun à leur levier et ne
+l'actionnent que pendant son heure, à son rang.
+
+### Le Bibliothécaire : son combat
+
+Sa définition `data/enemies/bibliothecaire.json` (le cerveau de ses attaques : trait de plume, volée de pages, coup de tampon,
+coup de coupe-papier, rayon de la loupe, pluie d'étoiles arrêtées ; son dernier souffle : la dernière page), ses dessins validés
+(`tools/assetgen/characters/boss_o_bibliothecaire.py`, §11 ; échelle 2,5, sa boîte 200 × 520 px) et leurs parties de frappe
+« rig » (`KIT_RIGS` de `hitparts.py`) : la **tête** (sa lanterne), le torse, les jambes, ses pages et **six bras**. Sa routine
+`game/raid/BibliothecaireRoutine` (dans la simulation, ses horloges en pas entiers, dans l'empreinte du gigaboss), les règles de son
+arène (`metadata.raid.gigaboss`, écrites par `tools/levelgen/raid_bibliothecaire.py`).
+
+| Phase | Seuil | Attaques (sa définition) | Bras qui comptent (sa routine) |
+|---|---|---|---|
+| 1 « Le catalogue » | 100 % | plume, pages, étoiles, coupe-papier, tampon | Vitesse (montre), Plateformes (livre), Mémoire (plume) |
+| 2 « Les feuillets » | 66 % | + rayon de la loupe | + Gravité (tampon), Ennemis (coupe-papier) |
+| 3 « L'index » | 33 % | les six | + Projectiles (loupe) : ses six règles tour à tour |
+
+Chaque bras **blesse au contact pendant sa propre attaque** (`hurtDuring` de ses parties : la plume pendant le trait de plume,
+le livre pendant la volée de pages, la montre pendant la pluie d'étoiles, la loupe pendant le rayon, le coupe-papier et le
+tampon pendant leurs coups) ; le reste de son corps ne blesse pas (`Plan::bodyHarmless`).
+
+* **Le temps figé** (toutes les phases) : la **seconde suspendue** de sa salle (H16) **fige le temps 5 s puis le laisse courir
+  11 s**, annoncé 3 s avant (son cadran au-dessus de lui, l'alerte « Le temps se fige dans 3 s … à la reprise, sa règle « … » »).
+  Figé, il ne bouge plus, ses tirs non plus, et **sa tête est à nu : × 3** (× 0,25 quand le temps court) ; son invulnérabilité
+  brève s'use quand même (il ne fait pas de pas, `Enemy::easeInvulnerability`). Les joueurs ne sont jamais figés.
+* **Les pages-lames** : 1,2 s avant chaque gel, son livre lance **8 pages-lames de chaque côté** ; elles coupent en vol et
+  arrivent à leur place au gel : figées, ce sont des **marches** (`Clockwork::syncFrozenShots`) qui montent **jusqu'à sa tête**.
+  On s'écarte de leur trajet, puis on les monte marche à marche ; à la reprise, elles repartent.
+* **Sa tête est son point faible** : sa fiche le dit (« weakParts » de sa fiche, lu par `RaidSheets` : une partie de lui-même,
+  pas un ennemi à part), avec ses valeurs lues dans ses règles (× 0,25 quand le temps court, × 3 quand il est figé). Il n'a
+  pas de carapace : « À nu » sur sa fiche, c'est sa tête figée.
+* **Six bras, six règles** : chaque bras porte une attaque et commande une règle ; il compte à partir de sa phase et **se brise
+  quand il a pris 8 % de sa vie** (les coups sur lui seulement : `Enemy::watchParts` tient le compte de chaque partie touchée) ;
+  brisé, **son attaque disparaît** (`Enemy::banAttacks`) et **sa règle se retourne contre lui**, annoncé (« Son bras « … » est
+  brisé ») et dessiné (ses éclats). À chaque reprise, les pages (Plateformes) puis la règle annoncée au gel, à tour de rôle parmi
+  les bras de la phase :
+
+| Règle (bras) | Intacte, à la reprise | Brisée, contre lui |
+|---|---|---|
+| Plateformes (livre) | ses pages repartent | ses pages reviennent le blesser (0,15 % chacune) |
+| Vitesse (montre) | ses coups × 1,35 pendant 4 s | il ralentit : × 0,6 pendant 4 s |
+| Mémoire (plume) | l'encre tombe où chacun était au gel (1 dégât) | l'encre notée retombe sur lui (0,6 % par tache) |
+| Gravité (tampon) | son tampon marque le sol sous chacun 1,5 s avant, puis écrase (1,5 dégât) | deux colonnes soulèvent les joueurs jusqu'à sa tête pendant le gel |
+| Ennemis (coupe-papier) | 2, 2 puis 3 éclats stellaires (4 au plus) | ses éclats découpés, 1 % de sa vie chacun |
+| Projectiles (loupe) | un éclat suspendu au-dessus de chacun (une marche figée) tombe | vos coups × 2 pendant 4 s |
+
+Ce qui le blesse lui-même ne le tue jamais : sa chute est celle des joueurs.
+
+**Sa vie est partagée** par toutes les instances des Archives (« world_boss », §12) : la part des autres instances prise au même
+pas, la sienne rapportée tous les 10 s et à sa chute, sa chute écrite une fois pour tous par le serveur (le jeu ne rapporte jamais
+l'objectif `archives_bibliothecaire` lui-même). Pas de rembobinage ici : **la part rapportée ne descend jamais** et n'est jamais
+plus que ce que l'instance a vraiment pris ; une partie annulée ou rejouée ne fausse ni la vie partagée ni les parts (le MAX du
+serveur tient). Sa vie : celle de sa définition × 0,27 × (1 + 0,55 × (joueurs − 1)), × la difficulté.
+
+**À l'écran, que des textures** : chaque marque de son combat est une image (`BossMark::Kind::Clip`, le cadran `Dial`, la cible
+`Target` des éclats) de la planche de son combat (`bibliothecaire_fx`) :
+
+| Effet | Texture |
+|---|---|
+| le gel qui vient (son cadran qui ralentit) | `markart::dial` |
+| sa tête à nu, temps figé | `bibliothecaire_fx` : `fige` |
+| où vont ses pages, ses pages figées en marches | `bibliothecaire_fx` : `page`, `page_figee` ; en vol : le projectile `feather` |
+| l'encre de la Mémoire, la marque du tampon | `bibliothecaire_fx` : `encre`, `sceau` |
+| les colonnes de la Gravité brisée | `bibliothecaire_fx` : `loupe` |
+| un éclat suspendu au-dessus d'un joueur | le projectile `star_shard`, sa cible |
+| un bras brisé | `bibliothecaire_fx` : `bras_brise` |
+| le livre d'un registre | `bibliothecaire_fx` : `page_figee` ; les cadrans et les leviers : `markart::dial`, `raid_mark_seals` |
+
+### Son arène, sa fiche, ses joueurs simulés
+
+`tools/levelgen/raid_bibliothecaire.py` : `fight()` dessine sa salle de lecture (200 tuiles, deux rangées basses de rayonnages
+en quinconce au-dessus d'un long sol — sa tête ne s'atteint que par ses pages ou par ses règles —, sa seconde suspendue sur toute
+l'arène, ses orbes de vie cachés révélés à chaque phase) et ses règles (`rules()`) ; les
+Archives l'appellent (zone 2) ; lancé seul, il écrit son **arène d'essai** `data/raids/essais/bibliothecaire`
+(`--raid-test bibliothecaire:1:8:<phase> --raid-bot` ; « Tester le raid » la propose).
+
+Sa fiche (`data/raids/horloger_sheets.json`, le monde « ARCHIVES FIGÉES ») : ses phases, ses attaques, ses quatre mécanismes (le
+temps figé, les pages-lames, six bras six règles, les règles de la reprise) avec leurs valeurs lues dans ses règles, ses
+statistiques (STATISTIQUES › Boss, « RAID L'HORLOGER »).
+
+Les joueurs simulés (`game/raid/bots/TacticBibliothecaire.cpp`) frappent ses bras tant que le temps court, sa tête quand il est
+figé (une cible faible, prioritaire), quittent l'encre, les sceaux et l'aplomb des éclats avant la reprise, montent dans les
+colonnes de la Gravité brisée ; `Plan::bodyHarmless`, ils tirent en courant.
+
+### Mesure
+
+**Le combat** (`COSMIC_GOAT_BENCH=1 COSMIC_GOAT_PARTS=bibliothecaire COSMIC_GOAT_SEEDS=6`, 8 joueurs simulés « Expert », sans
+invincibilité) : **6 victoires sur 6, de 333 à 421 s (moyenne 370 s, 6,2 min)**, une seule chute en tout (graine 4, le rayon de
+la loupe). Ils reçoivent de 10 à 22 coups par combat (surtout le rayon de la loupe, le coup de tampon et le coupe-papier) et en
+parent 400 à 700 sous leur bouclier : pour des joueurs simulés « Expert », il reste clément. Ce qui y a mené : un bras se brise à
+8 % de sa vie (à 4,5 %, ses bras tombaient trop vite : 389 s en moyenne, presque aucun coup reçu), sa vie × 0,27 (× 0,3 : 410 s
+en moyenne), le
+tampon dès la phase 1 et la loupe dès la phase 2, ses bras qui blessent au contact pendant leur attaque.
+
+MESURE_MONDE
+
+### Versions
+
+`kSimulationVersion` (23), `kCoopSimulationVersion` (6), `kRankingGeneration` (9), `TITAN_REVISION`, `HORLOGER_REVISION` (1) et
+les empreintes de référence ne changent pas : les Archives et leur combat sont nouveaux, les autres mondes sont les mêmes à
+l'octet (les crochets ajoutés aux ennemis — `watchParts`, `banAttacks`, `easeInvulnerability` — ne servent qu'au Bibliothécaire ;
+l'empreinte d'une instance ne prend sa graine que si elle en a une). Les Archives ont leur révision de monde
+(`WORLD_REVISIONS["archives"]` = 1) ; l'arène d'essai du Bibliothécaire `TRIAL_REVISION` 1. Aucune migration : le serveur garde le
+même schéma (il accepte l'objectif d'un registre après ses embuscades, comme une mission) ; son catalogue
+`server/src/raidHorloger.json` (régénéré) contient les Archives et **se déploie avec le jeu**. Fichiers générés à jour :
+`data/assets/code_refs.json`, `asset_versions.json`, `server/src/enemyFormat.json`, le catalogue des textes ; le compte des boss à
+parties de `tests/test_hitparts.cpp` passe à 53.
+
+**Le givre de deux gardiens** (`game/enemies/BossHazards.cpp`, code commun) : deux sols gelés de deux ennemis sur une même surface
+(Aurorax et son écho dans une même vague, au Glacier comme aux Archives) la laissaient **gelée pour toujours** : le second gel
+gardait le givre du premier comme adhérence d'origine et la lui rendait en fondant après lui. Les joueurs simulés y glissaient
+sans fin (au balcon du puits, au 4e étage, après la dernière embuscade, leur saut calculé sur un sol normal). Chaque gel garde
+désormais l'adhérence d'origine ; la surface reste gelée tant qu'un gel la tient et retrouve la sienne quand le dernier fond,
+dans n'importe quel ordre (`tests/test_guardians.cpp`). Seules les parties où deux gels se recouvrent changent — aucun niveau de
+la campagne (un seul ennemi qui gèle par niveau), aucune partie de référence : `kSimulationVersion` et les empreintes restent.
+
+### Tests
+
+`tests/test_raid_bibliothecaire.cpp` : ses dessins et son arène d'essai sont la sortie de leurs générateurs ; énorme, trois
+phases, six bras et six règles, sa vie de 2 à 8 joueurs ; la même empreinte sur deux ordinateurs, à 2 et 8 joueurs ; avant chaque
+gel ses pages volent à leur place, figées ce sont des marches jusqu'à sa tête (un joueur s'y tient), sa tête × 3 puis × 0,25 ; un
+bras ne se brise que par les coups sur lui, son attaque disparaît, sa règle se retourne (Vitesse ralentie, pages qui le
+blessent) ; sa part rapportée ne descend jamais, celle des autres prise ici, il tombe une fois ; **l'écran ne dessine que des
+textures** ; la tactique ; sa fiche et ses panneaux mesurés (1280 × 720, 1920 × 1080, français et anglais) ; les registres :
+l'ordre et les heures tirés de l'instance (les six ordres, la même graine la même empreinte), ouverts par les trois mécanismes à
+leur heure et dans l'ordre, bloqués par un mauvais, muets avant leurs embuscades, transcrits pour un autre groupe.
+`tests/test_raid_horloger.cpp` : les Archives ouvertes dans le catalogue, atteintes étage par étage (chaque livre et chaque
+mécanisme atteints avec leurs embuscades), leur bestiaire ; le raid simulé des Archives (registres compris) jusqu'à la chute du
+Bibliothécaire. `tests/test_raid_goat.cpp` : le Bibliothécaire par 8 joueurs simulés « Expert ». `server/test/raidHorloger.test.ts` :
+le catalogue des Archives, le Dôme et l'entrée, un registre accepté à la majorité et jamais avant ses embuscades, sa vie partagée.
+
 [← Retour à l'accueil (README)](../README.md)

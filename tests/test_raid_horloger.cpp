@@ -84,6 +84,12 @@ const Branch& forge() {
     return *b;
 }
 
+const Branch& archives() {
+    static const Branch* b = Branch::byId("horloger_archives");
+    CHECK(b != nullptr);
+    return *b;
+}
+
 uint32_t bitsOf(const Branch& b, const std::string& role) {
     uint32_t m = 0;
     for (const ObjectiveInfo& o : b.objectives)
@@ -166,7 +172,8 @@ TEST_CASE("horloger (raid 2): six worlds as the hours of a dial, la Serre, le Gl
             CHECK(Horloger::branchOf(w) == nullptr);
         }
     }
-    CHECK(open == 3);  // la Serre d'Avant, le Glacier de Demain and la Forge en Boucle (tests/test_raid_forge.cpp)
+    CHECK(open == 4);  // la Serre d'Avant, le Glacier de Demain, la Forge en Boucle (tests/test_raid_forge.cpp), les Archives Figées
+    CHECK(h->world("horloger_archives") && h->world("horloger_archives")->open && h->world("horloger_archives")->bossEnemy == "bibliothecaire");
     CHECK(h->world("horloger_serre") && h->world("horloger_serre")->open && h->world("horloger_serre")->bossEnemy == "jardinier");
     CHECK(h->world("horloger_glacier") && h->world("horloger_glacier")->open && h->world("horloger_glacier")->bossEnemy == "colosse_givre");
     CHECK(h->world("horloger_forge") && h->world("horloger_forge")->open && h->world("horloger_forge")->bossEnemy == "forgeron_fourneau");
@@ -670,6 +677,12 @@ WorldRun playWorld(Svc& s, uint32_t state, int bots, int limit, bool invincible,
     session.setBranchState(state);
     WorldRun out;
     CHECK(session.begin(1));
+    // An investigation (COSMIC_HORLOGER_AT=x,y): every seat starts there.
+    if (const char* at = std::getenv("COSMIC_HORLOGER_AT")) {
+        float x = 0.0f, y = 0.0f;
+        if (std::sscanf(at, "%f,%f", &x, &y) == 2)
+            for (int seat = 0; seat < session.run().world().teamSize(); ++seat) session.run().world().playerAt(seat).teleportTo({x, y});
+    }
     const auto t0 = std::chrono::steady_clock::now();
     for (int k = 0; k < limit; ++k) {
         session.step(InputFrame{});
@@ -681,6 +694,14 @@ WorldRun playWorld(Svc& s, uint32_t state, int bots, int limit, bool invincible,
         if (fight && Branch::done(out.state, b.objectiveIndex(guardian))) {
             out.fell = k + 1;
             break;
+        }
+        // An investigation (COSMIC_HORLOGER_FINE=<minute>): seat 0 step by step for 6 s from that minute.
+        if (const int fine = envOr("COSMIC_HORLOGER_FINE", -1); fine >= 0 && k >= fine * 60 * kSimHz && k < fine * 60 * kSimHz + 6 * kSimHz && k % 3 == 0) {
+            const Player& pl = session.run().world().playerAt(0);
+            const auto& bb = session.bots().bots()[0];
+            std::printf("    pas %d (%.1f, %.1f) v (%.0f, %.0f) %s chemin %zu/%zu bloqué %d brave %d · %s · %s\n", k, pl.feet().x, pl.feet().y, pl.vel.x, pl.vel.y,
+                        pl.grounded() ? "au sol" : "en l'air", bb.at, bb.path.size(), bb.blocked, bb.brave,
+                        raid::nav::intentText(session.bots().moveThought(0).intent), bb.moveText.c_str());
         }
         if (verbose && k % (envOr("COSMIC_HORLOGER_EVERY", 60) * kSimHz) == 0) {
             const RaidRun& r = session.run();
@@ -704,6 +725,26 @@ WorldRun playWorld(Svc& s, uint32_t state, int bots, int limit, bool invincible,
                     const auto& bb = session.bots().bots()[static_cast<size_t>(seat)];
                     std::printf("     siège %d (%.0f, %.0f) tâche %d but (%.0f, %.0f) noeud %d chemin %zu/%zu immobile %d : %s · %s\n", seat, pl.feet().x, pl.feet().y,
                                 static_cast<int>(bb.task), bb.goal.x, bb.goal.y, bb.goalNode, bb.at, bb.path.size(), bb.still, th.intent.c_str(), th.move.c_str());
+                    // What may hold it back (the shots and the enemies near it).
+                    for (const Projectile& p : w.projectiles())
+                        if (p.alive && !p.fromPlayer && (p.pos - pl.center()).lengthSq() < 500.0f * 500.0f)
+                            std::printf("       tir (%.0f, %.0f) v (%.0f, %.0f) âge %.1f / %.1f · %s\n", p.pos.x, p.pos.y, p.vel.x, p.vel.y, p.age, p.life, p.clip.c_str());
+                    for (const auto& e : w.enemies())
+                        if (e->alive() && (e->center() - pl.center()).lengthSq() < 500.0f * 500.0f)
+                            std::printf("       ennemi %s (%.0f, %.0f) %s\n", e->def().id.c_str(), e->center().x, e->center().y, e->dormant() ? "endormi" : "");
+                    if (seat != 0) continue;
+                    // Its way (the next nodes and how it goes there) and the dangers it reads near it.
+                    std::printf("       pilote : %s\n", raid::nav::intentText(session.bots().moveThought(seat).intent));
+                    if (const NavGraph* g = session.bots().nav())
+                        for (size_t k = bb.at; k < bb.path.size() && k < bb.at + 5; ++k) {
+                            const int n = bb.path[k];
+                            const int prev = k > 0 ? bb.path[k - 1] : -1;
+                            std::printf("       noeud %d (%.0f, %.0f) %d\n", n, g->node(n).feet.x, g->node(n).feet.y, prev >= 0 ? static_cast<int>(g->moveBetween(prev, n)) : -1);
+                        }
+                    for (const raid::bots::Danger& d : session.bots().view().dangers)
+                        if (std::fabs(d.area.center().x - pl.center().x) < 700.0f && std::fabs(d.area.center().y - pl.center().y) < 900.0f)
+                            std::printf("       danger %d [%.0f %.0f %.0f %.0f] dans %d dure %d siège %d\n", static_cast<int>(d.kind), d.area.x, d.area.y, d.area.w, d.area.h, d.in, d.last,
+                                        d.seat);
                 }
             }
             std::fflush(stdout);
@@ -846,7 +887,7 @@ uint32_t wingUpTo(const Branch& b, const std::string& side, int floor) {
 
 TEST_CASE("horloger world: every mission reached once its ambushes are beaten; the floors open only with them (the well goes down, never up)") {
     Svc s;
-    for (const Branch* world : {&serre(), &glacier(), &forge()}) {
+    for (const Branch* world : {&serre(), &glacier(), &forge(), &archives()}) {
     const Branch& b = *world;
     std::printf("  %s\n", b.part.c_str());
     const uint32_t amb = bitsOf(b, "ambush");
@@ -869,6 +910,18 @@ TEST_CASE("horloger world: every mission reached once its ambushes are beaten; t
         }
         for (const Passage& p : rules.passages)
             if (p.lock == "repair") CHECK(r.at(p.rect.expanded(16.0f)));
+        // The Archives: each register's book and its three mechanisms.
+        for (const SequenceRules& q : rules.sequences) {
+            std::vector<Rect> places{q.book.expanded(12.0f)};
+            for (const std::string& id : q.levers)
+                if (const LevelEntity* e = r.run->world().entity(id)) places.push_back(e->box.expanded(16.0f));
+            CHECK(places.size() == 4);
+            for (const Rect& p : places) {
+                const bool ok = r.at(p);
+                if (!ok) std::printf("  %s : (%.0f, %.0f %.0f × %.0f) pas atteint\n", q.id.c_str(), p.x, p.y, p.w, p.h);
+                CHECK(ok);
+            }
+        }
     }
     // Nothing beaten: only the first floor. Floor by floor: with every ambush of both wings up to floor k, nothing above floor
     // k + 1 (the ways up are behind the gates; the well's balconies only lead down).
@@ -937,6 +990,26 @@ TEST_CASE("horloger simulated raid: 8 simulated players do the Glacier's ambushe
     CHECK(bossStateOf(b, r.state) == BossState::Fallen);
 }
 
+TEST_CASE("horloger simulated raid: 8 simulated players do the Archives' ambushes, its 11 missions and its two registers (each book read, its mechanisms each at its hour), and defeat the Librarian") {
+    Svc s;
+    const Branch& b = archives();
+    // COSMIC_HORLOGER_STATE (an investigation): the world's state to start from.
+    const char* from = std::getenv("COSMIC_HORLOGER_STATE");
+    const uint32_t state = static_cast<uint32_t>(std::strtoul(from ? from : "0", nullptr, 0));
+    const WorldRun r = playWorld(s, state, 8, 65 * 60 * kSimHz, true, std::getenv("COSMIC_HORLOGER_VERBOSE") != nullptr, true, &b, "archives_bibliothecaire");
+    int registers = 0;
+    for (const ObjectiveInfo& o : b.objectives) registers += o.role == "archive" && Branch::done(r.state, o.index) ? 1 : 0;
+    std::printf("  les Archives : %d registres ouverts sur 2\n", registers);
+    CHECK(r.took > 0);
+    CHECK(r.doneMissions == static_cast<int>(b.missions().size()));
+    CHECK(r.doneAmbushes == std::popcount(bitsOf(b, "ambush")));
+    CHECK(registers == 2);
+    CHECK(b.repaired(r.state));
+    CHECK(r.fell > r.took);
+    CHECK(Branch::done(r.state, b.objectiveIndex("archives_bibliothecaire")));
+    CHECK(bossStateOf(b, r.state) == BossState::Fallen);
+}
+
 namespace {
 
 /// Every enemy a JSON names: the level objects of type « enemy » and any field « enemy » (the waves of a mission).
@@ -970,13 +1043,14 @@ TEST_CASE("horloger bestiary: no enemy of Asterion in the Horloger (its zones, i
         if (f.path().extension() == ".json") known.insert(f.path().stem().string());
     std::set<std::string> asterion = enemiesUnder(data / "raids" / "asterion");
     // Raid 1's generators (tools/levelgen/raid_*.py, the Horloger's apart: raid_horloger.py and its guardians' arenas,
-    // raid_jardinier.py, raid_colosse.py and raid_forgeron.py): every id of data/enemies they name.
+    // raid_jardinier.py, raid_colosse.py, raid_forgeron.py, raid_archives.py and raid_bibliothecaire.py): every id of data/enemies
+    // they name.
     const std::filesystem::path tools = Paths::installDir() / "tools" / "levelgen";
     std::error_code ec;
     for (const auto& f : std::filesystem::directory_iterator(tools, ec)) {
         const std::string name = f.path().filename().string();
         if (name.rfind("raid_", 0) != 0 || f.path().extension() != ".py" || name == "raid_horloger.py" || name == "raid_jardinier.py" ||
-            name == "raid_colosse.py" || name == "raid_forgeron.py")
+            name == "raid_colosse.py" || name == "raid_forgeron.py" || name == "raid_archives.py" || name == "raid_bibliothecaire.py")
             continue;
         const auto text = FileUtil::readText(f.path());
         if (!text) continue;

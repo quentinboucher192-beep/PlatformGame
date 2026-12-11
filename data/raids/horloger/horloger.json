@@ -73,8 +73,8 @@
    "boss": "Le Bibliothécaire",
    "boss_enemy": "bibliothecaire",
    "color": "#9aa0ae",
-   "open": false,
-   "reason": "Sa carte arrive avec les mécanismes d'horlogerie de la prochaine étape."
+   "open": true,
+   "reason": ""
   },
   {
    "part": "horloger_cadran",

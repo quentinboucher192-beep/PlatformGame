@@ -844,6 +844,8 @@ void Enemy::contactDamage(GameWorld& w) {
 // ================================================================== damage
 
 bool Enemy::takeDamage(GameWorld& w, const DamageInfo& dmg) {
+    const int part = lastPart_;  // watchParts: the part this blow touched (reaches()), consumed whatever happens next
+    lastPart_ = -1;
     if (!alive() || dormant() || invuln_ > 0.0f) return false;
     if (state_ == EnemyState::Egg) return hitEgg(w, dmg);  // 2.107: its egg (EnemyEgg.cpp)
     if (auto r = EnemyMechanics::intercept(*this, w, dmg)) return *r;  // 2.109: shield, totem, phase, disguise
@@ -920,6 +922,7 @@ bool Enemy::takeDamage(GameWorld& w, const DamageInfo& dmg) {
     float amount = dmg.amount * mult;
     amount = EnemyMechanics::armour(*this, w, dmg, amount);  // 2.109: its plates first (« Armure cassable »)
     hp_ -= amount;
+    if (part >= 0 && part < static_cast<int>(ledgerTaken_.size())) ledgerTaken_[static_cast<size_t>(part)] += amount;  // watchParts
     w.noteEnemyDamaged(*this, dmg, amount);  // 2.54: statistics only (which attack of Nova reached it); 2.68: and how much
     hurtFlash_ = 0.14f;
     invuln_ = 0.12f;

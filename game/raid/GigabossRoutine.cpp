@@ -22,6 +22,7 @@ std::unique_ptr<GigabossRoutine> makeAsterionHeartRoutine();  // 2.74 (phase 6):
 std::unique_ptr<GigabossRoutine> makeJardinierRoutine();  // raid « L'Horloger »: the Serre d'Avant (docs/HORLOGER.md)
 std::unique_ptr<GigabossRoutine> makeForgeronRoutine();   // raid « L'Horloger »: la Forge en Boucle (docs/HORLOGER.md)
 std::unique_ptr<GigabossRoutine> makeColosseRoutine();    // raid « L'Horloger »: the Glacier de Demain (docs/HORLOGER.md)
+std::unique_ptr<GigabossRoutine> makeBibliothecaireRoutine();  // raid « L'Horloger »: les Archives Figées (docs/HORLOGER.md)
 
 std::unique_ptr<GigabossRoutine> GigabossRoutine::make(const std::string& name) {
     if (name == "voidworm") return makeVoidwormRoutine();
@@ -34,6 +35,7 @@ std::unique_ptr<GigabossRoutine> GigabossRoutine::make(const std::string& name) 
     if (name == "jardinier") return makeJardinierRoutine();
     if (name == "forgeron") return makeForgeronRoutine();
     if (name == "colosse") return makeColosseRoutine();
+    if (name == "bibliothecaire") return makeBibliothecaireRoutine();
     return nullptr;
 }
 

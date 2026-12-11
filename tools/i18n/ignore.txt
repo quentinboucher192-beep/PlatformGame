@@ -486,6 +486,22 @@ marque
 marteau
 rembobinage
 tenaille
+# Les Archives Figées et le Bibliothécaire : identifiants de l'objectif et de l'ennemi, ses attaques, les clips de sa planche « combat », une clé de ses règles
+archives_bibliothecaire
+bibliothecaire
+coupe
+encre
+fige
+gel
+loupe
+next
+over
+page
+pages
+plume
+rayon
+sceau
+tampon
 jauge
 ralenti
 by

@@ -614,6 +614,22 @@ ZoneRules parseZoneRules(const LevelData& level, const Branch& b) {
         if (r.kind == MissionKind::Wind && r.keys.empty()) continue;
         z.missions.push_back(std::move(r));
     }
+    // Raid 2, les Archives Figées: its registers (three mechanisms, a clock, a door).
+    for (const auto& q : raid.value("sequences", Json::array())) {
+        SequenceRules r;
+        r.id = jstr(q, "id");
+        r.index = b.objectiveIndex(r.id);
+        for (const auto& l : q.value("levers", Json::array()))
+            if (l.is_string()) r.levers.push_back(l.get<std::string>());
+        r.clock = jstr(q, "clock");
+        r.door = jstr(q, "door");
+        r.book = rectOf(q.value("book", Json()));
+        r.room = rectOf(q.value("room", Json()));
+        for (const auto& a : q.value("ambushes", Json::array()))
+            if (a.is_string()) r.ambushes.push_back(a.get<std::string>());
+        if (r.index < 0 || r.levers.size() != 3 || r.door.empty()) continue;
+        z.sequences.push_back(std::move(r));
+    }
     const Json sealed = raid.value("sealed", Json());
     if (sealed.is_object()) {
         z.sealedDoor = jstr(sealed, "door");

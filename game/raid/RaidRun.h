@@ -282,6 +282,30 @@ public:
     };
     const std::vector<MissionLog>& missionLog() const { return missionLog_; }
 
+    /// Les Archives Figées (docs/HORLOGER.md): a register of the focused zone (rules().sequences[index]). Its book shows a
+    /// door opened by three mechanisms, each pulled at its hour of the room's clock: the lever of each step (index in its
+    /// levers), the hour each wants, the steps done, its door open, its objective in mask() (done by this group or another:
+    /// the « transcription », the order and the hours written out), the clock's hour now, the steps since a wrong pull.
+    struct SequenceView {
+        const SequenceRules* rules = nullptr;
+        int order[3] = {0, 1, 2};
+        int hours[3] = {1, 4, 8};
+        int step = 0;
+        bool open = false, shared = false;
+        uint8_t reading = 0;  // the seats in play at its book now (bit = seat): the room shows its mechanisms' hours
+        int hour = 0;
+        int hourLeft = 0;        // the steps before the clock shows the next hour
+        bool available = true;   // the ambushes before it beaten (else its mechanisms do not answer yet)
+        Rect levers[3], door;  // where its levers (by index in its rules' levers) and its door stand (world)
+        uint32_t sinceWrong = UINT32_MAX;
+    };
+    SequenceView sequence(size_t index) const;
+    /// The seed of the registers (the same on every computer of the instance: its GO's attempt; 0 in a test): the order of
+    /// each register's mechanisms and their hours, `sequenceOf` (a permutation of its three levers, three rising hours).
+    void setSeed(uint32_t seed) { seed_ = seed; }
+    uint32_t seed() const { return seed_; }
+    static void sequenceOf(uint32_t seed, int objective, int order[3], int hours[3]);
+
     /// 2.72: what a zone keeps of what was done in it (noted when its last player leaves it or it starts
     /// again, given back when it is loaded): object id → its state (LevelEntity::keepState), the co-op
     /// plates done, its last checkpoint.
@@ -322,6 +346,8 @@ private:
         bool restarted = false;              // started again with every player gone (until one plays)
         Missions missions;                   // raid 2: the world's missions
         std::vector<MissionHit> hits;        // raid 2: the players' blows and shots of the step (the keys)
+        std::vector<uint8_t> seqStep;        // Archives: per register, the mechanisms pulled in order (3: open)
+        std::vector<uint32_t> seqWrong;      // Archives: per register, the step of its last wrong pull (UINT32_MAX: none)
     };
     ZoneWorld* zw(int zone);
     const ZoneWorld* zw(int zone) const;
@@ -359,6 +385,10 @@ private:
     uint8_t seatsInPlay(const ZoneWorld& z) const;
     CoopView coopOf(const ZoneWorld& z, size_t index) const;
     void completed(ZoneWorld& z, const std::string& source, const std::string& trigger, int who);
+    /// Archives: a lever of a register pulled (its mechanism at its hour, or the sequence starts again).
+    void pullSequence(ZoneWorld& z, const std::string& source, int who);
+    /// Archives: a zone just loaded: its registers as their doors say (open: done; shut: every lever up again).
+    void loadSequences(ZoneWorld& z);
     /// An objective of the branch done by this instance (its alert, its contribution, its report at `tick`).
     void accomplish(ZoneWorld& z, const ObjectiveInfo& info, const std::string& trigger, int who, uint32_t tick);
     /// Raid 2: a mission of the world done by this instance (its alert, the contributions of who took part, its report).
@@ -418,6 +448,7 @@ private:
     uint8_t joined_ = 0;                  // 2.78: the seats held at the last step (not vacant)
     bool repaired_ = false, repairedNow_ = false;  // raid 2: the world repaired (repairedNow: at this step)
     std::vector<MissionLog> missionLog_;           // raid 2
+    uint32_t seed_ = 0;                            // Archives: setSeed
     static const Gigaboss kNoGigaboss;
 };
 

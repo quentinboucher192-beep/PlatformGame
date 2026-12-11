@@ -451,7 +451,8 @@ bool reaches(const Enemy& e, const GameWorld& w, const Rect& area, float* mult) 
     if (mult) *mult = 1.0f;
     if (!fightsByParts(e, w)) return e.box.intersects(area);
     const auto hit = partHitBy(e, area);
-    if (hit && mult) *mult = hit->damage;
+    const float watched = hit ? e.notePart(hit->name) : (e.forgetPart(), 1.0f);  // raid « L'Horloger »: Enemy::watchParts
+    if (hit && mult) *mult = hit->damage * watched;
     return hit.has_value();
 }
 
@@ -459,7 +460,8 @@ bool reaches(const Enemy& e, const GameWorld& w, Vec2 c, float radius, float* mu
     if (mult) *mult = 1.0f;
     if (!fightsByParts(e, w)) return Collision::circleIntersectsRect(c, radius, e.box);
     const auto hit = partHitBy(e, c, radius);
-    if (hit && mult) *mult = hit->damage;
+    const float watched = hit ? e.notePart(hit->name) : (e.forgetPart(), 1.0f);  // raid « L'Horloger »: Enemy::watchParts
+    if (hit && mult) *mult = hit->damage * watched;
     return hit.has_value();
 }
 

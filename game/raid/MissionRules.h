@@ -73,4 +73,17 @@ struct WellInfo {
     std::vector<Rect> balconies;  // one over the well on each side of every floor: its repair is shown there
 };
 
+/// Raid 2, les Archives Figées (docs/HORLOGER.md « Les registres »): a register (metadata.raid.sequences). Its book shows the
+/// day its door opened: its three mechanisms (levers) worked one after the other, each at its own hour of its clock of the
+/// hours (H18). The order and the hours come from the instance (RaidRun::sequenceOf); its objective (role « archive ») is
+/// reported once its door opens; its ambushes (those of its wing under it) are what the server waits for.
+struct SequenceRules {
+    std::string id;     // its objective
+    int index = -1;
+    std::vector<std::string> levers;  // its three mechanisms, in their places' order
+    std::string clock, door;
+    Rect book, room;
+    std::vector<std::string> ambushes;
+};
+
 }  // namespace cosmic::raid

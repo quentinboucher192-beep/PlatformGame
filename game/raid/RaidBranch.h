@@ -223,6 +223,7 @@ struct ZoneRules {
     /// Raid 2 (docs/HORLOGER.md): the missions of a world (metadata.raid.missions) and its central well.
     std::vector<MissionRules> missions;
     WellInfo well;
+    std::vector<SequenceRules> sequences;  // les Archives Figées: its registers (metadata.raid.sequences)
     /// Raid 2: where its boss will appear (metadata.raid.arena « boss », « boss_at »: the enemy « jardinier »…), read by
     /// nothing yet: the arena stays sealed until its boss comes.
     std::string arenaBoss;

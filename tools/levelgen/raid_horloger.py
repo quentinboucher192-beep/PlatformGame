@@ -47,8 +47,10 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import raid_archives as ARC  # noqa: E402
 import raid_asterion as A  # noqa: E402
 import raid_armory  # noqa: E402
+import raid_bibliothecaire as BI  # noqa: E402
 import raid_colosse as CO  # noqa: E402
 import raid_forgeron as FG  # noqa: E402
 import raid_jardinier as J  # noqa: E402
@@ -61,10 +63,11 @@ tr = A.tr
 HORLOGER_REVISION = 1  # 1: the skeleton (the Dôme, la Serre d'Avant and its four missions, the sealed arenas and route)
 WORLD_REVISION = 2  # 2: the Serre d'Avant's arena opens on the Gardener's fight (its health shared: « world_boss »)
 # Each world's own revision (its map and its guardian's arena: « <world revision>.<HORLOGER_REVISION> » in the relay's GO).
-WORLD_REVISIONS = {"serre": WORLD_REVISION, "glacier": 1, "forge": 1}  # glacier 1: its map and the Colosse de givre's fight;
+WORLD_REVISIONS = {"serre": WORLD_REVISION, "glacier": 1, "forge": 1, "archives": 1}  # glacier 1: its map and the Colosse de givre's fight; archives 1: its map, its registers and the Bibliothécaire's fight;
 # forge 1: its map (its loops, their echoes and vannes) and the Forgeron-fourneau's fight
 # A world's name is feminine (« la Serre … réparée ») or masculine (« le Glacier … réparé »).
 FEMININE = {"serre": True, "glacier": False, "forge": True, "ruines": True, "archives": True, "cadran": False}
+PLURAL = {"archives"}  # « les Archives Figées … sont réparées »
 RAID_DIR = os.path.join(ROOT, "data", "raids", "horloger")
 SERVER_COPY = os.path.join(ROOT, "server", "src", "raidHorloger.json")
 LOW, MID, HIGH, H = A.LOW, A.MID, A.HIGH, A.H7  # the floors of the expeditions (top rows), the world's height
@@ -163,8 +166,7 @@ WORLD_ENEMIES = {
     "ruines": dict(minibosses=["archon_catacombs", "echo_archon_catacombs", "nyxara", "echo_nyxara"], ground=["burrower"], ledge=["sporeflower"],
                    air=["eclat_stellaire", "photophore"]),
     # Les Archives Figées: the stars that stopped (the Confins).
-    "archives": dict(minibosses=["astrarque", "aurorax", "echo_aurorax", "nyxara"], ground=["gloop_dormeur"], ledge=["frost_bloom"],
-                     air=["eclat_stellaire", "frost_wisp"]),
+    "archives": ARC.ENEMIES,
     # Le Cadran Central: the sentinels and drones of the dial.
     "cadran": dict(minibosses=["prime_sentinel", "echo_prime_sentinel", "forge_core", "echo_forge_core", "astrarque"], ground=["burrower"],
                    ledge=["cinder_bloom"], air=["drone_titan", "eclat_stellaire"]),
@@ -172,7 +174,7 @@ WORLD_ENEMIES = {
 SERRE_ENEMIES = WORLD_ENEMIES["serre"]
 MINIBOSSES = tuple(SERRE_ENEMIES["minibosses"])
 FLYERS = ("photophore", "eclat_stellaire", "frost_wisp", "cryo_bomber", "drone_titan", "cryowyrm", "echo_cryowyrm", "howling_wyrm", "echo_howling_wyrm",
-          "ignivore", "echo_ignivore", "pyrogyre", "echo_pyrogyre", "forge_core", "echo_forge_core")
+          "ignivore", "echo_ignivore", "pyrogyre", "echo_pyrogyre", "forge_core", "echo_forge_core") + ARC.FLYERS
 
 
 def asterion_enemies():
@@ -203,7 +205,7 @@ def asterion_enemies():
         # raid_jardinier.py, raid_colosse.py and raid_forgeron.py draw guardians of the Horloger (the Gardener of the Serre
         # d'Avant, the Frost Colossus of the Glacier de Demain, the Furnace Smith of the Forge en Boucle), not raid 1's.
         if f.startswith("raid_") and f.endswith(".py") and f not in (os.path.basename(__file__), "raid_jardinier.py", "raid_colosse.py",
-                                                                      "raid_forgeron.py"):
+                                                                      "raid_forgeron.py", "raid_bibliothecaire.py", "raid_archives.py"):
             with open(os.path.join(here, f), encoding="utf-8") as fh:
                 out.update(w for w in re.findall(r'"([a-z0-9_]+)"', fh.read()) if w in known)
     return out
@@ -742,6 +744,7 @@ class GridBuilder:
         self.mechanism = None
         self.sectors = []  # (floor, side, x0, x1, role): the overview's labels (role: « ambush » or the mission's kind; ids only)
         self.loops = []    # the Forge's loop rooms: {id, rect (tiles), plate, vanne, floor, side} (the overview, the checks)
+        self.sequences = []  # the Archives' registers (raid_archives.arrival): metadata.raid.sequences
 
     def ambushes_up_to(self, side, f):
         return [ambush_id(self.prefix, k, side) for k in range(1, f + 1)]
@@ -834,6 +837,8 @@ class GridBuilder:
         L.orb("health_orb", a.x(20), top - 2)
         if self.W["loops"]:
             self.loop_room(f, side, a, top, ceil_)
+        if self.W.get("arrival"):
+            self.W["arrival"](sys.modules[__name__], self, f, side, a, top, ceil_)  # the Archives' registers (raid_archives.py)
         # The ambush's room: two ledges over the floor (its creatures on two storeys), its zone over the whole height.
         for u0, u1, dy in ((34, 48, 5), (60, 74, 5), (46, 62, 9)):
             x0, x1 = a.span(u0, u1)
@@ -1071,6 +1076,8 @@ def build_grid(spec, z, world):
     b.clock = {}
     if world["clockwork"]:
         b.clockwork()
+    if world.get("law"):
+        world["law"](sys.modules[__name__], b)  # the Archives' suspended seconds (raid_archives.py)
     z.x, z.y = GRID_W, GRID_TOPS[0]
     return b
 
@@ -1134,6 +1141,21 @@ def forge():
                            "and the echoes of its blows of the loop before."))
 
 
+# Les Archives Figées (raid_archives.py): the same grid, its suspended seconds (H16) in its ambush rooms, its two registers (a sequence
+# of three mechanisms at their hours, H18) at the arrival of two wings; its ink tide.
+ARCHIVES_THEME = ARC.THEME
+ARCHIVES_WORLD = dict(prefix=ARC.PREFIX, plan=ARC.PLAN, reinforce=ARC.REINFORCE, guards=ARC.GUARDS, stairs=ARC.STAIR_GUARDS, defend=ARC.DEFEND,
+                      well_defend=ARC.WELL_DEFEND, hazard=ARC.HAZARD, light=ARC.THEME["glow"], dust=ARC.THEME["dust"],
+                      well_mission=ARC.WELL_MISSION, enemies=WORLD_ENEMIES["archives"], clockwork=False, loops=False,
+                      arrival=ARC.arrival, law=ARC.law, registers=ARC.objectives, check=ARC.check)
+
+
+def archives():
+    """Les Archives Figées: zone 1 (the world: the same grid, a suspended second in each ambush room, two registers to replay),
+    zone 2 (the Librarian's arena and its fight, tools/levelgen/raid_bibliothecaire.py), zone 9 (the armory before it)."""
+    return grid_world(4, ARCHIVES_WORLD, ARCHIVES_THEME, ARC.BOSS_OBJECTIVE, ARC.INSIDE, ARC.EVENT, ARC.DESCRIPTION, BI, ARC.ARENA_DESCRIPTION)
+
+
 def grid_world(index, world, theme, boss_objective, inside, event, description, fight_mod, arena_description):
     """A world of the grid (WORLDS[index]): zone 1 (the world), zone 2 (its guardian's arena, `fight_mod`.fight()), zone 9 (the
     armory before it). Returns (spec, {zone: level}, builder)."""
@@ -1145,6 +1167,8 @@ def grid_world(index, world, theme, boss_objective, inside, event, description, 
     ambushes, missions = grid_objectives(prefix, world["plan"], world["well_mission"])
     objectives = [(oid, 1, fr, en, False, "ambush", "", "", 0) for oid, fr, en in ambushes]
     objectives += [(oid, 1, fr, en, False, "mission", "", kind, weight) for oid, kind, fr, en, weight in missions]
+    # The Archives' registers (role « archive »): a sequence replayed, accepted for the world like a mission (raid_archives.py).
+    objectives += [(oid, 1, fr, en, False, "archive", "", "", 0) for oid, fr, en in (world["registers"](sys.modules[__name__]) if world.get("registers") else [])]
     objectives.append((boss_objective, 2, "Vaincre %s (une seule fois pour tous)" % boss, "Defeat %s (once for everyone)" % boss_en,
                        False, "gigaboss", "", "", 0))
     assert len(objectives) <= 24, len(objectives)  # the bits of a world's state under the links' (raid::kLinkBit0)
@@ -1167,6 +1191,8 @@ def grid_world(index, world, theme, boss_objective, inside, event, description, 
     z.raid["well"] = b.well
     z.raid["gates"] = b.gates
     z.raid["coop"] = b.coops
+    if b.sequences:
+        z.raid["sequences"] = b.sequences
     z.raid["checkpoints"] = b.checkpoints
     z.raid["grid"] = {"floors": GRID_FLOORS, "sectors": 5, "tops": [t * T for t in GRID_TOPS], "well": [WELL[0] * T, WELL[1] * T],
                       "side": 2 * SECTOR_W, "parts": [{"floor": f, "side": s, "x": [x0 * T, x1 * T], "role": role} for f, s, x0, x1, role in b.sectors]}
@@ -1182,6 +1208,7 @@ ARENA_W, ARENA_FLOOR, H2 = A.ARENA_W, A.ARENA_FLOOR, A.H8
 assert (ARENA_W, ARENA_FLOOR, H2) == (J.ARENA_W, J.FLOOR, J.H8)  # the Gardener's arena is drawn for these
 assert (ARENA_W, ARENA_FLOOR, H2) == (CO.ARENA_W, CO.FLOOR, CO.H8)  # and the Frost Colossus's
 assert (ARENA_W, ARENA_FLOOR, H2) == (FG.ARENA_W, FG.FLOOR, FG.H8)  # and the Furnace Smith's
+assert (ARENA_W, ARENA_FLOOR, H2) == (BI.ARENA_W, BI.FLOOR, BI.H8)  # and the Librarian's
 
 
 def arena(spec, boss_enemy, fight_mod, objective, description):
@@ -1312,6 +1339,8 @@ def estimate_minutes(level):
     t += sum(o["rect"][2] / T / A.GROUP_SPEED * (1.0 / o["props"]["factor"] - 1.0) for o in level["objects"]
              if o["type"] == "time_field" and 0.0 < o["props"]["factor"] < 1.0) / 2.0
 
+    # A register of the Archives: its book watched one turn of its clock, then its three mechanisms worked at their hours.
+    t += sum(12 * ARC.HOUR_SECONDS + 10.0 for _ in raid.get("sequences", []))
     for c in raid.get("coop", []):
         # A vanne of the Forge: on the way, one player stays on its plate a whole turn, until its echo comes back there (the
         # others go on); a goods lift: the group gathered on it.
@@ -1435,6 +1464,8 @@ def check_world(cat, levels, world=None):
             assert len(ps) == 1, (a, b)
             assert ps[0]["lock"] == (e["lock"] if b > a else ""), (a, b, ps[0]["lock"])
     assert str(LAIR_ARMORY) in lv1["metadata"]["raid"]["spawns"] and "2" in lv1["metadata"]["raid"]["spawns"]
+    if world.get("check"):
+        world["check"](sys.modules[__name__], cat, levels)  # its own rules (raid_archives.check)
     if world["clockwork"]:
         # Its mechanisms of the Échappement, of its world (their colours), in their places: never in a wall, a mechanism's
         # time never in the well's mechanism (its repair runs on the world's time).
@@ -1481,6 +1512,13 @@ def world_elements(folder):
                                  {"t": 2.0, "pos": [x + 6.0, 20.0 + 30.0 * (k % 4)], "ease": "linear"},
                                  {"t": 7.0, "pos": [x + 24.0, 600.0]}]})
         return out
+    if folder == "archives":
+        # Its pages hang between two seconds, then fall at last.
+        return [{"id": "page%d" % k, "sprite": "animations/stories/horloger_page.json", "depth": 0.85 + 0.01 * (k % 3),
+                 "keys": [{"t": 0.0, "pos": [70.0 + 110.0 * k, 80.0 + 70.0 * (k % 4)], "scale": 1.4 + 0.2 * (k % 3), "clip": "idle"},
+                          {"t": 2.0, "pos": [70.0 + 110.0 * k, 80.0 + 70.0 * (k % 4)], "ease": "in"},
+                          {"t": 7.0, "pos": [90.0 + 110.0 * k, 620.0]}]}
+                for k in range(8)]
     if folder == "forge":
         # Its anvils strike the same hour again and again, then stop.
         return [{"id": "enclume%d" % k, "sprite": "animations/stories/horloger_enclume.json", "depth": 0.85, "hold": [2.0],
@@ -1494,13 +1532,20 @@ def world_elements(folder):
     ]
 
 
-FILM_DUST = {"serre": "#8fe8a0", "glacier": "#e6fbff", "forge": "#ffb46a"}
-TITLE_COLOUR = {"serre": "#c8ffb0", "glacier": "#bff6ff", "forge": "#ffb46a"}
+FILM_DUST = {"serre": "#8fe8a0", "glacier": "#e6fbff", "forge": "#ffb46a", "archives": ARC.DUST}
+TITLE_COLOUR = {"serre": "#c8ffb0", "glacier": "#bff6ff", "forge": "#ffb46a", "archives": ARC.TITLE}
 
 
 def repaired(folder, upper=False):
-    """« réparée » (a feminine world) or « réparé »."""
+    """« est réparée » (a feminine world), « est réparé » or « sont réparées » (a plural one, PLURAL)."""
     word = "réparée" if FEMININE.get(folder, True) else "réparé"
+    word = ("sont " + word + "s") if folder in PLURAL else ("est " + word)
+    return word.upper() if upper else word
+
+
+def repaired_en(folder, upper=False):
+    """« is repaired » or « are repaired » (a plural world)."""
+    word = "are repaired" if folder in PLURAL else "is repaired"
     return word.upper() if upper else word
 
 
@@ -1515,14 +1560,14 @@ def write_film(spec, world):
         elif scene == "monde":
             shot["text"] = tr(fr % (name[0], calm[0][0].lower() + calm[0][1:]), en % (name[1], calm[1][0].lower() + calm[1][1:]))
         else:
-            shot["titles"] = [{"t": 0.8, "to": 6.6, "text": tr("%s EST %s" % (name[0].upper(), repaired(folder, True)), "%s IS REPAIRED" % name[1].upper()),
+            shot["titles"] = [{"t": 0.8, "to": 6.6, "text": tr("%s %s" % (name[0].upper(), repaired(folder, True)), "%s %s" % (name[1].upper(), repaired_en(folder, True))),
                                "subtitle": tr("Le portail du puits est ouvert", "The well's portal is open"),
                                "pos": [0.5, 0.36], "width": 0.84, "size": 60, "color": TITLE_COLOUR.get(folder, "#c8ffb0")}]
         shots.append(shot)
     film = {"format": "cosmic.film", "version": 1,
             "comment": "Written by tools/levelgen/raid_horloger.py: the film of a world of the Horloger repaired (docs/HORLOGER.md), played to "
                        "every player of an instance in the world at the step its repair reaches 100 %. Its scenes are in the file next to it.",
-            "boss": "horloger", "kind": "film", "title": tr("%s EST %s" % (name[0].upper(), repaired(folder, True)), "%s IS REPAIRED" % name[1].upper()),
+            "boss": "horloger", "kind": "film", "title": tr("%s %s" % (name[0].upper(), repaired(folder, True)), "%s %s" % (name[1].upper(), repaired_en(folder, True))),
             "color": colour, "accent": "#39f0d8", "music": "music/mecanisme_balancier.ogg",
             "scenes": "raids/horloger_%s_reparee_scenes.json" % folder, "shots": shots}
     tick = [{"sound": "sounds/story_tick.wav" if k % 2 == 0 else "sounds/story_tock.wav", "t": float(k), "volume": 0.35, "pitch": 1.0} for k in range(3)]
@@ -1612,14 +1657,16 @@ def world_catalog(spec, minutes, missions=()):
         if role == "mission":
             o["mission"] = mission
             o["weight"] = weight
-            # The ambushes it waits for (the gates between it and the well): the server refuses it before them.
+        if role in ("mission", "archive"):
+            # The ambushes it waits for (the gates between it and the well; a register, those of its wing under it): the server
+            # refuses it before them.
             o["ambushes"] = next((list(m["ambushes"]) for m in missions if m["id"] == oid), [])
         objectives.append(o)
-    done = repaired(spec.folder)
-    locks = {"repair": {"hint": tr("le portail s'ouvre quand %s est %s (toutes ses missions et ses embuscades)" % (spec.title, done),
-                                   "the portal opens once %s is repaired (all its missions and ambushes)" % spec.title_en),
-                        "message": tr("%s est %s : le portail du puits s'ouvre !" % (spec.title, done),
-                                      "%s is repaired: the well's portal opens!" % spec.title_en),
+    done, done_en = repaired(spec.folder), repaired_en(spec.folder)
+    locks = {"repair": {"hint": tr("le portail s'ouvre quand %s %s (toutes ses missions et ses embuscades)" % (spec.title, done),
+                                   "the portal opens once %s %s (all its missions and ambushes)" % (spec.title_en, done_en)),
+                        "message": tr("%s %s : le portail du puits s'ouvre !" % (spec.title, done),
+                                      "%s %s: the well's portal opens!" % (spec.title_en, done_en)),
                         "objective": tr("réparer %s (toutes ses missions)" % spec.title, "repair %s (all its missions)" % spec.title_en)}}
     return {"id": spec.id, "revision": WORLD_REVISIONS[spec.folder], "raid": "horloger", "branch": spec.part, "world": spec.folder,
 
@@ -1665,9 +1712,11 @@ FORGE_MAP_ROLES = {"magmaroth": "Magmaroth (lourd : marteau, ruée, gerbes de ma
                    "crucible_heart": "Cœur du Creuset (enraciné : coulées, gerbes)", "echo_crucible_heart": "Écho du Cœur du Creuset",
                    "pyrogyre": "Pyrogyre (volant : anneaux de feu)", "echo_pyrogyre": "Écho de Pyrogyre",
                    "forge_core": "Forgeron Primordial (volant : creusets, chaînes)", "echo_forge_core": "Écho du Forgeron Primordial"}
-MAP_OF = {"serre": (MAP_NAMES, MAP_ROLES), "glacier": (GLACIER_MAP_NAMES, GLACIER_MAP_ROLES), "forge": (FORGE_MAP_NAMES, FORGE_MAP_ROLES)}
+MAP_OF = {"serre": (MAP_NAMES, MAP_ROLES), "glacier": (GLACIER_MAP_NAMES, GLACIER_MAP_ROLES), "forge": (FORGE_MAP_NAMES, FORGE_MAP_ROLES),
+          "archives": (ARC.MAP_NAMES, ARC.MAP_ROLES)}
 # The colours of a world's overview: its rock, its ledges.
-MAP_COLOURS = {"serre": ((46, 92, 56), (120, 170, 96)), "glacier": ((58, 84, 128), (176, 214, 240)), "forge": ((86, 58, 50), (196, 150, 96))}
+MAP_COLOURS = {"serre": ((46, 92, 56), (120, 170, 96)), "glacier": ((58, 84, 128), (176, 214, 240)), "forge": ((86, 58, 50), (196, 150, 96)),
+               "archives": ARC.MAP_COLOURS}
 MARGIN = 34  # the overview's left margin (the floors' numbers)
 MAP_KINDS = {"carry": "Porter des pièces", "wind": "Remonter les clés", "hold": "Tenir les plaques", "defend": "Défendre la réparation"}
 
@@ -1758,6 +1807,25 @@ def overview(level, path, scale=3, folder="serre"):
         elif o["type"] == "pressure_plate":
             r_ = o["rect"]
             rect([r_[0], r_[1] - 16, r_[2], r_[3] + 16], fill=(57, 240, 216))
+    # The Archives (H16, H18): a suspended second (its room, outlined), its pages (steps while frozen), a register's room (its three
+    # mechanisms, its clock of the hours, its book).
+    seqs = raid.get("sequences", [])
+    for o in objs:
+        if o["type"] == "suspended_second":
+            rect(o["rect"], outline=(201, 212, 255), width=1)
+    for sq in seqs:
+        rect(sq["room"], fill=(52, 46, 84))
+        rect(sq["book"], fill=(244, 232, 200))
+    for o in objs:
+        if o["type"] == "suspended_page":
+            r_ = o["rect"]
+            rect([r_[0], r_[1] - 8, r_[2], r_[3] + 8], fill=(232, 236, 255))
+        elif o["type"] == "lever":
+            rect(o["rect"], fill=(255, 210, 122))
+        elif o["type"] == "hour_clock":
+            x0_, y0_ = to(o["rect"][0] / T, o["rect"][1] / T)
+            x1_, y1_ = to((o["rect"][0] + o["rect"][2]) / T, (o["rect"][1] + o["rect"][3]) / T)
+            d.ellipse([x0_, y0_, x1_ - 1, y1_ - 1], outline=(244, 232, 200), width=2)
     for o in objs:
         if o["type"] == "door":
             rect(o["rect"], fill=(255, 150, 120))
@@ -1865,8 +1933,10 @@ def overview(level, path, scale=3, folder="serre"):
                         k = next(x for x in objs if x["id"] == i)["props"]["enemy"]
                         if k in names:
                             counts[names[k]] = counts.get(names[k], 0) + 1
-            label("%s · %spoint de contrôle, embuscade (%d vagues), barrage" % (head, "boucle et vanne, " if loops else "", n), (x0, y + 2, x1, 0),
-                  (200, 160, 255))
+            room = "boucle et vanne, " if loops else ""
+            if any(sq["floor"] == f and sq["side"] == side for sq in seqs):
+                room = "registre, "
+            label("%s · %spoint de contrôle, embuscade (%d vagues), barrage" % (head, room, n), (x0, y + 2, x1, 0), (200, 160, 255))
             label("mini-boss : " + ", ".join("%d %s" % (cnt, k) for k, cnt in sorted(counts.items())), (x0, y + 18, x1, 0), (255, 210, 122), 11)
         else:
             way = up.get((f, side), "escalier" if f < len(tops) else "dernier étage")
@@ -1892,6 +1962,13 @@ def overview(level, path, scale=3, folder="serre"):
         rows += [((150, 226, 255), "glace qui glisse"), ((120, 200, 255), "champ temporel lent (H5 : tout y va deux fois moins vite)"),
                  ((230, 245, 255), "flocon porteur (H9 : il descend lentement, pointillés : sa chute)"),
                  ((255, 214, 120), "sablier gelé (H10 : frappé, il fige ennemis et tirs autour de lui)")]
+    if seqs:
+        rows += [((201, 212, 255), "seconde suspendue (H16) : tout s'y fige %.1f s toutes les %.1f s, sauf les joueurs"
+                  % (ARC.SECOND_FROZEN, ARC.SECOND_FROZEN + ARC.SECOND_RUNNING)),
+                 ((232, 236, 255), "page suspendue (H16) : une marche tant que le temps est figé"),
+                 ((52, 46, 84), "registre : le livre rejoue la séquence, ses 3 mécanismes à leurs heures ouvrent la porte"),
+                 ((244, 232, 200), "livre du registre ; cercle : horloge des heures (H18)"),
+                 ((255, 210, 122), "mécanisme du registre (levier)")]
     if loops:
         rows += [((150, 120, 255), "boucle (H11) : la salle revient à son départ toutes les %d s ; son écho de Nova (H12)" % LOOP_PERIOD),
                  ((57, 240, 216), "plaque de la vanne (H13) : un joueur et son écho ensemble l'ouvrent"),
@@ -1923,7 +2000,7 @@ def overview(level, path, scale=3, folder="serre"):
 
 # Each world with a map: its builder, the minutes of its guardian's fight as measured (docs/HORLOGER.md « Mesure »), the owner's
 # aim for the world with 8 players (the raid lasts two hours, its worlds shared by several groups).
-MAPPED = [(serre, 6.0, (40.0, 55.0)), (glacier, 6.0, (45.0, 55.0)), (forge, 6.0, (45.0, 55.0))]
+MAPPED = [(serre, 6.0, (40.0, 55.0)), (glacier, 6.0, (45.0, 55.0)), (forge, 6.0, (45.0, 55.0)), (archives, 6.0, (45.0, 55.0))]
 
 
 def main():
@@ -1933,7 +2010,7 @@ def main():
         minutes = {1: round(estimate_minutes(levels[1]), 1), 2: fight_minutes}
         assert lo <= minutes[1] <= hi, (spec.part, "for 8 players", minutes[1])
         print("%s : %.1f min pour 8 joueurs (modèle estimate_minutes), %d tuiles de large" % (spec.part, minutes[1], levels[1]["bounds"][2] // T))
-        cat = world_catalog(spec, minutes, levels[1]["metadata"]["raid"]["missions"])
+        cat = world_catalog(spec, minutes, levels[1]["metadata"]["raid"]["missions"] + levels[1]["metadata"]["raid"].get("sequences", []))
         check_world(cat, levels, spec.world)
         A.write_json(os.path.join(RAID_DIR, spec.folder, "branch.json"), cat)
         write_film(spec, next(w for w in WORLDS if w[0] == spec.part))

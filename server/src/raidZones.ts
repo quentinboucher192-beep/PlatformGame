@@ -574,15 +574,16 @@ export async function report(ctx: Ctx): Promise<Response> {
         if (world && (kind === "mission") !== isMission(world, obj.id)) return reject(kind === "mission" ? "pas une mission de ce monde" : "une mission se rapporte en « mission »");
         // Raid 2: a world's guardian falls by its shared health only (« world_boss »), never by an objective a game reports.
         if (world && (obj as { role?: string }).role === "gigaboss") return reject("le gardien ne tombe que par sa vie partagée (« world_boss »)");
-        if (kind === "mission" && world) {
-            // Raid 2: a mission waits for the ambushes before it (its gates): accepted for the world, or by this instance itself.
+        if (world) {
+            // Raid 2: a mission waits for the ambushes before it (its gates): accepted for the world, or by this instance itself; a
+            // register of the Archives Figées (role « archive ») too.
             const waits = world.objectives.find((o) => o.id === obj!.id)?.ambushes ?? [];
             if (waits.length) {
                 const own = await db.prepare("SELECT report_key FROM raid_accepted WHERE instance_id = ?1 AND report_key LIKE 'o:%'").bind(id).all<{ report_key: string }>();
                 const mine = maskOfIds(cat, own.results.map((r) => r.report_key.slice(2)));
                 const all = (mask | mine) >>> 0;
                 if (waits.some((a) => { const o = objectiveIn(cat, a); return !o || !isDone(all, o.index); }))
-                    return reject("mission avant ses embuscades : elles ne sont pas toutes vaincues");
+                    return reject(kind === "mission" ? "mission avant ses embuscades : elles ne sont pas toutes vaincues" : "objectif avant ses embuscades : elles ne sont pas toutes vaincues");
             }
         }
         // §42 (titan 17): the branch finished (its Gigaboss validated before the seven): its group's players spectate, nothing

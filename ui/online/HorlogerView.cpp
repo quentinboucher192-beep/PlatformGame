@@ -89,6 +89,127 @@ Rect pillOver(UIContext& ui, const Rect& over, const std::string& text, Color fi
     return box;
 }
 
+namespace {
+/// Les Archives Figées: a register's sketch (its book read now): the room as the book shows it, each mechanism where it
+/// stands with its rank and the hour of the clock it wants, its door opening after the third; the mechanism whose hour
+/// the room's clock shows now lit (the book follows the real clock). Placed over the book, off the HUD and the pills.
+void drawSketch(UIContext& ui, ResourceManager& res, const raid::RaidRun::SequenceView& v, const Rect& book, float clock) {
+    Renderer& r = ui.r();
+    const raid::SequenceRules& s = *v.rules;
+    const float pw = std::min(ui.s(250), ui.screenW() - ui.s(16)), ph = ui.s(150);
+    Rect box{};
+    bool placed = false;
+    for (const float y : {book.y - ui.s(16) - ph, book.bottom() + ui.s(12), book.y - ui.s(60) - ph}) {
+        box = {std::clamp(book.center().x - pw * 0.5f, ui.s(8), std::max(ui.s(8), ui.screenW() - ui.s(8) - pw)),
+               std::clamp(y, ui.s(8), std::max(ui.s(8), ui.screenH() - ui.s(8) - ph)), pw, ph};
+        bool free = true;
+        for (const Rect& o : gAvoid) free = free && !o.intersects(box.expanded(ui.s(2)));
+        for (const Rect& o : gDrawn) free = free && !o.intersects(box.expanded(ui.s(2)));
+        if (free) {
+            placed = true;
+            break;
+        }
+    }
+    if (!placed) return;
+    gDrawn.push_back(box);
+    markart::panel(r, res, box, ui.s(8));
+    // Its title (measured to the panel), then the page: the room.
+    const float pad = ui.s(10);
+    const std::string title = "Le registre se souvient";
+    const float tf = ui.fitFont(title, FontFace::Bold, 13, box.w - pad * 2.0f, 0.7f);
+    ui.label(ui.elide(title, FontFace::Bold, tf, box.w - pad * 2.0f), {box.center().x, box.y + pad + ui.s(7)}, tf, kGold, Align::Center, FontFace::Bold,
+             VAlign::Middle);
+    const Rect page{box.x + pad, box.y + pad + ui.s(18), box.w - pad * 2.0f, box.h - pad * 2.0f - ui.s(18)};
+    r.fillRect(page, Color{244, 232, 200, 40});
+    // The room's levers where they stand (x across the page, the ledge higher), the door at the page's right edge.
+    const Rect& room = s.room;
+    auto at = [&](const Rect& wr) {
+        const float fx = std::clamp((wr.center().x - room.x) / std::max(1.0f, room.w), 0.0f, 1.0f);
+        const float fy = std::clamp((wr.bottom() - room.y) / std::max(1.0f, room.h), 0.0f, 1.0f);
+        return Vec2{page.x + ui.s(22) + fx * (page.w - ui.s(56)), page.y + ui.s(30) + fy * (page.h - ui.s(36))};
+    };
+    const bool shut = !(v.hour >= v.hours[2] && v.hour <= std::min(12, v.hours[2] + 2));  // the book's door: open after the third hour
+    if (v.door.w > 0.0f) {
+        // At the page's edge on its side (one wing's room is the other's mirrored), clear of the levers' dials.
+        const Vec2 d = at(v.door);
+        const bool onLeft = v.door.center().x < room.center().x;
+        const Rect dr{onLeft ? page.x + ui.s(4) : page.right() - ui.s(12), std::max(page.y + ui.s(2), d.y - ui.s(30)), ui.s(8), ui.s(30)};
+        r.fillRect(shut ? dr : Rect{dr.x, dr.y, dr.w, ui.s(6)}, shut ? Color{150, 120, 90, 230} : Color{124, 240, 168, 230});
+    }
+    const float g = ui.s(24);
+    for (int i = 0; i < 3; ++i) {
+        const int lever = v.order[i];
+        if (lever < 0 || lever >= static_cast<int>(s.levers.size())) continue;
+        if (v.levers[lever].w <= 0.0f) continue;
+        const Vec2 p = at(v.levers[lever]);
+        const bool now = v.hour == v.hours[i];
+        const Color tint = now ? kGold : Color{200, 210, 240, 255};
+        markart::sprite(r, res, "raid_mark_seals", now ? "lever_on" : "lever_off", {p.x - g * 0.4f, p.y - g * 0.8f, g * 0.8f, g * 0.8f}, clock, 1.0f);
+        markart::dial(r, res, {p.x - g * 0.5f, p.y - g * 0.8f - g - ui.s(2), g, g}, 0.0f, static_cast<float>(v.hours[i]) / 12.0f * 6.2831853f, tint,
+                      now ? 1.0f : 0.2f);
+        // Its rank, in a disk beside its dial.
+        const Vec2 c{p.x + g * 0.62f + ui.s(4), p.y - g * 0.8f - g * 0.5f - ui.s(2)};
+        r.fillCircle(c, ui.s(8), now ? Color{120, 84, 20, 240} : Color{30, 34, 60, 240});
+        r.drawCircle(c, ui.s(8), tint, 1.5f);
+        ui.label(std::to_string(i + 1), c, 12, tint, Align::Center, FontFace::Bold, VAlign::Middle);
+    }
+}
+}  // namespace
+
+void drawRegisters(UIContext& ui, ResourceManager& res, const raid::RaidRun& run, const GameWorld& w, const WorldView& view, float clock) {
+    (void)w;  // the run's view says where its levers and its door stand
+    Renderer& r = ui.r();
+    const raid::ZoneRules& rules = run.rules();
+    for (size_t k = 0; k < rules.sequences.size(); ++k) {
+        const raid::RaidRun::SequenceView v = run.sequence(k);
+        if (!v.rules) continue;
+        const raid::SequenceRules& s = *v.rules;
+        const Rect room = view.toScreen(s.room);
+        if (!onScreen(ui, room)) continue;
+        // The book on its lectern: open (two of the Archives' frozen pages, assets/animations/bibliothecaire_fx.json), lit while
+        // someone reads it, its pages turning then.
+        // Open on its lectern's slope (tools/levelgen/raid_archives.py: the panel, half the book's place wide and high, stands a
+        // third of the way into it): under its top edge, so below the name of whoever reads it there.
+        const float cx = s.book.x + s.book.w / 3.0f, top = s.book.bottom() - s.book.w * 0.5f;
+        const Rect pages = view.toScreen(Rect{cx - s.book.w * 0.3f, top + 1.0f, s.book.w * 0.6f, s.book.w * 0.16f});
+        r.drawGlow(pages.center(), pages.w * (v.reading ? 0.9f : 0.5f), Color{244, 232, 200, static_cast<uint8_t>(v.reading ? 120 : 50)});
+        const Rect left{pages.x, pages.y, pages.w * 0.5f, pages.h}, right{pages.center().x, pages.y, pages.w * 0.5f, pages.h};
+        clip(res, r, "animations/bibliothecaire_fx.json", "page_figee", left, v.reading ? clock : 0.0f, 6.0f, Color{255, 246, 226, 255});
+        clip(res, r, "animations/bibliothecaire_fx.json", "page_figee", right, v.reading ? clock + 0.4f : 0.0f, 6.0f, Color{255, 246, 226, 255});
+        const bool shown = (v.reading != 0 || v.shared) && !v.open;
+        const bool jammed = v.sinceWrong < 180;  // 1.5 s at 120 Hz: the levers flash red
+        for (int i = 0; i < 3; ++i) {
+            const int lever = v.order[i];
+            if (lever < 0 || lever >= static_cast<int>(s.levers.size())) continue;
+            if (v.levers[lever].w <= 0.0f) continue;
+            const Rect lr = view.toScreen(v.levers[lever]);
+            const bool done = v.open || i < v.step;
+            if (jammed) r.drawGlow(lr.center(), lr.w * 1.6f, Color{255, 96, 96, 120});
+            if (done) r.drawGlow(lr.center(), lr.w * 1.2f, Color{124, 240, 168, 110});
+            if (!shown) continue;
+            const bool now = i == v.step && v.hour == v.hours[i];
+            if (now) r.drawGlow(lr.center(), lr.w * 2.2f, Color{255, 210, 122, 170});
+            // Over it: the hour it wants (a dial), its rank beside it.
+            const float d = std::max(ui.s(18), std::min(ui.s(30), lr.w * 1.6f));
+            const Rect dial{lr.center().x - d * 0.5f, lr.y - ui.s(6) - d, d, d};
+            const Color tint = done ? kGreen : now ? kGold : Color{200, 210, 240, 255};
+            markart::dial(r, res, dial, 0.0f, static_cast<float>(v.hours[i]) / 12.0f * 6.2831853f, tint, now ? 1.0f : 0.25f);
+            const Vec2 c{dial.right() + ui.s(9), dial.center().y};
+            r.fillCircle(c, ui.s(8), Color{30, 34, 60, 235});
+            r.drawCircle(c, ui.s(8), tint, 1.5f);
+            ui.label(std::to_string(i + 1), c, 12, tint, Align::Center, FontFace::Bold, VAlign::Middle);
+        }
+        if (v.reading) drawSketch(ui, res, v, view.toScreen(s.book), clock);
+        if (v.open) continue;
+        if (v.door.w <= 0.0f) continue;
+        const Rect dr = view.toScreen(v.door);
+        const std::string text = v.shared ? std::string("Transcrit par un autre groupe : chaque levier à son heure")
+                                 : v.reading ? "Mécanisme " + std::to_string(v.step + 1) + " sur 3 : chaque levier à son heure"
+                                             : std::string("Porte du registre : lisez le livre du pupitre");
+        pillOver(ui, dr, text, Color{16, 22, 46, 225}, v.shared ? kGreen : kGold);
+    }
+}
+
 void drawWorld(UIContext& ui, ResourceManager& res, const raid::RaidRun& run, const GameWorld& w, const WorldView& view, float clock) {
     gDrawn.clear();
     const raid::ZoneRules& rules = run.rules();
@@ -143,6 +264,7 @@ void drawWorld(UIContext& ui, ResourceManager& res, const raid::RaidRun& run, co
             pillOver(ui, sr, "Portail fermé · réparation " + std::to_string(run.repair()) + " %", Color{24, 16, 40, 225}, kViolet);
         }
     }
+    drawRegisters(ui, res, run, w, view, clock);
     if (!ms) return;
     // ------------------------------------------------------------------ the missions
     for (size_t k = 0; k < rules.missions.size() && k < ms->states().size(); ++k) {
@@ -317,6 +439,14 @@ std::vector<raidhud::Line> missionLines(const raid::RaidRun& run, const GameWorl
         else
             out.push_back({std::to_string(static_cast<int>(v.progress * 100.0f)) + " %", i18n::keep(i18n::tr(name) + " · " + i18n::tr(v.count)),
                            Color{255, 176, 74, 255}});
+    }
+    // Les Archives Figées: their registers (not missions: the way on along their wing).
+    for (size_t k = 0; k < rules.sequences.size(); ++k) {
+        const raid::RaidRun::SequenceView v = run.sequence(k);
+        if (!v.rules) continue;
+        if (v.open) out.push_back({"OK", "Registre ouvert", kGreen});
+        else if (v.shared) out.push_back({std::to_string(v.step) + " / 3", "Registre : transcrit par un autre groupe, chaque levier à son heure", kGreen});
+        else out.push_back({std::to_string(v.step) + " / 3", "Registre : lire son livre, puis chaque levier à son heure", Color{255, 176, 74, 255}});
     }
     return out;
 }

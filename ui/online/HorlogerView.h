@@ -25,6 +25,9 @@ namespace horlogerview {
 
 /// The world's missions, its well and its portal over the world (under the HUD).
 void drawWorld(UIContext& ui, ResourceManager& res, const raid::RaidRun& run, const GameWorld& w, const WorldView& view, float clock);
+/// Les Archives Figées: their registers (drawWorld draws them): the book on its lectern, the sketch it shows while someone
+/// reads it, each lever's rank and hour (while it is read, or for good once another group transcribed it), its door's pill.
+void drawRegisters(UIContext& ui, ResourceManager& res, const raid::RaidRun& run, const GameWorld& w, const WorldView& view, float clock);
 
 /// The HUD's repair bar (in the place of the shared health of a boss: Paramètres › HUD › « Raids »): the world's repair for
 /// every group (gold: done by the others, green: by this group), its title, its missions and its boss on the line under it.

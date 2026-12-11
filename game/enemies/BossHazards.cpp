@@ -149,6 +149,7 @@ void BossHazards::addIce(GameWorld& w, uint32_t owner, const Rect& area, float g
     ice.area = area;
     ice.time = seconds;
     grip = std::clamp(grip, 0.05f, 1.0f);
+    ice.grip = grip;
     for (const Collider& c : w.physics().colliders()) {
         if (!c.enabled || c.id == 0) continue;
         if (c.kind != ColliderKind::Solid && c.kind != ColliderKind::OneWay) continue;
@@ -158,7 +159,13 @@ void BossHazards::addIce(GameWorld& w, uint32_t owner, const Rect& area, float g
         if (r - l < 8.0f) continue;
         Collider* m = w.physics().get(c.id);
         if (!m) continue;
-        ice.saved.push_back({c.id, m->friction});
+        // 2.134: a surface another frost holds already: its own grip is the one that frost saved (it saved the frozen grip, and
+        // gave it back for ever when it melted after the other: Aurorax and its echo in one wave, the Horloger's raids).
+        float own = m->friction;
+        for (const Ice& o : ice_)
+            for (const auto& [id, f] : o.saved)
+                if (id == c.id) own = f;
+        ice.saved.push_back({c.id, own});
         m->friction = std::min(m->friction, grip);
         ice.tops.push_back({l, c.box.y, r - l, 4.0f});
     }
@@ -203,8 +210,19 @@ void BossHazards::addWall(GameWorld& w, uint32_t owner, const Rect& rect, float 
 
 void BossHazards::restore(GameWorld& w, Ice& ice) {
     // Back to each surface's own grip (in reverse: overlapping frosts unwind cleanly).
-    for (auto it = ice.saved.rbegin(); it != ice.saved.rend(); ++it)
-        if (Collider* c = w.physics().get(it->first)) c->friction = it->second;
+    // 2.134: unless another frost still holds it — then its grip, the surface's own once the last one melts (whatever order
+    // they melt in).
+    ice.time = std::min(ice.time, 0.0f);  // melted: no longer one that holds a surface
+    for (auto it = ice.saved.rbegin(); it != ice.saved.rend(); ++it) {
+        Collider* c = w.physics().get(it->first);
+        if (!c) continue;
+        float grip = it->second;
+        for (const Ice& o : ice_)
+            if (&o != &ice && o.time > 0.0f)
+                for (const auto& [id, f] : o.saved)
+                    if (id == it->first) grip = std::min(grip, o.grip);
+        c->friction = grip;
+    }
     ice.saved.clear();
 }
 

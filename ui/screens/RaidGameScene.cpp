@@ -396,6 +396,7 @@ public:
                          g_.settings.graphics.particleQuality == 0 ? 0.4f : g_.settings.graphics.particleQuality == 1 ? 0.7f : 1.0f};
         ownRun_ = std::make_unique<raid::RaidRun>(ws, *branch_, go.players);
         ownRun_->setDifficulty(difficulty);  // titan 13: the same on every computer of the instance
+        ownRun_->setSeed(static_cast<uint32_t>(go.seed ^ (go.seed >> 32)));  // Archives: the registers' sequences (the GO's)
         run_ = ownRun_.get();
         watchedRun_ = nullptr;  // 2.75.5: a new run: what it holds once caught up is no news
         run_->setCameraFollow(watchSeat_ >= 0 ? watchSeat_ : local_);  // 2.75: a spectator follows the player watched
