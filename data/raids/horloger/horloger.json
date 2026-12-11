@@ -93,9 +93,11 @@
  ],
  "final": {
   "id": "horloger_montee",
+  "dir": "montee",
+  "open": true,
   "name": "La Montée vers l'atelier",
   "description": "Un parcours sans embuscade jusqu'à l'atelier de l'Horloger, ouvert quand les six gardiens sont tombés.",
-  "sealed": "La Montée vers l'atelier — prochaine version"
+  "sealed": "La Montée vers l'atelier — scellée jusqu'à la chute des six gardiens"
  },
  "innomme": {
   "name": "L'Innommé",

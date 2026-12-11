@@ -564,7 +564,7 @@ ZoneRules parseZoneRules(const LevelData& level, const Branch& b) {
     }
     for (const auto& c : raid.value("checkpoints", Json::array()))
         if (c.is_string()) z.checkpoints.push_back(c.get<std::string>());
-    // Raid 2 (docs/HORLOGER.md §16): its floors. A floor holds its room and the slab it stands on (two tiles under its
+    // Raid 2 (docs/HORLOGER.md §17): its floors. A floor holds its room and the slab it stands on (two tiles under its
     // top), so the limit between a floor and the one under it is the bottom of its slab.
     const Json grid = raid.value("grid", Json());
     if (grid.is_object()) {

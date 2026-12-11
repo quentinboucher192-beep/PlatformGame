@@ -1,0 +1,4836 @@
+{
+ "format": "cosmic.film_scenes",
+ "version": 1,
+ "comment": "Written by tools/levelgen/raid_montee.py (write_films): the scenes of the films of the end of raid 2. Never edit by hand.",
+ "scenes": {
+  "atelier_dos": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 6.0,
+   "backdrop": "#05060c",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      280.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 6.0,
+     "pos": [
+      480.0,
+      286.0
+     ],
+     "zoom": 1.12
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_deep.wav",
+     "t": 0.0,
+     "volume": 0.22,
+     "fade": 0.6,
+     "loop": true
+    }
+   ],
+   "elements": [
+    {
+     "id": "mur",
+     "layer": "stories/horloger/horloges.png",
+     "depth": 0.3,
+     "drift": [
+      -2.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        -40.0
+       ],
+       "scale": 2.25,
+       "alpha": 0.8
+      }
+     ]
+    },
+    {
+     "id": "horloge0",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.45,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        70.0,
+        150.0
+       ],
+       "scale": 1.5,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.0
+      }
+     ]
+    },
+    {
+     "id": "horloge1",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.47000000000000003,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        188.0,
+        176.0
+       ],
+       "scale": 1.7,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.11
+      }
+     ]
+    },
+    {
+     "id": "horloge2",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.49,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        306.0,
+        150.0
+       ],
+       "scale": 1.9,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.22
+      }
+     ]
+    },
+    {
+     "id": "horloge3",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.45,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        424.0,
+        176.0
+       ],
+       "scale": 1.5,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.33
+      }
+     ]
+    },
+    {
+     "id": "horloge4",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.47000000000000003,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        542.0,
+        150.0
+       ],
+       "scale": 1.7,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.44
+      }
+     ]
+    },
+    {
+     "id": "horloge5",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.49,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        660.0,
+        176.0
+       ],
+       "scale": 1.9,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.55
+      }
+     ]
+    },
+    {
+     "id": "horloge6",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.45,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        778.0,
+        150.0
+       ],
+       "scale": 1.5,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.66
+      }
+     ]
+    },
+    {
+     "id": "horloge7",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.47000000000000003,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        896.0,
+        176.0
+       ],
+       "scale": 1.7,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.77
+      }
+     ]
+    },
+    {
+     "id": "lampe",
+     "glow": "#ffd8a0",
+     "radius": 300.0,
+     "depth": 0.55,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        300.0
+       ],
+       "alpha": 0.55
+      }
+     ],
+     "pulse": [
+      0.08,
+      3.0
+     ]
+    },
+    {
+     "id": "etabli",
+     "layer": "stories/horloger/etabli.png",
+     "depth": 0.6,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -10.0,
+        430.0
+       ],
+       "scale": 2.05
+      }
+     ]
+    },
+    {
+     "id": "horloger",
+     "sprite": "animations/stories/horloger_vieil_homme.json",
+     "depth": 0.9,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        560.0
+       ],
+       "scale": 1.45,
+       "alpha": 1.0,
+       "clip": "immobile"
+      },
+      {
+       "t": 0.0,
+       "alpha": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 0.1,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "poussiere",
+     "particles": "dust",
+     "color": "#ffd27a",
+     "area": [
+      80.0,
+      60.0,
+      800.0,
+      420.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.35
+      }
+     ]
+    }
+   ]
+  },
+  "atelier_profil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 6.0,
+   "backdrop": "#05060c",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      280.0
+     ],
+     "zoom": 1.12,
+     "ease": "linear"
+    },
+    {
+     "t": 6.0,
+     "pos": [
+      480.0,
+      286.0
+     ],
+     "zoom": 1.25
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_deep.wav",
+     "t": 0.0,
+     "volume": 0.22,
+     "fade": 0.6,
+     "loop": true
+    }
+   ],
+   "elements": [
+    {
+     "id": "mur",
+     "layer": "stories/horloger/horloges.png",
+     "depth": 0.3,
+     "drift": [
+      -2.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        -40.0
+       ],
+       "scale": 2.25,
+       "alpha": 0.8
+      }
+     ]
+    },
+    {
+     "id": "horloge0",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.45,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        70.0,
+        150.0
+       ],
+       "scale": 1.5,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.0
+      }
+     ]
+    },
+    {
+     "id": "horloge1",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.47000000000000003,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        188.0,
+        176.0
+       ],
+       "scale": 1.7,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.11
+      }
+     ]
+    },
+    {
+     "id": "horloge2",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.49,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        306.0,
+        150.0
+       ],
+       "scale": 1.9,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.22
+      }
+     ]
+    },
+    {
+     "id": "horloge3",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.45,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        424.0,
+        176.0
+       ],
+       "scale": 1.5,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.33
+      }
+     ]
+    },
+    {
+     "id": "horloge4",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.47000000000000003,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        542.0,
+        150.0
+       ],
+       "scale": 1.7,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.44
+      }
+     ]
+    },
+    {
+     "id": "horloge5",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.49,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        660.0,
+        176.0
+       ],
+       "scale": 1.9,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.55
+      }
+     ]
+    },
+    {
+     "id": "horloge6",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.45,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        778.0,
+        150.0
+       ],
+       "scale": 1.5,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.66
+      }
+     ]
+    },
+    {
+     "id": "horloge7",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.47000000000000003,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        896.0,
+        176.0
+       ],
+       "scale": 1.7,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.77
+      }
+     ]
+    },
+    {
+     "id": "lampe",
+     "glow": "#ffd8a0",
+     "radius": 300.0,
+     "depth": 0.55,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        300.0
+       ],
+       "alpha": 0.55
+      }
+     ],
+     "pulse": [
+      0.08,
+      3.0
+     ]
+    },
+    {
+     "id": "etabli",
+     "layer": "stories/horloger/etabli.png",
+     "depth": 0.6,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -10.0,
+        430.0
+       ],
+       "scale": 2.05
+      }
+     ]
+    },
+    {
+     "id": "dos",
+     "sprite": "animations/stories/horloger_vieil_homme.json",
+     "depth": 0.9,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        560.0
+       ],
+       "scale": 1.45,
+       "alpha": 1.0,
+       "clip": "immobile"
+      },
+      {
+       "t": 0.6,
+       "alpha": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.6,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "profil",
+     "sprite": "animations/stories/horloger_vieil_homme_profil.json",
+     "depth": 0.9,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        528.0
+       ],
+       "scale": 1.22,
+       "alpha": 0.0,
+       "clip": "immobile"
+      },
+      {
+       "t": 0.6,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.6,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "poussiere",
+     "particles": "dust",
+     "color": "#ffd27a",
+     "area": [
+      80.0,
+      60.0,
+      800.0,
+      420.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.35
+      }
+     ]
+    }
+   ]
+  },
+  "atelier_silence": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 3.0,
+   "backdrop": "#05060c",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      280.0
+     ],
+     "zoom": 1.25,
+     "ease": "linear"
+    },
+    {
+     "t": 3.0,
+     "pos": [
+      480.0,
+      286.0
+     ],
+     "zoom": 1.3
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 0.5,
+     "volume": 0.3,
+     "pitch": 0.8
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 1.5,
+     "volume": 0.3,
+     "pitch": 0.8
+    }
+   ],
+   "elements": [
+    {
+     "id": "mur",
+     "layer": "stories/horloger/horloges.png",
+     "depth": 0.3,
+     "drift": [
+      -2.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        -40.0
+       ],
+       "scale": 2.25,
+       "alpha": 0.8
+      }
+     ]
+    },
+    {
+     "id": "horloge0",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.45,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        70.0,
+        150.0
+       ],
+       "scale": 1.5,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.0
+      }
+     ]
+    },
+    {
+     "id": "horloge1",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.47000000000000003,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        188.0,
+        176.0
+       ],
+       "scale": 1.7,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.11
+      }
+     ]
+    },
+    {
+     "id": "horloge2",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.49,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        306.0,
+        150.0
+       ],
+       "scale": 1.9,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.22
+      }
+     ]
+    },
+    {
+     "id": "horloge3",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.45,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        424.0,
+        176.0
+       ],
+       "scale": 1.5,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.33
+      }
+     ]
+    },
+    {
+     "id": "horloge4",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.47000000000000003,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        542.0,
+        150.0
+       ],
+       "scale": 1.7,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.44
+      }
+     ]
+    },
+    {
+     "id": "horloge5",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.49,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        660.0,
+        176.0
+       ],
+       "scale": 1.9,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.55
+      }
+     ]
+    },
+    {
+     "id": "horloge6",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.45,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        778.0,
+        150.0
+       ],
+       "scale": 1.5,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.66
+      }
+     ]
+    },
+    {
+     "id": "horloge7",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.47000000000000003,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        896.0,
+        176.0
+       ],
+       "scale": 1.7,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.77
+      }
+     ]
+    },
+    {
+     "id": "lampe",
+     "glow": "#ffd8a0",
+     "radius": 300.0,
+     "depth": 0.55,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        300.0
+       ],
+       "alpha": 0.4
+      }
+     ],
+     "pulse": [
+      0.08,
+      3.0
+     ]
+    },
+    {
+     "id": "etabli",
+     "layer": "stories/horloger/etabli.png",
+     "depth": 0.6,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -10.0,
+        430.0
+       ],
+       "scale": 2.05
+      }
+     ]
+    },
+    {
+     "id": "profil",
+     "sprite": "animations/stories/horloger_vieil_homme_profil.json",
+     "depth": 0.9,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        528.0
+       ],
+       "scale": 1.22,
+       "alpha": 1.0,
+       "clip": "immobile"
+      },
+      {
+       "t": 0.0,
+       "alpha": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 0.1,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "poussiere",
+     "particles": "dust",
+     "color": "#ffd27a",
+     "area": [
+      80.0,
+      60.0,
+      800.0,
+      420.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.35
+      }
+     ]
+    }
+   ]
+  },
+  "fenetre": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 8.0,
+   "backdrop": "#05060c",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      280.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 8.0,
+     "pos": [
+      480.0,
+      286.0
+     ],
+     "zoom": 1.08
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_deep.wav",
+     "t": 0.0,
+     "volume": 0.22,
+     "fade": 0.6,
+     "loop": true
+    }
+   ],
+   "elements": [
+    {
+     "id": "mur",
+     "layer": "stories/horloger/horloges.png",
+     "depth": 0.3,
+     "drift": [
+      -2.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        -40.0
+       ],
+       "scale": 2.25,
+       "alpha": 0.8
+      }
+     ]
+    },
+    {
+     "id": "horloge0",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.45,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        70.0,
+        150.0
+       ],
+       "scale": 1.5,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.0
+      }
+     ]
+    },
+    {
+     "id": "horloge1",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.47000000000000003,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        188.0,
+        176.0
+       ],
+       "scale": 1.7,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.11
+      }
+     ]
+    },
+    {
+     "id": "horloge2",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.49,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        306.0,
+        150.0
+       ],
+       "scale": 1.9,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.22
+      }
+     ]
+    },
+    {
+     "id": "horloge3",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.45,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        424.0,
+        176.0
+       ],
+       "scale": 1.5,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.33
+      }
+     ]
+    },
+    {
+     "id": "horloge4",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.47000000000000003,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        542.0,
+        150.0
+       ],
+       "scale": 1.7,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.44
+      }
+     ]
+    },
+    {
+     "id": "horloge5",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.49,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        660.0,
+        176.0
+       ],
+       "scale": 1.9,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.55
+      }
+     ]
+    },
+    {
+     "id": "horloge6",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.45,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        778.0,
+        150.0
+       ],
+       "scale": 1.5,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.66
+      }
+     ]
+    },
+    {
+     "id": "horloge7",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.47000000000000003,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        896.0,
+        176.0
+       ],
+       "scale": 1.7,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.77
+      }
+     ]
+    },
+    {
+     "id": "lampe",
+     "glow": "#ffd8a0",
+     "radius": 300.0,
+     "depth": 0.55,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        300.0
+       ],
+       "alpha": 0.55
+      }
+     ],
+     "pulse": [
+      0.08,
+      3.0
+     ]
+    },
+    {
+     "id": "etabli",
+     "layer": "stories/horloger/etabli.png",
+     "depth": 0.6,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -10.0,
+        430.0
+       ],
+       "scale": 2.05
+      }
+     ]
+    },
+    {
+     "id": "profil",
+     "sprite": "animations/stories/horloger_vieil_homme_profil.json",
+     "depth": 0.9,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        300.0,
+        528.0
+       ],
+       "scale": 1.22,
+       "alpha": 1.0,
+       "clip": "tend"
+      },
+      {
+       "t": 0.0,
+       "alpha": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 0.1,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "bras",
+     "sprite": "animations/stories/horloger_vieil_homme_profil.json",
+     "depth": 0.9,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        300.0,
+        528.0
+       ],
+       "scale": 1.22,
+       "alpha": 0.0,
+       "clip": "tendu"
+      },
+      {
+       "t": 1.2,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.8,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "fenetre_lueur",
+     "sprite": "animations/stories/horloger_dechirure_lueur.json",
+     "depth": 0.95,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        640.0,
+        270.0
+       ],
+       "scale": 1.9,
+       "alpha": 0.0,
+       "clip": "ouverture"
+      },
+      {
+       "t": 1.6,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.8
+      }
+     ]
+    },
+    {
+     "id": "fenetre",
+     "sprite": "animations/stories/horloger_dechirure.json",
+     "depth": 0.97,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        640.0,
+        270.0
+       ],
+       "scale": 1.9,
+       "alpha": 0.0,
+       "clip": "ouverture"
+      },
+      {
+       "t": 1.6,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.2,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "silhouette",
+     "sprite": "animations/innomme.json",
+     "depth": 0.99,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        640.0,
+        470.0
+       ],
+       "scale": 0.95,
+       "alpha": 0.0,
+       "clip": "idle"
+      },
+      {
+       "t": 2.6,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 5.0,
+       "alpha": 0.9
+      }
+     ],
+     "tint": "#2a2050"
+    },
+    {
+     "id": "fragment0",
+     "glow": "#7fe08a",
+     "radius": 46.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        640.0,
+        180.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 4.0,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 5.2,
+       "alpha": 0.55
+      }
+     ],
+     "pulse": [
+      0.3,
+      1.6,
+      0.0
+     ]
+    },
+    {
+     "id": "fragment1",
+     "glow": "#9ff6ff",
+     "radius": 46.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        769.9,
+        240.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 4.0,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 5.2,
+       "alpha": 0.55
+      }
+     ],
+     "pulse": [
+      0.3,
+      1.8,
+      0.3
+     ]
+    },
+    {
+     "id": "fragment2",
+     "glow": "#ffb46a",
+     "radius": 46.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        769.9,
+        360.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 4.0,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 5.2,
+       "alpha": 0.55
+      }
+     ],
+     "pulse": [
+      0.3,
+      2.0,
+      0.6
+     ]
+    },
+    {
+     "id": "fragment3",
+     "glow": "#c89cff",
+     "radius": 46.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        640.0,
+        420.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 4.0,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 5.2,
+       "alpha": 0.55
+      }
+     ],
+     "pulse": [
+      0.3,
+      2.2,
+      0.8999999999999999
+     ]
+    },
+    {
+     "id": "fragment4",
+     "glow": "#d8dce6",
+     "radius": 46.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        510.1,
+        360.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 4.0,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 5.2,
+       "alpha": 0.55
+      }
+     ],
+     "pulse": [
+      0.3,
+      2.4000000000000004,
+      1.2
+     ]
+    },
+    {
+     "id": "fragment5",
+     "glow": "#ffe9a8",
+     "radius": 46.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        510.1,
+        240.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 4.0,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 5.2,
+       "alpha": 0.55
+      }
+     ],
+     "pulse": [
+      0.3,
+      2.6,
+      1.5
+     ]
+    },
+    {
+     "id": "poussiere",
+     "particles": "dust",
+     "color": "#ffd27a",
+     "area": [
+      80.0,
+      60.0,
+      800.0,
+      420.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.35
+      }
+     ]
+    }
+   ]
+  },
+  "dome": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 7.0,
+   "backdrop": "#04040a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      280.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 7.0,
+     "pos": [
+      480.0,
+      270.0
+     ],
+     "zoom": 1.18
+    }
+   ],
+   "flash": [
+    {
+     "t": 4.6,
+     "in": 0.1,
+     "out": 0.8,
+     "color": "#c8a0ff",
+     "alpha": 0.3
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_space.wav",
+     "t": 0.0,
+     "volume": 0.25,
+     "fade": 0.6,
+     "loop": true
+    },
+    {
+     "sound": "sounds/story_glow.wav",
+     "t": 1.0,
+     "volume": 0.35,
+     "pitch": 0.8
+    },
+    {
+     "sound": "sounds/story_tear.wav",
+     "t": 4.4,
+     "volume": 0.6,
+     "pitch": 0.8
+    }
+   ],
+   "elements": [
+    {
+     "id": "etoiles",
+     "layer": "stories/horloger/etoiles.png",
+     "depth": 0.2,
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        -40.0
+       ],
+       "scale": 2.25,
+       "alpha": 0.7
+      }
+     ]
+    },
+    {
+     "id": "regard",
+     "sprite": "animations/stories/horloger_regard.json",
+     "depth": 0.4,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        170.0
+       ],
+       "scale": 2.4,
+       "alpha": 0.0,
+       "clip": "ouvre"
+      },
+      {
+       "t": 2.5,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 5.0,
+       "alpha": 0.5
+      }
+     ]
+    },
+    {
+     "id": "dome",
+     "sprite": "animations/stories/horloger_dome.json",
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        330.0
+       ],
+       "scale": 2.6,
+       "clip": "allume"
+      },
+      {
+       "t": 2.0,
+       "clip": "vacille"
+      },
+      {
+       "t": 4.5,
+       "clip": "eteint"
+      }
+     ]
+    },
+    {
+     "id": "faille",
+     "sprite": "animations/stories/horloger_dechirure.json",
+     "depth": 0.85,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        320.0
+       ],
+       "scale": 1.6,
+       "alpha": 0.0,
+       "clip": "faille_ouverture"
+      },
+      {
+       "t": 4.4,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.8,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "poussiere",
+     "particles": "dust",
+     "color": "#d6a8ff",
+     "area": [
+      200.0,
+      120.0,
+      560.0,
+      360.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  "sortie": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 8.0,
+   "backdrop": "#030308",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      300.0
+     ],
+     "zoom": 1.15,
+     "ease": "out"
+    },
+    {
+     "t": 8.0,
+     "pos": [
+      480.0,
+      270.0
+     ],
+     "zoom": 1.0
+    }
+   ],
+   "flash": [
+    {
+     "t": 2.0,
+     "in": 0.1,
+     "out": 1.0,
+     "color": "#ffffff",
+     "alpha": 0.35
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_gong.wav",
+     "t": 2.0,
+     "volume": 0.8,
+     "duck": true,
+     "pitch": 0.6
+    },
+    {
+     "sound": "sounds/story_amb_deep.wav",
+     "t": 0.0,
+     "volume": 0.3,
+     "fade": 0.6,
+     "loop": true
+    }
+   ],
+   "elements": [
+    {
+     "id": "etoiles",
+     "layer": "stories/horloger/etoiles.png",
+     "depth": 0.2,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        -40.0
+       ],
+       "scale": 2.25,
+       "alpha": 0.6
+      }
+     ]
+    },
+    {
+     "id": "ombre",
+     "glow": "#2a1d50",
+     "radius": 520.0,
+     "depth": 0.4,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        300.0
+       ],
+       "alpha": 0.8
+      }
+     ]
+    },
+    {
+     "id": "innomme",
+     "sprite": "animations/innomme.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        760.0
+       ],
+       "scale": 1.45,
+       "alpha": 0.0,
+       "clip": "roar"
+      },
+      {
+       "t": 0.4,
+       "alpha": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.4,
+       "pos": [
+        480.0,
+        560.0
+       ],
+       "ease": "out"
+      },
+      {
+       "t": 4.0,
+       "clip": "idle"
+      }
+     ]
+    },
+    {
+     "id": "fragment0",
+     "glow": "#7fe08a",
+     "radius": 46.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        116.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.5999999999999996,
+       "alpha": 0.65
+      }
+     ],
+     "pulse": [
+      0.3,
+      1.6,
+      0.0
+     ]
+    },
+    {
+     "id": "fragment1",
+     "glow": "#9ff6ff",
+     "radius": 46.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        679.2,
+        208.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.5999999999999996,
+       "alpha": 0.65
+      }
+     ],
+     "pulse": [
+      0.3,
+      1.8,
+      0.3
+     ]
+    },
+    {
+     "id": "fragment2",
+     "glow": "#ffb46a",
+     "radius": 46.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        679.2,
+        392.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.5999999999999996,
+       "alpha": 0.65
+      }
+     ],
+     "pulse": [
+      0.3,
+      2.0,
+      0.6
+     ]
+    },
+    {
+     "id": "fragment3",
+     "glow": "#c89cff",
+     "radius": 46.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        484.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.5999999999999996,
+       "alpha": 0.65
+      }
+     ],
+     "pulse": [
+      0.3,
+      2.2,
+      0.8999999999999999
+     ]
+    },
+    {
+     "id": "fragment4",
+     "glow": "#d8dce6",
+     "radius": 46.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        280.8,
+        392.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.5999999999999996,
+       "alpha": 0.65
+      }
+     ],
+     "pulse": [
+      0.3,
+      2.4000000000000004,
+      1.2
+     ]
+    },
+    {
+     "id": "fragment5",
+     "glow": "#ffe9a8",
+     "radius": 46.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        280.8,
+        208.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.5999999999999996,
+       "alpha": 0.65
+      }
+     ],
+     "pulse": [
+      0.3,
+      2.6,
+      1.5
+     ]
+    },
+    {
+     "id": "poussiere",
+     "particles": "dust",
+     "color": "#bff6ff",
+     "area": [
+      120.0,
+      60.0,
+      720.0,
+      420.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.4
+      }
+     ]
+    }
+   ]
+  },
+  "recul": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 7.0,
+   "backdrop": "#04040a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      280.0
+     ],
+     "zoom": 1.1,
+     "ease": "linear"
+    },
+    {
+     "t": 7.0,
+     "pos": [
+      480.0,
+      270.0
+     ],
+     "zoom": 1.0
+    }
+   ],
+   "flash": [
+    {
+     "t": 0.3,
+     "in": 0.1,
+     "out": 0.9,
+     "color": "#fff2c0",
+     "alpha": 0.4
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_gong.wav",
+     "t": 0.3,
+     "volume": 0.8,
+     "duck": true
+    },
+    {
+     "sound": "sounds/story_tear.wav",
+     "t": 4.6,
+     "volume": 0.5,
+     "pitch": 0.7
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 5.5,
+     "volume": 0.4,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 6.5,
+     "volume": 0.4,
+     "pitch": 1.0
+    }
+   ],
+   "elements": [
+    {
+     "id": "etoiles",
+     "layer": "stories/horloger/etoiles.png",
+     "depth": 0.2,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        -40.0
+       ],
+       "scale": 2.25,
+       "alpha": 0.5
+      }
+     ]
+    },
+    {
+     "id": "faille",
+     "sprite": "animations/stories/horloger_dechirure.json",
+     "depth": 0.6,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        290.0
+       ],
+       "scale": 2.3,
+       "clip": "vibre"
+      },
+      {
+       "t": 4.0,
+       "clip": "fermeture"
+      }
+     ]
+    },
+    {
+     "id": "innomme",
+     "sprite": "animations/innomme.json",
+     "depth": 0.7,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        520.0
+       ],
+       "scale": 1.3,
+       "alpha": 1.0,
+       "clip": "death"
+      },
+      {
+       "t": 3.6,
+       "pos": [
+        480.0,
+        420.0
+       ],
+       "scale": 0.5,
+       "alpha": 0.6,
+       "ease": "in"
+      },
+      {
+       "t": 4.6,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "lumiere",
+     "glow": "#ffd27a",
+     "radius": 260.0,
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        300.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 4.6,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 5.6,
+       "alpha": 0.5
+      }
+     ]
+    },
+    {
+     "id": "poussiere",
+     "particles": "dust",
+     "color": "#ffe6a0",
+     "area": [
+      160.0,
+      80.0,
+      640.0,
+      400.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  "manipulations": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 9.0,
+   "backdrop": "#0c0806",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      300.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 9.0,
+     "pos": [
+      480.0,
+      292.0
+     ],
+     "zoom": 1.06
+    }
+   ],
+   "shake": [
+    {
+     "from": 0.3,
+     "to": 0.38,
+     "amount": 3.5
+    },
+    {
+     "from": 0.72,
+     "to": 0.8,
+     "amount": 4.5
+    },
+    {
+     "from": 1.14,
+     "to": 1.22,
+     "amount": 5.5
+    },
+    {
+     "from": 1.77,
+     "to": 1.85,
+     "amount": 3.5
+    },
+    {
+     "from": 2.07,
+     "to": 2.15,
+     "amount": 4.5
+    },
+    {
+     "from": 2.37,
+     "to": 2.45,
+     "amount": 5.5
+    },
+    {
+     "from": 2.82,
+     "to": 2.9,
+     "amount": 3.5
+    },
+    {
+     "from": 3.03,
+     "to": 3.11,
+     "amount": 4.5
+    },
+    {
+     "from": 3.24,
+     "to": 3.32,
+     "amount": 5.5
+    },
+    {
+     "from": 3.45,
+     "to": 3.53,
+     "amount": 3.5
+    },
+    {
+     "from": 3.77,
+     "to": 3.85,
+     "amount": 4.5
+    },
+    {
+     "from": 4.32,
+     "to": 4.4,
+     "amount": 5.5
+    },
+    {
+     "from": 4.5,
+     "to": 4.58,
+     "amount": 3.5
+    },
+    {
+     "from": 4.68,
+     "to": 4.76,
+     "amount": 4.5
+    },
+    {
+     "from": 4.95,
+     "to": 5.03,
+     "amount": 5.5
+    },
+    {
+     "from": 5.55,
+     "to": 5.63,
+     "amount": 3.5
+    },
+    {
+     "from": 5.7,
+     "to": 5.78,
+     "amount": 4.5
+    },
+    {
+     "from": 5.85,
+     "to": 5.93,
+     "amount": 5.5
+    },
+    {
+     "from": 6.0,
+     "to": 6.08,
+     "amount": 3.5
+    },
+    {
+     "from": 6.35,
+     "to": 6.43,
+     "amount": 4.5
+    },
+    {
+     "from": 6.95,
+     "to": 7.03,
+     "amount": 5.5
+    },
+    {
+     "from": 7.1,
+     "to": 7.18,
+     "amount": 3.5
+    },
+    {
+     "from": 7.25,
+     "to": 7.33,
+     "amount": 4.5
+    },
+    {
+     "from": 7.4,
+     "to": 7.48,
+     "amount": 5.5
+    },
+    {
+     "from": 7.55,
+     "to": 7.63,
+     "amount": 3.5
+    },
+    {
+     "from": 7.7,
+     "to": 7.78,
+     "amount": 4.5
+    },
+    {
+     "from": 8.4,
+     "to": 8.48,
+     "amount": 5.5
+    }
+   ],
+   "flash": [
+    {
+     "t": 0.3,
+     "in": 0.01,
+     "out": 0.12,
+     "color": "#39f0d8",
+     "alpha": 0.08
+    },
+    {
+     "t": 2.07,
+     "in": 0.01,
+     "out": 0.12,
+     "color": "#39f0d8",
+     "alpha": 0.08
+    },
+    {
+     "t": 3.24,
+     "in": 0.01,
+     "out": 0.12,
+     "color": "#39f0d8",
+     "alpha": 0.08
+    },
+    {
+     "t": 4.5,
+     "in": 0.01,
+     "out": 0.12,
+     "color": "#39f0d8",
+     "alpha": 0.08
+    },
+    {
+     "t": 5.7,
+     "in": 0.01,
+     "out": 0.12,
+     "color": "#39f0d8",
+     "alpha": 0.08
+    },
+    {
+     "t": 6.95,
+     "in": 0.01,
+     "out": 0.12,
+     "color": "#39f0d8",
+     "alpha": 0.08
+    },
+    {
+     "t": 7.55,
+     "in": 0.01,
+     "out": 0.12,
+     "color": "#39f0d8",
+     "alpha": 0.08
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_deep.wav",
+     "t": 0.0,
+     "volume": 0.2,
+     "fade": 0.6,
+     "loop": true
+    },
+    {
+     "sound": "sounds/story_servo.wav",
+     "t": 1.8,
+     "volume": 0.35,
+     "pitch": 1.4
+    },
+    {
+     "sound": "sounds/story_thread.wav",
+     "t": 5.4,
+     "volume": 0.35,
+     "pitch": 0.8
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 0.3,
+     "volume": 0.32,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tick_faux.wav",
+     "t": 0.72,
+     "volume": 0.32,
+     "pitch": 1.04
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 1.14,
+     "volume": 0.32,
+     "pitch": 1.08
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 1.77,
+     "volume": 0.32,
+     "pitch": 1.12
+    },
+    {
+     "sound": "sounds/story_tick_faux.wav",
+     "t": 2.07,
+     "volume": 0.32,
+     "pitch": 1.16
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 2.37,
+     "volume": 0.32,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 2.82,
+     "volume": 0.32,
+     "pitch": 1.04
+    },
+    {
+     "sound": "sounds/story_tick_faux.wav",
+     "t": 3.03,
+     "volume": 0.32,
+     "pitch": 1.08
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 3.24,
+     "volume": 0.32,
+     "pitch": 1.12
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 3.45,
+     "volume": 0.32,
+     "pitch": 1.16
+    },
+    {
+     "sound": "sounds/story_tick_faux.wav",
+     "t": 3.77,
+     "volume": 0.32,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 4.32,
+     "volume": 0.32,
+     "pitch": 1.04
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 4.5,
+     "volume": 0.32,
+     "pitch": 1.08
+    },
+    {
+     "sound": "sounds/story_tick_faux.wav",
+     "t": 4.68,
+     "volume": 0.32,
+     "pitch": 1.12
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 4.95,
+     "volume": 0.32,
+     "pitch": 1.16
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 5.55,
+     "volume": 0.32,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tick_faux.wav",
+     "t": 5.7,
+     "volume": 0.32,
+     "pitch": 1.04
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 5.85,
+     "volume": 0.32,
+     "pitch": 1.08
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 6.0,
+     "volume": 0.32,
+     "pitch": 1.12
+    },
+    {
+     "sound": "sounds/story_tick_faux.wav",
+     "t": 6.35,
+     "volume": 0.32,
+     "pitch": 1.16
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 6.95,
+     "volume": 0.32,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 7.1,
+     "volume": 0.32,
+     "pitch": 1.04
+    },
+    {
+     "sound": "sounds/story_tick_faux.wav",
+     "t": 7.25,
+     "volume": 0.32,
+     "pitch": 1.08
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 7.4,
+     "volume": 0.32,
+     "pitch": 1.12
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 7.55,
+     "volume": 0.32,
+     "pitch": 1.16
+    },
+    {
+     "sound": "sounds/story_tick_faux.wav",
+     "t": 7.7,
+     "volume": 0.32,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 8.4,
+     "volume": 0.32,
+     "pitch": 1.04
+    },
+    {
+     "sound": "sounds/story_clang.wav",
+     "t": 1.14,
+     "volume": 0.18,
+     "pitch": 1.6
+    },
+    {
+     "sound": "sounds/story_clang.wav",
+     "t": 3.03,
+     "volume": 0.18,
+     "pitch": 1.6
+    },
+    {
+     "sound": "sounds/story_clang.wav",
+     "t": 4.5,
+     "volume": 0.18,
+     "pitch": 1.6
+    },
+    {
+     "sound": "sounds/story_clang.wav",
+     "t": 5.85,
+     "volume": 0.18,
+     "pitch": 1.6
+    },
+    {
+     "sound": "sounds/story_clang.wav",
+     "t": 7.25,
+     "volume": 0.18,
+     "pitch": 1.6
+    }
+   ],
+   "elements": [
+    {
+     "id": "mur",
+     "layer": "stories/horloger/horloges.png",
+     "depth": 0.35,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -80.0,
+        -60.0
+       ],
+       "scale": 1.3,
+       "alpha": 0.5
+      }
+     ]
+    },
+    {
+     "id": "contre_jour",
+     "glow": "#ffd8a0",
+     "radius": 520.0,
+     "depth": 0.4,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        300.0
+       ],
+       "alpha": 0.7
+      }
+     ],
+     "pulse": [
+      0.1,
+      0.43
+     ]
+    },
+    {
+     "id": "froid",
+     "glow": "#39f0d8",
+     "radius": 300.0,
+     "depth": 0.5,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        800.0,
+        200.0
+       ],
+       "alpha": 0.25
+      }
+     ]
+    },
+    {
+     "id": "horloger",
+     "sprite": "animations/stories/horloger_manipule.json",
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        532.0
+       ],
+       "scale": 1.6,
+       "clip": "travaille"
+      }
+     ]
+    },
+    {
+     "id": "yeux",
+     "sprite": "animations/stories/horloger_yeux.json",
+     "depth": 0.8,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        476.8,
+        151.2
+       ],
+       "scale": 1.6,
+       "clip": "tournent"
+      }
+     ]
+    },
+    {
+     "id": "oeil-1",
+     "glow": "#ffd27a",
+     "radius": 40.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        465.8,
+        151.2
+       ],
+       "alpha": 0.8
+      }
+     ],
+     "pulse": [
+      0.4,
+      0.21
+     ]
+    },
+    {
+     "id": "oeil1",
+     "glow": "#ffd27a",
+     "radius": 40.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        487.8,
+        151.2
+       ],
+       "alpha": 0.8
+      }
+     ],
+     "pulse": [
+      0.4,
+      0.21
+     ]
+    },
+    {
+     "id": "chalumeau",
+     "particles": "sparks",
+     "color": "#fff2c0",
+     "area": [
+      560.0,
+      160.0,
+      200.0,
+      200.0
+     ],
+     "depth": 0.85,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.9
+      }
+     ]
+    },
+    {
+     "id": "etabli",
+     "layer": "stories/horloger/etabli.png",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        444.0
+       ],
+       "scale": 1.15
+      }
+     ]
+    },
+    {
+     "id": "prise",
+     "sprite": "animations/stories/horloger_prise.json",
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        104.0,
+        512.0
+       ],
+       "scale": 1.1,
+       "clip": "pulse"
+      }
+     ]
+    },
+    {
+     "id": "ancien_balancier",
+     "sprite": "animations/stories/horloger_tige_morceau.json",
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        104.0,
+        496.0
+       ],
+       "scale": 0.5,
+       "rot": 90.0
+      }
+     ]
+    },
+    {
+     "id": "echappement",
+     "sprite": "animations/stories/horloger_echappement.json",
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        226.0,
+        392.0
+       ],
+       "scale": 0.95,
+       "clip": "regle"
+      }
+     ]
+    },
+    {
+     "id": "etincelle1",
+     "glow": "#39f0d8",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        216.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 0.29,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 0.3,
+       "alpha": 0.9
+      },
+      {
+       "t": 0.48,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle2",
+     "glow": "#fff2c0",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        226.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 0.71,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 0.72,
+       "alpha": 0.9
+      },
+      {
+       "t": 0.9,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle3",
+     "glow": "#39f0d8",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        236.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.13,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.14,
+       "alpha": 0.9
+      },
+      {
+       "t": 1.32,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle4",
+     "glow": "#fff2c0",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        216.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.76,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.77,
+       "alpha": 0.9
+      },
+      {
+       "t": 1.95,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle5",
+     "glow": "#39f0d8",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        226.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 2.06,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.07,
+       "alpha": 0.9
+      },
+      {
+       "t": 2.25,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle6",
+     "glow": "#fff2c0",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        236.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 2.36,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.37,
+       "alpha": 0.9
+      },
+      {
+       "t": 2.55,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle7",
+     "glow": "#39f0d8",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        216.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 2.81,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.82,
+       "alpha": 0.9
+      },
+      {
+       "t": 3.0,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle8",
+     "glow": "#fff2c0",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        226.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 3.02,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.03,
+       "alpha": 0.9
+      },
+      {
+       "t": 3.21,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle9",
+     "glow": "#39f0d8",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        236.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 3.23,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.24,
+       "alpha": 0.9
+      },
+      {
+       "t": 3.42,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle10",
+     "glow": "#fff2c0",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        216.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 3.44,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.45,
+       "alpha": 0.9
+      },
+      {
+       "t": 3.63,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle11",
+     "glow": "#39f0d8",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        226.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 3.76,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.77,
+       "alpha": 0.9
+      },
+      {
+       "t": 3.95,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle12",
+     "glow": "#fff2c0",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        236.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 4.31,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.32,
+       "alpha": 0.9
+      },
+      {
+       "t": 4.5,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle13",
+     "glow": "#39f0d8",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        216.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 4.49,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.5,
+       "alpha": 0.9
+      },
+      {
+       "t": 4.68,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle14",
+     "glow": "#fff2c0",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        226.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 4.67,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.68,
+       "alpha": 0.9
+      },
+      {
+       "t": 4.86,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle15",
+     "glow": "#39f0d8",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        236.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 4.94,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.95,
+       "alpha": 0.9
+      },
+      {
+       "t": 5.13,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle16",
+     "glow": "#fff2c0",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        216.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 5.54,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 5.55,
+       "alpha": 0.9
+      },
+      {
+       "t": 5.73,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle17",
+     "glow": "#39f0d8",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        226.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 5.69,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 5.7,
+       "alpha": 0.9
+      },
+      {
+       "t": 5.88,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle18",
+     "glow": "#fff2c0",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        236.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 5.84,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 5.85,
+       "alpha": 0.9
+      },
+      {
+       "t": 6.03,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle19",
+     "glow": "#39f0d8",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        216.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 5.99,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 6.0,
+       "alpha": 0.9
+      },
+      {
+       "t": 6.18,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle20",
+     "glow": "#fff2c0",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        226.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 6.34,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 6.35,
+       "alpha": 0.9
+      },
+      {
+       "t": 6.53,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle21",
+     "glow": "#39f0d8",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        236.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 6.94,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 6.95,
+       "alpha": 0.9
+      },
+      {
+       "t": 7.13,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle22",
+     "glow": "#fff2c0",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        216.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 7.09,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 7.1,
+       "alpha": 0.9
+      },
+      {
+       "t": 7.28,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle23",
+     "glow": "#39f0d8",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        226.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 7.24,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 7.25,
+       "alpha": 0.9
+      },
+      {
+       "t": 7.43,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle24",
+     "glow": "#fff2c0",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        236.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 7.39,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 7.4,
+       "alpha": 0.9
+      },
+      {
+       "t": 7.58,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle25",
+     "glow": "#39f0d8",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        216.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 7.54,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 7.55,
+       "alpha": 0.9
+      },
+      {
+       "t": 7.73,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle26",
+     "glow": "#fff2c0",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        226.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 7.69,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 7.7,
+       "alpha": 0.9
+      },
+      {
+       "t": 7.88,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "etincelle27",
+     "glow": "#39f0d8",
+     "radius": 40.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        236.0,
+        330.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 8.39,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 8.4,
+       "alpha": 0.9
+      },
+      {
+       "t": 8.58,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "rouage_envers1",
+     "sprite": "animations/stories/horloger_engrenage_moyen.json",
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        372.0,
+        488.0
+       ],
+       "scale": 0.5,
+       "rot": 0.0,
+       "clip": "arret"
+      },
+      {
+       "t": 9.0,
+       "rot": -620.0,
+       "ease": "linear"
+      }
+     ]
+    },
+    {
+     "id": "rouage_envers2",
+     "sprite": "animations/stories/horloger_engrenage_petit.json",
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        440.0,
+        480.0
+       ],
+       "scale": 0.65,
+       "rot": 0.0,
+       "clip": "arret"
+      },
+      {
+       "t": 9.0,
+       "rot": -900.0,
+       "ease": "linear"
+      }
+     ]
+    },
+    {
+     "id": "ressort_spiral",
+     "sprite": "animations/stories/horloger_spiral.json",
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        620.0,
+        462.0
+       ],
+       "clip": "tord"
+      }
+     ]
+    },
+    {
+     "id": "montre",
+     "sprite": "animations/stories/horloger_montre_galaxie.json",
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        800.0,
+        452.0
+       ],
+       "scale": 1.05,
+       "clip": "galaxie"
+      }
+     ]
+    },
+    {
+     "id": "galaxie",
+     "glow": "#bff6ff",
+     "radius": 90.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        800.0,
+        452.0
+       ],
+       "alpha": 0.6
+      }
+     ],
+     "pulse": [
+      0.3,
+      1.1
+     ]
+    },
+    {
+     "id": "poussiere",
+     "particles": "dust",
+     "color": "#ffe6b0",
+     "area": [
+      200.0,
+      160.0,
+      560.0,
+      300.0
+     ],
+     "depth": 0.95,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  "victoire": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 7.0,
+   "backdrop": "#05060c",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      270.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 7.0,
+     "pos": [
+      480.0,
+      270.0
+     ],
+     "zoom": 1.1
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 0.0,
+     "volume": 0.35,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 1.0,
+     "volume": 0.35,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 2.0,
+     "volume": 0.35,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 3.0,
+     "volume": 0.35,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 4.0,
+     "volume": 0.35,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 5.0,
+     "volume": 0.35,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 6.0,
+     "volume": 0.35,
+     "pitch": 1.0
+    }
+   ],
+   "elements": [
+    {
+     "id": "cadran",
+     "layer": "stories/horloger/cadran_fantome.png",
+     "depth": 0.3,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        240.0,
+        30.0
+       ],
+       "scale": 1.5,
+       "alpha": 0.35
+      }
+     ]
+    },
+    {
+     "id": "grand",
+     "sprite": "animations/stories/horloger_engrenage_grand.json",
+     "depth": 0.5,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        300.0
+       ],
+       "scale": 3.4,
+       "alpha": 0.5,
+       "clip": "tourne"
+      }
+     ]
+    },
+    {
+     "id": "moyen",
+     "sprite": "animations/stories/horloger_engrenage_moyen.json",
+     "depth": 0.5,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        292.0,
+        352.0
+       ],
+       "scale": 2.5,
+       "alpha": 0.5,
+       "clip": "tourne"
+      }
+     ]
+    },
+    {
+     "id": "petit",
+     "sprite": "animations/stories/horloger_engrenage_petit.json",
+     "depth": 0.5,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        660.0,
+        368.0
+       ],
+       "scale": 2.3,
+       "alpha": 0.5,
+       "clip": "tourne"
+      }
+     ]
+    },
+    {
+     "id": "lueur",
+     "glow": "#ffd27a",
+     "radius": 320.0,
+     "depth": 0.6,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        300.0
+       ],
+       "alpha": 0.3
+      }
+     ],
+     "pulse": [
+      0.2,
+      1.0
+     ]
+    },
+    {
+     "id": "fragment0",
+     "glow": "#7fe08a",
+     "radius": 46.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        100.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 0.0,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.2,
+       "alpha": 0.5
+      }
+     ],
+     "pulse": [
+      0.3,
+      1.6,
+      0.0
+     ]
+    },
+    {
+     "id": "fragment1",
+     "glow": "#9ff6ff",
+     "radius": 46.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        696.5,
+        200.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 0.0,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.2,
+       "alpha": 0.5
+      }
+     ],
+     "pulse": [
+      0.3,
+      1.8,
+      0.3
+     ]
+    },
+    {
+     "id": "fragment2",
+     "glow": "#ffb46a",
+     "radius": 46.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        696.5,
+        400.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 0.0,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.2,
+       "alpha": 0.5
+      }
+     ],
+     "pulse": [
+      0.3,
+      2.0,
+      0.6
+     ]
+    },
+    {
+     "id": "fragment3",
+     "glow": "#c89cff",
+     "radius": 46.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        500.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 0.0,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.2,
+       "alpha": 0.5
+      }
+     ],
+     "pulse": [
+      0.3,
+      2.2,
+      0.8999999999999999
+     ]
+    },
+    {
+     "id": "fragment4",
+     "glow": "#d8dce6",
+     "radius": 46.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        263.5,
+        400.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 0.0,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.2,
+       "alpha": 0.5
+      }
+     ],
+     "pulse": [
+      0.3,
+      2.4000000000000004,
+      1.2
+     ]
+    },
+    {
+     "id": "fragment5",
+     "glow": "#ffe9a8",
+     "radius": 46.0,
+     "depth": 1.05,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        263.5,
+        200.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 0.0,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.2,
+       "alpha": 0.5
+      }
+     ],
+     "pulse": [
+      0.3,
+      2.6,
+      1.5
+     ]
+    }
+   ]
+  },
+  "seul": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 8.0,
+   "backdrop": "#05060c",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      280.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 8.0,
+     "pos": [
+      480.0,
+      286.0
+     ],
+     "zoom": 1.15
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_deep.wav",
+     "t": 0.0,
+     "volume": 0.2,
+     "fade": 0.8,
+     "loop": true
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 1.0,
+     "volume": 0.25,
+     "pitch": 0.9
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 2.0,
+     "volume": 0.25,
+     "pitch": 0.9
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 3.0,
+     "volume": 0.25,
+     "pitch": 0.9
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 4.0,
+     "volume": 0.25,
+     "pitch": 0.9
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 5.0,
+     "volume": 0.25,
+     "pitch": 0.9
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 6.0,
+     "volume": 0.25,
+     "pitch": 0.9
+    }
+   ],
+   "elements": [
+    {
+     "id": "mur",
+     "layer": "stories/horloger/horloges.png",
+     "depth": 0.3,
+     "drift": [
+      -2.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        -40.0
+       ],
+       "scale": 2.25,
+       "alpha": 0.8
+      }
+     ]
+    },
+    {
+     "id": "horloge0",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.45,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        70.0,
+        150.0
+       ],
+       "scale": 1.5,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.0
+      }
+     ]
+    },
+    {
+     "id": "horloge1",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.47000000000000003,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        188.0,
+        176.0
+       ],
+       "scale": 1.7,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.11
+      }
+     ]
+    },
+    {
+     "id": "horloge2",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.49,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        306.0,
+        150.0
+       ],
+       "scale": 1.9,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.22
+      }
+     ]
+    },
+    {
+     "id": "horloge3",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.45,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        424.0,
+        176.0
+       ],
+       "scale": 1.5,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.33
+      }
+     ]
+    },
+    {
+     "id": "horloge4",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.47000000000000003,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        542.0,
+        150.0
+       ],
+       "scale": 1.7,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.44
+      }
+     ]
+    },
+    {
+     "id": "horloge5",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.49,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        660.0,
+        176.0
+       ],
+       "scale": 1.9,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.55
+      }
+     ]
+    },
+    {
+     "id": "horloge6",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.45,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        778.0,
+        150.0
+       ],
+       "scale": 1.5,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.66
+      }
+     ]
+    },
+    {
+     "id": "horloge7",
+     "sprite": "animations/stories/horloger_grande_horloge.json",
+     "depth": 0.47000000000000003,
+     "hold": [
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        896.0,
+        176.0
+       ],
+       "scale": 1.7,
+       "alpha": 0.75,
+       "clip": "idle",
+       "offset": 0.77
+      }
+     ]
+    },
+    {
+     "id": "lampe",
+     "glow": "#ffd8a0",
+     "radius": 300.0,
+     "depth": 0.55,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        300.0
+       ],
+       "alpha": 0.3
+      }
+     ],
+     "pulse": [
+      0.08,
+      3.0
+     ]
+    },
+    {
+     "id": "etabli",
+     "layer": "stories/horloger/etabli.png",
+     "depth": 0.6,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -10.0,
+        430.0
+       ],
+       "scale": 2.05
+      }
+     ]
+    },
+    {
+     "id": "profil",
+     "sprite": "animations/stories/horloger_vieil_homme_profil.json",
+     "depth": 0.9,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        560.0,
+        528.0
+       ],
+       "scale": 1.22,
+       "alpha": 1.0,
+       "clip": "immobile"
+      },
+      {
+       "t": 0.0,
+       "alpha": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 0.1,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "poussiere",
+     "particles": "dust",
+     "color": "#ffd27a",
+     "area": [
+      80.0,
+      60.0,
+      800.0,
+      420.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.35
+      }
+     ]
+    }
+   ]
+  },
+  "montre": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 7.0,
+   "backdrop": "#030306",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      270.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 7.0,
+     "pos": [
+      480.0,
+      262.0
+     ],
+     "zoom": 1.25
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_servo.wav",
+     "t": 0.6,
+     "volume": 0.4,
+     "pitch": 1.2
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 1.5,
+     "volume": 0.45,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 2.5,
+     "volume": 0.45,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 3.5,
+     "volume": 0.45,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 4.5,
+     "volume": 0.45,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 5.5,
+     "volume": 0.45,
+     "pitch": 1.0
+    }
+   ],
+   "elements": [
+    {
+     "id": "lampe",
+     "glow": "#ffd8a0",
+     "radius": 260.0,
+     "depth": 0.3,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        270.0
+       ],
+       "alpha": 0.25
+      }
+     ]
+    },
+    {
+     "id": "montre",
+     "sprite": "animations/stories/horloger_montre_galaxie.json",
+     "depth": 0.6,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        300.0
+       ],
+       "scale": 3.6,
+       "alpha": 0.0,
+       "clip": "galaxie"
+      },
+      {
+       "t": 0.4,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.2,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "galaxie",
+     "glow": "#bff6ff",
+     "radius": 120.0,
+     "depth": 0.65,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        266.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.2,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.0,
+       "alpha": 0.5
+      }
+     ]
+    },
+    {
+     "id": "aiguille0",
+     "sprite": "animations/stories/horloger_aiguille_fantome.json",
+     "depth": 0.7,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        266.0
+       ],
+       "scale": 0.55,
+       "alpha": 0.0,
+       "rot": 0.0,
+       "clip": "idle"
+      },
+      {
+       "t": 1.2,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.8,
+       "alpha": 0.45
+      }
+     ]
+    },
+    {
+     "id": "aiguille1",
+     "sprite": "animations/stories/horloger_aiguille_fantome.json",
+     "depth": 0.7,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        266.0
+       ],
+       "scale": 0.55,
+       "alpha": 0.0,
+       "rot": 60.0,
+       "clip": "idle"
+      },
+      {
+       "t": 1.2,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.8,
+       "alpha": 0.45
+      }
+     ]
+    },
+    {
+     "id": "aiguille2",
+     "sprite": "animations/stories/horloger_aiguille_fantome.json",
+     "depth": 0.7,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        266.0
+       ],
+       "scale": 0.55,
+       "alpha": 0.0,
+       "rot": 120.0,
+       "clip": "idle"
+      },
+      {
+       "t": 1.2,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.8,
+       "alpha": 0.45
+      }
+     ]
+    },
+    {
+     "id": "aiguille3",
+     "sprite": "animations/stories/horloger_aiguille_fantome.json",
+     "depth": 0.7,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        266.0
+       ],
+       "scale": 0.55,
+       "alpha": 0.0,
+       "rot": 180.0,
+       "clip": "idle"
+      },
+      {
+       "t": 1.2,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.8,
+       "alpha": 0.45
+      }
+     ]
+    },
+    {
+     "id": "aiguille4",
+     "sprite": "animations/stories/horloger_aiguille_fantome.json",
+     "depth": 0.7,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        266.0
+       ],
+       "scale": 0.55,
+       "alpha": 0.0,
+       "rot": 240.0,
+       "clip": "idle"
+      },
+      {
+       "t": 1.2,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.8,
+       "alpha": 0.45
+      }
+     ]
+    },
+    {
+     "id": "aiguille5",
+     "sprite": "animations/stories/horloger_aiguille_fantome.json",
+     "depth": 0.7,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        266.0
+       ],
+       "scale": 0.55,
+       "alpha": 0.0,
+       "rot": 300.0,
+       "clip": "idle"
+      },
+      {
+       "t": 1.2,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.8,
+       "alpha": 0.45
+      }
+     ]
+    },
+    {
+     "id": "septieme",
+     "sprite": "animations/stories/horloger_aiguille_fantome.json",
+     "depth": 0.75,
+     "tint": "#ffd27a",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        266.0
+       ],
+       "scale": 0.62,
+       "alpha": 0.0,
+       "rot": 15.0,
+       "clip": "idle"
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.0,
+       "alpha": 1.0,
+       "rot": 15.0
+      },
+      {
+       "t": 7.0,
+       "rot": 375.0,
+       "ease": "linear"
+      }
+     ]
+    },
+    {
+     "id": "septieme_lueur",
+     "glow": "#ffd27a",
+     "radius": 60.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        266.0
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.0,
+       "alpha": 0.7
+      }
+     ],
+     "pulse": [
+      0.3,
+      1.0
+     ]
+    }
+   ]
+  },
+  "noir": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 6.0,
+   "backdrop": "#000000",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      270.0
+     ],
+     "zoom": 1.0
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 0.8,
+     "volume": 0.6,
+     "pitch": 1.0
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 2.0,
+     "volume": 0.6,
+     "pitch": 1.0
+    }
+   ],
+   "elements": [
+    {
+     "id": "lueur",
+     "glow": "#ffd27a",
+     "radius": 40.0,
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        270.0
+       ],
+       "alpha": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 0.8,
+       "alpha": 0.0
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

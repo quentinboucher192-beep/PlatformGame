@@ -70,9 +70,11 @@ interface HorlogerFile {
     name: string;
     minutes: number;
     worlds: HorlogerWorld[];
-    final: { id: string; name: string; description: string; sealed: string };
+    final: { id: string; dir?: string; open?: boolean; name: string; description: string; sealed: string };
     innomme: { name: string; description: string };
     catalogs: WorldCatalog[];
+    /** The final route « La Montée vers l'atelier » and l'Innommé's workshop (tools/levelgen/raid_montee.py), apart from `catalogs`. */
+    final_catalog?: WorldCatalog;
 }
 
 export const HORLOGER = horlogerJson as unknown as HorlogerFile;
@@ -89,11 +91,19 @@ export const HORLOGER_MINUTES = HORLOGER.minutes;
 export const HORLOGER_PUBLIC = false;
 /** The worlds that have a map (their catalogs), the others closed. */
 export const WORLD_CATALOGS: WorldCatalog[] = HORLOGER.catalogs;
+/**
+ * The final route (« La Montée vers l'atelier », no ambush) and l'Innommé's arena: a branch of the same format, never one of
+ * the six worlds (the guardians fallen are counted on WORLD_CATALOGS only). Undefined while its map does not exist.
+ */
+export const FINAL_CATALOG: WorldCatalog | undefined = HORLOGER.final?.open ? HORLOGER.final_catalog : undefined;
 /** The shared health of a world's boss (ten-thousandths, as the Cœur d'Asterion's). */
 export const BOSS_UNITS = 10000;
 
 export const isHorlogerBranch = (id: string) => id.startsWith("horloger_");
-export const worldCatalog = (id: string): WorldCatalog | undefined => WORLD_CATALOGS.find((c) => c.id === id);
+export const worldCatalog = (id: string): WorldCatalog | undefined =>
+    WORLD_CATALOGS.find((c) => c.id === id) ?? (FINAL_CATALOG && FINAL_CATALOG.id === id ? FINAL_CATALOG : undefined);
+/** The final route's branch (« horloger_montee »): its boss is l'Innommé, fought by every group of the event. */
+export const isFinal = (id: string): boolean => !!FINAL_CATALOG && FINAL_CATALOG.id === id;
 export const worldOf = (part: string): HorlogerWorld | undefined => HORLOGER.worlds.find((w) => w.part === part);
 
 const done = (mask: number, index: number) => index >= 0 && index < 32 && ((mask >>> index) & 1) === 1;

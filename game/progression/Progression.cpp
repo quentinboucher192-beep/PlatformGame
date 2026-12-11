@@ -33,7 +33,8 @@ Json Progression::toJson() const {
             {"tutorial", tutorial},
             {"asterionFilmSeen", asterionFilmSeen},
             {"asterionAftermath", asterionFallUnlocked},  // its key of 2.81 (the victory film unlocked)
-            {"asterionIntroEvents", asterionIntroEvents}};
+            {"asterionIntroEvents", asterionIntroEvents},
+            {"horlogerFilms", horlogerFilms}};
 }
 
 void Progression::addPlayTime(const std::string& levelId, double seconds) {
@@ -63,6 +64,7 @@ void Progression::fromJson(const Json& j) {
     asterionIntroEvents.clear();
     for (const auto& id : jget<std::vector<std::string>>(j, "asterionIntroEvents", {}))
         if (!id.empty() && id.size() <= 64 && asterionIntroEvents.size() < kIntroEventsKept) asterionIntroEvents.push_back(id);
+    horlogerFilms = jget<int>(j, "horlogerFilms", 0) & 15;  // 2.134: the films of raid 2's end seen
 }
 
 std::string Progression::furthestTutorial(const std::string& a, const std::string& b) {

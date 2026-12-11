@@ -428,7 +428,7 @@ bool EnemySpawnEntity::loopReset(GameWorld& w) {
     if (obj_.prop<bool>("boss", false)) return false;
     if (Enemy* e = enemy(w); e && e->def().isBoss) return false;
     if (w.finiteFoes()) {
-        // Raid « L'Horloger » (docs/HORLOGER.md §16): the loop puts the living back in their place, as they are (their
+        // Raid « L'Horloger » (docs/HORLOGER.md §17): the loop puts the living back in their place, as they are (their
         // wounds, their creatures); the dead stay dead; one still asleep (a wave to come) waits as it is.
         Enemy* e = enemy(w);
         if (!e || !e->alive() || e->dormant()) return false;

@@ -552,6 +552,10 @@ TEST_CASE("raid GOAT (L'Horloger): le Pèlerin — 8 simulated players (Expert),
     goat("pelerin");  // its trial arena (data/raids/essais/pelerin, docs/HORLOGER.md « Les Ruines d'Aethra et leur gardien, le Pèlerin »)
 }
 
+TEST_CASE("raid GOAT (L'Horloger): l'Innommé — 8 simulated players (Expert), no invincibility, no rescue, within 15 min") {
+    goat("innomme");  // its trial arena (data/raids/essais/innomme, docs/HORLOGER.md « La Montée, l'Horloger et l'Innommé »)
+}
+
 TEST_CASE("raid GOAT (2.79): the level changes their reaction, precision and choices — the same fight at Débutant, Confirmé and Expert") {
     Svc s;
     const char* part = std::getenv("COSMIC_GOAT_LEVELS");

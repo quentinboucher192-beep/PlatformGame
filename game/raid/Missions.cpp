@@ -178,7 +178,7 @@ void Missions::waves(GameWorld& w, const MissionRules& m, MissionState& s, bool 
                                 }),
                  s.foes.end());
     if (!engaged || m.waves.empty()) return;
-    // HORLOGER_REVISION 2 (docs/HORLOGER.md §16, « aucune réapparition infinie »): the waves of its list, each once, never
+    // HORLOGER_REVISION 2 (docs/HORLOGER.md §17, « aucune réapparition infinie »): the waves of its list, each once, never
     // again in a loop: a mission has a finite number of foes (those of a wave slain never come back).
     if (s.wave >= static_cast<int>(m.waves.size())) return;
     if (--s.waveTimer > 0) return;

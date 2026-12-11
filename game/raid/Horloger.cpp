@@ -38,6 +38,8 @@ bool Horloger::parse(const Json& j, std::string* error) {
     finalName = jstr(f, "name");
     finalDescription = jstr(f, "description");
     finalSealed = jstr(f, "sealed");
+    finalDir = jstr(f, "dir");
+    finalOpen = jget<bool>(f, "open", false) && !finalId.empty();
     const Json in = j.value("innomme", Json::object());
     innommeName = jstr(in, "name");
     innommeDescription = jstr(in, "description");
@@ -64,6 +66,21 @@ const HorlogerWorld* Horloger::world(const std::string& part) const {
 
 const Branch* Horloger::branchOf(const HorlogerWorld& w) { return w.open ? Branch::builtin(w.part) : nullptr; }
 
+int Horloger::indexOf(const std::string& part) const {
+    for (size_t k = 0; k < worlds.size(); ++k)
+        if (worlds[k].part == part) return static_cast<int>(k);
+    return -1;
+}
+
+const char* innommeStateText(InnommeState s) {
+    switch (s) {
+        case InnommeState::Sealed: return "scellé";
+        case InnommeState::Open: return "ouvert";
+        case InnommeState::Pushed: return "repoussé";
+    }
+    return "scellé";
+}
+
 const char* bossStateText(BossState s) {
     switch (s) {
         case BossState::Asleep: return "endormi";
@@ -84,6 +101,43 @@ std::map<std::string, uint32_t>& localMasks() {
     return masks;
 }
 
+std::vector<std::string>& localRepairs() {
+    static std::vector<std::string> parts;
+    return parts;
+}
+
+bool& localSixFallen() {
+    static bool six = false;
+    return six;
+}
+
+void noteLocalRepair(const std::string& part, bool repaired) {
+    std::vector<std::string>& r = localRepairs();
+    if (repaired && std::find(r.begin(), r.end(), part) == r.end()) r.push_back(part);
+}
+
+std::vector<int> localOrder(const Horloger& h) {
+    std::vector<int> out;
+    for (const std::string& p : localRepairs())
+        if (const int k = h.indexOf(p); k >= 0 && std::find(out.begin(), out.end(), k) == out.end()) out.push_back(k);
+    for (int k = 0; k < static_cast<int>(h.worlds.size()); ++k)
+        if (std::find(out.begin(), out.end(), k) == out.end()) out.push_back(k);
+    return out;
+}
+
+void markSixFallen(const Horloger& h) {
+    for (const HorlogerWorld& w : h.worlds) {
+        if (const Branch* b = Horloger::branchOf(w)) {
+            uint32_t all = 0;
+            for (const ObjectiveInfo& o : b->objectives)
+                if (o.index >= 0 && o.index < 32) all |= 1u << o.index;
+            localMasks()[w.part] |= all;
+        }
+        noteLocalRepair(w.part, true);
+    }
+    localSixFallen() = true;
+}
+
 DomeState localDome(const Horloger& h, const std::map<std::string, uint32_t>& masks) {
     DomeState d;
     d.local = true;
@@ -102,10 +156,25 @@ DomeState localDome(const Horloger& h, const std::map<std::string, uint32_t>& ma
             x.boss = bossStateOf(*b, m);
             x.bossHealth = x.boss == BossState::Fallen ? 0 : 10000;
         }
+        if (localSixFallen()) {
+            // The administrators' test state: the six guardians fallen (a world still closed too).
+            x.boss = BossState::Fallen;
+            x.bossHealth = 0;
+        }
         if (x.boss == BossState::Fallen) ++d.fallen;
         d.worlds.push_back(std::move(x));
     }
-    d.finalOpen = d.fallen >= static_cast<int>(h.worlds.size()) && !h.worlds.empty();
+    d.finalOpen = d.fallen >= static_cast<int>(h.worlds.size()) && !h.worlds.empty() && h.finalOpen;
+    d.order = localOrder(h);
+    bool pushed = false;
+    if (const Branch* fb = h.finalOpen ? Branch::builtin(h.finalId) : nullptr) {
+        const auto it = masks.find(h.finalId);
+        if (it != masks.end())
+            for (const ObjectiveInfo& o : fb->objectives)
+                pushed = pushed || (o.role == "gigaboss" && Branch::done(it->second, o.index));
+    }
+    d.innomme = pushed ? InnommeState::Pushed : d.finalOpen ? InnommeState::Open : InnommeState::Sealed;
+    d.innommeHealth = pushed ? 0 : 10000;
     return d;
 }
 
@@ -133,7 +202,17 @@ DomeState domeFromServer(const Horloger& h, const Json& answer) {
         if (x.boss == BossState::Fallen) ++d.fallen;
         d.worlds.push_back(std::move(x));
     }
-    d.finalOpen = jget<bool>(answer.value("final", Json::object()), "open", false);
+    const Json fin = answer.value("final", Json::object());
+    d.finalOpen = jget<bool>(fin, "open", false) && h.finalOpen;
+    d.finalGroups = std::max(0, jget<int>(fin, "groups", 0));
+    d.finalMine = jget<bool>(fin, "mine", false);
+    const Json inn = answer.value("innomme", Json::object());
+    const std::string st = jstr(inn, "state", "scelle");
+    d.innomme = st == "repousse" ? InnommeState::Pushed : st == "ouvert" && d.finalOpen ? InnommeState::Open : InnommeState::Sealed;
+    d.innommeHealth = std::clamp(jget<int>(inn, "health", 10000), 0, 10000);
+    for (const auto& p : answer.value("order", Json::array()))
+        if (p.is_string())
+            if (const int k = h.indexOf(p.get<std::string>()); k >= 0 && std::find(d.order.begin(), d.order.end(), k) == d.order.end()) d.order.push_back(k);
     return d;
 }
 

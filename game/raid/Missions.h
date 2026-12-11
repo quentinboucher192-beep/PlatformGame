@@ -100,7 +100,7 @@ public:
     static constexpr float kPickupReach = 14.0f;
     /// The share of its health under which a defended mechanism's repair goes back.
     static constexpr int kDamagedPercent = 35;
-    /// Docs/HORLOGER.md §16 (« aucune réapparition infinie »): a mission's waves are those of its list, each once. The
+    /// Docs/HORLOGER.md §17 (« aucune réapparition infinie »): a mission's waves are those of its list, each once. The
     /// enemies of a wave of `listed` with `playing` players in play: all of them from four players, else a share (its first
     /// ones, never none: 1 player a quarter, 2 a half, 3 three quarters, rounded up).
     static size_t waveSize(size_t listed, int playing);

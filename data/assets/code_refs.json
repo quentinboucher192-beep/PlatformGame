@@ -18,6 +18,9 @@
    "game/enemies/EnemyPackage.cpp": 1,
    "game/gameplay/BeamRenderer.cpp": 1
   },
+  "animations/bibliothecaire_fx.json": {
+   "game/raid/InnommeRoutine.cpp": 1
+  },
   "animations/bip.json": {
    "game/gameplay/WorldFx.cpp": 2,
    "ui/screens/TutorialScenes.cpp": 1
@@ -37,6 +40,9 @@
    "game/levels/ObjectTypes.cpp": 1,
    "ui/screens/StatisticsScene.cpp": 1,
    "ui/screens/TutorialScenes.cpp": 1
+  },
+  "animations/colosse_givre_fx.json": {
+   "game/raid/InnommeRoutine.cpp": 1
   },
   "animations/colosse_givre_marques.json": {
    "game/raid/ColosseRoutine.cpp": 1,
@@ -88,6 +94,9 @@
   "animations/flood_tide.json": {
    "game/gameplay/LiquidBody.cpp": 1
   },
+  "animations/forgeron_fourneau_combat.json": {
+   "game/raid/InnommeRoutine.cpp": 1
+  },
   "animations/frost_floor.json": {
    "game/enemies/BossHazards.cpp": 1,
    "game/enemies/GuardianAttacks.cpp": 1
@@ -108,6 +117,9 @@
   },
   "animations/heart_container.json": {
    "game/levels/ObjectTypes.cpp": 1
+  },
+  "animations/jardinier_fx.json": {
+   "game/raid/InnommeRoutine.cpp": 1
   },
   "animations/laser_emitter.json": {
    "game/gameplay/entities/HazardEntities.cpp": 1,
@@ -151,6 +163,9 @@
   "animations/object_fx.json": {
    "game/gameplay/WorldFx.cpp": 2,
    "ui/screens/TutorialScenes.cpp": 4
+  },
+  "animations/pelerin_fx.json": {
+   "game/raid/InnommeRoutine.cpp": 1
   },
   "animations/phase_wall.json": {
    "game/gameplay/entities/PlatformEntities.cpp": 1,
@@ -239,8 +254,17 @@
   "animations/stories/horloger_laiton.json": {
    "ui/online/HorlogerView.cpp": 1
   },
+  "animations/stories/horloger_manipule.json": {
+   "game/raid/InnommeRoutine.cpp": 1
+  },
   "animations/stories/horloger_spiral.json": {
    "ui/online/HorlogerView.cpp": 1
+  },
+  "animations/stories/horloger_vieil_homme.json": {
+   "game/raid/InnommeRoutine.cpp": 1
+  },
+  "animations/stories/horloger_vieil_homme_profil.json": {
+   "game/raid/InnommeRoutine.cpp": 1
   },
   "animations/thorn_wall.json": {
    "game/enemies/BossHazards.cpp": 1,
@@ -501,6 +525,7 @@
    "game/enemies/GolemAttacks.cpp": 4,
    "game/enemies/TitanAttacks.cpp": 1,
    "game/raid/ForgeronRoutine.cpp": 1,
+   "game/raid/InnommeRoutine.cpp": 1,
    "game/raid/TitanusRoutine.cpp": 2
   },
   "sounds/grapple_hit.wav": {
@@ -646,7 +671,8 @@
    "game/raid/ForgeronRoutine.cpp": 1,
    "game/raid/Gigaboss.cpp": 1,
    "game/raid/GigabossRoutine.cpp": 1,
-   "game/raid/HeartbreakerRoutine.cpp": 1
+   "game/raid/HeartbreakerRoutine.cpp": 1,
+   "game/raid/InnommeRoutine.cpp": 2
   },
   "sounds/shield_block.wav": {
    "game/enemies/Enemy.cpp": 2,
@@ -710,6 +736,7 @@
    "game/gameplay/entities/ClockworkTime.cpp": 1,
    "game/raid/ColosseRoutine.cpp": 1,
    "game/raid/ForgeronRoutine.cpp": 1,
+   "game/raid/InnommeRoutine.cpp": 3,
    "game/raid/JardinierRoutine.cpp": 2,
    "game/raid/PelerinRoutine.cpp": 1
   },
@@ -740,6 +767,7 @@
    "game/gameplay/entities/ClockworkMachines.cpp": 3,
    "game/gameplay/entities/ClockworkTime.cpp": 2,
    "game/raid/ForgeronRoutine.cpp": 1,
+   "game/raid/InnommeRoutine.cpp": 1,
    "game/raid/JardinierRoutine.cpp": 1,
    "game/raid/PelerinRoutine.cpp": 2
   },
@@ -761,6 +789,7 @@
   "sounds/thorn_wall.wav": {
    "game/enemies/GuardianAttacks.cpp": 1,
    "game/gameplay/entities/ClockworkNature.cpp": 1,
+   "game/raid/InnommeRoutine.cpp": 1,
    "game/raid/JardinierRoutine.cpp": 3
   },
   "sounds/timer_tick.wav": {
@@ -1088,6 +1117,18 @@
    "ui/screens/FilmCatalog.cpp": 1
   },
   "ui/films/asterion_victoire.png": {
+   "ui/screens/FilmCatalog.cpp": 1
+  },
+  "ui/films/horloger_innomme_apparition.png": {
+   "ui/screens/FilmCatalog.cpp": 1
+  },
+  "ui/films/horloger_innomme_generique.png": {
+   "ui/screens/FilmCatalog.cpp": 1
+  },
+  "ui/films/horloger_innomme_revelation.png": {
+   "ui/screens/FilmCatalog.cpp": 1
+  },
+  "ui/films/horloger_innomme_victoire.png": {
    "ui/screens/FilmCatalog.cpp": 1
   },
   "ui/films/trailer.png": {

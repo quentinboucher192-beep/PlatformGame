@@ -141,6 +141,16 @@ TEST_CASE("raid test relay (2.80): the settings of a relayed test, as the server
     bad = j;
     bad.erase("skill");
     CHECK(!raid::RelayedTestConfig::fromJson("zone", bad).has_value());
+    // 2.134: l'Innommé's seventh phase (the last second) is a start phase, never beyond.
+    raid::RelayedTestConfig last = c;
+    last.branch = "essai_innomme";
+    last.zone = 1;
+    last.startPhase = 7;
+    const auto lastBack = raid::RelayedTestConfig::fromJson("zone", last.toJson());
+    CHECK(lastBack.has_value() && lastBack->startPhase == 7);
+    bad = j;
+    bad["start_phase"] = 8;
+    CHECK(!raid::RelayedTestConfig::fromJson("zone", bad).has_value());
     CHECK(!raid::RelayedTestConfig::fromJson("autre", j).has_value());
     // The fingerprint: the game's version and rules, the titan of every branch (the server compares it).
     const std::string fp = raid::testFingerprint();

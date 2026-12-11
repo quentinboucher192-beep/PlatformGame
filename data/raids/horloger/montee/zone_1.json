@@ -1,0 +1,2284 @@
+{
+ "format": "cosmic.level",
+ "formatVersion": 1,
+ "id": "horloger_montee_1",
+ "name": "L'Horloger · La Montée vers l'atelier",
+ "description": "La Montée vers l'atelier : six paliers dans le mouvement de la montre, chacun avec la loi d'un monde, sans embuscade, jusqu'à l'atelier de l'Horloger.",
+ "planet": "noyau",
+ "author": "Cosmic Studio",
+ "version": "1.0",
+ "difficulty": 4,
+ "music": "music/sylvanox_depths.ogg",
+ "bossMusic": "music/pyralis_boss.ogg",
+ "ambience": "music/pyralis_ambience.ogg",
+ "bounds": [
+  0,
+  0,
+  7232,
+  2400
+ ],
+ "ambientLight": "#a890c8",
+ "backgroundColor": "#0a0716",
+ "background": [
+  {
+   "texture": "backgrounds/noyau/sky.png",
+   "factor": [
+    0.0,
+    0.0
+   ],
+   "fill": true
+  },
+  {
+   "texture": "backgrounds/noyau/far.png",
+   "factor": [
+    0.1,
+    0.05
+   ],
+   "offset": [
+    0,
+    -20
+   ]
+  },
+  {
+   "texture": "backgrounds/noyau/mid.png",
+   "factor": [
+    0.25,
+    0.12
+   ],
+   "offset": [
+    0,
+    10
+   ]
+  },
+  {
+   "texture": "backgrounds/noyau/abyss.png",
+   "factor": [
+    0.4,
+    0.3
+   ],
+   "offset": [
+    0,
+    210
+   ],
+   "fillBelow": "#ffd98a"
+  },
+  {
+   "texture": "backgrounds/noyau/near.png",
+   "factor": [
+    0.5,
+    0.25
+   ],
+   "offset": [
+    0,
+    60
+   ]
+  },
+  {
+   "texture": "backgrounds/noyau/fg_motes.png",
+   "factor": [
+    1.15,
+    1.0
+   ],
+   "offset": [
+    0,
+    -330
+   ],
+   "foreground": true,
+   "tint": "#ffffffc0"
+  }
+ ],
+ "timer": {
+  "mode": "unlimited",
+  "limit": 3600,
+  "onExpire": "continue",
+  "referenceTime": 300,
+  "challengeMaxDeaths": 0
+ },
+ "medals": {
+  "bronze": {},
+  "silver": {
+   "maxTime": 3000
+  },
+  "gold": {
+   "maxTime": 2400
+  },
+  "platinum": {
+   "maxTime": 1800,
+   "maxDeaths": 0
+  }
+ },
+ "startPowers": [
+  "dash",
+  "wave",
+  "shield",
+  "impulse"
+ ],
+ "cameraZoom": 1.0,
+ "layers": [
+  {
+   "id": "bg_decor",
+   "name": "Décor arrière",
+   "order": 0,
+   "visible": true,
+   "locked": false
+  },
+  {
+   "id": "terrain",
+   "name": "Terrain",
+   "order": 10,
+   "visible": true,
+   "locked": false
+  },
+  {
+   "id": "gameplay",
+   "name": "Gameplay",
+   "order": 20,
+   "visible": true,
+   "locked": false
+  },
+  {
+   "id": "fg_decor",
+   "name": "Décor avant",
+   "order": 30,
+   "visible": true,
+   "locked": false,
+   "foreground": true
+  }
+ ],
+ "objects": [
+  {
+   "id": "o1",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    0.0,
+    2240.0,
+    384.0,
+    160.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o2",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    0.0,
+    960.0,
+    32.0,
+    1280.0
+   ],
+   "props": {
+    "material": "forge_metal"
+   }
+  },
+  {
+   "id": "o3",
+   "type": "player_start",
+   "layer": "gameplay",
+   "rect": [
+    91.0,
+    2218.0,
+    10.0,
+    22.0
+   ]
+  },
+  {
+   "id": "o4",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    308.0,
+    2216.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "La Montée vers l'atelier : les six lois du temps des mondes réparés, une par palier. Aucune embuscade ; les mécanismes ouvrent des raccourcis et des orbes cachées.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o5",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    384.0,
+    2240.0,
+    416.0,
+    160.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o6",
+   "type": "checkpoint",
+   "layer": "gameplay",
+   "rect": [
+    436.0,
+    2192.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "label": "Palier 1 · La croissance"
+   }
+  },
+  {
+   "id": "o7",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    500.0,
+    2216.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "La croissance : les lianes de la Serre d'Avant ont grimpé jusqu'ici. Elles poussent et fanent ; les bourgeons s'ouvrent sous vos pieds.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o8",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    568.0,
+    2152.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#7fe08a",
+    "radius": 130,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o9",
+   "type": "gear",
+   "layer": "gameplay",
+   "rect": [
+    608.0,
+    1984.0,
+    128.0,
+    128.0
+   ],
+   "props": {
+    "teeth": 16,
+    "speed": -24,
+    "phase": 0.0,
+    "master": "",
+    "active": true,
+    "solid": false,
+    "world": "serre"
+   }
+  },
+  {
+   "id": "o10",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    800.0,
+    2192.0,
+    128.0,
+    208.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o11",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    928.0,
+    2144.0,
+    128.0,
+    256.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o12",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1056.0,
+    2096.0,
+    128.0,
+    304.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o13",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1184.0,
+    2048.0,
+    128.0,
+    352.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o14",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1312.0,
+    2000.0,
+    128.0,
+    400.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o15",
+   "type": "flash_vine",
+   "layer": "gameplay",
+   "rect": [
+    736.0,
+    2016.0,
+    16.0,
+    224.0
+   ],
+   "props": {
+    "form": "ladder",
+    "grow": 0.8,
+    "hold": 1.6,
+    "wither": 0.6,
+    "rest": 1.2,
+    "phase": 0.0,
+    "world": "serre"
+   }
+  },
+  {
+   "id": "o16",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    704.0,
+    2016.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "chain_grate"
+   }
+  },
+  {
+   "id": "o17",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    746.0,
+    1994.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 2
+   }
+  },
+  {
+   "id": "o18",
+   "type": "bud",
+   "layer": "gameplay",
+   "rect": [
+    576.0,
+    2160.0,
+    48.0,
+    16.0
+   ],
+   "props": {
+    "radius": 64,
+    "stay": 2.5,
+    "regrow": 2.0,
+    "world": "serre"
+   }
+  },
+  {
+   "id": "o19",
+   "type": "bud",
+   "layer": "gameplay",
+   "rect": [
+    624.0,
+    2112.0,
+    48.0,
+    16.0
+   ],
+   "props": {
+    "radius": 64,
+    "stay": 2.5,
+    "regrow": 2.0,
+    "world": "serre"
+   }
+  },
+  {
+   "id": "o20",
+   "type": "bud",
+   "layer": "gameplay",
+   "rect": [
+    560.0,
+    2064.0,
+    48.0,
+    16.0
+   ],
+   "props": {
+    "radius": 64,
+    "stay": 2.5,
+    "regrow": 2.0,
+    "world": "serre"
+   }
+  },
+  {
+   "id": "o21",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1440.0,
+    2000.0,
+    416.0,
+    400.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o22",
+   "type": "checkpoint",
+   "layer": "gameplay",
+   "rect": [
+    1492.0,
+    1952.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "label": "Palier 2 · Le ralenti"
+   }
+  },
+  {
+   "id": "o23",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    1556.0,
+    1976.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Le ralenti : le froid du Glacier de Demain retient le temps. Les flocons tombent assez lentement pour qu'on marche dessus.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o24",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1624.0,
+    1912.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#9ff6ff",
+    "radius": 130,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o25",
+   "type": "gear",
+   "layer": "gameplay",
+   "rect": [
+    1664.0,
+    1744.0,
+    128.0,
+    128.0
+   ],
+   "props": {
+    "teeth": 16,
+    "speed": 24,
+    "phase": 0.0,
+    "master": "",
+    "active": true,
+    "solid": false,
+    "world": "glacier"
+   }
+  },
+  {
+   "id": "o26",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1856.0,
+    1952.0,
+    128.0,
+    448.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o27",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1984.0,
+    1904.0,
+    128.0,
+    496.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o28",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2112.0,
+    1856.0,
+    128.0,
+    544.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o29",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2240.0,
+    1808.0,
+    128.0,
+    592.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o30",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2368.0,
+    1760.0,
+    128.0,
+    640.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o31",
+   "type": "time_field",
+   "layer": "gameplay",
+   "rect": [
+    1440.0,
+    1600.0,
+    384.0,
+    416.0
+   ],
+   "props": {
+    "factor": 0.6,
+    "active": true,
+    "world": "glacier"
+   }
+  },
+  {
+   "id": "o32",
+   "type": "snowflake",
+   "layer": "gameplay",
+   "rect": [
+    1504.0,
+    1648.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "fall": 224,
+    "speed": 24,
+    "respawn": 0.8,
+    "sway": 6,
+    "phase": 0.0,
+    "world": "glacier"
+   }
+  },
+  {
+   "id": "o33",
+   "type": "snowflake",
+   "layer": "gameplay",
+   "rect": [
+    1600.0,
+    1680.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "fall": 224,
+    "speed": 24,
+    "respawn": 0.8,
+    "sway": 6,
+    "phase": 0.3,
+    "world": "glacier"
+   }
+  },
+  {
+   "id": "o34",
+   "type": "snowflake",
+   "layer": "gameplay",
+   "rect": [
+    1696.0,
+    1712.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "fall": 224,
+    "speed": 24,
+    "respawn": 0.8,
+    "sway": 6,
+    "phase": 0.6,
+    "world": "glacier"
+   }
+  },
+  {
+   "id": "o35",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1472.0,
+    1648.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "chain_grate"
+   }
+  },
+  {
+   "id": "o36",
+   "type": "energy_orb",
+   "layer": "gameplay",
+   "rect": [
+    1514.0,
+    1626.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 40
+   }
+  },
+  {
+   "id": "o37",
+   "type": "frozen_hourglass",
+   "layer": "gameplay",
+   "rect": [
+    1652.0,
+    1968.0,
+    24.0,
+    32.0
+   ],
+   "props": {
+    "radius": 120,
+    "duration": 4.0,
+    "cooldown": 1.0,
+    "world": "glacier"
+   }
+  },
+  {
+   "id": "o38",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2496.0,
+    1760.0,
+    416.0,
+    640.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o39",
+   "type": "checkpoint",
+   "layer": "gameplay",
+   "rect": [
+    2548.0,
+    1712.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "label": "Palier 3 · La boucle"
+   }
+  },
+  {
+   "id": "o40",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    2612.0,
+    1736.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "La boucle : l'échappement de la Forge recommence la même marche. L'escalier monte d'un cran à chaque seconde.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o41",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2680.0,
+    1672.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffb46a",
+    "radius": 130,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o42",
+   "type": "gear",
+   "layer": "gameplay",
+   "rect": [
+    2720.0,
+    1504.0,
+    128.0,
+    128.0
+   ],
+   "props": {
+    "teeth": 16,
+    "speed": -24,
+    "phase": 0.0,
+    "master": "",
+    "active": true,
+    "solid": false,
+    "world": "forge"
+   }
+  },
+  {
+   "id": "o43",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2912.0,
+    1712.0,
+    128.0,
+    688.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o44",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3040.0,
+    1664.0,
+    128.0,
+    736.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o45",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3168.0,
+    1616.0,
+    128.0,
+    784.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o46",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3296.0,
+    1568.0,
+    128.0,
+    832.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o47",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3424.0,
+    1520.0,
+    128.0,
+    880.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o48",
+   "type": "escapement",
+   "layer": "gameplay",
+   "rect": [
+    2720.0,
+    1744.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "dx": 0,
+    "dy": -32,
+    "steps": 4,
+    "interval": 1.0,
+    "move": 0.12,
+    "back": "pingpong",
+    "phase": 0.0,
+    "solid": false,
+    "active": true,
+    "world": "forge"
+   }
+  },
+  {
+   "id": "o49",
+   "type": "escapement",
+   "layer": "gameplay",
+   "rect": [
+    2752.0,
+    1744.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "dx": 0,
+    "dy": -32,
+    "steps": 4,
+    "interval": 1.0,
+    "move": 0.12,
+    "back": "pingpong",
+    "phase": 1.0,
+    "solid": false,
+    "active": true,
+    "world": "forge"
+   }
+  },
+  {
+   "id": "o50",
+   "type": "escapement",
+   "layer": "gameplay",
+   "rect": [
+    2784.0,
+    1744.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "dx": 0,
+    "dy": -32,
+    "steps": 4,
+    "interval": 1.0,
+    "move": 0.12,
+    "back": "pingpong",
+    "phase": 2.0,
+    "solid": false,
+    "active": true,
+    "world": "forge"
+   }
+  },
+  {
+   "id": "o51",
+   "type": "escapement",
+   "layer": "gameplay",
+   "rect": [
+    2816.0,
+    1744.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "dx": 0,
+    "dy": -32,
+    "steps": 4,
+    "interval": 1.0,
+    "move": 0.12,
+    "back": "pingpong",
+    "phase": 3.0,
+    "solid": false,
+    "active": true,
+    "world": "forge"
+   }
+  },
+  {
+   "id": "o52",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2848.0,
+    1600.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "chain_grate"
+   }
+  },
+  {
+   "id": "o53",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    2874.0,
+    1578.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 2
+   }
+  },
+  {
+   "id": "o54",
+   "type": "gear",
+   "layer": "gameplay",
+   "rect": [
+    2960.0,
+    1344.0,
+    96.0,
+    96.0
+   ],
+   "props": {
+    "teeth": 12,
+    "speed": 30,
+    "phase": 0.0,
+    "master": "",
+    "active": true,
+    "solid": true,
+    "world": "forge"
+   }
+  },
+  {
+   "id": "o55",
+   "type": "gear",
+   "layer": "gameplay",
+   "rect": [
+    3049.6,
+    1360.0,
+    64.0,
+    64.0
+   ],
+   "props": {
+    "teeth": 8,
+    "speed": 30,
+    "phase": 0.0,
+    "master": "o54",
+    "active": true,
+    "solid": true,
+    "world": "forge"
+   }
+  },
+  {
+   "id": "o56",
+   "type": "gear",
+   "layer": "gameplay",
+   "rect": [
+    3107.2,
+    1344.0,
+    96.0,
+    96.0
+   ],
+   "props": {
+    "teeth": 12,
+    "speed": 30,
+    "phase": 0.0,
+    "master": "o55",
+    "active": true,
+    "solid": true,
+    "world": "forge"
+   }
+  },
+  {
+   "id": "o57",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3552.0,
+    1520.0,
+    416.0,
+    880.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o58",
+   "type": "checkpoint",
+   "layer": "gameplay",
+   "rect": [
+    3604.0,
+    1472.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "label": "Palier 4 · Le retour arrière"
+   }
+  },
+  {
+   "id": "o59",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    3668.0,
+    1496.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Le retour arrière : les pierres des Ruines d'Aethra remontent à leur place. Le pont se reconstruit sous vos pas.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o60",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3736.0,
+    1432.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c89cff",
+    "radius": 130,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o61",
+   "type": "gear",
+   "layer": "gameplay",
+   "rect": [
+    3776.0,
+    1264.0,
+    128.0,
+    128.0
+   ],
+   "props": {
+    "teeth": 16,
+    "speed": 24,
+    "phase": 0.0,
+    "master": "",
+    "active": true,
+    "solid": false,
+    "world": "ruines"
+   }
+  },
+  {
+   "id": "o62",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3968.0,
+    1472.0,
+    128.0,
+    928.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o63",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4096.0,
+    1424.0,
+    128.0,
+    976.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o64",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4224.0,
+    1376.0,
+    128.0,
+    1024.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o65",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4352.0,
+    1328.0,
+    128.0,
+    1072.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o66",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4480.0,
+    1280.0,
+    128.0,
+    1120.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o67",
+   "type": "rewind_stone",
+   "layer": "gameplay",
+   "rect": [
+    3584.0,
+    1408.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "mode": "approach",
+    "drop": 96,
+    "rise": 0.5,
+    "stay": 0.0,
+    "radius": 48,
+    "period": 4.0,
+    "phase": 0.0,
+    "world": "ruines"
+   }
+  },
+  {
+   "id": "o68",
+   "type": "rewind_stone",
+   "layer": "gameplay",
+   "rect": [
+    3616.0,
+    1408.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "mode": "approach",
+    "drop": 96,
+    "rise": 0.5,
+    "stay": 0.0,
+    "radius": 48,
+    "period": 4.0,
+    "phase": 0.0,
+    "world": "ruines"
+   }
+  },
+  {
+   "id": "o69",
+   "type": "rewind_stone",
+   "layer": "gameplay",
+   "rect": [
+    3648.0,
+    1408.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "mode": "approach",
+    "drop": 96,
+    "rise": 0.5,
+    "stay": 0.0,
+    "radius": 48,
+    "period": 4.0,
+    "phase": 0.0,
+    "world": "ruines"
+   }
+  },
+  {
+   "id": "o70",
+   "type": "rewind_stone",
+   "layer": "gameplay",
+   "rect": [
+    3680.0,
+    1408.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "mode": "approach",
+    "drop": 96,
+    "rise": 0.5,
+    "stay": 0.0,
+    "radius": 48,
+    "period": 4.0,
+    "phase": 0.0,
+    "world": "ruines"
+   }
+  },
+  {
+   "id": "o71",
+   "type": "rewind_stone",
+   "layer": "gameplay",
+   "rect": [
+    3712.0,
+    1408.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "mode": "approach",
+    "drop": 96,
+    "rise": 0.5,
+    "stay": 0.0,
+    "radius": 48,
+    "period": 4.0,
+    "phase": 0.0,
+    "world": "ruines"
+   }
+  },
+  {
+   "id": "o72",
+   "type": "rewind_stone",
+   "layer": "gameplay",
+   "rect": [
+    3744.0,
+    1408.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "mode": "approach",
+    "drop": 96,
+    "rise": 0.5,
+    "stay": 0.0,
+    "radius": 48,
+    "period": 4.0,
+    "phase": 0.0,
+    "world": "ruines"
+   }
+  },
+  {
+   "id": "o73",
+   "type": "rewind_stone",
+   "layer": "gameplay",
+   "rect": [
+    3776.0,
+    1408.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "mode": "approach",
+    "drop": 96,
+    "rise": 0.5,
+    "stay": 0.0,
+    "radius": 48,
+    "period": 4.0,
+    "phase": 0.0,
+    "world": "ruines"
+   }
+  },
+  {
+   "id": "o74",
+   "type": "rewind_stone",
+   "layer": "gameplay",
+   "rect": [
+    3808.0,
+    1408.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "mode": "approach",
+    "drop": 96,
+    "rise": 0.5,
+    "stay": 0.0,
+    "radius": 48,
+    "period": 4.0,
+    "phase": 0.0,
+    "world": "ruines"
+   }
+  },
+  {
+   "id": "o75",
+   "type": "rewind_stone",
+   "layer": "gameplay",
+   "rect": [
+    3840.0,
+    1408.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "mode": "approach",
+    "drop": 96,
+    "rise": 0.5,
+    "stay": 0.0,
+    "radius": 48,
+    "period": 4.0,
+    "phase": 0.0,
+    "world": "ruines"
+   }
+  },
+  {
+   "id": "o76",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    3722.0,
+    1370.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 2
+   }
+  },
+  {
+   "id": "o77",
+   "type": "rewind_stone",
+   "layer": "gameplay",
+   "rect": [
+    3904.0,
+    1328.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "mode": "cycle",
+    "drop": 96,
+    "rise": 0.5,
+    "stay": 0.0,
+    "radius": 48,
+    "period": 4.0,
+    "phase": 0.0,
+    "world": "ruines"
+   }
+  },
+  {
+   "id": "o78",
+   "type": "rewind_stone",
+   "layer": "gameplay",
+   "rect": [
+    3936.0,
+    1296.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "mode": "cycle",
+    "drop": 96,
+    "rise": 0.5,
+    "stay": 0.0,
+    "radius": 48,
+    "period": 4.0,
+    "phase": 0.6,
+    "world": "ruines"
+   }
+  },
+  {
+   "id": "o79",
+   "type": "rewind_stone",
+   "layer": "gameplay",
+   "rect": [
+    3968.0,
+    1264.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "mode": "cycle",
+    "drop": 96,
+    "rise": 0.5,
+    "stay": 0.0,
+    "radius": 48,
+    "period": 4.0,
+    "phase": 1.2,
+    "world": "ruines"
+   }
+  },
+  {
+   "id": "o80",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4608.0,
+    1280.0,
+    416.0,
+    1120.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o81",
+   "type": "checkpoint",
+   "layer": "gameplay",
+   "rect": [
+    4660.0,
+    1232.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "label": "Palier 5 · Le figé"
+   }
+  },
+  {
+   "id": "o82",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    4724.0,
+    1256.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Le figé : une seconde des Archives reste suspendue. Pendant qu'elle dure, les pages tiennent en l'air.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o83",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    4792.0,
+    1192.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#d8dce6",
+    "radius": 130,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o84",
+   "type": "gear",
+   "layer": "gameplay",
+   "rect": [
+    4832.0,
+    1024.0,
+    128.0,
+    128.0
+   ],
+   "props": {
+    "teeth": 16,
+    "speed": -24,
+    "phase": 0.0,
+    "master": "",
+    "active": true,
+    "solid": false,
+    "world": "archives"
+   }
+  },
+  {
+   "id": "o85",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5024.0,
+    1232.0,
+    128.0,
+    1168.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o86",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5152.0,
+    1184.0,
+    128.0,
+    1216.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o87",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5280.0,
+    1136.0,
+    128.0,
+    1264.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o88",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5408.0,
+    1088.0,
+    128.0,
+    1312.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o89",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5536.0,
+    1040.0,
+    128.0,
+    1360.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o90",
+   "type": "suspended_second",
+   "layer": "gameplay",
+   "rect": [
+    4608.0,
+    896.0,
+    416.0,
+    384.0
+   ],
+   "props": {
+    "frozen": 2.5,
+    "running": 2.0,
+    "phase": 0.0,
+    "world": "archives"
+   }
+  },
+  {
+   "id": "o91",
+   "type": "suspended_page",
+   "layer": "gameplay",
+   "rect": [
+    4672.0,
+    1200.0,
+    32.0,
+    8.0
+   ],
+   "props": {
+    "second": "o90",
+    "drift": "fall",
+    "distance": 160,
+    "world": "archives"
+   }
+  },
+  {
+   "id": "o92",
+   "type": "suspended_page",
+   "layer": "gameplay",
+   "rect": [
+    4752.0,
+    1136.0,
+    32.0,
+    8.0
+   ],
+   "props": {
+    "second": "o90",
+    "drift": "fall",
+    "distance": 160,
+    "world": "archives"
+   }
+  },
+  {
+   "id": "o93",
+   "type": "suspended_page",
+   "layer": "gameplay",
+   "rect": [
+    4832.0,
+    1072.0,
+    32.0,
+    8.0
+   ],
+   "props": {
+    "second": "o90",
+    "drift": "fall",
+    "distance": 160,
+    "world": "archives"
+   }
+  },
+  {
+   "id": "o94",
+   "type": "suspended_page",
+   "layer": "gameplay",
+   "rect": [
+    4912.0,
+    1008.0,
+    32.0,
+    8.0
+   ],
+   "props": {
+    "second": "o90",
+    "drift": "fall",
+    "distance": 160,
+    "world": "archives"
+   }
+  },
+  {
+   "id": "o95",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    4928.0,
+    928.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "chain_grate"
+   }
+  },
+  {
+   "id": "o96",
+   "type": "energy_orb",
+   "layer": "gameplay",
+   "rect": [
+    4970.0,
+    906.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 40
+   }
+  },
+  {
+   "id": "o97",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5664.0,
+    1040.0,
+    416.0,
+    1360.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o98",
+   "type": "checkpoint",
+   "layer": "gameplay",
+   "rect": [
+    5716.0,
+    992.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "label": "Palier 6 · L'instabilité"
+   }
+  },
+  {
+   "id": "o99",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    5780.0,
+    1016.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "L'instabilité : l'aiguille du Cadran tourne sans régularité. Montez dessus quand elle passe.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o100",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    5848.0,
+    952.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffe9a8",
+    "radius": 130,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o101",
+   "type": "gear",
+   "layer": "gameplay",
+   "rect": [
+    5888.0,
+    784.0,
+    128.0,
+    128.0
+   ],
+   "props": {
+    "teeth": 16,
+    "speed": 24,
+    "phase": 0.0,
+    "master": "",
+    "active": true,
+    "solid": false,
+    "world": "cadran"
+   }
+  },
+  {
+   "id": "o102",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6080.0,
+    992.0,
+    128.0,
+    1408.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o103",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6208.0,
+    944.0,
+    128.0,
+    1456.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o104",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6336.0,
+    896.0,
+    128.0,
+    1504.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o105",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6464.0,
+    848.0,
+    128.0,
+    1552.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o106",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6592.0,
+    800.0,
+    128.0,
+    1600.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o107",
+   "type": "clock_hand",
+   "layer": "gameplay",
+   "rect": [
+    5864.0,
+    840.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "length": 144,
+    "back": 32,
+    "speed": 18,
+    "angle": 90,
+    "ticks": 4,
+    "maxSlope": 40,
+    "active": true,
+    "world": "cadran"
+   }
+  },
+  {
+   "id": "o108",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    5952.0,
+    880.0,
+    112.0,
+    16.0
+   ],
+   "props": {
+    "style": "chain_grate"
+   }
+  },
+  {
+   "id": "o109",
+   "type": "door",
+   "layer": "gameplay",
+   "rect": [
+    5968.0,
+    816.0,
+    16.0,
+    64.0
+   ],
+   "props": {
+    "open": false
+   }
+  },
+  {
+   "id": "o110",
+   "type": "hour_clock",
+   "layer": "gameplay",
+   "rect": [
+    5760.0,
+    928.0,
+    48.0,
+    48.0
+   ],
+   "props": {
+    "hour": 2.0,
+    "start": 12,
+    "targets": "o109",
+    "hours": "3-5",
+    "mode": "open",
+    "world": "cadran"
+   }
+  },
+  {
+   "id": "o111",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    6026.0,
+    858.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 2
+   }
+  },
+  {
+   "id": "o112",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6720.0,
+    800.0,
+    480.0,
+    1600.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o113",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    6804.0,
+    776.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "L'atelier de l'Horloger est au bout du palier.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o114",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6968.0,
+    728.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 150,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o115",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    7124.0,
+    776.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Passage vers : L'atelier de l'Horloger",
+    "auto": true
+   }
+  },
+  {
+   "id": "o116",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    7128.0,
+    760.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#9fd8ff",
+    "radius": 70,
+    "flicker": 0.05,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o117",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    7104.0,
+    736.0,
+    64.0,
+    64.0
+   ],
+   "props": {
+    "effect": "fireflies",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o118",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7200.0,
+    320.0,
+    32.0,
+    2080.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o119",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    0.0,
+    64.0,
+    1120.0,
+    352.0
+   ],
+   "props": {
+    "effect": "fireflies",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o120",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    1120.0,
+    64.0,
+    1120.0,
+    352.0
+   ],
+   "props": {
+    "effect": "fireflies",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o121",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    2240.0,
+    64.0,
+    1120.0,
+    352.0
+   ],
+   "props": {
+    "effect": "fireflies",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o122",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    3360.0,
+    64.0,
+    1120.0,
+    352.0
+   ],
+   "props": {
+    "effect": "fireflies",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o123",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    4480.0,
+    64.0,
+    1120.0,
+    352.0
+   ],
+   "props": {
+    "effect": "fireflies",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o124",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    5600.0,
+    64.0,
+    1120.0,
+    352.0
+   ],
+   "props": {
+    "effect": "fireflies",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o125",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    6720.0,
+    64.0,
+    512.0,
+    352.0
+   ],
+   "props": {
+    "effect": "fireflies",
+    "rate": 1.2
+   }
+  }
+ ],
+ "events": [],
+ "intro": {},
+ "outro": {},
+ "metadata": {
+  "generator": "tools/levelgen/raid_horloger.py",
+  "raid": {
+   "branch": "horloger_montee",
+   "zone": 1,
+   "spawns": {
+    "start": [
+     [
+      96,
+      2240
+     ],
+     [
+      128,
+      2240
+     ],
+     [
+      160,
+      2240
+     ],
+     [
+      192,
+      2240
+     ],
+     [
+      224,
+      2240
+     ],
+     [
+      256,
+      2240
+     ],
+     [
+      288,
+      2240
+     ],
+     [
+      320,
+      2240
+     ]
+    ],
+    "9": [
+     [
+      7008,
+      800
+     ]
+    ],
+    "2": [
+     [
+      7008,
+      800
+     ]
+    ]
+   },
+   "passages": [
+    {
+     "id": "p1_2",
+     "to": 2,
+     "rect": [
+      7104,
+      736,
+      64,
+      64
+     ],
+     "lock": "",
+     "door": "",
+     "via": 9
+    }
+   ],
+   "objectives": [],
+   "magma": null,
+   "sealed": null,
+   "laws": [
+    {
+     "world": "serre",
+     "x": 384,
+     "y": 2240
+    },
+    {
+     "world": "glacier",
+     "x": 1440,
+     "y": 2000
+    },
+    {
+     "world": "forge",
+     "x": 2496,
+     "y": 1760
+    },
+    {
+     "world": "ruines",
+     "x": 3552,
+     "y": 1520
+    },
+    {
+     "world": "archives",
+     "x": 4608,
+     "y": 1280
+    },
+    {
+     "world": "cadran",
+     "x": 5664,
+     "y": 1040
+    }
+   ]
+  }
+ },
+ "killY": 2384,
+ "maxPowers": 4
+}
