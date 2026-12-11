@@ -89,6 +89,8 @@ void LightMap::apply(Renderer& r, const WorldView& view, Color ambient) {
     const int tw = std::max(1, r.width() / 2), th = std::max(1, r.height() / 2);
     if (!target_ || target_->width() != tw || target_->height() != th) target_ = r.createTarget(tw, th, true);
     if (!target_) return;
+    // Given back after (titan 20): the window, or the target the world is drawn into (the raid's vestiaire kept).
+    SDL_Texture* below = SDL_GetRenderTarget(r.sdl());
     r.setTarget(target_);
     SDL_SetRenderDrawColor(r.sdl(), ambient.r, ambient.g, ambient.b, 255);
     SDL_RenderClear(r.sdl());
@@ -100,7 +102,7 @@ void LightMap::apply(Renderer& r, const WorldView& view, Color ambient) {
         float rad = l.radius * view.scale * k;
         r.drawGlow(s, rad, l.color, BlendMode::Additive);
     }
-    r.setTarget(nullptr);
+    SDL_SetRenderTarget(r.sdl(), below);
     r.drawTexture(*target_, nullptr, {0, 0, static_cast<float>(r.width()), static_cast<float>(r.height())},
                   Color::white(), BlendMode::Multiply);
 }

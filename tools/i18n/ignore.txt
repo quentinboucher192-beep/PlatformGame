@@ -620,3 +620,11 @@ faille
 heures
 ombre
 pastille
+# Titan 20 / Horloger 4 (game/gameplay/ArenaStyles.cpp, DoorEntity::setStyle) : identifiants des giga-boss de la campagne et noms de clips des portes, jamais affichés
+kraken
+liche
+monolithe
+pyroclast
+pyrrhax
+singularis
+{0}open

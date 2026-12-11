@@ -72,6 +72,11 @@ public:
     /// (1 the revelation, 2 the apparition, 4 the victory, 8 after the credits): shown once to this player, then in the
     /// Collection. Never lost by a copy or a migration (ProgressMerge: either side's).
     int horlogerFilms = 0;
+    /// Titan 20 / Horloger 4 (docs/RAIDS.md §51): the entry films of the raids' gigaboss this player saw (one bit each in the
+    /// order of raid::entryFilms(): Asterion's eight, then the Horloger's seven), then in the Collection. Never lost by a
+    /// copy or a migration (ProgressMerge: either side's).
+    int entryFilms = 0;
+    static constexpr int kEntryFilmsMask = 0x7FFF;
     bool unlockAll = false;  // from the settings: every level is playable (testing)
 
     Json toJson() const;

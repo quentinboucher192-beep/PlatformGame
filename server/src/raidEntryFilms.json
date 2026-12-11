@@ -1,0 +1,145 @@
+{
+ "format": "cosmic.raid_entry_films",
+ "version": 1,
+ "comment": "Written by tools/levelgen/entry_films.py (titan 20 / Horloger 4, docs/RAIDS.md §51): the steps the arena of each catalog's gigaboss is held at the group's first arrival (the transition, its entry film, its fade), the same as game/raid/EntryFilms.h. The server refuses a report of the fight before they are over. Never edit by hand.",
+ "lead": 1.1,
+ "fade": 0.9,
+ "sim_hz": 120,
+ "films": [
+  {
+   "boss": "skullmaw",
+   "film": "entree_skullmaw",
+   "raid": "asterion",
+   "catalog": "asterion_crane",
+   "seconds": 10.0,
+   "bit": 0,
+   "hold_ticks": 1440
+  },
+  {
+   "boss": "dreadfang",
+   "film": "entree_dreadfang",
+   "raid": "asterion",
+   "catalog": "asterion_bras_gauche",
+   "seconds": 10.0,
+   "bit": 1,
+   "hold_ticks": 1440
+  },
+  {
+   "boss": "pyroclast",
+   "film": "entree_pyroclast",
+   "raid": "asterion",
+   "catalog": "asterion_bras_droit",
+   "seconds": 10.0,
+   "bit": 2,
+   "hold_ticks": 1440
+  },
+  {
+   "boss": "heartbreaker",
+   "film": "entree_heartbreaker",
+   "raid": "asterion",
+   "catalog": "asterion_torse",
+   "seconds": 10.0,
+   "bit": 3,
+   "hold_ticks": 1440
+  },
+  {
+   "boss": "voidworm",
+   "film": "entree_voidworm",
+   "raid": "asterion",
+   "catalog": "asterion_abdomen",
+   "seconds": 10.0,
+   "bit": 4,
+   "hold_ticks": 1440
+  },
+  {
+   "boss": "graviton",
+   "film": "entree_graviton",
+   "raid": "asterion",
+   "catalog": "asterion_jambe_gauche",
+   "seconds": 10.0,
+   "bit": 5,
+   "hold_ticks": 1440
+  },
+  {
+   "boss": "titanus",
+   "film": "entree_titanus",
+   "raid": "asterion",
+   "catalog": "asterion_jambe_droite",
+   "seconds": 10.0,
+   "bit": 6,
+   "hold_ticks": 1440
+  },
+  {
+   "boss": "asterion_coeur",
+   "film": "entree_asterion_coeur",
+   "raid": "asterion",
+   "catalog": "asterion_coeur",
+   "seconds": 12.0,
+   "bit": 7,
+   "hold_ticks": 1680
+  },
+  {
+   "boss": "jardinier",
+   "film": "entree_jardinier",
+   "raid": "horloger",
+   "catalog": "horloger_serre",
+   "seconds": 10.0,
+   "bit": 8,
+   "hold_ticks": 1440
+  },
+  {
+   "boss": "colosse_givre",
+   "film": "entree_colosse_givre",
+   "raid": "horloger",
+   "catalog": "horloger_glacier",
+   "seconds": 10.0,
+   "bit": 9,
+   "hold_ticks": 1440
+  },
+  {
+   "boss": "forgeron_fourneau",
+   "film": "entree_forgeron_fourneau",
+   "raid": "horloger",
+   "catalog": "horloger_forge",
+   "seconds": 10.0,
+   "bit": 10,
+   "hold_ticks": 1440
+  },
+  {
+   "boss": "pelerin",
+   "film": "entree_pelerin",
+   "raid": "horloger",
+   "catalog": "horloger_ruines",
+   "seconds": 10.0,
+   "bit": 11,
+   "hold_ticks": 1440
+  },
+  {
+   "boss": "bibliothecaire",
+   "film": "entree_bibliothecaire",
+   "raid": "horloger",
+   "catalog": "horloger_archives",
+   "seconds": 10.0,
+   "bit": 12,
+   "hold_ticks": 1440
+  },
+  {
+   "boss": "sentinelle_cadran",
+   "film": "entree_sentinelle_cadran",
+   "raid": "horloger",
+   "catalog": "horloger_cadran",
+   "seconds": 10.0,
+   "bit": 13,
+   "hold_ticks": 1440
+  },
+  {
+   "boss": "innomme",
+   "film": "entree_innomme",
+   "raid": "horloger",
+   "catalog": "horloger_montee",
+   "seconds": 12.0,
+   "bit": 14,
+   "hold_ticks": 1680
+  }
+ ]
+}

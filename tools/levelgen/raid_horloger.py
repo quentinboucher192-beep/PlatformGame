@@ -64,12 +64,14 @@ tr = A.tr
 
 # Raise when a world, its missions or the rules of the raid change how it plays: every game of an instance must have the
 # same (the relay's GO carries « <world revision>.<horloger revision> »).
-HORLOGER_REVISION = 3  # 1: the skeleton (the Dôme, la Serre d'Avant and its four missions, the sealed arenas and route)
+HORLOGER_REVISION = 4  # 1: the skeleton (the Dôme, la Serre d'Avant and its four missions, the sealed arenas and route)
 # 2: the floors and the finite foes (docs/HORLOGER.md §17): an enemy only aims at and hits a player of its floor; a mission's
 # waves come once (sized for the players in play), a slain enemy never comes back (loops, ambushes, summoners)
 # 3: the seven arenas and their seven vestiaires redone after the owner's validated board « Arènes de l'Horloger »
 # (docs/HORLOGER.md §24 « Les arènes et les vestiaires de la maquette »: horloger_arenas.py, VESTIAIRES, the decor atlas
-# horloger_decor); the entry mini-films that hold the group at each arena's first entry come with the next revision
+# horloger_decor)
+# 4: the guardians' entry films (docs/HORLOGER.md §25, docs/RAIDS.md §51): the group's first arrival in a guardian's arena (or
+# l'Innommé's) holds its zone for the transition, the film and its fade (game/raid/EntryFilms.h); no world changes
 WORLD_REVISION = 3  # 2: the Serre d'Avant's arena opens on the Gardener's fight (its health shared: « world_boss »); 3: its arena
 # and vestiaire of the board (HORLOGER_REVISION 3)
 # Each world's own revision (its map and its guardian's arena: « <world revision>.<HORLOGER_REVISION> » in the relay's GO).

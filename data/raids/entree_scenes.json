@@ -1,0 +1,6397 @@
+{
+ "format": "cosmic.film_scenes",
+ "version": 1,
+ "comment": "Written by tools/levelgen/entry_films.py: the scenes of the fifteen entry films of the raids' gigaboss. Never edit by hand.",
+ "scenes": {
+  "skullmaw_sommeil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 4.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      440.0,
+      300.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 4.0,
+     "pos": [
+      480.0,
+      290.0
+     ],
+     "zoom": 1.1
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_crypt.wav",
+     "t": 0.0,
+     "volume": 0.35,
+     "fade": 0.5,
+     "loop": true
+    }
+   ],
+   "elements": [
+    {
+     "id": "ciel",
+     "layer": "backgrounds/pyralis/sky.png",
+     "depth": 0.0,
+     "tint": "#9a7ab0",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        0.0
+       ],
+       "scale": 0.75,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "loin",
+     "layer": "backgrounds/pyralis/far.png",
+     "depth": 0.2,
+     "tint": "#7a5a8a",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -40.0,
+        -10.0
+       ],
+       "scale": 0.82,
+       "alpha": 0.558
+      }
+     ]
+    },
+    {
+     "id": "milieu",
+     "layer": "backgrounds/pyralis/mid.png",
+     "depth": 0.45,
+     "tint": "#6a4a7a",
+     "drift": [
+      -6.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        0.0
+       ],
+       "scale": 0.86,
+       "alpha": 0.589
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#b070ff",
+     "radius": 330.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        358.3
+       ],
+       "alpha": 0.18
+      }
+     ],
+     "pulse": [
+      0.35,
+      2.4
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/skullmaw.json",
+     "depth": 1.0,
+     "tint": "#262433",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.78,
+       "alpha": 0.0,
+       "clip": "idle"
+      },
+      {
+       "t": 0.8,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.2,
+       "alpha": 0.95
+      }
+     ],
+     "shadow": {
+      "alpha": 0.5,
+      "size": [
+       260.0,
+       40.0
+      ]
+     }
+    },
+    {
+     "id": "regard",
+     "glow": "#c9a8ff",
+     "radius": 46.0,
+     "depth": 1.02,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        278.1
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.6,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.85
+      }
+     ],
+     "pulse": [
+      0.4,
+      1.3
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "dust",
+     "color": "#c9a8ff",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "skullmaw_reveil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 6.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      318.1
+     ],
+     "zoom": 1.22,
+     "ease": "out"
+    },
+    {
+     "t": 2.0,
+     "pos": [
+      480.0,
+      280.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 6.0,
+     "pos": [
+      480.0,
+      276.0
+     ],
+     "zoom": 1.04
+    }
+   ],
+   "shake": [
+    {
+     "from": 1.4,
+     "to": 2.4,
+     "amount": 7.0
+    }
+   ],
+   "flash": [
+    {
+     "t": 1.4,
+     "in": 0.08,
+     "out": 0.9,
+     "color": "#c9a8ff",
+     "alpha": 0.5
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_crypt.wav",
+     "t": 0.0,
+     "volume": 0.3,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/star_roar.wav",
+     "t": 1.4,
+     "volume": 0.9
+    },
+    {
+     "sound": "sounds/story_reveal.wav",
+     "t": 1.9,
+     "volume": 0.5
+    }
+   ],
+   "elements": [
+    {
+     "id": "ciel",
+     "layer": "backgrounds/pyralis/sky.png",
+     "depth": 0.0,
+     "tint": "#9a7ab0",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        0.0
+       ],
+       "scale": 0.75,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "loin",
+     "layer": "backgrounds/pyralis/far.png",
+     "depth": 0.2,
+     "tint": "#7a5a8a",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -40.0,
+        -10.0
+       ],
+       "scale": 0.82,
+       "alpha": 0.9
+      }
+     ]
+    },
+    {
+     "id": "milieu",
+     "layer": "backgrounds/pyralis/mid.png",
+     "depth": 0.45,
+     "tint": "#6a4a7a",
+     "drift": [
+      -6.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        0.0
+       ],
+       "scale": 0.86,
+       "alpha": 0.95
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#b070ff",
+     "radius": 420.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        358.3
+       ],
+       "alpha": 0.2
+      },
+      {
+       "t": 1.4,
+       "alpha": 0.2,
+       "ease": "linear"
+      },
+      {
+       "t": 1.7,
+       "alpha": 0.75
+      },
+      {
+       "t": 6.0,
+       "alpha": 0.4
+      }
+     ],
+     "pulse": [
+      0.25,
+      1.6
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/skullmaw.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.78,
+       "alpha": 1.0,
+       "clip": "telegraph"
+      },
+      {
+       "t": 1.4,
+       "scale": 0.78,
+       "clip": "roar",
+       "ease": "out"
+      },
+      {
+       "t": 1.8,
+       "scale": 0.819
+      },
+      {
+       "t": 6.0,
+       "scale": 0.819
+      }
+     ],
+     "shadow": {
+      "alpha": 0.55,
+      "size": [
+       280.0,
+       44.0
+      ]
+     }
+    },
+    {
+     "id": "eclat",
+     "glow": "#c9a8ff",
+     "radius": 160.0,
+     "depth": 1.05,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        278.1
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.3,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.55,
+       "alpha": 0.9
+      },
+      {
+       "t": 2.6,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "dust",
+     "color": "#c9a8ff",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "dreadfang_sommeil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 4.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      440.0,
+      300.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 4.0,
+     "pos": [
+      480.0,
+      290.0
+     ],
+     "zoom": 1.1
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_cave.wav",
+     "t": 0.0,
+     "volume": 0.35,
+     "fade": 0.5,
+     "loop": true
+    }
+   ],
+   "elements": [
+    {
+     "id": "ciel",
+     "layer": "backgrounds/glacior/sky.png",
+     "depth": 0.0,
+     "tint": "#b8d8ff",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        0.0
+       ],
+       "scale": 0.75,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "loin",
+     "layer": "backgrounds/glacior/far.png",
+     "depth": 0.2,
+     "tint": "#9ac0e8",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -40.0,
+        -10.0
+       ],
+       "scale": 0.82,
+       "alpha": 0.558
+      }
+     ]
+    },
+    {
+     "id": "milieu",
+     "layer": "backgrounds/glacior/mid.png",
+     "depth": 0.45,
+     "tint": "#86a8d0",
+     "drift": [
+      -6.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        0.0
+       ],
+       "scale": 0.86,
+       "alpha": 0.589
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#5ad8ff",
+     "radius": 330.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        358.3
+       ],
+       "alpha": 0.18
+      }
+     ],
+     "pulse": [
+      0.35,
+      2.4
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/dreadfang.json",
+     "depth": 1.0,
+     "tint": "#262433",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.78,
+       "alpha": 0.0,
+       "clip": "idle"
+      },
+      {
+       "t": 0.8,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.2,
+       "alpha": 0.95
+      }
+     ],
+     "shadow": {
+      "alpha": 0.5,
+      "size": [
+       260.0,
+       40.0
+      ]
+     }
+    },
+    {
+     "id": "regard",
+     "glow": "#7ff6ff",
+     "radius": 46.0,
+     "depth": 1.02,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        278.1
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.6,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.85
+      }
+     ],
+     "pulse": [
+      0.4,
+      1.3
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "snow",
+     "color": "#7ff6ff",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "dreadfang_reveil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 6.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      318.1
+     ],
+     "zoom": 1.22,
+     "ease": "out"
+    },
+    {
+     "t": 2.0,
+     "pos": [
+      480.0,
+      280.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 6.0,
+     "pos": [
+      480.0,
+      276.0
+     ],
+     "zoom": 1.04
+    }
+   ],
+   "shake": [
+    {
+     "from": 1.4,
+     "to": 2.4,
+     "amount": 7.0
+    }
+   ],
+   "flash": [
+    {
+     "t": 1.4,
+     "in": 0.08,
+     "out": 0.9,
+     "color": "#7ff6ff",
+     "alpha": 0.5
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_cave.wav",
+     "t": 0.0,
+     "volume": 0.3,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/boss_roar_ice.wav",
+     "t": 1.4,
+     "volume": 0.9
+    },
+    {
+     "sound": "sounds/story_reveal.wav",
+     "t": 1.9,
+     "volume": 0.5
+    }
+   ],
+   "elements": [
+    {
+     "id": "ciel",
+     "layer": "backgrounds/glacior/sky.png",
+     "depth": 0.0,
+     "tint": "#b8d8ff",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        0.0
+       ],
+       "scale": 0.75,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "loin",
+     "layer": "backgrounds/glacior/far.png",
+     "depth": 0.2,
+     "tint": "#9ac0e8",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -40.0,
+        -10.0
+       ],
+       "scale": 0.82,
+       "alpha": 0.9
+      }
+     ]
+    },
+    {
+     "id": "milieu",
+     "layer": "backgrounds/glacior/mid.png",
+     "depth": 0.45,
+     "tint": "#86a8d0",
+     "drift": [
+      -6.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        0.0
+       ],
+       "scale": 0.86,
+       "alpha": 0.95
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#5ad8ff",
+     "radius": 420.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        358.3
+       ],
+       "alpha": 0.2
+      },
+      {
+       "t": 1.4,
+       "alpha": 0.2,
+       "ease": "linear"
+      },
+      {
+       "t": 1.7,
+       "alpha": 0.75
+      },
+      {
+       "t": 6.0,
+       "alpha": 0.4
+      }
+     ],
+     "pulse": [
+      0.25,
+      1.6
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/dreadfang.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.78,
+       "alpha": 1.0,
+       "clip": "telegraph"
+      },
+      {
+       "t": 1.4,
+       "scale": 0.78,
+       "clip": "roar",
+       "ease": "out"
+      },
+      {
+       "t": 1.8,
+       "scale": 0.819
+      },
+      {
+       "t": 6.0,
+       "scale": 0.819
+      }
+     ],
+     "shadow": {
+      "alpha": 0.55,
+      "size": [
+       280.0,
+       44.0
+      ]
+     }
+    },
+    {
+     "id": "eclat",
+     "glow": "#7ff6ff",
+     "radius": 160.0,
+     "depth": 1.05,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        278.1
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.3,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.55,
+       "alpha": 0.9
+      },
+      {
+       "t": 2.6,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "snow",
+     "color": "#7ff6ff",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "pyroclast_sommeil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 4.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      440.0,
+      300.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 4.0,
+     "pos": [
+      480.0,
+      290.0
+     ],
+     "zoom": 1.1
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_magma.wav",
+     "t": 0.0,
+     "volume": 0.35,
+     "fade": 0.5,
+     "loop": true
+    }
+   ],
+   "elements": [
+    {
+     "id": "ciel",
+     "layer": "backgrounds/pyralis/sky.png",
+     "depth": 0.0,
+     "tint": "#ffffff",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        0.0
+       ],
+       "scale": 0.75,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "loin",
+     "layer": "backgrounds/pyralis/far.png",
+     "depth": 0.2,
+     "tint": "#ffd0b0",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -40.0,
+        -10.0
+       ],
+       "scale": 0.82,
+       "alpha": 0.558
+      }
+     ]
+    },
+    {
+     "id": "milieu",
+     "layer": "backgrounds/pyralis/mid.png",
+     "depth": 0.45,
+     "tint": "#ffb890",
+     "drift": [
+      -6.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        0.0
+       ],
+       "scale": 0.86,
+       "alpha": 0.589
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#ff6a10",
+     "radius": 330.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        358.3
+       ],
+       "alpha": 0.18
+      }
+     ],
+     "pulse": [
+      0.35,
+      2.4
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/pyroclast.json",
+     "depth": 1.0,
+     "tint": "#262433",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.78,
+       "alpha": 0.0,
+       "clip": "idle"
+      },
+      {
+       "t": 0.8,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.2,
+       "alpha": 0.95
+      }
+     ],
+     "shadow": {
+      "alpha": 0.5,
+      "size": [
+       260.0,
+       40.0
+      ]
+     }
+    },
+    {
+     "id": "regard",
+     "glow": "#ff8a2a",
+     "radius": 46.0,
+     "depth": 1.02,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        278.1
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.6,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.85
+      }
+     ],
+     "pulse": [
+      0.4,
+      1.3
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "embers",
+     "color": "#ff8a2a",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "pyroclast_reveil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 6.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      318.1
+     ],
+     "zoom": 1.22,
+     "ease": "out"
+    },
+    {
+     "t": 2.0,
+     "pos": [
+      480.0,
+      280.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 6.0,
+     "pos": [
+      480.0,
+      276.0
+     ],
+     "zoom": 1.04
+    }
+   ],
+   "shake": [
+    {
+     "from": 1.4,
+     "to": 2.4,
+     "amount": 7.0
+    }
+   ],
+   "flash": [
+    {
+     "t": 1.4,
+     "in": 0.08,
+     "out": 0.9,
+     "color": "#ff8a2a",
+     "alpha": 0.5
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_magma.wav",
+     "t": 0.0,
+     "volume": 0.3,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/boss_roar_fire.wav",
+     "t": 1.4,
+     "volume": 0.9
+    },
+    {
+     "sound": "sounds/story_reveal.wav",
+     "t": 1.9,
+     "volume": 0.5
+    }
+   ],
+   "elements": [
+    {
+     "id": "ciel",
+     "layer": "backgrounds/pyralis/sky.png",
+     "depth": 0.0,
+     "tint": "#ffffff",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        0.0
+       ],
+       "scale": 0.75,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "loin",
+     "layer": "backgrounds/pyralis/far.png",
+     "depth": 0.2,
+     "tint": "#ffd0b0",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -40.0,
+        -10.0
+       ],
+       "scale": 0.82,
+       "alpha": 0.9
+      }
+     ]
+    },
+    {
+     "id": "milieu",
+     "layer": "backgrounds/pyralis/mid.png",
+     "depth": 0.45,
+     "tint": "#ffb890",
+     "drift": [
+      -6.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        0.0
+       ],
+       "scale": 0.86,
+       "alpha": 0.95
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#ff6a10",
+     "radius": 420.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        358.3
+       ],
+       "alpha": 0.2
+      },
+      {
+       "t": 1.4,
+       "alpha": 0.2,
+       "ease": "linear"
+      },
+      {
+       "t": 1.7,
+       "alpha": 0.75
+      },
+      {
+       "t": 6.0,
+       "alpha": 0.4
+      }
+     ],
+     "pulse": [
+      0.25,
+      1.6
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/pyroclast.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.78,
+       "alpha": 1.0,
+       "clip": "telegraph"
+      },
+      {
+       "t": 1.4,
+       "scale": 0.78,
+       "clip": "roar",
+       "ease": "out"
+      },
+      {
+       "t": 1.8,
+       "scale": 0.819
+      },
+      {
+       "t": 6.0,
+       "scale": 0.819
+      }
+     ],
+     "shadow": {
+      "alpha": 0.55,
+      "size": [
+       280.0,
+       44.0
+      ]
+     }
+    },
+    {
+     "id": "eclat",
+     "glow": "#ff8a2a",
+     "radius": 160.0,
+     "depth": 1.05,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        278.1
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.3,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.55,
+       "alpha": 0.9
+      },
+      {
+       "t": 2.6,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "embers",
+     "color": "#ff8a2a",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "heartbreaker_sommeil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 4.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      440.0,
+      300.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 4.0,
+     "pos": [
+      480.0,
+      290.0
+     ],
+     "zoom": 1.1
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_deep.wav",
+     "t": 0.0,
+     "volume": 0.35,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/story_heartbeat.wav",
+     "t": 0.8,
+     "volume": 0.5
+    },
+    {
+     "sound": "sounds/story_heartbeat.wav",
+     "t": 2.0,
+     "volume": 0.5
+    },
+    {
+     "sound": "sounds/story_heartbeat.wav",
+     "t": 3.2,
+     "volume": 0.5
+    }
+   ],
+   "elements": [
+    {
+     "id": "ciel",
+     "layer": "backgrounds/noyau/sky.png",
+     "depth": 0.0,
+     "tint": "#ffb0c8",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        0.0
+       ],
+       "scale": 0.75,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "loin",
+     "layer": "backgrounds/noyau/far.png",
+     "depth": 0.2,
+     "tint": "#e890b0",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -40.0,
+        -10.0
+       ],
+       "scale": 0.82,
+       "alpha": 0.558
+      }
+     ]
+    },
+    {
+     "id": "milieu",
+     "layer": "backgrounds/noyau/mid.png",
+     "depth": 0.45,
+     "tint": "#d07898",
+     "drift": [
+      -6.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        0.0
+       ],
+       "scale": 0.86,
+       "alpha": 0.589
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#ff2d6a",
+     "radius": 330.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        358.3
+       ],
+       "alpha": 0.18
+      }
+     ],
+     "pulse": [
+      0.35,
+      2.4
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/heartbreaker.json",
+     "depth": 1.0,
+     "tint": "#262433",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.78,
+       "alpha": 0.0,
+       "clip": "idle"
+      },
+      {
+       "t": 0.8,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.2,
+       "alpha": 0.95
+      }
+     ],
+     "shadow": {
+      "alpha": 0.5,
+      "size": [
+       260.0,
+       40.0
+      ]
+     }
+    },
+    {
+     "id": "regard",
+     "glow": "#ff5d8f",
+     "radius": 46.0,
+     "depth": 1.02,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        278.1
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.6,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.85
+      }
+     ],
+     "pulse": [
+      0.4,
+      1.3
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "sparks",
+     "color": "#ff5d8f",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "heartbreaker_reveil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 6.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      318.1
+     ],
+     "zoom": 1.22,
+     "ease": "out"
+    },
+    {
+     "t": 2.0,
+     "pos": [
+      480.0,
+      280.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 6.0,
+     "pos": [
+      480.0,
+      276.0
+     ],
+     "zoom": 1.04
+    }
+   ],
+   "shake": [
+    {
+     "from": 1.4,
+     "to": 2.4,
+     "amount": 7.0
+    }
+   ],
+   "flash": [
+    {
+     "t": 1.4,
+     "in": 0.08,
+     "out": 0.9,
+     "color": "#ff5d8f",
+     "alpha": 0.5
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_deep.wav",
+     "t": 0.0,
+     "volume": 0.3,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/story_heartbeat.wav",
+     "t": 1.4,
+     "volume": 0.9
+    },
+    {
+     "sound": "sounds/story_reveal.wav",
+     "t": 1.9,
+     "volume": 0.5
+    }
+   ],
+   "elements": [
+    {
+     "id": "ciel",
+     "layer": "backgrounds/noyau/sky.png",
+     "depth": 0.0,
+     "tint": "#ffb0c8",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        0.0
+       ],
+       "scale": 0.75,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "loin",
+     "layer": "backgrounds/noyau/far.png",
+     "depth": 0.2,
+     "tint": "#e890b0",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -40.0,
+        -10.0
+       ],
+       "scale": 0.82,
+       "alpha": 0.9
+      }
+     ]
+    },
+    {
+     "id": "milieu",
+     "layer": "backgrounds/noyau/mid.png",
+     "depth": 0.45,
+     "tint": "#d07898",
+     "drift": [
+      -6.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        0.0
+       ],
+       "scale": 0.86,
+       "alpha": 0.95
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#ff2d6a",
+     "radius": 420.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        358.3
+       ],
+       "alpha": 0.2
+      },
+      {
+       "t": 1.4,
+       "alpha": 0.2,
+       "ease": "linear"
+      },
+      {
+       "t": 1.7,
+       "alpha": 0.75
+      },
+      {
+       "t": 6.0,
+       "alpha": 0.4
+      }
+     ],
+     "pulse": [
+      0.25,
+      1.6
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/heartbreaker.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.78,
+       "alpha": 1.0,
+       "clip": "telegraph"
+      },
+      {
+       "t": 1.4,
+       "scale": 0.78,
+       "clip": "roar",
+       "ease": "out"
+      },
+      {
+       "t": 1.8,
+       "scale": 0.819
+      },
+      {
+       "t": 6.0,
+       "scale": 0.819
+      }
+     ],
+     "shadow": {
+      "alpha": 0.55,
+      "size": [
+       280.0,
+       44.0
+      ]
+     }
+    },
+    {
+     "id": "eclat",
+     "glow": "#ff5d8f",
+     "radius": 160.0,
+     "depth": 1.05,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        278.1
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.3,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.55,
+       "alpha": 0.9
+      },
+      {
+       "t": 2.6,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "sparks",
+     "color": "#ff5d8f",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "voidworm_sommeil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 4.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      440.0,
+      300.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 4.0,
+     "pos": [
+      480.0,
+      290.0
+     ],
+     "zoom": 1.1
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_cave.wav",
+     "t": 0.0,
+     "volume": 0.35,
+     "fade": 0.5,
+     "loop": true
+    }
+   ],
+   "elements": [
+    {
+     "id": "ciel",
+     "layer": "backgrounds/sylvanox/sky.png",
+     "depth": 0.0,
+     "tint": "#c8f0a0",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        0.0
+       ],
+       "scale": 0.75,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "loin",
+     "layer": "backgrounds/sylvanox/far.png",
+     "depth": 0.2,
+     "tint": "#a8d880",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -40.0,
+        -10.0
+       ],
+       "scale": 0.82,
+       "alpha": 0.558
+      }
+     ]
+    },
+    {
+     "id": "milieu",
+     "layer": "backgrounds/sylvanox/mid.png",
+     "depth": 0.45,
+     "tint": "#90c070",
+     "drift": [
+      -6.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        0.0
+       ],
+       "scale": 0.86,
+       "alpha": 0.589
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#6ae020",
+     "radius": 330.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        358.8
+       ],
+       "alpha": 0.18
+      }
+     ],
+     "pulse": [
+      0.35,
+      2.4
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/voidworm.json",
+     "depth": 1.0,
+     "tint": "#262433",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.68,
+       "alpha": 0.0,
+       "clip": "idle"
+      },
+      {
+       "t": 0.8,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.2,
+       "alpha": 0.95
+      }
+     ],
+     "shadow": {
+      "alpha": 0.5,
+      "size": [
+       260.0,
+       40.0
+      ]
+     }
+    },
+    {
+     "id": "regard",
+     "glow": "#9dff3a",
+     "radius": 46.0,
+     "depth": 1.02,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        278.9
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.6,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.85
+      }
+     ],
+     "pulse": [
+      0.4,
+      1.3
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "dustfall",
+     "color": "#9dff3a",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "voidworm_reveil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 6.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      318.9
+     ],
+     "zoom": 1.22,
+     "ease": "out"
+    },
+    {
+     "t": 2.0,
+     "pos": [
+      480.0,
+      280.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 6.0,
+     "pos": [
+      480.0,
+      276.0
+     ],
+     "zoom": 1.04
+    }
+   ],
+   "shake": [
+    {
+     "from": 1.4,
+     "to": 2.4,
+     "amount": 7.0
+    }
+   ],
+   "flash": [
+    {
+     "t": 1.4,
+     "in": 0.08,
+     "out": 0.9,
+     "color": "#9dff3a",
+     "alpha": 0.5
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_cave.wav",
+     "t": 0.0,
+     "volume": 0.3,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/wyrm_roar.wav",
+     "t": 1.4,
+     "volume": 0.9
+    },
+    {
+     "sound": "sounds/story_reveal.wav",
+     "t": 1.9,
+     "volume": 0.5
+    }
+   ],
+   "elements": [
+    {
+     "id": "ciel",
+     "layer": "backgrounds/sylvanox/sky.png",
+     "depth": 0.0,
+     "tint": "#c8f0a0",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        0.0
+       ],
+       "scale": 0.75,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "loin",
+     "layer": "backgrounds/sylvanox/far.png",
+     "depth": 0.2,
+     "tint": "#a8d880",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -40.0,
+        -10.0
+       ],
+       "scale": 0.82,
+       "alpha": 0.9
+      }
+     ]
+    },
+    {
+     "id": "milieu",
+     "layer": "backgrounds/sylvanox/mid.png",
+     "depth": 0.45,
+     "tint": "#90c070",
+     "drift": [
+      -6.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        0.0
+       ],
+       "scale": 0.86,
+       "alpha": 0.95
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#6ae020",
+     "radius": 420.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        358.8
+       ],
+       "alpha": 0.2
+      },
+      {
+       "t": 1.4,
+       "alpha": 0.2,
+       "ease": "linear"
+      },
+      {
+       "t": 1.7,
+       "alpha": 0.75
+      },
+      {
+       "t": 6.0,
+       "alpha": 0.4
+      }
+     ],
+     "pulse": [
+      0.25,
+      1.6
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/voidworm.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.68,
+       "alpha": 1.0,
+       "clip": "telegraph"
+      },
+      {
+       "t": 1.4,
+       "scale": 0.68,
+       "clip": "roar",
+       "ease": "out"
+      },
+      {
+       "t": 1.8,
+       "scale": 0.714
+      },
+      {
+       "t": 6.0,
+       "scale": 0.714
+      }
+     ],
+     "shadow": {
+      "alpha": 0.55,
+      "size": [
+       280.0,
+       44.0
+      ]
+     }
+    },
+    {
+     "id": "eclat",
+     "glow": "#9dff3a",
+     "radius": 160.0,
+     "depth": 1.05,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        278.9
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.3,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.55,
+       "alpha": 0.9
+      },
+      {
+       "t": 2.6,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "dustfall",
+     "color": "#9dff3a",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "graviton_sommeil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 4.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      440.0,
+      300.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 4.0,
+     "pos": [
+      480.0,
+      290.0
+     ],
+     "zoom": 1.1
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_space.wav",
+     "t": 0.0,
+     "volume": 0.35,
+     "fade": 0.5,
+     "loop": true
+    }
+   ],
+   "elements": [
+    {
+     "id": "ciel",
+     "layer": "backgrounds/aethra/sky.png",
+     "depth": 0.0,
+     "tint": "#c0e8ff",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        0.0
+       ],
+       "scale": 0.75,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "loin",
+     "layer": "backgrounds/aethra/far.png",
+     "depth": 0.2,
+     "tint": "#a0d0f0",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -40.0,
+        -10.0
+       ],
+       "scale": 0.82,
+       "alpha": 0.558
+      }
+     ]
+    },
+    {
+     "id": "milieu",
+     "layer": "backgrounds/aethra/mid.png",
+     "depth": 0.45,
+     "tint": "#88b8e0",
+     "drift": [
+      -6.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        0.0
+       ],
+       "scale": 0.86,
+       "alpha": 0.589
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#4ab8ff",
+     "radius": 330.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        358.8
+       ],
+       "alpha": 0.18
+      }
+     ],
+     "pulse": [
+      0.35,
+      2.4
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/graviton.json",
+     "depth": 1.0,
+     "tint": "#262433",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.68,
+       "alpha": 0.0,
+       "clip": "idle"
+      },
+      {
+       "t": 0.8,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.2,
+       "alpha": 0.95
+      }
+     ],
+     "shadow": {
+      "alpha": 0.5,
+      "size": [
+       260.0,
+       40.0
+      ]
+     }
+    },
+    {
+     "id": "regard",
+     "glow": "#7ff6ff",
+     "radius": 46.0,
+     "depth": 1.02,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        278.9
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.6,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.85
+      }
+     ],
+     "pulse": [
+      0.4,
+      1.3
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "stars",
+     "color": "#7ff6ff",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "graviton_reveil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 6.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      318.9
+     ],
+     "zoom": 1.22,
+     "ease": "out"
+    },
+    {
+     "t": 2.0,
+     "pos": [
+      480.0,
+      280.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 6.0,
+     "pos": [
+      480.0,
+      276.0
+     ],
+     "zoom": 1.04
+    }
+   ],
+   "shake": [
+    {
+     "from": 1.4,
+     "to": 2.4,
+     "amount": 7.0
+    }
+   ],
+   "flash": [
+    {
+     "t": 1.4,
+     "in": 0.08,
+     "out": 0.9,
+     "color": "#7ff6ff",
+     "alpha": 0.5
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_space.wav",
+     "t": 0.0,
+     "volume": 0.3,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/gravity_well.wav",
+     "t": 1.4,
+     "volume": 0.9
+    },
+    {
+     "sound": "sounds/story_reveal.wav",
+     "t": 1.9,
+     "volume": 0.5
+    }
+   ],
+   "elements": [
+    {
+     "id": "ciel",
+     "layer": "backgrounds/aethra/sky.png",
+     "depth": 0.0,
+     "tint": "#c0e8ff",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        0.0
+       ],
+       "scale": 0.75,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "loin",
+     "layer": "backgrounds/aethra/far.png",
+     "depth": 0.2,
+     "tint": "#a0d0f0",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -40.0,
+        -10.0
+       ],
+       "scale": 0.82,
+       "alpha": 0.9
+      }
+     ]
+    },
+    {
+     "id": "milieu",
+     "layer": "backgrounds/aethra/mid.png",
+     "depth": 0.45,
+     "tint": "#88b8e0",
+     "drift": [
+      -6.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        0.0
+       ],
+       "scale": 0.86,
+       "alpha": 0.95
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#4ab8ff",
+     "radius": 420.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        358.8
+       ],
+       "alpha": 0.2
+      },
+      {
+       "t": 1.4,
+       "alpha": 0.2,
+       "ease": "linear"
+      },
+      {
+       "t": 1.7,
+       "alpha": 0.75
+      },
+      {
+       "t": 6.0,
+       "alpha": 0.4
+      }
+     ],
+     "pulse": [
+      0.25,
+      1.6
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/graviton.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.68,
+       "alpha": 1.0,
+       "clip": "telegraph"
+      },
+      {
+       "t": 1.4,
+       "scale": 0.68,
+       "clip": "roar",
+       "ease": "out"
+      },
+      {
+       "t": 1.8,
+       "scale": 0.714
+      },
+      {
+       "t": 6.0,
+       "scale": 0.714
+      }
+     ],
+     "shadow": {
+      "alpha": 0.55,
+      "size": [
+       280.0,
+       44.0
+      ]
+     }
+    },
+    {
+     "id": "eclat",
+     "glow": "#7ff6ff",
+     "radius": 160.0,
+     "depth": 1.05,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        278.9
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.3,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.55,
+       "alpha": 0.9
+      },
+      {
+       "t": 2.6,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "stars",
+     "color": "#7ff6ff",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "titanus_sommeil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 4.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      440.0,
+      300.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 4.0,
+     "pos": [
+      480.0,
+      290.0
+     ],
+     "zoom": 1.1
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_foundry.wav",
+     "t": 0.0,
+     "volume": 0.35,
+     "fade": 0.5,
+     "loop": true
+    }
+   ],
+   "elements": [
+    {
+     "id": "ciel",
+     "layer": "backgrounds/pyralis/sky.png",
+     "depth": 0.0,
+     "tint": "#ffe0c0",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        0.0
+       ],
+       "scale": 0.75,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "loin",
+     "layer": "backgrounds/pyralis/far.png",
+     "depth": 0.2,
+     "tint": "#f0c8a0",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -40.0,
+        -10.0
+       ],
+       "scale": 0.82,
+       "alpha": 0.558
+      }
+     ]
+    },
+    {
+     "id": "milieu",
+     "layer": "backgrounds/pyralis/mid.png",
+     "depth": 0.45,
+     "tint": "#e0b088",
+     "drift": [
+      -6.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        0.0
+       ],
+       "scale": 0.86,
+       "alpha": 0.589
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#ff8a20",
+     "radius": 330.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        358.8
+       ],
+       "alpha": 0.18
+      }
+     ],
+     "pulse": [
+      0.35,
+      2.4
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/titanus.json",
+     "depth": 1.0,
+     "tint": "#262433",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.68,
+       "alpha": 0.0,
+       "clip": "idle"
+      },
+      {
+       "t": 0.8,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.2,
+       "alpha": 0.95
+      }
+     ],
+     "shadow": {
+      "alpha": 0.5,
+      "size": [
+       260.0,
+       40.0
+      ]
+     }
+    },
+    {
+     "id": "regard",
+     "glow": "#ffb050",
+     "radius": 46.0,
+     "depth": 1.02,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        278.9
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.6,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.85
+      }
+     ],
+     "pulse": [
+      0.4,
+      1.3
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "ash",
+     "color": "#ffb050",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "titanus_reveil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 6.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      318.9
+     ],
+     "zoom": 1.22,
+     "ease": "out"
+    },
+    {
+     "t": 2.0,
+     "pos": [
+      480.0,
+      280.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 6.0,
+     "pos": [
+      480.0,
+      276.0
+     ],
+     "zoom": 1.04
+    }
+   ],
+   "shake": [
+    {
+     "from": 1.4,
+     "to": 2.4,
+     "amount": 7.0
+    }
+   ],
+   "flash": [
+    {
+     "t": 1.4,
+     "in": 0.08,
+     "out": 0.9,
+     "color": "#ffb050",
+     "alpha": 0.5
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_foundry.wav",
+     "t": 0.0,
+     "volume": 0.3,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/story_titan_roar.wav",
+     "t": 1.4,
+     "volume": 0.9
+    },
+    {
+     "sound": "sounds/story_reveal.wav",
+     "t": 1.9,
+     "volume": 0.5
+    }
+   ],
+   "elements": [
+    {
+     "id": "ciel",
+     "layer": "backgrounds/pyralis/sky.png",
+     "depth": 0.0,
+     "tint": "#ffe0c0",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        0.0
+       ],
+       "scale": 0.75,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "loin",
+     "layer": "backgrounds/pyralis/far.png",
+     "depth": 0.2,
+     "tint": "#f0c8a0",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -40.0,
+        -10.0
+       ],
+       "scale": 0.82,
+       "alpha": 0.9
+      }
+     ]
+    },
+    {
+     "id": "milieu",
+     "layer": "backgrounds/pyralis/mid.png",
+     "depth": 0.45,
+     "tint": "#e0b088",
+     "drift": [
+      -6.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        0.0
+       ],
+       "scale": 0.86,
+       "alpha": 0.95
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#ff8a20",
+     "radius": 420.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        358.8
+       ],
+       "alpha": 0.2
+      },
+      {
+       "t": 1.4,
+       "alpha": 0.2,
+       "ease": "linear"
+      },
+      {
+       "t": 1.7,
+       "alpha": 0.75
+      },
+      {
+       "t": 6.0,
+       "alpha": 0.4
+      }
+     ],
+     "pulse": [
+      0.25,
+      1.6
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/titanus.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.68,
+       "alpha": 1.0,
+       "clip": "telegraph"
+      },
+      {
+       "t": 1.4,
+       "scale": 0.68,
+       "clip": "roar",
+       "ease": "out"
+      },
+      {
+       "t": 1.8,
+       "scale": 0.714
+      },
+      {
+       "t": 6.0,
+       "scale": 0.714
+      }
+     ],
+     "shadow": {
+      "alpha": 0.55,
+      "size": [
+       280.0,
+       44.0
+      ]
+     }
+    },
+    {
+     "id": "eclat",
+     "glow": "#ffb050",
+     "radius": 160.0,
+     "depth": 1.05,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        278.9
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.3,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.55,
+       "alpha": 0.9
+      },
+      {
+       "t": 2.6,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "ash",
+     "color": "#ffb050",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "asterion_coeur_sommeil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 5.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      440.0,
+      300.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 5.0,
+     "pos": [
+      480.0,
+      290.0
+     ],
+     "zoom": 1.1
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_space.wav",
+     "t": 0.0,
+     "volume": 0.35,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/story_heartbeat.wav",
+     "t": 0.8,
+     "volume": 0.5
+    },
+    {
+     "sound": "sounds/story_heartbeat.wav",
+     "t": 2.0,
+     "volume": 0.5
+    },
+    {
+     "sound": "sounds/story_heartbeat.wav",
+     "t": 3.2,
+     "volume": 0.5
+    }
+   ],
+   "elements": [
+    {
+     "id": "ciel",
+     "layer": "backgrounds/noyau/sky.png",
+     "depth": 0.0,
+     "tint": "#ffe0a0",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        0.0
+       ],
+       "scale": 0.75,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "loin",
+     "layer": "backgrounds/noyau/far.png",
+     "depth": 0.2,
+     "tint": "#f0c880",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -40.0,
+        -10.0
+       ],
+       "scale": 0.82,
+       "alpha": 0.558
+      }
+     ]
+    },
+    {
+     "id": "milieu",
+     "layer": "backgrounds/noyau/mid.png",
+     "depth": 0.45,
+     "tint": "#e0b070",
+     "drift": [
+      -6.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        0.0
+       ],
+       "scale": 0.86,
+       "alpha": 0.589
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#ffb030",
+     "radius": 330.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        259.2
+       ],
+       "alpha": 0.18
+      }
+     ],
+     "pulse": [
+      0.35,
+      2.4
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/asterion_coeur.json",
+     "depth": 1.0,
+     "tint": "#262433",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        422.0
+       ],
+       "scale": 0.95,
+       "alpha": 0.0,
+       "clip": "idle"
+      },
+      {
+       "t": 0.8,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.2,
+       "alpha": 0.95
+      }
+     ],
+     "shadow": {
+      "alpha": 0.5,
+      "size": [
+       260.0,
+       40.0
+      ]
+     }
+    },
+    {
+     "id": "regard",
+     "glow": "#ffd27a",
+     "radius": 46.0,
+     "depth": 1.02,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        161.5
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.6,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.85
+      }
+     ],
+     "pulse": [
+      0.4,
+      1.3
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "embers",
+     "color": "#ffd27a",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "asterion_coeur_reveil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 7.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      201.5
+     ],
+     "zoom": 1.22,
+     "ease": "out"
+    },
+    {
+     "t": 2.0,
+     "pos": [
+      480.0,
+      280.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 7.0,
+     "pos": [
+      480.0,
+      276.0
+     ],
+     "zoom": 1.04
+    }
+   ],
+   "shake": [
+    {
+     "from": 1.4,
+     "to": 2.4,
+     "amount": 7.0
+    }
+   ],
+   "flash": [
+    {
+     "t": 1.4,
+     "in": 0.08,
+     "out": 0.9,
+     "color": "#ffd27a",
+     "alpha": 0.5
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_space.wav",
+     "t": 0.0,
+     "volume": 0.3,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/story_heartbeat.wav",
+     "t": 1.4,
+     "volume": 0.9
+    },
+    {
+     "sound": "sounds/story_reveal.wav",
+     "t": 1.9,
+     "volume": 0.5
+    }
+   ],
+   "elements": [
+    {
+     "id": "ciel",
+     "layer": "backgrounds/noyau/sky.png",
+     "depth": 0.0,
+     "tint": "#ffe0a0",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        0.0
+       ],
+       "scale": 0.75,
+       "alpha": 1.0
+      }
+     ]
+    },
+    {
+     "id": "loin",
+     "layer": "backgrounds/noyau/far.png",
+     "depth": 0.2,
+     "tint": "#f0c880",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -40.0,
+        -10.0
+       ],
+       "scale": 0.82,
+       "alpha": 0.9
+      }
+     ]
+    },
+    {
+     "id": "milieu",
+     "layer": "backgrounds/noyau/mid.png",
+     "depth": 0.45,
+     "tint": "#e0b070",
+     "drift": [
+      -6.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -60.0,
+        0.0
+       ],
+       "scale": 0.86,
+       "alpha": 0.95
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#ffb030",
+     "radius": 420.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        259.2
+       ],
+       "alpha": 0.2
+      },
+      {
+       "t": 1.4,
+       "alpha": 0.2,
+       "ease": "linear"
+      },
+      {
+       "t": 1.7,
+       "alpha": 0.75
+      },
+      {
+       "t": 7.0,
+       "alpha": 0.4
+      }
+     ],
+     "pulse": [
+      0.25,
+      1.6
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/asterion_coeur.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        422.0
+       ],
+       "scale": 0.95,
+       "alpha": 1.0,
+       "clip": "telegraph"
+      },
+      {
+       "t": 1.4,
+       "scale": 0.95,
+       "clip": "roar",
+       "ease": "out"
+      },
+      {
+       "t": 1.8,
+       "scale": 0.997
+      },
+      {
+       "t": 7.0,
+       "scale": 0.997
+      }
+     ],
+     "shadow": {
+      "alpha": 0.55,
+      "size": [
+       280.0,
+       44.0
+      ]
+     }
+    },
+    {
+     "id": "eclat",
+     "glow": "#ffd27a",
+     "radius": 160.0,
+     "depth": 1.05,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        161.5
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.3,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.55,
+       "alpha": 0.9
+      },
+      {
+       "t": 2.6,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "embers",
+     "color": "#ffd27a",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "jardinier_sommeil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 4.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      440.0,
+      300.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 4.0,
+     "pos": [
+      480.0,
+      290.0
+     ],
+     "zoom": 1.1
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_night.wav",
+     "t": 0.0,
+     "volume": 0.35,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 0.5,
+     "volume": 0.35
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 1.5,
+     "volume": 0.35
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 2.5,
+     "volume": 0.35
+    }
+   ],
+   "elements": [
+    {
+     "id": "monde",
+     "layer": "stories/horloger/monde_serre.png",
+     "depth": 0.2,
+     "tint": "#ffffff",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -30.0,
+        -18.0
+       ],
+       "scale": 1.07,
+       "alpha": 0.55
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#3fa85a",
+     "radius": 330.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        335.3
+       ],
+       "alpha": 0.18
+      }
+     ],
+     "pulse": [
+      0.35,
+      2.4
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/jardinier.json",
+     "depth": 1.0,
+     "tint": "#262433",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.64,
+       "alpha": 0.0,
+       "clip": "idle"
+      },
+      {
+       "t": 0.8,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.2,
+       "alpha": 0.95
+      }
+     ],
+     "shadow": {
+      "alpha": 0.5,
+      "size": [
+       260.0,
+       40.0
+      ]
+     }
+    },
+    {
+     "id": "regard",
+     "glow": "#8fe8a0",
+     "radius": 46.0,
+     "depth": 1.02,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        241.3
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.6,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.85
+      }
+     ],
+     "pulse": [
+      0.4,
+      1.3
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "dust",
+     "color": "#8fe8a0",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "jardinier_reveil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 6.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      281.3
+     ],
+     "zoom": 1.22,
+     "ease": "out"
+    },
+    {
+     "t": 2.0,
+     "pos": [
+      480.0,
+      280.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 6.0,
+     "pos": [
+      480.0,
+      276.0
+     ],
+     "zoom": 1.04
+    }
+   ],
+   "shake": [
+    {
+     "from": 1.4,
+     "to": 2.4,
+     "amount": 7.0
+    }
+   ],
+   "flash": [
+    {
+     "t": 1.4,
+     "in": 0.08,
+     "out": 0.9,
+     "color": "#8fe8a0",
+     "alpha": 0.5
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_night.wav",
+     "t": 0.0,
+     "volume": 0.3,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/thorn_wall.wav",
+     "t": 1.4,
+     "volume": 0.9
+    },
+    {
+     "sound": "sounds/story_reveal.wav",
+     "t": 1.9,
+     "volume": 0.5
+    }
+   ],
+   "elements": [
+    {
+     "id": "monde",
+     "layer": "stories/horloger/monde_serre.png",
+     "depth": 0.2,
+     "tint": "#ffffff",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -30.0,
+        -18.0
+       ],
+       "scale": 1.07,
+       "alpha": 0.85
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#3fa85a",
+     "radius": 420.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        335.3
+       ],
+       "alpha": 0.2
+      },
+      {
+       "t": 1.4,
+       "alpha": 0.2,
+       "ease": "linear"
+      },
+      {
+       "t": 1.7,
+       "alpha": 0.75
+      },
+      {
+       "t": 6.0,
+       "alpha": 0.4
+      }
+     ],
+     "pulse": [
+      0.25,
+      1.6
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/jardinier.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.64,
+       "alpha": 1.0,
+       "clip": "telegraph"
+      },
+      {
+       "t": 1.4,
+       "scale": 0.64,
+       "clip": "roar",
+       "ease": "out"
+      },
+      {
+       "t": 1.8,
+       "scale": 0.672
+      },
+      {
+       "t": 6.0,
+       "scale": 0.672
+      }
+     ],
+     "shadow": {
+      "alpha": 0.55,
+      "size": [
+       280.0,
+       44.0
+      ]
+     }
+    },
+    {
+     "id": "eclat",
+     "glow": "#8fe8a0",
+     "radius": 160.0,
+     "depth": 1.05,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        241.3
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.3,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.55,
+       "alpha": 0.9
+      },
+      {
+       "t": 2.6,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "dust",
+     "color": "#8fe8a0",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "colosse_givre_sommeil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 4.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      440.0,
+      300.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 4.0,
+     "pos": [
+      480.0,
+      290.0
+     ],
+     "zoom": 1.1
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_cave.wav",
+     "t": 0.0,
+     "volume": 0.35,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 0.5,
+     "volume": 0.35
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 1.5,
+     "volume": 0.35
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 2.5,
+     "volume": 0.35
+    }
+   ],
+   "elements": [
+    {
+     "id": "monde",
+     "layer": "stories/horloger/monde_glacier.png",
+     "depth": 0.2,
+     "tint": "#ffffff",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -30.0,
+        -18.0
+       ],
+       "scale": 1.07,
+       "alpha": 0.55
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#5ad8ff",
+     "radius": 330.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        335.3
+       ],
+       "alpha": 0.18
+      }
+     ],
+     "pulse": [
+      0.35,
+      2.4
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/colosse_givre.json",
+     "depth": 1.0,
+     "tint": "#262433",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.64,
+       "alpha": 0.0,
+       "clip": "idle"
+      },
+      {
+       "t": 0.8,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.2,
+       "alpha": 0.95
+      }
+     ],
+     "shadow": {
+      "alpha": 0.5,
+      "size": [
+       260.0,
+       40.0
+      ]
+     }
+    },
+    {
+     "id": "regard",
+     "glow": "#9ff6ff",
+     "radius": 46.0,
+     "depth": 1.02,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        241.3
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.6,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.85
+      }
+     ],
+     "pulse": [
+      0.4,
+      1.3
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "snow",
+     "color": "#9ff6ff",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "colosse_givre_reveil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 6.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      281.3
+     ],
+     "zoom": 1.22,
+     "ease": "out"
+    },
+    {
+     "t": 2.0,
+     "pos": [
+      480.0,
+      280.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 6.0,
+     "pos": [
+      480.0,
+      276.0
+     ],
+     "zoom": 1.04
+    }
+   ],
+   "shake": [
+    {
+     "from": 1.4,
+     "to": 2.4,
+     "amount": 7.0
+    }
+   ],
+   "flash": [
+    {
+     "t": 1.4,
+     "in": 0.08,
+     "out": 0.9,
+     "color": "#9ff6ff",
+     "alpha": 0.5
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_cave.wav",
+     "t": 0.0,
+     "volume": 0.3,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/boss_roar_ice.wav",
+     "t": 1.4,
+     "volume": 0.9
+    },
+    {
+     "sound": "sounds/story_reveal.wav",
+     "t": 1.9,
+     "volume": 0.5
+    }
+   ],
+   "elements": [
+    {
+     "id": "monde",
+     "layer": "stories/horloger/monde_glacier.png",
+     "depth": 0.2,
+     "tint": "#ffffff",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -30.0,
+        -18.0
+       ],
+       "scale": 1.07,
+       "alpha": 0.85
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#5ad8ff",
+     "radius": 420.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        335.3
+       ],
+       "alpha": 0.2
+      },
+      {
+       "t": 1.4,
+       "alpha": 0.2,
+       "ease": "linear"
+      },
+      {
+       "t": 1.7,
+       "alpha": 0.75
+      },
+      {
+       "t": 6.0,
+       "alpha": 0.4
+      }
+     ],
+     "pulse": [
+      0.25,
+      1.6
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/colosse_givre.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.64,
+       "alpha": 1.0,
+       "clip": "telegraph"
+      },
+      {
+       "t": 1.4,
+       "scale": 0.64,
+       "clip": "roar",
+       "ease": "out"
+      },
+      {
+       "t": 1.8,
+       "scale": 0.672
+      },
+      {
+       "t": 6.0,
+       "scale": 0.672
+      }
+     ],
+     "shadow": {
+      "alpha": 0.55,
+      "size": [
+       280.0,
+       44.0
+      ]
+     }
+    },
+    {
+     "id": "eclat",
+     "glow": "#9ff6ff",
+     "radius": 160.0,
+     "depth": 1.05,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        241.3
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.3,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.55,
+       "alpha": 0.9
+      },
+      {
+       "t": 2.6,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "snow",
+     "color": "#9ff6ff",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "forgeron_fourneau_sommeil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 4.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      440.0,
+      300.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 4.0,
+     "pos": [
+      480.0,
+      290.0
+     ],
+     "zoom": 1.1
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_foundry.wav",
+     "t": 0.0,
+     "volume": 0.35,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 0.5,
+     "volume": 0.35
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 1.5,
+     "volume": 0.35
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 2.5,
+     "volume": 0.35
+    }
+   ],
+   "elements": [
+    {
+     "id": "monde",
+     "layer": "stories/horloger/monde_forge.png",
+     "depth": 0.2,
+     "tint": "#ffffff",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -30.0,
+        -18.0
+       ],
+       "scale": 1.07,
+       "alpha": 0.55
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#ff7a20",
+     "radius": 330.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        335.3
+       ],
+       "alpha": 0.18
+      }
+     ],
+     "pulse": [
+      0.35,
+      2.4
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/forgeron_fourneau.json",
+     "depth": 1.0,
+     "tint": "#262433",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.64,
+       "alpha": 0.0,
+       "clip": "idle"
+      },
+      {
+       "t": 0.8,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.2,
+       "alpha": 0.95
+      }
+     ],
+     "shadow": {
+      "alpha": 0.5,
+      "size": [
+       260.0,
+       40.0
+      ]
+     }
+    },
+    {
+     "id": "regard",
+     "glow": "#ffb46a",
+     "radius": 46.0,
+     "depth": 1.02,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        241.3
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.6,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.85
+      }
+     ],
+     "pulse": [
+      0.4,
+      1.3
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "embers",
+     "color": "#ffb46a",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "forgeron_fourneau_reveil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 6.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      281.3
+     ],
+     "zoom": 1.22,
+     "ease": "out"
+    },
+    {
+     "t": 2.0,
+     "pos": [
+      480.0,
+      280.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 6.0,
+     "pos": [
+      480.0,
+      276.0
+     ],
+     "zoom": 1.04
+    }
+   ],
+   "shake": [
+    {
+     "from": 1.4,
+     "to": 2.4,
+     "amount": 7.0
+    }
+   ],
+   "flash": [
+    {
+     "t": 1.4,
+     "in": 0.08,
+     "out": 0.9,
+     "color": "#ffb46a",
+     "alpha": 0.5
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_foundry.wav",
+     "t": 0.0,
+     "volume": 0.3,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/golem_slam.wav",
+     "t": 1.4,
+     "volume": 0.9
+    },
+    {
+     "sound": "sounds/story_reveal.wav",
+     "t": 1.9,
+     "volume": 0.5
+    }
+   ],
+   "elements": [
+    {
+     "id": "monde",
+     "layer": "stories/horloger/monde_forge.png",
+     "depth": 0.2,
+     "tint": "#ffffff",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -30.0,
+        -18.0
+       ],
+       "scale": 1.07,
+       "alpha": 0.85
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#ff7a20",
+     "radius": 420.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        335.3
+       ],
+       "alpha": 0.2
+      },
+      {
+       "t": 1.4,
+       "alpha": 0.2,
+       "ease": "linear"
+      },
+      {
+       "t": 1.7,
+       "alpha": 0.75
+      },
+      {
+       "t": 6.0,
+       "alpha": 0.4
+      }
+     ],
+     "pulse": [
+      0.25,
+      1.6
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/forgeron_fourneau.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.64,
+       "alpha": 1.0,
+       "clip": "telegraph"
+      },
+      {
+       "t": 1.4,
+       "scale": 0.64,
+       "clip": "roar",
+       "ease": "out"
+      },
+      {
+       "t": 1.8,
+       "scale": 0.672
+      },
+      {
+       "t": 6.0,
+       "scale": 0.672
+      }
+     ],
+     "shadow": {
+      "alpha": 0.55,
+      "size": [
+       280.0,
+       44.0
+      ]
+     }
+    },
+    {
+     "id": "eclat",
+     "glow": "#ffb46a",
+     "radius": 160.0,
+     "depth": 1.05,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        241.3
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.3,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.55,
+       "alpha": 0.9
+      },
+      {
+       "t": 2.6,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "embers",
+     "color": "#ffb46a",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "pelerin_sommeil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 4.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      440.0,
+      300.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 4.0,
+     "pos": [
+      480.0,
+      290.0
+     ],
+     "zoom": 1.1
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_night.wav",
+     "t": 0.0,
+     "volume": 0.35,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 0.5,
+     "volume": 0.35
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 1.5,
+     "volume": 0.35
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 2.5,
+     "volume": 0.35
+    }
+   ],
+   "elements": [
+    {
+     "id": "monde",
+     "layer": "stories/horloger/monde_ruines.png",
+     "depth": 0.2,
+     "tint": "#ffffff",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -30.0,
+        -18.0
+       ],
+       "scale": 1.07,
+       "alpha": 0.55
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#9a60ff",
+     "radius": 330.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        335.3
+       ],
+       "alpha": 0.18
+      }
+     ],
+     "pulse": [
+      0.35,
+      2.4
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/pelerin.json",
+     "depth": 1.0,
+     "tint": "#262433",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.64,
+       "alpha": 0.0,
+       "clip": "idle"
+      },
+      {
+       "t": 0.8,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.2,
+       "alpha": 0.95
+      }
+     ],
+     "shadow": {
+      "alpha": 0.5,
+      "size": [
+       260.0,
+       40.0
+      ]
+     }
+    },
+    {
+     "id": "regard",
+     "glow": "#d6a8ff",
+     "radius": 46.0,
+     "depth": 1.02,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        241.3
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.6,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.85
+      }
+     ],
+     "pulse": [
+      0.4,
+      1.3
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "dustfall",
+     "color": "#d6a8ff",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "pelerin_reveil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 6.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      281.3
+     ],
+     "zoom": 1.22,
+     "ease": "out"
+    },
+    {
+     "t": 2.0,
+     "pos": [
+      480.0,
+      280.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 6.0,
+     "pos": [
+      480.0,
+      276.0
+     ],
+     "zoom": 1.04
+    }
+   ],
+   "shake": [
+    {
+     "from": 1.4,
+     "to": 2.4,
+     "amount": 7.0
+    }
+   ],
+   "flash": [
+    {
+     "t": 1.4,
+     "in": 0.08,
+     "out": 0.9,
+     "color": "#d6a8ff",
+     "alpha": 0.5
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_night.wav",
+     "t": 0.0,
+     "volume": 0.3,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/story_stone.wav",
+     "t": 1.4,
+     "volume": 0.9
+    },
+    {
+     "sound": "sounds/story_reveal.wav",
+     "t": 1.9,
+     "volume": 0.5
+    }
+   ],
+   "elements": [
+    {
+     "id": "monde",
+     "layer": "stories/horloger/monde_ruines.png",
+     "depth": 0.2,
+     "tint": "#ffffff",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -30.0,
+        -18.0
+       ],
+       "scale": 1.07,
+       "alpha": 0.85
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#9a60ff",
+     "radius": 420.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        335.3
+       ],
+       "alpha": 0.2
+      },
+      {
+       "t": 1.4,
+       "alpha": 0.2,
+       "ease": "linear"
+      },
+      {
+       "t": 1.7,
+       "alpha": 0.75
+      },
+      {
+       "t": 6.0,
+       "alpha": 0.4
+      }
+     ],
+     "pulse": [
+      0.25,
+      1.6
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/pelerin.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.64,
+       "alpha": 1.0,
+       "clip": "telegraph"
+      },
+      {
+       "t": 1.4,
+       "scale": 0.64,
+       "clip": "roar",
+       "ease": "out"
+      },
+      {
+       "t": 1.8,
+       "scale": 0.672
+      },
+      {
+       "t": 6.0,
+       "scale": 0.672
+      }
+     ],
+     "shadow": {
+      "alpha": 0.55,
+      "size": [
+       280.0,
+       44.0
+      ]
+     }
+    },
+    {
+     "id": "eclat",
+     "glow": "#d6a8ff",
+     "radius": 160.0,
+     "depth": 1.05,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        241.3
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.3,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.55,
+       "alpha": 0.9
+      },
+      {
+       "t": 2.6,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "dustfall",
+     "color": "#d6a8ff",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "bibliothecaire_sommeil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 4.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      440.0,
+      300.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 4.0,
+     "pos": [
+      480.0,
+      290.0
+     ],
+     "zoom": 1.1
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_crypt.wav",
+     "t": 0.0,
+     "volume": 0.35,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 0.5,
+     "volume": 0.35
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 1.5,
+     "volume": 0.35
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 2.5,
+     "volume": 0.35
+    }
+   ],
+   "elements": [
+    {
+     "id": "monde",
+     "layer": "stories/horloger/monde_archives.png",
+     "depth": 0.2,
+     "tint": "#ffffff",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -30.0,
+        -18.0
+       ],
+       "scale": 1.07,
+       "alpha": 0.55
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#ffd27a",
+     "radius": 330.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        335.3
+       ],
+       "alpha": 0.18
+      }
+     ],
+     "pulse": [
+      0.35,
+      2.4
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/bibliothecaire.json",
+     "depth": 1.0,
+     "tint": "#262433",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.64,
+       "alpha": 0.0,
+       "clip": "idle"
+      },
+      {
+       "t": 0.8,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.2,
+       "alpha": 0.95
+      }
+     ],
+     "shadow": {
+      "alpha": 0.5,
+      "size": [
+       260.0,
+       40.0
+      ]
+     }
+    },
+    {
+     "id": "regard",
+     "glow": "#f4e8c8",
+     "radius": 46.0,
+     "depth": 1.02,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        241.3
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.6,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.85
+      }
+     ],
+     "pulse": [
+      0.4,
+      1.3
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "dust",
+     "color": "#f4e8c8",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "bibliothecaire_reveil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 6.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      281.3
+     ],
+     "zoom": 1.22,
+     "ease": "out"
+    },
+    {
+     "t": 2.0,
+     "pos": [
+      480.0,
+      280.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 6.0,
+     "pos": [
+      480.0,
+      276.0
+     ],
+     "zoom": 1.04
+    }
+   ],
+   "shake": [
+    {
+     "from": 1.4,
+     "to": 2.4,
+     "amount": 7.0
+    }
+   ],
+   "flash": [
+    {
+     "t": 1.4,
+     "in": 0.08,
+     "out": 0.9,
+     "color": "#f4e8c8",
+     "alpha": 0.5
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_crypt.wav",
+     "t": 0.0,
+     "volume": 0.3,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 1.4,
+     "volume": 0.9
+    },
+    {
+     "sound": "sounds/story_reveal.wav",
+     "t": 1.9,
+     "volume": 0.5
+    }
+   ],
+   "elements": [
+    {
+     "id": "monde",
+     "layer": "stories/horloger/monde_archives.png",
+     "depth": 0.2,
+     "tint": "#ffffff",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -30.0,
+        -18.0
+       ],
+       "scale": 1.07,
+       "alpha": 0.85
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#ffd27a",
+     "radius": 420.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        335.3
+       ],
+       "alpha": 0.2
+      },
+      {
+       "t": 1.4,
+       "alpha": 0.2,
+       "ease": "linear"
+      },
+      {
+       "t": 1.7,
+       "alpha": 0.75
+      },
+      {
+       "t": 6.0,
+       "alpha": 0.4
+      }
+     ],
+     "pulse": [
+      0.25,
+      1.6
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/bibliothecaire.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.64,
+       "alpha": 1.0,
+       "clip": "telegraph"
+      },
+      {
+       "t": 1.4,
+       "scale": 0.64,
+       "clip": "roar",
+       "ease": "out"
+      },
+      {
+       "t": 1.8,
+       "scale": 0.672
+      },
+      {
+       "t": 6.0,
+       "scale": 0.672
+      }
+     ],
+     "shadow": {
+      "alpha": 0.55,
+      "size": [
+       280.0,
+       44.0
+      ]
+     }
+    },
+    {
+     "id": "eclat",
+     "glow": "#f4e8c8",
+     "radius": 160.0,
+     "depth": 1.05,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        241.3
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.3,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.55,
+       "alpha": 0.9
+      },
+      {
+       "t": 2.6,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "dust",
+     "color": "#f4e8c8",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "sentinelle_cadran_sommeil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 4.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      440.0,
+      300.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 4.0,
+     "pos": [
+      480.0,
+      290.0
+     ],
+     "zoom": 1.1
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_deep.wav",
+     "t": 0.0,
+     "volume": 0.35,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 0.5,
+     "volume": 0.35
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 1.5,
+     "volume": 0.35
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 2.5,
+     "volume": 0.35
+    }
+   ],
+   "elements": [
+    {
+     "id": "monde",
+     "layer": "stories/horloger/monde_cadran.png",
+     "depth": 0.2,
+     "tint": "#ffffff",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -30.0,
+        -18.0
+       ],
+       "scale": 1.07,
+       "alpha": 0.55
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#ffc040",
+     "radius": 330.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        335.3
+       ],
+       "alpha": 0.18
+      }
+     ],
+     "pulse": [
+      0.35,
+      2.4
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/sentinelle_cadran.json",
+     "depth": 1.0,
+     "tint": "#262433",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.64,
+       "alpha": 0.0,
+       "clip": "idle"
+      },
+      {
+       "t": 0.8,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.2,
+       "alpha": 0.95
+      }
+     ],
+     "shadow": {
+      "alpha": 0.5,
+      "size": [
+       260.0,
+       40.0
+      ]
+     }
+    },
+    {
+     "id": "regard",
+     "glow": "#ffe08a",
+     "radius": 46.0,
+     "depth": 1.02,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        241.3
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.6,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.85
+      }
+     ],
+     "pulse": [
+      0.4,
+      1.3
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "sparks",
+     "color": "#ffe08a",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "sentinelle_cadran_reveil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 6.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      281.3
+     ],
+     "zoom": 1.22,
+     "ease": "out"
+    },
+    {
+     "t": 2.0,
+     "pos": [
+      480.0,
+      280.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 6.0,
+     "pos": [
+      480.0,
+      276.0
+     ],
+     "zoom": 1.04
+    }
+   ],
+   "shake": [
+    {
+     "from": 1.4,
+     "to": 2.4,
+     "amount": 7.0
+    }
+   ],
+   "flash": [
+    {
+     "t": 1.4,
+     "in": 0.08,
+     "out": 0.9,
+     "color": "#ffe08a",
+     "alpha": 0.5
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_deep.wav",
+     "t": 0.0,
+     "volume": 0.3,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 1.4,
+     "volume": 0.9
+    },
+    {
+     "sound": "sounds/story_reveal.wav",
+     "t": 1.9,
+     "volume": 0.5
+    }
+   ],
+   "elements": [
+    {
+     "id": "monde",
+     "layer": "stories/horloger/monde_cadran.png",
+     "depth": 0.2,
+     "tint": "#ffffff",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -30.0,
+        -18.0
+       ],
+       "scale": 1.07,
+       "alpha": 0.85
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#ffc040",
+     "radius": 420.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        335.3
+       ],
+       "alpha": 0.2
+      },
+      {
+       "t": 1.4,
+       "alpha": 0.2,
+       "ease": "linear"
+      },
+      {
+       "t": 1.7,
+       "alpha": 0.75
+      },
+      {
+       "t": 6.0,
+       "alpha": 0.4
+      }
+     ],
+     "pulse": [
+      0.25,
+      1.6
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/sentinelle_cadran.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.64,
+       "alpha": 1.0,
+       "clip": "telegraph"
+      },
+      {
+       "t": 1.4,
+       "scale": 0.64,
+       "clip": "roar",
+       "ease": "out"
+      },
+      {
+       "t": 1.8,
+       "scale": 0.672
+      },
+      {
+       "t": 6.0,
+       "scale": 0.672
+      }
+     ],
+     "shadow": {
+      "alpha": 0.55,
+      "size": [
+       280.0,
+       44.0
+      ]
+     }
+    },
+    {
+     "id": "eclat",
+     "glow": "#ffe08a",
+     "radius": 160.0,
+     "depth": 1.05,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        241.3
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.3,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.55,
+       "alpha": 0.9
+      },
+      {
+       "t": 2.6,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "sparks",
+     "color": "#ffe08a",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "innomme_sommeil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 5.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      440.0,
+      300.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 5.0,
+     "pos": [
+      480.0,
+      290.0
+     ],
+     "zoom": 1.1
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_deep.wav",
+     "t": 0.0,
+     "volume": 0.35,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 0.5,
+     "volume": 0.35
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 1.5,
+     "volume": 0.35
+    },
+    {
+     "sound": "sounds/story_tick.wav",
+     "t": 2.5,
+     "volume": 0.35
+    },
+    {
+     "sound": "sounds/story_tock.wav",
+     "t": 3.5,
+     "volume": 0.35
+    }
+   ],
+   "elements": [
+    {
+     "id": "monde",
+     "layer": "stories/horloger/horloges.png",
+     "depth": 0.2,
+     "tint": "#c8c0ff",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -30.0,
+        -18.0
+       ],
+       "scale": 1.07,
+       "alpha": 0.55
+      }
+     ]
+    },
+    {
+     "id": "etabli",
+     "layer": "stories/horloger/etabli.png",
+     "depth": 0.6,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -10.0,
+        440.0
+       ],
+       "scale": 2.05,
+       "alpha": 0.9
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#8a60ff",
+     "radius": 330.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        335.3
+       ],
+       "alpha": 0.18
+      }
+     ],
+     "pulse": [
+      0.35,
+      2.4
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/innomme.json",
+     "depth": 1.0,
+     "tint": "#262433",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.64,
+       "alpha": 0.0,
+       "clip": "idle"
+      },
+      {
+       "t": 0.8,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.2,
+       "alpha": 0.95
+      }
+     ],
+     "shadow": {
+      "alpha": 0.5,
+      "size": [
+       260.0,
+       40.0
+      ]
+     }
+    },
+    {
+     "id": "regard",
+     "glow": "#c8a0ff",
+     "radius": 46.0,
+     "depth": 1.02,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        241.3
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.6,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.4,
+       "alpha": 0.85
+      }
+     ],
+     "pulse": [
+      0.4,
+      1.3
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "stars",
+     "color": "#c8a0ff",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  "innomme_reveil": {
+   "size": [
+    960,
+    540
+   ],
+   "length": 7.0,
+   "backdrop": "#04050a",
+   "camera": [
+    {
+     "t": 0.0,
+     "pos": [
+      480.0,
+      281.3
+     ],
+     "zoom": 1.22,
+     "ease": "out"
+    },
+    {
+     "t": 2.0,
+     "pos": [
+      480.0,
+      280.0
+     ],
+     "zoom": 1.0,
+     "ease": "linear"
+    },
+    {
+     "t": 7.0,
+     "pos": [
+      480.0,
+      276.0
+     ],
+     "zoom": 1.04
+    }
+   ],
+   "shake": [
+    {
+     "from": 1.4,
+     "to": 2.4,
+     "amount": 7.0
+    }
+   ],
+   "flash": [
+    {
+     "t": 1.4,
+     "in": 0.08,
+     "out": 0.9,
+     "color": "#c8a0ff",
+     "alpha": 0.5
+    }
+   ],
+   "sfx": [
+    {
+     "sound": "sounds/story_amb_deep.wav",
+     "t": 0.0,
+     "volume": 0.3,
+     "fade": 0.5,
+     "loop": true
+    },
+    {
+     "sound": "sounds/story_tear.wav",
+     "t": 1.4,
+     "volume": 0.9
+    },
+    {
+     "sound": "sounds/story_reveal.wav",
+     "t": 1.9,
+     "volume": 0.5
+    }
+   ],
+   "elements": [
+    {
+     "id": "monde",
+     "layer": "stories/horloger/horloges.png",
+     "depth": 0.2,
+     "tint": "#c8c0ff",
+     "drift": [
+      -3.0,
+      0.0
+     ],
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -30.0,
+        -18.0
+       ],
+       "scale": 1.07,
+       "alpha": 0.85
+      }
+     ]
+    },
+    {
+     "id": "etabli",
+     "layer": "stories/horloger/etabli.png",
+     "depth": 0.6,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -10.0,
+        440.0
+       ],
+       "scale": 2.05,
+       "alpha": 0.9
+      }
+     ]
+    },
+    {
+     "id": "aura",
+     "glow": "#8a60ff",
+     "radius": 420.0,
+     "depth": 0.8,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        335.3
+       ],
+       "alpha": 0.2
+      },
+      {
+       "t": 1.4,
+       "alpha": 0.2,
+       "ease": "linear"
+      },
+      {
+       "t": 1.7,
+       "alpha": 0.75
+      },
+      {
+       "t": 7.0,
+       "alpha": 0.4
+      }
+     ],
+     "pulse": [
+      0.25,
+      1.6
+     ]
+    },
+    {
+     "id": "gigaboss",
+     "sprite": "animations/innomme.json",
+     "depth": 1.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        492.0
+       ],
+       "scale": 0.64,
+       "alpha": 1.0,
+       "clip": "telegraph"
+      },
+      {
+       "t": 1.4,
+       "scale": 0.64,
+       "clip": "roar",
+       "ease": "out"
+      },
+      {
+       "t": 1.8,
+       "scale": 0.672
+      },
+      {
+       "t": 7.0,
+       "scale": 0.672
+      }
+     ],
+     "shadow": {
+      "alpha": 0.55,
+      "size": [
+       280.0,
+       44.0
+      ]
+     }
+    },
+    {
+     "id": "eclat",
+     "glow": "#c8a0ff",
+     "radius": 160.0,
+     "depth": 1.05,
+     "blend": "add",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        480.0,
+        241.3
+       ],
+       "alpha": 0.0
+      },
+      {
+       "t": 1.3,
+       "alpha": 0.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.55,
+       "alpha": 0.9
+      },
+      {
+       "t": 2.6,
+       "alpha": 0.0
+      }
+     ]
+    },
+    {
+     "id": "particules",
+     "particles": "stars",
+     "color": "#c8a0ff",
+     "area": [
+      40.0,
+      40.0,
+      880.0,
+      460.0
+     ],
+     "depth": 1.1,
+     "keys": [
+      {
+       "t": 0.0,
+       "alpha": 0.55
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

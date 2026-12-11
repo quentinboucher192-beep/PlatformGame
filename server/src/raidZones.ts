@@ -36,6 +36,7 @@ import catalogJson from "./raidBranches.json";
 import { Validator } from "./validate";
 import { acceptWipe, answerCalls, answerCallsAfterFall, branchFinished, spectatorAnswer, spectatorOf } from "./raidWipe";
 import { isTest } from "./raidTests";
+import { arrivalTick, entryFilmOf, entryHoldProblem } from "./raidEntryFilms";
 import { acceptMission, bossReportProblem, finalOpenIn, isMission, storeBossDamage, worldMasks } from "./raidHorloger";
 import { BOSS_UNITS, isFinal, isHorlogerBranch, worldCatalog } from "./raidHorlogerCatalog";
 
@@ -319,6 +320,7 @@ interface InstanceRow {
     players: number;
     started_at: string | null;
     wiped_zone?: number | null;  // 2.75 (raidWipe.ts): the group wiped there (spectators only)
+    start_zone?: number | null;  // 2.75 (raidWipe.ts): where a retake begins (0 / null: the armory)
 }
 
 async function eventOf(db: D1Database, id: string): Promise<EventRow> {
@@ -553,6 +555,17 @@ export async function report(ctx: Ctx): Promise<Response> {
         // 2.74 (with phase 7): its shared health is frozen once its fall is validated (the last parts every
         // instance sends as its own heart falls change nothing, and are no anomaly: never journaled).
         if (heartFallenIn(done)) return json(ctx, { status: "frozen", reason: "le Cœur d'Asterion est tombé : sa vie partagée est figée" });
+    }
+    if (kind === "boss" || kind === "heart" || kind === "world_boss") {
+        // Titan 20 / Horloger 4 (raidEntryFilms.ts): nothing of the fight before the end of its arena's entry film (the steps
+        // the game holds the arena at the group's first arrival, from the instance's « zones » report of that arrival).
+        const film = entryFilmOf(inst.branch);
+        const bossZone = cat.zones.find((z) => (z as { boss?: boolean }).boss)?.id ?? 0;
+        if (film && zone === bossZone && inst.start_zone !== bossZone) {
+            const rows = await db.prepare("SELECT value FROM raid_reports WHERE instance_id = ?1 AND report_key LIKE 's:%'").bind(id).all<{ value: string }>();
+            const why = entryHoldProblem(film, inst.start_zone, bossZone, arrivalTick(rows.results.map((r) => r.value), bossZone), tick);
+            if (why) return reject(why);
+        }
     }
     const mask = await branchMaskOf(db, e.id, inst.branch);
     const world = isHorlogerBranch(inst.branch) ? worldCatalog(inst.branch) : undefined;

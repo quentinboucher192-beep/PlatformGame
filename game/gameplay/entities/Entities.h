@@ -481,13 +481,21 @@ public:
     void fixedUpdate(GameWorld& w, float dt) override;
     bool loopReset(GameWorld& w) override;  // Horlogerie (H11): open or closed as placed
     const PassageClosing* closingWait() const { return closing_.waiting ? &closing_ : nullptr; }
+    /// Titan 20 / Horloger 4 (game/gameplay/ArenaStyles.h), display only: drawn in the style of a gigaboss's arena (the
+    /// sheet arena_doors, its clips « <gigaboss>_closed », « _opening », « _open », « _closing »), animated by its state as
+    /// before; its collider, its rules and its timing unchanged. -1, or a style without its clips: the usual door.
+    void setStyle(GameWorld& w, int style);
+    int style() const { return style_; }
 
 private:
+    std::string clip(const char* state) const { return prefix_ + state; }
     uint32_t collider_ = 0;
     PassageClosing closing_;  // 2.80
     bool open_ = false;
     bool initialOpen_ = false;
     AnimatedSprite sprite_;
+    int style_ = -1;
+    std::string prefix_;  // the clips' prefix of its style ("" the usual door)
 };
 
 class LeverEntity : public LevelEntity {

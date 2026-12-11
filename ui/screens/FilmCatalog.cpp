@@ -16,7 +16,9 @@
 #include "game/content/BossStories.h"
 #include "game/enemies/EnemyDefinition.h"
 #include "game/progression/Progression.h"
+#include "game/raid/EntryFilms.h"
 #include "game/tutorial/Tutorial.h"
+#include "ui/screens/ArenaEntry.h"
 #include "ui/screens/AsterionFilm.h"
 #include "ui/screens/BossStoryScene.h"
 #include "ui/screens/HorlogerFilm.h"
@@ -30,6 +32,7 @@ namespace {
 constexpr const char* kKindStory = "Histoire de giga-boss";
 constexpr const char* kKindAsterion = "Film d'Asterion";
 constexpr const char* kKindHorloger = "Film de l'Horloger";
+constexpr const char* kKindArena = "Film d'arène";  // titan 20 / Horloger 4: a gigaboss's entry film
 
 std::string lower(std::string s) {
     for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
@@ -49,6 +52,7 @@ bool matches(const FilmEntry& e, const std::string& search) {
 int groupOf(const FilmEntry& e) {
     if (e.id.rfind("story:", 0) == 0) return 1;
     if (e.id.rfind("asterion_", 0) == 0) return 2;
+    if (const raid::EntryFilm* f = raid::entryFilmById(e.id)) return std::string(f->raid) == "asterion" ? 2 : 3;  // titan 20
     return 3;
 }
 
@@ -134,6 +138,26 @@ std::vector<FilmEntry> filmCatalog(GameServices& g, bool forPlayer) {
                          : "Se débloque quand l'Innommé est repoussé.";
         out.push_back(std::move(e));
     }
+    // Titan 20 / Horloger 4 (docs/RAIDS.md §51): the entry films of the raids' gigaboss, each in the Collection once this player
+    // saw it at the group's first arrival in its arena.
+    for (const raid::EntryFilm& ef : raid::entryFilms()) {
+        auto film = arenaentry::film(ef.film);
+        if (!film) continue;
+        const bool asterion = std::string(ef.raid) == "asterion";
+        const bool innomme = std::string(ef.boss) == "innomme";
+        FilmEntry e;
+        e.id = ef.film;
+        e.title = film->title;
+        e.kind = kKindArena;
+        e.where = innomme ? "Raid « L'Horloger » : à la première arrivée du groupe dans l'atelier de l'Horloger, pour tout le groupe"
+                  : asterion ? "Raid Asterion : à la première arrivée du groupe dans l'antre de ce gigaboss, pour tout le groupe"
+                             : "Raid « L'Horloger » : à la première arrivée du groupe dans l'arène de ce gardien, pour tout le groupe";
+        e.seconds = story::duration(*film);
+        e.thumb = std::string("ui/films/") + ef.film + ".png";  // tools/levelgen/entry_films.py (thumbs)
+        e.unlocked = !forPlayer || (g.progression.entryFilms & (1 << ef.bit)) != 0;
+        e.lock = "Se débloque à sa première projection, à l'entrée de son arène.";
+        out.push_back(std::move(e));
+    }
     if (g.trailer && !g.trailer->shots.empty()) {
         FilmEntry e;
         e.id = "trailer";
@@ -170,6 +194,7 @@ std::unique_ptr<Scene> makeFilmScene(GameServices& g, const FilmEntry& e) {
     if (e.id == "asterion_balancier") return asterionfilm::makeTeaser(g, asterionfilm::Teaser::Balancier);  // 2.82
     if (e.id == "asterion_tour") return asterionfilm::makeTeaser(g, asterionfilm::Teaser::Tour);
     if (e.id.rfind("horloger_innomme_", 0) == 0) return horlogerfilm::make(g, e.id);  // 2.134: a replay, nothing written
+    if (raid::entryFilmById(e.id)) return arenaentry::makeReplay(g, e.id);              // titan 20: a replay, nothing written
     if (e.id == "trailer") return makeTrailer(g, false);
     if (e.id == "tutorial") return makeTutorialReplay(g);  // nothing of it is kept (PlayOptions::tutorialReplay)
     return nullptr;

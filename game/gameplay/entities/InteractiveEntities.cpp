@@ -4,6 +4,7 @@
 #include <sstream>
 
 #include "engine/resources/ResourceManager.h"
+#include "game/gameplay/ArenaStyles.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/WorldFx.h"
 #include "game/gameplay/entities/Entities.h"
@@ -153,7 +154,7 @@ void DoorEntity::setOpen(GameWorld& w, bool open, bool silent) {
     if (open == open_) return;
     open_ = open;
     w.physics().setEnabled(collider_, !open_);
-    sprite_.anim.play(open ? "opening" : "closing", true);
+    sprite_.anim.play(clip(open ? "opening" : "closing"), true);
     if (!silent) {
         w.playSound("sounds/door_open.wav", box.center(), 0.8f, open ? 1.0f : 0.85f);
         w.particles().emit("door_sparks", box.center(), 1.0f);
@@ -178,6 +179,19 @@ void DoorEntity::close(GameWorld& w, const Json& params) {
         return;
     }
     if (closing_.ask(w, box, params)) setOpen(w, false);
+}
+
+void DoorEntity::setStyle(GameWorld& w, int style) {
+    const char* boss = arenaStyleBoss(style);
+    AnimationSetPtr set = *boss ? w.resources().animation("animations/arena_doors.json") : nullptr;
+    const std::string prefix = std::string(boss) + "_";
+    if (!set || !set->clip(prefix + "closed") || !set->clip(prefix + "opening") || !set->clip(prefix + "open") || !set->clip(prefix + "closing"))
+        return;  // the usual door
+    style_ = style;
+    prefix_ = prefix;
+    sprite_.set = set;
+    sprite_.anim.setSet(set);
+    sprite_.anim.play(clip(open_ ? "open" : "closed"), true);
 }
 
 void DoorEntity::fixedUpdate(GameWorld& w, float /*dt*/) {

@@ -66,6 +66,7 @@
 #include "game/gameplay/InputFrame.h"
 #include "game/raid/Contributions.h"
 #include "game/raid/Difficulty.h"
+#include "game/raid/EntryFilms.h"
 #include "game/raid/Gigaboss.h"
 #include "game/raid/Missions.h"
 #include "game/raid/RaidBranch.h"
@@ -266,6 +267,18 @@ public:
     /// 2.68: the last checkpoint reached in the focused zone (its players start again there), empty when none.
     const std::string& lastCheckpoint() const;
 
+    // ------------------------------------------------------------ titan 20 / Horloger 4: the gigaboss's entry film
+    /// The group's first arrival in a gigaboss's arena in this instance (a player coming by a passage, the gigaboss not
+    /// fallen) holds its zone for entryHoldTicks of its film (game/raid/EntryFilms.h): nothing moves there (its gigaboss
+    /// dormant, its players frozen, those who arrive meanwhile too), every computer shows the film, nobody skips it. Once
+    /// per zone and instance (never again: leaving and coming back, a zone started again, a group that began in it).
+    /// The film holding `zone` now (null: none), the steps since its hold began and its whole length.
+    const EntryFilm* entryHold(int zone) const;
+    uint32_t entryHoldElapsed(int zone) const;
+    uint32_t entryHoldTotal(int zone) const;
+    /// The zones whose film already played (or that the instance began in), one bit per zone id.
+    uint64_t entrySeen() const { return entrySeen_; }
+
     // ------------------------------------------------------------ raid 2 (« L'Horloger », docs/HORLOGER.md)
     /// The missions of a zone's world (null when nobody is there); of the focused zone.
     const Missions* missionsOf(int zone) const;
@@ -371,6 +384,9 @@ private:
         std::vector<uint8_t> seqStep;        // Archives: per register, the mechanisms pulled in order (3: open)
         std::vector<uint32_t> seqWrong;      // Archives: per register, the step of its last wrong pull (UINT32_MAX: none)
         std::vector<std::vector<int>> ruleOrder;  // le Cadran: per room that changes rule, its rules' order (empty: calm)
+        const EntryFilm* entry = nullptr;    // titan 20 / Horloger 4: the entry film holding it (null: none)
+        uint32_t holdLeft = 0, holdTotal = 0;  // its steps left, its length
+        bool heldNow = false;                  // held at this step (its rules after the worlds' steps wait too)
     };
     ZoneWorld* zw(int zone);
     const ZoneWorld* zw(int zone) const;
@@ -431,6 +447,10 @@ private:
     void placeJoiners(const InputFrame* frames, int count);
     /// 2.78: the zone of each seat, 0 for a free one (Report::seats).
     std::vector<int> seatZones() const;
+    /// Titan 20 / Horloger 4: a player arrived in `z` by a passage: its gigaboss's entry film holds it, the first time.
+    void startEntryHold(ZoneWorld& z);
+    /// The entry film of a zone's gigaboss (null: none, or fallen).
+    const EntryFilm* entryFilmIn(const ZoneWorld& z) const;
 
     WorldServices services_;
     const Branch& branch_;
@@ -478,6 +498,7 @@ private:
     std::vector<MissionLog> missionLog_;           // raid 2
     uint32_t seed_ = 0;                            // Archives: setSeed
     uint32_t ruleSeed_ = 0;                        // le Cadran: setRuleSeed
+    uint64_t entrySeen_ = 0;                       // titan 20 / Horloger 4: the zones whose entry film played (bit = zone id)
     static const Gigaboss kNoGigaboss;
 };
 

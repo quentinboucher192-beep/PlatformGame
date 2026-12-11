@@ -1,0 +1,39 @@
+{
+ "format": "cosmic.film",
+ "version": 1,
+ "comment": "Written by tools/levelgen/entry_films.py: the entry film of heartbreaker (docs/RAIDS.md §51), played to the whole group at its first arrival in its arena in an instance of the raid of Asterion, while its zone is held (game/raid/EntryFilms.h); its scenes are in entree_scenes.json. Never edit by hand.",
+ "boss": "heartbreaker",
+ "kind": "film",
+ "title": "HEARTBREAKER",
+ "color": "#ff5d8f",
+ "accent": "#ff2d6a",
+ "music": "music/singularis_boss.ogg",
+ "scenes": "raids/entree_scenes.json",
+ "shots": [
+  {
+   "scene": "heartbreaker_sommeil",
+   "duration": 4.0,
+   "text": "Sous les côtes du torse, quelque chose bat."
+  },
+  {
+   "scene": "heartbreaker_reveil",
+   "duration": 6.0,
+   "text": "",
+   "titles": [
+    {
+     "t": 1.9,
+     "to": 5.75,
+     "text": "HEARTBREAKER",
+     "subtitle": "La cage qui garde le cœur",
+     "pos": [
+      0.5,
+      0.16
+     ],
+     "width": 0.84,
+     "size": 62,
+     "color": "#ff5d8f"
+    }
+   ]
+  }
+ ]
+}
