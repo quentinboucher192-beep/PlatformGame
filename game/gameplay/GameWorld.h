@@ -414,9 +414,62 @@ public:
         curIndex_ = savedIndex;
     }
     /// The player an enemy at `from` aims at: the nearest in play (alive, then materialising,
-    /// then falling), ties to the lowest number. Alone: the only player.
+    /// then falling), ties to the lowest number. Alone: the only player. In a world of floors
+    /// (setFloors), the nearest of the floor of `from` first, else the nearest as before.
     Player& nearestPlayer(Vec2 from) { return playerAt(targetIndex(from)); }
     int targetIndex(Vec2 from) const;
+
+    // ------------------------------------------- raid « L'Horloger »: the focus by floor (docs/HORLOGER.md §15)
+    /// A world of floors (the 5 × 5 grid of the Horloger's worlds, metadata.raid.grid, set by raid::RaidRun before the first
+    /// step): `limits[k]` is the height (world y) under which — at or above which on screen — a point is on floor k + 1 or
+    /// higher (the bottom of the slab of floor k + 1: the slab belongs to the floor it carries). Empty: a world without floors,
+    /// where nothing of this applies (solo, cooperation, Asterion, the guardians' arenas: their digests unchanged). There:
+    /// * an enemy aims only at a player of its floor (aimIndex); nobody there, it aims at nobody (enemyBlind) and keeps its post
+    ///   or its round;
+    /// * an enemy hurts only a player of its floor (its blows, its shots, its hazards: FloorScope, damagePlayer);
+    /// * an enemy shot dies when it leaves the floor it was fired on (at its floor or its ceiling; in the well and the lifts'
+    ///   shafts, where nothing stops it, as it crosses the height of a slab) and steers only toward a player of that floor.
+    /// The floor of a body is that of its centre, the well and the lifts included (by its height).
+    void setFloors(std::vector<float> limits) { floorLimits_ = std::move(limits); }
+    bool floored() const { return !floorLimits_.empty(); }
+    const std::vector<float>& floorLimits() const { return floorLimits_; }
+    /// The floor (0 = the first) of a point; -1 in a world without floors.
+    int floorAt(Vec2 at) const {
+        if (floorLimits_.empty()) return -1;
+        int f = 0;
+        for (float lim : floorLimits_) f += at.y <= lim ? 1 : 0;
+        return f;
+    }
+    /// The player an enemy at `from` may aim at: without floors, targetIndex; with floors, the nearest of its floor, -1 when
+    /// nobody of its floor is in play.
+    int aimIndex(Vec2 from) const;
+    /// The player an enemy shot steers toward (a homing shot): the nearest (without floors), else the nearest of the floor it
+    /// was fired on; null when none.
+    Player* shotAim(const Projectile& p);
+    /// During an enemy's step: nobody of its floor to aim at (it sees nobody: Enemy::sense).
+    bool enemyBlind() const { return enemyBlind_; }
+    /// The floor whose players what hurts now may reach (an enemy's step, its shot, its hazard); -1 any.
+    class FloorScope {
+    public:
+        FloorScope(GameWorld& w, int floor) : w_(w), prev_(w.hurtFloor_) { w.hurtFloor_ = floor; }
+        ~FloorScope() { w_.hurtFloor_ = prev_; }
+        FloorScope(const FloorScope&) = delete;
+        FloorScope& operator=(const FloorScope&) = delete;
+
+    private:
+        GameWorld& w_;
+        int prev_;
+    };
+    /// The floor of the enemy `uid` (-1: no floors, or no such enemy).
+    int enemyFloor(uint32_t uid) const;
+
+    // ------------------------------------------- raid « L'Horloger »: no endless foes (docs/HORLOGER.md §15)
+    /// A world whose foes are finite (raid::RaidRun, every zone of the Horloger): an enemy killed never comes back — a time loop
+    /// (H11) puts the living back in their place, never the dead; an ambush's wave never brings back one of its enemies slain
+    /// before (a zone left and found again); an action « spawn » never raises a slain one; a summoner calls at most
+    /// `maxSummoned` creatures in its whole life (not only at once). False everywhere else (nothing changes there).
+    void setFiniteFoes(bool on) { finiteFoes_ = on; }
+    bool finiteFoes() const { return finiteFoes_; }
     /// Whether a player in play satisfies `touches` (alone: the only player, as the code always
     /// tested it, alive or not).
     template <class Pred>
@@ -907,6 +960,10 @@ private:
     float timeSlow_ = 0.0f;
     float timeSlowFactor_ = 1.0f;
     float arenaTempo_ = 1.0f;  // raid « L'Horloger » (setArenaTempo)
+    std::vector<float> floorLimits_;  // raid « L'Horloger »: its floors (setFloors), empty: none
+    int hurtFloor_ = -1;              // ... the floor what hurts now may reach (FloorScope), -1 any
+    bool enemyBlind_ = false;         // ... the enemy stepping now has nobody of its floor to aim at
+    bool finiteFoes_ = false;         // raid « L'Horloger »: an enemy killed never comes back (setFiniteFoes)
     std::optional<PowerOffer> powerOffer_;
     std::vector<TrainingMark> marks_;  // 2.91 (noteMarks)
     bool keysPerSlot_ = false;

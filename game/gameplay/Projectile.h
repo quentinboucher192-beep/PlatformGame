@@ -93,6 +93,9 @@ struct Projectile {
     /// game/enemies/EnemyProjectiles.cpp); null: a shot as before, on the usual path of GameWorld::updateProjectiles.
     std::shared_ptr<const ShotRules> rules;
     ShotState st;
+    /// Raid « L'Horloger » (GameWorld::setFloors): an enemy shot's floor (its shooter's, else where it was fired), set by
+    /// GameWorld::spawnProjectile; it dies when it leaves it, reaches only that floor's players. -1: a world without floors.
+    int floor = -1;
     // 2.54, statistics only (never read by the simulation): set by GameWorld::spawnProjectile.
     uint32_t uid = 0;           // a serial of the run's shots
     uint32_t attackTag = 0;     // Nova's shot: the attack it belongs to (GameWorld::newAttackTag)

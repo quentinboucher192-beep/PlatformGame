@@ -553,12 +553,19 @@ void GameWorld::updateEnemies(float dt) {
         HurtScope blows(*this, e->def().isBoss ? HurtOrigin::BossAttack : HurtOrigin::EnemyAttack, e);  // 2.54 (statistics)
         SpawnerScope spawning(*this, e);  // 2.112: what it brings into the world draws from its stream
         ShakeScope shakes(*this, e->box, e);  // 2.129 (display only): its shakes are the world's, where it is
+        // Raid « L'Horloger » (setFloors): it aims only at a player of its floor (nobody there: at nobody, it keeps its post
+        // or its round) and hurts only them. Without floors: -1, nothing changes.
+        const int aim = floored() ? aimIndex(e->center()) : 0;
+        FloorScope reach(*this, floored() ? floorAt(e->center()) : -1);
+        enemyBlind_ = floored() && aim < 0;
         if (!team_.empty()) {
-            PlayerScope target(*this, targetIndex(e->center()));  // 2.62: its nearest player
+            PlayerScope target(*this, floored() && aim >= 0 ? aim : targetIndex(e->center()));  // 2.62: its nearest player
             e->fixedUpdate(*this, edt);
+            enemyBlind_ = false;
             continue;
         }
         e->fixedUpdate(*this, edt);
+        enemyBlind_ = false;
     }
     enemies_.erase(std::remove_if(enemies_.begin(), enemies_.end(),
                                   [&](const auto& e) {
@@ -579,6 +586,13 @@ void GameWorld::updateProjectiles(float frameDt) {
     const bool ruledShots = std::any_of(projectiles_.begin(), projectiles_.end(), [](const Projectile& q) { return q.rules && !q.fromPlayer; });
     for (auto& p : projectiles_) {
         if (!p.alive) continue;
+        // Raid « L'Horloger » (setFloors): an enemy shot reaches only the players of its floor, and dies out of it.
+        FloorScope shotFloor(*this, p.fromPlayer ? -1 : p.floor);
+        if (!p.fromPlayer && p.floor >= 0 && floorAt(p.pos) != p.floor) {
+            p.alive = false;
+            particles_.emit(p.hitEffect, p.pos, 0.5f);
+            continue;
+        }
         // 2.129 (display only): what this shot shakes is its player's (a team's shot), else the world's where it flies.
         ShakeScope shotShakes(*this, p.fromPlayer ? p.seat : -1, Rect::fromCenter(p.pos, {p.radius * 2.0f, p.radius * 2.0f}), nullptr);
         // Enemy shots follow the time slow power; the player's never do.
@@ -610,9 +624,10 @@ void GameWorld::updateProjectiles(float frameDt) {
         }
         p.vel.y += p.gravity * dt;
         if (p.fromPlayer && !hazards_.empty()) hazards_.bendShot(p, dt);  // gravity wells (2.19)
-        if (p.homing > 0.0f && p.age < p.homingTime && !p.fromPlayer && nearestPlayer(p.pos).alive()) {
+        Player* seek = p.homing > 0.0f && p.age < p.homingTime && !p.fromPlayer ? shotAim(p) : nullptr;  // raid 2: of its floor
+        if (seek && seek->alive()) {
             // Seeker: turns toward the player at a bounded rate (deterministic math).
-            Vec2 to = nearestPlayer(p.pos).center() - p.pos;
+            Vec2 to = seek->center() - p.pos;
             float want = dmath::atan2(to.y, to.x);
             float cur = dmath::atan2(p.vel.y, p.vel.x);
             float diff = want - cur;
@@ -667,6 +682,11 @@ void GameWorld::updateProjectiles(float frameDt) {
             continue;
         }
         p.pos = np;
+        if (!p.fromPlayer && p.floor >= 0 && floorAt(p.pos) != p.floor) {
+            p.alive = false;  // raid « L'Horloger »: out of its floor (the well, a lift's shaft): gone
+            particles_.emit(p.hitEffect, p.pos, 0.5f);
+            continue;
+        }
         Rect pr = Rect::fromCenter(p.pos, {p.radius * 2, p.radius * 2});
         if (p.fromPlayer) {
             if (ruledShots && EnemyShots::meetPlayerShot(*this, p)) continue;  // spent on an enemy shot
@@ -952,6 +972,8 @@ void GameWorld::spawnProjectile(const Projectile& p) {
         q.attackTag = attackTag_;
         q.seat = shakeSource_.actor;  // 2.129, display only: whose shot it is (its shakes)
     } else {
+        // Raid « L'Horloger » (setFloors): its floor, its shooter's (FloorScope of its step), else where it is fired.
+        if (floored()) q.floor = hurtFloor_ >= 0 ? hurtFloor_ : floorAt(q.pos);
         // An enemy's shot (EnemyAttack: a shot), a boss's, a turret's (Hazard); else an enemy shot.
         HurtOrigin o = hurtOrigin_ == HurtOrigin::BossAttack || hurtOrigin_ == HurtOrigin::Hazard ? hurtOrigin_ : HurtOrigin::EnemyShot;
         q.origin = static_cast<uint8_t>(o);
@@ -1014,6 +1036,9 @@ bool GameWorld::powerHit(const std::string& power, const Rect& area, uint32_t ta
 }
 
 bool GameWorld::damagePlayer(const DamageInfo& dmg) {
+    // Raid « L'Horloger » (setFloors): what an enemy does on its floor (its blows, its shots, its hazards: FloorScope) never
+    // reaches a player of another floor. Without floors, or a hurt of the level (-1): as before.
+    if (hurtFloor_ >= 0 && floored() && floorAt(player().center()) != hurtFloor_) return false;
     ++inDamage_;
     const bool hurt = player().hurt(*this, dmg);
     --inDamage_;

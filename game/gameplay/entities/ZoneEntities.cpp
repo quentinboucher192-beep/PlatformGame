@@ -117,7 +117,7 @@ void CombatZoneEntity::startWave(GameWorld& w, size_t index) {
     if (index >= waves_.size()) return;
     for (const auto& id : waves_[index]) {
         auto* es = dynamic_cast<EnemySpawnEntity*>(w.entity(id));
-        if (!es || es->defeated()) continue;
+        if (!es || es->defeated() || es->slain(w)) continue;  // raid « L'Horloger »: a foe slain before stays slain
         Enemy* e = es->enemy(w);
         if (!e || !e->alive()) es->respawn(w, false);
         else if (e->dormant()) e->wake(w);
@@ -210,7 +210,9 @@ void CombatZoneEntity::fixedUpdate(GameWorld& w, float dt) {
 
 void CombatZoneEntity::onPlayerRespawn(GameWorld& w) {
     if (!started_ || cleared_) return;
-    if (ambush_) {  // 2.62.2 (simulation 14): kept as it is, waiting for Nova
+    // 2.62.2 (simulation 14): kept as it is, waiting for Nova. Raid « L'Horloger » (finite foes): every arena so (a reset
+    // would bring its slain enemies back).
+    if (ambush_ || w.finiteFoes()) {
         suspend(w);
         return;
     }
@@ -425,8 +427,22 @@ void EnemySpawnEntity::respawn(GameWorld& w, bool dormant) {
 bool EnemySpawnEntity::loopReset(GameWorld& w) {
     if (obj_.prop<bool>("boss", false)) return false;
     if (Enemy* e = enemy(w); e && e->def().isBoss) return false;
+    if (w.finiteFoes()) {
+        // Raid « L'Horloger » (docs/HORLOGER.md §15): the loop puts the living back in their place, as they are (their
+        // wounds, their creatures); the dead stay dead; one still asleep (a wave to come) waits as it is.
+        Enemy* e = enemy(w);
+        if (!e || !e->alive() || e->dormant()) return false;
+        e->returnTo(spawnFeet());
+        return true;
+    }
     respawn(w, obj_.prop<bool>("dormant", false));
     return true;
+}
+
+bool EnemySpawnEntity::slain(GameWorld& w) const {
+    if (!w.finiteFoes() || enemyUid_ == 0) return false;
+    const Enemy* e = enemy(w);
+    return !e || !e->alive();
 }
 
 void EnemySpawnEntity::respawnKeepingWounds(GameWorld& w, bool dormant) {
@@ -447,6 +463,7 @@ void EnemySpawnEntity::respawnKeepingWounds(GameWorld& w, bool dormant) {
 
 bool EnemySpawnEntity::handleAction(GameWorld& w, const std::string& action, const Json&) {
     if (action == "spawn" || action == "activate" || action == "wake" || action == "enable") {
+        if (slain(w)) return true;  // raid « L'Horloger »: a foe slain never comes back
         Enemy* e = enemy(w);
         if (!e || !e->alive()) {
             respawn(w, true);

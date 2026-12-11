@@ -264,6 +264,13 @@ public:
     float clockScale = 1.0f;
     float facing = 1.0f;
     uint32_t summonedBy = 0;
+    /// Raid « L'Horloger » (GameWorld::finiteFoes): the creatures it has called in its whole life; there, a summoner calls
+    /// at most its attack's `maxSummoned` (not only at once): its creatures are finite.
+    int summoned() const { return summoned_; }
+    bool summonSpent(const GameWorld& w, const AttackDef& a) const;
+    /// Raid « L'Horloger » (a time loop, H11, in a world of finite foes): back in its place (`feet`), as it is (its wounds,
+    /// its creatures): the loop puts the living back, never the dead.
+    void returnTo(Vec2 feet);
     bool countsForStats = true;
     /// Dies with its summoner (2.17): no reward, no split.
     bool vanishing = false;
@@ -373,6 +380,7 @@ private:
     float playerDist_ = 1e9f;
     Vec2 playerPos_;
     float lostTimer_ = 0.0f;
+    int summoned_ = 0;  // raid « L'Horloger »: the creatures it has called in its whole life (summonSpent)
     float stateTimer_ = 0.0f;
     float idleTurnTimer_ = 0.0f;
     float hopTimer_ = 0.0f;

@@ -3222,10 +3222,8 @@ public:
         }
         for (const auto& e : w.enemies())
             if (e->alive() && !e->dormant()) add(e->def().isBoss ? Icon::Boss : Icon::Enemy, e->center());
-        for (int i = 0; i < w.teamSize(); ++i) {
-            if (i == local_ || w.member(i).presence != GameWorld::Presence::Playing) continue;
-            add(Icon::Ally, w.playerAt(i).center(), seatColor(i, local_));
-        }
+        // The group: an ally playing where it is; Allies down (docs/RAIDS.md): an ally down (« À TERRE ») at its soul, to go and revive it.
+        raidhud::addTeamMarks(w, local_, [&](int i) { return seatColor(i, local_); }, out);
         if (local_ >= 0 && local_ < w.teamSize()) add(Icon::Me, w.playerAt(local_).center());
         return out;
     }

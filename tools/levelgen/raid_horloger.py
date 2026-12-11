@@ -58,7 +58,9 @@ tr = A.tr
 
 # Raise when a world, its missions or the rules of the raid change how it plays: every game of an instance must have the
 # same (the relay's GO carries « <world revision>.<horloger revision> »).
-HORLOGER_REVISION = 1  # 1: the skeleton (the Dôme, la Serre d'Avant and its four missions, the sealed arenas and route)
+HORLOGER_REVISION = 2  # 1: the skeleton (the Dôme, la Serre d'Avant and its four missions, the sealed arenas and route)
+# 2: the floors and the finite foes (docs/HORLOGER.md §15): an enemy only aims at and hits a player of its floor; a mission's
+# waves come once (sized for the players in play), a slain enemy never comes back (loops, ambushes, summoners)
 WORLD_REVISION = 2  # 2: the Serre d'Avant's arena opens on the Gardener's fight (its health shared: « world_boss »)
 # Each world's own revision (its map and its guardian's arena: « <world revision>.<HORLOGER_REVISION> » in the relay's GO).
 WORLD_REVISIONS = {"serre": WORLD_REVISION, "glacier": 1, "forge": 1}  # glacier 1: its map and the Colosse de givre's fight;
@@ -1291,8 +1293,8 @@ def mission_seconds(level):
             t += 40.0 if m["kind"] == "wind" else A.COOP_TIME + 20.0
             t += sum(A.enemy_hp(e["enemy"]) for k in range(2) for e in m["waves"][k % len(m["waves"])]) / A.GROUP_DPS
         elif m["kind"] == "defend":
-            n = int(m["seconds"] // m["every"]) + 1
-            hp = sum(A.enemy_hp(e["enemy"]) for k in range(n) for e in m["waves"][k % len(m["waves"])])
+            n = min(int(m["seconds"] // m["every"]) + 1, len(m["waves"]))  # HORLOGER_REVISION 2: its waves once
+            hp = sum(A.enemy_hp(e["enemy"]) for k in range(n) for e in m["waves"][k])
             t += m["seconds"] + hp / A.GROUP_DPS * 0.5
     return t
 
@@ -1933,6 +1935,10 @@ def main():
         minutes = {1: round(estimate_minutes(levels[1]), 1), 2: fight_minutes}
         assert lo <= minutes[1] <= hi, (spec.part, "for 8 players", minutes[1])
         print("%s : %.1f min pour 8 joueurs (modèle estimate_minutes), %d tuiles de large" % (spec.part, minutes[1], levels[1]["bounds"][2] // T))
+        for m in levels[1]["metadata"]["raid"]["missions"]:
+            # HORLOGER_REVISION 2: a mission's waves come once; a defence's cover its repair (one every `every` seconds).
+            if m["kind"] == "defend":
+                assert len(m["waves"]) * m["every"] >= m["seconds"], (m["id"], "too few waves for its repair")
         cat = world_catalog(spec, minutes, levels[1]["metadata"]["raid"]["missions"])
         check_world(cat, levels, spec.world)
         A.write_json(os.path.join(RAID_DIR, spec.folder, "branch.json"), cat)

@@ -195,6 +195,12 @@ RaidRun::ZoneWorld* RaidRun::loadZone(int zid, const std::string& from, bool eve
     w->setRaidGroupRule(true);  // 2.78: the run judges the group's fall across its zones
     w->setKeysPerSlot(true);
     if (!w->load(*level)) return nullptr;
+    if (branch_.horloger()) {
+        // HORLOGER_REVISION 2 (docs/HORLOGER.md §15): its enemies only aim at and hit a player of their floor, and none
+        // comes back once slain (no wave, loop or summoner without end).
+        w->setFloors(rules->floorLimits);
+        w->setFiniteFoes(true);
+    }
     w->seedGameplay(levelSeed(level->id));
     if (test_.on) {
         // An administrator's test: a training run (nothing it does counts), invincible when asked.

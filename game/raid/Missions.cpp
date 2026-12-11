@@ -164,7 +164,13 @@ void Missions::clearFoes(GameWorld& w, MissionState& s) {
     s.foes.clear();
 }
 
-void Missions::waves(GameWorld& w, const MissionRules& m, MissionState& s, bool engaged, size_t cap) {
+size_t Missions::waveSize(size_t listed, int playing) {
+    if (listed == 0 || playing >= 4) return listed;
+    // Fewer than four players in play: a share of it (its first ones: the guardian first), never none.
+    return std::max<size_t>(1, (listed * static_cast<size_t>(std::max(1, playing)) + 3) / 4);
+}
+
+void Missions::waves(GameWorld& w, const MissionRules& m, MissionState& s, bool engaged, size_t cap, int playing) {
     s.foes.erase(std::remove_if(s.foes.begin(), s.foes.end(),
                                 [&](uint32_t uid) {
                                     const Enemy* e = w.findEnemy(uid);
@@ -172,14 +178,22 @@ void Missions::waves(GameWorld& w, const MissionRules& m, MissionState& s, bool 
                                 }),
                  s.foes.end());
     if (!engaged || m.waves.empty()) return;
+    // HORLOGER_REVISION 2 (docs/HORLOGER.md §15, « aucune réapparition infinie »): the waves of its list, each once, never
+    // again in a loop: a mission has a finite number of foes (those of a wave slain never come back).
+    if (s.wave >= static_cast<int>(m.waves.size())) return;
     if (--s.waveTimer > 0) return;
     s.waveTimer = std::max(1, static_cast<int>(std::lround(m.every * static_cast<float>(kSimHz))));
     if (s.foes.size() >= cap) return;
-    const std::vector<MissionSpawn>& wave = m.waves[static_cast<size_t>(s.wave) % m.waves.size()];
-    for (const MissionSpawn& sp : wave)
+    const std::vector<MissionSpawn>& wave = m.waves[static_cast<size_t>(s.wave)];
+    const size_t n = std::min(wave.size(), waveSize(wave.size(), playing));
+    for (size_t i = 0; i < n; ++i) {
+        const MissionSpawn& sp = wave[i];
         if (Enemy* e = w.spawnEnemy(sp.enemy, sp.at, sp.at.x > m.target.center().x, "mission:" + m.id, 64.0f)) s.foes.push_back(e->uid());
+    }
     ++s.wave;
 }
+
+int Missions::wavesLeft(const MissionRules& m, const MissionState& s) { return std::max(0, static_cast<int>(m.waves.size()) - s.wave); }
 
 void Missions::release(GameWorld& w, int seat) {
     for (MissionState& s : states_)
@@ -273,7 +287,7 @@ void Missions::after(GameWorld& w, const InputFrame* frames, int count, const Zo
                     finished = true;
                     break;
                 }
-                waves(w, m, s, avail && any, 6);  // its reinforcements while a key is wound
+                waves(w, m, s, avail && any, 6, nPlaying);  // its reinforcements while a key is wound (its list, once)
                 bool ranDown = false;
                 for (int& v : s.wind)
                     if (v > 0 && --v == 0) ranDown = true;
@@ -306,7 +320,7 @@ void Missions::after(GameWorld& w, const InputFrame* frames, int count, const Zo
                         missing += needs[q] - k2;
                     }
                 }
-                waves(w, m, s, on != 0, 6);  // its reinforcements while a player holds a plate
+                waves(w, m, s, on != 0, 6, nPlaying);  // its reinforcements while a player holds a plate (its list, once)
                 for (int i = 0; i < n; ++i) {
                     if (!pressed(i) || !m.target.intersects(w.playerAt(i).box)) continue;
                     if (held) {
@@ -335,8 +349,9 @@ void Missions::after(GameWorld& w, const InputFrame* frames, int count, const Zo
                         }
                 if (!s.started) break;
                 ++s.steps;
-                // Its foes (a wave every `every` seconds, never more than twelve at once), those near it biting it.
-                waves(w, m, s, true, 12);
+                // Its foes (a wave every `every` seconds, the waves of its list once, never more than twelve at once), those
+                // near it biting it.
+                waves(w, m, s, true, 12, nPlaying);
                 const Rect zone = m.target.expanded(m.radius);
                 int near = 0;
                 for (uint32_t uid : s.foes)

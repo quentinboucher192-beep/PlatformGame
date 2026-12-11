@@ -96,13 +96,16 @@ joueurs passent par leurs entrées (`InputFrame`) : Interagir prend une pièce, 
 * **Remonter les clés** (`wind`) : trois clés, frappées (un coup, une onde, un tir chargé, un boomerang, une impulsion :
   `GameWorld::powerHitObserver`) avant que leur ressort ne se vide ; la mission est faite au pas où **toutes sont remontées
   en même temps**. Le ressort dure plus longtemps quand moins de joueurs sont en jeu (×2,5 seul, ×1,8 à deux, ×1,5 à trois,
-  ×1,25 à quatre ou cinq). Des renforts arrivent tant qu'une clé est remontée.
+  ×1,25 à quatre ou cinq). Des renforts arrivent tant qu'une clé est remontée : les vagues de sa liste, **une fois
+  chacune** (§15).
 * **Tenir les plaques** (`hold`) : trois plaques (2, 2 et 1 joueur) tenues au même pas pendant qu'**un autre** joueur
   actionne le levier. Le nombre demandé **suit les joueurs en jeu** : un joueur est au levier, les autres se partagent les
   plaques dans leur ordre — seul, aucune plaque (le levier suffit) ; à deux, un joueur sur la première plaque ; **jamais de
-  blocage à 1 ou 2**. Des renforts arrivent tant qu'un joueur est sur une plaque.
+  blocage à 1 ou 2**. Des renforts arrivent tant qu'un joueur est sur une plaque : les vagues de sa liste, **une fois
+  chacune** (§15).
 * **Défendre la réparation** (`defend`) : Interagir au mécanisme lance sa réparation (40 s pour un pressoir, 50 s pour la
-  grande roue) pendant que des vagues l'attaquent (une toutes les 14 s, 12 ennemis au plus). Le mécanisme a des **PV** (100,
+  grande roue) pendant que des vagues l'attaquent (les quatre de sa liste, une toutes les 14 s, **chacune une seule fois** :
+  §15 ; 12 ennemis au plus). Le mécanisme a des **PV** (100,
   120 pour la grande roue) : chaque ennemi proche lui en prend 3 par seconde ; sans ennemi proche, il en regagne 6 par
   seconde. **Sous 35 % de ses PV, la réparation recule** (au quart de son rythme) ; à zéro, elle perd un quart et le
   mécanisme retrouve la moitié de ses PV.
@@ -156,7 +159,7 @@ sont **en gras**.
 
 Dans les missions :
 
-* **défense d'un pressoir** : quatre vagues en boucle — fouisseur, photophore, éclat stellaire ; **écho de Thornwarden**, feu
+* **défense d'un pressoir** : quatre vagues, chacune une fois (§15) — fouisseur, photophore, éclat stellaire ; **écho de Thornwarden**, feu
   follet gelé ; fouisseur ×2, photophore ; **écho de Mycélia**, éclat stellaire ;
 * **la grande roue du puits** : fouisseur, photophore, éclat stellaire ; **Thornwarden**, feu follet gelé ; fouisseur, éclat
   stellaire, photophore ; **Mycélia**, photophore ;
@@ -238,6 +241,8 @@ le mesurant sont corrigés : un orbe de vie d'un autre étage (proche à vol d'o
 tous les joueurs libres qui peuvent l'atteindre viennent défendre une réparation lancée. Le test par défaut
 (`horloger simulated raid`) joue la Serre avec 8 joueurs simulés invincibles jusqu'à la chute du Jardinier dans son arène
 (le Dôme le dit alors « tombé »). La mesure ci-dessus date de la porte scellée (2.125) : le combat lui-même est mesuré au §12.
+Depuis `HORLOGER_REVISION` 2 (les étages et les ennemis comptés, §15) : **33,5 min** quand ils peuvent tomber (549 sauvetages),
+28,3 min invincibles.
 
 Les bulles posées sur le monde (pièces, clés, plaques, portail) ne passent jamais sous un panneau du HUD ni sur une autre
 bulle (sous leur point, ou un cran plus haut, sinon rien : le HUD dit la même chose) ; la pièce portée est sur le dos du
@@ -264,7 +269,8 @@ le Dôme les montre **fermés** avec leur raison ; le serveur refuse d'y entrer.
 ## 8. Versions
 
 * `HORLOGER_REVISION` **1** (nouveau ; `horloger.json` et `server/src/raidHorloger.json`) et la révision de la Serre **1** :
-  l'empreinte d'un monde `<révision du monde>.<HORLOGER_REVISION>`.
+  l'empreinte d'un monde `<révision du monde>.<HORLOGER_REVISION>`. `HORLOGER_REVISION` **2** : les étages et les ennemis
+  comptés (§15).
 * `kSimulationVersion`, `kRankingGeneration`, `kCoopSimulationVersion` et `TITAN_REVISION` **ne changent pas** : rien ne
   change pour le solo, la coopération ni Asterion (les missions ne tournent que dans une zone qui en a ; l'empreinte d'une
   zone d'Asterion est celle d'avant).
@@ -285,6 +291,11 @@ le Dôme les montre **fermés** avec leur raison ; le serveur refuse d'y entrer.
   et sa porte qui reste fermée, aucun rapport) ; **le bestiaire** (aucun ennemi d'Asterion, chaque embuscade la sienne, avec ses
   mini-boss) ; **le HUD des raids** (noms près des panneaux, bulles serrées : aucun rectangle sur un autre ni sur un panneau,
   un titre ou une flèche, à 1280 × 720 et 1920 × 1080) ; une mesure des joueurs simulés dans la Serre (`COSMIC_HORLOGER_BENCH=1`).
+* `tests/test_horloger_floors.cpp` (§15) : les étages (un ennemi, un mini-boss aussi, ne vise ni ne blesse un joueur d'un
+  autre étage, vise aussitôt celui du sien ; un tir meurt en quittant son étage), les ennemis comptés (les vagues d'une
+  mission, sa liste une fois ; une boucle ne relève pas les morts ; le budget d'un invocateur) et les alliés à terre sur les
+  cartes (leur marque à leur âme, la flèche au bord, les légendes mesurées à 1280 × 720 et 1920 × 1080, en français et en
+  anglais).
 * `server/test/raidHorloger.test.ts` : le catalogue et ses règles pures, la publication refusée, le Dôme, l'entrée (monde
   fermé, route finale, route d'Asterion, groupes de 8), le consensus des missions (avant ses embuscades, minoritaire, une
   fois pour tous, qui y a pris part), la réparation dite une fois, le gardien (seulement réparé et dans son arène, la plus
@@ -670,7 +681,7 @@ fois, jamais trois fois le même dans une vague. Les mini-boss sont **en gras**.
 | 5 ouest | plaques | fouisseur de glace, gloop de glace, fleur de givre ×2, bombardier cryogénique | fouisseur de glace, tisseuse de givre, feu follet gelé, bombardier cryogénique | **écho de l'Hydre de givre**, gloop de glace, fleur de givre, feu follet gelé | fouisseur de glace, tisseuse de givre, fleur de givre, bombardier cryogénique | **Glaciarque**, **écho du Cryowyrm**, **Hydre de givre**, fleur de givre, feu follet gelé |
 
 Dans les missions : clés (renforts) — **écho du Cryowyrm** et feu follet gelé, puis fouisseur, bombardier et gloop ; plaques —
-**Hydre de givre** et bombardier, puis gloop, feu follet et tisseuse ; défenses — quatre vagues en boucle, l'**écho du Cryowyrm**
+**Hydre de givre** et bombardier, puis gloop, feu follet et tisseuse ; défenses — quatre vagues (une fois chacune), l'**écho du Cryowyrm**
 dans la troisième ; le grand sablier — le **Glaciarque** dans sa troisième vague ; pièces — gardées par l'**Hydre de givre** (2e
 étage) et l'**écho de l'Hydre de givre** (3e étage).
 
@@ -841,7 +852,7 @@ vague. Les mini-boss sont **en gras**.
 | 5 ouest | plaques | tisseuse ardente, petit gloop de magma, fleur de cendre, drone du Titan | tisseuse ardente ×2, fleur de cendre | **Cœur du Creuset**, petit gloop de magma, fleur de cendre, drone du Titan | tisseuse ardente, petit gloop de magma, fleur de cendre | **Magmaroth**, **écho d'Ignivore**, **écho du Forgeron Primordial**, fleur de cendre, drone du Titan |
 
 Dans les missions : clés (renforts) — **écho d'Ignivore** et drone, puis tisseuse, petit gloop et drone ; plaques —
-**Ignivore** et drone, puis tisseuse, petit gloop et drone ; défenses — quatre vagues en boucle, l'**écho de Magmaroth** dans la troisième ; le grand
+**Ignivore** et drone, puis tisseuse, petit gloop et drone ; défenses — quatre vagues (une fois chacune), l'**écho de Magmaroth** dans la troisième ; le grand
 balancier — **Magmaroth** dans sa troisième vague ; pièces — gardées par l'**écho de Magmaroth** (2e étage) et l'**écho du
 Forgeron Primordial** (4e étage) ; les escaliers gardés par des tisseuses, des petits gloops, des fleurs de cendre et des
 drones.
@@ -965,5 +976,93 @@ jusqu'à la chute du Forgeron. `tests/test_raid_horloger.cpp` : la Serre, le Gla
 Dôme, chacun atteint étage par étage (les vannes de la Forge ouvertes avec leurs embuscades), le bestiaire des trois (les
 générateurs des gardiens de l'Horloger, `raid_forgeron.py` compris, ne comptent pas comme raid 1). `server/test/raidHorloger.test.ts` : le catalogue de la Forge, le
 Dôme et l'entrée.
+
+## 15. Les étages et les ennemis comptés (`HORLOGER_REVISION` 2)
+
+Le propriétaire : « les boss ne doivent pas prendre un focus s'ils ne sont pas sur le même étage, ni lancer des attaques à
+travers les étages » ; « les monstres ne doivent pas réapparaître à l'infini ». Ces deux règles ne valent que dans les mondes
+de l'Horloger (`RaidRun::loadZone` les donne à leurs zones : `GameWorld::setFloors`, `GameWorld::setFiniteFoes`) : le solo,
+la coopération, la campagne (son Horlogerie comprise) et Asterion n'ont ni étages ni ennemis comptés, leurs empreintes ne
+changent pas.
+
+### Un ennemi ne voit que son étage
+
+* **Les étages** sont ceux de la grille du monde (`metadata.raid.grid.tops`, lus dans `ZoneRules::floorLimits`). Un étage
+  tient sa salle **et la dalle qui la porte** (2 tuiles sous son sol) : la limite entre deux étages est le bas de la dalle.
+  L'étage d'un corps est celui de son **centre**, à sa hauteur, **partout**. Les arènes des gardiens n'ont pas de grille :
+  un seul étage, rien n'y change.
+* **Sa cible** : un ennemi — créature, garde d'une montée ou d'une pièce, renfort, mini-boss, écho — ne prend pour cible que
+  **le joueur le plus proche de son étage** (`GameWorld::aimIndex`). Personne sur son étage : il **ne vise personne**
+  (`GameWorld::enemyBlind`), lâche le combat aussitôt et garde son poste ou sa ronde ; un joueur de son étage arrive, il le
+  voit comme avant.
+* **Ses attaques** ne traversent jamais un étage : ses coups, ses tirs et ses dangers (attraction, marée, murs, nuages,
+  failles, runes, presses, missiles, jets : par l'étage de leur lanceur, `BossHazards`) ne blessent que les joueurs de son
+  étage (`GameWorld::FloorScope` autour de son pas ; `damagePlayer`). Un tir ennemi porte l'étage de son tireur
+  (`Projectile::floor`) : il **passe à travers** un joueur d'un autre étage, **disparaît** dès qu'il quitte son étage (par le
+  puits, une cage de monte-charge, un trou) et, à tête chercheuse, ne suit qu'un joueur de son étage.
+* **Le puits central et les monte-charge** (le cas limite) : la même règle, à la hauteur. Un joueur qui descend le puits ou
+  qui monte dans un monte-charge est, à chaque instant, sur l'étage dont il traverse la hauteur : les ennemis de cet étage le
+  voient tant qu'il y est, ceux de l'étage qu'il quitte le lâchent dès qu'il passe la dalle (sans le poursuivre), et un tir
+  qui le suivait s'arrête à la limite. Un volant qui monte ou descend le puits change d'étage de même. C'est la règle la plus
+  juste et la plus lisible : on n'est attaqué que par ce qui est à sa hauteur, jamais depuis un balcon d'un autre étage ni à
+  travers une dalle, et il n'y a pas de cas à apprendre (le puits n'est pas un « étage de plus »). Les tirs **des joueurs**
+  ne sont pas limités (un tir arrêté par la roche l'est comme avant) : aider un autre étage depuis un balcon reste possible.
+
+### Aucune réapparition sans fin
+
+Les sources trouvées, et ce qui est fait (`GameWorld::finiteFoes`) :
+
+| Source | Avant | Maintenant |
+|---|---|---|
+| Renforts des clés et des plaques (`Missions::waves`) | une vague toutes les 22 s, **leur liste en boucle** (`vague % taille`) tant qu'une clé est remontée ou une plaque tenue : sans fin | les vagues de sa liste, **une fois chacune** (2 vagues), puis plus rien |
+| Vagues d'une défense | une toutes les 14 s, en boucle pendant toute la réparation et ses reculs | ses **4 vagues une fois** (4 × 14 s = 56 s : elles couvrent les 40 s d'un pressoir et les 50 s de la grande roue, le générateur le vérifie) ; ses ennemis tombés, plus rien ne le mord, sa réparation va au bout |
+| Taille d'une vague | toujours sa liste entière | ajustée aux joueurs en jeu (`Missions::waveSize`) : toute dès 4 joueurs ; 1 joueur un quart, 2 la moitié, 3 les trois quarts (arrondi au-dessus, jamais zéro : ses premiers ennemis, le mini-boss en tête) |
+| Boucles (H11, `time_loop`) | un tour **relevait les ennemis morts** dans sa boîte (`EnemySpawnEntity::loopReset`) | un tour remet les vivants à leur place (tels qu'ils sont) et ses mécanismes ; **les morts restent morts** (aucun ennemi n'est aujourd'hui dans une boucle de la Forge : la règle est sûre pour la suite) |
+| Embuscades | `CombatZoneEntity::startWave` relevait l'ennemi d'une vague déjà tué (une zone rechargée) | un ennemi tué ne revient pas (`EnemySpawnEntity::slain`) ; une embuscade battue le reste (la mémoire des zones, comme avant) |
+| Une arène qui n'est pas une embuscade, quand un joueur réapparaît | remise à zéro (ses morts relevés) | suspendue telle qu'elle est, comme une embuscade |
+| Action « spawn / activate / wake / enable » d'un événement | relevait un ennemi mort | sans effet sur un ennemi tué |
+| Invocateurs (Thornwarden, Reine sporale, Mycélia, Glaciarque, Hydre de givre, Cryowyrm, Wyrm hurlant, Magmaroth, Cœur du creuset, Ignivore, Noyau de forge, leurs échos, le feu follet gelé) | jusqu'à `maxSummoned` créatures **en vie à la fois**, sans fin dans le temps | `maxSummoned` créatures **dans toute sa vie** (`Enemy::summonSpent`) |
+
+Déjà finis, gardés tels quels : les gardes des montées et des pièces (posés une fois), les ennemis d'une zone tués avant son
+rechargement (« partis » dans sa mémoire), les embuscades battues (« vaincues »), les créatures d'une entrée de phase (une
+fois par phase), le gloop de glace qui se scinde en deux petits (une fois), les doubles d'Aurorax (ils disparaissent avec
+lui). Une mission en cours quand sa zone est rechargée repart de zéro avec sa liste : un nouvel essai, pas un flot sans fin.
+
+### Mesure
+
+`COSMIC_HORLOGER_BENCH=1 COSMIC_HORLOGER_MORTAL=1` (la Serre du départ à la porte scellée, 8 joueurs simulés « Confirmé » qui
+peuvent tomber), avant et après :
+
+| 8 joueurs simulés « Confirmé » | Arrivés devant la porte scellée | Missions | Embuscades | Sauvetages du test |
+|---|---|---|---|---|
+| qui peuvent tomber, avant (`HORLOGER_REVISION` 1) | en **75,3 min** de jeu | 11 / 11 | 10 / 10 | 986 |
+| qui peuvent tomber, après (`HORLOGER_REVISION` 2) | en **33,5 min** de jeu | 11 / 11 | 10 / 10 | 549 |
+| invincibles, avant | en 24,4 min de jeu | 11 / 11 | 10 / 10 | 453 |
+| invincibles, après | en 28,3 min de jeu | 11 / 11 | 10 / 10 | 461 |
+
+Quand ils peuvent tomber, ils arrivent **deux fois plus vite** et ont presque deux fois moins besoin des sauvetages du test :
+ils ne sont plus pris pour cible depuis un autre étage ni usés par des renforts sans fin, et tombent bien moins. Invincibles,
+ils mettent un peu plus longtemps : les ennemis d'un autre étage ne viennent plus à eux, il faut aller les chercher à leur
+étage (une embuscade attend que tous les siens soient tombés). Le Glacier (26,8 min, invincibles) et la Forge (28,6 min,
+invincibles, le Forgeron tombé) restent faits de bout en bout par les tests des raids simulés.
+
+### Versions
+
+`HORLOGER_REVISION` **2** (`horloger.json`, `server/src/raidHorloger.json` régénérés : l'empreinte du relais d'un monde passe
+à `<révision du monde>.2`, une instance ne mêle pas les deux règles). `kSimulationVersion` (23), `kCoopSimulationVersion` (6),
+`kRankingGeneration` (9), `TITAN_REVISION` et les empreintes de référence **ne changent pas** (`test_determinism`, les tests
+d'Asterion et du titan). Les cartes, les arènes et les catalogues des mondes sont les mêmes à l'octet. L'icône `ally_down` de
+la minimap (`ui/raids/minimap.png` + `.json`, ajoutée à la fin de la planche) : docs/RAIDS.md « Les alliés à terre sur les
+cartes ».
+
+### Tests
+
+`tests/test_horloger_floors.cpp` : un ennemi et un mini-boss sous la dalle ne visent ni ne blessent les joueurs au-dessus,
+visent aussitôt celui de leur étage ; un tir ennemi meurt en quittant son étage par un trou (sans étages, il vole) ; un tour
+de boucle remet un vivant à sa place, ne relève pas un mort (ni l'action « spawn ») — la campagne relève comme avant ; un
+invocateur n'invoque pas plus que son budget dans sa vie ; les plaques de la Serre tenues quatre minutes : ses renforts, sa
+liste une fois, à la taille de deux joueurs, puis plus rien ; les défenses des trois mondes couvertes par leurs vagues ; les
+alliés à terre sur les cartes (leur marque à leur âme, la flèche au bord, les légendes mesurées à 1280 × 720 et
+1920 × 1080, en français et en anglais).
 
 [← Retour à l'accueil (README)](../README.md)

@@ -18,7 +18,8 @@ drawn four times larger with Pillow's ImageDraw, then averaged down by numpy):
   lava, the rising magma, the background) and icons of 24 px (this player, an ally — white, tinted
   by the game with the seat's colour —, an enemy, a boss, the objectives to do, done and optional,
   an open passage, a locked one, a door, a checkpoint and a lit one, a co-op plate and a done one,
-  a gigaboss's vent and a closed one, the magma). The manifest names each cell: {x, y, w, h}.
+  a gigaboss's vent and a closed one, the magma; Allies down (docs/RAIDS.md): an ally down — a white heart, tinted by the
+  game with the seat's colour, a dark cross on it —). The manifest names each cell: {x, y, w, h}.
 
     python3 tools/assetgen/environment/raid_visuals.py            # writes the four files
     python3 tools/assetgen/environment/raid_visuals.py --check    # 0: the files are the generator's
@@ -336,6 +337,15 @@ def i_ally(d, s):
     d.rectangle(P(s, [(8, 14), (16, 16)]), fill=(196, 204, 226, 255))
 
 
+def i_ally_down(d, s):
+    # Allies down (docs/RAIDS.md): an ally « à terre » (awaiting its revival): a heart (white: tinted with its seat's colour), a dark cross on it.
+    d.ellipse(P(s, [(2, 3.5), (12.5, 13.5)]), fill=(236, 240, 255, 255))
+    d.ellipse(P(s, [(11.5, 3.5), (22, 13.5)]), fill=(236, 240, 255, 255))
+    d.polygon(P(s, [(2.6, 10.5), (12, 21.5), (21.4, 10.5), (12, 8)]), fill=(236, 240, 255, 255))
+    d.rectangle(P(s, [(10.4, 6.5), (13.6, 17.5)]), fill=(28, 10, 22, 255))
+    d.rectangle(P(s, [(6.5, 10.4), (17.5, 13.6)]), fill=(28, 10, 22, 255))
+
+
 def i_enemy(d, s):
     d.polygon(P(s, [(12, 3), (20, 9), (18, 20), (6, 20), (4, 9)]), fill=(255, 92, 92, 255))
     d.polygon(P(s, [(7, 10), (11, 12), (8, 14)]), fill=(40, 6, 10, 255))
@@ -423,7 +433,7 @@ ICONS = [("me", i_me), ("ally", i_ally), ("enemy", i_enemy), ("boss", i_boss), (
          ("objective_done", i_done), ("objective_optional", i_objective((201, 168, 255, 255))), ("exit", i_exit),
          ("exit_locked", i_exit_locked), ("door", i_door), ("checkpoint", i_checkpoint(False)), ("checkpoint_on", i_checkpoint(True)),
          ("plate", i_plate(False)), ("plate_done", i_plate(True)), ("vent", i_vent(False)), ("vent_closed", i_vent(True)),
-         ("magma", i_magma)]
+         ("magma", i_magma), ("ally_down", i_ally_down)]
 TILES = [("rock", tile_rock), ("rock_edge", tile_edge), ("ledge", tile_ledge), ("lava", tile_lava), ("magma_zone", tile_magma),
          ("back", tile_back)]
 
@@ -550,7 +560,8 @@ def review(path):
                   "back": "Fond", "me": "Vous", "ally": "Allié (teinté)", "enemy": "Ennemi", "boss": "Boss", "objective": "Objectif",
                   "objective_done": "Objectif fait", "objective_optional": "Facultatif", "exit": "Passage", "exit_locked": "Passage fermé",
                   "door": "Porte", "checkpoint": "Point de contrôle", "checkpoint_on": "Point atteint", "plate": "Plaque de groupe",
-                  "plate_done": "Plaque faite", "vent": "Évent", "vent_closed": "Évent fermé", "magma": "Magma"}
+                  "plate_done": "Plaque faite", "vent": "Évent", "vent_closed": "Évent fermé", "magma": "Magma",
+                  "ally_down": "Allié à terre (teinté)"}
     x = 20
     for name, (cx, cy, cw, ch) in tman["cells"].items():
         im = Image.fromarray(tsheet[cy:cy + ch, cx:cx + cw], "RGBA")
@@ -587,7 +598,7 @@ def review(path):
         mp.alpha_composite(cell["ledge"], (cx * TILE, 5 * TILE))
     for name, px, py in (("exit", 1, 6), ("door", 29, 3), ("exit_locked", 38, 2), ("objective", 25, 4), ("objective_done", 33, 2),
                          ("checkpoint_on", 6, 6), ("plate", 9, 6), ("enemy", 19, 6), ("enemy", 27, 4), ("boss", 35, 2), ("ally", 4, 6),
-                         ("me", 15, 3)):
+                         ("ally_down", 23, 5), ("me", 15, 3)):
         mp.alpha_composite(cell[name], (px * TILE - 4, py * TILE - 8))
     out.paste(mp.resize((TILE * 80, TILE * 20), Image.NEAREST), (20, y))
     y += TILE * 20 + 20
