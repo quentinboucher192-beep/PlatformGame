@@ -56,14 +56,6 @@ const std::vector<std::string> kTitanTabs = {"Le titan", "Les sept parties", "R�
 const std::vector<std::string> kBossTabs = {"Combat", "Mécanismes", "Lieu et récompenses"};
 const std::vector<std::string> kHeartTabs = {"Combat", "Où frapper", "Lieu et récompenses"};  // 2.77.3
 
-std::vector<std::string> sheetIds(const raid::RaidSheets& s) {
-    std::vector<std::string> ids = {kTitan};
-    for (const raid::GigabossSheet& g : s.gigaboss) ids.push_back(g.id);
-    if (!s.heart.id.empty()) ids.push_back(s.heart.id);  // 2.77.3: the final fight, after the seven
-    for (const raid::GigabossSheet& g : s.others) ids.push_back(g.id);  // raid « L'Horloger »: the other raids' gigaboss
-    return ids;
-}
-
 bool isHeart(const raid::GigabossSheet* g) { return g && g->part == raid::kHeartPart; }
 
 std::string rowName(const raid::RaidSheets& s, const std::string& id) {
@@ -76,28 +68,49 @@ std::string rowSub(const raid::RaidSheets& s, const std::string& id) {
     if (id == kTitan) return "Le titan · " + std::to_string(s.asterion.parts.size()) + " parties et son cœur";
     const raid::GigabossSheet* g = s.find(id);
     if (!g) return {};
-    // Raid « L'Horloger »: another raid's gigaboss says its raid first.
-    const std::string where = g->raid != "asterion" && !g->raidName.empty() ? g->raidName + " · " + g->partName : g->partName;
-    return g->stars > 0 ? where + " · difficulté " + std::to_string(g->stars) + " / 10" : where;
+    // Raid 2: the list holds one raid's bosses (its title names it): each row says its part or world only.
+    return g->stars > 0 ? g->partName + " · difficulté " + std::to_string(g->stars) + " / 10" : g->partName;
+}
+
+/// The tab of a raid over the list: its name (« Asterion », « L'Horloger »), as its sheets name it.
+std::string raidTabLabel(const raid::RaidSheets& s, const std::string& raid) {
+    if (raid == raids::kAsterion || raid == raids::kHorloger) return raids::raidName(raid);
+    for (const raid::GigabossSheet& g : s.others)
+        if (g.raid == raid && !g.raidName.empty()) return g.raidName;
+    return raid;
 }
 
 }  // namespace
 
-RaidSheetsLayout layoutRaidSheets(UIContext& ui, const raid::RaidSheets& sheets, const std::string& id) {
+RaidSheetsLayout layoutRaidSheets(UIContext& ui, const raid::RaidSheets& sheets, const std::string& id, const std::vector<std::string>& raids) {
     RaidSheetsLayout L;
     const float W = ui.screenW(), H = ui.screenH(), m = ui.s(28);
     L.screen = {0.0f, 0.0f, W, H};
+    L.raid = raid::sheetsRaid(sheets, raid::raidOfSheet(sheets, id), id);
     // The header: « ‹ Retour », then the title in the room left.
     const float bw = ui.text().measure("‹ Retour", FontFace::Bold, ui.s(fz(ui, 17))).x + ui.s(40);
     L.back = {m, ui.s(20), bw, ui.s(44)};
     const float tx = L.back.right() + ui.s(18);
-    // Raid « L'Horloger »: with another raid's gigaboss in the list, the sheets of the raids.
-    L.title = fitted(ui, sheets.others.empty() ? "FICHES D'ASTERION" : "FICHES DES RAIDS", {tx, ui.s(20), W - m - tx, ui.s(44)}, FontFace::Title, 30, 0.6f);
-    // The list of the sheets.
+    // Raid 2: the sheets of the raid listed (« FICHES D'ASTERION », « FICHES DE L'HORLOGER »), never both lists mixed.
+    L.title = fitted(ui, raids::sheetsTitle(L.raid), {tx, ui.s(20), W - m - tx, ui.s(44)}, FontFace::Title, 30, 0.6f);
+    // The list of the sheets, under the raids' tabs when the screen offers them (opened with no raid named).
     const float top = ui.s(80);
     L.list = {m, top, std::min(ui.s(360), W * 0.27f), H - top - ui.s(24)};
+    if (raids.size() > 1) {
+        const float gap = ui.s(8), tabH = ui.s(44), tw = (L.list.w - ui.s(14) - gap * static_cast<float>(raids.size() - 1)) / static_cast<float>(raids.size());
+        for (size_t i = 0; i < raids.size(); ++i) {
+            const Rect r{L.list.x + static_cast<float>(i) * (tw + gap), top, tw, tabH};
+            // The label inside the button's own padding (ui.button draws it centred at this size).
+            RaidSheetText t = fitted(ui, raidTabLabel(sheets, raids[i]), {r.x + ui.s(10), r.y, r.w - ui.s(20), r.h}, FontFace::Bold, 16, 0.7f);
+            t.r = r;
+            L.raidTabs.push_back(std::move(t));
+        }
+        L.raids = raids;
+        const float listTop = top + tabH + ui.s(12);
+        L.list = {L.list.x, listTop, L.list.w, H - listTop - ui.s(24)};
+    }
     L.rowH = ui.s(76);
-    const std::vector<std::string> ids = sheetIds(sheets);
+    const std::vector<std::string> ids = raid::sheetIdsOf(sheets, L.raid);
     for (size_t i = 0; i < ids.size(); ++i) {
         RaidSheetsLayout::Row row;
         row.r = {L.list.x, L.list.y + static_cast<float>(i) * (L.rowH + ui.s(8)), L.list.w - ui.s(14), L.rowH};
@@ -166,20 +179,25 @@ namespace {
 
 class RaidSheetsScene : public Scene {
 public:
-    RaidSheetsScene(GameServices& g, std::string sheet, int tab, bool preview)
-        : g_(g), wanted_(std::move(sheet)), wantedTab_(tab), preview_(preview), attacks_(g) {}
+    /// `raid`: the raid named by the caller (an event of it: its sheets kept); `chooser`: no raid named (the raids' tabs).
+    RaidSheetsScene(GameServices& g, std::string sheet, int tab, bool preview, std::string raid, bool chooser)
+        : g_(g), wanted_(std::move(sheet)), wantedTab_(tab), preview_(preview), pinned_(std::move(raid)), chooser_(chooser), attacks_(g) {}
 
     void onEnter() override {
         bg_.init(g_);
         sheets_ = raid::loadRaidSheets(g_.content, g_.achievementCatalog, g_.cosmetics);
         if (!preview_) {
             // Raid 2: another raid's sheets only while the server publishes one of its world events (the last state known),
-            // then that state asked again (its answer may show them, or hide them).
+            // then that state asked again (its answer may show them, or hide them). The raid of the event the screen was
+            // opened from keeps its sheets (that event is published).
             shown_ = raidSheetsShown(g_);
-            raid::keepRaids(sheets_, shown_);
+            raid::keepRaids(sheets_, keptRaids());
             askShown();
         }
-        ids_ = sheetIds(sheets_);
+        // The raid listed: the one named, else the raid of the sheet asked, else the first (Asterion).
+        raid_ = raid::sheetsRaid(sheets_, pinned_, wanted_);
+        ids_ = raid::sheetIdsOf(sheets_, raid_);
+        if (ids_.empty()) ids_ = {kTitan};  // no sheet could be read: Asterion's sheet says so
         for (size_t i = 0; i < ids_.size(); ++i)
             if (ids_[i] == wanted_) selected_ = static_cast<int>(i);
         tabs_[ids_[static_cast<size_t>(selected_)]] = std::clamp(wantedTab_, 0, 2);
@@ -206,7 +224,7 @@ public:
         heartFigure_.setOpenHint("Clic ou validation : simuler sa chute (ou la relever)");  // 2.77.3
         atlas_ = officialCreatureAtlas(g_.content);  // the examples of the attacks (a neutral arena for a gigaboss)
         attacks_.setAtlas(atlas_);
-        asterionfilm::hold(g_);  // Asterion's film first (its first viewing), as every screen of the titan
+        if (raid_ == kTitan) asterionfilm::hold(g_);  // Asterion's film first (its first viewing), as every screen of the titan
     }
 
     void fixedUpdate(float) override { attacks_.fixedUpdate(); }
@@ -230,16 +248,21 @@ public:
         ui.inputEnabled = top;
         ui.pushId("sheets");
         const std::string id = ids_[static_cast<size_t>(selected_)];
-        const RaidSheetsLayout L = layoutRaidSheets(ui, sheets_, id);
+        const std::vector<std::string> raids = chooser_ ? raid::sheetRaids(sheets_) : std::vector<std::string>{};
+        const RaidSheetsLayout L = layoutRaidSheets(ui, sheets_, id, raids);
         UIContext::ButtonStyle bs;
         bs.small = true;
         bool back = ui.button("back", L.back, "‹ Retour", bs);
         ui.label(L.title.text, {L.title.r.x, L.title.r.center().y}, L.title.size, ui.theme().text, Align::Left, FontFace::Title, VAlign::Middle);
+        const std::string chosen = drawRaidTabs(L);
         drawList(L);
         view_ = RaidSheetsView{};
         view_.valid = true;
         view_.sheet = id;  // the sheet drawn this frame (a row selected now shows on the next)
         view_.tab = tabs_[view_.sheet];
+        view_.raid = raid_;
+        view_.listed = ids_;
+        view_.raidTabs = L.raids;
         ui.panel(L.panel, true, 16);
         if (L.titan) drawTitan(L);
         else if (const raid::GigabossSheet* g = sheets_.find(id)) drawGigaboss(L, *g, alpha);
@@ -251,11 +274,49 @@ public:
         if (!back && ui.backPressed()) back = true;
         ui.end();
         if (back) g_.app.popScene();
+        else if (!chosen.empty()) showRaid(chosen);
     }
 
     RaidSheetsView view() const { return view_; }
 
 private:
+    // ------------------------------------------------------------------ the raid listed
+    /// The raids whose sheets stay: those with a world event published, and the raid named by the caller.
+    std::set<std::string> keptRaids() const {
+        std::set<std::string> keep = shown_;
+        if (!pinned_.empty()) keep.insert(pinned_);
+        return keep;
+    }
+
+    /// The raids' tabs over the list (opened with no raid named, two raids or more): keyboard, gamepad and mouse (buttons);
+    /// the raid chosen, "" when none was.
+    std::string drawRaidTabs(const RaidSheetsLayout& L) {
+        UIContext& ui = g_.ui;
+        std::string chosen;
+        for (size_t i = 0; i < L.raidTabs.size() && i < L.raids.size(); ++i) {
+            const RaidSheetText& t = L.raidTabs[i];
+            UIContext::ButtonStyle st;
+            st.small = true;
+            st.fontSize = t.size;
+            st.selected = L.raids[i] == raid_;
+            if (ui.button("raid" + std::to_string(i), t.r, t.text, st) && L.raids[i] != raid_) chosen = L.raids[i];
+        }
+        return chosen;
+    }
+
+    /// Another raid's sheets in the list: its first sheet open, its examples and phases from the start.
+    void showRaid(const std::string& r) {
+        const std::vector<std::string> ids = raid::sheetIdsOf(sheets_, r);
+        if (ids.empty()) return;
+        raid_ = r;
+        ids_ = ids;
+        selected_ = 0;
+        attacks_.stop();
+        phaseShown_ = 0;
+        phaseT_ = 0.0f;
+        g_.ui.setScroll("sheets/list", 0.0f);
+    }
+
     // ------------------------------------------------------------------ the list
     void drawList(const RaidSheetsLayout& L) {
         UIContext& ui = g_.ui;
@@ -263,7 +324,7 @@ private:
         const float gap = ui.s(8);
         ui.beginScroll("list", L.list, static_cast<float>(L.rows.size()) * (L.rowH + gap));
         const float off = ui.scrollOffset();
-        for (size_t i = 0; i < L.rows.size(); ++i) {
+        for (size_t i = 0; i < L.rows.size() && i < ids_.size(); ++i) {
             const RaidSheetsLayout::Row& row0 = L.rows[i];
             const auto moved = [&](Rect rc) {
                 rc.y -= off;
@@ -1146,8 +1207,11 @@ private:
                           shown_ = now;
                           const std::string open = ids_.empty() ? wanted_ : ids_[static_cast<size_t>(std::clamp(selected_, 0, static_cast<int>(ids_.size()) - 1))];
                           sheets_ = raid::loadRaidSheets(g_.content, g_.achievementCatalog, g_.cosmetics);
-                          raid::keepRaids(sheets_, shown_);
-                          ids_ = sheetIds(sheets_);
+                          raid::keepRaids(sheets_, keptRaids());
+                          // The raid listed stays while it has sheets; its event over (no raid named), Asterion's.
+                          raid_ = raid::sheetsRaid(sheets_, raid_, open);
+                          ids_ = raid::sheetIdsOf(sheets_, raid_);
+                          if (ids_.empty()) ids_ = {kTitan};
                           selected_ = 0;
                           for (size_t i = 0; i < ids_.size(); ++i)
                               if (ids_[i] == open) selected_ = static_cast<int>(i);
@@ -1165,6 +1229,9 @@ private:
     std::string wanted_;
     int wantedTab_ = 0;
     bool preview_ = false;          // ADMINISTRATION › Raids, captures: every raid's sheets
+    std::string pinned_;            // the raid named by the caller (an event of it): its sheets kept
+    bool chooser_ = false;          // opened with no raid named: the raids' tabs over the list
+    std::string raid_;              // the raid listed (its bosses only)
     std::set<std::string> shown_;   // raid 2: the raids whose sheets are shown (a world event published, not over)
     std::shared_ptr<int> life_ = std::make_shared<int>(0);
     MenuBackground bg_;
@@ -1204,7 +1271,18 @@ RaidSheetsView raidSheetsView(const Scene* s) {
 }
 
 std::unique_ptr<Scene> makeRaidSheets(GameServices& g, const std::string& sheet, int tab, bool preview) {
-    return std::make_unique<RaidSheetsScene>(g, sheet, tab, preview);
+    return std::make_unique<RaidSheetsScene>(g, sheet, tab, preview, std::string(), false);
+}
+
+std::unique_ptr<Scene> makeRaidSheetsOf(GameServices& g, const std::string& raid) {
+    return std::make_unique<RaidSheetsScene>(g, std::string(), 0, false, raid, raid.empty());
+}
+
+std::string raidOfEventKnown(GameServices& g, const std::string& eventId) {
+    if (eventId.empty()) return {};
+    const auto sheet = g.online.cached("/api/v1/raids/events/" + eventId);
+    const auto overview = g.online.cached("/api/v1/raids");
+    return raids::raidOfEvent(eventId, sheet ? sheet->data : Json(), overview ? overview->data : Json());
 }
 
 std::set<std::string> raidSheetsShown(GameServices& g) {

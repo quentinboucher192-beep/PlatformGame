@@ -172,6 +172,28 @@ std::string difficultyEffects(int difficulty);
 const std::vector<int>& reminderChoices();
 std::string reminderLabel(int minutes);
 
+// ------------------------------------------------------------------ which raid (every screen of an event follows its raid)
+
+/// The raids the game knows, by the server's id (an event's `raid`).
+inline constexpr const char* kAsterion = "asterion";
+inline constexpr const char* kHorloger = "horloger";
+/// « Asterion », « L'Horloger » (as the screens name the raid); another raid: its id.
+std::string raidName(const std::string& raid);
+/// The button that opens a raid's sheets (CLANS › RAIDS): « Fiches d'Asterion », « Fiches de L'Horloger »; "" (no raid
+/// named: the raids' sheets, each raid on its tab) or another raid: « Fiches des raids ».
+std::string sheetsLabel(const std::string& raid);
+/// The title of the sheets' screen for a raid: « FICHES D'ASTERION », « FICHES DE L'HORLOGER », « FICHES DES RAIDS ».
+std::string sheetsTitle(const std::string& raid);
+/// A raid's introduction film (an id of the Films, ui/screens/FilmCatalog): « asterion_film » (« LE DÉVOREUR DE MONDES »)
+/// for Asterion; for L'Horloger « asterion_balancier » (« LE BALANCIER »: the watch near Lyse, its old watchmaker and its six
+/// worlds, each with the shadow of its guardian; its picture is the raid's own poster in data/raids/horloger_body.json, and the
+/// raid's four « Films de l'Horloger » are its end). "" for a raid without one.
+std::string introFilm(const std::string& raid);
+/// The raid of event `eventId` from the server's answers known (none is asked): its own sheet first (GET /raids/events/{id},
+/// `eventAnswer`: its `event`), else the lists of the raids' tab (GET /raids, `overview`: world, clan_events, history and the
+/// invitations' events). "" when neither names it (never guessed).
+std::string raidOfEvent(const std::string& eventId, const Json& eventAnswer, const Json& overview);
+
 // ------------------------------------------------------------------ what the screens offer
 
 /// The main button of an event (hero card, sheet), from its state and the player's clan.
@@ -220,6 +242,14 @@ struct Waiting {
     int rank = 0;
 };
 std::vector<Waiting> parseWaitlist(const Json& list);
+/// The groups of a clan as raid `raid` forms them, from the server's (§41, Asterion's: the players in play, the raid leader
+/// first then the order of registration, cut in seven groups, group k for branch k of the titan). L'Horloger (server/src/
+/// raidHorloger.ts, groupOf): the same players in the same order, by groups of 8 FULL (a whole instance), numbered 1, 2…, no
+/// branch (each group chooses its world in the Dôme) and no group leader. Another raid: the server's as they are.
+std::vector<Group> groupsForRaid(const std::string& raid, const std::vector<Group>& groups);
+/// How many groups `players` registered make for raid `raid` (L'Horloger: groups of 8 full, 56 in play at most); -1 for
+/// Asterion and the others (the server's count is shown).
+int clanGroupsFor(const std::string& raid, int players);
 
 /// §41 (titan 16): how the raid ends for my clan (GET /titan, /results « outcome »): « victoire », « defaite_temps »
 /// (the 60 min over with the Cœur standing), « defaite_groupes » (every group eliminated), « en_cours ».

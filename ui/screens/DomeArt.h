@@ -87,7 +87,9 @@ class DomeStage {
 public:
     /// The particles of the worlds and the dust (`dt` in seconds; the Dôme's state as drawn).
     void update(float dt, const raid::DomeState& d);
-    /// The stage of `l` (its window, its unit), `selected` the world chosen (its index; coreIndex: the centre).
+    /// The stage of `l` (its window, its unit), `selected` the world chosen (its index; coreIndex: the centre). A state
+    /// without worlds (an event's state unknown: ui/screens/HorlogerFigure) draws the mechanism alone, without la Montée;
+    /// `l` without labels (its `labels` empty, its `coreLabel` empty) draws none.
     void draw(UIContext& ui, ResourceManager& res, const horlogerdome::Layout& l, const raid::DomeState& d, int selected, float clock);
     /// The particles alive (tests).
     int particles() const;

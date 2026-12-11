@@ -11,6 +11,12 @@
 // and the count, my review first with « Modifier », the others scrolled, and « Noter ce raid » for a
 // player who played it (the server's verdict). Never a window by itself: always from that button.
 //
+// The sheet follows its event's raid (game/online/Raids: raidOfEvent, known from the answers kept before the sheet is read):
+// an event of Asterion shows the titan (a branch opens its map), « Carte du titan » and Asterion's film at its first
+// viewing; an event of L'Horloger its Dôme (ui/screens/HorlogerFigure) and « Le Dôme » (the event's: choose a world, enter
+// it), its groups of 8 full (raids::groupsForRaid, as the server forms them for that raid) and no minimum of 14. « Fiches »
+// opens the sheets of the event's raid only (Navigation: makeRaidSheetsOf).
+//
 // Every rule is the server's (server/src/raids.ts): the screen offers what the player's role
 // allows and shows what the server answers. Placement: each text is measured into the room left
 // by what is placed before it (shortened, made smaller or wrapped on counted lines).
@@ -35,6 +41,8 @@
 #include "ui/screens/MenuBackground.h"
 #include "ui/screens/Navigation.h"
 #include "ui/screens/AsterionFilm.h"
+#include "ui/screens/HorlogerDome.h"
+#include "ui/screens/HorlogerFigure.h"
 #include "ui/screens/RaidRecapScene.h"
 #include "ui/widgets/AsterionFigure.h"
 
@@ -65,7 +73,8 @@ public:
         reviews_.say = [this](const std::string& m, bool error) { say(m, error); };
         reviews_.changed = [this] { load(); };
         reviews_.open(id_);
-        asterionfilm::hold(g_);  // 2.68: Asterion's film first (its first viewing), over the sheet from its first frame
+        raid_ = raidOfEventKnown(g_, id_);  // the event's raid, from the answers kept (its sheet, the raids' tab) before it is read
+        if (raid_ == raids::kAsterion) asterionfilm::hold(g_);  // 2.68: Asterion's film first (its first viewing), from the first frame
     }
     void onResume() override {
         load();
@@ -85,6 +94,7 @@ public:
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
         bg_.render(g_, 0.6f);
+        if (raid_ == raids::kAsterion) asterionfilm::hold(g_);  // its raid known only once read: the film then (once)
         const bool top = g_.app.topScene() == this;
         ui.inputEnabled = top && modal_ == Modal::None && !reviews_.modal();
         ui.pushId("raid");
@@ -95,10 +105,10 @@ public:
         const Rect left{m, ui.s(24), aside.x - ui.s(18) - m, H - ui.s(48) - ui.s(30)};
         const float bw = textW(ui, "Retour", 16, FontFace::Bold) + ui.s(40);
         if (ui.button("back", {left.x, left.y, bw, ui.s(44)}, "Retour")) back = true;
-        // 2.73: the sheets of Asterion and its gigaboss (the game's own data: offline too).
+        // 2.73: the sheets of the event's raid only (the game's own data: offline too); its raid not known yet: a tab per raid.
         const float sw = textW(ui, "Fiches", 16, FontFace::Bold) + ui.s(40);
         const Rect sheets{left.x + bw + ui.s(10), left.y, sw, ui.s(44)};
-        if (ui.button("sheets", sheets, "Fiches")) g_.app.pushScene(makeRaidSheets(g_));
+        if (ui.button("sheets", sheets, "Fiches")) g_.app.pushScene(makeRaidSheetsOf(g_, raid_));
         ui.newBadge("sheets", sheets, "raids.sheets", true, true);  // « NOUVEAU »
         const float head = sheets.right() - left.x;
         if (!loaded_) {
@@ -144,6 +154,7 @@ private:
                           loaded_ = true;
                           error_.clear();
                           if (!r.fromCache) skew_ = skewOf(r.data);
+                          if (const raids::Event ev = raids::parseEvent(at(r.data, "event")); ev.valid && ev.raid.size() <= 40) raid_ = ev.raid;
                           asterionfilm::noteEvent(g_, r.data, id_, !r.fromCache);  // §43: the Balancier together (its time, its clans)
                       }));
     }
@@ -181,6 +192,13 @@ private:
     }
 
     const Json& my() const { return at(data_, "my"); }
+    bool horloger() const { return raid_ == raids::kHorloger; }
+    /// Raid 2: the event's Dôme (choose a world, enter it; the server says what is open).
+    void openDome() {
+        HorlogerDomeSetup s;
+        s.eventId = id_;
+        g_.app.pushScene(makeHorlogerDome(g_, s));
+    }
     std::string clanId() const { return jstr(at(my(), "clan"), "id"); }
     std::string clanRole() const { return jstr(at(my(), "clan"), "role"); }
     std::string clanTag() const { return jstr(at(my(), "clan"), "tag"); }
@@ -210,7 +228,8 @@ private:
                 pill(ui, px, cy, raids::stateLabel(st), stateFill(st), stateText(st), left.right());
         }
         float y = left.y + ui.s(62);
-        // The titan at the right of the title and the story when there is room (the texts end before it).
+        // The raid's figure (Asterion's titan, L'Horloger's Dôme) at the right of the title and the story when there is room (the
+        // texts end before it).
         const float figW = left.w > ui.s(820) ? std::min(left.w * 0.3f, ui.s(330)) : 0.0f;
         const float textRoom = figW > 0.0f ? left.w - figW - ui.s(18) : left.w, figTop = y;
         fit(ui, e.displayName, {left.x, y + ui.s(26)}, 52, textRoom, kText, FontFace::Title);
@@ -221,12 +240,18 @@ private:
         y += drawLines(ui, desc, {left.x, y}, 17, ui.s(25), Color{216, 219, 245, 255}) + ui.s(12);
         if (figW > 0.0f) {
             const float figH = std::max(y - ui.s(12) - figTop, ui.s(236));
-            // A click on a branch (raid running) opens its map; the button below, the whole titan (2.68).
-            const std::vector<std::string> open = st == raids::State::Running
-                                                      ? std::vector<std::string>{"crane", "bras_gauche", "bras_droit", "torse", "abdomen", "jambe_gauche", "jambe_droite"}
-                                                      : std::vector<std::string>{};
-            const std::string part = titan_.draw(g_, "asterion", {left.right() - figW, figTop, figW, figH}, asterion::statesOf(at(data_, "event")), open);
-            if (!part.empty()) g_.app.pushScene(makeRaidBranch(g_, id_, part));
+            const Rect fr{left.right() - figW, figTop, figW, figH};
+            if (horloger()) {
+                // Raid 2: its Dôme in the event's own state; while it runs, a click (Entrée, A) opens the event's Dôme.
+                if (dome_.draw(g_, "dome", fr, id_, st, st == raids::State::Running)) openDome();
+            } else if (raid_ == raids::kAsterion) {
+                // A click on a branch (raid running) opens its map; the button below, the whole titan (2.68).
+                const std::vector<std::string> open = st == raids::State::Running
+                                                          ? std::vector<std::string>{"crane", "bras_gauche", "bras_droit", "torse", "abdomen", "jambe_gauche", "jambe_droite"}
+                                                          : std::vector<std::string>{};
+                const std::string part = titan_.draw(g_, "asterion", fr, asterion::statesOf(at(data_, "event")), open);
+                if (!part.empty()) g_.app.pushScene(makeRaidBranch(g_, id_, part));
+            }
             y = std::max(y, figTop + figH + ui.s(12));
         }
         if (st == raids::State::Running || st == raids::State::Finished) {
@@ -235,7 +260,8 @@ private:
             const bool running = st == raids::State::Running;
             const Rect band{left.x, y, left.w, ui.s(54)};
             ui.r().fillRoundedRect(band, ui.s(10), running ? Color{122, 26, 26, 235} : Color{36, 46, 96, 235});
-            const std::string label = "Carte du titan", resultsLabel = running ? "Résultats" : "Résultats du raid";
+            // Where the raid is played: Asterion's titan map, L'Horloger's Dôme.
+            const std::string label = horloger() ? "Le Dôme" : "Carte du titan", resultsLabel = running ? "Résultats" : "Résultats du raid";
             // 2.69 (phase 5): the world rankings of a world event (every clan, the groups, the players).
             const bool worldEvent = e.kind == "world";
             const std::string worldLabel = "Classement mondial";
@@ -251,10 +277,13 @@ private:
             if (running) {
                 const Rect br{wr.x - ui.s(8) - bw, band.y + ui.s(6), bw, band.h - ui.s(12)};
                 if (ui.button("branch", br, label, bs)) {
-                    if (ui.featureSeen && ui.isNew("raids.titan_map")) ui.featureSeen("raids.titan_map");
-                    g_.app.pushScene(makeRaidTitan(g_, id_));
+                    if (horloger()) openDome();
+                    else {
+                        if (ui.featureSeen && ui.isNew("raids.titan_map")) ui.featureSeen("raids.titan_map");
+                        g_.app.pushScene(makeRaidTitan(g_, id_));
+                    }
                 }
-                ui.newBadge("branch", br, "raids.titan_map", true, true);  // « NOUVEAU »
+                if (!horloger()) ui.newBadge("branch", br, "raids.titan_map", true, true);  // « NOUVEAU »
             }
             // 2.74 (phase 6): the Cœur d'Asterion fell (validated): its film again.
             const bool heartDown = jstr(at(at(data_, "event"), "body"), "coeur") == "detruit";
@@ -272,7 +301,8 @@ private:
                 vx -= ui.s(8) + rcw;
                 if (ui.button("recap", {vx, band.y + ui.s(6), rcw, band.h - ui.s(12)}, recapLabel)) g_.app.pushScene(makeRaidRecap(g_, clanId(), id_));
             }
-            std::string text = running ? "Le raid est en cours : les sept branches sont ouvertes, leurs gigaboss attendent au fond de chacune."
+            std::string text = running ? (horloger() ? "Le raid est en cours : chaque groupe choisit son monde dans le Dôme de l'Horloger."
+                                                     : "Le raid est en cours : les sept branches sont ouvertes, leurs gigaboss attendent au fond de chacune.")
                                        : "Le raid est terminé : ses résultats validés et vos récompenses.";
             if (heartDown) text = "Asterion est tombé : le Cœur a cédé sous les coups de tous les groupes.";
             if (running && e.suspended)
@@ -305,7 +335,7 @@ private:
                 {"Participation",
                  e.kind == "world" ? plural(e.clans, "clan", "clans") + " · " + plural(e.players, "joueur", "joueurs")
                                    : (e.capacity > 0 ? std::to_string(e.players) + " / " + std::to_string(e.capacity) + " inscrits" : plural(e.players, "inscrit", "inscrits")),
-                 "7 groupes de 2 à 8 joueurs", false},  // §41
+                 horloger() ? "jusqu'à 7 groupes de 8 joueurs" : "7 groupes de 2 à 8 joueurs", false},  // §41; L'Horloger: groups of 8 full
             };
             for (int i = 0; i < 4; ++i) {
                 const Rect c{left.x + static_cast<float>(i) * (cw + gap), y, cw, ch};
@@ -462,8 +492,8 @@ private:
         const Json& entry = at(my(), "entry");
         const bool beforeLock = st == raids::State::Open || st == raids::State::Scheduled;
         auto visible = [&](float y0, float h) { return draw && y0 + h >= view.y && y0 <= view.bottom(); };
-        // The groups of 8.
-        const auto groups = raids::parseGroups(at(data_, "groups"));
+        // The groups of 8 (as the event's raid forms them: L'Horloger's are full, in the order of registration).
+        const auto groups = raids::groupsForRaid(raid_, raids::parseGroups(at(data_, "groups")));
         if (groups.empty()) {
             const std::string t = clanId().empty()        ? "Rejoignez un clan pour participer aux raids."
                                   : !entry.is_object()    ? (e.kind == "world" ? "Votre clan n'est pas encore inscrit à cet événement." : "Votre clan ne participe pas à ce raid.")
@@ -493,8 +523,9 @@ private:
             y += ui.s(30);
         }
         const float cellH = ui.s(34), cellGap = ui.s(6);
-        // §41 (titan 16): fewer than 14 registered, the clan cannot start: said over the groups (measured, wrapped).
-        if (!groups.empty() && e.clanPlayers < raids::kMinClanPlayers) {
+        // §41 (titan 16): fewer than 14 registered, the clan cannot start: said over the groups (measured, wrapped). L'Horloger has
+        // no such minimum (its groups are whole instances).
+        if (!groups.empty() && !horloger() && e.clanPlayers < raids::kMinClanPlayers) {
             const auto lines = wrap(ui,
                                     std::to_string(e.clanPlayers) + " / " + std::to_string(raids::kMinClanPlayers) +
                                         " inscrits : il en faut au moins 14 pour que votre clan commence (sept groupes de 2 à 8 joueurs).",
@@ -507,10 +538,13 @@ private:
             if (visible(y, h)) {
                 const Rect card{x, y, w, h};
                 ui.r().fillRoundedRect(card, ui.s(12), Color{22, 29, 66, 240});
-                // §41: « Groupe 3 · BRAS DROIT · chef Lyra » (its branch: group k plays branch k).
+                // §41: « Groupe 3 · BRAS DROIT · chef Lyra » (its branch: group k plays branch k). L'Horloger: « Groupe 2 · 5 / 8 »
+                // (no branch: the group chooses its world in the Dôme; no group leader).
                 const std::string where = g.branchName.empty() ? std::string() : " · " + g.branchName;
-                fit(ui, "Groupe " + std::to_string(g.number) + where + " · chef " + g.leader.username, {card.x + ui.s(12), card.y + ui.s(22)}, 15,
-                    card.w - ui.s(24), kText, FontFace::Bold);
+                const std::string who = g.leader.username.empty() ? " · " + std::to_string(g.members.size()) + " / " + std::to_string(raids::kGroupSize)
+                                                                  : " · chef " + g.leader.username;
+                fit(ui, "Groupe " + std::to_string(g.number) + where + who, {card.x + ui.s(12), card.y + ui.s(22)}, 15, card.w - ui.s(24), kText,
+                    FontFace::Bold);
                 const float cw = (card.w - ui.s(24) - 3 * cellGap) / 4.0f;
                 for (int i = 0; i < raids::kGroupSize; ++i) {
                     const Rect c{card.x + ui.s(12) + static_cast<float>(i % 4) * (cw + cellGap), card.y + ui.s(42) + static_cast<float>(i / 4) * (cellH + cellGap),
@@ -546,10 +580,14 @@ private:
         }
         {
             const auto lines = wrap(ui,
-                                    "Sept groupes, un par branche du titan (le groupe 1 au Crâne, le 2 au Bras gauche… le 7 à la Jambe droite), de 2 à 8 "
-                                    "joueurs, aussi égaux que possible, dans l'ordre des inscriptions : le chef de raid mène le groupe 1. Au moins 14 inscrits "
-                                    "pour commencer, 56 en jeu au plus : les suivants attendent, et le premier d'entre eux prend la place de qui se désiste "
-                                    "avant le début. Un groupe ne joue que sa branche ; il n'en part que pour remplacer un groupe éliminé.",
+                                    horloger()
+                                        ? "Des groupes de 8 joueurs, remplis dans l'ordre des inscriptions : le chef de raid est dans le groupe 1. 56 en jeu au "
+                                          "plus : les suivants attendent, et le premier d'entre eux prend la place de qui se désiste avant le début. Chaque "
+                                          "groupe choisit son monde dans le Dôme de l'Horloger."
+                                        : "Sept groupes, un par branche du titan (le groupe 1 au Crâne, le 2 au Bras gauche… le 7 à la Jambe droite), de 2 à 8 "
+                                          "joueurs, aussi égaux que possible, dans l'ordre des inscriptions : le chef de raid mène le groupe 1. Au moins 14 inscrits "
+                                          "pour commencer, 56 en jeu au plus : les suivants attendent, et le premier d'entre eux prend la place de qui se désiste "
+                                          "avant le début. Un groupe ne joue que sa branche ; il n'en part que pour remplacer un groupe éliminé.",
                                     FontFace::Body, 13, w, 10);
             if (visible(y, static_cast<float>(lines.size()) * ui.s(19))) drawLines(ui, lines, {x, y}, 13, ui.s(19), Color{154, 160, 200, 255});
             y += static_cast<float>(lines.size()) * ui.s(19) + ui.s(14);
@@ -769,7 +807,9 @@ private:
     std::string id_;
     RaidReviewsPanel reviews_;  // 2.77.4: « AVIS DES JOUEURS » and « Noter ce raid »
     MenuBackground bg_;
-    AsterionFigure titan_;  // beside the title and the story, its tooltip drawn last
+    AsterionFigure titan_;  // beside the title and the story (an event of Asterion), its tooltip drawn last
+    HorlogerFigure dome_;   // raid 2: its Dôme there (an event of L'Horloger)
+    std::string raid_;      // the event's raid ("" until known: its sheet or the raids' tab, read or kept)
     std::shared_ptr<int> life_ = std::make_shared<int>(0);
     Json data_, prefs_;
     bool loaded_ = false, busy_ = false, fromCache_ = false;

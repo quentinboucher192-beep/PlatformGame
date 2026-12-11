@@ -17,6 +17,11 @@
 // The fixed panels (header, list, the sheet's top) are placed by layoutRaidSheets(): every text in
 // them is measured into its rect (made smaller, then shortened); tests/test_raid_sheets.cpp checks
 // it at several sizes and in both languages.
+//
+// Raid 2: the list holds the bosses of ONE raid (« FICHES D'ASTERION »: the titan, its seven gigaboss
+// and its heart; « FICHES DE L'HORLOGER »: its gigaboss), the raid of the event the screen was opened
+// from (makeRaidSheetsOf) or of the sheet asked (makeRaidSheets). Opened with no raid named while
+// two raids are shown, a tab per raid (« Asterion », « L'Horloger ») over the list chooses it.
 
 #include <memory>
 #include <string>
@@ -46,6 +51,12 @@ struct RaidSheetText {
 struct RaidSheetsLayout {
     Rect screen, back, list, panel;
     RaidSheetText title;
+    /// The raid listed (« asterion », « horloger »): its bosses only, the title named after it.
+    std::string raid;
+    /// The screen opened with no raid named and two raids shown or more: a tab per raid over the list (its label fitted in it),
+    /// in the order of `raids`; the list starts under them.
+    std::vector<RaidSheetText> raidTabs;
+    std::vector<std::string> raids;
     struct Row {
         Rect r, portrait;
         RaidSheetText name, sub;
@@ -64,11 +75,13 @@ struct RaidSheetsLayout {
 };
 
 /// The fixed panels of the sheets' screen for sheet `id` ("asterion" or a gigaboss's), at the size
-/// of `ui` (its begin() called for this frame).
-RaidSheetsLayout layoutRaidSheets(UIContext& ui, const raid::RaidSheets& sheets, const std::string& id);
+/// of `ui` (its begin() called for this frame). The list holds the sheets of `id`'s raid only
+/// (raid::sheetIdsOf); `raids` (the screen opened with no raid named): with two raids or more, their tabs.
+RaidSheetsLayout layoutRaidSheets(UIContext& ui, const raid::RaidSheets& sheets, const std::string& id, const std::vector<std::string>& raids = {});
 
 /// What the screen shows now (tests): the sheet, the tab, the rows of the attacks list drawn by the
-/// last frame, the blocks of the tab drawn, and whether anything was hidden (never).
+/// last frame, the blocks of the tab drawn, and whether anything was hidden (never). The raid listed,
+/// the sheets of its list (in their order) and the raids' tabs offered (none when a raid was named).
 struct RaidSheetsView {
     bool valid = false;
     std::string sheet;
@@ -76,6 +89,9 @@ struct RaidSheetsView {
     int attackRows = 0;
     int blocks = 0;
     bool hidden = false;
+    std::string raid;
+    std::vector<std::string> listed;
+    std::vector<std::string> raidTabs;
 };
 RaidSheetsView raidSheetsView(const Scene* s);
 

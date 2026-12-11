@@ -270,8 +270,8 @@ public:
         g_.ui.setFocus("raidgame/start");
         // §43: Asterion's film at the player's first entry into this event's arena, before they are placed in its instance
         // (which plays on meanwhile: they join it when the film ends or is skipped); never again in this event (noted at
-        // once: a reconnection does not play it again).
-        if (asterionfilm::arenaIntroDue(g_, entry_.eventId)) {
+        // once: a reconnection does not play it again). Not in a world of L'Horloger: not Asterion's raid.
+        if (!(branch_ && branch_->horloger()) && asterionfilm::arenaIntroDue(g_, entry_.eventId)) {
             asterionfilm::arenaIntroSeen(g_, entry_.eventId);
             if (auto film = asterionfilm::makeArenaIntro(g_, [this, life = std::weak_ptr<int>(life_)](bool) {
                     if (!life.expired() && !link_ && !connecting_) connect();
@@ -1062,7 +1062,9 @@ public:
                outcome == "defaite_temps" ? (horloger ? std::string("L'Innommé est encore debout à la fin du raid.") : std::string("Le Cœur d'Asterion est encore debout à la fin du raid."))
                                           : std::string("Plus aucun groupe en jeu pour reprendre les zones."),
                Color{255, 120, 120, 255}, raidmenu::Section::Titan, "sounds/player_death.wav");
-        asterionfilm::playDefeat(g_, true, endAfter());
+        // « Encore un tour » is Asterion standing: L'Horloger's defeat goes straight to the end screen.
+        if (horloger) endAfter()();
+        else asterionfilm::playDefeat(g_, true, endAfter());
     }
 
     /// §43: what follows the films of the end (ended or skipped): the end screen, while this screen still lives.

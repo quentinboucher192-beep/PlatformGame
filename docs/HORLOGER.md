@@ -588,7 +588,8 @@ le Jardinier s'y teste dans son monde, zone 2) ; `--raid-test jardinier:1:8:<pha
 ### Sa fiche et ses statistiques
 
 `data/raids/horloger_sheets.json` (le format des fiches d'Asterion : des mots, chaque nombre lu dans ses règles) :
-CLANS › RAIDS › Fiches (la liste devient « FICHES DES RAIDS ») et STATISTIQUES › Boss (catégorie « RAID L'HORLOGER ») :
+CLANS › RAIDS › « Fiches de L'Horloger » (« FICHES DE L'HORLOGER » : ses boss seulement, voir « Chaque écran d'un événement
+suit son raid ») et STATISTIQUES › Boss (catégorie « RAID L'HORLOGER ») :
 son nom, ses phases, ses attaques dépliables avec leur exemple joué par le moteur, ses six mécanismes avec un schéma
 animé (le coin des cisailles, la graine et la liane, les ronces, les remontoirs, la sève, le cadran de l'heure folle),
 sa difficulté, ses statistiques (vie de 2 à 8 joueurs, phases, dégâts en cœurs, parties), « Où frapper ». Pas de badge :
@@ -2188,6 +2189,40 @@ définition `data/enemies/innomme.json`).
 **Le serveur** : depuis la 2.135, `HORLOGER_PUBLIC` vaut `true` (`server/src/raidHorlogerCatalog.ts`) : un administrateur
 publie un événement de l'Horloger comme ceux d'Asterion, et les joueurs voient ces fiches tant qu'il est programmé, imminent
 ou en cours.
+
+### Chaque écran d'un événement suit son raid
+
+« Dans les fiches n'afficher que les boss du raid actuel » : un événement de l'Horloger ne montre plus rien d'Asterion.
+Le raid d'un événement est son champ `raid` (`GET /raids`, `GET /raids/events/{id}`) ; les réponses qui ne le donnent pas
+(classement mondial, résultats) le reprennent des réponses gardées en cache (`raids::raidOfEvent`, `raidOfEventKnown`) — jamais
+deviné : inconnu, le titre se passe du nom du raid.
+
+* **La liste des fiches** (`ui/screens/RaidSheetsScene`, `raid::sheetIdsOf`) ne tient que les boss d'**un** raid : « FICHES
+  D'ASTERION » (le titan, ses sept Gigaboss, son cœur) ou « FICHES DE L'HORLOGER » (ses six gardiens et l'Innommé). Ouverte
+  depuis un événement (sa carte, sa fiche › « Fiches ») : le raid de l'événement (`makeRaidSheetsOf`) ; depuis une fiche
+  précise (carte d'une branche, aperçu des administrateurs) : le raid de cette fiche. Sans raid nommé (onglet pas encore lu)
+  et deux raids montrés : un onglet par raid au-dessus de la liste (« Asterion », « L'Horloger », boutons mesurés, clavier,
+  manette, souris). L'onglet « Lieu et récompenses » n'a pas changé.
+* **La carte de CLANS › RAIDS** : « Fiches de L'Horloger » (largeur mesurée), « Revoir la cinématique » joue « LE
+  BALANCIER » (le film qui présente la montre près de Lyse, le vieil horloger et les six mondes avec l'ombre de leur
+  gardien ; il n'y a pas d'autre film d'ouverture de l'Horloger, ses quatre « Films de l'Horloger » sont sa fin), et à la
+  place du titan **le Dôme** (`ui/screens/HorlogerFigure` : le mécanisme vivant de `DomeArt`, sans texte) dans l'état réel de
+  l'événement : avant son début, le Dôme du départ (chaque monde qui a sa carte ouvert, rien de réparé, gardiens endormis,
+  l'Innommé scellé) ;
+  en cours ou fini, celui du serveur (`GET /raids/events/{id}/horloger`, redemandé chaque minute pendant l'événement) ;
+  sinon le mécanisme seul. Pendant l'événement, un clic (Entrée, A) ouvre le Dôme de l'événement. Le nombre de groupes du
+  clan suit la règle de l'Horloger (groupes de 8 complets, pas de minimum de 14 : `raids::clanGroupsFor`).
+* **La fiche de l'événement** : le Dôme à la place du titan, « Le Dôme » à la place de « Carte du titan », « chaque groupe
+  choisit son monde dans le Dôme de l'Horloger », « jusqu'à 7 groupes de 8 joueurs », les groupes du clan refaits comme le
+  serveur les forme pour l'Horloger (les mêmes joueurs dans le même ordre, par 8 complets, sans branche ni chef de groupe :
+  `raids::groupsForRaid`), pas d'avertissement « 14 inscrits », pas de film d'Asterion à la première visite.
+* **Classement mondial, résultats** : « Classement mondial · L'Horloger », « Résultats du raid — L'Horloger ».
+* **Le combat** : pas de « LE DÉVOREUR DE MONDES » à la première entrée dans un monde de l'Horloger, pas d'« ENCORE UN TOUR »
+  (Asterion debout) à sa défaite : l'écran de fin directement.
+
+Pas encore suivi : la **fiche récapitulative** d'un clan (`RaidRecapScene`, `server/src/raidRecap.ts`) reste construite sur
+les parties du titan ; le serveur, lui, donne encore à un événement de l'Horloger les sept groupes d'Asterion dans
+`GET /raids/events/{id}` (la fiche les refait) et le minimum de 14 dans `my_clan`.
 
 ### Versions
 

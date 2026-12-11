@@ -526,7 +526,8 @@ void DomeStage::draw(UIContext& ui, ResourceManager& res, const horlogerdome::La
     }
 
     // ------------------------------------------------------------------ la Montée vers l'atelier and l'Innommé
-    {
+    // (none in a state without worlds: an event's state unknown, the mechanism alone — ui/screens/HorlogerFigure)
+    if (!d.worlds.empty()) {
         const bool sel = selected == coreSel;
         const Vec2 base = v.at(410.0f, 410.0f);
         r.drawGlow(base, 150.0f * k, Color{180, 140, 255, static_cast<uint8_t>((core.open ? 0.45f : sel ? 0.3f : 0.18f) * 255.0f)}, BlendMode::Alpha);

@@ -19635,6 +19635,14 @@
     "Galerie › Films et ADMINISTRATION › Films : catégorie « Film d'arène » ; un film d'entrée se débloque à sa première projection.": "Gallery › Films and ADMINISTRATION › Films: an « Arena film » category; an entry film unlocks at its first showing.",
     "Révisions des raids : Asterion 20, L'Horloger 4 ; le serveur refuse un rapport de combat arrivé avant la fin du film d'entrée.": "Raid revisions: Asterion 20, the Clockmaker 4; the server refuses a fight report that arrives before the entry film ends.",
     "Raid Asterion : les accessoires de la maquette dans les 8 arènes et leurs vestiaires — crocs et orbites du Crâne, aurore de la crevasse, volcans de la caldeira, côtes, vertèbres et cœur battant du Torse, villosités de l'Abdomen, planétarium de l'observatoire, câbles et treillis du pont, cœur géant de la chambre stellaire.": "Asterion raid: the mockup's props in the 8 arenas and their armories — the Skull's fangs and eye sockets, the crevasse's aurora, the caldera's volcanoes, the Torso's ribs, vertebrae and beating heart, the Abdomen's tendrils, the observatory's planetarium, the bridge's cables and truss, the stellar chamber's giant heart.",
-    "Raid Asterion : révision 21 (le décor compte dans l'empreinte des zones en ligne) ; rien ne change au déroulement des combats.": "Asterion raid: revision 21 (the decor counts in the zones' online digest); nothing changes in how the fights play."
+    "Raid Asterion : révision 21 (le décor compte dans l'empreinte des zones en ligne) ; rien ne change au déroulement des combats.": "Asterion raid: revision 21 (the decor counts in the zones' online digest); nothing changes in how the fights play.",
+    "Clic ou validation : le Dôme": "Click or confirm: the Dome",
+    "Des groupes de 8 joueurs, remplis dans l'ordre des inscriptions : le chef de raid est dans le groupe 1. 56 en jeu au plus : les suivants attendent, et le premier d'entre eux prend la place de qui se désiste avant le début. Chaque groupe choisit son monde dans le Dôme de l'Horloger.": "Groups of 8 players, filled in the order of registration: the raid leader is in group 1. 56 in play at most: the next ones wait, and the first of them takes the place of anyone who withdraws before the start. Each group chooses its world in the Clockmaker's Dome.",
+    "FICHES DE L'HORLOGER": "THE CLOCKMAKER'S SHEETS",
+    "Fiches de L'Horloger": "The Clockmaker's sheets",
+    "Fiches des raids": "Raid sheets",
+    "Le raid est en cours : chaque groupe choisit son monde dans le Dôme de l'Horloger.": "The raid is under way: each group chooses its world in the Clockmaker's Dome.",
+    "chef {0}": "leader {0}",
+    "jusqu'à 7 groupes de 8 joueurs": "up to 7 groups of 8 players"
   }
 }

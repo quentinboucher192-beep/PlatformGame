@@ -53,6 +53,7 @@ public:
     void onEnter() override {
         bg_.init(g_);
         g_.ui.setFocus("world/back");
+        raid_ = raidOfEventKnown(g_, eventId_);  // its answer does not name the raid: the event's sheet or the raids' tab kept
         load();
     }
     void onResume() override { load(); }
@@ -81,7 +82,9 @@ public:
         const std::string state = loaded_ ? raids::rankingStateText(w_) : "";
         const float sw = std::min(textW(ui, state, 14, FontFace::Bold), (page.right() - hx) * 0.5f);
         if (!state.empty()) fit(ui, state, {page.right(), page.y + ui.s(22)}, 14, sw, w_.final ? kGreen : kGold, FontFace::Bold, Align::Right);
-        const std::string title = w_.catchup ? "Session de rattrapage · Asterion" : "Classement mondial · Asterion";
+        // The event's raid in the title (« Classement mondial · L'Horloger »); not known: the title alone.
+        const std::string base = w_.catchup ? "Session de rattrapage" : "Classement mondial";
+        const std::string title = raid_.empty() ? base : base + " · " + raids::raidName(raid_);
         fit(ui, title, {hx, page.y + ui.s(22)}, 26, page.right() - hx - sw - ui.s(16), kText, FontFace::Title);
         if (!loaded_) {
             fit(ui, error_.empty() ? "Chargement du classement mondial…" : error_, {page.x, page.y + ui.s(80)}, 17, page.w, error_.empty() ? kDim : ui.theme().danger);
@@ -392,6 +395,7 @@ private:
 
     GameServices& g_;
     std::string eventId_;
+    std::string raid_;  // the event's raid ("" not known)
     std::shared_ptr<int> life_ = std::make_shared<int>(0);
     MenuBackground bg_;
     raids::WorldRanking w_;

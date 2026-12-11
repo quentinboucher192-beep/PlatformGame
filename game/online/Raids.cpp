@@ -422,6 +422,54 @@ std::string eventName(const Event& e) {
     return e.name + " · " + f;
 }
 
+std::string raidName(const std::string& raid) {
+    if (raid == kAsterion) return "Asterion";
+    if (raid == kHorloger) return "L'Horloger";
+    return raid;
+}
+
+std::string sheetsLabel(const std::string& raid) {
+    if (raid == kAsterion) return "Fiches d'Asterion";
+    if (raid == kHorloger) return "Fiches de L'Horloger";
+    return "Fiches des raids";
+}
+
+std::string sheetsTitle(const std::string& raid) {
+    if (raid == kAsterion) return "FICHES D'ASTERION";
+    if (raid == kHorloger) return "FICHES DE L'HORLOGER";
+    return "FICHES DES RAIDS";
+}
+
+std::string introFilm(const std::string& raid) {
+    if (raid == kAsterion) return "asterion_film";
+    if (raid == kHorloger) return "asterion_balancier";
+    return {};
+}
+
+std::string raidOfEvent(const std::string& eventId, const Json& eventAnswer, const Json& overview) {
+    if (eventId.empty()) return {};
+    auto of = [&](const Json& j) -> std::string {
+        if (!j.is_object() || jstr(j, "id") != eventId) return {};
+        const std::string raid = jstr(j, "raid");
+        return raid.size() <= 40 ? raid : std::string();
+    };
+    if (eventAnswer.is_object())
+        if (std::string r = of(eventAnswer.value("event", Json())); !r.empty()) return r;
+    if (!overview.is_object()) return {};
+    for (const char* list : {"world", "clan_events", "history"}) {
+        const Json l = overview.value(list, Json::array());
+        if (l.is_array())
+            for (const Json& j : l)
+                if (std::string r = of(j); !r.empty()) return r;
+    }
+    const Json inv = overview.value("invitations", Json::array());
+    if (inv.is_array())
+        for (const Json& i : inv)
+            if (i.is_object())
+                if (std::string r = of(i.value("event", Json())); !r.empty()) return r;
+    return {};
+}
+
 std::string difficultyLabel(int d) { return "Difficulté " + std::to_string(std::clamp(d, 1, 5)) + " / 5"; }
 
 std::string difficultyEffects(int d) {
@@ -540,6 +588,29 @@ std::vector<Group> parseGroups(const Json& groups) {
         if (!x.members.empty()) out.push_back(std::move(x));
     }
     return out;
+}
+
+std::vector<Group> groupsForRaid(const std::string& raid, const std::vector<Group>& groups) {
+    if (raid != kHorloger) return groups;
+    std::vector<Member> ordered;
+    for (const Group& g : groups)
+        for (const Member& m : g.members)
+            if (static_cast<int>(ordered.size()) < kMaxInPlay) ordered.push_back(m);
+    std::vector<Group> out;
+    for (size_t at = 0; at < ordered.size(); at += static_cast<size_t>(kGroupSize)) {
+        Group x;
+        x.number = static_cast<int>(out.size()) + 1;
+        x.members.assign(ordered.begin() + static_cast<std::ptrdiff_t>(at),
+                         ordered.begin() + static_cast<std::ptrdiff_t>(std::min(ordered.size(), at + static_cast<size_t>(kGroupSize))));
+        out.push_back(std::move(x));
+    }
+    return out;
+}
+
+int clanGroupsFor(const std::string& raid, int players) {
+    if (raid != kHorloger) return -1;
+    const int inPlay = std::clamp(players, 0, kMaxInPlay);
+    return (inPlay + kGroupSize - 1) / kGroupSize;
 }
 
 std::vector<Waiting> parseWaitlist(const Json& list) {
