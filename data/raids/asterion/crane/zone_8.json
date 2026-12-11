@@ -2702,6 +2702,143 @@
   },
   {
    "id": "o179",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    78.12,
+    780.08,
+    60.8,
+    115.2
+   ],
+   "rotation": -77.4,
+   "props": {
+    "sprite": "asterion_croc",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o180",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    300.54,
+    507.14,
+    60.8,
+    115.2
+   ],
+   "rotation": -61.6,
+   "props": {
+    "sprite": "asterion_croc",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o181",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2326.66,
+    507.14,
+    60.8,
+    115.2
+   ],
+   "rotation": 61.6,
+   "props": {
+    "sprite": "asterion_croc",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o182",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2549.08,
+    780.08,
+    60.8,
+    115.2
+   ],
+   "rotation": 77.4,
+   "props": {
+    "sprite": "asterion_croc",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o183",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    688.0,
+    416.0,
+    416.0,
+    320.0
+   ],
+   "props": {
+    "sprite": "asterion_orbite",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": false,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o184",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1584.0,
+    416.0,
+    416.0,
+    320.0
+   ],
+   "props": {
+    "sprite": "asterion_orbite",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": false,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o185",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1267.2,
+    764.8,
+    153.6,
+    166.4
+   ],
+   "props": {
+    "sprite": "asterion_fosse_nasale",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o186",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -2716,7 +2853,7 @@
    }
   },
   {
-   "id": "o180",
+   "id": "o187",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -2731,7 +2868,7 @@
    }
   },
   {
-   "id": "o181",
+   "id": "o188",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [

@@ -254,7 +254,8 @@ TEST_CASE("raid branch: the server's catalog is the game's, and the generated zo
             h *= 1099511628211ULL;
         }
     }
-    constexpr uint64_t kZonesDigest = 0x1eef89c0e2cafe76ULL;  // reference (titan 19: Pyroclast's caldera after the validated mockup, docs/RAIDS.md §13ter; titan 16: the Coude-forge says its two bellows are destroyed together, §41; 13: more footholds in the Pyroclast's hand, its nerf): printed below when it changes
+    // 2.140: the caldera's two volcanoes of the mockup (atlas asterion_decor), decor only: a hash of the files' text.
+    constexpr uint64_t kZonesDigest = 0x6bca2ddf5371dedbULL;  // reference (titan 19: Pyroclast's caldera after the validated mockup, docs/RAIDS.md §13ter; titan 16: the Coude-forge says its two bellows are destroyed together, §41; 13: more footholds in the Pyroclast's hand, its nerf): printed below when it changes
     if (h != kZonesDigest) std::printf("  zones du raid : empreinte %016llx\n", static_cast<unsigned long long>(h));
     CHECK(h == kZonesDigest);
 }

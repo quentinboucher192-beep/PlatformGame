@@ -2751,6 +2751,444 @@
   },
   {
    "id": "o166",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    774.0,
+    243.2,
+    1620.0,
+    748.8
+   ],
+   "props": {
+    "sprite": "asterion_cables",
+    "alpha": 0.95,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o167",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    -36.0,
+    238.72,
+    810.0,
+    308.8
+   ],
+   "props": {
+    "sprite": "asterion_hauban",
+    "alpha": 0.95,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o168",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2394.0,
+    238.72,
+    810.0,
+    308.8
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "asterion_hauban",
+    "alpha": 0.95,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o169",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    144.0,
+    1043.2,
+    144.0,
+    52.0
+   ],
+   "props": {
+    "sprite": "asterion_treillis",
+    "alpha": 0.8,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o170",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    288.0,
+    1043.2,
+    144.0,
+    52.0
+   ],
+   "props": {
+    "sprite": "asterion_treillis",
+    "alpha": 0.8,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o171",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    432.0,
+    1043.2,
+    144.0,
+    52.0
+   ],
+   "props": {
+    "sprite": "asterion_treillis",
+    "alpha": 0.8,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o172",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    576.0,
+    1043.2,
+    144.0,
+    52.0
+   ],
+   "props": {
+    "sprite": "asterion_treillis",
+    "alpha": 0.8,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o173",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    720.0,
+    1043.2,
+    144.0,
+    52.0
+   ],
+   "props": {
+    "sprite": "asterion_treillis",
+    "alpha": 0.8,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o174",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    864.0,
+    1043.2,
+    144.0,
+    52.0
+   ],
+   "props": {
+    "sprite": "asterion_treillis",
+    "alpha": 0.8,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o175",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1008.0,
+    1043.2,
+    144.0,
+    52.0
+   ],
+   "props": {
+    "sprite": "asterion_treillis",
+    "alpha": 0.8,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o176",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1152.0,
+    1043.2,
+    144.0,
+    52.0
+   ],
+   "props": {
+    "sprite": "asterion_treillis",
+    "alpha": 0.8,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o177",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1296.0,
+    1043.2,
+    144.0,
+    52.0
+   ],
+   "props": {
+    "sprite": "asterion_treillis",
+    "alpha": 0.8,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o178",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1440.0,
+    1043.2,
+    144.0,
+    52.0
+   ],
+   "props": {
+    "sprite": "asterion_treillis",
+    "alpha": 0.8,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o179",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1584.0,
+    1043.2,
+    144.0,
+    52.0
+   ],
+   "props": {
+    "sprite": "asterion_treillis",
+    "alpha": 0.8,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o180",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1728.0,
+    1043.2,
+    144.0,
+    52.0
+   ],
+   "props": {
+    "sprite": "asterion_treillis",
+    "alpha": 0.8,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o181",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1872.0,
+    1043.2,
+    144.0,
+    52.0
+   ],
+   "props": {
+    "sprite": "asterion_treillis",
+    "alpha": 0.8,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o182",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2016.0,
+    1043.2,
+    144.0,
+    52.0
+   ],
+   "props": {
+    "sprite": "asterion_treillis",
+    "alpha": 0.8,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o183",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2160.0,
+    1043.2,
+    144.0,
+    52.0
+   ],
+   "props": {
+    "sprite": "asterion_treillis",
+    "alpha": 0.8,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o184",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2304.0,
+    1043.2,
+    144.0,
+    52.0
+   ],
+   "props": {
+    "sprite": "asterion_treillis",
+    "alpha": 0.8,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o185",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2448.0,
+    1043.2,
+    144.0,
+    52.0
+   ],
+   "props": {
+    "sprite": "asterion_treillis",
+    "alpha": 0.8,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o186",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2592.0,
+    1043.2,
+    144.0,
+    52.0
+   ],
+   "props": {
+    "sprite": "asterion_treillis",
+    "alpha": 0.8,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o187",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2736.0,
+    1043.2,
+    144.0,
+    52.0
+   ],
+   "props": {
+    "sprite": "asterion_treillis",
+    "alpha": 0.8,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o188",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2880.0,
+    1043.2,
+    144.0,
+    52.0
+   ],
+   "props": {
+    "sprite": "asterion_treillis",
+    "alpha": 0.8,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o189",
    "type": "liquid",
    "layer": "gameplay",
    "rect": [
@@ -2764,7 +3202,7 @@
    }
   },
   {
-   "id": "o167",
+   "id": "o190",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -2779,7 +3217,7 @@
    }
   },
   {
-   "id": "o168",
+   "id": "o191",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -2794,7 +3232,7 @@
    }
   },
   {
-   "id": "o169",
+   "id": "o192",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -2809,7 +3247,7 @@
    }
   },
   {
-   "id": "o170",
+   "id": "o193",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -2824,7 +3262,7 @@
    }
   },
   {
-   "id": "o171",
+   "id": "o194",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -2839,7 +3277,7 @@
    }
   },
   {
-   "id": "o172",
+   "id": "o195",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [

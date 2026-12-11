@@ -773,6 +773,10 @@ def zone_8():
     # Titan 13: footholds over the caldera's floor (out of the island and the rafts' way).
     L.footholds(20, W - 20, [f - 6 * k for k in range(1, 5)], "basalt_ledge", keep=[(68, island - 8, 100, f)])
     R.check_reach(L, b, (14, top), [(v[1], v[2]) for v in places] + [(84, island), (W - 15, top), (60, f), (108, f)], name="Pyroclast")
+    # 2.140: the mockup's two volcanoes in the back (atlas asterion_decor; after everything else: the ids before them
+    # stay), their craters under the two lights above; their foot behind the slopes, fading into the haze.
+    R.stretched(L, "asterion_volcan", 44, 42, 96, 26, alpha=0.85, glow=False)
+    R.stretched(L, "asterion_volcan", 128, 42, 96, 20, alpha=0.85, flip=True, glow=False)
     z.save()
 
 

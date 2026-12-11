@@ -4549,6 +4549,25 @@
   },
   {
    "id": "o301",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1664.0,
+    365.6,
+    704.0,
+    644.8
+   ],
+   "props": {
+    "sprite": "asterion_coeur",
+    "alpha": 0.4,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": false,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o302",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -4563,7 +4582,7 @@
    }
   },
   {
-   "id": "o302",
+   "id": "o303",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -4578,7 +4597,7 @@
    }
   },
   {
-   "id": "o303",
+   "id": "o304",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -4593,7 +4612,7 @@
    }
   },
   {
-   "id": "o304",
+   "id": "o305",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [

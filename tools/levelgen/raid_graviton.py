@@ -115,4 +115,7 @@ def lair(A, spec):
                   keep=[(gx - 4, g0, gx + 4, g1) for _, gx, g0, g1 in gens if g1 != FLOOR])
     R.check_reach(L, b, (30, FLOOR), [(gx, g1) for _, gx, g0, g1 in gens] + [(W - 40, FLOOR)] + [(x0 + 3, y0) for x0, y0, x1 in shelters],
                   name="Graviton")
+    # 2.140: the mockup's planetarium in the back of the capsule, under its glow (atlas asterion_decor, a clockwork:
+    # its planets tick round; after everything else: the ids before it stay).
+    R.stretched(L, "asterion_planetarium", 84, b.ty(20), 33.6, 12.8, alpha=0.9, glow=False)
     return z.save()

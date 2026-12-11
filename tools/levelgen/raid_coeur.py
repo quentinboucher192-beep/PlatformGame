@@ -272,6 +272,9 @@ def arena(A, s):
     for k in range(6):
         L.moving(mid - 3, oy, 6, 26 * 3, 11 * 2, speed=55, wait=0.0, phase=k / 6.0, oneway=True)
         L.data["objects"][-1]["props"]["orbit"] = True
+    # 2.140: the titan's heart beating in the back of its chamber, around the captive star (atlas asterion_decor; the
+    # mockup's pulsing glow; after everything else: the ids before it stay).
+    R.stretched(L, "asterion_coeur", mid, oy, 44, 40.3, alpha=0.4, glow=False)
     return z.save()
 
 

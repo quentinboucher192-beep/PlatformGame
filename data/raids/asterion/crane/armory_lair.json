@@ -1778,15 +1778,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    152.0,
+    128.0,
     96.0,
-    16.0,
+    64.0,
     32.0
    ],
    "props": {
-    "sprite": "hanging_chain",
+    "sprite": "asterion_crocs",
     "alpha": 0.85,
-    "tint": "#e8dcc8",
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -1797,15 +1797,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    312.0,
+    288.0,
     96.0,
-    16.0,
+    64.0,
     32.0
    ],
    "props": {
-    "sprite": "hanging_chain",
+    "sprite": "asterion_crocs",
     "alpha": 0.85,
-    "tint": "#e8dcc8",
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -1816,15 +1816,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    472.0,
+    448.0,
     96.0,
-    16.0,
+    64.0,
     32.0
    ],
    "props": {
-    "sprite": "hanging_chain",
+    "sprite": "asterion_crocs",
     "alpha": 0.85,
-    "tint": "#e8dcc8",
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -1835,15 +1835,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    632.0,
+    608.0,
     96.0,
-    16.0,
+    64.0,
     32.0
    ],
    "props": {
-    "sprite": "hanging_chain",
+    "sprite": "asterion_crocs",
     "alpha": 0.85,
-    "tint": "#e8dcc8",
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -1854,15 +1854,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    792.0,
+    768.0,
     96.0,
-    16.0,
+    64.0,
     32.0
    ],
    "props": {
-    "sprite": "hanging_chain",
+    "sprite": "asterion_crocs",
     "alpha": 0.85,
-    "tint": "#e8dcc8",
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -1873,15 +1873,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    952.0,
+    928.0,
     96.0,
-    16.0,
+    64.0,
     32.0
    ],
    "props": {
-    "sprite": "hanging_chain",
+    "sprite": "asterion_crocs",
     "alpha": 0.85,
-    "tint": "#e8dcc8",
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -1892,15 +1892,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    1112.0,
+    1088.0,
     96.0,
-    16.0,
+    64.0,
     32.0
    ],
    "props": {
-    "sprite": "hanging_chain",
+    "sprite": "asterion_crocs",
     "alpha": 0.85,
-    "tint": "#e8dcc8",
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -1911,15 +1911,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    1272.0,
+    1248.0,
     96.0,
-    16.0,
+    64.0,
     32.0
    ],
    "props": {
-    "sprite": "hanging_chain",
+    "sprite": "asterion_crocs",
     "alpha": 0.85,
-    "tint": "#e8dcc8",
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -1930,15 +1930,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    1432.0,
+    1408.0,
     96.0,
-    16.0,
+    64.0,
     32.0
    ],
    "props": {
-    "sprite": "hanging_chain",
+    "sprite": "asterion_crocs",
     "alpha": 0.85,
-    "tint": "#e8dcc8",
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -1949,15 +1949,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    1592.0,
+    1568.0,
     96.0,
-    16.0,
+    64.0,
     32.0
    ],
    "props": {
-    "sprite": "hanging_chain",
+    "sprite": "asterion_crocs",
     "alpha": 0.85,
-    "tint": "#e8dcc8",
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -1968,15 +1968,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    1752.0,
+    1728.0,
     96.0,
-    16.0,
+    64.0,
     32.0
    ],
    "props": {
-    "sprite": "hanging_chain",
+    "sprite": "asterion_crocs",
     "alpha": 0.85,
-    "tint": "#e8dcc8",
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -1987,15 +1987,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    1912.0,
+    1888.0,
     96.0,
-    16.0,
+    64.0,
     32.0
    ],
    "props": {
-    "sprite": "hanging_chain",
+    "sprite": "asterion_crocs",
     "alpha": 0.85,
-    "tint": "#e8dcc8",
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -2006,15 +2006,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    2072.0,
+    2048.0,
     96.0,
-    16.0,
+    64.0,
     32.0
    ],
    "props": {
-    "sprite": "hanging_chain",
+    "sprite": "asterion_crocs",
     "alpha": 0.85,
-    "tint": "#e8dcc8",
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -2167,6 +2167,101 @@
    "props": {
     "effect": "abyss_motes",
     "rate": 1.2
+   }
+  },
+  {
+   "id": "o130",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    762.0,
+    73.6,
+    28.0,
+    310.4
+   ],
+   "props": {
+    "sprite": "asterion_colonne",
+    "alpha": 0.7,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o131",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1082.0,
+    73.6,
+    28.0,
+    310.4
+   ],
+   "props": {
+    "sprite": "asterion_colonne",
+    "alpha": 0.7,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o132",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1402.0,
+    73.6,
+    28.0,
+    310.4
+   ],
+   "props": {
+    "sprite": "asterion_colonne",
+    "alpha": 0.7,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o133",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    848.0,
+    155.2,
+    96.0,
+    73.6
+   ],
+   "props": {
+    "sprite": "asterion_orbite",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o134",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1488.0,
+    155.2,
+    96.0,
+    73.6
+   ],
+   "props": {
+    "sprite": "asterion_orbite",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
    }
   }
  ],

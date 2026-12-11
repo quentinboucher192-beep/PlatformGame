@@ -270,7 +270,8 @@ TEST_CASE("raid titan: the server's copy is the game's, and the generated zones 
         }
     }
     CHECK((*server)["catalogs"].size() == 6);
-    constexpr uint64_t kTitanZonesDigest = 0x26e11f40dff36d4eULL;  // reference (titan 19: the arenas of the validated mockup, §13 ter; titan 16: each pair's zone says its two halves are done together by one group, §41; 15: Titanus lightened a little, docs/RAIDS.md §38; 13: more footholds in the lairs and the Heart's arena, the nerf, Voidworm's crown over its body): printed below when it changes
+    // 2.140: the lairs' props of the mockup (atlas asterion_decor), decor only: a hash of the files' text, it follows them.
+    constexpr uint64_t kTitanZonesDigest = 0x241fe809a475b80bULL;  // reference (titan 19: the arenas of the validated mockup, §13 ter; titan 16: each pair's zone says its two halves are done together by one group, §41; 15: Titanus lightened a little, docs/RAIDS.md §38; 13: more footholds in the lairs and the Heart's arena, the nerf, Voidworm's crown over its body): printed below when it changes
     if (h != kTitanZonesDigest) std::printf("  zones du titan : empreinte %016llx\n", static_cast<unsigned long long>(h));
     CHECK(h == kTitanZonesDigest);
 }

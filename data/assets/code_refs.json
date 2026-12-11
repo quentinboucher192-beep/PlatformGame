@@ -937,6 +937,9 @@
   "sounds/wyrm_roar.wav": {
    "game/raid/VoidwormRoutine.cpp": 1
   },
+  "sprites/decor/asterion_decor.json": {
+   "game/levels/DecorAtlas.cpp": 1
+  },
   "sprites/decor/confins_decor.json": {
    "game/levels/DecorAtlas.cpp": 1
   },

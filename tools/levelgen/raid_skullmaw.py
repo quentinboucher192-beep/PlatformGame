@@ -13,6 +13,8 @@ Titan 19 (docs/RAIDS.md §13ter): « La voûte du crâne », drawn after the val
 `places`, `hidden_orbs` and `boss_events` are shared by the lairs of phase 4B written here.
 """
 
+import math
+
 import raid_arena_shapes as R
 
 W, H, TOP = 168, 86, -3   # the mockup's 84 × 43 tiles, its view from row -3
@@ -141,6 +143,7 @@ def lair(A, spec):
         L.footholds(a, c, [F - 6 * k for k in range(1, 9)], style)
     R.check_reach(L, b, (10, F), [(s[1], s[2]) for s in spots] + [(cx + 2, F - 24) for cx in columns] +
                   [(x, F) for x in (50, 84, 120, 150)] + [(84, got["sommet"][3])], name="Skullmaw")
+    props(z, b)
     return z.save()
 
 
@@ -152,3 +155,17 @@ def dress(A, z, b):
         L.light(ox, b.gy(15), "#ff4fa0", 220, flicker=0.35)
     L.emitter(6, 8, W - 6, F, "embers_rising", 1.6)
     L.emitter(6, 8, W - 6, F, "abyss_motes", 2.0)
+
+
+def props(z, b):
+    """2.140: the mockup's props of the vault (atlas asterion_decor, after everything else: the ids before them stay):
+    the dome's four fangs, rooted in its stone and turned toward the skull's middle, its two orbits in the back wall
+    where their lights glow, its nasal cavity between them."""
+    L = z.L
+    for a in (205, 222, 318, 335):
+        r = math.radians(a)
+        x, y = b.tx(42 + math.cos(r) * 42.6), b.ty(36 + math.sin(r) * 34.6)
+        R.stretched(L, "asterion_croc", x, y, 3.8, 7.2, rotation=R.toward(x, y, b.tx(42), b.ty(30)))
+    for ox in (28, 56):
+        R.stretched(L, "asterion_orbite", b.tx(ox), b.ty(15), 26, 20, alpha=0.9, glow=False)
+    R.stretched(L, "asterion_fosse_nasale", b.tx(42), b.ty(23.5), 9.6, 10.4, alpha=0.9)

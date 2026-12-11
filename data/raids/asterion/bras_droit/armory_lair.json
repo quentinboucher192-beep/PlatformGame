@@ -1893,13 +1893,13 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    328.0,
+    592.0,
     96.0,
     48.0,
-    128.0
+    288.0
    ],
    "props": {
-    "sprite": "lava_fall",
+    "sprite": "asterion_coulee",
     "alpha": 0.85,
     "tint": "#ffffff",
     "animSpeed": 1.0,
@@ -1912,13 +1912,13 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    744.0,
+    912.0,
     96.0,
     48.0,
-    128.0
+    288.0
    ],
    "props": {
-    "sprite": "lava_fall",
+    "sprite": "asterion_coulee",
     "alpha": 0.85,
     "tint": "#ffffff",
     "animSpeed": 1.0,
@@ -1931,13 +1931,13 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    1384.0,
+    1232.0,
     80.0,
     48.0,
-    128.0
+    288.0
    ],
    "props": {
-    "sprite": "lava_fall",
+    "sprite": "asterion_coulee",
     "alpha": 0.85,
     "tint": "#ffffff",
     "animSpeed": 1.0,
@@ -1950,13 +1950,13 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    1800.0,
-    80.0,
+    1632.0,
+    96.0,
     48.0,
-    128.0
+    288.0
    ],
    "props": {
-    "sprite": "lava_fall",
+    "sprite": "asterion_coulee",
     "alpha": 0.85,
     "tint": "#ffffff",
     "animSpeed": 1.0,

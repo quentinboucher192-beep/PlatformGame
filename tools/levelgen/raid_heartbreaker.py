@@ -93,6 +93,7 @@ def lair(A, spec):
     L.footholds(6, W - 6, [F - 6 * k for k in range(1, 8)], style, keep=[(cx - 14, F - 26, cx + 14, F)])
     R.check_reach(L, b, (12, F), [(r["rect"][0] / T + 1.5, r["rect"][1] / T + 1) for r in ribs] +
                   [(W - 12, F), (cx, got["sternum"][3]), (10, got["haut_ouest"][3])], name="Heartbreaker")
+    props(z, b)
     return z.save()
 
 
@@ -103,3 +104,29 @@ def dress(A, z, b):
     for x in range(12, W - 8, 16):
         L.light(x, 10, "#ff5a7a", 60, flicker=0.2)
     L.emitter(6, 10, W - 6, b.F, "spores", 1.8)
+
+
+def rib_box(k):
+    """The box (board tiles) of the rib sprite asterion_cote_<k + 1>, as decor_asterion.rib_box draws it: the mockup's
+    k-th rib from the spine (38 - 8k, 1.5) to the wall (3, 9 + 6.5k), 0.8 around."""
+    return 2.2, 0.7, 38.8 - 8 * k, 9.8 + 6.5 * k
+
+
+def props(z, b):
+    """2.140: the mockup's props of the thorax (atlas asterion_decor, after everything else: the ids before them
+    stay): the heart beating behind Heartbreaker, the four ribs of each side from the spine to the walls, the spine's
+    vertebrae along the ceiling, a vein up each wall."""
+    L = z.L
+    R.stretched(L, "asterion_coeur", 84, b.ty(25), 26, 23.8, alpha=0.8, glow=False)
+    for k in range(4):  # the ribs (the mockup's curves, the sprites' boxes): the left ones, the right ones flipped
+        x0, y0, x1, y1 = rib_box(k)
+        w, h = b.tx(x1) - b.tx(x0), b.ty(y1) - b.ty(y0)
+        mid, cy = b.tx((x0 + x1) / 2.0), b.ty((y0 + y1) / 2.0)
+        for flip in (False, True):
+            R.stretched(L, "asterion_cote_%d" % (k + 1), W - mid if flip else mid, cy, w, h, alpha=0.6, tint="#c8a8a4",
+                        flip=flip)
+    for bx in range(2, 83, 4):
+        R.stretched(L, "asterion_vertebre", b.tx(bx), b.ty(0.6), 3.6, 3.0, layer="terrain")
+    for x, flip in ((3.4, False), (W - 3.4, True)):
+        for y in range(b.gy(4), b.F - 12, 12):  # over the niche of the way in
+            R.stretched(L, "asterion_veine", x, y, 1.5, 12, layer="terrain", alpha=0.9, flip=flip)

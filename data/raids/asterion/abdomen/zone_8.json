@@ -1822,6 +1822,162 @@
   },
   {
    "id": "o114",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    174.4,
+    278.4,
+    35.2,
+    99.2
+   ],
+   "props": {
+    "sprite": "asterion_villosite",
+    "alpha": 0.9,
+    "tint": "#e8c8dc",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 3.0
+   }
+  },
+  {
+   "id": "o115",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    366.4,
+    246.4,
+    35.2,
+    131.2
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "asterion_villosite",
+    "alpha": 0.9,
+    "tint": "#e8c8dc",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 3.0
+   }
+  },
+  {
+   "id": "o116",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1038.4,
+    246.4,
+    35.2,
+    163.2
+   ],
+   "props": {
+    "sprite": "asterion_villosite",
+    "alpha": 0.9,
+    "tint": "#e8c8dc",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 3.0
+   }
+  },
+  {
+   "id": "o117",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1166.4,
+    246.4,
+    35.2,
+    99.2
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "asterion_villosite",
+    "alpha": 0.9,
+    "tint": "#e8c8dc",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 3.0
+   }
+  },
+  {
+   "id": "o118",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1646.4,
+    214.4,
+    35.2,
+    131.2
+   ],
+   "props": {
+    "sprite": "asterion_villosite",
+    "alpha": 0.9,
+    "tint": "#e8c8dc",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 3.0
+   }
+  },
+  {
+   "id": "o119",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1742.4,
+    182.4,
+    35.2,
+    163.2
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "asterion_villosite",
+    "alpha": 0.9,
+    "tint": "#e8c8dc",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 3.0
+   }
+  },
+  {
+   "id": "o120",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2222.4,
+    214.4,
+    35.2,
+    99.2
+   ],
+   "props": {
+    "sprite": "asterion_villosite",
+    "alpha": 0.9,
+    "tint": "#e8c8dc",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 3.0
+   }
+  },
+  {
+   "id": "o121",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2478.4,
+    278.4,
+    35.2,
+    131.2
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "asterion_villosite",
+    "alpha": 0.9,
+    "tint": "#e8c8dc",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 3.0
+   }
+  },
+  {
+   "id": "o122",
    "type": "liquid",
    "layer": "gameplay",
    "rect": [
@@ -1835,7 +1991,7 @@
    }
   },
   {
-   "id": "o115",
+   "id": "o123",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -1850,7 +2006,7 @@
    }
   },
   {
-   "id": "o116",
+   "id": "o124",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -1865,7 +2021,7 @@
    }
   },
   {
-   "id": "o117",
+   "id": "o125",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
