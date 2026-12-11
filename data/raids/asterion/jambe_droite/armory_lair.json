@@ -1705,177 +1705,6 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    144.4,
-    321.6,
-    31.200000000000003,
-    62.400000000000006
-   ],
-   "props": {
-    "sprite": "burnt_banner",
-    "alpha": 0.6,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o107",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    352.4,
-    321.6,
-    31.200000000000003,
-    62.400000000000006
-   ],
-   "props": {
-    "sprite": "burnt_banner",
-    "alpha": 0.6,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o108",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    560.4,
-    321.6,
-    31.200000000000003,
-    62.400000000000006
-   ],
-   "props": {
-    "sprite": "burnt_banner",
-    "alpha": 0.6,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o109",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    768.4,
-    321.6,
-    31.200000000000003,
-    62.400000000000006
-   ],
-   "props": {
-    "sprite": "burnt_banner",
-    "alpha": 0.6,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o110",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    976.4,
-    321.6,
-    31.200000000000003,
-    62.400000000000006
-   ],
-   "props": {
-    "sprite": "burnt_banner",
-    "alpha": 0.6,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o111",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    1184.4,
-    321.6,
-    31.200000000000003,
-    62.400000000000006
-   ],
-   "props": {
-    "sprite": "burnt_banner",
-    "alpha": 0.6,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o112",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    1392.4,
-    321.6,
-    31.200000000000003,
-    62.400000000000006
-   ],
-   "props": {
-    "sprite": "burnt_banner",
-    "alpha": 0.6,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o113",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    1600.4,
-    321.6,
-    31.200000000000003,
-    62.400000000000006
-   ],
-   "props": {
-    "sprite": "burnt_banner",
-    "alpha": 0.6,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o114",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    1808.4,
-    321.6,
-    31.200000000000003,
-    62.400000000000006
-   ],
-   "props": {
-    "sprite": "burnt_banner",
-    "alpha": 0.6,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o115",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
     436.0,
     352.0,
     24.0,
@@ -1891,7 +1720,7 @@
    }
   },
   {
-   "id": "o116",
+   "id": "o107",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
@@ -1910,7 +1739,7 @@
    }
   },
   {
-   "id": "o117",
+   "id": "o108",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
@@ -1929,7 +1758,7 @@
    }
   },
   {
-   "id": "o118",
+   "id": "o109",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
@@ -1948,7 +1777,7 @@
    }
   },
   {
-   "id": "o119",
+   "id": "o110",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
@@ -1967,7 +1796,7 @@
    }
   },
   {
-   "id": "o120",
+   "id": "o111",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
@@ -1986,7 +1815,7 @@
    }
   },
   {
-   "id": "o121",
+   "id": "o112",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
@@ -2005,7 +1834,7 @@
    }
   },
   {
-   "id": "o122",
+   "id": "o113",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
@@ -2024,7 +1853,7 @@
    }
   },
   {
-   "id": "o123",
+   "id": "o114",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -2041,7 +1870,7 @@
    }
   },
   {
-   "id": "o124",
+   "id": "o115",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -2058,7 +1887,7 @@
    }
   },
   {
-   "id": "o125",
+   "id": "o116",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -2075,7 +1904,7 @@
    }
   },
   {
-   "id": "o126",
+   "id": "o117",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -2092,7 +1921,7 @@
    }
   },
   {
-   "id": "o127",
+   "id": "o118",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -2109,7 +1938,7 @@
    }
   },
   {
-   "id": "o128",
+   "id": "o119",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -2126,7 +1955,7 @@
    }
   },
   {
-   "id": "o129",
+   "id": "o120",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -2143,7 +1972,7 @@
    }
   },
   {
-   "id": "o130",
+   "id": "o121",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -2155,6 +1984,63 @@
    "props": {
     "effect": "embers_rising",
     "rate": 1.8
+   }
+  },
+  {
+   "id": "o122",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    592.0,
+    73.6,
+    48.0,
+    112.0
+   ],
+   "props": {
+    "sprite": "asterion_banniere",
+    "alpha": 0.95,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o123",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    992.0,
+    73.6,
+    48.0,
+    112.0
+   ],
+   "props": {
+    "sprite": "asterion_banniere",
+    "alpha": 0.95,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o124",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1392.0,
+    73.6,
+    48.0,
+    112.0
+   ],
+   "props": {
+    "sprite": "asterion_banniere",
+    "alpha": 0.95,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
    }
   }
  ],

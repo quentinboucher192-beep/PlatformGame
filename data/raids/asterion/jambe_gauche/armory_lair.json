@@ -1243,15 +1243,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    202.4,
-    292.8,
-    43.2,
-    43.2
+    182.0,
+    128.0,
+    84.0,
+    208.0
    ],
    "props": {
-    "sprite": "tech_panel",
+    "sprite": "asterion_casier",
     "alpha": 0.6,
-    "tint": "#bfd6ff",
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -1262,15 +1262,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    394.4,
-    292.8,
-    43.2,
-    43.2
+    374.0,
+    128.0,
+    84.0,
+    208.0
    ],
    "props": {
-    "sprite": "tech_panel",
+    "sprite": "asterion_casier",
     "alpha": 0.6,
-    "tint": "#bfd6ff",
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -1281,15 +1281,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    586.4,
-    292.8,
-    43.2,
-    43.2
+    566.0,
+    128.0,
+    84.0,
+    208.0
    ],
    "props": {
-    "sprite": "tech_panel",
+    "sprite": "asterion_casier",
     "alpha": 0.6,
-    "tint": "#bfd6ff",
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -1300,15 +1300,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    778.4,
-    292.8,
-    43.2,
-    43.2
+    758.0,
+    128.0,
+    84.0,
+    208.0
    ],
    "props": {
-    "sprite": "tech_panel",
+    "sprite": "asterion_casier",
     "alpha": 0.6,
-    "tint": "#bfd6ff",
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -1319,15 +1319,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    970.4,
-    292.8,
-    43.2,
-    43.2
+    950.0,
+    128.0,
+    84.0,
+    208.0
    ],
    "props": {
-    "sprite": "tech_panel",
+    "sprite": "asterion_casier",
     "alpha": 0.6,
-    "tint": "#bfd6ff",
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -1338,15 +1338,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    1162.4,
-    292.8,
-    43.2,
-    43.2
+    1142.0,
+    128.0,
+    84.0,
+    208.0
    ],
    "props": {
-    "sprite": "tech_panel",
+    "sprite": "asterion_casier",
     "alpha": 0.6,
-    "tint": "#bfd6ff",
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -1357,15 +1357,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    1354.4,
-    292.8,
-    43.2,
-    43.2
+    1334.0,
+    128.0,
+    84.0,
+    208.0
    ],
    "props": {
-    "sprite": "tech_panel",
+    "sprite": "asterion_casier",
     "alpha": 0.6,
-    "tint": "#bfd6ff",
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -1376,15 +1376,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    1546.4,
-    292.8,
-    43.2,
-    43.2
+    1526.0,
+    128.0,
+    84.0,
+    208.0
    ],
    "props": {
-    "sprite": "tech_panel",
+    "sprite": "asterion_casier",
     "alpha": 0.6,
-    "tint": "#bfd6ff",
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -1395,15 +1395,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    1738.4,
-    292.8,
-    43.2,
-    43.2
+    1718.0,
+    128.0,
+    84.0,
+    208.0
    ],
    "props": {
-    "sprite": "tech_panel",
+    "sprite": "asterion_casier",
     "alpha": 0.6,
-    "tint": "#bfd6ff",
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0

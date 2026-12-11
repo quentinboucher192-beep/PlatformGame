@@ -82,6 +82,13 @@ class Board:
     def gy(self, by):
         return int(round(self.sy * (by - self.top)))
 
+    def tx(self, bx):
+        """A board column in game tiles, not rounded (where a decor goes)."""
+        return self.sx * bx
+
+    def ty(self, by):
+        return self.sy * (by - self.top)
+
     def storey(self, row):
         """The storey (a row F - 6k) nearest to `row`."""
         k = max(1, int(round((self.F - row) / float(STOREY))))
@@ -173,6 +180,25 @@ class Board:
     def board_ledge(self, bx, by, bw, style, snap=True):
         """A ledge of the mockup ([x, y, w] in board tiles)."""
         return self.ledge(self.gx(bx), self.gx(bx + bw), self.gy(by), style, snap=snap)
+
+
+def stretched(L, name, x, y, w, h, layer="bg_decor", flip=False, alpha=1.0, tint="#ffffff", sway=0.0, glow=True,
+              rotation=0.0):
+    """2.140: the decor sprite `name` stretched to w × h game tiles, its pivot (its foot, its top or its centre, as its
+    atlas says) at (x, y) tiles, turned by `rotation` degrees (clockwise, around its top when it hangs, its foot when it
+    stands). The mockup's props drawn by the atlas asterion_decor (tools/assetgen/environment/decor_asterion.py): no
+    collision, no rule reads them; like every entity, each one counts in its zone's lockstep digest (its box)."""
+    from levelkit import DECOR, T
+    s = DECOR[name]
+    px, py = s["pivot"][0] / float(s["rect"][2]), s["pivot"][1] / float(s["rect"][3])
+    rect = [(x - px * w) * T, (y - py * h) * T, w * T, h * T]
+    props = {"sprite": name, "alpha": alpha, "tint": tint, "animSpeed": 1.0, "glow": glow, "sway": sway}
+    return L.obj("decor", [round(v, 2) for v in rect], layer, props, rotation=round(rotation, 1), flip=flip)
+
+
+def toward(x, y, tx, ty):
+    """The rotation (degrees, clockwise) that turns a sprite hanging down from (x, y) toward (tx, ty)."""
+    return math.degrees(math.atan2(-(tx - x), ty - y))
 
 
 def tint_background(L, sky, tint, alpha):

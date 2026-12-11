@@ -104,6 +104,7 @@ def lair(A, spec):
     L.footholds(4, W - 4, [F - 6 * k for k in range(1, 8)], style, keep=[(70, high[3] - 2, 98, high[3] + 4)])
     R.check_reach(L, b, (10, top), [((a["rect"][0] + a["rect"][2] / 2) / T, a["rect"][1] / T + 1) for a in anchors] +
                   [(84, F), (W - 10, top), (10, tops[0][3]), (W - 10, tops[1][3])], name="Dreadfang")
+    props(z, b)
     return z.save()
 
 
@@ -114,3 +115,16 @@ def dress(A, z, b):
     L.emitter(40, b.F - 8, W - 40, b.F, "frost_mist", 1.2)
     for x in (40, 84, 128):
         L.light(x, 24, "#5fffc4", 200, flicker=0.25)
+
+
+def props(z, b):
+    """2.140: the mockup's props of the crevasse (after everything else: the ids before them stay): the icicles under
+    its vault of glacier ice (their tip down where the mockup draws them), and its aurora, three ribbons over the
+    crevasse (curtains of the atlas asterion_decor overlapping, each waving at its own pace)."""
+    L = z.L
+    for i, (bx, by) in enumerate(((7, 5.8), (15, 4.9), (23, 7), (31, 7.2), (40, 6), (50, 7.6), (59, 6), (67, 6.6), (76, 5))):
+        x = b.tx(bx)
+        top = b.ceiling(int(x), b.gy(12)) - 0.5  # rooted in the ice over that column
+        R.stretched(L, "icicles_long", x, top, 2.2, 2 * (1.8 + (i % 3) * 0.8) + 1, alpha=0.9, flip=i % 2 == 1)
+    for k, x in enumerate((22, 52, 84, 116, 146)):
+        R.stretched(L, "asterion_aurore", x, b.ty(12.2) + (0.8, -0.6, 0.4, -0.8, 0.6)[k], 40, 23.5, alpha=0.5, flip=k % 2 == 1)

@@ -593,6 +593,33 @@ three others (`DecorAtlas::builtinAtlases`, `AssetCatalog`, `tools/levelgen/leve
 * Particles (`data/effects/effects.json`, display only): `embers_rose`, `bubbles_rising`, `golden_feathers`,
   `geode_dust`, `soul_motes`, `star_motes`.
 
+## 21. 2.140: the props of Asterion's arenas
+
+The props of the validated mockup of Asterion's eight arenas and of their lair's armories that had no sprite
+([RAIDS.md](RAIDS.md) §13 ter), placed by the lairs' generators (`tools/levelgen/raid_skullmaw.py`,
+`raid_dreadfang.py`, `raid_bras_droit.py`, `raid_heartbreaker.py`, `raid_voidworm.py`, `raid_graviton.py`,
+`raid_titanus.py`, `raid_coeur.py`) and by `raid_vestiaires.py`, each stretched to the mockup's size
+(`raid_arena_shapes.stretched`). One decor atlas (§9 format, names prefixed `asterion_`, 1024 px wide), drawn by
+`tools/assetgen/environment/decor_asterion.py` (`python3 generate.py decor_asterion`; `validate.py` checks its names,
+frames, top pivots and glows), loaded after the five others (`DecorAtlas::builtinAtlases`, `AssetCatalog` (folder
+« Asterion »), `tools/levelgen/levelkit.py`). The large pieces are drawn at a reduced size (ribs 16 px a board tile,
+cables 12 × 10.7) and stretched by their level.
+
+* `asterion_decor`:
+  * Crâne: asterion_croc (pivot top: a fang, turned by its level), asterion_crocs (pivot top), asterion_orbite (anim 6,
+    glow: its light wanders), asterion_fosse_nasale, asterion_colonne (a spine standing);
+  * Bras gauche: asterion_aurore (anim 6: a curtain of three ribbons, fading at both ends);
+  * Bras droit: asterion_volcan (glow, its foot fading out), asterion_coulee (anim 4, pivot top, glow: a lava vein);
+  * Torse: asterion_vertebre, asterion_cote_1 … asterion_cote_4 (the left ribs, flipped for the right),
+    asterion_cote_debout, asterion_coeur (anim 6, glow: a beat and a weaker one), asterion_veine (anim 4, pivot top);
+  * Abdomen: asterion_villosite (pivot top, swaying), asterion_arche_chair, asterion_goutte (anim 12, pivot top: a drop
+    forming, falling);
+  * Jambe gauche: asterion_planetarium (anim 6, glow: a clockwork orrery), asterion_casier (anim 4: its light);
+  * Jambe droite: asterion_cables (pivot top: the main cable and its hangers), asterion_hauban (pivot top),
+    asterion_treillis (pivot top, laid end to end), asterion_banniere (pivot top);
+  * Cœur: asterion_traine (anim 8: a star drawn toward the door), asterion_coeur again.
+* Not here: the iris of the doors (the themed doors' own work).
+
 ---
 
 [← Retour à l'accueil (README)](../README.md)

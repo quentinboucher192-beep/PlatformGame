@@ -1831,15 +1831,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    256.0,
-    281.6,
+    560.0,
     128.0,
-    102.4
+    160.0,
+    256.0
    ],
    "props": {
-    "sprite": "ruin_arch",
-    "alpha": 0.45,
-    "tint": "#c08a90",
+    "sprite": "asterion_arche_chair",
+    "alpha": 0.55,
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -1850,15 +1850,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    768.0,
-    281.6,
-    128.0,
-    102.4
+    1056.0,
+    76.80000000000001,
+    192.0,
+    307.2
    ],
    "props": {
-    "sprite": "ruin_arch",
-    "alpha": 0.45,
-    "tint": "#c08a90",
+    "sprite": "asterion_arche_chair",
+    "alpha": 0.55,
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -1869,15 +1869,15 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    1280.0,
-    281.6,
+    1584.0,
     128.0,
-    102.4
+    160.0,
+    256.0
    ],
    "props": {
-    "sprite": "ruin_arch",
-    "alpha": 0.45,
-    "tint": "#c08a90",
+    "sprite": "asterion_arche_chair",
+    "alpha": 0.55,
+    "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
     "sway": 0.0
@@ -2296,6 +2296,82 @@
    "props": {
     "effect": "spores",
     "rate": 1.0
+   }
+  },
+  {
+   "id": "o141",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    604.8,
+    73.6,
+    22.4,
+    302.4
+   ],
+   "props": {
+    "sprite": "asterion_goutte",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o142",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1004.8,
+    73.6,
+    22.4,
+    302.4
+   ],
+   "props": {
+    "sprite": "asterion_goutte",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o143",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1404.8,
+    73.6,
+    22.4,
+    302.4
+   ],
+   "props": {
+    "sprite": "asterion_goutte",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o144",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1724.8,
+    73.6,
+    22.4,
+    302.4
+   ],
+   "props": {
+    "sprite": "asterion_goutte",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
    }
   }
  ],

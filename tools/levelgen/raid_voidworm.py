@@ -127,4 +127,11 @@ def lair(A, spec):
     z.L.footholds(4, W - 4, [FLOOR - 6 * k for k in range(1, 7)], style, min_gap=16, keep=[(cx - 10, 30, cx + 10, FLOOR)])
     R.check_reach(L, b, (10, FLOOR), [(hx, hy) for _, hx, hy in hooks] + [(W - 10, FLOOR)] + [(r[1] + 2, r[3]) for r in roots if r],
                   name="Voidworm")
+    # 2.140: the mockup's tendrils of flesh hanging from the bowels' ceiling (atlas asterion_decor, swaying; after
+    # everything else: the ids before them stay), rooted in it over their column.
+    for i, bx in enumerate((6, 12, 33, 37, 52, 55, 70, 78)):
+        x = b.tx(bx)
+        top = b.ceiling(int(x), b.gy(14)) - 0.6
+        R.stretched(L, "asterion_villosite", x, top, 2.2, 2 * (2.5 + i % 3) + 1.2, alpha=0.9, tint="#e8c8dc", sway=3.0,
+                    flip=i % 2 == 1)
     return z.save()

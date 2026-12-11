@@ -1868,6 +1868,278 @@
   },
   {
    "id": "o118",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    206.4,
+    280.0,
+    35.2,
+    73.6
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o119",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    462.4,
+    248.0,
+    35.2,
+    99.2
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o120",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    718.4,
+    312.0,
+    35.2,
+    124.8
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o121",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    974.4,
+    280.0,
+    35.2,
+    73.6
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o122",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1262.4,
+    280.0,
+    35.2,
+    99.2
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o123",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1582.4,
+    312.0,
+    35.2,
+    124.8
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o124",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1870.4,
+    280.0,
+    35.2,
+    73.6
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o125",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2126.4,
+    280.0,
+    35.2,
+    99.2
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o126",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2414.4,
+    280.0,
+    35.2,
+    124.8
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o127",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    32.0,
+    311.2,
+    640.0,
+    376.0
+   ],
+   "props": {
+    "sprite": "asterion_aurore",
+    "alpha": 0.5,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o128",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    512.0,
+    288.8,
+    640.0,
+    376.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "asterion_aurore",
+    "alpha": 0.5,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o129",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1024.0,
+    304.8,
+    640.0,
+    376.0
+   ],
+   "props": {
+    "sprite": "asterion_aurore",
+    "alpha": 0.5,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o130",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1536.0,
+    285.6,
+    640.0,
+    376.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "asterion_aurore",
+    "alpha": 0.5,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o131",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2016.0,
+    308.0,
+    640.0,
+    376.0
+   ],
+   "props": {
+    "sprite": "asterion_aurore",
+    "alpha": 0.5,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o132",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -1882,7 +2154,7 @@
    }
   },
   {
-   "id": "o119",
+   "id": "o133",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -1897,7 +2169,7 @@
    }
   },
   {
-   "id": "o120",
+   "id": "o134",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [

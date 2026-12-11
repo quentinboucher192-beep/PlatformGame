@@ -576,8 +576,35 @@ plaque…) est atteignable d'un saut simple d'étage en étage, et qu'aucune sur
   avant : dessinés comme `ruin_stone`) ; les niveaux qui les employaient déjà (Aethra, Noyau, les ruines de l'Horloger)
   changent d'aspect, pas de forme. L'éditeur les nomme « Pierre du sanctuaire » et « Roche de nébuleuse ».
 * **Tout en textures** : tuiles du jeu, sprites des atlas de décor (chaînes, stalactites, flèches d'obsidienne, braseros,
-  cristaux, os…), lumières et particules du jeu ; aucune forme brute (`raid marks: no raw shape left`). Les accessoires
-  propres à la maquette sans sprite dans le jeu (crocs, orbites, vertèbres, cœur, iris des portes) attendent leur atlas.
+  cristaux, os…), lumières et particules du jeu ; aucune forme brute (`raid marks: no raw shape left`). 2.140 : les
+  accessoires propres à la maquette ont leur atlas, `asterion_decor` (26 sprites,
+  `tools/assetgen/environment/decor_asterion.py`, [ASSET_SPEC.md](ASSET_SPEC.md) §21), posés par les générateurs des
+  antres (`props()`, après tout le reste : les identifiants d'avant ne bougent pas, sauf les émetteurs et la mer qu'ajoute
+  `Zone.save`) et par `raid_vestiaires.py` (`props` : chacun étiré à la taille de la maquette par
+  `raid_arena_shapes.stretched`), décor seul, sans collision :
+  * crâne : les quatre crocs du dôme tournés vers son milieu, les deux orbites où brille son regard, la fosse nasale ;
+    son vestiaire : une paire de crocs au pied de chaque arc, trois colonnes vertébrales entre les tablettes, deux orbites ;
+  * bras gauche : les stalactites de la voûte aux places de la maquette (`icicles_long` de Glacior) et l'aurore en
+    rideaux qui se chevauchent ; son vestiaire : l'aurore ;
+  * bras droit : les deux volcans du fond, leur cratère sous les lumières, leur pied fondu dans la brume ; son
+    vestiaire : quatre veines de lave (à la place des chutes de lave) ;
+  * torse : le cœur qui bat derrière Heartbreaker, les quatre côtes de chaque côté, les vertèbres le long de la voûte,
+    une veine sur chaque mur ; son vestiaire : des côtes debout (à la place des os), le cœur et ses deux veines ;
+  * abdomen : les villosités pendues à la voûte, qui se balancent ; son vestiaire : trois arches de chair (à la place
+    des arches de ruine), quatre gouttes d'acide qui tombent ;
+  * jambe gauche : le planétarium du fond, une horlogerie dont les planètes avancent par crans ; son vestiaire : les
+    casiers et leur voyant bleu puis rouge (à la place des panneaux) ;
+  * jambe droite : le câble porteur du pont et ses suspentes, un hauban de chaque pylône au mur, le treillis sous le
+    tablier ; son vestiaire : trois bannières pendues aux créneaux (à la place des bannières brûlées) ;
+  * Cœur : un cœur géant, pâle, qui bat autour de l'étoile captive ; son vestiaire : trois étoiles filantes vers la
+    porte.
+
+  L'iris des portes (et les portes à thème) vient avec le travail des portes. Restent à la maquette seule : les chevrons
+  de gravité de Graviton, les traînées du ver et la fumée des volcans (déjà des particules du jeu). Ces décors entrent
+  dans l'empreinte en lockstep de leur zone (`simulationStateHash` compte chaque entité et sa boîte) sans rien changer
+  au déroulement : ils sortent avec la révision suivante du titan, pour que le relais n'assemble jamais une instance
+  dont les jeux n'ont pas le même décor ; les empreintes des fichiers de zones (`test_raid_titan.cpp`, `test_raid.cpp`)
+  suivent.
 * **Les vestiaires de l'antre** (`tools/levelgen/raid_vestiaires.py`, appliqué par `raid_asterion.write_json` à chaque
   `armory_lair.json` qu'écrit `raid_armory.py`) : la planète, le ciel et la teinte de leur arène, le sol et les murs de la
   maquette, sa voûte (arcs du crâne, stalactites de la crevasse, roches de la caldeira, vagues de chair et de racines,

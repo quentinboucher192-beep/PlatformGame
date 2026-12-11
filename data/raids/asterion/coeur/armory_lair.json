@@ -2226,6 +2226,66 @@
     "effect": "rune_glow",
     "rate": 0.8
    }
+  },
+  {
+   "id": "o137",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1186.21,
+    156.8,
+    699.59,
+    14.4
+   ],
+   "rotation": 8.9,
+   "props": {
+    "sprite": "asterion_traine",
+    "alpha": 0.7,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o138",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1339.55,
+    172.8,
+    552.9,
+    14.4
+   ],
+   "rotation": 8.2,
+   "props": {
+    "sprite": "asterion_traine",
+    "alpha": 0.7,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o139",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1492.83,
+    188.8,
+    406.34,
+    14.4
+   ],
+   "rotation": 7.1,
+   "props": {
+    "sprite": "asterion_traine",
+    "alpha": 0.7,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
   }
  ],
  "events": [],

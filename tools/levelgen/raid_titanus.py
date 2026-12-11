@@ -136,4 +136,21 @@ def lair(A, spec):
                   keep=[(b.gx(19) - 1, 0, b.gx(24) + 1, b.gy(12) + 3), (b.gx(64) - 1, 0, b.gx(69) + 1, b.gy(12) + 3)])
     R.check_reach(L, b, (12, FLOOR), [(towers[0][1] + 2, towers[0][3]), (towers[1][2] - 2, towers[1][3]), (middle[1] + 2, middle[3]),
                                       (W - 10, FLOOR), (f0 + 4, FLOOR - 4)], name="Titanus")
+    props(z, b)
     return z.save()
+
+
+def props(z, b):
+    """2.140: the mockup's props of the bridge (atlas asterion_decor, after everything else: the ids before them
+    stay): its main cable sagging from pylon to pylon with its hangers down to the deck, a backstay from each pylon's
+    top into the gate's wall, the truss under the deck from abutment to abutment. The sprites' boxes are the
+    mockup's (decor_asterion: the cable from x 21.5 to 66.5, y 4.6 to the deck at 28; the backstay from x -1)."""
+    L = z.L
+    R.stretched(L, "asterion_cables", b.tx(44), b.ty(4.6), b.tx(66.5) - b.tx(21.5), b.ty(28) - b.ty(4.6), alpha=0.95)
+    w, h = b.tx(21.5) - b.tx(-1), 9.65 * b.sy
+    for x, flip in ((b.tx(10.25), False), (W - b.tx(10.25), True)):
+        R.stretched(L, "asterion_hauban", x, b.ty(4.46), w, h, alpha=0.95, flip=flip)
+    x = b.tx(4)
+    while x < W - b.tx(4):  # its spans, 9 tiles each (two of the mockup's zigzags of 2 board tiles)
+        R.stretched(L, "asterion_treillis", x + 4.5, b.ty(29.6), 9, 3.25, alpha=0.8)
+        x += 9
