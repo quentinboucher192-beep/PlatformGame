@@ -754,7 +754,10 @@ RUINES_REINFORCE = {
     "wind": [[(EAC, "entry"), (PH, "centre")], [(BU, "far"), (ES, "centre"), (GD, "centre")]],
     "hold": [[(EPS, "far"), (ES, "centre")], [(GD, "entry"), (PH, "centre"), (FW, "centre")]],
 }
-RUINES_GUARDS = {2: [(ENX, 52, 0), (PH, 60, 6)], 4: [(EAC, 52, 0), (ES, 60, 6)]}
+# The guards of its pieces: on the ground (the Archonte on the second floor, its echo on the fourth). A flying guard that steps
+# through the shadow (Nyxara's echo, before) left its pieces after the players, from floor to floor down the well: a mini-boss
+# loose in the world, met again and again, that nobody had to beat.
+RUINES_GUARDS = {2: [(AC, 52, 0), (PH, 60, 6)], 4: [(EAC, 52, 0), (ES, 60, 6)]}
 RUINES_STAIR_GUARDS = [[(BU, 84, 0), (PH, 80, 7)], [(SF, 84, 0), (GD, 78, 0)], [(GD, 84, 0), (ES, 80, 7)], [(CB, 84, 0), (BU, 78, 0)]]
 RUINES_DEFEND = [[(BU, "entry"), (PH, "far"), (GD, "centre")],
                  [(GD, "far"), (ES, "centre")],
@@ -773,7 +776,10 @@ RUINES_WELL_MISSION = ("ruines_grand_cadran", ("Défendre le grand cadran du pui
 # rewinds in one stroke (H3 « rewind ») beside the mission's high bridge, and a giant clock hand turning by notches (H17: one
 # rides it up to an energy orb).
 BRECHE = (20, 22, 30, 33)   # the first sector (tiles from its entry): the near terrace, the breach (its bridge), the far terrace
-BRECHE_UP = 3               # rows: the terraces' height (the bridge's row), its fallen stones lying on the floor
+# Rows: the terraces' height (the bridge's row). Its fallen stones lie flush in the floor of the breach: rising, they lift
+# whoever is in it back up to the bridge (a body is never shut under it), and a soul down there is revived from the bridge
+# (2 rows: within the reach of a revival, GameWorld::kReviveReachY).
+BRECHE_UP = 2
 RUBBLE_AT = (64, 66)        # the ambush room (tiles): the column of rising rubble under its high bridge, up to it
 RUINS_AT = {"wind": (51, 61), "hold": (26, 21), "carry": (25, 64), "defend": (54, 16)}  # the mission's sector (u): escapement, clock hand
 
@@ -950,7 +956,12 @@ class GridBuilder:
         cp = L.checkpoint(a.x(16), top, tr("%s étage, %s" % (fr.capitalize(), side), "%s floor, %s" % (en.capitalize(), SIDE_EN[side].lower())))
         self.checkpoints.append(cp)
         z.raid["spawns"]["cp:" + cp] = [[a.x(16) * T, top * T]]
-        L.orb("health_orb", a.x(20), top - 2)
+        if self.W.get("ruins"):
+            # Les Ruines: on the near terrace of its breach (a.x(20) is over the breach, under its bridge when it holds).
+            tx0, tx1 = a.tiles_span(BRECHE[0], BRECHE[1])
+            L.orb("health_orb", (tx0 + tx1) // 2, top - BRECHE_UP - 2)
+        else:
+            L.orb("health_orb", a.x(20), top - 2)
         if self.W["loops"]:
             self.loop_room(f, side, a, top, ceil_)
         if self.W.get("ruins"):
@@ -1079,9 +1090,10 @@ class GridBuilder:
     # ---------------------------------------------------------------- les Ruines: the breach, its bridge of rewind stones
     def breche(self, f, side, a, top):
         """The breach at the arrival of a wing of the Ruines, after its checkpoint, before its ambush: two terraces of temple
-        stone (BRECHE_UP rows), between them its bridge of rewind stones (H14) — fallen on the floor of the breach, they rise
-        back into their places as one comes and fall again `stay` s after (never under a body): one crosses while it holds. Who
-        falls walks out of the breach (it is shallow: a jump), an energy orb over the middle of the bridge."""
+        stone (BRECHE_UP rows), between them its bridge of rewind stones (H14) — fallen flush in the floor of the breach, they
+        rise back into their places as one comes and fall again `stay` s after (never under a body): one crosses while it holds.
+        Who falls in is lifted back up to the bridge by its stones (no room is ever left under it: nobody shut in, no soul or orb
+        out of reach), an energy orb over the middle of the bridge, the wing's health orb on its near terrace."""
         z, L = self.z, self.L
         t0, t1, t2, t3 = BRECHE
         row = top - BRECHE_UP
@@ -1089,7 +1101,7 @@ class GridBuilder:
             x0, x1 = a.tiles_span(u0, u1)
             z.slab(x0, row, x1, top)
         bx0, bx1 = a.tiles_span(t1, t2)
-        stones = L.rewind_bridge(bx0, bx1, row, w_tiles=2, mode="approach", drop=(BRECHE_UP - 1) * T, rise=0.3, stay=3.0, radius=56,
+        stones = L.rewind_bridge(bx0, bx1, row, w_tiles=2, mode="approach", drop=BRECHE_UP * T, rise=0.3, stay=3.0, radius=56,
                                  world=self.prefix)
         self.ruins["bridges"].append(stones)
         mid = (bx0 + bx1) // 2
@@ -1660,6 +1672,12 @@ def check_world(cat, levels, world=None):
             r = s["rect"]
             row, col = r[1] // T, r[0] // T
             assert covered(lv1, col, (r[1] + s["props"]["drop"]) // T + 1), (s["id"], "its fallen place over nothing")
+            # Flush in the floor when fallen (rising, it lifts whoever is in the breach), nothing to pick up under it.
+            assert covered(lv1, col, (r[1] + s["props"]["drop"]) // T) and not covered(lv1, col, (r[1] + s["props"]["drop"]) // T - 1), \
+                (s["id"], "not flush in the floor of its breach")
+            assert not any(o["type"] in ("health_orb", "energy_orb") and o["rect"][0] < r[0] + r[2] and r[0] < o["rect"][0] + o["rect"][2]
+                           and r[1] < o["rect"][1] + o["rect"][3] and o["rect"][1] < r[1] + s["props"]["drop"] + r[3]
+                           for o in lv1["objects"]), (s["id"], "an orb under its bridge")
             assert not any(o["type"] in ("enemy", "door") and o["rect"][0] < r[0] + r[2] and r[0] < o["rect"][0] + o["rect"][2]
                            and o["rect"][1] < r[1] + r[3] and r[1] < o["rect"][1] + o["rect"][3] for o in lv1["objects"]), s["id"]
         for f in range(1, GRID_FLOORS + 1):

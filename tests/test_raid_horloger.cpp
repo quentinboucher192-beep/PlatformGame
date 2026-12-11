@@ -979,14 +979,15 @@ TEST_CASE("horloger bestiary: no enemy of Asterion in the Horloger (its zones, i
     for (const auto& f : std::filesystem::directory_iterator(data / "enemies"))
         if (f.path().extension() == ".json") known.insert(f.path().stem().string());
     std::set<std::string> asterion = enemiesUnder(data / "raids" / "asterion");
-    // Raid 1's generators (tools/levelgen/raid_*.py, the Horloger's apart: raid_horloger.py and its guardians' arenas,
-    // raid_jardinier.py, raid_colosse.py, raid_forgeron.py and raid_pelerin.py): every id of data/enemies they name.
+    // Raid 1's generators (tools/levelgen/raid_*.py, the Horloger's apart: raid_horloger.py, its guardians' arenas,
+    // raid_jardinier.py, raid_colosse.py, raid_forgeron.py and raid_pelerin.py, and its end, raid_montee.py, whose Innommé names the
+    // guardians' parts, the Colossus' hourglass among them): every id of data/enemies they name.
     const std::filesystem::path tools = Paths::installDir() / "tools" / "levelgen";
     std::error_code ec;
     for (const auto& f : std::filesystem::directory_iterator(tools, ec)) {
         const std::string name = f.path().filename().string();
         if (name.rfind("raid_", 0) != 0 || f.path().extension() != ".py" || name == "raid_horloger.py" || name == "raid_jardinier.py" ||
-            name == "raid_colosse.py" || name == "raid_forgeron.py" || name == "raid_pelerin.py")
+            name == "raid_colosse.py" || name == "raid_forgeron.py" || name == "raid_pelerin.py" || name == "raid_montee.py")
             continue;
         const auto text = FileUtil::readText(f.path());
         if (!text) continue;
