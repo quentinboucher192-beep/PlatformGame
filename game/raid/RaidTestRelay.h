@@ -60,6 +60,9 @@ struct RelayedTestConfig {
     /// Raid 2 (docs/HORLOGER.md): the world's state the test starts from (its missions done in the session's earlier tests:
     /// raid::localMasks); a local test only (never relayed).
     uint32_t state = 0;
+    /// Le Cadran Central: the seed that deals the rules of its rooms (RaidRun::setRuleSeed); a local test only (never relayed:
+    /// a relayed test keeps the generator's order on every computer).
+    uint32_t ruleSeed = 0;
 
     std::string mode() const { return fullRaid ? "raid" : "zone"; }
     /// The `config` object of POST /admin/raid-tests (its keys only).

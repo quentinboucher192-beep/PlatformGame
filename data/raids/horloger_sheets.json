@@ -7,7 +7,8 @@
  "worlds": [
   {"id": "serre", "name": "SERRE D'AVANT", "boss": "Le Jardinier", "effect": ""},
   {"id": "glacier", "name": "GLACIER DE DEMAIN", "boss": "Le Colosse de givre", "effect": ""},
-  {"id": "forge", "name": "FORGE EN BOUCLE", "boss": "Le Forgeron-fourneau", "effect": ""}
+  {"id": "forge", "name": "FORGE EN BOUCLE", "boss": "Le Forgeron-fourneau", "effect": ""},
+  {"id": "cadran", "name": "CADRAN CENTRAL", "boss": "La Sentinelle", "effect": ""}
  ],
  "common": {
   "scaling": [
@@ -288,6 +289,71 @@
    ],
    "contributions": [
     {"text": "Briser son balancier compte un point faible brisé ; un écho ou une onde évités comptent en dégâts évités."}
+   ]
+  },
+  {
+   "id": "sentinelle",
+   "part": "cadran",
+   "enemy": "sentinelle_cadran",
+   "lair": {"part": "sentinelle", "zone": 1},
+   "mechanics": [
+    {
+     "id": "heures",
+     "kind": "arena",
+     "name": "Les heures",
+     "phases": "all",
+     "summary": {"text": "Toutes les {0} s, elle frappe une heure, son chiffre allumé {1} s avant", "values": ["hours.period", "hours.warn"]},
+     "text": {"text": "Son combat suit son cadran : à chaque heure (toutes les {0} s selon la phase), le chiffre de l'heure qui vient s'allume au-dessus d'elle et ses marques se posent {1} s avant qu'elle frappe. Chaque chiffre est la loi d'un autre monde : I et VII les ronces (sous chaque joueur), II et VIII le gel (sur le groupe le plus serré : il ralentit {2} s), III et IX la même heure (les marques de l'heure d'avant reviennent), IV et X à rebours (ses aiguilles balaient dans l'autre sens), V et XI la mémoire (là où chacun était {3} s plus tôt), VI l'instabilité (le temps de l'arène passe à × {4} pour une heure).",
+              "values": ["hours.period", "hours.warn", "concepts.gel.seconds", "concepts.memoire.back", "concepts.instabilite.tempo"]},
+     "hint": {"text": "Lisez le chiffre au-dessus d'elle : il dit la loi de l'heure. Quittez les marques avant la frappe."},
+     "facts": [
+      {"label": "Heure", "detail": {"text": "{0} s", "values": ["hours.period"]}},
+      {"label": "Annonce", "detail": {"text": "{0} s", "values": ["hours.warn"]}}
+     ],
+     "example": {"kind": "clip", "clip": "chiffres", "clipHeld": "chiffre_eclat"}
+    },
+    {
+     "id": "aiguilles",
+     "kind": "arena",
+     "name": "Les aiguilles",
+     "phases": "all",
+     "summary": {"text": "Sa lance et son épée balaient l'arène comme des aiguilles géantes"},
+     "text": {"text": "Sa lance et son épée sont les aiguilles du cadran : levées, elles balaient l'arène d'un grand arc (à rebours aussi à partir de la phase 2). Leur rayon s'arrête sur les murs et les passerelles."},
+     "hint": {"text": "Passez derrière elle ou mettez une passerelle entre vous et l'aiguille."},
+     "facts": [],
+     "example": {"kind": "clip", "clip": "etincelle"}
+    },
+    {
+     "id": "midi",
+     "kind": "collective",
+     "name": "Midi",
+     "phases": "all",
+     "summary": {"text": "À midi, ses deux aiguilles se rejoignent : seules {0} cases du cadran sont sûres", "values": ["noon.safe"]},
+     "text": {"text": "Toutes les {0} heures (selon la phase), ses deux aiguilles se rejoignent : midi est annoncé {1} s par le gong, et seules {2} cases du sol du cadran restent sûres (allumées en or). Tout le reste de l'arène est frappé, à n'importe quelle hauteur ({3} dégâts). Si toutes les cases sûres sont tenues au coup de midi, elle est remise à l'heure : figée {4} s, puis à nu {5} s (dégâts × {6}).",
+              "values": ["noon.every", "noon.warn", "noon.safe", "noon.damage", "noon.stun", "exposed", "exposedMult"]},
+     "hint": {"text": "Répartissez-vous : au moins un joueur sur chaque case sûre, au sol."},
+     "facts": [
+      {"label": "Annonce", "detail": {"text": "{0} s", "values": ["noon.warn"]}},
+      {"label": "Cases sûres", "detail": {"text": "{0}", "values": ["noon.safe"]}},
+      {"label": "Dégâts", "detail": {"text": "{0}", "values": ["noon.damage"]}}
+     ],
+     "example": {"kind": "clip", "clip": "case_alerte", "clipHeld": "case_sure"}
+    },
+    {
+     "id": "observe",
+     "kind": "arena",
+     "name": "Elle vous observe",
+     "phases": "from:observe.from",
+     "summary": {"text": "À partir de la phase {0}, chaque heure contre ce que le groupe a fait", "values": ["observe.from"]},
+     "text": {"text": "À partir de la phase {0}, elle ne suit plus l'ordre du cadran : pendant chaque heure, elle regarde ce que font les joueurs (immobiles, près d'elle, en hauteur, groupés) et choisit l'heure qui les contre — la mémoire, les ronces, ses aiguilles à rebours ou le gel. Jamais deux fois la même loi de suite : elle passe alors à l'instabilité. L'alerte dit ce qu'elle a vu.",
+              "values": ["observe.from"]},
+     "hint": {"text": "Changez de place et de hauteur, dispersez-vous : elle n'a alors rien à contrer."},
+     "facts": [],
+     "example": {"kind": "clip", "clip": "chiffres"}
+    }
+   ],
+   "contributions": [
+    {"text": "Une marque ou une aiguille évitées comptent en dégâts évités ; les coups portés pendant qu'elle est à nu comptent en dégâts."}
    ]
   }
  ]

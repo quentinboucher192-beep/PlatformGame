@@ -523,3 +523,12 @@ performance
 signal
 {:.{0}f}
 Écran : %.*s
+balayage
+boucle
+cadran_sentinelle
+chiffres
+gel
+heure
+minute
+rebours
+ronces

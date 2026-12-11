@@ -547,6 +547,11 @@ public:
     /// Whether target `id` (or its entry) is open / active at `hour`.
     bool openAt(const std::string& entry, int hour) const;
     const std::vector<std::string>& entries() const { return entries_; }
+    /// Le Cadran Central (game/raid/RaidRun): its entries dealt again before its first step (the instance's seed), or none
+    /// (its world repaired: it rules nothing any more). What it switched stays as it is until told otherwise.
+    void setEntries(std::vector<std::string> entries);
+    /// Seconds an hour lasts.
+    float hourLength() const { return hour_; }
 
 private:
     void apply(GameWorld& w, bool first);

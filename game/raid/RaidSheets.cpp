@@ -333,7 +333,9 @@ void buildGigaboss(GigabossSheet& s, const Json& e, const ContentDatabase& conte
             }
             s.weak.push_back(std::move(w));
         }
-        if (s.weak.empty()) problem("aucun point faible");
+        // A guardian bared whole (la Sentinelle: no weak point comes out of her) says how in its rules (« bare »).
+        if (const auto it = r.find("bare"); it != r.end() && it->is_string()) s.bare = it->get<std::string>();
+        if (s.weak.empty() && s.bare.empty()) problem("aucun point faible");
     }
     const int phaseCount = s.def ? std::max<int>(1, static_cast<int>(s.def->phases.size())) : 3;
     // 2.75: where to hit it, from the rules its fight reads (and where it stands in its lair).

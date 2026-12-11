@@ -47,6 +47,8 @@
 //   --horloger-dome         raid 2, headless only: LE DÔME of « L'Horloger » in the administrators' local test (no account;
 //                           nothing is sent); --horloger-state <part>=<mask>[,…] gives worlds a state first (missions
 //                           done: the bits of their catalog), also to a --raid-test of a world (« horloger_serre »)
+//   --rule-seed <n>         with --raid-test of « horloger_cadran »: the seed that deals the rules of its unstable rooms
+//                           (0 or none: the generator's order; docs/HORLOGER.md §15)
 //   --stats [<section>]     open the player's statistics (0 overview ... 5 data and saves)
 //   --stats-day <YYYY-MM-DD>
 //                           count the runs of this session on that day (automated checks of the
@@ -991,6 +993,8 @@ int main(int argc, char** argv) {
         t.scripts = captureScripts(8);
         t.spawns = captureSpawns();
         t.adminBot = has("--raid-bot");  // raid « L'Horloger »: seat 0 played by the AI from the start (captures)
+        // Le Cadran Central: the seed that deals the rules of its rooms (--rule-seed <n>; 0 or none: the generator's order).
+        t.ruleSeed = static_cast<uint32_t>(std::strtoul(value("--rule-seed").c_str(), nullptr, 10));
         app.pushScene(makeMainMenu(game));
         app.pushScene(makeRaidTest(game, t));
     } else if (has("--horloger-dome") && cfg.headless) {

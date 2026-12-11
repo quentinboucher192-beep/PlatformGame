@@ -1,0 +1,256 @@
+{
+  "format": "cosmic.enemy",
+  "id": "sentinelle_cadran",
+  "name": "La Sentinelle",
+  "description": "La gardienne du Cadran Central, sous le dôme de l'Échappement : une chevalière de porcelaine blanche et d'or dont le visage est un cadran d'horloge, sa lance la grande aiguille, son épée la petite. Gigaboss d'un raid de clan, pour huit joueurs : chaque heure annoncée par son chiffre déclenche la loi d'un monde (les ronces, le gel, la boucle, le rebours, la mémoire, l'instabilité), elle observe les joueurs et choisit l'heure qui les contre, ses aiguilles géantes balaient l'arène, et à midi seules quelques cases du cadran sont sûres : tenez-les toutes pour la remettre à l'heure.",
+  "family": "miniboss",
+  "animation": "animations/sentinelle_cadran.json",
+  "size": [
+    190,
+    520
+  ],
+  "scale": 2.4,
+  "hp": 640,
+  "contactDamage": 0,
+  "speed": 52,
+  "chaseSpeedMultiplier": 1.3,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 1000,
+  "attackRange": 1400,
+  "loseRange": 4000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 300,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "estoc",
+      "name": "Estoc de la grande aiguille",
+      "type": "melee",
+      "damage": 1,
+      "range": 420,
+      "telegraph": 1.0,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 4.0,
+      "telegraphAnim": "estoc_tele",
+      "attackAnim": "estoc",
+      "knockback": 300
+    },
+    {
+      "id": "balayage",
+      "name": "Balayage des aiguilles",
+      "type": "laser",
+      "damage": 2,
+      "range": 1300,
+      "telegraph": 1.2,
+      "active": 1.2,
+      "recover": 0.6,
+      "cooldown": 6.5,
+      "telegraphAnim": "balayage_tele",
+      "attackAnim": "balayage",
+      "laserLength": 1250,
+      "sweepDegrees": 140,
+      "color": "#ffe08a",
+      "beamTexture": "star",
+      "beamWidth": 30,
+      "origin": [
+        0,
+        -300
+      ],
+      "knockback": 240
+    },
+    {
+      "id": "rebours",
+      "name": "Balayage à rebours",
+      "type": "laser",
+      "damage": 2,
+      "range": 1300,
+      "telegraph": 1.2,
+      "active": 1.2,
+      "recover": 0.6,
+      "cooldown": 7.5,
+      "telegraphAnim": "balayage_tele",
+      "attackAnim": "balayage",
+      "laserLength": 1250,
+      "sweepDegrees": -140,
+      "color": "#c9a8ff",
+      "beamTexture": "prism",
+      "beamWidth": 30,
+      "origin": [
+        0,
+        -300
+      ],
+      "knockback": 240
+    },
+    {
+      "id": "dernier_balayage",
+      "name": "Dernier balayage",
+      "type": "laser",
+      "damage": 2,
+      "range": 3000,
+      "telegraph": 1.0,
+      "active": 1.4,
+      "recover": 0.4,
+      "cooldown": 0.0,
+      "telegraphAnim": "midi_tele",
+      "attackAnim": "balayage",
+      "laserLength": 1400,
+      "sweepDegrees": 160,
+      "color": "#ffffff",
+      "beamTexture": "star",
+      "beamWidth": 34,
+      "origin": [
+        0,
+        -300
+      ],
+      "knockback": 240
+    }
+  ],
+  "parts": {
+    "profile": "rig",
+    "roles": {
+      "cadran": {
+        "role": "weak",
+        "damage": 2
+      },
+      "torse": {
+        "role": "normal",
+        "damage": 1
+      },
+      "cape": {
+        "role": "armour",
+        "damage": 0.5
+      },
+      "bras": {
+        "role": "normal",
+        "damage": 1,
+        "hurtDuring": [
+          "estoc",
+          "balayage",
+          "rebours",
+          "dernier_balayage"
+        ]
+      },
+      "lance": {
+        "role": "hurt"
+      },
+      "épée": {
+        "role": "hurt"
+      },
+      "jambes": {
+        "role": "normal",
+        "damage": 1
+      },
+      "roue": {
+        "role": "normal",
+        "damage": 1
+      }
+    }
+  },
+  "partsFromVersion": 17,
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2,
+    "ground_pound": 1.3,
+    "dash": 0.5
+  },
+  "rewards": {
+    "score": 30000,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffe08a",
+    "radius": 260
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/story_gong.wav",
+    "alert": "sounds/story_tock.wav"
+  },
+  "boss": {
+    "title": "LA SENTINELLE, GARDIENNE DU CADRAN CENTRAL",
+    "phases": [
+      {
+        "name": "L'heure juste",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "estoc",
+          "balayage"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Sentinelle lève sa lance : chaque heure sonnera la loi d'un monde.",
+        "animation": "animations/sentinelle_cadran.json",
+        "lightColor": "#ffe08a"
+      },
+      {
+        "name": "Le contretemps",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "estoc",
+          "balayage",
+          "rebours"
+        ],
+        "speedMultiplier": 1.05,
+        "cooldownMultiplier": 0.95,
+        "combo": 1,
+        "telegraphMultiplier": 0.95,
+        "enterText": "Son verre s'étoile : elle vous observe et choisit l'heure qui vous contre !",
+        "animation": "animations/sentinelle_cadran_p2.json",
+        "lightColor": "#c9a8ff",
+        "enterSound": "sounds/story_tock.wav"
+      },
+      {
+        "name": "Midi",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "estoc",
+          "balayage",
+          "rebours"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 2,
+        "telegraphMultiplier": 0.9,
+        "enrageTime": 90,
+        "enterText": "Ses aiguilles se rejoignent : midi revient plus souvent !",
+        "animation": "animations/sentinelle_cadran_p3.json",
+        "lightColor": "#ffffff",
+        "enterSound": "sounds/story_gong.wav"
+      }
+    ],
+    "barIcon": "star",
+    "barColor": "#ffe08a",
+    "finalAttacks": [
+      "dernier_balayage",
+      "dernier_balayage"
+    ],
+    "finalText": "Son dernier balayage : passez derrière elle !"
+  },
+  "raid": "horloger"
+}

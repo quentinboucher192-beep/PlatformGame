@@ -283,6 +283,9 @@ private:
             RaidTestSetup t = setup_.test;
             t.branch = w.world->part;
             t.zone = 1;
+            // Le Cadran Central: each entry deals the rules of its rooms again (a seed of its own, never the generator's order).
+            static uint32_t entries = 0;
+            if (t.ruleSeed == 0) t.ruleSeed = ++entries * 2654435761u | 1u;
             g_.app.pushScene(makeRaidTest(g_, t));
             return;
         }

@@ -18,8 +18,8 @@ administrateurs** tant qu'il n'est pas complet : le serveur n'en publie aucun é
 
 1. **Le Dôme** (`ui/screens/HorlogerDome`) : les six mondes en cadran (la Serre à 2 h, le Glacier de Demain à 4 h, la Forge
    en Boucle à 6 h, les Ruines d'Aethra à 8 h, les Archives Figées à 10 h, le Cadran Central à 12 h), pour chacun son état de
-   réparation (0 à 100 %) et celui de son gardien (**endormi**, **éveillé**, **tombé**) — la Serre, le Glacier (§13) et la
-   Forge (§14) sont ouverts — ; au centre, la route finale et
+   réparation (0 à 100 %) et celui de son gardien (**endormi**, **éveillé**, **tombé**) — la Serre, le Glacier (§13), la
+   Forge (§14) et le Cadran Central (§15) sont ouverts — ; au centre, la route finale et
    l'Innommé, scellés jusqu'à la chute des six gardiens (« 0 / 6 gardiens tombés »). Un monde choisi ouvre son panneau : sa
    loi du temps, sa réparation (jauge), son gardien et sa vie partagée, ses missions avec **qui les a faites**
    (« [AUBE]·2 »), les groupes qui y sont, et « Entrer dans le monde ». Un monde sans carte est **fermé**, sa raison dite
@@ -965,5 +965,201 @@ jusqu'à la chute du Forgeron. `tests/test_raid_horloger.cpp` : la Serre, le Gla
 Dôme, chacun atteint étage par étage (les vannes de la Forge ouvertes avec leurs embuscades), le bestiaire des trois (les
 générateurs des gardiens de l'Horloger, `raid_forgeron.py` compris, ne comptent pas comme raid 1). `server/test/raidHorloger.test.ts` : le catalogue de la Forge, le
 Dôme et l'entrée.
+
+## 15. Le Cadran Central et sa gardienne, la Sentinelle
+
+Le sixième monde, à 12 h sur le cadran : **« les zones changent de règle »**. Les lois des autres mondes y changent d'heure en
+heure. Il suit le chemin des trois premiers : la même grille, les mêmes quatre missions, la même réparation partagée, le même
+film, le même portail, le même vestiaire, et une gardienne qui ne tombe qu'une fois pour tous. Le Dôme le montre **ouvert** ; le
+serveur y fait entrer les groupes.
+
+### La carte (`tools/levelgen/raid_horloger.py`, `cadran()`)
+
+`grid_world()` la construit avec le même `GridBuilder`, décrite par `CADRAN_WORLD` (`CADRAN_PLAN`, ses renforts, ses gardes,
+ses défenses, sa lumière et sa poussière d'or, la mission de son puits : **le grand cadran** à défendre) ; son thème est celui
+de l'arène (`raid_sentinelle.CADRAN` : métal ancien du Noyau, porcelaine blanche et or). Les sorties des autres mondes sont
+**inchangées à l'octet**. Le Cadran : 5 étages × 5 secteurs autour du puits central, les balcons, un point de contrôle par
+aile, les barrages, deux chemins par étage (escaliers ; monte-charge du 2e au 3e étage à l'ouest et du 3e au 4e à l'est),
+**dix embuscades à plusieurs mini-boss**, **onze missions** (le grand cadran du puits ; plaques ×3, clés ×3, pièces ×2,
+défense ×2 dans les ailes ; poids total 100 %), chacune après ses embuscades. Sa gardienne : `sentinelle_cadran` (zone 2).
+
+**Sa loi, l'instabilité, se joue dans la carte** (`rule_room()`), avec les mécanismes de l'Échappement de son monde
+(`world: cadran`) :
+
+* **la salle instable** : la salle d'embuscade de chaque aile (dix en tout) a son **cadran de règle** (H18, mode « active »,
+  au-dessus de l'entrée de la salle, hors de ses champs et de la portée de son sablier : ses heures ne vont jamais plus vite,
+  plus lentement ni ne se figent). Son aiguille avance d'une heure toutes les **4 s** ; chaque règle tient **trois heures**
+  (12 s) de ses douze, puis la suivante :
+  * **Accélération** (la loi de la Serre) : un champ de temps (H5) × **1,5** sur toute la salle ;
+  * **Ralenti** (celle du Glacier) : un champ × **0,6** ;
+  * **Figé** (celle des Archives) : un **sablier gelé** (H10) sous la dalle fige les ennemis et leurs tirs **11,5 s** (presque toute sa règle) ;
+  * **Heure juste** : rien.
+* **la règle est annoncée avant de s'appliquer** : le cadran de la salle tourne vers elle, et au-dessus de la salle une
+  pastille mesurée dit « Règle : Ralenti · ensuite Figé dans 7 s » (dorée, **rouge les 3 dernières secondes** ;
+  `ui/online/HorlogerView`, `RaidRun::ruleRooms()`). Un panneau à l'entrée de chaque salle le dit aussi ;
+* **l'ordre des règles est tiré par la graine de l'instance**, connu d'avance et rejouable (`RaidRun::ruleOrder`, salle par
+  salle : Fisher–Yates sur un mélange de la graine et de l'identifiant de la salle, dans la simulation). En ligne, la graine
+  est celle de l'événement de l'instance (`GoInfo.seed`, la même sur tous les ordinateurs du relais et à chaque replay :
+  `RaidRun::ruleSeedOf`) ; dans le test local, chaque entrée par le Dôme en tire une nouvelle, et `--raid-test
+  horloger_cadran:1:8 --rule-seed <n>` en choisit une. La graine 0 garde l'ordre du générateur (Accélération, Ralenti, Figé,
+  Heure juste). Les cibles et les heures de chaque règle sont dans `metadata.raid.instability` (`RaidBranch::RuleRoom`) ;
+* **à la réparation** (100 %), chaque salle retrouve l'**heure juste** pour de bon (son cadran sans règle, ses champs
+  éteints, plus de pastille) : « Chaque salle retrouve l'heure juste » ;
+* **ses autres mécanismes**, dans le secteur de chaque mission, hors du chemin : une **aiguille d'horloge** (H17) qui tourne
+  au-dessus du sol (une plate-forme où monter), un **engrenage** (H1) sous la dalle avec un orbe d'énergie sur sa couronne ;
+* **la grande aiguille**, son danger périodique (premier étage, à l'est, toutes les 75 s, jusqu'à la réparation : montez sur
+  les passerelles).
+
+`check_world()` refuse un Cadran dont une salle instable n'a pas son cadran en mode « active », ses trois cibles (deux champs
+éteints au départ et un sablier, dans la salle), ses douze heures couvertes, son embuscade, ou dont le cadran est dans un champ
+ou à portée du sablier.
+
+**Le bestiaire** (`WORLD_ENEMIES["cadran"]`, aucun ennemi d'Asterion, vérifié) : les sentinelles et les machines du cadran en
+mini-boss — la **Sentinelle Prime**, le **Forgeron Primordial** et leurs échos, et l'**Astrarque** (190 PV, seulement dans la
+dernière vague la plus dure) — et des créatures mécaniques (fouisseur au sol, fleur de cendre sur les corniches, drone du Titan,
+éclat stellaire et bombardier cryogénique dans l'air). Un mini-boss dès la troisième vague et dans la dernière, deux ensemble à
+partir du troisième étage, trois au cinquième (30 mini-boss en tout) ; jamais la même composition deux fois. Les mini-boss sont
+**en gras**.
+
+| Étage, aile | Mission | Vague 1 | Vague 2 | Vague 3 | Vague 4 | Vague 5 |
+|---|---|---|---|---|---|---|
+| 1 ouest | plaques | fouisseur ×2, fleur de cendre, drone du Titan | fouisseur, fleur de cendre, éclat stellaire, drone du Titan | **écho de la Sentinelle Prime**, fouisseur, fleur de cendre | fouisseur ×2, fleur de cendre, éclat stellaire | **Sentinelle Prime**, fouisseur, fleur de cendre, drone du Titan |
+| 1 est | clés | fouisseur, fleur de cendre ×2, éclat stellaire | fouisseur ×2, fleur de cendre, drone du Titan | **écho du Forgeron Primordial**, fleur de cendre, bombardier cryogénique | fouisseur, fleur de cendre, drone du Titan, éclat stellaire | **Forgeron Primordial**, fouisseur, fleur de cendre, éclat stellaire |
+| 2 ouest | pièces | fouisseur ×2, fleur de cendre, bombardier cryogénique | fouisseur, fleur de cendre ×2, drone du Titan | **Sentinelle Prime**, fouisseur, fleur de cendre, éclat stellaire | fouisseur, fleur de cendre, bombardier cryogénique, drone du Titan | **écho de la Sentinelle Prime**, fouisseur, fleur de cendre, drone du Titan |
+| 2 est | défense | fouisseur, fleur de cendre, drone du Titan, bombardier cryogénique | fouisseur ×2, fleur de cendre ×2 | **écho du Forgeron Primordial**, fouisseur, fleur de cendre, drone du Titan | fouisseur, fleur de cendre, éclat stellaire, bombardier cryogénique | **Forgeron Primordial**, fouisseur, fleur de cendre, éclat stellaire |
+| 3 ouest | défense | fouisseur ×2, fleur de cendre, éclat stellaire | fouisseur, fleur de cendre, drone du Titan, bombardier cryogénique | **écho de la Sentinelle Prime**, fleur de cendre ×2, drone du Titan | fouisseur ×2, fleur de cendre, bombardier cryogénique | **Sentinelle Prime**, **écho du Forgeron Primordial**, fleur de cendre, éclat stellaire, drone du Titan |
+| 3 est | pièces | fouisseur, fleur de cendre, bombardier cryogénique, éclat stellaire | fouisseur ×2, fleur de cendre, drone du Titan | **Forgeron Primordial**, fouisseur, fleur de cendre | fouisseur, fleur de cendre ×2, éclat stellaire | **écho de la Sentinelle Prime**, **Forgeron Primordial**, fleur de cendre, bombardier cryogénique |
+| 4 ouest | clés | fouisseur ×2, fleur de cendre, drone du Titan, éclat stellaire | fouisseur, fleur de cendre, bombardier cryogénique | **Sentinelle Prime**, **écho du Forgeron Primordial**, fleur de cendre, drone du Titan | fouisseur, fleur de cendre ×2, éclat stellaire | **Sentinelle Prime**, **écho de la Sentinelle Prime**, fleur de cendre, drone du Titan |
+| 4 est | plaques | fouisseur, fleur de cendre ×2, drone du Titan | fouisseur ×2, fleur de cendre, bombardier cryogénique, éclat stellaire | **écho de la Sentinelle Prime**, **Forgeron Primordial**, fleur de cendre | fouisseur, fleur de cendre, drone du Titan | **écho du Forgeron Primordial**, **Sentinelle Prime**, fleur de cendre, éclat stellaire |
+| 5 ouest | clés | fouisseur ×2, fleur de cendre ×2, éclat stellaire | fouisseur, fleur de cendre, drone du Titan, bombardier cryogénique | **Forgeron Primordial**, fouisseur, fleur de cendre, éclat stellaire | fouisseur, fleur de cendre, drone du Titan | **Astrarque**, **écho de la Sentinelle Prime**, **écho du Forgeron Primordial**, fleur de cendre, drone du Titan |
+| 5 est | plaques | fouisseur, fleur de cendre, éclat stellaire, drone du Titan | fouisseur ×2, fleur de cendre, bombardier cryogénique | **Sentinelle Prime**, fouisseur, fleur de cendre ×2 | fouisseur, fleur de cendre, éclat stellaire, bombardier cryogénique | **Forgeron Primordial**, **Sentinelle Prime**, **écho de la Sentinelle Prime**, fleur de cendre, drone du Titan |
+
+Dans les missions : clés (renforts) — **écho de la Sentinelle Prime** et drone, puis fouisseur, éclat stellaire et
+bombardier ; plaques — **écho du Forgeron Primordial** et éclat stellaire, puis fouisseur, drone et bombardier ; défenses —
+quatre vagues en boucle, l'**écho de la Sentinelle Prime** dans la troisième ; le grand cadran — la **Sentinelle Prime** dans
+sa troisième vague ; pièces — gardées par la **Sentinelle Prime** (2e étage) et l'**écho du Forgeron Primordial** (3e étage) ;
+les escaliers gardés par des fouisseurs, des fleurs de cendre, des drones, des éclats et des bombardiers.
+
+**Durée estimée pour 8 joueurs : 53,6 min** (`estimate_minutes`, le modèle de la Serre ; un champ de temps éteint au départ —
+ceux des salles instables — n'y compte pas ; le script refuse un Cadran hors de 45 à 55 min). La vue d'ensemble : `python3
+tools/levelgen/raid_horloger.py --map cadran.png cadran` (ses salles instables, leurs cadrans, champs et sabliers, ses
+aiguilles et engrenages y sont dessinés et légendés).
+
+### La Sentinelle : son combat
+
+Sa définition `data/enemies/sentinelle_cadran.json` (le cerveau de ses attaques : l'estoc de la grande aiguille, le balayage
+des aiguilles, le balayage à rebours ; son dernier souffle : deux derniers balayages), ses dessins validés
+(`tools/assetgen/characters/boss_o_sentinelle.py`, §11 ; échelle 2,4, sa boîte 190 × 520 px) et leurs parties de frappe « rig »
+(`KIT_RIGS` de `hitparts.py`). Sa routine `game/raid/SentinelleRoutine` (dans la simulation, ses horloges en pas entiers, dans
+l'empreinte du gigaboss), les règles de son arène (`metadata.raid.gigaboss`, écrites par `tools/levelgen/raid_sentinelle.py`).
+
+| Phase | Seuil | Attaques (sa définition) | Mécanismes (sa routine) |
+|---|---|---|---|
+| 1 « L'heure juste » | 100 % | estoc, balayage | les heures **dans l'ordre** (toutes les 8 s), midi toutes les 12 heures (4 cases sûres) |
+| 2 « Le contretemps » | 66 % | + balayage à rebours | les heures (7 s), **elle vous observe**, midi toutes les 8 heures (3 cases sûres) |
+| 3 « Midi » | 33 % | les mêmes, en combo | les heures (6 s), elle vous observe, midi toutes les **6** heures (3 cases sûres) |
+
+* **L'arène est un cadran** : son sol est coupé en **douze cases** (16 tuiles chacune), un grand cadran dans sa voûte dit son
+  heure, quatre étages de passerelles dorées au-dessus du sol ; **ses aiguilles géantes** balaient l'arène à chacun de ses
+  balayages (dessinées depuis son bras à travers l'arène ; à rebours, l'aiguille des heures).
+* **Les heures** : toutes les 8, 7 puis 6 s, son heure avance, **annoncée 1,6 s avant par son chiffre** au-dessus de sa tête
+  (« L'HEURE · III — La même heure : … ») et ses marques au sol. Chaque heure joue **la loi d'un monde**, les six concepts :
+  * I et VII, **les ronces** (la Serre) : une marque sous chaque joueur, là où il est ; elles jaillissent à l'heure (quittez-la) ;
+  * II et VIII, **le gel** (le Glacier) : sur le groupe le plus serré, un cercle de givre de 300 px qui frappe et ralentit 4 s
+    (dispersez-vous) ;
+  * III et IX, **la même heure** (la Forge) : les marques de l'heure d'avant reviennent aux mêmes endroits (ou son balayage à
+    rebours, ou le même tempo, une fois de plus) ;
+  * IV et X, **à rebours** (les Ruines) : ses aiguilles balaient à rebours, jusqu'aux passerelles (passez derrière elle) ;
+  * V et XI, **la mémoire** (les Archives) : elle frappe **là où chacun était 3 s plus tôt** (bougez) ;
+  * VI, **l'instabilité** (le Cadran) : le temps de l'arène (les ennemis, leurs tirs et les plates-formes) passe à **× 1,4**,
+    puis à **× 0,6** la fois suivante, pour une heure.
+* **Elle vous observe** (à partir de la phase 2) : toutes les 0,5 s, elle compte ce que fait chaque joueur en jeu (immobile,
+  près d'elle, en hauteur, en groupe serré) ; ce que la majorité a fait pendant l'heure choisit **l'heure qui le contre**, celle
+  de cette loi la plus proche sur son cadran : immobiles → la mémoire, près d'elle → les ronces, en hauteur → à rebours, groupés
+  → le gel ; jamais deux fois la même loi de suite (alors l'instabilité). **Annoncé** comme toute heure, avec sa raison :
+  « ELLE VOUS OBSERVE · Vous restez immobiles → V — La mémoire : elle frappe là où vous étiez : bougez ! ». Déterministe : les
+  mêmes pas, la même heure sur tous les ordinateurs.
+* **Midi**, la mécanique de groupe : toutes les 12, 8 puis 6 heures, ses **deux aiguilles se rejoignent sur XII**. Quelques
+  cases du cadran sont sûres (4, 3 puis 3, une par groupe de cases, tirées dans la simulation), montrées **10 s** avant, le temps de traverser un groupe de cases en courant
+  (un anneau d'or sur les sûres, les autres en alerte, « DANGER · MIDI … Tenez les 3 cases sûres du cadran ») ; au coup de
+  midi, **tout ce qui n'est pas sur une case sûre est frappé** (3 points, quelle que soit la hauteur, et les marges près des
+  murs). Si **chaque case sûre est tenue** par un joueur au sol, elle est **remise à l'heure** : figée 6 s et découverte
+  8 s (dégâts × 2). Sinon elle garde son heure.
+
+**Sa vie est partagée** par toutes les instances du Cadran (« world_boss », §12), comme celle des trois autres gardiens : la
+part des autres instances prise au même pas, la sienne rapportée toutes les 10 s et à sa chute, sa chute écrite une fois pour
+tous par le serveur (un rapport « objective » de `cadran_sentinelle` est refusé). Sa vie : celle de sa définition (640) × 0,3 ×
+(1 + 0,55 × (joueurs − 1)), × la difficulté.
+
+Les **dégâts évités** de ses contributions : une marque de ronces ou de mémoire quittée par le joueur sous qui elle était posée,
+et le coup de midi esquivé sur une case sûre.
+
+**À l'écran, que des textures** (`BossMark::Kind::Clip`, `Clock`, `Hand`, `Zone`, de la planche de son combat
+`animations/sentinelle_cadran_fx.json` et de celle de ses aiguilles `sentinelle_cadran_aiguilles`) : son grand cadran (ses
+aiguilles des heures et des minutes), le chiffre de l'heure (`chiffres`), les marques de chaque loi avec les textures du gardien
+de son monde, les cases de midi (`case_sure`, `case_alerte`), ses aiguilles géantes quand elle balaie.
+
+### Son arène, sa fiche, ses joueurs simulés
+
+`tools/levelgen/raid_sentinelle.py` : `fight()` dessine l'arène au format des antres (200 tuiles, sol à la rangée 62 : ses douze
+cases, sa voûte et son grand cadran, quatre étages de passerelles qui ne couvrent jamais une case entière, ses orbes de vie
+cachés révélés aux phases 2 et 3) et ses règles (`rules()`) ; le Cadran l'appelle (zone 2) ; lancé seul, il écrit son **arène
+d'essai** `data/raids/essais/sentinelle` (`--raid-test sentinelle:1:8:<phase> --raid-bot` ; « Tester le raid » la propose).
+
+Sa fiche (`data/raids/horloger_sheets.json`, le monde « CADRAN CENTRAL ») : ses phases, ses attaques, ses quatre mécanismes
+(les heures, les aiguilles, midi, elle vous observe — ce dernier à partir de la phase 2) avec leur schéma animé en textures, ses
+statistiques (STATISTIQUES › Boss, « RAID L'HORLOGER »).
+
+Les joueurs simulés (`game/raid/bots/TacticSentinelle.cpp`) lisent chaque marque annoncée comme un danger jusqu'à son coup ; à
+midi, ils se répartissent une **place par case sûre** (et tiennent les autres cases pour un danger qu'on ne bloque pas), puis
+frappent la Sentinelle découverte. Dans le Cadran, ils traversent les salles instables sous toutes les règles.
+
+### Mesure
+
+* **Le combat** (le banc des gigaboss, son arène d'essai, 8 joueurs simulés « Expert », sans invincibilité ni secours, 8 départs :
+  `COSMIC_GOAT_BENCH=1 COSMIC_GOAT_PARTS=sentinelle COSMIC_GOAT_SEEDS=8 cosmic_tests "raid GOAT bench"`) : **8 victoires sur 8**,
+  en **287 à 403 s (moyenne 340 s, 5,7 min)**, de 15 à 28 morts par partie (21,8 en moyenne) ; ce qui tue d'abord : l'estoc de
+  la grande aiguille, puis le balayage des aiguilles et le balayage à rebours. Avant le réglage de l'estoc (annoncé 1 s au lieu
+  de 0,8, recharge 4 s au lieu de 3,4, 1 point au lieu de 2), le même banc gagnait aussi 8 fois sur 8, mais avec 21 à 38 morts.
+* **Le monde** (`horloger cadran simulated raid`, 8 joueurs simulés invincibles « Confirmé », trois graines d'instance) : les
+  dix salles instables sous toutes leurs règles, les dix embuscades, les onze missions (réparation 100 %), le portail et le
+  vestiaire, puis la Sentinelle tombe ; le Dôme la dit « tombée ».
+
+  | Graine (`COSMIC_CADRAN_SEED`) | Arène atteinte | Sauvetages du test | La Sentinelle tombe après |
+  |---|---|---|---|
+  | 2026 | 31,7 min de jeu | 544 | 311 s |
+  | 7 | 33,3 min | 664 | 315 s |
+  | 1234567 | 26,8 min | 430 | 275 s |
+
+* **Midi** (8 joueurs simulés « Expert » invincibles, son arène d'essai) : **midi tenu 4 fois sur 4**, chaque fois remise à
+  l'heure ; elle tombe en 280 s. Annoncé 6 s, midi n'était jamais tenu (un joueur à 150 px/s ne traversait pas un groupe de
+  cases à temps) : d'où ses **10 s**.
+
+### Versions
+
+`kSimulationVersion` (23), `kCoopSimulationVersion` (6), `kRankingGeneration` (9), `TITAN_REVISION`, `HORLOGER_REVISION` (1) et
+les empreintes de référence ne changent pas : le Cadran et son combat sont nouveaux, les autres mondes sont les mêmes à l'octet
+(le nouveau champ `instability` n'existe que dans le Cadran ; le cadran H18 gagne `setEntries`, appelé seulement pour ses
+salles ; la pastille des règles n'est que de l'affichage). Le Cadran a sa propre révision de monde
+(`WORLD_REVISIONS["cadran"]` = 1) ; l'arène d'essai de la Sentinelle `TRIAL_REVISION` 1. Aucune migration : le serveur garde le
+même schéma ; son catalogue `server/src/raidHorloger.json` (régénéré) contient le Cadran et **se déploie avec le jeu**. Fichiers
+générés à jour : `data/assets/code_refs.json`, `server/src/enemyFormat.json`, le catalogue des textes ; le compte des boss à
+parties de `tests/test_hitparts.cpp` passe à 53.
+
+### Tests
+
+`tests/test_raid_sentinelle.cpp` : ses règles et son arène d'essai sont la sortie de leur générateur ; ses règles, sa vie de 2 à
+8 joueurs ; la même empreinte sur deux ordinateurs, à 2 et 8 joueurs, phases 1 et 3 ; ses heures dans l'ordre, chacune annoncée
+avant son coup ; en phase 2, elle observe et contre (immobiles → la mémoire, puis l'instabilité plutôt que deux fois la même) ;
+midi tenu la remet à l'heure (découverte, personne n'est blessé), midi manqué blesse ; **l'écran ne dessine que des textures** ; la
+tactique ; 8 joueurs simulés la battent en tenant midi ; sa fiche et ses panneaux mesurés (1280 × 720, 1920 × 1080, français et
+anglais). `tests/test_raid_cadran.cpp` : le Cadran (onze missions pesant 100 %, dix embuscades, dix salles instables et leurs
+mécanismes, sa grande aiguille, son arène) ; l'ordre des règles est une permutation, le même pour la même graine ; ce que dit
+la pastille est ce que font les mécanismes (graines 0, 7 et 1234567, deux parties la même empreinte, deux graines différentes
+non) ; à la réparation, l'heure juste partout ; le raid simulé du Cadran jusqu'à la chute de la Sentinelle
+(`COSMIC_CADRAN_SEED`). `tests/test_raid_horloger.cpp` : la Serre, le Glacier, la Forge et le Cadran ouverts dans le catalogue
+et le Dôme, chacun atteint étage par étage, le bestiaire des quatre (`raid_sentinelle.py` ne compte pas comme raid 1).
+`tests/test_raid_goat.cpp` : la Sentinelle au banc des gigaboss. `server/test/raidHorloger.test.ts` : le
+catalogue du Cadran, le Dôme et l'entrée, la majorité des missions, la chute de la gardienne une fois pour tous.
 
 [← Retour à l'accueil (README)](../README.md)

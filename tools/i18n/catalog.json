@@ -2103,6 +2103,12 @@
    ]
   },
   {
+   "fr": "Accélération",
+   "where": [
+    "data/raids/horloger/cadran/zone_1.json"
+   ]
+  },
+  {
    "fr": "Accélération (px/s², < 0 : freine)",
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp"
@@ -5235,6 +5241,12 @@
    ]
   },
   {
+   "fr": "Arène d'essai de la Sentinelle",
+   "where": [
+    "data/raids/essais/sentinelle/branch.json"
+   ]
+  },
+  {
    "fr": "Arène d'essai du Colosse de givre",
    "where": [
     "data/raids/essais/colosse/branch.json"
@@ -5256,6 +5268,12 @@
    "fr": "Arène de combat",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Arène de la Sentinelle",
+   "where": [
+    "data/raids/horloger/cadran/branch.json"
    ]
   },
   {
@@ -9813,6 +9831,12 @@
    ]
   },
   {
+   "fr": "Balayage des aiguilles",
+   "where": [
+    "data/enemies/sentinelle_cadran.json"
+   ]
+  },
+  {
    "fr": "Balayage des artères",
    "where": [
     "data/raids/asterion/coeur/zone_2.json",
@@ -9863,6 +9887,12 @@
    "fr": "Balayage sur {0} : sautez la lame ou changez d'étage.",
    "where": [
     "game/raid/DreadfangRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Balayage à rebours",
+   "where": [
+    "data/enemies/sentinelle_cadran.json"
    ]
   },
   {
@@ -12249,6 +12279,12 @@
    ]
   },
   {
+   "fr": "CADRAN CENTRAL",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Cadran Central",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -13144,6 +13180,19 @@
    "fr": "Cas réel d'un entraînement : 0,58 s d'avance à la section 3, entièrement perdues à attendre la plateforme. Le tracé est un schéma ; les 0,58 s sont mesurés.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Case sûre",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp",
+    "game/raid/bots/TacticSentinelle.cpp"
+   ]
+  },
+  {
+   "fr": "Cases sûres",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -15421,6 +15470,12 @@
    ]
   },
   {
+   "fr": "Changez de place et de hauteur, dispersez-vous : elle n'a alors rien à contrer.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Changez de place pendant l'annonce : les tirs retombent là où vous étiez.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -17042,6 +17097,7 @@
   {
    "fr": "Cinquième étage, est",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -17050,6 +17106,7 @@
   {
    "fr": "Cinquième étage, ouest",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -23374,6 +23431,12 @@
    ]
   },
   {
+   "fr": "DANGER · MIDI : ses deux aiguilles se rejoignent ! Tenez les {0} cases sûres du cadran ({1}) : tenues toutes, elle est remise à l'heure.",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
    "fr": "DANGER · Quelques parasites sortent du ventre (le nid est détruit)",
    "where": [
     "game/raid/VoidwormRoutine.cpp"
@@ -24327,6 +24390,12 @@
    "fr": "Dernier appui",
    "where": [
     "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Dernier balayage",
+   "where": [
+    "data/enemies/sentinelle_cadran.json"
    ]
   },
   {
@@ -25310,6 +25379,7 @@
   {
    "fr": "Deuxième étage, est",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -25318,6 +25388,7 @@
   {
    "fr": "Deuxième étage, ouest",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -27233,6 +27304,10 @@
     "data/raids/essais/colosse/zone_1.json",
     "data/raids/essais/forgeron/zone_1.json",
     "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/essais/sentinelle/zone_1.json",
+    "data/raids/horloger/cadran/armory_lair.json",
+    "data/raids/horloger/cadran/zone_1.json",
+    "data/raids/horloger/cadran/zone_2.json",
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/forge/zone_2.json",
@@ -27351,6 +27426,10 @@
     "data/raids/essais/colosse/zone_1.json",
     "data/raids/essais/forgeron/zone_1.json",
     "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/essais/sentinelle/zone_1.json",
+    "data/raids/horloger/cadran/armory_lair.json",
+    "data/raids/horloger/cadran/zone_1.json",
+    "data/raids/horloger/cadran/zone_2.json",
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/forge/zone_2.json",
@@ -27565,6 +27644,13 @@
    ]
   },
   {
+   "fr": "Défendre le grand cadran du puits pendant sa réparation",
+   "where": [
+    "data/raids/horloger/cadran/branch.json",
+    "data/raids/horloger/cadran/zone_1.json"
+   ]
+  },
+  {
    "fr": "Défendre le grand sablier du puits pendant sa réparation",
    "where": [
     "data/raids/horloger/glacier/branch.json",
@@ -27574,6 +27660,7 @@
   {
    "fr": "Défendre le pressoir du deuxième étage",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -27582,6 +27669,8 @@
   {
    "fr": "Défendre le pressoir du deuxième étage (Est) pendant sa réparation",
    "where": [
+    "data/raids/horloger/cadran/branch.json",
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/serre/branch.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
@@ -27617,6 +27706,19 @@
    "where": [
     "data/raids/horloger/serre/branch.json",
     "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Défendre le pressoir du troisième étage",
+   "where": [
+    "data/raids/horloger/cadran/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Défendre le pressoir du troisième étage (Ouest) pendant sa réparation",
+   "where": [
+    "data/raids/horloger/cadran/branch.json",
+    "data/raids/horloger/cadran/zone_1.json"
    ]
   },
   {
@@ -29236,6 +29338,12 @@
    ]
   },
   {
+   "fr": "Elle change de loi",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
    "fr": "Elle commence quand sa vie tombe à {0} % : {1} à 2 joueurs, {2} à 8 joueurs.",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
@@ -29245,6 +29353,12 @@
    "fr": "elle est archivée",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "elle frappe là où vous étiez : bougez",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
    ]
   },
   {
@@ -29305,6 +29419,24 @@
    "fr": "Elle vise l'endroit où vous serez.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Elle vous observe",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Elle vous observe : immobiles {0}, près d'elle {1}, en hauteur {2}, groupés {3}.",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "ELLE VOUS OBSERVE · {0} → {1} — {2} : {3} !",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
    ]
   },
   {
@@ -29472,6 +29604,12 @@
    "fr": "Embuscades à plusieurs mini-boss des forges (Magmaroth, Ignivore, Cœur du Creuset, Pyrogyre, Forgeron Primordial et leurs échos) à chaque étage ; une boucle et sa vanne à l'arrivée de chaque aile",
    "where": [
     "data/raids/horloger/forge/branch.json"
+   ]
+  },
+  {
+   "fr": "Embuscades à plusieurs mini-boss du cadran (Sentinelle Prime, Forgeron Primordial, Astrarque et leurs échos) à chaque étage ; des salles qui changent de règle",
+   "where": [
+    "data/raids/horloger/cadran/branch.json"
    ]
   },
   {
@@ -32254,6 +32392,7 @@
   {
    "fr": "Escalier vers le cinquième étage",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -32262,6 +32401,7 @@
   {
    "fr": "Escalier vers le deuxième étage",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -32270,6 +32410,7 @@
   {
    "fr": "Escalier vers le quatrième étage",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -32278,6 +32419,7 @@
   {
    "fr": "Escalier vers le troisième étage",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -32444,6 +32586,12 @@
    ]
   },
   {
+   "fr": "ESSAI · CADRAN CENTRAL",
+   "where": [
+    "data/raids/essais/sentinelle/branch.json"
+   ]
+  },
+  {
    "fr": "ESSAI · FORGE EN BOUCLE",
    "where": [
     "data/raids/essais/forgeron/branch.json"
@@ -32591,6 +32739,12 @@
    "fr": "Estimation : le serveur recalcule le score depuis le replay.",
    "where": [
     "ui/screens/ResultsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Estoc de la grande aiguille",
+   "where": [
+    "data/enemies/sentinelle_cadran.json"
    ]
   },
   {
@@ -34322,6 +34476,12 @@
    ]
   },
   {
+   "fr": "Figé",
+   "where": [
+    "data/raids/horloger/cadran/zone_1.json"
+   ]
+  },
+  {
    "fr": "Figé (s)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -35447,6 +35607,12 @@
    ]
   },
   {
+   "fr": "Frapper la Sentinelle, passer derrière ses aiguilles",
+   "where": [
+    "game/raid/bots/TacticSentinelle.cpp"
+   ]
+  },
+  {
    "fr": "Frapper la tête, sortir des anneaux verts",
    "where": [
     "game/raid/bots/TacticVoidworm.cpp"
@@ -35970,6 +36136,10 @@
     "data/raids/essais/colosse/zone_1.json",
     "data/raids/essais/forgeron/zone_1.json",
     "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/essais/sentinelle/zone_1.json",
+    "data/raids/horloger/cadran/armory_lair.json",
+    "data/raids/horloger/cadran/zone_1.json",
+    "data/raids/horloger/cadran/zone_2.json",
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/forge/zone_2.json",
@@ -36575,6 +36745,12 @@
    ]
   },
   {
+   "fr": "GIGABOSS · L'instabilité : le temps de l'arène passe à ×{0} pour une heure !",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
    "fr": "GIGABOSS · La cage se brise : le cœur bat à découvert !",
    "where": [
     "game/raid/HeartbreakerRoutine.cpp"
@@ -36608,6 +36784,19 @@
    "fr": "GIGABOSS · La cuirasse tombe : Heartbreaker est vulnérable, frappez-le !",
    "where": [
     "game/raid/HeartbreakerRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · La Sentinelle",
+   "where": [
+    "data/raids/essais/sentinelle/branch.json",
+    "data/raids/horloger/cadran/branch.json"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · La Sentinelle vous observe : chaque heure choisira la loi qui vous contre !",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
    ]
   },
   {
@@ -36761,6 +36950,12 @@
    "fr": "GIGABOSS · Les ronces envahissent la serre depuis les murs : bloquez son ressort pour les faire reculer !",
    "where": [
     "game/raid/JardinierRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · Midi sonne : {0} case(s) sûre(s) tenue(s) sur {1} — elle garde son heure.",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
    ]
   },
   {
@@ -37493,6 +37688,18 @@
    ]
   },
   {
+   "fr": "Grande aiguille",
+   "where": [
+    "data/raids/horloger/cadran/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Grande aiguille toutes les 75 s au premier étage, à l'est (jusqu'à la réparation)",
+   "where": [
+    "data/raids/horloger/cadran/branch.json"
+   ]
+  },
+  {
    "fr": "Grande carte (M) : chaque zone dit son état (terminée, à finir, verrouillée, zone à reprendre) et, tant qu'elle n'est pas terminée, ce qu'il lui manque.",
    "where": [
     "data/news/changelog.json"
@@ -38116,6 +38323,12 @@
    "fr": "GROUPE · Tout le groupe est parti : la zone reprend",
    "where": [
     "game/raid/RaidRun.cpp"
+   ]
+  },
+  {
+   "fr": "GROUPE · Toutes les cases sûres tenues : la Sentinelle est remise à l'heure ! Frappez-la (dégâts ×{0}) !",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
    ]
   },
   {
@@ -38873,6 +39086,12 @@
    ]
   },
   {
+   "fr": "Heure",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Heure attendue : HH:MM.",
    "where": [
     "ui/screens/AdminRaids.cpp"
@@ -38888,6 +39107,13 @@
    "fr": "Heure de départ",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Heure juste",
+   "where": [
+    "data/raids/horloger/cadran/zone_1.json",
+    "ui/online/HorlogerView.cpp"
    ]
   },
   {
@@ -39529,6 +39755,12 @@
    ]
   },
   {
+   "fr": "I",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
    "fr": "IA",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
@@ -40031,6 +40263,18 @@
    "fr": "Ignorée",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "II",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "III",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
    ]
   },
   {
@@ -41986,6 +42230,18 @@
    ]
   },
   {
+   "fr": "IV",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "IX",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
    "fr": "J",
    "where": [
     "ui/screens/NotificationsScene.cpp"
@@ -43321,6 +43577,12 @@
    ]
   },
   {
+   "fr": "L'arène de la gardienne du Cadran : la Sentinelle, ses heures qui jouent la loi de chaque monde, ses aiguilles géantes qui balaient l'arène et midi, où seules quelques cases sont sûres.",
+   "where": [
+    "data/raids/horloger/cadran/zone_2.json"
+   ]
+  },
+  {
    "fr": "L'ARÈNE DES ÉCHOS",
    "where": [
     "data/levels/noyau_01.json"
@@ -43468,6 +43730,7 @@
   {
    "fr": "L'embuscade du cinquième étage (est) est repoussée !",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -43476,6 +43739,7 @@
   {
    "fr": "L'embuscade du cinquième étage (ouest) est repoussée !",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -43484,6 +43748,7 @@
   {
    "fr": "L'embuscade du deuxième étage (est) est repoussée !",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -43492,6 +43757,7 @@
   {
    "fr": "L'embuscade du deuxième étage (ouest) est repoussée !",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -43500,6 +43766,7 @@
   {
    "fr": "L'embuscade du premier étage (est) est repoussée !",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -43508,6 +43775,7 @@
   {
    "fr": "L'embuscade du premier étage (ouest) est repoussée !",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -43516,6 +43784,7 @@
   {
    "fr": "L'embuscade du quatrième étage (est) est repoussée !",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -43524,6 +43793,7 @@
   {
    "fr": "L'embuscade du quatrième étage (ouest) est repoussée !",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -43532,6 +43802,7 @@
   {
    "fr": "L'embuscade du troisième étage (est) est repoussée !",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -43540,6 +43811,7 @@
   {
    "fr": "L'embuscade du troisième étage (ouest) est repoussée !",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -43674,6 +43946,24 @@
    ]
   },
   {
+   "fr": "L'heure juste",
+   "where": [
+    "data/enemies/sentinelle_cadran.json"
+   ]
+  },
+  {
+   "fr": "L'heure {0} : quitter ses marques",
+   "where": [
+    "game/raid/bots/TacticSentinelle.cpp"
+   ]
+  },
+  {
+   "fr": "L'HEURE · {0} — {1} : {2} !",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
    "fr": "L'histoire de la Liche, « Le Gardien des noms », devient elle aussi un petit dessin animé : le vieil Ossian qui allume une bougie pour chaque mort des catacombes, les pierres dont les noms s'illuminent pendant qu'il les raconte à un enfant, la nuit où l'étoile s'effondre et où les vivants s'enfuient tandis qu'il reste, son âme cachée dans le cristal de l'autel, les siècles qui éteignent les bougies et ne laissent que ses os et la flamme verte, puis la Liche qui veille sur sa crypte au milieu des noms. Décors vivants (niches, bougies, toiles d'araignée, brume, poussière), personnages animés image par image ; une pastille NOUVEAU mène à « Revoir l'histoire ».",
    "where": [
     "data/news/changelog.json"
@@ -43760,6 +44050,12 @@
    ]
   },
   {
+   "fr": "L'Horloger · Arène de la Sentinelle",
+   "where": [
+    "data/raids/horloger/cadran/zone_2.json"
+   ]
+  },
+  {
    "fr": "L'Horloger · Arène du Colosse de givre",
    "where": [
     "data/raids/horloger/glacier/zone_2.json"
@@ -43775,6 +44071,12 @@
    "fr": "L'Horloger · Arène du Jardinier",
    "where": [
     "data/raids/horloger/serre/zone_2.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger · Cadran Central · Arène d'essai de la Sentinelle",
+   "where": [
+    "data/raids/essais/sentinelle/zone_1.json"
    ]
   },
   {
@@ -43811,6 +44113,18 @@
    "fr": "L'Horloger · La Serre d'Avant · Vestiaire",
    "where": [
     "data/raids/horloger/serre/armory_lair.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger · Le Cadran Central",
+   "where": [
+    "data/raids/horloger/cadran/zone_1.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger · Le Cadran Central · Vestiaire",
+   "where": [
+    "data/raids/horloger/cadran/armory_lair.json"
    ]
   },
   {
@@ -43974,6 +44288,20 @@
    "fr": "l'Innommé",
    "where": [
     "data/raids/horloger_body.json"
+   ]
+  },
+  {
+   "fr": "L'instabilité",
+   "where": [
+    "data/raids/essais/sentinelle/zone_1.json",
+    "data/raids/horloger/cadran/zone_2.json",
+    "game/raid/SentinelleRoutine.h"
+   ]
+  },
+  {
+   "fr": "L'instabilité : le temps de l'arène change jusqu'à la prochaine heure.",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
    ]
   },
   {
@@ -45097,6 +45425,12 @@
    ]
   },
   {
+   "fr": "La gardienne du Cadran Central, sous le dôme de l'Échappement : une chevalière de porcelaine blanche et d'or dont le visage est un cadran d'horloge, sa lance la grande aiguille, son épée la petite. Gigaboss d'un raid de clan, pour huit joueurs : chaque heure annoncée par son chiffre déclenche la loi d'un monde (les ronces, le gel, la boucle, le rebours, la mémoire, l'instabilité), elle observe les joueurs et choisit l'heure qui les contre, ses aiguilles géantes balaient l'arène, et à midi seules quelques cases du cadran sont sûres : tenez-les toutes pour la remettre à l'heure.",
+   "where": [
+    "data/enemies/sentinelle_cadran.json"
+   ]
+  },
+  {
    "fr": "La glace du biceps cède sous les pas : ne vous arrêtez pas.",
    "where": [
     "data/raids/asterion/bras_gauche/zone_2.json"
@@ -45142,6 +45476,12 @@
    "fr": "La glissade, la chute rapide, le lâcher d'une plateforme.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "La grande aiguille balaie le sol ! Montez sur les passerelles",
+   "where": [
+    "data/raids/horloger/cadran/zone_1.json"
    ]
   },
   {
@@ -45575,6 +45915,9 @@
   {
    "fr": "La mémoire",
    "where": [
+    "data/raids/essais/sentinelle/zone_1.json",
+    "data/raids/horloger/cadran/zone_2.json",
+    "game/raid/SentinelleRoutine.h",
     "ui/screens/AdminTasAbout.cpp"
    ]
   },
@@ -45588,6 +45931,14 @@
    "fr": "La mémoire garde chaque passage résolu, pour tous les niveaux.",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "La même heure",
+   "where": [
+    "data/raids/essais/sentinelle/zone_1.json",
+    "data/raids/horloger/cadran/zone_2.json",
+    "game/raid/SentinelleRoutine.h"
    ]
   },
   {
@@ -46169,9 +46520,57 @@
    ]
   },
   {
+   "fr": "La Sentinelle",
+   "where": [
+    "data/enemies/sentinelle_cadran.json",
+    "data/raids/essais/sentinelle/zone_1.json",
+    "data/raids/horloger/cadran/zone_2.json",
+    "game/raid/bots/TacticSentinelle.cpp"
+   ]
+  },
+  {
+   "fr": "La Sentinelle : sa vie partagée par tous les groupes, elle ne tombe qu'une fois",
+   "where": [
+    "data/raids/horloger/cadran/branch.json"
+   ]
+  },
+  {
+   "fr": "La Sentinelle est vaincue : le Cadran Central est de nouveau à l'heure.",
+   "where": [
+    "data/raids/essais/sentinelle/zone_1.json",
+    "data/raids/horloger/cadran/zone_2.json"
+   ]
+  },
+  {
+   "fr": "La Sentinelle lève sa lance : chaque heure sonnera la loi d'un monde.",
+   "where": [
+    "data/enemies/sentinelle_cadran.json"
+   ]
+  },
+  {
    "fr": "La Sentinelle Prime s'éteint... L'ascenseur des Anciens se réveille.",
    "where": [
     "data/levels/sylvanox_03.json"
+   ]
+  },
+  {
+   "fr": "La Sentinelle vaincue",
+   "where": [
+    "data/raids/essais/sentinelle/zone_1.json",
+    "data/raids/horloger/cadran/zone_2.json"
+   ]
+  },
+  {
+   "fr": "LA SENTINELLE, GARDIENNE DU CADRAN CENTRAL",
+   "where": [
+    "data/enemies/sentinelle_cadran.json"
+   ]
+  },
+  {
+   "fr": "La Sentinelle, gardienne du Cadran Central. Lisez le chiffre de chaque heure ; à midi, tenez toutes les cases sûres.",
+   "where": [
+    "data/raids/essais/sentinelle/zone_1.json",
+    "data/raids/horloger/cadran/zone_2.json"
    ]
   },
   {
@@ -47066,13 +47465,51 @@
   {
    "fr": "LE CADRAN CENTRAL",
    "where": [
+    "data/raids/horloger/cadran/branch.json",
     "data/raids/horloger_body.json"
    ]
   },
   {
    "fr": "Le Cadran Central",
    "where": [
+    "data/raids/horloger/cadran/branch.json",
     "data/raids/horloger/horloger.json"
+   ]
+  },
+  {
+   "fr": "Le Cadran Central : chaque salle retrouve l'heure juste.",
+   "where": [
+    "data/raids/horloger_cadran_reparee.json"
+   ]
+  },
+  {
+   "fr": "Le Cadran Central : un monde de rouages, de cadrans et d'aiguilles démesurées où les lois des autres mondes changent d'heure en heure, sur cinq étages autour du puits central. Dans chaque salle d'embuscade, un cadran annonce la règle à venir : le temps accélère, ralentit, se fige ou reprend l'heure juste. Ses missions réparent son mécanisme ; à 100 %, le portail du puits s'ouvre.",
+   "where": [
+    "data/raids/horloger/cadran/zone_1.json"
+   ]
+  },
+  {
+   "fr": "LE CADRAN CENTRAL EST RÉPARÉ",
+   "where": [
+    "data/raids/horloger_cadran_reparee.json"
+   ]
+  },
+  {
+   "fr": "Le Cadran Central est réparé : le portail du puits s'ouvre !",
+   "where": [
+    "data/raids/horloger/cadran/branch.json"
+   ]
+  },
+  {
+   "fr": "Le cadran de la Sentinelle : son combat seul, pour les tests et les joueurs simulés",
+   "where": [
+    "data/raids/essais/sentinelle/branch.json"
+   ]
+  },
+  {
+   "fr": "Le cadran de la Sentinelle, assez grand pour huit joueurs : chaque heure joue la loi d'un monde, ses aiguilles géantes balaient l'arène, et à midi seules quelques cases sont sûres.",
+   "where": [
+    "data/raids/essais/sentinelle/zone_1.json"
    ]
   },
   {
@@ -47433,6 +47870,21 @@
    "fr": "Le contenu de cette version ne correspond plus à son empreinte.",
    "where": [
     "server/src/projects.ts"
+   ]
+  },
+  {
+   "fr": "Le contretemps",
+   "where": [
+    "data/enemies/sentinelle_cadran.json",
+    "data/raids/essais/sentinelle/zone_1.json",
+    "data/raids/horloger/cadran/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Le contretemps : la Sentinelle vous observe et choisit l'heure qui vous contre !",
+   "where": [
+    "data/raids/essais/sentinelle/zone_1.json",
+    "data/raids/horloger/cadran/zone_2.json"
    ]
   },
   {
@@ -48270,6 +48722,14 @@
    ]
   },
   {
+   "fr": "Le gel",
+   "where": [
+    "data/raids/essais/sentinelle/zone_1.json",
+    "data/raids/horloger/cadran/zone_2.json",
+    "game/raid/SentinelleRoutine.h"
+   ]
+  },
+  {
    "fr": "Le genou du titan, tenu par deux rotules à briser ensemble, à 3 s près : le groupe se partage ; des puits de gravité y écrasent tout.",
    "where": [
     "data/raids/asterion/jambe_gauche/zone_4.json"
@@ -49066,6 +49526,7 @@
   {
    "fr": "le monde · 5 étages × 5 secteurs · 11 missions",
    "where": [
+    "data/raids/horloger/cadran/branch.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
@@ -49149,6 +49610,7 @@
     "data/raids/asterion/jambe_droite/zone_7.json",
     "data/raids/asterion/jambe_gauche/zone_7.json",
     "data/raids/asterion/torse/zone_7.json",
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -49663,6 +50125,7 @@
   {
    "fr": "Le portail du puits est ouvert",
    "where": [
+    "data/raids/horloger_cadran_reparee.json",
     "data/raids/horloger_forge_reparee.json",
     "data/raids/horloger_glacier_reparee.json",
     "data/raids/horloger_serre_reparee.json"
@@ -49696,6 +50159,12 @@
    "fr": "le portail s'ouvre quand La Serre d'Avant est réparée (toutes ses missions et ses embuscades)",
    "where": [
     "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
+   "fr": "le portail s'ouvre quand Le Cadran Central est réparé (toutes ses missions et ses embuscades)",
+   "where": [
+    "data/raids/horloger/cadran/branch.json"
    ]
   },
   {
@@ -49817,6 +50286,7 @@
   {
    "fr": "Le puits : le mécanisme brisé se répare ici, mission après mission ; chaque étage le voit de son balcon. À 100 %, le portail s'ouvre.",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -50456,6 +50926,12 @@
    ]
   },
   {
+   "fr": "le temps de l'arène change pour une heure",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
    "fr": "le temps de l'Or doit être inférieur ou égal à celui de l'Argent",
    "where": [
     "server/src/challengeSpec.mjs"
@@ -50744,6 +51220,12 @@
     "data/raids/asterion/jambe_droite/armory_lair.json",
     "data/raids/asterion/jambe_gauche/armory_lair.json",
     "data/raids/asterion/torse/armory_lair.json"
+   ]
+  },
+  {
+   "fr": "Le vestiaire de l'arène : chacun ajuste ses pouvoirs pour La Sentinelle, puis tous les joueurs présents sur la plaque « Prêts ».",
+   "where": [
+    "data/raids/horloger/cadran/armory_lair.json"
    ]
   },
   {
@@ -51151,6 +51633,12 @@
    "fr": "Les administrateurs ont suspendu l'événement : rien ne compte jusqu'à la reprise.",
    "where": [
     "game/online/Raids.cpp"
+   ]
+  },
+  {
+   "fr": "Les aiguilles",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -51974,6 +52462,12 @@
    ]
   },
   {
+   "fr": "Les heures",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Les histoires des sept giga-boss et la bande-annonce ont désormais leurs bruitages : une ambiance sous chaque plan (vent de la nuit, grotte qui goutte, magma qui gronde, mer profonde, catacombes, fonderie, bourdonnement cosmique) et les bruits de ce qui s'y passe — l'œuf qui craque, le souffle des flammes, la pierre qui se fend, les ailes, l'étoile du centre qui s'effondre, les bulles, les bougies, les os, la vapeur et les marteaux, le chant de Lyse, les rugissements des boss. Placés dans l'image (gauche, droite), joués sur le volume « Effets » des Paramètres (et coupés avec lui) ; la musique baisse un peu sous les plus gros.",
    "where": [
     "data/news/changelog.json"
@@ -52130,6 +52624,12 @@
    "fr": "Les lasers des Anciens s'éteignent un instant : passez entre deux tirs.",
    "where": [
     "data/levels/sylvanox_03.json"
+   ]
+  },
+  {
+   "fr": "les marques de l'heure d'avant reviennent",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
    ]
   },
   {
@@ -52291,6 +52791,7 @@
   {
    "fr": "Les pièces reprennent leur place. Le mécanisme repart.",
    "where": [
+    "data/raids/horloger_cadran_reparee.json",
     "data/raids/horloger_forge_reparee.json",
     "data/raids/horloger_glacier_reparee.json",
     "data/raids/horloger_serre_reparee.json"
@@ -52536,8 +53037,11 @@
    "where": [
     "data/enemies/jardinier.json",
     "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/essais/sentinelle/zone_1.json",
+    "data/raids/horloger/cadran/zone_2.json",
     "data/raids/horloger/serre/zone_2.json",
-    "data/raids/horloger_sheets.json"
+    "data/raids/horloger_sheets.json",
+    "game/raid/SentinelleRoutine.h"
    ]
   },
   {
@@ -53628,6 +54132,19 @@
    "fr": "Lire les conditions",
    "where": [
     "ui/screens/OnlineAccountScene.cpp"
+   ]
+  },
+  {
+   "fr": "Lisez le chiffre au-dessus d'elle : il dit la loi de l'heure. Quittez les marques avant la frappe.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Lisez le chiffre de chaque heure, quittez ses marques, passez derrière ses aiguilles ; à midi, tenez toutes les cases sûres pour la remettre à l'heure.",
+   "where": [
+    "data/raids/essais/sentinelle/zone_1.json",
+    "data/raids/horloger/cadran/zone_2.json"
    ]
   },
   {
@@ -56139,6 +56656,41 @@
    ]
   },
   {
+   "fr": "Midi",
+   "where": [
+    "data/enemies/sentinelle_cadran.json",
+    "data/raids/essais/sentinelle/zone_1.json",
+    "data/raids/horloger/cadran/zone_2.json",
+    "data/raids/horloger_sheets.json",
+    "game/raid/SentinelleRoutine.h"
+   ]
+  },
+  {
+   "fr": "Midi : ses aiguilles se rejoignent plus souvent ; tenez toutes les cases sûres !",
+   "where": [
+    "data/raids/essais/sentinelle/zone_1.json",
+    "data/raids/horloger/cadran/zone_2.json"
+   ]
+  },
+  {
+   "fr": "MIDI : tenez les cases sûres du cadran, sur le sol ({0} / {1}) pour la remettre à l'heure.",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Midi : tenir les cases sûres du cadran ({0} / {1})",
+   "where": [
+    "game/raid/bots/TacticSentinelle.cpp"
+   ]
+  },
+  {
+   "fr": "Midi dans {0} heure(s) : tenez alors toutes les cases sûres.",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
    "fr": "Midi solaire",
    "where": [
     "data/enemies/phenix.json"
@@ -57136,6 +57688,12 @@
    ]
   },
   {
+   "fr": "MONDE · Les autres groupes arrachent {0} % de sa vie à la Sentinelle !",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
    "fr": "MONDE · Les autres groupes arrachent {0} de sa vie au Cœur !",
    "where": [
     "game/raid/AsterionHeartRoutine.cpp"
@@ -57243,6 +57801,7 @@
     "data/raids/asterion/jambe_droite/zone_7.json",
     "data/raids/asterion/jambe_gauche/zone_7.json",
     "data/raids/asterion/torse/zone_7.json",
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -57251,6 +57810,7 @@
   {
    "fr": "Monte-charge : il démarre quand 3 joueurs sont dessus, puis fait la navette tout seul.",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -57313,7 +57873,8 @@
   {
    "fr": "montez sur les passerelles",
    "where": [
-    "data/raids/asterion/coeur/zone_1.json"
+    "data/raids/asterion/coeur/zone_1.json",
+    "data/raids/horloger/cadran/zone_1.json"
    ]
   },
   {
@@ -64666,6 +65227,12 @@
    ]
   },
   {
+   "fr": "Passage vers : Arène de la Sentinelle",
+   "where": [
+    "data/raids/horloger/cadran/armory_lair.json"
+   ]
+  },
+  {
    "fr": "Passage vers : Arène du Colosse de givre",
    "where": [
     "data/raids/horloger/glacier/armory_lair.json"
@@ -64912,6 +65479,12 @@
    "fr": "Passage vers : La Serre d'Avant",
    "where": [
     "data/raids/horloger/serre/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Passage vers : Le Cadran Central",
+   "where": [
+    "data/raids/horloger/cadran/zone_2.json"
    ]
   },
   {
@@ -65227,6 +65800,12 @@
    "fr": "Passer le didacticiel ?",
    "where": [
     "ui/screens/TutorialScenes.cpp"
+   ]
+  },
+  {
+   "fr": "Passez derrière elle ou mettez une passerelle entre vous et l'aiguille.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -66085,6 +66664,7 @@
     "game/raid/ForgeronRoutine.cpp",
     "game/raid/HeartbreakerRoutine.cpp",
     "game/raid/JardinierRoutine.cpp",
+    "game/raid/SentinelleRoutine.cpp",
     "game/raid/SkullmawRoutine.cpp",
     "ui/screens/RaidWorldScene.cpp"
    ]
@@ -66521,6 +67101,7 @@
   {
    "fr": "Pièces : Interagir pour en prendre une, puis la porter au mécanisme du puits (on peut sauter dans le puits). En portant : ni dash ni tir ; touché, vous la lâchez.",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -67062,6 +67643,7 @@
   {
    "fr": "Plaque « Prêts » : tous les joueurs présents dessus partent ensemble vers l'arène.",
    "where": [
+    "data/raids/horloger/cadran/armory_lair.json",
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/glacier/armory_lair.json",
     "data/raids/horloger/serre/armory_lair.json"
@@ -67095,6 +67677,7 @@
   {
    "fr": "Plaques : tenez-les toutes en même temps pendant qu'un autre joueur actionne le levier (Interagir).",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -68541,6 +69124,12 @@
    ]
   },
   {
+   "fr": "Portail vers : Arène de la Sentinelle (il s'ouvre quand le monde est réparé)",
+   "where": [
+    "data/raids/horloger/cadran/zone_1.json"
+   ]
+  },
+  {
    "fr": "Portail vers : Arène du Colosse de givre (il s'ouvre quand le monde est réparé)",
    "where": [
     "data/raids/horloger/glacier/zone_1.json"
@@ -69531,6 +70120,7 @@
   {
    "fr": "Premier étage, est",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -69539,6 +70129,7 @@
   {
    "fr": "Premier étage, ouest",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -69646,6 +70237,7 @@
   {
    "fr": "Pressoir : Interagir lance sa réparation. Défendez-le jusqu'au bout : trop abîmé, la réparation recule.",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -69779,6 +70371,18 @@
    "fr": "Prochain palier : {0}, {1} (encore {2})",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Prochaine heure : elle choisira la loi qui vous contre.",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Prochaine heure : {0}.",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
    ]
   },
   {
@@ -70639,6 +71243,7 @@
     "data/raids/asterion/jambe_gauche/armory_lair.json",
     "data/raids/asterion/torse/armory.json",
     "data/raids/asterion/torse/armory_lair.json",
+    "data/raids/horloger/cadran/armory_lair.json",
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/glacier/armory_lair.json",
     "data/raids/horloger/serre/armory_lair.json"
@@ -71492,6 +72097,7 @@
   {
    "fr": "Quatrième étage, est",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -71500,6 +72106,7 @@
   {
    "fr": "Quatrième étage, ouest",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -71704,6 +72311,12 @@
    "fr": "Quittez la marque avant qu'il touche le sol : il tombe lentement, vous avez le temps.",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "quittez la marque sous vos pieds",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
    ]
   },
   {
@@ -72682,6 +73295,7 @@
   {
    "fr": "Ralenti",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger_sheets.json"
    ]
   },
@@ -72888,6 +73502,7 @@
   {
    "fr": "Rapporter les rouages du deuxième étage",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -72905,6 +73520,8 @@
   {
    "fr": "Rapporter les rouages du deuxième étage (Ouest) au mécanisme du puits",
    "where": [
+    "data/raids/horloger/cadran/branch.json",
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/serre/branch.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
@@ -72933,7 +73550,15 @@
   {
    "fr": "Rapporter les rouages du troisième étage",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Rapporter les rouages du troisième étage (Est) au mécanisme du puits",
+   "where": [
+    "data/raids/horloger/cadran/branch.json",
+    "data/raids/horloger/cadran/zone_1.json"
    ]
   },
   {
@@ -74853,6 +75478,12 @@
    ]
   },
   {
+   "fr": "Remise à l'heure : tous sur la Sentinelle",
+   "where": [
+    "game/raid/bots/TacticSentinelle.cpp"
+   ]
+  },
+  {
    "fr": "Remonte au-dessus du magma",
    "where": [
     "game/raid/nav/Intent.cpp"
@@ -74867,6 +75498,7 @@
   {
    "fr": "Remonter les clés du cinquième étage",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -74884,6 +75516,8 @@
   {
    "fr": "Remonter les clés du cinquième étage (Ouest, toutes en même temps)",
    "where": [
+    "data/raids/horloger/cadran/branch.json",
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/serre/branch.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
@@ -74891,6 +75525,7 @@
   {
    "fr": "Remonter les clés du premier étage",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -74899,6 +75534,8 @@
   {
    "fr": "Remonter les clés du premier étage (Est, toutes en même temps)",
    "where": [
+    "data/raids/horloger/cadran/branch.json",
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/branch.json",
@@ -74915,12 +75552,15 @@
   {
    "fr": "Remonter les clés du quatrième étage",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json"
    ]
   },
   {
    "fr": "Remonter les clés du quatrième étage (Ouest, toutes en même temps)",
    "where": [
+    "data/raids/horloger/cadran/branch.json",
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/glacier/zone_1.json"
    ]
@@ -74979,6 +75619,7 @@
   {
    "fr": "Remontoirs : frappez chaque clé avant que son ressort se vide. Il faut qu'elles soient toutes remontées en même temps.",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -76453,6 +77094,12 @@
    ]
   },
   {
+   "fr": "Retour vers : Le Cadran Central",
+   "where": [
+    "data/raids/horloger/cadran/armory_lair.json"
+   ]
+  },
+  {
    "fr": "Retour vers : Le Glacier de Demain",
    "where": [
     "data/raids/horloger/glacier/armory_lair.json"
@@ -77517,6 +78164,12 @@
    ]
   },
   {
+   "fr": "Règle : {0} · ensuite {1} dans {2} s",
+   "where": [
+    "ui/online/HorlogerView.cpp"
+   ]
+  },
+  {
    "fr": "Règles",
    "where": [
     "ui/screens/AdminCalendar.cpp",
@@ -78391,6 +79044,12 @@
    ]
   },
   {
+   "fr": "réparer Le Cadran Central (toutes ses missions)",
+   "where": [
+    "data/raids/horloger/cadran/branch.json"
+   ]
+  },
+  {
    "fr": "réparer Le Glacier de Demain (toutes ses missions)",
    "where": [
     "data/raids/horloger/glacier/branch.json"
@@ -78424,6 +79083,12 @@
    "fr": "Répartir verticalement",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Répartissez-vous : au moins un joueur sur chaque case sûre, au sol.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -79486,6 +80151,18 @@
    ]
   },
   {
+   "fr": "Sa lance et son épée balaient l'arène comme des aiguilles géantes",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Sa lance et son épée sont les aiguilles du cadran : levées, elles balaient l'arène d'un grand arc (à rebours aussi à partir de la phase 2). Leur rayon s'arrête sur les murs et les passerelles.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Sa nouvelle version change le parcours : les records sont comparés sur la nouvelle version.",
    "where": [
     "game/progression/NewsCenter.cpp"
@@ -79729,6 +80406,12 @@
    "fr": "Salle des reflets",
    "where": [
     "data/levels/glacior_02.json"
+   ]
+  },
+  {
+   "fr": "Salle instable : son cadran change sa règle toutes les 12 s (accélération, ralenti, figé, heure juste). La prochaine règle s'affiche avant de s'appliquer.",
+   "where": [
+    "data/raids/horloger/cadran/zone_1.json"
    ]
   },
   {
@@ -81338,6 +82021,7 @@
   {
    "fr": "sentinelle",
    "where": [
+    "data/raids/essais/sentinelle/zone_1.json",
     "game/tas/TasAdvice.cpp"
    ]
   },
@@ -81514,6 +82198,18 @@
    "fr": "Service temporairement indisponible.",
    "where": [
     "server/src/index.ts"
+   ]
+  },
+  {
+   "fr": "ses aiguilles balaient à rebours : derrière elle",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Ses aiguilles se rejoignent : midi revient plus souvent !",
+   "where": [
+    "data/enemies/sentinelle_cadran.json"
    ]
   },
   {
@@ -83138,6 +83834,12 @@
    ]
   },
   {
+   "fr": "Son combat suit son cadran : à chaque heure (toutes les {0} s selon la phase), le chiffre de l'heure qui vient s'allume au-dessus d'elle et ses marques se posent {1} s avant qu'elle frappe. Chaque chiffre est la loi d'un autre monde : I et VII les ronces (sous chaque joueur), II et VIII le gel (sur le groupe le plus serré : il ralentit {2} s), III et IX la même heure (les marques de l'heure d'avant reviennent), IV et X à rebours (ses aiguilles balaient dans l'autre sens), V et XI la mémoire (là où chacun était {3} s plus tôt), VI l'instabilité (le temps de l'arène passe à × {4} pour une heure).",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Son combat tourne en boucles de {0} s : {1} s avant la fin d'une boucle, il retient l'heure (sa vie d'alors) ; à la fin, il rembobine sa vie jusqu'à cette heure, sauf si son balancier est brisé. Sa vie est partagée par tous les groupes : il ne reprend jamais ce que les autres groupes lui ont pris.",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -83165,6 +83867,12 @@
    "fr": "Son de télégraphie",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Son dernier balayage : passez derrière elle !",
+   "where": [
+    "data/enemies/sentinelle_cadran.json"
    ]
   },
   {
@@ -83404,6 +84112,12 @@
    ]
   },
   {
+   "fr": "Son verre s'étoile : elle vous observe et choisit l'heure qui vous contre !",
+   "where": [
+    "data/enemies/sentinelle_cadran.json"
+   ]
+  },
+  {
    "fr": "Son voile : à son flash, tenez des miroirs ensemble (jusqu'à 4) pour l'aveugler ; les autres se cachent derrière les colonnes.",
    "where": [
     "data/raids/asterion/crane/zone_8.json"
@@ -83480,6 +84194,12 @@
    "fr": "Sortez du coin pendant l'annonce : au-dessus, au-dessous, au-delà de sa portée, ou derrière un mur ou une liane (la liane est coupée).",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "sortez du gel, dispersez-vous",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
    ]
   },
   {
@@ -87307,6 +88027,12 @@
    ]
   },
   {
+   "fr": "tenez les cases sûres du cadran",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
    "fr": "Tenir ensemble",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -87315,6 +88041,7 @@
   {
    "fr": "Tenir les plaques du cinquième étage",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -87323,6 +88050,8 @@
   {
    "fr": "Tenir les plaques du cinquième étage (Est) et actionner le levier",
    "where": [
+    "data/raids/horloger/cadran/branch.json",
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/serre/branch.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
@@ -87339,6 +88068,7 @@
   {
    "fr": "Tenir les plaques du premier étage",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -87354,10 +88084,25 @@
   {
    "fr": "Tenir les plaques du premier étage (Ouest) et actionner le levier",
    "where": [
+    "data/raids/horloger/cadran/branch.json",
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/glacier/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Tenir les plaques du quatrième étage",
+   "where": [
+    "data/raids/horloger/cadran/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Tenir les plaques du quatrième étage (Est) et actionner le levier",
+   "where": [
+    "data/raids/horloger/cadran/branch.json",
+    "data/raids/horloger/cadran/zone_1.json"
    ]
   },
   {
@@ -88181,6 +88926,10 @@
     "data/raids/essais/colosse/zone_1.json",
     "data/raids/essais/forgeron/zone_1.json",
     "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/essais/sentinelle/zone_1.json",
+    "data/raids/horloger/cadran/armory_lair.json",
+    "data/raids/horloger/cadran/zone_1.json",
+    "data/raids/horloger/cadran/zone_2.json",
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/forge/zone_2.json",
@@ -89744,6 +90493,7 @@
   {
    "fr": "Tous les joueurs présents sont prêts : en route vers l'arène !",
    "where": [
+    "data/raids/horloger/cadran/armory_lair.json",
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/glacier/armory_lair.json",
     "data/raids/horloger/serre/armory_lair.json"
@@ -90201,6 +90951,12 @@
    ]
   },
   {
+   "fr": "Toutes les {0} heures (selon la phase), ses deux aiguilles se rejoignent : midi est annoncé {1} s par le gong, et seules {2} cases du sol du cadran restent sûres (allumées en or). Tout le reste de l'arène est frappé, à n'importe quelle hauteur ({3} dégâts). Si toutes les cases sûres sont tenues au coup de midi, elle est remise à l'heure : figée {4} s, puis à nu {5} s (dégâts × {6}).",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Toutes les {0} s (phases 1 / 2 / 3), des parasites sortent de ses {1} trous, plus nombreux avec plus de joueurs en jeu. Le nid de l'Abdomen détruit pendant l'expédition, il n'en lâche que deux fois moins.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -90312,6 +91068,12 @@
    "fr": "Toutes les {0} s, dès {1} joueurs en jeu, il vise un joueur ({2} à partir de {3} joueurs) et plante une griffe sur sa marque {4} s plus tard. Pris, le joueur est cloué : blessé toutes les {5} s, jusqu'à ce qu'un allié brise la griffe ou qu'elle se retire au bout de {6} s.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Toutes les {0} s, elle frappe une heure, son chiffre allumé {1} s avant",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -90928,6 +91690,7 @@
   {
    "fr": "Troisième étage, est",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -90936,6 +91699,7 @@
   {
    "fr": "Troisième étage, ouest",
    "where": [
+    "data/raids/horloger/cadran/zone_1.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
@@ -93565,6 +94329,12 @@
    ]
   },
   {
+   "fr": "Une marque ou une aiguille évitées comptent en dégâts évités ; les coups portés pendant qu'elle est à nu comptent en dégâts.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "une meilleure course plus ancienne",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -94425,6 +95195,7 @@
   {
    "fr": "V",
    "where": [
+    "game/raid/SentinelleRoutine.cpp",
     "ui/screens/NotificationsScene.cpp"
    ]
   },
@@ -94678,6 +95449,7 @@
   {
    "fr": "Vaincre l'embuscade du cinquième étage (Est, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/cadran/branch.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
@@ -94686,6 +95458,7 @@
   {
    "fr": "Vaincre l'embuscade du cinquième étage (Ouest, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/cadran/branch.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
@@ -94694,6 +95467,7 @@
   {
    "fr": "Vaincre l'embuscade du deuxième étage (Est, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/cadran/branch.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
@@ -94702,6 +95476,7 @@
   {
    "fr": "Vaincre l'embuscade du deuxième étage (Ouest, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/cadran/branch.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
@@ -94710,6 +95485,7 @@
   {
    "fr": "Vaincre l'embuscade du premier étage (Est, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/cadran/branch.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
@@ -94718,6 +95494,7 @@
   {
    "fr": "Vaincre l'embuscade du premier étage (Ouest, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/cadran/branch.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
@@ -94726,6 +95503,7 @@
   {
    "fr": "Vaincre l'embuscade du quatrième étage (Est, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/cadran/branch.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
@@ -94734,6 +95512,7 @@
   {
    "fr": "Vaincre l'embuscade du quatrième étage (Ouest, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/cadran/branch.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
@@ -94742,6 +95521,7 @@
   {
    "fr": "Vaincre l'embuscade du troisième étage (Est, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/cadran/branch.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
@@ -94750,6 +95530,7 @@
   {
    "fr": "Vaincre l'embuscade du troisième étage (Ouest, toutes ses vagues)",
    "where": [
+    "data/raids/horloger/cadran/branch.json",
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
     "data/raids/horloger/serre/branch.json"
@@ -94791,6 +95572,24 @@
     "data/raids/asterion/jambe_droite/branch.json",
     "data/raids/asterion/jambe_gauche/branch.json",
     "data/raids/asterion/torse/branch.json"
+   ]
+  },
+  {
+   "fr": "Vaincre la Sentinelle",
+   "where": [
+    "data/raids/essais/sentinelle/branch.json"
+   ]
+  },
+  {
+   "fr": "Vaincre La Sentinelle (une seule fois pour tous)",
+   "where": [
+    "data/raids/horloger/cadran/branch.json"
+   ]
+  },
+  {
+   "fr": "Vaincre la Sentinelle · {0} : lisez le chiffre de chaque heure, passez derrière ses aiguilles.",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
    ]
   },
   {
@@ -96137,6 +96936,12 @@
    ]
   },
   {
+   "fr": "Vestiaire de l'arène : ajustez vos pouvoirs pour La Sentinelle. Sautez sur une tablette ; quatre au plus.",
+   "where": [
+    "data/raids/horloger/cadran/armory_lair.json"
+   ]
+  },
+  {
    "fr": "Vestiaire de l'arène : ajustez vos pouvoirs pour Le Colosse de givre. Sautez sur une tablette ; quatre au plus.",
    "where": [
     "data/raids/horloger/glacier/armory_lair.json"
@@ -96158,6 +96963,12 @@
    "fr": "Vestiaire des raids : les tablettes de pouvoir sont en hauteur, chacune sur son rebord, sur deux étages, avec le nom du pouvoir, son icône et son coût d'énergie au-dessus. On ne prend un pouvoir qu'en sautant dessus : traverser la salle au sol ne prend plus rien.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "VI",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
    ]
   },
   {
@@ -96397,6 +97208,18 @@
    "fr": "Vignette capturée : {0}",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "VII",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "VIII",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
    ]
   },
   {
@@ -98368,6 +99191,30 @@
    ]
   },
   {
+   "fr": "Vous restez en hauteur",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Vous restez groupés",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Vous restez immobiles",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Vous restez près d'elle",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
    "fr": "Vous revenez au salon",
    "where": [
     "ui/screens/CoopGameScene.cpp"
@@ -98891,6 +99738,7 @@
     "editors/level_editor/LevelEditorDialogs.cpp",
     "editors/level_editor/LevelEditorPanels.cpp",
     "engine/input/InputTypes.cpp",
+    "game/raid/SentinelleRoutine.cpp",
     "ui/screens/NotificationsScene.cpp"
    ]
   },
@@ -98928,6 +99776,18 @@
    "fr": "Xbox / XInput",
    "where": [
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "XI",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "XII",
+   "where": [
+    "game/raid/SentinelleRoutine.cpp"
    ]
   },
   {
@@ -106466,6 +107326,12 @@
    ]
   },
   {
+   "fr": "À midi, ses deux aiguilles se rejoignent : seules {0} cases du cadran sont sûres",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "À moins de 5 % du meilleur",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
@@ -106509,7 +107375,19 @@
    ]
   },
   {
+   "fr": "À partir de la phase {0}, chaque heure contre ce que le groupe a fait",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "À partir de la phase {0}, des ronces avancent depuis les deux murs à {1} px/s ({5} px/s en phase 3), sur {2} px de haut (le sol et les étages bas), jusqu'à {3} px de chaque mur, tant que son écorce tient ; quand son ressort se bloque, elles reculent de {4} px/s.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "À partir de la phase {0}, elle ne suit plus l'ordre du cadran : pendant chaque heure, elle regarde ce que font les joueurs (immobiles, près d'elle, en hauteur, groupés) et choisit l'heure qui les contre — la mémoire, les ronces, ses aiguilles à rebours ou le gel. Jamais deux fois la même loi de suite : elle passe alors à l'instabilité. L'alerte dit ce qu'elle a vu.",
    "where": [
     "data/raids/horloger_sheets.json"
    ]
@@ -106554,6 +107432,14 @@
    "fr": "À propos de l'IA du TAS",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "À rebours",
+   "where": [
+    "data/raids/essais/sentinelle/zone_1.json",
+    "data/raids/horloger/cadran/zone_2.json",
+    "game/raid/SentinelleRoutine.h"
    ]
   },
   {

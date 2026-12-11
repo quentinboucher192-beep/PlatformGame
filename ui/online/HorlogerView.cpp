@@ -143,6 +143,31 @@ void drawWorld(UIContext& ui, ResourceManager& res, const raid::RaidRun& run, co
             pillOver(ui, sr, "Portail fermé · réparation " + std::to_string(run.repair()) + " %", Color{24, 16, 40, 225}, kViolet);
         }
     }
+    // ------------------------------------------------------------------ le Cadran: the rooms that change rule
+    // Under the top of each room in sight: its rule now, the next one and when (gold; red the last 3 s: it is announced before
+    // it applies, as its dial turns to it). None once the world is repaired (RaidRun::ruleRooms: every room at the right hour).
+    for (const raid::RaidRun::RuleView& v : run.ruleRooms()) {
+        const Rect sr = view.toScreen(v.rect);
+        if (!onScreen(ui, sr)) continue;
+        const int in = std::max(1, static_cast<int>(std::ceil(v.nextIn)));
+        const std::string now = v.now.empty() ? std::string("Heure juste") : v.now;
+        const std::string next = v.next.empty() ? std::string("Heure juste") : v.next;
+        const std::string text = "Règle : " + now + " · ensuite " + next + " dans " + std::to_string(in) + " s";
+        const Color ink = v.nextIn <= 3.0f ? kRed : kGold;
+        // Its places, the first free one (never under the HUD nor over another pill: a room full of players and their
+        // bubbles still shows its rule): over its dial, under the top of the room, across its middle.
+        std::vector<Rect> places;
+        for (const raid::RuleRoom& room : rules.instability)
+            if (room.id == v.id)
+                for (const LevelObject& o : w.level().objects)
+                    if (o.id == room.clock) places.push_back(view.toScreen(o.rect));
+        // The part of the room on the screen (a pill centred on a room wider than the screen would be pushed to its edge).
+        const float vx0 = std::max(sr.x, 0.0f), vx1 = std::min(sr.right(), ui.screenW());
+        places.push_back({vx0, sr.y + ui.s(38), vx1 - vx0, ui.s(2)});
+        places.push_back({vx0, sr.center().y, vx1 - vx0, ui.s(2)});
+        for (const Rect& at : places)
+            if (onScreen(ui, at) && pillOver(ui, at, text, Color{24, 18, 10, 225}, ink).w > 0.0f) break;
+    }
     if (!ms) return;
     // ------------------------------------------------------------------ the missions
     for (size_t k = 0; k < rules.missions.size() && k < ms->states().size(); ++k) {

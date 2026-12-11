@@ -88,6 +88,9 @@
   "animations/flood_tide.json": {
    "game/gameplay/LiquidBody.cpp": 1
   },
+  "animations/forgeron_fourneau_combat.json": {
+   "game/raid/SentinelleRoutine.cpp": 1
+  },
   "animations/frost_floor.json": {
    "game/enemies/BossHazards.cpp": 1,
    "game/enemies/GuardianAttacks.cpp": 1
@@ -108,6 +111,9 @@
   },
   "animations/heart_container.json": {
    "game/levels/ObjectTypes.cpp": 1
+  },
+  "animations/jardinier_fx.json": {
+   "game/raid/SentinelleRoutine.cpp": 1
   },
   "animations/laser_emitter.json": {
    "game/gameplay/entities/HazardEntities.cpp": 1,
@@ -211,6 +217,12 @@
   },
   "animations/root_spike.json": {
    "game/enemies/GuardianAttacks.cpp": 1
+  },
+  "animations/sentinelle_cadran_aiguilles.json": {
+   "game/raid/SentinelleRoutine.h": 1
+  },
+  "animations/sentinelle_cadran_fx.json": {
+   "game/raid/SentinelleRoutine.cpp": 1
   },
   "animations/shadow_mark.json": {
    "game/enemies/GuardianAttacks.cpp": 1
@@ -710,7 +722,8 @@
    "game/gameplay/entities/ClockworkTime.cpp": 1,
    "game/raid/ColosseRoutine.cpp": 1,
    "game/raid/ForgeronRoutine.cpp": 1,
-   "game/raid/JardinierRoutine.cpp": 2
+   "game/raid/JardinierRoutine.cpp": 2,
+   "game/raid/SentinelleRoutine.cpp": 2
   },
   "sounds/story_heartbeat.wav": {
    "game/raid/HeartbreakerRoutine.cpp": 1
@@ -737,7 +750,8 @@
    "game/gameplay/entities/ClockworkMachines.cpp": 3,
    "game/gameplay/entities/ClockworkTime.cpp": 2,
    "game/raid/ForgeronRoutine.cpp": 1,
-   "game/raid/JardinierRoutine.cpp": 1
+   "game/raid/JardinierRoutine.cpp": 1,
+   "game/raid/SentinelleRoutine.cpp": 1
   },
   "sounds/summon.wav": {
    "game/enemies/Enemy.cpp": 1,

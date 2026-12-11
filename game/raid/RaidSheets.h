@@ -178,6 +178,8 @@ struct GigabossSheet {
     std::vector<std::string> lastStand;
     std::vector<SheetMechanic> mechanics;
     std::vector<SheetWeakPoint> weak;
+    /// Raid « L'Horloger »: a guardian bared whole, no weak point coming out of it (la Sentinelle): how (its rules' « bare »).
+    std::string bare;
     float exposed = 0.0f, exposedMult = 1.0f, weakShare = 0.0f;
     std::vector<std::string> scaling, contributions;
     std::vector<SheetReward> rewards;  // its badge first

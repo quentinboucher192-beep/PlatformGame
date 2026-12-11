@@ -1,0 +1,1758 @@
+{
+ "format": "cosmic.level",
+ "formatVersion": 1,
+ "id": "horloger_cadran_2",
+ "name": "L'Horloger · Arène de la Sentinelle",
+ "description": "L'arène de la gardienne du Cadran : la Sentinelle, ses heures qui jouent la loi de chaque monde, ses aiguilles géantes qui balaient l'arène et midi, où seules quelques cases sont sûres.",
+ "planet": "noyau",
+ "author": "Cosmic Studio",
+ "version": "1.0",
+ "difficulty": 4,
+ "music": "music/sylvanox_depths.ogg",
+ "bossMusic": "music/pyralis_boss.ogg",
+ "ambience": "music/pyralis_ambience.ogg",
+ "bounds": [
+  0,
+  0,
+  4224,
+  1152
+ ],
+ "ambientLight": "#a890c8",
+ "backgroundColor": "#0a0716",
+ "background": [
+  {
+   "texture": "backgrounds/noyau/sky.png",
+   "factor": [
+    0.0,
+    0.0
+   ],
+   "fill": true
+  },
+  {
+   "texture": "backgrounds/noyau/far.png",
+   "factor": [
+    0.1,
+    0.05
+   ],
+   "offset": [
+    0,
+    -20
+   ]
+  },
+  {
+   "texture": "backgrounds/noyau/mid.png",
+   "factor": [
+    0.25,
+    0.12
+   ],
+   "offset": [
+    0,
+    10
+   ]
+  },
+  {
+   "texture": "backgrounds/noyau/abyss.png",
+   "factor": [
+    0.4,
+    0.3
+   ],
+   "offset": [
+    0,
+    210
+   ],
+   "fillBelow": "#ffd98a"
+  },
+  {
+   "texture": "backgrounds/noyau/near.png",
+   "factor": [
+    0.5,
+    0.25
+   ],
+   "offset": [
+    0,
+    60
+   ]
+  },
+  {
+   "texture": "backgrounds/noyau/fg_motes.png",
+   "factor": [
+    1.15,
+    1.0
+   ],
+   "offset": [
+    0,
+    -330
+   ],
+   "foreground": true,
+   "tint": "#ffffffc0"
+  }
+ ],
+ "timer": {
+  "mode": "unlimited",
+  "limit": 3600,
+  "onExpire": "continue",
+  "referenceTime": 600,
+  "challengeMaxDeaths": 0
+ },
+ "medals": {
+  "bronze": {},
+  "silver": {
+   "maxTime": 3000
+  },
+  "gold": {
+   "maxTime": 2400
+  },
+  "platinum": {
+   "maxTime": 1800,
+   "maxDeaths": 0
+  }
+ },
+ "startPowers": [
+  "dash",
+  "wave",
+  "shield",
+  "impulse"
+ ],
+ "cameraZoom": 1.0,
+ "layers": [
+  {
+   "id": "bg_decor",
+   "name": "Décor arrière",
+   "order": 0,
+   "visible": true,
+   "locked": false
+  },
+  {
+   "id": "terrain",
+   "name": "Terrain",
+   "order": 10,
+   "visible": true,
+   "locked": false
+  },
+  {
+   "id": "gameplay",
+   "name": "Gameplay",
+   "order": 20,
+   "visible": true,
+   "locked": false
+  },
+  {
+   "id": "fg_decor",
+   "name": "Décor avant",
+   "order": 30,
+   "visible": true,
+   "locked": false,
+   "foreground": true
+  }
+ ],
+ "objects": [
+  {
+   "id": "o1",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    0.0,
+    992.0,
+    512.0,
+    160.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o2",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    36.0,
+    968.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Passage vers : Le Cadran Central",
+    "auto": true
+   }
+  },
+  {
+   "id": "o3",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    40.0,
+    952.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#9fd8ff",
+    "radius": 70,
+    "flicker": 0.05,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o4",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    16.0,
+    928.0,
+    64.0,
+    64.0
+   ],
+   "props": {
+    "effect": "fireflies",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o5",
+   "type": "player_start",
+   "layer": "gameplay",
+   "rect": [
+    155.0,
+    970.0,
+    10.0,
+    22.0
+   ]
+  },
+  {
+   "id": "o6",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    512.0,
+    992.0,
+    448.0,
+    160.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o7",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    596.0,
+    968.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "La Sentinelle, gardienne du Cadran Central. Lisez le chiffre de chaque heure ; à midi, tenez toutes les cases sûres.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o8",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    532.0,
+    968.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "tech_panel",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o9",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    728.0,
+    888.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd27a",
+    "radius": 140,
+    "flicker": 0.3,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o10",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    736.0,
+    736.0,
+    224.0,
+    256.0
+   ],
+   "props": {
+    "effect": "fireflies",
+    "rate": 2.5
+   }
+  },
+  {
+   "id": "o11",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    960.0,
+    96.0,
+    32.0,
+    704.0
+   ],
+   "props": {
+    "material": "crystal"
+   }
+  },
+  {
+   "id": "o12",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    960.0,
+    992.0,
+    3264.0,
+    160.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
+   "id": "o13",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    992.0,
+    64.0,
+    3200.0,
+    32.0
+   ],
+   "props": {
+    "material": "crystal"
+   }
+  },
+  {
+   "id": "o14",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4192.0,
+    64.0,
+    32.0,
+    928.0
+   ],
+   "props": {
+    "material": "crystal"
+   }
+  },
+  {
+   "id": "o15",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1144.0,
+    664.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffe08a",
+    "radius": 160,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o16",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1624.0,
+    664.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffe08a",
+    "radius": 160,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o17",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2104.0,
+    664.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffe08a",
+    "radius": 160,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o18",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2584.0,
+    664.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffe08a",
+    "radius": 160,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o19",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3064.0,
+    664.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffe08a",
+    "radius": 160,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o20",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3544.0,
+    664.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffe08a",
+    "radius": 160,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o21",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    4024.0,
+    664.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffe08a",
+    "radius": 160,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o22",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2584.0,
+    344.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#fff2c0",
+    "radius": 300,
+    "flicker": 0.05,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o23",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1120.0,
+    896.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o24",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1536.0,
+    896.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o25",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1952.0,
+    896.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o26",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2368.0,
+    896.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o27",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2784.0,
+    896.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o28",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3200.0,
+    896.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o29",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3616.0,
+    896.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o30",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1328.0,
+    800.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o31",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1744.0,
+    800.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o32",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2160.0,
+    800.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o33",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2576.0,
+    800.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o34",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2992.0,
+    800.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o35",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3408.0,
+    800.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o36",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3824.0,
+    800.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o37",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1120.0,
+    704.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o38",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1536.0,
+    704.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o39",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1952.0,
+    704.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o40",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2368.0,
+    704.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o41",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2784.0,
+    704.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o42",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3200.0,
+    704.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o43",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3616.0,
+    704.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o44",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1328.0,
+    608.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o45",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1744.0,
+    608.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o46",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2160.0,
+    608.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o47",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2576.0,
+    608.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o48",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2992.0,
+    608.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o49",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3408.0,
+    608.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o50",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3824.0,
+    608.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o51",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1048.0,
+    952.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffe08a",
+    "radius": 70,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o52",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1304.0,
+    952.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffe08a",
+    "radius": 70,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o53",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1560.0,
+    952.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffe08a",
+    "radius": 70,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o54",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1816.0,
+    952.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffe08a",
+    "radius": 70,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o55",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2072.0,
+    952.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffe08a",
+    "radius": 70,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o56",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2328.0,
+    952.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffe08a",
+    "radius": 70,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o57",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2584.0,
+    952.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffe08a",
+    "radius": 70,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o58",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2840.0,
+    952.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffe08a",
+    "radius": 70,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o59",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3096.0,
+    952.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffe08a",
+    "radius": 70,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o60",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3352.0,
+    952.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffe08a",
+    "radius": 70,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o61",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3608.0,
+    952.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffe08a",
+    "radius": 70,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o62",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3864.0,
+    952.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffe08a",
+    "radius": 70,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o63",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    4120.0,
+    952.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffe08a",
+    "radius": 70,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o64",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    1786.0,
+    762.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 4,
+    "hidden": true
+   }
+  },
+  {
+   "id": "o65",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    3386.0,
+    762.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 4,
+    "hidden": true
+   }
+  },
+  {
+   "id": "o66",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    2586.0,
+    666.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 4,
+    "hidden": true
+   }
+  },
+  {
+   "id": "o67",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    1466.0,
+    666.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 4,
+    "hidden": true
+   }
+  },
+  {
+   "id": "o68",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    3706.0,
+    666.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 4,
+    "hidden": true
+   }
+  },
+  {
+   "id": "o69",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    2170.0,
+    762.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 4,
+    "hidden": true
+   }
+  },
+  {
+   "id": "o70",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    3002.0,
+    762.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 4,
+    "hidden": true
+   }
+  },
+  {
+   "id": "o71",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2817.0,
+    472.0,
+    190.0,
+    520.0
+   ],
+   "props": {
+    "enemy": "sentinelle_cadran",
+    "faceLeft": true,
+    "patrol": 640,
+    "dormant": true,
+    "boss": true
+   }
+  },
+  {
+   "id": "o72",
+   "type": "combat_zone",
+   "layer": "gameplay",
+   "rect": [
+    1008.0,
+    96.0,
+    3184.0,
+    896.0
+   ],
+   "props": {
+    "doors": "",
+    "waves": "o71",
+    "lockCamera": false,
+    "music": "music/titan_boss.ogg",
+    "announce": false
+   }
+  },
+  {
+   "id": "o73",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1300.0,
+    968.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "crystal_cluster",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o74",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1864.0,
+    960.0,
+    48.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "gear_wreck",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o75",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2440.0,
+    968.0,
+    48.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "pipe_broken",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o76",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3028.0,
+    968.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "crystal_cluster",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o77",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3592.0,
+    960.0,
+    48.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "gear_wreck",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o78",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    1312.0,
+    160.0,
+    2560.0,
+    832.0
+   ],
+   "props": {
+    "effect": "fireflies",
+    "rate": 2.0
+   }
+  },
+  {
+   "id": "o79",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3920.0,
+    896.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o80",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1120.0,
+    800.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o81",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3920.0,
+    704.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o82",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1120.0,
+    608.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o83",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    0.0,
+    64.0,
+    1120.0,
+    352.0
+   ],
+   "props": {
+    "effect": "fireflies",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o84",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    1120.0,
+    64.0,
+    1120.0,
+    352.0
+   ],
+   "props": {
+    "effect": "fireflies",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o85",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    2240.0,
+    64.0,
+    1120.0,
+    352.0
+   ],
+   "props": {
+    "effect": "fireflies",
+    "rate": 1.2
+   }
+  },
+  {
+   "id": "o86",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    3360.0,
+    64.0,
+    864.0,
+    352.0
+   ],
+   "props": {
+    "effect": "fireflies",
+    "rate": 1.2
+   }
+  }
+ ],
+ "events": [
+  {
+   "id": "ev1",
+   "source": "o71",
+   "trigger": "bossPhase",
+   "once": true,
+   "actions": [
+    {
+     "type": "spawn",
+     "target": "o64,o65,o66"
+    },
+    {
+     "type": "shake",
+     "params": {
+      "amount": 0.8
+     }
+    },
+    {
+     "type": "hint",
+     "params": {
+      "text": "Le contretemps : la Sentinelle vous observe et choisit l'heure qui vous contre !",
+      "duration": 3.5
+     }
+    }
+   ],
+   "params": {
+    "phase": 2
+   },
+   "name": "Le contretemps"
+  },
+  {
+   "id": "ev2",
+   "source": "o71",
+   "trigger": "bossPhase",
+   "once": true,
+   "actions": [
+    {
+     "type": "spawn",
+     "target": "o67,o68,o69,o70"
+    },
+    {
+     "type": "shake",
+     "params": {
+      "amount": 1.0
+     }
+    },
+    {
+     "type": "hint",
+     "params": {
+      "text": "Midi : ses aiguilles se rejoignent plus souvent ; tenez toutes les cases sûres !",
+      "duration": 3.5
+     }
+    }
+   ],
+   "params": {
+    "phase": 3
+   },
+   "name": "Midi"
+  },
+  {
+   "id": "ev3",
+   "source": "o71",
+   "trigger": "bossDefeated",
+   "once": true,
+   "actions": [
+    {
+     "type": "hint",
+     "params": {
+      "text": "La Sentinelle est vaincue : le Cadran Central est de nouveau à l'heure.",
+      "duration": 4
+     }
+    },
+    {
+     "type": "shake",
+     "params": {
+      "amount": 0.6
+     }
+    }
+   ],
+   "delay": 1.5,
+   "name": "La Sentinelle vaincue"
+  }
+ ],
+ "intro": {},
+ "outro": {},
+ "metadata": {
+  "generator": "tools/levelgen/raid_horloger.py",
+  "raid": {
+   "branch": "horloger_cadran",
+   "zone": 2,
+   "spawns": {
+    "1": [
+     [
+      144,
+      992
+     ]
+    ],
+    "start": [
+     [
+      160,
+      992
+     ],
+     [
+      224,
+      992
+     ]
+    ],
+    "9": [
+     [
+      160,
+      992
+     ],
+     [
+      224,
+      992
+     ]
+    ]
+   },
+   "passages": [
+    {
+     "id": "p2_1",
+     "to": 1,
+     "rect": [
+      16,
+      928,
+      64,
+      64
+     ],
+     "lock": "",
+     "door": ""
+    }
+   ],
+   "objectives": [
+    {
+     "id": "cadran_sentinelle",
+     "source": "o71",
+     "trigger": "killed"
+    }
+   ],
+   "magma": null,
+   "sealed": null,
+   "arena": {
+    "rect": [
+     992,
+     96,
+     3200,
+     896
+    ],
+    "floor": 992,
+    "door": "",
+    "entry": [
+     1088,
+     992
+    ],
+    "players": 8,
+    "boss": "sentinelle_cadran",
+    "boss_at": [
+     2912,
+     992
+    ]
+   },
+   "gigaboss": {
+    "hpScale": 0.3,
+    "boss": "o71",
+    "name": "La Sentinelle",
+    "objective": "cadran_sentinelle",
+    "routine": "sentinelle",
+    "textured": true,
+    "hpPerPlayer": 0.55,
+    "weakHpPerPlayer": 0.25,
+    "pressurePerPlayer": 0.06,
+    "carapace": [
+     9,
+     9
+    ],
+    "vents": [],
+    "exposed": 8.0,
+    "exposedMult": 2.0,
+    "hours": {
+     "period": [
+      8.0,
+      7.0,
+      6.0
+     ],
+     "warn": 1.6,
+     "first": 5.0
+    },
+    "concepts": {
+     "ronces": {
+      "name": "Les ronces",
+      "width": 112.0,
+      "height": 176.0,
+      "damage": 1.0
+     },
+     "gel": {
+      "name": "Le gel",
+      "radius": 300.0,
+      "slow": 0.5,
+      "seconds": 4.0,
+      "damage": 1.0
+     },
+     "boucle": {
+      "name": "La même heure"
+     },
+     "rebours": {
+      "name": "À rebours",
+      "attack": "rebours"
+     },
+     "memoire": {
+      "name": "La mémoire",
+      "back": 3.0,
+      "width": 128.0,
+      "height": 160.0,
+      "damage": 1.0
+     },
+     "instabilite": {
+      "name": "L'instabilité",
+      "tempo": [
+       1.4,
+       0.6
+      ]
+     }
+    },
+    "observe": {
+     "from": 2,
+     "every": 0.5
+    },
+    "noon": {
+     "name": "Midi",
+     "every": [
+      12,
+      8,
+      6
+     ],
+     "safe": [
+      4,
+      3,
+      3
+     ],
+     "warn": 10.0,
+     "damage": 3.0,
+     "stun": 6.0,
+     "height": 48
+    },
+    "cells": {
+     "x0": 1056,
+     "width": 256,
+     "count": 12
+    },
+    "dial": {
+     "x": 2592,
+     "y": 352,
+     "radius": 208
+    },
+    "hands": "animations/sentinelle_cadran_aiguilles.json",
+    "sweeps": [
+     "balayage",
+     "rebours",
+     "dernier_balayage"
+    ],
+    "weakSpots": [],
+    "weakShare": 0.0,
+    "bare": "Aucun point faible ne sort d'elle : remise à l'heure à midi (toutes les cases sûres tenues), elle est à nu tout entière.",
+    "left": 992,
+    "right": 4192,
+    "floor": 992,
+    "top": 96,
+    "reportEvery": 10.0,
+    "storeys": [
+     992,
+     896,
+     800,
+     704,
+     608
+    ],
+    "fx": "animations/sentinelle_cadran_fx.json",
+    "fallText": "Le Cadran Central se tait : l'aiguille bat de nouveau la seconde.",
+    "goneText": "Le cadran est à l'heure",
+    "summary": "Lisez le chiffre de chaque heure, quittez ses marques, passez derrière ses aiguilles ; à midi, tenez toutes les cases sûres pour la remettre à l'heure."
+   }
+  }
+ },
+ "killY": 1136,
+ "maxPowers": 4
+}
