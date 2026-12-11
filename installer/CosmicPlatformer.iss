@@ -80,6 +80,13 @@ french.KeepSavesHint=Choisissez « Non » pour les conserver.
 english.KeepSavesHint=Choose "No" to keep them.
 french.LanguageNote=Langue du jeu : français (modifiable à tout moment dans Paramètres › Jeu › « Langue / Language »).
 english.LanguageNote=Game language: English (can be changed at any time in Settings › Game › "Langue / Language").
+; 2.142: the game still open (or not responding) while its files must be replaced (PrepareToInstall).
+french.GameStillRunning=Cosmic Platformer est encore ouvert (ou ne répond plus) : ses fichiers ne peuvent pas être remplacés.%n%nVoulez-vous que l'installation ferme le jeu maintenant ? Une partie en cours non sauvegardée serait perdue.
+english.GameStillRunning=Cosmic Platformer is still open (or not responding): its files cannot be replaced.%n%nDo you want Setup to close the game now? An unsaved game in progress would be lost.
+french.GameCloseFirst=Fermez Cosmic Platformer (au besoin avec le Gestionnaire des tâches : Ctrl+Maj+Échap), puis relancez l'installation.
+english.GameCloseFirst=Close Cosmic Platformer (with the Task Manager if needed: Ctrl+Shift+Esc), then run Setup again.
+french.GameCannotClose=Impossible de fermer Cosmic Platformer. Fermez-le avec le Gestionnaire des tâches (Ctrl+Maj+Échap) ou redémarrez l'ordinateur, puis relancez l'installation.
+english.GameCannotClose=Cosmic Platformer could not be closed. Close it with the Task Manager (Ctrl+Shift+Esc) or restart the computer, then run Setup again.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:TaskDesktop}"; GroupDescription: "{cm:GroupShortcuts}"
@@ -136,6 +143,74 @@ begin
   if MemoGroupInfo <> '' then Result := Result + MemoGroupInfo + NewLine + NewLine;
   if MemoTasksInfo <> '' then Result := Result + MemoTasksInfo + NewLine + NewLine;
   Result := Result + CustomMessage('LanguageNote');
+end;
+
+// 2.142: « DeleteFile failed; code 5 » on CosmicPlatformer.exe: the game was still running when the
+// files were copied (it closes itself after launching its installer, but may take a while, or hang).
+// Before copying: wait for it (and cosmic_tas.exe, its TAS child process) to end; if it does not,
+// offer to close it (taskkill), and stop with a clear message rather than failing on a file.
+const
+  GameExe = '{#MyAppExeName}';
+  TasExe = 'cosmic_tas.exe';
+
+function ProcessCount(const ExeName: String): Integer;
+var
+  Locator, Service, Found: Variant;
+begin
+  Result := 0;
+  try
+    Locator := CreateOleObject('WbemScripting.SWbemLocator');
+    Service := Locator.ConnectServer('', 'root\CIMV2', '', '');
+    Found := Service.ExecQuery('SELECT ProcessId FROM Win32_Process WHERE Name = ''' + ExeName + '''');
+    Result := Found.Count;
+  except
+    Result := 0;
+  end;
+end;
+
+function GameRunning(): Boolean;
+begin
+  Result := (ProcessCount(GameExe) > 0) or (ProcessCount(TasExe) > 0);
+end;
+
+function WaitGameClosed(TimeoutMs: Integer): Boolean;
+var
+  Waited: Integer;
+begin
+  Waited := 0;
+  while GameRunning() and (Waited < TimeoutMs) do
+  begin
+    Sleep(250);
+    Waited := Waited + 250;
+  end;
+  Result := not GameRunning();
+end;
+
+procedure CloseGame();
+var
+  ResultCode: Integer;
+begin
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /T /IM ' + GameExe + ' /IM ' + TasExe, '', SW_HIDE,
+       ewWaitUntilTerminated, ResultCode);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  Result := '';
+  // The game closes itself after launching its installer: give it time to finish.
+  if WaitGameClosed(15000) then
+    exit;
+  if not WizardSilent() then
+  begin
+    if MsgBox(CustomMessage('GameStillRunning'), mbConfirmation, MB_YESNO) <> IDYES then
+    begin
+      Result := CustomMessage('GameCloseFirst');
+      exit;
+    end;
+  end;
+  CloseGame();
+  if not WaitGameClosed(10000) then
+    Result := CustomMessage('GameCannotClose');
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
