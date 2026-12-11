@@ -613,6 +613,107 @@ void readZoneV2(const Json& x, ZoneResultRow& row) {
 }
 }  // namespace
 
+const BoardBoss* Board::boss(const std::string& branch) const {
+    for (const BoardBoss& b : bosses)
+        if (b.branch == branch) return &b;
+    return nullptr;
+}
+
+Board parseBoard(const Json& j) {
+    Board b;
+    if (!j.is_object()) return b;
+    b.valid = true;
+    b.raid = jstr(j, "raid");
+    b.clanTag = jstr(j, "clan_tag");
+    b.myGroup = std::max(0, jget<int>(jfield(j, "my", Json()), "group", 0));
+    auto big = [](const Json& x, const char* key) { return std::max<int64_t>(0, jget<int64_t>(x, key, 0)); };
+    auto num = [](const Json& x, const char* key) { return std::max(0, jget<int>(x, key, 0)); };
+    if (const Json groups = jfield(j, "groups", Json()); groups.is_array())
+        for (const Json& g : groups) {
+            if (!g.is_object() || b.groups.size() >= 64) continue;
+            BoardGroup bg;
+            bg.number = num(g, "group");
+            bg.name = jstr(g, "name");
+            bg.mine = jget<bool>(g, "mine", false);
+            if (const Json insts = jfield(g, "instances", Json()); insts.is_array())
+                for (const Json& i : insts) {
+                    if (!i.is_object() || bg.instances.size() >= 16) continue;
+                    BoardInstance bi;
+                    bi.branch = jstr(i, "branch");
+                    bi.zone = num(i, "zone");
+                    bi.players = std::clamp(num(i, "players"), 0, 8);
+                    bi.wiped = jget<bool>(i, "wiped", false);
+                    bi.mine = jget<bool>(i, "mine", false);
+                    if (const Json f = jfield(i, "fight", Json()); f.is_object()) {
+                        bi.fightPhase = std::clamp(num(f, "phase"), 0, 4);
+                        bi.fightFallen = jget<bool>(f, "fallen", false);
+                        if (jfield(f, "fallen_ago", Json()).is_number()) bi.fallenAgo = num(f, "fallen_ago");
+                    }
+                    if (const Json rows = jfield(i, "rows", Json()); rows.is_array())
+                        for (const Json& r : rows) {
+                            if (!r.is_object() || bi.rows.size() >= 32) continue;
+                            BoardRow br;
+                            br.name = jstr(r, "name");
+                            br.me = jget<bool>(r, "me", false);
+                            br.seat = std::clamp(num(r, "seat"), 0, 7);
+                            br.from = static_cast<uint32_t>(num(r, "from"));
+                            if (const Json c = jfield(r, "record", Json()); c.is_object()) {
+                                br.record.known = true;
+                                br.record.damage = big(c, "damage");
+                                br.record.bossDamage = big(c, "boss_damage");
+                                br.record.avoided = big(c, "avoided");
+                                br.record.blocks = num(c, "blocks");
+                                br.record.rescues = num(c, "rescues");
+                                br.record.vents = num(c, "vents");
+                                br.record.weakPoints = num(c, "weak_points");
+                                br.record.objectives = num(c, "objectives");
+                                br.record.ticks = static_cast<uint32_t>(num(c, "ticks"));
+                                br.record.gigaboss = jget<bool>(c, "gigaboss", false);
+                            }
+                            if (const Json z = jfield(r, "zones", Json()); z.is_object()) {
+                                br.zones.known = true;
+                                br.zones.v2 = jget<bool>(z, "v2", false);
+                                br.zones.bossDamage = big(z, "boss_damage");
+                                br.zones.damage = big(z, "damage");
+                                br.zones.miniDamage = big(z, "mini_damage");
+                                br.zones.support = num(z, "support");
+                                br.zones.mechanisms = num(z, "mechanisms");
+                                br.zones.objectives = num(z, "objectives");
+                                br.zones.deaths = num(z, "deaths");
+                                br.zones.revives = num(z, "revives");
+                                br.zones.revived = num(z, "revived");
+                                br.zones.tables = num(z, "tables");
+                            }
+                            for (const Json& m : jfield(r, "missions", Json::array()))
+                                if (m.is_string() && br.missions.size() < 64) br.missions.push_back(m.get<std::string>());
+                            bi.rows.push_back(std::move(br));
+                        }
+                    bg.instances.push_back(std::move(bi));
+                }
+            b.groups.push_back(std::move(bg));
+        }
+    if (const Json bosses = jfield(j, "bosses", Json()); bosses.is_array())
+        for (const Json& x : bosses) {
+            if (!x.is_object() || b.bosses.size() >= 16) continue;
+            BoardBoss bb;
+            bb.branch = jstr(x, "branch");
+            bb.open = jget<bool>(x, "open", true);
+            bb.state = jstr(x, "state");
+            bb.fallen = jget<bool>(x, "fallen", false);
+            if (jfield(x, "fallen_ago", Json()).is_number()) bb.fallenAgo = num(x, "fallen_ago");
+            if (jfield(x, "health", Json()).is_number()) bb.health = std::clamp(jget<int>(x, "health", 0), 0, 10000);
+            if (jfield(x, "phase", Json()).is_number()) bb.phase = std::clamp(jget<int>(x, "phase", 0), 0, 4);
+            if (jfield(x, "repair", Json()).is_number()) bb.repair = std::clamp(jget<int>(x, "repair", 0), 0, 100);
+            bb.groups = num(x, "groups");
+            for (const Json& f : jfield(x, "fights", Json::array())) {
+                if (!f.is_object() || bb.fights.size() >= 64) continue;
+                bb.fights.push_back({jstr(f, "group"), jget<bool>(f, "mine", false), std::clamp(num(f, "phase"), 0, 4), jget<bool>(f, "fallen", false)});
+            }
+            b.bosses.push_back(std::move(bb));
+        }
+    return b;
+}
+
 Results parseResults(const Json& j) {
     Results r;
     if (!j.is_object()) return r;

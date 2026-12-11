@@ -691,6 +691,12 @@
    ]
   },
   {
+   "fr": "1 groupe dans sa branche",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
    "fr": "1 heure",
    "where": [
     "ui/screens/ProjectsScene.cpp"
@@ -2007,6 +2013,12 @@
    "fr": "absent {0} s",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "absent à sa chute",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -3540,6 +3552,12 @@
    "fr": "Alliés relevés en maintenant « Interagir » 2 s près de leur âme.",
    "where": [
     "ui/online/ContribTable.cpp"
+   ]
+  },
+  {
+   "fr": "alliés relevés {0}",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -6849,6 +6867,12 @@
    ]
   },
   {
+   "fr": "au boss {0}",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
    "fr": "Au bout du bras droit, la main de magma se referme.",
    "where": [
     "data/raids/entree_pyroclast.json"
@@ -7626,6 +7650,12 @@
    ]
   },
   {
+   "fr": "Aucun groupe dans sa branche",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
    "fr": "Aucun groupe de votre clan ne joue là : il y a sept groupes, un par branche.",
    "where": [
     "server/src/raidMap.ts"
@@ -7678,6 +7708,12 @@
    "fr": "Aucun joueur de votre clan n'a encore de résultat validé.",
    "where": [
     "ui/screens/RaidWorldScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun joueur n'a encore de chiffres ici.",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -8274,6 +8310,12 @@
    "fr": "Aucun survivant",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "aucun tableau de zone encore",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -10829,6 +10871,12 @@
    "fr": "Bienvenue, Nova !",
    "where": [
     "ui/screens/TutorialScenes.cpp"
+   ]
+  },
+  {
+   "fr": "Bilan du combat (dégâts au boss, points faibles, temps) : pas encore validé",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -13997,6 +14045,12 @@
    ]
   },
   {
+   "fr": "Ce groupe n'a pas encore de chiffres ici.",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
    "fr": "Ce groupe n'a plus de joueur simulé à remplacer : choisissez-en un autre.",
    "where": [
     "server/src/raidTests.ts",
@@ -16962,6 +17016,12 @@
    ]
   },
   {
+   "fr": "Chiffres validés par le serveur (la majorité de chaque groupe), les groupes de votre clan.",
+   "where": [
+    "ui/screens/RaidContribScene.cpp"
+   ]
+  },
+  {
    "fr": "Chili",
    "where": [
     "data/online/countries.json",
@@ -18956,6 +19016,12 @@
    "fr": "Combats",
    "where": [
     "ui/screens/BossStatsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Combats :",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -20961,6 +21027,7 @@
    "fr": "Contributions",
    "where": [
     "saves/RaidHudLayout.cpp",
+    "ui/screens/HorlogerDome.cpp",
     "ui/screens/RaidGameScene.cpp"
    ]
   },
@@ -20974,6 +21041,18 @@
    "fr": "Contributions calculées dans la simulation, les mêmes sur chaque ordinateur de l'instance : dégâts (et au gigaboss), dégâts évités (ses coups esquivés, les coups bloqués par le bouclier), soutien, évents fermés, points faibles brisés, objectifs, temps de participation, présence à sa chute. Le serveur ne retient un tableau que si la majorité de l'instance a envoyé le même, refuse les valeurs impossibles et journalise les menteurs ; tant qu'il attend, le résultat est « en attente de validation ».",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "CONTRIBUTIONS · ASTERION",
+   "where": [
+    "ui/screens/RaidContribScene.cpp"
+   ]
+  },
+  {
+   "fr": "CONTRIBUTIONS · L'HORLOGER",
+   "where": [
+    "ui/screens/RaidContribScene.cpp"
    ]
   },
   {
@@ -22176,6 +22255,12 @@
    "fr": "Coups bloqués au bouclier et alliés relevés.",
    "where": [
     "ui/online/ContribTable.cpp"
+   ]
+  },
+  {
+   "fr": "coups bloqués {0}",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -25752,6 +25837,12 @@
    ]
   },
   {
+   "fr": "Des groupes sont dans sa branche, pas encore dans son antre.",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
    "fr": "Des instances de {0} joueurs au plus : chaque groupe joue la sienne, et tout ce qu'il valide compte pour le même titan.",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
@@ -29139,6 +29230,7 @@
     "game/levels/ObjectTypes.cpp",
     "game/online/Raids.cpp",
     "game/powers/PowerStats.cpp",
+    "ui/online/ContribBoard.cpp",
     "ui/online/ContribTable.cpp",
     "ui/online/RaidHud.cpp"
    ]
@@ -29165,6 +29257,7 @@
   {
    "fr": "Dégâts au boss",
    "where": [
+    "ui/online/ContribBoard.cpp",
     "ui/online/ContribTable.cpp"
    ]
   },
@@ -29372,6 +29465,12 @@
    "fr": "Dégâts reçus étourdi (x, 0 = 1,5)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Dégâts totaux {0}",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -30814,6 +30913,12 @@
    ]
   },
   {
+   "fr": "En attente du serveur.",
+   "where": [
+    "ui/screens/RaidContribScene.cpp"
+   ]
+  },
+  {
    "fr": "en attente · {0}",
    "where": [
     "ui/online/RaidTestGuests.cpp"
@@ -30910,6 +31015,12 @@
    ]
   },
   {
+   "fr": "En combat",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
    "fr": "En combat : {0} groupes · {1} joueurs · {2} clans",
    "where": [
     "ui/screens/RaidTitanScene.cpp"
@@ -30925,6 +31036,12 @@
    "fr": "en combat · Vestiaire",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "En combat · vie inconnue",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -31216,6 +31333,12 @@
     "ui/screens/HudEditorScene.cpp",
     "ui/screens/RaidGameScene.cpp",
     "ui/screens/RaidRosterScene.cpp"
+   ]
+  },
+  {
+   "fr": "en jeu {0}",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -31775,9 +31898,21 @@
    ]
   },
   {
+   "fr": "Endormi",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
    "fr": "endormi",
    "where": [
     "game/raid/Horloger.cpp"
+   ]
+  },
+  {
+   "fr": "Endormi · monde réparé à {0} %",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -34889,6 +35024,12 @@
    ]
   },
   {
+   "fr": "Fermé",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
    "fr": "fermé",
    "where": [
     "ui/screens/HorlogerDome.cpp",
@@ -34911,6 +35052,18 @@
    "fr": "fermé tant que les sept Gigaboss ne sont pas tombés ({0} / 7)",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Fermé tant que les sept Gigaboss ne sont pas tombés ({0} / 7).",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
+   "fr": "Fermé tant que les sept Gigaboss ne sont pas tombés.",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -37862,6 +38015,7 @@
     "game/online/RaidRecap.cpp",
     "game/online/Raids.cpp",
     "game/raid/RaidBranch.cpp",
+    "ui/online/ContribBoard.cpp",
     "ui/screens/AdminRaids.cpp",
     "ui/screens/RaidBranchScene.cpp",
     "ui/screens/RaidGameScene.cpp",
@@ -39487,6 +39641,7 @@
     "editors/level_editor/LevelEditorPanels.cpp",
     "game/online/RaidRecap.cpp",
     "game/raid/RaidChat.cpp",
+    "ui/online/ContribBoard.cpp",
     "ui/online/RaidHud.cpp",
     "ui/online/RaidMenu.cpp",
     "ui/screens/CoopGameScene.cpp",
@@ -40417,6 +40572,12 @@
    "where": [
     "editors/level_editor/LevelEditorPanels.cpp",
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Haut / Bas : choisir · Gauche / Droite : changer le groupe, le tri ou le boss · Échap / B : retour",
+   "where": [
+    "ui/screens/RaidContribScene.cpp"
    ]
   },
   {
@@ -41875,6 +42036,12 @@
    ]
   },
   {
+   "fr": "Il dort tant que son monde n'est pas réparé.",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
    "fr": "Il efface des secondes ; ses {0} mains rongent les mécanismes que l'Horloger retient",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -42188,6 +42355,12 @@
    ]
   },
   {
+   "fr": "il y a moins d'une minute",
+   "where": [
+    "ui/screens/RaidContribScene.cpp"
+   ]
+  },
+  {
    "fr": "Il y a très longtemps, au centre de Kepler-Voss, brillait une toute jeune étoile. Elle s'appelait Lyse.",
    "where": [
     "data/stories/singularis.json"
@@ -42201,6 +42374,18 @@
    ]
   },
   {
+   "fr": "il y a {0} h 0{1}",
+   "where": [
+    "ui/screens/RaidContribScene.cpp"
+   ]
+  },
+  {
+   "fr": "il y a {0} h {1}",
+   "where": [
+    "ui/screens/RaidContribScene.cpp"
+   ]
+  },
+  {
    "fr": "il y a {0} j",
    "where": [
     "game/online/Raids.cpp",
@@ -42211,7 +42396,8 @@
    "fr": "il y a {0} min",
    "where": [
     "game/online/Raids.cpp",
-    "ui/online/OnlineWidgets.cpp"
+    "ui/online/OnlineWidgets.cpp",
+    "ui/screens/RaidContribScene.cpp"
    ]
   },
   {
@@ -42904,6 +43090,7 @@
   {
    "fr": "Inconnu",
    "where": [
+    "ui/online/ContribBoard.cpp",
     "ui/screens/CollectionScene.cpp"
    ]
   },
@@ -42917,6 +43104,12 @@
    "fr": "inconnu de cette version du jeu",
    "where": [
     "ui/screens/AdminCalendar.cpp"
+   ]
+  },
+  {
+   "fr": "Inconnu sur cet ordinateur",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -44328,6 +44521,7 @@
    "fr": "Joueur",
    "where": [
     "game/coop/CoopRelay.cpp",
+    "ui/online/ContribBoard.cpp",
     "ui/online/ContribTable.cpp",
     "ui/online/OnlineWidgets.cpp",
     "ui/online/RaidHud.cpp",
@@ -44444,6 +44638,7 @@
   {
    "fr": "Joueur parti (place {0})",
    "where": [
+    "ui/online/ContribBoard.cpp",
     "ui/screens/RaidGameScene.cpp"
    ]
   },
@@ -46256,7 +46451,8 @@
     "data/raids/horloger/horloger.json",
     "data/raids/horloger/montee/zone_2.json",
     "game/raid/InnommeRoutine.cpp",
-    "game/raid/bots/TacticInnomme.cpp"
+    "game/raid/bots/TacticInnomme.cpp",
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -49212,6 +49408,12 @@
    ]
   },
   {
+   "fr": "La vie la plus basse des groupes dans son antre (chacun combat le sien).",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
    "fr": "La voûte crânienne, verrouillée par les deux yeux. Sa garde défend l'antre de Skullmaw. Une longue expédition sur trois étages : embuscades géantes, écluses et monte-charge à plusieurs.",
    "where": [
     "data/raids/asterion/crane/zone_7.json"
@@ -50955,7 +51157,8 @@
   {
    "fr": "Le Dôme",
    "where": [
-    "data/raids/horloger_body.json"
+    "data/raids/horloger_body.json",
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -54624,6 +54827,18 @@
    ]
   },
   {
+   "fr": "Les autres groupes : en attente du serveur.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Les autres groupes : {0}.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Les avis des joueurs : la note moyenne et le nombre d'avis sur les cartes de CLANS › RAIDS et sur la fiche de chaque événement ; la liste des avis (auteur, étoiles, date, texte) défile, le vôtre en tête avec « Modifier ». Les étoiles se choisissent aux flèches, au stick ou à la souris, le commentaire se tape comme ailleurs (Ctrl+C / Ctrl+V).",
    "where": [
     "data/news/changelog.json"
@@ -55583,6 +55798,12 @@
    "fr": "Les miroirs sont au sol aux deux bouts de l'arène et sur deux corniches hautes : le groupe se sépare. Le nombre de miroirs à tenir suit les joueurs en jeu.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Les missions et les zones des six mondes : chaque joueur, tous ses mondes additionnés.",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -60088,6 +60309,18 @@
    ]
   },
   {
+   "fr": "Missions",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
+   "fr": "Missions :",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
    "fr": "Missions {0} / {1}",
    "where": [
     "ui/online/HorlogerView.cpp"
@@ -60598,6 +60831,12 @@
    "fr": "Mon compte et son ordinateur (connexion refusée ailleurs…)",
    "where": [
     "ui/screens/NotificationsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Mon groupe",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -61281,6 +61520,7 @@
    "fr": "Morts",
    "where": [
     "game/online/RaidRecap.cpp",
+    "ui/online/ContribBoard.cpp",
     "ui/online/ContribTable.cpp",
     "ui/screens/AdminTasCurve.cpp",
     "ui/screens/ResultsScene.cpp",
@@ -61311,6 +61551,12 @@
    "fr": "morts du replay ({0}) ≠ record ({1})",
    "where": [
     "server/src/replay.ts"
+   ]
+  },
+  {
+   "fr": "morts et réanimations : non comptées dans ces anciens tableaux",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -61783,6 +62029,7 @@
    "where": [
     "data/raids/horloger_sheets.json",
     "game/online/RaidRecap.cpp",
+    "ui/online/ContribBoard.cpp",
     "ui/online/ContribTable.cpp",
     "ui/online/RaidHud.cpp",
     "ui/screens/RaidSheetsScene.cpp"
@@ -64871,6 +65118,7 @@
    "where": [
     "game/online/RaidRecap.cpp",
     "game/online/Raids.cpp",
+    "ui/online/ContribBoard.cpp",
     "ui/online/ContribTable.cpp",
     "ui/online/RaidHud.cpp",
     "ui/screens/RaidBranchScene.cpp",
@@ -67888,6 +68136,12 @@
    ]
   },
   {
+   "fr": "Pas atteint",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
    "fr": "pas compris",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -68179,6 +68433,12 @@
    "fr": "Pas encore assez d'images mesurées : réessayez dans un instant.",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Pas encore atteint",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -69961,6 +70221,12 @@
    ]
   },
   {
+   "fr": "Personne ne l'a encore combattu.",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
    "fr": "Personne ne peut exclure le chef du clan.",
    "where": [
     "server/src/clans.ts"
@@ -70234,6 +70500,7 @@
     "game/enemies/BossAttackSheet.cpp",
     "game/online/RaidRecap.cpp",
     "game/raid/RaidSheets.cpp",
+    "ui/online/ContribBoard.cpp",
     "ui/screens/BossAttackPreview.cpp",
     "ui/screens/BossStatsScene.cpp",
     "ui/screens/GameScene.cpp",
@@ -70313,6 +70580,12 @@
    "fr": "phase {0} : {1} s",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
+   ]
+  },
+  {
+   "fr": "Phase {0} · vie exacte inconnue",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -72686,6 +72959,7 @@
   {
    "fr": "Points faibles",
    "where": [
+    "ui/online/ContribBoard.cpp",
     "ui/screens/RaidSheetsScene.cpp"
    ]
   },
@@ -74939,6 +75213,12 @@
    ]
   },
   {
+   "fr": "présent à sa chute",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
    "fr": "présent à une chute",
    "where": [
     "game/online/Raids.cpp"
@@ -76650,6 +76930,7 @@
   {
    "fr": "Raid entier",
    "where": [
+    "ui/online/ContribBoard.cpp",
     "ui/online/ContribTable.cpp"
    ]
   },
@@ -78177,6 +78458,7 @@
   {
    "fr": "record",
    "where": [
+    "game/online/Raids.cpp",
     "game/progression/NewsCenter.cpp",
     "ui/screens/AdminTas.cpp",
     "ui/screens/GhostSetupScene.cpp",
@@ -80566,6 +80848,12 @@
    ]
   },
   {
+   "fr": "Repoussé",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
    "fr": "repoussé",
    "where": [
     "game/raid/Horloger.cpp",
@@ -81077,6 +81365,7 @@
     "ui/screens/LoadingScreen.cpp",
     "ui/screens/OnlineAccountScene.cpp",
     "ui/screens/PowerGuideScene.cpp",
+    "ui/screens/RaidContribScene.cpp",
     "ui/screens/RaidEventScene.cpp",
     "ui/screens/RaidGameScene.cpp",
     "ui/screens/RaidTestInviteScene.cpp",
@@ -82560,7 +82849,8 @@
    "fr": "Réanimations",
    "where": [
     "game/content/AssetCatalog.cpp",
-    "game/online/RaidRecap.cpp"
+    "game/online/RaidRecap.cpp",
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -82659,6 +82949,12 @@
    "fr": "Réanimez-moi !",
    "where": [
     "game/raid/RaidChat.cpp"
+   ]
+  },
+  {
+   "fr": "réanimé {0} fois",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -83200,6 +83496,18 @@
    "fr": "Réparation : {0} % ({1} / {2} missions)",
    "where": [
     "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "Réparation des mondes inconnue ici",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
+   "fr": "Réparation des six mondes",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -84498,6 +84806,12 @@
    ]
   },
   {
+   "fr": "Sa vie dans votre instance (chaque groupe combat le sien).",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
    "fr": "Sa vie est partagée : chaque instance joue sa propre partie, mais ce qu'elle arrache au Cœur (validé par le consensus de ses joueurs) s'additionne sur le serveur à celui de toutes les autres, et chaque groupe voit la part des autres lui être retirée au même instant sur tous ses écrans. Il tombe pour tous quand sa vie partagée est éteinte : la victoire est validée par le serveur, une seule fois, même si deux groupes portent le dernier coup ensemble.",
    "where": [
     "data/news/changelog.json"
@@ -85491,7 +85805,8 @@
   {
    "fr": "Scellé",
    "where": [
-    "game/online/RaidRecap.cpp"
+    "game/online/RaidRecap.cpp",
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -85501,6 +85816,24 @@
     "game/raid/Horloger.cpp",
     "ui/screens/RaidGameScene.cpp",
     "ui/screens/RaidTitanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Scellé tant que les six gardiens ne sont pas tombés ({0} / 6).",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
+   "fr": "Scellé tant que les six gardiens ne sont pas tombés ({0} / {1}).",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
+   "fr": "Scellé tant que les six gardiens ne sont pas tombés.",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -86472,13 +86805,20 @@
    "fr": "serveur injoignable",
    "where": [
     "game/coop/CoopTransport.cpp",
-    "game/tas/TasTraining.cpp"
+    "game/tas/TasTraining.cpp",
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
    "fr": "Serveur injoignable : réessayez plus tard.",
    "where": [
     "ui/screens/AdminBackups.cpp"
+   ]
+  },
+  {
+   "fr": "Serveur injoignable pour l'instant.",
+   "where": [
+    "ui/screens/RaidContribScene.cpp"
    ]
   },
   {
@@ -89099,6 +89439,7 @@
    "where": [
     "game/online/RaidRecap.cpp",
     "game/online/Raids.cpp",
+    "ui/online/ContribBoard.cpp",
     "ui/online/ContribTable.cpp",
     "ui/online/RaidHud.cpp"
    ]
@@ -93772,6 +94113,30 @@
    ]
   },
   {
+   "fr": "Test local : les mondes et leurs gardiens de cette session, sans chiffres de joueurs ici.",
+   "where": [
+    "ui/screens/RaidContribScene.cpp"
+   ]
+  },
+  {
+   "fr": "Test local : les numéros des joueurs se lisent dans la pause d'un monde (rien n'est envoyé au serveur).",
+   "where": [
+    "ui/screens/RaidContribScene.cpp"
+   ]
+  },
+  {
+   "fr": "Test local : seule votre instance est simulée, sa vie partagée ne se lit que dans son arène.",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
+   "fr": "Test local : seule votre instance est simulée.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Test local : vous et vos joueurs simulés, rien n'est envoyé",
    "where": [
     "ui/screens/HorlogerDome.cpp"
@@ -96285,6 +96650,7 @@
   {
    "fr": "Tri",
    "where": [
+    "ui/online/ContribBoard.cpp",
     "ui/screens/OnlineLevelsScene.cpp"
    ]
   },
@@ -99431,9 +99797,27 @@
    ]
   },
   {
+   "fr": "Une seule vie pour tous les groupes : celle que votre partie simule, avec la part des autres.",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
+   "fr": "Une seule vie pour tous les groupes : chaque instance en ôte sa part.",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
    "fr": "une seule vie pour tous les groupes, chacun dans son instance",
    "where": [
     "ui/online/ContribTable.cpp"
+   ]
+  },
+  {
+   "fr": "Une seule vie pour tous les groupes, validée par le serveur.",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -100853,6 +101237,7 @@
    "fr": "Vaincu",
    "where": [
     "game/online/RaidRecap.cpp",
+    "ui/online/ContribBoard.cpp",
     "ui/online/ContribTable.cpp"
    ]
   },
@@ -102033,6 +102418,12 @@
    ]
   },
   {
+   "fr": "Vie exacte inconnue : le serveur ne valide que les phases de chaque combat.",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
    "fr": "Vie partagée du Cœur",
    "where": [
     "saves/RaidHudLayout.cpp"
@@ -103170,6 +103561,18 @@
    ]
   },
   {
+   "fr": "Votre groupe",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Votre groupe (test)",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "votre groupe 8,1 % · les autres groupes 28,7 % · parties du titan tombées 5 / 7",
    "where": [
     "ui/screens/HudEditorScene.cpp"
@@ -103242,6 +103645,12 @@
    ]
   },
   {
+   "fr": "Votre groupe est dans sa branche, pas encore dans son antre : sa vie se lit dans l'antre.",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
    "fr": "Votre groupe joue la branche {0} : chaque groupe joue la sienne, jamais une autre.",
    "where": [
     "server/src/raidMap.ts"
@@ -103287,6 +103696,12 @@
    "fr": "Votre identité publique dans les classements",
    "where": [
     "ui/screens/OnlineAccountScene.cpp"
+   ]
+  },
+  {
+   "fr": "Votre instance : comptée par la simulation (les mêmes chiffres sur tous les jeux du groupe). Les autres groupes : validés par le serveur.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -105818,6 +106233,12 @@
    ]
   },
   {
+   "fr": "{0} / {1} mondes réparés",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
    "fr": "{0} / {1} niveaux terminés",
    "where": [
     "ui/screens/PlanetMapScene.cpp"
@@ -105857,6 +106278,12 @@
    "fr": "{0} / {1} récompenses",
    "where": [
     "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} / {1} réparés",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -108089,6 +108516,12 @@
     "game/online/RaidRecap.cpp",
     "ui/screens/ClanRaids.cpp",
     "ui/screens/RaidTitanScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} groupes dans sa branche",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -110630,6 +111063,12 @@
    ]
   },
   {
+   "fr": "{0} · phase {1}",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
    "fr": "{0} · phase {1} / 3",
    "where": [
     "game/online/Raids.cpp"
@@ -110812,7 +111251,8 @@
   {
    "fr": "{0} · vaincu",
    "where": [
-    "game/online/Raids.cpp"
+    "game/online/Raids.cpp",
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -115054,6 +115494,12 @@
    ]
   },
   {
+   "fr": "évents fermés {0}",
+   "where": [
+    "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
    "fr": "évents impossibles",
    "where": [
     "server/src/raidZones.ts"
@@ -115069,6 +115515,12 @@
    "fr": "Éviter",
    "where": [
     "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "évités {0}",
+   "where": [
+    "ui/online/ContribBoard.cpp"
    ]
   },
   {
@@ -115123,6 +115575,7 @@
   {
    "fr": "Événement introuvable.",
    "where": [
+    "server/src/raidContributions.ts",
     "server/src/raidHorloger.ts",
     "server/src/raidMap.ts",
     "server/src/raidWipe.ts",

@@ -121,6 +121,10 @@ private:
     uint32_t seed_ = 12345u;
 };
 
+/// The Dôme's emblem in `box` (the pause's « Contributions »: its tile): two of its gears turning, meshed (the films' pixel
+/// art, animated by `t`), tinted `tint`.
+void drawEmblem(Renderer& r, ResourceManager& res, const Rect& box, float t, Color tint);
+
 /// Every sheet and the clips the Dôme draws (tests: each exists in its sheet), and its single textures.
 const std::vector<std::pair<std::string, std::vector<std::string>>>& clipsUsed();
 const std::vector<std::string>& texturesUsed();

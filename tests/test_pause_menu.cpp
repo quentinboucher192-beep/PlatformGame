@@ -643,7 +643,7 @@ TEST_CASE("pause menu (2.113): a team online — the game goes on (banner, no RE
         }
 }
 
-TEST_CASE("pause menu (2.113): a raid — « Groupe » (its players, « Menu du raid »), « Carte » (the zone), « Réglages »") {
+TEST_CASE("pause menu (2.113): a raid — « Groupe » (its players, « Menu du raid »), « Contributions » (2.142), « Carte » (the zone), « Réglages »") {
     for (auto [w, h] : {std::pair{1280, 720}, std::pair{1920, 1080}})
         for (Language lang : {Language::French, Language::English}) {
             Rig rig(w, h, lang);
@@ -663,7 +663,7 @@ TEST_CASE("pause menu (2.113): a raid — « Groupe » (its players, « Menu du 
             CHECK(ui.navigable("raidgame/pause/quit"));
             CHECK(!ui.navigable("raidgame/pause/restart"));
             std::set<std::string> english;
-            everyTab(rig, "raidgame/pause", "raid", 3, lang == Language::English ? &english : nullptr);
+            everyTab(rig, "raidgame/pause", "raid", 4, lang == Language::English ? &english : nullptr);
             walk(rig, "raidgame/pause");
             rig.press(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE, 4);
             CHECK(!ui.navigable("raidgame/pause/resume"));

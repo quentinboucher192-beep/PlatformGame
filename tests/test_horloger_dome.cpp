@@ -306,6 +306,9 @@ TEST_CASE("horloger Dôme art: its labels, its list and its card never overlap, 
                     // The stage: inside the screen, beside the panel, under the title and its note, over the keys.
                     CHECK(inside(l.stage, screen));
                     CHECK(!overlaps(l.stage, l.panel) && !overlaps(l.stage, l.title) && !overlaps(l.stage, l.note) && !overlaps(l.stage, l.keys));
+                    // 2.142: « Contributions » at the title's right, over nothing.
+                    CHECK(l.contrib.w > 0.0f && inside(l.contrib, screen));
+                    CHECK(!overlaps(l.contrib, l.title) && !overlaps(l.contrib, l.note) && !overlaps(l.contrib, l.stage) && !overlaps(l.contrib, l.panel));
                     CHECK(std::abs(l.stage.w / l.stage.h - domeart::kStageW / domeart::kStageH) < 0.01f);
                     // Its labels: inside it, never one over another, the centre's inside the centre.
                     std::vector<Rect> plates = l.labels;

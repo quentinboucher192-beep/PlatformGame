@@ -34,7 +34,8 @@
 # règles de coopération 5 : réanimé avec tous ses cœurs, une tablette qui ne bloque plus le groupe, les touches depuis la pause,
 # sa propre vue au retour en jeu, le tableau des contributions du raid simulé vérifié (titan 18, §46) ;
 # les marques des gigaboss en textures : zones, sceaux, rayons, cône, cisailles, cadran, flèche, plaques (§47) ;
-# la barre de vie flottante des boss d'embuscade, un écran qui ne tremble que pour soi (2.129, §48)
+# la barre de vie flottante des boss d'embuscade, un écran qui ne tremble que pour soi (2.129, §48) ;
+# le tableau des contributions par boss, dans la pause de chaque raid (§52)
 
 # phase 5 : les événements mondiaux (2.69, §14) ; les raids tels qu'on les teste et qu'on les joue (2.72, §16)
 
@@ -1959,7 +1960,8 @@ passage (l'état de la branche) sans arrêter votre embuscade : on passait à c�
   touches. Tout est mesuré (`contrib::layout`), en français et en anglais, de 1280 × 720 à 1920 × 1080.
 * **Où** : menu du raid › « Zones terminées » › « Tableau des contributions » (Entrée / A), et Résultats du raid › « Tableaux des
   zones » › « Tableau détaillé » (les tableaux validés des groupes de votre clan ; `raid_totals` pour « Raid entier »). Les tableaux
-  d'avant la 2.78 restent lisibles : leurs chiffres absents s'affichent « — ».
+  d'avant la 2.78 restent lisibles : leurs chiffres absents s'affichent « — ». Pendant la partie, boss par boss : l'onglet
+  « Contributions » de la pause (§52).
 
 ### Coût de plusieurs zones à la fois (mesuré, `tests/test_raid_zones.cpp`, Release, sans affichage)
 
@@ -4981,6 +4983,62 @@ Pyroclast tient la zone 1 440 pas (le joueur ne bouge pas, le gigaboss attend, a
 commence (son premier rapport jamais avant la fin) ; jamais une deuxième fois ; aucune attente dans une instance commencée
 dans l'arène ; deux simulations identiques gardent la même empreinte. `server/test/raidEntryFilms.test.ts` : le refus avant
 la fin, l'accord après, la reprise dans l'arène.
+
+## 52. Le tableau des contributions par boss : l'onglet « Contributions » de la pause
+
+La pause d'un raid a quatre onglets : « Groupe », **« Contributions »**, « Carte », « Réglages » — dans chaque mode : le vrai
+raid en ligne, le test d'un administrateur (« Une zone »), « Simuler un raid complet », Asterion comme l'Horloger. Le Dôme de
+l'Horloger a le même tableau en plein écran, par son bouton « Contributions » à droite du titre ([HORLOGER.md](HORLOGER.md)).
+Code : `ui/online/ContribBoard` (le modèle et son dessin), `ui/screens/RaidGameScene.cpp` (`boardModel`),
+`ui/screens/RaidContribScene` (le Dôme). Affichage seul : rien ne touche une partie, aucune empreinte ne change.
+
+* **Une entrée par boss** : Asterion, ses sept Gigaboss puis le Cœur ; l'Horloger, **le Dôme** (la réparation des six mondes,
+  les missions de chaque joueur, tous ses mondes additionnés), les six gardiens, puis l'Innommé. Chaque boss avec **son sprite
+  animé** (celui du bestiaire, `drawCreature`, comme les fiches des raids ; le Dôme : ses deux engrenages qui tournent), son nom,
+  sa partie ou son monde et **sa vie** : sa barre et sa phase quand on la connaît vraiment, « Vaincu » et quand (l'heure du
+  raid, ou « il y a 12 min » d'après le serveur), « Pas encore atteint », « Endormi » (son monde pas encore réparé, à combien),
+  « Scellé » / « Fermé ».
+* **Les groupes** : « Raid entier », chaque groupe par son nom, « Mon groupe ». **Les chiffres de chaque joueur** dans le boss
+  choisi : dégâts au boss (et sa part du total), points faibles, mécanismes (les évents sans tableau de zone), soutien (coups
+  bloqués et alliés relevés), morts, réanimations, objectifs ; le Dôme : missions, objectifs, mécanismes, dégâts, morts,
+  réanimations. Tri par n'importe quelle colonne (son choix, ou un clic sur l'en-tête) ; sous le tableau, le détail du joueur
+  choisi (dégâts totaux, évités, coups bloqués, alliés relevés, évents fermés, temps en jeu, présent ou non à la chute, mini-boss,
+  fois réanimé, missions). Un chiffre que personne ne connaît s'écrit « — » et la ligne dit pourquoi ; rien n'est inventé.
+* **D'où viennent les chiffres** :
+  * *Votre instance* : la simulation de votre partie (`raid::Contributions`, les mêmes chiffres sur tous les jeux du groupe), sa
+    vie exacte (l'antre du gigaboss : sa vie et sa phase ; le Cœur et les gardiens : la vie partagée que reçoit votre partie).
+  * *Test d'un administrateur* : votre instance seule (« Votre groupe (test) ») ; l'Horloger : l'état des mondes de la session.
+  * *Raid simulé* : tous les groupes (leurs passages dans d'autres branches compris : `RaidSimulation::Stint`), la vie de chaque
+    partie (la plus basse des groupes dans un antre d'Asterion ; la vie partagée du Cœur et des gardiens) et l'heure de sa chute
+    (`RaidSimulation::fellAt`, affichage seul, hors empreinte).
+  * *En ligne*, les autres groupes de votre clan : **`GET /api/v1/raids/events/{id}/contributions`**
+    (`server/src/raidContributions.ts`, sans migration ni écriture), toutes les 10 s pendant que l'onglet est ouvert. Il ne
+    renvoie que ce que le serveur a validé : les tableaux acceptés par la majorité de chaque instance (`raid_contributions`,
+    `raid_zone_contributions` additionnés par siège), les missions faites (`horloger_mission_players`), les combats de chaque
+    groupe (`raid_gigaboss_fights` : sa meilleure phase, vaincu ou non), la chute de chaque boss et depuis quand
+    (`raid_branch_objectives`, `horloger_boss_falls`), la vie partagée du Cœur (`heartStatusOf`) et des gardiens et de
+    l'Innommé (`horloger_boss_damage`), la réparation de chaque monde. Les joueurs des **autres clans** restent privés (comme
+    leurs tableaux dans les Résultats) ; leurs combats (nom du groupe, phase) sont publics. Le serveur ne connaît jamais la vie
+    d'un Gigaboss d'Asterion (chaque instance combat le sien) : seulement les phases, et le tableau le dit. Un joueur parti dont
+    le serveur ne connaît pas le nom : « Joueur parti (place 3) ». Ni inscrit ni membre d'un clan inscrit : 404.
+* **Les touches** : les choix (groupe, tri, boss) sont des arrêts de la pause comme les autres ; Haut / Bas passent de l'un à
+  l'autre puis aux lignes des joueurs (la liste défile vers le joueur choisi) ; Gauche / Droite (flèches, croix, stick) changent
+  le choix ; Q / E, LB / RB changent d'onglet ; la souris : les flèches ‹ › d'un choix, une vignette de boss, un en-tête de
+  colonne, une ligne (son détail au survol).
+* **Mesuré** : le panneau de la pause reste fixe ; le tableau prend la place que la pause lui donne (`PauseMenu::take`) ; chaque
+  texte est mesuré et raccourci à sa place (vignettes, barre de vie, note d'une ligne, en-têtes, colonnes, deux lignes de détail),
+  en français et en anglais, en 1280 × 720 et 1920 × 1080.
+
+### Tests
+
+`tests/test_contrib_board.cpp` : les huit entrées de chaque raid et leur sprite (un ennemi du bestiaire) ; la réponse du serveur
+d'Asterion (« Mon groupe », l'instance jouée ici jamais comptée deux fois, un boss vaincu il y a 3 min, une phase seule sans vie
+inventée, « Pas encore atteint », le Cœur fermé, chaque colonne et ses « — », le tri, chaque groupe) et de l'Horloger (le Dôme et
+ses missions, une vie partagée à 70 %, un gardien endormi, un autre tombé, l'Innommé scellé) ; le test local du Dôme ; l'onglet
+dans la pause d'un test d'Asterion et de l'Horloger (les choix et les boss au clavier et à la manette, aucun texte sur un autre ni
+hors du panneau) et dans un raid simulé (tous ses groupes) ; le bouton du Dôme. `tests/test_pause_menu.cpp` : les quatre onglets
+de la pause d'un raid, en français et en anglais. `server/test/raidContributions.test.ts` : ce que voit un membre du clan, ce
+qui reste privé, 404 pour un inconnu.
 
 ---
 

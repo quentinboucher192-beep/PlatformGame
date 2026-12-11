@@ -15,6 +15,7 @@
 #include "game/raid/RaidBranch.h"
 #include "ui/online/RaidWidgets.h"
 #include "ui/screens/DomeArt.h"
+#include "ui/screens/RaidContribScene.h"
 #include "ui/screens/RaidMarkArt.h"
 
 namespace cosmic {
@@ -111,6 +112,10 @@ Layout layout(UIContext& ui, const raid::DomeState& d, int selected, float W, fl
     Layout l;
     const float pad = ui.s(16);
     l.title = {pad, pad, W * 0.6f - pad, ui.s(34)};
+    // 2.142: « Contributions » at the title's right (the title keeps the rest, never under it).
+    const float cw = std::min(textW(ui, "Contributions", 16.0f, FontFace::Bold) + ui.s(36), l.title.w * 0.4f);
+    l.contrib = {l.title.right() - cw, l.title.y, cw, l.title.h};
+    l.title.w = std::max(0.0f, l.title.w - cw - ui.s(12));
     l.note = {pad, l.title.bottom() + ui.s(2), W * 0.6f - pad, ui.s(20)};
     l.keys = {pad, H - pad - ui.s(22), W - pad * 2, ui.s(22)};
     // The stage (the maquette's 888 × 740 units): the left part of the screen, under the title, over the keys.
@@ -217,6 +222,17 @@ public:
         selected_ = std::clamp(selected_, 0, horlogerdome::coreIndex(state_));  // the worlds, then the centre
         const horlogerdome::Layout l = horlogerdome::layout(ui, state_, selected_, W, H);
         fit(ui, "L'HORLOGER · LE DÔME", {l.title.x, l.title.center().y}, 28, l.title.w, kGold, FontFace::Bold);
+        {
+            // 2.142: every boss of the raid, every group of the clan, each player's numbers (ui/screens/RaidContribScene).
+            UIContext::ButtonStyle cs;
+            cs.fontSize = ui.fitFont("Contributions", FontFace::Bold, 16, l.contrib.w - ui.s(16));
+            if (ui.button("contrib", l.contrib, "Contributions", cs)) {
+                RaidContribSetup c;
+                c.eventId = setup_.eventId;
+                c.raid = "horloger";
+                g_.app.pushScene(makeRaidContributions(g_, c));
+            }
+        }
         fit(ui, note(), {l.note.x, l.note.center().y}, 14, l.note.w, kDim);
         pickOnDial(l);
         stage_.draw(ui, g_.app.resources(), l, state_, selected_, clock_);

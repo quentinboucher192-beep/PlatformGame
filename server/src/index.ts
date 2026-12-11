@@ -20,6 +20,7 @@ import * as campaign from "./campaign";
 import * as clans from "./clans";
 import * as raids from "./raids";
 import * as raidHorloger from "./raidHorloger";
+import * as raidContributions from "./raidContributions";
 import * as raidZones from "./raidZones";
 import * as raidRewards from "./raidRewards";
 import * as raidMap from "./raidMap";
@@ -333,6 +334,8 @@ route("POST", `${V}/raid-tests/{testId}/decline`, (ctx) => raidTests.decline(ctx
 route("GET", `${V}/raid-tests/{testId}/socket`, (ctx) => raidTests.socket(ctx));
 // 2.68 (phase 3): the results of an event (validated tables only) and the rewards to claim.
 route("GET", `${V}/raids/events/{eventId}/results`, (ctx) => raidZones.eventResults(ctx));
+// The « Contributions » of the raid being played (raidContributions.ts): my clan's groups, every boss (validated data only).
+route("GET", `${V}/raids/events/{eventId}/contributions`, (ctx) => raidContributions.eventContributions(ctx));
 route("POST", `${V}/raids/rewards/claim`, (ctx) => raidRewards.claim(ctx));
 // Phase 4 (raidMap.ts, 2.68): the whole titan (seven branches, the links between them), each branch's map,
 // the placement of the players (8 per instance, up to 50 per clan) and its tools for the raid leader.

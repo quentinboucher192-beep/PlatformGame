@@ -28,6 +28,11 @@ administrateurs** tant qu'il n'était pas complet ; depuis la 2.135, un administ
    Clavier (flèches, Entrée, Échap), manette (stick, A, B) et souris ; chaque texte est mesuré (`fit`, `elide`).
    Depuis le §23, le Dôme est un **mécanisme vivant** dessiné en textures et animations (rouages, balancier, aiguilles,
    six portails animés, la Montée au centre) et la liste des mondes se tient à côté de lui.
+   Son bouton **« Contributions »**, à droite du titre, ouvre le tableau des contributions par boss en plein écran
+   (`ui/screens/RaidContribScene`, [RAIDS.md §52](RAIDS.md#52-le-tableau-des-contributions-par-boss--longlet--contributions--de-la-pause)) :
+   le Dôme (la réparation des six mondes, les missions de chaque joueur), chaque gardien et l'Innommé (sprite animé, vie partagée,
+   endormi, tombé et depuis quand, scellé), les groupes de votre clan, « Mon groupe ». Le même tableau est l'onglet
+   « Contributions » de la pause d'un monde.
 2. **Entrer dans un monde** : chaque groupe a **sa propre copie** du monde (son instance de 8) ; plusieurs groupes peuvent
    partager un monde, son état de réparation est **commun** à tous.
 3. **Le monde** : une immense carte de **5 étages × 5 secteurs** (§2), ses embuscades de mini-boss, ses barrages, ses
@@ -116,7 +121,9 @@ joueurs passent par leurs entrées (`InputFrame`) : Interagir prend une pièce, 
 Une mission faite : son objectif (le bit de la mission dans l'état du monde), son alerte (« MISSION · … : accomplie ·
 réparation 54 % »), la contribution de **chaque joueur qui y a pris part** (les porteurs de ses pièces, ceux qui ont remonté
 ses clés, ceux de ses plaques et de son levier, ses défenseurs), et son **rapport « mission »** au serveur avec ses sièges.
-Le tableau des contributions liste, sous la ligne d'un joueur ouverte, **les missions auxquelles il a pris part**.
+Le tableau des contributions liste, sous la ligne d'un joueur ouverte, **les missions auxquelles il a pris part** ; l'onglet
+« Contributions » de la pause et le bouton du Dôme les comptent pour chaque joueur, tous ses mondes additionnés (l'entrée
+« Le Dôme », RAIDS.md §52).
 
 Une mission faite par un autre groupe est faite ici aussi (`RAID_STATE`) : ses pièces disparaissent, ses vagues aussi.
 

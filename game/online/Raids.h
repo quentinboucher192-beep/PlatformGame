@@ -308,6 +308,76 @@ struct Results {
 };
 Results parseResults(const Json& j);
 
+/// GET /raids/events/{id}/contributions (server/src/raidContributions.ts): what the server validated of the raid being played,
+/// for the tab « Contributions » of its pause (ui/online/ContribBoard): my clan's groups in detail (each instance's players:
+/// their record, their zone tables added up, their missions), every boss of the raid (fallen and since when, the fights'
+/// phases, its shared health when the server holds one). Never a number of the client; another clan's players never.
+struct BoardRecord {
+    bool known = false;
+    int64_t damage = 0, bossDamage = 0, avoided = 0;  // tenths
+    int blocks = 0, rescues = 0, vents = 0, weakPoints = 0, objectives = 0;
+    uint32_t ticks = 0;
+    bool gigaboss = false;
+};
+struct BoardZones {
+    bool known = false;
+    bool v2 = false;  // its deaths, revives, mini-bosses known (tables of 2.78 on)
+    int64_t bossDamage = 0, damage = 0, miniDamage = 0;  // tenths
+    int support = 0, mechanisms = 0, objectives = 0, deaths = 0, revives = 0, revived = 0, tables = 0;
+};
+struct BoardRow {
+    std::string name;  // the player (as written), "" unknown (a seat whose holder the server does not know)
+    bool me = false;
+    int seat = 0;
+    uint32_t from = 0;
+    BoardRecord record;
+    BoardZones zones;
+    std::vector<std::string> missions;  // « horloger_serre:serre_mission_1 »
+};
+struct BoardInstance {
+    std::string branch;
+    int zone = 0, players = 0;
+    bool wiped = false, mine = false;
+    int fightPhase = 0;  // its gigaboss's best phase (0: no fight)
+    bool fightFallen = false;
+    int fallenAgo = -1;  // seconds since its fall (-1 unknown)
+    std::vector<BoardRow> rows;
+};
+struct BoardGroup {
+    int number = 0;
+    std::string name;  // « [AUBE]·2 »
+    bool mine = false;
+    std::vector<BoardInstance> instances;  // oldest first
+};
+struct BoardFight {
+    std::string group;
+    bool mine = false;  // a group of my clan
+    int phase = 0;
+    bool fallen = false;
+};
+struct BoardBoss {
+    std::string branch;
+    bool open = true;
+    std::string state;  // L'Horloger: « endormi », « eveille », « tombe »; l'Innommé: « scelle », « ouvert », « repousse »
+    bool fallen = false;
+    int fallenAgo = -1;  // seconds since its fall (-1 unknown)
+    int health = -1;     // ten-thousandths left of its shared health (-1: the server holds none)
+    int phase = 0;       // 0 unknown
+    int repair = -1;     // L'Horloger: its world's repair (0 to 100), -1 none
+    int groups = 0;      // the groups (every clan) in its branch now
+    std::vector<BoardFight> fights;
+};
+struct Board {
+    bool valid = false;
+    std::string raid;  // « asterion », « horloger »
+    std::string clanTag;
+    int myGroup = 0;
+    std::vector<BoardGroup> groups;
+    std::vector<BoardBoss> bosses;
+    const BoardBoss* boss(const std::string& branch) const;
+};
+Board parseBoard(const Json& j);
+
 /// The categories of the individual ranking (maquette « Résultats »): never only the damage.
 struct Category {
     std::string id;     // "score", "damage", "avoided", "support", "objectives", "gigaboss", "time", "rescues", "progress"

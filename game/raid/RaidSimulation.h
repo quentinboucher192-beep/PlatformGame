@@ -142,6 +142,8 @@ public:
             int branch = 0;
             std::vector<ZoneContribution> rows;
             std::vector<ZoneFinish> finishes;
+            std::vector<Contribution> records;         // its players' records there (the pause's « Contributions »)
+            std::vector<RaidRun::MissionLog> missions;  // raid 2: the missions done there and who took part
         };
         std::vector<Stint> past;
     };
@@ -216,6 +218,9 @@ public:
     /// The step the raid ends at with the heart standing (0: none).
     uint32_t deadline() const { return setup_.minutes > 0 ? static_cast<uint32_t>(setup_.minutes) * 60u * static_cast<uint32_t>(kSimHz) : 0u; }
     PartState partState(int branch) const;
+    /// The raid's step a part's gigaboss fell at (the heart: heartIndex()), 0 while it stands. Display only (the pause's
+    /// « Contributions »: « vaincu à … »), never in the hash.
+    uint32_t fellAt(int branch) const;
     const std::vector<WorldEvent>& feed() const { return feed_; }
 
     // ---------------------------------------------------------------- the administrator
@@ -253,6 +258,8 @@ public:
     uint64_t hash() const;
 
 private:
+    /// Notes the step a part's gigaboss fell at (display only: fellAt()).
+    void noteFall(int branch);
     Group& form(int branch, int zone, const std::string& name, uint32_t extraMask, int seats);
     void aggregate();
     void moveGroup(Group& g, int branch, int zone);
@@ -294,6 +301,7 @@ private:
     std::vector<Vacancy> vacancies_;       // §40
     Outcome outcome_ = Outcome::Running;  // §41
     uint32_t endedAt_ = 0;
+    std::vector<uint32_t> fellAt_;  // display only (fellAt())
     bool heartOpen_ = false, heartFallen_ = false;
     int heartTaken_ = 0;
     int viewed_ = 0;
