@@ -76544,7 +76544,19 @@
    ]
   },
   {
+   "fr": "Raid Asterion : les accessoires de la maquette dans les 8 arènes et leurs vestiaires — crocs et orbites du Crâne, aurore de la crevasse, volcans de la caldeira, côtes, vertèbres et cœur battant du Torse, villosités de l'Abdomen, planétarium de l'observatoire, câbles et treillis du pont, cœur géant de la chambre stellaire.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Raid Asterion : révision 19 du raid ; les joueurs simulés ont été re-mesurés dans les nouvelles arènes.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Raid Asterion : révision 21 (le décor compte dans l'empreinte des zones en ligne) ; rien ne change au déroulement des combats.",
    "where": [
     "data/news/changelog.json"
    ]
