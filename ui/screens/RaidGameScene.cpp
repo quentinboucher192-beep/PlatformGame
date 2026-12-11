@@ -4541,7 +4541,7 @@ public:
         // The zone's ambushes that are not an objective themselves (in the level's order), its plates.
         std::vector<const CombatZoneEntity*> fights;
         for (const auto& e : w.entities())
-            if (auto* c = dynamic_cast<const CombatZoneEntity*>(e.get())) {
+            if (auto* c = dynamic_cast<const CombatZoneEntity*>(e.get()); c && c->ambush()) {  // 2.134: a boss's arena is no « Embuscade »
                 bool objective = false;  // 2.78: the ambushes of the zone before a lair are objectives, and listed here too
                 for (const raid::ZoneObjective& zo : run_->rules().objectives) {
                     const raid::ObjectiveInfo* o = branch_->objective(zo.id);

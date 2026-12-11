@@ -51,7 +51,7 @@ Json RelayedTestConfig::toJson() const {
         c["branch"] = branch;
         c["zone"] = zone;
         c["players"] = std::clamp(players, 1, kMaxInstancePlayers);
-        c["start_phase"] = std::clamp(startPhase, 1, 4);
+        c["start_phase"] = std::clamp(startPhase, 1, 7);  // 2.134: l'Innommé has seven phases
         c["parts"] = static_cast<int>(parts & 0x7Fu);
         c["relics"] = std::clamp(relics, 0, 7);
     }
@@ -83,7 +83,7 @@ std::optional<RelayedTestConfig> RelayedTestConfig::fromJson(const std::string& 
         return c;
     }
     const std::string branch = jstr(j, "branch");
-    const auto zone = intIn(j, "zone", -1, 64), players = intIn(j, "players", 1, kMaxInstancePlayers), phase = intIn(j, "start_phase", 1, 4),
+    const auto zone = intIn(j, "zone", -1, 64), players = intIn(j, "players", 1, kMaxInstancePlayers), phase = intIn(j, "start_phase", 1, 7),
                parts = intIn(j, "parts", 0, 127), relics = intIn(j, "relics", 0, 7);
     if (branch.empty() || branch.size() > 40 || !zone || !players || !phase || !parts || !relics) return std::nullopt;
     c.branch = branch;

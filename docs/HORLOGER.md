@@ -1246,6 +1246,10 @@ Montée avec les joueurs simulés, puis l'atelier et l'Innommé jusqu'à la fin 
 (`game/raid/bots/TacticInnomme.cpp`) gravissent la Montée, remplissent les objectifs de chaque loi, brisent les mains et
 tiennent les mécanismes de la dernière seconde ; ils ne servent qu'au test local.
 
+Pour un combat seul : ADMINISTRATION › Raids › « Tester le raid », branche « ESSAI · ATELIER DE L'HORLOGER » ; sa
+« Phase de départ » va de 1 à 7 (la 7 : la dernière seconde), comme `--raid-test innomme:1:8:<phase>` ; un test
+relayé avec des joueurs invités la garde (`start_phase` de 1 à 7 côté serveur).
+
 Captures (sans fenêtre) : `--horloger-dome --horloger-state six` (le Dôme, la route ouverte), `--raid-test innomme:1` (l'arène
 d'essai : l'atelier et l'Innommé), `--horloger-film <revelation|apparition|victoire|generique>[:<secondes>]` (un film de la fin).
 
