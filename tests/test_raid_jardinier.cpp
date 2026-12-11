@@ -752,7 +752,7 @@ TEST_CASE("raid Jardinier: its sheet's fixed panels hold their texts at 1280 x 7
             }
             // Its three tabs drawn.
             for (int tab = 0; tab < 3; ++tab) {
-                app.pushScene(makeRaidSheets(*g, "jardinier", tab));
+                app.pushScene(makeRaidSheets(*g, "jardinier", tab, true));  // the preview: no world event in a test
                 app.runFrames(2);
                 CHECK(raidSheetsView(app.topScene()).blocks > 0);
                 app.popScene();

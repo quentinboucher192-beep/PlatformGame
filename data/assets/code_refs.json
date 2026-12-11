@@ -629,7 +629,7 @@
   "sounds/portal.wav": {
    "game/gameplay/GameWorld.cpp": 1,
    "game/gameplay/entities/InteractiveEntities.cpp": 1,
-   "ui/screens/RaidGameScene.cpp": 4
+   "ui/screens/RaidGameScene.cpp": 5
   },
   "sounds/pound_dive.wav": {
    "game/enemies/DragonAttacks.cpp": 2,

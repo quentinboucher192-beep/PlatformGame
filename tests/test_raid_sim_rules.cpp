@@ -73,13 +73,15 @@ TEST_CASE("raid simulation bench (§41): the full raid from the armories, where 
     // A measure, not a check (an hour of play): only with COSMIC_RAID_SIM_BENCH set. §41: always seven groups;
     // COSMIC_RAID_SIM_PLAYERS (35: 5 per group), COSMIC_RAID_SIM_SKILL (1: Confirmé), COSMIC_RAID_SIM_MINUTES (90: the
     // measure goes on past the raid's 60 min), COSMIC_RAID_SIM_INVINCIBLE (the simulated players invincible),
-    // COSMIC_RAID_SIM_EVERY (seconds between two lines of each group, 120).
+    // COSMIC_RAID_SIM_EVERY (seconds between two lines of each group, 120); raid 2: COSMIC_RAID_SIM_RAID (its catalogue id, asterion
+    // by default: « horloger », its groups of 8 over its worlds).
     if (!std::getenv("COSMIC_RAID_SIM_BENCH")) {
         std::printf("  (mesure : COSMIC_RAID_SIM_BENCH=1)\n");
         return;
     }
     Svc s;
     raid::SimSetup setup;
+    if (const char* r = std::getenv("COSMIC_RAID_SIM_RAID")) setup.raid = r;
     setup.players = envInt("COSMIC_RAID_SIM_PLAYERS", 35);
     setup.fullGroups = true;  // the menu's: every place played
     setup.minutes = 0;        // the measure goes on past the raid's 60 min (said at the end)
@@ -127,8 +129,8 @@ TEST_CASE("raid simulation bench (§41): the full raid from the armories, where 
             }
         }
         if (sim.tick() % every == 0) {
-            std::printf("  ---- %s · %d / 7 Gigaboss · Cœur %s %d %%\n", clock(sim.tick()).c_str(), sim.gigabossesDown(),
-                        sim.heartFallen() ? "tombé" : sim.heartOpen() ? "ouvert" : "fermé", sim.heartTaken() / 100);
+            std::printf("  ---- %s · %d / %d Gigaboss · %s %s %d %%\n", clock(sim.tick()).c_str(), sim.gigabossesDown(), sim.partCount(),
+                        sim.branches().back()->gigaboss.c_str(), sim.heartFallen() ? "tombé" : sim.heartOpen() ? "ouvert" : "fermé", sim.heartTaken() / 100);
             for (size_t i = 0; i < sim.groups().size(); ++i) {
                 const auto& g = *sim.groups()[i];
                 const raid::RaidRun& run = g.session->run();
@@ -164,10 +166,11 @@ TEST_CASE("raid simulation bench (§41): the full raid from the armories, where 
         }
     }
     const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-    std::printf("  == %s en %s de jeu (%s) · %d / 7 Gigaboss · Cœur %d %% ôtés · %zu groupes · %d morts · %d sauvetages · %.0f s de calcul\n",
-                sim.heartFallen() ? "Cœur tombé" : "PAS FINI", clock(sim.tick()).c_str(),
-                sim.heartFallen() && sim.tick() <= 3600u * kSimHz ? "victoire dans les 60 min" : "défaite à 60 min : temps écoulé", sim.gigabossesDown(),
-                sim.heartTaken() / 100, sim.groups().size(), sim.botDeaths(), sim.rescues(), ms / 1000.0);
+    const uint32_t minutes = static_cast<uint32_t>(raid::simRaidOf(setup.raid).minutes);  // its default format's (Asterion 60, raid 2 120)
+    std::printf("  == %s en %s de jeu (%s %u min) · %d / %d Gigaboss · %s : %d %% ôtés · %zu groupes · %d morts · %d sauvetages · %.0f s de calcul\n",
+                sim.heartFallen() ? "dernier combat gagné" : "PAS FINI", clock(sim.tick()).c_str(),
+                sim.heartFallen() && sim.tick() <= minutes * 60u * kSimHz ? "victoire dans les" : "défaite à", minutes, sim.gigabossesDown(), sim.partCount(),
+                sim.branches().back()->gigaboss.c_str(), sim.heartTaken() / 100, sim.groups().size(), sim.botDeaths(), sim.rescues(), ms / 1000.0);
     for (size_t i = 0; i < sim.groups().size(); ++i) {
         const auto& g = *sim.groups()[i];
         Track& t = tracks[i];
@@ -751,4 +754,122 @@ TEST_CASE("raid simulation (§42): a relayed test keeps the administrator's plac
     CHECK(sim.seated());
     CHECK(sim.viewed() == 2);
     CHECK(sim.home() == -1);
+}
+
+// ---------------------------------------------------------------- raid 2 « L'Horloger » (docs/HORLOGER.md §22)
+
+TEST_CASE("raid simulation (raid 2): the catalogue's groups — groups of 8 complete over the six worlds; Asterion's seven unchanged") {
+    CHECK(raid::simGroupSizes(52, 6, 8) == std::vector<int>({8, 8, 8, 8, 8, 8, 4}));
+    CHECK(raid::simGroupSizes(16, 6, 8) == std::vector<int>({8, 8}));
+    CHECK(raid::simGroupSizes(35, 7, 0) == std::vector<int>({5, 5, 5, 5, 5, 5, 5}));
+    CHECK(raid::simGroupSizes(16, 7, 0) == std::vector<int>({3, 3, 2, 2, 2, 2, 2}));
+    const raid::SimRaid a = raid::simRaidOf("asterion");
+    CHECK(a.parts.size() == 7);
+    CHECK(a.final != nullptr && a.final->part == raid::kHeartPart);
+    CHECK(!a.move && a.groupSize == 0 && a.minPlayers == raid::SimSetup::kMinPlayers && a.maxPlayers == raid::SimSetup::kMaxPlayers);
+    CHECK(a.minutes == 60);
+    const raid::SimRaid h = raid::simRaidOf("horloger");
+    CHECK(h.parts.size() == 6);
+    for (const raid::Branch* b : h.parts) CHECK(b->horloger() && !b->trial() && !b->isFinal());
+    CHECK(h.final != nullptr && h.final->part == raid::kInnommePart);
+    CHECK(h.move && h.groupSize == 8 && h.minPlayers == 8 && h.maxPlayers == 56);
+    CHECK(h.minutes == 120);  // docs/HORLOGER.md §1: the raid lasts 2 h
+    CHECK(h.groups(3) == std::vector<int>({8}));  // its bounds: 8 at least
+    Svc s;
+    raid::SimSetup setup;
+    setup.raid = "horloger";
+    setup.players = 52;
+    setup.minutes = 0;
+    raid::RaidSimulation sim(s.ws(), setup);
+    CHECK(sim.begin());
+    CHECK(sim.moves());
+    CHECK(sim.partCount() == 6 && sim.heartIndex() == 6);
+    CHECK(sim.groups().size() == 7);
+    for (int k = 0; k < static_cast<int>(sim.groups().size()); ++k) {
+        CHECK(sim.group(k).branch == k % 6);  // the worlds in the order of the hours, the seventh group with the first
+        CHECK(sim.group(k).seats == (k < 6 ? 8 : 4));
+    }
+    CHECK(sim.seated() && sim.viewed() == 0);
+}
+
+TEST_CASE("raid simulation (raid 2): a world's guardian fallen, its group goes to the world not done yet with the fewest groups") {
+    Svc s;
+    raid::SimSetup setup;
+    setup.raid = "horloger";
+    setup.players = 16;  // two groups: la Serre, le Glacier
+    setup.minutes = 0;
+    setup.given = {"horloger_serre"};
+    raid::RaidSimulation sim(s.ws(), setup);
+    CHECK(sim.begin());
+    CHECK(sim.gigabossDown(0));
+    CHECK(sim.repairOrder() == std::vector<int>({0}));  // the world given whole: the first of l'Innommé's phases
+    for (int t = 0; t < 7 * kSimHz; ++t) sim.step(InputFrame{});
+    // Five seconds after the fall it saw, it leaves (never a spectator: the worlds are shared), to the first world nobody plays.
+    CHECK(sim.group(0).branch == 2);
+    CHECK(sim.group(0).moves == 1);
+    CHECK(!sim.group(0).waiting && !sim.group(0).spectating);
+    CHECK(sim.group(1).branch == 1);
+    CHECK(sim.seated() && sim.viewed() == 0);  // the administrator moved with their group
+    bool told = false;
+    for (const auto& e : sim.feed()) told = told || e.text.find("EN ROUTE") != std::string::npos;
+    CHECK(told);
+    CHECK(!sim.heartOpen());
+}
+
+TEST_CASE("raid simulation (raid 2): the six guardians fallen, every group climbs the final route, l'Innommé's phases in the order of the repairs") {
+    Svc s;
+    raid::SimSetup setup;
+    setup.raid = "horloger";
+    setup.players = 16;
+    setup.minutes = 0;
+    setup.given = {"horloger_serre", "horloger_glacier", "horloger_forge", "horloger_ruines", "horloger_archives", "horloger_cadran"};
+    raid::RaidSimulation sim(s.ws(), setup);
+    CHECK(sim.begin());
+    sim.step(InputFrame{});
+    CHECK(sim.gigabossesDown() == 6);
+    CHECK(sim.heartOpen());
+    for (const auto& g : sim.groups()) {
+        CHECK(g->branch == sim.heartIndex());
+        CHECK(g->session->run().branch().part == raid::kInnommePart);
+        CHECK(g->session->run().worldOrder() == std::vector<int>({0, 1, 2, 3, 4, 5}));
+    }
+    CHECK(sim.outcome() == raid::RaidSimulation::Outcome::Running);
+    // The same steps give the same raid (two computers of a relayed test).
+    raid::RaidSimulation again(s.ws(), setup);
+    CHECK(again.begin());
+    again.step(InputFrame{});
+    for (int t = 0; t < 120; ++t) {
+        sim.step(InputFrame{});
+        again.step(InputFrame{});
+    }
+    CHECK(sim.hash() == again.hash());
+}
+
+TEST_CASE("raid simulation (raid 2): a relayed test of its whole raid — its id, its bounds and its groups, Asterion's as before") {
+    raid::RelayedTestConfig c;
+    c.fullRaid = true;
+    c.raid = "horloger";
+    c.raidPlayers = 20;
+    const Json j = c.toJson();
+    CHECK(jstr(j, "raid") == "horloger");
+    const auto back = raid::RelayedTestConfig::fromJson("raid", j);
+    CHECK(back.has_value());
+    if (back) {
+        CHECK(back->raid == "horloger" && back->raidPlayers == 20);
+        CHECK(back->groupCount() == 3);
+        CHECK(back->seatsPerGroup() == 4);  // the last group's
+    }
+    raid::RelayedTestConfig a;
+    a.fullRaid = true;
+    a.raidPlayers = 21;
+    CHECK(!a.toJson().contains("raid"));  // Asterion: as every game before raid 2 wrote it
+    CHECK(a.groupCount() == 7 && a.seatsPerGroup() == 3);
+    Json bad = j;
+    bad["raid"] = "inconnu";
+    CHECK(!raid::RelayedTestConfig::fromJson("raid", bad).has_value());
+    Json few = a.toJson();
+    few["players"] = 8;  // Asterion: 14 at least
+    CHECK(!raid::RelayedTestConfig::fromJson("raid", few).has_value());
+    few["raid"] = "horloger";
+    CHECK(raid::RelayedTestConfig::fromJson("raid", few).has_value());
 }

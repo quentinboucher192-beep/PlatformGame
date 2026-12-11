@@ -731,7 +731,7 @@ TEST_CASE("raid Colosse: its sheet's fixed panels hold their texts at 1280 x 720
                 for (size_t j = i + 1; j < parts.size(); ++j) CHECK(!overlaps(parts[i], parts[j]));
             }
             for (int tab = 0; tab < 3; ++tab) {
-                app.pushScene(makeRaidSheets(*g, "colosse_givre", tab));
+                app.pushScene(makeRaidSheets(*g, "colosse_givre", tab, true));  // the preview: no world event in a test
                 app.runFrames(2);
                 CHECK(raidSheetsView(app.topScene()).blocks > 0);
                 app.popScene();

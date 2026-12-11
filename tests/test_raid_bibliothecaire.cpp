@@ -583,7 +583,7 @@ TEST_CASE("raid Bibliothécaire: its sheet's fixed panels hold their texts at 12
                 for (size_t j = i + 1; j < parts.size(); ++j) CHECK(!overlaps(parts[i], parts[j]));
             }
             for (int tab = 0; tab < 3; ++tab) {
-                app.pushScene(makeRaidSheets(*g, "bibliothecaire", tab));
+                app.pushScene(makeRaidSheets(*g, "bibliothecaire", tab, true));  // the preview: no world event in a test
                 app.runFrames(2);
                 CHECK(raidSheetsView(app.topScene()).blocks > 0);
                 app.popScene();

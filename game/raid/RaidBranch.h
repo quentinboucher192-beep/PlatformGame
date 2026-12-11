@@ -272,6 +272,14 @@ public:
     /// name: the Jardinier's), loaded once; and every branch an administrator may test (all(), then these).
     static const std::vector<const Branch*>& trials();
     static const std::vector<const Branch*>& testable();
+    /// The branches of a raid's parts (raid::CatalogEntry::partIds, in their order): each part's (builtin), those that cannot
+    /// be read left out. Asterion's: all() (its seven branches, then its heart); raid 2's: its six worlds, the final route
+    /// and l'Innommé's trial arena (the catalogue's « innomme »). ADMINISTRATION › Raids › « Tester le raid » lists these.
+    static std::vector<const Branch*> ofParts(const std::vector<std::string>& parts);
+    /// Whether this branch is one of trials() (a gigaboss's trial arena, its lair alone).
+    bool trial() const;
+    /// The branch whose gigaboss's fall ends the raid (Asterion's heart, raid 2's final route: RaidRun::heartBranch).
+    bool isFinal() const;
     /// A branch of testable() by its id (« asterion_crane », « essai_jardinier ») or its part (« crane »), null when none.
     static const Branch* testableById(const std::string& idOrPart);
     /// A branch of the titan by its id (all()), or a world of raid 2 (« horloger_<dir> »: builtin), or a trial arena

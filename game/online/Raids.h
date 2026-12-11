@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -150,6 +151,10 @@ struct Event {
 Event parseEvent(const Json& j);
 /// The state at `now` (UTC seconds), as the server computes it.
 State stateAt(const Event& e, int64_t now);
+/// Raid 2: the raids with a world event the server published that is not over at `now` (registrations open, scheduled,
+/// imminent or running; neither a draft, finished nor cancelled), from GET /raids's `world` list (`overview`: its data).
+/// Their gigaboss's sheets are shown to the players (CLANS › RAIDS › Fiches, STATISTIQUES › Boss); never invented.
+std::set<std::string> raidsWithWorldEvent(const Json& overview, int64_t now);
 /// « Inscriptions ouvertes », « Programmé », « Imminent », « En cours », « Terminé », « Annulé », « Brouillon ».
 std::string stateLabel(State s);
 /// « Raid court », « Raid standard », « Raid légendaire ».

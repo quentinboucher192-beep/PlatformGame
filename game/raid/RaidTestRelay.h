@@ -51,6 +51,9 @@ struct RelayedTestConfig {
     int relics = 0;
     // The whole raid (RaidSimSetup). §41 (titan 16): its players (14 to 56) spread over seven groups.
     int raidPlayers = 35;
+    /// Raid 2: the raid simulated (its catalogue's id: raid::SimSetup::raid); « asterion » is not written (the servers and
+    /// games before it read every test as Asterion's). Raid 2's players: 8 to 56, in groups of 8.
+    std::string raid = "asterion";
     bool fullGroups = false;  // 2.77.3: « Joueurs par groupe »: the administrator's place played where they are not
     // Both.
     int skill = 1;
@@ -74,7 +77,9 @@ struct RelayedTestConfig {
     static std::optional<RelayedTestConfig> fromJson(const std::string& mode, const Json& config);
     /// The seats of a group (the administrator's place included) and the simulated players an invited
     /// player can replace in one group.
-    int seatsPerGroup() const { return fullRaid ? raidPlayers / 7 : players; }  // §41: the smallest group's places
+    int seatsPerGroup() const;  // §41: the smallest group's places (raid 2: its last group's)
+    /// The groups of the whole raid (§41: seven; raid 2: one per 8 players).
+    int groupCount() const;
 };
 
 /// The test of one zone as every computer builds it from the same settings (the heart's parts given as

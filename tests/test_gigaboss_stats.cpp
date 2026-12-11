@@ -28,11 +28,14 @@
 #include "game/enemies/HitParts.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/raid/Gigaboss.h"
+#include "game/raid/RaidCatalog.h"
 #include "game/raid/RaidBranch.h"
 #include "game/raid/RaidSheets.h"
 #include "game/raid/RaidSimulation.h"
 #include "game/raid/RaidTest.h"
 #include "tests/TestFramework.h"
+#include "ui/online/RaidWidgets.h"
+#include "ui/screens/AdminRaids.h"
 #include "ui/screens/RaidSheetsScene.h"
 #include "ui/widgets/GigabossStatsView.h"
 #include "ui/widgets/HeartSheetView.h"
@@ -281,8 +284,14 @@ TEST_CASE("2.77.3 layout: the statistics and the heart's three columns measured,
                             }
                     }
                 };
-                // Each gigaboss's tab « Combat »: its statistics in the sheet's content, as the scene lays them.
-                for (const raid::GigabossSheet& gs : sheets.gigaboss) {
+                // Each gigaboss's tab « Combat »: its statistics in the sheet's content, as the scene lays them — Asterion's and the
+                // other raids' (raid 2: the Horloger's six and l'Innommé, the administrators' preview).
+                std::vector<const raid::GigabossSheet*> every;
+                for (const raid::GigabossSheet& gs : sheets.gigaboss) every.push_back(&gs);
+                for (const raid::GigabossSheet& gs : sheets.others) every.push_back(&gs);
+                CHECK(every.size() > sheets.gigaboss.size());
+                for (const raid::GigabossSheet* each : every) {
+                    const raid::GigabossSheet& gs = *each;
                     const RaidSheetsLayout L = layoutRaidSheets(ui, sheets, gs.id);
                     const float pad = ui.s(14), w = L.content.w - ui.s(16);
                     const Rect col{L.content.x + pad, L.content.y, w - 2.0f * pad, 1e6f};
@@ -385,4 +394,163 @@ TEST_CASE("2.77.3 « Simuler un raid complet », §41 « 49 joueurs »: seven gr
     CHECK(before.group(1).session->simulatedPlayers() == 6);
     before.step(InputFrame{});
     CHECK(before.group(1).session->frames()[0].flags & InputFrame::Vacant);
+}
+
+TEST_CASE("raid 2: « Tester le raid » — the same two menus for every raid of the catalogue, measured, nothing over anything (1280 × 720, 1920 × 1080, FR / EN)") {
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
+    Application app;
+    AppConfig cfg;
+    cfg.headless = true;
+    cfg.width = 1280;
+    cfg.height = 720;
+    cfg.vsync = false;
+    CHECK(app.init(cfg));
+    {
+        GameServices g(app);
+        g.loadAll();
+        app.pushScene(std::make_unique<Blank>());
+        AdminRaids raids(g, [](const std::string&, bool) {}, [](const ApiResult&) { return false; });
+        const auto& cat = raid::catalog();
+        CHECK(cat.size() >= 2);
+        auto within = [](const Rect& in, const Rect& out) {
+            return in.x >= out.x - 0.5f && in.y >= out.y - 0.5f && in.right() <= out.right() + 0.5f && in.bottom() <= out.bottom() + 0.5f;
+        };
+        auto overlaps = [](const Rect& a, const Rect& b) {
+            return a.x < b.right() - 0.5f && b.x < a.right() - 0.5f && a.y < b.bottom() - 0.5f && b.y < a.bottom() - 0.5f;
+        };
+        for (const Language lang : {Language::French, Language::English}) {
+            i18n::setLanguage(lang);
+            for (const Vec2 size : {Vec2{1280, 720}, Vec2{1920, 1080}}) {
+                app.setWindowSize(static_cast<int>(size.x), static_cast<int>(size.y));
+                app.renderer().refreshOutputSize();
+                app.runFrames(1);
+                app.renderer().refreshOutputSize();
+                UIContext& ui = g.ui;
+                const char* where = lang == Language::French ? "fr" : "en";
+                // The right column of ADMINISTRATION › Raids under its tabs, as AdminRaids::draw places it (the body of AdminScene,
+                // its tabs on their own line: the least room).
+                ui.begin(app, 1.0f / 60.0f);
+                const float W = std::min(ui.screenW() - ui.s(96), ui.s(1760)), x0 = (ui.screenW() - W) * 0.5f;
+                const float bodyY = ui.s(36) + ui.s(52) + ui.s(22) + ui.s(52) + ui.s(16);
+                const Rect body{x0, bodyY, W, ui.screenH() - bodyY - ui.s(64)};
+                const Rect inner{body.x + ui.s(22), body.y + ui.s(18), body.w - ui.s(44), body.h - ui.s(36)};
+                raids.draw(inner);
+                ui.end();
+                const AdminRaidsLayout& A = raids.lastLayout();
+                const Rect panel{A.right.x, A.sideTabsBottom + ui.s(12), A.right.w, A.right.bottom() - A.sideTabsBottom - ui.s(12)};
+                CHECK(panel.h > ui.s(200));
+                for (int mode : {0, 1}) {
+                    std::vector<AdminTestLayout> per;  // each raid's menu, compared after
+                    for (size_t i = 0; i < cat.size(); ++i) {
+                        raids.setTestRaid(static_cast<int>(i), mode);
+                        // Twice: a scrolled region knows its content's height from the frame before.
+                        for (int pass = 0; pass < 2; ++pass) {
+                            ui.begin(app, 1.0f / 60.0f);
+                            raids.drawTest(panel);
+                            ui.end();
+                        }
+                        const AdminTestLayout& L = raids.lastTestLayout();
+                        per.push_back(L);
+                        CHECK(L.mode == mode);
+                        CHECK(within(L.area, L.panel));
+                        CHECK(!L.controls.empty());
+                        CHECK(L.labels.size() == L.controls.size() && L.kinds.size() == L.controls.size() && L.values.size() == L.controls.size());
+                        float lowest = L.area.y;
+                        for (size_t k = 0; k < L.controls.size(); ++k) {
+                            const Rect& c = L.controls[k];
+                            const std::string& t = L.labels[k];
+                            // Inside the region, left of its scroll bar's lane; never over another setting.
+                            const bool in = c.x >= L.area.x - 0.5f && c.right() <= L.area.right() - ui.s(12) + 0.5f && c.y >= L.area.y - 0.5f;
+                            if (!in) std::printf("  [%s %.0f %s/%d] « %s » hors de sa région\n", where, size.x, cat[i].id.c_str(), mode, t.c_str());
+                            CHECK(in);
+                            for (size_t j = k + 1; j < L.controls.size(); ++j) {
+                                if (overlaps(c, L.controls[j])) std::printf("  [%s %.0f %s/%d] « %s » sur « %s »\n", where, size.x, cat[i].id.c_str(), mode, t.c_str(), L.labels[j].c_str());
+                                CHECK(!overlaps(c, L.controls[j]));
+                            }
+                            lowest = std::max(lowest, c.bottom());
+                            // Its caption and values in their room, as UIContext draws them (from their least size).
+                            float need = 0.0f, room = 0.0f;
+                            switch (L.kinds[k]) {
+                                case AdminTestLayout::kCycle:
+                                    need = ui.text().measure(t, FontFace::Body, ui.s(22.0f * 0.55f)).x;
+                                    room = c.w * 0.45f - ui.s(28);
+                                    for (const std::string& v : L.values[k]) {
+                                        const float vw = ui.text().measure(v, FontFace::Bold, ui.s(11.0f)).x, vr = c.w * 0.55f - ui.s(88);
+                                        if (vw > vr + 0.5f) std::printf("  [%s %.0f %s/%d] « %s » : « %s » %.1f > %.1f\n", where, size.x, cat[i].id.c_str(), mode, t.c_str(), v.c_str(), vw, vr);
+                                        CHECK(vw <= vr + 0.5f);
+                                    }
+                                    break;
+                                case AdminTestLayout::kToggle:
+                                    need = ui.text().measure(t, FontFace::Body, ui.s(22.0f * 0.6f)).x;
+                                    room = c.w - ui.s(116);
+                                    break;
+                                case AdminTestLayout::kButton:
+                                    need = ui.text().measure(t, FontFace::Bold, ui.s(18.0f * 0.55f)).x;
+                                    room = c.w - ui.s(24);
+                                    break;
+                                default:
+                                    break;
+                            }
+                            if (need > room + 0.5f) std::printf("  [%s %.0f %s/%d] « %s » : %.1f > %.1f\n", where, size.x, cat[i].id.c_str(), mode, t.c_str(), need, room);
+                            CHECK(need <= room + 0.5f);
+                        }
+                        // The description under the settings, each line inside its width, never shortened.
+                        CHECK(!L.lines.empty());
+                        CHECK(L.text.y >= lowest - 0.5f);
+                        CHECK(L.text.x >= L.area.x - 0.5f && L.text.right() <= L.area.right() - ui.s(12) + 0.5f);
+                        {
+                            i18n::Verbatim shown(true);
+                            for (const std::string& l : L.lines) {
+                                const float lw = ui.text().measure(l, FontFace::Body, ui.s(13)).x;
+                                if (lw > L.text.w + 0.5f) std::printf("  [%s %.0f %s/%d] « %s » : %.1f > %.1f\n", where, size.x, cat[i].id.c_str(), mode, l.c_str(), lw, L.text.w);
+                                CHECK(lw <= L.text.w + 0.5f);
+                            }
+                            CHECK(L.lines.back().find("…") == std::string::npos);
+                        }
+                        const raid::SimRaid sr = raid::simRaidOf(cat[i].id);
+                        if (mode == 1) {
+                            // « Simuler un raid complet »: the line of its groups, fitted (never under three quarters of its size).
+                            CHECK(L.shape.x >= L.area.x - 0.5f && L.shape.right() <= L.area.right() - ui.s(12) + 0.5f);
+                            const float sw = raidui::textW(ui, L.shapeText, 14, FontFace::Bold);
+                            if (sw * 0.75f > L.shape.w) std::printf("  [%s %.0f %s] « %s » : %.1f > %.1f\n", where, size.x, cat[i].id.c_str(), L.shapeText.c_str(), sw * 0.75f, L.shape.w);
+                            CHECK(sw * 0.75f <= L.shape.w + 0.5f);
+                            for (const Rect& c : L.controls) CHECK(!overlaps(c, L.shape));
+                            // Its catalogue's default: its groups said (Asterion: 7 groups, one per branch; raid 2: groups of 8).
+                            const std::vector<int> sizes = sr.groups(sr.defaultPlayers);
+                            CHECK(L.shapeText.rfind(std::to_string(sizes.size()) + " groupes de", 0) == 0);
+                        } else {
+                            // « Une zone »: the raid's own parts (raid::Branch::ofParts), then its hub; no other raid's arena.
+                            const auto parts = raid::Branch::ofParts(cat[i].partIds);
+                            CHECK(!parts.empty());
+                            CHECK(L.branches.size() == parts.size() + (cat[i].hub.empty() ? 0u : 1u));
+                            for (const raid::Branch* t : raid::Branch::trials()) {
+                                if (std::find(parts.begin(), parts.end(), t) != parts.end()) continue;
+                                CHECK(std::find(L.branches.begin(), L.branches.end(), t->name) == L.branches.end());
+                            }
+                            if (!cat[i].hub.empty()) CHECK(L.branches.back() == (cat[i].hubName.empty() ? cat[i].hub : cat[i].hubName));
+                            CHECK(!L.zones.empty());
+                        }
+                    }
+                    // The same settings in the same places, whatever the raid.
+                    for (size_t i = 1; i < per.size(); ++i) {
+                        CHECK(per[i].labels == per[0].labels);
+                        CHECK(per[i].kinds == per[0].kinds);
+                        CHECK(per[i].controls.size() == per[0].controls.size());
+                        for (size_t k = 0; k < std::min(per[i].controls.size(), per[0].controls.size()); ++k) {
+                            const Rect& a = per[i].controls[k];
+                            const Rect& b = per[0].controls[k];
+                            CHECK(std::fabs(a.x - b.x) < 0.5f && std::fabs(a.y - b.y) < 0.5f && std::fabs(a.w - b.w) < 0.5f && std::fabs(a.h - b.h) < 0.5f);
+                        }
+                    }
+                    // Both menus have the simulated players invincible (a test's setting only).
+                    for (const AdminTestLayout& L : per) {
+                        CHECK(std::count(L.labels.begin(), L.labels.end(), std::string("Joueurs simulés invincibles")) == 1);
+                        CHECK(std::count(L.labels.begin(), L.labels.end(), std::string("Invincible (admin) · non classé")) == 1);
+                    }
+                }
+            }
+        }
+        i18n::setLanguage(Language::French);
+    }
+    app.shutdown();
 }

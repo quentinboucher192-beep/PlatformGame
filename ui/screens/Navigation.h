@@ -3,6 +3,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -364,7 +365,12 @@ std::unique_ptr<Scene> makeRaidWorld(GameServices& g, const std::string& eventId
 /// 2.73: the sheets of Asterion and of its seven gigaboss (CLANS › RAIDS › « Fiches », the sheet of an
 /// event, a lair of a branch map), visible whether they were met or not, pushed. `sheet`: "asterion"
 /// or a gigaboss's (« skullmaw »…); `tab`: the tab shown first.
-std::unique_ptr<Scene> makeRaidSheets(GameServices& g, const std::string& sheet = "asterion", int tab = 0);
+/// Raid 2: the other raids' sheets are shown only for a raid whose world event the server publishes (scheduled or running:
+/// raidSheetsShown); `preview` (ADMINISTRATION › Raids, the documentation's captures) shows them all.
+std::unique_ptr<Scene> makeRaidSheets(GameServices& g, const std::string& sheet = "asterion", int tab = 0, bool preview = false);
+/// Raid 2: the raids whose gigaboss's sheets a player is shown besides Asterion's: those with a world event the server published,
+/// scheduled or running, in the last GET /raids known (offline: its cached copy); none without one (never invented).
+std::set<std::string> raidSheetsShown(GameServices& g);
 /// The instance a player enters (POST /raids/events/{id}/branches/{part}/join): its event, id, clan,
 /// group and branch (its part).
 struct RaidEntry {
@@ -415,6 +421,8 @@ struct RaidTestSetup {
     int startPhase = 1;
     int difficulty = 3;  // titan 13: « Difficulté » of the test (1 to 5: the Gigaboss' and the Heart's health and damage)
     bool invincible = true;
+    /// « Joueurs simulés invincibles » (a test only, as in « Simuler un raid complet »: what is tested is not their survival).
+    bool botsInvincible = false;
     /// 2.74 (phase 6), the Cœur d'Asterion: the parts of the titan simulated as fallen (bit p = the part p
     /// of raid::AsterionHeartRoutine::Part: their « modifier » links on in the test's branch state) and the
     /// relics validated; ignored by the seven branches.
@@ -447,6 +455,8 @@ std::unique_ptr<Scene> makeRaidTest(GameServices& g, RaidTestSetup setup);
 /// whole clan raid played locally by simulated players (raid::RaidSimulation), the administrator free to
 /// take a place in any group or to watch one; nothing is ever sent (no network, no report, no reward).
 struct RaidSimSetup {
+    /// Raid 2: the raid simulated (its catalogue's id: raid::SimSetup::raid; Asterion by default).
+    std::string raid = "asterion";
     int players = 35;      // §41 (titan 16): the raid's players (14 to 56, the administrator's place counted) over seven groups
     bool fullGroups = false;  // 2.77.3: « Joueurs par groupe »: the administrator's seat of the other groups played too
     int skill = 1;         // 0 Débutant, 1 Confirmé, 2 Expert

@@ -23,16 +23,20 @@
 #include "engine/core/Paths.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
+#include "game/achievements/Achievements.h"
 #include "game/content/BossStories.h"
 #include "game/content/ContentDatabase.h"
+#include "game/cosmetics/Collection.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/online/ProgressMerge.h"
+#include "game/online/Raids.h"
 #include "game/raid/Gigaboss.h"
 #include "game/raid/Horloger.h"
 #include "game/raid/InnommeRoutine.h"
 #include "game/raid/RaidBranch.h"
 #include "game/raid/RaidRun.h"
+#include "game/raid/RaidSheets.h"
 #include "game/raid/RaidTest.h"
 #include "tests/TestFramework.h"
 #include "ui/screens/FilmCatalog.h"
@@ -343,4 +347,74 @@ TEST_CASE("innomme simulated raid: 8 simulated players (Expert) climb la Montée
     CHECK(took < 15 * 60 * kSimHz);
     CHECK(pushed > took);
     CHECK(session.run().takeReports().empty());  // a test: never a report
+}
+
+TEST_CASE("innomme sheet (raid 2): from its rules — seven phases, its mechanisms and its heart; the Horloger's sheets shown to the players only with a world event of their raid") {
+    ContentDatabase content;
+    AchievementCatalog achievements;
+    CosmeticCatalog cosmetics;
+    content.reload();
+    achievements.loadDefault();
+    cosmetics.loadDefault();
+    const raid::RaidSheets sheets = raid::loadRaidSheets(content, achievements, cosmetics);
+    for (const std::string& p : sheets.problems) std::printf("  problème : %s\n", p.c_str());
+    CHECK(sheets.problems.empty());
+    const raid::GigabossSheet* g = sheets.find("innomme");
+    CHECK(g != nullptr);
+    if (!g) return;
+    CHECK(sheets.ofEnemy("innomme") == g);
+    CHECK(g->raid == "horloger");
+    CHECK(g->def != nullptr);  // its portrait: its definition's drawing
+    CHECK(g->phases.size() == 7);  // one per world repaired, then the last one
+    CHECK(g->mechanics.size() >= 9);
+    CHECK(!g->weak.empty());
+    CHECK(g->stats.health.size() == 7);  // 2 to 8 players
+    for (const raid::SheetMechanic& m : g->mechanics) {
+        CHECK(!m.phases.empty());
+        CHECK(m.text.find('{') == std::string::npos);
+        CHECK(m.text.find('?') == std::string::npos);
+    }
+    // Its last second only in its last phase; the laws from the first.
+    auto in = [&](int phase, const char* name) {
+        const auto& ms = g->phases[static_cast<size_t>(phase - 1)].mechanics;
+        return std::find(ms.begin(), ms.end(), std::string(name)) != ms.end();
+    };
+    CHECK(in(7, "La dernière seconde") && !in(6, "La dernière seconde"));
+    CHECK(in(1, "Une loi par monde réparé") && in(6, "Hors du temps"));
+    for (const raid::SheetPhase& p : g->phases) CHECK(!p.attacks.empty());
+
+    // Shown to the players: only the raids with a world event published, scheduled or running (GET /raids « world »).
+    const int64_t now = 1'800'000'000;
+    auto event = [&](const std::string& raid, int64_t starts, bool published, bool cancelled) {
+        Json e = Json::object();
+        e["id"] = "e-" + raid + std::to_string(starts);
+        e["kind"] = "world";
+        e["raid"] = raid;
+        e["starts_at"] = raids::isoUtc(starts);
+        e["lock_at"] = raids::isoUtc(starts - 1800);
+        e["ends_at"] = raids::isoUtc(starts + 7200);
+        e["published"] = published;
+        e["cancelled"] = cancelled;
+        return e;
+    };
+    auto shown = [&](const Json& e) {
+        Json o = Json::object();
+        o["world"] = Json::array({e});
+        return raids::raidsWithWorldEvent(o, now);
+    };
+    CHECK(shown(event("horloger", now + 86400, true, false)).count("horloger") == 1);  // scheduled (registrations open)
+    CHECK(shown(event("horloger", now + 600, true, false)).count("horloger") == 1);    // imminent
+    CHECK(shown(event("horloger", now - 600, true, false)).count("horloger") == 1);    // running
+    CHECK(shown(event("horloger", now - 86400, true, false)).empty());                 // finished
+    CHECK(shown(event("horloger", now + 86400, false, false)).empty());                // a draft
+    CHECK(shown(event("horloger", now + 86400, true, true)).empty());                  // cancelled
+    CHECK(raids::raidsWithWorldEvent(Json::object(), now).empty());                    // nothing known (offline, no cache)
+    // Kept: Asterion's always; the Horloger's with its event only (the administrators' preview keeps them all).
+    CHECK(!sheets.others.empty());
+    raid::RaidSheets without = sheets;
+    raid::keepRaids(without, {});
+    CHECK(without.others.empty() && without.gigaboss.size() == sheets.gigaboss.size() && without.find("innomme") == nullptr);
+    raid::RaidSheets with = sheets;
+    raid::keepRaids(with, {"horloger"});
+    CHECK(with.others.size() == sheets.others.size() && with.find("innomme") != nullptr);
 }

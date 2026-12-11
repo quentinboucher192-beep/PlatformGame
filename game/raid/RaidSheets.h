@@ -22,6 +22,7 @@
 //
 // Pure: no screen, no world. Tested by tests/test_raid_sheets.cpp.
 
+#include <set>
 #include <string>
 #include <vector>
 
@@ -232,6 +233,9 @@ struct RaidSheets {
     std::string avoidOf(const std::string& type) const;
 };
 
+/// Raid 2: the other raids' sheets kept for the raids of `shown` only (raids::raidsWithWorldEvent: a world event published,
+/// scheduled or running); Asterion's always stay. The administrators' preview keeps them all (nothing removed).
+void keepRaids(RaidSheets& sheets, const std::set<std::string>& shown);
 /// The sheets from data/raids/asterion_sheets.json and the game's data (see above).
 RaidSheets loadRaidSheets(const ContentDatabase& content, const AchievementCatalog& achievements, const CosmeticCatalog& cosmetics);
 /// The same from a given sheets' file (tests).

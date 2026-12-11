@@ -992,7 +992,7 @@ int main(int argc, char** argv) {
             if (!parts[i].empty() && parts[i][0] >= '0' && parts[i][0] <= '2') tab = parts[i][0] - '0';
         }
         app.pushScene(makeMainMenu(game));
-        app.pushScene(makeRaidSheets(game, parts.front().empty() ? std::string("asterion") : parts.front(), tab));
+        app.pushScene(makeRaidSheets(game, parts.front().empty() ? std::string("asterion") : parts.front(), tab, true));  // captures: every raid's
     } else if (std::string rt = value("--raid-test"); !rt.empty() && cfg.headless) {
         // 2.70, captures for the documentation (headless only, docs/BUILDING.md):
         // --raid-test <branch>:<zone>[:<players>[:<phase>[:<invincible 0|1>]]] — the administrators'

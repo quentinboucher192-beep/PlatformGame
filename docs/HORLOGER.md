@@ -216,7 +216,8 @@ Aucune meute d'ennemis hors d'une embuscade (vérifié à la génération) : ce 
 
 ## 6. Le test des administrateurs, de bout en bout en local
 
-ADMINISTRATION › Raids › **« L'Horloger »** › **« Ouvrir le Dôme (test local) »** : le Dôme ; un monde ouvert se joue comme
+ADMINISTRATION › Raids › « Tester le raid » › raid **« L'Horloger »** › « Une zone », branche **« Le Dôme »** (depuis le §22, plus
+de menu à part) : le Dôme ; un monde ouvert se joue comme
 le test d'une zone (`raid::TestSession`) — vous et vos **joueurs simulés**, ses embuscades, ses missions, son portail et son
 vestiaire, jusqu'à l'arène de son gardien et sa chute (§12). Rien n'est envoyé ; l'état de chaque monde (ses missions faites) reste
 pour la session (le Dôme montre la réparation, le test suivant repart de là).
@@ -575,8 +576,8 @@ local (le Dôme des administrateurs), sa chute est l'objectif accompli de la ses
 
 Lancé seul, le script écrit aussi son **arène d'essai** (`data/raids/essais/jardinier` : une branche d'une
 zone, son antre) : `raid::Branch::builtin("jardinier")` la lit (jamais dans les branches d'Asterion ni dans « Simuler un
-raid complet ») ; ADMINISTRATION › Raids › « Tester le raid » la propose après les branches du titan
-(`raid::Branch::trials()`, `testable()`) ; `--raid-test jardinier:1:8:<phase> --raid-bot` la filme
+raid complet ») ; ADMINISTRATION › Raids › « Tester le raid » ne la liste plus (§22 : seules les parties du raid choisi ;
+le Jardinier s'y teste dans son monde, zone 2) ; `--raid-test jardinier:1:8:<phase> --raid-bot` la filme
 ([BUILDING.md](BUILDING.md)). `--check` compare sans écrire.
 
 ### Sa fiche et ses statistiques
@@ -762,7 +763,7 @@ nouveau dessin (leurs animations sont écrites par `boss_o_colosse.py`, ses plan
 `tools/levelgen/raid_colosse.py` : `fight()` dessine l'arène au format des antres (200 tuiles, sol à la rangée 62, six étages
 de corniches de glace, ses quatre balanciers, ses orbes de vie cachés révélés à chaque phase) et ses règles (`rules()`) ; le
 Glacier l'appelle (`arena()`, zone 2) ; lancé seul, il écrit son **arène d'essai** `data/raids/essais/colosse`
-(`--raid-test colosse:1:8:<phase> --raid-bot` ; « Tester le raid » la propose). Dans une arène d'essai (sans monde à réparer),
+(`--raid-test colosse:1:8:<phase> --raid-bot` ; « Tester le raid » : le Glacier, zone 2, §22). Dans une arène d'essai (sans monde à réparer),
 la barre « RÉPARATION » n'est plus affichée (elle l'était aussi pour celle du Jardinier).
 
 Sa fiche (`data/raids/horloger_sheets.json`, le monde « GLACIER DE DEMAIN ») : ses phases, ses attaques, ses six mécanismes
@@ -933,7 +934,7 @@ combat et celle du balancier par `boss_o_forgeron.py` (§11).
 `tools/levelgen/raid_forgeron.py` : `fight()` dessine l'arène au format des antres (200 tuiles, sol à la rangée 62, une fonderie
 de quatre étages de grilles en quinconce au-dessus d'un long sol où courent ses ondes, ses enclumes, ses cheminées, ses orbes de
 vie cachés révélés à chaque phase) et ses règles (`rules()`) ; la Forge l'appelle (zone 2) ; lancé seul, il écrit son **arène
-d'essai** `data/raids/essais/forgeron` (`--raid-test forgeron:1:8:<phase> --raid-bot` ; « Tester le raid » la propose).
+d'essai** `data/raids/essais/forgeron` (`--raid-test forgeron:1:8:<phase> --raid-bot` ; « Tester le raid » : la Forge, zone 2, §22).
 
 Sa fiche (`data/raids/horloger_sheets.json`, le monde « FORGE EN BOUCLE ») : ses phases, ses attaques, ses quatre mécanismes
 avec leur schéma animé (en textures : l'onde, le rembobinage, la tenaille, l'écho), ses statistiques (STATISTIQUES › Boss,
@@ -1133,7 +1134,7 @@ image de la planche de son combat (ses règles : `fx` → `animations/pelerin_fx
 `tools/levelgen/raid_pelerin.py` : `fight()` dessine l'arène au format des antres (un temple sous voûte, ses étages de ponts
 brisés, ses arches de lumière, ses deux aiguilles géantes, ses orbes de vie cachés révélés à chaque phase) et ses règles
 (`rules()`) ; les Ruines l'appellent (zone 2) ; lancé seul, il écrit son **arène d'essai** `data/raids/essais/pelerin`
-(`--raid-test pelerin:1:8:<phase> --raid-bot` ; « Tester le raid » la propose).
+(`--raid-test pelerin:1:8:<phase> --raid-bot` ; « Tester le raid » : les Ruines, zone 2, §22).
 
 Sa fiche (`data/raids/horloger_sheets.json`, le monde « RUINES D'AETHRA ») : ses phases, ses attaques, ses cinq mécanismes
 (les aiguilles, le renvoi, les colonnes, l'annulation à partir de la phase 2, les pierres en orbite là où elles sont), son
@@ -1259,7 +1260,7 @@ Chacun reste ensuite dans **Collection › Galerie › Films** (`Progression::ho
 `ProgressMerge`) et dans **ADMINISTRATION › Films**. Leurs vignettes (`assets/ui/films/horloger_innomme_*.png`) sont rendues
 depuis leurs scènes par le même générateur.
 
-### Le test local (ADMINISTRATION › Raids › L'Horloger › « Ouvrir le Dôme (test local) »)
+### Le test local (ADMINISTRATION › Raids › « Tester le raid » › L'Horloger › « Une zone », branche « Le Dôme »)
 
 Au centre du Dôme, le bouton **« Marquer les six gardiens tombés (test) »** (et `--horloger-state six` en ligne de commande)
 marque les six gardiens tombés dans la session de test seulement, jamais en ligne ; « Gravir la Montée » lance alors la
@@ -1267,7 +1268,7 @@ Montée avec les joueurs simulés, puis l'atelier et l'Innommé jusqu'à la fin 
 (`game/raid/bots/TacticInnomme.cpp`) gravissent la Montée, remplissent les objectifs de chaque loi, brisent les mains et
 tiennent les mécanismes de la dernière seconde ; ils ne servent qu'au test local.
 
-Pour un combat seul : ADMINISTRATION › Raids › « Tester le raid », branche « ESSAI · ATELIER DE L'HORLOGER » ; sa
+Pour un combat seul : ADMINISTRATION › Raids › « Tester le raid », raid « L'Horloger », branche « L'INNOMMÉ » (§22) ; sa
 « Phase de départ » va de 1 à 7 (la 7 : la dernière seconde), comme `--raid-test innomme:1:8:<phase>` ; un test
 relayé avec des joueurs invités la garde (`start_phase` de 1 à 7 côté serveur).
 
@@ -1636,7 +1637,7 @@ de son monde, les cases de midi (`case_sure`, `case_alerte`), ses aiguilles géa
 `tools/levelgen/raid_sentinelle.py` : `fight()` dessine l'arène au format des antres (200 tuiles, sol à la rangée 62 : ses douze
 cases, sa voûte et son grand cadran, quatre étages de passerelles qui ne couvrent jamais une case entière, ses orbes de vie
 cachés révélés aux phases 2 et 3) et ses règles (`rules()`) ; le Cadran l'appelle (zone 2) ; lancé seul, il écrit son **arène
-d'essai** `data/raids/essais/sentinelle` (`--raid-test sentinelle:1:8:<phase> --raid-bot` ; « Tester le raid » la propose).
+d'essai** `data/raids/essais/sentinelle` (`--raid-test sentinelle:1:8:<phase> --raid-bot` ; « Tester le raid » : le Cadran, zone 2, §22).
 
 Sa fiche (`data/raids/horloger_sheets.json`, le monde « CADRAN CENTRAL ») : ses phases, ses attaques, ses quatre mécanismes
 (les heures, les aiguilles, midi, elle vous observe — ce dernier à partir de la phase 2) avec leur schéma animé en textures, ses
@@ -1885,7 +1886,7 @@ serveur tient). Sa vie : celle de sa définition × 0,27 × (1 + 0,55 × (joueur
 en quinconce au-dessus d'un long sol — sa tête ne s'atteint que par ses pages ou par ses règles —, sa seconde suspendue sur toute
 l'arène, ses orbes de vie cachés révélés à chaque phase) et ses règles (`rules()`) ; les
 Archives l'appellent (zone 2) ; lancé seul, il écrit son **arène d'essai** `data/raids/essais/bibliothecaire`
-(`--raid-test bibliothecaire:1:8:<phase> --raid-bot` ; « Tester le raid » la propose).
+(`--raid-test bibliothecaire:1:8:<phase> --raid-bot` ; « Tester le raid » : les Archives, zone 2, §22).
 
 Sa fiche (`data/raids/horloger_sheets.json`, le monde « ARCHIVES FIGÉES ») : ses phases, ses attaques, ses quatre mécanismes (le
 temps figé, les pages-lames, six bras six règles, les règles de la reprise) avec leurs valeurs lues dans ses règles, ses
@@ -2099,5 +2100,93 @@ reste jamais 10 s (avant le correctif : 151 s). Les raids simulés de la Serre e
 (`COSMIC_HORLOGER_TRACE=1`, à partir de `COSMIC_HORLOGER_FROM`) suit chaque joueur dans sa zone (le monde, le vestiaire,
 l'arène), dit sa cible et son étage, les portes de chaque zone et les plaques ; celles des Archives et du Cadran commencent
 aussi à `COSMIC_HORLOGER_FROM` (minutes), et `COSMIC_HORLOGER_FINE=<minute>` suit pas à pas le siège 0 des Archives pendant 6 s.
+
+## 22. « Tester le raid » : les mêmes menus qu'Asterion, et « Simuler un raid complet »
+
+ADMINISTRATION › Raids › « Tester le raid » a **les deux mêmes menus pour chaque raid du catalogue** (`data/raids/*.json`,
+`game/raid/RaidCatalog`), aux mêmes places ; l'écran ne nomme aucun raid (`tests/test_admin_raids.cpp`). L'ancien menu à part
+« Ouvrir le Dôme (test local) » n'existe plus : le Dôme est une entrée de la liste des branches.
+
+### « Une zone »
+
+Branche, Zone, Joueurs simulés (sans vous, 0 à 7), Phase de départ, Niveau des joueurs simulés, Difficulté, Inviter des
+joueurs connectés…, Invincible (admin), **Joueurs simulés invincibles**, Lancer le test.
+
+* **Branche** : les parties du raid choisi, dans l'ordre de son catalogue (`raid::Branch::ofParts`) : pour l'Horloger, ses six
+  mondes, « LA MONTÉE VERS L'ATELIER », « L'INNOMMÉ » (son arène), puis **« Le Dôme »** (le `hub_name` de son catalogue :
+  chaque monde ouvert s'y joue comme le test d'une zone, avec ces réglages). Seules les parties du raid choisi : les arènes
+  d'essai des gardiens (`data/raids/essais`) ne sont plus dans la liste d'Asterion ; elles restent pour `--raid-test`.
+* **Zone** : les zones de la partie (un monde : 1, le monde ; 2, l'arène de son gardien), son vestiaire, celui de son antre
+  quand elle en a un ; le Dôme : « Le choix d'une partie (test local) ». Le combat du gardien est choisi par défaut.
+* **Phase de départ** : 1 à 3 pour un gardien, 1 à 4 pour le Cœur d'Asterion, **1 à 7 pour l'Innommé** (sa routine le dit).
+* **Joueurs simulés invincibles** : un réglage de test seulement (`RaidTestSetup::botsInvincible`, relayé avec les joueurs
+  invités) ; jamais dans un vrai raid. Le Dôme n'invite personne (la ligne le dit : « choisissez d'abord une partie »).
+* Chaque réglage est mesuré avant d'être placé : deux côte à côte seulement si leurs libellés et leurs valeurs tiennent à
+  la moitié de la largeur, sinon chacun sur sa ligne ; une valeur trop longue même sur toute la largeur est raccourcie
+  (« … ») ; la région défile quand le panneau est trop court.
+
+### « Simuler un raid complet »
+
+Joueurs du raid (vous compris) et la ligne des groupes, Niveau, Difficulté, Vitesse des groupes non regardés, Invincible
+(admin), Joueurs simulés invincibles, Inviter…, Lancer la simulation, puis le texte qui le décrit (mesuré, coupé au panneau).
+Le bloc `simulation` du catalogue dit la forme du raid : Asterion, 14 à 56 joueurs, **un groupe par branche** (inchangé,
+`"finished": "wait"`) ; l'Horloger, **8 à 56 joueurs en groupes de 8 complets, le dernier le reste** (48 par défaut : 6 groupes
+de 8 ; 52 : 6 de 8 et un de 4), `"finished": "move"`.
+
+Pour l'Horloger, `raid::RaidSimulation` (la même que pour Asterion) joue **tout le raid en local** :
+
+* les groupes sont répartis sur les **six mondes** dans l'ordre des heures (le groupe k dans le monde k mod 6) ; ils
+  réparent leur monde (missions, embuscades, réparation : les règles du monde, chaque groupe dans son instance) puis
+  affrontent son gardien ; la **vie d'un gardien est partagée** par les groupes qui le combattent (la part de chaque
+  instance, `GigabossRoutine::sharedOwn`, donnée aux autres comme le ferait le serveur) ;
+* un monde réparé et son gardien tombé : événement « Monde réparé (n / 6) », puis « {gardien} est tombé — {monde} terminé
+  (n / 6 gardiens) » ; quelques secondes plus tard, le groupe **va aider** le monde pas encore fini où jouent le moins de
+  groupes (« EN ROUTE · … ») : une nouvelle instance de ce monde, son état partagé (réparation, missions faites) ;
+* les six gardiens tombés, **tous les groupes gravissent la Montée**, puis l'atelier et **l'Innommé**, ses six premières
+  phases dans l'ordre où les mondes ont été réparés (`RaidRun::setWorldOrder`) ; sa vie est **une seule pour tous** (les parts
+  de toutes les instances additionnées) ; sa chute est la victoire ; **120 min** (le format du catalogue) écoulées avant, la
+  défaite ;
+* l'administrateur a sa place dans le groupe 1 ; depuis la pause, il **rejoint** un autre groupe (il y remplace un joueur
+  simulé) ou le **regarde** ; l'onglet « Les mondes » du panneau du raid dit chaque monde (réparé à n %, gardien éveillé ou
+  tombé, sa vie partagée, ses groupes) et la route finale (scellée, ouverte, vaincue) ;
+* comme pour Asterion : rien n'est envoyé, aucun résultat, aucune récompense ; même commandes, même raid (l'empreinte
+  d'Asterion ne change pas : ce qui est propre au raid 2 n'y entre qu'en mode « move »).
+
+### Les fiches, seulement pendant un événement mondial
+
+Côté joueurs (CLANS › RAIDS › Fiches, STATISTIQUES › Boss, la fiche ouverte depuis une affiche…), les fiches de l'Horloger
+(ses six gardiens et **l'Innommé**) n'apparaissent que si le serveur publie un événement mondial de ce raid, programmé,
+inscriptions ouvertes, imminent ou en cours (`raids::raidsWithWorldEvent` sur la liste `world` de `GET /api/v1/raids`) ; sans
+lui, la liste reste « FICHES D'ASTERION ». Hors ligne : seulement si le dernier état connu (mis en cache) en a un ; jamais de
+donnée inventée. Les administrateurs les ouvrent toujours depuis ADMINISTRATION › Raids (l'affiche du raid › « Fiche du
+raid › » : un aperçu, `makeRaidSheets(…, preview = true)`), comme les captures `--raid-sheets`.
+
+**La fiche de l'Innommé** (`data/raids/horloger_sheets.json`, le monde « ATELIER DE L'HORLOGER ») : même format que les
+autres, chaque nombre lu dans ses règles (`metadata.raid.gigaboss` de `data/raids/essais/innomme/zone_1.json`) : ses sept
+phases (une par monde réparé, puis la dernière seconde), ses neuf mécanismes (« Hors du temps », « Une loi par monde réparé »,
+la loi de chacun des six mondes, « La dernière seconde »), son cœur (« Où frapper »), ses statistiques, son portrait (sa
+définition `data/enemies/innomme.json`).
+
+**Le serveur aujourd'hui** : un événement de l'Horloger peut être créé en brouillon, mais sa publication est refusée
+(`HORLOGER_NOT_READY`, `server/src/raids.ts`) tant que `HORLOGER_PUBLIC` vaut `false`
+(`server/src/raidHorlogerCatalog.ts`) : les joueurs ne verront donc ces fiches qu'une fois ce drapeau passé à `true` et le
+serveur déployé.
+
+### Versions
+
+Aucune règle d'une partie réelle ne change : `kSimulationVersion`, `kRankingGeneration`, `HORLOGER_REVISION` et les empreintes
+de référence restent les mêmes ; « Joueurs simulés invincibles » ne touche que les tests.
+
+### Tests
+
+`tests/test_raid_sim_rules.cpp` (« raid simulation (raid 2) ») : les groupes du catalogue (8 complets, le dernier le reste),
+un groupe dont le gardien est tombé part aider le monde qui a le moins de groupes, les six tombés : tous à la route finale,
+l'ordre des phases de l'Innommé, la même empreinte pour les mêmes pas, un test relayé (son raid, ses bornes, ses groupes).
+`tests/test_gigaboss_stats.cpp` : les deux menus mesurés pour chaque raid du catalogue (1280 × 720 et 1920 × 1080, français et
+anglais : rien hors de sa région ni sur un autre réglage, chaque libellé et chaque valeur dans sa place, le texte sous les
+réglages, les mêmes réglages aux mêmes places pour chaque raid), et les statistiques des fiches de l'Horloger.
+`tests/test_raid_innomme.cpp` (« innomme sheet ») : sa fiche, et les fiches montrées seulement avec un événement publié.
+`server/test/raidTests.test.ts` : un test relayé de son raid complet (8 à 56 joueurs, groupes de 8, un raid inconnu refusé).
+Mesure : `COSMIC_RAID_SIM_BENCH=1 COSMIC_RAID_SIM_RAID=horloger` (le banc du §41 de [RAIDS.md](RAIDS.md)).
 
 [← Retour à l'accueil (README)](../README.md)

@@ -331,6 +331,24 @@ describe("2.80: the relay of a test", () => {
         expect((await socketOf(a, test)).status).toBe(404);
     });
 
+    it("raid 2's simulation: its players in groups of 8 complete, the last the rest; an unknown raid refused", async () => {
+        const a = await admin("TestAdmin");
+        const base = { skill: 1, invincible: true, bots_invincible: false, full_groups: false };
+        const make = (config: Record<string, unknown>) => api("POST", `${V}/admin/raid-tests`, { token: a.token, body: { mode: "raid", config: { ...base, ...config }, fingerprint: FP } });
+        const r = await make({ raid: "horloger", players: 20 });
+        expect(r.status, JSON.stringify(r.body)).toBe(201);
+        expect(r.body.data.test.groups).toBe(3);
+        expect(r.body.data.test.seats).toBe(4);
+        expect(r.body.data.test.config.raid).toBe("horloger");
+        expect((await make({ raid: "horloger", players: 8 })).status).toBe(201); // one group of 8
+        expect((await make({ players: 8 })).status).toBe(400); // Asterion: 14 at least (seven groups)
+        expect((await make({ raid: "inconnu", players: 20 })).status).toBe(400);
+        const asterion = await make({ players: 21 });
+        expect(asterion.status).toBe(201);
+        expect(asterion.body.data.test.groups).toBe(7);
+        expect(asterion.body.data.test.config.raid).toBeUndefined(); // Asterion: as every game before raid 2 writes it
+    });
+
     it("the whole raid's simulation: the group chosen by the administrator, their own place given at a step", async () => {
         const a = await admin("TestAdmin");
         const p = await registerPlayer("Joueuse");
