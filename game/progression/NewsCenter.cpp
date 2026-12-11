@@ -8,6 +8,7 @@
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
 #include "engine/core/Paths.h"
+#include "engine/core/Tasks.h"
 #include "game/content/ContentDatabase.h"
 #include "game/levels/LevelTimer.h"
 #include "game/records/KeptRecords.h"
@@ -170,7 +171,7 @@ bool NewsCenter::save() const {
 
 void NewsCenter::startScan(const ContentDatabase& content) {
     std::lock_guard<std::mutex> l(pendingMutex_);
-    pending_ = std::async(std::launch::async, [&content] { return snapshot(content); }).share();
+    pending_ = COSMIC_ASYNC([&content] { return snapshot(content); }).share();
 }
 
 void NewsCenter::finishScan() const {

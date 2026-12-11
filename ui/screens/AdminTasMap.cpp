@@ -27,6 +27,7 @@
 
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
 #include "engine/input/InputManager.h"
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
@@ -719,7 +720,7 @@ AdminTas::LevelView* AdminTas::levelFor(const std::string& levelId) {
         found->levelId = levelId;
         found->state = 1;
         const ContentDatabase* content = &g_.content;
-        found->reading = std::async(std::launch::async, [content, levelId] { return content->loadLevel(levelId); });
+        found->reading = COSMIC_ASYNC([content, levelId] { return content->loadLevel(levelId); });
         levelCache_.insert(levelCache_.begin(), found);
         while (levelCache_.size() > 4) levelCache_.pop_back();
     }

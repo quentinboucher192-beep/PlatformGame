@@ -7,6 +7,7 @@
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
 #include "game/online/LevelFingerprint.h"
 #include "game/online/OnlineService.h"
 #include "game/online/Replay.h"
@@ -788,12 +789,12 @@ static void pollFiles(TasTraining::Job& j, bool due, TasTraining& t) {
         if (auto r = j.runsRead.get(); r && (!j.runs || r->sequence >= j.runs->sequence)) j.runs = std::move(r);
     if (!due || j.progressFile.empty()) return;
     if (!j.progressRead.valid())
-        j.progressRead = std::async(std::launch::async, [file = j.progressFile]() -> std::optional<TasProgress> {
+        j.progressRead = COSMIC_ASYNC([file = j.progressFile]() -> std::optional<TasProgress> {
             auto text = FileUtil::readText(file);
             return text ? TasProgress::parse(*text) : std::nullopt;
         });
     if (!j.runsRead.valid() && j.progress && j.progress->runsSequence > 0 && (!j.runs || j.runs->sequence < j.progress->runsSequence))
-        j.runsRead = std::async(std::launch::async, [file = tasRunsFileFor(j.progressFile)]() -> std::optional<TasRuns> {
+        j.runsRead = COSMIC_ASYNC([file = tasRunsFileFor(j.progressFile)]() -> std::optional<TasRuns> {
             auto text = FileUtil::readText(file);
             return text ? TasRuns::parse(*text) : std::nullopt;
         });

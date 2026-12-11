@@ -6,6 +6,7 @@
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
 #include "engine/rendering/Renderer.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
@@ -124,7 +125,7 @@ void BossAttackPreview::update(float dt) {
             // Its level read off the main thread (a file and its JSON: nothing else is touched).
             const fs::path path = e->path;
             if (reading_.valid()) reading_.wait();
-            reading_ = std::async(std::launch::async, [path]() -> std::optional<LevelData> {
+            reading_ = COSMIC_ASYNC([path]() -> std::optional<LevelData> {
                 auto j = FileUtil::loadJson(path);
                 if (!j) return std::nullopt;
                 return LevelData::fromJson(*j);

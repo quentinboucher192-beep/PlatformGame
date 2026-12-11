@@ -28,6 +28,7 @@
 #include "engine/core/FileUtil.h"
 #include "engine/core/WorkerResult.h"
 #include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
 #include "game/GameServices.h"
 #include "game/gameplay/BossTraining.h"
 #include "game/gameplay/GameRenderer.h"
@@ -91,7 +92,7 @@ public:
             hash_ = fingerprintGameplay(g_.content, level_);
         }
         // The route gives the checkpoints' order (training) — off the main thread.
-        route_ = std::async(std::launch::async, [l = level_, &content = g_.content] { return buildProgressTrack(l, content); });
+        route_ = COSMIC_ASYNC([l = level_, &content = g_.content] { return buildProgressTrack(l, content); });
         // The machine's run first (« TAS », its category chosen in « TAS de ce niveau »), then mine
         // (best, previous, last), then what was downloaded or imported.
         initTas();
@@ -1110,7 +1111,7 @@ private:
         if (t.failed) return nullptr;
         if (!t.job.valid()) {
             fs::path f = Paths::fromUtf8(file);
-            t.job = std::async(std::launch::async, [f]() -> std::optional<GhostTrack> {
+            t.job = COSMIC_ASYNC([f]() -> std::optional<GhostTrack> {
                 auto rep = GhostStore::loadReplay(f);
                 if (!rep) return std::nullopt;
                 GhostTrack g;

@@ -38,6 +38,21 @@ cet interrupteur (vrai seulement pour la synchronisation verticale) pour les ver
 Les parties sans fenêtre restent intactes : tests, captures (`--headless --shot`), replays et courses de la machine
 (TAS) avancent à leur propre pas et ne sont jamais plafonnés.
 
+## Le compteur d'images
+
+**Paramètres › Graphismes › « Afficher les FPS »** montre, partout où une partie se joue ou se regarde (seul, le
+tutoriel, un défi, un entraînement de section ou de boss, l'équipe sur un même PC, en réseau local ou en ligne, un
+raid, un replay, la Somme des meilleurs, un joueur regardé), une pastille sombre : les **images par seconde de
+l'instant**, le **temps d'une image** (« 6,9 ms ») et le **« 1 % bas »** (les images par seconde du 1 % des images les
+plus lentes des 5 dernières secondes). Elle est dessinée en dernier, par-dessus tout.
+
+Sa place est mesurée, jamais devinée : le premier coin de l'écran (en bas à gauche, en bas à droite, en haut à droite,
+en haut à gauche, puis le milieu du bas et du haut) que la scène n'occupe pas pour de bon (blocs de l'interface de
+jeu, bandeaux, panneaux), décalée au-delà d'eux s'ils prennent le coin. Elle garde la place de l'image précédente tant
+qu'elle reste libre (elle ne saute pas). Ce qui se déplace sur l'image (flèches vers les ennemis, noms des pouvoirs,
+barres flottantes des boss, bandeaux placés dans un coin libre) l'évite. Elle ne sert qu'à l'affichage : rien d'une
+partie n'en dépend (test « FPS display », 1280 × 720 et 1920 × 1080, français et anglais).
+
 ## Le moniteur de performance
 
 `engine/core/Perf.h` tient le compte de chaque image du fil principal. Il ne fait aucune allocation et ne prend
@@ -57,7 +72,12 @@ mesure :
   (≥ 8 ms, environ une image à 120 Hz) et **bloquante** (≥ 50 ms) ;
 * **la session** : une entrée par seconde (moyenne et pire image), les 1 200 dernières images, et un **fil des
   événements** (changements d'écran, saccades, actions bloquantes) que reprennent les rapports de blocage et de
-  plantage.
+  plantage ;
+* **l'historique de toutes les images depuis le lancement** (`engine/core/FrameHistory.h`), dans une mémoire fixe
+  (environ 0,7 Mo, quelle que soit la durée de la session) : les 32 768 dernières images une à une, la dernière heure
+  seconde par seconde, et toute la session en 2 048 cases de 10 s au départ ; quand elles sont toutes prises, deux
+  voisines se fondent (20 s, puis 40 s…) : le lancement est toujours là, seulement moins fin. Chaque case garde son
+  nombre d'images, leur total, la plus courte, la plus longue, les saccades et les arrêts, de façon exacte.
 
 Les noms des actions sont des chaînes littérales en français, traduites à l'affichage comme tous les textes du jeu
 (`data/i18n/en.json`). Hors du fil principal (tâches de fond, recherche de la machine), `PERF_SCOPE` ne fait rien.
@@ -82,7 +102,90 @@ seconde par seconde, les dernières saccades et le fil des événements. Le jeu 
 récents de chaque sorte** : une série de rapports de performance n'efface jamais un plantage.
 
 **Rien de personnel** : ni pseudonyme, ni adresse, ni nom de l'ordinateur. Le dossier personnel s'écrit `~`, et
-tout autre chemin vers un dossier personnel (`/home/<nom>/`, `C:\Users\<nom>\`) perd son nom.
+tout autre chemin vers un dossier personnel (`/home/<nom>/`, `C:\Users\<nom>\`) perd son nom. Chaque texte d'un
+rapport est nettoyé à l'écriture (`reports::stripSecrets`) : la valeur de ce qui ressemble à un jeton, un mot de
+passe, une session, un cookie, une clé d'API ou un en-tête `Authorization` devient `[retiré]`, une adresse électronique
+`[courriel]` et une adresse IP `[adresse IP]` (sauf `127.0.0.1`). Aucune position, même approximative.
+
+## Ce qu'un rapport contient
+
+Un rapport doit suffire, à lui seul, pour trouver et corriger le problème. En plus de ce qui précède, chaque rapport
+(performance, lenteur, blocage, plantage) porte :
+
+* **la compilation** : version du jeu, commit, compilateur, Debug ou Release, versions de la simulation
+  (`kSimulationVersion`) et des classements (`kRankingGeneration`), et l'identité exacte de l'exécutable (GUID et âge
+  de son PDB sous Windows, build-id sous Linux) ;
+* **l'ordinateur** : système, processeur (nom, cœurs logiques), mémoire, carte graphique et pilote (DXGI sous
+  Windows), moteur de rendu, définition, réglages (`fps_limit`, plein écran, taille de la fenêtre, langue), temps
+  depuis le lancement ;
+* **la mémoire** du jeu (mémoire de travail et son pic, mémoire privée, engagée et son pic, espace d'adressage) et de
+  l'ordinateur (totale, libre, occupation, mémoire d'échange, mémoire engageable restante), **au moment du rapport**,
+  et son **historique** : au lancement, toutes les 5 minutes et à chaque rapport (les 16 derniers relevés). Une
+  mémoire qui ne fait que monter se voit d'un coup d'œil ;
+* **les budgets du jeu** : textures chargées et leur mémoire, les plus grosses (nom et taille), animations, sons,
+  appels de dessin par image, images par seconde ;
+* **le contexte du jeu** (`engine/core/DiagState.h`, tenu sans allocation, lisible pendant un plantage) : l'écran, le
+  niveau, le mode (solo, coop sur un même PC ou en ligne, raid, replay, Somme des meilleurs, spectateur…), le pas de
+  la simulation, le nombre d'objets du niveau et de joueurs, l'état de la connexion ;
+* **les 48 dernières lignes du journal** et **les 96 dernières entrées** de la simulation, telles qu'elle les a
+  prises : « pas · joueur · octets », 16 octets par entrée (boutons tenus, appuyés et relâchés sur 4 octets chacun,
+  petit-boutiste, puis l'axe horizontal, l'axe vertical, les drapeaux et le choix de l'`InputFrame`) ;
+* **les erreurs des tâches de fond** de la session (voir plus bas) ;
+* **les modules chargés** : nom, adresse de base, taille, version, horodatage, PDB (GUID, âge) ou build-id.
+
+Un **rapport de blocage** ajoute la **pile du fil principal**, lue par la surveillance au moment du blocage :
+Windows suspend le fil un instant, lit son contexte et ses registres, puis le relâche ; Linux lui envoie un signal
+qui lit sa propre pile. Elle nomme la fonction où le jeu est coincé, en plus des actions `PERF_SCOPE` en cours.
+
+Un **rapport de plantage** ajoute :
+
+* l'**exception** : code et nom (`EXCEPTION_ACCESS_VIOLATION`, `SIGSEGV`…), adresse, module et décalage ;
+* pour un accès mémoire invalide : **lecture, écriture ou exécution**, l'**adresse visée** et si c'est un **pointeur
+  nul** ;
+* les **registres** du fil qui a planté ;
+* pour une exception C++ : son **type** et son **message** (`what()`), lus dans l'exception elle-même sous Windows
+  (enregistrement `0xE06D7363`) ;
+* pour un arrêt : son **message** (une assertion ratée : expression, fichier, ligne, fonction ; une vérification du
+  tas de la bibliothèque C) ; sous Windows, un **paramètre invalide** passé à la bibliothèque C ou un **appel
+  virtuel pur** sont rapportés avant que la bibliothèque ne ferme le jeu ;
+* la **pile de chaque fil** du jeu (Windows), ou la pile du fil principal en plus de celle du plantage (Linux) ;
+* le **minidump** (Windows) : chaque fil, la mémoire que leurs piles désignent, les modules (même déchargés), les
+  poignées. Il est écrit par un fil qui attend depuis le lancement (jamais par le fil qui a planté). S'il échoue,
+  le rapport dit à quelle étape et avec quelle erreur (`GetLastError`), puis un minidump plus petit est tenté ; un
+  fichier vide n'est jamais gardé.
+
+## Les symboles
+
+Une pile n'est utile que si elle nomme les fonctions.
+
+* **Windows** : la version Release est compilée avec les informations de débogage (`/Z7`) et liée en
+  `/DEBUG:FULL /OPT:REF /OPT:ICF` : l'exécutable reste aussi rapide, et **`CosmicPlatformer.pdb` est installé à côté
+  de `CosmicPlatformer.exe`** par l'installateur. dbghelp lit alors chaque adresse comme « fonction + décalage
+  (fichier:ligne) », avec son module et son décalage dans le module (`CosmicPlatformer.exe+0x…`). Le PDB pèse
+  plusieurs dizaines de Mo, mais se compresse bien dans l'installateur.
+* **Linux** : l'exécutable est lié avec `-rdynamic`, ses fonctions ont donc un nom pour `backtrace()` et `dladdr`.
+  Chaque adresse garde son module et son décalage, que `addr2line -f -C -e CosmicPlatformer 0x…` lit avec la ligne.
+  Le build-id du rapport désigne le binaire exact.
+* Sans symboles, une adresse garde toujours son module et son décalage (RVA), et le rapport donne l'identité du
+  binaire : on la relit plus tard avec le bon PDB ou le bon exécutable (la fin de la version lisible le rappelle).
+
+## Une erreur dans une tâche de fond
+
+Le travail du jeu hors du fil principal (tracé de la progression d'un niveau, parcours d'une course, replays,
+images, fichiers…) démarre par `COSMIC_ASYNC(…)` au lieu de `std::async` (`engine/core/Tasks.h`). Le résultat est le
+même (`std::future`), mais une exception qui sort de la tâche est notée avant d'atteindre le `future` : quelle tâche
+(le fichier et la ligne qui l'ont lancée), sur quel fil, son type, son message et **là où elle a été lancée** (la
+pile au moment du `throw` : sous Windows par un gestionnaire d'exceptions vectorisé, sous Linux par la fonction de
+lancement elle-même). Elle va dans le fil des événements, le journal et le marqueur de la session : un plantage qui
+suit nomme la tâche, pas seulement le fil principal qui a appelé `get()`.
+
+Là où le jeu peut s'en passer, le résultat se prend par `takeIfReady(future, "Parcours du niveau")` (chaque image,
+sans attendre) ou `takeWaiting` (`engine/core/WorkerResult.h`, 2.132), ou par `task::take(future, …)` qui attend :
+une exception ne remonte jamais au fil principal. Elle est notée (`noteWorkerFailure` : le journal, « Échec en
+arrière-plan : Parcours du niveau (bad allocation) » dans le fil des événements) et écrite dans un **rapport de
+plantage « rattrapé »** (« Erreur rattrapée dans une tâche de fond · std::bad_alloc : bad allocation · tâche
+GameScene.cpp:156 », avec la pile du `throw` quand `COSMIC_ASYNC` l'a lancée) ; **le jeu continue** sans ce
+résultat (au plus 5 de ces rapports par session).
 
 ## Blocages
 
@@ -101,11 +204,13 @@ tourne. Il dit quel jeu tourne, et la surveillance y note ses rapports de blocag
 gestionnaire écrit ce qu'il sait à la fin de ce fichier déjà ouvert, sans rien allouer :
 
 * **Windows** : `SetUnhandledExceptionFilter`, avec l'exception, son module et son décalage, la pile d'appels (noms
-  lus par dbghelp quand les symboles sont présents) et un **minidump** (`MiniDumpNormal`) rangé à côté du rapport.
-  dbghelp n'est lié que sous Windows ;
+  lus par dbghelp dans le PDB installé), les piles des autres fils et un **minidump** complet rangé à côté du rapport
+  (voir « Ce qu'un rapport contient ») ; `_set_invalid_parameter_handler` et `_set_purecall_handler` pour les arrêts
+  de la bibliothèque C, qu'aucun filtre d'exception ne voit. dbghelp n'est lié que sous Windows ;
 * **Linux** : les signaux SIGSEGV, SIGBUS, SIGFPE, SIGILL et SIGABRT (pile lue par `backtrace()`, sur une pile de
-  secours pour qu'un débordement de pile soit lui aussi rapporté), puis le signal suit son cours normal ;
-* **partout** : `std::set_terminate`, pour une exception que personne n'a rattrapée (avec son message).
+  secours pour qu'un débordement de pile soit lui aussi rapporté ; le message d'un arrêt lu dans `__abort_msg` de la
+  glibc), puis le signal suit son cours normal ;
+* **partout** : `std::set_terminate`, pour une exception que personne n'a rattrapée (avec son type et son message).
 
 Une fermeture normale efface le marqueur. Au lancement suivant, tout marqueur qu'aucun jeu en cours ne tient devient
 un **rapport de plantage** : avec le plantage écrit dedans, ou « Le jeu s'est fermé de façon inattendue » quand rien
@@ -132,9 +237,35 @@ Cet onglet est réservé aux administrateurs, comme toute l'ADMINISTRATION.
     info-bulle), les dernières saccades, le contexte et le fil des événements ;
   * blocage : son état, sa durée, le seuil, le moment de la session, où en était le jeu, les dernières images avant
     le blocage et le fil des événements ;
-  * plantage : la cause, le code, l'adresse, le message, les actions en cours, la **pile d'appels** (ou pourquoi il
-    n'y en a pas) et le minidump ;
-  * puis l'ordinateur et le fichier (nom, taille).
+  * plantage : la cause, le code, l'adresse, l'accès (lecture, écriture, exécution), l'adresse visée, le type et le
+    message de l'exception, la tâche d'où elle vient, les actions en cours, la **pile d'appels** (ou pourquoi il n'y
+    en a pas) et le minidump (ou son erreur) ;
+  * puis l'ordinateur et le fichier (nom, taille) ;
+  * enfin, en **sections repliables** (titre et nombre de lignes ; A / Entrée ou un clic les ouvre et les ferme) : les
+    registres, la pile du fil principal, les erreurs des tâches de fond, les autres fils, la mémoire et son
+    historique, le contexte du jeu, les dernières lignes du journal, les dernières entrées, les modules chargés et la
+    compilation. Seules les lignes visibles sont dessinées.
+* **« Copier le rapport »** met dans le presse-papiers la version lisible du rapport (Markdown, dans la langue du jeu)
+  suivie du JSON complet : de quoi le coller dans un message.
+* **« Exporter »** écrit, à côté du rapport, un `.zip` du même nom avec le rapport JSON, sa version lisible (`.md`) et
+  son minidump s'il en a un (en tâche de fond ; « Supprimer » l'efface avec le rapport).
+
+### Courbe en direct
+
+La première ligne de la liste, « Courbe en direct » (avec sa marque « EN DIRECT » qui bat au rythme des images),
+montre dans l'aperçu les images de **cette session depuis le lancement**, lues dans l'historique du moniteur à chaque
+image (rien n'est copié, sinon les colonnes visibles) :
+
+* la courbe des images par seconde (ou du temps d'une image), la bande entre l'image la plus lente et la plus rapide
+  de chaque colonne derrière elle, les **saccades** (ambre) et les **arrêts** (rouge) marqués en haut ;
+* sous elle, la **vue d'ensemble** de toute la session, la partie montrée encadrée : un clic ou un glissement y mène ;
+* la souris : la molette zoome autour du pointeur, un glissement fait défiler ; le clavier : ← → déplacent le
+  curseur (la courbe défile à ses bords), + − zooment, Origine le lancement, Fin les dernières images ; la manette :
+  la croix, les gâchettes ou le stick droit pour zoomer, LB / RB le lancement / les dernières images ;
+* **« En direct »** suit les dernières images ; revenir en arrière arrête de suivre, revenir au bout reprend.
+
+Chaque colonne donne toutes ses valeurs dans son info-bulle : quand, combien d'images, leur moyenne, la plus lente et
+la plus rapide, les saccades avec l'action qui les a causées.
 
 Tout se fait au clavier, à la manette et à la souris : ↑ ↓ dans la liste, puis l'aperçu qui défile en suivant le
 curseur ; A / Entrée sur un bouton ; la molette fait défiler. Les textes sont mesurés et ajustés à leur place
@@ -145,12 +276,23 @@ curseur ; A / Entrée sur un bouton ; la molette fait défiler. Les textes sont 
 * Marquer une action coûteuse : `PERF_SCOPE("Chargement du niveau");` en tête du bloc. Le nom est une chaîne
   littérale en français, jamais construite à l'exécution, et reçoit sa traduction dans `data/i18n/en.json`
   (`python3 tools/i18n/extract.py --check`).
-* Le code : `engine/core/FramePacer.h` (plafond), `Perf.h` (moniteur), `PerfReport.h` (rapports de performance et de
-  blocage), `Reports.h` (fichiers, liste, nettoyage), `Watchdog.h` (surveillance), `CrashGuard.h` (marqueur et
-  gestionnaires), `Diagnostics.h` (mise en route par `main.cpp`), `ui/screens/AdminReports.h` (l'onglet). Les icônes
-  sont générées par `tools/assetgen/environment/report_icons.py` (`--check`).
-* Les tests : `build/bin/cosmic_tests "perf"`, `"reports"`, `"watchdog"`, `"crash reports"`, `"frame rate"`,
-  `"ADMINISTRATION > Rapports"` (`tests/test_perf.cpp`), et `tests/test_determinism.cpp`, inchangé.
+* Lancer une tâche de fond : `COSMIC_ASYNC([…] { … })` (jamais `std::async` directement), et lire son résultat par
+  `takeIfReady(future, "Ce que la tâche prépare")` (`WorkerResult.h`) ou `task::take` là où le jeu peut s'en passer ;
+  le libellé, littéral et en français, reçoit sa traduction.
+* Tenir le contexte des rapports : `diag::setContext("clé", valeur)` (fil principal, clé littérale) ; les entrées
+  d'une partie par `noteInputForReports` (`game/gameplay/InputReport.h`), au moment où la simulation les prend.
+* Le code : `engine/core/FramePacer.h` (plafond), `Perf.h` (moniteur), `FrameHistory.h` (historique des images),
+  `PerfReport.h` (rapports de performance et de blocage), `Reports.h` (fichiers, liste, nettoyage), `ReportExtras.h`
+  (compilation, mémoire, contexte, version lisible, export, secrets), `StackTrace.h` (piles, symboles, modules, pile
+  du fil principal), `SystemStats.h` (mémoire, processeur, carte graphique), `DiagState.h` (contexte, journal,
+  entrées), `Tasks.h` (tâches de fond), `Watchdog.h` (surveillance), `CrashGuard.h` (marqueur et gestionnaires),
+  `Diagnostics.h` (mise en route par `main.cpp`), `ui/widgets/FpsPill.h` (le compteur d'images),
+  `ui/screens/AdminReports.h` et `AdminReportsLive.cpp` (l'onglet, la courbe). Les icônes sont générées par
+  `tools/assetgen/environment/report_icons.py` (`--check`).
+* Les tests : `build/bin/cosmic_tests "perf"`, `"reports"`, `"watchdog"`, `"crash reports"`, `"crash debug"`,
+  `"frame history"`, `"frame rate"`, `"FPS display"`, `"ADMINISTRATION > Rapports"` (`tests/test_perf.cpp`,
+  `tests/test_crash_debug.cpp`, `tests/test_fps_pill.cpp`), et `tests/test_determinism.cpp`, inchangé. Sous Linux,
+  `"crash debug"` fait vraiment planter un processus enfant (pointeur nul, assertion ratée) et relit son rapport.
 
 ---
 

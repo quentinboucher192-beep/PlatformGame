@@ -23,6 +23,7 @@
 #include <vector>
 
 #include "engine/core/I18n.h"
+#include "engine/core/Tasks.h"
 #include "engine/core/WorkerResult.h"
 #include "game/GameServices.h"
 #include "game/enemies/Enemy.h"
@@ -218,7 +219,7 @@ private:
             if (const PowerDefinition* d = g_.content.power(id)) world_->player().grantPower(*d);
         previewKeys_ = resolvePowerKeys({"dash", "wave", "time_slow"}, g_.content, Json::object(), nullptr, g_.settings.input);
         renderer_.build(g_.app.renderer(), g_.app.resources(), *world_);
-        track_ = std::async(std::launch::async, [l = *level, &content = g_.content] { return buildProgressTrack(l, content); });
+        track_ = COSMIC_ASYNC([l = *level, &content = g_.content] { return buildProgressTrack(l, content); });
     }
 
     void renderPreviewTarget(float alpha) {

@@ -3,6 +3,30 @@
  "comment": "Textes français affichés par le jeu (généré par tools/i18n/extract.py : ne pas éditer).",
  "strings": [
   {
+   "fr": "# Rapport {0} — {1}",
+   "where": [
+    "engine/core/ReportExtras.cpp"
+   ]
+  },
+  {
+   "fr": "## Retrouver les fonctions\n\n- Windows : ouvrir le .dmp dans Visual Studio ou WinDbg avec CosmicPlatformer.pdb de la même version (son GUID et son âge ci-dessus) ; une adresse « CosmicPlatformer.exe+0x… » se lit `ln CosmicPlatformer+0x…` dans WinDbg.\n- Linux : `addr2line -f -C -e CosmicPlatformer 0x…` pour chaque « CosmicPlatformer+0x… » (le build-id ci-dessus désigne le binaire exact).",
+   "where": [
+    "engine/core/ReportExtras.cpp"
+   ]
+  },
+  {
+   "fr": "### Fil {0} {1}",
+   "where": [
+    "engine/core/ReportExtras.cpp"
+   ]
+  },
+  {
+   "fr": "### {0} — {1} : {2} (fil {3})",
+   "where": [
+    "engine/core/ReportExtras.cpp"
+   ]
+  },
+  {
    "fr": "#rrggbb, par exemple #3ee6d6",
    "where": [
     "ui/studio/StudioCanvas.cpp"
@@ -37,7 +61,8 @@
    "fr": "(aucune)",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
-    "editors/shared/PropertyEditor.cpp"
+    "editors/shared/PropertyEditor.cpp",
+    "engine/core/ReportExtras.cpp"
    ]
   },
   {
@@ -115,6 +140,12 @@
    ]
   },
   {
+   "fr": "(puis réussi en",
+   "where": [
+    "engine/core/CrashGuard.cpp"
+   ]
+  },
+  {
    "fr": "(PV retirés {0} %)",
    "where": [
     "ui/screens/RaceScene.cpp"
@@ -142,6 +173,12 @@
    "fr": "(renfort)",
    "where": [
     "game/online/RaidRecap.cpp"
+   ]
+  },
+  {
+   "fr": "(rien)",
+   "where": [
+    "engine/core/ReportExtras.cpp"
    ]
   },
   {
@@ -437,6 +474,24 @@
    ]
   },
   {
+   "fr": "- Bloqué : {0} s (seuil {1} s), le jeu a repris",
+   "where": [
+    "engine/core/ReportExtras.cpp"
+   ]
+  },
+  {
+   "fr": "- Bloqué : {0} s (seuil {1} s), pas encore repris",
+   "where": [
+    "engine/core/ReportExtras.cpp"
+   ]
+  },
+  {
+   "fr": "- Compilation : {0}",
+   "where": [
+    "engine/core/ReportExtras.cpp"
+   ]
+  },
+  {
    "fr": "- Compte, records et replays : tant que le compte existe.",
    "where": [
     "data/online/terms_fr.txt"
@@ -446,6 +501,12 @@
    "fr": "- Compteurs de limitation : 24 heures.",
    "where": [
     "data/online/terms_fr.txt"
+   ]
+  },
+  {
+   "fr": "- Déclencheur : {0}",
+   "where": [
+    "engine/core/ReportExtras.cpp"
    ]
   },
   {
@@ -488,6 +549,30 @@
    "fr": "- Sécurité : sessions de connexion (jetons stockés uniquement sous forme d'empreinte), journal des opérations sensibles (connexions, modifications de compte) et limitation du nombre de requêtes. Les adresses IP ne sont jamais conservées en clair, seulement sous forme d'empreinte salée.",
    "where": [
     "data/online/terms_fr.txt"
+   ]
+  },
+  {
+   "fr": "- Version du jeu : {0}",
+   "where": [
+    "engine/core/ReportExtras.cpp"
+   ]
+  },
+  {
+   "fr": "- {0} @ {1} ({2} octets)",
+   "where": [
+    "engine/core/ReportExtras.cpp"
+   ]
+  },
+  {
+   "fr": "- {0} s : {1}",
+   "where": [
+    "engine/core/ReportExtras.cpp"
+   ]
+  },
+  {
+   "fr": "- Écrit le : {0}",
+   "where": [
+    "engine/core/ReportExtras.cpp"
    ]
   },
   {
@@ -537,6 +622,18 @@
    "where": [
     "game/ghost/GhostRace.cpp",
     "game/ghost/ReplayCompare.cpp"
+   ]
+  },
+  {
+   "fr": "1 % bas",
+   "where": [
+    "ui/widgets/FpsPill.cpp"
+   ]
+  },
+  {
+   "fr": "1 % bas (5 s)",
+   "where": [
+    "ui/screens/AdminReportsLive.cpp"
    ]
   },
   {
@@ -2075,6 +2172,7 @@
   {
    "fr": "Accès",
    "where": [
+    "ui/screens/AdminReports.cpp",
     "ui/screens/ProjectsScene.cpp"
    ]
   },
@@ -2088,6 +2186,30 @@
    "fr": "Accès au projet perdu : {0}",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp"
+   ]
+  },
+  {
+   "fr": "accès en exécution",
+   "where": [
+    "engine/core/CrashGuard.cpp"
+   ]
+  },
+  {
+   "fr": "accès en lecture",
+   "where": [
+    "engine/core/CrashGuard.cpp"
+   ]
+  },
+  {
+   "fr": "accès en écriture",
+   "where": [
+    "engine/core/CrashGuard.cpp"
+   ]
+  },
+  {
+   "fr": "accès inconnu",
+   "where": [
+    "engine/core/CrashGuard.cpp"
    ]
   },
   {
@@ -2250,6 +2372,12 @@
    "fr": "Actions en cours",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Actions en cours (PERF_SCOPE)",
+   "where": [
+    "engine/core/ReportExtras.cpp"
    ]
   },
   {
@@ -2704,7 +2832,19 @@
    ]
   },
   {
+   "fr": "ADMINISTRATION › Raids › « Tester le raid » : l'Innommé (l'arène d'essai de l'atelier) se lance depuis n'importe laquelle de ses sept phases, seul ou avec des joueurs invités.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "ADMINISTRATION › Rapports : liste des rapports avec filtres, aperçu (temps d'image, phases, actions les plus lentes, pile d'appels, fil des événements), suppression, « Ouvrir le dossier » et « Générer un rapport de performance ».",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "ADMINISTRATION › Rapports : nouvelle « Courbe en direct » des images de toute la session depuis le lancement, à faire défiler et zoomer à la souris, au clavier et à la manette, avec les saccades et les arrêts marqués et toutes les valeurs au survol.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -2827,6 +2967,12 @@
    "fr": "Adresse du serveur invalide.",
    "where": [
     "game/coop/CoopTransport.cpp"
+   ]
+  },
+  {
+   "fr": "Adresse visée",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -3881,7 +4027,15 @@
   {
    "fr": "animations",
    "where": [
-    "editors/enemy_editor/EnemyEditorProperties.cpp"
+    "editors/enemy_editor/EnemyEditorProperties.cpp",
+    "engine/core/Application.cpp",
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Animations chargées",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -4435,6 +4589,12 @@
    ]
   },
   {
+   "fr": "appel d'une fonction virtuelle pure (objet en cours de destruction ?)",
+   "where": [
+    "engine/core/CrashGuard.cpp"
+   ]
+  },
+  {
    "fr": "Appel de la forêt",
    "where": [
     "data/enemies/archon_catacombs.json",
@@ -4472,6 +4632,12 @@
    ]
   },
   {
+   "fr": "appel virtuel pur",
+   "where": [
+    "engine/core/CrashGuard.cpp"
+   ]
+  },
+  {
    "fr": "Appel à l'aide : Groupe {0} éliminé dans {1} ({2}) · le premier groupe qui finit sa branche le remplace",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -4499,6 +4665,18 @@
    "fr": "Appelle des renforts",
    "where": [
     "ui/screens/BossStatsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Appels de dessin par image",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "appelé depuis le fil principal",
+   "where": [
+    "engine/core/StackTrace.cpp"
    ]
   },
   {
@@ -4742,6 +4920,12 @@
    "where": [
     "data/achievements/achievements.json",
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "architecture non prise en charge",
+   "where": [
+    "engine/core/StackTrace.cpp"
    ]
   },
   {
@@ -5237,9 +5421,16 @@
    ]
   },
   {
+   "fr": "arrêts",
+   "where": [
+    "ui/screens/AdminReportsLive.cpp"
+   ]
+  },
+  {
    "fr": "Arrêts (≥ 250 ms)",
    "where": [
-    "ui/screens/AdminReports.cpp"
+    "ui/screens/AdminReports.cpp",
+    "ui/screens/AdminReportsLive.cpp"
    ]
   },
   {
@@ -8110,6 +8301,12 @@
    ]
   },
   {
+   "fr": "Aucun.",
+   "where": [
+    "engine/core/ReportExtras.cpp"
+   ]
+  },
+  {
    "fr": "Aucune",
    "where": [
     "data/cosmetics/cosmetics.json",
@@ -8138,7 +8335,8 @@
   {
    "fr": "aucune action mesurée",
    "where": [
-    "ui/screens/AdminReports.cpp"
+    "ui/screens/AdminReports.cpp",
+    "ui/screens/AdminReportsLive.cpp"
    ]
   },
   {
@@ -8959,6 +9157,7 @@
   {
    "fr": "autre",
    "where": [
+    "engine/core/CrashGuard.cpp",
     "ui/online/RaidReviewsPanel.cpp"
    ]
   },
@@ -9058,6 +9257,13 @@
    "fr": "Autres caractéristiques",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
+   ]
+  },
+  {
+   "fr": "Autres fils",
+   "where": [
+    "engine/core/ReportExtras.cpp",
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -10742,6 +10948,7 @@
   {
    "fr": "Blocage",
    "where": [
+    "engine/core/ReportExtras.cpp",
     "engine/core/Reports.cpp"
    ]
   },
@@ -12064,6 +12271,12 @@
    ]
   },
   {
+   "fr": "Build-id",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "Bulgarie",
    "where": [
     "data/online/countries.json",
@@ -13210,6 +13423,12 @@
    "fr": "Carte globale du titan · cliquez une branche pour voir ses 8 zones",
    "where": [
     "ui/screens/RaidTitanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Carte graphique",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -15901,6 +16120,12 @@
    ]
   },
   {
+   "fr": "Chaque rapport donne aussi la mémoire du jeu et de l'ordinateur (et son historique depuis le lancement), les budgets (textures, sons, appels de dessin), le contexte de la partie (mode, pas de la simulation, objets, connexion), les dernières lignes du journal, les dernières entrées et les modules chargés.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Chaque relique des branches validée lui retire {0} % de sa vie (au moins {1} % gardés).",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
@@ -16288,6 +16513,12 @@
    "fr": "Chargé à chaque partie",
    "where": [
     "game/content/AssetCatalog.cpp"
+   ]
+  },
+  {
+   "fr": "chargés",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -18102,6 +18333,7 @@
    "fr": "code",
    "where": [
     "engine/core/CrashGuard.cpp",
+    "engine/core/Tasks.cpp",
     "game/online/OnlineGlobe.cpp",
     "game/online/OnlineService.cpp",
     "game/online/OnlineTypes.cpp",
@@ -19052,6 +19284,12 @@
    ]
   },
   {
+   "fr": "Commit",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "Communauté",
    "where": [
     "data/achievements/achievements.json",
@@ -19199,6 +19437,18 @@
    ]
   },
   {
+   "fr": "Compilateur",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Compilation",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "Complet",
    "where": [
     "game/online/Raids.cpp"
@@ -19207,6 +19457,7 @@
   {
    "fr": "complet",
    "where": [
+    "engine/core/CrashGuard.cpp",
     "ui/screens/CoopLobbyParts.h"
    ]
   },
@@ -19483,6 +19734,7 @@
   {
    "fr": "Configuration",
    "where": [
+    "ui/screens/AdminReports.cpp",
     "ui/screens/AdminTasAbout.cpp"
    ]
   },
@@ -20485,6 +20737,24 @@
    ]
   },
   {
+   "fr": "Contexte",
+   "where": [
+    "engine/core/ReportExtras.cpp"
+   ]
+  },
+  {
+   "fr": "contexte du fil principal illisible (SuspendThread ou GetThreadContext)",
+   "where": [
+    "engine/core/StackTrace.cpp"
+   ]
+  },
+  {
+   "fr": "Contexte du jeu",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "Continuer",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
@@ -20866,6 +21136,12 @@
    ]
   },
   {
+   "fr": "Copier le rapport",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "Copier les touches de J{0}",
    "where": [
     "ui/screens/LevelPowerKeysScene.cpp",
@@ -21047,6 +21323,12 @@
    ]
   },
   {
+   "fr": "Correction : le minidump d'un plantage n'est plus vide ; le processeur et la mémoire de l'ordinateur ne sont plus à 0 dans un rapport de plantage.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Correction : un profil ouvert depuis un classement ne se recharge plus quand on clique sur ses onglets.",
    "where": [
     "data/news/changelog.json"
@@ -21142,6 +21424,7 @@
     "game/online/Gifts.cpp",
     "game/online/OnlineService.cpp",
     "game/online/OnlineSession.cpp",
+    "ui/screens/AdminReports.cpp",
     "ui/screens/NotificationsScene.cpp",
     "ui/screens/ResultsScene.cpp"
    ]
@@ -21777,6 +22060,18 @@
    ]
   },
   {
+   "fr": "Courbe : images/s",
+   "where": [
+    "ui/screens/AdminReportsLive.cpp"
+   ]
+  },
+  {
+   "fr": "Courbe : temps d'image",
+   "where": [
+    "ui/screens/AdminReportsLive.cpp"
+   ]
+  },
+  {
    "fr": "Courbe d'entraînement",
    "where": [
     "ui/screens/AdminTasCurve.cpp"
@@ -21786,6 +22081,12 @@
    "fr": "Courbe d'entraînement TAS : nuages de tous les essais finis et des temps à chaque point de passage (onglets TOUT, CP1…), zoom profond sur les deux axes, tours étiquetés avec leur fenêtre et leur session.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Courbe en direct",
+   "where": [
+    "ui/screens/AdminReportsLive.cpp"
    ]
   },
   {
@@ -23927,6 +24228,12 @@
    ]
   },
   {
+   "fr": "Dans les Ruines, le temps se rembobine : les ponts brisés se reconstruisent quand on s'approche, les gravats tombent vers le haut, les échappements reviennent d'un coup au départ et des aiguilles géantes tournent par crans.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Dans mon record",
    "where": [
     "ui/screens/GameScene.cpp",
@@ -24216,6 +24523,12 @@
    "fr": "DE RETOUR EN LIGNE",
    "where": [
     "ui/screens/OnlineComputer.cpp"
+   ]
+  },
+  {
+   "fr": "De travail",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -24572,6 +24885,18 @@
    "fr": "Depuis le départ du niveau, sans point de contrôle",
    "where": [
     "ui/screens/BossStatsScene.cpp"
+   ]
+  },
+  {
+   "fr": "depuis le lancement",
+   "where": [
+    "ui/screens/AdminReportsLive.cpp"
+   ]
+  },
+  {
+   "fr": "Depuis le lancement : {0}",
+   "where": [
+    "ui/screens/AdminReportsLive.cpp"
    ]
   },
   {
@@ -25027,6 +25352,20 @@
    ]
   },
   {
+   "fr": "Dernières entrées (pas · joueur · octets)",
+   "where": [
+    "engine/core/ReportExtras.cpp",
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Dernières lignes du journal",
+   "where": [
+    "engine/core/ReportExtras.cpp",
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "DERNIÈRES PENSÉES",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -25437,6 +25776,7 @@
    "fr": "description",
    "where": [
     "engine/core/CrashGuard.cpp",
+    "engine/core/Tasks.cpp",
     "game/achievements/Achievements.cpp",
     "game/content/ContentDatabase.cpp",
     "game/cosmetics/Collection.cpp",
@@ -30404,6 +30744,7 @@
    "fr": "EN DIRECT",
    "where": [
     "ui/screens/AdminRaids.cpp",
+    "ui/screens/AdminReportsLive.cpp",
     "ui/screens/AdminTasMap.cpp",
     "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SpectateScene.cpp"
@@ -30412,7 +30753,8 @@
   {
    "fr": "En direct",
    "where": [
-    "ui/screens/AdminRaids.cpp"
+    "ui/screens/AdminRaids.cpp",
+    "ui/screens/AdminReportsLive.cpp"
    ]
   },
   {
@@ -31176,6 +31518,12 @@
    "fr": "Enfoncée tant que Nova, un coéquipier ou un écho se tient dessus : elle ouvre ses cibles comme un levier maintenu et les referme quand on la quitte.",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Engagée",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -32665,9 +33013,21 @@
    ]
   },
   {
+   "fr": "Erreur : {0}",
+   "where": [
+    "engine/core/ReportExtras.cpp"
+   ]
+  },
+  {
    "fr": "erreur de calcul",
    "where": [
     "engine/core/CrashGuard.cpp"
+   ]
+  },
+  {
+   "fr": "Erreur du minidump",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -32701,9 +33061,22 @@
    ]
   },
   {
+   "fr": "Erreur rattrapée dans une tâche de fond",
+   "where": [
+    "engine/core/Tasks.cpp"
+   ]
+  },
+  {
    "fr": "erreur réseau",
    "where": [
     "game/online/HttpTransport.cpp"
+   ]
+  },
+  {
+   "fr": "Erreurs dans des tâches de fond",
+   "where": [
+    "engine/core/ReportExtras.cpp",
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -32788,6 +33161,12 @@
    "fr": "Espace : pause · ← → : image (en pause) · {0} / {1} : zoom · Maj + flèches : déplacer · {2} : partie suivante",
    "where": [
     "ui/widgets/HitPartsView.cpp"
+   ]
+  },
+  {
+   "fr": "Espace d'adressage réservé",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -33226,6 +33605,18 @@
    ]
   },
   {
+   "fr": "exception d'une tâche de fond, rattrapée : le jeu a continué",
+   "where": [
+    "engine/core/Tasks.cpp"
+   ]
+  },
+  {
+   "fr": "exception inconnue",
+   "where": [
+    "engine/core/Tasks.cpp"
+   ]
+  },
+  {
    "fr": "exception non rattrapée",
    "where": [
     "engine/core/CrashGuard.cpp"
@@ -33456,9 +33847,22 @@
    ]
   },
   {
+   "fr": "Export écrit à côté du rapport : un .zip (le rapport, sa version lisible, son minidump s'il en a un).",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Exportation…",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "Exporter",
    "where": [
     "ui/screens/AdminEnemies.cpp",
+    "ui/screens/AdminReports.cpp",
     "ui/screens/ContentManagerScene.cpp"
    ]
   },
@@ -33573,6 +33977,12 @@
    "fr": "EXTRÊME · progression",
    "where": [
     "game/coop/CoopLevels.cpp"
+   ]
+  },
+  {
+   "fr": "Exécutable",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -34851,9 +35261,28 @@
    ]
   },
   {
-   "fr": "Fil des événements",
+   "fr": "Fil",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "fil",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Fil des événements",
+   "where": [
+    "engine/core/ReportExtras.cpp",
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "fil principal inconnu",
+   "where": [
+    "engine/core/StackTrace.cpp"
    ]
   },
   {
@@ -35813,11 +36242,19 @@
    ]
   },
   {
+   "fr": "FPS",
+   "where": [
+    "ui/widgets/FpsPill.cpp"
+   ]
+  },
+  {
    "fr": "fps",
    "where": [
     "engine/animation/Animation.cpp",
+    "engine/core/Application.cpp",
     "game/cosmetics/CreationImages.cpp",
     "game/levels/DecorAtlas.cpp",
+    "ui/screens/AdminReports.cpp",
     "ui/studio/StudioDoc.cpp"
    ]
   },
@@ -39360,6 +39797,12 @@
    ]
   },
   {
+   "fr": "Génération des classements",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "Générer un rapport de performance",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -39770,6 +40213,13 @@
    ]
   },
   {
+   "fr": "Historique de la mémoire",
+   "where": [
+    "engine/core/ReportExtras.cpp",
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "HISTORIQUE DES RAIDS",
    "where": [
     "ui/screens/ClanRaids.cpp"
@@ -39924,6 +40374,13 @@
    "fr": "Horlogerie : {0} aperçu du cycle · {1} lecture / pause · {2} / {3} : reculer / avancer (Maj : 1 s)",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Horodatage",
+   "where": [
+    "engine/core/ReportExtras.cpp",
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -40501,6 +40958,8 @@
    "where": [
     "editors/level_editor/LevelEditorChat.cpp",
     "editors/level_editor/LevelEditorLive.cpp",
+    "engine/core/CrashGuard.cpp",
+    "engine/core/ReportExtras.cpp",
     "game/achievements/Achievements.cpp",
     "game/content/AssetCatalog.cpp",
     "game/content/BossStories.cpp",
@@ -40553,6 +41012,7 @@
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/AdminGifts.cpp",
     "ui/screens/AdminRaids.cpp",
+    "ui/screens/AdminReports.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/ChallengeUi.cpp",
     "ui/screens/ChallengesScene.cpp",
@@ -41466,6 +41926,12 @@
    "fr": "image {0} / {1} · {2} s",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "Image à",
+   "where": [
+    "ui/screens/AdminReportsLive.cpp"
    ]
   },
   {
@@ -43499,6 +43965,7 @@
   {
    "fr": "Joueurs",
    "where": [
+    "ui/screens/AdminReports.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/RaidWorldScene.cpp"
    ]
@@ -44082,6 +44549,12 @@
    ]
   },
   {
+   "fr": "L'alerte et la notification de réparation s'accordent au nom du monde (« Les Ruines d'Aethra sont réparées »).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "L'ancien compte",
    "where": [
     "ui/screens/OnlineMigration.cpp"
@@ -44336,6 +44809,12 @@
    "fr": "L'atelier de l'Horloger",
    "where": [
     "data/raids/horloger/montee/branch.json"
+   ]
+  },
+  {
+   "fr": "L'atelier de l'Horloger : ses horloges arrêtées, l'Horloger qui se retourne et parle, puis ouvre une fenêtre sur la silhouette derrière les six mondes ; la porte de l'arène ne s'ouvre qu'après lui.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -44612,6 +45091,18 @@
    "fr": "l'exploration (Go-Explore)",
    "where": [
     "game/tas/TasCurve.cpp"
+   ]
+  },
+  {
+   "fr": "l'export d'un rapport",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "L'export ne s'écrit pas (dossier des rapports en lecture seule ?).",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -45170,6 +45661,12 @@
    "fr": "L'Innommé sort du dôme : il prend la loi du premier monde réparé.",
    "where": [
     "data/enemies/innomme.json"
+   ]
+  },
+  {
+   "fr": "L'Innommé, le combat final : sa vie est partagée par tous les groupes ; une phase par monde, dans l'ordre où vous les avez réparés, avec la loi de ce monde et un objectif de groupe qui ouvre ses fenêtres ; puis la dernière seconde, où il efface les secondes pendant que l'Horloger retient la montre de ses quatre bras.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -46903,6 +47400,12 @@
    ]
   },
   {
+   "fr": "La Montée vers l'atelier : le parcours final du raid « L'Horloger », sans embuscade, mêle les six lois du temps des mondes réparés ; elle s'ouvre pour tous les groupes quand les six gardiens sont tombés (vérifié par le serveur).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "La Montée vers l'atelier : les six lois du temps des mondes réparés, une par palier. Aucune embuscade ; les mécanismes ouvrent des raccourcis et des orbes cachées.",
    "where": [
     "data/raids/horloger/montee/zone_1.json"
@@ -47247,6 +47750,18 @@
    "fr": "la plus dure",
    "where": [
     "ui/screens/StatisticsBoss.cpp"
+   ]
+  },
+  {
+   "fr": "la plus lente",
+   "where": [
+    "ui/screens/AdminReportsLive.cpp"
+   ]
+  },
+  {
+   "fr": "la plus rapide",
+   "where": [
+    "ui/screens/AdminReportsLive.cpp"
    ]
   },
   {
@@ -47905,6 +48420,12 @@
    ]
   },
   {
+   "fr": "La victoire repousse l'Innommé derrière la montre, une seule fois pour tous ; la défaite à 120 minutes est la même fin que celle des raids d'Asterion. Le Dôme montre la route finale et l'Innommé « scellé », « ouvert » ou « repoussé ».",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "La vie de ses points faibles et des cibles de ses mécanismes grandit aussi : × {0} à 8 joueurs.",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
@@ -48044,6 +48565,18 @@
    "fr": "Lance une lame d'énergie qui revient vers vous : elle touche à l'aller et au retour, traverse les ennemis, rapporte éclats et orbes et active les récepteurs.",
    "where": [
     "data/powers/boomerang.json"
+   ]
+  },
+  {
+   "fr": "Lancement",
+   "where": [
+    "ui/screens/AdminReportsLive.cpp"
+   ]
+  },
+  {
+   "fr": "lancement",
+   "where": [
+    "engine/core/Diagnostics.cpp"
    ]
   },
   {
@@ -49656,6 +50189,18 @@
    ]
   },
   {
+   "fr": "le fil du minidump n'a pas répondu en 60 s",
+   "where": [
+    "engine/core/CrashGuard.cpp"
+   ]
+  },
+  {
+   "fr": "le fil principal n'a pas répondu au signal",
+   "where": [
+    "engine/core/StackTrace.cpp"
+   ]
+  },
+  {
    "fr": "Le film commence dans {0}",
    "where": [
     "ui/screens/BossStoryScene.cpp"
@@ -50185,6 +50730,12 @@
    "where": [
     "data/raids/essais/jardinier/zone_1.json",
     "data/raids/horloger/serre/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Le jeu a continué sans",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -51382,6 +51933,12 @@
    ]
   },
   {
+   "fr": "Le presse-papiers n'a pas pris le rapport.",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "Le principe",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -51446,6 +52003,12 @@
    "fr": "Le Pèlerin : sa vie partagée par tous les groupes, il ne tombe qu'une fois",
    "where": [
     "data/raids/horloger/ruines/branch.json"
+   ]
+  },
+  {
+   "fr": "Le Pèlerin a son arène d'essai et sa fiche, et les joueurs simulés savent renvoyer ses aiguilles.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -54295,6 +54858,12 @@
    ]
   },
   {
+   "fr": "Les rapports de plantage et de blocage contiennent désormais tout ce qu'il faut pour corriger : piles d'appels avec les noms des fonctions (le PDB est installé avec le jeu), pile du fil principal pendant un blocage, piles de tous les fils, type et message de l'exception, accès mémoire en cause, registres, message d'une assertion, minidump complet.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les records (choix obligatoire) :",
    "where": [
     "editors/level_editor/LevelEditorCampaign.cpp",
@@ -55094,6 +55663,7 @@
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp",
     "game/raid/bots/BotTypes.cpp",
+    "ui/screens/AdminReports.cpp",
     "ui/screens/AdminTas.cpp"
    ]
   },
@@ -55396,6 +55966,12 @@
    "fr": "Limite de chute Y (0 = auto)",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Limite de la mémoire engagée",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -56288,6 +56864,7 @@
   {
    "fr": "Maintenant",
    "where": [
+    "ui/screens/AdminReportsLive.cpp",
     "ui/screens/AdminTasMind.cpp"
    ]
   },
@@ -57722,6 +58299,7 @@
     "editors/enemy_editor/EnemyEditorPublish.cpp",
     "editors/level_editor/LevelEditorCampaign.cpp",
     "engine/core/CrashGuard.cpp",
+    "engine/core/Tasks.cpp",
     "game/levels/CampaignPipeline.cpp",
     "game/levels/ObjectTypes.cpp",
     "game/online/Clans.cpp",
@@ -58177,6 +58755,7 @@
   {
    "fr": "Minidump",
    "where": [
+    "engine/core/ReportExtras.cpp",
     "ui/screens/AdminReports.cpp"
    ]
   },
@@ -58404,11 +58983,18 @@
     "game/online/OnlineCoop.cpp",
     "game/online/OnlineRecord.cpp",
     "ui/screens/AdminRaids.cpp",
+    "ui/screens/AdminReports.cpp",
     "ui/screens/AdminScene.cpp",
+    "ui/screens/CoopGameScene.cpp",
     "ui/screens/CoopLobbyParts.h",
+    "ui/screens/GameScene.cpp",
     "ui/screens/OnlineMigration.cpp",
     "ui/screens/RaidGameScene.cpp",
-    "ui/screens/RaidTestAnswer.cpp"
+    "ui/screens/RaidTestAnswer.cpp",
+    "ui/screens/ReplayScene.cpp",
+    "ui/screens/RoomSpectateScene.cpp",
+    "ui/screens/SobMontageScene.cpp",
+    "ui/screens/SpectateScene.cpp"
    ]
   },
   {
@@ -58431,6 +59017,12 @@
    "fr": "Mode concentré : un HUD réduit choisi dans l'éditeur du HUD (onglet « Mode concentré »), touche T (Partage à la manette) ou menu pause ; les messages du niveau se règlent dans chaque mode.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Mode de jeu",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -58672,6 +59264,13 @@
    ]
   },
   {
+   "fr": "Modules chargés",
+   "where": [
+    "engine/core/ReportExtras.cpp",
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "Modèle illisible : {0}.",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -58780,6 +59379,12 @@
    ]
   },
   {
+   "fr": "Molette : zoom autour du pointeur · glisser : remonter le temps · ← → : déplacer le curseur · + − : zoom · Origine : le lancement · Fin : en direct. À la manette : la croix, les gâchettes, LB et RB.",
+   "where": [
+    "ui/screens/AdminReportsLive.cpp"
+   ]
+  },
+  {
    "fr": "Molette : zoom · espace + glisser : déplacer la vue",
    "where": [
     "ui/studio/StudioCanvas.cpp"
@@ -58831,6 +59436,12 @@
    "fr": "Mollet blindé",
    "where": [
     "data/raids/asterion/jambe_droite/branch.json"
+   ]
+  },
+  {
+   "fr": "Moment",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -59677,6 +60288,12 @@
    ]
   },
   {
+   "fr": "Moyenne depuis le lancement",
+   "where": [
+    "ui/screens/AdminReportsLive.cpp"
+   ]
+  },
+  {
    "fr": "moyenne par image",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -60089,6 +60706,7 @@
   {
    "fr": "Mémoire",
    "where": [
+    "engine/core/ReportExtras.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/AdminTasMind.cpp"
    ]
@@ -60112,9 +60730,93 @@
    ]
   },
   {
+   "fr": "Mémoire d'échange",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Mémoire d'échange libre",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Mémoire de l'ordinateur",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Mémoire de l'ordinateur utilisée",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Mémoire de travail",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Mémoire de travail (Mo)",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Mémoire des textures (Mo)",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Mémoire engageable restante",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Mémoire engagée",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Mémoire engagée (Mo)",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Mémoire libre de l'ordinateur",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Mémoire libre de l'ordinateur (Mo)",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Mémoire privée",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "Mémoire · avance {0}",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "mémoire épuisée",
+   "where": [
+    "engine/core/CrashGuard.cpp"
    ]
   },
   {
@@ -61664,6 +62366,12 @@
    ]
   },
   {
+   "fr": "non chargés",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "non classé",
    "where": [
     "ui/screens/AdminCalendar.cpp",
@@ -61724,6 +62432,18 @@
    "fr": "Non finis : parcours",
    "where": [
     "ui/screens/AdminTasCurve.cpp"
+   ]
+  },
+  {
+   "fr": "Non lue",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Non lue : {0}",
+   "where": [
+    "engine/core/ReportExtras.cpp"
    ]
   },
   {
@@ -62061,6 +62781,12 @@
    "fr": "Nouveau calque",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp"
+   ]
+  },
+  {
+   "fr": "Nouveau gardien : le Pèlerin. Ses retours en arrière sont toujours annoncés, jamais tirés au hasard ; ses aiguilles reviennent à leur point de départ : frappez-les quand elles sont suspendues pour les lui renvoyer et le désaccorder.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -63144,6 +63870,12 @@
    ]
   },
   {
+   "fr": "Objets du niveau",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "objets du replay ({0}) ≠ record ({1})",
    "where": [
     "server/src/replay.ts"
@@ -63444,6 +64176,12 @@
    "fr": "Obus",
    "where": [
     "data/enemies/titan.json"
+   ]
+  },
+  {
+   "fr": "Occasion",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -64118,6 +64856,7 @@
   {
    "fr": "Ordinateur",
    "where": [
+    "engine/core/ReportExtras.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/AdminScene.cpp"
    ]
@@ -64338,6 +65077,7 @@
    "fr": "oui",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp",
+    "ui/screens/AdminReports.cpp",
     "ui/screens/GameScene.cpp"
    ]
   },
@@ -65262,6 +66002,24 @@
    ]
   },
   {
+   "fr": "paramètre invalide",
+   "where": [
+    "engine/core/CrashGuard.cpp"
+   ]
+  },
+  {
+   "fr": "paramètre invalide : {0} dans {1} ({2}:{3})",
+   "where": [
+    "engine/core/CrashGuard.cpp"
+   ]
+  },
+  {
+   "fr": "paramètre invalide passé à une fonction de la bibliothèque C",
+   "where": [
+    "engine/core/CrashGuard.cpp"
+   ]
+  },
+  {
    "fr": "Paramètre invalide.",
    "where": [
     "server/src/validate.ts"
@@ -65354,6 +66112,12 @@
   },
   {
    "fr": "Paramètres › Graphismes : nouveau réglage « Images par seconde » — Illimitées (par défaut), synchronisation verticale ou 60, 120, 144, 165, 240. Le jeu n'est plus limité à 60 images par seconde.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Paramètres › Graphismes › « Afficher les FPS » montre enfin les images par seconde partout où une partie se joue ou se regarde (seul, coop, raid, replay, spectateur…) : images par seconde de l'instant, temps d'une image et « 1 % bas », dans un coin libre de l'écran, sans jamais recouvrir un texte.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -66032,6 +66796,12 @@
     "data/enemies/echo_nyxara.json",
     "data/enemies/nyxara.json",
     "game/enemies/EnemyDefinition.cpp"
+   ]
+  },
+  {
+   "fr": "Pas de la simulation",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -67641,6 +68411,18 @@
    ]
   },
   {
+   "fr": "PDB",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "PDB {0} {1} âge {2}",
+   "where": [
+    "engine/core/ReportExtras.cpp"
+   ]
+  },
+  {
    "fr": "Peloton",
    "where": [
     "data/achievements/achievements.json"
@@ -68437,6 +69219,18 @@
    ]
   },
   {
+   "fr": "Pic de la mémoire de travail",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Pic de la mémoire engagée",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "Pics de cristal",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -68536,9 +69330,39 @@
    ]
   },
   {
+   "fr": "Pile du fil principal",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Pile du fil principal (au moment du blocage)",
+   "where": [
+    "engine/core/ReportExtras.cpp"
+   ]
+  },
+  {
+   "fr": "Pile du plantage",
+   "where": [
+    "engine/core/ReportExtras.cpp"
+   ]
+  },
+  {
    "fr": "Pile faible : manette de {0} ({1} %)",
    "where": [
     "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "pile vide",
+   "where": [
+    "engine/core/StackTrace.cpp"
+   ]
+  },
+  {
+   "fr": "Pilote graphique",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -69010,6 +69834,7 @@
   {
    "fr": "Plantage",
    "where": [
+    "engine/core/ReportExtras.cpp",
     "engine/core/Reports.cpp"
    ]
   },
@@ -69887,6 +70712,12 @@
    ]
   },
   {
+   "fr": "Plus grandes textures",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "Plus la chute est longue, plus la Frappe sismique est puissante.",
    "where": [
     "data/levels/pyralis_01.json"
@@ -70416,6 +71247,18 @@
    "fr": "pointes",
    "where": [
     "data/enemies/astrarque.json"
+   ]
+  },
+  {
+   "fr": "Pointeur nul",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "pointeur nul",
+   "where": [
+    "engine/core/CrashGuard.cpp"
    ]
   },
   {
@@ -71862,6 +72705,12 @@
    ]
   },
   {
+   "fr": "principal",
+   "where": [
+    "engine/core/CrashGuard.cpp"
+   ]
+  },
+  {
    "fr": "Principale",
    "where": [
     "ui/screens/AdminCreations.cpp"
@@ -71959,6 +72808,12 @@
    "fr": "Problèmes :",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Processeur",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -73597,6 +74452,12 @@
    ]
   },
   {
+   "fr": "périodique",
+   "where": [
+    "engine/core/Application.cpp"
+   ]
+  },
+  {
    "fr": "PÉRIPHÉRIQUES BRANCHÉS",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -73676,6 +74537,12 @@
    "fr": "Quatre embuscades géantes sur plusieurs étages, plaques et monte-charge de groupe, points de contrôle",
    "where": [
     "data/raids/asterion/bras_droit/branch.json"
+   ]
+  },
+  {
+   "fr": "Quatre films pour la fin du raid 2 (la révélation, l'apparition, la victoire et la scène après le générique), en français et en anglais, à revoir dans la galerie et dans ADMINISTRATION › Films.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -74300,6 +75167,12 @@
    ]
   },
   {
+   "fr": "Raid 2, l'Horloger : les Ruines d'Aethra s'ouvrent, quatrième monde du Dôme (8 h) : cinq étages de temples flottants autour d'un puits, deux chemins par étage, dix embuscades à plusieurs mini-boss et onze missions.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Raid : l'entrée « Menu du raid » quitte la pause (Tab ou L3 l'ouvrent toujours) ; la pause prend le nouveau style.",
    "where": [
     "data/news/changelog.json"
@@ -74534,9 +75407,21 @@
    ]
   },
   {
+   "fr": "Raid « L'Horloger » : plus de monstres sans fin — chaque mission envoie ses vagues une seule fois (adaptées au nombre de joueurs), un ennemi tué ne revient plus (boucles, embuscades, invocateurs).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Raid « L'Horloger » : quand l'Innommé est repoussé, pour tous les groupes",
    "where": [
     "ui/screens/FilmCatalog.cpp"
+   ]
+  },
+  {
+   "fr": "Raid « L'Horloger » : un ennemi, mini-boss compris, ne prend pour cible que les joueurs de son étage et ne les attaque plus à travers les étages ; ses tirs s'arrêtent à la limite de son étage.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -74730,6 +75615,12 @@
   },
   {
    "fr": "Raids : sur la carte du titan (Contributions), la partie où vous êtes porte « Vous ».",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Raids : sur la minimap et la grande carte, un coéquipier à terre apparaît à l'endroit de son âme (cœur clignotant à sa couleur, flèche au bord de la carte s'il est hors de vue) pour aller le relever.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -75081,6 +75972,18 @@
    ]
   },
   {
+   "fr": "rapport",
+   "where": [
+    "engine/core/ReportExtras.cpp"
+   ]
+  },
+  {
+   "fr": "Rapport copié dans le presse-papiers : à coller dans un message ou un fichier.",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "Rapport de blocage",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -75207,6 +76110,12 @@
    "fr": "Rapports",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Rapports : « Copier le rapport » (presse-papiers) et « Exporter » (un .zip avec le rapport, sa version lisible et son minidump), au clavier, à la manette et à la souris ; rien de secret n'y figure (jetons, mots de passe, adresses retirés).",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -76680,6 +77589,19 @@
    ]
   },
   {
+   "fr": "Registres",
+   "where": [
+    "engine/core/ReportExtras.cpp",
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Registres :",
+   "where": [
+    "engine/core/ReportExtras.cpp"
+   ]
+  },
+  {
    "fr": "Regravir la Montée (test)",
    "where": [
     "ui/screens/HorlogerDome.cpp"
@@ -77616,7 +78538,8 @@
     "game/tas/TasFile.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/AdminTas.cpp",
-    "ui/screens/CommunityPublishScene.cpp"
+    "ui/screens/CommunityPublishScene.cpp",
+    "ui/screens/ReplayScene.cpp"
    ]
   },
   {
@@ -80629,6 +81552,7 @@
    "fr": "Réglages",
    "where": [
     "ui/screens/AdminCreations.cpp",
+    "ui/screens/AdminReports.cpp",
     "ui/screens/CoopGameScene.cpp",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/NotificationsScene.cpp",
@@ -82060,9 +82984,16 @@
    ]
   },
   {
+   "fr": "saccades",
+   "where": [
+    "ui/screens/AdminReportsLive.cpp"
+   ]
+  },
+  {
    "fr": "Saccades (≥ 50 ms)",
    "where": [
-    "ui/screens/AdminReports.cpp"
+    "ui/screens/AdminReports.cpp",
+    "ui/screens/AdminReportsLive.cpp"
    ]
   },
   {
@@ -83380,6 +84311,7 @@
   {
    "fr": "secret",
    "where": [
+    "engine/core/ReportExtras.cpp",
     "game/achievements/AchievementSuggestions.cpp",
     "game/raid/RaidBranch.cpp",
     "game/raid/ZoneGoals.cpp",
@@ -84901,6 +85833,12 @@
    ]
   },
   {
+   "fr": "signal refusé",
+   "where": [
+    "engine/core/StackTrace.cpp"
+   ]
+  },
+  {
    "fr": "signal {0}",
    "where": [
     "game/tas/TasTraining.cpp"
@@ -85947,6 +86885,12 @@
    "where": [
     "game/content/AssetCatalog.cpp",
     "ui/screens/AdminAssets.cpp"
+   ]
+  },
+  {
+   "fr": "Sons chargés",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -88301,6 +89245,12 @@
    ]
   },
   {
+   "fr": "Symboles",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "Symétrie : {0}",
    "where": [
     "ui/studio/StudioCanvas.cpp"
@@ -89408,6 +90358,12 @@
    ]
   },
   {
+   "fr": "Temps d'une image",
+   "where": [
+    "ui/screens/AdminReportsLive.cpp"
+   ]
+  },
+  {
    "fr": "Temps d'équipe non envoyé",
    "where": [
     "game/online/OnlineCoop.cpp"
@@ -89472,6 +90428,12 @@
    "fr": "temps de l'Argent et de l'Or obligatoires pour un niveau de la communauté",
    "where": [
     "server/src/challengeSpec.mjs"
+   ]
+  },
+  {
+   "fr": "temps de l'image",
+   "where": [
+    "ui/screens/AdminReportsLive.cpp"
    ]
   },
   {
@@ -89672,6 +90634,12 @@
    "fr": "temps limité serré",
    "where": [
     "game/levels/DifficultyRating.cpp"
+   ]
+  },
+  {
+   "fr": "temps moyen d'une image",
+   "where": [
+    "ui/screens/AdminReportsLive.cpp"
    ]
   },
   {
@@ -90994,6 +91962,12 @@
    ]
   },
   {
+   "fr": "Test local du Dôme : « Marquer les six gardiens tombés (test) » (jamais en ligne) ouvre la Montée ; « Gravir la Montée » lance les joueurs simulés, qui la gravissent puis affrontent l'Innommé avec vous jusqu'à la fin ; « Regravir la Montée (test) » recommence.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "TEST LOCAL — rien n'est envoyé",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -91275,6 +92249,12 @@
    "fr": "Texture du rayon",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Textures chargées",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -93925,7 +94905,10 @@
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "engine/core/CrashGuard.cpp",
+    "engine/core/ReportExtras.cpp",
     "engine/core/Reports.cpp",
+    "engine/core/Tasks.cpp",
     "game/achievements/Achievements.cpp",
     "game/enemies/EnemyDefinition.cpp",
     "game/enemies/EnemyPackage.cpp",
@@ -93993,6 +94976,12 @@
    ]
   },
   {
+   "fr": "Type de l'exception",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "Type de parcours",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
@@ -94002,6 +94991,18 @@
    "fr": "Type détecté : {0}",
    "where": [
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Tâche",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "tâche {0}",
+   "where": [
+    "engine/core/Tasks.cpp"
    ]
   },
   {
@@ -95806,6 +96807,12 @@
    ]
   },
   {
+   "fr": "une capture est déjà en cours",
+   "where": [
+    "engine/core/StackTrace.cpp"
+   ]
+  },
+  {
    "fr": "Une chute de lave barre la route du second radeau : passez-la sous Bouclier.",
    "where": [
     "data/levels/pyralis_02.json"
@@ -96047,6 +97054,12 @@
    "fr": "Une entrave de cheville rivée sur Titanus : les deux, brisées en même temps, le font tomber à genou ; seule, elle se reforge.",
    "where": [
     "data/enemies/titanus_entrave.json"
+   ]
+  },
+  {
+   "fr": "Une erreur dans une tâche de fond (tracé de la progression d'un niveau, parcours d'une course…) écrit maintenant un rapport complet dans ADMINISTRATION › Rapports : la tâche, le type et le message de l'erreur, l'endroit exact où elle s'est produite et la mémoire.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -98205,6 +99218,12 @@
    ]
   },
   {
+   "fr": "venue de la tâche {0}",
+   "where": [
+    "engine/core/CrashGuard.cpp"
+   ]
+  },
+  {
    "fr": "Ver géant qui disparaît sous terre et resurgit près de sa proie.",
    "where": [
     "data/enemies/burrower.json"
@@ -98383,6 +99402,7 @@
    "fr": "Version",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "ui/screens/AdminReports.cpp",
     "ui/screens/ContentManagerScene.cpp",
     "ui/screens/NotificationsScene.cpp"
    ]
@@ -98393,6 +99413,7 @@
     "editors/enemy_editor/EnemyEditorPublish.cpp",
     "editors/level_editor/LevelEditorCampaign.cpp",
     "engine/core/CrashGuard.cpp",
+    "engine/core/ReportExtras.cpp",
     "game/GameServices.cpp",
     "game/achievements/Achievements.cpp",
     "game/content/BossStories.cpp",
@@ -98426,6 +99447,7 @@
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminCampaign.cpp",
     "ui/screens/AdminEnemiesDelete.cpp",
+    "ui/screens/AdminReports.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/ChallengeUi.cpp",
     "ui/screens/ChallengesScene.cpp",
@@ -98491,6 +99513,7 @@
   {
    "fr": "Version de la simulation",
    "where": [
+    "ui/screens/AdminReports.cpp",
     "ui/screens/TasSheetScene.cpp"
    ]
   },
@@ -102237,6 +103260,12 @@
    ]
   },
   {
+   "fr": "Zoom +",
+   "where": [
+    "ui/screens/AdminReportsLive.cpp"
+   ]
+  },
+  {
    "fr": "Zoom 100 %",
    "where": [
     "engine/input/InputTypes.cpp"
@@ -102278,6 +103307,12 @@
    "fr": "Zoom ×{0}",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
+   ]
+  },
+  {
+   "fr": "Zoom −",
+   "where": [
+    "ui/screens/AdminReportsLive.cpp"
    ]
   },
   {
@@ -105043,12 +106078,6 @@
    ]
   },
   {
-   "fr": "{0} FPS",
-   "where": [
-    "ui/screens/GameScene.cpp"
-   ]
-  },
-  {
    "fr": "{0} Gigaboss",
    "where": [
     "ui/screens/AdminRaids.cpp",
@@ -105064,6 +106093,7 @@
   {
    "fr": "{0} Go",
    "where": [
+    "engine/core/SystemStats.cpp",
     "ui/screens/AdminBackups.cpp",
     "ui/screens/AdminReports.cpp"
    ]
@@ -105115,6 +106145,7 @@
     "game/online/Raids.cpp",
     "game/progression/Progression.cpp",
     "ui/screens/AdminReports.cpp",
+    "ui/screens/AdminReportsLive.cpp",
     "ui/screens/AdminTas.cpp",
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/MainMenuScene.cpp"
@@ -105162,6 +106193,7 @@
    "fr": "{0} images",
    "where": [
     "ui/screens/AdminAssets.cpp",
+    "ui/screens/AdminReportsLive.cpp",
     "ui/studio/StudioFrise.cpp"
    ]
   },
@@ -105553,6 +106585,7 @@
   {
    "fr": "{0} Ko",
    "where": [
+    "engine/core/SystemStats.cpp",
     "game/content/AssetCatalog.cpp",
     "ui/screens/AdminBackups.cpp",
     "ui/screens/AdminReports.cpp",
@@ -105739,6 +106772,7 @@
    "where": [
     "game/online/Raids.cpp",
     "ui/screens/AdminReports.cpp",
+    "ui/screens/AdminReportsLive.cpp",
     "ui/screens/AdminTas.cpp",
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/FilmCatalog.cpp"
@@ -105759,6 +106793,7 @@
   {
    "fr": "{0} Mo",
    "where": [
+    "engine/core/SystemStats.cpp",
     "game/content/AssetCatalog.cpp",
     "ui/screens/AdminBackups.cpp",
     "ui/screens/AdminReports.cpp",
@@ -105860,9 +106895,11 @@
     "ui/screens/AdminCreations.cpp",
     "ui/screens/AdminRaids.cpp",
     "ui/screens/AdminReports.cpp",
+    "ui/screens/AdminReportsLive.cpp",
     "ui/screens/CoopGameScene.cpp",
     "ui/screens/CoopLobbyScene.cpp",
-    "ui/studio/StudioCanvas.cpp"
+    "ui/studio/StudioCanvas.cpp",
+    "ui/widgets/FpsPill.cpp"
    ]
   },
   {
@@ -108416,6 +109453,12 @@
    ]
   },
   {
+   "fr": "« Ce qu'il reste à faire » ne compte plus l'arène d'un gigaboss comme une « Embuscade » : seules les vraies embuscades y figurent.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "« Changer de périphérique » ou A sur une manette libre",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -110825,6 +111868,12 @@
    "fr": "Écris ce que l'IA doit essayer dans ce cadre.",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Écrit ({0}, {1} octets) : le fichier .dmp du même nom.",
+   "where": [
+    "engine/core/ReportExtras.cpp"
    ]
   },
   {

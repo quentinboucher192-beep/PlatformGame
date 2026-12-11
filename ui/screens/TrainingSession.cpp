@@ -5,6 +5,7 @@
 #include <cmath>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/Tasks.h"
 #include "engine/core/WorkerResult.h"
 #include "engine/input/InputManager.h"
 #include "game/GameServices.h"
@@ -62,7 +63,7 @@ void TrainingSession::begin(GameServices& g, const LevelData& level, Setup s) {
     if (auto r = g.bests.route(s_.levelKey)) route_ = *r;
     sobAtStart_ = s_.levelKey.empty() ? -1.0f : g.bests.sob(s_.levelKey);
     // The route of the level (the checkpoints' order, where a StartPos lies): off the main thread.
-    trackFuture_ = std::async(std::launch::async, [l = level, &content = g.content] { return buildProgressTrack(l, content); });
+    trackFuture_ = COSMIC_ASYNC([l = level, &content = g.content] { return buildProgressTrack(l, content); });
 }
 
 void TrainingSession::collectTrack() {

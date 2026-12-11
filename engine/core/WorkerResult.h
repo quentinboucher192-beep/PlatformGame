@@ -18,7 +18,9 @@
 namespace cosmic {
 
 /// Tells that the worker computing `what` (a French string literal, e.g. « Parcours du niveau ») failed
-/// with an exception of type `type` and message `message`: the log, and a breadcrumb on the main thread.
+/// with an exception of type `type` and message `message`: the log, and a breadcrumb on the main thread. Called
+/// inside the catch, it also writes the report of the error avoided (task::reportCaught, Tasks.h): the type and
+/// the message read from the exception itself, the task and the stack of the throw when COSMIC_ASYNC started it.
 void noteWorkerFailure(const char* what, const char* type, const char* message);
 
 /// `f`'s result once its worker is done (nullopt while it runs, when `f` holds nothing, or when the

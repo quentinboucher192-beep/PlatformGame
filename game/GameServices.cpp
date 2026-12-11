@@ -15,6 +15,7 @@
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
 #include "game/online/HttpTransport.h"
 
 namespace cosmic {
@@ -754,7 +755,7 @@ void GameServices::sendProgressCopy(std::function<void(const ApiResult&)> done) 
     // a copy of them; the copy leaves once ready (updateProgressCopy).
     Json body = progressCopyBody(false);
     PlayStatsData stats = playStats.data();
-    preparedCopies_.push_back({std::async(std::launch::async,
+    preparedCopies_.push_back({COSMIC_ASYNC(
                                           [body = std::move(body), stats = std::move(stats)]() mutable {
                                               body["files"]["stats"] = stats.toJson();
                                               return body.dump(-1, ' ', false, Json::error_handler_t::replace);

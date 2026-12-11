@@ -9,6 +9,11 @@
 #   <prefix>/licenses/...
 
 install(TARGETS CosmicPlatformer RUNTIME DESTINATION .)
+# Its symbols (Windows, MSVC): the crash and hang reports name the game's functions, files and lines with them
+# (docs/PERFORMANCE.md « Les symboles »). The installer packs the whole stage, this file with it.
+if(MSVC)
+    install(FILES $<TARGET_PDB_FILE:CosmicPlatformer> DESTINATION . OPTIONAL)
+endif()
 
 # The search of the machine's runs (docs/TAS.md « Entraînement depuis ADMINISTRATION »): next to
 # the game, which launches it as a child process for an administrator (ADMINISTRATION › TAS, a page

@@ -4,6 +4,7 @@
 #include <chrono>
 
 #include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
 #include "game/content/ContentDatabase.h"
 #include "packaging/Sha256.h"
 
@@ -119,7 +120,7 @@ void EnemySync::startFile() {
             std::shared_future<void> prev = chain_;
             auto done = std::make_shared<std::promise<void>>();
             chain_ = done->get_future().share();
-            c.check = std::async(std::launch::async, [refs, manifest, downloaded, dir, rev, def, prev, done]() {
+            c.check = COSMIC_ASYNC([refs, manifest, downloaded, dir, rev, def, prev, done]() {
                 if (prev.valid()) prev.wait();
                 CreatedEnemyCheck r = EnemyRevisionStore::checkCreated(refs, rev, def, downloaded, manifest, dir);
                 done->set_value();
@@ -127,7 +128,7 @@ void EnemySync::startFile() {
             });
         } else {
             const std::string def = pending_.definition, sha = job.rev.sha256;
-            c.nativeCheck = std::async(std::launch::async, [def, sha]() { return Sha256::hex(def) == sha ? std::string() : std::string("SHA-256 différent"); });
+            c.nativeCheck = COSMIC_ASYNC([def, sha]() { return Sha256::hex(def) == sha ? std::string() : std::string("SHA-256 différent"); });
         }
         checking_.push_back(std::move(c));
         ++job_;

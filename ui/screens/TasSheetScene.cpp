@@ -17,6 +17,7 @@
 
 #include "engine/core/Application.h"
 #include "engine/core/I18n.h"
+#include "engine/core/Tasks.h"
 #include "engine/input/InputManager.h"
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
@@ -145,7 +146,7 @@ private:
             }
         if (!mine_) return;
         const fs::path f = mine_->file;
-        mineJob_ = std::async(std::launch::async, [f]() -> std::shared_ptr<const ReplayData> {
+        mineJob_ = COSMIC_ASYNC([f]() -> std::shared_ptr<const ReplayData> {
             auto r = GhostStore::loadReplay(f);
             return r ? std::make_shared<const ReplayData>(std::move(*r)) : nullptr;
         });
@@ -158,7 +159,7 @@ private:
         tasTrack_.reset();
         const tas::TasRun* t = run();
         if (!t) return;
-        tasJob_ = std::async(std::launch::async, [rec = static_cast<const TasRecord&>(*t), root = tas::catalog().root()]() -> std::shared_ptr<const ReplayData> {
+        tasJob_ = COSMIC_ASYNC([rec = static_cast<const TasRecord&>(*t), root = tas::catalog().root()]() -> std::shared_ptr<const ReplayData> {
             auto r = loadTasReplay(rec, root);
             return r ? std::make_shared<const ReplayData>(std::move(*r)) : nullptr;
         });

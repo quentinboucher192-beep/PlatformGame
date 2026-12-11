@@ -19,7 +19,7 @@ administrateurs** tant qu'il n'est pas complet : le serveur n'en publie aucun é
 1. **Le Dôme** (`ui/screens/HorlogerDome`) : les six mondes en cadran (la Serre à 2 h, le Glacier de Demain à 4 h, la Forge
    en Boucle à 6 h, les Ruines d'Aethra à 8 h, les Archives Figées à 10 h, le Cadran Central à 12 h), pour chacun son état de
    réparation (0 à 100 %) et celui de son gardien (**endormi**, **éveillé**, **tombé**) — la Serre, le Glacier (§13), la
-   Forge (§14), les Ruines (§15) et le Cadran Central (§18) sont ouverts — ; au centre, la route finale et
+   Forge (§14), les Ruines (§15) et le Cadran Central (§19) sont ouverts — ; au centre, la route finale et
    l'Innommé, scellés jusqu'à la chute des six gardiens (« 0 / 6 gardiens tombés »). Un monde choisi ouvre son panneau : sa
    loi du temps, sa réparation (jauge), son gardien et sa vie partagée, ses missions avec **qui les a faites**
    (« [AUBE]·2 »), les groupes qui y sont, et « Entrer dans le monde ». Un monde sans carte est **fermé**, sa raison dite
@@ -261,7 +261,7 @@ Captures (sans fenêtre) : `--horloger-dome` (le Dôme), `--horloger-state horlo
 ## 7. Les autres mondes
 
 La grille 5 × 5 (`GridBuilder`, `build_grid`) sert à tous les mondes (le Glacier de Demain la reprend, §13, la Forge en Boucle
-aussi, §14, les Ruines d'Aethra, §15, et le Cadran Central, §18) : un monde s'y décrit par sa description (`SERRE_WORLD`,
+aussi, §14, les Ruines d'Aethra, §15, et le Cadran Central, §19) : un monde s'y décrit par sa description (`SERRE_WORLD`,
 `GLACIER_WORLD`, `FORGE_WORLD`, `RUINES_WORLD`, `CADRAN_WORLD`, construits par `grid_world()`) : son plan (`SERRE_PLAN`,
 `GLACIER_PLAN`, `FORGE_PLAN`, `RUINES_PLAN`, `CADRAN_PLAN` : la mission et la montée de chaque aile, les vagues de chaque
 embuscade), ses renforts, ses gardes, sa loi du
@@ -306,10 +306,10 @@ le Dôme les montre **fermés** avec leur raison ; le serveur refuse d'y entrer.
 ## 10. Ce qui reste
 
 Le dernier monde, les Archives Figées, et sa carte (le Glacier de Demain a la sienne, §13, la Forge en Boucle aussi, §14, les
-Ruines d'Aethra aussi, §15, le Cadran Central aussi, §18) ; les autres mécanismes d'horlogerie (arrivés
+Ruines d'Aethra aussi, §15, le Cadran Central aussi, §19) ; les autres mécanismes d'horlogerie (arrivés
 en 2.124 comme objets de niveau) placés dans leurs mondes ; le combat du dernier gardien, le Bibliothécaire (dessiné en 2.124,
 §11 ; celui du Jardinier est au §12, celui du Colosse de givre au §13, celui du Forgeron-fourneau au §14, celui du Pèlerin au
-§15, celui de la Sentinelle au §18) ; puis l'ouverture au public (la route finale et l'Innommé sont au §16). Côté serveur (2.126), un rapport « objective » de l'objectif d'un
+§15, celui de la Sentinelle au §19) ; puis l'ouverture au public (la route finale et l'Innommé sont au §16). Côté serveur (2.126), un rapport « objective » de l'objectif d'un
 gardien est **refusé** (`server/src/raidZones.ts`, testé dans `raidHorloger.test.ts`) : le gardien ne tombe que par les parts
 « world_boss » de sa vie partagée, jamais parce qu'un jeu le dit.
 
@@ -451,7 +451,7 @@ les deux aiguilles d'une horloge géante : la grande, une lance d'or à fleuron,
   l'étincelle d'un balayage ; `sentinelle_cadran_aiguilles` : les aiguilles géantes qui balaient l'arène (minute, heure,
   en alerte).
 * Parties : cadran, torse, cape, bras, lance, épée, jambes, roue.
-* Son combat (les heures et les lois des six mondes, elle vous observe, midi et ses cases sûres) : §18.
+* Son combat (les heures et les lois des six mondes, elle vous observe, midi et ses cases sûres) : §19.
 
 #### Dans les films de transition
 
@@ -1003,10 +1003,14 @@ gardien : `ruines_pelerin` (zone 2).
 monde (`world: ruines`) :
 
 * **la brèche**, à l'arrivée de chaque aile (dix en tout), après son point de contrôle et avant son embuscade : deux terrasses
-  de pierre de temple et, entre elles, un **pont à rebours** (H14, `rewind_stone`, `mode: approach`) dont les pierres gisent au
-  fond de la brèche. **Elles remontent à leur place quand on s'approche** (0,3 s, à 56 px), tiennent 3 s, puis retombent
-  (jamais sous quelqu'un) : on traverse pendant qu'il tient ; qui tombe ressort de la brèche d'un saut. Un orbe d'énergie
-  au-dessus du pont, un panneau qui le dit ;
+  de pierre de temple (2 rangs) et, entre elles, un **pont à rebours** (H14, `rewind_stone`, `mode: approach`) dont les pierres
+  gisent **au ras du fond** de la brèche. **Elles remontent à leur place quand on s'approche** (0,3 s, à 56 px), tiennent 3 s,
+  puis retombent (jamais sous quelqu'un) : on traverse pendant qu'il tient ; **qui tombe dans la brèche est remonté par ses
+  pierres** jusqu'au pont. Aucune place n'est laissée sous le pont : personne n'y reste enfermé, une âme tombée au fond se
+  relève depuis le pont (32 px, dans la portée d'une réanimation) et aucun orbe n'y attend — l'orbe de vie de l'aile est sur
+  la terrasse d'arrivée, un orbe d'énergie au-dessus du pont, un panneau qui le dit (avant le correctif des joueurs simulés
+  mortels, ci-dessous : une brèche de 3 rangs, des pierres posées 1 rang au-dessus du fond et l'orbe de vie sous le pont, où
+  ni un joueur ni une âme ne se rejoignaient) ;
 * **les gravats montants** (H15, `rising_rubble`) dans chaque salle d'embuscade : une colonne de pierres qui **tombent vers le
   haut**, jusqu'au pont haut de la salle — un ascenseur au milieu du combat (inoffensif ici) ;
 * **l'échappement qui se rembobine** (H3, `back: rewind`) dans le secteur de chaque mission, contre son pont haut : il monte
@@ -1043,11 +1047,12 @@ la même composition deux fois. L'Astrarque n'est que dans la dernière. Les min
 Dans les missions : clés (renforts) — **écho de l'Archonte** et photophore, puis fouisseur, éclat stellaire et gloop dormeur ;
 plaques — **écho de la Sentinelle Prime** et éclat stellaire, puis gloop dormeur, photophore et feu follet ; défenses — quatre
 vagues, l'**écho de l'Archonte** dans la troisième ; le grand cadran du puits — l'**Archonte des Catacombes** dans sa
-troisième vague ; pièces — gardées par l'**écho de Nyxara** (2e étage) et l'**écho de l'Archonte** (4e étage) ; les escaliers
+troisième vague ; pièces — gardées par l'**Archonte des Catacombes** (2e étage) et l'**écho de l'Archonte** (4e étage), au sol (l'écho de
+Nyxara, volant, qui les gardait d'abord, quittait ses pièces derrière les joueurs, d'étage en étage par le puits) ; les escaliers
 gardés par des fouisseurs, des gloops dormeurs, des fleurs et des photophores. Toutes ces vagues sont **finies** : aucun
 renfort sans fin, aucun ennemi qui revient.
 
-**Durée estimée pour 8 joueurs : 53,7 min** (`estimate_minutes`, le modèle de la Serre ; chaque brèche y compte sa traversée ;
+**Durée estimée pour 8 joueurs : 53,5 min** (`estimate_minutes`, le modèle de la Serre ; chaque brèche y compte sa traversée ;
 le script refuse des Ruines hors de 45 à 55 min). La vue d'ensemble : `python3 tools/levelgen/raid_horloger.py --map
 ruines.png ruines` (ses ponts à rebours, gravats montants, échappements et aiguilles y sont dessinés et légendés).
 
@@ -1149,7 +1154,8 @@ des coups à rebours, évitent les pierres en orbite, et frappent le Pèlerin d�
   que 1,7 par salve et ne le désaccordaient jamais : d'où les chiffres de ses règles.
 * **Le monde** (`horloger ruines simulated raid`, 8 joueurs simulés invincibles « Confirmé ») : les dix ponts à rebours, les dix
   embuscades, les onze missions, le portail et le vestiaire en **26,6 min** de jeu (469 sauvetages du test), puis le Pèlerin
-  tombe en **257 s** ; le Dôme le dit « tombé ».
+  tombe en **257 s** ; le Dôme le dit « tombé ». Depuis les §17 et §18 : 27,9 min (487 sauvetages), puis 264 s ; **qui
+  peuvent tomber** (§18), les joueurs simulés les finissent en 34,7 à 40,4 min, puis 252 à 294 s de combat.
 
 ### Versions
 
@@ -1304,7 +1310,7 @@ Le propriétaire : « les boss ne doivent pas prendre un focus s'ils ne sont pas
 travers les étages » ; « les monstres ne doivent pas réapparaître à l'infini ». Ces deux règles ne valent que dans les mondes
 de l'Horloger (`RaidRun::loadZone` les donne à leurs zones : `GameWorld::setFloors`, `GameWorld::setFiniteFoes`) : le solo,
 la coopération, la campagne (son Horlogerie comprise) et Asterion n'ont ni étages ni ennemis comptés, leurs empreintes ne
-changent pas. Les cinq mondes les ont : la Serre, le Glacier, la Forge, les Ruines d'Aethra (§15) et le Cadran Central (§18), et chaque monde à
+changent pas. Les cinq mondes les ont : la Serre, le Glacier, la Forge, les Ruines d'Aethra (§15) et le Cadran Central (§19), et chaque monde à
 venir les aura sans rien de plus (sa grille suffit). La Montée (§16) n'a ni grille, ni ennemi, ni mission : rien n'y
 change ; l'arène de l'Innommé n'a qu'un étage, et ses nœuds, ses sabliers, sa roue et ses mains sont les mécanismes de son
 combat (ils viennent et s'en vont avec ses phases), pas des renforts. Les alliés à terre se voient sur les cartes de toutes
@@ -1377,7 +1383,7 @@ puis en **32,4 min** de jeu (11 / 11 missions, 10 / 10 embuscades, le Pèlerin t
 peuvent tomber, les joueurs simulés ne les finissent **ni avant ni après** en 70 min (avant : 48 %, 5 missions,
 6 embuscades ; après : 39 %, 4 missions, 4 embuscades, retenus à l'embuscade du troisième étage par l'écho de Nyxara, ses
 joueurs à terre pas toujours relevés) : une difficulté des Ruines pour des joueurs simulés mortels, antérieure à ces règles
-(le test, lui, les joue invincibles).
+(le test, lui, les joue invincibles). Le §18 les leur fait finir.
 
 ### Versions
 
@@ -1398,7 +1404,99 @@ liste une fois, à la taille de deux joueurs, puis plus rien ; les défenses des
 alliés à terre sur les cartes (leur marque à leur âme, la flèche au bord, les légendes mesurées à 1280 × 720 et
 1920 × 1080, en français et en anglais).
 
-## 18. Le Cadran Central et sa gardienne, la Sentinelle
+## 18. Les Ruines d'Aethra pour des joueurs qui peuvent tomber
+
+Huit joueurs simulés « Confirmé » qui peuvent tomber (et se relèvent entre eux) ne finissaient pas les Ruines (§17 : 39 %,
+4 missions, 4 embuscades en 70 min de jeu), quand ils finissent la Serre, le Glacier et la Forge. Leurs traces
+(`COSMIC_HORLOGER_TRACE=1`, ci-dessous) montrent ce qui les retenait.
+
+### Ce qui les retenait
+
+* **La brèche.** L'orbe de vie de chaque aile attendait au fond de la brèche, **sous le pont à rebours** : les blessés
+  montaient sur le pont pour l'atteindre et y restaient, à 1 ou 2 points de vie, sur des pierres qui ne retombent jamais sous
+  un joueur. Une âme tombée au fond (trois rangs, 48 px sous le pont) n'était à portée de personne sur le pont, et un corps
+  pouvait rester enfermé dans la chambre de 32 px sous les pierres posées.
+* **Les embuscades et les âmes échangées.** Chaque plan (huit fois par seconde) redonnait chaque embuscade et chaque âme
+  au plus proche **à vol d'oiseau** : deux embuscades aux deux bouts d'un étage, ou deux âmes sur deux étages, passaient d'un
+  joueur à l'autre à chaque plan ; tous faisaient l'aller-retour, jusqu'à 16 min de suite.
+* **Le gardien de pièces du deuxième étage**, l'écho de Nyxara : volant, il clignait d'étage en étage par le puits derrière
+  les joueurs, loin de ses pièces, et ne tombait pas.
+* **Le levier.** Un levier ne s'actionne qu'au contact ; le joueur simulé s'arrêtait à la portée d'une pièce (12 px) et
+  appuyait à côté : 16 min devant les plaques du premier étage.
+* **Les missions de groupe échangées.** Les clés du cinquième étage laissées se détendre par un renfort, ou un joueur à terre
+  aux plaques du troisième, et le groupe passait d'une mission à l'autre, d'un bout à l'autre de la carte, un quart d'heure
+  durant.
+
+### Ce qui change
+
+* **La carte** (`ruines()`, `tools/levelgen/raid_horloger.py`) : la brèche a **deux rangs** (`BRECHE_UP` = 2), ses pierres
+  tombées gisent **au ras du fond** et, en remontant, **relèvent qui est tombé dedans** jusqu'au pont ; aucune place sous le
+  pont ; une âme au fond se relève depuis le pont (32 px, dans `kReviveReachY` = 48) ; l'orbe de vie de l'aile est sur la
+  terrasse d'arrivée, jamais dans la colonne d'une pierre. Les pièces du deuxième étage sont gardées par l'**Archonte des
+  Catacombes**, au sol. `check_world` refuse une pierre tombée qui ne serait pas au ras du fond et un orbe dans sa colonne.
+  Les autres mondes sont les mêmes à l'octet ; la durée estimée des Ruines passe de 53,7 à 53,5 min.
+* **Les joueurs simulés** (`game/raid/RaidBots.cpp`, raid 2 seulement, dans ses mondes, jamais au combat d'un gardien) :
+  celui qui allait relever une âme la garde ; celui qu'on a envoyé à une embuscade la garde tant qu'il peut l'atteindre ; la
+  mission de groupe du plan précédent passe d'abord, et des plaques en cours attendent ceux qui relèvent un allié et ceux à
+  terre plutôt que de céder la place ; un levier, il va jusqu'à le toucher.
+
+### Mesure
+
+`COSMIC_HORLOGER_BENCH=1 COSMIC_HORLOGER_MORTAL=1 cosmic_tests "horloger ruines simulated"` (8 joueurs simulés « Confirmé »
+qui peuvent tomber et se relèvent entre eux, 70 min de jeu au plus, puis le Pèlerin), les correctifs ajoutés un à un :
+
+| Les Ruines, qui peuvent tomber | Arène | Missions | Embuscades | Réparation | Chutes | Sauvetages du test | Le Pèlerin |
+|---|---|---|---|---|---|---|---|
+| avant (§17) | pas atteinte en 70 min | 4 / 11 | 4 / 10 | 39 % | 37 | 690 | debout |
+| + la brèche | pas atteinte en 70 min | 9 / 11 | 9 / 10 | 84 % | 127 | 1 662 | debout |
+| + embuscades et âmes gardées | pas atteinte en 70 min | 11 / 11 | 10 / 10 | 100 % | 125 | 1 293 | debout |
+| + levier, gardien au sol | **42,1 min** | 11 / 11 | 10 / 10 | 100 % | 94 | 932 | tombé en 271 s |
+| + mission de groupe gardée | **34,7 min** | 11 / 11 | 10 / 10 | 100 % | 73 | 723 | tombé en 283 s |
+| le même, départ 1 (`COSMIC_HORLOGER_SEED=1`) | **40,4 min** | 11 / 11 | 10 / 10 | 100 % | 85 | 652 | tombé en 252 s |
+| le même, départ 2 | **39,6 min** | 11 / 11 | 10 / 10 | 100 % | 65 | 671 | tombé en 294 s |
+
+Les Ruines se finissent donc en **39 à 45 min** de jeu, combat compris (le départ 1, avant la mission de groupe gardée :
+60,2 min, puis 293 s de combat), comme la Forge (ci-dessous : 42,7 min, puis 477 s) ; l'estimation pour 8 joueurs
+humains est de 53,5 min. Les chutes ne baissent qu'à la fin : bloqués, les joueurs simulés tombaient peu (ils ne se battaient plus).
+
+Les joueurs simulés étant ceux de tous les mondes du raid 2, les quatre mondes sont mesurés à nouveau avec le code final
+(avant : les mesures du §17) :
+
+| 8 joueurs simulés « Confirmé » | Avant | Après |
+|---|---|---|
+| la Serre, qui peuvent tomber (`horloger bench: la Serre`) | arène en 33,5 min, 549 sauvetages | arène en **30,8 min**, 604 sauvetages |
+| la Forge, qui peuvent tomber (`horloger forge simulated`) | non mesurée | arène en **42,7 min**, 754 sauvetages, le Forgeron tombé en 477 s |
+| la Serre, invincibles (`horloger simulated raid`) | arène en 28,3 min | arène en 24,5 min, le Jardinier tombé en 375 s |
+| le Glacier, invincibles | arène en 26,8 min | arène en 24,4 min, le Colosse tombé en 394 s |
+| la Forge, invincibles | arène en 28,6 min | arène en 32,0 min, le Forgeron tombé en 376 s |
+| les Ruines, invincibles | arène en 32,4 min | arène en 27,9 min, le Pèlerin tombé en 264 s |
+
+Les quatre mondes restent faits de bout en bout (11 / 11 missions, 10 / 10 embuscades, leur gardien tombé). La Forge
+invincible y met 3,4 min de plus ; qui peuvent tomber, elle se finissait en 40,1 min (659 sauvetages, le Forgeron en 431 s)
+avec les premiers correctifs, avant la mission de groupe gardée.
+
+### Versions
+
+`HORLOGER_REVISION` reste **2** (pas encore livrée : seuls les fichiers des Ruines sont régénérés), `WORLD_REVISIONS["ruines"]`
+reste 1. `kSimulationVersion` (23), `kCoopSimulationVersion` (6), `kRankingGeneration` (9), `TITAN_REVISION` et les
+empreintes de référence ne changent pas : les joueurs simulés ne sont que des entrées, les règles du jeu sont les mêmes.
+Fichiers régénérés : `data/raids/horloger/ruines/zone_1.json`, `data/raids/horloger/ruines/branch.json`,
+`server/src/raidHorloger.json` (la durée des Ruines) ; la Serre, le Glacier, la Forge et `horloger.json` sont les mêmes à
+l'octet.
+
+### Tests
+
+`tests/test_raid_ruines.cpp` : **qui tombe dans une brèche est remonté par ses pierres** (un joueur posé au fond, sur une
+pierre tombée, se retrouve au niveau du pont quand elle remonte), aucune pierre tombée à plus de `kReviveReachY` du pont,
+aucun orbe dans la colonne d'une pierre, sur les dix brèches ; le raid simulé des Ruines, invincible, jusqu'à la chute du
+Pèlerin. Sa variante qui peut tomber est un banc (`COSMIC_HORLOGER_BENCH=1 COSMIC_HORLOGER_MORTAL=1`, au choix
+`COSMIC_HORLOGER_SEED`), avec ses traces : `COSMIC_HORLOGER_TRACE=1`, `COSMIC_HORLOGER_EVERY` (en secondes),
+`COSMIC_HORLOGER_FROM` (en minutes de jeu) — chaque joueur, sa tâche, son but, ses points de vie, les dangers près de lui
+et les mini-boss vivants. `tests/test_raid_horloger.cpp` (le bestiaire) ne lit plus `raid_montee.py`, la fin du raid 2,
+comme un générateur du raid 1 : il y prenait la pièce du Colosse que nomme l'Innommé (`colosse_givre_sablier`) pour un
+ennemi d'Asterion, et échouait depuis la fusion de la fin.
+
+## 19. Le Cadran Central et sa gardienne, la Sentinelle
 
 Le sixième monde, à 12 h sur le cadran : **« les zones changent de règle »**. Les lois des autres mondes y changent d'heure en
 heure. Il suit le chemin des quatre autres mondes ouverts : la même grille, les mêmes quatre missions, la même réparation partagée, le même

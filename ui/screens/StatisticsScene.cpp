@@ -29,6 +29,7 @@
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
+#include "engine/core/Tasks.h"
 #include "engine/rendering/Renderer.h"
 #include "engine/rendering/ShapeProbe.h"
 #include "game/GameServices.h"
@@ -1313,7 +1314,7 @@ float StatisticsScene::drawData(float x, float y0, float w) {
     if (!breakdown_ && !breakdownJob_) {
         // The share of each part of the file: stats.json read off the main thread, once per visit.
         const fs::path file = g_.playStats.file();
-        breakdownJob_ = std::async(std::launch::async, [file] {
+        breakdownJob_ = COSMIC_ASYNC([file] {
             playstats::FileBreakdown b;
             std::error_code ec;
             const auto size = fs::file_size(file, ec);

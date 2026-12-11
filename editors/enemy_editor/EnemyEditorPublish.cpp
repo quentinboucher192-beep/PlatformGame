@@ -8,6 +8,7 @@
 #include <chrono>
 
 #include "editors/enemy_editor/EnemyEditorScene.h"
+#include "engine/core/Tasks.h"
 #include "game/GameServices.h"
 #include "game/online/OnlineSession.h"
 
@@ -145,7 +146,7 @@ void EnemyEditorScene::openPublish() {
                       const ContentDatabase* content = &g_.content;
                       const int rev = p.revision;
                       // A world runs each level's intro, the rating analyses its route: never on the main thread.
-                      p.preparing = std::async(std::launch::async, [content, id, rev, server, current]() {
+                      p.preparing = COSMIC_ASYNC([content, id, rev, server, current]() {
                           return planEnemyPublication(*content, id, rev, server, current);
                       });
                   }),

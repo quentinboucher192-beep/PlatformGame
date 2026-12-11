@@ -13,6 +13,7 @@
 #include <future>
 #include <memory>
 
+#include "engine/core/Tasks.h"
 #include "game/GameServices.h"
 #include "game/powers/Power.h"
 #include "ui/screens/Navigation.h"
@@ -544,7 +545,7 @@ private:
         for (const LevelEntry* e : g_.content.levels())
             if (e && e->id != level_.id) ids.push_back(e->id);
         twinsCancel_ = std::make_shared<std::atomic<bool>>(false);
-        twinsJob_ = std::async(std::launch::async, [content = &g_.content, ids = std::move(ids), overrides = myKeys(),
+        twinsJob_ = COSMIC_ASYNC([content = &g_.content, ids = std::move(ids), overrides = myKeys(),
                                                     base = base(), sig, cancel = twinsCancel_]() {
             std::vector<Twin> out;
             for (const std::string& id : ids) {
