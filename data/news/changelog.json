@@ -1,4 +1,12 @@
 {
+  "2.142.1": [
+    "Invitations reçues en quelques secondes, même en pleine partie (tests de raid, salons coop, raids de clan) : un bandeau discret s'affiche sans cacher l'interface.",
+    "Nouvelle ligne « Invitation reçue » dans la pause (solo, coop, raid) pour répondre sans attendre la fin de la partie.",
+    "Couper les notifications de raid ne fait plus manquer une invitation à un test de raid.",
+    "Les invitations à un test nomment le bon raid : Asterion ou L'Horloger.",
+    "L'administrateur qui invite voit si l'invitation est arrivée (« reçue par son jeu »).",
+    "Coop en ligne : l'hôte, ou un administrateur présent dans le salon, peut changer de niveau après avoir créé ou rejoint le salon, tant que la partie n'a pas commencé ; « Prêt » est remis à zéro pour tous."
+  ],
   "2.142.0": [
     "Raid L'Horloger : ses récompenses — un badge par gardien, l'Innommé repoussé (badge « La Septième Aiguille », effet « Carillon des six mondes », cadre du top 10, titre de clan), trois titres et la combinaison « Laiton de l'Échappement ».",
     "Correctif : la chute d'un gardien de l'Horloger ne donne plus le badge de Pyroclast ni les titres d'Asterion.",
