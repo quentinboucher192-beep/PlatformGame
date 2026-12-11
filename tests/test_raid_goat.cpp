@@ -552,6 +552,10 @@ TEST_CASE("raid GOAT (L'Horloger): le Bibliothécaire — 8 simulated players (E
     goat("bibliothecaire");  // its trial arena (data/raids/essais/bibliothecaire, docs/HORLOGER.md « Les Archives Figées »)
 }
 
+TEST_CASE("raid GOAT (L'Horloger): le Pèlerin — 8 simulated players (Expert), no invincibility, no rescue, within 15 min") {
+    goat("pelerin");  // its trial arena (data/raids/essais/pelerin, docs/HORLOGER.md « Les Ruines d'Aethra et leur gardien, le Pèlerin »)
+}
+
 TEST_CASE("raid GOAT (2.79): the level changes their reaction, precision and choices — the same fight at Débutant, Confirmé and Expert") {
     Svc s;
     const char* part = std::getenv("COSMIC_GOAT_LEVELS");

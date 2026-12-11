@@ -343,6 +343,20 @@ void buildGigaboss(GigabossSheet& s, const Json& e, const ContentDatabase& conte
             if (w.name.empty()) problem("point faible sans nom");
             else s.weak.push_back(std::move(w));
         }
+        // Weak points that are not stuck to it (no spot: the Pèlerin's hanging hands, struck far from it): the rules'
+        // weakEnemy, named without a count.
+        if (s.weak.empty() && !rules->weakEnemy.empty()) {
+            SheetWeakPoint w;
+            w.enemy = rules->weakEnemy;
+            if (const EnemyDefinition* d = content.enemy(w.enemy)) {
+                w.name = d->name;
+                w.description = d->description;
+            } else {
+                problem("point faible introuvable : " + w.enemy);
+                w.name = w.enemy;
+            }
+            s.weak.push_back(std::move(w));
+        }
         if (s.weak.empty()) problem("aucun point faible");
     }
     const int phaseCount = s.def ? std::max<int>(1, static_cast<int>(s.def->phases.size())) : 3;

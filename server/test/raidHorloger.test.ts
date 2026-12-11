@@ -1,6 +1,6 @@
 // Raid 2 « L'HORLOGER » (docs/HORLOGER.md, raidHorloger.ts): reserved to the administrators' tests (never published), so
 // its events are written straight in the database here. The Dôme (six worlds in the order of the hours, the Serre, the Glacier, the
-// Forge and the Archives open, the others closed with their reason, the final route sealed), entering a world (my group's own instance, the relay's level
+// Forge, the Ruines and the Archives open, the others closed with their reason, the final route sealed), entering a world (my group's own instance, the relay's level
 // and hash), the reports « mission » (the instance's consensus, once for the whole event, who took part, refused before its
 // ambushes, a minority refused), the world repaired told once, its boss's shared health (only once repaired, in its arena,
 // the largest part per instance, its fall once for every group).
@@ -107,9 +107,9 @@ const SEATS3 = [1, 1, 0, 0, 0, 0, 0, 0];
 describe("raid 2: L'Horloger", () => {
     it("its catalog: six worlds in the order of the hours, the Serre's missions weigh 100, its portal and boss follow the repair", () => {
         expect(HORLOGER.worlds.map((w) => w.hour)).toEqual([2, 4, 6, 8, 10, 12]);
-        expect(HORLOGER.worlds.filter((w) => w.open).map((w) => w.id)).toEqual(["horloger_serre", "horloger_glacier", "horloger_forge", "horloger_archives"]);
+        expect(HORLOGER.worlds.filter((w) => w.open).map((w) => w.id)).toEqual(["horloger_serre", "horloger_glacier", "horloger_forge", "horloger_ruines", "horloger_archives"]);
         for (const w of HORLOGER.worlds.filter((x) => !x.open)) expect(w.reason.length).toBeGreaterThan(10);
-        expect(WORLD_CATALOGS.map((c) => c.id)).toEqual(["horloger_serre", "horloger_glacier", "horloger_forge", "horloger_archives"]);
+        expect(WORLD_CATALOGS.map((c) => c.id)).toEqual(["horloger_serre", "horloger_glacier", "horloger_forge", "horloger_ruines", "horloger_archives"]);
         expect(HORLOGER_PUBLIC).toBe(false);
         expect(HORLOGER_MINUTES).toBe(120);
         expect(missions.length).toBeGreaterThanOrEqual(4);
@@ -212,14 +212,14 @@ describe("raid 2: L'Horloger", () => {
         expect(serre.boss).toEqual({ name: "Le Jardinier", state: "endormi", health: BOSS_UNITS });
         expect(serre.missions.length).toBe(missions.length);
         expect(serre.missions.every((m: { done: boolean; by: string }) => !m.done && m.by === "")).toBe(true);
-        // Le Glacier de Demain, open too (its map and its guardian, the Frost Colossus); la Forge en Boucle (its own test
-        // below); the three others closed.
+        // Le Glacier de Demain, open too (its map and its guardian, the Frost Colossus); la Forge en Boucle, les Ruines
+        // d'Aethra and les Archives Figées (their own tests below); the last one closed.
         const glacier = d.worlds[1];
         expect(glacier).toMatchObject({ part: "horloger_glacier", open: true, repair: 0, groups: 0, mine: false });
         expect(glacier.boss).toEqual({ name: "Le Colosse de givre", state: "endormi", health: BOSS_UNITS });
         expect(glacier.missions.length).toBe(missionsOf(GLACIER).length);
         for (const w of d.worlds.slice(2)) {
-            if (w.part === "horloger_forge" || w.part === "horloger_archives") continue; // la Forge, les Archives: their own tests below
+            if (w.part === "horloger_forge" || w.part === "horloger_ruines" || w.part === "horloger_archives") continue; // their own tests below
             expect(w.open).toBe(false);
             expect(w.reason).toBeTruthy();
         }
@@ -235,9 +235,13 @@ describe("raid 2: L'Horloger", () => {
         const a = await clan("ENTR", 3);
         const ev = await horlogerEvent([a]);
         const tok = a.players[0]!.token;
-        const closed = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_ruines/join`, { token: tok, body: {} });
-        expect(closed.status).toBe(409);
-        expect(closed.body.error.code).toBe("WORLD_CLOSED");
+        // A world still closed (the first one, whichever it is as the worlds open one after another).
+        const shut = HORLOGER.worlds.find((w) => !w.open);
+        if (shut) {
+            const closed = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/${shut.id}/join`, { token: tok, body: {} });
+            expect(closed.status).toBe(409);
+            expect(closed.body.error.code).toBe("WORLD_CLOSED");
+        }
         const final = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_montee/join`, { token: tok, body: {} });
         expect(final.status).toBe(409);
         expect(final.body.error.code).toBe("HORLOGER_FINAL_SEALED");
@@ -516,6 +520,133 @@ describe("raid 2: L'Horloger, la Forge en Boucle", () => {
     });
 });
 
+// Les Ruines d'Aethra (docs/HORLOGER.md « Les Ruines d'Aethra et leur gardien, le Pèlerin »): its catalog generated with the
+// others (raidHorloger.json), the Dôme, entering it, its missions, and its guardian, the Pèlerin, whose annulation takes the
+// players back to where they were and never its health: a part reported is never lowered, its fall once for every group.
+const RUINES = worldCatalog("horloger_ruines")!;
+const ruinesMissions = missionsOf(RUINES);
+const ruinesAmbushes = RUINES.objectives.filter((o) => o.role === "ambush");
+const ruinesBoss = RUINES.objectives.find((o) => o.role === "gigaboss")!;
+const ruinesArena = RUINES.zones.find((z) => z.boss)!.id;
+const ruinesMask = (ids: string[]) => maskOfIds(RUINES as unknown as Catalog, ids);
+
+async function ruinesInstance(ev: string, c: { players: TestPlayer[] }) {
+    const j = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_ruines/join`, { token: c.players[0]!.token, body: {} });
+    expect(j.status, JSON.stringify(j.body)).toBe(200);
+    const inst = j.body.data.instance.id as string;
+    await env.DB.prepare("UPDATE raid_instances SET started_at = ?2, players = ?3 WHERE id = ?1").bind(inst, iso(-25), c.players.length).run();
+    let seat = 0;
+    for (const p of c.players)
+        await env.DB.prepare("INSERT OR REPLACE INTO raid_instance_members (instance_id, player_id, seat, active, joined_at, left_at, seat_from) VALUES (?1, ?2, ?3, 1, ?4, NULL, 0)")
+            .bind(inst, p.id, seat++, iso(-25))
+            .run();
+    const send = (p: TestPlayer, body: Record<string, unknown>) =>
+        api("POST", `${V}/raids/instances/${inst}/reports`, { token: p.token, body: { zone: 1, tick: TICK, hash: H1, ...body } });
+    return { inst, send, join: j };
+}
+
+async function acceptRuines(ev: string, objective: string) {
+    await env.DB.prepare("INSERT OR IGNORE INTO raid_branch_objectives (event_id, branch, objective_id, instance_id, accepted_at) VALUES (?1, ?2, ?3, NULL, ?4)")
+        .bind(ev, RUINES.id, objective, new Date().toISOString())
+        .run();
+}
+
+describe("raid 2: L'Horloger, les Ruines d'Aethra", () => {
+    it("its catalog: open at 8, its eleven missions of four kinds weigh 100, each after its ambushes; its portal and its guardian follow its repair", () => {
+        const w = HORLOGER.worlds.find((x) => x.part === "horloger_ruines")!;
+        expect(w).toMatchObject({ hour: 8, open: true, reason: "", boss_enemy: "pelerin" });
+        expect(RUINES.revision).toBe(1);
+        expect(RUINES.gigaboss).toBe("Le Pèlerin");
+        expect(ruinesMissions.length).toBe(11);
+        expect(new Set(ruinesMissions.map((m) => m.mission))).toEqual(new Set(["carry", "wind", "hold", "defend"]));
+        expect(ruinesMissions.reduce((n, m) => n + (m.weight ?? 0), 0)).toBe(100);
+        expect(ruinesAmbushes.length).toBe(10);
+        for (const m of ruinesMissions) {
+            expect(m.ambushes?.length ?? 0).toBeGreaterThan(0);
+            for (const a of m.ambushes!) expect(ruinesAmbushes.some((x) => x.id === a)).toBe(true);
+        }
+        expect(ruinesBoss.id).toBe("ruines_pelerin");
+        const allMissions = ruinesMask(ruinesMissions.map((m) => m.id));
+        const everything = ruinesMask([...ruinesMissions, ...ruinesAmbushes].map((o) => o.id));
+        expect(repairOf(RUINES, allMissions)).toBe(100);
+        expect(repairLockOpen(RUINES, allMissions)).toBe(false);
+        expect(repairLockOpen(RUINES, everything)).toBe(true);
+        expect(reachableIn(RUINES as unknown as Catalog, everything)[ruinesArena]).toBe(true);
+        expect(bossState(RUINES, everything)).toBe("eveille");
+        expect(bossState(RUINES, everything | ruinesMask([ruinesBoss.id]))).toBe("tombe");
+        expect(levelHashOf(catalogById("horloger_ruines")!)).toBe(`${RUINES.revision}.${HORLOGER_REVISION}`);
+        // Never the same ids as another world's: each world its own state.
+        for (const o of RUINES.objectives) {
+            expect(SERRE.objectives.some((x) => x.id === o.id)).toBe(false);
+            expect(FORGE.objectives.some((x) => x.id === o.id)).toBe(false);
+        }
+    });
+
+    it("the Dôme shows it open at 0 %, its guardian asleep; entering gives my group's own instance in it", async () => {
+        const a = await clan("RUIN", 2);
+        const ev = await horlogerEvent([a]);
+        const r = await api("GET", `${V}/raids/events/${ev}/horloger`, { token: a.players[1]!.token });
+        expect(r.status, JSON.stringify(r.body)).toBe(200);
+        const ruines = r.body.data.worlds.find((w: { part: string }) => w.part === "horloger_ruines");
+        expect(ruines).toMatchObject({ open: true, repair: 0, groups: 0, mine: false });
+        expect(ruines.boss).toEqual({ name: "Le Pèlerin", state: "endormi", health: BOSS_UNITS });
+        expect(ruines.missions.length).toBe(ruinesMissions.length);
+        const j = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_ruines/join`, { token: a.players[0]!.token, body: {} });
+        expect(j.status, JSON.stringify(j.body)).toBe(200);
+        expect(j.body.data.instance).toMatchObject({ branch: "horloger_ruines", level: "raid:horloger_ruines", group: 1, clan_tag: "RUIN" });
+        expect(j.body.data.instance.hash).toBe(`${RUINES.revision}.${HORLOGER_REVISION}.d3`);
+        // Its Forge instance is another one (a group, a world, an instance).
+        const f2 = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_forge/join`, { token: a.players[0]!.token, body: {} });
+        expect(f2.body.data.instance.id).not.toBe(j.body.data.instance.id);
+    });
+
+    it("a Ruines mission by the instance's majority, never before its ambushes; never counted for another world", async () => {
+        const a = await clan("RMIS", 3);
+        const ev = await horlogerEvent([a]);
+        const A = await ruinesInstance(ev, a);
+        const m = ruinesMissions.find((x) => x.mission === "carry")!;
+        expect((await A.send(a.players[0]!, { kind: "mission", objective: m.id, seats: SEATS3 })).body.data.status).toBe("rejected");
+        for (const id of m.ambushes!) await acceptRuines(ev, id);
+        expect((await A.send(a.players[0]!, { kind: "mission", objective: m.id, seats: SEATS3 })).body.data.status).toBe("pending");
+        expect((await A.send(a.players[1]!, { kind: "mission", objective: m.id, seats: SEATS3 })).body.data.status).toBe("accepted");
+        expect((await stateMaskOf(env.DB, ev, RUINES.id)) & (1 << m.index)).not.toBe(0);
+        expect(await stateMaskOf(env.DB, ev, SERRE.id)).toBe(0);
+        expect(await stateMaskOf(env.DB, ev, FORGE.id)).toBe(0);
+        // A Forge mission reported in the Ruines: refused.
+        expect((await A.send(a.players[0]!, { kind: "mission", objective: forgeMissions[0]!.id, seats: SEATS3 })).body.data.status).toBe("rejected");
+    });
+
+    it("its guardian: never by an objective report, the largest part of each instance kept, its fall once for every group", async () => {
+        const a = await clan("RBOA", 2);
+        const b = await clan("RBOB", 2);
+        const ev = await horlogerEvent([a, b]);
+        const A = await ruinesInstance(ev, a);
+        const B = await ruinesInstance(ev, b);
+        for (const o of [...ruinesAmbushes, ...ruinesMissions]) await acceptRuines(ev, o.id);
+        const dome = await api("GET", `${V}/raids/events/${ev}/horloger`, { token: a.players[0]!.token });
+        expect(dome.body.data.worlds.find((w: { part: string }) => w.part === "horloger_ruines").boss.state).toBe("eveille");
+        for (const p of a.players) expect((await A.send(p, { kind: "objective", objective: ruinesBoss.id, zone: ruinesBoss.zone })).body.data.status).toBe("rejected");
+        // A part, then a smaller one (a client that would « annul » its damage): the largest stays.
+        for (const p of a.players) expect((await A.send(p, { kind: "world_boss", zone: ruinesArena, damage: 2500 })).status).toBe(200);
+        for (const p of a.players) await A.send(p, { kind: "world_boss", zone: ruinesArena, damage: 1000, tick: TICK + 10 });
+        const kept = await env.DB.prepare("SELECT damage FROM horloger_boss_damage WHERE instance_id = ?1").bind(A.inst).first<{ damage: number }>();
+        expect(kept?.damage).toBe(2500);
+        expect((await worldBossPackFor(env.DB, ev, RUINES.id, B.inst)) & 0xffff).toBe(2500);
+        const mid = await api("GET", `${V}/raids/events/${ev}/horloger`, { token: b.players[0]!.token });
+        expect(mid.body.data.worlds.find((w: { part: string }) => w.part === "horloger_ruines").boss).toMatchObject({ state: "eveille", health: BOSS_UNITS - 2500 });
+        // The other group's part reaches its whole health: it falls once, for everyone; the other guardians still sleep.
+        for (const p of b.players) await B.send(p, { kind: "world_boss", zone: ruinesArena, damage: 7500, hash: H2 });
+        const falls = await env.DB.prepare("SELECT instance_id, world FROM horloger_boss_falls WHERE event_id = ?1").bind(ev).all<{ instance_id: string; world: string }>();
+        expect(falls.results.map((f) => f.instance_id)).toEqual([B.inst]);
+        expect((await stateMaskOf(env.DB, ev, RUINES.id)) & (1 << ruinesBoss.index)).not.toBe(0);
+        const fallen = await api("GET", `${V}/raids/events/${ev}/horloger`, { token: b.players[0]!.token });
+        const worlds = fallen.body.data.worlds as { part: string; boss: { state: string } }[];
+        expect(worlds.find((w) => w.part === "horloger_ruines")!.boss).toMatchObject({ state: "tombe", health: 0 });
+        for (const w of worlds.filter((x) => x.part !== "horloger_ruines")) expect(w.boss.state).toBe("endormi");
+        expect(fallen.body.data.final).toMatchObject({ open: false, fallen: 1 });
+    });
+});
+
 // Les Archives Figées (docs/HORLOGER.md « Les Archives Figées et leur gardien, le Bibliothécaire »): the fifth world, open at 10 —
 // its missions, its two registers (role « archive »: a sequence of three mechanisms shown by a book, reported as an objective
 // by the instance's majority, never before its ambushes, never in the repair; once accepted, every other group's room shows its
@@ -578,7 +709,7 @@ describe("raid 2: L'Horloger, les Archives Figées", () => {
         expect(bossState(ARCHIVES, allMissions)).toBe("endormi");
         expect(bossState(ARCHIVES, everything)).toBe("eveille");
         expect(levelHashOf(catalogById("horloger_archives")!)).toBe(`${ARCHIVES.revision}.${HORLOGER_REVISION}`);
-        for (const o of ARCHIVES.objectives) expect([SERRE, GLACIER, FORGE].some((c) => c.objectives.some((x) => x.id === o.id))).toBe(false);
+        for (const o of ARCHIVES.objectives) expect([SERRE, GLACIER, FORGE, RUINES].some((c) => c.objectives.some((x) => x.id === o.id))).toBe(false);
     });
 
     it("the Dôme shows it open at 0 %, the Bibliothécaire asleep; entering gives my group's own instance in it", async () => {

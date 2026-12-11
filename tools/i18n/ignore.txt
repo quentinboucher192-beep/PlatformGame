@@ -486,6 +486,11 @@ marque
 marteau
 rembobinage
 tenaille
+aiguille
+colonne
+pierre
+pelerin
+ruines_pelerin
 # Les Archives Figées et le Bibliothécaire : identifiants de l'objectif et de l'ennemi, ses attaques, les clips de sa planche « combat », une clé de ses règles
 archives_bibliothecaire
 bibliothecaire

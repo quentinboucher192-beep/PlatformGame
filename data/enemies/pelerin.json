@@ -1,0 +1,265 @@
+{
+  "format": "cosmic.enemy",
+  "id": "pelerin",
+  "name": "Le Pèlerin",
+  "description": "Le gardien des Ruines d'Aethra, sous le dôme de l'Échappement : un grand pèlerin qui remonte le temps, une longue robe violette à capuche dont l'ourlet flotte au-dessus du sol, un masque de pierre pâle, derrière sa tête son auréole d'aiguilles d'horloge et son bâton de laiton. Gigaboss d'un raid de clan, pour huit joueurs : ses coups se jouent à l'envers (la marque d'abord, le coup ensuite), les aiguilles de son auréole partent puis reviennent vers lui par le même chemin, des colonnes se relèvent sous les joueurs, et son cadran qui tourne à l'envers ramène chacun où il était trois secondes plus tôt. Frappées pendant qu'elles sont suspendues, ses aiguilles lui sont renvoyées.",
+  "family": "miniboss",
+  "animation": "animations/pelerin.json",
+  "size": [
+    180,
+    460
+  ],
+  "scale": 2.5,
+  "hp": 640,
+  "contactDamage": 0,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.3,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 1000,
+  "attackRange": 1500,
+  "loseRange": 4000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 260,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "frappe",
+      "name": "Coup de bâton",
+      "type": "melee",
+      "damage": 2,
+      "range": 320,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 3.4,
+      "telegraphAnim": "frappe_tele",
+      "attackAnim": "frappe",
+      "knockback": 300
+    },
+    {
+      "id": "frappe_envers",
+      "name": "Coup à rebours",
+      "type": "eruption",
+      "damage": 2,
+      "range": 1300,
+      "telegraph": 1.4,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 5.0,
+      "telegraphAnim": "frappe_tele",
+      "attackAnim": "frappe_envers",
+      "projectile": "rock",
+      "projectileSpeed": 380,
+      "count": 3,
+      "spread": 80,
+      "gravity": 700,
+      "lead": 0.6,
+      "warningEffect": "rune_glow",
+      "eruptionEffect": "rock_shatter",
+      "hitEffect": "projectile_burst",
+      "knockback": 260
+    },
+    {
+      "id": "colonnes",
+      "name": "Colonnes du retour",
+      "type": "eruption",
+      "damage": 1,
+      "range": 1500,
+      "telegraph": 1.5,
+      "active": 0.35,
+      "recover": 0.6,
+      "cooldown": 7.0,
+      "telegraphAnim": "colonnes_tele",
+      "attackAnim": "colonnes",
+      "projectile": "rock",
+      "projectileSpeed": 420,
+      "count": 3,
+      "spread": 150,
+      "gravity": 700,
+      "lead": 0.5,
+      "warningEffect": "rune_glow",
+      "eruptionEffect": "crumble_debris",
+      "hitEffect": "rock_shatter",
+      "knockback": 240
+    },
+    {
+      "id": "glissade",
+      "name": "Glissade à rebours",
+      "type": "charge",
+      "damage": 2,
+      "range": 1200,
+      "minRange": 160,
+      "telegraph": 0.9,
+      "active": 1.8,
+      "recover": 0.9,
+      "cooldown": 8.0,
+      "telegraphAnim": "frappe_tele",
+      "attackAnim": "move",
+      "lungeSpeed": 300,
+      "knockback": 300
+    },
+    {
+      "id": "dernier_retour",
+      "name": "Dernier coup à rebours",
+      "type": "eruption",
+      "damage": 2,
+      "range": 3000,
+      "telegraph": 1.2,
+      "active": 0.3,
+      "recover": 0.4,
+      "cooldown": 0.0,
+      "telegraphAnim": "frappe_tele",
+      "attackAnim": "frappe_envers",
+      "projectile": "rock",
+      "projectileSpeed": 420,
+      "count": 6,
+      "spread": 90,
+      "gravity": 700,
+      "lead": 0.6,
+      "warningEffect": "rune_glow",
+      "eruptionEffect": "rock_shatter",
+      "hitEffect": "projectile_burst",
+      "knockback": 260
+    }
+  ],
+  "parts": {
+    "profile": "rig",
+    "roles": {
+      "auréole": {
+        "role": "weak",
+        "damage": 2
+      },
+      "tête": {
+        "role": "normal",
+        "damage": 1
+      },
+      "robe": {
+        "role": "normal",
+        "damage": 1
+      },
+      "bras": {
+        "role": "normal",
+        "damage": 1,
+        "hurtDuring": [
+          "frappe",
+          "dernier_retour"
+        ]
+      },
+      "bâton": {
+        "role": "hurt"
+      },
+      "pierres": {
+        "role": "armour",
+        "damage": 0.5
+      }
+    }
+  },
+  "partsFromVersion": 17,
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2,
+    "ground_pound": 1.3,
+    "dash": 0.5
+  },
+  "rewards": {
+    "score": 30000,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#d6a8ff",
+    "radius": 260
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/story_gong.wav",
+    "alert": "sounds/story_stone.wav"
+  },
+  "boss": {
+    "title": "LE PÈLERIN, GARDIEN DES RUINES D'AETHRA",
+    "phases": [
+      {
+        "name": "Le retour",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "frappe",
+          "frappe_envers",
+          "colonnes"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Pèlerin lève son bâton : ses aiguilles partent, et elles reviennent toujours.",
+        "animation": "animations/pelerin.json",
+        "lightColor": "#d6a8ff"
+      },
+      {
+        "name": "L'usure",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "frappe",
+          "frappe_envers",
+          "colonnes"
+        ],
+        "speedMultiplier": 1.05,
+        "cooldownMultiplier": 0.95,
+        "combo": 1,
+        "telegraphMultiplier": 0.95,
+        "enterText": "Sa robe s'use : un second anneau d'aiguilles revient à rebours, et son cadran annule vos derniers pas !",
+        "animation": "animations/pelerin_p2.json",
+        "lightColor": "#c08af0",
+        "enterSound": "sounds/story_gong.wav"
+      },
+      {
+        "name": "Le commencement",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "frappe",
+          "frappe_envers",
+          "colonnes",
+          "glissade"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 2,
+        "telegraphMultiplier": 0.9,
+        "enrageTime": 90,
+        "enterText": "Le commencement : sa capuche tombe, une roue de vingt-quatre aiguilles tourne derrière sa tête !",
+        "animation": "animations/pelerin_p3.json",
+        "lightColor": "#f0c8ff",
+        "enterSound": "sounds/story_gong.wav"
+      }
+    ],
+    "barIcon": "star",
+    "barColor": "#d6a8ff",
+    "finalAttacks": [
+      "dernier_retour",
+      "dernier_retour"
+    ],
+    "finalText": "Son dernier coup à rebours : quittez les marques !"
+  },
+  "raid": "horloger"
+}

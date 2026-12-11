@@ -18,8 +18,8 @@ administrateurs** tant qu'il n'est pas complet : le serveur n'en publie aucun é
 
 1. **Le Dôme** (`ui/screens/HorlogerDome`) : les six mondes en cadran (la Serre à 2 h, le Glacier de Demain à 4 h, la Forge
    en Boucle à 6 h, les Ruines d'Aethra à 8 h, les Archives Figées à 10 h, le Cadran Central à 12 h), pour chacun son état de
-   réparation (0 à 100 %) et celui de son gardien (**endormi**, **éveillé**, **tombé**) — la Serre, le Glacier (§13) et la
-   Forge (§14) sont ouverts — ; au centre, la route finale et
+   réparation (0 à 100 %) et celui de son gardien (**endormi**, **éveillé**, **tombé**) — la Serre, le Glacier (§13), la
+   Forge (§14) et les Ruines (§15) sont ouverts — ; au centre, la route finale et
    l'Innommé, scellés jusqu'à la chute des six gardiens (« 0 / 6 gardiens tombés »). Un monde choisi ouvre son panneau : sa
    loi du temps, sa réparation (jauge), son gardien et sa vie partagée, ses missions avec **qui les a faites**
    (« [AUBE]·2 »), les groupes qui y sont, et « Entrer dans le monde ». Un monde sans carte est **fermé**, sa raison dite
@@ -256,8 +256,9 @@ Captures (sans fenêtre) : `--horloger-dome` (le Dôme), `--horloger-state horlo
 ## 7. Les autres mondes
 
 La grille 5 × 5 (`GridBuilder`, `build_grid`) sert à tous les mondes (le Glacier de Demain la reprend, §13, la Forge en Boucle
-aussi, §14) : un monde s'y décrit par sa description (`SERRE_WORLD`, `GLACIER_WORLD`, `FORGE_WORLD`, construits par
-`grid_world()`) : son plan (`SERRE_PLAN`, `GLACIER_PLAN`, `FORGE_PLAN` : la mission et la montée de chaque aile, les vagues de chaque embuscade), ses renforts, ses gardes, sa loi du
+aussi, §14, les Ruines d'Aethra, §15, et les Archives Figées, §16) : un monde s'y décrit par sa description (`SERRE_WORLD`,
+`GLACIER_WORLD`, `FORGE_WORLD`, `RUINES_WORLD`, `ARCHIVES_WORLD`, construits par `grid_world()`) : son plan (`SERRE_PLAN`,
+`GLACIER_PLAN`, `FORGE_PLAN`, `RUINES_PLAN`, celui de `raid_archives.py` : la mission et la montée de chaque aile, les vagues de chaque embuscade), ses renforts, ses gardes, sa loi du
 temps et son thème. Tant qu'ils n'ont pas de carte,
 le Dôme les montre **fermés** avec leur raison ; le serveur refuse d'y entrer.
 
@@ -292,9 +293,11 @@ le Dôme les montre **fermés** avec leur raison ; le serveur refuse d'y entrer.
 
 ## 10. Ce qui reste
 
-Les trois autres mondes et leurs cartes (le Glacier de Demain a la sienne, §13, la Forge en Boucle aussi, §14) ; les autres mécanismes d'horlogerie (arrivés
-en 2.124 comme objets de niveau) placés dans leurs mondes ; les combats des trois autres gardiens (dessinés en 2.124, §11 ;
-celui du Jardinier est au §12, celui du Colosse de givre au §13, celui du Forgeron-fourneau au §14) ; la
+Le dernier monde et sa carte (le Glacier de Demain a la sienne, §13, la Forge en Boucle aussi, §14, les Ruines
+d'Aethra aussi, §15, les Archives Figées aussi, §16) ; les autres mécanismes d'horlogerie (arrivés
+en 2.124 comme objets de niveau) placés dans leurs mondes ; les combats des deux autres gardiens (dessinés en 2.124, §11 ;
+celui du Jardinier est au §12, celui du Colosse de givre au §13, celui du Forgeron-fourneau au §14, celui du Pèlerin au
+§15, celui du Bibliothécaire au §16) ; la
 route finale et l'Innommé ; puis l'ouverture au public. Côté serveur (2.126), un rapport « objective » de l'objectif d'un
 gardien est **refusé** (`server/src/raidZones.ts`, testé dans `raidHorloger.test.ts`) : le gardien ne tombe que par les parts
 « world_boss » de sa vie partagée, jamais parce qu'un jeu le dit.
@@ -403,6 +406,7 @@ d'aiguilles**.
 * Effets : l'aiguille lancée et qui revient, la marque du coup avant le coup, une colonne qui se relève, une pierre qui
   tombe vers le haut.
 * Parties : tête, auréole, robe, bras, bâton, pierres.
+* Son combat (les aiguilles du retour, le renvoi, les colonnes, l'annulation, les pierres en orbite) : §15.
 
 #### Le Bibliothécaire (Archives Figées)
 
@@ -966,7 +970,206 @@ Dôme, chacun atteint étage par étage (les vannes de la Forge ouvertes avec le
 générateurs des gardiens de l'Horloger, `raid_forgeron.py` compris, ne comptent pas comme raid 1). `server/test/raidHorloger.test.ts` : le catalogue de la Forge, le
 Dôme et l'entrée.
 
-## 15. Les Archives Figées et leur gardien, le Bibliothécaire
+## 15. Les Ruines d'Aethra et leur gardien, le Pèlerin
+
+Le quatrième monde, à 8 h sur le cadran : **« le temps se rembobine »**. Il suit le chemin de la Forge : la même grille, les
+mêmes quatre missions, la même réparation partagée, le même film, le même portail, le même vestiaire, et un gardien qui ne
+tombe qu'une fois pour tous. Le Dôme le montre **ouvert** ; le serveur y fait entrer les groupes.
+
+### La carte (`tools/levelgen/raid_horloger.py`, `ruines()`)
+
+`grid_world()` la construit avec le même `GridBuilder`, décrite par `RUINES_WORLD` (`RUINES_PLAN`, ses renforts, ses gardes,
+ses défenses, sa loi, sa lumière violette, la mission de son puits : **défendre le grand cadran**). Les sorties de la Serre, du
+Glacier et de la Forge sont **inchangées à l'octet**. Les Ruines : 524 × 80 tuiles, 5 étages × 5 secteurs autour du puits
+central, des temples flottants (le thème d'Aethra : pierre des ruines, ponts brisés, arches et piliers, une poussière d'âmes),
+les balcons, un point de contrôle par aile, les barrages, deux chemins par étage (escaliers ; monte-charge à l'est du 2e au 3e
+étage et à l'ouest du 3e au 4e), **dix embuscades à plusieurs mini-boss**, **onze missions** (le grand cadran du puits à
+défendre ; clés ×3, plaques ×3, pièces ×2, défense ×2 dans les ailes ; poids total 100 %), chacune après ses embuscades. Son
+gardien : `ruines_pelerin` (zone 2).
+
+**Sa loi du temps se joue dans la carte**, avec les mécanismes de l'Échappement (`docs/LEVEL_FORMAT.md`, Horlogerie), tous de son
+monde (`world: ruines`) :
+
+* **la brèche**, à l'arrivée de chaque aile (dix en tout), après son point de contrôle et avant son embuscade : deux terrasses
+  de pierre de temple et, entre elles, un **pont à rebours** (H14, `rewind_stone`, `mode: approach`) dont les pierres gisent au
+  fond de la brèche. **Elles remontent à leur place quand on s'approche** (0,3 s, à 56 px), tiennent 3 s, puis retombent
+  (jamais sous quelqu'un) : on traverse pendant qu'il tient ; qui tombe ressort de la brèche d'un saut. Un orbe d'énergie
+  au-dessus du pont, un panneau qui le dit ;
+* **les gravats montants** (H15, `rising_rubble`) dans chaque salle d'embuscade : une colonne de pierres qui **tombent vers le
+  haut**, jusqu'au pont haut de la salle — un ascenseur au milieu du combat (inoffensif ici) ;
+* **l'échappement qui se rembobine** (H3, `back: rewind`) dans le secteur de chaque mission, contre son pont haut : il monte
+  cran par cran (5 crans, un toutes les 0,8 s), puis **revient d'un coup** au départ ; on monte avec lui et on saute avant ;
+* **l'aiguille géante** (H17, `clock_hand`) dans le même secteur : une aiguille de 4 tuiles qui tourne par crans (12 au tour),
+  on monte dessus jusqu'à un orbe d'énergie ;
+* **la remontée des gravats**, son danger périodique (premier étage, à l'est, toutes les 75 s, jusqu'à la réparation : montez
+  sur les ponts).
+
+La gravité inversée (H19, aiguilles qui retournent la gravité) **n'est pas dans les Ruines** : le propriétaire l'a rendue
+facultative, et elle demanderait des règles de saut et de caméra à part pour tous les joueurs simulés ; le rembobinage (pont à
+rebours, échappement, annulation du Pèlerin) porte déjà la loi du monde.
+
+**Le bestiaire** (`WORLD_ENEMIES["ruines"]`, aucun ennemi d'Asterion, vérifié) : les gardiens des catacombes, de la nuit et
+des temples en mini-boss — **Archonte des Catacombes**, **Nyxara**, **Sentinelle Prime** et leurs échos, **l'Astrarque** —, et
+des créatures des ruines (fouisseur, gloop dormeur, fleur à spores et fleur de cendre sur les corniches, photophore abyssal,
+éclat stellaire et feu follet gelé dans l'air). Chaque embuscade a deux mini-boss ensemble dans sa dernière vague, **trois**
+aux deux du cinquième étage, et un de plus dans une vague plus tôt à partir du quatrième étage (26 mini-boss en tout) ; jamais
+la même composition deux fois. L'Astrarque n'est que dans la dernière. Les mini-boss sont **en gras**.
+
+| Étage, aile | Mission | Vague 1 | Vague 2 | Vague 3 | Vague 4 | Vague 5 |
+|---|---|---|---|---|---|---|
+| 1 est | plaques | gloop dormeur ×2, fleur de cendre, éclat stellaire | fouisseur, fleur à spores, fleur de cendre | fouisseur, gloop dormeur, fleur à spores, photophore abyssal | fouisseur ×2, fleur de cendre | **écho de l'Archonte des Catacombes**, **écho de la Sentinelle Prime**, fleur à spores, feu follet gelé |
+| 1 ouest | clés | fouisseur, gloop dormeur, fleur à spores, photophore abyssal | fouisseur ×2, fleur de cendre | gloop dormeur ×2, fleur à spores, éclat stellaire | fouisseur, fleur de cendre, feu follet gelé | **Archonte des Catacombes**, **Sentinelle Prime**, fleur à spores, photophore abyssal |
+| 2 est | défense | fouisseur ×2, fleur à spores | gloop dormeur, fleur de cendre, photophore abyssal, éclat stellaire | fouisseur, gloop dormeur, fleur à spores, fleur de cendre | fouisseur, fleur de cendre, feu follet gelé | **Archonte des Catacombes**, **écho de la Sentinelle Prime**, fleur à spores, photophore abyssal |
+| 2 ouest | pièces | fouisseur, gloop dormeur, fleur de cendre, photophore abyssal | gloop dormeur ×2, fleur à spores, éclat stellaire | fouisseur ×2, fleur de cendre, feu follet gelé | fouisseur, fleur à spores, fleur de cendre | **Nyxara**, **écho de l'Archonte des Catacombes**, fleur à spores, éclat stellaire |
+| 3 est | clés | fouisseur, fleur à spores, photophore abyssal | fouisseur, gloop dormeur ×2, fleur de cendre | gloop dormeur, fleur à spores, fleur de cendre, éclat stellaire | fouisseur ×2, fleur à spores | **écho de l'Archonte des Catacombes**, **Sentinelle Prime**, fleur de cendre, feu follet gelé |
+| 3 ouest | plaques | gloop dormeur ×2, fleur à spores, fleur de cendre | fouisseur ×2, fleur de cendre, éclat stellaire | fouisseur, fleur à spores, photophore abyssal, feu follet gelé | fouisseur, gloop dormeur, fleur de cendre | **écho de Nyxara**, **Sentinelle Prime**, fleur à spores, éclat stellaire |
+| 4 est | pièces | fouisseur ×2, fleur à spores | gloop dormeur, fleur de cendre, feu follet gelé | **écho de l'Archonte des Catacombes**, fouisseur, fleur à spores | fouisseur, gloop dormeur, fleur de cendre, éclat stellaire | **écho de Nyxara**, **Sentinelle Prime**, fleur à spores, photophore abyssal |
+| 4 ouest | défense | fouisseur, gloop dormeur, fleur de cendre, photophore abyssal | fouisseur ×2, fleur à spores | **écho de la Sentinelle Prime**, gloop dormeur, fleur de cendre, éclat stellaire | fouisseur, fleur à spores, fleur de cendre | **Nyxara**, **Archonte des Catacombes**, fleur à spores, photophore abyssal |
+| 5 est | clés | gloop dormeur ×2, fleur de cendre, éclat stellaire | fouisseur, fleur à spores, fleur de cendre | **Sentinelle Prime**, fouisseur, fleur à spores | fouisseur ×2, fleur de cendre, photophore abyssal | **Astrarque**, **écho de l'Archonte des Catacombes**, **écho de la Sentinelle Prime**, fleur à spores, éclat stellaire |
+| 5 ouest | plaques | fouisseur, gloop dormeur, fleur à spores, photophore abyssal | fouisseur ×2, fleur de cendre | **écho de Nyxara**, gloop dormeur, fleur à spores, éclat stellaire | fouisseur, gloop dormeur, fleur de cendre | **Archonte des Catacombes**, **écho de la Sentinelle Prime**, **écho de l'Archonte des Catacombes**, fleur à spores, feu follet gelé |
+
+Dans les missions : clés (renforts) — **écho de l'Archonte** et photophore, puis fouisseur, éclat stellaire et gloop dormeur ;
+plaques — **écho de la Sentinelle Prime** et éclat stellaire, puis gloop dormeur, photophore et feu follet ; défenses — quatre
+vagues, l'**écho de l'Archonte** dans la troisième ; le grand cadran du puits — l'**Archonte des Catacombes** dans sa
+troisième vague ; pièces — gardées par l'**écho de Nyxara** (2e étage) et l'**écho de l'Archonte** (4e étage) ; les escaliers
+gardés par des fouisseurs, des gloops dormeurs, des fleurs et des photophores. Toutes ces vagues sont **finies** : aucun
+renfort sans fin, aucun ennemi qui revient.
+
+**Durée estimée pour 8 joueurs : 53,7 min** (`estimate_minutes`, le modèle de la Serre ; chaque brèche y compte sa traversée ;
+le script refuse des Ruines hors de 45 à 55 min). La vue d'ensemble : `python3 tools/levelgen/raid_horloger.py --map
+ruines.png ruines` (ses ponts à rebours, gravats montants, échappements et aiguilles y sont dessinés et légendés).
+
+### Le Pèlerin : son combat
+
+Sa définition `data/enemies/pelerin.json` (le cerveau de ses attaques : coup de bâton, **coup à rebours**, colonnes du retour,
+glissade à rebours en phase 3 ; son dernier souffle : deux derniers coups à rebours), ses dessins validés
+(`tools/assetgen/characters/boss_o_pelerin.py`, §11 ; échelle 2,5, sa boîte 180 × 460 px) et leurs parties de frappe « rig »
+(`KIT_RIGS` de `hitparts.py`) : l'**auréole** (point faible, × 2), le **bâton** (blesse), les **bras** (blessent pendant ses
+coups de bâton et son dernier coup), les **pierres** (blindées, × 0,5), la tête et la robe. Sa routine
+`game/raid/PelerinRoutine` (dans la simulation, ses horloges en pas entiers, dans l'empreinte du gigaboss), les règles de son
+arène (`metadata.raid.gigaboss`, écrites par `tools/levelgen/raid_pelerin.py`).
+
+| Phase | Seuil | Attaques (sa définition) | Mécanismes (sa routine) |
+|---|---|---|---|
+| 1 « Le retour » | 100 % | coup de bâton, coup à rebours, colonnes | **12 aiguilles du retour**, le renvoi, les colonnes du retour (sous 2 joueurs) |
+| 2 « L'usure » | 66 % | les mêmes | 12 aiguilles + **un second anneau à rebours** (12), renvoi, colonnes (3), **l'annulation**, **3 pierres en orbite** |
+| 3 « Le commencement » | 33 % | + glissade à rebours | **une roue de 24 aiguilles**, renvoi, colonnes (4), annulation plus fréquente, **5 pierres en orbite** |
+
+Ses règles sont **toutes annoncées** et se jouent toujours de la même façon : rien n'est tiré au hasard sinon l'angle de
+chaque salve d'aiguilles (jamais deux fois les mêmes lignes), dit à l'écran avant qu'elles partent.
+
+* **Le coup à rebours** (sa définition, toutes les phases) : son coup de bâton **joué à l'envers** — **la marque de l'impact
+  d'abord** (`marque_envers`, trois marques au sol, 1,4 s), puis le coup qui s'y abat : on quitte la marque. Ses colonnes
+  (sa définition) jaillissent de même sur des points marqués avant.
+* **Les aiguilles du retour** (toutes les phases) : toutes les 13 s (12 en phase 3), les aiguilles de son auréole sont
+  annoncées 1,4 s par **leurs lignes pointillées** (`aim`) et l'anneau au bout de chacune ; elles partent de son auréole le long
+  de leur ligne (720 px, ou un mur), **pendent** au bout 3,5 s (3,2, puis 3), puis **reviennent exactement d'où il les a
+  lancées, par le même chemin**. Une aiguille en vol blesse qui elle croise (aller comme retour). La ligne reste dessinée
+  tant que l'aiguille peut revenir : on sait où elle passera. En phase 2, le **second anneau à rebours** apparaît d'abord au
+  bout de ses lignes (entre les autres), y pend, puis vole vers lui.
+* **Le renvoi**, sa mécanique de groupe : une aiguille qui pend est un ennemi, **son point faible** (`pelerin_aiguille`, le
+  `weakEnemy` de ses règles, ses PV selon les joueurs : deux coups d'énergie à huit) ; **frappée, elle lui est renvoyée** le
+  long de sa ligne (inoffensive pour les joueurs, elle lui prend 0,4 % de sa vie en arrivant : le `weakShare` de ses règles,
+  et compte comme un point faible brisé pour qui la frappe). Celles du bas (au sol, sur les ponts, contre les murs) sont à
+  portée ; celles qui montent sous la voûte ne le sont pas : elles ne font que revenir. **Quand assez d'aiguilles d'une même
+  salve sont renvoyées** (3, 4, puis 5 pour huit joueurs ; moins quand moins
+  jouent : jamais plus que ce qu'un groupe peut faire), il est **désaccordé** : il chancelle 2,5 s, le reste de sa salve tombe,
+  il prend **× 2** pendant 9 s, **et sa prochaine annulation échouera**. Le compteur « renvoyées / besoin » est à l'écran.
+* **Les colonnes du retour** (toutes les phases) : toutes les 10 s (9,5, puis 9), sous 2, 3 puis 4 joueurs à tour de rôle, une
+  marque (un sceau) 1,6 s, puis **une colonne des ruines se relève** là (un coup, 64 × 112 px) ; son sommet est une
+  **plate-forme** 8 s, puis elle retombe et **ses pierres restent au sol**. Quitter la marque compte en dégâts évités.
+* **L'annulation** (à partir de la phase 2) : toutes les 24 s (19 en phase 3), **son cadran tourne à l'envers** à l'écran (un
+  cadran de laiton, « ANNULATION ») ; il l'annonce **4 s** avant. **3 s avant** le coup, la place de chaque joueur est
+  marquée (un sceau en spirale à ses pieds : « vous reviendrez ici ») ; au coup, **chacun revient à sa marque** (sauf si
+  quelque chose de solide s'y trouve maintenant) et **ses colonnes tombées se relèvent** (sans coup : elles soulèvent qui est
+  dessus). On s'y prépare : être, 3 s avant, là où l'on veut revenir — une plate-forme, loin d'une ligne d'aiguille. **Désaccordé
+  (le renvoi), son cadran est grippé** : il l'annonce (« GRIPPÉ »), et l'annulation **échoue**. Elle n'est **jamais** tirée au
+  hasard, et elle **ne touche jamais la vie** : ce que chacun a pris reste pris (sa vie partagée, les parts rapportées et le
+  compte des points faibles ne reviennent pas en arrière).
+* **Les pierres en orbite** (à partir de la phase 2) : 3 puis 5 pierres tournent autour de lui (230 px, 55 puis 75 ° par
+  seconde) ; **leur sens s'inverse toutes les 8 s**, dit à l'écran ; une pierre blesse qui elle touche.
+
+**Sa vie est partagée** par toutes les instances des Ruines (« world_boss », §12) : la part des autres instances prise au même
+pas, la sienne rapportée tous les 10 s et à sa chute, sa chute écrite une fois pour tous par le serveur (le jeu ne rapporte
+jamais l'objectif `ruines_pelerin` lui-même). L'annulation ne ramène que des **places** : jamais sa vie, jamais une part
+rapportée (le MAX du serveur tient).
+
+Sa vie : celle de sa définition × 0,3 × (1 + 0,55 × (joueurs − 1)), × la difficulté ; une aiguille : 1,4 × (1 + 0,25 × (joueurs
+− 1)), × la difficulté.
+
+**À l'écran, que des textures** (règle du propriétaire : aucun effet en formes brutes) : chaque marque de son combat est une
+image de la planche de son combat (ses règles : `fx` → `animations/pelerin_fx.json`), une ligne de visée texturée ou un sceau :
+
+| Effet | Texture |
+|---|---|
+| la marque d'un coup à rebours | `pelerin_fx` : `marque_envers` |
+| la ligne pointillée d'une aiguille et l'anneau au bout | la ligne de visée `aim`, un sceau (`BossMark::Kind::Target`) |
+| une aiguille qui part, qui revient, renvoyée | `pelerin_fx` : `aiguille`, `aiguille_retour` |
+| une aiguille qui pend (l'ennemi `pelerin_aiguille`) | `pelerin_fx` : `aiguille` ; touchée `aiguille_retour` ; brisée `marque_envers` |
+| la marque d'une colonne, la colonne relevée, ses pierres tombées | un sceau (`fist`) ; `pelerin_fx` : `colonne`, `pierre` |
+| les pierres en orbite | `pelerin_fx` : `pierre` |
+| son cadran qui tourne à l'envers (annulation, grippé) et les marques de retour | le cadran de laiton (`BossMark::Kind::Dial`, à rebours) ; un sceau (`spiral`) |
+
+### Son arène, sa fiche, ses joueurs simulés
+
+`tools/levelgen/raid_pelerin.py` : `fight()` dessine l'arène au format des antres (un temple sous voûte, ses étages de ponts
+brisés, ses arches de lumière, ses deux aiguilles géantes, ses orbes de vie cachés révélés à chaque phase) et ses règles
+(`rules()`) ; les Ruines l'appellent (zone 2) ; lancé seul, il écrit son **arène d'essai** `data/raids/essais/pelerin`
+(`--raid-test pelerin:1:8:<phase> --raid-bot` ; « Tester le raid » la propose).
+
+Sa fiche (`data/raids/horloger_sheets.json`, le monde « RUINES D'AETHRA ») : ses phases, ses attaques, ses cinq mécanismes
+(les aiguilles, le renvoi, les colonnes, l'annulation à partir de la phase 2, les pierres en orbite là où elles sont), son
+point faible (l'aiguille suspendue : un point faible qui n'est pas collé à lui, sans place sur son corps — `game/raid/RaidSheets`
+le lit du `weakEnemy` de ses règles et le nomme sans compte), ses statistiques (STATISTIQUES › Boss, « RAID L'HORLOGER »).
+
+Les joueurs simulés (`game/raid/bots/TacticPelerin.cpp`) lisent la ligne de chaque aiguille (à l'aller, quand elle pend, au
+retour) et la quittent, frappent de loin les aiguilles qui pendent (une chacun, les plus basses d'abord), fuient la marque des colonnes et
+des coups à rebours, évitent les pierres en orbite, et frappent le Pèlerin désaccordé.
+
+### Mesure
+
+* **Le combat** (le banc des gigaboss, son arène d'essai, 8 joueurs simulés « Expert », sans invincibilité ni secours, 8 départs :
+  `COSMIC_GOAT_BENCH=1 COSMIC_GOAT_PARTS=pelerin COSMIC_GOAT_SEEDS=8 cosmic_tests "raid GOAT bench"`) : **8 victoires sur 8**, en
+  **247 à 307 s (moyenne 281 s, 4,7 min)**, de 4 à 9 morts par partie (6,6 en moyenne) ; ce qui tue d'abord : le coup de bâton,
+  puis une pierre en orbite et une colonne. Les aiguilles ne tuent pas un groupe qui lit leurs lignes.
+* **Le renvoi** (8 joueurs simulés « Expert » invincibles, `raid Pèlerin: 8 simulated players`) : désaccordé à la quatrième
+  salve (6 aiguilles renvoyées) ; avant le réglage (aiguilles plus solides, 3 s suspendues, 4 à renvoyer), ils n'en renvoyaient
+  que 1,7 par salve et ne le désaccordaient jamais : d'où les chiffres de ses règles.
+* **Le monde** (`horloger ruines simulated raid`, 8 joueurs simulés invincibles « Confirmé ») : les dix ponts à rebours, les dix
+  embuscades, les onze missions, le portail et le vestiaire en **26,6 min** de jeu (469 sauvetages du test), puis le Pèlerin
+  tombe en **257 s** ; le Dôme le dit « tombé ».
+
+### Versions
+
+`kSimulationVersion` (23), `kCoopSimulationVersion` (6), `kRankingGeneration` (9), `TITAN_REVISION`, `HORLOGER_REVISION` (1) et
+les empreintes de référence ne changent pas : les Ruines et leur combat sont nouveaux, la Serre, le Glacier et la Forge sont
+les mêmes à l'octet (le film et le verrou du portail accordent leur texte à un nom au pluriel : « Les Ruines d'Aethra sont
+réparées », sans rien changer aux autres ; l'alerte et la notification de la réparation s'accordent aussi au nom du monde,
+hors simulation : « Les Ruines d'Aethra sont réparées », « Le Glacier de Demain est réparé », « La Serre d'Avant est
+réparée »). Les Ruines ont leur propre révision de monde (`WORLD_REVISIONS["ruines"]` = 1 : l'empreinte de leur relais
+« 1.1 ») ; l'arène d'essai du Pèlerin `TRIAL_REVISION` 1. Aucune migration : le serveur garde le même schéma ; son catalogue
+`server/src/raidHorloger.json` (régénéré) contient les Ruines et **se déploie avec le jeu**. Fichiers générés à jour :
+`data/assets/code_refs.json`, `asset_versions.json` (`animations/pelerin_aiguille.json` en 2.133.0),
+`server/src/enemyFormat.json`, le catalogue des textes ; le compte des boss à parties de `tests/test_hitparts.cpp` passe à 53
+(le Pèlerin quitte `AWAITING` pour `KIT_RIGS`).
+
+### Tests
+
+`tests/test_raid_pelerin.cpp` : ses dessins et son arène d'essai sont la sortie de leurs générateurs ; énorme, trois phases, ses
+règles, sa vie de 2 à 8 joueurs ; la même empreinte sur deux ordinateurs, à 2 et 8 joueurs ; ses aiguilles partent, pendent et
+reviennent **à leur point de départ par la même ligne** ; le renvoi (une aiguille frappée lui prend sa part, assez d'une salve
+et il est désaccordé, puis son annulation échoue) ; **l'annulation ramène chacun à sa marque, relève les colonnes, et ne
+touche ni sa vie ni la part des autres** ; une colonne se relève, sert de plate-forme, retombe ; **l'écran ne dessine que des
+textures** ; la tactique ; 8 joueurs simulés le désaccordent ; sa fiche et ses panneaux mesurés (1280 × 720, 1920 × 1080,
+français et anglais). `tests/test_raid_ruines.cpp` : les Ruines (5 × 5, onze missions, dix embuscades, quatre sortes de
+missions, un pont à rebours à l'arrivée de chaque aile, gravats, échappements qui se rembobinent, aiguilles, son arène) ; une
+pierre du pont remonte à l'approche et retombe ensuite ; le raid simulé des Ruines jusqu'à la chute du Pèlerin.
+`tests/test_raid_horloger.cpp` : la Serre, le Glacier, la Forge et les Ruines ouverts dans le catalogue et le Dôme, chacun
+atteint étage par étage, le bestiaire des quatre (`raid_pelerin.py` ne compte pas comme raid 1). `tests/test_raid_goat.cpp` :
+le banc du Pèlerin. `server/test/raidHorloger.test.ts` : le catalogue des Ruines, le Dôme, l'entrée, leurs missions, et leur
+gardien (jamais par un rapport d'objectif, la plus grande part gardée, sa chute une fois pour tous).
+
+## 16. Les Archives Figées et leur gardien, le Bibliothécaire
 
 Le cinquième monde, à 10 h sur le cadran : **« tout est figé entre deux secondes »**. Il suit le chemin des autres : la même
 grille, les mêmes quatre missions, la même réparation partagée, le même film, le même portail, le même vestiaire, et un gardien
@@ -1158,7 +1361,7 @@ l'empreinte d'une instance ne prend sa graine que si elle en a une). Les Archive
 même schéma (il accepte l'objectif d'un registre après ses embuscades, comme une mission) ; son catalogue
 `server/src/raidHorloger.json` (régénéré) contient les Archives et **se déploie avec le jeu**. Fichiers générés à jour :
 `data/assets/code_refs.json`, `asset_versions.json`, `server/src/enemyFormat.json`, le catalogue des textes ; le compte des boss à
-parties de `tests/test_hitparts.cpp` passe à 53.
+parties de `tests/test_hitparts.cpp` passe à 54 (avec le Pèlerin).
 
 **Le givre de deux gardiens** (`game/enemies/BossHazards.cpp`, code commun) : deux sols gelés de deux ennemis sur une même surface
 (Aurorax et son écho dans une même vague, au Glacier comme aux Archives) la laissaient **gelée pour toujours** : le second gel

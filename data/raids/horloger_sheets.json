@@ -8,6 +8,7 @@
   {"id": "serre", "name": "SERRE D'AVANT", "boss": "Le Jardinier", "effect": ""},
   {"id": "glacier", "name": "GLACIER DE DEMAIN", "boss": "Le Colosse de givre", "effect": ""},
   {"id": "forge", "name": "FORGE EN BOUCLE", "boss": "Le Forgeron-fourneau", "effect": ""},
+  {"id": "ruines", "name": "RUINES D'AETHRA", "boss": "Le Pèlerin", "effect": ""},
   {"id": "archives", "name": "ARCHIVES FIGÉES", "boss": "Le Bibliothécaire", "effect": ""}
  ],
  "common": {
@@ -289,6 +290,91 @@
    ],
    "contributions": [
     {"text": "Briser son balancier compte un point faible brisé ; un écho ou une onde évités comptent en dégâts évités."}
+   ]
+  },
+  {
+   "id": "pelerin",
+   "part": "ruines",
+   "enemy": "pelerin",
+   "lair": {"part": "pelerin", "zone": 1},
+   "mechanics": [
+    {
+     "id": "aiguilles",
+     "kind": "arena",
+     "name": "Aiguilles du retour",
+     "phases": "all",
+     "summary": {"text": "Les aiguilles de son auréole partent, pendent {0} s, puis reviennent par le même chemin", "values": ["at1:needles.hang"]},
+     "text": {"text": "Toutes les {0} s (phases 1 / 2 / 3), les aiguilles de son auréole ({1}, puis {2} en phase 3) sont annoncées {3} s par leurs pointillés et l'anneau de leur bout ; elles partent en ligne droite (jusqu'à {4} px, ou un mur), pendent {5} s à leur bout, puis reviennent à l'endroit exact d'où il les a lancées, par le même chemin. En phase 2, un second anneau de {6} aiguilles vient « à rebours » : il apparaît d'abord au bout de ses lignes, puis revient vers lui.",
+              "values": ["needles.periods", "at1:needles.out", "at3:needles.out", "needles.warn", "needles.range", "needles.hang", "at2:needles.inward"]},
+     "hint": {"text": "Placez-vous entre deux lignes, jamais dessus ; une aiguille revient toujours là d'où elle est partie, même s'il a bougé."},
+     "facts": [
+      {"label": "Dégâts", "detail": {"text": "{0}", "values": ["needles.damage"]}},
+      {"label": "Annonce", "detail": {"text": "{0} s", "values": ["needles.warn"]}},
+      {"label": "Portée", "detail": {"text": "{0} px", "values": ["needles.range"]}}
+     ],
+     "example": {"kind": "clip", "clip": "aiguille", "clipHeld": "aiguille_retour"}
+    },
+    {
+     "id": "renvoi",
+     "kind": "collective",
+     "name": "Le renvoi",
+     "phases": "all",
+     "summary": {"text": "Frappez ses aiguilles suspendues : {0} renvoyées d'une volée et il est désaccordé", "values": ["at1:renvoi.need"]},
+     "text": {"text": "Une aiguille qui pend peut être frappée : abattue, elle lui est renvoyée (elle ne blesse plus personne) et lui prend {0} % de sa vie. Assez d'aiguilles d'une même volée renvoyées ({1} pour huit joueurs, phases 1 / 2 / 3 ; moins quand moins de joueurs jouent) et il est désaccordé : le reste de sa volée tombe, il chancelle {2} s et prend × {3} dégâts pendant {4} s, et sa prochaine annulation échoue.",
+              "values": ["pct:weakShare", "renvoi.need", "renvoi.stagger", "exposedMult", "exposed"]},
+     "hint": {"text": "Partagez-vous les aiguilles basses, au sol et sur les ponts ; les colonnes relevées mènent aux plus hautes."},
+     "facts": [
+      {"label": "Désaccordé", "detail": {"text": "{0} s, dégâts × {1}", "values": ["exposed", "exposedMult"]}}
+     ],
+     "example": {"kind": "clip", "clip": "aiguille_retour", "clipHeld": "aiguille"}
+    },
+    {
+     "id": "colonnes",
+     "kind": "each",
+     "name": "Colonnes du retour",
+     "phases": "all",
+     "summary": {"text": "Une colonne se relève sous des joueurs, puis sert de plateforme {0} s", "values": ["columns.stay"]},
+     "text": {"text": "Toutes les {0} s (phases 1 / 2 / 3), une marque sous {1} joueurs ({2} en phase 3), {3} s avant qu'une colonne des ruines s'y relève : {4} px de haut, elle blesse qui est dessus ; son sommet reste une plateforme {5} s, puis elle retombe. Ses pierres tombées se relèvent à chaque annulation.",
+              "values": ["columns.periods", "at1:columns.count", "at3:columns.count", "columns.warn", "columns.height", "columns.stay"]},
+     "hint": {"text": "Quittez la marque, puis montez sur la colonne : elle mène aux aiguilles hautes."},
+     "facts": [
+      {"label": "Dégâts", "detail": {"text": "{0}", "values": ["columns.damage"]}},
+      {"label": "Annonce", "detail": {"text": "{0} s", "values": ["columns.warn"]}}
+     ],
+     "example": {"kind": "clip", "clip": "colonne"}
+    },
+    {
+     "id": "annulation",
+     "kind": "arena",
+     "name": "L'annulation",
+     "phases": "from:annul.from",
+     "summary": {"text": "Toutes les {0} s, chacun revient où il était {1} s plus tôt", "values": ["at2:annul.periods", "annul.back"]},
+     "text": {"text": "À partir de la phase {0}, toutes les {1} s ({2} s en phase 3), son cadran tourne à l'envers, annoncé {3} s ; {4} s avant qu'il frappe, la place de chaque joueur est marquée ; quand il frappe, chacun y revient (sauf si un mur s'y trouve), et ses colonnes tombées se relèvent. Jamais la vie : ce que chacun lui a pris reste pris, pour tous les groupes. Désaccordé, son annulation suivante échoue.",
+              "values": ["annul.from", "at2:annul.periods", "at3:annul.periods", "annul.warn", "annul.back"]},
+     "hint": {"text": "Pendant l'annonce, soyez à l'endroit où vous voulez revenir : hors des lignes, sur un pont ou une colonne."},
+     "facts": [
+      {"label": "Annonce", "detail": {"text": "{0} s", "values": ["annul.warn"]}},
+      {"label": "Retour", "detail": {"text": "{0} s en arrière", "values": ["annul.back"]}}
+     ],
+     "example": {"kind": "clip", "clip": "marque_envers"}
+    },
+    {
+     "id": "orbite",
+     "kind": "arena",
+     "name": "Pierres en orbite",
+     "phases": "nonzero:orbit.count",
+     "summary": {"text": "Des pierres tournent autour de lui ; leur sens s'inverse toutes les {0} s", "values": ["orbit.flip"]},
+     "text": {"text": "À partir de la phase 2, {0} pierres ({1} en phase 3) tournent autour de lui à {2} px ; leur sens s'inverse toutes les {3} s. Une pierre blesse ceux qu'elle touche.",
+              "values": ["at2:orbit.count", "at3:orbit.count", "orbit.radius", "orbit.flip"]},
+     "hint": {"text": "Frappez-le entre deux pierres, sautez-les au ras du sol."},
+     "facts": [
+      {"label": "Dégâts", "detail": {"text": "{0}", "values": ["orbit.damage"]}}
+     ],
+     "example": {"kind": "clip", "clip": "pierre"}
+    }
+   ],
+   "contributions": [
+    {"text": "Renvoyer une aiguille suspendue compte un point faible brisé ; une colonne évitée compte en dégâts évités."}
    ]
   },
   {

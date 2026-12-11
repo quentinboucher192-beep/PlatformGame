@@ -148,7 +148,7 @@ TEST_CASE("hit parts (2.76.0): every boss has its parts for every frame of every
         }
     }
     std::printf("  %d boss, %zu feuilles, %d images\n", bosses, sheets.size(), frames);
-    CHECK(bosses == 53);  // classic bosses, the gigaboss of the campaign and of Asterion, their « échos », the Jardinier, the Colosse de givre, the Forgeron-fourneau and the Bibliothécaire (raid 2)
+    CHECK(bosses == 54);  // classic bosses, the gigaboss of the campaign and of Asterion, their « échos », the Jardinier, the Colosse de givre, the Forgeron-fourneau, the Pèlerin and the Bibliothécaire (raid 2)
     CHECK(missing == 0);
 }
 
