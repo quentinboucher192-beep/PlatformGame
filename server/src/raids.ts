@@ -6,7 +6,9 @@
 // Two kinds of events:
 //   - world events, scheduled by the game's administrators (ADMINISTRATION › Raids): a draft
 //     until published, then announced to every clan; a clan takes part when its chief or an
-//     officer registers it, then each member registers themselves;
+//     officer registers it, then each member registers themselves. §52: an event is never
+//     « cancelled » any more but deleted, with everything that depends on it (deleteEvent; a
+//     row cancelled before was deleted by migration 0301; `cancelled_at` stays NULL);
 //   - clan raids, scheduled by the chief or an officer of a clan, internal to that clan and to
 //     the clans it invites to a raid in common (their chief or an officer answers). 2.77.4: no
 //     longer scheduled (POST /raids/events is refused: the raids are the team's events); those
@@ -24,14 +26,14 @@
 import { audit, requireAuth, type AuthInfo } from "./auth";
 import { requireAdminRole } from "./adminRoles";
 import { adminPresenceOf, countOnline, isAdminViewer, listPresenceOf } from "./friends";
-import { Errors, json, log, nowIso, readJsonObject, type Ctx } from "./http";
+import { ApiError, Errors, json, log, nowIso, readJsonObject, type Ctx } from "./http";
 import type { PlayerRow } from "./model";
 import { notify } from "./notifications";
 import { aftermathOf } from "./raidHeart";
 import { NO_REVIEWS, reviewSummaries } from "./raidReviews";
 import { CATALOGS, PARTS } from "./raidMap";
-import { bodiesOf, rewardsOf } from "./raidRewards";
-import { requireValidMap, resultSummaries } from "./raidWorld";
+import { bodiesOf, grantTop, rewardsOf } from "./raidRewards";
+import { RESULTS_GRACE_MS, finalizeEvent, requireValidMap, resultSummaries } from "./raidWorld";
 import { HORLOGER_MINUTES, HORLOGER_PUBLIC, HORLOGER_RAID } from "./raidHorlogerCatalog";
 import { RULES, rateLimit } from "./ratelimit";
 import { Validator } from "./validate";
@@ -682,8 +684,8 @@ function readStart(v: Validator, raw: string | undefined, minAheadMs: number, ma
  * POST /raids/events: 2.77.4, refused. The raids are events published by the game's team
  * (ADMINISTRATION › Raids, adminCreate / adminPublish): the clans register to them and play
  * them, they no longer schedule their own. The clan raids scheduled before stay readable and
- * playable until their end (nothing is deleted: their invitations, registrations and
- * cancellation keep working).
+ * playable until their end (nothing is deleted: their invitations and registrations keep
+ * working, and their organizer may still cancel one before its start, which deletes it: cancelClanRaid).
  */
 export async function scheduleClanRaid(ctx: Ctx): Promise<Response> {
     await requireAuth(ctx);
@@ -693,7 +695,13 @@ export async function scheduleClanRaid(ctx: Ctx): Promise<Response> {
     );
 }
 
-/** DELETE /raids/events/{eventId}: the organizer's chief or an officer cancels a clan raid (everyone concerned is told). */
+/**
+ * DELETE /raids/events/{eventId}: the organizer's chief or an officer cancels a clan raid before its start (§52: it is
+ * deleted, as an administrator deletes a world event, deleteEvent: it no longer lingers as « annulé »). Its registered
+ * players, the chief of each clan taking part and the chief and officers of each clan still invited are told
+ * (« Événement annulé : … »). Refused once started (`RAID_IN_PROGRESS`) or finished (`RAID_FINISHED`: the clan's history
+ * keeps it). The role is checked again in the batch itself.
+ */
 export async function cancelClanRaid(ctx: Ctx): Promise<Response> {
     const auth = await requireAuth(ctx);
     const me = auth.player.id;
@@ -703,24 +711,21 @@ export async function cancelClanRaid(ctx: Ctx): Promise<Response> {
     const clan = await myClanOf(db, me);
     const e = await visibleEvent(db, id, clan, me);
     if (e.kind !== "clan" || e.clan_id !== clan?.id) throw Errors.forbidden("NOT_ORGANIZER", "Seul le clan qui organise ce raid peut l'annuler.");
-    const now = nowIso();
-    const r = await db
-        .prepare(
-            `UPDATE raid_events SET cancelled_at = ?2, updated_at = ?2 WHERE id = ?1 AND kind = 'clan' AND cancelled_at IS NULL AND ends_at > ?2
-               AND EXISTS (SELECT 1 FROM clan_members m WHERE m.player_id = ?3 AND m.clan_id = raid_events.clan_id AND m.role IN ('leader', 'officer'))`,
-        )
-        .bind(id, now, me)
-        .run();
-    if (!r.meta.changes) {
-        if (e.cancelled_at) throw CANCELLED();
-        if (now >= e.ends_at) throw FINISHED();
-        throw MANAGERS_ONLY();
+    if (!isManager(clan)) throw MANAGERS_ONLY();
+    const state = deletionState(e, Date.now());
+    if (state === "en_cours") throw IN_PROGRESS();
+    if (state === "cloture" || state === "termine") throw FINISHED();
+    const guard = `g.kind = 'clan' AND g.starts_at > ?2
+        AND EXISTS (SELECT 1 FROM clan_members m WHERE m.player_id = ?4 AND m.clan_id = g.clan_id AND m.role IN ('leader', 'officer'))`;
+    let done: Awaited<ReturnType<typeof deleteEvent>>;
+    try {
+        done = await deleteEvent(ctx, e, me, notifData(e, "cancelled", { tag: clan.tag }), guard);
+    } catch (err) {
+        // The role lost in between: said as such (the event itself has not changed).
+        if (err instanceof ApiError && err.code === "RAID_CHANGED" && !isManager(await myClanOf(db, me))) throw MANAGERS_ONLY();
+        throw err;
     }
-    const invited = await db.prepare("SELECT clan_id FROM raid_invitations WHERE event_id = ?1 AND status = 'pending'").bind(id).all<{ clan_id: string }>();
-    const told = [...(await registrantsOf(db, id))];
-    for (const i of invited.results) told.push(...(await managersOf(db, i.clan_id)));
-    await notifyPlayers(ctx, told, me, notifData(e, "cancelled", { tag: clan.tag }));
-    return json(ctx, { cancelled: true });
+    return json(ctx, { deleted: true, cancelled: true, notified: done.notified });
 }
 
 /** POST /raids/events/{eventId}/invites {tag}: the organizer invites another clan to a raid in common. */
@@ -1108,6 +1113,107 @@ export async function pruneRaidReminders(db: D1Database): Promise<void> {
     await db.prepare("DELETE FROM raid_reminders_sent WHERE sent_at < ?1").bind(iso(Date.now() - 30 * 86400000)).run();
 }
 
+// ------------------------------------------------------------------ deletion (docs/RAIDS.md §52)
+
+/**
+ * What deleting an event is at `nowMs` (docs/RAIDS.md §52): « brouillon » (never published), « a_venir » (published, not
+ * started: registrations open or closed), « termine »; refused while « en_cours » and during its « cloture » (the 10 min
+ * after its end: the last reports are still accepted, then its official result is frozen and its rewards granted).
+ */
+export type DeletionState = "brouillon" | "a_venir" | "en_cours" | "cloture" | "termine";
+export function deletionState(e: Pick<EventRow, "published_at" | "starts_at" | "ends_at">, nowMs: number): DeletionState {
+    const now = iso(nowMs);
+    if (!e.published_at) return "brouillon";
+    if (now < e.starts_at) return "a_venir";
+    if (now < e.ends_at) return "en_cours";
+    return nowMs < Date.parse(e.ends_at) + RESULTS_GRACE_MS ? "cloture" : "termine";
+}
+
+const IN_PROGRESS = () => Errors.conflict("RAID_IN_PROGRESS", "L'événement est en cours : il ne peut pas être supprimé avant sa fin.");
+const CLOSING = () =>
+    Errors.conflict(
+        "RAID_CLOSING",
+        "L'événement vient de se terminer : ses derniers résultats et ses récompenses sont validés pendant les 10 minutes qui suivent sa fin. Supprimez-le ensuite.",
+    );
+const CATCHUP_RUNNING = () =>
+    Errors.conflict("CATCHUP_IN_PROGRESS", "Une session de rattrapage de cet événement est en cours : il ne peut pas être supprimé avant sa fin.");
+
+/**
+ * Deletes an event and every row that depends on it, in one batch (one transaction): the tables that reference
+ * raid_events follow by their ON DELETE CASCADE (entries, registrations, invitations, reminders sent, instances and their
+ * reports, placements, objectives, contributions, fights, the heart, the world's journal and results, spectators,
+ * reviews, the Horloger's missions), the two without a foreign key are emptied here (raid_zone_completions,
+ * raid_zone_contributions), and its catch-up sessions (`catchup_of`) go with it. The rewards already granted stay
+ * (raid_reward_grants, player_won_rewards, raid_clan_titles: no foreign key to the event, never deleted here).
+ * Not started: every registered player and the chief of each registered clan are told (and, for a clan raid, the chief
+ * and officers of each clan still invited), in the same batch: nobody who registers meanwhile is forgotten.
+ * Every statement checks again, with the same `now`, that the event may still be deleted (`guard`: an SQL condition on
+ * the event `g`, the actor bound at ?4 when it needs one), so that two requests or a start in between never delete an
+ * event being played. Throws the reason when it may not.
+ */
+async function deleteEvent(
+    ctx: Ctx,
+    e: EventRow,
+    actor: string | null,
+    data: Record<string, unknown>,
+    guard: string,
+): Promise<{ state: DeletionState; notified: number; catchups: number }> {
+    const db = ctx.env.DB;
+    const nowMs = Date.now();
+    const state = deletionState(e, nowMs);
+    if (state === "en_cours") throw IN_PROGRESS();
+    if (state === "cloture") throw CLOSING();
+    const now = iso(nowMs);
+    const cut = iso(nowMs - RESULTS_GRACE_MS);
+    const running = await db
+        .prepare("SELECT 1 AS x FROM raid_events WHERE catchup_of = ?1 AND published_at IS NOT NULL AND starts_at <= ?2 AND ends_at > ?3 LIMIT 1")
+        .bind(e.id, now, cut)
+        .first();
+    if (running) throw CATCHUP_RUNNING();
+    if (state === "termine" && e.kind === "world") {
+        // Nothing granted is lost: the official result frozen and its rewards granted (once: what the cron already did is
+        // not done again), the top of the ranking too, before the event goes.
+        await finalizeEvent(db, e.id, now);
+        await grantTop(db, e.id);
+    }
+    const deletable = `g.id = ?1 AND ${guard} AND (g.published_at IS NULL OR g.starts_at > ?2 OR g.ends_at <= ?3)
+        AND NOT EXISTS (SELECT 1 FROM raid_events c WHERE c.catchup_of = g.id AND c.published_at IS NOT NULL AND c.starts_at <= ?2 AND c.ends_at > ?3)`;
+    const binds = actor && guard.includes("?4") ? [e.id, now, cut, actor] : [e.id, now, cut];
+    const family = "SELECT id FROM raid_events WHERE id = ?1 OR catchup_of = ?1";
+    const stmts = [
+        db
+            .prepare(
+                `INSERT INTO notifications (id, player_id, kind, actor_id, data, count, created_at)
+                 SELECT lower(hex(randomblob(16))), x.pid, 'raid', ?4, ?5, 1, ?2 FROM (
+                     SELECT player_id AS pid FROM raid_registrations WHERE event_id = ?1
+                     UNION SELECT m.player_id FROM raid_clan_entries x JOIN clan_members m ON m.clan_id = x.clan_id WHERE x.event_id = ?1 AND m.role = 'leader'
+                     UNION SELECT m.player_id FROM raid_invitations i JOIN clan_members m ON m.clan_id = i.clan_id
+                           WHERE i.event_id = ?1 AND i.status = 'pending' AND m.role IN ('leader', 'officer')) x
+                 JOIN players p ON p.id = x.pid
+                 WHERE x.pid IS NOT ?4 AND instr(',' || p.notifications_off || ',', ',raid,') = 0
+                   AND NOT EXISTS (SELECT 1 FROM player_blocks b WHERE (b.player_id = x.pid AND b.blocked_id = ?4) OR (b.player_id = ?4 AND b.blocked_id = x.pid))
+                   AND EXISTS (SELECT 1 FROM raid_events g WHERE ${deletable} AND g.published_at IS NOT NULL AND g.starts_at > ?2)`,
+            )
+            .bind(e.id, now, cut, actor, JSON.stringify(data)),
+        db.prepare(`DELETE FROM raid_zone_contributions WHERE event_id IN (${family}) AND EXISTS (SELECT 1 FROM raid_events g WHERE ${deletable})`).bind(...binds),
+        db.prepare(`DELETE FROM raid_zone_completions WHERE event_id IN (${family}) AND EXISTS (SELECT 1 FROM raid_events g WHERE ${deletable})`).bind(...binds),
+        // RETURNING: what each statement deleted itself (meta.changes counts the rows its cascades deleted too).
+        db.prepare(`DELETE FROM raid_events WHERE catchup_of = ?1 AND EXISTS (SELECT 1 FROM raid_events g WHERE ${deletable}) RETURNING id`).bind(...binds),
+        db.prepare(`DELETE FROM raid_events WHERE id IN (SELECT g.id FROM raid_events g WHERE ${deletable}) RETURNING id`).bind(...binds),
+    ];
+    const r = await db.batch(stmts);
+    if (!r[4]!.results.length) {
+        // Something changed in between (it started, it was deleted, the actor lost their role): say what.
+        const fresh = await loadEvent(db, e.id, "", "");
+        if (!fresh) throw RAID_NOT_FOUND();
+        const st = deletionState(fresh, Date.now());
+        if (st === "en_cours") throw IN_PROGRESS();
+        if (st === "cloture") throw CLOSING();
+        throw Errors.conflict("RAID_CHANGED", "L'événement a changé entre-temps : relisez-le avant de le supprimer.");
+    }
+    return { state, notified: r[0]!.meta.changes ?? 0, catchups: r[3]!.results.length };
+}
+
 // ------------------------------------------------------------------ administration
 
 /** What the Journal keeps of an event (adminRoles.ts reads it back). */
@@ -1223,8 +1329,10 @@ export async function adminUpdate(ctx: Ctx): Promise<Response> {
     const now = nowIso();
     if (e.cancelled_at) throw CANCELLED();
     if (now >= e.ends_at) throw FINISHED();
-    // 2.69: a catch-up session keeps its dates (registrations open until its end): cancel it and open another.
-    if (e.catchup_of) throw Errors.conflict("RAID_IS_CATCHUP", "Une session de rattrapage ne se modifie pas : annulez-la et ouvrez-en une autre.");
+    // 2.69: a catch-up session keeps its dates (registrations open until its end). §52: it is in progress from its opening
+    // to its end, so it is not deleted before (« Suspendre » stops it meanwhile); once over, another may be opened.
+    if (e.catchup_of)
+        throw Errors.conflict("RAID_IS_CATCHUP", "Une session de rattrapage ne se modifie pas : suspendez-la si besoin, puis ouvrez-en une autre après sa fin.");
     if (startGiven && now >= e.starts_at) throw Errors.conflict("RAID_STARTED", "L'événement a commencé : son heure ne change plus.");
     // Titan 13: the difficulty is a rule of every fight (the games' and the reports'): fixed once the event started.
     if (f.difficulty !== undefined && f.difficulty !== e.difficulty && now >= e.starts_at)
@@ -1297,30 +1405,34 @@ export async function adminPublish(ctx: Ctx): Promise<Response> {
     return json(ctx, { event: { ...eventView(e, now), rewards_text: e.rewards_text }, notified });
 }
 
-/** DELETE /admin/raids/{eventId} {reason?}: the event is cancelled; the clans and players registered are told (Journal: admin_raid_cancelled). */
-export async function adminCancel(ctx: Ctx): Promise<Response> {
+/**
+ * DELETE /admin/raids/{eventId} {reason?}: « Supprimer l'événement » (docs/RAIDS.md §52). An event is no longer
+ * cancelled: it is deleted, with everything that depends on it, at once (deleteEvent):
+ *   - a draft (never published): nobody is told;
+ *   - published, not started (registrations open or closed): its registrations, groups, invitations and reminders go,
+ *     every registered player and the chief of each registered clan are told (« Événement annulé : … »);
+ *   - in progress (or in the 10 min after its end, while its last reports, results and rewards are accepted), or one of
+ *     its catch-up sessions in progress: refused;
+ *   - finished: it leaves every list and the history (its catch-up sessions with it); the rewards already granted stay
+ *     (raid_reward_grants, player_won_rewards, raid_clan_titles have no foreign key to it).
+ * Journal: admin_raid_deleted (the state it had, the players told, the catch-up sessions deleted, the reason).
+ */
+export async function adminDelete(ctx: Ctx): Promise<Response> {
     const auth = await requireAdminRole(ctx);
     await rateLimit(ctx, RULES.adminWrite, "player:" + auth.player.id);
     const id = eventIdParam(ctx);
     const body = await readJsonObject(ctx);
     const v = new Validator(body, ["reason"]);
-    const reason = v.str("reason", { max: 200, optional: true, trim: true }) ?? null;
+    const reason = v.str("reason", { max: 200, optional: true, trim: true }) || null;
     v.done();
     const db = ctx.env.DB;
-    const now = nowIso();
-    const r = await db
-        .prepare("UPDATE raid_events SET cancelled_at = ?2, updated_at = ?2 WHERE id = ?1 AND kind = 'world' AND cancelled_at IS NULL AND ends_at > ?2")
-        .bind(id, now)
-        .run();
     const e = await loadEvent(db, id, "", "");
     if (!e || e.kind !== "world") throw RAID_NOT_FOUND();
-    if (!r.meta.changes) throw e.cancelled_at ? CANCELLED() : FINISHED();
-    if (e.published_at) {
-        const told = await registrantsOf(db, id);
-        const entries = await db.prepare("SELECT clan_id FROM raid_clan_entries WHERE event_id = ?1").bind(id).all<{ clan_id: string }>();
-        for (const x of entries.results) told.push(...(await managersOf(db, x.clan_id)));
-        await notifyPlayers(ctx, told, null, notifData(e, "cancelled"));
-    }
-    await audit(ctx, auth.player.id, "admin_raid_cancelled", { raid: journalRaid(e), by_username: auth.player.username, reason });
-    return json(ctx, { cancelled: true });
+    const done = await deleteEvent(ctx, e, null, notifData(e, "cancelled"), "g.kind = 'world'");
+    await audit(ctx, auth.player.id, "admin_raid_deleted", {
+        raid: journalRaid(e, { state: done.state, notified: done.notified, players: e.players_count ?? 0, clans: e.clans_count ?? 0, catchups: done.catchups }),
+        by_username: auth.player.username,
+        reason,
+    });
+    return json(ctx, { deleted: true, state: done.state, notified: done.notified, catchups: done.catchups });
 }

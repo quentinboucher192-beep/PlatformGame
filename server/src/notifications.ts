@@ -228,8 +228,10 @@ function raidSentence(d: Record<string, unknown>, who: string, count: number): s
             return `${who} vous invite à un test d'Asterion (${s("title") || "administration"}) : répondez dans les 3 minutes`;
         case "call":
             return `${who} vous invite à vous inscrire : ${raid}`;
+        // §52 (docs/RAIDS.md): the event deleted before its start (raids.ts deleteEvent); each game adds its date, at its own time
+        // (« — ven. 18 déc. 21:00 », from `starts_at`).
         case "cancelled":
-            return `Raid annulé : ${raid}`;
+            return `Événement annulé : ${raid}`;
         case "moved":
             return `Horaire modifié : ${raid}`;
         case "withdrawn":
@@ -331,13 +333,15 @@ function rewardSentence(d: Record<string, unknown>): string {
     return `Défi ${of} : vous avez gagné ${list}`;
 }
 
-function view(n: NotificationRow) {
+function view(n: NotificationRow, gone: Set<string>) {
     let d: Record<string, string> = {};
     try {
         d = JSON.parse(n.data) as Record<string, string>;
     } catch {
         d = {};
     }
+    // §52 (docs/RAIDS.md): the raid event it links to was deleted (raids.ts deleteEvent): the game no longer offers to open it.
+    if (n.kind === "raid" && typeof d.event_id === "string" && gone.has(d.event_id)) (d as Record<string, unknown>).event_gone = true;
     return {
         id: n.id,
         kind: n.kind,
@@ -350,6 +354,26 @@ function view(n: NotificationRow) {
         created_at: n.created_at,
         read: n.read_at !== null,
     };
+}
+
+/** §52 (docs/RAIDS.md): the raid events the page's « raid » notifications link to that no longer exist (deleted), in one statement. */
+async function goneRaidEvents(db: D1Database, rows: NotificationRow[]): Promise<Set<string>> {
+    const ids = new Set<string>();
+    for (const r of rows) {
+        if (r.kind !== "raid") continue;
+        try {
+            const id = (JSON.parse(r.data) as Record<string, unknown>).event_id;
+            if (typeof id === "string" && id) ids.add(id);
+        } catch {
+            /* unreadable data: nothing to link */
+        }
+    }
+    if (!ids.size) return new Set();
+    const r = await db
+        .prepare("SELECT k.value AS id FROM json_each(?1) k WHERE NOT EXISTS (SELECT 1 FROM raid_events e WHERE e.id = k.value)")
+        .bind(JSON.stringify([...ids]))
+        .all<{ id: string }>();
+    return new Set(r.results.map((x) => x.id));
 }
 
 // ------------------------------------------------------------------- routes
@@ -374,8 +398,9 @@ export async function listNotifications(ctx: Ctx): Promise<Response> {
         .bind(auth.player.id, limit, offset)
         .all<NotificationRow>();
     const unread = await db.prepare("SELECT COUNT(*) AS n FROM notifications WHERE player_id = ?1 AND read_at IS NULL").bind(auth.player.id).first<{ n: number }>();
+    const gone = await goneRaidEvents(db, rows.results);
     const n = total?.n ?? 0;
-    return json(ctx, { notifications: rows.results.map(view), unread: unread?.n ?? 0 }, {
+    return json(ctx, { notifications: rows.results.map((x) => view(x, gone)), unread: unread?.n ?? 0 }, {
         meta: { limit, offset, total: n, next_offset: offset + limit < n ? offset + limit : null },
     });
 }

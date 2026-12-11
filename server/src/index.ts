@@ -526,7 +526,8 @@ route("GET", `${V}/admin/raids`, (ctx) => raids.adminList(ctx));
 route("POST", `${V}/admin/raids`, (ctx) => raids.adminCreate(ctx));
 route("GET", `${V}/admin/raids/{eventId}`, (ctx) => raids.adminGet(ctx));
 route("PATCH", `${V}/admin/raids/{eventId}`, (ctx) => raids.adminUpdate(ctx));
-route("DELETE", `${V}/admin/raids/{eventId}`, (ctx) => raids.adminCancel(ctx));
+// §52 (docs/RAIDS.md): « Supprimer l'événement » (never while it is played; registered players told when it had not started).
+route("DELETE", `${V}/admin/raids/{eventId}`, (ctx) => raids.adminDelete(ctx));
 route("POST", `${V}/admin/raids/{eventId}/publish`, (ctx) => raids.adminPublish(ctx));
 // 2.69 (raidWorld.ts): the live panel, suspend / resume, the map's check, a catch-up session (each action journaled).
 route("GET", `${V}/admin/raids/{eventId}/live`, (ctx) => raidWorld.adminLive(ctx));

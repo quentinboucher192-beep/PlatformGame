@@ -45,7 +45,7 @@ export const ADMIN_ACTIONS = {
     ],
     // 2.66: ADMINISTRATION › Clans (clans.ts): a clan renamed or dissolved by an administrator.
     clan: ["admin_clan_renamed", "admin_clan_dissolved"],
-    // ADMINISTRATION › Raids (raids.ts): a world event created, edited, published or cancelled.
+    // ADMINISTRATION › Raids (raids.ts): a world event created, edited, published or cancelled (before §52), deleted (docs/RAIDS.md §52).
     // 2.69 (raidWorld.ts): suspended, resumed, its map checked, a catch-up session opened.
     // 2.77.4 (raidReviews.ts): a player's review of an event masked or restored.
     raid: [
@@ -53,6 +53,7 @@ export const ADMIN_ACTIONS = {
         "admin_raid_updated",
         "admin_raid_published",
         "admin_raid_cancelled",
+        "admin_raid_deleted",
         "admin_raid_suspended",
         "admin_raid_resumed",
         "admin_raid_map_validated",
@@ -539,6 +540,12 @@ function raidOfDetails(d: Record<string, unknown>) {
         starts_at: str("starts_at"),
         changes: Array.isArray(r.changes) ? r.changes.filter((c): c is string => typeof c === "string") : null,
         notified: typeof r.notified === "number" ? r.notified : null,
+        // §52 (docs/RAIDS.md), a deletion: the state the event had (« brouillon », « a_venir », « termine »), its registrations, its
+        // catch-up sessions deleted with it.
+        state: str("state"),
+        players: typeof r.players === "number" ? r.players : null,
+        clans: typeof r.clans === "number" ? r.clans : null,
+        catchups: typeof r.catchups === "number" ? r.catchups : null,
     };
 }
 
@@ -601,7 +608,7 @@ export async function listLog(ctx: Ctx): Promise<Response> {
             migration: migrationOfDetails(d),
             // 2.66: a clan renamed or dissolved (or a refused rename).
             clan: clanOfDetails(d),
-            // A world event of ADMINISTRATION › Raids (created, edited, published, cancelled).
+            // A world event of ADMINISTRATION › Raids (created, edited, published, cancelled before §52, deleted).
             raid: raidOfDetails(d),
             // A send of ADMINISTRATION › Cadeaux, or its unopened gifts withdrawn: {send_id, rewards [{kind, id, name}], wrap, recipients, gifts, skipped?, cancelled?, names?}.
             gift: isObject(d.gift) ? d.gift : null,

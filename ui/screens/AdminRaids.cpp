@@ -54,6 +54,18 @@ const Json& at(const Json& j, const char* key) {
 
 std::string plural(int n, const std::string& one, const std::string& many) { return std::to_string(n) + " " + (n > 1 ? many : one); }
 
+/// The events of GET /admin/raids, and the one of `id` among them (invalid when the list no longer has it).
+std::vector<raids::Event> parsedEvents(const Json& events) {
+    std::vector<raids::Event> out;
+    for (const Json& e : events) out.push_back(raids::parseEvent(e));
+    return out;
+}
+raids::Event eventOf(const Json& events, const std::string& id) {
+    for (const Json& e : events)
+        if (!id.empty() && jstr(e, "id") == id) return raids::parseEvent(e);
+    return {};
+}
+
 // « Tester le raid » (both menus): what a cycle and a toggle draw, measured as UIContext draws them — a cycle's caption left of
 // its arrows (fitted down to 55 % of its size), its value between them (down to half of it); a toggle's caption left of its
 // switch (down to 60 %).
@@ -327,6 +339,8 @@ void AdminRaids::load() {
                       events_ = r.data.value("events", Json::array());
                       if (!r.fromCache) skew_ = skewOf(r.data);
                       loaded_ = true;
+                      // §52: an event deleted since (by another administrator) leaves the form.
+                      if (!selected_.empty() && !eventOf(events_, selected_).valid) clearForm();
                       if (!selected_.empty()) loadDetail();
                   }),
                   false);
@@ -366,7 +380,7 @@ void AdminRaids::clearForm() {
     saved_ = Json();
 }
 
-void AdminRaids::select(const Json& j) {
+void AdminRaids::select(const Json& j, bool fetch) {
     const raids::Event e = raids::parseEvent(j);
     if (!e.valid) return;
     selected_ = e.id;
@@ -395,9 +409,56 @@ void AdminRaids::select(const Json& j) {
     // The stored lock time when the list does not offer it: kept as it is.
     if (kLocks[lockIdx_] != e.lockMinutes) saved_["lock_minutes"] = kLocks[lockIdx_];
     if (kLate[lateIdx_] != e.lateMinutes) saved_["late_minutes"] = kLate[lateIdx_] < 0 ? Json() : Json(kLate[lateIdx_]);
-    loadDetail();
+    if (fetch) loadDetail();
     live_ = Json();
     liveAt_ = -1000.0f;
+}
+
+void AdminRaids::showEvents(const Json& events, const std::string& id, int64_t skew, bool ask) {
+    ++gen_;  // a reading under way is outdated
+    events_ = events.is_array() ? events : Json::array();
+    loaded_ = true;
+    skew_ = skew;
+    confirm_ = false;
+    clearForm();
+    for (const Json& e : events_)
+        if (jstr(e, "id") == id) select(e, false);
+    if (ask && !selected_.empty()) askDelete();
+}
+
+void AdminRaids::askDelete() {
+    reason_.clear();
+    confirmError_.clear();
+    confirmKind_ = Confirm::Delete;
+    confirm_ = true;
+}
+
+void AdminRaids::deleteSelected(const Json& body) {
+    // §52 (docs/RAIDS.md): the server checks the role and the event's state again, deletes it with everything that depends
+    // on it in one go, tells the registered players and clans' chiefs when it had not started, and writes the Journal.
+    busy_ = true;
+    g_.online.send("DELETE", "/api/v1/admin/raids/" + selected_, body, OnlineService::guard(life_, [this](const ApiResult& r) {
+                       busy_ = false;
+                       if (lostRole_(r)) return;
+                       if (!r.ok) {
+                           if (r.code == "RAID_NOT_FOUND") {  // deleted meanwhile: the list read again clears the form
+                               confirm_ = false;
+                               say_(r.message, true);
+                           } else confirmError_ = r.message;
+                           load();  // its state as the server has it now (the button and this window follow it)
+                           return;
+                       }
+                       confirm_ = false;
+                       const std::string state = jstr(r.data, "state");
+                       const int n = jget<int>(r.data, "notified", 0);
+                       if (state == "brouillon") say_("Brouillon supprimé (inscrit au Journal).", false);
+                       else if (state == "a_venir")
+                           say_("Événement supprimé : " + plural(n, "joueur prévenu", "joueurs prévenus") + " (inscrit au Journal).", false);
+                       else say_("Événement supprimé : les récompenses déjà accordées restent (inscrit au Journal).", false);
+                       clearForm();
+                       live_ = Json();
+                       load();
+                   }));
 }
 
 Json AdminRaids::formJson(int64_t utc) const {
@@ -1108,7 +1169,26 @@ void AdminRaids::drawForm(const Rect& r) {
     const float x = r.x + ui.s(16), w = r.w - ui.s(32), right = x + w;
     const float labelW = std::min(ui.s(200), w * 0.38f), fx = x + labelW + ui.s(10), fw = right - fx;
     const float rowH = ui.s(56);
-    const float buttonsH = ui.s(116), previewH = ui.s(104);
+    const bool locked = editing && (st == raids::State::Running || st == raids::State::Finished || st == raids::State::Cancelled);
+    // The buttons under the form, one row each sharing its width: « Nouvel événement » and the save; a draft's « Valider la
+    // carte » and its publication, or an upcoming event's registrations; §52: « Supprimer l'événement… » (any event selected),
+    // disabled while it may not be deleted, its reason under it (wrapped to the form's width, measured here).
+    const raids::Deletion del = editing ? raids::deletionOf(cur, parsedEvents(events_), now) : raids::Deletion{};
+    const bool middleRow = editing && (!cur.published || !locked);
+    const int rows = editing && middleRow ? 3 : 2;
+    float reasonSize = 13.0f;
+    std::vector<std::string> reasonLines;
+    if (editing && !del.allowed) {
+        reasonLines = wrap(ui, del.reason, FontFace::Body, reasonSize, w, 3);
+        if (reasonLines.size() > 2) {
+            reasonSize = 12.0f;
+            reasonLines = wrap(ui, del.reason, FontFace::Body, reasonSize, w, 2);
+        }
+    }
+    const float reasonLineH = ui.s(reasonSize + 5.0f);
+    const float reasonH = reasonLines.empty() ? 0.0f : ui.s(4) + static_cast<float>(reasonLines.size()) * reasonLineH;
+    const float rowsH = static_cast<float>(rows) * ui.s(44) + static_cast<float>(rows - 1) * ui.s(10) + reasonH;
+    const float buttonsH = rowsH + ui.s(18), previewH = ui.s(104);
     const Rect fields{x, top, w + ui.s(10), r.bottom() - ui.s(14) - buttonsH - previewH - top};
     // 2.83: the raid (its list, each raid of the catalogue with its icon; open, it pushes the form down), its
     // poster, then the form; its formats and difficulty range are the raid's.
@@ -1123,7 +1203,6 @@ void AdminRaids::drawForm(const Rect& r) {
     const std::vector<std::string> effects = wrap(ui, raids::difficultyEffects(formDifficulty), FontFace::Body, 14, w, 3);
     const float effectsH = static_cast<float>(effects.size()) * ui.s(19) + ui.s(10);
     const float contentH = 10 * rowH + listH + posterH + effectsH;
-    const bool locked = editing && (st == raids::State::Running || st == raids::State::Finished || st == raids::State::Cancelled);
     ui.beginScroll("fields", fields, contentH);
     float y = fields.y - ui.scrollOffset();
     auto label = [&](const std::string& t) { fit(ui, t, {x, y + rowH * 0.5f}, 15, labelW, kDim); };
@@ -1133,6 +1212,10 @@ void AdminRaids::drawForm(const Rect& r) {
     layout_.fields = fields;
     layout_.labelW = labelW;
     layout_.plates.clear();
+    layout_.buttons.clear();
+    layout_.deleteReason.clear();
+    layout_.deleteButton = {};
+    layout_.deleteEnabled = false;
     layout_.plateLabels.clear();
     layout_.plateFonts.clear();
     layout_.poster = RaidPosterLayout{};
@@ -1242,6 +1325,7 @@ void AdminRaids::drawForm(const Rect& r) {
     }
     const float py = fields.bottom() + ui.s(8);
     const Rect prev{x, py, w, previewH - ui.s(14)};
+    layout_.preview = prev;
     ui.r().fillRoundedRect(prev, ui.s(10), Color{13, 18, 38, 255});
     ui.r().drawRoundedRect(prev, ui.s(10), kBorder, ui.s(1));
     std::string text;
@@ -1258,26 +1342,31 @@ void AdminRaids::drawForm(const Rect& r) {
     drawLines(ui, wrap(ui, text, FontFace::Body, 13, prev.w - ui.s(20), static_cast<int>((prev.h - ui.s(12)) / ui.s(18))), {prev.x + ui.s(10), prev.y + ui.s(6)}, 13,
               ui.s(18), problem.empty() ? kDim : ui.theme().danger);
 
-    // The buttons: two rows, each measured to share the width.
-    const float by1 = r.bottom() - ui.s(14) - ui.s(44) - ui.s(10) - ui.s(44), by2 = r.bottom() - ui.s(14) - ui.s(44);
+    // The buttons (their rows measured above).
+    const float by0 = r.bottom() - ui.s(14) - rowsH;
+    const float by1 = by0, by2 = by0 + ui.s(54);
     const float half = (w - ui.s(10)) * 0.5f;
+    auto button = [&](const char* id, const Rect& b, const std::string& label, const UIContext::ButtonStyle& bs) {
+        layout_.buttons.push_back(b);
+        return cframe::button(ui, id, b, label, bs);
+    };
     UIContext::ButtonStyle plain;
     plain.small = true;
     plain.enabled = !busy_;
-    if (cframe::button(ui, "new", {x, by1, half, ui.s(44)}, "Nouvel événement", plain)) clearForm();
+    if (button("new", {x, by1, half, ui.s(44)}, "Nouvel événement", plain)) clearForm();
     UIContext::ButtonStyle saveSt = plain;
     saveSt.primary = !editing;
     saveSt.enabled = !busy_ && raidE && problem.empty() && !locked && (!editing || !changes.empty());
-    if (cframe::button(ui, "save", {x + half + ui.s(10), by1, half, ui.s(44)}, editing ? "Enregistrer les changements" : "Créer le brouillon", saveSt))
+    if (button("save", {x + half + ui.s(10), by1, half, ui.s(44)}, editing ? "Enregistrer les changements" : "Créer le brouillon", saveSt))
         save(editing ? changes : body);
     if (editing && !cur.published) {
         // 2.69: « Valider la carte » (the server checks the titan's catalogs; publishing needs a valid map).
         UIContext::ButtonStyle check = plain;
-        if (cframe::button(ui, "validate", {x, by2, half, ui.s(44)}, "Valider la carte", check)) action("/validate-map", Json::object(), "");
+        if (button("validate", {x, by2, half, ui.s(44)}, "Valider la carte", check)) action("/validate-map", Json::object(), "");
         UIContext::ButtonStyle pub = plain;
         pub.primary = true;
         pub.enabled = !busy_ && changes.empty() && st == raids::State::Draft && now < cur.lockAt;
-        if (cframe::button(ui, "publish", {x + half + ui.s(10), by2, half, ui.s(44)}, changes.empty() ? "Publier et notifier tous les clans" : "Enregistrez avant de publier", pub)) {
+        if (button("publish", {x + half + ui.s(10), by2, half, ui.s(44)}, changes.empty() ? "Publier et notifier tous les clans" : "Enregistrez avant de publier", pub)) {
             busy_ = true;
             g_.online.send("POST", "/api/v1/admin/raids/" + selected_ + "/publish", Json::object(), OnlineService::guard(life_, [this](const ApiResult& res) {
                                busy_ = false;
@@ -1291,25 +1380,21 @@ void AdminRaids::drawForm(const Rect& r) {
     } else if (editing && !locked) {
         UIContext::ButtonStyle tog = plain;
         tog.enabled = !busy_ && changes.empty();
-        if (cframe::button(ui, "toggle", {x, by2, half, ui.s(44)}, cur.registrationOpen ? "Fermer les inscriptions" : "Ouvrir les inscriptions", tog))
+        if (button("toggle", {x, by2, w, ui.s(44)}, cur.registrationOpen ? "Fermer les inscriptions" : "Ouvrir les inscriptions", tog))
             save({{"registration_open", !cur.registrationOpen}});
-        UIContext::ButtonStyle cancel = plain;
-        cancel.danger = true;
-        if (cframe::button(ui, "cancel", {x + half + ui.s(10), by2, half, ui.s(44)}, "Annuler l'événement…", cancel)) {
-            reason_.clear();
-            confirmError_.clear();
-            confirmKind_ = Confirm::Cancel;
-            confirm_ = true;
-        }
-    } else if (editing && !cur.cancelled && st != raids::State::Finished) {
-        UIContext::ButtonStyle cancel = plain;
-        cancel.danger = true;
-        if (cframe::button(ui, "cancel", {x, by2, w, ui.s(44)}, "Annuler l'événement…", cancel)) {
-            reason_.clear();
-            confirmError_.clear();
-            confirmKind_ = Confirm::Cancel;
-            confirm_ = true;
-        }
+    }
+    if (editing) {
+        // §52: « Supprimer l'événement… » (its confirmation says what it does in this state), on the last row.
+        const Rect db{x, by0 + static_cast<float>(rows - 1) * ui.s(54), w, ui.s(44)};
+        UIContext::ButtonStyle dst = plain;
+        dst.danger = true;
+        dst.enabled = !busy_ && del.allowed;
+        layout_.deleteButton = db;
+        layout_.deleteEnabled = dst.enabled;
+        if (button("delete", db, "Supprimer l'événement…", dst)) askDelete();
+        drawLines(ui, reasonLines, {x, db.bottom() + ui.s(4)}, reasonSize, reasonLineH, kDim);
+        for (size_t i = 0; i < reasonLines.size(); ++i)
+            layout_.deleteReason.push_back({{x, db.bottom() + ui.s(4) + static_cast<float>(i) * reasonLineH, w, reasonLineH}, reasonLines[i], reasonSize, FontFace::Body, true});
     }
 }
 
@@ -1401,8 +1486,8 @@ void AdminRaids::drawDetail(const Rect& r) {
 }
 
 void AdminRaids::drawModal() {
-    // The confirmation of an action on the selected event: cancel it, suspend it (2.69), or open a
-    // catch-up session after it (2.69). Each one goes to the Journal; the server checks the role.
+    // The confirmation of an action on the selected event: delete it (§52: what it does in its state), suspend it
+    // (2.69), or open a catch-up session after it (2.69). Each one goes to the Journal; the server checks the role.
     // 2.80: or the window of the players invited to the next test.
     UIContext& ui = g_.ui;
     if (guests_->isOpen()) {
@@ -1410,56 +1495,132 @@ void AdminRaids::drawModal() {
         guests_->draw();
         return;
     }
+    const raids::Event cur = eventOf(events_, selected_);
+    if (!cur.valid) {  // no longer in the list (deleted meanwhile)
+        confirm_ = false;
+        return;
+    }
     ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 175});
     const float w = std::min(ui.screenW() - ui.s(40), ui.s(680)), tw = w - ui.s(60);
-    const bool cancelKind = confirmKind_ == Confirm::Cancel, suspendKind = confirmKind_ == Confirm::Suspend;
-    const std::string title = cancelKind ? "Annuler l'événement" : suspendKind ? "Suspendre l'événement" : "Session de rattrapage";
-    const std::string text =
-        cancelKind ? "Annuler cet événement mondial ? Les clans et les joueurs inscrits sont prévenus ; le Journal garde la trace."
-        : suspendKind
-            ? "Suspendre cet événement ? Plus personne n'entre en jeu et aucun rapport n'est accepté jusqu'à la reprise ; le temps suspendu est rendu à "
-              "l'événement. Les inscrits sont prévenus ; le Journal garde la trace."
-            : "Ouvrir une session de rattrapage ? Les joueurs absents découvrent le raid avec ses propres instances et gagnent des versions argentées ; le "
-              "résultat officiel de l'événement ne change jamais. Tous les clans sont prévenus ; le Journal garde la trace.";
-    const auto intro = wrap(ui, text, FontFace::Body, 16, tw, 5);
-    const float introH = static_cast<float>(intro.size()) * ui.s(22);
-    const float h = ui.s(80) + introH + ui.s(16) + ui.s(76) + ui.s(34) + ui.s(76);
+    const bool deleteKind = confirmKind_ == Confirm::Delete, suspendKind = confirmKind_ == Confirm::Suspend;
+    const raids::Deletion del = raids::deletionOf(cur, parsedEvents(events_), nowUtc(skew_));
+    const std::string title = deleteKind ? "Supprimer l'événement" : suspendKind ? "Suspendre l'événement" : "Session de rattrapage";
+    // Its texts, each wrapped to the window's width: paragraphs, and (§52) the notification the registered players receive.
+    struct Block {
+        std::vector<std::string> lines;
+        float size = 16.0f, lineH = 22.0f;
+        FontFace face = FontFace::Body;
+        Color color;
+        bool quote = false;
+    };
+    std::vector<Block> blocks;
+    auto para = [&](const std::string& t, Color c, int maxLines = 4) { blocks.push_back({wrap(ui, t, FontFace::Body, 16, tw, maxLines), 16.0f, 22.0f, FontFace::Body, c, false}); };
+    const Color dim = ui.theme().textDim;
+    if (deleteKind) {
+        switch (del.kind) {
+            case raids::Deletion::Kind::Draft:
+                para("Ce brouillon n'a jamais été publié : il est supprimé aussitôt et personne n'est prévenu.", dim);
+                break;
+            case raids::Deletion::Kind::Upcoming:
+                para("L'événement n'a pas commencé : il est supprimé avec ses inscriptions, ses groupes, ses invitations et ses rappels programmés.", dim);
+                para("Inscrits à cet instant : " + plural(cur.players, "joueur", "joueurs") + " · " + plural(cur.clans, "clan", "clans"), dim, 2);
+                para("Chaque joueur inscrit et le chef de chaque clan inscrit reçoivent cette notification :", dim);
+                blocks.push_back({wrap(ui, raids::cancelledNotice(cur), FontFace::Bold, 15, tw - ui.s(24), 2), 15.0f, 21.0f, FontFace::Bold, kText, true});
+                break;
+            case raids::Deletion::Kind::Finished:
+                para("L'événement est terminé : il disparaît des listes et de l'historique des clans. Personne n'est prévenu.", dim);
+                para("Les récompenses et les statistiques déjà accordées aux joueurs restent acquises.", kText);
+                if (del.catchups > 0)
+                    para(del.catchups > 1 ? std::to_string(del.catchups) + " sessions de rattrapage de cet événement sont supprimées avec lui."
+                                          : std::string("Sa session de rattrapage est supprimée avec lui."),
+                         dim);
+                break;
+            default:  // in progress, its results being validated, a catch-up session of it in progress: refused
+                para(del.reason, ui.theme().danger);
+                break;
+        }
+        para("Le Journal garde la trace de la suppression.", dim, 2);
+    } else if (suspendKind)
+        para("Suspendre cet événement ? Plus personne n'entre en jeu et aucun rapport n'est accepté jusqu'à la reprise ; le temps suspendu est rendu à "
+             "l'événement. Les inscrits sont prévenus ; le Journal garde la trace.",
+             dim, 5);
+    else
+        para("Ouvrir une session de rattrapage ? Les joueurs absents découvrent le raid avec ses propres instances et gagnent des versions argentées ; le "
+             "résultat officiel de l'événement ne change jamais. Tous les clans sont prévenus ; le Journal garde la trace.",
+             dim, 5);
+    const float gap = ui.s(8), quotePad = ui.s(10);
+    float introH = 0.0f;
+    for (const Block& bl : blocks)
+        introH += static_cast<float>(bl.lines.size()) * ui.s(bl.lineH) + (bl.quote ? 2.0f * quotePad : 0.0f) + gap;
+    const float h = ui.s(80) + introH + ui.s(8) + ui.s(76) + ui.s(44) + ui.s(76);
     const Rect box{(ui.screenW() - w) * 0.5f, (ui.screenH() - h) * 0.5f, w, h};
     cframe::panel(ui, box, true, 18);
     ui.r().drawRoundedRect(box, ui.s(18), confirmKind_ == Confirm::Catchup ? kSky : ui.theme().danger, ui.s(1.5f));
+    layout_.modal = box;
+    layout_.modalTexts.clear();
+    layout_.modalBoxes.clear();
     ui.pushId("admin/raids/modal");
     const float x = box.x + ui.s(30);
+    const float titleSize = ui.fitFont(title, FontFace::Title, 26, tw, 0.75f);  // as fit() draws it
     fit(ui, title, {x, box.y + ui.s(40)}, 26, tw, kText, FontFace::Title);
-    drawLines(ui, intro, {x, box.y + ui.s(70)}, 16, ui.s(22), ui.theme().textDim);
-    float y = box.y + ui.s(80) + introH + ui.s(16);
+    layout_.modalTexts.push_back({{x, box.y + ui.s(40) - ui.s(titleSize) * 0.5f, tw, ui.s(titleSize)}, title, titleSize, FontFace::Title, false});
+    float y = box.y + ui.s(70) - ui.s(11);  // the first line's top (its middle 70 under the box's top, as before)
+    for (const Block& bl : blocks) {
+        const float lh = ui.s(bl.lineH), bh = static_cast<float>(bl.lines.size()) * lh;
+        float lx = x, ly = y;
+        if (bl.quote) {
+            const Rect q{x, y, tw, bh + 2.0f * quotePad};
+            ui.r().fillRoundedRect(q, ui.s(10), Color{13, 18, 38, 255});
+            ui.r().drawRoundedRect(q, ui.s(10), ui.theme().danger, ui.s(1));
+            layout_.modalBoxes.push_back(q);
+            lx += ui.s(12);
+            ly += quotePad;
+        }
+        drawLines(ui, bl.lines, {lx, ly}, bl.size, lh, bl.color, bl.face);
+        for (size_t i = 0; i < bl.lines.size(); ++i)
+            layout_.modalTexts.push_back({{lx, ly + static_cast<float>(i) * lh, bl.quote ? tw - ui.s(24) : tw, lh}, bl.lines[i], bl.size, bl.face, true});
+        y += bh + (bl.quote ? 2.0f * quotePad : 0.0f) + gap;
+    }
+    y += ui.s(8);
     if (confirmKind_ == Confirm::Catchup) {
         std::vector<std::string> days;
         for (int d : kCatchupDays) days.push_back(std::to_string(d) + (d > 1 ? " jours" : " jour"));
         ui.cycle("days", {x, y + ui.s(16), tw, ui.s(48)}, "Durée de la session", catchupIdx_, days);
         catchupIdx_ = std::clamp(catchupIdx_, 0, 4);
+        layout_.modalBoxes.push_back({x, y + ui.s(16), tw, ui.s(48)});
     } else {
-        fit(ui, "Motif (facultatif, gardé au Journal)", {x, y + ui.s(10)}, 15, tw, ui.theme().textDim);
-        ui.textField("reason", {x, y + ui.s(24), tw, ui.s(44)}, reason_, cancelKind ? "Mise à jour du jeu, erreur d'horaire…" : "Désynchronisation, triche signalée…",
+        const std::string caption = "Motif (facultatif, gardé au Journal)";
+        fit(ui, caption, {x, y + ui.s(10)}, 15, tw, dim);
+        layout_.modalTexts.push_back({{x, y + ui.s(10) - ui.s(7.5f), tw, ui.s(15)}, caption, 15.0f, FontFace::Body, false});
+        ui.textField("reason", {x, y + ui.s(24), tw, ui.s(44)}, reason_, deleteKind ? "Erreur d'horaire, événement de test…" : "Désynchronisation, triche signalée…",
                      200);
+        layout_.modalBoxes.push_back({x, y + ui.s(24), tw, ui.s(44)});
     }
     y += ui.s(76);
-    fit(ui, confirmError_, {x, y + ui.s(12)}, 15, tw, ui.theme().danger);
+    // The server's refusal (the event changed meanwhile…), on two lines at most.
+    const std::vector<std::string> error = wrap(ui, confirmError_, FontFace::Body, 14, tw, 2);
+    drawLines(ui, error, {x, y + ui.s(2)}, 14, ui.s(19), ui.theme().danger);
+    for (size_t i = 0; i < error.size(); ++i)
+        layout_.modalTexts.push_back({{x, y + ui.s(2) + static_cast<float>(i) * ui.s(19), tw, ui.s(19)}, error[i], 14.0f, FontFace::Body, true});
     const float by = box.bottom() - ui.s(66);
     UIContext::ButtonStyle ok;
     ok.danger = confirmKind_ != Confirm::Catchup;
     ok.primary = confirmKind_ == Confirm::Catchup;
-    ok.enabled = !busy_;
-    const std::string okLabel = cancelKind ? "Annuler l'événement" : suspendKind ? "Suspendre" : "Ouvrir la session";
+    ok.enabled = !busy_ && (!deleteKind || del.allowed);
+    const std::string okLabel = deleteKind ? "Supprimer l'événement" : suspendKind ? "Suspendre" : "Ouvrir la session";
     const float okW = std::min(textW(ui, okLabel, 17, FontFace::Bold) + ui.s(44), tw * 0.55f);
     const float cW = std::min(textW(ui, "Garder", 17, FontFace::Bold) + ui.s(44), tw * 0.4f);
-    const bool go = cframe::button(ui, "ok", {box.right() - ui.s(30) - okW, by, okW, ui.s(48)}, okLabel, ok);
-    const bool keep = cframe::button(ui, "keep", {box.right() - ui.s(30) - okW - ui.s(12) - cW, by, cW, ui.s(48)}, "Garder") || (ui.backPressed() && !ui.editingText());
+    const Rect okR{box.right() - ui.s(30) - okW, by, okW, ui.s(48)}, keepR{box.right() - ui.s(30) - okW - ui.s(12) - cW, by, cW, ui.s(48)};
+    layout_.modalBoxes.push_back(okR);
+    layout_.modalBoxes.push_back(keepR);
+    const bool go = cframe::button(ui, "ok", okR, okLabel, ok);
+    const bool keep = cframe::button(ui, "keep", keepR, "Garder") || (ui.backPressed() && !ui.editingText());
     ui.popId();
     if (keep) {
         confirm_ = false;
         return;
     }
-    if (!go || busy_) return;
+    if (!go || busy_ || !ok.enabled) return;
     Json body = Json::object();
     if (confirmKind_ != Confirm::Catchup && !clans::cleanName(reason_).empty()) body["reason"] = clans::cleanName(reason_);
     if (suspendKind) return action("/suspend", body, "Événement suspendu : les inscrits sont prévenus, rien ne compte jusqu'à la reprise (inscrit au Journal).");
@@ -1467,18 +1628,7 @@ void AdminRaids::drawModal() {
         body["days"] = kCatchupDays[catchupIdx_];
         return action("/catchup", body, "Session de rattrapage ouverte : tous les clans sont prévenus (inscrit au Journal).");
     }
-    busy_ = true;
-    g_.online.send("DELETE", "/api/v1/admin/raids/" + selected_, body, OnlineService::guard(life_, [this](const ApiResult& r) {
-                       busy_ = false;
-                       if (lostRole_(r)) return;
-                       if (!r.ok) {
-                           confirmError_ = r.message;
-                           return;
-                       }
-                       confirm_ = false;
-                       say_("Événement annulé : les inscrits sont prévenus (inscrit au Journal).", false);
-                       load();
-                   }));
+    deleteSelected(body);
 }
 
 namespace {

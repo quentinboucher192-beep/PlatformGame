@@ -1209,7 +1209,7 @@ private:
                     "a publié la course de la machine de " + (level && !level->name.empty() ? level->name : levelId) + " (" + catText + ") : " +
                         formatRunTime(jget<int64_t>(tas, "time_ms", 0)) + (prev > 0 ? " (avant : " + formatRunTime(prev) + ")" : std::string())};
         }
-        // ADMINISTRATION › Raids: a world event created, edited, published or cancelled.
+        // ADMINISTRATION › Raids: a world event created, edited, published, deleted (§52; cancelled before it).
         if (const Json raid = jfield(e, "raid", Json()); raid.is_object()) {
             std::string what = "l'événement mondial " + jstr(raid, "name", "Asterion");
             if (const std::string f = jstr(raid, "format"); !f.empty()) what += " (" + raids::formatLabel(f) + ")";
@@ -1222,6 +1222,20 @@ private:
                 return {"Raid", ui.theme().success, "a publié " + what + " : " + std::to_string(n) + (n > 1 ? " joueurs prévenus" : " joueur prévenu")};
             }
             if (action == "admin_raid_cancelled") return {"Raid", ui.theme().danger, "a annulé " + what + why};
+            // §52 (docs/RAIDS.md): deleted, in the state it had (a draft, before its start: who was told, once finished: its
+            // catch-up sessions deleted with it; the rewards granted stay).
+            if (action == "admin_raid_deleted") {
+                const std::string state = jstr(raid, "state");
+                const int n = jget<int>(raid, "notified", 0), c = jget<int>(raid, "catchups", 0);
+                std::string done;
+                if (state == "brouillon") done = "a supprimé le brouillon de " + what;
+                else if (state == "a_venir") done = "a supprimé " + what + " avant son début : " + std::to_string(n) + (n > 1 ? " joueurs prévenus" : " joueur prévenu");
+                else {
+                    done = "a supprimé " + what + ", terminé : récompenses gardées";
+                    if (c > 0) done += c > 1 ? " · " + std::to_string(c) + " sessions de rattrapage supprimées" : std::string(" · sa session de rattrapage supprimée");
+                }
+                return {"Raid", ui.theme().danger, done + why};
+            }
             // 2.69 (phase 5): suspended, resumed, its map checked, a catch-up session opened.
             if (action == "admin_raid_suspended") return {"Raid", ui.theme().danger, "a suspendu " + what + why};
             if (action == "admin_raid_resumed") {

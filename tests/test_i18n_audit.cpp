@@ -262,7 +262,8 @@ TEST_CASE("i18n audit: the texts the server writes, translated by their models")
         "[STAR] participe au raid commun Asterion (raid court) : inscrivez-vous",
         "C'est l'heure : Asterion (raid court) commence, rejoignez votre groupe",
         "3 membres se sont inscrits à Asterion (raid court)",
-        "Raid annulé : Asterion (raid court)",
+        "Événement annulé : Asterion (raid court)",
+        "Événement annulé : Asterion (raid court) — ven. 18 déc. 21:00",  // §52: with its date at the player's time
         "Le Cœur d'Asterion s'ouvre : les sept gigaboss sont tombés, rejoignez le combat final de Asterion (raid court)",
         "Résultats officiels de Asterion (raid court) : Asterion est tombé (progression mondiale 100 %)",
         "Session de rattrapage ouverte : Asterion (raid court) pendant 7 jour(s), récompenses argentées",
@@ -302,6 +303,11 @@ TEST_CASE("i18n audit: the texts the server writes, translated by their models")
     }
     std::fprintf(stderr, "%s", describe(wrong).c_str());
     CHECK(wrong.empty());
+    // §52: the date the game adds to « Événement annulé », and every raid date (raids::dateShort), in English.
+    CHECK(i18n::tr("Événement annulé : Asterion (raid court) — ven. 18 déc. 21:00") == "Event cancelled: Asterion (short raid) — Fri. 18 Dec. 21:00");
+    CHECK(i18n::tr("Événement annulé : Asterion (raid standard) — jeu. 3 sept. 09:05") == "Event cancelled: Asterion (standard raid) — Thu. 3 Sep. 09:05");
+    CHECK(i18n::tr("mer. 12 mai 18:30") == "Wed. 12 May 18:30");
+    CHECK(i18n::tr("sam. 21 nov.") == "Sat. 21 Nov.");
     i18n::stopAudit();
     i18n::setLanguage(Language::French);
 }

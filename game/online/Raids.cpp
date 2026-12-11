@@ -488,6 +488,59 @@ std::string reminderLabel(int minutes) {
     return std::to_string(minutes) + " min avant";
 }
 
+// ------------------------------------------------------------------ §52: deleting an event
+
+Deletion deletionOf(const Event& e, const std::vector<Event>& events, int64_t now) {
+    Deletion d;
+    for (const Event& c : events)
+        if (c.valid && !e.id.empty() && c.catchupOf == e.id) {
+            ++d.catchups;
+            if (c.published && !c.cancelled && now >= c.startsAt && now < c.endsAt + kResultsGraceSeconds) d.kind = Deletion::Kind::CatchupRunning;
+        }
+    if (d.kind == Deletion::Kind::CatchupRunning) {
+        d.reason = "Une session de rattrapage de cet événement est en cours : suppression possible après sa fin.";
+        return d;
+    }
+    if (!e.published) d.kind = Deletion::Kind::Draft;
+    else if (now < e.startsAt) d.kind = Deletion::Kind::Upcoming;
+    else if (now < e.endsAt) d.kind = Deletion::Kind::InProgress;
+    else if (now < e.endsAt + kResultsGraceSeconds) d.kind = Deletion::Kind::Closing;
+    else d.kind = Deletion::Kind::Finished;
+    if (d.kind == Deletion::Kind::InProgress) d.reason = "L'événement est en cours : suppression possible après sa fin.";
+    else if (d.kind == Deletion::Kind::Closing)
+        d.reason = "L'événement vient de se terminer : ses derniers résultats sont validés pendant 10 min, suppression possible ensuite.";
+    d.allowed = d.reason.empty();
+    return d;
+}
+
+namespace {
+/// « ven. 18 déc. 21:00 » at this computer's time (one piece: data/i18n/en.json gives « Fri. 18 Dec. 21:00 »).
+std::string startText(int64_t utc) {
+    const Civil c = toSystemLocal(utc);
+    return dateShort(c) + " " + hhmm(c);
+}
+}  // namespace
+
+std::string cancelledNotice(const Event& e) {
+    const std::string f = e.format == "court" ? "raid court" : e.format == "legendaire" ? "raid légendaire" : "raid standard";
+    const std::string when = startText(e.startsAt);
+    return "Événement annulé : " + e.name + " (" + f + ") — " + when;
+}
+
+std::string notificationText(const Json& n) {
+    std::string text = jstr(n, "text");
+    const Json d = jfield(n, "data", Json());
+    if (jstr(n, "kind") != "raid" || !d.is_object() || jstr(d, "event") != "cancelled") return text;
+    const auto t = parseUtc(jstr(d, "starts_at"));
+    if (!t || text.empty()) return text;
+    return text + " — " + startText(*t);
+}
+
+bool notificationOpensEvent(const Json& n) {
+    const Json d = jfield(n, "data", Json());
+    return jstr(n, "kind") == "raid" && d.is_object() && !jstr(d, "event_id").empty() && jstr(d, "event") != "cancelled" && !jget<bool>(d, "event_gone", false);
+}
+
 Action primaryAction(const Event& e, int64_t now, bool loggedIn, const std::string& clanId, const std::string& role) {
     const State s = stateAt(e, now);
     switch (s) {

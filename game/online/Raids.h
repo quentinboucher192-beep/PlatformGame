@@ -212,6 +212,37 @@ struct Countdown {
 };
 Countdown countdownOf(const Event& e, int64_t now, bool clock);
 
+// ------------------------------------------------------------------ §52: deleting an event
+
+/// The last reports of an ended event are still accepted this long, then its official result is frozen and its rewards
+/// granted (server: RESULTS_GRACE_MS): it is not deleted meanwhile.
+constexpr int kResultsGraceSeconds = 600;
+
+/// ADMINISTRATION › Raids, « Supprimer l'événement… » (docs/RAIDS.md §52): what deleting an event does at `now`, as the
+/// server decides it (DELETE /admin/raids/{id} checks it again). `events`: the list the event is in (GET /admin/raids), for
+/// its catch-up sessions (deleted with it; one in progress keeps it).
+struct Deletion {
+    /// Draft: deleted at once, nobody told. Upcoming: published, not started (registrations open, closed or locked):
+    /// deleted with its registrations, the registered players and each registered clan's chief told. Finished: it leaves
+    /// the lists and the history, the rewards granted stay. Refused: InProgress, Closing (the 10 min after its end),
+    /// CatchupRunning (one of its catch-up sessions in progress).
+    enum class Kind { Draft, Upcoming, Finished, InProgress, Closing, CatchupRunning };
+    Kind kind = Kind::Draft;
+    bool allowed = false;
+    int catchups = 0;    // its catch-up sessions in the list (deleted with it)
+    std::string reason;  // why it may not be deleted now (shown beside the disabled button), empty when it may
+};
+Deletion deletionOf(const Event& e, const std::vector<Event>& events, int64_t now);
+/// « Événement annulé : Asterion (raid standard) — ven. 18 déc. 21:00 »: the notification of an event deleted before its
+/// start as the game shows it (the server's text, notifications.ts « cancelled », and the date at this computer's time).
+std::string cancelledNotice(const Event& e);
+/// A notification's text as the game shows it (GET /notifications « text »): the server's, and for an event deleted before
+/// its start (a « raid » notification `cancelled` with its `starts_at`) its date at this computer's time after « — ».
+std::string notificationText(const Json& n);
+/// Whether a « raid » notification opens its event's sheet (« Voir l'événement »): it names an event, neither a cancelled
+/// one nor one deleted since (the server's `event_gone`).
+bool notificationOpensEvent(const Json& n);
+
 /// What the tab RAIDS shows, from GET /raids.
 struct TabLayout {
     bool hero = false;         // the next world event (else the empty hero, with its explanation)

@@ -1126,7 +1126,7 @@ propre requête SQL. Formats : `court` 25 à 30 min, `standard` 45 à 60 min, `l
 
 États (`state`, calculés depuis l'UTC) : `brouillon` (événement mondial non publié), `inscription`
 (inscriptions ouvertes, places libres), `programme` (fermées ou complet), `imminent` (verrouillées),
-`en_cours`, `termine`, `annule`. Vue d'un événement : `{ id, kind: "world"|"clan", raid, name,
+`en_cours`, `termine` (`annule` : plus jamais, un événement annulé est supprimé, docs/RAIDS.md §52). Vue d'un événement : `{ id, kind: "world"|"clan", raid, name,
 display_name, display_title, format, format_min, format_max, starts_at, lock_at, ends_at, lock_minutes,
 registration_open, capacity (0 : illimité), clan_capacity, difficulty, state, published, cancelled,
 organizer: {id, tag, name}|null, clans, players, my_clan: {registered, players, groups, leader},
@@ -1134,10 +1134,10 @@ registered }` ; 2.77.4 : `reviews: {average, count}` (les avis des joueurs, sur 
 
 | Méthode | Route | Rôle / corps / réponse |
 |---|---|---|
-| GET | `/raids` | session facultative : `{ server_time, raids, clan, world (5 prochains événements mondiaux publiés), clan_events (raids de mon clan et ceux où il participe), invitations [{event, by, created_at}], rewards: [] (rien avant les combats), history (10 derniers terminés ou annulés), unread (notifications « raid » non lues), prefs }` |
+| GET | `/raids` | session facultative : `{ server_time, raids, clan, world (5 prochains événements mondiaux publiés), clan_events (raids de mon clan et ceux où il participe), invitations [{event, by, created_at}], rewards: [] (rien avant les combats), history (10 derniers terminés ; un événement supprimé n'y est plus), unread (notifications « raid » non lues), prefs }` |
 | GET | `/raids/events/{id}` | session facultative : `{ server_time, event, description, rewards_text, my: {clan, entry: {leader, instructions, registered_by}, registered, can_manage, can_call, is_organizer}, roster (les inscrits de mon clan ; 2.72 : `presence` `online`/`away`/`offline` de chacun encore membre du clan, une présence masquée se lit `offline`), roster_online (2.72 : combien d'inscrits sont `online`, seulement avec le `roster` de mon clan), groups [{number, leader, members}] (groupes de 8 : le chef de raid mène le groupe 1), participants, invitations (organisateur), invitation (clan invité), aftermath (2.81, une fois le Cœur tombé et le film regardé ensemble — §43 : « Le Balancier » — daté par le serveur : `{ fallen_at, film_at, clans: [{id, tag, name}], my_clan, took_part, official, unlocked }`, docs/RAIDS.md §31 et §43) }` ; un raid de clan n'existe (`404 RAID_NOT_FOUND`) que pour son clan, les clans qui y participent et ceux invités |
 | POST | `/raids/events` | 2.77.4 : **refusé** à tous, `403 RAID_EVENTS_ONLY` (« Les raids sont des événements publiés par l'équipe du jeu… ») : seuls les administrateurs créent et publient les événements (`/admin/raids`). Les raids de clan programmés avant restent lisibles et jouables jusqu'à leur fin |
-| DELETE | `/raids/events/{id}` | chef ou officier du clan organisateur : annule (inscrits et clans invités prévenus) ; `403 NOT_ORGANIZER` |
+| DELETE | `/raids/events/{id}` | chef ou officier du clan organisateur, avant le début : annule, c'est-à-dire **supprime** le raid de clan et tout ce qui en dépend (docs/RAIDS.md §52) ; inscrits, chefs des clans participants, chefs et officiers des clans invités prévenus (`cancelled`) → `{ deleted, cancelled, notified }` ; `403 NOT_ORGANIZER` / `NOT_CLAN_OFFICER`, `409 RAID_IN_PROGRESS` / `RAID_FINISHED` |
 | POST | `/raids/events/{id}/clan` | chef ou officier : inscrit son clan à un événement mondial → `201`, `200 {already}` ; deux officiers en même temps : une seule inscription ; `409 NOT_WORLD_EVENT` / `REGISTRATION_CLOSED` / `RAID_LOCKED` |
 | PATCH | `/raids/events/{id}/clan` | chef ou officier : `{ leader_id? (membre du clan, null), instructions? (600) }` |
 | DELETE | `/raids/events/{id}/clan` | chef ou officier : retire le clan (avant le verrouillage), ses inscriptions avec |
@@ -1160,7 +1160,7 @@ registered }` ; 2.77.4 : `reviews: {average, count}` (les avis des joueurs, sur 
 | GET | `/admin/raids/{id}` | admin : l'événement et ses clans inscrits (chef de raid, inscrits) |
 | PATCH | `/admin/raids/{id}` | admin : les mêmes champs ; publié : nouvelle heure → inscrits prévenus et rappels recalculés ; inscriptions rouvertes → tous les clans prévenus (une fois tant que non lue) ; `409 RAID_STARTED` (Journal `admin_raid_updated`) |
 | POST | `/admin/raids/{id}/publish` | admin : publie et prévient tous les membres de tous les clans → `{ event, notified }` ; `409 ALREADY_PUBLISHED` / `RAID_TOO_LATE` (Journal `admin_raid_published`) |
-| DELETE | `/admin/raids/{id}` | admin : `{ reason? }` annule (inscrits et chefs des clans inscrits prévenus ; Journal `admin_raid_cancelled`) |
+| DELETE | `/admin/raids/{id}` | admin (rôle lu dans la session) : `{ reason? }` **supprime** l'événement mondial avec tout ce qui en dépend et ses sessions de rattrapage, en un seul lot D1 (docs/RAIDS.md §52) : brouillon aussitôt ; publié et pas commencé : inscrits et chefs des clans inscrits prévenus (`cancelled`) ; terminé : résultat figé et récompenses accordées d'abord, elles restent → `{ deleted, state (brouillon, a_venir, termine), notified, catchups }` ; `409 RAID_IN_PROGRESS` (en cours ou suspendu), `RAID_CLOSING` (les 10 min de grâce après la fin), `CATCHUP_IN_PROGRESS`, `RAID_CHANGED` ; Journal `admin_raid_deleted` (`admin_raid_cancelled` : les annulations d'avant) |
 | POST | `/admin/raid-tests` | 2.80, admin : `{ mode: zone \| raid, config, fingerprint }` ouvre un **test d'Asterion avec joueurs invités** (réglages vérifiés champ par champ et récrits ; un test ouvert du même administrateur se termine) → `201 { test, invitations }` ; son relais : un `CoopRoom` marqué test (limite `raid_test_create`) |
 | GET | `/admin/raid-tests/{id}` | 2.80, son administrateur : `{ server_time, test, invitations [{player {id, username, role}, group, invincible, status (pending, accepted, declined, expired, cancelled), expires_at, playing {group, seat, connected} \| null}] }` |
 | GET | `/admin/raid-test-players?q=&test=&limit=&offset=` | 2.80, admin : les joueurs **connectés maintenant** (présence montrée et récente), actifs, jamais soi-même ni un joueur bloqué, sans ceux déjà invités au test → `{ players [{id, username, role, presence}], total, has_more }` |
@@ -1178,11 +1178,14 @@ Notifications de type `raid` (centre de notifications, filtre `raids`, `POST /no
 `member_in` / `member_out` (regroupées tant que non lues, pour le chef, les officiers et le chef de raid, sauf
 `member_updates: false`), `invite`, `invite_accepted`, `invite_declined`, `leader`, `call`, `cancelled`,
 `moved`, `withdrawn` ; avec `event_id`, `raid_name`, `format`, `raid_kind`, `starts_at`. Jamais d'heure dans
-la phrase : chaque jeu l'affiche à son fuseau. **Rappels** : le cron `* * * * *` (`raidTick`) envoie 24 h,
+la phrase : chaque jeu l'affiche à son fuseau (`cancelled`, « Événement annulé : Asterion (raid standard) » : le jeu y
+ajoute « — ven. 18 déc. 21:00 »). §52 : `GET /notifications` marque `data.event_gone: true` une notification dont
+l'événement a été supprimé depuis (le jeu n'offre plus « Voir l'événement »). **Rappels** : le cron `* * * * *` (`raidTick`) envoie 24 h,
 1 h et 10 min avant (au choix de chaque joueur) puis au début, chacun dans sa fenêtre seulement et **jamais
 deux fois** (`raid_reminders_sent`, écrit dans la même transaction que les notifications ; un événement
 déplacé rappelle de nouveau). Un membre qui quitte son clan perd ses inscriptions aux raids à venir. Journal
-(`GET /admin/log?kind=raid`) : `raid: { id, name, format, starts_at, changes, notified }`.
+(`GET /admin/log?kind=raid`) : `raid: { id, name, format, starts_at, changes, notified }` ; §52, une suppression :
+aussi `state`, `players`, `clans`, `catchups`.
 
 ### 8.9 Niveaux de la communauté (NIVEAUX EN LIGNE)
 
