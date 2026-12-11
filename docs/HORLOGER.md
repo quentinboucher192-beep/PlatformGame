@@ -1487,6 +1487,8 @@ non) ; à la réparation, l'heure juste partout ; le raid simulé du Cadran jusq
 le catalogue et le Dôme, le Cadran atteint étage par étage, le bestiaire des cinq (`raid_sentinelle.py` ne compte pas comme
 raid 1).
 `tests/test_raid_goat.cpp` : la Sentinelle au banc des gigaboss. `server/test/raidHorloger.test.ts` : le
-catalogue du Cadran, le Dôme et l'entrée, la majorité des missions, la chute de la gardienne une fois pour tous.
+catalogue du Cadran, le Dôme et l'entrée, la majorité des missions, la chute de la gardienne une fois pour tous ; réparé et sa
+gardienne tombée, le Cadran compte parmi les six gardiens de la route finale et dans l'ordre de réparation des phases de
+l'Innommé (le test « six gardiens tombés » attend la carte des Archives Figées).
 
 [← Retour à l'accueil (README)](../README.md)

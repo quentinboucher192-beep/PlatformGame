@@ -888,4 +888,24 @@ describe("raid 2: L'Horloger, le Cadran Central", () => {
         expect(fallen.body.data.worlds.find((w: { part: string }) => w.part === "horloger_forge").boss.state).toBe("endormi");
         expect(fallen.body.data.final).toMatchObject({ open: false, fallen: 1 });
     });
+
+    it("repaired with its guardian fallen, le Cadran counts among the six for the final route and in l'Innommé's order of repair", async () => {
+        const a = await clan("CFIN", 2);
+        const ev = await horlogerEvent([a]);
+        // The Forge repaired first, then le Cadran: the order of l'Innommé's phases (its instability among them).
+        for (const [c, minute] of [[FORGE, -20], [CADRAN, -10]] as const) {
+            for (const o of c.objectives)
+                await env.DB.prepare("INSERT OR IGNORE INTO raid_branch_objectives (event_id, branch, objective_id, instance_id, accepted_at) VALUES (?1, ?2, ?3, NULL, ?4)")
+                    .bind(ev, c.id, o.id, iso(minute))
+                    .run();
+            await env.DB.prepare("INSERT OR IGNORE INTO horloger_world_repairs (event_id, world, instance_id, repaired_at) VALUES (?1, ?2, NULL, ?3)").bind(ev, c.id, iso(minute)).run();
+        }
+        const d = (await api("GET", `${V}/raids/events/${ev}/horloger`, { token: a.players[0]!.token })).body.data;
+        expect(d.order).toEqual(["horloger_forge", "horloger_cadran"]);
+        expect(d.final).toMatchObject({ open: false, fallen: 2, total: 6 });
+        expect(d.worlds.find((w: { part: string }) => w.part === "horloger_cadran").boss.state).toBe("tombe");
+        const j = await api("POST", `${V}/raids/events/${ev}/horloger/worlds/horloger_montee/join`, { token: a.players[0]!.token, body: {} });
+        expect(j.status).toBe(409);
+        expect(j.body.error.message).toContain("2 / 6");
+    });
 });
