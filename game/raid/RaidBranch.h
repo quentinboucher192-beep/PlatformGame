@@ -264,6 +264,9 @@ public:
     /// not Asterion's may be a gigaboss's trial arena (data/raids/essais/<part>: « jardinier », its lair alone).
     /// It is in no list of the titan (all()): only asked by its name (the tests, `--raid-test`, its sheet).
     static const Branch* builtin(const std::string& part = "bras_droit");
+    /// The folder of the branch `part` of the game, as builtin() reads it (Asterion's, a world of the Échappement,
+    /// a trial arena); empty for a name that is not a folder's.
+    static std::filesystem::path builtinDir(const std::string& part);
     /// Every branch of the titan's catalog (data/raids/asterion/titan.json), in the order of its body,
     /// loaded once: the administrators' tests list them all, so a branch added later appears there
     /// without anything else to change.

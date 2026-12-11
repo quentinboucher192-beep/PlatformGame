@@ -770,6 +770,8 @@ int main(int argc, char** argv) {
         }
         game.updateServerSuits(dt);
         game.updates.update();
+        // The installer of a newer version started (Windows answered its permission window): the game closes for it.
+        if (game.updates.takeLaunched()) app.quit();
         if (sendPresence) game.updateReleaseCheck(dt);  // a new version announced live
         if (sendPresence) game.updatePresence(dt);
         game.spectate.update(dt);

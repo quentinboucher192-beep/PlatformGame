@@ -6,9 +6,11 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <typeinfo>
 
 #include "engine/core/Log.h"
 #include "engine/core/Tasks.h"
+#include "engine/core/WorkerResult.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
 #include "game/content/CreaturePlaces.h"
@@ -260,13 +262,30 @@ LevelArt::~LevelArt() {
 const ReadLevel* LevelArt::readyRead(const std::string& id) const {
     auto it = reads_.find(id);
     if (it == reads_.end() || it->second.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return nullptr;
-    return it->second.get().get();
+    try {
+        return it->second.get().get();
+    } catch (...) {  // (the reading catches its own failures: never here, but never a crash either)
+        return nullptr;
+    }
 }
 
 const LevelInfo* LevelArt::info(const std::string& levelId) {
     if (levelId.empty()) return nullptr;
     if (!reads_.count(levelId))
-        reads_.emplace(levelId, COSMIC_ASYNC([&content = g_.content, levelId] { return readLevel(content, levelId); }).share());
+        reads_.emplace(levelId, COSMIC_ASYNC([&content = g_.content, levelId]() -> std::shared_ptr<const ReadLevel> {
+                                    // A reading that fails (out of memory) is a level that cannot be drawn (info not ok),
+                                    // never an exception thrown again at each frame that asks for it.
+                                    try {
+                                        return readLevel(content, levelId);
+                                    } catch (const std::exception& e) {
+                                        noteWorkerFailure("Lecture d'un niveau pour les statistiques", typeid(e).name(), e.what());
+                                    }
+                                    try {
+                                        return std::make_shared<const ReadLevel>();
+                                    } catch (...) {
+                                        return nullptr;
+                                    }
+                                }).share());
     const ReadLevel* r = readyRead(levelId);
     return r ? &r->info : nullptr;
 }
@@ -367,7 +386,11 @@ void LevelArt::update() {
         // One level loaded per frame at most (main thread: its textures).
         loaded_.reset();
         const ReadLevel* r = readyRead(next->level);
-        auto keep = reads_.at(next->level).get();
+        std::shared_ptr<const ReadLevel> keep;
+        try {
+            keep = reads_.at(next->level).get();
+        } catch (...) {  // (as in readyRead)
+        }
         if (!r || !r->level || !r->info.ok) {
             failed_[next->level] = true;
             return;

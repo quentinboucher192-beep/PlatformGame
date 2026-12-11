@@ -9,6 +9,7 @@
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
 #include "engine/core/Tasks.h"
+#include "engine/core/WorkerResult.h"
 
 namespace cosmic {
 
@@ -613,7 +614,8 @@ void TasCurveBook::open(const fs::path& dir) {
 
 void TasCurveBook::update(float dt) {
     if (reading_.valid() && reading_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-        for (TasCurve& c : reading_.get()) {
+        // A failed reading (out of memory): told, and the book starts empty (this game's curves still written).
+        for (TasCurve& c : takeIfReady(reading_, "Lecture des courbes du TAS").value_or(std::vector<TasCurve>{})) {
             const std::string k = key(c.levelId, c.category);
             auto it = curves_.find(k);
             if (it == curves_.end()) {
@@ -647,8 +649,13 @@ void TasCurveBook::update(float dt) {
         auto c = curves_.find(it->first);
         if (c != curves_.end()) {
             std::lock_guard<std::mutex> l(mutex_);
-            pending_[it->first] = {fileOf(dir_, c->second.levelId, c->second.category), c->second};
-            if (!thread_.joinable()) thread_ = std::thread([this] { writer(); });
+            try {
+                pending_[it->first] = {fileOf(dir_, c->second.levelId, c->second.category), c->second};
+                if (!thread_.joinable()) thread_ = std::thread(COSMIC_THREAD_BODY([this] { writer(); }));
+            } catch (const std::exception& e) {  // out of memory, no thread: written at the next change
+                if (!thread_.joinable()) pending_.clear();  // flush() never waits for a writer that does not exist
+                Log::warn("TAS : courbe non écrite ({})", e.what());
+            }
         }
         it = dirty_.erase(it);
     }
@@ -664,9 +671,16 @@ void TasCurveBook::writer() {
         pending_.erase(pending_.begin());
         writing_ = true;
         l.unlock();
-        std::error_code ec;
-        fs::create_directories(job.first.parent_path(), ec);
-        if (!FileUtil::writeTextAtomic(job.first, job.second.toJson().dump() + "\n")) Log::warn("TAS : courbe non écrite ({})", Paths::toUtf8(job.first));
+        try {
+            std::error_code ec;
+            fs::create_directories(job.first.parent_path(), ec);
+            if (!FileUtil::writeTextAtomic(job.first, job.second.toJson().dump() + "\n")) Log::warn("TAS : courbe non écrite ({})", Paths::toUtf8(job.first));
+        } catch (const std::exception& e) {  // out of memory: this curve written at its next change, the writer goes on
+            try {
+                Log::warn("TAS : courbe non écrite ({})", e.what());
+            } catch (...) {
+            }
+        }
         l.lock();
         writing_ = false;
         cv_.notify_all();

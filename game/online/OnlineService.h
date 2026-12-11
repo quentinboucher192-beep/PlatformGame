@@ -283,10 +283,15 @@ public:
     /// thread (a progress bar), when given.
     void getBinary(const std::string& path, std::function<void(const HttpResponse&)> cb, size_t maxBytes = 2 * 1024 * 1024,
                    std::shared_ptr<std::atomic<size_t>> received = nullptr);
+    /// The same for a large file (an installer): written straight to `to` by the network thread, never held in memory
+    /// (HttpRequest::downloadTo). The answer's `file` names it once complete (a 2xx status); nothing is left at `to` otherwise.
+    void getFile(const std::string& path, const std::filesystem::path& to, std::function<void(const HttpResponse&)> cb, size_t maxBytes,
+                 std::shared_ptr<std::atomic<size_t>> received = nullptr);
     /// POST of a JSON body whose answer is a file (the encrypted backups, ADMINISTRATION ›
-    /// Sauvegardes): the session is renewed first when needed; errors come back as JSON.
+    /// Sauvegardes): the session is renewed first when needed; errors come back as JSON. `downloadTo` (optional): the
+    /// file is written there by the network thread (HttpRequest::downloadTo), never held in memory.
     void postForBinary(const std::string& path, const Json& body, std::function<void(const HttpResponse&)> cb, size_t maxBytes,
-                       int timeoutMs = 600000);
+                       int timeoutMs = 600000, std::filesystem::path downloadTo = {});
     std::optional<OnlineCache::Entry> cached(const std::string& pathAndQuery);
     size_t clearCache();
     void checkConnection(ApiCallback cb = {});
@@ -331,6 +336,9 @@ private:
     void call(const std::string& method, const std::string& path, std::string body, const std::string& contentType, bool auth,
               ApiCallback cb, bool retried = false, int timeoutMs = 0);
     void withRefresh(std::function<void(const ApiResult&)> then);
+    /// getBinary / getFile: `to` empty keeps the body in memory.
+    void fetchBinary(const std::string& path, std::filesystem::path to, std::function<void(const HttpResponse&)> cb, size_t maxBytes,
+                     std::shared_ptr<std::atomic<size_t>> received);
     void sessionLost(const std::string& why);
     void applySession(const Json& data, bool remember);
     void noteResult(const ApiResult& r);

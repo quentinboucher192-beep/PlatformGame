@@ -268,7 +268,8 @@ void StatisticsScene::update(float dt) {
     if (!atlas_) atlas_ = officialCreatureAtlas(g_.content);
     art_.update();  // the levels' pictures: a few milliseconds per frame, before the frame is drawn
     if (breakdownJob_ && breakdownJob_->wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-        breakdown_ = breakdownJob_->get();
+        breakdown_ = task::take(*breakdownJob_, "Parts du fichier des statistiques");
+        breakdownFailed_ = !breakdown_;  // failed (out of memory, told): said, not read again during this visit
         breakdownJob_.reset();
     }
 }
@@ -1311,7 +1312,7 @@ float StatisticsScene::drawData(float x, float y0, float w) {
     UIContext& ui = g_.ui;
     float y = y0;
     const std::string path = Paths::toUtf8(g_.playStats.file());
-    if (!breakdown_ && !breakdownJob_) {
+    if (!breakdown_ && !breakdownJob_ && !breakdownFailed_) {
         // The share of each part of the file: stats.json read off the main thread, once per visit.
         const fs::path file = g_.playStats.file();
         breakdownJob_ = COSMIC_ASYNC([file] {
@@ -1569,7 +1570,9 @@ float StatisticsScene::drawData(float x, float y0, float w) {
         yy += lineHeight(ui, FontFace::Body, ui.s(fz(14))) + ui.s(16);
         const Rect bar{r.x + pad, yy, r.w - 2 * pad, ui.s(40)};
         ui.newBadge("c/fileparts", bar, "stats.file_parts", false);  // the pill is after the title; seen with the bar
-        if (!breakdown_) {
+        if (!breakdown_ && breakdownFailed_) {
+            ui.label("Lecture impossible.", {bar.x, bar.center().y}, fz(14), ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
+        } else if (!breakdown_) {
             picturePending(bar, false);
         } else if (!breakdown_->ok) {
             ui.hotspot("c/fileparts", bar);

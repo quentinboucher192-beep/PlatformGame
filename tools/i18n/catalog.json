@@ -6434,6 +6434,12 @@
    ]
   },
   {
+   "fr": "Atlas des créatures",
+   "where": [
+    "game/content/CreaturePlaces.cpp"
+   ]
+  },
+  {
    "fr": "Attack",
    "where": [
     "game/enemies/Enemy.cpp"
@@ -7653,6 +7659,12 @@
    "fr": "Aucun fichier .cplanet trouvé",
    "where": [
     "ui/screens/ContentManagerScene.cpp"
+   ]
+  },
+  {
+   "fr": "aucun fil d'exécution disponible ({0})",
+   "where": [
+    "engine/core/UrlOpener.cpp"
    ]
   },
   {
@@ -9250,6 +9262,12 @@
    "fr": "Autoriser les demandes d'amis",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Autorisez l'installation dans la fenêtre de Windows…",
+   "where": [
+    "game/online/UpdateInstaller.cpp"
    ]
   },
   {
@@ -13757,6 +13775,12 @@
    ]
   },
   {
+   "fr": "Cartes des niveaux de la planète",
+   "where": [
+    "ui/screens/PlanetMapScene.cpp"
+   ]
+  },
+  {
    "fr": "Cartographe",
    "where": [
     "data/achievements/achievements.json"
@@ -13803,6 +13827,12 @@
    "fr": "catalogue de la branche illisible",
    "where": [
     "game/raid/RaidBranch.cpp"
+   ]
+  },
+  {
+   "fr": "Catalogue des assets",
+   "where": [
+    "game/content/AssetCatalog.cpp"
    ]
   },
   {
@@ -17019,6 +17049,12 @@
    "fr": "Chemin de ronde",
    "where": [
     "data/levels/glacior_03.json"
+   ]
+  },
+  {
+   "fr": "Chemin des meilleurs segments",
+   "where": [
+    "game/ghost/SobPath.cpp"
    ]
   },
   {
@@ -20549,6 +20585,12 @@
    ]
   },
   {
+   "fr": "Connexion au salon impossible (mémoire insuffisante).",
+   "where": [
+    "game/coop/CoopTransport.cpp"
+   ]
+  },
+  {
    "fr": "Connexion au salon impossible : {0}.",
    "where": [
     "game/coop/CoopTransport.cpp"
@@ -21379,6 +21421,18 @@
    "fr": "Copie créée : {0} — elle est à vous, modifiez-la librement.",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Copie d'un replay pour les retours en arrière",
+   "where": [
+    "game/ghost/ReplayPlayback.cpp"
+   ]
+  },
+  {
+   "fr": "Copie de la progression",
+   "where": [
+    "game/GameServices.cpp"
    ]
   },
   {
@@ -22930,6 +22984,12 @@
    "fr": "courses",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
+   ]
+  },
+  {
+   "fr": "Courses améliorables de la mémoire du TAS",
+   "where": [
+    "ui/screens/AdminTasMemory.cpp"
    ]
   },
   {
@@ -27287,7 +27347,7 @@
   {
    "fr": "Dossier de l'entité ouvert.",
    "where": [
-    "ui/screens/AdminEnemiesDialogs.cpp"
+    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -28259,6 +28319,12 @@
    ]
   },
   {
+   "fr": "Décodage d'une image de création",
+   "where": [
+    "game/cosmetics/CreationImages.cpp"
+   ]
+  },
+  {
    "fr": "Déconnecter tous mes appareils",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
@@ -28591,6 +28657,13 @@
    "where": [
     "editors/level_editor/LevelEditorCycle.cpp",
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Décors des planètes",
+   "where": [
+    "ui/widgets/CosmicStyle.cpp",
+    "ui/widgets/CosmicStyle2.cpp"
    ]
   },
   {
@@ -30877,6 +30950,12 @@
    ]
   },
   {
+   "fr": "Empreinte d'une sauvegarde à importer",
+   "where": [
+    "ui/screens/AdminBackups.cpp"
+   ]
+  },
+  {
    "fr": "empreinte des règles différente",
    "where": [
     "game/online/DailyChallenges.cpp"
@@ -32592,6 +32671,12 @@
    ]
   },
   {
+   "fr": "Enregistrement d'un replay téléchargé",
+   "where": [
+    "game/online/ReplayDownloads.cpp"
+   ]
+  },
+  {
    "fr": "Enregistrement désactivé : rien de nouveau n'est compté.",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -33671,6 +33756,12 @@
    ]
   },
   {
+   "fr": "Erreur pendant le chargement : mémoire insuffisante.",
+   "where": [
+    "ui/screens/LoadingScreen.cpp"
+   ]
+  },
+  {
    "fr": "Erreur pendant le chargement : {0}",
    "where": [
     "ui/screens/LoadingScreen.cpp"
@@ -34245,7 +34336,10 @@
   {
    "fr": "exception inconnue",
    "where": [
-    "engine/core/Tasks.cpp"
+    "engine/core/Tasks.cpp",
+    "game/online/HttpTransportCurl.cpp",
+    "game/online/HttpTransportWinHttp.cpp",
+    "game/online/OnlineClient.cpp"
    ]
   },
   {
@@ -35661,6 +35755,12 @@
    ]
   },
   {
+   "fr": "fichier impossible à remplacer",
+   "where": [
+    "game/online/HttpTransport.cpp"
+   ]
+  },
+  {
    "fr": "Fichier inattendu : {0}",
    "where": [
     "packaging/PackageImporter.cpp"
@@ -35733,6 +35833,12 @@
    "fr": "Fichier non déclaré ignoré : {0}",
    "where": [
     "packaging/PackageImporter.cpp"
+   ]
+  },
+  {
+   "fr": "fichier non ouvert",
+   "where": [
+    "game/online/HttpTransport.cpp"
    ]
   },
   {
@@ -39473,6 +39579,12 @@
    ]
   },
   {
+   "fr": "Graphe de navigation d'une zone",
+   "where": [
+    "game/raid/RaidNav.h"
+   ]
+  },
+  {
    "fr": "Graphe des routes",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -43151,7 +43263,7 @@
    ]
   },
   {
-   "fr": "Impossible d'écrire le fichier {0}.",
+   "fr": "Impossible d'écrire le fichier : vérifiez le dossier choisi et la place libre.",
    "where": [
     "ui/screens/AdminBackups.cpp"
    ]
@@ -43546,6 +43658,12 @@
    ]
   },
   {
+   "fr": "Installation du niveau d'un salon",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "Installation du niveau impossible : {0}",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -43555,6 +43673,12 @@
    "fr": "installation impossible",
    "where": [
     "game/online/EnemySync.cpp"
+   ]
+  },
+  {
+   "fr": "Installation impossible : mémoire insuffisante.",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -48825,6 +48949,13 @@
    ]
   },
   {
+   "fr": "La partie n'a pas pu être rattrapée sur cet ordinateur.",
+   "where": [
+    "ui/screens/CoopGameScene.cpp",
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "La partie ne s'est pas arrêtée",
    "where": [
     "ui/screens/CoopGameScene.cpp",
@@ -49016,6 +49147,12 @@
    "fr": "La progression restaurée apporte ses statistiques, ajoutées aux vôtres sans double compte : chaque jour garde le plus grand des deux compteurs, chaque tentative de boss n'est comptée qu'une fois (les 200 plus récentes gardées), les temps des segments sont réunis, le meilleur record et la meilleure somme des meilleurs sont gardés. Restaurer deux fois la même copie ne change rien. Avant, vos sauvegardes, stats.json compris, sont copiées dans saves › avant_restauration_…",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "La préparation de la publication a échoué.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorPublish.cpp"
    ]
   },
   {
@@ -51362,8 +51499,10 @@
    "fr": "Le dossier ne s'ouvre pas sur cet ordinateur.",
    "where": [
     "ui/screens/AdminAssets.cpp",
+    "ui/screens/AdminEnemies.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
-    "ui/screens/AdminReports.cpp"
+    "ui/screens/AdminReports.cpp",
+    "ui/screens/NotificationsScene.cpp"
    ]
   },
   {
@@ -54699,9 +54838,33 @@
    ]
   },
   {
+   "fr": "Lecture d'un niveau pour la carte du TAS",
+   "where": [
+    "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture d'un niveau pour les statistiques",
+   "where": [
+    "ui/screens/StatisticsArt.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture d'un rapport",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "Lecture d'un replay",
    "where": [
     "game/online/Replay.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture d'un replay téléchargé",
+   "where": [
+    "ui/screens/DownloadedReplaysUi.cpp"
    ]
   },
   {
@@ -54711,9 +54874,21 @@
    ]
   },
   {
+   "fr": "Lecture de l'installateur téléchargé impossible. Réessayez.",
+   "where": [
+    "game/online/UpdateInstaller.cpp"
+   ]
+  },
+  {
    "fr": "Lecture de la candidate en tête…",
    "where": [
     "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture de la course de la machine",
+   "where": [
+    "ui/screens/TasSheetScene.cpp"
    ]
   },
   {
@@ -54723,9 +54898,39 @@
    ]
   },
   {
+   "fr": "Lecture de la meilleure course",
+   "where": [
+    "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture de la mémoire du TAS",
+   "where": [
+    "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
    "fr": "Lecture de la mémoire…",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture de la progression du TAS",
+   "where": [
+    "game/tas/TasTraining.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture de ma course",
+   "where": [
+    "ui/screens/TasSheetScene.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture des actualités",
+   "where": [
+    "game/progression/NewsCenter.cpp"
    ]
   },
   {
@@ -54744,6 +54949,30 @@
    "fr": "Lecture des chiffres en direct…",
    "where": [
     "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture des commentaires de la mémoire du TAS",
+   "where": [
+    "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture des courbes du TAS",
+   "where": [
+    "game/tas/TasCurve.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture des courses de ce PC",
+   "where": [
+    "ui/screens/AdminTas.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture des courses du TAS",
+   "where": [
+    "game/tas/TasTraining.cpp"
    ]
   },
   {
@@ -54784,6 +55013,12 @@
    ]
   },
   {
+   "fr": "Lecture du niveau d'un aperçu d'attaque",
+   "where": [
+    "ui/screens/BossAttackPreview.cpp"
+   ]
+  },
+  {
    "fr": "Lecture du package ou du replay impossible.",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
@@ -54805,6 +55040,12 @@
    "fr": "Lecture du replay",
    "where": [
     "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture du replay d'une configuration",
+   "where": [
+    "ui/screens/AdminTasMemory.cpp"
    ]
   },
   {
@@ -54832,7 +55073,9 @@
     "game/online/HttpTransportWinHttp.cpp",
     "game/online/LevelFingerprint.cpp",
     "main.cpp",
-    "packaging/ZipArchive.cpp"
+    "packaging/ZipArchive.cpp",
+    "ui/screens/AdminTasBest.cpp",
+    "ui/screens/ReplayScene.cpp"
    ]
   },
   {
@@ -54844,7 +55087,8 @@
   {
    "fr": "Lecture impossible.",
    "where": [
-    "game/ghost/GhostStore.cpp"
+    "game/ghost/GhostStore.cpp",
+    "ui/screens/StatisticsScene.cpp"
    ]
   },
   {
@@ -57882,6 +58126,12 @@
    ]
   },
   {
+   "fr": "Liste des niveaux de la coopération",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "liste des objets attendue (de 1 à 50 000)",
    "where": [
     "server/src/campaignRevisions.ts"
@@ -57897,6 +58147,12 @@
    "fr": "Liste des raccourcis",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Liste des rapports",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -62538,6 +62794,13 @@
    ]
   },
   {
+   "fr": "mémoire insuffisante",
+   "where": [
+    "game/online/HttpTransport.h",
+    "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
    "fr": "Mémoire libre de l'ordinateur",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -63673,6 +63936,12 @@
    "fr": "Niveaux importés",
    "where": [
     "ui/screens/ContentManagerScene.cpp"
+   ]
+  },
+  {
+   "fr": "Niveaux jumeaux",
+   "where": [
+    "ui/screens/LevelPowerKeysScene.cpp"
    ]
   },
   {
@@ -67002,6 +67271,21 @@
    ]
   },
   {
+   "fr": "Ouverture du dossier de l'installateur…",
+   "where": [
+    "game/online/UpdateInstaller.cpp"
+   ]
+  },
+  {
+   "fr": "Ouverture du dossier…",
+   "where": [
+    "ui/screens/AdminAssets.cpp",
+    "ui/screens/AdminEnemiesDialogs.cpp",
+    "ui/screens/AdminReports.cpp",
+    "ui/screens/NotificationsScene.cpp"
+   ]
+  },
+  {
    "fr": "Ouverture du replay…",
    "where": [
     "ui/screens/DownloadedReplaysUi.cpp"
@@ -67979,6 +68263,24 @@
    ]
   },
   {
+   "fr": "Parcours du niveau à publier",
+   "where": [
+    "ui/screens/CommunityPublishScene.cpp"
+   ]
+  },
+  {
+   "fr": "Parcours du replay A",
+   "where": [
+    "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
+   "fr": "Parcours du replay B",
+   "where": [
+    "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
    "fr": "PARCOURS FINAL · sans embuscade",
    "where": [
     "data/raids/horloger/montee/branch.json"
@@ -68448,6 +68750,12 @@
     "game/raid/RaidTestRelay.cpp",
     "main.cpp",
     "ui/screens/AdminBackups.cpp"
+   ]
+  },
+  {
+   "fr": "Parts du fichier des statistiques",
+   "where": [
+    "ui/screens/StatisticsScene.cpp"
    ]
   },
   {
@@ -71843,6 +72151,12 @@
    "fr": "planètes",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
+   ]
+  },
+  {
+   "fr": "Planètes des éléments de la collection",
+   "where": [
+    "ui/screens/CollectionScene.cpp"
    ]
   },
   {
@@ -75329,6 +75643,12 @@
    ]
   },
   {
+   "fr": "Préparation d'un niveau à publier",
+   "where": [
+    "editors/level_editor/LevelEditorCampaign.cpp"
+   ]
+  },
+  {
    "fr": "Préparation de l'affichage",
    "where": [
     "ui/screens/ReplayScene.cpp",
@@ -75349,6 +75669,12 @@
    ]
   },
   {
+   "fr": "Préparation de la publication d'un ennemi",
+   "where": [
+    "editors/enemy_editor/EnemyEditorPublish.cpp"
+   ]
+  },
+  {
    "fr": "Préparation de la startpos…",
    "where": [
     "ui/screens/GameScene.cpp"
@@ -75358,6 +75684,12 @@
    "fr": "Préparation de « {0} »…",
    "where": [
     "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
+   "fr": "Préparation des fantômes",
+   "where": [
+    "ui/screens/GhostRun.cpp"
    ]
   },
   {
@@ -78584,6 +78916,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Rechargement du niveau d'un replay",
+   "where": [
+    "game/ghost/ReplayPlayback.cpp"
    ]
   },
   {
@@ -83791,6 +84129,12 @@
   },
   {
    "fr": "RÉFÉRENCE : {0} · {1} · actuel",
+   "where": [
+    "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
+   "fr": "Référence de l'écart",
    "where": [
     "ui/screens/ReplayScene.cpp"
    ]
@@ -96802,6 +97146,12 @@
    ]
   },
   {
+   "fr": "Trajet d'un fantôme",
+   "where": [
+    "ui/screens/GhostSetupScene.cpp"
+   ]
+  },
+  {
    "fr": "trajet de la manœuvre",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
@@ -97858,6 +98208,24 @@
   },
   {
    "fr": "Téléchargement interrompu : la connexion est trop lente ou s'est arrêtée. Réessayez.",
+   "where": [
+    "game/online/UpdateInstaller.cpp"
+   ]
+  },
+  {
+   "fr": "Téléchargement interrompu : mémoire insuffisante.",
+   "where": [
+    "ui/screens/AdminBackups.cpp"
+   ]
+  },
+  {
+   "fr": "Téléchargement interrompu : mémoire insuffisante. Fermez d'autres programmes, puis réessayez.",
+   "where": [
+    "game/online/UpdateInstaller.cpp"
+   ]
+  },
+  {
+   "fr": "Téléchargement interrompu : écriture impossible dans le dossier de l'utilisateur (disque plein ?).",
    "where": [
     "game/online/UpdateInstaller.cpp"
    ]
@@ -102599,6 +102967,12 @@
    ]
   },
   {
+   "fr": "Versions des niveaux des replays",
+   "where": [
+    "ui/screens/DownloadedReplaysUi.cpp"
+   ]
+  },
+  {
    "fr": "Versions nommées (« Bêta 1 »…) : définitives, vérifiées par leur empreinte SHA-256, téléchargeables comme niveau indépendant ; les membres sont prévenus.",
    "where": [
     "data/news/changelog.json"
@@ -105430,6 +105804,18 @@
    ]
   },
   {
+   "fr": "Vérification d'un ennemi",
+   "where": [
+    "game/online/EnemySync.cpp"
+   ]
+  },
+  {
+   "fr": "Vérification d'un ennemi créé",
+   "where": [
+    "game/online/EnemySync.cpp"
+   ]
+  },
+  {
    "fr": "Vérification d'un niveau EXTRÊME que j'ai tenté",
    "where": [
     "ui/screens/NotificationsScene.cpp"
@@ -105445,6 +105831,12 @@
    "fr": "Vérification de l'installateur (SHA-256)…",
    "where": [
     "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "Vérification de l'installateur impossible. Réessayez.",
+   "where": [
+    "game/online/UpdateInstaller.cpp"
    ]
   },
   {
@@ -105475,6 +105867,12 @@
    "fr": "vérification en cours…",
    "where": [
     "ui/screens/TasRevisions.cpp"
+   ]
+  },
+  {
+   "fr": "Vérification impossible : mémoire insuffisante. Réessayez.",
+   "where": [
+    "game/online/UpdateInstaller.cpp"
    ]
   },
   {
@@ -115054,15 +115452,39 @@
    ]
   },
   {
+   "fr": "Écriture d'un rapport de performance",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Écriture d'une course vérifiée",
+   "where": [
+    "game/tas/TasHistory.cpp"
+   ]
+  },
+  {
    "fr": "écriture de l'archive impossible",
    "where": [
     "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
+   "fr": "Écriture de l'index des courses",
+   "where": [
+    "game/tas/TasHistory.cpp"
+   ]
+  },
+  {
    "fr": "Écriture de la commande impossible.",
    "where": [
     "game/tas/TasTraining.cpp"
+   ]
+  },
+  {
+   "fr": "Écriture de la mémoire du TAS",
+   "where": [
+    "ui/screens/AdminTasMemory.cpp"
    ]
   },
   {
@@ -115087,6 +115509,20 @@
    "fr": "Écriture du conseil impossible.",
    "where": [
     "game/tas/TasTraining.cpp"
+   ]
+  },
+  {
+   "fr": "écriture du fichier impossible",
+   "where": [
+    "game/online/HttpTransport.cpp"
+   ]
+  },
+  {
+   "fr": "écriture du fichier impossible (disque plein ?)",
+   "where": [
+    "game/online/HttpTransport.cpp",
+    "game/online/HttpTransportCurl.cpp",
+    "game/online/HttpTransportWinHttp.cpp"
    ]
   },
   {
@@ -115128,6 +115564,12 @@
    "where": [
     "game/online/EnemyRevisions.cpp",
     "packaging/ZipArchive.cpp"
+   ]
+  },
+  {
+   "fr": "écriture impossible dans le dossier de destination",
+   "where": [
+    "game/online/HttpTransport.cpp"
    ]
   },
   {

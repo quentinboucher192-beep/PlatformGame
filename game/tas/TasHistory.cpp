@@ -287,8 +287,10 @@ void TasHistory::update(bool idle) {
             ++it;
             continue;
         }
-        if (it->done.get()) store_.noteVerified(it->entry);
-        else store_.noteRefused(it->entry, "écriture impossible");
+        // A write that failed with an exception (out of memory): nothing noted, the run checked again at the next launch.
+        const std::optional<bool> wrote = task::take(it->done, "Écriture d'une course vérifiée");
+        if (wrote && *wrote) store_.noteVerified(it->entry);
+        else if (wrote) store_.noteRefused(it->entry, "écriture impossible");
         it = writes_.erase(it);
         saveSoon();
         changed();
@@ -296,7 +298,7 @@ void TasHistory::update(bool idle) {
     }
     // The index, written off the main thread too (one write at a time, the latest state).
     if (saveDirty_ && (!save_.valid() || save_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)) {
-        if (save_.valid()) save_.get();
+        if (save_.valid()) task::take(save_, "Écriture de l'index des courses");  // a failure: written again just below
         saveDirty_ = false;
         save_ = COSMIC_ASYNC([dir = store_.dir(), text = store_.indexText()]() { return TasHistoryStore::saveText(dir, text); });
     }

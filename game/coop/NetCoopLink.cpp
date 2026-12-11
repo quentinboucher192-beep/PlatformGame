@@ -4,9 +4,16 @@
 
 #include <algorithm>
 
+#include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
+
 namespace cosmic {
 
 using namespace coopnet;
+
+namespace {
+const char* const kLostLink = "La connexion au relais est perdue.";
+}  // namespace
 
 NetCoopLink::NetCoopLink(std::unique_ptr<CoopTransport> transport, std::string name, uint8_t wantedSeat, std::string account)
     : transport_(std::move(transport)), name_(std::move(name)), wantedSeat_(wantedSeat), account_(std::move(account)) {}
@@ -15,7 +22,31 @@ NetCoopLink::~NetCoopLink() { close(); }
 
 void NetCoopLink::start() {
     stop_ = false;
-    thread_ = std::thread([this] { run(); });
+    // A failure of the link's loop (out of memory) is a lost link, told as such; never the game's end.
+    auto body = [this] {
+        try {
+            run();
+        } catch (...) {
+            try {
+                transport_->close();
+            } catch (...) {
+            }
+            {
+                std::lock_guard<std::mutex> lock(queueMutex_);
+                threadError_ = kLostLink;
+            }
+            threadDone_ = true;
+            throw;  // told by the guard (the log, the report's context)
+        }
+    };
+    try {
+        thread_ = std::thread(COSMIC_THREAD_BODY(body));
+    } catch (const std::exception& e) {  // no thread to be had
+        Log::warn("Lien de jeu en coopération impossible : {}", e.what());
+        std::lock_guard<std::mutex> lock(queueMutex_);
+        threadError_ = kLostLink;
+        threadDone_ = true;
+    }
 }
 
 void NetCoopLink::close() {
@@ -53,7 +84,7 @@ void NetCoopLink::run() {
         out.clear();
         if (!open) {
             std::lock_guard<std::mutex> lock(queueMutex_);
-            threadError_ = "La connexion au relais est perdue.";
+            threadError_ = kLostLink;
             break;
         }
     }

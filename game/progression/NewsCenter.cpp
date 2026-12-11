@@ -8,6 +8,7 @@
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
 #include "engine/core/Paths.h"
+#include "engine/core/WorkerResult.h"
 #include "engine/core/Tasks.h"
 #include "game/content/ContentDatabase.h"
 #include "game/levels/LevelTimer.h"
@@ -189,8 +190,10 @@ void NewsCenter::poll(const ContentDatabase& content, RecordsManager& records, c
     {
         std::lock_guard<std::mutex> l(pendingMutex_);
         if (!pending_.valid() || pending_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
-        s = pending_.get();
+        std::optional<Snapshot> got = takeIfReady(pending_, "Lecture des actualités");
         pending_ = {};
+        if (!got) return;  // failed (out of memory, told): the news as they were, read again at the next scan
+        s = std::move(*got);
     }
     auto changelog = FileUtil::loadJson(Paths::dataDir() / "news" / "changelog.json");
     apply(s, records, gameVersion, changelog ? *changelog : Json::object());

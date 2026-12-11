@@ -104,7 +104,8 @@ bool Branch::load(const std::filesystem::path& dir, std::string* error) {
     }
     // 2.75: the armory (zone 0), when the branch has one.
     armoryLevel.reset();
-    if (auto j = FileUtil::loadJson(dir / "armory.json")) {
+    // Optional files (a world of the Échappement and a trial arena have no armory): absent without a word in the log.
+    if (auto j = FileUtil::loadJsonIfExists(dir / "armory.json")) {
         std::string e;
         if (std::optional<LevelData> l = LevelData::fromJson(*j, &e)) {
             armoryLevel = std::move(*l);
@@ -118,7 +119,7 @@ bool Branch::load(const std::filesystem::path& dir, std::string* error) {
     }
     // 2.78: the armory before the lair (zone kLairArmory, between the expedition and the gigaboss's arena).
     lairArmoryLevel.reset();
-    if (auto j = FileUtil::loadJson(dir / "armory_lair.json")) {
+    if (auto j = FileUtil::loadJsonIfExists(dir / "armory_lair.json")) {
         std::string e;
         if (std::optional<LevelData> l = LevelData::fromJson(*j, &e)) {
             lairArmoryLevel = std::move(*l);
@@ -140,6 +141,21 @@ bool Branch::load(const std::filesystem::path& dir, std::string* error) {
     return true;
 }
 
+std::filesystem::path Branch::builtinDir(const std::string& part) {
+    const bool safe = !part.empty() && part.find_first_not_of("abcdefghijklmnopqrstuvwxyz_") == std::string::npos;
+    if (!safe) return {};
+    const std::filesystem::path raids = Paths::dataDir() / "raids";
+    // Raid 2 (docs/HORLOGER.md): « horloger_<dir> » is a world of the Échappement (data/raids/horloger/<dir>); its
+    // revision with the raid's (horloger.json), as a branch has the titan's.
+    if (part.rfind("horloger_", 0) == 0) return raids / "horloger" / part.substr(9);
+    // Raid « L'Horloger »: a gigaboss's trial arena (data/raids/essais/<part>, docs/HORLOGER.md « Le Jardinier »),
+    // when Asterion has no branch of that name.
+    std::error_code ec;
+    if (!std::filesystem::exists(raids / "asterion" / part / "branch.json", ec) && std::filesystem::exists(raids / "essais" / part / "branch.json", ec))
+        return raids / "essais" / part;
+    return raids / "asterion" / part;
+}
+
 const Branch* Branch::builtin(const std::string& part) {
     // Each branch once (null when it cannot be read); the titan's links attached.
     static std::mutex mutex;
@@ -148,17 +164,10 @@ const Branch* Branch::builtin(const std::string& part) {
     auto it = loaded.find(part);
     if (it == loaded.end()) {
         auto b = std::make_unique<Branch>();
-        const bool safe = !part.empty() && part.find_first_not_of("abcdefghijklmnopqrstuvwxyz_") == std::string::npos;
-        // Raid 2 (docs/HORLOGER.md): « horloger_<dir> » is a world of the Échappement (data/raids/horloger/<dir>); its
-        // revision with the raid's (horloger.json), as a branch has the titan's.
-        const bool world = safe && part.rfind("horloger_", 0) == 0;
-        // Raid « L'Horloger »: a gigaboss's trial arena (data/raids/essais/<part>, docs/HORLOGER.md « Le Jardinier »).
-        const bool trial = safe && !world && !std::filesystem::exists(Paths::dataDir() / "raids" / "asterion" / part / "branch.json") &&
-                           std::filesystem::exists(Paths::dataDir() / "raids" / "essais" / part / "branch.json");
-        const std::filesystem::path dir = world ? Paths::dataDir() / "raids" / "horloger" / part.substr(9)
-                                          : trial ? Paths::dataDir() / "raids" / "essais" / part
-                                                  : Paths::dataDir() / "raids" / "asterion" / part;
-        if (!safe || !b->load(dir)) b.reset();
+        const std::filesystem::path dir = builtinDir(part);
+        const bool world = !dir.empty() && part.rfind("horloger_", 0) == 0;
+        const bool trial = !dir.empty() && !world && dir.parent_path().filename() == "essais";
+        if (dir.empty() || !b->load(dir)) b.reset();
         if (b && world) {
             b->part = part;
             if (auto h = FileUtil::loadJson(Paths::dataDir() / "raids/horloger/horloger.json")) {

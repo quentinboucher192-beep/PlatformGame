@@ -86,11 +86,11 @@ void DownloadedReplaysPanel::checkVersions() {
 
 void DownloadedReplaysPanel::update() {
     if (checking_.valid() && checking_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-        for (auto& [id, v] : checking_.get()) versions_[id] = std::move(v);
+        for (auto& [id, v] : task::take(checking_, "Versions des niveaux des replays").value_or(Versions{})) versions_[id] = std::move(v);
         checkingIds_.clear();
     }
     if (opening_ && opening_->replay.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-        std::optional<ReplayData> rep = opening_->replay.get();
+        std::optional<ReplayData> rep = task::take(opening_->replay, "Lecture d'un replay téléchargé").value_or(std::nullopt);  // failed: unreadable
         const std::string id = opening_->id, why = *opening_->error;
         const Action a = opening_->action;
         opening_.reset();

@@ -31,6 +31,7 @@
 #include "engine/core/Json.h"
 #include "engine/core/Math.h"
 #include "engine/core/Reports.h"
+#include "engine/core/UrlOpener.h"
 #include "engine/rendering/Text.h"
 #include "ui/widgets/Charts.h"
 
@@ -159,6 +160,7 @@ private:
 
     std::future<std::optional<fs::path>> writing_;
     std::future<std::optional<fs::path>> exporting_;  // 2.132: « Exporter »
+    UrlOpener folderOpener_;                          // « Dossier »: the file manager starts off the main thread
     std::map<std::string, bool> unfolded_;            // 2.132: a section's title → unfolded (else its default)
     std::optional<bool> unfoldAll_;
     std::string confirmDelete_;

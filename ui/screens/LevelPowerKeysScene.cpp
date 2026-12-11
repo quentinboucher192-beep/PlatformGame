@@ -73,7 +73,7 @@ public:
     void update(float dt) override {
         t_ += dt;
         if (twinsJob_.valid() && twinsJob_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-            twins_ = twinsJob_.get();
+            twins_ = task::take(twinsJob_, "Niveaux jumeaux").value_or(std::vector<Twin>{});  // failed (told): none listed
             twinsReady_ = true;
         }
         if (captureTimer_ > 0.0f) {

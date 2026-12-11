@@ -85,7 +85,8 @@ void LevelEditorScene::openPublish() {
 void LevelEditorScene::updatePublish() {
     if (!campaign_ || campaign_->step != 1 || !campaign_->preparing.valid()) return;
     if (campaign_->preparing.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
-    auto p = campaign_->preparing.get();
+    // A failed preparation (out of memory): the same error as a level that could not be prepared.
+    auto p = task::take(campaign_->preparing, "Préparation d'un niveau à publier").value_or(std::nullopt);
     if (!p) {
         campaign_->step = 5;
         campaign_->error = "La préparation du niveau a échoué.";

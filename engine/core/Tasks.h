@@ -36,6 +36,8 @@ struct Failure {
 
 /// Inside a catch: the exception being handled, recorded as leaving the task started at `file`:`line`.
 void noteFailure(const char* file, int line);
+/// The same, never throwing (a std::bad_alloc while recording it is swallowed): for the catch of a thread's body.
+void noteFailureQuietly(const char* file, int line) noexcept;
 /// The last failures of this session (16 at most), oldest first.
 std::vector<Failure> failures();
 size_t failureCount();
@@ -82,7 +84,24 @@ auto run(const char* file, int line, F&& f, A&&... a) {
         std::forward<F>(f), std::forward<A>(a)...);
 }
 
+/// The body of a std::thread. An exception that leaves a thread's function ends the whole game (std::terminate: 2.140,
+/// a std::bad_alloc of the network thread while an installer was downloaded). Wrapped here, it is recorded instead
+/// (noteFailure: the log, this session's crash marker, failures()) and the thread simply ends. A thread whose loop must
+/// outlive one failed step (the network thread, the writers) also catches around each step: this is the last net.
+template <typename F>
+auto guardThread(const char* file, int line, F&& body) {
+    return [file, line, body = std::forward<F>(body)]() mutable noexcept {
+        try {
+            body();
+        } catch (...) {
+            noteFailureQuietly(file, line);
+        }
+    };
+}
+
 }  // namespace cosmic::task
 
 /// std::async(std::launch::async, …) whose exceptions are recorded (Tasks.h).
 #define COSMIC_ASYNC(...) ::cosmic::task::run(__FILE__, __LINE__, __VA_ARGS__)
+/// std::thread(COSMIC_THREAD_BODY([this] { run(); })): no exception ever leaves the thread (Tasks.h, guardThread).
+#define COSMIC_THREAD_BODY(...) ::cosmic::task::guardThread(__FILE__, __LINE__, __VA_ARGS__)

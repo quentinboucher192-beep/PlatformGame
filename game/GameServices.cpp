@@ -769,10 +769,12 @@ void GameServices::sendPreparedCopies() {
             ++it;
             continue;
         }
-        std::string text = it->text.get();
+        // A copy that could not be made (out of memory): not sent, asked again later (as when offline).
+        std::optional<std::string> made = task::take(it->text, "Copie de la progression");
+        std::string text = made ? std::move(*made) : std::string();
         auto done = std::move(it->done);
         it = preparedCopies_.erase(it);
-        if (!online.loggedIn() || !online.usable()) {
+        if (!made || !online.loggedIn() || !online.usable()) {
             progressCopyBusy_ = !preparedCopies_.empty();
             if (done) done(ApiResult{});
             continue;

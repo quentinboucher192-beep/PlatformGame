@@ -171,7 +171,8 @@ public:
         // Trail preview: an emitter going round in front of Nova.
         float a = t_ * 2.4f;
         trailFx_.update(trailCenter_ + Vec2{std::cos(a) * trailRadius_, std::sin(a * 2.0f) * trailRadius_ * 0.25f}, dt, true);
-        if (scan_.valid() && scan_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) planetsOf_ = scan_.get();
+        if (scan_.valid() && scan_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
+            if (auto p = task::take(scan_, "Planètes des éléments de la collection")) planetsOf_ = std::move(*p);
         replays_.update();
     }
 

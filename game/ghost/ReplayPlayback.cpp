@@ -89,7 +89,13 @@ bool ReplayPlayback::step() {
 bool ReplayPlayback::takeMain() {
     if (!mainJob_.valid()) return true;
     if (mainJob_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return false;
-    main_ = mainJob_.get();
+    std::optional<Run> loaded = task::take(mainJob_, "Rechargement du niveau d'un replay");
+    if (!loaded || !*loaded) {
+        // Failed (out of memory): the world shown stays where it is, the jump is given up.
+        mode_ = Mode::None;
+        return true;
+    }
+    main_ = std::move(*loaded);
     if (shown_) main_.world->setOffstage(false);
     main_.world->silent = true;  // advance() gives it its sounds back once there
     lastResume_ = 0;
@@ -249,7 +255,8 @@ void ReplayPlayback::maintain(int budget) {
     if (options_.backgroundSpares) {
         // 2.126: loaded by a thread of its own, out of sight (the main thread never waits for a level's load).
         if (spareJob_.valid() && spareJob_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-            Run r = spareJob_.get();
+            // A copy that failed (out of memory): none this time, the jumps back load the level again.
+            Run r = task::take(spareJob_, "Copie d'un replay pour les retours en arrière").value_or(Run{});
             if (r) spares_.push_back(std::move(r));
         }
         if (!spareJob_.valid() && spares_.size() < kLags.size()) {

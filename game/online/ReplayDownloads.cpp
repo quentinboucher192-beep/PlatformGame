@@ -79,7 +79,8 @@ void ReplayDownloads::update() {
             ++i;
             continue;
         }
-        std::optional<DownloadedReplay> meta = j.result.get();
+        // A save that failed (out of memory): told as a failed download, never the game ended.
+        std::optional<DownloadedReplay> meta = task::take(j.result, "Enregistrement d'un replay téléchargé").value_or(std::nullopt);
         const std::string id = j.id, title = j.title;
         std::string why = *j.error;
         jobs_.erase(jobs_.begin() + static_cast<std::ptrdiff_t>(i));

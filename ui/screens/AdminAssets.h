@@ -23,6 +23,7 @@
 #include <vector>
 
 #include "engine/core/Math.h"
+#include "engine/core/UrlOpener.h"
 #include "game/content/AssetCatalog.h"
 #include "ui/widgets/AssetPreview.h"
 
@@ -102,6 +103,7 @@ private:
     bool scrollToSelected_ = false;
     int drawnItems_ = 0;
     bool badgesLinked_ = false;
+    UrlOpener folderOpener_;  // « Ouvrir le dossier »: the file manager starts off the main thread
 };
 
 }  // namespace cosmic

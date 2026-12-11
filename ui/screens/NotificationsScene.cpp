@@ -9,14 +9,14 @@
 #include <cmath>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <string_view>
 
-#include <SDL3/SDL_misc.h>
-
 #include "engine/core/FileUtil.h"
 #include "engine/core/Paths.h"
+#include "engine/core/UrlOpener.h"
 #include "game/GameServices.h"
 #include "game/online/Raids.h"
 #include "packaging/Sha256.h"
@@ -124,6 +124,8 @@ public:
     void update(float dt) override {
         t_ += dt;
         bg_.update(dt);
+        // « Ouvrir le dossier » of an installer: the file manager answered (started off the main thread).
+        if (std::optional<bool> opened = folderOpener_.poll()) folderNote_ = *opened ? std::string() : "Le dossier ne s'ouvre pas sur cet ordinateur.";
     }
 
     void render(float) override {
@@ -205,9 +207,14 @@ public:
         const bool english = i18n::language() == Language::English;
         auto body = [english](const NewsCenter::Item& it) -> const std::string& { return english && !it.textEn.empty() ? it.textEn : it.text; };
         for (const auto& it : items) {
-            i18n::Verbatim given(english && !it.textEn.empty());
-            float th = it.text.empty() ? 0.0f : ui.text().measureWrapped(body(it), FontFace::Body, ui.s(18), textW).y;
+            float th = 0.0f;
+            {
+                i18n::Verbatim given(english && !it.textEn.empty());
+                th = it.text.empty() ? 0.0f : ui.text().measureWrapped(body(it), FontFace::Body, ui.s(18), textW).y;
+            }
             float h = std::max(ui.s(100), ui.s(70) + th + ui.s(22));
+            // Its buttons and its note inside the card (the game's own texts: translated, as drawn).
+            if (it.kind == "update") h = std::max(h, updateCardHeight(it));
             heights.push_back(h);
             total += h + ui.s(12);
         }
@@ -627,25 +634,67 @@ private:
             Rect bar{b.x, b.y + b.h * 0.72f, b.w, ui.s(8)};
             ui.r().fillRoundedRect(bar, ui.s(4), Color{40, 50, 70, 255});
             ui.r().fillRoundedRect({bar.x, bar.y, bar.w * k, bar.h}, ui.s(4), ui.theme().accent);
-        } else if (us == UpdateInstaller::State::Ready) {
+        } else if (us == UpdateInstaller::State::Ready || us == UpdateInstaller::State::Launching) {
+            // Started off the main thread (Windows asks the player's permission meanwhile): the main loop closes the
+            // game once it started; the note below says what to do meanwhile, or what went wrong.
             st.primary = true;
-            if (cframe::button(ui, "run" + it.id, b, "Lancer l'installateur", st) && g_.updates.launch(version)) g_.app.quit();
+            st.enabled = us == UpdateInstaller::State::Ready;
+            if (cframe::button(ui, "run" + it.id, b, "Lancer l'installateur", st)) g_.updates.launch(version);
             UIContext::ButtonStyle s2;
             s2.small = true;
-            if (cframe::button(ui, "dir" + it.id, {b.x, b.bottom() + ui.s(8), b.w, ui.s(42)}, "Ouvrir le dossier", s2)) {
-                std::string path = Paths::toUtf8(g_.updates.file(version).parent_path());
-                std::replace(path.begin(), path.end(), '\\', '/');
-                std::string url = (path.rfind('/', 0) == 0 ? "file://" : "file:///") + path;
-                SDL_OpenURL(url.c_str());
+            s2.enabled = !folderOpener_.pending();
+            const Rect dir = folderButton(b);
+            if (cframe::button(ui, "dir" + it.id, dir, "Ouvrir le dossier", s2)) {
+                folderNote_.clear();
+                folderNoteFor_ = version;
+                folderOpener_.open(UrlOpener::fileUrl(g_.updates.file(version).parent_path()));
             }
         } else {
             st.primary = true;
             st.enabled = g_.online.usable() && !it.download.empty();
             std::string label = "Télécharger (.exe" + (it.size > 0 ? ", " + sizeText(it.size) : std::string()) + ")";
             if (cframe::button(ui, "dl" + it.id, b, label, st)) g_.updates.download(it, false);
-            if (std::string err = g_.updates.error(version); !err.empty())
-                ui.labelWrapped(err, {b.x, b.bottom() + ui.s(6)}, b.w, 15, ui.theme().danger);
         }
+        // The note under the buttons (measured with the card: never over the next one).
+        if (const Note n = updateNote(it); !n.text.empty())
+            ui.labelWrapped(n.text, {b.x, noteTop(it, b)}, b.w, 15, n.error ? ui.theme().danger : ui.theme().textDim);
+    }
+
+    /// An installer's card: its second button (« Ouvrir le dossier »), under the first one.
+    Rect folderButton(const Rect& b) const { return {b.x, b.bottom() + g_.ui.s(8), b.w, g_.ui.s(42)}; }
+    bool twoButtons(const NewsCenter::Item& it) const {
+        const UpdateInstaller::State us = g_.updates.state(it.target);
+        return us == UpdateInstaller::State::Ready || us == UpdateInstaller::State::Launching;
+    }
+    float noteTop(const NewsCenter::Item& it, const Rect& b) const { return (twoButtons(it) ? folderButton(b).bottom() : b.bottom()) + g_.ui.s(6); }
+
+    struct Note {
+        std::string text;
+        bool error = false;
+    };
+    /// What an installer's card says under its buttons: what to do while it starts, a folder opening, what went wrong.
+    Note updateNote(const NewsCenter::Item& it) const {
+        const std::string& version = it.target;
+        const UpdateInstaller::State us = g_.updates.state(version);
+        if (us == UpdateInstaller::State::Downloading || us == UpdateInstaller::State::Checking) return {};
+        if (us == UpdateInstaller::State::Launching) return {UpdateInstaller::launchingText(), false};
+        if (us == UpdateInstaller::State::Ready && folderNoteFor_ == version) {
+            if (folderOpener_.pending()) return {"Ouverture du dossier…", false};
+            if (!folderNote_.empty()) return {folderNote_, true};
+        }
+        return {g_.updates.error(version), true};
+    }
+
+    /// The room an installer's card needs below its top for its buttons and its note.
+    float updateCardHeight(const NewsCenter::Item& it) const {
+        UIContext& ui = g_.ui;
+        const Rect b{0.0f, ui.s(18), ui.s(276), ui.s(50)};
+        const UpdateInstaller::State us = g_.updates.state(it.target);
+        float bottom = us == UpdateInstaller::State::Downloading || us == UpdateInstaller::State::Checking ? b.bottom()
+                       : twoButtons(it)                                                                    ? folderButton(b).bottom()
+                                                                                                           : b.bottom();
+        if (const Note n = updateNote(it); !n.text.empty()) bottom = noteTop(it, b) + ui.text().measureWrapped(n.text, FontFace::Body, ui.s(15), b.w).y;
+        return bottom + ui.s(14);
     }
 
     GameServices& g_;
@@ -662,6 +711,8 @@ private:
     bool statusError_ = false;
     float statusT_ = -100.0f;
     float t_ = 0.0f;
+    UrlOpener folderOpener_;               // an installer's « Ouvrir le dossier »
+    std::string folderNote_, folderNoteFor_;  // its failure, for that version's card
     std::shared_ptr<int> life_ = std::make_shared<int>(0);
 };
 

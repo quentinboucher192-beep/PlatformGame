@@ -218,6 +218,7 @@ private:
     // « Répartition du fichier »: stats.json read off the main thread, once per visit of the tab.
     std::optional<std::future<playstats::FileBreakdown>> breakdownJob_;
     std::optional<playstats::FileBreakdown> breakdown_;
+    bool breakdownFailed_ = false;  // its reading failed (told): « Lecture impossible. » for this visit
 };
 
 }  // namespace cosmic

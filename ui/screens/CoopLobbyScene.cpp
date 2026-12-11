@@ -130,7 +130,7 @@ public:
         if (levelsFuture_.valid() && levelsFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
             // The level chosen stays chosen when the list is read again (a level installed).
             const std::string keep = levelsLoaded_ && chosenLevel() ? chosenLevel()->id : wantedLevel_;
-            levels_ = levelsFuture_.get();
+            if (auto l = task::take(levelsFuture_, "Liste des niveaux de la coopération")) levels_ = std::move(*l);  // failed: as before
             levelsLoaded_ = true;
             level_ = -1;
             for (size_t i = 0; i < levels_.size(); ++i)
@@ -335,7 +335,12 @@ public:
     /// The package installed (or refused): the content is read again on the main thread, once
     /// no search reads it any more; the fingerprint decides whether it is the room's version.
     void finishInstall() {
-        Installed res = installFuture_.get();
+        std::optional<Installed> got = task::take(installFuture_, "Installation du niveau d'un salon");
+        if (!got) {  // failed (out of memory, told): the room's level refused, the lobby stays
+            got.emplace();
+            got->error = "Installation impossible : mémoire insuffisante.";
+        }
+        Installed res = std::move(*got);
         const bool current = installGen_ == roomGen_;  // the room did not change its level meanwhile
         std::error_code ec;
         if (!res.error.empty()) {

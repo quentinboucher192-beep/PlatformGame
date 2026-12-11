@@ -359,7 +359,8 @@ void CreationImageBook::startDecode(Slot& slot, const CreationImageInfo& info) {
 void CreationImageBook::update(Renderer& renderer) {
     for (auto& [ref, slot] : slots_) {
         if (!slot.decoding.valid() || slot.decoding.wait_for(std::chrono::seconds(0)) != std::future_status::ready) continue;
-        std::optional<Decoded> d = slot.decoding.get();
+        // A failed decoding (out of memory) is an unreadable image: removed, downloaded again later.
+        std::optional<Decoded> d = task::take(slot.decoding, "Décodage d'une image de création").value_or(std::nullopt);
         if (!d) {
             // Unreadable on disk: removed, downloaded again later.
             std::error_code ec;

@@ -852,19 +852,24 @@ private:
             curveDirty_ = true;
         }
         if (jobDone(runAJob_)) {
-            runA_ = runAJob_.get();
+            runA_ = task::take(runAJob_, "Parcours du replay A").value_or(RouteRun{});  // failed (told): no curve for it
             runAReady_ = true;
             curveDirty_ = true;
         }
         if (jobDone(runBJob_)) {
-            runB_ = runBJob_.get();
+            runB_ = task::take(runBJob_, "Parcours du replay B").value_or(RouteRun{});
             runBReady_ = true;
             curveDirty_ = true;
         }
         for (size_t i = 0; i < gapRefs_.size(); ++i) {
             GapRefSlot& s = gapRefs_[i];
             if (!jobDone(s.job)) continue;
-            s.res = s.job.get();
+            if (auto r = task::take(s.job, "Référence de l'écart")) {
+                s.res = std::move(*r);
+            } else {  // failed (out of memory, told): said as a reference that cannot be read
+                s.res = {};
+                s.res.why = "lecture impossible";
+            }
             s.ready = true;
             curveDirty_ = true;
             // The record is the very run watched: the Sum of Best tells more when there is one

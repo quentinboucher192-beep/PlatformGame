@@ -58,6 +58,14 @@ public:
 
     void clearCaches();
     size_t textureCount() const { return textures_.size(); }
+    size_t animationCount() const { return animations_.size(); }
+    /// Releases what nobody uses any more: the textures and animations that only this cache still holds and that
+    /// nobody asked for during the last `graceSeconds` (the screen that loaded them closed that long ago). Anything
+    /// still held elsewhere (a TexturePtr, an AnimationSetPtr: a world, a scene, a sheet's texture, a texture waiting
+    /// for its pixels) is never released; asked for again later, it is read again from its file. The owner's thread
+    /// only, between two frames (Application::run), where no draw is under way. `nowSeconds`: any steady clock.
+    /// Returns how many textures and animations were released.
+    size_t releaseUnused(double nowSeconds, double graceSeconds);
     /// 2.132 (the reports, docs/PERFORMANCE.md): what the caches hold now — the textures, their pixels
     /// (width × height × 4: about what the graphics card keeps), the largest ones, the animations.
     struct Budget {
@@ -104,6 +112,15 @@ private:
     std::vector<fs::path> mounts_;
     std::unordered_map<std::string, TexturePtr> textures_;
     std::unordered_map<std::string, AnimationSetPtr> animations_;
+    // When each cached texture / animation was last asked for or seen held (releaseUnused's clock, the same keys).
+    std::unordered_map<std::string, double> textureUsed_, animationUsed_;
+    double clock_ = 0.0;  // the time of the last releaseUnused()
+    static constexpr double kRetryFailedSeconds = 5.0;
+    // A file whose decoding failed (out of memory, a damaged image): when, so that it is not read again every frame
+    // (a few seconds later at most) and the log tells it once.
+    std::unordered_map<std::string, double> failedLoads_;
+    bool recentlyFailed(const std::string& key);
+    void noteFailedLoad(const std::string& key, const std::string& rel);
     std::unordered_map<std::string, std::string> soundPaths_;
     struct VisibleCells {
         int frameW = 0, frameH = 0;  // the cut it was read with

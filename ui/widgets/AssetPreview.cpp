@@ -20,6 +20,8 @@
 #include "engine/core/Application.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
+#include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
 #include "ui/widgets/UIContext.h"
@@ -122,21 +124,34 @@ void AssetImageLoader::work(std::shared_ptr<Shared> s) {
             job = std::move(s->jobs.front());
             s->jobs.pop_front();
         }
-        SDL_Surface* out = decodePicture(job.file, job.animJson, job.thumb, job.px);
+        SDL_Surface* out = nullptr;
+        try {
+            out = decodePicture(job.file, job.animJson, job.thumb, job.px);
+        } catch (const std::exception&) {  // out of memory: this picture shown as unreadable, the others still decoded
+            out = nullptr;
+        }
         std::lock_guard<std::mutex> lock(s->m);
         if (s->stop) {
             if (out) SDL_DestroySurface(out);
             return;
         }
         s->busy.erase(job.key);
-        if (out) s->done.push_back({job.key, out, job.thumb, pixelArtOf(job.path)});
-        else s->failed.insert(job.path);
+        try {
+            if (out) s->done.push_back({job.key, out, job.thumb, pixelArtOf(job.path)});
+            else s->failed.insert(job.path);
+        } catch (const std::exception&) {
+            if (out) SDL_DestroySurface(out);
+        }
     }
 }
 
 AssetImageLoader::AssetImageLoader(size_t thumbnails, size_t pictures, int thumbPx)
     : shared_(std::make_shared<Shared>()), thumbs_(thumbnails), pictures_(pictures), thumbPx_(std::max(16, thumbPx)) {
-    std::thread(work, shared_).detach();
+    try {
+        std::thread(COSMIC_THREAD_BODY([s = shared_] { work(s); })).detach();
+    } catch (const std::exception& e) {  // no thread to be had: the pictures stay undrawn, the screen still works
+        Log::warn("Aperçus des images impossibles : {}", e.what());
+    }
 }
 
 AssetImageLoader::~AssetImageLoader() {
@@ -258,15 +273,24 @@ using PreviewJob = std::shared_ptr<AssetPreview::Job>;
 template <typename Work>
 PreviewJob launch(Work work) {
     auto job = std::make_shared<AssetPreview::Job>();
-    std::thread([job, work = std::move(work)]() mutable {
-        work(*job);
-        std::lock_guard<std::mutex> lock(job->m);
+    try {
+        std::thread(COSMIC_THREAD_BODY([job, work = std::move(work)]() mutable {
+            try {
+                work(*job);
+            } catch (const std::exception& e) {  // out of memory, an unreadable file: ended without a preview
+                Log::warn("Aperçu impossible : {}", e.what());
+            }
+            std::lock_guard<std::mutex> lock(job->m);
+            job->done = true;
+            if (job->abandoned && job->audio) {
+                MIX_DestroyAudio(job->audio);
+                job->audio = nullptr;
+            }
+        })).detach();
+    } catch (const std::exception& e) {  // no thread to be had: ended at once, without a preview
+        Log::warn("Aperçu impossible : {}", e.what());
         job->done = true;
-        if (job->abandoned && job->audio) {
-            MIX_DestroyAudio(job->audio);
-            job->audio = nullptr;
-        }
-    }).detach();
+    }
     return job;
 }
 

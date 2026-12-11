@@ -23,6 +23,7 @@
 #include "engine/animation/Animation.h"
 #include "engine/core/Json.h"
 #include "engine/core/Math.h"
+#include "engine/core/UrlOpener.h"
 #include "game/enemies/EnemyPackage.h"
 #include "game/online/OnlineTypes.h"
 #include "ui/widgets/CodeView.h"
@@ -218,6 +219,7 @@ private:
     Rect tooltipAt_;
     std::vector<std::string> drops_;  // files dropped this frame
     bool dragging_ = false;           // files dragged over the window
+    UrlOpener folderOpener_;          // « Ouvrir le dossier » of an export: the file manager starts off the main thread
 };
 
 }  // namespace cosmic

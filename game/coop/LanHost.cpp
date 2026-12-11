@@ -9,6 +9,8 @@
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Json.h"
+#include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
 #include "game/coop/CoopRelay.h"
 #include "game/coop/NetSocket.h"
 
@@ -31,7 +33,24 @@ bool LanHost::start(const std::string& name, const coopnet::RoomLevel& level, co
     package_ = package;
     stop_ = false;
     running_ = true;
-    thread_ = std::thread([this] { run(); });
+    try {
+        // A failure of the host's loop (out of memory) ends the hosting: the lobby sees running() false.
+        thread_ = std::thread(COSMIC_THREAD_BODY([this] {
+            try {
+                run();
+            } catch (...) {
+                running_ = false;
+                throw;  // told by the guard (the log, the report's context)
+            }
+        }));
+    } catch (const std::exception& e) {  // no thread to be had
+        Log::warn("Partie en réseau local impossible : {}", e.what());
+        net::closeSocket(listen_);
+        net::closeSocket(udp_);
+        listen_ = udp_ = net::kNoSocket;
+        running_ = false;
+        return false;
+    }
     return true;
 }
 
@@ -154,7 +173,11 @@ void LanHost::run() {
 void LanSearch::start() {
     stop();
     stop_ = false;
-    thread_ = std::thread([this] { run(); });
+    try {
+        thread_ = std::thread(COSMIC_THREAD_BODY([this] { run(); }));
+    } catch (const std::exception& e) {  // no thread to be had: no game found, the lobby stays usable
+        Log::warn("Recherche des parties en réseau local impossible : {}", e.what());
+    }
 }
 
 void LanSearch::stop() {

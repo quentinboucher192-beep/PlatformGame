@@ -527,7 +527,8 @@ void PlanetBackdrop::update(UIContext& ui, float dt, const Motion& m) {
     clock_ += dt;
     ensureMotes(m);
     if (loading_.valid() && loading_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-        auto layers = loading_.get();
+        // Failed (out of memory, told): each planet's own folder, as for a planet without a level file.
+        auto layers = task::take(loading_, "Décors des planètes").value_or(std::vector<std::vector<std::pair<std::string, Color>>>{});
         ResourceManager& res = ui.app().resources();
         for (size_t i = 0; i < planets_.size(); ++i) {
             if (i < layers.size()) planets_[i].layers = std::move(layers[i]);

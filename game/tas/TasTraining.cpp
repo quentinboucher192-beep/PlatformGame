@@ -779,14 +779,16 @@ bool ready(const std::future<T>& f) {
 /// map makes the file larger, the game's frame never waits for it.
 static void pollFiles(TasTraining::Job& j, bool due, TasTraining& t) {
     if (ready(j.progressRead)) {
-        auto p = j.progressRead.get();
+        // A reading that failed (out of memory): nothing new this time, read again at the next due moment.
+        auto p = task::take(j.progressRead, "Lecture de la progression du TAS").value_or(std::nullopt);
         if (p && p->levelId == j.pair.levelId && p->category == j.pair.category && (!j.progress || p->sequence >= j.progress->sequence)) {
             j.progress = std::move(p);
             t.noteCurve(j);
         }
     }
     if (ready(j.runsRead))
-        if (auto r = j.runsRead.get(); r && (!j.runs || r->sequence >= j.runs->sequence)) j.runs = std::move(r);
+        if (auto r = task::take(j.runsRead, "Lecture des courses du TAS").value_or(std::nullopt); r && (!j.runs || r->sequence >= j.runs->sequence))
+            j.runs = std::move(r);
     if (!due || j.progressFile.empty()) return;
     if (!j.progressRead.valid())
         j.progressRead = COSMIC_ASYNC([file = j.progressFile]() -> std::optional<TasProgress> {

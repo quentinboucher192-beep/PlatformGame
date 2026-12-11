@@ -85,8 +85,11 @@ SobPathCache::~SobPathCache() {
 void SobPathCache::update(const PersonalBests& bests, const std::string& levelKey) {
     changed_ = false;
     if (future_.valid() && future_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-        path_ = std::make_unique<SobPath>(future_.get());
-        changed_ = true;
+        // A path that failed (out of memory): the previous one stays, asked again when the bests change.
+        if (std::optional<SobPath> p = task::take(future_, "Chemin des meilleurs segments")) {
+            path_ = std::make_unique<SobPath>(std::move(*p));
+            changed_ = true;
+        }
     }
     if (levelKey.empty() || future_.valid()) return;
     SobPathRequest req = sobPathRequest(bests, levelKey);

@@ -262,11 +262,29 @@ public:
         if (link_->joinedLate()) {
             catching_ = true;
             world_->setQuiet(true);
-            worker_ = std::thread([this] { catchUp(); });
+            try {
+                worker_ = std::thread(COSMIC_THREAD_BODY([this] { catchUp(); }));
+            } catch (const std::exception& e) {  // no thread to be had: the game cannot be caught up here
+                Log::warn("Rattrapage de la partie impossible : {}", e.what());
+                catchUpFailed_ = true;
+                workerDone_ = true;
+            }
         }
     }
 
     void catchUp() {
+        // A failure while the steps are played again (out of memory): the game cannot be followed any more on this
+        // computer, told as an interrupted game (finishCatchUp), never the whole game ended.
+        try {
+            replayMissedSteps();
+        } catch (...) {
+            catchUpFailed_ = true;
+            workerDone_ = true;
+            throw;  // told by the guard (the log, the report's context)
+        }
+    }
+
+    void replayMissedSteps() {
         std::vector<InputFrame> team;
         team.reserve(4);
         while (!stopWorker_) {
@@ -291,6 +309,12 @@ public:
         catching_ = false;
         world_->setQuiet(false);
         g_.app.resources().finishDeferred();  // the textures asked for off the main thread
+        if (catchUpFailed_) {
+            ended_ = true;
+            aborted_ = "La partie n'a pas pu être rattrapée sur cet ordinateur.";
+            g_.ui.setFocus("coopend/lobby");
+            return;
+        }
         link_->catchupDone(tick_);
         if (world_->state() == WorldState::Completed) finish(true);
         else if (world_->state() == WorldState::Failed) finish(false);
@@ -1514,7 +1538,7 @@ public:
     std::vector<InputFrame> frame_;  // the team frame of the step (kept: no allocation per step)
     std::vector<std::pair<int, InputFrame>> localFrames_;
     std::thread worker_;  // the catch-up after a reconnection
-    std::atomic<bool> stopWorker_{false}, workerDone_{false};
+    std::atomic<bool> stopWorker_{false}, workerDone_{false}, catchUpFailed_{false};
     std::atomic<uint32_t> progress_{0};
     bool catching_ = false;
     uint32_t tick_ = 0;

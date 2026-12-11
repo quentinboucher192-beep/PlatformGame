@@ -274,7 +274,12 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
         }
     }
     if (B.reading.valid() && B.reading.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-        BestLoaded L = B.reading.get();
+        std::optional<BestLoaded> got = task::take(B.reading, "Lecture de la meilleure course");
+        if (!got) {  // failed (out of memory, told): said instead of the run
+            got.emplace();
+            got->why = "lecture impossible";
+        }
+        BestLoaded L = std::move(*got);
         // A new run (or the first): its playback built again; the same run: nothing changes.
         const bool same = B.loaded && L.best && B.data.best && L.best->inputs == B.data.best->inputs && L.refMs == B.data.refMs;
         if (same) {

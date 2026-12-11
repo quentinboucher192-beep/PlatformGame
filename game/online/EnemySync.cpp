@@ -168,11 +168,14 @@ bool EnemySync::update(float dt, bool mayInstall, ContentDatabase& content, Enem
             const std::string who = it->rev.name.empty() ? it->rev.enemyId : it->rev.name;
             std::string err;
             if (created) {
-                CreatedEnemyCheck c = it->check.get();
-                if (!c.ok) err = c.error;
+                // A check that failed (out of memory): this revision not installed, tried again at the next sync.
+                std::optional<CreatedEnemyCheck> checked = task::take(it->check, "Vérification d'un ennemi créé");
+                CreatedEnemyCheck c = checked ? std::move(*checked) : CreatedEnemyCheck{};
+                if (!checked) err = "installation impossible";
+                else if (!c.ok) err = c.error;
                 else if (!store.keepCreated(content, it->rev, it->definition, std::move(c.def), &err) && err.empty()) err = "installation impossible";
             } else {
-                err = it->nativeCheck.get();
+                err = task::take(it->nativeCheck, "Vérification d'un ennemi").value_or("installation impossible");
                 if (err.empty() && !store.install(content, it->rev, it->definition, &err) && err.empty()) err = "installation impossible";
             }
             if (!err.empty()) fail(who, err);
