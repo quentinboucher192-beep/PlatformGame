@@ -1,4 +1,11 @@
 {
+  "2.135.0": [
+    "ADMINISTRATION › Raids › Tester le raid : les mêmes menus « Une zone » et « Simuler un raid complet » pour chaque raid ; « Joueurs simulés invincibles » aussi dans le test d'une zone.",
+    "L'Horloger : « Simuler un raid complet » joue tout le raid en local — groupes de 8 sur les six mondes, un groupe qui a fini part aider un autre monde, puis tous montent vers l'Innommé.",
+    "L'Horloger : le Dôme se teste depuis la liste des branches (« Le Dôme »).",
+    "Fiches de l'Horloger : la fiche de l'Innommé ; visibles des joueurs seulement pendant un événement mondial de ce raid (les administrateurs les voient toujours).",
+    "L'Horloger peut maintenant être publié en événement mondial par un administrateur (le raid est complet) ; il ne donne pas encore de récompense."
+  ],
   "2.134.1": [
     "Joueurs simulés du raid « L'Horloger » : un ennemi d'un autre étage se combat depuis son étage — ils y montent au lieu de l'attendre sous la dalle (Archives : le pressoir du 4e étage ne bloque plus).",
     "Joueurs simulés : au vestiaire, ceux qui arrivent après une plaque « Prêts » déjà tenue rejoignent l'arène ; une descente ratée au balcon du puits n'est plus retentée en boucle.",

@@ -19547,6 +19547,11 @@
     "gardien à terre · part aider un autre monde": "guardian down · leaving to help another world",
     "{0} · {1} · en sommeil": "{0} · {1} · asleep",
     "{0} · {1} · en éveil": "{0} · {1} · awake",
-    "{0} · {1} · à terre": "{0} · {1} · down"
+    "{0} · {1} · à terre": "{0} · {1} · down",
+    "ADMINISTRATION › Raids › Tester le raid : les mêmes menus « Une zone » et « Simuler un raid complet » pour chaque raid ; « Joueurs simulés invincibles » aussi dans le test d'une zone.": "ADMINISTRATION › Raids › Test the raid: the same “One zone” and “Simulate a full raid” menus for every raid; “Invincible simulated players” in a zone's test too.",
+    "L'Horloger : « Simuler un raid complet » joue tout le raid en local — groupes de 8 sur les six mondes, un groupe qui a fini part aider un autre monde, puis tous montent vers l'Innommé.": "The Clockmaker: “Simulate a full raid” plays the whole raid locally — groups of 8 over the six worlds, a group that has finished goes to help another world, then everyone climbs to the Nameless.",
+    "L'Horloger : le Dôme se teste depuis la liste des branches (« Le Dôme »).": "The Clockmaker: the Dome is tested from the branch list (“The Dome”).",
+    "Fiches de l'Horloger : la fiche de l'Innommé ; visibles des joueurs seulement pendant un événement mondial de ce raid (les administrateurs les voient toujours).": "Clockmaker sheets: the Nameless's sheet; shown to players only during a world event of this raid (administrators always see them).",
+    "L'Horloger peut maintenant être publié en événement mondial par un administrateur (le raid est complet) ; il ne donne pas encore de récompense.": "The Clockmaker can now be published as a world event by an administrator (the raid is complete); it gives no reward yet."
   }
 }

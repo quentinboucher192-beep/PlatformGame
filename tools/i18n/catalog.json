@@ -2814,6 +2814,12 @@
    ]
   },
   {
+   "fr": "ADMINISTRATION › Raids › Tester le raid : les mêmes menus « Une zone » et « Simuler un raid complet » pour chaque raid ; « Joueurs simulés invincibles » aussi dans le test d'une zone.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "ADMINISTRATION › Raids › « Tester Asterion » : le Cœur d'Asterion est testable, avec sa phase de départ (1 à 4), les parties du titan à simuler comme tombées (pour voir leurs effets) et les reliques ; un test ne rapporte jamais rien. Il se joue comme une vraie instance, avec les joueurs simulés.",
    "where": [
     "data/news/changelog.json"
@@ -35034,6 +35040,12 @@
    ]
   },
   {
+   "fr": "Fiches de l'Horloger : la fiche de l'Innommé ; visibles des joueurs seulement pendant un événement mondial de ce raid (les administrateurs les voient toujours).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Fiches des boss : lieux, animations, entraînement",
    "where": [
     "ui/screens/StatisticsBoss.cpp"
@@ -45663,7 +45675,19 @@
    ]
   },
   {
+   "fr": "L'Horloger : le Dôme se teste depuis la liste des branches (« Le Dôme »).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "L'Horloger : portail de réparation, plaques et levier de « Tenir », clés, socles, barres et panneau de la réparation dessinés en textures.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger : « Simuler un raid complet » joue tout le raid en local — groupes de 8 sur les six mondes, un groupe qui a fini part aider un autre monde, puis tous montent vers l'Innommé.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -45686,6 +45710,12 @@
    "where": [
     "data/raids/essais/innomme/zone_1.json",
     "data/raids/horloger/montee/zone_2.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger peut maintenant être publié en événement mondial par un administrateur (le raid est complet) ; il ne donne pas encore de récompense.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
