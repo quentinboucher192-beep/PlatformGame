@@ -8,6 +8,7 @@
 #include "engine/physics/Collision.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/content/ContentDatabase.h"
+#include "game/enemies/Enemy.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/gameplay/entities/Entities.h"
@@ -38,18 +39,19 @@ bool GameWorld::teammateBody(uint32_t collider) const {
     return std::any_of(team_.begin(), team_.end(), [&](const TeamMember& m) { return m.body == collider; });
 }
 
-int GameWorld::targetIndex(Vec2 from) const {
-    if (team_.empty()) return 0;
-    // The nearest player in play: alive first, then materialising, then falling; ties to the
-    // lowest number (strict comparisons in index order).
+namespace {
+/// The nearest player in play of `team` (of `floor` when >= 0): alive first, then materialising, then falling; ties to the
+/// lowest number (strict comparisons in index order); -1 none.
+int nearestOf(const std::vector<GameWorld::TeamMember>& team, Vec2 from, int floor, const GameWorld& w) {
     int best = -1, bestTier = 99;
     float bestD = 0.0f;
-    for (size_t i = 0; i < team_.size(); ++i) {
-        const TeamMember& m = team_[i];
-        if (m.presence != Presence::Playing) continue;
+    for (size_t i = 0; i < team.size(); ++i) {
+        const GameWorld::TeamMember& m = team[i];
+        if (m.presence != GameWorld::Presence::Playing) continue;
         const Player& p = *m.player;
         int tier = p.alive() ? (p.respawning() ? 1 : 0) : (p.state() == PlayerState::Dead ? 2 : 3);
         if (tier >= 3) continue;
+        if (floor >= 0 && w.floorAt(p.center()) != floor) continue;  // raid « L'Horloger »: another floor
         const Vec2 d = p.center() - from;
         const float d2 = d.x * d.x + d.y * d.y;
         if (best < 0 || tier < bestTier || (tier == bestTier && d2 < bestD)) {
@@ -58,14 +60,49 @@ int GameWorld::targetIndex(Vec2 from) const {
             bestD = d2;
         }
     }
+    return best;
+}
+}  // namespace
+
+int GameWorld::targetIndex(Vec2 from) const {
+    if (team_.empty()) return 0;
+    // Raid « L'Horloger » (setFloors): the nearest of its floor first.
+    if (floored())
+        if (const int f = nearestOf(team_, from, floorAt(from), *this); f >= 0) return f;
+    const int best = nearestOf(team_, from, -1, *this);
     return best < 0 ? 0 : best;
 }
 
+int GameWorld::aimIndex(Vec2 from) const {
+    if (!floored()) return targetIndex(from);
+    const int floor = floorAt(from);
+    if (team_.empty()) return floorAt(player_.center()) == floor ? 0 : -1;
+    return nearestOf(team_, from, floor, *this);
+}
+
+Player* GameWorld::shotAim(const Projectile& p) {
+    if (!floored() || p.floor < 0) return &nearestPlayer(p.pos);
+    if (team_.empty()) return floorAt(player_.center()) == p.floor ? &player_ : nullptr;
+    const int i = nearestOf(team_, p.pos, p.floor, *this);
+    return i >= 0 ? team_[static_cast<size_t>(i)].player : nullptr;
+}
+
+int GameWorld::enemyFloor(uint32_t uid) const {
+    if (!floored() || uid == 0) return -1;
+    for (const auto& e : enemies_)
+        if (e->uid() == uid) return floorAt(e->center());
+    for (const auto& e : pendingEnemies_)
+        if (e->uid() == uid) return floorAt(e->center());
+    return -1;
+}
+
 Player* GameWorld::shotTarget(const Projectile& p) {
+    // Raid « L'Horloger » (setFloors): an enemy shot passes by the players of another floor.
+    auto otherFloor = [&](const Player& q) { return !p.fromPlayer && p.floor >= 0 && floorAt(q.center()) != p.floor; };
     if (team_.empty())
-        return player_.alive() && Collision::circleIntersectsRect(p.pos, p.radius, player_.box) ? &player_ : nullptr;
+        return player_.alive() && !otherFloor(player_) && Collision::circleIntersectsRect(p.pos, p.radius, player_.box) ? &player_ : nullptr;
     for (const TeamMember& m : team_) {
-        if (m.presence != Presence::Playing || !m.player->alive()) continue;
+        if (m.presence != Presence::Playing || !m.player->alive() || otherFloor(*m.player)) continue;
         if (Collision::circleIntersectsRect(p.pos, p.radius, m.player->box)) return m.player;
     }
     return nullptr;

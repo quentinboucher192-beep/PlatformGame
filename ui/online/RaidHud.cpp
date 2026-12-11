@@ -581,6 +581,7 @@ const char* iconCell(Icon i) {
     switch (i) {
         case Icon::Me: return "me";
         case Icon::Ally: return "ally";
+        case Icon::AllyDown: return "ally_down";
         case Icon::Enemy: return "enemy";
         case Icon::Boss: return "boss";
         case Icon::Objective: return "objective";
@@ -604,6 +605,7 @@ const char* iconLabel(Icon i) {
     switch (i) {
         case Icon::Me: return "Vous";
         case Icon::Ally: return "Groupe";
+        case Icon::AllyDown: return "À terre";
         case Icon::Enemy: return "Ennemis";
         case Icon::Boss: return "Boss";
         case Icon::Objective: return "Objectif";
@@ -621,6 +623,89 @@ const char* iconLabel(Icon i) {
         case Icon::Magma: return "Magma";
         default: return "";
     }
+}
+
+void addTeamMarks(const GameWorld& w, int local, const std::function<Color(int)>& tint, std::vector<Mark>& out) {
+    for (int i = 0; i < w.teamSize(); ++i) {
+        if (i == local) continue;
+        const GameWorld::TeamMember& m = w.member(i);
+        // A soul is where its feet were: its mark a little over it (where the player stood).
+        if (m.presence == GameWorld::Presence::Down)
+            out.push_back({Icon::AllyDown, m.soul - Vec2{0.0f, 16.0f}, tint(i)});
+        else if (m.presence == GameWorld::Presence::Playing)
+            out.push_back({Icon::Ally, w.playerAt(i).center(), tint(i)});
+    }
+}
+
+MarkPlace markPlace(const Rect& dst, const Rect& win, Vec2 at, float size) {
+    MarkPlace p;
+    const float sx = dst.w / std::max(1e-4f, win.w), sy = dst.h / std::max(1e-4f, win.h);
+    const Vec2 c{dst.x + (at.x - win.x) * sx, dst.y + (at.y - win.y) * sy};
+    p.rect = Rect::fromCenter(c, {size, size});
+    if (dst.contains(c)) return p;
+    // Out of the window: at the edge of the map on its side (the whole mark inside the map), pointing to it.
+    const float h = size * 0.5f;
+    const Vec2 in{std::clamp(c.x, dst.x + h, std::max(dst.x + h, dst.right() - h)), std::clamp(c.y, dst.y + h, std::max(dst.y + h, dst.bottom() - h))};
+    const Vec2 d = c - in;
+    const float len = d.length();
+    p.edge = true;
+    p.dir = len > 1e-4f ? d * (1.0f / len) : Vec2{1.0f, 0.0f};
+    p.rect = Rect::fromCenter(in, {size, size});
+    return p;
+}
+
+SmallTop smallTop(UIContext& ui, const Rect& r, float k, bool down) {
+    SmallTop t;
+    const float pad = ui.s(10) * k, rowY = r.y + ui.s(13) * k, room = r.w - pad * 2;
+    const float is = ui.s(16) * k, sp = ui.s(4) * k, gap = ui.s(10) * k;
+    std::vector<Icon> items = {Icon::Me, Icon::Ally, Icon::Enemy, Icon::Objective, Icon::Exit, Icon::Door};
+    // Allies down (docs/RAIDS.md): an ally down shows its mark's meaning right after the group's (the doors' leave first).
+    if (down) items.insert(items.begin() + 2, Icon::AllyDown);
+    // Measured first (as many as fit in 62 % of the row), then placed right-aligned, one after the other.
+    std::vector<float> widths;
+    float need = 0.0f;
+    for (Icon i : items) {
+        const float iw = is + sp + textW(ui, iconLabel(i), 12 * k);
+        const float add = iw + (widths.empty() ? 0.0f : gap);
+        if (need + add > room * 0.62f) break;
+        need += add;
+        widths.push_back(iw);
+    }
+    float x = r.right() - pad - need;
+    const float lh = ui.s(16) * k;
+    for (size_t n = 0; n < widths.size(); ++n) {
+        LegendItem it;
+        it.icon = items[n];
+        it.iconRect = Rect::fromCenter({x + is * 0.5f, rowY}, {is, is});
+        it.labelRect = Rect{x + is + sp, rowY - lh * 0.5f, widths[n] - is - sp, lh};
+        t.items.push_back(it);
+        x += widths[n] + gap;
+    }
+    t.title = Rect{r.x + pad, rowY - ui.s(9) * k, room - (need > 0.0f ? need + ui.s(12) * k : 0.0f), ui.s(18) * k};
+    return t;
+}
+
+std::vector<LegendItem> largeLegend(UIContext& ui, float x, float top, float width, float lineH) {
+    std::vector<LegendItem> out;
+    float lx = 0.0f;
+    int row = 0;
+    for (int i = 0; i < static_cast<int>(Icon::Count); ++i) {
+        const Icon ic = static_cast<Icon>(i);
+        const float tw = textW(ui, iconLabel(ic), 14);
+        const float wdt = ui.s(18) + ui.s(4) + tw + ui.s(14);
+        if (lx + wdt > width && lx > 0.0f) {
+            ++row;
+            lx = 0.0f;
+        }
+        const float cy = top + lineH * (static_cast<float>(row) + 0.5f);
+        LegendItem it;
+        it.icon = ic;
+        it.iconRect = Rect::fromCenter({x + lx + ui.s(9), cy}, {ui.s(18), ui.s(18)});
+        it.labelRect = Rect{x + lx + ui.s(22), cy - ui.s(9), std::min(tw, std::max(0.0f, width - lx - ui.s(22))), ui.s(18)};
+        out.push_back(it);
+        lx += wdt;
+    }
+    return out;
 }
 
 bool Minimap::ensure(UIContext& ui, ResourceManager& res, const GameWorld& w) {
@@ -719,34 +804,49 @@ void Minimap::drawMarks(UIContext& ui, const Rect& dst, const Rect& win, const s
     Renderer& r = ui.r();
     const float sx = dst.w / win.w, sy = dst.h / win.h;
     r.pushClip(dst);
-    // Behind first (objects of the zone), the enemies, the group, this player on top.
-    for (int pass = 0; pass < 3; ++pass)
+    // Allies down (docs/RAIDS.md): an ally down blinks (never quite gone) in its colour, a ring widening around it.
+    const float blink = 0.5f + 0.5f * std::sin(ui.time() * 7.0f);
+    // Behind first (objects of the zone), the enemies, the group, the allies down, this player on top.
+    for (int pass = 0; pass < 4; ++pass)
         for (const Mark& m : marks) {
-            const int layer = m.icon == Icon::Me ? 2 : (m.icon == Icon::Ally || m.icon == Icon::Enemy || m.icon == Icon::Boss) ? 1 : 0;
+            const bool live = m.icon == Icon::Ally || m.icon == Icon::Enemy || m.icon == Icon::Boss;
+            const int layer = m.icon == Icon::Me ? 3 : m.icon == Icon::AllyDown ? 2 : live ? 1 : 0;
             if (layer != pass) continue;
             const Rect* cell = static_cast<size_t>(m.icon) < cells_.size() ? &cells_[static_cast<size_t>(m.icon)] : nullptr;
             if (!cell || cell->w <= 0.0f) continue;
-            const float s = m.icon == Icon::Me ? size * 1.25f : m.icon == Icon::Enemy ? size * 0.8f : m.icon == Icon::Boss ? size * 1.2f : size;
+            const float s = m.icon == Icon::Me                                  ? size * 1.25f
+                            : m.icon == Icon::Enemy                             ? size * 0.8f
+                            : m.icon == Icon::Boss || m.icon == Icon::AllyDown ? size * 1.2f
+                                                                                : size;
+            if (m.icon == Icon::AllyDown) {
+                const MarkPlace p = markPlace(dst, win, m.at, s);
+                const Vec2 c = p.rect.center();
+                if (p.edge) {
+                    // Out of the window: its mark at the map's edge, an arrow beyond it toward the ally (outlined dark).
+                    const Vec2 n{-p.dir.y, p.dir.x};
+                    const Vec2 base = c + p.dir * (s * 0.5f);
+                    const float o = ui.s(1.5f);
+                    r.fillTriangle(base + p.dir * (s * 0.5f + o), base + n * (s * 0.32f + o), base - n * (s * 0.32f + o), Color{10, 8, 18, 230});
+                    r.fillTriangle(base + p.dir * (s * 0.5f - o), base + n * (s * 0.32f - o), base - n * (s * 0.32f - o), m.tint);
+                } else {
+                    r.drawRing(c, s * (0.55f + 0.35f * (1.0f - blink)), ui.s(2.0f), m.tint.withAlphaF(0.3f + 0.5f * blink));
+                }
+                r.drawTexture(*atlas_, cell, p.rect, m.tint.withAlphaF(0.45f + 0.55f * blink));
+                continue;
+            }
             const Vec2 c{dst.x + (m.at.x - win.x) * sx, dst.y + (m.at.y - win.y) * sy};
             r.drawTexture(*atlas_, cell, Rect::fromCenter(c, {s, s}), m.tint);
         }
     r.popClip();
 }
 
-float Minimap::legendRow(UIContext& ui, float x, float cy, float right, float k, const std::vector<Icon>& icons) {
-    const float is = ui.s(16) * k, gap = ui.s(10) * k;
-    const float x0 = x;
-    for (Icon i : icons) {
-        const std::string label = iconLabel(i);
-        const float w = is + ui.s(4) * k + textW(ui, label, 12 * k);
-        if (x + w > right) break;
-        if (static_cast<size_t>(i) < cells_.size() && cells_[static_cast<size_t>(i)].w > 0.0f)
-            ui.r().drawTexture(*atlas_, &cells_[static_cast<size_t>(i)], Rect::fromCenter({x + is * 0.5f, cy}, {is, is}),
-                               i == Icon::Ally ? kSky : Color::white());
-        ui.label(label, {x + is + ui.s(4) * k, cy}, 12 * k, kDim, Align::Left, FontFace::Body, VAlign::Middle);
-        x += w + gap;
+void Minimap::drawLegend(UIContext& ui, const std::vector<LegendItem>& items, float labelSize) {
+    for (const LegendItem& it : items) {
+        const size_t i = static_cast<size_t>(it.icon);
+        if (i < cells_.size() && cells_[i].w > 0.0f)
+            ui.r().drawTexture(*atlas_, &cells_[i], it.iconRect, it.icon == Icon::Ally || it.icon == Icon::AllyDown ? kSky : Color::white());
+        fit(ui, iconLabel(it.icon), {it.labelRect.x, it.labelRect.center().y}, labelSize, it.labelRect.w + 1.0f, kDim);
     }
-    return x - x0;
 }
 
 void Minimap::drawSmall(UIContext& ui, ResourceManager& res, const GameWorld& w, const Rect& r, float k, const std::string& title,
@@ -754,24 +854,17 @@ void Minimap::drawSmall(UIContext& ui, ResourceManager& res, const GameWorld& w,
     const bool ready = ensure(ui, res, w);  // before any clip: it draws into its own texture
     hudBox(ui, r);
     const float pad = ui.s(10) * k, rowY = r.y + ui.s(13) * k;
-    // The legend at the right (the items that fit in 60 % of the row), the title in the room left.
-    const float room = r.w - pad * 2;
-    float legendW = 0.0f;
+    // The legend at the right (the items that fit in 62 % of the row, « À terre » while an ally is down), the title in
+    // the room left (smallTop: measured, one after the other).
+    const bool down = std::any_of(marks.begin(), marks.end(), [](const Mark& m) { return m.icon == Icon::AllyDown; });
+    SmallTop top;
     if (ready) {
-        static const std::vector<Icon> kItems = {Icon::Me, Icon::Ally, Icon::Enemy, Icon::Objective, Icon::Exit, Icon::Door};
-        // Measured first, then drawn right-aligned.
-        float need = 0.0f;
-        size_t n = 0;
-        for (Icon i : kItems) {
-            const float iw = ui.s(16) * k + ui.s(4) * k + textW(ui, iconLabel(i), 12 * k) + (n ? ui.s(10) * k : 0.0f);
-            if (need + iw > room * 0.62f) break;
-            need += iw;
-            ++n;
-        }
-        std::vector<Icon> shown(kItems.begin(), kItems.begin() + static_cast<long>(n));
-        legendW = legendRow(ui, r.right() - pad - need, rowY, r.right() - pad + 1.0f, k, shown);
+        top = smallTop(ui, r, k, down);
+        drawLegend(ui, top.items, 12 * k);
+    } else {
+        top.title = Rect{r.x + pad, rowY, r.w - pad * 2, 0.0f};
     }
-    fit(ui, title, {r.x + pad, rowY}, 12 * k, room - (legendW > 0.0f ? legendW + ui.s(12) * k : 0.0f), Color{200, 192, 208, 255});
+    fit(ui, title, {top.title.x, rowY}, 12 * k, top.title.w, Color{200, 192, 208, 255});
     const Rect strip{r.x + pad, r.y + ui.s(26) * k, r.w - pad * 2, r.bottom() - pad * 0.8f - (r.y + ui.s(26) * k)};
     ui.r().fillRoundedRect(strip, ui.s(6) * k, Color{20, 12, 18, 255});
     if (!ready || strip.w <= 0.0f || strip.h <= 0.0f) return;
@@ -820,35 +913,13 @@ void Minimap::drawLarge(UIContext& ui, ResourceManager& res, const GameWorld& w,
     float bottom = r.bottom() - pad;
     fit(ui, closeHint, {r.center().x, bottom - ui.s(10)}, 15, iw, kDim, FontFace::Body, Align::Center);
     bottom -= ui.s(30);
-    // The legend: every icon, in rows measured to the panel's width.
-    std::vector<std::vector<Icon>> legendRows(1);
-    {
-        float lx = 0.0f;
-        for (int i = 0; i < static_cast<int>(Icon::Count); ++i) {
-            const Icon ic = static_cast<Icon>(i);
-            const float wdt = ui.s(18) + ui.s(4) + textW(ui, iconLabel(ic), 14) + ui.s(14);
-            if (lx + wdt > iw && !legendRows.back().empty()) {
-                legendRows.emplace_back();
-                lx = 0.0f;
-            }
-            legendRows.back().push_back(ic);
-            lx += wdt;
-        }
-    }
+    // The legend: every icon (« À terre » too), in rows measured to the panel's width (largeLegend).
     const float legendLineH = ui.s(24);
-    bottom -= legendLineH * static_cast<float>(legendRows.size());
-    if (ready)
-        for (size_t i = 0; i < legendRows.size(); ++i) {
-            float lx = x;
-            for (Icon ic : legendRows[i]) {
-                const float cy = bottom + legendLineH * (static_cast<float>(i) + 0.5f);
-                const Rect& cell = cells_[static_cast<size_t>(ic)];
-                if (cell.w > 0.0f) rr.drawTexture(*atlas_, &cell, Rect::fromCenter({lx + ui.s(9), cy}, {ui.s(18), ui.s(18)}), ic == Icon::Ally ? kSky : Color::white());
-                const float tw = textW(ui, iconLabel(ic), 14);
-                ui.label(iconLabel(ic), {lx + ui.s(22), cy}, 14, kDim, Align::Left, FontFace::Body, VAlign::Middle);
-                lx += ui.s(22) + tw + ui.s(14);
-            }
-        }
+    {
+        const std::vector<LegendItem> measured = largeLegend(ui, x, 0.0f, iw, legendLineH);
+        bottom -= measured.empty() ? legendLineH : measured.back().iconRect.center().y + legendLineH * 0.5f;
+        if (ready) drawLegend(ui, largeLegend(ui, x, bottom, iw, legendLineH), 14);
+    }
     bottom -= ui.s(10);
     // The branch's zones: chips measured to their names, wrapping.
     if (!zones.empty()) {
@@ -910,8 +981,13 @@ void Minimap::drawLarge(UIContext& ui, ResourceManager& res, const GameWorld& w,
         const Rect ov{area.center().x - b.w * ok * 0.5f, area.bottom() - overviewH, b.w * ok, b.h * ok};
         drawTerrain(ui, w, ov, b, magma);
         rr.drawRect({ov.x + (win.x - b.x) * ok, ov.y, win.w * ok, ov.h}, kGold, ui.s(2));
-        for (const Mark& m : marks)
-            if (m.icon == Icon::Me) rr.fillCircle({ov.x + (m.at.x - b.x) * ok, ov.y + (m.at.y - b.y) * ok}, ui.s(3), kGold);
+        const float blink = 0.5f + 0.5f * std::sin(ui.time() * 7.0f);
+        for (const Mark& m : marks) {
+            const Vec2 at{ov.x + (m.at.x - b.x) * ok, ov.y + (m.at.y - b.y) * ok};
+            if (m.icon == Icon::Me) rr.fillCircle(at, ui.s(3), kGold);
+            // Allies down (docs/RAIDS.md): the allies down on the overview too (wherever the window is), blinking in their colour.
+            if (m.icon == Icon::AllyDown) rr.fillCircle(at, ui.s(3), m.tint.withAlphaF(0.45f + 0.55f * blink));
+        }
     }
 }
 

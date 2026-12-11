@@ -325,6 +325,7 @@ void BossHazards::fixedUpdate(GameWorld& w, float dt) {
     // Pulls: Nova drifts toward the centre (outside her own movement, so her controls stay
     // whole: running the other way always wins).
     for (Pull& pl : pulls_) {
+        GameWorld::FloorScope reach(w, w.enemyFloor(pl.owner));  // raid « L'Horloger »: only the players of its owner's floor
         pl.age += dt;
         pl.time -= dt;
         w.forEachPlayer([&](Player& p) {
@@ -360,6 +361,7 @@ void BossHazards::fixedUpdate(GameWorld& w, float dt) {
 
     // Lava tide: under its surface Nova is hurt and thrown back up.
     for (Flood& f : floods_) {
+        GameWorld::FloorScope reach(w, w.enemyFloor(f.owner));  // raid « L'Horloger »: only the players of its owner's floor
         f.age += dt;
         w.forEachPlayer([&](Player& p) {
             if (!exposed() || f.level() < 2.0f) return;
@@ -383,6 +385,7 @@ void BossHazards::fixedUpdate(GameWorld& w, float dt) {
 
     // Walls of thorns: solid, and they prick.
     for (Wall& wl : walls_) {
+        GameWorld::FloorScope reach(w, w.enemyFloor(wl.owner));  // raid « L'Horloger »: only the players of its owner's floor
         wl.age += dt;
         wl.time -= dt;
         if (wl.time <= 0.0f) {
@@ -421,6 +424,7 @@ void BossHazards::fixedUpdate(GameWorld& w, float dt) {
 
     // Clouds of fire (2.50): they burn inside, then fade.
     for (Cloud& c : clouds_) {
+        GameWorld::FloorScope reach(w, w.enemyFloor(c.owner));  // raid « L'Horloger »: only the players of its owner's floor
         c.age += dt;
         c.time -= dt;
         // Display only: smoke and flames rising from it (the effects' own random generator).
@@ -450,6 +454,7 @@ void BossHazards::fixedUpdate(GameWorld& w, float dt) {
 
     // The golem's quake (2.52): the cracks burst out of the ground, the rocks land on their marks.
     for (Crack& c : cracks_) {
+        GameWorld::FloorScope reach(w, w.enemyFloor(c.owner));  // raid « L'Horloger »: only the players of its owner's floor
         const bool was = c.bursting();
         c.age += dt;
         if (!was && c.bursting()) {
@@ -496,6 +501,7 @@ void BossHazards::fixedUpdate(GameWorld& w, float dt) {
 
     // 2.57, the Liche's runes: armed, Nova's feet make one burst; at their end they all burst.
     for (Rune& r : runes_) {
+        GameWorld::FloorScope reach(w, w.enemyFloor(r.owner));  // raid « L'Horloger »: only the players of its owner's floor
         r.age += dt;
         if (r.bursting()) {
             r.burstAge += dt;
@@ -524,6 +530,7 @@ void BossHazards::fixedUpdate(GameWorld& w, float dt) {
 
     // 2.58, the Titan's presses: falling and down, the column under the head crushes (once).
     for (Press& pr : presses_) {
+        GameWorld::FloorScope reach(w, w.enemyFloor(pr.owner));  // raid « L'Horloger »: only the players of its owner's floor
         const bool wasFalling = pr.age < pr.warn + Press::kFall;
         pr.age += dt;
         if (!pr.safe && wasFalling && pr.age >= pr.warn + Press::kFall) {
@@ -548,6 +555,7 @@ void BossHazards::fixedUpdate(GameWorld& w, float dt) {
     // 2.58, its missiles: the reticle follows Nova (slower than she runs), locks, the missile falls.
     // 2.62: in a team, the nearest player in play.
     for (Missile& m : missiles_) {
+        GameWorld::FloorScope reach(w, w.enemyFloor(m.owner));  // raid « L'Horloger »: only the players of its owner's floor
         const bool wasFlying = !m.landed();
         {
             GameWorld::PlayerScope target(w, w.targetIndex(m.at));
@@ -595,6 +603,7 @@ void BossHazards::fixedUpdate(GameWorld& w, float dt) {
 
     // 2.58, the jets of its vents: low along the ground, they scald (once) and push away.
     for (Steam& s : steams_) {
+        GameWorld::FloorScope reach(w, w.enemyFloor(s.owner));  // raid « L'Horloger »: only the players of its owner's floor
         const bool wasWarning = s.age < s.warn;
         s.age += dt;
         if (wasWarning && s.blasting()) w.playSound("sounds/lava_rise.wav", s.from, 0.7f, 1.6f);

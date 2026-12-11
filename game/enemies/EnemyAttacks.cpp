@@ -45,7 +45,7 @@ bool Enemy::chooseAttack(GameWorld& w) {
             int alive = 0;
             for (const auto& e : w.enemies())
                 if (e->summonedBy == uid_ && e->alive()) ++alive;
-            if (alive >= a->maxSummoned) continue;
+            if (alive >= a->maxSummoned || summonSpent(w, *a)) continue;
         }
         candidates.push_back(a);
         total += a->weight;
@@ -110,7 +110,7 @@ bool Enemy::chooseBossAttack(GameWorld& w, const std::vector<const AttackDef*>& 
         // In a combo the next blow ignores cooldowns (but never repeats the last ones).
         if (attackCooldowns_[idx] > 0.0f && !(inCombo && static_cast<int>(idx) != lastAttack_ && static_cast<int>(idx) != prevAttack_)) continue;
         bool inRange = playerDist_ <= reach(a) && playerDist_ >= a->minRange;
-        if (a->type == AttackType::Summon && alive >= a->maxSummoned) continue;
+        if (a->type == AttackType::Summon && (alive >= a->maxSummoned || summonSpent(w, *a))) continue;
         if (a->type == AttackType::Leap && def_.flying) continue;
         if (underneath && a->type != AttackType::Leap && a->type != AttackType::Rain && a->type != AttackType::Eruption &&
             a->type != AttackType::Arc && a->type != AttackType::Summon &&
@@ -589,7 +589,8 @@ void Enemy::performAttackStart(GameWorld& w) {
             int alive = 0;
             for (const auto& e : w.enemies())
                 if (e->summonedBy == uid_ && e->alive()) ++alive;
-            for (int i = 0; i < a.summonCount && alive < a.maxSummoned; ++i, ++alive) {
+            for (int i = 0; i < a.summonCount && alive < a.maxSummoned && !summonSpent(w, a); ++i, ++alive) {
+                ++summoned_;  // raid « L'Horloger »: its whole life's count (GameWorld::finiteFoes)
                 float side = (i % 2 == 0) ? facing : -facing;
                 Vec2 pos = box.bottomCenter() + Vec2{side * (28.0f + 18.0f * static_cast<float>(i / 2)), 0.0f};
                 if (def_.flying) pos.y += 10.0f;
