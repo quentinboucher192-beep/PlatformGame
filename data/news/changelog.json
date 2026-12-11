@@ -1,4 +1,10 @@
 {
+  "2.134.1": [
+    "Joueurs simulés du raid « L'Horloger » : un ennemi d'un autre étage se combat depuis son étage — ils y montent au lieu de l'attendre sous la dalle (Archives : le pressoir du 4e étage ne bloque plus).",
+    "Joueurs simulés : au vestiaire, ceux qui arrivent après une plaque « Prêts » déjà tenue rejoignent l'arène ; une descente ratée au balcon du puits n'est plus retentée en boucle.",
+    "Fiches des gardiens de L'Horloger : « Où il vit » dit que le gardien garde son monde et que son arène s'ouvre une fois le monde réparé à 100 %.",
+    "Archives : le croquis du registre (sa page, sa porte) et les numéros des leviers sont dessinés en textures."
+  ],
   "2.134.0": [
     "Raid 2 « L'Horloger » au complet : les six mondes du Dôme (Serre, Glacier, Forge, Ruines, Archives, Cadran), leurs six gardiens, la Montée et l'Innommé sont jouables, aussi en test local avec les joueurs simulés (ADMINISTRATION › Raids › L'Horloger).",
     "Raid « L'Horloger » : le cinquième monde, les Archives Figées, s'ouvre — dix embuscades à plusieurs mini-boss, onze missions, la seconde suspendue qui fige le temps et ses pages-marches, la marée d'encre.",

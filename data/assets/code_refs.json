@@ -20,7 +20,7 @@
   },
   "animations/bibliothecaire_fx.json": {
    "game/raid/InnommeRoutine.cpp": 1,
-   "ui/online/HorlogerView.cpp": 2
+   "ui/online/HorlogerView.cpp": 3
   },
   "animations/bip.json": {
    "game/gameplay/WorldFx.cpp": 2,

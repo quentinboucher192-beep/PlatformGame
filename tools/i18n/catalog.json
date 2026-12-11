@@ -4984,6 +4984,12 @@
    ]
   },
   {
+   "fr": "Archives : le croquis du registre (sa page, sa porte) et les numéros des leviers sont dessinés en textures.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "ARCHIVES FIGÉES",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -34995,6 +35001,12 @@
    ]
   },
   {
+   "fr": "Fiches des gardiens de L'Horloger : « Où il vit » dit que le gardien garde son monde et que son arène s'ouvre une fois le monde réparé à 100 %.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Fiches des Gigaboss : nouveau schéma « Où frapper » dans l'onglet « Mécanismes » : le vrai sprite du Gigaboss pour la phase et l'état choisis (combat, blindé, à nu), avec ses zones lues dans les règles mêmes du combat : à frapper (vert), blindé (gris), ce qui blesse au contact ou attaque (rouge), les plaques du mécanisme collectif dans l'arène (or), une légende mesurée et « Frappez ici quand… ».",
    "where": [
     "data/news/changelog.json"
@@ -44315,6 +44327,12 @@
    ]
   },
   {
+   "fr": "Joueurs simulés : au vestiaire, ceux qui arrivent après une plaque « Prêts » déjà tenue rejoignent l'arène ; une descente ratée au balcon du puits n'est plus retentée en boucle.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Joueurs simulés : contre le Cœur d'Asterion, ils le ramènent vers le milieu de son arène et n'attendent plus sous des orbes de vie hors de portée (2 départs sur 5 gagnés au lieu de 1).",
    "where": [
     "data/news/changelog.json"
@@ -44376,6 +44394,12 @@
   },
   {
    "fr": "Joueurs simulés contre Skullmaw : ses regards traqueurs sautés au moment où ils tirent, hors du rayon de leurs voisins, les miroirs rejoints avant l'éclair, et loin de son crâne pendant son voile ; il tombe dans 6 départs sur 8 (avant : aucun).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Joueurs simulés du raid « L'Horloger » : un ennemi d'un autre étage se combat depuis son étage — ils y montent au lieu de l'attendre sous la dalle (Archives : le pressoir du 4e étage ne bloque plus).",
    "where": [
     "data/news/changelog.json"
    ]
