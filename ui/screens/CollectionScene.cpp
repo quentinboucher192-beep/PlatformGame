@@ -17,6 +17,7 @@
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
 #include "game/GameServices.h"
 #include "game/content/CreaturePlaces.h"
 #include "ui/widgets/CosmicFrame.h"
@@ -134,7 +135,7 @@ public:
         if (o.rfind("col-track:", 0) == 0) selTrack_ = o.substr(10);
         routeEnd_ = o == "col-end";  // the route scrolled to its end
         g_.ui.setFocus("col/tab" + std::to_string(tab_));
-        scan_ = std::async(std::launch::async, [&content = g_.content] { return scanCampaign(content); });
+        scan_ = COSMIC_ASYNC([&content = g_.content] { return scanCampaign(content); });
         adoptPublishedBadges();
     }
 

@@ -5,6 +5,7 @@
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
 #include "game/content/ContentDatabase.h"
 #include "game/online/LevelFingerprint.h"
 #include "game/online/OnlineService.h"
@@ -276,7 +277,7 @@ void TasHistory::update(bool idle) {
         }
         Write w;
         w.entry = r.entry;
-        w.done = std::async(std::launch::async, [file = store_.recordPath(r.entry), rec = std::move(r.record), bytes = std::move(r.replayBytes)]() {
+        w.done = COSMIC_ASYNC([file = store_.recordPath(r.entry), rec = std::move(r.record), bytes = std::move(r.replayBytes)]() {
             return TasHistoryStore::writeFiles(file, rec, bytes);
         });
         writes_.push_back(std::move(w));
@@ -297,7 +298,7 @@ void TasHistory::update(bool idle) {
     if (saveDirty_ && (!save_.valid() || save_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)) {
         if (save_.valid()) save_.get();
         saveDirty_ = false;
-        save_ = std::async(std::launch::async, [dir = store_.dir(), text = store_.indexText()]() { return TasHistoryStore::saveText(dir, text); });
+        save_ = COSMIC_ASYNC([dir = store_.dir(), text = store_.indexText()]() { return TasHistoryStore::saveText(dir, text); });
     }
     // The current runs first: the history waits until they are downloaded and checked; a run newly
     // checked by TasOnline may be a revision that needs no download any more.

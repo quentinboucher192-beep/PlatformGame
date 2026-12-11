@@ -46,6 +46,8 @@ struct SystemInfo {
     int cores = 0;
     int ramMb = 0;
     int fpsLimit = 0;      // the « Images par seconde » setting (FramePacer.h)
+    // 2.132: the processor, the graphics card and its driver (engine/core/SystemStats.h).
+    std::string cpu, gpu, gpuDriver;
 };
 void setSystemInfo(const SystemInfo& s);
 SystemInfo systemInfo();

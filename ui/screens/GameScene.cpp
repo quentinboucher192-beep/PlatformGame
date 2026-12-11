@@ -12,10 +12,13 @@
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
+#include "engine/core/DiagState.h"
 #include "engine/core/Perf.h"
+#include "engine/core/Tasks.h"
 #include "game/GameServices.h"
 #include "game/enemies/Enemy.h"
 #include "game/gameplay/BossTraining.h"
+#include "game/gameplay/InputReport.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/gameplay/RunCounters.h"
 #include "game/ghost/SobPath.h"
@@ -70,6 +73,15 @@ GameScene::~GameScene() {
 
 void GameScene::onEnter() {
     PERF_SCOPE("Chargement du niveau");
+    // 2.132: what the reports tell of this run (DiagState.h).
+    diag::setContext("mode", opt_.tutorial         ? "tutorial"
+                             : opt_.bossTraining   ? "boss_training"
+                             : opt_.challenge      ? (opt_.challenge->practice ? "challenge_practice" : "challenge")
+                             : opt_.training       ? "training"
+                             : opt_.editorTest     ? "editor_test"
+                             : opt_.trainingLaunchFrom ? "training_launch"
+                                                                  : "solo");
+    diag::setContext("sim_step", int64_t{0});
     ResourceManager& res = g_.app.resources();
     // 2.45: a challenge keeps the revision of the campaign level it was drawn on: played from
     // the file of that revision kept on this computer (bundled or downloaded) when another
@@ -152,7 +164,7 @@ void GameScene::onEnter() {
     }
     Hud::warmUp(*world_);  // 2.60: where Nova and the bosses show (the HUD fades over them)
     // The route: the progress bar's (when shown) and, 2.113, the pause's « Parcours » (always).
-    trackFuture_ = std::async(std::launch::async, [level = level_, &content = g_.content] { return buildProgressTrack(level, content); });
+    trackFuture_ = COSMIC_ASYNC([level = level_, &content = g_.content] { return buildProgressTrack(level, content); });
     if (!opt_.editorTest && !opt_.training && counted) {
         g_.records.registerAttempt(levelId_);
         if (!workshop_) {
@@ -200,7 +212,7 @@ void GameScene::onEnter() {
             }
             // The route is the one declared online (same computation), off the main thread.
             race_.begin(buildRaceLayout(level_, g_.content, false));
-            raceRouteFuture_ = std::async(std::launch::async, [level = level_, &content = g_.content] { return raceRoute(intendedRoute(level, content)); });
+            raceRouteFuture_ = COSMIC_ASYNC([level = level_, &content = g_.content] { return raceRoute(intendedRoute(level, content)); });
         }
     }
     world_->eventObserver = [this](const std::string& src, const std::string& trig) {
@@ -393,7 +405,7 @@ void GameScene::startChallenge() {
     // computation), off the main thread; practice runs rank nothing.
     if (c.progressAvailable && !opt_.challenge->practice) {
         challengeTrack_.begin(buildRaceLayout(level_, g_.content, false));
-        challengeRouteFuture_ = std::async(std::launch::async, [level = level_, &content = g_.content] { return raceRoute(intendedRoute(level, content)); });
+        challengeRouteFuture_ = COSMIC_ASYNC([level = level_, &content = g_.content] { return raceRoute(intendedRoute(level, content)); });
     }
     // The ghosts chosen before the start (mine, the first of the day): display only.
     if (opt_.ghostsChosen && !opt_.ghosts.empty()) {
@@ -1036,6 +1048,7 @@ void GameScene::restartFrom(int startPosId) {
 
 void GameScene::onExit() {
     perf::setLevel({});
+    for (const char* k : {"mode", "sim_step", "entities"}) diag::clearContext(k);
     // 2.91: an attempt left or restarted: what it crossed whole joins the personal Sum of Best.
     if (!loadFailed_ && world_ && !session_.committed()) {
         const std::vector<uint8_t> replay = attemptReplay();
@@ -1380,6 +1393,11 @@ void GameScene::fixedUpdate(float dt) {
     if (!ended_) recorder_.recordInput(frame);
     if (!ended_ && spectateToken_) g_.spectate.input(spectateToken_, frame);  // the same step, for the friends watching
     worldStill_ = false;
+    // 2.132: the step and its inputs, for the reports (read only).
+    ++diagSteps_;
+    diag::setContext("sim_step", static_cast<int64_t>(diagSteps_));
+    diag::setContext("entities", static_cast<int64_t>(world_->entities().size()));
+    noteInputForReports(diagSteps_, 0, frame);
     stepWorld(*world_, frame, kSimDt);
     if (launch_) {
         launch_->afterStep(*world_);
@@ -1450,6 +1468,9 @@ void GameScene::drawBossArrow(const WorldView& view) {
     // Never over the ghosts' comparison box (under the timer): slid along the border below it.
     if (const Rect& gb = ghostRun_.hudRect(); gb.w > 0.0f && Rect::fromCenter(p, {ui.s(100), ui.s(100)}).intersects(gb))
         p.y = std::min(frame.bottom(), gb.bottom() + ui.s(56));
+    // 2.132: nor over the FPS (slid along the border away from it).
+    if (const Rect& fr = fps_.rect(); fr.w > 0.0f && Rect::fromCenter(p, {ui.s(100), ui.s(100)}).intersects(fr))
+        p.y = fr.center().y > H * 0.5f ? std::min(p.y, fr.y - ui.s(56)) : std::max(p.y, fr.bottom() + ui.s(56));
     float angle = std::atan2(d.y, d.x) * 57.29578f;
     // Blinks (bright 0.32 s, dim 0.18 s) with an additive halo while bright: seen at once.
     bool bright = std::fmod(ui.time(), 0.5f) < 0.32f;
@@ -1499,7 +1520,8 @@ void GameScene::drawPowerNames(const WorldView& view) {
     keepOut.push_back(trainingTagRect_);
     keepOut.insert(keepOut.end(), session_.drawn().begin(), session_.drawn().end());  // 2.91
     if (bannerShown()) keepOut.push_back(trainingBannerRect_);
-    if (opt_.challenge || g_.settings.graphics.showFps) keepOut.push_back({0.0f, ui.screenH() - ui.s(48), ui.screenW() * 0.5f + ui.s(30), ui.s(48)});
+    if (opt_.challenge) keepOut.push_back({0.0f, ui.screenH() - ui.s(48), ui.screenW() * 0.5f + ui.s(30), ui.s(48)});
+    if (!fps_.rect().empty()) keepOut.push_back(fps_.rect());  // 2.132: the FPS
     if (powerLabelsAllowed(ui, *world_, keepOut)) drawPowerLabels(ui, std::move(labels), keepOut);
 }
 
@@ -1539,7 +1561,7 @@ void GameScene::drawEnemyArrows(const WorldView& view) {
         const float bh = ui.s(16) + ui.s(bfs + 18) + ui.s(6);
         l.keepOut.push_back({0.0f, H - bh, W * 0.62f + ui.s(16), bh});
     }
-    if (g_.settings.graphics.showFps) l.keepOut.push_back({0.0f, H - ui.s(48), ui.s(170), ui.s(48)});
+    if (!fps_.rect().empty()) l.keepOut.push_back(fps_.rect());  // 2.132: the FPS
     // A dialogue's box at the bottom (Hud::drawMessages).
     if (messagesVisible(gs))
         for (const WorldMessage& m : world_->messages())
@@ -1833,13 +1855,18 @@ void GameScene::update(float dt) {
     // The pause map: what the camera has shown (display only, outside the simulation).
     if (explored_.cols == 0) explored_.reset(world_->level().bounds);
     explored_.mark(world_->camera().visibleArea(1920, 1080));
+    // 2.132: a task that failed (2.131: its exception reached this thread and closed the game) is reported, the run
+    // goes on without what it made (no progress bar, no race line).
     if (trackFuture_.valid() && trackFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-        routeTrack_ = trackFuture_.get();
-        if (g_.settings.gameplay.progressBar > 0) hud_.setProgressTrack(routeTrack_);
+        if (auto t = task::take(trackFuture_, "le tracé de la progression du niveau")) {
+            routeTrack_ = std::move(*t);
+            if (g_.settings.gameplay.progressBar > 0) hud_.setProgressTrack(routeTrack_);
+        }
     }
-    if (raceRouteFuture_.valid() && raceRouteFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) race_.setRoute(raceRouteFuture_.get());
+    if (raceRouteFuture_.valid() && raceRouteFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
+        if (auto r = task::take(raceRouteFuture_, "le parcours de la course")) race_.setRoute(std::move(*r));
     if (challengeRouteFuture_.valid() && challengeRouteFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
-        challengeTrack_.setRoute(challengeRouteFuture_.get());
+        if (auto r = task::take(challengeRouteFuture_, "le parcours du défi")) challengeTrack_.setRoute(std::move(*r));
     hud_.update(*world_, dt);
     // Collection (display only): trail, victory effect, creatures met.
     {
@@ -2102,11 +2129,14 @@ void GameScene::render(float alpha) {
         avoid.insert(avoid.end(), session_.drawn().begin(), session_.drawn().end());
         if (ghostRun_.active()) avoid.push_back(ghostRun_.hudRect());
         if (bannerShown()) avoid.push_back(trainingBannerRect_);
-        if (opt_.challenge || g_.settings.graphics.showFps) avoid.push_back({0.0f, ui.screenH() - ui.s(48), ui.screenW() * 0.5f + ui.s(30), ui.s(48)});
+        if (opt_.challenge) avoid.push_back({0.0f, ui.screenH() - ui.s(48), ui.screenW() * 0.5f + ui.s(30), ui.s(48)});
+        if (!fps_.rect().empty()) avoid.push_back(fps_.rect());  // 2.132: the FPS (its place of the last frame)
         hud_.setWorldLabelAvoid(std::move(avoid));
     }
     // A challenge has its own rules: the level's record is no reference for it.
     hud_.render(g_.ui, *world_, view, opt_.challenge ? nullptr : g_.records.get(levelId_), g_.settings.gameplay);
+    // 2.132: the FPS, placed off the HUD and the banners that stay (what moves keeps off it below).
+    fps_.layout(g_.ui, g_.settings.graphics.showFps, fpsTaken());
     // The ghosts' HUD: not under the results screen (nor under its notifications).
     if (ghostRun_.active() && !world_->cinematic().active() && world_->state() != WorldState::Intro && (!ended_ || opt_.training)) {
         const GameplaySettings& gs = g_.settings.gameplay;
@@ -2126,6 +2156,7 @@ void GameScene::render(float alpha) {
         for (const Hud::BossTag& t : hud_.bossTags()) keepOut.push_back(t.box);          // 2.129: the bosses' floating bars
         // Nor under the arrows towards the enemies out of view (2.52, their places of the previous frame).
         keepOut.insert(keepOut.end(), enemyArrowAreas_.begin(), enemyArrowAreas_.end());
+        if (!fps_.rect().empty()) keepOut.push_back(fps_.rect());  // 2.132
         Hud::Place sp = hud_.place(g_.ui, *world_, gs, HudElement::Splits);
         ghostRun_.drawHud(g_.ui, view, hud_.area(g_.ui, *world_, HudElement::Splits, sp), sp.k, hudVisible(gs, HudElement::Splits), keepOut.data(),
                           static_cast<int>(keepOut.size()), hud_.opacity(HudElement::Splits));
@@ -2174,13 +2205,35 @@ void GameScene::render(float alpha) {
             keep.push_back({0.0f, g_.ui.screenH() - g_.ui.s(16) - g_.ui.s(bfs + 18) * 2.0f, g_.ui.screenW() * 0.62f + g_.ui.s(16),
                             g_.ui.s(16) + g_.ui.s(bfs + 18) * 2.0f});
         }
+        if (!fps_.rect().empty()) keep.push_back(fps_.rect());  // 2.132
         if (!world_->cinematic().active() && world_->state() != WorldState::Intro) session_.drawHud(g_.ui, *world_, view, std::move(keep));
     }
-    if (g_.settings.graphics.showFps) {
-        char buf[32];
-        std::snprintf(buf, sizeof(buf), "%.0f FPS", g_.app.fps());
-        g_.ui.label(buf, {g_.ui.s(12), g_.ui.screenH() - g_.ui.s(30)}, 18, g_.ui.theme().textDim);
+    fps_.draw(g_.ui);  // 2.132: last, over everything
+}
+
+std::vector<Rect> GameScene::fpsTaken() {
+    // What stays on screen: the HUD's blocks where they are placed (and where they were drawn), the ghosts'
+    // box, the training's tag and references, the banners at the bottom left (training, practice, challenge).
+    UIContext& ui = g_.ui;
+    std::vector<Rect> t;
+    const GameplaySettings& gs = g_.settings.gameplay;
+    for (int e = 0; e < kHudElements; ++e) {
+        auto el = static_cast<HudElement>(e);
+        if (!hudVisible(gs, el)) continue;
+        const Rect a = hud_.area(ui, *world_, el, hud_.place(ui, *world_, gs, el));
+        if (a.w > 0.0f && a.h > 0.0f) t.push_back(a);
     }
+    for (int k = 0; k < Hud::kFadeBlocks; ++k) t.push_back(hud_.drawn(k));
+    if (ghostRun_.active()) t.push_back(ghostRun_.hudRect());
+    t.push_back(trainingTagRect_);
+    t.push_back(trainingRefsRect_);
+    if (opt_.training || opt_.bossTraining || world_->practiceRespawn() || opt_.challenge) {
+        const float bfs = std::max(15.0f, 11.5f / ui.s(1.0f));  // the banners' text (drawTrainingBanner)
+        const float lines = opt_.training ? 2.0f : 1.0f;        // a section training: its keys above its tag
+        const float bh = ui.s(16) + ui.s(bfs + 18) * lines + ui.s(6);
+        t.push_back({0.0f, ui.screenH() - bh, ui.screenW() * 0.62f + ui.s(16), bh});
+    }
+    return t;
 }
 
 void GameScene::drawTutorialWorld(const WorldView& view, float /*alpha*/) {

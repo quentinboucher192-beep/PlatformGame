@@ -8,6 +8,7 @@
 #include <cstdio>
 
 #include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
 #include "game/content/CreaturePlaces.h"
@@ -265,7 +266,7 @@ const ReadLevel* LevelArt::readyRead(const std::string& id) const {
 const LevelInfo* LevelArt::info(const std::string& levelId) {
     if (levelId.empty()) return nullptr;
     if (!reads_.count(levelId))
-        reads_.emplace(levelId, std::async(std::launch::async, [&content = g_.content, levelId] { return readLevel(content, levelId); }).share());
+        reads_.emplace(levelId, COSMIC_ASYNC([&content = g_.content, levelId] { return readLevel(content, levelId); }).share());
     const ReadLevel* r = readyRead(levelId);
     return r ? &r->info : nullptr;
 }

@@ -7,9 +7,13 @@
 #include <optional>
 #include <typeinfo>
 
+#include "engine/core/DiagState.h"
+#include "engine/core/I18n.h"
 #include "engine/core/Log.h"
 #include "engine/core/Paths.h"
 #include "engine/core/Perf.h"
+#include "engine/core/ReportExtras.h"
+#include "engine/core/SystemStats.h"
 
 namespace cosmic {
 
@@ -290,9 +294,48 @@ void Application::run() {
         }
 
         renderFrame(alpha);
+        if (const uint64_t t = SDL_GetTicksNS(); t - diagAtNs_ >= 1'000'000'000ull) {
+            diagAtNs_ = t;
+            publishDiagnostics();
+        }
         ++frame_;
         if (maxFrames > 0 && frame_ >= static_cast<uint64_t>(maxFrames)) running_ = false;
         if (!config_.headless) paceFrame();
+    }
+}
+
+void Application::publishDiagnostics() {
+    // What the reports tell of the game's budgets (docs/PERFORMANCE.md « Ce qu'un rapport contient »): kept in the
+    // context's fixed slots, read by a crash handler, the watchdog or a report without asking this thread.
+    const ResourceManager::Budget b = resources_.budget(4);
+    diag::setContext("textures", static_cast<int64_t>(b.textures));
+    diag::setContext("texture_mb", static_cast<int64_t>(b.textureBytes >> 20));
+    diag::setContext("animations", static_cast<int64_t>(b.animations));
+    diag::setContext("sounds", static_cast<int64_t>(audio_.cachedSounds()));
+    diag::setContext("draw_calls", renderer_.drawCallsLastFrame());
+    diag::setContext("fps", static_cast<int64_t>(fps_ + 0.5f));
+    std::string top;
+    for (const ResourceManager::Budget::Item& i : b.biggest) {
+        const std::string item = i.name + " " + std::to_string(i.w) + "x" + std::to_string(i.h);
+        if (top.size() + item.size() + 2 > 110) break;  // whole names only (a slot holds 111 characters)
+        top += (top.empty() ? "" : ", ") + item;
+    }
+    diag::setContext("top_textures", top);
+    diag::setContext("settings", "fps_limit=" + std::to_string(fpsLimit_) + " fullscreen=" + (fullscreen_ ? "1" : "0") +
+                                     " window=" + std::to_string(renderer_.width()) + "x" + std::to_string(renderer_.height()) +
+                                     " lang=" + (i18n::language() == Language::English ? "en" : "fr"));
+    const sysinfo::Memory m = sysinfo::memory();
+    if (m.valid) {
+        diag::setContext("mem_working_mb", static_cast<int64_t>(m.workingSet >> 20));
+        diag::setContext("mem_commit_mb", static_cast<int64_t>(m.commit >> 20));
+        diag::setContext("mem_free_mb", static_cast<int64_t>(m.availPhys >> 20));
+    }
+    // The memory's history (each report shows it): every five minutes of the session.
+    const uint64_t now = SDL_GetTicksNS();
+    if (memoryNotedNs_ == 0) memoryNotedNs_ = now;
+    if (now - memoryNotedNs_ >= 300'000'000'000ull) {
+        memoryNotedNs_ = now;
+        reports::noteMemory("périodique");
     }
 }
 

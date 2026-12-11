@@ -5,6 +5,7 @@
 #include <cmath>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/Tasks.h"
 #include "engine/input/InputManager.h"
 #include "game/GameServices.h"
 #include "game/gameplay/GameWorld.h"
@@ -61,12 +62,15 @@ void TrainingSession::begin(GameServices& g, const LevelData& level, Setup s) {
     if (auto r = g.bests.route(s_.levelKey)) route_ = *r;
     sobAtStart_ = s_.levelKey.empty() ? -1.0f : g.bests.sob(s_.levelKey);
     // The route of the level (the checkpoints' order, where a StartPos lies): off the main thread.
-    trackFuture_ = std::async(std::launch::async, [l = level, &content = g.content] { return buildProgressTrack(l, content); });
+    trackFuture_ = COSMIC_ASYNC([l = level, &content = g.content] { return buildProgressTrack(l, content); });
 }
 
 void TrainingSession::collectTrack() {
     if (!trackFuture_.valid() || trackFuture_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
-    track_ = trackFuture_.get();
+    // 2.132: a failed task reported; the training goes on without the route (resolve() judges without it).
+    auto t = task::take(trackFuture_, "le tracé de la progression du niveau");
+    if (!t) return;
+    track_ = std::move(*t);
     if (!track_.valid() || !level_) return;
     std::vector<std::pair<float, std::string>> cps;
     for (const LevelObject& o : level_->objects)

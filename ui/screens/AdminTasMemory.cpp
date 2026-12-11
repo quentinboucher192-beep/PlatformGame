@@ -30,6 +30,7 @@
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
 #include "engine/input/InputManager.h"
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
@@ -249,21 +250,21 @@ void AdminTas::pollMemory() {
         } else if (!memoryLoaded_ || t != memoryTime_ || size != memorySize_) {
             memoryTime_ = t;
             memorySize_ = size;
-            memoryRead_ = std::async(std::launch::async, [file] {
+            memoryRead_ = COSMIC_ASYNC([file] {
                 const auto text = FileUtil::readText(file);
                 return text ? tasMemoryParse(*text) : std::vector<TasMemoryRecord>{};
             });
         }
     }
     if (!commentsLoaded_ && !commentsRead_.valid())
-        commentsRead_ = std::async(std::launch::async, [file = Paths::userDir() / "tas" / "memory_comments.json"] {
+        commentsRead_ = COSMIC_ASYNC([file = Paths::userDir() / "tas" / "memory_comments.json"] {
             const auto text = FileUtil::readText(file);
             return text ? tasMemoryCommentsParse(*text) : TasMemoryComments{};
         });
     // The runs « améliorable » once the memory and the pairs are known (their replays read on a thread).
     if (improvableStale_ && scanned_ && memoryLoaded_ && !previewMemory_ && !improvableRead_.valid()) {
         improvableStale_ = false;
-        improvableRead_ = std::async(std::launch::async, [mem = memory_, pairs = local_] { return scanImprovable(mem, pairs); });
+        improvableRead_ = COSMIC_ASYNC([mem = memory_, pairs = local_] { return scanImprovable(mem, pairs); });
     }
 }
 
@@ -302,7 +303,7 @@ bool AdminTas::forgetConfig(const TasMemoryRecord& e, std::string* why) {
     // The file of this computer, written on a thread (the entry taken out of the list at once).
     if (memoryWrite_.valid()) memoryWrite_.wait();
     const uint64_t key = e.key;
-    memoryWrite_ = std::async(std::launch::async, [file = TasTraining::memoryFile(), key] {
+    memoryWrite_ = COSMIC_ASYNC([file = TasTraining::memoryFile(), key] {
         const auto text = FileUtil::readText(file);
         if (!text) return false;
         Json j = Json::parse(*text, nullptr, false);
@@ -345,7 +346,7 @@ bool AdminTas::retryUsage(const TasMemoryRecord& e, const TasMemoryUsage& u, std
     const uint64_t key = e.key;
     const std::string level = u.level, cat = categoryId(u.category);
     const int frame = u.frame;
-    memoryWrite_ = std::async(std::launch::async, [file = TasTraining::memoryFile(), key, level, cat, frame] {
+    memoryWrite_ = COSMIC_ASYNC([file = TasTraining::memoryFile(), key, level, cat, frame] {
         const auto text = FileUtil::readText(file);
         if (!text) return false;
         Json j = Json::parse(*text, nullptr, false);
@@ -980,7 +981,7 @@ void AdminTas::drawClip(const TasMemoryRecord& e, const Rect& r) {
             clip_->state = 1;
             const fs::path file = tasMemoryRunFile(TasTraining::memoryFile(), e.runHash);
             const ContentDatabase* content = &g_.content;
-            clip_->reading = std::async(std::launch::async, [file, content, levelId = e.level] {
+            clip_->reading = COSMIC_ASYNC([file, content, levelId = e.level] {
                 ClipView::Loaded L;
                 L.replay = GhostStore::loadReplay(file, &L.error);
                 if (L.replay) L.level = content->loadLevel(levelId);

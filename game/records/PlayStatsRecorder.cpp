@@ -6,6 +6,7 @@
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
 #include "game/content/ContentDatabase.h"
 #include "game/enemies/Enemy.h"
 #include "game/gameplay/GameWorld.h"
@@ -456,7 +457,7 @@ std::unique_ptr<PlayStatsRecorder> PlayStatsStore::beginRun(GameWorld& w, const 
     auto r = std::make_unique<PlayStatsRecorder>(*this, w, run.levelId, name,
                                                  training ? PlayStatsRecorder::Kind::Training : PlayStatsRecorder::Kind::Counted);
     if (!training && run.level)
-        r->setRouteFuture(std::async(std::launch::async, [l = *run.level, &content] { return buildProgressTrack(l, content); }));
+        r->setRouteFuture(COSMIC_ASYNC([l = *run.level, &content] { return buildProgressTrack(l, content); }));
     if (!training && run.classic) r->setClassic(run.levelVersion);
     if (training && run.trainingSegments) r->setTrainingSegments(run.levelVersion);
     w.listener = r.get();

@@ -10,6 +10,7 @@
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Paths.h"
+#include "engine/core/Tasks.h"
 #include "game/GameServices.h"
 #include "game/online/OnlineSession.h"
 #include "packaging/Sha256.h"
@@ -138,7 +139,7 @@ void AdminBackups::startDownload() {
                                 }
                                 downloadStep_ = 4;
                                 auto data = std::make_shared<std::string>(r.body);
-                                writing_ = std::async(std::launch::async, [path, data] {
+                                writing_ = COSMIC_ASYNC([path, data] {
                                     std::ofstream f(Paths::fromUtf8(path), std::ios::binary | std::ios::trunc);
                                     f.write(data->data(), static_cast<std::streamsize>(data->size()));
                                     return static_cast<bool>(f);
@@ -155,7 +156,7 @@ void AdminBackups::startImport(const std::string& path) {
     importStep_ = 2;
     progress_ = 0.0;
     stepText_ = "Calcul de l'empreinte du fichier…";
-    hashing_ = std::async(std::launch::async, [path]() -> std::pair<int64_t, std::string> {
+    hashing_ = COSMIC_ASYNC([path]() -> std::pair<int64_t, std::string> {
         std::ifstream f(Paths::fromUtf8(path), std::ios::binary);
         if (!f) return {-1, {}};
         Sha256 h;

@@ -9,6 +9,7 @@
 #include <queue>
 #include <utility>
 
+#include "engine/core/Tasks.h"
 #include "engine/physics/PhysicsWorld.h"
 #include "game/content/ContentDatabase.h"
 #include "game/gameplay/GameWorld.h"
@@ -311,7 +312,7 @@ NavGraph::Ticket NavGraph::request(const GameWorld& w, const std::string& period
                 return t;
             }
     }
-    t.future = std::async(std::launch::async, [snap]() -> std::shared_ptr<const NavGraph> {
+    t.future = COSMIC_ASYNC([snap]() -> std::shared_ptr<const NavGraph> {
                    auto g = std::make_shared<NavGraph>();
                    g->build(*snap);
                    return g;

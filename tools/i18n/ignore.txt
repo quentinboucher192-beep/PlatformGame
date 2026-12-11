@@ -511,3 +511,47 @@ performance
 signal
 {:.{0}f}
 Écran : %.*s
+# Rapports de débogage (engine/core/StackTrace.cpp, SystemStats.cpp, Tasks.cpp, ReportExtras.cpp, Application.cpp) : fonctions Windows, clés de /proc, compilateurs, réglages et marques des secrets retirés, jamais traduits
+.?AVexception@std@@
+? signed_in
+Clang {0}
+CreateDXGIFactory1
+CreateFile
+Debug
+GCC {0}.{1}
+GNU
+GetFileVersionInfoSizeW
+GetFileVersionInfoW
+GetLastError
+GetThreadDescription
+K32GetProcessMemoryInfo
+MSVC {0}
+MemAvailable
+MemTotal
+MiniDumpWriteDump
+RSDS
+Release
+SwapFree
+SwapTotal
+VerQueryValueW
+VmData
+VmHWM
+VmRSS
+VmSize
+[adresse IP]
+[courriel]
+[retiré]
+build
+const char*
+debug
+fps_limit={0} fullscreen=0 window={1}x{2} lang=en
+fps_limit={0} fullscreen=0 window={1}x{2} lang=fr
+fps_limit={0} fullscreen=1 window={1}x{2} lang=en
+fps_limit={0} fullscreen=1 window={1}x{2} lang=fr
+guid
+log
+modules
+pdb
+solo
+textures
+{0}\n## JSON\n\n```json\n{1}\n```

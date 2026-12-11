@@ -156,6 +156,9 @@ private:
     FramePacer pacer_;
     /// The end of a frame: waits for the cap's deadline (sleeping, then precisely), if any.
     void paceFrame();
+    /// 2.132: once a second, what the reports tell of the game's resources and memory (DiagState.h).
+    void publishDiagnostics();
+    uint64_t diagAtNs_ = 0, memoryNotedNs_ = 0;
 };
 
 }  // namespace cosmic

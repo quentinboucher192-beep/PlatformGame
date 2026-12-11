@@ -128,6 +128,7 @@
 #include <vector>
 
 #include "engine/core/Application.h"
+#include "engine/core/DiagState.h"
 #include "engine/core/Diagnostics.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
@@ -603,6 +604,9 @@ int main(int argc, char** argv) {
         sys.ramMb = SDL_GetSystemRAM();
         sys.fpsLimit = cfg.fpsLimit;
         diag::describeSystem(sys);
+        // 2.132: the rules of the simulation this build plays by (a report tells which runs it can replay).
+        diag::setContext("sim_version", static_cast<int64_t>(kSimulationVersion));
+        diag::setContext("ranking_generation", static_cast<int64_t>(kRankingGeneration));
     }
     GameServices game(app);
     game.loadAll();
@@ -739,6 +743,13 @@ int main(int argc, char** argv) {
         game.ratings.poll();
         game.news.poll(game.content, game.records, COSMIC_VERSION_STRING);
         game.online.update(dt);
+        // 2.132: the state of Cosmic Online for the reports, once a second (DiagState.h; no account name, no address).
+        if (static uint64_t onlineAt = 0; SDL_GetTicksNS() - onlineAt >= 1'000'000'000ull) {
+            onlineAt = SDL_GetTicksNS();
+            static constexpr const char* kStates[] = {"disabled", "not_configured", "unsupported", "idle", "connecting", "online", "offline"};
+            const int s = static_cast<int>(game.online.state());
+            diag::setContext("online", std::string(s >= 0 && s < 7 ? kStates[s] : "?") + (game.online.loggedIn() ? " signed_in" : ""));
+        }
         game.updateProgressCopy(dt);  // 2.47: copies of the progression
         game.replayDownloads.update();
         game.challenges.update(dt);

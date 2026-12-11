@@ -15,7 +15,9 @@
 #include <set>
 #include <thread>
 
+#include "engine/core/DiagState.h"
 #include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
 #include "engine/input/InputScript.h"
 #include "engine/input/LocalPad.h"
 #include "game/GameServices.h"
@@ -23,6 +25,7 @@
 #include "game/gameplay/GameRenderer.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/Hud.h"
+#include "game/gameplay/InputReport.h"
 #include "game/levels/LevelAnalyzer.h"
 #include "game/online/LevelFingerprint.h"
 #include "game/online/Replay.h"
@@ -37,6 +40,7 @@
 #include "ui/screens/PauseMenu.h"
 #include "ui/screens/PowerChoiceScene.h"
 #include "ui/widgets/CosmicStyle2.h"
+#include "ui/widgets/FpsPill.h"
 #include "ui/widgets/PowerLabels.h"
 #include "ui/screens/Navigation.h"
 
@@ -133,6 +137,10 @@ public:
     }
 
     void onEnter() override {
+        // 2.132: what the reports tell of this run (DiagState.h).
+        diag::setContext("mode", setup_.mode == CoopSetup::Mode::SamePc ? "coop_same_pc" : "coop_online");
+        diag::setContext("players", static_cast<int64_t>(setup_.seats.size()));
+        diag::setContext("sim_step", int64_t{0});
         ResourceManager& res = g_.app.resources();
         auto lvl = g_.content.loadLevel(setup_.levelId, &loadError_);
         if (!lvl || setup_.seats.size() < 2) {
@@ -197,12 +205,12 @@ public:
             renderer_.setOutlineOpaque(setup_.mode == CoopSetup::Mode::SamePc);
         }
         // The route: the progress bar's (when shown) and, 2.113, the pause's « Parcours » (always).
-        trackFuture_ = std::async(std::launch::async, [level = level_, &content = g_.content] { return buildProgressTrack(level, content); });
+        trackFuture_ = COSMIC_ASYNC([level = level_, &content = g_.content] { return buildProgressTrack(level, content); });
         // The progress of the attempt (the course à la vérification counts the most advanced player).
         RaceLayout layout = buildRaceLayout(level_, g_.content, false);
         trackers_.resize(static_cast<size_t>(n));
         for (auto& t : trackers_) t.begin(layout);
-        routeFuture_ = std::async(std::launch::async, [level = level_, &content = g_.content] { return raceRoute(intendedRoute(level, content)); });
+        routeFuture_ = COSMIC_ASYNC([level = level_, &content = g_.content] { return raceRoute(intendedRoute(level, content)); });
         // The other local players' gamepads: theirs only.
         std::vector<SDL_JoystickID> reserved;
         pads_.resize(static_cast<size_t>(n));
@@ -319,6 +327,7 @@ public:
     }
 
     void onExit() override {
+        for (const char* k : {"mode", "players", "sim_step", "entities"}) diag::clearContext(k);
         releaseInput();
         g_.app.input().clearPowerSlotKeys();
         if (mounted_) g_.app.resources().popMount();
@@ -410,6 +419,10 @@ public:
     }
 
     void step(const std::vector<InputFrame>& team) {
+        // 2.132: the step and its inputs, for the reports (read only).
+        diag::setContext("sim_step", static_cast<int64_t>(tick_));
+        diag::setContext("entities", static_cast<int64_t>(world_->entities().size()));
+        for (size_t i = 0; i < team.size(); ++i) noteInputForReports(tick_, static_cast<int>(i), team[i]);
         recorder_.recordTeamInputs(team.data(), static_cast<int>(team.size()));
         stepTeam(*world_, team.data(), static_cast<int>(team.size()), kSimDt);
         ++tick_;
@@ -587,12 +600,15 @@ public:
         world_->update(dt);
         hud_.update(*world_, dt);
         if (trackFuture_.valid() && trackFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-            routeTrack_ = trackFuture_.get();
-            if (g_.settings.gameplay.progressBar > 0) hud_.setProgressTrack(routeTrack_);
+            // 2.132: a failed task reported, the run goes on without its progress bar.
+            if (auto t = task::take(trackFuture_, "le tracé de la progression du niveau")) {
+                routeTrack_ = std::move(*t);
+                if (g_.settings.gameplay.progressBar > 0) hud_.setProgressTrack(routeTrack_);
+            }
         }
         if (routeFuture_.valid() && routeFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-            auto route = routeFuture_.get();
-            for (auto& t : trackers_) t.setRoute(route);
+            if (auto route = task::take(routeFuture_, "le parcours de la course"))
+                for (auto& t : trackers_) t.setRoute(*route);
         }
         syncPowerKeys();
         // The team panel's network lines.
@@ -879,8 +895,9 @@ public:
         // 2.77.2: no player of this computer still plays (one of them down, waiting): a light filter.
         const int down = downSeat();
         if (down >= 0 && !ended_ && !playingHere()) downed::drawFilter(r, ui.screenW(), ui.screenH());
-        hud_.setWorldLabelAvoid({lastBanner_, lastWaitPanel_});  // 2.129: the bosses' floating bars keep off them (last frame)
+        hud_.setWorldLabelAvoid({lastBanner_, lastWaitPanel_, fps_.rect()});  // 2.129: the bosses' floating bars keep off them (last frame)
         hud_.render(ui, *world_, view, nullptr, g_.settings.gameplay);
+        fps_.layout(ui, g_.settings.graphics.showFps, fpsTaken());  // 2.132: off the HUD; the banners and the names keep off it
         Rect banner, waitPanel;
         if (down >= 0 && !ended_ && !paused_ && !choiceOpen_ && !unplug_.paused()) banner = drawDowned(down);
         if (!ended_ && !paused_ && !choiceOpen_ && !unplug_.paused()) waitPanel = drawPassageWait(banner);
@@ -894,6 +911,7 @@ public:
             for (const Hud::BossTag& t : hud_.bossTags()) keepOut.push_back(t.box);  // 2.129: the bosses' floating bars
             if (powerLabelsAllowed(ui, *world_, keepOut)) drawPowerLabels(ui, powerLabels(ui, *world_, view, false), keepOut);
         }
+        fps_.draw(ui);  // 2.132: over the game, under the pause and the end
         if (unplug_.paused() && !ended_) {
             drawUnplug();
             return;
@@ -954,6 +972,24 @@ public:
         std::vector<Rect> taken;
         if (!hud_.teamPanelRect().empty()) taken.push_back(hud_.teamPanelRect());
         taken.insert(taken.end(), hud_.teamArrowRects().begin(), hud_.teamArrowRects().end());  // 2.131
+        for (int k = 0; k < Hud::kFadeBlocks; ++k)
+            if (!hud_.drawn(k).empty()) taken.push_back(hud_.drawn(k));
+        if (!fps_.rect().empty()) taken.push_back(fps_.rect());  // 2.132: the FPS
+        return taken;
+    }
+
+    /// 2.132: what the FPS keeps off: the HUD's blocks where they are placed and where they were drawn, the team's panel.
+    std::vector<Rect> fpsTaken() {
+        UIContext& ui = g_.ui;
+        std::vector<Rect> taken;
+        const GameplaySettings& gs = g_.settings.gameplay;
+        for (int e = 0; e < kHudElements; ++e) {
+            auto el = static_cast<HudElement>(e);
+            if (!hudVisible(gs, el)) continue;
+            const Rect a = hud_.area(ui, *world_, el, hud_.place(ui, *world_, gs, el));
+            if (a.w > 0.0f && a.h > 0.0f) taken.push_back(a);
+        }
+        if (!hud_.teamPanelRect().empty()) taken.push_back(hud_.teamPanelRect());
         for (int k = 0; k < Hud::kFadeBlocks; ++k)
             if (!hud_.drawn(k).empty()) taken.push_back(hud_.drawn(k));
         return taken;
@@ -1454,6 +1490,7 @@ public:
     std::unique_ptr<GameWorld> world_;
     GameRenderer renderer_;
     Hud hud_;
+    FpsPill fps_;  // 2.132: « Afficher les FPS »
     std::vector<TexturePtr> suits_;
     std::vector<std::unique_ptr<LocalPad>> pads_;
     std::vector<InputScript> scripts_;  // 2.70: a capture's seats (docs/BUILDING.md)

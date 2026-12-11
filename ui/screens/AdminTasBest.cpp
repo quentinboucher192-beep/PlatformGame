@@ -20,6 +20,7 @@
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
+#include "engine/core/Tasks.h"
 #include "engine/input/InputManager.h"
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
@@ -265,7 +266,7 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
             const ContentDatabase* content = &g_.content;
             std::optional<TasProgress> live;
             if (running) live = *running;
-            B.reading = std::async(std::launch::async, [content, level = row.local.levelId, cat = row.local.category, hash = row.local.hash, n = nCp + 1,
+            B.reading = COSMIC_ASYNC([content, level = row.local.levelId, cat = row.local.category, hash = row.local.hash, n = nCp + 1,
                                                         live = std::move(live)]() mutable { return loadBest(content, level, cat, hash, n, std::move(live)); });
         } else {
             B.loaded = true;  // (no version of the level known here: nothing to compare)

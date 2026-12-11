@@ -6,6 +6,7 @@
 #include <mutex>
 #include <set>
 
+#include "engine/core/Tasks.h"
 #include "game/content/ContentDatabase.h"
 #include "game/gameplay/LevelProgress.h"
 #include "game/progression/Progression.h"
@@ -178,7 +179,7 @@ std::shared_ptr<const CreatureAtlas> officialCreatureAtlas(const ContentDatabase
         // The worker reads its own copy: the content may be reloaded meanwhile, the screen
         // that asked may be gone.
         auto copy = std::make_shared<const ContentDatabase>(content);
-        job = std::async(std::launch::async, [copy] {
+        job = COSMIC_ASYNC([copy] {
                   CreatureScanOptions opt;
                   opt.routes = true;
                   opt.officialOnly = true;

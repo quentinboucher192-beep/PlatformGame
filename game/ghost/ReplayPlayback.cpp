@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <chrono>
 
+#include "engine/core/Tasks.h"
 #include "game/gameplay/InputFrame.h"
 
 namespace cosmic {
@@ -120,7 +121,7 @@ void ReplayPlayback::seekTick(uint32_t tick) {
             if (shown_ && main_.world->offstage()) main_.world->setOffstage(false);  // a copy loaded out of sight, shown now
         } else if (options_.backgroundSpares) {
             // 2.126: loaded again by a thread of its own; the world shown stays until it is there (advance()).
-            mainJob_ = std::async(std::launch::async, [this] { return makeRun(true); });
+            mainJob_ = COSMIC_ASYNC([this] { return makeRun(true); });
             mode_ = Mode::Tick;
             targetTick_ = tick;
             fromTick_ = 0;
@@ -255,7 +256,7 @@ void ReplayPlayback::maintain(int budget) {
             // Played there up to about the place it will take (the main thread then only adds what was played meanwhile).
             const uint32_t lag = kLags[std::min(spares_.size(), kLags.size() - 1)];
             const uint32_t target = now > lag ? now - lag : 0u;
-            spareJob_ = std::async(std::launch::async, [this, target] {
+            spareJob_ = COSMIC_ASYNC([this, target] {
                 Run r = makeRun(true);
                 while (r.sim->tick() < target && !stopping_.load())
                     if (!r.sim->step()) break;

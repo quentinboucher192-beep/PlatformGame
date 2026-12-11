@@ -58,6 +58,18 @@ public:
 
     void clearCaches();
     size_t textureCount() const { return textures_.size(); }
+    /// 2.132 (the reports, docs/PERFORMANCE.md): what the caches hold now — the textures, their pixels
+    /// (width × height × 4: about what the graphics card keeps), the largest ones, the animations.
+    struct Budget {
+        size_t textures = 0, animations = 0;
+        uint64_t textureBytes = 0;
+        struct Item {
+            std::string name;
+            int w = 0, h = 0;
+        };
+        std::vector<Item> biggest;  // largest first
+    };
+    Budget budget(size_t top = 4) const;
 
     /// 2.62: a simulation stepped by another thread (a team's catch-up after a reconnection,
     /// docs/COOP.md) may ask for resources: the caches and the mounts are guarded, and a texture

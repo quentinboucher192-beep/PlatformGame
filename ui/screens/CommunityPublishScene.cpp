@@ -11,6 +11,7 @@
 #include <future>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/Tasks.h"
 #include "game/GameServices.h"
 #include "game/online/LevelFingerprint.h"
 #include "game/race/Race.h"
@@ -184,7 +185,7 @@ private:
         // (A computation still running is kept: replacing it would wait for it here.)
         if (level_->extreme && !raceFuture_.valid()) {
             race_.reset();
-            raceFuture_ = std::async(std::launch::async, [level = *level_, &content = g_.content] { return buildRaceLayout(level, content, true); });
+            raceFuture_ = COSMIC_ASYNC([level = *level_, &content = g_.content] { return buildRaceLayout(level, content, true); });
         }
         const Json& c = level_->metadata.value("community", Json::object());
         communityId_ = jstr(c, "id");

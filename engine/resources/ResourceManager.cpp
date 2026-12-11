@@ -2,6 +2,7 @@
 
 #include <SDL3_image/SDL_image.h>
 
+#include <algorithm>
 #include <iterator>
 #include <system_error>
 
@@ -304,6 +305,27 @@ void ResourceManager::sustainLoop(const std::string& key, const std::string& rel
     if (!audio_ || rel.empty()) return;
     std::string p = soundPath(rel);
     if (!p.empty()) audio_->sustainLoop(key, p, volume);
+}
+
+ResourceManager::Budget ResourceManager::budget(size_t top) const {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    Budget b;
+    b.textures = textures_.size();
+    b.animations = animations_.size();
+    for (const auto& [name, t] : textures_) {
+        if (!t) continue;
+        const uint64_t bytes = static_cast<uint64_t>(t->width()) * static_cast<uint64_t>(t->height()) * 4u;
+        b.textureBytes += bytes;
+        if (top == 0) continue;
+        // The `top` largest, kept sorted (a few entries: an insertion).
+        auto at = std::find_if(b.biggest.begin(), b.biggest.end(), [&](const Budget::Item& i) {
+            return static_cast<uint64_t>(i.w) * static_cast<uint64_t>(i.h) * 4u < bytes;
+        });
+        if (at == b.biggest.end() && b.biggest.size() >= top) continue;
+        b.biggest.insert(at, {name, t->width(), t->height()});
+        if (b.biggest.size() > top) b.biggest.pop_back();
+    }
+    return b;
 }
 
 void ResourceManager::clearCaches() {

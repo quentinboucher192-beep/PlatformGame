@@ -1,6 +1,7 @@
 #include "engine/core/Log.h"
 
 #include "engine/core/ArenaHeap.h"
+#include "engine/core/DiagState.h"
 
 #include <chrono>
 #include <cstdio>
@@ -68,6 +69,7 @@ void Log::write(LogLevel level, std::string_view message) {
         if (level >= LogLevel::Warning) g_file.flush();
     }
     g_recent.push_back({level, std::string(message)});
+    diag::noteLogLine(static_cast<int>(level), line);  // 2.132: the last lines, for a crash report (no lock to read them)
     while (g_recent.size() > kMaxRecent) g_recent.pop_front();
 }
 

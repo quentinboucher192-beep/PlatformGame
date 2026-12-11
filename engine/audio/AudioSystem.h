@@ -87,6 +87,8 @@ public:
 
     /// Releases cached sounds that are no longer playing.
     void clearCache();
+    /// 2.132 (the reports): the sounds loaded in memory now.
+    size_t cachedSounds() const { return cache_.size(); }
 
 private:
     struct MusicTrack {

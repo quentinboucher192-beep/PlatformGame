@@ -12,6 +12,7 @@
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Json.h"
+#include "engine/core/Tasks.h"
 #include "engine/rendering/Renderer.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/content/ContentDatabase.h"
@@ -235,7 +236,7 @@ void PlanetScenery::start(const ContentDatabase& content) {
         ids_.push_back(p->id);
         files.push_back(levels.empty() ? fs::path() : levels.front()->path);
     }
-    loading_ = std::async(std::launch::async, [files] {
+    loading_ = COSMIC_ASYNC([files] {
         std::vector<Layers> out;
         for (const auto& f : files) {
             Layers layers;

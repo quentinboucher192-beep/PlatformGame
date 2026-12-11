@@ -26,6 +26,7 @@
 #include <map>
 #include <memory>
 
+#include "engine/core/DiagState.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "game/GameServices.h"
@@ -41,6 +42,7 @@
 #include "ui/screens/LoadingScreen.h"
 #include "ui/screens/Navigation.h"
 #include "ui/screens/TasUi.h"
+#include "ui/widgets/FpsPill.h"
 
 namespace cosmic {
 
@@ -98,6 +100,7 @@ public:
     SobMontageScene(GameServices& g, SobMontageRequest req) : g_(g), req_(std::move(req)) {}
 
     void onEnter() override {
+        diag::setContext("mode", "sob_montage");  // 2.132: for the reports (DiagState.h)
         g_.ui.setFocus("montage/play");
         const LevelEntry* entry = g_.content.level(req_.levelId);
         if (!entry) return fail("Ce niveau n'est pas installé dans votre jeu.");
@@ -149,6 +152,7 @@ public:
     }
 
     void onExit() override {
+        diag::clearContext("mode");
         // The workers stopped and the worlds dropped before the level's folder is unmounted.
         load_.cancel();
         opening_.reset();
@@ -247,11 +251,18 @@ public:
             else drawGameHud(view);
         }
         drawChrono();
+        {
+            // 2.132: the FPS, off the timeline, the chrono and the HUD (not over the cards between the segments).
+            std::vector<Rect> taken{stripRect_, chronoRect_};
+            for (int k = 0; k < Hud::kFadeBlocks; ++k) taken.push_back(hud_.drawn(k));
+            fps_.layout(ui, g_.settings.graphics.showFps && phase_ != Phase::Card && phase_ != Phase::Done, taken);
+        }
         if (phase_ == Phase::Card) drawCard();
         else if (phase_ == Phase::Done) drawEnd();
         else if (preparing) drawSeeking();
         if (bannerT_ > 0.0f && (phase_ == Phase::Playing || preparing)) drawBanner();
         drawStrip();
+        fps_.draw(ui);  // 2.132: last
         handleShortcuts();
         ui.end();
     }
@@ -783,6 +794,7 @@ private:
     uint32_t gen_ = 0;
     std::unique_ptr<GameRenderer> renderer_;  // prepared by the first run's worker
     Hud hud_;
+    FpsPill fps_;  // 2.132: « Afficher les FPS »
     PowerKeyMap powerKeys_;
     bool powerKeysReady_ = false;
     // Where the montage is.

@@ -42,9 +42,11 @@
 #include <future>
 #include <map>
 
+#include "engine/core/DiagState.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
 #include "game/GameServices.h"
 #include "game/gameplay/GameRenderer.h"
 #include "game/gameplay/GameWorld.h"
@@ -70,6 +72,7 @@
 #include "ui/screens/TasRevisions.h"
 #include "ui/screens/TasUi.h"
 #include "ui/widgets/Glyphs.h"
+#include "ui/widgets/FpsPill.h"
 
 namespace cosmic {
 
@@ -292,6 +295,7 @@ public:
     }
 
     void onEnter() override {
+        diag::setContext("mode", "replay");  // 2.132: for the reports (DiagState.h)
         if (local_) {
             if (!a_.valid() && sourceA_.kind == ReplaySource::Kind::Memory) return fail("Aucun replay à montrer.");
             startLoading(true);
@@ -337,6 +341,7 @@ public:
     }
 
     void onExit() override {
+        diag::clearContext("mode");
         // The worker stopped and the copies of the level dropped before the level's folder is unmounted.
         load_.cancel();
         loading_.reset();
@@ -427,6 +432,18 @@ public:
         if (playback_) drawGameHud(view);
         if (comparing_) drawCompareProgress();
         drawLive();
+        {
+            // 2.132: the FPS, off the panels, the timeline, the note and the HUD drawn so far; the labels and the tags
+            // keep off it.
+            std::vector<Rect> taken = hudRects_;
+            if (showInfo_) taken.push_back(layout_.panel);
+            taken.push_back(layout_.strip);
+            taken.push_back(adminNoteBox());
+            if (playback_)
+                for (int k = 0; k < Hud::kFadeBlocks; ++k) taken.push_back(hud_.drawn(k));
+            fps_.layout(ui, g_.settings.graphics.showFps, taken);
+            if (!fps_.rect().empty()) hudRects_.push_back(fps_.rect());
+        }
         drawGateLabels(view);
         if (comparing_ || refShown) drawTags(view, refShown ? &refPose : nullptr);
         drawSeekOverlay();
@@ -436,6 +453,7 @@ public:
             else drawSplitsPanel(layout_.panel);
         }
         drawStrip(layout_.strip);
+        fps_.draw(ui);  // 2.132: last
         handleShortcuts();
         ui.end();
     }
@@ -604,7 +622,7 @@ private:
             checkpoints_.clear();
             for (const LevelObject& o : level_.objects)
                 if (o.type == "checkpoint") checkpoints_.push_back({o.rect.bottomCenter(), o.propStr("label")});
-            routeFuture_ = std::async(std::launch::async, [l = level_, &content = g_.content] { return buildProgressTrack(l, content); });
+            routeFuture_ = COSMIC_ASYNC([l = level_, &content = g_.content] { return buildProgressTrack(l, content); });
             renderer_ = std::move(L.renderer);
             rendererBuilt_ = renderer_ != nullptr;
         }
@@ -818,7 +836,7 @@ private:
         if (routeReady_ && a_.replay && runAOf_ != a_.replay) {
             runAOf_ = a_.replay;
             runAReady_ = false;
-            runAJob_ = std::async(std::launch::async, [rep = a_.replay, route = route_] { return RouteRun::fromReplay(*rep, route); });
+            runAJob_ = COSMIC_ASYNC([rep = a_.replay, route = route_] { return RouteRun::fromReplay(*rep, route); });
             // The viewer's references are matched with that run.
             for (GapRefSlot& s : gapRefs_) {
                 if (s.job.valid()) s.job.wait();
@@ -829,7 +847,7 @@ private:
         if (routeReady_ && comparing_ && b_.replay && runBOf_ != b_.replay) {
             runBOf_ = b_.replay;
             runBReady_ = false;
-            runBJob_ = std::async(std::launch::async, [rep = b_.replay, route = route_] { return RouteRun::fromReplay(*rep, route); });
+            runBJob_ = COSMIC_ASYNC([rep = b_.replay, route = route_] { return RouteRun::fromReplay(*rep, route); });
             curveDirty_ = true;
         }
         if (jobDone(runAJob_)) {
@@ -899,7 +917,7 @@ private:
         req.checkpoints = routeCheckpoints_;
         req.bounds = level_.bounds;
         slot.started = true;
-        slot.job = std::async(std::launch::async, [r = std::move(req)]() mutable { return replaygap::loadReference(std::move(r)); });
+        slot.job = COSMIC_ASYNC([r = std::move(req)]() mutable { return replaygap::loadReference(std::move(r)); });
     }
 
     /// The category of the replay watched (« ANY_PERCENT » for a run of the campaign without one).
@@ -3161,6 +3179,7 @@ private:
     std::unique_ptr<GameRenderer> renderer_;  // prepared by the loading's worker
     bool rendererBuilt_ = false;
     Hud hud_;
+    FpsPill fps_;  // 2.132: « Afficher les FPS »
     GhostTrack trackA_;
     std::vector<int64_t> splitsA_;
     bool splitsExactA_ = false;

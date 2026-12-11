@@ -28,6 +28,8 @@
 #include <typeinfo>
 #include <vector>
 
+#include "engine/core/FrameHistory.h"
+
 namespace cosmic::perf {
 
 /// Monotonic clock, nanoseconds.
@@ -171,6 +173,12 @@ public:
     std::vector<float> recentFrames(int max) const;
     /// The breadcrumbs, oldest first (an entry being written is skipped).
     std::vector<Crumb> recentCrumbs() const;
+    /// 2.132: the same without allocation (a crash handler): fn(atS, text, user), oldest first.
+    void forEachCrumb(void (*fn)(double atS, const char* text, void* user), void* user) const;
+
+    /// 2.132: every frame since the launch, bounded (FrameHistory.h; main thread only).
+    FrameHistory& history() { return history_; }
+    const FrameHistory& history() const { return history_; }
 
 private:
     struct Slot {  // an action of the table: its name and its stats
@@ -236,6 +244,8 @@ private:
 
     CrumbSlot crumbs_[kCrumbs];
     std::atomic<uint32_t> crumbCount_{0};
+
+    FrameHistory history_;
 };
 
 /// The game's monitor.

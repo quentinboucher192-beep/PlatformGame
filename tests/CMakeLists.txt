@@ -35,6 +35,13 @@ target_sources(cosmic_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/tas/Value.cpp ${CM
 target_link_libraries(cosmic_tests PRIVATE cosmic_game cosmic_heap_hooks)
 if(WIN32)
     target_link_libraries(cosmic_tests PRIVATE ws2_32)  # local socket server of test_online_net.cpp
+    if(MSVC)
+        # Its PDB, as the game's: the tests' functions named in the stacks (test_crash_debug.cpp).
+        target_link_options(cosmic_tests PRIVATE /DEBUG $<$<NOT:$<CONFIG:Debug>>:/OPT:REF> $<$<NOT:$<CONFIG:Debug>>:/OPT:ICF>)
+    endif()
+elseif(UNIX AND NOT APPLE)
+    # The game's functions named in the stacks, as in the game (test_crash_debug.cpp checks it).
+    target_link_options(cosmic_tests PRIVATE -rdynamic)
 endif()
 cosmic_set_warnings(cosmic_tests)
 add_test(NAME cosmic_tests COMMAND cosmic_tests WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
