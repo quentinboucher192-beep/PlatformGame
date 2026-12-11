@@ -896,6 +896,20 @@ uint32_t wingUpTo(const Branch& b, const std::string& side, int floor) {
     return m;
 }
 
+/// The Archives' registers a group can replay in a state: each once its wing's ambushes under its floor are beaten
+/// (tools/levelgen/raid_archives.py: « archives_registre_<floor>_<side> », its door on the way up).
+uint32_t registersIn(const Branch& b, uint32_t state) {
+    uint32_t m = 0;
+    for (const ObjectiveInfo& o : b.objectives) {
+        const size_t at = o.id.find("_registre_");
+        if (o.role != "archive" || at == std::string::npos) continue;
+        const int floor = std::atoi(o.id.c_str() + at + 10);
+        const uint32_t need = wingUpTo(b, o.id.substr(o.id.rfind('_') + 1), floor - 1);
+        if ((state & need) == need) m |= 1u << o.index;
+    }
+    return m;
+}
+
 }  // namespace
 
 TEST_CASE("horloger world: every mission reached once its ambushes are beaten; the floors open only with them (the well goes down, never up)") {
@@ -904,11 +918,12 @@ TEST_CASE("horloger world: every mission reached once its ambushes are beaten; t
     const Branch& b = *world;
     std::printf("  %s\n", b.part.c_str());
     const uint32_t amb = bitsOf(b, "ambush");
-    // Every ambush beaten (the lifts running): every mission's places are reached — its pieces and the mechanism, its keys,
-    // its plates and its lever, its defended mechanism — and the portal.
+    // Every ambush beaten (the lifts running) and, in the Archives, every register replayed: every mission's places are
+    // reached — its pieces and the mechanism, its keys, its plates and its lever, its defended mechanism — and the portal.
     {
-        Reach r = reachIn(s, amb, world);
+        Reach r = reachIn(s, amb | registersIn(b, amb), world);
         const ZoneRules& rules = r.run->rules();
+        if (r.highest() != 5) std::printf("  étage %d atteint au plus\n", r.highest());
         CHECK(r.highest() == 5);
         for (const MissionRules& m : rules.missions) {
             std::vector<Rect> places{m.target.expanded(16.0f)};
@@ -936,10 +951,17 @@ TEST_CASE("horloger world: every mission reached once its ambushes are beaten; t
             }
         }
     }
-    // Nothing beaten: only the first floor. Floor by floor: with every ambush of both wings up to floor k, nothing above floor
-    // k + 1 (the ways up are behind the gates; the well's balconies only lead down).
+    // The Archives' books are on the way: without their registers, never the top floor.
+    if (registersIn(b, amb) != 0) {
+        Reach r = reachIn(s, amb, world);
+        std::printf("  toutes les embuscades, sans les registres : étage %d atteint au plus\n", r.highest());
+        CHECK(r.highest() < 5);
+    }
+    // Nothing beaten: only the first floor. Floor by floor: with every ambush of both wings up to floor k (and the registers they
+    // allow), nothing above floor k + 1 (the ways up are behind the gates; the well's balconies only lead down).
     for (int k = 0; k <= 4; ++k) {
-        const uint32_t state = wingUpTo(b, "ouest", k) | wingUpTo(b, "est", k);
+        uint32_t state = wingUpTo(b, "ouest", k) | wingUpTo(b, "est", k);
+        state |= registersIn(b, state);
         Reach r = reachIn(s, state, world);
         const int top = r.highest();
         std::printf("  embuscades des deux ailes jusqu'à l'étage %d : étage %d atteint au plus\n", k, top);
@@ -1056,15 +1078,15 @@ TEST_CASE("horloger bestiary: no enemy of Asterion in the Horloger (its zones, i
         if (f.path().extension() == ".json") known.insert(f.path().stem().string());
     std::set<std::string> asterion = enemiesUnder(data / "raids" / "asterion");
     // Raid 1's generators (tools/levelgen/raid_*.py, the Horloger's apart: raid_horloger.py and its guardians' arenas,
-    // raid_jardinier.py, raid_colosse.py, raid_forgeron.py, raid_pelerin.py, raid_archives.py and raid_bibliothecaire.py): every id of
-    // data/enemies they name.
+    // raid_jardinier.py, raid_colosse.py, raid_forgeron.py, raid_pelerin.py, raid_archives.py, raid_bibliothecaire.py and the end's
+    // raid_montee.py): every id of data/enemies they name.
     const std::filesystem::path tools = Paths::installDir() / "tools" / "levelgen";
     std::error_code ec;
     for (const auto& f : std::filesystem::directory_iterator(tools, ec)) {
         const std::string name = f.path().filename().string();
         if (name.rfind("raid_", 0) != 0 || f.path().extension() != ".py" || name == "raid_horloger.py" || name == "raid_jardinier.py" ||
             name == "raid_colosse.py" || name == "raid_forgeron.py" || name == "raid_pelerin.py" || name == "raid_archives.py" ||
-            name == "raid_bibliothecaire.py")
+            name == "raid_bibliothecaire.py" || name == "raid_montee.py")
             continue;
         const auto text = FileUtil::readText(f.path());
         if (!text) continue;
