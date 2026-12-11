@@ -2174,7 +2174,21 @@ leur arène d'essai, 8 joueurs simulés « Expert », sans invincibilité) :
 | Innommé | 6 / 6, moyenne 705 s, 0 à 9 morts | **3 / 3**, 570 à 582 s (moyenne 576 s), 5 à 13 morts |
 
 Les raids simulés des six mondes (« horloger simulated raid », « horloger forge / ruines / cadran simulated raid » : 8 joueurs
-simulés, le monde, son portail, **son vestiaire refait** et son arène) finissent tous, leur gardien tombé.
+simulés, le monde, son portail, **son vestiaire refait** et son arène) finissent tous, leur gardien tombé. Avec des joueurs
+simulés « Confirmé » qui peuvent tomber (`COSMIC_HORLOGER_MORTAL=1 COSMIC_HORLOGER_MINUTES=80`, le départ 0 de chaque monde ;
+« avant » : le tableau du §21) :
+
+| Monde | Avant : arène atteinte / combat (total) | Après : arène atteinte / combat (total) |
+|---|---|---|
+| Serre | 29,8 min / 477 s (37,8 min) | 29,8 min / 371 s (**36,0 min**) |
+| Glacier | 50,4 min / 463 s (58,1 min) | 50,4 min / 546 s (**59,5 min**) |
+| Forge | 34,2 min / 444 s (41,6 min) | 34,2 min / 377 s (**40,5 min**) |
+| Ruines | 38,3 min / 295 s (43,2 min) | 38,3 min / 291 s (**43,2 min**) |
+| Archives | 39,5 min / 386 s (45,9 min) | 39,5 min / 462 s (**47,2 min**) |
+| Cadran (graine 2026) | 41,2 min / 297 s (46,2 min) | 41,2 min / 325 s (**46,6 min**) |
+
+L'arène est atteinte à la même minute qu'avant : le vestiaire refait ne retient personne (le sol de glace du Glacier
+compris) ; les six gardiens tombent, de 36,0 à 59,5 min en tout.
 
 ### Versions
 
