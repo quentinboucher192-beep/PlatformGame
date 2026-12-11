@@ -866,6 +866,18 @@ combat, `Gigaboss`). Le tout est dans l'empreinte de `RaidRun` : le même pas su
   en cours dans son en-tête. Affichage seulement : elle ne met **jamais** le jeu en pause, le groupe continue ; la pause
   du raid rappelle sa touche. La touche n'est pas une commande « de base » des pouvoirs : les pouvoirs des autres niveaux
   gardent leurs touches (M pour le leurre).
+* **Les alliés à terre sur les cartes** (les deux raids, Asterion et l'Horloger) : un coéquipier **à terre** (« À TERRE —
+  en attente de réanimation ») a sa marque **à l'endroit de son âme** (là où il faut aller le relever) : un **cœur barré
+  d'une croix**, dans la couleur de son siège, qui **clignote** (sans jamais disparaître) au-dessus des ennemis et du groupe,
+  un anneau qui s'élargit autour. Hors de la fenêtre de la carte (la minimap ou la grande carte qui suit le joueur), sa
+  marque se pose **au bord de la carte, de son côté**, une **flèche** de sa couleur pointée vers lui ; l'aperçu de toute la
+  zone, sous la grande carte, le montre aussi (un point clignotant). La légende le nomme : sur la minimap « **À terre** »
+  vient juste après « Groupe » tant qu'un allié est à terre (mesurée dans sa place : ce qui ne tient plus, les portes d'abord,
+  laisse la place ; jamais sur le titre), sur la grande carte toujours, dans ses lignes mesurées. Un joueur absent, parti ou
+  qui choisit un pouvoir n'a pas de marque ; le joueur local garde la sienne (l'étoile). Affichage seulement : rien de la
+  simulation ni des empreintes ne change (`raidhud::addTeamMarks`, `markPlace`, `smallTop`, `largeLegend` ; l'icône
+  `ally_down` de `ui/raids/minimap.png`, même générateur ; testé dans `tests/test_horloger_floors.cpp` à 1280 × 720 et
+  1920 × 1080, en français et en anglais).
 
 ### Des symboles que les polices ont
 

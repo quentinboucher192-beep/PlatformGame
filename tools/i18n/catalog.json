@@ -109495,6 +109495,7 @@
   {
    "fr": "À terre",
    "where": [
+    "ui/online/RaidHud.cpp",
     "ui/screens/PauseMenu.cpp"
    ]
   },

@@ -49,7 +49,7 @@
 //                           done: the bits of their catalog), also to a --raid-test of a world (« horloger_serre »);
 //                           « six » marks the six guardians fallen (the test state: the final route open, « horloger_montee »)
 //   --rule-seed <n>         with --raid-test of « horloger_cadran »: the seed that deals the rules of its unstable rooms
-//                           (0 or none: the generator's order; docs/HORLOGER.md §17)
+//                           (0 or none: the generator's order; docs/HORLOGER.md §18)
 //   --stats [<section>]     open the player's statistics (0 overview ... 5 data and saves)
 //   --stats-day <YYYY-MM-DD>
 //                           count the runs of this session on that day (automated checks of the

@@ -125,7 +125,7 @@ CosmicPlatformer --headless --coop-test confins_02:3 --spawns "1320,618;1380,618
   `<branche>` peut aussi être l'arène d'essai d'un gigaboss (`jardinier:1` : le Jardinier, `colosse:1` : le Colosse de givre,
   `forgeron:1` : le Forgeron-fourneau, `pelerin:1` : le Pèlerin, `sentinelle:1` : la Sentinelle du raid « L'Horloger », [HORLOGER.md](HORLOGER.md)) ; `--raid-bot` fait jouer le siège 1 par un joueur simulé dès le début
   (sinon il passe en pilote automatique au bout de 15 s sans touche). `--rule-seed <n>` (le Cadran Central,
-  `horloger_cadran:1`) : la graine qui tire les règles de ses salles instables (0 : l'ordre du générateur ; HORLOGER.md §17).
+  `horloger_cadran:1`) : la graine qui tire les règles de ses salles instables (0 : l'ordre du générateur ; HORLOGER.md §18).
 * `--i18n-audit <fichier>` (2.76.2) : chaque texte dessiné resté dans l'autre langue, une ligne JSON
   par texte (avec `--lang en` : ce qui reste en français ; voir [I18N.md](I18N.md)).
 * `--raid-sim <joueurs 14-56>[:<vitesse 1|2|4>[:<onglet 0-6>]]` (2.77 ; §41 de RAIDS.md : toujours sept groupes) : « Simuler un raid complet »

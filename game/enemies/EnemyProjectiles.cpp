@@ -201,7 +201,8 @@ void EnemyShots::orbitStep(GameWorld& w, Projectile& p, float dt) {
     // Its time is up (or its shooter is gone): straight at Nova (the nearest player), at the attack's speed; its
     // gravity, its guidance and the rest of its rules from now on.
     s.orbit = 0.0f;
-    const Vec2 to = w.nearestPlayer(p.pos).center() - p.pos;
+    const Player* aim = w.shotAim(p);  // raid « L'Horloger »: a player of its floor (none: it goes on along its circle)
+    const Vec2 to = aim ? aim->center() - p.pos : Vec2{};
     s.dir = to.lengthSq() > 1.0f ? to.normalized() : radial;
     p.vel = s.dir * s.speed;
     const ShotRules& r = *p.rules;
@@ -262,9 +263,10 @@ void EnemyShots::fly(GameWorld& w, Projectile& p, float dt) {
         return;
     }
     p.vel.y += p.gravity * dt;
-    if (p.homing > 0.0f && p.age < p.homingTime && w.nearestPlayer(p.pos).alive()) {
+    Player* seek = p.homing > 0.0f && p.age < p.homingTime ? w.shotAim(p) : nullptr;  // raid « L'Horloger »: of its floor
+    if (seek && seek->alive()) {
         // Seeker: turns toward the player at a bounded rate (as every enemy shot, deterministic math).
-        const Vec2 to = w.nearestPlayer(p.pos).center() - p.pos;
+        const Vec2 to = seek->center() - p.pos;
         const float want = dmath::atan2(to.y, to.x);
         const float cur = dmath::atan2(p.vel.y, p.vel.x);
         float diff = want - cur;
@@ -423,6 +425,7 @@ void EnemyShots::touch(GameWorld& w, Projectile& p) {
     int index = 0;
     w.forEachPlayer([&](Player& pl) {
         if (hit || !pl.alive() || !Collision::circleIntersectsRect(p.pos, p.radius, pl.box)) return;
+        if (p.floor >= 0 && w.floorAt(pl.center()) != p.floor) return;  // raid « L'Horloger »: a player of another floor
         if (std::find(p.hitTargets.begin(), p.hitTargets.end(), &pl) != p.hitTargets.end()) return;  // pierced already
         hit = &pl;
         index = w.currentPlayer();

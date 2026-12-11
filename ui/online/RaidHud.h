@@ -11,11 +11,15 @@
 //   from the generated tiles (tools/assetgen/environment/raid_visuals.py: rock, its lit edge, the
 //   one-way ledges, lava, the area the magma floods), the marks as icons (this player, the allies in
 //   their colours, the enemies, the boss, the objectives, the passages open or locked, the doors,
-//   the checkpoints, the co-op plates, the gigaboss's vents) and a legend measured into its room.
+//   the checkpoints, the co-op plates, the gigaboss's vents) and a legend measured into its room;
+//   Allies down (docs/RAIDS.md): the allies down (« À TERRE », awaiting their revival) at their soul, blinking in their colour,
+//   an arrow at the map's edge toward them when they are out of its window (docs/RAIDS.md « Les alliés à
+//   terre sur les cartes »).
 //
 // Display only: nothing here takes part in the simulation.
 
 #include <algorithm>
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -183,7 +187,7 @@ float zoneTableHeight(UIContext& ui, const ZoneTable& t, float width, float k);
 // --------------------------------------------------------------------------------- the maps
 
 enum class Icon {
-    Me, Ally, Enemy, Boss, Objective, ObjectiveDone, ObjectiveOptional, Exit, ExitLocked, Door, Checkpoint, CheckpointOn,
+    Me, Ally, AllyDown, Enemy, Boss, Objective, ObjectiveDone, ObjectiveOptional, Exit, ExitLocked, Door, Checkpoint, CheckpointOn,
     Plate, PlateDone, Vent, VentClosed, Magma, Count
 };
 const char* iconCell(Icon i);   // its cell in ui/raids/minimap.json
@@ -194,6 +198,36 @@ struct Mark {
     Vec2 at;                     // world
     Color tint = Color::white();  // the allies: their seat's colour
 };
+
+/// Allies down (docs/RAIDS.md): the group's marks of `w` for the seat `local` (this player not among them): an ally playing where it is
+/// (Icon::Ally), an ally down (« À TERRE », awaiting its revival) at its soul (Icon::AllyDown), each `tint(seat)`; the
+/// others (absent, gone, choosing a power, free seats) none. Display only.
+void addTeamMarks(const GameWorld& w, int local, const std::function<Color(int)>& tint, std::vector<Mark>& out);
+
+/// Allies down (docs/RAIDS.md): where a mark at `at` (world) is drawn on a map `dst` showing the world's `win`, `size` pixels: its rect, or,
+/// out of the window, `edge` true and a rect at the map's edge (inside it, `size` from its border) on the side of the
+/// mark, `dir` the way to it (a unit vector). Display only.
+struct MarkPlace {
+    Rect rect;
+    bool edge = false;
+    Vec2 dir;
+};
+MarkPlace markPlace(const Rect& dst, const Rect& win, Vec2 at, float size);
+
+/// Allies down (docs/RAIDS.md): the small map's top row in `r` at scale `k`: the legend's items at the right (as many as fit in 62 % of the
+/// row; « À terre » after « Groupe » when `down`), each its icon and label, and the room left for the title at the
+/// left. Measured, never one over another (tests/test_raid_minimap_down.cpp).
+struct LegendItem {
+    Icon icon = Icon::Me;
+    Rect iconRect, labelRect;
+};
+struct SmallTop {
+    std::vector<LegendItem> items;
+    Rect title;  // the room of the title (its text fitted into it)
+};
+SmallTop smallTop(UIContext& ui, const Rect& r, float k, bool down);
+/// Allies down (docs/RAIDS.md): the large map's legend: every icon in rows measured to `width` from (x, top), `lineH` each.
+std::vector<LegendItem> largeLegend(UIContext& ui, float x, float top, float width, float lineH);
 struct MagmaArea {
     Rect rect;       // world: the area it floods
     bool active = false;
@@ -230,8 +264,8 @@ private:
     bool ensure(UIContext& ui, ResourceManager& res, const GameWorld& w);
     void drawTerrain(UIContext& ui, const GameWorld& w, const Rect& dst, const Rect& win, const std::vector<MagmaArea>& magma);
     void drawMarks(UIContext& ui, const Rect& dst, const Rect& win, const std::vector<Mark>& marks, float size);
-    /// The legend's items in a row from (x, cy) to `right`: as many as fit; the width used.
-    float legendRow(UIContext& ui, float x, float cy, float right, float k, const std::vector<Icon>& icons);
+    /// The legend's items (icons tinted like their marks, labels measured).
+    void drawLegend(UIContext& ui, const std::vector<LegendItem>& items, float labelSize);
     const GameWorld* world_ = nullptr;
     TexturePtr terrain_;  // the zone baked at 1/kTexel
     TexturePtr atlas_;

@@ -669,6 +669,9 @@ public:
     void respawnKeepingWounds(GameWorld& w, bool dormant);
     bool enemyAlive(GameWorld& w) const;
     bool defeated() const { return defeated_; }
+    /// Raid « L'Horloger » (GameWorld::finiteFoes): its enemy was there and is no more (slain, or gone with the zone's
+    /// memory): it never comes back (a wave, a loop, an action « spawn »).
+    bool slain(GameWorld& w) const;
     /// Where its enemy appears (the feet).
     Vec2 spawnFeet() const { return obj_.rect.bottomCenter(); }
     Json keepState(GameWorld& w) const override;
