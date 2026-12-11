@@ -29,6 +29,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import horloger_arenas as HA  # noqa: E402
 import raid_asterion as A  # noqa: E402
 from levelkit import Level, ROOT, T  # noqa: E402
 
@@ -37,10 +38,14 @@ PART, FOLDER = "horloger_montee", "montee"
 TRIAL_DIR = os.path.join("data", "raids", "essais", "innomme")
 # Raise when the Montée, the workshop or the Innommé's fight change how they play (the relay's GO carries
 # « <MONTEE_REVISION>.<HORLOGER_REVISION> »).
-MONTEE_REVISION = 1  # 1: the Montée, the workshop and l'Innommé's fight (its seven phases)
-TRIAL_REVISION = 1
+MONTEE_REVISION = 2  # 1: the Montée, the workshop and l'Innommé's fight (its seven phases); 2: its arena (the Clockmaker's
+# workbench) and its vestiaire of the owner's board (HORLOGER_REVISION 3)
+TRIAL_REVISION = 2  # 2: the arena of the board (HORLOGER_REVISION 3)
 ARENA_W, FLOOR, H8 = 200, 62, 72
 STOREYS = (6, 12, 18, 24)
+# The workbench's ledges (HORLOGER_REVISION 3, the owner's board « l'établi de l'Horloger », its tiles from the west wall,
+# mirrored on the east): x0, x1, storey, style. Its niches over the first, third and fourth; its mechanisms on the third.
+WORKBENCH = [(2, 10, 6, "sanctum_ledge"), (14, 22, 12, "sanctum_ledge"), (26, 32, 18, "tech_ledge"), (3, 11, 24, "sanctum_ledge")]
 H1 = 150          # the Montée's height (rows)
 OBJECTIVE = "montee_innomme"
 BOSS = "innomme"
@@ -166,42 +171,42 @@ def workshop_and_arena(z, objective=OBJECTIVE):
     z.x = wx0 + 64
     # The arena.
     dx = z.x
-    z.slab(dx, 6, dx + 2, F - 12)  # the arch over the way in
+    z.slab(dx, 6, dx + 2, F - 12, "obsidian")  # the arch over the way in
     # Its door: the Horloger is heard and seen first; it opens on the arena once his window is shown (never during his
     # lines: the Innommé wakes only after them).
     gate = L.door(dx + 1, F - 12, h_tiles=12)
     L.event(trig, "enter", [{"type": "open", "target": gate}, {"type": "shake", "params": {"amount": 0.4}}], delay=20.5,
             name=tr("L'atelier s'ouvre sur l'arène", "The workshop opens onto the arena"))
     ax0, ax1 = dx + 2, dx + 2 + ARENA_W
-    z.rock(dx, F, ax1 + 2)
-    z.slab(ax0, 4, ax1, 6)
-    z.slab(ax1, 4, ax1 + 2, F)
+    bx = HA.stretch(ax0, 1.5, 78.5)  # the board's workshop: its walls of obsidian at x 1.5 and 78.5
+    # The Clockmaker's workbench (the board's, HORLOGER_REVISION 3): walls of obsidian, its plank of forge metal for a floor.
+    z.slab(dx, 0, dx + 2, 6, "obsidian")
+    z.rock(dx, F, ax1 + 2, "forge_metal")
+    z.slab(ax0, 0, ax1, 4, "obsidian")
+    z.slab(ax1, 0, ax1 + 2, F, "obsidian")
     for px in range(ax0 + 10, ax1, 30):
         L.light(px, F - 20, th["glow"], 160, flicker=0.25)
-    ledges = {}
-    for k, up in enumerate(STOREYS):
-        row = []
-        for px in range(ax0 + 8 + (13 if k % 2 else 0), ax1 - 12, 26):
-            z.ledge(px, px + 10, F - up)
-            row.append(px)
-        ledges[up] = row
-    # Its plates: the columns of the Ruines (3, held together), the seals of the Archives (6: a sequence of them), the
-    # mechanisms of the end (4, that the Horloger holds).
-    s12, s18 = ledges[12], ledges[18]
+    # Its storeys (the board's, mirrored): niches' ledges by its walls, the mechanisms' ledges by the watch.
+    for b0, b1, up, style in WORKBENCH:
+        x0, x1 = bx(b0), bx(b1)
+        L.oneway(x0, x1, F - up, style)
+        L.oneway(ax1 - (x1 - ax0), ax1 - (x0 - ax0), F - up, style)
+    # Its plates: the columns of the Ruines (3, held together), the seals of the Archives (6, on the floor: a sequence of
+    # them), the mechanisms of the end (4, that the Horloger holds: two on the floor, two on the ledges by the watch).
+    mw, mh = bx(11) - 3, bx(29) - 3  # the board's mechanisms (their plates centred there)
     plates = {
-        "colonnes": [plate(ax0 + 30, F), plate(ax0 + 97, F), plate(ax1 - 36, F)],
-        "sceaux": [plate(ax0 + 20, F), plate(s12[1] + 2, F - 12), plate(ax0 + 97, F), plate(s12[4] + 2, F - 12), plate(ax1 - 26, F),
-                   plate(s12[6] + 2, F - 12)],
-        "mecanismes": [plate(ax0 + 16, F), plate(s12[2] + 2, F - 12), plate(s12[5] + 2, F - 12), plate(ax1 - 22, F)],
+        "colonnes": [plate(ax0 + 30, F), plate(ax0 + 64, F), plate(ax1 - 36, F)],
+        "sceaux": [plate(ax0 + 14, F), plate(ax0 + 50, F), plate(ax0 + 78, F), plate(ax1 - 84, F), plate(ax1 - 56, F), plate(ax1 - 20, F)],
+        "mecanismes": [plate(mw, F), plate(mh, F - 18), plate(ax1 - (mh - ax0) - 6, F - 18), plate(ax1 - (mw - ax0) - 6, F)],
     }
     # Where its law's targets appear (pixels: feet): the knots, the hourglasses (floor and storeys, spread over the arena).
     spots = {
         # Six of each: its routine takes the three nearest to the group (where it stands: never all behind its body).
-        "noeuds": [[(ax0 + 24) * T, F * T], [(s12[2] + 5) * T, (F - 12) * T], [(ax0 + 92) * T, F * T], [(s12[5] + 5) * T, (F - 12) * T],
+        "noeuds": [[(ax0 + 24) * T, F * T], [(ax0 + 42) * T, (F - 12) * T], [(ax0 + 84) * T, F * T], [(ax1 - 42) * T, (F - 12) * T],
                    [(ax0 + 160) * T, F * T], [(ax1 - 16) * T, F * T]],
         "sabliers": [[(ax0 + 20) * T, F * T], [(ax0 + 52) * T, F * T], [(ax0 + 84) * T, F * T], [(ax0 + 116) * T, F * T],
                      [(ax0 + 148) * T, F * T], [(ax1 - 20) * T, F * T]],
-        "mains": [[(ax0 + 16) * T, F * T], [(s12[2] + 5) * T, (F - 12) * T], [(s12[5] + 5) * T, (F - 12) * T], [(ax1 - 22) * T, F * T]],
+        "mains": [[(mw + 3) * T, F * T], [(mh + 3) * T, (F - 18) * T], [(ax1 - (mh - ax0) - 3) * T, (F - 18) * T], [(ax1 - (mw - ax0) - 3) * T, F * T]],
     }
     orbs = {}
     for ph, ox, oy in ((3, ax0 + 50, F - 14), (3, ax1 - 50, F - 14), (5, ax0 + 100, F - 20), (5, ax0 + 30, F - 20), (5, ax1 - 30, F - 20),
@@ -209,8 +214,8 @@ def workshop_and_arena(z, objective=OBJECTIVE):
         L.orb("health_orb", ox, oy)
         L.data["objects"][-1]["props"] = {"amount": 4, "hidden": True}
         orbs.setdefault(ph, []).append(L.data["objects"][-1]["id"])
-    boss = L.enemy(BOSS, ax0 + 120, F, patrol_tiles=40, face_left=True, dormant=True, boss=True)
-    boss_at = [(ax0 + 120) * T, F * T]
+    boss = L.enemy(BOSS, bx(40), F, patrol_tiles=40, face_left=True, dormant=True, boss=True)
+    boss_at = [bx(40) * T, F * T]
     L.combat(ax0 + 1, 6, ax1, F, waves=boss, lock=False, music=MUSIC)
     L.data["objects"][-1]["props"]["announce"] = False
     z.objective(objective, boss, "killed")
@@ -224,6 +229,20 @@ def workshop_and_arena(z, objective=OBJECTIVE):
     z.raid["arena"] = {"rect": [ax0 * T, 6 * T, ARENA_W * T, (F - 6) * T], "floor": F * T, "door": "", "entry": [(ax0 + 6) * T, F * T], "players": 8}
     z.raid["gigaboss"] = rules(boss, objective, ax0, ax1, plates, spots, horloger)
     L.emitter(ax0 + 20, 10, ax1 - 20, F, "fireflies", 2.0)
+    # The board's workbench (atlas horloger_decor): the giant open watch behind the Nameless, stopped on its last second,
+    # its lid open over it, golden threads from the vault, gears of its movement, and the six worlds' niches by the walls
+    # on their ledges (lit one after the other: a cycle of their own, not the law's).
+    cx = ax0 + ARENA_W // 2
+    L.decor("montre_ouverte", cx, F - 26, scale=2.5, alpha=0.92)
+    L.decor("montre_couvercle", cx, 12, scale=2.5, alpha=0.92)
+    for px, rot in ((cx - 22, 8), (cx + 22, -8)):
+        L.decor("montre_fil", px, 4, scale=2.0, alpha=0.9, sway=0.3, rotation=rot)
+    for px, py, name in ((cx - 32, F - 44, "horloger_rouage_grand"), (cx + 30, F - 46, "horloger_rouage_moyen"), (cx + 38, F - 38, "horloger_rouage_petit")):
+        L.decor(name, px, py, scale=1.5, alpha=0.9)
+    worlds = ["serre", "glacier", "forge", "ruines", "archives", "cadran"]
+    for k, (b, up) in enumerate(((4, 6), (8.5, 6), (7, 24))):
+        L.decor("niche_" + worlds[k], bx(b), F - up, scale=1.5, alpha=0.95)
+        L.decor("niche_" + worlds[5 - k], ax1 - (bx(b) - ax0), F - up, scale=1.5, alpha=0.95)
     z.x = ax1 + 2
     keep = [(p[0] // T - 1, p[1] // T - 4, (p[0] + p[2]) // T + 1, (p[1] + p[3]) // T + 1) for k in plates.values() for p in k]
     z.L.footholds(ax0 + 2, ax1 - 2, [F - k for k in STOREYS], z.th["ledge"], keep=keep)

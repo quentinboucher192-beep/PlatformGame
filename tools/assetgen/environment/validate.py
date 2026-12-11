@@ -50,6 +50,10 @@ DECOR_ATLASES = {
                 {"aurora_lamp": 6, "frost_flower": 4},
                 ["icicles", "icicles_long"]),
 }
+# raid 2's arenas and vestiaires (HORLOGER_REVISION 3): every sprite of its generator, its frames, its hanging ones
+import decor_horloger as _DH  # noqa: E402
+DECOR_ATLASES["horloger"] = (list(_DH.SPRITES), {n: v[1] for n, v in _DH.SPRITES.items() if v[1] > 1},
+                             [n for n, v in _DH.SPRITES.items() if v[3] == "top"])
 DECOR_GLOW = {"pyralis": ["lava_vent", "forge_brazier", "lava_fall", "fire_plant", "ember_crystal"],
               "glacior": ["ice_crystal", "ice_crystal_big", "aurora_lamp", "frost_flower"]}
 SIZES = {

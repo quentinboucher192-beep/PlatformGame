@@ -304,12 +304,12 @@
    "layer": "terrain",
    "rect": [
     960.0,
-    96.0,
+    0.0,
     32.0,
-    704.0
+    800.0
    ],
    "props": {
-    "material": "crystal"
+    "material": "sanctum_stone"
    }
   },
   {
@@ -323,7 +323,7 @@
     160.0
    ],
    "props": {
-    "material": "ancient_metal"
+    "material": "ruin_stone"
    }
   },
   {
@@ -331,13 +331,13 @@
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    992.0,
-    64.0,
-    3200.0,
-    32.0
+    4192.0,
+    0.0,
+    32.0,
+    992.0
    ],
    "props": {
-    "material": "crystal"
+    "material": "sanctum_stone"
    }
   },
   {
@@ -345,13 +345,13 @@
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    4192.0,
-    64.0,
-    32.0,
-    928.0
+    992.0,
+    0.0,
+    3200.0,
+    64.0
    ],
    "props": {
-    "material": "crystal"
+    "material": "sanctum_stone"
    }
   },
   {
@@ -478,9 +478,9 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1120.0,
+    992.0,
     912.0,
-    160.0,
+    576.0,
     16.0
    ],
    "props": {
@@ -492,9 +492,9 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1536.0,
+    3616.0,
     912.0,
-    160.0,
+    576.0,
     16.0
    ],
    "props": {
@@ -506,13 +506,13 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1952.0,
-    912.0,
-    160.0,
+    1520.0,
+    832.0,
+    448.0,
     16.0
    ],
    "props": {
-    "style": "tech_ledge"
+    "style": "sanctum_ledge"
    }
   },
   {
@@ -520,157 +520,61 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    2368.0,
-    912.0,
-    160.0,
+    3216.0,
+    832.0,
+    448.0,
     16.0
    ],
    "props": {
-    "style": "tech_ledge"
+    "style": "sanctum_ledge"
    }
   },
   {
    "id": "o26",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "ladder",
+   "layer": "gameplay",
    "rect": [
-    2784.0,
+    1376.0,
     912.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "tech_ledge"
-   }
+    16.0,
+    80.0
+   ]
   },
   {
    "id": "o27",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "ladder",
+   "layer": "gameplay",
    "rect": [
-    3200.0,
+    3792.0,
     912.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "tech_ledge"
-   }
+    16.0,
+    80.0
+   ]
   },
   {
    "id": "o28",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "ladder",
+   "layer": "gameplay",
    "rect": [
-    3616.0,
-    912.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "tech_ledge"
-   }
+    1744.0,
+    608.0,
+    16.0,
+    224.0
+   ]
   },
   {
    "id": "o29",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "ladder",
+   "layer": "gameplay",
    "rect": [
-    1328.0,
-    832.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "tech_ledge"
-   }
+    3424.0,
+    608.0,
+    16.0,
+    224.0
+   ]
   },
   {
    "id": "o30",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    1744.0,
-    832.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "tech_ledge"
-   }
-  },
-  {
-   "id": "o31",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2160.0,
-    832.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "tech_ledge"
-   }
-  },
-  {
-   "id": "o32",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2576.0,
-    832.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "tech_ledge"
-   }
-  },
-  {
-   "id": "o33",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2992.0,
-    832.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "tech_ledge"
-   }
-  },
-  {
-   "id": "o34",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    3408.0,
-    832.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "tech_ledge"
-   }
-  },
-  {
-   "id": "o35",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    3824.0,
-    832.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "tech_ledge"
-   }
-  },
-  {
-   "id": "o36",
    "type": "suspended_second",
    "layer": "gameplay",
    "rect": [
@@ -687,7 +591,7 @@
    }
   },
   {
-   "id": "o37",
+   "id": "o31",
    "type": "health_orb",
    "layer": "gameplay",
    "rect": [
@@ -702,7 +606,7 @@
    }
   },
   {
-   "id": "o38",
+   "id": "o32",
    "type": "health_orb",
    "layer": "gameplay",
    "rect": [
@@ -717,7 +621,7 @@
    }
   },
   {
-   "id": "o39",
+   "id": "o33",
    "type": "health_orb",
    "layer": "gameplay",
    "rect": [
@@ -732,12 +636,12 @@
    }
   },
   {
-   "id": "o40",
+   "id": "o34",
    "type": "health_orb",
    "layer": "gameplay",
    "rect": [
-    1466.0,
-    698.0,
+    1210.0,
+    842.0,
     12.0,
     12.0
    ],
@@ -747,12 +651,12 @@
    }
   },
   {
-   "id": "o41",
+   "id": "o35",
    "type": "health_orb",
    "layer": "gameplay",
    "rect": [
-    3706.0,
-    698.0,
+    3962.0,
+    842.0,
     12.0,
     12.0
    ],
@@ -762,11 +666,11 @@
    }
   },
   {
-   "id": "o42",
+   "id": "o36",
    "type": "health_orb",
    "layer": "gameplay",
    "rect": [
-    2170.0,
+    1914.0,
     762.0,
     12.0,
     12.0
@@ -777,11 +681,11 @@
    }
   },
   {
-   "id": "o43",
+   "id": "o37",
    "type": "health_orb",
    "layer": "gameplay",
    "rect": [
-    3002.0,
+    3258.0,
     762.0,
     12.0,
     12.0
@@ -792,11 +696,11 @@
    }
   },
   {
-   "id": "o44",
+   "id": "o38",
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    2812.0,
+    2492.0,
     472.0,
     200.0,
     520.0
@@ -810,7 +714,7 @@
    }
   },
   {
-   "id": "o45",
+   "id": "o39",
    "type": "combat_zone",
    "layer": "gameplay",
    "rect": [
@@ -821,14 +725,14 @@
    ],
    "props": {
     "doors": "",
-    "waves": "o44",
+    "waves": "o38",
     "lockCamera": false,
     "music": "music/liche_boss.ogg",
     "announce": false
    }
   },
   {
-   "id": "o46",
+   "id": "o40",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
@@ -847,7 +751,7 @@
    }
   },
   {
-   "id": "o47",
+   "id": "o41",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
@@ -866,7 +770,7 @@
    }
   },
   {
-   "id": "o48",
+   "id": "o42",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
@@ -885,7 +789,7 @@
    }
   },
   {
-   "id": "o49",
+   "id": "o43",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
@@ -904,7 +808,7 @@
    }
   },
   {
-   "id": "o50",
+   "id": "o44",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
@@ -923,64 +827,7 @@
    }
   },
   {
-   "id": "o51",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    1588.0,
-    928.0,
-    24.0,
-    64.0
-   ],
-   "props": {
-    "sprite": "ruin_pillar",
-    "alpha": 0.6,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o52",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    2444.0,
-    952.0,
-    40.0,
-    40.0
-   ],
-   "props": {
-    "sprite": "statue_head",
-    "alpha": 0.6,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o53",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    3312.0,
-    944.0,
-    32.0,
-    48.0
-   ],
-   "props": {
-    "sprite": "frozen_statue",
-    "alpha": 0.6,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o54",
+   "id": "o45",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -995,11 +842,1099 @@
    }
   },
   {
+   "id": "o46",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    1472.0,
+    128.0,
+    2240.0,
+    704.0
+   ],
+   "props": {
+    "effect": "fireflies",
+    "rate": 1.0
+   }
+  },
+  {
+   "id": "o47",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1008.0,
+    752.0,
+    96.0,
+    240.0
+   ],
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o48",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    4080.0,
+    752.0,
+    96.0,
+    240.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o49",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1008.0,
+    512.0,
+    96.0,
+    240.0
+   ],
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o50",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    4080.0,
+    512.0,
+    96.0,
+    240.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o51",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1104.0,
+    752.0,
+    96.0,
+    240.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o52",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3984.0,
+    752.0,
+    96.0,
+    240.0
+   ],
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o53",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1104.0,
+    512.0,
+    96.0,
+    240.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o54",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3984.0,
+    512.0,
+    96.0,
+    240.0
+   ],
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
    "id": "o55",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1200.0,
+    752.0,
+    96.0,
+    240.0
+   ],
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o56",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3888.0,
+    752.0,
+    96.0,
+    240.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o57",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1200.0,
+    512.0,
+    96.0,
+    240.0
+   ],
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o58",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3888.0,
+    512.0,
+    96.0,
+    240.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o59",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1296.0,
+    752.0,
+    96.0,
+    240.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o60",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3792.0,
+    752.0,
+    96.0,
+    240.0
+   ],
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o61",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1296.0,
+    512.0,
+    96.0,
+    240.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o62",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3792.0,
+    512.0,
+    96.0,
+    240.0
+   ],
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o63",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1392.0,
+    752.0,
+    96.0,
+    240.0
+   ],
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o64",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3696.0,
+    752.0,
+    96.0,
+    240.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o65",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1392.0,
+    512.0,
+    96.0,
+    240.0
+   ],
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o66",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3696.0,
+    512.0,
+    96.0,
+    240.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o67",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1488.0,
+    752.0,
+    96.0,
+    240.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o68",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3600.0,
+    752.0,
+    96.0,
+    240.0
+   ],
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o69",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1488.0,
+    512.0,
+    96.0,
+    240.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o70",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3600.0,
+    512.0,
+    96.0,
+    240.0
+   ],
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o71",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1584.0,
+    752.0,
+    96.0,
+    240.0
+   ],
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o72",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3504.0,
+    752.0,
+    96.0,
+    240.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o73",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1584.0,
+    512.0,
+    96.0,
+    240.0
+   ],
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o74",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3504.0,
+    512.0,
+    96.0,
+    240.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o75",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1680.0,
+    752.0,
+    96.0,
+    240.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o76",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3408.0,
+    752.0,
+    96.0,
+    240.0
+   ],
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o77",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1680.0,
+    512.0,
+    96.0,
+    240.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o78",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3408.0,
+    512.0,
+    96.0,
+    240.0
+   ],
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o79",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1776.0,
+    752.0,
+    96.0,
+    240.0
+   ],
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o80",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3312.0,
+    752.0,
+    96.0,
+    240.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o81",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1776.0,
+    512.0,
+    96.0,
+    240.0
+   ],
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o82",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3312.0,
+    512.0,
+    96.0,
+    240.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o83",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1872.0,
+    752.0,
+    96.0,
+    240.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o84",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3216.0,
+    752.0,
+    96.0,
+    240.0
+   ],
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o85",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1872.0,
+    512.0,
+    96.0,
+    240.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o86",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3216.0,
+    512.0,
+    96.0,
+    240.0
+   ],
+   "props": {
+    "sprite": "archives_rayonnage",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o87",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2472.0,
+    104.0,
+    240.0,
+    240.0
+   ],
+   "props": {
+    "sprite": "archives_rosace",
+    "alpha": 0.95,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o88",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2144.0,
+    288.0,
+    64.0,
+    128.0
+   ],
+   "props": {
+    "sprite": "archives_vitrail",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o89",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2976.0,
+    288.0,
+    64.0,
+    128.0
+   ],
+   "props": {
+    "sprite": "archives_vitrail",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o90",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2336.0,
+    288.0,
+    64.0,
+    128.0
+   ],
+   "props": {
+    "sprite": "archives_vitrail",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o91",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2784.0,
+    288.0,
+    64.0,
+    128.0
+   ],
+   "props": {
+    "sprite": "archives_vitrail",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o92",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2103.0,
+    536.5,
+    18.0,
+    15.0
+   ],
+   "rotation": -30,
+   "props": {
+    "sprite": "archives_page",
+    "alpha": 0.95,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.5
+   }
+  },
+  {
+   "id": "o93",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2295.0,
+    376.5,
+    18.0,
+    15.0
+   ],
+   "rotation": 7,
+   "props": {
+    "sprite": "archives_page",
+    "alpha": 0.95,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.5
+   }
+  },
+  {
+   "id": "o94",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2519.0,
+    632.5,
+    18.0,
+    15.0
+   ],
+   "rotation": -16,
+   "props": {
+    "sprite": "archives_page",
+    "alpha": 0.95,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.5
+   }
+  },
+  {
+   "id": "o95",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2711.0,
+    472.5,
+    18.0,
+    15.0
+   ],
+   "rotation": 21,
+   "props": {
+    "sprite": "archives_page",
+    "alpha": 0.95,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.5
+   }
+  },
+  {
+   "id": "o96",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2903.0,
+    344.5,
+    18.0,
+    15.0
+   ],
+   "rotation": -2,
+   "props": {
+    "sprite": "archives_page",
+    "alpha": 0.95,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.5
+   }
+  },
+  {
+   "id": "o97",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3063.0,
+    600.5,
+    18.0,
+    15.0
+   ],
+   "rotation": -25,
+   "props": {
+    "sprite": "archives_page",
+    "alpha": 0.95,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.5
+   }
+  },
+  {
+   "id": "o98",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2423.0,
+    728.5,
+    18.0,
+    15.0
+   ],
+   "rotation": 12,
+   "props": {
+    "sprite": "archives_page",
+    "alpha": 0.95,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.5
+   }
+  },
+  {
+   "id": "o99",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2807.0,
+    760.5,
+    18.0,
+    15.0
+   ],
+   "rotation": -11,
+   "props": {
+    "sprite": "archives_page",
+    "alpha": 0.95,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.5
+   }
+  },
+  {
+   "id": "o100",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2358.0,
+    980.0,
+    84.0,
+    12.0
+   ],
+   "props": {
+    "sprite": "archives_encre",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o101",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2774.0,
+    980.0,
+    84.0,
+    12.0
+   ],
+   "props": {
+    "sprite": "archives_encre",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o102",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    3920.0,
+    1744.0,
     912.0,
     96.0,
     16.0
@@ -1009,7 +1944,21 @@
    }
   },
   {
-   "id": "o56",
+   "id": "o103",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3344.0,
+    912.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o104",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
@@ -1023,7 +1972,49 @@
    }
   },
   {
-   "id": "o57",
+   "id": "o105",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1328.0,
+    832.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o106",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3760.0,
+    832.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o107",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    3968.0,
+    832.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o108",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -1038,7 +2029,7 @@
    }
   },
   {
-   "id": "o58",
+   "id": "o109",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -1053,7 +2044,7 @@
    }
   },
   {
-   "id": "o59",
+   "id": "o110",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -1068,7 +2059,7 @@
    }
   },
   {
-   "id": "o60",
+   "id": "o111",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -1086,13 +2077,13 @@
  "events": [
   {
    "id": "ev1",
-   "source": "o44",
+   "source": "o38",
    "trigger": "bossPhase",
    "once": true,
    "actions": [
     {
      "type": "spawn",
-     "target": "o37,o38,o39"
+     "target": "o31,o32,o33"
     },
     {
      "type": "shake",
@@ -1115,13 +2106,13 @@
   },
   {
    "id": "ev2",
-   "source": "o44",
+   "source": "o38",
    "trigger": "bossPhase",
    "once": true,
    "actions": [
     {
      "type": "spawn",
-     "target": "o40,o41,o42,o43"
+     "target": "o34,o35,o36,o37"
     },
     {
      "type": "shake",
@@ -1144,7 +2135,7 @@
   },
   {
    "id": "ev3",
-   "source": "o44",
+   "source": "o38",
    "trigger": "bossDefeated",
    "once": true,
    "actions": [
@@ -1218,7 +2209,7 @@
    "objectives": [
     {
      "id": "archives_bibliothecaire",
-     "source": "o44",
+     "source": "o38",
      "trigger": "killed"
     }
    ],
@@ -1240,13 +2231,13 @@
     "players": 8,
     "boss": "bibliothecaire",
     "boss_at": [
-     2912,
+     2592,
      992
     ]
    },
    "gigaboss": {
     "hpScale": 0.27,
-    "boss": "o44",
+    "boss": "o38",
     "name": "Le Bibliothécaire",
     "objective": "archives_bibliothecaire",
     "routine": "bibliothecaire",
@@ -1260,7 +2251,7 @@
     "vents": [],
     "exposed": 5.0,
     "exposedMult": 3.0,
-    "second": "o36",
+    "second": "o30",
     "warn": 3.0,
     "time": {
      "frozen": 5.0,

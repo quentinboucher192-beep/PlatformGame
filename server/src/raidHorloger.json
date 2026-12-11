@@ -1,6 +1,6 @@
 {
  "format": "cosmic.raid_horloger",
- "revision": 2,
+ "revision": 3,
  "raid": "horloger",
  "comment": "Written by tools/levelgen/raid_horloger.py: raid 2, the Clockmaker (docs/HORLOGER.md), its six worlds in the order of the hours of its dial (open: a world whose map exists; closed: its reason), the final route and the Nameless (sealed until the six guardians fall). Never edit by hand.",
  "name": "L'HORLOGER",
@@ -106,7 +106,7 @@
  "catalogs": [
   {
    "id": "horloger_serre",
-   "revision": 2,
+   "revision": 3,
    "raid": "horloger",
    "branch": "horloger_serre",
    "world": "serre",
@@ -438,7 +438,7 @@
   },
   {
    "id": "horloger_glacier",
-   "revision": 1,
+   "revision": 2,
    "raid": "horloger",
    "branch": "horloger_glacier",
    "world": "glacier",
@@ -770,7 +770,7 @@
   },
   {
    "id": "horloger_forge",
-   "revision": 1,
+   "revision": 2,
    "raid": "horloger",
    "branch": "horloger_forge",
    "world": "forge",
@@ -1102,7 +1102,7 @@
   },
   {
    "id": "horloger_ruines",
-   "revision": 1,
+   "revision": 2,
    "raid": "horloger",
    "branch": "horloger_ruines",
    "world": "ruines",
@@ -1434,7 +1434,7 @@
   },
   {
    "id": "horloger_archives",
-   "revision": 1,
+   "revision": 2,
    "raid": "horloger",
    "branch": "horloger_archives",
    "world": "archives",
@@ -1792,7 +1792,7 @@
   },
   {
    "id": "horloger_cadran",
-   "revision": 1,
+   "revision": 2,
    "raid": "horloger",
    "branch": "horloger_cadran",
    "world": "cadran",
@@ -2125,7 +2125,7 @@
  ],
  "final_catalog": {
   "id": "horloger_montee",
-  "revision": 1,
+  "revision": 2,
   "raid": "horloger",
   "branch": "horloger_montee",
   "world": "montee",

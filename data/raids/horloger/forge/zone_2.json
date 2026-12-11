@@ -304,12 +304,12 @@
    "layer": "terrain",
    "rect": [
     960.0,
-    96.0,
+    0.0,
     32.0,
-    704.0
+    800.0
    ],
    "props": {
-    "material": "obsidian"
+    "material": "forge_metal"
    }
   },
   {
@@ -323,7 +323,7 @@
     160.0
    ],
    "props": {
-    "material": "forge_metal"
+    "material": "basalt"
    }
   },
   {
@@ -331,13 +331,13 @@
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    992.0,
-    64.0,
-    3200.0,
-    32.0
+    4192.0,
+    0.0,
+    32.0,
+    992.0
    ],
    "props": {
-    "material": "obsidian"
+    "material": "forge_metal"
    }
   },
   {
@@ -345,17 +345,129 @@
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    4192.0,
-    64.0,
-    32.0,
-    928.0
+    992.0,
+    0.0,
+    3200.0,
+    64.0
    ],
    "props": {
-    "material": "obsidian"
+    "material": "forge_metal"
    }
   },
   {
    "id": "o15",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    992.0,
+    608.0,
+    336.0,
+    304.0
+   ],
+   "props": {
+    "material": "basalt"
+   }
+  },
+  {
+   "id": "o16",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3856.0,
+    608.0,
+    336.0,
+    384.0
+   ],
+   "props": {
+    "material": "basalt"
+   }
+  },
+  {
+   "id": "o17",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1328.0,
+    704.0,
+    256.0,
+    208.0
+   ],
+   "props": {
+    "material": "basalt"
+   }
+  },
+  {
+   "id": "o18",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3600.0,
+    704.0,
+    256.0,
+    288.0
+   ],
+   "props": {
+    "material": "basalt"
+   }
+  },
+  {
+   "id": "o19",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1584.0,
+    800.0,
+    256.0,
+    112.0
+   ],
+   "props": {
+    "material": "basalt"
+   }
+  },
+  {
+   "id": "o20",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3344.0,
+    800.0,
+    256.0,
+    192.0
+   ],
+   "props": {
+    "material": "basalt"
+   }
+  },
+  {
+   "id": "o21",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1840.0,
+    896.0,
+    240.0,
+    16.0
+   ],
+   "props": {
+    "material": "basalt"
+   }
+  },
+  {
+   "id": "o22",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3104.0,
+    896.0,
+    240.0,
+    96.0
+   ],
+   "props": {
+    "material": "basalt"
+   }
+  },
+  {
+   "id": "o23",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -372,7 +484,7 @@
    }
   },
   {
-   "id": "o16",
+   "id": "o24",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -389,7 +501,7 @@
    }
   },
   {
-   "id": "o17",
+   "id": "o25",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -406,7 +518,7 @@
    }
   },
   {
-   "id": "o18",
+   "id": "o26",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -423,7 +535,7 @@
    }
   },
   {
-   "id": "o19",
+   "id": "o27",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -440,7 +552,7 @@
    }
   },
   {
-   "id": "o20",
+   "id": "o28",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -457,7 +569,7 @@
    }
   },
   {
-   "id": "o21",
+   "id": "o29",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -474,508 +586,116 @@
    }
   },
   {
-   "id": "o22",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    1120.0,
-    896.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "chain_grate"
-   }
-  },
-  {
-   "id": "o23",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    1536.0,
-    896.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "chain_grate"
-   }
-  },
-  {
-   "id": "o24",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    1952.0,
-    896.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "chain_grate"
-   }
-  },
-  {
-   "id": "o25",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2368.0,
-    896.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "chain_grate"
-   }
-  },
-  {
-   "id": "o26",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2784.0,
-    896.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "chain_grate"
-   }
-  },
-  {
-   "id": "o27",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    3200.0,
-    896.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "chain_grate"
-   }
-  },
-  {
-   "id": "o28",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    3616.0,
-    896.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "chain_grate"
-   }
-  },
-  {
-   "id": "o29",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    1328.0,
-    800.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "chain_grate"
-   }
-  },
-  {
    "id": "o30",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "health_orb",
+   "layer": "gameplay",
    "rect": [
-    1744.0,
-    800.0,
-    160.0,
-    16.0
+    1706.0,
+    762.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "style": "chain_grate"
+    "amount": 4,
+    "hidden": true
    }
   },
   {
    "id": "o31",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "health_orb",
+   "layer": "gameplay",
    "rect": [
-    2160.0,
-    800.0,
-    160.0,
-    16.0
+    3466.0,
+    762.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "style": "chain_grate"
+    "amount": 4,
+    "hidden": true
    }
   },
   {
    "id": "o32",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "health_orb",
+   "layer": "gameplay",
    "rect": [
-    2576.0,
-    800.0,
-    160.0,
-    16.0
+    1146.0,
+    570.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "style": "chain_grate"
+    "amount": 4,
+    "hidden": true
    }
   },
   {
    "id": "o33",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "health_orb",
+   "layer": "gameplay",
    "rect": [
-    2992.0,
-    800.0,
-    160.0,
-    16.0
+    1450.0,
+    666.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "style": "chain_grate"
+    "amount": 4,
+    "hidden": true
    }
   },
   {
    "id": "o34",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "health_orb",
+   "layer": "gameplay",
    "rect": [
-    3408.0,
-    800.0,
-    160.0,
-    16.0
+    3722.0,
+    666.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "style": "chain_grate"
+    "amount": 4,
+    "hidden": true
    }
   },
   {
    "id": "o35",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "health_orb",
+   "layer": "gameplay",
    "rect": [
-    3824.0,
-    800.0,
-    160.0,
-    16.0
+    1946.0,
+    858.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "style": "chain_grate"
+    "amount": 4,
+    "hidden": true
    }
   },
   {
    "id": "o36",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "health_orb",
+   "layer": "gameplay",
    "rect": [
-    1120.0,
-    704.0,
-    160.0,
-    16.0
+    3226.0,
+    858.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "style": "chain_grate"
+    "amount": 4,
+    "hidden": true
    }
   },
   {
    "id": "o37",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    1536.0,
-    704.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "chain_grate"
-   }
-  },
-  {
-   "id": "o38",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    1952.0,
-    704.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "chain_grate"
-   }
-  },
-  {
-   "id": "o39",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2368.0,
-    704.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "chain_grate"
-   }
-  },
-  {
-   "id": "o40",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2784.0,
-    704.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "chain_grate"
-   }
-  },
-  {
-   "id": "o41",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    3200.0,
-    704.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "chain_grate"
-   }
-  },
-  {
-   "id": "o42",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    3616.0,
-    704.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "chain_grate"
-   }
-  },
-  {
-   "id": "o43",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    1328.0,
-    608.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "chain_grate"
-   }
-  },
-  {
-   "id": "o44",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    1744.0,
-    608.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "chain_grate"
-   }
-  },
-  {
-   "id": "o45",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2160.0,
-    608.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "chain_grate"
-   }
-  },
-  {
-   "id": "o46",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2576.0,
-    608.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "chain_grate"
-   }
-  },
-  {
-   "id": "o47",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2992.0,
-    608.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "chain_grate"
-   }
-  },
-  {
-   "id": "o48",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    3408.0,
-    608.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "chain_grate"
-   }
-  },
-  {
-   "id": "o49",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    3824.0,
-    608.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "chain_grate"
-   }
-  },
-  {
-   "id": "o50",
-   "type": "health_orb",
-   "layer": "gameplay",
-   "rect": [
-    1786.0,
-    762.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "amount": 4,
-    "hidden": true
-   }
-  },
-  {
-   "id": "o51",
-   "type": "health_orb",
-   "layer": "gameplay",
-   "rect": [
-    3386.0,
-    762.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "amount": 4,
-    "hidden": true
-   }
-  },
-  {
-   "id": "o52",
-   "type": "health_orb",
-   "layer": "gameplay",
-   "rect": [
-    2586.0,
-    666.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "amount": 4,
-    "hidden": true
-   }
-  },
-  {
-   "id": "o53",
-   "type": "health_orb",
-   "layer": "gameplay",
-   "rect": [
-    1466.0,
-    666.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "amount": 4,
-    "hidden": true
-   }
-  },
-  {
-   "id": "o54",
-   "type": "health_orb",
-   "layer": "gameplay",
-   "rect": [
-    3706.0,
-    666.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "amount": 4,
-    "hidden": true
-   }
-  },
-  {
-   "id": "o55",
-   "type": "health_orb",
-   "layer": "gameplay",
-   "rect": [
-    2170.0,
-    762.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "amount": 4,
-    "hidden": true
-   }
-  },
-  {
-   "id": "o56",
-   "type": "health_orb",
-   "layer": "gameplay",
-   "rect": [
-    3002.0,
-    762.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "amount": 4,
-    "hidden": true
-   }
-  },
-  {
-   "id": "o57",
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    2792.0,
+    2472.0,
     552.0,
     240.0,
     440.0
@@ -989,7 +709,7 @@
    }
   },
   {
-   "id": "o58",
+   "id": "o38",
    "type": "combat_zone",
    "layer": "gameplay",
    "rect": [
@@ -1000,10 +720,394 @@
    ],
    "props": {
     "doors": "",
-    "waves": "o57",
+    "waves": "o37",
     "lockCamera": false,
     "music": "music/pyralis_boss.ogg",
     "announce": false
+   }
+  },
+  {
+   "id": "o39",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1432.0,
+    668.0,
+    48.0,
+    36.0
+   ],
+   "props": {
+    "sprite": "forge_anvil",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o40",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1540.0,
+    672.0,
+    24.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "forge_brazier",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o41",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3704.0,
+    668.0,
+    48.0,
+    36.0
+   ],
+   "props": {
+    "sprite": "forge_anvil",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o42",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3812.0,
+    672.0,
+    24.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "forge_brazier",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o43",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1328.0,
+    608.0,
+    24.0,
+    64.0
+   ],
+   "props": {
+    "sprite": "lava_fall",
+    "alpha": 0.85,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o44",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3832.0,
+    608.0,
+    24.0,
+    64.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "lava_fall",
+    "alpha": 0.85,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o45",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1144.0,
+    64.0,
+    16.0,
+    64.0
+   ],
+   "props": {
+    "sprite": "hanging_chain_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.4
+   }
+  },
+  {
+   "id": "o46",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    4024.0,
+    64.0,
+    16.0,
+    64.0
+   ],
+   "props": {
+    "sprite": "hanging_chain_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.4
+   }
+  },
+  {
+   "id": "o47",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1584.0,
+    704.0,
+    24.0,
+    64.0
+   ],
+   "props": {
+    "sprite": "lava_fall",
+    "alpha": 0.85,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o48",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3576.0,
+    704.0,
+    24.0,
+    64.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "lava_fall",
+    "alpha": 0.85,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o49",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1448.0,
+    64.0,
+    16.0,
+    64.0
+   ],
+   "props": {
+    "sprite": "hanging_chain_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.4
+   }
+  },
+  {
+   "id": "o50",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3720.0,
+    64.0,
+    16.0,
+    64.0
+   ],
+   "props": {
+    "sprite": "hanging_chain_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.4
+   }
+  },
+  {
+   "id": "o51",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1840.0,
+    800.0,
+    24.0,
+    64.0
+   ],
+   "props": {
+    "sprite": "lava_fall",
+    "alpha": 0.85,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o52",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3320.0,
+    800.0,
+    24.0,
+    64.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "lava_fall",
+    "alpha": 0.85,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o53",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1704.0,
+    64.0,
+    16.0,
+    64.0
+   ],
+   "props": {
+    "sprite": "hanging_chain_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.4
+   }
+  },
+  {
+   "id": "o54",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3464.0,
+    64.0,
+    16.0,
+    64.0
+   ],
+   "props": {
+    "sprite": "hanging_chain_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.4
+   }
+  },
+  {
+   "id": "o55",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2080.0,
+    896.0,
+    24.0,
+    64.0
+   ],
+   "props": {
+    "sprite": "lava_fall",
+    "alpha": 0.85,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o56",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3080.0,
+    896.0,
+    24.0,
+    64.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "lava_fall",
+    "alpha": 0.85,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o57",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1944.0,
+    64.0,
+    16.0,
+    64.0
+   ],
+   "props": {
+    "sprite": "hanging_chain_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.4
+   }
+  },
+  {
+   "id": "o58",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3224.0,
+    64.0,
+    16.0,
+    64.0
+   ],
+   "props": {
+    "sprite": "hanging_chain_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.4
    }
   },
   {
@@ -1011,45 +1115,7 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    1304.0,
-    980.0,
-    16.0,
-    12.0
-   ],
-   "props": {
-    "sprite": "ash_rock_small",
-    "alpha": 0.9,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o60",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    1872.0,
-    976.0,
-    32.0,
-    16.0
-   ],
-   "props": {
-    "sprite": "slag_pile",
-    "alpha": 0.9,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o61",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    2440.0,
+    2152.0,
     960.0,
     48.0,
     32.0
@@ -1064,11 +1130,11 @@
    }
   },
   {
-   "id": "o62",
+   "id": "o60",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    3032.0,
+    2456.0,
     980.0,
     16.0,
     12.0
@@ -1083,11 +1149,11 @@
    }
   },
   {
-   "id": "o63",
+   "id": "o61",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    3600.0,
+    2736.0,
     976.0,
     32.0,
     16.0
@@ -1102,14 +1168,48 @@
    }
   },
   {
+   "id": "o62",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3016.0,
+    960.0,
+    48.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "gear_wreck",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o63",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    2304.0,
+    800.0,
+    576.0,
+    192.0
+   ],
+   "props": {
+    "effect": "embers_rising",
+    "rate": 3.0
+   }
+  },
+  {
    "id": "o64",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
     1312.0,
-    160.0,
+    96.0,
     2560.0,
-    832.0
+    896.0
    ],
    "props": {
     "effect": "embers_rising",
@@ -1118,62 +1218,215 @@
   },
   {
    "id": "o65",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "emitter",
+   "layer": "gameplay",
    "rect": [
-    3920.0,
-    896.0,
-    96.0,
-    16.0
+    1152.0,
+    64.0,
+    2880.0,
+    608.0
    ],
    "props": {
-    "style": "chain_grate"
+    "effect": "ash_fall",
+    "rate": 1.2
    }
   },
   {
    "id": "o66",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "decor",
+   "layer": "bg_decor",
    "rect": [
-    1120.0,
-    800.0,
-    96.0,
-    16.0
+    2496.0,
+    824.0,
+    192.0,
+    168.0
    ],
    "props": {
-    "style": "chain_grate"
+    "sprite": "forge_gueule",
+    "alpha": 0.95,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
    }
   },
   {
    "id": "o67",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "decor",
+   "layer": "bg_decor",
    "rect": [
-    3920.0,
-    704.0,
-    96.0,
-    16.0
+    2528.0,
+    64.0,
+    128.0,
+    264.0
    ],
    "props": {
-    "style": "chain_grate"
+    "sprite": "forge_balancier",
+    "alpha": 0.8,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
    }
   },
   {
    "id": "o68",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "decor",
+   "layer": "bg_decor",
    "rect": [
-    1120.0,
-    608.0,
-    96.0,
-    16.0
+    1435.0,
+    64.0,
+    42.0,
+    108.0
    ],
    "props": {
-    "style": "chain_grate"
+    "sprite": "forge_marteau",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
    }
   },
   {
    "id": "o69",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3707.0,
+    64.0,
+    42.0,
+    108.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "forge_marteau",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o70",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1691.0,
+    64.0,
+    42.0,
+    108.0
+   ],
+   "props": {
+    "sprite": "forge_marteau",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o71",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3451.0,
+    64.0,
+    42.0,
+    108.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "forge_marteau",
+    "alpha": 0.9,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o72",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2172.0,
+    974.0,
+    72.0,
+    18.0
+   ],
+   "props": {
+    "sprite": "forge_tapis",
+    "alpha": 0.95,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o73",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2940.0,
+    974.0,
+    72.0,
+    18.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "forge_tapis",
+    "alpha": 0.95,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o74",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2300.0,
+    974.0,
+    72.0,
+    18.0
+   ],
+   "props": {
+    "sprite": "forge_tapis",
+    "alpha": 0.95,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o75",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2812.0,
+    974.0,
+    72.0,
+    18.0
+   ],
+   "flipX": true,
+   "props": {
+    "sprite": "forge_tapis",
+    "alpha": 0.95,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o76",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -1188,7 +1441,7 @@
    }
   },
   {
-   "id": "o70",
+   "id": "o77",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -1203,7 +1456,7 @@
    }
   },
   {
-   "id": "o71",
+   "id": "o78",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -1218,7 +1471,7 @@
    }
   },
   {
-   "id": "o72",
+   "id": "o79",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -1236,13 +1489,13 @@
  "events": [
   {
    "id": "ev1",
-   "source": "o57",
+   "source": "o37",
    "trigger": "bossPhase",
    "once": true,
    "actions": [
     {
      "type": "spawn",
-     "target": "o50,o51,o52"
+     "target": "o30,o31,o32"
     },
     {
      "type": "shake",
@@ -1265,13 +1518,13 @@
   },
   {
    "id": "ev2",
-   "source": "o57",
+   "source": "o37",
    "trigger": "bossPhase",
    "once": true,
    "actions": [
     {
      "type": "spawn",
-     "target": "o53,o54,o55,o56"
+     "target": "o33,o34,o35,o36"
     },
     {
      "type": "shake",
@@ -1294,7 +1547,7 @@
   },
   {
    "id": "ev3",
-   "source": "o57",
+   "source": "o37",
    "trigger": "bossDefeated",
    "once": true,
    "actions": [
@@ -1368,7 +1621,7 @@
    "objectives": [
     {
      "id": "forge_forgeron",
-     "source": "o57",
+     "source": "o37",
      "trigger": "killed"
     }
    ],
@@ -1390,13 +1643,13 @@
     "players": 8,
     "boss": "forgeron_fourneau",
     "boss_at": [
-     2912,
+     2592,
      992
     ]
    },
    "gigaboss": {
     "hpScale": 0.3,
-    "boss": "o57",
+    "boss": "o37",
     "name": "Le Forgeron-fourneau",
     "objective": "forge_forgeron",
     "routine": "forgeron",
@@ -1419,7 +1672,7 @@
       -231.0,
       -195.0
      ],
-     "pinch": 420.0,
+     "pinch": 760.0,
      "height": 320.0,
      "sides": [
       1,

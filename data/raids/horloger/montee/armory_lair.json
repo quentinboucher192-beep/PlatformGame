@@ -157,7 +157,7 @@
     96.0
    ],
    "props": {
-    "material": "ancient_metal"
+    "material": "nebula_rock"
    }
   },
   {
@@ -171,7 +171,7 @@
     384.0
    ],
    "props": {
-    "material": "ancient_metal"
+    "material": "forge_metal"
    }
   },
   {
@@ -179,17 +179,179 @@
    "type": "solid",
    "layer": "terrain",
    "rect": [
+    2144.0,
     0.0,
-    0.0,
-    2176.0,
-    32.0
+    32.0,
+    320.0
    ],
    "props": {
-    "material": "ancient_metal"
+    "material": "forge_metal"
    }
   },
   {
    "id": "o4",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    32.0,
+    0.0,
+    2112.0,
+    80.0
+   ],
+   "props": {
+    "material": "forge_metal"
+   }
+  },
+  {
+   "id": "o5",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    48.0,
+    96.0,
+    2080.0,
+    288.0
+   ],
+   "props": {
+    "effect": "spores",
+    "rate": 1.6
+   }
+  },
+  {
+   "id": "o6",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    273.6,
+    145.6,
+    92.80000000000001,
+    92.80000000000001
+   ],
+   "props": {
+    "sprite": "horloger_rouage_moyen",
+    "alpha": 0.85,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o7",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    635.2,
+    91.2,
+    137.6,
+    137.6
+   ],
+   "props": {
+    "sprite": "horloger_rouage_grand",
+    "alpha": 0.85,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o8",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1018.0,
+    186.0,
+    76.0,
+    76.0
+   ],
+   "props": {
+    "sprite": "horloger_rouage_petit",
+    "alpha": 0.85,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o9",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1386.0,
+    90.0,
+    172.0,
+    172.0
+   ],
+   "props": {
+    "sprite": "horloger_rouage_grand",
+    "alpha": 0.85,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o10",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1549.55,
+    211.95000000000002,
+    107.30000000000001,
+    107.30000000000001
+   ],
+   "props": {
+    "sprite": "horloger_rouage_moyen",
+    "alpha": 0.85,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o11",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1819.2,
+    91.2,
+    137.6,
+    137.6
+   ],
+   "props": {
+    "sprite": "horloger_rouage_grand",
+    "alpha": 0.85,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o12",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1688.0,
+    80.0,
+    112.0,
+    231.0
+   ],
+   "props": {
+    "sprite": "forge_balancier",
+    "alpha": 0.85,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o13",
    "type": "player_start",
    "layer": "gameplay",
    "rect": [
@@ -200,7 +362,7 @@
    ]
   },
   {
-   "id": "o5",
+   "id": "o14",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -215,7 +377,7 @@
    }
   },
   {
-   "id": "o6",
+   "id": "o15",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
@@ -229,7 +391,7 @@
    }
   },
   {
-   "id": "o7",
+   "id": "o16",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -246,7 +408,7 @@
    }
   },
   {
-   "id": "o8",
+   "id": "o17",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -263,7 +425,7 @@
    }
   },
   {
-   "id": "o9",
+   "id": "o18",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
@@ -277,7 +439,7 @@
    }
   },
   {
-   "id": "o10",
+   "id": "o19",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -294,7 +456,7 @@
    }
   },
   {
-   "id": "o11",
+   "id": "o20",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -311,7 +473,7 @@
    }
   },
   {
-   "id": "o12",
+   "id": "o21",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
@@ -325,7 +487,7 @@
    }
   },
   {
-   "id": "o13",
+   "id": "o22",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -342,7 +504,7 @@
    }
   },
   {
-   "id": "o14",
+   "id": "o23",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -359,7 +521,7 @@
    }
   },
   {
-   "id": "o15",
+   "id": "o24",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
@@ -373,7 +535,7 @@
    }
   },
   {
-   "id": "o16",
+   "id": "o25",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -390,7 +552,7 @@
    }
   },
   {
-   "id": "o17",
+   "id": "o26",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -407,7 +569,7 @@
    }
   },
   {
-   "id": "o18",
+   "id": "o27",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
@@ -421,7 +583,7 @@
    }
   },
   {
-   "id": "o19",
+   "id": "o28",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -438,7 +600,7 @@
    }
   },
   {
-   "id": "o20",
+   "id": "o29",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -455,7 +617,7 @@
    }
   },
   {
-   "id": "o21",
+   "id": "o30",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
@@ -469,7 +631,7 @@
    }
   },
   {
-   "id": "o22",
+   "id": "o31",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -486,7 +648,7 @@
    }
   },
   {
-   "id": "o23",
+   "id": "o32",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -503,7 +665,7 @@
    }
   },
   {
-   "id": "o24",
+   "id": "o33",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
@@ -517,7 +679,7 @@
    }
   },
   {
-   "id": "o25",
+   "id": "o34",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -534,7 +696,7 @@
    }
   },
   {
-   "id": "o26",
+   "id": "o35",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -551,7 +713,7 @@
    }
   },
   {
-   "id": "o27",
+   "id": "o36",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
@@ -565,7 +727,7 @@
    }
   },
   {
-   "id": "o28",
+   "id": "o37",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -582,7 +744,7 @@
    }
   },
   {
-   "id": "o29",
+   "id": "o38",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -599,7 +761,7 @@
    }
   },
   {
-   "id": "o30",
+   "id": "o39",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
@@ -613,7 +775,7 @@
    }
   },
   {
-   "id": "o31",
+   "id": "o40",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -630,7 +792,7 @@
    }
   },
   {
-   "id": "o32",
+   "id": "o41",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -647,7 +809,7 @@
    }
   },
   {
-   "id": "o33",
+   "id": "o42",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
@@ -661,7 +823,7 @@
    }
   },
   {
-   "id": "o34",
+   "id": "o43",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -678,7 +840,7 @@
    }
   },
   {
-   "id": "o35",
+   "id": "o44",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -695,7 +857,7 @@
    }
   },
   {
-   "id": "o36",
+   "id": "o45",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
@@ -709,7 +871,7 @@
    }
   },
   {
-   "id": "o37",
+   "id": "o46",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -726,7 +888,7 @@
    }
   },
   {
-   "id": "o38",
+   "id": "o47",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -743,7 +905,7 @@
    }
   },
   {
-   "id": "o39",
+   "id": "o48",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
@@ -757,7 +919,7 @@
    }
   },
   {
-   "id": "o40",
+   "id": "o49",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -774,7 +936,7 @@
    }
   },
   {
-   "id": "o41",
+   "id": "o50",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -791,7 +953,7 @@
    }
   },
   {
-   "id": "o42",
+   "id": "o51",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
@@ -805,7 +967,7 @@
    }
   },
   {
-   "id": "o43",
+   "id": "o52",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -822,7 +984,7 @@
    }
   },
   {
-   "id": "o44",
+   "id": "o53",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -839,7 +1001,7 @@
    }
   },
   {
-   "id": "o45",
+   "id": "o54",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
@@ -853,7 +1015,7 @@
    }
   },
   {
-   "id": "o46",
+   "id": "o55",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -870,7 +1032,7 @@
    }
   },
   {
-   "id": "o47",
+   "id": "o56",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -887,7 +1049,7 @@
    }
   },
   {
-   "id": "o48",
+   "id": "o57",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
@@ -901,7 +1063,7 @@
    }
   },
   {
-   "id": "o49",
+   "id": "o58",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -918,7 +1080,7 @@
    }
   },
   {
-   "id": "o50",
+   "id": "o59",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -935,7 +1097,7 @@
    }
   },
   {
-   "id": "o51",
+   "id": "o60",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
@@ -949,7 +1111,7 @@
    }
   },
   {
-   "id": "o52",
+   "id": "o61",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -966,7 +1128,7 @@
    }
   },
   {
-   "id": "o53",
+   "id": "o62",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -983,7 +1145,7 @@
    }
   },
   {
-   "id": "o54",
+   "id": "o63",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
@@ -997,7 +1159,7 @@
    }
   },
   {
-   "id": "o55",
+   "id": "o64",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -1014,7 +1176,7 @@
    }
   },
   {
-   "id": "o56",
+   "id": "o65",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -1031,7 +1193,7 @@
    }
   },
   {
-   "id": "o57",
+   "id": "o66",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
@@ -1045,7 +1207,7 @@
    }
   },
   {
-   "id": "o58",
+   "id": "o67",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -1062,7 +1224,7 @@
    }
   },
   {
-   "id": "o59",
+   "id": "o68",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -1079,7 +1241,7 @@
    }
   },
   {
-   "id": "o60",
+   "id": "o69",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
@@ -1093,7 +1255,7 @@
    }
   },
   {
-   "id": "o61",
+   "id": "o70",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -1110,7 +1272,7 @@
    }
   },
   {
-   "id": "o62",
+   "id": "o71",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -1127,7 +1289,7 @@
    }
   },
   {
-   "id": "o63",
+   "id": "o72",
    "type": "door",
    "layer": "gameplay",
    "rect": [
@@ -1141,7 +1303,7 @@
    }
   },
   {
-   "id": "o64",
+   "id": "o73",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -1156,7 +1318,7 @@
    }
   },
   {
-   "id": "o65",
+   "id": "o74",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -1166,14 +1328,14 @@
     16.0
    ],
    "props": {
-    "color": "#ffd27a",
+    "color": "#b48aff",
     "radius": 80,
     "flicker": 0.1,
     "bloom": true
    }
   },
   {
-   "id": "o66",
+   "id": "o75",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -1188,7 +1350,7 @@
    }
   },
   {
-   "id": "o67",
+   "id": "o76",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -1203,7 +1365,7 @@
    }
   },
   {
-   "id": "o68",
+   "id": "o77",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -1339,7 +1501,7 @@
      ],
      "players": 8,
      "targets": [
-      "o63"
+      "o72"
      ],
      "action": "open",
      "label": "Prêts",

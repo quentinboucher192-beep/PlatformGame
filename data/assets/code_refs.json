@@ -904,6 +904,9 @@
   "sprites/decor/glacior_decor.json": {
    "game/levels/DecorAtlas.cpp": 1
   },
+  "sprites/decor/horloger_decor.json": {
+   "game/levels/DecorAtlas.cpp": 1
+  },
   "sprites/decor/pyralis_decor.json": {
    "game/levels/DecorAtlas.cpp": 1
   },

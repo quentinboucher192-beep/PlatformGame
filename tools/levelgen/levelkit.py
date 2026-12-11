@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 
 # Decor sprites of every planet atlas (names are unique across atlases).
 DECOR = {}
-for _atlas in ("sylvanox", "pyralis", "glacior"):
+for _atlas in ("sylvanox", "pyralis", "glacior", "horloger"):  # horloger: raid 2's arenas (decor_horloger.py)
     _p = os.path.join(ROOT, "assets/sprites/decor/%s_decor.json" % _atlas)
     if os.path.exists(_p):
         with open(_p) as f:

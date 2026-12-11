@@ -7,7 +7,8 @@ docs/HORLOGER.md « Les Archives Figées et leur gardien, le Bibliothécaire »)
 `fight(A, z, th, objective)` draws, from z.x of a zone of the raid module `A` (its Zone, tr and T), the arena of the format
 of the raid's lairs (metadata.raid.arena: 200 tiles wide, its floor at row 62) and the fight (metadata.raid.gigaboss):
 
-* a reading room of two storeys of shelves over a long floor, under a suspended second (H16) over the whole arena: time
+* a high nave of shelves (the owner's validated board, HORLOGER_REVISION 3): its two storeys at their rows are mezzanines
+  along its walls with rolling ladders, the middle of the nave open, under a suspended second (H16) over it all: time
   freezes (`second`: frozen 5 s) and runs again (11 s) in turn — frozen, the Librarian, its pages and every shot stand still,
   only the players move (a frozen shot is a step);
 * « Pages-lames » (`pages`): before each freeze, its book throws two staircases of page-blades (one on each of its sides) that
@@ -29,11 +30,13 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import horloger_arenas as HA  # noqa: E402
+
 ARENA_W, FLOOR, H8 = 200, 62, 72
 # Rows of its shelves (tiles over the floor): low, its head is reached by its pages only (or its arms' rules).
 STOREYS = (5, 10)
 TRIAL_DIR = os.path.join("data", "raids", "essais", "bibliothecaire")
-TRIAL_REVISION = 1
+TRIAL_REVISION = 2  # 2: its arena of the owner's board (HORLOGER_REVISION 3)
 FROZEN, RUNNING = 5.0, 11.0  # the arena's suspended second (s)
 HEAD_FROZEN = 3.0            # the blows on its head while time is frozen (× ; × 0,25 while it runs)
 ARCHIVES = dict(planet="noyau", ground="ancient_metal", alt="crystal", ledge="tech_ledge", crumble="ruins", cross="pistons", sea=None,
@@ -137,27 +140,33 @@ def fight(A, z, th, objective="bibliothecaire", music=MUSIC):
     L = z.L
     L.data.setdefault("bossMusic", music)
     dx = z.x
-    z.slab(dx, 6, dx + 2, F - 12)  # the arch over the way in
     ax0, ax1 = dx + 2, dx + 2 + ARENA_W
-    z.rock(dx, F, ax1 + 2)
-    z.slab(ax0, 4, ax1, 6)          # the vault
-    z.slab(ax1, 4, ax1 + 2, F)      # the far wall
+    bx = HA.stretch(ax0, 3, 69)  # the board's nave: its walls' inner faces at x 3 and 69
+    # A high nave of the sanctuary's stone (the board's): its walls, its vault, the floor of the ruins.
+    z.slab(dx, 0, dx + 2, F - 12, "sanctum_stone")  # its wall over the way in
+    z.rock(dx, F, ax1 + 2, "ruin_stone")
+    z.slab(ax1, 0, ax1 + 2, F, "sanctum_stone")      # the far wall
+    z.slab(ax0, 0, ax1, 4, "sanctum_stone")          # its vault
     for px in range(ax0 + 10, ax1, 30):
         L.light(px, F - 24, th["glow"], 160, flicker=0.15)
-    # Its shelves: two low rows, staggered (footholds below fill the gaps).
-    for k, up in enumerate(STOREYS):
-        for px in range(ax0 + 8 + (13 if k % 2 else 0), ax1 - 12, 26):
-            z.ledge(px, px + 10, F - up)
+    # Its storeys stay at 992, 912 and 832 px: mezzanines along its shelves, the long ones by the walls (first storey), the
+    # short ones inside (second); its rolling ladders from the floor to the mezzanines and up the shelves.
+    for b0, b1, up, style in ((3, 15, 5, "tech_ledge"), (14, 23, 10, "sanctum_ledge")):
+        L.oneway(bx(b0), bx(b1), F - up, style)
+        L.oneway(ax1 - (bx(b1) - ax0), ax1 - (bx(b0) - ax0), F - up, style)
+    for x, y0, y1 in ((bx(11), F - 5, F), (bx(18.5), F - 24, F - 10)):
+        L.ladder(x, y0, y1)
+        L.ladder(ax1 - (x - ax0) - 1, y0, y1)
     # The suspended second over the whole arena: frozen FROZEN s every FROZEN + RUNNING s.
     second = L.suspended_second(ax0, 6, ax1, F, frozen=FROZEN, running=RUNNING, phase=0.0, world="archives")
     orbs = {}
-    for ph, ox, oy in ((2, ax0 + 50, F - 14), (2, ax1 - 50, F - 14), (2, ax0 + 100, F - 18), (3, ax0 + 30, F - 18), (3, ax1 - 30, F - 18),
-                       (3, ax0 + 74, F - 14), (3, ax1 - 74, F - 14)):
+    for ph, ox, oy in ((2, ax0 + 50, F - 14), (2, ax1 - 50, F - 14), (2, ax0 + 100, F - 18), (3, ax0 + 14, F - 9), (3, ax1 - 14, F - 9),
+                       (3, ax0 + 58, F - 14), (3, ax1 - 58, F - 14)):
         L.orb("health_orb", ox, oy)
         L.data["objects"][-1]["props"] = {"amount": 4, "hidden": True}
         orbs.setdefault(ph, []).append(L.data["objects"][-1]["id"])
-    boss = L.enemy("bibliothecaire", ax0 + 120, F, patrol_tiles=40, face_left=True, dormant=True, boss=True)
-    boss_at = [(ax0 + 120) * T, F * T]
+    boss = L.enemy("bibliothecaire", bx(36), F, patrol_tiles=40, face_left=True, dormant=True, boss=True)
+    boss_at = [bx(36) * T, F * T]
     L.combat(ax0 + 1, 6, ax1, F, waves=boss, lock=False, music=music)
     L.data["objects"][-1]["props"]["announce"] = False
     z.objective(objective, boss, "killed")
@@ -175,14 +184,28 @@ def fight(A, z, th, objective="bibliothecaire", music=MUSIC):
             name=tr("Le Bibliothécaire vaincu", "The Librarian defeated"))
     z.raid["arena"] = {"rect": [ax0 * T, 6 * T, ARENA_W * T, (F - 6) * T], "floor": F * T, "door": "", "entry": [(ax0 + 6) * T, F * T], "players": 8}
     z.raid["gigaboss"] = rules(A, boss, objective, ax0, ax1, second)
-    # The reading room: panels and columns along the floor, pale motes in the air.
+    # The nave: panels and columns along the floor, golden dust and pale motes in the air.
     for px in range(ax0 + 20, ax1 - 10, 36):
         L.decor(th["deco_small"][(px // 36) % len(th["deco_small"])], px, F, alpha=0.9)
-    for px in range(ax0 + 38, ax1 - 20, 54):
-        L.decor(th["deco_tall"][(px // 54) % len(th["deco_tall"])], px, F, alpha=0.6)
     L.emitter(ax0 + 20, 10, ax1 - 20, F, th["dust"], 2.0)
+    L.emitter(ax0 + 30, 8, ax1 - 30, F - 10, "fireflies", 1.0)
+    # The board's nave (atlas horloger_decor): its bookcases behind the mezzanines up to the vault, its rose window turning over
+    # the Librarian, two pointed windows each side, pages frozen in flight, ink spilt on the floor.
+    for k, px in enumerate(range(4, bx(23) - ax0 - 2, 6)):
+        for base in (F, F - 15):
+            L.decor("archives_rayonnage", ax0 + px, base, scale=1.5, alpha=0.9, flip=k % 2 == 1)
+            L.decor("archives_rayonnage", ax1 - px, base, scale=1.5, alpha=0.9, flip=k % 2 == 0)
+    L.decor("archives_rosace", ax0 + ARENA_W // 2, 14, scale=2.5, alpha=0.95)
+    for px in (74, 86):
+        L.decor("archives_vitrail", ax0 + px, 26, scale=2.0, alpha=0.9)
+        L.decor("archives_vitrail", ax1 - px, 26, scale=2.0, alpha=0.9)
+    for k, (px, py) in enumerate(((70, 34), (82, 24), (96, 40), (108, 30), (120, 22), (130, 38), (90, 46), (114, 48))):
+        L.decor("archives_page", ax0 + px, py, scale=1.5, alpha=0.95, sway=0.5, rotation=(k * 37) % 60 - 30)
+    for px in (88, 114):
+        L.decor("archives_encre", ax0 + px, F, scale=1.5, alpha=0.9)
     z.x = ax1 + 2
-    z.L.footholds(ax0 + 2, ax1 - 2, [F - k for k in STOREYS], z.th["ledge"])
+    # Footholds by the mezzanines only: the middle of the nave stays open (its pages are the way up to its head).
+    z.L.footholds(ax0 + 2, ax1 - 2, [F - k for k in STOREYS], "tech_ledge", keep=[(ax0 + 62, F - 14, ax1 - 62, F)])
     return boss, boss_at
 
 

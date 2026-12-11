@@ -1,0 +1,437 @@
+{
+  "texture": "sprites/decor/horloger_decor.png",
+  "sprites": {
+    "horloger_rouage_grand": {
+      "rect": [
+        0,
+        426,
+        86,
+        86
+      ],
+      "pivot": [
+        43,
+        43
+      ],
+      "frames": 8,
+      "fps": 4
+    },
+    "horloger_rouage_moyen": {
+      "rect": [
+        378,
+        600,
+        58,
+        58
+      ],
+      "pivot": [
+        29,
+        29
+      ],
+      "frames": 8,
+      "fps": 5
+    },
+    "horloger_rouage_petit": {
+      "rect": [
+        0,
+        952,
+        38,
+        38
+      ],
+      "pivot": [
+        19,
+        19
+      ],
+      "frames": 8,
+      "fps": 6
+    },
+    "serre_vitre": {
+      "rect": [
+        770,
+        328,
+        48,
+        96
+      ],
+      "pivot": [
+        24,
+        96
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "serre_rai": {
+      "rect": [
+        770,
+        0,
+        40,
+        176
+      ],
+      "pivot": [
+        20,
+        0
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "glacier_sablier": {
+      "rect": [
+        578,
+        514,
+        40,
+        76
+      ],
+      "pivot": [
+        20,
+        76
+      ],
+      "frames": 8,
+      "fps": 1,
+      "glow": "#ffd27a",
+      "glowRadius": 30,
+      "glowOffset": [
+        0,
+        -38
+      ]
+    },
+    "glacier_pilier": {
+      "rect": [
+        366,
+        600,
+        10,
+        64
+      ],
+      "pivot": [
+        5,
+        64
+      ],
+      "frames": 1,
+      "fps": 0,
+      "glow": "#ffd27a",
+      "glowRadius": 16,
+      "glowOffset": [
+        0,
+        -32
+      ]
+    },
+    "forge_gueule": {
+      "rect": [
+        0,
+        514,
+        96,
+        84
+      ],
+      "pivot": [
+        48,
+        84
+      ],
+      "frames": 6,
+      "fps": 8,
+      "glow": "#ff7a2a",
+      "glowRadius": 70,
+      "glowOffset": [
+        0,
+        -24
+      ]
+    },
+    "forge_balancier": {
+      "rect": [
+        0,
+        194,
+        64,
+        132
+      ],
+      "pivot": [
+        32,
+        0
+      ],
+      "frames": 8,
+      "fps": 4
+    },
+    "forge_marteau": {
+      "rect": [
+        0,
+        600,
+        28,
+        72
+      ],
+      "pivot": [
+        14,
+        0
+      ],
+      "frames": 6,
+      "fps": 6
+    },
+    "forge_tapis": {
+      "rect": [
+        306,
+        952,
+        48,
+        12
+      ],
+      "pivot": [
+        24,
+        12
+      ],
+      "frames": 4,
+      "fps": 8
+    },
+    "ruines_cadran_solaire": {
+      "rect": [
+        0,
+        906,
+        96,
+        44
+      ],
+      "pivot": [
+        48,
+        22
+      ],
+      "frames": 8,
+      "fps": 0.5,
+      "glow": "#c9a8ff",
+      "glowRadius": 40,
+      "glowOffset": [
+        0,
+        0
+      ]
+    },
+    "archives_rayonnage": {
+      "rect": [
+        812,
+        0,
+        64,
+        160
+      ],
+      "pivot": [
+        32,
+        160
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "archives_rosace": {
+      "rect": [
+        0,
+        328,
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        48
+      ],
+      "frames": 8,
+      "fps": 1,
+      "glow": "#ffd27a",
+      "glowRadius": 70,
+      "glowOffset": [
+        0,
+        0
+      ]
+    },
+    "archives_vitrail": {
+      "rect": [
+        332,
+        600,
+        32,
+        64
+      ],
+      "pivot": [
+        16,
+        64
+      ],
+      "frames": 1,
+      "fps": 0,
+      "glow": "#ffd27a",
+      "glowRadius": 34,
+      "glowOffset": [
+        0,
+        -32
+      ]
+    },
+    "archives_page": {
+      "rect": [
+        500,
+        952,
+        12,
+        10
+      ],
+      "pivot": [
+        6,
+        5
+      ],
+      "frames": 4,
+      "fps": 6
+    },
+    "archives_encre": {
+      "rect": [
+        550,
+        952,
+        56,
+        8
+      ],
+      "pivot": [
+        28,
+        8
+      ],
+      "frames": 4,
+      "fps": 1
+    },
+    "cadran_horloge": {
+      "rect": [
+        0,
+        674,
+        56,
+        56
+      ],
+      "pivot": [
+        28,
+        28
+      ],
+      "frames": 12,
+      "fps": 2,
+      "glow": "#ffe9a8",
+      "glowRadius": 34,
+      "glowOffset": [
+        0,
+        0
+      ]
+    },
+    "montre_ouverte": {
+      "rect": [
+        0,
+        0,
+        192,
+        192
+      ],
+      "pivot": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "fps": 6,
+      "glow": "#ffd27a",
+      "glowRadius": 110,
+      "glowOffset": [
+        0,
+        0
+      ]
+    },
+    "montre_couvercle": {
+      "rect": [
+        170,
+        600,
+        160,
+        72
+      ],
+      "pivot": [
+        80,
+        36
+      ],
+      "frames": 1,
+      "fps": 0
+    },
+    "montre_fil": {
+      "rect": [
+        820,
+        328,
+        4,
+        96
+      ],
+      "pivot": [
+        2,
+        0
+      ],
+      "frames": 1,
+      "fps": 0,
+      "glow": "#ffd27a",
+      "glowRadius": 8,
+      "glowOffset": [
+        0,
+        48
+      ]
+    },
+    "niche_serre": {
+      "rect": [
+        482,
+        848,
+        40,
+        56
+      ],
+      "pivot": [
+        20,
+        56
+      ],
+      "frames": 12,
+      "fps": 0.5
+    },
+    "niche_glacier": {
+      "rect": [
+        482,
+        790,
+        40,
+        56
+      ],
+      "pivot": [
+        20,
+        56
+      ],
+      "frames": 12,
+      "fps": 0.5
+    },
+    "niche_forge": {
+      "rect": [
+        0,
+        790,
+        40,
+        56
+      ],
+      "pivot": [
+        20,
+        56
+      ],
+      "frames": 12,
+      "fps": 0.5
+    },
+    "niche_ruines": {
+      "rect": [
+        0,
+        848,
+        40,
+        56
+      ],
+      "pivot": [
+        20,
+        56
+      ],
+      "frames": 12,
+      "fps": 0.5
+    },
+    "niche_archives": {
+      "rect": [
+        0,
+        732,
+        40,
+        56
+      ],
+      "pivot": [
+        20,
+        56
+      ],
+      "frames": 12,
+      "fps": 0.5
+    },
+    "niche_cadran": {
+      "rect": [
+        482,
+        732,
+        40,
+        56
+      ],
+      "pivot": [
+        20,
+        56
+      ],
+      "frames": 12,
+      "fps": 0.5
+    }
+  }
+}

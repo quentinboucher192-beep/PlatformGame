@@ -431,7 +431,7 @@ describe("raid 2: L'Horloger, la Forge en Boucle", () => {
     it("its catalog: open at 6, its eleven missions of four kinds weigh 100, each after its ambushes; its portal and its guardian follow its repair", () => {
         const w = HORLOGER.worlds.find((x) => x.part === "horloger_forge")!;
         expect(w).toMatchObject({ hour: 6, open: true, reason: "", boss_enemy: "forgeron_fourneau" });
-        expect(FORGE.revision).toBe(1);
+        expect(FORGE.revision).toBe(2);  // 2: its arena and vestiaire of the board (HORLOGER_REVISION 3)
         expect(FORGE.gigaboss).toBe("Le Forgeron-fourneau");
         expect(forgeMissions.length).toBe(11);
         expect(new Set(forgeMissions.map((m) => m.mission))).toEqual(new Set(["carry", "wind", "hold", "defend"]));
@@ -672,7 +672,7 @@ describe("raid 2: L'Horloger, les Ruines d'Aethra", () => {
     it("its catalog: open at 8, its eleven missions of four kinds weigh 100, each after its ambushes; its portal and its guardian follow its repair", () => {
         const w = HORLOGER.worlds.find((x) => x.part === "horloger_ruines")!;
         expect(w).toMatchObject({ hour: 8, open: true, reason: "", boss_enemy: "pelerin" });
-        expect(RUINES.revision).toBe(1);
+        expect(RUINES.revision).toBe(2);  // 2: its arena and vestiaire of the board (HORLOGER_REVISION 3)
         expect(RUINES.gigaboss).toBe("Le Pèlerin");
         expect(ruinesMissions.length).toBe(11);
         expect(new Set(ruinesMissions.map((m) => m.mission))).toEqual(new Set(["carry", "wind", "hold", "defend"]));
@@ -799,7 +799,7 @@ describe("raid 2: L'Horloger, le Cadran Central", () => {
     it("its catalog: open at 12, its eleven missions of four kinds weigh 100, each after its ambushes; its portal and its guardian follow its repair", () => {
         const w = HORLOGER.worlds.find((x) => x.part === "horloger_cadran")!;
         expect(w).toMatchObject({ hour: 12, open: true, reason: "", boss: "La Sentinelle", boss_enemy: "sentinelle_cadran" });
-        expect(CADRAN.revision).toBe(1);
+        expect(CADRAN.revision).toBe(2);  // 2: its arena and vestiaire of the board (HORLOGER_REVISION 3)
         expect(CADRAN.gigaboss).toBe("La Sentinelle");
         expect(cadranMissions.length).toBe(11);
         expect(new Set(cadranMissions.map((m) => m.mission))).toEqual(new Set(["carry", "wind", "hold", "defend"]));
@@ -947,7 +947,7 @@ describe("raid 2: L'Horloger, les Archives Figées", () => {
     it("its catalog: open at 10, eleven missions of four kinds weigh 100, two registers after their ambushes outside the repair; its guardian follows the repair", () => {
         const w = HORLOGER.worlds.find((x) => x.part === "horloger_archives")!;
         expect(w).toMatchObject({ hour: 10, open: true, reason: "", boss_enemy: "bibliothecaire" });
-        expect(ARCHIVES.revision).toBe(1);
+        expect(ARCHIVES.revision).toBe(2);  // 2: its arena and vestiaire of the board (HORLOGER_REVISION 3)
         expect(ARCHIVES.gigaboss).toBe("Le Bibliothécaire");
         expect(archivesMissions.length).toBe(11);
         expect(new Set(archivesMissions.map((m) => m.mission))).toEqual(new Set(["carry", "wind", "hold", "defend"]));

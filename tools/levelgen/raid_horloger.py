@@ -57,22 +57,27 @@ import raid_forgeron as FG  # noqa: E402
 import raid_jardinier as J  # noqa: E402
 import raid_pelerin as PL  # noqa: E402
 import raid_sentinelle as SE  # noqa: E402
+import horloger_arenas as HA  # noqa: E402
 from levelkit import Level, ROOT, T  # noqa: E402
 
 tr = A.tr
 
 # Raise when a world, its missions or the rules of the raid change how it plays: every game of an instance must have the
 # same (the relay's GO carries « <world revision>.<horloger revision> »).
-HORLOGER_REVISION = 2  # 1: the skeleton (the Dôme, la Serre d'Avant and its four missions, the sealed arenas and route)
+HORLOGER_REVISION = 3  # 1: the skeleton (the Dôme, la Serre d'Avant and its four missions, the sealed arenas and route)
 # 2: the floors and the finite foes (docs/HORLOGER.md §17): an enemy only aims at and hits a player of its floor; a mission's
 # waves come once (sized for the players in play), a slain enemy never comes back (loops, ambushes, summoners)
-WORLD_REVISION = 2  # 2: the Serre d'Avant's arena opens on the Gardener's fight (its health shared: « world_boss »)
+# 3: the seven arenas and their seven vestiaires redone after the owner's validated board « Arènes de l'Horloger »
+# (docs/HORLOGER.md « Les arènes de la révision 3 »: horloger_arenas.py, VESTIAIRES, the decor atlas horloger_decor), and an
+# entry mini-film holds the group at each arena's first entry
+WORLD_REVISION = 3  # 2: the Serre d'Avant's arena opens on the Gardener's fight (its health shared: « world_boss »); 3: its arena
+# and vestiaire of the board (HORLOGER_REVISION 3)
 # Each world's own revision (its map and its guardian's arena: « <world revision>.<HORLOGER_REVISION> » in the relay's GO).
-WORLD_REVISIONS = {"serre": WORLD_REVISION, "glacier": 1, "forge": 1, "ruines": 1, "archives": 1, "cadran": 1}  # glacier 1: its map and the
+WORLD_REVISIONS = {"serre": WORLD_REVISION, "glacier": 2, "forge": 2, "ruines": 2, "archives": 2, "cadran": 2}  # glacier 1: its map and the
 # Colosse de givre's fight; forge 1: its map (its loops, their echoes and vannes) and the Forgeron-fourneau's fight; ruines 1: its
 # map (its bridges of rewind stones, its rising rubble, its escapements that rewind, its clock hands) and the Pèlerin's fight;
 # archives 1: its map, its registers and the Bibliothécaire's fight; cadran 1: its map (its rooms that change rule, their dials)
-# and the Sentinelle's fight
+# and the Sentinelle's fight; 2 for each of the five: its arena and its vestiaire of the board (HORLOGER_REVISION 3)
 # A world's name is feminine (« la Serre … réparée ») or masculine (« le Glacier … réparé »).
 FEMININE = {"serre": True, "glacier": False, "forge": True, "ruines": True, "archives": True, "cadran": False}
 PLURAL = {"ruines", "archives"}  # « les Ruines … sont réparées », « les Archives Figées … sont réparées »
@@ -1633,10 +1638,107 @@ def arena(spec, boss_enemy, fight_mod, objective, description):
 
 
 # ------------------------------------------------------------------ zone 9: the armory before the arena
+# The vestiaires of the seven arenas (HORLOGER_REVISION 3, the owner's validated board « Arènes de l'Horloger », its
+# vestiaires drawn over the hall's end, x 84 to 136, its patterns carried along the whole hall): its floor, its walls and
+# ceiling, its tablets' ledges, its colour, its ceiling's shape (« vaults »: arches over every 70/n tiles, their springs at
+# row y, rising `rise` tiles; « jag »: a line at row y with teeth hanging `amp` lower every step/2 tiles; « flat »: down to
+# row y), the effects in its air and what stands in it (decor of the atlas horloger_decor and the planets').
+VESTIAIRES = {
+    "serre": dict(floor="root", wall="frost_metal", ledge="ice_ledge", col="#7affa0", ceil=("vaults", 5, 6, 2.6),
+                  air=(("falling_leaves", 1.2), ("abyss_motes", 1.0))),
+    "glacier": dict(floor="glacier_ice", wall="snow_rock", ledge="snow_bridge", col="#ffd9a0", ceil=("jag", 5.2, 1.4, 2.8),
+                    air=(("snowfall", 1.4), ("rune_glow", 0.8))),
+    "forge": dict(floor="sanctum_stone", wall="forge_metal", ledge="ruin_bridge", col="#ff8a3a", ceil=("vaults", 6, 6, 2.2),
+                  air=(("embers_rising", 2.0), ("ash_fall", 0.8))),
+    "ruines": dict(floor="ruin_stone", wall="sanctum_stone", ledge="tech_ledge", col="#c08aff", ceil=("jag", 4.8, 1.2, 6),
+                   air=(("spores", 1.2), ("ash_fall", 0.4))),
+    "archives": dict(floor="sanctum_stone", wall="ruin_stone", ledge="tech_ledge", col="#ffd27a", ceil=("vaults", 5, 6.4, 3),
+                     air=(("rune_glow", 1.2),)),
+    "cadran": dict(floor="ancient_metal", wall="sanctum_stone", ledge="root_branch", col="#ffcf6a", ceil=("vaults", 7, 6, 2),
+                   air=(("rune_glow", 1.6),)),
+    "montee": dict(floor="nebula_rock", wall="forge_metal", ledge="chain_grate", col="#b48aff", ceil=("flat", 5),
+                   air=(("spores", 1.6),)),
+}
+
+
+def vestiaire_shell(L, look, W, F):
+    """A vestiaire's floor, its west and east walls and its ceiling (the board's shapes: bands of solids)."""
+    L.solid(0, F, W, raid_armory.H, look["floor"])
+    L.solid(0, 0, 2, F, look["wall"])
+    L.solid(W - 2, 0, W, F - 4, look["wall"])  # over the passage to the arena (its rect: W-6 to W-2, F-4 to F)
+    kind = look["ceil"]
+    if kind[0] == "flat":
+        L.solid(2, 0, W - 2, kind[1], look["wall"])
+    elif kind[0] == "vaults":
+        n, y, rise = kind[1:]
+        w = 70.0 / n
+        HA.bands(L, 2, W - 2, lambda xc: (0, int(round(y - rise * math.sin((xc % w) / w * math.pi)))), look["wall"], step=1)
+    else:
+        y, amp, step = kind[1:]
+        HA.bands(L, 2, W - 2, lambda xc: (0, int(round(y + (amp * (0.6 + 0.4 * abs(math.sin(xc * 1.7))) if int(xc // (step / 2.0)) % 2 else 0)))),
+                 look["wall"], step=1)
+
+
+def vestiaire_decor(L, world, look, W, F):
+    """What stands in a vestiaire (the board's, at its places by the hall's end; its patterns carried along the hall)."""
+    col = look["col"]
+    for effect, rate in look["air"]:
+        L.emitter(3, 6, W - 3, F, effect, rate)
+    if world == "serre":  # its glass roof between brass ribs, vines hanging from it, light falling through it
+        w = 70.0 / look["ceil"][1]
+        for k in range(int((W - 4) // w)):
+            L.decor("serre_vitre", 2 + w * (k + 0.5), 7.5, alpha=0.8)
+        for k, x in enumerate(range(9, W - 6, 7)):
+            L.decor(("hanging_vine_long", "hanging_vine_short")[k % 2], x, 6, sway=0.6, alpha=0.9)
+        for x in range(6, W - 4, 13):
+            L.light(x, 5, "#e8ffd0", 90, flicker=0.15)
+    elif world == "glacier":  # its two great hourglasses (gold sand running), smaller ones along the hall, icicles
+        for x, sc in ((30, 2.0), (60, 2.0), (92, 2.7), (118, 2.7)):
+            L.decor("glacier_sablier", x, 13 + 38 * sc / T, scale=sc, alpha=0.9)
+            L.light(x, 13, col, 70 + 20 * sc, flicker=0.05)
+        for x in range(5, W - 4, 8):
+            L.decor(("icicles", "icicles_long")[(x // 8) % 2], x, 6, alpha=0.9)
+    elif world == "forge":  # anvils, chains from the hoods, two furnaces glowing at the hall's end
+        for x in (93, 111):
+            L.decor("forge_anvil", x, F, scale=1.5)
+        for x in (102, 120):
+            L.decor("forge_gueule", x, F, scale=1.1, alpha=0.95)
+            L.light(x, F - 3, col, 110, flicker=0.3)
+        for x in (10, 22, 34, 46, 58, 70, 88, 100, 124):
+            L.decor("hanging_chain_long", x, 6, scale=1.75, sway=0.4, alpha=0.9)
+        for x in (28, 64):
+            L.decor("forge_brazier", x, F)
+    elif world == "ruines":  # broken columns of the sanctuary's stone behind the tablets (no collision), its mauve glow
+        for x, h in ((12, 10), (34, 14), (56, 8), (74, 12), (88, 15), (98, 9), (108, 17), (119, 12)):
+            L.solid(x - 1, F - h, x + 1, F, "sanctum_stone", layer="bg_decor", collision=False)
+            L.solid(x - 2, F - h - 1, x + 2, F - h, "sanctum_stone", layer="bg_decor", collision=False)
+        for x in range(20, W - 6, 24):
+            L.light(x, 12, col, 140, flicker=0.2)
+    elif world == "archives":  # bookcases along the hall, pointed windows over them, pages frozen in flight
+        for k, x in enumerate(range(8, W - 6, 10)):
+            L.decor("archives_rayonnage", x, F, scale=1.3, alpha=0.9, flip=k % 2 == 1)
+        for x in range(10, W - 4, 20):
+            L.decor("archives_vitrail", x, 10.5, scale=1.1, alpha=0.9)
+        for k, (x, y) in enumerate(((20, 9), (41, 14), (63, 8), (86, 12), (97, 16), (108, 9), (119, 14), (130, 10))):
+            L.decor("archives_page", x, y, scale=1.5, alpha=0.95, sway=0.5, rotation=(k * 37) % 60 - 30)
+    elif world == "cadran":  # wall clocks, their hands turning, gears of the dial's movement
+        for x, y, sc in ((20, 12, 1.6), (48, 11, 2.0), (72, 13, 1.7), (94, 12, 2.05), (116, 13, 1.7)):
+            L.decor("cadran_horloge", x, y, scale=sc, alpha=0.95)
+        for x, y, name in ((34, 20, "horloger_rouage_petit"), (60, 19, "horloger_rouage_moyen"), (105, 20, "horloger_rouage_moyen")):
+            L.decor(name, x, y, scale=1.2, alpha=0.85)
+    elif world == "montee":  # the Clockmaker's movement: great gears turning, a pendulum swinging
+        for x, y, name, sc in ((20, 12, "horloger_rouage_moyen", 1.6), (44, 10, "horloger_rouage_grand", 1.6), (66, 14, "horloger_rouage_petit", 2.0),
+                               (92, 11, "horloger_rouage_grand", 2.0), (100.2, 16.6, "horloger_rouage_moyen", 1.85), (118, 10, "horloger_rouage_grand", 1.6)):
+            L.decor(name, x, y, scale=sc, alpha=0.85)
+        L.decor("forge_balancier", 109, 5, scale=1.75, alpha=0.85)
+
+
 def lair_armory(spec):
     """raid_armory.build(lair=True) for a world of the Horloger: the power tablets up on their ledges, the « Prêts » plate
-    (every player present: those on it go to the arena together), the way back to the world."""
+    (every player present: those on it go to the arena together), the way back to the world; its hall in its world's look
+    (VESTIAIRES, HORLOGER_REVISION 3)."""
     th = spec.theme
+    look = VESTIAIRES[spec.folder]
     W, Hh, F = raid_armory.W, raid_armory.H, raid_armory.F
     L = Level("%s_vestiaire" % spec.part, tr("L'Horloger · %s · Vestiaire" % spec.title, "The Clockmaker · %s · Armory" % spec.title_en), W, Hh)
     L.planet(th["planet"])
@@ -1649,9 +1751,8 @@ def lair_armory(spec):
     d["killY"] = (Hh - 1) * T
     d["timer"] = {"mode": "unlimited", "limit": 3600, "onExpire": "continue", "referenceTime": 600, "challengeMaxDeaths": 0}
     d["medals"] = {"bronze": {}, "silver": {"maxTime": 3000}, "gold": {"maxTime": 2400}, "platinum": {"maxTime": 1800, "maxDeaths": 0}}
-    L.solid(0, F, W, Hh, th["ground"])
-    L.solid(0, 0, 2, F, th["ground"])
-    L.solid(0, 0, W, 2, th["ground"])
+    vestiaire_shell(L, look, W, F)
+    vestiaire_decor(L, spec.folder, look, W, F)
     starts = [(8 + k, F) for k in range(0, 16, 2)]
     L.start(*starts[0])
     L.sign(11, F, tr("Vestiaire de l'arène : ajustez vos pouvoirs pour %s. Sautez sur une tablette ; quatre au plus." % spec.gigaboss,
@@ -1659,7 +1760,7 @@ def lair_armory(spec):
     x = 16
     for k, p in enumerate(raid_armory.powers()):
         ledge = F - (raid_armory.LOW if k % 2 == 0 else raid_armory.HIGH)
-        L.oneway(x - 1, x + 1, ledge, th["ledge"])
+        L.oneway(x - 1, x + 1, ledge, look["ledge"])
         L.power(x, ledge - 1, p)
         L.data["objects"][-1]["props"].update({"armory": True, "station": True})
         L.light(x, ledge - 3, th["glow"], 46, flicker=0.05)
@@ -1672,7 +1773,7 @@ def lair_armory(spec):
              "message": tr("Tous les joueurs présents sont prêts : en route vers l'arène !", "Every player present is ready: on to the arena!")}
     L.sign(W - 22, F, tr("Plaque « Prêts » : tous les joueurs présents dessus partent ensemble vers l'arène.",
                          "« Ready » plate: every player present on it leaves for the arena together."))
-    L.light(W - 16, F - 3, "#ffd27a", 80, flicker=0.1)
+    L.light(W - 16, F - 3, look["col"], 80, flicker=0.1)
     arena_name, arena_en = spec.zone_names[2], spec.zone_en[2]
     L.sign(W - 4, F, tr("Passage vers : %s" % arena_name, "Way to: %s" % arena_en))
     passages = [{"id": "p%d_2" % LAIR_ARMORY, "to": 2, "rect": [(W - 6) * T, (F - 4) * T, 4 * T, 4 * T], "lock": "", "door": "", "plate": "vestiaire_prets"},

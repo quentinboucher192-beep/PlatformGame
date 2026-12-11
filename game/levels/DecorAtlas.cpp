@@ -65,7 +65,8 @@ const DecorSprite* DecorAtlas::find(const std::string& name) const {
 
 const std::vector<std::string>& DecorAtlas::builtinAtlases() {
     static const std::vector<std::string> a = {"sprites/decor/sylvanox_decor.json", "sprites/decor/pyralis_decor.json",
-                                               "sprites/decor/glacior_decor.json"};
+                                               "sprites/decor/glacior_decor.json",
+                                               "sprites/decor/horloger_decor.json"};  // raid 2's arenas (HORLOGER_REVISION 3)
     return a;
 }
 
