@@ -744,11 +744,15 @@ void AdminRaids::drawTest(const Rect& r) {
     const bool heart = b.part == raid::kHeartPart;
     static const std::vector<std::string> kPhases = {"1", "2", "3"};
     static const std::vector<std::string> kHeartPhases = {"1", "2", "3", "4"};
-    if (!heart) testPhase_ = std::min(testPhase_, 2);
+    // 2.134: l'Innommé (the end of raid 2) has seven phases, one per world and the last second.
+    static const std::vector<std::string> kInnommePhases = {"1", "2", "3", "4", "5", "6", "7"};
+    const bool innomme = giga && rules->gigaboss.routine == "innomme";
+    const std::vector<std::string>& phases = heart ? kHeartPhases : innomme ? kInnommePhases : kPhases;
+    testPhase_ = std::min(testPhase_, static_cast<int>(phases.size()) - 1);
     ui.cycle("players", {x, y, half, rowH}, "Joueurs simulés (sans vous)", testPlayers_, kPlayers);  // 2.77.3: said whom it counts
     const bool ro = ui.readOnly;
     ui.readOnly = !giga;
-    ui.cycle("phase", {x + half + gap, y, half, rowH}, giga ? "Phase de départ" : "Phase (sans gigaboss)", testPhase_, heart ? kHeartPhases : kPhases);
+    ui.cycle("phase", {x + half + gap, y, half, rowH}, giga ? "Phase de départ" : "Phase (sans gigaboss)", testPhase_, phases);
     ui.readOnly = ro;
     y += rowH + gap;
     if (heart) {

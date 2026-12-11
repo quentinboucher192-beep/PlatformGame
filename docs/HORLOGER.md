@@ -256,7 +256,7 @@ Captures (sans fenêtre) : `--horloger-dome` (le Dôme), `--horloger-state horlo
 ## 7. Les autres mondes
 
 La grille 5 × 5 (`GridBuilder`, `build_grid`) sert à tous les mondes (le Glacier de Demain la reprend, §13, la Forge en Boucle
-aussi, §14, les Ruines d'Aethra, §15, et les Archives Figées, §16) : un monde s'y décrit par sa description (`SERRE_WORLD`,
+aussi, §14, les Ruines d'Aethra, §15, et les Archives Figées, §17) : un monde s'y décrit par sa description (`SERRE_WORLD`,
 `GLACIER_WORLD`, `FORGE_WORLD`, `RUINES_WORLD`, `ARCHIVES_WORLD`, construits par `grid_world()`) : son plan (`SERRE_PLAN`,
 `GLACIER_PLAN`, `FORGE_PLAN`, `RUINES_PLAN`, celui de `raid_archives.py` : la mission et la montée de chaque aile, les vagues de chaque embuscade), ses renforts, ses gardes, sa loi du
 temps et son thème. Tant qu'ils n'ont pas de carte,
@@ -294,11 +294,11 @@ le Dôme les montre **fermés** avec leur raison ; le serveur refuse d'y entrer.
 ## 10. Ce qui reste
 
 Le dernier monde et sa carte (le Glacier de Demain a la sienne, §13, la Forge en Boucle aussi, §14, les Ruines
-d'Aethra aussi, §15, les Archives Figées aussi, §16) ; les autres mécanismes d'horlogerie (arrivés
-en 2.124 comme objets de niveau) placés dans leurs mondes ; les combats des deux autres gardiens (dessinés en 2.124, §11 ;
+d'Aethra aussi, §15, les Archives Figées aussi, §17) ; les autres mécanismes d'horlogerie (arrivés
+en 2.124 comme objets de niveau) placés dans leurs mondes ; le combat du dernier gardien (dessiné en 2.124, §11 ;
 celui du Jardinier est au §12, celui du Colosse de givre au §13, celui du Forgeron-fourneau au §14, celui du Pèlerin au
-§15, celui du Bibliothécaire au §16) ; la
-route finale et l'Innommé ; puis l'ouverture au public. Côté serveur (2.126), un rapport « objective » de l'objectif d'un
+§15, celui du Bibliothécaire au §17) ; puis l'ouverture au public (la route finale et l'Innommé sont au §16). Côté
+serveur (2.126), un rapport « objective » de l'objectif d'un
 gardien est **refusé** (`server/src/raidZones.ts`, testé dans `raidHorloger.test.ts`) : le gardien ne tombe que par les parts
 « world_boss » de sa vie partagée, jamais parce qu'un jeu le dit.
 
@@ -1169,7 +1169,124 @@ atteint étage par étage, le bestiaire des quatre (`raid_pelerin.py` ne compte 
 le banc du Pèlerin. `server/test/raidHorloger.test.ts` : le catalogue des Ruines, le Dôme, l'entrée, leurs missions, et leur
 gardien (jamais par un rapport d'objectif, la plus grande part gardée, sa chute une fois pour tous).
 
-## 16. Les Archives Figées et leur gardien, le Bibliothécaire
+## 16. La Montée, l'Horloger et l'Innommé
+
+La fin du raid 2 : un dernier parcours, l'atelier de l'Horloger, puis le combat de tous les groupes contre l'Innommé, le vrai
+maître de l'Échappement. Tout est généré par `tools/levelgen/raid_montee.py` (appelé par `raid_horloger.py`, `--check`
+compare sans écrire ; `--map FICHIER.png` dessine la vue d'ensemble de la Montée pour les relectures).
+
+### La Montée vers l'atelier (`data/raids/horloger/montee`)
+
+* **Scellée** au centre du Dôme tant qu'un gardien est debout ; elle s'ouvre **pour tous les groupes** quand les six sont
+  tombés. C'est le serveur qui le vérifie (`finalOpenIn` de `server/src/raidHorloger.ts` : les six mondes cartographiés et
+  leurs six gardiens tombés) ; avant, `POST …/horloger/worlds/horloger_montee/join` répond `HORLOGER_FINAL_SEALED`, et
+  `HORLOGER_INNOMME_PUSHED` une fois l'Innommé repoussé.
+* **Zone 1, la Montée** : un parcours vertical **sans embuscade** qui mêle les six lois du temps, une section par monde
+  (croissance, ralenti, boucle, retour arrière, figé, instabilité), praticable par un groupe de 8 comme par plusieurs groupes.
+  Puis l'armurerie et la porte de l'atelier.
+* **Zone 2, l'atelier** : les horloges arrêtées, l'Horloger au centre qui se retourne et dit ses trois répliques
+  (« Vous avez donc réussi à remonter jusqu'ici… », « Vous avez détruit mes six Gardiens. », puis, après un silence,
+  « Alors vous ne comprenez toujours pas ce que vous avez libéré. ») ; il ouvre une fenêtre sur la silhouette derrière les
+  six mondes. Il devient un allié temporaire et ambigu : on ne le combat jamais, il n'est jamais un boss. Au-delà de l'atelier,
+  l'arène de l'Innommé : sa porte ne s'ouvre qu'après les répliques et la fenêtre (20 s après l'entrée du premier joueur),
+  si bien que l'Innommé ne se réveille jamais pendant que l'Horloger parle.
+
+### L'Innommé (`game/raid/InnommeRoutine.cpp`, `data/enemies/innomme.json`)
+
+Son dessin : `tools/assetgen/characters/boss_o_innomme.py` (une silhouette d'ombre étoilée où flottent des fragments des six
+mondes ; ses mains d'ombre de la dernière phase ; ses marques). Sa vie est **partagée par tous les groupes** (« world_boss »,
+comme les gardiens) : chaque instance rapporte la part qu'elle a retirée, le serveur garde **la plus grande part par
+instance** et l'écrit une seule fois (`storeBossDamage`).
+
+* **Hors du temps** : rien ne le blesse hors de ses **fenêtres**, que le groupe ouvre en remplissant l'objectif de la loi
+  qu'il tient (une fenêtre dure 12 s).
+* **Une phase par monde, dans l'ordre où les mondes ont été réparés** (le serveur le donne à l'entrée : `instance.order` ;
+  le test local : l'ordre des réparations de la session, puis l'ordre des heures), chacune avec la loi de son monde :
+  | loi (monde) | son danger, annoncé puis frappé | son objectif collectif |
+  |---|---|---|
+  | la croissance (Serre) | des ronces qui s'élargissent à chaque coup | briser trois nœuds de ronces |
+  | le ralenti (Glacier) | des cercles de givre qui ralentissent | briser trois sabliers **ensemble** (4 s) |
+  | la boucle (Forge) | les coups reviennent là où les joueurs étaient 8 s plus tôt | briser le balancier de son dos, **pris en tenaille** (un joueur de chaque côté) |
+  | le retour arrière (Ruines) | la marque vient avant le coup (une colonne monte) | tenir trois colonnes en même temps (2 s) |
+  | le figé (Archives) | des pages figées au-dessus des joueurs, qui tombent | allumer les sceaux dans l'ordre affiché |
+  | l'instabilité (Cadran) | la loi change à chaque cycle, parmi les cinq autres | celui de la loi du cycle |
+* Un **cycle** (30 s) sans son objectif finit par « Le temps se venge » : un coup sur tous les joueurs en jeu, annoncé 4 s
+  avant.
+* **La dernière seconde** (16 % de sa vie) : il **efface des secondes** (des bandes de l'arène, annoncées puis effacées),
+  pendant que l'Horloger, visible au-dessus de l'arène, **retient la montre de ses quatre bras**. Ses mains d'ombre sortent
+  sur les quatre mécanismes et les rongent : le groupe brise les mains et se tient sur les mécanismes pour les réparer ; un
+  mécanisme rongé jusqu'au bout efface une seconde (un coup sur tous) ; un cycle sans seconde effacée ouvre sa fenêtre.
+* Tout est annoncé et lisible, jamais au hasard : ses choix suivent les joueurs à tour de rôle et les étapes du combat ;
+  son cadran (« lois ») montre la loi tenue, et le HUD l'objectif du moment.
+* **La victoire le repousse derrière la montre, sans le détruire** : elle est écrite une seule fois, pour tous
+  (`horloger_innomme_pushed` au journal ; `outcomeOf` : « Victoire : l'Innommé est repoussé »). La défaite à 120 min est la
+  même fin que celle des raids d'Asterion (« L'Innommé est encore debout à la fin du raid. »).
+
+Le Dôme montre la route finale et l'Innommé « scellé », « ouvert » ou « repoussé », ses sept phases dans l'ordre, et les
+groupes en route (`GET …/horloger` : `final`, `innomme`, `order`).
+
+### Les films de la fin (`ui/screens/HorlogerFilm.cpp`)
+
+Quatre films, en français et en anglais, dessinés avec les dessins des films de l'Horloger et la planche de l'Innommé
+(`data/raids/horloger_innomme_*.json`, leurs scènes dans `horloger_innomme_scenes.json`) :
+
+* **« L'Horloger se retourne »** et **« L'Innommé »** : à la première entrée du joueur dans l'atelier (une fois ; en ligne,
+  le raid continue dessous ; un test local attend) ;
+* **« L'Innommé repoussé »** puis **« Après le générique »** (l'Horloger seul : « Six mondes remis en marche… Il ne reste
+  plus que la mienne. », la montre de poche et sa septième aiguille, écran noir, « Tic. Tac. À SUIVRE. ») : à la victoire,
+  pour tous les groupes, avant l'écran de fin.
+
+Chacun reste ensuite dans **Collection › Galerie › Films** (`Progression::horlogerFilms`, gardé des deux côtés par
+`ProgressMerge`) et dans **ADMINISTRATION › Films**. Leurs vignettes (`assets/ui/films/horloger_innomme_*.png`) sont rendues
+depuis leurs scènes par le même générateur.
+
+### Le test local (ADMINISTRATION › Raids › L'Horloger › « Ouvrir le Dôme (test local) »)
+
+Au centre du Dôme, le bouton **« Marquer les six gardiens tombés (test) »** (et `--horloger-state six` en ligne de commande)
+marque les six gardiens tombés dans la session de test seulement, jamais en ligne ; « Gravir la Montée » lance alors la
+Montée avec les joueurs simulés, puis l'atelier et l'Innommé jusqu'à la fin et ses films. Les joueurs simulés
+(`game/raid/bots/TacticInnomme.cpp`) gravissent la Montée, remplissent les objectifs de chaque loi, brisent les mains et
+tiennent les mécanismes de la dernière seconde ; ils ne servent qu'au test local.
+
+Pour un combat seul : ADMINISTRATION › Raids › « Tester le raid », branche « ESSAI · ATELIER DE L'HORLOGER » ; sa
+« Phase de départ » va de 1 à 7 (la 7 : la dernière seconde), comme `--raid-test innomme:1:8:<phase>` ; un test
+relayé avec des joueurs invités la garde (`start_phase` de 1 à 7 côté serveur).
+
+Captures (sans fenêtre) : `--horloger-dome --horloger-state six` (le Dôme, la route ouverte), `--raid-test innomme:1` (l'arène
+d'essai : l'atelier et l'Innommé), `--horloger-film <revelation|apparition|victoire|generique>[:<secondes>]` (un film de la fin).
+
+### Mesure
+
+Banc de `tests/test_raid_goat.cpp` (`COSMIC_GOAT_BENCH=1 COSMIC_GOAT_PARTS=innomme COSMIC_GOAT_SEEDS=6`) : 8 joueurs
+simulés « Expert », **sans invincibilité ni sauvetage**, six départs, depuis l'entrée dans l'atelier (les répliques de
+l'Horloger et sa fenêtre, environ 25 s, comprises) : **6 / 6 victoires**, en 644, 652, 681, 688, 779 et 787 s de jeu
+(moyenne 705 s, soit 10 à 13 minutes de combat), de 0 à 9 morts. Les morts viennent surtout de « Le temps se venge » (un
+objectif manqué) et de l'« Effleurement de l'ombre ».
+
+Le raid simulé complet (`innomme simulated raid`) : les 8 joueurs simulés gravissent la Montée en un peu plus d'une minute
+(sans embuscade, quelques chutes), traversent l'armurerie, écoutent l'Horloger, puis repoussent l'Innommé.
+
+Réglages qui en sortent (`tools/levelgen/raid_montee.py`) : `hpScale` 0,2 ; les nœuds et les sabliers apparaissent près
+du groupe, jamais sous son corps ; les mécanismes de la dernière seconde sur les étages bas (rongés à 6 % par seconde,
+deux mains toutes les 11 s) ; le givre du Glacier hors des marches de la Montée (un saut ralenti ne les montait pas).
+
+### Versions
+
+`kSimulationVersion` ne change pas : un nouveau boss et une nouvelle branche ne changent aucune partie existante, et l'ordre
+des mondes ne sert qu'à l'Innommé. `HORLOGER_REVISION` reste à 1 ; la Montée a sa propre révision (`MONTEE_REVISION` = 1).
+Aucune migration D1 : les tables `horloger_world_repairs`, `horloger_boss_damage` et `horloger_boss_falls` suffisent.
+
+### Tests
+
+`tests/test_raid_innomme.cpp` : la Montée (deux zones, sans embuscade, scellée jusqu'aux six chutes), l'ordre des phases du
+test local, le centre du Dôme (rien ne se chevauche, 1280 × 720 et 1920 × 1080, en français et en anglais), les quatre films
+(lus dans les deux langues, dans les listes avec leurs vignettes, débloqués une fois vus, fusionnés des deux côtés), les
+phases dans l'ordre des réparations et la même empreinte deux fois, et le raid simulé (la Montée puis l'Innommé repoussé).
+`tests/test_raid_goat.cpp` : l'Innommé battu par 8 joueurs simulés (Expert), sans invincibilité ni sauvetage, en 15 min au
+plus. `server/test/raidHorloger.test.ts` : la route finale scellée tant qu'un gardien est debout, l'ordre des réparations,
+l'Innommé repoussé une seule fois.
+
+## 17. Les Archives Figées et leur gardien, le Bibliothécaire
 
 Le cinquième monde, à 10 h sur le cadran : **« tout est figé entre deux secondes »**. Il suit le chemin des autres : la même
 grille, les mêmes quatre missions, la même réparation partagée, le même film, le même portail, le même vestiaire, et un gardien

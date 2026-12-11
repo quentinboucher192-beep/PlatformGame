@@ -556,6 +556,21 @@ debug view, the full-screen background and flash, the arrows of another work; si
 | `sprites/fx/cosmetic_soft` | 64x64 | [32,32] | one row, read at x = 64 k: `dot`, `line`, `star` |
 | `sprites/fx/cosmetic_rings_soft` | 128x128 | [64,64] | one row, read at x = 128 k: `ring_0` to `ring_5` (radius 58, a band of 0.0125, 0.025, 0.05, 0.1, 0.2, 0.4 of it: the game picks the nearest thickness, so that a ring keeps it at any size) |
 
+## 19. 2.134: l'Innommé and the films of raid 2's end
+
+The last fight of the raid « L'Horloger » ([HORLOGER.md](HORLOGER.md#16-la-montée-lhorloger-et-linnommé)). Its sheets are
+drawn by `tools/assetgen/characters/boss_o_innomme.py` (`--check` compares them with the files on disk); its hit parts
+by `tools/assetgen/hitparts.py` (a kit rig, like the Colosse's and the Forgeron's). The films' thumbnails are rendered
+from their scenes by `tools/levelgen/raid_montee.py` (`--check`).
+
+| file | frame | pivot | clips |
+|---|---|---|---|
+| `sprites/enemies/innomme` (+ `_p2`, `_p3`: the phases' colours) | 320x320 | [160,308] | `idle`, `walk`, `move`, `balayage_tele`, `balayage`, `eclats_tele`, `eclats`, `efface_tele`, `efface`, `hurt`, `roar`, `death`, and the generic `telegraph`, `attack`, `telegraph_special`, `special`, `summon` |
+| `sprites/enemies/innomme_main` | 64x80 | [32,80] | `idle`, `hurt`, `death`: the hands of the last phase, on the mechanisms |
+| `sprites/enemies/innomme_fx` | 96x64 | [48,64] | `effacement` (an erased band), `mecanisme`, `mecanisme_efface`, `lois` (the dial of the laws), `fenetre` (the window on the silhouette), `marque` |
+| `hitparts/innomme*.json` | — | — | its body's parts per frame (`hitparts.py`) |
+| `ui/films/horloger_innomme_*.png` | 320x180 | — | the thumbnails of the four films (`revelation`, `apparition`, `victoire`, `generique`) in ADMINISTRATION › Films and Collection › Galerie › Films |
+
 ---
 
 [← Retour à l'accueil (README)](../README.md)

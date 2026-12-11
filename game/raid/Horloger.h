@@ -9,8 +9,9 @@
 // missions done by any instance, accepted once for all by the consensus), its boss (asleep until the world is repaired,
 // awake once its portal is open, fallen once for all: one health shared by every instance that fights it). Once the six
 // bosses fell, the final route « La Montée vers l'atelier » (no ambush) leads every group to the Clockmaker, and the last
-// fight, l'Innommé, the true master, is shared by every group. A world whose map does not exist yet is CLOSED (its reason
-// said: never an empty map); the bosses, the final route and l'Innommé come in the next versions (their doors sealed).
+// fight, l'Innommé, the true master, is shared by every group (one health for every instance, one phase per world in the order
+// the worlds were repaired: docs/HORLOGER.md « La Montée, l'Horloger et l'Innommé »). A world whose map does not exist yet is
+// CLOSED (its reason said: never an empty map).
 
 #include <cstdint>
 #include <map>
@@ -47,12 +48,20 @@ public:
     std::string name;
     std::vector<HorlogerWorld> worlds;  // in the order of the hours
     std::string finalId, finalName, finalDescription, finalSealed;
+    std::string finalDir;     // « montee » (data/raids/horloger/montee)
+    bool finalOpen = false;   // its map exists (it opens once the six guardians fell)
     std::string innommeName, innommeDescription;
+    /// The world of a part as its index in the order of the hours (0 la Serre … 5 le Cadran: InnommeRoutine::Law), -1 none.
+    int indexOf(const std::string& part) const;
 };
 
 /// What the Dôme shows of a world: from the server (GET /raids/events/{id}/horloger) or the administrators' local test.
 enum class BossState : uint8_t { Asleep, Awake, Fallen };
 const char* bossStateText(BossState s);  // « endormi », « éveillé », « tombé »
+/// L'Innommé: sealed (the six guardians not all fallen), open (the final route open: it waits in the workshop), pushed back
+/// behind the watch (its shared health gone: once for all).
+enum class InnommeState : uint8_t { Sealed, Open, Pushed };
+const char* innommeStateText(InnommeState s);  // « scellé », « ouvert », « repoussé »
 
 struct DomeMission {
     std::string id, label, kind;
@@ -77,6 +86,11 @@ struct DomeState {
     bool finalOpen = false;         // the six fallen
     bool local = false;             // the administrators' local test (nothing from the server)
     std::string note;               // a line under the title (the server's state, the test's)
+    InnommeState innomme = InnommeState::Sealed;
+    int innommeHealth = 10000;      // ten-thousandths left of its shared health
+    int finalGroups = 0;            // the groups on the final route now
+    bool finalMine = false;         // my group is on it
+    std::vector<int> order;         // the worlds in the order they were repaired (their index in the order of the hours)
 };
 
 /// The Dôme of a local test: each world's state from its masks (bit = objective of its catalog), the instance's own.
@@ -89,5 +103,16 @@ BossState bossStateOf(const Branch& b, uint32_t mask);
 /// The administrators' local test of the raid (ADMINISTRATION › Raids › « L'Horloger »): each world's state kept for the
 /// session (what the tests did in it: their branch state when they ended), so the Dôme shows the repair. Never sent.
 std::map<std::string, uint32_t>& localMasks();
+/// The local test: the worlds in the order the session's tests repaired them (their parts), and the administrators' « six
+/// gardiens tombés » (a test state only, never online: the final route opens in the test even for a world still closed).
+std::vector<std::string>& localRepairs();
+bool& localSixFallen();
+/// The local test's order of the Innommé's phases: the worlds repaired in the session, then the others in the order of the hours.
+std::vector<int> localOrder(const Horloger& h);
+/// « Marquer les six gardiens tombés (test) »: each open world's every objective done (repaired, its guardian fallen), the
+/// worlds not repaired yet added to the order in the order of the hours, and the six counted as fallen.
+void markSixFallen(const Horloger& h);
+/// A world of the local test as its test ended (its branch state): repaired now, it takes its place in the order.
+void noteLocalRepair(const std::string& part, bool repaired);
 
 }  // namespace cosmic::raid

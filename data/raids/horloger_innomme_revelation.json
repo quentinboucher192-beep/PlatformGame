@@ -1,0 +1,34 @@
+{
+ "format": "cosmic.film",
+ "version": 1,
+ "comment": "Written by tools/levelgen/raid_montee.py (write_films): a film of the end of raid 2 (docs/HORLOGER.md): the Clockmaker in his workshop of stopped clocks turns round, speaks his three lines, then opens a window on the silhouette behind the six worlds. Its scenes are in horloger_innomme_scenes.json. Never edit by hand.",
+ "boss": "horloger",
+ "kind": "film",
+ "title": "L'HORLOGER SE RETOURNE",
+ "color": "#ffd27a",
+ "accent": "#c8a0ff",
+ "music": "music/mecanisme_tour.ogg",
+ "scenes": "raids/horloger_innomme_scenes.json",
+ "shots": [
+  {
+   "scene": "atelier_dos",
+   "duration": 6.0,
+   "text": "Vous avez donc réussi à remonter jusqu'ici…"
+  },
+  {
+   "scene": "atelier_profil",
+   "duration": 6.0,
+   "text": "Vous avez détruit mes six Gardiens."
+  },
+  {
+   "scene": "atelier_silence",
+   "duration": 3.0,
+   "text": ""
+  },
+  {
+   "scene": "fenetre",
+   "duration": 8.0,
+   "text": "Alors vous ne comprenez toujours pas ce que vous avez libéré."
+  }
+ ]
+}

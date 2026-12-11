@@ -544,3 +544,12 @@ performance
 signal
 {:.{0}f}
 Écran : %.*s
+innomme
+montee_innomme
+lois
+colonne
+immobile
+page
+sceau
+tend
+travaille

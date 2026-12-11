@@ -1,0 +1,55 @@
+{
+ "format": "cosmic.film",
+ "version": 1,
+ "comment": "Written by tools/levelgen/raid_montee.py (write_films): a film of the end of raid 2 (docs/HORLOGER.md): after the credits: the Clockmaker alone, his pocket watch and its seventh hand, then its closing words. Its scenes are in horloger_innomme_scenes.json. Never edit by hand.",
+ "boss": "horloger",
+ "kind": "film",
+ "title": "APRÈS LE GÉNÉRIQUE",
+ "color": "#ffd27a",
+ "accent": "#c8a0ff",
+ "music": "music/mecanisme_tour.ogg",
+ "scenes": "raids/horloger_innomme_scenes.json",
+ "shots": [
+  {
+   "scene": "seul",
+   "duration": 8.0,
+   "text": "Six mondes remis en marche… Il ne reste plus que la mienne."
+  },
+  {
+   "scene": "montre",
+   "duration": 7.0,
+   "text": ""
+  },
+  {
+   "scene": "noir",
+   "duration": 6.0,
+   "text": "",
+   "titles": [
+    {
+     "t": 0.8,
+     "to": 3.4,
+     "text": "Tic. Tac.",
+     "pos": [
+      0.5,
+      0.4
+     ],
+     "width": 0.84,
+     "size": 54,
+     "color": "#e6e6e6"
+    },
+    {
+     "t": 3.2,
+     "to": 5.9,
+     "text": "À SUIVRE.",
+     "pos": [
+      0.5,
+      0.42
+     ],
+     "width": 0.84,
+     "size": 64,
+     "color": "#ffd27a"
+    }
+   ]
+  }
+ ]
+}

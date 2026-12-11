@@ -36,8 +36,8 @@ import catalogJson from "./raidBranches.json";
 import { Validator } from "./validate";
 import { acceptWipe, answerCalls, answerCallsAfterFall, branchFinished, spectatorAnswer, spectatorOf } from "./raidWipe";
 import { isTest } from "./raidTests";
-import { acceptMission, bossReportProblem, isMission, storeBossDamage } from "./raidHorloger";
-import { BOSS_UNITS, isHorlogerBranch, worldCatalog } from "./raidHorlogerCatalog";
+import { acceptMission, bossReportProblem, finalOpenIn, isMission, storeBossDamage, worldMasks } from "./raidHorloger";
+import { BOSS_UNITS, isFinal, isHorlogerBranch, worldCatalog } from "./raidHorlogerCatalog";
 
 export interface BranchZone {
     id: number;
@@ -559,7 +559,9 @@ export async function report(ctx: Ctx): Promise<Response> {
     if (kind === "world_boss") {
         // Raid 2: only in a world's arena, the world repaired (its guardian awake), at a pace a group can keep; frozen once fallen.
         if (!world) return reject("pas un monde de l'Horloger");
-        const why = bossReportProblem(world, zone, mask, damage!, tick);
+        // L'Innommé (the final route): only once the six guardians fell, counted here from the event's state.
+        const finalOpen = isFinal(world.id) ? finalOpenIn(worldMasks(await doneOf(db, e.id))) : false;
+        const why = bossReportProblem(world, zone, mask, damage!, tick, finalOpen);
         if (why) return reject(why);
         const b = world.objectives.find((o) => o.role === "gigaboss");
         if (b && isDone(mask, b.index)) return json(ctx, { status: "frozen", reason: "le gardien est tombé : sa vie partagée est figée" });
