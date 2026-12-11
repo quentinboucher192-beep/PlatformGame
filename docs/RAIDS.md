@@ -34,7 +34,8 @@
 # règles de coopération 5 : réanimé avec tous ses cœurs, une tablette qui ne bloque plus le groupe, les touches depuis la pause,
 # sa propre vue au retour en jeu, le tableau des contributions du raid simulé vérifié (titan 18, §46) ;
 # les marques des gigaboss en textures : zones, sceaux, rayons, cône, cisailles, cadran, flèche, plaques (§47) ;
-# la barre de vie flottante des boss d'embuscade, un écran qui ne tremble que pour soi (2.129, §48)
+# la barre de vie flottante des boss d'embuscade, un écran qui ne tremble que pour soi (2.129, §48) ;
+# annuler un événement, c'est le supprimer (§52)
 
 # phase 5 : les événements mondiaux (2.69, §14) ; les raids tels qu'on les teste et qu'on les joue (2.72, §16)
 
@@ -1747,7 +1748,8 @@ Le serveur refuse `POST /raids/events` (`scheduleClanRaid`) à tout le monde : `
 des événements publiés par l'équipe du jeu : votre clan s'inscrit à un événement dans CLANS › RAIDS. » (traduit par le
 jeu ; un jeu plus ancien l'affiche tel quel dans sa fenêtre). **Rien n'est effacé** : un raid de clan programmé avant la
 2.77.4 reste lisible et jouable jusqu'à sa fin, avec ses inscriptions, ses invitations (« Accepter » / « Refuser »), sa
-fiche et son annulation par le clan qui l'organise. La limite `raid_schedule` disparaît.
+fiche et son annulation par le clan qui l'organise (avant son début ; il est alors supprimé, §52). La limite
+`raid_schedule` disparaît.
 
 ### Noter un raid après l'avoir joué (`server/src/raidReviews.ts`, migration **0185**)
 
@@ -4981,6 +4983,91 @@ Pyroclast tient la zone 1 440 pas (le joueur ne bouge pas, le gigaboss attend, a
 commence (son premier rapport jamais avant la fin) ; jamais une deuxième fois ; aucune attente dans une instance commencée
 dans l'arène ; deux simulations identiques gardent la même empreinte. `server/test/raidEntryFilms.test.ts` : le refus avant
 la fin, l'accord après, la reprise dans l'arène.
+
+
+## 52. Supprimer un événement (« pour annuler, supprimer »)
+
+Un événement de raid n'est plus **annulé** (gardé, marqué « Annulé » dans les listes et l'historique) : il est
+**supprimé**, avec tout ce qui en dépend, et disparaît partout — ADMINISTRATION › Raids, les cartes de CLANS › RAIDS,
+l'historique du clan, les listes des événements mondiaux, sa fiche. `raid_events.cancelled_at` reste dans le schéma, à
+`NULL` : plus rien ne l'écrit (les filtres `cancelled_at IS NULL` restent, sans effet).
+
+### ADMINISTRATION › Raids › « Supprimer l'événement… »
+
+Le bouton « Annuler l'événement… » est remplacé par **« Supprimer l'événement… »**, sur la dernière ligne des boutons du
+formulaire, pour tout événement choisi dans la liste. Ce qu'il fait dépend de l'état de l'événement
+(`raids::deletionOf`, `game/online/Raids.h`, que le serveur vérifie de nouveau) :
+
+| État | Suppression | Qui est prévenu |
+|---|---|---|
+| **Brouillon** (jamais publié) | aussitôt | personne |
+| **Publié, pas commencé** (inscriptions ouvertes, fermées ou verrouillées) | avec ses inscriptions, ses clans inscrits, ses groupes, ses invitations et ses rappels programmés | chaque joueur inscrit et le chef de chaque clan inscrit : « Événement annulé : Asterion (raid standard) — ven. 18 déc. 21:00 » |
+| **En cours** (suspendu compris) | **refusée** : bouton grisé, la raison écrite sous lui | — |
+| **Juste terminé** (les 10 min de grâce des derniers rapports) | **refusée** jusqu'à la clôture (résultat figé, récompenses accordées) | — |
+| **Terminé** | après confirmation : il quitte les listes et l'historique ; **les récompenses et les statistiques déjà accordées aux joueurs restent** | personne |
+
+Une **session de rattrapage** de l'événement est supprimée avec lui ; tant qu'elle est en cours (ou dans ses 10 min de
+grâce), l'événement ne peut pas être supprimé (« Une session de rattrapage de cet événement est en cours… ») — la session
+elle-même est un événement en cours : on la suspend au besoin, on la supprime après sa fin.
+
+La confirmation dit les conséquences de l'état : pour un événement à venir, le nombre d'inscrits (joueurs, clans) et la
+notification exacte qu'ils recevront ; pour un événement terminé, que les récompenses et statistiques restent et combien de
+sessions de rattrapage partent avec lui. Un motif facultatif (200 caractères) va au Journal ; « Garder » / Échap / B ferme.
+Si l'état a changé entre-temps (début passé, autre administrateur), le serveur refuse avec sa raison, la liste est relue et
+le bouton suit. Textes mesurés et coupés en lignes (`wrap`) : rien ne déborde, en français comme en anglais
+(`tests/test_admin_raids.cpp`).
+
+### Le serveur (`server/src/raids.ts`, `deleteEvent`)
+
+* `DELETE /admin/raids/{id}` (`adminDelete`) : **administrateur seulement**, rôle lu dans la session (un autre joueur, un
+  rôle retiré : `404`, comme les autres routes d'administration) ; un raid de clan par cette route : `404`. Réponse
+  `{ deleted, state (brouillon, a_venir, termine), notified, catchups }`.
+* Refus : `409 RAID_IN_PROGRESS` (en cours ou suspendu), `409 RAID_CLOSING` (les 10 min après la fin),
+  `409 CATCHUP_IN_PROGRESS` (une de ses sessions de rattrapage en cours), `409 RAID_CHANGED` (l'événement a changé entre la
+  lecture et la suppression).
+* Un événement **terminé** est d'abord clos s'il ne l'était pas (`finalizeEvent` : résultat figé, récompenses du classement
+  accordées ; `grantTop`) : rien de ce qui était dû n'est perdu.
+* **Un seul lot D1** (`batch`, atomique), chaque instruction gardée par la même condition (« encore supprimable » : ni
+  commencé ni dans sa grâce, aucune session de rattrapage en cours) : les notifications « Événement annulé » (seulement
+  avant le début ; sans l'auteur, ni les joueurs qui ont coupé les notifications de raid ou bloqué l'auteur), les tables
+  sans clé étrangère vers l'événement (`raid_zone_contributions`, `raid_zone_completions`, de l'événement et de ses
+  sessions), ses sessions de rattrapage, puis l'événement : tout le reste suit par `ON DELETE CASCADE` (clans inscrits,
+  inscriptions, invitations, rappels envoyés, instances, places, rapports, objectifs, combats, Cœur, journal mondial,
+  spectateurs, avis, résultat figé). Les récompenses (`raid_reward_grants`, `player_won_rewards`, `raid_clan_titles`)
+  n'ont pas de clé vers l'événement et restent.
+* Journal : `admin_raid_deleted` avec `state`, `notified`, `players`, `clans`, `catchups` et le motif (ADMINISTRATION ›
+  Journal : « a supprimé l'événement mondial Asterion (Raid standard) du … avant son début : 12 joueurs prévenus »). Les
+  anciennes entrées `admin_raid_cancelled` restent lisibles.
+* **Raid de clan** (`DELETE /raids/events/{id}`, `cancelClanRaid`) : le chef ou un officier du clan organisateur, **avant
+  le début** seulement (`409 RAID_IN_PROGRESS`, `409 RAID_FINISHED` ensuite) ; supprimé de la même façon ; prévenus : les
+  inscrits, le chef de chaque clan participant, le chef et les officiers des clans invités. La fiche du jeu
+  (`RaidEventScene`) n'offre « Annuler le raid… » qu'avant le début, dit qu'il sera supprimé, et ne relit plus une fiche
+  supprimée.
+
+### Les notifications qui pointaient vers un événement supprimé
+
+Elles restent lisibles. `GET /notifications` marque `data.event_gone: true` celles dont l'événement n'existe plus (une
+seule requête par page) : le jeu n'offre plus « Voir l'événement » (centre de notifications et notifications de
+CLANS › RAIDS, `raids::notificationOpensEvent`). Le texte « Événement annulé : … » ne porte jamais d'heure : chaque jeu
+ajoute la date du début prévu à l'heure de son ordinateur (`raids::notificationText`, depuis `starts_at`). En anglais :
+« Event cancelled: Asterion (standard raid) — Fri. 18 Dec. 21:00 » — les abréviations des jours et des mois
+(`raids::dateShort`) ont maintenant leur anglais dans `data/i18n/en.json` (« ven. {0} », « {0} déc. {1} »…), pour
+toutes les dates des raids (avant : « fri. 18 déc. », « jeu. » lu comme le mot « jeu »).
+
+### Les événements annulés avant (migration **0301_raid_cancelled_deleted.sql**)
+
+Ils sont supprimés de la même façon (leurs contributions et zones terminées, leurs sessions de rattrapage, puis eux et ce
+qui en dépend) ; les récompenses accordées restent.
+
+### Tests
+
+`server/test/raidDelete.test.ts` : un non-administrateur, une session sans rôle, un rôle retiré sont refusés ; chaque état
+(brouillon, publié pas commencé, inscriptions fermées, imminent, en cours, suspendu, grâce, terminé, terminé pas encore
+clos, sessions de rattrapage en cours et terminées) ; la cascade (plus aucune ligne de l'événement dans aucune table) ;
+les récompenses restent et se récupèrent ; les notifications (destinataires, texte, `event_gone`) ; le raid de clan ;
+la migration 0301. `tests/test_raids.cpp` : `deletionOf` dans chaque état, la notification avec sa date.
+`tests/test_admin_raids.cpp` : le bouton, sa raison et la confirmation à 1280 × 720 et 1920 × 1080, en français et en
+anglais, rien sur rien. `tests/test_i18n_audit.cpp` : la notification et les dates des raids en anglais.
 
 ---
 

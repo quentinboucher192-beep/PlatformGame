@@ -1765,6 +1765,30 @@
    ]
   },
   {
+   "fr": "a supprimé le brouillon de {0}",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a supprimé {0} avant son début : {1} joueur prévenu",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a supprimé {0} avant son début : {1} joueurs prévenus",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a supprimé {0}, terminé : récompenses gardées",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "a tenté de changer son propre rôle : refusé",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -4201,15 +4225,9 @@
    ]
   },
   {
-   "fr": "Annuler ce raid ? Les inscrits et les clans invités sont prévenus ; il reste dans l'historique du clan.",
+   "fr": "Annuler ce raid ? Il est supprimé avec ses inscriptions, ses groupes et ses invitations, et disparaît des listes et de l'historique du clan. Les inscrits, le chef de chaque clan participant et les clans invités sont prévenus.",
    "where": [
     "ui/screens/RaidEventScene.cpp"
-   ]
-  },
-  {
-   "fr": "Annuler cet événement mondial ? Les clans et les joueurs inscrits sont prévenus ; le Journal garde la trace.",
-   "where": [
-    "ui/screens/AdminRaids.cpp"
    ]
   },
   {
@@ -4217,18 +4235,6 @@
    "where": [
     "ui/screens/CoopLobbyParts.cpp",
     "ui/screens/CoopLobbyScene.cpp"
-   ]
-  },
-  {
-   "fr": "Annuler l'événement",
-   "where": [
-    "ui/screens/AdminRaids.cpp"
-   ]
-  },
-  {
-   "fr": "Annuler l'événement…",
-   "where": [
-    "ui/screens/AdminRaids.cpp"
    ]
   },
   {
@@ -12329,6 +12335,12 @@
    ]
   },
   {
+   "fr": "Brouillon supprimé (inscrit au Journal).",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
    "fr": "Brouillon « {0} » enregistré sur ce PC à {1}.",
    "where": [
     "ui/studio/Studio.cpp"
@@ -13771,6 +13783,12 @@
    "fr": "Ce boss n'existe plus.",
    "where": [
     "ui/screens/BossTrainingScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ce brouillon n'a jamais été publié : il est supprimé aussitôt et personne n'est prévenu.",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
    ]
   },
   {
@@ -16077,6 +16095,12 @@
    "fr": "Chaque joueur debout sur un évent quand il se ferme compte un mécanisme.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Chaque joueur inscrit et le chef de chaque clan inscrit reçoivent cette notification :",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
    ]
   },
   {
@@ -33355,6 +33379,12 @@
    ]
   },
   {
+   "fr": "Erreur d'horaire, événement de test…",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
    "fr": "erreur de calcul",
    "where": [
     "engine/core/CrashGuard.cpp"
@@ -43131,6 +43161,12 @@
    ]
   },
   {
+   "fr": "Inscrits à cet instant : {0} · {1}",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
    "fr": "Inscrivez-vous au raid (fiche de l'événement) pour combattre.",
    "where": [
     "ui/screens/RaidBranchScene.cpp",
@@ -46659,6 +46695,12 @@
    ]
   },
   {
+   "fr": "L'événement a changé entre-temps : relisez-le avant de le supprimer.",
+   "where": [
+    "server/src/raids.ts"
+   ]
+  },
+  {
    "fr": "L'événement a commencé : sa difficulté ne change plus.",
    "where": [
     "server/src/raids.ts"
@@ -46677,15 +46719,39 @@
    ]
   },
   {
+   "fr": "L'événement est en cours : il ne peut pas être supprimé avant sa fin.",
+   "where": [
+    "server/src/raids.ts"
+   ]
+  },
+  {
+   "fr": "L'événement est en cours : suppression possible après sa fin.",
+   "where": [
+    "game/online/Raids.cpp"
+   ]
+  },
+  {
    "fr": "L'événement est suspendu par les administrateurs : aucune entrée en jeu avant la reprise.",
    "where": [
     "server/src/raidWorld.ts"
    ]
   },
   {
+   "fr": "L'événement est terminé : il disparaît des listes et de l'historique des clans. Personne n'est prévenu.",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
    "fr": "l'événement mondial {0}",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "L'événement n'a pas commencé : il est supprimé avec ses inscriptions, ses groupes, ses invitations et ses rappels programmés.",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
    ]
   },
   {
@@ -46704,6 +46770,18 @@
    "fr": "L'événement officiel n'est pas terminé : le rattrapage vient après lui.",
    "where": [
     "server/src/raidWorld.ts"
+   ]
+  },
+  {
+   "fr": "L'événement vient de se terminer : ses derniers résultats et ses récompenses sont validés pendant les 10 minutes qui suivent sa fin. Supprimez-le ensuite.",
+   "where": [
+    "server/src/raids.ts"
+   ]
+  },
+  {
+   "fr": "L'événement vient de se terminer : ses derniers résultats sont validés pendant 10 min, suppression possible ensuite.",
+   "where": [
+    "game/online/Raids.cpp"
    ]
   },
   {
@@ -51740,6 +51818,12 @@
    ]
   },
   {
+   "fr": "Le Journal garde la trace de la suppression.",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
    "fr": "Le Kraken : un fouet qui plonge à travers vous, des tentacules qui jaillissent du sol de part et d'autre, des nuages et des nappes d'encre, des marées d'eau noire, tourbillons et maelström, ondes sonar, éclairs réfléchis, lueurs arrachées à ses bras, et sa dernière vague à survivre. Rester sous lui ou à côté ne protège pas.",
    "where": [
     "data/news/changelog.json"
@@ -56112,6 +56196,12 @@
    ]
   },
   {
+   "fr": "Les récompenses et les statistiques déjà accordées aux joueurs restent acquises.",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
    "fr": "Les récompenses sont accordées par le serveur, d'après les résultats validés ; elles se récupèrent dans CLANS › RAIDS.",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
@@ -60036,12 +60126,6 @@
    "fr": "Mise à jour du jeu : une barre de progression montre où en est le téléchargement de l'installateur (Mo reçus / total), le téléchargement n'est plus coupé au bout de 90 s sur une connexion lente (il ne s'arrête que si plus rien n'arrive pendant 60 s), et le message dit la vraie raison d'un échec (connexion trop lente, pas de connexion au serveur, erreur du serveur).",
    "where": [
     "data/news/changelog.json"
-   ]
-  },
-  {
-   "fr": "Mise à jour du jeu, erreur d'horaire…",
-   "where": [
-    "ui/screens/AdminRaids.cpp"
    ]
   },
   {
@@ -76526,9 +76610,21 @@
    ]
   },
   {
-   "fr": "Raid annulé : {0}",
+   "fr": "Raid annulé : il a été supprimé.",
    "where": [
-    "server/src/notifications.ts"
+    "ui/screens/RaidEventScene.cpp"
+   ]
+  },
+  {
+   "fr": "Raid annulé et supprimé : {0} joueur prévenu.",
+   "where": [
+    "ui/screens/RaidEventScene.cpp"
+   ]
+  },
+  {
+   "fr": "Raid annulé et supprimé : {0} joueurs prévenus.",
+   "where": [
+    "ui/screens/RaidEventScene.cpp"
    ]
   },
   {
@@ -84474,6 +84570,18 @@
    ]
   },
   {
+   "fr": "Sa session de rattrapage est supprimée avec lui.",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "sa session de rattrapage supprimée",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "sa touche dans ce niveau, quel que soit son emplacement",
    "where": [
     "ui/screens/PowerChoiceScene.cpp"
@@ -90472,6 +90580,18 @@
    "fr": "Supprimer l'image",
    "where": [
     "ui/studio/StudioFrise.cpp"
+   ]
+  },
+  {
+   "fr": "Supprimer l'événement",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "Supprimer l'événement…",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
    ]
   },
   {
@@ -99370,13 +99490,25 @@
    ]
   },
   {
+   "fr": "Une session de rattrapage de cet événement est en cours : il ne peut pas être supprimé avant sa fin.",
+   "where": [
+    "server/src/raids.ts"
+   ]
+  },
+  {
+   "fr": "Une session de rattrapage de cet événement est en cours : suppression possible après sa fin.",
+   "where": [
+    "game/online/Raids.cpp"
+   ]
+  },
+  {
    "fr": "Une session de rattrapage est déjà ouverte pour cet événement.",
    "where": [
     "server/src/raidWorld.ts"
    ]
   },
   {
-   "fr": "Une session de rattrapage ne se modifie pas : annulez-la et ouvrez-en une autre.",
+   "fr": "Une session de rattrapage ne se modifie pas : suspendez-la si besoin, puis ouvrez-en une autre après sa fin.",
    "where": [
     "server/src/raids.ts"
    ]
@@ -109906,6 +110038,18 @@
    ]
   },
   {
+   "fr": "{0} sessions de rattrapage de cet événement sont supprimées avec lui.",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "{0} sessions de rattrapage supprimées",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} signalement",
    "where": [
     "ui/online/RaidReviewsPanel.cpp"
@@ -115091,9 +115235,15 @@
    ]
   },
   {
-   "fr": "Événement annulé : les inscrits sont prévenus (inscrit au Journal).",
+   "fr": "Événement annulé : {0}",
    "where": [
-    "ui/screens/AdminRaids.cpp"
+    "server/src/notifications.ts"
+   ]
+  },
+  {
+   "fr": "Événement annulé : {0} ({1}) — {2}",
+   "where": [
+    "game/online/Raids.cpp"
    ]
   },
   {
@@ -115195,6 +115345,18 @@
    "fr": "Événement repris · fin repoussée de {0} min",
    "where": [
     "server/src/raidWorld.ts"
+   ]
+  },
+  {
+   "fr": "Événement supprimé : les récompenses déjà accordées restent (inscrit au Journal).",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "Événement supprimé : {0} (inscrit au Journal).",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
    ]
   },
   {

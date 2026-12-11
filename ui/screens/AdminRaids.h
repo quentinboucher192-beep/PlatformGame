@@ -3,7 +3,7 @@
 // world events of « Asterion ». An administrator schedules one in their own local time (the
 // game sends UTC, with a preview of the start in several zones), sets its format, lock time,
 // capacity and difficulty, opens or closes its registrations, publishes it (every clan is
-// told) or cancels it. Each action goes to the Journal (« Raids »); the server checks the role on
+// told) or deletes it (docs/RAIDS.md §52). Each action goes to the Journal (« Raids »); the server checks the role on
 // every request. 2.68: « Tester Asterion » (administrators only): a branch of the raid's catalog
 // and one of its zones (the fight of Pyroclast included) played solo and locally, invincible when
 // asked, the gigaboss scaled for 2 to 8 simulated players and started at a chosen phase; never
@@ -78,6 +78,15 @@ struct AdminRaidsLayout {
     std::vector<float> plateFonts;
     float sideTabsBottom = 0.0f;
     float labelW = 0.0f;  // §44: the room of the form's labels (« Joueurs par clan (1 à 100) » measured into it)
+    // §52: the form's bottom (its preview, its buttons, « Supprimer l'événement… » and why it is disabled), and the
+    // confirmation of the deletion (its box, each text and button where it was drawn).
+    Rect preview, deleteButton;
+    std::vector<Rect> buttons;
+    std::vector<RaidPosterText> deleteReason;
+    bool deleteEnabled = false;
+    Rect modal;
+    std::vector<RaidPosterText> modalTexts;
+    std::vector<Rect> modalBoxes;  // the quoted notification, the reason's field, the buttons
 };
 
 /// « Tester le raid » as drawn last: its panel, the region of its settings (it scrolls when they are taller), each control
@@ -108,7 +117,7 @@ public:
     /// The tab is shown: the events are read (again with `force`).
     void enter(bool force = false);
     void draw(const Rect& inner);
-    /// The cancellation of an event waits for its confirmation.
+    /// An action on an event (its deletion, its suspension, a catch-up session) waits for its confirmation.
     bool modal() const;
     void drawModal();
     /// 2.77: the settings of « Simuler un raid complet » in `r` (also the capture of the documentation).
@@ -122,11 +131,14 @@ public:
     const AdminTestLayout& lastTestLayout() const { return testLayout_; }
     /// 2.83: where the form's top was drawn last (the raid's list, its poster, its formats).
     const AdminRaidsLayout& lastLayout() const { return layout_; }
+    /// §52 (tests/test_admin_raids.cpp): the events as GET /admin/raids lists them, the one of `id` selected (nothing read
+    /// from the server), `skew` the server's clock minus this computer's in seconds; `askDelete`: its confirmation open.
+    void showEvents(const Json& events, const std::string& id, int64_t skew = 0, bool askDelete = false);
 
 private:
     void load();
     void loadDetail();
-    void select(const Json& e);
+    void select(const Json& e, bool fetch = true);
     void clearForm();
     /// The form as the server takes it; `utc` 0 when the start is unreadable.
     Json formJson(int64_t utc) const;
@@ -178,9 +190,12 @@ private:
 
     bool confirm_ = false;
     std::string reason_, confirmError_;
-    // 2.69: what the modal confirms (cancel, suspend, a catch-up session and its length).
-    enum class Confirm { Cancel, Suspend, Catchup };
-    Confirm confirmKind_ = Confirm::Cancel;
+    // 2.69: what the modal confirms (§52: delete the event, suspend it, a catch-up session and its length).
+    enum class Confirm { Delete, Suspend, Catchup };
+    Confirm confirmKind_ = Confirm::Delete;
+    void askDelete();
+    /// §52: « Supprimer l'événement » confirmed: DELETE /admin/raids/{id} (the server checks the role and the state again).
+    void deleteSelected(const Json& body);
     int catchupIdx_ = 2;
     // 2.69: the late arrivals (an index in the form's list), the right column's tab, the live panel.
     int lateIdx_ = 0;

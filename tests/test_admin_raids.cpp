@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
+#include <ctime>
 #include <memory>
 #include <string>
 #include <vector>
@@ -18,6 +19,7 @@
 #include "engine/core/I18n.h"
 #include "engine/core/Paths.h"
 #include "game/GameServices.h"
+#include "game/online/Raids.h"
 #include "game/raid/RaidCatalog.h"
 #include "tests/TestFramework.h"
 #include "ui/online/RaidWidgets.h"
@@ -267,5 +269,141 @@ TEST_CASE("ADMINISTRATION > Raids (2.83): the raid's list, its poster and its fo
             // The poster says the raid of the catalogue: its name, as this language shows it.
             if (!P.name.empty()) CHECK(P.name.front().text.find(i18n::tr(first->name)) != std::string::npos);
         }
+    i18n::setLanguage(Language::French);
+}
+
+namespace {
+
+/// §52: a world event of GET /admin/raids starting `start` (UTC seconds), of the catalogue's first raid.
+Json adminEvent(const std::string& id, int64_t start, bool published, const std::string& catchupOf = {}) {
+    const raid::CatalogEntry& r = raid::catalog().front();
+    Json j = {{"id", id},
+              {"kind", "world"},
+              {"raid", r.id},
+              {"name", r.name},
+              {"format", "standard"},
+              {"format_min", 60},
+              {"format_max", 60},
+              {"starts_at", raids::isoUtc(start)},
+              {"lock_at", raids::isoUtc(start - 30 * 60)},
+              {"ends_at", raids::isoUtc(start + 3600)},
+              {"lock_minutes", 30},
+              {"registration_open", true},
+              {"capacity", 0},
+              {"clan_capacity", 50},
+              {"difficulty", 3},
+              {"published", published},
+              {"cancelled", false},
+              {"clans", 12},
+              {"players", 87}};
+    if (!catchupOf.empty()) {
+        j["catchup"] = true;
+        j["catchup_of"] = catchupOf;
+        j["lock_at"] = j["ends_at"] = raids::isoUtc(start + 3 * 86400);
+    }
+    return j;
+}
+
+}  // namespace
+
+TEST_CASE("ADMINISTRATION > Raids (§52): « Supprimer l'événement » in each state, its reason and its confirmation fit, nothing over anything") {
+    Rig r;
+    GameServices& g = *r.g;
+    AdminRaids raids(g, [](const std::string&, bool) {}, [](const ApiResult&) { return false; });
+    CHECK(!raid::catalog().empty());
+    if (raid::catalog().empty()) return;
+    const int64_t now = static_cast<int64_t>(std::time(nullptr));
+    struct Case {
+        const char* name;
+        Json events;
+        std::string id;
+        bool enabled;
+    };
+    const std::vector<Case> cases = {
+        {"brouillon", Json::array({adminEvent("d1", now + 7 * 86400, false)}), "d1", true},
+        {"à venir", Json::array({adminEvent("u1", now + 2 * 86400, true)}), "u1", true},
+        {"imminent", Json::array({adminEvent("i1", now + 600, true)}), "i1", true},
+        {"en cours", Json::array({adminEvent("r1", now - 600, true)}), "r1", false},
+        {"résultats en validation", Json::array({adminEvent("v1", now - 3600 - 120, true)}), "v1", false},
+        {"terminé avec sa session", Json::array({adminEvent("f1", now - 10 * 86400, true), adminEvent("f2", now - 8 * 86400, true, "f1")}), "f1", true},
+        {"session en cours", Json::array({adminEvent("s1", now - 2 * 86400, true), adminEvent("s2", now - 86400, true, "s1")}), "s1", false},
+    };
+    for (Vec2 size : {Vec2{1280, 720}, Vec2{1920, 1080}})
+        for (Language lang : {Language::French, Language::English})
+            for (const Case& c : cases)
+                for (bool ask : {false, true}) {
+                    if (ask && !c.enabled) continue;  // its button is disabled
+                    r.app.setWindowSize(static_cast<int>(size.x), static_cast<int>(size.y));
+                    r.app.renderer().refreshOutputSize();
+                    i18n::setLanguage(lang);
+                    r.app.runFrames(1);
+                    r.app.renderer().refreshOutputSize();
+                    raids.showEvents(c.events, c.id, 0, ask);
+                    CHECK(raids.modal() == ask);
+                    UIContext& ui = g.ui;
+                    ui.begin(r.app, 1.0f / 60.0f);
+                    const float W = std::min(ui.screenW() - ui.s(96), ui.s(1760)), x0 = (ui.screenW() - W) * 0.5f;
+                    const float bodyY = ui.s(36) + ui.s(52) + ui.s(22) + ui.s(52) + ui.s(16);
+                    const Rect body{x0, bodyY, W, ui.screenH() - bodyY - ui.s(64)};
+                    const Rect inner{body.x + ui.s(22), body.y + ui.s(18), body.w - ui.s(44), body.h - ui.s(36)};
+                    raids.draw(inner);
+                    if (raids.modal()) raids.drawModal();
+                    ui.end();
+                    const AdminRaidsLayout& L = raids.lastLayout();
+                    const char* where = lang == Language::French ? "fr" : "en";
+                    // The form's bottom: its fields, its preview, its buttons one row under the other, « Supprimer
+                    // l'événement… » on the last one, enabled or not as the state says, its reason under it.
+                    CHECK(L.deleteButton.w > 0.0f);
+                    CHECK(L.deleteEnabled == c.enabled);
+                    CHECK(L.deleteReason.empty() == c.enabled);
+                    CHECK(inside(L.deleteButton, L.form));
+                    CHECK(L.fields.bottom() <= L.preview.y + 0.5f);
+                    for (size_t i = 0; i < L.buttons.size(); ++i) {
+                        CHECK(inside(L.buttons[i], L.form));
+                        CHECK(L.buttons[i].y >= L.preview.bottom() - 0.5f);
+                        for (size_t j = i + 1; j < L.buttons.size(); ++j) CHECK(!overlaps(L.buttons[i], L.buttons[j]));
+                    }
+                    for (const RaidPosterText& t : L.deleteReason) {
+                        CHECK(inside(t.r, L.form));
+                        CHECK(t.r.y >= L.deleteButton.bottom() - 0.5f);
+                        for (const Rect& b : L.buttons) CHECK(!overlaps(t.r, b));
+                        const float w = raidui::textW(ui, t.text, t.size, t.face, t.verbatim);
+                        if (w > t.r.w + 0.5f) std::printf("  [%s %.0f %s] « %s » : %.1f > %.1f\n", where, size.x, c.name, t.text.c_str(), w, t.r.w);
+                        CHECK(w <= t.r.w + 0.5f);
+                        CHECK(t.text.find("…") == std::string::npos);  // whole, never shortened
+                    }
+                    if (!ask) continue;
+                    // The confirmation: on the screen, each text in its room and whole, none over another nor over a box
+                    // (the notification quoted inside its own), the boxes apart.
+                    const Rect screen{0, 0, ui.screenW(), ui.screenH()};
+                    CHECK(inside(L.modal, screen));
+                    CHECK(L.modalTexts.size() >= 4);
+                    for (size_t i = 0; i < L.modalTexts.size(); ++i) {
+                        const RaidPosterText& t = L.modalTexts[i];
+                        CHECK(inside(t.r, L.modal));
+                        const float w = raidui::textW(ui, t.text, t.size, t.face, t.verbatim);
+                        if (w > t.r.w + 0.5f) std::printf("  [%s %.0f %s] « %s » : %.1f > %.1f\n", where, size.x, c.name, t.text.c_str(), w, t.r.w);
+                        CHECK(w <= t.r.w + 0.5f);
+                        CHECK(t.text.find("…") == std::string::npos);
+                        for (size_t j = i + 1; j < L.modalTexts.size(); ++j) CHECK(!overlaps(t.r, L.modalTexts[j].r));
+                        for (const Rect& b : L.modalBoxes) CHECK(!overlaps(t.r, b) || inside(t.r, b));
+                    }
+                    for (size_t i = 0; i < L.modalBoxes.size(); ++i) {
+                        CHECK(inside(L.modalBoxes[i], L.modal));
+                        for (size_t j = i + 1; j < L.modalBoxes.size(); ++j) CHECK(!overlaps(L.modalBoxes[i], L.modalBoxes[j]));
+                    }
+                    // What it says: the notification quoted before the start, the rewards kept once finished.
+                    std::string said;
+                    for (const RaidPosterText& t : L.modalTexts) said += t.text + " ";
+                    const std::string cname = c.name;
+                    if (lang == Language::French) {
+                        if (cname == "à venir" || cname == "imminent") CHECK(said.find("Événement annulé : ") != std::string::npos);
+                        if (cname == "terminé avec sa session") {
+                            CHECK(said.find("restent acquises") != std::string::npos);
+                            CHECK(said.find("Sa session de rattrapage est supprimée avec lui.") != std::string::npos);
+                        }
+                        if (cname == "brouillon") CHECK(said.find("personne n'est prévenu") != std::string::npos);
+                    }
+                }
     i18n::setLanguage(Language::French);
 }

@@ -127,6 +127,9 @@ void ClanRaids::loadNotes() {
     g_.online.get("/api/v1/notifications?filter=raids&limit=30", OnlineService::guard(life_, [this, gen](const ApiResult& r) {
                       if (gen != notesGen_ || !r.ok) return;
                       notes_ = r.data.value("notifications", Json::array());
+                      // §52: an event deleted before its start says when it was to start, at this computer's time.
+                      for (Json& n : notes_)
+                          if (n.is_object()) n["text"] = raids::notificationText(n);
                       notesLoaded_ = true;
                   }));
 }
@@ -190,8 +193,8 @@ void ClanRaids::openNote(const Json& n) {
         g_.online.noteNotificationsUnread(std::max(0, g_.online.unreadNotifications() - 1));
         g_.online.send("POST", "/api/v1/notifications/" + id + "/read", Json::object(), OnlineService::guard(life_, [](const ApiResult&) {}));
     }
-    const Json& d = at(n, "data");
-    if (jstr(d, "event") != "cancelled") openEvent(jstr(d, "event_id"));
+    // §52: neither a cancelled event nor one deleted since (the server's `event_gone`) has a sheet to open.
+    if (raids::notificationOpensEvent(n)) openEvent(jstr(at(n, "data"), "event_id"));
 }
 
 void ClanRaids::putPrefs(const Json& body) {

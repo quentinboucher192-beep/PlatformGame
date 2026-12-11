@@ -18,6 +18,7 @@
 #include "engine/core/FileUtil.h"
 #include "engine/core/Paths.h"
 #include "game/GameServices.h"
+#include "game/online/Raids.h"
 #include "packaging/Sha256.h"
 #include "ui/widgets/CosmicFrame.h"
 #include "ui/online/OnlineWidgets.h"
@@ -264,6 +265,9 @@ private:
                 loaded_ = true;
                 if (!r.ok) return say(r.message, true);
                 Json list = r.data.value("notifications", Json::array());
+                // §52: an event deleted before its start says when it was to start, at this computer's time.
+                for (Json& n : list)
+                    if (n.is_object()) n["text"] = raids::notificationText(n);
                 if (more)
                     for (auto& n : list) online_.push_back(n);
                 else
@@ -346,9 +350,8 @@ private:
         if (kind == "raid" && n.contains("data") && !jstr(n["data"], "event_id").empty() && jstr(n["data"], "event") == "heart_film" &&
             asterionfilm::partyFilm())
             return "Regarder le film";
-        // Clan raids: the sheet of the event (a cancelled one has nothing more to show).
-        if (kind == "raid" && n.contains("data") && !jstr(n["data"], "event_id").empty() && jstr(n["data"], "event") != "cancelled")
-            return "Voir l'événement";
+        // Clan raids: the sheet of the event (§52: neither a cancelled one nor one deleted since, which have nothing more to show).
+        if (raids::notificationOpensEvent(n)) return "Voir l'événement";
         if (kind == "security") {
             // 2.50: a refused login was the player on a new computer: the migration starts here.
             if (g_.migration.available() && securityReason(n) == "login_refused") return "C'était moi : préparer une migration";

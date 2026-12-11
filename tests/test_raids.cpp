@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <string>
+#include <vector>
 
 #include "TestFramework.h"
 #include "game/online/Raids.h"
@@ -428,4 +429,103 @@ TEST_CASE("raids: the world rankings, pending apart from validated, the official
     CHECK(w.officialFrozen);
     CHECK(raids::rankingStateText(w) == "Session de rattrapage · ce classement ne change pas le résultat officiel");
     CHECK(!raids::parseWorld(Json()).valid);
+}
+
+TEST_CASE("raids: deleting an event (§52), what it does in each state, the notification of an event deleted before its start") {
+    using K = raids::Deletion::Kind;
+    const int64_t start = raids::daysFromCivil(2026, 12, 18) * 86400 + 20 * 3600;
+    Json j = eventJson(start);
+    raids::Event e = raids::parseEvent(j);
+    CHECK(e.valid);
+    const std::vector<raids::Event> alone = {e};
+    // Published, not started: registrations open, closed, locked (imminent): deleted with its registrations, players told.
+    for (int64_t at : {start - 86400, start - 20 * 60, start - 1}) {
+        const raids::Deletion d = raids::deletionOf(e, alone, at);
+        CHECK(d.kind == K::Upcoming);
+        CHECK(d.allowed);
+        CHECK(d.reason.empty());
+        CHECK(d.catchups == 0);
+    }
+    j["registration_open"] = false;
+    CHECK(raids::deletionOf(raids::parseEvent(j), alone, start - 86400).kind == K::Upcoming);
+    // In progress (suspended too): refused, its reason shown beside the disabled button.
+    for (int64_t at : {start, start + 1800, start + 3599}) {
+        const raids::Deletion d = raids::deletionOf(e, alone, at);
+        CHECK(d.kind == K::InProgress);
+        CHECK(!d.allowed);
+        CHECK(d.reason == "L'événement est en cours : suppression possible après sa fin.");
+    }
+    j["suspended"] = true;
+    CHECK(!raids::deletionOf(raids::parseEvent(j), alone, start + 600).allowed);
+    // Its last 10 minutes of reports and the freezing of its result: refused, then it may be deleted (rewards kept).
+    const raids::Deletion closing = raids::deletionOf(e, alone, start + 3600);
+    CHECK(closing.kind == K::Closing);
+    CHECK(!closing.allowed);
+    CHECK(!closing.reason.empty());
+    CHECK(raids::deletionOf(e, alone, start + 3600 + raids::kResultsGraceSeconds - 1).kind == K::Closing);
+    const raids::Deletion done = raids::deletionOf(e, alone, start + 3600 + raids::kResultsGraceSeconds);
+    CHECK(done.kind == K::Finished);
+    CHECK(done.allowed);
+    // A draft: deleted at once, whatever its time.
+    Json dj = eventJson(start);
+    dj["published"] = false;
+    for (int64_t at : {start - 86400, start + 1800, start + 86400}) {
+        const raids::Deletion d = raids::deletionOf(raids::parseEvent(dj), alone, at);
+        CHECK(d.kind == K::Draft);
+        CHECK(d.allowed);
+    }
+    // Its catch-up sessions: counted (deleted with it), one in progress (or closing) keeps it; another event's are not its.
+    Json cj = eventJson(start + 86400);
+    cj["id"] = "c1";
+    cj["catchup"] = true;
+    cj["catchup_of"] = "e1";
+    cj["ends_at"] = raids::isoUtc(start + 4 * 86400);
+    Json other = cj;
+    other["id"] = "c2";
+    other["catchup_of"] = "e0";
+    const std::vector<raids::Event> family = {e, raids::parseEvent(cj), raids::parseEvent(other)};
+    const raids::Deletion before = raids::deletionOf(e, family, start + 7200);  // finished, its session not opened yet
+    CHECK(before.kind == K::Finished);
+    CHECK(before.allowed);
+    CHECK(before.catchups == 1);
+    for (int64_t at : {start + 86400, start + 4 * 86400 + 60}) {
+        const raids::Deletion d = raids::deletionOf(e, family, at);
+        CHECK(d.kind == K::CatchupRunning);
+        CHECK(!d.allowed);
+        CHECK(d.catchups == 1);
+        CHECK(d.reason == "Une session de rattrapage de cet événement est en cours : suppression possible après sa fin.");
+    }
+    const raids::Deletion after = raids::deletionOf(e, family, start + 5 * 86400);
+    CHECK(after.kind == K::Finished);
+    CHECK(after.allowed);
+    CHECK(after.catchups == 1);
+    // The catch-up session itself: in progress, then deleted alone once over.
+    CHECK(raids::deletionOf(family[1], family, start + 2 * 86400).kind == K::InProgress);
+    CHECK(raids::deletionOf(family[1], family, start + 5 * 86400).kind == K::Finished);
+    CHECK(raids::deletionOf(family[1], family, start + 5 * 86400).catchups == 0);
+
+    // « Événement annulé : <raid> — <date> »: the server's text, its date at this computer's time.
+    const raids::Civil local = raids::toSystemLocal(start);
+    const std::string when = raids::dateShort(local) + " " + raids::hhmm(local);
+    CHECK(raids::cancelledNotice(e) == "Événement annulé : Asterion (raid standard) — " + when);
+    j = eventJson(start);
+    j["format"] = "court";
+    CHECK(raids::cancelledNotice(raids::parseEvent(j)) == "Événement annulé : Asterion (raid court) — " + when);
+    Json n = {{"id", "n1"},
+              {"kind", "raid"},
+              {"text", "Événement annulé : Asterion (raid standard)"},
+              {"data", {{"event", "cancelled"}, {"event_id", "e1"}, {"raid_name", "Asterion"}, {"format", "standard"}, {"starts_at", raids::isoUtc(start)}, {"event_gone", true}}}};
+    CHECK(raids::notificationText(n) == raids::cancelledNotice(e));
+    CHECK(!raids::notificationOpensEvent(n));  // nothing more to show
+    n["data"]["starts_at"] = "?";
+    CHECK(raids::notificationText(n) == "Événement annulé : Asterion (raid standard)");  // no date it cannot read
+    // Another notification keeps its text; it opens its event while that one exists.
+    Json r = {{"kind", "raid"}, {"text", "Rappel : Asterion (raid standard) commence dans 1 h"}, {"data", {{"event", "reminder"}, {"event_id", "e1"}, {"starts_at", raids::isoUtc(start)}}}};
+    CHECK(raids::notificationText(r) == "Rappel : Asterion (raid standard) commence dans 1 h");
+    CHECK(raids::notificationOpensEvent(r));
+    r["data"]["event_gone"] = true;  // deleted since (GET /notifications)
+    CHECK(!raids::notificationOpensEvent(r));
+    CHECK(!raids::notificationOpensEvent(Json{{"kind", "raid"}, {"data", {{"event", "test_invite"}}}}));
+    CHECK(!raids::notificationOpensEvent(Json{{"kind", "clan"}, {"data", {{"event_id", "e1"}}}}));
+    CHECK(raids::notificationText(Json{{"kind", "clan"}, {"text", "x"}, {"data", {{"event", "cancelled"}, {"starts_at", raids::isoUtc(start)}}}}) == "x");
 }

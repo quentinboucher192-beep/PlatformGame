@@ -75,7 +75,7 @@ public:
     void update(float dt) override {
         bg_.update(dt);
         timer_ += dt;
-        if (g_.app.topScene() == this && timer_ >= 30.0f && !reviews_.modal()) {
+        if (g_.app.topScene() == this && timer_ >= 30.0f && !reviews_.modal() && !gone_) {
             load();
             reviews_.reload();
         }
@@ -135,6 +135,13 @@ private:
         g_.online.get("/api/v1/raids/events/" + id_, OnlineService::guard(life_, [this, gen](const ApiResult& r) {
                           if (gen != gen_) return;
                           if (!r.ok) {
+                              // §52: an event deleted since (cancelled by its clan, deleted by the administrators) has no sheet any more.
+                              if (r.status == 404) {
+                                  gone_ = true;
+                                  loaded_ = false;
+                                  data_ = Json();
+                                  modal_ = Modal::None;
+                              }
                               if (!loaded_) error_ = r.message;
                               else say(r.message, true);
                               return;
@@ -625,7 +632,9 @@ private:
             modal_ = Modal::Withdraw;
             modalError_.clear();
         }
-        if (manager() && organizer && st != raids::State::Finished && st != raids::State::Cancelled && button("cancel", "Annuler le raid…", true)) {
+        // §52: before its start only (it is then deleted; a raid under way or over stays).
+        const bool notStarted = st == raids::State::Open || st == raids::State::Scheduled || st == raids::State::Imminent;
+        if (manager() && organizer && notStarted && button("cancel", "Annuler le raid…", true)) {
             modal_ = Modal::Cancel;
             modalError_.clear();
         }
@@ -676,7 +685,8 @@ private:
                 break;
             case Modal::Cancel:
                 title = "Annuler le raid";
-                intro = "Annuler ce raid ? Les inscrits et les clans invités sont prévenus ; il reste dans l'historique du clan.";
+                intro = "Annuler ce raid ? Il est supprimé avec ses inscriptions, ses groupes et ses invitations, et disparaît des listes et de "
+                        "l'historique du clan. Les inscrits, le chef de chaque clan participant et les clans invités sont prévenus.";
                 okLabel = "Annuler le raid";
                 danger = true;
                 break;
@@ -688,7 +698,7 @@ private:
                 break;
             case Modal::None: return;
         }
-        const auto lines = wrap(ui, intro, FontFace::Body, 16, tw, 4);
+        const auto lines = wrap(ui, intro, FontFace::Body, 16, tw, 5);
         const float introH = static_cast<float>(lines.size()) * ui.s(22);
         const float h = ui.s(74) + introH + ui.s(14) + fieldsH + ui.s(34) + ui.s(76);
         const Rect box{(ui.screenW() - w) * 0.5f, (ui.screenH() - h) * 0.5f, w, h};
@@ -748,7 +758,24 @@ private:
                 send("POST", "/invites", {{"tag", inviteTag_}}, "Invitation envoyée à " + clans::bracket(inviteTag_) + ".");
                 break;
             case Modal::Cancel:
-                send("DELETE", "", Json::object(), "Raid annulé : les inscrits sont prévenus.");
+                // §52: deleted; the sheet has nothing more to show (no reading again).
+                busy_ = true;
+                g_.online.send("DELETE", "/api/v1/raids/events/" + id_, Json::object(), OnlineService::guard(life_, [this](const ApiResult& r) {
+                                   busy_ = false;
+                                   if (!r.ok) {
+                                       modalError_ = r.message;
+                                       say(r.message, true);
+                                       return;
+                                   }
+                                   modal_ = Modal::None;
+                                   ++gen_;  // a reading under way is outdated
+                                   gone_ = true;
+                                   loaded_ = false;
+                                   data_ = Json();
+                                   const int n = jget<int>(r.data, "notified", 0);
+                                   error_ = "Raid annulé : il a été supprimé.";
+                                   say("Raid annulé et supprimé : " + std::to_string(n) + (n > 1 ? " joueurs prévenus." : " joueur prévenu."), false);
+                               }));
                 break;
             case Modal::Withdraw:
                 send("DELETE", "/clan", Json::object(), "Votre clan s'est retiré du raid.");
@@ -773,6 +800,7 @@ private:
     std::shared_ptr<int> life_ = std::make_shared<int>(0);
     Json data_, prefs_;
     bool loaded_ = false, busy_ = false, fromCache_ = false;
+    bool gone_ = false;  // §52: the event no longer exists (deleted): not read again
     int gen_ = 0;
     int64_t skew_ = 0;
     float timer_ = 0.0f;
