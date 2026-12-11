@@ -742,7 +742,7 @@ WorldRun playWorld(Svc& s, uint32_t state, int bots, int limit, bool invincible,
             std::printf("  t=%3d min · zone %d · réparation %3d %% · embuscades %d · étages [%d %d %d %d %d] · %s\n", k / (60 * kSimHz), r.zone(), b.repair(out.state), amb,
                         floors[1], floors[2], floors[3], floors[4], floors[5], session.bots().plan().c_str());
             if (std::getenv("COSMIC_HORLOGER_TRACE")) std::printf("     état 0x%llx\n", static_cast<unsigned long long>(out.state));
-            if (std::getenv("COSMIC_HORLOGER_TRACE") && r.zone() == 1) {
+            if (std::getenv("COSMIC_HORLOGER_TRACE") && r.zone() == 1 && k >= envOr("COSMIC_HORLOGER_FROM", 0) * 60 * kSimHz) {
                 const Missions* ms = r.missions();
                 for (size_t m = 0; ms && m < r.rules().missions.size(); ++m) {
                     const Missions::View v = ms->view(r.rules().missions[m], m, r.world(), r.mask());
@@ -779,7 +779,7 @@ WorldRun playWorld(Svc& s, uint32_t state, int bots, int limit, bool invincible,
                             const int prev = k > 0 ? bb.path[k - 1] : -1;
                             std::printf("       noeud %d (%.0f, %.0f) %d\n", n, g->node(n).feet.x, g->node(n).feet.y, prev >= 0 ? static_cast<int>(g->moveBetween(prev, n)) : -1);
                         }
-                    for (const raid::bots::Danger& d : session.bots().view().dangers)
+                    for (const raid::bots::Danger& d : session.bots().dangersNow())
                         if (std::fabs(d.area.center().x - pl.center().x) < 700.0f && std::fabs(d.area.center().y - pl.center().y) < 900.0f)
                             std::printf("       danger %d [%.0f %.0f %.0f %.0f] dans %d dure %d siège %d\n", static_cast<int>(d.kind), d.area.x, d.area.y, d.area.w, d.area.h, d.in, d.last,
                                         d.seat);
@@ -1021,7 +1021,9 @@ TEST_CASE("horloger world: every mission reached once its ambushes are beaten; t
 TEST_CASE("horloger simulated raid: 8 simulated players do the Serre's ambushes and its 11 missions, take its portal and its armory, and defeat the Gardener in its arena") {
     Svc s;
     const Branch& b = serre();
-    const WorldRun r = playWorld(s, 0, 8, 55 * 60 * kSimHz, true, false, true);
+    // A measure (docs/HORLOGER.md §21): COSMIC_HORLOGER_MORTAL=1 (they can fall, and are raised), _MINUTES (55), _SEED, _VERBOSE.
+    const WorldRun r = playWorld(s, 0, 8, envOr("COSMIC_HORLOGER_MINUTES", 55) * 60 * kSimHz, envOr("COSMIC_HORLOGER_MORTAL", 0) == 0,
+                                 std::getenv("COSMIC_HORLOGER_VERBOSE") != nullptr, true);
     CHECK(r.took > 0);
     CHECK(r.doneMissions == static_cast<int>(b.missions().size()));
     CHECK(r.doneAmbushes == std::popcount(bitsOf(b, "ambush")));
@@ -1045,7 +1047,9 @@ TEST_CASE("horloger simulated raid: 8 simulated players do the Serre's ambushes 
 TEST_CASE("horloger simulated raid: 8 simulated players do the Glacier's ambushes and its 11 missions, take its portal and its armory, and defeat the Frost Colossus in its arena") {
     Svc s;
     const Branch& b = glacier();
-    const WorldRun r = playWorld(s, 0, 8, 60 * 60 * kSimHz, true, std::getenv("COSMIC_HORLOGER_VERBOSE") != nullptr, true, &b, "glacier_colosse");
+    // A measure (§21): COSMIC_HORLOGER_MORTAL=1, _MINUTES (60), _SEED.
+    const WorldRun r = playWorld(s, 0, 8, envOr("COSMIC_HORLOGER_MINUTES", 60) * 60 * kSimHz, envOr("COSMIC_HORLOGER_MORTAL", 0) == 0,
+                                 std::getenv("COSMIC_HORLOGER_VERBOSE") != nullptr, true, &b, "glacier_colosse");
     CHECK(r.took > 0);
     CHECK(r.doneMissions == static_cast<int>(b.missions().size()));
     CHECK(r.doneAmbushes == std::popcount(bitsOf(b, "ambush")));
@@ -1075,6 +1079,79 @@ TEST_CASE("horloger simulated raid: 8 simulated players do the Archives' ambushe
     CHECK(r.fell > r.took);
     CHECK(Branch::done(r.state, b.objectiveIndex("archives_bibliothecaire")));
     CHECK(bossStateOf(b, r.state) == BossState::Fallen);
+}
+
+TEST_CASE("horloger bots (§21): an enemy on the floor above is fought from its floor — sent to the ledge under its slab, they go up to it") {
+    // Seed 4 of the measures (docs/HORLOGER.md §20, §21): the echo of Aurorax of the third wave of the Archives' 4th-floor press
+    // (west) stood on the 4th floor; the 8 simulated players sent against it fired from the ledge of the 3rd floor's room just
+    // under its slab (from the top of a double jump that the slab stops) and never went up: the press was never repaired.
+    // Here, its repair under way and the echo come, all of them are put on that ledge: none sent against it stays there.
+    Svc s;
+    const Branch& b = archives();
+    RaidRun::Test t;
+    t.on = true;
+    t.invincible = true;
+    t.players = 8;
+    TestSession session(s.ws(), b, t);
+    session.setAdminSeated(false);
+    session.setFreeSeatPlayed(true);
+    session.setBotsInvincible(true);
+    session.setSkill(BotSkill::Skilled);
+    session.setBranchState(0x60fc7fu);  // the world of seed 4 at its 26th minute: the press of the 4th floor (west) open
+    CHECK(session.begin(1));
+    const GameWorld& w = session.run().world();
+    CHECK(w.floored());
+    size_t mission = 0;
+    while (mission < session.run().rules().missions.size() && session.run().rules().missions[mission].id != "archives_pressoir_4_ouest") ++mission;
+    CHECK(mission < session.run().rules().missions.size());
+    if (mission >= session.run().rules().missions.size()) return;
+    // The echo of its waves, on its floor (the 4th: floor 3 counted from 0).
+    auto echoUp = [&]() -> const Enemy* {
+        const Missions* ms = session.run().missions();
+        if (!ms || mission >= ms->states().size()) return nullptr;
+        for (uint32_t uid : ms->states()[mission].foes)
+            if (const Enemy* e = w.findEnemy(uid); e && e->alive() && !e->dormant() && e->def().id == "echo_aurorax" && w.floorAt(e->center()) == 3) return e;
+        return nullptr;
+    };
+    // Its repair started at once (a player at its mechanism presses « Interagir »): the group's mission under way.
+    const Rect mech = session.run().rules().missions[mission].target;
+    session.run().world().playerAt(1).teleportTo(mech.bottomCenter());
+    session.step(InputFrame{}, {{1, InputFrame{}}});
+    InputFrame interact;
+    interact.held = interact.pressed = 1u << static_cast<int>(Action::Interact);
+    session.step(InputFrame{}, {{1, interact}});
+    CHECK(session.run().missions() && session.run().missions()->states()[mission].started);
+    // Then, for each player sent against the echo from another floor, how long it stays in one place (within 48 px: jumping
+    // there, under the slab).
+    int sent = -1, fought = 0, longest = 0;
+    std::vector<int> still(8, 0);
+    std::vector<Vec2> anchor(8);
+    for (int k = 0; k < 3 * 60 * kSimHz; ++k) {
+        session.step(InputFrame{});
+        const Enemy* echo = echoUp();
+        if (sent < 0 && echo) {
+            // The echo come: at the press, over the ledge (where seed 4 had it, 2919), and every player on the ledge under the
+            // slab (o284: x 2688 to 2992, y 592).
+            sent = k;
+            w.findEnemy(echo->uid())->returnTo({2919.0f, 512.0f});
+            for (int seat = 0; seat < 8; ++seat) session.run().world().playerAt(seat).teleportTo({2700.0f + 36.0f * static_cast<float>(seat), 592.0f});
+        }
+        for (int seat = 0; seat < 8; ++seat) {
+            const Player& pl = w.playerAt(seat);
+            const bool against = sent >= 0 && echo && session.bots().bots()[static_cast<size_t>(seat)].target == echo->uid() && w.floorAt(pl.center()) != 3;
+            fought += against ? 1 : 0;
+            if (!against || (pl.feet() - anchor[static_cast<size_t>(seat)]).lengthSq() > 48.0f * 48.0f) {
+                anchor[static_cast<size_t>(seat)] = pl.feet();
+                still[static_cast<size_t>(seat)] = 0;
+            } else {
+                longest = std::max(longest, ++still[static_cast<size_t>(seat)]);
+            }
+        }
+    }
+    std::printf("  l'écho venu après %.1f s ; %.1f s de joueurs envoyés contre lui depuis un autre étage, au plus %.1f s sur place\n",
+                sent / static_cast<double>(kSimHz), fought / static_cast<double>(kSimHz), longest / static_cast<double>(kSimHz));
+    CHECK(sent >= 0);
+    CHECK(longest < 10 * kSimHz);
 }
 
 namespace {

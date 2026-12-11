@@ -150,6 +150,9 @@ private:
         uint32_t until;
     };
     std::vector<Failed> failed_;
+    // docs/HORLOGER.md §21: the drops that left their track before leaving the ground in the last 3 min (`until`: their
+    // end) — another one off the same place leaves every drop from there for 3 min.
+    std::vector<Failed> offDrops_;
     Used used_;
 };
 

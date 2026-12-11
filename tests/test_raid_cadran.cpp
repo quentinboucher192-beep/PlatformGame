@@ -331,6 +331,30 @@ WorldRun playCadran(Svc& s, int bots, int limit, bool invincible, bool verbose, 
             for (const ObjectiveInfo& o : b.objectives) amb += o.role == "ambush" && Branch::done(out.state, o.index) ? 1 : 0;
             std::printf("  t=%3d min · zone %d · réparation %3d %% · embuscades %d · %s\n", k / (60 * kSimHz), session.run().zone(), b.repair(out.state), amb,
                         session.bots().plan().c_str());
+            // COSMIC_HORLOGER_TRACE (from COSMIC_HORLOGER_FROM, in minutes): each seat, its thought, its target and their floors.
+            if (std::getenv("COSMIC_HORLOGER_TRACE") && k >= envOr("COSMIC_HORLOGER_FROM", 0) * 60 * kSimHz)
+                for (int seat = 0; seat < bots; ++seat) {
+                    const GameWorld* ws = session.run().worldOf(session.run().zoneOf(seat));
+                    if (!ws) continue;
+                    const GameWorld& w = *ws;
+                    const auto& bb = session.bots().bots()[static_cast<size_t>(seat)];
+                    const auto& th = session.bots().thought(seat);
+                    std::printf("     siège %d zone %d (%.0f, %.0f) étage %d tâche %d but (%.0f, %.0f) : %s · %s\n", seat, session.run().zoneOf(seat),
+                                w.playerAt(seat).feet().x, w.playerAt(seat).feet().y, w.floorAt(w.playerAt(seat).center()), static_cast<int>(bb.task), bb.goal.x,
+                                bb.goal.y, th.intent.c_str(), th.move.c_str());
+                    if (bb.target != 0)
+                        if (const Enemy* e = w.findEnemy(bb.target))
+                            std::printf("        cible %s (%.0f, %.0f, %.0f x %.0f) étage %d%s\n", e->def().id.c_str(), e->box.x, e->box.y, e->box.w, e->box.h,
+                                        w.floorAt(e->center()), e->dormant() ? " endormie" : "");
+                    for (const auto& d : session.bots().dangersNow())
+                        if (d.area.intersects(w.playerAt(seat).box.expanded(60.0f)) && d.in <= 100)
+                            std::printf("        danger %d (%.0f, %.0f, %.0f, %.0f) dans %d tir %d corps %d\n", static_cast<int>(d.kind), d.area.x, d.area.y, d.area.w,
+                                        d.area.h, d.in, d.shot ? 1 : 0, d.body ? 1 : 0);
+                }
+            if (std::getenv("COSMIC_HORLOGER_TRACE") && k >= envOr("COSMIC_HORLOGER_FROM", 0) * 60 * kSimHz)
+                for (const auto& e : session.run().world().enemies())
+                    if (e->alive() && !e->dormant() && (e->center() - session.run().world().playerAt(0).center()).lengthSq() < 1500.0f * 1500.0f)
+                        std::printf("     ennemi %s (%.0f, %.0f) étage %d\n", e->def().id.c_str(), e->center().x, e->center().y, session.run().world().floorAt(e->center()));
             std::fflush(stdout);
         }
     }

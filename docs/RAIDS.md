@@ -2352,7 +2352,8 @@ coups du boss lui-même, garder en mémoire les marques d'une pluie ou d'une ér
   vraiment le boss hors du chemin des coureurs (il suit le joueur le plus proche), ou une traversée sous lui.
 * **Les passages de groupe** (2.78, « Prêts ») : la navigation garde ses joueurs hors de leur plaque, sauf ceux envoyés
   la tenir — en traversant le vestiaire pour une tablette, un joueur simulé emmenait sinon tout le monde hors de la
-  zone ; un groupe ne quitte une zone qu'ensemble (tous libres, réunis près du passage).
+  zone ; un groupe ne quitte une zone qu'ensemble (tous libres, réunis près du passage). Une plaque déjà tenue (sa porte
+  ouverte) redevient un sol : ceux qui arrivent après la traversent jusqu'au passage (`docs/HORLOGER.md` §21).
 * **Les pluies et éruptions** : leurs marques disparaissent quand le boss frappe, alors que leurs impacts tombent
   encore pendant une seconde ; les garder demande d'en lire la suite (`Enemy` ne la montre pas encore) — l'essai fait
   avec une mémoire des marques a déplacé les morts sans en ôter.

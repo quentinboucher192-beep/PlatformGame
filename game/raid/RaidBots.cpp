@@ -197,6 +197,26 @@ std::string shortLabel(const std::string& s) { return s.substr(0, s.find(" ("));
 
 Rect bodyAt(Vec2 feet) { return {feet.x - 5.0f, feet.y - 22.0f, 10.0f, 22.0f}; }
 
+/// Raid 2 (docs/HORLOGER.md §17, §21): the floor of a player standing at `feet` (that of its centre), -1 without floors.
+int floorOfFeet(const GameWorld& w, Vec2 feet) { return w.floorAt({feet.x, feet.y - 11.0f}); }
+
+/// Raid 2 (§21): the floors a body spans, from its top to its bottom (one, mostly; two for a creature that hovers at the height
+/// of a slab, whose floor goes back and forth as it bobs). Without floors: any.
+struct Floors {
+    int lo = -1, hi = -1;
+    bool any() const { return lo < 0; }
+    bool has(int f) const { return lo < 0 || (f >= lo && f <= hi); }
+};
+Floors floorsOf(const GameWorld& w, const Rect& box) {
+    if (!w.floored()) return {};
+    const int top = w.floorAt({box.center().x, box.y + 2.0f}), bottom = w.floorAt({box.center().x, box.bottom() - 2.0f});
+    return {std::min(top, bottom), std::max(top, bottom)};
+}
+
+/// Raid 2 (§21): whether a player whose centre is at `c` rises to `top` (the top of its jump) without its head meeting a
+/// ceiling — a slab over a ledge stops the jump, whatever a shot from that height would reach in the room above.
+bool headroom(const GameWorld& w, Vec2 c, Vec2 top) { return !w.physics().raycast({c.x, c.y - 10.0f}, {top.x, top.y - 10.0f}).has_value(); }
+
 /// 2.78: the « thing » of a player sent to hold the plate of a passage of the group (it may step onto it).
 const char* const kGroupPlate = "group_plate";
 
@@ -745,10 +765,18 @@ bool TestBots::chooseSpot(const GameWorld& w, int seat, Bot& b, const Rect& targ
     // way there through it.
     const bool throughBody = body && view_.plan.bodyHarmless && b.target != bossUid_;
     if (throughBody) farSide = true;
+    // Raid 2 (docs/HORLOGER.md §17, §21): in a world of floors, an enemy is fought from its own floor only — it neither sees
+    // nor hurts a player of another floor, and a place under its slab (a ledge just below it) only seemed to reach it from the
+    // top of a double jump that the slab stops (8 players stood there for good at the press of the Archives' 4th floor).
+    // Only when no way has led it toward its target for 4 s (Bot::shootFor: what it cannot get to is struck from wherever a wave
+    // reaches it, as before).
+    const Enemy* aimed = enemyOf(w, b.target);
+    const Floors targetFloors = !w.floored() || b.shootFor > 0 ? Floors{} : floorsOf(w, aimed ? aimed->box : target);
     for (int pass = 0; pass < 2; ++pass) {
         auto ok = [&](int i) {
             const NavGraph::Node& nd = nav->node(i);
             if (nd.mover >= 0 || nd.ladder) return false;
+            if (!targetFloors.has(floorOfFeet(w, nd.feet))) return false;
             // In a wave's reach of its target (2.84: of its box — a big arm's centre is far from its edge).
             if (std::max({0.0f, target.x - nd.feet.x, nd.feet.x - target.right()}) > kWaveRange + 20.0f ||
                 std::max({0.0f, target.y - (nd.feet.y - 11.0f), (nd.feet.y - 11.0f) - target.bottom()}) > kWaveRange + 20.0f)
@@ -801,6 +829,7 @@ bool TestBots::chooseSpot(const GameWorld& w, int seat, Bot& b, const Rect& targ
             const float apex = me.config().jumpHeight + me.config().doubleJumpHeight - 6.0f;
             for (int lift = 0; lift < 2 && d < 0; ++lift) {
                 const Vec2 from = c - Vec2{0.0f, lift ? apex : 0.0f};
+                if (lift && w.floored() && !headroom(w, c, from)) break;  // raid 2 (§21): a ceiling stops that jump
                 for (int k : {0, 4, 1, 3, 2}) {
                     const Vec2 v = dirOf(k);
                     const Vec2 m = from + v * 10.0f + Vec2{0.0f, -2.0f};
@@ -989,6 +1018,7 @@ void TestBots::plan(RaidRun& run, uint32_t seats, bool adminActive) {
     // last plan — kept (below) rather than given again to the nearest one as the crow flies.
     std::vector<std::string> wasThing(static_cast<size_t>(kMaxInstancePlayers));
     std::vector<uint32_t> wasRevivee(static_cast<size_t>(kMaxInstancePlayers), 0);
+    std::vector<uint32_t> wasFoe(static_cast<size_t>(kMaxInstancePlayers), 0);  // §21: the enemy each one struck at the last plan
     for (int s = 0; s < n; ++s)
         if ((seats >> s) & 1u) {
             Bot& b = bots_[static_cast<size_t>(s)];
@@ -997,6 +1027,7 @@ void TestBots::plan(RaidRun& run, uint32_t seats, bool adminActive) {
             if (was == Task::Objective || was == Task::Fight) wasThing[static_cast<size_t>(s)] = b.thing;
             if (was == Task::Revive) wasRevivee[static_cast<size_t>(s)] = b.revivee;
             const uint32_t wasTarget = b.target;
+            if (was == Task::Fight) wasFoe[static_cast<size_t>(s)] = wasTarget;
             b.task = Task::Follow;
             b.target = 0;
             b.act = None;
@@ -1408,9 +1439,15 @@ void TestBots::plan(RaidRun& run, uint32_t seats, bool adminActive) {
         if (foes.empty()) continue;
         for (int s : drivers) {
             if (busy[static_cast<size_t>(s)] || !e->box.intersects(w.playerAt(s).box)) continue;
+            // Raid 2 (docs/HORLOGER.md §21): one of its own floor first (every one of them falls for the ambush to be beaten:
+            // one of another floor is fought from its floor once those of its own are down).
+            const int mine = floorOfFeet(w, w.playerAt(s).feet());
+            auto away = [&](const Enemy* f) {
+                return (f->center() - w.playerAt(s).center()).lengthSq() + (!floorsOf(w, f->box).has(mine) ? 1e7f : 0.0f);
+            };
             const Enemy* best = nullptr;
             for (const Enemy* f : foes)
-                if (!best || (f->center() - w.playerAt(s).center()).lengthSq() < (best->center() - w.playerAt(s).center()).lengthSq()) best = f;
+                if (!best || away(f) < away(best)) best = f;
             give(s, Task::Fight, best->box.bottomCenter(), Strike, best->uid());
             think(bots_[static_cast<size_t>(s)], "embuscade : frappe " + best->def().name);
         }
@@ -1612,15 +1649,44 @@ void TestBots::plan(RaidRun& run, uint32_t seats, bool adminActive) {
             };
             auto foeJobs = [&](const MissionState& st, const Rect& around, const std::string& why) {
                 // Its foes near it: the free players strike the nearest of them.
+                // Raid 2 (docs/HORLOGER.md §21): in a world of floors, one of its own floor first (the nearest); one of another
+                // floor only if the graph takes it there (it goes up or down to it), else it is left (it neither sees nor hurts
+                // it). One of another floor struck at the last plan is kept before the others of other floors (else, given and
+                // taken back plan after plan, it went one way then the other), never before one of its own floor (one
+                // there, firing at them, was left standing while all of them waited at the edge of its shots for good).
                 for (int s : drivers) {
                     if (busy[static_cast<size_t>(s)]) continue;
-                    const Enemy* best = nullptr;
+                    const Player& me = w.playerAt(s);
+                    const int mine = floorOfFeet(w, me.feet());
+                    const uint32_t kept = run.branch().horloger() ? wasFoe[static_cast<size_t>(s)] : 0;
+                    std::vector<std::pair<float, const Enemy*>> near;
                     for (uint32_t uid : st.foes) {
                         const Enemy* e = enemyOf(w, uid);
                         if (!e || e->dormant() || !e->box.intersects(around)) continue;
-                        if (!best || (e->center() - w.playerAt(s).center()).lengthSq() < (best->center() - w.playerAt(s).center()).lengthSq()) best = e;
+                        const float d = (e->center() - me.center()).lengthSq();
+                        if (d > (uid == kept ? 900.0f * 900.0f : 700.0f * 700.0f)) continue;
+                        near.push_back({floorsOf(w, e->box).has(mine) ? d : uid == kept ? 5e6f : d + 1e7f, e});
                     }
-                    if (!best || (best->center() - w.playerAt(s).center()).lengthSq() > 700.0f * 700.0f) continue;
+                    std::stable_sort(near.begin(), near.end(), [](const auto& x, const auto& y) { return x.first < y.first; });
+                    const Enemy* best = nullptr;
+                    int tries = 0;
+                    for (const auto& entry : near) {
+                        const Enemy* e = entry.second;
+                        const Floors at = floorsOf(w, e->box);
+                        if (e->uid() == kept || at.has(mine) || !nav) {
+                            best = e;
+                            break;
+                        }
+                        if (++tries > 2) break;
+                        const int node = nav->nearest(e->box.bottomCenter(), 320.0f, [&](const NavGraph::Node& nd) {
+                            return nd.mover < 0 && at.has(floorOfFeet(w, nd.feet));
+                        });
+                        if (node >= 0 && navi_.reaches(w, s, node)) {
+                            best = e;
+                            break;
+                        }
+                    }
+                    if (!best) continue;
                     give(s, Task::Fight, best->box.bottomCenter(), Strike, best->uid());
                     think(bots_[static_cast<size_t>(s)], why + " : frappe " + best->def().name);
                 }
@@ -1794,7 +1860,13 @@ void TestBots::plan(RaidRun& run, uint32_t seats, bool adminActive) {
                             const float side = (k2 % 2) != 0 ? -1.0f : 1.0f;
                             const Vec2 at{m.target.center().x + side * (m.target.w * 0.5f + 24.0f + 14.0f * static_cast<float>(k2 / 2)), m.target.bottom()};
                             give(s, Task::Wait, at, Stand);
-                            bots_[static_cast<size_t>(s)].goalNode = nav ? nav->locate(at, 96.0f) : -1;
+                            // Raid 2 (§21): on its floor (never the ledge under its slab, a floor below).
+                            const int floor = w.floorAt(m.target.center());
+                            int node = !nav ? -1 : floor < 0 ? nav->locate(at, 96.0f) : nav->nearest(at, 160.0f, [&](const NavGraph::Node& nd) {
+                                return nd.mover < 0 && floorOfFeet(w, nd.feet) == floor;
+                            });
+                            if (nav && node < 0) node = nav->locate(at, 96.0f);
+                            bots_[static_cast<size_t>(s)].goalNode = node;
                             think(bots_[static_cast<size_t>(s)], "garde " + name);
                             ++k2;
                         }
@@ -1957,6 +2029,12 @@ void TestBots::plan(RaidRun& run, uint32_t seats, bool adminActive) {
                 exitWaitSince_ = tick_;
             }
             if (!gathered && tick_ - exitWaitSince_ > 30u * static_cast<uint32_t>(kSimHz)) gathered = true;
+            // docs/HORLOGER.md §21: the plate of a passage of the group already held (« Prêts »: one of them went ahead alone, its
+            // door is open), each one walks into the passage, alone as it takes them: no gathering by it (sent to wait on its
+            // far side, one jumped over it and stayed there, with no run-up to come back, and the others waited for it for good).
+            if (!p.plate.empty())
+                for (size_t c = 0; c < run.rules().coops.size(); ++c)
+                    if (run.rules().coops[c].id == p.plate && run.coop(c).done) gathered = true;
             // The administrator there and playing: they lead the way out (the group waits near it);
             // away or AFK: the simulated players go on alone (all of them at once).
             const bool wait = (adminActive && !((seats >> 0) & 1u) && playing(w, 0)) || !gathered;
@@ -2282,6 +2360,21 @@ InputFrame TestBots::drive(RaidRun& run, int seat, Bot& b) {
     const Vec2 fc = fb.center();
     const Power* sh = shooter(me);
     const bool bossFight = fight_ && boss;
+    // Raid 2 (docs/HORLOGER.md §17, §21): in a world of floors its target is fought from the target's own floor — every place
+    // it goes to strike it from is there (the way up or down found by the navigation), never under its slab or over it.
+    // Unless no way has led it toward its target for 4 s (shootFor, below: struck from wherever a wave reaches it, as before);
+    // a jump under a ceiling (a slab) is never one to fire from, in a world of floors.
+    const bool floors = foe && !bossFight && w.floored();
+    const Floors foeFloors = floors && b.shootFor <= 0 ? floorsOf(w, foe->box) : Floors{};
+    auto onFoeFloor = [&](const NavGraph::Node& nd) { return foeFloors.has(floorOfFeet(w, nd.feet)); };
+    // The node nearest to `at` within `reach` on its target's floor (else on its floor near the target itself), -1.
+    auto foeFloorNode = [&](Vec2 at, float reach) {
+        if (!nav) return -1;
+        if (foeFloors.any()) return nav->locate(at, reach);
+        int k = nav->nearest(at, reach, [&](const NavGraph::Node& nd) { return nd.mover < 0 && onFoeFloor(nd); });
+        if (k < 0) k = nav->nearest(fc, 480.0f, [&](const NavGraph::Node& nd) { return nd.mover < 0 && onFoeFloor(nd); });
+        return k;
+    };
     // 2.85: out of a boss fight (an ambush), a creature in the air or up over its head (a drone, a spectre on its
     // perch): the wave from below or from a place that sees it, never a blade swung under it for ever.
     // 2.85: out of a boss fight, a creature it cannot get to (4 s without a step toward it: what its way crosses never
@@ -2331,8 +2424,10 @@ InputFrame TestBots::drive(RaidRun& run, int seat, Bot& b) {
             if (b.spot < 0) {
                 // No place sees it: near it, out of its body, each one its own place (never all on one pixel).
                 const float side = fc.x < me.center().x ? 1.0f : -1.0f;
-                b.goal = {fc.x + side * (fb.w * 0.5f + 120.0f + 34.0f * static_cast<float>(seat % 4)), std::max(fb.bottom(), feet.y)};
-                if (nav && (b.goalNode < 0 || (nav->node(b.goalNode).feet - b.goal).lengthSq() > 64.0f * 64.0f)) b.goalNode = nav->locate(b.goal, 200.0f);
+                // Raid 2 (§21): on its floor (the lower of the two heights kept a player under its slab: on its own floor).
+                b.goal = {fc.x + side * (fb.w * 0.5f + 120.0f + 34.0f * static_cast<float>(seat % 4)), !foeFloors.any() ? fb.bottom() : std::max(fb.bottom(), feet.y)};
+                if (nav && (b.goalNode < 0 || (nav->node(b.goalNode).feet - b.goal).lengthSq() > 64.0f * 64.0f || !onFoeFloor(nav->node(b.goalNode))))
+                    b.goalNode = foeFloorNode(b.goal, 200.0f);
                 // 2.84 (fight plan): a boss fight — no place to fire from now: it waits a good way off its body, somewhere
                 // safe (never walking up to it for want of a better place), until one comes.
                 if (bossFight && nav && b.role != Role::Lure) {
@@ -2359,7 +2454,7 @@ InputFrame TestBots::drive(RaidRun& run, int seat, Bot& b) {
             // of a jump or of its double jump), again when it flew off; without a wave, or no such place, under it a little
             // aside (each one its own side) on the nearest ground — the blade from a jump.
             const int now = static_cast<int>(tick_);
-            const bool redo = b.goalNode < 0 || (fc - b.spotFor).lengthSq() > 48.0f * 48.0f || now - b.spotAt > 240;
+            const bool redo = b.goalNode < 0 || (fc - b.spotFor).lengthSq() > 48.0f * 48.0f || now - b.spotAt > 240 || (nav && !onFoeFloor(nav->node(b.goalNode)));
             if (nav && redo && now - b.spotAt > 12) {
                 b.spotAt = now;
                 b.spotFor = fc;
@@ -2372,7 +2467,7 @@ InputFrame TestBots::drive(RaidRun& run, int seat, Bot& b) {
                         pick = nav->search(
                         here, [&](int i) {
                             const NavGraph::Node& nd = nav->node(i);
-                            if (nd.mover >= 0 || nd.ladder) return false;
+                            if (nd.mover >= 0 || nd.ladder || !onFoeFloor(nd)) return false;
                             // Never against it (its body hurts, and a place on it is never reached).
                             if (Rect::fromBottomCenter(nd.feet, {me.box.w, me.box.h}).intersects(fb.expanded(40.0f))) return false;
                             // Each one its own place (one on another's head no longer stands where its shot was measured).
@@ -2381,8 +2476,10 @@ InputFrame TestBots::drive(RaidRun& run, int seat, Bot& b) {
                                     std::fabs(bots_[static_cast<size_t>(o)].goal.x - nd.feet.x) < 20.0f && std::fabs(bots_[static_cast<size_t>(o)].goal.y - nd.feet.y) < 20.0f)
                                     return false;
                             const Vec2 c{nd.feet.x, nd.feet.y - 11.0f};
+                            // Raid 2 (§21): from the top of a jump only where no ceiling stops it.
+                            const bool up1 = !floors || headroom(w, c, c - Vec2{0.0f, h1}), up2 = !floors || headroom(w, c, c - Vec2{0.0f, h2});
                             return shotFrom(w, c, fb, true) >= 0 ||
-                                   (pass == 1 && (shotFrom(w, c - Vec2{0.0f, h1}, fb, false) >= 0 || shotFrom(w, c - Vec2{0.0f, h2}, fb, false) >= 0));
+                                   (pass == 1 && ((up1 && shotFrom(w, c - Vec2{0.0f, h1}, fb, false) >= 0) || (up2 && shotFrom(w, c - Vec2{0.0f, h2}, fb, false) >= 0)));
                         },
                         3000.0f);
                 }
@@ -2392,14 +2489,15 @@ InputFrame TestBots::drive(RaidRun& run, int seat, Bot& b) {
                 } else {
                     const float side = (seat % 2) != 0 ? -1.0f : 1.0f;
                     b.goal = {fc.x + side * (fb.w * 0.5f + 30.0f + 10.0f * static_cast<float>(seat / 2)), fb.bottom()};
-                    b.goalNode = nav->locate(b.goal, 280.0f);
+                    b.goalNode = foeFloorNode(b.goal, 280.0f);
                 }
             }
             if (nav && b.goalNode >= 0) b.goal = nav->node(b.goalNode).feet;  // the plan gave it the creature's own place
         } else {
             const float side = fc.x < me.center().x ? 1.0f : -1.0f;
             b.goal = {fc.x + side * (fb.w * 0.5f + 12.0f), fb.bottom()};
-            if (nav && (b.goalNode < 0 || (nav->node(b.goalNode).feet - b.goal).lengthSq() > 64.0f * 64.0f)) b.goalNode = nav->locate(b.goal, 160.0f);
+            if (nav && (b.goalNode < 0 || (nav->node(b.goalNode).feet - b.goal).lengthSq() > 64.0f * 64.0f || !onFoeFloor(nav->node(b.goalNode))))
+                b.goalNode = foeFloorNode(b.goal, 160.0f);
         }
         stop = 4.0f;
     } else if (!fleeing && b.act == Strike && !foe) {
@@ -2950,11 +3048,15 @@ InputFrame TestBots::drive(RaidRun& run, int seat, Bot& b) {
             if ((fight_ || aloft) && aim < 0 && me.grounded() && ready && me.energy - 10.0f >= reserve && b.jumpHold <= 0 && !(b.prevHeld & (1u << kJump)) &&
                 !holding && b.task == Task::Fight && !navi_.pilot(seat).committed()) {
                 const float h1 = me.config().jumpHeight - 6.0f, h2 = me.config().jumpHeight + me.config().doubleJumpHeight - 8.0f;
-                if (shotFrom(w, me.center() - Vec2{0.0f, h1}, fb, false) >= 0) {
+                // Raid 2 (§21): never a jump a ceiling stops (a slab over it), nor at an enemy of another floor.
+                const bool there = foeFloors.has(floorOfFeet(w, feet));
+                const bool up1 = !floors || (there && headroom(w, me.center(), me.center() - Vec2{0.0f, h1}));
+                const bool up2 = !floors || (there && headroom(w, me.center(), me.center() - Vec2{0.0f, h2}));
+                if (up1 && shotFrom(w, me.center() - Vec2{0.0f, h1}, fb, false) >= 0) {
                     b.jumpHold = 40;
                     b.airJump = true;
                     b.hop = 1;
-                } else if (shotFrom(w, me.center() - Vec2{0.0f, h2}, fb, false) >= 0) {
+                } else if (up2 && shotFrom(w, me.center() - Vec2{0.0f, h2}, fb, false) >= 0) {
                     b.jumpHold = 40;
                     b.airJump = false;
                     b.hop = 2;
@@ -3020,6 +3122,30 @@ InputFrame TestBots::drive(RaidRun& run, int seat, Bot& b) {
             dir = 0;
             fired = true;
             if (react.empty()) react = "défend sa place";
+        }
+    }
+    // Raid 2 (docs/HORLOGER.md §21): on a plate of its world's missions, the creatures of its floor near it struck from there, the
+    // wave aimed, never a step off it — the reinforcements of the plates took their holders one after the other while everyone
+    // else was on a plate, at the lever or reviving (nobody free to guard them).
+    if (!fight_ && w.floored() && !fired && !fleeing && b.task == Task::Mechanism && b.mechanism.w > 0.0f && b.mechanism.expanded(12.0f).intersects(me.box) &&
+        sh && keyBit(sh) >= 0 && sh->ready(me) && !(b.prevHeld & (1u << keyBit(sh))) && me.energy - 10.0f >= (shield ? 22.0f : 0.0f)) {
+        const int mine = floorOfFeet(w, me.feet());
+        int aim = -1;
+        float best = 240.0f * 240.0f;
+        for (const auto& e : w.enemies()) {
+            if (!e->alive() || e->dormant() || (e->center() - me.center()).lengthSq() >= best || !floorsOf(w, e->box).has(mine)) continue;
+            if (const int a = shotFrom(w, me.center(), strikeBox(*e, w), me.grounded()); a >= 0) {
+                best = (e->center() - me.center()).lengthSq();
+                aim = a;
+            }
+        }
+        if (aim >= 0 && noise(seat + 8 * static_cast<int>(seed_), tick_ + 29) < lv.precision + 0.1f) {
+            held |= 1u << keyBit(sh);
+            f.moveX = static_cast<int8_t>(kDirX[aim] * 127);
+            f.moveY = static_cast<int8_t>(kDirY[aim] * 127);
+            dir = 0;
+            fired = true;
+            if (react.empty()) react = "défend sa plaque";
         }
     }
     // 2.84 (fight plan): getting out of a blow, it still fires when a wave reaches its target from where it is (a step of
