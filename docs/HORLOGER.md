@@ -1659,7 +1659,7 @@ traversent les salles instables sous toutes les règles.
 * **Le monde** (`horloger cadran simulated raid`, 8 joueurs simulés « Confirmé », trois graines d'instance) : les dix salles
   instables sous toutes leurs règles, les dix embuscades, les onze missions (réparation 100 %), le portail et le vestiaire, puis
   la Sentinelle tombe ; le Dôme la dit « tombée ». **Qui peuvent tomber** (`COSMIC_HORLOGER_BENCH=1 COSMIC_HORLOGER_MORTAL=1`,
-  relevés par les leurs), avant et après les étages et les ennemis comptés (§17) :
+  relevés par les leurs), avant et après les étages et les ennemis comptés (§17), puis avec les joueurs simulés du §18 :
 
   | Graine (`COSMIC_CADRAN_SEED`) | Règles | Arène atteinte | La Sentinelle tombe après | Le monde en tout | Sauvetages du test |
   |---|---|---|---|---|---|
@@ -1669,12 +1669,17 @@ traversent les salles instables sous toutes les règles.
   | 7 | après | 48,2 min | 334 s | **53,8 min** | 1100 |
   | 1234567 | avant | 62,1 min | 272 s | 66,6 min | 894 |
   | 1234567 | après | 46,1 min | 290 s | **50,9 min** | 783 |
+  | 2026 | après, joueurs simulés du §18 | 50,5 min | 280 s | **55,2 min** | 957 |
+  | 7 | après, joueurs simulés du §18 | 41,7 min | 321 s | **47,1 min** | 717 |
+  | 1234567 | après, joueurs simulés du §18 | 46,0 min | 341 s | **51,7 min** | 830 |
 
-  Après, les trois graines finissent le monde, la Sentinelle comprise, entre 48,8 et 53,8 min : dans la cible (45 à 60 min),
-  sans réglage du générateur. Les ennemis comptés resserrent les écarts (la graine 1234567 perdait un quart d'heure aux
+  Après, les trois graines finissent le monde, la Sentinelle comprise, entre 48,8 et 53,8 min, puis entre 47,1 et 55,2 min
+  avec les joueurs simulés du §18 (les âmes et les embuscades gardées, la mission de groupe d'abord) : dans la cible (45 à
+  60 min), sans réglage du générateur. Les ennemis comptés resserrent les écarts (la graine 1234567 perdait un quart d'heure aux
   renforts sans fin des clés et des plaques) ; ne viser que son étage rallonge un peu les autres (il faut aller chercher chaque
   ennemi à son étage). **Invincibles**, la graine 2026 : avant, l'arène en 31,7 min (546 sauvetages, la Sentinelle tombée
-  après 311 s) ; après, en 30,8 min (509 sauvetages, 281 s). Avant ces règles, invincibles, les graines 7 et 1234567 :
+  après 311 s) ; après, en 30,8 min (509 sauvetages, 281 s) ; avec les joueurs simulés du §18, en 35,2 min (574 sauvetages,
+  271 s). Avant ces règles, invincibles, les graines 7 et 1234567 :
   33,3 min (660, 281 s) et 26,8 min (426, 271 s). Les salles instables ne relèvent aucun ennemi (leur cadran change leurs
   champs et leur sablier, jamais leur embuscade : `horloger cadran: its unstable rooms never bring a slain enemy back`).
 
