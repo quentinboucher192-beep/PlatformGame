@@ -1,46 +1,22 @@
 """2.69 (phase 4B): the lair of SKULLMAW, zone 8 of the CRÂNE (docs/RAIDS.md §13), unsealed.
 
 Called by raid_asterion.py (crane()) with that module itself (`A`: its Zone, tr, T…), never run alone.
-The arena keeps the format of the seven lairs (metadata.raid.arena: 200 tiles wide, floor at row 62)
-and adds the fight (metadata.raid.gigaboss, its routine "skullmaw", game/raid/SkullmawRoutine):
+Titan 19 (docs/RAIDS.md §13ter): « La voûte du crâne », drawn after the validated mockup (raid_arena_shapes.py):
 
-* four columns on the floor: the cover from its blinding flash (hide behind them, away from it);
-* six storeys of ledges, the skull hovering over the middle;
-* four obsidian mirrors, two on the floor at the walls, two on high balconies: the group must split to
-  hold enough of them (`need`, by the players in play) when its gaze charges.
+* a dome (obsidian, ringed with the sanctuary's stone), its fangs over the arena, two orbits in its
+  back wall that glow, the way in at the left of the floor;
+* four columns rising from the jaw: the cover from its blinding flash (hide behind them, away from it);
+* four obsidian mirrors on balconies, two low (in the dome's corners) and two high: the group must
+  split to hold enough of them (`need`, by the players in play) when its gaze charges;
+* storeys of ledges every 6 rows up to the top of the dome, the skull hovering over the middle.
 
-`shell()` is the antechamber and the empty arena shared by the lairs of phase 4B written here
-(raid_dreadfang.py and raid_heartbreaker.py use it too).
+`places`, `hidden_orbs` and `boss_events` are shared by the lairs of phase 4B written here.
 """
 
-ARENA_W, FLOOR, H8 = 200, 62, 72
+import raid_arena_shapes as R
+
+W, H, TOP = 168, 86, -3   # the mockup's 84 × 43 tiles, its view from row -3
 SCALING = {"hpPerPlayer": 0.55, "weakHpPerPlayer": 0.25, "pressurePerPlayer": 0.06}
-
-
-def shell(A, spec, desc, desc_en, sign, sign_en, music):
-    """The antechamber (the way back to zone 7, a sign), the arena's vault and walls, its way in open.
-    Returns (zone, ax0, ax1)."""
-    z = A.Zone(spec, 8, desc, desc_en, height=H8)
-    L, th = z.L, spec.theme
-    L.data["bossMusic"] = music
-    z.west(low=7, y=FLOOR)
-    x0 = z.flat(28)
-    L.sign(x0 + 6, FLOOR, A.tr(sign, sign_en))
-    L.light(x0 + 14, FLOOR - 6, "#ffd27a", 140, flicker=0.3)
-    L.decor(th["deco_tall"][0], x0 + 2, FLOOR)
-    L.emitter(x0 + 14, FLOOR - 16, x0 + 28, FLOOR, "fireflies", 2.5)
-    dx = z.x
-    z.slab(dx, 6, dx + 2, FLOOR - 12)  # the arch over the way in
-    ax0, ax1 = dx + 2, dx + 2 + ARENA_W
-    z.rock(dx, FLOOR, ax1 + 2)
-    z.slab(ax0, 4, ax1, 6)            # the vault
-    z.slab(ax1, 4, ax1 + 2, FLOOR)    # the far wall
-    for px in range(ax0 + 10, ax1, 30):
-        L.light(px, FLOOR - 20, th["glow"], 160, flicker=0.2)
-    z.raid["arena"] = {"rect": [ax0 * A.T, 6 * A.T, ARENA_W * A.T, (FLOOR - 6) * A.T], "floor": FLOOR * A.T, "door": "",
-                       "entry": [(ax0 + 6) * A.T, FLOOR * A.T], "players": 8}
-    z.x = ax1 + 2
-    return z, ax0, ax1
 
 
 def places(A, points, w=3):
@@ -74,36 +50,53 @@ def boss_events(A, z, boss, orbs, phase2, phase3, defeated, name, extra3=()):
 
 def lair(A, spec):
     T, tr = A.T, A.tr
-    F = FLOOR
-    z, ax0, ax1 = shell(A, spec,
-                        "L'antre de Skullmaw, au cœur du crâne, assez grand pour huit joueurs : son regard traque chacun, son flash aveugle ceux "
-                        "qu'aucune colonne ne cache, ses miroirs se tiennent ensemble.",
-                        "Skullmaw's lair, deep in the skull, big enough for eight players: its gaze tracks each one, its flash blinds those no "
-                        "column hides, its mirrors are held together.",
-                        "Skullmaw, le crâne qui voit tout. Quand son regard se charge : tenez les miroirs, ou cachez-vous derrière une colonne.",
-                        "Skullmaw, the all-seeing skull. When its gaze charges: hold the mirrors, or hide behind a column.",
-                        "music/liche_boss.ogg")
-    L = z.L
-    for px in (ax0 + 34, ax0 + 76, ax0 + 122, ax0 + 164):
-        z.slab(px, F - 12, px + 3, F)  # the columns (their tops are walkable)
-        L.light(px + 1, F - 13, "#c9a8ff", 70, flicker=0.15)
-    rows = {F - 6: (10, 50, 92, 138, 178), F - 12: (18, 58, 104, 146, 180), F - 18: (6, 52, 92, 140, 184), F - 30: (20, 70, 120, 170),
-            F - 36: (10, 46, 92, 138, 176)}
-    for row, xs in sorted(rows.items()):
-        for px in xs:
-            z.ledge(ax0 + px, ax0 + px + (8 if row == F - 12 else 10), row)
-    for a, b in ((40, 55), (145, 160), (92, 108)):  # the balconies of the mirrors (and the middle one)
-        z.ledge(ax0 + a, ax0 + b, F - 24)
-    mirrors = places(A, [("miroir_ouest", ax0 + 8, F), ("miroir_haut_ouest", ax0 + 47, F - 24),
-                         ("miroir_haut_est", ax0 + 153, F - 24), ("miroir_est", ax0 + 192, F)])
+    z, b = R.open_lair(A, spec, W, H, TOP, 34,
+                       "L'antre de Skullmaw, la voûte du crâne, assez grande pour huit joueurs : son regard traque chacun, son flash aveugle ceux "
+                       "qu'aucune colonne ne cache, ses miroirs se tiennent ensemble.",
+                       "Skullmaw's lair, the skull's vault, big enough for eight players: its gaze tracks each one, its flash blinds those no "
+                       "column hides, its mirrors are held together.",
+                       "music/liche_boss.ogg", ("#1a0b24", "#07030c"), "#46145a", 0.40, planet="pyralis")
+    L, th = z.L, z.th
+    F = b.F  # row 74
+    # The dome: obsidian over its arc, the sanctuary's stone in a band under it, the floor.
+    b.poly([(-8, 36)] + R.arc(42, 36, 47, 39, 180, 360, 48) + [(92, 36), (92, -8), (-8, -8)], "obsidian")
+    b.poly(R.ring(42, 36, 47, 39, 5, 180, 360, 48), "sanctum_stone")
+    b.poly(R.box(-8, 34, 100, 12), "sanctum_stone")
+    b.rect(0, 0, 2, H, "obsidian")
+    b.rect(W - 2, 0, W, H, "obsidian")
+    # The four columns from the jaw (their capitals a storey, F - 24): the cover from its flash.
+    columns = [b.gx(c) for c in (17, 30, 51.8, 64.8)]
+    for cx in columns:
+        b.rect(cx - 1, F - 24, cx + 6, F - 23, "sanctum_stone")
+        b.rect(cx, F - 23, cx + 5, F, "sanctum_stone")
+    x_in = R.arrival(A, z, b, 2, F, "sanctum_stone",
+                     "Skullmaw, le crâne qui voit tout. Quand son regard se charge : tenez les miroirs, ou cachez-vous derrière une colonne.",
+                     "Skullmaw, the all-seeing skull. When its gaze charges: hold the mirrors, or hide behind a column.")
+    b.build()
+    R.place_arrival(A, z)
+    style = th["ledge"]
+    got = {}
+    for key, (bx, by, bw) in (("bas_ouest", (2, 26, 7)), ("bas_est", (75, 26, 7)), ("haut_ouest", (21, 16, 7)), ("haut_est", (56, 16, 7)),
+                              ("sommet", (37, 10, 10)), ("ouest", (9, 30, 5)), ("est", (70, 30, 5)), ("milieu", (38, 27, 8))):
+        got[key] = b.board_ledge(bx, by, bw, style)
+    for cx in columns:
+        L.light(cx + 2, F - 26, "#c9a8ff", 70, flicker=0.15)
+
+    def on(key, bx):
+        _, a, c, row = got[key]
+        return (min(max(b.gx(bx), a + 2), c - 2), row)
+    spots = [("miroir_ouest",) + on("bas_ouest", 5.5), ("miroir_haut_ouest",) + on("haut_ouest", 24.5),
+             ("miroir_haut_est",) + on("haut_est", 59.5), ("miroir_est",) + on("bas_est", 78.5)]
+    mirrors = places(A, spots)
     for m in mirrors:
         cx, cy = (m["rect"][0] + m["rect"][2] / 2) / T, m["rect"][1] / T
         L.light(cx, cy - 1, "#ff6ad5", 80, flicker=0.2)
         L.emitter(cx - 1, cy - 2, cx + 1, cy, "aurora_motes", 1.2)
-    orbs = hidden_orbs(z, {2: [(ax0 + 47, F - 26), (ax0 + 153, F - 26), (ax0 + 100, F - 26)],
-                           3: [(ax0 + 20, F - 8), (ax0 + 180, F - 8), (ax0 + 98, F - 22), (ax0 + 60, F - 16)]})
-    boss = L.enemy("skullmaw", ax0 + 100, F - 22, patrol_tiles=40, face_left=True, dormant=True, boss=True)
-    L.combat(ax0, 6, ax1, F, waves=boss, lock=False, music="music/liche_boss.ogg")
+    lo, hi = spots[0][2], spots[1][2]
+    orbs = hidden_orbs(z, {2: [(spots[1][1], hi - 2), (spots[2][1], hi - 2), (84, got["sommet"][3] - 2)],
+                           3: [(spots[0][1], lo - 2), (spots[3][1], lo - 2), (84, got["milieu"][3] - 2), (44, F - 2)]})
+    boss = L.enemy("skullmaw", 84, F - 22, patrol_tiles=40, face_left=True, dormant=True, boss=True)
+    L.combat(x_in, 2, W - 2, F, waves=boss, lock=False, music="music/liche_boss.ogg")
     L.data["objects"][-1]["props"]["announce"] = False
     z.objective("crane_skullmaw", boss, "killed")
     boss_events(A, z, boss, orbs,
@@ -114,6 +107,7 @@ def lair(A, spec):
                 ("Skullmaw est vaincu : le crâne d'Asterion s'éteint, le titan est aveuglé.",
                  "Skullmaw is defeated: Asterion's skull goes dark, the titan is blinded."),
                 ("Skullmaw vaincu", "Skullmaw defeated"))
+    R.lair_metadata(A, z, b, 2, 0, W - 2, F, F, 10, F)
     z.raid["gigaboss"] = dict(SCALING, **{
         # Titan 13 (the nerf, docs/RAIDS.md §37): its definition's health × hpScale in the raid (3 / 5).
         "hpScale": 0.25,
@@ -140,7 +134,21 @@ def lair(A, spec):
         "summary": tr("Son voile : à son flash, tenez des miroirs ensemble (jusqu'à 4) pour l'aveugler ; les autres se cachent derrière les colonnes.",
                       "Its veil: at its flash, hold mirrors together (up to 4) to blind it; the others hide behind the columns."),
     })
-    L.emitter(ax0 + 20, 10, ax1 - 20, F, spec.theme["dust"], 2.0)
-    # Titan 13: more footholds on every storey (the balconies' row a whole storey now), out of the columns.
-    z.L.footholds(ax0 + 2, ax1 - 2, [F - 6 * k for k in range(1, 7)], z.th["ledge"])
+    dress(A, z, b)
+    # Titan 13: footholds on every storey up to the dome's top, out of the columns and the walls.
+    walls = [4] + [x for cx in columns for x in (cx - 1, cx + 6)] + [W - 4]
+    for a, c in zip(walls[0::2], walls[1::2]):  # between the columns, each room its own stairs
+        L.footholds(a, c, [F - 6 * k for k in range(1, 9)], style)
+    R.check_reach(L, b, (10, F), [(s[1], s[2]) for s in spots] + [(cx + 2, F - 24) for cx in columns] +
+                  [(x, F) for x in (50, 84, 120, 150)] + [(84, got["sommet"][3])], name="Skullmaw")
     return z.save()
+
+
+def dress(A, z, b):
+    """The vault's look (display only): its orbits glowing in the back wall, its fangs, embers and dust."""
+    L = z.L
+    F = b.F
+    for ox in (b.gx(28), b.gx(56)):
+        L.light(ox, b.gy(15), "#ff4fa0", 220, flicker=0.35)
+    L.emitter(6, 8, W - 6, F, "embers_rising", 1.6)
+    L.emitter(6, 8, W - 6, F, "abyss_motes", 2.0)

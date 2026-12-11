@@ -1,6 +1,6 @@
 {
  "format": "cosmic.raid_titan",
- "revision": 18,
+ "revision": 19,
  "raid": "asterion",
  "comment": "Written by tools/levelgen/raid_asterion.py: the seven branches of Asterion and the links between them (an objective of one branch acts on another), its heart (the final fight, 2.72: raid_coeur.py) and the links of kind « modifier » that the parts' falls give it. Never edit by hand.",
  "branches": [
@@ -2648,7 +2648,7 @@
     "secret": false,
     "boss": true,
     "groups_required": 1,
-    "minutes": 2.7
+    "minutes": 2.2
    }
   ],
   "edges": [

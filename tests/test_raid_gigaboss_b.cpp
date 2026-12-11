@@ -249,7 +249,7 @@ TEST_CASE("raid gigaboss 4B: three enormous gigaboss, three phases each, their l
         CHECK(FileUtil::exists(Paths::assetsDir() / g.fx));
         // Its arena: the format of the seven lairs, several screens wide.
         CHECK(z->arena.present);
-        CHECK(z->arena.rect.w >= 6.0f * Camera::kViewWidth);
+        CHECK(z->arena.rect.w >= 5.0f * Camera::kViewWidth);  // titan 19: the mockup's arenas, 168 tiles across (Titanus 198)
         CHECK(z->arena.rect.contains({z->arena.entry.x, z->arena.entry.y - 1.0f}));
         // The objectives of the branch it reads (phase 4A's nest, valves, generators, reactors).
         for (const auto& [name, bit] : g.links) CHECK(bit >= 0);

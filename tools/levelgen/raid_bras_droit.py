@@ -129,11 +129,11 @@ def passage_lock(a, b):
 class Zone:
     """One sub-zone: a Pyralis level plus its raid metadata."""
 
-    def __init__(self, n, W, description):
+    def __init__(self, n, W, description, height=H, lava=LAVA):
         self.n = n
-        self.L = Level("raid_bd_%d" % n, "Asterion · Bras droit · " + NAMES[n], W, H)
-        self.P = Pyra(self.L, LAVA, seed=4200 + n)
-        self.P.base(W, H, description, difficulty=4, start_powers=START_POWERS, limit=3600, ref=600,
+        self.L = Level("raid_bd_%d" % n, "Asterion · Bras droit · " + NAMES[n], W, height)
+        self.P = Pyra(self.L, lava, seed=4200 + n)
+        self.P.base(W, height, description, difficulty=4, start_powers=START_POWERS, limit=3600, ref=600,
                     medals=(None, 3000, 2400, 1800))
         d = self.L.data
         d["timer"] = {"mode": "unlimited", "limit": 3600, "onExpire": "continue", "referenceTime": 600,
@@ -641,80 +641,100 @@ def zone_7():
 
 
 # ============================================================ 8 — Main de Pyroclast
-# The arena of the gigaboss (2.68), sized for 8 players and a giant: the west ledge (0-22, floor
-# 32) with the ways back, the arena (23-205, floor 36): towers of ledges on both sides over pits
-# whose crust gives way at the 2nd phase, two lifts up to a high platform over its head, its three
-# vents (left tower, high platform, right tower: the group must split), curtains of magma at the 3rd.
-VENTS = [("event_ouest", 42, 26), ("event_centre", 116, 14), ("event_est", 186, 26)]
+# Titan 19 (docs/RAIDS.md §13ter): « La caldeira », drawn after the validated mockup (raid_arena_shapes.py): two slopes of
+# basalt (the way in at the top of the left one), the caldera's floor between them on the lava, an obsidian island in
+# its middle where Pyroclast stands. Its three vents: a ledge on each slope (ladders down from the top) and the island's
+# edge (the group closes them from three sides); the floor under the slopes is a crust that gives way to the magma at its
+# 2nd phase, plates of basalt (they crumble and come back) and two rafts (moving platforms) over it; curtains of magma
+# close the slopes' tops at its 3rd.
+ARENA_W, ARENA_H, ARENA_TOP = 168, 86, -2
 
 
 def zone_8():
-    z = Zone(8, 210, "La main du titan, où veille le gigaboss Pyroclast, assez grand pour huit joueurs. Trois phases : "
-                     "son poing de magma, sa carapace de basalte (ses trois évents à fermer ensemble), son cœur à nu.")
+    import raid_arena_shapes as R
+    W = ARENA_W
+    z = Zone(8, W, "La main du titan, une caldeira où veille le gigaboss Pyroclast, assez grande pour huit joueurs. Trois phases : "
+                   "son poing de magma, sa carapace de basalte (ses trois évents à fermer ensemble), son cœur à nu.",
+             height=ARENA_H, lava=ARENA_H - 3)
     L, P = z.L, z.P
     L.data["bossMusic"] = "music/pyralis_boss.ogg"
-    f = 36
-    z.rock(0, 32, 23)
-    z.passage(6, 1, 32)
-    z.passage(7, 9, 32)
-    z.arrive(6, 15, 32)
-    z.arrive(7, 18, 32)
-    z.start([(15, 32), (18, 32), (13, 32)])
-    L.sign(20, 32, "Pyroclast, la main de magma. Ses évents nourrissent sa carapace : fermez-les ensemble.")
-    P.brazier(5, 32)
-    # The floor, the pits under the towers (their crust gives way at the 2nd phase).
-    pits = [(30, 52), (176, 198)]
-    edge = 23
-    for a, b in pits:
-        z.rock(edge, f, a)
-        z.rock(a, f + 4, b)
-        edge = b
-    z.rock(edge, f, 210)
+    R.tint_background(L, ("#2a0a06", "#0a0302"), "#781e00", 0.22)
+    b = R.Board(L, W, ARENA_H, ARENA_TOP, 34)
+    f = b.F  # row 72: the caldera's floor
+    slope = [(-8, 18), (8, 18), (11, 20), (13, 24), (15, 28), (17, 31), (18, 34), (18.5, 46), (-8, 46)]
+    b.poly(slope, "basalt")
+    b.poly(R.mirror(slope, 42), "basalt")
+    b.poly(R.box(16, 38, 52, 8), "basalt")
+    b.rect(0, 0, 2, ARENA_H, "basalt")
+    b.rect(W - 2, 0, W, ARENA_H, "basalt")
+    top = b.gy(18)  # row 40: the slopes' top
+    # The caldera's floor: solid basalt by the island, a crust over the magma under the slopes (it gives way at the 2nd phase).
+    pits = [(b.gx(18), b.gx(24)), (W - b.gx(24), W - b.gx(18))]
+    b.rect(pits[0][1], f, pits[1][0], b.gy(38), "basalt")
+    for a, c in pits:
+        b.rect(a, f, c, b.gy(38), None)
+        b.rect(a, f + 4, c, b.gy(38), "basalt")
+    b.poly([(34.5, 34.5), (36, 32), (48, 32), (49.5, 34.5), (48, 39), (36, 39)], "obsidian")
+    # The way in: the niche at the top of the left slope (the ways back to the Avant-bras and to the Poignet-verrou).
+    b.rect(2, top, 22, top + 2, "basalt")
+    b.rect(2, top - 6, 22, top, None)
+    b.build()
+    z.passage(6, 2, top)
+    z.passage(7, 7, top)
+    z.arrive(6, 14, top)
+    z.arrive(7, 15, top)
+    z.start([(14, top), (15, top), (13, top)])
+    L.sign(16, top, "Pyroclast, la main de magma. Ses évents nourrissent sa carapace : fermez-les ensemble.")
+    P.brazier(12, top)
     crust, magma = [], []
-    for a, b in pits:
-        for cx in range(a, b, 4):
-            oid = L.crumble(cx, f, min(4, b - cx), delay=0.3, respawn=0.0, style="basalt")
+    for a, c in pits:
+        for cx in range(a, c, 4):
+            oid = L.crumble(cx, f, min(4, c - cx), delay=0.3, respawn=0.0, style="basalt")
             L.data["objects"][-1]["props"]["onEvent"] = True
             crust.append(oid)
-        magma.append(L.obj("damage_zone", [a * T, (f + 2) * T, (b - a) * T, 2 * T], "gameplay",
+        magma.append(L.obj("damage_zone", [a * T, (f + 2) * T, (c - a) * T, 2 * T], "gameplay",
                            {"damage": 2, "interval": 0.6, "visible": True, "shieldProtects": True, "active": False, "style": "magma",
                             "rise": 1.2, "fall": 1.2, "bounce": True}))
-    # The towers (ledges and ladders), the high platform and its two lifts.
-    for a, b, y in ((30, 40, 31), (36, 48, 26), (28, 36, 21), (188, 198, 31), (180, 192, 26), (192, 200, 21)):
-        L.oneway(a, b, y, "basalt_ledge")
-    L.ladder(29, 26, 36, 1)
-    L.ladder(199, 26, 36, 1)
-    L.oneway(106, 126, 14, "basalt_ledge")
-    lifts = [L.moving(90, 35, 6, 0, -21, speed=60, wait=1.2, oneway=True),
-             L.moving(132, 35, 6, 0, -21, speed=60, wait=1.2, phase=0.5, oneway=True)]
-    L.oneway(96, 104, 18, "basalt_ledge")
-    L.oneway(128, 136, 18, "basalt_ledge")
-    curtains = [L.obj("damage_zone", [23 * T, 2 * T, 5 * T, (f - 2) * T], "gameplay",
+    # The slopes' ledges (the vents) and their ladders from the top, the plates and the rafts over the crust.
+    ledges = [b.board_ledge(13, 24, 4, "basalt_ledge"), b.board_ledge(67, 24, 4, "basalt_ledge")]
+    for lg, lx in zip(ledges, (b.gx(15.4), W - b.gx(15.4) - 1)):
+        L.ladder(lx, top, lg[3], 1)
+    for bx, by in ((19, 32), (25, 33), (51, 33), (58, 32), (62, 30)):
+        x0, row = b.gx(bx), b.storey(b.gy(by))
+        if any(a - 2 < x0 + 8 and x0 < c + 2 for a, c in pits):  # over the magma: a ledge that holds
+            L.oneway(x0, x0 + 8, row, "basalt_ledge")
+        else:                                                  # over the floor: a plate that gives way and comes back
+            L.crumble(x0, row, 8, delay=0.6, respawn=3.0, style="basalt")
+    rafts = [L.moving(b.gx(28), f - 12, 8, 5, 0, speed=30, wait=0.8, oneway=True),
+             L.moving(b.gx(52), f - 12, 8, -5, 0, speed=30, wait=0.8, phase=0.5, oneway=True)]
+    curtains = [L.obj("damage_zone", [x * T, 20 * T, 6 * T, (top - 20) * T], "gameplay",
                       {"damage": 2, "interval": 0.5, "visible": True, "shieldProtects": True, "active": False, "style": "magma",
-                       "rise": 1.0, "fall": 1.0, "bounce": False}),
-                L.obj("damage_zone", [200 * T, 2 * T, 5 * T, (f - 2) * T], "gameplay",
-                      {"damage": 2, "interval": 0.5, "visible": True, "shieldProtects": True, "active": False, "style": "magma",
-                       "rise": 1.0, "fall": 1.0, "bounce": False})]
+                       "rise": 1.0, "fall": 1.0, "bounce": False}) for x in (20, W - 26)]
+    island = b.gy(32)
+    vent_w, vent_e = ledges[0], ledges[1]
+    places = [("event_ouest", (vent_w[1] + vent_w[2]) // 2, vent_w[3]), ("event_centre", b.gx(37.2), island),
+              ("event_est", (vent_e[1] + vent_e[2]) // 2, vent_e[3])]
     orbs = {}
-    for ph, ox, oy in ((2, 42, 24), (2, 186, 24), (2, 116, 12), (3, 34, 19), (3, 196, 19), (3, 100, 16), (3, 132, 16)):
+    for ph, ox, oy in ((2, places[0][1], places[0][2] - 2), (2, places[2][1], places[2][2] - 2), (2, 84, island - 4),
+                       (3, 24, top - 2), (3, W - 10, top - 2), (3, 64, f - 2), (3, 104, f - 2)):
         L.orb("health_orb", ox, oy)
         L.data["objects"][-1]["props"] = {"amount": 4, "hidden": True}
         orbs.setdefault(ph, []).append(L.data["objects"][-1]["id"])
-    boss = L.enemy("pyroclast", 150, f, patrol_tiles=30, face_left=True, dormant=True, boss=True)
-    L.combat(24, 2, 205, f, waves=boss, lock=False, music="music/pyralis_boss.ogg")
+    boss = L.enemy("pyroclast", b.gx(53), f, patrol_tiles=12, face_left=True, dormant=True, boss=True)
+    L.combat(24, 2, W - 2, f, waves=boss, lock=False, music="music/pyralis_boss.ogg")
     L.data["objects"][-1]["props"]["announce"] = False
     z.objective("main_pyroclast", boss, "killed")
     L.event(boss, "bossPhase", [{"type": "activate", "target": ",".join(crust)},
                                 {"type": "enable", "target": ",".join(magma)},
                                 {"type": "spawn", "target": ",".join(orbs[2])},
                                 {"type": "shake", "params": {"amount": 0.8}},
-                                {"type": "hint", "params": {"text": "La main frappe le sol : le basalte cède au magma sous les tours !",
+                                {"type": "hint", "params": {"text": "La main frappe le sol : le basalte cède au magma sous les pentes !",
                                                             "duration": 3.5}}],
             params={"phase": 2}, name="La main se referme")
     L.event(boss, "bossPhase", [{"type": "enable", "target": ",".join(curtains)},
                                 {"type": "spawn", "target": ",".join(orbs[3])},
                                 {"type": "shake", "params": {"amount": 1.0}},
-                                {"type": "hint", "params": {"text": "Le magma se referme sur l'arène : restez au centre !",
+                                {"type": "hint", "params": {"text": "Le magma se referme sur la caldeira : restez au centre !",
                                                             "duration": 3.5}}],
             params={"phase": 3}, name="Le cœur à nu")
     L.event(boss, "bossDefeated", [{"type": "hint", "params": {"text": "Pyroclast est vaincu : le bras droit d'Asterion s'éteint.",
@@ -722,12 +742,13 @@ def zone_8():
                                    {"type": "disable", "target": ",".join(magma + curtains)},
                                    {"type": "shake", "params": {"amount": 0.6}}], delay=1.5, name="Pyroclast vaincu")
     vents = []
-    for vid, vx, vy in VENTS:
+    for vid, vx, vy in places:
         vents.append({"id": vid, "rect": [(vx - 1.5) * T, (vy - 1) * T, 3 * T, 1 * T]})
         L.light(vx, vy - 1, LAVA_GLOW, 70, flicker=0.25)
         L.emitter(vx - 1, vy - 2, vx + 1, vy, "embers_rising", 1.5)
     # The arena (metadata.raid.arena, the format of the seven branches' lairs: the arena camera reads it).
-    z.raid["arena"] = {"rect": [23 * T, 0, 183 * T, (f + 2) * T], "floor": f * T, "door": "", "entry": [30 * T, f * T], "players": 8}
+    # (from the niche on: the ways back stay out of it, Pyroclast's tactic keeps the players off them from its 2nd phase)
+    z.raid["arena"] = {"rect": [17 * T, 0, (W - 19) * T, (f + 2) * T], "floor": f * T, "door": "", "entry": [18 * T, top * T], "players": 8}
     z.raid["gigaboss"] = {
         # Titan 13 (the nerf, docs/RAIDS.md §37): its definition's health × hpScale in the raid (3 / 5).
         "hpScale": 0.36,
@@ -737,19 +758,21 @@ def zone_8():
         "fists": {"periods": [9.0, 7.0, 5.5], "warn": 1.4, "width": 64.0, "damage": 1.0},
         "weakEnemy": "pyroclast_noyau", "weakSpots": [[100.0, -262.0], [60.0, -300.0], [20.0, -310.0]], "weakShare": 0.04,
         "hpPerPlayer": 0.55, "weakHpPerPlayer": 0.25, "pressurePerPlayer": 0.06}
-    P.scatter(53, 175, f, 0.25)
-    L.decor("skull_rock", 60, f)
-    L.decor("obsidian_spire", 170, f)
-    L.decor("obsidian_spire", 205, f, flip=True)
-    for lx in (42, 80, 116, 152, 186):
-        L.light(lx, 18, "#ffd27a", 170, flicker=0.3)
-    L.emitter(60, 10, 170, f, "embers_rising", 3.0)
-    L.orb("health_orb", 20, 30)
-    # Titan 13: more footholds between the towers (a low storey and, away from the lifts, a second one): the
-    # high platform and its vent stay out of reach but by the lifts, the pits' magma under the towers stays.
-    L.footholds(54, 174, [31], "basalt_ledge", sub_gap=10, min_gap=16)
-    L.footholds(54, 84, [26], "basalt_ledge", sub_gap=10, min_gap=16)
-    L.footholds(146, 174, [26], "basalt_ledge", sub_gap=10, min_gap=16)
+    # Its look (display only): two volcanoes smoking in the back, ash, embers over the lava, its glow.
+    for lx in (24, 64, 104, 144):
+        L.light(lx, f - 4, "#ff7a2a", 190, flicker=0.35)
+    for lx in (46, 122):
+        L.light(lx, 14, "#ff6a2a", 150, flicker=0.4)
+    L.emitter(36, f - 10, W - 36, f, "embers_rising", 3.0)
+    L.emitter(4, 4, W - 4, f, "ash_fall", 1.6)
+    for a, c in pits:
+        L.emitter(a, f, c, f + 2, "lava_bubbles", 2.0)
+    L.decor("obsidian_spire", 8, top)
+    L.decor("obsidian_spire", W - 8, top, flip=True)
+    L.orb("health_orb", 20, top - 2)
+    # Titan 13: footholds over the caldera's floor (out of the island and the rafts' way).
+    L.footholds(20, W - 20, [f - 6 * k for k in range(1, 5)], "basalt_ledge", keep=[(68, island - 8, 100, f)])
+    R.check_reach(L, b, (14, top), [(v[1], v[2]) for v in places] + [(84, island), (W - 15, top), (60, f), (108, f)], name="Pyroclast")
     z.save()
 
 

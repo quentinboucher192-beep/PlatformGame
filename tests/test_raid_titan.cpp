@@ -270,7 +270,7 @@ TEST_CASE("raid titan: the server's copy is the game's, and the generated zones 
         }
     }
     CHECK((*server)["catalogs"].size() == 6);
-    constexpr uint64_t kTitanZonesDigest = 0xa9c96911917c1aa0ULL;  // reference (titan 16: each pair's zone says its two halves are done together by one group, §41; 15: Titanus lightened a little, docs/RAIDS.md §38; 13: more footholds in the lairs and the Heart's arena, the nerf, Voidworm's crown over its body): printed below when it changes
+    constexpr uint64_t kTitanZonesDigest = 0x26e11f40dff36d4eULL;  // reference (titan 19: the arenas of the validated mockup, §13 ter; titan 16: each pair's zone says its two halves are done together by one group, §41; 15: Titanus lightened a little, docs/RAIDS.md §38; 13: more footholds in the lairs and the Heart's arena, the nerf, Voidworm's crown over its body): printed below when it changes
     if (h != kTitanZonesDigest) std::printf("  zones du titan : empreinte %016llx\n", static_cast<unsigned long long>(h));
     CHECK(h == kTitanZonesDigest);
 }
@@ -469,7 +469,8 @@ TEST_CASE("raid titan: the expedition before each lair (three floors, ambushes, 
             for (const auto& z : (*cat)["zones"]) route += z.value("minutes", 0.0f);
             CHECK(route >= 18.0f && route <= 35.0f);  // the gigaboss apart: a standard raid of 45 to 60 min
         }
-        // The lair: an arena several screens wide, storeys of platforms, its bounds declared.
+        // The lair: an arena several screens wide, storeys of platforms, its bounds declared. Titan 19: the arenas of the
+        // validated mockup, 84 of its tiles across drawn 2 game tiles each (168, Titanus's bridge 198): two of 1280 px at least.
         const LevelData* lair = b.level(8);
         CHECK(lair != nullptr);
         if (!lair) continue;
@@ -477,7 +478,7 @@ TEST_CASE("raid titan: the expedition before each lair (three floors, ambushes, 
         CHECK(arena.contains("rect"));
         if (!arena.contains("rect")) continue;
         const Rect r{arena["rect"][0].get<float>(), arena["rect"][1].get<float>(), arena["rect"][2].get<float>(), arena["rect"][3].get<float>()};
-        CHECK(r.w >= 2.5f * 1280.0f);
+        CHECK(r.w >= 2.0f * 1280.0f);
         CHECK(r.h >= 40.0f * 16.0f);
         CHECK(lair->bounds.contains(r.center()));
         int ledges = 0;

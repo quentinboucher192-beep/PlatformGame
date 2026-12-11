@@ -109,10 +109,17 @@ Enemy* bossOf(raid::RaidRun& run) {
     return nullptr;
 }
 
-/// The players in play put on the floor of the arena, a little in: the gigaboss wakes up.
+/// The players in play put on the floor of the arena, a little in: the gigaboss wakes up. Since titan 19 (docs/RAIDS.md
+/// §13ter) a floor is not flat from the entry: the crâne's columns stand on it, Dreadfang's crevasse lies below the cliff
+/// of the entry; each one goes to the next free place on the floor.
 void intoArena(raid::RaidRun& run, int players) {
     const raid::ArenaInfo& a = run.rules().arena;
-    for (int i = 0; i < players; ++i) run.world().playerAt(i).teleportTo({a.entry.x + 160.0f + 40.0f * static_cast<float>(i), a.floor});
+    float x = a.entry.x + 160.0f;
+    for (int i = 0; i < players; ++i, x += 40.0f) {
+        Player& p = run.world().playerAt(i);
+        while (x < a.rect.right() && run.world().physics().overlapsSolid(Rect::fromBottomCenter({x, a.floor - 1.0f}, p.box.size()))) x += 16.0f;
+        p.teleportTo({x, a.floor});
+    }
 }
 
 bool engage(raid::RaidRun& run, int players, int limit = 900) {
@@ -208,7 +215,7 @@ TEST_CASE("raid gigaboss 4B (Skullmaw, Dreadfang, Heartbreaker): three enormous 
         CHECK(z->gigaboss.routine == g.id);
         CHECK(z->gigaboss.objective == g.objective);
         CHECK(z->arena.present);
-        CHECK(z->arena.rect.w >= 6.0f * Camera::kViewWidth);
+        CHECK(z->arena.rect.w >= 5.0f * Camera::kViewWidth);  // titan 19: the mockup's arenas, 168 tiles across
         CHECK(z->arena.floor > z->arena.rect.y && z->arena.floor <= z->arena.rect.bottom());
         for (int players : {2, 5, 8}) {
             raid::RaidRun run(s.ws(), *b, raid::kMaxInstancePlayers);

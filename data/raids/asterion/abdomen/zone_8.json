@@ -3,7 +3,7 @@
  "formatVersion": 1,
  "id": "raid_ab_8",
  "name": "Asterion · Abdomen · Antre de Voidworm",
- "description": "L'antre de Voidworm, au fond de l'abdomen : le ver du vide surgit de son gouffre. Trois phases : il fouit sous chacun, avale ceux qu'il vise, puis l'acide monte ; dans sa chitine, ses trois crochets doivent être tenus ensemble.",
+ "description": "L'antre de Voidworm, les entrailles de l'abdomen : le ver du vide surgit du sol. Trois phases : il fouit sous chacun, avale ceux qu'il vise, puis l'acide monte ; dans sa chitine, ses trois anneaux doivent être tenus ensemble.",
  "planet": "sylvanox",
  "author": "Cosmic Studio",
  "version": "1.0",
@@ -14,11 +14,11 @@
  "bounds": [
   0,
   0,
-  3808,
-  1152
+  2688,
+  1376
  ],
  "ambientLight": "#7480a8",
- "backgroundColor": "#0b0f1e",
+ "backgroundColor": "#030a05",
  "background": [
   {
    "texture": "backgrounds/sylvanox/sky.png",
@@ -26,7 +26,8 @@
     0.0,
     0.0
    ],
-   "fill": true
+   "fill": true,
+   "tint": "#becebc"
   },
   {
    "texture": "backgrounds/sylvanox/far.png",
@@ -37,7 +38,8 @@
    "offset": [
     0,
     -20
-   ]
+   ],
+   "tint": "#becebc"
   },
   {
    "texture": "backgrounds/sylvanox/mid.png",
@@ -48,7 +50,8 @@
    "offset": [
     0,
     10
-   ]
+   ],
+   "tint": "#becebc"
   },
   {
    "texture": "backgrounds/sylvanox/abyss.png",
@@ -60,7 +63,8 @@
     0,
     210
    ],
-   "fillBelow": "#2f7a1a"
+   "fillBelow": "#2f7a1a",
+   "tint": "#becebc"
   },
   {
    "texture": "backgrounds/sylvanox/near.png",
@@ -71,7 +75,8 @@
    "offset": [
     0,
     60
-   ]
+   ],
+   "tint": "#becebc"
   },
   {
    "texture": "backgrounds/sylvanox/fg_vines.png",
@@ -152,8 +157,8 @@
    "layer": "terrain",
    "rect": [
     0.0,
-    992.0,
-    256.0,
+    0.0,
+    2688.0,
     160.0
    ],
    "props": {
@@ -162,71 +167,69 @@
   },
   {
    "id": "o2",
-   "type": "sign",
-   "layer": "gameplay",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    36.0,
-    968.0,
-    24.0,
-    24.0
+    0.0,
+    160.0,
+    752.0,
+    32.0
    ],
    "props": {
-    "text": "Passage vers : Gosier de Voidworm",
-    "auto": true
+    "material": "root"
    }
   },
   {
    "id": "o3",
-   "type": "light",
-   "layer": "gameplay",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    40.0,
-    952.0,
-    16.0,
-    16.0
+    880.0,
+    160.0,
+    1808.0,
+    32.0
    ],
    "props": {
-    "color": "#9fd8ff",
-    "radius": 70,
-    "flicker": 0.05,
-    "bloom": true
+    "material": "root"
    }
   },
   {
    "id": "o4",
-   "type": "emitter",
-   "layer": "gameplay",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    16.0,
-    928.0,
-    64.0,
-    64.0
+    0.0,
+    192.0,
+    688.0,
+    32.0
    ],
    "props": {
-    "effect": "fireflies",
-    "rate": 1.2
+    "material": "root"
    }
   },
   {
    "id": "o5",
-   "type": "player_start",
-   "layer": "gameplay",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    139.0,
-    970.0,
-    10.0,
-    22.0
-   ]
+    944.0,
+    192.0,
+    752.0,
+    32.0
+   ],
+   "props": {
+    "material": "root"
+   }
   },
   {
    "id": "o6",
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    256.0,
-    992.0,
-    320.0,
-    160.0
+    1904.0,
+    192.0,
+    160.0,
+    32.0
    ],
    "props": {
     "material": "root"
@@ -234,34 +237,30 @@
   },
   {
    "id": "o7",
-   "type": "sign",
-   "layer": "gameplay",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    308.0,
-    968.0,
-    24.0,
-    24.0
+    2192.0,
+    192.0,
+    496.0,
+    32.0
    ],
    "props": {
-    "text": "Voidworm, le ver du vide. Tenez ses trois crochets ensemble pour l'épingler ; crevez sa poche pour libérer un avalé.",
-    "auto": true
+    "material": "root"
    }
   },
   {
    "id": "o8",
-   "type": "light",
-   "layer": "gameplay",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    408.0,
-    888.0,
-    16.0,
-    16.0
+    0.0,
+    224.0,
+    624.0,
+    32.0
    ],
    "props": {
-    "color": "#ffd27a",
-    "radius": 140,
-    "flicker": 0.3,
-    "bloom": true
+    "material": "root"
    }
   },
   {
@@ -269,10 +268,10 @@
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    576.0,
-    992.0,
-    928.0,
-    160.0
+    1024.0,
+    224.0,
+    608.0,
+    32.0
    ],
    "props": {
     "material": "root"
@@ -283,9 +282,9 @@
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    1504.0,
-    992.0,
-    256.0,
+    2256.0,
+    224.0,
+    432.0,
     32.0
    ],
    "props": {
@@ -297,10 +296,10 @@
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    1504.0,
-    1104.0,
+    48.0,
     256.0,
-    48.0
+    240.0,
+    32.0
    ],
    "props": {
     "material": "root"
@@ -311,10 +310,10 @@
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    1760.0,
-    992.0,
-    2048.0,
-    160.0
+    1328.0,
+    256.0,
+    256.0,
+    32.0
    ],
    "props": {
     "material": "root"
@@ -322,34 +321,30 @@
   },
   {
    "id": "o13",
-   "type": "emitter",
-   "layer": "gameplay",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    1504.0,
-    1040.0,
+    2320.0,
     256.0,
-    64.0
+    256.0,
+    32.0
    ],
    "props": {
-    "effect": "acid_bubbles",
-    "rate": 3.0
+    "material": "root"
    }
   },
   {
    "id": "o14",
-   "type": "light",
-   "layer": "gameplay",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    1624.0,
-    1064.0,
-    16.0,
-    16.0
+    1440.0,
+    288.0,
+    48.0,
+    32.0
    ],
    "props": {
-    "color": "#9dff3a",
-    "radius": 90,
-    "flicker": 0.3,
-    "bloom": true
+    "material": "root"
    }
   },
   {
@@ -357,9 +352,9 @@
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    576.0,
-    64.0,
-    3200.0,
+    2400.0,
+    288.0,
+    96.0,
     32.0
    ],
    "props": {
@@ -371,10 +366,10 @@
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    3776.0,
-    64.0,
+    0.0,
+    256.0,
     32.0,
-    928.0
+    960.0
    ],
    "props": {
     "material": "root"
@@ -385,10 +380,10 @@
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    544.0,
-    64.0,
+    2656.0,
+    256.0,
     32.0,
-    736.0
+    960.0
    ],
    "props": {
     "material": "root"
@@ -396,198 +391,208 @@
   },
   {
    "id": "o18",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    704.0,
-    896.0,
-    160.0,
-    16.0
+    1904.0,
+    1184.0,
+    176.0,
+    32.0
    ],
    "props": {
-    "style": "root_branch"
+    "material": "root"
    }
   },
   {
    "id": "o19",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    1120.0,
-    896.0,
-    160.0,
-    16.0
+    0.0,
+    1216.0,
+    1168.0,
+    32.0
    ],
    "props": {
-    "style": "root_branch"
+    "material": "root"
    }
   },
   {
    "id": "o20",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    1536.0,
-    896.0,
-    160.0,
-    16.0
+    1360.0,
+    1216.0,
+    1328.0,
+    32.0
    ],
    "props": {
-    "style": "root_branch"
+    "material": "root"
    }
   },
   {
    "id": "o21",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    1952.0,
-    896.0,
-    160.0,
-    16.0
+    0.0,
+    1248.0,
+    480.0,
+    80.0
    ],
    "props": {
-    "style": "root_branch"
+    "material": "root"
    }
   },
   {
    "id": "o22",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    2368.0,
-    896.0,
-    160.0,
-    16.0
+    736.0,
+    1248.0,
+    1952.0,
+    80.0
    ],
    "props": {
-    "style": "root_branch"
+    "material": "root"
    }
   },
   {
    "id": "o23",
-   "type": "oneway",
+   "type": "solid",
    "layer": "terrain",
    "rect": [
-    2784.0,
-    896.0,
-    160.0,
-    16.0
+    0.0,
+    1328.0,
+    2688.0,
+    48.0
    ],
    "props": {
-    "style": "root_branch"
+    "material": "root"
    }
   },
   {
    "id": "o24",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "sign",
+   "layer": "gameplay",
    "rect": [
-    3200.0,
-    896.0,
-    160.0,
-    16.0
+    68.0,
+    1192.0,
+    24.0,
+    24.0
    ],
    "props": {
-    "style": "root_branch"
+    "text": "Passage vers : Gosier de Voidworm",
+    "auto": true
    }
   },
   {
    "id": "o25",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "light",
+   "layer": "gameplay",
    "rect": [
-    896.0,
-    800.0,
-    160.0,
+    72.0,
+    1176.0,
+    16.0,
     16.0
    ],
    "props": {
-    "style": "root_branch"
+    "color": "#9fd8ff",
+    "radius": 70,
+    "flicker": 0.05,
+    "bloom": true
    }
   },
   {
    "id": "o26",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "emitter",
+   "layer": "gameplay",
    "rect": [
-    1312.0,
-    800.0,
-    160.0,
-    16.0
+    48.0,
+    1152.0,
+    64.0,
+    64.0
    ],
    "props": {
-    "style": "root_branch"
+    "effect": "fireflies",
+    "rate": 1.2
    }
   },
   {
    "id": "o27",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "player_start",
+   "layer": "gameplay",
    "rect": [
-    1728.0,
-    800.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "root_branch"
-   }
+    155.0,
+    1194.0,
+    10.0,
+    22.0
+   ]
   },
   {
    "id": "o28",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "sign",
+   "layer": "gameplay",
    "rect": [
-    2560.0,
-    800.0,
-    160.0,
-    16.0
+    196.0,
+    1192.0,
+    24.0,
+    24.0
    ],
    "props": {
-    "style": "root_branch"
+    "text": "Voidworm, le ver du vide. Tenez ses trois anneaux ensemble pour l'épingler ; crevez sa poche pour libérer un avalé.",
+    "auto": true
    }
   },
   {
    "id": "o29",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "light",
+   "layer": "gameplay",
    "rect": [
-    2976.0,
-    800.0,
-    160.0,
+    168.0,
+    1128.0,
+    16.0,
     16.0
    ],
    "props": {
-    "style": "root_branch"
+    "color": "#ffd27a",
+    "radius": 120,
+    "flicker": 0.3,
+    "bloom": true
    }
   },
   {
    "id": "o30",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "emitter",
+   "layer": "gameplay",
    "rect": [
-    3392.0,
-    800.0,
-    160.0,
-    16.0
+    480.0,
+    1264.0,
+    256.0,
+    64.0
    ],
    "props": {
-    "style": "root_branch"
+    "effect": "acid_bubbles",
+    "rate": 3.0
    }
   },
   {
    "id": "o31",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "light",
+   "layer": "gameplay",
    "rect": [
-    704.0,
-    704.0,
-    160.0,
+    600.0,
+    1288.0,
+    16.0,
     16.0
    ],
    "props": {
-    "style": "root_branch"
+    "color": "#9dff3a",
+    "radius": 90,
+    "flicker": 0.3,
+    "bloom": true
    }
   },
   {
@@ -595,9 +600,9 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1120.0,
-    704.0,
-    160.0,
+    96.0,
+    928.0,
+    224.0,
     16.0
    ],
    "props": {
@@ -609,9 +614,9 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1536.0,
-    704.0,
-    160.0,
+    480.0,
+    736.0,
+    224.0,
     16.0
    ],
    "props": {
@@ -623,9 +628,9 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1952.0,
-    704.0,
-    160.0,
+    928.0,
+    640.0,
+    224.0,
     16.0
    ],
    "props": {
@@ -637,9 +642,9 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    2368.0,
-    704.0,
-    160.0,
+    1536.0,
+    640.0,
+    224.0,
     16.0
    ],
    "props": {
@@ -651,9 +656,9 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    2784.0,
-    704.0,
-    160.0,
+    1984.0,
+    736.0,
+    224.0,
     16.0
    ],
    "props": {
@@ -665,9 +670,9 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    3200.0,
-    704.0,
-    160.0,
+    2368.0,
+    928.0,
+    224.0,
     16.0
    ],
    "props": {
@@ -679,9 +684,9 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    896.0,
-    608.0,
-    160.0,
+    1184.0,
+    928.0,
+    256.0,
     16.0
    ],
    "props": {
@@ -693,8 +698,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1312.0,
-    608.0,
+    688.0,
+    544.0,
     160.0,
     16.0
    ],
@@ -707,8 +712,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1728.0,
-    608.0,
+    1264.0,
+    544.0,
     160.0,
     16.0
    ],
@@ -721,8 +726,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    2144.0,
-    608.0,
+    1840.0,
+    544.0,
     160.0,
     16.0
    ],
@@ -732,221 +737,11 @@
   },
   {
    "id": "o42",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2560.0,
-    608.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "root_branch"
-   }
-  },
-  {
-   "id": "o43",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2976.0,
-    608.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "root_branch"
-   }
-  },
-  {
-   "id": "o44",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    3392.0,
-    608.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "root_branch"
-   }
-  },
-  {
-   "id": "o45",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    704.0,
-    512.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "root_branch"
-   }
-  },
-  {
-   "id": "o46",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    1120.0,
-    512.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "root_branch"
-   }
-  },
-  {
-   "id": "o47",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    1536.0,
-    512.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "root_branch"
-   }
-  },
-  {
-   "id": "o48",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    1952.0,
-    512.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "root_branch"
-   }
-  },
-  {
-   "id": "o49",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2368.0,
-    512.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "root_branch"
-   }
-  },
-  {
-   "id": "o50",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2784.0,
-    512.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "root_branch"
-   }
-  },
-  {
-   "id": "o51",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    3200.0,
-    512.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "root_branch"
-   }
-  },
-  {
-   "id": "o52",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2016.0,
-    352.0,
-    320.0,
-    16.0
-   ],
-   "props": {
-    "style": "root_branch"
-   }
-  },
-  {
-   "id": "o53",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    1824.0,
-    400.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "root_branch"
-   }
-  },
-  {
-   "id": "o54",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2368.0,
-    400.0,
-    160.0,
-    16.0
-   ],
-   "props": {
-    "style": "root_branch"
-   }
-  },
-  {
-   "id": "o55",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    1696.0,
-    448.0,
-    128.0,
-    16.0
-   ],
-   "props": {
-    "style": "root_branch"
-   }
-  },
-  {
-   "id": "o56",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2528.0,
-    448.0,
-    128.0,
-    16.0
-   ],
-   "props": {
-    "style": "root_branch"
-   }
-  },
-  {
-   "id": "o57",
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    2056.0,
-    652.0,
+    1544.0,
+    876.0,
     240.0,
     340.0
    ],
@@ -959,30 +754,30 @@
    }
   },
   {
-   "id": "o58",
+   "id": "o43",
    "type": "combat_zone",
    "layer": "gameplay",
    "rect": [
-    592.0,
-    96.0,
-    3184.0,
-    896.0
+    224.0,
+    128.0,
+    2432.0,
+    1088.0
    ],
    "props": {
     "doors": "",
-    "waves": "o57",
+    "waves": "o42",
     "lockCamera": false,
     "music": "music/mycelia_boss.ogg",
     "announce": false
    }
   },
   {
-   "id": "o59",
+   "id": "o44",
    "type": "light",
    "layer": "gameplay",
    "rect": [
-    1048.0,
-    952.0,
+    760.0,
+    504.0,
     16.0,
     16.0
    ],
@@ -994,12 +789,12 @@
    }
   },
   {
-   "id": "o60",
+   "id": "o45",
    "type": "light",
    "layer": "gameplay",
    "rect": [
-    2168.0,
-    312.0,
+    1336.0,
+    504.0,
     16.0,
     16.0
    ],
@@ -1011,12 +806,12 @@
    }
   },
   {
-   "id": "o61",
+   "id": "o46",
    "type": "light",
    "layer": "gameplay",
    "rect": [
-    3288.0,
-    952.0,
+    1912.0,
+    504.0,
     16.0,
     16.0
    ],
@@ -1028,12 +823,12 @@
    }
   },
   {
-   "id": "o62",
+   "id": "o47",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
-    800.0,
-    960.0,
+    192.0,
+    1184.0,
     64.0,
     32.0
    ],
@@ -1043,12 +838,12 @@
    }
   },
   {
-   "id": "o63",
+   "id": "o48",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
-    1344.0,
-    960.0,
+    864.0,
+    1184.0,
     64.0,
     32.0
    ],
@@ -1058,12 +853,12 @@
    }
   },
   {
-   "id": "o64",
+   "id": "o49",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
-    2944.0,
-    960.0,
+    1760.0,
+    1184.0,
     64.0,
     32.0
    ],
@@ -1073,12 +868,12 @@
    }
   },
   {
-   "id": "o65",
+   "id": "o50",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
-    3520.0,
-    960.0,
+    2432.0,
+    1184.0,
     64.0,
     32.0
    ],
@@ -1088,12 +883,12 @@
    }
   },
   {
-   "id": "o66",
+   "id": "o51",
    "type": "health_orb",
    "layer": "gameplay",
    "rect": [
-    1050.0,
-    858.0,
+    346.0,
+    1082.0,
     12.0,
     12.0
    ],
@@ -1103,12 +898,12 @@
    }
   },
   {
-   "id": "o67",
+   "id": "o52",
    "type": "health_orb",
    "layer": "gameplay",
    "rect": [
-    3290.0,
-    858.0,
+    2330.0,
+    1082.0,
     12.0,
     12.0
    ],
@@ -1118,12 +913,12 @@
    }
   },
   {
-   "id": "o68",
+   "id": "o53",
    "type": "health_orb",
    "layer": "gameplay",
    "rect": [
-    2170.0,
-    314.0,
+    1338.0,
+    490.0,
     12.0,
     12.0
    ],
@@ -1133,12 +928,12 @@
    }
   },
   {
-   "id": "o69",
+   "id": "o54",
    "type": "health_orb",
    "layer": "gameplay",
    "rect": [
-    890.0,
-    570.0,
+    186.0,
+    874.0,
     12.0,
     12.0
    ],
@@ -1148,12 +943,12 @@
    }
   },
   {
-   "id": "o70",
+   "id": "o55",
    "type": "health_orb",
    "layer": "gameplay",
    "rect": [
-    3450.0,
-    570.0,
+    2490.0,
+    874.0,
     12.0,
     12.0
    ],
@@ -1163,12 +958,27 @@
    }
   },
   {
-   "id": "o71",
+   "id": "o56",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    762.0,
+    490.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 4,
+    "hidden": true
+   }
+  },
+  {
+   "id": "o57",
    "type": "health_orb",
    "layer": "gameplay",
    "rect": [
     1914.0,
-    362.0,
+    490.0,
     12.0,
     12.0
    ],
@@ -1178,27 +988,12 @@
    }
   },
   {
-   "id": "o72",
-   "type": "health_orb",
-   "layer": "gameplay",
-   "rect": [
-    2426.0,
-    362.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "amount": 4,
-    "hidden": true
-   }
-  },
-  {
-   "id": "o73",
+   "id": "o58",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    864.0,
-    968.0,
+    256.0,
+    1192.0,
     32.0,
     24.0
    ],
@@ -1212,12 +1007,12 @@
    }
   },
   {
-   "id": "o74",
+   "id": "o59",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    1412.0,
-    968.0,
+    932.0,
+    1192.0,
     24.0,
     24.0
    ],
@@ -1231,12 +1026,12 @@
    }
   },
   {
-   "id": "o75",
+   "id": "o60",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    3016.0,
-    976.0,
+    1832.0,
+    1200.0,
     16.0,
     16.0
    ],
@@ -1250,12 +1045,12 @@
    }
   },
   {
-   "id": "o76",
+   "id": "o61",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    3592.0,
-    976.0,
+    2504.0,
+    1200.0,
     16.0,
     16.0
    ],
@@ -1269,12 +1064,12 @@
    }
   },
   {
-   "id": "o77",
+   "id": "o62",
    "type": "light",
    "layer": "gameplay",
    "rect": [
-    728.0,
-    664.0,
+    152.0,
+    888.0,
     16.0,
     16.0
    ],
@@ -1286,12 +1081,12 @@
    }
   },
   {
-   "id": "o78",
+   "id": "o63",
    "type": "light",
    "layer": "gameplay",
    "rect": [
-    1208.0,
-    664.0,
+    632.0,
+    888.0,
     16.0,
     16.0
    ],
@@ -1303,12 +1098,12 @@
    }
   },
   {
-   "id": "o79",
+   "id": "o64",
    "type": "light",
    "layer": "gameplay",
    "rect": [
-    1688.0,
-    664.0,
+    1112.0,
+    888.0,
     16.0,
     16.0
    ],
@@ -1320,12 +1115,12 @@
    }
   },
   {
-   "id": "o80",
+   "id": "o65",
    "type": "light",
    "layer": "gameplay",
    "rect": [
-    2168.0,
-    664.0,
+    1592.0,
+    888.0,
     16.0,
     16.0
    ],
@@ -1337,12 +1132,12 @@
    }
   },
   {
-   "id": "o81",
+   "id": "o66",
    "type": "light",
    "layer": "gameplay",
    "rect": [
-    2648.0,
-    664.0,
+    2072.0,
+    888.0,
     16.0,
     16.0
    ],
@@ -1354,12 +1149,12 @@
    }
   },
   {
-   "id": "o82",
+   "id": "o67",
    "type": "light",
    "layer": "gameplay",
    "rect": [
-    3128.0,
-    664.0,
+    2552.0,
+    888.0,
     16.0,
     16.0
    ],
@@ -1371,31 +1166,65 @@
    }
   },
   {
-   "id": "o83",
+   "id": "o68",
    "type": "light",
    "layer": "gameplay",
    "rect": [
-    3608.0,
-    664.0,
+    760.0,
+    408.0,
     16.0,
     16.0
    ],
    "props": {
-    "color": "#9dff3a",
-    "radius": 160,
-    "flicker": 0.2,
+    "color": "#b8ff6a",
+    "radius": 110,
+    "flicker": 0.3,
     "bloom": true
    }
   },
   {
-   "id": "o84",
+   "id": "o69",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1336.0,
+    408.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#b8ff6a",
+    "radius": 110,
+    "flicker": 0.3,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o70",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    1912.0,
+    408.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#b8ff6a",
+    "radius": 110,
+    "flicker": 0.3,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o71",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
-    896.0,
+    96.0,
     160.0,
-    2560.0,
-    832.0
+    2496.0,
+    1056.0
    ],
    "props": {
     "effect": "toxic_mist",
@@ -1403,31 +1232,27 @@
    }
   },
   {
-   "id": "o85",
-   "type": "decor",
-   "layer": "bg_decor",
+   "id": "o72",
+   "type": "emitter",
+   "layer": "gameplay",
    "rect": [
-    272.0,
-    944.0,
-    32.0,
-    48.0
+    96.0,
+    992.0,
+    2496.0,
+    224.0
    ],
    "props": {
-    "sprite": "mushroom_tall",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
+    "effect": "bubbles",
+    "rate": 1.4
    }
   },
   {
-   "id": "o86",
+   "id": "o73",
    "type": "health_orb",
    "layer": "gameplay",
    "rect": [
-    474.0,
-    954.0,
+    250.0,
+    1178.0,
     12.0,
     12.0
    ],
@@ -1436,12 +1261,194 @@
    }
   },
   {
+   "id": "o74",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    240.0,
+    1120.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o75",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    496.0,
+    1120.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o76",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    768.0,
+    1120.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o77",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1024.0,
+    1120.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o78",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1296.0,
+    1120.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o79",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1824.0,
+    1120.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o80",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2096.0,
+    1120.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o81",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2352.0,
+    1120.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o82",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    240.0,
+    1024.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o83",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    496.0,
+    1024.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o84",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    768.0,
+    1024.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o85",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1024.0,
+    1024.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
+   "id": "o86",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    1296.0,
+    1024.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "root_branch"
+   }
+  },
+  {
    "id": "o87",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    944.0,
-    896.0,
+    1824.0,
+    1024.0,
     96.0,
     16.0
    ],
@@ -1454,8 +1461,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1360.0,
-    896.0,
+    2096.0,
+    1024.0,
     96.0,
     16.0
    ],
@@ -1468,8 +1475,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1776.0,
-    896.0,
+    2352.0,
+    1024.0,
     96.0,
     16.0
    ],
@@ -1482,8 +1489,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    2192.0,
-    896.0,
+    464.0,
+    928.0,
     96.0,
     16.0
    ],
@@ -1496,8 +1503,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    2608.0,
-    896.0,
+    704.0,
+    928.0,
     96.0,
     16.0
    ],
@@ -1510,8 +1517,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    3024.0,
-    896.0,
+    944.0,
+    928.0,
     96.0,
     16.0
    ],
@@ -1524,8 +1531,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    3504.0,
-    896.0,
+    1856.0,
+    928.0,
     96.0,
     16.0
    ],
@@ -1538,8 +1545,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    704.0,
-    800.0,
+    2112.0,
+    928.0,
     96.0,
     16.0
    ],
@@ -1552,8 +1559,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1136.0,
-    800.0,
+    240.0,
+    832.0,
     96.0,
     16.0
    ],
@@ -1566,8 +1573,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1552.0,
-    800.0,
+    496.0,
+    832.0,
     96.0,
     16.0
    ],
@@ -1580,8 +1587,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    2048.0,
-    800.0,
+    768.0,
+    832.0,
     96.0,
     16.0
    ],
@@ -1594,8 +1601,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    2304.0,
-    800.0,
+    1024.0,
+    832.0,
     96.0,
     16.0
    ],
@@ -1608,8 +1615,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    2800.0,
-    800.0,
+    1296.0,
+    832.0,
     96.0,
     16.0
    ],
@@ -1622,8 +1629,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    3216.0,
-    800.0,
+    1824.0,
+    832.0,
     96.0,
     16.0
    ],
@@ -1636,8 +1643,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    944.0,
-    704.0,
+    2096.0,
+    832.0,
     96.0,
     16.0
    ],
@@ -1650,8 +1657,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1360.0,
-    704.0,
+    2352.0,
+    832.0,
     96.0,
     16.0
    ],
@@ -1664,8 +1671,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1776.0,
-    704.0,
+    224.0,
+    736.0,
     96.0,
     16.0
    ],
@@ -1678,8 +1685,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    2192.0,
-    704.0,
+    880.0,
+    736.0,
     96.0,
     16.0
    ],
@@ -1692,8 +1699,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    2608.0,
-    704.0,
+    1152.0,
+    736.0,
     96.0,
     16.0
    ],
@@ -1706,8 +1713,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    3024.0,
-    704.0,
+    2368.0,
+    736.0,
     96.0,
     16.0
    ],
@@ -1720,8 +1727,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    3504.0,
-    704.0,
+    208.0,
+    640.0,
     96.0,
     16.0
    ],
@@ -1734,8 +1741,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    704.0,
-    608.0,
+    448.0,
+    640.0,
     96.0,
     16.0
    ],
@@ -1748,8 +1755,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1136.0,
-    608.0,
+    688.0,
+    640.0,
     96.0,
     16.0
    ],
@@ -1762,8 +1769,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1552.0,
-    608.0,
+    1296.0,
+    640.0,
     96.0,
     16.0
    ],
@@ -1776,8 +1783,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    1968.0,
-    608.0,
+    1904.0,
+    640.0,
     96.0,
     16.0
    ],
@@ -1790,8 +1797,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    2384.0,
-    608.0,
+    2144.0,
+    640.0,
     96.0,
     16.0
    ],
@@ -1804,8 +1811,8 @@
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    2800.0,
-    608.0,
+    2384.0,
+    640.0,
     96.0,
     16.0
    ],
@@ -1815,82 +1822,12 @@
   },
   {
    "id": "o114",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    3216.0,
-    608.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "root_branch"
-   }
-  },
-  {
-   "id": "o115",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    944.0,
-    512.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "root_branch"
-   }
-  },
-  {
-   "id": "o116",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    1360.0,
-    512.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "root_branch"
-   }
-  },
-  {
-   "id": "o117",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    3024.0,
-    512.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "root_branch"
-   }
-  },
-  {
-   "id": "o118",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    3504.0,
-    512.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "root_branch"
-   }
-  },
-  {
-   "id": "o119",
    "type": "liquid",
    "layer": "gameplay",
    "rect": [
     0.0,
-    1104.0,
-    3808.0,
+    1328.0,
+    2688.0,
     48.0
    ],
    "props": {
@@ -1898,7 +1835,7 @@
    }
   },
   {
-   "id": "o120",
+   "id": "o115",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -1913,7 +1850,7 @@
    }
   },
   {
-   "id": "o121",
+   "id": "o116",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -1928,26 +1865,11 @@
    }
   },
   {
-   "id": "o122",
+   "id": "o117",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
     2240.0,
-    64.0,
-    1120.0,
-    352.0
-   ],
-   "props": {
-    "effect": "spores",
-    "rate": 1.2
-   }
-  },
-  {
-   "id": "o123",
-   "type": "emitter",
-   "layer": "gameplay",
-   "rect": [
-    3360.0,
     64.0,
     448.0,
     352.0
@@ -1961,13 +1883,13 @@
  "events": [
   {
    "id": "ev1",
-   "source": "o57",
+   "source": "o42",
    "trigger": "bossPhase",
    "once": true,
    "actions": [
     {
      "type": "spawn",
-     "target": "o66,o67,o68"
+     "target": "o51,o52,o53"
     },
     {
      "type": "shake",
@@ -1990,13 +1912,13 @@
   },
   {
    "id": "ev2",
-   "source": "o57",
+   "source": "o42",
    "trigger": "bossPhase",
    "once": true,
    "actions": [
     {
      "type": "spawn",
-     "target": "o69,o70,o71,o72"
+     "target": "o54,o55,o56,o57"
     },
     {
      "type": "shake",
@@ -2019,7 +1941,7 @@
   },
   {
    "id": "ev3",
-   "source": "o57",
+   "source": "o42",
    "trigger": "bossDefeated",
    "once": true,
    "actions": [
@@ -2051,18 +1973,18 @@
    "spawns": {
     "7": [
      [
-      144,
-      992
+      160,
+      1216
      ]
     ],
     "start": [
      [
-      144,
-      992
+      160,
+      1216
      ],
      [
       192,
-      992
+      1216
      ]
     ]
    },
@@ -2071,8 +1993,8 @@
      "id": "p8_7",
      "to": 7,
      "rect": [
-      16,
-      928,
+      48,
+      1152,
       64,
       64
      ],
@@ -2083,7 +2005,7 @@
    "objectives": [
     {
      "id": "abd_voidworm",
-     "source": "o57",
+     "source": "o42",
      "trigger": "killed"
     }
    ],
@@ -2091,22 +2013,22 @@
    "sealed": null,
    "arena": {
     "rect": [
-     576,
-     96,
-     3200,
-     896
+     32,
+     128,
+     2624,
+     1088
     ],
-    "floor": 992,
+    "floor": 1216,
     "door": "",
     "entry": [
-     672,
-     992
+     160,
+     1216
     ],
     "players": 8
    },
    "gigaboss": {
     "hpScale": 0.35,
-    "boss": "o57",
+    "boss": "o42",
     "name": "Voidworm",
     "objective": "abd_voidworm",
     "routine": "voidworm",
@@ -2114,8 +2036,8 @@
      {
       "id": "crochet_ouest",
       "rect": [
-       1032.0,
-       976,
+       744.0,
+       528,
        48,
        16
       ]
@@ -2123,8 +2045,8 @@
      {
       "id": "crochet_couronne",
       "rect": [
-       2152.0,
-       336,
+       1320.0,
+       528,
        48,
        16
       ]
@@ -2132,8 +2054,8 @@
      {
       "id": "crochet_est",
       "rect": [
-       3272.0,
-       976,
+       1896.0,
+       528,
        48,
        16
       ]
@@ -2198,19 +2120,19 @@
      "digest": 12.0,
      "tick": 3.0,
      "stomach": [
-      1504,
-      1024,
+      480,
+      1248,
       256,
       80
      ],
      "exits": [
       [
-       1920,
-       992
+       1408,
+       1216
       ],
       [
-       2432,
-       992
+       1920,
+       1216
       ]
      ],
      "poche": "voidworm_poche",
@@ -2232,20 +2154,20 @@
      ],
      "spawns": [
       [
-       832,
-       992
+       224,
+       1216
       ],
       [
-       1376,
-       992
+       896,
+       1216
       ],
       [
-       2976,
-       992
+       1792,
+       1216
       ],
       [
-       3552,
-       992
+       2464,
+       1216
       ]
      ]
     },
@@ -2260,9 +2182,9 @@
      "height": 150.0,
      "damage": 2.0,
      "valves": 0.6,
-     "left": 576,
-     "right": 3776,
-     "floor": 992
+     "left": 32,
+     "right": 2656,
+     "floor": 1216
     },
     "links": {
      "nest": "abd_nid",
@@ -2276,6 +2198,6 @@
    }
   }
  },
- "killY": 1136,
+ "killY": 1360,
  "maxPowers": 4
 }

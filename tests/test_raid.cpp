@@ -254,7 +254,7 @@ TEST_CASE("raid branch: the server's catalog is the game's, and the generated zo
             h *= 1099511628211ULL;
         }
     }
-    constexpr uint64_t kZonesDigest = 0x861e5c784d99382fULL;  // reference (titan 16: the Coude-forge says its two bellows are destroyed together, §41; 13: more footholds in the Pyroclast's hand, its nerf): printed below when it changes
+    constexpr uint64_t kZonesDigest = 0x1eef89c0e2cafe76ULL;  // reference (titan 19: Pyroclast's caldera after the validated mockup, docs/RAIDS.md §13ter; titan 16: the Coude-forge says its two bellows are destroyed together, §41; 13: more footholds in the Pyroclast's hand, its nerf): printed below when it changes
     if (h != kZonesDigest) std::printf("  zones du raid : empreinte %016llx\n", static_cast<unsigned long long>(h));
     CHECK(h == kZonesDigest);
 }
@@ -812,7 +812,8 @@ TEST_CASE("raid gigaboss: a giant for 8, it strikes every player at once (one fi
     // 2.68: its arena in metadata.raid.arena, the format of the seven branches' lairs.
     const raid::ArenaInfo& arena = branch().zoneRules(kHand)->arena;
     CHECK(arena.present);
-    CHECK(arena.rect.w >= 6.0f * Camera::kViewWidth);
+    // Titan 19: the caldera of the validated mockup (168 tiles), its rectangle the fight's (the slopes' niche and pits apart).
+    CHECK(arena.rect.w >= 4.0f * Camera::kViewWidth);
     CHECK(arena.floor > arena.rect.y && arena.floor <= arena.rect.bottom());
     CHECK(arena.rect.contains({arena.entry.x, arena.entry.y - 1.0f}));
     CHECK(g.fistPeriods.size() == 3);

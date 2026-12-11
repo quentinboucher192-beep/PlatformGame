@@ -511,7 +511,7 @@ seulement affiché par l'écran de combat.
 ### 13 bis. SKULLMAW, DREADFANG et HEARTBREAKER (2.69)
 
 Les antres du Crâne, du Bras gauche et du Torse sont ouverts eux aussi : `tools/levelgen/raid_skullmaw.py` (la coque
-commune `shell()` de ces trois antres), `raid_dreadfang.py`, `raid_heartbreaker.py`, appelés par `raid_asterion.py`
+commune `shell()` de ces trois antres jusqu'au titan 18 ; chaque arène a sa forme depuis le titan 19, §13 ter), `raid_dreadfang.py`, `raid_heartbreaker.py`, appelés par `raid_asterion.py`
 (révision de branche 3) ; leurs objectifs de rôle `gigaboss` : `crane_skullmaw`, `bg_dreadfang`, `torse_heartbreaker`.
 Leurs routines (`game/raid/SkullmawRoutine`, `DreadfangRoutine`, `HeartbreakerRoutine`) suivent le cadre de
 `GigabossRoutine` : armure = étape « carapace » de `raid::Gigaboss`, exposition et points faibles du cadre
@@ -542,6 +542,76 @@ plaques tenues par `holdPlates` (les chaînes, les côtes), marques sous chaque 
 * Sprites : `tools/assetgen/characters/boss_l_skullmaw.py`, `boss_l_dreadfang.py`, `boss_l_heartbreaker.py` (aides de
   dessin `boss_l_gigaboss.py` sur `gigaboss_kit.py`) ; feuilles d'effets 48 × 144 (`closed` / `open` / `warn` / `jet` des
   ancres et des côtes, `fist`, `blade`, `wave`, les miroirs).
+
+### 13 ter. Les huit arènes redessinées et leurs vestiaires (titan 19)
+
+Les huit arènes d'Asterion (les sept antres et la chambre du Cœur) suivent la maquette validée des arènes : chacune sa
+géométrie, ses matériaux et son décor, ses mécanismes à la place que la maquette leur donne ; plus de boîte commune
+(`shell()` est retiré). Toujours générées, jamais à la main : `python3 tools/levelgen/raid_bras_droit.py`,
+`python3 tools/levelgen/raid_asterion.py` (les six autres et le Cœur), puis `python3 tools/levelgen/raid_armory.py` (les
+vestiaires). `TITAN_REVISION` passe à **19** (le relais n'assemble que des jeux de la même révision ; le serveur la lit
+dans `raidTitan.json`, sans migration) ; la même révision couvre le court film d'entrée qui retient le groupe à la
+première entrée de chaque arène (le travail des films).
+
+**Le kit** (`tools/levelgen/raid_arena_shapes.py`) : une case de la maquette fait 2 tuiles du jeu (84 × 43 cases : 168 ×
+86 tuiles ; le pont de Titanus 2,25 en largeur, 198 tuiles, pour la place de ses charges ; la chambre du Cœur 3 en largeur,
+252 tuiles, qu'elle reste plus large que huit écrans). `Board` peint les polygones de la maquette (arcs, anneaux,
+miroirs, vagues) sur la grille et en tire les solides ; ses rebords tombent sur les étages (tous les 6 rangs au-dessus
+du sol) et s'écartent des murs ; l'arrivée est une niche à gauche, au niveau du sol (le passage de retour, les
+apparitions, le panneau). `check_reach` vérifie à la génération que chaque mécanisme (miroir, ancre, évent, générateur,
+plaque…) est atteignable d'un saut simple d'étage en étage, et qu'aucune surface n'est un piège sans retour.
+
+| Arène | Forme (maquette) | Mécanismes à leur place | Écarts à la maquette |
+|---|---|---|---|
+| Crâne — Skullmaw | « La voûte du crâne » : dôme d'obsidienne, bande de pierre du sanctuaire, quatre colonnes à chapiteau | quatre miroirs sur leurs rebords, les colonnes cachent de son flash | des appuis à chaque étage entre les colonnes (un compartiment sans appui piégeait les joueurs simulés) |
+| Bras gauche — Dreadfang | « La crevasse gelée » : falaises de roche enneigée, fond de glace, voûte de glace dentelée | pont de glace qui se brise à la 3e phase (« Ses griffes déchaînées tranchent le pont de glace »), trois ancres (deux sur les falaises, une haute) | l'ancre haute juste sous la voûte, Dreadfang à droite au départ (son corps la couvrait) |
+| Bras droit — Pyroclast | « La caldeira » : pentes de basalte, île d'obsidienne | deux fosses (croûte qui cède à la 2e phase, magma qui repousse), radeaux, rideaux de magma à la 3e phase, trois évents | ses passages au fond de la niche, Pyroclast au sol à côté de l'île (l'évent du centre inatteignable sinon) |
+| Torse — Heartbreaker | « La cage thoracique » : sol de racines, murs et voûte de métal ancien | côtes-évents sur deux rebords, quatre plaques au sol (deux de chaque côté) | — |
+| Abdomen — Voidworm | « Les entrailles » : voûte ondulante, poche sous le sol | trois crochets sous ses anneaux, quatre trous, poche (estomac) | — |
+| Jambe gauche — Graviton | « L'observatoire en capsule » : capsule de pierre aux bouts arrondis | quatre secteurs, dalles de cristal pour abri, deux générateurs au sol et deux à la voûte (leur faisceau tenu depuis les dalles hautes) | les générateurs de la voûte se tiennent par leur faisceau |
+| Jambe droite — Titanus | « Le pont suspendu » : tablier de forge sur une mer de lave, culées d'obsidienne, deux pylônes | ondes le long du tablier, croûte de la forge au milieu (2e phase), rochers des câbles | ses entraves restent à ses chevilles (`TitanusRoutine` les place par son corps : les y accrocher aux pylônes changerait la règle) ; les pylônes portent leurs chaînes en décor |
+| Cœur d'Asterion | « La chambre stellaire » : sphère de roche de nébuleuse doublée de cristal, sol de métal ancien | quatre artères (leurs plaques sur des balcons aux parois, deux à 12 rangs, deux à 30), six plateformes en orbite, deux puits, la marée de plasma sur le sol | les plateformes en orbite ne servent qu'aux joueurs (`RaidNav` les ignore) ; les deux bacs au-dessus du cœur et les deux plateaux à ses flancs (2.72) gardés, et deux navettes du sol aux balcons hauts (sans elles, l'artère haute de l'est restait trop loin des joueurs simulés) |
+
+* **Matériaux** : `sanctum_stone` et `nebula_rock` ont désormais leurs propres tuiles (`game/levels/TerrainRenderer.cpp`,
+  avant : dessinés comme `ruin_stone`) ; les niveaux qui les employaient déjà (Aethra, Noyau, les ruines de l'Horloger)
+  changent d'aspect, pas de forme. L'éditeur les nomme « Pierre du sanctuaire » et « Roche de nébuleuse ».
+* **Tout en textures** : tuiles du jeu, sprites des atlas de décor (chaînes, stalactites, flèches d'obsidienne, braseros,
+  cristaux, os…), lumières et particules du jeu ; aucune forme brute (`raid marks: no raw shape left`). Les accessoires
+  propres à la maquette sans sprite dans le jeu (crocs, orbites, vertèbres, cœur, iris des portes) attendent leur atlas.
+* **Les vestiaires de l'antre** (`tools/levelgen/raid_vestiaires.py`, appliqué par `raid_asterion.write_json` à chaque
+  `armory_lair.json` qu'écrit `raid_armory.py`) : la planète, le ciel et la teinte de leur arène, le sol et les murs de la
+  maquette, sa voûte (arcs du crâne, stalactites de la crevasse, roches de la caldeira, vagues de chair et de racines,
+  plafond de métal, créneaux de la tête de pont, cristaux de la chambre), un mur derrière le passage, ce qui pend de la
+  voûte, le décor derrière les joueurs, lumières et particules. Rien de ce qu'on touche ne bouge : tablettes et rebords,
+  plaque « Prêts » qui attend tous les joueurs présents, porte, passages ; la voûte reste au-dessus du rang 8, loin des noms
+  des tablettes.
+* **Tests** mis à jour : la largeur des arènes (`test_raid.cpp`, `test_raid_gigaboss.cpp`, `test_raid_gigaboss_b.cpp` :
+  4 à 5 écrans au lieu de 6 ; `test_raid_titan.cpp` : 2 × 1280 px au lieu de 2,5), les empreintes des zones du titan
+  et de celles du bras droit (`test_raid.cpp`) ; les
+  joueurs que `test_raid_gigaboss.cpp` pose dans l'arène vont à la place libre suivante du sol (les colonnes du crâne, la
+  falaise de l'entrée de Dreadfang au-dessus de sa crevasse).
+* **Mesures** (`COSMIC_GOAT_BENCH`, huit joueurs simulés experts, 900 s au plus, graines 1 à 3 ; « titan 18 » : les
+  arènes d'avant, mesurées de même) : chaque arène est gagnée par ses joueurs simulés au moins aussi souvent qu'avant,
+  sauf Titanus mortel (une partie sur trois anéantie à 7 % de sa vie, à sa 3e phase ; sur les graines 4 à 6 : 3/3,
+  427 s) ; Voidworm dure une centaine de secondes de plus. Pyroclast mortel reste le plus irrégulier (graines 4 à 6 :
+  1/3), Graviton mortel hors de leur portée, comme avant (anéantis à sa 2e phase).
+
+  | Arène | Mortels | Mortels, titan 18 | Invincibles | Invincibles, titan 18 |
+  |---|---|---|---|---|
+  | Crâne — Skullmaw | 3/3, 179 s | 3/3, 261 s | 3/3, 213 s | 3/3, 199 s |
+  | Bras gauche — Dreadfang | 3/3, 594 s | 0/3 | 3/3, 494 s | 3/3, 604 s |
+  | Bras droit — Pyroclast | 2/3, 345 s (la 3e anéantie à 2 %) | 2/3, 628 s | 3/3, 320 s | 3/3, 496 s |
+  | Torse — Heartbreaker | 3/3, 254 s | 3/3, 365 s | 3/3, 244 s | 3/3, 254 s |
+  | Abdomen — Voidworm | 3/3, 514 s | 3/3, 407 s | 3/3, 468 s | 3/3, 346 s |
+  | Jambe gauche — Graviton | 0/3 (2e phase : 37, 36, 62 %) | 0/3 | 3/3, 491 s | 3/3, 531 s |
+  | Jambe droite — Titanus | 2/3, 441 s (la 2e anéantie à 7 %) | 3/3, 461 s | 3/3, 322 s | 3/3, 369 s |
+  | Cœur d'Asterion | 3/3, 562 s | 3/3, 596 s | 3/3, 360 s | 3/3, 412 s |
+
+  Les huit vestiaires (`COSMIC_BRANCH_PROBE`, du vestiaire à la porte de l'antre, graines 0 et 1) : les huit groupes
+  passent la porte en 14 à 15 s de jeu. « Simuler un raid complet » sans invincibilité (sept groupes de sept, depuis
+  les antres, le test de la suite) : Skullmaw tombe à 294 s, Heartbreaker à 320 s, Pyroclast à 402 s, Voidworm à 534 s,
+  Titanus à 616 s ; Dreadfang et Graviton éliminent tour à tour les groupes qui s'y relaient, le raid perdu à 2260 s.
+  Le serveur n'a besoin d'aucune migration : il lit la révision dans `raidTitan.json`.
 
 ## 14. Phase 5 (2.69) : les événements mondiaux (`server/src/raidWorld.ts`, migration **0147**)
 
@@ -903,7 +973,7 @@ jeux d'une instance doivent avoir la même).
 | Zone | Nom | Ce qu'on y fait |
 |---|---|---|
 | 1 | Aorte cosmique | entrée (3 points d'apparition) ; la longue expédition à huit des antres (≈ 15 min à 8 : trois étages, quatre embuscades géantes, deux écluses, un monte-charge, points de contrôle) ; sa dernière embuscade, la garde du cœur (`coeur_aorte`), ouvre la porte |
-| 2 | Le Cœur d'Asterion | une antichambre puis l'arène : 260 tuiles (plus de neuf écrans de large, 3,5 de haut), sept étages de corniches, quatre navettes verticales du sol aux balcons, deux bacs au-dessus du cœur, deux plateaux qui montent le long de ses flancs ; le cœur flotte au milieu (`coeur_asterion`, rôle `gigaboss`) |
+| 2 | Le Cœur d'Asterion | depuis le titan 19 (§13 ter), la chambre stellaire : une sphère de 252 tuiles (plus de huit écrans de large), sa niche d'arrivée à gauche, des corniches à chaque étage, les quatre artères sur des balcons à ses parois, six plateformes en orbite, deux bacs au-dessus du cœur, deux plateaux qui montent le long de ses flancs, deux navettes du sol aux balcons hauts ; le cœur flotte au milieu (`coeur_asterion`, rôle `gigaboss`) |
 
 ### Ouverture et répartition
 

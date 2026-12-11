@@ -41,7 +41,7 @@
    "secret": false,
    "boss": true,
    "groups_required": 1,
-   "minutes": 2.7
+   "minutes": 2.2
   }
  ],
  "edges": [

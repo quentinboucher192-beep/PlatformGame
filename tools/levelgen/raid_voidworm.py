@@ -1,76 +1,78 @@
 """2.69 (phase 4B): the lair of VOIDWORM, zone 8 of the ABDOMEN (docs/RAIDS.md §13), unsealed.
 
-Called by raid_asterion.py (abdomen()) with that module itself (`A`: its Zone, tr, T…), never run
-alone. The arena keeps the format of the seven lairs (metadata.raid.arena: 200 tiles wide, floor at
-row 62, five storeys of ledges) and adds the fight (metadata.raid.gigaboss, its routine "voidworm",
-game/raid/VoidwormRoutine.cpp):
+Called by raid_asterion.py (abdomen()) with that module itself (`A`: its Zone, tr, T…), never run alone.
+Its fight is metadata.raid.gigaboss, its routine "voidworm" (game/raid/VoidwormRoutine.cpp). Titan 19
+(docs/RAIDS.md §13ter): « Les entrailles », drawn after the validated mockup (raid_arena_shapes.py):
 
-* the worm rears out of the middle of the arena (it splits the group in two halves);
-* its three hooks: one on each side of the floor, one on the high crown over its head (reached by
-  the ledges): three players must hold them together to pin it;
+* an organic tube: its ceiling and its floor of roots undulate; the worm rears out of the middle of
+  the floor (it splits the group in two halves);
+* its three rings hang from the ceiling on hooks, over three high roots: three players hold them
+  together to pin it;
 * its stomach: a closed pocket under the floor, where the players it swallows wait to be freed;
-* its parasites come out of four holes along the floor; its acid tide spares only the ledges from
-  the second storey up (the first one too once the Intestine's two valves are closed).
+* its parasites come out of four holes along the floor; its acid tide spares only the high roots
+  (the first ones too once the Intestine's two valves are closed).
 """
 
-ARENA_W, FLOOR, H8 = 200, 62, 72
+import math
+
+import raid_arena_shapes as R
+
+W, H, TOP = 168, 86, -3
 
 
 def lair(A, spec):
     T, tr = A.T, A.tr
-    z = A.Zone(spec, 8, "L'antre de Voidworm, au fond de l'abdomen : le ver du vide surgit de son gouffre. Trois phases : il fouit sous chacun, "
-                        "avale ceux qu'il vise, puis l'acide monte ; dans sa chitine, ses trois crochets doivent être tenus ensemble.",
-               "Voidworm's lair, at the bottom of the abdomen: the worm of the void bursts out of its pit. Three phases: it burrows under "
-               "everyone, swallows those it aims at, then the acid rises; in its chitin, its three hooks must be held together.", height=H8)
+    z, b = R.open_lair(A, spec, W, H, TOP, 35,
+                       "L'antre de Voidworm, les entrailles de l'abdomen : le ver du vide surgit du sol. Trois phases : il fouit sous chacun, "
+                       "avale ceux qu'il vise, puis l'acide monte ; dans sa chitine, ses trois anneaux doivent être tenus ensemble.",
+                       "Voidworm's lair, the abdomen's bowels: the worm of the void bursts out of the floor. Three phases: it burrows under "
+                       "everyone, swallows those it aims at, then the acid rises; in its chitin, its three rings must be held together.",
+                       "music/mycelia_boss.ogg", ("#0b2210", "#030a05"), "#285a1e", 0.30)
     L, th = z.L, spec.theme
-    L.data["bossMusic"] = "music/mycelia_boss.ogg"
-    z.west(low=7, y=FLOOR)
-    x0 = z.flat(20)
-    L.sign(x0 + 4, FLOOR, tr("Voidworm, le ver du vide. Tenez ses trois crochets ensemble pour l'épingler ; crevez sa poche pour libérer un avalé.",
-                             "Voidworm, the worm of the void. Hold its three hooks together to pin it; burst its stomach to free a swallowed ally."))
-    L.light(x0 + 10, FLOOR - 6, "#ffd27a", 140, flicker=0.3)
-    ax0 = z.x
-    ax1 = ax0 + ARENA_W
-    # The floor, and its stomach under it (a closed pocket: roof, walls and bottom of rock).
-    s0, s1 = ax0 + 58, ax0 + 74
-    z.rock(ax0, FLOOR, s0)
-    z.slab(s0, FLOOR, s1, FLOOR + 2, th["ground"])
-    z.slab(s0, FLOOR + 7, s1, H8, th["ground"])
-    z.rock(s1, FLOOR, ax1 + 2)
+    FLOOR = b.F  # row 76
+    ceil = [(-8, -8), (92, -8)] + [(x, 4.5 + 1.6 * math.sin(x / 5.5) + 0.8 * math.sin(x / 2.3)) for x in range(92, -10, -2)]
+    b.poly(ceil, "root")
+    b.poly(R.wave(-8, 92, lambda x: 35 + 0.5 * math.sin(x / 6 + 1) + 0.2 * math.sin(x / 2.7), 46, 60), "root")
+    b.rect(0, 0, 2, H, "root")
+    b.rect(W - 2, 0, W, H, "root")
+    # Its stomach under the floor: a closed pocket (roof, walls and bottom of roots), the floor flat over it.
+    s0, s1 = 30, 46
+    b.rect(s0 - 2, FLOOR - 2, s1 + 2, FLOOR, None)
+    b.rect(s0 - 2, FLOOR, s1 + 2, H, "root")
+    b.rect(s0, FLOOR + 2, s1, FLOOR + 7, None)
+    cx = b.gx(52)  # the worm rears out of the floor there (the mockup's), right of the middle ring
+    b.rect(cx - 12, FLOOR - 2, cx + 12, FLOOR, None)   # flat under the worm
+    b.rect(cx - 12, FLOOR, cx + 12, FLOOR + 2, "root")
+    x_in = R.arrival(A, z, b, 2, FLOOR, "root",
+                     "Voidworm, le ver du vide. Tenez ses trois anneaux ensemble pour l'épingler ; crevez sa poche pour libérer un avalé.",
+                     "Voidworm, the worm of the void. Hold its three rings together to pin it; burst its stomach to free a swallowed ally.")
+    b.build()
+    R.place_arrival(A, z)
     L.emitter(s0, FLOOR + 3, s1, FLOOR + 7, "acid_bubbles", 3.0)
     L.light((s0 + s1) // 2, FLOOR + 5, th["glow"], 90, flicker=0.3)
-    z.slab(ax0, 4, ax1, 6)                # the vault
-    z.slab(ax1, 4, ax1 + 2, FLOOR)        # the far wall
-    z.slab(ax0 - 2, 4, ax0, FLOOR - 12)   # the arch over the way in
-    # Five storeys of roots, staggered (the high ones stay dry when the acid rises).
-    for k, row in enumerate((FLOOR - 6, FLOOR - 12, FLOOR - 18, FLOOR - 24, FLOOR - 30)):
-        for px in range(ax0 + 8 + (12 if k % 2 else 0), ax1 - 12, 26):
-            if ax0 + 88 <= px <= ax0 + 106 and k < 3:
-                continue  # never inside the worm
-            z.ledge(px, px + 10, row)
-    # The crown over its head, and its hook. Titan 13: over its body (its top at row 25), no longer in it: a player
-    # holds the hook out of its contact, reached by two steps a side from the high roots (plain jumps).
-    cx = ax0 + 100
-    z.ledge(cx - 10, cx + 10, 22)
-    z.ledge(cx - 22, cx - 12, 25)
-    z.ledge(cx + 12, cx + 22, 25)
-    z.ledge(cx - 30, cx - 22, 28)
-    z.ledge(cx + 22, cx + 30, 28)
+    style = th["ledge"]
+    roots = [b.board_ledge(bx, by, bw, style) for bx, by, bw in ((3, 26, 7), (15, 21, 7), (29, 16, 7), (48, 16, 7), (62, 21, 7), (74, 26, 7),
+                                                                 (37, 25, 8))]
+    # The three rings hang from hooks in the ceiling, over three high roots where they are held.
+    hold_row = FLOOR - 42
+    hooks = []
+    for vid, vx in (("crochet_ouest", b.gx(24)), ("crochet_couronne", b.gx(42)), ("crochet_est", b.gx(60))):
+        b.ledge(vx - 5, vx + 5, hold_row, style, snap=False)
+        hooks.append((vid, vx, hold_row))
     boss = L.enemy("voidworm", cx, FLOOR, patrol_tiles=0, face_left=True, dormant=True, boss=True)
-    L.combat(ax0 + 1, 6, ax1, FLOOR, waves=boss, lock=False, music="music/mycelia_boss.ogg")
+    L.combat(x_in, 8, W - 2, FLOOR, waves=boss, lock=False, music="music/mycelia_boss.ogg")
     L.data["objects"][-1]["props"]["announce"] = False
     z.objective("abd_voidworm", boss, "killed")
-    hooks = [("crochet_ouest", ax0 + 30, FLOOR), ("crochet_couronne", cx, 22), ("crochet_est", ax0 + 170, FLOOR)]
     vents = []
     for vid, vx, vy in hooks:
         vents.append({"id": vid, "rect": [(vx - 1.5) * T, (vy - 1) * T, 3 * T, 1 * T]})
         L.light(vx, vy - 2, th["glow"], 80, flicker=0.25)
-    holes = [ax0 + 16, ax0 + 50, ax0 + 150, ax0 + 186]
+    holes = [14, 56, 112, 154]
     for hx in holes:
         L.emitter(hx - 2, FLOOR - 2, hx + 2, FLOOR, "spores", 1.5)
     orbs = {}
-    for ph, ox, oy in ((2, ax0 + 30, FLOOR - 8), (2, ax0 + 170, FLOOR - 8), (2, cx, 20), (3, ax0 + 20, 36), (3, ax0 + 180, 36), (3, cx - 16, 23),
-                       (3, cx + 16, 23)):
+    for ph, ox, oy in ((2, 22, FLOOR - 8), (2, W - 22, FLOOR - 8), (2, hooks[1][1], hold_row - 3), (3, 12, roots[0][3] - 3), (3, W - 12, roots[5][3] - 3),
+                       (3, hooks[0][1], hold_row - 3), (3, hooks[2][1], hold_row - 3)):
         L.orb("health_orb", ox, oy)
         L.data["objects"][-1]["props"] = {"amount": 4, "hidden": True}
         orbs.setdefault(ph, []).append(L.data["objects"][-1]["id"])
@@ -88,8 +90,7 @@ def lair(A, spec):
                                                                           "Voidworm is defeated: Asterion's belly falls silent."), "duration": 4}},
                                    {"type": "shake", "params": {"amount": 0.6}}], delay=1.5, name=tr("Voidworm vaincu", "Voidworm defeated"))
     # The arena (the format of the seven lairs: the arena camera reads it) and the fight.
-    z.raid["arena"] = {"rect": [ax0 * T, 6 * T, ARENA_W * T, (FLOOR - 6) * T], "floor": FLOOR * T, "door": "",
-                       "entry": [(ax0 + 6) * T, FLOOR * T], "players": 8}
+    R.lair_metadata(A, z, b, 2, 8, W - 2, FLOOR, FLOOR, 10, FLOOR)
     z.raid["gigaboss"] = {
         # Titan 13 (the nerf, docs/RAIDS.md §37): its definition's health × hpScale in the raid (3 / 5).
         "hpScale": 0.35,
@@ -105,7 +106,7 @@ def lair(A, spec):
         "parasites": {"periods": [24.0, 22.0, 18.0], "first": 14.0, "kinds": ["gloop_small", "wisp"],
                       "spawns": [[hx * T, FLOOR * T] for hx in holes]},
         "acid": {"from": 3, "period": 22.0, "first": 5.0, "warn": 3.0, "rise": 2.5, "hold": 6.0, "fall": 2.0, "height": 150.0, "damage": 2.0,
-                 "valves": 0.6, "left": ax0 * T, "right": ax1 * T, "floor": FLOOR * T},
+                 "valves": 0.6, "left": 2 * T, "right": (W - 2) * T, "floor": FLOOR * T},
         "links": {"nest": "abd_nid", "valve_high": "abd_valve_haute", "valve_low": "abd_valve_basse"},
         "fx": "animations/voidworm_fx.json",
         "fallText": tr("Le ventre d'Asterion se tait : plus de parasites en renfort.", "Asterion's belly falls silent: no more parasite reinforcements."),
@@ -115,12 +116,15 @@ def lair(A, spec):
     }
     for k, hx in enumerate(holes):
         L.decor(th["deco_small"][k % len(th["deco_small"])], hx + 3, FLOOR)
-    for px in range(ax0 + 10, ax1, 30):
+    for px in range(10, W, 30):
         L.light(px, FLOOR - 20, th["glow"], 160, flicker=0.2)
-    L.emitter(ax0 + 20, 10, ax1 - 20, FLOOR, "toxic_mist", 2.0)
-    L.decor(th["deco_tall"][0], x0 + 2, FLOOR)
-    L.orb("health_orb", x0 + 14, FLOOR - 2)
-    z.x = ax1 + 2
-    # Titan 13: more footholds on every storey of roots, none by the crown (its hook stays up there).
-    z.L.footholds(ax0 + 2, ax1 - 2, [FLOOR - 6 * k for k in range(1, 6)], z.th["ledge"], min_gap=16, keep=[(cx - 32, 18, cx + 32, 34)])
+    for _, hx, hy in hooks:  # the rings' hooks in the ceiling, their light
+        L.light(hx, hy - 8, "#b8ff6a", 110, flicker=0.3)
+    L.emitter(6, 10, W - 6, FLOOR, "toxic_mist", 2.0)
+    L.emitter(6, FLOOR - 14, W - 6, FLOOR, "bubbles", 1.4)
+    L.orb("health_orb", 16, FLOOR - 2)
+    # Titan 13: footholds on every storey of roots, none in the worm (it rears out of the middle).
+    z.L.footholds(4, W - 4, [FLOOR - 6 * k for k in range(1, 7)], style, min_gap=16, keep=[(cx - 10, 30, cx + 10, FLOOR)])
+    R.check_reach(L, b, (10, FLOOR), [(hx, hy) for _, hx, hy in hooks] + [(W - 10, FLOOR)] + [(r[1] + 2, r[3]) for r in roots if r],
+                  name="Voidworm")
     return z.save()

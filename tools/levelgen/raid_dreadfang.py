@@ -1,78 +1,92 @@
 """2.69 (phase 4B): the lair of DREADFANG, zone 8 of the BRAS GAUCHE (docs/RAIDS.md §13), unsealed.
 
-Called by raid_asterion.py (bras_gauche()) with that module itself (`A`), never run alone. The arena
-(raid_skullmaw.shell: the format of the seven lairs) and the fight (metadata.raid.gigaboss, its routine
-"dreadfang", game/raid/DreadfangRoutine):
+Called by raid_asterion.py (bras_gauche()) with that module itself (`A`), never run alone. Its fight is
+metadata.raid.gigaboss, its routine "dreadfang" (game/raid/DreadfangRoutine). Titan 19 (docs/RAIDS.md §13ter):
+« La crevasse gelée », drawn after the validated mockup (raid_arena_shapes.py):
 
-* six storeys of long ledges (its claws sweep whole storeys: jump over the blade or change storey),
-  some of them shredded at its 3rd phase (crumbling platforms set off by its « bossPhase »);
-* the three anchors of its chains (the rules' vents): the two ends of the floor and a high platform in
-  the middle, so that the group must split to hold them together.
+* two cliffs of snowy rock and the hollow of a crevasse between them: Dreadfang holds its bottom, the
+  players its heights (the way in on the left cliff); a jagged ceiling of glacier ice, icicles;
+* its claws sweep whole storeys (the crevasse's floor, its ice bridge, the cliffs, the high ledge):
+  jump over the blade or change storey;
+* an ice bridge over it, shredded at its 3rd phase (crumbling platforms set off by its « bossPhase »);
+* the three anchors of its chains: the edge of each cliff and the high ledge under the ceiling, so that
+  the group must split to hold them together (it is nailed from three directions).
 """
 
-import raid_skullmaw as K
+import raid_arena_shapes as R
+from raid_skullmaw import SCALING, boss_events, hidden_orbs, places
 
-FLOOR = K.FLOOR
+W, H, TOP = 168, 86, -3
 
 
 def lair(A, spec):
     T, tr = A.T, A.tr
-    F = FLOOR
-    z, ax0, ax1 = K.shell(A, spec,
-                          "Les griffes de Dreadfang, au bout du bras gauche, assez grandes pour huit joueurs : elles balaient des étages entiers, "
-                          "clouent un joueur au sol, et ses trois chaînes se tiennent ensemble.",
-                          "Dreadfang's claws, at the end of the left arm, big enough for eight players: they sweep whole storeys, nail a player "
-                          "to the ground, and its three chains are held together.",
-                          "Dreadfang, les griffes qui déchirent. Sautez ses lames, libérez qui est cloué, tenez ses trois chaînes ensemble.",
-                          "Dreadfang, the tearing claws. Jump its blades, free whoever is nailed, hold its three chains together.",
-                          "music/glacior_boss.ogg")
-    L = z.L
+    z, b = R.open_lair(A, spec, W, H, TOP, 35,
+                       "Les griffes de Dreadfang, au fond d'une crevasse gelée, assez grande pour huit joueurs : elles balaient des étages "
+                       "entiers, clouent un joueur au sol, et ses trois chaînes se tiennent ensemble.",
+                       "Dreadfang's claws, at the bottom of a frozen crevasse, big enough for eight players: they sweep whole storeys, nail a "
+                       "player to the ground, and its three chains are held together.",
+                       "music/glacior_boss.ogg", ("#0b1e3a", "#050b18"), "#1e508c", 0.18)
+    L, th = z.L, z.th
+    F = b.F  # row 76: the crevasse's floor
+    cliff = [(-8, 22), (13, 22), (15, 22.6), (16.5, 25), (17.6, 28), (18.6, 31), (19.2, 34), (19.2, 46), (-8, 46)]
+    b.poly(cliff, "snow_rock")
+    b.poly(R.mirror(cliff, 42), "snow_rock")
+    b.poly([(18, 34), (24, 35), (60, 35), (66, 34), (66, 46), (18, 46)], "glacier_ice")
+    b.poly([(-8, -8), (92, -8), (92, 5), (84, 4), (78, 6.5), (70, 4.5), (63, 7.5), (56, 5), (49, 8), (42, 5.5), (35, 8), (28, 5),
+            (21, 7.5), (14, 4.5), (6, 6), (-8, 4.5)], "glacier_ice")
+    b.rect(0, 0, 2, H, "snow_rock")
+    b.rect(W - 2, 0, W, H, "snow_rock")
+    top = b.gy(22)  # row 50: the cliffs' top
+    x_in = R.arrival(A, z, b, 2, top, "snow_rock",
+                     "Dreadfang, les griffes qui déchirent. Sautez ses lames, libérez qui est cloué, tenez ses trois chaînes ensemble.",
+                     "Dreadfang, the tearing claws. Jump its blades, free whoever is nailed, hold its three chains together.")
+    b.build()
+    R.place_arrival(A, z)
+    style = th["ledge"]
+    b.board_ledge(36, 17, 12, style)               # the high ledge
+    high = b.board_ledge(39, 11, 6, style)         # the ceiling's anchor: held right under it, out of its body's way
+    tops = [b.board_ledge(2, 15, 6, style), b.board_ledge(76, 15, 6, style)]
+    # The ice bridge over the crevasse: whole until its 3rd phase, then shredded (no coming back).
+    bridge_row = b.storey(b.gy(26))
     shred = []
-    storeys = {F - 6: (8, 42, 76, 110, 144, 178), F - 12: (24, 58, 94, 128, 162), F - 18: (8, 42, 76, 110, 144, 178),
-               F - 24: (24, 58, 128, 162)}
-    for row, xs in sorted(storeys.items()):
-        for px in xs:
-            w = 14 if px + 14 <= 196 else 196 - px
-            if (row, px) in ((F - 12, 58), (F - 12, 128), (F - 18, 42), (F - 18, 144)):
-                for cx in range(ax0 + px, ax0 + px + w, 4):
-                    shred.append(L.crumble(cx, row, min(4, ax0 + px + w - cx), delay=0.3, respawn=0.0, style="ice"))
-                    L.data["objects"][-1]["props"]["onEvent"] = True
-            else:
-                z.ledge(ax0 + px, ax0 + px + w, row)
-    z.ledge(ax0 + 92, ax0 + 108, F - 24)   # the platform of the high anchor
-    z.ledge(ax0 + 94, ax0 + 106, F - 30)
-    for row, xs in ((F - 30, (10, 44, 130, 166)), (F - 36, (26, 60, 120, 154))):  # the high storeys, out of the sweeps' reach
-        for px in xs:
-            z.ledge(ax0 + px, ax0 + px + 10, row)
-    anchors = K.places(A, [("ancre_ouest", ax0 + 12, F), ("ancre_haute", ax0 + 100, F - 24), ("ancre_est", ax0 + 188, F)])
+    for bx in (21, 30, 48, 57):
+        x0 = b.gx(bx)
+        for cx in range(x0, x0 + 12, 4):
+            shred.append(L.crumble(cx, bridge_row, 4, delay=0.3, respawn=0.0, style="ice"))
+            L.data["objects"][-1]["props"]["onEvent"] = True
+    edge_w, edge_e = b.gx(14) - 1, W - b.gx(14) + 1
+    anchors = places(A, [("ancre_ouest", edge_w, top), ("ancre_haute", 84, high[3]), ("ancre_est", edge_e, top)])
     for a in anchors:
         cx, cy = (a["rect"][0] + a["rect"][2] / 2) / T, a["rect"][1] / T
         L.light(cx, cy - 1, "#7ff6ff", 80, flicker=0.15)
-    orbs = K.hidden_orbs(z, {2: [(ax0 + 12, F - 3), (ax0 + 188, F - 3), (ax0 + 100, F - 27)],
-                             3: [(ax0 + 30, F - 9), (ax0 + 170, F - 9), (ax0 + 100, F - 33), (ax0 + 66, F - 21)]})
-    boss = L.enemy("dreadfang", ax0 + 150, F - 16, patrol_tiles=40, face_left=True, dormant=True, boss=True)
-    L.combat(ax0, 6, ax1, F, waves=boss, lock=False, music="music/glacior_boss.ogg")
+    orbs = hidden_orbs(z, {2: [(edge_w - 6, top - 3), (edge_e + 6, top - 3), (84, high[3] - 3)],
+                           3: [(14, top - 3), (W - 14, top - 3), (84, F - 3), (60, bridge_row - 3)]})
+    boss = L.enemy("dreadfang", 118, F - 6, patrol_tiles=30, face_left=True, dormant=True, boss=True)
+    L.combat(x_in, 14, W - 2, F, waves=boss, lock=False, music="music/glacior_boss.ogg")
     L.data["objects"][-1]["props"]["announce"] = False
     z.objective("bg_dreadfang", boss, "killed")
-    K.boss_events(A, z, boss, orbs,
-                  ("Une armure de givre le couvre : tenez ses trois chaînes ensemble pour l'enchaîner !",
-                   "Frost armour covers it: hold its three chains together to chain it down!"),
-                  ("Ses griffes déchaînées tranchent les plateformes : changez d'étage !",
-                   "Its unleashed claws shred the platforms: change storeys!"),
-                  ("Dreadfang est vaincu : le bras gauche d'Asterion retombe, ses griffes arrachées.",
-                   "Dreadfang is defeated: Asterion's left arm falls, its claws torn off."),
-                  ("Dreadfang vaincu", "Dreadfang defeated"),
-                  extra3=[{"type": "activate", "target": ",".join(shred)}])
-    z.raid["gigaboss"] = dict(K.SCALING, **{
+    boss_events(A, z, boss, orbs,
+                ("Une armure de givre le couvre : tenez ses trois chaînes ensemble pour l'enchaîner !",
+                 "Frost armour covers it: hold its three chains together to chain it down!"),
+                ("Ses griffes déchaînées tranchent le pont de glace : changez d'étage !",
+                 "Its unleashed claws shred the ice bridge: change storeys!"),
+                ("Dreadfang est vaincu : le bras gauche d'Asterion retombe, ses griffes arrachées.",
+                 "Dreadfang is defeated: Asterion's left arm falls, its claws torn off."),
+                ("Dreadfang vaincu", "Dreadfang defeated"),
+                extra3=[{"type": "activate", "target": ",".join(shred)}])
+    R.lair_metadata(A, z, b, 2, 12, W - 2, F, F, 10, top)
+    z.raid["gigaboss"] = dict(SCALING, **{
         # Titan 13 (the nerf, docs/RAIDS.md §37): its definition's health × hpScale in the raid (3 / 5).
         "hpScale": 0.85,
         "boss": boss, "name": "Dreadfang", "objective": "bg_dreadfang", "routine": "dreadfang",
         # « Griffes du sol »: under each player in play, claws of ice burst out of the ground (the rules' fists).
         "fists": {"name": tr("Griffes du sol", "Ground claws"), "periods": [8.0, 6.5, 5.0], "warn": 1.2, "width": 56.0, "damage": 1.0, "rise": True},
-        # « Balayage des griffes »: a blade across whole storeys (their surfaces in pixels), low: jump over it.
+        # « Balayage des griffes »: a blade across whole storeys (their surfaces in pixels: the crevasse's floor, its
+        # bridge, the cliffs, the high ledge), low: jump over it.
         "sweep": {"periods": [11.0, 9.0, 7.5], "warn": 1.6, "speed": 1500.0, "height": 34.0, "damage": 2.0,
-                  "storeys": [F * T, (F - 6) * T, (F - 12) * T, (F - 18) * T, (F - 24) * T], "count": [1, 2, 3],
-                  "span": [ax0 * T, ax1 * T]},
+                  "storeys": [F * T, bridge_row * T, top * T, high[3] * T], "count": [1, 2, 3],
+                  "span": [2 * T, (W - 2) * T]},
         # « Griffe clouante » (phases 2 and 3): it nails a player to the ground; the others break the claw.
         "pin": {"from": 2, "period": 15.0, "warn": 1.2, "reach": 56.0, "hold": 8.0, "every": 2.5, "damage": 1.0, "enemy": "dreadfang_griffe"},
         # « Le bras enchaîné » (phase 2): its frost armour holds until its three chains are held together.
@@ -85,7 +99,18 @@ def lair(A, spec):
         "summary": tr("Son armure de givre : tenez ses 3 chaînes ensemble pour le plaquer au sol, brisez ses jointures, libérez les joueurs cloués.",
                       "Its frost armour: hold its 3 chains together to pin it to the floor, break its joints, free the nailed players."),
     })
-    L.emitter(ax0 + 20, 10, ax1 - 20, F, spec.theme["dust"], 2.0)
-    # Titan 13: more footholds on every storey (the sweeps still cross whole storeys: jump the blade).
-    z.L.footholds(ax0 + 2, ax1 - 2, [F - 6 * k for k in range(1, 7)], z.th["ledge"])
+    dress(A, z, b)
+    # Titan 13: footholds on every storey, from the crevasse's floor to the cliffs and the ceiling (out of the bridge).
+    L.footholds(4, W - 4, [F - 6 * k for k in range(1, 8)], style, keep=[(70, high[3] - 2, 98, high[3] + 4)])
+    R.check_reach(L, b, (10, top), [((a["rect"][0] + a["rect"][2] / 2) / T, a["rect"][1] / T + 1) for a in anchors] +
+                  [(84, F), (W - 10, top), (10, tops[0][3]), (W - 10, tops[1][3])], name="Dreadfang")
     return z.save()
+
+
+def dress(A, z, b):
+    """The crevasse's look (display only): snow, an aurora's light, the cold glow of its bottom."""
+    L = z.L
+    L.emitter(4, 14, W - 4, b.F, "snowfall", 2.4)
+    L.emitter(40, b.F - 8, W - 40, b.F, "frost_mist", 1.2)
+    for x in (40, 84, 128):
+        L.light(x, 24, "#5fffc4", 200, flicker=0.25)

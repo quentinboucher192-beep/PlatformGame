@@ -14,8 +14,9 @@ namespace cosmic {
 
 namespace {
 // Every terrain material (same list as the `solid` object type); index + 1 is stored per tile.
-const char* kMaterials[] = {"ruin_stone", "ancient_metal", "crystal",     "root",      "basalt",
-                            "obsidian",   "forge_metal",   "glacier_ice", "snow_rock", "frost_metal"};
+// Titan 19: Aethra's two (sanctum_stone, nebula_rock) drawn with their own tiles (before: as ruin_stone).
+const char* kMaterials[] = {"ruin_stone", "ancient_metal", "crystal",     "root",      "basalt",       "obsidian",
+                            "forge_metal", "glacier_ice",  "snow_rock",   "frost_metal", "sanctum_stone", "nebula_rock"};
 constexpr int kMaterialCount = static_cast<int>(sizeof(kMaterials) / sizeof(kMaterials[0]));
 
 struct Grid {
