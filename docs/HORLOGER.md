@@ -1302,7 +1302,10 @@ travers les étages » ; « les monstres ne doivent pas réapparaître à l'infi
 de l'Horloger (`RaidRun::loadZone` les donne à leurs zones : `GameWorld::setFloors`, `GameWorld::setFiniteFoes`) : le solo,
 la coopération, la campagne (son Horlogerie comprise) et Asterion n'ont ni étages ni ennemis comptés, leurs empreintes ne
 changent pas. Les quatre mondes les ont : la Serre, le Glacier, la Forge et les Ruines d'Aethra (§15), et chaque monde à
-venir les aura sans rien de plus (sa grille suffit).
+venir les aura sans rien de plus (sa grille suffit). La Montée (§16) n'a ni grille, ni ennemi, ni mission : rien n'y
+change ; l'arène de l'Innommé n'a qu'un étage, et ses nœuds, ses sabliers, sa roue et ses mains sont les mécanismes de son
+combat (ils viennent et s'en vont avec ses phases), pas des renforts. Les alliés à terre se voient sur les cartes de toutes
+les zones d'un raid, la Montée et l'arène de l'Innommé comprises (docs/RAIDS.md).
 
 ### Un ennemi ne voit que son étage
 
