@@ -1,0 +1,15 @@
+{
+  "texture": "ui/raids/dome/horloger_badges.png",
+  "frameWidth": 96,
+  "frameHeight": 96,
+  "pivot": [48, 48],
+  "clips": {
+    "jardinier": {"row": 0, "count": 1, "fps": 1, "loop": true},
+    "colosse": {"row": 0, "count": 1, "start": 1, "fps": 1, "loop": true},
+    "forgeron": {"row": 0, "count": 1, "start": 2, "fps": 1, "loop": true},
+    "pelerin": {"row": 0, "count": 1, "start": 3, "fps": 1, "loop": true},
+    "bibliothecaire": {"row": 0, "count": 1, "start": 4, "fps": 1, "loop": true},
+    "sentinelle": {"row": 0, "count": 1, "start": 5, "fps": 1, "loop": true},
+    "innomme": {"row": 0, "count": 1, "start": 6, "fps": 1, "loop": true}
+  }
+}

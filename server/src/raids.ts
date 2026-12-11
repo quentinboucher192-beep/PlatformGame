@@ -49,7 +49,8 @@ export type RaidFormat = keyof typeof RAID_FORMATS;
 export const FORMAT_IDS = ["court", "standard", "legendaire"] as const;
 
 /** The raids the game knows. Texts in French, shown as they are. Raid 2, « L'Horloger » (raidHorloger.ts): published by an
- * administrator since it is complete (HORLOGER_PUBLIC, 2.135); it grants no reward yet (its text says so, never a made-up one). */
+ * administrator since it is complete (HORLOGER_PUBLIC, 2.135); its rewards are its own (raidHorlogerRewards.ts), granted from
+ * validated results like Asterion's. */
 export const RAIDS = {
     asterion: {
         id: "asterion",
@@ -68,7 +69,8 @@ export const RAIDS = {
         display_title: "LA MONTRE DES SIX MONDES",
         description:
             "Une montre grande comme une lune près de Lyse : six mondes brisés sous son dôme. Les clans réparent ensemble chaque monde, mission après mission, puis affrontent son gardien, jusqu'à l'atelier de l'Horloger.",
-        rewards_text: "Pas encore de récompense pour ce raid.",
+        rewards_text:
+            "Un badge par gardien à sa chute (Jardinier, Colosse de givre, Forgeron-fourneau, Pèlerin, Bibliothécaire, Sentinelle) ; l'Innommé repoussé : badge « La Septième Aiguille », effet « Carillon des six mondes », cadre « Cadran des six mondes » (top 10), titre de clan ; titres « Rhabilleur des six mondes » (5 min de combat), « Maître des rouages », « Fléau des gardiens » ; combinaison « Laiton de l'Échappement ».",
     },
 } as const;
 export type RaidId = keyof typeof RAIDS;

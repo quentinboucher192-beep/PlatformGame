@@ -34,7 +34,9 @@ import { ask } from "./coop";
 import { Errors, json, log, nowIso, readJsonObject, type Ctx } from "./http";
 import { CATALOGS, HEART, TITAN, catalogById, controlledIn, isDone, linksTo, partOf, reachableIn, statesOf } from "./raidMap";
 import { HEART_OBJECTIVE } from "./raidHeart";
-import { PARTICIPATION_TICKS, rewardsOf, scoreOf } from "./raidRewards";
+import { PARTICIPATION_TICKS, RAID_REWARDS, rewardFor, rewardsOf, scoreOf } from "./raidRewards";
+import { HORLOGER_CLAN_TOP_TITLE } from "./raidHorlogerRewards";
+import { HORLOGER_RAID } from "./raidHorlogerCatalog";
 import { CLAN_TOP_RANK, CLAN_TOP_TITLE, WORLD_REWARDS } from "./raidWorldRewards";
 import { raidState } from "./raids";
 import { RULES, rateLimit } from "./ratelimit";
@@ -644,7 +646,8 @@ export async function grantWorldFor(db: D1Database, eventId: string, players?: s
     try {
         const e = await eventRow(db, eventId);
         if (!e || e.kind !== "world" || !e.published_at || e.cancelled_at) return 0;
-        const reward = e.catchup_of ? WORLD_REWARDS.asterion_ecorce_argent : WORLD_REWARDS.asterion_ecorce;
+        // Raid 2 « L'Horloger »: its own suit (rewardFor), the same rule.
+        const reward = RAID_REWARDS[rewardFor(e.raid, e.catchup_of ? WORLD_REWARDS.asterion_ecorce_argent.id : WORLD_REWARDS.asterion_ecorce.id)]!;
         const filter = players ? ` AND player_id IN (${players.map((_, i) => `?${i + 3}`).join(",")})` : "";
         const rows = (
             await db
@@ -742,7 +745,7 @@ async function grantFinal(db: D1Database, e: WorldEventRow, data: FrozenData, no
             top.map((c) =>
                 db
                     .prepare("INSERT OR IGNORE INTO raid_clan_titles (clan_id, event_id, title, rank, granted_at) SELECT ?1, ?2, ?3, ?4, ?5 WHERE EXISTS (SELECT 1 FROM clans WHERE id = ?1)")
-                    .bind(c.id, e.id, CLAN_TOP_TITLE, c.rank, now),
+                    .bind(c.id, e.id, e.raid === HORLOGER_RAID ? HORLOGER_CLAN_TOP_TITLE : CLAN_TOP_TITLE, c.rank, now),
             ),
         );
         const marks = top.map((_, i) => `?${i + 2}`).join(",");
@@ -755,7 +758,8 @@ async function grantFinal(db: D1Database, e: WorldEventRow, data: FrozenData, no
                 .bind(e.id, ...top.map((c) => c.id))
                 .all<{ player_id: string }>()
         ).results.map((r) => r.player_id);
-        await grantMany(db, e.id, WORLD_REWARDS.asterion_clan_top10.id, WORLD_REWARDS.asterion_clan_top10.why, players);
+        const clanTop = RAID_REWARDS[rewardFor(e.raid, WORLD_REWARDS.asterion_clan_top10.id)]!;
+        await grantMany(db, e.id, clanTop.id, clanTop.why, players);
     }
     await db.prepare("UPDATE raid_event_results SET rewards_at = ?2 WHERE event_id = ?1 AND rewards_at IS NULL").bind(e.id, now).run();
 }

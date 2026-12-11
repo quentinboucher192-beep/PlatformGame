@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
 #include "ui/widgets/Glyphs.h"
 
@@ -36,6 +37,18 @@ uint8_t alphaOf(float alpha, float base = 255.0f) { return static_cast<uint8_t>(
 
 std::string starsWord(int n) { return std::to_string(n) + (n > 1 ? " étoiles" : " étoile"); }
 
+/// Raid « L'Horloger » (docs/HORLOGER.md « Les récompenses de l'Horloger »): the medals of its badges, one frame each in
+/// this order (tools/assetgen/characters/horloger_dome.py, « horloger_badges »).
+constexpr const char* kHorlogerBadges[] = {"jardinier", "colosse", "forgeron", "pelerin", "bibliothecaire", "sentinelle", "innomme"};
+constexpr int kHorlogerBadgeCount = static_cast<int>(sizeof(kHorlogerBadges) / sizeof(kHorlogerBadges[0]));
+
+int horlogerBadgeFrame(const AchievementDef& a) {
+    if (a.condition.type != "raid_reward" || a.condition.raid != "horloger") return -1;
+    for (int i = 0; i < kHorlogerBadgeCount; ++i)
+        if (a.id == std::string("communaute_") + kHorlogerBadges[i]) return i;
+    return -1;
+}
+
 }  // namespace
 
 void drawBadgeEmblem(GameServices& g, const AchievementDef& a, Vec2 c, float radius, float alpha) {
@@ -45,6 +58,23 @@ void drawBadgeEmblem(GameServices& g, const AchievementDef& a, Vec2 c, float rad
     // A medal: a dark edge, the category's colour as its ring, a deep disc at its heart (the
     // colour darkened), a gleam on the ring, and the achievement's stars in gold.
     r.drawGlow(c, radius * 1.6f, col.withAlpha(alphaOf(alpha, 60.0f)), BlendMode::Additive);
+    // Raid « L'Horloger »: its own medal (its guardian's emblem in its world's colour), its stars on the lower rim, all
+    // within `radius`.
+    if (const int frame = horlogerBadgeFrame(a); frame >= 0)
+        if (const TexturePtr tex = g.app.resources().texture("ui/raids/dome/horloger_badges.png", false); tex && tex->width() > 0) {
+            const float fw = static_cast<float>(tex->width()) / static_cast<float>(kHorlogerBadgeCount);
+            const Rect src{fw * static_cast<float>(frame), 0.0f, fw, static_cast<float>(tex->height())};
+            r.drawTexture(*tex, &src, {c.x - radius, c.y - radius, 2.0f * radius, 2.0f * radius}, Color{255, 255, 255, alphaOf(alpha)});
+            const int n = std::clamp(a.stars, 1, 5);
+            const Color gold = kGold.withAlpha(alphaOf(alpha));
+            for (int i = 0; i < n; ++i) {
+                const float ang = kBadgePi * 0.5f + (static_cast<float>(i) - static_cast<float>(n - 1) * 0.5f) * 0.34f;
+                const Vec2 p{c.x + std::cos(ang) * radius * 0.8f, c.y + std::sin(ang) * radius * 0.8f};
+                star(r, p, radius * 0.14f, Color{40, 28, 10, alphaOf(alpha)});
+                star(r, p, radius * 0.11f, gold);
+            }
+            return;
+        }
     r.fillCircle(c, radius, Color{6, 10, 22, alphaOf(alpha)});
     r.fillCircle(c, radius * 0.9f, col.withAlpha(alphaOf(alpha)));
     r.fillCircle(c, radius * 0.68f, scaled(col, 0.22f, alphaOf(alpha)));

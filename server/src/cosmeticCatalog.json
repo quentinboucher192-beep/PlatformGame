@@ -160,6 +160,20 @@
    "raid": "asterion"
   },
   {
+   "id": "suit_laiton_echappement",
+   "category": "suit",
+   "look": "laiton",
+   "name": "Laiton de l'Échappement",
+   "raid": "horloger"
+  },
+  {
+   "id": "suit_laiton_argent",
+   "category": "suit",
+   "look": "laiton_argent",
+   "name": "Laiton de l'Échappement argenté",
+   "raid": "horloger"
+  },
+  {
    "id": "trail_none",
    "category": "trail",
    "look": "none",
@@ -388,6 +402,13 @@
    "raid": "asterion"
   },
   {
+   "id": "frame_cadran_horloger",
+   "category": "frame",
+   "look": "horloger_cadran",
+   "name": "Cadran des six mondes",
+   "raid": "horloger"
+  },
+  {
    "id": "frame_couronne",
    "category": "frame",
    "look": "crown",
@@ -606,6 +627,41 @@
    "raid": "asterion"
   },
   {
+   "id": "title_rhabilleur_six_mondes",
+   "category": "title",
+   "look": "Rhabilleur des six mondes",
+   "name": "Rhabilleur des six mondes",
+   "raid": "horloger"
+  },
+  {
+   "id": "title_maitre_rouages",
+   "category": "title",
+   "look": "Maître des rouages",
+   "name": "Maître des rouages",
+   "raid": "horloger"
+  },
+  {
+   "id": "title_fleau_gardiens",
+   "category": "title",
+   "look": "Fléau des gardiens",
+   "name": "Fléau des gardiens",
+   "raid": "horloger"
+  },
+  {
+   "id": "title_veilleurs_heure_juste",
+   "category": "title",
+   "look": "Veilleurs de l'heure juste",
+   "name": "Veilleurs de l'heure juste",
+   "raid": "horloger"
+  },
+  {
+   "id": "title_remonteurs_montre",
+   "category": "title",
+   "look": "Remonteurs de la montre",
+   "name": "Remonteurs de la montre",
+   "raid": "horloger"
+  },
+  {
    "id": "victory_classic",
    "category": "victory",
    "look": "classic",
@@ -695,6 +751,13 @@
    "look": "asterion_supernova",
    "name": "Supernova d'Asterion",
    "raid": "asterion"
+  },
+  {
+   "id": "victory_carillon_horloger",
+   "category": "victory",
+   "look": "horloger_carillon",
+   "name": "Carillon des six mondes",
+   "raid": "horloger"
   },
   {
    "id": "victory_coulee",

@@ -27,6 +27,7 @@ import { HEART_OBJECTIVE, HEART_UNITS, RELICS, phaseOf } from "./raidHeart";
 import { GIGABOSS_BADGES, PARTICIPATION_TICKS, RAID_REWARDS, ZONE_TABLE_SELECT, contributionTables, type ZoneTableRow } from "./raidRewards";
 import { RESULTS_GRACE_MS, pendingOf, resultSummaries } from "./raidWorld";
 import { NO_REVIEWS, reviewSummaries } from "./raidReviews";
+import { FINAL_CATALOG } from "./raidHorlogerCatalog";
 
 const ID_RE = /^[A-Za-z0-9-]{8,64}$/;
 /** The finished raids listed (newest first). */
@@ -62,8 +63,24 @@ const REWARD_ORDER = [
     "pyroclast_top",
     "pyroclast_performance",
     "asterion_participation",
+    // Raid 2 « L'Horloger » (raidHorlogerRewards.ts): l'Innommé's first, then the event's, the guardians' badges last.
+    "innomme_badge",
+    "innomme_clan",
+    "horloger_laiton",
+    "horloger_laiton_argent",
+    "innomme_carillon",
+    "innomme_decor",
+    "horloger_clan_top10",
+    "horloger_top",
+    "horloger_performance",
+    "horloger_participation",
 ];
-const GIGABOSS_BADGE_IDS = new Set(Object.entries(GIGABOSS_BADGES).filter(([boss]) => boss !== HEART?.gigaboss).map(([, id]) => id));
+/** The badges of the gigaboss and of the Horloger's guardians (not the heart's nor l'Innommé's: the final fights, first). */
+const GIGABOSS_BADGE_IDS = new Set(
+    Object.entries(GIGABOSS_BADGES)
+        .filter(([boss]) => boss !== HEART?.gigaboss && boss !== FINAL_CATALOG?.gigaboss)
+        .map(([, id]) => id),
+);
 
 interface ClanRow {
     id: string;

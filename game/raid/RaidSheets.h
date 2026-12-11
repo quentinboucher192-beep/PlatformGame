@@ -22,6 +22,7 @@
 //
 // Pure: no screen, no world. Tested by tests/test_raid_sheets.cpp.
 
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -106,6 +107,7 @@ struct SheetReward {
     std::string kind;  // "badge", "title", "suit"
     std::string name, text;
     int stars = 0;     // a badge: its achievement's stars
+    std::string id;    // its achievement (a badge) or its item of the Collection
 };
 
 /// 2.77.3: its numbers (« Statistiques », the tab « Combat » of its sheet and STATISTIQUES › Boss), read
@@ -223,6 +225,10 @@ struct RaidSheets {
     /// Raid « L'Horloger » (data/raids/horloger_sheets.json, docs/HORLOGER.md): the sheets of the gigaboss of the other
     /// raids (the Jardinier's first), after Asterion's in the lists; found by find() and ofEnemy() as the seven are.
     std::vector<GigabossSheet> others;
+    /// Raid « L'Horloger » (docs/HORLOGER.md « Les récompenses de l'Horloger »): the rewards of a whole raid other than
+    /// Asterion (its id → its titles, suits, clan titles: its items of the Collection on no gigaboss's sheet), shown on the
+    /// sheets of its gigaboss as Asterion's sheet shows its own.
+    std::map<std::string, std::vector<SheetReward>> raidRewards;
 
     /// A gigaboss's sheet, or the heart's (its id).
     const GigabossSheet* find(const std::string& id) const;

@@ -1393,6 +1393,12 @@
    ]
   },
   {
+   "fr": "A combattu l'Innommé (1 minute validée dans la Montée et son atelier) jusqu'à ce qu'il soit repoussé",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
+   ]
+  },
+  {
    "fr": "A combattu le Cœur d'Asterion (1 minute validée dans son arène) jusqu'à sa chute validée",
    "where": [
     "server/src/raidHeartRewards.ts"
@@ -2160,6 +2166,12 @@
    "fr": "Accordée par Cosmic Online à la fin du défi, d'après les parties vérifiées reçues à l'heure. Jamais retirée.",
    "where": [
     "ui/screens/ChallengeRewardsUi.cpp"
+   ]
+  },
+  {
+   "fr": "Accordées par le serveur d'après les résultats validés d'un événement du raid (jamais son combat d'essai), à récupérer dans CLANS › RAIDS.",
+   "where": [
+    "ui/screens/RaidSheetsScene.cpp"
    ]
   },
   {
@@ -3252,6 +3264,12 @@
     "data/raids/essais/pelerin/zone_1.json",
     "data/raids/horloger/ruines/zone_2.json",
     "game/raid/PelerinRoutine.h"
+   ]
+  },
+  {
+   "fr": "Aiguilles de la Sentinelle",
+   "where": [
+    "data/achievements/achievements.json"
    ]
   },
   {
@@ -9128,6 +9146,12 @@
    ]
   },
   {
+   "fr": "Auréole du Pèlerin",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Aussi dans 1 autre niveau aux mêmes touches.",
    "where": [
     "ui/screens/LevelPowerKeysScene.cpp"
@@ -10038,9 +10062,27 @@
    ]
   },
   {
+   "fr": "Badge « Aiguilles de la Sentinelle »",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
+   ]
+  },
+  {
+   "fr": "Badge « Auréole du Pèlerin »",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
+   ]
+  },
+  {
    "fr": "Badge « Cage de Heartbreaker »",
    "where": [
     "server/src/raidRewards.ts"
+   ]
+  },
+  {
+   "fr": "Badge « Cisailles du Jardinier »",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
    ]
   },
   {
@@ -10056,9 +10098,27 @@
    ]
   },
   {
+   "fr": "Badge « La Septième Aiguille »",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
+   ]
+  },
+  {
+   "fr": "Badge « Lanterne du Bibliothécaire »",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
+   ]
+  },
+  {
    "fr": "Badge « Main de Pyroclast »",
    "where": [
     "server/src/raidRewards.ts"
+   ]
+  },
+  {
+   "fr": "Badge « Marteau du Forgeron »",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
    ]
   },
   {
@@ -10071,6 +10131,12 @@
    "fr": "Badge « Regard de Skullmaw »",
    "where": [
     "server/src/raidRewards.ts"
+   ]
+  },
+  {
+   "fr": "Badge « Sablier de givre »",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
    ]
   },
   {
@@ -12780,6 +12846,12 @@
    ]
   },
   {
+   "fr": "Cadran des six mondes",
+   "where": [
+    "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
    "fr": "Cadre",
    "where": [
     "ui/screens/PlayerProfileScene.cpp",
@@ -12824,6 +12896,12 @@
    "fr": "Cadre de profil",
    "where": [
     "ui/screens/RaidRecapScene.cpp"
+   ]
+  },
+  {
+   "fr": "Cadre de profil « Cadran des six mondes »",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
    ]
   },
   {
@@ -13537,6 +13615,12 @@
    "fr": "Carapace éclatée : ses points faibles (× 2)",
    "where": [
     "game/raid/bots/TacticPyroclast.cpp"
+   ]
+  },
+  {
+   "fr": "Carillon des six mondes",
+   "where": [
+    "data/cosmetics/cosmetics.json"
    ]
   },
   {
@@ -17736,6 +17820,12 @@
    ]
   },
   {
+   "fr": "Cisailles du Jardinier",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Citoyen cosmique",
    "where": [
     "data/achievements/achievements.json"
@@ -19161,6 +19251,18 @@
    "fr": "combinaison {0}, accent {1}, écharpe {2}",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Combinaison « Laiton de l'Échappement argenté »",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
+   ]
+  },
+  {
+   "fr": "Combinaison « Laiton de l'Échappement »",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
    ]
   },
   {
@@ -30272,6 +30374,12 @@
    ]
   },
   {
+   "fr": "Effet de victoire « Carillon des six mondes »",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
+   ]
+  },
+  {
    "fr": "effet de victoire « srvvictory:<n> » attendu",
    "where": [
     "server/src/adminChallenges.ts"
@@ -30558,7 +30666,7 @@
    ]
   },
   {
-   "fr": "Elles viennent des résultats validés des raids : la chute de ses gigaboss, votre contribution.",
+   "fr": "Elles viennent des résultats validés des raids : la chute d'un gigaboss ou d'un gardien, votre contribution.",
    "where": [
     "ui/screens/ClanRaids.cpp"
    ]
@@ -34220,6 +34328,18 @@
    ]
   },
   {
+   "fr": "Exclusive à l'événement mondial de l'Horloger : 5 minutes de combat validées pendant l'événement",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
+   ]
+  },
+  {
+   "fr": "Exclusive à l'événement mondial de l'Horloger : laiton poli aux rouages apparents, visière de cadran ambrée, écharpe de ressort bleu acier.",
+   "where": [
+    "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
    "fr": "Exclusives et accordées une seule fois par le serveur, à partir des résultats validés. Les sessions de rattrapage donnent des versions argentées et ne changent pas le résultat officiel.",
    "where": [
     "ui/screens/RaidWorldScene.cpp"
@@ -36423,6 +36543,12 @@
   },
   {
    "fr": "Fléau de Pyroclast",
+   "where": [
+    "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Fléau des gardiens",
    "where": [
     "data/cosmetics/cosmetics.json"
    ]
@@ -46578,6 +46704,12 @@
    ]
   },
   {
+   "fr": "L'Innommé est repoussé ! Tous les groupes l'ont renvoyé derrière la montre ({0}) : vos récompenses vous attendent",
+   "where": [
+    "server/src/notifications.ts"
+   ]
+  },
+  {
    "fr": "L'Innommé est repoussé derrière la montre",
    "where": [
     "data/raids/horloger_innomme_victoire.json"
@@ -49176,7 +49308,8 @@
     "data/enemies/sentinelle_cadran.json",
     "data/raids/essais/sentinelle/zone_1.json",
     "data/raids/horloger/cadran/zone_2.json",
-    "game/raid/bots/TacticSentinelle.cpp"
+    "game/raid/bots/TacticSentinelle.cpp",
+    "server/src/raidHorlogerRewards.ts"
    ]
   },
   {
@@ -49228,6 +49361,12 @@
    "where": [
     "data/raids/essais/sentinelle/zone_1.json",
     "data/raids/horloger/cadran/zone_2.json"
+   ]
+  },
+  {
+   "fr": "La Septième Aiguille",
+   "where": [
+    "data/achievements/achievements.json"
    ]
   },
   {
@@ -49603,6 +49742,18 @@
    ]
   },
   {
+   "fr": "Laiton de l'Échappement",
+   "where": [
+    "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Laiton de l'Échappement argenté",
+   "where": [
+    "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
    "fr": "Lame boomerang",
    "where": [
     "data/powers/boomerang.json",
@@ -49806,6 +49957,12 @@
    ]
   },
   {
+   "fr": "Lanterne du Bibliothécaire",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Laos",
    "where": [
     "data/online/countries.json",
@@ -49998,7 +50155,8 @@
     "data/enemies/bibliothecaire.json",
     "data/raids/essais/bibliothecaire/zone_1.json",
     "data/raids/horloger/archives/zone_2.json",
-    "game/raid/bots/TacticBibliothecaire.cpp"
+    "game/raid/bots/TacticBibliothecaire.cpp",
+    "server/src/raidHorlogerRewards.ts"
    ]
   },
   {
@@ -50520,7 +50678,8 @@
     "data/enemies/colosse_givre.json",
     "data/raids/essais/colosse/zone_1.json",
     "data/raids/horloger/glacier/zone_2.json",
-    "game/raid/bots/TacticColosse.cpp"
+    "game/raid/bots/TacticColosse.cpp",
+    "server/src/raidHorlogerRewards.ts"
    ]
   },
   {
@@ -51471,7 +51630,8 @@
     "data/enemies/forgeron_fourneau.json",
     "data/raids/essais/forgeron/zone_1.json",
     "data/raids/horloger/forge/zone_2.json",
-    "game/raid/bots/TacticForgeron.cpp"
+    "game/raid/bots/TacticForgeron.cpp",
+    "server/src/raidHorlogerRewards.ts"
    ]
   },
   {
@@ -51906,7 +52066,8 @@
     "data/enemies/jardinier.json",
     "data/raids/essais/jardinier/zone_1.json",
     "data/raids/horloger/serre/zone_2.json",
-    "game/raid/bots/TacticJardinier.cpp"
+    "game/raid/bots/TacticJardinier.cpp",
+    "server/src/raidHorlogerRewards.ts"
    ]
   },
   {
@@ -53246,7 +53407,8 @@
     "data/enemies/pelerin.json",
     "data/raids/essais/pelerin/zone_1.json",
     "data/raids/horloger/ruines/zone_2.json",
-    "game/raid/bots/TacticPelerin.cpp"
+    "game/raid/bots/TacticPelerin.cpp",
+    "server/src/raidHorlogerRewards.ts"
    ]
   },
   {
@@ -58740,6 +58902,12 @@
    ]
   },
   {
+   "fr": "Marteau du Forgeron",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Marteau tellurique",
    "where": [
     "data/enemies/crucible_heart.json",
@@ -58977,6 +59145,12 @@
    "fr": "Maître des quinze",
    "where": [
     "data/achievements/achievements.json",
+    "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Maître des rouages",
+   "where": [
     "data/cosmetics/cosmetics.json"
    ]
   },
@@ -67835,9 +68009,21 @@
    ]
   },
   {
+   "fr": "Parmi les 10 meilleurs scores de contribution de l'événement (score mixte : dégâts, évités, soutien, mécanismes, objectifs, présence), l'Innommé repoussé",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
+   ]
+  },
+  {
    "fr": "Parmi les 10 meilleurs scores de contribution de l'événement (score mixte : dégâts, évités, soutien, mécanismes, objectifs, présence), le Cœur tombé",
    "where": [
     "server/src/raidHeartRewards.ts"
+   ]
+  },
+  {
+   "fr": "Parmi les 3 meilleurs scores de contribution de l'événement, présent à la chute validée d'un gardien ou de l'Innommé",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
    ]
   },
   {
@@ -67970,6 +68156,12 @@
    "fr": "Participation : 5 minutes de combat validées dans le raid",
    "where": [
     "server/src/raidRewards.ts"
+   ]
+  },
+  {
+   "fr": "Participation : 5 minutes de combat validées dans le raid de l'Horloger",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
    ]
   },
   {
@@ -68708,12 +68900,6 @@
    "fr": "pas encore de point d'accroche repéré",
    "where": [
     "ui/screens/AdminTasMap.cpp"
-   ]
-  },
-  {
-   "fr": "Pas encore de récompense pour ce raid.",
-   "where": [
-    "server/src/raids.ts"
    ]
   },
   {
@@ -75294,6 +75480,12 @@
    ]
   },
   {
+   "fr": "Présent quand l'Innommé a été repoussé (votre instance était dans son arène, sa chute validée)",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
+   ]
+  },
+  {
    "fr": "Présent à la chute de Dreadfang (combat validé par votre instance)",
    "where": [
     "server/src/raidRewards.ts"
@@ -75336,9 +75528,45 @@
    ]
   },
   {
+   "fr": "Présent à la chute validée de la Sentinelle (votre instance était dans son arène)",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
+   ]
+  },
+  {
+   "fr": "Présent à la chute validée du Bibliothécaire (votre instance était dans son arène)",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
+   ]
+  },
+  {
+   "fr": "Présent à la chute validée du Colosse de givre (votre instance était dans son arène)",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
+   ]
+  },
+  {
    "fr": "Présent à la chute validée du Cœur d'Asterion (votre instance était dans son arène)",
    "where": [
     "server/src/raidHeartRewards.ts"
+   ]
+  },
+  {
+   "fr": "Présent à la chute validée du Forgeron-fourneau (votre instance était dans son arène)",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
+   ]
+  },
+  {
+   "fr": "Présent à la chute validée du Jardinier (votre instance était dans son arène)",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
+   ]
+  },
+  {
+   "fr": "Présent à la chute validée du Pèlerin (votre instance était dans son arène)",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
    ]
   },
   {
@@ -77041,6 +77269,12 @@
    "fr": "Raid de clan Asterion",
    "where": [
     "ui/screens/ChallengeRewardsUi.cpp",
+    "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Raid de clan L'Horloger",
+   "where": [
     "ui/screens/CollectionScene.cpp"
    ]
   },
@@ -80070,6 +80304,13 @@
    ]
   },
   {
+   "fr": "Remonteurs de la montre",
+   "where": [
+    "data/cosmetics/cosmetics.json",
+    "server/src/raidHorlogerRewards.ts"
+   ]
+  },
+  {
    "fr": "Remontez par la cheminée.",
    "where": [
     "data/levels/pyralis_03.json"
@@ -81988,6 +82229,12 @@
    ]
   },
   {
+   "fr": "Rhabilleur des six mondes",
+   "where": [
+    "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
    "fr": "Rideau de plasma (Bouclier)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -83175,6 +83422,12 @@
    ]
   },
   {
+   "fr": "Récompense collective : votre clan était présent quand l'Innommé a été repoussé",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
+   ]
+  },
+  {
    "fr": "Récompense collective : votre clan était présent à la chute validée du Cœur d'Asterion",
    "where": [
     "server/src/raidHeartRewards.ts"
@@ -83193,13 +83446,37 @@
    ]
   },
   {
+   "fr": "Récompense de raid : 5 minutes de combat validées dans le raid de l'Horloger.",
+   "where": [
+    "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
    "fr": "Récompense de raid : le cœur d'Asterion bat au-dessus du portail, s'effondre, puis explose en anneaux d'or et de violet. Pour avoir combattu le Cœur d'Asterion jusqu'à sa chute validée.",
    "where": [
     "data/cosmetics/cosmetics.json"
    ]
   },
   {
+   "fr": "Récompense de raid : six cloches de laiton sonnent tour à tour au-dessus du portail, puis le cadran s'ouvre en une gerbe d'aiguilles dorées. Pour avoir combattu l'Innommé jusqu'à ce qu'il soit repoussé.",
+   "where": [
+    "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
    "fr": "Récompense de raid : un anneau de chair violette veiné d'or, trois ventricules qui s'allument tour à tour et l'étoile captive au sommet. Pour les 10 meilleurs scores de contribution d'un événement où le Cœur d'Asterion est tombé.",
+   "where": [
+    "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Récompense de raid : un cadran de laiton aux six heures des mondes, ses aiguilles qui tournent et la septième, arrêtée au sommet. Pour les 10 meilleurs scores de contribution d'un événement où l'Innommé a été repoussé.",
+   "where": [
+    "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Récompense de raid : un des 3 meilleurs scores de contribution d'un événement de l'Horloger, présent à la chute d'un gardien.",
    "where": [
     "data/cosmetics/cosmetics.json"
    ]
@@ -83212,6 +83489,12 @@
   },
   {
    "fr": "Récompense de raid : un score de contribution d'au moins 1 500 contre Pyroclast.",
+   "where": [
+    "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Récompense de raid : un score de contribution d'au moins 1 500 dans le raid de l'Horloger.",
    "where": [
     "data/cosmetics/cosmetics.json"
    ]
@@ -83327,6 +83610,12 @@
    "fr": "Récompenses de succès précis",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Récompenses de tout le raid",
+   "where": [
+    "ui/screens/RaidSheetsScene.cpp"
    ]
   },
   {
@@ -85010,6 +85299,12 @@
    ]
   },
   {
+   "fr": "Sablier de givre",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Sablier du Colosse",
    "where": [
     "data/enemies/colosse_givre_sablier.json"
@@ -86163,6 +86458,12 @@
    ]
   },
   {
+   "fr": "Score de contribution d'au moins 1 500 dans le raid de l'Horloger (dégâts, évités, soutien, missions, objectifs, présence)",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
+   ]
+  },
+  {
    "fr": "Score recalculé par le serveur ; le premier à finir vérifie le niveau.",
    "where": [
     "ui/screens/ResultsScene.cpp"
@@ -86839,7 +87140,8 @@
    "fr": "sentinelle",
    "where": [
     "data/raids/essais/sentinelle/zone_1.json",
-    "game/tas/TasAdvice.cpp"
+    "game/tas/TasAdvice.cpp",
+    "ui/screens/ProfileBadgesUi.cpp"
    ]
   },
   {
@@ -87514,6 +87816,12 @@
    "fr": "Session de rattrapage : votre inscription inscrit aussi votre clan.",
    "where": [
     "game/online/Raids.cpp"
+   ]
+  },
+  {
+   "fr": "Session de rattrapage de l'Horloger : 5 minutes de combat validées (version argentée, sans effet sur le résultat officiel)",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
    ]
   },
   {
@@ -95014,6 +95322,18 @@
    ]
   },
   {
+   "fr": "Titre de clan : votre clan dans le top 10 du classement mondial officiel d'un événement de l'Horloger.",
+   "where": [
+    "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Titre de clan collectif : votre clan était présent quand l'Innommé a été repoussé derrière la montre.",
+   "where": [
+    "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
    "fr": "Titre de clan collectif : votre clan était présent à la chute validée du Cœur d'Asterion.",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -95029,6 +95349,18 @@
    "fr": "Titre de clan « Dévoreurs dévorés »",
    "where": [
     "server/src/raidWorldRewards.ts"
+   ]
+  },
+  {
+   "fr": "Titre de clan « Remonteurs de la montre »",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
+   ]
+  },
+  {
+   "fr": "Titre de clan « Veilleurs de l'heure juste »",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
    ]
   },
   {
@@ -95059,6 +95391,24 @@
    "fr": "Titre « Fléau de Pyroclast »",
    "where": [
     "server/src/raidRewards.ts"
+   ]
+  },
+  {
+   "fr": "Titre « Fléau des gardiens »",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
+   ]
+  },
+  {
+   "fr": "Titre « Maître des rouages »",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
+   ]
+  },
+  {
+   "fr": "Titre « Rhabilleur des six mondes »",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
    ]
   },
   {
@@ -97914,6 +98264,12 @@
    "fr": "Un badge est un succès que vous avez obtenu, affiché à côté de votre nom et de votre titre sur votre profil Cosmic Online.",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Un badge par gardien à sa chute (Jardinier, Colosse de givre, Forgeron-fourneau, Pèlerin, Bibliothécaire, Sentinelle) ; l'Innommé repoussé : badge « La Septième Aiguille », effet « Carillon des six mondes », cadre « Cadran des six mondes » (top 10), titre de clan ; titres « Rhabilleur des six mondes » (5 min de combat), « Maître des rouages », « Fléau des gardiens » ; combinaison « Laiton de l'Échappement ».",
+   "where": [
+    "server/src/raids.ts"
    ]
   },
   {
@@ -101594,6 +101950,13 @@
    ]
   },
   {
+   "fr": "Veilleurs de l'heure juste",
+   "where": [
+    "data/cosmetics/cosmetics.json",
+    "server/src/raidHorlogerRewards.ts"
+   ]
+  },
+  {
    "fr": "Veillée des âmes",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -101935,6 +102298,12 @@
   },
   {
    "fr": "Version argentée des sessions de rattrapage d'Asterion : écorce d'argent, visière cyan, écharpe de nacre.",
+   "where": [
+    "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Version argentée des sessions de rattrapage de l'Horloger : laiton argenté, visière de givre, écharpe bleue.",
    "where": [
     "data/cosmetics/cosmetics.json"
    ]
@@ -103549,6 +103918,12 @@
    "fr": "Votre clan a trop de demandes en attente : traitez-en d'abord.",
    "where": [
     "game/online/Clans.cpp"
+   ]
+  },
+  {
+   "fr": "Votre clan dans le top 10 du classement mondial officiel d'un événement de l'Horloger",
+   "where": [
+    "server/src/raidHorlogerRewards.ts"
    ]
   },
   {
@@ -115986,6 +116361,12 @@
    ]
   },
   {
+   "fr": "Être présent quand l'Innommé est repoussé derrière la montre, le combat final du raid de l'Horloger (récompense récupérée dans CLANS › RAIDS).",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Être présent à la chute de Dreadfang, gigaboss d'un raid de clan (récompense récupérée dans CLANS › RAIDS).",
    "where": [
     "data/achievements/achievements.json"
@@ -115999,6 +116380,12 @@
   },
   {
    "fr": "Être présent à la chute de Heartbreaker, gigaboss d'un raid de clan (récompense récupérée dans CLANS › RAIDS).",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Être présent à la chute de la Sentinelle, gardienne du Cadran Central, dans le raid de clan de l'Horloger (récompense récupérée dans CLANS › RAIDS).",
    "where": [
     "data/achievements/achievements.json"
    ]
@@ -116028,7 +116415,37 @@
    ]
   },
   {
+   "fr": "Être présent à la chute du Bibliothécaire, gardien des Archives Figées, dans le raid de clan de l'Horloger (récompense récupérée dans CLANS › RAIDS).",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Être présent à la chute du Colosse de givre, gardien du Glacier de Demain, dans le raid de clan de l'Horloger (récompense récupérée dans CLANS › RAIDS).",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Être présent à la chute du Cœur d'Asterion, le combat final d'un raid de clan (récompense récupérée dans CLANS › RAIDS).",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Être présent à la chute du Forgeron-fourneau, gardien de la Forge en Boucle, dans le raid de clan de l'Horloger (récompense récupérée dans CLANS › RAIDS).",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Être présent à la chute du Jardinier, gardien de la Serre d'Avant, dans le raid de clan de l'Horloger (récompense récupérée dans CLANS › RAIDS).",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Être présent à la chute du Pèlerin, gardien des Ruines d'Aethra, dans le raid de clan de l'Horloger (récompense récupérée dans CLANS › RAIDS).",
    "where": [
     "data/achievements/achievements.json"
    ]

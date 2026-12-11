@@ -32,6 +32,8 @@ struct AchievementCondition {
     /// `planet` also narrows levels_no_death, levels_full_collect and levels_all_secrets to
     /// that planet's levels (2.24).
     std::string level, planet, boss, power, variant;
+    /// « raid_reward »: the raid it comes from (« horloger »; empty for Asterion's, the first raid).
+    std::string raid;
     std::vector<std::string> planets;
     int64_t count = 1;
     int medal = 0;

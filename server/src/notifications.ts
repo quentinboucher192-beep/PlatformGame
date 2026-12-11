@@ -244,6 +244,9 @@ function raidSentence(d: Record<string, unknown>, who: string, count: number): s
         // 2.81 (raidHeart.ts), §43: « Le Balancier », watched together by the clans present at the fall.
         case "heart_film":
             return `Asterion est tombé — regarder le film avec votre clan : « Le Balancier » (${raid})`;
+        // Raid 2 « L'Horloger » (raidHorlogerGrants.ts): l'Innommé pushed back (its shared fall validated), told once.
+        case "innomme_pushed":
+            return `L'Innommé est repoussé ! Tous les groupes l'ont renvoyé derrière la montre (${raid}) : vos récompenses vous attendent`;
         // 2.69 (raidWorld.ts): the official result of a world event, a suspension, a catch-up session.
         case "results": {
             const outcome = d.outcome === "vaincu" ? "Asterion est tombé" : "Asterion a survécu";

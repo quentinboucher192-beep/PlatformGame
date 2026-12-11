@@ -964,6 +964,9 @@
   "sprites/fx/cosmetic_soft.png": {
    "ui/screens/CosmeticFx.cpp": 1
   },
+  "sprites/fx/horloger_carillon.png": {
+   "ui/screens/CosmeticFx.cpp": 3
+  },
   "sprites/objects/bounce_pad.png": {
    "game/levels/ObjectTypes.cpp": 1
   },
@@ -1271,6 +1274,9 @@
   },
   "ui/raids/dome/ciel.png": {
    "ui/screens/DomeArt.cpp": 2
+  },
+  "ui/raids/dome/horloger_badges.png": {
+   "ui/screens/ProfileBadgesUi.cpp": 1
   },
   "ui/raids/dome/rayons.png": {
    "ui/screens/DomeArt.cpp": 2

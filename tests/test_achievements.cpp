@@ -559,9 +559,9 @@ TEST_CASE("collection (2.24): every reward can be won and is drawn") {
         {"trail", {"none", "stardust", "comet", "aurora", "eclipse", "flame", "prism", "runes", "month_comet", "ashes", "debris", "bubbles", "feathers",
                    "souls", "gears"}},
         {"frame", {"simple", "bronze", "silver", "gold", "platinum", "constellation", "emerald", "orbit", "nebula", "laurels", "crown", "scales", "runic",
-                   "tentacles", "plumage", "ossuary", "cogs", "asterion_heart"}},
+                   "tentacles", "plumage", "ossuary", "cogs", "asterion_heart", "horloger_cadran"}},
         {"victory", {"classic", "fireworks", "starfall", "supernova", "vortex", "borealis", "corona", "fire_streak", "dragon_breath", "quake", "tidal_wave",
-                     "rebirth", "candles", "foundry", "asterion_supernova"}}};
+                     "rebirth", "candles", "foundry", "asterion_supernova", "horloger_carillon"}}};
     std::map<std::string, int> perCategory, defaults;
     std::set<int> thresholds;
     for (const CosmeticItem& it : c.items()) {
@@ -579,7 +579,7 @@ TEST_CASE("collection (2.24): every reward can be won and is drawn") {
             CHECK(it.stars == 0);
         } else if (!it.raid.empty()) {
             // 2.68: a reward of the clan raids (claimed from Cosmic Online), never a milestone of the stars.
-            CHECK(it.raid == "asterion");
+            CHECK((it.raid == "asterion" || it.raid == "horloger"));  // raid 2: « L'Horloger »
             CHECK(it.stars == 0);
             CHECK(cosmeticThreshold(it, total) == -1);
         } else if (!it.souvenir.empty()) {

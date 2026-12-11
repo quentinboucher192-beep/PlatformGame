@@ -761,6 +761,40 @@ void drawAvatarFrame(Renderer& r, Vec2 center, float radius, const std::string& 
         r.drawGlow(star, 10.0f * scale * beat, Color{255, 210, 122, 160});
         if (g_cosmeticTextures) drawSheetFrame(r, "sprites/fx/asterion_supernova.png", 1, 12, star, 22.0f * scale * beat, false, 255);
         else r.fillCircle(star, 4.0f * scale * beat, Color{255, 236, 190, 255});
+    } else if (look == "horloger_cadran") {
+        // Raid 2, « Cadran des six mondes » (the profile decor of the top contributors when l'Innommé was pushed back): a
+        // brass dial round the avatar, the six worlds' lights at their hours (2 to 12) lit in turn, its two hands going
+        // round, the carillon's bell on top (the first frame of its generated sheet), within kAvatarFrameMargin.
+        static const Color kWorlds[6] = {{63, 168, 90, 255}, {128, 200, 242, 255}, {224, 112, 30, 255}, {138, 82, 200, 255}, {154, 160, 174, 255}, {232, 212, 154, 255}};
+        r.drawGlow(center, radius + 16 * scale, Color{255, 210, 122, 80});
+        ring(main + 1.5f * scale, 7, Color{58, 42, 16, 255});
+        ring(main + 1.5f * scale, 5, Color{201, 162, 74, 255});
+        shine(main + 1.5f * scale, Color{255, 236, 190, 230});
+        for (int i = 0; i < 12; ++i) {  // its ticks
+            const float a = kFxPi * 2.0f * static_cast<float>(i) / 12.0f;
+            const Vec2 d{std::sin(a), -std::cos(a)};
+            r.drawLine(center + d * (main - 1.0f * scale), center + d * (main + (i % 3 == 0 ? 4.5f : 3.0f) * scale), Color{58, 42, 16, 255},
+                       (i % 3 == 0 ? 1.6f : 1.0f) * scale);
+        }
+        for (int k = 0; k < 6; ++k) {  // the six worlds at their hours, lit one after the other
+            const float a = kFxPi * 2.0f * static_cast<float>(2 * (k + 1)) / 12.0f;
+            const Vec2 p = center + Vec2{std::sin(a), -std::cos(a)} * (main + 1.5f * scale);
+            float lit = std::fabs(std::fmod(time * 0.4f, 1.0f) - static_cast<float>(k) / 6.0f);
+            lit = std::max(0.0f, 1.0f - std::min(lit, 1.0f - lit) * 6.0f);
+            r.fillCircle(p, 2.6f * scale, Color{40, 30, 14, 255});
+            r.fillCircle(p, 1.9f * scale, mix(kWorlds[k], Color{255, 255, 255, 255}, 0.35f * lit));
+            if (lit > 0.0f) r.drawGlow(p, (3.0f + 5.0f * lit) * scale, kWorlds[k].withAlpha(static_cast<uint8_t>(70 + 150 * lit)));
+        }
+        for (int h = 0; h < 2; ++h) {  // its two hands, going round over the ring
+            const float a = time * (h == 0 ? 0.25f : 1.5f);
+            const Vec2 d{std::sin(a), -std::cos(a)};
+            r.drawLine(center + d * (main - 3.0f * scale), center + d * (main + 5.5f * scale), Color{255, 236, 190, 230}, (h == 0 ? 2.2f : 1.4f) * scale,
+                       BlendMode::Additive);
+        }
+        const Vec2 bell{center.x, center.y - main - 6.0f * scale};
+        r.drawGlow(bell, 9.0f * scale, Color{255, 214, 122, 140});
+        if (g_cosmeticTextures) drawSheetFrame(r, "sprites/fx/horloger_carillon.png", 0, 12, bell, 20.0f * scale, false, 255);
+        else r.fillCircle(bell, 4.0f * scale, Color{233, 196, 106, 255});
     } else {
         ring(radius + 1.5f * scale, 3, Color{57, 240, 216, 255});
     }
@@ -1042,6 +1076,42 @@ void drawVictoryFx(Renderer& r, const std::string& look, Vec2 at, float t, bool 
             }
         }
         drawSheetFrame(r, "sprites/fx/asterion_supernova.png", frame, 12, c, cv.len(150.0f), world, static_cast<uint8_t>(255 * fade));
+    } else if (look == "horloger_carillon") {
+        // Raid 2, « Carillon des six mondes » (a reward of l'Innommé pushed back): six brass bells over the portal ring one
+        // after the other, each with its world's colour (2 to 12 o'clock), then the dial opens in a sheaf of golden hands
+        // (its generated sheet, 12 frames: 6 of the bell, 6 of the burst), the light beyond them drawn here.
+        static const Color kWorlds[6] = {{63, 168, 90, 255}, {128, 200, 242, 255}, {224, 112, 30, 255}, {138, 82, 200, 255}, {154, 160, 174, 255}, {232, 212, 154, 255}};
+        const Vec2 c = cv.off(at, {0, -52});
+        const float burstAt = 0.95f;
+        const float bellsFade = std::clamp(1.0f - (t - burstAt) / 0.35f, 0.0f, 1.0f);
+        for (int i = 0; i < 6; ++i) {
+            const float a = kFxPi * (1.08f + 0.84f * static_cast<float>(i) / 5.0f);  // an arc over the portal, left to right
+            const Vec2 p = cv.off(c, {std::cos(a) * 70.0f, std::sin(a) * 34.0f + 14.0f});
+            const float ti = t - 0.12f * static_cast<float>(i);
+            if (ti < 0.0f || bellsFade <= 0.0f) continue;
+            const float in = std::clamp(ti / 0.12f, 0.0f, 1.0f);
+            if (ti < 0.6f) cv.ring(p, 10.0f + 46.0f * ti, 2.0f, kWorlds[i].withAlpha(static_cast<uint8_t>(210 * (1.0f - ti / 0.6f) * fade * bellsFade)));
+            cv.glow(p, 16.0f, kWorlds[i].withAlpha(static_cast<uint8_t>(110 * in * fade * bellsFade)));
+            const int frame = 1 + static_cast<int>(ti / 0.14f) % 5;  // swinging (frames 1 to 5)
+            drawSheetFrame(r, "sprites/fx/horloger_carillon.png", frame, 12, p, cv.len(44.0f), world, static_cast<uint8_t>(255 * in * fade * bellsFade));
+        }
+        const float tb = t - burstAt;
+        if (tb >= 0.0f) {
+            static const float kDur[6] = {0.1f, 0.12f, 0.14f, 0.16f, 0.2f, 0.3f};
+            int frame = 0;
+            float acc = 0.0f;
+            while (frame < 5 && tb >= acc + kDur[frame]) acc += kDur[frame++];
+            const float burst = std::clamp(tb / 1.2f, 0.0f, 1.0f);
+            cv.glow(c, 50.0f + 160.0f * burst, Color{255, 230, 170, static_cast<uint8_t>(190 * (1.0f - burst) * fade)});
+            cv.ring(c, 24.0f + 200.0f * (1.0f - std::exp(-2.4f * burst)), 5.0f, Color{255, 210, 122, static_cast<uint8_t>(220 * (1.0f - burst) * fade)});
+            for (int i = 0; i < 6; ++i) {  // the six worlds' colours carried out by the burst
+                const float a = kFxPi * 2.0f * static_cast<float>(2 * (i + 1)) / 12.0f;
+                const float d = 26.0f + 170.0f * burst;
+                cv.dot(cv.off(c, {std::sin(a) * d, -std::cos(a) * d}), 3.0f * (1.0f - burst) + 0.8f, kWorlds[i].withAlpha(static_cast<uint8_t>(230 * fade)),
+                       BlendMode::Additive);
+            }
+            drawSheetFrame(r, "sprites/fx/horloger_carillon.png", 6 + frame, 12, c, cv.len(150.0f), world, static_cast<uint8_t>(255 * fade));
+        }
     } else if (look == "fireworks") {
         const Vec2 offs[3] = {{-46, -72}, {38, -96}, {4, -54}};
         const Color cols[3] = {{255, 118, 150, 255}, {255, 214, 90, 255}, {110, 214, 255, 255}};

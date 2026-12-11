@@ -272,8 +272,30 @@ TEST_CASE("raid sheets: every gigaboss has its sheet, from real data, with phase
         badges += r.kind == "badge" ? 1 : 0;
         titles += r.kind == "title" ? 1 : 0;
     }
-    CHECK(badges == 8 && titles >= 3);  // the badges of its seven gigaboss, and its heart's
+    CHECK(badges == 8 && titles >= 3);  // the badges of its seven gigaboss, and its heart's (never « L'Horloger »'s)
+    for (const raid::SheetReward& r : a.rewards) CHECK(r.id.find("horloger") == std::string::npos && r.id != "communaute_innomme");
     CHECK(!a.lore.empty() && !a.contributions.empty());
+    // 2.142.0: « L'Horloger » — a badge per guardian and the Innommé's, its rewards on its sheet, the raid's own apart.
+    std::set<std::string> horlogerBadges, onSheets;
+    for (const raid::GigabossSheet& g : s.others) {
+        if (g.raid != "horloger") continue;
+        CHECK(!g.rewards.empty() && g.rewards.front().kind == "badge" && g.rewards.front().id.rfind("communaute_", 0) == 0);
+        if (!g.rewards.empty()) horlogerBadges.insert(g.rewards.front().id);
+        for (const raid::SheetReward& r : g.rewards) {
+            CHECK(!r.name.empty() && !r.id.empty());
+            onSheets.insert(r.id);
+        }
+        if (g.id == "innomme") CHECK(g.rewards.size() == 3);  // its badge, the carillon, the frame (top 10)
+    }
+    if (!s.others.empty()) {
+        CHECK(horlogerBadges.size() == 7);
+        const auto it = s.raidRewards.find("horloger");
+        CHECK(it != s.raidRewards.end());
+        if (it != s.raidRewards.end()) {
+            CHECK(it->second.size() == 7);  // three titles, two suits, two clan titles
+            for (const raid::SheetReward& r : it->second) CHECK(!onSheets.count(r.id) && !r.name.empty() && r.kind != "badge");
+        }
+    }
 }
 
 TEST_CASE("raid sheets: open for a player who never met them, from the raid's screens too") {

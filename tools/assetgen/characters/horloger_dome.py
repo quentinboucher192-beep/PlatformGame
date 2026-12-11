@@ -36,6 +36,15 @@ at 215 from it, each of radius 52 (the game scales a unit to its screen).
 * animations/horloger_dome_faille.json (96 x 64, 48 frames): the rift over la Montée where l'Innommé waits, its arcs
   turning.
 
+The raid's rewards (docs/HORLOGER.md « Les récompenses de l'Horloger »), in the same brass:
+* animations/horloger_badges.json (ui/raids/dome/horloger_badges.png, 96 x 96): the medals of its seven badges, one frame
+  each, drawn by the profile's badges (ui/screens/ProfileBadgesUi.cpp): `jardinier` (the shears), `colosse` (the
+  hourglass), `forgeron` (the hammer), `pelerin` (the halo), `bibliothecaire` (the lantern), `sentinelle` (the hands), in
+  their world's colour, and `innomme` (« La Septième Aiguille »: a night face, the six worlds' lights, one long hand).
+* animations/horloger_carillon.json (sprites/fx/horloger_carillon.png, 96 x 96, 12 frames): the « Carillon des six
+  mondes » (a victory effect, ui/screens/CosmeticFx.cpp): a brass bell swinging and ringing (6 frames), then the dial
+  opening in a sheaf of golden hands (6 frames). Its first frame also crowns the frame « Cadran des six mondes ».
+
 Deterministic (no randomness, no clock): `--check` renders twice and compares with the files on disk
 (tests/test_horloger_dome.cpp); `--review out.png` writes a labelled contact sheet (French).
 
@@ -588,6 +597,251 @@ def faille(f):
     return to_u8(img)
 
 
+# ============================================================================ the raid's rewards (96 x 96)
+M = 96
+WORLD_COLOURS = {"jardinier": "#3fa85a", "colosse": "#80c8f2", "forgeron": "#e0701e", "pelerin": "#8a52c8",
+                 "bibliothecaire": "#9aa0ae", "sentinelle": "#e8d49a"}
+BADGES = ["jardinier", "colosse", "forgeron", "pelerin", "bibliothecaire", "sentinelle", "innomme"]
+CREAM = "#fff3d6"
+NIGHT = "#1a1b3a"
+VIOLET = "#b48cff"
+
+
+def medal_frame():
+    return frame(M, M, 1.0, M / 2, M / 2)
+
+
+def rot(x, y, a):
+    """The coordinates turned by -a (a shape drawn upright then turned clockwise by a on the screen)."""
+    c, s_ = math.cos(a), math.sin(a)
+    return x * c + y * s_, -x * s_ + y * c
+
+
+def seg_sd(x, y, ax, ay, bx, by, w):
+    """Signed distance to a segment `w` units wide (round ends)."""
+    ex, ey = bx - ax, by - ay
+    t = np.clip(((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey), 0.0, 1.0)
+    return np.hypot(x - ax - t * ex, y - ay - t * ey) - w * 0.5
+
+
+def mix_hex(a, b, t):
+    ca, cb = hexc(a), hexc(b)
+    return tuple(ca[k] + (cb[k] - ca[k]) * t for k in range(3))
+
+
+def inked(img, sd, fill, s=1.0, ink=1.4):
+    """A shape with its dark outline (the medals' ink), then its fill (a colour or h x w x 3)."""
+    paint(img, cov(sd - ink, s), hexc(INK))
+    paint(img, cov(sd, s), fill)
+
+
+def medal(face_top, face_bottom, night=False):
+    """The brass bezel (radius 46), the face in two colours (top left light), its ticks and inner ring."""
+    x, y = medal_frame()
+    r = np.hypot(x, y)
+    img = blank(M, M)
+    paint(img, cov(r - 47.0, 1.0), hexc(INK))
+    paint(img, cov(r - 45.5, 1.0), brass_diag(x, y, 46.0) if not night else ramp((x + y + 92.0) / 184.0, [(0.0, "#c9b27a"), (1.0, "#4a3a22")]))
+    paint(img, cov(ring_sd(r, 44.0, 1.0), 1.0) * np.clip(-(x + y) / 60.0, 0.0, 1.0) * 0.7, WHITE)  # the light on its rim
+    paint(img, cov(r - 39.0, 1.0), hexc(INK))
+    t = np.clip((x + y + 76.0) / 152.0, 0.0, 1.0)[..., None]
+    top, bottom = np.asarray(hexc(face_top)), np.asarray(hexc(face_bottom))
+    paint(img, cov(r - 38.0, 1.0), top * (1.0 - t) + bottom * t)
+    for k in range(12):  # the hours on the bezel
+        a = k / 12.0 * TAU
+        paint(img, cov(np.hypot(x - math.sin(a) * 42.2, y + math.cos(a) * 42.2) - (1.5 if k % 3 == 0 else 0.9), 1.0), hexc(INK))
+    paint(img, cov(ring_sd(r, 34.5, 0.9), 1.0) * 0.45, hexc(CREAM) if not night else hexc(VIOLET))
+    return img, x, y, r
+
+
+def badge_face(name):
+    col = WORLD_COLOURS[name]
+    return mix_hex(col, "#ffffff", 0.25), mix_hex(col, "#000000", 0.55)
+
+
+def to_hex(c):
+    return "#%02x%02x%02x" % tuple(int(round(v * 255)) for v in c)
+
+
+def emblem_jardinier(img, x, y):
+    """Le Jardinier: his shears, open, their rings below."""
+    steel = ramp((x + y + 30.0) / 60.0, [(0.0, "#ffffff"), (1.0, "#b8c2c8")])
+    for side in (-1, 1):
+        a = 0.42 * side
+        bx, by = rot(x, y - 2.0, a)
+        blade = convex_sd(bx, by, [(-4.0, 3.0), (0.0, -31.0), (4.0, 3.0)])
+        inked(img, blade, steel)
+        hx, hy = math.sin(-a) * 16.0, 2.0 + math.cos(a) * 16.0
+        inked(img, seg_sd(x, y, 0.0, 2.0, -hx * 0.75, hy - 3.0, 3.4), hexc("#c9a24a"))
+        inked(img, ring_sd(np.hypot(x + hx, y - hy), 6.0, 3.2), hexc("#e9c46a"))
+    inked(img, np.hypot(x, y - 2.0) - 3.0, hexc("#e9c46a"))
+    paint(img, cov(np.hypot(x + 0.8, y - 1.2) - 1.0, 1.0) * 0.8, WHITE)
+    paint(img, cov(np.hypot(x - 14.0, y + 16.0) - 3.0, 1.0), hexc("#8fe39b"))  # a leaf cut
+    paint(img, cov(np.hypot(x - 14.0, y + 16.0) - 3.0, 1.0) * cov(np.abs(x - y - 30.0) - 0.4, 1.0), hexc("#2c6a3a"))
+
+
+def emblem_colosse(img, x, y):
+    """Le Colosse de givre: an hourglass of ice, its sand falling."""
+    glass = np.minimum(convex_sd(x, y, [(-15.0, -19.0), (15.0, -19.0), (0.0, 0.0)]), convex_sd(x, y, [(0.0, 0.0), (15.0, 19.0), (-15.0, 19.0)]))
+    glass = np.minimum(glass, np.hypot(x, y) - 2.2)
+    inked(img, glass, ramp((x + y + 30.0) / 60.0, [(0.0, "#f2fbff"), (1.0, "#8ccfee")]))
+    paint(img, cov(np.maximum(glass + 1.8, 9.0 - y), 1.0), hexc("#e9c46a"))
+    paint(img, cov(np.maximum(glass + 1.8, np.maximum(y + 9.0, -14.0 - y)), 1.0), hexc("#e9c46a"))
+    paint(img, cov(np.maximum(np.abs(x) - 0.7, np.abs(y - 4.0) - 5.0), 1.0), hexc("#e9c46a"))
+    for yy in (-22.0, 22.0):
+        inked(img, rrect_sd(x, y - yy, 19.0, 2.8, 1.2), brass_diag(x, y - yy, 19.0))
+    for xx in (-18.0, 18.0):
+        inked(img, seg_sd(x, y, xx, -20.0, xx, 20.0, 2.4), hexc("#c9a24a"), ink=1.0)
+    paint(img, cov(seg_sd(x, y, -9.0, -14.0, -4.0, -6.0, 1.4), 1.0) * 0.8, WHITE)
+
+
+def emblem_forgeron(img, x, y):
+    """Le Forgeron-fourneau: his hammer, its head hot."""
+    a = -0.55
+    hx, hy = rot(x - 2.0, y - 2.0, a)
+    inked(img, rrect_sd(hx, hy - 8.0, 3.4, 21.0, 1.6), ramp((hy + 20.0) / 40.0, [(0.0, "#e8cfa0"), (1.0, "#7a4a22")]))
+    head = rrect_sd(hx, hy + 16.0, 16.0, 7.5, 2.0)
+    inked(img, head, ramp((hx + 16.0) / 32.0, [(0.0, "#cfd6de"), (0.55, "#7c8794"), (1.0, "#ff8a3d")]))
+    paint(img, cov(np.maximum(head + 1.5, -(hx - 9.0)), 1.0) * 0.85, hexc("#ffb36a"))
+    paint(img, cov(np.maximum(np.abs(hy + 19.5) - 0.8, np.abs(hx + 2.0) - 11.0), 1.0) * 0.7, WHITE)
+    for k, (ex, ey, er) in enumerate(((19.0, -20.0, 2.0), (24.0, -12.0, 1.4), (14.0, -27.0, 1.2))):
+        paint(img, np.exp(-(np.hypot(x - ex, y - ey) / (er * 2.2)) ** 2) * 0.7, hexc("#ffb36a"))
+        paint(img, cov(np.hypot(x - ex, y - ey) - er, 1.0), hexc("#fff0c0"))
+
+
+def emblem_pelerin(img, x, y):
+    """Le Pèlerin: his halo over a hooded head."""
+    q = np.hypot(x / 20.0, (y + 13.0) / 7.0)
+    halo = np.abs(q - 1.0) * 7.0 - 1.8
+    hood = (np.hypot(x / 12.0, (y - 9.0) / 16.0) - 1.0) * 12.0
+    hood = np.maximum(hood, y - 22.0)
+    inked(img, hood, ramp((x + y + 20.0) / 50.0, [(0.0, "#e8dcff"), (1.0, "#6a3ea0")]))
+    paint(img, cov((np.hypot(x / 7.0, (y - 9.0) / 9.0) - 1.0) * 7.0, 1.0), hexc("#2a1640"))  # the hood's dark
+    paint(img, cov(np.hypot(x - 2.5, y - 8.0) - 1.4, 1.0), hexc("#ffe6a0"))
+    paint(img, cov(np.hypot(x + 2.5, y - 8.0) - 1.4, 1.0), hexc("#ffe6a0"))
+    paint(img, np.exp(-((q - 1.0) * 3.0) ** 2) * 0.5, hexc("#fff2c0"))
+    inked(img, halo, ramp((x + 20.0) / 40.0, [(0.0, "#fffbe8"), (1.0, "#e9c46a")]), ink=1.1)
+    for k in range(5):
+        a = math.pi * (1.15 + 0.175 * k)
+        ox, oy = math.cos(a), math.sin(a)
+        paint(img, cov(seg_sd(x, y, ox * 23.0, oy * 9.0 - 13.0, ox * 30.0, oy * 13.0 - 13.0, 1.6), 1.0) * 0.85, hexc("#fff2c0"))
+
+
+def emblem_bibliothecaire(img, x, y):
+    """Le Bibliothécaire: his lantern, lit."""
+    paint(img, np.exp(-(np.hypot(x, y - 2.0) / 16.0) ** 2) * 0.55, hexc("#ffe6a0"))
+    inked(img, ring_sd(np.hypot(x, y + 22.0), 4.2, 2.0), hexc("#c9a24a"), ink=1.0)
+    inked(img, convex_sd(x, y, [(-8.0, -17.0), (8.0, -17.0), (12.0, -11.0), (-12.0, -11.0)]), brass_diag(x, y + 14.0, 12.0))
+    body = rrect_sd(x, y - 2.0, 10.0, 12.5, 2.5)
+    inked(img, body, ramp((y + 10.0) / 24.0, [(0.0, "#fff8e0"), (1.0, "#ffcf70")]))
+    flame = (np.hypot(x / 3.6, (y - 3.0) / 6.5) - 1.0) * 3.6
+    paint(img, cov(flame, 1.0), hexc("#ff9a3d"))
+    paint(img, cov((np.hypot(x / 1.8, (y - 4.5) / 3.5) - 1.0) * 1.8, 1.0), hexc("#ffffff"))
+    for xx in (-10.0, 0.0, 10.0):
+        paint(img, cov(np.maximum(np.abs(x - xx) - (1.2 if xx else 0.6), np.abs(y - 2.0) - 12.5), 1.0), hexc("#8a6a2a"))
+    inked(img, rrect_sd(x, y - 14.0, 12.5, 2.6, 1.0), brass_diag(x, y - 14.0, 12.5))
+
+
+def emblem_sentinelle(img, x, y):
+    """La Sentinelle: the hands of the central dial."""
+    r = np.hypot(x, y)
+    inked(img, ring_sd(r, 25.0, 2.6), hexc(CREAM), ink=1.0)
+    for k in range(12):
+        a = k / 12.0 * TAU
+        l0 = 19.5 if k % 3 == 0 else 21.5
+        paint(img, cov(seg_sd(x, y, math.sin(a) * l0, -math.cos(a) * l0, math.sin(a) * 23.0, -math.cos(a) * 23.0, 1.6 if k % 3 == 0 else 1.0), 1.0),
+              hexc(CREAM))
+    gold = ramp((x + y + 30.0) / 60.0, [(0.0, "#fff3c8"), (1.0, "#c9a24a")])
+    inked(img, np.minimum(seg_sd(x, y, 0.0, 3.0, 0.0, -15.0, 4.6), convex_sd(x, y, [(-3.6, -14.0), (0.0, -20.0), (3.6, -14.0)])), gold, ink=1.2)
+    inked(img, seg_sd(x, y, -2.0, 0.9, 19.0, 8.5, 3.0), gold, ink=1.2)
+    inked(img, r - 3.4, hexc("#e9c46a"), ink=1.0)
+    paint(img, cov(np.hypot(x + 0.8, y + 0.8) - 1.0, 1.0) * 0.8, WHITE)
+
+
+def emblem_innomme(img, x, y):
+    """L'Innommé pushed back, « La Septième Aiguille »: the lights of the six worlds at their hours, one long hand of light
+    over a broken halo, the night of the dark behind the worlds."""
+    r = np.hypot(x, y)
+    paint(img, np.exp(-(r / 20.0) ** 2) * 0.35, hexc(VIOLET))
+    halo = np.maximum(ring_sd(r, 13.0, 2.2), np.maximum(-wedge_sd(x, y, 0.5, 0.5), -wedge_sd(x, y, 3.6, 0.4)))  # broken twice
+    paint(img, cov(halo, 1.0) * 0.9, hexc("#e6dcff"))
+    for k, name in enumerate(["sentinelle", "jardinier", "colosse", "forgeron", "pelerin", "bibliothecaire"]):
+        a = (k * 2) / 12.0 * TAU  # 12, 2, 4, 6, 8, 10 o'clock
+        px, py = math.sin(a) * 28.0, -math.cos(a) * 28.0
+        paint(img, np.exp(-(np.hypot(x - px, y - py) / 6.0) ** 2) * 0.6, hexc(WORLD_COLOURS[name]))
+        inked(img, np.hypot(x - px, y - py) - 3.4, hexc(WORLD_COLOURS[name]), ink=1.0)
+    hx, hy = rot(x, y, TAU / 12.0)  # the seventh hand, at one o'clock: between the Cadran's hour and the Serre's
+    hand = np.minimum(seg_sd(hx, hy, 0.0, 8.0, 0.0, -24.0, 3.2), convex_sd(hx, hy, [(-3.4, -23.0), (0.0, -33.0), (3.4, -23.0)]))
+    inked(img, hand, ramp((-hy + 8.0) / 42.0, [(0.0, "#e6dcff"), (1.0, "#ffffff")]), ink=1.2)
+    inked(img, r - 3.6, hexc(VIOLET), ink=1.0)
+    paint(img, cov(r - 1.4, 1.0), WHITE)
+
+
+EMBLEMS = {"jardinier": emblem_jardinier, "colosse": emblem_colosse, "forgeron": emblem_forgeron, "pelerin": emblem_pelerin,
+           "bibliothecaire": emblem_bibliothecaire, "sentinelle": emblem_sentinelle, "innomme": emblem_innomme}
+
+
+def badge(name):
+    if name == "innomme":
+        img, x, y, _ = medal("#2c2e5a", NIGHT, night=True)
+    else:
+        top, bottom = badge_face(name)
+        img, x, y, _ = medal(to_hex(top), to_hex(bottom))
+    EMBLEMS[name](img, x, y)
+    return to_u8(img)
+
+
+def bell(img, x, y, swing, glow=0.0):
+    """The carillon's brass bell hung at (0, -26), turned by `swing` (radians), its mouth lit by `glow`."""
+    bx, by = rot(x, y + 26.0, swing)
+    by = by - 26.0
+    inked(img, ring_sd(np.hypot(bx, by + 27.0), 3.6, 1.8), hexc("#c9a24a"), ink=1.0)
+    body = np.minimum((np.hypot(bx, by + 10.0) - 11.0), convex_sd(bx, by, [(-11.0, -10.0), (11.0, -10.0), (16.0, 8.0), (-16.0, 8.0)]))
+    inked(img, body, ramp((bx + by + 30.0) / 50.0, BRASS_STOPS))
+    inked(img, rrect_sd(bx, by - 9.5, 17.5, 2.6, 1.2), brass_diag(bx, by - 9.5, 17.5))
+    paint(img, cov(seg_sd(bx, by, -6.0, -17.0, -10.0, 4.0, 1.6), 1.0) * 0.6, WHITE)
+    inked(img, np.hypot(bx, by - 14.0) - 3.0, hexc("#6b4a1e"), ink=1.0)
+    if glow > 0.0:
+        paint(img, np.exp(-(np.hypot(bx, by - 12.0) / 10.0) ** 2) * glow, hexc("#fff2c0"))
+
+
+def carillon(k):
+    """Frame k of the « Carillon des six mondes »: 0-5 the bell swinging and ringing, 6-11 the dial opening."""
+    x, y = medal_frame()
+    r = np.hypot(x, y)
+    img = blank(M, M)
+    if k < 6:
+        swing = [0.0, 0.32, 0.18, -0.3, -0.12, 0.22][k]
+        if k > 0:  # the sound: rings out of its mouth
+            for j, rr in enumerate((12.0 + 3.5 * k, 20.0 + 3.5 * k)):  # within the frame (the farthest 39.5 px from its centre)
+                paint(img, cov(ring_sd(np.hypot(x, y - 2.0), rr, 1.8), 1.0) * (0.75 - 0.25 * j) * np.clip((y + 4.0) / 20.0, 0.0, 1.0), hexc("#fff2c0"))
+        bell(img, x, y, swing, 0.0 if k == 0 else 0.5)
+        return to_u8(img)
+    t = (k - 6) / 6.0
+    a_all = (1.0 - t) ** 0.6
+    paint(img, cov(ring_sd(r, 8.0 + 34.0 * t, 3.0 * (1.0 - t) + 1.0), 1.0) * a_all, hexc("#ffd27a"))
+    paint(img, cov(ring_sd(r, 4.0 + 22.0 * t, 1.6), 1.0) * a_all, hexc(VIOLET))
+    if k < 8:
+        paint(img, cov(r - (12.0 - 4.0 * (k - 6)), 1.0), hexc("#fff8e0"))
+    for j in range(12):  # the sheaf of golden hands
+        a = j / 12.0 * TAU + 0.13
+        d0, d1 = 6.0 + 26.0 * t, 16.0 + 30.0 * t
+        ax, ay = math.sin(a), -math.cos(a)
+        hand = np.minimum(seg_sd(x, y, ax * d0, ay * d0, ax * d1, ay * d1, 2.4),
+                          convex_sd(*rot(x - ax * d1, y - ay * d1, a), [(-2.6, 1.0), (0.0, -5.0), (2.6, 1.0)]))
+        paint(img, cov(hand, 1.0) * a_all, hexc("#ffe08a"))
+    return to_u8(img)
+
+
+def reward_sheets():
+    """[(name, folder, frame w, frame h, pivot, [(clip, frames, kw)], columns)]: the rewards' medals and effect."""
+    medals = [(n, [badge(n)], {"fps": 1}) for n in BADGES]
+    bells = [("burst", [carillon(k) for k in range(12)],
+              {"durations": [0.14, 0.14, 0.14, 0.14, 0.14, 0.14, 0.1, 0.12, 0.14, 0.16, 0.2, 0.3], "loop": False})]
+    return [("horloger_badges", "ui/raids/dome", M, M, [M // 2, M // 2], medals, len(BADGES)),
+            ("horloger_carillon", "sprites/fx", M, M, [M // 2, M // 2], bells, 12)]
+
+
 # ============================================================================ the sheets
 def sheets():
     """[(name, frame w, frame h, pivot, [(clip, frames, kw)], columns)]."""
@@ -622,6 +876,7 @@ def packed():
     if "s" not in _CACHE:
         _CACHE["s"] = [(name, fw, fh, pivot, kit.pack(clips, fw, fh, columns)) for name, fw, fh, pivot, clips, columns in sheets()]
         _CACHE["t"] = [(name, fn()) for name, fn in TEXTURES]
+        _CACHE["r"] = [(name, folder, fw, fh, pivot, kit.pack(clips, fw, fh, columns)) for name, folder, fw, fh, pivot, clips, columns in reward_sheets()]
     return _CACHE["s"], _CACHE["t"]
 
 
@@ -632,6 +887,8 @@ def outputs():
         out += kit.sheet_entry(name, img, meta, fw, fh, pivot, folder=FOLDER)
     for name, img in textures:
         out.append(("%s/%s.png" % (FOLDER, name), kit.png(img)))
+    for name, folder, fw, fh, pivot, (img, meta) in _CACHE["r"]:  # the raid's rewards
+        out += kit.sheet_entry(name, img, meta, fw, fh, pivot, folder=folder)
     return out
 
 
@@ -664,6 +921,11 @@ def review(path):
         if im.width > 512:
             im = im.resize((512, 512), Image.LANCZOS)
         parts.append(("Texture : %s" % name, im))
+    rtitles = {"horloger_badges": "Badges (96x96) : Jardinier, Colosse, Forgeron, Pèlerin, Bibliothécaire, Sentinelle, Innommé",
+               "horloger_carillon": "Carillon des six mondes (96x96, 12 images) : la cloche, puis le cadran qui s'ouvre"}
+    for name, folder, fw, fh, pivot, (img, meta) in _CACHE["r"]:
+        im = Image.fromarray(img, "RGBA")
+        parts.append((rtitles[name], im.resize((im.width * 2, im.height * 2), Image.NEAREST) if im.width <= 800 else im))
     w = max(im.width for _, im in parts) + 16
     h = sum(im.height + 30 for _, im in parts) + 8
     sheet = Image.new("RGBA", (w, h), (30, 34, 52, 255))

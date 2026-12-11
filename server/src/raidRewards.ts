@@ -18,8 +18,11 @@ import { RULES, rateLimit } from "./ratelimit";
 import { Validator } from "./validate";
 import { WORLD_REWARDS } from "./raidWorldRewards";
 import { HEART_REWARDS } from "./raidHeartRewards";
+import { HORLOGER_BADGES, HORLOGER_EQUIVALENT, HORLOGER_REWARDS } from "./raidHorlogerRewards";
 import { grantEndedHeartTops, grantHeartTop, heartStatusOf } from "./raidHeart";
+import { grantEndedInnommeTops, grantInnommeTop } from "./raidHorlogerGrants";
 import { clanInstancesOf, doneOf, outcomeOf } from "./raidMap";
+import { HORLOGER_RAID } from "./raidHorlogerCatalog";
 
 /** One player's contributions (the numbers the games computed, tenths of health for the damage). */
 export interface Contribution {
@@ -169,6 +172,8 @@ export const RAID_REWARDS: Record<string, RaidReward> = {
     ...(WORLD_REWARDS as Record<string, RaidReward>),
     // 2.74 (phase 6): the rewards of the Cœur d'Asterion's fall (raidHeart.ts).
     ...(HEART_REWARDS as Record<string, RaidReward>),
+    // Raid 2 « L'Horloger » (raidHorlogerRewards.ts): the badge of each guardian and of l'Innommé, its titles, its suits.
+    ...(HORLOGER_REWARDS as Record<string, RaidReward>),
 };
 /** 2.69 (phase 4B): the badge of each gigaboss (raid_gigaboss_fights.boss), present at its fall. */
 export const GIGABOSS_BADGES: Record<string, string> = {
@@ -180,6 +185,8 @@ export const GIGABOSS_BADGES: Record<string, string> = {
     Dreadfang: "dreadfang_badge",
     Heartbreaker: "heartbreaker_badge",
     "Cœur d'Asterion": "coeur_badge", // 2.74 (phase 6): present at its (shared) fall
+    // Raid 2 « L'Horloger »: each guardian and l'Innommé (present at its fall, the shared fall written by the server).
+    ...HORLOGER_BADGES,
 };
 export const PARTICIPATION_TICKS = 5 * 60 * 120;
 export const PERFORMANCE_SCORE = 1500;
@@ -194,6 +201,8 @@ export const RAID_ACHIEVEMENTS: Record<string, string> = {
     communaute_dreadfang: "dreadfang_badge",
     communaute_heartbreaker: "heartbreaker_badge",
     communaute_coeur: "coeur_badge", // 2.74 (phase 6)
+    // Raid 2 « L'Horloger »: the badges of its guardians and of l'Innommé.
+    ...Object.fromEntries(Object.values(HORLOGER_REWARDS).filter((r) => r.kind === "badge").map((r) => [r.ref, r.id])),
 };
 
 /** The prefix of the challenge_id of a raid's items in player_won_rewards. */
@@ -217,25 +226,53 @@ async function totalsOf(db: D1Database, eventId: string, players?: string[]): Pr
     return rows.results;
 }
 
+/** The raid of an event (« asterion » when unknown: an older row). */
+async function raidOf(db: D1Database, eventId: string): Promise<string> {
+    const e = await db.prepare("SELECT raid FROM raid_events WHERE id = ?1").bind(eventId).first<{ raid: string | null }>();
+    return e?.raid || "asterion";
+}
+
+/**
+ * The reward an event of `raid` gives for one of Asterion's rules (participation, performance, top, the world event's
+ * suits and clan title): raid 2 « L'Horloger » has its own (raidHorlogerRewards.ts), the same rules.
+ */
+export function rewardFor(raid: string, asterionReward: string): string {
+    return raid === HORLOGER_RAID ? (HORLOGER_EQUIVALENT[asterionReward] ?? asterionReward) : asterionReward;
+}
+
+/**
+ * The fall of a gigaboss a contribution « present at its fall » counts for: its instance's fight accepted at phase 4 and,
+ * raid 2 « L'Horloger », its guardian's shared fall written by the server (horloger_boss_falls: the parts of every
+ * instance reached its health), never an instance's word alone.
+ */
+const FALLEN_SQL = `SELECT DISTINCT c.player_id, c.instance_id, f.boss, f.branch FROM raid_contributions c JOIN raid_gigaboss_fights f ON f.instance_id = c.instance_id
+     WHERE c.event_id = ?1 AND c.gigaboss = 1 AND f.phase = 4 AND c.player_id IS NOT NULL
+       AND (substr(f.branch, 1, 9) <> 'horloger_' OR EXISTS (SELECT 1 FROM horloger_boss_falls h WHERE h.event_id = c.event_id AND h.world = f.branch))`;
+
+/** The badge of the gigaboss of a fight (raid_gigaboss_fights.boss); a guardian of the Horloger only by its own badge. */
+export function badgeOfFight(boss: string, branch: string): string | null {
+    return GIGABOSS_BADGES[boss] ?? (branch.startsWith("horloger_") ? null : "pyroclast_badge");
+}
+
 /**
  * Grants what the validated results of an event give to `players` (all of them when omitted):
  * participation, the gigaboss's badge (a contribution « present at the fall » in an instance whose
- * fall was accepted), the performance. INSERT OR IGNORE on the unique key: idempotent.
+ * fall was accepted), the performance. INSERT OR IGNORE on the unique key: idempotent. Raid 2 « L'Horloger »: its own
+ * titles (rewardFor) and the badge of each guardian, its shared fall written by the server.
  */
 export async function grantFor(db: D1Database, eventId: string, players?: string[]): Promise<number> {
     const now = nowIso();
+    const raid = await raidOf(db, eventId);
     const totals = await totalsOf(db, eventId, players);
     const fallen = await db
-        .prepare(
-            `SELECT DISTINCT c.player_id, c.instance_id, f.boss FROM raid_contributions c JOIN raid_gigaboss_fights f ON f.instance_id = c.instance_id
-             WHERE c.event_id = ?1 AND c.gigaboss = 1 AND f.phase = 4 AND c.player_id IS NOT NULL ORDER BY c.instance_id`,
-        )
+        .prepare(`${FALLEN_SQL} ORDER BY c.instance_id`)
         .bind(eventId)
-        .all<{ player_id: string; instance_id: string; boss: string }>();
+        .all<{ player_id: string; instance_id: string; boss: string; branch: string }>();
     // 2.69 (phase 4B): the badge of the gigaboss whose fall each player saw (its first instance).
     const atFall = new Map<string, Map<string, string>>();
     for (const r of fallen.results) {
-        const badge = GIGABOSS_BADGES[r.boss] ?? "pyroclast_badge";
+        const badge = badgeOfFight(r.boss, r.branch ?? "");
+        if (!badge) continue;
         const mine = atFall.get(r.player_id) ?? new Map<string, string>();
         if (!mine.has(badge)) mine.set(badge, r.instance_id);
         atFall.set(r.player_id, mine);
@@ -247,24 +284,31 @@ export async function grantFor(db: D1Database, eventId: string, players?: string
                 .prepare("INSERT OR IGNORE INTO raid_reward_grants (player_id, reward, event_id, instance_id, reason, granted_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)")
                 .bind(player, reward, eventId, instance, RAID_REWARDS[reward]!.why, now),
         );
+    const participation = rewardFor(raid, "asterion_participation");
+    const performance = rewardFor(raid, "pyroclast_performance");
     for (const t of totals) {
-        if (t.ticks >= PARTICIPATION_TICKS) grant(t.player_id, "asterion_participation", null);
+        if (t.ticks >= PARTICIPATION_TICKS) grant(t.player_id, participation, null);
         for (const [badge, instance] of atFall.get(t.player_id) ?? []) grant(t.player_id, badge, instance);
-        if (scoreOf(t).total >= PERFORMANCE_SCORE) grant(t.player_id, "pyroclast_performance", null);
+        if (scoreOf(t).total >= PERFORMANCE_SCORE) grant(t.player_id, performance, null);
     }
     if (!stmts.length) return 0;
     const res = await db.batch(stmts);
     return res.reduce((n, r) => n + (r.meta.changes ?? 0), 0);
 }
 
-/** At the end of an event (the cron, or the first reading of its results after): the top of its ranking. */
+/**
+ * At the end of an event (the cron, or the first reading of its results after): the top of its ranking. Asterion: among
+ * the players present at Pyroclast's fall; L'Horloger: among those present at the validated fall of one of its guardians.
+ */
 export async function grantTop(db: D1Database, eventId: string): Promise<number> {
+    const raid = await raidOf(db, eventId);
+    const horloger = raid === HORLOGER_RAID;
     const totals = await totalsOf(db, eventId);
     const fallen = new Set(
         (
             await db
-                .prepare(
-                    "SELECT DISTINCT c.player_id FROM raid_contributions c JOIN raid_gigaboss_fights f ON f.instance_id = c.instance_id WHERE c.event_id = ?1 AND c.gigaboss = 1 AND f.phase = 4 AND f.boss = 'Pyroclast'",
+                .prepare(horloger ? `SELECT DISTINCT player_id FROM (${FALLEN_SQL} AND substr(f.branch, 1, 9) = 'horloger_')`
+                    : "SELECT DISTINCT c.player_id FROM raid_contributions c JOIN raid_gigaboss_fights f ON f.instance_id = c.instance_id WHERE c.event_id = ?1 AND c.gigaboss = 1 AND f.phase = 4 AND f.boss = 'Pyroclast'",
                 )
                 .bind(eventId)
                 .all<{ player_id: string }>()
@@ -275,22 +319,25 @@ export async function grantTop(db: D1Database, eventId: string): Promise<number>
         .map((t) => ({ id: t.player_id, score: scoreOf(t).total }))
         .sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : 1))
         .slice(0, TOP_PLAYERS);
-    const heart = await grantHeartTop(db, eventId); // 2.74 (phase 6): the decor of the heart's top 10, once
-    if (!top.length) return heart;
+    // 2.74 (phase 6): the decor of the heart's top 10, once; raid 2: the decor of l'Innommé's top 10, once.
+    const decor = horloger ? await grantInnommeTop(db, eventId) : await grantHeartTop(db, eventId);
+    if (!top.length) return decor;
     const now = nowIso();
+    const reward = rewardFor(raid, "pyroclast_top");
     const res = await db.batch(
         top.map((t) =>
             db
-                .prepare("INSERT OR IGNORE INTO raid_reward_grants (player_id, reward, event_id, instance_id, reason, granted_at) VALUES (?1, 'pyroclast_top', ?2, NULL, ?3, ?4)")
-                .bind(t.id, eventId, RAID_REWARDS.pyroclast_top!.why, now),
+                .prepare("INSERT OR IGNORE INTO raid_reward_grants (player_id, reward, event_id, instance_id, reason, granted_at) VALUES (?1, ?2, ?3, NULL, ?4, ?5)")
+                .bind(t.id, reward, eventId, RAID_REWARDS[reward]!.why, now),
         ),
     );
-    return heart + res.reduce((n, r) => n + (r.meta.changes ?? 0), 0);
+    return decor + res.reduce((n, r) => n + (r.meta.changes ?? 0), 0);
 }
 
 /** The ended events whose top was not granted yet (the cron of raids.ts). */
 export async function grantEndedTops(db: D1Database, now: string): Promise<number> {
     let n = 0;
+    const since = new Date(Date.parse(now) - 7 * 86400000).toISOString();
     try {
         const ended = await db
             .prepare(
@@ -300,13 +347,28 @@ export async function grantEndedTops(db: D1Database, now: string): Promise<numbe
                    AND EXISTS (SELECT 1 FROM raid_gigaboss_fights f WHERE f.event_id = e.id AND f.phase = 4 AND f.boss = 'Pyroclast')
                    AND NOT EXISTS (SELECT 1 FROM raid_reward_grants g WHERE g.event_id = e.id AND g.reward = 'pyroclast_top')`,
             )
-            .bind(now, new Date(Date.parse(now) - 7 * 86400000).toISOString())
+            .bind(now, since)
             .all<{ id: string }>();
         for (const e of ended.results) n += await grantTop(db, e.id);
     } catch {
         /* before migration 0143 */
     }
-    return n + (await grantEndedHeartTops(db, now)); // 2.74 (phase 6)
+    try {
+        // Raid 2 « L'Horloger »: an ended event with a guardian fallen (its shared fall written) and no top granted yet.
+        const ended = await db
+            .prepare(
+                `SELECT e.id FROM raid_events e
+                 WHERE e.raid = ?3 AND e.ends_at <= ?1 AND e.ends_at > ?2
+                   AND EXISTS (SELECT 1 FROM horloger_boss_falls h WHERE h.event_id = e.id)
+                   AND NOT EXISTS (SELECT 1 FROM raid_reward_grants g WHERE g.event_id = e.id AND g.reward = 'horloger_top')`,
+            )
+            .bind(now, since, HORLOGER_RAID)
+            .all<{ id: string }>();
+        for (const e of ended.results) n += await grantTop(db, e.id);
+    } catch {
+        /* before migration 0280 */
+    }
+    return n + (await grantEndedHeartTops(db, now)) + (await grantEndedInnommeTops(db, now)); // 2.74 (phase 6); raid 2
 }
 
 interface GrantRow {

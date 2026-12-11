@@ -192,8 +192,8 @@ Aucune meute d'ennemis hors d'une embuscade (vérifié à la génération) : ce 
 ## 5. Le serveur (`server/src/raidHorloger.ts`, `raidHorlogerCatalog.ts`, migration **0280**)
 
 * **Un type d'événement « horloger »** à côté d'Asterion (`RAIDS.horloger`) : il dure **deux heures** quel que soit son
-  format ; publié par un administrateur depuis la 2.135 (avant : `adminPublish` répondait `HORLOGER_NOT_READY`). Il ne
-  donne encore aucune récompense (« Pas encore de récompense pour ce raid. »).
+  format ; publié par un administrateur depuis la 2.135 (avant : `adminPublish` répondait `HORLOGER_NOT_READY`). Ses
+  récompenses (2.142) sont au [§ 26](#26-les-récompenses-de-lhorloger).
 * **Un état par monde** pour tout l'événement : un monde est une branche du format d'Asterion (`horloger_<monde>` : zones,
   liens, objectifs — ses embuscades, ses missions avec leur poids, son gardien), son état est l'ensemble de ses objectifs
   acceptés (`raid_branch_objectives`, branche = le monde), **le même pour toutes les instances de tous les clans** : une
@@ -599,8 +599,9 @@ CLANS › RAIDS › « Fiches de L'Horloger » (« FICHES DE L'HORLOGER » : ses
 suit son raid ») et STATISTIQUES › Boss (catégorie « RAID L'HORLOGER ») :
 son nom, ses phases, ses attaques dépliables avec leur exemple joué par le moteur, ses six mécanismes avec un schéma
 animé (le coin des cisailles, la graine et la liane, les ronces, les remontoirs, la sève, le cadran de l'heure folle),
-sa difficulté, ses statistiques (vie de 2 à 8 joueurs, phases, dégâts en cœurs, parties), « Où frapper ». Pas de badge :
-ses récompenses viendront avec son raid ; son combat d'essai ne compte pour rien.
+sa difficulté, ses statistiques (vie de 2 à 8 joueurs, phases, dégâts en cœurs, parties), « Où frapper ». Son badge
+(« Cisailles du Jardinier », 2.142) et les récompenses du raid sont au [§ 26](#26-les-récompenses-de-lhorloger) ; son
+combat d'essai ne compte pour rien.
 
 ### Les joueurs simulés (`game/raid/bots/TacticJardinier.cpp`)
 
@@ -2457,5 +2458,80 @@ l'Innommé, la révélation et l'apparition (§ « La Montée ») viennent aprè
 Tout est décrit dans [RAIDS.md § 51](RAIDS.md#51-entrer-dans-larène-dun-gigaboss--son-film-sa-transition-ses-portes-titan-20-horloger-4).
 `HORLOGER_REVISION` passe à 4 (`data/raids/horloger/horloger.json`, `server/src/raidHorloger.json`) ; `kSimulationVersion`,
 `kCoopSimulationVersion` et `kRankingGeneration` ne changent pas.
+
+## 26. Les récompenses de l'Horloger
+
+(2.142) Le raid a **ses propres récompenses**, les pendants de celles d'Asterion, dans le même système : accordées par le
+**serveur seul**, d'après les **résultats validés** (le consensus de chaque instance et les chutes partagées que le
+serveur écrit une seule fois, `horloger_boss_falls`), une fois par joueur, récompense et événement (`raid_reward_grants`,
+`INSERT OR IGNORE`), puis récupérées par le joueur (CLANS › RAIDS, bouton « Récupérer » : `POST /raids/rewards/claim`).
+Un badge récupéré devient un succès que seul ce compte peut déclarer ; un objet entre dans la Collection. Rien ne vient
+d'un jeu que ce que son instance a validé ; le combat d'essai d'un gardien ne compte jamais. **Aucune migration** : les
+tables d'Asterion suffisent (les identifiants des récompenses sont du texte).
+
+| Récompense (FR / EN) | Genre | Comment on l'obtient | Pendant chez Asterion |
+|---|---|---|---|
+| « Cisailles du Jardinier » / *Gardener's Shears* | badge ★★★ | présent à la chute validée du Jardinier | un badge par gigaboss |
+| « Sablier de givre » / *Frost Hourglass* | badge ★★★ | présent à la chute validée du Colosse de givre | 〃 |
+| « Marteau du Forgeron » / *Smith's Hammer* | badge ★★★ | présent à la chute validée du Forgeron-fourneau | 〃 |
+| « Auréole du Pèlerin » / *Pilgrim's Halo* | badge ★★★ | présent à la chute validée du Pèlerin | 〃 |
+| « Lanterne du Bibliothécaire » / *Librarian's Lantern* | badge ★★★ | présent à la chute validée du Bibliothécaire | 〃 |
+| « Aiguilles de la Sentinelle » / *Sentinel's Hands* | badge ★★★ | présent à la chute validée de la Sentinelle | 〃 |
+| « La Septième Aiguille » / *The Seventh Hand* | badge ★★★★★ | présent quand l'Innommé est repoussé (sa chute validée) | « Cœur d'Asterion » |
+| « Carillon des six mondes » / *Chimes of the Six Worlds* | effet de victoire | 1 minute validée dans la Montée et l'atelier, l'Innommé repoussé | « Supernova d'Asterion » |
+| « Cadran des six mondes » / *Dial of the Six Worlds* | cadre de profil | les 10 meilleurs scores mixtes des combattants de la Montée, à la fin d'un événement où l'Innommé a été repoussé (une fois) | cadre « Cœur d'Asterion » |
+| « Veilleurs de l'heure juste » / *Keepers of the True Hour* | titre de clan collectif | chaque clan présent quand l'Innommé est repoussé (et l'objet à ses joueurs qui ont contribué) | « Briseurs d'étoile » |
+| « Rhabilleur des six mondes » / *Mender of the Six Worlds* | titre | 5 minutes de combat validées dans le raid | « Assaillant d'Asterion » |
+| « Maître des rouages » / *Master of the Gears* | titre | score de contribution d'au moins 1 500 | « Briseur de magma » |
+| « Fléau des gardiens » / *Bane of the Guardians* | titre | les 3 meilleurs scores de l'événement parmi les présents à la chute validée d'un gardien ou de l'Innommé (à la fin) | « Fléau de Pyroclast » |
+| « Laiton de l'Échappement » / *Escapement Brass* | combinaison | événement mondial : 5 minutes de combat validées | « Écorce d'Asterion » |
+| « Laiton de l'Échappement argenté » / *Silver Escapement Brass* | combinaison | session de rattrapage : 5 minutes validées | « Écorce d'Asterion argentée » |
+| « Remonteurs de la montre » / *Winders of the Watch* | titre de clan | le clan dans le top 10 du classement mondial officiel | « Dévoreurs dévorés » |
+
+Le **Dôme** n'a pas de récompense à lui : la carte du titan d'Asterion n'en a pas non plus.
+
+**Le serveur** (`server/src/raidHorlogerRewards.ts` : la table ; `raidHorlogerGrants.ts` : les chutes partagées) :
+
+* Le badge d'un gardien n'est donné qu'aux joueurs **présents à sa chute** (leur table le dit, `gigaboss = 1`, et le
+  combat de leur instance accepté à la phase 4) **et** une fois sa chute partagée écrite par le serveur : une instance qui
+  annonce seule la phase 4 ne donne rien. `grantFor` lit la chute de chaque monde dans `horloger_boss_falls` ; aucun
+  gardien ne reçoit le badge de Pyroclast (ce que faisait la 2.141 : un nom inconnu de `GIGABOSS_BADGES` retombait sur
+  `pyroclast_badge`).
+* Les règles d'Asterion (participation, performance, top 3, combinaisons, top 10 des clans) donnent, pour un événement
+  de l'Horloger, **ses** objets (`rewardFor`, `HORLOGER_EQUIVALENT`) : un événement de l'Horloger ne donne plus
+  « Assaillant d'Asterion », l'« Écorce d'Asterion » ni « Dévoreurs dévorés ».
+* À la chute partagée d'un monde (`raidZones` → `grantBossFall`), ce que ses joueurs ont vu est accordé tout de suite ;
+  de nouveau à chaque table suivante d'une de ses instances (une table arrivée après la chute compte aussi).
+* L'Innommé repoussé : « Carillon », titre de clan et son objet tout de suite (`grantInnomme`, à la chute et à chaque table
+  suivante d'une instance de la Montée), les inscrits prévenus **une fois** (notification « L'Innommé est repoussé ! »,
+  `innomme_pushed`) ; le cadre du top 10 et le titre « Fléau des gardiens » à la fin de l'événement (la première lecture
+  de ses résultats, sinon la tâche planifiée `grantEndedTops` dans les 7 jours), une fois.
+* Le texte des récompenses de l'événement (`RAIDS.horloger.rewards_text`) les annonce ; le récapitulatif d'un raid les
+  range (celles de l'Innommé d'abord, les badges des gardiens à part) ; les cadeaux des administrateurs peuvent les offrir.
+
+**Le jeu** :
+
+* Les badges sont des succès « raid_reward » (catégorie Communauté, `condition.raid` = `horloger`), leurs objets ont
+  `"raid": "horloger"` dans `data/cosmetics/cosmetics.json` (Collection : « Raid de clan L'Horloger »).
+* La fiche de chaque gardien et de l'Innommé (onglet « Lieu et récompenses », CLANS › RAIDS › Fiches) montre son badge
+  (et pour l'Innommé, son effet et son cadre), puis la carte « Récompenses de tout le raid » (les titres, les
+  combinaisons, les titres de clan : `RaidSheets::raidRewards`) ; la fiche d'Asterion ne montre plus que les siennes.
+* Les images : les médailles des sept badges (`ui/raids/dome/horloger_badges.png`, un gardien et son emblème dans la
+  couleur de son monde, l'Innommé sur la nuit avec les lumières des six mondes), la cloche et la gerbe d'aiguilles du
+  carillon (`sprites/fx/horloger_carillon.png`, 12 images), tirées de `tools/assetgen/characters/horloger_dome.py`
+  (déterministe, `--check`) ; les deux combinaisons de `tools/assetgen/characters/nova_suits.py` (`laiton`,
+  `laiton_argent`). Les badges de l'Horloger sont dessinés avec leur médaille et leurs étoiles
+  (`ui/screens/ProfileBadgesUi.cpp`), le cadre et l'effet par `ui/screens/CosmeticFx.cpp` (`horloger_cadran`,
+  `horloger_carillon`).
+
+**Tests** : `server/test/raidHorlogerRewards.test.ts` (le catalogue ; le badge seulement après la chute partagée, jamais
+celui de Pyroclast ; les objets de l'Horloger et pas ceux d'Asterion ; la récupération et le succès déclarable ; le top à
+la fin ; l'Innommé repoussé, son titre de clan, la notification une fois, le cadre du top 10 une fois) ; côté jeu, « raid
+sheets » (les récompenses des fiches) et les tests des succès, de la Collection et des nouveautés.
+
+**Limites connues** : les événements de l'Horloger joués avant la 2.142 ont pu recevoir des récompenses d'Asterion (le
+badge de Pyroclast pour la chute d'un gardien, « Assaillant d'Asterion », l'« Écorce d'Asterion ») ; elles restent
+acquises (aucune migration ne les retire). La phrase des résultats officiels d'un événement mondial (« Asterion est
+tombé / a survécu ») reste celle d'Asterion.
 
 [← Retour à l'accueil (README)](../README.md)
