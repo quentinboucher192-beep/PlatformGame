@@ -594,7 +594,10 @@ TEST_CASE("horloger Dôme: its dial, its centre, its panel and its keys never ov
     // Les Ruines d'Aethra (8 h): open, nothing repaired yet (tests/test_raid_ruines.cpp).
     CHECK(states[0].worlds[3].world->part == "horloger_ruines");
     CHECK(states[0].worlds[3].open && states[0].worlds[3].reason.empty() && states[0].worlds[3].repair == 0 && states[0].worlds[3].boss == BossState::Asleep);
-    for (size_t k = 4; k < states[0].worlds.size(); ++k) CHECK(!states[0].worlds[k].open && !states[0].worlds[k].reason.empty());
+    // Les Archives Figées (10 h): open, nothing repaired yet.
+    CHECK(states[0].worlds[4].world->part == "horloger_archives");
+    CHECK(states[0].worlds[4].open && states[0].worlds[4].reason.empty() && states[0].worlds[4].repair == 0 && states[0].worlds[4].boss == BossState::Asleep);
+    for (size_t k = 5; k < states[0].worlds.size(); ++k) CHECK(!states[0].worlds[k].open && !states[0].worlds[k].reason.empty());
 
     for (Vec2 size : {Vec2{1280, 720}, Vec2{1920, 1080}})
         for (Language lang : {Language::French, Language::English}) {
@@ -1082,10 +1085,10 @@ TEST_CASE("horloger bestiary: no enemy of Asterion in the Horloger (its zones, i
         CHECK(asterion.count(e) == 0);
         CHECK(known.count(e) == 1);
     }
-    // Its mini-bosses: guardians of the campaign; every ambush of the Serre, of the Glacier, of the Forge and of the Ruines has some (several),
-    // and stays an ambush (its waves, its arrows).
+    // Its mini-bosses: guardians of the campaign; every ambush of the Serre, of the Glacier, of the Forge, of the Ruines and of the
+    // Archives has some (several), and stays an ambush (its waves, its arrows).
     Svc s;
-    for (const Branch* world : {&serre(), &glacier(), &forge(), &ruines()}) {
+    for (const Branch* world : {&serre(), &glacier(), &forge(), &ruines(), &archives()}) {
     RaidRun::Test t;
     t.on = true;
     t.players = 2;
