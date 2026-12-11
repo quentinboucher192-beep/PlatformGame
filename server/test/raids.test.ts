@@ -163,9 +163,10 @@ describe("raids: world events of the administrators", () => {
         expect(actions).toContain("admin_raid_published");
         expect(actions).toContain("admin_raid_updated");
         expect(log.body.data.entries.find((e: { action: string }) => e.action === "admin_raid_published").raid.notified).toBe(3);
-        // Cancelled: the event leaves the tab, the Journal keeps it.
+        // §52: deleted (raidDelete.test.ts): the event leaves the tab, the Journal keeps it.
         expect((await api("DELETE", `${V}/admin/raids/${id}`, { token: a.token, body: { reason: "test" } })).status).toBe(200);
         expect((await api("GET", `${V}/raids`, { token: aube.mem[0]!.token })).body.data.world).toHaveLength(0);
+        expect((await api("GET", `${V}/admin/log?kind=raid`, { token: a.token })).body.data.entries[0].action).toBe("admin_raid_deleted");
     });
 });
 
@@ -379,14 +380,14 @@ describe("raids: clan raids", () => {
         expect((await register(id, aube.mem[1]!)).status).toBe(201);
         const full = await register(id, aube.chief);
         expect(full.body.error.code).toBe("RAID_FULL");
-        // Only the organizer cancels; everyone registered is told.
+        // Only the organizer cancels; everyone registered is told. §52: it is deleted, it no longer lingers in the history.
         expect((await api("DELETE", `${V}/raids/events/${id}`, { token: nebu.chief.token })).status).toBe(403);
         expect((await api("DELETE", `${V}/raids/events/${id}`, { token: aube.mem[0]!.token })).status).toBe(403);
         expect((await api("DELETE", `${V}/raids/events/${id}`, { token: aube.chief.token })).status).toBe(200);
-        expect((await raidNotes(nebu.mem[0]!)).some((n) => n.text === "Raid annulé : Asterion (raid court)")).toBe(true);
+        expect((await raidNotes(nebu.mem[0]!)).some((n) => n.text === "Événement annulé : Asterion (raid court)")).toBe(true);
         const hist = await api("GET", `${V}/raids`, { token: aube.mem[0]!.token });
         expect(hist.body.data.clan_events).toHaveLength(0);
-        expect(hist.body.data.history[0].state).toBe("annule");
+        expect(hist.body.data.history).toHaveLength(0);
     });
 });
 
