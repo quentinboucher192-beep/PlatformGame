@@ -324,7 +324,8 @@ TEST_CASE("pause of a team and of a raid: « Touches de ce niveau » and « Comm
     rig.press(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE, 4);
     CHECK(ui.navigable("raidgame/pause/resume"));
     rig.press(SDL_SCANCODE_E, SDLK_E);
-    rig.press(SDL_SCANCODE_E, SDLK_E);  // « Réglages » (after « Groupe » and « Carte »)
+    rig.press(SDL_SCANCODE_E, SDLK_E);
+    rig.press(SDL_SCANCODE_E, SDLK_E);  // « Réglages » (after « Groupe », « Contributions » and « Carte »)
     CHECK(ui.navigable("raidgame/pause/controls"));
     ui.setFocus("raidgame/pause/controls");
     rig.app.runFrames(2);
