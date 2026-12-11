@@ -19628,6 +19628,11 @@
     "Raid « L'Horloger » : à la première arrivée du groupe dans l'arène de ce gardien, pour tout le groupe": "“The Clockmaker” raid: at the group's first arrival in this guardian's arena, for the whole group",
     "Raid « L'Horloger » : à la première arrivée du groupe dans l'atelier de l'Horloger, pour tout le groupe": "“The Clockmaker” raid: at the group's first arrival in the Clockmaker's workshop, for the whole group",
     "Se débloque à sa première projection, à l'entrée de son arène.": "Unlocks at its first showing, on entering its arena.",
-    "combat avant la fin du film d'entrée de l'arène": "fight before the end of the arena's entry film"
+    "combat avant la fin du film d'entrée de l'arène": "fight before the end of the arena's entry film",
+    "Raids : 15 mini-films d'entrée, un par gigaboss (les 7 antres et le Cœur d'Asterion, les 6 gardiens et l'Innommé de L'Horloger), joués à tout le groupe à sa première arrivée dans l'arène ; impossibles à passer, le combat attend leur fin.": "Raids: 15 entry mini-films, one per gigaboss (Asterion's 7 lairs and Heart, the Clockmaker's 6 guardians and the Nameless), played to the whole group on its first arrival in the arena; they can't be skipped, the fight waits for them to end.",
+    "Raids : une transition du vestiaire à l'arène, au motif de chaque gigaboss (mâchoires, givre, lave, battement, volets, herse, iris, lianes, sable, grille de forge, voile, page, aiguille, couvercle de montre).": "Raids: a transition from the armory to the arena, in each gigaboss's motif (jaws, frost, lava, heartbeat, shutters, portcullis, iris, vines, sand, forge grate, veil, page, clock hand, watch lid).",
+    "Portes animées : la porte du vestiaire et celles des arènes de la campagne prennent le style de leur gigaboss et s'animent selon leur état réel, sans jamais retarder leur ouverture.": "Animated doors: the armory door and the campaign arenas' doors take their gigaboss's style and animate with their real state, never delaying their opening.",
+    "Galerie › Films et ADMINISTRATION › Films : catégorie « Film d'arène » ; un film d'entrée se débloque à sa première projection.": "Gallery › Films and ADMINISTRATION › Films: an « Arena film » category; an entry film unlocks at its first showing.",
+    "Révisions des raids : Asterion 20, L'Horloger 4 ; le serveur refuse un rapport de combat arrivé avant la fin du film d'entrée.": "Raid revisions: Asterion 20, the Clockmaker 4; the server refuses a fight report that arrives before the entry film ends."
   }
 }

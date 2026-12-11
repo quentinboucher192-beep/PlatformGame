@@ -37224,6 +37224,12 @@
    ]
   },
   {
+   "fr": "Galerie › Films et ADMINISTRATION › Films : catégorie « Film d'arène » ; un film d'entrée se débloque à sa première projection.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Gambie",
    "where": [
     "data/online/countries.json",
@@ -72967,6 +72973,12 @@
    ]
   },
   {
+   "fr": "Portes animées : la porte du vestiaire et celles des arènes de la campagne prennent le style de leur gigaboss et s'animent selon leur état réel, sans jamais retarder leur ouverture.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Portes de la fonderie",
    "where": [
     "data/levels/pyralis_03.json"
@@ -76824,6 +76836,12 @@
    ]
   },
   {
+   "fr": "Raids : 15 mini-films d'entrée, un par gigaboss (les 7 antres et le Cœur d'Asterion, les 6 gardiens et l'Innommé de L'Horloger), joués à tout le groupe à sa première arrivée dans l'arène ; impossibles à passer, le combat attend leur fin.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Raids : au réveil d'un gigaboss, la carte de son arène ne recouvre plus son grand titre ni sa description, et les bulles d'aide restent dessous.",
    "where": [
     "data/news/changelog.json"
@@ -77011,6 +77029,12 @@
   },
   {
    "fr": "Raids : un vestiaire de l'antre, entre l'expédition et l'arène du Gigaboss (et avant le Cœur) : ajustez vos pouvoirs pour le boss, puis tous les joueurs présents sur la plaque « Prêts » partent ensemble. Dans la zone d'avant, un indicateur donne la distance jusqu'au passage le long du parcours (« Passage vers l'antre : 124 m »), sa direction et s'il est ouvert ; il se place dans l'éditeur du HUD, onglet « Raids ».",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Raids : une transition du vestiaire à l'arène, au motif de chaque gigaboss (mâchoires, givre, lave, battement, volets, herse, iris, lianes, sable, grille de forge, voile, page, aiguille, couvercle de montre).",
    "where": [
     "data/news/changelog.json"
    ]
@@ -83978,6 +84002,12 @@
    "fr": "Révisions",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Révisions des raids : Asterion 20, L'Horloger 4 ; le serveur refuse un rapport de combat arrivé avant la fin du film d'entrée.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
