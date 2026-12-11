@@ -2322,6 +2322,32 @@
     "teleport_out",
     "walk"
    ],
+   "animations/pelerin.json": [
+    "aiguilles",
+    "aiguilles_tele",
+    "attack",
+    "colonnes",
+    "colonnes_tele",
+    "death",
+    "frappe",
+    "frappe_envers",
+    "frappe_tele",
+    "hurt",
+    "idle",
+    "move",
+    "retour",
+    "roar",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special",
+    "walk"
+   ],
+   "animations/pelerin_aiguille.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
    "animations/phenix.json": [
     "attack",
     "death",

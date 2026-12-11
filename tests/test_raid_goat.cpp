@@ -548,6 +548,10 @@ TEST_CASE("raid GOAT (L'Horloger): le Colosse de givre — 8 simulated players (
     goat("colosse");  // its trial arena (data/raids/essais/colosse, docs/HORLOGER.md « Le Colosse de givre »)
 }
 
+TEST_CASE("raid GOAT (L'Horloger): le Pèlerin — 8 simulated players (Expert), no invincibility, no rescue, within 15 min") {
+    goat("pelerin");  // its trial arena (data/raids/essais/pelerin, docs/HORLOGER.md « Les Ruines d'Aethra et leur gardien, le Pèlerin »)
+}
+
 TEST_CASE("raid GOAT (L'Horloger): l'Innommé — 8 simulated players (Expert), no invincibility, no rescue, within 15 min") {
     goat("innomme");  // its trial arena (data/raids/essais/innomme, docs/HORLOGER.md « La Montée, l'Horloger et l'Innommé »)
 }

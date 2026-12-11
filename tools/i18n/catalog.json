@@ -3058,6 +3058,33 @@
    ]
   },
   {
+   "fr": "Aiguille du Pèlerin",
+   "where": [
+    "data/enemies/pelerin_aiguille.json",
+    "game/raid/bots/TacticPelerin.cpp"
+   ]
+  },
+  {
+   "fr": "Aiguille du retour",
+   "where": [
+    "data/raids/essais/pelerin/zone_1.json",
+    "data/raids/horloger/ruines/zone_2.json",
+    "game/raid/PelerinRoutine.h"
+   ]
+  },
+  {
+   "fr": "Aiguilles du retour",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Aiguilles renvoyées : frappez celles qui pendent avant qu'elles reviennent (désaccordé à {0}).",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
+   ]
+  },
+  {
    "fr": "Aile de cendre",
    "where": [
     "data/enemies/ash_wing.json"
@@ -3960,6 +3987,12 @@
    "fr": "Annoncé avant (s)",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "ANNULATION",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
    ]
   },
   {
@@ -5279,6 +5312,12 @@
    ]
   },
   {
+   "fr": "Arène d'essai du Pèlerin",
+   "where": [
+    "data/raids/essais/pelerin/branch.json"
+   ]
+  },
+  {
    "fr": "Arène de combat",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -5306,6 +5345,12 @@
    "fr": "Arène du Jardinier",
    "where": [
     "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
+   "fr": "Arène du Pèlerin",
+   "where": [
+    "data/raids/horloger/ruines/branch.json"
    ]
   },
   {
@@ -17109,6 +17154,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -17117,6 +17163,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -18216,6 +18263,20 @@
    ]
   },
   {
+   "fr": "Colonne du retour",
+   "where": [
+    "data/raids/essais/pelerin/zone_1.json",
+    "data/raids/horloger/ruines/zone_2.json",
+    "game/raid/PelerinRoutine.h"
+   ]
+  },
+  {
+   "fr": "Colonne du retour : quittez sa marque, montez dessus une fois relevée.",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
+   ]
+  },
+  {
    "fr": "Colonne à rebours",
    "where": [
     "data/raids/essais/innomme/zone_1.json",
@@ -18232,6 +18293,13 @@
    "fr": "Colonnes (par côté)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Colonnes du retour",
+   "where": [
+    "data/enemies/pelerin.json",
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -21435,6 +21503,12 @@
    ]
   },
   {
+   "fr": "Coup de bâton",
+   "where": [
+    "data/enemies/pelerin.json"
+   ]
+  },
+  {
    "fr": "Coup de cisailles",
    "where": [
     "data/raids/essais/jardinier/zone_1.json",
@@ -21492,6 +21566,12 @@
    "fr": "coup sans nom dans ses règles : {0}",
    "where": [
     "game/raid/RaidSheets.cpp"
+   ]
+  },
+  {
+   "fr": "Coup à rebours",
+   "where": [
+    "data/enemies/pelerin.json"
    ]
   },
   {
@@ -23357,6 +23437,18 @@
    ]
   },
   {
+   "fr": "DANGER · Aiguilles du retour : elles partent, puis reviennent par le même chemin ; frappez celles qui pendent pour les lui renvoyer ({0}) !",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "DANGER · Aiguilles du retour, et un anneau à rebours : frappez celles qui pendent pour les lui renvoyer ({0}), quittez leur ligne avant qu'elles reviennent !",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
+   ]
+  },
+  {
    "fr": "DANGER · Balayage des griffes depuis l'est sur {0} : sautez par-dessus la lame ou changez d'étage !",
    "where": [
     "game/raid/DreadfangRoutine.cpp"
@@ -23366,6 +23458,12 @@
    "fr": "DANGER · Balayage des griffes depuis l'ouest sur {0} : sautez par-dessus la lame ou changez d'étage !",
    "where": [
     "game/raid/DreadfangRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "DANGER · Colonnes du retour : quittez la marque, la colonne se relève là ; montez dessus ensuite !",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
    ]
   },
   {
@@ -23420,6 +23518,12 @@
    "fr": "DANGER · L'acide monte dans {0} s : grimpez sur les racines hautes !",
    "where": [
     "game/raid/VoidwormRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "DANGER · L'annulation : dans {0}, chacun revient où il sera dans {1} ; soyez-y où vous voulez revenir !",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
    ]
   },
   {
@@ -24493,6 +24597,12 @@
    ]
   },
   {
+   "fr": "Dernier coup à rebours",
+   "where": [
+    "data/enemies/pelerin.json"
+   ]
+  },
+  {
    "fr": "Dernier effondrement",
    "where": [
     "data/enemies/graviton.json"
@@ -25053,6 +25163,12 @@
    ]
   },
   {
+   "fr": "Des pierres tournent autour de lui ; leur sens s'inverse toutes les {0} s",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Des plaques de verre noir aux jointures de feu : pour avoir vaincu Pyrrhax sans être touché.",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -25463,6 +25579,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -25471,6 +25588,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -27385,6 +27503,7 @@
     "data/raids/essais/forgeron/zone_1.json",
     "data/raids/essais/innomme/zone_1.json",
     "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/essais/pelerin/zone_1.json",
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/forge/zone_2.json",
@@ -27394,6 +27513,9 @@
     "data/raids/horloger/montee/armory_lair.json",
     "data/raids/horloger/montee/zone_1.json",
     "data/raids/horloger/montee/zone_2.json",
+    "data/raids/horloger/ruines/armory_lair.json",
+    "data/raids/horloger/ruines/zone_1.json",
+    "data/raids/horloger/ruines/zone_2.json",
     "data/raids/horloger/serre/armory_lair.json",
     "data/raids/horloger/serre/zone_1.json",
     "data/raids/horloger/serre/zone_2.json",
@@ -27507,6 +27629,7 @@
     "data/raids/essais/forgeron/zone_1.json",
     "data/raids/essais/innomme/zone_1.json",
     "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/essais/pelerin/zone_1.json",
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/forge/zone_2.json",
@@ -27516,6 +27639,9 @@
     "data/raids/horloger/montee/armory_lair.json",
     "data/raids/horloger/montee/zone_1.json",
     "data/raids/horloger/montee/zone_2.json",
+    "data/raids/horloger/ruines/armory_lair.json",
+    "data/raids/horloger/ruines/zone_1.json",
+    "data/raids/horloger/ruines/zone_2.json",
     "data/raids/horloger/serre/armory_lair.json",
     "data/raids/horloger/serre/zone_1.json",
     "data/raids/horloger/serre/zone_2.json",
@@ -27724,6 +27850,13 @@
    ]
   },
   {
+   "fr": "Défendre le grand cadran du puits pendant sa réparation",
+   "where": [
+    "data/raids/horloger/ruines/branch.json",
+    "data/raids/horloger/ruines/zone_1.json"
+   ]
+  },
+  {
    "fr": "Défendre le grand sablier du puits pendant sa réparation",
    "where": [
     "data/raids/horloger/glacier/branch.json",
@@ -27735,12 +27868,15 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
    "fr": "Défendre le pressoir du deuxième étage (Est) pendant sa réparation",
    "where": [
+    "data/raids/horloger/ruines/branch.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/branch.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
@@ -27759,6 +27895,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -27774,6 +27911,8 @@
   {
    "fr": "Défendre le pressoir du quatrième étage (Ouest) pendant sa réparation",
    "where": [
+    "data/raids/horloger/ruines/branch.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/branch.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
@@ -28969,6 +29108,18 @@
    ]
   },
   {
+   "fr": "Désaccordé",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Désaccordé : frapper le Pèlerin (× 2)",
+   "where": [
+    "game/raid/bots/TacticPelerin.cpp"
+   ]
+  },
+  {
    "fr": "Désactiver",
    "where": [
     "game/levels/EventSystem.cpp"
@@ -29619,6 +29770,12 @@
    "where": [
     "game/raid/RaidBranch.cpp",
     "ui/online/RaidHud.cpp"
+   ]
+  },
+  {
+   "fr": "Embuscades à plusieurs mini-boss d'Aethra (Archonte des Catacombes, Nyxara, Sentinelle Prime, Astrarque et leurs échos) à chaque étage ; un pont à rebours à l'arrivée de chaque aile",
+   "where": [
+    "data/raids/horloger/ruines/branch.json"
    ]
   },
   {
@@ -32421,6 +32578,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -32429,6 +32587,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -32437,6 +32596,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -32445,6 +32605,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -32630,6 +32791,12 @@
    "fr": "ESSAI · GLACIER DE DEMAIN",
    "where": [
     "data/raids/essais/colosse/branch.json"
+   ]
+  },
+  {
+   "fr": "ESSAI · RUINES D'AETHRA",
+   "where": [
+    "data/raids/essais/pelerin/branch.json"
    ]
   },
   {
@@ -35696,6 +35863,12 @@
    ]
   },
   {
+   "fr": "Frapper le Pèlerin, quitter la ligne de ses aiguilles",
+   "where": [
+    "game/raid/bots/TacticPelerin.cpp"
+   ]
+  },
+  {
    "fr": "Frapper ses jambes, sauter ses ondes",
    "where": [
     "game/raid/bots/TacticTitanus.cpp"
@@ -35720,6 +35893,19 @@
    ]
   },
   {
+   "fr": "Frappez ses aiguilles suspendues : {0} renvoyées d'une volée et il est désaccordé",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Frappez ses aiguilles suspendues pour les lui renvoyer, quittez la ligne de celles qui reviennent et la marque de ses coups ; son cadran tourne à l'envers : soyez, 3 s avant, là où vous voulez revenir.",
+   "where": [
+    "data/raids/essais/pelerin/zone_1.json",
+    "data/raids/horloger/ruines/zone_2.json"
+   ]
+  },
+  {
    "fr": "Frappez ses cibles en vert ensemble : son blindage tombe quand elles sont brisées ; son corps ne prend rien.",
    "where": [
     "game/raid/BossHitboxes.cpp"
@@ -35729,6 +35915,12 @@
    "fr": "Frappez son corps à tout moment de cette phase, en évitant son contact et ses coups annoncés.",
    "where": [
     "game/raid/BossHitboxes.cpp"
+   ]
+  },
+  {
+   "fr": "Frappez-le entre deux pierres, sautez-les au ras du sol.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -36166,6 +36358,7 @@
     "data/raids/essais/forgeron/zone_1.json",
     "data/raids/essais/innomme/zone_1.json",
     "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/essais/pelerin/zone_1.json",
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/forge/zone_2.json",
@@ -36175,6 +36368,9 @@
     "data/raids/horloger/montee/armory_lair.json",
     "data/raids/horloger/montee/zone_1.json",
     "data/raids/horloger/montee/zone_2.json",
+    "data/raids/horloger/ruines/armory_lair.json",
+    "data/raids/horloger/ruines/zone_1.json",
+    "data/raids/horloger/ruines/zone_2.json",
     "data/raids/horloger/serre/armory_lair.json",
     "data/raids/horloger/serre/zone_1.json",
     "data/raids/horloger/serre/zone_2.json",
@@ -36756,6 +36952,24 @@
    ]
   },
   {
+   "fr": "GIGABOSS · Il lève son cadran, mais il est grippé : cette annulation échouera.",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · L'annulation : {0} joueur(s) ramené(s) en arrière !",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · L'annulation : {0} joueur(s) ramené(s) en arrière, {1} colonne(s) relevée(s) !",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
+   ]
+  },
+  {
    "fr": "Gigaboss · l'arène entière, puis votre vue de combat",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -36882,6 +37096,19 @@
    "fr": "GIGABOSS · Le Jardinier se remonte : son écorce se referme, bloquez de nouveau ses remontoirs !",
    "where": [
     "game/raid/JardinierRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · Le Pèlerin",
+   "where": [
+    "data/raids/essais/pelerin/branch.json",
+    "data/raids/horloger/ruines/branch.json"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · Le Pèlerin se raccorde : ses aiguilles repartent !",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
    ]
   },
   {
@@ -37077,6 +37304,12 @@
    ]
   },
   {
+   "fr": "GIGABOSS · Son cadran tourne à l'envers : à chaque annulation, chacun revient où il était {0} plus tôt !",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
+   ]
+  },
+  {
    "fr": "GIGABOSS · Son champ de gravité se dissipe pour de bon !",
    "where": [
     "game/raid/GravitonRoutine.cpp"
@@ -37224,6 +37457,12 @@
    "fr": "GIGABOSS · {0} : {1} est déjà tombé.",
    "where": [
     "game/raid/Gigaboss.cpp"
+   ]
+  },
+  {
+   "fr": "GIGABOSS · {0} aiguilles renvoyées : le Pèlerin est désaccordé ! Frappez-le (× 2, {1} s), son annulation suivante échouera.",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
    ]
   },
   {
@@ -37517,6 +37756,12 @@
    "fr": "glissade à +{0}",
    "where": [
     "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Glissade à rebours",
+   "where": [
+    "data/enemies/pelerin.json"
    ]
   },
   {
@@ -38069,6 +38314,12 @@
    ]
   },
   {
+   "fr": "GRIPPÉ",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
+   ]
+  },
+  {
    "fr": "Gris : blindé, ne prend aucun dégât",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
@@ -38213,6 +38464,12 @@
    "fr": "Groupe {0} · {1} · votre instance",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "GROUPE · Aiguille renvoyée ({0} / {1})",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
    ]
   },
   {
@@ -38388,6 +38645,12 @@
    "fr": "GROUPE · Son balancier est brisé : la même heure ne recommencera pas cette fois !",
    "where": [
     "game/raid/ForgeronRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "GROUPE · Son cadran grippé se brise : l'annulation échoue !",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
    ]
   },
   {
@@ -43604,6 +43867,33 @@
    ]
   },
   {
+   "fr": "L'annulation",
+   "where": [
+    "data/raids/essais/pelerin/zone_1.json",
+    "data/raids/horloger/ruines/zone_2.json",
+    "data/raids/horloger_sheets.json",
+    "game/raid/PelerinRoutine.h"
+   ]
+  },
+  {
+   "fr": "L'annulation : là où vous serez dans {0}, vous y reviendrez.",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "L'annulation : vous reviendrez à votre marque violette.",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "L'annulation arrive : rester à sa marque",
+   "where": [
+    "game/raid/bots/TacticPelerin.cpp"
+   ]
+  },
+  {
    "fr": "L'antre de Heartbreaker, contre le cœur du titan, assez grand pour huit joueurs : quatre plaques à briser ensemble, des battements en rythme, des côtes à écarter des deux côtés à la fois.",
    "where": [
     "data/raids/asterion/torse/zone_8.json"
@@ -43705,6 +43995,12 @@
    "fr": "L'arène du gardien de la Serre : le Jardinier, ses cisailles, ses graines qui deviennent des lianes, ses ronces et son heure folle.",
    "where": [
     "data/raids/horloger/serre/zone_2.json"
+   ]
+  },
+  {
+   "fr": "L'arène du gardien des Ruines : le Pèlerin, ses coups joués à l'envers, ses aiguilles qui reviennent vers lui, ses colonnes et son cadran qui ramène chacun où il était.",
+   "where": [
+    "data/raids/horloger/ruines/zone_2.json"
    ]
   },
   {
@@ -43864,6 +44160,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -43872,6 +44169,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -43880,6 +44178,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -43888,6 +44187,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -43896,6 +44196,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -43904,6 +44205,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -43912,6 +44214,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -43920,6 +44223,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -43928,6 +44232,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -43936,6 +44241,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -44207,6 +44513,12 @@
    ]
   },
   {
+   "fr": "L'Horloger · Arène du Pèlerin",
+   "where": [
+    "data/raids/horloger/ruines/zone_2.json"
+   ]
+  },
+  {
    "fr": "L'Horloger · Atelier · Arène d'essai de l'Innommé",
    "where": [
     "data/raids/essais/innomme/zone_1.json"
@@ -44282,6 +44594,24 @@
    "fr": "L'Horloger · Le Glacier de Demain · Vestiaire",
    "where": [
     "data/raids/horloger/glacier/armory_lair.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger · Les Ruines d'Aethra",
+   "where": [
+    "data/raids/horloger/ruines/zone_1.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger · Les Ruines d'Aethra · Vestiaire",
+   "where": [
+    "data/raids/horloger/ruines/armory_lair.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger · Ruines d'Aethra · Arène d'essai du Pèlerin",
+   "where": [
+    "data/raids/essais/pelerin/zone_1.json"
    ]
   },
   {
@@ -44633,6 +44963,21 @@
    "fr": "L'outil cosmic_tas s'est arrêté de façon inattendue ({0})",
    "where": [
     "game/tas/TasTraining.cpp"
+   ]
+  },
+  {
+   "fr": "L'usure",
+   "where": [
+    "data/enemies/pelerin.json",
+    "data/raids/essais/pelerin/zone_1.json",
+    "data/raids/horloger/ruines/zone_2.json"
+   ]
+  },
+  {
+   "fr": "L'usure : un second anneau d'aiguilles revient à rebours, et son cadran annule vos derniers pas !",
+   "where": [
+    "data/raids/essais/pelerin/zone_1.json",
+    "data/raids/horloger/ruines/zone_2.json"
    ]
   },
   {
@@ -48101,6 +48446,27 @@
    ]
   },
   {
+   "fr": "Le commencement",
+   "where": [
+    "data/enemies/pelerin.json",
+    "data/raids/essais/pelerin/zone_1.json",
+    "data/raids/horloger/ruines/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Le commencement : sa capuche tombe, une roue de vingt-quatre aiguilles tourne derrière sa tête !",
+   "where": [
+    "data/enemies/pelerin.json"
+   ]
+  },
+  {
+   "fr": "Le commencement : une roue de vingt-quatre aiguilles ; renvoyez-les-lui ensemble !",
+   "where": [
+    "data/raids/essais/pelerin/zone_1.json",
+    "data/raids/horloger/ruines/zone_2.json"
+   ]
+  },
+  {
    "fr": "Le compte cible est fermé ou suspendu.",
    "where": [
     "game/online/AccountMigration.cpp",
@@ -48971,6 +49337,12 @@
    ]
   },
   {
+   "fr": "Le gardien des Ruines d'Aethra, sous le dôme de l'Échappement : un grand pèlerin qui remonte le temps, une longue robe violette à capuche dont l'ourlet flotte au-dessus du sol, un masque de pierre pâle, derrière sa tête son auréole d'aiguilles d'horloge et son bâton de laiton. Gigaboss d'un raid de clan, pour huit joueurs : ses coups se jouent à l'envers (la marque d'abord, le coup ensuite), les aiguilles de son auréole partent puis reviennent vers lui par le même chemin, des colonnes se relèvent sous les joueurs, et son cadran qui tourne à l'envers ramène chacun où il était trois secondes plus tôt. Frappées pendant qu'elles sont suspendues, ses aiguilles lui sont renvoyées.",
+   "where": [
+    "data/enemies/pelerin.json"
+   ]
+  },
+  {
    "fr": "Le gardien du Glacier de Demain, sous le dôme de l'Échappement : un géant de neige tassée et de glace de glacier qui marche sur ses poings, une crinière de neige, une petite tête sous une arcade de glace, des poings comme des rochers cerclés de laiton givré et, sanglé sur son dos, son sablier gelé dont le sable est figé en plein vol. Gigaboss d'un raid de clan, pour huit joueurs : ses éclats restent suspendus puis repartent tous ensemble, son souffle gèle un joueur que ses alliés libèrent en le frappant, ses flocons géants écrasent le sol, puis il retourne son sablier et tout ralentit autour de lui.",
    "where": [
     "data/enemies/colosse_givre.json"
@@ -49814,6 +50186,7 @@
    "where": [
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
+    "data/raids/horloger/ruines/branch.json",
     "data/raids/horloger/serre/branch.json"
    ]
   },
@@ -49897,6 +50270,7 @@
     "data/raids/asterion/torse/zone_7.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -50411,6 +50785,7 @@
    "where": [
     "data/raids/horloger_forge_reparee.json",
     "data/raids/horloger_glacier_reparee.json",
+    "data/raids/horloger_ruines_reparee.json",
     "data/raids/horloger_serre_reparee.json"
    ]
   },
@@ -50454,6 +50829,12 @@
    "fr": "le portail s'ouvre quand le monde est réparé",
    "where": [
     "game/raid/RaidBranch.cpp"
+   ]
+  },
+  {
+   "fr": "le portail s'ouvre quand Les Ruines d'Aethra sont réparées (toutes ses missions et ses embuscades)",
+   "where": [
+    "data/raids/horloger/ruines/branch.json"
    ]
   },
   {
@@ -50565,6 +50946,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -50572,6 +50954,60 @@
    "fr": "Le puits monte vers la Salle des Échos. Visez les ancrages au grappin (Interagir).",
    "where": [
     "data/levels/glacior_02.json"
+   ]
+  },
+  {
+   "fr": "Le Pèlerin",
+   "where": [
+    "data/enemies/pelerin.json",
+    "data/raids/essais/pelerin/zone_1.json",
+    "data/raids/horloger/ruines/zone_2.json",
+    "game/raid/bots/TacticPelerin.cpp"
+   ]
+  },
+  {
+   "fr": "Le Pèlerin : sa vie partagée par tous les groupes, il ne tombe qu'une fois",
+   "where": [
+    "data/raids/horloger/ruines/branch.json"
+   ]
+  },
+  {
+   "fr": "Le Pèlerin est désaccordé ({0}) : frappez-le, ses dégâts subis sont doublés.",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Le Pèlerin est vaincu : les Ruines d'Aethra se taisent.",
+   "where": [
+    "data/raids/essais/pelerin/zone_1.json",
+    "data/raids/horloger/ruines/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Le Pèlerin lève son bâton : ses aiguilles partent, et elles reviennent toujours.",
+   "where": [
+    "data/enemies/pelerin.json"
+   ]
+  },
+  {
+   "fr": "Le Pèlerin vaincu",
+   "where": [
+    "data/raids/essais/pelerin/zone_1.json",
+    "data/raids/horloger/ruines/zone_2.json"
+   ]
+  },
+  {
+   "fr": "LE PÈLERIN, GARDIEN DES RUINES D'AETHRA",
+   "where": [
+    "data/enemies/pelerin.json"
+   ]
+  },
+  {
+   "fr": "Le Pèlerin, gardien des Ruines d'Aethra. Frappez ses aiguilles suspendues pour les lui renvoyer ; quand son cadran tourne à l'envers, chacun revient où il était 3 s plus tôt.",
+   "where": [
+    "data/raids/essais/pelerin/zone_1.json",
+    "data/raids/horloger/ruines/zone_2.json"
    ]
   },
   {
@@ -50762,6 +51198,12 @@
    ]
   },
   {
+   "fr": "Le renvoi",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Le replay",
    "where": [
     "game/online/ReplayDownloads.cpp",
@@ -50875,6 +51317,12 @@
    "fr": "le replay se désynchronise au pas {0}",
    "where": [
     "game/tas/TasVerify.cpp"
+   ]
+  },
+  {
+   "fr": "Le retour",
+   "where": [
+    "data/enemies/pelerin.json"
    ]
   },
   {
@@ -51238,6 +51686,18 @@
    ]
   },
   {
+   "fr": "Le temple du Pèlerin : son combat seul, pour les tests et les joueurs simulés",
+   "where": [
+    "data/raids/essais/pelerin/branch.json"
+   ]
+  },
+  {
+   "fr": "Le temple du Pèlerin, assez grand pour huit joueurs : ses aiguilles reviennent vers lui, ses coups se jouent à l'envers, ses colonnes se relèvent et son cadran ramène chacun où il était.",
+   "where": [
+    "data/raids/essais/pelerin/zone_1.json"
+   ]
+  },
+  {
    "fr": "le temps de l'Or doit être inférieur ou égal à celui de l'Argent",
    "where": [
     "server/src/challengeSpec.mjs"
@@ -51562,6 +52022,12 @@
    "fr": "Le vestiaire de l'arène : chacun ajuste ses pouvoirs pour Le Jardinier, puis tous les joueurs présents sur la plaque « Prêts ».",
    "where": [
     "data/raids/horloger/serre/armory_lair.json"
+   ]
+  },
+  {
+   "fr": "Le vestiaire de l'arène : chacun ajuste ses pouvoirs pour Le Pèlerin, puis tous les joueurs présents sur la plaque « Prêts ».",
+   "where": [
+    "data/raids/horloger/ruines/armory_lair.json"
    ]
   },
   {
@@ -51963,6 +52429,12 @@
    "fr": "Les administrateurs ont suspendu l'événement : rien ne compte jusqu'à la reprise.",
    "where": [
     "game/online/Raids.cpp"
+   ]
+  },
+  {
+   "fr": "Les aiguilles de son auréole partent, pendent {0} s, puis reviennent par le même chemin",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -52716,6 +53188,12 @@
    ]
   },
   {
+   "fr": "Les gravats remontent du sol ! Restez en hauteur",
+   "where": [
+    "data/raids/horloger/ruines/zone_1.json"
+   ]
+  },
+  {
    "fr": "Les griffes",
    "where": [
     "data/enemies/dreadfang.json"
@@ -53118,6 +53596,7 @@
    "where": [
     "data/raids/horloger_forge_reparee.json",
     "data/raids/horloger_glacier_reparee.json",
+    "data/raids/horloger_ruines_reparee.json",
     "data/raids/horloger_serre_reparee.json"
    ]
   },
@@ -53405,19 +53884,45 @@
   {
    "fr": "LES RUINES D'AETHRA",
    "where": [
+    "data/raids/horloger/ruines/branch.json",
     "data/raids/horloger_body.json"
    ]
   },
   {
    "fr": "Les Ruines d'Aethra",
    "where": [
-    "data/raids/horloger/horloger.json"
+    "data/raids/horloger/horloger.json",
+    "data/raids/horloger/ruines/branch.json"
    ]
   },
   {
    "fr": "les Ruines d'Aethra",
    "where": [
     "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Les Ruines d'Aethra : des temples suspendus où les pierres tombées remontent à rebours, sur cinq étages autour du puits central : des ponts qui se reconstruisent sous vos pieds, des gravats qui montent, des échappements qui rembobinent et des aiguilles géantes. Ses missions réparent son mécanisme ; à 100 %, le portail du puits s'ouvre.",
+   "where": [
+    "data/raids/horloger/ruines/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Les Ruines d'Aethra : les pierres restent où elles tombent.",
+   "where": [
+    "data/raids/horloger_ruines_reparee.json"
+   ]
+  },
+  {
+   "fr": "LES RUINES D'AETHRA SONT RÉPARÉES",
+   "where": [
+    "data/raids/horloger_ruines_reparee.json"
+   ]
+  },
+  {
+   "fr": "Les Ruines d'Aethra sont réparées : le portail du puits s'ouvre !",
+   "where": [
+    "data/raids/horloger/ruines/branch.json"
    ]
   },
   {
@@ -57998,6 +58503,12 @@
    ]
   },
   {
+   "fr": "MONDE · Les autres groupes arrachent {0} % de sa vie au Pèlerin !",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
+   ]
+  },
+  {
    "fr": "MONDE · Les autres groupes arrachent {0} de sa vie au Cœur !",
    "where": [
     "game/raid/AsterionHeartRoutine.cpp"
@@ -58013,6 +58524,24 @@
    "fr": "MONDE · Les sept Gigaboss sont tombés : le Cœur d'Asterion est ouvert, tous les groupes y vont !",
    "where": [
     "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
+   "fr": "MONDE · {0} est réparé",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "MONDE · {0} est réparé : {1}. Le portail du puits s'ouvre !",
+   "where": [
+    "game/raid/RaidRun.cpp"
+   ]
+  },
+  {
+   "fr": "MONDE · {0} est réparé. Le portail du puits s'ouvre !",
+   "where": [
+    "game/raid/RaidRun.cpp"
    ]
   },
   {
@@ -58043,6 +58572,24 @@
    "fr": "MONDE · {0} min pour abattre le Cœur d'Asterion : passé ce temps, le raid est perdu",
    "where": [
     "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
+   "fr": "MONDE · {0} sont réparées",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "MONDE · {0} sont réparées : {1}. Le portail du puits s'ouvre !",
+   "where": [
+    "game/raid/RaidRun.cpp"
+   ]
+  },
+  {
+   "fr": "MONDE · {0} sont réparées. Le portail du puits s'ouvre !",
+   "where": [
+    "game/raid/RaidRun.cpp"
    ]
   },
   {
@@ -58113,6 +58660,7 @@
     "data/raids/asterion/torse/zone_7.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -58121,6 +58669,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -58188,6 +58737,12 @@
    "fr": "Montez sur les plateformes avant que le fond de l'arène ne soit inondé.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "montez sur les ponts",
+   "where": [
+    "data/raids/horloger/ruines/zone_1.json"
    ]
   },
   {
@@ -62365,6 +62920,7 @@
    "where": [
     "game/raid/ForgeronRoutine.cpp",
     "game/raid/GravitonRoutine.cpp",
+    "game/raid/PelerinRoutine.cpp",
     "game/raid/TitanusRoutine.cpp",
     "game/raid/VoidwormRoutine.cpp",
     "ui/online/HorlogerView.cpp",
@@ -64424,6 +64980,12 @@
    ]
   },
   {
+   "fr": "Partagez-vous les aiguilles basses, au sol et sur les ponts ; les colonnes relevées mènent aux plus hautes.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "parti",
    "where": [
     "game/gameplay/HudTeam.cpp",
@@ -65620,6 +66182,12 @@
    ]
   },
   {
+   "fr": "Passage vers : Arène du Pèlerin",
+   "where": [
+    "data/raids/horloger/ruines/armory_lair.json"
+   ]
+  },
+  {
    "fr": "Passage vers : Avant-bras",
    "where": [
     "data/raids/asterion/bras_droit/zone_2.json",
@@ -65874,6 +66442,12 @@
    "fr": "Passage vers : Le Glacier de Demain",
    "where": [
     "data/raids/horloger/glacier/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Passage vers : Les Ruines d'Aethra",
+   "where": [
+    "data/raids/horloger/ruines/zone_2.json"
    ]
   },
   {
@@ -66523,6 +67097,12 @@
    ]
   },
   {
+   "fr": "Pendant l'annonce, soyez à l'endroit où vous voulez revenir : hors des lignes, sur un pont ou une colonne.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Pendant la déconnexion, vous avez joué en local. C'est maintenant dans le compte « {0} » :",
    "where": [
     "ui/screens/OnlineComputer.cpp"
@@ -67040,6 +67620,7 @@
     "game/raid/ForgeronRoutine.cpp",
     "game/raid/HeartbreakerRoutine.cpp",
     "game/raid/JardinierRoutine.cpp",
+    "game/raid/PelerinRoutine.cpp",
     "game/raid/SkullmawRoutine.cpp",
     "ui/screens/RaidWorldScene.cpp"
    ]
@@ -67324,6 +67905,14 @@
    ]
   },
   {
+   "fr": "Pierre en orbite",
+   "where": [
+    "data/raids/essais/pelerin/zone_1.json",
+    "data/raids/horloger/ruines/zone_2.json",
+    "game/raid/PelerinRoutine.h"
+   ]
+  },
+  {
    "fr": "Pierre à rebours",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -67333,6 +67922,18 @@
    "fr": "Pierres",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Pierres en orbite",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Pierres en orbite : leur sens s'inverse.",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
    ]
   },
   {
@@ -67484,6 +68085,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -67621,6 +68223,12 @@
    "fr": "Placez un départ du joueur et une sortie dans l'éditeur.",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
+   ]
+  },
+  {
+   "fr": "Placez-vous entre deux lignes, jamais dessus ; une aiguille revient toujours là d'où elle est partie, même s'il a bougé.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -68026,6 +68634,7 @@
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/glacier/armory_lair.json",
     "data/raids/horloger/montee/armory_lair.json",
+    "data/raids/horloger/ruines/armory_lair.json",
     "data/raids/horloger/serre/armory_lair.json"
    ]
   },
@@ -68059,6 +68668,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -69447,6 +70057,12 @@
    ]
   },
   {
+   "fr": "Pont à rebours : ses pierres tombées remontent à votre approche, puis retombent quelques secondes après. Traversez pendant qu'il tient.",
+   "where": [
+    "data/raids/horloger/ruines/zone_1.json"
+   ]
+  },
+  {
    "fr": "Ponts suspendus",
    "where": [
     "data/levels/sylvanox_01.json"
@@ -69518,6 +70134,12 @@
    "fr": "Portail vers : Arène du Jardinier (il s'ouvre quand le monde est réparé)",
    "where": [
     "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Portail vers : Arène du Pèlerin (il s'ouvre quand le monde est réparé)",
+   "where": [
+    "data/raids/horloger/ruines/zone_1.json"
    ]
   },
   {
@@ -70495,6 +71117,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -70503,6 +71126,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -70616,6 +71240,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -71610,6 +72235,7 @@
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/glacier/armory_lair.json",
     "data/raids/horloger/montee/armory_lair.json",
+    "data/raids/horloger/ruines/armory_lair.json",
     "data/raids/horloger/serre/armory_lair.json"
    ]
   },
@@ -72463,6 +73089,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -72471,6 +73098,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -72671,6 +73299,12 @@
   },
   {
    "fr": "Quittez la marque avant qu'il touche le sol : il tombe lentement, vous avez le temps.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Quittez la marque, puis montez sur la colonne : elle mène aux aiguilles hautes.",
    "where": [
     "data/raids/horloger_sheets.json"
    ]
@@ -73773,6 +74407,7 @@
     "game/raid/AsterionHeartRoutine.cpp",
     "game/raid/ForgeronRoutine.cpp",
     "game/raid/GravitonRoutine.cpp",
+    "game/raid/PelerinRoutine.cpp",
     "ui/screens/GameScene.cpp"
    ]
   },
@@ -73877,6 +74512,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -73892,6 +74528,8 @@
   {
    "fr": "Rapporter les rouages du deuxième étage (Ouest) au mécanisme du puits",
    "where": [
+    "data/raids/horloger/ruines/branch.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/branch.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
@@ -73900,12 +74538,15 @@
    "fr": "Rapporter les rouages du quatrième étage",
    "where": [
     "data/raids/horloger/forge/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
    "fr": "Rapporter les rouages du quatrième étage (Est) au mécanisme du puits",
    "where": [
+    "data/raids/horloger/ruines/branch.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/branch.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
@@ -75862,6 +76503,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -75871,7 +76513,9 @@
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/branch.json",
-    "data/raids/horloger/glacier/zone_1.json"
+    "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/branch.json",
+    "data/raids/horloger/ruines/zone_1.json"
    ]
   },
   {
@@ -75886,6 +76530,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -75901,6 +76546,8 @@
   {
    "fr": "Remonter les clés du premier étage (Ouest, toutes en même temps)",
    "where": [
+    "data/raids/horloger/ruines/branch.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/branch.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
@@ -75922,12 +76569,15 @@
    "fr": "Remonter les clés du troisième étage",
    "where": [
     "data/raids/horloger/forge/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
    "fr": "Remonter les clés du troisième étage (Est, toutes en même temps)",
    "where": [
+    "data/raids/horloger/ruines/branch.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/branch.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
@@ -75974,6 +76624,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -75988,6 +76639,18 @@
    "fr": "Remontée (s)",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Remontée des gravats",
+   "where": [
+    "data/raids/horloger/ruines/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Remontée des gravats toutes les 75 s au premier étage, à l'est (jusqu'à la réparation)",
+   "where": [
+    "data/raids/horloger/ruines/branch.json"
    ]
   },
   {
@@ -76255,6 +76918,25 @@
    "fr": "Renommée.",
    "where": [
     "ui/studio/Studio.cpp"
+   ]
+  },
+  {
+   "fr": "Renvoi",
+   "where": [
+    "data/raids/essais/pelerin/zone_1.json",
+    "data/raids/horloger/ruines/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Renvoyer ses aiguilles : {0} / {1}",
+   "where": [
+    "game/raid/bots/TacticPelerin.cpp"
+   ]
+  },
+  {
+   "fr": "Renvoyer une aiguille suspendue compte un point faible brisé ; une colonne évitée compte en dégâts évités.",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -77477,6 +78159,12 @@
    ]
   },
   {
+   "fr": "Retour vers : Les Ruines d'Aethra",
+   "where": [
+    "data/raids/horloger/ruines/armory_lair.json"
+   ]
+  },
+  {
    "fr": "Retour vers : Poignet de glace",
    "where": [
     "data/raids/asterion/bras_gauche/armory_lair.json"
@@ -78341,6 +79029,12 @@
    "fr": "Rugissement",
    "where": [
     "ui/screens/CreatureArt.cpp"
+   ]
+  },
+  {
+   "fr": "RUINES D'AETHRA",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -79425,6 +80119,12 @@
    "fr": "réparer le monde (toutes ses missions)",
    "where": [
     "game/raid/RaidBranch.cpp"
+   ]
+  },
+  {
+   "fr": "réparer Les Ruines d'Aethra (toutes ses missions)",
+   "where": [
+    "data/raids/horloger/ruines/branch.json"
    ]
   },
   {
@@ -80580,6 +81280,12 @@
    "fr": "Sa rage (après l'éclosion)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Sa robe s'use : un second anneau d'aiguilles revient à rebours, et son cadran annule vos derniers pas !",
+   "where": [
+    "data/enemies/pelerin.json"
    ]
   },
   {
@@ -84184,6 +84890,18 @@
    ]
   },
   {
+   "fr": "Son cadran est grippé : cette annulation échouera.",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Son cadran est grippé : sa prochaine annulation échouera.",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
+   ]
+  },
+  {
    "fr": "Son canon chauffe au rouge : gare au laser !",
    "where": [
     "data/enemies/titan.json"
@@ -84259,6 +84977,12 @@
    "fr": "Son dernier coup de marteau : sautez !",
    "where": [
     "data/enemies/forgeron_fourneau.json"
+   ]
+  },
+  {
+   "fr": "Son dernier coup à rebours : quittez les marques !",
+   "where": [
+    "data/enemies/pelerin.json"
    ]
   },
   {
@@ -88407,6 +89131,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -88423,7 +89148,9 @@
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/branch.json",
-    "data/raids/horloger/glacier/zone_1.json"
+    "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/branch.json",
+    "data/raids/horloger/ruines/zone_1.json"
    ]
   },
   {
@@ -88431,12 +89158,15 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
   {
    "fr": "Tenir les plaques du premier étage (Est) et actionner le levier",
    "where": [
+    "data/raids/horloger/ruines/branch.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/branch.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
@@ -88455,6 +89185,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -88470,6 +89201,8 @@
   {
    "fr": "Tenir les plaques du troisième étage (Ouest) et actionner le levier",
    "where": [
+    "data/raids/horloger/ruines/branch.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/branch.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
@@ -89272,6 +90005,7 @@
     "data/raids/essais/forgeron/zone_1.json",
     "data/raids/essais/innomme/zone_1.json",
     "data/raids/essais/jardinier/zone_1.json",
+    "data/raids/essais/pelerin/zone_1.json",
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/forge/zone_2.json",
@@ -89281,6 +90015,9 @@
     "data/raids/horloger/montee/armory_lair.json",
     "data/raids/horloger/montee/zone_1.json",
     "data/raids/horloger/montee/zone_2.json",
+    "data/raids/horloger/ruines/armory_lair.json",
+    "data/raids/horloger/ruines/zone_1.json",
+    "data/raids/horloger/ruines/zone_2.json",
     "data/raids/horloger/serre/armory_lair.json",
     "data/raids/horloger/serre/zone_1.json",
     "data/raids/horloger/serre/zone_2.json",
@@ -90853,6 +91590,7 @@
     "data/raids/horloger/forge/armory_lair.json",
     "data/raids/horloger/glacier/armory_lair.json",
     "data/raids/horloger/montee/armory_lair.json",
+    "data/raids/horloger/ruines/armory_lair.json",
     "data/raids/horloger/serre/armory_lair.json"
    ]
   },
@@ -91320,6 +92058,12 @@
    ]
   },
   {
+   "fr": "Toutes les {0} s (phases 1 / 2 / 3), les aiguilles de son auréole ({1}, puis {2} en phase 3) sont annoncées {3} s par leurs pointillés et l'anneau de leur bout ; elles partent en ligne droite (jusqu'à {4} px, ou un mur), pendent {5} s à leur bout, puis reviennent à l'endroit exact d'où il les a lancées, par le même chemin. En phase 2, un second anneau de {6} aiguilles vient « à rebours » : il apparaît d'abord au bout de ses lignes, puis revient vers lui.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Toutes les {0} s (phases 1 / 2 / 3), ses cisailles s'ouvrent vers un joueur : un coin part de leur charnière, long de {1} px, annoncé {2} s ; puis ses lames se referment en {3} s sur son milieu et coupent qui s'y trouve. À partir de la phase {4}, deux coups, vers deux joueurs.",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -91398,6 +92142,12 @@
    ]
   },
   {
+   "fr": "Toutes les {0} s (phases 1 / 2 / 3), une marque sous {1} joueurs ({2} en phase 3), {3} s avant qu'une colonne des ruines s'y relève : {4} px de haut, elle blesse qui est dessus ; son sommet reste une plateforme {5} s, puis elle retombe. Ses pierres tombées se relèvent à chaque annulation.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Toutes les {0} s en phase 2 et {1} s en phase 3, sa gueule vise un joueur ({2} à partir de {3} joueurs en jeu) : un anneau vert le suit {4} s, se fige {5} s, puis la gueule se referme. Qui y reste est avalé : gardé dans sa poche, blessé toutes les {6} s, jusqu'à ce qu'un allié crève la poche qui pousse sur son cou, ou recraché à moitié digéré au bout de {7} s. Jamais le dernier joueur dehors.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -91413,6 +92163,12 @@
    "fr": "Toutes les {0} s en phase 2 et {1} s en phase 3, {2} puis {3} rochers tombent de la voûte sur des marques de toute l'arène (et sous les joueurs), annoncés {4} s avant.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Toutes les {0} s, chacun revient où il était {1} s plus tôt",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -92037,6 +92793,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -92045,6 +92802,7 @@
    "where": [
     "data/raids/horloger/forge/zone_1.json",
     "data/raids/horloger/glacier/zone_1.json",
+    "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
    ]
   },
@@ -94162,6 +94920,18 @@
    ]
   },
   {
+   "fr": "Une aiguille de l'auréole du Pèlerin, suspendue au bout de sa course avant de revenir vers lui par le même chemin. Frappée pendant qu'elle est suspendue, elle lui est renvoyée : elle le blesse au lieu de blesser les joueurs, et assez d'aiguilles renvoyées d'une même volée le désaccordent.",
+   "where": [
+    "data/enemies/pelerin_aiguille.json"
+   ]
+  },
+  {
+   "fr": "Une aiguille qui pend peut être frappée : abattue, elle lui est renvoyée (elle ne blesse plus personne) et lui prend {0} % de sa vie. Assez d'aiguilles d'une même volée renvoyées ({1} pour huit joueurs, phases 1 / 2 / 3 ; moins quand moins de joueurs jouent) et il est désaccordé : le reste de sa volée tombe, il chancelle {2} s et prend × {3} dégâts pendant {4} s, et sa prochaine annulation échoue.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "Une alcôve de cristal derrière le plasma !",
    "where": [
     "data/levels/glacior_02.json"
@@ -94274,6 +95044,12 @@
    "fr": "Une clé s'est déroulée : remontez-la !",
    "where": [
     "game/raid/Missions.cpp"
+   ]
+  },
+  {
+   "fr": "Une colonne se relève sous des joueurs, puis sert de plateforme {0} s",
+   "where": [
+    "data/raids/horloger_sheets.json"
    ]
   },
   {
@@ -95799,6 +96575,7 @@
    "where": [
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
+    "data/raids/horloger/ruines/branch.json",
     "data/raids/horloger/serre/branch.json"
    ]
   },
@@ -95807,6 +96584,7 @@
    "where": [
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
+    "data/raids/horloger/ruines/branch.json",
     "data/raids/horloger/serre/branch.json"
    ]
   },
@@ -95815,6 +96593,7 @@
    "where": [
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
+    "data/raids/horloger/ruines/branch.json",
     "data/raids/horloger/serre/branch.json"
    ]
   },
@@ -95823,6 +96602,7 @@
    "where": [
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
+    "data/raids/horloger/ruines/branch.json",
     "data/raids/horloger/serre/branch.json"
    ]
   },
@@ -95831,6 +96611,7 @@
    "where": [
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
+    "data/raids/horloger/ruines/branch.json",
     "data/raids/horloger/serre/branch.json"
    ]
   },
@@ -95839,6 +96620,7 @@
    "where": [
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
+    "data/raids/horloger/ruines/branch.json",
     "data/raids/horloger/serre/branch.json"
    ]
   },
@@ -95847,6 +96629,7 @@
    "where": [
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
+    "data/raids/horloger/ruines/branch.json",
     "data/raids/horloger/serre/branch.json"
    ]
   },
@@ -95855,6 +96638,7 @@
    "where": [
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
+    "data/raids/horloger/ruines/branch.json",
     "data/raids/horloger/serre/branch.json"
    ]
   },
@@ -95863,6 +96647,7 @@
    "where": [
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
+    "data/raids/horloger/ruines/branch.json",
     "data/raids/horloger/serre/branch.json"
    ]
   },
@@ -95871,6 +96656,7 @@
    "where": [
     "data/raids/horloger/forge/branch.json",
     "data/raids/horloger/glacier/branch.json",
+    "data/raids/horloger/ruines/branch.json",
     "data/raids/horloger/serre/branch.json"
    ]
   },
@@ -96073,6 +96859,24 @@
    "fr": "Vaincre le Phénix Stellaire.",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Vaincre le Pèlerin",
+   "where": [
+    "data/raids/essais/pelerin/branch.json"
+   ]
+  },
+  {
+   "fr": "Vaincre Le Pèlerin (une seule fois pour tous)",
+   "where": [
+    "data/raids/horloger/ruines/branch.json"
+   ]
+  },
+  {
+   "fr": "Vaincre le Pèlerin · {0} : renvoyez-lui ses aiguilles, quittez leur ligne quand elles reviennent.",
+   "where": [
+    "game/raid/PelerinRoutine.cpp"
    ]
   },
   {
@@ -97277,6 +98081,12 @@
    "fr": "Vestiaire de l'arène : ajustez vos pouvoirs pour Le Jardinier. Sautez sur une tablette ; quatre au plus.",
    "where": [
     "data/raids/horloger/serre/armory_lair.json"
+   ]
+  },
+  {
+   "fr": "Vestiaire de l'arène : ajustez vos pouvoirs pour Le Pèlerin. Sautez sur une tablette ; quatre au plus.",
+   "where": [
+    "data/raids/horloger/ruines/armory_lair.json"
    ]
   },
   {
@@ -107657,6 +108467,12 @@
    ]
   },
   {
+   "fr": "À partir de la phase 2, {0} pierres ({1} en phase 3) tournent autour de lui à {2} px ; leur sens s'inverse toutes les {3} s. Une pierre blesse ceux qu'elle touche.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
    "fr": "À partir de la phase {0}, chaque coup de marteau de la boucle précédente revient au même moment de la boucle, là où il est tombé : annoncé {1} s par la chaleur qui monte du sol, un marteau fantôme frappe ; à partir de la phase {2}, il relance ses ondes de choc.",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -107676,6 +108492,12 @@
   },
   {
    "fr": "À partir de la phase {0}, toutes les {1} s (phases 1 / 2 / 3), un flocon géant tombe au ralenti au-dessus de chaque joueur en jeu, sur le sol sous lui : il met {2} s à tomber, puis écrase {3} px de chaque côté de sa marque.",
+   "where": [
+    "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "À partir de la phase {0}, toutes les {1} s ({2} s en phase 3), son cadran tourne à l'envers, annoncé {3} s ; {4} s avant qu'il frappe, la place de chaque joueur est marquée ; quand il frappe, chacun y revient (sauf si un mur s'y trouve), et ses colonnes tombées se relèvent. Jamais la vie : ce que chacun lui a pris reste pris, pour tous les groupes. Désaccordé, son annulation suivante échoue.",
    "where": [
     "data/raids/horloger_sheets.json"
    ]

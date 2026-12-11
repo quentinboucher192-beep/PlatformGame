@@ -1015,7 +1015,11 @@ public:
         repairPlayed_ = true;
         std::string world = branch_->name;
         if (const raid::ZoneInfo* z = branch_->zone(branch_->startZone)) world = z->name;
-        notify("MONDE · " + world + " est réparée", (branch_->calm.empty() ? std::string() : branch_->calm + ". ") + "Le portail du puits s'ouvre.", kGreen,
+        // Its name's grammar: « Les Ruines d'Aethra sont réparées », « Le Glacier de Demain est réparé », « La Serre … réparée ».
+        const std::string title = world.rfind("Les ", 0) == 0 ? "MONDE · " + world + " sont réparées"
+                                  : world.rfind("Le ", 0) == 0 ? "MONDE · " + world + " est réparé"
+                                                               : "MONDE · " + world + " est réparée";
+        notify(title, (branch_->calm.empty() ? std::string() : branch_->calm + ". ") + "Le portail du puits s'ouvre.", kGreen,
                raidmenu::Section::Remaining, nullptr);
         // The automated runs (the tests) never stop for a film, nor a capture of the contributions table (--raid-contrib).
         if (g_.app.headless() && (!testSetup_.capture || testSetup_.openContrib)) return;

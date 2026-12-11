@@ -558,7 +558,7 @@ debug view, the full-screen background and flash, the arrows of another work; si
 
 ## 19. 2.134: l'Innommé and the films of raid 2's end
 
-The last fight of the raid « L'Horloger » ([HORLOGER.md](HORLOGER.md#la-montée-lhorloger-et-linnommé)). Its sheets are
+The last fight of the raid « L'Horloger » ([HORLOGER.md](HORLOGER.md#16-la-montée-lhorloger-et-linnommé)). Its sheets are
 drawn by `tools/assetgen/characters/boss_o_innomme.py` (`--check` compares them with the files on disk); its hit parts
 by `tools/assetgen/hitparts.py` (a kit rig, like the Colosse's and the Forgeron's). The films' thumbnails are rendered
 from their scenes by `tools/levelgen/raid_montee.py` (`--check`).
