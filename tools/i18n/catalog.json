@@ -16809,6 +16809,12 @@
    ]
   },
   {
+   "fr": "chef {0}",
+   "where": [
+    "ui/screens/RaidEventScene.cpp"
+   ]
+  },
+  {
    "fr": "Chemin copié.",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
@@ -17945,12 +17951,7 @@
   {
    "fr": "Classement mondial",
    "where": [
-    "ui/screens/RaidEventScene.cpp"
-   ]
-  },
-  {
-   "fr": "Classement mondial · Asterion",
-   "where": [
+    "ui/screens/RaidEventScene.cpp",
     "ui/screens/RaidWorldScene.cpp"
    ]
   },
@@ -18249,6 +18250,12 @@
    "fr": "Clic ou validation : la fiche de son gigaboss",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Clic ou validation : le Dôme",
+   "where": [
+    "ui/screens/HorlogerFigure.cpp"
    ]
   },
   {
@@ -25749,6 +25756,12 @@
    "fr": "Des gerbes de couleurs à l'arrivée.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Des groupes de 8 joueurs, remplis dans l'ordre des inscriptions : le chef de raid est dans le groupe 1. 56 en jeu au plus : les suivants attendent, et le premier d'entre eux prend la place de qui se désiste avant le début. Chaque groupe choisit son monde dans le Dôme de l'Horloger.",
+   "where": [
+    "ui/screens/RaidEventScene.cpp"
    ]
   },
   {
@@ -35112,13 +35125,13 @@
   {
    "fr": "FICHES D'ASTERION",
    "where": [
-    "ui/screens/RaidSheetsScene.cpp"
+    "game/online/Raids.cpp"
    ]
   },
   {
    "fr": "Fiches d'Asterion",
    "where": [
-    "ui/screens/ClanRaids.cpp"
+    "game/online/Raids.cpp"
    ]
   },
   {
@@ -35131,6 +35144,18 @@
    "fr": "Fiches d'Asterion : les points faibles et les cibles sont dessinés avec leur propre sprite, là où le combat les colle (yeux et cristal de Skullmaw, phalanges de Pyroclast, genou et entraves de Titanus…) ; une croix marque les pieds du Gigaboss, d'où tout se mesure. Correction : les quatre plaques de Heartbreaker sont le blindage de sa première phase (le schéma les montrait en phase 2).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "FICHES DE L'HORLOGER",
+   "where": [
+    "game/online/Raids.cpp"
+   ]
+  },
+  {
+   "fr": "Fiches de L'Horloger",
+   "where": [
+    "game/online/Raids.cpp"
    ]
   },
   {
@@ -35172,7 +35197,13 @@
   {
    "fr": "FICHES DES RAIDS",
    "where": [
-    "ui/screens/RaidSheetsScene.cpp"
+    "game/online/Raids.cpp"
+   ]
+  },
+  {
+   "fr": "Fiches des raids",
+   "where": [
+    "game/online/Raids.cpp"
    ]
   },
   {
@@ -44917,6 +44948,12 @@
    ]
   },
   {
+   "fr": "jusqu'à 7 groupes de 8 joueurs",
+   "where": [
+    "ui/screens/RaidEventScene.cpp"
+   ]
+  },
+  {
    "fr": "jusqu'à ce qu'un coup les brise",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -45835,7 +45872,8 @@
     "data/raids/horloger/montee/zone_2.json",
     "data/raids/horloger_body.json",
     "data/raids/horloger_sheets.json",
-    "game/content/AssetCatalog.cpp"
+    "game/content/AssetCatalog.cpp",
+    "game/online/Raids.cpp"
    ]
   },
   {
@@ -50955,7 +50993,8 @@
   {
    "fr": "Le Dôme",
    "where": [
-    "data/raids/horloger_body.json"
+    "data/raids/horloger_body.json",
+    "ui/screens/RaidEventScene.cpp"
    ]
   },
   {
@@ -53034,6 +53073,12 @@
    "fr": "Le raid continue pendant la pause : tous les groupes jouent.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Le raid est en cours : chaque groupe choisit son monde dans le Dôme de l'Horloger.",
+   "where": [
+    "ui/screens/RaidEventScene.cpp"
    ]
   },
   {
@@ -81498,7 +81543,8 @@
   {
    "fr": "Revoir la cinématique",
    "where": [
-    "ui/screens/AsterionFilm.cpp"
+    "ui/screens/AsterionFilm.cpp",
+    "ui/screens/ClanRaids.cpp"
    ]
   },
   {
@@ -83750,7 +83796,8 @@
    "where": [
     "ui/online/RaidMenu.cpp",
     "ui/screens/RaidEndScene.cpp",
-    "ui/screens/RaidEventScene.cpp"
+    "ui/screens/RaidEventScene.cpp",
+    "ui/screens/RaidResultsScene.cpp"
    ]
   },
   {
@@ -83763,12 +83810,6 @@
    "fr": "Résultats du raid : pause, menu du raid, section Titan.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
-   ]
-  },
-  {
-   "fr": "Résultats du raid — Asterion",
-   "where": [
-    "ui/screens/RaidResultsScene.cpp"
    ]
   },
   {
@@ -87005,7 +87046,8 @@
   {
    "fr": "Session de rattrapage",
    "where": [
-    "ui/screens/AdminRaids.cpp"
+    "ui/screens/AdminRaids.cpp",
+    "ui/screens/RaidWorldScene.cpp"
    ]
   },
   {
@@ -87060,12 +87102,6 @@
    "fr": "Session de rattrapage ouverte pour {0} jour(s) : le résultat officiel ne change pas",
    "where": [
     "server/src/raidWorld.ts"
-   ]
-  },
-  {
-   "fr": "Session de rattrapage · Asterion",
-   "where": [
-    "ui/screens/RaidWorldScene.cpp"
    ]
   },
   {

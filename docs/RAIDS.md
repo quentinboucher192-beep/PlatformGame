@@ -1122,7 +1122,9 @@ verrou, aucun « ??? »), et hors ligne : ce sont les données du jeu.
 
 * **Accès** : CLANS › RAIDS › « Fiches d'Asterion » (au-dessus du titan de la carte de l'événement, et sous le message
   quand l'onglet n'est pas chargé), la fiche d'un événement › « Fiches », l'antre de chaque carte de branche › « Fiche
-  de … ». Pastilles « NOUVEAU » : `raids.sheets` et `raids.sheet.<id>` (`data/news/new_features.json`). Clavier,
+  de … ». La liste ne tient que les boss du raid de l'événement (un événement de l'Horloger : « Fiches de L'Horloger »,
+  ses boss seulement) ; sans raid nommé, un onglet par raid montré ([HORLOGER.md](HORLOGER.md), « Chaque écran d'un
+  événement suit son raid »). Pastilles « NOUVEAU » : `raids.sheets` et `raids.sheet.<id>` (`data/news/new_features.json`). Clavier,
   manette et souris (liste des fiches, parties du titan, onglets, attaques, boutons).
 * **Asterion** : le titan en calques (`AsterionFigure` ; une partie survolée ou sélectionnée montre son infobulle,
   activée ouvre la fiche de son Gigaboss), son histoire, la structure du raid (branches, zones, antres, joueurs par

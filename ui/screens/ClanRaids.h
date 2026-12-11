@@ -9,6 +9,11 @@
 // the panel of the raid notifications (« Tout marquer lu », the player's reminders). 2.77.4: each
 // event's card shows the players' reviews (★ average · count, ui/online/RaidReviewsPanel).
 //
+// The hero card follows its event's raid (game/online/Raids: raidName, sheetsLabel, introFilm): an event of Asterion shows
+// the titan (a branch opens its map while it runs), « Fiches d'Asterion » and Asterion's film; an event of L'Horloger its
+// Dôme (ui/screens/HorlogerFigure: opens the event's Dôme while it runs), « Fiches de L'Horloger » (only its bosses) and
+// « LE BALANCIER », the film that presents its watch and its six worlds.
+//
 // Every rule is the server's (server/src/raids.ts); every read goes through OnlineService
 // (never blocking, kept in the cache for offline display). The times are shown in the
 // computer's own zone, with its daylight saving time, never stored; the game sends UTC.
@@ -23,6 +28,7 @@
 #include "engine/core/Math.h"
 #include "game/online/RaidReviews.h"
 #include "game/online/Raids.h"
+#include "ui/screens/HorlogerFigure.h"
 #include "ui/widgets/AsterionFigure.h"
 
 namespace cosmic {
@@ -60,9 +66,16 @@ private:
     void drawInvitations(const Rect& r, const raids::TabLayout& lay);
     void drawHistory(const Rect& r, const raids::TabLayout& lay);
     void drawNotes(const Rect& r);
-    /// 2.73: « Fiches d'Asterion » (ui/screens/RaidSheetsScene), its measured width.
-    void sheetsButton(const std::string& id, const Rect& r);
-    float sheetsButtonWidth();
+    /// 2.73: the sheets of raid `raid` (ui/screens/RaidSheetsScene: « Fiches d'Asterion », « Fiches de L'Horloger »; no raid
+    /// named: « Fiches des raids », a tab per raid shown, or « Fiches d'Asterion » when only Asterion's are), its measured width.
+    void sheetsButton(const std::string& id, const Rect& r, const std::string& raid);
+    float sheetsButtonWidth(const std::string& raid);
+    std::string sheetsLabelOf(const std::string& raid);
+    /// « Revoir la cinématique »: the introduction film of raid `raid` (Asterion: « LE DÉVOREUR DE MONDES »; L'Horloger:
+    /// « LE BALANCIER », the watch, the old watchmaker and the six worlds), when its files could be read; its width.
+    static bool hasIntroFilm(const std::string& raid);
+    float filmButtonWidth();
+    void filmButton(const std::string& id, const Rect& r, const std::string& raid);
 
     std::string clanId() const;
     std::string clanRole() const;
@@ -78,7 +91,8 @@ private:
     bool loaded_ = false, cache_ = false, acting_ = false, claiming_ = false;
     int gen_ = 0, unread_ = 0;
     int64_t skew_ = 0;
-    AsterionFigure titan_;  // the titan of the hero card, its tooltip drawn last
+    AsterionFigure titan_;  // the titan of the hero card (an event of Asterion), its tooltip drawn last
+    HorlogerFigure dome_;   // raid 2: the Dôme of the hero card (an event of L'Horloger)
     std::string error_;
     float timer_ = 0.0f;
 

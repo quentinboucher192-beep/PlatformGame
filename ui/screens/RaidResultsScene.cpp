@@ -50,6 +50,7 @@ public:
     void onEnter() override {
         bg_.init(g_);
         g_.ui.setFocus("results/back");
+        raid_ = raidOfEventKnown(g_, eventId_);  // its answer does not name the raid: the event's sheet or the raids' tab kept
         load();
         reviews_.say = [this](const std::string& m, bool) { note_ = m; };
         reviews_.open(eventId_);
@@ -150,7 +151,9 @@ public:
             st.small = true;
             if (ui.button("recap", {page.right() - sw - ui.s(16) - cw, page.y, cw, ui.s(44)}, recapLabel, st)) g_.app.pushScene(makeRaidRecap(g_, myClan, eventId_));
         }
-        fit(ui, "Résultats du raid — Asterion", {hx, page.y + ui.s(22)}, 26, page.right() - hx - sw - ui.s(16) - (cw > ui.s(60) ? cw + ui.s(16) : 0.0f), kText,
+        // The event's raid in the title (« Résultats du raid — L'Horloger »); not known: the title alone.
+        const std::string results = "Résultats du raid";
+        fit(ui, raid_.empty() ? results : results + " — " + raids::raidName(raid_), {hx, page.y + ui.s(22)}, 26, page.right() - hx - sw - ui.s(16) - (cw > ui.s(60) ? cw + ui.s(16) : 0.0f), kText,
             FontFace::Title);
         if (!loaded_) {
             fit(ui, error_.empty() ? "Chargement des résultats…" : error_, {page.x, page.y + ui.s(80)}, 17, page.w, error_.empty() ? kDim : ui.theme().danger);
@@ -456,6 +459,7 @@ public:
 
     GameServices& g_;
     std::string eventId_;
+    std::string raid_;  // the event's raid ("" not known)
     RaidReviewsPanel reviews_;  // 2.77.4: the offer of « Noter ce raid » and its editor
     std::shared_ptr<int> life_ = std::make_shared<int>(0);
     MenuBackground bg_;

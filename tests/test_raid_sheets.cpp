@@ -344,7 +344,7 @@ TEST_CASE("raid sheets: the fixed panels hold their texts at 1280 x 720 and 1920
                 CHECK(inside(L.back, L.screen) && inside(L.title.r, L.screen) && inside(L.list, L.screen) && inside(L.panel, L.screen));
                 CHECK(!overlaps(L.back, L.title.r) && !overlaps(L.list, L.panel) && !overlaps(L.title.r, L.panel));
                 fits(L.title, "titre", id);
-                CHECK(L.rows.size() == ids.size());
+                CHECK(L.rows.size() == raid::sheetIdsOf(s, raid::raidOfSheet(s, id)).size());  // its raid's bosses only
                 for (const auto& row : L.rows) {
                     CHECK(inside(row.portrait, row.r) && inside(row.name.r, row.r) && inside(row.sub.r, row.r));
                     CHECK(!overlaps(row.name.r, row.sub.r) && !overlaps(row.portrait, row.name.r) && !overlaps(row.portrait, row.sub.r));

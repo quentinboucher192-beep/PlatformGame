@@ -11,6 +11,8 @@
 #include "ui/online/RaidReviewsPanel.h"
 #include "ui/online/RaidWidgets.h"
 #include "ui/screens/AsterionFilm.h"
+#include "ui/screens/FilmCatalog.h"
+#include "ui/screens/HorlogerDome.h"
 #include "ui/screens/Navigation.h"
 #include "ui/screens/RaidRecapScene.h"
 
@@ -219,8 +221,8 @@ void ClanRaids::draw(const Rect& body) {
     if (!loaded_) {
         fit(ui, error_.empty() ? "Chargement des raids…" : error_, {left.x + ui.s(8), left.y + ui.s(24)}, 17, left.w - ui.s(16),
             error_.empty() ? ui.theme().textDim : ui.theme().danger);
-        // 2.73: the sheets of Asterion and its gigaboss are the game's own data: offline too.
-        sheetsButton("sheets", {left.x + ui.s(8), left.y + ui.s(52), std::min(left.w - ui.s(16), sheetsButtonWidth()), ui.s(44)});
+        // 2.73: the raids' sheets are the game's own data: offline too (no event known: the raids shown, a tab per raid).
+        sheetsButton("sheets", {left.x + ui.s(8), left.y + ui.s(52), std::min(left.w - ui.s(16), sheetsButtonWidth({})), ui.s(44)}, {});
     } else {
         const float heroH = std::min(ui.s(330), std::max(ui.s(250), left.h * 0.48f));
         drawHero({left.x, left.y, left.w, heroH}, lay);
@@ -244,36 +246,50 @@ void ClanRaids::drawHero(const Rect& r, const raids::TabLayout& lay) {
     const float pad = ui.s(26);
     const bool titan = r.w > ui.s(760);
     const float titanW = titan ? std::min(r.w * 0.34f, ui.s(400)) : 0.0f;
-    // 2.68: « Revoir la cinématique » (Asterion's film) under the titan, else at the card's bottom right.
-    const float replayH = ui.s(36), replayW = std::min(asterionfilm::replayButtonWidth(ui), titan ? titanW : r.w * 0.3f);
-    asterionfilm::replayButton(g_, "hero/film",
-                               titan ? Rect{r.right() - ui.s(16) - (titanW + replayW) * 0.5f, r.bottom() - ui.s(16) - replayH, replayW, replayH}
-                                     : Rect{r.right() - ui.s(26) - replayW, r.bottom() - ui.s(46) - replayH * 0.5f, replayW, replayH});
-    // 2.73: « Fiches d'Asterion » (the titan and its seven gigaboss) above the titan, else at the top right.
-    const float sheetsH = ui.s(36), sheetsW = std::min(sheetsButtonWidth(), titan ? titanW : r.w * 0.3f);
+    Json heroJson;
+    if (lay.hero)
+        for (const Json& w : at(data_, "world"))
+            if (jstr(w, "id") == lay.heroId) heroJson = w;
+    raids::Event e;
+    if (lay.hero) e = raids::parseEvent(heroJson);
+    // Everything on the card follows the event's raid: its film, its sheets, its figure. No event: Asterion's card (its
+    // title below), the sheets of the raids shown (a tab per raid when there are several).
+    const std::string raid = e.valid ? e.raid : std::string(raids::kAsterion);
+    // 2.68: « Revoir la cinématique » (the raid's introduction film) under its figure, else at the card's bottom right.
+    const bool film = hasIntroFilm(raid);
+    const float replayH = ui.s(36), replayW = film ? std::min(filmButtonWidth(), titan ? titanW : r.w * 0.3f) : 0.0f;
+    if (film)
+        filmButton("hero/film", titan ? Rect{r.right() - ui.s(16) - (titanW + replayW) * 0.5f, r.bottom() - ui.s(16) - replayH, replayW, replayH}
+                                      : Rect{r.right() - ui.s(26) - replayW, r.bottom() - ui.s(46) - replayH * 0.5f, replayW, replayH},
+                   raid);
+    // 2.73: « Fiches d'Asterion » / « Fiches de L'Horloger » (the raid's own bosses) above its figure, else at the top right.
+    const std::string sheets = e.valid ? e.raid : std::string();
+    const float sheetsH = ui.s(36), sheetsW = std::min(sheetsButtonWidth(sheets), titan ? titanW : r.w * 0.3f);
     sheetsButton("hero/sheets", titan ? Rect{r.right() - ui.s(16) - (titanW + sheetsW) * 0.5f, r.y + ui.s(16), sheetsW, sheetsH}
-                                      : Rect{r.right() - ui.s(26) - sheetsW, r.y + ui.s(22), sheetsW, sheetsH});
+                                      : Rect{r.right() - ui.s(26) - sheetsW, r.y + ui.s(22), sheetsW, sheetsH},
+                 sheets);
     if (titan) {
-        Json heroJson;
-        if (lay.hero)
-            for (const Json& w : at(data_, "world"))
-                if (jstr(w, "id") == lay.heroId) heroJson = w;
-        // The world event running: a click on a branch of the titan opens its map (2.68: all seven).
-        const bool running = lay.hero && raids::stateAt(raids::parseEvent(heroJson), now) == raids::State::Running;
-        const std::vector<std::string> open = running ? kTitanParts : std::vector<std::string>{};
-        const std::string part = titan_.draw(g_, "asterion",
-                                             {r.right() - titanW - ui.s(16), r.y + ui.s(16) + sheetsH + ui.s(8), titanW, r.h - ui.s(48) - replayH - sheetsH},
-                                             asterion::statesOf(heroJson), open);
-        if (!part.empty()) g_.app.pushScene(makeRaidBranch(g_, lay.heroId, part));
+        const raids::State st = e.valid ? raids::stateAt(e, now) : raids::State::Draft;
+        const bool running = e.valid && st == raids::State::Running;
+        const Rect fig{r.right() - titanW - ui.s(16), r.y + ui.s(16) + sheetsH + ui.s(8), titanW, r.h - ui.s(48) - replayH - sheetsH};
+        if (raid == raids::kHorloger) {
+            // Raid 2: its Dôme, in the event's own state; while it runs, a click (Entrée, A) opens the event's Dôme.
+            if (dome_.draw(g_, "hero/dome", fig, e.id, st, running)) {
+                HorlogerDomeSetup s;
+                s.eventId = e.id;
+                g_.app.pushScene(makeHorlogerDome(g_, s));
+            }
+        } else if (raid == raids::kAsterion) {
+            // The world event running: a click on a branch of the titan opens its map (2.68: all seven).
+            const std::vector<std::string> open = running ? kTitanParts : std::vector<std::string>{};
+            const std::string part = titan_.draw(g_, "asterion", fig, asterion::statesOf(heroJson), open);
+            if (!part.empty()) g_.app.pushScene(makeRaidBranch(g_, lay.heroId, part));
+        }
     }
     const float x = r.x + pad, right = r.right() - (titan ? titanW + ui.s(28) : pad + std::max(replayW, sheetsW) + ui.s(12)), room = right - x;
     const float by = r.bottom() - ui.s(22) - ui.s(48);  // the buttons' top
     float y = r.y + ui.s(22);
     auto fits = [&](float h, float limit) { return y + h <= limit; };
-    raids::Event e;
-    if (lay.hero)
-        for (const Json& w : at(data_, "world"))
-            if (jstr(w, "id") == lay.heroId) e = raids::parseEvent(w);
     // 2.69: a catch-up session (« session de rattrapage ») of an official world event, a suspended one.
     const std::string kind = e.valid && e.catchup ? "SESSION DE RATTRAPAGE" : "ÉVÉNEMENT MONDIAL";
     const float kindW = pill(ui, x, y + ui.s(14), kind, kOrange, kInk, right);
@@ -324,13 +340,17 @@ void ClanRaids::drawHero(const Rect& r, const raids::TabLayout& lay) {
     }
     if (fits(ui.s(24), by - ui.s(6))) {
         std::vector<std::string> parts = {raids::difficultyLabel(e.difficulty), plural(e.clans, "clan", "clans") + " · " + plural(e.players, "joueur inscrit", "joueurs inscrits")};
+        // §41: fewer than 14 registered, the clan cannot start yet (said with the count). L'Horloger: no minimum, its groups
+        // of 8 full (raids::clanGroupsFor).
+        const int horlogerGroups = raids::clanGroupsFor(e.raid, e.clanPlayers);
         if (!clanId().empty())
-            // §41: fewer than 14 registered, the clan cannot start yet (said with the count).
-            parts.push_back(e.clanRegistered ? clans::bracket(clanTag()) + " : " +
-                                                   (e.clanPlayers < raids::kMinClanPlayers
-                                                        ? std::to_string(e.clanPlayers) + " / " + std::to_string(raids::kMinClanPlayers) + " inscrits"
-                                                        : plural(e.clanPlayers, "inscrit", "inscrits") + ", " + plural(e.clanGroups, "groupe", "groupes"))
-                                             : clans::bracket(clanTag()) + " : clan pas encore inscrit");
+            parts.push_back(!e.clanRegistered ? clans::bracket(clanTag()) + " : clan pas encore inscrit"
+                            : horlogerGroups >= 0
+                                ? clans::bracket(clanTag()) + " : " + plural(e.clanPlayers, "inscrit", "inscrits") + ", " + plural(horlogerGroups, "groupe", "groupes")
+                                : clans::bracket(clanTag()) + " : " +
+                                      (e.clanPlayers < raids::kMinClanPlayers
+                                           ? std::to_string(e.clanPlayers) + " / " + std::to_string(raids::kMinClanPlayers) + " inscrits"
+                                           : plural(e.clanPlayers, "inscrit", "inscrits") + ", " + plural(e.clanGroups, "groupe", "groupes")));
         float px = x;
         for (const std::string& p : parts) {
             const float w = textW(ui, p, 15);
@@ -368,18 +388,54 @@ void ClanRaids::drawHero(const Rect& r, const raids::TabLayout& lay) {
     }
 }
 
-float ClanRaids::sheetsButtonWidth() {
-    return textW(g_.ui, "Fiches d'Asterion", 15, FontFace::Bold) + g_.ui.s(36);
+std::string ClanRaids::sheetsLabelOf(const std::string& raid) {
+    // No raid named (no event, or the tab not read yet): « Fiches des raids » when another raid's sheets are shown besides
+    // Asterion's (a world event of it in the tab read: the sheets' screen then has a tab per raid), else « Fiches d'Asterion ».
+    if (raid.empty()) {
+        bool others = false;
+        if (loaded_)
+            for (const std::string& r : raids::raidsWithWorldEvent(data_, nowUtc(skew_))) others = others || r != raids::kAsterion;
+        return raids::sheetsLabel(others ? std::string() : std::string(raids::kAsterion));
+    }
+    return raids::sheetsLabel(raid);
 }
 
-void ClanRaids::sheetsButton(const std::string& id, const Rect& r) {
+float ClanRaids::sheetsButtonWidth(const std::string& raid) {
+    return textW(g_.ui, sheetsLabelOf(raid), 15, FontFace::Bold) + g_.ui.s(36);
+}
+
+void ClanRaids::sheetsButton(const std::string& id, const Rect& r, const std::string& raid) {
     UIContext& ui = g_.ui;
     UIContext::ButtonStyle st;
     st.small = true;
-    const std::string label = "Fiches d'Asterion";
+    const std::string label = sheetsLabelOf(raid);
     st.fontSize = std::max(ui.fitFont(label, FontFace::Bold, 15, r.w - ui.s(16), 0.7f), 11.5f / ui.s(1.0f));
-    if (ui.button(id, r, label, st)) g_.app.pushScene(makeRaidSheets(g_));
+    if (ui.button(id, r, label, st)) g_.app.pushScene(makeRaidSheetsOf(g_, raid));
     ui.newBadge(id, r, "raids.sheets", true, true);  // « NOUVEAU » (2.73)
+}
+
+bool ClanRaids::hasIntroFilm(const std::string& raid) {
+    // Asterion: « LE DÉVOREUR DE MONDES »; L'Horloger: « LE BALANCIER » (the watch, the old watchmaker, the six worlds).
+    if (raid == raids::kAsterion) return asterionfilm::film() != nullptr;
+    if (raid == raids::kHorloger) return asterionfilm::balancier() != nullptr;
+    return false;
+}
+
+float ClanRaids::filmButtonWidth() { return asterionfilm::replayButtonWidth(g_.ui); }
+
+void ClanRaids::filmButton(const std::string& id, const Rect& r, const std::string& raid) {
+    if (raid == raids::kAsterion) {
+        asterionfilm::replayButton(g_, id, r);
+        return;
+    }
+    UIContext& ui = g_.ui;
+    UIContext::ButtonStyle st;
+    st.small = true;
+    st.fontSize = 17.0f;  // fitted to its width by the button if it must (as Asterion's)
+    if (!ui.button(id, r, "Revoir la cinématique", st)) return;
+    FilmEntry f;
+    f.id = raids::introFilm(raid);
+    if (auto s = makeFilmScene(g_, f)) g_.app.pushScene(std::move(s));  // from its start, may be left: nothing is written
 }
 
 void ClanRaids::drawClanRaids(const Rect& r, const raids::TabLayout& lay) {

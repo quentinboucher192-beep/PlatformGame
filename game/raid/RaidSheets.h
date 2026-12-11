@@ -236,6 +236,23 @@ struct RaidSheets {
 /// Raid 2: the other raids' sheets kept for the raids of `shown` only (raids::raidsWithWorldEvent: a world event published,
 /// scheduled or running); Asterion's always stay. The administrators' preview keeps them all (nothing removed).
 void keepRaids(RaidSheets& sheets, const std::set<std::string>& shown);
+
+// ---- the sheets of one raid (« dans les fiches n'afficher que les boss du raid actuel »): the screen lists one raid at a time.
+
+/// The raid of Asterion's sheets (the titan's, its seven gigaboss's, its heart's): the sheet id of the titan too.
+inline constexpr const char* kAsterionRaid = "asterion";
+/// The raids whose sheets `sheets` hold, in their order: Asterion first (when its sheets were read), then the other raids in
+/// the order of their gigaboss.
+std::vector<std::string> sheetRaids(const RaidSheets& sheets);
+/// The raid of sheet `id`: « asterion » for the titan's, its seven gigaboss's and its heart's, its raid for another raid's
+/// gigaboss (« horloger »); "" when no sheet has that id.
+std::string raidOfSheet(const RaidSheets& sheets, const std::string& id);
+/// The sheets of raid `raid` only, in the order of its list: Asterion's titan, its seven gigaboss and its heart; another raid's
+/// gigaboss in the order of its file. Empty when the raid has none here.
+std::vector<std::string> sheetIdsOf(const RaidSheets& sheets, const std::string& raid);
+/// The raid the sheets' screen shows: `raid` when it has sheets here, else the raid of sheet `sheet`, else the first raid with
+/// sheets (Asterion). "" only when there is no sheet at all.
+std::string sheetsRaid(const RaidSheets& sheets, const std::string& raid, const std::string& sheet);
 /// The sheets from data/raids/asterion_sheets.json and the game's data (see above).
 RaidSheets loadRaidSheets(const ContentDatabase& content, const AchievementCatalog& achievements, const CosmeticCatalog& cosmetics);
 /// The same from a given sheets' file (tests).

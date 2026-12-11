@@ -675,6 +675,47 @@ void keepRaids(RaidSheets& sheets, const std::set<std::string>& shown) {
                         sheets.others.end());
 }
 
+std::vector<std::string> sheetRaids(const RaidSheets& sheets) {
+    std::vector<std::string> out;
+    if (!sheets.asterion.title.empty() || !sheets.gigaboss.empty()) out.push_back(kAsterionRaid);
+    for (const GigabossSheet& g : sheets.others)
+        if (!g.raid.empty() && std::find(out.begin(), out.end(), g.raid) == out.end()) out.push_back(g.raid);
+    return out;
+}
+
+std::string raidOfSheet(const RaidSheets& sheets, const std::string& id) {
+    if (id.empty()) return {};
+    if (id == kAsterionRaid) return sheets.asterion.title.empty() && sheets.gigaboss.empty() ? std::string() : std::string(kAsterionRaid);
+    for (const GigabossSheet& g : sheets.gigaboss)
+        if (g.id == id) return kAsterionRaid;
+    if (!sheets.heart.id.empty() && sheets.heart.id == id) return kAsterionRaid;
+    for (const GigabossSheet& g : sheets.others)
+        if (g.id == id) return g.raid;
+    return {};
+}
+
+std::vector<std::string> sheetIdsOf(const RaidSheets& sheets, const std::string& raid) {
+    std::vector<std::string> ids;
+    if (raid.empty()) return ids;
+    if (raid == kAsterionRaid) {
+        if (sheets.asterion.title.empty() && sheets.gigaboss.empty()) return ids;
+        ids.push_back(kAsterionRaid);  // the titan's own sheet first
+        for (const GigabossSheet& g : sheets.gigaboss) ids.push_back(g.id);
+        if (!sheets.heart.id.empty()) ids.push_back(sheets.heart.id);  // 2.77.3: the final fight, after the seven
+        return ids;
+    }
+    for (const GigabossSheet& g : sheets.others)
+        if (g.raid == raid) ids.push_back(g.id);
+    return ids;
+}
+
+std::string sheetsRaid(const RaidSheets& sheets, const std::string& raid, const std::string& sheet) {
+    if (!sheetIdsOf(sheets, raid).empty()) return raid;
+    if (const std::string r = raidOfSheet(sheets, sheet); !r.empty()) return r;
+    const std::vector<std::string> raids = sheetRaids(sheets);
+    return raids.empty() ? std::string() : raids.front();
+}
+
 RaidSheets loadRaidSheets(const ContentDatabase& content, const AchievementCatalog& achievements, const CosmeticCatalog& cosmetics) {
     auto j = FileUtil::loadJson(Paths::dataDir() / "raids" / "asterion_sheets.json");
     if (!j || !j->is_object()) {

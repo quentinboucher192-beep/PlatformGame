@@ -367,10 +367,19 @@ std::unique_ptr<Scene> makeRaidWorld(GameServices& g, const std::string& eventId
 /// or a gigaboss's (« skullmaw »…); `tab`: the tab shown first.
 /// Raid 2: the other raids' sheets are shown only for a raid whose world event the server publishes (scheduled or running:
 /// raidSheetsShown); `preview` (ADMINISTRATION › Raids, the documentation's captures) shows them all.
+/// The list holds the bosses of ONE raid, the raid of `sheet` (« jardinier »: L'Horloger's), titled after it.
 std::unique_ptr<Scene> makeRaidSheets(GameServices& g, const std::string& sheet = "asterion", int tab = 0, bool preview = false);
+/// The sheets of raid `raid` (« asterion », « horloger »: the event card or the sheet of an event of that raid), its first
+/// sheet open, only its bosses listed; its sheets are kept even when no world event of it is still published (the event the
+/// player comes from is one). `raid` "" (no raid named: CLANS › RAIDS without an event): the raids shown each get a tab
+/// (« Asterion », « L'Horloger ») over the list, never both lists mixed; a single raid shown: no tab.
+std::unique_ptr<Scene> makeRaidSheetsOf(GameServices& g, const std::string& raid);
 /// Raid 2: the raids whose gigaboss's sheets a player is shown besides Asterion's: those with a world event the server published,
 /// scheduled or running, in the last GET /raids known (offline: its cached copy); none without one (never invented).
 std::set<std::string> raidSheetsShown(GameServices& g);
+/// The raid of event `eventId` (« asterion », « horloger ») from the answers kept (its sheet GET /raids/events/{id}, the raids'
+/// tab GET /raids: raids::raidOfEvent); "" when neither is known (never guessed). Nothing is asked.
+std::string raidOfEventKnown(GameServices& g, const std::string& eventId);
 /// The instance a player enters (POST /raids/events/{id}/branches/{part}/join): its event, id, clan,
 /// group and branch (its part).
 struct RaidEntry {
