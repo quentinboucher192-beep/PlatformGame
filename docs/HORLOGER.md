@@ -1346,10 +1346,13 @@ invincibilité) : **6 victoires sur 6, de 333 à 421 s (moyenne 370 s, 6,2 min)*
 la loupe). Ils reçoivent de 10 à 22 coups par combat (surtout le rayon de la loupe, le coup de tampon et le coupe-papier) et en
 parent 400 à 700 sous leur bouclier : pour des joueurs simulés « Expert », il reste clément. Ce qui y a mené : un bras se brise à
 8 % de sa vie (à 4,5 %, ses bras tombaient trop vite : 389 s en moyenne, presque aucun coup reçu), sa vie × 0,27 (× 0,3 : 410 s
-en moyenne), le
-tampon dès la phase 1 et la loupe dès la phase 2, ses bras qui blessent au contact pendant leur attaque.
+en moyenne), le tampon dès la phase 1 et la loupe dès la phase 2, ses bras qui blessent au contact pendant leur attaque.
 
-MESURE_MONDE
+**Le monde** (`horloger simulated raid: 8 simulated players do the Archives`, 8 joueurs simulés « Confirmé » invincibles) : les
+dix embuscades, les onze missions, les deux registres (chaque livre lu, ses trois mécanismes à leur heure), le portail et le
+vestiaire en **27,0 min** de jeu (426 sauvetages du test), puis le Bibliothécaire tombe en **349 s** ; 33 min en tout. Le modèle
+du générateur (`estimate_minutes`) compte **54 min** pour 8 joueurs : des joueurs qui découvrent la carte, ses livres et le
+combat.
 
 ### Versions
 
