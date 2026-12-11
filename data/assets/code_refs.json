@@ -1215,7 +1215,8 @@
    "ui/online/RaidHud.cpp": 1
   },
   "ui/report_icons.png": {
-   "ui/screens/AdminReports.cpp": 1
+   "ui/screens/AdminReports.cpp": 1,
+   "ui/screens/AdminReportsLive.cpp": 1
   },
   "ui/teammate_arrow.png": {
    "game/gameplay/TeamArrows.h": 1

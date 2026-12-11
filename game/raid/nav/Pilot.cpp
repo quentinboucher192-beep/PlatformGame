@@ -895,7 +895,7 @@ Pad Navigator::steer(const GameWorld& w, int seat, SeatPlan& plan, uint32_t prev
             p.airborne_ = false;
             // 2.134: a drop that left its track before it left the ground (through a one-way platform beside a solid floor:
             // the simulation lets it through, the game keeps it on the floor) is left for a while, as a drop no search finds;
-            // planned again at once, it was the same drop again and again (the Archives' well balcony, docs/HORLOGER.md § 18).
+            // planned again at once, it was the same drop again and again (the Archives' well balcony, docs/HORLOGER.md § 19).
             if (footed && !p.dodge_ && nav && p.pathIndex_ >= 1 && p.pathIndex_ < static_cast<int>(path.size())) {
                 const int a = path[static_cast<size_t>(p.pathIndex_ - 1)], b = path[static_cast<size_t>(p.pathIndex_)];
                 if (nav->moveBetween(a, b) == NavGraph::Move::Drop) p.failed_.push_back({a, b, tick_ + 3u * kSimHz});

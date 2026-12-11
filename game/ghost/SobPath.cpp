@@ -5,6 +5,7 @@
 #include <cmath>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/Tasks.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/ghost/KeptReplays.h"
@@ -92,7 +93,7 @@ void SobPathCache::update(const PersonalBests& bests, const std::string& levelKe
     if (levelKey == key_ && req.signature == wanted_) return;  // the same bests: the same path
     key_ = levelKey;
     wanted_ = req.signature;
-    future_ = std::async(std::launch::async, [r = std::move(req)] { return buildSobPath(r); });
+    future_ = COSMIC_ASYNC([r = std::move(req)] { return buildSobPath(r); });
 }
 
 int reanchorStartPos(StartPosStore& store, const std::string& levelKey, const SobPath& path) {

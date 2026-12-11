@@ -5,6 +5,7 @@
 #include <set>
 
 #include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
 #include "game/GameServices.h"
 #include "game/ghost/Ghost.h"
 #include "ui/online/OnlineWidgets.h"
@@ -76,7 +77,7 @@ void DownloadedReplaysPanel::checkVersions() {
     if (ids.empty()) return;
     checkingIds_ = ids;
     // Reading the levels and their fingerprints takes a moment: off the main thread.
-    checking_ = std::async(std::launch::async, [ids, &content = g_.content] {
+    checking_ = COSMIC_ASYNC([ids, &content = g_.content] {
         Versions out;
         for (const auto& id : ids) out[id] = installedLevelVersions(content, id);
         return out;
@@ -108,7 +109,7 @@ void DownloadedReplaysPanel::open(const DownloadedReplay& e, Action a) {
     o.action = a;
     o.error = std::make_shared<std::string>();
     // Read and decoded again (the file is never trusted), off the main thread.
-    o.replay = std::async(std::launch::async, [file = g_.replayLibrary.pathOf(e), hash = e.levelHash, err = o.error] {
+    o.replay = COSMIC_ASYNC([file = g_.replayLibrary.pathOf(e), hash = e.levelHash, err = o.error] {
         return ReplayLibrary::loadFile(file, hash, err.get());
     });
     opening_ = std::move(o);

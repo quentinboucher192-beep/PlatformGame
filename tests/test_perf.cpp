@@ -14,6 +14,7 @@
 #include <cstdlib>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <thread>
 #include <vector>
@@ -29,13 +30,16 @@
 #include "engine/camera/Camera.h"
 #include "engine/core/Application.h"
 #include "engine/core/CrashGuard.h"
+#include "engine/core/DiagState.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/FramePacer.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Paths.h"
 #include "engine/core/Perf.h"
 #include "engine/core/PerfReport.h"
+#include "engine/core/ReportExtras.h"
 #include "engine/core/Reports.h"
+#include "engine/core/Tasks.h"
 #include "engine/core/Watchdog.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
@@ -47,6 +51,7 @@
 #include "tests/TestFramework.h"
 #include "ui/screens/AdminReports.h"
 #include "ui/screens/Navigation.h"
+#include "ui/widgets/FpsPill.h"
 #include "ui/widgets/UIContext.h"
 
 #ifdef _WIN32
@@ -677,10 +682,25 @@ TEST_CASE("reports: the icons of ADMINISTRATION › Rapports are the generator's
 TEST_CASE("ADMINISTRATION > Rapports: the list and each kind of report fit at 1280 x 720 and 1920 x 1080, in French and in English") {
     TempDir dir("admin");
     reports::setDirectory(dir.path);
-    // One report of each kind, as the game writes them.
+    // 2.132: what the game keeps for the reports (its context, its log, its inputs, its memory at the launch).
+    diag::resetState();
+    diag::setContext("mode", "solo");
+    diag::setContext("sim_step", int64_t{4512});
+    diag::setContext("top_textures", "sprites/bosses/thornwarden/sheet.png 4096x2048, ui/report_icons.png 128x32");
+    diag::setContext("settings", "fps_limit=0 fullscreen=1 window=1920x1080 lang=fr");
+    for (int i = 0; i < 12; ++i) diag::noteLogLine(i == 11 ? 3 : 1, "Chargement de sylvanox_0" + std::to_string(i % 9 + 1) + " : 312 objets, 18 textures");
+    for (int i = 0; i < 20; ++i) {
+        const unsigned char b[16] = {1, 0, 0, 0, static_cast<unsigned char>(i), 0, 0, 0, 0, 0, 0, 0, 127, 0, 0, 0};
+        diag::noteInput(static_cast<uint64_t>(4492 + i), 0, b, 16);
+    }
+    reports::noteMemory("lancement");
+    // One report of each kind, as the game writes them (with what a developer needs, 2.132).
     const perf::Snapshot snap = sampleSnapshot();
-    CHECK(reports::write(perf::reportJson(snap, reports::Kind::Performance, "manual"), dir.path).has_value());
-    CHECK(reports::write(perf::reportJson(snap, reports::Kind::Slow, "session_end"), dir.path).has_value());
+    for (auto [kind, trigger] : {std::pair{reports::Kind::Performance, "manual"}, std::pair{reports::Kind::Slow, "session_end"}}) {
+        Json pr = perf::reportJson(snap, kind, trigger);
+        reports::addDebugInfo(pr);
+        CHECK(reports::write(pr, dir.path).has_value());
+    }
     {
         auto m = std::make_unique<perf::Monitor>();
         uint64_t t = kS;
@@ -692,23 +712,57 @@ TEST_CASE("ADMINISTRATION > Rapports: the list and each kind of report fit at 12
         m->enter(perf::phaseName(perf::Phase::Update), t);
         m->enter("Chargement du niveau", t + kMs);
         Json hang = perf::hangReportJson(perf::hangState(*m, t + 6 * kS), 5.0);
+        // 2.132: the main thread's stack read by the watchdog, its registers.
+        hang["main_thread"] = {{"stack",
+                                {"cosmic::LevelAnalyzer::reach(cosmic::LevelData const&, cosmic::Vec2) · LevelAnalyzer.cpp:412 · CosmicPlatformer.exe+0x2f1a40",
+                                 "cosmic::buildProgressTrack(cosmic::LevelData const&, cosmic::ContentDatabase const&) · LevelAnalyzer.cpp:120 · "
+                                 "CosmicPlatformer.exe+0x2f0010",
+                                 "cosmic::GameScene::onEnter() · GameScene.cpp:156 · CosmicPlatformer.exe+0x1a2b00"}},
+                               {"registers", {{"rip", "0x00007ff6002f1a40"}, {"rsp", "0x000000e0c1aff000"}, {"rax", "0x0000000000000000"}}},
+                               {"thread", "1234"}};
+        reports::addDebugInfo(hang);
         CHECK(reports::write(perf::resolvedHang(hang, 6.5), dir.path).has_value());
         CHECK(reports::write(hang, dir.path).has_value());
     }
-    FileUtil::writeTextAtomic(dir.path / "session_999994.marker",
-                              "cosmic-session 1\nversion=2.128.0\ncrash=signal\ncode=SIGSEGV\naddress=0x10\nscene=GameScene\nlevel=sylvanox_01\n"
-                              "scope=Rendu\nstack-begin=\n/opt/cosmic/CosmicPlatformer(_ZN6cosmic9GameScene6renderEf+0x1a) [0x55d0c0ffee]\n"
-                              "/opt/cosmic/CosmicPlatformer(main+0x40) [0x55d0c0aaaa]\nstack-end=\n");
+    // A crash as Windows writes it (2.132: the exception's type, the task, the memory, the threads, the modules).
+    FileUtil::writeTextAtomic(
+        dir.path / "session_999994.marker",
+        "cosmic-session 1\nversion=2.131.0\nos=Windows 10.0 (build 19045)\ncores=8\nram_mb=16384\ncpu=AMD Ryzen 7 5800X 8-Core Processor\n"
+        "renderer=direct3d11\ndisplay=1920 × 1080\ngpu=NVIDIA GeForce RTX 3060\ndriver=31.0.15.3699\ncommit=869f9a6abcde\n"
+        "module=CosmicPlatformer.exe|0x00007ff600000000|9437184|65A1B2C3|{11112222-3333-4444-5555-666677778888}|1|CosmicPlatformer.pdb||2.131.0.0\n"
+        "module=ntdll.dll|0x00007ffc8e000000|2064384|5A7B1C2D||0|||10.0.19041.3636\n"
+        "ctx=mode=solo\nctx=sim_step=4512\nctx=textures=212\nctx=texture_mb=388\nctx=mem_working_mb=3920\n"
+        "log=Chargement du niveau sylvanox_03\ninput=4511 0 0100000000000000000000007f000000\n"
+        "worker_exception=GameScene.cpp:156 | 9876 | std::bad_alloc | bad allocation\n"
+        "worker_frame=cosmic::buildProgressTrack · LevelAnalyzer.cpp:120 · CosmicPlatformer.exe+0x2f0010\n"
+        "worker_frame=cosmic::LevelAnalyzer::reach · LevelAnalyzer.cpp:412 · CosmicPlatformer.exe+0x2f1a40\n"
+        "crash=exception\ncode=EXCEPTION_CPP\nstatus=0xe06d7363\ncpp_type_raw=.?AVbad_alloc@std@@\nmessage=bad allocation\nthread=1234 principal\n"
+        "scene=GameScene\nlevel=sylvanox_03\nscope=Mise à jour\n"
+        "mem=working_set 4110417920\nmem=peak_working_set 4294967296\nmem=private 4200000000\nmem=commit 4300000000\n"
+        "mem=total_phys 17179869184\nmem=avail_phys 104857600\nmem=load 99\nmem=total_page 19327352832\nmem=avail_page 52428800\n"
+        "reg=rip 0x00007ffc8c1b5f69\nreg=rsp 0x000000e0c1aff000\nreg=rax 0x0000000000000000\n"
+        "stack-begin=\nKERNELBASE.dll+0x35f69 RaiseException+0x69\n"
+        "CosmicPlatformer.exe+0x1a2b40 cosmic::GameScene::update(float)+0x410 (C:\\a\\PlatformGame\\ui\\screens\\GameScene.cpp:1841)\nstack-end=\n"
+        "thread-begin=5555 autre Audio\nCosmicPlatformer.exe+0x200000 cosmic::AudioSystem::updateLoops()+0x8\nthread-end=\n"
+        "dump=0\ndump_error=MiniDumpWriteDump : erreur 0x8007000e (mémoire insuffisante)\n");
     FileUtil::writeTextAtomic(dir.path / "session_999995.marker", "cosmic-session 1\nversion=2.128.0\n");
     CHECK(crash::collect(dir.path).size() == 2);
+    {
+        // 2.132: a task that failed, the game going on without its result (its report).
+        auto failing = COSMIC_ASYNC([]() -> int { throw std::bad_alloc(); });
+        failing.wait();
+        CHECK(!task::take(failing, "le tracé de la progression du niveau").has_value());
+    }
     const auto all = reports::list(dir.path);
-    CHECK(all.size() == 6);
+    CHECK(all.size() == 7);
 
     Rig rig;
     Application& app = rig.app;
     GameServices& g = *rig.g;
     {
         AdminReports page(g, [](const std::string&, bool) {});
+        page.unfoldAll(true);  // 2.132: every section of the developer's part drawn and checked
+        std::set<std::string> withSections;
         page.enter();
         page.settle();
         for (Vec2 size : {Vec2{1280, 720}, Vec2{1920, 1080}})
@@ -793,10 +847,15 @@ TEST_CASE("ADMINISTRATION > Rapports: the list and each kind of report fit at 12
                             }
                         }
                         CHECK(L.previewContent > 0.0f);
+                        // 2.132: the developer's sections, every one unfolded.
+                        CHECK(L.sectionsOpen == static_cast<int>(L.sections.size()));
+                        if (!L.sections.empty()) withSections.insert(e.file);
                         if (offset + L.body.h >= L.previewContent) break;
                         offset += L.body.h * 0.75f;
                     }
                 }
+        // 2.132: every report but the one of a session that ended without a word has its developer's sections.
+        CHECK(withSections.size() == all.size() - 1);
         // « Générer un rapport de performance »: the monitor's snapshot written by a worker, then listed and selected.
         i18n::setLanguage(Language::French);
         page.setFilter(static_cast<int>(reports::Kind::Crash));
@@ -815,5 +874,356 @@ TEST_CASE("ADMINISTRATION > Rapports: the list and each kind of report fit at 12
             CHECK(page.selected() == after.front().file);  // shown at once, whatever kind the list showed
         }
     }
+    reports::setDirectory({});
+}
+
+// ------------------------------------------------------------------ 2.132: the history of the frames since the launch
+
+TEST_CASE("frame history (perf): a fixed memory, every frame counted exactly, frame by frame then second by second") {
+    // Bounded whatever the session lasts: no allocation, a fixed size (under a megabyte).
+    CHECK(sizeof(perf::FrameHistory) < 1024u * 1024u);
+    auto h = std::make_unique<perf::FrameHistory>();
+    CHECK(h->frames() == 0 && h->nowS() == 0.0 && !h->live().valid);
+    // 1000 frames of 8 ms: 8 seconds.
+    for (int i = 1; i <= 1000; ++i) h->push(i * 0.008, 8.0f);
+    CHECK(h->frames() == 1000);
+    CHECK_NEAR(h->totalMs(), 8000.0, 1e-6);
+    CHECK_NEAR(h->nowS(), 8.0, 1e-9);
+    std::vector<perf::Column> cols(8);
+    CHECK(h->columns(0.0, 8.0 + 1e-9, cols.data(), 8) == 0);  // frame by frame
+    uint64_t n = 0;
+    double sum = 0.0;
+    for (const perf::Column& c : cols) {
+        n += c.b.frames;
+        sum += c.b.sumMs;
+        CHECK(c.b.frames >= 124 && c.b.frames <= 126);
+        CHECK_NEAR(c.b.avgFps(), 125.0f, 0.01f);
+        CHECK(c.b.minMs == 8.0f && c.b.maxMs == 8.0f);
+    }
+    CHECK(n == 1000);
+    CHECK_NEAR(sum, 8000.0, 1e-6);
+    // One column per frame: when it ended, alone in it.
+    std::vector<perf::Column> one(400);
+    h->columns(7.0, 8.0 + 1e-9, one.data(), 400);
+    int single = 0;
+    for (const perf::Column& c : one)
+        if (c.b.frames == 1 && c.frameEndS > 0.0) ++single;
+    CHECK(single >= 125 && single <= 126);
+    // The figures of now: 125 frames per second, 8 ms, the 1 % low too.
+    {
+        const perf::FrameHistory::Live& lv = h->live();
+        CHECK(lv.valid);
+        CHECK_NEAR(lv.fps, 125.0f, 0.5f);
+        CHECK_NEAR(lv.ms, 8.0f, 0.01f);
+        CHECK_NEAR(lv.low1Fps, 125.0f, 0.5f);
+    }
+    // A hitch of 60 ms (its action named), a stall of 300 ms, then the « 1 % bas » falls, not the average much.
+    static const char* kLoad = "Chargement du niveau";
+    double t = 8.0;
+    t += 0.060;
+    h->push(t, 60.0f, kLoad);
+    t += 0.300;
+    h->push(t, 300.0f, nullptr);
+    for (int i = 0; i < 200; ++i) h->push(t += 0.008, 8.0f);
+    CHECK(h->hitches() == 2 && h->stalls() == 1);
+    perf::HitchMark marks[8];
+    const int nm = h->marks(0.0, h->nowS() + 1.0, marks, 8);
+    CHECK(nm == 2);
+    if (nm == 2) {
+        CHECK_NEAR(marks[0].atS, 8.0, 1e-6);  // when it started
+        CHECK(marks[0].ms == 60.0f && marks[0].what == kLoad);
+        CHECK(marks[1].ms == 300.0f && marks[1].what == nullptr);
+    }
+    for (int i = 0; i < 40; ++i) h->push(t += 0.008, 8.0f);  // the figures are kept a quarter of a second
+    const perf::FrameHistory::Live lv = h->live();
+    CHECK(lv.valid && lv.fps > 120.0f);
+    CHECK(lv.low1Fps < 20.0f);  // the stall is among the 1 % slowest of the last five seconds
+    // The second that holds the stall: in its column, exactly.
+    std::vector<perf::Column> secs(10);
+    h->columns(0.0, 10.0, secs.data(), 10);
+    CHECK(secs[8].b.stalls == 1 && secs[8].b.hitches == 2 && secs[8].b.maxMs == 300.0f);
+    // A time never goes back (a clock that jumps): the frame counted at the last time.
+    const double last = h->nowS();
+    h->push(last - 5.0, 8.0f);
+    CHECK(h->nowS() == last);
+    // Reset: nothing left.
+    h->reset();
+    CHECK(h->frames() == 0 && h->hitches() == 0 && h->totalMs() == 0.0);
+}
+
+TEST_CASE("frame history (perf): twelve hours at 40 images per second — the launch still there, coarser, every frame counted") {
+    auto h = std::make_unique<perf::FrameHistory>();
+    const int perSecond = 40;
+    const int64_t seconds = 12 * 3600;
+    const uint64_t total = static_cast<uint64_t>(seconds) * perSecond;
+    uint64_t pushed = 0;
+    for (int64_t s = 0; s < seconds; ++s)
+        for (int k = 1; k <= perSecond; ++k) {
+            // A hitch at 5 s, and one every six seconds after the first hour (more than the marks kept).
+            const bool hitch = (s == 5 && k == 1) || (s >= 3600 && s % 6 == 0 && k == 1);
+            h->push(static_cast<double>(s) + k / static_cast<double>(perSecond) - 1e-7, hitch ? 60.0f : 25.0f, hitch ? "Une action" : nullptr);
+            ++pushed;
+        }
+    CHECK(h->frames() == total && pushed == total);
+    const uint64_t hitches = 1 + static_cast<uint64_t>((seconds - 3600) / 6);
+    CHECK(h->hitches() == hitches && h->stalls() == 0);
+    CHECK_NEAR(h->totalMs(), 25.0 * static_cast<double>(total - hitches) + 60.0 * static_cast<double>(hitches), 1e-3);
+    // Level 2: 2 048 slots of 10 s cover 5 h 41: twelve hours are in slots of 40 s.
+    CHECK(h->sessionSlotS() == 40.0);
+    CHECK(h->coveredFrom(2) == 0.0);
+    CHECK_NEAR(h->coveredFrom(1), static_cast<double>(seconds - 3600), 1.0);
+    CHECK(h->coveredFrom(0) > static_cast<double>(seconds) - 900.0);  // 32 768 frames: 13 min 39 s
+    CHECK(h->levelFor(0.0) == 2 && h->levelFor(static_cast<double>(seconds) - 1800.0) == 1 && h->levelFor(static_cast<double>(seconds) - 60.0) == 0);
+    // The whole session in 100 columns (each wider than a slot): every frame in one of them, the hitch of the launch too.
+    std::vector<perf::Column> cols(100);
+    CHECK(h->columns(0.0, static_cast<double>(seconds), cols.data(), 100) == 2);
+    uint64_t n = 0, hit = 0;
+    double sum = 0.0;
+    for (const perf::Column& c : cols) {
+        n += c.b.frames;
+        hit += c.b.hitches;
+        sum += c.b.sumMs;
+    }
+    CHECK(n == total && hit == hitches);
+    CHECK_NEAR(sum, h->totalMs(), 1e-3);
+    CHECK(cols[0].b.hitches == 1 && cols[0].b.maxMs == 60.0f);  // the one of the fifth second
+    CHECK(cols[0].spanT0 == 0.0);
+    // The last half hour second by second: 72 000 frames, exactly.
+    std::vector<perf::Column> half(90);
+    CHECK(h->columns(static_cast<double>(seconds) - 1800.0, static_cast<double>(seconds), half.data(), 90) == 1);
+    n = 0;
+    for (const perf::Column& c : half) {
+        n += c.b.frames;
+        CHECK(c.b.frames == 800);  // 20 s each
+        CHECK_NEAR(c.spanT1 - c.spanT0, 20.0, 1e-9);
+    }
+    CHECK(n == 72000);
+    // The last minute frame by frame.
+    std::vector<perf::Column> minute(60);
+    CHECK(h->columns(static_cast<double>(seconds) - 60.0, static_cast<double>(seconds), minute.data(), 60) == 0);
+    n = 0;
+    for (const perf::Column& c : minute) n += c.b.frames;
+    CHECK(n == 2400);
+    // The marks: the last 4 096 kept (oldest first), every hitch still counted.
+    std::vector<perf::HitchMark> marks(8192);
+    const int nm = h->marks(0.0, static_cast<double>(seconds) + 1.0, marks.data(), 8192);
+    CHECK(nm == perf::FrameHistory::kMarks);
+    CHECK(marks[0].atS < marks[static_cast<size_t>(nm - 1)].atS);
+    CHECK(marks[0].what != nullptr && std::string(marks[0].what) == "Une action");
+}
+
+TEST_CASE("frame history (perf): the window of the curve — live, scrolled back to the launch, zoomed around a time") {
+    perf::TimeWindow w;
+    // A session shorter than the span: all of it.
+    w.update(10.0);
+    CHECK(w.live && w.end == 10.0 && w.start(10.0) == 0.0);
+    // Live: the last minute.
+    w.update(600.0);
+    CHECK(w.end == 600.0 && w.start(600.0) == 540.0);
+    // Back in time: no longer live; the session goes on, the window stays where it is.
+    w.pan(-100.0, 600.0);
+    CHECK(!w.live && w.end == 500.0);
+    w.update(700.0);
+    CHECK(!w.live && w.end == 500.0);
+    // Forward to the end: live again.
+    w.pan(250.0, 700.0);
+    CHECK(w.live && w.end == 700.0);
+    // Zoomed live: the right edge stays the last frame.
+    w.zoom(0.5, 650.0, 700.0);
+    CHECK(w.live && w.span == 30.0 && w.end == 700.0);
+    // Zoomed back in time: the time under the pointer stays where it is on screen.
+    w.span = 100.0;
+    w.pan(-200.0, 700.0);
+    CHECK(!w.live && w.end == 500.0 && w.start(700.0) == 400.0);
+    w.zoom(0.5, 450.0, 700.0);
+    CHECK_NEAR(w.shownSpan(700.0), 50.0, 1e-9);
+    CHECK_NEAR(w.start(700.0), 425.0, 1e-9);
+    CHECK_NEAR((450.0 - w.start(700.0)) / w.shownSpan(700.0), 0.5, 1e-9);
+    // Never closer than a second, never wider than the session.
+    for (int i = 0; i < 40; ++i) w.zoom(0.5, 440.0, 700.0);
+    CHECK(w.shownSpan(700.0) == perf::TimeWindow::kMinSpan);
+    for (int i = 0; i < 40; ++i) w.zoom(2.0, 440.0, 700.0);
+    CHECK(w.shownSpan(700.0) == 700.0 && w.start(700.0) == 0.0 && w.end == 700.0);
+    // The launch, then further back: the window stops at 0.
+    w.span = 60.0;
+    w.goStart(700.0);
+    CHECK(!w.live && w.start(700.0) == 0.0 && w.end == 60.0);
+    w.pan(-30.0, 700.0);
+    CHECK(w.start(700.0) == 0.0);
+    // « En direct ».
+    w.goLive(800.0);
+    CHECK(w.live && w.end == 800.0);
+    w.update(900.0);
+    CHECK(w.end == 900.0);
+}
+
+TEST_CASE("frame history (perf): the place of the FPS display — a free corner, moved past what takes it, never jumping") {
+    const Rect screen{0, 0, 1280, 720};
+    const Vec2 sz{300, 30};
+    const float m = 14.0f;
+    // Nothing taken: the bottom left.
+    Rect r = FpsPill::place(screen, sz, m, {}, {});
+    CHECK(r.x == 14.0f && r.y == 720.0f - 14.0f - 30.0f && r.w == 300.0f && r.h == 30.0f);
+    // A block in the bottom left corner: above it.
+    const Rect block{0, 600, 400, 120};
+    r = FpsPill::place(screen, sz, m, {block}, {});
+    CHECK(r.x == 14.0f && r.bottom() <= block.y - m + 0.01f);
+    // A tall column on the left (above the middle): the bottom right.
+    const Rect column{0, 200, 400, 520};
+    r = FpsPill::place(screen, sz, m, {column}, {});
+    CHECK(r.right() == 1280.0f - 14.0f && r.y == 720.0f - 14.0f - 30.0f);
+    // The place of the previous frame, while free, even when an earlier corner is free again.
+    const Rect previous = r;
+    r = FpsPill::place(screen, sz, m, {}, previous);
+    CHECK(r.x == previous.x && r.y == previous.y);
+    // Never over a block it was given, wherever they are (or, all taken, its usual corner).
+    uint64_t seed = 12345;
+    auto rnd = [&](float a, float b) {
+        seed = seed * 6364136223846793005ull + 1442695040888963407ull;
+        return a + (b - a) * static_cast<float>((seed >> 33) % 100000) / 100000.0f;
+    };
+    const Rect fallback{14.0f, 720.0f - 14.0f - 30.0f, 300.0f, 30.0f};
+    int placedFree = 0;
+    for (int k = 0; k < 400; ++k) {
+        std::vector<Rect> taken;
+        const int count = static_cast<int>(rnd(0.0f, 7.0f));
+        for (int i = 0; i < count; ++i) taken.push_back({rnd(0, 1200), rnd(0, 680), rnd(20, 500), rnd(20, 200)});
+        r = FpsPill::place(screen, sz, m, taken, {});
+        CHECK(screen.containsRect(r));
+        bool free = true;
+        for (const Rect& t : taken) free = free && !r.intersects(t);
+        if (!free) CHECK(r.x == fallback.x && r.y == fallback.y);
+        placedFree += free;
+    }
+    if (placedFree <= 250) std::printf("  placée libre %d fois sur 400\n", placedFree);
+    CHECK(placedFree > 250);
+}
+
+TEST_CASE("ADMINISTRATION > Rapports: « Courbe en direct » fits at 1280 x 720 and 1920 x 1080, in French and in English, live and scrolled back") {
+    TempDir dir("live");
+    reports::setDirectory(dir.path);
+    Rig rig;
+    Application& app = rig.app;
+    GameServices& g = *rig.g;
+    // A session of two hours by hand: 60 then 144 images per second, hitches (one named), a stall at 10 minutes.
+    perf::FrameHistory& h = perf::monitor().history();
+    h.reset();
+    static const char* kLoad = "Chargement du niveau";
+    double t = 0.0;
+    for (int i = 0; t < 7200.0; ++i) {
+        float ms = t < 3600.0 ? 16.6f : 6.9f;
+        const char* what = nullptr;
+        if (i % 9000 == 4500) ms = 80.0f, what = kLoad;
+        if (i == 36000) ms = 400.0f;
+        t += ms / 1000.0;
+        h.push(t, ms, what);
+    }
+    CHECK(h.hitches() > 5 && h.stalls() == 1);
+    {
+        AdminReports page(g, [](const std::string&, bool) {});
+        page.enter();
+        page.settle();
+        for (Vec2 size : {Vec2{1280, 720}, Vec2{1920, 1080}})
+            for (Language lang : {Language::French, Language::English})
+                for (int view = 0; view < 3; ++view) {
+                    app.setWindowSize(static_cast<int>(size.x), static_cast<int>(size.y));
+                    app.renderer().refreshOutputSize();
+                    i18n::setLanguage(lang);
+                    page.open(AdminReports::kLive);
+                    page.setLiveFps(view != 2);
+                    perf::TimeWindow& w = page.liveWindow();
+                    UIContext& ui = g.ui;
+                    auto frame = [&](bool audit) {
+                        app.runFrames(1);
+                        app.renderer().refreshOutputSize();
+                        ui.begin(app, 1.0f / 60.0f);
+                        if (audit) i18n::startAudit();
+                        const float W = std::min(ui.screenW() - ui.s(96), ui.s(1760)), x0 = (ui.screenW() - W) * 0.5f;
+                        const float bodyY = ui.s(36) + ui.s(52) + ui.s(22) + ui.s(52) + ui.s(16);
+                        const Rect body{x0, bodyY, W, ui.screenH() - bodyY - ui.s(64)};
+                        const Rect inner{body.x + ui.s(22), body.y + ui.s(18), body.w - ui.s(44), body.h - ui.s(36)};
+                        page.draw(inner);
+                        page.drawTooltip();
+                        ui.end();
+                        return inner;
+                    };
+                    // 0: live (the last minute); 1: scrolled back to the launch, zoomed out to ten minutes (a stall in
+                    // it); 2: the same in frame times.
+                    if (view == 0) {
+                        w.span = 60.0;
+                        w.goLive(h.nowS());
+                    } else {
+                        w.span = 900.0;
+                        w.goStart(h.nowS());
+                    }
+                    frame(false);
+                    const bool en = lang == Language::English;
+                    const char* where = en ? "en" : "fr";
+                    float offset = 0.0f;
+                    for (int pageNo = 0; pageNo < 10; ++pageNo) {
+                        page.scrollPreview(offset);
+                        const Rect inner = frame(en);
+                        if (en) {
+                            for (const auto& fnd : i18n::auditFindings()) {
+                                std::printf("  [en %.0f live %d] %s : « %s » (%s)\n", size.x, view, fnd.reason.c_str(), fnd.text.c_str(), fnd.part.c_str());
+                                CHECK(false);
+                            }
+                            i18n::stopAudit();
+                        }
+                        const AdminReportsLayout& L = page.lastLayout();
+                        CHECK(page.selected() == AdminReports::kLive);
+                        CHECK(L.previewShown);
+                        CHECK(inside(L.liveRow, L.list));
+                        CHECK(inside(L.toolbar, inner) && inside(L.list, inner) && inside(L.preview, inner));
+                        CHECK(!overlaps(L.list, L.preview));
+                        if (pageNo == 0) {
+                            // The curve and the session under it, in the preview; the frames drawn, the hitches marked.
+                            CHECK(inside(L.livePlot, L.preview) && inside(L.liveOverview, L.preview));
+                            CHECK(!overlaps(L.livePlot, L.liveOverview));
+                            CHECK(L.liveColumns > 20);
+                            if (view == 0) CHECK(w.live && w.end == h.nowS());
+                            else CHECK(!w.live && w.start(h.nowS()) == 0.0 && L.liveMarks >= 1);
+                        }
+                        for (size_t a = 0; a < L.buttons.size(); ++a) {
+                            CHECK(inside(L.buttons[a], inner));
+                            for (size_t b = a + 1; b < L.buttons.size(); ++b) CHECK(!overlaps(L.buttons[a], L.buttons[b]));
+                        }
+                        for (size_t a = 0; a < L.texts.size(); ++a) {
+                            const AdminReportsLayout::Text& tx = L.texts[a];
+                            const Rect& part = tx.area == 1 ? L.list : tx.area == 2 ? L.preview : L.toolbar;
+                            if (!inside(tx.r, part)) std::printf("  [%s %.0f live %d] hors de sa zone : « %s »\n", where, size.x, view, tx.text.c_str());
+                            CHECK(inside(tx.r, part));
+                            float wd = 0.0f;
+                            {
+                                std::optional<i18n::Verbatim> raw;
+                                if (tx.verbatim) raw.emplace();
+                                wd = ui.text().measure(tx.text, tx.face, ui.s(tx.size)).x;
+                            }
+                            if (wd > tx.r.w + 1.0f && tx.r.h <= ui.s(tx.size) * 1.5f) std::printf("  [%s %.0f live %d] « %s » : %.1f > %.1f\n", where, size.x, view, tx.text.c_str(), wd, tx.r.w);
+                            CHECK(wd <= tx.r.w + 1.0f || tx.r.h > ui.s(tx.size) * 1.5f);
+                            for (size_t b = a + 1; b < L.texts.size(); ++b) {
+                                if (overlaps(tx.r, L.texts[b].r))
+                                    std::printf("  [%s %.0f live %d] « %s » sur « %s »\n", where, size.x, view, tx.text.c_str(), L.texts[b].text.c_str());
+                                CHECK(!overlaps(tx.r, L.texts[b].r));
+                            }
+                            for (const Rect& bt : L.buttons) CHECK(!overlaps(tx.r, bt));
+                            for (const Rect& bl : L.blocks) {
+                                if (overlaps(tx.r, bl)) std::printf("  [%s %.0f live %d] « %s » sur la courbe\n", where, size.x, view, tx.text.c_str());
+                                CHECK(!overlaps(tx.r, bl));
+                            }
+                        }
+                        if (offset + L.body.h >= L.previewContent) break;
+                        offset += L.body.h * 0.75f;
+                    }
+                }
+        // The window's buttons do what they say: « Lancement » then « En direct ».
+        i18n::setLanguage(Language::French);
+        perf::TimeWindow& w = page.liveWindow();
+        w.goStart(h.nowS());
+        CHECK(!w.live);
+        w.goLive(h.nowS());
+        CHECK(w.live);
+    }
+    h.reset();
     reports::setDirectory({});
 }

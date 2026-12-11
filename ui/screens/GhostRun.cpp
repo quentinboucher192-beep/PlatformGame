@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "engine/core/Perf.h"
+#include "engine/core/Tasks.h"
 #include "game/content/ContentDatabase.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
@@ -55,7 +56,7 @@ void GhostRun::begin(std::vector<GhostEntry> choices, const LevelData& level, co
         choices.resize(static_cast<size_t>(std::clamp(settings.maxGhosts, 1, GhostRace::kMaxGhosts)));
     if (choices.empty()) return;
     // Reading, checking and mapping the replays on the route never happen on the main thread.
-    loading_ = std::async(std::launch::async, [choices = std::move(choices), level, &content, levelHash]() {
+    loading_ = COSMIC_ASYNC([choices = std::move(choices), level, &content, levelHash]() {
         Prepared p;
         p.route = buildProgressTrack(level, content);
         for (const GhostEntry& e : choices) {

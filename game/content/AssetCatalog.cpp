@@ -17,6 +17,7 @@
 #include "engine/animation/Animation.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
+#include "engine/core/Tasks.h"
 #include "game/content/BossStories.h"
 #include "game/content/ContentDatabase.h"
 #include "game/cosmetics/Collection.h"
@@ -973,7 +974,7 @@ std::shared_ptr<const AssetCatalog> sharedAssetCatalog(const ContentDatabase& co
         // The worker reads its own copy: the content may be reloaded meanwhile, the screen
         // that asked may be gone.
         auto copy = std::make_shared<const ContentDatabase>(content);
-        job = std::async(std::launch::async, [copy] {
+        job = COSMIC_ASYNC([copy] {
                   return Result(std::make_shared<const AssetCatalog>(AssetCatalog::build(Paths::assetsDir(), Paths::dataDir(), *copy)));
               }).share();
     }

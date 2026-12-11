@@ -24,6 +24,7 @@
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
+#include "engine/core/Tasks.h"
 #include "engine/input/LocalPad.h"
 #include "game/GameServices.h"
 #include "game/coop/CoopLevels.h"
@@ -147,7 +148,7 @@ public:
 
     /// The search of the levels (campaign, community installs), off the main thread.
     void startLevelSearch() {
-        levelsFuture_ = std::async(std::launch::async, [&content = g_.content, installs = g_.online.communityInstalls(), dir = downloadsDir()] {
+        levelsFuture_ = COSMIC_ASYNC([&content = g_.content, installs = g_.online.communityInstalls(), dir = downloadsDir()] {
             return findCoopLevels(content, installs, dir);
         });
     }
@@ -297,7 +298,7 @@ public:
     void install(std::vector<uint8_t> bytes, std::string sha, bool shaRequired) {
         room_ = Room::Installing;
         installGen_ = roomGen_;
-        installFuture_ = std::async(std::launch::async, [&content = g_.content, bytes = std::move(bytes), sha = std::move(sha), shaRequired,
+        installFuture_ = COSMIC_ASYNC([&content = g_.content, bytes = std::move(bytes), sha = std::move(sha), shaRequired,
                                                          level = roomLevel_]() -> Installed {
             Installed out;
             out.level = level;

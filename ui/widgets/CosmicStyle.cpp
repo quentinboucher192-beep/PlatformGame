@@ -12,6 +12,7 @@
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Json.h"
+#include "engine/core/Tasks.h"
 #include "engine/rendering/Renderer.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/content/ContentDatabase.h"
@@ -486,7 +487,7 @@ void PlanetBackdrop::start(const ContentDatabase& content) {
         files.push_back(levels.front()->path);
     }
     // Each planet's look is its first level's: the sky, far, mid and near layers with their tints.
-    loading_ = std::async(std::launch::async, [files] {
+    loading_ = COSMIC_ASYNC([files] {
         std::vector<std::vector<std::pair<std::string, Color>>> out;
         for (const auto& f : files) {
             std::vector<std::pair<std::string, Color>> layers;

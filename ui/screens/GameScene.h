@@ -27,6 +27,7 @@
 #include "ui/screens/PreparedStart.h"
 #include "ui/screens/Navigation.h"
 #include "ui/screens/TrainingSession.h"
+#include "ui/widgets/FpsPill.h"
 
 namespace cosmic {
 
@@ -149,6 +150,8 @@ public:
     void setGhostsVisible(bool on);
     void applyGhostSettings();
     GameWorld* world() override { return world_.get(); }
+    /// 2.132: « Afficher les FPS » as drawn last (tests: nothing under it).
+    const FpsPill& fpsPill() const { return fps_; }
     /// 2.117: a training's launched start (nullptr: none, or still prepared), and whether the replay
     /// played up to a start is being prepared (« Préparation… »); a standing start instead, why.
     const LaunchedStart* launchedStart() const { return launch_.get(); }
@@ -197,6 +200,7 @@ private:
     std::unique_ptr<GameWorld> world_;
     GameRenderer renderer_;
     Hud hud_;
+    FpsPill fps_;  // 2.132: « Afficher les FPS »
     std::shared_ptr<ReplayData> lastReplay_;  // exact replay of the finished run (results screen)
     bool mounted_ = false;
     bool ended_ = false;
@@ -252,6 +256,8 @@ private:
     /// each frame; one arrow per pack on the border (« ×N »), clear of the HUD, of the boss arrow,
     /// of the ghosts' box and of the banners.
     void drawEnemyArrows(const WorldView& view);
+    /// 2.132: what the FPS keeps off (the HUD's blocks, the banners that stay).
+    std::vector<Rect> fpsTaken();
     /// 2.81.2: the name of each power over its tablet or station (its icon and cost when there is
     /// room), never over the HUD, the arrows, the ghosts' box or the banners (display only).
     void drawPowerNames(const WorldView& view);
@@ -336,6 +342,7 @@ private:
     // then Nova is the player's — the real state of that run there.
     std::unique_ptr<SobPreroll> preroll_;
     bool worldStill_ = false;  // the last fixed step did not step the world (render: no interpolation)
+    uint64_t diagSteps_ = 0;   // 2.132: the steps of this run, for the reports (DiagState.h)
     SectionTrainingStart sobSetup_;  // how that replay started: the attempt's own start
     bool sobStart_ = false;
     float attemptStart_ = 0.0f;      // the chronometer when the player took Nova (0: at the start)

@@ -10,6 +10,7 @@
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
 #include "engine/rendering/Renderer.h"
 #include "game/cosmetics/CreationLooks.h"
 #include "game/cosmetics/SuitRecolor.h"
@@ -346,7 +347,7 @@ std::string CreationImageBook::checkBytes(const CreationImageInfo& info, const s
 void CreationImageBook::startDecode(Slot& slot, const CreationImageInfo& info) {
     const fs::path file = fileOf(info.hash);
     const CreationImageInfo copy = info;
-    slot.decoding = std::async(std::launch::async, [file, copy]() -> std::optional<Decoded> {
+    slot.decoding = COSMIC_ASYNC([file, copy]() -> std::optional<Decoded> {
         auto bytes = FileUtil::readBinary(file);
         if (!bytes || !checkBytes(copy, *bytes).empty()) return std::nullopt;
         Decoded d;

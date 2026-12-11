@@ -127,6 +127,7 @@ void Monitor::reset(uint64_t ns) {
         c.text[0] = '\0';
     }
     crumbCount_.store(0, std::memory_order_relaxed);
+    history_.reset();
 }
 
 double Monitor::secondsAt(uint64_t ns) const {
@@ -174,6 +175,7 @@ void Monitor::tick(uint64_t ns) {
         secondStart_ = ns;
     }
 
+    const char* culprit = nullptr;
     if (ms >= kHitchMs || worstSize_ < kWorst || ms > worst_[worstSize_ - 1].ms) {
         Event e;
         e.atS = secondsAt(prev);
@@ -186,6 +188,7 @@ void Monitor::tick(uint64_t ns) {
         e.level = lv;
         noteWorst(e);
         if (ms >= kHitchMs) {
+            culprit = e.what;
             ++hitches_;
             if (ms >= kStallMs) ++stalls_;
             pushEvent(hitchRing_, hitchHead_, hitchSize_, e);
@@ -195,6 +198,7 @@ void Monitor::tick(uint64_t ns) {
             crumb(line, ns);
         }
     }
+    history_.push(secondsAt(ns), ms, culprit);
     candidateCount_ = 0;
 }
 
@@ -358,6 +362,23 @@ std::vector<Crumb> Monitor::recentCrumbs() const {
         out.push_back({secondsAt(at), text});
     }
     return out;
+}
+
+void Monitor::forEachCrumb(void (*fn)(double, const char*, void*), void* user) const {
+    const uint32_t n = crumbCount_.load(std::memory_order_acquire);
+    const uint32_t count = std::min<uint32_t>(n, kCrumbs);
+    for (uint32_t i = count; i > 0; --i) {
+        const CrumbSlot& c = crumbs_[(n - i) % kCrumbs];
+        const uint32_t s0 = c.seq.load(std::memory_order_acquire);
+        if (s0 & 1u) continue;
+        char text[sizeof c.text];
+        std::memcpy(text, c.text, sizeof text);
+        text[sizeof text - 1] = '\0';
+        const uint64_t at = c.atNs.load(std::memory_order_relaxed);
+        std::atomic_thread_fence(std::memory_order_acquire);
+        if (c.seq.load(std::memory_order_relaxed) != s0) continue;
+        fn(secondsAt(at), text, user);
+    }
 }
 
 Snapshot Monitor::snapshot(uint64_t ns) const {

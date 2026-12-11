@@ -6,6 +6,7 @@
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Random.h"
+#include "engine/core/Tasks.h"
 #include "game/GameServices.h"
 #include "game/levels/LevelTimer.h"
 #include "ui/online/RatingWidgets.h"
@@ -311,7 +312,7 @@ public:
         scenery_.show(planetId_, true);
         std::vector<fs::path> files;
         for (const LevelEntry* l : levels_) files.push_back(l->path);
-        cardsLoading_ = std::async(std::launch::async, [files] {
+        cardsLoading_ = COSMIC_ASYNC([files] {
             std::vector<CardInfo> out;
             for (const auto& f : files) {
                 CardInfo c;

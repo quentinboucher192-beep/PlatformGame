@@ -1,5 +1,6 @@
 #include "ui/screens/AdminReports.h"
 
+#include <SDL3/SDL_clipboard.h>
 #include <SDL3/SDL_misc.h>
 
 #include <algorithm>
@@ -13,6 +14,8 @@
 #include "engine/core/Log.h"
 #include "engine/core/Perf.h"
 #include "engine/core/PerfReport.h"
+#include "engine/core/ReportExtras.h"
+#include "engine/core/Tasks.h"
 #include "game/GameServices.h"
 #include "ui/widgets/CosmicFrame.h"
 #include "ui/widgets/UIContext.h"
@@ -22,6 +25,39 @@ namespace cosmic {
 using charts::fz;
 
 namespace {
+
+/// A report's summary as shown. Its pieces (« A · B ») that start with code — an exception's type and message
+/// (« std::bad_alloc : bad allocation »), an assert's text, a file — are data, shown as they are; the others are
+/// translated by the dictionary (their models: « venue de la tâche {0} », the task's file:line kept as it is). A
+/// summary without such a piece is drawn as usual (translated when drawn).
+std::string shownSummary(const std::string& s) {
+    static const std::string_view kSep = " · ";
+    auto technical = [](std::string_view piece) {
+        const std::string_view first = piece.substr(0, piece.find(' '));
+        return first.find("::") != std::string_view::npos || first.find('_') != std::string_view::npos ||
+               first.find('/') != std::string_view::npos || first.find('\\') != std::string_view::npos ||
+               first.find('`') != std::string_view::npos;
+    };
+    bool any = false;
+    for (size_t start = 0;;) {
+        const size_t f = s.find(kSep, start);
+        any = any || technical(std::string_view(s).substr(start, f == std::string::npos ? std::string::npos : f - start));
+        if (f == std::string::npos) break;
+        start = f + kSep.size();
+    }
+    if (!any || i18n::language() == Language::French) return s;
+    const i18n::Dictionary& english = i18n::dictionary(Language::English);
+    std::string out;
+    for (size_t start = 0;;) {
+        const size_t f = s.find(kSep, start);
+        const std::string piece = s.substr(start, f == std::string::npos ? std::string::npos : f - start);
+        out += technical(piece) ? piece : english.translate(piece);
+        if (f == std::string::npos) break;
+        out += kSep;
+        start = f + kSep.size();
+    }
+    return i18n::keep(out);
+}
 
 constexpr const char* kIcons = "ui/report_icons.png";  // tools/assetgen/environment/report_icons.py, in the order of reports::Kind
 
@@ -129,6 +165,83 @@ std::string jtext(const Json& j, const char* key) {
     return it != j.end() && it->is_string() ? it->get<std::string>() : std::string();
 }
 
+// ------------------------------------------------------------------ 2.132: the developer's sections
+
+/// A member of a report, or null (never inserted: the report is kept as it was read, for « Copier le rapport »).
+const Json& field(const Json& j, const char* key) {
+    static const Json kNull;
+    if (!j.is_object()) return kNull;
+    auto it = j.find(key);
+    return it != j.end() ? *it : kNull;
+}
+
+/// A value as text: a string as it is, a number or a boolean written.
+std::string valueText(const Json& v) {
+    if (v.is_string()) return v.get<std::string>();
+    if (v.is_null()) return {};
+    return v.dump();
+}
+
+/// "812 Mo", "12,3 Go" (a number of megabytes).
+std::string mbText(double mb) { return mb >= 10240.0 ? num(mb / 1024.0, 1) + " Go" : num(mb) + " Mo"; }
+
+/// A frame of a stack, numbered: "0  cosmic::GameScene::update · GameScene.cpp:1841 · CosmicPlatformer.exe+0x1a2b".
+std::string frameLine(size_t i, const Json& f) {
+    std::string t = f.is_string() ? f.get<std::string>() : jtext(f, "text");
+    if (t.empty()) t = jtext(f, "name");
+    return std::to_string(i) + "  " + t;
+}
+
+/// The French name of a measure of the memory (in MB) of a report.
+const char* memoryLabel(const std::string& k) {
+    static const std::pair<const char*, const char*> kNames[] = {
+        {"working_set_mb", "Mémoire de travail"},
+        {"peak_working_set_mb", "Pic de la mémoire de travail"},
+        {"private_mb", "Mémoire privée"},
+        {"commit_mb", "Mémoire engagée"},
+        {"peak_commit_mb", "Pic de la mémoire engagée"},
+        {"virtual_mb", "Espace d'adressage réservé"},
+        {"total_mb", "Mémoire de l'ordinateur"},
+        {"available_mb", "Mémoire libre de l'ordinateur"},
+        {"commit_limit_mb", "Limite de la mémoire engagée"},
+        {"page_total_mb", "Limite de la mémoire engagée"},
+        {"commit_available_mb", "Mémoire engageable restante"},
+        {"page_available_mb", "Mémoire engageable restante"},
+        {"swap_total_mb", "Mémoire d'échange"},
+        {"swap_free_mb", "Mémoire d'échange libre"},
+    };
+    for (const auto& [key, label] : kNames)
+        if (k == key) return label;
+    return nullptr;
+}
+
+/// The French name of a key of the game's context (engine/core/DiagState.h).
+const char* contextLabel(const std::string& k) {
+    static const std::pair<const char*, const char*> kNames[] = {
+        {"mode", "Mode de jeu"},
+        {"sim_step", "Pas de la simulation"},
+        {"entities", "Objets du niveau"},
+        {"players", "Joueurs"},
+        {"online", "Cosmic Online"},
+        {"sim_version", "Version de la simulation"},
+        {"ranking_generation", "Génération des classements"},
+        {"settings", "Réglages"},
+        {"textures", "Textures chargées"},
+        {"texture_mb", "Mémoire des textures (Mo)"},
+        {"animations", "Animations chargées"},
+        {"sounds", "Sons chargés"},
+        {"draw_calls", "Appels de dessin par image"},
+        {"fps", "Images par seconde"},
+        {"top_textures", "Plus grandes textures"},
+        {"mem_working_mb", "Mémoire de travail (Mo)"},
+        {"mem_commit_mb", "Mémoire engagée (Mo)"},
+        {"mem_free_mb", "Mémoire libre de l'ordinateur (Mo)"},
+    };
+    for (const auto& [key, label] : kNames)
+        if (k == key) return label;
+    return nullptr;
+}
+
 }  // namespace
 
 /// What a report shows, read once from its file (never from the JSON at each frame).
@@ -166,6 +279,25 @@ struct AdminReports::Preview {
     // Plantage.
     std::vector<std::pair<std::string, std::string>> crash;
     std::vector<std::string> scopes, frames;
+    // 2.132: what a developer needs (the sections that fold, « Copier le rapport », « Exporter »).
+    std::shared_ptr<const Json> raw;  // the report as it was read
+    struct Section {
+        std::string title;  // French
+        std::string count;  // after the title (a number)
+        std::vector<std::pair<std::string, std::string>> pairs;
+        bool verbatimValues = true;
+        std::vector<std::string> lines;  // shown as they are (stacks, log, modules)
+        std::vector<char> strong;        // per line: a title (a thread, a task)
+        bool unfolded = false;           // at first
+        bool history = false;            // the memory's history (Preview::history)
+    };
+    std::vector<Section> sections;
+    struct MemRow {
+        std::string at, when;  // when: translated already
+        double working = -1, commit = -1, available = -1;
+    };
+    std::vector<MemRow> history;
+    Language lang = Language::French;  // the words put together when it was read (read again in another language)
 };
 
 AdminReports::AdminReports(GameServices& g, std::function<void(const std::string&, bool)> say) : g_(g), say_(std::move(say)) {}
@@ -180,6 +312,8 @@ void AdminReports::settle() {
         poll();
         if (detailLoad_.valid()) detailLoad_.wait();
         poll();
+        if (exporting_.valid()) exporting_.wait();
+        poll();
     }
 }
 
@@ -192,6 +326,10 @@ void AdminReports::open(const std::string& file) {
         generateSoon_ = true;
         return;
     }
+    if (file == kLive) {
+        select(kLive);
+        return;
+    }
     wanted_ = file;
     scrollToSelected_ = true;
 }
@@ -199,7 +337,7 @@ void AdminReports::open(const std::string& file) {
 void AdminReports::startListing() {
     if (listing_.valid()) return;
     const fs::path dir = reports::directory();
-    listing_ = std::async(std::launch::async, [dir] { return reports::list(dir); });
+    listing_ = COSMIC_ASYNC([dir] { return reports::list(dir); });
 }
 
 void AdminReports::poll() {
@@ -215,14 +353,14 @@ void AdminReports::poll() {
                 }
             wanted_.clear();
         }
-        // The selection gone (deleted, pruned): the first report shown.
+        // The selection gone (deleted, pruned): the first report shown (2.132: the live curve when there is none).
         const std::vector<int> list = shown();
-        bool still = false;
+        bool still = selected_ == kLive;
         for (int i : list) still = still || entries_[static_cast<size_t>(i)].file == selected_;
         if (!still) {
             selected_.clear();
             preview_.reset();
-            if (!list.empty()) select(entries_[static_cast<size_t>(list.front())].file);
+            select(list.empty() ? std::string(kLive) : entries_[static_cast<size_t>(list.front())].file);
         }
     }
     if (detailLoad_.valid() && detailLoad_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
@@ -325,10 +463,18 @@ void AdminReports::poll() {
                     for (const Json& f : st)
                         if (f.is_string()) p->frames.push_back(f.get<std::string>());
             }
+            readDebug(*p, *j);
+            p->raw = std::make_shared<const Json>(std::move(*j));
             preview_ = std::move(p);
             contentH_ = 0.0f;
             chartCursor_ = actionCursor_ = -1;
         }
+    }
+    if (exporting_.valid() && exporting_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+        if (task::take(exporting_, "l'export d'un rapport").value_or(std::nullopt))
+            say_("Export écrit à côté du rapport : un .zip (le rapport, sa version lisible, son minidump s'il en a un).", false);
+        else
+            say_("L'export ne s'écrit pas (dossier des rapports en lecture seule ?).", true);
     }
     if (writing_.valid() && writing_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
         std::optional<fs::path> f = writing_.get();
@@ -346,6 +492,10 @@ void AdminReports::poll() {
 void AdminReports::select(const std::string& file) {
     selected_ = file;
     detailFailed_ = false;
+    if (file == kLive) {
+        preview_.reset();
+        return;
+    }
     if (preview_ && preview_->file == file) return;
     preview_.reset();
     if (detailLoad_.valid()) return;  // read when the one under way is done (poll)
@@ -354,7 +504,7 @@ void AdminReports::select(const std::string& file) {
         if (e.file == file) path = e.path;
     if (path.empty()) return;
     detailFor_ = file;
-    detailLoad_ = std::async(std::launch::async, [path] { return reports::load(path); });
+    detailLoad_ = COSMIC_ASYNC([path] { return reports::load(path); });
 }
 
 std::vector<int> AdminReports::shown() const {
@@ -374,8 +524,10 @@ void AdminReports::generate() {
         return;
     }
     const fs::path dir = reports::directory();
-    writing_ = std::async(std::launch::async, [snap = std::move(snap), dir] {
-        return reports::write(perf::reportJson(snap, reports::Kind::Performance, "manual"), dir);
+    writing_ = COSMIC_ASYNC([snap = std::move(snap), dir] {
+        Json report = perf::reportJson(snap, reports::Kind::Performance, "manual");
+        reports::addDebugInfo(report);  // the build, the memory and its history, the context, the log, the modules
+        return reports::write(report, dir);
     });
 }
 
@@ -454,7 +606,9 @@ void AdminReports::drawPairs(const std::vector<std::pair<std::string, std::strin
         text(label, {x, y, lw - ui.s(10), rowH}, fs, ui.theme().textDim);
         // Identifiers (a screen's class, a level's id, a code, an address) are shown as they are.
         const bool raw = verbatimValues || label == "Écran" || label == "Niveau" || label == "Code" || label == "Adresse" ||
-                         label == "Message" || label == "Rapport de blocage" || label == "Système" || label == "Rendu" || label == "Nom";
+                         label == "Message" || label == "Rapport de blocage" || label == "Système" || label == "Rendu" || label == "Nom" ||
+                         label == "Type de l'exception" || label == "Adresse visée" || label == "Fil" || label == "Tâche" ||
+                         label == "Erreur du minidump" || label == "Processeur" || label == "Carte graphique" || label == "Pilote graphique";
         text(value, {x + lw, y, w - lw, rowH}, fs, ui.theme().text, Align::Left, FontFace::Body, raw);
         y += rowH;
     }
@@ -569,7 +723,7 @@ void AdminReports::drawToolbar(Rect& area) {
                 filter_ = it.action - 1;
                 scrollToSelected_ = true;
                 const std::vector<int> list = shown();
-                bool still = false;
+                bool still = selected_ == kLive;
                 for (int k : list) still = still || entries_[static_cast<size_t>(k)].file == selected_;
                 if (!still && !list.empty()) select(entries_[static_cast<size_t>(list.front())].file);
             }
@@ -598,7 +752,12 @@ void AdminReports::drawList(const Rect& r) {
     UIContext& ui = g_.ui;
     Renderer& rr = ui.r();
     rr.fillRoundedRect(r, ui.s(10), Color{8, 12, 28, 150});
-    const Rect view{r.x + ui.s(8), r.y + ui.s(8), r.w - ui.s(16), r.h - ui.s(16)};
+    const float lane = ui.s(14);  // the scroll bar's lane
+    const float rowH = ui.s(68), pitch = rowH + ui.s(6);
+    // 2.132: the live curve, always at the top (not a file: never filtered, never scrolled away).
+    drawLiveRow({r.x + ui.s(8), r.y + ui.s(8), r.w - ui.s(16) - lane, rowH});
+    const Rect view{r.x + ui.s(8), r.y + ui.s(8) + pitch + ui.s(4), r.w - ui.s(16), r.h - ui.s(16) - pitch - ui.s(4)};
+    rr.fillRect({view.x, view.y - ui.s(6), view.w - lane, ui.s(1)}, ui.theme().accent.withAlpha(50));
     const std::vector<int> list = shown();
     layout_.listed = static_cast<int>(list.size());
     if (!loaded_) {
@@ -617,7 +776,6 @@ void AdminReports::drawList(const Rect& r) {
                     {view.x + ui.s(6), y}, view.w - ui.s(12), fz(ui, 15), ui.theme().textDim);
         return;
     }
-    const float rowH = ui.s(68), pitch = rowH + ui.s(6);
     const int n = static_cast<int>(list.size());
     if (scrollToSelected_) {
         for (int k = 0; k < n; ++k)
@@ -627,7 +785,6 @@ void AdminReports::drawList(const Rect& r) {
             }
         scrollToSelected_ = false;
     }
-    const float lane = ui.s(14);  // the scroll bar's lane
     ui.beginScroll("list", view, static_cast<float>(n) * pitch);
     clip_ = view;
     const float off = ui.scrollOffset();
@@ -662,13 +819,17 @@ void AdminReports::drawList(const Rect& r) {
         if (e.kind == reports::Kind::Hang) kind += e.resolved ? " · résolu" : " · non résolu";
         text(kind, {tx, line1 - ui.s(11), room - dateW - ui.s(12), ui.s(22)}, fsTitle, kc, Align::Left, FontFace::Bold);
         text(date, {row.right() - ui.s(10) - dateW, line1 - ui.s(10), dateW, ui.s(20)}, fsSub, ui.theme().textDim, Align::Right, FontFace::Body, true);
-        text(e.summary, {tx, row.y + rowH * 0.7f - ui.s(10), room, ui.s(20)}, fsSub, ui.theme().textDim);
+        text(shownSummary(e.summary), {tx, row.y + rowH * 0.7f - ui.s(10), room, ui.s(20)}, fsSub, ui.theme().textDim);
     }
     ui.endScroll();
     clip_ = {};
 }
 
 void AdminReports::drawPreview(const Rect& r) {
+    if (selected_ == kLive) {
+        drawLive(r);
+        return;
+    }
     UIContext& ui = g_.ui;
     Renderer& rr = ui.r();
     rr.fillRoundedRect(r, ui.s(10), Color{8, 12, 28, 150});
@@ -676,6 +837,12 @@ void AdminReports::drawPreview(const Rect& r) {
     if (selected_.empty()) {
         if (loaded_ && !shown().empty()) text("Choisissez un rapport dans la liste.", {in.x, in.y, in.w, ui.s(30)}, fz(ui, 16), ui.theme().textDim);
         return;
+    }
+    if (preview_ && preview_->lang != i18n::language()) {
+        // 2.132: another language chosen meanwhile: read again (its titles of threads and tasks are put together then).
+        const std::string file = preview_->file;
+        preview_.reset();
+        select(file);
     }
     if (!preview_) {
         text(detailFailed_ ? "Ce rapport ne se lit plus (fichier abîmé ou d'une autre version du jeu)." : "Lecture du rapport…", {in.x, in.y, in.w, ui.s(30)},
@@ -701,7 +868,27 @@ void AdminReports::drawPreview(const Rect& r) {
     text(sub, {tx, in.y + ui.s(26), troom * 0.45f, ui.s(20)}, fz(ui, 14), ui.theme().textDim, Align::Left, FontFace::Body, true);
     if (const std::string t = triggerText(p.trigger); !t.empty())
         text(t, {tx + troom * 0.45f + ui.s(8), in.y + ui.s(26), troom * 0.55f - ui.s(8), ui.s(20)}, fz(ui, 14), ui.theme().textDim);
-    const float headH = std::max(is, ui.s(48)) + ui.s(12);
+    float headH = std::max(is, ui.s(48)) + ui.s(12);
+    {
+        // 2.132: « Copier le rapport », « Exporter », measured, one after the other under the title.
+        const float bh = ui.s(38), gap = ui.s(10), bfs = 16.0f;
+        const std::string exportLabel = exporting_.valid() ? "Exportation…" : "Exporter";
+        const float copyW = std::min((in.w - gap) * 0.5f, ui.text().measure("Copier le rapport", FontFace::Bold, ui.s(bfs)).x + ui.s(40));
+        const float exportW = std::min((in.w - gap) * 0.5f, std::max(ui.text().measure("Exporter", FontFace::Bold, ui.s(bfs)).x,
+                                                                      ui.text().measure("Exportation…", FontFace::Bold, ui.s(bfs)).x) +
+                                                                 ui.s(40));
+        const Rect copyR{in.x, in.y + headH - ui.s(4), copyW, bh};
+        const Rect exportR{copyR.right() + gap, copyR.y, exportW, bh};
+        UIContext::ButtonStyle st;
+        st.fontSize = bfs;
+        if (cframe::button(ui, "copy", copyR, "Copier le rapport", st)) copyReport();
+        UIContext::ButtonStyle ex = st;
+        ex.enabled = !exporting_.valid();
+        if (cframe::button(ui, "export", exportR, exportLabel, ex)) exportReport();
+        layout_.buttons.push_back(copyR);
+        layout_.buttons.push_back(exportR);
+        headH += bh + ui.s(8);
+    }
     rr.fillRect({in.x, in.y + headH - ui.s(6), in.w, ui.s(1)}, ui.theme().accent.withAlpha(60));
     // The body, scrolled.
     const Rect view{in.x, in.y + headH, in.w, in.bottom() - in.y - headH};
@@ -717,10 +904,11 @@ void AdminReports::drawPreview(const Rect& r) {
     const float x = view.x, w = view.w - lane;
     float y = view.y - off + ui.s(4);
     const float y0 = y;
-    y += wrapped(p.summary, {x, y}, w, 17, ui.theme().text) + ui.s(14);
+    y += wrapped(shownSummary(p.summary), {x, y}, w, 17, ui.theme().text) + ui.s(14);
     if (p.kind == reports::Kind::Performance || p.kind == reports::Kind::Slow) drawPerformance(p, x, y, w);
     else if (p.kind == reports::Kind::Hang) drawHang(p, x, y, w);
     else drawCrash(p, x, y, w);
+    drawSections(p, x, y, w);  // 2.132
     if (!p.system.empty()) {
         y = heading("Ordinateur", x, y, w);
         drawPairs(p.system, x, y, w, false);
@@ -965,6 +1153,265 @@ void AdminReports::drawCrash(const Preview& p, float x, float& y, float w) {
         }
         y += ui.s(12);
     }
+}
+
+// ------------------------------------------------------------------ 2.132: what a developer needs
+
+void AdminReports::readDebug(Preview& p, const Json& j) {
+    p.lang = i18n::language();
+    // The crash's details: the exception's type, the memory access, the task it came from, the minidump's error.
+    const Json& c = field(j, "crash");
+    if (!jtext(c, "cpp_type").empty()) p.crash.push_back({"Type de l'exception", jtext(c, "cpp_type")});
+    if (!jtext(c, "access").empty()) p.crash.push_back({"Accès", jtext(c, "access")});
+    if (!jtext(c, "fault_address").empty()) p.crash.push_back({"Adresse visée", jtext(c, "fault_address")});
+    if (field(c, "null_pointer").is_boolean() && field(c, "null_pointer").get<bool>()) p.crash.push_back({"Pointeur nul", "oui"});
+    if (!jtext(c, "task").empty()) p.crash.push_back({"Tâche", jtext(c, "task")});
+    if (!jtext(c, "thread").empty()) p.crash.push_back({"Fil", jtext(c, "thread")});
+    if (!jtext(c, "without").empty()) p.crash.push_back({"Le jeu a continué sans", jtext(c, "without")});
+    if (!jtext(j, "dump_error").empty()) p.crash.push_back({"Erreur du minidump", jtext(j, "dump_error")});
+    const Json& sys = field(j, "system");
+    if (!jtext(sys, "cpu").empty()) p.system.push_back({"Processeur", jtext(sys, "cpu")});
+    if (!jtext(sys, "gpu").empty()) p.system.push_back({"Carte graphique", jtext(sys, "gpu")});
+    if (!jtext(sys, "gpu_driver").empty()) p.system.push_back({"Pilote graphique", jtext(sys, "gpu_driver")});
+
+    using Section = Preview::Section;
+    auto add = [&p](Section s) {
+        if (!s.pairs.empty() || !s.lines.empty() || s.history) p.sections.push_back(std::move(s));
+    };
+    auto line = [](Section& s, std::string t, bool strong = false) {
+        s.lines.push_back(std::move(t));
+        s.strong.push_back(strong ? 1 : 0);
+    };
+    auto stackLines = [&line](Section& s, const Json& st) {
+        if (!st.is_array()) return;
+        for (size_t i = 0; i < st.size(); ++i) line(s, frameLine(i, st[i]));
+    };
+    auto registers = [&](const Json& regs) {
+        if (!regs.is_object() || regs.empty()) return;
+        Section s;
+        s.title = "Registres";
+        for (auto it = regs.begin(); it != regs.end(); ++it) line(s, it.key() + "  " + valueText(it.value()));
+        s.count = std::to_string(s.lines.size());
+        add(std::move(s));
+    };
+    // The main thread at a hang (its stack read by the watchdog while it was stuck).
+    if (const Json& mt = field(j, "main_thread"); mt.is_object()) {
+        Section s;
+        s.title = "Pile du fil principal";
+        s.unfolded = true;
+        if (!jtext(mt, "error").empty()) s.pairs.push_back({"Non lue", jtext(mt, "error")});
+        stackLines(s, field(mt, "stack"));
+        s.count = std::to_string(s.lines.size());
+        add(std::move(s));
+        registers(field(mt, "registers"));
+    }
+    // The tasks that failed (Tasks.h): where each exception was thrown.
+    if (const Json& ws = field(j, "worker_exceptions"); ws.is_array() && !ws.empty()) {
+        Section s;
+        s.title = "Erreurs dans des tâches de fond";
+        s.unfolded = true;
+        s.count = std::to_string(ws.size());
+        for (const Json& w : ws) {
+            std::string head = jtext(w, "task") + " · " + jtext(w, "type");
+            if (!jtext(w, "what").empty()) head += " : " + jtext(w, "what");
+            if (!jtext(w, "thread").empty()) head += " · " + i18n::tr("fil") + " " + jtext(w, "thread");
+            line(s, head, true);
+            stackLines(s, field(w, "stack"));
+        }
+        add(std::move(s));
+    }
+    registers(field(j, "registers"));
+    // Every other thread at the crash (Windows).
+    if (const Json& ts = field(j, "threads"); ts.is_array() && !ts.empty()) {
+        Section s;
+        s.title = "Autres fils";
+        s.count = std::to_string(ts.size());
+        for (const Json& t : ts) {
+            const std::string role = jtext(t, "role");
+            const size_t sp = role.find(' ');
+            std::string kind = role.substr(0, sp);
+            const std::string name = sp == std::string::npos ? std::string() : role.substr(sp + 1);
+            if (kind == "principal" || kind == "autre") kind = i18n::tr(kind);
+            line(s, i18n::tr("Fil") + " " + jtext(t, "id") + (kind.empty() ? "" : " · " + kind) + (name.empty() ? "" : " · " + name), true);
+            stackLines(s, field(t, "stack"));
+        }
+        add(std::move(s));
+    }
+    // The memory when the report was written: the process's, the computer's.
+    if (const Json& m = field(j, "memory"); m.is_object() && !m.empty()) {
+        Section s;
+        s.title = "Mémoire";
+        s.verbatimValues = false;
+        static const char* kOrder[] = {"working_set_mb", "peak_working_set_mb", "private_mb",        "commit_mb",           "peak_commit_mb",
+                                       "virtual_mb",     "total_mb",            "available_mb",      "commit_limit_mb",     "page_total_mb",
+                                       "commit_available_mb", "page_available_mb", "swap_total_mb", "swap_free_mb"};
+        for (const char* k : kOrder)
+            for (const char* part : {"process", "system"})
+                if (const Json& v = field(field(m, part), k); v.is_number() && v.get<double>() > 0) s.pairs.push_back({memoryLabel(k), mbText(v.get<double>())});
+        if (const Json& load = field(field(m, "system"), "load_percent"); load.is_number() && load.get<double>() >= 0)
+            s.pairs.push_back({"Mémoire de l'ordinateur utilisée", num(load.get<double>()) + " %"});
+        add(std::move(s));
+    }
+    if (const Json& h = field(j, "memory_history"); h.is_array() && !h.empty()) {
+        Section s;
+        s.title = "Historique de la mémoire";
+        s.history = true;
+        s.count = std::to_string(h.size());
+        for (const Json& e : h) {
+            Preview::MemRow r;
+            r.at = localDate(jtext(e, "at"));
+            r.when = jtext(e, "when");
+            r.working = jnum(field(e, "process"), "working_set_mb", -1.0);
+            r.commit = jnum(field(e, "process"), "commit_mb", -1.0);
+            r.available = jnum(field(e, "system"), "available_mb", -1.0);
+            p.history.push_back(std::move(r));
+        }
+        add(std::move(s));
+    }
+    // The game's context (DiagState.h): its mode, its step, its resources… (the screen and the level are above,
+    // except for a performance report).
+    if (const Json& ctx = field(j, "context"); ctx.is_object()) {
+        Section s;
+        s.title = "Contexte du jeu";
+        const bool perfKind = p.kind == reports::Kind::Performance || p.kind == reports::Kind::Slow;
+        for (auto it = ctx.begin(); it != ctx.end(); ++it) {
+            if (!perfKind && (it.key() == "scene" || it.key() == "level")) continue;
+            const std::string v = valueText(it.value());
+            if (v.empty()) continue;
+            const char* label = it.key() == "scene" ? "Écran" : it.key() == "level" ? "Niveau" : contextLabel(it.key());
+            s.pairs.push_back({label ? std::string(label) : i18n::keep(it.key()), v});
+        }
+        add(std::move(s));
+    }
+    if (const Json& lg = field(j, "log"); lg.is_array() && !lg.empty()) {
+        Section s;
+        s.title = "Dernières lignes du journal";
+        s.count = std::to_string(lg.size());
+        for (const Json& l : lg) line(s, l.is_string() ? l.get<std::string>() : jtext(l, "text"), jtext(l, "level") == "error");
+        add(std::move(s));
+    }
+    if (const Json& in = field(j, "inputs"); in.is_array() && !in.empty()) {
+        Section s;
+        s.title = "Dernières entrées (pas · joueur · octets)";
+        s.count = std::to_string(in.size());
+        for (const Json& e : in) {
+            if (e.is_string()) line(s, e.get<std::string>());
+            else line(s, valueText(field(e, "frame")) + " · " + valueText(field(e, "player")) + " · " + jtext(e, "bytes"));
+        }
+        add(std::move(s));
+    }
+    if (const Json& mods = field(j, "modules"); mods.is_array() && !mods.empty()) {
+        Section s;
+        s.title = "Modules chargés";
+        s.count = std::to_string(mods.size());
+        for (const Json& m : mods) {
+            std::string t = jtext(m, "name") + " @ " + jtext(m, "base") + " · " + valueText(field(m, "size"));
+            if (!jtext(m, "version").empty()) t += " · v" + jtext(m, "version");
+            if (!jtext(m, "timestamp").empty()) t += " · " + jtext(m, "timestamp");
+            if (!jtext(m, "pdb_guid").empty()) t += " · " + jtext(m, "pdb") + " " + jtext(m, "pdb_guid") + "/" + valueText(field(m, "pdb_age"));
+            if (!jtext(m, "build_id").empty()) t += " · build-id " + jtext(m, "build_id");
+            line(s, t);
+        }
+        add(std::move(s));
+    }
+    if (const Json& b = field(j, "build"); b.is_object() && !b.empty()) {
+        Section s;
+        s.title = "Compilation";
+        if (!jtext(b, "version").empty()) s.pairs.push_back({"Version", jtext(b, "version")});
+        if (!jtext(b, "commit").empty()) s.pairs.push_back({"Commit", jtext(b, "commit")});
+        if (!jtext(b, "compiler").empty()) s.pairs.push_back({"Compilateur", jtext(b, "compiler")});
+        if (!jtext(b, "config").empty()) s.pairs.push_back({"Configuration", jtext(b, "config")});
+        if (!jtext(b, "executable").empty()) s.pairs.push_back({"Exécutable", jtext(b, "executable")});
+        if (const Json& pdb = field(b, "pdb"); pdb.is_object())
+            s.pairs.push_back({"PDB", jtext(pdb, "name") + " " + jtext(pdb, "guid") + "/" + valueText(field(pdb, "age"))});
+        if (!jtext(b, "timestamp").empty()) s.pairs.push_back({"Horodatage", jtext(b, "timestamp")});
+        if (!jtext(b, "build_id").empty()) s.pairs.push_back({"Build-id", jtext(b, "build_id")});
+        if (field(b, "symbols").is_boolean()) s.pairs.push_back({"Symboles", i18n::tr(field(b, "symbols").get<bool>() ? "chargés" : "non chargés")});
+        add(std::move(s));
+    }
+}
+
+void AdminReports::drawSections(const Preview& p, float x, float& y, float w) {
+    UIContext& ui = g_.ui;
+    Renderer& rr = ui.r();
+    const float headH = ui.s(34), fs = fz(ui, 13), rowH = ui.s(22);
+    for (const Preview::Section& s : p.sections) {
+        bool open = s.unfolded;
+        if (auto it = unfolded_.find(s.title); it != unfolded_.end()) open = it->second;
+        if (unfoldAll_) open = *unfoldAll_;
+        layout_.sections.push_back(s.title);
+        layout_.sectionsOpen += open ? 1 : 0;
+        // Its head: a stop of the keyboard and the gamepad; a click, Entrée or A folds or unfolds it.
+        const Rect r{x, y, w, headH};
+        const std::string id = "fold" + s.title;
+        bool hovered = false;
+        if (ui.hotspot(id, r, &hovered)) unfolded_[s.title] = !open;
+        const bool focus = ui.focused(id) && !ui.usingPointer();
+        if (focus || hovered) rr.fillRoundedRect(r, ui.s(6), ui.theme().accent.withAlpha(focus ? 40 : 22));
+        const float t = ui.s(6), cx = x + ui.s(12), cy = y + headH * 0.5f;
+        if (open) rr.fillTriangle({cx - t, cy - t * 0.5f}, {cx + t, cy - t * 0.5f}, {cx, cy + t * 0.8f}, ui.theme().accent);  // ▼
+        else rr.fillTriangle({cx - t * 0.5f, cy - t}, {cx - t * 0.5f, cy + t}, {cx + t * 0.8f, cy}, ui.theme().accent);       // ▶
+        const float cfs = fz(ui, 14);
+        const float cw = s.count.empty() ? 0.0f : std::min(w * 0.2f, ui.text().measure(s.count, FontFace::Body, ui.s(cfs)).x + ui.s(10));
+        text(s.title, {x + ui.s(28), y, w - ui.s(32) - cw, headH}, 18, ui.theme().accent, Align::Left, FontFace::Bold);
+        if (!s.count.empty()) text(s.count, {x + w - cw, y, cw - ui.s(4), headH}, cfs, ui.theme().textDim, Align::Right, FontFace::Body, true);
+        rr.fillRect({x, y + headH - ui.s(2), w, ui.s(1)}, ui.theme().accent.withAlpha(70));
+        y += headH + ui.s(8);
+        if (!open) continue;
+        const float ix = x + ui.s(8), iw = w - ui.s(8);
+        if (!s.pairs.empty()) drawPairs(s.pairs, ix, y, iw, s.verbatimValues);
+        if (s.history && !p.history.empty()) {
+            // The memory's history: when, why, and the three measures that tell a leak or a lack of memory.
+            static constexpr float kCols[5] = {0.28f, 0.18f, 0.18f, 0.18f, 0.18f};
+            static constexpr const char* kHeads[5] = {"Moment", "Occasion", "De travail", "Engagée", "Libre"};
+            auto row = [&](const std::string* cells, bool head) {
+                float cx2 = ix;
+                for (int k = 0; k < 5; ++k) {
+                    const float cwk = iw * kCols[k];
+                    text(cells[k], {cx2, y, cwk - ui.s(10), rowH}, fs, head ? ui.theme().textDim : ui.theme().text, k < 2 ? Align::Left : Align::Right,
+                         head ? FontFace::Bold : FontFace::Body, !head && k == 0);
+                    cx2 += cwk;
+                }
+                y += rowH;
+            };
+            const std::string heads[5] = {kHeads[0], kHeads[1], kHeads[2], kHeads[3], kHeads[4]};
+            row(heads, true);
+            auto mb = [](double v) { return v >= 0.0 ? mbText(v) : std::string("—"); };
+            for (const Preview::MemRow& m : p.history) {
+                const std::string cells[5] = {m.at, m.when, mb(m.working), mb(m.commit), mb(m.available)};
+                row(cells, false);
+            }
+            y += ui.s(10);
+        }
+        for (size_t i = 0; i < s.lines.size(); ++i) {
+            const bool strong = i < s.strong.size() && s.strong[i];
+            if (strong && i > 0) y += ui.s(6);
+            const Rect lr{strong ? ix : ix + ui.s(12), y, strong ? iw : iw - ui.s(12), rowH};
+            // Only the lines in view are drawn (a long log, many modules); the others count in the height.
+            if (clip_.w <= 0.0f || (lr.bottom() >= clip_.y && lr.y <= clip_.bottom())) {
+                text(s.lines[i], lr, fs, strong ? ui.theme().text : Color{200, 212, 228, 255}, Align::Left, strong ? FontFace::Bold : FontFace::Body, true);
+                ++layout_.sectionLines;
+            }
+            y += rowH;
+        }
+        y += ui.s(12);
+    }
+}
+
+void AdminReports::copyReport() {
+    if (!preview_ || !preview_->raw) return;
+    const std::string t = reports::clipboardText(*preview_->raw);
+    if (SDL_SetClipboardText(t.c_str())) say_("Rapport copié dans le presse-papiers : à coller dans un message ou un fichier.", false);
+    else say_("Le presse-papiers n'a pas pris le rapport.", true);
+}
+
+void AdminReports::exportReport() {
+    if (exporting_.valid() || !preview_) return;
+    fs::path path;
+    for (const reports::Entry& e : entries_)
+        if (e.file == preview_->file) path = e.path;
+    if (path.empty()) return;
+    exporting_ = COSMIC_ASYNC([path] { return reports::exportZip(path); });
 }
 
 void AdminReports::drawModal() {

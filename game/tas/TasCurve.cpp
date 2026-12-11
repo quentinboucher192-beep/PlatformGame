@@ -8,6 +8,7 @@
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
+#include "engine/core/Tasks.h"
 
 namespace cosmic {
 
@@ -595,7 +596,7 @@ fs::path TasCurveBook::fileOf(const fs::path& dir, const std::string& levelId, R
 void TasCurveBook::open(const fs::path& dir) {
     if (dir.empty() || !dir_.empty()) return;  // once: what is in memory is the newest
     dir_ = dir;
-    reading_ = std::async(std::launch::async, [dir] {
+    reading_ = COSMIC_ASYNC([dir] {
         std::vector<TasCurve> out;
         std::error_code ec;
         for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {

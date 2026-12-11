@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 
 project(CosmicPlatformer
-    VERSION 2.132.0
+    VERSION 2.133.0
     DESCRIPTION "Cosmic Platformer - 2D platformer with integrated editors"
     LANGUAGES C CXX)
 
@@ -34,6 +34,14 @@ option(COSMIC_BUILD_TESTS "Build the unit tests" ON)
 include(cmake/Dependencies.cmake)
 include(cmake/CompilerWarnings.cmake)
 
+if(MSVC)
+    # The symbols of the released game too (docs/PERFORMANCE.md « Les symboles »): the debug information kept
+    # in each object of the game (/Z7: no compile PDB shared by parallel compilations), gathered by the linker
+    # into CosmicPlatformer.pdb (below), installed next to the game: its crash and hang reports name the
+    # functions, their files and lines. The code is the same (optimised; /OPT:REF and /OPT:ICF kept).
+    add_compile_options($<$<NOT:$<CONFIG:Debug>>:/Z7>)
+endif()
+
 if(MINGW)
     # Self-contained Windows executables with MinGW: no libstdc++ / libgcc / winpthread DLLs
     # (applies to the targets below, not to the SDL libraries configured above).
@@ -58,7 +66,25 @@ cosmic_set_warnings(cosmic_engine)
 if(WIN32)
     # Crash reports: the stack's names and the minidump (engine/core/CrashGuard.cpp, Windows only).
     target_link_libraries(cosmic_engine PUBLIC dbghelp)
+elseif(UNIX)
+    # Crash and hang reports: dladdr, and the throw hook's dlsym (engine/core/StackTrace.cpp, ThrowHook.cpp).
+    target_link_libraries(cosmic_engine PUBLIC ${CMAKE_DL_LIBS})
 endif()
+
+# The commit of this build, written in every report (engine/core/ReportExtras.cpp, docs/PERFORMANCE.md): read
+# when the project is configured (the CI configures each build afresh).
+set(COSMIC_BUILD_COMMIT "inconnu")
+find_package(Git QUIET)
+if(GIT_FOUND)
+    execute_process(COMMAND ${GIT_EXECUTABLE} rev-parse --short=12 HEAD
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR} OUTPUT_VARIABLE _cosmic_commit
+        OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET RESULT_VARIABLE _cosmic_commit_rc)
+    if(_cosmic_commit_rc EQUAL 0 AND _cosmic_commit)
+        set(COSMIC_BUILD_COMMIT "${_cosmic_commit}")
+    endif()
+endif()
+set_source_files_properties(${CMAKE_SOURCE_DIR}/engine/core/ReportExtras.cpp ${CMAKE_SOURCE_DIR}/engine/core/Diagnostics.cpp
+    PROPERTIES COMPILE_DEFINITIONS "COSMIC_BUILD_COMMIT=\"${COSMIC_BUILD_COMMIT}\"")
 
 # ------------------------------------------------------------------------------- game
 # Gameplay, UI, editors, packaging and saves.
@@ -126,6 +152,13 @@ target_link_libraries(CosmicPlatformer PRIVATE cosmic_game)
 cosmic_set_warnings(CosmicPlatformer)
 # The installed game finds its shared libraries next to the executable.
 set_target_properties(CosmicPlatformer PROPERTIES INSTALL_RPATH "$ORIGIN" BUILD_WITH_INSTALL_RPATH OFF)
+if(MSVC)
+    # Its PDB (see the compile options at the top), in every configuration; installed with it (cmake/Install.cmake).
+    target_link_options(CosmicPlatformer PRIVATE /DEBUG:FULL $<$<NOT:$<CONFIG:Debug>>:/OPT:REF> $<$<NOT:$<CONFIG:Debug>>:/OPT:ICF>)
+elseif(UNIX AND NOT APPLE)
+    # Its own functions named in the stacks of the reports (dladdr reads the dynamic symbol table).
+    target_link_options(CosmicPlatformer PRIVATE -rdynamic)
+endif()
 
 # Note: from the build tree the game finds assets/ and data/ through COSMIC_SOURCE_DIR;
 # installed, they sit next to the executable (see engine/core/Paths.cpp).

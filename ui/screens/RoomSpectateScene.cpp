@@ -19,6 +19,7 @@
 #include <chrono>
 #include <cmath>
 
+#include "engine/core/DiagState.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
 #include "game/GameServices.h"
@@ -38,6 +39,7 @@
 #include "ui/online/OnlineWidgets.h"
 #include "ui/online/RaidHud.h"
 #include "ui/screens/Navigation.h"
+#include "ui/widgets/FpsPill.h"
 #include "ui/screens/RaidSpectator.h"
 
 namespace cosmic {
@@ -75,11 +77,13 @@ public:
     ~RoomSpectateScene() override { closeLink(); }
 
     void onEnter() override {
+        diag::setContext("mode", "room_spectate");  // 2.132: for the reports (DiagState.h)
         ask();
         g_.ui.setFocus("roomwatch/quit");
     }
 
     void onExit() override {
+        diag::clearContext("mode");
         closeLink();
         dropWorld();
         g_.app.input().clearPowerSlotKeys();
@@ -125,7 +129,14 @@ public:
         } else {
             r.fillRect({0, 0, W, H}, Color{6, 9, 20, 255});
         }
+        {
+            // 2.132: the FPS, off the bar at the bottom and the HUD; under the messages of the overlay.
+            std::vector<Rect> taken{{0.0f, ui.screenH() - barH_, ui.screenW(), barH_}};
+            for (int k = 0; k < Hud::kFadeBlocks; ++k) taken.push_back(hud_.drawn(k));
+            fps_.layout(ui, g_.settings.graphics.showFps, taken);
+        }
         drawBar();
+        fps_.draw(ui);
         drawOverlay();
         if (ui.backPressed()) leave();
         ui.end();
@@ -806,6 +817,7 @@ private:
     std::vector<InputFrame> frame_;
     GameRenderer renderer_;
     Hud hud_;
+    FpsPill fps_;  // 2.132: « Afficher les FPS »
     PowerKeyMap powerKeys_;
 
     int follow_ = -1;

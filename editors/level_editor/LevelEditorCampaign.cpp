@@ -11,6 +11,7 @@
 
 #include "editors/level_editor/LevelEditorScene.h"
 #include "engine/core/FileUtil.h"
+#include "engine/core/Tasks.h"
 #include "game/GameServices.h"
 #include "game/online/EnemyPublication.h"
 #include "game/online/LevelFingerprint.h"
@@ -70,7 +71,7 @@ void LevelEditorScene::openPublish() {
                       // Ennemis), named in the revision (docs/online/ENEMY_REVISIONS.md).
                       auto current = g_.enemyRevisions.currentRevisions(g_.online.config().serverUrl);
                       // The analyser and the rating take a moment: never on the main thread.
-                      campaign_->preparing = std::async(std::launch::async, [copy, rev, content, current]() -> std::optional<CampaignEdit::Prepared> {
+                      campaign_->preparing = COSMIC_ASYNC([copy, rev, content, current]() -> std::optional<CampaignEdit::Prepared> {
                           CampaignEdit::Prepared p;
                           LevelData bound = copy;
                           setEnemyBinding(bound, enemyBindingFor(*content, copy, {}, 0, current));

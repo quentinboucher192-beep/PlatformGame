@@ -66,6 +66,7 @@
 #include <set>
 #include <thread>
 
+#include "engine/core/DiagState.h"
 #include "engine/core/I18n.h"
 #include "engine/input/InputScript.h"
 #include "engine/rendering/Renderer.h"
@@ -75,6 +76,7 @@
 #include "game/enemies/Enemy.h"
 #include "game/gameplay/GameRenderer.h"
 #include "game/gameplay/Hud.h"
+#include "game/gameplay/InputReport.h"
 #include "game/online/Clans.h"
 #include "game/online/Raids.h"
 #include "game/powers/PowerKeys.h"
@@ -111,6 +113,7 @@
 #include "ui/online/RaidTestGuests.h"
 #include "ui/online/RaidWidgets.h"
 #include "ui/widgets/CosmicStyle2.h"
+#include "ui/widgets/FpsPill.h"
 #include "ui/widgets/Glyphs.h"
 #include "ui/screens/DownedView.h"
 #include "ui/screens/PassageWaitView.h"
@@ -237,6 +240,8 @@ public:
     }
 
     void onEnter() override {
+        diag::setContext("mode", simMode_ ? "raid_test" : "raid");  // 2.132: for the reports (DiagState.h)
+        diag::setContext("sim_step", int64_t{0});
         branch_ = raid::Branch::builtin(entry_.branch);
         if (simMode_) {
             beginSim();
@@ -361,6 +366,7 @@ public:
     }
 
     void onExit() override {
+        for (const char* k : {"mode", "players", "sim_step"}) diag::clearContext(k);
         if (chat_.open) g_.ui.stopEditing();  // 2.95: the text input never outlives the screen
         // Raid 2 (docs/HORLOGER.md): an administrator's local test of a world: what it did there stays for the session (the
         // Dôme shows its repair, the next test of the world starts from it). Never sent.
@@ -1214,6 +1220,10 @@ public:
                 break;
             }
             waiting_ = 0.0f;
+            // 2.132: the step and its inputs, for the reports (read only).
+            diag::setContext("sim_step", static_cast<int64_t>(tick_));
+            diag::setContext("players", static_cast<int64_t>(frame_.size()));
+            for (size_t i = 0; i < frame_.size(); ++i) noteInputForReports(tick_, static_cast<int>(i), frame_[i]);
             run_->step(frame_.data(), static_cast<int>(frame_.size()), link_->raidStateAt(tick_), raid::HeartShared::unpack(link_->raidHeartAt(tick_)));
             ++tick_;
             const bool inPlay = !link_->joinedLate() || tick_ >= link_->rejoinAt();  // what happened before this game came: not told
@@ -1602,7 +1612,9 @@ public:
                 hudSettings_ = raidhud::hudSettings(g_.settings.gameplay);
                 hud_.setHintAvoid(shownPanels());  // its hints keep off the raid's panels (the chat…), as drawn at the last frame
                 // 2.129: the bosses' floating bars keep off the world's mission pills (raid 2, drawn just before).
-                hud_.setWorldLabelAvoid(branch_->horloger() ? horlogerview::drawn() : std::vector<Rect>{});
+                std::vector<Rect> labelAvoid = branch_->horloger() ? horlogerview::drawn() : std::vector<Rect>{};
+                if (!fps_.rect().empty()) labelAvoid.push_back(fps_.rect());  // 2.132: the FPS (last frame)
+                hud_.setWorldLabelAvoid(std::move(labelAvoid));
                 hud_.render(ui, w, view, nullptr, hudSettings_);
                 hudAreas_ = {};
                 auto areaOf = [&](HudElement e) {
@@ -1613,10 +1625,12 @@ public:
                 hudAreas_.powers = areaOf(HudElement::Powers);
                 hudAreas_.boss = areaOf(HudElement::Boss);
             }
+            fps_.layout(ui, g_.settings.graphics.showFps, fpsTaken());  // 2.132
             drawRaidHud(w);
             drawArmoryLabels(w, view);  // 2.77: the names of the armory's powers
             drawArrows(w, view);  // first: the bubbles keep off them
             if (test_ && !paused_ && !ended_ && !overlay_.menu.isOpen()) drawBotThoughts(w, view);  // 2.79
+            fps_.draw(ui);  // 2.132: over the game and its HUD, under the map, the menus and the pause
             if (bigMap_ && !paused_ && !ended_) drawBigMap(w);
             drawArenaIntro();
             if (reconnect_.active() && !paused_ && !ended_) drawReconnect();
@@ -2845,6 +2859,27 @@ public:
         hudRects_.push_back(bannerLayout_.panel);  // the arrows and the armory's names keep off it
     }
 
+    /// 2.132: what the FPS keeps off: the raid's panels where they are placed (Paramètres › HUD › « Raids ») and as
+    /// drawn at the last frame, the game's own HUD blocks.
+    std::vector<Rect> fpsTaken() {
+        UIContext& ui = g_.ui;
+        std::vector<Rect> t;
+        for (const Rect& r : hudRects_)
+            if (!(r == fps_.rect())) t.push_back(r);
+        const RaidHudLayout& l = g_.settings.gameplay.raidHud;
+        using E = RaidHudElement;
+        for (E e : {E::Vitals, E::Powers, E::Minimap, E::Group, E::Objectives, E::Alerts, E::Contributions, E::Status, E::Timer, E::Remaining,
+                    E::Notices, E::Chat})
+            if (l[e].visible || !RaidHudLayout::canHide(e)) {
+                const Rect a = raidhud::area(ui, l, e, hudAreas_);
+                if (a.w > 0.0f && a.h > 0.0f) t.push_back(a);
+            }
+        for (const Rect& a : {hudAreas_.vitals, hudAreas_.powers, hudAreas_.boss})
+            if (a.w > 0.0f) t.push_back(a);
+        for (int k = 0; k < Hud::kFadeBlocks; ++k) t.push_back(hud_.drawn(k));
+        return t;
+    }
+
     /// The raid's panels drawn at the last frame (hudRects_) without the notifications' area while it shows none: what
     /// is written over the world (the names over the players, the labels of the gigaboss's marks) keeps out of them.
     std::vector<Rect> shownPanels() const {
@@ -2990,6 +3025,7 @@ public:
         auto at = [&](E e) { return raidhud::area(ui, l, e, hudAreas_); };
         auto k = [&](E e) { return raidhud::scaleOf(l, e); };
         hudRects_.clear();
+        if (!fps_.rect().empty()) hudRects_.push_back(fps_.rect());  // 2.132: the banners, the arrows and the names keep off it
         for (const Rect& a : {hudAreas_.vitals, hudAreas_.powers})
             if (a.w > 0.0f) hudRects_.push_back(a);
         if (hudAreas_.vitals.w > 0.0f && hudAreas_.powers.w > 0.0f) {
@@ -4984,6 +5020,7 @@ public:
     raid::RaidRun* run_ = nullptr;                 // the one played
     GameRenderer renderer_;
     Hud hud_;
+    FpsPill fps_;  // 2.132: « Afficher les FPS »
     TexturePtr suit_;
     raidhud::HudAreas hudAreas_;    // 2.72: the game's HUD at the raid layout's places (this frame)
     GameplaySettings hudSettings_;  // 2.72: what the game's HUD is drawn with in the raid

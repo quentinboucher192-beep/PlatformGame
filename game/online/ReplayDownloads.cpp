@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <chrono>
 
+#include "engine/core/Tasks.h"
 #include "game/online/OnlineService.h"
 
 namespace cosmic {
@@ -60,7 +61,7 @@ bool ReplayDownloads::start(ReplayDownloadRequest req) {
             job.id = id;
             job.title = title.empty() ? std::string("Le replay") : title;
             job.error = error;
-            job.result = std::async(std::launch::async, [bytes, meta, error, root = library_.root()]() -> std::optional<DownloadedReplay> {
+            job.result = COSMIC_ASYNC([bytes, meta, error, root = library_.root()]() -> std::optional<DownloadedReplay> {
                 auto checked = ReplayLibrary::check(*bytes, meta, error.get());
                 if (!checked || !ReplayLibrary::writeFile(root, *checked, *bytes, error.get())) return std::nullopt;
                 return checked;

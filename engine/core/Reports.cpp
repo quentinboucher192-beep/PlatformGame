@@ -9,6 +9,7 @@
 #include <system_error>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/ReportExtras.h"
 #include "engine/core/Log.h"
 
 #ifdef _WIN32
@@ -177,16 +178,25 @@ std::string scrubWith(const std::string& s, const std::vector<std::string>& hs) 
     return out;
 }
 
-Json scrubJsonWith(const Json& j, const std::vector<std::string>& hs) {
-    if (j.is_string()) return scrubWith(j.get<std::string>(), hs);
+// 2.132: the secrets too (ReportExtras.h): a key that names one loses its value; every text loses the tokens, the
+// passwords, the e-mail and IP addresses it holds (a version « 10.0.26100.1 » is no address: kept in a field named so).
+Json scrubJsonWith(const Json& j, const std::vector<std::string>& hs, bool addresses = true) {
+    if (j.is_string()) {
+        std::string s = scrubWith(j.get<std::string>(), hs);
+        return addresses ? stripSecrets(s) : s;
+    }
     if (j.is_array()) {
         Json out = Json::array();
-        for (const Json& v : j) out.push_back(scrubJsonWith(v, hs));
+        for (const Json& v : j) out.push_back(scrubJsonWith(v, hs, addresses));
         return out;
     }
     if (j.is_object()) {
         Json out = Json::object();
-        for (auto it = j.begin(); it != j.end(); ++it) out[scrubWith(it.key(), hs)] = scrubJsonWith(it.value(), hs);
+        for (auto it = j.begin(); it != j.end(); ++it) {
+            const std::string key = scrubWith(it.key(), hs);
+            if (secretKey(key) && (it.value().is_string() || it.value().is_number())) out[key] = "[retiré]";
+            else out[key] = scrubJsonWith(it.value(), hs, addresses && key.find("version") == std::string::npos);
+        }
         return out;
     }
     return j;
@@ -218,6 +228,9 @@ Json header(Kind k, const std::string& summary) {
                 {"cpu_cores", s.cores},
                 {"ram_mb", s.ramMb},
                 {"fps_limit", s.fpsLimit}};
+    if (!s.cpu.empty()) sys["cpu"] = s.cpu;
+    if (!s.gpu.empty()) sys["gpu"] = s.gpu;
+    if (!s.gpuDriver.empty()) sys["gpu_driver"] = s.gpuDriver;
     return {{"format", "cosmic.report"},
             {"format_version", kFormatVersion},
             {"type", kindId(k)},
@@ -317,6 +330,9 @@ bool remove(const fs::path& file) {
     fs::path dump = file;
     dump.replace_extension(".dmp");
     fs::remove(dump, ec);
+    fs::path zip = file;  // 2.132: its export (« Exporter »), when there is one
+    zip.replace_extension(".zip");
+    fs::remove(zip, ec);
     return fs::remove(file, ec) && !ec;
 }
 

@@ -22,6 +22,7 @@
 #include <chrono>
 #include <cmath>
 
+#include "engine/core/DiagState.h"
 #include "engine/core/Log.h"
 #include "game/GameServices.h"
 #include "game/gameplay/GameRenderer.h"
@@ -33,6 +34,7 @@
 #include "ui/screens/LevelPowerKeysScene.h"
 #include "ui/screens/LoadingScreen.h"
 #include "ui/screens/Navigation.h"
+#include "ui/widgets/FpsPill.h"
 
 namespace cosmic {
 
@@ -68,11 +70,13 @@ public:
     }
 
     void onEnter() override {
+        diag::setContext("mode", "spectate");  // 2.132: for the reports (DiagState.h)
         poll();
         g_.ui.setFocus("spectate/back");
     }
 
     void onExit() override {
+        diag::clearContext("mode");
         dropRun();
         g_.app.audio().stopAmbience(600);
         g_.playMusic("music/menu_theme.ogg");  // the music of SOCIAL again
@@ -126,7 +130,14 @@ public:
             ui.end();
             return;
         }
+        {
+            // 2.132: the FPS, off the bar at the bottom and the HUD; under the messages of the overlay.
+            std::vector<Rect> taken{{0.0f, ui.screenH() - barH_, ui.screenW(), barH_}};
+            for (int k = 0; k < Hud::kFadeBlocks; ++k) taken.push_back(hud_.drawn(k));
+            fps_.layout(ui, g_.settings.graphics.showFps, taken);
+        }
         drawBar();
+        fps_.draw(ui);
         drawOverlay();
         if (ui.backPressed()) leave();
         ui.end();
@@ -640,6 +651,7 @@ private:
     bool finishing_ = false;
     LoadingFinish finish_;
     Hud hud_;
+    FpsPill fps_;  // 2.132: « Afficher les FPS »
     bool mounted_ = false;
     bool playing_ = false, caughtUp_ = false;
     float acc_ = 0.0f;

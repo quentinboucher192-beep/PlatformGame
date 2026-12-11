@@ -19,6 +19,7 @@
 #include "engine/audio/AudioSystem.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/content/ContentDatabase.h"
+#include "game/enemies/Enemy.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/gameplay/entities/ClockworkEntities.h"
@@ -155,6 +156,44 @@ TEST_CASE("horloger ruines: a bridge of rewind stones rises back as a player com
     CHECK(fell);
 }
 
+TEST_CASE("horloger ruines: who falls into a breach is lifted back up by its stones; nothing under its bridge is out of reach") {
+    Svc s;
+    const Branch& b = ruines();
+    RaidRun run(s.ws(), b, kMaxInstancePlayers);
+    run.setQuiet(true);
+    CHECK(run.begin(0, 1));
+    GameWorld& w = run.world();
+    std::vector<const LevelObject*> stones;
+    for (const LevelObject& o : w.level().objects)
+        if (o.type == "rewind_stone") stones.push_back(&o);
+    CHECK(stones.size() == 40);
+    for (const LevelObject* st : stones) {
+        const float drop = st->prop<float>("drop", 0.0f);
+        // Fallen, flush in the floor of its breach: a soul lying there is within a revival's reach of its bridge (the
+        // simulated players' margin of 6 px included), and no orb waits under it.
+        CHECK(drop + 6.0f <= GameWorld::kReviveReachY);
+        const Rect column{st->rect.x, st->rect.y, st->rect.w, drop + st->rect.h};
+        for (const LevelObject& o : w.level().objects)
+            if (o.type == "health_orb" || o.type == "energy_orb") CHECK(!o.rect.intersects(column));
+    }
+    if (stones.empty()) return;
+    const LevelObject& first = *stones[1];
+    const Rect home = first.rect;
+    const float floorY = home.y + first.prop<float>("drop", 0.0f);
+    const auto f = seats(1);
+    for (int t = 0; t < kSimHz; ++t) run.step(f.data(), static_cast<int>(f.size()), 0);
+    // In the breach, on its floor, its stones fallen: they rise under the player and carry it up to the bridge.
+    w.playerAt(0).teleportTo({home.center().x, floorY});
+    w.playerAt(0).vel = {0.0f, 0.0f};
+    float highest = floorY;
+    for (int t = 0; t < kSimHz; ++t) {
+        run.step(f.data(), static_cast<int>(f.size()), 0);
+        highest = std::min(highest, w.playerAt(0).feet().y);
+    }
+    CHECK(highest <= home.y + 1.0f);
+    CHECK(w.playerAt(0).feet().y <= home.y + 1.0f);
+}
+
 namespace {
 
 struct WorldRun {
@@ -190,11 +229,31 @@ WorldRun playRuines(Svc& s, int bots, int limit, bool invincible, bool verbose) 
             out.fell = k + 1;
             break;
         }
-        if (verbose && k % (envOr("COSMIC_HORLOGER_EVERY", 60) * kSimHz) == 0) {
+        if (verbose && k % (envOr("COSMIC_HORLOGER_EVERY", 60) * kSimHz) == 0 && k >= envOr("COSMIC_HORLOGER_FROM", 0) * 60 * kSimHz) {
             int amb = 0;
             for (const ObjectiveInfo& o : b.objectives) amb += o.role == "ambush" && Branch::done(out.state, o.index) ? 1 : 0;
-            std::printf("  t=%3d min · zone %d · réparation %3d %% · embuscades %d · %s\n", k / (60 * kSimHz), session.run().zone(), b.repair(out.state), amb,
-                        session.bots().plan().c_str());
+            std::printf("  t=%3d min · zone %d · réparation %3d %% · embuscades %d · morts %d · %s\n", k / (60 * kSimHz), session.run().zone(), b.repair(out.state), amb,
+                        session.botDeaths(), session.bots().plan().c_str());
+            // COSMIC_HORLOGER_TRACE: each seat (where, its health or its soul, its task and thought) and the foes left near them.
+            if (std::getenv("COSMIC_HORLOGER_TRACE") && session.run().zone() == 1) {
+                const GameWorld& w = session.run().world();
+                for (int seat = 0; seat < w.teamSize(); ++seat) {
+                    const auto& th = session.bots().thought(seat);
+                    const auto& m = w.member(seat);
+                    const auto& bb = session.bots().bots()[static_cast<size_t>(seat)];
+                    std::printf("     siège %d (%.0f, %.0f) %s pv %d tâche %d but (%.0f, %.0f) immobile %d : %s · %s\n", seat, w.playerAt(seat).feet().x,
+                                w.playerAt(seat).feet().y, m.presence == GameWorld::Presence::Down ? "À TERRE" : "", w.playerAt(seat).health,
+                                static_cast<int>(bb.task), bb.goal.x, bb.goal.y, bb.still, th.intent.c_str(), th.move.c_str());
+                    const Rect near = w.playerAt(seat).box.expanded(40.0f);
+                    for (const auto& d : session.bots().view().dangers)
+                        if (d.area.intersects(near) && d.in <= 100)
+                            std::printf("        danger %d (%.0f, %.0f, %.0f, %.0f) dans %d tir %d corps %d\n", static_cast<int>(d.kind), d.area.x, d.area.y, d.area.w,
+                                        d.area.h, d.in, d.shot ? 1 : 0, d.body ? 1 : 0);
+                }
+                for (const auto& e : w.enemies())
+                    if (e->alive() && e->def().isBoss)
+                        std::printf("     %s (%.0f, %.0f) %.0f %%\n", e->def().id.c_str(), e->center().x, e->center().y, 100.0f * e->hpRatio());
+            }
             std::fflush(stdout);
         }
     }

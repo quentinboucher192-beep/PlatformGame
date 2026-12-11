@@ -8,6 +8,7 @@
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
+#include "engine/core/Tasks.h"
 #include "game/GameServices.h"
 #include "game/content/ContentDatabase.h"
 #include "game/online/LevelFingerprint.h"
@@ -369,7 +370,7 @@ void AdminTas::enter(bool force) {
         curveT_ = -100.0f;  // the curve opened: its windows again
     };
     if ((!scanned_ || force) && !scan_.valid())
-        scan_ = std::async(std::launch::async, [dir = Paths::userDir(), server = g_.online.config().serverUrl] { return scanLocal(dir, server); });
+        scan_ = COSMIC_ASYNC([dir = Paths::userDir(), server = g_.online.config().serverUrl] { return scanLocal(dir, server); });
     if (!serverLoaded_ || force) loadServer();
 }
 
@@ -749,7 +750,7 @@ void AdminTas::draw(const Rect& in) {
         }
     if (rescan_ && !scan_.valid()) {
         rescan_ = false;
-        scan_ = std::async(std::launch::async, [dir = Paths::userDir(), server = g_.online.config().serverUrl] { return scanLocal(dir, server); });
+        scan_ = COSMIC_ASYNC([dir = Paths::userDir(), server = g_.online.config().serverUrl] { return scanLocal(dir, server); });
     }
     // The server's list again every 30 s (the other administrators' leases), after a training ended.
     if (g_.online.usable() && g_.online.loggedIn() && ui.time() - serverT_ > 30.0f) loadServer();
