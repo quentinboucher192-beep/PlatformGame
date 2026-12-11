@@ -107,6 +107,16 @@ async function accepted(players: TestPlayer[], inst: string, records: unknown[],
 const world = (p: TestPlayer, ev: string) => api("GET", `${V}/raids/events/${ev}/world`, { token: p.token });
 const count = async (sql: string, ...binds: unknown[]) => (await env.DB.prepare(sql).bind(...binds).first<{ n: number }>())!.n;
 
+/** The `raid` of the newest entry of ADMINISTRATION › Journal › Raid for `action` (GET /admin/log?kind=raid). */
+async function loggedRaid(adm: TestPlayer, action: string): Promise<Record<string, unknown>> {
+    const log = await api("GET", `${V}/admin/log?kind=raid`, { token: adm.token });
+    expect(log.status, JSON.stringify(log.body)).toBe(200);
+    const entry = (log.body.data.entries as { action: string; raid: Record<string, unknown> | null }[]).find((e) => e.action === action);
+    expect(entry, action).toBeDefined();
+    expect(entry!.raid).not.toBeNull();
+    return entry!.raid!;
+}
+
 async function grants(eventId: string, reward: string) {
     return (await env.DB.prepare("SELECT player_id FROM raid_reward_grants WHERE event_id = ?1 AND reward = ?2 ORDER BY player_id").bind(eventId, reward).all<{ player_id: string }>()).results.map(
         (r) => r.player_id,
@@ -140,6 +150,10 @@ describe("raids phase 5: the titan's map is checked by the server", () => {
         expect((await api("POST", `${V}/admin/raids/${id}/publish`, { token: a.token })).status).toBe(200);
         expect(await count("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'admin_raid_map_validated'")).toBe(1);
         expect(await count("SELECT COUNT(*) AS n FROM raid_world_journal WHERE event_id = ?1 AND code = 'map_validated' AND actor_id = ?2", id, a.id)).toBe(1);
+        // The Journal says « a validé la carte … : <summary> » (AdminScene.cpp), not « refusée ».
+        const validated = await loggedRaid(a, "admin_raid_map_validated");
+        expect(validated).toMatchObject({ id, name: "Asterion", format: "standard", ok: true, problems: 0 });
+        expect(validated.summary).toBe(`56 zones, 7 antres de gigaboss, ${v.body.data.map.fights} combat(s) prêt(s), ${v.body.data.map.links} liens`);
         // A forged invalid check of the catalogs played now refuses a publication.
         const d = await api("POST", `${V}/admin/raids`, { token: a.token, body: { format: "court", starts_at: iso(2 * 1440) } });
         const id2 = d.body.data.event.id as string;
@@ -341,6 +355,8 @@ describe("raids phase 5: the close, the official result and the exclusive reward
         expect((await api("POST", `${V}/admin/raids/${ev}/catchup`, { token: adm.token, body: { days: 3 } })).body.error.code).toBe("CATCHUP_OPEN");
         expect((await api("POST", `${V}/admin/raids/${cu}/catchup`, { token: adm.token, body: {} })).body.error.code).toBe("RAID_IS_CATCHUP");
         expect(await count("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'admin_raid_catchup'")).toBe(1);
+        // The Journal says « … (3 jours) » and names the session opened.
+        expect(await loggedRaid(adm, "admin_raid_catchup")).toMatchObject({ id: ev, catchup_id: cu, days: 3 });
         // Absent players of another clan discover it: a member's registration enters the clan.
         const k = await clan("KRN", 2);
         for (const p of k.players) expect((await api("POST", `${V}/raids/events/${cu}/register`, { token: p.token })).status).toBe(201);
@@ -402,9 +418,37 @@ describe("raids phase 5: the administrators", () => {
         expect(actions).toEqual(["admin_raid_suspended", "admin_raid_resumed"]);
         const log = await api("GET", `${V}/admin/log?kind=raid`, { token: adm.token });
         expect((log.body.data.entries as { action: string }[]).map((e) => e.action)).toContain("admin_raid_suspended");
+        // The Journal says « a repris … (fin repoussée de 5 min) ».
+        expect(await loggedRaid(adm, "admin_raid_resumed")).toMatchObject({ id: ev, extended_minutes: 5 });
         const notes = (await api("GET", `${V}/notifications?filter=raids&limit=50`, { token: a.players[1]!.token })).body.data.notifications as { data: { event: string } }[];
         expect(notes.filter((n) => n.data.event === "suspended")).toHaveLength(1);
         expect(notes.filter((n) => n.data.event === "resumed")).toHaveLength(1);
+    });
+
+    it("the Journal passes on each raid key of its type only: a wrong type is null, a long text cut, never an object", async () => {
+        const adm = await admin();
+        const forged = {
+            id: "ev-1",
+            name: "Asterion",
+            format: "standard",
+            starts_at: "2026-12-01T20:00:00.000Z",
+            extended_minutes: "12",
+            ok: "true",
+            summary: { zones: 56 },
+            problems: [1, 2],
+            catchup_id: 42,
+            days: Number.MAX_VALUE * 2, // Infinity, written as null by JSON
+            review_author: "x".repeat(500),
+            stars: "5",
+            secret: { ip: "1.2.3.4" },
+        };
+        await env.DB.prepare("INSERT INTO audit_log (player_id, action, ip_hash, details, created_at) VALUES (?1, 'admin_raid_resumed', '', ?2, ?3)")
+            .bind(adm.id, JSON.stringify({ raid: forged, by_username: adm.username }), new Date().toISOString())
+            .run();
+        const raid = await loggedRaid(adm, "admin_raid_resumed");
+        expect(raid).toMatchObject({ id: "ev-1", extended_minutes: null, ok: null, summary: null, problems: null, catchup_id: null, days: null, stars: null });
+        expect(raid.review_author).toBe("x".repeat(64));
+        expect(raid).not.toHaveProperty("secret");
     });
 
     it("the live panel shows real figures: players in play, instances, reconnections, refused reports, the journal", async () => {

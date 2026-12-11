@@ -527,18 +527,38 @@ function clanOfDetails(d: Record<string, unknown>) {
     return { id: c.id, name: str(c, "name"), tag: str(c, "tag"), previous: prev, members: typeof c.members === "number" ? c.members : null };
 }
 
-/** A world event of ADMINISTRATION › Raids as the Journal keeps it. */
+/**
+ * A world event of ADMINISTRATION › Raids as the Journal keeps it, with what each action wrote
+ * (raids.ts, raidWorld.ts, raidReviews.ts: journalRaid(e, {...})): the changes and the players told
+ * (edited, published), the minutes given back (resumed), the map's check (validated), the catch-up
+ * session (opened), the review's author and stars (masked or restored). Only these keys, each of its
+ * type (a number finite, a string capped), never an object passed through.
+ */
 function raidOfDetails(d: Record<string, unknown>) {
     const r = d.raid;
     if (!isObject(r) || typeof r.id !== "string") return null;
-    const str = (k: string) => (typeof r[k] === "string" ? (r[k] as string) : null);
+    const str = (k: string, max = 64) => (typeof r[k] === "string" ? (r[k] as string).slice(0, max) : null);
+    const num = (k: string) => (typeof r[k] === "number" && Number.isFinite(r[k]) ? (r[k] as number) : null);
+    const bool = (k: string) => (typeof r[k] === "boolean" ? (r[k] as boolean) : null);
     return {
-        id: r.id,
+        id: r.id.slice(0, 64),
         name: str("name"),
         format: str("format"),
         starts_at: str("starts_at"),
-        changes: Array.isArray(r.changes) ? r.changes.filter((c): c is string => typeof c === "string") : null,
-        notified: typeof r.notified === "number" ? r.notified : null,
+        changes: Array.isArray(r.changes) ? r.changes.filter((c): c is string => typeof c === "string").slice(0, 32).map((c) => c.slice(0, 64)) : null,
+        notified: num("notified"),
+        // admin_raid_resumed: the minutes the end moved by (0: suspended before the start).
+        extended_minutes: num("extended_minutes"),
+        // admin_raid_map_validated: the check's verdict, its summary, how many problems.
+        ok: bool("ok"),
+        summary: str("summary", 200),
+        problems: num("problems"),
+        // admin_raid_catchup: the session opened and its length.
+        catchup_id: str("catchup_id"),
+        days: num("days"),
+        // admin_raid_review_hidden / _restored: whose review, its stars.
+        review_author: str("review_author"),
+        stars: num("stars"),
     };
 }
 

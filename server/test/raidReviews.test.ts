@@ -254,6 +254,12 @@ describe("raid reviews: moderation", () => {
         const log = await env.DB.prepare("SELECT action, details FROM audit_log WHERE action LIKE 'admin_raid_review_%' ORDER BY id").all<{ action: string; details: string }>();
         expect(log.results.map((x) => x.action)).toEqual(["admin_raid_review_hidden", "admin_raid_review_restored"]);
         expect(JSON.parse(log.results[0]!.details).raid).toMatchObject({ id: s.ev, name: "Asterion", review_author: p2.username, stars: 5 });
+        // ADMINISTRATION › Journal › Raid names the review's author (AdminScene.cpp: « a masqué le commentaire de <author> »).
+        const journal = await api("GET", `${V}/admin/log?kind=raid`, { token: a.token });
+        expect(journal.status).toBe(200);
+        const entries = journal.body.data.entries as { action: string; raid: Record<string, unknown> | null }[];
+        expect(entries.find((e) => e.action === "admin_raid_review_hidden")!.raid).toMatchObject({ id: s.ev, name: "Asterion", review_author: p2.username, stars: 5 });
+        expect(entries.find((e) => e.action === "admin_raid_review_restored")!.raid).toMatchObject({ id: s.ev, name: "Asterion", review_author: p1.username, stars: 1 });
         // A player who blocks an author no longer sees their review.
         expect((await api("POST", `${V}/social/blocks`, { token: s.stranger.token, body: { player_id: p2.id } })).status).toBeLessThan(300);
         expect((await list(s.stranger, s.ev)).body.data.reviews.map((r: { id: string }) => r.id)).toEqual([r1]);
