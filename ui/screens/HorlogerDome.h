@@ -48,6 +48,7 @@ struct Layout {
     Rect panel;                // the list of the worlds, then the card of the one chosen
     std::vector<Rect> rows;    // the card's lines as drawn
     Rect enter, back;
+    Rect contrib;              // 2.142: « Contributions » at the right of the title (the board of every boss and player)
     Rect admin;                // the centre in the local test: « Marquer les six gardiens tombés (test) » (empty otherwise)
     Rect keys;
     // §23: the living mechanism (ui/screens/DomeArt.h). The stage, its unit (pixels a unit of the maquette's 888 × 740), the

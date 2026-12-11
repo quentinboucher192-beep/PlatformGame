@@ -106,6 +106,7 @@
 #include "ui/online/RaidChatUi.h"
 #include "ui/online/RaidHud.h"
 #include "ui/online/HorlogerView.h"
+#include "ui/online/ContribBoard.h"
 #include "ui/online/ContribTable.h"
 #include "ui/screens/BossStoryScene.h"
 #include "game/content/BossStories.h"
@@ -1373,6 +1374,7 @@ public:
 
     void update(float dt) override {
         clock_ += dt;
+        noteOwnFall();                    // 2.142: the pause's « Contributions » (« vaincu à … »)
         overlay_.notices.update(clock_);  // 2.75.5: each notification goes by itself
         pollChat();                       // 2.95: the lines the relay gave, the simulated players' thoughts
         if (chat_.open && (!run_ || catching_)) {  // the world is not shown (a catch-up): the chat with it
@@ -4924,6 +4926,96 @@ public:
         return {(ui.screenW() - w) * 0.5f, (ui.screenH() - h) * 0.5f, w, h};
     }
 
+    // ------------------------------------------------------------------ 2.142: the pause's « Contributions »
+
+    /// The step this computer saw its instance's gigaboss fall at (display only: the time under « Vaincu »).
+    void noteOwnFall() {
+        if (ownFellAt_ >= 0.0f || !run_ || !branch_) return;
+        bool down = branch_->isFinal() && run_->heartWon();
+        for (const raid::ObjectiveInfo& o : branch_->objectives) down = down || (o.role == "gigaboss" && raid::Branch::done(run_->validated(), o.index));
+        if (down) ownFellAt_ = sim_ ? static_cast<float>(sim_->tick()) / static_cast<float>(kSimHz) : raidSeconds();
+    }
+
+    /// GET …/contributions: my clan's other groups and every boss of the raid, validated by the server (every 10 s while shown).
+    void fetchBoard() {
+        boardBusy_ = true;
+        boardAsked_ = g_.ui.time();
+        g_.online.get("/api/v1/raids/events/" + entry_.eventId + "/contributions", OnlineService::guard(life_, [this](const ApiResult& r) {
+                          boardBusy_ = false;
+                          if (r.ok) {
+                              board_ = raids::parseBoard(r.data);
+                              boardError_.clear();
+                          } else {
+                              boardError_ = r.networkFailure() ? std::string("serveur injoignable") : r.message;
+                          }
+                      }),
+                      false);
+    }
+
+    /// Who a seat of this computer's instance is, for the board.
+    contribboard::Seat boardSeat(int seat, bool later) const {
+        contribboard::Seat s;
+        s.color = seatColor(seat, local_);
+        if (later) {
+            s.name = "Joueur parti (place " + std::to_string(seat + 1) + ")";
+            s.verbatim = false;
+            return s;
+        }
+        s.name = i18n::keep(i18n::tr(seatName(seat)));  // « Vous », a simulated player, a player's name: as the pause's « Groupe »
+        s.me = seat == local_ && !spec_.on;
+        return s;
+    }
+
+    /// The board's model: what this computer simulates (its instance, a test, the whole simulated raid) and, online, the
+    /// server's validated data on the other groups of the clan and on every boss.
+    contribboard::Model boardModel() const {
+        using namespace contribboard;
+        const bool horloger = sim_ ? sim_->moves() : branch_ && (branch_->horloger() || branch_->part == raid::kInnommePart);
+        Model m = base(horloger ? "horloger" : "asterion");
+        const std::string fell = ownFellAt_ >= 0.0f ? raidClock().at(ownFellAt_) : std::string();
+        if (sim_) {
+            const int mine = shownSeated() ? simPlace().first : -1;
+            fromSimulation(
+                m, *sim_, mine,
+                [this](int gi, int seat) {
+                    Seat s;
+                    const bool viewed = gi == sim_->viewed();
+                    s.me = viewed && sim_->seated() && seat == 0;
+                    std::string name;
+                    if (s.me) name = g_.online.username().empty() ? "Vous" : g_.online.username();
+                    else if (seat == 0) name = simSetup_.fullGroups ? raid::TestSession::botName(0) : std::string("Place libre (vous)");
+                    else name = raid::TestSession::botName(seat);
+                    s.name = i18n::keep(i18n::tr(name));
+                    s.color = seatColor(seat, s.me ? seat : -1);
+                    return s;
+                },
+                [this](uint32_t tick) { return raidClock().at(static_cast<float>(tick) / static_cast<float>(kSimHz)); });
+            m.source = "Test local : chiffres comptés par la simulation de chaque groupe, rien n'est envoyé au serveur.";
+            return m;
+        }
+        if (!run_ || !branch_) return m;
+        const SeatFn who = [this](int seat, bool later) { return boardSeat(seat, later); };
+        if (test_) {
+            const int gi = addGroup(m, "Votre groupe (test)", false, true);
+            addRun(m, gi, *run_, who);
+            if (horloger && !relay_.on)
+                if (const raid::Horloger* h = raid::Horloger::builtin()) fromDome(m, raid::localDome(*h, raid::localMasks()));
+            lifeFromRun(m, *run_, fell);
+            m.source = "Test local : chiffres comptés par la simulation, rien n'est envoyé au serveur.";
+            m.missing = "Test local : seule votre instance est simulée.";
+            return m;
+        }
+        addServer(m, board_, entry_.group, branch_->id, [this](int ago) { return raidClock().at(raidSeconds() - static_cast<float>(ago)); });
+        const std::string tag = board_.valid && !board_.clanTag.empty() ? board_.clanTag : entry_.clanTag;
+        const std::string mine = entry_.group > 0 && !tag.empty() ? "[" + tag + "]·" + std::to_string(entry_.group) : std::string();
+        const int gi = mine.empty() ? addGroup(m, "Votre groupe", false, true) : addGroup(m, mine, true, true);
+        addRun(m, gi, *run_, who);
+        lifeFromRun(m, *run_, fell);
+        m.source = "Votre instance : comptée par la simulation (les mêmes chiffres sur tous les jeux du groupe). Les autres groupes : validés par le serveur.";
+        if (!board_.valid) m.missing = boardError_.empty() ? std::string("Les autres groupes : en attente du serveur.") : "Les autres groupes : " + boardError_ + ".";
+        return m;
+    }
+
     void drawPause() {
         // 2.113: the redesigned pause (ui/screens/PauseMenu.h), the same as alone and in a team: REPRENDRE, QUITTER (its
         // variants), the tabs « Groupe » (the players, « Menu du raid » and the invited players: §42, the raid's menu is
@@ -4942,14 +5034,14 @@ public:
             h.level = std::string(branch_->name) + (z ? " · " + std::string(z->name) : std::string());
         }
         if (run_) h.clock = LevelTimer::format(raidSeconds(), false);
-        spec.tabs = {"Groupe", "Carte", "Réglages"};
+        spec.tabs = {"Groupe", "Contributions", "Carte", "Réglages"};  // 2.142: « Contributions » (every mode)
         spec.online = true;
         spec.banner = sim_ ? "Le raid continue pendant la pause : tous les groupes jouent."
                       : test_ ? "Le test continue pendant la pause : vous pouvez encore être touché."
                               : "Le groupe continue à jouer : vous pouvez encore être touché.";
         spec.restart = false;
         spec.pauseKeyResumes = false;  // update() closes it on the pause key
-        spec.mapTab = 1;
+        spec.mapTab = 2;
         ui.pushId("pause");
         pauseMenu_.begin(ui, g_.app.input(), spec, ui.time(), dt, mo);
         pauseMenu_.resume(sim_ ? "Le raid ne s'est pas arrêté" : "La partie ne s'est pas arrêtée");
@@ -4977,6 +5069,20 @@ public:
                                          "coop", Color{190, 150, 255, 255}});
             }
         } else if (pauseMenu_.tab() == 1) {
+            // 2.142: « Contributions »: every boss of the raid (its sprite, its life), each player's numbers there, every group.
+            const Rect area = pauseMenu_.take(pauseMenu_.room());
+            if (!area.empty()) {
+                if (!test_ && !sim_ && !entry_.eventId.empty() && !boardBusy_ && ui.time() - boardAsked_ > 10.0f) fetchBoard();
+                contribboard::Nav nav;
+                nav.stop = [this](const std::string& id, bool choice) { pauseMenu_.stop(id, choice); };
+                nav.step = [this](const std::string& id) { return pauseMenu_.choiceStep(id); };
+                if (!boardOpened_) {
+                    boardOpened_ = true;
+                    boardView_.entry = std::max(0, contribboard::entryOf(boardModel(), branch_ ? branch_->id : std::string()));
+                }
+                contribboard::draw(g_, area, boardModel(), boardView_, nav, ui.time());
+            }
+        } else if (pauseMenu_.tab() == 2) {
             // « Carte »: the zone as the large map shows it (the branch's zones, the legend), dragged or ← →.
             const Rect area = pauseMenu_.take(pauseMenu_.room());
             if (run_ && !area.empty()) {
@@ -5195,6 +5301,14 @@ public:
     bool rejoining_ = false;     // 2.74: the catch-up of a reconnection (its text)
     FreshKeys simKeys_;     // titan 13: the test's panel's keys: held ones wait for their release
     PauseMenu pauseMenu_;  // 2.113: the redesigned pause (its own keys: titan 13)
+    // 2.142: the pause's « Contributions » (ui/online/ContribBoard): what is shown, the server's answer (online), when asked.
+    contribboard::View boardView_;
+    bool boardOpened_ = false;  // its first showing: the boss of this computer's branch chosen
+    raids::Board board_;
+    float boardAsked_ = -1000.0f;
+    bool boardBusy_ = false;
+    std::string boardError_;
+    float ownFellAt_ = -1.0f;  // display only: the raid's second this computer saw its gigaboss fall
     bool capturePaused_ = false;  // 2.113, captures: the pause opened once (RaidTestSetup::pauseAfter)
     bool test_ = false;         // 2.68: an administrator's test (solo, local, never reported)
     RaidTestSetup testSetup_;

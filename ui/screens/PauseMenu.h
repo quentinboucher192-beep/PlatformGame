@@ -146,6 +146,12 @@ public:
     /// The players of a group, one line each (those that do not fit are counted on a last line).
     void members(const std::vector<Member>& m);
 
+    /// 2.142: a stop of the navigation drawn by the scene in the tab (its hotspot named `id`, in the scope the pause was
+    /// begun in), in the order they are drawn: ↑ ↓ reach it after the rows above it. `choice`: ← → change it (choiceStep()).
+    void stop(const std::string& id, bool choice = false) { note(id, false, choice); }
+    /// ← → pressed this frame on that choice while it has the focus: -1, 0 or 1.
+    int choiceStep(const std::string& id) const;
+
     /// The map's pan this frame from the keys (← → held on the tab that shows it, not on a choice): -1 .. 1.
     float panAxis() const { return pan_; }
     /// The keys held when the pause opened, still waiting (titan 13).

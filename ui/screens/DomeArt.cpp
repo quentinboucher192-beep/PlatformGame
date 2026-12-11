@@ -345,6 +345,22 @@ void gear(Renderer& r, const Sheet& s, float frameSize, const View& v, float x, 
 
 }  // namespace
 
+void drawEmblem(Renderer& r, ResourceManager& res, const Rect& box, float t, Color tint) {
+    const Sheet big = load(res, "animations/stories/horloger_engrenage_grand.json", false);
+    const Sheet mid = load(res, "animations/stories/horloger_engrenage_moyen.json", false);
+    const float side = std::min(box.w, box.h);
+    if (side <= 2.0f) return;
+    const Vec2 c = box.center();
+    auto frameOf = [](const Sheet& s, float ft) {
+        const AnimationClip* clip = s.clip("tourne");
+        const int n = clip ? std::max(1, clip->frameCount()) : 1;
+        return ((static_cast<int>(std::floor(ft)) % n) + n) % n;
+    };
+    // The large gear at the upper left, the medium one meshed at its lower right, turning the other way.
+    sprite(r, big, "tourne", frameOf(big, t * 6.0f), around({c.x - side * 0.14f, c.y - side * 0.08f}, side * 0.8f, side * 0.8f), tint);
+    sprite(r, mid, "tourne", frameOf(mid, -t * 7.3f), around({c.x + side * 0.3f, c.y + side * 0.24f}, side * 0.52f, side * 0.52f), tint);
+}
+
 void DomeStage::draw(UIContext& ui, ResourceManager& res, const horlogerdome::Layout& l, const raid::DomeState& d, int selected, float t) {
     Art& a = art(res);
     Renderer& r = ui.r();

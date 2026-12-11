@@ -233,6 +233,16 @@ std::map<int, std::string> RaidSimulation::retake(int branch) const {
     return out;
 }
 
+uint32_t RaidSimulation::fellAt(int branch) const {
+    return branch >= 0 && branch < static_cast<int>(fellAt_.size()) ? fellAt_[static_cast<size_t>(branch)] : 0u;
+}
+
+void RaidSimulation::noteFall(int branch) {
+    if (branch < 0) return;
+    if (fellAt_.size() <= static_cast<size_t>(branch)) fellAt_.resize(static_cast<size_t>(branch) + 1, 0u);
+    if (fellAt_[static_cast<size_t>(branch)] == 0u) fellAt_[static_cast<size_t>(branch)] = std::max<uint32_t>(1u, tick_);
+}
+
 RaidSimulation::PartState RaidSimulation::partState(int branch) const {
     if (branch == heart_) {
         if (!heartOpen_) return PartState::Unknown;
@@ -314,7 +324,9 @@ void RaidSimulation::moveGroup(Group& g, int branch, int zone) {
     t.players = g.seats;  // §41: the group keeps its size
     t.startPhase = branch == heart_ && setup_.heartStartPhase > 0 ? setup_.heartStartPhase : setup_.startPhase;
     t.difficulty = setup_.difficulty;  // titan 13
-    if (g.session) g.past.push_back({g.branch, g.session->run().contributions().raidTable(), g.session->run().finishes()});  // 2.79: display only
+    if (g.session)
+        g.past.push_back({g.branch, g.session->run().contributions().raidTable(), g.session->run().finishes(), g.session->run().contributions().records(),
+                          g.session->run().missionLog()});  // 2.79: display only
     g.session = std::make_unique<TestSession>(services_, *branches_[static_cast<size_t>(branch)], t);
     g.session->setSkill(setup_.skill);
     int others = 0;  // §40: its seed (form()): the groups already there (all of them at the heart's opening, one by one)
@@ -594,6 +606,7 @@ void RaidSimulation::aggregate() {
         if (!heartFallen_ && (heartTaken_ >= kHeartUnits || fell)) {
             heartFallen_ = true;
             heartTaken_ = kHeartUnits;
+            noteFall(heart_);
             const int gi = gigabossIndex(hb);
             if (gi >= 0) done_[static_cast<size_t>(heart_)] |= 1u << gi;
             event("MONDE · VICTOIRE : " + hb.gigaboss + " est vaincu par tous les groupes !", WorldEvent::Kind::World);
@@ -621,6 +634,7 @@ void RaidSimulation::aggregate() {
         if (!heartFallen_ && (heartTaken_ >= kHeartUnits || fell)) {
             heartFallen_ = true;
             heartTaken_ = kHeartUnits;
+            noteFall(heart_);
             const int gi = gigabossIndex(*branches_[static_cast<size_t>(heart_)]);
             if (gi >= 0) done_[static_cast<size_t>(heart_)] |= 1u << gi;
             event("MONDE · ASTERION EST TOMBÉ : le Cœur a cédé sous les coups de tous les groupes !", WorldEvent::Kind::World);
@@ -653,6 +667,7 @@ void RaidSimulation::aggregate() {
     for (int b = 0; b < static_cast<int>(branches_.size()); ++b) {
         if (b == heart_ || !gigabossDown(b) || ((finished_[static_cast<size_t>(b)] >> 31) & 1u)) continue;
         finished_[static_cast<size_t>(b)] |= 1u << 31;  // told once
+        noteFall(b);
         const Branch& br = *branches_[static_cast<size_t>(b)];
         if (raid_.move)
             // Raid 2: worded for every guardian (« La Sentinelle » as « Le Jardinier ») and every world.

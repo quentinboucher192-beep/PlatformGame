@@ -460,6 +460,8 @@ bool PauseMenu::end() {
 
 void PauseMenu::note(const std::string& id, bool action, bool choice, bool arrow) { stops_.push_back({id, action, choice, arrow}); }
 
+int PauseMenu::choiceStep(const std::string& id) const { return ui_ && ui_->focused(id) ? choiceStep_ : 0; }
+
 // ------------------------------------------------------------------ the actions
 
 bool PauseMenu::plate(const std::string& id, const PlateSpec& s, const Rect& r) {

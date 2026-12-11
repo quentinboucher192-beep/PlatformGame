@@ -280,11 +280,11 @@
   },
   "animations/stories/horloger_engrenage_grand.json": {
    "ui/online/HorlogerView.cpp": 1,
-   "ui/screens/DomeArt.cpp": 1
+   "ui/screens/DomeArt.cpp": 2
   },
   "animations/stories/horloger_engrenage_moyen.json": {
    "ui/online/HorlogerView.cpp": 2,
-   "ui/screens/DomeArt.cpp": 1
+   "ui/screens/DomeArt.cpp": 2
   },
   "animations/stories/horloger_engrenage_petit.json": {
    "ui/online/HorlogerView.cpp": 2,
