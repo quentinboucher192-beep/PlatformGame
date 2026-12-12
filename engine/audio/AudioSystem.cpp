@@ -25,6 +25,7 @@ void playTrack(MIX_Track* track, int loops, int fadeInMs) {
 }  // namespace
 
 bool AudioSystem::init() {
+    owner_ = std::this_thread::get_id();  // 2.143.1: musics asked by another thread are handed here (hand)
     if (!MIX_Init()) {
         Log::warn("MIX_Init failed ({}); audio disabled", SDL_GetError());
         return false;
@@ -45,6 +46,9 @@ bool AudioSystem::init() {
 }
 
 void AudioSystem::shutdown() {
+    pendingMusic_.reset();
+    pendingAmbience_.reset();
+    durationJobs_.clear();  // 2.143.1: each length being read waited for (it uses the mixer)
     // 2.143: the sounds still loading (each waited for: a few milliseconds), then destroyed with the cache.
     for (Loading& l : loading_)
         if (auto a = takeWaiting(l.audio, "Chargement d'un son")) keep(l.path, *a, l.predecode);
@@ -134,7 +138,24 @@ void AudioSystem::prefetch(const std::string& path, bool predecode) {
     loading_.push_back(std::move(l));
 }
 
+void AudioSystem::hand(Handed h) {
+    std::lock_guard<std::mutex> lock(handedMutex_);
+    handed_.push_back(std::move(h));
+}
+
 size_t AudioSystem::pumpPrefetch() {
+    // 2.143.1: what a worker's world asked for, in its order, played here.
+    std::vector<Handed> handed;
+    {
+        std::lock_guard<std::mutex> lock(handedMutex_);
+        handed.swap(handed_);
+    }
+    for (const Handed& h : handed) switch (h.kind) {
+            case Handed::Kind::Music: playMusic(h.play.path, h.play.fadeMs, h.play.loop); break;
+            case Handed::Kind::Ambience: playAmbience(h.play.path, h.play.fadeMs); break;
+            case Handed::Kind::StopMusic: stopMusic(h.play.fadeMs); break;
+            case Handed::Kind::StopAmbience: stopAmbience(h.play.fadeMs); break;
+        }
     for (auto l = loading_.begin(); l != loading_.end();) {
         if (!l->audio.valid() || l->audio.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
             if (auto a = takeIfReady(l->audio, "Chargement d'un son"); a && *a) keep(l->path, *a, l->predecode);
@@ -142,6 +163,23 @@ size_t AudioSystem::pumpPrefetch() {
         } else {
             ++l;
         }
+    }
+    // 2.143.1: a music or an ambience asked for, its file read meanwhile: started now (its loading failed: tried here,
+    // and told, as before).
+    auto loadingOf = [&](const std::string& path) {
+        for (const Loading& l : loading_)
+            if (l.path == path) return true;
+        return false;
+    };
+    if (pendingMusic_ && !loadingOf(pendingMusic_->path)) {
+        const PendingPlay p = *pendingMusic_;
+        pendingMusic_.reset();
+        startMusic(p.path, p.fadeMs, p.loop);
+    }
+    if (pendingAmbience_ && !loadingOf(pendingAmbience_->path)) {
+        const PendingPlay p = *pendingAmbience_;
+        pendingAmbience_.reset();
+        startAmbience(p.path, p.fadeMs);
     }
     return loading_.size();
 }
@@ -195,6 +233,7 @@ void AudioSystem::applyMusicGain() {
 }
 
 void AudioSystem::playMusic(const std::string& path, int fadeMs, bool loop) {
+    if (offThread()) return hand({Handed::Kind::Music, {path, fadeMs, loop}});
     if (path == musicPath_ && (loop || !musicEnded())) {
         // Same music: a paused jukebox track simply resumes.
         if (musicPaused()) resumeMusic();
@@ -203,6 +242,19 @@ void AudioSystem::playMusic(const std::string& path, int fadeMs, bool loop) {
     musicPath_ = path;
     if (!path.empty() && onMusicStarted) onMusicStarted(path);
     if (!mixer_) return;
+    pendingMusic_.reset();
+    // 2.143.1 (docs/PERFORMANCE.md): a music not in memory is read by a worker (a file of several megabytes read whole
+    // on the main thread, the antivirus reading it too); the one playing goes on until then (pumpPrefetch starts it).
+    if (!path.empty() && !cached(path)) {
+        prefetch(path, false);
+        pendingMusic_ = PendingPlay{path, fadeMs, loop};
+        return;
+    }
+    startMusic(path, fadeMs, loop);
+}
+
+void AudioSystem::startMusic(const std::string& path, int fadeMs, bool loop) {
+    if (!mixer_ || path != musicPath_) return;  // another one asked for meanwhile
     MusicTrack& old = music_[activeMusic_];
     if (old.track && MIX_TrackPlaying(old.track))
         MIX_StopTrack(old.track, MIX_TrackMSToFrames(old.track, fadeMs));
@@ -257,13 +309,42 @@ int64_t AudioSystem::fileDurationMs(const std::string& path) {
     return f < 0 ? 0 : MIX_AudioFramesToMS(a, f);
 }
 
+int64_t AudioSystem::fileDurationMsAsync(const std::string& path) {
+    if (auto d = durations_.find(path); d != durations_.end()) return d->second;
+    if (!mixer_ || path.empty()) return 0;
+    if (auto c = cache_.find(path); c != cache_.end()) {
+        const Sint64 f = c->second ? MIX_GetAudioDuration(c->second) : -1;
+        return durations_[path] = f < 0 ? 0 : MIX_AudioFramesToMS(c->second, f);
+    }
+    if (auto j = durationJobs_.find(path); j != durationJobs_.end()) {
+        if (j->second.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return -1;
+        const std::optional<int64_t> ms = takeIfReady(j->second, "Durée d'une musique");
+        durationJobs_.erase(j);
+        return durations_[path] = ms ? *ms : 0;
+    }
+    if (!durationJobs_.empty()) return -1;  // one at a time
+    MIX_Mixer* mixer = mixer_;
+    durationJobs_[path] = COSMIC_ASYNC([mixer, path]() -> int64_t {
+        MIX_Audio* a = MIX_LoadAudio(mixer, path.c_str(), false);
+        if (!a) return 0;
+        const Sint64 f = MIX_GetAudioDuration(a);
+        const int64_t ms = f < 0 ? 0 : MIX_AudioFramesToMS(a, f);
+        MIX_DestroyAudio(a);  // only its length kept
+        return ms;
+    });
+    return -1;
+}
+
 bool AudioSystem::musicEnded() const {
+    if (pendingMusic_) return false;  // 2.143.1: being read, not over
     MIX_Track* t = mixer_ ? music_[activeMusic_].track : nullptr;
     return t && !musicPath_.empty() && !MIX_TrackPlaying(t) && !MIX_TrackPaused(t);
 }
 
 void AudioSystem::stopMusic(int fadeMs) {
+    if (offThread()) return hand({Handed::Kind::StopMusic, {{}, fadeMs, true}});
     musicPath_.clear();
+    pendingMusic_.reset();
     if (!mixer_) return;
     for (auto& m : music_)
         if (m.track && MIX_TrackPlaying(m.track)) MIX_StopTrack(m.track, MIX_TrackMSToFrames(m.track, fadeMs));
@@ -313,10 +394,22 @@ int64_t AudioSystem::previewDurationMs() const {
 }
 
 void AudioSystem::playAmbience(const std::string& path, int fadeMs) {
+    if (offThread()) return hand({Handed::Kind::Ambience, {path, fadeMs, true}});
     if (path == ambiencePath_) return;
     ambiencePath_ = path;
     if (!path.empty() && onMusicStarted) onMusicStarted(path);
     if (!mixer_ || !ambience_) return;
+    pendingAmbience_.reset();
+    if (!path.empty() && !cached(path)) {  // 2.143.1: read by a worker, as a music
+        prefetch(path, false);
+        pendingAmbience_ = PendingPlay{path, fadeMs, true};
+        return;
+    }
+    startAmbience(path, fadeMs);
+}
+
+void AudioSystem::startAmbience(const std::string& path, int fadeMs) {
+    if (!mixer_ || !ambience_ || path != ambiencePath_) return;
     if (MIX_TrackPlaying(ambience_)) MIX_StopTrack(ambience_, 0);
     if (path.empty()) return;
     MIX_Audio* a = load(path, false);
@@ -358,7 +451,9 @@ void AudioSystem::updateLoops() {
 }
 
 void AudioSystem::stopAmbience(int fadeMs) {
+    if (offThread()) return hand({Handed::Kind::StopAmbience, {{}, fadeMs, true}});
     ambiencePath_.clear();
+    pendingAmbience_.reset();
     if (mixer_ && ambience_ && MIX_TrackPlaying(ambience_))
         MIX_StopTrack(ambience_, MIX_TrackMSToFrames(ambience_, fadeMs));
 }

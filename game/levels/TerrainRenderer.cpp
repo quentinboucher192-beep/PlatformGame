@@ -242,6 +242,9 @@ void TerrainRenderer::bake(Renderer& r, const Layer& layer, Chunk& chunk) {
     const int texSize = chunkPx + 2 * kMargin;
     TexturePtr tex = r.createTarget(texSize, texSize, false, "<terrain>");
     if (!tex) return;
+    // 2.143.1: a tile set still waiting for its pixels (decoded by a worker, never at a draw) draws nothing: the chunk is
+    // then not kept, baked again at its next draw (the same image once they are there).
+    const uint64_t missed = Texture::missedDraws();
     SDL_Texture* below = SDL_GetRenderTarget(r.sdl());  // titan 20: given back (the window, or a target being drawn)
     // 2.143: baked while a frame is drawn (render): the renderer's own state put aside (an opacity, a listener of the
     // HUD), the target's view (clip, viewport, scale) being SDL's own for each target.
@@ -318,6 +321,7 @@ void TerrainRenderer::bake(Renderer& r, const Layer& layer, Chunk& chunk) {
     SDL_SetRenderTarget(r.sdl(), below);
     r.setOpacity(opacity);
     r.setListener(listener);
+    if (Texture::missedDraws() != missed) return;
     chunk.tex = std::move(tex);
 }
 

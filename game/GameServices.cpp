@@ -705,6 +705,7 @@ GameServices::RestoreOutcome GameServices::restoreProgressCopy(const Json& files
     // changed if they cannot be kept.
     fs::path kept;
     playStats.flush();  // stats.json as it is in memory (written on its worker thread)
+    FileUtil::flushWrites();  // 2.143.1: the saves waiting for the writing thread on disk first (writeTextAtomicSoon)
     if (!backupSaveFiles(Paths::savesDir(), FileUtil::nowString(), &kept, error)) return RestoreOutcome::Failed;
     if (keptFolder) *keptFolder = Paths::toUtf8(kept.filename());
     const Json merged = mergeProgressCopyFiles(progressCopyBody()["files"], files, playStats.today());

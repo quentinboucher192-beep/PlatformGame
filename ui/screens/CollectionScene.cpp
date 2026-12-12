@@ -173,6 +173,7 @@ public:
         trailFx_.update(trailCenter_ + Vec2{std::cos(a) * trailRadius_, std::sin(a * 2.0f) * trailRadius_ * 0.25f}, dt, true);
         if (scan_.valid() && scan_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
             if (auto p = task::take(scan_, "Planètes des éléments de la collection")) planetsOf_ = std::move(*p);
+        pollExport();
         replays_.update();
     }
 
@@ -1183,7 +1184,6 @@ private:
         UIContext& ui = g_.ui;
         Renderer& r = ui.r();
         AudioSystem& au = g_.app.audio();
-        durationRead_ = false;
         int open = 0;
         for (const auto& t : tracks_) open += heard(t) ? 1 : 0;
         const Track* cur = nullptr;
@@ -1255,10 +1255,10 @@ private:
             std::string dur = "—";
             if (known) {
                 auto it = durations_.find(t.file);
-                if (it == durations_.end() && !durationRead_) {
-                    // One file per frame: the list fills in without a pause.
-                    durationRead_ = true;
-                    it = durations_.emplace(t.file, au.fileDurationMs(g_.app.resources().soundPath(t.file))).first;
+                if (it == durations_.end()) {
+                    // 2.143.1: read by a worker (one file at a time), never here: the list fills in without a pause.
+                    const int64_t ms = au.fileDurationMsAsync(g_.app.resources().soundPath(t.file));
+                    if (ms >= 0) it = durations_.emplace(t.file, ms).first;
                 }
                 if (it != durations_.end() && it->second > 0) dur = mmss(it->second);
             }
@@ -1434,40 +1434,55 @@ private:
     }
 
     void exportPlanet(const PlanetData& p) {
+        if (exporting_.valid()) return;
         // The four layers stacked, at twice their size, in <user folder>/Galerie.
-        fs::path dir = Paths::userDir() / "Galerie";
-        std::error_code ec;
-        fs::create_directories(dir, ec);
-        SDL_Surface* out = SDL_CreateSurface(1280, 720, SDL_PIXELFORMAT_RGBA32);
-        if (!out) return;
-        SDL_FillSurfaceRect(out, nullptr, SDL_MapSurfaceRGBA(out, 8, 11, 24, 255));
-        bool any = false;
         // 2.49.1: the layers shown in the gallery, tints included (Les Confins: Pyralis' layers
         // in ash and violet; before, nothing was exported for a planet without its own folder).
+        // 2.143.1 (docs/PERFORMANCE.md): read, stacked and written by a worker (300 to 600 ms of one frame on the main
+        // thread before); « Enregistrement… » on the button meanwhile.
+        std::vector<std::pair<std::string, Color>> layers;
         for (const BackdropLayer& layer : planetBackdrop(g_, p.id)) {
             std::string path = g_.app.resources().soundPath(layer.texture);
-            if (path.empty()) continue;
-            if (SDL_Surface* s = IMG_Load(path.c_str())) {
-                SDL_SetSurfaceBlendMode(s, SDL_BLENDMODE_BLEND);
-                SDL_SetSurfaceColorMod(s, layer.tint.r, layer.tint.g, layer.tint.b);
-                SDL_SetSurfaceAlphaMod(s, layer.tint.a);
-                SDL_Rect dst{0, 0, 1280, 720};
-                SDL_BlitSurfaceScaled(s, nullptr, out, &dst, SDL_SCALEMODE_NEAREST);
-                SDL_DestroySurface(s);
-                any = true;
-            }
+            if (!path.empty()) layers.push_back({path, layer.tint});
         }
-        fs::path file = dir / (p.id + ".png");
-        bool ok = any && IMG_SavePNG(out, Paths::toUtf8(file).c_str());
-        SDL_DestroySurface(out);
-        if (ok) {
+        const fs::path file = Paths::userDir() / "Galerie" / (p.id + ".png");
+        exportingPlanet_ = p.id;
+        exportingFile_ = file;
+        exporting_ = COSMIC_ASYNC([layers, file]() -> bool {
+            std::error_code ec;
+            fs::create_directories(file.parent_path(), ec);
+            SDL_Surface* out = SDL_CreateSurface(1280, 720, SDL_PIXELFORMAT_RGBA32);
+            if (!out) return false;
+            SDL_FillSurfaceRect(out, nullptr, SDL_MapSurfaceRGBA(out, 8, 11, 24, 255));
+            bool any = false;
+            for (const auto& [path, tint] : layers)
+                if (SDL_Surface* s = IMG_Load(path.c_str())) {
+                    SDL_SetSurfaceBlendMode(s, SDL_BLENDMODE_BLEND);
+                    SDL_SetSurfaceColorMod(s, tint.r, tint.g, tint.b);
+                    SDL_SetSurfaceAlphaMod(s, tint.a);
+                    SDL_Rect dst{0, 0, 1280, 720};
+                    SDL_BlitSurfaceScaled(s, nullptr, out, &dst, SDL_SCALEMODE_NEAREST);
+                    SDL_DestroySurface(s);
+                    any = true;
+                }
+            const bool ok = any && IMG_SavePNG(out, Paths::toUtf8(file).c_str());
+            SDL_DestroySurface(out);
+            return ok;
+        });
+    }
+
+    /// 2.143.1: the image written (or not): told, counted.
+    void pollExport() {
+        if (!exporting_.valid() || exporting_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
+        const std::optional<bool> ok = task::take(exporting_, "Enregistrement d'une planète en image");
+        if (ok && *ok) {
             g_.collection.exported++;
             g_.collection.save();
-            g_.achievements.stats().insert("photographed_planets", p.id);  // 2.24: « Photographe »
+            g_.achievements.stats().insert("photographed_planets", exportingPlanet_);  // 2.24: « Photographe »
             g_.checkAchievements();
             g_.achievements.save();
             progress_ = g_.cosmeticProgress();
-            exportedMsg_ = "Enregistrée : " + Paths::toUtf8(file);
+            exportedMsg_ = "Enregistrée : " + Paths::toUtf8(exportingFile_);
         } else {
             exportedMsg_ = "Impossible d'enregistrer l'image.";
         }
@@ -1622,7 +1637,9 @@ private:
         if (sel->known && sel->planet) {
             UIContext::ButtonStyle st;
             st.primary = true;
-            if (cframe::button(ui, "export", {dx, by, dwid, ui.s(46)}, "Enregistrer en image (PNG)", st)) exportPlanet(*sel->planet);
+            st.enabled = !exporting_.valid();  // 2.143.1: written by a worker
+            const char* label = exporting_.valid() ? "Enregistrement de l'image…" : "Enregistrer en image (PNG)";
+            if (cframe::button(ui, "export", {dx, by, dwid, ui.s(46)}, label, st)) exportPlanet(*sel->planet);
             if (exportedTimer_ > 0.0f)
                 ui.labelWrapped(exportedMsg_, {dx, by - ui.s(46)}, dwid, fz(ui, 13), kGreen);
         } else {
@@ -1685,7 +1702,6 @@ private:
     std::vector<std::string> groupOrder_;
     std::map<std::string, std::string> groupNames_;
     std::map<std::string, int64_t> durations_;
-    bool durationRead_ = false;
     std::string selTrack_;
     bool playing_ = false, loop_ = false, shuffle_ = false;
     // Galerie
@@ -1696,6 +1712,9 @@ private:
     PlanetsOf planetsOf_;
     std::string exportedMsg_;
     float exportedTimer_ = 0.0f;
+    std::future<bool> exporting_;  // 2.143.1: a planet's image being written (exportPlanet)
+    std::string exportingPlanet_;
+    fs::path exportingFile_;
     // Replays (2.45)
     DownloadedReplaysPanel replays_;
     FilmList films_{g_, true};  // 2.81: Galerie › Films

@@ -28,6 +28,22 @@ struct Memory {
 };
 /// Now. Allocates nothing (usable inside a crash handler).
 Memory memory();
+
+/// 2.143.1 (the reports, docs/PERFORMANCE.md « Mémoire et chargements »): the C library's heap (malloc, new) — what the
+/// game's objects use in it, and what it holds from the system (committed: used, plus the free blocks it keeps).
+/// Windows: HeapSummary of the process heap (the UCRT's); Linux: mallinfo2. Main thread or any; a few microseconds.
+struct Heap {
+    bool valid = false;
+    uint64_t used = 0, committed = 0;
+};
+Heap heap();
+/// 2.143.1: the heap's free memory given back to the system (Windows: HeapCompact; Linux: malloc_trim). Any thread;
+/// can take a few milliseconds on a large heap (called by a worker). Returns whether it could.
+bool trimHeap();
+/// 2.143.1, the start of main(): on Linux, a block of 1 Mo or more is its own mapping, returned to the system when it is
+/// freed (an image's pixels, a level's file read whole), never left in the heap's free memory. Windows does it by
+/// itself (the process heap maps such blocks apart).
+void tuneHeap();
 Json toJson(const Memory& m);
 /// "1,25 Go", "512 Mo" (French units).
 std::string bytesText(uint64_t bytes);

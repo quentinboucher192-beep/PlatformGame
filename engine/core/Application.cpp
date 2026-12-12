@@ -4,16 +4,22 @@
 #include <SDL3_ttf/SDL_ttf.h>
 
 #include <algorithm>
+#include <cstdio>
+#include <cstring>
 #include <optional>
+#include <thread>
 #include <typeinfo>
+#include <vector>
 
 #include "engine/core/DiagState.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
+#include "engine/core/MemoryHolders.h"
 #include "engine/core/Paths.h"
 #include "engine/core/Perf.h"
 #include "engine/core/ReportExtras.h"
 #include "engine/core/SystemStats.h"
+#include "engine/core/Tasks.h"
 
 namespace cosmic {
 
@@ -48,6 +54,10 @@ bool Application::init(const AppConfig& config) {
 
     if (!config.headless) audio_.init();
     resources_.init(&renderer_, &audio_);
+    // 2.143.1 (docs/PERFORMANCE.md « Mémoire et chargements »): in the game, a texture drawn before its pixels are decoded
+    // never waits for them (a worker decodes them); the automated checks (headless) wait, their captures exact.
+    resources_.setDrawWaits(config.headless);
+    resources_.setSmallTextureGrace(kSmallTextureGrace);
     input_.init();
 
     // Window icon
@@ -94,7 +104,11 @@ void Application::applyPending() {
     struct TopName {  // the performance context follows the scene on top (docs/PERFORMANCE.md)
         Application& app;
         ~TopName() {
-            if (const Scene* top = app.topScene()) perf::setScene(perf::typeName(typeid(*top)));
+            if (const Scene* top = app.topScene()) {
+                const std::string name = perf::typeName(typeid(*top));
+                perf::setScene(name);
+                app.logMemory(name.c_str());  // 2.143.1: where the memory is, at each screen (the reports keep the log)
+            }
         }
     } topName{*this};
     while (!pending_.empty()) {
@@ -251,7 +265,9 @@ void Application::run() {
                     fadeTarget_->attach(this);
                     scenes_.push_back(std::move(fadeTarget_));
                     scenes_.back()->onEnter();
-                    perf::setScene(perf::typeName(typeid(*scenes_.back())));
+                    const std::string name = perf::typeName(typeid(*scenes_.back()));
+                    perf::setScene(name);
+                    logMemory(name.c_str());  // 2.143.1
                 }
                 fadeState_ = Fade::In;
                 fadeT_ = 0.0f;
@@ -305,15 +321,21 @@ void Application::run() {
         Texture::setUseClock(static_cast<uint32_t>(resourceClock_));  // 2.143: when each image is drawn (Texture::usedAt)
         if (resourceClock_ >= resourceReleaseAt_) {
             resourceReleaseAt_ = resourceClock_ + 1.0;
-            const double grace = textureBytes_ > kHeavyTextureBytes ? kShortTextureGrace : kTextureGrace;
+            // 2.143.1: kept longer while the computer has memory to spare (a texture released is read again when it is
+            // next asked for: the « Ressources libérées » every few seconds of a PC with room), sooner when it has none.
+            const bool heavy = textureBytes_ > kHeavyTextureBytes;
+            const double grace = heavy ? kShortTextureGrace : lowMemory_ ? kTextureGrace : kRoomyTextureGrace;
+            resources_.setSmallTextureGrace(heavy ? kShortTextureGrace : lowMemory_ ? kSmallTextureGrace : kRoomySmallTextureGrace);
             // 2.143: an image still held but not drawn for a while (a raid zone left, a world never shown) gives its
-            // pixels back (read again when it is next drawn); sooner when the images weigh a lot.
-            const double idle = textureBytes_ > kHeavyTextureBytes / 2 ? kShortIdlePixels : kIdlePixels;
+            // pixels back (read again when it is next drawn); sooner when the images weigh a lot. 2.143.1: never one the
+            // screen pinned (the zone shown, its bosses' phases), later when memory is not short.
+            const double idle = textureBytes_ > kHeavyTextureBytes / 2 ? kShortIdlePixels : lowMemory_ ? kIdlePixels : kRoomyIdlePixels;
             const size_t dropped = resources_.pixelsDropped();
-            if (size_t n = resources_.releaseUnused(resourceClock_, grace, idle))
-                Log::info("Ressources libérées : {} (inutilisées depuis {} s)", n, static_cast<int>(grace));
-            if (const size_t d = resources_.pixelsDropped() - dropped)
-                Log::info("Images rendues à la mémoire : {} (non dessinées depuis {} s)", d, static_cast<int>(idle));
+            const size_t n = resources_.releaseUnused(resourceClock_, grace, idle);
+            if (n) Log::info("Ressources libérées : {} (inutilisées depuis {} s)", n, static_cast<int>(grace));
+            const size_t d = resources_.pixelsDropped() - dropped;
+            if (d) Log::info("Images rendues à la mémoire : {} (non dessinées depuis {} s)", d, static_cast<int>(idle));
+            if (n || d) trimHeapSoon();
         }
         if (const uint64_t t = SDL_GetTicksNS(); t - diagAtNs_ >= 1'000'000'000ull) {
             diagAtNs_ = t;
@@ -323,6 +345,37 @@ void Application::run() {
         if (maxFrames > 0 && frame_ >= static_cast<uint64_t>(maxFrames)) running_ = false;
         if (!config_.headless) paceFrame();
     }
+}
+
+void Application::trimHeapSoon() {
+    // 2.143.1: what was freed (textures' pixels, a world, a cache) given back to the system by a worker, at most every
+    // kTrimEverySeconds, when the heap keeps enough of it unused; never twice at once.
+    if (resourceClock_ < trimAt_ || trimming_->load()) return;
+    const sysinfo::Heap h = sysinfo::heap();
+    if (!h.valid || h.committed < h.used + kTrimFreeBytes) return;
+    trimAt_ = resourceClock_ + kTrimEverySeconds;
+    trimming_->store(true);
+    std::thread(COSMIC_THREAD_BODY([flag = trimming_] {
+        sysinfo::trimHeap();
+        flag->store(false);
+    })).detach();
+}
+
+void Application::logMemory(const char* where) {
+    const sysinfo::Memory m = sysinfo::memory();
+    const sysinfo::Heap h = sysinfo::heap();
+    const ResourceManager::Budget b = resources_.budget(0);
+    // The holders the game registered (memory::addHolder: the online answers kept, a raid's worlds…), by their report key.
+    std::string held;
+    for (const memory::Held& x : memory::measureHolders()) {
+        held += ", " + std::string(x.key) + " " + std::to_string(x.measure.bytes >> 20);
+        if (x.countKey && x.measure.count >= 0) held += " (" + std::to_string(x.measure.count) + ")";
+    }
+    Log::info("Mémoire ({}) : engagée {} Mo, travail {} Mo, tas {} / {} Mo, textures {} Mo (+ textes {}, cibles {}, terrain {}), pixels décodés {} Mo, "
+              "sons {} Mo, libre {} Mo{}",
+              where, m.commit >> 20, m.workingSet >> 20, h.used >> 20, h.committed >> 20, Texture::liveBytes(Texture::Kind::Image) >> 20,
+              Texture::liveBytes(Texture::Kind::Text) >> 20, Texture::liveBytes(Texture::Kind::Target) >> 20,
+              Texture::liveBytes(Texture::Kind::Terrain) >> 20, b.decodedBytes >> 20, audio_.cachedBytes() >> 20, m.availPhys >> 20, held);
 }
 
 void Application::publishDiagnostics() {
@@ -344,6 +397,45 @@ void Application::publishDiagnostics() {
     diag::setContext("draw_calls", renderer_.drawCallsLastFrame());
     diag::setContext("fps", static_cast<int64_t>(fps_ + 0.5f));
     diag::setContext("top_textures", topTexturesText(b.biggest, 239));
+    // 2.143.1: every holder of memory (docs/PERFORMANCE.md « Mémoire et chargements »): the images on the graphics card
+    // outside the caches too (a screen's own previews), what screens draw into, the pixels decoded not sent yet, the
+    // jobs of the decoders, the visible boxes kept, the fonts, the heap (used / held from the system), and what the
+    // game registered (memory::addHolder: the online answers kept, a raid's worlds, the replays…).
+    diag::setContext("images_mb", static_cast<int64_t>(Texture::liveBytes(Texture::Kind::Image) >> 20));
+    diag::setContext("target_mb", static_cast<int64_t>(Texture::liveBytes(Texture::Kind::Target) >> 20));
+    diag::setContext("decoded_mb", static_cast<int64_t>((b.decodedBytes + b.boxesBytes) >> 20));
+    diag::setContext("decoding", std::to_string(b.queued) + "+" + std::to_string(b.decoding) + "+" + std::to_string(b.sending) + " pin=" +
+                                     std::to_string(b.pinned) + " fonts=" + std::to_string(text_.openFonts()));
+    const sysinfo::Heap h = sysinfo::heap();
+    if (h.valid) diag::setContext("heap_mb", std::to_string(h.used >> 20) + " / " + std::to_string(h.committed >> 20));
+    {
+        // A holder gone (its screen left): its keys leave the context too, never a stale weight.
+        static std::vector<const char*> published;  // main thread only
+        std::vector<const char*> now;
+        for (const memory::Held& held : memory::measureHolders()) {
+            diag::setContext(held.key, static_cast<int64_t>(held.measure.bytes >> 20));
+            now.push_back(held.key);
+            if (held.countKey && held.measure.count >= 0) {
+                diag::setContext(held.countKey, held.measure.count);
+                now.push_back(held.countKey);
+            }
+        }
+        for (const char* k : published)
+            if (std::find_if(now.begin(), now.end(), [k](const char* n) { return std::strcmp(n, k) == 0; }) == now.end()) diag::clearContext(k);
+        published = std::move(now);
+    }
+    // 2.143.1: what the screen is (a 4K panel at 200 %: the desktop's pixels, its scale, the window's pixels — what each
+    // frame fills), the « window= » of the settings being what is drawn.
+    if (window_ && !config_.headless) {
+        const SDL_DisplayID d = SDL_GetDisplayForWindow(window_);
+        const SDL_DisplayMode* mode = d ? SDL_GetDesktopDisplayMode(d) : nullptr;
+        int pw = 0, ph = 0;
+        SDL_GetWindowSizeInPixels(window_, &pw, &ph);
+        char buf[96];
+        std::snprintf(buf, sizeof buf, "desktop=%dx%d scale=%.2f window_px=%dx%d", mode ? mode->w : 0, mode ? mode->h : 0,
+                      static_cast<double>(SDL_GetWindowDisplayScale(window_)), pw, ph);
+        diag::setContext("screen", buf);
+    }
     diag::setContext("settings", "fps_limit=" + std::to_string(fpsLimit_) + " fullscreen=" + (fullscreen_ ? "1" : "0") +
                                      " window=" + std::to_string(renderer_.width()) + "x" + std::to_string(renderer_.height()) +
                                      " lang=" + (i18n::language() == Language::English ? "en" : "fr"));
@@ -352,6 +444,15 @@ void Application::publishDiagnostics() {
         diag::setContext("mem_working_mb", static_cast<int64_t>(m.workingSet >> 20));
         diag::setContext("mem_commit_mb", static_cast<int64_t>(m.commit >> 20));
         diag::setContext("mem_free_mb", static_cast<int64_t>(m.availPhys >> 20));
+        // What the commit holds outside the heap and the images (the graphics driver's own, the code, the threads' stacks,
+        // what other programs put in the game): the report's « non détaillée », never guessed.
+        if (h.valid) {
+            uint64_t known = h.committed;
+            for (int k = 0; k < static_cast<int>(Texture::Kind::Count); ++k) known += Texture::liveBytes(static_cast<Texture::Kind>(k));
+            diag::setContext("mem_other_mb", static_cast<int64_t>(m.commit > known ? (m.commit - known) >> 20 : 0));
+        }
+        // 2.143.1: short of memory (a PC whose RAM is 85 % used, or with less than 1,5 Go free): images released sooner.
+        lowMemory_ = (m.loadPercent >= 0 && m.loadPercent >= kLowMemoryLoad) || (m.availPhys > 0 && m.availPhys < kLowMemoryFree);
     }
     // The memory's history (each report shows it): every five minutes of the session.
     const uint64_t now = SDL_GetTicksNS();

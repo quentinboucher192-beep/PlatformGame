@@ -595,7 +595,7 @@ void ChallengeService::saveState() const {
     if (won_.known) st["won"] = won_.toJson();
     if (!streaks.empty() || rewards_.known || won_.known) st["streak_player"] = serverStreakFor_;
     if (!firstMonth_.empty()) st["first_month"] = firstMonth_;
-    FileUtil::writeTextAtomic(dir_ / "state.json", st.dump(1));
+    FileUtil::writeTextAtomicSoon(dir_ / "state.json", st.dump(1));
 }
 
 void ChallengeService::saveResults() const {

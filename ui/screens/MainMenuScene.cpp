@@ -10,6 +10,7 @@
 #include "engine/animation/Animation.h"
 #include "engine/core/Easing.h"
 #include "engine/core/I18n.h"
+#include "engine/core/Perf.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
 #include "game/tutorial/Tutorial.h"
@@ -143,10 +144,14 @@ public:
         const MainMenuLayout L = MainMenuLayout::compute(ui.screenW(), ui.screenH(), cont, admin);
         const float u = L.unit;
 
-        backdrop_.render(ui, L.warpCenter, L.veilRight, u, mo);
-        title_.draw(ui, L.titleCx, L.titleTop, u, t_, mo);
-        backdrop_.drawNames(ui, L.names.center(), L.names.w, 18.0f, u);
-        runner_.draw(ui, L.runwayX0, L.runwayX1, L.novaX, L.groundY, u, t_, mo);
+        {
+            PERF_SCOPE("Menu principal : décor animé");  // 2.143.1: the menu's first seconds told by their parts
+            backdrop_.render(ui, L.warpCenter, L.veilRight, u, mo);
+            title_.draw(ui, L.titleCx, L.titleTop, u, t_, mo);
+            backdrop_.drawNames(ui, L.names.center(), L.names.w, 18.0f, u);
+            runner_.draw(ui, L.runwayX0, L.runwayX1, L.novaX, L.groundY, u, t_, mo);
+        }
+        PERF_SCOPE("Menu principal : boutons");
 
         ui.pushId("main");
         // ----- the plates

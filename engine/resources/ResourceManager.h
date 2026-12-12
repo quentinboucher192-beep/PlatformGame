@@ -1,11 +1,13 @@
 #pragma once
 
+#include <deque>
 #include <memory>
 #include <mutex>
 #include <optional>
 #include <thread>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include "engine/animation/Animation.h"
@@ -68,15 +70,49 @@ public:
     /// a worker (an animation: its JSON read now, its sheet decoded there with the visible boxes of its frames), then
     /// given to the graphics card by pumpPrefetch(), a few each frame. Drawn before, a texture only waits for its own
     /// decoding. A sound: loaded by a worker too (AudioSystem::prefetch). Unknown files are ignored (nothing logged).
-    void prefetchTexture(const std::string& rel, bool pixelArt = true);
-    void prefetchAnimation(const std::string& rel);
+    /// 2.143.1: `pin`: what the screen shows now (a raid zone, its bosses' phases) — never given back to the memory
+    /// while pinned (releaseUnused), until unpinAll() (the next zone).
+    void prefetchTexture(const std::string& rel, bool pixelArt = true, bool pin = false);
+    void prefetchAnimation(const std::string& rel, bool pin = false);
     void prefetchSound(const std::string& rel);
+    /// 2.143.1: an image kept once it has its pixels (a boss's later phase: read when it comes, then kept), not read now.
+    void pinTexture(const std::string& rel, bool pixelArt = true);
+    void unpinAll();
+    size_t pinnedCount() const;
     /// Between two frames (Application::run): the images decoded meanwhile given to the graphics card for about
-    /// `budgetMs` (at least one). Returns how many are still to come (queued, decoding or decoded).
+    /// `budgetMs` (at least one piece), those drawn while they waited first. 2.143.1: a large image (≥ 4 Mo) goes in
+    /// pieces of rows (1 Mo each), over as many frames as it takes. Returns how many are still to come (queued,
+    /// decoding, decoded or being sent).
     size_t pumpPrefetch(double budgetMs);
     size_t prefetchPending() const;
     /// 2.143, tests: images read at once when asked for (false: as before 2.143), or when first drawn (true, the game).
     void setLazyTextures(bool on) { lazyTextures_ = on; }
+    /// 2.143.1: a texture drawn before its pixels are decoded waits for them (true: the automated checks, headless,
+    /// whose captures must be exact; tests), or draws nothing until a worker decoded them and pumpPrefetch() gave them
+    /// to the graphics card (false: the game — never a decoding on the main thread at a draw). The same for the
+    /// visible boxes of a sheet (visibleBox: empty, the whole frame, meanwhile).
+    void setDrawWaits(bool on) { drawWaits_ = on; }
+    bool drawWaits() const { return drawWaits_; }
+    /// 2.143.1: what is drawn once and kept (a level's preview read back, a creation's image): its draws wait for their
+    /// pixels while it lives (as before 2.143.1), the image complete.
+    class DrawWaitScope {
+    public:
+        explicit DrawWaitScope(ResourceManager& r) : r_(r), was_(r.drawWaits_) { r_.drawWaits_ = true; }
+        ~DrawWaitScope() { r_.drawWaits_ = was_; }
+        DrawWaitScope(const DrawWaitScope&) = delete;
+        DrawWaitScope& operator=(const DrawWaitScope&) = delete;
+
+    private:
+        ResourceManager& r_;
+        bool was_;
+    };
+    /// 2.143.1: images small enough (at most `maxBytes` of pixels: icons, tiles) released only after `seconds` nobody
+    /// held them (≤ 0: the grace given to releaseUnused). They weigh little; asked again, each one would wait for its
+    /// decoding a few frames.
+    void setSmallTextureGrace(double seconds, uint64_t maxBytes = 256u << 10) {
+        smallGrace_ = seconds;
+        smallMaxBytes_ = maxBytes;
+    }
 
     void clearCaches();
     size_t textureCount() const { return textures_.size(); }
@@ -100,6 +136,10 @@ public:
     struct Budget {
         size_t textures = 0, animations = 0, waiting = 0;
         uint64_t textureBytes = 0;
+        /// 2.143.1: the pixels decoded on the processor's side, not on the graphics card yet (waiting for pumpPrefetch,
+        /// being sent in pieces, a world's worker's), the jobs queued or decoding, the visible boxes kept, the pinned.
+        uint64_t decodedBytes = 0, boxesBytes = 0;
+        size_t queued = 0, decoding = 0, sending = 0, pinned = 0;
         struct Item {
             std::string name;
             int w = 0, h = 0;
@@ -120,6 +160,13 @@ public:
     size_t finishDeferred(double budgetMs = -1.0);
     /// Textures made off the owner's thread still waiting for their pixels.
     size_t deferredCount() const;
+
+    /// 2.143.1, tests: how many large images were sent in pieces, and how many pieces, since the start.
+    size_t piecesSent() const { return piecesSent_; }
+    size_t chunkedUploads() const { return chunkedUploads_; }
+    /// 2.143.1: an image of at least this many bytes of pixels is sent to the graphics card in pieces of kPieceBytes.
+    static constexpr uint64_t kChunkedBytes = 4ull << 20;
+    static constexpr uint64_t kPieceBytes = 1ull << 20;
 
 private:
     void givePixels(const Texture& t) override;
@@ -171,22 +218,46 @@ private:
     };
     std::unordered_map<const Texture*, Lazy> lazy_;
     bool lazyTextures_ = true;
+    bool drawWaits_ = true;  // 2.143.1: Application sets it (false in the game)
+    double smallGrace_ = -1.0;
+    uint64_t smallMaxBytes_ = 256u << 10;
+    std::unordered_set<std::string> pinned_;  // 2.143.1: cache keys (path|p, path|l)
     size_t pixelsDropped_ = 0;
+    size_t piecesSent_ = 0, chunkedUploads_ = 0;
+    // 2.143.1: a large image being sent in pieces of rows (pumpPrefetch), its texture handed out without its pixels
+    // until the last piece.
+    struct Upload {
+        std::string key, rel;
+        bool pixelArt = true;
+        SDL_Surface* surface = nullptr;  // converted to the upload's format by the worker
+        SDL_Texture* texture = nullptr;  // the graphics card's, filled row by row
+        int row = 0;                     // the next row to send
+        bool wanted = false;             // drawn while it waits: sent first
+    };
+    std::deque<Upload> uploads_;
+    bool sendPiece(Upload& u);  // one piece; true when it was the last (the texture given to its holders)
+    void dropUploads();
+    SDL_PixelFormat uploadFormat_ = SDL_PIXELFORMAT_RGBA32;
     static bool pngSize(const fs::path& file, int& w, int& h);
     // What a prefetch decodes and gives back (the workers never touch the caches).
     struct Decoded {
         std::string key, path, rel;
         bool pixelArt = true;
+        bool wanted = false;  // 2.143.1: drawn while it waited (sent first)
         int frameW = 0, frameH = 0;  // an animation's sheet: its visible boxes read too
         SDL_Surface* surface = nullptr;
         VisibleCells cells;
     };
     struct Prefetcher;  // its queue and its workers (ResourceManager.cpp)
     std::unique_ptr<Prefetcher> prefetcher_;
-    void queueDecode(Decoded job);
+    /// `urgent`: drawn now (2.143.1): to the front of the queue (or of what waits to be sent).
+    void queueDecode(Decoded job, bool urgent = false);
     /// What the prefetch decoded for `key` (waiting for its decoding when a worker is on it): false when it has
-    /// nothing for it (not asked, not started — then taken off the queue —, or failed).
+    /// nothing for it (not asked, not started — then taken off the queue —, or failed). drawWaits_ only.
     bool takePrefetched(const std::string& key, Decoded& out);
+    /// 2.143.1: `key` asked for by a draw (never waiting): its job or its pieces moved first; false when nothing
+    /// decodes or sends it (it is then queued).
+    bool hurry(const std::string& key);
     void place(Decoded& d);  // a decoded image given to its texture (or cached), its boxes kept
     void stopPrefetch();
 };

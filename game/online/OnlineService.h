@@ -17,6 +17,7 @@
 #include "game/online/LatencyMeter.h"
 #include "game/online/LevelFingerprint.h"
 #include "game/online/LevelRatings.h"
+#include "engine/core/MemoryHolders.h"
 #include "game/online/OnlineCache.h"
 #include "game/online/OnlineClient.h"
 #include "game/online/OnlineRecord.h"
@@ -400,6 +401,7 @@ private:
     bool remember_ = true;
     Json profile_;
     OnlineCache cache_;
+    memory::HolderScope cacheHolder_;  // 2.143.1: what the answers kept weigh (the reports)
     AttemptStore attempts_;
     LevelFingerprints fingerprints_;
     fs::path userDir_;

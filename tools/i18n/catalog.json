@@ -27930,6 +27930,12 @@
    ]
   },
   {
+   "fr": "Durée d'une musique",
+   "where": [
+    "engine/audio/AudioSystem.cpp"
+   ]
+  },
+  {
    "fr": "durée de 0,001 à 10 secondes attendue",
    "where": [
     "game/enemies/EnemyPackage.cpp",
@@ -31746,6 +31752,12 @@
    ]
   },
   {
+   "fr": "En ligne : lecture d'une réponse",
+   "where": [
+    "game/online/OnlineTypes.cpp"
+   ]
+  },
+  {
    "fr": "En ligne : réponses du serveur",
    "where": [
     "game/online/OnlineService.cpp"
@@ -32781,9 +32793,33 @@
    ]
   },
   {
+   "fr": "Enregistrement d'une planète en image",
+   "where": [
+    "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Enregistrement de l'image…",
+   "where": [
+    "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
    "fr": "Enregistrement désactivé : rien de nouveau n'est compté.",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Enregistrement sur le disque : {0} fichier en attente",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Enregistrement sur le disque : {0} fichiers en attente",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -40599,6 +40635,12 @@
    ]
   },
   {
+   "fr": "Groupes du raid simulé",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "Groupes présents",
    "where": [
     "ui/screens/RaidBranchScene.cpp"
@@ -43123,6 +43165,12 @@
    ]
   },
   {
+   "fr": "Images en lecture (file + en cours + envoi)",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "Images importées",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -43147,6 +43195,12 @@
    "fr": "Images PNG",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "Images sur la carte graphique (Mo)",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -55162,6 +55216,12 @@
    ]
   },
   {
+   "fr": "Lecture des boîtes visibles d'une planche",
+   "where": [
+    "engine/resources/ResourceManager.cpp"
+   ]
+  },
+  {
    "fr": "Lecture des cadeaux…",
    "where": [
     "ui/screens/GiftsScene.cpp"
@@ -56583,6 +56643,12 @@
   },
   {
    "fr": "Les mondes",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Les mondes de chaque groupe sont construits en arrière-plan : le raid commence dès qu'ils sont prêts.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -60308,6 +60374,18 @@
    ]
   },
   {
+   "fr": "Menu principal : boutons",
+   "where": [
+    "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "Menu principal : décor animé",
+   "where": [
+    "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
    "fr": "Menu principal : la ligne sous le titre nomme les six planètes dans l'ordre de la campagne (Noyau stellaire et Les Confins compris), lue dans le contenu du jeu ; la bande-annonce aussi.",
    "where": [
     "data/news/changelog.json"
@@ -62018,6 +62096,12 @@
    ]
   },
   {
+   "fr": "Mondes du raid simulé (Mo, à leur construction)",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "mondial",
    "where": [
     "ui/screens/ClanRaids.cpp"
@@ -63085,6 +63169,12 @@
   },
   {
    "fr": "Mémoire engagée (Mo)",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Mémoire engagée non détaillée (Mo)",
    "where": [
     "ui/screens/AdminReports.cpp"
    ]
@@ -67562,6 +67652,12 @@
    ]
   },
   {
+   "fr": "Ouverture d'une police",
+   "where": [
+    "engine/rendering/Text.cpp"
+   ]
+  },
+  {
    "fr": "Ouverture du cadeau…",
    "where": [
     "ui/screens/GiftsScene.cpp"
@@ -71973,6 +72069,12 @@
    ]
   },
   {
+   "fr": "Pixels décodés en attente et boîtes visibles (Mo)",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "Pièce prise : portez-la au mécanisme du puits (ni dash ni tir)",
    "where": [
     "game/raid/Missions.cpp"
@@ -76006,6 +76108,18 @@
    "fr": "Préparation des fantômes",
    "where": [
     "ui/screens/GhostRun.cpp"
+   ]
+  },
+  {
+   "fr": "Préparation des mondes du raid",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Préparation des mondes du raid…",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -81306,6 +81420,48 @@
    ]
   },
   {
+   "fr": "Rendu : décor de fond",
+   "where": [
+    "game/gameplay/GameRenderer.cpp"
+   ]
+  },
+  {
+   "fr": "Rendu : interface du niveau",
+   "where": [
+    "game/gameplay/Hud.cpp"
+   ]
+  },
+  {
+   "fr": "Rendu : lumières",
+   "where": [
+    "game/gameplay/GameRenderer.cpp"
+   ]
+  },
+  {
+   "fr": "Rendu : objets du niveau",
+   "where": [
+    "game/gameplay/GameRenderer.cpp"
+   ]
+  },
+  {
+   "fr": "Rendu : personnages et tirs",
+   "where": [
+    "game/gameplay/GameRenderer.cpp"
+   ]
+  },
+  {
+   "fr": "Rendu : terrain",
+   "where": [
+    "game/gameplay/GameRenderer.cpp"
+   ]
+  },
+  {
+   "fr": "Rendu d'un texte",
+   "where": [
+    "engine/rendering/Text.cpp"
+   ]
+  },
+  {
    "fr": "Renfort",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -84977,6 +85133,18 @@
    "fr": "Réponse à {0} : « {1} »",
    "where": [
     "editors/level_editor/LevelEditorChat.cpp"
+   ]
+  },
+  {
+   "fr": "Réponses en ligne gardées",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Réponses en ligne gardées (Mo)",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -92403,6 +92571,12 @@
    ]
   },
   {
+   "fr": "Surfaces de dessin (Mo)",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "Suriname",
    "where": [
     "data/online/countries.json",
@@ -93471,6 +93645,12 @@
    "fr": "TAS : une mémoire des configurations de saut déjà résolues, pour tous les niveaux : retrouvée, une configuration est rejouée aussitôt au lieu d'être cherchée à nouveau.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Tas : utilisé / gardé (Mo)",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -103110,7 +103290,6 @@
     "game/online/DailyChallenges.cpp",
     "game/online/LevelFingerprint.cpp",
     "game/online/LevelRatings.cpp",
-    "game/online/OnlineCache.cpp",
     "game/online/OnlineService.cpp",
     "game/online/OnlineSession.cpp",
     "game/online/RoomWatch.cpp",
@@ -115841,6 +116020,12 @@
   },
   {
    "fr": "écran",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Écran (bureau, échelle, pixels de la fenêtre)",
    "where": [
     "ui/screens/AdminReports.cpp"
    ]

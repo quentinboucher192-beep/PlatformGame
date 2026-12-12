@@ -757,6 +757,8 @@ bool Minimap::ensure(UIContext& ui, ResourceManager& res, const GameWorld& w) {
         if (const Rect* m = a.cell("magma_zone")) magmaCell_ = *m;
     }
     if (world_ == &w && terrain_) return true;
+    // 2.143.1: baked once, so only with its atlas's pixels (decoded by a worker when first asked: a frame or two later).
+    if (!atlas_->loaded() && !atlas_->sdl()) return false;
     Renderer& r = ui.r();
     bounds_ = w.level().bounds;
     const int tw = std::max(1, static_cast<int>(std::ceil(bounds_.w / kTexel))), th = std::max(1, static_cast<int>(std::ceil(bounds_.h / kTexel)));

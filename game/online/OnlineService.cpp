@@ -70,6 +70,8 @@ void OnlineService::init(const OnlineSettings& settings, const std::string& serv
     client_ = std::make_unique<OnlineClient>(std::move(transport));
     store_ = std::make_unique<SessionStore>(userDir_ / "online" / "session.json");
     cache_ = OnlineCache(userDir_ / "online" / "cache");
+    cacheHolder_ = memory::HolderScope("online_cache_mb", "online_cache_entries",
+                                       [this] { return memory::Measure{cache_.memoryBytes(), static_cast<int64_t>(cache_.memoryEntries())}; });
     attempts_ = AttemptStore(userDir_ / "saves" / "online_attempts.json", userDir_ / "online" / "replays");
     attempts_.load();
     device_ = DeviceIdentity::loadOrCreate(userDir_ / "online" / "device.json");
@@ -682,7 +684,7 @@ void OnlineService::noteCommunityInstall(const std::string& localLevelId, const 
 void OnlineService::saveCommunityInstalls() {
     std::error_code ec;
     fs::create_directories(userDir_ / "online", ec);
-    FileUtil::writeTextAtomic(userDir_ / "online" / "community_installs.json", communityInstalls_.dump(1));
+    FileUtil::writeTextAtomicSoon(userDir_ / "online" / "community_installs.json", communityInstalls_.dump(1));
 }
 
 void OnlineService::submitCommunityRun(const std::string& localLevelId, int64_t timeMs, int deaths, const std::string& attemptId,
@@ -870,7 +872,7 @@ void OnlineService::saveLevelRatings() {
         fs::remove(userDir_ / "online" / "level_ratings.json", ec);
         return;
     }
-    FileUtil::writeTextAtomic(userDir_ / "online" / "level_ratings.json", levelRatings_.toJson().dump());
+    FileUtil::writeTextAtomicSoon(userDir_ / "online" / "level_ratings.json", levelRatings_.toJson().dump());
 }
 
 void OnlineService::refreshLevelRatings(bool force, ApiCallback cb) {
@@ -1287,7 +1289,7 @@ double OnlineService::pendingPlaytime() const {
 void OnlineService::savePlaytime() {
     std::error_code ec;
     fs::create_directories(userDir_ / "online", ec);
-    FileUtil::writeTextAtomic(userDir_ / "online" / "playtime.json", playtime_.dump());
+    FileUtil::writeTextAtomicSoon(userDir_ / "online" / "playtime.json", playtime_.dump());
 }
 
 void OnlineService::flushPlaytime(ApiCallback cb) {
@@ -1333,7 +1335,7 @@ void OnlineService::flushPlaytime(ApiCallback cb) {
 void OnlineService::saveFriendNotices() {
     std::error_code ec;
     fs::create_directories(userDir_ / "online", ec);
-    FileUtil::writeTextAtomic(userDir_ / "online" / "friend_notices.json", friendNotices_.dump());
+    FileUtil::writeTextAtomicSoon(userDir_ / "online" / "friend_notices.json", friendNotices_.dump());
 }
 
 void OnlineService::loadFriendNotices() {
@@ -1670,7 +1672,7 @@ void OnlineService::observeBoard(const std::string& boardKey, int myRank, int to
     knownRanks_[key] = {{"rank", myRank}, {"total", total}};
     std::error_code ec;
     fs::create_directories(userDir_ / "online", ec);
-    FileUtil::writeTextAtomic(userDir_ / "online" / "known_ranks.json", knownRanks_.dump());
+    FileUtil::writeTextAtomicSoon(userDir_ / "online" / "known_ranks.json", knownRanks_.dump());
 }
 
 void OnlineService::notify(Notification::Kind kind, std::string title, std::string text) {

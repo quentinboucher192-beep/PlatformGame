@@ -25,27 +25,39 @@ public:
 
     /// 2.143 (the reports): what some textures are for, told by their source — the texts drawn (TextRenderer's cache,
     /// « <text> ») and the terrain's chunks (TerrainRenderer, « <terrain> »): how many live and what they weigh.
-    enum class Kind : uint8_t { Other, Text, Terrain, Count };
+    /// 2.143.1: every texture holding its pixels is counted (Image: the images of the game, the ResourceManager's and
+    /// the others — a screen's own previews, the globe —; Target: what a screen draws into, « <target> »).
+    enum class Kind : uint8_t { Image, Text, Terrain, Target, Count };
 
     Texture(SDL_Texture* handle, int w, int h, std::string source = {})
         : handle_(handle), usedAt_(useClock_.load(std::memory_order_relaxed)), width_(w), height_(h), source_(std::move(source)),
           kind_(kindOf(source_)) {
-        if (kind_ != Kind::Other) tally(+1);
+        if (handle_) tally(+1);
     }
     ~Texture() {
-        if (handle_) SDL_DestroyTexture(handle_);
-        if (kind_ != Kind::Other) tally(-1);
+        if (handle_) {
+            SDL_DestroyTexture(handle_);
+            tally(-1);
+        }
     }
     Texture(const Texture&) = delete;
     Texture& operator=(const Texture&) = delete;
 
     /// Its SDL texture. 2.143: one handed out without its pixels gets them here, at its first use (a draw), from its
     /// PixelSource (main thread only; elsewhere, or while they cannot be read, nullptr: nothing is drawn).
+    /// 2.143.1: never read there in the game: a texture whose pixels are not decoded yet asks for them (a worker decodes
+    /// them, the next frames give them to the graphics card) and draws nothing meanwhile (missedDraws counts it).
     SDL_Texture* sdl() const {
-        if (!handle_ && pixels_) pixels_->givePixels(*this);
+        if (!handle_ && pixels_) {
+            pixels_->givePixels(*this);
+            if (!handle_) missed_.fetch_add(1, std::memory_order_relaxed);
+        }
         usedAt_ = useClock_.load(std::memory_order_relaxed);
         return handle_;
     }
+    /// 2.143.1: draws of a texture still waiting for its pixels since the start (nothing drawn). What is drawn once and
+    /// kept (a terrain chunk, a minimap, a preview) compares it before and after: changed, it is drawn again later.
+    static uint64_t missedDraws() { return missed_.load(std::memory_order_relaxed); }
     /// Whether it holds its pixels now (never reads them).
     bool loaded() const { return handle_ != nullptr; }
     /// 2.143: when it was last used (sdl(): a draw), on the clock the application sets each frame (whole seconds).
@@ -56,13 +68,21 @@ public:
     /// 2.143, ResourceManager only (main thread, between two frames): its pixels given back to the memory (it keeps its
     /// size; they are read again from its file when it is next drawn, through its PixelSource).
     void dropPixels() const {
-        if (handle_) SDL_DestroyTexture(handle_);
+        if (!handle_) return;
+        SDL_DestroyTexture(handle_);
         handle_ = nullptr;
+        tally(-1);
     }
     /// 2.126: a texture asked for off the main thread (a world built by a loading's worker, ui/screens/LoadingScreen.h)
     /// is made there without its pixels, its size read from its file; the main thread gives it the pixels of `made`
     /// (ResourceManager::finishDeferred) before it is ever drawn. Only the main thread calls it.
-    void adopt(Texture& made) { std::swap(handle_, made.handle_); }
+    void adopt(Texture& made) {
+        if (handle_) tally(-1);
+        if (made.handle_) made.tally(-1);
+        std::swap(handle_, made.handle_);
+        if (handle_) tally(+1);
+        if (made.handle_) made.tally(+1);
+    }
     /// 2.143, ResourceManager only (main thread): its pixels come from `s` at its first use (nullptr: no longer; they
     /// are then given by adopt()).
     void setPixelSource(PixelSource* s) const { pixels_ = s; }
@@ -86,7 +106,8 @@ private:
     static Kind kindOf(const std::string& source) {
         if (source == "<text>") return Kind::Text;
         if (source == "<terrain>") return Kind::Terrain;
-        return Kind::Other;
+        if (source == "<target>") return Kind::Target;
+        return Kind::Image;
     }
     void tally(int64_t sign) const {
         Live& l = live_[static_cast<size_t>(kind_)];
@@ -103,13 +124,15 @@ private:
     int width_ = 0;
     int height_ = 0;
     std::string source_;
-    Kind kind_ = Kind::Other;
+    Kind kind_ = Kind::Image;
     static Live live_[static_cast<size_t>(Kind::Count)];
     static std::atomic<uint32_t> useClock_;
+    static std::atomic<uint64_t> missed_;
 };
 
 inline Texture::Live Texture::live_[static_cast<size_t>(Texture::Kind::Count)];
 inline std::atomic<uint32_t> Texture::useClock_{0};
+inline std::atomic<uint64_t> Texture::missed_{0};
 
 using TexturePtr = std::shared_ptr<Texture>;
 

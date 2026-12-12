@@ -631,3 +631,10 @@ pyrrhax
 singularis
 {0}open
 missions
+# 2.143.1 : le texte d'un fichier de réponses gardées (OnlineCache), le contexte des rapports (clés techniques), une fonction de Windows
+{"data":
+"version":1}
+desktop={0}x{1} scale={2} window_px={3}x{4}
+{0}+{1}+{2} pin={3} fonts={4}
+HeapSummary
+fin de la session

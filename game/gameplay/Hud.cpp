@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "engine/core/Application.h"
+#include "engine/core/Perf.h"
 #include "game/enemies/Enemy.h"
 #include "game/content/ContentDatabase.h"
 #include "game/gameplay/BossBadge.h"
@@ -180,6 +181,7 @@ void Hud::drawBlock(UIContext& ui, int block, F&& draw) {
 
 void Hud::render(UIContext& ui, GameWorld& w, const WorldView& view, const LevelRecord* record,
                  const GameplaySettings& settings) {
+    PERF_SCOPE("Rendu : interface du niveau");  // 2.143.1: « Rendu » told by its parts
     bool cinematic = w.cinematic().active() || w.state() == WorldState::Intro || w.state() == WorldState::Outro;
     {
         // 2.60: what is under each block, where it was drawn the last frame: Nova, the boss, an

@@ -72,7 +72,8 @@ bool SaveFile::save(const fs::path& path, const Json& data) const {
     env["savedAt"] = FileUtil::nowString();
     env["engine"] = COSMIC_VERSION_STRING;
     env["data"] = data;
-    return FileUtil::saveJson(path, env);
+    // 2.143.1: in the game, written by the writing thread (FileUtil::writeTextAtomicSoon), never in the frame.
+    return FileUtil::writeTextAtomicSoon(path, env.dump(2) + "\n");
 }
 
 }  // namespace cosmic

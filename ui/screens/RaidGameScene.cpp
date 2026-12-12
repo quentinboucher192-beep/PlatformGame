@@ -114,7 +114,9 @@
 #include "game/content/BossStories.h"
 #include "game/content/WorldAssets.h"
 #include "game/raid/Horloger.h"
+#include "engine/core/MemoryHolders.h"
 #include "engine/core/Paths.h"
+#include "engine/core/SystemStats.h"
 #include "ui/online/RaidMenu.h"
 #include "ui/online/RaidTestGuests.h"
 #include "ui/online/RaidWidgets.h"
@@ -126,6 +128,7 @@
 #include "ui/screens/RaidMarkArt.h"
 #include "ui/screens/PauseMenu.h"
 #include "ui/screens/LevelPowerKeysScene.h"
+#include "ui/screens/LoadingScreen.h"
 #include "ui/screens/Navigation.h"
 #include "ui/screens/PowerChoiceScene.h"
 #include "ui/screens/RaidSpectator.h"
@@ -393,6 +396,7 @@ public:
         }
         g_.app.input().clearPowerSlotKeys();
         g_.app.input().setBindings(g_.settings.input);
+        g_.app.resources().unpinAll();  // 2.143.1: the zone's images released as any others' once the screen is left
     }
 
     // ------------------------------------------------------------------ the game
@@ -1287,7 +1291,12 @@ public:
     /// arenas its passages lead to too. A world never shown here (another zone, another group) is never read.
     void prefetchZone(const GameWorld& w) {
         ResourceManager& res = g_.app.resources();
+        res.unpinAll();  // 2.143.1: the zone left may give its images back; the one shown is pinned (prefetchAssets)
         prefetchAssets(res, levelAssets(g_.content, res, w.level()));
+        // 2.143.1: what every zone draws (Nova, its suit, the shots, the effects, the HUD's and the raid's images).
+        std::vector<std::string> suit;
+        if (suit_ && !suit_->source().empty() && suit_->source().front() != '<') suit.push_back(suit_->source());
+        prefetchRuntime(res, suit);
         phaseSheetsAsked_.clear();
         prefetchNextPhases(res, w, phaseSheetsAsked_);
         if (const raid::ZoneRules* zr = run_->rulesOf(run_->focusedZone()))
@@ -1480,6 +1489,7 @@ public:
         // watching a group of the full raid's simulation (its buttons).
         if (g_.app.input().mouseMovedThisFrame() && pointerWanted()) pointerAt_ = clock_;
         if (test_) {
+            pollSimLoad();                   // 2.143.1
             if (relay_.on) updateRelay(dt);  // 2.80
             if (sim_ && !catching_) updateSim();
             updateGame(dt);
@@ -1847,14 +1857,59 @@ public:
             relay_.config = c;
         }
         if (relay_.on) simSetup_.background = 1;
+        // 2.143.1 (docs/PERFORMANCE.md « Entrer dans un raid »): the groups' worlds built by a worker behind the waiting card
+        // (their images handed out without their pixels, their musics handed to this thread), never in the frame that opens
+        // the screen; the same simulation, built the same way, its first step once it is there. A relayed test (its link
+        // waits for it) and a headless run (its frames counted) build it here, as before.
+        if (!relay_.on && !g_.app.headless()) {
+            auto built = std::make_shared<std::unique_ptr<raid::RaidSimulation>>();
+            simBuilt_ = built;
+            simLoad_.start([built, ws, c = relay_.config, bg = simSetup_.background, weight = simWeight_](BackgroundLoad::Progress& p) -> std::string {
+                p.step("Préparation des mondes du raid", 0.0f, 1.0f);
+                const sysinfo::Heap before = sysinfo::heap();
+                *built = raid::buildRaidSimulation(ws, c, bg);
+                *weight = heapGrowth(before);
+                return *built ? std::string() : std::string(kSimMissing);
+            });
+            return;
+        }
+        const sysinfo::Heap before = sysinfo::heap();
         sim_ = raid::buildRaidSimulation(ws, relay_.config, simSetup_.background);
+        *simWeight_ = heapGrowth(before);
+        simReady();
+    }
+    /// 2.143.1: what a build took from the heap (the reports' « raid_sim_mb »: the groups' worlds, about).
+    static uint64_t heapGrowth(const sysinfo::Heap& before) {
+        const sysinfo::Heap after = sysinfo::heap();
+        return before.valid && after.valid && after.used > before.used ? after.used - before.used : 0;
+    }
+    static constexpr const char* kSimMissing = "Les branches du raid sont introuvables dans les données du jeu : réinstallez le jeu.";
+
+    /// The simulation built (here or by the worker): shown.
+    void simReady() {
         if (!sim_) {
-            fail_ = "Les branches du raid sont introuvables dans les données du jeu : réinstallez le jeu.";
+            fail_ = kSimMissing;
             return;
         }
         hud_.setRaidView(true);
+        // 2.143.1: the reports count the simulation's worlds (their weight when built, the groups).
+        simHolder_ = memory::HolderScope("raid_sim_mb", "raid_sim_groups", [this] {
+            return memory::Measure{*simWeight_, sim_ ? static_cast<int64_t>(sim_->groups().size()) : int64_t{0}};
+        });
         bindView();
         if (simSetup_.panel >= 0) openSimPanel(simSetup_.panel);
+    }
+
+    /// 2.143.1: each frame while the worker builds the simulation: taken once it has ended (joined: nothing shared any more).
+    void pollSimLoad() {
+        if (!simBuilt_ || !simLoad_.poll()) return;
+        const auto built = std::move(simBuilt_);
+        if (simLoad_.failed()) {
+            fail_ = simLoad_.error();
+            return;
+        }
+        sim_ = std::move(*built);
+        simReady();
     }
 
     /// The group shown: its run, its branch, this computer's seat (0 when it holds the free place, else
@@ -3198,6 +3253,9 @@ public:
         bool lobby = false;
         if (!fail_.empty()) {
             line = fail_;
+        } else if (simBuilt_) {
+            line = "Préparation des mondes du raid…";  // 2.143.1: built by a worker (beginSim)
+            sub = "Les mondes de chaque groupe sont construits en arrière-plan : le raid commence dès qu'ils sont prêts.";
         } else if (relay_.on && catching_) {
             // 2.80: an invited player joins a test under way: every step so far, the simulated players computed here.
             const uint32_t total = std::max<uint32_t>(1, link_ ? link_->available() : 1);
@@ -5394,6 +5452,10 @@ public:
     RaidSimSetup simSetup_;
     bool simMode_ = false;
     std::unique_ptr<raid::RaidSimulation> sim_;
+    BackgroundLoad simLoad_;  // 2.143.1: the simulation's worlds built off the main thread (beginSim)
+    std::shared_ptr<std::unique_ptr<raid::RaidSimulation>> simBuilt_;  // what it builds, until taken (pollSimLoad)
+    std::shared_ptr<uint64_t> simWeight_ = std::make_shared<uint64_t>(0);  // the heap its build took (heapGrowth)
+    memory::HolderScope simHolder_;  // its weight in the reports (removed before the simulation goes)
     const raid::TestSession* boundSession_ = nullptr;
     double simSpent_ = 0.0;
     uint64_t simWanted_ = 0, simDone_ = 0;
