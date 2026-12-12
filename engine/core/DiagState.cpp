@@ -18,7 +18,7 @@ void copyText(char* dst, size_t cap, std::string_view s) {
 struct ContextSlot {
     std::atomic<const char*> key{nullptr};
     std::atomic<uint32_t> seq{0};
-    char value[112] = {};
+    char value[240] = {};  // 2.143: 239 characters (the largest textures, named with their size)
 };
 ContextSlot g_context[kContextSlots];
 

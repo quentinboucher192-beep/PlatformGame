@@ -33585,6 +33585,12 @@
    ]
   },
   {
+   "fr": "Envoi d'une texture préchargée",
+   "where": [
+    "engine/resources/ResourceManager.cpp"
+   ]
+  },
+  {
    "fr": "envoi de l'image de {0} {1} refusé : {2}",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -62245,6 +62251,12 @@
    ]
   },
   {
+   "fr": "Morceaux de terrain en mémoire",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "Morsure",
    "where": [
     "data/enemies/burrower.json",
@@ -63000,7 +63012,25 @@
    ]
   },
   {
+   "fr": "Mémoire des sons (Mo)",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Mémoire des textes (Mo)",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
    "fr": "Mémoire des textures (Mo)",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Mémoire du terrain (Mo)",
    "where": [
     "ui/screens/AdminReports.cpp"
    ]
@@ -95562,6 +95592,7 @@
     "engine/rendering/Parallax.cpp",
     "engine/rendering/ParticleSystem.cpp",
     "game/content/AssetCatalog.cpp",
+    "game/content/WorldAssets.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/levels/DecorAtlas.cpp",
     "game/levels/LevelData.cpp",
@@ -95569,6 +95600,7 @@
     "game/online/EnemyRevisions.cpp",
     "packaging/DependencyCollector.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
+    "ui/screens/RaidGameScene.cpp",
     "ui/widgets/CosmicStyle.cpp",
     "ui/widgets/CosmicStyle2.cpp"
    ]
@@ -95588,6 +95620,12 @@
   },
   {
    "fr": "Textures chargées",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Textures sans leurs pixels (non dessinées)",
    "where": [
     "ui/screens/AdminReports.cpp"
    ]

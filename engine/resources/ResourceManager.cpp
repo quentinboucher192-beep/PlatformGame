@@ -3,16 +3,48 @@
 #include <SDL3_image/SDL_image.h>
 
 #include <algorithm>
+#include <condition_variable>
+#include <deque>
+#include <fstream>
 #include <iterator>
 #include <system_error>
+#include <unordered_set>
 
 #include "engine/core/ArenaHeap.h"
 #include "engine/audio/AudioSystem.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
 #include "engine/core/Perf.h"
+#include "engine/core/Tasks.h"
 
 namespace cosmic {
+
+// 2.143: the prefetch's queue and its workers. They only decode files (IMG_Load) and read the visible boxes of a sheet:
+// never a cache, never the renderer; what they made waits in `done` for pumpPrefetch() (or for a texture drawn first).
+struct ResourceManager::Prefetcher {
+    std::mutex m;
+    std::condition_variable wake;  // a job queued, room in `done`, or the end
+    std::condition_variable made;  // a job finished
+    std::deque<Decoded> queue;
+    std::unordered_set<std::string> busy;  // the keys a worker decodes now
+    std::deque<Decoded> done;
+    uint64_t doneBytes = 0;
+    bool stop = false;
+    std::vector<std::thread> workers;
+    // Decoded and not given yet beyond this: the workers wait (the memory of a PC short of it).
+    static constexpr uint64_t kMaxDoneBytes = 160ull << 20;
+    static uint64_t bytesOf(const SDL_Surface* s) {
+        return s ? static_cast<uint64_t>(s->w) * static_cast<uint64_t>(s->h) * 4u : 0u;
+    }
+};
+
+ResourceManager::ResourceManager() = default;
+
+ResourceManager::~ResourceManager() {
+    stopPrefetch();
+    for (auto& [ptr, l] : lazy_)
+        if (TexturePtr t = l.texture.lock()) t->setPixelSource(nullptr);
+}
 
 void ResourceManager::init(Renderer* renderer, AudioSystem* audio) {
     renderer_ = renderer;
@@ -25,8 +57,31 @@ void ResourceManager::init(Renderer* renderer, AudioSystem* audio) {
 }
 
 void ResourceManager::shutdown() {
+    stopPrefetch();
+    {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        // A texture still held somewhere never asks this manager for its pixels any more (nothing drawn).
+        for (auto& [ptr, l] : lazy_)
+            if (TexturePtr t = l.texture.lock()) t->setPixelSource(nullptr);
+        lazy_.clear();
+    }
     clearCaches();
     missing_.reset();
+}
+
+void ResourceManager::stopPrefetch() {
+    if (!prefetcher_) return;
+    Prefetcher& p = *prefetcher_;
+    {
+        std::lock_guard<std::mutex> l(p.m);
+        p.stop = true;
+    }
+    p.wake.notify_all();
+    for (std::thread& t : p.workers)
+        if (t.joinable()) t.join();
+    for (Decoded& d : p.queue) SDL_DestroySurface(d.surface);
+    for (Decoded& d : p.done) SDL_DestroySurface(d.surface);
+    prefetcher_.reset();
 }
 
 // 2.126: a loading's worker resolves its level's files while the main thread may mount another folder.
@@ -173,6 +228,17 @@ TexturePtr ResourceManager::texture(const std::string& rel, bool pixelArt) {
     if (!renderer_ || offThread()) return nullptr;  // 2.62: created by the owner's thread only
     // A file that could not be decoded a moment ago (out of memory): not read again at every frame meanwhile.
     if (recentlyFailed(key)) return missingTexture();
+    // 2.143: a PNG handed out at once, its size read from its header; its pixels when it is first drawn (givePixels),
+    // or before by the prefetch. Nothing in the simulation reads a texture (only its drawing does).
+    int w = 0, h = 0;
+    if (lazyTextures_ && pngSize(*path, w, h)) {
+        TexturePtr t = std::make_shared<Texture>(nullptr, w, h, rel);
+        t->setPixelSource(this);
+        lazy_[t.get()] = Lazy{t, key, Paths::toUtf8(*path), rel, pixelArt, -1.0};
+        textures_[key] = t;
+        textureUsed_[key] = clock_;
+        return t;
+    }
     PERF_SCOPE("Chargement d'une texture");
     SDL_Surface* s = IMG_Load(Paths::toUtf8(*path).c_str());
     if (!s) {
@@ -254,43 +320,47 @@ size_t ResourceManager::deferredCount() const {
     return deferred_.size();
 }
 
+ResourceManager::VisibleCells ResourceManager::readVisibleCells(SDL_Surface* loaded, int frameW, int frameH) {
+    VisibleCells vc;
+    vc.frameW = frameW;
+    vc.frameH = frameH;
+    if (!loaded || frameW <= 0 || frameH <= 0) return vc;
+    SDL_Surface* s = SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_RGBA32);
+    if (!s) return vc;
+    const int cols = s->w / frameW, rows = s->h / frameH;
+    vc.cols = std::max(0, cols);
+    vc.cells.assign(static_cast<size_t>(std::max(0, cols * rows)), Rect{});
+    const auto* px = static_cast<const uint8_t*>(s->pixels);
+    for (int cy = 0; cy < rows; ++cy)
+        for (int cx = 0; cx < cols; ++cx) {
+            int x0 = frameW, y0 = frameH, x1 = -1, y1 = -1;
+            for (int y = 0; y < frameH; ++y) {
+                const uint8_t* row = px + static_cast<size_t>(cy * frameH + y) * static_cast<size_t>(s->pitch) + static_cast<size_t>(cx * frameW) * 4;
+                for (int x = 0; x < frameW; ++x)
+                    if (row[x * 4 + 3] > 24) {  // seen (the faintest edges of the art do not count)
+                        x0 = std::min(x0, x);
+                        x1 = std::max(x1, x);
+                        y0 = std::min(y0, y);
+                        y1 = std::max(y1, y);
+                    }
+            }
+            if (x1 >= x0 && y1 >= y0)
+                vc.cells[static_cast<size_t>(cy * cols + cx)] = {static_cast<float>(x0), static_cast<float>(y0), static_cast<float>(x1 - x0 + 1),
+                                                                static_cast<float>(y1 - y0 + 1)};
+        }
+    SDL_DestroySurface(s);
+    return vc;
+}
+
 Rect ResourceManager::visibleBox(const AnimationSet& set, const Rect& src) {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (set.textureFile.empty() || set.frameWidth <= 0 || set.frameHeight <= 0) return {};
     auto it = visibleCells_.find(set.textureFile);  // read each frame: no string built for it
     if (it == visibleCells_.end() || it->second.frameW != set.frameWidth || it->second.frameH != set.frameHeight) {
-        it = visibleCells_.insert_or_assign(set.textureFile, VisibleCells{}).first;
-        VisibleCells& vc = it->second;
-        vc.frameW = set.frameWidth;
-        vc.frameH = set.frameHeight;
+        // 2.143: read by the prefetch with the sheet's pixels when it was asked for (prefetchAnimation), else here.
         SDL_Surface* loaded = IMG_Load(set.textureFile.c_str());
-        SDL_Surface* s = loaded ? SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_RGBA32) : nullptr;
+        it = visibleCells_.insert_or_assign(set.textureFile, readVisibleCells(loaded, set.frameWidth, set.frameHeight)).first;
         if (loaded) SDL_DestroySurface(loaded);
-        if (s) {
-            const int cols = s->w / set.frameWidth, rows = s->h / set.frameHeight;
-            vc.cols = std::max(0, cols);
-            vc.cells.assign(static_cast<size_t>(std::max(0, cols * rows)), Rect{});
-            const auto* px = static_cast<const uint8_t*>(s->pixels);
-            for (int cy = 0; cy < rows; ++cy)
-                for (int cx = 0; cx < cols; ++cx) {
-                    int x0 = set.frameWidth, y0 = set.frameHeight, x1 = -1, y1 = -1;
-                    for (int y = 0; y < set.frameHeight; ++y) {
-                        const uint8_t* row = px + static_cast<size_t>(cy * set.frameHeight + y) * static_cast<size_t>(s->pitch) +
-                                             static_cast<size_t>(cx * set.frameWidth) * 4;
-                        for (int x = 0; x < set.frameWidth; ++x)
-                            if (row[x * 4 + 3] > 24) {  // seen (the faintest edges of the art do not count)
-                                x0 = std::min(x0, x);
-                                x1 = std::max(x1, x);
-                                y0 = std::min(y0, y);
-                                y1 = std::max(y1, y);
-                            }
-                    }
-                    if (x1 >= x0 && y1 >= y0)
-                        vc.cells[static_cast<size_t>(cy * cols + cx)] = {static_cast<float>(x0), static_cast<float>(y0), static_cast<float>(x1 - x0 + 1),
-                                                                        static_cast<float>(y1 - y0 + 1)};
-                }
-            SDL_DestroySurface(s);
-        }
     }
     const VisibleCells& vc = it->second;
     if (vc.cols <= 0 || src.x < 0.0f || src.y < 0.0f) return {};
@@ -349,21 +419,24 @@ ResourceManager::Budget ResourceManager::budget(size_t top) const {
     b.animations = animations_.size();
     for (const auto& [name, t] : textures_) {
         if (!t) continue;
-        const uint64_t bytes = static_cast<uint64_t>(t->width()) * static_cast<uint64_t>(t->height()) * 4u;
+        // 2.143: handed out without its pixels (never drawn yet): it weighs nothing.
+        if (!t->loaded()) {
+            ++b.waiting;
+            continue;
+        }
+        const uint64_t bytes = t->bytes();
         b.textureBytes += bytes;
         if (top == 0) continue;
         // The `top` largest, kept sorted (a few entries: an insertion).
-        auto at = std::find_if(b.biggest.begin(), b.biggest.end(), [&](const Budget::Item& i) {
-            return static_cast<uint64_t>(i.w) * static_cast<uint64_t>(i.h) * 4u < bytes;
-        });
+        auto at = std::find_if(b.biggest.begin(), b.biggest.end(), [&](const Budget::Item& i) { return i.bytes() < bytes; });
         if (at == b.biggest.end() && b.biggest.size() >= top) continue;
-        b.biggest.insert(at, {name, t->width(), t->height()});
+        b.biggest.insert(at, {t->source().empty() ? name : t->source(), t->width(), t->height()});
         if (b.biggest.size() > top) b.biggest.pop_back();
     }
     return b;
 }
 
-size_t ResourceManager::releaseUnused(double nowSeconds, double graceSeconds) {
+size_t ResourceManager::releaseUnused(double nowSeconds, double graceSeconds, double idlePixelsSeconds, uint64_t idlePixelsMinBytes) {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     clock_ = nowSeconds;
     if (offThread()) return 0;  // the owner's thread only (no draw under way there between two frames)
@@ -398,6 +471,26 @@ size_t ResourceManager::releaseUnused(double nowSeconds, double graceSeconds) {
         }
         ++it;
     }
+    // 2.143: an image held but not drawn for a while (a world kept, never shown now) gives its pixels back; read again
+    // from its file when it is next drawn. Never one waiting for its pixels already, nor one made off this thread.
+    if (idlePixelsSeconds >= 0.0 && renderer_) {
+        const uint32_t clock = Texture::useClock();
+        for (const auto& [key, t] : textures_) {
+            if (!t || !t->loaded() || t->bytes() < idlePixelsMinBytes || t.use_count() <= 1) continue;
+            if (static_cast<double>(clock - std::min(clock, t->usedAt())) < idlePixelsSeconds) continue;
+            const size_t bar = key.rfind('|');
+            if (bar == std::string::npos || t->source().empty() || t->source().front() == '<') continue;
+            bool waiting = false;
+            for (const Deferred& d : deferred_) waiting = waiting || d.texture == t;
+            if (waiting) continue;
+            t->dropPixels();
+            t->setPixelSource(this);
+            lazy_[t.get()] = Lazy{t, key, key.substr(0, bar), t->source(), key.compare(bar, std::string::npos, "|p") == 0, -1.0};
+            ++pixelsDropped_;
+        }
+    }
+    // 2.143: the textures handed out without pixels that are gone: forgotten.
+    for (auto it = lazy_.begin(); it != lazy_.end();) it = it->second.texture.expired() ? lazy_.erase(it) : std::next(it);
     // The times of entries gone some other way (clearCaches, invalidateAnimation): forgotten.
     if (textureUsed_.size() > textures_.size())
         for (auto it = textureUsed_.begin(); it != textureUsed_.end();) it = textures_.count(it->first) ? std::next(it) : textureUsed_.erase(it);
@@ -406,8 +499,248 @@ size_t ResourceManager::releaseUnused(double nowSeconds, double graceSeconds) {
     return released;
 }
 
+// ------------------------------------------------------------------- 2.143: pixels when first drawn, prefetch
+
+bool ResourceManager::pngSize(const fs::path& file, int& w, int& h) {
+    // The PNG's signature, then its first chunk, IHDR: width and height (big-endian) at bytes 16 and 20.
+    std::ifstream in(file, std::ios::binary);
+    unsigned char b[24] = {};
+    if (!in.read(reinterpret_cast<char*>(b), sizeof b)) return false;
+    static const unsigned char kSig[8] = {0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'};
+    if (!std::equal(kSig, kSig + 8, b) || b[12] != 'I' || b[13] != 'H' || b[14] != 'D' || b[15] != 'R') return false;
+    auto be = [&](int at) { return (uint32_t(b[at]) << 24) | (uint32_t(b[at + 1]) << 16) | (uint32_t(b[at + 2]) << 8) | uint32_t(b[at + 3]); };
+    const uint32_t pw = be(16), ph = be(20);
+    if (pw == 0 || ph == 0 || pw > 32768 || ph > 32768) return false;
+    w = static_cast<int>(pw);
+    h = static_cast<int>(ph);
+    return true;
+}
+
+void ResourceManager::givePixels(const Texture& t) {
+    if (!renderer_ || offThread()) return;  // the renderer's thread only (nothing drawn elsewhere)
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    auto it = lazy_.find(&t);
+    if (it == lazy_.end() || it->second.texture.lock().get() != &t) {
+        t.setPixelSource(nullptr);  // unknown here (should not happen): nothing more asked
+        return;
+    }
+    Lazy& l = it->second;
+    // Its decoding failed a moment ago (out of memory): tried again a few seconds later, not at every frame.
+    if (l.failedAt >= 0.0 && clock_ - l.failedAt < kRetryFailedSeconds) return;
+    Decoded d;
+    const bool prefetched = takePrefetched(l.key, d);
+    std::optional<perf::Scope> scope;
+    scope.emplace(prefetched ? "Envoi d'une texture préchargée" : "Chargement d'une texture");
+    SDL_Surface* s = prefetched ? d.surface : IMG_Load(l.path.c_str());
+    if (prefetched && d.frameW > 0 && !visibleCells_.count(d.path)) visibleCells_.emplace(d.path, std::move(d.cells));
+    TexturePtr made = s ? renderer_->textureFromSurface(s, l.rel, l.pixelArt) : nullptr;
+    if (s) SDL_DestroySurface(s);
+    if (!made) {
+        noteFailedLoad(l.key, l.rel);
+        l.failedAt = clock_;
+        return;
+    }
+    failedLoads_.erase(l.key);
+    // Never a const texture really (made by make_shared above): its pixels given in place, every holder sees them.
+    const_cast<Texture&>(t).adopt(*made);
+    t.setPixelSource(nullptr);
+    lazy_.erase(it);
+}
+
+void ResourceManager::queueDecode(Decoded job) {
+    if (!prefetcher_) {
+        prefetcher_ = std::make_unique<Prefetcher>();
+        Prefetcher& p = *prefetcher_;
+        // Two workers (one on a PC of two cores at most): a zone's few big sheets decoded side by side.
+        const unsigned cores = std::thread::hardware_concurrency();
+        const int n = cores > 2 ? 2 : 1;
+        for (int i = 0; i < n; ++i)
+            p.workers.emplace_back(COSMIC_THREAD_BODY([&p] {
+                for (;;) {
+                    Decoded d;
+                    {
+                        std::unique_lock<std::mutex> l(p.m);
+                        p.wake.wait(l, [&] { return p.stop || (!p.queue.empty() && p.doneBytes < Prefetcher::kMaxDoneBytes); });
+                        if (p.stop) return;
+                        d = std::move(p.queue.front());
+                        p.queue.pop_front();
+                        p.busy.insert(d.key);
+                    }
+                    try {
+                        d.surface = IMG_Load(d.path.c_str());
+                        if (d.surface && d.frameW > 0) d.cells = readVisibleCells(d.surface, d.frameW, d.frameH);
+                    } catch (...) {  // out of memory: this one is read again when it is drawn
+                        task::noteFailureQuietly(__FILE__, __LINE__);
+                        if (d.surface) SDL_DestroySurface(d.surface);
+                        d.surface = nullptr;
+                    }
+                    {
+                        std::lock_guard<std::mutex> l(p.m);
+                        p.busy.erase(d.key);
+                        p.doneBytes += Prefetcher::bytesOf(d.surface);
+                        p.done.push_back(std::move(d));
+                    }
+                    p.made.notify_all();
+                }
+            }));
+    }
+    Prefetcher& p = *prefetcher_;
+    {
+        std::lock_guard<std::mutex> l(p.m);
+        if (p.busy.count(job.key)) return;
+        for (const Decoded& d : p.done)
+            if (d.key == job.key) return;
+        for (Decoded& d : p.queue)
+            if (d.key == job.key) {
+                if (job.frameW > 0) {  // asked again as an animation's sheet: its boxes read too
+                    d.frameW = job.frameW;
+                    d.frameH = job.frameH;
+                }
+                return;
+            }
+        p.queue.push_back(std::move(job));
+    }
+    p.wake.notify_one();
+}
+
+bool ResourceManager::takePrefetched(const std::string& key, Decoded& out) {
+    if (!prefetcher_) return false;
+    Prefetcher& p = *prefetcher_;
+    std::unique_lock<std::mutex> l(p.m);
+    for (auto it = p.queue.begin(); it != p.queue.end(); ++it)
+        if (it->key == key) {  // not started: read by the caller now
+            p.queue.erase(it);
+            return false;
+        }
+    // A worker on it: its decoding only is waited for (started earlier, it ends sooner than a new one).
+    p.made.wait(l, [&] { return !p.busy.count(key); });
+    for (auto it = p.done.begin(); it != p.done.end(); ++it)
+        if (it->key == key) {
+            out = std::move(*it);
+            p.done.erase(it);
+            p.doneBytes -= std::min(p.doneBytes, Prefetcher::bytesOf(out.surface));
+            l.unlock();
+            p.wake.notify_all();
+            if (!out.surface) return false;  // its decoding failed: read again by the caller
+            return true;
+        }
+    return false;
+}
+
+void ResourceManager::place(Decoded& d) {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    if (d.frameW > 0) {
+        auto vc = visibleCells_.find(d.path);
+        if (vc == visibleCells_.end() || vc->second.frameW != d.frameW || vc->second.frameH != d.frameH) visibleCells_.insert_or_assign(d.path, std::move(d.cells));
+    }
+    if (!d.surface) return;  // not decoded (out of memory?): read again when it is drawn
+    auto it = textures_.find(d.key);
+    if (it != textures_.end() && it->second && it->second->loaded()) {
+        SDL_DestroySurface(d.surface);  // given its pixels meanwhile
+        d.surface = nullptr;
+        return;
+    }
+    TexturePtr made = renderer_->textureFromSurface(d.surface, d.rel, d.pixelArt);
+    SDL_DestroySurface(d.surface);
+    d.surface = nullptr;
+    if (!made) return;  // tried again when it is drawn
+    if (it != textures_.end() && it->second) {
+        // Handed out already without its pixels: given them in place (every holder sees them).
+        it->second->adopt(*made);
+        it->second->setPixelSource(nullptr);
+        lazy_.erase(it->second.get());
+        return;
+    }
+    // Not asked for yet: cached as it is (released after the grace when nobody takes it, releaseUnused).
+    textures_[d.key] = made;
+    textureUsed_[d.key] = clock_;
+}
+
+void ResourceManager::prefetchTexture(const std::string& rel, bool pixelArt) {
+    if (!renderer_ || offThread() || rel.empty()) return;
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    auto path = resolve(rel);
+    if (!path) return;
+    const std::string key = Paths::toUtf8(*path) + (pixelArt ? "|p" : "|l");
+    if (auto it = textures_.find(key); it != textures_.end() && it->second && it->second->loaded()) return;
+    Decoded job;
+    job.key = key;
+    job.path = Paths::toUtf8(*path);
+    job.rel = rel;
+    job.pixelArt = pixelArt;
+    queueDecode(std::move(job));
+}
+
+void ResourceManager::prefetchAnimation(const std::string& rel) {
+    if (!renderer_ || offThread() || rel.empty() || !exists(rel)) return;
+    AnimationSetPtr set = animation(rel);  // its JSON (a few kilobytes); its sheet handed out without its pixels
+    if (!set || set->texturePath.empty()) return;
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    auto path = resolve(set->texturePath);
+    if (!path) return;
+    const std::string key = Paths::toUtf8(*path) + "|p";  // as animation() asks for it
+    const auto cells = visibleCells_.find(Paths::toUtf8(*path));
+    const bool boxesKnown = cells != visibleCells_.end() && cells->second.frameW == set->frameWidth && cells->second.frameH == set->frameHeight;
+    const auto it = textures_.find(key);
+    if (boxesKnown && it != textures_.end() && it->second && it->second->loaded()) return;
+    Decoded job;
+    job.key = key;
+    job.path = Paths::toUtf8(*path);
+    job.rel = set->texturePath;
+    job.pixelArt = true;
+    if (!boxesKnown) {
+        job.frameW = set->frameWidth;
+        job.frameH = set->frameHeight;
+    }
+    queueDecode(std::move(job));
+}
+
+void ResourceManager::prefetchSound(const std::string& rel) {
+    if (!audio_ || offThread() || rel.empty() || !exists(rel)) return;
+    const std::string p = soundPath(rel);
+    if (!p.empty()) audio_->prefetch(p, true);
+}
+
+size_t ResourceManager::pumpPrefetch(double budgetMs) {
+    if (!prefetcher_ || offThread()) return 0;
+    Prefetcher& p = *prefetcher_;
+    const uint64_t t0 = SDL_GetPerformanceCounter(), freq = std::max<uint64_t>(1, SDL_GetPerformanceFrequency());
+    for (size_t n = 0;; ++n) {
+        Decoded d;
+        {
+            std::lock_guard<std::mutex> l(p.m);
+            if (p.done.empty()) break;
+            if (n > 0 && static_cast<double>(SDL_GetPerformanceCounter() - t0) * 1000.0 >= budgetMs * static_cast<double>(freq)) break;
+            d = std::move(p.done.front());
+            p.done.pop_front();
+            p.doneBytes -= std::min(p.doneBytes, Prefetcher::bytesOf(d.surface));
+        }
+        p.wake.notify_all();
+        PERF_SCOPE("Envoi d'une texture préchargée");
+        place(d);
+    }
+    std::lock_guard<std::mutex> l(p.m);
+    return p.queue.size() + p.busy.size() + p.done.size();
+}
+
+size_t ResourceManager::prefetchPending() const {
+    if (!prefetcher_) return 0;
+    std::lock_guard<std::mutex> l(prefetcher_->m);
+    return prefetcher_->queue.size() + prefetcher_->busy.size() + prefetcher_->done.size();
+}
+
 void ResourceManager::clearCaches() {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
+    if (prefetcher_) {
+        // What was prefetched and not given yet: forgotten too (a worker's current job still lands in `done`).
+        Prefetcher& p = *prefetcher_;
+        std::lock_guard<std::mutex> l(p.m);
+        for (Decoded& d : p.queue) SDL_DestroySurface(d.surface);
+        for (Decoded& d : p.done) SDL_DestroySurface(d.surface);
+        p.queue.clear();
+        p.done.clear();
+        p.doneBytes = 0;
+    }
     for (Deferred& d : deferred_) SDL_DestroySurface(d.surface);
     deferred_.clear();
     textures_.clear();

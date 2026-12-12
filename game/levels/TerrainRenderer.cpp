@@ -6,6 +6,8 @@
 #include <set>
 #include <unordered_map>
 
+#include <SDL3/SDL_timer.h>
+
 #include "engine/core/Log.h"
 #include "engine/core/Random.h"
 #include "engine/resources/ResourceManager.h"
@@ -77,8 +79,25 @@ const Tileset* TerrainRenderer::tileset(const std::string& material) const {
 
 size_t TerrainRenderer::chunkCount() const {
     size_t n = 0;
+    for (const auto& [k, v] : chunks_)
+        for (const Chunk& c : v) n += c.tex ? 1 : 0;
+    return n;
+}
+
+size_t TerrainRenderer::chunkSlots() const {
+    size_t n = 0;
     for (const auto& [k, v] : chunks_) n += v.size();
     return n;
+}
+
+void TerrainRenderer::clear() {
+    chunks_.clear();
+    layers_.clear();
+    todo_.clear();
+}
+
+double TerrainRenderer::now() const {
+    return testClock_ >= 0.0 ? testClock_ : static_cast<double>(SDL_GetTicksNS()) * 1e-9;
 }
 
 struct TerrainRenderer::Layer {
@@ -91,14 +110,13 @@ struct TerrainRenderer::Layer {
 };
 
 void TerrainRenderer::build(Renderer& r, ResourceManager& res, const LevelData& level) {
+    // 2.143: nothing baked here: each chunk when it is first drawn (render), the same image.
     prepare(res, level);
-    bakeSome(r, -1.0);
+    todo_.clear();
 }
 
 void TerrainRenderer::prepare(ResourceManager& res, const LevelData& level) {
-    chunks_.clear();
-    layers_.clear();
-    todo_.clear();
+    clear();
     loadTilesets(res);
 
     std::map<std::string, std::vector<const LevelObject*>> solidsByLayer, platformsByLayer;
@@ -168,15 +186,25 @@ void TerrainRenderer::prepare(ResourceManager& res, const LevelData& level) {
         for (const auto* p : plats) layer->plats.push_back({p->rect, p->propStr("style", "ruin_bridge")});
         layers_[layerId] = layer;
         // In the order build() always baked them (layer, then chunk): the same drawing order.
-        for (const auto& c : used) todo_.push_back({layerId, c});
+        std::vector<Chunk>& list = chunks_[layerId];
+        for (const auto& c : used) {
+            todo_.push_back({layerId, c});
+            list.push_back({c.first, c.second, nullptr, 0.0});
+        }
     }
+}
+
+size_t TerrainRenderer::pendingChunks() const {
+    const size_t baked = chunkCount();
+    return baked >= kMaxPrebaked ? 0 : std::min(todo_.size(), kMaxPrebaked - baked);
 }
 
 size_t TerrainRenderer::bakeSome(Renderer& r, double budgetMs, const Rect* first) {
     const auto start = std::chrono::steady_clock::now();
     const float chunkPx = static_cast<float>(kChunkTiles * kTile);
+    const double t = now();
     size_t done = 0;
-    while (!todo_.empty()) {
+    while (pendingChunks() > 0) {
         if (budgetMs >= 0.0 && done > 0 &&
             std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count() >= budgetMs)
             break;
@@ -195,20 +223,32 @@ size_t TerrainRenderer::bakeSome(Renderer& r, double budgetMs, const Rect* first
         auto [layerId, c] = todo_[pick];
         todo_.erase(todo_.begin() + static_cast<std::ptrdiff_t>(pick));
         auto it = layers_.find(layerId);
-        if (it != layers_.end()) bake(r, layerId, *it->second, c.first, c.second);
+        auto list = chunks_.find(layerId);
+        if (it != layers_.end() && list != chunks_.end())
+            for (Chunk& ch : list->second)
+                if (ch.cx == c.first && ch.cy == c.second && !ch.tex) {
+                    bake(r, *it->second, ch);
+                    ch.used = t;  // baked ahead: kept as if just drawn
+                }
         ++done;
     }
-    if (todo_.empty()) layers_.clear();  // every chunk baked: the layout is no longer needed
-    return todo_.size();
+    return pendingChunks();
 }
 
-void TerrainRenderer::bake(Renderer& r, const std::string& layerId, const Layer& layer, int cx, int cy) {
+void TerrainRenderer::bake(Renderer& r, const Layer& layer, Chunk& chunk) {
     const Grid& g = layer.g;
+    const int cx = chunk.cx, cy = chunk.cy;
     const int chunkPx = kChunkTiles * kTile;
     const int texSize = chunkPx + 2 * kMargin;
-    TexturePtr tex = r.createTarget(texSize, texSize, false);
+    TexturePtr tex = r.createTarget(texSize, texSize, false, "<terrain>");
     if (!tex) return;
     SDL_Texture* below = SDL_GetRenderTarget(r.sdl());  // titan 20: given back (the window, or a target being drawn)
+    // 2.143: baked while a frame is drawn (render): the renderer's own state put aside (an opacity, a listener of the
+    // HUD), the target's view (clip, viewport, scale) being SDL's own for each target.
+    const float opacity = r.opacity();
+    ShapeListener* listener = r.listener();
+    r.setOpacity(1.0f);
+    r.setListener(nullptr);
     r.setTarget(tex);
     SDL_SetRenderDrawColor(r.sdl(), 0, 0, 0, 0);
     SDL_SetRenderDrawBlendMode(r.sdl(), SDL_BLENDMODE_NONE);
@@ -276,22 +316,52 @@ void TerrainRenderer::bake(Renderer& r, const std::string& layerId, const Layer&
         }
     }
     SDL_SetRenderTarget(r.sdl(), below);
-    // Kept in the order build() bakes them (layer, then chunk), whatever the baking order.
-    std::vector<Chunk>& list = chunks_[layerId];
-    auto at = std::lower_bound(list.begin(), list.end(), std::make_pair(cx, cy),
-                               [](const Chunk& a, const std::pair<int, int>& b) { return std::make_pair(a.cx, a.cy) < b; });
-    list.insert(at, {cx, cy, tex});
+    r.setOpacity(opacity);
+    r.setListener(listener);
+    chunk.tex = std::move(tex);
 }
 
-void TerrainRenderer::render(Renderer& r, const std::string& layerId) const {
+void TerrainRenderer::render(Renderer& r, const std::string& layerId) {
     auto it = chunks_.find(layerId);
     if (it == chunks_.end()) return;
+    const auto layer = layers_.find(layerId);
     const Rect vis = r.view().visibleWorld();
     const float chunkPx = static_cast<float>(kChunkTiles * kTile);
-    for (const Chunk& c : it->second) {
+    // Next to the view: a chunk on each side, baked ahead a few at a time (the camera's way, no frame baking many).
+    const Rect ahead = vis.expanded(chunkPx);
+    const double t = now();
+    int bakedAhead = 0;
+    size_t held = 0;
+    for (Chunk& c : it->second) {
         Rect world{c.cx * chunkPx - kMargin, c.cy * chunkPx - kMargin, chunkPx + 2 * kMargin, chunkPx + 2 * kMargin};
-        if (!world.intersects(vis)) continue;
-        r.drawWorldTexture(*c.tex, nullptr, world);
+        if (world.intersects(vis)) {
+            // In view: baked now if it is not (the same image as one baked ahead), then drawn.
+            if (!c.tex && layer != layers_.end()) bake(r, *layer->second, c);
+            if (c.tex) r.drawWorldTexture(*c.tex, nullptr, world);
+            c.used = t;
+        } else if (world.intersects(ahead)) {
+            if (!c.tex && layer != layers_.end() && bakedAhead < kAheadPerDraw) {
+                bake(r, *layer->second, c);
+                ++bakedAhead;
+            }
+            c.used = t;
+        }
+        held += c.tex ? 1 : 0;
+    }
+    // Released: out of view for a while; beyond the bound, the least recently drawn first (never one in view or next
+    // to it: those were drawn just now).
+    for (Chunk& c : it->second)
+        if (c.tex && c.used < t && t - c.used > kKeepSeconds) {
+            c.tex.reset();
+            --held;
+        }
+    while (held > kMaxChunksPerLayer) {
+        Chunk* oldest = nullptr;
+        for (Chunk& c : it->second)
+            if (c.tex && c.used < t && (!oldest || c.used < oldest->used)) oldest = &c;
+        if (!oldest) break;
+        oldest->tex.reset();
+        --held;
     }
 }
 

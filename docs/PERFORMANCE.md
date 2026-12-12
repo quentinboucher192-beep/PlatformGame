@@ -122,8 +122,10 @@ Un rapport doit suffire, à lui seul, pour trouver et corriger le problème. En 
   l'ordinateur (totale, libre, occupation, mémoire d'échange, mémoire engageable restante), **au moment du rapport**,
   et son **historique** : au lancement, toutes les 5 minutes et à chaque rapport (les 16 derniers relevés). Une
   mémoire qui ne fait que monter se voit d'un coup d'œil ;
-* **les budgets du jeu** : textures chargées et leur mémoire, les plus grosses (nom et taille), animations, sons,
-  appels de dessin par image, images par seconde ;
+* **les budgets du jeu** : textures chargées et leur mémoire, celles qui attendent leurs pixels (jamais dessinées ou
+  rendues à la mémoire), les plus grosses (nom, taille et Mo), les morceaux de terrain en mémoire et leurs Mo, la
+  mémoire des textes et celle des sons, animations, sons, appels de dessin par image, images par seconde (voir
+  « Mémoire et chargements ») ;
 * **le contexte du jeu** (`engine/core/DiagState.h`, tenu sans allocation, lisible pendant un plantage) : l'écran, le
   niveau, le mode (solo, coop sur un même PC ou en ligne, raid, replay, Somme des meilleurs, spectateur…), le pas de
   la simulation, le nombre d'objets du niveau et de joueurs, l'état de la connexion ;
@@ -153,6 +155,34 @@ Un **rapport de plantage** ajoute :
   poignées. Il est écrit par un fil qui attend depuis le lancement (jamais par le fil qui a planté). S'il échoue,
   le rapport dit à quelle étape et avec quelle erreur (`GetLastError`), puis un minidump plus petit est tenté ; un
   fichier vide n'est jamais gardé.
+
+## Mémoire et chargements
+
+Depuis 2.143, une image du jeu ne tient sa place en mémoire (celle de la carte graphique, partagée avec le système
+sur un portable) que lorsqu'elle est dessinée :
+
+* **Lue au premier dessin** : une image PNG demandée par le fil principal est rendue tout de suite avec sa taille (lue
+  dans l'en-tête du fichier), sans ses pixels ; ils sont lus quand elle est dessinée pour la première fois
+  (`Texture::sdl`, `ResourceManager`). Une zone d'un raid qu'on ne voit pas, un groupe d'un raid simulé, ne lisent
+  jamais leurs images.
+* **Préchargée** : en entrant dans une zone d'un raid, l'écran demande d'avance ce qu'elle dessinera
+  (`game/content/WorldAssets.h` : ses ennemis, ses boss et leurs deux premières phases, ses décors, ses tuiles, ses
+  sons, la porte d'une arène), puis la phase suivante de chaque boss quand il en change. Deux fils (un sur un PC de
+  deux cœurs) décodent les images et lisent les boîtes visibles des planches ; le fil principal les donne à la carte
+  graphique **3 ms par image au plus** (`ResourceManager::pumpPrefetch`, action « Envoi d'une texture préchargée »).
+  Une image dessinée avant n'attend que son propre décodage. Les sons sont lus par une tâche de fond
+  (`AudioSystem::prefetch`).
+* **Rendue à la mémoire** : une image encore tenue mais **non dessinée depuis 45 s** (15 s quand les textures pèsent
+  plus de 256 Mo) et d'au moins 1 Mo rend ses pixels ; elle les relit à son prochain dessin
+  (`ResourceManager::releaseUnused`). Le journal le note (« Images rendues à la mémoire »). Une image que plus
+  personne ne tient est libérée comme avant.
+* **Le terrain** se cuit en morceaux de 256 px (288 avec la marge) **autour de la vue** seulement : ceux qu'on
+  dessine (la même image qu'avant), et deux de plus par image à côté de la vue ; un morceau sorti de la vue depuis
+  3 s est libéré, 160 au plus par calque (`TerrainRenderer`). Une longue zone de raid gardait ses 195 morceaux
+  (62 Mo) toute sa vie.
+
+Les planches géantes des gigaboss (jusqu'à 3840 × 2560) ne sont pas réduites : elles sont dessinées plus grandes que
+leurs pixels, et leurs boîtes de touche (`assets/hitparts/`) sont comptées en pixels de leurs images.
 
 ## Les symboles
 

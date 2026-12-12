@@ -7,8 +7,10 @@ ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/
 <glow>
 <missing>
 <target>
+<terrain>
 <text>
 <thumbnail>
+{0} {1}x{2} {3} Mo
 Accept
 Authorization
 Content-Type

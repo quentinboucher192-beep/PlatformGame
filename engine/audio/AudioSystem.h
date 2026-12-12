@@ -2,7 +2,9 @@
 
 #include <SDL3_mixer/SDL_mixer.h>
 
+#include <cstdint>
 #include <functional>
+#include <future>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -89,6 +91,15 @@ public:
     void clearCache();
     /// 2.132 (the reports): the sounds loaded in memory now.
     size_t cachedSounds() const { return cache_.size(); }
+    /// 2.143 (the reports): what they weigh — an effect decoded in full, a music kept as its file.
+    uint64_t cachedBytes() const { return cachedBytes_; }
+
+    /// 2.143 (docs/PERFORMANCE.md « Mémoire et chargements »): a sound about to be played (a raid zone being entered)
+    /// loaded by a worker (MIX_LoadAudio runs on any thread), put in the cache by pumpPrefetch(); played before, it
+    /// waits for that loading only. `path` is an absolute file path.
+    void prefetch(const std::string& path, bool predecode = true);
+    /// Each frame: the sounds loaded meanwhile put in the cache. Returns how many are still loading.
+    size_t pumpPrefetch();
 
 private:
     struct MusicTrack {
@@ -98,6 +109,15 @@ private:
     };
     MIX_Track* acquireEffectTrack();
     void applyMusicGain();
+    void keep(const std::string& path, MIX_Audio* a, bool predecode);  // in the cache, its weight counted
+    struct Loading {
+        std::string path;
+        bool predecode = true;
+        std::future<MIX_Audio*> audio;
+    };
+    std::vector<Loading> loading_;  // 2.143: prefetch()
+    std::unordered_map<std::string, uint64_t> bytes_;
+    uint64_t cachedBytes_ = 0;
 
     MIX_Mixer* mixer_ = nullptr;
     std::unordered_map<std::string, MIX_Audio*> cache_;

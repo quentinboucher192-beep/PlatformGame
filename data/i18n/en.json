@@ -19989,6 +19989,12 @@
     "Aperçu d'un niveau": "Level preview",
     "Aperçu d'un niveau gardé sur le disque": "Level preview kept on disk",
     "Images de la Terre": "Earth images",
-    "Lecture du niveau choisi": "Reading the chosen level"
+    "Lecture du niveau choisi": "Reading the chosen level",
+    "Envoi d'une texture préchargée": "Uploading a prefetched texture",
+    "Morceaux de terrain en mémoire": "Terrain chunks in memory",
+    "Mémoire des sons (Mo)": "Sound memory (MB)",
+    "Mémoire des textes (Mo)": "Text memory (MB)",
+    "Mémoire du terrain (Mo)": "Terrain memory (MB)",
+    "Textures sans leurs pixels (non dessinées)": "Textures without their pixels (not drawn)"
   }
 }
