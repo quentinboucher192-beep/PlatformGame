@@ -283,6 +283,7 @@ private:
     std::set<std::string> explorerOpen_;  // expanded layers ("type:<type>" when grouped by type)
     int explorerGroup_ = 0;               // 0 by layer, 1 by type
     std::set<std::string> favorites_;     // library items marked as favorites (editor/favorites.json)
+    std::string revealedItem_;            // the library item whose folder was opened when it was chosen (ui/widgets/FolderList.h)
     std::unique_ptr<LiveSession> live_;
     std::string liveProject_, liveRole_;
     Json liveSynced_;                     // the document as the room knows it (plus my sent edits)

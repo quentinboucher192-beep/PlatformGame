@@ -7,10 +7,12 @@
 #include <format>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/I18n.h"
 #include "game/GameServices.h"
 #include "game/enemies/Enemy.h"
 #include "game/powers/Power.h"
 #include "ui/screens/Navigation.h"
+#include "ui/widgets/FolderList.h"
 
 namespace cosmic {
 
@@ -488,17 +490,38 @@ void EnemyEditorScene::drawList(const Rect& r) {
     ui.pushId("list");
     auto list = g_.content.enemies();
     Rect l{r.x + ui.s(10), r.y + ui.s(10), r.w - ui.s(20), r.h - ui.s(150)};
-    float rh = ui.s(66);
-    ui.beginScroll("scroll", l, list.size() * (rh + ui.s(6)));
+    // Filed in folders by category (ui/widgets/FolderList.h): each family, then « Boss »; alphabetical inside each.
+    // The entity selected from elsewhere (opened on it, a new one, a copy) opens its folder.
+    static const std::string kFolderList = "enemy_editor";
+    if (selectedId_ != revealed_) {
+        revealed_ = selectedId_;
+        if (const EnemyDefinition* s = g_.content.enemy(selectedId_)) folders::setOpen(kFolderList, folders::enemyFolder(*s), true);
+    }
+    std::vector<folders::Entry> entries;
+    entries.reserve(list.size());
+    for (size_t i = 0; i < list.size(); ++i) entries.push_back({folders::enemyFolder(*list[i]), i18n::tr(list[i]->name), static_cast<int>(i)});
+    const std::vector<folders::Row> rows =
+        folders::arrange(entries, folders::enemyFolderOrder(), [](const std::string& f) { return folders::isOpen(kFolderList, f); }, false);
+    const float rh = ui.s(66), hh = ui.s(38), gap = ui.s(6);
+    ui.beginScroll("scroll", l, folders::contentHeight(rows, hh, rh, gap));
     float y = l.y - ui.scrollOffset();
-    for (size_t i = 0; i < list.size(); ++i) {
+    for (const folders::Row& fr : rows) {
+        if (fr.header) {
+            const Rect hr{l.x, y, l.w - ui.s(12), hh};
+            y += hh + gap;
+            folders::HeaderOptions ho;
+            ho.visible = !(hr.bottom() < l.y || hr.y > l.bottom());
+            if (folders::header(ui, "fold" + fr.folder, hr, fr.folder, fr.count, fr.open, ho)) folders::setOpen(kFolderList, fr.folder, !fr.open);
+            continue;
+        }
+        const size_t i = static_cast<size_t>(fr.index);
         const EnemyDefinition* d = list[i];
         std::string sub = std::string(familyLabel(d->family)) + (d->builtin ? " · natif" : " · personnalisé");
         Color accent = d->isBoss ? ui.theme().danger : (d->builtin ? ui.theme().accent : ui.theme().warm);
         if (ui.listItem("e" + std::to_string(i), {l.x, y, l.w - ui.s(12), rh}, d->name, d->id == selectedId_, sub, accent)) {
             if (d->id != selectedId_) select(d->id);
         }
-        y += rh + ui.s(6);
+        y += rh + gap;
     }
     ui.endScroll();
     float by = r.bottom() - ui.s(130);

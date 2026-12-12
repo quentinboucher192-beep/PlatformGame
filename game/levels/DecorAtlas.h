@@ -45,6 +45,10 @@ public:
 
     /// Atlases shipped with the game, merged by shared().
     static const std::vector<std::string>& builtinAtlases();
+    /// The world an atlas dresses, as the game names it (sprites/decor/<world>_decor.json: « Sylvanox », « Pyralis »,
+    /// « Glacior », « Les Confins », « L'Horloger », « Asterion »; another atlas: its file's name): the folders of the
+    /// level editor's « Décors » (ui/widgets/FolderList.h), in the order of builtinAtlases().
+    static std::string worldOf(const std::string& atlasJson);
     /// Shared atlas instance (every planet atlas) for the current asset mounts.
     static DecorAtlas& shared(ResourceManager& res);
 

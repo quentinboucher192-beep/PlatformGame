@@ -79,7 +79,7 @@ void LevelEditorScene::onEnter() {
         live_->join();
     }
     // Screenshots / support: --online-open check|history|objects|duplicate|select-one|
-    // select-many|menu-test|favorites.
+    // select-many|menu-test|favorites|library:<n>.
     const std::string& o = g_.onlineOpen;
     if (o == "select-one" || o == "select-many") {
         // Objects of the gameplay layer that link to others first (they show the links).
@@ -114,6 +114,10 @@ void LevelEditorScene::onEnter() {
         g_.onlineOpen.clear();
     } else if (o == "favorites") {
         libraryCategory_ = 8;
+        g_.onlineOpen.clear();
+    } else if (o.rfind("library:", 0) == 0) {
+        // « library:<n> »: the library on its category n (0 Plateformes … 5 Ennemis, 6 Décors, 8 Favoris), its folders shown.
+        libraryCategory_ = std::clamp(std::atoi(o.c_str() + 8), 0, static_cast<int>(libraryCategoryLabels().size()) - 1);
         g_.onlineOpen.clear();
     } else if (o.rfind("clockwork", 0) == 0 || o.rfind("cycle:", 0) == 0) {
         // Horlogerie (screenshots): « clockwork[:<id>] » the library on its category, that object selected;

@@ -20226,6 +20226,7 @@
     "Un pouvoir choisi n'est pas encore obtenu ici : ce segment ne comptera pas dans la SOB.": "A chosen power is not obtained here yet: this segment will not count in the SOB.",
     "choisis · hors SOB": "chosen · outside the SOB",
     "non mesuré": "not measured",
-    "textures {0} Mo (+ textes {1}, cibles {2}, terrain {3}), pixels décodés {4} Mo, sons {5} Mo": "textures {0} MB (+ texts {1}, targets {2}, terrain {3}), decoded pixels {4} MB, sounds {5} MB"
+    "textures {0} Mo (+ textes {1}, cibles {2}, terrain {3}), pixels décodés {4} Mo, sons {5} Mo": "textures {0} MB (+ texts {1}, targets {2}, terrain {3}), decoded pixels {4} MB, sounds {5} MB",
+    "Pas encore téléchargées": "Not downloaded yet"
   }
 }

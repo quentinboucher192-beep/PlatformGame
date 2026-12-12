@@ -5836,6 +5836,7 @@
    "where": [
     "data/raids/asterion.json",
     "game/content/AssetCatalog.cpp",
+    "game/levels/DecorAtlas.cpp",
     "game/online/Gifts.cpp",
     "game/online/Raids.cpp",
     "game/online/Raids.h",
@@ -11500,7 +11501,8 @@
     "ui/online/RaidHud.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/NotificationsScene.cpp",
-    "ui/screens/StatisticsScene.cpp"
+    "ui/screens/StatisticsScene.cpp",
+    "ui/widgets/FolderList.cpp"
    ]
   },
   {
@@ -39518,7 +39520,8 @@
    "fr": "Glacior",
    "where": [
     "data/music/tracks.json",
-    "data/planets/glacior.json"
+    "data/planets/glacior.json",
+    "game/levels/DecorAtlas.cpp"
    ]
   },
   {
@@ -46835,6 +46838,7 @@
     "data/raids/horloger_body.json",
     "data/raids/horloger_sheets.json",
     "game/content/AssetCatalog.cpp",
+    "game/levels/DecorAtlas.cpp",
     "game/online/Raids.cpp",
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -56231,7 +56235,8 @@
     "data/levels/confins_05.json",
     "data/levels/confins_06.json",
     "data/music/tracks.json",
-    "data/planets/confins.json"
+    "data/planets/confins.json",
+    "game/levels/DecorAtlas.cpp"
    ]
   },
   {
@@ -65308,12 +65313,6 @@
    ]
   },
   {
-   "fr": "non mesuré",
-   "where": [
-    "engine/core/Application.cpp"
-   ]
-  },
-  {
    "fr": "Non résolu",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -70232,6 +70231,12 @@
    "fr": "Pas encore tiré : tirage le {0}, sauf choix d'un admin.",
    "where": [
     "ui/screens/AdminCalendar.cpp"
+   ]
+  },
+  {
+   "fr": "Pas encore téléchargées",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
@@ -77506,7 +77511,8 @@
    "fr": "Pyralis",
    "where": [
     "data/music/tracks.json",
-    "data/planets/pyralis.json"
+    "data/planets/pyralis.json",
+    "game/levels/DecorAtlas.cpp"
    ]
   },
   {
@@ -93450,7 +93456,8 @@
    "fr": "Sylvanox",
    "where": [
     "data/music/tracks.json",
-    "data/planets/sylvanox.json"
+    "data/planets/sylvanox.json",
+    "game/levels/DecorAtlas.cpp"
    ]
   },
   {
@@ -96604,12 +96611,6 @@
    "fr": "Textures sans leurs pixels (non dessinées)",
    "where": [
     "ui/screens/AdminReports.cpp"
-   ]
-  },
-  {
-   "fr": "textures {0} Mo (+ textes {1}, cibles {2}, terrain {3}), pixels décodés {4} Mo, sons {5} Mo",
-   "where": [
-    "engine/core/Application.cpp"
    ]
   },
   {
@@ -104076,7 +104077,8 @@
     "ui/screens/ReplayCompareSetupScene.cpp",
     "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SpectateScene.cpp",
-    "ui/studio/StudioDoc.cpp"
+    "ui/studio/StudioDoc.cpp",
+    "ui/widgets/FolderList.cpp"
    ]
   },
   {

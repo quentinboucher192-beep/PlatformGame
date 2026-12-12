@@ -4,7 +4,8 @@
 // when). « Modifier » opens the enemy editor on one of them in its administration mode, where the
 // definition is edited and published as a new revision with the campaign levels that use it
 // (each with its choice about the records); « Historique » lists its revisions. The server checks
-// the role on every request.
+// the role on every request. The list is filed in folders by category (each family, « Boss »: ui/widgets/FolderList.h),
+// each opened or closed by its header, kept between sessions.
 //
 // Entities made by an administrator (docs/ENEMY_FORMAT.md): « Créer nouveau » (a minimal entity on an
 // animation of the game, then its editor), « Dupliquer » (any entity, with its own copy of its animation and
@@ -149,6 +150,8 @@ private:
     const Json* serverRow(const std::string& id) const;
     /// The entities listed: the natives, then those made online (the server's list and this game's).
     std::vector<std::string> listed() const;
+    /// The folder of an entity in the list (its family, « Boss », not downloaded yet: ui/widgets/FolderList.h).
+    std::string folderOf(const std::string& id) const;
     /// An id is taken: a native, an entity made online (here or on the server), one of the player's.
     bool taken(const std::string& id) const;
     int currentRevision(const std::string& id) const;
@@ -198,6 +201,7 @@ private:
     Json enemies_ = Json::array();  // GET /admin/enemies
     bool loaded_ = false, busy_ = false, opening_ = false;
     std::string selected_;
+    std::string revealed_;  // the entity whose folder was opened when it was selected (a selection from elsewhere)
     Json history_;
     bool historyBusy_ = false;
     int historyGen_ = 0;

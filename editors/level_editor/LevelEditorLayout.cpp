@@ -17,6 +17,7 @@
 #include "game/GameServices.h"
 #include "game/levels/DecorAtlas.h"
 #include "ui/screens/Navigation.h"
+#include "ui/widgets/FolderList.h"
 
 namespace cosmic {
 
@@ -527,30 +528,46 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
             default: return false;
         }
     };
-    // Rows: palette entries, enemies and decor sprites, each with its favorite key.
+    // Rows: palette entries, enemies and decor sprites, each with its favorite key and its folder (ui/widgets/FolderList.h):
+    // « Jeu » by kind of object, « Ennemis » by family, « Décors » by world, « Favoris » by category; the other categories
+    // are short, in the palette's order.
     struct Item {
         int kind;  // 0 palette, 1 enemy, 2 decor
         int palette = -1;
         const EnemyDefinition* enemy = nullptr;
         std::string decor;
         std::string key;
+        std::string folder;
+        std::string name;  // as shown (the order inside its folder)
     };
     std::vector<Item> items;
     const bool fav = libraryCategory_ == 8;
+    const bool grouped = fav || libraryCategory_ == 3 || libraryCategory_ == 5 || libraryCategory_ == 6;
     for (int i = 0; i < static_cast<int>(pal.size()); ++i) {
         std::string key = "p:" + pal[i].type + ":" + pal[i].label;
-        if ((fav ? favorites_.count(key) > 0 : inCat(pal[i], libraryCategory_)) && ok(pal[i].label + " " + pal[i].type)) items.push_back({0, i, nullptr, {}, key});
+        if (!(fav ? favorites_.count(key) > 0 : inCat(pal[i], libraryCategory_)) || !ok(pal[i].label + " " + pal[i].type)) continue;
+        std::string folder;
+        if (const ObjectTypeInfo* t = ObjectTypes::find(pal[i].type); t && grouped) {
+            folder = categoryLabel(t->category);
+            if (fav)
+                for (int c : {0, 1, 2, 3, 4, 7})
+                    if (inCat(pal[i], c)) folder = cats[static_cast<size_t>(c)];
+        }
+        items.push_back({0, i, nullptr, {}, key, folder, i18n::tr(pal[i].label)});
     }
     if (libraryCategory_ == 5 || fav)
         for (const EnemyDefinition* e : g_.content.enemies()) {
             std::string key = "e:" + e->id;
-            if ((!fav || favorites_.count(key)) && ok(e->name + " " + e->id + " " + familyLabel(e->family))) items.push_back({1, -1, e, {}, key});
+            if ((!fav || favorites_.count(key)) && ok(e->name + " " + e->id + " " + familyLabel(e->family)))
+                items.push_back({1, -1, e, {}, key, fav ? cats[5] : folders::enemyFolder(*e), i18n::tr(e->name)});
         }
     if (libraryCategory_ == 6 || fav) {
         DecorAtlas& atlas = DecorAtlas::shared(g_.app.resources());
         for (const auto& n : atlas.names()) {
             std::string key = "d:" + n;
-            if ((!fav || favorites_.count(key)) && ok(n)) items.push_back({2, -1, nullptr, n, key});
+            const DecorSprite* sp = atlas.find(n);
+            const std::string world = DecorAtlas::worldOf(sp ? sp->atlas : std::string());
+            if ((!fav || favorites_.count(key)) && ok(n + " " + world)) items.push_back({2, -1, nullptr, n, key, fav ? cats[6] : world, n});
         }
     }
     if (items.empty()) {
@@ -558,8 +575,44 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
                         ui.theme().textDim);
         return;
     }
-    const float rh = ui.s(48), gap = ui.s(5);
-    ui.beginScroll("libscroll", list, items.size() * (rh + gap));
+    // The folders of this category, their open state kept per category; the item to place, chosen elsewhere (another
+    // category, a search), opens its folder the first time it is listed here.
+    const std::string folderList = "library." + std::to_string(libraryCategory_);
+    std::vector<folders::Row> rows;
+    if (grouped) {
+        std::string chosen;
+        if (tool_ == Tool::Place) {
+            if (!placeEnemy_.empty()) chosen = "e:" + placeEnemy_;
+            else if (!placeDecor_.empty()) chosen = "d:" + placeDecor_;
+            else if (paletteIndex_ >= 0 && paletteIndex_ < static_cast<int>(pal.size()))
+                chosen = "p:" + pal[static_cast<size_t>(paletteIndex_)].type + ":" + pal[static_cast<size_t>(paletteIndex_)].label;
+        }
+        std::vector<folders::Entry> entries;
+        entries.reserve(items.size());
+        for (size_t i = 0; i < items.size(); ++i) {
+            entries.push_back({items[i].folder, items[i].name, static_cast<int>(i)});
+            if (!chosen.empty() && chosen != revealedItem_ && items[i].key == chosen) {
+                revealedItem_ = chosen;
+                folders::setOpen(folderList, items[i].folder, true);
+            }
+        }
+        std::vector<std::string> order;
+        if (fav) order = cats;
+        else if (libraryCategory_ == 5) order = folders::enemyFolderOrder();
+        else if (libraryCategory_ == 6)
+            for (const std::string& a : DecorAtlas::builtinAtlases()) order.push_back(DecorAtlas::worldOf(a));
+        else order = {categoryLabel(ObjCategory::Gameplay), categoryLabel(ObjCategory::Interactive), categoryLabel(ObjCategory::Lights)};
+        // While a search is typed, every folder holding a match is open (its header then opens nothing).
+        rows = folders::arrange(entries, order, [&](const std::string& f) { return folders::isOpen(folderList, f); }, !q.empty());
+    } else {
+        for (size_t i = 0; i < items.size(); ++i) {
+            folders::Row row;
+            row.index = static_cast<int>(i);
+            rows.push_back(row);
+        }
+    }
+    const float rh = ui.s(48), hh = ui.s(32), gap = ui.s(5);
+    ui.beginScroll("libscroll", list, folders::contentHeight(rows, hh, rh, gap));
     float ry = list.y - ui.scrollOffset();
     auto thumb = [&](const Rect& row, TexturePtr tex, const Rect* src, Color fallback) {
         Rect box{row.x + ui.s(6), row.y + ui.s(5), row.h - ui.s(10), row.h - ui.s(10)};
@@ -572,10 +625,23 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
             ui.r().fillRoundedRect(box.expanded(-ui.s(8)), ui.s(3), fallback);
         }
     };
-    for (const auto& it : items) {
+    for (const folders::Row& fr : rows) {
+        if (fr.header) {
+            // A folder: a stop like the rows (off screen too), opened or closed by a click, Entrée or A.
+            const Rect hr{list.x, ry, list.w - ui.s(12), hh};
+            ry += hh + gap;
+            folders::HeaderOptions ho;
+            ho.interactive = q.empty();
+            ho.visible = !(hr.bottom() < list.y || hr.y > list.bottom());
+            ho.size = 15;
+            if (folders::header(ui, "fold" + fr.folder, hr, fr.folder, fr.count, fr.open, ho)) folders::setOpen(folderList, fr.folder, !fr.open);
+            continue;
+        }
+        const Item& it = items[static_cast<size_t>(fr.index)];
         Rect row{list.x, ry, list.w - ui.s(12), rh};
         ry += rh + gap;
-        if (row.bottom() < list.y || row.y > list.bottom()) continue;
+        // Off screen: only its stops (keyboard and gamepad reach every row, the list follows them), nothing drawn.
+        const bool visible = !(row.bottom() < list.y || row.y > list.bottom());
         const float starW = ui.s(34);
         Rect main{row.x, row.y, row.w - starW - ui.s(4), row.h};
         if (it.kind == 0) {
@@ -588,17 +654,19 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
                 placeDecor_.clear();
                 tool_ = Tool::Place;
             }
-            TexturePtr tex;
-            if (t)
-                for (const auto& a : t->assets)
-                    if (a.size() > 4 && a.substr(a.size() - 4) == ".png") {
-                        tex = g_.app.resources().texture(a);
-                        break;
-                    }
-            Rect src{0, 0, 16, 16};
-            bool sheet = tex && tex->width() > 2 * tex->height();  // animation strips: first frame
-            if (tex && sheet) src = {0, 0, static_cast<float>(tex->height()), static_cast<float>(tex->height())};
-            thumb(main, tex, sheet ? &src : nullptr, t ? t->editorColor : Color{120, 120, 140, 255});
+            if (visible) {
+                TexturePtr tex;
+                if (t)
+                    for (const auto& a : t->assets)
+                        if (a.size() > 4 && a.substr(a.size() - 4) == ".png") {
+                            tex = g_.app.resources().texture(a);
+                            break;
+                        }
+                Rect src{0, 0, 16, 16};
+                bool sheet = tex && tex->width() > 2 * tex->height();  // animation strips: first frame
+                if (tex && sheet) src = {0, 0, static_cast<float>(tex->height()), static_cast<float>(tex->height())};
+                thumb(main, tex, sheet ? &src : nullptr, t ? t->editorColor : Color{120, 120, 140, 255});
+            }
         } else if (it.kind == 1) {
             const EnemyDefinition* e = it.enemy;
             bool sel = tool_ == Tool::Place && placeEnemy_ == e->id;
@@ -607,14 +675,16 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
                 placeDecor_.clear();
                 tool_ = Tool::Place;
             }
-            AnimationSetPtr anim = g_.app.resources().animation(e->animation);
-            if (anim && anim->texture) {
-                const AnimationClip* c = anim->clip("idle");
-                if (!c && !anim->clips.empty()) c = &anim->clips.begin()->second;
-                Rect src = c ? anim->frameRect(*c, 0) : Rect{0, 0, static_cast<float>(anim->frameWidth), static_cast<float>(anim->frameHeight)};
-                thumb(main, anim->texture, &src, {});
-            } else {
-                thumb(main, nullptr, nullptr, {255, 77, 109, 255});
+            if (visible) {
+                AnimationSetPtr anim = g_.app.resources().animation(e->animation);
+                if (anim && anim->texture) {
+                    const AnimationClip* c = anim->clip("idle");
+                    if (!c && !anim->clips.empty()) c = &anim->clips.begin()->second;
+                    Rect src = c ? anim->frameRect(*c, 0) : Rect{0, 0, static_cast<float>(anim->frameWidth), static_cast<float>(anim->frameHeight)};
+                    thumb(main, anim->texture, &src, {});
+                } else {
+                    thumb(main, nullptr, nullptr, {255, 77, 109, 255});
+                }
             }
         } else {
             bool sel = tool_ == Tool::Place && placeDecor_ == it.decor;
@@ -624,7 +694,7 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
                 tool_ = Tool::Place;
             }
             DecorAtlas& atlas = DecorAtlas::shared(g_.app.resources());
-            if (const DecorSprite* sp = atlas.find(it.decor); sp && sp->texture) {
+            if (const DecorSprite* sp = atlas.find(it.decor); visible && sp && sp->texture) {
                 Rect src{sp->rect.x, sp->rect.y, sp->rect.w, sp->rect.h};
                 thumb(main, sp->texture, &src, {});
             }
@@ -640,7 +710,7 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
             else favorites_.insert(it.key);
             saveFavorites();
         }
-        star(ui.r(), sb.center(), ui.s(9), on ? Color{255, 206, 84, 255} : Color{120, 130, 160, 255});
+        if (visible) star(ui.r(), sb.center(), ui.s(9), on ? Color{255, 206, 84, 255} : Color{120, 130, 160, 255});
     }
     ui.endScroll();
 }

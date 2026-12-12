@@ -158,6 +158,7 @@ private:
     GameServices& g_;
     EnemyDefinition work_;
     std::string selectedId_;
+    std::string revealed_;  // the entity whose folder of the list was opened when it was selected (ui/widgets/FolderList.h)
     bool dirty_ = false;
     EditorHistory history_;
     AnimationSetPtr anim_;
