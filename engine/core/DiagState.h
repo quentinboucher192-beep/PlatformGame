@@ -15,7 +15,7 @@
 
 namespace cosmic::diag {
 
-inline constexpr int kContextSlots = 32;  // 2.143: 24 before (the memory's holders added)
+inline constexpr int kContextSlots = 48;  // 2.143: 24 before (the memory's holders added); 2.143.1: 32 before
 inline constexpr int kLogLines = 48;
 inline constexpr int kInputs = 96;
 

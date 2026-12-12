@@ -76,6 +76,8 @@ public:
     size_t cachedTextures() const { return cache_.size(); }
     size_t cachedBytes() const { return bytes_; }
     size_t cachedSizes() const { return sizes_.size(); }
+    /// 2.143.1 (the reports): the fonts open (one per face and size, each with its glyphs).
+    size_t openFonts() const { return fonts_.size(); }
     uint64_t texturesMade() const { return made_; }
 
 private:

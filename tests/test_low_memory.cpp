@@ -239,6 +239,7 @@ TEST_CASE("low memory: textures and animations nobody holds are released after a
     CHECK(app.init(cfg));
     ResourceManager& res = app.resources();
     res.clearCaches();
+    res.setSmallTextureGrace(-1.0);  // 2.143.1: the small images' own grace apart (checked at the end)
     TexturePtr dust = res.texture("textures/fx/dust.png");
     CHECK(dust != nullptr);
     CHECK(res.textureCount() == 1);
@@ -270,6 +271,14 @@ TEST_CASE("low memory: textures and animations nobody holds are released after a
     TexturePtr back = res.texture("textures/fx/dust.png");
     CHECK(back != nullptr && back->width() > 0);
     CHECK(res.textureCount() == 1);
+    // 2.143.1: a small image (an icon, a tile) nobody holds is kept for the small images' grace (Application: 120 s,
+    // 600 s while memory is not short), not read again from its file each time a screen comes back.
+    res.setSmallTextureGrace(600.0);
+    back.reset();
+    CHECK(res.releaseUnused(5300.0, 60.0) == 0);
+    CHECK(res.textureCount() == 1);
+    CHECK(res.releaseUnused(5801.0, 60.0) == 1);
+    CHECK(res.textureCount() == 0);
     app.shutdown();
 }
 

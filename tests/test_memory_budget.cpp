@@ -10,18 +10,26 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdio>
 #include <cstring>
+#include <filesystem>
 #include <string>
 #include <thread>
 #include <vector>
 
 #include "engine/core/Application.h"
+#include "engine/core/DiagState.h"
+#include "engine/core/Json.h"
+#include "engine/core/Scene.h"
+#include "game/GameServices.h"
+#include "game/online/HttpTransport.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/levels/LevelData.h"
 #include "game/levels/TerrainRenderer.h"
 #include "tests/TestFramework.h"
 
 using namespace cosmic;
+namespace fs = std::filesystem;
 
 namespace {
 
@@ -34,6 +42,24 @@ bool initHeadless(Application& app) {
     cfg.vsync = false;
     return app.init(cfg);
 }
+
+/// Cosmic Online without a server: every request answered « not found ».
+class NoServer final : public IHttpTransport {
+public:
+    HttpResponse perform(const HttpRequest&) override {
+        HttpResponse r;
+        r.status = 404;
+        r.body = R"({"ok":false,"error":{"code":"NOT_FOUND","message":"NOT_FOUND"},"request_id":"t"})";
+        return r;
+    }
+    const char* name() const override { return "fake"; }
+};
+
+/// A screen that draws nothing: the main loop runs (it stops without a scene).
+class Blank final : public Scene {
+public:
+    void render(float) override {}
+};
 
 /// pumpPrefetch() between "frames" until nothing is left (5 s at most).
 bool drain(ResourceManager& res) {
@@ -273,6 +299,173 @@ TEST_CASE("memory budget: the terrain's chunks are baked when drawn, the same im
     ahead.clear();
     CHECK(Texture::liveCount(Texture::Kind::Terrain) == live0);
     app.shutdown();
+}
+
+TEST_CASE("memory budget: in the game a draw never decodes: the image is queued, drawn once a worker read it") {
+    // 2.143.1 (docs/PERFORMANCE.md « Mémoire et chargements »): the game (drawWaits false) never reads a file at a draw.
+    Application app;
+    CHECK(initHeadless(app));
+    ResourceManager& res = app.resources();
+    res.clearCaches();
+    res.setDrawWaits(false);
+    TexturePtr dust = res.texture("textures/fx/dust.png");
+    CHECK(dust != nullptr && !dust->loaded());
+    const uint64_t missed = Texture::missedDraws();
+    CHECK(dust->sdl() == nullptr);  // nothing drawn this frame, nothing read on this thread
+    CHECK(!dust->loaded());
+    CHECK(Texture::missedDraws() == missed + 1);
+    const ResourceManager::Budget b = res.budget();
+    CHECK(b.queued + b.decoding + b.sending + (res.prefetchPending() > 0 ? 1u : 0u) > 0);
+    CHECK(drain(res));
+    CHECK(dust->loaded() && dust->sdl() != nullptr);  // the next frames: drawn
+    CHECK(res.texture("textures/fx/dust.png") == dust);
+    // A sheet's visible boxes: never read at a draw either (the whole frame meanwhile), then the ones read alone.
+    const char* rel = "animations/arena_doors.json";
+    AnimationSetPtr set = res.animation(rel);
+    CHECK(set != nullptr && !set->clips.empty());
+    const AnimationClip& clip = set->clips.begin()->second;
+    const Rect frame = set->frameRect(clip, 0);
+    const Rect early = res.visibleBox(*set, frame);
+    CHECK(early.w == 0.0f && early.h == 0.0f);
+    CHECK(drain(res));
+    const Rect later = res.visibleBox(*set, frame);
+    res.setDrawWaits(true);
+    res.clearCaches();
+    AnimationSetPtr alone = res.animation(rel);
+    const Rect read = res.visibleBox(*alone, alone->frameRect(alone->clips.begin()->second, 0));
+    CHECK(later.x == read.x && later.y == read.y && later.w == read.w && later.h == read.h);
+    app.shutdown();
+}
+
+TEST_CASE("memory budget: a large image goes to the graphics card in pieces, a few each frame, its holders served at the last") {
+    Application app;
+    CHECK(initHeadless(app));
+    ResourceManager& res = app.resources();
+    res.clearCaches();
+    res.setDrawWaits(false);
+    const size_t uploads = res.chunkedUploads(), pieces = res.piecesSent();
+    TexturePtr earth = res.texture("online/earth_day.png", false);  // 2048 × 1024: 8 Mo of pixels
+    CHECK(earth != nullptr && earth->width() == 2048 && earth->height() == 1024);
+    CHECK(earth->sdl() == nullptr);  // queued
+    // One piece per frame with no budget left: never the whole image in one frame.
+    size_t frames = 0;
+    const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+    while (!earth->loaded() && std::chrono::steady_clock::now() < end) {
+        const size_t before = res.piecesSent();
+        res.pumpPrefetch(0.0);
+        CHECK(res.piecesSent() <= before + 1);
+        if (res.piecesSent() > before) ++frames;
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    CHECK(earth->loaded());
+    CHECK(res.chunkedUploads() == uploads + 1);
+    const size_t sent = res.piecesSent() - pieces;
+    CHECK(sent == (8u << 20) / ResourceManager::kPieceBytes);  // 1 Mo each
+    CHECK(frames == sent);
+    CHECK(earth->sdl() != nullptr && res.texture("online/earth_day.png", false) == earth);
+    // The same pixels as read at once (drawWaits: the automated checks).
+    auto pixels = [&](const TexturePtr& t) {
+        Renderer& r = app.renderer();
+        TexturePtr target = r.createTarget(64, 32, false);
+        r.setTarget(target);
+        SDL_SetRenderDrawColor(r.sdl(), 0, 0, 0, 255);
+        SDL_RenderClear(r.sdl());
+        const SDL_FRect src{1000.0f, 500.0f, 64.0f, 32.0f}, dst{0.0f, 0.0f, 64.0f, 32.0f};
+        SDL_RenderTexture(r.sdl(), t->sdl(), &src, &dst);
+        SDL_Surface* sf = SDL_RenderReadPixels(r.sdl(), nullptr);
+        r.setTarget(nullptr);
+        std::vector<uint8_t> out;
+        if (sf) {
+            for (int y = 0; y < sf->h; ++y)
+                out.insert(out.end(), static_cast<uint8_t*>(sf->pixels) + y * sf->pitch, static_cast<uint8_t*>(sf->pixels) + y * sf->pitch + sf->w * 4);
+            SDL_DestroySurface(sf);
+        }
+        return out;
+    };
+    const std::vector<uint8_t> chunked = pixels(earth);
+    earth.reset();
+    res.clearCaches();
+    res.setDrawWaits(true);
+    TexturePtr whole = res.texture("online/earth_day.png", false);
+    CHECK(whole->sdl() != nullptr);
+    const std::vector<uint8_t> direct = pixels(whole);
+    CHECK(!chunked.empty() && chunked == direct);
+    app.shutdown();
+}
+
+TEST_CASE("memory budget: the images of the zone shown are pinned: never released nor given back until the next zone") {
+    Application app;
+    CHECK(initHeadless(app));
+    ResourceManager& res = app.resources();
+    res.clearCaches();
+    Texture::setUseClock(1000);
+    res.prefetchTexture("textures/tiles/basalt.png", true, true);  // the zone's (prefetchAssets)
+    res.pinTexture("textures/fx/smoke.png");                       // a boss's later phase: kept once read
+    CHECK(res.pinnedCount() == 2);
+    CHECK(drain(res));
+    TexturePtr zone = res.texture("textures/tiles/basalt.png");
+    TexturePtr other = res.texture("textures/tiles/basalt.png", false);  // the same file, not pinned (another key)
+    CHECK(zone->loaded() && zone->sdl() && other->sdl());
+    // Held, not drawn for 100 s: the pinned one keeps its pixels, the other gives them back.
+    Texture::setUseClock(1100);
+    CHECK(res.releaseUnused(1100.0, 60.0, 45.0, 0) == 0);
+    CHECK(zone->loaded());
+    CHECK(!other->loaded());
+    // Nobody holds it any more: kept all the same while pinned.
+    const size_t count = res.textureCount();
+    zone.reset();
+    CHECK(res.releaseUnused(1400.0, 60.0, 45.0, 0) == 0);
+    CHECK(res.textureCount() == count);
+    // The next zone: released as any other.
+    res.unpinAll();
+    CHECK(res.pinnedCount() == 0);
+    CHECK(res.releaseUnused(1700.0, 60.0, 45.0, 0) == 1);
+    CHECK(res.textureCount() == count - 1);
+    Texture::setUseClock(0);
+    app.shutdown();
+}
+
+TEST_CASE("memory budget: the report names every holder of memory (images, targets, decoded pixels, heap, online answers)") {
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
+    Application app;
+    AppConfig cfg;
+    cfg.headless = true;
+    cfg.width = 320;
+    cfg.height = 180;
+    cfg.vsync = false;
+    CHECK(app.init(cfg));
+    const fs::path dir = fs::temp_directory_path() / ("cosmic_report_holders_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    {
+        GameServices g(app);
+        g.loadAll();
+        g.online.init(OnlineSettings{}, "http://127.0.0.1:9", std::make_unique<NoServer>(), dir);  // the answers' cache registers
+        app.pushScene(std::make_unique<Blank>());
+        app.runFrames(1);
+        diag::resetState();
+        std::this_thread::sleep_for(std::chrono::milliseconds(1100));  // the context is published about once a second
+        app.runFrames(1);
+        const Json ctx = diag::contextJson();
+        std::string missing;
+        for (const char* k : {"texture_mb", "images_mb", "target_mb", "text_mb", "terrain_mb", "decoded_mb", "decoding", "sound_mb",
+                              "online_cache_mb", "online_cache_entries"})
+            if (!ctx.contains(k)) missing += std::string(k) + " ";
+#if defined(__GLIBC__) || defined(_WIN32)
+        for (const char* k : {"heap_mb", "mem_other_mb"})
+            if (!ctx.contains(k)) missing += std::string(k) + " ";
+#endif
+        if (!missing.empty()) std::fprintf(stderr, "  missing from the report's context: %s\n", missing.c_str());
+        CHECK(missing.empty());
+        CHECK(ctx.value("decoding", std::string()).find("pin=") != std::string::npos);
+        g.online.shutdown();
+    }
+    // Its holder gone: its keys leave the context at the next publication.
+    std::this_thread::sleep_for(std::chrono::milliseconds(1100));
+    app.runFrames(1);
+    CHECK(!diag::contextJson().contains("online_cache_mb"));
+    diag::resetState();
+    app.shutdown();
+    std::error_code ec;
+    fs::remove_all(dir, ec);
 }
 
 TEST_CASE("memory budget: the report names the largest textures, whole ones within the room of a slot") {

@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstring>
 
+#include "engine/core/Perf.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/gameplay/AttackFx.h"
 #include "game/enemies/Enemy.h"
@@ -52,7 +53,10 @@ void GameRenderer::render(Renderer& r, ResourceManager& res, GameWorld& world, c
     if (opt.mapView) r.fillRect({view.origin.x, view.origin.y, static_cast<float>(view.screenW), static_cast<float>(view.screenH)}, bg);
     else r.fillRect({0, 0, static_cast<float>(r.width()), static_cast<float>(r.height())}, bg);
     parallax_.update(0.0f);
-    parallax_.render(r, view, false);
+    {
+        PERF_SCOPE("Rendu : décor de fond");  // 2.143.1: « Rendu » told by its parts (docs/PERFORMANCE.md)
+        parallax_.render(r, view, false);
+    }
 
     // Secret areas fade the foreground decor covering them.
     std::vector<const SecretAreaEntity*> secrets;
@@ -62,6 +66,7 @@ void GameRenderer::render(Renderer& r, ResourceManager& res, GameWorld& world, c
     const Rect vis = view.visibleWorld().expanded(96);
     auto drawLayerEntities = [&](const LevelLayer& layer) {
         if (!layer.visible) return;
+        PERF_SCOPE("Rendu : objets du niveau");
         for (const auto& e : world.entities()) {
             if (e->removed || !e->visible) continue;
             if (e->object().layer != layer.id) continue;
@@ -83,6 +88,7 @@ void GameRenderer::render(Renderer& r, ResourceManager& res, GameWorld& world, c
     auto drawActors = [&]() {
         if (actorsDrawn) return;
         actorsDrawn = true;
+        PERF_SCOPE("Rendu : personnages et tirs");
         world.particles().render(r, false, view.visibleWorld());
         for (const auto& e : world.enemies())
             if (e->box.expanded(64).intersects(vis)) {
@@ -104,7 +110,10 @@ void GameRenderer::render(Renderer& r, ResourceManager& res, GameWorld& world, c
 
     for (const auto& layer : lvl.layers) {
         if (layer.foreground) drawActors();
-        if (layer.visible) terrain_.render(r, layer.id);
+        if (layer.visible) {
+            PERF_SCOPE("Rendu : terrain");
+            terrain_.render(r, layer.id);
+        }
         drawLayerEntities(layer);
     }
     drawActors();
@@ -129,6 +138,7 @@ void GameRenderer::render(Renderer& r, ResourceManager& res, GameWorld& world, c
         // A guardian that swallows the light (Nyxara, 2.19): the arena darkens from its phase.
         if (const Enemy* b = world.activeBoss(); b && b->alive() && b->def().darkPhase > 0 && b->phaseIndex() + 1 >= b->def().darkPhase)
             ambient = Color::lerp(ambient, Color{6, 4, 14, 255}, 0.6f);
+        PERF_SCOPE("Rendu : lumières");
         lights_.apply(r, view, ambient);
     }
 

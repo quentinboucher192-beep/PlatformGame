@@ -20,6 +20,19 @@ std::optional<std::vector<uint8_t>> readBinary(const fs::path& path);
 bool writeTextAtomic(const fs::path& path, const std::string& content);
 bool writeBinary(const fs::path& path, const std::vector<uint8_t>& data);
 
+/// 2.143.1 (docs/PERFORMANCE.md « Écritures sans à-coup »): the saves (SaveFile), the settings and the small files of
+/// Cosmic Online written by a thread of their own instead of the main thread (a PC whose antivirus reads each file
+/// written spent 120 to 1 700 ms of a frame there), still through a temporary file then a rename. The last content asked
+/// for a file wins (an older one not written yet is dropped); readText / readBinary / loadJson of a file waiting read
+/// that content. Only once setWriteBehind(true) (the game, not the checks nor the tests) and from the main thread;
+/// else written at once. Returns false only when written at once and it failed.
+bool writeTextAtomicSoon(const fs::path& path, std::string content);
+void setWriteBehind(bool on);
+bool writeBehind();
+/// Every write asked for done (the end of the game; tests). Returns how many were waiting.
+size_t flushWrites();
+size_t pendingWrites();
+
 /// Parses a JSON file. Logs and returns nullopt on I/O or syntax errors.
 std::optional<Json> loadJson(const fs::path& path);
 /// The same for a file that may normally be absent (an optional part of a catalogue): nullopt, without a word in the

@@ -471,8 +471,7 @@ void AchievementBook::fromJson(const Json& j) {
 
 void AchievementBook::load() {
     if (file_.empty()) file_ = Paths::savesDir() / "achievements.json";
-    std::error_code ec;
-    if (!fs::exists(file_, ec)) return;
+    if (!FileUtil::exists(file_)) return;  // 2.143.1: a write still waiting counts (writeTextAtomicSoon)
     if (auto j = FileUtil::loadJson(file_)) fromJson(*j);
 }
 
@@ -480,7 +479,7 @@ bool AchievementBook::save() const {
     if (file_.empty()) return false;
     std::error_code ec;
     fs::create_directories(file_.parent_path(), ec);
-    return FileUtil::writeTextAtomic(file_, toJson().dump(1));
+    return FileUtil::writeTextAtomicSoon(file_, toJson().dump(1));  // 2.143.1: never in the frame of the unlock
 }
 
 // ---------------------------------------------------------------- profile badges

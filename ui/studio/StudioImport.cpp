@@ -91,6 +91,7 @@ PixelImage Studio::renderRing(const CreationLook& look, int side) { return rende
 PixelImage Studio::renderFrameImage(const std::string& catalogLook, const CreationLook* look, int side) {
     Renderer& r = g_.app.renderer();
     PixelImage out(side, side);
+    ResourceManager::DrawWaitScope complete(g_.app.resources());  // 2.143.1: read back once: every image there
     TexturePtr target = r.createTarget(side, side, false);
     if (!target) return out;
     SDL_Rect saved{};

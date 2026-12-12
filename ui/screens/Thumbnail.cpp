@@ -24,6 +24,7 @@ std::shared_ptr<SDL_Surface> renderLevelThumbnailSurface(GameServices& g, const 
     if (!assetRoot.empty()) res.pushMount(Paths::fromUtf8(assetRoot));
     std::shared_ptr<SDL_Surface> out;
     {
+        ResourceManager::DrawWaitScope complete(res);  // 2.143.1: read back once: every image there
         WorldServices ws{res, g.app.audio(), g.content, nullptr, 0.0f, 1.0f};
         GameWorld world(ws, WorldMode::Editor);
         world.load(level);

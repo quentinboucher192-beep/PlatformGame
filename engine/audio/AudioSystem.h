@@ -6,7 +6,10 @@
 #include <functional>
 #include <future>
 #include <memory>
+#include <mutex>
+#include <optional>
 #include <string>
+#include <thread>
 #include <unordered_map>
 #include <vector>
 
@@ -49,6 +52,11 @@ public:
     bool musicEnded() const;
     /// Length of a sound file in ms (loaded and cached; 0 if unknown or no audio device).
     int64_t fileDurationMs(const std::string& path);
+    /// 2.143.1: the same, never waiting: the file read by a worker (one at a time; nothing kept but its length), -1 until
+    /// it is known (a list of musics fills in without a frame read whole on the main thread).
+    int64_t fileDurationMsAsync(const std::string& path);
+    /// 2.143.1: a music (or an ambience) asked for is read by a worker; the one playing goes on until it is there.
+    bool musicLoading() const { return pendingMusic_.has_value(); }
     /// Called with the file path of each music or ambience that starts (the collection).
     std::function<void(const std::string&)> onMusicStarted;
     void stopMusic(int fadeMs = 800);
@@ -109,6 +117,29 @@ private:
     };
     MIX_Track* acquireEffectTrack();
     void applyMusicGain();
+    // 2.143.1: a music or an ambience whose file a worker reads (prefetch), started by pumpPrefetch() once it is there.
+    struct PendingPlay {
+        std::string path;
+        int fadeMs = 0;
+        bool loop = true;
+    };
+    std::optional<PendingPlay> pendingMusic_, pendingAmbience_;
+    // 2.143.1: a world built by a worker (a raid's simulation, a replay's loading) asks for its music there: the
+    // request is handed to the thread that called init() (pumpPrefetch), never played from the worker.
+    struct Handed {
+        enum class Kind : uint8_t { Music, Ambience, StopMusic, StopAmbience } kind = Kind::Music;
+        PendingPlay play;
+    };
+    std::thread::id owner_;
+    std::mutex handedMutex_;
+    std::vector<Handed> handed_;
+    bool offThread() const { return owner_ != std::thread::id{} && std::this_thread::get_id() != owner_; }
+    void hand(Handed h);
+    void startMusic(const std::string& path, int fadeMs, bool loop);
+    void startAmbience(const std::string& path, int fadeMs);
+    bool cached(const std::string& path) const { return cache_.count(path) > 0; }
+    std::unordered_map<std::string, std::future<int64_t>> durationJobs_;
+    std::unordered_map<std::string, int64_t> durations_;
     void keep(const std::string& path, MIX_Audio* a, bool predecode);  // in the cache, its weight counted
     struct Loading {
         std::string path;

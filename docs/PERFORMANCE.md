@@ -184,6 +184,76 @@ sur un portable) que lorsqu'elle est dessinée :
 Les planches géantes des gigaboss (jusqu'à 3840 × 2560) ne sont pas réduites : elles sont dessinées plus grandes que
 leurs pixels, et leurs boîtes de touche (`assets/hitparts/`) sont comptées en pixels de leurs images.
 
+### Jamais de lecture au moment du dessin (2.143.1)
+
+Un rapport d'un portable (i5-1235U, carte graphique intégrée, 7,8 Go, écran 4K) montrait des images de 0,3 à 4,5 s
+dans « Rendu » qu'aucune action n'expliquait, et 860 Mo de mémoire engagée que rien ne comptait. Depuis 2.143.1 :
+
+* **Le dessin n'attend plus rien** : dans le jeu, une image dessinée avant d'avoir ses pixels ne les lit pas. Elle est
+  mise en tête de la file des fils de décodage, rien n'est dessiné à sa place pendant une ou deux images, puis elle
+  apparaît (`ResourceManager::setDrawWaits(false)`, `givePixels`). Les **boîtes visibles** d'une planche
+  (`visibleBox` : barres des boss, flèches, art des statistiques) aussi : le cadre entier en attendant, lu par un fil
+  avec la planche. Avant, une planche de boss de 4096 × 1792 était lue et copiée au milieu du dessin, sans action
+  pour le dire. Les vérifications automatiques (`--headless`), les tests et ce qui est dessiné une seule fois puis
+  gardé (aperçus de niveaux, images du Studio, art des statistiques : `ResourceManager::DrawWaitScope`) attendent
+  leurs pixels comme avant : leurs images sont exactes à leur image près.
+* **Les grandes images partent en morceaux** : une image d'au moins 4 Mo de pixels est convertie par son fil au
+  format de la carte graphique, puis envoyée par bandes de lignes d'1 Mo, toujours dans le budget de **3 ms par
+  image** (`sendPiece`) ; ses détenteurs la reçoivent avec le dernier morceau. Les mondes construits par un fil (un
+  raid simulé, un replay) reçoivent leurs images sans pixels, comme le fil principal, au lieu de toutes les décoder
+  d'un coup.
+* **La zone montrée est épinglée** (`prefetchTexture(…, pin)`, `pinTexture`) : ses images, celles des phases à venir
+  de ses boss une fois lues, Nova et sa combinaison, les tirs, les effets, les icônes de l'interface, la minicarte et
+  les contributions du raid (`prefetchRuntime`) ne sont ni libérées ni rendues à la mémoire avant la zone suivante
+  (`unpinAll`). Une vue sur un autre groupe (spectateur, raid simulé) précharge et épingle la sienne.
+* **Moins de va-et-vient** quand la mémoire ne manque pas (moins de 85 % occupée et plus de 1,5 Go libres) : une image
+  que plus personne ne tient reste **180 s** (au lieu de 60), une petite image (icône, tuile : 256 Ko au plus)
+  **600 s**, une image tenue mais non dessinée rend ses pixels après **180 s** ; mémoire courte ou textures lourdes,
+  les anciens délais. Après une libération, le tas est rendu au système par une tâche de fond (`malloc_trim` sous
+  Linux, `HeapCompact` sous Windows, au plus toutes les 20 s), et sous Linux les blocs d'1 Mo ou plus sont pris
+  directement au système (`M_MMAP_THRESHOLD`) : ils lui reviennent dès qu'ils sont libérés.
+* **Le son** : une musique ou une ambiance qui n'est pas en mémoire est lue par une tâche de fond ; celle qui joue
+  continue jusque-là. La durée des musiques de **Collection › Musiques** est lue de même, une à la fois. Une musique
+  demandée par un monde construit hors du fil principal est jouée par le fil principal.
+
+**Ce qu'un rapport compte maintenant** (le contexte ; dans le journal, à chaque changement d'écran et à la fin de la
+session : « Mémoire (écran) : engagée…, tas…, textures…, pixels décodés…, sons…, libre… » suivi des détenteurs
+enregistrés, par exemple `raid_sim_mb 7 (7)`) :
+
+| Clé | Ce qu'elle compte |
+|---|---|
+| `texture_mb`, `textures_waiting`, `top_textures` | les images des caches, celles sans leurs pixels, les plus grosses |
+| `images_mb` | toutes les images sur la carte graphique, celles des écrans (aperçus…) comprises |
+| `target_mb` | les surfaces où l'on dessine (lumières, transitions, captures) |
+| `terrain_mb`, `text_mb`, `sound_mb` | le terrain cuit, les textes, les sons |
+| `decoded_mb` | les pixels décodés pas encore envoyés, et les boîtes visibles gardées |
+| `decoding` | les images en file, en cours de décodage, en cours d'envoi ; les épinglées ; les polices ouvertes |
+| `heap_mb` | le tas : utilisé / gardé par le jeu (`mallinfo2`, `HeapSummary`) |
+| `online_cache_mb`, `online_cache_entries` | les réponses de Cosmic Online gardées en mémoire (24 Mo au plus) |
+| `raid_sim_mb`, `raid_sim_groups` | les mondes d'un raid simulé (le tas pris à leur construction), ses groupes |
+| `mem_other_mb` | l'engagée moins le tas et les images : pilote graphique, code, piles des fils, logiciels injectés |
+| `screen` | le bureau (pixels, échelle) et les pixels de la fenêtre, que chaque image remplit |
+
+**Mesures** (Linux, `--headless`, rendu logiciel `SDL_RENDER_DRIVER=software` : les images y sont dans la mémoire du
+jeu ; pic de la mémoire résidente, puis la ligne « Mémoire (fin de la session) » de 2.143.1) :
+
+| Session | 2.142.2 | 2.143.1 | Tas utilisé / gardé | Images |
+|---|---|---|---|---|
+| `--raid-sim 56:1 --frames 1200` | 213 Mo | 202 Mo | 111 / 122 Mo (`raid_sim_mb` 7 Mo, 7 groupes) | 11 Mo |
+| `--admin --frames 600` | 178 Mo | 171 Mo | 89 / 94 Mo | 6 Mo |
+| `--collection 0 --frames 600` (Vestiaire) | 198 Mo | 198 Mo | 115 / 125 Mo | 31 Mo |
+| `--collection 2 --frames 600` (Musiques) | 173 Mo | 172 Mo | 90 / 100 Mo | 7 Mo |
+| `--collection 3 --frames 600` (Galerie) | 413 Mo | 407 Mo | 304 / 315 Mo | 219 Mo |
+
+Le jeu lui-même (tas et images) reste sous 0,5 Go sur ces écrans : les 860 Mo non comptés du rapport sont hors de
+ce qu'il alloue (pilote graphique, code chargé, logiciels injectés), ce que `mem_other_mb` dira au prochain
+rapport. Avec le rendu OpenGL de Mesa llvmpipe (sans carte graphique, `SDL_VIDEODRIVER=offscreen`), les onglets Vestiaire, Route
+des étoiles, Musiques et Galerie de **Collection** font grossir la mémoire du pilote de plusieurs Mo par image
+(2 Go en 600 images, dans `SDL_RenderPresent`, avant comme après 2.143.1) ; pas avec le rendu logiciel : à mesurer
+sous Windows avant d'en conclure quoi que ce soit.
+
+Les tests : `build/bin/cosmic_tests "memory budget"` (`tests/test_memory_budget.cpp`).
+
 ## Les symboles
 
 Une pile n'est utile que si elle nomme les fonctions.
@@ -244,6 +314,51 @@ rapports sur un PC à carte graphique intégrée et peu de mémoire) :
   les demande pendant la lecture attend qu'elle finisse : jamais de liste à moitié lue.
 
 Les tests : `build/bin/cosmic_tests "screen loading"` (`tests/test_screen_loading.cpp`).
+
+### Entrer dans un raid
+
+« Simuler un raid complet » construisait les mondes des sept groupes dans l'image qui ouvrait l'écran (421 ms mesurées
+sur un portable). Depuis 2.143.1, un fil les construit derrière la carte d'attente (« Préparation des mondes du
+raid… », « Quitter le test » reste possible) ; la simulation est la même, construite de la même façon, et son premier
+pas vient quand elle est prête. Un test relayé (son lien l'attend) et les vérifications automatiques la construisent
+comme avant. Les images de la zone montrée sont préchargées et épinglées (voir « Mémoire et chargements »).
+
+### Écritures sans à-coup
+
+Un rapport montrait **ADMINISTRATION** figée 1,7 s par l'écriture d'une réponse du serveur, et 156 écritures de
+fichiers par le fil principal (120 à 185 ms chacune sur un PC dont l'antivirus lit chaque fichier écrit). Depuis
+2.143.1 :
+
+* **Les réponses gardées** de Cosmic Online (`game/online/OnlineCache.cpp`) sont écrites par un fil à elles, dans
+  l'ordre, le dossier élagué de temps en temps ; elles restent en mémoire (24 Mo au plus) et se relisent comme avant.
+* **Les sauvegardes** (`SaveFile` : paramètres, progression, records, statistiques…), les succès, la collection et les
+  petits fichiers de Cosmic Online sont écrits par un fil d'écriture (`FileUtil::writeTextAtomicSoon`), toujours par un
+  fichier temporaire puis un renommage. Le dernier contenu demandé pour un fichier gagne ; un fichier qui attend son
+  écriture se relit tel quel (`readText`, `loadJson`, `exists`) ; tout est écrit avant que le jeu se ferme.
+  Les vérifications automatiques et les tests écrivent tout de suite.
+* **ADMINISTRATION** dit en bas de l'écran ce qui attend encore (« Enregistrement sur le disque : 3 fichiers en
+  attente »).
+* **Le JSON des réponses** est lu par le fil du réseau ; le fil principal n'en prend que les parties.
+* **Collection › Galerie** : « Enregistrer en image (PNG) » lit, empile et écrit les calques par une tâche de fond
+  (« Enregistrement de l'image… » sur le bouton).
+
+Les tests : `build/bin/cosmic_tests "main thread writes"` (`tests/test_main_thread_writes.cpp`).
+
+### « Rendu » en détail
+
+Les rapports nomment les parties d'une image : « Rendu : décor de fond », « Rendu : terrain », « Rendu : objets du
+niveau », « Rendu : personnages et tirs », « Rendu : lumières », « Rendu : interface du niveau », « Rendu d'un texte »,
+« Ouverture d'une police », « Lecture des boîtes visibles d'une planche », « En ligne : lecture d'une réponse »,
+« Menu principal : décor animé », « Menu principal : boutons ». L'affichage à l'écran (`SDL_RenderPresent`) a sa
+propre phase.
+
+**Plein écran sur un écran 4K** : le plein écran du jeu est une fenêtre sans bord à la définition du bureau, en pixels
+réels (SDL3 déclare le jeu « per-monitor v2 » sous Windows) ; la taille de fenêtre des paramètres ne sert qu'en
+fenêtre. Dans un rapport, `window=` (clé `settings`) est la taille **réellement dessinée** : `fullscreen=1
+window=1920x1080` veut dire que le bureau de cet écran était en 1920 × 1080, et que l'écran agrandissait lui-même
+l'image. Un bureau en 3840 × 2160 (à 200 %) fait dessiner 8,3 millions de pixels par image, quatre fois plus, avec
+l'interface à l'échelle 2 : le même aspect, quatre fois le remplissage pour une carte graphique intégrée. La clé
+`screen` des rapports (bureau, échelle, pixels de la fenêtre) le dit maintenant.
 
 ## Blocages
 

@@ -200,8 +200,7 @@ std::vector<const CosmeticItem*> challengeRewardsFor(const CosmeticCatalog& cata
 
 void CollectionBook::load() {
     if (file_.empty()) file_ = Paths::savesDir() / "collection.json";
-    std::error_code ec;
-    existed_ = fs::exists(file_, ec);
+    existed_ = FileUtil::exists(file_);  // 2.143.1: a write still waiting counts (writeTextAtomicSoon)
     if (!existed_) return;
     if (auto j = FileUtil::loadJson(file_)) fromJson(*j);
 }
@@ -210,7 +209,7 @@ bool CollectionBook::save() const {
     if (file_.empty()) return false;
     std::error_code ec;
     fs::create_directories(file_.parent_path(), ec);
-    return FileUtil::writeTextAtomic(file_, toJson().dump(1));
+    return FileUtil::writeTextAtomicSoon(file_, toJson().dump(1));  // 2.143.1: never in the frame of the unlock
 }
 
 const CosmeticItem* CollectionBook::equipped(const CosmeticCatalog& catalog, const std::string& category,

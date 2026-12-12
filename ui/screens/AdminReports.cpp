@@ -240,6 +240,18 @@ const char* contextLabel(const std::string& k) {
         {"mem_working_mb", "Mémoire de travail (Mo)"},
         {"mem_commit_mb", "Mémoire engagée (Mo)"},
         {"mem_free_mb", "Mémoire libre de l'ordinateur (Mo)"},
+        // 2.143.1: every holder of memory (docs/PERFORMANCE.md « Mémoire et chargements »).
+        {"images_mb", "Images sur la carte graphique (Mo)"},
+        {"target_mb", "Surfaces de dessin (Mo)"},
+        {"decoded_mb", "Pixels décodés en attente et boîtes visibles (Mo)"},
+        {"decoding", "Images en lecture (file + en cours + envoi)"},
+        {"heap_mb", "Tas : utilisé / gardé (Mo)"},
+        {"online_cache_mb", "Réponses en ligne gardées (Mo)"},
+        {"online_cache_entries", "Réponses en ligne gardées"},
+        {"raid_sim_mb", "Mondes du raid simulé (Mo, à leur construction)"},
+        {"raid_sim_groups", "Groupes du raid simulé"},
+        {"mem_other_mb", "Mémoire engagée non détaillée (Mo)"},
+        {"screen", "Écran (bureau, échelle, pixels de la fenêtre)"},
     };
     for (const auto& [key, label] : kNames)
         if (k == key) return label;

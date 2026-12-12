@@ -7,6 +7,7 @@
 
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
+#include "engine/core/Perf.h"
 #include "engine/rendering/GlyphCheck.h"
 
 namespace cosmic {
@@ -48,6 +49,7 @@ TTF_Font* TextRenderer::font(FontFace face, int px) {
     auto it = fonts_.find(key);
     if (it != fonts_.end()) return it->second;
     const std::string& file = files_[static_cast<int>(face)];
+    PERF_SCOPE("Ouverture d'une police");  // 2.143.1: a face at a new size
     TTF_Font* f = TTF_OpenFont(file.c_str(), static_cast<float>(px));
     if (!f && face != FontFace::Body) {
         f = TTF_OpenFont(files_[static_cast<int>(FontFace::Body)].c_str(), static_cast<float>(px));
@@ -83,6 +85,7 @@ const TextRenderer::Cached* TextRenderer::get(std::string_view text, FontFace fa
     TTF_Font* f = font(face, px);
     if (!f) return nullptr;
     SDL_Color white{255, 255, 255, 255};
+    PERF_SCOPE("Rendu d'un texte");  // 2.143.1: a text drawn for the first time (its texture made)
     SDL_Surface* s = wrap > 0 ? TTF_RenderText_Blended_Wrapped(f, text.data(), text.size(), white, wrap)
                               : TTF_RenderText_Blended(f, text.data(), text.size(), white);
     if (!s) return nullptr;

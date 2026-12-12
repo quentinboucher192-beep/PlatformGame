@@ -48,6 +48,11 @@ WorldAssets levelAssets(const ContentDatabase& content, ResourceManager& res, co
     }
     for (const std::string& s : sheets) skip.erase(s);  // also the sheet of a phase read now
     WorldAssets out;
+    for (const std::string& a : later)
+        if (auto j = res.json(a)) {
+            const std::string sheet = jstr(*j, "texture");
+            if (!sheet.empty() && !sheets.count(sheet)) out.laterSheets.push_back(sheet);
+        }
     for (const std::string& a : deps.assets) {
         if (skip.count(a) || later.count(a)) continue;
         if (a.rfind("animations/", 0) == 0 && endsWith(a, ".json")) out.animations.push_back(a);
@@ -58,9 +63,20 @@ WorldAssets levelAssets(const ContentDatabase& content, ResourceManager& res, co
 }
 
 void prefetchAssets(ResourceManager& res, const WorldAssets& assets) {
-    for (const std::string& a : assets.animations) res.prefetchAnimation(a);
-    for (const std::string& t : assets.textures) res.prefetchTexture(t);
+    for (const std::string& a : assets.animations) res.prefetchAnimation(a, true);
+    for (const std::string& t : assets.textures) res.prefetchTexture(t, true, true);
     for (const std::string& s : assets.sounds) res.prefetchSound(s);
+    for (const std::string& t : assets.laterSheets) res.pinTexture(t);
+}
+
+void prefetchRuntime(ResourceManager& res, const std::vector<std::string>& extra) {
+    for (const std::string& a : DependencyCollector::coreRuntimeAssets()) {
+        if (a.rfind("animations/", 0) == 0 && endsWith(a, ".json")) res.prefetchAnimation(a, true);
+        else if (endsWith(a, ".png")) res.prefetchTexture(a, true, true);
+    }
+    for (const char* t : {"ui/raids/minimap.png", "ui/raids/contrib.png"}) res.prefetchTexture(t, true, true);
+    res.prefetchTexture("ui/gravity_arrow.png", false, true);  // drawn smooth (RaidMarkArt)
+    for (const std::string& t : extra) res.prefetchTexture(t, true, true);
 }
 
 void prefetchNextPhases(ResourceManager& res, const GameWorld& world, std::set<std::string>& asked) {
@@ -69,7 +85,7 @@ void prefetchNextPhases(ResourceManager& res, const GameWorld& world, std::set<s
         const EnemyDefinition& d = e->def();
         const size_t next = static_cast<size_t>(std::max(0, e->phaseIndex() + 1));
         if (!d.isBoss || next >= d.phases.size() || d.phases[next].animation.empty() || !d.assetRoot.empty()) continue;
-        if (asked.insert(d.phases[next].animation).second) res.prefetchAnimation(d.phases[next].animation);
+        if (asked.insert(d.phases[next].animation).second) res.prefetchAnimation(d.phases[next].animation, true);
     }
 }
 

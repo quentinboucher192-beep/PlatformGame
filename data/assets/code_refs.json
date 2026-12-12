@@ -1219,6 +1219,7 @@
    "ui/widgets/Glyphs.cpp": 1
   },
   "ui/gravity_arrow.png": {
+   "game/content/WorldAssets.cpp": 1,
    "ui/screens/RaidMarkArt.cpp": 1
   },
   "ui/icons_hud.png": {
@@ -1268,6 +1269,7 @@
    "ui/widgets/AsterionFigure.cpp": 1
   },
   "ui/raids/contrib.png": {
+   "game/content/WorldAssets.cpp": 1,
    "ui/online/ContribTable.cpp": 1,
    "ui/online/RaidHud.cpp": 1
   },
@@ -1290,6 +1292,7 @@
    "ui/online/RaidHud.cpp": 1
   },
   "ui/raids/minimap.png": {
+   "game/content/WorldAssets.cpp": 1,
    "ui/online/RaidHud.cpp": 1
   },
   "ui/report_icons.png": {

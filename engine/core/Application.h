@@ -2,6 +2,7 @@
 
 #include <SDL3/SDL.h>
 
+#include <atomic>
 #include <functional>
 #include <memory>
 #include <string>
@@ -169,6 +170,24 @@ private:
     static constexpr double kTextureGrace = 60.0, kShortTextureGrace = 10.0;
     /// 2.143: an image still held but not drawn for this long gives its pixels back (ResourceManager::releaseUnused).
     static constexpr double kIdlePixels = 45.0, kShortIdlePixels = 15.0;
+    /// 2.143.1: the computer has memory to spare (less than kLowMemoryLoad % in use and kLowMemoryFree free): the images
+    /// are kept longer (no read again a minute later), the small ones longest.
+    bool lowMemory_ = true;
+    static constexpr int kLowMemoryLoad = 85;
+    static constexpr uint64_t kLowMemoryFree = 1536ull << 20;
+    static constexpr double kRoomyTextureGrace = 180.0, kRoomyIdlePixels = 180.0;
+    static constexpr double kSmallTextureGrace = 120.0, kRoomySmallTextureGrace = 600.0;
+    /// 2.143.1: the heap's free memory given back to the system (sysinfo::trimHeap, by a worker): at most this often,
+    /// when the heap keeps at least kTrimFreeBytes it does not use.
+    double trimAt_ = 0.0;
+    static constexpr double kTrimEverySeconds = 20.0;
+    static constexpr uint64_t kTrimFreeBytes = 48ull << 20;
+    std::shared_ptr<std::atomic<bool>> trimming_ = std::make_shared<std::atomic<bool>>(false);
+    void trimHeapSoon();
+public:
+    /// 2.143.1: a line of the log telling where the memory is (at each screen switch: the reports keep the last lines).
+    void logMemory(const char* where);
+private:
     /// 2.143: about this many milliseconds per frame giving prefetched images to the graphics card (at least one).
     static constexpr double kPrefetchMsPerFrame = 3.0;
     static constexpr uint64_t kHeavyTextureBytes = 512ull << 20;

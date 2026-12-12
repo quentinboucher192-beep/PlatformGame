@@ -153,6 +153,14 @@ void OnlineClient::run() {
             response.errorMessage = "annulée";
         } else {
             response = performGuarded(*transport_, job.request);
+            // 2.143.1: a JSON answer read here (an ADMINISTRATION's list can weigh megabytes), not on the main thread.
+            if (!response.networkFailure() && !response.body.empty() && response.body.front() == '{') {
+                try {
+                    response.parsed = std::make_shared<Json>(Json::parse(response.body, nullptr, false));
+                } catch (...) {  // out of memory: read by the main thread as before
+                    response.parsed.reset();
+                }
+            }
         }
         std::lock_guard<std::mutex> lock(mutex_);
         if (job.request.cancel->load() && response.error == NetError::None) {

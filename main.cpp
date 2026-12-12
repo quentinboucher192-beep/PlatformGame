@@ -130,6 +130,7 @@
 #include <string>
 #include <vector>
 
+#include "engine/core/SystemStats.h"
 #include "engine/core/Application.h"
 #include "engine/core/DiagState.h"
 #include "engine/core/Diagnostics.h"
@@ -466,6 +467,8 @@ int sealFromCommandLine(const std::string& folder) {
 }  // namespace
 
 int main(int argc, char** argv) {
+    // 2.143.1 (docs/PERFORMANCE.md « Mémoire et chargements »): a block of 1 Mo or more returned to the system when freed.
+    sysinfo::tuneHeap();
     std::vector<std::string> args(argv + 1, argv + argc);
     auto has = [&](const char* f) {
         for (const auto& a : args)
@@ -614,6 +617,9 @@ int main(int argc, char** argv) {
         diag::setContext("sim_version", static_cast<int64_t>(kSimulationVersion));
         diag::setContext("ranking_generation", static_cast<int64_t>(kRankingGeneration));
     }
+    // 2.143.1 (docs/PERFORMANCE.md « Écritures sans à-coup »): the saves written by a thread of their own in the game (the
+    // automated checks write them at once).
+    FileUtil::setWriteBehind(!cfg.headless);
     GameServices game(app);
     game.loadAll();
     // 2.74 (phase 6): the generated sheets some cosmetics draw (« Supernova d'Asterion », « Cœur d'Asterion »); lot D of
@@ -1194,6 +1200,7 @@ int main(int argc, char** argv) {
     // « Retour » from a screen that replaced the main menu never closes the game.
     app.setRootScene([&game] { return makeMainMenu(game); });
     app.run();
+    app.logMemory("fin de la session");  // 2.143.1: where the memory was at the end (the reports keep the log)
     game.playStats.flush();  // 2.54: the statistics written by their worker, before the game closes
     game.progression.save();
     game.records.save();
@@ -1201,6 +1208,8 @@ int main(int argc, char** argv) {
     // ADMINISTRATION › TAS: every training stopped, every lease given back (others see the pairs free at once).
     game.tasTraining.shutdown();
     game.online.shutdown();
+    // 2.143.1: the saves asked of the writing thread written before the game closes (FileUtil::writeTextAtomicSoon).
+    if (const size_t n = FileUtil::flushWrites()) Log::info("Écritures en attente terminées : {}", n);
     // The watchdog stopped, a « lenteur » report when the session had stalls (a real window only),
     // this session's marker removed: a clean end.
     diag::finish(!cfg.headless);

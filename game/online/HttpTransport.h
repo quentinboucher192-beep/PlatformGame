@@ -10,6 +10,8 @@
 #include <utility>
 #include <vector>
 
+#include "engine/core/Json.h"
+
 namespace cosmic {
 
 /// Network failure (no HTTP status could be obtained). `Disk`: the file of a download written to disk
@@ -55,6 +57,9 @@ struct HttpResponse {
     /// and its size.
     std::filesystem::path file;
     uint64_t fileBytes = 0;
+    /// 2.143.1: a JSON body read by the network thread (OnlineClient), never on the main thread where the answer is
+    /// handled; parseApiResponse takes its parts from it. nullptr: not JSON (or not read there).
+    std::shared_ptr<Json> parsed;
     bool networkFailure() const { return error != NetError::None; }
     std::string header(const std::string& lowerName) const {
         auto it = headers.find(lowerName);

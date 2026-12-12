@@ -17,6 +17,9 @@
 #else
 #include <fcntl.h>
 #include <unistd.h>
+#if defined(__GLIBC__)
+#include <malloc.h>
+#endif
 #endif
 
 #if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
@@ -106,6 +109,59 @@ Memory memory() {
     }
 #endif
     return m;
+}
+
+#ifdef _WIN32
+namespace {
+// HeapSummary (Windows 10 and later), looked up at run time: its declaration depends on the SDK.
+struct HeapSummaryData {
+    DWORD cb;
+    SIZE_T cbAllocated, cbCommitted, cbReserved, cbMaxReserve;
+};
+using HeapSummaryFn = BOOL(WINAPI*)(HANDLE, DWORD, HeapSummaryData*);
+HeapSummaryFn heapSummaryFn() {
+    static HeapSummaryFn fn = reinterpret_cast<HeapSummaryFn>(reinterpret_cast<void*>(GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "HeapSummary")));
+    return fn;
+}
+}  // namespace
+#endif
+
+Heap heap() {
+    Heap h;
+#ifdef _WIN32
+    if (HeapSummaryFn fn = heapSummaryFn()) {
+        HeapSummaryData d{};
+        d.cb = sizeof d;
+        if (fn(GetProcessHeap(), 0, &d)) {
+            h.used = d.cbAllocated;
+            h.committed = d.cbCommitted;
+            h.valid = true;
+        }
+    }
+#elif defined(__GLIBC__)
+    const struct mallinfo2 mi = mallinfo2();
+    h.used = static_cast<uint64_t>(mi.uordblks) + static_cast<uint64_t>(mi.hblkhd);
+    h.committed = static_cast<uint64_t>(mi.arena) + static_cast<uint64_t>(mi.hblkhd);
+    h.valid = true;
+#endif
+    return h;
+}
+
+bool trimHeap() {
+#ifdef _WIN32
+    return HeapCompact(GetProcessHeap(), 0) != 0 || GetLastError() == NO_ERROR;
+#elif defined(__GLIBC__)
+    malloc_trim(0);
+    return true;
+#else
+    return false;
+#endif
+}
+
+void tuneHeap() {
+#if defined(__GLIBC__)
+    mallopt(M_MMAP_THRESHOLD, 1 << 20);
+#endif
 }
 
 std::string bytesText(uint64_t b) {

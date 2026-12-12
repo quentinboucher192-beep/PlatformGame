@@ -33,6 +33,7 @@
 #include <string>
 #include <vector>
 
+#include "engine/core/BackgroundWrites.h"
 #include "engine/core/I18n.h"
 #include "game/levels/LevelTimer.h"
 #include "game/GameServices.h"
@@ -1601,7 +1602,19 @@ private:
 
     void drawStatus() {
         UIContext& ui = g_.ui;
-        if (status_.empty() || ui.time() - statusT_ > 6.0f) return;
+        // 2.143.1 (docs/PERFORMANCE.md « Écritures sans à-coup »): the answers kept on disk and the saves are written by
+        // threads of their own, never in a frame of this screen: while some wait (more than a moment), said here.
+        const size_t writing = backgroundwrites::pending();
+        if (writing == 0) writingSince_ = -1.0f;
+        else if (writingSince_ < 0.0f) writingSince_ = ui.time();
+        if (status_.empty() || ui.time() - statusT_ > 6.0f) {
+            if (writing == 0 || ui.time() - writingSince_ < 0.4f) return;
+            const std::string line = "Enregistrement sur le disque : " + std::to_string(writing) + (writing > 1 ? " fichiers en attente" : " fichier en attente");
+            const float fs = ui.fitFont(line, FontFace::Body, 15, W_);
+            ui.label(ui.elide(line, FontFace::Body, fs, W_), {ui.screenW() * 0.5f, ui.screenH() - ui.s(34)}, fs, ui.theme().textDim, Align::Center,
+                     FontFace::Body, VAlign::Middle);
+            return;
+        }
         float y = ui.screenH() - ui.s(34);
         float room = W_;
         float fs = ui.fitFont(status_, FontFace::Bold, 17, room);
@@ -1610,6 +1623,7 @@ private:
     }
 
     GameServices& g_;
+    float writingSince_ = -1.0f;  // 2.143.1: since when files wait for their writing thread (drawStatus)
     OnlineUi ui_;
     AdminCalendar calendar_;  // « Calendrier des défis » (2.42)
     AdminBackups backups_;    // « Sauvegardes » (2.43)

@@ -157,7 +157,7 @@ bool NewBadges::save() const {
     if (file_.empty()) return false;
     Json j = {{"format", "cosmic.new_badges"}, {"version", 1}, {"baseline", baseline_}, {"seen", Json::array()}};
     for (const auto& s : seen_) j["seen"].push_back(s);
-    return FileUtil::writeTextAtomic(file_, j.dump(1));
+    return FileUtil::writeTextAtomicSoon(file_, j.dump(1));
 }
 
 }  // namespace cosmic

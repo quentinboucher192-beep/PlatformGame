@@ -446,6 +446,7 @@ void LevelArt::drawView(Picture& p, const Rect& window, const Rect& dst) {
 
 void LevelArt::drawSome(Picture& p) {
     Renderer& r = g_.app.renderer();
+    ResourceManager::DrawWaitScope complete(g_.app.resources());  // 2.143.1: drawn once and kept: every image there
     const LevelInfo& info = loaded_->read->info;
     if (!p.tex) {
         p.tex = r.createTarget(p.w, p.h, p.extra != 2);  // a view: sharp, to be enlarged

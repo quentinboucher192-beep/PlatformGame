@@ -2,6 +2,8 @@
 
 #include <cstdio>
 
+#include "engine/core/Perf.h"
+
 namespace cosmic {
 
 const char* onlineStateLabel(OnlineState s) {
@@ -97,7 +99,15 @@ ApiResult parseApiResponse(const HttpResponse& r) {
         out.message = std::string("Réseau : ") + netErrorLabel(r.error);
         return out;
     }
-    Json j = Json::parse(r.body, nullptr, false);
+    // 2.143.1: read by the network thread (OnlineClient) when it is JSON; its parts taken from it (moved when this answer
+    // is its only holder), else read here.
+    Json local;
+    const bool own = r.parsed && r.parsed.use_count() == 1;
+    if (!r.parsed) {
+        PERF_SCOPE("En ligne : lecture d'une réponse");
+        local = Json::parse(r.body, nullptr, false);
+    }
+    Json& j = r.parsed ? *r.parsed : local;
     if (j.is_discarded() || !j.is_object() || !j.contains("ok") || !j["ok"].is_boolean()) {
         out.code = "MALFORMED_RESPONSE";
         out.message = "Réponse du serveur illisible (HTTP " + std::to_string(r.status) + ").";
@@ -110,8 +120,13 @@ ApiResult parseApiResponse(const HttpResponse& r) {
             return out;
         }
         out.ok = true;
-        out.data = j["data"];
-        if (j.contains("meta")) out.meta = j["meta"];
+        if (own || !r.parsed) {
+            out.data = std::move(j["data"]);
+            if (j.contains("meta")) out.meta = std::move(j["meta"]);
+        } else {
+            out.data = j["data"];
+            if (j.contains("meta")) out.meta = j["meta"];
+        }
         return out;
     }
     const Json& e = j.contains("error") && j["error"].is_object() ? j["error"] : Json::object();
